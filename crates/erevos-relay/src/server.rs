@@ -447,6 +447,8 @@ pub struct Shared {
     connections: Arc<AtomicUsize>,
     tokenless: Arc<AtomicUsize>,
     reading: Arc<AtomicUsize>,
+    /// Totals for the operator's panel (`status.rs`).
+    pub status: crate::status::Status,
 }
 
 pub type SharedStore = Arc<Shared>;
@@ -581,7 +583,13 @@ impl Shared {
             connections: Arc::new(AtomicUsize::new(0)),
             tokenless: Arc::new(AtomicUsize::new(0)),
             reading: Arc::new(AtomicUsize::new(0)),
+            status: crate::status::Status::default(),
         })
+    }
+
+    /// Connections open now.
+    pub fn open_connections(&self) -> usize {
+        self.connections.load(Ordering::Relaxed)
     }
 
     pub fn store(&self) -> MutexGuard<'_, Store> {
@@ -2667,6 +2675,7 @@ fn call_relay_via(
     socket
         .send(Message::Binary(request.into()))
         .map_err(|e| ws_failed("the request could not be sent", &e))?;
+    shared.status.sent_to(host, system_now());
     loop {
         match socket
             .read()
@@ -5299,6 +5308,38 @@ mod tests {
         let why = call(&open, &format!("ws://nowhere.invalid{SEALED_PATH}"));
         assert!(why.starts_with("its name could not be looked up ("), "{why}");
         assert!(!why.contains("nowhere"), "{why}");
+    }
+
+    #[test]
+    fn the_panel_counts_other_relays_sent_to_and_not_the_ones_that_failed() {
+        let shared = Shared::new(
+            Store::default(),
+            FileStore::default(),
+            None,
+            None,
+            Limits {
+                private_peers: true,
+                ..Limits::default()
+            },
+        );
+        let send = |url: String| {
+            let _ = call_relay(&shared, &url, vec![SEALED_SEND], Duration::from_secs(5));
+        };
+        let closed = TcpListener::bind("127.0.0.1:0")
+            .unwrap()
+            .local_addr()
+            .unwrap();
+        send(format!("ws://{closed}{SEALED_PATH}"));
+        assert_eq!(crate::status::numbers(&shared).other_relays, 0);
+
+        let far = start_ws_with(Some("far"), Some(RelayKey::generate()));
+        send(format!("ws://{far}{SEALED_PATH}"));
+        send(format!("ws://{far}{SEALED_PATH}"));
+        let n = crate::status::numbers(&shared);
+        assert_eq!(n.other_relays, 1);
+        assert_eq!((n.queues, n.waiting, n.later), (0, 0, 0));
+        let json = n.json();
+        assert!(!json.contains("127.0.0.1"), "{json}");
     }
 
     #[test]

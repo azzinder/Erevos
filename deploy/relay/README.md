@@ -515,6 +515,18 @@ and it answers `429` too.
   `push.key.addresses.keys`: the relay's key for pushes to web apps, and the
   browsers' push addresses, in the same private place: see
   [Notifications for the web app](#notifications-for-the-web-app).
+- `/var/lib/erevos-relay/queues.journal.status`: totals for your own panel,
+  written again every minute, readable by all: when the relay started, how
+  many queues it holds, how many messages wait and how many bytes they take,
+  connections open now, messages held for later, and how many other relays it
+  sent something to in the last 24 hours. Nothing about a phone, a queue or a
+  contact, and no address: the other relays are counted in memory only, as
+  keyed hashes of their names, and forgotten when the relay stops.
+  `EREVOS_RELAY_STATUS` puts it elsewhere, or with `off` writes none.
+  `deploy/relay/erevos-status` reads it together with whether the relay and
+  the call relay run and, where the TURN counters of
+  `/var/log/erevos-turn.log` are set up, the call traffic per day: run it for
+  a few lines, or with `--json` for a panel. It only reads.
 - `/etc/caddy/erevos-relay.caddy`: the Caddy site, imported from
   `/etc/caddy/Caddyfile`. If that file was the one the package ships, the
   original is kept as `Caddyfile.orig`.
@@ -1025,7 +1037,8 @@ phone's user name at the provider, and the provider sees each sign-in and
 each hourly check (the relay's log names a line by the start of its token's
 SHA-256, not by that name). With Matrix notices asked for, it sees when a Matrix
 server tells of a message for a queue, and that server's address, but not
-which room, from whom or what. Run the relay on a server you control, and keep
+which room, from whom or what. The totals file for the panel adds nothing to
+this: it holds counts only. Run the relay on a server you control, and keep
 its disk encrypted if the provider offers it.
 
 ## Remove

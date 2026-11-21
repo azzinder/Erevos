@@ -138,6 +138,12 @@
 //! found it empty in `<journal>.news` until it next starts (see `stop.rs`),
 //! so a phone is not told again of messages it was told of already.
 //!
+//! Once a minute the relay writes totals for the operator's own panel to
+//! `<journal>.status`: queues, waiting messages and their bytes, connections,
+//! messages held for later, and how many other relays it sent to in the last
+//! day, nothing about a phone (see `status.rs`). Set `EREVOS_RELAY_STATUS` to
+//! another path, or to `off` for none.
+//!
 //! Each record of the journal is checked as it is read back: one the disk
 //! changed is reported, and the journal as it was kept beside it. An older
 //! relay does not read a journal written now; to go back to one, stop this
@@ -254,6 +260,7 @@ mod push;
 mod queue;
 mod server;
 mod signin;
+mod status;
 mod stop;
 mod tokens;
 mod turn;
@@ -1226,6 +1233,22 @@ fn main() -> ExitCode {
     *store.held() = held;
     let held_store = Arc::clone(&store);
     thread::spawn(move || server::run_held(held_store));
+    let journal = env::var("EREVOS_RELAY_JOURNAL").ok();
+    let status_path = status::path(
+        env::var("EREVOS_RELAY_STATUS").ok().as_deref(),
+        journal.as_deref(),
+    );
+    match status_path {
+        Some(path) => {
+            elog!(
+                "erevos-relay: writing totals for the panel to {} every minute, nothing about phones",
+                path.display()
+            );
+            let status_store = Arc::clone(&store);
+            thread::spawn(move || status::run(status_store, path));
+        }
+        None => elog!("erevos-relay: writing no totals for the panel"),
+    }
     let sweep_store = Arc::clone(&store);
     thread::spawn(move || loop {
         thread::sleep(Duration::from_secs(60 * 60));

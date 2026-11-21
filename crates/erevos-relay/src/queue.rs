@@ -667,6 +667,17 @@ impl Store {
         }
     }
 
+    /// Queues held, messages waiting in them, and the bytes those count
+    /// against the caps: totals only, for the operator's panel.
+    pub fn totals(&self) -> (usize, usize, usize) {
+        let waiting = self
+            .queues
+            .values()
+            .map(|q| q.messages.len().saturating_sub(q.dropped))
+            .sum();
+        (self.queues.len(), waiting, self.usage.total)
+    }
+
     /// Removes every expired message. The relay calls this now and then, so
     /// messages for queues nobody looks at go too. Returns how many went.
     pub fn expire(&mut self) -> usize {

@@ -1,0 +1,146 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 azzinder
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+#
+# The state of this machine's Erevos services, for the operator's own panel:
+# whether the relay and the TURN server run, the relay's totals (queues,
+# waiting messages, connections, other relays sent to in the last 24 hours),
+# and the TURN traffic per day. Totals only: nothing about a phone, a
+# contact or an address. It only reads: it changes nothing, and it reads the
+# TURN counters without setting them to zero.
+#
+#   erevos-status          a few lines for a person
+#   erevos-status --json   one JSON object for a panel
+#
+# Where it looks (each can be set in the environment):
+#   EREVOS_STATUS_RELAY_UNIT  erevos-relay
+#   EREVOS_STATUS_TURN_UNIT   erevos-turnserver
+#   EREVOS_STATUS_FILE        /var/lib/erevos-relay/queues.journal.status
+#                             (the relay writes it every minute, see status.rs)
+#   EREVOS_STATUS_TURN_LOG    /var/log/erevos-turn.log (one line a day)
+#   EREVOS_STATUS_TURN_TABLE  erevos_count (table inet, counters turn_in/turn_out)
+#   EREVOS_STATUS_DAYS        14 (days of TURN traffic shown)
+set -eu
+
+relay_unit=${EREVOS_STATUS_RELAY_UNIT:-erevos-relay}
+turn_unit=${EREVOS_STATUS_TURN_UNIT:-erevos-turnserver}
+file=${EREVOS_STATUS_FILE:-/var/lib/erevos-relay/queues.journal.status}
+turn_log=${EREVOS_STATUS_TURN_LOG:-/var/log/erevos-turn.log}
+table=${EREVOS_STATUS_TURN_TABLE:-erevos_count}
+days=${EREVOS_STATUS_DAYS:-14}
+case $days in '' | *[!0-9]*) days=14 ;; esac
+
+mode=text
+case ${1:-} in
+	--json) mode=json ;;
+	'' | --text) ;;
+	*) echo "usage: erevos-status [--json]" >&2; exit 2 ;;
+esac
+
+now=$(date +%s)
+
+# active, inactive, failed, ... and since when (Unix seconds, 0 if not known).
+unit_state() {
+	systemctl is-active "$1" 2>/dev/null || true
+}
+unit_since() {
+	t=$(systemctl show "$1" -p ActiveEnterTimestamp --value 2>/dev/null || true)
+	[ -n "$t" ] && date -d "$t" +%s 2>/dev/null || echo 0
+}
+unit_restarts() {
+	n=$(systemctl show "$1" -p NRestarts --value 2>/dev/null || true)
+	case $n in '' | *[!0-9]*) echo 0 ;; *) echo "$n" ;; esac
+}
+
+relay_state=$(unit_state "$relay_unit"); [ -n "$relay_state" ] || relay_state=unknown
+relay_since=$(unit_since "$relay_unit")
+relay_restarts=$(unit_restarts "$relay_unit")
+turn_state=$(unit_state "$turn_unit"); [ -n "$turn_state" ] || turn_state=unknown
+turn_since=$(unit_since "$turn_unit")
+
+# The relay's totals: only if the file is there, is one JSON object of
+# numbers, and is fresh (written in the last 3 minutes).
+numbers=null
+fresh=false
+if [ -r "$file" ]; then
+	line=$(head -c 2048 "$file" | tr -d '\n')
+	case $line in
+		'{'*'}')
+			# Only digits, keys, quotes, colons, commas and braces: nothing to escape.
+			if printf '%s' "$line" | grep -Eq '^[{}":,_a-z0-9]+$'; then
+				numbers=$line
+				at=$(printf '%s' "$line" | sed -n 's/.*"at":\([0-9]*\).*/\1/p')
+				[ -n "$at" ] && [ $((now - at)) -le 180 ] && fresh=true
+			fi
+			;;
+	esac
+fi
+n() { printf '%s' "$numbers" | sed -n "s/.*\"$1\":\([0-9]*\).*/\1/p"; }
+
+# Today's TURN traffic so far, in bytes: the counters read, never reset.
+today_in=; today_out=
+if command -v nft >/dev/null 2>&1; then
+	b() { nft list counter inet "$table" "$1" 2>/dev/null | awk '{ for (i = 1; i < NF; i++) if ($i == "bytes") print $(i + 1) }'; }
+	today_in=$(b turn_in || true); today_out=$(b turn_out || true)
+fi
+
+# The last days from the log: "YYYY-MM-DD μέσα X GB, έξω Y GB[ (…)]", or a
+# line that says the day was not counted.
+turn_days() {
+	[ -r "$turn_log" ] || return 0
+	tail -n "$days" "$turn_log" | awk -v mode="$1" '
+		{
+			day = $1; inn = ""; out = ""; part = "false"
+			if (day !~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/) next
+			for (i = 2; i < NF; i++) {
+				if ($i == "μέσα") inn = $(i + 1)
+				if ($i == "έξω") out = $(i + 1)
+			}
+			if ($0 ~ /\(μόνο από/) part = "true"
+			if (mode == "json") {
+				if (inn ~ /^[0-9.]+$/ && out ~ /^[0-9.]+$/)
+					printf "%s{\"day\":\"%s\",\"in_gb\":%s,\"out_gb\":%s,\"partial\":%s}", sep, day, inn, out, part
+				else
+					printf "%s{\"day\":\"%s\",\"in_gb\":null,\"out_gb\":null,\"partial\":true}", sep, day
+				sep = ","
+			} else {
+				if (inn != "") printf "  %s  έξω %5s GB  μέσα %5s GB%s\n", day, out, inn, (part == "true" ? "  (μέρος της μέρας)" : "")
+				else printf "  %s  δεν μετρήθηκε\n", day
+			}
+		}'
+}
+
+if [ "$mode" = json ]; then
+	printf '{"v":1,"at":%s,' "$now"
+	printf '"relay":{"state":"%s","since":%s,"restarts":%s,"numbers":%s,"numbers_fresh":%s},' \
+		"$relay_state" "$relay_since" "$relay_restarts" "$numbers" "$fresh"
+	printf '"turn":{"state":"%s","since":%s,"today_in_bytes":%s,"today_out_bytes":%s,"days":[%s]}}\n' \
+		"$turn_state" "$turn_since" "${today_in:-null}" "${today_out:-null}" "$(turn_days json)"
+	exit 0
+fi
+
+word() {
+	case $1 in
+		active) echo "τρέχει" ;;
+		inactive) echo "σταματημένο" ;;
+		failed) echo "ΑΠΕΤΥΧΕ" ;;
+		activating | reloading) echo "ξεκινά" ;;
+		*) echo "$1" ;;
+	esac
+}
+since() { [ "$1" -gt 0 ] && echo " από $(date -d "@$1" '+%d/%m %H:%M')" || true; }
+gb() { [ -n "$1" ] && awk -v b="$1" 'BEGIN { printf "%.2f", b / 1e9 }' || echo "-"; }
+
+echo "Relay: $(word "$relay_state")$(since "$relay_since"), επανεκκινήσεις $relay_restarts"
+echo "TURN:  $(word "$turn_state")$(since "$turn_since")"
+if [ "$numbers" = null ]; then
+	echo "Αριθμοί του relay: δεν υπάρχουν ακόμα ($file)"
+else
+	[ "$fresh" = true ] || echo "Αριθμοί του relay: ΠΑΛΙΟΙ, γράφτηκαν $(date -d "@$(n at)" '+%d/%m %H:%M')"
+	echo "Ουρές: $(n queues)   Μηνύματα σε αναμονή: $(n waiting) ($(awk -v b="$(n waiting_bytes)" 'BEGIN { printf "%.1f", b / 1048576 }') MB)"
+	echo "Συνδέσεις τώρα: $(n connections)   Για αργότερα: $(n later)   Άλλα relays (24 ώρες): $(n other_relays_24h)"
+fi
+echo "TURN σήμερα ως τώρα: έξω $(gb "$today_out") GB, μέσα $(gb "$today_in") GB"
+echo "TURN ανά μέρα:"
+turn_days text
