@@ -56,6 +56,13 @@ The fifth release candidate of Erevos Lite: Erevos 3.0.0-rc.5 for Erevos's own c
   the Collection's WebDAV server as it opens, stops at the first piece the server does not have whole and says the file
   is not on this device, keeping what came before it, instead of asking for each of the other pieces first, one after
   another, at 0% for minutes over a slow network.
+- **Backups ask the Collection's server first** (#80): a backup, automatic or by hand, leaves out the Collection's files
+  because its WebDAV server has them only once it has listed the server's folder, within a minute, and takes them in
+  should a piece be missing there or of another size; the Backups screen then no longer says they are left out. With the
+  server not answering, a backup leaves them out as before. A move to another edition brings the Collection's files,
+  also when the Collection is kept out of backups, unless its server, asked right then, has them all whole. A copy to
+  the server that finds a file whole neither on this phone nor on the server says how many, and that a phone that still
+  has it can send it there again.
 - **Phones nearby link sooner over Bluetooth** (#81): when only one of two phones sees the other, as may happen between a
   phone without Wi-Fi Aware and a Pixel, they now link within a minute or two, instead of up to 12 minutes later.
 
@@ -69,6 +76,14 @@ The fifth release candidate of Erevos Lite: Erevos 3.0.0-rc.5 for Erevos's own c
   already, goes on as before.
 - A photo read to show and not found is kept as such by its id alone, in memory, while a screen with photos is open, and
   read again as before; a photo still coming is never read, so never said to be missing.
+- A copy of the Collection to its server no longer counts as whole while a file the catalogue names is whole neither on
+  this phone nor there: until now such a file was left out of the count, the copy counted as whole, and backups and
+  moves left the Collection's files out for the server to give back, which it could not. The mark kept with the server
+  that its copies were whole is then taken out, in the Collection and in this run of Erevos, so backups take the
+  Collection's files until a copy is whole again.
+- That mark, kept in the Collection and so in its backups, may be old: another phone whose Collection copies to the same
+  folder may have deleted pieces there since. So neither a backup nor a move leaves the files out on the mark alone any
+  more: each lists the folder first (PROPFIND), and a piece missing there or of another size takes the mark out.
 - Over Bluetooth the phone with the lower random number (nonce) dials. One that sees a phone whose nonce says it dials,
   while no Bluetooth link is up and no phone connects for 40 seconds, now changes its own nonce at once instead of at the
   next turn, 9 to 12 minutes later, so either may dial the next time: once in 40 seconds at most, within Android's limit

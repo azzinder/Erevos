@@ -200,4 +200,6 @@ export const collectionText: Record<string, string> = {
   "Encrypted as it is taken. Shown after the password.": "Κρυπτογραφείται τη στιγμή της λήψης. Φαίνεται μετά τον κωδικό.",
   "After the copy, {n} of its pieces is not on the server whole: the next copy sends it again.": "Μετά την αντιγραφή, {n} από τα κομμάτια της δεν είναι ολόκληρο στον server: η επόμενη αντιγραφή το ξαναστέλνει.",
   "After the copy, {n} of its pieces are not on the server whole: the next copy sends them again.": "Μετά την αντιγραφή, {n} από τα κομμάτια της δεν είναι ολόκληρα στον server: η επόμενη αντιγραφή τα ξαναστέλνει.",
+  "{n} file of this Collection is not whole here or on the server. A phone that still has it can send it there again.": "{n} αρχείο αυτής της Συλλογής δεν είναι ολόκληρο ούτε εδώ ούτε στον server. Ένα τηλέφωνο που το έχει ακόμα μπορεί να το στείλει ξανά εκεί.",
+  "{n} files of this Collection are not whole here or on the server. A phone that still has them can send them there again.": "{n} αρχεία αυτής της Συλλογής δεν είναι ολόκληρα ούτε εδώ ούτε στον server. Ένα τηλέφωνο που τα έχει ακόμα μπορεί να τα στείλει ξανά εκεί.",
 };

@@ -135,7 +135,8 @@ import {
   type MissingPartError,
   type PartMade,
 } from "../lock/backup";
-import { openCollectionSkips, openCollectionsLeftOut } from "../lock/collection-data";
+import { openCollectionsLeftOut } from "../lock/collection-data";
+import { checkedCollectionSkips } from "../lib/collection-webdav";
 import { useLock } from "../lock/context";
 import { phoneStatus } from "../modules/erevos-phone";
 import { lostAt, markLost, restoredFromOther } from "../lock/restored";
@@ -1106,7 +1107,8 @@ export default function Backups() {
         const phoneSms = await phoneSmsForBackup();
         const phoneCalls = await phoneCallsForBackup();
         const native = await phoneSettingsForBackup();
-        const skip = await openCollectionSkips();
+        // Its server asked first: a Collection the server no longer has whole goes into the backup, and is not said to be left out.
+        const skip = await checkedCollectionSkips();
         const out = await openCollectionsLeftOut();
         made.making({ step: t("Encrypting and saving…"), percent: null });
         const { name, size, parts, partsSize, where } = await writeBackup(
@@ -1189,7 +1191,8 @@ export default function Backups() {
         const phoneSms = await phoneSmsForBackup();
         const phoneCalls = await phoneCallsForBackup();
         const native = await phoneSettingsForBackup();
-        const skip = await openCollectionSkips();
+        // Its server asked first: a Collection the server no longer has whole goes into the backup, and is not said to be left out.
+        const skip = await checkedCollectionSkips();
         const out = await openCollectionsLeftOut();
         made.making({ step: t("Encrypting and sending…"), percent: null });
         // The backup's own size, and its parts', to say and to check there.

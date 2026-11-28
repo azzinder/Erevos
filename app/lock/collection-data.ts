@@ -318,6 +318,25 @@ export function serverWhole(place: CollectionPlace, generation: number): void {
   wholeAt.set(placeName(place), generation);
 }
 
+/**
+ * The place's copies on its server in `folder` are not whole after all: a copy or a backup found
+ * there no chunk, or not whole, that the catalogue names. Neither this run of Erevos nor the mark
+ * kept with the server (`whole`, noteServerWhole) says they are any more, so backups take the
+ * place's chunks again until a copy is whole. When they were last whole stays.
+ */
+export function forgetServerWhole(place: CollectionPlace, folder: string): Promise<void> {
+  wholeAt.delete(placeName(place));
+  return change(
+    place,
+    async (c) => {
+      if (!c.server || c.server.folder !== folder || !c.server.whole) return { next: null, result: undefined };
+      const { whole: _was, ...server } = c.server;
+      return { next: { ...c, server }, result: undefined };
+    },
+    true,
+  );
+}
+
 /** For the checks: forgets what this run of Erevos knew of the Collections' changes, as after Erevos starts again. */
 export function forgetCollectionRuns(): void {
   generations.clear();

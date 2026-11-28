@@ -6,7 +6,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { AppState } from 'react-native';
 
 import { backupKey, backupNative, makeBackup, openBackup, restoreBackup } from '../lock/backup';
-import { openCollectionSkips } from '../lock/collection-data';
+import { checkedCollectionSkips } from './collection-webdav';
 import { device } from '../modules/erevos-device';
 import { phoneStatus, requestDefaultPhone } from '../modules/erevos-phone';
 import { requestDefaultSms, smsStatus } from '../modules/erevos-sms';
@@ -183,7 +183,8 @@ export async function prepareMove(to: UpdateEdition, progress?: (done: number, a
   let written = 0;
   try {
     const native = await phoneSettingsForBackup();
-    const skip = await openCollectionSkips();
+    // All that is on the phone: a Collection's chunks only when its server, asked now, has them whole.
+    const skip = await checkedCollectionSkips({ move: true });
     const bytes = await makeBackup(key, {
       parts: async (part) => {
         const name = partName(parts.length + 1);

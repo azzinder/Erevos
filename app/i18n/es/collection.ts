@@ -200,4 +200,6 @@ export const collectionText: Record<string, string> = {
   "Encrypted as it is taken. Shown after the password.": "Se cifra al tomarla. Se ve tras la contraseña.",
   "After the copy, {n} of its pieces is not on the server whole: the next copy sends it again.": "Tras la copia, {n} de sus partes no está entera en el servidor: la próxima copia la vuelve a enviar.",
   "After the copy, {n} of its pieces are not on the server whole: the next copy sends them again.": "Tras la copia, {n} de sus partes no están enteras en el servidor: la próxima copia las vuelve a enviar.",
+  "{n} file of this Collection is not whole here or on the server. A phone that still has it can send it there again.": "{n} archivo de esta Colección no está entero ni aquí ni en el servidor. Un teléfono que aún lo tenga puede volver a enviarlo allí.",
+  "{n} files of this Collection are not whole here or on the server. A phone that still has them can send them there again.": "{n} archivos de esta Colección no están enteros ni aquí ni en el servidor. Un teléfono que aún los tenga puede volver a enviarlos allí.",
 };

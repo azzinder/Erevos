@@ -16,7 +16,7 @@ import { t } from './i18n';
 import { panicFolderChanged } from './panic';
 import { fromBase64, isHardCost, toBase64, type HardCost } from './crypto';
 import { secureDelete, secureGet, secureSet } from './secure';
-import { openCollectionSkips } from '../lock/collection-data';
+import { checkedCollectionSkips } from './collection-webdav';
 
 export { backupFilesIn, CAN_AUTO_BACKUP, CAN_BACK_UP, CAN_CLOUD_BACKUP, CAN_CLOUD_RESTORE, CLOUD_NEEDS_CORS, folderLabel, partsIn, pickFolder, pickParts, PICKS_PART_FILES, writeBackup, type PartSource, type Written } from './backup-place';
 
@@ -265,8 +265,9 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
       const phoneSms = await phoneSmsForBackup();
       const phoneCalls = await phoneCallsForBackup();
       const native = await phoneSettingsForBackup();
-      // Without the open space's Collection when its owner keeps it out of backups.
-      const skip = await openCollectionSkips();
+      // Without the open space's Collection when its owner keeps it out of backups, or while its
+      // server, asked now, has it whole.
+      const skip = await checkedCollectionSkips();
       const key = { key: fromBase64(auto.key), salt: fromBase64(auto.salt), iter: auto.iter, hard: { ...hard, salt: fromBase64(hard.salt) } };
       // What the backups made before named, in the places they go to now: only those are kept.
       const ledger = await loadLedger(key.key);

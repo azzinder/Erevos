@@ -9,6 +9,9 @@
 // made while the copies are whole leaving the chunks out, also after Erevos starts again, until
 // the catalogue names other chunks. A copy is read back as the server lists it before it counts as
 // whole; the owner can check what is there, and bring back at once every file not on the phone.
+// A file whole neither on the phone nor on the server is said, and the copies count as whole no
+// more; a backup asks the server before it leaves the chunks out, and a move brings everything
+// but what the server has whole now.
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
@@ -18,7 +21,7 @@ import { test } from 'node:test';
 
 import { bytesSource } from '../lib/attachments';
 import { setCloudHttp } from '../lib/backup-cloud';
-import { bringBackAll, checkCollectionServer, connectCollectionServer, copyToServer, fillItem, serverFolder, serverStatus, SERVER_SAMPLE, setServerRetry, testCollectionServer, turnCollectionServer } from '../lib/collection-webdav';
+import { bringBackAll, checkCollectionServer, checkedCollectionSkips, connectCollectionServer, copyToServer, fillItem, serverFolder, serverStatus, SERVER_SAMPLE, setServerRetry, testCollectionServer, turnCollectionServer } from '../lib/collection-webdav';
 import { randomBytes } from '../lib/crypto';
 import { PREFIX } from '../lock/attachment-files';
 import {
@@ -584,3 +587,110 @@ t('the Collection’s server card says it holds only this Collection’s files a
   assert.match(screen, /await bringBackAll\(place, \{ signal: stop\.signal, progress: \(done, all\) => setBringing\(\{ done, all \}\) \}\)/);
 });
 
+const film = { ...photo, name: 'film.mp4', mime: 'video/mp4', kind: 'file' as const };
+
+t('a file whole neither here nor on the server: the copy says so, and counts as whole no more, so backups take the Collection again', async () => {
+  const dav = davServer();
+  const p = place();
+  await connectCollectionServer(p, ROOT, 'me', 'app-pass');
+  const lost = await addToCollection(p, bytesSource(randomBytes(2500 * 1024)), film, { thumb: randomBytes(700) });
+  const kept = await addToCollection(p, bytesSource(randomBytes(4000)), { ...photo, name: 'b.jpg' });
+  await copyToServer(p, undefined, () => 1000);
+  assert.match((await loadCollection(p)).server?.whole ?? '', /^[0-9a-f]{64}$/);
+  assert.equal((await backupSkips([p])).size, localChunks().size);
+  // As after a move that brought the catalogue without the film, and its chunks gone from the
+  // server too, as another phone with the same Collection deletes there what it does not have.
+  const named = new Set(localChunks().keys());
+  const filmThere = [...dav.there].filter(([path]) => path.includes(lost.file.id));
+  assert.ok(filmThere.length >= 2);
+  for (const name of [...blobs.keys()]) if (name.includes(lost.file.id) || name.includes(lost.thumb!.id)) blobs.delete(name);
+  for (const [path] of filmThere) dav.there.delete(path);
+  dav.asked.length = 0;
+  const copied = await copyToServer(p, undefined, () => 2000);
+  assert.equal(copied.error, '1 file of this Collection is not whole here or on the server. A phone that still has it can send it there again.');
+  assert.ok(copied.done < copied.total);
+  assert.equal(copied.last, 1000);
+  // Nothing to send of it, and nothing of the rest deleted there.
+  assert.deepEqual(dav.asked.filter((a) => !a.startsWith('PROPFIND')), []);
+  assert.ok([...(await chunksThere(dav, p)).keys()].some((name) => name.includes(kept.file.id)));
+  // When it was last whole stays; that it is goes, in memory and kept with the server: backups take the chunks.
+  assert.equal((await loadCollection(p)).server?.last, 1000);
+  assert.equal((await loadCollection(p)).server?.whole, undefined);
+  assert.equal((await backupSkips([p])).size, 0);
+  forgetCollectionRuns();
+  assert.equal((await backupSkips([p])).size, 0);
+  // A phone that still has it sends it there again: the next copy is whole.
+  for (const [path, bytes] of filmThere) dav.there.set(path, bytes);
+  const again = await copyToServer(p, undefined, () => 3000);
+  assert.equal(again.error, '');
+  assert.equal(again.last, 3000);
+  assert.match((await loadCollection(p)).server?.whole ?? '', /^[0-9a-f]{64}$/);
+  assert.deepEqual(await backupSkips([p]), named);
+});
+
+t('a backup asks the server before it leaves the chunks out; a move brings everything but what the server has whole now, a Collection kept out of backups too', async () => {
+  const dav = davServer();
+  const p = place();
+  setCurrentSpace(0, p.key);
+  await connectCollectionServer(p, ROOT, 'me', 'app-pass');
+  const one = await addToCollection(p, bytesSource(randomBytes(2500 * 1024)), film);
+  await addToCollection(p, bytesSource(randomBytes(4000)), { ...photo, name: 'b.jpg' });
+  // Not copied yet: nothing left out, and the server not asked.
+  dav.asked.length = 0;
+  assert.equal((await checkedCollectionSkips()).size, 0);
+  assert.equal((await checkedCollectionSkips({ move: true })).size, 0);
+  assert.equal(dav.asked.length, 0);
+  await copyToServer(p);
+  const all = new Set(localChunks().keys());
+  // Whole there: left out of a backup and of a move, once the folder is listed.
+  dav.asked.length = 0;
+  assert.deepEqual(await checkedCollectionSkips(), all);
+  assert.deepEqual(await checkedCollectionSkips({ move: true }), all);
+  assert.equal(dav.asked.filter((a) => a.startsWith('PROPFIND')).length, 2);
+  // Out of reach: a backup leaves them out as before, a move brings them.
+  dav.setDown(true);
+  assert.deepEqual(await checkedCollectionSkips(), all);
+  assert.equal((await checkedCollectionSkips({ move: true })).size, 0);
+  dav.setDown(false);
+  // A chunk gone there behind this phone's back: the backup takes them all, and the copies count as whole no more.
+  const { folder } = (await loadCollection(p)).server!;
+  const gone = `${folder}/${PREFIX}${one.file.id}-1`;
+  const bytes = dav.there.get(gone)!;
+  dav.there.delete(gone);
+  assert.equal((await checkedCollectionSkips()).size, 0);
+  assert.equal((await loadCollection(p)).server?.whole, undefined);
+  assert.equal((await backupSkips([p])).size, 0);
+  assert.deepEqual(await openCollectionsLeftOut(), { byChoice: false, onServer: false });
+  // One of another size there: the same.
+  await copyToServer(p);
+  assert.deepEqual(await checkedCollectionSkips(), all);
+  dav.there.set(gone, bytes.slice(0, 10));
+  assert.equal((await checkedCollectionSkips({ move: true })).size, 0);
+  assert.equal((await backupSkips([p])).size, 0);
+  // The next copy sends it again whole.
+  await copyToServer(p);
+  assert.deepEqual(dav.there.get(gone), bytes);
+  assert.deepEqual(await checkedCollectionSkips(), all);
+  // Kept out of backups by its owner: left out of a backup, whatever the server; a move leaves
+  // out only what the server has whole, and with the server off brings it all.
+  await setCollectionBackup(p, false);
+  dav.setDown(true);
+  assert.deepEqual(await checkedCollectionSkips(), all);
+  assert.equal((await checkedCollectionSkips({ move: true })).size, 0);
+  dav.setDown(false);
+  assert.deepEqual(await checkedCollectionSkips({ move: true }), all);
+  await turnCollectionServer(p, false);
+  assert.deepEqual(await checkedCollectionSkips(), all);
+  assert.equal((await checkedCollectionSkips({ move: true })).size, 0);
+  // No place open: nothing.
+  setCurrentSpace(null);
+  assert.equal((await checkedCollectionSkips()).size, 0);
+});
+
+t('backups by hand and automatic ones ask the server first, and a move to another edition brings everything but what the server has whole now', async () => {
+  const read = (file: string) => readFileSync(join(import.meta.dirname, '..', file), 'utf8');
+  assert.match(read('lib/edition-move.ts'), /const skip = await checkedCollectionSkips\(\{ move: true \}\);/);
+  assert.match(read('lib/backup-folder.ts'), /const skip = await checkedCollectionSkips\(\);/);
+  assert.equal((read('app/backup.tsx').match(/const skip = await checkedCollectionSkips\(\);\n\s*const out = await openCollectionsLeftOut\(\);/g) ?? []).length, 2);
+  for (const file of ['lib/edition-move.ts', 'lib/backup-folder.ts', 'app/backup.tsx']) assert.doesNotMatch(read(file), /openCollectionSkips/);
+});
