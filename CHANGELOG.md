@@ -17,6 +17,9 @@ and 0.1.15 never came out.
   show and can be tapped; until now every screen began under them. In a light look the strip behind the clock and the
   battery is dark, as the iPhone writes them in white there. The Collection, a part turned off shown in place of a chat,
   and the screens of a move to another edition no longer leave the status bar's height empty twice above them.
+- **The first start's main button looks right** (#82): on Android its colour now reaches its right end, on every step.
+  Until now it stopped short of it by the button's two inner margins, with the dark ground showing there; in a browser
+  it was right already.
 
 ### Under the hood
 

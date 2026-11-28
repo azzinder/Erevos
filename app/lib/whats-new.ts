@@ -26,6 +26,7 @@ export type WhatsNew = Changes & { version: string };
 export const NEXT: Changes = {
   forYou: [
     mark("**The web app on an iPhone keeps clear of its top edge**: added to the home screen, Erevos now starts below the status bar and the notch, as on a phone, so the buttons at the top show and can be tapped."),
+    mark("**The first start's main button looks right**: on Android its colour now reaches its right end, on every step."),
   ],
   underTheHood: [],
 };

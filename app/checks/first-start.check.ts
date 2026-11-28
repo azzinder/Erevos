@@ -291,6 +291,17 @@ test('on the web, the icons in the tiles are drawn over their gradient and the h
   assert.ok(bold.includes("style={{ ...own, fontWeight: '700' }}"));
 });
 
+test("on Android the gradients fill their parent whole, the main button's padding too", () => {
+  const look = read('components/first-start-look.tsx');
+  // There a percentage of an absolute child counts the parent without its padding: the drawing sits
+  // in a view of its own that covers the parent, not straight in the main button, padded 20 a side.
+  const gradient = between(look, 'export function Gradient(', '\n}\n');
+  inOrder(gradient, ['<View style={StyleSheet.absoluteFill} pointerEvents="none">', '<Svg width="100%" height="100%" preserveAspectRatio="none">', '</Svg>', '</View>']);
+  assert.ok(!gradient.includes('<Svg style='));
+  const button = between(look, 'export function MainButton(', '\n}\n');
+  inOrder(button, ['paddingHorizontal: 20', '<Gradient from={look.button[0]} to={look.button[1]}']);
+});
+
 test('a lock on before Keep it safe shows as on, and the fingerprint is set where Settings sets it', () => {
   inOrder(between(steps, 'const lockedBefore =', 'return ('), [
     'passwordLock && !locked',

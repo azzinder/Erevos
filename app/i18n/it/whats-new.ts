@@ -6,6 +6,8 @@
 export const whatsNew: Record<string, string> = {
   "**The web app on an iPhone keeps clear of its top edge**: added to the home screen, Erevos now starts below the status bar and the notch, as on a phone, so the buttons at the top show and can be tapped.":
     "**La web app su un iPhone lascia libero il bordo in alto**: aggiunta alla schermata Home, Erevos ora inizia sotto la barra di stato e la tacca, come su un telefono, così i pulsanti in alto si vedono e si possono toccare.",
+  "**The first start's main button looks right**: on Android its colour now reaches its right end, on every step.":
+    "**Il pulsante principale del primo avvio si vede bene**: su Android il suo colore arriva ora fino al bordo destro, in ogni passo.",
   "**A photo not on this phone says so**: a photo of a chat that a backup or a move did not bring, only its place in the chat, now shows **Photo · not on this phone**, and opened says so too, instead of **Opening the photo…** for ever.":
     "**Una foto che non è su questo telefono lo dice**: una foto di una chat che un backup o un passaggio di telefono non ha portato, solo il suo posto nella chat, mostra ora **Foto · non è su questo telefono**, e aperta lo dice anche lì, invece di **Apertura della foto…** per sempre.",
   "**The Collection says at once what its server lacks**: a file not on this phone, fetched from the Collection's server as it opens, stops at the first piece the server does not have and says so, instead of staying at 0% for minutes. See [Collection](#collection).":
