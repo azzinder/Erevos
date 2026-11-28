@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, BackHandler, FlatList, Image, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -311,9 +311,14 @@ function OpenCollection() {
       setNote(errorText(error));
     }
   }, [place]);
-  useEffect(() => {
-    void reload();
-  }, [reload]);
+  // Read as the screen shows, and again each time it shows anew: back from the Collection's
+  // settings, what they changed holds at once, as deleting the gallery's originals after an import,
+  // which until now held only once the Collection was opened again.
+  useFocusEffect(
+    useCallback(() => {
+      void reload();
+    }, [reload]),
+  );
   // What the camera took for this space while Erevos was locked comes in as it opens, should it
   // not have yet (lib/camera-drops.ts): the list is read again then.
   useEffect(() => {

@@ -5,10 +5,12 @@
 // The Collection (lock/collection-data.ts): each space's and hidden place's own files and folders,
 // kept as a chat's files are so nothing tells them apart, seen only with their place's key, and
 // left out only of a backup made while their place is open and its owner keeps them out, and each
-// place's own choices for it.
+// place's own choices for it, which the Collection's screen follows as soon as they change.
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { bytesSource, keepFile, room } from '../lib/attachments';
@@ -222,6 +224,17 @@ t('each place keeps its own choices for its Collection, all off until turned on'
   await setCollectionOption(space, 'showTitle', false);
   assert.equal((await loadCollection(space)).showTitle, undefined);
   assert.equal((await loadCollection(space)).deleteOriginals, true);
+});
+
+test("the Collection's screen reads its choices again each time it shows, so one turned on in its settings holds at once", () => {
+  // The settings are a screen of their own over it: back from them, deleting the gallery's
+  // originals after an import, or the radio and TV switches, until now held only once the
+  // Collection was opened again.
+  const screen = readFileSync(join(import.meta.dirname, '..', 'app/collection.tsx'), 'utf8');
+  assert.ok(screen.includes('  useFocusEffect(\n    useCallback(() => {\n      void reload();\n    }, [reload]),\n  );\n'));
+  assert.ok(!screen.includes('useEffect(() => {\n    void reload();\n  }, [reload]);'));
+  assert.ok(screen.includes("router.push(inHidden ? '/collection-settings?hidden=1' : '/collection-settings');"));
+  assert.ok(screen.includes('importFromFiles(place!, folder, p, { deleteOriginal: there.deleteOriginals === true, told: setNote, gallery: true })'));
 });
 
 t('a catalogue naming chunks that are gone says so', async () => {

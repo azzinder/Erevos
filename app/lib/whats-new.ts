@@ -28,8 +28,11 @@ export const NEXT: Changes = {
     mark("**The web app on an iPhone keeps clear of its top edge**: added to the home screen, Erevos now starts below the status bar and the notch, as on a phone, so the buttons at the top show and can be tapped."),
     mark("**The first start's main button looks right**: on Android its colour now reaches its right end, on every step."),
     mark("**The screen stays on while a video plays**: on Android a TV channel or a video of the Collection now keeps the screen on as it plays, instead of the screen dimming and then locking. See [Collection](#collection)."),
+    mark("**The gallery's original goes at once**: with **Delete the original from the gallery after importing** just turned on in **Collection settings**, the very next photo or video you bring in from the gallery is now deleted there too, once you confirm in Android's window; until now only once the Collection had been opened again. See [Collection](#collection)."),
   ],
-  underTheHood: [],
+  underTheHood: [
+    mark("Every change in **Collection settings** now holds as soon as you are back in the Collection. Until now, until it was opened again, a station or a channel could still play straight right after **Play through Tor** was turned on, a radio or TV list be fetched straight right after **Through Tor**, the channels' logos still come after **Show channel logos** was turned off, and a photo taken out still keep where and when it was taken after **Photos leave with their place and time** was turned off."),
+  ],
 };
 
 export const VERSIONS: WhatsNew[] = [

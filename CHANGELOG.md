@@ -24,12 +24,21 @@ and 0.1.15 never came out.
   screen on as it plays, also while it loads or while a channel dropped on the way is asked again; paused, at its end or
   stopped, the screen goes off again as the phone sets. Until now the screen dimmed and then locked, and with **Stop
   playing when the space locks** on, the channel then stopped too.
+- **The gallery's original goes at once** (#84): with **Delete the original from the gallery after importing** just
+  turned on in **Collection settings**, the very next photo or video brought in from the gallery or the phone's files is
+  now deleted from the gallery too, once you confirm in Android's window. Until now the Collection's screen kept its
+  settings as they were when it opened, so the original stayed, with nothing said, until the Collection was opened again.
 
 ### Under the hood
 
 - In a browser every screen was told the screen's edges were nothing: expo-router's provider there measures none. A
   provider of react-native-safe-area-context now reads them from the browser (`env(safe-area-inset-*)`), as the page
   already covers the whole screen (`viewport-fit=cover`).
+- The Collection's screen reads its settings again each time it shows, so every change in **Collection settings** holds
+  as soon as you are back. Until now, until the Collection was opened again, a station or a channel could still play
+  straight right after **Play through Tor** was turned on, a radio or TV list be fetched straight right after **Through
+  Tor**, the channels' logos still come after **Show channel logos** was turned off, and a photo taken out still keep
+  where and when it was taken after **Photos leave with their place and time** was turned off.
 
 ## 3.2.0-rc.5 (2026-11-28)
 
