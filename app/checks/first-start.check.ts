@@ -61,6 +61,10 @@ test('the modules step starts the four main ones on and the other networks off, 
   assert.ok(setup.includes('const single = here.length === 1;'));
 });
 
+test('moving from another phone, Erevos and Erevos+ say too not to delete files of the Collection on the old phone, as they go from its server too', () => {
+  assert.match(steps, /\{t\('One phone at a time: after the backup, do not open Erevos on the old phone, and delete it there once new messages come here\.'\)\}\s*\n\s*\{\/\* Erevos Lite has no Collection\. \*\/\}\s*\n\s*\{EDITION !== 'lite' \? ` \$\{t\('Do not delete files of the Collection on the old phone either: they go from its server too, and this phone may have them only there\.'\)\}` : null\}/);
+});
+
 test('the whole setup is chosen before the space opens, kept as it goes, and Next and Back go through it as it was left', () => {
   // Each choice kept as it is made, and the setup shown at the step it was left on.
   assert.ok(setup.includes('useState<SetupDraft>(() => draftNow() ?? newDraft('));

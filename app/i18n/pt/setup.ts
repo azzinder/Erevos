@@ -13,6 +13,8 @@ export const setupText: Record<string, string> = {
   'Open Backups': 'Abrir Backups',
   'One phone at a time: after the backup, do not open Erevos on the old phone, and delete it there once new messages come here.':
     'Um celular de cada vez: depois do backup, não abra o Erevos no celular antigo, e apague-o lá quando as mensagens novas chegarem aqui.',
+  'Do not delete files of the Collection on the old phone either: they go from its server too, and this phone may have them only there.':
+    'Também não apague arquivos da Coleção no celular antigo: eles saem também do servidor dela, e este celular pode tê-los só lá.',
   'On the old phone: Settings → Data and devices → Backups → Make a backup. Copy it here with every file whose name starts as its name, all in one folder, then restore it. A backup on your server needs no copying.':
     'No celular antigo: Configurações → Dados e dispositivos → Backups → Fazer um backup. Copie-o para cá com todo arquivo cujo nome começa como o dele, tudo numa pasta, e restaure. Um backup no seu servidor não precisa ser copiado.',
   'Start without a backup': 'Começar sem backup',

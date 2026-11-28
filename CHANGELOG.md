@@ -61,8 +61,10 @@ The fifth release candidate of Erevos Lite: Erevos 3.0.0-rc.5 for Erevos's own c
   should a piece be missing there or of another size; the Backups screen then no longer says they are left out. With the
   server not answering, a backup leaves them out as before. A move to another edition brings the Collection's files,
   also when the Collection is kept out of backups, unless its server, asked right then, has them all whole. A copy to
-  the server that finds a file whole neither on this phone nor on the server says how many, and that a phone that still
-  has it can send it there again.
+  the server that finds files whole neither on this phone nor on the server names them, the first three, and says that a
+  phone that still has them can send them there again, and that those no phone has can be deleted from the Collection,
+  which ends it. Moving from another phone, Erevos and Erevos+ now say too not to delete files of the Collection on the
+  old phone: they go from its server too.
 - **Phones nearby link sooner over Bluetooth** (#81): when only one of two phones sees the other, as may happen between a
   phone without Wi-Fi Aware and a Pixel, they now link within a minute or two, instead of up to 12 minutes later.
 

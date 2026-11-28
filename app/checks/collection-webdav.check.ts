@@ -641,7 +641,8 @@ t('a file whole neither here nor on the server: the copy says so, and counts as 
   assert.match((await loadCollection(p)).server?.whole ?? '', /^[0-9a-f]{64}$/);
   assert.equal((await backupSkips([p])).size, localChunks().size);
   // As after a move that brought the catalogue without the film, and its chunks gone from the
-  // server too, as another phone with the same Collection deletes there what it does not have.
+  // server too, as another phone with the same Collection, on an earlier version, deleted there
+  // what it did not have.
   const named = new Set(localChunks().keys());
   const filmThere = [...dav.there].filter(([path]) => path.includes(lost.file.id));
   assert.ok(filmThere.length >= 2);
@@ -649,7 +650,7 @@ t('a file whole neither here nor on the server: the copy says so, and counts as 
   for (const [path] of filmThere) dav.there.delete(path);
   dav.asked.length = 0;
   const copied = await copyToServer(p, undefined, () => 2000);
-  assert.equal(copied.error, '1 file of this Collection is not whole here or on the server. A phone that still has it can send it there again.');
+  assert.equal(copied.error, '1 file of this Collection (film.mp4) is not whole here or on the server. A phone that still has it can send it there again; if none has it, delete it from the Collection.');
   assert.ok(copied.done < copied.total);
   assert.equal(copied.last, 1000);
   // Nothing to send of it, and nothing of the rest deleted there.
@@ -668,6 +669,27 @@ t('a file whole neither here nor on the server: the copy says so, and counts as 
   assert.equal(again.last, 3000);
   assert.match((await loadCollection(p)).server?.whole ?? '', /^[0-9a-f]{64}$/);
   assert.deepEqual(await backupSkips([p]), named);
+});
+
+t('the files whole nowhere are named, the first three, so the owner can find them; deleted from the Collection, the copies are whole again', async () => {
+  const dav = davServer();
+  const p = place();
+  await connectCollectionServer(p, ROOT, 'me', 'app-pass');
+  const added = [];
+  for (const name of ['a.jpg', 'b.jpg', 'c.jpg', 'd.jpg']) added.push(await addToCollection(p, bytesSource(randomBytes(1000)), { ...photo, name }));
+  await copyToServer(p);
+  const { folder } = (await loadCollection(p)).server!;
+  for (const item of added) {
+    assert.ok(blobs.delete(`${PREFIX}${item.file.id}-0`));
+    assert.ok(dav.there.delete(`${folder}/${PREFIX}${item.file.id}-0`));
+  }
+  const copied = await copyToServer(p);
+  assert.equal(copied.error, '4 files of this Collection (a.jpg, b.jpg, c.jpg, …) are not whole here or on the server. A phone that still has them can send them there again; if none has them, delete them from the Collection.');
+  await deleteItems(p, added.map((item) => item.id));
+  const again = await copyToServer(p);
+  assert.equal(again.error, '');
+  assert.match((await loadCollection(p)).server?.whole ?? '', /^[0-9a-f]{64}$/);
+  assert.equal((await loadCollection(p)).server?.drop, undefined);
 });
 
 t('a backup asks the server before it leaves the chunks out; a move brings everything but what the server has whole now, a Collection kept out of backups too', async () => {

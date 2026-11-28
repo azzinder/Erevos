@@ -13,6 +13,8 @@ export const setupText: Record<string, string> = {
   'Open Backups': 'Άνοιγμα «Αντίγραφα ασφαλείας»',
   'One phone at a time: after the backup, do not open Erevos on the old phone, and delete it there once new messages come here.':
     'Ένα τηλέφωνο τη φορά: μετά το αντίγραφο, μην ανοίξεις το Erevos στο παλιό τηλέφωνο, και σβήσ’ το από εκεί μόλις έρχονται εδώ τα νέα μηνύματα.',
+  'Do not delete files of the Collection on the old phone either: they go from its server too, and this phone may have them only there.':
+    'Ούτε να σβήσεις αρχεία της Συλλογής στο παλιό τηλέφωνο: φεύγουν και από τον server της, και αυτό το τηλέφωνο μπορεί να τα έχει μόνο εκεί.',
   'On the old phone: Settings → Data and devices → Backups → Make a backup. Copy it here with every file whose name starts as its name, all in one folder, then restore it. A backup on your server needs no copying.':
     'Στο παλιό τηλέφωνο: Ρυθμίσεις → Δεδομένα και συσκευές → Αντίγραφα ασφαλείας → Δημιουργία αντιγράφου. Αντίγραψέ το εδώ μαζί με κάθε αρχείο που το όνομά του αρχίζει όπως το δικό του, όλα σε έναν φάκελο, και κάνε επαναφορά. Ένα αντίγραφο στον server σου δεν θέλει αντιγραφή.',
   'Start without a backup': 'Έναρξη χωρίς αντίγραφο',

@@ -13,6 +13,8 @@ export const setupText: Record<string, string> = {
   'Open Backups': 'Otvori rezervne kopije',
   'One phone at a time: after the backup, do not open Erevos on the old phone, and delete it there once new messages come here.':
     'Jedan telefon odjednom: nakon kopije ne otvarajte Erevos na starom telefonu, i obrišite ga tamo čim nove poruke počnu stizati ovdje.',
+  'Do not delete files of the Collection on the old phone either: they go from its server too, and this phone may have them only there.':
+    'Ne brišite ni datoteke Zbirke na starom telefonu: nestaju i s njenog servera, a ovaj telefon ih možda ima samo tamo.',
   'On the old phone: Settings → Data and devices → Backups → Make a backup. Copy it here with every file whose name starts as its name, all in one folder, then restore it. A backup on your server needs no copying.':
     'Na starom telefonu: Postavke → Podaci i uređaji → Rezervne kopije → Napravi rezervnu kopiju. Prekopirajte je ovamo sa svakom datotekom čije ime počinje kao njezino, sve u jednoj mapi, pa je vratite. Kopiju na vašem serveru ne treba kopirati.',
   'Start without a backup': 'Počni bez rezervne kopije',

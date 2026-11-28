@@ -206,19 +206,24 @@ function setStatus(place: CollectionPlace, status: ServerStatus): void {
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-// How many files of `collection` have a chunk among `names` (CHUNK_FILE's), counting a file's
-// small picture as the file's own.
-function filesWith(collection: Pick<Collection, 'items'>, names: ReadonlySet<string>): number {
+// The files of `collection` with a chunk among `names` (CHUNK_FILE's), counting a file's small
+// picture as the file's own.
+function filesWith(collection: Pick<Collection, 'items'>, names: ReadonlySet<string>): CollectionItem[] {
   const ids = new Set([...names].map((name) => name.slice(PREFIX.length, PREFIX.length + 32)));
-  return collection.items.filter((item) => ids.has(item.file.id) || (!!item.thumb && ids.has(item.thumb.id))).length;
+  return collection.items.filter((item) => ids.has(item.file.id) || (!!item.thumb && ids.has(item.thumb.id)));
 }
 
-// That `files` files of the Collection are whole neither on this phone nor on its server.
-const lostText = (files: number) =>
+/** How many of the files whole nowhere lostText names, the first ones. */
+const LOST_NAMED = 3;
+
+// That `files` of the Collection are whole neither on this phone nor on its server, named, the
+// first LOST_NAMED of them, so the owner can find them; and what ends it.
+const lostText = (files: CollectionItem[]) =>
   plural(
-    files,
-    '{n} file of this Collection is not whole here or on the server. A phone that still has it can send it there again.',
-    '{n} files of this Collection are not whole here or on the server. A phone that still has them can send them there again.',
+    files.length,
+    '{n} file of this Collection ({names}) is not whole here or on the server. A phone that still has it can send it there again; if none has it, delete it from the Collection.',
+    '{n} files of this Collection ({names}) are not whole here or on the server. A phone that still has them can send them there again; if none has them, delete them from the Collection.',
+    { names: files.slice(0, LOST_NAMED).map((item) => item.file.name).join(', ') + (files.length > LOST_NAMED ? ', …' : '') },
   );
 
 // How long a backup or a move waits for a place's server to list its folder (listedWhole).

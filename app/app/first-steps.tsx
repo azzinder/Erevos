@@ -14,6 +14,7 @@ import { findMoves, takeMove, type FoundMove } from '../lib/edition-move';
 import { startSteps, stepAt, type StartStep } from '../lib/first-start';
 import { t } from '../lib/i18n';
 import { modeOf, type Mode } from '../lib/modes';
+import { EDITION } from '../lib/edition';
 import { modulesHere } from '../lib/modules';
 import { setMyNameAt } from '../lib/my-name';
 import { hrefLink, holdLink } from '../lib/open-link';
@@ -329,6 +330,8 @@ export default function FirstSteps() {
         </Glass>
         <L size={12.5} tone="muted" line={17} align="center">
           {t('One phone at a time: after the backup, do not open Erevos on the old phone, and delete it there once new messages come here.')}
+          {/* Erevos Lite has no Collection. */}
+          {EDITION !== 'lite' ? ` ${t('Do not delete files of the Collection on the old phone either: they go from its server too, and this phone may have them only there.')}` : null}
         </L>
         {noBackup ? (
           <Glass style={{ padding: 14, gap: 8 }}>
