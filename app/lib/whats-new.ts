@@ -33,6 +33,7 @@ export const VERSIONS: WhatsNew[] = [
     version: '3.2.0-rc.5',
     forYou: [
       mark("**Release candidate 5**: Erevos Lite with what Erevos 3.0.0-rc.5 brought to its chats: Back and Next at the first start, whose four steps now all come before the first space opens, with nothing used until **Done** but the permissions, which Android keeps from the moment you allow them; the space then opens already as visible as you chose and locked with your password if you typed one, without asking for it again. See [Getting started](#start)."),
+      mark("**And from Erevos 3.0.0-rc.5**: a photo of a chat that a backup or a move did not bring says it is not on this phone, instead of **Opening the photo…** for ever, and phones nearby link sooner over Bluetooth, also when only one of the two sees the other."),
     ],
     underTheHood: [],
   },
@@ -40,9 +41,13 @@ export const VERSIONS: WhatsNew[] = [
     version: '3.0.0-rc.5',
     forYou: [
       mark("**Back and Next at the first start**: all its steps now come before the first space opens, and the back arrow, or Android's back key, goes back a step with everything as you left it. Until **Done**, nothing is used but the permissions, which Android keeps from the moment you allow them; then the space opens already as visible as you chose, locked with your password if you typed one, without asking for it again. Should Erevos close in between, it starts again at the step you left. See [Getting started](#start)."),
+      mark("**A photo not on this phone says so**: a photo of a chat that a backup or a move did not bring, only its place in the chat, now shows **Photo · not on this phone**, and opened says so too, instead of **Opening the photo…** for ever."),
+      mark("**The Collection says at once what its server lacks**: a file not on this phone, fetched from the Collection's server as it opens, stops at the first piece the server does not have and says so, instead of staying at 0% for minutes. See [Collection](#collection)."),
+      mark("**Phones nearby link sooner over Bluetooth**, also when only one of the two sees the other: within a minute or two, instead of up to 12 minutes. See [Chat with a nearby phone](#nearby)."),
     ],
     underTheHood: [
       mark("Until **Done**, the first start's choices are kept only on this device and the password only in memory; the first space is made then, already as visible as chosen, so it reaches no server before, and with INVISIBLE only through Tor."),
+      mark("Over Bluetooth, the phone with the lower random number dials: one that sees a phone that should dial it, while no phone connects for 40 seconds, now takes a new number at once instead of 9 to 12 minutes later, so that one of the two dials."),
     ],
   },
   {

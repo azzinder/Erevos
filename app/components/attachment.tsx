@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Animated, Image, Modal, PanResponder, Platform, Pressable, StyleSheet, View, type ImageStyle, type StyleProp, type TextStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -40,6 +40,31 @@ export function shownOf(files: FileRef[]): FileRef[] {
   return [...here.filter((file) => !file.sticker).slice(-SHOWN_PHOTOS), ...here.filter((file) => file.sticker).slice(-SHOWN_STICKERS)];
 }
 
+// The photos marked here whose chunks are not, as a backup or a move that came without them leaves
+// them, only their place in the chat: found so as they are read to show (useShownPhotos), so the
+// bubble and the viewer say it rather than wait for them. Only their ids, in memory, while a screen
+// that shows photos is open.
+const notHere = new Set<string>();
+const notHereHeard = new Set<() => void>();
+let showing = 0;
+
+function markNotHere(id: string, gone: boolean): void {
+  if (notHere.has(id) === gone) return;
+  if (gone) notHere.add(id);
+  else notHere.delete(id);
+  for (const heard of notHereHeard) heard();
+}
+
+function hearNotHere(heard: () => void): () => void {
+  notHereHeard.add(heard);
+  return () => notHereHeard.delete(heard);
+}
+
+/** Whether the photo `id`, marked here, was found not here as it was read to show (useShownPhotos); false for none. */
+export function usePhotoNotHere(id: string | undefined): boolean {
+  return useSyncExternalStore(hearNotHere, () => id !== undefined && notHere.has(id), () => false);
+}
+
 /** How far a file that is not here yet has come: `state` is how far it is ('40%'), or 'failed' or
  *  'gone' if it did not come. Null once it is here. */
 export function comingText(file: FileRef, state?: string): string | null {
@@ -60,6 +85,7 @@ export function comingText(file: FileRef, state?: string): string | null {
 // is and how far it has come.
 export function Attachment({ file, uri, state, ink, mine }: { file: FileRef; uri?: string; state?: string; ink: StyleProp<TextStyle>; mine?: boolean }) {
   const colors = useColors();
+  const missing = usePhotoNotHere(file.kind === 'photo' && !file.from && !uri ? file.id : undefined);
   const status = comingText(file, state);
   if (file.kind === 'photo') {
     const width = 240;
@@ -86,7 +112,7 @@ export function Attachment({ file, uri, state, ink, mine }: { file: FileRef; uri
       <Image source={{ uri }} style={{ width, height, borderRadius: radius.md }} resizeMode="cover" resizeMethod="resize" accessibilityLabel={t('Photo')} />
     ) : (
       <View style={{ width, height, borderRadius: radius.md, backgroundColor: withAlpha(colors.text, 0.08), alignItems: 'center', justifyContent: 'center', padding: space.md }}>
-        <Text style={[ink, { textAlign: 'center' }]}>{status ?? t('Photo · tap to see it')}</Text>
+        <Text style={[ink, { textAlign: 'center' }]}>{status ?? (missing ? t('Photo · not on this phone') : t('Photo · tap to see it'))}</Text>
       </View>
     );
   }
@@ -104,13 +130,22 @@ export function Attachment({ file, uri, state, ink, mine }: { file: FileRef; uri
  * The photos shown, by file id, as addresses an Image can show (lib/photo-uri.ts): each of `files`
  * here is read into memory, and let go of once it is no longer one of them, or the screen closes.
  * One not here yet, as a file of chats shared that still comes (lib/share-rounds.ts), is read again
- * each time `again` changes.
+ * each time `again` changes. One whose chunks are not here is said so (usePhotoNotHere) until it is.
  */
 export function useShownPhotos(files: FileRef[], onError: (error: unknown) => void, again = 0): Record<string, string> {
   const [photos, setPhotos] = useState<Record<string, string>>({});
   const photosRef = useRef(photos);
   photosRef.current = photos;
   const loading = useRef(new Set<string>());
+  // What was found not here is forgotten once no screen shows photos.
+  useEffect(() => {
+    showing++;
+    return () => {
+      showing--;
+      if (showing > 0) return;
+      for (const id of [...notHere]) markNotHere(id, false);
+    };
+  }, []);
   // A file still coming has the id it will have once here: it is read then.
   const shownKey = files.map((file) => (file.from ? `${file.id}~` : file.id)).join(',');
   useEffect(() => {
@@ -120,6 +155,7 @@ export function useShownPhotos(files: FileRef[], onError: (error: unknown) => vo
       loading.current.add(ref.id);
       readFile(ref)
         .then((bytes) => {
+          if (showing > 0) markNotHere(ref.id, !bytes);
           if (bytes) setPhotos((now) => ({ ...now, [ref.id]: photoUri(bytes, ref.mime) }));
         })
         .catch(onError)
@@ -188,7 +224,9 @@ export function FileViewer({ file, uri, onSave, onOpen, onClose, once = false }:
       device?.turnWithPhone?.(false);
     };
   }, [photo]);
-  const tools = once ? (
+  // A photo whose chunks are not here (useShownPhotos): said, with nothing to save.
+  const missing = usePhotoNotHere(photo && !uri ? file.id : undefined);
+  const tools = once || missing ? (
     <Row wrap style={styles.viewerTools}>
       <Button title={t('Close')} kind="secondary" compact onPress={onClose} />
     </Row>
@@ -217,7 +255,7 @@ export function FileViewer({ file, uri, onSave, onOpen, onClose, once = false }:
             <ZoomPhoto key={file.id} uri={uri} w={file.w} h={file.h} onTap={() => setBars((shown) => !shown)} />
           ) : (
             <Text color="#FFFFFF" style={styles.opening}>
-              {t('Opening the photo…')}
+              {missing ? t('This photo is not on this phone.') : t('Opening the photo…')}
             </Text>
           )}
           {bars ? (

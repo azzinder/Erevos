@@ -401,7 +401,9 @@ export async function fetchChunk(folder: CloudServer, ref: FileRef, n: number): 
  * Fetches from the server's folder `folder` the chunks of `ref` not on this phone, keeping each
  * that opens: how many are still missing. How far it is goes to `progress`, the chunks here
  * already counted as done; `signal` stops it (FillStoppedError) between chunks, and what came
- * stays, so the next fetch goes on from there.
+ * stays, so the next fetch goes on from there. It stops at the first chunk the server does not
+ * have whole: the file cannot be whole from there, and asking for each of the rest, one request
+ * after another, kept a large file at 0% for minutes over a slow network before it said so.
  */
 export async function fetchMissingChunks(folder: CloudServer, ref: FileRef, { signal, progress }: FillOptions = {}): Promise<number> {
   const here = await chunksHere(ref.id);
@@ -409,17 +411,13 @@ export async function fetchMissingChunks(folder: CloudServer, ref: FileRef, { si
   for (let n = 0; n < ref.count; n++) if (here.has(n)) done++;
   const tell = () => progress?.({ done, total: ref.count, bytes: Math.min(ref.size, Math.round((ref.size * done) / ref.count)), size: ref.size });
   tell();
-  let missing = 0;
   try {
     for (let n = 0; n < ref.count; n++) {
       if (signal?.aborted) throw new FillStoppedError();
       if (here.has(n)) continue;
       const bytes = await retried(() => fetchChunk(folder, ref, n), signal);
       if (signal?.aborted) throw new FillStoppedError();
-      if (!bytes) {
-        missing++;
-        continue;
-      }
+      if (!bytes) break;
       await saveChunk(ref.id, n, bytes);
       done++;
       tell();
@@ -427,7 +425,7 @@ export async function fetchMissingChunks(folder: CloudServer, ref: FileRef, { si
   } catch (error) {
     throw error instanceof Stopped ? new FillStoppedError() : error;
   }
-  return missing;
+  return ref.count - done;
 }
 
 /**

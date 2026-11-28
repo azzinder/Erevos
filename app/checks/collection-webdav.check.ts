@@ -503,6 +503,37 @@ t('a check finds every piece there, of its size, and opens a few with their key;
   assert.match((await checkCollectionServer(p)).error, /Could not reach/);
 });
 
+t('a file the server does not have whole is said at once: the fetch stops at the first chunk it lacks, and keeps what came before it', async () => {
+  const dav = davServer();
+  const p = place();
+  setCurrentSpace(0, p.key);
+  await connectCollectionServer(p, ROOT, 'me', 'app-pass');
+  const film = { ...photo, name: 'film.mp4', mime: 'video/mp4', kind: 'file' as const };
+  const gone = await addToCollection(p, bytesSource(randomBytes(5 * 1024 * 1024 + 5000)), film);
+  const cut = await addToCollection(p, bytesSource(randomBytes(5 * 1024 * 1024 + 7000)), { ...film, name: 'film 2.mp4' });
+  assert.ok(gone.file.count >= 6 && cut.file.count >= 6);
+  await copyToServer(p);
+  const { folder } = (await loadCollection(p)).server!;
+  const chunk = (item: typeof gone, n: number) => `${folder}/${PREFIX}${item.file.id}-${n}`;
+  const gets = (item: typeof gone) => dav.asked.filter((a) => a.startsWith('GET') && a.includes(item.file.id)).length;
+  const keptOf = (item: typeof gone) => [...blobs.keys()].filter((name) => name.includes(item.file.id)).sort();
+  // As on a new phone with the catalogue from a backup, without the chunks.
+  blobs.clear();
+  dav.asked.length = 0;
+  // None of it there: one request, not one for each of its chunks, and nothing kept.
+  for (let n = 0; n < gone.file.count; n++) dav.there.delete(chunk(gone, n));
+  const heard: FillProgress[] = [];
+  assert.equal(await fillItemHere(gone, { progress: (progress) => heard.push(progress) }), false);
+  assert.equal(gets(gone), 1);
+  assert.deepEqual(heard.map((h) => h.done), [0]);
+  assert.deepEqual(keptOf(gone), []);
+  // Its third chunk lacking there: the two before it come, and stay.
+  dav.there.delete(chunk(cut, 2));
+  assert.equal(await fillItemHere(cut), false);
+  assert.equal(gets(cut), 3);
+  assert.deepEqual(keptOf(cut), [`${PREFIX}${cut.file.id}-0`, `${PREFIX}${cut.file.id}-1`]);
+});
+
 t('every file not on this phone comes back from the server at once, with its small picture; one the server lacks is said, and a stop keeps what came', async () => {
   const dav = davServer();
   const p = place();

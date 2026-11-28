@@ -21,12 +21,18 @@ The fifth release candidate of Erevos Lite: Erevos 3.0.0-rc.5 for Erevos's own c
   back: then the first space opens already as visible as you chose, locked with your password if you typed one, without
   asking for it again. Should Erevos Lite close in between, it starts again at the step you left, with what you chose,
   but for the password, which is never kept.
+- And from Erevos 3.0.0-rc.5: **a photo not on this phone says so**: a photo of a chat that a backup or a move did not
+  bring, only its place in the chat, shows **Photo · not on this phone**, and opened, **This photo is not on this
+  phone.**, instead of **Opening the photo…** for ever. And **phones nearby link sooner over Bluetooth**, also when only
+  one of the two sees the other: within a minute or two, instead of up to 12 minutes later.
 
 ### Under the hood
 
 - As in Erevos 3.0.0-rc.5: the first start's choices are kept until **Done** only on the device, in its keystore, and
   the password only in memory; the first space is made at **Done** with its mode written into it, so it reaches no
   server before then, and with INVISIBLE the place on LPHL's server is asked for only through Tor.
+- As in Erevos 3.0.0-rc.5: over Bluetooth, a phone that sees one whose nonce says it dials, while no link comes for 40
+  seconds, changes its own nonce at once, so either may dial the next time.
 
 ## 3.0.0-rc.5 (2026-11-28)
 
@@ -43,6 +49,15 @@ The fifth release candidate of Erevos Lite: Erevos 3.0.0-rc.5 for Erevos's own c
   away while its settings show, it starts again at the step you left, with what you chose, but for the password, which
   is never kept: you type it again. In a browser, notifications while the web app is closed are offered on the home
   screen once the space is open, as they need its server.
+- **A photo not on this phone says so** (#80): a photo of a chat that a backup or a move did not bring, only its place in
+  the chat, now shows **Photo · not on this phone**, and opened, **This photo is not on this phone.** with only
+  **Close**, instead of **Opening the photo…** for ever.
+- **The Collection says at once what its server lacks** (#80): a video or another file not on this phone, fetched from
+  the Collection's WebDAV server as it opens, stops at the first piece the server does not have whole and says the file
+  is not on this device, keeping what came before it, instead of asking for each of the other pieces first, one after
+  another, at 0% for minutes over a slow network.
+- **Phones nearby link sooner over Bluetooth** (#81): when only one of two phones sees the other, as may happen between a
+  phone without Wi-Fi Aware and a Pixel, they now link within a minute or two, instead of up to 12 minutes later.
 
 ### Under the hood
 
@@ -52,6 +67,12 @@ The fifth release candidate of Erevos Lite: Erevos 3.0.0-rc.5 for Erevos's own c
   it opens, so it reaches no server before then, and with INVISIBLE the place on LPHL's server is asked for only through
   Tor, once Tor is ready or after two minutes. A first start left half way by an earlier version, with its space open
   already, goes on as before.
+- A photo read to show and not found is kept as such by its id alone, in memory, while a screen with photos is open, and
+  read again as before; a photo still coming is never read, so never said to be missing.
+- Over Bluetooth the phone with the lower random number (nonce) dials. One that sees a phone whose nonce says it dials,
+  while no Bluetooth link is up and no phone connects for 40 seconds, now changes its own nonce at once instead of at the
+  next turn, 9 to 12 minutes later, so either may dial the next time: once in 40 seconds at most, within Android's limit
+  on scans started.
 
 ## 3.2.0-rc.4 (2026-11-27)
 

@@ -33,7 +33,10 @@ import java.security.SecureRandom
  * take ROTATE_JITTER_MS), and the beacon starts again with it, so what the phone advertises
  * cannot be followed from one place to the next: on Android 8 and later a new advertisement
  * also has a new random address. Links up stay up. A phone from before keeps one nonce for as
- * long as it runs, and reads this one's as it always did: it is where it was, four bytes. Frames keep the 4-byte length layout of Framing,
+ * long as it runs, and reads this one's as it always did: it is where it was, four bytes. A phone
+ * that sees one whose nonce says it dials, and no link comes (it may not see this one, or not
+ * reach it), changes its own nonce early (UNANSWERED_MS), so either may dial the next time,
+ * rather than only at the next turn, minutes later. Frames keep the 4-byte length layout of Framing,
  * cut into chunks that fit the negotiated MTU. Only one write or notification is in
  * flight per link. All state lives on the main looper.
  */
@@ -62,6 +65,7 @@ class BleLink(
   private val rotate = object : Runnable {
     override fun run() {
       ownNonce = freshNonce()
+      waitingSince = 0L
       // Who was seen before under an address that changed since is forgotten, not kept for ever.
       val now = System.currentTimeMillis()
       lastPresence.entries.removeAll { now - it.value > FORGET_MS }
@@ -84,6 +88,9 @@ class BleLink(
   private val mtus = HashMap<String, Int>()
   private var beacon: BleBeacon? = null
   private var quiet = false
+  // Since when a phone has been seen whose nonce says it dials this one, with no BLE link up and no
+  // phone connecting: 0 while none waits (awaitDial).
+  private var waitingSince = 0L
   private var tx: BluetoothGattCharacteristic? = null
 
   @Volatile private var server: BluetoothGattServer? = null
@@ -158,6 +165,7 @@ class BleLink(
     mtus.clear()
     lastPresence.clear()
     lastDialAt.clear()
+    waitingSince = 0L
   }
 
   private fun erevosService(): BluetoothGattService {
@@ -204,7 +212,26 @@ class BleLink(
       onPresence(address)
     }
     // The lower nonce dials, so each pair opens exactly one link.
-    if (nonce != null && ownNonce.toUInt() < nonce.toUInt()) dial(device)
+    if (nonce != null && ownNonce.toUInt() < nonce.toUInt()) dial(device) else if (nonce != null) awaitDial(now)
+  }
+
+  // A phone seen whose nonce says it dials this one (or the same nonce, so neither would): should no
+  // phone connect for UNANSWERED_MS, it may not see this one, or not reach it, and this one's nonce
+  // changes now, so the next time this phone may be the one that dials. Only with no BLE link up at
+  // all: a link is known by the address of the phone that dialed, not by the one it advertises.
+  private fun awaitDial(now: Long) {
+    if (pipes.isNotEmpty() || dialing.isNotEmpty()) {
+      waitingSince = 0L
+      return
+    }
+    if (waitingSince == 0L) {
+      waitingSince = now
+      return
+    }
+    if (now - waitingSince < UNANSWERED_MS) return
+    onLog("BLE: no phone dialed; a new nonce")
+    main.removeCallbacks(rotate)
+    rotate.run()
   }
 
   private fun dial(device: BluetoothDevice) {
@@ -223,6 +250,7 @@ class BleLink(
 
   private fun register(pipe: Pipe) {
     pipes[pipe.id] = pipe
+    waitingSince = 0L
     onLog("BLE link ready: ${pipe.address}")
     onLink(pipe.id)
   }
@@ -384,6 +412,8 @@ class BleLink(
     }
 
     override fun onConnectionStateChange(device: BluetoothDevice, status: Int, newState: Int) {
+      // A phone dialing this one: what waits for a dial waits again from now.
+      if (newState == BluetoothProfile.STATE_CONNECTED) main.post { waitingSince = 0L }
       if (newState != BluetoothProfile.STATE_DISCONNECTED) return
       main.post {
         mtus.remove(device.address)
@@ -490,6 +520,10 @@ class BleLink(
     // changes the random address it advertises from, at a time no one can guess.
     private const val ROTATE_MS = 9 * 60_000L
     private const val ROTATE_JITTER_MS = 3 * 60_000L
+    // How long a phone seen that should dial this one may take before this one's nonce changes:
+    // more than a dial takes to fail (about 30 seconds), and once in 30 seconds at most, as Android
+    // refuses a sixth scan started within 30.
+    private const val UNANSWERED_MS = 40_000L
     private const val FORGET_MS = 30 * 60_000L
     private val random = SecureRandom()
 
