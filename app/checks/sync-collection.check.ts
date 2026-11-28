@@ -127,6 +127,16 @@ test('the server goes to the devices, to fetch from; copying to it stays each de
   // Its own copying turned on: nothing goes for it.
   dell.c = { ...dell.c, server: { ...dell.c.server!, on: true } };
   assert.deepEqual(collectionChanges(dell.log, dell.c, dell.since), []);
+  // Its password changed on the phone: for the same folder, what is still to be deleted there
+  // stays, and nothing of it goes to the devices; for another folder, none.
+  dell.c = { ...dell.c, server: { ...dell.c.server!, drop: [hex('ee')] } };
+  assert.deepEqual(collectionChanges(dell.log, dell.c, dell.since), []);
+  phone.c = { ...phone.c, server: { ...server, password: 'pw2' } };
+  tell(phone, dell);
+  assert.deepEqual([dell.c.server?.password, dell.c.server?.drop], ['pw2', [hex('ee')]]);
+  phone.c = { ...phone.c, server: { ...server, folder: 'cd'.repeat(12) } };
+  tell(phone, dell);
+  assert.deepEqual([dell.c.server?.folder, dell.c.server?.drop], ['cd'.repeat(12), undefined]);
   // Forgotten on the phone: forgotten there too.
   const { server: _s, ...rest } = phone.c;
   phone.c = rest;

@@ -84,6 +84,14 @@ The fifth release candidate of Erevos Lite: Erevos 3.0.0-rc.5 for Erevos's own c
 - That mark, kept in the Collection and so in its backups, may be old: another phone whose Collection copies to the same
   folder may have deleted pieces there since. So neither a backup nor a move leaves the files out on the mark alone any
   more: each lists the folder first (PROPFIND), and a piece missing there or of another size takes the mark out.
+- A copy of the Collection to its server deletes there only the chunks of the files deleted here, and no other chunk the
+  catalogue does not name: until now it deleted every such chunk an hour after it first saw it, so another phone whose
+  Collection, restored from an older backup of this one, copies to the same folder could delete there the files only the
+  server kept for this phone, as after a move, while this one still counted its copies as whole. The ids of the files
+  deleted here, and of those a linked device deleted, are kept with the server, sealed in the Collection and so in its
+  backups, until a copy has deleted them there, also while copying is off or the server cannot be reached; a server
+  given again at the same address keeps them, as a linked device does when the server's password changes. A chunk left
+  there by a file this phone never deleted stays.
 - Over Bluetooth the phone with the lower random number (nonce) dials. One that sees a phone whose nonce says it dials,
   while no Bluetooth link is up and no phone connects for 40 seconds, now changes its own nonce at once instead of at the
   next turn, 9 to 12 minutes later, so either may dial the next time: once in 40 seconds at most, within Android's limit

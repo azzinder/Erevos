@@ -203,8 +203,10 @@ export function collectionFrom(log: Log, c: Collection, since: Since): { next: C
       changed = true;
       if (v && typeof v === 'object' && !Array.isArray(v)) {
         const given = v as Record<string, Json>;
-        // Copying to it is each device's own choice; fetching from it any device does.
-        server = { on: server?.on === true && server.folder === given.folder, url: String(given.url), user: String(given.user), password: String(given.password), folder: String(given.folder), last: 0 };
+        // Copying to it is each device's own choice; fetching from it any device does. The same
+        // folder keeps what is still to be deleted there (CollectionServer `drop`).
+        const keep = server?.folder === given.folder && server.drop ? { drop: server.drop } : {};
+        server = { on: server?.on === true && server.folder === given.folder, url: String(given.url), user: String(given.user), password: String(given.password), folder: String(given.folder), last: 0, ...keep };
       } else server = undefined;
     }
   }

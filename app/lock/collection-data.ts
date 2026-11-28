@@ -50,7 +50,10 @@ import { sealedFile, type Holder } from './sealed-file';
 // too: they are on the server, and the restored catalogue fetches them from there. That they were
 // whole is kept with the server too (`whole`, wholeMark), so it holds after Erevos starts again,
 // as long as the catalogue names the very chunks it named then: any file added or deleted since
-// changes the mark, and the chunks go into backups again until the next copy is whole.
+// changes the mark, and the chunks go into backups again until the next copy is whole. A file
+// deleted here is deleted there too, with the next copy (`drop`): only one deleted here, never a
+// chunk the catalogue does not know, as another phone's whose Collection, restored from a backup
+// of this one, copies to the same folder.
 
 export type CollectionPlace = { holder: Holder; space: number; key: Uint8Array };
 
@@ -63,9 +66,10 @@ export type CollectionFolder = { id: string; name: string; at: number };
  * A folder on a WebDAV server the place's chunks are copied to: the folder's address the owner
  * gave (https, ending in /), the user name and password for it, the random name of the subfolder
  * the chunks go in, whether it is on, and when the copies there were last whole (milliseconds, 0
- * if never), with the mark of the chunks the catalogue named then (`whole`, wholeMark).
+ * if never), with the mark of the chunks the catalogue named then (`whole`, wholeMark); and the
+ * ids of the files deleted here whose chunks the next copy deletes there (`drop`, MAX_DROP).
  */
-export type CollectionServer = { on: boolean; url: string; user: string; password: string; folder: string; last: number; whole?: string };
+export type CollectionServer = { on: boolean; url: string; user: string; password: string; folder: string; last: number; whole?: string; drop?: string[] };
 
 /** What was deleted, and when. */
 export type Gone = { id: string; at: number };
@@ -142,6 +146,8 @@ export const COLLECTION_CHUNKS = 4096;
 export const MAX_COLLECTION_FILE = COLLECTION_CHUNKS * room(CHUNK_SIZES[CHUNK_SIZES.length - 1]);
 /** How many deletions are remembered, the newest. */
 export const MAX_GONE = 2000;
+/** How many files deleted here, the newest, wait to be deleted on the server too (CollectionServer `drop`). */
+export const MAX_DROP = 5000;
 export const MAX_FOLDER_NAME = 60;
 /** How many files' places are remembered, the newest. */
 export const MAX_POSITIONS = 500;
@@ -166,7 +172,19 @@ function serverOf(value: unknown): CollectionServer | null {
   if (!v || typeof v.url !== 'string' || !/^https:\/\/\S+\/$/.test(v.url) || v.url.length > 2048) return null;
   if (typeof v.user !== 'string' || typeof v.password !== 'string' || typeof v.folder !== 'string' || !SERVER_FOLDER.test(v.folder)) return null;
   const whole = typeof v.whole === 'string' && MARK.test(v.whole) ? { whole: v.whole } : {};
-  return { on: v.on === true, url: v.url, user: v.user, password: v.password, folder: v.folder, last: isTime(v.last) ? v.last : 0, ...whole };
+  const ids = Array.isArray(v.drop) ? [...new Set(v.drop.filter((id): id is string => typeof id === 'string' && ID.test(id)))].slice(-MAX_DROP) : [];
+  return { on: v.on === true, url: v.url, user: v.user, password: v.password, folder: v.folder, last: isTime(v.last) ? v.last : 0, ...whole, ...(ids.length > 0 ? { drop: ids } : {}) };
+}
+
+// The Collection with the chunks of `out`, files it no longer has, to be deleted on its server too,
+// with the next copy: only when it has a server, and only those it does not name any more.
+function droppedOnServer(c: Collection, out: CollectionItem[]): Collection {
+  if (!c.server || out.length === 0) return c;
+  const named = new Set(c.items.flatMap((i) => [i.file.id, ...(i.thumb ? [i.thumb.id] : [])]));
+  const ids = out.flatMap((i) => [i.file.id, ...(i.thumb ? [i.thumb.id] : [])]).filter((id) => !named.has(id));
+  if (ids.length === 0) return c;
+  const drop = [...new Set([...(c.server.drop ?? []), ...ids])].slice(-MAX_DROP);
+  return { ...c, server: { ...c.server, drop } };
 }
 
 /** A file as the Collection keeps it: on this phone only, without a message's marks. */
@@ -520,7 +538,7 @@ export function moveItems(place: CollectionPlace, ids: string[], folder: string,
   });
 }
 
-/** Deletes files from the Collection, and their chunks once the catalogue no longer names them. */
+/** Deletes files from the Collection, and their chunks once the catalogue no longer names them: here at once, on its server with the next copy. */
 export async function deleteItems(place: CollectionPlace, ids: string[], now = Date.now()): Promise<void> {
   const going = new Set(ids);
   const removed = await change(place, async (c) => {
@@ -529,7 +547,8 @@ export async function deleteItems(place: CollectionPlace, ids: string[], now = D
     const items = c.items.filter((i) => !going.has(i.id));
     const positions = c.positions?.filter((p) => !going.has(p.id));
     const playlists = c.playlists?.map((l) => (l.items.some((id) => going.has(id)) ? { ...l, items: l.items.filter((id) => !going.has(id)), at: now } : l));
-    return { next: { ...c, items, gone: marked(c.gone, out.map((i) => i.id), now), ...(positions ? { positions } : {}), ...(playlists ? { playlists } : {}) }, result: out };
+    const next = { ...c, items, gone: marked(c.gone, out.map((i) => i.id), now), ...(positions ? { positions } : {}), ...(playlists ? { playlists } : {}) };
+    return { next: droppedOnServer(next, out), result: out };
   });
   for (const item of removed) {
     await deleteChunks(item.file.id, item.file.count).catch(() => undefined);
@@ -782,12 +801,13 @@ export function deleteChannelGroup(place: CollectionPlace, group: string): Promi
 /**
  * Changes the place's Collection as `merge` says, from what another of the account's devices did
  * (lib/collection-links.ts): the next Collection, or null for no change, and the files it no
- * longer has, whose chunks are deleted once the catalogue no longer names them.
+ * longer has, whose chunks are deleted once the catalogue no longer names them: here at once, on
+ * its server with the next copy.
  */
 export async function mergeCollection(place: CollectionPlace, merge: (now: Collection) => { next: Collection; dropped: CollectionItem[] } | null): Promise<CollectionItem[]> {
   const dropped = await change(place, async (c) => {
     const merged = merge(c);
-    return merged ? { next: checked(merged.next), result: merged.dropped } : { next: null, result: [] as CollectionItem[] };
+    return merged ? { next: droppedOnServer(checked(merged.next), merged.dropped), result: merged.dropped } : { next: null, result: [] as CollectionItem[] };
   });
   const still = new Set((await loadCollection(place)).items.flatMap((i) => [i.file.id, ...(i.thumb ? [i.thumb.id] : [])]));
   for (const item of dropped) {
@@ -856,6 +876,24 @@ export function noteServerWhole(place: CollectionPlace, folder: string, last: nu
       if (!c.server || c.server.folder !== folder) return { next: null, result: undefined };
       const { whole: _was, ...server } = c.server;
       return { next: { ...c, server: { ...server, last, ...(whole ? { whole } : {}) } }, result: undefined };
+    },
+    true,
+  );
+}
+
+/**
+ * The chunks of the files `ids`, deleted here, are not on the place's server in `folder` any more:
+ * deleted there, or never there. They are no longer to be deleted; no change to tell of.
+ */
+export function serverDropped(place: CollectionPlace, folder: string, ids: string[]): Promise<void> {
+  const done = new Set(ids);
+  return change(
+    place,
+    async (c) => {
+      if (!c.server || c.server.folder !== folder || !c.server.drop?.some((id) => done.has(id))) return { next: null, result: undefined };
+      const { drop, ...server } = c.server;
+      const left = drop.filter((id) => !done.has(id));
+      return { next: { ...c, server: left.length > 0 ? { ...server, drop: left } : server }, result: undefined };
     },
     true,
   );

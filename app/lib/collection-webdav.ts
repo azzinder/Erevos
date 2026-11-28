@@ -13,6 +13,7 @@ import {
   noteServerWhole,
   openPlaces,
   placeIsOpen,
+  serverDropped,
   serverHoldsAll,
   serverWhole,
   setCollectionServer,
@@ -45,9 +46,11 @@ import { plural } from './i18n';
 // subfolder (PROPFIND), sends each chunk not there, or there with another size, one at a time
 // (PUT), each tried again a few times after a while when the network fails, lists it again to see
 // that every chunk sent is there, of its size, before the copy counts as whole, and deletes there
-// the chunks the catalogue no longer names (DELETE). Nothing else in the subfolder is touched: only
-// names of chunks. So a copy cut short goes on where it stopped the next time, and one with
-// nothing new changes nothing.
+// the chunks of the files deleted here (DELETE; CollectionServer `drop`). Nothing else in the
+// subfolder is touched, not even a chunk the catalogue does not name and never deleted: it may be
+// another phone's whose Collection copies to the same folder, as one restored from a backup of
+// this one, or a linked device's new file this one has not heard of yet. So a copy cut short goes
+// on where it stopped the next time, and one with nothing new changes nothing.
 //
 // The owner can check the copies there (checkCollectionServer): every chunk the catalogue names is
 // listed, of its size, and a few, picked at random, are fetched and opened with their file's key.
@@ -156,7 +159,8 @@ export async function connectCollectionServer(place: CollectionPlace, address: s
   const url = await testCollectionServer(address, user, password, tor);
   const before = (await loadCollection(place)).server;
   const same = before?.url === url;
-  const server: CollectionServer = { on: true, url, user: user.trim(), password, folder: same ? before.folder : toHex(randomBytes(12)), last: same ? before.last : 0 };
+  // The same folder keeps what is still to be deleted there.
+  const server: CollectionServer = { on: true, url, user: user.trim(), password, folder: same ? before.folder : toHex(randomBytes(12)), last: same ? before.last : 0, ...(same && before.drop ? { drop: before.drop } : {}) };
   await ensureFolder(server, tor);
   await setCollectionServer(place, server);
   return server;
@@ -177,13 +181,6 @@ export async function forgetCollectionServer(place: CollectionPlace): Promise<vo
 }
 
 // Each place's status, and who watches it.
-// A chunk on the server that the catalogue here does not name is deleted only once it has not been
-// named for this long, over copies one after another: with the Collection on linked devices that
-// copy to the same folder, one whose catalogue has not yet heard of another's new file would else
-// delete that file's chunks. When each was first seen unnamed, by place, folder and name.
-const UNNAMED_MS = 60 * 60_000;
-const unnamedSince = new Map<string, number>();
-
 const statuses = new Map<string, ServerStatus>();
 const statusWatchers = new Map<string, Set<(status: ServerStatus) => void>>();
 
@@ -296,8 +293,8 @@ export async function checkedCollectionSkips({ move = false }: { move?: boolean 
 
 /**
  * Copies the place's Collection to its server once, now: sends the chunks not there whole, then
- * deletes there those the catalogue no longer names. Returns how it went; one that failed says why
- * in `error`, and the next one goes on from there. Stops with `signal`.
+ * deletes there those of the files deleted here. Returns how it went; one that failed says why in
+ * `error`, and the next one goes on from there. Stops with `signal`.
  */
 export async function copyToServer(place: CollectionPlace, signal?: AbortSignal, now: () => number = Date.now): Promise<ServerStatus> {
   const generation = collectionGeneration(place);
@@ -353,22 +350,16 @@ export async function copyToServer(place: CollectionPlace, signal?: AbortSignal,
       }
       if (short > 0) throw new CloudError(plural(short, 'After the copy, {n} of its pieces is not on the server whole: the next copy sends it again.', 'After the copy, {n} of its pieces are not on the server whole: the next copy sends them again.'));
     }
-    // Only names of chunks, and only those the catalogue has not named for a while.
-    const prefix = `${nameOf(place)}|${server.folder}|`;
-    for (const key of [...unnamedSince.keys()]) {
-      if (key.startsWith(prefix) && (wanted.has(key.slice(prefix.length)) || !there.has(key.slice(prefix.length)))) unnamedSince.delete(key);
-    }
-    for (const name of there.keys()) {
-      if (wanted.has(name)) continue;
-      if (signal?.aborted) throw new Stopped();
-      const since = unnamedSince.get(prefix + name);
-      if (since === undefined) {
-        unnamedSince.set(prefix + name, now());
-        continue;
+    // Only the chunks of files deleted here. One the catalogue does not name, and never deleted,
+    // stays: deleting it could take a file from another phone that has only the server for it.
+    const drop = new Set(server.drop ?? []);
+    if (drop.size > 0) {
+      for (const name of there.keys()) {
+        if (wanted.has(name) || !drop.has(name.slice(PREFIX.length, PREFIX.length + 32))) continue;
+        if (signal?.aborted) throw new Stopped();
+        await retried(async () => check(await askServer(folder, 'DELETE', name), [404]), signal);
       }
-      if (now() - since < UNNAMED_MS) continue;
-      await retried(async () => check(await askServer(folder, 'DELETE', name), [404]), signal);
-      unnamedSince.delete(prefix + name);
+      await serverDropped(place, server.folder, [...drop]).catch(() => undefined);
     }
     // Files the catalogue names that are whole neither here nor there: the copies are not whole, so
     // backups and moves no longer leave this Collection's chunks out for the server to give back.

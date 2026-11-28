@@ -48,6 +48,7 @@ export const VERSIONS: WhatsNew[] = [
     ],
     underTheHood: [
       mark("Until **Done**, the first start's choices are kept only on this device and the password only in memory; the first space is made then, already as visible as chosen, so it reaches no server before, and with INVISIBLE only through Tor."),
+      mark("A copy to the Collection's server now deletes there only the files deleted here, never pieces it does not know: another phone whose Collection, restored from a backup of this one, copies to the same folder could until now delete there the files only the server kept for this phone."),
       mark("Over Bluetooth, the phone with the lower random number dials: one that sees a phone that should dial it, while no phone connects for 40 seconds, now takes a new number at once instead of 9 to 12 minutes later, so that one of the two dials."),
     ],
   },

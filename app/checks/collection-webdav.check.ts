@@ -4,7 +4,8 @@
 
 // The Collection on a WebDAV server (lib/collection-webdav.ts): each place's chunks copied as they
 // are to a random subfolder there, only what is missing, going on after a failure, deletions
-// copied too, nothing else there touched; a file missing on the phone fetched back from there,
+// copied too, only those of files deleted here, nothing else there touched, not even another
+// phone's chunks in the same folder; a file missing on the phone fetched back from there,
 // only chunks that open with its key, with how far it is, stopped and gone on with; and a backup
 // made while the copies are whole leaving the chunks out, also after Erevos starts again, until
 // the catalogue names other chunks. A copy is read back as the server lists it before it counts as
@@ -21,7 +22,7 @@ import { test } from 'node:test';
 
 import { bytesSource } from '../lib/attachments';
 import { setCloudHttp } from '../lib/backup-cloud';
-import { bringBackAll, checkCollectionServer, checkedCollectionSkips, connectCollectionServer, copyToServer, fillItem, serverFolder, serverStatus, SERVER_SAMPLE, setServerRetry, testCollectionServer, turnCollectionServer } from '../lib/collection-webdav';
+import { bringBackAll, checkCollectionServer, checkedCollectionSkips, connectCollectionServer, copyToServer, fillItem, forgetCollectionServer, serverFolder, serverStatus, SERVER_SAMPLE, setServerRetry, testCollectionServer, turnCollectionServer } from '../lib/collection-webdav';
 import { randomBytes } from '../lib/crypto';
 import { PREFIX } from '../lock/attachment-files';
 import {
@@ -32,6 +33,7 @@ import {
   FillStoppedError,
   forgetCollectionRuns,
   loadCollection,
+  mergeCollection,
   openCollectionsLeftOut,
   openItem,
   openThumb,
@@ -217,7 +219,7 @@ t('a copy cut short by the network goes on where it stopped; a chunk there of an
   assert.deepEqual(await chunksThere(dav, p), localChunks());
 });
 
-t('deleting a file deletes its chunks there an hour later, and its small picture, but nothing that is not a chunk of this place', async () => {
+t('deleting a file deletes its chunks there with the next copy, and its small picture, and nothing this Collection did not delete', async () => {
   const dav = davServer();
   const p = place();
   await connectCollectionServer(p, ROOT, 'me', 'app-pass');
@@ -225,24 +227,64 @@ t('deleting a file deletes its chunks there an hour later, and its small picture
   const b = await addToCollection(p, bytesSource(randomBytes(1000)), { ...photo, name: 'b.jpg' });
   await copyToServer(p);
   const { folder } = (await loadCollection(p)).server!;
-  // Files of the owner's in the subfolder, one named almost as a chunk.
+  // Files of the owner's in the subfolder, one named almost as a chunk; and the chunk of a file this
+  // Collection never named: another phone's, whose Collection, restored from a backup of this one,
+  // copies to the same folder, with a file that only the server keeps for it.
   dav.there.set(`${folder}/holiday.jpg`, new Uint8Array(5));
   dav.there.set(`${folder}/erevos-file-xyz`, new Uint8Array(5));
+  const other = `${PREFIX}${'ab'.repeat(16)}-0`;
+  dav.there.set(`${folder}/${other}`, new Uint8Array(64 * 1024));
   await deleteItems(p, [a.id]);
-  // The first copy after only notes that the catalogue no longer names them: a linked device's
-  // new file, not yet heard of here, is kept so. An hour on, they go.
-  await copyToServer(p, undefined, () => 1_000);
-  assert.ok(dav.there.has(`${folder}/${PREFIX}${a.file.id}-0`));
-  await copyToServer(p, undefined, () => 1_000 + 30 * 60_000);
-  assert.ok(dav.there.has(`${folder}/${PREFIX}${a.file.id}-0`));
-  await copyToServer(p, undefined, () => 1_000 + 61 * 60_000);
+  // Kept, sealed with the server, until a copy deletes them there.
+  assert.deepEqual((await loadCollection(p)).server!.drop, [a.file.id, a.thumb!.id]);
+  dav.asked.length = 0;
+  await copyToServer(p);
+  assert.deepEqual(dav.asked.filter((x) => x.startsWith('DELETE')).sort(), [`DELETE ${folder}/${PREFIX}${a.file.id}-0`, `DELETE ${folder}/${PREFIX}${a.thumb!.id}-0`].sort());
   const left = await chunksThere(dav, p);
-  assert.deepEqual([...left.keys()].sort(), [...localChunks().keys()].sort());
-  assert.ok([...left.keys()].every((name) => name.includes(b.file.id)));
-  assert.ok(!dav.there.has(`${folder}/${PREFIX}${a.thumb!.id}-0`));
+  assert.deepEqual([...left.keys()].sort(), [...localChunks().keys(), other].sort());
+  assert.ok([...localChunks().keys()].every((name) => name.includes(b.file.id)));
   assert.ok(dav.there.has(`${folder}/holiday.jpg`));
   assert.ok(dav.there.has(`${folder}/erevos-file-xyz`));
   assert.ok(dav.there.has('notes.txt'));
+  assert.equal((await loadCollection(p)).server!.drop, undefined);
+  // Hours on, copy after copy, the other phone's chunk is still there.
+  dav.asked.length = 0;
+  await copyToServer(p, undefined, () => Date.now() + 2 * 3600_000);
+  await copyToServer(p, undefined, () => Date.now() + 30 * 3600_000);
+  assert.ok(dav.there.has(`${folder}/${other}`));
+  assert.ok(!dav.asked.some((x) => x.startsWith('DELETE')));
+});
+
+t('a file deleted with copying off, or while the server cannot be reached, or on a linked device, is deleted there once a copy can', async () => {
+  const dav = davServer();
+  const p = place();
+  await connectCollectionServer(p, ROOT, 'me', 'app-pass');
+  const a = await addToCollection(p, bytesSource(randomBytes(1000)), photo);
+  const b = await addToCollection(p, bytesSource(randomBytes(1000)), { ...photo, name: 'b.jpg' });
+  await copyToServer(p);
+  const { folder } = (await loadCollection(p)).server!;
+  await turnCollectionServer(p, false);
+  await deleteItems(p, [a.id]);
+  assert.deepEqual((await loadCollection(p)).server!.drop, [a.file.id]);
+  // Given again at the same address: the same folder, with what is still to be deleted there.
+  await connectCollectionServer(p, ROOT, 'me', 'app-pass');
+  const again = (await loadCollection(p)).server!;
+  assert.deepEqual([again.on, again.folder, again.drop], [true, folder, [a.file.id]]);
+  dav.setDown(true);
+  assert.notEqual((await copyToServer(p)).error, '');
+  assert.deepEqual((await loadCollection(p)).server!.drop, [a.file.id]);
+  dav.setDown(false);
+  // Deleted on another of the account's devices: here, and there with the next copy.
+  await mergeCollection(p, (c) => ({ next: { ...c, items: c.items.filter((i) => i.id !== b.id) }, dropped: c.items.filter((i) => i.id === b.id) }));
+  assert.deepEqual((await loadCollection(p)).server!.drop, [a.file.id, b.file.id]);
+  assert.equal((await copyToServer(p)).error, '');
+  assert.equal((await chunksThere(dav, p)).size, 0);
+  assert.equal((await loadCollection(p)).server!.drop, undefined);
+  // With no server, nothing is kept to delete there.
+  const c = await addToCollection(p, bytesSource(randomBytes(1000)), photo);
+  await forgetCollectionServer(p);
+  await deleteItems(p, [c.id]);
+  assert.equal((await loadCollection(p)).server, undefined);
 });
 
 t('a file missing on the phone is fetched from the server as it opens; a changed chunk there is refused', async () => {
