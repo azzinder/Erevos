@@ -352,6 +352,7 @@ export const chat: Record<string, string> = {
   'A file goes as it is, up to 100 MB, with whatever it says inside. The server keeps it, encrypted, until {name} takes it, 14 days at most.': 'Um arquivo vai como está, até 100 MB, com tudo o que tem dentro. O servidor o guarda, criptografado, até {name} buscá-lo, por no máximo 14 dias.',
   'Opening the photo…': 'Abrindo a foto…',
   'This photo is not on this phone.': 'Esta foto não está neste celular.',
+  'It did not come with the backup or the move. Whoever sent it can send it again.': 'O backup ou a mudança de celular não a trouxe. Quem a enviou pode enviá-la de novo.',
   'Save in another folder': 'Salvar em outra pasta',
   'Close': 'Fechar',
   'Photos and files from someone you have not accepted wait until you accept the request.': 'Fotos e arquivos de alguém que você não aceitou esperam até você aceitar a solicitação.',

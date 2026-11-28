@@ -51,7 +51,7 @@ The fifth release candidate of Erevos Lite: Erevos 3.0.0-rc.5 for Erevos's own c
   screen once the space is open, as they need its server.
 - **A photo not on this phone says so** (#80): a photo of a chat that a backup or a move did not bring, only its place in
   the chat, now shows **Photo · not on this phone**, and opened, **This photo is not on this phone.** with only
-  **Close**, instead of **Opening the photo…** for ever.
+  **Close**, and that whoever sent it can send it again, instead of **Opening the photo…** for ever.
 - **The Collection says at once what its server lacks** (#80): a video or another file not on this phone, fetched from
   the Collection's WebDAV server as it opens, stops at the first piece the server does not have whole and says the file
   is not on this device, keeping what came before it, instead of asking for each of the other pieces first, one after

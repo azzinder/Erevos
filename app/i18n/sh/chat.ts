@@ -353,6 +353,7 @@ export const chat: Record<string, string> = {
   'A file goes as it is, up to 100 MB, with whatever it says inside. The server keeps it, encrypted, until {name} takes it, 14 days at most.': 'Datoteka ide onakva kakva je, do 100 MB, sa svime što je u njoj. Server je čuva, šifriranu, dok je {name} ne preuzme, najviše 14 dana.',
   'Opening the photo…': 'Otvaranje fotografije…',
   'This photo is not on this phone.': 'Ova fotografija nije na ovom telefonu.',
+  'It did not come with the backup or the move. Whoever sent it can send it again.': 'Rezervna kopija ili prelazak s drugog telefona je nisu donijeli. Ko ju je poslao može je poslati ponovo.',
   'Save in another folder': 'Sačuvaj u drugi folder',
   'Close': 'Zatvori',
   'Photos and files from someone you have not accepted wait until you accept the request.': 'Fotografije i datoteke od nekoga koga niste prihvatili čekaju dok ne prihvatite zahtjev.',

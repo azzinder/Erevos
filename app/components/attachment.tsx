@@ -253,9 +253,19 @@ export function FileViewer({ file, uri, onSave, onOpen, onClose, once = false }:
         <View style={styles.photoViewer}>
           {uri ? (
             <ZoomPhoto key={file.id} uri={uri} w={file.w} h={file.h} onTap={() => setBars((shown) => !shown)} />
+          ) : missing ? (
+            // Not a restore again: that puts the backup in place of everything, and what came since would go.
+            <View style={styles.notHere}>
+              <Text color="#FFFFFF" style={styles.centered}>
+                {t('This photo is not on this phone.')}
+              </Text>
+              <Text color="#FFFFFF" style={styles.centered}>
+                {t('It did not come with the backup or the move. Whoever sent it can send it again.')}
+              </Text>
+            </View>
           ) : (
             <Text color="#FFFFFF" style={styles.opening}>
-              {missing ? t('This photo is not on this phone.') : t('Opening the photo…')}
+              {t('Opening the photo…')}
             </Text>
           )}
           {bars ? (
@@ -470,6 +480,10 @@ const makeStyles = (colors: Colors) =>
     },
     opening: {
       textAlign: 'center',
+    },
+    notHere: {
+      paddingHorizontal: space.xl,
+      gap: space.sm,
     },
     photoBar: {
       position: 'absolute',

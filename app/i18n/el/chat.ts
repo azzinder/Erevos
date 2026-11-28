@@ -353,6 +353,7 @@ export const chat: Record<string, string> = {
   'A file goes as it is, up to 100 MB, with whatever it says inside. The server keeps it, encrypted, until {name} takes it, 14 days at most.': 'Ένα αρχείο πηγαίνει όπως είναι, έως 100 MB, με ό,τι γράφει μέσα του. Ο server το κρατά κρυπτογραφημένο μέχρι να το πάρει ο/η {name}, 14 ημέρες το πολύ.',
   'Opening the photo…': 'Άνοιγμα της φωτογραφίας…',
   'This photo is not on this phone.': 'Αυτή η φωτογραφία δεν είναι σε αυτό το τηλέφωνο.',
+  'It did not come with the backup or the move. Whoever sent it can send it again.': 'Δεν την έφερε το αντίγραφο ασφαλείας ή η μεταφορά. Όποιος την έστειλε μπορεί να τη στείλει ξανά.',
   'Save in another folder': 'Αποθήκευση σε άλλο φάκελο',
   'Close': 'Κλείσιμο',
   'Photos and files from someone you have not accepted wait until you accept the request.': 'Οι φωτογραφίες και τα αρχεία από κάποιον που δεν έχεις αποδεχτεί περιμένουν ώσπου να αποδεχτείς το αίτημα.',

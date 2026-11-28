@@ -42,7 +42,8 @@ test('the bubble and the viewer say it, and the viewer offers nothing to save', 
   assert.match(bubble, /\{status \?\? \(missing \? t\('Photo · not on this phone'\) : t\('Photo · tap to see it'\)\)\}/);
   const viewer = between('export function FileViewer(', '/**\n * A photo of a Matrix');
   assert.match(viewer, /const missing = usePhotoNotHere\(photo && !uri \? file\.id : undefined\);/);
-  assert.match(viewer, /\{missing \? t\('This photo is not on this phone\.'\) : t\('Opening the photo…'\)\}/);
+  // Not «Opening the photo…» for ever: that it is not here, and what can be done, never a restore again.
+  assert.match(viewer, /\) : missing \? \([\s\S]*?<View style=\{styles\.notHere\}>\s*\n\s*<Text[^>]*>\s*\n\s*\{t\('This photo is not on this phone\.'\)\}[\s\S]*?\{t\('It did not come with the backup or the move\. Whoever sent it can send it again\.'\)\}[\s\S]*?<\/View>\s*\n\s*\) : \(\s*\n\s*<Text[^>]*>\s*\n\s*\{t\('Opening the photo…'\)\}/);
   // Not here: only Close, as for a photo to see once.
   assert.match(viewer, /const tools = once \|\| missing \? \(\s*\n\s*<Row wrap style=\{styles\.viewerTools\}>\s*\n\s*<Button title=\{t\('Close'\)\}/);
 });
@@ -50,7 +51,9 @@ test('the bubble and the viewer say it, and the viewer offers nothing to save', 
 test('every language says it', () => {
   for (const lang of ['de', 'el', 'es', 'fr', 'it', 'pt', 'sh']) {
     const words = read(`i18n/${lang}/chat.ts`);
-    for (const key of ['Photo · not on this phone', 'This photo is not on this phone.']) assert.ok(words.includes(`'${key}': '`), `${lang}: ${key}`);
+    for (const key of ['Photo · not on this phone', 'This photo is not on this phone.', 'It did not come with the backup or the move. Whoever sent it can send it again.'])
+      assert.ok(words.includes(`'${key}': '`), `${lang}: ${key}`);
   }
   assert.match(read('i18n/el/chat.ts'), /'This photo is not on this phone\.': 'Αυτή η φωτογραφία δεν είναι σε αυτό το τηλέφωνο\.'/);
+  assert.match(read('i18n/el/chat.ts'), /'It did not come with the backup or the move\. Whoever sent it can send it again\.': 'Δεν την έφερε το αντίγραφο ασφαλείας ή η μεταφορά\. Όποιος την έστειλε μπορεί να τη στείλει ξανά\.'/);
 });
