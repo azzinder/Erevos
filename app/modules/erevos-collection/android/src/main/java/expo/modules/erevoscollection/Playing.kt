@@ -120,6 +120,9 @@ internal object Playing {
   private var reconnects = 0
   private var reconnectedAt = 0L
   private val reconnect = Runnable { reconnectNow() }
+  // Whether a station dropped on the way waits to be asked again, until it is: a video keeps the
+  // screen on meanwhile (awake).
+  private var reconnecting = false
 
   private fun isStation(index: Int) = items.getOrNull(index)?.url != null
 
@@ -132,13 +135,19 @@ internal object Playing {
     reconnects++
     main.removeCallbacks(reconnect)
     main.postDelayed(reconnect, delay)
+    reconnecting = true
     tell(null)
     return true
   }
 
   private fun reconnectNow(force: Boolean = false) {
+    reconnecting = false
     val p = player ?: return
-    if (!isStation(p.currentMediaItemIndex) || (!force && !p.playWhenReady)) return
+    if (!isStation(p.currentMediaItemIndex) || (!force && !p.playWhenReady)) {
+      // Not asked again after all: the screen need not stay on for it.
+      tellAwake()
+      return
+    }
     reconnectedAt = android.os.SystemClock.elapsedRealtime()
     // A live stream has no place to go back to: it starts again from what it sends now.
     p.seekToDefaultPosition(p.currentMediaItemIndex)
@@ -154,6 +163,20 @@ internal object Playing {
 
   /** Told when the player is made or goes, for the video view. */
   val onPlayer = mutableSetOf<(ExoPlayer?) -> Unit>()
+
+  /** Told whether a video shown keeps the screen on (awake) whenever the state may have changed, on the main thread: for the video view. */
+  val onAwake = mutableSetOf<(Boolean) -> Unit>()
+
+  /**
+   * Whether a video shown keeps the screen on: while the list plays or loads, and while a station
+   * dropped on the way waits to be asked again; not once it is paused, at its end, stopped by an
+   * error, or gone. Only the video view asks, while it shows: music and stations play on with the
+   * screen off.
+   */
+  fun awake(): Boolean {
+    val p = player ?: return false
+    return p.playWhenReady && (p.playbackState == Player.STATE_READY || p.playbackState == Player.STATE_BUFFERING || reconnecting)
+  }
 
   private val listener = object : Player.Listener {
     override fun onEvents(player: Player, events: Player.Events) {
@@ -240,6 +263,7 @@ internal object Playing {
     resumed.clear()
     retried = -1
     main.removeCallbacks(reconnect)
+    reconnecting = false
     reconnects = 0
     reconnectedAt = 0L
     val folder = appContext.filesDir
@@ -336,6 +360,7 @@ internal object Playing {
   fun resume() {
     val p = player ?: return
     main.removeCallbacks(reconnect)
+    reconnecting = false
     reconnects = 0
     if (isStation(p.currentMediaItemIndex) && p.playbackState in listOf(Player.STATE_ENDED, Player.STATE_IDLE)) {
       reconnectNow(force = true)
@@ -432,6 +457,7 @@ internal object Playing {
    */
   fun stop(context: Context?, fromService: Boolean = false) {
     main.removeCallbacks(reconnect)
+    reconnecting = false
     val p = player
     if (p != null && p.mediaItemCount > 0) {
       val index = p.currentMediaItemIndex
@@ -536,6 +562,12 @@ internal object Playing {
   private fun tell(error: String? = null) {
     val state = state(error)
     onState?.invoke(state)
+    tellAwake()
+  }
+
+  private fun tellAwake() {
+    val on = awake()
+    onAwake.toList().forEach { it(on) }
   }
 
   /** The file a link of the player names, while its list plays. */

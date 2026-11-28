@@ -20,6 +20,10 @@ and 0.1.15 never came out.
 - **The first start's main button looks right** (#82): on Android its colour now reaches its right end, on every step.
   Until now it stopped short of it by the button's two inner margins, with the dark ground showing there; in a browser
   it was right already.
+- **The screen stays on while a video plays** (#83): on Android a TV channel or a video of the Collection now keeps the
+  screen on as it plays, also while it loads or while a channel dropped on the way is asked again; paused, at its end or
+  stopped, the screen goes off again as the phone sets. Until now the screen dimmed and then locked, and with **Stop
+  playing when the space locks** on, the channel then stopped too.
 
 ### Under the hood
 

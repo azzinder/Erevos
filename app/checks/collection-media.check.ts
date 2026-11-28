@@ -5,10 +5,13 @@
 // The Collection's music and videos beyond playing a file: the list as the player's screen changes
 // it (lib/collection-queue.ts: shuffle, repeat, speed, which files start where they were left),
 // where files were left, kept sealed in the place's catalogue (lock/collection-data.ts), and what a
-// file says of itself, read from its first bytes for the page's player (lib/media-tags.ts).
+// file says of itself, read from its first bytes for the page's player (lib/media-tags.ts). And,
+// read from its source, that a video shown on Android keeps the screen on while it plays.
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { bytesSource } from '../lib/attachments';
@@ -545,4 +548,28 @@ t('a place keeps at most MAX_CHANNELS channels', async () => {
   const many = Array.from({ length: MAX_CHANNELS + 3 }, (_, i) => ({ name: `C${i}`, url: `https://c.example/${i}.m3u8`, mime: HLS }));
   assert.deepEqual(await addChannels(p, many), { added: MAX_CHANNELS, skipped: 3 });
   assert.equal((await loadCollection(p)).channels?.length, MAX_CHANNELS);
+});
+
+test('a video shown on Android keeps the screen on while it plays, loads or a channel is asked again, and only then', () => {
+  const kotlin = (name: string) => readFileSync(join(import.meta.dirname, '../modules/erevos-collection/android/src/main/java/expo/modules/erevoscollection', name), 'utf8');
+  const playing = kotlin('Playing.kt');
+  assert.ok(playing.includes('return p.playWhenReady && (p.playbackState == Player.STATE_READY || p.playbackState == Player.STATE_BUFFERING || reconnecting)'));
+  // Told whenever JavaScript is told the state, which is on every change of the player.
+  assert.ok(playing.includes('    onState?.invoke(state)\n    tellAwake()\n'));
+  assert.ok(playing.includes('private fun tellAwake() {\n    val on = awake()\n    onAwake.toList().forEach { it(on) }\n'));
+  // A station dropped on the way keeps it on while it waits to be asked again, and every way the
+  // wait ends says so: asked again, or another list, Play, or Stop instead.
+  assert.ok(playing.includes('main.postDelayed(reconnect, delay)\n    reconnecting = true\n    tell(null)'));
+  const again = playing.slice(playing.indexOf('private fun reconnectNow('), playing.indexOf('reconnectedAt = android.os.SystemClock.elapsedRealtime()'));
+  assert.ok(again.startsWith('private fun reconnectNow(force: Boolean = false) {\n    reconnecting = false\n') && again.includes('tellAwake()\n      return'));
+  const cancels = playing.split('main.removeCallbacks(reconnect)\n').slice(1);
+  assert.equal(cancels.length, 4);
+  for (const after of cancels) assert.ok(after.startsWith('    main.postDelayed(reconnect, delay)') || after.startsWith('    reconnecting = false'), after.slice(0, 60));
+  // The view sets it as it shows, follows it, and lets it go as it goes.
+  const view = kotlin('VideoView.kt');
+  assert.ok(view.includes('private val awake: (Boolean) -> Unit = { on -> view.keepScreenOn = on }'));
+  const shown = view.slice(view.indexOf('override fun onAttachedToWindow()'), view.indexOf('override fun onDetachedFromWindow()'));
+  assert.ok(shown.includes('Playing.onAwake.add(awake)') && shown.includes('view.keepScreenOn = Playing.awake()'));
+  const gone = view.slice(view.indexOf('override fun onDetachedFromWindow()'));
+  assert.ok(gone.includes('Playing.onAwake.remove(awake)') && gone.includes('view.keepScreenOn = false'));
 });

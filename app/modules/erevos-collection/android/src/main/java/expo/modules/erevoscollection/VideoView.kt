@@ -21,6 +21,10 @@ import expo.modules.kotlin.views.ExpoView
  *
  * The Collection's screen keeps Erevos's window out of screenshots (FLAG_SECURE); the video is
  * drawn on a surface of its own, which is marked secure as well, so it cannot be captured either.
+ *
+ * While it shows, it keeps the screen on as long as the video plays, loads, or a channel dropped on
+ * the way is asked again (Playing.awake): Media3's view does not, so the screen dimmed and locked
+ * under a TV channel. Paused, ended or stopped, the screen goes off again as the phone sets.
  */
 @OptIn(UnstableApi::class)
 class VideoView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
@@ -34,6 +38,7 @@ class VideoView(context: Context, appContext: AppContext) : ExpoView(context, ap
   }
 
   private val follow: (ExoPlayer?) -> Unit = { player -> view.player = player }
+  private val awake: (Boolean) -> Unit = { on -> view.keepScreenOn = on }
 
   init {
     addView(view, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -42,12 +47,16 @@ class VideoView(context: Context, appContext: AppContext) : ExpoView(context, ap
   override fun onAttachedToWindow() {
     super.onAttachedToWindow()
     Playing.onPlayer.add(follow)
+    Playing.onAwake.add(awake)
     view.player = Playing.player
+    view.keepScreenOn = Playing.awake()
   }
 
   override fun onDetachedFromWindow() {
     Playing.onPlayer.remove(follow)
+    Playing.onAwake.remove(awake)
     view.player = null
+    view.keepScreenOn = false
     super.onDetachedFromWindow()
   }
 }

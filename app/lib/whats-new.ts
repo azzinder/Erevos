@@ -27,6 +27,7 @@ export const NEXT: Changes = {
   forYou: [
     mark("**The web app on an iPhone keeps clear of its top edge**: added to the home screen, Erevos now starts below the status bar and the notch, as on a phone, so the buttons at the top show and can be tapped."),
     mark("**The first start's main button looks right**: on Android its colour now reaches its right end, on every step."),
+    mark("**The screen stays on while a video plays**: on Android a TV channel or a video of the Collection now keeps the screen on as it plays, instead of the screen dimming and then locking. See [Collection](#collection)."),
   ],
   underTheHood: [],
 };
