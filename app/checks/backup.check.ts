@@ -62,6 +62,7 @@ import {
   CloudError,
   cloudParts,
   cloudServer,
+  cloudStatusText,
   cloudThroughTor,
   fetchFromCloud,
   listCloud,
@@ -76,6 +77,7 @@ import {
   startCloudBackup,
   stopCloudBackup,
   type CloudBackup,
+  type CloudReuse,
 } from '../lib/backup-cloud';
 import { setCore, type Core } from '../lib/core';
 import { setThroughTor, setTorReady } from '../lib/relay';
@@ -905,7 +907,7 @@ t('sends automatic backups to a WebDAV folder under random names, keeps the newe
   assert.equal(await loadCloudBackup(), null);
 });
 
-t('a part the server misses for a moment, busy (503), slow (408), locked (423) or out of reach, goes again, and only one it keeps missing ends the backup', async () => {
+t('a part the server misses for a moment, busy (503), slow (408) or out of reach, goes again, and only one it keeps missing ends the backup', async () => {
   const there = new Map<string, Uint8Array>();
   const server = davServer(there, () => 'app-pass');
   // The PUTs the server misses next, each as it says: a status, or no answer at all.
@@ -925,7 +927,7 @@ t('a part the server misses for a moment, busy (503), slow (408), locked (423) o
     let cloud = await startCloudBackup('https://cloud.example/dav/Backups', 'me', 'app-pass');
     await phone();
     const key = await backupKey('backup-pass');
-    misses = [503, 'unreached', 408, 423];
+    misses = [503, 'unreached', 408, 408];
     cloud = await sendToCloud(cloud, toServer(key), 3, 1);
     assert.equal(cloud.error, '');
     assert.equal(cloud.last, 1);
@@ -947,6 +949,153 @@ t('a part the server misses for a moment, busy (503), slow (408), locked (423) o
     assert.equal(asked.filter((method) => method === 'PUT').length, 1);
   } finally {
     setCloudRetry([2_000, 10_000, 30_000, 60_000, 120_000, 300_000]);
+    setCloudHttp(null);
+    await stopCloudBackup();
+  }
+});
+
+t('a piece the server keeps locked (423), as Nextcloud does for an hour after it cut an upload off, goes at once under its next name, the backup under another random one, and only a folder locked whole ends it, in plain words', async () => {
+  const there = new Map<string, Uint8Array>();
+  const server = davServer(there, () => 'app-pass');
+  // The names the server keeps locked, for a PUT and a DELETE alike; which PUTs, counted from 1,
+  // find their name locked; and with `all`, every one.
+  const locked = new Set<string>();
+  let lockAt = new Set<number>();
+  let all = false;
+  const puts: string[] = [];
+  const deletes: string[] = [];
+  setCloudHttp(async (method, url, headers, body) => {
+    const name = url.slice(url.lastIndexOf('/') + 1);
+    if (method === 'PUT') {
+      puts.push(name);
+      if (all || lockAt.has(puts.length)) locked.add(name);
+    }
+    if (method === 'DELETE') deletes.push(name);
+    if ((method === 'PUT' || method === 'DELETE') && locked.has(name)) return { status: 423, bytes: new Uint8Array(0) };
+    return server(method, url, headers, body);
+  });
+  // A name locked is not asked again after a wait: these would show it, as an hour would.
+  setCloudRetry([1, 1, 1, 1]);
+  try {
+    let cloud = await startCloudBackup('https://cloud.example/dav/Backups', 'me', 'app-pass');
+    const { clip } = await phone();
+    const key = await backupKey('backup-pass');
+
+    // Its one part finds its name locked: asked once, it goes under the next name, then the backup.
+    lockAt = new Set([1]);
+    cloud = await sendToCloud(cloud, toServer(key), 3, 1);
+    assert.equal(cloud.error, '');
+    assert.equal(cloud.last, 1);
+    const [first] = cloud.names;
+    const { seed, count } = cloud.parts[first];
+    assert.equal(count, 2);
+    assert.deepEqual(puts, [partName(seed, 0), partName(seed, 1), first]);
+    assert.deepEqual([...there.keys()].sort(), [partName(seed, 1), first].sort());
+    assert.deepEqual(cloud.unfinished, []);
+
+    // The backup itself finds its name locked: it goes under another random name, and the locked
+    // one is asked to go, as it would be there whole had the server ended that upload after all.
+    puts.length = 0;
+    deletes.length = 0;
+    lockAt = new Set([2]);
+    cloud = await sendToCloud(cloud, toServer(key), 3, 2);
+    assert.equal(cloud.error, '');
+    assert.equal(cloud.last, 2);
+    const second = cloud.names[1];
+    assert.equal(puts.length, 3);
+    assert.equal(puts[0], partName(cloud.parts[second].seed, 0));
+    assert.equal(puts[2], second);
+    assert.match(puts[1], /^[0-9a-f]{24}$/);
+    assert.notEqual(puts[1], second);
+    assert.deepEqual(deletes, [puts[1]]);
+    assert.ok(there.has(second) && !there.has(puts[1]));
+    assert.equal(cloud.parts[second].count, 1);
+
+    // A folder that keeps every name locked, as while it is being deleted: three names for the
+    // first part, then it ends, saying so in plain words; what it left goes once the folder lets it.
+    puts.length = 0;
+    all = true;
+    const failed = await sendToCloud(cloud, toServer(key), 3, 3);
+    assert.match(failed.error, /locked \(423\)/);
+    assert.match(failed.error, /up to an hour/);
+    assert.equal(failed.last, 2);
+    assert.equal(puts.length, 3);
+    assert.equal(new Set(puts).size, 3);
+    assert.equal(failed.unfinished.length, 1);
+    assert.deepEqual(puts, [0, 1, 2].map((n) => partName(failed.unfinished[0].seed, n)));
+    all = false;
+    locked.clear();
+    cloud = await sendToCloud(failed, toServer(key), 3, 4);
+    assert.equal(cloud.error, '');
+    assert.deepEqual(cloud.unfinished, []);
+    assert.equal(cloud.names.length, 3);
+    // On the server only the backups kept and the parts they went under.
+    const kept = cloud.names.flatMap((sent) => [sent, ...Array.from({ length: cloud.parts[sent].count }, (_, n) => partName(cloud.parts[sent].seed, n))]);
+    for (const name of there.keys()) assert.ok(kept.includes(name), name);
+
+    // The first one opens from the server whole, its part from the name it went under.
+    const reach = cloudServer('https://cloud.example/dav/Backups', 'me', 'app-pass');
+    const opened = await openBackup(await fetchFromCloud(reach, first), 'backup-pass');
+    assert.deepEqual(opened.parts!.names, [partName(seed, 1)]);
+    const parts = await cloudParts(reach);
+    assert.deepEqual(parts.missing(opened.parts!.names), []);
+    wipe();
+    await restoreBackup(opened, parts.read);
+    assert.deepEqual(await loadClip(clip), new Uint8Array([1, 2, 3, 4]));
+
+    // What the screen says of a server too slow, or of one that keeps something locked.
+    assert.equal(cloudStatusText(408), 'The server stopped waiting: the connection was too slow (408). Send again on a faster connection.');
+    assert.match(cloudStatusText(423)!, /^The server keeps a file there, or the folder, locked \(423\)/);
+    assert.equal(cloudStatusText(502), 'The server answered 502.');
+  } finally {
+    setCloudRetry([2_000, 10_000, 30_000, 60_000, 120_000, 300_000]);
+    setCloudHttp(null);
+    await stopCloudBackup();
+  }
+});
+
+t('an automatic backup that names a part of the one before still says so when a part of its own went under its next name', async () => {
+  const there = new Map<string, Uint8Array>();
+  const server = davServer(there, () => 'app-pass');
+  // With `lockNext`, the next PUT finds its name locked, then and after.
+  const locked = new Set<string>();
+  let lockNext = false;
+  setCloudHttp(async (method, url, headers, body) => {
+    const name = url.slice(url.lastIndexOf('/') + 1);
+    if (method === 'PUT' && lockNext) {
+      lockNext = false;
+      locked.add(name);
+    }
+    if ((method === 'PUT' || method === 'DELETE') && locked.has(name)) return { status: 423, bytes: new Uint8Array(0) };
+    return server(method, url, headers, body);
+  });
+  try {
+    let cloud = await startCloudBackup('https://cloud.example/dav/Backups', 'me', 'app-pass');
+    await phone();
+    const key = await backupKey('backup-pass');
+    // As automatic backups make them (lib/backup-folder.ts), with the book of what each named.
+    const book = new Map<string, PartMade[]>();
+    const auto = (parts: PartSink, reuse?: CloudReuse) => makeBackup(key, { parts, bare: true, ...reuse });
+    cloud = await sendToCloud(cloud, auto, 3, 1, book);
+    assert.equal(cloud.error, '');
+    const [first] = cloud.names;
+    assert.deepEqual(cloud.parts[first], { seed: cloud.parts[first].seed, count: 1 });
+
+    // A new photo: the next names the part of the first and one of its own, which went under its
+    // second name. It says it is shared all the same, so the part of the first stays while it is kept.
+    addPhoto(1024);
+    lockNext = true;
+    cloud = await sendToCloud(cloud, auto, 3, 2, book);
+    assert.equal(cloud.error, '');
+    const second = cloud.names[1];
+    const { seed } = cloud.parts[second];
+    assert.deepEqual(cloud.parts[second], { seed, count: 2, shared: true });
+    assert.deepEqual(
+      book.get(second)!.map((part) => part.name),
+      [partName(cloud.parts[first].seed, 0), partName(seed, 1)],
+    );
+    assert.ok(there.has(partName(seed, 1)) && !there.has(partName(seed, 0)));
+  } finally {
     setCloudHttp(null);
     await stopCloudBackup();
   }
@@ -2336,7 +2485,16 @@ test('of a folder of automatic backups only the parts none of the newest names g
 
 t('made every 6 hours for days as photos come and go, with backups by hand, a new password and the ledger lost between: the folder and the server keep the newest backups and every part they name, and each restores as the phone was then', async () => {
   const there = new Map<string, Uint8Array>();
-  setCloudHttp(async (method, url, headers, body) => davServer(there, () => 'app-pass')(method, url, headers, body));
+  // Now and then the server keeps a name locked, as after it cut an upload off (423), until the
+  // next run: what was to go under it goes under another.
+  const locked = new Set<string>();
+  let puts = 0;
+  setCloudHttp(async (method, url, headers, body) => {
+    const name = url.slice(url.lastIndexOf('/') + 1);
+    if (method === 'PUT' && ++puts % 7 === 3) locked.add(name);
+    if ((method === 'PUT' || method === 'DELETE') && locked.has(name)) return { status: 423, bytes: new Uint8Array(0) };
+    return davServer(there, () => 'app-pass')(method, url, headers, body);
+  });
   const uri = 'content://com.android.externalstorage.documents/tree/primary%3AErevos';
   folders.set(uri, new Map());
   const folder = folders.get(uri)!;
@@ -2433,6 +2591,8 @@ t('made every 6 hours for days as photos come and go, with backups by hand, a ne
     let cloud: CloudBackup | null = null;
     for (let run = 0; run < 13; run++) {
       const at = start + run * HOURS;
+      // Hours later, the server let go of what it kept locked.
+      locked.clear();
       // What changed on the phone since; nothing before the second.
       if (run !== 1) {
         if (random() < 0.6) photo();

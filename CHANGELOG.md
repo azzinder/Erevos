@@ -28,6 +28,12 @@ and 0.1.15 never came out.
   turned on in **Collection settings**, the very next photo or video brought in from the gallery or the phone's files is
   now deleted from the gallery too, once you confirm in Android's window. Until now the Collection's screen kept its
   settings as they were when it opened, so the original stayed, with nothing said, until the Collection was opened again.
+- **A backup to a server gets past a locked file** (#86): when the server keeps a file it is sent locked (it answers
+  423), as Nextcloud does for up to an hour after it cut off an upload that took longer than it allows, that piece of
+  the backup, or the backup itself, now goes at once under another name, and the backup goes on. Until now Erevos asked
+  again under the same name for some nine minutes, in vain, and then stopped the whole backup with **The server
+  answered 423**. Only a folder that keeps every name locked still stops it, and the screen now says in plain words
+  what that means, and what a server's 408 means: a connection too slow for it.
 
 ### Under the hood
 

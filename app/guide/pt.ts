@@ -3719,7 +3719,7 @@ pasta toda. Fica em **Configurações** → **Dados e dispositivos** →
   mensagens de voz dele vão como envios próprios, todos do mesmo tamanho, cada um também com um nome aleatório e selado
   com a senha do backup, preso a esse backup e ao lugar dele nele, para que nenhum possa ser trocado, tirado ou vir de
   outro backup sem que se perceba; o servidor guarda cada um enquanto algum dos backups que ele guarda precisar dele,
-  e depois o apaga. Os nomes deles têm o mesmo comprimento que o do backup, mas o tamanho os distingue dele, então o servidor pode contá-los e saber assim mais ou menos quanto o backup guarda. O que um backup interrompido deixou lá é apagado antes que o próximo vá, então um servidor que ficou sem espaço volta a ter. O servidor ainda
+  e depois o apaga. Os nomes deles têm o mesmo comprimento que o do backup, mas o tamanho os distingue dele, então o servidor pode contá-los e saber assim mais ou menos quanto o backup guarda. O que um backup interrompido deixou lá é apagado antes que o próximo vá, então um servidor que ficou sem espaço volta a ter. Um arquivo que o servidor mantém bloqueado, como o Nextcloud pode fazer por até uma hora depois de cortar um envio que demorou mais do que ele permite, vai na hora com outro nome; só uma pasta que mantém todos os nomes bloqueados interrompe o backup, e o Erevos avisa. O servidor ainda
   vê sua conta, quando chega um e mais ou menos o tamanho. No Android, os backups vão para lá como diz a escolha do espaço em
   **Configurações** → **Servidor e redes** → **Tor**{+, como o Matrix}: com **Tudo** só pelo Tor, então o servidor não vê o
   endereço do celular; com **Mensagens** pelo Tor assim que o Tor está pronto, e direto enquanto o Tor inicia ou

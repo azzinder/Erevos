@@ -301,4 +301,8 @@ export const cloudBackup: Record<string, string> = {
     "Ya no se envían a Google Drive",
   "The Erevos from F-Droid keeps to services anyone may run, so it sends no backups to Google Drive. Those already there stay until you delete them. Stop sending also takes back, at Google, Erevos's access to your Google Drive.":
     "El Erevos de F-Droid se queda con servicios que cualquiera puede ejecutar, así que no envía copias a Google Drive. Las que ya están allí se quedan hasta que las borres. «Dejar de enviar» además retira, en Google, el acceso de Erevos a tu Google Drive.",
+  "The server stopped waiting: the connection was too slow (408). Send again on a faster connection.":
+    "El servidor dejó de esperar: la conexión era demasiado lenta (408). Envíalo de nuevo con una conexión más rápida.",
+  "The server keeps a file there, or the folder, locked (423), as a server may for up to an hour after it cut an upload off. Try again later, on a fast connection.":
+    "El servidor mantiene bloqueado un archivo allí, o la carpeta (423), como puede hacer un servidor hasta una hora después de cortar una subida. Vuelve a intentarlo más tarde, con una conexión rápida.",
 };
