@@ -3678,6 +3678,7 @@ mantén junta toda la carpeta. Está en **Ajustes** → **Datos y dispositivos**
    servidor WebDAV, que una restauración trae de allí, ni una Colección que dejas fuera de las copias}. En Android y
    en la app de escritorio, Erevos la vuelve a leer luego de la carpeta, como tras cada copia automática (mira
    **Comprobar las copias** más abajo), y dice lo que encontró. Cuando termina, lo dice un aviso.
+   Mientras tanto, en Android, un aviso silencioso muestra también cuánto lleva, con una barra, como en toda copia que dura más de unos segundos, automática o enviada a un servidor; se va cuando la copia termina.
 2. **Copias automáticas:** elige **Cada 6 horas**, **Cada día** o **Cada semana**, y luego una carpeta y una
    contraseña. Erevos hace una mientras está abierto, en cuanto la última es más antigua que eso: cuando se abre un
    espacio, cada 15 minutos y al pasar a segundo plano, antes de bloquearse; nunca sin un espacio abierto. Cada una

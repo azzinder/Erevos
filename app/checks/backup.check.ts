@@ -14,7 +14,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSy
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { test } from 'node:test';
+import { mock, test } from 'node:test';
 
 import { decryptBytes, encryptBytes, HARD, hardCost, nodeStyleGcm, randomBytes, setGcm, setHardCost, setPbkdf2, sha256Bytes, toHex, utf8Decode, utf8Encode, webCryptoPbkdf2 } from '../lib/crypto';
 import { SmsLink } from '../lib/sms-link';
@@ -112,11 +112,12 @@ import { phoneCallsEntry } from '../lib/backup-calls';
 import { checkedWhole, checkListed, loadChecks } from '../lib/backup-check';
 import { folderPlace, loadLedger, saveLedger, serverPlace, type Ledger } from '../lib/backup-ledger';
 import { backupMaking, beginBackupMaking, clearBackupMadeNote, forgetBackupMaking, onBackupMaking } from '../lib/backup-making';
+import { backupProgressEnded, setBackupProgressPace } from '../lib/backup-notice';
 import { phoneSettingsForBackup, putPhoneSettings } from '../lib/backup-native';
 import { deleteBackupFiles, listBackupFiles, partsIn, writeBackup } from '../lib/backup-place';
 import { rulesFrom, rulesJson } from '../lib/phone-rules';
 import { blobs, files, stampsTold } from './files-memory';
-import { nativeFolders } from './device-memory';
+import { nativeFolders, onFolderWrite, progressGone, progressShown } from './device-memory';
 import { folders, looks, sending, sendOn, writes } from './folder-memory';
 import { panic } from './panic-memory';
 import { clearPhone, phone as phoneModule } from './phone-memory';
@@ -310,6 +311,124 @@ t('what a backup being made says shows only in the space it began in: gone when 
   const from = layout.indexOf('function closeSpace(): void {');
   assert.ok(from > 0);
   assert.ok(layout.slice(from, layout.indexOf('\n}\n', from)).includes('  forgetBackupMaking();\n'));
+});
+
+// While a backup is being made, a quiet notice shows how far it is (lib/backup-notice.ts): only once
+// it went on for a few seconds, then as it changes, at most once a second, and once a minute all the
+// same, as Android takes it away by itself a few minutes after the last, should Erevos stop.
+t('a backup that takes more than a few seconds shows how far it is in a notice, which goes when it ends or its space closes', async () => {
+  // One left from a check before goes first, with its timer, which is a real one.
+  backupProgressEnded();
+  progressShown.length = 0;
+  progressGone.times = 0;
+  mock.timers.enable({ apis: ['setInterval', 'Date'], now: 1_000_000 });
+  try {
+    const notice = (text: string, percent: number) => ({ title: 'Making the backup…', text, percent, channel: 'Backup progress' });
+    // One that ends within a few seconds shows none, as before.
+    const quick = beginBackupMaking();
+    quick.making({ step: 'Gathering…', percent: null });
+    mock.timers.tick(2_000);
+    quick.making(null);
+    mock.timers.tick(5_000);
+    assert.deepEqual(progressShown, []);
+    assert.equal(progressGone.times, 0);
+
+    // One that goes on shows after three seconds, its bar moving to and fro while how far is not known.
+    const long = beginBackupMaking();
+    long.making({ step: 'Gathering…', percent: null });
+    mock.timers.tick(2_000);
+    assert.deepEqual(progressShown, []);
+    mock.timers.tick(1_000);
+    assert.deepEqual(progressShown, [notice('Gathering…', -1)]);
+    // Then what it says as it changes, the latest once a second.
+    long.making({ step: 'Encrypting…', percent: 40 });
+    long.making({ step: 'Encrypting…', percent: 41 });
+    mock.timers.tick(1_000);
+    assert.deepEqual(progressShown.slice(1), [notice('Encrypting… 41%', 41)]);
+    // Not changing, again only once a minute after the last.
+    mock.timers.tick(59_000);
+    assert.equal(progressShown.length, 2);
+    mock.timers.tick(1_000);
+    assert.deepEqual(progressShown.slice(2), [notice('Encrypting… 41%', 41)]);
+    // It ends: the notice goes, and nothing shows after.
+    long.making(null);
+    assert.equal(progressGone.times, 1);
+    mock.timers.tick(70_000);
+    assert.equal(progressShown.length, 3);
+
+    // One whose space closes as it is made: its notice goes then, and what it says after shows nowhere.
+    const closed = beginBackupMaking();
+    closed.making({ step: 'Encrypting…', percent: 10 });
+    mock.timers.tick(5_000);
+    assert.deepEqual(progressShown.slice(3), [notice('Encrypting… 10%', 10)]);
+    forgetBackupMaking();
+    assert.equal(progressGone.times, 2);
+    closed.making({ step: 'Encrypting…', percent: 90 });
+    mock.timers.tick(70_000);
+    closed.making(null);
+    assert.equal(progressShown.length, 4);
+    assert.equal(progressGone.times, 2);
+  } finally {
+    backupProgressEnded();
+    mock.timers.reset();
+  }
+});
+
+// An automatic one too, into the folder and to the server alike (lib/backup-folder.ts runAutoBackup),
+// and its notice goes when it ends, as it does when it fails.
+t('an automatic backup shows how far it is in the notice, saving into its folder and sending to the server, and the notice goes when it ends', async () => {
+  const there = new Map<string, Uint8Array>();
+  const uri = 'content://com.android.externalstorage.documents/tree/primary%3AAuto';
+  folders.set(uri, new Map());
+  backupProgressEnded();
+  progressShown.length = 0;
+  progressGone.times = 0;
+  // The notice's time goes on as each file is written, in the folder or on the server: so it shows
+  // what the backup says then.
+  mock.timers.enable({ apis: ['setInterval'] });
+  setBackupProgressPace({ showAfter: 0, every: 1 });
+  onFolderWrite.run = () => mock.timers.tick(1);
+  let server = true;
+  setCloudHttp(async (method, url, headers, body) => {
+    if (method === 'PUT') mock.timers.tick(1);
+    return server ? davServer(there, () => 'app-pass')(method, url, headers, body) : { status: 503, bytes: new Uint8Array(0) };
+  });
+  try {
+    await phone();
+    photos(3);
+    const start = new Date(2026, 5, 1, 3, 12).getTime();
+    await startAutoBackup(1, uri, await backupKey('auto-pass'));
+    await startCloudBackup('https://cloud.example/dav/Backups', 'me', 'app-pass');
+    const run = await runAutoBackup(false, start);
+    assert.equal(run.auto?.error, '');
+    assert.equal(run.cloud?.error, '');
+    const said = progressShown.map((shown) => shown.text);
+    assert.ok(said.some((text) => /^Encrypting and saving… \d+%$/.test(text)), said.join(' | '));
+    assert.ok(said.some((text) => /^Encrypting and sending… \d+%$/.test(text)), said.join(' | '));
+    assert.ok(progressShown.every((shown) => shown.title === 'Making the backup…' && shown.channel === 'Backup progress'));
+    assert.equal(progressGone.times, 1);
+    const shown = progressShown.length;
+    mock.timers.tick(10);
+    assert.equal(progressShown.length, shown);
+
+    // One that fails, the server not answering, ends its notice all the same.
+    server = false;
+    const failed = await runAutoBackup(true, start + 86_400_000);
+    assert.notEqual(failed.cloud?.error, '');
+    const after = progressShown.length;
+    assert.ok(after > shown);
+    assert.equal(progressGone.times, 2);
+    mock.timers.tick(10);
+    assert.equal(progressShown.length, after);
+  } finally {
+    onFolderWrite.run = () => undefined;
+    setCloudHttp(null);
+    setBackupProgressPace(null);
+    backupProgressEnded();
+    mock.timers.reset();
+    await stopCloudBackup();
+    await stopAutoBackup();
+  }
 });
 
 // The copy lies outside every space, and only the space that keeps it can take it away

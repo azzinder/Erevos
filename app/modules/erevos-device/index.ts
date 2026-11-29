@@ -83,6 +83,10 @@ type Device = {
   tellUpdate?(name: string): void;
   /** A notice says that a backup made by hand is done: `title`, `text`, in a channel named `channel`, all in the app's words (app/backup.tsx). Missing in a build before it. */
   tellBackup?(title: string, text: string, channel: string): void;
+  /** A quiet notice shows how far a backup being made is: `text` in the app's words, `percent` on its bar, -1 while not known; it goes by itself a few minutes after the last (Backups.kt). Missing in a build before it. */
+  showBackupProgress?(title: string, text: string, percent: number, channel: string): void;
+  /** The backup ended: its progress notice goes. Missing in a build before it. */
+  endBackupProgress?(): void;
   /** This app's Android package (app.erevos, app.erevos.plus, app.erevos.lite). Missing in a build before moves. */
   packageName?(): string;
   /** The folder a move's files are written to, for another edition to take (Move.kt); null with no app context. */

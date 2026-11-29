@@ -34,6 +34,11 @@ and 0.1.15 never came out.
   again under the same name for some nine minutes, in vain, and then stopped the whole backup with **The server
   answered 423**. Only a folder that keeps every name locked still stops it, and the screen now says in plain words
   what that means, and what a server's 408 means: a connection too slow for it.
+- **A backup shows how far it is in Android's notifications** (#88): while a backup is being made, by hand or
+  automatically, into a folder, to a server or to Google Drive, a quiet notice now shows how far it is, with a bar, as
+  the backup screen does, so it can be followed with Erevos in the background; it goes when the backup ends. One that
+  ends within a few seconds, as most automatic ones do, shows none, and one made by hand stops showing as its space
+  closes, as its screen does.
 
 ### Under the hood
 

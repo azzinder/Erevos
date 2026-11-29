@@ -3906,6 +3906,7 @@ ein automatisches Backup nutzt auch die Dateien der früheren: Halte den ganzen 
    heraushältst}. Auf Android und in der Desktop-App liest Erevos es dann aus dem Ordner zurück, wie nach jedem
    automatischen Backup (siehe **Backups prüfen** unten), und sagt, was es fand. Ist es fertig, sagt es eine
    Mitteilung.
+   Währenddessen zeigt auf Android auch eine stille Mitteilung mit einem Balken, wie weit es ist, wie bei jedem Backup, das länger als ein paar Sekunden dauert, automatisch oder an einen Server; sie verschwindet, wenn das Backup endet.
 2. **Automatische Backups:** Wähle **Alle 6 Stunden**, **Jeden Tag** oder **Jede Woche**, dann einen Ordner und ein
    Passwort. Erevos macht eines, solange es offen ist, sobald das letzte älter ist: wenn ein Bereich sich öffnet, alle
    15 Minuten und wenn es in den Hintergrund geht, bevor es sich sperrt; nie ohne einen offenen Bereich. Jedes

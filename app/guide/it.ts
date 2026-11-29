@@ -3695,6 +3695,7 @@ la cartella. Si trova in **Impostazioni** → **Dati e dispositivi** →
    che sono interi sul suo server WebDAV, che un ripristino va a prendere da lì, né una Raccolta che tieni fuori dai
    backup}. Su Android e nell’app per computer, Erevos poi lo rilegge dalla cartella, come dopo ogni backup automatico
    (vedi **Controlla i backup** più sotto), e dice cosa ha trovato. Quando ha finito, lo dice una notifica.
+   Nel frattempo, su Android, una notifica silenziosa mostra anche a che punto è, con una barra, come per ogni backup che dura più di qualche secondo, automatico o inviato a un server; sparisce quando il backup finisce.
 2. **Backup automatici:** scegli **Ogni 6 ore**, **Ogni giorno** o **Ogni settimana**, poi una cartella e una
    password. Erevos ne fa uno mentre è aperto, appena l’ultimo è più vecchio di così: quando si apre uno spazio, ogni
    15 minuti, e quando passa in secondo piano, prima di bloccarsi; mai senza uno spazio aperto. Ognuno scrive solo le

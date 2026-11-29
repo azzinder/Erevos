@@ -9,6 +9,9 @@ import { sha256Bytes, toHex } from '../lib/crypto';
 
 export const reminders = new Map<string, number>();
 export const seen = new Set<string>();
+// The notices of a backup's progress shown (Backups.kt progress), and how often one was taken away.
+export const progressShown: { title: string; text: string; percent: number; channel: string }[] = [];
+export const progressGone = { times: 0 };
 
 export const device = {
   remind: (id: string, at: number): boolean => {
@@ -21,6 +24,12 @@ export const device = {
   seenReminders: (ids: string[]): void => {
     ids.forEach((id) => seen.add(id));
   },
+  showBackupProgress: (title: string, text: string, percent: number, channel: string): void => {
+    progressShown.push({ title, text, percent, channel });
+  },
+  endBackupProgress: (): void => {
+    progressGone.times++;
+  },
 };
 
 // Its folder functions (Folders.kt), over the folders in memory that stand for expo-file-system's
@@ -28,6 +37,8 @@ export const device = {
 // is not left there. With `nativeFolders.on` false, as in a build before them, backups go through
 // expo-file-system's folders instead.
 export const nativeFolders = { on: true };
+// What a check has done each time a file is written through them: nothing, unless it says.
+export const onFolderWrite = { run: (): void => undefined };
 
 const uriOf = (folder: string, name: string) => `${folder}#${encodeURIComponent(name)}`;
 
@@ -43,6 +54,7 @@ const folderWrite = async (folder: string, name: string, bytes: Uint8Array): Pro
   for (let n = 1; there.has(free); n++) free = `${name} (${n})`;
   if (writes.failAt > 0 && --writes.failAt === 0) throw new Error(writes.said);
   keep(folder, free, bytes);
+  onFolderWrite.run();
   return { name: free, uri: uriOf(folder, free) };
 };
 

@@ -3513,6 +3513,7 @@ svaka, čija imena počinju kao njeno; automatska kopija koristi i datoteke pret
    Zbirke koje su cijele na njenom WebDAV serveru, koje vraćanje uzima odande, ni Zbirka koju držite izvan rezervnih
    kopija}. Na Androidu i u aplikaciji za računar Erevos je zatim ponovo čita iz foldera, kao nakon svake automatske
    kopije (vidi **Provjera rezervnih kopija** niže), i kaže šta je našao. Kad završi, to kaže obavještenje.
+   U međuvremenu, na Androidu, tiho obavještenje također pokazuje dokle je stigla, s trakom, kao za svaku rezervnu kopiju koja traje duže od nekoliko sekundi, automatsku ili poslanu na server; nestaje kad kopija završi.
 2. **Automatske rezervne kopije:** izaberite **Svakih 6 sati**, **Svaki dan** ili **Svake sedmice**, zatim folder i
    lozinku. Erevos pravi kopiju dok je otvoren, čim je posljednja starija od toga: kad se otvori prostor, svakih 15
    minuta, i kad ode u pozadinu, prije nego što se zaključa; nikad bez otvorenog prostora. Svaka upisuje samo

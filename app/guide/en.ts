@@ -3403,6 +3403,7 @@ automatic backup uses the files of the ones before it too: keep the whole folder
    restore fetches from there, or a Collection you keep out of backups}. On Android and in the desktop app Erevos then
    reads it back from the folder, as after each automatic backup (see **Check the backups** below), and says what it
    found. When it is done, a notice says so.
+   Meanwhile, on Android, a quiet notice shows how far it is too, with a bar, as for every backup that takes more than a few seconds, automatic or sent to a server; it goes when the backup ends.
 2. **Automatic backups:** choose **Every 6 hours**, **Every day** or **Every week**, then a folder and a password.
    Erevos makes one while it is open, once the last one is older than that: when a space opens, every 15 minutes, and
    as it goes to the background, before it locks; never with no space open. Each one writes only the photos, files and

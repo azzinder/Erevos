@@ -3655,6 +3655,7 @@ pasta toda. Fica em **Configurações** → **Dados e dispositivos** →
    que você deixa fora dos backups}. No Android e no app para computador, o Erevos depois o lê de volta da pasta, como
    depois de cada backup automático (veja **Verificar as cópias** mais abaixo), e diz o que encontrou. Quando termina,
    um aviso diz.
+   Enquanto isso, no Android, um aviso silencioso também mostra quanto já foi, com uma barra, como em todo backup que leva mais de alguns segundos, automático ou enviado a um servidor; ele some quando o backup termina.
 2. **Backups automáticos:** escolha **A cada 6 horas**, **Todo dia** ou **Toda semana**, depois uma pasta e uma senha.
    O Erevos faz um enquanto está aberto, assim que o último é mais antigo que isso: quando um espaço abre, a cada 15
    minutos e quando vai para o segundo plano, antes de bloquear; nunca sem um espaço aberto. Cada um escreve só as

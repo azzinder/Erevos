@@ -304,4 +304,5 @@ export const cloudBackup: Record<string, string> = {
     "Server je prestao čekati: veza je bila prespora (408). Pošaljite ponovo preko brže veze.",
   "The server keeps a file there, or the folder, locked (423), as a server may for up to an hour after it cut an upload off. Try again later, on a fast connection.":
     "Server je zaključao jednu datoteku tamo ili folder (423), kao što server može i do sat vremena nakon što prekine slanje. Pokušajte ponovo kasnije, preko brže veze.",
+  "Backup progress": "Napredak rezervnih kopija",
 };

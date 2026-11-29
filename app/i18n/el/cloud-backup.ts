@@ -306,4 +306,5 @@ export const cloudBackup: Record<string, string> = {
     "Ο server σταμάτησε να περιμένει: η σύνδεση ήταν πολύ αργή (408). Στείλε ξανά από πιο γρήγορη σύνδεση.",
   "The server keeps a file there, or the folder, locked (423), as a server may for up to an hour after it cut an upload off. Try again later, on a fast connection.":
     "Ο server κρατά κλειδωμένο ένα αρχείο εκεί ή τον φάκελο (423), όπως μπορεί να κάνει ένας server για έως μία ώρα αφού κόψει ένα ανέβασμα. Ξαναδοκίμασε αργότερα, από γρήγορη σύνδεση.",
+  "Backup progress": "Πρόοδος αντιγράφων",
 };

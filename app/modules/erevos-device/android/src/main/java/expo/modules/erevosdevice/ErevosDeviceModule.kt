@@ -282,6 +282,17 @@ class ErevosDeviceModule : Module() {
       Backups.tell(app, title, text, channel)
     }
 
+    // A backup is being made (Backups.kt): a quiet notice with a bar shows how far it is, until it ends.
+    Function("showBackupProgress") { title: String, text: String, percent: Int, channel: String ->
+      val app = context?.applicationContext ?: return@Function Unit
+      Backups.progress(app, title, text, percent, channel)
+    }
+
+    Function("endBackupProgress") {
+      val app = context?.applicationContext ?: return@Function Unit
+      Backups.progressEnded(app)
+    }
+
     // The panic button (Panic.kt): its settings, the panic app that asked to be the one, and the
     // wipe itself, after which Android stops Erevos.
     Function("panicState") {

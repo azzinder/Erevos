@@ -304,4 +304,5 @@ export const cloudBackup: Record<string, string> = {
     "Der Server hat aufgehört zu warten: Die Verbindung war zu langsam (408). Sende es noch einmal über eine schnellere Verbindung.",
   "The server keeps a file there, or the folder, locked (423), as a server may for up to an hour after it cut an upload off. Try again later, on a fast connection.":
     "Der Server hält dort eine Datei oder den Ordner gesperrt (423), wie es ein Server bis zu einer Stunde lang tun kann, nachdem er ein Hochladen abgebrochen hat. Versuche es später noch einmal, über eine schnelle Verbindung.",
+  "Backup progress": "Fortschritt der Backups",
 };
