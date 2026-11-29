@@ -567,7 +567,7 @@ function OpenCollection() {
 
   if (inHidden && !place) {
     return (
-      <View style={[styles.screen, styles.closed, { paddingTop: insets.top + space.xl }]}>
+      <View style={[styles.screen, styles.closed, { paddingTop: space.xl }]}>
         <Text tone="muted">{t('The hidden chats are closed.')}</Text>
         <Button title={t('Back')} kind="secondary" compact onPress={back} />
       </View>
@@ -575,7 +575,7 @@ function OpenCollection() {
   }
   if (!CAN_COLLECT) {
     return (
-      <View style={[styles.screen, styles.closed, { paddingTop: insets.top + space.xl }]}>
+      <View style={[styles.screen, styles.closed, { paddingTop: space.xl }]}>
         <Text tone="muted">{t('The Collection is on the phone only.')}</Text>
       </View>
     );
@@ -737,8 +737,10 @@ function OpenCollection() {
 
   const bottomRoom = insets.bottom + 96;
 
+  // The screen's backdrop already starts below the status bar (components/backdrop.tsx), so the
+  // Collection does not add it again (#85).
   return (
-    <View style={[styles.screen, { paddingTop: insets.top }]}>
+    <View style={styles.screen}>
       {header}
       {tab === 'photos' ? (
         <FlatList

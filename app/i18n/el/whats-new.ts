@@ -4,6 +4,8 @@
 
 // The Greek of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/el/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**The web app on an iPhone keeps clear of its top edge**: added to the home screen, Erevos now starts below the status bar and the notch, as on a phone, so the buttons at the top show and can be tapped.":
+    "**Η web εφαρμογή στο iPhone αφήνει ελεύθερη την πάνω άκρη**: στην αρχική οθόνη, το Erevos ξεκινά πια κάτω από τη γραμμή κατάστασης και την εγκοπή, όπως σε τηλέφωνο, οπότε τα κουμπιά επάνω φαίνονται και πατιούνται.",
   "**A photo not on this phone says so**: a photo of a chat that a backup or a move did not bring, only its place in the chat, now shows **Photo · not on this phone**, and opened says so too, instead of **Opening the photo…** for ever.":
     "**Μια φωτογραφία που δεν είναι σε αυτό το τηλέφωνο το λέει**: μια φωτογραφία συνομιλίας που δεν την έφερε ένα αντίγραφο ασφαλείας ή μια μεταφορά, μόνο τη θέση της στη συνομιλία, δείχνει πια **Φωτογραφία · δεν είναι σε αυτό το τηλέφωνο**, και όταν την ανοίξεις το λέει κι εκεί, αντί για **Άνοιγμα της φωτογραφίας…** για πάντα.",
   "**The Collection says at once what its server lacks**: a file not on this phone, fetched from the Collection's server as it opens, stops at the first piece the server does not have and says so, instead of staying at 0% for minutes. See [Collection](#collection).":

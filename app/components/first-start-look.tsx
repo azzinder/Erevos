@@ -117,9 +117,11 @@ const MAX_WIDTH = 560;
 export function StartScreen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   const look = useStartLook();
   const insets = useSafeAreaInsets();
+  // The screen's backdrop (components/backdrop.tsx) already starts below the status bar: the ground
+  // goes up under it, as in the design, and the body starts below it once, not twice (#85).
   return (
     <LookContext.Provider value={look}>
-      <KeyboardPaddedView inset={insets.bottom} style={{ flex: 1, backgroundColor: look.ground[1] }}>
+      <KeyboardPaddedView inset={insets.bottom} style={{ flex: 1, marginTop: -insets.top, backgroundColor: look.ground[1] }}>
         <Ground look={look} />
         <KeyboardAwareScrollView
           style={{ flex: 1 }}

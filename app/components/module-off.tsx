@@ -3,7 +3,6 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { router, type Href } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { t } from '../lib/i18n';
 import type { Module } from '../lib/modules';
@@ -16,9 +15,9 @@ import { Button, Card, Page, Row, Text } from './ui';
 // link, the widget or a notice may still lead there. Where it is turned on again. `bare`: in place
 // of a screen without the header, so without its back arrow (a chat, a group).
 export function ModuleOff({ module, bare }: { module: Module; bare?: boolean }) {
-  const insets = useSafeAreaInsets();
+  // The screen's backdrop already starts below the status bar (components/backdrop.tsx).
   return (
-    <Page style={bare ? { paddingTop: insets.top + space.xl } : undefined}>
+    <Page style={bare ? { paddingTop: space.xl } : undefined}>
       <Text variant="title">{t('{module} is off', { module: moduleName(module) })}</Text>
       <Card>
         <Text tone="muted" style={{ fontSize: 14, lineHeight: 20 }}>

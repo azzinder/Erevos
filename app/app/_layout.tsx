@@ -4,8 +4,9 @@
 
 import { router, Stack, useGlobalSearchParams, useRootNavigationState, usePathname, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, Linking, Platform, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AlertHost } from '../components/alert-host';
 import { CallHost, watchCalls } from '../components/call-host';
@@ -741,15 +742,26 @@ export default function RootLayout() {
 
   // Keyboard tracking for every screen and sheet, the password screen too (components/keyboard.tsx).
   return (
-    <KeyboardProvider>
-      <ThemeProvider look={look} onChange={keepLook}>
-        {/* A touch anywhere says the owner is there, for safety messages (lib/safety.ts). */}
-        <View style={{ flex: 1 }} onTouchStart={() => ownerTouched()}>
-          <Shell lang={lang} phase={phase} error={error} lockState={lockState} onUnlock={unlocked} onRetry={retry} onMoveLater={moveLater} onSetup={(choice) => setupDone(choice).catch(fail)} />
-        </View>
-      </ThemeProvider>
-    </KeyboardProvider>
+    <WebSafeArea>
+      <KeyboardProvider>
+        <ThemeProvider look={look} onChange={keepLook}>
+          {/* A touch anywhere says the owner is there, for safety messages (lib/safety.ts). */}
+          <View style={{ flex: 1 }} onTouchStart={() => ownerTouched()}>
+            <Shell lang={lang} phase={phase} error={error} lockState={lockState} onUnlock={unlocked} onRetry={retry} onMoveLater={moveLater} onSetup={(choice) => setupDone(choice).catch(fail)} />
+          </View>
+        </ThemeProvider>
+      </KeyboardProvider>
+    </WebSafeArea>
   );
+}
+
+// In a browser, expo-router gives every screen a safe area of nothing (its provider there measures
+// nothing), so on an iPhone the web app lay under the status bar and the notch: the top bar's
+// buttons could not be seen or pressed (#85). There a provider of the library itself reads the
+// browser's own edges (env(safe-area-inset-*), as index.html covers the whole screen), and every
+// screen keeps clear of them as on a phone.
+function WebSafeArea({ children }: { children: ReactNode }) {
+  return Platform.OS === 'web' ? <SafeAreaProvider>{children}</SafeAreaProvider> : <>{children}</>;
 }
 
 function Shell({ lang, phase, error, lockState, onUnlock, onRetry, onMoveLater, onSetup }: {

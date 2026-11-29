@@ -8,6 +8,21 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
+## Unreleased
+
+### For you
+
+- **The web app on an iPhone keeps clear of its top edge** (#85): Erevos added to an iPhone's home screen now starts
+  below the status bar and the notch or Dynamic Island, as on a phone, so the buttons at the top, beside the search,
+  show and can be tapped; until now every screen began under them. The Collection, and a part turned off shown in
+  place of a chat, no longer leave the status bar's height empty twice above them.
+
+### Under the hood
+
+- In a browser every screen was told the screen's edges were nothing: expo-router's provider there measures none. A
+  provider of react-native-safe-area-context now reads them from the browser (`env(safe-area-inset-*)`), as the page
+  already covers the whole screen (`viewport-fit=cover`).
+
 ## 3.2.0-rc.5 (2026-11-28)
 
 The fifth release candidate of Erevos Lite: Erevos 3.0.0-rc.5 for Erevos's own chats and calls, with what is below.
