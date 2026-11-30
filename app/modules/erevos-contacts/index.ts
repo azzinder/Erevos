@@ -100,6 +100,7 @@ type NativeContacts = {
   setBirthdays(on: boolean): Promise<void>;
   readQr(uri: string): Promise<string | null>;
   readQrBytes(uri: string): Promise<string | null>;
+  barcodeRows?(format: string, text: string, charset: string): Promise<string[]>;
   addListener<Name extends keyof ContactsEvents>(name: Name, listener: ContactsEvents[Name]): EventSubscription;
 };
 
@@ -220,6 +221,14 @@ export function readQrCode(uri: string): Promise<string | null> {
 /** The bytes of the QR code in a photo, base64, or null if it has none (a Matrix check's code is bytes). */
 export function readQrCodeBytes(uri: string): Promise<string | null> {
   return native ? native.readQrBytes(uri) : none();
+}
+
+/**
+ * A pass's Aztec, PDF417 or Code 128 barcode, drawn by ZXing (Barcodes.kt): its rows of modules,
+ * "1" for a dark one; null in a build without it (a computer, a browser).
+ */
+export function passBarcodeRows(format: 'aztec' | 'pdf417' | 'code128', text: string, charset: 'latin1' | 'utf8'): Promise<string[]> | null {
+  return native?.barcodeRows ? native.barcodeRows(format, text, charset) : null;
 }
 
 export function onContactsEvent<Name extends keyof ContactsEvents>(name: Name, listener: ContactsEvents[Name]): EventSubscription | null {

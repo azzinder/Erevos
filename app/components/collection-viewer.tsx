@@ -21,6 +21,7 @@ import { space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
 import { ZoomPhoto } from './attachment';
 import { FetchNote, useFetching, type Fetching } from './collection-fetch';
+import { CollectionPass } from './collection-pass';
 import { CollectionPdf } from './collection-pdf';
 import { NowPlayingScreen } from './collection-now-playing';
 import { PlayerControls, VideoScreen } from './collection-player';
@@ -64,6 +65,8 @@ type Props = {
   onEdit?: (item: CollectionItem) => void;
   /** The place's own choices for its list playing (lock/collection-data.ts). */
   playOptions: { showTitle: boolean; stopOnLock: boolean; place: CollectionPlace | null };
+  /** A file shown was changed in its place (a pass updated): the list is to be read again. */
+  onChanged?: () => void;
 };
 
 /** The day and time a file came, as the phone writes them. */
@@ -78,7 +81,7 @@ const WEB = Platform.OS === 'web';
 // How long each photo shows in a slideshow.
 export const SLIDE_MS = 4000;
 
-export function CollectionViewer({ items, start, canSend, onClose, onSend, onSave, onDelete, onOpenWith, onEdit, playOptions }: Props) {
+export function CollectionViewer({ items, start, canSend, onClose, onSend, onSave, onDelete, onOpenWith, onEdit, playOptions, onChanged }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -100,9 +103,22 @@ export function CollectionViewer({ items, start, canSend, onClose, onSend, onSav
     }
     setSliding(false);
   }, [start]);
+  // A pass updated in its place (components/collection-pass.tsx) is a new file, the newest: it
+  // shows until the list read again has it, then from where the list has it.
+  const [swapped, setSwapped] = useState<CollectionItem | null>(null);
+  useEffect(() => {
+    if (!swapped) return;
+    const to = items.findIndex((i) => i.id === swapped.id);
+    if (to < 0) return;
+    setIndex(to);
+    setSwapped(null);
+  }, [items, swapped]);
+  useEffect(() => {
+    if (!shown) setSwapped(null);
+  }, [shown]);
   // One deleted from here: the next one shows, or the viewer closes when none is left.
   const at = Math.min(index, items.length - 1);
-  const item: CollectionItem | undefined = items[at];
+  const item: CollectionItem | undefined = swapped ?? items[at];
   useEffect(() => {
     if (shown && items.length === 0) onClose();
   }, [shown, items.length]);
@@ -235,7 +251,21 @@ export function CollectionViewer({ items, start, canSend, onClose, onSend, onSav
               renderItem={({ item: page, index: i }) => <PhotoPage item={page} width={width} near={Math.abs(i - at) <= 1} onTap={tapped} onSwipe={(by) => goTo(at + by)} onOpenWith={() => void openWith(page)} />}
             />
           ) : (
-            <FilePage item={item} ink={ink} muted={faint} onOpenWith={() => void openWith(item)} onPlay={() => void play(item)} onShowPlayer={() => setNowPlaying(true)} note={playNote} fetching={fetching} />
+            <FilePage
+              item={item}
+              place={playOptions.place}
+              ink={ink}
+              muted={faint}
+              onOpenWith={() => void openWith(item)}
+              onPlay={() => void play(item)}
+              onShowPlayer={() => setNowPlaying(true)}
+              onPassUpdated={(made) => {
+                setSwapped(made);
+                onChanged?.();
+              }}
+              note={playNote}
+              fetching={fetching}
+            />
           )}
           {photo && bars ? (
             <>
@@ -398,25 +428,32 @@ function PhotoPage({ item, width, near, onTap, onSwipe, onOpenWith }: { item: Co
   );
 }
 
-// A file that is not a photo: its text if it is text, its pages if a PDF, the player if it plays,
-// else what it is, to open with another app (on a computer, to save first to open it elsewhere).
+// A file that is not a photo: its text if it is text, its pages if a PDF, the card if a pass, the
+// player if it plays, else what it is, to open with another app (on a computer, to save first to
+// open it elsewhere).
 function FilePage({
   item,
+  place,
   ink,
   muted,
   onOpenWith,
   onPlay,
   onShowPlayer,
+  onPassUpdated,
   note,
   fetching,
 }: {
   item: CollectionItem;
+  /** The place whose Collection it is in, where a pass's newest version is kept. */
+  place: CollectionPlace | null;
   ink: string;
   muted: string;
   onOpenWith: () => void;
   onPlay: () => void;
   /** Opens the player's screen. */
   onShowPlayer: () => void;
+  /** A pass's newest version was kept in its place: the file it now is. */
+  onPassUpdated: (made: CollectionItem) => void;
   note: string;
   /** The fetch before it plays or opens with another app. */
   fetching: Fetching;
@@ -449,7 +486,11 @@ function FilePage({
     };
   }, [item.id, readable, round]);
   const pad = { paddingTop: Math.max(space.sm, insets.top) + 64, paddingBottom: 96 + insets.bottom };
-  if (fileLook(item) === 'pdf') return <CollectionPdf item={item} width={width} top={pad.paddingTop} bottom={pad.paddingBottom} ink={ink} muted={muted} onOpenWith={onOpenWith} fetching={fetching} />;
+  const look = fileLook(item);
+  if (look === 'pdf') return <CollectionPdf item={item} width={width} top={pad.paddingTop} bottom={pad.paddingBottom} ink={ink} muted={muted} onOpenWith={onOpenWith} fetching={fetching} />;
+  if (look === 'pass') {
+    return <CollectionPass item={item} place={place} width={width} top={pad.paddingTop} bottom={pad.paddingBottom} ink={ink} muted={muted} onUpdated={onPassUpdated} onOpenWith={onOpenWith} fetching={fetching} />;
+  }
   // The music playing now is this file: its controls.
   const playingThis = !!player?.active && !player.video && playingFile(player.index)?.id === item.id;
   if (readable && text !== null) {
@@ -468,7 +509,7 @@ function FilePage({
         {item.file.name}
       </Text>
       <Text tone="muted" style={styles.centered}>
-        {fileLook(item) === 'pdf' ? 'PDF' : item.file.mime} · {fileSize(item.file.size)}
+        {item.file.mime} · {fileSize(item.file.size)}
       </Text>
       <FetchNote fetching={reading} ink={ink} muted={muted} />
       <FetchNote fetching={fetching} ink={ink} muted={muted} />

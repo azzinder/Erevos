@@ -385,6 +385,34 @@ export function qrPng(text: string | Uint8Array, pixels: number, quiet = 4): { p
   return { png: png([chunk('IHDR', header), chunk('IDAT', zlibStored(raw)), chunk('IEND', new Uint8Array(0))]), size };
 }
 
+/**
+ * Any barcode's modules as one picture, as qrPng draws a QR code (a pass's, lib/pkpass.ts): `cols`
+ * by `rows` modules, `dark` row by row, 1 for a dark one; each `cell` pixels wide and `tall` high,
+ * with a quiet zone of `quietX` modules on each side and `quietY` above and below.
+ */
+export function bitsPng(cols: number, rows: number, dark: Uint8Array, cell: number, tall: number, quietX: number, quietY: number): { png: Uint8Array; width: number; height: number } {
+  const width = cell * (cols + quietX * 2);
+  const height = tall * rows + cell * quietY * 2;
+  const line = Math.ceil(width / 8) + 1;
+  const raw = new Uint8Array(line * height).fill(0xff);
+  for (let y = 0; y < height; y++) raw[y * line] = 0;
+  for (let row = 0; row < rows; row++) {
+    const top = (cell * quietY + row * tall) * line;
+    for (let col = 0; col < cols; col++) {
+      if (!dark[row * cols + col]) continue;
+      for (let x = (col + quietX) * cell, end = x + cell; x < end; x++) raw[top + 1 + (x >> 3)] &= ~(0x80 >> (x & 7));
+    }
+    // The module row's other lines are the same as its first.
+    for (let y = 1; y < tall; y++) raw.copyWithin(top + y * line, top, top + line);
+  }
+  const header = new Uint8Array(13);
+  const view = new DataView(header.buffer);
+  view.setUint32(0, width);
+  view.setUint32(4, height);
+  header.set([1, 0, 0, 0, 0], 8); // bit depth 1, greyscale, deflate, no filter, no interlace
+  return { png: png([chunk('IHDR', header), chunk('IDAT', zlibStored(raw)), chunk('IEND', new Uint8Array(0))]), width, height };
+}
+
 const SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
 function png(chunks: Uint8Array[]): Uint8Array {

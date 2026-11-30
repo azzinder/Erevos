@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import type { Collection, CollectionFolder, CollectionItem, CollectionPlaylist } from '../lock/collection-data';
+import { isPassesFile, isPassFile } from './pkpass';
 
 // How the Collection's screen (app/collection.tsx) lays out what lock/collection-data.ts keeps:
 // what lies in a folder, the photos by month, the files, and what a search finds. Kept apart from
@@ -97,8 +98,8 @@ export function search(items: CollectionItem[], query: string): CollectionItem[]
   });
 }
 
-/** What kind of file it is, for its icon in the list. */
-export type FileLook = 'photo' | 'pdf' | 'text' | 'archive' | 'other';
+/** What kind of file it is, for its icon in the list, and how it opens: a pass (.pkpass, .pkpasses) as a card (components/collection-pass.tsx). */
+export type FileLook = 'photo' | 'pdf' | 'pass' | 'text' | 'archive' | 'other';
 
 const ARCHIVES = new Set(['zip', 'rar', '7z', 'tar', 'gz', 'tgz', 'bz2', 'xz']);
 
@@ -112,6 +113,8 @@ export function fileLook(item: CollectionItem): FileLook {
   const ending = fileEnding(name);
   if (kind === 'photo' || mime.startsWith('image/')) return 'photo';
   if (mime === 'application/pdf' || ending === 'pdf') return 'pdf';
+  // A pass is a zip too: it shows as a pass, before the archives.
+  if (isPassFile(name, mime) || isPassesFile(name, mime)) return 'pass';
   if (ARCHIVES.has(ending) || /zip|compressed|x-tar|x-7z|x-rar/.test(mime)) return 'archive';
   if (isText(item)) return 'text';
   return 'other';

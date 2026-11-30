@@ -135,6 +135,24 @@ export const torOnlyHttp: Http = async (method, url, headers, body, most = HTTP_
   return viaTor(method, url, headers, body, Math.min(most, HTTP_MOST));
 };
 
+/** Why a request asked to go straight did not: the space sends everything through Tor. */
+export class AllThroughTorError extends Error {
+  constructor() {
+    super(t('This space sends everything through Tor, so nothing goes straight.'));
+    this.name = 'AllThroughTorError';
+  }
+}
+
+/**
+ * As netHttp, never through Tor, whatever the space's Tor way: only for what the owner asked to
+ * send straight once it did not go through Tor (a pass's update, lib/collection-pass.ts), and
+ * never while the space sends everything through Tor (AllThroughTorError).
+ */
+export const straightHttp: Http = async (method, url, headers, body, most = HTTP_MOST) => {
+  if (throughTor()) throw new AllThroughTorError();
+  return straight(method, url, headers, body, Math.min(most, HTTP_MOST));
+};
+
 /**
  * As netHttp for a chat that goes only through Tor (lib/relay.ts setTorChats), whatever the
  * space's Tor way: Tor is started for it, and nothing goes straight, should Tor fail or not be.

@@ -17,7 +17,7 @@ import { AddChannelsSheet, ChannelsList } from '../components/collection-tv';
 import { CollectionEdit } from '../components/collection-edit';
 import { ErevosCamera } from '../components/erevos-camera';
 import { CollectionViewer, addedText } from '../components/collection-viewer';
-import { BackIcon, CameraIcon, CheckIcon, CloseIcon, FileIcon, FolderIcon, MoveIcon, MusicIcon, PhotoIcon, PlusIcon, SearchIcon, SendIcon, TrashIcon, MoreIcon, GearIcon, VideoIcon } from '../components/icons';
+import { BackIcon, CameraIcon, CheckIcon, CloseIcon, FileIcon, FolderIcon, MoveIcon, MusicIcon, PhotoIcon, PlusIcon, SearchIcon, SendIcon, TrashIcon, MoreIcon, GearIcon, PassIcon, VideoIcon } from '../components/icons';
 import { Button, Chip, Input, Sheet, Text } from '../components/ui';
 import { fileSize } from '../lib/attachments';
 import { choose, confirm } from '../lib/alert';
@@ -1069,6 +1069,7 @@ function OpenCollection() {
         onOpenWith={(item) => void openWith(item)}
         onEdit={CAN_EDIT ? setEditing : undefined}
         playOptions={{ showTitle: there.showTitle === true, stopOnLock: there.stopOnLock === true, place }}
+        onChanged={() => void reload()}
       />
       <CollectionEdit item={editing} onClose={() => setEditing(null)} onSave={saveEdited} />
       {CAN_TAKE_PHOTO ? (
@@ -1149,13 +1150,14 @@ function AddRow({ icon, title, text, onPress, colors }: { icon: ReactNode; title
   );
 }
 
-// What colours a file's icon: PDFs and text warm, the others quiet.
+// What colours a file's icon: PDFs, passes and text warm, the others quiet.
 function lookColor(look: FileLook, colors: Colors): string {
-  return look === 'pdf' ? colors.danger : look === 'text' ? colors.primary : look === 'archive' ? colors.success : colors.textMuted;
+  return look === 'pdf' ? colors.danger : look === 'text' || look === 'pass' ? colors.primary : look === 'archive' ? colors.success : colors.textMuted;
 }
 
 function FileRow({ item, on, choosing, onPress, onLongPress, onMenu, colors }: { item: CollectionItem; on: boolean; choosing: boolean; onPress: () => void; onLongPress: () => void; onMenu: () => void; colors: Colors }) {
-  const tint = lookColor(fileLook(item), colors);
+  const look = fileLook(item);
+  const tint = lookColor(look, colors);
   return (
     <Pressable
       onPress={onPress}
@@ -1165,7 +1167,7 @@ function FileRow({ item, on, choosing, onPress, onLongPress, onMenu, colors }: {
       style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, backgroundColor: on ? withAlpha(colors.primary, 0.14) : 'transparent' }, pressed && { opacity: 0.7 }]}
     >
       <View style={{ width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha(tint, 0.16) }}>
-        {on ? <CheckIcon color={colors.primary} size={20} /> : playKind(item) === 'audio' ? <MusicIcon color={tint} size={22} /> : playKind(item) === 'video' ? <VideoIcon color={tint} size={22} /> : <FileIcon color={tint} size={22} />}
+        {on ? <CheckIcon color={colors.primary} size={20} /> : playKind(item) === 'audio' ? <MusicIcon color={tint} size={22} /> : playKind(item) === 'video' ? <VideoIcon color={tint} size={22} /> : look === 'pass' ? <PassIcon color={tint} size={22} /> : <FileIcon color={tint} size={22} />}
       </View>
       <View style={{ flex: 1 }}>
         <Text variant="bodyStrong" numberOfLines={1}>

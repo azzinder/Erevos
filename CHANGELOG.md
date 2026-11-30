@@ -98,6 +98,15 @@ and 0.1.15 never came out.
   says who sees them; so does a new contact's. A file's contacts already among yours, on the phone or only in Erevos,
   are left out, wherever the others go. Contacts imported before stay where they went: **Keep only in Erevos** on one
   moves it in.
+- **Boarding passes and tickets in the Collection** (#95): a .pkpass file, as airlines, venues and shops send them for
+  Apple Wallet, now opens in the Collection's **Files** as a card, in its own colours, with its barcode large on white
+  to be scanned (a QR code everywhere; Aztec, PDF417 and Code 128 on Android, elsewhere as their text) and its
+  **Details** below; one expired, or voided by its issuer, says so. A .pkpasses file shows the passes it holds, and can
+  keep each as its own file. **Update the pass** asks the pass's issuer for its newest version, such as a new gate or
+  seat, only through Tor, so the issuer sees that the pass asks, not your IP address; the new version takes the old
+  one's place, with the same name. Should Tor not get there, or the issuer's server turn Tor away, **Straight** asks
+  without Tor, and the screen says first that the issuer's server then sees your IP address; while the space sends
+  everything through Tor there is no **Straight**. Until now Erevos could only open such a file with another app.
 
 ### Under the hood
 
@@ -120,6 +129,14 @@ and 0.1.15 never came out.
   2 GB. Immich's videos play in Erevos's own player, straight or through Tor as the rest goes. Whether the network is
   metered is Android's word (`isActiveNetworkMetered`), and the copies still waiting for the gallery are kept by id in
   the Collection's own catalogue, encrypted with it, as those for Immich are.
+- A pass is read in memory only (`lib/pkpass.ts`), each part of its zip unpacked into room of the size the zip says and
+  refused should it come out larger or shorter, the whole pass at most 10 MB and a .pkpasses at most 10 passes. Its
+  signature is not checked: it shows what its file says. Its issuer is asked only at an https address that is no IP
+  address and no local name, with the pass's own key (`Authorization: ApplePass`), and what comes is kept only if it is
+  the same pass, by its type and serial number, as a new file in the old one's place. **Straight** goes through a
+  request of its own that never takes Tor (`straightHttp`), refused while the space sends everything through Tor.
+  Aztec, PDF417 and Code 128 are drawn on Android by ZXing (`Barcodes.kt`, the library Erevos already reads QR codes
+  from photos with); QR codes by Erevos's own encoder, everywhere.
 
 ## 3.2.0-rc.5 (2026-11-28)
 

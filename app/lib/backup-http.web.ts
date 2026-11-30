@@ -3,7 +3,8 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { t } from './i18n';
-import { HTTP_MOST, HttpTooLargeError, httpFor, netHttp, readCapped, type HttpAnswer, type HttpMethod } from './net-http';
+import { AllThroughTorError, HTTP_MOST, HttpTooLargeError, httpFor, netHttp, readCapped, type HttpAnswer, type HttpMethod } from './net-http';
+import { throughTor } from './relay';
 import { SHELL, shellFetch } from './shell';
 
 // How a backup reaches a server (lib/backup-cloud.ts) on a computer and in the web app. A page may
@@ -47,4 +48,14 @@ export async function cloudRequest(method: HttpMethod, url: string, headers: Rec
     if (error instanceof TypeError) throw new Error(t('In a browser the server has to let the web app in (CORS), and this one did not, or could not be reached.'));
     throw error;
   }
+}
+
+/**
+ * One request straight, as the owner asked once it did not go through Tor (a pass's update,
+ * lib/collection-pass.ts): here as every request without `tor`, none of them through Tor; none
+ * while the space sends everything through Tor.
+ */
+export async function straightRequest(method: HttpMethod, url: string, headers: Record<string, string>, body?: Uint8Array, most: number = HTTP_MOST): Promise<HttpAnswer> {
+  if (throughTor()) throw new AllThroughTorError();
+  return cloudRequest(method, url, headers, body, most);
 }

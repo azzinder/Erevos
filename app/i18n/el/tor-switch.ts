@@ -10,4 +10,6 @@ export const torSwitch: Record<string, string> = {
   "Straight: the server sees this phone's internet address.": "Κατευθείαν: ο server βλέπει τη διεύθυνση internet αυτού του τηλεφώνου.",
   "This space sends everything through Tor, so this goes through Tor too: the server does not see this phone's internet address.": "Αυτός ο χώρος στέλνει τα πάντα μέσω Tor, οπότε και αυτό πηγαίνει μέσω Tor: ο server δεν βλέπει τη διεύθυνση internet αυτού του τηλεφώνου.",
   "As this space's Tor setting says: through Tor while Tor is ready, straight while it starts or fails, and then the server sees this phone's internet address.": "Όπως λέει η ρύθμιση Tor του χώρου: μέσω Tor όσο το Tor είναι έτοιμο, κατευθείαν όσο ξεκινά ή αποτυγχάνει, και τότε ο server βλέπει τη διεύθυνση internet αυτού του τηλεφώνου.",
+  // What the owner asked to go straight (lib/net-http.ts straightHttp).
+  "This space sends everything through Tor, so nothing goes straight.": "Αυτός ο χώρος στέλνει τα πάντα μέσω Tor, οπότε τίποτα δεν πάει απευθείας.",
 };

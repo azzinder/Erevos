@@ -473,6 +473,21 @@ export function CameraIcon({ color, size = 24 }: Props) {
 }
 
 /** A page with its corner turned: a file. */
+/** A ticket, its stub cut off by a dotted line: a pass of the Collection (.pkpass). */
+export function PassIcon({ color, size = 24 }: Props) {
+  const k = size / 24;
+  return (
+    <Grid size={size}>
+      <View style={[box(k, { x: 2, y: 5, w: 20, h: 14 }), { borderWidth: 2 * k, borderColor: color, borderRadius: 3 * k }]} />
+      <Bar k={k} color={color} x={15.2} y={7.6} w={1.6} h={2.2} r={0} />
+      <Bar k={k} color={color} x={15.2} y={10.9} w={1.6} h={2.2} r={0} />
+      <Bar k={k} color={color} x={15.2} y={14.2} w={1.6} h={2.2} r={0} />
+      <Bar k={k} color={color} x={5.5} y={9} w={6.5} h={2} />
+      <Bar k={k} color={color} x={5.5} y={13} w={4.5} h={2} />
+    </Grid>
+  );
+}
+
 export function FileIcon({ color, size = 24 }: Props) {
   const k = size / 24;
   return (
