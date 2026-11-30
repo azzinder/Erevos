@@ -315,7 +315,7 @@ export async function finishDriveSignIn(back: DriveReturn, now = Date.now()): Pr
   } else {
     const before = await loadDriveBackup();
     if (before && before.refresh !== refresh) access.delete(before.refresh);
-    const drive: DriveBackup = before ? { ...before, refresh, error: '' } : { refresh, folder: '', names: [], parts: {}, held: [], unfinished: [], last: 0, error: '' };
+    const drive: DriveBackup = before ? { ...before, refresh, error: '' } : { refresh, folder: '', names: [], parts: {}, held: [], unfinished: [], locked: [], last: 0, error: '' };
     await saveDriveBackup(drive);
     // The folder at once, to be seen there; should Google Drive not answer now, the first backup
     // makes it.
@@ -444,7 +444,7 @@ async function folderThere(drive: DriveBackup): Promise<DriveBackup> {
     }
   }
   const folder = (await foundFolder(drive)) || (await madeFolder(drive));
-  const next: DriveBackup = folder === drive.folder ? drive : { ...drive, folder, names: [], parts: {}, held: [], unfinished: [], last: 0 };
+  const next: DriveBackup = folder === drive.folder ? drive : { ...drive, folder, names: [], parts: {}, held: [], unfinished: [], locked: [], last: 0 };
   await saveDriveBackup(next);
   return next;
 }

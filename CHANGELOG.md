@@ -30,10 +30,12 @@ and 0.1.15 never came out.
   settings as they were when it opened, so the original stayed, with nothing said, until the Collection was opened again.
 - **A backup to a server gets past a locked file** (#86): when the server keeps a file it is sent locked (it answers
   423), as Nextcloud does for up to an hour after it cut off an upload that took longer than it allows, that piece of
-  the backup, or the backup itself, now goes at once under another name, and the backup goes on. Until now Erevos asked
-  again under the same name for some nine minutes, in vain, and then stopped the whole backup with **The server
-  answered 423**. Only a folder that keeps every name locked still stops it, and the screen now says in plain words
-  what that means, and what a server's 408 means: a connection too slow for it.
+  the backup, or the backup itself, now goes at once under another name, and the backup goes on; a name the server kept
+  locked for the backup itself is deleted after it, at the next backup if need be, so no second copy of it stays there
+  should the server end that upload after all. Until now Erevos asked again under the same name for some nine minutes,
+  in vain, and then stopped the whole backup with **The server answered 423**. Only a folder that keeps every name
+  locked still stops it, and the screen now says in plain words what that means, and what a server's 408 means: a
+  connection too slow for it.
 - **A backup shows how far it is in Android's notifications** (#88): while a backup is being made, by hand or
   automatically, into a folder, to a server or to Google Drive, a quiet notice now shows how far it is, with a bar, as
   the backup screen does, so it can be followed with Erevos in the background; it goes when the backup ends. One that

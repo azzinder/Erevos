@@ -455,7 +455,7 @@ function keptHere(name: string, value: string, here: string | null): string {
   const same = name === DRIVE ? !!restored.folder && was?.folder === restored.folder && typeof was.refresh === 'string' && !!was.refresh : was?.url === restored.url;
   if (!was || !same) return JSON.stringify({ ...restored, error: '' });
   const own = name === DRIVE ? { refresh: was.refresh } : {};
-  return JSON.stringify({ ...restored, ...own, names: was.names, parts: was.parts, held: was.held, unfinished: was.unfinished, last: was.last, error: '' });
+  return JSON.stringify({ ...restored, ...own, names: was.names, parts: was.parts, held: was.held, unfinished: was.unfinished, locked: was.locked, last: was.last, error: '' });
 }
 
 // What the backup itself holds: everything but the photos, files and voice messages. The copies

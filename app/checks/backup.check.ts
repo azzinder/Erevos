@@ -1184,12 +1184,25 @@ t('a piece the server keeps locked (423), as Nextcloud does for an hour after it
     assert.deepEqual(deletes, [puts[1]]);
     assert.ok(there.has(second) && !there.has(puts[1]));
     assert.equal(cloud.parts[second].count, 1);
+    // The server would not delete it either while it kept it locked: the name is kept, to go next
+    // time. Had the server ended that upload after all, a whole backup is there under it until
+    // then, outside those kept.
+    const stray = puts[1];
+    assert.deepEqual(cloud.locked, [stray]);
+    assert.deepEqual((await loadCloudBackup())?.locked, [stray]);
+    locked.delete(stray);
+    there.set(stray, there.get(second)!);
 
     // A folder that keeps every name locked, as while it is being deleted: three names for the
     // first part, then it ends, saying so in plain words; what it left goes once the folder lets it.
     puts.length = 0;
+    deletes.length = 0;
     all = true;
     const failed = await sendToCloud(cloud, toServer(key), 3, 3);
+    // The name kept locked before went first, with the backup it held.
+    assert.equal(deletes[0], stray);
+    assert.ok(!there.has(stray));
+    assert.deepEqual(failed.locked, []);
     assert.match(failed.error, /locked \(423\)/);
     assert.match(failed.error, /up to an hour/);
     assert.equal(failed.last, 2);
@@ -1701,7 +1714,7 @@ t("holds the panic password, the phone's settings, and automatic backups' and th
   // On a phone with automatic backups of its own: they go on into its folder, and the server's
   // list of what this phone sent there stays, with the name and password the backup held.
   const mine = { ...auto, folder: 'content://here', last: 9, key: 'bWluZQ==' };
-  const sent = { ...cloud, password: 'old', names: ['fedcba9876543210'], parts: {}, unfinished: [{ seed: 'cd'.repeat(16), count: 16 }], last: 11 };
+  const sent = { ...cloud, password: 'old', names: ['fedcba9876543210'], parts: {}, unfinished: [{ seed: 'cd'.repeat(16), count: 16 }], locked: ['ab'.repeat(12)], last: 11 };
   store.set('erevos.backup-auto', JSON.stringify(mine));
   store.set('erevos.backup-cloud', JSON.stringify(sent));
   // And settings the backup does not hold go: all but whether the camera opens with Erevos locked,
@@ -1722,7 +1735,7 @@ t("holds the panic password, the phone's settings, and automatic backups' and th
   assert.deepEqual(JSON.parse(store.get('erevos.backup-auto')!), { ...mine, folder: 'content://elsewhere', last: 12, error: '' });
   assert.deepEqual(JSON.parse(store.get('erevos.backup-cloud')!), { ...sent, error: '' });
   await restoreBackup(await openBackup(file, 'backup-pass'), fromShelf);
-  assert.deepEqual(JSON.parse(store.get('erevos.backup-cloud')!), { ...cloud, password: 'pw', names: sent.names, parts: sent.parts, unfinished: sent.unfinished, last: 11, error: '' });
+  assert.deepEqual(JSON.parse(store.get('erevos.backup-cloud')!), { ...cloud, password: 'pw', names: sent.names, parts: sent.parts, unfinished: sent.unfinished, locked: sent.locked, last: 11, error: '' });
 
   // Sending to another server, the backup's is put in place whole.
   store.set('erevos.backup-cloud', JSON.stringify({ ...sent, url: 'https://other.example/dav/' }));
@@ -3038,6 +3051,7 @@ t('the parts a server keeps for the backups that name them are kept as runs of t
       parts: { '0123456789abcdef': { seed, count: 0, shared: true } },
       held: [{ seed: 'cd'.repeat(16), left: '0-2,5' }, { seed: 'ef'.repeat(16), left: '3-1' }, { seed: 'nope', left: '1' }, { seed: 'cd'.repeat(16), left: '' }],
       unfinished: [],
+      locked: ['ab'.repeat(12), 'nope', 5, '../x'],
       last: 7,
       error: '',
     }),
@@ -3045,6 +3059,7 @@ t('the parts a server keeps for the backups that name them are kept as runs of t
   const cloud = await loadCloudBackup();
   assert.deepEqual(cloud?.held, [{ seed: 'cd'.repeat(16), left: '0-2,5' }]);
   assert.deepEqual(cloud?.parts['0123456789abcdef'], { seed, count: 0, shared: true });
+  assert.deepEqual(cloud?.locked, ['ab'.repeat(12)]);
 });
 
 t("the desktop app's shell tells each of the app's files' size and when it was written, for automatic backups to name again the parts of those as they were", async () => {
