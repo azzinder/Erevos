@@ -165,6 +165,19 @@ export function collectionVideoView(): ComponentType<ViewProps> | null {
   return videoView;
 }
 
+let passLightView: ComponentType<ViewProps> | null | undefined;
+
+/** By a pass's barcode: while it shows, the screen stays on and as bright as it goes (PassLight.kt); null where there is none. */
+export function collectionPassLight(): ComponentType<ViewProps> | null {
+  if (passLightView !== undefined) return passLightView;
+  try {
+    passLightView = collectionNative ? requireNativeViewManager<ViewProps>('ErevosCollection', 'PassLight') : null;
+  } catch {
+    passLightView = null;
+  }
+  return passLightView;
+}
+
 /** A photo Extension of the phone's maker (CameraX Extensions): night, HDR, portrait (bokeh), auto. */
 export type CameraEffect = 'night' | 'hdr' | 'bokeh' | 'auto';
 

@@ -421,3 +421,23 @@ t('the phone draws Aztec, PDF417 and Code 128 with ZXing, and nothing else', () 
   assert.match(read('modules/erevos-contacts/android/src/main/java/expo/modules/erevoscontacts/ErevosContactsModule.kt'), /AsyncFunction\("barcodeRows"\) \{ format: String, text: String, charset: String -> Barcodes\.rows\(format, text, charset\) \}/);
   assert.match(read('modules/erevos-contacts/android/build.gradle'), /implementation 'com\.google\.zxing:core:3\.5\.3'/);
 });
+
+t('while a barcode shows, Android keeps the screen on and at full brightness, on the window it is drawn in', () => {
+  const light = read('modules/erevos-collection/android/src/main/java/expo/modules/erevoscollection/PassLight.kt');
+  assert.match(light, /override fun onAttachedToWindow\(\) \{\s*super\.onAttachedToWindow\(\)\s*keepScreenOn = true/);
+  assert.match(light, /if \(count == 0\) bright\(root, WindowManager\.LayoutParams\.BRIGHTNESS_OVERRIDE_FULL\)/);
+  assert.match(light, /shown\.remove\(root\)\s*bright\(root, WindowManager\.LayoutParams\.BRIGHTNESS_OVERRIDE_NONE\)/);
+  assert.match(light, /keepScreenOn = false\s*super\.onDetachedFromWindow\(\)/);
+  // The viewer is a window of its own (a Modal): its root view's own attributes, not the activity's window under it.
+  assert.match(light, /val root = rootView/);
+  assert.match(light, /val params = root\.layoutParams as\? WindowManager\.LayoutParams \?: return/);
+  assert.match(light, /windows\.updateViewLayout\(root, params\)/);
+  assert.doesNotMatch(light, /currentActivity|activity\.window|\.window\.attributes/);
+  // The video stays the module's default view; the light is asked for by its name.
+  const module = read('modules/erevos-collection/android/src/main/java/expo/modules/erevoscollection/ErevosCollectionModule.kt');
+  assert.match(module, /View\(VideoView::class\) \{\}[\s\S]*View\(PassLight::class\) \{\}/);
+  assert.match(read('modules/erevos-collection/index.ts'), /requireNativeViewManager<ViewProps>\('ErevosCollection', 'PassLight'\)/);
+  const screen = read('components/collection-pass.tsx');
+  assert.match(screen, /function BarcodeView\([^)]*\) \{\s*const Light = collectionPassLight\(\);/);
+  assert.match(screen, /<View style=\{styles\.barcode\}>\s*\{Light \? <Light pointerEvents="none"/);
+});

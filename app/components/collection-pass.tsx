@@ -11,6 +11,7 @@ import { toBase64 } from '../lib/crypto';
 import { plural, t } from '../lib/i18n';
 import { isPassesFile, MOST_PASS, passOver, PassError, readPass, readPasses, type Pass, type PassBarcode, type PassField } from '../lib/pkpass';
 import { openItem, type CollectionItem, type CollectionPlace } from '../lock/collection-data';
+import { collectionPassLight } from '../modules/erevos-collection';
 import { space } from '../theme/colors';
 import { useColors } from '../theme/context';
 import { FetchNote, useFetching, type Fetching } from './collection-fetch';
@@ -334,8 +335,10 @@ function FieldView({ field, ink, label, big = false, align }: { field: PassField
 }
 
 // The barcode, large, dark on white as scanners want it, whatever the pass's colours; where this
-// device cannot draw it, its text.
+// device cannot draw it, its text. While it shows, Android keeps the screen on and as bright as it
+// goes (PassLight.kt), and back as the phone sets once the pass closes.
 function BarcodeView({ barcode, width }: { barcode: PassBarcode; width: number }) {
+  const Light = collectionPassLight();
   const ratio = PixelRatio.get();
   const [picture, setPicture] = useState<{ uri: string; w: number; h: number } | 'none' | null>(null);
   useEffect(() => {
@@ -352,6 +355,7 @@ function BarcodeView({ barcode, width }: { barcode: PassBarcode; width: number }
   }, [barcode.format, barcode.message, barcode.encoding, width, ratio]);
   return (
     <View style={styles.barcode}>
+      {Light ? <Light pointerEvents="none" importantForAccessibility="no-hide-descendants" style={styles.light} /> : null}
       {picture === null ? (
         <ActivityIndicator color="#000000" />
       ) : picture === 'none' ? (
@@ -388,6 +392,8 @@ const styles = StyleSheet.create({
   field: { gap: 2, flexShrink: 1 },
   right: { alignItems: 'flex-end' },
   barcode: { alignSelf: 'center', alignItems: 'center', gap: space.xs, padding: space.sm, borderRadius: 8, backgroundColor: '#FFFFFF' },
+  // Nothing to see: it only keeps the screen lit.
+  light: { position: 'absolute', top: 0, left: 0, width: 1, height: 1 },
   update: { alignItems: 'center', gap: space.sm },
   back: { gap: space.sm },
   backRow: { gap: 2, paddingVertical: space.xs },

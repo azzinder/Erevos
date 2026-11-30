@@ -387,8 +387,11 @@ class ErevosCollectionModule : Module() {
       context?.let { ShareActivity.keepTexts(it, texts) }
     }
 
-    // The video of the list playing (VideoView.kt).
+    // The video of the list playing (VideoView.kt): the module's first view, so its default one.
     View(VideoView::class) {}
+
+    // By a pass's barcode: the screen kept on and bright while it shows (PassLight.kt).
+    View(PassLight::class) {}
   }
 
   // A file as JavaScript gives it: checked, with its key copied into bytes of its own.

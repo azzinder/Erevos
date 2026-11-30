@@ -106,7 +106,8 @@ and 0.1.15 never came out.
   seat, only through Tor, so the issuer sees that the pass asks, not your IP address; the new version takes the old
   one's place, with the same name. Should Tor not get there, or the issuer's server turn Tor away, **Straight** asks
   without Tor, and the screen says first that the issuer's server then sees your IP address; while the space sends
-  everything through Tor there is no **Straight**. Until now Erevos could only open such a file with another app.
+  everything through Tor there is no **Straight**. On Android the screen stays on and at full brightness while a pass's
+  barcode shows, for the scanner. Until now Erevos could only open such a file with another app.
 
 ### Under the hood
 
@@ -134,9 +135,11 @@ and 0.1.15 never came out.
   signature is not checked: it shows what its file says. Its issuer is asked only at an https address that is no IP
   address and no local name, with the pass's own key (`Authorization: ApplePass`), and what comes is kept only if it is
   the same pass, by its type and serial number, as a new file in the old one's place. **Straight** goes through a
-  request of its own that never takes Tor (`straightHttp`), refused while the space sends everything through Tor.
-  Aztec, PDF417 and Code 128 are drawn on Android by ZXing (`Barcodes.kt`, the library Erevos already reads QR codes
-  from photos with); QR codes by Erevos's own encoder, everywhere.
+  request of its own that never takes Tor (`straightHttp`), refused while the space sends everything through Tor. Aztec,
+  PDF417 and Code 128 are drawn on Android by ZXing (`Barcodes.kt`, the library Erevos already reads QR codes from
+  photos with); QR codes by Erevos's own encoder, everywhere. While a barcode shows, the screen is kept on and at full
+  brightness on the window the Collection's viewer draws it in (`PassLight.kt`), as the window under the viewer,
+  covered, would not count; once the barcode is gone, the phone's own setting holds again.
 
 ## 3.2.0-rc.5 (2026-11-28)
 
