@@ -8,6 +8,39 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
+## 3.2.0-rc.6 (2026-11-30)
+
+The sixth release candidate of Erevos Lite: Erevos 3.0.0-rc.6 for Erevos's own chats and calls, with what is below.
+
+### For you
+
+- What Erevos 3.0.0-rc.6 brought: **a backup to a server gets past a locked file**: when the server keeps a file it is
+  sent locked (it answers 423), as Nextcloud does for up to an hour after it cut off an upload that took longer than it
+  allows, that piece of the backup, or the backup itself, now goes at once under another name, and the backup goes on,
+  instead of stopping some nine minutes later with **The server answered 423**. The screen now says in plain words what
+  a 423 or a 408 means.
+- And from Erevos 3.0.0-rc.6: **a backup shows how far it is in Android's notifications**, made by hand or
+  automatically, with a bar, as the backup screen does; one that ends within a few seconds shows none. **A restore shows
+  how far it is** too: a bar under **Restore a backup**, and a quiet notice in the notifications, until Erevos Lite
+  opens again as the backup has it.
+- **A banner says when only texts go, and when everything goes again**: when the server cannot be reached for 20 seconds
+  and texts still go another way, a banner under the **Ways** line on home says **Only texts go now**, and by which
+  ways, as photos, files and voice messages wait for the server; with no way at all, **Nothing goes now**. When the
+  server answers again, **Everything goes again** shows for ten seconds.
+- **A .vcf file's contacts can stay only in Erevos Lite**: **Import from a .vcf file** in the menu of Contacts now keeps
+  a file's contacts **Only in Erevos** as it starts, sealed in this space with their photos, where no other app sees
+  them, nor any account the phone syncs with. Until now it always saved them in Android's own contacts, where every app
+  allowed to read contacts sees them: **On this phone only** meant Android's contacts on this phone, not Erevos Lite
+  alone. Both are still there under **Kept in**, and each choice says who sees them; so does a new contact's.
+- **The first start's main button looks right**: its colour now reaches its right end, on every step. And the guide now
+  says that last seen can match: going from a space to its hidden chats, or to another space, the one you leave shows
+  the very minute the other opened, and **Last seen** turned off in one of the two keeps them apart.
+
+### Under the hood
+
+- As in Erevos 3.0.0-rc.6: `cargo audit` passes again: RUSTSEC-2026-0620 (curve25519-dalek, a wrong result in its
+  AVX-512 backend) is let through, as that backend is never built here.
+
 ## 3.0.0-rc.6 (2026-11-30)
 
 ### For you

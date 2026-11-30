@@ -30,6 +30,13 @@ export const NEXT: Changes = {
 
 export const VERSIONS: WhatsNew[] = [
   {
+    version: '3.2.0-rc.6',
+    forYou: [
+      mark("**Release candidate 6**: Erevos Lite with what Erevos 3.0.0-rc.6 brought to its chats: a backup to a server that gets past a locked file, backups and restores that show how far they are, in Android's notifications too, a banner that says when only texts go, a .vcf file's contacts kept only in Erevos as the import starts, and a first start whose main button looks right."),
+    ],
+    underTheHood: [],
+  },
+  {
     version: '3.0.0-rc.6',
     forYou: [
       mark("**The web app on an iPhone keeps clear of its top edge**: added to the home screen, Erevos now starts below the status bar and the notch, as on a phone, so the buttons at the top show and can be tapped."),
