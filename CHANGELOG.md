@@ -48,6 +48,10 @@ and 0.1.15 never came out.
   chats, or to another space, the one you leave shows the very minute the other opened, and a contact you have in both
   may tell by it that both are you. The guide now says so in every language, and that **Last seen** turned off in one of
   the two keeps them apart.
+- **What the camera took with Erevos locked shows as it comes in** (#91): once the password is given, Erevos opens the
+  Collection, and what the camera took with Erevos locked may come in only a moment after the Collection showed its
+  list. That list was not read again, so the photo or video seemed missing until the Collection was opened anew. Now
+  the Collection shows it as it comes in.
 
 ### Under the hood
 

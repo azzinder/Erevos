@@ -26,7 +26,7 @@ import { CAN_EDIT, editPhoto, type Cut, type Turn } from '../lib/collection-edit
 import { cleanedPhoto, itemPlace } from '../lib/collection-export';
 import { copyToSend, dropOpened, openBytesWithOtherApp, openWithOtherApp } from '../lib/collection-out';
 import { placeShown, usePlayer } from '../lib/collection-play';
-import { takeDrops } from '../lib/camera-drops';
+import { onDropsTaken, takeDrops } from '../lib/camera-drops';
 import { spaceCollection, useCollectionPlace } from '../lib/collection-place';
 import { enterHiddenScreen } from '../lib/hidden-contacts';
 import { fileLook, folderTiles, folderTilesFor, gridEntries, inFolder, isPhoto, playKind, search, tabOf, type FileLook, type FileTab, type GridEntry } from '../lib/collection-view';
@@ -320,17 +320,17 @@ function OpenCollection() {
     }, [reload]),
   );
   // What the camera took for this space while Erevos was locked comes in as it opens, should it
-  // not have yet (lib/camera-drops.ts): the list is read again then.
+  // not have yet (lib/camera-drops.ts), and the list is read again whenever some comes in: once
+  // the password is given, Erevos opens the Collection, and what the space brings in as it opens
+  // may well come only after this screen read its list, which then showed without it until the
+  // Collection was opened again.
   useEffect(() => {
     if (!place || inHidden || !CAN_TAKE_PHOTO) return;
-    let live = true;
-    takeDrops(place).then(
-      (came) => live && came > 0 && void reload(),
-      () => undefined,
-    );
-    return () => {
-      live = false;
-    };
+    const stop = onDropsTaken((into) => {
+      if (into.holder === place.holder && into.space === place.space) void reload();
+    });
+    takeDrops(place).catch(() => undefined);
+    return stop;
   }, [place, inHidden, reload]);
 
   const searching = query !== null;

@@ -51,6 +51,21 @@ export async function keepDropped(to: Uint8Array, source: Source, item: DroppedI
 }
 
 let taking: Promise<number> = Promise.resolve(0);
+const comings = new Set<(place: CollectionPlace, came: number) => void>();
+
+/**
+ * Tells `listen` each time what the camera took while Erevos was locked comes into a Collection
+ * (takeDrops), with whose and how many: a screen that read the list before it came in, as the
+ * Collection may as the password opens the space and then the Collection, reads it again.
+ * Returns how to stop.
+ */
+export function onDropsTaken(listen: (place: CollectionPlace, came: number) => void): () => void {
+  comings.add(listen);
+  return () => {
+    comings.delete(listen);
+  };
+}
+
 
 /**
  * What the camera took while Erevos was locked comes into the Collection of the space open now
@@ -60,7 +75,8 @@ let taking: Promise<number> = Promise.resolve(0);
  * A note another space's key does not open is left for its space. One of this space's that is
  * not as the camera writes it, or whose chunks are gone (a backup restored since), goes with what
  * chunks it names. Should the catalogue not be saved, the note stays, and is tried again the next
- * time; one whose file the Collection has already is not added twice. One run at a time.
+ * time; one whose file the Collection has already is not added twice. One run at a time. Those
+ * who listen (onDropsTaken) are told when any came in.
  */
 export function takeDrops(place: CollectionPlace): Promise<number> {
   const run = taking
@@ -88,6 +104,14 @@ export function takeDrops(place: CollectionPlace): Promise<number> {
         await forgetDrop(name);
         came++;
       }
+      if (came > 0)
+        for (const listen of [...comings]) {
+          try {
+            listen(place, came);
+          } catch {
+            // A listener's trouble is its own.
+          }
+        }
       return came;
     });
   taking = run;

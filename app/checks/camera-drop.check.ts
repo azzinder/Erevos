@@ -15,7 +15,7 @@ import { createRequire } from 'node:module';
 import { test } from 'node:test';
 
 import { bytesSource, readFile as readKept } from '../lib/attachments';
-import { dropsOfClosedSpaces, keepDropped, takeDrops } from '../lib/camera-drops';
+import { dropsOfClosedSpaces, keepDropped, onDropsTaken, takeDrops } from '../lib/camera-drops';
 import { relaySeal, sealPublic, setCore, type Core } from '../lib/core';
 import { randomBytes, toBase64, toHex, utf8Encode } from '../lib/crypto';
 import { forgetPendingChunks } from '../lib/pending-chunks';
@@ -167,6 +167,52 @@ test('what is taken for the space opened last is not the next space’s: each ta
   assert.equal(await takeDrops(first), 1);
   assert.deepEqual((await loadCollection(first)).items.map((item) => item.file.name), ['one.jpg']);
   assert.deepEqual(await waitingDrops(), []);
+});
+
+test('who listens is told when what was taken comes in, with whose and how many, once the Collection has it, and only then', { skip: !coreReady }, async () => {
+  const { first, second } = await phone();
+  await publishDropKey(first.key);
+  const to = (await dropKey())!;
+  await keepDropped(to, bytesSource(photo(1000)), { name: 'one.jpg', mime: 'image/jpeg', kind: 'photo' });
+  await keepDropped(to, bytesSource(photo(2000)), { name: 'two.jpg', mime: 'image/jpeg', kind: 'photo' }, photo(300));
+  const told: [CollectionPlace, number][] = [];
+  let listed: Promise<string[]> | null = null;
+  const stop = onDropsTaken((place, came) => {
+    told.push([place, came]);
+    // The list read as it is told: what came in is in it.
+    listed ??= loadCollection(place).then((c) => c.items.map((item) => item.file.name));
+  });
+  // One who listens and fails keeps neither the others from being told nor what came in from coming.
+  const stopFailing = onDropsTaken(() => {
+    throw new Error('a screen gone');
+  });
+  try {
+    // Another space's key opens none of them: no one is told.
+    assert.equal(await takeDrops(second), 0);
+    assert.deepEqual(told, []);
+    assert.equal(await takeDrops(first), 2);
+    assert.equal(told.length, 1);
+    assert.equal(told[0][0], first);
+    assert.equal(told[0][1], 2);
+    assert.deepEqual(await listed, ['one.jpg', 'two.jpg']);
+    // Nothing left to take: no one is told again.
+    assert.equal(await takeDrops(first), 0);
+    assert.equal(told.length, 1);
+  } finally {
+    stop();
+    stopFailing();
+  }
+  // Stopped: told no more.
+  await keepDropped(to, bytesSource(photo(3000)), { name: 'three.jpg', mime: 'image/jpeg', kind: 'photo' });
+  assert.equal(await takeDrops(first), 1);
+  assert.equal(told.length, 1);
+});
+
+test('the Collection reads its list again as what was taken for its place comes in, whenever that is', () => {
+  const screen = read('../app/collection.tsx');
+  assert.match(screen, /const stop = onDropsTaken\(\(into\) => \{\s*if \(into\.holder === place\.holder && into\.space === place\.space\) void reload\(\);\s*\}\);\s*takeDrops\(place\)\.catch\(\(\) => undefined\);\s*return stop;\s*\}, \[place, inHidden, reload\]\);/);
+  // Not in hidden chats, whose Collection is apart, nor where there is no camera.
+  assert.match(screen, /if \(!place \|\| inHidden \|\| !CAN_TAKE_PHOTO\) return;\s*const stop = onDropsTaken/);
 });
 
 test('turned off, no key is kept and none is given; on again, the open space gives its own', { skip: !coreReady }, async () => {
