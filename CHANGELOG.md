@@ -71,6 +71,21 @@ and 0.1.15 never came out.
   with no way at all, **Nothing goes now**. When the server answers again, **Everything goes again** shows for ten
   seconds. A tap opens **Ways**, and **✕** hides it until it says something else. A moment's trouble, as when the phone
   changes network, shows nothing.
+- **The camera's photos and videos can go to the gallery and to Immich too** (#93): in **Collection settings**,
+  **Camera photos and videos go to the gallery too** puts a copy of each photo or video Erevos's camera takes into the
+  phone's gallery, in an Erevos folder (Android 10 and later), and under **Immich**, **Camera photos and videos go to
+  Immich too** sends a copy of each to your own Immich server, once you give its address and an API key made in Immich
+  (**Connect**, **Test the connection**). Both start off. There, outside Erevos, the copies are not encrypted: any app
+  that may see the phone's photos sees the gallery's, and so does wherever the gallery copies them, such as Google
+  Photos, and the Immich server, and whoever runs it, sees Immich's. The Collection keeps its own encrypted, as before,
+  and deleting one leaves the other. Only what Erevos's camera takes goes: never a file brought in from the phone, nor
+  one that came from a linked device. What it took with Erevos locked goes once the password is given. With **Through
+  Tor** under **Immich**, or a space whose way is all through Tor, the copies go through Tor, up to 64 MB a file. A copy
+  that could not go says so: the gallery's on the camera and in **Collection settings**, Immich's under **Immich**,
+  where **Send now** tries again; one Immich did not take, or too large, is said and left.
+- **The Collection shows what is on Immich** (#93): with **Show Immich in the Collection** on, an **Immich** tab after
+  **Files** lists the server's photos and videos, newest first, as Immich keeps them; a tap opens a photo, or plays a
+  video. They are fetched as they show, through Tor as above, and held in memory only, never written to the phone.
 
 ### Under the hood
 
@@ -85,6 +100,12 @@ and 0.1.15 never came out.
 - `cargo audit` passes again (`.cargo/audit.toml`): RUSTSEC-2026-0620 (curve25519-dalek, a wrong result in its AVX-512
   backend) is let through, as that backend is never built here: the core builds with stable Rust, and no build turns
   on AVX-512.
+- The Immich server's address and API key are kept with the Collection of their space or hidden place, encrypted with
+  it, and so in its backups, as the WebDAV server's password is; no linked device is sent them. A copy for the gallery
+  is decrypted from the Collection's pieces as it is written there, and nowhere else (`Gallery.kt`, Android's
+  MediaStore, pending until whole and deleted should it fail). A copy for Immich goes from memory up to 32 MB, or 64 MB
+  through Tor; a larger one is read from the Collection's pieces as it goes, straight, on Android 8 and later and up to
+  2 GB. Immich's videos play in Erevos's own player, straight or through Tor as the rest goes.
 
 ## 3.2.0-rc.5 (2026-11-28)
 

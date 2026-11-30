@@ -182,7 +182,16 @@ class ErevosCollectionModule : Module() {
             // Play through Tor: only through it, or not at all.
             val tor = entry["tor"] == true
             if (tor && !TorHttpDataSource.available()) throw IllegalStateException("This build of Erevos has no Tor")
-            items += Playing.Item(null, name, mime, entry["video"] == true, url = url, tor = tor)
+            // Headers of its own, an Immich server's API key (lib/collection-immich.ts): only
+            // x- ones, sent only to the server its link names (Playing.kt BySchemeDataSource).
+            val headers = mutableMapOf<String, String>()
+            @Suppress("UNCHECKED_CAST")
+            for ((key, value) in (entry["headers"] as? Map<String, Any?>).orEmpty()) {
+              val text = value as? String ?: throw IllegalArgumentException("Not a header")
+              if (!HEADER_NAME.matches(key) || text.isEmpty() || text.length > 512 || text.any { it < ' ' || it.code >= 127 }) throw IllegalArgumentException("Not a header")
+              headers[key.lowercase()] = text
+            }
+            items += Playing.Item(null, name, mime, entry["video"] == true, url = url, tor = tor, headers = headers)
             continue
           }
           val resume = (entry["resume"] as? Number)?.toLong() ?: 0L
@@ -244,6 +253,18 @@ class ErevosCollectionModule : Module() {
 
     // Whether Android can delete a photo or video from the gallery for Erevos: Android 11 and later.
     Function("canDeleteFromGallery") { Build.VERSION.SDK_INT >= Build.VERSION_CODES.R }
+
+    // Whether a photo or video of the Collection can be written into the phone's gallery too
+    // (Gallery.kt): Android 10 and later.
+    Function("canSaveToGallery") { Gallery.available }
+
+    // Writes a photo or video of the Collection (a file as above) into the phone's gallery too,
+    // decrypted from its chunks as it is read, with no plain copy anywhere else (Gallery.kt), as
+    // `name`, taken at `taken` (ms, 0 if not known), on a thread of its own: its link there.
+    AsyncFunction("saveToGallery") { file: Map<String, Any?>, name: String, mime: String, taken: Double ->
+      val app = context ?: throw IllegalStateException("No app")
+      Gallery.save(app, sealed(file), name, mime, taken.toLong()).toString()
+    }
 
     // Asks Android to delete from the gallery the photos and videos picked by these links, once
     // they are in the Collection; Android shows its own dialog, where the owner confirms.
@@ -423,6 +444,8 @@ class ErevosCollectionModule : Module() {
   }
 
   companion object {
+    // The name of a header a played link may carry of its own: an x- one, as an Immich server's x-api-key.
+    private val HEADER_NAME = Regex("^[Xx]-[A-Za-z0-9-]{1,62}$")
     private const val DELETE_REQUEST = 0x4572
     private const val PROGRESS_EVERY_MS = 100L
     private const val MOST_HEAD = 1024 * 1024

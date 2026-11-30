@@ -1,0 +1,332 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { FlatList, Image, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { immichPage, immichPicture, playImmichVideo } from '../lib/collection-immich';
+import { memoryUri, onCollectionMemoryDropped, releaseMemoryUri } from '../lib/collection-memory';
+import { playTime } from '../lib/collection-play';
+import { locale, t } from '../lib/i18n';
+import type { ImmichAsset } from '../lib/immich-api';
+import type { CollectionImmich } from '../lock/collection-data';
+import { space, withAlpha } from '../theme/colors';
+import { useColors } from '../theme/context';
+import { VideoScreen } from './collection-player';
+import { BackIcon, PhotoIcon, VideoIcon } from './icons';
+import { Button, Text } from './ui';
+
+// The Collection's Immich tab (Collection settings, Show Immich in the Collection;
+// lib/collection-immich.ts): the photos and videos on the owner's Immich server, newest first, a
+// page at a time as the grid scrolls, each small picture fetched as it shows. A tap shows a photo
+// whole, as Immich made it to be shown (its preview), or plays a video from the server
+// (VideoScreen), the API key going only to the server. All of it is held in memory only, never
+// written on this phone, and goes as the Collection closes, the space locks or the panic button is
+// pressed. Through Tor as the place's own Immich Tor switch and the space's Tor way say. Nothing
+// on the server is changed from here.
+
+// The most small pictures held at once: past them, the first fetched go.
+const MOST_PICTURES = 300;
+// How many are fetched at the same time.
+const AT_ONCE = 6;
+
+const pictures = new Map<string, string>();
+const fetching = new Map<string, Promise<string | null>>();
+// Counts each time the pictures held went, so one fetched before is not kept after.
+let generation = 0;
+let running = 0;
+const queue: (() => void)[] = [];
+
+/** The small pictures of the Immich tab go from memory: as the Collection closes, or the space locks. */
+export function dropImmichPictures(): void {
+  generation++;
+  for (const uri of pictures.values()) releaseMemoryUri(uri);
+  pictures.clear();
+  fetching.clear();
+}
+
+onCollectionMemoryDropped(dropImmichPictures);
+
+async function inTurn<T>(job: () => Promise<T>): Promise<T> {
+  if (running >= AT_ONCE) await new Promise<void>((go) => queue.push(go));
+  running++;
+  try {
+    return await job();
+  } finally {
+    running--;
+    queue.shift()?.();
+  }
+}
+
+// The small picture of `id`, held in memory as an address to show: null when the server has none.
+function pictureOf(immich: Pick<CollectionImmich, 'url' | 'key'>, tor: boolean, id: string): Promise<string | null> {
+  const held = pictures.get(id);
+  if (held) return Promise.resolve(held);
+  const going = fetching.get(id);
+  if (going) return going;
+  const mine = generation;
+  const run = inTurn(() => (mine === generation ? immichPicture(immich, tor, id, 'thumbnail') : Promise.resolve(null)))
+    .then((picture) => {
+      if (!picture || mine !== generation) return null;
+      const uri = memoryUri(picture.bytes, picture.mime);
+      picture.bytes.fill(0);
+      pictures.set(id, uri);
+      for (const [old, oldUri] of pictures) {
+        if (pictures.size <= MOST_PICTURES) break;
+        pictures.delete(old);
+        releaseMemoryUri(oldUri);
+      }
+      return uri;
+    })
+    .finally(() => {
+      if (fetching.get(id) === run) fetching.delete(id);
+    });
+  fetching.set(id, run);
+  return run;
+}
+
+const dayOf = (ms: number) => (ms > 0 ? new Date(ms).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+
+export function ImmichList({
+  header,
+  immich,
+  tor,
+  options,
+  side,
+  bottom,
+}: {
+  header: ReactElement;
+  immich: CollectionImmich;
+  /** Only through Tor (the place's Collection.immichTor). */
+  tor: boolean;
+  /** How a video plays: as the place's Collection settings say. */
+  options: { showTitle: boolean; stopOnLock: boolean };
+  /** A small picture's side. */
+  side: number;
+  bottom: number;
+}) {
+  const colors = useColors();
+  const [assets, setAssets] = useState<ImmichAsset[]>([]);
+  // The next page to fetch (from 1), null at the end.
+  const [next, setNext] = useState<number | null>(1);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [note, setNote] = useState('');
+  const [showing, setShowing] = useState<ImmichAsset | null>(null);
+  const [watching, setWatching] = useState(false);
+  // Counts each fetch from the first page, so an answer to one before is not taken.
+  const run = useRef(0);
+  const server = useMemo(() => ({ url: immich.url, key: immich.key }), [immich.url, immich.key]);
+
+  const load = useCallback(
+    async (page: number) => {
+      const mine = page === 1 ? ++run.current : run.current;
+      setLoading(true);
+      setError('');
+      try {
+        const got = await immichPage(server, tor, page);
+        if (mine !== run.current) return;
+        setAssets((was) => {
+          const kept = page === 1 ? [] : was;
+          const seen = new Set(kept.map((a) => a.id));
+          return [...kept, ...got.assets.filter((a) => !seen.has(a.id))];
+        });
+        setNext(got.next);
+      } catch (e) {
+        if (mine === run.current) setError((e instanceof Error ? e.message : String(e)).split('\n')[0]);
+      } finally {
+        if (mine === run.current) setLoading(false);
+      }
+    },
+    [server, tor],
+  );
+
+  useEffect(() => {
+    setAssets([]);
+    setNext(1);
+    void load(1);
+  }, [load]);
+
+  // What was held in memory went (the space locked): nothing stays over the window.
+  useEffect(
+    () =>
+      onCollectionMemoryDropped(() => {
+        setShowing(null);
+        setWatching(false);
+      }),
+    [],
+  );
+
+  async function open(asset: ImmichAsset) {
+    setNote('');
+    if (!asset.video) return setShowing(asset);
+    try {
+      await playImmichVideo(server, tor, asset, options);
+      setWatching(true);
+    } catch (e) {
+      setNote((e instanceof Error ? e.message : String(e)).split('\n')[0]);
+    }
+  }
+
+  const more = () => {
+    if (!loading && !error && next !== null && assets.length > 0) void load(next);
+  };
+
+  return (
+    <>
+      <FlatList
+        data={assets}
+        keyExtractor={(a) => a.id}
+        numColumns={3}
+        columnWrapperStyle={styles.row}
+        ListHeaderComponent={
+          <View>
+            {header}
+            <Text variant="caption" tone="muted" style={styles.about}>
+              {t('Photos and videos on your Immich server, newest first. There they are not encrypted; here they are held in memory only.')}
+            </Text>
+            {note ? (
+              <Pressable onPress={() => setNote('')} accessibilityRole="button" accessibilityLabel={t('Close')}>
+                <Text variant="caption" color={colors.warning} style={styles.about}>
+                  {note}
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
+        }
+        ListEmptyComponent={
+          loading || error ? undefined : (
+            <Text tone="muted" style={styles.empty}>
+              {t('No photos or videos on the Immich server yet.')}
+            </Text>
+          )
+        }
+        ListFooterComponent={
+          error ? (
+            <View style={styles.footer}>
+              <Text variant="caption" color={colors.warning} style={styles.centered}>
+                {error}
+              </Text>
+              <Button title={t('Try again')} kind="secondary" compact onPress={() => void load(assets.length === 0 ? 1 : (next ?? 1))} />
+            </View>
+          ) : loading ? (
+            <Text variant="caption" tone="muted" style={[styles.footer, styles.centered]}>
+              {t('Loading…')}
+            </Text>
+          ) : undefined
+        }
+        renderItem={({ item }) => <Thumb immich={server} tor={tor} asset={item} size={side} onOpen={() => void open(item)} />}
+        onEndReached={more}
+        onEndReachedThreshold={1.5}
+        refreshing={false}
+        onRefresh={() => void load(1)}
+        contentContainerStyle={{ paddingBottom: bottom }}
+        windowSize={7}
+        initialNumToRender={12}
+      />
+      <Shown immich={server} tor={tor} asset={showing} onClose={() => setShowing(null)} />
+      <VideoScreen visible={watching} onClose={() => setWatching(false)} />
+    </>
+  );
+}
+
+// One photo's or video's small picture, fetched as it shows; a video says how long it is.
+const Thumb = memo(function Thumb({ immich, tor, asset, size, onOpen }: { immich: Pick<CollectionImmich, 'url' | 'key'>; tor: boolean; asset: ImmichAsset; size: number; onOpen: () => void }) {
+  const colors = useColors();
+  const [uri, setUri] = useState<string | null>(() => pictures.get(asset.id) ?? null);
+  const [none, setNone] = useState(false);
+  useEffect(() => {
+    if (uri) return;
+    let active = true;
+    pictureOf(immich, tor, asset.id)
+      .then((got) => {
+        if (!active) return;
+        if (got) setUri(got);
+        else setNone(true);
+      })
+      .catch(() => active && setNone(true));
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asset.id, immich.url, immich.key, tor]);
+  const label = [asset.name || (asset.video ? t('Video') : t('Photo')), dayOf(asset.at)].filter(Boolean).join(', ');
+  return (
+    <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [styles.cell, { width: size, height: size, backgroundColor: withAlpha(colors.text, 0.06) }, pressed && { opacity: 0.7 }]}>
+      {uri ? <Image source={{ uri }} style={{ width: size, height: size }} resizeMode="cover" accessibilityIgnoresInvertColors /> : null}
+      {!uri && none ? <View style={styles.icon}>{asset.video ? <VideoIcon color={colors.textFaint} size={28} /> : <PhotoIcon color={colors.textFaint} size={28} />}</View> : null}
+      {asset.video ? (
+        <View style={styles.length}>
+          <Text variant="caption" color="#FFFFFF">
+            {asset.ms > 0 ? playTime(asset.ms) : '▶'}
+          </Text>
+        </View>
+      ) : null}
+    </Pressable>
+  );
+});
+
+// A photo of the server shown whole, as Immich made it to be shown: held in memory while it shows.
+function Shown({ immich, tor, asset, onClose }: { immich: Pick<CollectionImmich, 'url' | 'key'>; tor: boolean; asset: ImmichAsset | null; onClose: () => void }) {
+  const insets = useSafeAreaInsets();
+  const [uri, setUri] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    setUri(null);
+    setError('');
+    if (!asset) return;
+    let active = true;
+    let made: string | null = null;
+    void immichPicture(immich, tor, asset.id, 'preview')
+      .then((picture) => {
+        if (!picture) throw new Error(t('Immich has no picture of it to show.'));
+        made = memoryUri(picture.bytes, picture.mime);
+        picture.bytes.fill(0);
+        if (active) setUri(made);
+      })
+      .catch((e: unknown) => active && setError((e instanceof Error ? e.message : String(e)).split('\n')[0]));
+    return () => {
+      active = false;
+      if (made) releaseMemoryUri(made);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asset?.id, immich.url, immich.key, tor]);
+  return (
+    <Modal visible={asset !== null} animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent supportedOrientations={['portrait', 'landscape-left', 'landscape-right']}>
+      <View style={styles.shown}>
+        {uri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="contain" accessibilityIgnoresInvertColors accessibilityLabel={asset?.name} /> : null}
+        {!uri ? (
+          <Text variant="caption" color="#FFFFFF" style={styles.centered}>
+            {error || t('Loading…')}
+          </Text>
+        ) : null}
+        <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={t('Back')} hitSlop={8} style={[styles.back, { top: Math.max(space.sm, insets.top) }]}>
+          <BackIcon color="#FFFFFF" size={24} />
+        </Pressable>
+        {asset ? (
+          <View style={[styles.caption, { paddingBottom: Math.max(space.md, insets.bottom) }]}>
+            <Text variant="caption" color="#FFFFFF" numberOfLines={1}>
+              {[asset.name, dayOf(asset.at)].filter(Boolean).join(' · ')}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  about: { paddingHorizontal: space.md, paddingBottom: space.sm },
+  empty: { padding: space.lg, textAlign: 'center' },
+  footer: { padding: space.lg, gap: space.sm, alignItems: 'center' },
+  centered: { textAlign: 'center' },
+  row: { gap: 1, marginBottom: 1 },
+  cell: { overflow: 'hidden' },
+  icon: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center' },
+  length: { position: 'absolute', right: 4, bottom: 4, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 8, backgroundColor: 'rgba(0,0,0,0.55)' },
+  shown: { flex: 1, backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center' },
+  back: { position: 'absolute', left: space.md, width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.45)' },
+  caption: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space.md, paddingTop: space.sm, backgroundColor: 'rgba(0,0,0,0.45)' },
+});

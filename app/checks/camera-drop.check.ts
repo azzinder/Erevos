@@ -175,10 +175,11 @@ test('who listens is told when what was taken comes in, with whose and how many,
   const to = (await dropKey())!;
   await keepDropped(to, bytesSource(photo(1000)), { name: 'one.jpg', mime: 'image/jpeg', kind: 'photo' });
   await keepDropped(to, bytesSource(photo(2000)), { name: 'two.jpg', mime: 'image/jpeg', kind: 'photo' }, photo(300));
-  const told: [CollectionPlace, number][] = [];
+  const told: [CollectionPlace, number, string[]][] = [];
   let listed: Promise<string[]> | null = null;
-  const stop = onDropsTaken((place, came) => {
-    told.push([place, came]);
+  const stop = onDropsTaken((place, came, items) => {
+    // With what came in, as the Collection keeps it (lib/camera-copies.ts sends copies of it out).
+    told.push([place, came, items.map((item) => item.file.name).sort()]);
     // The list read as it is told: what came in is in it.
     listed ??= loadCollection(place).then((c) => c.items.map((item) => item.file.name));
   });
@@ -194,6 +195,7 @@ test('who listens is told when what was taken comes in, with whose and how many,
     assert.equal(told.length, 1);
     assert.equal(told[0][0], first);
     assert.equal(told[0][1], 2);
+    assert.deepEqual(told[0][2], ['one.jpg', 'two.jpg']);
     assert.deepEqual(await listed, ['one.jpg', 'two.jpg']);
     // Nothing left to take: no one is told again.
     assert.equal(await takeDrops(first), 0);
@@ -446,8 +448,10 @@ test('the locked screen’s camera reaches no space’s key, no Collection and n
 
   // The camera itself: with a key to seal for it keeps through that alone.
   const camera = read('../components/erevos-camera.tsx');
-  assert.match(camera, /if \(sealTo\) await dropPicture\(sealTo, photo\);\s*else if \(place\) onAdded\?\.\(await keepPicture\(place, folder, photo\)\);/);
-  assert.match(camera, /if \(sealTo\) await dropRecording\(sealTo, uri\);\s*else if \(place\) onAdded\?\.\(await keepRecording\(place, folder, uri\)\);/);
+  assert.match(camera, /if \(sealTo\) await dropPicture\(sealTo, photo\);\s*else if \(place\) kept\(place, await keepPicture\(place, folder, photo\)\);/);
+  assert.match(camera, /if \(sealTo\) await dropRecording\(sealTo, uri\);\s*else if \(place\) kept\(place, await keepRecording\(place, folder, uri\)\);/);
+  // What it kept in the open place shows there, and its copies go out as that place's settings say (lib/camera-copies.ts).
+  assert.match(camera, /function kept\(into: CollectionPlace, item: CollectionItem\) \{\s*onAdded\?\.\(item\);\s*void cameraCopies\(into, \[item\]\)/);
   // It closes as Erevos leaves the screen, locked too.
   assert.match(camera, /if \(state !== 'active' && !isPicking\(\)\) \{[\s\S]{0,200}onClose\(\);/);
 

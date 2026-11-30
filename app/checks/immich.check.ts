@@ -1,0 +1,270 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// Copies of what Erevos's camera takes, outside Erevos, each off until the owner turns it on: to the
+// phone's gallery (lib/collection-gallery.ts, Gallery.kt) and to the owner's Immich server
+// (lib/collection-immich.ts, lib/immich-api.ts), whose photos and videos the Collection's Immich
+// tab shows (components/collection-immich.tsx). The server's address and API key are kept with
+// the place's Collection, encrypted, and on this device only; only what the camera takes goes.
+// Run with: npm run check
+/// <reference types="node" />
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+import { randomBytes, toHex, utf8Decode } from '../lib/crypto';
+import {
+  assetsOf,
+  checkedImmichAddress,
+  checkedImmichKey,
+  durationOf,
+  fieldsOf,
+  immichAddress,
+  ImmichTooLargeError,
+  immichTrouble,
+  IN_MEMORY_MOST,
+  multipart,
+  sentOf,
+  STREAMED_MOST,
+  TOR_MOST,
+} from '../lib/immich-api';
+import { immichWaiting, loadCollection, MAX_IMMICH_WAITING, setCollectionImmich, setCollectionOption, type CollectionItem, type CollectionPlace } from '../lock/collection-data';
+import { setCurrentSpace } from '../lock/keys';
+import { blobs, files } from './files-memory';
+import { ROOT } from './words';
+
+const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
+const KOTLIN = 'modules/erevos-collection/android/src/main/java/expo/modules/erevoscollection';
+
+const t = (name: string, fn: () => Promise<void>) =>
+  test(name, async () => {
+    files.clear();
+    blobs.clear();
+    setCurrentSpace(null);
+    await fn();
+  });
+
+const place = (): CollectionPlace => ({ holder: 'space', space: 0, key: randomBytes(32) });
+const newIds = (n: number) => Array.from({ length: n }, () => toHex(randomBytes(16)));
+const KEY = 'ErevosCheckApiKey0123456789abcdefghijklmnop';
+const SERVER = { url: 'https://photos.example.org/', key: KEY, send: true, show: false };
+
+test("an Immich server's address is kept as its root over https, and nothing else is taken", () => {
+  assert.equal(immichAddress('photos.example.org'), 'https://photos.example.org/');
+  assert.equal(immichAddress('  https://Photos.Example.org/api/ '), 'https://photos.example.org/');
+  assert.equal(immichAddress('https://example.org:2283/immich/api'), 'https://example.org:2283/immich/');
+  assert.equal(immichAddress('https://example.org/immich//'), 'https://example.org/immich/');
+  assert.equal(immichAddress('https://[fd00::2]:2283'), 'https://[fd00::2]:2283/');
+  // Plain http, another scheme, a user or password, a query or # in it, a space, no host at all.
+  for (const bad of ['', '   ', 'http://example.org', 'ftp://example.org', 'https://user:pw@example.org', 'https://example.org/?a=1', 'https://example.org/#x', 'https://exa mple.org', 'https://-bad.org', 'https://', `https://example.org/${'a'.repeat(2048)}`]) {
+    assert.equal(immichAddress(bad), null, bad);
+  }
+  // What the owner is told: an http address is refused so the key never goes in the clear.
+  assert.equal(checkedImmichAddress('photos.example.org/api'), 'https://photos.example.org/');
+  assert.throws(() => checkedImmichAddress('http://photos.example.org'), /https:\/\/, so the API key never goes in the clear/);
+  assert.throws(() => checkedImmichAddress('not a server'), /not a server address/);
+});
+
+test('an API key is taken as Immich writes one, a word of printable characters', () => {
+  assert.equal(checkedImmichKey(`  ${KEY}\n`), KEY);
+  for (const bad of ['', 'two words', 'tab\there', 'é'.repeat(10), 'k'.repeat(201)]) assert.throws(() => checkedImmichKey(bad), /not an API key of Immich/, bad);
+  assert.equal(checkedImmichKey('k'.repeat(200)).length, 200);
+});
+
+test("Immich's answers are said in words, and an upload's tells whether it went, waits, or never goes", () => {
+  assert.equal(immichTrouble(200), null);
+  assert.match(immichTrouble(401)!, /did not take the API key/);
+  assert.match(immichTrouble(403)!, /asset\.upload/);
+  assert.match(immichTrouble(502)!, /502/);
+  for (const status of [200, 201]) assert.equal(sentOf(status), 'sent');
+  for (const status of [401, 403]) assert.equal(sentOf(status), 'key');
+  for (const status of [400, 413, 415, 422]) assert.equal(sentOf(status), 'refused');
+  // Anything else, a server down or a proxy's error, goes again later.
+  for (const status of [0, 404, 408, 429, 500, 502, 503]) assert.equal(sentOf(status), 'later');
+});
+
+test("a page of the server's photos and videos keeps only what Immich writes as one, once each", () => {
+  const a = '0f1e2d3c-4b5a-6978-8a9b-acbdcedf0011';
+  const b = '1f1e2d3c-4b5a-6978-8a9b-acbdcedf0022';
+  const page = assetsOf({
+    assets: {
+      items: [
+        { id: a.toUpperCase(), type: 'IMAGE', originalFileName: 'IMG\u0000_1.jpg', fileCreatedAt: '2026-11-30T10:00:00.000Z' },
+        { id: b, type: 'VIDEO', originalFileName: 'clip.mp4', localDateTime: '2026-11-29T10:00:00.000Z', duration: '0:01:02.500000' },
+        // The same again, in either case; not an id; neither a photo nor a video; nothing.
+        { id: a, type: 'IMAGE' },
+        { id: b.toUpperCase(), type: 'VIDEO' },
+        { id: '../../etc', type: 'IMAGE' },
+        { id: '2f1e2d3c-4b5a-6978-8a9b-acbdcedf0033', type: 'AUDIO' },
+        null,
+        'x',
+      ],
+      nextPage: '2',
+    },
+  });
+  assert.deepEqual(page.assets, [
+    { id: a, video: false, name: 'IMG_1.jpg', at: Date.parse('2026-11-30T10:00:00.000Z'), ms: 0 },
+    { id: b, video: true, name: 'clip.mp4', at: Date.parse('2026-11-29T10:00:00.000Z'), ms: 62500 },
+  ]);
+  assert.equal(page.next, 2);
+  assert.equal(assetsOf({ assets: { items: [], nextPage: 3 } }).next, 3);
+  for (const nextPage of [null, undefined, '1', 'x', 0, -2, 1.5]) assert.equal(assetsOf({ assets: { items: [], nextPage } }).next, null, String(nextPage));
+  for (const json of [null, 'x', {}, { assets: null }, { assets: { items: 'x' } }]) assert.deepEqual(assetsOf(json), { assets: [], next: null });
+  // How long a video is: in ms (Immich 3), or as "h:mm:ss.ffffff" before it.
+  assert.equal(durationOf(1500.4), 1500);
+  assert.equal(durationOf('0:00:05'), 5000);
+  assert.equal(durationOf('1:02:03.25'), 3723250);
+  for (const nothing of [-1, 0, Number.NaN, Number.POSITIVE_INFINITY, '5', '', null, undefined, {}]) assert.equal(durationOf(nothing), 0);
+});
+
+test('a file goes up as Immich takes one, with its id here, when it was taken and its name', () => {
+  const item = { id: 'ab'.repeat(16), added: Date.UTC(2026, 10, 30, 12), file: { name: 'IMG_20261130.jpg' } } as unknown as CollectionItem;
+  assert.deepEqual(fieldsOf(item), [
+    ['deviceAssetId', `erevos-${'ab'.repeat(16)}`],
+    ['deviceId', 'Erevos'],
+    ['fileCreatedAt', '2026-11-30T12:00:00.000Z'],
+    ['fileModifiedAt', '2026-11-30T12:00:00.000Z'],
+    ['filename', 'IMG_20261130.jpg'],
+  ]);
+  // A name or value cannot end its part early, nor add a header of its own.
+  const body = multipart('b0', [['deviceId', 'Erevos'], ['filename', 'a\r\nb.jpg']], { name: 'x"y\r\n.jpg', mime: 'image/jpeg', bytes: Uint8Array.from([1, 2, 3]) });
+  assert.equal(
+    utf8Decode(body),
+    '--b0\r\nContent-Disposition: form-data; name="deviceId"\r\n\r\nErevos\r\n' +
+      '--b0\r\nContent-Disposition: form-data; name="filename"\r\n\r\na  b.jpg\r\n' +
+      '--b0\r\nContent-Disposition: form-data; name="assetData"; filename="x_y__.jpg"\r\nContent-Type: image/jpeg\r\n\r\n\u0001\u0002\u0003\r\n--b0--\r\n',
+  );
+  assert.match(utf8Decode(multipart('b1', [], { name: 'a.bin', mime: 'image/jpeg\r\nX-Evil: 1', bytes: new Uint8Array(0) })), /Content-Type: application\/octet-stream\r\n\r\n\r\n--b1--\r\n$/);
+});
+
+test('what goes to Immich goes from memory, through Tor at most 64 MB, else read as it is sent, on Android 8 and later, up to 2 GB', () => {
+  assert.equal(TOR_MOST, 64 * 1024 * 1024);
+  assert.equal(IN_MEMORY_MOST, 32 * 1024 * 1024);
+  // React Native's upload takes a file's size as Android's InputStream.available(), an int.
+  assert.equal(STREAMED_MOST, 2 ** 31 - 1);
+  assert.match(new ImmichTooLargeError('tor').message, /64 MB, the most that goes through Tor/);
+  assert.match(new ImmichTooLargeError('phone').message, /32 MB, the most this phone sends/);
+  assert.match(new ImmichTooLargeError('most').message, /2 GB, the most Erevos sends/);
+  const sending = read('lib/collection-immich.ts');
+  assert.match(sending, /if \(viaTor && size > TOR_MOST && \(tor \|\| throughTor\(\)\)\) throw new ImmichTooLargeError\('tor'\);/);
+  assert.match(sending, /if \(!CAN_STREAM\) throw new ImmichTooLargeError\('phone'\);\s*if \(size > STREAMED_MOST\) throw new ImmichTooLargeError\('most'\);/);
+  assert.match(sending, /const CAN_STREAM = Platform\.OS === 'android' && typeof Platform\.Version === 'number' && Platform\.Version >= 26;/);
+});
+
+t('both copies start off, and each holds once turned on', async () => {
+  const p = place();
+  let c = await loadCollection(p);
+  assert.notEqual(c.cameraGallery, true);
+  assert.notEqual(c.immichTor, true);
+  assert.equal(c.immich, undefined);
+  await setCollectionOption(p, 'cameraGallery', true);
+  await setCollectionOption(p, 'immichTor', true);
+  c = await loadCollection(p);
+  assert.equal(c.cameraGallery, true);
+  assert.equal(c.immichTor, true);
+  await setCollectionOption(p, 'cameraGallery', false);
+  assert.notEqual((await loadCollection(p)).cameraGallery, true);
+});
+
+t("the server's address and key are kept with the Collection, encrypted, and only as given", async () => {
+  const p = place();
+  await setCollectionImmich(p, SERVER);
+  assert.deepEqual((await loadCollection(p)).immich, SERVER);
+  // Never readable where it is kept.
+  assert.ok(files.size > 0);
+  for (const text of files.values()) {
+    assert.ok(!text.includes(KEY));
+    assert.ok(!text.includes('photos.example.org'));
+  }
+  // Another place's key opens none of it.
+  assert.equal((await loadCollection({ ...p, key: randomBytes(32) })).immich, undefined);
+  // Plain http, a key with a space, or a user in the address: refused, and what was kept stays.
+  await assert.rejects(setCollectionImmich(p, { ...SERVER, url: 'http://photos.example.org/' }));
+  await assert.rejects(setCollectionImmich(p, { ...SERVER, key: 'two words' }));
+  await assert.rejects(setCollectionImmich(p, { ...SERVER, url: 'https://me@photos.example.org/' }));
+  assert.deepEqual((await loadCollection(p)).immich, SERVER);
+  await setCollectionImmich(p, null);
+  assert.equal((await loadCollection(p)).immich, undefined);
+});
+
+t("only the camera's files wait to go, while sending is on, and the newest at most", async () => {
+  const p = place();
+  const [a, b, c] = newIds(3);
+  // No server, or one not sent to: nothing waits.
+  await immichWaiting(p, [a]);
+  assert.equal((await loadCollection(p)).immich, undefined);
+  await setCollectionImmich(p, { ...SERVER, send: false });
+  await immichWaiting(p, [a]);
+  assert.equal((await loadCollection(p)).immich?.waiting, undefined);
+  await setCollectionImmich(p, SERVER);
+  await immichWaiting(p, [a, b, 'not an id']);
+  await immichWaiting(p, [a, c]);
+  assert.deepEqual((await loadCollection(p)).immich?.waiting, [b, a, c]);
+  await immichWaiting(p, [a, b], true);
+  assert.deepEqual((await loadCollection(p)).immich?.waiting, [c]);
+  // Shown too, the same server keeps what waits; sending off, or another server, forgets it.
+  await setCollectionImmich(p, { ...SERVER, show: true });
+  assert.deepEqual((await loadCollection(p)).immich?.waiting, [c]);
+  await setCollectionImmich(p, { ...SERVER, send: false });
+  assert.equal((await loadCollection(p)).immich?.waiting, undefined);
+  await setCollectionImmich(p, SERVER);
+  await immichWaiting(p, [a]);
+  await setCollectionImmich(p, { ...SERVER, url: 'https://other.example.org/' });
+  assert.equal((await loadCollection(p)).immich?.waiting, undefined);
+  // At most MAX_IMMICH_WAITING, the newest.
+  const many = newIds(MAX_IMMICH_WAITING + 5);
+  await immichWaiting(p, many);
+  assert.deepEqual((await loadCollection(p)).immich?.waiting, many.slice(-MAX_IMMICH_WAITING));
+});
+
+test('only what Erevos\'s camera takes is copied out, as its settings say, and no linked device is sent the server', () => {
+  const copies = read('lib/camera-copies.ts');
+  assert.match(copies, /if \(c\.immich\?\.send\) \{\s*await immichWaiting\(place, items\.map\(\(i\) => i\.id\)\);\s*scheduleImmichSend\(place\);\s*\}/);
+  assert.match(copies, /if \(!c\.cameraGallery \|\| !CAN_SAVE_TO_GALLERY\) return true;/);
+  assert.match(copies, /onDropsTaken\(\(place, _came, items\) => \{\s*void cameraCopies\(place, items\)/);
+  // Who copies out: the camera, and what it took with Erevos locked (above); nothing brought in.
+  const callers = (pattern: RegExp) => {
+    const found: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(join(ROOT, dir))) {
+        const path = `${dir}/${name}`;
+        if (statSync(join(ROOT, path)).isDirectory()) walk(path);
+        else if (/\.tsx?$/.test(name) && pattern.test(read(path))) found.push(path);
+      }
+    };
+    for (const dir of ['app', 'components', 'lib', 'lock']) walk(dir);
+    return found.sort();
+  };
+  assert.deepEqual(callers(/\bcameraCopies\(/), ['components/erevos-camera.tsx', 'lib/camera-copies.ts']);
+  assert.deepEqual(callers(/\bcopyToGallery\(/), ['lib/camera-copies.ts', 'lib/collection-gallery.ts']);
+  assert.deepEqual(callers(/\bimmichWaiting\(/), ['lib/camera-copies.ts', 'lib/collection-immich.ts', 'lock/collection-data.ts']);
+  // A linked device gets the Collection's files and its WebDAV server, never the Immich server nor these choices.
+  assert.doesNotMatch(read('lib/sync/collection.ts'), /immich|cameraGallery/i);
+});
+
+test('a copy for the gallery is decrypted straight into it, unseen until whole, and gone should it fail', () => {
+  const gallery = read(`${KOTLIN}/Gallery.kt`);
+  assert.match(gallery, /Build\.VERSION\.SDK_INT < Build\.VERSION_CODES\.Q\) throw/);
+  assert.match(gallery, /if \(!video && !mime\.startsWith\("image\/"\)\) throw/);
+  assert.match(gallery, /put\(MediaStore\.MediaColumns\.RELATIVE_PATH, \(if \(video\) Environment\.DIRECTORY_MOVIES else Environment\.DIRECTORY_PICTURES\) \+ "\/" \+ FOLDER\)/);
+  assert.match(gallery, /put\(MediaStore\.MediaColumns\.IS_PENDING, 1\)/);
+  assert.match(gallery, /val reader = file\.reader\(context\.filesDir\)/);
+  assert.match(gallery, /\} finally \{\s*buffer\.fill\(0\)\s*\}/);
+  assert.match(gallery, /resolver\.update\(uri, ContentValues\(\)\.apply \{ put\(MediaStore\.MediaColumns\.IS_PENDING, 0\) \}, null, null\)\s*return uri/);
+  assert.match(gallery, /\} catch \(e: Exception\) \{\s*runCatching \{ resolver\.delete\(uri, null, null\) \}\s*throw e\s*\}/);
+  // The key of the file read goes as soon as it is written.
+  assert.match(gallery, /return write\(context, file, name, mime, taken\)\s*\} finally \{\s*file\.close\(\)\s*\}/);
+});
+
+test("Immich's videos play with the API key on what is asked of its server only", () => {
+  const module = read(`${KOTLIN}/ErevosCollectionModule.kt`);
+  assert.match(module, /private val HEADER_NAME = Regex\("\^\[Xx\]-\[A-Za-z0-9-\]\{1,62\}\$"\)/);
+  assert.match(module, /if \(!HEADER_NAME\.matches\(key\) \|\| text\.isEmpty\(\) \|\| text\.length > 512 \|\| text\.any \{ it < ' ' \|\| it\.code >= 127 \}\) throw/);
+  const playing = read(`${KOTLIN}/Playing.kt`);
+  assert.match(playing, /return source\.open\(if \(source === http && headers\.isNotEmpty\(\) && toOrigin\(dataSpec\.uri\)\) dataSpec\.withAdditionalHeaders\(headers\) else dataSpec\)/);
+  assert.match(playing, /return link\.scheme == "https" && at\.scheme == "https" && !link\.host\.isNullOrEmpty\(\) && link\.host\.equals\(at\.host, ignoreCase = true\) && port\(link\) == port\(at\)/);
+  // The key goes as a header, never in a link a log could keep.
+  assert.doesNotMatch(read('lib/collection-immich.ts'), /[?&](?:apiKey|key)=/);
+});

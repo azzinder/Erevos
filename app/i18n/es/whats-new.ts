@@ -4,6 +4,8 @@
 
 // The Spanish of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/es/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**The camera's photos and videos can go to the gallery and to Immich too**: in **Collection settings**, a copy of each can now also go to the phone's gallery, and to your own Immich server, each only if you turn it on; there the copies are not encrypted, while the Collection keeps its own encrypted. An **Immich** tab in the Collection can show what is on the server. See [Collection](#collection).":
+    "**Las fotos y vídeos de la cámara pueden ir también a la galería y a Immich**: en los **Ajustes de la Colección**, una copia de cada uno puede ir ahora también a la galería del teléfono y a tu propio servidor Immich, cada una solo si la activas; allí las copias no están cifradas, mientras la Colección guarda las suyas cifradas. Una pestaña **Immich** en la Colección puede mostrar lo que hay en el servidor. Ver [Colección](#collection).",
   "**The web app on an iPhone keeps clear of its top edge**: added to the home screen, Erevos now starts below the status bar and the notch, as on a phone, so the buttons at the top show and can be tapped.":
     "**La app web en un iPhone deja libre su borde superior**: añadida a la pantalla de inicio, Erevos empieza ahora debajo de la barra de estado y la muesca, como en un teléfono, así que los botones de arriba se ven y se pueden tocar.",
   "**A backup takes the Collection in once its copy on the server is gone**: when the Collection's folder on its WebDAV server has been deleted there, a backup now takes its files in, instead of leaving them out as if the server were only out of reach. See [Collection](#collection).":

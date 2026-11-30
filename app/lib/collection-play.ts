@@ -173,13 +173,28 @@ export async function playChannel(c: CollectionChannel, options: LiveOptions): P
   await playLive(c, true, options);
 }
 
-async function playLive(live: CollectionStation | CollectionChannel, video: boolean, { showTitle, stopOnLock, tor = false }: LiveOptions): Promise<void> {
+/**
+ * Plays a video from a server by its https link, with headers of its own (a photo server's API key,
+ * lib/collection-immich.ts playImmichVideo), as a TV channel is played and shown (VideoScreen):
+ * through Tor as playsThroughTor says, else straight, and the server sees this device's IP
+ * address. The headers go only to the server its link names (modules/erevos-collection Playing.kt).
+ * Only on the phone.
+ */
+export async function playVideoLink(video: { id: string; name: string; url: string; headers: Record<string, string> }, options: LiveOptions): Promise<void> {
+  if (DESK || !collectionNative) throw new Error(t('This build of Erevos cannot do this. Update Erevos for it.'));
+  await playLive({ ...video, mime: 'video/mp4' }, true, options);
+}
+
+// What plays from a link: a station, a channel, or a video of a server (playVideoLink).
+type Live = { id: string; name: string; url: string; mime: string; headers?: Record<string, string> };
+
+async function playLive(live: Live, video: boolean, { showTitle, stopOnLock, tor = false }: LiveOptions): Promise<void> {
   const viaTor = playsThroughTor(tor);
   if (viaTor) await torForPlaying();
   await keepWhereLeft();
   if (DESK) await (video ? deskPlayChannel : deskPlayStation)(live.url, live.mime);
   else if (collectionNative) {
-    await collectionNative.playList([{ url: live.url, name: showTitle ? live.name : '', mime: live.mime, video, ...(viaTor ? { tor: true } : {}) }], 0, { showTitle, neutral: t('Playing'), stopOnLock, stopLabel: t('Stop') });
+    await collectionNative.playList([{ url: live.url, name: showTitle ? live.name : '', mime: live.mime, video, ...(viaTor ? { tor: true } : {}), ...(live.headers ? { headers: live.headers } : {}) }], 0, { showTitle, neutral: t('Playing'), stopOnLock, stopLabel: t('Stop') });
   } else throw new Error(t('This build of Erevos cannot do this. Update Erevos for it.'));
   rememberLive(live, video, viaTor && !DESK);
 }

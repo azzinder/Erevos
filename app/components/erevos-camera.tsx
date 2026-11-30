@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Modal, PanResponder, PermissionsAndroid, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { cameraCopies } from '../lib/camera-copies';
 import { effectFor, pinchedZoom, troubleOf, zoomName, zoomStops, type CameraMode as Mode, type CameraTrouble } from '../lib/camera-controls';
 import { dropPicture, dropRecording, keepPicture, keepRecording } from '../lib/collection-camera';
 import { t } from '../lib/i18n';
@@ -298,6 +299,18 @@ export function ErevosCamera({
     }, 1000);
   }
 
+  // One more is in the Collection: copies of it go where the Collection's settings say (the
+  // gallery, an Immich server: lib/camera-copies.ts), while the camera goes on; why one did not go
+  // to the gallery shows below.
+  function kept(into: CollectionPlace, item: CollectionItem) {
+    onAdded?.(item);
+    void cameraCopies(into, [item])
+      .then((whole) => {
+        if (!whole) setNote(t('It is in the Collection, but its copy for the phone’s gallery could not be written.'));
+      })
+      .catch(() => undefined);
+  }
+
   async function shoot() {
     if (!camera.current || (!place && !sealTo) || busy || !ready) return;
     setBusy(true);
@@ -308,7 +321,7 @@ export function ErevosCamera({
       const photo = await camera.current.takePhoto(silent);
       setProcessing(-1);
       if (sealTo) await dropPicture(sealTo, photo);
-      else if (place) onAdded?.(await keepPicture(place, folder, photo));
+      else if (place) kept(place, await keepPicture(place, folder, photo));
       setTaken((n) => n + 1);
       onTaken?.();
     } catch (error) {
@@ -346,7 +359,7 @@ export function ErevosCamera({
     failed.current = false;
     try {
       if (sealTo) await dropRecording(sealTo, uri);
-      else if (place) onAdded?.(await keepRecording(place, folder, uri));
+      else if (place) kept(place, await keepRecording(place, folder, uri));
       setTaken((n) => n + 1);
       onTaken?.();
     } catch (error) {

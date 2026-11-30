@@ -4,6 +4,8 @@
 
 // The Serbo-Croatian of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/sh/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**The camera's photos and videos can go to the gallery and to Immich too**: in **Collection settings**, a copy of each can now also go to the phone's gallery, and to your own Immich server, each only if you turn it on; there the copies are not encrypted, while the Collection keeps its own encrypted. An **Immich** tab in the Collection can show what is on the server. See [Collection](#collection).":
+    "**Fotografije i video s kamere mogu ići i u galeriju i na Immich**: u **Postavke Zbirke** kopija svakog sada može ići i u galeriju telefona i na vaš vlastiti Immich server, svaka samo ako je uključite; tamo kopije nisu šifrirane, dok Zbirka svoje čuva šifrirane. Kartica **Immich** u Zbirci može prikazati što je na serveru. Vidite [Zbirka](#collection).",
   "**The web app on an iPhone keeps clear of its top edge**: added to the home screen, Erevos now starts below the status bar and the notch, as on a phone, so the buttons at the top show and can be tapped.":
     "**Web-aplikacija na iPhoneu ostavlja slobodan gornji rub**: dodana na početni ekran, Erevos sada počinje ispod statusne trake i ureza, kao na telefonu, pa se gumbi na vrhu vide i mogu se dodirnuti.",
   "**A backup takes the Collection in once its copy on the server is gone**: when the Collection's folder on its WebDAV server has been deleted there, a backup now takes its files in, instead of leaving them out as if the server were only out of reach. See [Collection](#collection).":

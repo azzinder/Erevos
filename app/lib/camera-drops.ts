@@ -12,6 +12,7 @@ import {
   isStorageFull,
   MAX_COLLECTION_FILE,
   missingOf,
+  type CollectionItem,
   type CollectionPlace,
 } from '../lock/collection-data';
 import { bytesSource, keepFile, type Source } from './attachments';
@@ -59,15 +60,16 @@ export async function keepDropped(to: Uint8Array, source: Source, item: DroppedI
 }
 
 let taking: Promise<number> = Promise.resolve(0);
-const comings = new Set<(place: CollectionPlace, came: number) => void>();
+const comings = new Set<(place: CollectionPlace, came: number, items: CollectionItem[]) => void>();
 
 /**
  * Tells `listen` each time what the camera took while Erevos was locked comes into a Collection
- * (takeDrops), with whose and how many: a screen that read the list before it came in, as the
- * Collection may as the password opens the space and then the Collection, reads it again.
- * Returns how to stop.
+ * (takeDrops), with whose, how many and which, the oldest first: a screen that read the list before
+ * it came in, as the Collection may as the password opens the space and then the Collection, reads
+ * it again; the camera's copies go where the place's settings say (lib/camera-copies.ts). Returns
+ * how to stop.
  */
-export function onDropsTaken(listen: (place: CollectionPlace, came: number) => void): () => void {
+export function onDropsTaken(listen: (place: CollectionPlace, came: number, items: CollectionItem[]) => void): () => void {
   comings.add(listen);
   return () => {
     comings.delete(listen);
@@ -114,11 +116,12 @@ export function takeDrops(place: CollectionPlace): Promise<number> {
       }
       found.sort((a, b) => a.held.at - b.held.at);
       let came = 0;
+      const items: CollectionItem[] = [];
       for (const { name, held } of found) {
         // A small picture that is gone only leaves the file without one.
         const thumb = held.thumb && (await missingOf(held.thumb)) === 0 ? held.thumb : null;
         try {
-          await addTakenToCollection(place, { file: held.file, thumb, at: held.at });
+          items.push(await addTakenToCollection(place, { file: held.file, thumb, at: held.at }));
         } catch (error) {
           if (error instanceof CollectionFileDamagedError) await discardDrop(name);
           continue;
@@ -130,7 +133,7 @@ export function takeDrops(place: CollectionPlace): Promise<number> {
       if (came > 0)
         for (const listen of [...comings]) {
           try {
-            listen(place, came);
+            listen(place, came, items);
           } catch {
             // A listener's trouble is its own.
           }

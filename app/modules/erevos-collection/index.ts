@@ -30,9 +30,10 @@ export type PlayItem = SealedRef & {
  * An internet radio station to play, by its https link (lib/collection-radio.ts), or a TV channel
  * (lib/collection-tv.ts, `video`); `mime` says an HLS stream; `tor`, only through Tor (Play through
  * Tor, where canPlayThroughTor). Not in builds before it; a channel plays only its sound in builds
- * before channels.
+ * before channels. `headers`: x- headers of its own (an Immich server's API key), sent only to the
+ * server its link names; not in builds before Immich.
  */
-export type PlayStation = { url: string; name: string; mime: string; video: boolean; tor?: boolean };
+export type PlayStation = { url: string; name: string; mime: string; video: boolean; tor?: boolean; headers?: Record<string, string> };
 
 /** What plays again: nothing, the whole list, or the one file. */
 export type Repeat = 'off' | 'all' | 'one';
@@ -114,6 +115,14 @@ type Native = {
   canDeleteFromGallery(): boolean;
   /** Android's own dialog asks the owner to delete these from the gallery. */
   deleteFromGallery(uris: string[]): Promise<'deleted' | 'kept' | 'none' | 'unavailable'>;
+  /** Whether a photo or video can be written into the phone's gallery too: Android 10 and later. Not in builds before it. */
+  canSaveToGallery?(): boolean;
+  /**
+   * Writes a photo or video of the Collection into the phone's gallery too (Pictures/Erevos,
+   * Movies/Erevos), decrypted as it is read, with no plain copy elsewhere, as `name`, taken at
+   * `taken` (ms): its link there. Not in builds before it.
+   */
+  saveToGallery?(file: SealedRef, name: string, mime: string, taken: number): Promise<string>;
   /**
    * Encrypts the file a content:// link names into the Collection's chunks as it is read, with no
    * plain copy (Sealer.kt); `expected` is the size the picker said, for the progress only, told as

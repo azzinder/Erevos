@@ -110,6 +110,7 @@ import { loadSettingsShared, lookFrom, lookToShare, onSettingCame, onSettingNow,
 import { DEFAULT_LOOK, loadLockScreenLook, saveLockScreenLook, type Look } from '../theme/look';
 import { keepPrivate, loadScreenPrivacy } from '../lib/screen-privacy';
 import { collectionLockAfter, collectionLocked } from '../lib/collection-play';
+import { immichOpened, stopImmich } from '../lib/collection-immich';
 import { collectionServerOpened, stopCollectionServers } from '../lib/collection-webdav';
 import { sweepPendingChunks } from '../lib/pending-chunks';
 import { PhoneView } from './phone';
@@ -259,8 +260,10 @@ export default function RootLayout() {
       setPhase({ kind: 'open', space, passwordLock, only });
       saveLockScreenLook(kept).catch(() => undefined);
       setTimeout(() => void runAutoBackup().catch(() => undefined), BACKUP_AFTER_MS);
-      // The Collection copied to its server, when it has one (lib/collection-webdav.ts).
+      // The Collection copied to its server, when it has one (lib/collection-webdav.ts), and what
+      // the camera took sent to its Immich server, when it has one (lib/collection-immich.ts).
       collectionServerOpened();
+      immichOpened();
       // A place on LPHL's open server the first start still wants is taken now (lib/open-place.ts).
       void retryFirstServer().catch(() => undefined);
       // What the camera took for this space while Erevos was locked comes in, and it takes for
@@ -416,6 +419,7 @@ export default function RootLayout() {
       clearKnownNames();
       collectionLocked();
       stopCollectionServers();
+      stopImmich();
       lockingKeepsLink();
       // Asked for again with only the SMS or the Contacts open: the password then opens all.
       wantsAll.current = link !== undefined;
@@ -459,6 +463,7 @@ export default function RootLayout() {
         void refreshKnownNames();
         setPhase({ kind: 'open', space, passwordLock: true, only });
         collectionServerOpened();
+        immichOpened();
         // What the camera took in front of the password screen comes in.
         cameraFollows(true);
         return;
@@ -1255,6 +1260,7 @@ function followAppShown(): () => void {
 function closeSpace(): void {
   collectionLocked();
   stopCollectionServers();
+  stopImmich();
   stopSpaceRunning();
   setCurrentSpace(null);
   forgetSpaceChats();

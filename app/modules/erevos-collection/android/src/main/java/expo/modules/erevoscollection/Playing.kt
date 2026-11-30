@@ -72,7 +72,7 @@ internal object Playing {
    * A file of the Collection (`file`), or an internet radio station or TV channel (`video`) by its
    * https link (`url`), played only through Tor with `tor` (TorHttpDataSource.kt).
    */
-  class Item(val file: SealedFile?, val name: String, val mime: String, val video: Boolean, val resume: Long = 0L, val subtitles: SealedFile? = null, val subtitlesMime: String = "", val url: String? = null, val tor: Boolean = false)
+  class Item(val file: SealedFile?, val name: String, val mime: String, val video: Boolean, val resume: Long = 0L, val subtitles: SealedFile? = null, val subtitlesMime: String = "", val url: String? = null, val tor: Boolean = false, val headers: Map<String, String> = emptyMap())
 
   private fun Item.close() {
     file?.close()
@@ -313,8 +313,14 @@ internal object Playing {
       .setConnectTimeoutMs(15_000)
       .setReadTimeoutMs(20_000)
     val tor = list.any { it.tor }
+    // A link with headers of its own (an Immich server's API key, lib/collection-immich.ts): the
+    // player adds them to each request to its server, as its link names it, and to no other; a
+    // redirect that server answers is followed with them, as the app's own requests to it are.
+    val asked = list.firstOrNull { it.url != null && it.headers.isNotEmpty() }
+    val origin = asked?.url?.let { Uri.parse(it) }
+    val headers = asked?.headers.orEmpty()
     val made = ExoPlayer.Builder(appContext)
-      .setMediaSourceFactory(DefaultMediaSourceFactory(DataSource.Factory { BySchemeDataSource(SealedDataSource(folder), if (tor) TorHttpDataSource(AGENT) else http.createDataSource()) }, extractors()))
+      .setMediaSourceFactory(DefaultMediaSourceFactory(DataSource.Factory { BySchemeDataSource(SealedDataSource(folder), if (tor) TorHttpDataSource(AGENT) else http.createDataSource(), origin, headers) }, extractors()))
       .setAudioAttributes(
         AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(if (video) C.AUDIO_CONTENT_TYPE_MOVIE else C.AUDIO_CONTENT_TYPE_MUSIC).build(),
         true,
@@ -637,10 +643,11 @@ internal class SealedDataSource(private val folder: File) : BaseDataSource(false
 
 /**
  * Where ExoPlayer reads from, by the link: a file of the list (SealedDataSource) or a station over
- * https (Media3's own HTTP source, or TorHttpDataSource through Tor); any other link is refused.
+ * https (Media3's own HTTP source, or TorHttpDataSource through Tor); any other link is refused. A
+ * request to `origin` (host and port) carries `headers` too, and only one to it.
  */
 @OptIn(UnstableApi::class)
-internal class BySchemeDataSource(private val sealed: DataSource, private val http: DataSource) : DataSource {
+internal class BySchemeDataSource(private val sealed: DataSource, private val http: DataSource, private val origin: Uri? = null, private val headers: Map<String, String> = emptyMap()) : DataSource {
   private var current: DataSource? = null
 
   override fun addTransferListener(transferListener: TransferListener) {
@@ -655,7 +662,14 @@ internal class BySchemeDataSource(private val sealed: DataSource, private val ht
       else -> throw FileNotFoundException("Not a link this player opens")
     }
     current = source
-    return source.open(dataSpec)
+    return source.open(if (source === http && headers.isNotEmpty() && toOrigin(dataSpec.uri)) dataSpec.withAdditionalHeaders(headers) else dataSpec)
+  }
+
+  // Whether `link` goes to `origin`: https, the same host and the same port.
+  private fun toOrigin(link: Uri): Boolean {
+    val at = origin ?: return false
+    val port = { u: Uri -> if (u.port in 1..65535) u.port else 443 }
+    return link.scheme == "https" && at.scheme == "https" && !link.host.isNullOrEmpty() && link.host.equals(at.host, ignoreCase = true) && port(link) == port(at)
   }
 
   override fun read(buffer: ByteArray, offset: Int, length: Int): Int = (current ?: throw FileNotFoundException("Closed")).read(buffer, offset, length)

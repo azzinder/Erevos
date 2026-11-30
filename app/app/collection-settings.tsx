@@ -13,15 +13,18 @@ import { fileSize } from '../lib/attachments';
 import { cloudLabel, loadCloudBackup } from '../lib/backup-cloud';
 import { CAN_CLOUD_BACKUP } from '../lib/backup-place';
 import { canTorHttp } from '../lib/core';
+import { CAN_SAVE_TO_GALLERY, galleryTrouble } from '../lib/collection-gallery';
+import { connectImmich, immichStatus, scheduleImmichSend, testImmich, watchImmichStatus, type ImmichStatus } from '../lib/collection-immich';
 import { CAN_DELETE_ORIGINALS, CAN_TAKE_PHOTO } from '../lib/collection-import';
 import { useCollectionPlace } from '../lib/collection-place';
 import { canPlayThroughTor, PLAY_CHOICES, playsThroughTor, stopOnLockChanged } from '../lib/collection-play';
 import { bringBackAll, checkCollectionServer, connectCollectionServer, scheduleServerCopy, serverStatus, testCollectionServer, turnCollectionServer, watchServerStatus, type ServerCheck, type ServerStatus } from '../lib/collection-webdav';
 import { tap } from '../lib/haptics';
 import { locale, plural, t } from '../lib/i18n';
+import { checkedImmichAddress, checkedImmichKey } from '../lib/immich-api';
 import { throughTorNow } from '../lib/net-http';
 import { cameraOpensLocked, setCameraOpensLocked } from '../lock/camera-drop';
-import { FillStoppedError, loadCollection, setCollectionBackup, setCollectionOption, type Collection, type CollectionOption, type CollectionPlace, type CollectionServer } from '../lock/collection-data';
+import { FillStoppedError, loadCollection, setCollectionBackup, setCollectionImmich, setCollectionOption, type Collection, type CollectionImmich, type CollectionOption, type CollectionPlace, type CollectionServer } from '../lock/collection-data';
 import { useLock } from '../lock/context';
 import { currentSpace } from '../lock/keys';
 import { space } from '../theme/colors';
@@ -48,6 +51,11 @@ import { useColors } from '../theme/context';
 // see this phone's internet address.
 // And, in a space behind a password, whether Erevos's camera opens without it (lock/camera-drop.ts):
 // the phone's own choice, the same in every space, on until turned off; not shown in hidden chats.
+// On the phone, where copies of what Erevos's camera takes go besides the Collection, each off
+// until turned on (lib/camera-copies.ts): the phone's gallery (Android 10 and later,
+// lib/collection-gallery.ts), and the owner's Immich server (lib/collection-immich.ts), which the
+// Collection can show too, with its address, API key and own Tor switch. Both say plainly that a
+// copy there is not encrypted, and in a hidden place that it can show the place is there.
 
 const DESK = Platform.OS === 'web';
 
@@ -99,6 +107,8 @@ export default function CollectionSettingsScreen() {
           serverTor: c.serverTor === true,
           listsTor: c.listsTor === true,
           playTor: c.playTor === true,
+          cameraGallery: c.cameraGallery === true,
+          immichTor: c.immichTor === true,
         });
       })
       .catch(() => {
@@ -178,13 +188,39 @@ export default function CollectionSettingsScreen() {
         <Card>
           <Switch
             title={t('Delete the original from the gallery after importing')}
-            text={CAN_DELETE_ORIGINALS ? t('Only a photo or video picked from the phone’s files. Android asks you to confirm each time. Photos taken with the camera never go to the gallery.') : t('Android 11 or later is needed for this.')}
+            text={CAN_DELETE_ORIGINALS ? t('Only a photo or video picked from the phone’s files. Android asks you to confirm each time.') : t('Android 11 or later is needed for this.')}
             on={CAN_DELETE_ORIGINALS && options?.deleteOriginals === true}
             disabled={!CAN_DELETE_ORIGINALS || !options}
             onPress={() => void turn('deleteOriginals')}
           />
         </Card>
       )}
+      {!DESK && CAN_TAKE_PHOTO ? (
+        <Card>
+          <Switch
+            title={t('Camera photos and videos go to the gallery too')}
+            text={
+              CAN_SAVE_TO_GALLERY
+                ? t('Each photo and video Erevos’s camera takes goes to the phone’s gallery too, in an Erevos folder. There it is not encrypted: any app that may see your photos sees it, and so does wherever the gallery copies them, such as Google Photos. In the Collection it stays encrypted, and deleting one leaves the other.')
+                : t('Android 10 or later is needed for this.')
+            }
+            on={CAN_SAVE_TO_GALLERY && options?.cameraGallery === true}
+            disabled={!CAN_SAVE_TO_GALLERY || !options}
+            onPress={() => void turn('cameraGallery')}
+          />
+          {hidden === '1' && options?.cameraGallery === true ? (
+            <Text variant="caption" color={colors.warning}>
+              {t('In a hidden place, copies outside Erevos can show that it is there.')}
+            </Text>
+          ) : null}
+          {options?.cameraGallery === true && galleryTrouble().text ? (
+            <Text variant="caption" color={colors.warning}>
+              {whenText(galleryTrouble().at)} · {galleryTrouble().text}
+            </Text>
+          ) : null}
+        </Card>
+      ) : null}
+      {place && !DESK ? <ImmichCard place={place} hidden={hidden === '1'} tor={options?.immichTor === true} torReady={options !== null} onTor={(on) => void turnTo('immichTor', on)} /> : null}
       {!DESK && CAN_TAKE_PHOTO && passwordLock && hidden !== '1' ? (
         <Card>
           <Switch
@@ -507,6 +543,186 @@ function ServerCard({ place, tor, torReady, onTor }: { place: CollectionPlace; t
             <Button title={busy ? t('One moment…') : t('Connect')} compact loading={busy} onPress={() => void connect()} disabled={busy || !ready} />
             <Button title={t('Test the connection')} kind="secondary" compact onPress={() => void test()} disabled={busy || !ready} />
             <Button title={t('Cancel')} kind="secondary" compact onPress={() => setForm(false)} disabled={busy} />
+          </Row>
+        </>
+      ) : null}
+      {note ? (
+        <Text variant="caption" color={works ? colors.success : colors.warning}>
+          {note}
+        </Text>
+      ) : null}
+    </Card>
+  );
+}
+
+// How sending to the Immich server goes, in words: how many wait, and why the last did not go.
+function immichText(count: number, status: ImmichStatus | null): string {
+  const parts: string[] = [];
+  if (status?.running) parts.push(plural(count, 'Sending to Immich: {n} file left…', 'Sending to Immich: {n} files left…'));
+  else parts.push(count > 0 ? plural(count, '{n} file waits to go to Immich.', '{n} files wait to go to Immich.') : t('Nothing waits to go to Immich.'));
+  if (status?.error) parts.push(t('It did not go: {error}', { error: status.error }));
+  return parts.join(' ');
+}
+
+// The place's Immich server (lib/collection-immich.ts): whether the camera's photos and videos go
+// to it too, whether the Collection shows what is on it, each off until turned on (turned on with
+// no server yet, the form opens, and Connect turns it on); its address and API key, its own Tor
+// switch (`tor`, the place's Collection.immichTor), which the test follows too; and how sending goes.
+function ImmichCard({ place, hidden, tor, torReady, onTor }: { place: CollectionPlace; hidden: boolean; tor: boolean; torReady: boolean; onTor: (on: boolean) => void }) {
+  const colors = useColors();
+  const [immich, setImmich] = useState<CollectionImmich | null | undefined>(undefined);
+  const [status, setStatus] = useState<ImmichStatus | null>(() => immichStatus(place));
+  // Why the form is open: a switch turned on with no server yet, or to change the server.
+  const [form, setForm] = useState<'send' | 'show' | 'change' | null>(null);
+  const [address, setAddress] = useState('');
+  const [key, setKey] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [note, setNoteText] = useState('');
+  const [works, setWorks] = useState(false);
+  const setNote = (text: string) => {
+    setNoteText(text);
+    setWorks(false);
+  };
+
+  useEffect(() => {
+    let active = true;
+    const read = () =>
+      void loadCollection(place)
+        .then((c) => active && setImmich(c.immich ?? null))
+        .catch(() => active && setImmich((was) => was ?? null));
+    read();
+    setStatus(immichStatus(place));
+    // How many wait changes as they go.
+    const stop = watchImmichStatus(place, (next) => {
+      if (!active) return;
+      setStatus(next);
+      read();
+    });
+    return () => {
+      active = false;
+      stop();
+    };
+  }, [place]);
+
+  function openForm(why: 'send' | 'show' | 'change') {
+    setNote('');
+    setAddress(immich?.url ?? '');
+    setKey(immich?.key ?? '');
+    setForm(why);
+  }
+
+  async function turn(which: 'send' | 'show') {
+    if (immich === undefined || busy) return;
+    tap();
+    if (!immich) return openForm(which);
+    const next = { url: immich.url, key: immich.key, send: immich.send, show: immich.show, [which]: !immich[which] };
+    setImmich({ ...immich, [which]: next[which] });
+    try {
+      await setCollectionImmich(place, next);
+      setImmich((await loadCollection(place)).immich ?? null);
+    } catch (error) {
+      setImmich(immich);
+      setNote(error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  async function test() {
+    setBusy(true);
+    setNote('');
+    try {
+      await testImmich(checkedImmichAddress(address), checkedImmichKey(key), tor);
+      setNote(t('The connection works.'));
+      setWorks(true);
+    } catch (error) {
+      setNote(error instanceof Error ? error.message : String(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function connect() {
+    setBusy(true);
+    setNote('');
+    try {
+      setImmich(await connectImmich(place, address, key, form === 'send' || form === 'show' ? form : null));
+      setForm(null);
+      setKey('');
+    } catch (error) {
+      setNote(error instanceof Error ? error.message : String(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove() {
+    setBusy(true);
+    setNote('');
+    try {
+      await setCollectionImmich(place, null);
+      setImmich(null);
+      setForm(null);
+    } catch (error) {
+      setNote(error instanceof Error ? error.message : String(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const count = status ? status.left : (immich?.waiting?.length ?? 0);
+  const ready = !!address.trim() && !!key.trim();
+  return (
+    <Card>
+      <Text variant="bodyStrong">Immich</Text>
+      <Text variant="caption" tone="muted">
+        {t('Your own Immich server, for photos and videos. What goes there is not encrypted: the server, and whoever runs it, sees it. In the Collection it stays encrypted.')}
+      </Text>
+      {CAN_TAKE_PHOTO ? (
+        <Switch
+          title={t('Camera photos and videos go to Immich too')}
+          text={t('Each photo and video Erevos’s camera takes goes to the Immich server too, as it is, while this space or hidden place is open.')}
+          on={immich?.send === true}
+          disabled={immich === undefined || busy}
+          onPress={() => void turn('send')}
+        />
+      ) : null}
+      <Switch
+        title={t('Show Immich in the Collection')}
+        text={t('An Immich tab in the Collection shows the photos and videos on the server, newest first. They are fetched as they show and held in memory only, never kept on this phone.')}
+        on={immich?.show === true}
+        disabled={immich === undefined || busy}
+        onPress={() => void turn('show')}
+      />
+      {hidden && immich?.send ? (
+        <Text variant="caption" color={colors.warning}>
+          {t('In a hidden place, copies outside Erevos can show that it is there.')}
+        </Text>
+      ) : null}
+      {immich || form ? <TorSwitch on={tor} onChange={onTor} disabled={!torReady || busy} said={serverTorLine(tor)} /> : null}
+      {immich && !form ? (
+        <>
+          <Text variant="caption" tone="muted">
+            {immich.url.replace(/^https:\/\//, '').replace(/\/$/, '')}
+            {immich.send ? ` · ${immichText(count, status)}` : ''}
+          </Text>
+          <Row wrap>
+            {immich.send && count > 0 ? <Button title={t('Send now')} kind="secondary" compact onPress={() => scheduleImmichSend(place, 0)} disabled={status?.running === true || busy} /> : null}
+            <Button title={t('Change the server')} kind="secondary" compact onPress={() => openForm('change')} disabled={busy} />
+            <Button title={t('Remove the server')} kind="secondary" compact onPress={() => void remove()} disabled={busy} />
+          </Row>
+        </>
+      ) : null}
+      {form ? (
+        <>
+          <Field label={t('Server address')}>
+            <Input value={address} onChangeText={setAddress} autoCapitalize="none" autoCorrect={false} keyboardType="url" placeholder="https://" accessibilityLabel={t('Server address')} />
+          </Field>
+          <Field label={t('API key')} hint={t('Make one in Immich, under Account Settings, API Keys, for Erevos alone: you can take it back there. It needs all permissions, or at least asset.read, asset.view, asset.download and asset.upload.')}>
+            <Input value={key} onChangeText={setKey} secureTextEntry autoCapitalize="none" autoCorrect={false} accessibilityLabel={t('API key')} />
+          </Field>
+          <Row wrap>
+            <Button title={busy ? t('One moment…') : t('Connect')} compact loading={busy} onPress={() => void connect()} disabled={busy || !ready} />
+            <Button title={t('Test the connection')} kind="secondary" compact onPress={() => void test()} disabled={busy || !ready} />
+            <Button title={t('Cancel')} kind="secondary" compact onPress={() => setForm(null)} disabled={busy} />
           </Row>
         </>
       ) : null}
