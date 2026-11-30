@@ -15,7 +15,7 @@ import { createRequire } from 'node:module';
 import { test } from 'node:test';
 
 import { bytesSource, readFile as readKept } from '../lib/attachments';
-import { dropsOfClosedSpaces, keepDropped, onDropsTaken, takeDrops } from '../lib/camera-drops';
+import { dropsOfClosedSpaces, keepDropped, onDropKept, onDropsTaken, takeDrops } from '../lib/camera-drops';
 import { relaySeal, sealPublic, setCore, type Core } from '../lib/core';
 import { randomBytes, toBase64, toHex, utf8Encode } from '../lib/crypto';
 import { forgetPendingChunks } from '../lib/pending-chunks';
@@ -210,9 +210,72 @@ test('who listens is told when what was taken comes in, with whose and how many,
 
 test('the Collection reads its list again as what was taken for its place comes in, whenever that is', () => {
   const screen = read('../app/collection.tsx');
-  assert.match(screen, /const stop = onDropsTaken\(\(into\) => \{\s*if \(into\.holder === place\.holder && into\.space === place\.space\) void reload\(\);\s*\}\);\s*takeDrops\(place\)\.catch\(\(\) => undefined\);\s*return stop;\s*\}, \[place, inHidden, reload\]\);/);
+  assert.match(screen, /const stop = onDropsTaken\(\(into\) => \{\s*if \(into\.holder === place\.holder && into\.space === place\.space\) void reload\(\);\s*\}\);\s*const stopKept = onDropKept\(\(\) => void takeDrops\(place\)\.catch\(\(\) => undefined\)\);\s*takeDrops\(place\)\.catch\(\(\) => undefined\);\s*return \(\) => \{\s*stop\(\);\s*stopKept\(\);\s*\};\s*\}, \[place, inHidden, reload\]\);/);
   // Not in hidden chats, whose Collection is apart, nor where there is no camera.
   assert.match(screen, /if \(!place \|\| inHidden \|\| !CAN_TAKE_PHOTO\) return;\s*const stop = onDropsTaken/);
+});
+
+test('who listens is told each time the locked camera kept one more, once its note is there, and only then', { skip: !coreReady }, async () => {
+  const { first } = await phone();
+  await publishDropKey(first.key);
+  const to = (await dropKey())!;
+  // How many notes wait each time someone is told: the one just kept is among them.
+  const notes = () => [...files.keys()].filter((name) => name.startsWith(DROP_PREFIX)).length;
+  const told: number[] = [];
+  const stop = onDropKept(() => told.push(notes()));
+  // One who listens and fails keeps neither the others from being told nor the photo from being kept.
+  const stopFailing = onDropKept(() => {
+    throw new Error('a screen gone');
+  });
+  try {
+    await keepDropped(to, bytesSource(photo(1000)), { name: 'one.jpg', mime: 'image/jpeg', kind: 'photo' });
+    assert.deepEqual(told, [1]);
+    // One that cannot be kept tells no one.
+    const set = files.set.bind(files);
+    files.set = (name, value) => {
+      if (name.startsWith(DROP_PREFIX)) throw new Error('no room');
+      return set(name, value);
+    };
+    try {
+      await assert.rejects(keepDropped(to, bytesSource(photo(2000)), { name: 'full.jpg', mime: 'image/jpeg', kind: 'photo' }), /no room/);
+    } finally {
+      files.set = set;
+    }
+    assert.deepEqual(told, [1]);
+    await keepDropped(to, bytesSource(photo(3000)), { name: 'two.jpg', mime: 'image/jpeg', kind: 'photo' }, photo(300));
+    assert.deepEqual(told, [1, 2]);
+  } finally {
+    stop();
+    stopFailing();
+  }
+  // Stopped: told no more.
+  await keepDropped(to, bytesSource(photo(4000)), { name: 'three.jpg', mime: 'image/jpeg', kind: 'photo' });
+  assert.deepEqual(told, [1, 2]);
+  // What was kept comes in, all of it, and what could not be kept is nowhere.
+  assert.equal(await takeDrops(first), 3);
+  assert.deepEqual((await loadCollection(first)).items.map((item) => item.file.name).sort(), ['one.jpg', 'three.jpg', 'two.jpg']);
+});
+
+test('Close, or Back, right after a photo or video closes the camera once it is kept, not before, and leaves it open should it not be kept', () => {
+  const camera = read('../components/erevos-camera.tsx');
+  // Both go through close(): while what was taken is still being taken or kept, it waits.
+  assert.match(camera, /function close\(\) \{\s*if \(recording\) return;\s*stopCounting\(\);\s*if \(busy\) setClosing\(true\);\s*else onClose\(\);\s*\}/);
+  assert.match(camera, /if \(!closing \|\| busy\) return;\s*setClosing\(false\);\s*if \(!failed\.current\) onClose\(\);\s*\}, \[closing, busy, onClose\]\);/);
+  assert.match(camera, /onRequestClose=\{close\}/);
+  assert.match(camera, /<Pressable onPress=\{close\} disabled=\{recording \|\| closing\} accessibilityRole="button" accessibilityLabel=\{t\('Close'\)\}/);
+  // Nothing else closes it at once but leaving Erevos.
+  assert.ok(!/onPress=\{onClose\}|onRequestClose=\{\(\) =>/.test(camera));
+  assert.equal(camera.match(/onClose\(\);/g)?.length, 3);
+  // Busy from the shutter until what it took is kept, or failed: a failure keeps it open, and says why.
+  const shoot = camera.slice(camera.indexOf('async function shoot()'), camera.indexOf('async function film()'));
+  assert.match(shoot, /setBusy\(true\);\s*setNote\(''\);\s*failed\.current = false;[\s\S]*takePhoto\(silent\)[\s\S]*\} catch \(error\) \{\s*failed\.current = true;\s*setNote\([\s\S]*setBusy\(false\);\s*\}\s*$/);
+  const film = camera.slice(camera.indexOf('async function film()'), camera.indexOf('function brighter('));
+  assert.match(film, /setBusy\(true\);\s*failed\.current = false;\s*try \{[\s\S]*\} catch \(error\) \{\s*failed\.current = true;\s*setNote\([\s\S]*setBusy\(false\);\s*\}\s*$/);
+  // Meanwhile the shutter waits too, and the camera says what it does.
+  assert.match(camera, /disabled=\{allowed !== 'yes' \|\| !ready \|\| \(busy && !recording\) \|\| closing\}/);
+  assert.match(camera, /: closing\s*\? t\('Keeping what was just taken, then closing…'\)/);
+  // Shown anew, it is not closing.
+  assert.match(camera, /setProcessing\(-1\);\s*setClosing\(false\);\s*void PermissionsAndroid\.check/);
 });
 
 test('turned off, no key is kept and none is given; on again, the open space gives its own', { skip: !coreReady }, async () => {

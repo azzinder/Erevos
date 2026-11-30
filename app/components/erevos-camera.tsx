@@ -116,6 +116,7 @@ export function ErevosCamera({
   const [hdrVideo, setHdrVideo] = useState(chosen.hdrVideo);
   const [counting, setCounting] = useState(0);
   const [more, setMore] = useState(false);
+  const [closing, setClosing] = useState(false);
   const countdown = useRef<ReturnType<typeof setInterval> | null>(null);
   const focusGone = useRef<ReturnType<typeof setTimeout> | null>(null);
   Object.assign(chosen, { quality, silent, grid, timer, hdr, hdrVideo });
@@ -182,6 +183,7 @@ export function ErevosCamera({
     setTorch(false);
     setMore(false);
     setProcessing(-1);
+    setClosing(false);
     void PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.CAMERA)
       .then((yes) => (yes ? setAllowed('yes') : ask()))
       .catch(() => setAllowed('no'));
@@ -200,6 +202,24 @@ export function ErevosCamera({
     });
     return () => subscription.remove();
   }, [visible, onClose]);
+
+  // Close, or Back, while a photo or video is still being taken or kept: the camera closes once it
+  // is kept, not before. Closed at once, it let go of the camera in the middle of a photo whose
+  // shutter was already heard, and the photo was lost unseen: with Erevos locked, the password then
+  // opened a Collection without it, and it never came. Should it not be kept, the camera stays
+  // open and says why. Leaving Erevos still closes it at once (above).
+  const failed = useRef(false);
+  function close() {
+    if (recording) return;
+    stopCounting();
+    if (busy) setClosing(true);
+    else onClose();
+  }
+  useEffect(() => {
+    if (!closing || busy) return;
+    setClosing(false);
+    if (!failed.current) onClose();
+  }, [closing, busy, onClose]);
 
   useEffect(() => {
     if (!recording) return;
@@ -263,6 +283,7 @@ export function ErevosCamera({
     if (!camera.current || (!place && !sealTo) || busy || !ready) return;
     setBusy(true);
     setNote('');
+    failed.current = false;
     if (mode === 'night') setProcessing(0);
     try {
       const photo = await camera.current.takePhoto(silent);
@@ -272,6 +293,7 @@ export function ErevosCamera({
       setTaken((n) => n + 1);
       onTaken?.();
     } catch (error) {
+      failed.current = true;
       setNote(cameraTrouble(troubleOf(error, 'photo')));
     }
     setProcessing(-1);
@@ -302,12 +324,14 @@ export function ErevosCamera({
     setRecording(false);
     if (!uri) return;
     setBusy(true);
+    failed.current = false;
     try {
       if (sealTo) await dropRecording(sealTo, uri);
       else if (place) onAdded?.(await keepRecording(place, folder, uri));
       setTaken((n) => n + 1);
       onTaken?.();
     } catch (error) {
+      failed.current = true;
       setNote(cameraTrouble(troubleOf(error, 'video')));
     }
     setBusy(false);
@@ -331,21 +355,21 @@ export function ErevosCamera({
       ? processing > 0
         ? t('Hold still… {n}%', { n: processing })
         : t('Hold still…')
-      : sealTo
-        ? taken > 0
-          ? t('Taken: {n}. Shown after the password.', { n: taken })
-          : t('Encrypted as it is taken. Shown after the password.')
-        : taken > 0
-          ? t('{n} in the Collection', { n: taken })
-          : t('Straight into the Collection, encrypted');
+      : closing
+        ? t('Keeping what was just taken, then closing…')
+        : sealTo
+          ? taken > 0
+            ? t('Taken: {n}. Shown after the password.', { n: taken })
+            : t('Encrypted as it is taken. Shown after the password.')
+          : taken > 0
+            ? t('{n} in the Collection', { n: taken })
+            : t('Straight into the Collection, encrypted');
 
   return (
     <Modal
       visible={visible}
       animationType="slide"
-      onRequestClose={() => {
-        if (!recording) onClose();
-      }}
+      onRequestClose={close}
       statusBarTranslucent
     >
       <View style={styles.screen}>
@@ -406,7 +430,7 @@ export function ErevosCamera({
         ) : null}
 
         <View style={[styles.top, { paddingTop: insets.top + space.sm }]}>
-          <Pressable onPress={onClose} disabled={recording} accessibilityRole="button" accessibilityLabel={t('Close')} style={styles.pill}>
+          <Pressable onPress={close} disabled={recording || closing} accessibilityRole="button" accessibilityLabel={t('Close')} style={styles.pill}>
             <Text color="#FFFFFF">{t('Close')}</Text>
           </Pressable>
           <Text color="#FFFFFF" variant="caption" style={styles.middle}>
@@ -507,7 +531,7 @@ export function ErevosCamera({
             <View style={styles.side} />
             <Pressable
               onPress={press}
-              disabled={allowed !== 'yes' || !ready || (busy && !recording)}
+              disabled={allowed !== 'yes' || !ready || (busy && !recording) || closing}
               accessibilityRole="button"
               accessibilityLabel={mode !== 'video' ? t('Take a photo') : recording ? t('Stop') : t('Record a video')}
               style={({ pressed }) => [styles.shutter, (busy || !ready) && { opacity: 0.5 }, pressed && { opacity: 0.7 }]}

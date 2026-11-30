@@ -198,6 +198,7 @@ export const collectionText: Record<string, string> = {
   "{n} did not: the server does not have them whole.": "{n} não: o servidor não os tem inteiros.",
   "Taken: {n}. Shown after the password.": "Capturadas: {n}. Aparecem depois da senha.",
   "Encrypted as it is taken. Shown after the password.": "Criptografado ao ser capturado. Aparece depois da senha.",
+  "Keeping what was just taken, then closing…": "Guardando o que acabou de ser capturado; depois fecha…",
   "After the copy, {n} of its pieces is not on the server whole: the next copy sends it again.": "Depois da cópia, {n} das suas partes não está inteira no servidor: a próxima cópia a envia de novo.",
   "After the copy, {n} of its pieces are not on the server whole: the next copy sends them again.": "Depois da cópia, {n} das suas partes não estão inteiras no servidor: a próxima cópia as envia de novo.",
   "{n} file of this Collection ({names}) is not whole here or on the server. A phone that still has it can send it there again; if none has it, delete it from the Collection.": "{n} arquivo desta Coleção ({names}) não está inteiro nem aqui nem no servidor. Um celular que ainda o tenha pode enviá-lo para lá de novo; se nenhum o tiver, apague-o da Coleção.",

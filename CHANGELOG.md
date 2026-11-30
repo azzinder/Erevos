@@ -56,6 +56,12 @@ and 0.1.15 never came out.
   Drive, at the first start too, a bar under **Restore a backup** now shows how far it is, as when one is made, and on
   Android a quiet notice in the notifications too, until Erevos opens again as the backup has it. Until now only a line
   of text said how far its photos, files and voice messages were.
+- **A photo is not lost when the camera closes right after it** (#91): **Close**, or Back, right after a photo or a
+  video now waits until it is kept, saying so, and only then closes the camera. Until now it closed at once and let go
+  of the camera in the middle of the photo, whose shutter was already heard: the photo was lost unseen, and with Erevos
+  locked the password then opened a Collection without it, for good. Should it not be kept, the camera now stays open
+  and says why. A photo or video the locked camera was still keeping as the password was given now comes into the open
+  Collection as soon as it is kept, instead of only at a later opening.
 
 ### Under the hood
 

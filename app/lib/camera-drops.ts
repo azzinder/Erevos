@@ -29,7 +29,8 @@ export type DroppedItem = { name: string; mime: string; kind: FileKind; w?: numb
  * Encrypts what the camera took into chunks, as a file of the Collection is, and seals its key for
  * the space whose public key is `to`, with its small picture (`thumb`, a JPEG) when there is one.
  * The chunks are noted as being written until their note is kept (lib/pending-chunks.ts), so an
- * Erevos that stops in between leaves none of them. If any of it cannot be kept, nothing is.
+ * Erevos that stops in between leaves none of them. If any of it cannot be kept, nothing is. Those
+ * who listen (onDropKept) are told once it is kept.
  */
 export async function keepDropped(to: Uint8Array, source: Source, item: DroppedItem, thumb?: Uint8Array, at = Date.now()): Promise<void> {
   if (source.size > MAX_COLLECTION_FILE) throw new CollectionFileTooLargeError();
@@ -48,6 +49,13 @@ export async function keepDropped(to: Uint8Array, source: Source, item: DroppedI
   }
   // Named by their note from now on: no start deletes them.
   await releaseChunks([file.id, ...(small ? [small.id] : [])]).catch(() => undefined);
+  for (const listen of [...keeps]) {
+    try {
+      listen();
+    } catch {
+      // A listener's trouble is its own.
+    }
+  }
 }
 
 let taking: Promise<number> = Promise.resolve(0);
@@ -63,6 +71,21 @@ export function onDropsTaken(listen: (place: CollectionPlace, came: number) => v
   comings.add(listen);
   return () => {
     comings.delete(listen);
+  };
+}
+
+const keeps = new Set<() => void>();
+
+/**
+ * Tells `listen` each time the camera kept one more photo or video with Erevos locked
+ * (keepDropped). One still being kept as the password opened the space was not there yet when the
+ * space, and then the Collection, looked for what waits, and came in only at some later opening:
+ * the Collection looks again as it is kept. Returns how to stop.
+ */
+export function onDropKept(listen: () => void): () => void {
+  keeps.add(listen);
+  return () => {
+    keeps.delete(listen);
   };
 }
 

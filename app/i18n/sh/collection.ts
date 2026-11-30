@@ -198,6 +198,7 @@ export const collectionText: Record<string, string> = {
   "{n} did not: the server does not have them whole.": "{n} nije: server je nema cijelu. | {n} nisu: server ih nema cijele. | {n} nije: server ih nema cijele.",
   "Taken: {n}. Shown after the password.": "Snimljeno: {n}. Vidljivo nakon lozinke.",
   "Encrypted as it is taken. Shown after the password.": "Šifrira se pri snimanju. Vidljivo nakon lozinke.",
+  "Keeping what was just taken, then closing…": "Čuva se upravo snimljeno, pa se zatvara…",
   "After the copy, {n} of its pieces is not on the server whole: the next copy sends it again.": "Nakon kopiranja, {n} njen dio nije cijel na serveru: sljedeća kopija ga šalje ponovno.",
   "After the copy, {n} of its pieces are not on the server whole: the next copy sends them again.": "Nakon kopiranja, {n} njen dio nije cijel na serveru: sljedeća kopija ga šalje ponovno. | Nakon kopiranja, {n} njena dijela nisu cijela na serveru: sljedeća kopija ih šalje ponovno. | Nakon kopiranja, {n} njenih dijelova nije cijelo na serveru: sljedeća kopija ih šalje ponovno.",
   "{n} file of this Collection ({names}) is not whole here or on the server. A phone that still has it can send it there again; if none has it, delete it from the Collection.": "{n} datoteka ove Zbirke ({names}) nije cijela ni ovdje ni na serveru. Telefon koji je još ima može je ponovo poslati tamo; ako je nema nijedan, obrišite je iz Zbirke.",
