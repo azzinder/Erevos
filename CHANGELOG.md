@@ -62,6 +62,12 @@ and 0.1.15 never came out.
   locked the password then opened a Collection without it, for good. Should it not be kept, the camera now stays open
   and says why. A photo or video the locked camera was still keeping as the password was given now comes into the open
   Collection as soon as it is kept, instead of only at a later opening.
+- **A banner says when only texts go, and when everything goes again** (#89): when the server cannot be reached for
+  20 seconds and texts still go another way, by Nostr, the phones nearby, LoRa or SMS, a banner under the **Ways** line
+  on home now says **Only texts go now**, and by which ways, as photos, files and voice messages wait for the server;
+  with no way at all, **Nothing goes now**. When the server answers again, **Everything goes again** shows for ten
+  seconds. A tap opens **Ways**, and **✕** hides it until it says something else. A moment's trouble, as when the phone
+  changes network, shows nothing.
 
 ### Under the hood
 

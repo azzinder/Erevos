@@ -122,3 +122,65 @@ function listOf(items: string[]): string {
   if (items.length < 2) return items.join('');
   return t('{some} and {last}', { some: items.slice(0, -1).join(', '), last: items[items.length - 1] });
 }
+
+/**
+ * What goes out of the space now, for the banner on home (components/goes-banner.tsx): everything,
+ * as the server answers; only texts, as it cannot be reached and another way still takes them
+ * (Nostr, the phones nearby, LoRa, SMS: `by`, in words), while photos, files and voice messages
+ * wait for it, as only texts go another way while a server is between the two; or nothing. Null
+ * while it is not known: no server, or none asked yet in this run.
+ */
+export type Goes = 'all' | 'texts' | 'none';
+
+export function whatGoes(input: WaysInput): { goes: Goes; by: string } | null {
+  const { url, answered, failed } = input.relay;
+  if (!url.trim()) return null;
+  if (answered > 0 && answered >= failed) return { goes: 'all', by: '' };
+  if (failed === 0) return null;
+  const by = waysNow(input, 0)
+    .ways.filter((way) => way.id !== 'relay' && way.id !== 'tor' && way.look === 'up')
+    .map((way) => way.title);
+  return by.length > 0 ? { goes: 'texts', by: listOf(by) } : { goes: 'none', by: '' };
+}
+
+/** What the banner shows: that only texts go, that nothing does, that everything goes again, or nothing. */
+export type GoesShown = 'texts' | 'none' | 'back' | null;
+
+/** The banner as it stands: what went out when last read, since when the server is out of reach (0 while it is not), what it shows, and since when. */
+export type GoesBanner = { goes: Goes | null; down: number; shown: GoesShown; shownAt: number };
+
+export const NO_GOES_BANNER: GoesBanner = { goes: null, down: 0, shown: null, shownAt: 0 };
+
+/** How long the server stays out of reach before the banner says so, and how long it then says that everything goes again, milliseconds. */
+export const GOES_STEADY_MS = 20_000;
+export const GOES_BACK_MS = 10_000;
+
+const isOut = (goes: Goes | null): goes is 'texts' | 'none' => goes === 'texts' || goes === 'none';
+const warns = (shown: GoesShown) => shown === 'texts' || shown === 'none';
+
+/**
+ * The banner once what goes (whatGoes) was read at `now`. It warns once the server stayed out of
+ * reach GOES_STEADY_MS, so a moment's trouble, as when the phone changes network, shows nothing;
+ * from then on it follows what goes at once. When the server answers again after it warned, it
+ * says that everything goes again, for GOES_BACK_MS. Not known (no server, or not asked yet), it
+ * shows nothing.
+ */
+export function nextGoesBanner(was: GoesBanner, goes: Goes | null, now: number): GoesBanner {
+  const down = isOut(goes) ? (isOut(was.goes) ? was.down : now) : 0;
+  const back = was.shown === 'back' && now - was.shownAt < GOES_BACK_MS;
+  if (isOut(goes)) {
+    if (warns(was.shown) || now - down >= GOES_STEADY_MS) return { goes, down, shown: goes, shownAt: was.shown === goes ? was.shownAt : now };
+    return { goes, down, shown: back ? 'back' : null, shownAt: back ? was.shownAt : 0 };
+  }
+  if (goes === 'all' && warns(was.shown)) return { goes, down, shown: 'back', shownAt: now };
+  if (goes === 'all' && back) return { goes, down, shown: 'back', shownAt: was.shownAt };
+  return { goes, down, shown: null, shownAt: 0 };
+}
+
+/** When the banner changes next by itself, as its time comes, with nothing read anew; null when it does not. */
+export function goesBannerChanges(banner: GoesBanner): number | null {
+  const times: number[] = [];
+  if (isOut(banner.goes) && banner.shown !== banner.goes) times.push(banner.down + GOES_STEADY_MS);
+  if (banner.shown === 'back') times.push(banner.shownAt + GOES_BACK_MS);
+  return times.length > 0 ? Math.min(...times) : null;
+}

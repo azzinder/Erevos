@@ -7,10 +7,13 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { setLang } from '../lib/i18n';
-import { hostOf, waysNow, type WaysInput } from '../lib/ways';
+import { GOES_BACK_MS, GOES_STEADY_MS, goesBannerChanges, hostOf, nextGoesBanner, NO_GOES_BANNER, waysNow, whatGoes, type WaysInput } from '../lib/ways';
+
+const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
 const BARE: WaysInput = { relay: { url: '', answered: 0, failed: 0, spare: '', via: false }, nostr: null, nearby: null, lora: null, sms: null, tor: null };
 
@@ -87,4 +90,74 @@ test('in Greek, too', async () => {
 test('a relay shows by its host alone', () => {
   assert.equal(hostOf(' wss://relay.example:7879/read '), 'relay.example');
   assert.equal(hostOf('ws://192.168.1.2:7879'), '192.168.1.2');
+});
+
+test('what goes out now: everything as the server answers, only texts while it cannot be reached and another way takes them, or nothing', async () => {
+  await setLang('en');
+  // No server, or not asked yet in this run: not known.
+  assert.equal(whatGoes(BARE), null);
+  assert.equal(whatGoes({ ...ALL, relay: { ...ALL.relay, answered: 0, failed: 0 } }), null);
+  assert.deepEqual(whatGoes(ALL), { goes: 'all', by: '' });
+  // Not reached since it last answered: texts, by the ways that are up, in words.
+  const down: WaysInput = { ...ALL, relay: { ...ALL.relay, failed: 3000 } };
+  assert.deepEqual(whatGoes(down), { goes: 'texts', by: 'Nostr, Nearby and SMS' });
+  assert.deepEqual(whatGoes({ ...down, nostr: null, nearby: null, sms: null, lora: { set: true, status: 'up', name: 'T114' } }), { goes: 'texts', by: 'LoRa' });
+  // A way that is on but reaches no one takes nothing, and Tor is no way of its own.
+  const nothing: WaysInput = { ...down, nostr: { on: true, relays: 4, reading: 0 }, nearby: { ...ALL.nearby!, phones: 0 }, sms: { app: true, contacts: 0 }, tor: { way: 'all', ready: true } };
+  assert.deepEqual(whatGoes(nothing), { goes: 'none', by: '' });
+  // Never answered in this run, only failed: the same.
+  assert.deepEqual(whatGoes({ ...down, relay: { ...down.relay, answered: 0 } }), { goes: 'texts', by: 'Nostr, Nearby and SMS' });
+});
+
+test('the banner warns only once the server stayed out of reach a while, follows what goes from then on, and says for a while when everything goes again', () => {
+  let banner = nextGoesBanner(NO_GOES_BANNER, 'all', 1000);
+  assert.equal(banner.shown, null);
+  // A moment's trouble shows nothing.
+  banner = nextGoesBanner(banner, 'texts', 2000);
+  assert.equal(banner.shown, null);
+  assert.equal(goesBannerChanges(banner), 2000 + GOES_STEADY_MS);
+  banner = nextGoesBanner(banner, 'all', 5000);
+  assert.equal(banner.shown, null);
+  assert.equal(goesBannerChanges(banner), null);
+  // Out of reach long enough: it warns, counted from when it stopped answering.
+  banner = nextGoesBanner(banner, 'texts', 10_000);
+  banner = nextGoesBanner(banner, 'none', 10_000 + GOES_STEADY_MS - 1);
+  assert.equal(banner.shown, null);
+  banner = nextGoesBanner(banner, 'none', 10_000 + GOES_STEADY_MS);
+  assert.deepEqual([banner.shown, banner.shownAt], ['none', 10_000 + GOES_STEADY_MS]);
+  // From then on it follows what goes at once; read again the same, it is the same banner (one hidden stays hidden).
+  banner = nextGoesBanner(banner, 'texts', 40_000);
+  assert.deepEqual([banner.shown, banner.shownAt], ['texts', 40_000]);
+  assert.equal(nextGoesBanner(banner, 'texts', 45_000).shownAt, 40_000);
+  assert.equal(goesBannerChanges(banner), null);
+  // The server answers: it says so, for a while, then nothing.
+  banner = nextGoesBanner(banner, 'all', 50_000);
+  assert.deepEqual([banner.shown, banner.shownAt], ['back', 50_000]);
+  assert.equal(goesBannerChanges(banner), 50_000 + GOES_BACK_MS);
+  assert.equal(nextGoesBanner(banner, 'all', 50_000 + GOES_BACK_MS - 1).shown, 'back');
+  assert.equal(nextGoesBanner(banner, 'all', 50_000 + GOES_BACK_MS).shown, null);
+  // Out of reach again meanwhile: that stays for its time, and it warns again only after a while.
+  const again = nextGoesBanner(banner, 'texts', 52_000);
+  assert.equal(again.shown, 'back');
+  assert.equal(goesBannerChanges(again), 50_000 + GOES_BACK_MS);
+  assert.equal(nextGoesBanner(again, 'texts', 50_000 + GOES_BACK_MS).shown, null);
+  assert.equal(nextGoesBanner(again, 'texts', 52_000 + GOES_STEADY_MS).shown, 'texts');
+  // Not known any more (the server taken away): nothing, and no "back" after it.
+  const warned = nextGoesBanner(nextGoesBanner(banner, 'texts', 70_000), 'texts', 70_000 + GOES_STEADY_MS);
+  assert.equal(warned.shown, 'texts');
+  const gone = nextGoesBanner(warned, null, 95_000);
+  assert.equal(gone.shown, null);
+  assert.equal(nextGoesBanner(gone, 'all', 96_000).shown, null);
+});
+
+test('home shows the banner under the Ways line, only with a server: a tap opens Ways, and ✕ hides it until it says something else', () => {
+  const home = read('../app/index.tsx');
+  assert.match(home, /\{erevosOn && relay === 'ready' \? <GoesBanner input=\{waysRead\?\.input \?\? null\} \/> : null\}\s*<\/View>\s*\) : null;\s*const header = \(/);
+  const banner = read('../components/goes-banner.tsx');
+  assert.match(banner, /onPress=\{\(\) => router\.push\('\/ways'\)\}/);
+  assert.match(banner, /accessibilityLiveRegion="polite"/);
+  assert.match(banner, /onPress=\{\(\) => setHidden\(banner\.shownAt\)\}/);
+  assert.match(banner, /if \(!banner\.shown \|\| banner\.shownAt === hidden\) return null;/);
+  // It changes by itself as its time comes, with nothing read anew.
+  assert.match(banner, /const at = goesBannerChanges\(banner\);\s*if \(at === null\) return;\s*const timer = setTimeout\(\(\) => setBanner\(\(was\) => nextGoesBanner\(was, goes, Date\.now\(\)\)\)/);
 });
