@@ -69,10 +69,6 @@ export const cloudBackup: Record<string, string> = {
     "Τα αυτόματα αντίγραφα χρειάζονται έναν φάκελο σε {device}: διάλεξε έναν.",
   "Sent a backup to {server}.":
     "Στάλθηκε αντίγραφο στο {server}.",
-  "Making the backup: photos, files and voice messages, {percent}%…":
-    "Γίνεται το αντίγραφο: φωτογραφίες, αρχεία και φωνητικά μηνύματα, {percent}%…",
-  "Putting back photos, files and voice messages: {percent}%…":
-    "Επαναφορά φωτογραφιών, αρχείων και φωνητικών μηνυμάτων: {percent}%…",
   "Choose the files":
     "Επιλογή αρχείων",
   "Choose the folder":
@@ -307,4 +303,12 @@ export const cloudBackup: Record<string, string> = {
   "The server keeps a file there, or the folder, locked (423), as a server may for up to an hour after it cut an upload off. Try again later, on a fast connection.":
     "Ο server κρατά κλειδωμένο ένα αρχείο εκεί ή τον φάκελο (423), όπως μπορεί να κάνει ένας server για έως μία ώρα αφού κόψει ένα ανέβασμα. Ξαναδοκίμασε αργότερα, από γρήγορη σύνδεση.",
   "Backup progress": "Πρόοδος αντιγράφων",
+  "Restoring the backup…":
+    "Επαναφορά αντιγράφου…",
+  "Putting back photos, files and voice messages…":
+    "Επαναφορά φωτογραφιών, αρχείων και φωνητικών μηνυμάτων…",
+  "Putting back chats, contacts and settings…":
+    "Επαναφορά συνομιλιών, επαφών και ρυθμίσεων…",
+  "Keep Erevos open until it is done: then it opens again as the backup has it.":
+    "Κράτα το Erevos ανοιχτό μέχρι να τελειώσει: μετά ανοίγει ξανά όπως το έχει το αντίγραφο.",
 };

@@ -52,6 +52,10 @@ and 0.1.15 never came out.
   Collection, and what the camera took with Erevos locked may come in only a moment after the Collection showed its
   list. That list was not read again, so the photo or video seemed missing until the Collection was opened anew. Now
   the Collection shows it as it comes in.
+- **A restore shows how far it is** (#92): while a backup is being restored by hand, from a file, a server or Google
+  Drive, at the first start too, a bar under **Restore a backup** now shows how far it is, as when one is made, and on
+  Android a quiet notice in the notifications too, until Erevos opens again as the backup has it. Until now only a line
+  of text said how far its photos, files and voice messages were.
 
 ### Under the hood
 

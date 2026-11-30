@@ -26,8 +26,8 @@ export function tellBackupSent(server: string, total: string): void {
 }
 
 // While a backup is being made, by hand or by itself, into a folder, to a server or to Google Drive,
-// a quiet notice with a bar shows how far it is (Backups.kt progress), as the backup screen does,
-// and goes when it ends: so it can be followed with Erevos in the background. Only once it went on
+// or restored, a quiet notice with a bar shows how far it is (Backups.kt progress), as the backup
+// screen does, and goes when it ends: so it can be followed with Erevos in the background. Only once it went on
 // for SHOW_AFTER, so one that ends within a few seconds, as most automatic ones do, comes and goes
 // unseen as before; then as it changes, at most once each EVERY, as Android drops a notice changed
 // faster, and each KEEP_UP all the same, as Android takes it away by itself a few minutes after
@@ -37,7 +37,7 @@ const EVERY = 1_000;
 const KEEP_UP = 60_000;
 let pace = { showAfter: SHOW_AFTER, every: EVERY };
 
-type Progress = { step: string; percent: number | null };
+type Progress = { step: string; percent: number | null; restoring: boolean };
 let latest: Progress | null = null;
 let shown: Progress | null = null;
 let began = 0;
@@ -49,10 +49,10 @@ export function setBackupProgressPace(set: { showAfter: number; every: number } 
   pace = set ?? { showAfter: SHOW_AFTER, every: EVERY };
 }
 
-/** A backup is being made: `step` says what it does now, in the app's words, and `percent` how far it is, null while not known. */
-export function backupProgress(step: string, percent: number | null): void {
+/** A backup is being made, or restored (`restoring`): `step` says what it does now, in the app's words, and `percent` how far it is, null while not known. */
+export function backupProgress(step: string, percent: number | null, restoring = false): void {
   if (!device?.showBackupProgress) return;
-  latest = { step, percent };
+  latest = { step, percent, restoring };
   if (timer) return;
   began = Date.now();
   shown = null;
@@ -64,12 +64,12 @@ export function backupProgress(step: string, percent: number | null): void {
 function showProgress(): void {
   const now = Date.now();
   if (!latest || now - began < pace.showAfter) return;
-  if (shown && shown.step === latest.step && shown.percent === latest.percent && now - shownAt < KEEP_UP) return;
+  if (shown && shown.step === latest.step && shown.percent === latest.percent && shown.restoring === latest.restoring && now - shownAt < KEEP_UP) return;
   shown = latest;
   shownAt = now;
-  const { step, percent } = latest;
+  const { step, percent, restoring } = latest;
   try {
-    device?.showBackupProgress?.(t('Making the backup…'), percent === null ? step : `${step} ${percent}%`, percent ?? -1, t('Backup progress'));
+    device?.showBackupProgress?.(restoring ? t('Restoring the backup…') : t('Making the backup…'), percent === null ? step : `${step} ${percent}%`, percent ?? -1, t('Backup progress'));
   } catch {
     // A notice is a courtesy: the backup screen shows it too.
   }

@@ -9,7 +9,9 @@ import { backupProgress, backupProgressEnded } from './backup-notice';
 
 // A backup into a folder being made (Settings → Backups → Make a backup): how far it is, and what
 // came of it, kept outside the screen. So leaving the screen, or Erevos, while it is made and
-// coming back shows it still going, and then how it ended, as if the screen had stayed open.
+// coming back shows it still going, and then how it ended, as if the screen had stayed open. A
+// backup being restored says how far it is the same way (`restoring`), under Restore a backup and
+// in its own notice, until Erevos closes the space to open the backup's.
 //
 // Only in the space it was begun in. What came of it names the backup's file and folder, and counts
 // the phone's SMS and calls: a space opened after that one closed is shown none of it, nor that a
@@ -22,6 +24,8 @@ import { backupProgress, backupProgressEnded } from './backup-notice';
 export interface Making {
   step: string;
   percent: number | null;
+  /** A backup being restored, not made. */
+  restoring?: boolean;
 }
 
 export interface MadeNote {
@@ -70,7 +74,7 @@ export function beginBackupMaking(): BackupTold {
     making: (making) => {
       if (mine !== turn) return;
       set({ ...state, making });
-      if (making) backupProgress(making.step, making.percent);
+      if (making) backupProgress(making.step, making.percent, making.restoring === true);
       else backupProgressEnded();
     },
     note: (note) => {

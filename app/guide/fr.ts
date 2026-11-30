@@ -3929,6 +3929,7 @@ sous **Réglages** → **Données et appareils** → **Sauvegardes**.
    elle est restaurée de la même façon, avec ses fichiers venus de là-bas. **Restaurer depuis Google Drive** fait de
    même avec les sauvegardes de son dossier Erevos, après une connexion avec Google quand les sauvegardes automatiques
    n’y vont pas.
+   Pendant la restauration, une barre sous **Restaurer une sauvegarde** montre où elle en est, et sur Android une notification silencieuse avec une barre aussi, comme quand une sauvegarde se fait ; les deux partent quand Erevos se rouvre tel que la sauvegarde l’a.
 
 - **Garde le mot de passe de la sauvegarde :** rien n’ouvre une sauvegarde sans lui, et personne ne peut le récupérer.
   Sans verrou par mot de passe, le mot de passe de la sauvegarde est tout ce qui la protège. Celui qui a le fichier peut

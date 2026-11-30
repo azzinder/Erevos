@@ -3705,6 +3705,7 @@ pasta toda. Fica em **Configurações** → **Dados e dispositivos** →
    mostra os backups que estão lá, os mais recentes primeiro: escolha um, digite a senha dele, e ele é restaurado do
    mesmo jeito, com os arquivos dele de lá. **Restaurar do Google Drive** faz o mesmo com os backups da pasta Erevos
    dele, depois de entrar com o Google quando os backups automáticos não vão para lá.
+   Enquanto ele é restaurado, uma barra sob **Restaurar um backup** mostra quanto já foi, e no Android também um aviso silencioso com uma barra, como quando um backup é feito; os dois somem quando o Erevos abre de novo como o backup o tem.
 
 - **Guarde a senha do backup:** nada abre um backup sem ela, e ninguém pode recuperá-la. Sem bloqueio com senha, a
   senha do backup é tudo o que o protege. Quem tem o arquivo pode testar senhas nele tão rápido quanto o computador

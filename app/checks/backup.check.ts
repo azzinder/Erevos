@@ -374,6 +374,61 @@ t('a backup that takes more than a few seconds shows how far it is in a notice, 
   }
 });
 
+// A backup being restored by hand shows how far it is the same way (#92): under Restore a backup
+// and in its own notice, until Erevos closes the space to open the backup's.
+t('a backup being restored shows how far it is, under Restore a backup and in a notice of its own, until Erevos opens as the backup has it', async () => {
+  backupProgressEnded();
+  progressShown.length = 0;
+  progressGone.times = 0;
+  mock.timers.enable({ apis: ['setInterval', 'Date'], now: 2_000_000 });
+  try {
+    const notice = (text: string, percent: number) => ({ title: 'Restoring the backup…', text, percent, channel: 'Backup progress' });
+    const restoring = beginBackupMaking();
+    restoring.making({ step: 'Putting back photos, files and voice messages…', percent: 0, restoring: true });
+    assert.equal(backupMaking().making?.restoring, true);
+    mock.timers.tick(3_000);
+    assert.deepEqual(progressShown, [notice('Putting back photos, files and voice messages… 0%', 0)]);
+    restoring.making({ step: 'Putting back photos, files and voice messages…', percent: 57, restoring: true });
+    mock.timers.tick(1_000);
+    assert.deepEqual(progressShown.slice(1), [notice('Putting back photos, files and voice messages… 57%', 57)]);
+    // Then the phone's SMS, how far not known.
+    restoring.making({ step: 'Putting the SMS back into the phone…', percent: null, restoring: true });
+    mock.timers.tick(1_000);
+    assert.deepEqual(progressShown.slice(2), [notice('Putting the SMS back into the phone…', -1)]);
+    // Erevos closes the space to open the backup's: the notice goes, and the screen shows it no more.
+    forgetBackupMaking();
+    assert.equal(progressGone.times, 1);
+    assert.equal(backupMaking().making, null);
+    restoring.making(null);
+    mock.timers.tick(70_000);
+    assert.equal(progressShown.length, 3);
+    assert.equal(progressGone.times, 1);
+    // A backup made after it says it is made again, not restored.
+    const made = beginBackupMaking();
+    made.making({ step: 'Encrypting…', percent: 5 });
+    mock.timers.tick(3_000);
+    assert.equal(progressShown[3]?.title, 'Making the backup…');
+    made.making(null);
+  } finally {
+    backupProgressEnded();
+    mock.timers.reset();
+  }
+
+  // The screen: how far it is told from the start of a restore to its end, whatever ends it, and
+  // shown under Restore a backup, not as a backup being made.
+  const screen = readFileSync(join(import.meta.dirname, '..', 'app', 'backup.tsx'), 'utf8');
+  assert.match(screen, /const restoring = beginBackupMaking\(\);\s*restoring\.making\(\s*names\.length\s*\?\s*\{ step: t\("Putting back photos, files and voice messages…"\), percent: 0, restoring: true \}\s*:\s*\{ step: t\("Putting back chats, contacts and settings…"\), percent: null, restoring: true \},\s*\);\s*try \{/);
+  assert.match(screen, /await restoreBackup\(\s*backup,\s*source\?\.read \?\? null,\s*progress\(false, restoring\),/);
+  assert.match(screen, /\} finally \{\s*restoring\.making\(null\);\s*setBusy\(false\);\s*release\(\);\s*\}/);
+  // At the end of the card of Restore a backup, under whichever list it was chosen from.
+  assert.match(screen, /\{making\?\.restoring \? \(\s*<MakingBar making=\{making\} hint=\{t\("Keep Erevos open until it is done: then it opens again as the backup has it\."\)\} \/>\s*\) : null\}\s*<\/Card>\s*<SectionTitle title=\{t\("A lost phone"\)\} \/>/);
+  assert.match(screen, /\{making && !making\.restoring \? \(\s*<MakingBar making=\{making\} hint=\{t\("Keep Erevos open until it is done: a notice says when\."\)\} \/>/);
+  assert.match(screen, /making && !making\.restoring\s*\? t\("Making the backup…"\)/);
+  // The restore's steps after the files are said on its bar too.
+  assert.match(screen, /restoring\.making\(\{ step: t\("Putting the SMS back into the phone…"\), percent: null, restoring: true \}\);/);
+  assert.match(screen, /restoring\.making\(\{ step: t\("Putting the calls back into the phone…"\), percent: null, restoring: true \}\);/);
+});
+
 // An automatic one too, into the folder and to the server alike (lib/backup-folder.ts runAutoBackup),
 // and its notice goes when it ends, as it does when it fails.
 t('an automatic backup shows how far it is in the notice, saving into its folder and sending to the server, and the notice goes when it ends', async () => {

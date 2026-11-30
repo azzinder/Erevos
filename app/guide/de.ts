@@ -3958,6 +3958,7 @@ ein automatisches Backup nutzt auch die Dateien der früheren: Halte den ganzen 
    eines, gib sein Passwort ein, und es wird genauso wiederhergestellt, mit seinen Dateien von dort. **Von Google Drive
    wiederherstellen** tut dasselbe mit den Backups im Ordner Erevos dort, nach einer Anmeldung mit Google, wenn
    automatische Backups nicht dorthin gehen.
+   Während es wiederhergestellt wird, zeigt ein Balken unter **Backup wiederherstellen**, wie weit es ist, und auf Android auch eine stille Mitteilung mit einem Balken, wie beim Erstellen eines Backups; beide verschwinden, wenn Erevos sich wieder so öffnet, wie das Backup es hat.
 
 - **Bewahre das Passwort des Backups auf:** Nichts öffnet ein Backup ohne es, und niemand kann es wiederherstellen.
   Ohne Passwortsperre ist das Passwort des Backups alles, was es schützt. Wer die Datei hat, kann Passwörter daran so

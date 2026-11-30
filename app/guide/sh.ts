@@ -3560,6 +3560,7 @@ svaka, čija imena počinju kao njeno; automatska kopija koristi i datoteke pret
    korisničkim imenom i lozinkom, i prikazuje rezervne kopije koje su tamo, najnovije prve: izaberite jednu, upišite
    njenu lozinku, i vraća se na isti način, s njenim datotekama odande. **Vrati s Google Drivea** radi isto s kopijama u
    njegovom folderu Erevos, nakon prijave na Google kad automatske kopije ne idu tamo.
+   Dok se vraća, traka ispod **Vrati rezervnu kopiju** pokazuje dokle je stiglo, a na Androidu i tiho obavještenje s trakom, kao kad se pravi rezervna kopija; oboje nestaje kad se Erevos ponovo otvori onakav kakvim ga ima rezervna kopija.
 
 - **Čuvajte lozinku rezervne kopije:** bez nje ništa ne otvara rezervnu kopiju, i niko je ne može vratiti. Bez
   zaključavanja lozinkom, lozinka rezervne kopije je sve što je štiti. Ko ima datoteku može na njoj isprobavati lozinke

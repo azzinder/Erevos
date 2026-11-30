@@ -68,10 +68,6 @@ export const cloudBackup: Record<string, string> = {
     "Les sauvegardes automatiques ont besoin d’un dossier sur {device} : choisis-en un.",
   "Sent a backup to {server}.":
     "Sauvegarde envoyée à {server}.",
-  "Making the backup: photos, files and voice messages, {percent}%…":
-    "Sauvegarde en cours : photos, fichiers et messages vocaux, {percent} %…",
-  "Putting back photos, files and voice messages: {percent}%…":
-    "Remise en place des photos, fichiers et messages vocaux : {percent} %…",
   "Choose the files":
     "Choisir les fichiers",
   "Choose the folder":
@@ -306,4 +302,12 @@ export const cloudBackup: Record<string, string> = {
   "The server keeps a file there, or the folder, locked (423), as a server may for up to an hour after it cut an upload off. Try again later, on a fast connection.":
     "Le serveur garde un fichier là-bas, ou le dossier, verrouillé (423), comme un serveur peut le faire jusqu’à une heure après avoir coupé un envoi. Réessaie plus tard, avec une connexion rapide.",
   "Backup progress": "Progression des sauvegardes",
+  "Restoring the backup…":
+    "Restauration en cours…",
+  "Putting back photos, files and voice messages…":
+    "Remise en place des photos, fichiers et messages vocaux…",
+  "Putting back chats, contacts and settings…":
+    "Remise en place des discussions, contacts et réglages…",
+  "Keep Erevos open until it is done: then it opens again as the backup has it.":
+    "Garde Erevos ouvert jusqu’à la fin : il se rouvre ensuite tel que la sauvegarde l’a.",
 };

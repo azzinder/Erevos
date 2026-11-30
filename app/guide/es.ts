@@ -3729,6 +3729,7 @@ mantén junta toda la carpeta. Está en **Ajustes** → **Datos y dispositivos**
    usuario y contraseña, y muestra las copias que hay allí, las más recientes primero: elige una, escribe su contraseña
    y se restaura igual, con sus archivos desde allí. **Restaurar desde Google Drive** hace lo mismo con las copias de su
    carpeta Erevos, tras iniciar sesión con Google cuando las copias automáticas no van allí.
+   Mientras se restaura, una barra bajo **Restaurar una copia de seguridad** muestra cuánto lleva, y en Android también un aviso silencioso con una barra, como cuando se hace una copia; ambos se van cuando Erevos se abre de nuevo tal como lo tiene la copia.
 
 - **Guarda la contraseña de la copia:** nada abre una copia sin ella, y nadie puede recuperarla. Sin bloqueo con
   contraseña, la contraseña de la copia es lo único que la protege. Quien tenga el archivo puede probar contraseñas en

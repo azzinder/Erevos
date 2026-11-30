@@ -3448,6 +3448,7 @@ automatic backup uses the files of the ones before it too: keep the whole folder
    choose one, type its password, and it is restored the same way, with its files from there. **Restore from Google
    Drive** does the same with the backups in its folder Erevos, after a sign-in with Google when automatic backups do
    not go there.
+   While it is restored, a bar under **Restore a backup** shows how far it is, and on Android a quiet notice with a bar shows it too, as when a backup is made; both go when Erevos opens again as the backup has it.
 
 - **Keep the backup's password:** nothing opens a backup without it, and no one can recover it. Without a password
   lock, the backup's password is all that protects it. Whoever has the file can try passwords on it as fast as their

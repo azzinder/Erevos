@@ -152,7 +152,7 @@ import { canFindLeftovers } from "../lib/leftovers";
 import { LeftoversCard } from "../components/leftovers";
 import { device as phoneDevice } from "../modules/erevos-device";
 import { tellBackupMade, tellBackupSent } from "../lib/backup-notice";
-import { beginBackupMaking, clearBackupMadeNote, useBackupMaking, type BackupTold, type MadeNote } from "../lib/backup-making";
+import { beginBackupMaking, clearBackupMadeNote, useBackupMaking, type BackupTold, type MadeNote, type Making } from "../lib/backup-making";
 
 // Backups of everything Erevos keeps on the phone or computer (lock/backup.ts): made by hand into a folder the
 // owner picks, made by themselves every 6 hours, day or week (lib/backup-folder.ts), and put back. Every
@@ -924,29 +924,18 @@ export default function Backups() {
 
   // Says how far a backup's photos, files and voice messages are, made or put back, as they go.
   const shownPercent = useRef(-1);
-  // `made`: a backup into a folder, said in its own card (making).
-  function progress(making: boolean, made: BackupTold | null = null) {
+  // `made`: where it is told, for a backup made by hand, said in its own card, or one being
+  // restored, under Restore a backup (making).
+  function progress(making: boolean, made: BackupTold) {
     shownPercent.current = -1;
     return (done: number, all: number) => {
       const percent = Math.floor((done * 100) / Math.max(1, all));
       if (percent === shownPercent.current) return;
       shownPercent.current = percent;
-      if (making && made) {
-        made.making({
-          step: t("Encrypting photos, files and voice messages…"),
-          percent,
-        });
-        return;
-      }
-      say(
+      made.making(
         making
-          ? t(
-              "Making the backup: photos, files and voice messages, {percent}%…",
-              { percent },
-            )
-          : t("Putting back photos, files and voice messages: {percent}%…", {
-              percent,
-            }),
+          ? { step: t("Encrypting photos, files and voice messages…"), percent }
+          : { step: t("Putting back photos, files and voice messages…"), percent, restoring: true },
       );
     };
   }
@@ -1339,6 +1328,14 @@ export default function Backups() {
         let toldCalls = "";
         let left: string[] = [];
         setBusy(true);
+        // How far it is shows under Restore a backup, and in a notice, until Erevos closes the
+        // space to open the backup's (lib/backup-making.ts).
+        const restoring = beginBackupMaking();
+        restoring.making(
+          names.length
+            ? { step: t("Putting back photos, files and voice messages…"), percent: 0, restoring: true }
+            : { step: t("Putting back chats, contacts and settings…"), percent: null, restoring: true },
+        );
         try {
           const before = await beforeRestore();
           // A part missing or damaged changes nothing, unless the owner wants the rest without it
@@ -1347,7 +1344,7 @@ export default function Backups() {
             ({ left } = await restoreBackup(
               backup,
               source?.read ?? null,
-              progress(false),
+              progress(false, restoring),
               { without: without ? async () => true : restoreWithout },
             ));
           } catch (error) {
@@ -1358,7 +1355,7 @@ export default function Backups() {
           await afterRestore(backupNative(backup), before);
           if (sms && putSms) {
             setBusy(true);
-            say(t("Putting the SMS back into the phone…"));
+            restoring.making({ step: t("Putting the SMS back into the phone…"), percent: null, restoring: true });
             told = await importPhoneSms(sms).then(
               (put) =>
                 t(
@@ -1373,7 +1370,7 @@ export default function Backups() {
           }
           if (calls && putCalls) {
             setBusy(true);
-            say(t("Putting the calls back into the phone…"));
+            restoring.making({ step: t("Putting the calls back into the phone…"), percent: null, restoring: true });
             toldCalls = await putPhoneCalls(calls).then(
               (put) =>
                 [
@@ -1403,6 +1400,7 @@ export default function Backups() {
           forgetDriveRestore();
           closeNow();
         } finally {
+          restoring.making(null);
           setBusy(false);
           release();
         }
@@ -1496,7 +1494,7 @@ export default function Backups() {
         <Row wrap>
           <Button
             title={
-              making
+              making && !making.restoring
                 ? t("Making the backup…")
                 : DEVICE === "device"
                   ? t("Make a backup")
@@ -1521,33 +1519,8 @@ export default function Backups() {
           ) : null}
         </Row>
         {form === "make" ? addForm : null}
-        {making ? (
-          <View accessibilityLiveRegion="polite" style={{ gap: 6 }}>
-            <Text variant="caption" tone="muted">
-              {making.percent === null
-                ? making.step
-                : `${making.step} ${making.percent}%`}
-            </Text>
-            <View
-              style={{
-                height: 6,
-                borderRadius: 3,
-                overflow: "hidden",
-                backgroundColor: colors.border,
-              }}
-            >
-              <View
-                style={{
-                  height: 6,
-                  width: `${making.percent ?? 8}%`,
-                  backgroundColor: colors.primary,
-                }}
-              />
-            </View>
-            <Text variant="caption" tone="faint">
-              {t("Keep Erevos open until it is done: a notice says when.")}
-            </Text>
-          </View>
+        {making && !making.restoring ? (
+          <MakingBar making={making} hint={t("Keep Erevos open until it is done: a notice says when.")} />
         ) : null}
         {madeNote && !making ? (
           <Text
@@ -2275,6 +2248,9 @@ export default function Backups() {
             </Row>
           </>
         ) : null}
+        {making?.restoring ? (
+          <MakingBar making={making} hint={t("Keep Erevos open until it is done: then it opens again as the backup has it.")} />
+        ) : null}
       </Card>
 
       <SectionTitle title={t("A lost phone")} />
@@ -2441,6 +2417,38 @@ function BoldText({ text }: { text: string }) {
         ),
       )}
     </Text>
+  );
+}
+
+// How far a backup being made or restored is (lib/backup-making.ts): what it does now, a bar, and
+// what to do meanwhile (`hint`).
+function MakingBar({ making, hint: what }: { making: Making; hint: string }) {
+  const { colors } = useTheme();
+  return (
+    <View accessibilityLiveRegion="polite" style={{ gap: 6 }}>
+      <Text variant="caption" tone="muted">
+        {making.percent === null ? making.step : `${making.step} ${making.percent}%`}
+      </Text>
+      <View
+        style={{
+          height: 6,
+          borderRadius: 3,
+          overflow: "hidden",
+          backgroundColor: colors.border,
+        }}
+      >
+        <View
+          style={{
+            height: 6,
+            width: `${making.percent ?? 8}%`,
+            backgroundColor: colors.primary,
+          }}
+        />
+      </View>
+      <Text variant="caption" tone="faint">
+        {what}
+      </Text>
+    </View>
   );
 }
 

@@ -67,10 +67,6 @@ export const cloudBackup: Record<string, string> = {
     "Automatskim rezervnim kopijama treba folder na {device}: izaberite jedan.",
   "Sent a backup to {server}.":
     "Rezervna kopija poslana na {server}.",
-  "Making the backup: photos, files and voice messages, {percent}%…":
-    "Pravi se rezervna kopija: fotografije, datoteke i glasovne poruke, {percent}%…",
-  "Putting back photos, files and voice messages: {percent}%…":
-    "Vraćaju se fotografije, datoteke i glasovne poruke: {percent}%…",
   "Choose the files":
     "Izaberi datoteke",
   "Choose the folder":
@@ -305,4 +301,12 @@ export const cloudBackup: Record<string, string> = {
   "The server keeps a file there, or the folder, locked (423), as a server may for up to an hour after it cut an upload off. Try again later, on a fast connection.":
     "Server je zaključao jednu datoteku tamo ili folder (423), kao što server može i do sat vremena nakon što prekine slanje. Pokušajte ponovo kasnije, preko brže veze.",
   "Backup progress": "Napredak rezervnih kopija",
+  "Restoring the backup…":
+    "Vraća se rezervna kopija…",
+  "Putting back photos, files and voice messages…":
+    "Vraćaju se fotografije, datoteke i glasovne poruke…",
+  "Putting back chats, contacts and settings…":
+    "Vraćaju se razgovori, kontakti i podešavanja…",
+  "Keep Erevos open until it is done: then it opens again as the backup has it.":
+    "Držite Erevos otvoren dok ne završi: onda se ponovo otvara onakav kakvim ga ima rezervna kopija.",
 };

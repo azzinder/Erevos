@@ -3745,6 +3745,7 @@ la cartella. Si trova in **Impostazioni** → **Dati e dispositivi** →
    mostra i backup che ci sono, i più recenti per primi: scegline uno, scrivi la sua password, e viene ripristinato
    allo stesso modo, con i suoi file da lì. **Ripristina da Google Drive** fa lo stesso con i backup nella sua cartella
    Erevos, dopo un accesso con Google quando i backup automatici non vanno lì.
+   Durante il ripristino, una barra sotto **Ripristina un backup** mostra a che punto è, e su Android anche una notifica silenziosa con una barra, come quando si fa un backup; entrambe spariscono quando Erevos si riapre come lo ha il backup.
 
 - **Conserva la password del backup:** niente apre un backup senza di essa, e nessuno può recuperarla. Senza un blocco
   con password, la password del backup è tutto ciò che lo protegge. Chi ha il file può provarci sopra password alla
