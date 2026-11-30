@@ -24,28 +24,33 @@ export type Changes = { forYou: string[]; underTheHood: string[] };
 export type WhatsNew = Changes & { version: string };
 
 export const NEXT: Changes = {
-  forYou: [
-    mark("**The web app on an iPhone keeps clear of its top edge**: added to the home screen, Erevos now starts below the status bar and the notch, as on a phone, so the buttons at the top show and can be tapped."),
-    mark("**The first start's main button looks right**: on Android its colour now reaches its right end, on every step."),
-    mark("**The screen stays on while a video plays**: on Android a TV channel or a video of the Collection now keeps the screen on as it plays, instead of the screen dimming and then locking. See [Collection](#collection)."),
-    mark("**The gallery's original goes at once**: with **Delete the original from the gallery after importing** just turned on in **Collection settings**, the very next photo or video you bring in from the gallery is now deleted there too, once you confirm in Android's window; until now only once the Collection had been opened again. See [Collection](#collection)."),
-    mark("**A backup to a server gets past a locked file**: when the server keeps a file locked (423), as Nextcloud may for up to an hour after it cut off a slow upload, that piece now goes at once under another name and the backup goes on, instead of stopping some nine minutes later. Erevos now says in plain words what 423 and 408 mean. See [Backups](#backup)."),
-    mark("**Backups show how far they are in the notifications**: on Android, while a backup is being made, by hand or automatically, a quiet notice shows how far it is, with a bar, so you can follow it with Erevos in the background; it goes when the backup ends. See [Backups](#backup)."),
-    mark("**A backup takes the Collection in once its copy on the server is gone**: when the Collection's folder on its WebDAV server has been deleted there, a backup now takes its files in, instead of leaving them out as if the server were only out of reach. See [Collection](#collection)."),
-    mark("**What the camera took with Erevos locked shows at once**: once the password is given, the Collection now shows it as soon as it comes in, instead of only after the Collection was opened again. See [Collection](#collection)."),
-    mark("**A restore shows how far it is**: while a backup is being restored, a bar shows how far it is, and on Android a quiet notice in the notifications too, as when a backup is made. See [Backups](#backup)."),
-    mark("**A photo is not lost when the camera closes right after it**: **Close**, or Back, right after a photo or a video now waits until it is kept, then closes the camera; until now the photo could be lost unseen, with Erevos locked too. See [Collection](#collection)."),
-    mark("**A banner says when only texts go**: when the server cannot be reached for a while, a banner on home now says that only texts go, and by which ways, as photos, files and voice messages wait for it; when it answers again, another says that everything goes again. See [How Erevos picks the path](#paths)."),
-    mark("**The camera's photos and videos can go to the gallery and to Immich too**: in **Collection settings**, a copy of each can now also go to the phone's gallery, and to your own Immich server, each only if you turn it on; there the copies are not encrypted, while the Collection keeps its own encrypted. An **Immich** tab in the Collection can show what is on the server. See [Collection](#collection)."),
-    mark("**A .vcf file's contacts can stay only in Erevos**: **Import from a .vcf file** now keeps them **Only in Erevos** as it starts, sealed in this space, where no other app sees them. Until now they always went into Android's contacts, where every app allowed to read contacts sees them, as **On this phone only** and an account still do, if you choose them. See [Contacts](#contacts)."),
-    mark("**Boarding passes and tickets in the Collection**: a .pkpass file, as airlines and shops send them for Apple Wallet, now opens in **Files** as a card with its barcode, ready to be scanned. **Update the pass** asks for its newest version, such as a new gate, only through Tor; should Tor not get there, **Straight** asks without it, and says first what the issuer then sees. See [Collection](#collection)."),
-  ],
-  underTheHood: [
-    mark("Every change in **Collection settings** now holds as soon as you are back in the Collection. Until now, until it was opened again, a station or a channel could still play straight right after **Play through Tor** was turned on, a radio or TV list be fetched straight right after **Through Tor**, the channels' logos still come after **Show channel logos** was turned off, and a photo taken out still keep where and when it was taken after **Photos leave with their place and time** was turned off."),
-  ],
+  forYou: [],
+  underTheHood: [],
 };
 
 export const VERSIONS: WhatsNew[] = [
+  {
+    version: '3.0.0-rc.6',
+    forYou: [
+      mark("**The web app on an iPhone keeps clear of its top edge**: added to the home screen, Erevos now starts below the status bar and the notch, as on a phone, so the buttons at the top show and can be tapped."),
+      mark("**The first start's main button looks right**: on Android its colour now reaches its right end, on every step."),
+      mark("**The screen stays on while a video plays**: on Android a TV channel or a video of the Collection now keeps the screen on as it plays, instead of the screen dimming and then locking. See [Collection](#collection)."),
+      mark("**The gallery's original goes at once**: with **Delete the original from the gallery after importing** just turned on in **Collection settings**, the very next photo or video you bring in from the gallery is now deleted there too, once you confirm in Android's window; until now only once the Collection had been opened again. See [Collection](#collection)."),
+      mark("**A backup to a server gets past a locked file**: when the server keeps a file locked (423), as Nextcloud may for up to an hour after it cut off a slow upload, that piece now goes at once under another name and the backup goes on, instead of stopping some nine minutes later. Erevos now says in plain words what 423 and 408 mean. See [Backups](#backup)."),
+      mark("**Backups show how far they are in the notifications**: on Android, while a backup is being made, by hand or automatically, a quiet notice shows how far it is, with a bar, so you can follow it with Erevos in the background; it goes when the backup ends. See [Backups](#backup)."),
+      mark("**A backup takes the Collection in once its copy on the server is gone**: when the Collection's folder on its WebDAV server has been deleted there, a backup now takes its files in, instead of leaving them out as if the server were only out of reach. See [Collection](#collection)."),
+      mark("**What the camera took with Erevos locked shows at once**: once the password is given, the Collection now shows it as soon as it comes in, instead of only after the Collection was opened again. See [Collection](#collection)."),
+      mark("**A restore shows how far it is**: while a backup is being restored, a bar shows how far it is, and on Android a quiet notice in the notifications too, as when a backup is made. See [Backups](#backup)."),
+      mark("**A photo is not lost when the camera closes right after it**: **Close**, or Back, right after a photo or a video now waits until it is kept, then closes the camera; until now the photo could be lost unseen, with Erevos locked too. See [Collection](#collection)."),
+      mark("**A banner says when only texts go**: when the server cannot be reached for a while, a banner on home now says that only texts go, and by which ways, as photos, files and voice messages wait for it; when it answers again, another says that everything goes again. See [How Erevos picks the path](#paths)."),
+      mark("**The camera's photos and videos can go to the gallery and to Immich too**: in **Collection settings**, a copy of each can now also go to the phone's gallery, and to your own Immich server, each only if you turn it on; there the copies are not encrypted, while the Collection keeps its own encrypted. An **Immich** tab in the Collection can show what is on the server. See [Collection](#collection)."),
+      mark("**A .vcf file's contacts can stay only in Erevos**: **Import from a .vcf file** now keeps them **Only in Erevos** as it starts, sealed in this space, where no other app sees them. Until now they always went into Android's contacts, where every app allowed to read contacts sees them, as **On this phone only** and an account still do, if you choose them. See [Contacts](#contacts)."),
+      mark("**Boarding passes and tickets in the Collection**: a .pkpass file, as airlines and shops send them for Apple Wallet, now opens in **Files** as a card with its barcode, ready to be scanned. **Update the pass** asks for its newest version, such as a new gate, only through Tor; should Tor not get there, **Straight** asks without it, and says first what the issuer then sees. See [Collection](#collection)."),
+    ],
+    underTheHood: [
+      mark("Every change in **Collection settings** now holds as soon as you are back in the Collection. Until now, until it was opened again, a station or a channel could still play straight right after **Play through Tor** was turned on, a radio or TV list be fetched straight right after **Through Tor**, the channels' logos still come after **Show channel logos** was turned off, and a photo taken out still keep where and when it was taken after **Photos leave with their place and time** was turned off."),
+    ],
+  },
   {
     version: '3.2.0-rc.5',
     forYou: [
