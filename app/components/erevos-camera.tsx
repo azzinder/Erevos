@@ -306,7 +306,7 @@ export function ErevosCamera({
     onAdded?.(item);
     void cameraCopies(into, [item])
       .then((whole) => {
-        if (!whole) setNote(t('It is in the Collection, but its copy for the phone’s gallery could not be written.'));
+        if (!whole) setNote(t('It is in the Collection, but its copy for the phone’s gallery could not be written yet: it is tried again later.'));
       })
       .catch(() => undefined);
   }

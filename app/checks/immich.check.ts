@@ -30,7 +30,7 @@ import {
   STREAMED_MOST,
   TOR_MOST,
 } from '../lib/immich-api';
-import { immichWaiting, loadCollection, MAX_IMMICH_WAITING, setCollectionImmich, setCollectionOption, type CollectionItem, type CollectionPlace } from '../lock/collection-data';
+import { galleryWaiting, immichWaiting, loadCollection, MAX_GALLERY_WAITING, MAX_IMMICH_WAITING, setCollectionImmich, setCollectionOption, type CollectionItem, type CollectionPlace } from '../lock/collection-data';
 import { setCurrentSpace } from '../lock/keys';
 import { blobs, files } from './files-memory';
 import { ROOT } from './words';
@@ -139,7 +139,7 @@ test('a file goes up as Immich takes one, with its id here, when it was taken an
   assert.match(utf8Decode(multipart('b1', [], { name: 'a.bin', mime: 'image/jpeg\r\nX-Evil: 1', bytes: new Uint8Array(0) })), /Content-Type: application\/octet-stream\r\n\r\n\r\n--b1--\r\n$/);
 });
 
-test('what goes to Immich goes from memory, through Tor at most 64 MB, else read as it is sent, on Android 8 and later, up to 2 GB', () => {
+test('what goes to Immich goes from memory, through Tor at most 64 MB, else read as it is sent, on Android 8 and later, up to 2 GB, never straight while Tor is asked for', () => {
   assert.equal(TOR_MOST, 64 * 1024 * 1024);
   assert.equal(IN_MEMORY_MOST, 32 * 1024 * 1024);
   // React Native's upload takes a file's size as Android's InputStream.available(), an int.
@@ -148,7 +148,13 @@ test('what goes to Immich goes from memory, through Tor at most 64 MB, else read
   assert.match(new ImmichTooLargeError('phone').message, /32 MB, the most this phone sends/);
   assert.match(new ImmichTooLargeError('most').message, /2 GB, the most Erevos sends/);
   const sending = read('lib/collection-immich.ts');
-  assert.match(sending, /if \(viaTor && size > TOR_MOST && \(tor \|\| throughTor\(\)\)\) throw new ImmichTooLargeError\('tor'\);/);
+  // With the place's Tor switch, or the space on INVISIBLE, only whole through Tor, whether or not
+  // Tor is there now: never read as it is sent, which goes straight.
+  assert.match(sending, /if \(tor \|\| throughTor\(\)\) \{\s*if \(size > TOR_MOST\) throw new ImmichTooLargeError\('tor'\);\s*return sendWhole\(immich, tor, item\);\s*\}/);
+  assert.ok(sending.indexOf('if (tor || throughTor()) {') < sending.indexOf('return sendStreamed(immich, item);'));
+  assert.doesNotMatch(sending, /\bviaTor\b/);
+  // A video of the server plays only through Tor then too.
+  assert.match(sending, /playVideoLink\(\{ id: asset\.id, name: asset\.name, \.\.\.video \}, \{ \.\.\.options, tor: tor \|\| throughTor\(\) \}\)/);
   assert.match(sending, /if \(!CAN_STREAM\) throw new ImmichTooLargeError\('phone'\);\s*if \(size > STREAMED_MOST\) throw new ImmichTooLargeError\('most'\);/);
   assert.match(sending, /const CAN_STREAM = Platform\.OS === 'android' && typeof Platform\.Version === 'number' && Platform\.Version >= 26;/);
 });
@@ -158,12 +164,15 @@ t('both copies start off, and each holds once turned on', async () => {
   let c = await loadCollection(p);
   assert.notEqual(c.cameraGallery, true);
   assert.notEqual(c.immichTor, true);
+  assert.notEqual(c.immichMetered, true);
   assert.equal(c.immich, undefined);
   await setCollectionOption(p, 'cameraGallery', true);
   await setCollectionOption(p, 'immichTor', true);
+  await setCollectionOption(p, 'immichMetered', true);
   c = await loadCollection(p);
   assert.equal(c.cameraGallery, true);
   assert.equal(c.immichTor, true);
+  assert.equal(c.immichMetered, true);
   await setCollectionOption(p, 'cameraGallery', false);
   assert.notEqual((await loadCollection(p)).cameraGallery, true);
 });
@@ -219,10 +228,48 @@ t("only the camera's files wait to go, while sending is on, and the newest at mo
   assert.deepEqual((await loadCollection(p)).immich?.waiting, many.slice(-MAX_IMMICH_WAITING));
 });
 
+t("the camera's copies for the gallery wait until written, only while those copies are on, and the newest at most", async () => {
+  const p = place();
+  const [a, b, c] = newIds(3);
+  // Copies for the gallery off: nothing waits.
+  await galleryWaiting(p, [a]);
+  assert.equal((await loadCollection(p)).galleryWaiting, undefined);
+  await setCollectionOption(p, 'cameraGallery', true);
+  await galleryWaiting(p, [a, b, 'not an id']);
+  await galleryWaiting(p, [a, c]);
+  assert.deepEqual((await loadCollection(p)).galleryWaiting, [b, a, c]);
+  await galleryWaiting(p, [a, b], true);
+  assert.deepEqual((await loadCollection(p)).galleryWaiting, [c]);
+  // Turned off, what waits is written no more.
+  await setCollectionOption(p, 'cameraGallery', false);
+  assert.equal((await loadCollection(p)).galleryWaiting, undefined);
+  await setCollectionOption(p, 'cameraGallery', true);
+  const many = newIds(MAX_GALLERY_WAITING + 5);
+  await galleryWaiting(p, many);
+  assert.deepEqual((await loadCollection(p)).galleryWaiting, many.slice(-MAX_GALLERY_WAITING));
+});
+
+test('what the camera took waits for Wi-Fi to go to Immich, unless the owner lets it go over mobile data too or asks for it now', () => {
+  const sending = read('lib/collection-immich.ts');
+  assert.match(sending, /if \(!now && c\.immichMetered !== true && onMetered\(\)\) \{\s*tell\(place, \{[^}]*wifi: true \}\);\s*return true;\s*\}/);
+  assert.match(sending, /return callAudio\?\.networkMetered\?\.\(\) === true;/);
+  // Asked once for each run: Send now; the phone changing network tries again.
+  assert.match(sending, /const now = slot\.now;\s*slot\.now = false;/);
+  assert.match(sending, /onNetworkChange\(\(\) => \{\s*for \(const place of openPlaces\(\)\) scheduleImmichSend\(place\);\s*\}\);/);
+  assert.match(read('app/collection-settings.tsx'), /title=\{t\('Send now'\)\} kind="secondary" compact onPress=\{\(\) => scheduleImmichSend\(place, 0, true\)\}/);
+  const call = read('modules/erevos-call/android/src/main/java/expo/modules/erevoscall/ErevosCallModule.kt');
+  assert.match(call, /Function\("networkMetered"\) \{\s*val connectivity = context\?\.applicationContext\?\.getSystemService\(ConnectivityManager::class\.java\) \?: return@Function true\s*connectivity\.isActiveNetworkMetered\s*\}/);
+});
+
 test('only what Erevos\'s camera takes is copied out, as its settings say, and no linked device is sent the server', () => {
   const copies = read('lib/camera-copies.ts');
   assert.match(copies, /if \(c\.immich\?\.send\) \{\s*await immichWaiting\(place, items\.map\(\(i\) => i\.id\)\);\s*scheduleImmichSend\(place\);\s*\}/);
-  assert.match(copies, /if \(!c\.cameraGallery \|\| !CAN_SAVE_TO_GALLERY\) return true;/);
+  assert.match(copies, /if \(!c\.cameraGallery \|\| !CAN_SAVE_TO_GALLERY\) return true;\s*await galleryWaiting\(place, items\.map\(\(i\) => i\.id\)\);\s*await galleryCopies\(place\);/);
+  // Each copy for the gallery leaves its list once written; one that was not stays, tried again
+  // as the space or a hidden place opens.
+  assert.match(copies, /try \{\s*await copyToGallery\(item\);\s*\} catch \{\s*failed\.add\(id\);\s*continue;\s*\}\s*\}\s*await galleryWaiting\(place, \[id\], true\);/);
+  assert.match(copies, /watchCollections\(\(place, event\) => \{\s*if \(event === 'opened'\) void galleryCopies\(place\)/);
+  assert.equal(read('app/_layout.tsx').match(/immichOpened\(\);\s*galleryOpened\(\);/g)?.length, 2);
   assert.match(copies, /onDropsTaken\(\(place, _came, items\) => \{\s*void cameraCopies\(place, items\)/);
   // Who copies out: the camera, and what it took with Erevos locked (above); nothing brought in.
   const callers = (pattern: RegExp) => {
@@ -240,8 +287,9 @@ test('only what Erevos\'s camera takes is copied out, as its settings say, and n
   assert.deepEqual(callers(/\bcameraCopies\(/), ['components/erevos-camera.tsx', 'lib/camera-copies.ts']);
   assert.deepEqual(callers(/\bcopyToGallery\(/), ['lib/camera-copies.ts', 'lib/collection-gallery.ts']);
   assert.deepEqual(callers(/\bimmichWaiting\(/), ['lib/camera-copies.ts', 'lib/collection-immich.ts', 'lock/collection-data.ts']);
+  assert.deepEqual(callers(/\bgalleryWaiting\(/), ['lib/camera-copies.ts', 'lock/collection-data.ts']);
   // A linked device gets the Collection's files and its WebDAV server, never the Immich server nor these choices.
-  assert.doesNotMatch(read('lib/sync/collection.ts'), /immich|cameraGallery/i);
+  assert.doesNotMatch(read('lib/sync/collection.ts'), /immich|cameraGallery|galleryWaiting/i);
 });
 
 test('a copy for the gallery is decrypted straight into it, unseen until whole, and gone should it fail', () => {

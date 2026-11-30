@@ -442,6 +442,14 @@ class ErevosCallModule : Module() {
       }
     }
 
+    // Whether Android counts the network the phone is on now as metered: mobile data, or a Wi-Fi it
+    // counts so, such as another phone's hotspot. What the camera took waits for another before it
+    // goes to the owner's Immich server, unless the owner lets it go over any (lib/collection-immich.ts).
+    Function("networkMetered") {
+      val connectivity = context?.applicationContext?.getSystemService(ConnectivityManager::class.java) ?: return@Function true
+      connectivity.isActiveNetworkMetered
+    }
+
     // Whether Android says the phone has internet now (a network it checked reaches it): the bridge
     // asks a phone nearby only when it does not (lib/bridge.ts).
     Function("hasInternet") {

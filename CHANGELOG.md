@@ -79,10 +79,13 @@ and 0.1.15 never came out.
   that may see the phone's photos sees the gallery's, and so does wherever the gallery copies them, such as Google
   Photos, and the Immich server, and whoever runs it, sees Immich's. The Collection keeps its own encrypted, as before,
   and deleting one leaves the other. Only what Erevos's camera takes goes: never a file brought in from the phone, nor
-  one that came from a linked device. What it took with Erevos locked goes once the password is given. With **Through
-  Tor** under **Immich**, or a space whose way is all through Tor, the copies go through Tor, up to 64 MB a file. A copy
-  that could not go says so: the gallery's on the camera and in **Collection settings**, Immich's under **Immich**,
-  where **Send now** tries again; one Immich did not take, or too large, is said and left.
+  one that came from a linked device. What it took with Erevos locked goes once the password is given. Immich's copies
+  wait for Wi-Fi, as a video can use up much of a data plan, unless **Over mobile data too** under **Immich** is on;
+  **Send now** sends them at once. With **Through Tor** under **Immich**, or a space on **INVISIBLE**, they go only
+  through Tor, up to 64 MB a file, never straight. A copy that could not go says so: the gallery's on the camera and in
+  **Collection settings**, and it is written when the space or hidden place opens again, as is one cut off by Erevos
+  closing; Immich's under **Immich**, where **Send now** tries again; one Immich did not take, or too large, is said
+  and left.
 - **The Collection shows what is on Immich** (#93): with **Show Immich in the Collection** on, an **Immich** tab after
   **Files** lists the server's photos and videos, newest first, as Immich keeps them; a tap opens a photo, or plays a
   video. They are fetched as they show, through Tor as above, and held in memory only, never written to the phone.
@@ -114,7 +117,9 @@ and 0.1.15 never came out.
   is decrypted from the Collection's pieces as it is written there, and nowhere else (`Gallery.kt`, Android's
   MediaStore, pending until whole and deleted should it fail). A copy for Immich goes from memory up to 32 MB, or 64 MB
   through Tor; a larger one is read from the Collection's pieces as it goes, straight, on Android 8 and later and up to
-  2 GB. Immich's videos play in Erevos's own player, straight or through Tor as the rest goes.
+  2 GB. Immich's videos play in Erevos's own player, straight or through Tor as the rest goes. Whether the network is
+  metered is Android's word (`isActiveNetworkMetered`), and the copies still waiting for the gallery are kept by id in
+  the Collection's own catalogue, encrypted with it, as those for Immich are.
 
 ## 3.2.0-rc.5 (2026-11-28)
 

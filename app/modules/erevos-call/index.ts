@@ -115,6 +115,8 @@ type CallAudio = {
   backgroundState?(): BackgroundState;
   /** The kind of network the phone is on now, for Tor's Automatic bridges (lib/tor.ts). */
   networkKind?(): 'wifi' | 'cellular' | 'ethernet' | 'other';
+  /** Whether Android counts the network the phone is on now as metered (mobile data, a hotspot), for Immich's Over mobile data too (lib/collection-immich.ts). */
+  networkMetered?(): boolean;
   /** Whether Android says the phone has internet now: a network it checked. Missing in a build before it. */
   hasInternet?(): boolean;
   /** Android's own question to leave Erevos out of battery saving. */

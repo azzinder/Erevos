@@ -5,6 +5,7 @@
 import { immichWaiting, loadCollection, openItem, openPlaces, placeIsOpen, setCollectionImmich, watchCollections, type CollectionImmich, type CollectionItem, type CollectionPlace } from '../lock/collection-data';
 import { Platform } from 'react-native';
 
+import { callAudio } from '../modules/erevos-call';
 import { collectionNative } from '../modules/erevos-collection';
 import { cloudRequest } from './backup-http';
 import { playVideoLink, sealedRef, type LiveOptions } from './collection-play';
@@ -12,6 +13,7 @@ import { logoType } from './collection-tv';
 import { randomBytes, toHex, utf8Decode, utf8Encode } from './crypto';
 import { t } from './i18n';
 import { assetsOf, checkedImmichAddress, checkedImmichKey, fieldsOf, IMMICH_ID, IMMICH_PAGE, immichTrouble, ImmichTooLargeError, IN_MEMORY_MOST, multipart, sentOf, STREAMED_MOST, TOR_MOST, type ImmichAsset, type Sent } from './immich-api';
+import { onNetworkChange } from './network-change';
 import { throughTorNow, type HttpAnswer, type HttpMethod } from './net-http';
 import { throughTor } from './relay';
 
@@ -25,7 +27,10 @@ import { throughTor } from './relay';
 //   server, and whoever runs it, sees them. One that went, or that Immich had already (a duplicate),
 //   leaves the list; so does one Immich refuses, or one too large to go the only way it may, said
 //   in the status. One that could not go yet (no network, the server down, the key refused) stays,
-//   tried again later; one not whole on this phone yet is passed over until it is.
+//   tried again later; one not whole on this phone yet is passed over until it is. They go only on
+//   a network Android does not count as metered, such as Wi-Fi, unless the owner lets them go over
+//   mobile data too (Collection.immichMetered): otherwise they wait, and go once the phone changes
+//   network; Send now sends them at once, over any.
 // - The Collection shows what is on it (`show`, its Immich tab, components/collection-immich.tsx):
 //   a page at a time, newest first, each small picture and photo fetched as it shows and held in
 //   memory only, never written on the phone; a video plays from the server as a TV channel does
@@ -116,14 +121,15 @@ export function immichVideo(immich: Pick<CollectionImmich, 'url' | 'key'>, id: s
 
 /**
  * Plays a video of the server as a TV channel plays and shows (lib/collection-play.ts
- * playVideoLink): through Tor with the place's own Tor switch on (`tor`, Collection.immichTor) or
- * while the space sends everything through it, else straight. The player adds the API key only to
- * what it asks of the server (Playing.kt BySchemeDataSource).
+ * playVideoLink): only through Tor with the place's own Tor switch on (`tor`, Collection.immichTor)
+ * or while the space sends everything through it, so not at all in a build without Tor for it;
+ * else straight. The player adds the API key only to what it asks of the server (Playing.kt
+ * BySchemeDataSource).
  */
 export async function playImmichVideo(immich: Pick<CollectionImmich, 'url' | 'key'>, tor: boolean, asset: ImmichAsset, options: Omit<LiveOptions, 'tor'>): Promise<void> {
   const video = immichVideo(immich, asset.id);
   if (!video) throw new Error(t('This file could not be played.'));
-  await playVideoLink({ id: asset.id, name: asset.name, ...video }, { ...options, tor });
+  await playVideoLink({ id: asset.id, name: asset.name, ...video }, { ...options, tor: tor || throughTor() });
 }
 
 // ---- Sending what the camera took ----
@@ -132,12 +138,17 @@ export async function playImmichVideo(immich: Pick<CollectionImmich, 'url' | 'ke
 class NotWholeError extends Error {}
 
 // Sends `item` to the server, the way it may go: whole from memory through lib/net-http.ts, or,
-// larger than that takes, straight, read as it is sent. The status Immich answered.
+// larger than that takes, straight, read as it is sent. The status Immich answered. With the
+// place's own Tor switch on (`tor`), or while the space sends everything through Tor, a file goes
+// only through Tor, whether or not Tor is there now: whole, up to TOR_MOST, and never straight as
+// it is read, so a larger one does not go at all.
 async function sendItem(immich: CollectionImmich, tor: boolean, item: CollectionItem): Promise<number> {
   const size = item.file.size;
-  const viaTor = throughTorNow(tor);
-  if (viaTor && size > TOR_MOST && (tor || throughTor())) throw new ImmichTooLargeError('tor');
-  if (size <= (viaTor ? TOR_MOST : IN_MEMORY_MOST)) return sendWhole(immich, tor, item);
+  if (tor || throughTor()) {
+    if (size > TOR_MOST) throw new ImmichTooLargeError('tor');
+    return sendWhole(immich, tor, item);
+  }
+  if (size <= (throughTorNow(tor) ? TOR_MOST : IN_MEMORY_MOST)) return sendWhole(immich, tor, item);
   if (!CAN_STREAM) throw new ImmichTooLargeError('phone');
   if (size > STREAMED_MOST) throw new ImmichTooLargeError('most');
   return sendStreamed(immich, item);
@@ -180,8 +191,8 @@ async function sendStreamed(immich: CollectionImmich, item: CollectionItem): Pro
   }
 }
 
-/** How sending to a place's Immich server goes: whether it runs now, how many went this time, how many wait, why the last did not go (or ''), and when it last ran. */
-export type ImmichStatus = { running: boolean; sent: number; left: number; error: string; at: number };
+/** How sending to a place's Immich server goes: whether it runs now, how many went this time, how many wait, why the last did not go (or ''), when it last ran, and whether those left wait for Wi-Fi. */
+export type ImmichStatus = { running: boolean; sent: number; left: number; error: string; at: number; wifi?: boolean };
 
 const nameOf = ({ holder, space }: CollectionPlace) => `${holder}/${space}`;
 const statuses = new Map<string, ImmichStatus>();
@@ -216,17 +227,23 @@ const AGAIN_MS = [60_000, 5 * 60_000, 15 * 60_000, 30 * 60_000];
 const AFTER_CHANGE_MS = 3_000;
 const AFTER_OPEN_MS = 8_000;
 
-type Slot = { place: CollectionPlace; timer: ReturnType<typeof setTimeout> | null; running: boolean; again: boolean; stopped: boolean; tries: number };
+// `now`: the owner asked for what waits to go now (Send now), so the next run sends over any network.
+type Slot = { place: CollectionPlace; timer: ReturnType<typeof setTimeout> | null; running: boolean; again: boolean; stopped: boolean; tries: number; now: boolean };
 const slots = new Map<string, Slot>();
 
-/** Sends what waits for the place's Immich server `after` ms from now, while the place is open; one running now goes on once it ends. */
-export function scheduleImmichSend(place: CollectionPlace, after = AFTER_CHANGE_MS): void {
+/**
+ * Sends what waits for the place's Immich server `after` ms from now, while the place is open; one
+ * running now goes on once it ends. `now`: the owner asked for it (Send now), so it goes over any
+ * network, metered too.
+ */
+export function scheduleImmichSend(place: CollectionPlace, after = AFTER_CHANGE_MS, now = false): void {
   if (!collectionNative || !placeIsOpen(place)) return;
   const name = nameOf(place);
-  const slot: Slot = slots.get(name) ?? { place, timer: null, running: false, again: false, stopped: false, tries: 0 };
+  const slot: Slot = slots.get(name) ?? { place, timer: null, running: false, again: false, stopped: false, tries: 0, now: false };
   slots.set(name, slot);
   slot.place = place;
   slot.stopped = false;
+  if (now) slot.now = true;
   if (slot.running) {
     slot.again = true;
     return;
@@ -240,9 +257,11 @@ async function run(name: string, slot: Slot): Promise<void> {
   slot.timer = null;
   if (slots.get(name) !== slot || slot.stopped || !placeIsOpen(slot.place)) return;
   slot.running = true;
+  const now = slot.now;
+  slot.now = false;
   let retry = false;
   try {
-    retry = await sendWaiting(slot);
+    retry = await sendWaiting(slot, now);
   } catch {
     retry = true;
   }
@@ -259,10 +278,21 @@ async function run(name: string, slot: Slot): Promise<void> {
   } else slot.tries = 0;
 }
 
+// Whether the phone is on a network Android counts as metered now (mobile data, a hotspot): false
+// where it cannot tell.
+function onMetered(): boolean {
+  try {
+    return callAudio?.networkMetered?.() === true;
+  } catch {
+    return false;
+  }
+}
+
 // Sends the place's waiting files, the oldest first, one at a time: whether some are left to try
-// again later. One not whole on this phone is passed over for now; the first that could not go for
-// the server's sake (no network, the server down, the key refused) ends the run.
-async function sendWaiting(slot: Slot): Promise<boolean> {
+// again later. On a metered network none goes, unless the owner lets them or asked for it now
+// (`now`). One not whole on this phone is passed over for now; the first that could not go for the
+// server's sake (no network, the server down, the key refused) ends the run.
+async function sendWaiting(slot: Slot, now: boolean): Promise<boolean> {
   const { place } = slot;
   let sent = 0;
   // Why the last one that will not go did not (it left the list), and why one passed over was.
@@ -278,6 +308,10 @@ async function sendWaiting(slot: Slot): Promise<boolean> {
     if (!at || id === undefined) {
       if (at) tell(place, { running: false, sent, left: waiting.length, error: passed || dropped, at: Date.now() });
       return waiting.length > 0;
+    }
+    if (!now && c.immichMetered !== true && onMetered()) {
+      tell(place, { running: false, sent, left: waiting.length, error: passed || dropped, at: Date.now(), wifi: true });
+      return true;
     }
     tell(place, { running: true, sent, left: waiting.length, error: dropped, at: Date.now() });
     const item = c.items.find((i) => i.id === id);
@@ -334,6 +368,11 @@ export function immichOpened(): void {
 export function stopImmich(): void {
   for (const slot of [...slots.values()]) stopSlot(slot);
 }
+
+// The phone changed network (onto Wi-Fi, say): what waits goes soon.
+onNetworkChange(() => {
+  for (const place of openPlaces()) scheduleImmichSend(place);
+});
 
 watchCollections((place, event) => {
   if (event === 'closed') {

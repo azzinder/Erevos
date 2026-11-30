@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { immichWaiting, loadCollection, type CollectionItem, type CollectionPlace } from '../lock/collection-data';
+import { galleryWaiting, immichWaiting, loadCollection, openPlaces, placeIsOpen, watchCollections, type CollectionItem, type CollectionPlace } from '../lock/collection-data';
 import { onDropsTaken } from './camera-drops';
 import { CAN_SAVE_TO_GALLERY, copyToGallery } from './collection-gallery';
 import { scheduleImmichSend } from './collection-immich';
@@ -14,11 +14,18 @@ import { scheduleImmichSend } from './collection-immich';
 // (CollectionImmich `send`, lib/collection-immich.ts). Either way the Collection keeps it
 // encrypted as before. Nothing else of the Collection goes: not a file brought in from the phone,
 // nor one that came from a linked device.
+// Each waits in its place's list until it went (Collection.galleryWaiting, CollectionImmich
+// `waiting`), so none is lost when Erevos is closed, or stopped, while one is written or sent:
+// what still waits goes again once the space or hidden place opens. A copy for the gallery that
+// could not be written stays in the list, tried again then (galleryTrouble says why); one deleted
+// from the Collection before goes no more. Should Erevos stop right after a copy was written, before
+// the list says so, that one is written again: the gallery may then show it twice.
 
 /**
  * Sends copies of `items`, just taken into the place's Collection, where its settings say: to the
- * Immich server's list first, then to the gallery one at a time. Whether every copy asked for the
- * gallery went (lib/collection-gallery.ts galleryTrouble says why one did not).
+ * Immich server's list first, then to the gallery's, written there one at a time. Whether the
+ * gallery's copies of `items` were all written (lib/collection-gallery.ts galleryTrouble says why
+ * one was not; it waits, tried again later).
  */
 export async function cameraCopies(place: CollectionPlace, items: CollectionItem[]): Promise<boolean> {
   if (items.length === 0) return true;
@@ -28,18 +35,63 @@ export async function cameraCopies(place: CollectionPlace, items: CollectionItem
     scheduleImmichSend(place);
   }
   if (!c.cameraGallery || !CAN_SAVE_TO_GALLERY) return true;
-  let whole = true;
-  for (const item of items) {
-    try {
-      await copyToGallery(item);
-    } catch {
-      whole = false;
+  await galleryWaiting(place, items.map((i) => i.id));
+  await galleryCopies(place);
+  const left = new Set((await loadCollection(place)).galleryWaiting ?? []);
+  return !items.some((i) => left.has(i.id));
+}
+
+// The gallery's copies of each place are written one run at a time, so none is written twice.
+const runs = new Map<string, Promise<boolean>>();
+const nameOf = ({ holder, space }: CollectionPlace) => `${holder}/${space}`;
+
+/** Writes into the gallery the copies that wait in the place's list, the oldest first, while it is open: whether all went. */
+export function galleryCopies(place: CollectionPlace): Promise<boolean> {
+  const name = nameOf(place);
+  const run = (runs.get(name) ?? Promise.resolve(true)).catch(() => true).then(() => writeWaiting(place));
+  runs.set(name, run);
+  void run
+    .catch(() => false)
+    .then(() => {
+      if (runs.get(name) === run) runs.delete(name);
+    });
+  return run;
+}
+
+// One run: each waiting copy written, then taken off the list; one that could not be written is
+// passed over, and stays for the next run.
+async function writeWaiting(place: CollectionPlace): Promise<boolean> {
+  const failed = new Set<string>();
+  for (;;) {
+    if (!CAN_SAVE_TO_GALLERY || !placeIsOpen(place)) return failed.size === 0;
+    const c = await loadCollection(place);
+    if (!c.cameraGallery) return true;
+    const id = (c.galleryWaiting ?? []).find((w) => !failed.has(w));
+    if (id === undefined) return failed.size === 0;
+    const item = c.items.find((i) => i.id === id);
+    if (item) {
+      try {
+        await copyToGallery(item);
+      } catch {
+        failed.add(id);
+        continue;
+      }
     }
+    await galleryWaiting(place, [id], true);
   }
-  return whole;
+}
+
+/** The space opened: the gallery's copies still waiting in what is open are written soon. */
+export function galleryOpened(): void {
+  for (const place of openPlaces()) void galleryCopies(place).catch(() => undefined);
 }
 
 // What the camera took with Erevos locked, as it comes into the Collection.
 onDropsTaken((place, _came, items) => {
   void cameraCopies(place, items).catch(() => undefined);
+});
+
+// A hidden place opened: its copies still waiting are written.
+watchCollections((place, event) => {
+  if (event === 'opened') void galleryCopies(place).catch(() => undefined);
 });

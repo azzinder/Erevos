@@ -109,6 +109,7 @@ export default function CollectionSettingsScreen() {
           playTor: c.playTor === true,
           cameraGallery: c.cameraGallery === true,
           immichTor: c.immichTor === true,
+          immichMetered: c.immichMetered === true,
         });
       })
       .catch(() => {
@@ -220,7 +221,17 @@ export default function CollectionSettingsScreen() {
           ) : null}
         </Card>
       ) : null}
-      {place && !DESK ? <ImmichCard place={place} hidden={hidden === '1'} tor={options?.immichTor === true} torReady={options !== null} onTor={(on) => void turnTo('immichTor', on)} /> : null}
+      {place && !DESK ? (
+        <ImmichCard
+          place={place}
+          hidden={hidden === '1'}
+          tor={options?.immichTor === true}
+          torReady={options !== null}
+          onTor={(on) => void turnTo('immichTor', on)}
+          metered={options?.immichMetered === true}
+          onMetered={(on) => void turnTo('immichMetered', on)}
+        />
+      ) : null}
       {!DESK && CAN_TAKE_PHOTO && passwordLock && hidden !== '1' ? (
         <Card>
           <Switch
@@ -555,20 +566,39 @@ function ServerCard({ place, tor, torReady, onTor }: { place: CollectionPlace; t
   );
 }
 
-// How sending to the Immich server goes, in words: how many wait, and why the last did not go.
+// How sending to the Immich server goes, in words: how many wait, whether for Wi-Fi, and why the last did not go.
 function immichText(count: number, status: ImmichStatus | null): string {
   const parts: string[] = [];
   if (status?.running) parts.push(plural(count, 'Sending to Immich: {n} file left…', 'Sending to Immich: {n} files left…'));
   else parts.push(count > 0 ? plural(count, '{n} file waits to go to Immich.', '{n} files wait to go to Immich.') : t('Nothing waits to go to Immich.'));
+  if (!status?.running && status?.wifi && count > 0) parts.push(plural(count, 'It goes once the phone is on Wi-Fi.', 'They go once the phone is on Wi-Fi.'));
   if (status?.error) parts.push(t('It did not go: {error}', { error: status.error }));
   return parts.join(' ');
 }
 
 // The place's Immich server (lib/collection-immich.ts): whether the camera's photos and videos go
 // to it too, whether the Collection shows what is on it, each off until turned on (turned on with
-// no server yet, the form opens, and Connect turns it on); its address and API key, its own Tor
-// switch (`tor`, the place's Collection.immichTor), which the test follows too; and how sending goes.
-function ImmichCard({ place, hidden, tor, torReady, onTor }: { place: CollectionPlace; hidden: boolean; tor: boolean; torReady: boolean; onTor: (on: boolean) => void }) {
+// no server yet, the form opens, and Connect turns it on); whether what the camera took goes over
+// mobile data too (`metered`, the place's Collection.immichMetered), off until turned on, so it
+// waits for Wi-Fi; its address and API key, its own Tor switch (`tor`, the place's
+// Collection.immichTor), which the test follows too; and how sending goes.
+function ImmichCard({
+  place,
+  hidden,
+  tor,
+  torReady,
+  onTor,
+  metered,
+  onMetered,
+}: {
+  place: CollectionPlace;
+  hidden: boolean;
+  tor: boolean;
+  torReady: boolean;
+  onTor: (on: boolean) => void;
+  metered: boolean;
+  onMetered: (on: boolean) => void;
+}) {
   const colors = useColors();
   const [immich, setImmich] = useState<CollectionImmich | null | undefined>(undefined);
   const [status, setStatus] = useState<ImmichStatus | null>(() => immichStatus(place));
@@ -685,6 +715,18 @@ function ImmichCard({ place, hidden, tor, torReady, onTor }: { place: Collection
           onPress={() => void turn('send')}
         />
       ) : null}
+      {CAN_TAKE_PHOTO && immich?.send ? (
+        <Switch
+          title={t('Over mobile data too')}
+          text={t('Off, the camera’s photos and videos wait for Wi-Fi to go to Immich, as a video can use up much of a data plan; another phone’s hotspot counts as mobile data. Send now sends them at once.')}
+          on={metered}
+          disabled={!torReady || busy}
+          onPress={() => {
+            tap();
+            onMetered(!metered);
+          }}
+        />
+      ) : null}
       <Switch
         title={t('Show Immich in the Collection')}
         text={t('An Immich tab in the Collection shows the photos and videos on the server, newest first. They are fetched as they show and held in memory only, never kept on this phone.')}
@@ -705,7 +747,7 @@ function ImmichCard({ place, hidden, tor, torReady, onTor }: { place: Collection
             {immich.send ? ` · ${immichText(count, status)}` : ''}
           </Text>
           <Row wrap>
-            {immich.send && count > 0 ? <Button title={t('Send now')} kind="secondary" compact onPress={() => scheduleImmichSend(place, 0)} disabled={status?.running === true || busy} /> : null}
+            {immich.send && count > 0 ? <Button title={t('Send now')} kind="secondary" compact onPress={() => scheduleImmichSend(place, 0, true)} disabled={status?.running === true || busy} /> : null}
             <Button title={t('Change the server')} kind="secondary" compact onPress={() => openForm('change')} disabled={busy} />
             <Button title={t('Remove the server')} kind="secondary" compact onPress={() => void remove()} disabled={busy} />
           </Row>
