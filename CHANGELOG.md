@@ -44,6 +44,10 @@ and 0.1.15 never came out.
   the Collection's files in, as it does when the server lacks any of them, and the Collection no longer counts its copy
   there as whole. Until now Erevos took the missing folder for a server out of reach and left the files out still,
   trusting the copy it had checked before, so a phone restored from such a backup had them nowhere.
+- **The guide says that last seen can match** (#87): its times are exact, so when you go from a space to its hidden
+  chats, or to another space, the one you leave shows the very minute the other opened, and a contact you have in both
+  may tell by it that both are you. The guide now says so in every language, and that **Last seen** turned off in one of
+  the two keeps them apart.
 
 ### Under the hood
 

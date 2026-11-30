@@ -986,6 +986,7 @@ oba smjera: isključeno, niko ne vidi vaše, a ni vi ne vidite ničije; oni koji
 porukom. Postavlja se za cijeli prostor i njegove povezane uređaje, svaki prostor posebno. Svako mjesto skrivenih
 razgovora ima vlastiti prekidač, u detaljima razgovora tamo, i vlastito vrijeme: dok su otvoreni, samo oni se računaju
 kao otvoreni, a ne prostor.
+Ova vremena su tačna: kad pređete iz svog prostora u njegove skrivene razgovore, ili iz jednog prostora u drugi, onaj koji napuštate pokazuje baš minut u kojem se drugi otvorio, pa kontakt kojeg imate u oba po tome može znati da ste oba puta vi. Ako vam je to važno, isključite **Posljednji put viđen** u jednom od njih.
 
 S uključenim **Javi kad otvorim i zatvorim Erevos** (ispod **Posljednji put viđen**, uključeno dok ga ne isključiš), otvaranje Erevosa to
 odmah javlja i tvojim kontaktima, bez čekanja poruke: samo onima s kojima si razgovarao u zadnjih 30 dana i koji i sami

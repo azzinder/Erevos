@@ -212,6 +212,24 @@ test('the guide says plainly what is end-to-end encrypted, and that nothing is a
   }
 });
 
+// Last seen tells the exact time, as its owner chose: the guide says, in every language, that going
+// from a space to its hidden chats, or to another space, may show a contact in both the same
+// minute, and how to keep them apart.
+test('the guide says in every language that last seen is exact, and how a space and its hidden chats keep apart', () => {
+  const said: Record<string, string> = {
+    en: 'If that matters to you, turn **Last seen** off in one of the two.',
+    de: 'Ist dir das wichtig, schalte **Zuletzt online** in einem der beiden aus.',
+    el: 'Αν σε απασχολεί, κλείσε το **Τελευταία φορά ενεργός** στο ένα από τα δύο.',
+    es: 'Si te importa, desactiva **Última vez** en uno de los dos.',
+    fr: 'Si cela compte pour toi, désactive **Vu pour la dernière fois** dans l’un des deux.',
+    it: 'Se ti importa, disattiva **Ultimo accesso** in uno dei due.',
+    pt: 'Se isso importa para você, desative **Visto por último** em um dos dois.',
+    sh: 'Ako vam je to važno, isključite **Posljednji put viđen** u jednom od njih.',
+  };
+  assert.deepEqual(Object.keys(said).sort(), [...GUIDE_LANGS].sort());
+  for (const lang of GUIDE_LANGS) assert.ok(GUIDE_SOURCES[lang].includes(said[lang]), lang);
+});
+
 test('the guide is searched ignoring case and accents, titles first', () => {
   const hidden = searchGuide(el, 'ΚΡΥΦΕΣ');
   assert.equal(hidden[0].section.id, 'hidden');

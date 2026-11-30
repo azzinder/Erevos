@@ -1014,6 +1014,7 @@ ser que você tivesse desativado. Vale nos dois sentidos: desativado, ninguém v
 ninguém; quem o via o perde com a sua próxima mensagem. É definido para todo o espaço e seus dispositivos conectados,
 cada espaço separadamente. Cada lugar de conversas ocultas tem o seu próprio interruptor, nos detalhes de uma conversa
 de lá, e a sua própria hora: enquanto estão abertas, só elas contam como abertas, não o espaço.
+Esses horários são exatos: quando você passa do seu espaço para as conversas ocultas dele, ou de um espaço para outro, o que você deixa mostra exatamente o minuto em que o outro abriu, e um contato que você tem nos dois pode saber por isso que os dois são você. Se isso importa para você, desative **Visto por último** em um dos dois.
 
 Com **Avisar quando eu abrir e fechar o Erevos** ligado (em **Visto por último**, ligado a não ser que você desligue), abrir o Erevos
 também avisa seus contatos na hora, sem esperar uma mensagem: só aqueles com quem você conversou nos últimos 30 dias e

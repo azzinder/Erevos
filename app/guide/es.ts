@@ -1023,6 +1023,7 @@ desactivada, nadie ve la tuya, y tú tampoco ves la de nadie; quienes la veían 
 ajusta para todo el espacio y sus dispositivos vinculados, cada espacio por separado. Cada lugar de chats ocultos
 tiene su propio interruptor, en los detalles de un chat de allí, y su propia hora: mientras están abiertos, solo ellos
 cuentan como abiertos, no el espacio.
+Estas horas son exactas: cuando pasas de tu espacio a sus chats ocultos, o de un espacio a otro, el que dejas muestra justo el minuto en que se abrió el otro, así que un contacto que tienes en ambos puede saber por ello que los dos eres tú. Si te importa, desactiva **Última vez** en uno de los dos.
 
 Con **Avisar cuando abro y cierro Erevos** activado (bajo **Última vez**, activado salvo que lo apagues), al abrir Erevos tus
 contactos también lo saben al momento, sin esperar a un mensaje: solo aquellos con los que hablaste en los últimos 30

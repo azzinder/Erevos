@@ -1018,6 +1018,7 @@ Vale in entrambe le direzioni: disattivato, nessuno vede il tuo, e tu non vedi q
 perde con il tuo messaggio successivo. Si imposta per tutto lo spazio e i suoi dispositivi collegati, ogni spazio per
 conto suo. Ogni luogo di chat nascoste ha un interruttore proprio, nei dettagli di una chat di lì, e un’ora propria:
 finché sono aperte, solo loro contano come aperte, non lo spazio.
+Queste ore sono esatte: quando passi dal tuo spazio alle sue chat nascoste, o da uno spazio a un altro, quello che lasci mostra proprio il minuto in cui si è aperto l’altro, e un contatto che hai in entrambi può capire così che sei sempre tu. Se ti importa, disattiva **Ultimo accesso** in uno dei due.
 
 Con **Dire quando apro e chiudo Erevos** attivo (sotto **Ultimo accesso**, attivo a meno che tu non lo spenga), aprire Erevos lo
 dice subito anche ai tuoi contatti, senza aspettare un messaggio: solo quelli con cui hai parlato negli ultimi 30 giorni

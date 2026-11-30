@@ -1080,6 +1080,7 @@ personne ne voit la tienne, et tu ne vois celle de personne ; ceux qui la voyaie
 suivant. C’est réglé pour tout l’espace et ses appareils associés, chaque espace séparément. Chaque lieu de
 discussions masquées a son propre interrupteur, dans les détails d’une discussion de là-bas, et sa propre heure : tant
 qu’elles sont ouvertes, elles seules comptent comme ouvertes, pas l’espace.
+Ces heures sont exactes : quand tu passes de ton espace à ses discussions masquées, ou d’un espace à un autre, celui que tu quittes montre la minute même où l’autre s’est ouvert, et un contact que tu as dans les deux peut ainsi savoir que les deux sont toi. Si cela compte pour toi, désactive **Vu pour la dernière fois** dans l’un des deux.
 
 Avec **Dire quand j’ouvre et ferme Erevos** activé (sous **Vu pour la dernière fois**, activé sauf si tu l’éteins), ouvrir Erevos le dit
 aussitôt à tes contacts, sans attendre un message : seulement ceux avec qui tu as parlé ces 30 derniers jours et qui

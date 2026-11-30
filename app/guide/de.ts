@@ -1090,6 +1090,7 @@ siehst auch niemandes; wer sie sah, verliert sie mit deiner nächsten Nachricht.
 seine verknüpften Geräte eingestellt, jeder Bereich für sich. Jeder Ort mit versteckten Chats hat seinen eigenen
 Schalter, in den Details eines Chats dort, und seine eigene Zeit: Solange sie offen sind, zählen nur sie als offen,
 nicht der Bereich.
+Diese Zeiten sind genau: Wechselst du von deinem Bereich zu seinen versteckten Chats oder von einem Bereich in einen anderen, zeigt das eine genau die Minute, in der das andere öffnete, und ein Kontakt, den du in beiden hast, kann daran erkennen, dass beide du sind. Ist dir das wichtig, schalte **Zuletzt online** in einem der beiden aus.
 
 Mit **Sagen, wenn ich Erevos öffne und schließe** an (unter **Zuletzt online**, an, solange du es nicht ausschaltest) erfahren deine
 Kontakte beim Öffnen von Erevos sofort davon, ohne auf eine Nachricht zu warten: nur die, mit denen du in den letzten 30
