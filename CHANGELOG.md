@@ -82,6 +82,9 @@ and 0.1.15 never came out.
   straight right after **Play through Tor** was turned on, a radio or TV list be fetched straight right after **Through
   Tor**, the channels' logos still come after **Show channel logos** was turned off, and a photo taken out still keep
   where and when it was taken after **Photos leave with their place and time** was turned off.
+- `cargo audit` passes again (`.cargo/audit.toml`): RUSTSEC-2026-0620 (curve25519-dalek, a wrong result in its AVX-512
+  backend) is let through, as that backend is never built here: the core builds with stable Rust, and no build turns
+  on AVX-512.
 
 ## 3.2.0-rc.5 (2026-11-28)
 
