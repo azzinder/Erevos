@@ -14,8 +14,9 @@ and 0.1.15 never came out.
 
 - **The web app on an iPhone keeps clear of its top edge** (#85): Erevos added to an iPhone's home screen now starts
   below the status bar and the notch or Dynamic Island, as on a phone, so the buttons at the top, beside the search,
-  show and can be tapped; until now every screen began under them. The Collection, and a part turned off shown in
-  place of a chat, no longer leave the status bar's height empty twice above them.
+  show and can be tapped; until now every screen began under them. In a light look the strip behind the clock and the
+  battery is dark, as the iPhone writes them in white there. The Collection, a part turned off shown in place of a chat,
+  and the screens of a move to another edition no longer leave the status bar's height empty twice above them.
 
 ### Under the hood
 

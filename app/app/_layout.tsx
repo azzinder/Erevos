@@ -6,7 +6,7 @@ import { router, Stack, useGlobalSearchParams, useRootNavigationState, usePathna
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, Linking, Platform, View } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AlertHost } from '../components/alert-host';
 import { CallHost, watchCalls } from '../components/call-host';
@@ -749,6 +749,7 @@ export default function RootLayout() {
           <View style={{ flex: 1 }} onTouchStart={() => ownerTouched()}>
             <Shell lang={lang} phase={phase} error={error} lockState={lockState} onUnlock={unlocked} onRetry={retry} onMoveLater={moveLater} onSetup={(choice) => setupDone(choice).catch(fail)} />
           </View>
+          {Platform.OS === 'web' ? <WebStatusStrip /> : null}
         </ThemeProvider>
       </KeyboardProvider>
     </WebSafeArea>
@@ -762,6 +763,16 @@ export default function RootLayout() {
 // screen keeps clear of them as on a phone.
 function WebSafeArea({ children }: { children: ReactNode }) {
   return Platform.OS === 'web' ? <SafeAreaProvider>{children}</SafeAreaProvider> : <>{children}</>;
+}
+
+// An iPhone writes the web app's clock and battery in white, whatever the look (index.html asks for
+// a see-through status bar, black-translucent). In a light look their strip, above the screen's
+// edge, is dark, so they can be read (#85).
+function WebStatusStrip() {
+  const { scheme, colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  if (scheme !== 'light' || insets.top === 0) return null;
+  return <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: colors.text }} />;
 }
 
 function Shell({ lang, phase, error, lockState, onUnlock, onRetry, onMoveLater, onSetup }: {

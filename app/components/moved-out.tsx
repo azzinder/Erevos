@@ -5,7 +5,6 @@
 import Constants from 'expo-constants';
 import { useState } from 'react';
 import { Linking, ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ask } from '../lib/alert';
 import { cancelMove, declineMove, openEdition, takeMove, type FoundMove } from '../lib/edition-move';
@@ -34,10 +33,10 @@ function pageOf(edition: UpdateEdition): string {
 
 function Page({ children }: { children: React.ReactNode }) {
   const colors = useColors();
-  const insets = useSafeAreaInsets();
+  // The screen's backdrop already starts below the status bar (components/backdrop.tsx).
   return (
     <View style={{ flex: 1, backgroundColor: colors.ground }}>
-      <ScrollView contentContainerStyle={{ width: '100%', maxWidth: 760, alignSelf: 'center', padding: space.xl - 4, paddingTop: insets.top + space.xl, gap: space.md }}>
+      <ScrollView contentContainerStyle={{ width: '100%', maxWidth: 760, alignSelf: 'center', padding: space.xl - 4, paddingTop: space.xl, gap: space.md }}>
         <View style={{ alignItems: 'center', paddingVertical: space.md }}>
           <Logo size={72} />
         </View>
