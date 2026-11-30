@@ -3224,10 +3224,12 @@ los abre tras el bloqueo de Erevos: con contraseña, en cuanto la escribes.
   devuelve el propio del teléfono.
 - **Archivos .vcf:** **Importar de un archivo .vcf** en el menú de Contactos lee un archivo vCard que guardó otro
   teléfono u otra app (cualquiera de sus versiones, también la de los antiguos teléfonos griegos) y guarda los que aún
-  no están en el teléfono, con sus fotos y grupos, solo en este teléfono o en una cuenta. **Guardar como archivo .vcf**
-  ahí guarda los contactos que se muestran (todos, los favoritos, un grupo, o lo que encontró la búsqueda) como un
-  archivo, en una carpeta que elijas; en un contacto, guarda ese. El archivo está fuera de Erevos y sin sellar:
-  cualquiera que lo tenga puede leer los contactos.
+  no están entre tus contactos, con sus fotos: **Solo en Erevos**, elegido al principio, sellados en este espacio
+  (abajo), o, como elijas en **Guardado en**, en los contactos de Android, **Solo en este teléfono** o en una cuenta,
+  también con sus grupos, donde los ve cualquier app que pueda leer los contactos. **Guardar como archivo .vcf** ahí
+  guarda los contactos que se muestran (todos, los favoritos, un grupo, o lo que encontró la búsqueda) como un archivo,
+  en una carpeta que elijas; en un contacto, guarda ese. El archivo está fuera de Erevos y sin sellar: cualquiera que lo
+  tenga puede leer los contactos.
 - **Códigos QR:** **Código QR** en un contacto muestra su vCard como código QR, que la cámara de otro teléfono lee como
   un contacto que añadir: su nombre, números, emails, direcciones y nota, sin su foto (una nota larga o muchas
   direcciones se omiten para que quepa). Quien lo vea puede leerlo. **Leer el código QR de un contacto** en el menú lee

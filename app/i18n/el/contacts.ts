@@ -76,8 +76,8 @@ export const contacts: Record<string, string> = {
   'Give the contact a name, a number or an email.': 'Δώσε στην επαφή όνομα, αριθμό ή email.',
   'Kept in': 'Φυλάγεται',
   'On this phone only': 'Μόνο σε αυτό το τηλέφωνο',
-  "In Android's contacts, synced with {account}.": 'Στις επαφές του Android, συγχρονισμένη με το {account}.',
-  "In Android's contacts on this phone, synced nowhere.": 'Στις επαφές του Android σε αυτό το τηλέφωνο, χωρίς συγχρονισμό πουθενά.',
+  "In Android's contacts, synced with {account}: every app allowed to read contacts sees it.": "Στις επαφές του Android, συγχρονισμένη με το {account}: τη βλέπει κάθε εφαρμογή που έχει άδεια να διαβάζει τις επαφές.",
+  "In Android's contacts on this phone, synced nowhere: every app allowed to read contacts sees it.": "Στις επαφές του Android σε αυτό το τηλέφωνο, χωρίς συγχρονισμό πουθενά: τη βλέπει κάθε εφαρμογή που έχει άδεια να διαβάζει τις επαφές.",
 
   // Groups.
   'Groups': 'Ομάδες',
@@ -201,6 +201,12 @@ export const contacts: Record<string, string> = {
   'Only in Erevos': 'Μόνο στο Erevos',
   "Sealed in this space, and not in the phone's contacts: no other app sees it, nor any account the phone syncs with.":
     'Φυλάγεται κρυπτογραφημένη σε αυτόν τον χώρο, και όχι στις επαφές του τηλεφώνου: δεν τη βλέπει άλλη εφαρμογή, ούτε κάποιος λογαριασμός με τον οποίο συγχρονίζεται το τηλέφωνο.',
+  "Sealed in this space, and not in the phone's contacts: no other app sees them, nor any account the phone syncs with.":
+    "Φυλάγονται κρυπτογραφημένες σε αυτόν τον χώρο, και όχι στις επαφές του τηλεφώνου: δεν τις βλέπει άλλη εφαρμογή, ούτε κάποιος λογαριασμός με τον οποίο συγχρονίζεται το τηλέφωνο.",
+  "In Android's contacts on this phone, synced nowhere: every app allowed to read contacts sees them.":
+    "Στις επαφές του Android σε αυτό το τηλέφωνο, χωρίς συγχρονισμό πουθενά: τις βλέπει κάθε εφαρμογή που έχει άδεια να διαβάζει τις επαφές.",
+  "In Android's contacts, synced with {account}: every app allowed to read contacts sees them.":
+    "Στις επαφές του Android, συγχρονισμένες με το {account}: τις βλέπει κάθε εφαρμογή που έχει άδεια να διαβάζει τις επαφές.",
   'No contact is kept only in Erevos yet. Choose Only in Erevos when you make one.':
     'Καμία επαφή δεν φυλάγεται ακόμα μόνο στο Erevos. Διάλεξε «Μόνο στο Erevos» όταν φτιάχνεις μία.',
   'Erevos keeps {n} contacts of its own at most.': 'Το Erevos κρατά το πολύ {n} δικές του επαφές.',

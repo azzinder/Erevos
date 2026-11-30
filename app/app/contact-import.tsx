@@ -4,23 +4,27 @@
 
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
+import { Platform } from 'react-native';
 
 import { Button, Card, Chip, Field, Page, Row, Text } from '../components/ui';
-import { phoneCards, sealedCard } from '../lib/contact-book';
+import { phoneCards, sealedCard, sealedCards, type Card as ContactCard } from '../lib/contact-book';
 import { importVCards, MAX_VCF, pickVCards } from '../lib/contact-files';
 import { notKept } from '../lib/contacts';
 import { enterHiddenScreen, useOpenHiddenPlace } from '../lib/hidden-contacts';
 import { plural, t } from '../lib/i18n';
 import { TooLargeError } from '../lib/pick-file';
-import { importSealed, loadPlace, placeOf, type Place } from '../lib/sealed-contacts';
+import { importSealed, loadPlace, placeOf, spacePlace, type Place } from '../lib/sealed-contacts';
 import type { VCard } from '../lib/vcard';
-import { contactAccounts, type ContactAccount } from '../modules/erevos-contacts';
+import { MAX_SEALED } from '../lock/contacts-data';
+import { contactAccounts, contactsReady, type ContactAccount } from '../modules/erevos-contacts';
 
 // Contacts from a .vcf file (a vCard), as another phone or app saves them: read here, and those
-// not on the phone yet saved in Android's contacts, on this phone only or in an account. Among the
-// hidden chats' screens (`hidden`), those not among their own contacts yet are kept with them,
-// sealed, never in Android's contacts; the screen shows nothing once they close, and they stay
-// open while the file is picked (lib/picking.ts).
+// not among the space's contacts yet kept only in Erevos, sealed in the space (lib/sealed-contacts.ts),
+// as chosen at first, where no other app sees them; or, as the owner chooses, in Android's
+// contacts, on this phone only or in an account, where every app that may read contacts sees them.
+// Among the hidden chats' screens (`hidden`), those not among their own contacts yet are kept with
+// them, sealed, never in Android's contacts; the screen shows nothing once they close, and they
+// stay open while the file is picked (lib/picking.ts).
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -31,8 +35,20 @@ export default function ContactImport() {
   const hidden = params.hidden === '1';
   const hiddenOpen = useOpenHiddenPlace();
   const place = useMemo((): Place | null => (hidden && hiddenOpen ? placeOf(hiddenOpen) : null), [hidden, hiddenOpen]);
+  // The open space, where contacts kept only in Erevos are sealed; Android's contacts, where Erevos has them.
+  const space = useMemo((): Place | null => {
+    if (hidden) return null;
+    try {
+      return spacePlace();
+    } catch {
+      return null;
+    }
+  }, [hidden]);
+  const phoneHere = Platform.OS === 'android' && contactsReady() && !hidden;
   const [accounts, setAccounts] = useState<ContactAccount[]>([]);
   const [account, setAccount] = useState<ContactAccount | null>(null);
+  // Only in Erevos, chosen at first: no other app sees them unless the owner chooses otherwise.
+  const [sealed, setSealed] = useState(() => space !== null);
   const [read, setRead] = useState<Read | null>(null);
   const [done, setDone] = useState<number | null>(null);
   const [result, setResult] = useState<{ saved: number; failed: number } | null>(null);
@@ -41,21 +57,31 @@ export default function ContactImport() {
   useEffect(() => (hidden ? enterHiddenScreen() : undefined), [hidden]);
 
   useEffect(() => {
-    if (hidden) return;
+    if (!phoneHere) return;
     contactAccounts()
       .then(setAccounts)
       .catch(() => undefined);
-  }, [hidden]);
+  }, [phoneHere]);
 
   // What a file read for hidden chats was is forgotten once they close.
   useEffect(() => {
     if (hidden && !hiddenOpen) setRead(null);
   }, [hidden, hiddenOpen]);
 
-  async function kept() {
-    if (!hidden) return phoneCards();
-    if (!place) throw new Error(t('The hidden chats are closed.'));
-    return (await loadPlace(place)).contacts.map(sealedCard);
+  // The contacts kept already, which a file's are compared with: the hidden chats' own, or the
+  // space's as its screen shows them, the phone's and those kept only in Erevos, wherever these go.
+  async function kept(): Promise<ContactCard[]> {
+    if (hidden) {
+      if (!place) throw new Error(t('The hidden chats are closed.'));
+      return (await loadPlace(place)).contacts.map(sealedCard);
+    }
+    const [phone, own] = await Promise.all([phoneHere ? phoneCards() : [], space ? sealedCards(space) : []]);
+    return [...phone, ...own];
+  }
+
+  function keepIn(a: ContactAccount | null) {
+    setSealed(false);
+    setAccount(a);
   }
 
   async function choose() {
@@ -81,8 +107,12 @@ export default function ContactImport() {
     setDone(0);
     try {
       if (hidden && !place) throw new Error(t('The hidden chats are closed.'));
-      setResult(place ? await importSealed(place, read.fresh, setDone) : await importVCards(read.fresh, account, setDone));
+      const into = hidden ? place : sealed ? space : null;
+      const outcome = into ? await importSealed(into, read.fresh, setDone) : await importVCards(read.fresh, account, setDone);
+      setResult(outcome);
       setRead(null);
+      // Those past the most Erevos keeps of its own were left out: it says so.
+      if (into && outcome.failed > 0 && (await loadPlace(into)).contacts.length >= MAX_SEALED) setNote(t('Erevos keeps {n} contacts of its own at most.', { n: MAX_SEALED }));
     } catch (error) {
       setNote(errorText(error));
     } finally {
@@ -120,14 +150,24 @@ export default function ContactImport() {
           ) : null}
           {read.fresh.length > 0 ? (
             <>
-              {!hidden && accounts.length > 0 ? (
+              {!hidden ? (
                 <Field label={t('Kept in')}>
                   <Row wrap>
-                    <Chip label={t('On this phone only')} selected={account === null} onPress={() => setAccount(null)} />
-                    {accounts.map((a) => (
-                      <Chip key={`${a.type}\n${a.name}`} label={a.name} selected={account?.type === a.type && account.name === a.name} onPress={() => setAccount(a)} />
-                    ))}
+                    {space ? <Chip label={t('Only in Erevos')} selected={sealed} onPress={() => setSealed(true)} /> : null}
+                    {phoneHere ? <Chip label={t('On this phone only')} selected={!sealed && account === null} onPress={() => keepIn(null)} /> : null}
+                    {phoneHere
+                      ? accounts.map((a) => (
+                          <Chip key={`${a.type}\n${a.name}`} label={a.name} selected={!sealed && account?.type === a.type && account.name === a.name} onPress={() => keepIn(a)} />
+                        ))
+                      : null}
                   </Row>
+                  <Text variant="caption" tone="faint">
+                    {sealed
+                      ? t("Sealed in this space, and not in the phone's contacts: no other app sees them, nor any account the phone syncs with.")
+                      : account
+                        ? t("In Android's contacts, synced with {account}: every app allowed to read contacts sees them.", { account: account.name })
+                        : t("In Android's contacts on this phone, synced nowhere: every app allowed to read contacts sees them.")}
+                  </Text>
                 </Field>
               ) : null}
               <Text variant="caption" tone="muted">

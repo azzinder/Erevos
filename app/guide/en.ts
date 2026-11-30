@@ -2982,11 +2982,13 @@ password, once you type it.
   shows it when they call.
 - **Ringtone:** on a contact, **Choose ringtone** opens Android's own picker, with the phone's sounds and those you
   added; the phone rings with it when that contact calls. **Default ringtone** there gives back the phone's own.
-- **.vcf files:** **Import from a .vcf file** in the menu of Contacts reads a vCard file that another phone or app
-  saved (any of its versions, old Greek phones' too) and saves those not on the phone yet, with their photos and
-  groups, on this phone only or in an account. **Save as a .vcf file** there saves the contacts shown (all of them,
-  the favourites, a group, or what the search found) as one file, in a folder you choose; on a contact, it saves
-  that one. The file is outside Erevos and not sealed: anyone who has it can read the contacts.
+- **.vcf files:** **Import from a .vcf file** in the menu of Contacts reads a vCard file that another phone or app saved
+  (any of its versions, old Greek phones' too) and keeps those not among your contacts yet, with their photos: **Only in
+  Erevos**, chosen at first, sealed in this space (below), or, as you choose under **Kept in**, in Android's contacts,
+  **On this phone only** or in an account, with their groups too, where every app allowed to read contacts sees them.
+  **Save as a .vcf file** there saves the contacts shown (all of them, the favourites, a group, or what the search
+  found) as one file, in a folder you choose; on a contact, it saves that one. The file is outside Erevos and not
+  sealed: anyone who has it can read the contacts.
 - **QR codes:** **QR code** on a contact shows its vCard as a QR code, which another phone's camera reads as a
   contact to add: its name, numbers, emails, addresses and note, without its photo (a long note or many addresses
   are left out to fit). Whoever sees it can read it. **Read a contact's QR code** in the menu reads one from a photo

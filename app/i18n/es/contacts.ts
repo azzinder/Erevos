@@ -76,8 +76,8 @@ export const contacts: Record<string, string> = {
   'Give the contact a name, a number or an email.': 'Ponle al contacto un nombre, un número o un correo.',
   'Kept in': 'Guardado en',
   'On this phone only': 'Solo en este teléfono',
-  "In Android's contacts, synced with {account}.": 'En los contactos de Android, sincronizado con {account}.',
-  "In Android's contacts on this phone, synced nowhere.": 'En los contactos de Android de este teléfono, sin sincronizar con nada.',
+  "In Android's contacts, synced with {account}: every app allowed to read contacts sees it.": "En los contactos de Android, sincronizado con {account}: lo ve cualquier app que pueda leer los contactos.",
+  "In Android's contacts on this phone, synced nowhere: every app allowed to read contacts sees it.": "En los contactos de Android de este teléfono, sin sincronizar con nada: lo ve cualquier app que pueda leer los contactos.",
 
   // Groups.
   'Groups': 'Grupos',
@@ -201,6 +201,12 @@ export const contacts: Record<string, string> = {
   'Only in Erevos': 'Solo en Erevos',
   "Sealed in this space, and not in the phone's contacts: no other app sees it, nor any account the phone syncs with.":
     'Sellado en este espacio, y no en los contactos del teléfono: no lo ve ninguna otra app, ni ninguna cuenta con la que se sincronice el teléfono.',
+  "Sealed in this space, and not in the phone's contacts: no other app sees them, nor any account the phone syncs with.":
+    "Sellados en este espacio, y no en los contactos del teléfono: no los ve ninguna otra app, ni ninguna cuenta con la que se sincronice el teléfono.",
+  "In Android's contacts on this phone, synced nowhere: every app allowed to read contacts sees them.":
+    "En los contactos de Android de este teléfono, sin sincronizar con nada: los ve cualquier app que pueda leer los contactos.",
+  "In Android's contacts, synced with {account}: every app allowed to read contacts sees them.":
+    "En los contactos de Android, sincronizados con {account}: los ve cualquier app que pueda leer los contactos.",
   'No contact is kept only in Erevos yet. Choose Only in Erevos when you make one.':
     'Aún no hay ningún contacto guardado solo en Erevos. Elige «Solo en Erevos» al crear uno.',
   'Erevos keeps {n} contacts of its own at most.': 'Erevos guarda como máximo {n} contactos propios.',

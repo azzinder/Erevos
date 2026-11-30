@@ -76,8 +76,8 @@ export const contacts: Record<string, string> = {
   'Give the contact a name, a number or an email.': 'Gib dem Kontakt einen Namen, eine Nummer oder eine E-Mail-Adresse.',
   'Kept in': 'Gespeichert in',
   'On this phone only': 'Nur auf diesem Telefon',
-  "In Android's contacts, synced with {account}.": 'In den Kontakten von Android, synchronisiert mit {account}.',
-  "In Android's contacts on this phone, synced nowhere.": 'In den Kontakten von Android auf diesem Telefon, nirgendwohin synchronisiert.',
+  "In Android's contacts, synced with {account}: every app allowed to read contacts sees it.": "In den Kontakten von Android, synchronisiert mit {account}: Jede App, die Kontakte lesen darf, sieht ihn.",
+  "In Android's contacts on this phone, synced nowhere: every app allowed to read contacts sees it.": "In den Kontakten von Android auf diesem Telefon, nirgendwohin synchronisiert: Jede App, die Kontakte lesen darf, sieht ihn.",
 
   // Groups.
   'Groups': 'Gruppen',
@@ -201,6 +201,12 @@ export const contacts: Record<string, string> = {
   'Only in Erevos': 'Nur in Erevos',
   "Sealed in this space, and not in the phone's contacts: no other app sees it, nor any account the phone syncs with.":
     'Versiegelt in diesem Bereich und nicht in den Kontakten des Telefons: Keine andere App sieht ihn, und auch kein Konto, mit dem das Telefon synchronisiert.',
+  "Sealed in this space, and not in the phone's contacts: no other app sees them, nor any account the phone syncs with.":
+    "Versiegelt in diesem Bereich und nicht in den Kontakten des Telefons: Keine andere App sieht sie, und auch kein Konto, mit dem das Telefon synchronisiert.",
+  "In Android's contacts on this phone, synced nowhere: every app allowed to read contacts sees them.":
+    "In den Kontakten von Android auf diesem Telefon, nirgendwohin synchronisiert: Jede App, die Kontakte lesen darf, sieht sie.",
+  "In Android's contacts, synced with {account}: every app allowed to read contacts sees them.":
+    "In den Kontakten von Android, synchronisiert mit {account}: Jede App, die Kontakte lesen darf, sieht sie.",
   'No contact is kept only in Erevos yet. Choose Only in Erevos when you make one.':
     'Noch kein Kontakt ist nur in Erevos gespeichert. Wähle „Nur in Erevos“, wenn du einen erstellst.',
   'Erevos keeps {n} contacts of its own at most.': 'Erevos speichert höchstens {n} eigene Kontakte.',

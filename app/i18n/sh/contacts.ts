@@ -77,8 +77,8 @@ export const contacts: Record<string, string> = {
   'Give the contact a name, a number or an email.': 'Dajte kontaktu ime, broj ili e-mail adresu.',
   'Kept in': 'Sačuvano u',
   'On this phone only': 'Samo na ovom telefonu',
-  "In Android's contacts, synced with {account}.": 'U Androidovim kontaktima, usklađeno s računom {account}.',
-  "In Android's contacts on this phone, synced nowhere.": 'U Androidovim kontaktima na ovom telefonu, bez usklađivanja.',
+  "In Android's contacts, synced with {account}: every app allowed to read contacts sees it.": "U Androidovim kontaktima, usklađeno s računom {account}: vidi ga svaka aplikacija kojoj je dopušteno čitati kontakte.",
+  "In Android's contacts on this phone, synced nowhere: every app allowed to read contacts sees it.": "U Androidovim kontaktima na ovom telefonu, bez usklađivanja: vidi ga svaka aplikacija kojoj je dopušteno čitati kontakte.",
 
   // Groups.
   'Groups': 'Grupe',
@@ -211,6 +211,12 @@ export const contacts: Record<string, string> = {
   'Only in Erevos': 'Samo u Erevosu',
   "Sealed in this space, and not in the phone's contacts: no other app sees it, nor any account the phone syncs with.":
     'Zapečaćen u ovom prostoru, a ne u kontaktima telefona: ne vidi ga nijedna druga aplikacija ni ijedan račun s kojim se telefon usklađuje.',
+  "Sealed in this space, and not in the phone's contacts: no other app sees them, nor any account the phone syncs with.":
+    "Zapečaćeni u ovom prostoru, a ne u kontaktima telefona: ne vidi ih nijedna druga aplikacija ni ijedan račun s kojim se telefon usklađuje.",
+  "In Android's contacts on this phone, synced nowhere: every app allowed to read contacts sees them.":
+    "U Androidovim kontaktima na ovom telefonu, bez usklađivanja: vidi ih svaka aplikacija kojoj je dopušteno čitati kontakte.",
+  "In Android's contacts, synced with {account}: every app allowed to read contacts sees them.":
+    "U Androidovim kontaktima, usklađeni s računom {account}: vidi ih svaka aplikacija kojoj je dopušteno čitati kontakte.",
   'No contact is kept only in Erevos yet. Choose Only in Erevos when you make one.':
     'Još nijedan kontakt nije sačuvan samo u Erevosu. Izaberite „Samo u Erevosu“ kad pravite kontakt.',
   'Erevos keeps {n} contacts of its own at most.': 'Erevos može sačuvati najviše ovoliko vlastitih kontakata: {n}.',

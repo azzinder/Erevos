@@ -3383,10 +3383,12 @@ derrière le verrou d’Erevos : avec un mot de passe, une fois que tu l’as ta
   redonne celle du téléphone.
 - **Fichiers .vcf :** **Importer depuis un fichier .vcf** dans le menu de Contacts lit un fichier vCard qu’un autre
   téléphone ou une autre app a enregistré (dans n’importe laquelle de ses versions, même celle des vieux téléphones
-  grecs) et enregistre ceux qui ne sont pas encore sur le téléphone, avec leurs photos et leurs groupes, sur ce
-  téléphone seulement ou dans un compte. **Enregistrer en fichier .vcf**, là, enregistre les contacts affichés (tous,
-  les favoris, un groupe, ou ce que la recherche a trouvé) en un seul fichier, dans un dossier que tu choisis ; sur un
-  contact, il enregistre celui-là. Le fichier est hors d’Erevos et non scellé : quiconque l’a peut lire les contacts.
+  grecs) et garde ceux qui ne sont pas encore parmi tes contacts, avec leurs photos : **Seulement dans Erevos**, choisi
+  au début, scellés dans cet espace (plus bas), ou, comme tu le choisis sous **Enregistré dans**, dans les contacts
+  d’Android, **Seulement sur ce téléphone** ou dans un compte, avec aussi leurs groupes, où toute app autorisée à lire
+  les contacts les voit. **Enregistrer en fichier .vcf**, là, enregistre les contacts affichés (tous, les favoris, un
+  groupe, ou ce que la recherche a trouvé) en un seul fichier, dans un dossier que tu choisis ; sur un contact, il
+  enregistre celui-là. Le fichier est hors d’Erevos et non scellé : quiconque l’a peut lire les contacts.
 - **Codes QR :** **Code QR** sur un contact montre sa vCard sous forme de code QR, que l’appareil photo d’un autre
   téléphone lit comme un contact à ajouter : son nom, ses numéros, e-mails, adresses et sa note, sans sa photo (une
   longue note ou beaucoup d’adresses sont laissées de côté pour tenir). Quiconque le voit peut le lire. **Lire le code

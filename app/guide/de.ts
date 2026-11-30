@@ -3412,11 +3412,13 @@ Sperre von Erevos öffnet: mit Passwort, sobald du es eingibst.
   Telefons und denen, die du hinzugefügt hast; das Telefon klingelt damit, wenn dieser Kontakt anruft.
   **Standard-Klingelton** dort gibt den des Telefons zurück.
 - **.vcf-Dateien:** **Aus einer .vcf-Datei importieren** im Menü der Kontakte liest eine vCard-Datei, die ein anderes
-  Telefon oder eine andere App gespeichert hat (jede ihrer Versionen, auch die alter griechischer Telefone), und
-  speichert die, die noch nicht auf dem Telefon sind, mit ihren Fotos und Gruppen, nur auf diesem Telefon oder in einem
-  Konto. **Als .vcf-Datei speichern** dort speichert die angezeigten Kontakte (alle, die Favoriten, eine Gruppe oder
-  was die Suche fand) als eine Datei, in einem Ordner, den du wählst; bei einem Kontakt speichert es diesen einen. Die
-  Datei ist außerhalb von Erevos und nicht versiegelt: Jeder, der sie hat, kann die Kontakte lesen.
+  Telefon oder eine andere App gespeichert hat (jede ihrer Versionen, auch die alter griechischer Telefone), und behält
+  die, die noch nicht unter deinen Kontakten sind, mit ihren Fotos: **Nur in Erevos**, anfangs gewählt, versiegelt in
+  diesem Bereich (unten), oder, wie du unter **Gespeichert in** wählst, in den Kontakten von Android, **Nur auf diesem
+  Telefon** oder in einem Konto, auch mit ihren Gruppen, wo jede App sie sieht, die Kontakte lesen darf. **Als
+  .vcf-Datei speichern** dort speichert die angezeigten Kontakte (alle, die Favoriten, eine Gruppe oder was die Suche
+  fand) als eine Datei, in einem Ordner, den du wählst; bei einem Kontakt speichert es diesen einen. Die Datei ist
+  außerhalb von Erevos und nicht versiegelt: Jeder, der sie hat, kann die Kontakte lesen.
 - **QR-Codes:** **QR-Code** bei einem Kontakt zeigt seine vCard als QR-Code, den die Kamera eines anderen Telefons als
   hinzuzufügenden Kontakt liest: seinen Namen, Nummern, E-Mail-Adressen, Adressen und Notiz, ohne sein Foto (eine lange
   Notiz oder viele Adressen werden weggelassen, damit er passt). Wer ihn sieht, kann ihn lesen.

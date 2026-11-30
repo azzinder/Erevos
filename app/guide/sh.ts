@@ -3069,11 +3069,13 @@ upišete.
 - **Melodija zvona:** na kontaktu, **Izaberi melodiju** otvara Androidov vlastiti birač, sa zvukovima telefona i
   onima koje ste dodali; telefon zvoni njome kad taj kontakt zove. **Zadana melodija zvona** tamo vraća vlastitu
   melodiju telefona.
-- **.vcf datoteke:** **Uvezi iz .vcf datoteke** u meniju ekrana Kontakti čita vCard datoteku koju je sačuvao neki
-  drugi telefon ili aplikacija (bilo koju njenu verziju, i one sa starih grčkih telefona) i čuva one kojih još nema na
-  telefonu, s njihovim fotografijama i grupama, samo na ovom telefonu ili na nalogu. **Sačuvaj kao .vcf datoteku**
-  tamo čuva prikazane kontakte (sve, favorite, grupu ili ono što je pretraga pronašla) kao jednu datoteku, u folderu
-  koji izaberete; na kontaktu čuva samo taj jedan. Datoteka je izvan Erevosa i nije zapečaćena: svako ko je ima može
+- **.vcf datoteke:** **Uvezi iz .vcf datoteke** u meniju ekrana Kontakti čita vCard datoteku koju je sačuvao neki drugi
+  telefon ili aplikacija (bilo koju njenu verziju, i one sa starih grčkih telefona) i čuva one kojih još nema među vašim
+  kontaktima, s njihovim fotografijama: **Samo u Erevosu**, izabrano na početku, zapečaćene u ovom prostoru (niže), ili,
+  kako izaberete pod **Sačuvano u**, u Androidovim kontaktima, **Samo na ovom telefonu** ili na nalogu, i s njihovim
+  grupama, gdje ih vidi svaka aplikacija kojoj je dopušteno čitati kontakte. **Sačuvaj kao .vcf datoteku** tamo čuva
+  prikazane kontakte (sve, favorite, grupu ili ono što je pretraga pronašla) kao jednu datoteku, u folderu koji
+  izaberete; na kontaktu čuva samo taj jedan. Datoteka je izvan Erevosa i nije zapečaćena: svako ko je ima može
   pročitati kontakte.
 - **QR kodovi:** **QR kod** na kontaktu prikazuje njegov vCard kao QR kod, koji kamera drugog telefona čita kao
   kontakt za dodavanje: njegovo ime, brojeve, e-mail adrese, adrese i bilješku, bez fotografije (duga bilješka ili

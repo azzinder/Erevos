@@ -275,8 +275,8 @@ export default function ContactEdit() {
             {sealed
               ? t("Sealed in this space, and not in the phone's contacts: no other app sees it, nor any account the phone syncs with.")
               : account
-                ? t("In Android's contacts, synced with {account}.", { account: account.name })
-                : t("In Android's contacts on this phone, synced nowhere.")}
+                ? t("In Android's contacts, synced with {account}: every app allowed to read contacts sees it.", { account: account.name })
+                : t("In Android's contacts on this phone, synced nowhere: every app allowed to read contacts sees it.")}
           </Text>
         </Field>
       ) : null}

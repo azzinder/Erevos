@@ -7,6 +7,8 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { callNumber, EMPTY_FIELDS, type Fields } from '../lib/contacts';
@@ -20,6 +22,7 @@ import { setCurrentSpace } from '../lock/keys';
 import { blobs, files } from './files-memory';
 import { store } from './secure-memory';
 import { useWasmCore } from './wasm-core';
+import { ROOT } from './words';
 
 useWasmCore();
 // Argon2id at a small cost, so the many unlocks here run quick; its full cost has its own check.
@@ -109,6 +112,36 @@ t("a file's contacts imported into hidden chats are kept with them only, in one 
   assert.deepEqual(await loadPhoto(contacts[1].photo!), new Uint8Array([1, 2, 3]));
   assert.equal(contacts[2].photo, null);
   assert.equal((await loadPlace(spacePlace())).contacts.length, 0, 'none of them in the space');
+});
+
+t("a file's contacts imported only in Erevos are sealed in the space, nowhere else, and unreadable where kept", async () => {
+  setCurrentSpace(0, randomBytes(32));
+  const hidden = placeOf(hiddenPlace(randomBytes(32)));
+  const read = [
+    { ...person('Marianthi', '6971111111'), photo: new Uint8Array([7]) },
+    { ...person('Petros'), photo: null },
+  ];
+  assert.deepEqual(await importSealed(spacePlace(), read, () => undefined), { saved: 2, failed: 0 });
+  const { contacts } = await loadPlace(spacePlace());
+  assert.deepEqual(contacts.map((c) => c.given), ['Marianthi', 'Petros']);
+  assert.deepEqual(await loadPhoto(contacts[0].photo!), new Uint8Array([7]));
+  assert.equal((await loadPlace(hidden)).contacts.length, 0, 'none of them in the hidden chats');
+  for (const text of files.values()) assert.ok(!text.includes('Marianthi') && !text.includes('6971111111'));
+});
+
+test("the import keeps a file's contacts only in Erevos as it starts, and each other choice says every app sees them", () => {
+  const screen = readFileSync(join(ROOT, 'app/contact-import.tsx'), 'utf8');
+  assert.match(screen, /const \[sealed, setSealed\] = useState\(\(\) => space !== null\);/);
+  assert.match(screen, /const into = hidden \? place : sealed \? space : null;\s*const outcome = into \? await importSealed\(into, read\.fresh, setDone\) : await importVCards\(read\.fresh, account, setDone\);/);
+  // Those past the most kept only in Erevos are said to be left out.
+  assert.match(screen, /if \(into && outcome\.failed > 0 && \(await loadPlace\(into\)\)\.contacts\.length >= MAX_SEALED\) setNote\(t\('Erevos keeps \{n\} contacts of its own at most\.', \{ n: MAX_SEALED \}\)\);/);
+  assert.match(screen, /\{space \? <Chip label=\{t\('Only in Erevos'\)\} selected=\{sealed\} onPress=\{\(\) => setSealed\(true\)\} \/> : null\}/);
+  assert.match(screen, /t\("Sealed in this space, and not in the phone's contacts: no other app sees them, nor any account the phone syncs with\."\)/);
+  assert.equal(screen.match(/every app allowed to read contacts sees them\./g)?.length, 2);
+  // Compared with all the space's contacts, the phone's and those only in Erevos, wherever they go.
+  assert.match(screen, /const \[phone, own\] = await Promise\.all\(\[phoneHere \? phoneCards\(\) : \[\], space \? sealedCards\(space\) : \[\]\]\);\s*return \[\.\.\.phone, \.\.\.own\];/);
+  // A new contact's choice says so too.
+  assert.equal(readFileSync(join(ROOT, 'app/contact-edit.tsx'), 'utf8').match(/every app allowed to read contacts sees it\./g)?.length, 2);
 });
 
 t('a photo is sealed in its own file, and goes with its contact', async () => {

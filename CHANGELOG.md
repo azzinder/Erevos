@@ -86,6 +86,15 @@ and 0.1.15 never came out.
 - **The Collection shows what is on Immich** (#93): with **Show Immich in the Collection** on, an **Immich** tab after
   **Files** lists the server's photos and videos, newest first, as Immich keeps them; a tap opens a photo, or plays a
   video. They are fetched as they show, through Tor as above, and held in memory only, never written to the phone.
+- **A .vcf file's contacts can stay only in Erevos** (#94): **Import from a .vcf file** in the menu of Contacts now
+  keeps a file's contacts **Only in Erevos** as it starts, sealed in this space with their photos, where no other app
+  sees them, nor any account the phone syncs with. Until now it always saved them in Android's own contacts, on this
+  phone or in an account the phone syncs with, where every app allowed to read contacts sees them, the phone's own
+  Phone and Contacts apps too, and an account takes them to its server: **On this phone only** meant Android's
+  contacts on this phone, not Erevos alone. Both are still there under **Kept in**, now always shown, and each choice
+  says who sees them; so does a new contact's. A file's contacts already among yours, on the phone or only in Erevos,
+  are left out, wherever the others go. Contacts imported before stay where they went: **Keep only in Erevos** on one
+  moves it in.
 
 ### Under the hood
 

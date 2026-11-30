@@ -3231,12 +3231,13 @@ blocco di Erevos: con una password, appena l’hai inserita.
 - **Suoneria:** su un contatto, **Scegli la suoneria** apre il selettore di Android stesso, con i suoni del telefono e
   quelli che hai aggiunto; il telefono squilla con quella quando chiama quel contatto. **Suoneria predefinita** lì
   ridà quella del telefono.
-- **File .vcf:** **Importa da un file .vcf** nel menu di Contatti legge un file vCard salvato da un altro telefono o
-  da un’altra app (qualsiasi sua versione, anche quella dei vecchi telefoni greci) e salva quelli non ancora sul
-  telefono, con le loro foto e i loro gruppi, solo su questo telefono o in un account. **Salva come file .vcf** lì salva
-  i contatti mostrati (tutti, i preferiti, un gruppo, o quello che ha trovato la ricerca) come un unico file, in una
-  cartella che scegli; su un contatto, salva quello. Il file è fuori da Erevos e non è sigillato: chiunque lo abbia può
-  leggere i contatti.
+- **File .vcf:** **Importa da un file .vcf** nel menu di Contatti legge un file vCard salvato da un altro telefono o da
+  un’altra app (qualsiasi sua versione, anche quella dei vecchi telefoni greci) e tiene quelli non ancora tra i tuoi
+  contatti, con le loro foto: **Solo in Erevos**, scelto all’inizio, sigillati in questo spazio (più sotto), oppure,
+  come scegli in **Salvato in**, nei contatti di Android, **Solo su questo telefono** o in un account, anche con i loro
+  gruppi, dove li vede ogni app che può leggere i contatti. **Salva come file .vcf** lì salva i contatti mostrati
+  (tutti, i preferiti, un gruppo, o quello che ha trovato la ricerca) come un unico file, in una cartella che scegli; su
+  un contatto, salva quello. Il file è fuori da Erevos e non è sigillato: chiunque lo abbia può leggere i contatti.
 - **Codici QR:** **Codice QR** su un contatto mostra la sua vCard come codice QR, che la fotocamera di un altro
   telefono legge come contatto da aggiungere: il suo nome, i numeri, le email, gli indirizzi e la nota, senza la foto
   (una nota lunga o molti indirizzi vengono esclusi per farlo stare). Chiunque lo veda può leggerlo. **Leggi il codice

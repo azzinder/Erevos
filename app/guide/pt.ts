@@ -3197,11 +3197,13 @@ Erevos: com uma senha, depois de você digitá-la.
 - **Toque:** num contato, **Escolher toque** abre o seletor do próprio Android, com os sons do celular e os que você
   adicionou; o celular toca com ele quando esse contato liga. **Toque padrão** ali devolve o do próprio celular.
 - **Arquivos .vcf:** **Importar de um arquivo .vcf** no menu de Contatos lê um arquivo vCard que outro celular ou app
-  salvou (qualquer versão dele, também a de celulares gregos antigos) e salva os que ainda não estão no celular, com
-  as fotos e os grupos deles, só neste celular ou numa conta. **Salvar como arquivo .vcf** ali salva os contatos
-  mostrados (todos, os favoritos, um grupo, ou o que a busca encontrou) num único arquivo, numa pasta que você
-  escolhe; num contato, salva só esse. O arquivo fica fora do Erevos e sem selo: qualquer pessoa que o tenha pode ler
-  os contatos.
+  salvou (qualquer versão dele, também a de celulares gregos antigos) e guarda os que ainda não estão entre os seus
+  contatos, com as fotos deles: **Só no Erevos**, escolhido no início, selados neste espaço (abaixo), ou, como você
+  escolher em **Salvo em**, nos contatos do Android, **Só neste celular** ou numa conta, também com os grupos deles,
+  onde qualquer app com permissão para ler os contatos os vê. **Salvar como arquivo .vcf** ali salva os contatos
+  mostrados (todos, os favoritos, um grupo, ou o que a busca encontrou) num único arquivo, numa pasta que você escolhe;
+  num contato, salva só esse. O arquivo fica fora do Erevos e sem selo: qualquer pessoa que o tenha pode ler os
+  contatos.
 - **Códigos QR:** **Código QR** num contato mostra o vCard dele como código QR, que a câmera de outro celular lê como
   um contato a adicionar: o nome, os números, os e-mails, os endereços e a nota dele, sem a foto (uma nota longa ou
   muitos endereços ficam de fora para caber). Quem o vê pode lê-lo. **Ler o código QR de um contato** no menu lê um a
