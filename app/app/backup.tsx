@@ -929,6 +929,12 @@ export default function Backups() {
   function progress(making: boolean, made: BackupTold) {
     shownPercent.current = -1;
     return (done: number, all: number) => {
+      // Once the last of a restore's is back, its chats, contacts and settings go back
+      // (lock/backup.ts restoreBackup), how far not known.
+      if (!making && done >= all) {
+        made.making({ step: t("Putting back chats, contacts and settings…"), percent: null, restoring: true });
+        return;
+      }
       const percent = Math.floor((done * 100) / Math.max(1, all));
       if (percent === shownPercent.current) return;
       shownPercent.current = percent;

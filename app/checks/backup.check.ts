@@ -419,6 +419,9 @@ t('a backup being restored shows how far it is, under Restore a backup and in a 
   const screen = readFileSync(join(import.meta.dirname, '..', 'app', 'backup.tsx'), 'utf8');
   assert.match(screen, /const restoring = beginBackupMaking\(\);\s*restoring\.making\(\s*names\.length\s*\?\s*\{ step: t\("Putting back photos, files and voice messages…"\), percent: 0, restoring: true \}\s*:\s*\{ step: t\("Putting back chats, contacts and settings…"\), percent: null, restoring: true \},\s*\);\s*try \{/);
   assert.match(screen, /await restoreBackup\(\s*backup,\s*source\?\.read \?\? null,\s*progress\(false, restoring\),/);
+  // Once the last of its photos, files and voice messages is back, it says the chats, contacts and
+  // settings go back, not those at 100%.
+  assert.match(screen, /return \(done: number, all: number\) => \{\s*(\/\/[^\n]*\s*)*if \(!making && done >= all\) \{\s*made\.making\(\{ step: t\("Putting back chats, contacts and settings…"\), percent: null, restoring: true \}\);\s*return;\s*\}/);
   assert.match(screen, /\} finally \{\s*restoring\.making\(null\);\s*setBusy\(false\);\s*release\(\);\s*\}/);
   // At the end of the card of Restore a backup, under whichever list it was chosen from.
   assert.match(screen, /\{making\?\.restoring \? \(\s*<MakingBar making=\{making\} hint=\{t\("Keep Erevos open until it is done: then it opens again as the backup has it\."\)\} \/>\s*\) : null\}\s*<\/Card>\s*<SectionTitle title=\{t\("A lost phone"\)\} \/>/);
