@@ -751,6 +751,39 @@ t('a backup asks the server before it leaves the chunks out; a move brings every
   assert.equal((await checkedCollectionSkips()).size, 0);
 });
 
+// A folder the server says is not there is no server out of reach (lib/collection-webdav.ts
+// listedWhole): as after its owner deleted it there, or the folder above it, the backup is then the
+// only copy of the files, so it takes them all. Until now it left them out still, trusting copies
+// that were gone, and a phone restored from it had them nowhere.
+t('a backup takes the Collection in once its folder on the server is gone, as after its owner deleted it there', async () => {
+  const dav = davServer();
+  const p = place();
+  setCurrentSpace(0, p.key);
+  await connectCollectionServer(p, ROOT, 'me', 'app-pass');
+  await addToCollection(p, bytesSource(randomBytes(2500 * 1024)), film);
+  await addToCollection(p, bytesSource(randomBytes(4000)), { ...photo, name: 'b.jpg' });
+  await copyToServer(p);
+  const all = new Set(localChunks().keys());
+  assert.deepEqual(await checkedCollectionSkips(), all);
+  // Its folder deleted there, with all it held: nothing is left out, and its copies count as whole no more.
+  const { folder } = (await loadCollection(p)).server!;
+  for (const name of [...dav.there.keys()]) if (name.startsWith(`${folder}/`)) dav.there.delete(name);
+  dav.asked.length = 0;
+  assert.equal((await checkedCollectionSkips()).size, 0);
+  assert.deepEqual(dav.asked, [`PROPFIND ${folder}/`]);
+  assert.equal((await loadCollection(p)).server?.whole, undefined);
+  assert.equal((await backupSkips([p])).size, 0);
+  assert.deepEqual(await openCollectionsLeftOut(), { byChoice: false, onServer: false });
+  // The next copy makes the folder again and sends it all there: then it is left out again.
+  assert.equal((await copyToServer(p)).error, '');
+  assert.deepEqual(await checkedCollectionSkips(), all);
+  // A server out of reach still leaves them out, as before.
+  dav.setDown(true);
+  assert.deepEqual(await checkedCollectionSkips(), all);
+  dav.setDown(false);
+  setCurrentSpace(null);
+});
+
 t('backups by hand and automatic ones ask the server first, and a move to another edition brings everything but what the server has whole now', async () => {
   const read = (file: string) => readFileSync(join(import.meta.dirname, '..', file), 'utf8');
   assert.match(read('lib/edition-move.ts'), /const skip = await checkedCollectionSkips\(\{ move: true \}\);/);

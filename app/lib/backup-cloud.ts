@@ -215,6 +215,10 @@ export class Unreached extends CloudError {}
  *  same name minutes later, it says the same, so a backup sends that piece under another name. */
 export class Locked extends CloudError {}
 
+/** The server says the folder asked for is not there (404, or 409 as some say of one whose parent
+ *  is not there): as after it, or a folder above it, was deleted on the server. */
+export class Missing extends CloudError {}
+
 /** The folder's address as Erevos uses it: https, ending in /. Throws CloudError with why not. */
 export function cloudFolder(address: string): string {
   // Without what follows ? or #, which a folder's address has no use for.
@@ -700,7 +704,7 @@ async function listing(server: CloudServer): Promise<string> {
     server.tor === true,
   );
   const said = cloudStatusText(answer.status);
-  if (said) throw new CloudError(said);
+  if (said) throw answer.status === 404 || answer.status === 409 ? new Missing(said) : new CloudError(said);
   return utf8Decode(answer.bytes);
 }
 

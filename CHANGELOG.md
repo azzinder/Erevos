@@ -39,6 +39,11 @@ and 0.1.15 never came out.
   the backup screen does, so it can be followed with Erevos in the background; it goes when the backup ends. One that
   ends within a few seconds, as most automatic ones do, shows none, and one made by hand stops showing as its space
   closes, as its screen does.
+- **A backup takes the Collection in once its copy on the server is gone** (#90): when the Collection's folder on its
+  WebDAV server is not there any more, as after it, or a folder above it, was deleted on the server, a backup now takes
+  the Collection's files in, as it does when the server lacks any of them, and the Collection no longer counts its copy
+  there as whole. Until now Erevos took the missing folder for a server out of reach and left the files out still,
+  trusting the copy it had checked before, so a phone restored from such a backup had them nowhere.
 
 ### Under the hood
 

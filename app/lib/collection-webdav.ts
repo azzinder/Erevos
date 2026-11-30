@@ -29,7 +29,7 @@ import {
 
 import { openChunk } from './attachments';
 import { CAN_CLOUD_BACKUP } from './backup-place';
-import { askServer, cloudFolder, CloudError, cloudStatusText, listFolder, type CloudAnswer, type CloudServer } from './backup-cloud';
+import { askServer, cloudFolder, CloudError, cloudStatusText, listFolder, Missing, type CloudAnswer, type CloudServer } from './backup-cloud';
 import { fromHex, randomBytes, toHex } from './crypto';
 import { plural } from './i18n';
 
@@ -231,6 +231,8 @@ const LIST_WITHIN_MS = 60_000;
 
 // Whether the folder of the Collection's server, listed now, has every chunk the catalogue names,
 // of its size where the server says sizes: null when it cannot be listed, within LIST_WITHIN_MS.
+// A folder the server says is not there has none of them, as after it, or the folder above it, was
+// deleted there: not to be taken for a server out of reach, whose copies may well be whole.
 async function listedWhole(collection: Collection): Promise<boolean | null> {
   const server = collection.server;
   if (!server || !CAN_CLOUD_BACKUP) return null;
@@ -251,8 +253,8 @@ async function listedWhole(collection: Collection): Promise<boolean | null> {
       if (listed === undefined || (listed > 0 && listed !== size)) return false;
     }
     return true;
-  } catch {
-    return null;
+  } catch (error) {
+    return error instanceof Missing ? false : null;
   } finally {
     if (timer) clearTimeout(timer);
   }
@@ -263,8 +265,10 @@ async function listedWhole(collection: Collection): Promise<boolean | null> {
  * with their servers first: the chunks of one its owner keeps out of backups, and of one whose
  * copies on its server count as whole, only while the server's folder, listed now, still has every
  * chunk it names. A folder listed without some, as after another phone with the same Collection
- * deleted there what it does not have, leaves out nothing of that place, and its copies count as
- * whole no more (forgetServerWhole); one that cannot be listed leaves its chunks out as before.
+ * deleted there what it does not have, or that the server says is not there at all, as after its
+ * owner deleted it, or a folder above it, there, leaves out nothing of that place, and its copies
+ * count as whole no more (forgetServerWhole); one that cannot be listed, the server out of reach
+ * or not answering in time, leaves its chunks out as before.
  *
  * A move to another edition on this phone (`move`, lib/edition-move.ts) brings everything here: a
  * Collection kept out of backups goes into it whole, and one on a server is left out only once its
