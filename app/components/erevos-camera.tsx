@@ -45,6 +45,10 @@ const chosen: { quality: Quality; silent: boolean; grid: boolean; timer: 0 | 3 |
 const QUALITIES: Quality[] = ['720p', '1080p', '2160p'];
 const QUALITY_NAMES: Record<Quality, string> = { '720p': 'HD', '1080p': 'Full HD', '2160p': '4K' };
 
+// How long Close, or Back, waits for what was just taken to be kept before it closes the camera all
+// the same, milliseconds: a photo takes a few seconds at most, even at night.
+const CLOSE_WAIT_MS = 15_000;
+
 // What went wrong, in the owner's language: never the camera's own English words.
 function cameraTrouble(trouble: CameraTrouble): string {
   switch (trouble) {
@@ -207,18 +211,33 @@ export function ErevosCamera({
   // is kept, not before. Closed at once, it let go of the camera in the middle of a photo whose
   // shutter was already heard, and the photo was lost unseen: with Erevos locked, the password then
   // opened a Collection without it, and it never came. Should it not be kept, the camera stays
-  // open and says why. Leaving Erevos still closes it at once (above).
+  // open and says why. Leaving Erevos still closes it at once (above), and so does a wait of
+  // CLOSE_WAIT_MS: a photo the camera never gives back must not hold it open, and what is still
+  // being kept then goes on being kept with the camera closed, as a long video may be.
   const failed = useRef(false);
+  const closingSince = useRef(0);
   function close() {
     if (recording) return;
     stopCounting();
-    if (busy) setClosing(true);
-    else onClose();
+    if (!busy) {
+      onClose();
+      return;
+    }
+    if (!closing) closingSince.current = Date.now();
+    setClosing(true);
   }
   useEffect(() => {
-    if (!closing || busy) return;
-    setClosing(false);
-    if (!failed.current) onClose();
+    if (!closing) return;
+    if (!busy) {
+      setClosing(false);
+      if (!failed.current) onClose();
+      return;
+    }
+    const late = setTimeout(() => {
+      setClosing(false);
+      onClose();
+    }, Math.max(0, closingSince.current + CLOSE_WAIT_MS - Date.now()));
+    return () => clearTimeout(late);
   }, [closing, busy, onClose]);
 
   useEffect(() => {

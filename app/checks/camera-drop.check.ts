@@ -256,16 +256,20 @@ test('who listens is told each time the locked camera kept one more, once its no
   assert.deepEqual((await loadCollection(first)).items.map((item) => item.file.name).sort(), ['one.jpg', 'three.jpg', 'two.jpg']);
 });
 
-test('Close, or Back, right after a photo or video closes the camera once it is kept, not before, and leaves it open should it not be kept', () => {
+test('Close, or Back, right after a photo or video closes the camera once it is kept, not before, and leaves it open should it not be kept, but waits 15 seconds at most', () => {
   const camera = read('../components/erevos-camera.tsx');
-  // Both go through close(): while what was taken is still being taken or kept, it waits.
-  assert.match(camera, /function close\(\) \{\s*if \(recording\) return;\s*stopCounting\(\);\s*if \(busy\) setClosing\(true\);\s*else onClose\(\);\s*\}/);
-  assert.match(camera, /if \(!closing \|\| busy\) return;\s*setClosing\(false\);\s*if \(!failed\.current\) onClose\(\);\s*\}, \[closing, busy, onClose\]\);/);
+  // Both go through close(): while what was taken is still being taken or kept, it waits, from the
+  // first press on: pressed again, Back does not make it wait longer.
+  assert.match(camera, /function close\(\) \{\s*if \(recording\) return;\s*stopCounting\(\);\s*if \(!busy\) \{\s*onClose\(\);\s*return;\s*\}\s*if \(!closing\) closingSince\.current = Date\.now\(\);\s*setClosing\(true\);\s*\}/);
+  assert.match(camera, /if \(!closing\) return;\s*if \(!busy\) \{\s*setClosing\(false\);\s*if \(!failed\.current\) onClose\(\);\s*return;\s*\}/);
+  // Never for good: a photo the camera never gives back closes it all the same after 15 seconds.
+  assert.match(camera, /^const CLOSE_WAIT_MS = 15_000;$/m);
+  assert.match(camera, /const late = setTimeout\(\(\) => \{\s*setClosing\(false\);\s*onClose\(\);\s*\}, Math\.max\(0, closingSince\.current \+ CLOSE_WAIT_MS - Date\.now\(\)\)\);\s*return \(\) => clearTimeout\(late\);\s*\}, \[closing, busy, onClose\]\);/);
   assert.match(camera, /onRequestClose=\{close\}/);
   assert.match(camera, /<Pressable onPress=\{close\} disabled=\{recording \|\| closing\} accessibilityRole="button" accessibilityLabel=\{t\('Close'\)\}/);
   // Nothing else closes it at once but leaving Erevos.
   assert.ok(!/onPress=\{onClose\}|onRequestClose=\{\(\) =>/.test(camera));
-  assert.equal(camera.match(/onClose\(\);/g)?.length, 3);
+  assert.equal(camera.match(/onClose\(\);/g)?.length, 4);
   // Busy from the shutter until what it took is kept, or failed: a failure keeps it open, and says why.
   const shoot = camera.slice(camera.indexOf('async function shoot()'), camera.indexOf('async function film()'));
   assert.match(shoot, /setBusy\(true\);\s*setNote\(''\);\s*failed\.current = false;[\s\S]*takePhoto\(silent\)[\s\S]*\} catch \(error\) \{\s*failed\.current = true;\s*setNote\([\s\S]*setBusy\(false\);\s*\}\s*$/);

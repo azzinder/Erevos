@@ -62,8 +62,9 @@ and 0.1.15 never came out.
   video now waits until it is kept, saying so, and only then closes the camera. Until now it closed at once and let go
   of the camera in the middle of the photo, whose shutter was already heard: the photo was lost unseen, and with Erevos
   locked the password then opened a Collection without it, for good. Should it not be kept, the camera now stays open
-  and says why. A photo or video the locked camera was still keeping as the password was given now comes into the open
-  Collection as soon as it is kept, instead of only at a later opening.
+  and says why. After 15 seconds it closes all the same, and what is still being kept goes on being kept. A photo or
+  video the locked camera was still keeping as the password was given now comes into the open Collection as soon as it
+  is kept, instead of only at a later opening.
 - **A banner says when only texts go, and when everything goes again** (#89): when the server cannot be reached for
   20 seconds and texts still go another way, by Nostr, the phones nearby, LoRa or SMS, a banner under the **Ways** line
   on home now says **Only texts go now**, and by which ways, as photos, files and voice messages wait for the server;
