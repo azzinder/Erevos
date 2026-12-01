@@ -8,6 +8,29 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
+## 3.2.0-rc.7 (2026-12-01)
+
+The seventh release candidate of Erevos Lite: Erevos 3.0.0-rc.7 for Erevos's own chats and calls, with what is below.
+
+### For you
+
+- What Erevos 3.0.0-rc.7 brought: **chats moved into hidden chats heal themselves too**: a chat moved from the space
+  into its hidden chats now also starts a new encrypted conversation by itself, with the space's key, after a restore
+  or when its contact's messages stop opening; the messages already in it stay, and its safety number stays the same.
+  And **a long chat's details open at once**.
+- **Ways say in a word whether messages go, and what to do first**: on top of **Ways**, and after the **Ways** line on
+  home, **Sending**, **Connecting…**, **Waiting** or **No connection**; **What to do first** says what keeps them,
+  with a button to where it is done, and the card of the phones nearby names your contacts near now.
+- **Home says whether the phone is ready to receive**: on Android, a line above the chats says whether calls and
+  messages come even with Erevos Lite closed; when something they need is missing, it says what, and **Fix** opens
+  **Permissions**.
+- **Backups say first whether you have one**: a card at the top of **Backups** says when the last confirmed automatic
+  backup was made and where, and why the last one failed, if it did; **Restore test** asks for the password as a
+  restore would and opens the newest backup from each place, changing nothing. And **a restore says first what comes
+  back**: three short lists before **Replace everything**.
+- **A small Why? where you choose**: on **Tor**, under a chat's **Safety number**, on **Backups** and on
+  **Permissions**, **Why?** opens the guide's own answer for that part.
+
 ## 3.0.0-rc.7 (2026-12-01)
 
 ### For you

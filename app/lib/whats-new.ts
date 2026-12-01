@@ -30,6 +30,13 @@ export const NEXT: Changes = {
 
 export const VERSIONS: WhatsNew[] = [
   {
+    version: '3.2.0-rc.7',
+    forYou: [
+      mark("**Release candidate 7**: Erevos Lite with what Erevos 3.0.0-rc.7 brought to its chats: chats moved into hidden chats that start anew by themselves, a long chat's details that open at once, Ways that say in a word whether messages go and what to do first, a line on home that says whether the phone is ready to receive with Erevos closed, a card on Backups with the last confirmed backup and a restore test, three lists before a restore that say what comes back, and a small Why? with the guide's own answer."),
+    ],
+    underTheHood: [],
+  },
+  {
     version: '3.0.0-rc.7',
     forYou: [
       mark("**A small Why? where you choose**: on **Tor**, under a chat's **Safety number**, on **Backups** and on **Permissions**, **Why?** opens the guide's own answer for that part, with a button to read the rest. See [Through Tor](#tor)."),
