@@ -630,7 +630,7 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [supports-hyperlinks](https://github.com/jamestalmage/supports-hyperlinks) | 2.3.0 | MIT |
 | [supports-preserve-symlinks-flag](https://github.com/inspect-js/node-supports-preserve-symlinks-flag) | 1.0.0 | MIT |
 | [terminal-link](https://github.com/sindresorhus/terminal-link) | 2.1.1 | MIT |
-| [terser](https://github.com/terser/terser) | 5.51.2 | BSD-2-Clause |
+| [terser](https://github.com/terser/terser) | 5.51.4 | BSD-2-Clause |
 | [throat](https://github.com/ForbesLindesay/throat) | 5.0.0 | MIT |
 | [tinyglobby](https://github.com/SuperchupuDev/tinyglobby) | 0.2.17 | MIT |
 | [to-regex-range](https://github.com/micromatch/to-regex-range) | 5.0.1 | MIT |
@@ -663,7 +663,7 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [which](https://github.com/isaacs/node-which) | 2.0.2 | ISC |
 | [which-typed-array](https://github.com/inspect-js/which-typed-array) | 1.1.24 | MIT |
 | [wrap-ansi](https://github.com/chalk/wrap-ansi) | 7.0.0 | MIT |
-| [ws](https://github.com/websockets/ws) | 7.5.13 | MIT |
+| [ws](https://github.com/websockets/ws) | 7.5.14 | MIT |
 | [ws](https://github.com/websockets/ws) | 8.23.1 | MIT |
 | [xcode](https://github.com/apache/cordova-node-xcode) | 4.0.0 | Apache-2.0 |
 | [xml2js](https://github.com/Leonidas-from-XIV/node-xml2js) | 0.6.0 | MIT |

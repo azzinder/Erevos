@@ -2958,7 +2958,7 @@ terminal-link 2.1.1
   Source: https://github.com/sindresorhus/terminal-link
   Text: license [45]
 
-terser 5.51.2
+terser 5.51.4
   Licence: BSD-2-Clause
   Source: https://github.com/terser/terser
   Text: LICENSE [221]
@@ -3123,7 +3123,7 @@ wrap-ansi 7.0.0
   Source: https://github.com/chalk/wrap-ansi
   Text: license [44]
 
-ws 7.5.13
+ws 7.5.14
   Licence: MIT
   Source: https://github.com/websockets/ws
   Text: LICENSE [244]
