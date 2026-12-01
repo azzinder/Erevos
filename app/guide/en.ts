@@ -1483,7 +1483,11 @@ call goes over the phone company's network and is not encrypted{~, as a plain SM
   battery saver is on, and when Do Not Disturb is on while Erevos calls are not let through it. On Huawei, Honor,
   Xiaomi, OPPO, realme, OnePlus, vivo, Samsung and ASUS phones it also says where the maker's own setting is, which
   Erevos cannot read: tap **I did it** once it is set. After each new version, and the first time, it opens by itself
-  when calls or messages need something. In the web app it shows what the browser allows, see [On an iPhone](#iphone).
+  when calls or messages need something.
+  On home, a line above the chats says whether the phone is ready to receive with Erevos closed: when one of those for
+  calls and messages is missing, it says which, and **Fix** opens **Permissions**; with **Only while Erevos shows**, it
+  says so, and a tap opens that setting.
+  In the web app it shows what the browser allows, see [On an iPhone](#iphone).
 - **One call at a time.** A call goes on while you move between screens of the space. It ends when the space closes,
   and a call in hidden chats when they close, which they do not do during a call. Swiping Erevos away from
   the recent apps ends a call too.

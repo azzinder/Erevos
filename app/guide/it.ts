@@ -1613,7 +1613,11 @@ computer non ce l’hanno.
   quando Non disturbare è attivo e non lascia passare le chiamate di Erevos. Sui telefoni Huawei, Honor, Xiaomi, OPPO,
   realme, OnePlus, vivo, Samsung e ASUS dice anche dov’è l’impostazione del produttore, che Erevos non può leggere:
   tocca **Fatto** quando è impostata. Dopo ogni nuova versione, e la prima volta, si apre da sola quando chiamate o
-  messaggi hanno bisogno di qualcosa. Nella web app mostra che cosa permette il browser, vedi [Su iPhone](#iphone).
+  messaggi hanno bisogno di qualcosa.
+  Nella schermata principale, una riga sopra le chat dice se il telefono è pronto a ricevere anche con Erevos chiuso:
+  quando manca qualcosa di ciò che serve a chiamate e messaggi, dice cosa, e **Correggi** apre **Autorizzazioni**; con
+  **Solo mentre Erevos è visibile**, lo dice, e un tocco apre quell’impostazione.
+  Nella web app mostra che cosa permette il browser, vedi [Su iPhone](#iphone).
 - **Una chiamata alla volta.** Una chiamata continua mentre passi da una schermata all’altra dello spazio. Finisce
   quando lo spazio si chiude, e una chiamata nelle chat nascoste quando queste si chiudono, cosa che non fanno durante
   una chiamata. Anche togliere Erevos dalle

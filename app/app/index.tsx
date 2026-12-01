@@ -17,6 +17,7 @@ import { gradientStyle } from '../components/glass';
 import { BellIcon, ChevronIcon, GearIcon, MoreIcon, PencilIcon, PinIcon, PlusIcon, SearchIcon } from '../components/icons';
 import { LaterPicker } from '../components/later-picker';
 import { KeyboardPaddedView } from '../components/keyboard';
+import { ReceiveReadyLine } from '../components/receive-ready';
 import { usePublicFeed } from '../components/public-feed';
 import { CollectionSign, LockSign, PersonSign, PhoneSign, ShortcutTile } from '../components/shortcut-tile';
 import { ListSection, Services, type Service } from '../components/services';
@@ -168,6 +169,8 @@ function Home() {
   const collectionOn = modules.has('collection');
   // Whether any module that brings messages is on: with none (the Phone alone), there is no list.
   const messagesOn = erevosOn || modules.has('sms') || modules.has('nostr') || modules.has('matrix') || modules.has('xmpp');
+  // Whether a module on receives while Erevos is in the background (lib/modules.ts): the SMS and the Phone come by Android.
+  const receivesAway = erevosOn || modules.has('nostr') || modules.has('matrix') || modules.has('xmpp');
   const [rows, setRows] = useState<InboxRow[] | null>(null);
   // As last read while this space is open, so that back from the password screen the line shows
   // what holds from its first drawing, never "No relay yet" while the chats are still read.
@@ -940,6 +943,9 @@ function Home() {
           {folders.trash ? <Chip label={t('Trash · {n}', { n: folders.trash })} onPress={() => router.push('/sms-folder?folder=trash')} /> : null}
         </Row>
       ) : null}
+      {/* Whether this phone is ready to receive with Erevos closed (components/receive-ready.tsx), where a module on receives in
+          the background, above the chats: the first home, with none yet, names what is missing itself. */}
+      {receivesAway && listed.length > 0 && !query.trim() && !archiveOn && (show === 'all' || show === 'erevos') ? <ReceiveReadyLine served={!erevosOn || relay === 'ready'} /> : null}
       {/* A new Erevos, then Chat with myself, stay first, whatever comes in, but for one network alone and a search. */}
       {release && !query.trim() && !archiveOn && (show === 'all' || show === 'erevos') ? <ReleaseRow release={release} /> : null}
       {erevosOn && notes !== null && !query.trim() && !archiveOn && (show === 'all' || show === 'erevos') ? <MyselfRow notes={notes} /> : null}

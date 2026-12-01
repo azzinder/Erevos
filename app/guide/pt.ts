@@ -1597,7 +1597,11 @@ SMS comum não é}. As conversas ocultas e os computadores não têm isso.
   perturbe está ativado sem deixar passar as chamadas do Erevos. Em celulares Huawei, Honor, Xiaomi, OPPO, realme,
   OnePlus, vivo, Samsung e ASUS, também diz onde fica a configuração própria do fabricante, que o Erevos não consegue
   ler: toque em **Já fiz** quando estiver configurada. Depois de cada versão nova, e na primeira vez, abre sozinho
-  quando chamadas ou mensagens precisam de algo. No app web mostra o que o navegador permite, veja
+  quando chamadas ou mensagens precisam de algo.
+  Na tela inicial, uma linha acima das conversas diz se o celular está pronto para receber mesmo com o Erevos fechado:
+  quando falta algo de que chamadas e mensagens precisam, diz o quê, e **Corrigir** abre **Permissões**; com **Só com o
+  Erevos na tela**, diz isso, e um toque abre essa configuração.
+  No app web mostra o que o navegador permite, veja
   [Num iPhone](#iphone).
 - **Uma chamada de cada vez.** Uma chamada continua enquanto você passa entre as telas do espaço. Ela termina quando o
   espaço fecha, e uma chamada nas conversas ocultas quando elas fecham, o que elas não fazem durante uma chamada.

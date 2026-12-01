@@ -1546,7 +1546,11 @@ Skriveni razgovori i računari to nemaju.
   ili na vibraciji, kad je uključena ušteda baterije i kad je uključeno Ne ometaj, a Erevos pozivi nisu propušteni
   kroz njega. Na Huawei, Honor, Xiaomi, OPPO, realme, OnePlus, vivo, Samsung i ASUS telefonima kaže i gdje je vlastita
   postavka proizvođača, koju Erevos ne može pročitati: dodirnite **Gotovo** kad je postavljena. Nakon svake nove
-  verzije, i prvi put, otvara se sama kad pozivima ili porukama nešto treba. U web-aplikaciji prikazuje ono što
+  verzije, i prvi put, otvara se sama kad pozivima ili porukama nešto treba.
+  Na početnom ekranu, red iznad razgovora kaže da li je telefon spreman za primanje i kad je Erevos zatvoren: kad
+  nedostaje nešto što pozivima i porukama treba, kaže šta, a **Popravi** otvara **Dozvole**; uz **Samo dok je Erevos na
+  ekranu** kaže to, a dodir otvara tu postavku.
+  U web-aplikaciji prikazuje ono što
   preglednik dozvoljava, pogledajte [Na iPhoneu](#iphone).
 - **Jedan poziv istovremeno.** Poziv traje dok se krećete između ekrana prostora. Završava se kad se prostor zatvori,
   a poziv u skrivenim razgovorima kad se oni zatvore, što se tokom poziva ne dešava. Prevlačenje Erevosa iz nedavnih

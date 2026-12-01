@@ -1722,7 +1722,11 @@ Versteckte Chats und Computer haben das nicht.
   durchgelassen werden. Auf Telefonen von Huawei, Honor, Xiaomi, OPPO, realme, OnePlus, vivo, Samsung und ASUS sagt es
   auch, wo die eigene Einstellung des Herstellers ist, die Erevos nicht lesen kann: Tippe auf **Erledigt**, sobald sie
   gesetzt ist. Nach jeder neuen Version, und beim ersten Mal, öffnet es sich von selbst, wenn Anrufe oder Nachrichten
-  etwas brauchen. In der Web-App zeigt es, was der Browser erlaubt, siehe [Auf einem iPhone](#iphone).
+  etwas brauchen.
+  Auf der Startseite sagt eine Zeile über den Chats, ob das Telefon bereit ist, auch bei geschlossenem Erevos zu
+  empfangen: Fehlt etwas davon, was Anrufe und Nachrichten brauchen, sagt sie was, und **Beheben** öffnet
+  **Berechtigungen**; mit **Nur, solange Erevos sichtbar ist** sagt sie das, und ein Tippen öffnet diese Einstellung.
+  In der Web-App zeigt es, was der Browser erlaubt, siehe [Auf einem iPhone](#iphone).
 - **Ein Anruf nach dem anderen.** Ein Anruf geht weiter, während du zwischen Bildschirmen des Bereichs wechselst. Er
   endet, wenn sich der Bereich schließt, und ein Anruf in versteckten Chats, wenn diese sich schließen, was sie während
   eines Anrufs nicht tun. Erevos aus den letzten Apps wegzuwischen beendet einen Anruf ebenfalls.

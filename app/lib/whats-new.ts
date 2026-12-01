@@ -25,6 +25,7 @@ export type WhatsNew = Changes & { version: string };
 
 export const NEXT: Changes = {
   forYou: [
+    mark("**Home says whether the phone is ready to receive**: on Android, a line above the chats says whether calls and messages come even with Erevos closed; when something they need is missing, it says what, and **Fix** opens **Permissions**. See [Chat through a server](#relay)."),
     mark("**Ways say in a word whether messages go, and what to do first**: on top of **Ways**, and after the **Ways** line on home, **Sending**, **Connecting…**, **Waiting** or **No connection**; when something keeps them, **What to do first** says what, with a button to where it is done. The card of the phones nearby names your contacts near now. See [How Erevos picks the path](#paths)."),
     mark("**Ways say whom SMS is ready for**: the SMS card of **Ways** names the contacts it is ready for, and those with no number linked, which it cannot reach; when SMS is turned on but Erevos is not the SMS app, **What to do first** says so. See [SMS](#sms)."),
     mark("**Chats moved into hidden chats heal themselves too**: a chat moved from the space into its hidden chats now also starts a new encrypted conversation by itself, with the space's key, after a restore or when its messages stop opening, so its safety number stays the same, and the messages already in it stay. See [Backups](#backup)."),

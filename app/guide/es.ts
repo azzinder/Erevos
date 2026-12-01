@@ -1608,7 +1608,11 @@ que un SMS normal}. Los chats ocultos y los ordenadores no la tienen.
   de batería, y cuándo está activado «No molestar» sin dejar pasar las llamadas de Erevos. En teléfonos Huawei, Honor,
   Xiaomi, OPPO, realme, OnePlus, vivo, Samsung y ASUS también dice dónde está el ajuste propio del fabricante, que
   Erevos no puede leer: toca **Ya lo hice** una vez configurado. Tras cada versión nueva, y la primera vez, se abre
-  solo cuando las llamadas o los mensajes necesitan algo. En la app web muestra lo que permite el navegador, ver
+  solo cuando las llamadas o los mensajes necesitan algo.
+  En el inicio, una línea sobre los chats dice si el teléfono está listo para recibir también con Erevos cerrado: cuando
+  falta algo de lo que necesitan las llamadas y los mensajes, dice qué, y **Arreglar** abre **Permisos**; con **Solo
+  mientras Erevos está a la vista**, lo dice, y un toque abre ese ajuste.
+  En la app web muestra lo que permite el navegador, ver
   [En un iPhone](#iphone).
 - **Una llamada a la vez.** Una llamada sigue mientras te mueves entre pantallas del espacio. Termina cuando el espacio
   se cierra, y una llamada en los chats ocultos cuando estos se cierran, cosa que no hacen durante una llamada. Quitar

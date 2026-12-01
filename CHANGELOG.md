@@ -33,6 +33,11 @@ and 0.1.15 never came out.
 - **Ways say whom SMS is ready for**: the SMS card of **Ways** names the contacts it is ready for, and those it cannot
   reach, with no number linked; and when SMS is turned on but Erevos is not the SMS app, so that nothing goes by SMS,
   **What to do first** says so, with **Make Erevos the SMS app**.
+- **Home says whether the phone is ready to receive**: on Android, a line above the chats says whether calls and
+  messages come even with Erevos closed. When something they need there is missing, it stands out, says what by
+  name, and **Fix** opens **Permissions**; when **Only while Erevos shows** is chosen, it says so, and a tap opens
+  that setting. Before, only **Permissions** said it, by itself once after each new version. What it reads is the
+  phone's, the same in every space.
 
 ### Under the hood
 

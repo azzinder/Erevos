@@ -331,4 +331,10 @@ export const screens: Record<string, string> = {
   'Use LPHL’s server': 'Χρήση του server του LPHL',
   '{n} permission missing': 'λείπει {n} άδεια',
   '{n} permissions missing': 'λείπουν {n} άδειες',
+  // Whether this phone is ready to receive with Erevos closed, on home (components/receive-ready.tsx).
+  'Something is missing to receive with Erevos closed': 'Κάτι λείπει για να λαμβάνεις με το Erevos κλειστό',
+  'What is missing: {names}.': 'Τι λείπει: {names}.',
+  'Fix': 'Διόρθωση',
+  'You receive only while Erevos shows': 'Λαμβάνεις μόνο όσο φαίνεται το Erevos',
+  'Ready to receive, even with Erevos closed': 'Έτοιμο να λαμβάνεις και με το Erevos κλειστό',
 };

@@ -1701,7 +1701,11 @@ chiffré{~, pas plus qu’un SMS ordinaire}. Les discussions masquées et les or
   les téléphones Huawei, Honor, Xiaomi, OPPO, realme, OnePlus, vivo, Samsung et ASUS, il dit aussi où se trouve le
   réglage propre du fabricant, qu’Erevos ne peut pas lire : appuie sur **C’est fait** une fois qu’il est réglé. Après
   chaque nouvelle version, et la première fois, il s’ouvre tout seul quand les appels ou les messages ont besoin de
-  quelque chose. Dans l’app web, il montre ce que le navigateur permet, voir [Sur un iPhone](#iphone).
+  quelque chose.
+  Sur l’accueil, une ligne au-dessus des discussions dit si le téléphone est prêt à recevoir même Erevos fermé : quand
+  il manque une des choses dont les appels et les messages ont besoin, elle dit laquelle, et **Corriger** ouvre
+  **Autorisations** ; avec **Seulement quand Erevos est affiché**, elle le dit, et un toucher ouvre ce réglage.
+  Dans l’app web, il montre ce que le navigateur permet, voir [Sur un iPhone](#iphone).
 - **Un appel à la fois.** Un appel continue pendant que tu passes d’un écran de l’espace à l’autre. Il se termine quand
   l’espace se ferme, et un appel dans les discussions masquées quand elles se ferment, ce qu’elles ne font pas pendant
   un appel. Balayer Erevos hors des applis récentes termine aussi un appel.
