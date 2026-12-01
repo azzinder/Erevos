@@ -3761,12 +3761,19 @@ pasta toda. Fica em **Configurações** → **Dados e dispositivos** →
 - **Conversas que continuaram depois do backup:** restaurar devolve as chaves de cada conversa como estavam então. As
   mensagens que chegaram depois do backup e já foram lidas não estão nele. Uma conversa que continuou depois do backup
   deixaria de abrir mensagens novas, então cada conversa restaurada, a do espaço e a de cada lugar oculto quando abre,
-  começa sozinha e em silêncio uma conversa nova com cada contato, a partir das chaves mais novas que ele deu a ela, e
-  o Erevos dele segue nela. Com um contato cujo Erevos é mais antigo, peça de novo o link de contato dele. Antes de uma conversa restaurada
-  escrever de novo, as conversas dela pulam adiante das chaves que podem ter usado desde o backup, para que nenhuma
-  chave sele duas mensagens: uma selada duas vezes deixaria quem guardou os dois pacotes ler os dois juntos. Em um
-  grupo, um membro restaurado pede ao Erevos do administrador que o ponha de novo, o que funciona enquanto o grupo
-  avançou só um pouco; se não, peça para ser adicionado de novo.
+  começa sozinha e em silêncio uma conversa nova com cada contato, a partir das chaves mais novas que ele deu a ela, e o
+  Erevos dele segue nela. As suas mensagens que ainda têm uma marca (✓) vão de novo sozinhas: os dois telefones enviam
+  outra vez, uma vez, as próprias mensagens das duas últimas semanas que ainda têm um ✓, e o outro telefone mostra cada
+  uma só uma vez, mesmo que já a tivesse. Não são enviadas de novo as mensagens agendadas para mais tarde, as mensagens
+  de segurança e as fotos para ver uma vez. O mesmo acontece sempre que as mensagens de um contato deixam de abrir neste
+  telefone, por exemplo porque ele restaurou um backup mais antigo: o Erevos começa sozinho e em silêncio uma conversa
+  nova criptografada com ele, no máximo uma vez por hora, e as mensagens que já estão na conversa ficam como estão. Nas
+  conversas ocultas, quando o servidor não pode ser alcançado, a primeira mensagem da conversa nova vai também pelos
+  servidores Nostr do contato. Com um contato cujo Erevos é mais antigo, peça de novo o link de contato dele. Antes de
+  uma conversa restaurada escrever de novo, as conversas dela pulam adiante das chaves que podem ter usado desde o
+  backup, para que nenhuma chave sele duas mensagens: uma selada duas vezes deixaria quem guardou os dois pacotes ler os
+  dois juntos. Em um grupo, um membro restaurado pede ao Erevos do administrador que o ponha de novo, o que funciona
+  enquanto o grupo avançou só um pouco; se não, peça para ser adicionado de novo.
 - [+] **Matrix, XMPP e Nostr:** as contas de cada espaço e de suas conversas ocultas estão no backup. Uma chave **Nostr**
   volta com as conversas dela, como estavam. Uma conta **XMPP** volta com a sessão, os contatos, as conversas e as
   chaves que ela conhece dos outros, e segue como um novo dispositivo da conta: mantém a chave de identidade, então os

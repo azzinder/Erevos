@@ -3612,14 +3612,20 @@ svaka, čija imena počinju kao njeno; automatska kopija koristi i datoteke pret
   ove verzije to kaže samo ako to kaže ime njene datoteke (erevos-backup-2026-11-30-0501…), a stariji Erevos to ne uzima
   u obzir.
 - **Razgovori koji su se nastavili nakon kopije:** vraćanje vraća ključeve svakog razgovora kakvi su tada bili. Poruke
-  koje su stigle nakon kopije i već su pročitane nisu u njoj. Razgovor koji se nastavio nakon kopije prestao bi
-  otvarati nove poruke, pa svaki vraćeni razgovor, onaj prostora i onaj svakog skrivenog mjesta kad se otvori, sam i
-  tiho započinje novi razgovor sa svakim kontaktom, iz najnovijih ključeva koje mu je dao, a njegov Erevos nastavlja u
-  njemu. S kontaktom čiji je Erevos stariji, zamolite ga ponovo za njegov link za kontakt. Prije nego što vraćeni razgovor ponovo piše, njegovi
-  razgovori preskaču ključeve koje su možda koristili od kopije, pa nijedan ključ nikad ne zapečaćuje dvije poruke:
-  poruka zapečaćena dvaput omogućila bi onome ko je sačuvao oba paketa da ih pročita zajedno. U grupi vraćeni član
-  traži od Erevosa admina da ga ponovo unese, što uspijeva dok je grupa otišla samo malo dalje; inače tražite da vas
-  ponovo dodaju.
+  koje su stigle nakon kopije i već su pročitane nisu u njoj. Razgovor koji se nastavio nakon kopije prestao bi otvarati
+  nove poruke, pa svaki vraćeni razgovor, onaj prostora i onaj svakog skrivenog mjesta kad se otvori, sam i tiho
+  započinje novi razgovor sa svakim kontaktom, iz najnovijih ključeva koje mu je dao, a njegov Erevos nastavlja u njemu.
+  Vaše poruke koje još imaju jednu oznaku (✓) same idu ponovo: oba telefona ponovo šalju, jednom, svoje poruke iz
+  posljednje dvije sedmice koje još imaju jedan ✓, a drugi telefon pokazuje svaku samo jednom, čak i ako ju je već imao.
+  Ne šalju se ponovo poruke zakazane za kasnije, sigurnosne poruke i fotografije za jedno gledanje. Isto se događa kad
+  god se poruke kontakta prestanu otvarati na ovom telefonu, na primjer jer je vratio stariju rezervnu kopiju: Erevos
+  sam i tiho započinje novi šifrirani razgovor s njim, najviše jednom na sat, a poruke koje su već u razgovoru ostaju
+  kakve jesu. U skrivenim razgovorima, kad se server ne može dosegnuti, prva poruka novog razgovora ide i preko Nostr
+  servera kontakta. S kontaktom čiji je Erevos stariji, zamolite ga ponovo za njegov link za kontakt. Prije nego što
+  vraćeni razgovor ponovo piše, njegovi razgovori preskaču ključeve koje su možda koristili od kopije, pa nijedan ključ
+  nikad ne zapečaćuje dvije poruke: poruka zapečaćena dvaput omogućila bi onome ko je sačuvao oba paketa da ih pročita
+  zajedno. U grupi vraćeni član traži od Erevosa admina da ga ponovo unese, što uspijeva dok je grupa otišla samo malo
+  dalje; inače tražite da vas ponovo dodaju.
 - [+] **Matrix, XMPP i Nostr:** računi svakog prostora i njegovih skrivenih razgovora nalaze se u rezervnoj kopiji. Nostr
   ključ se vraća sa svojim razgovorima, kakvi su bili. XMPP račun se vraća sa svojom prijavom, kontaktima, razgovorima i
   ključevima koje poznaje od drugih, i nastavlja kao novi uređaj računa: zadržava svoj identitetski ključ, pa aplikacije

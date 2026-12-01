@@ -8,7 +8,7 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
-## 3.2.0-rc.6 (2026-11-30)
+## 3.2.0-rc.6 (2026-12-01)
 
 The sixth release candidate of Erevos Lite: Erevos 3.0.0-rc.6 for Erevos's own chats and calls, with what is below.
 
@@ -35,13 +35,23 @@ The sixth release candidate of Erevos Lite: Erevos 3.0.0-rc.6 for Erevos's own c
 - **The first start's main button looks right**: its colour now reaches its right end, on every step. And the guide now
   says that last seen can match: going from a space to its hidden chats, or to another space, the one you leave shows
   the very minute the other opened, and **Last seen** turned off in one of the two keeps them apart.
+- And from Erevos 3.0.0-rc.6: **chats that stopped opening start anew by themselves**: when the two phones of a chat
+  went on where neither could follow, as after one of them was put back from an older backup, both stayed at one tick;
+  now Erevos Lite starts a new encrypted conversation with that contact by itself, and both phones send again, by
+  themselves, their messages from the last two weeks that still have one tick. **A very long word no longer closes
+  Erevos Lite** as a chat with it opens. **Hidden chats say when a text went through Nostr.** And **before a restore, a
+  backup says when it was made** and how large it is, so one older than the chats is not put back unawares.
 
 ### Under the hood
 
 - As in Erevos 3.0.0-rc.6: `cargo audit` passes again: RUSTSEC-2026-0620 (curve25519-dalek, a wrong result in its
   AVX-512 backend) is let through, as that backend is never built here.
+- As in Erevos 3.0.0-rc.6: a packet of a known contact that opens in none of the conversations with them, and is no
+  copy of one that did, starts a new conversation at most once an hour; its first message, as every one of a
+  conversation started anew, has both sides send again what had no word of having come in the last 14 days. A backup
+  keeps when it was made, encrypted with the rest.
 
-## 3.0.0-rc.6 (2026-11-30)
+## 3.0.0-rc.6 (2026-12-01)
 
 ### For you
 
@@ -141,6 +151,23 @@ The sixth release candidate of Erevos Lite: Erevos 3.0.0-rc.6 for Erevos's own c
   without Tor, and the screen says first that the issuer's server then sees your IP address; while the space sends
   everything through Tor there is no **Straight**. On Android the screen stays on and at full brightness while a pass's
   barcode shows, for the scanner. Until now Erevos could only open such a file with another app.
+- **Chats that stopped opening start anew by themselves** (#96): when the two phones of a chat went on where neither
+  could follow, as when one of them was put back from a backup made before the chat's last messages, neither opened
+  what the other sent, both stayed at one tick, and nothing said why. Now, when a contact's message opens in none of
+  the conversations with them, and is no copy of one that did, Erevos starts a new encrypted conversation with them by
+  itself, at most once an hour, as it does after a restore, and both talk in it again; the messages already in the
+  chat stay as they are. Its first message says that what went before may never have opened there: then both phones
+  send again, by themselves, their messages to the other from the last two weeks that still have one tick, each as it
+  was, so the other phone shows once one it had already; not one held for later, a safety message or a photo to see
+  once. After a restore they now go again too. In hidden chats, when the server cannot be reached, the first message
+  of such a conversation now goes through the contact's Nostr servers as well, before the texts after it.
+- **A very long word no longer closes Erevos** (#96): on Android, opening a chat with a message that holds a very long
+  run of text with no space in it closed Erevos, each time that chat opened, as looking for links in it went past what
+  Android's JavaScript allows. Each run of text with no space is now looked at alone, and one that cannot be gone
+  through stays words: the chat opens, and its links work as before.
+- **Hidden chats say when a text went through Nostr** (#96): a text of hidden chats that the server did not take, and a
+  Nostr server did, now says **Went through Nostr** in its menu, as the space's chats do; until now it said it went
+  through the server.
 - **Cards in the Collection** (#97): a new **Cards** tab, between **TV** and **Files**, holds the cards you make and the
   passes, which open from there now. **New card**, from the **+** in **Cards** or in the Collection's **+**, makes one:
   a name, then **Take a photo of the barcode** or **From a photo**, read on the phone, or the number typed. The kind of
@@ -192,6 +219,16 @@ The sixth release candidate of Erevos Lite: Erevos 3.0.0-rc.6 for Erevos's own c
   photos with); QR codes by Erevos's own encoder, everywhere. While a barcode shows, the screen is kept on and at full
   brightness on the window the Collection's viewer draws it in (`PassLight.kt`), as the window under the viewer,
   covered, would not count; once the barcode is gone, the phone's own setting holds again.
+- A packet sealed for this chat whose contact is known, that opens in none of the conversations with them, starts a new
+  one from the newest prekeys they gave (`startAgainBroken`), sent in at once, at most once an hour (`restartedAt`),
+  unless it is a copy of one that opened: each chat now keeps the latest 32 chains their packets opened in, by the first
+  bytes of the chain's key and the highest number seen there (`Contact.chains`), so a copy of a packet, or one of this
+  chat's own copies on another device, starts nothing. Every first message of a conversation started anew now carries
+  `ag`: the Erevos that takes it, and the one that started it, mark their messages to the other from the last 14 days
+  that have no word of having come as waiting again (`Contact.sendAgain`, `History.sendAgain`), sealed anew in the
+  conversation they send in now, each with its tag, so the receiver keeps one; never on a linked device. The first
+  packet of a conversation the relay has not taken now goes in the same Nostr wrap as the texts after it (`nostrWay`,
+  `orNostr`), as with no relay between the two.
 - A card is one JSON file of the Collection (`lib/collection-card.ts`, `.erevoscard`), its photos JPEGs at most 1600
   points on their longer side, drawn anew so they hold nothing of where and when they were taken; read at most 8 MB,
   each photo 3 MB, and refused should it say a newer version. Every kind of barcode is read from a photo by ZXing's

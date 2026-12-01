@@ -3986,15 +3986,22 @@ sous **Réglages** → **Données et appareils** → **Sauvegardes**.
   nom de son fichier le dit (erevos-backup-2026-11-30-0501…), et un Erevos plus ancien n’en tient pas compte.
 - **Les discussions qui ont continué après la sauvegarde :** restaurer remet les clés de chaque conversation telles
   qu’elles étaient alors. Les messages arrivés après la sauvegarde et déjà lus n’y sont pas. Une conversation qui a
-  continué après la sauvegarde n’ouvrirait plus les nouveaux messages, si bien que chaque discussion restaurée, celle
-  de l’espace et celle de chaque lieu caché à son ouverture, ouvre d’elle-même et sans bruit une nouvelle conversation
-  avec chaque contact, à partir des clés les plus récentes qu’il lui a données, et son Erevos continue dedans. Avec un
-  contact dont l’Erevos est plus ancien, demande-lui de nouveau son lien de contact. Avant
-  qu’une discussion restaurée écrive de nouveau, ses conversations sautent au-delà des clés qu’elles ont pu utiliser
-  depuis la sauvegarde, si bien qu’aucune clé ne scelle jamais deux messages : une clé qui en scellerait deux
-  permettrait à celui qui a gardé les deux paquets de les lire ensemble. Dans un groupe, un membre restauré demande à
-  l’Erevos de l’admin de le remettre dedans, ce qui marche tant que le groupe n’a avancé que de peu ; sinon demande à
-  être ajouté de nouveau.
+  continué après la sauvegarde n’ouvrirait plus les nouveaux messages, si bien que chaque discussion restaurée, celle de
+  l’espace et celle de chaque lieu caché à son ouverture, ouvre d’elle-même et sans bruit une nouvelle conversation avec
+  chaque contact, à partir des clés les plus récentes qu’il lui a données, et son Erevos continue dedans. Tes messages
+  qui n’ont encore qu’une marque (✓) repartent tout seuls : les deux téléphones renvoient, une fois, leurs propres
+  messages des deux dernières semaines qui n’ont encore qu’un ✓, et l’autre téléphone montre chacun une seule fois, même
+  s’il l’avait déjà. Ne repartent pas : les messages programmés pour plus tard, les messages de sécurité et les photos à
+  voir une fois. La même chose arrive chaque fois que les messages d’un contact ne s’ouvrent plus sur ce téléphone, par
+  exemple parce qu’il a remis une sauvegarde plus ancienne : Erevos ouvre de lui-même et sans bruit une nouvelle
+  conversation chiffrée avec lui, au plus une fois par heure, et les messages déjà dans la discussion restent tels
+  quels. Dans les discussions masquées, quand le serveur est injoignable, le premier message de la nouvelle conversation
+  passe aussi par les serveurs Nostr du contact. Avec un contact dont l’Erevos est plus ancien, demande-lui de nouveau
+  son lien de contact. Avant qu’une discussion restaurée écrive de nouveau, ses conversations sautent au-delà des clés
+  qu’elles ont pu utiliser depuis la sauvegarde, si bien qu’aucune clé ne scelle jamais deux messages : une clé qui en
+  scellerait deux permettrait à celui qui a gardé les deux paquets de les lire ensemble. Dans un groupe, un membre
+  restauré demande à l’Erevos de l’admin de le remettre dedans, ce qui marche tant que le groupe n’a avancé que de peu ;
+  sinon demande à être ajouté de nouveau.
 - [+] **Matrix, XMPP et Nostr :** les comptes de chaque espace et de ses discussions masquées sont dans la sauvegarde. Une
   clé **Nostr** revient avec ses discussions, telles qu’elles étaient. Un compte **XMPP** revient avec sa connexion, ses
   contacts, ses discussions et les clés qu’il connaît des autres, et continue comme un nouvel appareil du compte : il

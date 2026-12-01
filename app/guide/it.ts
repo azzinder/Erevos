@@ -3798,14 +3798,21 @@ la cartella. Si trova in **Impostazioni** → **Dati e dispositivi** →
   (erevos-backup-2026-11-30-0501…), e un Erevos più vecchio non ne tiene conto.
 - **Le chat proseguite dopo il backup:** il ripristino rimette le chiavi di ogni conversazione com’erano allora. I
   messaggi arrivati dopo il backup e già letti non ci sono. Una conversazione proseguita dopo il backup smetterebbe di
-  aprire i nuovi messaggi, quindi ogni chat ripristinata, quella dello spazio e quella di ogni posto nascosto quando
-  si apre, avvia da sola e in silenzio una nuova conversazione con ogni contatto, dalle chiavi più recenti che le ha
-  dato, e il suo Erevos prosegue in essa. Con un contatto il cui Erevos è più vecchio, chiedigli di nuovo il suo link
-  di contatto. Prima che una chat ripristinata scriva di nuovo,
-  le sue conversazioni saltano oltre le chiavi che potrebbero aver usato dopo il backup, così nessuna chiave sigilla
-  mai due messaggi: una usata due volte permetterebbe a chi ha conservato entrambi i pacchetti di leggerli insieme. In
-  un gruppo, un membro ripristinato chiede all’Erevos dell’amministratore di rimetterlo dentro, cosa che funziona
-  finché il gruppo è andato avanti solo di poco; altrimenti chiedi di essere aggiunto di nuovo.
+  aprire i nuovi messaggi, quindi ogni chat ripristinata, quella dello spazio e quella di ogni posto nascosto quando si
+  apre, avvia da sola e in silenzio una nuova conversazione con ogni contatto, dalle chiavi più recenti che le ha dato,
+  e il suo Erevos prosegue in essa. I tuoi messaggi che hanno ancora un solo segno (✓) ripartono da soli: i due telefoni
+  inviano di nuovo, una volta, i propri messaggi delle ultime due settimane che hanno ancora un ✓, e l’altro telefono
+  mostra ciascuno una volta sola, anche se lo aveva già. Non vengono inviati di nuovo i messaggi programmati per dopo, i
+  messaggi di sicurezza e le foto da vedere una volta. Lo stesso accade ogni volta che i messaggi di un contatto
+  smettono di aprirsi su questo telefono, per esempio perché ha rimesso un backup più vecchio: Erevos avvia da solo e in
+  silenzio una nuova conversazione cifrata con lui, al massimo una volta all’ora, e i messaggi già nella chat restano
+  come sono. Nelle chat nascoste, quando il server non è raggiungibile, il primo messaggio della nuova conversazione
+  passa anche dai server Nostr del contatto. Con un contatto il cui Erevos è più vecchio, chiedigli di nuovo il suo link
+  di contatto. Prima che una chat ripristinata scriva di nuovo, le sue conversazioni saltano oltre le chiavi che
+  potrebbero aver usato dopo il backup, così nessuna chiave sigilla mai due messaggi: una usata due volte permetterebbe
+  a chi ha conservato entrambi i pacchetti di leggerli insieme. In un gruppo, un membro ripristinato chiede all’Erevos
+  dell’amministratore di rimetterlo dentro, cosa che funziona finché il gruppo è andato avanti solo di poco; altrimenti
+  chiedi di essere aggiunto di nuovo.
 - [+] **Matrix, XMPP e Nostr:** gli account di ogni spazio e delle sue chat nascoste sono nel backup. Una chiave **Nostr**
   torna con le sue chat, com’erano. Un account **XMPP** torna con il suo accesso, i contatti, le chat e le chiavi che
   conosce degli altri, e prosegue come nuovo dispositivo dell’account: tiene la sua chiave d’identità, così le app dei

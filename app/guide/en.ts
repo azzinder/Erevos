@@ -3496,15 +3496,21 @@ automatic backup uses the files of the ones before it too: keep the whole folder
   back unawares. Nothing of the spaces inside it is said: each is still encrypted with its own password, and nothing
   says how many there are. A backup keeps, encrypted with the rest, when it was made; one from before this version says
   it only if its file name does (erevos-backup-2026-11-30-0501…), and an older Erevos does not heed it.
-- **Chats that went on after the backup:** restoring puts back each conversation's keys as they were then. Messages
-  that came after the backup and were already read are not in it. A conversation that went on after the backup would
-  stop opening new messages, so each restored chat, the space's and each hidden place's as it opens, starts a new
-  conversation with every contact by itself, quietly, from the newest keys they gave it, and their Erevos goes on in
-  it. With a contact whose Erevos is older, ask them for their contact link again. Before a restored chat writes again,
-  its conversations skip ahead past the keys they may have used since the backup, so no key ever seals two messages:
-  one sealed twice would let whoever kept both packets read the two together. In a group, a restored member asks the
-  admin's Erevos to put it in again, which works while the group moved on only a little; otherwise ask to be added
-  again.
+- **Chats that went on after the backup:** restoring puts back each conversation's keys as they were then. Messages that
+  came after the backup and were already read are not in it. A conversation that went on after the backup would stop
+  opening new messages, so each restored chat, the space's and each hidden place's as it opens, starts a new
+  conversation with every contact by itself, quietly, from the newest keys they gave it, and their Erevos goes on in it.
+  Messages of yours that still have one mark (✓) go again by themselves: both phones send again, once, their own
+  messages of the last two weeks that still have one ✓, and the other phone never shows one twice.
+  Not sent again: messages scheduled for later, safety messages and photos to be seen once. The same happens whenever a
+  contact's messages stop opening on this phone, for example because they put back an older backup: Erevos starts a new
+  encrypted conversation with them by itself, quietly, at most once an hour, and the messages already in the chat stay
+  as they are. In hidden chats, when the server cannot be reached, the first message of the new conversation also goes
+  through the contact's Nostr servers. With a contact whose Erevos is older, ask them for their contact link again.
+  Before a restored chat writes again, its conversations skip ahead past the keys they may have used since the backup,
+  so no key ever seals two messages: one sealed twice would let whoever kept both packets read the two together. In a
+  group, a restored member asks the admin's Erevos to put it in again, which works while the group moved on only a
+  little; otherwise ask to be added again.
 - [+] **Matrix, XMPP and Nostr:** the accounts of each space and of its hidden chats are in the backup. A **Nostr** key
   comes back with its chats, as they were. An **XMPP** account comes back with its sign-in, contacts, chats and the keys
   it knows of other people, and goes on as a new device of the account: it keeps its identity key, so your contacts'

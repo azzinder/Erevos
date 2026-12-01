@@ -4017,14 +4017,22 @@ ein automatisches Backup nutzt auch die Dateien der früheren: Halte den ganzen 
 - **Chats, die nach dem Backup weitergingen:** Das Wiederherstellen setzt die Schlüssel jeder Unterhaltung so zurück,
   wie sie damals waren. Nachrichten, die nach dem Backup kamen und schon gelesen waren, sind nicht darin. Eine
   Unterhaltung, die nach dem Backup weiterging, würde keine neuen Nachrichten mehr öffnen, also beginnt jeder
-  wiederhergestellte Chat, der des Bereichs und der jedes versteckten Ortes beim Öffnen, von selbst und leise eine
-  neue Unterhaltung mit jedem Kontakt, aus den neuesten Schlüsseln, die er ihm gab, und ihr Erevos geht darin weiter.
-  Bei einem Kontakt, dessen Erevos älter ist, bitte ihn erneut um seinen Kontaktlink. Bevor
-  ein wiederhergestellter Chat wieder schreibt, springen seine Unterhaltungen über die Schlüssel hinaus, die sie seit
-  dem Backup genutzt haben könnten, sodass nie ein Schlüssel zwei Nachrichten versiegelt: Einer, der zweimal
-  versiegelt, würde jedem, der beide Pakete aufbewahrt hat, erlauben, die beiden zusammen zu lesen. In einer Gruppe
-  bittet ein wiederhergestelltes Mitglied das Erevos des Admins, es wieder aufzunehmen, was klappt, solange die Gruppe
-  nur wenig weitergezogen ist; sonst bitte darum, wieder hinzugefügt zu werden.
+  wiederhergestellte Chat, der des Bereichs und der jedes versteckten Ortes beim Öffnen, von selbst und leise eine neue
+  Unterhaltung mit jedem Kontakt, aus den neuesten Schlüsseln, die er ihm gab, und ihr Erevos geht darin weiter. Deine
+  Nachrichten, die noch ein Zeichen (✓) haben, gehen von selbst noch einmal: Beide Telefone senden ihre eigenen
+  Nachrichten der letzten zwei Wochen, die noch ein ✓ haben, je einmal neu, und das andere Telefon zeigt jede nur
+  einmal, auch wenn es sie schon hatte. Nicht neu gesendet werden Nachrichten, die für später geplant sind,
+  Sicherheitsnachrichten und Fotos, die einmal gesehen werden sollen. Dasselbe geschieht, wann immer die Nachrichten
+  eines Kontakts auf diesem Telefon nicht mehr aufgehen, zum Beispiel weil er ein älteres Backup zurückgespielt hat:
+  Erevos beginnt von selbst und leise eine neue verschlüsselte Unterhaltung mit ihm, höchstens einmal pro Stunde, und
+  die Nachrichten, die schon im Chat sind, bleiben, wie sie sind. In versteckten Chats geht, wenn der Server nicht
+  erreichbar ist, die erste Nachricht der neuen Unterhaltung auch über die Nostr-Server des Kontakts. Bei einem Kontakt,
+  dessen Erevos älter ist, bitte ihn erneut um seinen Kontaktlink. Bevor ein wiederhergestellter Chat wieder schreibt,
+  springen seine Unterhaltungen über die Schlüssel hinaus, die sie seit dem Backup genutzt haben könnten, sodass nie ein
+  Schlüssel zwei Nachrichten versiegelt: Einer, der zweimal versiegelt, würde jedem, der beide Pakete aufbewahrt hat,
+  erlauben, die beiden zusammen zu lesen. In einer Gruppe bittet ein wiederhergestelltes Mitglied das Erevos des Admins,
+  es wieder aufzunehmen, was klappt, solange die Gruppe nur wenig weitergezogen ist; sonst bitte darum, wieder
+  hinzugefügt zu werden.
 - [+] **Matrix, XMPP und Nostr:** Die Konten jedes Bereichs und seiner versteckten Chats sind im Backup. Ein
   **Nostr**-Schlüssel kommt mit seinen Chats zurück, so wie er war. Ein **XMPP**-Konto kommt mit seiner Anmeldung,
   seinen Kontakten, Chats und den Schlüsseln, die es von anderen kennt, und geht als neues Gerät des Kontos weiter: Es

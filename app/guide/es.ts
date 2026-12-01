@@ -3782,16 +3782,22 @@ mantén junta toda la carpeta. Está en **Ajustes** → **Datos y dispositivos**
   cifrado con su propia contraseña, y nada dice cuántos son. Una copia guarda, cifrada con el resto, cuándo se hizo; una
   de antes de esta versión lo dice solo si lo dice el nombre de su archivo (erevos-backup-2026-11-30-0501…), y un Erevos
   más antiguo no lo tiene en cuenta.
-- **Chats que siguieron después de la copia:** restaurar devuelve las claves de cada conversación como estaban
-  entonces. Los mensajes que llegaron después de la copia y ya se leyeron no están en ella. Una conversación que
-  siguió después de la copia dejaría de abrir mensajes nuevos, así que cada chat restaurado, el del espacio y el de
-  cada lugar oculto al abrirse, empieza solo y sin ruido una conversación nueva con cada contacto, desde las claves
-  más nuevas que este le dio, y su Erevos sigue en ella. Con un contacto cuyo Erevos es más antiguo, pídele su enlace
-  de contacto otra vez. Antes de que un chat
-  restaurado vuelva a escribir, sus conversaciones saltan por delante de las claves que puedan haber usado desde la
-  copia, para que ninguna clave selle nunca dos mensajes: uno sellado dos veces dejaría a quien guardara los dos
-  paquetes leerlos juntos. En un grupo, un miembro restaurado pide al Erevos del administrador que lo vuelva a meter,
-  lo que funciona mientras el grupo solo ha avanzado un poco; si no, pide que te añadan de nuevo.
+- **Chats que siguieron después de la copia:** restaurar devuelve las claves de cada conversación como estaban entonces.
+  Los mensajes que llegaron después de la copia y ya se leyeron no están en ella. Una conversación que siguió después de
+  la copia dejaría de abrir mensajes nuevos, así que cada chat restaurado, el del espacio y el de cada lugar oculto al
+  abrirse, empieza solo y sin ruido una conversación nueva con cada contacto, desde las claves más nuevas que este le
+  dio, y su Erevos sigue en ella. Tus mensajes que aún tienen una marca (✓) se envían de nuevo solos: los dos teléfonos
+  envían otra vez, una vez, sus propios mensajes de las dos últimas semanas que aún tienen un ✓, y el otro teléfono
+  muestra cada uno una sola vez, aunque ya lo tuviera. No se vuelven a enviar los mensajes programados para más tarde,
+  los mensajes de seguridad y las fotos para ver una vez. Lo mismo ocurre siempre que los mensajes de un contacto dejan
+  de abrirse en este teléfono, por ejemplo porque restauró una copia más antigua: Erevos empieza solo y sin ruido una
+  conversación nueva cifrada con él, como máximo una vez por hora, y los mensajes que ya están en el chat se quedan como
+  están. En los chats ocultos, cuando no se llega al servidor, el primer mensaje de la conversación nueva sale también
+  por los servidores Nostr del contacto. Con un contacto cuyo Erevos es más antiguo, pídele su enlace de contacto otra
+  vez. Antes de que un chat restaurado vuelva a escribir, sus conversaciones saltan por delante de las claves que puedan
+  haber usado desde la copia, para que ninguna clave selle nunca dos mensajes: uno sellado dos veces dejaría a quien
+  guardara los dos paquetes leerlos juntos. En un grupo, un miembro restaurado pide al Erevos del administrador que lo
+  vuelva a meter, lo que funciona mientras el grupo solo ha avanzado un poco; si no, pide que te añadan de nuevo.
 - [+] **Matrix, XMPP y Nostr:** las cuentas de cada espacio y de sus chats ocultos están en la copia. Una clave de
   **Nostr** vuelve con sus chats, como estaban. Una cuenta de **XMPP** vuelve con su sesión, sus contactos, sus chats y
   las claves que conoce de otras personas, y sigue como un dispositivo nuevo de la cuenta: conserva su clave de

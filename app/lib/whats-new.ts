@@ -33,12 +33,16 @@ export const VERSIONS: WhatsNew[] = [
     version: '3.2.0-rc.6',
     forYou: [
       mark("**Release candidate 6**: Erevos Lite with what Erevos 3.0.0-rc.6 brought to its chats: a backup to a server that gets past a locked file, backups and restores that show how far they are, in Android's notifications too, a banner that says when only texts go, a .vcf file's contacts kept only in Erevos as the import starts, and a first start whose main button looks right."),
+      mark("**And from Erevos 3.0.0-rc.6**: chats that stopped opening heal themselves, a very long word no longer closes Erevos, hidden chats say when a text went through Nostr, and a backup says what it holds before a restore. See [Backups](#backup)."),
     ],
     underTheHood: [],
   },
   {
     version: '3.0.0-rc.6',
     forYou: [
+      mark("**Chats that stopped opening heal themselves**: when a contact's messages no longer open on this phone, as when one of you put back an older backup, Erevos now starts a new encrypted conversation with them by itself, quietly, at most once an hour, and the messages already in the chat stay. Then both phones send again, by themselves, their own messages of the last two weeks that still have one tick (✓), each shown once. A restore does the same. See [Backups](#backup)."),
+      mark("**A very long word no longer closes Erevos**: on Android, opening a chat with a message that holds a very long run of text with no space, such as a very long link, closed Erevos every time that chat opened. It now opens, and the links in it work as before."),
+      mark("**Hidden chats say when a text went through Nostr**: a text of a hidden chat that the server did not take and a Nostr server did now says **Went through Nostr** in its menu, as the space's chats already did; until now it said it went through the server."),
       mark("**Cards in the Collection**: a new **Cards** tab, between **TV** and **Files**, holds the cards you make and the passes. **New card** reads a barcode from a photo or takes its number, and can keep photos of both sides, for an identity card or a driving licence. A card opens with its barcode large and the screen bright, and favourites come first. See [Collection](#collection)."),
       mark("**A backup says what it holds before a restore**: once its password opens it, and before **Replace everything**, a backup now says when it was made, how large it is and how many of the phone's SMS and calls it holds, and that what was written after that is not in it. Nothing of the spaces inside it is said. See [Backups](#backup)."),
       mark("**The web app on an iPhone keeps clear of its top edge**: added to the home screen, Erevos now starts below the status bar and the notch, as on a phone, so the buttons at the top show and can be tapped."),
