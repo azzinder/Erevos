@@ -722,6 +722,26 @@ export class History {
     return early && now - early.at < EARLY_LASTS ? early : null;
   }
 
+  /**
+   * Ours to `peer` sent since `since` (ms) with no word of having come, one mark, that the relay or
+   * their phone nearby took: marked waiting again, to go again by themselves (lib/waiting.ts) in the
+   * conversation their chat sends in now, as one started anew with them since may never have opened
+   * them there (lib/e2e.ts sendAgainDue). Each keeps its tag, so their phone shows once one it has.
+   * Not one held for later, nor a safety message, which a relay holds as sealed once, nor a photo to
+   * see once, whose file went with it. Returns their tags.
+   */
+  async sendAgain(peer: string, since: number): Promise<string[]> {
+    const again: string[] = [];
+    const list = (this.data.chats[peer] ?? []).map((kept): Kept => {
+      const file = kept[8];
+      if (kept[1] !== 1 || (kept[6] ?? 0) !== 0 || kept[0] < since || kept[9]?.h || kept[9]?.z || (file && file.once)) return kept;
+      again.push(kept[3]);
+      return pack({ ...unpack(kept), mark: WAITING });
+    });
+    if (again.length > 0) await this.save({ chats: { ...this.data.chats, [peer]: list } });
+    return again;
+  }
+
   /** Ours a relay holds for later that has not gone by `now`, by its time. */
   heldLater(now: number): Message[] {
     return Object.entries(this.data.chats).flatMap(([peer, list]) => list.filter((m) => m[1] === 1 && m[0] > now && !!m[9]?.h).map((m) => ({ peer, ...unpack(m) })));

@@ -39,20 +39,24 @@ export function onNostrWent(listener: (identity: string, tag: string) => void): 
   return () => wentListeners.delete(listener);
 }
 
-/** What a seal gives that a text needs to go through Nostr: its tag, and where they read there. */
-export type ForNostr = { tag?: string; nostr?: NostrTo | null };
+/** What a seal gives that a text needs to go through Nostr: its tag, where they read there, and
+ *  the first packet of the conversation it is sealed in, while the relay has not taken that. */
+export type ForNostr = { tag?: string; nostr?: NostrTo | null; first?: Uint8Array | null };
 
 /**
  * How `packets` sealed for a contact go: through the relays first, as `relay` sends them (ours, then
  * their home relays, then our home relay), so Nostr never holds a text back; only when none of them
  * took it, through Nostr when the seal said so (`sealed.nostr`) and Tor is ready, kept to go
- * through the relay again should they not say it came in time. `own` reaches their relay queue for
- * a bell. Says 'nostr' when a Nostr relay took it; throws the relay's error when none did.
+ * through the relay again should they not say it came in time. A conversation started anew whose
+ * first packet the relay has not taken (`sealed.first`), as after a restore, goes with it in each
+ * wrap, as nostrOnlyWay sends it: without it their phone could open none of it. `own` reaches their
+ * relay queue for a bell. Says 'nostr' when a Nostr relay took it; throws the relay's error when
+ * none did.
  */
 export function orNostr(e2e: E2E, own: Relay | null, identity: string, sealed: ForNostr, packets: Uint8Array[], relay: () => Promise<void>): () => Promise<'nostr' | void> {
   const to = sealed.nostr;
   const tag = sealed.tag ?? '';
-  const wraps = nostrWraps(packets);
+  const wraps = nostrWraps(packets, sealed.first ?? null);
   if (!to || !own || !tag || !wraps) return relay;
   return async () => {
     try {

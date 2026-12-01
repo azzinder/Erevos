@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { againAfter, INTRO_LASTS, MAX_INTROS, type IntroKept, MAX_PIECES, type PiecesKept, checkedAvatar, checkedNostrTo, checkedSpare, cleanName, EARLY_LASTS, isRelay, isRelayKey, isTimer, loadE2EData, MAX_BLOCKED, MAX_GONE, MAX_HELD, MAX_OLD_FILLERS, MAX_PREKEYS, MAX_INVITED, MAX_LINES, MAX_NOSTR_BACKUP, MAX_READY, MAX_SEEN_EACH, MAX_TOOK, MAX_UNDROPPED, NOSTR_BACKUP_LASTS, saveE2EData, TOOK_DAY, TOOK_LASTS, tookDay, UNVERIFIED_LASTS, type Avatar, type Blocked, type Contact, type E2EData, type Endpoint, type Holder, type Invited, type InviteLine, type Mine, type NostrKey, type NostrTo, type OldFiller, type OldMine, type Own, type OwnList, type Ready, type Relinks, type Route, type Spare, type Took, type Undropped, type HeldCopy, type Way } from '../lock/e2e-data';
+import { againAfter, INTRO_LASTS, MAX_INTROS, type IntroKept, MAX_PIECES, type PiecesKept, checkedAvatar, checkedNostrTo, checkedSpare, cleanName, EARLY_LASTS, isRelay, isRelayKey, isTimer, loadE2EData, MAX_BLOCKED, MAX_CHAINS, MAX_GONE, MAX_HELD, MAX_OLD_FILLERS, MAX_PREKEYS, MAX_INVITED, MAX_LINES, MAX_NOSTR_BACKUP, MAX_READY, MAX_SEEN_EACH, MAX_TOOK, MAX_UNDROPPED, NOSTR_BACKUP_LASTS, saveE2EData, TOOK_DAY, TOOK_LASTS, tookDay, UNVERIFIED_LASTS, type Avatar, type Blocked, type Contact, type E2EData, type Endpoint, type Holder, type Invited, type InviteLine, type Mine, type NostrKey, type NostrTo, type OldFiller, type OldMine, type Own, type OwnList, type Ready, type Relinks, type Route, type Spare, type Took, type Undropped, type HeldCopy, type Way } from '../lock/e2e-data';
 import { checkedChatNotify, type ChatNotify } from '../lock/chat-notify';
 import type { ChatPin } from '../lock/chat-pin';
 import { COPIES_LAST, EMPTY_FANOUT, keepFanoutFile, loadFanoutData, MAX_COPIES, MAX_COPIES_EACH, saveFanoutData, type Copy, type FanoutData } from '../lock/fanout-data';
@@ -82,6 +82,10 @@ import type { VoiceKind } from './voice-change';
 // the conversations they started. An Erevos before this ignores `ak` and stays in its conversation.
 // A chat a backup put back starts a new conversation with each contact the same way, with the
 // newest prekeys they gave it (E2E.startAnew), as those put back may have moved on there since.
+// So does a chat whose contact's packet, sealed with their mark, opens in none of their
+// conversations (E2E.startAgainBroken): one of the two phones went on where the other cannot
+// follow, as a phone put back from a backup made before what the two said since, and from then on
+// neither would open what the other sends, with nothing to say so.
 //
 // The space's chat also knows about the linked devices of its contacts' accounts, and of its own
 // (docs/multi-device.md). Hidden chats know about their contacts' as the space's chat does, but
@@ -114,6 +118,15 @@ export const PREKEYS_EVERY = 30 * 24 * 3600 * 1000;
 // every PREKEYS_EVERY at most, gives each to its contacts with its next look at the relay, and keeps
 // the last MAX_PREKEYS.
 const KEPT_FOR = (MAX_PREKEYS - 1) * PREKEYS_EVERY;
+// How long after a new conversation was started with a contact whose packet opened in none of
+// theirs (E2E.startAgainBroken) another may start, should one of theirs still not open: their late
+// copies of what they sent before it, or a start their phone could not take.
+export const RESTART_AGAIN = 60 * 60 * 1000;
+/** How far back this chat's messages go again, those with no word of having come, once a new
+ *  conversation started with their contact as one of the two phones went on where the other could
+ *  not follow (Contact.sendAgain): as long as a relay keeps a message, well within the time their
+ *  phone knows a message it took by its tag (lock/e2e-data.ts TOOK_LASTS) and shows it once. */
+export const AGAIN_WITHIN = 14 * 24 * 60 * 60 * 1000;
 // The longest bundle a message may give, in base64url characters (a bundle is about 1,350 bytes).
 const MAX_BUNDLE = 4096;
 // First packets remembered, so the relay cannot replay one to show its message again: 16 bytes
@@ -250,6 +263,11 @@ type Message = {
    *  the newest taken from them (`Contact.firstAt`) is a replay or a late copy, never the conversation
    *  this chat sends in. An Erevos before says none, and ignores it. */
   fa?: number;
+  /** In the first message of a conversation started anew as the other side's packets no longer
+   *  opened, or after a backup was put back (E2E.startAnew): what the receiver sent before may never
+   *  have opened on the sender's phone, so its messages with no word of having come go again
+   *  (Contact.sendAgain). An Erevos before says none, and ignores it. */
+  ag?: 1;
   /** When the sender's space was last open on its screen (ms, its clock: lib/last-seen.ts), or 0 to
    *  say it tells none, and wants none of it kept. Absent says nothing of it: an Erevos before, hidden
    *  chats, a chat that appears offline, or a time not known since the app started. */
@@ -367,7 +385,7 @@ function encodeMessage(message: Message, packs = false): Uint8Array {
   return (packs && packed(plain)) || plain;
 }
 
-function plainMessage({ from, relay, relayKey, spare, text, tag, erase, timer, timerAt, lasts, got, read, voice, file, on, onAt, ask, call, group, quiet, due, re, react, more, pk, ak, rf, dv, cl, dl, acct, to, ab, ap, qa, hi, ns, ls, fa, st, sh, nm }: Message): Uint8Array {
+function plainMessage({ from, relay, relayKey, spare, text, tag, erase, timer, timerAt, lasts, got, read, voice, file, on, onAt, ask, call, group, quiet, due, re, react, more, pk, ak, rf, dv, cl, dl, acct, to, ab, ap, qa, hi, ns, ls, fa, ag, st, sh, nm }: Message): Uint8Array {
   // Every message says this Erevos reads post-quantum ones, and packed ones, whatever it carries: one is enough.
   return utf8Encode(
     JSON.stringify({
@@ -407,6 +425,7 @@ function plainMessage({ from, relay, relayKey, spare, text, tag, erase, timer, t
       ...(hi ? { hi } : {}),
       ...(ns !== undefined ? { ns } : {}),
       ...(fa ? { fa } : {}),
+      ...(ag ? { ag } : {}),
       ...(tag && st ? { st } : {}),
       ...(sh ? { sh } : {}),
       ...(nm !== undefined ? { nm } : {}),
@@ -474,6 +493,38 @@ function cameThrough(contact: Contact, message: Message): Contact {
 // none of their conversations, as from a phone whose conversation broke (lib/moves.ts, no junk).
 function theirs(received: Received): Received {
   return received.kind === 'refused' && received.reason === 'unknown' ? { ...received, theirs: true } : received;
+}
+
+// The chain a following packet names (the first 8 bytes of the key in its header, hex) and its
+// number there, as the conversation's packets say them (crates/erevos-core: a version, its kind,
+// then the key, the previous chain's count and the number, each count 4 bytes, big-endian).
+function chainOf(packet: Uint8Array): { key: string; n: number } | null {
+  if (packet.length < 42) return null;
+  return { key: toHex(packet.subarray(2, 10)), n: new DataView(packet.buffer, packet.byteOffset + 38, 4).getUint32(0) };
+}
+
+// Contact.chains with that of a packet of theirs that opened here, first.
+function withChain(chains: string[] | undefined, packet: Uint8Array): string[] | undefined {
+  const at = chainOf(packet);
+  if (!at) return chains;
+  const was = chains?.find((c) => c.startsWith(`${at.key}.`));
+  const n = Math.max(at.n, was ? Number(was.slice(17)) : 0);
+  return [`${at.key}.${n}`, ...(chains ?? []).filter((c) => c !== was)].slice(0, MAX_CHAINS);
+}
+
+// From when this chat's messages to a contact go again (Contact.sendAgain): AGAIN_WITHIN back, or
+// from earlier still when that was asked before and has not been done yet.
+function againSince(contact: Contact, now: number): number {
+  return Math.min(contact.sendAgain ?? Infinity, now - AGAIN_WITHIN);
+}
+
+// Whether a packet of theirs that opened in none of their conversations is a copy of one that did,
+// sent again or come another way, or one passed over that its conversation no longer keeps a key
+// for: in a chain their packets opened in, at a number not past the highest opened there.
+function openedBefore(chains: string[] | undefined, packet: Uint8Array): boolean {
+  const at = chainOf(packet);
+  const was = at ? chains?.find((c) => c.startsWith(`${at.key}.`)) : undefined;
+  return !!at && !!was && at.n <= Number(was.slice(17));
 }
 
 /**
@@ -552,6 +603,7 @@ function decodeMessage(bytes: Uint8Array): Message {
       ...(isHi(value.hi) ? { hi: value.hi } : {}),
       ...(isTime(value.ls) ? { ls: value.ls } : {}),
       ...(isTime(value.fa) && value.fa > 0 ? { fa: value.fa } : {}),
+      ...(value.ag === 1 ? { ag: 1 as const } : {}),
       ...(isTime(value.st) && value.st > 0 ? { st: value.st } : {}),
       ...(checkedShots(value.sh) ? { sh: checkedShots(value.sh)! } : {}),
       // Said: a name, cleaned as names are kept, or '' for none; anything else says none.
@@ -1049,13 +1101,17 @@ export class E2E {
   // still keeps those prekeys (KEPT_FOR since they came), this chat sends in it at once, after its
   // first packet (`first`). Later their phone may have thrown them away, and the first packet then
   // opens nothing there: it goes on its own (`renew`), and this chat goes on in the one put back
-  // until they answer in the new one. Not on a linked device, nor with one who knows this chat by
-  // another identity, a request not accepted, one whose first packet still waits, or one who never
-  // gave newer prekeys (an Erevos before them): what moved on with those needs their link again.
-  private async startAnew(contact: Contact, now: number): Promise<Contact> {
+  // until they answer in the new one; but one started as theirs no longer open here (`broken`,
+  // startAgainBroken) is sent in at once whatever, as the one it would go on in is the one that
+  // broke. Its first message also says that what they sent before may never have opened here (`ag`),
+  // so their messages with no word of having come go again (Contact.sendAgain). Not on a linked
+  // device, nor with one who knows this chat by another identity, a request not accepted, one whose
+  // first packet still waits, or one who never gave newer prekeys (an Erevos before them): what
+  // moved on with those needs their link again.
+  private async startAnew(contact: Contact, now: number, broken = false): Promise<Contact> {
     const bundle = contact.bundle;
     if (this.data.own || contact.ownIdentity || contact.request || contact.first || !bundle || contact.conversations.length === 0) return contact;
-    const first: Message = { from: '', relay: '', relayKey: '', text: '', tag: '', erase: null, timer: null, timerAt: 0, lasts: 0, got: [], read: [], voice: null, file: null, ...SAYS_NOTHING, call: null, group: null, pk: this.ownPacketKey(contact), ...this.saysDevices(contact), fa: firstAt() };
+    const first: Message = { from: '', relay: '', relayKey: '', text: '', tag: '', erase: null, timer: null, timerAt: 0, lasts: 0, got: [], read: [], voice: null, file: null, ...SAYS_NOTHING, call: null, group: null, pk: this.ownPacketKey(contact), ...this.saysDevices(contact), fa: firstAt(), ag: 1 };
     let started: core.Sealed;
     try {
       started = await core.startConversation(this.account, fromBase64(bundle), encodeMessage(first));
@@ -1065,8 +1121,51 @@ export class E2E {
     const { renew: _renew, ...rest } = contact;
     const [sending, ...older] = contact.conversations;
     const conversation = toBase64(started.conversation);
-    if (now - (contact.bundleAt ?? now) < KEPT_FOR) return { ...rest, conversations: [conversation, ...contact.conversations].slice(0, MAX_CONVERSATIONS), first: toBase64(started.packet) };
+    if (broken || now - (contact.bundleAt ?? now) < KEPT_FOR) return { ...rest, conversations: [conversation, ...contact.conversations].slice(0, MAX_CONVERSATIONS), first: toBase64(started.packet) };
     return { ...rest, conversations: [sending, conversation, ...older].slice(0, MAX_CONVERSATIONS), renew: toBase64(started.packet) };
+  }
+
+  // A contact whose packet, sealed with their mark, opened in none of their conversations: theirs
+  // went on where this chat cannot follow, as when one of the two phones was put back from a backup
+  // made before what the two said since and started nothing new (a phone from before startAnew, or
+  // one whose start never reached them), or a copy of this chat answered them meanwhile. Then
+  // neither opens what the other sends, and nothing would say so: a new conversation starts with
+  // them, as after a restore (startAnew), which their Erevos takes in place of the one it sends in,
+  // so the chat works again with its first packet. What this chat sent them since AGAIN_WITHIN with
+  // no word of having come may never have opened there either: it goes again, in the new one
+  // (Contact.sendAgain). Once in RESTART_AGAIN at most (`restartedAt`), so their late copies of what
+  // they sent before start no more; none while a first packet of this chat still waits, nor where
+  // startAnew starts none.
+  private async startAgainBroken(identity: string, now = Date.now()): Promise<void> {
+    const contact = this.find(identity);
+    if (!contact || this.link?.through) return;
+    const at = contact.restartedAt ?? 0;
+    if (at > 0 && at <= now && now - at < RESTART_AGAIN) return;
+    const started = await this.startAnew(contact, now, true);
+    if (started === contact) return;
+    await this.save(this.withContact({ ...started, restartedAt: now, sendAgain: againSince(contact, now) }));
+  }
+
+  /**
+   * The contacts this chat's messages are to go to again, each with the time from which on (ms): ours
+   * sent them since then that have no word of having come (one mark, lock/history.ts sendAgain) go
+   * again by themselves, with their tags, in the conversation now sent in (lib/waiting.ts), as a new
+   * one started with them because one of the two phones went on where the other could not follow
+   * (Contact.sendAgain). Then `sentAgain`.
+   */
+  sendAgainDue(): { identity: string; since: number }[] {
+    if (this.link?.through) return [];
+    return this.data.contacts.filter((c) => c.sendAgain !== undefined).map((c) => ({ identity: c.identity, since: c.sendAgain! }));
+  }
+
+  /** Those messages to the contact are marked to go again (sendAgainDue). */
+  sentAgain(identity: string): Promise<void> {
+    return this.run(async () => {
+      const contact = this.find(identity);
+      if (contact?.sendAgain === undefined) return;
+      const { sendAgain: _again, ...rest } = contact;
+      await this.save(this.withContact(rest));
+    });
   }
 
   /** Says this backup queue from now on in what tells contacts where this chat's queue is, or none. */
@@ -2614,26 +2713,27 @@ export class E2E {
       if (tellsNostr) this.nostrSealed.set(identity, this.nostrSaid(contact));
       if (tellsName) this.nameSealed.set(identity, this.myName());
       const { packets: [packet], sender, relay, relayKey, spare, first, copies, through, torChat } = sealed;
-      // Words go through Nostr when they said they read there, and this chat does too (lib/nostr.ts):
-      // not after a first packet the relay has still to take, nor what is sent for later, which the
-      // relay holds, nor from a linked device, nor what it seals for the account's phone to pass on.
-      // With no relay between the two, as this chat has no queue (`from`) or they said none, all of
-      // it goes there, the first packet with it (lib/nostr-chats.ts nostrOnlyWay).
+      // Words go through Nostr when they said they read there, and this chat does too (lib/nostr.ts),
+      // after a first packet the relay has still to take, in the same wrap: not what is sent for
+      // later, which the relay holds, nor from a linked device, nor what it seals for the account's
+      // phone to pass on. With no relay between the two, as this chat has no queue (`from`) or they
+      // said none, all of it goes there, the first packet with it (lib/nostr-chats.ts nostrOnlyWay).
       const nostr = this.nostrWay(contact, from, sender, first, [packet], through, !!text, due);
       return { sender, relay, relayKey, spare, first, packet, tag, timer: once || timer, copies, through, nostr, ...(torChat ? { torChat } : {}) };
     });
   }
 
   // Where sealed packets go through Nostr, when they do (lib/nostr-chats.ts): the contact reads
-  // there and this chat does too, nothing is held for the relay (a first packet it has still to take,
-  // what is sent for later), and it is not from a linked device or for the account's phone to pass
-  // on. With no relay between the two, as this chat has no queue (`from`) or they said none, all of
-  // it goes there, the first packet with it. `words`: whether these are texts, which go there
-  // when a relay is between only should the relays not take them (orNostr); photos and voice
-  // messages go too, as the contact's phone puts them together.
+  // there and this chat does too, nothing is held for the relay (what is sent for later), and it is
+  // not from a linked device or for the account's phone to pass on. A first packet the relay has
+  // still to take goes with them, in each wrap, as their phone could open none of them without it.
+  // With no relay between the two, as this chat has no queue (`from`) or they said none, all of it
+  // goes there. `words`: whether these are texts, which go there when a relay is between only
+  // should the relays not take them (orNostr); photos and voice messages go too, as the contact's
+  // phone puts them together.
   private nostrWay(contact: Contact, from: string, sender: string, first: Uint8Array | null, packets: Uint8Array[], through: boolean, words: boolean, due: number): NostrTo | null {
     const only = !from || !sender;
-    const fits = only ? nostrWraps(packets, first) !== null : words && !due && !first && nostrWraps(packets) !== null;
+    const fits = (only || (words && !due)) && nostrWraps(packets, first) !== null;
     return fits && !through && !this.data.own && nostrRelays() ? (contact.nostrTo ?? null) : null;
   }
 
@@ -3565,8 +3665,14 @@ export class E2E {
         // that opens in none is still theirs: no junk (lib/moves.ts), as a broken conversation sends.
         const contact = this.data.contacts.find((c) => sealedWith(this.keysOf(this.ownPacketKey(c)), packet));
         const inner = contact ? openPacket(this.keysOf(this.ownPacketKey(contact)), packet) : null;
-        if (contact && inner && (await core.packetKind(inner)) === 'following') return theirs(await this.open(inner, null, { only: contact.identity, sealed: true, heard }));
-        if (contact) return { kind: 'refused', reason: 'unknown', theirs: true };
+        if (contact) {
+          if (!inner || (await core.packetKind(inner)) !== 'following') return { kind: 'refused', reason: 'unknown', theirs: true };
+          const received = theirs(await this.open(inner, null, { only: contact.identity, sealed: true, heard }));
+          // Theirs, though it opened in none of their conversations, nor is it a copy of one that
+          // did: their conversation went on where this chat cannot follow, and a new one starts.
+          if (received.kind === 'refused' && received.theirs && !openedBefore(contact.chains, inner)) await this.startAgainBroken(contact.identity);
+          return received;
+        }
         // On a linked device, one sealed with the key the account's list gives a contact with where
         // its endpoint reads, by them or an endpoint of theirs not given another yet: whose it is, by
         // its mark, as that key is each contact's own (lib/sealed-packet.ts entryKey).
@@ -3684,6 +3790,14 @@ export class E2E {
       ...(nostrTo ? { nostrTo } : {}),
       ...(known?.nostrSaid !== undefined ? { nostrSaid: known.nostrSaid } : {}),
       ...(known?.nostrBackup ? { nostrBackup: known.nostrBackup } : {}),
+      // So do the chains their packets opened in, which tell a copy of one from a conversation gone
+      // on, and when this chat last started one anew with them (startAgainBroken).
+      ...(known?.chains ? { chains: known.chains } : {}),
+      ...(known?.restartedAt ? { restartedAt: known.restartedAt } : {}),
+      // One they started anew as what this chat sent no longer opened there, or as a backup was put
+      // back on their phone (`ag`): what this chat sent them before may never have opened, and goes
+      // again (sendAgainDue). A late copy of one asks nothing.
+      ...(known && !stale && message.ag === 1 && !known.request ? { sendAgain: againSince(known, Date.now()) } : known?.sendAgain !== undefined ? { sendAgain: known.sendAgain } : {}),
       // Their own queue here stays theirs (lib/contact-queues.ts). Someone new knows the own queue
       // when they wrote to it, or the contact link names it; else they know none.
       ...(known?.mine ? { mine: known.mine } : {}),
@@ -4024,7 +4138,7 @@ export class E2E {
         } catch {
           continue;
         }
-        return this.heardIn(slot, i, opened, !!given, sealed, heard);
+        return this.heardIn(slot, i, opened, given ? null : packet, sealed, heard);
       }
     }
     return { kind: 'refused', reason: 'unknown' };
@@ -4035,7 +4149,10 @@ export class E2E {
   // later, and from their account what they say of devices.
   // Where they read is taken from it unless they said it before from a queue made later (`qa`): a
   // late copy of an older message, carried nearby or held, never sends this chat back to it.
-  private async heardIn({ contact, way }: Slot, at: number, opened: core.Opened, given: boolean, sealed: boolean | undefined, heard = false): Promise<Received> {
+  // `packet`: the one it came in, whose chain is kept (Contact.chains); null for words a linked
+  // device's link gave as theirs.
+  private async heardIn({ contact, way }: Slot, at: number, opened: core.Opened, packet: Uint8Array | null, sealed: boolean | undefined, heard = false): Promise<Received> {
+    const given = !packet;
     const message = decodeMessage(opened.plaintext);
     // Their Erevos reads post-quantum messages: from now on this conversation seals them.
     opened = await pqTurnedOn(opened, message);
@@ -4069,6 +4186,8 @@ export class E2E {
         packs: takes ? message.zp === true || undefined : contact.packs,
       };
     }
+    const chains = packet ? withChain(contact.chains, packet) : undefined;
+    if (chains) updated = { ...updated, chains };
     const account = !given && (!way || direct);
     const renewed = account && !way ? await this.startedAgain(updated, message) : null;
     const learned = account && this.partOf(updated) ? await this.heardOf(updated, message) : null;

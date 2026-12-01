@@ -15,7 +15,7 @@ import { contactLink, parseContact } from '../lib/contact-code';
 import { accountBundle, accountIdentity, accountSign, bundleVerify, canPq, canSign, newAccount, pqOn, setCore, type Core } from '../lib/core';
 import { fromBase64, randomBytes, setHardCost, toHex, utf8Encode } from '../lib/crypto';
 import { qrRows } from '../lib/qr';
-import { BlockedContactError, E2E, NoKeyError, ONLINE, OPEN_EVERY, OPEN_RECENT, ONLINE_AFTER_WRITE, OwnCodeError, PREKEYS_EVERY, staleFirst, toBase64Url, type Received } from '../lib/e2e';
+import { BlockedContactError, E2E, NoKeyError, ONLINE, OPEN_EVERY, OPEN_RECENT, ONLINE_AFTER_WRITE, AGAIN_WITHIN, OwnCodeError, PREKEYS_EVERY, RESTART_AGAIN, staleFirst, toBase64Url, type Received } from '../lib/e2e';
 import { onShownEnded, placeSeenKey, placeShown, shownAt, spaceSeenKey, spaceShown } from '../lib/last-seen';
 import { giveLinkedName } from '../lib/linked-name';
 import { tookOf } from '../lib/queue-move';
@@ -560,10 +560,11 @@ t('a chat put back from a backup never seals with a message key it used after th
   store.delete('erevos.restored');
 });
 
-// Alice and Bob, who gave her his newer prekeys and took the conversation she started with them.
-async function withPrekeys(aliceKey: Uint8Array) {
-  const alice = await chat('space', 0, aliceKey);
-  const bob = await chat('space', 1);
+// Alice and Bob, who gave her his newer prekeys and took the conversation she started with them:
+// in the space's own chats, or in hidden chats (`holder`).
+async function withPrekeys(aliceKey: Uint8Array, holder: 'space' | 'hidden' = 'space') {
+  const alice = await chat(holder, 0, aliceKey);
+  const bob = await chat(holder, 1);
   const { identity: bobId } = await alice.e2e.addContact(bob.code, alice.from);
   const aliceId = message(await bob.e2e.receive(alice.e2e.pending()[0].first)).identity;
   await alice.e2e.firstSent(bobId);
@@ -604,9 +605,12 @@ t('a chat put back from a backup starts a new conversation with each contact, wh
   assert.equal(pending.identity, bobId);
   const sent = await restored.seal(bobId, 'after the restore', alice.from);
   assert.deepEqual(sent.first, pending.first);
-  // Bob's Erevos takes it quietly, as the one it sends in from then on.
+  // Bob's Erevos takes it quietly, as the one it sends in from then on, and sends again what he sent
+  // her with no word of having come, which her phone, put back, may never have opened.
   const started = message(await bob.e2e.receive(sent.first!));
   assert.deepEqual([started.identity, started.text, started.tag, started.added, started.request], [aliceId, '', '', false, false]);
+  assert.deepEqual(bob.e2e.sendAgainDue().map((d) => d.identity), [aliceId]);
+  assert.deepEqual(restored.sendAgainDue(), []);
   await restored.firstSent(bobId);
   assert.deepEqual(restored.pending(), []);
   assert.equal(message(await bob.e2e.receive(sent.packet)).text, 'after the restore');
@@ -618,6 +622,98 @@ t('a chat put back from a backup starts a new conversation with each contact, wh
   await E2E.open('space', 0, key);
   assert.deepEqual(await loadE2EData('space', 0, key), kept);
   store.delete('erevos.restored');
+});
+
+t('a contact whose packet opens in none of their conversations, nor is a copy of one that did, gets a new one, at most once an hour, and both talk again', async () => {
+  const key = randomBytes(32);
+  const { alice, bob, aliceId, bobId } = await withPrekeys(key, 'hidden');
+  const backup = await loadE2EData('hidden', 0, key);
+  await talkOn(alice.e2e, alice.from, bobId, bob.e2e, bob.from, aliceId);
+  // Alice's hidden chats put back with nothing started anew, as a phone whose start never reached
+  // Bob is too: what Bob sends now opens in none of her conversations.
+  await saveE2EData('hidden', 0, key, backup);
+  const restored = await E2E.open('hidden', 0, key);
+  assert.deepEqual(restored.pending(), []);
+  const morning = await bob.e2e.seal(aliceId, 'good morning', bob.from);
+  assert.deepEqual(await restored.receive(morning.packet), { kind: 'refused', reason: 'unknown', theirs: true });
+  // A new conversation starts with his prekeys, its first packet waiting for the relay; another of
+  // his starts nothing more.
+  const [started] = restored.pending();
+  assert.equal(started.identity, bobId);
+  // What she sent him with no word of having come goes again, in it, from two weeks back.
+  const [again] = restored.sendAgainDue();
+  assert.equal(again.identity, bobId);
+  assert.ok(Math.abs(again.since - (Date.now() - AGAIN_WITHIN)) < 60_000);
+  await restored.sentAgain(bobId);
+  assert.deepEqual(restored.sendAgainDue(), []);
+  // A conversation started on new prekeys only, as in withPrekeys, asked Bob for nothing of the kind.
+  assert.deepEqual(bob.e2e.sendAgainDue(), []);
+  const late = await bob.e2e.seal(aliceId, 'still there?', bob.from);
+  assert.deepEqual(await restored.receive(late.packet), { kind: 'refused', reason: 'unknown', theirs: true });
+  assert.deepEqual(restored.pending().map((p) => p.first), [started.first]);
+  // What she writes goes in it, after it, and Bob's Erevos takes it in place of the one it sends in.
+  const sent = await restored.seal(bobId, 'back again', alice.from);
+  assert.deepEqual(sent.first, started.first);
+  const taken = message(await bob.e2e.receive(sent.first!));
+  assert.deepEqual([taken.identity, taken.text, taken.added], [aliceId, '', false]);
+  // Its first message says what Bob sent before may never have opened on her phone: his go again too.
+  assert.deepEqual(bob.e2e.sendAgainDue().map((d) => d.identity), [aliceId]);
+  await restored.firstSent(bobId);
+  assert.equal(message(await bob.e2e.receive(sent.packet)).text, 'back again');
+  const welcome = await bob.e2e.seal(aliceId, 'welcome back', bob.from);
+  assert.equal(message(await restored.receive(welcome.packet)).text, 'welcome back');
+  assert.equal(message(await bob.e2e.receive((await restored.seal(bobId, 'thanks', alice.from)).packet)).text, 'thanks');
+  // Over an hour later, a copy of one that opened starts nothing; one that opens nowhere starts another.
+  const kept = await loadE2EData('hidden', 0, key);
+  const was = kept.contacts.find((c) => c.identity === bobId)!;
+  assert.ok(was.restartedAt && was.chains && was.chains.length > 0);
+  await saveE2EData('hidden', 0, key, { ...kept, contacts: kept.contacts.map((c) => (c.identity === bobId ? { ...c, restartedAt: was.restartedAt! - RESTART_AGAIN - 1 } : c)) });
+  const later = await E2E.open('hidden', 0, key);
+  assert.deepEqual(await later.receive(welcome.packet), { kind: 'refused', reason: 'unknown', theirs: true });
+  assert.deepEqual(later.pending(), []);
+  assert.deepEqual(await later.receive(late.packet), { kind: 'refused', reason: 'unknown', theirs: true });
+  const [anew] = later.pending();
+  assert.equal(anew.identity, bobId);
+  assert.notDeepEqual(anew.first, started.first);
+  const once = await later.seal(bobId, 'once more', alice.from);
+  message(await bob.e2e.receive(once.first!));
+  await later.firstSent(bobId);
+  assert.equal(message(await bob.e2e.receive(once.packet)).text, 'once more');
+  assert.equal(message(await later.receive((await bob.e2e.seal(aliceId, 'here', bob.from)).packet)).text, 'here');
+});
+
+t('a phone put back from a backup with no prekeys of a contact to start anew with gets theirs to start a new conversation, which both then talk in', async () => {
+  const { alice, bob, aliceId, bobId } = await withPrekeys(randomBytes(32), 'hidden');
+  // Bob answers in the conversation Alice started with his prekeys, which both send in from then on.
+  assert.equal(message(await alice.e2e.receive((await bob.e2e.seal(aliceId, 'hi', bob.from)).packet)).text, 'hi');
+  // His Erevos took that conversation: it holds none of her prekeys.
+  const backup = await loadE2EData('hidden', 1, bob.key);
+  assert.equal(backup.contacts[0].bundle, undefined);
+  await talkOn(alice.e2e, alice.from, bobId, bob.e2e, bob.from, aliceId);
+  await saveE2EData('hidden', 1, bob.key, backup);
+  await markRestore();
+  try {
+    // Put back, his phone starts nothing anew: it goes on in the conversation put back, moved past
+    // the keys it may have used since, which Alice's has gone on from.
+    const restored = await E2E.open('hidden', 1, bob.key);
+    assert.deepEqual(restored.pending(), []);
+    const lost = await restored.seal(aliceId, 'after the restore', bob.from);
+    assert.deepEqual(await alice.e2e.receive(lost.packet), { kind: 'refused', reason: 'unknown', theirs: true });
+    // Hers starts a new one with his prekeys, which his phone takes; each sends again what it sent
+    // the other with no word of having come.
+    const [started] = alice.e2e.pending();
+    assert.equal(started.identity, bobId);
+    assert.deepEqual(alice.e2e.sendAgainDue().map((d) => d.identity), [bobId]);
+    const sent = await alice.e2e.seal(bobId, 'are you there?', alice.from);
+    assert.deepEqual(sent.first, started.first);
+    message(await restored.receive(sent.first!));
+    assert.deepEqual(restored.sendAgainDue().map((d) => d.identity), [aliceId]);
+    await alice.e2e.firstSent(bobId);
+    assert.equal(message(await restored.receive(sent.packet)).text, 'are you there?');
+    assert.equal(message(await alice.e2e.receive((await restored.seal(aliceId, 'here again', bob.from)).packet)).text, 'here again');
+  } finally {
+    store.delete('erevos.restored');
+  }
 });
 
 test('a first packet is old unless it says a later start than the newest taken, whatever the clock', () => {

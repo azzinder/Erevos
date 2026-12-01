@@ -117,6 +117,21 @@ export type Contact = {
   /** The first packet of a conversation started here with their newer prekeys, base64, until the
    *  relay has taken it. Nothing waits for it: it goes on its own. */
   renew?: string;
+  /** When this chat last started a new conversation with them because a packet of theirs opened in
+   *  none of their conversations (ms, lib/e2e.ts startAgainBroken): another starts only RESTART_AGAIN
+   *  later. Missing while none was. */
+  restartedAt?: number;
+  /** The chains of the conversations with them that their packets opened in here, the latest
+   *  MAX_CHAINS, newest first: each the first 8 bytes of the key its packets name (hex), a dot, and
+   *  the highest number of theirs opened in it. One of theirs that opens in none of their
+   *  conversations yet names one of these at no higher a number is a copy of one taken, not a
+   *  conversation gone on where this chat cannot follow (lib/e2e.ts startAgainBroken). */
+  chains?: string[];
+  /** From when (ms) this chat's messages to them that have no word of having come are to go again,
+   *  in the conversation it sends in now: one was started anew, here or on their phone, as one of
+   *  the two went on where the other could not follow (lib/e2e.ts sendAgainDue). Missing once they
+   *  were marked to go (sentAgain), and while none was asked. */
+  sendAgain?: number;
   /** The `n` of this chat's account's device list they last said they hold (`dv`), 0 for none;
    *  missing while what they send says nothing of devices (an Erevos before, or a chat of theirs
    *  moved into or out of hidden chats), and with one this chat says nothing of devices to. */
@@ -700,6 +715,9 @@ const heldTags = (v: unknown): string[] => (Array.isArray(v) ? v.filter(isTag).s
 /** The most first-message ids kept for a contact: 16 bytes each, 2 KB as kept. An Erevos before
  *  kept 16, and keeps the latest 16 of these. */
 export const MAX_SEEN_EACH = 64;
+/** The most chains kept for a contact (Contact.chains): about 30 bytes each. */
+export const MAX_CHAINS = 32;
+const isChain = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{16}\.\d{1,10}$/.test(v);
 
 function checkedContact(value: unknown): Contact | null {
   const v = (value ?? {}) as Partial<Record<keyof Contact, unknown>>;
@@ -738,6 +756,9 @@ function checkedContact(value: unknown): Contact | null {
     ...(isBase64(v.bundle) && v.bundle ? { bundle: v.bundle, ...(isTime(v.bundleAt) && v.bundleAt > 0 ? { bundleAt: v.bundleAt } : {}) } : {}),
     ...(isTime(v.bundleSent) ? { bundleSent: v.bundleSent } : {}),
     ...(isBase64(v.renew) && v.renew ? { renew: v.renew } : {}),
+    ...(isTime(v.restartedAt) && v.restartedAt > 0 ? { restartedAt: v.restartedAt } : {}),
+    ...(Array.isArray(v.chains) && v.chains.some(isChain) ? { chains: v.chains.filter(isChain).slice(0, MAX_CHAINS) } : {}),
+    ...(isTime(v.sendAgain) ? { sendAgain: v.sendAgain } : {}),
     ...(isCount(v.dv) ? { dv: v.dv } : {}),
     ...(v.calls === true ? { calls: true as const } : {}),
     ...(v.byDevice === true ? { byDevice: true as const } : {}),

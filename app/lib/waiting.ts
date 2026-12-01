@@ -34,6 +34,11 @@ type Chats = Pick<SpaceChats, 'e2e' | 'history'>;
 // as sending and had not sent yet when it closed, its chats still opening, waits the same way
 // (keepUnsent), rather than go with the screen.
 //
+// So do ours that went with no word of having come, once a new conversation started with their
+// contact as one of the two phones went on where the other could not follow (lib/e2e.ts
+// sendAgainDue, startAgainBroken): marked waiting again, they go again in the new one, each with its
+// tag, so their phone shows once one it had already.
+//
 // Each try seals the message anew, which moves the conversation on, and a contact's phone can skip
 // only so many it never got. So a message is tried only when there is a way for it, and after a
 // failed try it waits longer each time before the next.
@@ -146,6 +151,12 @@ export function sendWaiting(chats: Chats, place: SendPlace, now = Date.now()): P
 
 async function sendAll({ e2e, history }: Chats, place: SendPlace, now: number): Promise<Went[]> {
   const went: Went[] = [];
+  // Ours that may never have opened on their phone wait to go again, in the conversation started
+  // anew with them (lib/e2e.ts sendAgainDue), before the others that wait.
+  for (const { identity, since } of e2e.sendAgainDue()) {
+    await history.sendAgain(`${CONTACT_PREFIX}${identity}`, since);
+    await e2e.sentAgain(identity);
+  }
   if (place.relayUp && place.sends) {
     went.push(...(await holdAgain({ e2e, history }, place, now)));
     if (ownerLooks()) went.push(...(await rearmSafety({ e2e, history }, place, now)));

@@ -24,7 +24,9 @@ import { cameAt, canPick, firstLater, LATEST, laterTheirs, quickTimes, SENT_WITH
 import { keepUnsent, nextDue, sendWaiting, takeBack, type SendPlace } from '../lib/waiting';
 import { isTag, WAITING } from '../lock/history';
 import { setCurrentSpace } from '../lock/keys';
+import { markRestore } from '../lock/restored';
 import { blobs, files } from './files-memory';
+import { store } from './secure-memory';
 import { ready as relayReady, relayNote, startRelay } from './real-relay';
 
 const built = new URL('./.core/erevos_ffi.js', import.meta.url);
@@ -50,7 +52,8 @@ async function twoPhones() {
   blobs.clear();
   setCurrentSpace(0, randomBytes(32));
   const bob = await spaceChats();
-  const alice = await E2E.open('space', 1, randomBytes(32));
+  const aliceKey = randomBytes(32);
+  const alice = await E2E.open('space', 1, aliceKey);
   const aliceNearby = new Nearby();
   const toAlice: Uint8Array[] = [];
   let up = false;
@@ -85,7 +88,7 @@ async function twoPhones() {
     forgetSpaceChats();
     setCurrentSpace(null);
   };
-  return { bob, alice, peer, toAlice, link, radio, done };
+  return { bob, alice, aliceKey, peer, toAlice, link, radio, done };
 }
 
 test('what waits goes only once there is a way, in order, with its tag', { skip: !coreReady }, async () => {
@@ -109,6 +112,48 @@ test('what waits goes only once there is a way, in order, with its tag', { skip:
     for (const packet of toAlice) came.push((await alice.receive(packet)) as Extract<Received, { kind: 'message' }>);
     assert.deepEqual(came.map((m) => [m.text, m.tag]), [['first', 'aaaaaaaaaaaa'], ['second', 'bbbbbbbbbbbb']]);
   } finally {
+    done();
+  }
+});
+
+test('once a new conversation started as one phone went on where the other could not follow, ours with one mark go again in it, with their tags', { skip: !coreReady }, async () => {
+  const { bob, alice, aliceKey, peer, toAlice, link, done } = await twoPhones();
+  try {
+    const bobId = alice.contacts()[0].identity;
+    const aliceId = peer.slice('contact:'.length);
+    // Alice's first packet reached Bob, who gave her his newer prekeys, which she keeps to start anew with.
+    await alice.firstSent(bobId);
+    const keys = await bob.e2e.seal(aliceId, '', '', { at: none, keys: true });
+    await alice.receive(keys.packet);
+    await bob.e2e.keysGiven(aliceId);
+    assert.deepEqual(bob.e2e.sendAgainDue(), []);
+    const now = Date.now();
+    await bob.history.add({ peer, text: 'came', mine: true, at: now - 120_000, tag: 'eeeeeeeeeeee', mark: 1 });
+    await bob.history.add({ peer, text: 'never opened', mine: true, at: now - 60_000, tag: 'ffffffffffff', mark: 0 });
+    await bob.history.add({ peer, text: 'long ago', mine: true, at: now - 15 * 24 * 3600_000, tag: 'gggggggggggg', mark: 0 });
+    await bob.history.add({ peer, text: 'theirs', mine: false, at: now - 30_000, tag: 'hhhhhhhhhhhh', mark: 0 });
+
+    // Alice's phone is put back from a backup: it starts a new conversation with Bob, which says
+    // that what he sent may never have opened there.
+    await markRestore();
+    const restored = await E2E.open('space', 1, aliceKey);
+    const back = await restored.seal(bobId, 'back', '', { at: none });
+    assert.ok(back.first, 'the new conversation goes first, with Bob\'s newer prekeys');
+    await bob.e2e.receive(back.first!);
+    await bob.e2e.receive(back.packet);
+    assert.deepEqual(bob.e2e.sendAgainDue().map((d) => d.identity), [aliceId]);
+
+    // With the next look, his with one mark from the last two weeks go again, in it, with their tags.
+    link(true);
+    const went = await sendWaiting(bob, nowhere);
+    assert.deepEqual(went.map((w) => w.tag), ['ffffffffffff']);
+    assert.deepEqual(bob.e2e.sendAgainDue(), []);
+    const marks = Object.fromEntries(bob.history.messages().map((m) => [m.text, m.mark]));
+    assert.deepEqual(marks, { came: 1, 'never opened': 0, 'long ago': 0, theirs: 0 });
+    const opened = (await restored.receive(toAlice[toAlice.length - 1])) as Extract<Received, { kind: 'message' }>;
+    assert.deepEqual([opened.kind, opened.text, opened.tag], ['message', 'never opened', 'ffffffffffff']);
+  } finally {
+    store.delete('erevos.restored');
     done();
   }
 });

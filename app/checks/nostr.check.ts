@@ -57,7 +57,8 @@ import { setCurrentSpace } from '../lock/keys';
 import { checkedNostr, EMPTY_SPACE, NOSTR_DEFAULT, NOSTR_RELAYS, saveHiddenData } from '../lock/space-data';
 import { files } from './files-memory';
 import { ready as relayReady, relayNote, startRelay } from './real-relay';
-import './secure-memory';
+import { markRestore } from '../lock/restored';
+import { store } from './secure-memory';
 
 const built = new URL('./.core/erevos_ffi.js', import.meta.url);
 const coreReady = existsSync(built);
@@ -1288,5 +1289,44 @@ t('a text of hidden chats that no server took goes to Nostr when they read there
     await until(() => came.includes('no server took it'));
   } finally {
     stop();
+  }
+});
+
+t('a text of hidden chats put back from a backup that no server took goes to Nostr after the first packet of the conversation started anew, and opens there', async () => {
+  setThroughTor('off');
+  setNostrOpen(relays.opener());
+  setNostr([ONE]);
+  const alice = await chat('space', 0);
+  const bob = await chat('hidden', 1);
+  const { toBob, toAlice } = await meet(alice, bob);
+  message(await tell(alice, toBob, bob));
+  // Bob's hidden chats put back from a backup: a new conversation starts with Alice's prekeys, its
+  // first packet waiting for a server.
+  await markRestore();
+  try {
+    const restored = await E2E.open('hidden', 1, bob.place.key);
+    assert.deepEqual(restored.pending().map((p) => p.identity), [toAlice]);
+    const came: string[] = [];
+    const stop = readNostr(
+      nostrReaderOf(
+        () => alice.e2e,
+        async (packet) => {
+          const got = await alice.e2e.receive(packet);
+          if (got.kind === 'message' && got.text) came.push(got.text);
+        },
+      ),
+    );
+    try {
+      const sealed = await restored.seal(toAlice, 'after the restore', bob.from);
+      assert.ok(sealed.first && sealed.nostr, 'it goes in the new conversation, after its first packet');
+      const way = await handOverHidden(restored, { url: 'ws://127.0.0.1:9' }, toAlice, { sealed: { ...sealed, spare: sealed.spare ?? null }, packets: [sealed.packet] }, 'message', false);
+      assert.equal(way, 'nostr');
+      // Without that first packet her phone could open none of it.
+      await until(() => came.includes('after the restore'));
+    } finally {
+      stop();
+    }
+  } finally {
+    store.delete('erevos.restored');
   }
 });
