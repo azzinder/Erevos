@@ -251,6 +251,23 @@ test('the Ways screen says the word first, then what to do first with its button
   assert.match(reads, /const chats = await spaceChats\(\);\s*const contacts = chats\.e2e\.contacts\(\)\.filter\(\(contact\) => !contact\.request\);/);
 });
 
+test('the Ways line on home never runs past a narrow screen: what waits goes under the word, with the chevron, and a long text goes on in the next line', () => {
+  const home = read('../app/index.tsx');
+  // The line wraps, and is never wider than its row.
+  assert.match(home, /accessibilityLabel=\{waysLabel\}\s*style=\{\(\{ pressed \}\) => \[styles\.status, styles\.statusWraps, pressed && styles\.pressed\]\}/);
+  assert.match(home, /status: \{\s*flexDirection: 'row',\s*maxWidth: '100%',/);
+  assert.match(home, /statusWraps: \{\s*flexWrap: 'wrap',\s*rowGap: 2,\s*\},/);
+  // Two parts, each kept together, their texts free to go on in a next line.
+  assert.match(home, /statusPart: \{\s*flexDirection: 'row',\s*alignItems: 'center',\s*gap: space\.sm,\s*flexShrink: 1,\s*\},/);
+  assert.match(home, /statusText: \{\s*fontSize: 12,\s*flexShrink: 1,\s*\},/);
+  const line = home.slice(home.indexOf('accessibilityLabel={waysLabel}'), home.indexOf("relay === 'unknown' ? ("));
+  assert.equal(line.split('<View style={styles.statusPart}>').length - 1, 2);
+  // The chevron ends the last part: the word's when nothing waits, else that of what waits; never alone on a line.
+  assert.match(line, /\{waysWaiting > 0 \? null : <ChevronIcon color=\{colors\.textFaint\} size=\{12\} \/>\}\s*<\/View>/);
+  assert.match(line, /\{plural\(waysWaiting, '· \{n\} waits to go', '· \{n\} wait to go'\)\}\s*<\/Text>\s*<ChevronIcon color=\{colors\.textFaint\} size=\{12\} \/>\s*<\/View>/);
+  assert.equal(line.split('<ChevronIcon').length - 1, 2);
+});
+
 test('home shows the banner under the Ways line, only with a server: a tap opens Ways, and ✕ hides it until it says something else', () => {
   const home = read('../app/index.tsx');
   assert.match(home, /\{erevosOn && relay === 'ready' \? <GoesBanner input=\{waysRead\?\.input \?\? null\} \/> : null\}\s*<\/View>\s*\) : null;\s*const header = \(/);

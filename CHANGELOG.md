@@ -27,8 +27,9 @@ and 0.1.15 never came out.
   on home, a word says how they go now: **Sending**; **Connecting…**, while the server is asked for the first time in a
   run or Tor starts; **Waiting**, when a way is on but reaches no one now; or **No connection**, when none is on. When
   something keeps them, **What to do first** says what, with a button to where it is done: set a server when nothing
-  takes messages, or check the phone's internet when the server does not answer. The card of the phones nearby names
-  those of your contacts near now. Only the open space's contacts are named, never those of its hidden chats.
+  takes messages, or check the phone's internet when the server does not answer. On a narrow screen, how many wait
+  goes under the word on home, so the line never runs past the edge. The card of the phones nearby names those of
+  your contacts near now. Only the open space's contacts are named, never those of its hidden chats.
 - **Ways say whom SMS is ready for**: the SMS card of **Ways** names the contacts it is ready for, and those it cannot
   reach, with no number linked; and when SMS is turned on but Erevos is not the SMS app, so that nothing goes by SMS,
   **What to do first** says so, with **Make Erevos the SMS app**.
