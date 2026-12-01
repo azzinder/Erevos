@@ -25,14 +25,11 @@ ignore = [
     # writes, in the app's own private folder. Even arti 0.48 still pins rusqlite 0.40. Taken out
     # once arti moves to rusqlite 0.41 (`cargo tree -i libsqlite3-sys` shows 0.39 or later).
     "RUSTSEC-2026-0459",
-    # curve25519-dalek 4.1.3 and 5.0.0 (in its AVX-512 IFMA backend, a scalar multiplication on a
-    # point someone else chose can come out wrong; the AVX2, serial and fiat backends are fine): that
-    # backend is never built here. 4.1.3 builds it only with a nightly compiler, and
-    # rust-toolchain.toml pins stable 1.99.1; 5.0.0 only with `--cfg curve25519_dalek_backend="avx512"`
-    # or the avx512ifma and avx512vl target features (`-C target-cpu=native` on such a CPU), and no
-    # build here sets RUSTFLAGS or target features (Android and the web pass only
-    # --remap-path-prefix). 4.1.3 comes with the core's ed25519-dalek 2 and x25519-dalek 2, which
-    # OpenMLS's crypto crates pin too, and has no fixed 4.x; 5.0.0 with arti's ed25519-dalek 3. Taken
-    # out once neither is left (`cargo tree -i curve25519-dalek@4.1.3` and `@5.0.0` print nothing).
+    # curve25519-dalek 4.1.3 (in its AVX-512 IFMA backend, a scalar multiplication on a point someone
+    # else chose can come out wrong; the AVX2, serial and fiat backends are fine): that backend is
+    # never built here. 4.1.3 builds it only with a nightly compiler, and rust-toolchain.toml pins
+    # stable 1.99.1. It comes with the core's ed25519-dalek 2 and x25519-dalek 2, which OpenMLS's
+    # crypto crates pin too, and has no fixed 4.x. Tor's (arti's ed25519-dalek 3) is 5.1.0, which has
+    # the fix. Taken out once 4.1.3 is not left (`cargo tree -i curve25519-dalek@4.1.3` prints nothing).
     "RUSTSEC-2026-0620",
 ]

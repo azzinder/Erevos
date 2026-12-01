@@ -45,7 +45,7 @@ The sixth release candidate of Erevos Lite: Erevos 3.0.0-rc.6 for Erevos's own c
 ### Under the hood
 
 - As in Erevos 3.0.0-rc.6: `cargo audit` passes again: RUSTSEC-2026-0620 (curve25519-dalek, a wrong result in its
-  AVX-512 backend) is let through, as that backend is never built here.
+  AVX-512 backend) is let through, as that backend is never built here; Tor's copy is now 5.1.0, which has the fix.
 - As in Erevos 3.0.0-rc.6: a packet of a known contact that opens in none of the conversations with them, and is no
   copy of one that did, starts a new conversation at most once an hour; its first message, as every one of a
   conversation started anew, has both sides send again what had no word of having come in the last 14 days. A backup
@@ -201,7 +201,8 @@ The sixth release candidate of Erevos Lite: Erevos 3.0.0-rc.6 for Erevos's own c
   where and when it was taken after **Photos leave with their place and time** was turned off.
 - `cargo audit` passes again (`.cargo/audit.toml`): RUSTSEC-2026-0620 (curve25519-dalek, a wrong result in its AVX-512
   backend) is let through, as that backend is never built here: the core builds with stable Rust, and no build turns
-  on AVX-512.
+  on AVX-512. Tor's copy (arti's, `crates/erevos-tor`) is now curve25519-dalek 5.1.0, which has the fix, so a build
+  with AVX-512 turned on would get it too; the core's 4.1.3 has no fixed 4.x yet, and the exception stays for it alone.
 - The Immich server's address and API key are kept with the Collection of their space or hidden place, encrypted with
   it, and so in its backups, as the WebDAV server's password is; no linked device is sent them. A copy for the gallery
   is decrypted from the Collection's pieces as it is written there, and nowhere else (`Gallery.kt`, Android's
