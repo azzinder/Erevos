@@ -1044,6 +1044,10 @@ export class E2E {
   private readonly nostrSealed = new Map<string, string>();
   // The name `seal` sealed with `keys` said (nameDue), by contact, until `keysGiven`.
   private readonly nameSealed = new Map<string, string>();
+  // When the prekeys `seal` gave with `keys` were made (prekeysFor), by contact, until `keysGiven`:
+  // what it gave, not what is newest when they went, as the space's, for a chat moved here from it,
+  // may have opened meanwhile.
+  private readonly prekeysSealed = new Map<string, number>();
   // Whether contacts are asked for a bell on the relay with each text through Nostr: hidden chats,
   // which hear of what came only so while closed (lib/nostr.ts).
   private bells = false;
@@ -1064,6 +1068,8 @@ export class E2E {
   // asked for each time, as it is open in memory only while the space's chats are (lib/place-chats.ts).
   // None for the space's own chat.
   private spaceVoice: () => Voice | null = () => null;
+  // Whether those are hidden chats, whose space's account may open after them (spaceVoice).
+  private spaceLater = false;
   // This account as a chat moved from it speaks as it, once asked for (voice).
   private voiced: Voice | null = null;
 
@@ -1107,7 +1113,10 @@ export class E2E {
     e2e.bells = holder !== 'space';
     // Only hidden chats speak as their space, never the space as one of its hidden places: what the
     // space sends never waits on whether hidden chats are open.
-    if (holder !== 'space') e2e.spaceVoice = voice;
+    if (holder !== 'space') {
+      e2e.spaceVoice = voice;
+      e2e.spaceLater = true;
+    }
     if (takesPart) e2e.fanout = await loadFanoutData(holder, space, key);
     if (takesPart && holder === 'space') await keepFanoutFile(space, key, e2e.fanout).catch(() => undefined);
     if (restore && data.restore !== restore && core.canRestore()) await e2e.putBack(restore, made);
@@ -1153,14 +1162,21 @@ export class E2E {
 
   // A backup put back (lock/restored.ts), the first time this chat opens since: each contact's
   // conversations moved past the keys they may have used, and a new one started with them, all in
-  // one save. An account made only now was not in the backup: no contact holds a list of it. Each
-  // contact's own queue is still theirs; the ones kept ready may have been given out since, to
-  // contacts the backup does not hold, so none is given again: they go, after the same grace as a
-  // queue moved.
+  // one save. One moved here from the space, while the space's chats are not open yet, starts once
+  // they are (Contact.anewDue, startDue). An account made only now was not in the backup: no contact
+  // holds a list of it. Each contact's own queue is still theirs; the ones kept ready may have been
+  // given out since, to contacts the backup does not hold, so none is given again: they go, after
+  // the same grace as a queue moved.
   private async putBack(restore: string, made: boolean): Promise<void> {
     const now = Date.now();
     const ready = (this.data.ready ?? []).map(({ r, u }) => ({ r, u, until: now + GRACE }));
-    const contacts = await Promise.all(this.data.contacts.map(async (contact) => this.startAnew(await restoredContact(contact, now), now)));
+    const contacts = await Promise.all(
+      this.data.contacts.map(async (contact) => {
+        const restored = await restoredContact(contact, now);
+        const started = await this.startAnew(restored, now);
+        return started === restored && this.waitsForSpace(restored) ? { ...restored, anewDue: now } : started;
+      }),
+    );
     await this.save({ ...this.data, contacts, restore, ...(made ? {} : { putBack: now }), ready: undefined, gone: withGone(this.data.gone, ready) });
   }
 
@@ -1219,6 +1235,37 @@ export class E2E {
     const started = await this.startAnew(contact, now, true);
     if (started === contact) return;
     await this.save(this.withContact({ ...started, restartedAt: now, sendAgain: againSince(contact, now) }));
+  }
+
+  // Whether a contact's new conversation waits for the space's chats to open: one who knows these
+  // hidden chats by the space's account, as a chat moved here from it (movedVoice), while the space's
+  // chats are not open. Not one moved from elsewhere, nor on a linked device.
+  private waitsForSpace(contact: Pick<Contact, 'ownIdentity'>): boolean {
+    return this.spaceLater && !!contact.ownIdentity && !this.data.own && !this.link?.through && this.spaceVoice() === null;
+  }
+
+  /**
+   * The new conversations a backup put back could not start yet (Contact.anewDue): with a chat moved
+   * here from the space, while the space's chats were not open. Started now, as putBack would have,
+   * once they are, asked for and never waited on; while they are not, nothing. Each starts once: one
+   * that still cannot (moved from elsewhere, or with no newer prekeys of theirs) is left to
+   * startAgainBroken. Called before what waits goes (lib/waiting.ts), so it goes in the new one.
+   */
+  startDue(): Promise<void> {
+    if (!this.data.contacts.some((contact) => contact.anewDue !== undefined)) return Promise.resolve();
+    return this.run(async () => {
+      const now = Date.now();
+      let started = false;
+      const contacts = await Promise.all(
+        this.data.contacts.map(async (contact) => {
+          if (contact.anewDue === undefined || this.waitsForSpace(contact)) return contact;
+          started = true;
+          const { anewDue: _due, ...rest } = contact;
+          return this.startAnew(rest, now);
+        }),
+      );
+      if (started) await this.save({ ...this.data, contacts });
+    });
   }
 
   /**
@@ -2443,9 +2490,10 @@ export class E2E {
   putIn(contact: Contact, said = 0): Promise<void> {
     return this.run(async () => {
       // Its own queue was the other chat's, and what they knew of its own queue is nothing to this one's.
-      const { dv: _dv, list: _list, endpoints: _endpoints, direct: _direct, listSent: _sent, listGiven: _given, took: _took, told: _told, onNew: _onNew, qaFloor: _floor, qaBase: _base, ringTell: _ring, mine: _mine, knows: _knows, ...plain } = contact;
-      // Back where it was first: they know this chat by its own identity again.
-      const own = contact.ownIdentity === this.identityHex() ? { ownIdentity: '' } : {};
+      const { dv: _dv, list: _list, endpoints: _endpoints, direct: _direct, listSent: _sent, listGiven: _given, took: _took, told: _told, onNew: _onNew, qaFloor: _floor, qaBase: _base, ringTell: _ring, mine: _mine, knows: _knows, anewDue: _due, ...plain } = contact;
+      // Back where it was first: they know this chat by its own identity again, and a new conversation
+      // a backup put back could not start where it was starts here (startDue). Elsewhere it cannot.
+      const own = contact.ownIdentity === this.identityHex() ? { ownIdentity: '', ...(contact.anewDue !== undefined ? { anewDue: contact.anewDue } : {}) } : {};
       // When they were told the other's queue, and heard on it, is nothing to this chat's own; what
       // the other said them last (`said`, its `qa`) is what this chat says later than, by as much as
       // its own moves on from now (Contact.qaFloor, qaBase).
@@ -2744,7 +2792,7 @@ export class E2E {
       const { timer, timerAt } = contact;
       const once = text ? lasts : 0;
       const signal = text ? null : call;
-      const { ns: tellsNostr = false, nm: tellsName = false, ...keyed } = (!text && keys ? this.keysFor(contact) : null) ?? {};
+      const { ns: tellsNostr = false, nm: tellsName = false, made, ...keyed } = (!text && keys ? this.keysFor(contact) : null) ?? {};
       // The key this chat reads their texts on Nostr with, made the first time it is told them.
       if (tellsNostr && nostrRelays() && !contact.nostr) {
         contact = { ...contact, nostr: await newNostrKey() };
@@ -2785,6 +2833,7 @@ export class E2E {
       // Writing, reacting, pinning or calling accepts a request; telling them only what came or was read never does.
       const sealed = await this.sealFor(contact, [message], !!text || !!message.react || acts(message.more) || signal?.kind === 'offer', leaving);
       if (list) this.listSealed.set(identity, { ...list, at: Date.now() });
+      if (made !== undefined) this.prekeysSealed.set(identity, made);
       if (tellsNostr) this.nostrSealed.set(identity, this.nostrSaid(contact));
       if (tellsName) this.nameSealed.set(identity, this.myName());
       const { packets: [packet], sender, relay, relayKey, spare, first, copies, through, torChat } = sealed;
@@ -3405,7 +3454,8 @@ export class E2E {
   // prekeys, and its device list with its bundle, whose key signed it (`ak`, `dl`); and where this
   // chat reads on Nostr, should that have changed since it last told them (`ns`, made in `seal`).
   // And the name this chat goes by, should it have changed since it last told them (`nm`).
-  private keysFor(contact: Contact): { ak?: string; dl?: DeviceList; ns?: true; nm?: true } | null {
+  // `made`: when the prekeys in `ak` were made, for keysGiven, not said to them.
+  private keysFor(contact: Contact): { ak?: string; made?: number; dl?: DeviceList; ns?: true; nm?: true } | null {
     const keys = this.prekeysFor(contact);
     const ns = this.nostrDue(contact);
     const nm = this.nameDue(contact);
@@ -3439,18 +3489,18 @@ export class E2E {
   // with them as the space (movedVoice), and nothing of devices; none while the space is not open
   // here, nor to one who knows it by another identity. Not from a linked device, nor to a request not
   // accepted.
-  private prekeysFor(contact: Contact): { ak: string; dl?: DeviceList } | null {
+  private prekeysFor(contact: Contact): { ak: string; made?: number; dl?: DeviceList } | null {
     if (this.link?.through || contact.request || !contact.conversations[0]) return null;
     if (contact.ownIdentity) {
       const theirs = this.movedVoice(contact)?.prekeys();
-      return theirs && (contact.bundleSent ?? 0) < theirs.at ? { ak: toBase64Url(theirs.bundle) } : null;
+      return theirs && (contact.bundleSent ?? 0) < theirs.at ? { ak: toBase64Url(theirs.bundle), made: theirs.at } : null;
     }
     const newest = this.data.prekeys?.[0];
     const prekeys = newest !== undefined && (contact.bundleSent ?? 0) < newest.at;
     const list = this.listFor(contact);
     if (!prekeys && !list) return null;
     const ak = toBase64Url(newest ? fromBase64(newest.bundle) : this.bundle);
-    return { ak, ...(list ? { dl: { b: list.b, s: list.s, ...(list.r ? { r: routesFor(list.r, contact.identity) } : {}) } } : {}) };
+    return { ak, ...(newest ? { made: newest.at } : {}), ...(list ? { dl: { b: list.b, s: list.s, ...(list.r ? { r: routesFor(list.r, contact.identity) } : {}) } } : {}) };
   }
 
   // What this chat says of Nostr to a contact: its key for them, whether it asks for a bell, and
@@ -3505,8 +3555,10 @@ export class E2E {
   keysGiven(identity: string): Promise<void> {
     return this.run(async () => {
       const contact = this.find(identity);
-      // Of the space's, for a chat moved here from it, as prekeysFor gave them.
-      const newest = contact?.ownIdentity ? (this.movedVoice(contact)?.prekeys() ?? undefined) : this.data.prekeys?.[0];
+      // The prekeys it gave, as it gave them: the space's, for a chat moved here from it, only if the
+      // space was open then, not because it opened since.
+      const made = this.prekeysSealed.get(identity);
+      this.prekeysSealed.delete(identity);
       const sealed = this.listSealed.get(identity);
       this.listSealed.delete(identity);
       const said = this.nostrSealed.get(identity);
@@ -3516,7 +3568,8 @@ export class E2E {
       const named = this.nameSealed.get(identity);
       this.nameSealed.delete(identity);
       const name = named !== undefined ? { nameSaid: named } : {};
-      if (contact && (newest || sealed || said !== undefined || named !== undefined)) await this.save(this.withContact({ ...contact, ...(newest ? { bundleSent: newest.at } : {}), ...list, ...nostr, ...name }));
+      const given = made !== undefined ? { bundleSent: Math.max(contact?.bundleSent ?? 0, made) } : {};
+      if (contact && (made !== undefined || sealed || said !== undefined || named !== undefined)) await this.save(this.withContact({ ...contact, ...given, ...list, ...nostr, ...name }));
     });
   }
 
@@ -3898,6 +3951,9 @@ export class E2E {
       // on, and when this chat last started one anew with them (startAgainBroken).
       ...(known?.chains ? { chains: known.chains } : {}),
       ...(known?.restartedAt ? { restartedAt: known.restartedAt } : {}),
+      // A new conversation they start is the one a backup put back could not start yet here
+      // (startDue): none starts. A late copy of an old one is not.
+      ...(stale && known.anewDue !== undefined ? { anewDue: known.anewDue } : {}),
       // One they started anew as what this chat sent no longer opened there, or as a backup was put
       // back on their phone (`ag`): what this chat sent them before may never have opened, and goes
       // again (sendAgainDue). A late copy of one asks nothing.

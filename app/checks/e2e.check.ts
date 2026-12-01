@@ -1871,6 +1871,89 @@ t('a chat moved into hidden chats gives its contact the space\'s newer prekeys o
   assert.equal(message(await bobNow.receive((await moved.seal(bobId, 'and back', queue)).packet)).text, 'and back');
 });
 
+t('a chat moved into hidden chats, put back from a backup before the space\'s chats are open, starts anew as the space once they are, with nothing said between', async () => {
+  const { alice, bob, aliceId, bobId, key, hidden, holder, hiddenKey, queue } = await movedWithPrekeys();
+  const backup = await loadE2EData(holder, 0, hiddenKey);
+  await talkOn(hidden, queue, bobId, bob.e2e, bob.from, aliceId);
+  const space = await loadE2EData('space', 0, key);
+  await saveE2EData(holder, 0, hiddenKey, backup);
+  await markRestore();
+  try {
+    // Put back while the space's chats are not open: nothing starts, and it waits for them, never on them.
+    let spaceOpen = false;
+    const voice = () => (spaceOpen ? alice.e2e.voice() : null);
+    const restored = await E2E.open(holder, 0, hiddenKey, voice);
+    assert.deepEqual(restored.pending(), []);
+    await restored.startDue();
+    assert.deepEqual(restored.pending(), []);
+    // Opened again meanwhile, as when the phone restarts: still to start, though the backup is not put back twice.
+    const again = await E2E.open(holder, 0, hiddenKey, voice);
+    assert.deepEqual(again.pending(), []);
+    // Once they are open, it starts as the space, once, before anything is said.
+    spaceOpen = true;
+    await again.startDue();
+    const [pending] = again.pending();
+    assert.equal(pending.identity, bobId);
+    await again.startDue();
+    assert.deepEqual(again.pending(), [pending]);
+    // Bob's Erevos takes it as Alice's, sends again what may never have opened on her phone, and both talk again.
+    const sent = await again.seal(bobId, 'after the restore', queue);
+    assert.deepEqual(sent.first, pending.first);
+    const started = message(await bob.e2e.receive(sent.first!));
+    assert.deepEqual([started.identity, started.text, started.request], [aliceId, '', false]);
+    assert.deepEqual(bob.e2e.sendAgainDue().map((d) => d.identity), [aliceId]);
+    await again.firstSent(bobId);
+    assert.equal(message(await bob.e2e.receive(sent.packet)).text, 'after the restore');
+    assert.equal(message(await again.receive((await bob.e2e.seal(aliceId, 'welcome back', bob.from)).packet)).text, 'welcome back');
+    // Nothing of it is kept in the space.
+    assert.deepEqual(await loadE2EData('space', 0, key), space);
+
+    // Put back again before any space's chats are open, and then another space's are: not the one it
+    // moved from, so nothing starts, and it waits no more.
+    const other = await chat('space', 3);
+    await saveE2EData(holder, 0, hiddenKey, backup);
+    await markRestore();
+    let opened: E2E | null = null;
+    const elsewhere = await E2E.open(holder, 0, hiddenKey, () => opened?.voice() ?? null);
+    const due = async () => (await loadE2EData(holder, 0, hiddenKey)).contacts.find((c) => c.identity === bobId)?.anewDue !== undefined;
+    assert.equal(await due(), true);
+    opened = other.e2e;
+    await elsewhere.startDue();
+    assert.deepEqual(elsewhere.pending(), []);
+    assert.equal(await due(), false);
+  } finally {
+    store.delete('erevos.restored');
+  }
+});
+
+t('a chat moved into hidden chats counts the space\'s prekeys as given only when what went gave them', async () => {
+  const { bob, aliceId, bobId, key, holder, hiddenKey, queue } = await movedWithPrekeys();
+  // The space makes newer prekeys, while its chats are not open with the hidden ones yet.
+  const kept = await loadE2EData('space', 0, key);
+  await saveE2EData('space', 0, key, { ...kept, prekeys: kept.prekeys!.map((p) => ({ ...p, at: p.at - PREKEYS_EVERY })) });
+  const space = await E2E.open('space', 0, key);
+  let spaceOpen = false;
+  const moved = await E2E.open(holder, 0, hiddenKey, () => (spaceOpen ? space.voice() : null));
+  // Bob is to be told the name the hidden chats go by: sealed with none of the space's prekeys, as it is not open.
+  await moved.setMyName('Ann');
+  assert.deepEqual(moved.keysDue(), [bobId]);
+  const named = await moved.seal(bobId, '', queue, { keys: true });
+  // The space's chats open before it went: what went gave none of their prekeys, which are still to go.
+  spaceOpen = true;
+  await moved.keysGiven(bobId);
+  assert.deepEqual(moved.keysDue(), [bobId]);
+  message(await bob.e2e.receive(named.packet));
+  const keys = await moved.seal(bobId, '', queue, { keys: true });
+  await moved.keysGiven(bobId);
+  assert.deepEqual(moved.keysDue(), []);
+  message(await bob.e2e.receive(keys.packet));
+  // With them Bob starts a new conversation, which the hidden chats open as the space.
+  const [renew] = bob.e2e.pending();
+  assert.equal(renew.identity, aliceId);
+  await bob.e2e.firstSent(aliceId);
+  assert.equal(message(await moved.receive(renew.first)).identity, bobId);
+});
+
 t('a chat locked with a PIN keeps it when saved, in hidden chats, where it asks nothing, and back in the space', async () => {
   setHardCost({ m: 64, t: 1 });
   try {

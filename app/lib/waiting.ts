@@ -151,6 +151,10 @@ export function sendWaiting(chats: Chats, place: SendPlace, now = Date.now()): P
 
 async function sendAll({ e2e, history }: Chats, place: SendPlace, now: number): Promise<Went[]> {
   const went: Went[] = [];
+  // A new conversation a backup put back could not start yet, as with a chat moved into hidden chats
+  // while the space's chats were not open, starts once it can (lib/e2e.ts startDue): what waits
+  // goes in it.
+  await e2e.startDue().catch(() => undefined);
   // Ours that may never have opened on their phone wait to go again, in the conversation started
   // anew with them (lib/e2e.ts sendAgainDue), before the others that wait.
   for (const { identity, since } of e2e.sendAgainDue()) {

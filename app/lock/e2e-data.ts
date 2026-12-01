@@ -123,6 +123,10 @@ export type Contact = {
    *  none of their conversations (ms, lib/e2e.ts startAgainBroken): another starts only RESTART_AGAIN
    *  later. Missing while none was. */
   restartedAt?: number;
+  /** When a backup was put back (ms) that could not start a new conversation with them yet: a chat
+   *  moved into hidden chats from their space, whose account it starts as, while the space's chats
+   *  were not open (lib/e2e.ts startDue). Missing once it started, or they started one. */
+  anewDue?: number;
   /** The chains of the conversations with them that their packets opened in here, the latest
    *  MAX_CHAINS, newest first: each the first 8 bytes of the key its packets name (hex), a dot, and
    *  the highest number of theirs opened in it. One of theirs that opens in none of their
@@ -759,6 +763,7 @@ function checkedContact(value: unknown): Contact | null {
     ...(isTime(v.bundleSent) ? { bundleSent: v.bundleSent } : {}),
     ...(isBase64(v.renew) && v.renew ? { renew: v.renew } : {}),
     ...(isTime(v.restartedAt) && v.restartedAt > 0 ? { restartedAt: v.restartedAt } : {}),
+    ...(isTime(v.anewDue) && v.anewDue > 0 ? { anewDue: v.anewDue } : {}),
     ...(Array.isArray(v.chains) && v.chains.some(isChain) ? { chains: v.chains.filter(isChain).slice(0, MAX_CHAINS) } : {}),
     ...(isTime(v.sendAgain) ? { sendAgain: v.sendAgain } : {}),
     ...(isCount(v.dv) ? { dv: v.dv } : {}),

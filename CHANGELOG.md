@@ -28,11 +28,14 @@ and 0.1.15 never came out.
 
 - Hidden chats are handed the account of the space they are in, held in memory only while both are open, for the chats
   moved into them from it (#96): with it they start a new conversation with such a contact, open a first packet started
-  with the space's prekeys only from a contact whose chat moved from it, never from someone new, and give such a
-  contact the space's newer prekeys, once each. Nothing of it is written to the space, and the space never uses its
-  hidden chats' account, so what it sends never depends on them. A chat moved from another space, or from hidden chats
-  into the space, still cannot start anew, as the account it speaks as is not open with it. A new conversation that
-  cannot start from a contact's newer prekeys now leaves theirs as it is, and the message that brought them is taken.
+  with the space's prekeys only from a contact whose chat moved from it, never from someone new, and give such a contact
+  the space's newer prekeys, once each, counted as given only once what went held them. Put back from a backup while the
+  space's chats are not open yet, as when hidden chats open first, such a chat starts its new conversation as soon as
+  they are, before what waits goes, never waiting on them. Nothing of it is written to the space, and the space never
+  uses its hidden chats' account, so what it sends never depends on them. A chat moved from another space, or from
+  hidden chats into the space, still cannot start anew, as the account it speaks as is not open with it. A new
+  conversation that cannot start from a contact's newer prekeys now leaves theirs as it is, and the message that brought
+  them is taken.
 - A chat's media are gone through a little at a time, the screen getting its turn every 12 ms, and each message only
   once while it stays as it is (`lib/chat-media.ts`). Looking for web addresses (`lib/links.ts`) skips a text, and a
   word, with neither a dot nor a colon, which every link has: some four times faster over a whole chat, and in each
