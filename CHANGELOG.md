@@ -46,6 +46,9 @@ The sixth release candidate of Erevos Lite: Erevos 3.0.0-rc.6 for Erevos's own c
 
 - As in Erevos 3.0.0-rc.6: `cargo audit` passes again: RUSTSEC-2026-0620 (curve25519-dalek, a wrong result in its
   AVX-512 backend) is let through, as that backend is never built here; Tor's copy is now 5.1.0, which has the fix.
+- As in Erevos 3.0.0-rc.6: Expo 58.1.0 with its modules; on Android a download through Expo's fetch that streams whose
+  connection breaks now ends in an error, where it could wait for ever or be taken whole though cut short.
+  The tools that build the app are updated too (cross-spawn 7.1.2).
 - As in Erevos 3.0.0-rc.6: a packet of a known contact that opens in none of the conversations with them, and is no
   copy of one that did, starts a new conversation at most once an hour; its first message, as every one of a
   conversation started anew, has both sides send again what had no word of having come in the last 14 days. A backup
@@ -203,6 +206,15 @@ The sixth release candidate of Erevos Lite: Erevos 3.0.0-rc.6 for Erevos's own c
   backend) is let through, as that backend is never built here: the core builds with stable Rust, and no build turns
   on AVX-512. Tor's copy (arti's, `crates/erevos-tor`) is now curve25519-dalek 5.1.0, which has the fix, so a build
   with AVX-512 turned on would get it too; the core's 4.1.3 has no fixed 4.x yet, and the exception stays for it alone.
+- Expo 58.1.0, with its modules as it expects them (expo-modules-core 58.2.0, expo-router 58.0.33, expo-file-system
+  58.0.15, expo-crypto 58.0.9). On Android a download through Expo's fetch that streams (`lib/net-fetch.native.ts`,
+  for the downloads read with a limit) whose connection breaks now ends in an error, where it could wait for an end
+  that never came, or be taken whole though cut short. expo-router no longer brings
+  @react-native-masked-view/masked-view, which only an iPhone's own header used, so the Android app has one native
+  module less. Element Call 0.29.0, which only Erevos+ shows, for Matrix calls: its background blur is now background
+  effects, which, as the blur before, cannot run here, as Erevos leaves their model out. The tools that build the app
+  are updated too (cross-spawn 7.1.2, for `npm audit`); minimatch 10 stays, as its fix is in a version
+  @expo/fingerprint does not take, and it runs only while the app is built.
 - The Immich server's address and API key are kept with the Collection of their space or hidden place, encrypted with
   it, and so in its backups, as the WebDAV server's password is; no linked device is sent them. A copy for the gallery
   is decrypted from the Collection's pieces as it is written there, and nowhere else (`Gallery.kt`, Android's

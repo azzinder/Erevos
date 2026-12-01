@@ -65,7 +65,7 @@ Every package the lockfiles hold, by part of Erevos, with its version, its licen
 
 ### The app's JavaScript packages
 
-Everything in `app/package-lock.json` that is not only for development: the packages the app is made of, and the tools Expo builds it with. 609 packages.
+Everything in `app/package-lock.json` that is not only for development: the packages the app is made of, and the tools Expo builds it with. 604 packages.
 
 | Package | Version | Licence |
 | --- | --- | --- |
@@ -112,7 +112,7 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [@babel/plugin-transform-class-static-block](https://github.com/babel/babel) | 7.29.14 | MIT |
 | [@babel/plugin-transform-classes](https://github.com/babel/babel) | 7.29.11 | MIT |
 | [@babel/plugin-transform-destructuring](https://github.com/babel/babel) | 7.29.7 | MIT |
-| [@babel/plugin-transform-export-namespace-from](https://github.com/babel/babel) | 7.29.7 | MIT |
+| [@babel/plugin-transform-export-namespace-from](https://github.com/babel/babel) | 7.29.15 | MIT |
 | [@babel/plugin-transform-flow-strip-types](https://github.com/babel/babel) | 7.29.7 | MIT |
 | [@babel/plugin-transform-for-of](https://github.com/babel/babel) | 7.29.7 | MIT |
 | [@babel/plugin-transform-logical-assignment-operators](https://github.com/babel/babel) | 7.29.7 | MIT |
@@ -143,28 +143,28 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [@babel/traverse](https://github.com/babel/babel) | 7.29.14 | MIT |
 | [@babel/types](https://github.com/babel/babel) | 7.29.14 | MIT |
 | [@craftzdog/react-native-buffer](https://github.com/craftzdog/react-native-buffer) | 6.1.2 | MIT |
-| [@element-hq/element-call-embedded](https://github.com/element-hq/element-call) | 0.28.2 | AGPL-3.0-only OR LicenseRef-Element-Commercial |
+| [@element-hq/element-call-embedded](https://github.com/element-hq/element-call) | 0.29.0 | AGPL-3.0-only OR LicenseRef-Element-Commercial |
 | [@expo-google-fonts/inter](https://github.com/expo/google-fonts) | 0.4.2 | MIT AND OFL-1.1 |
 | [@expo-google-fonts/inter-tight](https://github.com/expo/google-fonts) | 0.4.2 | MIT AND OFL-1.1 |
-| [@expo/cli](https://github.com/expo/expo) | 58.1.21 | MIT |
+| [@expo/cli](https://github.com/expo/expo) | 58.1.22 | MIT |
 | [@expo/code-signing-certificates](https://github.com/expo/code-signing-certificates) | 0.0.7 | MIT |
-| [@expo/config](https://github.com/expo/expo) | 58.0.12 | MIT |
-| [@expo/config-plugins](https://github.com/expo/expo) | 58.0.13 | MIT |
+| [@expo/config](https://github.com/expo/expo) | 58.0.13 | MIT |
+| [@expo/config-plugins](https://github.com/expo/expo) | 58.0.14 | MIT |
 | [@expo/config-types](https://github.com/expo/expo) | 58.0.3 | MIT |
 | [@expo/devcert](https://github.com/expo/devcert) | 1.2.2 | MIT |
 | [@expo/devtools](https://github.com/expo/expo) | 58.0.2 | MIT |
 | [@expo/dom-webview](https://github.com/expo/expo) | 58.0.2 | MIT |
 | [@expo/env](https://github.com/expo/expo) | 2.6.0 | MIT |
-| [@expo/fingerprint](https://github.com/expo/expo) | 0.21.10 | MIT |
+| [@expo/fingerprint](https://github.com/expo/expo) | 0.22.0 | MIT |
 | [@expo/image-utils](https://github.com/expo/expo) | 0.12.7 | MIT |
-| [@expo/inline-modules](https://github.com/expo/expo) | 0.2.10 | MIT |
+| [@expo/inline-modules](https://github.com/expo/expo) | 0.2.11 | MIT |
 | [@expo/json-file](https://github.com/expo/expo) | 11.2.1 | MIT |
-| [@expo/local-build-cache-provider](https://github.com/expo/expo) | 58.0.12 | MIT |
+| [@expo/local-build-cache-provider](https://github.com/expo/expo) | 58.0.13 | MIT |
 | [@expo/log-box](https://github.com/expo/expo) | 58.0.15 | MIT |
 | [@expo/log-box-utils](https://github.com/expo/expo) | 58.0.2 | MIT |
 | [@expo/metro](https://github.com/expo/expo-metro) | 58.0.0 | MIT |
-| [@expo/metro-config](https://github.com/expo/expo) | 58.0.23 | MIT |
-| [@expo/metro-file-map](https://github.com/expo/expo) | 58.0.6 | MIT |
+| [@expo/metro-config](https://github.com/expo/expo) | 58.0.24 | MIT |
+| [@expo/metro-file-map](https://github.com/expo/expo) | 58.0.7 | MIT |
 | [@expo/metro-runtime](https://github.com/expo/expo) | 58.0.17 | MIT |
 | @expo/modules-macros-linux-arm64 | 0.33.0 | MIT |
 | [@expo/modules-macros-linux-x64](https://github.com/expo/expo-modules-macros) | 0.33.0 | MIT |
@@ -174,14 +174,14 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [@expo/package-manager](https://github.com/expo/expo) | 1.14.2 | MIT |
 | [@expo/platforms](https://github.com/expo/expo) | 58.0.1 | MIT |
 | [@expo/plist](https://github.com/expo/expo) | 0.10.2 | MIT |
-| [@expo/prebuild-config](https://github.com/expo/expo) | 58.0.20 | MIT |
+| [@expo/prebuild-config](https://github.com/expo/expo) | 58.0.21 | MIT |
 | [@expo/require-utils](https://github.com/expo/expo) | 58.0.6 | MIT |
-| [@expo/router-server](https://github.com/expo/expo) | 58.0.23 | MIT |
+| [@expo/router-server](https://github.com/expo/expo) | 58.0.24 | MIT |
 | [@expo/schema-utils](https://github.com/expo/expo) | 58.0.3 | MIT |
 | @expo/sdk-runtime-versions | 1.0.1 | MIT |
 | [@expo/spawn-async](https://github.com/expo/spawn-async) | 1.8.0 | MIT |
 | [@expo/sudo-prompt](https://github.com/expo/sudo-prompt) | 9.3.2 | MIT |
-| @expo/ws-tunnel | 2.0.1 | MIT |
+| @expo/ws-tunnel | 2.1.1 | MIT |
 | [@expo/xcpretty](https://github.com/expo/expo) | 4.4.7 | MIT |
 | [@isaacs/ttlcache](https://github.com/isaacs/ttlcache) | 1.4.1 | ISC |
 | [@jest/schemas](https://github.com/jestjs/jest) | 29.6.3 | MIT |
@@ -219,7 +219,6 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [@radix-ui/react-use-effect-event](https://github.com/radix-ui/primitives) | 0.0.5 | MIT |
 | [@radix-ui/react-use-is-hydrated](https://github.com/radix-ui/primitives) | 0.1.3 | MIT |
 | [@radix-ui/react-use-layout-effect](https://github.com/radix-ui/primitives) | 1.1.4 | MIT |
-| [@react-native-masked-view/masked-view](https://github.com/react-native-masked-view/masked-view) | 0.3.2 | MIT |
 | [@react-native/asset-utils](https://github.com/react/react-native) | 0.88.1 | MIT |
 | [@react-native/babel-plugin-codegen](https://github.com/react/react-native) | 0.88.1 | MIT |
 | [@react-native/babel-preset](https://github.com/react/react-native) | 0.88.1 | MIT |
@@ -252,7 +251,7 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [accepts](https://github.com/jshttp/accepts) | 2.0.0 | MIT |
 | [acorn](https://github.com/acornjs/acorn) | 8.19.0 | MIT |
 | [agent-base](https://github.com/TooTallNate/proxy-agents) | 7.1.4 | MIT |
-| [agent-cli-detector](https://github.com/expo/agent-cli-detector) | 0.1.7 | MIT |
+| [agent-cli-detector](https://github.com/expo/agent-cli-detector) | 0.1.8 | MIT |
 | [anser](https://github.com/IonicaBizau/anser) | 1.4.10 | MIT |
 | [ansi-escapes](https://github.com/sindresorhus/ansi-escapes) | 4.3.2 | MIT |
 | [ansi-regex](https://github.com/chalk/ansi-regex) | 4.1.1 | MIT |
@@ -271,7 +270,7 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [babel-plugin-react-native-web](https://github.com/necolas/react-native-web) | 0.21.4 | MIT |
 | [babel-plugin-syntax-hermes-parser](https://github.com/facebook/hermes) | 0.36.1 | MIT |
 | [babel-plugin-transform-flow-enums](https://github.com/facebook/flow) | 0.0.2 | MIT |
-| [babel-preset-expo](https://github.com/expo/expo) | 58.0.26 | MIT |
+| [babel-preset-expo](https://github.com/expo/expo) | 58.0.27 | MIT |
 | [balanced-match](https://github.com/juliangruber/balanced-match) | 4.0.4 | MIT |
 | [base64-js](https://github.com/beatgammit/base64-js) | 1.5.1 | MIT |
 | [baseline-browser-mapping](https://github.com/web-platform-dx/baseline-browser-mapping) | 2.11.34 | Apache-2.0 |
@@ -279,8 +278,7 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [boolbase](https://github.com/fb55/boolbase) | 1.0.0 | ISC |
 | [bplist-creator](https://github.com/nearinfinity/node-bplist-creator) | 0.1.0 | MIT |
 | [bplist-parser](https://github.com/nearinfinity/node-bplist-parser) | 0.3.1 | MIT |
-| [bplist-parser](https://github.com/nearinfinity/node-bplist-parser) | 0.3.2 | MIT |
-| [brace-expansion](https://github.com/juliangruber/brace-expansion) | 5.0.12 | MIT |
+| [brace-expansion](https://github.com/juliangruber/brace-expansion) | 5.1.2 | MIT |
 | [braces](https://github.com/micromatch/braces) | 3.0.3 | MIT |
 | [browserslist](https://github.com/browserslist/browserslist) | 4.29.5 | MIT |
 | [bser](https://github.com/facebook/watchman) | 2.1.2 | MIT |
@@ -314,7 +312,7 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [convert-source-map](https://github.com/thlorenz/convert-source-map) | 2.0.0 | MIT |
 | [core-js-compat](https://github.com/zloirock/core-js) | 3.51.0 | MIT |
 | [cross-fetch](https://github.com/lquixada/cross-fetch) | 3.2.0 | MIT |
-| [cross-spawn](https://github.com/moxystudio/node-cross-spawn) | 7.0.6 | MIT |
+| [cross-spawn](https://github.com/moxystudio/node-cross-spawn) | 7.1.2 | MIT |
 | [css-in-js-utils](https://github.com/robinweser/css-in-js-utils) | 3.1.0 | MIT |
 | [css-select](https://github.com/fb55/css-select) | 5.2.2 | BSD-2-Clause |
 | [css-tree](https://github.com/csstree/csstree) | 1.1.3 | MIT |
@@ -352,14 +350,14 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [etag](https://github.com/jshttp/etag) | 1.8.1 | MIT |
 | [event-target-shim](https://github.com/mysticatea/event-target-shim) | 5.0.1 | MIT |
 | [events](https://github.com/Gozala/events) | 3.3.0 | MIT |
-| [expo](https://github.com/expo/expo) | 58.0.26 | MIT |
+| [expo](https://github.com/expo/expo) | 58.1.0 | MIT |
 | [expo-asset](https://github.com/expo/expo) | 58.0.21 | MIT |
 | [expo-audio](https://github.com/expo/expo) | 58.0.12 | MIT |
 | [expo-constants](https://github.com/expo/expo) | 58.0.16 | MIT |
-| [expo-crypto](https://github.com/expo/expo) | 58.0.8 | MIT |
-| [expo-file-system](https://github.com/expo/expo) | 58.0.14 | MIT |
+| [expo-crypto](https://github.com/expo/expo) | 58.0.9 | MIT |
+| [expo-file-system](https://github.com/expo/expo) | 58.0.15 | MIT |
 | [expo-font](https://github.com/expo/expo) | 58.0.12 | MIT |
-| [expo-glass-effect](https://github.com/expo/expo) | 58.0.5 | MIT |
+| [expo-glass-effect](https://github.com/expo/expo) | 58.0.6 | MIT |
 | [expo-image-loader](https://github.com/expo/expo) | 58.0.3 | MIT |
 | [expo-image-manipulator](https://github.com/expo/expo) | 58.0.16 | MIT |
 | [expo-image-picker](https://github.com/expo/expo) | 58.0.10 | MIT |
@@ -368,10 +366,10 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [expo-linking](https://github.com/expo/expo) | 58.0.17 | MIT |
 | [expo-modules-autolinking](https://github.com/expo/expo) | 58.1.0 | MIT |
 | [expo-modules-cli](https://github.com/expo/expo) | 0.5.0 | MIT |
-| [expo-modules-core](https://github.com/expo/expo) | 58.1.0 | MIT |
-| [expo-modules-jsi](https://github.com/expo/expo) | 58.0.23 | MIT |
+| [expo-modules-core](https://github.com/expo/expo) | 58.2.0 | MIT |
+| [expo-modules-jsi](https://github.com/expo/expo) | 58.0.24 | MIT |
 | [expo-modules-macros](https://github.com/expo/expo-modules-macros) | 0.33.0 | MIT |
-| [expo-router](https://github.com/expo/expo) | 58.0.32 | MIT |
+| [expo-router](https://github.com/expo/expo) | 58.0.33 | MIT |
 | [expo-secure-store](https://github.com/expo/expo) | 58.0.3 | MIT |
 | [expo-server](https://github.com/expo/expo) | 58.1.0 | MIT |
 | [expo-status-bar](https://github.com/expo/expo) | 58.0.5 | MIT |
@@ -381,7 +379,7 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [fbjs](https://github.com/facebook/fbjs) | 3.0.5 | MIT |
 | [fbjs-css-vars](https://github.com/facebook/fbjs) | 1.0.2 | MIT |
 | [fdir](https://github.com/thecodrr/fdir) | 6.5.0 | MIT |
-| [fetch-nodeshim](https://github.com/kitten/fetch-nodeshim) | 0.4.10 | MIT |
+| [fetch-nodeshim](https://github.com/kitten/fetch-nodeshim) | 0.4.11 | MIT |
 | [fflate](https://github.com/101arrowz/fflate) | 0.8.3 | MIT |
 | [fill-range](https://github.com/jonschlinkert/fill-range) | 7.1.1 | MIT |
 | [finalhandler](https://github.com/pillarjs/finalhandler) | 1.1.2 | MIT |
@@ -464,7 +462,6 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [loose-envify](https://github.com/zertosh/loose-envify) | 1.4.0 | MIT |
 | [lru-cache](https://github.com/isaacs/node-lru-cache) | 5.1.1 | ISC |
 | [lru-cache](https://github.com/isaacs/node-lru-cache) | 10.4.3 | ISC |
-| [makeerror](https://github.com/daaku/nodejs-makeerror) | 1.0.12 | BSD-3-Clause |
 | [math-intrinsics](https://github.com/es-shims/math-intrinsics) | 1.1.0 | MIT |
 | [mdn-data](https://github.com/mdn/data) | 2.0.14 | CC0-1.0 |
 | [memoize-one](https://github.com/alexreardon/memoize-one) | 5.2.1 | MIT |
@@ -509,14 +506,14 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [ms](https://github.com/zeit/ms) | 2.0.0 | MIT |
 | [ms](https://github.com/zeit/ms) | 2.1.2 | MIT |
 | [ms](https://github.com/vercel/ms) | 2.1.3 | MIT |
-| [multitars](https://github.com/expo/multitars) | 1.0.2 | MIT |
+| [multitars](https://github.com/expo/multitars) | 1.0.3 | MIT |
 | [nanoid](https://github.com/ai/nanoid) | 3.3.20 | MIT |
 | [negotiator](https://github.com/jshttp/negotiator) | 0.6.3 | MIT |
 | [negotiator](https://github.com/jshttp/negotiator) | 0.6.4 | MIT |
 | [negotiator](https://github.com/jshttp/negotiator) | 1.1.0 | MIT |
 | [nitro-core](https://github.com/margelo/nitro) | 0.37.2 | MIT |
 | [node-fetch](https://github.com/bitinn/node-fetch) | 2.7.0 | MIT |
-| [node-forge](https://github.com/digitalbazaar/forge) | 1.4.3 | (BSD-3-Clause OR GPL-2.0) |
+| [node-forge](https://github.com/digitalbazaar/forge) | 1.4.4 | (BSD-3-Clause OR GPL-2.0) |
 | [node-int64](https://github.com/broofa/node-int64) | 0.4.0 | MIT |
 | [node-releases](https://github.com/chicoxyzzy/node-releases) | 2.0.61 | MIT |
 | [noxcturnal](https://github.com/expo/noxcturnal) | 0.1.14 | MIT |
@@ -542,7 +539,7 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [plist](https://github.com/TooTallNate/node-plist) | 3.1.1 | MIT |
 | [pngjs](https://github.com/lukeapage/pngjs2) | 3.4.0 | MIT |
 | [possible-typed-array-names](https://github.com/ljharb/possible-typed-array-names) | 1.1.0 | MIT |
-| [postcss](https://github.com/postcss/postcss) | 8.5.33 | MIT |
+| [postcss](https://github.com/postcss/postcss) | 8.5.34 | MIT |
 | [postcss-value-parser](https://github.com/TrySound/postcss-value-parser) | 4.2.0 | MIT |
 | [pretty-format](https://github.com/jestjs/jest) | 29.7.0 | MIT |
 | [proc-log](https://github.com/npm/proc-log) | 4.2.0 | ISC |
@@ -556,7 +553,7 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [react](https://github.com/react/react) | 19.3.0 | MIT |
 | [react-devtools-core](https://github.com/facebook/react) | 6.1.5 | MIT |
 | [react-dom](https://github.com/react/react) | 19.3.0 | MIT |
-| [react-fast-compare](https://github.com/FormidableLabs/react-fast-compare) | 3.2.3 | MIT |
+| [react-fast-compare](https://github.com/FormidableLabs/react-fast-compare) | 3.2.4 | MIT |
 | [react-freeze](https://github.com/software-mansion/react-freeze) | 1.0.4 | MIT |
 | [react-is](https://github.com/facebook/react) | 18.3.1 | MIT |
 | [react-is](https://github.com/react/react) | 19.3.1 | MIT |
@@ -613,7 +610,7 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [slugify](https://github.com/simov/slugify) | 1.6.9 | MIT |
 | [source-map](https://github.com/mozilla/source-map) | 0.5.7 | BSD-3-Clause |
 | [source-map](https://github.com/mozilla/source-map) | 0.6.1 | BSD-3-Clause |
-| [source-map-js](https://github.com/7rulnik/source-map-js) | 1.2.2 | BSD-3-Clause |
+| [source-map-js](https://github.com/7rulnik/source-map-js) | 1.3.0 | BSD-3-Clause |
 | [source-map-support](https://github.com/evanw/node-source-map-support) | 0.5.21 | MIT |
 | [stackframe](https://github.com/stacktracejs/stackframe) | 1.3.4 | MIT |
 | [stacktrace-parser](https://github.com/errwischt/stacktrace-parser) | 0.1.11 | MIT |
@@ -636,7 +633,6 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [terser](https://github.com/terser/terser) | 5.51.2 | BSD-2-Clause |
 | [throat](https://github.com/ForbesLindesay/throat) | 5.0.0 | MIT |
 | [tinyglobby](https://github.com/SuperchupuDev/tinyglobby) | 0.2.17 | MIT |
-| [tmpl](https://github.com/daaku/nodejs-tmpl) | 1.0.5 | BSD-3-Clause |
 | [to-regex-range](https://github.com/micromatch/to-regex-range) | 5.0.1 | MIT |
 | [toidentifier](https://github.com/component/toidentifier) | 1.0.1 | MIT |
 | [toqr](https://github.com/kitten/toqr) | 0.1.1 | MIT |
@@ -658,7 +654,6 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [validate-npm-package-name](https://github.com/npm/validate-npm-package-name) | 5.0.1 | ISC |
 | [vary](https://github.com/jshttp/vary) | 1.1.2 | MIT |
 | [vlq](https://github.com/Rich-Harris/vlq) | 1.0.1 | MIT |
-| [walker](https://github.com/daaku/nodejs-walker) | 1.0.8 | Apache-2.0 |
 | [warn-once](https://github.com/satya164/warn-once) | 0.1.1 | MIT |
 | [wcwidth](https://github.com/timoxley/wcwidth) | 1.0.1 | MIT |
 | [webidl-conversions](https://github.com/jsdom/webidl-conversions) | 3.0.1 | BSD-2-Clause |
@@ -669,7 +664,7 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [which-typed-array](https://github.com/inspect-js/which-typed-array) | 1.1.24 | MIT |
 | [wrap-ansi](https://github.com/chalk/wrap-ansi) | 7.0.0 | MIT |
 | [ws](https://github.com/websockets/ws) | 7.5.13 | MIT |
-| [ws](https://github.com/websockets/ws) | 8.23.0 | MIT |
+| [ws](https://github.com/websockets/ws) | 8.23.1 | MIT |
 | [xcode](https://github.com/apache/cordova-node-xcode) | 4.0.0 | Apache-2.0 |
 | [xml2js](https://github.com/Leonidas-from-XIV/node-xml2js) | 0.6.0 | MIT |
 | [xmlbuilder](https://github.com/oozcitak/xmlbuilder-js) | 11.0.1 | MIT |
@@ -688,13 +683,13 @@ Electron, which the computer app runs on, and the packages it needs (`desktop/pa
 | @electron-internal/extract-zip | 1.0.5 | BSD-2-Clause |
 | @electron/get | 5.1.0 | MIT |
 | @types/node | 24.19.2 | MIT |
-| debug | 4.4.3 | MIT |
+| [debug](https://github.com/debug-js/debug) | 4.4.3 | MIT |
 | electron | 44.10.0 | MIT |
 | env-paths | 3.0.0 | MIT |
-| graceful-fs | 4.2.11 | ISC |
-| ms | 2.1.3 | MIT |
-| progress | 2.0.3 | MIT |
-| semver | 7.8.5 | ISC |
+| [graceful-fs](https://github.com/isaacs/node-graceful-fs) | 4.2.11 | ISC |
+| [ms](https://github.com/vercel/ms) | 2.1.3 | MIT |
+| [progress](https://github.com/visionmedia/node-progress) | 2.0.3 | MIT |
+| [semver](https://github.com/npm/node-semver) | 7.8.5 | ISC |
 | sumchecker | 3.0.1 | Apache-2.0 |
 | undici | 7.30.1 | MIT |
 | undici-types | 7.24.6 | MIT |
