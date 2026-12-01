@@ -337,4 +337,6 @@ export const screens: Record<string, string> = {
   'Fix': 'Correggi',
   'You receive only while Erevos shows': 'Ricevi solo mentre Erevos è visibile',
   'Ready to receive, even with Erevos closed': 'Pronto a ricevere, anche con Erevos chiuso',
+  'Why?': 'Perché?',
+  'Read more in the guide': 'Leggi di più nella guida',
 };

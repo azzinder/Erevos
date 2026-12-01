@@ -818,7 +818,7 @@ that your server proved its own key. From then on, this space never reaches that
 company that issues certificates can also give someone else, by mistake or when made to. The server's own key is only on
 the server itself, so no one in between can pass for it, and a renewed certificate changes nothing.
 
-### The safety number
+### The safety number {#safety}
 
 Open the chat, tap its name and then **Safety number**. Both phones show the same 60 digits for the two of you. Compare them
 in person or on a call: if they match, no one is in between. If they differ, do not trust that chat, and add the
@@ -1509,6 +1509,17 @@ space, otherwise only say that a message came, or ring with no name, if you let 
 > history's, among them. Deleted
 > messages can stay for a while in the phone's storage, sealed like the rest, until something is written over them.
 > Messages sent or received nearby are kept the same way.
+
+### Why Erevos asks for permissions (Android) {#permissions}
+
+**Settings** → **General** → **Permissions** lists each thing Android lets Erevos do, with what it is for and a button
+that opens Android's own question or setting. Those that calls and messages need come first; the rest you can leave
+until you use what they are for.
+
+**Why:** Erevos waits at its server itself, with no push service of Google or of the phone's maker in between to tell
+it that something came, so no one else learns when you are written to. Android lets an app do that with the screen off
+only when it may run in the background, on battery, and show its notices; and a call needs the microphone and to show
+over the lock screen. Without them, calls and messages come only while Erevos shows.
 
 ## Group chats {#groups}
 
@@ -3402,6 +3413,10 @@ its messages, photos, files, voice messages, imported chats and hidden chats, {+
 each space stays sealed with its own password, and the backup is sealed again with a password of its own. Its photos,
 files and voice messages go in files of their own beside it, up to 4 MB each, whose names start as the backup's; an
 automatic backup uses the files of the ones before it too: keep the whole folder together. It is under **Settings** → **Data and devices** → **Backups**.
+
+**Why:** a phone gets lost, breaks or is replaced, and no server keeps anything of Erevos to bring it back: without a
+backup, the chats, the photos and the keys on it are gone with it. A backup is encrypted with a password of its own
+before it leaves Erevos, so the place that keeps it reads nothing of it.
 
 1. **Make a backup:** under **Make a backup**, tap **Into a folder**, choose a folder (on the phone, a memory card, or
    a cloud app that shows its folders there; on a computer, any folder), type a password for the backup twice (at

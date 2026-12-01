@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 
 import { askInvisible } from '../components/mode-picker';
 import { Button, Card, Chip, Input, Page, Row, SectionTitle, Text } from '../components/ui';
+import { WhyLink } from '../components/why-link';
 import { confirm } from '../lib/alert';
 import { BRIDGE_CHOICES, NO_BRIDGES, readBridgeLines, type BridgeChoice, type Bridges, type TorRoute } from '../lib/bridges';
 import { canTor } from '../lib/core';
@@ -191,6 +192,7 @@ export default function TorScreen() {
             <Chip key={choice} label={t(WAY_LABELS[choice])} selected={way === choice} onPress={() => void choose(choice)} />
           ))}
         </Row>
+        <WhyLink id="tor" />
         {way ? (
           <Text tone="muted">
             {way === 'messages'

@@ -13,6 +13,7 @@ import {
 } from "../components/PasswordSheet";
 import { BackupHealthCard } from "../components/backup-health";
 import { useMode } from "../components/mode-picker";
+import { WhyLink } from "../components/why-link";
 import { NextcloudSignIn } from "../components/nextcloud-sign-in";
 import { serverTorLine, TorSwitch } from "../components/tor-switch";
 import {
@@ -1521,6 +1522,7 @@ export default function Backups() {
           { device: t(THIS_DEVICE) },
         )}
       </Text>
+      <WhyLink id="backup" />
 
       {CAN_AUTO_BACKUP ? (
         <BackupHealthCard

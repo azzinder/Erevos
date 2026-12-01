@@ -4,6 +4,8 @@
 
 // The Serbo-Croatian of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/sh/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**A small Why? where you choose**: on **Tor**, under a chat's **Safety number**, on **Backups** and on **Permissions**, **Why?** opens the guide's own answer for that part, with a button to read the rest. See [Through Tor](#tor).":
+    "**Malo Zašto? tamo gdje birate**: na **Tor**, ispod **Sigurnosnog broja** razgovora, na **Rezervnim kopijama** i na **Dozvolama**, **Zašto?** otvara odgovor samog vodiča za taj dio, s dugmetom za čitanje ostatka. Pogledajte [Preko Tora](#tor).",
   "**A restore says first what comes back**: before **Replace everything**, three short lists say what comes back, what starts or connects again, and what does not come back, for what is turned on here and what the backup holds. See [Backups](#backup).":
     "**Vraćanje prvo kaže šta se vraća**: prije **Zamijeni sve**, tri kratke liste kažu šta se vraća, šta počinje ili se povezuje iznova i šta se ne vraća, prema onome što je ovdje uključeno i onome što rezervna kopija sadrži. Pogledajte [Rezervne kopije](#backup).",
   "**Backups say first whether you have one, and let you test a restore**: the card at the top of **Backups** says when the last confirmed automatic backup was made and where, what it holds, and why the last one failed, if it did. **Restore test** asks for the password as a restore would and opens the newest backup from each place, changing nothing. See [Backups](#backup).":

@@ -338,4 +338,6 @@ export const screens: Record<string, string> = {
   'Fix': 'Popravi',
   'You receive only while Erevos shows': 'Primate samo dok je Erevos na ekranu',
   'Ready to receive, even with Erevos closed': 'Spremno za primanje, i kad je Erevos zatvoren',
+  'Why?': 'Zašto?',
+  'Read more in the guide': 'Više u vodiču',
 };

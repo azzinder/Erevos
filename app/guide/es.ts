@@ -877,7 +877,7 @@ que una empresa que emite certificados también puede darle a otra persona, por 
 propia del servidor solo está en el propio servidor, así que nadie entre medias puede hacerse pasar por él, y un certificado
 renovado no cambia nada.
 
-### El número de seguridad
+### El número de seguridad {#safety}
 
 Abre el chat, toca su nombre y luego **Número de seguridad**. Los dos teléfonos muestran los mismos 60 dígitos para
 vosotros dos. Comparadlos en persona o en una llamada: si coinciden, no hay nadie en medio. Si son distintos, no confíes
@@ -1636,6 +1636,18 @@ suenan sin nombre, si lo permites.
 > va a páginas como las del historial, entre ellas. Los mensajes eliminados pueden quedarse un tiempo en el
 > almacenamiento del teléfono, sellados como el resto, hasta que algo se escribe encima. Los mensajes enviados o
 > recibidos de cerca se guardan de la misma manera.
+
+### Por qué Erevos pide permisos (Android) {#permissions}
+
+**Ajustes** → **General** → **Permisos** enumera cada cosa que Android deja hacer a Erevos, con para qué sirve y un
+botón que abre la pregunta o el ajuste del propio Android. Lo que necesitan las llamadas y los mensajes va primero; el
+resto puedes dejarlo hasta que uses aquello para lo que sirve.
+
+**Por qué:** Erevos espera él mismo en su servidor, sin ningún servicio push de Google ni del fabricante del teléfono
+en medio que le diga que ha llegado algo, así que nadie más sabe cuándo te escriben. Android solo deja que una app lo
+haga con la pantalla apagada cuando puede funcionar en segundo plano, con batería, y mostrar sus notificaciones; y una
+llamada necesita el micrófono y poder mostrarse sobre la pantalla de bloqueo. Sin ellos, las llamadas y los mensajes
+llegan solo mientras Erevos está a la vista.
 
 ## Chats de grupo {#groups}
 
@@ -3676,6 +3688,10 @@ una contraseña propia. Sus fotos, archivos y mensajes de voz van en archivos pr
 uno, cuyos nombres empiezan como el de la copia; una copia automática usa también los archivos de las anteriores:
 mantén junta toda la carpeta. Está en **Ajustes** → **Datos y dispositivos** →
 **Copias de seguridad**.
+
+**Por qué:** un teléfono se pierde, se rompe o se cambia, y ningún servidor guarda nada de Erevos para devolverlo: sin
+una copia, los chats, las fotos y las claves que tiene se van con él. Una copia se cifra con una contraseña propia
+antes de salir de Erevos, así que el lugar que la guarda no lee nada de ella.
 
 1. **Hacer una copia de seguridad:** en **Hacer una copia de seguridad**, toca **En una carpeta**, elige una carpeta
    (en el teléfono, una tarjeta de memoria, o una app en la nube que muestre ahí sus carpetas; en un ordenador,

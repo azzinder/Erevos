@@ -4,6 +4,8 @@
 
 // The Spanish of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/es/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**A small Why? where you choose**: on **Tor**, under a chat's **Safety number**, on **Backups** and on **Permissions**, **Why?** opens the guide's own answer for that part, with a button to read the rest. See [Through Tor](#tor).":
+    "**Un pequeño ¿Por qué? donde eliges**: en **Tor**, bajo el **Número de seguridad** de un chat, en **Copias de seguridad** y en **Permisos**, **¿Por qué?** abre la respuesta de la propia guía para esa parte, con un botón para leer el resto. Consulta [A través de Tor](#tor).",
   "**A restore says first what comes back**: before **Replace everything**, three short lists say what comes back, what starts or connects again, and what does not come back, for what is turned on here and what the backup holds. See [Backups](#backup).":
     "**Una restauración dice primero qué vuelve**: antes de **Sustituirlo todo**, tres listas cortas dicen qué vuelve, qué empieza o se conecta de nuevo y qué no vuelve, según lo que está activado aquí y lo que guarda la copia. Consulta [Copias de seguridad](#backup).",
   "**Backups say first whether you have one, and let you test a restore**: the card at the top of **Backups** says when the last confirmed automatic backup was made and where, what it holds, and why the last one failed, if it did. **Restore test** asks for the password as a restore would and opens the newest backup from each place, changing nothing. See [Backups](#backup).":

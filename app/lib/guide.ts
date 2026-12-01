@@ -195,6 +195,30 @@ export function parseInline(text: string): Span[] {
   return spans;
 }
 
+/**
+ * The guide's own answer to "why?" for the section, or the heading "### … {#id}", of `id`: its
+ * title, and the first paragraph there that starts with `label` (the guide's "**Why:**", as its
+ * language writes it), without the label. For a heading, only up to the next heading. Null when
+ * the guide has none there.
+ */
+export function whyOf(sections: readonly GuideSection[], id: string, label: string): { title: string; text: string } | null {
+  const section = sections[sectionAt(sections, id)];
+  if (!section) return null;
+  const own = section.id === id;
+  const from = own ? 0 : section.blocks.findIndex((block) => block.kind === 'heading' && block.id === id) + 1;
+  const title = own ? section.title : (section.blocks[from - 1] as { text: string }).text;
+  for (let i = from; i < section.blocks.length; i++) {
+    const block = section.blocks[i];
+    if (block.kind === 'heading' && !own) break;
+    if (block.kind === 'paragraph' && block.text.startsWith(label)) {
+      const text = block.text.slice(label.length).trim();
+      // The guide writes it on after a colon; alone it starts a sentence.
+      return { title, text: text.charAt(0).toLocaleUpperCase() + text.slice(1) };
+    }
+  }
+  return null;
+}
+
 /** A line as plain text, without its marks. */
 export function plainText(text: string): string {
   return parseInline(text)

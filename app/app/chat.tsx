@@ -232,6 +232,7 @@ import { ChatTheme, type ChatLook } from '../theme/chat-theme';
 import { callAudio } from '../modules/erevos-call';
 import { sendSms, smsPacketsReady, type SmsMessage } from '../modules/erevos-sms';
 import { ScreenBackdrop } from '../components/backdrop';
+import { WhyLink } from '../components/why-link';
 import { AppearanceEditor } from './appearance';
 import { t, plural, locale } from '../lib/i18n';
 import { SCAM_LOOKED, SCAM_SAYS, scamSigns } from '../lib/scam-shield';
@@ -7369,6 +7370,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                             <Text variant="caption" tone="muted">
                               {t('Compare it with theirs, in person or on a call: if both phones show the same, no one is in between.')}
                             </Text>
+                            <WhyLink id="safety" />
                             <Text selectable variant="mono" style={styles.safety}>
                               {safety.number.split(' ').reduce((lines, group, i) => lines + (i === 0 ? '' : i % 4 === 0 ? '\n' : '  ') + group, '')}
                             </Text>

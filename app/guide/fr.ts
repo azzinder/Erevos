@@ -924,7 +924,7 @@ serveur, ce qu’une entreprise qui délivre des certificats peut aussi donner �
 contrainte. La clé propre du serveur n’est que sur le serveur lui-même, si bien que personne entre les deux ne peut se faire
 passer pour lui, et un certificat renouvelé ne change rien.
 
-### Le numéro de sécurité
+### Le numéro de sécurité {#safety}
 
 Ouvre la discussion, appuie sur son nom puis sur **Numéro de sécurité**. Les deux téléphones montrent les mêmes 60
 chiffres pour vous deux. Compare-les en personne ou lors d’un appel : s’ils correspondent, personne n’est entre vous.
@@ -1728,6 +1728,18 @@ message est arrivé, ou sonnent sans nom, si tu le leur permets.
 > discussions masquées, utilisés ou non ; ce qui est plus grand va dans des pages comme celles de l’historique, parmi
 > elles. Les messages supprimés peuvent rester un moment dans le stockage du téléphone, scellés comme le reste, jusqu’à
 > ce que quelque chose soit écrit par-dessus. Les messages envoyés ou reçus à proximité sont gardés de la même façon.
+
+### Pourquoi Erevos demande des autorisations (Android) {#permissions}
+
+**Réglages** → **Général** → **Autorisations** liste chaque chose qu’Android laisse faire à Erevos, avec ce à quoi
+elle sert et un bouton qui ouvre la question ou le réglage d’Android lui-même. Ce dont les appels et les messages ont
+besoin vient en premier ; le reste peut attendre que tu utilises ce à quoi il sert.
+
+**Pourquoi :** Erevos attend lui-même auprès de son serveur, sans service push de Google ou du fabricant du téléphone
+entre les deux pour lui dire que quelque chose est arrivé : personne d’autre n’apprend donc quand on t’écrit. Android
+ne laisse une appli faire cela écran éteint que si elle peut tourner en arrière-plan, sur batterie, et afficher ses
+notifications ; et un appel a besoin du micro et de s’afficher par-dessus l’écran de verrouillage. Sans elles, les
+appels et les messages n’arrivent que tant qu’Erevos est affiché.
 
 ## Discussions de groupe {#groups}
 
@@ -3871,6 +3883,10 @@ sauvegarde est scellée de nouveau avec un mot de passe à elle. Ses photos, fic
 fichiers à part, à côté d’elle, de 4 Mo au plus chacun, dont le nom commence comme le sien ; une sauvegarde
 automatique utilise aussi les fichiers de celles d’avant : garde tout le dossier ensemble. C’est
 sous **Réglages** → **Données et appareils** → **Sauvegardes**.
+
+**Pourquoi :** un téléphone se perd, se casse ou se remplace, et aucun serveur ne garde quoi que ce soit d’Erevos pour
+le ramener : sans sauvegarde, les discussions, les photos et les clés qu’il contient partent avec lui. Une sauvegarde
+est chiffrée avec un mot de passe à elle avant de quitter Erevos, si bien que l’endroit qui la garde n’en lit rien.
 
 1. **Créer une sauvegarde :** sous **Créer une sauvegarde**, appuie sur **Dans un dossier**, choisis un dossier (sur
    le téléphone, une carte mémoire, ou une app cloud qui y montre ses dossiers ; sur un ordinateur, n’importe quel

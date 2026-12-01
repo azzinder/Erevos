@@ -932,7 +932,7 @@ eine Firma, die Zertifikate ausstellt, auch jemand anderem geben kann, aus Verse
 Schlüssel des Servers liegt nur auf dem Server selbst, also kann sich niemand dazwischen als ihn ausgeben, und ein erneuertes
 Zertifikat ändert nichts.
 
-### Die Sicherheitsnummer
+### Die Sicherheitsnummer {#safety}
 
 Öffne den Chat, tippe auf seinen Namen und dann auf **Sicherheitsnummer**. Beide Telefone zeigen dieselben 60 Ziffern
 für euch beide. Vergleicht sie persönlich oder bei einem Anruf: Wenn sie übereinstimmen, ist niemand dazwischen. Wenn
@@ -1750,6 +1750,18 @@ Nachricht kam, oder klingeln ohne Namen, wenn du es erlaubst.
 > Seiten wie die des Verlaufs, zwischen sie. Gelöschte Nachrichten können eine Weile im Speicher des Telefons bleiben,
 > versiegelt wie der Rest, bis etwas darüber geschrieben wird. In der Nähe gesendete oder empfangene Nachrichten werden
 > genauso aufbewahrt.
+
+### Warum Erevos nach Berechtigungen fragt (Android) {#permissions}
+
+**Einstellungen** → **Allgemein** → **Berechtigungen** führt alles auf, was Android Erevos tun lässt, mit dem Zweck
+und einer Schaltfläche, die Androids eigene Frage oder Einstellung öffnet. Was Anrufe und Nachrichten brauchen, steht
+zuerst; den Rest kannst du lassen, bis du das nutzt, wofür er gedacht ist.
+
+**Warum:** Erevos wartet selbst an seinem Server, ohne einen Push-Dienst von Google oder vom Hersteller des Telefons
+dazwischen, der ihm sagt, dass etwas gekommen ist; so erfährt niemand sonst, wann dir jemand schreibt. Android lässt
+eine App das bei ausgeschaltetem Bildschirm nur tun, wenn sie im Hintergrund und im Akkubetrieb laufen und ihre
+Benachrichtigungen zeigen darf; und ein Anruf braucht das Mikrofon und muss sich über dem Sperrbildschirm zeigen
+dürfen. Ohne sie kommen Anrufe und Nachrichten nur, solange Erevos zu sehen ist.
 
 ## Gruppenchats {#groups}
 
@@ -3903,6 +3915,10 @@ Panik-Passwort, und die Einstellungen, die mit dir auf ein anderes Telefon gehen
 eigenen Passwort versiegelt, und das Backup wird noch einmal mit einem eigenen Passwort versiegelt. Seine Fotos, Dateien
 und Sprachnachrichten kommen in eigene Dateien daneben, bis zu 4 MB jede, deren Namen wie der des Backups anfangen;
 ein automatisches Backup nutzt auch die Dateien der früheren: Halte den ganzen Ordner zusammen. Backups findest du unter **Einstellungen** → **Daten und Geräte** → **Backups**.
+
+**Warum:** Ein Telefon geht verloren, geht kaputt oder wird ersetzt, und kein Server bewahrt etwas von Erevos auf, um
+es zurückzubringen: Ohne Backup sind die Chats, die Fotos und die Schlüssel darauf mit ihm weg. Ein Backup wird mit
+einem eigenen Passwort verschlüsselt, bevor es Erevos verlässt, sodass der Ort, der es aufbewahrt, nichts davon liest.
 
 1. **Backup erstellen:** Tippe unter **Backup erstellen** auf **In einen Ordner**, wähle einen Ordner (auf dem
    Telefon, einer Speicherkarte oder einer Cloud-App, die dort ihre Ordner zeigt; auf einem Computer jeden Ordner),

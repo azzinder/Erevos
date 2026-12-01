@@ -869,7 +869,7 @@ acessa esse servidor sem a verificação.
 que emite certificados também pode dar a outra pessoa, por engano ou quando obrigada. A própria chave do servidor só está
 no próprio servidor, então ninguém no meio pode se passar por ele, e um certificado renovado não muda nada.
 
-### O número de segurança
+### O número de segurança {#safety}
 
 Abra a conversa, toque no nome dela e depois em **Número de segurança**. Os dois celulares mostram os mesmos 60 dígitos
 para vocês dois. Comparem pessoalmente ou numa chamada: se forem iguais, não há ninguém no meio. Se forem diferentes,
@@ -1625,6 +1625,18 @@ tocam sem nome, se você permitir.
 > em uso ou não; o que é maior vai para páginas como as do histórico, no meio delas. As mensagens apagadas podem ficar
 > um tempo no armazenamento do celular, seladas como o resto, até que algo seja gravado por cima delas. As mensagens
 > enviadas ou recebidas por perto são guardadas do mesmo jeito.
+
+### Por que o Erevos pede permissões (Android) {#permissions}
+
+**Configurações** → **Geral** → **Permissões** lista cada coisa que o Android deixa o Erevos fazer, com para que serve
+e um botão que abre a pergunta ou a configuração do próprio Android. O que as chamadas e as mensagens precisam vem
+primeiro; o resto você pode deixar até usar aquilo para que serve.
+
+**Por quê:** o Erevos espera ele mesmo no servidor dele, sem nenhum serviço de push do Google ou do fabricante do
+celular no meio para avisar que algo chegou, então ninguém mais fica sabendo quando escrevem para você. O Android só
+deixa um app fazer isso com a tela apagada quando ele pode rodar em segundo plano, na bateria, e mostrar suas
+notificações; e uma chamada precisa do microfone e de aparecer sobre a tela de bloqueio. Sem elas, chamadas e
+mensagens chegam só enquanto o Erevos está à vista.
 
 ## Conversas em grupo {#groups}
 
@@ -3653,6 +3665,10 @@ uma senha própria. As fotos, os arquivos e as mensagens de voz dele vão em arq
 cada, cujos nomes começam como o dele; um backup automático usa também os arquivos dos anteriores: mantenha junta a
 pasta toda. Fica em **Configurações** → **Dados e dispositivos** →
 **Backups**.
+
+**Por quê:** um celular se perde, quebra ou é trocado, e nenhum servidor guarda nada do Erevos para trazê-lo de volta:
+sem um backup, as conversas, as fotos e as chaves que estão nele vão embora com ele. Um backup é criptografado com uma
+senha própria antes de sair do Erevos, então o lugar que o guarda não lê nada dele.
 
 1. **Fazer um backup:** em **Fazer um backup**, toque em **Numa pasta**, escolha uma pasta (no celular, num cartão de
    memória, ou num app de nuvem que mostre as pastas dele ali; num computador, qualquer pasta), digite duas vezes uma

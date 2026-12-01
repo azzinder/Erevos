@@ -26,6 +26,18 @@ export const GUIDE_LANGS: GuideLang[] = ['el', 'en', 'de', 'es', 'fr', 'it', 'pt
 
 export const GUIDE_SOURCES: Record<GuideLang, string> = { de, el, en, es, fr, it, pt, sh };
 
+/** How each language's guide starts the paragraph that says why ("**Why:** …"). */
+export const GUIDE_WHY: Record<GuideLang, string> = {
+  de: '**Warum:**',
+  el: '**Γιατί:**',
+  en: '**Why:**',
+  es: '**Por qué:**',
+  fr: '**Pourquoi :**',
+  it: '**Perché:**',
+  pt: '**Por quê:**',
+  sh: '**Zašto:**',
+};
+
 /** The guide's own words around the sections. */
 export const GUIDE_UI: Record<GuideLang, {
   title: string;

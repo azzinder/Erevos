@@ -48,6 +48,10 @@ and 0.1.15 never came out.
   what starts or connects again, and what does not come back, for what is turned on here and what the backup holds:
   the phone's SMS and calls only when it has them, and whether they go back in. Before, the question said only that
   everything would be replaced, and the rest was in the guide.
+- **A small Why? where you choose**: on **Tor**, under a chat's **Safety number**, on **Backups** and, on Android, on
+  **Permissions**, **Why?** opens the guide's own answer for that part, in the app's language, with a button to read
+  the rest there. The guide gained what it lacked for them: why to keep a backup, and why Erevos asks for
+  permissions on Android.
 
 ### Under the hood
 

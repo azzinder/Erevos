@@ -871,7 +871,7 @@ questo spazio non raggiunge mai quel server senza il controllo.
 un’azienda che emette certificati può dare anche a qualcun altro, per errore o perché costretta. La chiave del server è
 solo sul server stesso, così nessuno nel mezzo può spacciarsi per lui, e un certificato rinnovato non cambia nulla.
 
-### Il codice di sicurezza
+### Il codice di sicurezza {#safety}
 
 Apri la chat, tocca il suo nome e poi **Codice di sicurezza**. Entrambi i telefoni mostrano le stesse 60 cifre per voi
 due. Confrontatele di persona o durante una chiamata: se coincidono, nessuno è nel mezzo. Se sono diverse, non fidarti
@@ -1641,6 +1641,18 @@ nome, se lo permetti.
 > nascoste, usati o no; quello che è più grande va in pagine come quelle della cronologia, in mezzo a loro. I messaggi
 > eliminati possono restare per un po’ nella memoria del telefono, sigillati come il resto, finché qualcosa non viene
 > scritto sopra di loro. I messaggi inviati o ricevuti da vicino sono conservati allo stesso modo.
+
+### Perché Erevos chiede autorizzazioni (Android) {#permissions}
+
+**Impostazioni** → **Generali** → **Autorizzazioni** elenca ogni cosa che Android lascia fare a Erevos, con a che cosa
+serve e un pulsante che apre la domanda o l’impostazione di Android stesso. Ciò che serve a chiamate e messaggi viene
+per primo; il resto puoi lasciarlo finché non usi ciò a cui serve.
+
+**Perché:** Erevos aspetta da sé presso il suo server, senza un servizio push di Google o del produttore del telefono
+in mezzo che gli dica che è arrivato qualcosa, così nessun altro viene a sapere quando ti scrivono. Android lascia che
+un’app lo faccia a schermo spento solo se può restare attiva in background, a batteria, e mostrare le sue notifiche; e
+una chiamata ha bisogno del microfono e di mostrarsi sopra la schermata di blocco. Senza, chiamate e messaggi arrivano
+solo mentre Erevos è visibile.
 
 ## Chat di gruppo {#groups}
 
@@ -3693,6 +3705,10 @@ una sua password. Le sue foto, i file e i messaggi vocali vanno in file a parte 
 ciascuno, il cui nome comincia come il suo; un backup automatico usa anche i file di quelli prima: tieni insieme tutta
 la cartella. Si trova in **Impostazioni** → **Dati e dispositivi** →
 **Backup**.
+
+**Perché:** un telefono si perde, si rompe o si cambia, e nessun server conserva qualcosa di Erevos per riportarlo
+indietro: senza un backup, le chat, le foto e le chiavi che contiene se ne vanno con lui. Un backup viene cifrato con
+una password tutta sua prima di lasciare Erevos, così il posto che lo conserva non ne legge nulla.
 
 1. **Crea un backup:** sotto **Crea un backup**, tocca **In una cartella**, scegli una cartella (sul telefono, su una
    scheda di memoria, o in un’app cloud che vi mostra le sue cartelle; su un computer, qualsiasi cartella), scrivi due

@@ -846,7 +846,7 @@ Od tada ovaj prostor nikad ne pristupa tom serveru bez provjere.
 certifikate može ga dati i nekom drugom, greškom ili pod prisilom. Vlastiti ključ servera nalazi se samo na samom
 serveru, pa niko između ne može da se predstavi kao server, a obnovljeni certifikat ništa ne mijenja.
 
-### Sigurnosni broj
+### Sigurnosni broj {#safety}
 
 Otvorite razgovor, dodirnite njegovo ime, a zatim **Sigurnosni broj**. Oba telefona prikazuju istih 60 cifara za vas
 dvoje. Uporedite ih uživo ili u pozivu: ako se podudaraju, niko nije između. Ako se razlikuju, ne vjerujte tom
@@ -1574,6 +1574,17 @@ to dozvolite.
 > stranice poput stranica historije, među njih. Obrisane poruke mogu neko vrijeme ostati u memoriji telefona,
 > zapečaćene kao i ostalo, dok se preko njih nešto ne upiše. Poruke poslane ili primljene u blizini čuvaju se na isti
 > način.
+
+### Zašto Erevos traži dozvole (Android) {#permissions}
+
+**Postavke** → **Općenito** → **Dozvole** navodi sve što Android dopušta Erevosu, s onim čemu služi i dugmetom koje
+otvara Androidovo vlastito pitanje ili postavku. Ono što trebaju pozivi i poruke dolazi prvo; ostalo možete ostaviti
+dok ne počnete koristiti ono čemu služi.
+
+**Zašto:** Erevos sam čeka na svom serveru, bez push usluge Googlea ili proizvođača telefona između koja bi mu rekla
+da je nešto stiglo, pa niko drugi ne saznaje kada vam neko piše. Android to dopušta aplikaciji s ugašenim ekranom samo
+kada smije raditi u pozadini, na bateriji, i prikazivati svoje obavijesti; a pozivu trebaju mikrofon i prikaz preko
+zaključanog ekrana. Bez njih pozivi i poruke stižu samo dok je Erevos prikazan.
 
 ## Grupni razgovori {#groups}
 
@@ -3512,6 +3523,10 @@ vama na drugi telefon. Unutar nje svaki prostor ostaje zapečaćen vlastitom loz
 zapečaćena vlastitom lozinkom. Njene fotografije, datoteke i glasovne poruke idu u zasebne datoteke pored nje, do 4 MB
 svaka, čija imena počinju kao njeno; automatska kopija koristi i datoteke prethodnih: držite zajedno cijeli folder. Nalazi se pod **Postavke** → **Podaci i uređaji** →
 **Rezervne kopije**.
+
+**Zašto:** telefon se izgubi, pokvari ili zamijeni, a nijedan server ne čuva ništa od Erevosa da bi ga vratio: bez
+rezervne kopije, razgovori, fotografije i ključevi na njemu nestaju s njim. Rezervna kopija se šifrira vlastitom
+lozinkom prije nego što napusti Erevos, pa mjesto koje je čuva ne čita ništa iz nje.
 
 1. **Napravi rezervnu kopiju:** pod **Napravi rezervnu kopiju** dodirnite **U folder**, izaberite folder (na telefonu,
    memorijskoj kartici ili u aplikaciji za oblak koja tamo prikazuje svoje foldere; na računaru, bilo koji folder),

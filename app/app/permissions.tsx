@@ -10,6 +10,7 @@ import { CheckCard } from '../components/check-card';
 import { DefaultAppCards } from '../components/default-apps';
 import { moduleNames } from '../components/module-texts';
 import { Card, Page, SectionTitle, Text } from '../components/ui';
+import { WhyLink } from '../components/why-link';
 import { backgroundState } from '../lib/background';
 import { plural, t } from '../lib/i18n';
 import { moduleList, modulesOn } from '../lib/modules';
@@ -57,6 +58,8 @@ export default function PermissionsScreen() {
   return (
     <Page>
       <Text variant="title">{t('Permissions')}</Text>
+      {/* The guide's answer is about Android: a browser asks for other things. */}
+      {WEB ? null : <WhyLink id="permissions" />}
       {only.length ? (
         <Card>
           <Text tone="muted" style={hint}>
