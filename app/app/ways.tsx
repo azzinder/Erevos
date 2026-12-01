@@ -8,22 +8,24 @@ import { Pressable, View } from 'react-native';
 
 import { Divider } from '../components/guide';
 import { ChevronIcon, GlobeIcon, LockIcon, PersonIcon, PhoneIcon, SignalIcon, StackIcon } from '../components/icons';
-import { Card, Page, Text } from '../components/ui';
+import { Button, Card, Page, Text } from '../components/ui';
 import { t } from '../lib/i18n';
 import { nearby } from '../lib/nearby';
 import { onNostrStates } from '../lib/nostr';
 import { lora } from '../lib/radio';
 import { onRelayHeard } from '../lib/relay';
 import { waysNow, type Way, type WayId, type WaysInput } from '../lib/ways';
-import { HUES, NO_INPUT, readWays } from '../lib/ways-read';
+import { HUES, NO_INPUT, readWays, stateColor } from '../lib/ways-read';
 import { space, withAlpha } from '../theme/colors';
 import { useColors, useTheme } from '../theme/context';
 
-// Every way the open space's messages go out by, on one screen (lib/ways.ts): a card each, with
-// how it is now, and a line under it, full when it works, faint when it is on but reaches no one
-// now, dashed when it is off; above them, how many of the space's own messages wait to go, a dot
-// for each. Only the space's: its hidden chats never show here, nor whether it has any. A card
-// opens that way's settings. Read again every few seconds while the screen shows.
+// Every way the open space's messages go out by, on one screen (lib/ways.ts): first, in a word,
+// whether they go now, wait, or have no way at all, and what to do first when something keeps them;
+// then how many of the space's own messages wait to go, a dot for each; then a card for each way,
+// with how it is now, whom it reaches by name where it knows them, and a line under it, full when it
+// works, faint when it is on but reaches no one now, dashed when it is off. Only the space's: its
+// hidden chats never show here, nor whether it has any, nor their contacts. A card opens that way's
+// settings. Read again every few seconds while the screen shows.
 
 const LOOK_EVERY = 3000;
 // The most dots shown for what waits; more say so with a plus.
@@ -62,17 +64,35 @@ export default function WaysScreen() {
     };
   }, []);
 
+  const colors = useColors();
   const shown = waysNow(read?.input ?? NO_INPUT, read?.waiting ?? 0);
   const waiting = read?.waiting ?? 0;
+  const wordColor = stateColor(shown.state, colors);
+  // What to do first, once the ways were read.
+  const first = read ? shown.first : null;
   return (
     <Page>
       <Text variant="title">{t('Ways')}</Text>
       {read ? (
         <View style={{ gap: space.xs }}>
-          <Text variant="heading">{shown.lead}</Text>
+          {/* In a word first: whether messages go now, wait for a way, or have none. */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }} accessible accessibilityRole="header">
+            <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: wordColor }} />
+            <Text variant="heading" color={wordColor}>
+              {shown.word}
+            </Text>
+          </View>
+          <Text variant="bodyStrong">{shown.lead}</Text>
           <Text tone="muted">{shown.waiting}</Text>
           {waiting > 0 ? <Dots count={waiting} /> : null}
         </View>
+      ) : null}
+      {first ? (
+        <Card style={{ gap: space.sm }}>
+          <Text variant="bodyStrong">{t('What to do first')}</Text>
+          <Text>{first.text}</Text>
+          <Button title={first.button} compact onPress={() => router.push(first.href)} style={{ alignSelf: 'flex-start' }} />
+        </Card>
       ) : null}
       {note ? <Text tone="muted">{note}</Text> : null}
       {read ? (
@@ -102,7 +122,7 @@ function WayRow({ way }: { way: Way }) {
     <Pressable
       onPress={() => router.push(way.href)}
       accessibilityRole="button"
-      accessibilityLabel={`${way.title}, ${way.figure}. ${way.line}`}
+      accessibilityLabel={`${way.title}, ${way.figure}. ${way.line}${way.who ? ` ${way.who}` : ''}`}
       style={({ pressed }) => ({ flexDirection: 'row', gap: space.md, padding: space.md, paddingRight: space.sm, backgroundColor: pressed ? colors.surfacePressed : 'transparent' })}
     >
       <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha(tint, 0.14) }}>
@@ -120,6 +140,7 @@ function WayRow({ way }: { way: Way }) {
         <Text variant="caption" tone="muted">
           {way.line}
         </Text>
+        {way.who ? <Text variant="caption">{way.who}</Text> : null}
         <WayLine look={way.look} color={hue} faint={colors.textFaint} />
       </View>
       <View style={{ justifyContent: 'center' }}>

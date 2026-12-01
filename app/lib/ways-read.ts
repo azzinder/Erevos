@@ -9,6 +9,7 @@ import { currentSpace } from '../lock/keys';
 import { loadCurrentSpaceData } from '../lock/space-data';
 import { smsPacketsReady, smsReady, smsStatus } from '../modules/erevos-sms';
 import { canTor } from './core';
+import { t } from './i18n';
 import { nearby } from './nearby';
 import { nearbySettings } from './nearby-links';
 import { nostrRelays, nostrStates, onNostrStates } from './nostr';
@@ -17,7 +18,7 @@ import { onRelayHeard, relayHeard } from './relay';
 import { spaceSmsLink } from './sms-relay';
 import { spaceChats } from './space-chats';
 import { torStatus } from './tor';
-import { waysNow, type WayId, type WaysInput } from './ways';
+import { waysNow, type WayId, type WaysInput, type WaysState } from './ways';
 
 // What the ways out of the open space are now (lib/ways.ts), read from each of them: for the Ways
 // screen (app/ways.tsx) and its line on home (app/index.tsx).
@@ -32,6 +33,12 @@ export const HUES: Record<WayId, [string, string]> = {
   tor: ['#5E6B66', '#A6B3AD'],
 };
 
+/** The colour of the word for how messages go (lib/ways.ts WaysState): green as they go, muted while
+ *  it connects, orange as they wait for a way that tries, red with none at all. */
+export function stateColor(state: WaysState, colors: { success: string; textMuted: string; warning: string; danger: string }): string {
+  return { sends: colors.success, starts: colors.textMuted, waits: colors.warning, none: colors.danger }[state];
+}
+
 export const NO_INPUT: WaysInput = { relay: { url: '', answered: 0, failed: 0, spare: '', via: false }, nostr: null, nearby: null, lora: null, sms: null, tor: null };
 
 // What the screen reads now of each way, and how many of the space's own messages wait.
@@ -43,9 +50,16 @@ export async function readWays(): Promise<{ input: WaysInput; waiting: number }>
   const relays = nostrRelays() ?? [];
   const states = nostrStates();
   input.nostr = { on: data.nostr.on && relays.length > 0, relays: relays.length, reading: relays.filter((url) => states.get(url)?.read?.reading).length };
+  // The space's contacts, by name, for those near now and those SMS is on for: never a hidden
+  // place's, whose nearby links and chats are their own (lib/place-nearby.ts), nor a request.
+  const chats = await spaceChats();
+  const contacts = chats.e2e.contacts().filter((contact) => !contact.request);
+  const nameOf = (contact: { identity: string; name: string }) => contact.name || t('contact {id}', { id: contact.identity.slice(0, 8) });
+  const names = (some: typeof contacts) => some.map(nameOf).sort((a, b) => a.localeCompare(b));
   if (HAS_LINKS) {
     const kept = await nearbySettings();
-    input.nearby = { phones: nearby.count(), bluetooth: HAS_RADIO && kept.on, lan: kept.on && kept.lan, direct: HAS_RADIO && kept.on && kept.direct, carried: nearby.carriedCount().others };
+    const near = names(contacts.filter((contact) => nearby.isNear(contact.identity)));
+    input.nearby = { phones: nearby.count(), bluetooth: HAS_RADIO && kept.on, lan: kept.on && kept.lan, direct: HAS_RADIO && kept.on && kept.direct, carried: nearby.carriedCount().others, near };
   }
   if (canLora()) {
     const radio = await savedRadio().catch(() => null);
@@ -54,17 +68,18 @@ export async function readWays(): Promise<{ input: WaysInput; waiting: number }>
   }
   if (smsReady() && smsPacketsReady()) {
     const app = !!smsStatus()?.isDefault;
-    let contacts = 0;
-    if (app) {
-      const [link, chats] = await Promise.all([spaceSmsLink(), spaceChats()]);
-      contacts = chats.e2e.phones().filter(({ identity, phone }) => !!phone && link.smsWayOn(identity)).length;
-    }
-    input.sms = { app, contacts };
+    const link = await spaceSmsLink();
+    const phones = new Map(chats.e2e.phones().map(({ identity, phone }) => [identity, phone]));
+    // Those it is on for (for all, or for them one by one): with a number linked, and with none, whom it cannot reach.
+    const meant = contacts.filter((contact) => link.smsWayOn(contact.identity));
+    const on = meant.filter((contact) => !!phones.get(contact.identity));
+    const noNumber = meant.filter((contact) => !phones.get(contact.identity));
+    input.sms = { app, on: names(on), noNumber: names(noNumber) };
   }
   if (canTor()) input.tor = { way: data.tor, ready: data.tor === 'off' ? false : !!(await torStatus().catch(() => null))?.ready };
   // Those sent for later wait for their time, not for a way.
   const now = Date.now();
-  const waiting = (await spaceChats()).history.waiting().filter((message) => message.at <= now).length;
+  const waiting = chats.history.waiting().filter((message) => message.at <= now).length;
   return { input, waiting };
 }
 

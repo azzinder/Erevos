@@ -20,9 +20,9 @@ const BARE: WaysInput = { relay: { url: '', answered: 0, failed: 0, spare: '', v
 const ALL: WaysInput = {
   relay: { url: 'wss://erevos.lphl.nekten.eu/', answered: 2000, failed: 1000, spare: 'wss://relay.dojo-thessaloniki.gr:7879', via: false },
   nostr: { on: true, relays: 4, reading: 3 },
-  nearby: { phones: 1, bluetooth: true, lan: true, direct: false, carried: 3 },
+  nearby: { phones: 1, bluetooth: true, lan: true, direct: false, carried: 3, near: [] },
   lora: { set: false, status: 'off', name: '' },
-  sms: { app: true, contacts: 2 },
+  sms: { app: true, on: ['Anna', 'Ben'], noNumber: [] },
   tor: { way: 'off', ready: false },
 };
 
@@ -62,8 +62,8 @@ test('each line is full when the way works, faint when it reaches no one, dashed
   // What it carries for others is said on the nearby card.
   assert.match(waysNow(ALL, 0).ways[2].line, /You carry 3 encrypted messages of others\.$/);
   // SMS: not the SMS app, or on for no one, is off.
-  assert.equal(waysNow({ ...ALL, sms: { app: false, contacts: 2 } }, 0).ways[4].look, 'off');
-  assert.equal(waysNow({ ...ALL, sms: { app: true, contacts: 0 } }, 0).ways[4].look, 'off');
+  assert.equal(waysNow({ ...ALL, sms: { app: false, on: ['Anna', 'Ben'], noNumber: [] } }, 0).ways[4].look, 'off');
+  assert.equal(waysNow({ ...ALL, sms: { app: true, on: [], noNumber: [] } }, 0).ways[4].look, 'off');
   // Tor on and starting, then ready.
   assert.equal(waysNow({ ...ALL, tor: { way: 'messages', ready: false } }, 0).ways[5].look, 'trying');
   assert.equal(waysNow({ ...ALL, tor: { way: 'all', ready: true } }, 0).ways[5].line, 'Everything goes through Tor.');
@@ -87,6 +87,94 @@ test('in Greek, too', async () => {
   await setLang('en');
 });
 
+test('the phones nearby name the contacts near now, and SMS those it is ready for and those it cannot reach', async () => {
+  await setLang('en');
+  const nearbyOf = (near: string[]) => waysNow({ ...ALL, nearby: { ...ALL.nearby!, phones: 2, near } }, 0).ways[2];
+  assert.equal(nearbyOf([]).who, '');
+  assert.equal(nearbyOf(['Anna']).who, 'Near now: Anna.');
+  assert.equal(nearbyOf(['Anna', 'Ben', 'Chris', 'Dora']).who, 'Near now: Anna, Ben, Chris and Dora.');
+  // More than four: three, and how many more.
+  assert.equal(nearbyOf(['Anna', 'Ben', 'Chris', 'Dora', 'Eli', 'Fay']).who, 'Near now: Anna, Ben, Chris and 3 more.');
+  // Counted as phones still, those not among the space's contacts too.
+  assert.equal(nearbyOf(['Anna']).figure, '2 phones');
+  const smsOf = (sms: NonNullable<WaysInput['sms']>) => waysNow({ ...ALL, sms }, 0).ways[4];
+  assert.equal(smsOf({ app: true, on: ['Anna'], noNumber: [] }).who, 'Ready for Anna. Their phone needs Erevos as its SMS app too.');
+  assert.equal(smsOf({ app: true, on: ['Anna', 'Ben'], noNumber: [] }).who, 'Ready for Anna and Ben. Their phones need Erevos as their SMS app too.');
+  assert.equal(smsOf({ app: true, on: ['Anna', 'Ben'], noNumber: [] }).figure, '2 contacts');
+  const missing = smsOf({ app: true, on: ['Anna'], noNumber: ['Chris'] });
+  assert.equal(missing.who, 'Ready for Anna. Their phone needs Erevos as its SMS app too. No number linked for Chris, so SMS does not reach them. Link one from an SMS conversation with their number.');
+  assert.equal(missing.look, 'up');
+  // On, but for no one with a number: off, and it says why.
+  const none = smsOf({ app: true, on: [], noNumber: ['Chris'] });
+  assert.deepEqual([none.look, none.line, none.who], ['off', 'No number linked for Chris, so SMS does not reach them. Link one from an SMS conversation with their number.', '']);
+  // Not the SMS app: no names, as nothing goes.
+  assert.equal(smsOf({ app: false, on: ['Anna'], noNumber: ['Chris'] }).who, '');
+  // The other ways name no one.
+  assert.deepEqual(waysNow(ALL, 0).ways.filter((way) => way.id !== 'sms').map((way) => way.who), ['', '', '', '', '']);
+});
+
+test('in a word first: sending, connecting, waiting or no connection', async () => {
+  await setLang('en');
+  const wordOf = (input: WaysInput) => {
+    const shown = waysNow(input, 0);
+    return [shown.state, shown.word];
+  };
+  assert.deepEqual(wordOf(ALL), ['sends', 'Sending']);
+  // The server not asked yet in this run, nor anything else up: connecting, not waiting.
+  const asked = { ...BARE, relay: { ...ALL.relay, answered: 0, failed: 0 } };
+  assert.deepEqual(wordOf(asked), ['starts', 'Connecting…']);
+  // Tor starting: connecting too, though the server could not be reached through it yet.
+  const down: WaysInput = { ...BARE, relay: { ...ALL.relay, failed: 3000 } };
+  assert.deepEqual(wordOf({ ...down, tor: { way: 'all', ready: false } }), ['starts', 'Connecting…']);
+  // The server out of reach, nothing else up: waiting.
+  assert.deepEqual(wordOf(down), ['waits', 'Waiting']);
+  assert.deepEqual(wordOf({ ...down, tor: { way: 'all', ready: true } }), ['waits', 'Waiting']);
+  // Nothing on at all.
+  assert.deepEqual(wordOf(BARE), ['none', 'No connection']);
+  // Another way up while the server is out of reach: sending.
+  assert.deepEqual(wordOf({ ...down, nostr: { on: true, relays: 2, reading: 1 } }), ['sends', 'Sending']);
+});
+
+test('what to do first: set a server while nothing goes, check the internet when it does not answer, make Erevos the SMS app when SMS is on', async () => {
+  await setLang('en');
+  const firstOf = (input: WaysInput) => waysNow(input, 0).first;
+  // No server and nothing else up.
+  assert.deepEqual(firstOf(BARE), { text: 'Set a server, so that messages go to contacts far away too.', button: 'Set a server', href: '/chat?setup=relay' });
+  // No server on purpose, with Nostr taking messages: nothing to do.
+  assert.equal(firstOf({ ...BARE, nostr: { on: true, relays: 2, reading: 2 } }), null);
+  // Out of reach: what to check, whatever else takes texts meanwhile.
+  const down: WaysInput = { ...ALL, relay: { ...ALL.relay, failed: 3000 } };
+  assert.deepEqual(firstOf(down), {
+    text: 'The server does not answer. Check that the phone has internet; if it has, the server may be down for a while. Erevos tries again by itself.',
+    button: 'Server settings',
+    href: '/chat?setup=relay',
+  });
+  // Not while Tor starts, nor while it answers, nor before it was asked.
+  assert.equal(firstOf({ ...down, tor: { way: 'messages', ready: false } }), null);
+  assert.equal(firstOf(ALL), null);
+  assert.equal(firstOf({ ...ALL, relay: { ...ALL.relay, answered: 0, failed: 0 } }), null);
+  // SMS on, for contacts with a number or without, while Erevos is not the SMS app.
+  const sms = { text: 'SMS is turned on, but Erevos is not the SMS app, so nothing goes by SMS.', button: 'Make Erevos the SMS app', href: '/sms-settings' };
+  assert.deepEqual(firstOf({ ...ALL, sms: { app: false, on: ['Anna'], noNumber: [] } }), sms);
+  assert.deepEqual(firstOf({ ...ALL, sms: { app: false, on: [], noNumber: ['Chris'] } }), sms);
+  assert.deepEqual(firstOf({ ...BARE, nostr: { on: true, relays: 2, reading: 2 }, sms: { app: false, on: ['Anna'], noNumber: [] } }), sms);
+  // Off for every contact: Erevos need not be the SMS app.
+  assert.equal(firstOf({ ...ALL, sms: { app: false, on: [], noNumber: [] } }), null);
+  // The server first.
+  assert.equal(firstOf({ ...down, sms: { app: false, on: ['Anna'], noNumber: [] } })?.button, 'Server settings');
+});
+
+test('the words and steps in Greek', async () => {
+  await setLang('el');
+  assert.equal(waysNow(ALL, 0).word, 'Στέλνει');
+  assert.equal(waysNow(BARE, 0).word, 'Χωρίς σύνδεση');
+  assert.equal(waysNow({ ...BARE, relay: { ...ALL.relay, failed: 3000 } }, 0).word, 'Σε αναμονή');
+  assert.equal(waysNow({ ...ALL, nearby: { ...ALL.nearby!, near: ['Άννα', 'Βασίλης'] } }, 0).ways[2].who, 'Κοντά τώρα: Άννα και Βασίλης.');
+  assert.equal(waysNow({ ...ALL, sms: { app: true, on: ['Άννα'], noNumber: [] } }, 0).ways[4].who, 'Έτοιμο για: Άννα. Και το κινητό της επαφής χρειάζεται το Erevos ως εφαρμογή SMS.');
+  assert.equal(waysNow(BARE, 0).first?.button, 'Όρισε server');
+  await setLang('en');
+});
+
 test('a relay shows by its host alone', () => {
   assert.equal(hostOf(' wss://relay.example:7879/read '), 'relay.example');
   assert.equal(hostOf('ws://192.168.1.2:7879'), '192.168.1.2');
@@ -103,7 +191,7 @@ test('what goes out now: everything as the server answers, only texts while it c
   assert.deepEqual(whatGoes(down), { goes: 'texts', by: 'Nostr, Nearby and SMS' });
   assert.deepEqual(whatGoes({ ...down, nostr: null, nearby: null, sms: null, lora: { set: true, status: 'up', name: 'T114' } }), { goes: 'texts', by: 'LoRa' });
   // A way that is on but reaches no one takes nothing, and Tor is no way of its own.
-  const nothing: WaysInput = { ...down, nostr: { on: true, relays: 4, reading: 0 }, nearby: { ...ALL.nearby!, phones: 0 }, sms: { app: true, contacts: 0 }, tor: { way: 'all', ready: true } };
+  const nothing: WaysInput = { ...down, nostr: { on: true, relays: 4, reading: 0 }, nearby: { ...ALL.nearby!, phones: 0 }, sms: { app: true, on: [], noNumber: ['Anna'] }, tor: { way: 'all', ready: true } };
   assert.deepEqual(whatGoes(nothing), { goes: 'none', by: '' });
   // Never answered in this run, only failed: the same.
   assert.deepEqual(whatGoes({ ...down, relay: { ...down.relay, answered: 0 } }), { goes: 'texts', by: 'Nostr, Nearby and SMS' });
@@ -148,6 +236,19 @@ test('the banner warns only once the server stayed out of reach a while, follows
   const gone = nextGoesBanner(warned, null, 95_000);
   assert.equal(gone.shown, null);
   assert.equal(nextGoesBanner(gone, 'all', 96_000).shown, null);
+});
+
+test('the Ways screen says the word first, then what to do first with its button; each card names whom it reaches; home says the word after Ways', () => {
+  const screen = read('../app/ways.tsx');
+  assert.match(screen, /<Text variant="heading" color=\{wordColor\}>\s*\{shown\.word\}/);
+  assert.match(screen, /const first = read \? shown\.first : null;/);
+  assert.match(screen, /<Button title=\{first\.button\} compact onPress=\{\(\) => router\.push\(first\.href\)\}/);
+  assert.match(screen, /\{way\.who \? <Text variant="caption">\{way\.who\}<\/Text> : null\}/);
+  const home = read('../app/index.tsx');
+  assert.match(home, /\{waysRead \? \(\s*<Text variant="caption" color=\{stateColor\(waysShown\.state, colors\)\}[^>]*>\s*\{`· \$\{waysShown\.word\}`\}/);
+  // Only the space's contacts are named: never a hidden place's, nor a request.
+  const reads = read('../lib/ways-read.ts');
+  assert.match(reads, /const chats = await spaceChats\(\);\s*const contacts = chats\.e2e\.contacts\(\)\.filter\(\(contact\) => !contact\.request\);/);
 });
 
 test('home shows the banner under the Ways line, only with a server: a tap opens Ways, and ✕ hides it until it says something else', () => {

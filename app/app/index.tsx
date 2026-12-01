@@ -79,7 +79,7 @@ import { loadCurrentSpaceData } from '../lock/space-data';
 import { keepRelayLine, knownRelayLine, relayLineOf, type RelayLine } from '../lib/relay-line';
 import { GoesBanner } from '../components/goes-banner';
 import { waysNow } from '../lib/ways';
-import { HUES, NO_INPUT, useWays } from '../lib/ways-read';
+import { HUES, NO_INPUT, stateColor, useWays } from '../lib/ways-read';
 import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
 import { useStyles, useTheme } from '../theme/context';
 import Contacts from './contacts';
@@ -738,7 +738,8 @@ function Home() {
   const waysShown = waysNow(waysRead?.input ?? NO_INPUT, waysWaiting);
   // Until the ways were read once, no dot: one drawn from nothing would say the relay is off.
   const shownWays = waysRead ? waysShown.ways.filter((way) => way.id !== 'tor') : [];
-  const waysLabel = waysRead ? `${t('Ways')}. ${waysShown.lead} ${waysShown.waiting}` : t('Ways');
+  // In a word after it, whether messages go, wait or have no way (lib/ways.ts), once read.
+  const waysLabel = waysRead ? `${t('Ways')}, ${waysShown.word}, ${waysShown.lead} ${waysShown.waiting}` : t('Ways');
 
   // The bar at the top, with the name and its buttons, stays where it is while the list scrolls (#12).
   const topBar = (
@@ -833,8 +834,9 @@ function Home() {
       {erevosOn ? (
         <View style={styles.statusRow}>
           {/* With a relay, the line is the Ways (app/ways.tsx): a dot for each way out, full when it
-              works, faint when it is on but reaches no one, a ring when it is off, and how many of the
-              space's own messages wait to go. Before, it says what the relay still needs. */}
+              works, faint when it is on but reaches no one, a ring when it is off; in a word, whether
+              messages go, wait or have no way; and how many of the space's own messages wait to go.
+              Before, it says what the relay still needs. */}
           {relay === 'ready' ? (
             <Pressable
               onPress={() => router.push('/ways')}
@@ -856,6 +858,11 @@ function Home() {
               <Text variant="caption" tone="muted" style={styles.statusText}>
                 {t('Ways')}
               </Text>
+              {waysRead ? (
+                <Text variant="caption" color={stateColor(waysShown.state, colors)} style={[styles.statusText, fontStyle('600')]}>
+                  {`· ${waysShown.word}`}
+                </Text>
+              ) : null}
               {waysWaiting > 0 ? (
                 <Text variant="caption" color={colors.warning} style={[styles.statusText, fontStyle('600')]}>
                   {plural(waysWaiting, '· {n} waits to go', '· {n} wait to go')}
