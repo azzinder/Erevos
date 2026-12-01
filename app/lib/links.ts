@@ -23,12 +23,16 @@ export type TextPart = { text: string; url?: string };
 /**
  * The words, in order, each web address apart with where it opens. A link holds no space, so each
  * run of the words with none is looked at alone (`linksInRun`), which finds the same links as the
- * whole text would.
+ * whole text would. Nor is a link written without a dot or a colon, so a text, or a run, with
+ * neither is not looked at at all: most words hold none, and a long chat's media (lib/chat-media.ts)
+ * go over every word of it.
  */
 export function splitLinks(text: string): TextPart[] {
+  if (!mayLink(text)) return text ? [{ text }] : [];
   const parts: TextPart[] = [];
   let last = 0;
   for (const run of text.matchAll(/\S+/g)) {
+    if (!mayLink(run[0])) continue;
     const start = run.index ?? 0;
     for (const { link, at } of linksInRun(run[0])) {
       const from = start + at;
@@ -39,6 +43,12 @@ export function splitLinks(text: string): TextPart[] {
   }
   if (last < text.length) parts.push({ text: text.slice(last) });
   return parts;
+}
+
+// Whether `text` holds what every link has: `://` and `www.` a colon or a dot, a bare name the dot
+// before its ending.
+function mayLink(text: string): boolean {
+  return text.includes('.') || text.includes(':');
 }
 
 /**

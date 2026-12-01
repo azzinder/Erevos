@@ -4,6 +4,8 @@
 
 // The Italian of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/it/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**A long chat's details open at once**: **Details**, and **Media, links and files** in them, no longer hold a long chat for seconds as they open and close; their count shows as soon as it is known.":
+    "**I dettagli di una chat lunga si aprono subito**: **Dettagli**, e **Media, link e file** al loro interno, non bloccano più una chat lunga per secondi quando si aprono e si chiudono; il loro numero appare appena è noto.",
   "**Chats moved into hidden chats heal themselves too**: a chat moved from the space into its hidden chats now also starts a new encrypted conversation by itself, with the space's key, after a restore or when its messages stop opening, so its safety number stays the same, and the messages already in it stay. See [Backups](#backup).":
     "**Anche le chat spostate nelle chat nascoste si sistemano da sole**: una chat spostata dallo spazio nelle sue chat nascoste ora avvia anch’essa da sola una nuova conversazione cifrata, con la chiave dello spazio, dopo un ripristino o quando i suoi messaggi smettono di aprirsi, così il suo codice di sicurezza resta lo stesso e i messaggi già presenti restano. Vedi [Backup](#backup).",
   "**And from Erevos 3.0.0-rc.6**: chats that stopped opening heal themselves, a very long word no longer closes Erevos, hidden chats say when a text went through Nostr, and a backup says what it holds before a restore. See [Backups](#backup).":

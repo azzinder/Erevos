@@ -336,6 +336,23 @@ test('a bare web name with a known ending is a link too, as Telegram and Signal 
   assert.deepEqual(urls('https://example.org/a.com'), ['https://example.org/a.com']);
 });
 
+test('a text or a word with neither a dot nor a colon holds no link, and is not looked at for one', () => {
+  assert.deepEqual(splitLinks(''), []);
+  assert.deepEqual(splitLinks('καλημέρα, τι κάνεις;'), [{ text: 'καλημέρα, τι κάνεις;' }]);
+  assert.deepEqual(splitLinks('localhost wwwexamplecom httpsexample'), [{ text: 'localhost wwwexamplecom httpsexample' }]);
+  // Among words that have one, those that do not are kept as they are.
+  assert.deepEqual(splitLinks('γεια σου, δες example.org τώρα: https://a.org/x καλά.'), [
+    { text: 'γεια σου, δες ' },
+    { text: 'example.org', url: 'https://example.org' },
+    { text: ' τώρα: ' },
+    { text: 'https://a.org/x', url: 'https://a.org/x' },
+    { text: ' καλά.' },
+  ]);
+  const source = readFileSync(join(import.meta.dirname, '../lib/links.ts'), 'utf8');
+  assert.match(source, /if \(!mayLink\(text\)\) return text \? \[\{ text \}\] : \[\];/);
+  assert.match(source, /if \(!mayLink\(run\[0\]\)\) continue;/);
+});
+
 test('each run of words with no space is looked at alone, and one the regex cannot go through stays words', () => {
   // The same parts as when the whole text was looked at once: spaces of every kind, lines, brackets.
   assert.deepEqual(splitLinks('a https://a.org/x,\tb\n(www.b.org) c.example.com/p?q=1.  '), [

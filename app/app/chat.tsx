@@ -126,7 +126,7 @@ import { mediaText, SOURCE_LABELS } from '../lib/imports';
 import { packMeta, sharable, shareSize, takeAskToShare } from '../lib/chat-share';
 import { failed as buzzFailed } from '../lib/haptics';
 import { beginShare, driveShares, dropReady, onShares, packCame, readyShare, roundsCame, shareLines, sharingNow, stopShare, takePack, takingCame, type ReadyShare, type ShareWay } from '../lib/share-rounds';
-import { chatMedia, dayKey, daysOf, IMPORTED_TAG, importedTag, soundEnding } from '../lib/chat-media';
+import { chatMediaSoon, dayKey, daysOf, IMPORTED_TAG, importedTag, soundEnding, type MediaItem } from '../lib/chat-media';
 import { ChatMedia, DayCalendar } from '../components/chat-media';
 import { ChatActions, useArrangedChats } from '../components/chat-actions';
 import { ChatRow, MyselfRow } from '../components/chat-row';
@@ -6147,8 +6147,28 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       if (ready && !begun) await dropReady(ready);
     }
   }
-  // Sorted out only while the details or the lists show.
-  const media = useMemo(() => (details || mediaOpen ? chatMedia(visible, imported) : []), [details, mediaOpen, visible, imported]);
+  // Sorted out only while the details or the lists show, a little at a time (lib/chat-media.ts
+  // chatMediaSoon), so they open and close at once however long the chat, with what was imported;
+  // null until then, and what was found before stays while it is sorted out again.
+  const mediaWanted = details || mediaOpen;
+  const [mediaFound, setMediaFound] = useState<{ of: string; items: MediaItem[] } | null>(null);
+  useEffect(() => {
+    if (!mediaWanted) {
+      setMediaFound(null);
+      return;
+    }
+    let live = true;
+    const of = selected ?? '';
+    void chatMediaSoon(visible, imported, () => live)
+      .then((items) => {
+        if (live && items) setMediaFound({ of, items });
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [mediaWanted, visible, imported, selected]);
+  const media = mediaWanted && mediaFound?.of === (selected ?? '') ? mediaFound.items : null;
   const chatDays = useMemo(() => (dayPicking ? daysOf([...imported, ...visible]) : new Set<string>()), [dayPicking, imported, visible]);
   // Goes to a day's first message: of what was imported, which shows first, or of the thread.
   const goToDay = (day: string) => {
@@ -7044,7 +7064,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                         <View style={styles.rule} />
                         <DetailRow
                           title={t('Media, links and files')}
-                          value={media.length > 0 ? String(media.length) : ''}
+                          value={media && media.length > 0 ? String(media.length) : ''}
                           onPress={() => {
                             setDetails(false);
                             setMediaOpen(true);

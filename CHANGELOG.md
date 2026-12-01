@@ -19,6 +19,10 @@ and 0.1.15 never came out.
   one too, with the space's key, after a restore or when its contact's messages stop opening, and takes the one the
   other phone starts; the messages already in it stay as they are, and both phones send again their messages of the
   last two weeks that still have one tick.
+- **A long chat's details open at once**: **Details**, and **Media, links and files** in them, went through the
+  photos, videos, files and links of the whole chat, with what was imported into it, each time they opened, and again
+  as each message came while they showed: in a long chat that held the screen for seconds as they opened, and as they
+  closed. Now they open and close at once; their count shows as soon as it is known, and the list a wheel until then.
 
 ### Under the hood
 
@@ -29,6 +33,10 @@ and 0.1.15 never came out.
   hidden chats' account, so what it sends never depends on them. A chat moved from another space, or from hidden chats
   into the space, still cannot start anew, as the account it speaks as is not open with it. A new conversation that
   cannot start from a contact's newer prekeys now leaves theirs as it is, and the message that brought them is taken.
+- A chat's media are gone through a little at a time, the screen getting its turn every 12 ms, and each message only
+  once while it stays as it is (`lib/chat-media.ts`). Looking for web addresses (`lib/links.ts`) skips a text, and a
+  word, with neither a dot nor a colon, which every link has: some four times faster over a whole chat, and in each
+  message as it shows.
 
 ## 3.2.0-rc.6 (2026-12-01)
 

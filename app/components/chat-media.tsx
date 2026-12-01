@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type ListViewToken } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type ListViewToken } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { fileSize, readFile } from '../lib/attachments';
@@ -108,10 +108,13 @@ function rowsOf(items: MediaItem[], columns: number): Row[] {
   return rows;
 }
 
-export function ChatMedia({ visible, items, name, onClose, onShow }: {
+// Until the chat's media are sorted out.
+const NO_ITEMS: MediaItem[] = [];
+
+export function ChatMedia({ visible, items: found, name, onClose, onShow }: {
   visible: boolean;
-  /** The chat's media, the newest first. */
-  items: MediaItem[];
+  /** The chat's media, the newest first; null while they are sorted out (lib/chat-media.ts chatMediaSoon). */
+  items: MediaItem[] | null;
   /** The contact's name, for what they sent. */
   name: string;
   onClose: () => void;
@@ -123,6 +126,7 @@ export function ChatMedia({ visible, items, name, onClose, onShow }: {
   const styles = useStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  const items = found ?? NO_ITEMS;
   const [tab, setTab] = useState<MediaKind>('photo');
   const [calendar, setCalendar] = useState(false);
   const [lit, setLit] = useState<string | null>(null);
@@ -419,9 +423,13 @@ export function ChatMedia({ visible, items, name, onClose, onShow }: {
               </>
             ) : (
               <View style={styles.empty}>
-                <Text tone="muted" style={styles.center}>
-                  {t('Nothing here yet. The photos, videos, voice messages, music, files and links of this chat show here, each kind apart.')}
-                </Text>
+                {found ? (
+                  <Text tone="muted" style={styles.center}>
+                    {t('Nothing here yet. The photos, videos, voice messages, music, files and links of this chat show here, each kind apart.')}
+                  </Text>
+                ) : (
+                  <ActivityIndicator color={colors.textMuted} />
+                )}
               </View>
             )}
             {said ? (

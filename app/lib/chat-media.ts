@@ -76,29 +76,98 @@ function linkItems(key: string, base: Omit<MediaItem, 'key' | 'kind'>, text: str
   return linksIn(text).map((url, n) => ({ ...base, key: `${key}|link${n}`, kind: 'link', url, ...(preview?.url === url && preview.title ? { title: preview.title } : {}) }));
 }
 
+// What each message gives the lists, kept as long as the message is: a chat's messages are new
+// objects only once they change (app/chat.tsx), so the lists sorted out again, as a message comes,
+// go over the new ones only, where each time they went over every word of a long chat again. And
+// what was imported, by the list it came in: one made anew (lock/archive.ts linked) as it changes.
+const ofMessage = new WeakMap<Message, MediaItem[]>();
+const ofImported = new WeakMap<LinkedMessage[], MediaItem[]>();
+
+function messageMedia(message: Message): MediaItem[] {
+  const kept = ofMessage.get(message);
+  if (kept) return kept;
+  const items: MediaItem[] = [];
+  const base = { at: message.at, mine: message.mine, sender: '', tag: message.tag };
+  const key = `${message.peer}|${message.tag}`;
+  if (message.voice) items.push({ ...base, key, kind: 'voice', voice: message.voice });
+  const kind = message.file ? fileKind(message.file) : null;
+  // A photo to see once is not among the chat's photos (lib/see-once.ts).
+  if (message.file && kind && !message.file.once) items.push({ ...base, key: `${key}|file`, kind, file: message.file });
+  // A sticker's, a place's or a poll's words are not the sender's own.
+  if (message.text && !message.sticker && !message.place && !message.poll) items.push(...linkItems(key, base, message.text, message.preview));
+  ofMessage.set(message, items);
+  return items;
+}
+
+function importedMedia(message: LinkedMessage, index: number): MediaItem[] {
+  const items: MediaItem[] = [];
+  const base = { at: message.at, mine: message.mine, sender: message.mine ? '' : message.sender, tag: importedTag(index) };
+  const key = base.tag;
+  message.files.forEach((file, n) => {
+    const kind = fileKind(file, true);
+    if (kind) items.push({ ...base, key: `${key}|${n}`, kind, file });
+  });
+  if (message.text) items.push(...linkItems(key, base, message.text));
+  return items;
+}
+
 /** The media of a chat whose messages are `messages` and whose imported ones are `imported`, the newest first. */
 export function chatMedia(messages: Message[], imported: LinkedMessage[] = []): MediaItem[] {
   const items: MediaItem[] = [];
-  for (const message of messages) {
-    const base = { at: message.at, mine: message.mine, sender: '', tag: message.tag };
-    const key = `${message.peer}|${message.tag}`;
-    if (message.voice) items.push({ ...base, key, kind: 'voice', voice: message.voice });
-    const kind = message.file ? fileKind(message.file) : null;
-    // A photo to see once is not among the chat's photos (lib/see-once.ts).
-    if (message.file && kind && !message.file.once) items.push({ ...base, key: `${key}|file`, kind, file: message.file });
-    // A sticker's, a place's or a poll's words are not the sender's own.
-    if (message.text && !message.sticker && !message.place && !message.poll) items.push(...linkItems(key, base, message.text, message.preview));
-  }
-  imported.forEach((message, index) => {
-    const base = { at: message.at, mine: message.mine, sender: message.mine ? '' : message.sender, tag: importedTag(index) };
-    const key = base.tag;
-    message.files.forEach((file, n) => {
-      const kind = fileKind(file, true);
-      if (kind) items.push({ ...base, key: `${key}|${n}`, kind, file });
+  for (const message of messages) for (const item of messageMedia(message)) items.push(item);
+  let theirs = ofImported.get(imported);
+  if (!theirs) {
+    const found: MediaItem[] = [];
+    imported.forEach((message, index) => {
+      for (const item of importedMedia(message, index)) found.push(item);
     });
-    if (message.text) items.push(...linkItems(key, base, message.text));
-  });
+    ofImported.set(imported, found);
+    theirs = found;
+  }
+  for (const item of theirs) items.push(item);
   return items.sort((a, b) => b.at - a.at);
+}
+
+/** How long chatMediaSoon goes on before the screen may draw and take a tap, milliseconds. */
+export const MEDIA_TURN_MS = 12;
+
+/**
+ * chatMedia, a little at a time: every `turnMs` it lets the screen draw and take taps first, so the
+ * details and the lists of a long chat open, and close, at once while it goes. Null once `wanted`
+ * says it is wanted no more.
+ */
+export async function chatMediaSoon(messages: Message[], imported: LinkedMessage[], wanted: () => boolean, turnMs = MEDIA_TURN_MS): Promise<MediaItem[] | null> {
+  let until = Date.now() + turnMs;
+  // Each of `count`, then the screen's turn whenever the time is up; false once not wanted.
+  const each = async (count: number, take: (n: number) => void): Promise<boolean> => {
+    for (let n = 0; n < count; n++) {
+      take(n);
+      if ((n + 1) % 32 === 0 && Date.now() >= until) {
+        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+        if (!wanted()) return false;
+        until = Date.now() + turnMs;
+      }
+    }
+    return true;
+  };
+  if (!wanted()) return null;
+  const items: MediaItem[] = [];
+  const took = await each(messages.length, (n) => {
+    for (const item of messageMedia(messages[n])) items.push(item);
+  });
+  if (!took) return null;
+  let theirs = ofImported.get(imported);
+  if (!theirs) {
+    const found: MediaItem[] = [];
+    const all = await each(imported.length, (n) => {
+      for (const item of importedMedia(imported[n], n)) found.push(item);
+    });
+    if (!all) return null;
+    ofImported.set(imported, found);
+    theirs = found;
+  }
+  for (const item of theirs) items.push(item);
+  return wanted() ? items.sort((a, b) => b.at - a.at) : null;
 }
 
 /** The media of a group whose messages are `messages`, `nameOf` naming a member, the newest first. */

@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { chatMedia, dayKey, daysOf, fileKind, groupMedia, importedTag, linksIn, monthWeeks } from '../lib/chat-media';
+import { chatMedia, chatMediaSoon, dayKey, daysOf, fileKind, groupMedia, importedTag, linksIn, monthWeeks } from '../lib/chat-media';
 import type { GroupMessage } from '../lock/group-data';
 import type { LinkedMessage } from '../lock/archive';
 import type { FileRef } from '../lock/attachment-files';
@@ -78,6 +78,30 @@ test("a chat's media are its messages' and what was imported, the newest first, 
   assert.equal(items.find((item) => item.kind === 'voice' && item.tag === 't2')?.mine, true);
   assert.equal(items.find((item) => item.tag === importedTag(0))?.sender, 'Anna');
   assert.equal(new Set(items.map((item) => item.key)).size, items.length);
+});
+
+test("a long chat's media are sorted out a little at a time, the same, and each message once while it stays as it is", async () => {
+  const many = Array.from({ length: 500 }, (_, n) =>
+    message(`m${n}`, n, n % 7 === 0 ? { file: file(`p${n}.jpg`, 'image/jpeg', 'photo') } : { text: n % 5 === 0 ? `see https://example.org/${n}.` : 'just words, no link' }),
+  );
+  const imported = Array.from({ length: 100 }, (_, n) => linked(1000 + n, { text: n % 2 ? 'old example.org/x' : 'words' }));
+  const whole = chatMedia(many, imported);
+  // The screen gets its turn as it goes, with none to wait for here: the same list.
+  let turns = 0;
+  const soon = await chatMediaSoon(many, imported, () => ++turns > 0, 0);
+  assert.deepEqual(soon, whole);
+  assert.ok(turns > 2, 'the screen had its turns');
+  // Once not wanted, it stops at its next turn, and says nothing.
+  let asked = 0;
+  assert.equal(await chatMediaSoon([...many].reverse().map((m) => ({ ...m })), [], () => ++asked < 3, 0), null);
+  assert.equal(await chatMediaSoon(many, imported, () => false), null);
+  // A message as it was gives what it gave before; one that changed, a new object, its new media.
+  const again = chatMedia(many, imported);
+  assert.ok(again.every((item, n) => item === whole[n]));
+  const changed = many.map((m) => (m.tag === 'm5' ? { ...m, text: 'now www.erevos.test' } : m));
+  const after = chatMedia(changed, imported);
+  assert.deepEqual(after.filter((item) => item.tag === 'm5').map((item) => item.url), ['https://www.erevos.test']);
+  assert.equal(after.find((item) => item.tag === 'm10'), whole.find((item) => item.tag === 'm10'));
 });
 
 test('a link is listed once, without the mark that ends its sentence', () => {
