@@ -349,18 +349,18 @@ export const cloudBackup: Record<string, string> = {
     "SMS-ovi telefona.",
   "The phone’s calls and blocked numbers.":
     "Pozivi telefona i blokirani brojevi.",
-  "Nostr: its key and its chats.":
-    "Nostr: njegov ključ i njegovi razgovori.",
-  "XMPP: the account, its contacts and its chats.":
-    "XMPP: nalog, njegovi kontakti i njegovi razgovori.",
+  "Nostr, if the backup has it: its key and its chats.":
+    "Nostr, ako ga rezervna kopija ima: njegov ključ i njegovi razgovori.",
+  "XMPP, if the backup has it: the account, its contacts and its chats.":
+    "XMPP, ako ga rezervna kopija ima: nalog, njegovi kontakti i njegovi razgovori.",
   "Chats that went on after the backup start a new encrypted conversation by themselves. A contact whose Erevos is older may have to send you their contact link again.":
     "Razgovori koji su se nastavili nakon rezervne kopije sami počinju novi šifrirani razgovor. Kontakt koji ima stariji Erevos možda će vam morati ponovo poslati svoj link za kontakt.",
   "A group that moved on much since then: ask to be added again.":
     "Grupa koja je od tada mnogo odmakla: zatražite da vas ponovo dodaju.",
-  "Matrix: the space signs in again, as a new device. Its Security Key opens the messages from before.":
-    "Matrix: prostor se ponovo prijavljuje, kao novi uređaj. Njegov sigurnosni ključ otvara ranije poruke.",
-  "XMPP: it goes on as a new device, and every encrypted conversation begins again.":
-    "XMPP: nastavlja kao novi uređaj, a svaki šifrirani razgovor počinje iznova.",
+  "Matrix, if the backup has it: the space signs in again, as a new device. Its Security Key opens the messages from before.":
+    "Matrix, ako ga rezervna kopija ima: prostor se ponovo prijavljuje, kao novi uređaj. Njegov sigurnosni ključ otvara ranije poruke.",
+  "XMPP, if the backup has it: it goes on as a new device, and every encrypted conversation begins again.":
+    "XMPP, ako ga rezervna kopija ima: nastavlja kao novi uređaj, a svaki šifrirani razgovor počinje iznova.",
   "Automatic backups, on another phone: choose their folder again under Backups.":
     "Automatske rezervne kopije, na drugom telefonu: ponovo izaberite njihov folder pod „Rezervne kopije“.",
   "The backup’s photos, files and voice messages: you chose to restore without them.":
@@ -369,8 +369,8 @@ export const cloudBackup: Record<string, string> = {
     "SMS-ovi iz rezervne kopije: Erevos nije aplikacija za SMS.",
   "The calls in the backup: Erevos is not the phone app.":
     "Pozivi iz rezervne kopije: Erevos nije aplikacija za telefon.",
-  "XMPP: messages encrypted to the old device after the backup.":
-    "XMPP: poruke šifrirane za stari uređaj nakon rezervne kopije.",
+  "XMPP, if the backup has it: messages encrypted to the old device after the backup.":
+    "XMPP, ako ga rezervna kopija ima: poruke šifrirane za stari uređaj nakon rezervne kopije.",
   "What comes back":
     "Šta se vraća",
   "What starts or connects again":

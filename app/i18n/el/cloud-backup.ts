@@ -351,18 +351,18 @@ export const cloudBackup: Record<string, string> = {
     "Τα SMS του τηλεφώνου.",
   "The phone’s calls and blocked numbers.":
     "Οι κλήσεις του τηλεφώνου και οι αποκλεισμένοι αριθμοί.",
-  "Nostr: its key and its chats.":
-    "Nostr: το κλειδί του και οι συνομιλίες του.",
-  "XMPP: the account, its contacts and its chats.":
-    "XMPP: ο λογαριασμός, οι επαφές και οι συνομιλίες του.",
+  "Nostr, if the backup has it: its key and its chats.":
+    "Nostr, αν το έχει το αντίγραφο: το κλειδί του και οι συνομιλίες του.",
+  "XMPP, if the backup has it: the account, its contacts and its chats.":
+    "XMPP, αν το έχει το αντίγραφο: ο λογαριασμός, οι επαφές και οι συνομιλίες του.",
   "Chats that went on after the backup start a new encrypted conversation by themselves. A contact whose Erevos is older may have to send you their contact link again.":
     "Οι συνομιλίες που συνεχίστηκαν μετά το αντίγραφο ξεκινούν μόνες τους νέα κρυπτογραφημένη συνομιλία. Μια επαφή με παλαιότερο Erevos ίσως χρειαστεί να σου στείλει ξανά τον σύνδεσμο επαφής της.",
   "A group that moved on much since then: ask to be added again.":
     "Μια ομάδα που προχώρησε πολύ από τότε: ζήτα να σε προσθέσουν ξανά.",
-  "Matrix: the space signs in again, as a new device. Its Security Key opens the messages from before.":
-    "Matrix: ο χώρος συνδέεται ξανά, ως νέα συσκευή. Το Κλειδί Ασφαλείας του ανοίγει τα παλιά μηνύματα.",
-  "XMPP: it goes on as a new device, and every encrypted conversation begins again.":
-    "XMPP: συνεχίζει ως νέα συσκευή, και κάθε κρυπτογραφημένη συνομιλία ξεκινά από την αρχή.",
+  "Matrix, if the backup has it: the space signs in again, as a new device. Its Security Key opens the messages from before.":
+    "Matrix, αν το έχει το αντίγραφο: ο χώρος συνδέεται ξανά, ως νέα συσκευή. Το Κλειδί Ασφαλείας του ανοίγει τα παλιά μηνύματα.",
+  "XMPP, if the backup has it: it goes on as a new device, and every encrypted conversation begins again.":
+    "XMPP, αν το έχει το αντίγραφο: συνεχίζει ως νέα συσκευή, και κάθε κρυπτογραφημένη συνομιλία ξεκινά από την αρχή.",
   "Automatic backups, on another phone: choose their folder again under Backups.":
     "Τα αυτόματα αντίγραφα, σε άλλο κινητό: διάλεξε ξανά τον φάκελό τους στα «Αντίγραφα ασφαλείας».",
   "The backup’s photos, files and voice messages: you chose to restore without them.":
@@ -371,8 +371,8 @@ export const cloudBackup: Record<string, string> = {
     "Τα SMS του αντιγράφου: το Erevos δεν είναι η εφαρμογή SMS.",
   "The calls in the backup: Erevos is not the phone app.":
     "Οι κλήσεις του αντιγράφου: το Erevos δεν είναι η εφαρμογή τηλεφώνου.",
-  "XMPP: messages encrypted to the old device after the backup.":
-    "XMPP: μηνύματα που κρυπτογραφήθηκαν για την παλιά συσκευή μετά το αντίγραφο.",
+  "XMPP, if the backup has it: messages encrypted to the old device after the backup.":
+    "XMPP, αν το έχει το αντίγραφο: μηνύματα που κρυπτογραφήθηκαν για την παλιά συσκευή μετά το αντίγραφο.",
   "What comes back":
     "Τι επανέρχεται",
   "What starts or connects again":

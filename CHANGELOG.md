@@ -68,7 +68,7 @@ The seventh release candidate of Erevos Lite: Erevos 3.0.0-rc.7 for Erevos's own
   Erevos keeps changes. Before, the screen began with its choices, and nothing asked whether the password was still
   known before the day it was needed.
 - **A restore says first what comes back**: before **Replace everything**, three short lists say what comes back,
-  what starts or connects again, and what does not come back, for what is turned on here and what the backup holds:
+  what starts or connects again, and what does not come back, for every part of Erevos and what the backup holds:
   the phone's SMS and calls only when it has them, and whether they go back in. Before, the question said only that
   everything would be replaced, and the rest was in the guide.
 - **A small Why? where you choose**: on **Tor**, under a chat's **Safety number**, on **Backups** and, on Android, on

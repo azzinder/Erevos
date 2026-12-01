@@ -4036,7 +4036,7 @@ einem eigenen Passwort verschlüsselt, bevor es Erevos verlässt, sodass der Ort
   viele es sind. Ein Backup behält, mit dem Rest verschlüsselt, wann es gemacht wurde; eines von vor dieser Version sagt
   es nur, wenn sein Dateiname es sagt (erevos-backup-2026-11-30-0501…), und ein älteres Erevos beachtet es nicht.
   Vor **Alles ersetzen** sagt es außerdem in drei kurzen Listen, was zurückkommt, was neu beginnt oder sich neu
-  verbindet und was nicht zurückkommt, für das, was hier eingeschaltet ist, und das, was dieses Backup enthält.
+  verbindet und was nicht zurückkommt, für jeden Teil von Erevos und das, was dieses Backup enthält.
 - **Chats, die nach dem Backup weitergingen:** Das Wiederherstellen setzt die Schlüssel jeder Unterhaltung so zurück,
   wie sie damals waren. Nachrichten, die nach dem Backup kamen und schon gelesen waren, sind nicht darin. Eine
   Unterhaltung, die nach dem Backup weiterging, würde keine neuen Nachrichten mehr öffnen, also beginnt jeder

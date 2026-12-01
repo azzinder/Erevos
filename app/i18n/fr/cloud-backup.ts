@@ -350,18 +350,18 @@ export const cloudBackup: Record<string, string> = {
     "Les SMS du téléphone.",
   "The phone’s calls and blocked numbers.":
     "Les appels du téléphone et les numéros bloqués.",
-  "Nostr: its key and its chats.":
-    "Nostr : sa clé et ses discussions.",
-  "XMPP: the account, its contacts and its chats.":
-    "XMPP : le compte, ses contacts et ses discussions.",
+  "Nostr, if the backup has it: its key and its chats.":
+    "Nostr, si la sauvegarde l’a : sa clé et ses discussions.",
+  "XMPP, if the backup has it: the account, its contacts and its chats.":
+    "XMPP, si la sauvegarde l’a : le compte, ses contacts et ses discussions.",
   "Chats that went on after the backup start a new encrypted conversation by themselves. A contact whose Erevos is older may have to send you their contact link again.":
     "Les discussions qui ont continué après la sauvegarde démarrent d’elles-mêmes une nouvelle conversation chiffrée. Un contact dont l’Erevos est plus ancien devra peut-être t’envoyer de nouveau son lien de contact.",
   "A group that moved on much since then: ask to be added again.":
     "Un groupe qui a beaucoup avancé depuis : demande à y être ajouté de nouveau.",
-  "Matrix: the space signs in again, as a new device. Its Security Key opens the messages from before.":
-    "Matrix : l’espace se reconnecte, comme un nouvel appareil. Sa clé de sécurité ouvre les messages d’avant.",
-  "XMPP: it goes on as a new device, and every encrypted conversation begins again.":
-    "XMPP : il continue comme un nouvel appareil, et chaque conversation chiffrée recommence.",
+  "Matrix, if the backup has it: the space signs in again, as a new device. Its Security Key opens the messages from before.":
+    "Matrix, si la sauvegarde l’a : l’espace se reconnecte, comme un nouvel appareil. Sa clé de sécurité ouvre les messages d’avant.",
+  "XMPP, if the backup has it: it goes on as a new device, and every encrypted conversation begins again.":
+    "XMPP, si la sauvegarde l’a : il continue comme un nouvel appareil, et chaque conversation chiffrée recommence.",
   "Automatic backups, on another phone: choose their folder again under Backups.":
     "Les sauvegardes automatiques, sur un autre téléphone : choisis de nouveau leur dossier dans « Sauvegardes ».",
   "The backup’s photos, files and voice messages: you chose to restore without them.":
@@ -370,8 +370,8 @@ export const cloudBackup: Record<string, string> = {
     "Les SMS de la sauvegarde : Erevos n’est pas l’appli de SMS.",
   "The calls in the backup: Erevos is not the phone app.":
     "Les appels de la sauvegarde : Erevos n’est pas l’appli de téléphone.",
-  "XMPP: messages encrypted to the old device after the backup.":
-    "XMPP : les messages chiffrés pour l’ancien appareil après la sauvegarde.",
+  "XMPP, if the backup has it: messages encrypted to the old device after the backup.":
+    "XMPP, si la sauvegarde l’a : les messages chiffrés pour l’ancien appareil après la sauvegarde.",
   "What comes back":
     "Ce qui revient",
   "What starts or connects again":

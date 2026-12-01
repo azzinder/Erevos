@@ -349,18 +349,18 @@ export const cloudBackup: Record<string, string> = {
     "Os SMS do telefone.",
   "The phone’s calls and blocked numbers.":
     "As chamadas do telefone e os números bloqueados.",
-  "Nostr: its key and its chats.":
-    "Nostr: sua chave e suas conversas.",
-  "XMPP: the account, its contacts and its chats.":
-    "XMPP: a conta, seus contatos e suas conversas.",
+  "Nostr, if the backup has it: its key and its chats.":
+    "Nostr, se o backup tiver: sua chave e suas conversas.",
+  "XMPP, if the backup has it: the account, its contacts and its chats.":
+    "XMPP, se o backup tiver: a conta, seus contatos e suas conversas.",
   "Chats that went on after the backup start a new encrypted conversation by themselves. A contact whose Erevos is older may have to send you their contact link again.":
     "As conversas que continuaram depois do backup começam sozinhas uma nova conversa criptografada. Um contato cujo Erevos é mais antigo talvez precise enviar de novo o link de contato dele.",
   "A group that moved on much since then: ask to be added again.":
     "Um grupo que avançou muito desde então: peça para ser adicionado de novo.",
-  "Matrix: the space signs in again, as a new device. Its Security Key opens the messages from before.":
-    "Matrix: o espaço entra de novo, como um dispositivo novo. A chave de segurança dele abre as mensagens de antes.",
-  "XMPP: it goes on as a new device, and every encrypted conversation begins again.":
-    "XMPP: continua como um dispositivo novo, e cada conversa criptografada começa de novo.",
+  "Matrix, if the backup has it: the space signs in again, as a new device. Its Security Key opens the messages from before.":
+    "Matrix, se o backup tiver: o espaço entra de novo, como um dispositivo novo. A chave de segurança dele abre as mensagens de antes.",
+  "XMPP, if the backup has it: it goes on as a new device, and every encrypted conversation begins again.":
+    "XMPP, se o backup tiver: continua como um dispositivo novo, e cada conversa criptografada começa de novo.",
   "Automatic backups, on another phone: choose their folder again under Backups.":
     "Os backups automáticos, em outro telefone: escolha de novo a pasta deles em “Backups”.",
   "The backup’s photos, files and voice messages: you chose to restore without them.":
@@ -369,8 +369,8 @@ export const cloudBackup: Record<string, string> = {
     "Os SMS do backup: o Erevos não é o app de SMS.",
   "The calls in the backup: Erevos is not the phone app.":
     "As chamadas do backup: o Erevos não é o app de telefone.",
-  "XMPP: messages encrypted to the old device after the backup.":
-    "XMPP: mensagens criptografadas para o dispositivo antigo depois do backup.",
+  "XMPP, if the backup has it: messages encrypted to the old device after the backup.":
+    "XMPP, se o backup tiver: mensagens criptografadas para o dispositivo antigo depois do backup.",
   "What comes back":
     "O que volta",
   "What starts or connects again":

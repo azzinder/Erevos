@@ -38,11 +38,11 @@ test('the plain Erevos: its chats start anew by themselves, and nothing of anoth
 test('each other network that is on says what it does, and only then', async () => {
   await setLang('en');
   const told = restoreTold({ ...plain, modules: MODULES });
-  assert.ok(told.back.includes('Nostr: its key and its chats.'));
-  assert.ok(told.back.includes('XMPP: the account, its contacts and its chats.'));
-  assert.ok(told.again.includes('Matrix: the space signs in again, as a new device. Its Security Key opens the messages from before.'));
-  assert.ok(told.again.includes('XMPP: it goes on as a new device, and every encrypted conversation begins again.'));
-  assert.ok(told.gone.includes('XMPP: messages encrypted to the old device after the backup.'));
+  assert.ok(told.back.includes('Nostr, if the backup has it: its key and its chats.'));
+  assert.ok(told.back.includes('XMPP, if the backup has it: the account, its contacts and its chats.'));
+  assert.ok(told.again.includes('Matrix, if the backup has it: the space signs in again, as a new device. Its Security Key opens the messages from before.'));
+  assert.ok(told.again.includes('XMPP, if the backup has it: it goes on as a new device, and every encrypted conversation begins again.'));
+  assert.ok(told.gone.includes('XMPP, if the backup has it: messages encrypted to the old device after the backup.'));
   const matrix = JSON.stringify(restoreTold({ ...plain, modules: ['matrix'] }));
   assert.match(matrix, /Matrix/);
   assert.doesNotMatch(matrix, /XMPP|Nostr|Chats that went on/);
@@ -77,9 +77,11 @@ test('as the question shows it: three headed lists, an empty one left out', asyn
   assert.equal(restoreText({ back: ['a'], again: [], gone: ['b', 'c'] }), 'What comes back\n• a\n\nWhat does not come back\n• b\n• c');
 });
 
-test('the restore asks with the lists, from the modules on here and what this backup holds', () => {
+test('the restore asks with the lists, from the modules the edition has and what this backup holds', () => {
   const screen = read('../app/backup.tsx');
-  assert.match(screen, /modules: modulesOn\(\),\s*sms: sms \? \(putSms \? "put" : "left"\) : null,\s*calls: calls \? \(putCalls \? "put" : "left"\) : null,\s*partsLeft: without,\s*auto: CAN_AUTO_BACKUP,/);
+  // Never from what is on here: a new phone has little on, and the backup replaces it all.
+  assert.doesNotMatch(screen, /modulesOn\(/);
+  assert.match(screen, /modules: editionModules\(\),\s*sms: sms \? \(putSms \? "put" : "left"\) : null,\s*calls: calls \? \(putCalls \? "put" : "left"\) : null,\s*partsLeft: without,\s*auto: CAN_AUTO_BACKUP,/);
   // Between what the backup says of itself and the last warning, in the one question.
   assert.match(screen, /t\("Replace everything"\),\s*`\$\{held \? `\$\{held\}\\n\\n` : ""\}\$\{told\}\\n\\n\$\{t\(/);
   assert.ok(screen.indexOf('const told = restoreText(') < screen.indexOf('const release = await holdReceiver();'));

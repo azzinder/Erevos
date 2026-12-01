@@ -6,8 +6,9 @@ import { t } from './i18n';
 import type { Module } from './modules';
 
 // What a restore does, said in three short lists before Replace everything (app/backup.tsx): what
-// comes back, what starts or connects again, and what does not come back, for the modules that are
-// on here and for what this backup holds. The guide says the same at length (Backups). Nothing of
+// comes back, what starts or connects again, and what does not come back, for the modules this
+// edition has (not those on here: a restore replaces everything, on a new phone above all, where
+// little is on yet) and for what this backup holds. A network the backup may not have says so. The guide says the same at length (Backups). Nothing of
 // the spaces in the backup is read for it: each is still sealed with its own password.
 
 /** What the lists are made from. `sms` and `calls`: whether the backup holds the phone's, and
@@ -36,19 +37,19 @@ export function restoreTold({ modules, sms, calls, partsLeft, auto }: RestoreAsk
   const gone = [t('What was written or received after the backup was made.')];
   if (sms === 'put') back.push(t('The phone’s SMS.'));
   if (calls === 'put') back.push(t('The phone’s calls and blocked numbers.'));
-  if (on.has('nostr')) back.push(t('Nostr: its key and its chats.'));
-  if (on.has('xmpp')) back.push(t('XMPP: the account, its contacts and its chats.'));
+  if (on.has('nostr')) back.push(t('Nostr, if the backup has it: its key and its chats.'));
+  if (on.has('xmpp')) back.push(t('XMPP, if the backup has it: the account, its contacts and its chats.'));
   if (on.has('erevos')) {
     again.push(t('Chats that went on after the backup start a new encrypted conversation by themselves. A contact whose Erevos is older may have to send you their contact link again.'));
     again.push(t('A group that moved on much since then: ask to be added again.'));
   }
-  if (on.has('matrix')) again.push(t('Matrix: the space signs in again, as a new device. Its Security Key opens the messages from before.'));
-  if (on.has('xmpp')) again.push(t('XMPP: it goes on as a new device, and every encrypted conversation begins again.'));
+  if (on.has('matrix')) again.push(t('Matrix, if the backup has it: the space signs in again, as a new device. Its Security Key opens the messages from before.'));
+  if (on.has('xmpp')) again.push(t('XMPP, if the backup has it: it goes on as a new device, and every encrypted conversation begins again.'));
   if (auto) again.push(t('Automatic backups, on another phone: choose their folder again under Backups.'));
   if (partsLeft) gone.push(t('The backup’s photos, files and voice messages: you chose to restore without them.'));
   if (sms === 'left') gone.push(t('The SMS in the backup: Erevos is not the SMS app.'));
   if (calls === 'left') gone.push(t('The calls in the backup: Erevos is not the phone app.'));
-  if (on.has('xmpp')) gone.push(t('XMPP: messages encrypted to the old device after the backup.'));
+  if (on.has('xmpp')) gone.push(t('XMPP, if the backup has it: messages encrypted to the old device after the backup.'));
   return { back, again, gone };
 }
 

@@ -114,7 +114,7 @@ import { backupHealth, coverageLine, type BackupPlace } from "../lib/backup-heal
 import { phoneSettingsForBackup } from "../lib/backup-native";
 import { afterRestore, beforeRestore } from "../lib/backup-settings";
 import { backupSummary, type BackupSummary } from "../lib/backup-summary";
-import { modulesOn } from "../lib/modules";
+import { editionModules } from "../lib/modules";
 import { restoreText, restoreTold } from "../lib/restore-told";
 import {
   backsUpSms,
@@ -1351,10 +1351,11 @@ export default function Backups() {
         if (!withoutCalls) return;
       }
       const held = await heldLines(backup, opening.name);
-      // What comes back, what starts again and what does not, for the modules on here.
+      // What comes back, what starts again and what does not, for every module this edition has:
+      // a restore replaces everything, so what is on here now says nothing of what the backup brings.
       const told = restoreText(
         restoreTold({
-          modules: modulesOn(),
+          modules: editionModules(),
           sms: sms ? (putSms ? "put" : "left") : null,
           calls: calls ? (putCalls ? "put" : "left") : null,
           partsLeft: without,
