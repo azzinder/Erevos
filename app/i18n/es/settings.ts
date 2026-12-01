@@ -451,6 +451,7 @@ export const settings: Record<string, string> = {
   'Made on {device}.': 'Hecha en {device}.',
   '{size} in all, with its photos, files and voice messages.': '{size} en total, con sus fotos, archivos y mensajes de voz.',
   'It holds {sms} SMS and {mms} MMS of the phone.': 'Contiene {sms} SMS y {mms} MMS del teléfono.',
+  'It holds {sms} SMS of the phone.': 'Contiene {sms} SMS del teléfono.',
   'What was written after that is not in it.': 'Lo que se escribió después no está en ella.',
   '{n} call of the phone.': '{n} llamada del teléfono.',
   '{n} calls of the phone.': '{n} llamadas del teléfono.',

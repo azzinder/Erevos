@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { bitmapOf } from './bitmap.web';
+import type { TakenPhoto } from './collection-camera';
 import type { CardFormat } from './collection-card';
 import { thumbOf } from './collection-import';
 import { t } from './i18n';
@@ -62,7 +63,7 @@ function qrIn(image: ImageBitmap): ReadBarcode | null {
   }
 }
 
-export async function readCardBarcode(_from: 'photos' | 'camera'): Promise<ReadBarcode | 'none' | null> {
+export async function readCardBarcode(): Promise<ReadBarcode | 'none' | null> {
   const file = await choose();
   if (!file) return null;
   const image = await bitmap(file);
@@ -73,7 +74,7 @@ export async function readCardBarcode(_from: 'photos' | 'camera'): Promise<ReadB
   }
 }
 
-export async function takeCardSide(_from: 'photos' | 'camera'): Promise<CardSide | null> {
+export async function takeCardSide(): Promise<CardSide | null> {
   const file = await choose();
   if (!file) return null;
   const image = await bitmap(file);
@@ -97,3 +98,8 @@ export async function takeCardSide(_from: 'photos' | 'camera'): Promise<CardSide
     canvas.height = 0;
   }
 }
+
+// No camera of Erevos's own here (CAN_TAKE_CARD_PHOTO): a photo is chosen from the device's files.
+const noCamera = (): Promise<never> => Promise.reject(new Error(t('The photo could not be read. Choose another one, or take it again.')));
+export const barcodeInPhoto = (_photo: TakenPhoto): Promise<ReadBarcode | 'none'> => noCamera();
+export const cardSideOf = (_photo: TakenPhoto): Promise<CardSide> => noCamera();

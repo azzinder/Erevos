@@ -2553,7 +2553,11 @@ async function heldLines(backup: Backup, name: string): Promise<string> {
   }
   lines.push(t("{size} in all, with its photos, files and voice messages.", { size: sizeText(held.size) }));
   if (held.sms) {
-    lines.push(t("It holds {sms} SMS and {mms} MMS of the phone.", { sms: held.sms.sms, mms: held.sms.mms }));
+    lines.push(
+      held.sms.mms
+        ? t("It holds {sms} SMS and {mms} MMS of the phone.", { sms: held.sms.sms, mms: held.sms.mms })
+        : t("It holds {sms} SMS of the phone.", { sms: held.sms.sms }),
+    );
   }
   if (held.calls) {
     lines.push(plural(held.calls.calls, "{n} call of the phone.", "{n} calls of the phone."));

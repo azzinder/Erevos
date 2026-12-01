@@ -175,9 +175,10 @@ The sixth release candidate of Erevos Lite: Erevos 3.0.0-rc.6 for Erevos's own c
   chosen; **No barcode** for a card with a number only. On Android every kind cards print is read and drawn: EAN-13,
   EAN-8, UPC-A, UPC-E, Code 128, Code 39, Code 93, Codabar, ITF, QR, Data Matrix, Aztec and PDF417. A card can hold
   photos of its **Front side** and **Back side** too, both sides as one card, for an identity card, a driving licence or
-  a health card; a barcode on such a photo is read as well. Opening a card shows its barcode large on white with its
-  number under it, the screen on and at full brightness while it shows, as for a pass, then its photos; **Change the
-  card** changes it. In **Cards** the favourites come first (**Favourite** in the menu of a card or a pass), then those
+  a health card; a barcode on such a photo is read as well. The camera for them is Erevos's own, as the Collection's
+  is: no other app sees the photo, and it is held in memory only, until the card is saved, encrypted. Opening a card
+  shows its barcode large on white with its number under it, the screen on and at full brightness while it shows, as
+  for a pass, then its photos; **Change the card** changes it. In **Cards** the favourites come first (**Favourite** in the menu of a card or a pass), then those
   opened most on this phone, then the newest. A card is encrypted like every file of the Collection, and goes into
   backups and to linked devices as they do. On a computer and in a browser only QR codes are read and drawn; other
   barcodes show their number there.
@@ -231,7 +232,9 @@ The sixth release candidate of Erevos Lite: Erevos 3.0.0-rc.6 for Erevos's own c
   `orNostr`), as with no relay between the two.
 - A card is one JSON file of the Collection (`lib/collection-card.ts`, `.erevoscard`), its photos JPEGs at most 1600
   points on their longer side, drawn anew so they hold nothing of where and when they were taken; read at most 8 MB,
-  each photo 3 MB, and refused should it say a newer version. Every kind of barcode is read from a photo by ZXing's
+  each photo 3 MB, and refused should it say a newer version. A photo Erevos's camera takes for a card is drawn smaller
+  in memory (`CleanPhoto.atMost`) and its barcode read there (`QrReader.readAnyIn`): it is never written, not even to
+  the cache, and no camera app of the phone takes it. Every kind of barcode is read from a photo by ZXing's
   `MultiFormatReader` (`BarcodeReader.kt`) as QR codes were, also with the photo turned a quarter, a Codabar with its
   start and end letters, and drawn by ZXing's writers (`Barcodes.kt`), a Data Matrix square; an EAN's or a UPC's check
   digit is checked before it is kept. The favourites (`stars`) are kept in the Collection's catalogue, encrypted with

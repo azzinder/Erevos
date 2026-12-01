@@ -18,7 +18,8 @@ import java.io.IOException
  * says (or as `rotation` says when it says nothing), so the new one needs no turning to show
  * upright. Its small picture for the Collection's grid is drawn here too, its shorter side
  * THUMB_SIDE pixels, as lib/collection-import.ts thumbAt draws one. All in memory: nothing is
- * written anywhere, not even for a moment in the cache.
+ * written anywhere, not even for a moment in the cache. A photo the camera took for a card is
+ * drawn again smaller (atMost), in memory too.
  */
 object CleanPhoto {
   /** The cleaned JPEG, with its width and height as it shows, and its small picture (a JPEG too, or null). */
@@ -40,6 +41,33 @@ object CleanPhoto {
       return Clean(out.toByteArray(), upright.width, upright.height, thumbOf(upright))
     } finally {
       upright.recycle()
+    }
+  }
+
+  /**
+   * A photo the camera took and cleaned (of), for a side of a card (lib/collection-card-photo.ts):
+   * drawn again at most `most` pixels on its longer side, as a JPEG of `quality`, with its small
+   * picture. It is upright already and holds nothing but its picture, and so does the new one.
+   */
+  fun atMost(jpeg: ByteArray, most: Int, quality: Int): Clean {
+    require(most > 0) { "No size" }
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size, bounds)
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw IOException("The photo could not be read")
+    // Halved while it stays as large as `most`, then drawn to it.
+    var sample = 1
+    while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= most) sample *= 2
+    val options = BitmapFactory.Options().apply { inSampleSize = sample }
+    val decoded = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size, options) ?: throw IOException("The photo could not be read")
+    val scale = minOf(1f, most.toFloat() / maxOf(decoded.width, decoded.height))
+    val drawn = if (scale >= 1f) decoded else Bitmap.createScaledBitmap(decoded, (decoded.width * scale).toInt().coerceAtLeast(1), (decoded.height * scale).toInt().coerceAtLeast(1), true)
+    if (drawn !== decoded) decoded.recycle()
+    try {
+      val out = ByteArrayOutputStream()
+      if (!drawn.compress(Bitmap.CompressFormat.JPEG, quality, out)) throw IOException("The photo could not be drawn")
+      return Clean(out.toByteArray(), drawn.width, drawn.height, thumbOf(drawn))
+    } finally {
+      drawn.recycle()
     }
   }
 

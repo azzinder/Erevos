@@ -289,6 +289,8 @@ export const collectionText: Record<string, string> = {
   "Change the card": "Modifica la tessera",
   "Front side": "Fronte",
   "Back side": "Retro",
+  "The barcode is read on the phone. The photo is not kept.": "Il codice a barre viene letto sul telefono. La foto non viene conservata.",
+  "Kept only in the card, encrypted once it is saved.": "Conservata solo nella tessera, cifrata appena viene salvata.",
   "A {kind} barcode cannot carry this number.": "Un codice a barre {kind} non può contenere questo numero.",
   "This file is not a card Erevos can read.": "Questo file non è una tessera che Erevos possa leggere.",
   "Card": "Tessera",

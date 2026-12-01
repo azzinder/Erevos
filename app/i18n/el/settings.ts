@@ -448,6 +448,7 @@ export const settings: Record<string, string> = {
   'Made on {device}.': 'Δημιουργήθηκε σε {device}.',
   '{size} in all, with its photos, files and voice messages.': '{size} συνολικά, με τις φωτογραφίες, τα αρχεία και τα φωνητικά μηνύματα.',
   'It holds {sms} SMS and {mms} MMS of the phone.': 'Περιέχει {sms} SMS και {mms} MMS του τηλεφώνου.',
+  'It holds {sms} SMS of the phone.': 'Περιέχει {sms} SMS του τηλεφώνου.',
   'What was written after that is not in it.': 'Ό,τι γράφτηκε μετά, δεν περιλαμβάνεται.',
   '{n} call of the phone.': '{n} κλήση του τηλεφώνου.',
   '{n} calls of the phone.': '{n} κλήσεις του τηλεφώνου.',

@@ -353,6 +353,15 @@ class ErevosCollectionModule : Module() {
       Base64.encodeToString(buffer.copyOf(at), Base64.NO_WRAP)
     }
 
+    // A photo Erevos's own camera took for a side of a card, drawn again smaller in memory
+    // (CleanPhoto.atMost): its JPEG bytes, its size, and its small picture. Nothing is written.
+    AsyncFunction("photoAtMost") { photo: ByteArray, most: Int, quality: Int ->
+      val clean = CleanPhoto.atMost(photo, most, quality.coerceIn(1, 100))
+      val drawn = mutableMapOf<String, Any>("data" to clean.bytes, "width" to clean.width, "height" to clean.height)
+      clean.thumb?.let { drawn["thumb"] = it }
+      drawn
+    }
+
     // The photo or file another app shared, waiting encrypted (SharedIn.kt), by the id its link
     // gave: as the catalogue keeps a file (its key in hex), with a photo's size as it shows and its
     // small picture (base64 JPEG, "" if none); null when it is not the one waiting.

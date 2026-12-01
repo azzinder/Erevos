@@ -448,6 +448,7 @@ export const settings: Record<string, string> = {
   'Made on {device}.': 'Napravljena na {device}.',
   '{size} in all, with its photos, files and voice messages.': '{size} ukupno, s fotografijama, datotekama i glasovnim porukama.',
   'It holds {sms} SMS and {mms} MMS of the phone.': 'Sadrži {sms} SMS i {mms} MMS telefona.',
+  'It holds {sms} SMS of the phone.': 'Sadrži {sms} SMS telefona.',
   'What was written after that is not in it.': 'Ono što je napisano nakon toga nije u njoj.',
   '{n} call of the phone.': '{n} poziv telefona.',
   '{n} calls of the phone.': '{n} poziv telefona. | {n} poziva telefona. | {n} poziva telefona.',

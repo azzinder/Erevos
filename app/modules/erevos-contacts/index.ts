@@ -102,6 +102,7 @@ type NativeContacts = {
   readQrBytes(uri: string): Promise<string | null>;
   barcodeRows?(format: string, text: string, charset: string): Promise<string[]>;
   readBarcode?(uri: string): Promise<string[] | null>;
+  readBarcodeIn?(photo: Uint8Array): Promise<string[] | null>;
   addListener<Name extends keyof ContactsEvents>(name: Name, listener: ContactsEvents[Name]): EventSubscription;
 };
 
@@ -248,6 +249,16 @@ export const readsBarcodes = (): boolean => !!native?.readBarcode;
 export async function readBarcode(uri: string): Promise<{ format: string; text: string } | null> {
   if (!native?.readBarcode) return null;
   const found = await native.readBarcode(uri);
+  return found && found.length === 2 ? { format: found[0], text: found[1] } : null;
+}
+
+/**
+ * The barcode in a photo held in memory, as JPEG bytes (one Erevos's own camera took of a card), as
+ * readBarcode reads one: the photo is written nowhere. Null when it has none, or in a build before it.
+ */
+export async function readBarcodeIn(photo: Uint8Array): Promise<{ format: string; text: string } | null> {
+  if (!native?.readBarcodeIn) return null;
+  const found = await native.readBarcodeIn(photo);
   return found && found.length === 2 ? { format: found[0], text: found[1] } : null;
 }
 

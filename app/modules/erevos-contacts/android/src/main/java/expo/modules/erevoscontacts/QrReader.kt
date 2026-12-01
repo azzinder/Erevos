@@ -5,6 +5,7 @@
 package expo.modules.erevoscontacts
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Base64
@@ -24,7 +25,8 @@ import com.google.zxing.qrcode.QRCodeReader
  * The text of a QR code in a photo (a contact's vCard, taken or picked by the owner), read here
  * with ZXing: nothing leaves the phone. The photo is read at most 1600 points wide; a code that
  * does not read at first is tried with a plainer threshold, then light on dark. A card's barcode,
- * of any kind (lib/collection-card.ts), is read the same way, by BarcodeReader.
+ * of any kind (lib/collection-card.ts), is read the same way, by BarcodeReader: from a photo
+ * picked, or from one Erevos's own camera took into memory, read there and written nowhere.
  */
 internal object QrReader {
   private const val MOST = 1600
@@ -46,6 +48,15 @@ internal object QrReader {
   /** The kind and the text of the barcode in a photo of a card, any kind (BarcodeReader), or null when it has none. */
   fun readAny(context: Context, address: String): List<String>? {
     val (width, height, pixels) = pixelsOf(context, address)
+    return BarcodeReader.read(width, height, pixels)
+  }
+
+  /**
+   * The same for a photo held in memory, as JPEG bytes: one Erevos's own camera took of a card
+   * (components/card-maker.tsx). It is never written anywhere, not even for a moment in the cache.
+   */
+  fun readAnyIn(photo: ByteArray): List<String>? {
+    val (width, height, pixels) = pixelsIn(photo)
     return BarcodeReader.read(width, height, pixels)
   }
 
@@ -82,6 +93,29 @@ internal object QrReader {
     while (bounds.outWidth / sample > MOST || bounds.outHeight / sample > MOST) sample *= 2
     val options = BitmapFactory.Options().apply { inSampleSize = sample }
     val bitmap = resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) } ?: throw IllegalStateException("The photo could not be read")
+    return pixelsOf(bitmap)
+  }
+
+  // The pixels of a photo held in memory, at most MOST points on its longer side: halved while it
+  // stays as large as that, then drawn to it, as a camera's photo is several times larger and
+  // halving alone could leave a small barcode too few points to read.
+  private fun pixelsIn(photo: ByteArray): Triple<Int, Int, IntArray> {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeByteArray(photo, 0, photo.size, bounds)
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw IllegalStateException("The photo is of a kind not read here")
+    var sample = 1
+    while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= MOST) sample *= 2
+    val options = BitmapFactory.Options().apply { inSampleSize = sample }
+    val decoded = BitmapFactory.decodeByteArray(photo, 0, photo.size, options) ?: throw IllegalStateException("The photo could not be read")
+    val scale = MOST.toFloat() / maxOf(decoded.width, decoded.height)
+    if (scale >= 1f) return pixelsOf(decoded)
+    val drawn = Bitmap.createScaledBitmap(decoded, (decoded.width * scale).toInt().coerceAtLeast(1), (decoded.height * scale).toInt().coerceAtLeast(1), true)
+    if (drawn !== decoded) decoded.recycle()
+    return pixelsOf(drawn)
+  }
+
+  // A picture's pixels, ARGB row by row; the picture is let go.
+  private fun pixelsOf(bitmap: Bitmap): Triple<Int, Int, IntArray> {
     val width = bitmap.width
     val height = bitmap.height
     val pixels = IntArray(width * height)

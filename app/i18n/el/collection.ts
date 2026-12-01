@@ -289,6 +289,8 @@ export const collectionText: Record<string, string> = {
   "Change the card": "Αλλαγή της κάρτας",
   "Front side": "Μπροστινή όψη",
   "Back side": "Πίσω όψη",
+  "The barcode is read on the phone. The photo is not kept.": "Ο γραμμωτός κώδικας διαβάζεται στο τηλέφωνο. Η φωτογραφία δεν κρατιέται.",
+  "Kept only in the card, encrypted once it is saved.": "Κρατιέται μόνο στην κάρτα, κρυπτογραφημένη μόλις αποθηκευτεί.",
   "A {kind} barcode cannot carry this number.": "Ένας γραμμωτός κώδικας {kind} δεν μπορεί να περιέχει αυτόν τον αριθμό.",
   "This file is not a card Erevos can read.": "Αυτό το αρχείο δεν είναι κάρτα που μπορεί να διαβάσει το Erevos.",
   "Card": "Κάρτα",

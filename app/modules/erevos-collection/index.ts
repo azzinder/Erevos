@@ -134,6 +134,12 @@ type Native = {
   /** The first `length` bytes of the file a content:// link names, base64 (1 MiB at most). */
   readHead?(uri: string, length: number): Promise<string>;
   /**
+   * A photo Erevos's own camera took (CameraHandle takePhoto), drawn again in memory at most `most`
+   * points on its longer side, as a JPEG of `quality` (1 to 100), with its small picture: a side of
+   * a card (lib/collection-card-photo.ts). Nothing is written anywhere. Not in builds before it.
+   */
+  photoAtMost?(photo: Uint8Array, most: number, quality: number): Promise<{ data: Uint8Array | string; width: number; height: number; thumb?: Uint8Array | string }>;
+  /**
    * The photo or file another app shared, encrypted as it came (ShareActivity.kt, SharedIn.kt), by
    * the id its link gave: as the catalogue keeps it, with a photo's size as it shows (0 if not a
    * photo) and its small picture (base64 JPEG, '' if none); null when it is not the one waiting.

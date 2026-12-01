@@ -133,6 +133,7 @@ class ErevosContactsModule : Module() {
     AsyncFunction("readQr") { uri: String -> QrReader.read(context(), uri) }
     AsyncFunction("readQrBytes") { uri: String -> QrReader.readBytes(context(), uri) }
     AsyncFunction("readBarcode") { uri: String -> QrReader.readAny(context(), uri) }
+    AsyncFunction("readBarcodeIn") { photo: ByteArray -> QrReader.readAnyIn(photo) }
     AsyncFunction("barcodeRows") { format: String, text: String, charset: String -> Barcodes.rows(format, text, charset) }
     AsyncFunction("setBirthdays") { on: Boolean -> Birthdays.setOn(context(), on) }
     AsyncFunction("simContacts") { SimContacts.all(context()) }

@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { cameraCopies } from '../lib/camera-copies';
 import { effectFor, pinchedZoom, troubleOf, zoomName, zoomStops, type CameraMode as Mode, type CameraTrouble } from '../lib/camera-controls';
-import { dropPicture, dropRecording, keepPicture, keepRecording } from '../lib/collection-camera';
+import { dropPicture, dropRecording, keepPicture, keepRecording, type TakenPhoto } from '../lib/collection-camera';
 import { t } from '../lib/i18n';
 import { isPicking, whilePicking } from '../lib/picking';
 import { type CollectionItem, type CollectionPlace } from '../lock/collection-data';
@@ -30,6 +30,10 @@ import { Button, Text } from './ui';
 // hand: each photo or video is encrypted as it is taken and its key sealed for the space opened
 // last (lock/camera-drop.ts), so it shows in that space's Collection once its password is given.
 // Nothing of the Collection shows here then, nor of what was taken: only how many were.
+//
+// For a card (components/card-maker.tsx, `handOver`) it takes photos the same way, into memory, and
+// hands each over as it is: nothing goes into the Collection, nor to the gallery or anywhere else;
+// the maker keeps it in the card, encrypted once the card is saved, or lets it go.
 
 type Quality = CameraProps['quality'];
 type Flash = CameraProps['flash'];
@@ -82,6 +86,7 @@ export function ErevosCamera({
   onClose,
   onAdded,
   onTaken,
+  handOver,
 }: {
   visible: boolean;
   /** The Collection it takes into; null with Erevos locked, when `sealTo` says whom it takes for. */
@@ -93,6 +98,11 @@ export function ErevosCamera({
   onAdded?: (item: CollectionItem) => void;
   /** One more was taken and kept. */
   onTaken?: () => void;
+  /**
+   * For a card: each photo goes to `onPhoto` as the camera took it, in memory, and nowhere else,
+   * not into the Collection nor its copies; `note` says on the screen what becomes of it. Photos only.
+   */
+  handOver?: { note: string; onPhoto: (photo: TakenPhoto) => Promise<void> };
 }) {
   const insets = useSafeAreaInsets();
   const Camera = cameraView();
@@ -312,7 +322,7 @@ export function ErevosCamera({
   }
 
   async function shoot() {
-    if (!camera.current || (!place && !sealTo) || busy || !ready) return;
+    if (!camera.current || (!place && !sealTo && !handOver) || busy || !ready) return;
     setBusy(true);
     setNote('');
     failed.current = false;
@@ -320,7 +330,8 @@ export function ErevosCamera({
     try {
       const photo = await camera.current.takePhoto(silent);
       setProcessing(-1);
-      if (sealTo) await dropPicture(sealTo, photo);
+      if (handOver) await handOver.onPhoto(photo);
+      else if (sealTo) await dropPicture(sealTo, photo);
       else if (place) kept(place, await keepPicture(place, folder, photo));
       setTaken((n) => n + 1);
       onTaken?.();
@@ -378,7 +389,7 @@ export function ErevosCamera({
   const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   const effect = effectFor(mode, hdr, can.effects);
   const stops = zoomStops(can.minZoom, can.maxZoom);
-  const modes: Mode[] = [...(can.effects.includes('night') ? (['night'] as const) : []), ...(can.effects.includes('bokeh') ? (['portrait'] as const) : []), 'photo', 'video'];
+  const modes: Mode[] = handOver ? ['photo'] : [...(can.effects.includes('night') ? (['night'] as const) : []), ...(can.effects.includes('bokeh') ? (['portrait'] as const) : []), 'photo', 'video'];
   const modeNames: Record<Mode, string> = { night: t('Night'), portrait: t('Portrait'), photo: t('Photo'), video: t('Video') };
   const ev = exposure * can.exposureStep;
   const status = recording
@@ -389,7 +400,9 @@ export function ErevosCamera({
         : t('Hold still…')
       : closing
         ? t('Keeping what was just taken, then closing…')
-        : sealTo
+        : handOver
+          ? handOver.note
+          : sealTo
           ? taken > 0
             ? t('Taken: {n}. Shown after the password.', { n: taken })
             : t('Encrypted as it is taken. Shown after the password.')
@@ -550,15 +563,17 @@ export function ErevosCamera({
               })}
             </View>
           ) : null}
-          <View style={styles.modes}>
-            {modes.map((m) => (
-              <Pressable key={m} disabled={recording || busy} onPress={() => m !== mode && rebinding(() => setMode(m))} accessibilityRole="button" style={[styles.mode, mode === m && styles.modeOn]}>
-                <Text color="#FFFFFF" variant="bodyStrong">
-                  {modeNames[m]}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
+          {modes.length > 1 ? (
+            <View style={styles.modes}>
+              {modes.map((m) => (
+                <Pressable key={m} disabled={recording || busy} onPress={() => m !== mode && rebinding(() => setMode(m))} accessibilityRole="button" style={[styles.mode, mode === m && styles.modeOn]}>
+                  <Text color="#FFFFFF" variant="bodyStrong">
+                    {modeNames[m]}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
           <View style={styles.controls}>
             <View style={styles.side} />
             <Pressable

@@ -19,7 +19,8 @@ import {
   type Card,
   type CardFormat,
 } from '../lib/collection-card';
-import { CAN_TAKE_CARD_PHOTO, READS_ALL_BARCODES, readCardBarcode, takeCardSide, type CardSide } from '../lib/collection-card-photo';
+import type { TakenPhoto } from '../lib/collection-camera';
+import { barcodeInPhoto, CAN_TAKE_CARD_PHOTO, cardSideOf, READS_ALL_BARCODES, readCardBarcode, takeCardSide, type CardSide, type ReadBarcode } from '../lib/collection-card-photo';
 import { keepCard, keepCardChange } from '../lib/collection-cards';
 import { thumbOf } from '../lib/collection-import';
 import { t } from '../lib/i18n';
@@ -28,15 +29,17 @@ import { type CollectionItem, type CollectionPlace } from '../lock/collection-da
 import { space } from '../theme/colors';
 import { useColors } from '../theme/context';
 import { BarcodeView } from './collection-pass';
+import { ErevosCamera } from './erevos-camera';
 import { Button, Chip, Field, Input, SectionTitle, Text } from './ui';
 
 // Making a card, or changing one, in the Collection (lib/collection-card.ts): a full screen over
-// the Collection. Its name; its barcode, photographed with the camera or picked from the photos,
-// or its number typed, and the kind of barcode it is in, found by itself unless the owner says
-// (the same bars are shown as the card will show them); photos of its front and its back, such
-// as of an identity card; a note. Nothing is kept until Save, and then as one encrypted file of
-// the Collection (lib/collection-cards.ts). Photos are held in memory and shown from there only,
-// and what the camera or the picker leaves behind is deleted at once (lib/collection-card-photo.ts).
+// the Collection. Its name; its barcode, photographed or picked from the photos, or its number
+// typed, and the kind of barcode it is in, found by itself unless the owner says (the same bars
+// are shown as the card will show them); photos of its front and its back, such as of an identity
+// card; a note. Nothing is kept until Save, and then as one encrypted file of the Collection
+// (lib/collection-cards.ts). Photos are taken with Erevos's own camera (components/erevos-camera.tsx),
+// which hands each over in memory, and no other app sees them; they are held in memory and shown
+// from there only, and what the picker leaves behind is deleted at once (lib/collection-card-photo.ts).
 
 type Props = {
   visible: boolean;
@@ -55,6 +58,8 @@ type Props = {
 type Kind = 'auto' | 'none' | CardFormat;
 // A side held while the maker is open; a side not retaken has no small picture of its own.
 type Side = { photo: Uint8Array; thumb: Uint8Array | undefined };
+// What Erevos's camera is open for: the barcode alone, or a side.
+type Shot = 'barcode' | 'front' | 'back';
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -73,6 +78,7 @@ export function CardMaker({ visible, place, folder, item, card, onClose, onSaved
   const [sideNote, setSideNote] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [shooting, setShooting] = useState<Shot | null>(null);
   // The number as it is now, for a photo that comes in while the owner types.
   const numberNow = useRef(number);
   numberNow.current = number;
@@ -91,6 +97,7 @@ export function CardMaker({ visible, place, folder, item, card, onClose, onSaved
     setSideNote('');
     setError('');
     setSaving(false);
+    setShooting(null);
   }, [visible, item?.id]);
 
   const guessed = useMemo(() => (number.trim() ? guessFormat(number) : null), [number]);
@@ -100,13 +107,13 @@ export function CardMaker({ visible, place, folder, item, card, onClose, onSaved
   const barcode = useMemo(() => (fits && format ? cardBarcode({ number: typed, format }) : null), [fits, format, typed]);
   const busy = saving || reading;
 
-  async function readNumber(from: 'photos' | 'camera') {
+  async function readNumber(read: () => Promise<ReadBarcode | 'none' | null>) {
     if (busy) return;
     setReading(true);
     setBarcodeNote('');
     setError('');
     try {
-      const found = await readCardBarcode(from);
+      const found = await read();
       if (found === 'none') setBarcodeNote(t('No barcode was found in the photo. Try again closer and in good light, or type the number.'));
       else if (found) {
         setNumber(found.number);
@@ -119,13 +126,13 @@ export function CardMaker({ visible, place, folder, item, card, onClose, onSaved
     }
   }
 
-  async function takeSide(which: 'front' | 'back', from: 'photos' | 'camera') {
+  async function takeSide(which: 'front' | 'back', take: () => Promise<CardSide | null>) {
     if (busy) return;
     setReading(true);
     setSideNote('');
     setError('');
     try {
-      const taken: CardSide | null = await takeCardSide(from);
+      const taken = await take();
       if (!taken) return;
       const side = { photo: taken.photo, thumb: taken.thumb };
       if (which === 'front') setFront(side);
@@ -140,6 +147,15 @@ export function CardMaker({ visible, place, folder, item, card, onClose, onSaved
     } finally {
       setReading(false);
     }
+  }
+
+  // A photo Erevos's camera took for the card, handed over in memory: the camera closes, and the
+  // photo is read for its barcode and let go, or held as a side until Save.
+  async function photographed(photo: TakenPhoto) {
+    const shot = shooting;
+    setShooting(null);
+    if (shot === 'barcode') await readNumber(() => barcodeInPhoto(photo));
+    else if (shot) await takeSide(shot, () => cardSideOf(photo));
   }
 
   async function save() {
@@ -175,8 +191,8 @@ export function CardMaker({ visible, place, folder, item, card, onClose, onSaved
 
             <SectionTitle title={t('Barcode')} />
             <View style={styles.buttons}>
-              {CAN_TAKE_CARD_PHOTO ? <Button title={t('Take a photo of the barcode')} kind="secondary" compact disabled={busy} onPress={() => void readNumber('camera')} /> : null}
-              <Button title={t('From a photo')} kind="secondary" compact disabled={busy} onPress={() => void readNumber('photos')} />
+              {CAN_TAKE_CARD_PHOTO ? <Button title={t('Take a photo of the barcode')} kind="secondary" compact disabled={busy} onPress={() => setShooting('barcode')} /> : null}
+              <Button title={t('From a photo')} kind="secondary" compact disabled={busy} onPress={() => void readNumber(readCardBarcode)} />
             </View>
             {!READS_ALL_BARCODES ? (
               <Text variant="caption" tone="muted">
@@ -211,8 +227,8 @@ export function CardMaker({ visible, place, folder, item, card, onClose, onSaved
             <Text variant="caption" tone="muted">
               {t('Both sides, such as of an identity card or a driving licence. They stay encrypted in the Collection.')}
             </Text>
-            <SideSlot caption={t('Front side')} side={front} busy={busy} onTake={(from) => void takeSide('front', from)} onRemove={() => setFront(null)} width={room} />
-            <SideSlot caption={t('Back side')} side={back} busy={busy} onTake={(from) => void takeSide('back', from)} onRemove={() => setBack(null)} width={room} />
+            <SideSlot caption={t('Front side')} side={front} busy={busy} onTake={(from) => (from === 'camera' ? setShooting('front') : void takeSide('front', takeCardSide))} onRemove={() => setFront(null)} width={room} />
+            <SideSlot caption={t('Back side')} side={back} busy={busy} onTake={(from) => (from === 'camera' ? setShooting('back') : void takeSide('back', takeCardSide))} onRemove={() => setBack(null)} width={room} />
             {sideNote ? <Text color={colors.success}>{sideNote}</Text> : null}
 
             <Field label={t('Note')}>
@@ -225,6 +241,18 @@ export function CardMaker({ visible, place, folder, item, card, onClose, onSaved
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+      {CAN_TAKE_CARD_PHOTO ? (
+        <ErevosCamera
+          visible={visible && shooting !== null}
+          place={null}
+          folder=""
+          onClose={() => setShooting(null)}
+          handOver={{
+            note: shooting === 'barcode' ? t('The barcode is read on the phone. The photo is not kept.') : t('Kept only in the card, encrypted once it is saved.'),
+            onPhoto: photographed,
+          }}
+        />
+      ) : null}
     </Modal>
   );
 }

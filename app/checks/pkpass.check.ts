@@ -430,6 +430,41 @@ t('the phone draws with ZXing the kinds of a pass and of a card, all but QR code
   assert.match(read('modules/erevos-contacts/android/build.gradle'), /implementation 'com\.google\.zxing:core:3\.5\.3'/);
 });
 
+t('a card’s photos are taken with Erevos’s own camera, into memory: no camera app of the phone, no file, nothing kept but in the card', () => {
+  const photos = read('lib/collection-card-photo.ts');
+  // No other app takes them; the phone's photos are only picked.
+  assert.doesNotMatch(photos, /launchCameraAsync|requestCameraPermissionsAsync/);
+  assert.match(photos, /export const CAN_TAKE_CARD_PHOTO = cameraView\(\) !== null && !!collectionNative\?\.photoAtMost;/);
+  // A side is drawn smaller in memory and read there, the barcode alone read and let go; the photo as taken is zeroed.
+  const side = photos.slice(photos.indexOf('export async function cardSideOf('));
+  assert.match(side, /drawn = await collectionNative\.photoAtMost\(bytes, PHOTO_SIDE, PHOTO_QUALITY\);/);
+  assert.match(side, /barcode: await barcodeIn\(side\)/);
+  assert.match(side, /\} finally \{\s*bytes\.fill\(0\);/);
+  assert.doesNotMatch(side, /File\(|Paths|ImageManipulator|saveAsync|thumbOf/);
+  const barcode = photos.slice(photos.indexOf('export async function barcodeInPhoto('), photos.indexOf('export async function takeCardSide('));
+  assert.match(barcode, /return \(await barcodeIn\(bytes\)\) \?\? 'none';\s*\} finally \{\s*bytes\.fill\(0\);/);
+  assert.doesNotMatch(barcode, /File\(|Paths|ImageManipulator|saveAsync/);
+  // The maker opens Erevos's camera, which hands each photo over and keeps nothing of it: no Collection, no copies.
+  const maker = read('components/card-maker.tsx');
+  assert.match(maker, /<ErevosCamera\s+visible=\{visible && shooting !== null\}\s+place=\{null\}\s+folder=""/);
+  assert.match(maker, /onPhoto: photographed,/);
+  assert.match(maker, /if \(shot === 'barcode'\) await readNumber\(\(\) => barcodeInPhoto\(photo\)\);\s*else if \(shot\) await takeSide\(shot, \(\) => cardSideOf\(photo\)\);/);
+  const camera = read('components/erevos-camera.tsx');
+  assert.match(camera, /if \(handOver\) await handOver\.onPhoto\(photo\);\s*else if \(sealTo\) await dropPicture/);
+  assert.match(camera, /const modes: Mode\[\] = handOver \? \['photo'\] :/);
+  // On the phone, read and drawn in memory, never written.
+  const reader = read('modules/erevos-contacts/android/src/main/java/expo/modules/erevoscontacts/QrReader.kt');
+  const inMemory = reader.slice(reader.indexOf('private fun pixelsIn('), reader.indexOf('private fun pixelsOf(bitmap'));
+  assert.match(inMemory, /BitmapFactory\.decodeByteArray\(photo, 0, photo\.size, options\)/);
+  assert.doesNotMatch(inMemory, /File|cacheDir|openInputStream|write/);
+  assert.match(read('modules/erevos-contacts/android/src/main/java/expo/modules/erevoscontacts/ErevosContactsModule.kt'), /AsyncFunction\("readBarcodeIn"\) \{ photo: ByteArray -> QrReader\.readAnyIn\(photo\) \}/);
+  const clean = read('modules/erevos-collection/android/src/main/java/expo/modules/erevoscollection/CleanPhoto.kt');
+  const atMost = clean.slice(clean.indexOf('fun atMost('), clean.indexOf('private fun thumbOf('));
+  assert.match(atMost, /BitmapFactory\.decodeByteArray\(jpeg, 0, jpeg\.size, options\)/);
+  assert.doesNotMatch(atMost, /File|cacheDir|write/);
+  assert.match(read('modules/erevos-collection/android/src/main/java/expo/modules/erevoscollection/ErevosCollectionModule.kt'), /AsyncFunction\("photoAtMost"\) \{ photo: ByteArray, most: Int, quality: Int ->\s*val clean = CleanPhoto\.atMost\(photo, most, quality\.coerceIn\(1, 100\)\)/);
+});
+
 t('while a barcode shows, Android keeps the screen on and at full brightness, on the window it is drawn in; not in the card maker, where nothing scans it', () => {
   const light = read('modules/erevos-collection/android/src/main/java/expo/modules/erevoscollection/PassLight.kt');
   assert.match(light, /override fun onAttachedToWindow\(\) \{\s*super\.onAttachedToWindow\(\)\s*keepScreenOn = true/);
