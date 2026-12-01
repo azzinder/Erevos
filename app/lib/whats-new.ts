@@ -24,20 +24,25 @@ export type Changes = { forYou: string[]; underTheHood: string[] };
 export type WhatsNew = Changes & { version: string };
 
 export const NEXT: Changes = {
-  forYou: [
-    mark("**A small Why? where you choose**: on **Tor**, under a chat's **Safety number**, on **Backups** and on **Permissions**, **Why?** opens the guide's own answer for that part, with a button to read the rest. See [Through Tor](#tor)."),
-    mark("**A restore says first what comes back**: before **Replace everything**, three short lists say what comes back, what starts or connects again, and what does not come back, for what is turned on here and what the backup holds. See [Backups](#backup)."),
-    mark("**Backups say first whether you have one, and let you test a restore**: the card at the top of **Backups** says when the last confirmed automatic backup was made and where, what it holds, and why the last one failed, if it did. **Restore test** asks for the password as a restore would and opens the newest backup from each place, changing nothing. See [Backups](#backup)."),
-    mark("**Home says whether the phone is ready to receive**: on Android, a line above the chats says whether calls and messages come even with Erevos closed; when something they need is missing, it says what, and **Fix** opens **Permissions**. See [Chat through a server](#relay)."),
-    mark("**Ways say in a word whether messages go, and what to do first**: on top of **Ways**, and after the **Ways** line on home, **Sending**, **Connecting…**, **Waiting** or **No connection**; when something keeps them, **What to do first** says what, with a button to where it is done. The card of the phones nearby names your contacts near now. See [How Erevos picks the path](#paths)."),
-    mark("**Ways say whom SMS is ready for**: the SMS card of **Ways** names the contacts it is ready for, and those with no number linked, which it cannot reach; when SMS is turned on but Erevos is not the SMS app, **What to do first** says so. See [SMS](#sms)."),
-    mark("**Chats moved into hidden chats heal themselves too**: a chat moved from the space into its hidden chats now also starts a new encrypted conversation by itself, with the space's key, after a restore or when its messages stop opening, so its safety number stays the same, and the messages already in it stay. See [Backups](#backup)."),
-    mark("**A long chat's details open at once**: **Details**, and **Media, links and files** in them, no longer hold a long chat for seconds as they open and close; their count shows as soon as it is known."),
-  ],
+  forYou: [],
   underTheHood: [],
 };
 
 export const VERSIONS: WhatsNew[] = [
+  {
+    version: '3.0.0-rc.7',
+    forYou: [
+      mark("**A small Why? where you choose**: on **Tor**, under a chat's **Safety number**, on **Backups** and on **Permissions**, **Why?** opens the guide's own answer for that part, with a button to read the rest. See [Through Tor](#tor)."),
+      mark("**A restore says first what comes back**: before **Replace everything**, three short lists say what comes back, what starts or connects again, and what does not come back, for what is turned on here and what the backup holds. See [Backups](#backup)."),
+      mark("**Backups say first whether you have one, and let you test a restore**: the card at the top of **Backups** says when the last confirmed automatic backup was made and where, what it holds, and why the last one failed, if it did. **Restore test** asks for the password as a restore would and opens the newest backup from each place, changing nothing. See [Backups](#backup)."),
+      mark("**Home says whether the phone is ready to receive**: on Android, a line above the chats says whether calls and messages come even with Erevos closed; when something they need is missing, it says what, and **Fix** opens **Permissions**. See [Chat through a server](#relay)."),
+      mark("**Ways say in a word whether messages go, and what to do first**: on top of **Ways**, and after the **Ways** line on home, **Sending**, **Connecting…**, **Waiting** or **No connection**; when something keeps them, **What to do first** says what, with a button to where it is done. The card of the phones nearby names your contacts near now. See [How Erevos picks the path](#paths)."),
+      mark("**Ways say whom SMS is ready for**: the SMS card of **Ways** names the contacts it is ready for, and those with no number linked, which it cannot reach; when SMS is turned on but Erevos is not the SMS app, **What to do first** says so. See [SMS](#sms)."),
+      mark("**Chats moved into hidden chats heal themselves too**: a chat moved from the space into its hidden chats now also starts a new encrypted conversation by itself, with the space's key, after a restore or when its messages stop opening, so its safety number stays the same, and the messages already in it stay. See [Backups](#backup)."),
+      mark("**A long chat's details open at once**: **Details**, and **Media, links and files** in them, no longer hold a long chat for seconds as they open and close; their count shows as soon as it is known."),
+    ],
+    underTheHood: [],
+  },
   {
     version: '3.2.0-rc.6',
     forYou: [
