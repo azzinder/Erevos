@@ -1267,3 +1267,26 @@ t('a hidden place with no relay goes through Nostr as the space does: closed, it
     setCurrentSpace(null);
   }
 });
+
+t('a text of hidden chats that no server took goes to Nostr when they read there, and says it went through Nostr, not the server', async () => {
+  // Straight, with Tor off: the server out of reach, Nostr's servers answer.
+  setThroughTor('off');
+  setNostrOpen(relays.opener());
+  setNostr([ONE]);
+  const alice = await chat('space', 0);
+  const bob = await chat('hidden', 1);
+  const { toBob, toAlice } = await meet(alice, bob);
+  message(await tell(alice, toBob, bob));
+  const came: string[] = [];
+  const stop = readNostr(nostrReaderOf(() => alice.e2e, async (packet) => void came.push(message(await alice.e2e.receive(packet)).text)));
+  try {
+    const sealed = await bob.e2e.seal(toAlice, 'no server took it', bob.from);
+    assert.ok(sealed.sender && sealed.nostr, 'she has a queue, and reads on Nostr too');
+    // Nothing listens on port 9 here.
+    const way = await handOverHidden(bob.e2e, { url: 'ws://127.0.0.1:9' }, toAlice, { sealed: { ...sealed, spare: sealed.spare ?? null }, packets: [sealed.packet] }, 'message', false);
+    assert.equal(way, 'nostr', 'its menu says Went through Nostr');
+    await until(() => came.includes('no server took it'));
+  } finally {
+    stop();
+  }
+});
