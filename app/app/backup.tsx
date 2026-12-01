@@ -113,6 +113,8 @@ import { backupHealth, coverageLine, type BackupPlace } from "../lib/backup-heal
 import { phoneSettingsForBackup } from "../lib/backup-native";
 import { afterRestore, beforeRestore } from "../lib/backup-settings";
 import { backupSummary, type BackupSummary } from "../lib/backup-summary";
+import { modulesOn } from "../lib/modules";
+import { restoreText, restoreTold } from "../lib/restore-told";
 import {
   backsUpSms,
   canBackUpSms,
@@ -1348,10 +1350,20 @@ export default function Backups() {
         if (!withoutCalls) return;
       }
       const held = await heldLines(backup, opening.name);
+      // What comes back, what starts again and what does not, for the modules on here.
+      const told = restoreText(
+        restoreTold({
+          modules: modulesOn(),
+          sms: sms ? (putSms ? "put" : "left") : null,
+          calls: calls ? (putCalls ? "put" : "left") : null,
+          partsLeft: without,
+          auto: CAN_AUTO_BACKUP,
+        }),
+      );
       if (
         await confirm(
           t("Replace everything"),
-          `${held ? `${held}\n\n` : ""}${t(
+          `${held ? `${held}\n\n` : ""}${told}\n\n${t(
             "Every space on {device}, with its contacts, messages and hidden chats, will be replaced by what the backup holds. What is here now and not in the backup is gone for good. Then Erevos opens as it was when the backup was made, with the passwords used then.",
             { device: t(THIS_DEVICE) },
           )}`,

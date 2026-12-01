@@ -339,4 +339,44 @@ export const cloudBackup: Record<string, string> = {
     "Γράψε τον κωδικό των αυτόματων αντιγράφων, όπως θα τον ζητούσε μια επαναφορά. Το Erevos ελέγχει ότι είναι ο σωστός, μετά ξαναδιαβάζει το νεότερο αντίγραφο από κάθε μέρος και το ανοίγει. Τίποτα από όσα κρατά εδώ το Erevos δεν αλλάζει.",
   "Test":
     "Δοκιμή",
+  "Every space, with its contacts, chats and hidden chats, as they were when the backup was made.":
+    "Κάθε χώρος, με τις επαφές, τις συνομιλίες και τις κρυφές συνομιλίες του, όπως ήταν όταν έγινε το αντίγραφο.",
+  "Every space, with its contacts, chats, photos, files and hidden chats, as they were when the backup was made.":
+    "Κάθε χώρος, με τις επαφές, τις συνομιλίες, τις φωτογραφίες, τα αρχεία και τις κρυφές συνομιλίες του, όπως ήταν όταν έγινε το αντίγραφο.",
+  "Your settings, such as the language and the notices.":
+    "Οι ρυθμίσεις σου, όπως η γλώσσα και οι ειδοποιήσεις.",
+  "What was written or received after the backup was made.":
+    "Ό,τι γράφτηκε ή ήρθε μετά το αντίγραφο.",
+  "The phone’s SMS.":
+    "Τα SMS του τηλεφώνου.",
+  "The phone’s calls and blocked numbers.":
+    "Οι κλήσεις του τηλεφώνου και οι αποκλεισμένοι αριθμοί.",
+  "Nostr: its key and its chats.":
+    "Nostr: το κλειδί του και οι συνομιλίες του.",
+  "XMPP: the account, its contacts and its chats.":
+    "XMPP: ο λογαριασμός, οι επαφές και οι συνομιλίες του.",
+  "Chats that went on after the backup start a new encrypted conversation by themselves. A contact whose Erevos is older may have to send you their contact link again.":
+    "Οι συνομιλίες που συνεχίστηκαν μετά το αντίγραφο ξεκινούν μόνες τους νέα κρυπτογραφημένη συνομιλία. Μια επαφή με παλαιότερο Erevos ίσως χρειαστεί να σου στείλει ξανά τον σύνδεσμο επαφής της.",
+  "A group that moved on much since then: ask to be added again.":
+    "Μια ομάδα που προχώρησε πολύ από τότε: ζήτα να σε προσθέσουν ξανά.",
+  "Matrix: the space signs in again, as a new device. Its Security Key opens the messages from before.":
+    "Matrix: ο χώρος συνδέεται ξανά, ως νέα συσκευή. Το Κλειδί Ασφαλείας του ανοίγει τα παλιά μηνύματα.",
+  "XMPP: it goes on as a new device, and every encrypted conversation begins again.":
+    "XMPP: συνεχίζει ως νέα συσκευή, και κάθε κρυπτογραφημένη συνομιλία ξεκινά από την αρχή.",
+  "Automatic backups, on another phone: choose their folder again under Backups.":
+    "Τα αυτόματα αντίγραφα, σε άλλο κινητό: διάλεξε ξανά τον φάκελό τους στα «Αντίγραφα ασφαλείας».",
+  "The backup’s photos, files and voice messages: you chose to restore without them.":
+    "Οι φωτογραφίες, τα αρχεία και τα φωνητικά του αντιγράφου: διάλεξες επαναφορά χωρίς αυτά.",
+  "The SMS in the backup: Erevos is not the SMS app.":
+    "Τα SMS του αντιγράφου: το Erevos δεν είναι η εφαρμογή SMS.",
+  "The calls in the backup: Erevos is not the phone app.":
+    "Οι κλήσεις του αντιγράφου: το Erevos δεν είναι η εφαρμογή τηλεφώνου.",
+  "XMPP: messages encrypted to the old device after the backup.":
+    "XMPP: μηνύματα που κρυπτογραφήθηκαν για την παλιά συσκευή μετά το αντίγραφο.",
+  "What comes back":
+    "Τι επανέρχεται",
+  "What starts or connects again":
+    "Τι ξεκινά ή συνδέεται ξανά",
+  "What does not come back":
+    "Τι δεν επανέρχεται",
 };

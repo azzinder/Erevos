@@ -3801,6 +3801,8 @@ la cartella. Si trova in **Impostazioni** → **Dati e dispositivi** →
   dice nulla: ognuno è ancora cifrato con la propria password, e nulla dice quanti siano. Un backup tiene, cifrato con
   il resto, quando è stato fatto; uno di prima di questa versione lo dice solo se lo dice il nome del suo file
   (erevos-backup-2026-11-30-0501…), e un Erevos più vecchio non ne tiene conto.
+  Prima di **Sostituisci tutto** dice anche, in tre brevi elenchi, che cosa torna, che cosa ricomincia o si ricollega
+  e che cosa non torna, per ciò che è attivo qui e per ciò che contiene questo backup.
 - **Le chat proseguite dopo il backup:** il ripristino rimette le chiavi di ogni conversazione com’erano allora. I
   messaggi arrivati dopo il backup e già letti non ci sono. Una conversazione proseguita dopo il backup smetterebbe di
   aprire i nuovi messaggi, quindi ogni chat ripristinata, quella dello spazio e quella di ogni posto nascosto quando si

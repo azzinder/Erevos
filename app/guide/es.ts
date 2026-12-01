@@ -3787,6 +3787,8 @@ mantén junta toda la carpeta. Está en **Ajustes** → **Datos y dispositivos**
   cifrado con su propia contraseña, y nada dice cuántos son. Una copia guarda, cifrada con el resto, cuándo se hizo; una
   de antes de esta versión lo dice solo si lo dice el nombre de su archivo (erevos-backup-2026-11-30-0501…), y un Erevos
   más antiguo no lo tiene en cuenta.
+  Antes de **Sustituirlo todo** dice además, en tres listas cortas, qué vuelve, qué empieza o se conecta de nuevo y qué
+  no vuelve, según lo que está activado aquí y lo que guarda esta copia.
 - **Chats que siguieron después de la copia:** restaurar devuelve las claves de cada conversación como estaban entonces.
   Los mensajes que llegaron después de la copia y ya se leyeron no están en ella. Una conversación que siguió después de
   la copia dejaría de abrir mensajes nuevos, así que cada chat restaurado, el del espacio y el de cada lugar oculto al

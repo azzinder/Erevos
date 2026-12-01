@@ -337,4 +337,44 @@ export const cloudBackup: Record<string, string> = {
     "Upišite lozinku automatskih rezervnih kopija, onako kako bi je vraćanje tražilo. Erevos provjerava da je prava, zatim ponovo čita najnoviju rezervnu kopiju sa svakog mjesta i otvara je. Ništa od onoga što Erevos ovdje čuva se ne mijenja.",
   "Test":
     "Probaj",
+  "Every space, with its contacts, chats and hidden chats, as they were when the backup was made.":
+    "Svaki prostor, s njegovim kontaktima, razgovorima i skrivenim razgovorima, kakvi su bili kada je rezervna kopija napravljena.",
+  "Every space, with its contacts, chats, photos, files and hidden chats, as they were when the backup was made.":
+    "Svaki prostor, s njegovim kontaktima, razgovorima, fotografijama, datotekama i skrivenim razgovorima, kakvi su bili kada je rezervna kopija napravljena.",
+  "Your settings, such as the language and the notices.":
+    "Vaše postavke, kao što su jezik i obavijesti.",
+  "What was written or received after the backup was made.":
+    "Ono što je napisano ili primljeno nakon rezervne kopije.",
+  "The phone’s SMS.":
+    "SMS-ovi telefona.",
+  "The phone’s calls and blocked numbers.":
+    "Pozivi telefona i blokirani brojevi.",
+  "Nostr: its key and its chats.":
+    "Nostr: njegov ključ i njegovi razgovori.",
+  "XMPP: the account, its contacts and its chats.":
+    "XMPP: nalog, njegovi kontakti i njegovi razgovori.",
+  "Chats that went on after the backup start a new encrypted conversation by themselves. A contact whose Erevos is older may have to send you their contact link again.":
+    "Razgovori koji su se nastavili nakon rezervne kopije sami počinju novi šifrirani razgovor. Kontakt koji ima stariji Erevos možda će vam morati ponovo poslati svoj link za kontakt.",
+  "A group that moved on much since then: ask to be added again.":
+    "Grupa koja je od tada mnogo odmakla: zatražite da vas ponovo dodaju.",
+  "Matrix: the space signs in again, as a new device. Its Security Key opens the messages from before.":
+    "Matrix: prostor se ponovo prijavljuje, kao novi uređaj. Njegov sigurnosni ključ otvara ranije poruke.",
+  "XMPP: it goes on as a new device, and every encrypted conversation begins again.":
+    "XMPP: nastavlja kao novi uređaj, a svaki šifrirani razgovor počinje iznova.",
+  "Automatic backups, on another phone: choose their folder again under Backups.":
+    "Automatske rezervne kopije, na drugom telefonu: ponovo izaberite njihov folder pod „Rezervne kopije“.",
+  "The backup’s photos, files and voice messages: you chose to restore without them.":
+    "Fotografije, datoteke i glasovne poruke iz rezervne kopije: izabrali ste vraćanje bez njih.",
+  "The SMS in the backup: Erevos is not the SMS app.":
+    "SMS-ovi iz rezervne kopije: Erevos nije aplikacija za SMS.",
+  "The calls in the backup: Erevos is not the phone app.":
+    "Pozivi iz rezervne kopije: Erevos nije aplikacija za telefon.",
+  "XMPP: messages encrypted to the old device after the backup.":
+    "XMPP: poruke šifrirane za stari uređaj nakon rezervne kopije.",
+  "What comes back":
+    "Šta se vraća",
+  "What starts or connects again":
+    "Šta počinje ili se povezuje iznova",
+  "What does not come back":
+    "Šta se ne vraća",
 };

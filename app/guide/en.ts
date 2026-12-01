@@ -3501,6 +3501,8 @@ automatic backup uses the files of the ones before it too: keep the whole folder
   back unawares. Nothing of the spaces inside it is said: each is still encrypted with its own password, and nothing
   says how many there are. A backup keeps, encrypted with the rest, when it was made; one from before this version says
   it only if its file name does (erevos-backup-2026-11-30-0501…), and an older Erevos does not heed it.
+  Before **Replace everything** it also says, in three short lists, what comes back, what starts or connects again,
+  and what does not come back, for what is turned on here and what this backup holds.
 - **Chats that went on after the backup:** restoring puts back each conversation's keys as they were then. Messages that
   came after the backup and were already read are not in it. A conversation that went on after the backup would stop
   opening new messages, so each restored chat, the space's and each hidden place's as it opens, starts a new

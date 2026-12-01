@@ -4,6 +4,8 @@
 
 // The Italian of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/it/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**A restore says first what comes back**: before **Replace everything**, three short lists say what comes back, what starts or connects again, and what does not come back, for what is turned on here and what the backup holds. See [Backups](#backup).":
+    "**Un ripristino dice prima che cosa torna**: prima di **Sostituisci tutto**, tre brevi elenchi dicono che cosa torna, che cosa ricomincia o si ricollega e che cosa non torna, per ciò che è attivo qui e per ciò che contiene il backup. Vedi [Backup](#backup).",
   "**Backups say first whether you have one, and let you test a restore**: the card at the top of **Backups** says when the last confirmed automatic backup was made and where, what it holds, and why the last one failed, if it did. **Restore test** asks for the password as a restore would and opens the newest backup from each place, changing nothing. See [Backups](#backup).":
     "**I backup dicono per prima cosa se ne hai uno, e puoi provare un ripristino**: la scheda in cima a **Backup** dice quando è stato fatto l’ultimo backup automatico confermato e dove, che cosa contiene e perché l’ultimo non è riuscito, se è così. **Prova di ripristino** chiede la password come un ripristino e apre il backup più recente da ogni posto, senza cambiare nulla. Vedi [Backup](#backup).",
   "**Home says whether the phone is ready to receive**: on Android, a line above the chats says whether calls and messages come even with Erevos closed; when something they need is missing, it says what, and **Fix** opens **Permissions**. See [Chat through a server](#relay).":

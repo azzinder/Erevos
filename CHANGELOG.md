@@ -44,6 +44,10 @@ and 0.1.15 never came out.
   restore would, checks it is the right one, then reads the newest backup back from each place and opens it. Nothing
   Erevos keeps changes. Before, the screen began with its choices, and nothing asked whether the password was still
   known before the day it was needed.
+- **A restore says first what comes back**: before **Replace everything**, three short lists say what comes back,
+  what starts or connects again, and what does not come back, for what is turned on here and what the backup holds:
+  the phone's SMS and calls only when it has them, and whether they go back in. Before, the question said only that
+  everything would be replaced, and the rest was in the guide.
 
 ### Under the hood
 

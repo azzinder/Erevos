@@ -4,6 +4,8 @@
 
 // The Serbo-Croatian of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/sh/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**A restore says first what comes back**: before **Replace everything**, three short lists say what comes back, what starts or connects again, and what does not come back, for what is turned on here and what the backup holds. See [Backups](#backup).":
+    "**Vraćanje prvo kaže šta se vraća**: prije **Zamijeni sve**, tri kratke liste kažu šta se vraća, šta počinje ili se povezuje iznova i šta se ne vraća, prema onome što je ovdje uključeno i onome što rezervna kopija sadrži. Pogledajte [Rezervne kopije](#backup).",
   "**Backups say first whether you have one, and let you test a restore**: the card at the top of **Backups** says when the last confirmed automatic backup was made and where, what it holds, and why the last one failed, if it did. **Restore test** asks for the password as a restore would and opens the newest backup from each place, changing nothing. See [Backups](#backup).":
     "**Rezervne kopije prvo kažu imate li jednu, i možete isprobati vraćanje**: kartica na vrhu **Rezervnih kopija** kaže kada je napravljena posljednja potvrđena automatska rezervna kopija i gdje, šta sadrži i zašto posljednja nije uspjela, ako nije. **Proba vraćanja** traži lozinku kao vraćanje i otvara najnoviju rezervnu kopiju sa svakog mjesta, ne mijenjajući ništa. Pogledajte [Rezervne kopije](#backup).",
   "**Home says whether the phone is ready to receive**: on Android, a line above the chats says whether calls and messages come even with Erevos closed; when something they need is missing, it says what, and **Fix** opens **Permissions**. See [Chat through a server](#relay).":

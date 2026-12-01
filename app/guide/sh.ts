@@ -3616,6 +3616,8 @@ svaka, čija imena počinju kao njeno; automatska kopija koristi i datoteke pret
   lozinkom, a ništa ne kaže koliko ih je. Rezervna kopija čuva, šifrirano s ostalim, kad je napravljena; ona od prije
   ove verzije to kaže samo ako to kaže ime njene datoteke (erevos-backup-2026-11-30-0501…), a stariji Erevos to ne uzima
   u obzir.
+  Prije **Zamijeni sve** kaže i, u tri kratke liste, šta se vraća, šta počinje ili se povezuje iznova i šta se ne
+  vraća, prema onome što je ovdje uključeno i onome što ova rezervna kopija sadrži.
 - **Razgovori koji su se nastavili nakon kopije:** vraćanje vraća ključeve svakog razgovora kakvi su tada bili. Poruke
   koje su stigle nakon kopije i već su pročitane nisu u njoj. Razgovor koji se nastavio nakon kopije prestao bi otvarati
   nove poruke, pa svaki vraćeni razgovor, onaj prostora i onaj svakog skrivenog mjesta kad se otvori, sam i tiho

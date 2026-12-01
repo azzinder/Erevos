@@ -3763,6 +3763,8 @@ pasta toda. Fica em **Configurações** → **Dados e dispositivos** →
   nada: cada um continua criptografado com a própria senha, e nada diz quantos são. Um backup guarda, criptografado com
   o resto, quando foi feito; um de antes desta versão só diz isso se o nome do arquivo disser
   (erevos-backup-2026-11-30-0501…), e um Erevos mais antigo não leva isso em conta.
+  Antes de **Substituir tudo** ele também diz, em três listas curtas, o que volta, o que começa ou se conecta de novo
+  e o que não volta, conforme o que está ativado aqui e o que este backup guarda.
 - **Conversas que continuaram depois do backup:** restaurar devolve as chaves de cada conversa como estavam então. As
   mensagens que chegaram depois do backup e já foram lidas não estão nele. Uma conversa que continuou depois do backup
   deixaria de abrir mensagens novas, então cada conversa restaurada, a do espaço e a de cada lugar oculto quando abre,

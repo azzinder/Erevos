@@ -337,4 +337,44 @@ export const cloudBackup: Record<string, string> = {
     "Digite a senha dos backups automáticos, como uma restauração pediria. O Erevos verifica se é a certa, depois lê de volta o backup mais recente de cada lugar e o abre. Nada do que o Erevos guarda aqui muda.",
   "Test":
     "Testar",
+  "Every space, with its contacts, chats and hidden chats, as they were when the backup was made.":
+    "Todos os espaços, com seus contatos, conversas e conversas ocultas, como estavam quando o backup foi feito.",
+  "Every space, with its contacts, chats, photos, files and hidden chats, as they were when the backup was made.":
+    "Todos os espaços, com seus contatos, conversas, fotos, arquivos e conversas ocultas, como estavam quando o backup foi feito.",
+  "Your settings, such as the language and the notices.":
+    "Suas configurações, como o idioma e as notificações.",
+  "What was written or received after the backup was made.":
+    "O que foi escrito ou recebido depois do backup.",
+  "The phone’s SMS.":
+    "Os SMS do telefone.",
+  "The phone’s calls and blocked numbers.":
+    "As chamadas do telefone e os números bloqueados.",
+  "Nostr: its key and its chats.":
+    "Nostr: sua chave e suas conversas.",
+  "XMPP: the account, its contacts and its chats.":
+    "XMPP: a conta, seus contatos e suas conversas.",
+  "Chats that went on after the backup start a new encrypted conversation by themselves. A contact whose Erevos is older may have to send you their contact link again.":
+    "As conversas que continuaram depois do backup começam sozinhas uma nova conversa criptografada. Um contato cujo Erevos é mais antigo talvez precise enviar de novo o link de contato dele.",
+  "A group that moved on much since then: ask to be added again.":
+    "Um grupo que avançou muito desde então: peça para ser adicionado de novo.",
+  "Matrix: the space signs in again, as a new device. Its Security Key opens the messages from before.":
+    "Matrix: o espaço entra de novo, como um dispositivo novo. A chave de segurança dele abre as mensagens de antes.",
+  "XMPP: it goes on as a new device, and every encrypted conversation begins again.":
+    "XMPP: continua como um dispositivo novo, e cada conversa criptografada começa de novo.",
+  "Automatic backups, on another phone: choose their folder again under Backups.":
+    "Os backups automáticos, em outro telefone: escolha de novo a pasta deles em “Backups”.",
+  "The backup’s photos, files and voice messages: you chose to restore without them.":
+    "As fotos, os arquivos e as mensagens de voz do backup: você escolheu restaurar sem eles.",
+  "The SMS in the backup: Erevos is not the SMS app.":
+    "Os SMS do backup: o Erevos não é o app de SMS.",
+  "The calls in the backup: Erevos is not the phone app.":
+    "As chamadas do backup: o Erevos não é o app de telefone.",
+  "XMPP: messages encrypted to the old device after the backup.":
+    "XMPP: mensagens criptografadas para o dispositivo antigo depois do backup.",
+  "What comes back":
+    "O que volta",
+  "What starts or connects again":
+    "O que começa ou se conecta de novo",
+  "What does not come back":
+    "O que não volta",
 };

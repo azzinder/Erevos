@@ -3989,6 +3989,8 @@ sous **Réglages** → **Données et appareils** → **Sauvegardes**.
   espaces qu’elle contient : chacun reste chiffré avec son propre mot de passe, et rien ne dit combien il y en a. Une
   sauvegarde garde, chiffré avec le reste, le moment où elle a été faite ; une d’avant cette version ne le dit que si le
   nom de son fichier le dit (erevos-backup-2026-11-30-0501…), et un Erevos plus ancien n’en tient pas compte.
+  Avant **Tout remplacer**, il dit aussi, en trois courtes listes, ce qui revient, ce qui recommence ou se reconnecte
+  et ce qui ne revient pas, selon ce qui est activé ici et ce que contient cette sauvegarde.
 - **Les discussions qui ont continué après la sauvegarde :** restaurer remet les clés de chaque conversation telles
   qu’elles étaient alors. Les messages arrivés après la sauvegarde et déjà lus n’y sont pas. Une conversation qui a
   continué après la sauvegarde n’ouvrirait plus les nouveaux messages, si bien que chaque discussion restaurée, celle de
