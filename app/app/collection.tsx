@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { AppState, BackHandler, FlatList, Image, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CardMaker } from '../components/card-maker';
 import { CollectionGate } from '../components/collection-gate';
 import { NowPlayingScreen } from '../components/collection-now-playing';
 import { NowPlaying } from '../components/collection-player';
@@ -17,10 +18,11 @@ import { AddChannelsSheet, ChannelsList } from '../components/collection-tv';
 import { CollectionEdit } from '../components/collection-edit';
 import { ErevosCamera } from '../components/erevos-camera';
 import { CollectionViewer, addedText } from '../components/collection-viewer';
-import { BackIcon, CameraIcon, CheckIcon, CloseIcon, FileIcon, FolderIcon, MoveIcon, MusicIcon, PhotoIcon, PlusIcon, SearchIcon, SendIcon, TrashIcon, MoreIcon, GearIcon, PassIcon, VideoIcon } from '../components/icons';
+import { BackIcon, CameraIcon, CheckIcon, CloseIcon, FileIcon, FolderIcon, MoveIcon, MusicIcon, PhotoIcon, PlusIcon, SearchIcon, SendIcon, TrashIcon, MoreIcon, GearIcon, PassIcon, PencilIcon, VideoIcon } from '../components/icons';
 import { Button, Chip, Input, Sheet, Text } from '../components/ui';
 import { fileSize } from '../lib/attachments';
 import { choose, confirm } from '../lib/alert';
+import { readCard, type Card } from '../lib/collection-card';
 import { CAN_SAVE_TO_GALLERY } from '../lib/collection-gallery';
 import { CAN_COLLECT, CAN_PICK_GALLERY, CAN_TAKE_PHOTO, importFromFiles } from '../lib/collection-import';
 import { TooLargeToSaveError, memoryUri, mostSavedOut, onCollectionMemoryDropped, releaseMemoryUri } from '../lib/collection-memory';
@@ -31,7 +33,7 @@ import { placeShown, usePlayer } from '../lib/collection-play';
 import { onDropKept, onDropsTaken, takeDrops } from '../lib/camera-drops';
 import { spaceCollection, useCollectionPlace } from '../lib/collection-place';
 import { enterHiddenScreen } from '../lib/hidden-contacts';
-import { fileLook, folderTiles, folderTilesFor, gridEntries, inFolder, isPhoto, playKind, search, tabOf, type FileLook, type FileTab, type GridEntry } from '../lib/collection-view';
+import { cardOrder, fileLook, folderTiles, folderTilesFor, gridEntries, inFolder, isPhoto, playKind, search, tabOf, type FileLook, type FileTab, type GridEntry } from '../lib/collection-view';
 import { locale, t } from '../lib/i18n';
 import { saveBytes, saveFile } from '../lib/save-file';
 import { dropShared, handShared, type SharedFile } from '../lib/share-in';
@@ -46,9 +48,11 @@ import {
   deleteItems,
   loadCollection,
   moveItems,
+  openItem,
   openThumb,
   renameFolder,
   renameItem,
+  setStar,
   type Collection,
   type CollectionFolder,
   type CollectionItem,
@@ -61,9 +65,11 @@ import { useColors, useStyles } from '../theme/context';
 
 // The Collection: the open space's own photos, files and folders, or a hidden place's own (`hidden`),
 // kept encrypted apart from the chats (lock/collection-data.ts). Tabs across the top: Photos as a
-// grid by month, Videos, Music and the other Files as lists (lib/collection-view.ts tabOf), each with
-// the folders that hold any of its files above it (Files the empty ones too), and Music its playlists
-// (components/collection-playlist.tsx), which songs chosen or a song's menu are added to; Radio has
+// grid by month, Videos, Music, Cards and the other Files as lists (lib/collection-view.ts tabOf), each
+// with the folders that hold any of its files above it (Files the empty ones too), Cards the cards
+// the owner made (components/card-maker.tsx) and passes, favourites and the most opened first, and
+// Music its playlists (components/collection-playlist.tsx), which songs chosen or a song's menu
+// are added to; + in Cards makes a card. Radio has
 // the place's internet radio stations instead of files (components/collection-radio.tsx), and TV
 // its TV channels, from IPTV lists (components/collection-tv.tsx), and, on the phone, Immich the
 // photos and videos on the owner's Immich server, when its settings show it there
@@ -276,6 +282,8 @@ function OpenCollection() {
   const [naming, setNaming] = useState<Naming>(null);
   const [menu, setMenu] = useState<{ folder?: CollectionFolder; item?: CollectionItem; top?: boolean } | null>(null);
   const [viewing, setViewing] = useState<number | null>(null);
+  // The card maker open: for a new card, or for the card of this file being changed.
+  const [maker, setMaker] = useState<{ item: CollectionItem | null; card: Card | null } | null>(null);
   const [busy, setBusy] = useState<{ done: number; count: number } | null>(null);
   const [note, setNote] = useState('');
   // Counts each time what was held in memory went (the space locked), so the small pictures open again.
@@ -370,10 +378,12 @@ function OpenCollection() {
   }, [data, folder, query]);
   const photos = useMemo(() => shownItems.filter(isPhoto), [shownItems]);
   const files = useMemo(() => shownItems.filter((i) => tabOf(i) === 'files'), [shownItems]);
+  // Cards and passes: the favourites first, then the most opened, then the newest.
+  const cards = useMemo(() => cardOrder(shownItems.filter((i) => tabOf(i) === 'cards'), there), [shownItems, data]);
   const videos = useMemo(() => shownItems.filter((i) => tabOf(i) === 'videos'), [shownItems]);
   const music = useMemo(() => shownItems.filter((i) => tabOf(i) === 'music'), [shownItems]);
   // The files of the tab shown, which a tap opens among.
-  const listed = tab === 'photos' ? photos : tab === 'videos' ? videos : tab === 'music' ? music : tab === 'files' ? files : [];
+  const listed = tab === 'photos' ? photos : tab === 'videos' ? videos : tab === 'music' ? music : tab === 'cards' ? cards : tab === 'files' ? files : [];
   const entries = useMemo(() => gridEntries(photos), [photos]);
   const tiles = useMemo(() => (tab === 'radio' || tab === 'tv' || tab === 'immich' ? [] : folderTilesFor(there, tab)), [data, tab]);
   // The Immich tab shows while the settings say so, and is left once they no longer do.
@@ -394,7 +404,7 @@ function OpenCollection() {
   }, [choosing, searching, folder]);
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (viewing !== null || adding || moving || naming || menu || openList || listing || addingStation || addingChannels) return false;
+      if (viewing !== null || maker || adding || moving || naming || menu || openList || listing || addingStation || addingChannels) return false;
       if (choosing || searching || folder) {
         back();
         return true;
@@ -402,7 +412,7 @@ function OpenCollection() {
       return false;
     });
     return () => subscription.remove();
-  }, [back, choosing, searching, folder, viewing, adding, moving, naming, menu, openList, listing, addingStation, addingChannels]);
+  }, [back, choosing, searching, folder, viewing, maker, adding, moving, naming, menu, openList, listing, addingStation, addingChannels]);
 
   // Runs a change to the Collection, then reads it again; its failure is said.
   async function change(run: () => Promise<unknown>) {
@@ -535,6 +545,29 @@ function OpenCollection() {
       setEditing(null);
       setNote(errorText(error));
     }
+    await reload();
+  }
+
+  // The card of a file opened, to change it in the maker.
+  async function changeCard(item: CollectionItem) {
+    setNote('');
+    try {
+      const bytes = await openItem(item);
+      if (!bytes) {
+        setNote(t('This file is not on this device. It comes from your other devices while one of them has it; a backup restored without it leaves only its name.'));
+        return;
+      }
+      setMaker({ item, card: readCard(bytes) });
+    } catch (error) {
+      setNote(errorText(error));
+    }
+  }
+
+  // A card kept, new or changed: the viewer, which may show the card as it was, closes.
+  async function cardKept(item: CollectionItem) {
+    setMaker(null);
+    setViewing(null);
+    setTab(tabOf(item));
     await reload();
   }
 
@@ -720,6 +753,7 @@ function OpenCollection() {
         <Chip label={t('Music')} count={music.length} selected={tab === 'music'} onPress={() => setTab('music')} />
         <Chip label={t('Radio')} count={(there.stations ?? []).length} selected={tab === 'radio'} onPress={() => setTab('radio')} />
         <Chip label={t('TV')} count={(there.channels ?? []).length} selected={tab === 'tv'} onPress={() => setTab('tv')} />
+        <Chip label={t('Cards')} count={cards.length} selected={tab === 'cards'} onPress={() => setTab('cards')} />
         <Chip label={t('Files')} count={files.length} selected={tab === 'files'} onPress={() => setTab('files')} />
         {immichShown ? <Chip label="Immich" selected={tab === 'immich'} onPress={() => setTab('immich')} /> : null}
       </ScrollView>
@@ -832,11 +866,13 @@ function OpenCollection() {
               ? t('No videos yet. Add one with +.')
               : tab === 'music'
                 ? t('No music yet. Add some with +.')
-                : DESK
-                  ? t('No files yet. Click + to add one.')
-                  : BROWSER
-                    ? t('No files yet. Add one with +.')
-                    : t('No files yet. Tap + to add one.'),
+                : tab === 'cards'
+                  ? t('No cards yet. Add one with +.')
+                  : DESK
+                    ? t('No files yet. Click + to add one.')
+                    : BROWSER
+                      ? t('No files yet. Add one with +.')
+                      : t('No files yet. Tap + to add one.'),
           )}
           contentContainerStyle={{ paddingBottom: bottomRoom }}
           keyboardShouldPersistTaps="handled"
@@ -848,6 +884,7 @@ function OpenCollection() {
               onPress={() => open(item)}
               onLongPress={() => toggle(item.id)}
               onMenu={() => setMenu({ item })}
+              starred={there.stars?.includes(item.id) === true}
               colors={colors}
             />
           )}
@@ -892,9 +929,9 @@ function OpenCollection() {
         </View>
       ) : tab === 'immich' ? null : (
         <Pressable
-          onPress={() => (tab === 'radio' ? setAddingStation(true) : tab === 'tv' ? setAddingChannels(true) : setAdding(true))}
+          onPress={() => (tab === 'radio' ? setAddingStation(true) : tab === 'tv' ? setAddingChannels(true) : tab === 'cards' ? setMaker({ item: null, card: null }) : setAdding(true))}
           accessibilityRole="button"
-          accessibilityLabel={tab === 'radio' ? t('Add a station') : tab === 'tv' ? t('Add channels') : t('Add to the Collection')}
+          accessibilityLabel={tab === 'radio' ? t('Add a station') : tab === 'tv' ? t('Add channels') : tab === 'cards' ? t('New card') : t('Add to the Collection')}
           style={({ pressed }) => [styles.fab, { bottom: Math.max(space.lg, insets.bottom + space.sm) + (musicBar ? 72 : 0) }, pressed && { opacity: 0.85 }]}
         >
           <PlusIcon color={colors.onPrimary} size={26} />
@@ -925,6 +962,16 @@ function OpenCollection() {
           />
         ) : null}
         <AddRow icon={<FileIcon color={colors.primary} size={22} />} title={DESK ? t('From the computer’s files') : BROWSER ? t('From this device’s files') : t('From the phone’s files')} text={t('Photos and files, encrypted as they come in.')} onPress={() => void bringIn((p) => importFromFiles(place!, folder, p, { deleteOriginal: there.deleteOriginals === true, told: setNote }))} colors={colors} />
+        <AddRow
+          icon={<PassIcon color={colors.primary} size={22} />}
+          title={t('New card')}
+          text={t("A store's card from its barcode or its number, or both sides of an identity card.")}
+          onPress={() => {
+            setAdding(false);
+            setMaker({ item: null, card: null });
+          }}
+          colors={colors}
+        />
         <AddRow
           icon={<FolderIcon color={colors.primary} size={22} />}
           title={t('New folder')}
@@ -1034,6 +1081,35 @@ function OpenCollection() {
               }}
               colors={colors}
             />
+            {tabOf(menu.item) === 'cards' ? (
+              <AddRow
+                icon={
+                  <Text variant="heading" color={colors.primary}>
+                    {there.stars?.includes(menu.item.id) ? '★' : '☆'}
+                  </Text>
+                }
+                title={there.stars?.includes(menu.item.id) ? t('No longer a favourite') : t('Favourite')}
+                onPress={() => {
+                  const i = menu.item!;
+                  const on = there.stars?.includes(i.id) !== true;
+                  setMenu(null);
+                  if (place) void change(() => setStar(place, i.id, on));
+                }}
+                colors={colors}
+              />
+            ) : null}
+            {fileLook(menu.item) === 'card' ? (
+              <AddRow
+                icon={<PencilIcon color={colors.primary} size={22} />}
+                title={t('Change the card')}
+                onPress={() => {
+                  const i = menu.item!;
+                  setMenu(null);
+                  void changeCard(i);
+                }}
+                colors={colors}
+              />
+            ) : null}
             <AddRow
               icon={<FileIcon color={colors.primary} size={22} />}
               title={t('Rename')}
@@ -1070,7 +1146,12 @@ function OpenCollection() {
         onEdit={CAN_EDIT ? setEditing : undefined}
         playOptions={{ showTitle: there.showTitle === true, stopOnLock: there.stopOnLock === true, place }}
         onChanged={() => void reload()}
+        onChangeCard={(item, card) => {
+          setViewing(null);
+          setMaker({ item, card });
+        }}
       />
+      <CardMaker visible={maker !== null} place={place} folder={folder} item={maker?.item ?? null} card={maker?.card ?? null} onClose={() => setMaker(null)} onSaved={(item) => void cardKept(item)} />
       <CollectionEdit item={editing} onClose={() => setEditing(null)} onSave={saveEdited} />
       {CAN_TAKE_PHOTO ? (
         <ErevosCamera
@@ -1152,12 +1233,15 @@ function AddRow({ icon, title, text, onPress, colors }: { icon: ReactNode; title
 
 // What colours a file's icon: PDFs, passes and text warm, the others quiet.
 function lookColor(look: FileLook, colors: Colors): string {
-  return look === 'pdf' ? colors.danger : look === 'text' || look === 'pass' ? colors.primary : look === 'archive' ? colors.success : colors.textMuted;
+  return look === 'pdf' ? colors.danger : look === 'text' || look === 'pass' || look === 'card' ? colors.primary : look === 'archive' ? colors.success : colors.textMuted;
 }
 
-function FileRow({ item, on, choosing, onPress, onLongPress, onMenu, colors }: { item: CollectionItem; on: boolean; choosing: boolean; onPress: () => void; onLongPress: () => void; onMenu: () => void; colors: Colors }) {
+function FileRow({ item, on, choosing, onPress, onLongPress, onMenu, starred = false, colors }: { item: CollectionItem; on: boolean; choosing: boolean; onPress: () => void; onLongPress: () => void; onMenu: () => void; starred?: boolean; colors: Colors }) {
   const look = fileLook(item);
   const tint = lookColor(look, colors);
+  // A card shows its front's small picture when it has one, and its name without the ending.
+  const picture = look === 'card' && !!item.thumb && !on;
+  const name = look === 'card' ? item.file.name.replace(/\.erevoscard$/i, '') : item.file.name;
   return (
     <Pressable
       onPress={onPress}
@@ -1166,17 +1250,22 @@ function FileRow({ item, on, choosing, onPress, onLongPress, onMenu, colors }: {
       accessibilityState={{ selected: on }}
       style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, backgroundColor: on ? withAlpha(colors.primary, 0.14) : 'transparent' }, pressed && { opacity: 0.7 }]}
     >
-      <View style={{ width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha(tint, 0.16) }}>
-        {on ? <CheckIcon color={colors.primary} size={20} /> : playKind(item) === 'audio' ? <MusicIcon color={tint} size={22} /> : playKind(item) === 'video' ? <VideoIcon color={tint} size={22} /> : look === 'pass' ? <PassIcon color={tint} size={22} /> : <FileIcon color={tint} size={22} />}
+      <View style={{ width: 40, height: 40, borderRadius: radius.md, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha(tint, 0.16) }}>
+        {on ? <CheckIcon color={colors.primary} size={20} /> : picture ? <Thumb item={item} size={40} /> : playKind(item) === 'audio' ? <MusicIcon color={tint} size={22} /> : playKind(item) === 'video' ? <VideoIcon color={tint} size={22} /> : look === 'pass' || look === 'card' ? <PassIcon color={tint} size={22} /> : <FileIcon color={tint} size={22} />}
       </View>
       <View style={{ flex: 1 }}>
         <Text variant="bodyStrong" numberOfLines={1}>
-          {item.file.name}
+          {name}
         </Text>
         <Text variant="caption" tone="muted">
           {fileSize(item.file.size)} · {addedText(item.added)}
         </Text>
       </View>
+      {starred ? (
+        <Text color={colors.primary} accessibilityLabel={t('Favourite')}>
+          ★
+        </Text>
+      ) : null}
       {!choosing ? (
         <Pressable onPress={onMenu} accessibilityRole="button" accessibilityLabel={t('More')} hitSlop={8}>
           <MoreIcon color={colors.textMuted} size={20} />

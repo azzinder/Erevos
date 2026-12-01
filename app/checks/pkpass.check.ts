@@ -411,18 +411,26 @@ t('the screen: a pass opens as a card, Straight only after Tor did not get there
   assert.match(read('lib/backup-http.web.ts'), /export async function straightRequest\([^)]*\): Promise<HttpAnswer> \{\s*if \(throughTor\(\)\) throw new AllThroughTorError\(\);/);
 });
 
-t('the phone draws Aztec, PDF417 and Code 128 with ZXing, and nothing else', () => {
+t('the phone draws with ZXing the kinds of a pass and of a card, all but QR codes, and nothing else; and reads each of them, QR codes too, from a photo', () => {
   const kotlin = read('modules/erevos-contacts/android/src/main/java/expo/modules/erevoscontacts/Barcodes.kt');
-  assert.match(kotlin, /"aztec" -> BarcodeFormat\.AZTEC/);
-  assert.match(kotlin, /"pdf417" -> BarcodeFormat\.PDF_417/);
-  assert.match(kotlin, /"code128" -> BarcodeFormat\.CODE_128/);
-  assert.match(kotlin, /else -> throw IllegalArgumentException/);
+  const drawn = ['"aztec" to BarcodeFormat.AZTEC', '"pdf417" to BarcodeFormat.PDF_417', '"code128" to BarcodeFormat.CODE_128', '"datamatrix" to BarcodeFormat.DATA_MATRIX', '"code39" to BarcodeFormat.CODE_39', '"code93" to BarcodeFormat.CODE_93', '"codabar" to BarcodeFormat.CODABAR', '"ean13" to BarcodeFormat.EAN_13', '"ean8" to BarcodeFormat.EAN_8', '"upca" to BarcodeFormat.UPC_A', '"upce" to BarcodeFormat.UPC_E', '"itf" to BarcodeFormat.ITF'];
+  for (const kind of drawn) assert.ok(kotlin.includes(kind), kind);
+  assert.equal((kotlin.match(/" to BarcodeFormat\./g) ?? []).length, drawn.length);
+  // QR codes only by their name, for what is read.
+  assert.match(kotlin, /\+ \(BarcodeFormat\.QR_CODE to "qr"\)/);
+  assert.match(kotlin, /val kind = KINDS\[format\] \?: throw IllegalArgumentException/);
   assert.match(kotlin, /EncodeHintType\.MARGIN to 0/);
-  assert.match(read('modules/erevos-contacts/android/src/main/java/expo/modules/erevoscontacts/ErevosContactsModule.kt'), /AsyncFunction\("barcodeRows"\) \{ format: String, text: String, charset: String -> Barcodes\.rows\(format, text, charset\) \}/);
+  // What a card's photo is read for: every kind drawn, and QR codes; a Codabar as it prints, with its start and end.
+  const reader = read('modules/erevos-contacts/android/src/main/java/expo/modules/erevoscontacts/BarcodeReader.kt');
+  for (const kind of ['QR_CODE', 'AZTEC', 'PDF_417', 'DATA_MATRIX', 'CODE_128', 'CODE_39', 'CODE_93', 'CODABAR', 'EAN_13', 'EAN_8', 'UPC_A', 'UPC_E', 'ITF']) assert.ok(reader.includes(`BarcodeFormat.${kind},`), kind);
+  assert.match(reader, /DecodeHintType\.RETURN_CODABAR_START_END to true/);
+  const module = read('modules/erevos-contacts/android/src/main/java/expo/modules/erevoscontacts/ErevosContactsModule.kt');
+  assert.match(module, /AsyncFunction\("barcodeRows"\) \{ format: String, text: String, charset: String -> Barcodes\.rows\(format, text, charset\) \}/);
+  assert.match(module, /AsyncFunction\("readBarcode"\) \{ uri: String -> QrReader\.readAny\(context\(\), uri\) \}/);
   assert.match(read('modules/erevos-contacts/android/build.gradle'), /implementation 'com\.google\.zxing:core:3\.5\.3'/);
 });
 
-t('while a barcode shows, Android keeps the screen on and at full brightness, on the window it is drawn in', () => {
+t('while a barcode shows, Android keeps the screen on and at full brightness, on the window it is drawn in; not in the card maker, where nothing scans it', () => {
   const light = read('modules/erevos-collection/android/src/main/java/expo/modules/erevoscollection/PassLight.kt');
   assert.match(light, /override fun onAttachedToWindow\(\) \{\s*super\.onAttachedToWindow\(\)\s*keepScreenOn = true/);
   assert.match(light, /if \(count == 0\) bright\(root, WindowManager\.LayoutParams\.BRIGHTNESS_OVERRIDE_FULL\)/);
@@ -438,6 +446,9 @@ t('while a barcode shows, Android keeps the screen on and at full brightness, on
   assert.match(module, /View\(VideoView::class\) \{\}[\s\S]*View\(PassLight::class\) \{\}/);
   assert.match(read('modules/erevos-collection/index.ts'), /requireNativeViewManager<ViewProps>\('ErevosCollection', 'PassLight'\)/);
   const screen = read('components/collection-pass.tsx');
-  assert.match(screen, /function BarcodeView\([^)]*\) \{\s*const Light = collectionPassLight\(\);/);
+  assert.match(screen, /function BarcodeView\([^)]*light = true[^)]*\) \{\s*const Light = light \? collectionPassLight\(\) : null;/);
   assert.match(screen, /<View style=\{styles\.barcode\}>\s*\{Light \? <Light pointerEvents="none"/);
+  // A card the owner made shows its barcode so too; the maker's preview leaves the screen as it is.
+  assert.match(read('components/collection-card.tsx'), /<BarcodeView barcode=\{barcode\} width=\{[^}]+\} \/>/);
+  assert.match(read('components/card-maker.tsx'), /<BarcodeView barcode=\{barcode\} width=\{[^}]+\} light=\{false\} \/>/);
 });

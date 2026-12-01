@@ -3,12 +3,13 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import type { Collection, CollectionFolder, CollectionItem, CollectionPlaylist } from '../lock/collection-data';
+import { isCardFile } from './collection-card';
 import { isPassesFile, isPassFile } from './pkpass';
 
 // How the Collection's screen (app/collection.tsx) lays out what lock/collection-data.ts keeps:
-// what lies in a folder, the photos by month, the files, and what a search finds. Kept apart from
-// the screen so it can be checked. Also which files play (music and videos), and the list a file
-// starts playing (lib/collection-play.ts).
+// what lies in a folder, the photos by month, the files, the cards and passes, and what a search
+// finds. Kept apart from the screen so it can be checked. Also which files play (music and videos),
+// and the list a file starts playing (lib/collection-play.ts).
 
 /** A photo is shown in the grid, anything else in the list of files. */
 export const isPhoto = (item: CollectionItem) => item.file.kind === 'photo';
@@ -28,14 +29,33 @@ export function folderTiles(collection: Collection): FolderTile[] {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** The Collection's tabs that hold files: photos, videos, music, and every other file. */
-export type FileTab = 'photos' | 'videos' | 'music' | 'files';
+/** The Collection's tabs that hold files: photos, videos, music, cards (the owner's and passes), and every other file. */
+export type FileTab = 'photos' | 'videos' | 'music' | 'cards' | 'files';
 
 /** The tab a file shows in. */
 export function tabOf(item: CollectionItem): FileTab {
   if (isPhoto(item)) return 'photos';
   const kind = playKind(item);
-  return kind === 'video' ? 'videos' : kind === 'audio' ? 'music' : 'files';
+  if (kind) return kind === 'video' ? 'videos' : 'music';
+  const look = fileLook(item);
+  return look === 'card' || look === 'pass' ? 'cards' : 'files';
+}
+
+/**
+ * Cards and passes in the order Cards shows them: the favourites first, the latest made one first;
+ * then the most opened here, the last opened first among as many; then the newest.
+ */
+export function cardOrder(items: CollectionItem[], collection: Pick<Collection, 'stars' | 'uses'>): CollectionItem[] {
+  const star = new Map((collection.stars ?? []).map((id, i) => [id, i]));
+  const use = new Map((collection.uses ?? []).map((u) => [u.id, u]));
+  return [...items].sort((a, b) => {
+    const sa = star.get(a.id);
+    const sb = star.get(b.id);
+    if (sa !== undefined || sb !== undefined) return (sa ?? Infinity) - (sb ?? Infinity);
+    const ua = use.get(a.id);
+    const ub = use.get(b.id);
+    return (ub?.n ?? 0) - (ua?.n ?? 0) || (ub?.at ?? 0) - (ua?.at ?? 0) || b.added - a.added || (a.id < b.id ? 1 : -1);
+  });
 }
 
 /**
@@ -98,8 +118,8 @@ export function search(items: CollectionItem[], query: string): CollectionItem[]
   });
 }
 
-/** What kind of file it is, for its icon in the list, and how it opens: a pass (.pkpass, .pkpasses) as a card (components/collection-pass.tsx). */
-export type FileLook = 'photo' | 'pdf' | 'pass' | 'text' | 'archive' | 'other';
+/** What kind of file it is, for its icon in the list, and how it opens: a pass (.pkpass, .pkpasses) as Apple Wallet shows one (components/collection-pass.tsx), a card the owner made (.erevoscard) as a card (components/collection-card.tsx). */
+export type FileLook = 'photo' | 'pdf' | 'pass' | 'card' | 'text' | 'archive' | 'other';
 
 const ARCHIVES = new Set(['zip', 'rar', '7z', 'tar', 'gz', 'tgz', 'bz2', 'xz']);
 
@@ -115,6 +135,8 @@ export function fileLook(item: CollectionItem): FileLook {
   if (mime === 'application/pdf' || ending === 'pdf') return 'pdf';
   // A pass is a zip too: it shows as a pass, before the archives.
   if (isPassFile(name, mime) || isPassesFile(name, mime)) return 'pass';
+  // A card is JSON: it shows as a card, before the text.
+  if (isCardFile(name, mime)) return 'card';
   if (ARCHIVES.has(ending) || /zip|compressed|x-tar|x-7z|x-rar/.test(mime)) return 'archive';
   if (isText(item)) return 'text';
   return 'other';

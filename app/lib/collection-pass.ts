@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { addToCollection, deleteItems, renameItem, type CollectionItem, type CollectionPlace } from '../lock/collection-data';
+import { addToCollection, carryMarks, deleteItems, renameItem, type CollectionItem, type CollectionPlace } from '../lock/collection-data';
 import { passBarcodeRows } from '../modules/erevos-contacts';
 import { bytesSource } from './attachments';
 import { cloudRequest, straightRequest } from './backup-http';
+import { LINE_FORMATS, type Barcode } from './collection-card';
 import { t } from './i18n';
 import { HttpTooLargeError } from './net-http';
 import { barcodeBytes, MOST_PASS, PASS_MIME, PassError, passUpdateRequest, readPass, sameCard, type Pass, type PassBarcode } from './pkpass';
@@ -33,11 +34,12 @@ export class PassTorError extends Error {
 export const passStraightAllowed = (): boolean => !throughTor();
 
 /**
- * A barcode's picture, a PNG, about `pixels` wide: a QR code drawn here (lib/qr.ts), an Aztec, a
- * PDF417 or a Code 128 by the phone (modules/erevos-contacts, Barcodes.kt). Null where this device
- * cannot draw it: those three on a computer or in a browser.
+ * A barcode's picture, a PNG, about `pixels` wide: a pass's (lib/pkpass.ts) or a card's
+ * (lib/collection-card.ts). A QR code drawn here (lib/qr.ts), any other kind by the phone (modules/erevos-contacts,
+ * Barcodes.kt). Null where this device cannot draw it: those others on a computer or in a browser,
+ * and in a build from before cards, the kinds a pass has not.
  */
-export async function barcodePicture(barcode: PassBarcode, pixels: number): Promise<{ png: Uint8Array; width: number; height: number } | null> {
+export async function barcodePicture(barcode: PassBarcode | Barcode, pixels: number): Promise<{ png: Uint8Array; width: number; height: number } | null> {
   if (barcode.format === 'qr') {
     const { size, dark } = qrMatrix(barcodeBytes(barcode));
     const cell = Math.max(2, Math.floor(pixels / (size + 8)));
@@ -52,11 +54,12 @@ export async function barcodePicture(barcode: PassBarcode, pixels: number): Prom
   rows.forEach((r, y) => {
     for (let x = 0; x < cols; x++) dark[y * cols + x] = r.charCodeAt(x) === 49 ? 1 : 0;
   });
-  // Quiet zones as scanners want them: ten modules each side of a Code 128, two around the others.
-  const line = barcode.format === 'code128';
+  // Quiet zones as scanners want them: ten modules each side of a row of bars (a Code 128, an
+  // EAN-13…), two around the others.
+  const line = LINE_FORMATS.has(barcode.format);
   const quiet = line ? 10 : 2;
-  const cell = Math.max(barcode.format === 'aztec' ? 2 : 1, Math.floor(pixels / (cols + quiet * 2)));
-  // A Code 128 is one row of bars, drawn about a quarter as tall as it is wide.
+  const cell = Math.max(barcode.format === 'aztec' || barcode.format === 'datamatrix' ? 2 : 1, Math.floor(pixels / (cols + quiet * 2)));
+  // A row of bars is drawn about a quarter as tall as it is wide.
   const tall = line && rows.length === 1 ? Math.max(cell * 30, Math.round((cols + quiet * 2) * cell * 0.25)) : cell;
   return bitsPng(cols, rows.length, dark, cell, tall, quiet, line ? 0 : 2);
 }
@@ -104,9 +107,10 @@ export async function fetchPassUpdate(pass: Pass, kept: Uint8Array, straight: bo
   return { kind: 'new', bytes, pass: next };
 }
 
-/** Keeps a pass's newest version in the place of `old`: next to it, then `old` deleted, the name as it was. */
+/** Keeps a pass's newest version in the place of `old`: next to it, a favourite and used as it was, then `old` deleted, the name as it was. */
 export async function keepPassUpdate(place: CollectionPlace, old: CollectionItem, bytes: Uint8Array): Promise<CollectionItem> {
   const made = await addToCollection(place, bytesSource(bytes), { name: old.file.name, mime: PASS_MIME, kind: 'file' }, { folder: old.folder });
+  await carryMarks(place, old.id, made.id);
   await deleteItems(place, [old.id]);
   if (made.file.name === old.file.name) return made;
   await renameItem(place, made.id, old.file.name);

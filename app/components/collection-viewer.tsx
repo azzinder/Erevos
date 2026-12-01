@@ -11,16 +11,18 @@ import { MOST_IN_MEMORY, onCollectionMemoryDropped, openItemUri, releaseMemoryUr
 import { CAN_OPEN_WITH } from '../lib/collection-out';
 import { itemPlace } from '../lib/collection-export';
 import { CAN_PLAY, playItems, playingFile, usePlayer } from '../lib/collection-play';
-import { fileLook, isText, MOST_TEXT, playKind, playListOf } from '../lib/collection-view';
+import { fileLook, isText, MOST_TEXT, playKind, playListOf, tabOf } from '../lib/collection-view';
+import { type Card } from '../lib/collection-card';
 import { utf8Decode } from '../lib/crypto';
 import { locale, t } from '../lib/i18n';
 import { SHELL } from '../lib/shell';
-import { fillItemHere, itemsWhole, openItem, type CollectionItem, type CollectionPlace } from '../lock/collection-data';
+import { fillItemHere, itemsWhole, noteUse, openItem, type CollectionItem, type CollectionPlace } from '../lock/collection-data';
 import { device } from '../modules/erevos-device';
 import { space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
 import { ZoomPhoto } from './attachment';
 import { FetchNote, useFetching, type Fetching } from './collection-fetch';
+import { CollectionCard } from './collection-card';
 import { CollectionPass } from './collection-pass';
 import { CollectionPdf } from './collection-pdf';
 import { NowPlayingScreen } from './collection-now-playing';
@@ -67,6 +69,8 @@ type Props = {
   playOptions: { showTitle: boolean; stopOnLock: boolean; place: CollectionPlace | null };
   /** A file shown was changed in its place (a pass updated): the list is to be read again. */
   onChanged?: () => void;
+  /** The owner asked to change a card shown (components/collection-card.tsx): the screen opens the card maker for it. */
+  onChangeCard?: (item: CollectionItem, card: Card) => void;
 };
 
 /** The day and time a file came, as the phone writes them. */
@@ -81,7 +85,7 @@ const WEB = Platform.OS === 'web';
 // How long each photo shows in a slideshow.
 export const SLIDE_MS = 4000;
 
-export function CollectionViewer({ items, start, canSend, onClose, onSend, onSave, onDelete, onOpenWith, onEdit, playOptions, onChanged }: Props) {
+export function CollectionViewer({ items, start, canSend, onClose, onSend, onSave, onDelete, onOpenWith, onEdit, playOptions, onChanged, onChangeCard }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -123,6 +127,12 @@ export function CollectionViewer({ items, start, canSend, onClose, onSend, onSav
     if (shown && items.length === 0) onClose();
   }, [shown, items.length]);
   const photo = item?.file.kind === 'photo';
+  // A card or a pass shown counts as one use, once for each showing: the Cards tab lists the most used first.
+  const usedId = shown && item && tabOf(item) === 'cards' ? item.id : null;
+  const usedPlace = playOptions.place;
+  useEffect(() => {
+    if (usedId && usedPlace) void noteUse(usedPlace, usedId).catch(() => undefined);
+  }, [usedId, usedPlace]);
   // A photo shown turns with the phone, its auto-rotate on or off; the rest of Erevos follows the setting.
   useEffect(() => {
     if (!shown || !photo) return;
@@ -259,6 +269,7 @@ export function CollectionViewer({ items, start, canSend, onClose, onSend, onSav
               onOpenWith={() => void openWith(item)}
               onPlay={() => void play(item)}
               onShowPlayer={() => setNowPlaying(true)}
+              onChangeCard={onChangeCard}
               onPassUpdated={(made) => {
                 setSwapped(made);
                 onChanged?.();
@@ -428,9 +439,9 @@ function PhotoPage({ item, width, near, onTap, onSwipe, onOpenWith }: { item: Co
   );
 }
 
-// A file that is not a photo: its text if it is text, its pages if a PDF, the card if a pass, the
-// player if it plays, else what it is, to open with another app (on a computer, to save first to
-// open it elsewhere).
+// A file that is not a photo: its text if it is text, its pages if a PDF, the card if a pass or a
+// card the owner made, the player if it plays, else what it is, to open with another app (on a
+// computer, to save first to open it elsewhere).
 function FilePage({
   item,
   place,
@@ -440,6 +451,7 @@ function FilePage({
   onPlay,
   onShowPlayer,
   onPassUpdated,
+  onChangeCard,
   note,
   fetching,
 }: {
@@ -454,6 +466,8 @@ function FilePage({
   onShowPlayer: () => void;
   /** A pass's newest version was kept in its place: the file it now is. */
   onPassUpdated: (made: CollectionItem) => void;
+  /** The owner asked to change a card shown. */
+  onChangeCard?: (item: CollectionItem, card: Card) => void;
   note: string;
   /** The fetch before it plays or opens with another app. */
   fetching: Fetching;
@@ -490,6 +504,9 @@ function FilePage({
   if (look === 'pdf') return <CollectionPdf item={item} width={width} top={pad.paddingTop} bottom={pad.paddingBottom} ink={ink} muted={muted} onOpenWith={onOpenWith} fetching={fetching} />;
   if (look === 'pass') {
     return <CollectionPass item={item} place={place} width={width} top={pad.paddingTop} bottom={pad.paddingBottom} ink={ink} muted={muted} onUpdated={onPassUpdated} onOpenWith={onOpenWith} fetching={fetching} />;
+  }
+  if (look === 'card') {
+    return <CollectionCard item={item} place={place} width={width} top={pad.paddingTop} bottom={pad.paddingBottom} ink={ink} muted={muted} onChange={(one, card) => onChangeCard?.(one, card)} onOpenWith={onOpenWith} fetching={fetching} />;
   }
   // The music playing now is this file: its controls.
   const playingThis = !!player?.active && !player.video && playingFile(player.index)?.id === item.id;

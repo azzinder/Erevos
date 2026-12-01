@@ -6,7 +6,7 @@ import { requireOptionalNativeModule, type EventSubscription } from 'expo-module
 
 // The phone's contacts, for Android: reading and changing Android's own contacts (ContactsContract),
 // so they stay where every other app finds them, their groups, photos and ringtones, the SIM's
-// contacts, birthday reminders, and reading a QR code from a photo. Other
+// contacts, birthday reminders, and reading a QR code, or a card's barcode, from a photo. Other
 // apps' requests to add, change, show or pick a contact come here too (the module's manifest).
 // On other platforms, and in an app built before this module, there are none: contactsReady() is false.
 
@@ -101,6 +101,7 @@ type NativeContacts = {
   readQr(uri: string): Promise<string | null>;
   readQrBytes(uri: string): Promise<string | null>;
   barcodeRows?(format: string, text: string, charset: string): Promise<string[]>;
+  readBarcode?(uri: string): Promise<string[] | null>;
   addListener<Name extends keyof ContactsEvents>(name: Name, listener: ContactsEvents[Name]): EventSubscription;
 };
 
@@ -223,12 +224,31 @@ export function readQrCodeBytes(uri: string): Promise<string | null> {
   return native ? native.readQrBytes(uri) : none();
 }
 
+/** The kinds of barcode ZXing draws here (Barcodes.kt), by the names Erevos gives them (lib/collection-card.ts): all but QR codes, which Erevos draws itself (lib/qr.ts). */
+export type DrawnBarcode = 'aztec' | 'pdf417' | 'code128' | 'datamatrix' | 'code39' | 'code93' | 'codabar' | 'ean13' | 'ean8' | 'upca' | 'upce' | 'itf';
+
 /**
- * A pass's Aztec, PDF417 or Code 128 barcode, drawn by ZXing (Barcodes.kt): its rows of modules,
- * "1" for a dark one; null in a build without it (a computer, a browser).
+ * A pass's Aztec, PDF417 or Code 128 barcode, or a card's of any of the kinds a card prints, drawn
+ * by ZXing (Barcodes.kt): its rows of modules, "1" for a dark one, one row for the kinds of bars;
+ * null in a build without it (a computer, a browser). Rejects text the kind cannot hold (an EAN-13
+ * whose check digit is wrong). A build from before cards draws only the pass's three kinds.
  */
-export function passBarcodeRows(format: 'aztec' | 'pdf417' | 'code128', text: string, charset: 'latin1' | 'utf8'): Promise<string[]> | null {
+export function passBarcodeRows(format: DrawnBarcode, text: string, charset: 'latin1' | 'utf8'): Promise<string[]> | null {
   return native?.barcodeRows ? native.barcodeRows(format, text, charset) : null;
+}
+
+/** Whether this build reads every kind of barcode from a photo (readBarcode), not only QR codes. */
+export const readsBarcodes = (): boolean => !!native?.readBarcode;
+
+/**
+ * The barcode in a photo of a card (a file:// or content:// address), read by ZXing on the phone
+ * (BarcodeReader.kt): its kind, as Erevos names it ('qr' or a DrawnBarcode), and its text; null
+ * when it has none, or in a build that reads only QR codes (readsBarcodes).
+ */
+export async function readBarcode(uri: string): Promise<{ format: string; text: string } | null> {
+  if (!native?.readBarcode) return null;
+  const found = await native.readBarcode(uri);
+  return found && found.length === 2 ? { format: found[0], text: found[1] } : null;
 }
 
 export function onContactsEvent<Name extends keyof ContactsEvents>(name: Name, listener: ContactsEvents[Name]): EventSubscription | null {

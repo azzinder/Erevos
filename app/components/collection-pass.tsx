@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, PixelRatio, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { type Barcode } from '../lib/collection-card';
 import { CAN_OPEN_WITH } from '../lib/collection-out';
 import { barcodePicture, fetchPassUpdate, keepEachPass, keepPassUpdate, passStraightAllowed, PassTorError } from '../lib/collection-pass';
 import { toBase64 } from '../lib/crypto';
@@ -336,9 +337,11 @@ function FieldView({ field, ink, label, big = false, align }: { field: PassField
 
 // The barcode, large, dark on white as scanners want it, whatever the pass's colours; where this
 // device cannot draw it, its text. While it shows, Android keeps the screen on and as bright as it
-// goes (PassLight.kt), and back as the phone sets once the pass closes.
-function BarcodeView({ barcode, width }: { barcode: PassBarcode; width: number }) {
-  const Light = collectionPassLight();
+// goes (PassLight.kt), and back as the phone sets once the pass closes. A card the owner made
+// (components/collection-card.tsx) shows its barcode the same way; the card maker's preview
+// (components/card-maker.tsx) leaves the screen as it is (`light` false), as it is not scanned.
+export function BarcodeView({ barcode, width, light = true }: { barcode: PassBarcode | Barcode; width: number; light?: boolean }) {
+  const Light = light ? collectionPassLight() : null;
   const ratio = PixelRatio.get();
   const [picture, setPicture] = useState<{ uri: string; w: number; h: number } | 'none' | null>(null);
   useEffect(() => {

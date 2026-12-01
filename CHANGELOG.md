@@ -132,7 +132,7 @@ The sixth release candidate of Erevos Lite: Erevos 3.0.0-rc.6 for Erevos's own c
   are left out, wherever the others go. Contacts imported before stay where they went: **Keep only in Erevos** on one
   moves it in.
 - **Boarding passes and tickets in the Collection** (#95): a .pkpass file, as airlines, venues and shops send them for
-  Apple Wallet, now opens in the Collection's **Files** as a card, in its own colours, with its barcode large on white
+  Apple Wallet, now opens in the Collection's **Cards** as a card, in its own colours, with its barcode large on white
   to be scanned (a QR code everywhere; Aztec, PDF417 and Code 128 on Android, elsewhere as their text) and its
   **Details** below; one expired, or voided by its issuer, says so. A .pkpasses file shows the passes it holds, and can
   keep each as its own file. **Update the pass** asks the pass's issuer for its newest version, such as a new gate or
@@ -141,6 +141,19 @@ The sixth release candidate of Erevos Lite: Erevos 3.0.0-rc.6 for Erevos's own c
   without Tor, and the screen says first that the issuer's server then sees your IP address; while the space sends
   everything through Tor there is no **Straight**. On Android the screen stays on and at full brightness while a pass's
   barcode shows, for the scanner. Until now Erevos could only open such a file with another app.
+- **Cards in the Collection** (#97): a new **Cards** tab, between **TV** and **Files**, holds the cards you make and the
+  passes, which open from there now. **New card**, from the **+** in **Cards** or in the Collection's **+**, makes one:
+  a name, then **Take a photo of the barcode** or **From a photo**, read on the phone, or the number typed. The kind of
+  barcode is found by itself (an EAN-13, EAN-8 or UPC-A when the digits and their check digit say so, else Code 128), or
+  chosen; **No barcode** for a card with a number only. On Android every kind cards print is read and drawn: EAN-13,
+  EAN-8, UPC-A, UPC-E, Code 128, Code 39, Code 93, Codabar, ITF, QR, Data Matrix, Aztec and PDF417. A card can hold
+  photos of its **Front side** and **Back side** too, both sides as one card, for an identity card, a driving licence or
+  a health card; a barcode on such a photo is read as well. Opening a card shows its barcode large on white with its
+  number under it, the screen on and at full brightness while it shows, as for a pass, then its photos; **Change the
+  card** changes it. In **Cards** the favourites come first (**Favourite** in the menu of a card or a pass), then those
+  opened most on this phone, then the newest. A card is encrypted like every file of the Collection, and goes into
+  backups and to linked devices as they do. On a computer and in a browser only QR codes are read and drawn; other
+  barcodes show their number there.
 
 ### Under the hood
 
@@ -173,6 +186,13 @@ The sixth release candidate of Erevos Lite: Erevos 3.0.0-rc.6 for Erevos's own c
   photos with); QR codes by Erevos's own encoder, everywhere. While a barcode shows, the screen is kept on and at full
   brightness on the window the Collection's viewer draws it in (`PassLight.kt`), as the window under the viewer,
   covered, would not count; once the barcode is gone, the phone's own setting holds again.
+- A card is one JSON file of the Collection (`lib/collection-card.ts`, `.erevoscard`), its photos JPEGs at most 1600
+  points on their longer side, drawn anew so they hold nothing of where and when they were taken; read at most 8 MB,
+  each photo 3 MB, and refused should it say a newer version. Every kind of barcode is read from a photo by ZXing's
+  `MultiFormatReader` (`BarcodeReader.kt`) as QR codes were, also with the photo turned a quarter, a Codabar with its
+  start and end letters, and drawn by ZXing's writers (`Barcodes.kt`), a Data Matrix square; an EAN's or a UPC's check
+  digit is checked before it is kept. The favourites (`stars`) are kept in the Collection's catalogue, encrypted with
+  it; how often each card was opened (`uses`) too, this device's own, as where a film was left.
 
 ## 3.2.0-rc.5 (2026-11-28)
 

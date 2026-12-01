@@ -105,6 +105,10 @@ export type Collection = {
   devices?: boolean;
   /** Where a long file (a video, or music of 10 minutes or more) was left, to start there again (lib/collection-play.ts): this device's own. */
   positions?: CollectionPosition[];
+  /** The cards and passes the owner made favourites, by id, the latest first: they come first under Cards (lib/collection-view.ts cardOrder). */
+  stars?: string[];
+  /** How often each card and pass was opened here, and when last, so the most used come next under Cards: this device's own, as `positions` are. */
+  uses?: CollectionUse[];
   /** Lists of music and videos to play in an order the owner chose (app/collection.tsx). */
   playlists?: CollectionPlaylist[];
   /** Internet radio stations, by their https link (lib/collection-radio.ts). */
@@ -146,6 +150,9 @@ export type CollectionStation = { id: string; name: string; url: string; mime: s
 /** Where file `id` was left, `ms` from its start, and when. */
 export type CollectionPosition = { id: string; ms: number; at: number };
 
+/** How many times file `id`, a card or a pass, was opened here, and when last. */
+export type CollectionUse = { id: string; n: number; at: number };
+
 /**
  * A playlist: its own id that never changes, its name, the ids of its files in the order they play
  * (a file may be in it once), and when it last changed; deleted, it leaves a mark in `gone`, as a
@@ -179,6 +186,9 @@ export const MAX_DROP = 5000;
 export const MAX_FOLDER_NAME = 60;
 /** How many files' places are remembered, the newest. */
 export const MAX_POSITIONS = 500;
+/** The most favourites, and uses, kept: far more cards than anyone carries. */
+export const MAX_STARS = 500;
+export const MAX_USES = 500;
 /** How many files a playlist holds at most, and how many playlists a place has. */
 export const MAX_PLAYLIST_ITEMS = 2000;
 export const MAX_PLAYLISTS = 200;
@@ -307,6 +317,13 @@ function checked(value: unknown): Collection {
     if (typeof x?.id !== 'string' || !itemIds.has(x.id) || !isTime(x.ms) || x.ms === 0 || !isTime(x.at) || positions.some((q) => q.id === x.id)) continue;
     positions.push({ id: x.id, ms: x.ms, at: x.at });
   }
+  const stars = Array.isArray(v?.stars) ? [...new Set(v.stars.filter((id): id is string => typeof id === 'string' && itemIds.has(id)))].slice(0, MAX_STARS) : [];
+  const uses: CollectionUse[] = [];
+  for (const u of Array.isArray(v?.uses) ? v.uses : []) {
+    const x = u as Partial<CollectionUse> | null;
+    if (typeof x?.id !== 'string' || !itemIds.has(x.id) || !isTime(x.n) || x.n === 0 || !isTime(x.at) || uses.some((q) => q.id === x.id)) continue;
+    uses.push({ id: x.id, n: x.n, at: x.at });
+  }
   return {
     items,
     folders,
@@ -317,6 +334,8 @@ function checked(value: unknown): Collection {
     ...(immich ? { immich } : {}),
     ...(galleryWaiting.length > 0 ? { galleryWaiting } : {}),
     ...(positions.length > 0 ? { positions: positions.slice(-MAX_POSITIONS) } : {}),
+    ...(stars.length > 0 ? { stars } : {}),
+    ...(uses.length > 0 ? { uses: uses.slice(-MAX_USES) } : {}),
     ...(playlists.length > 0 ? { playlists } : {}),
     ...(stations.length > 0 ? { stations } : {}),
     ...(channels.length > 0 ? { channels } : {}),
@@ -589,7 +608,17 @@ export async function deleteItems(place: CollectionPlace, ids: string[], now = D
     const items = c.items.filter((i) => !going.has(i.id));
     const positions = c.positions?.filter((p) => !going.has(p.id));
     const playlists = c.playlists?.map((l) => (l.items.some((id) => going.has(id)) ? { ...l, items: l.items.filter((id) => !going.has(id)), at: now } : l));
-    const next = { ...c, items, gone: marked(c.gone, out.map((i) => i.id), now), ...(positions ? { positions } : {}), ...(playlists ? { playlists } : {}) };
+    const stars = c.stars?.filter((id) => !going.has(id));
+    const uses = c.uses?.filter((u) => !going.has(u.id));
+    const next = {
+      ...c,
+      items,
+      gone: marked(c.gone, out.map((i) => i.id), now),
+      ...(positions ? { positions } : {}),
+      ...(playlists ? { playlists } : {}),
+      ...(stars ? { stars } : {}),
+      ...(uses ? { uses } : {}),
+    };
     return { next: droppedOnServer(next, out), result: out };
   });
   for (const item of removed) {
@@ -968,6 +997,47 @@ export function keepPositions(place: CollectionPlace, left: { id: string; ms: nu
 
 /** Where file `id` was left, ms, or 0. */
 export const positionOf = (collection: Pick<Collection, 'positions'>, id: string): number => collection.positions?.find((p) => p.id === id)?.ms ?? 0;
+
+/** Makes a card or a pass a favourite, first under Cards, or no longer one. */
+export function setStar(place: CollectionPlace, id: string, on: boolean): Promise<void> {
+  return change(place, async (c) => {
+    const was = c.stars ?? [];
+    if (was.includes(id) === on || (on && !c.items.some((i) => i.id === id))) return { next: null, result: undefined };
+    const stars = on ? [id, ...was].slice(0, MAX_STARS) : was.filter((s) => s !== id);
+    const { stars: _was, ...rest } = c;
+    return { next: stars.length > 0 ? { ...rest, stars } : rest, result: undefined };
+  });
+}
+
+/**
+ * Counts that a card or a pass was opened here, so the most used come first under Cards: sealed
+ * with the place, and no change to tell of (as where a film was left, keepPositions: how often one
+ * device shows a card is its own, and the list does not move under the owner's finger).
+ */
+export function noteUse(place: CollectionPlace, id: string, now = Date.now()): Promise<void> {
+  return change(
+    place,
+    async (c) => {
+      if (!c.items.some((i) => i.id === id)) return { next: null, result: undefined };
+      const was = c.uses?.find((u) => u.id === id);
+      const uses = [...(c.uses ?? []).filter((u) => u.id !== id), { id, n: Math.min((was?.n ?? 0) + 1, 1_000_000), at: now }];
+      return { next: { ...c, uses: uses.slice(-MAX_USES) }, result: undefined };
+    },
+    true,
+  );
+}
+
+/** A file that took the place of another (a pass updated, a card changed) is a favourite, and used, as that one was. */
+export function carryMarks(place: CollectionPlace, from: string, to: string): Promise<void> {
+  return change(place, async (c) => {
+    const star = c.stars?.includes(from) === true;
+    const use = c.uses?.find((u) => u.id === from);
+    if (!star && !use) return { next: null, result: undefined };
+    const stars = star ? [...new Set((c.stars ?? []).map((s) => (s === from ? to : s)))] : c.stars;
+    const uses = use ? [...(c.uses ?? []).filter((u) => u.id !== from && u.id !== to), { ...use, id: to }] : c.uses;
+    return { next: { ...c, ...(stars ? { stars } : {}), ...(uses ? { uses } : {}) }, result: undefined };
+  });
+}
 
 /**
  * Keeps when the place's copies on its server were last whole, and the mark of the chunks they

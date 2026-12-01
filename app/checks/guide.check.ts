@@ -158,10 +158,11 @@ test("the plain Erevos's guide leaves out what only Erevos+ has, the same in eve
       liteEn.map((s) => ({ id: s.id, blocks: s.blocks.map(shape) })),
       lang,
     );
-    // Matrix is also a style (Appearance), the About credits name the libraries, and Updates tells the editions apart.
+    // Matrix is also a style (Appearance) and a barcode (Data Matrix, in Cards), the About credits name the libraries, and
+    // Updates tells the editions apart.
     const said = lite
       .filter((s) => !['about', 'appearance', 'updates'].includes(s.id))
-      .flatMap((s) => s.blocks.flatMap(blockTexts).filter((t) => /Matrix|XMPP/.test(t)).map((t) => `${lang} ${s.id}: ${t.slice(0, 120)}`));
+      .flatMap((s) => s.blocks.flatMap(blockTexts).filter((t) => /(?<!Data )Matrix|XMPP/.test(t)).map((t) => `${lang} ${s.id}: ${t.slice(0, 120)}`));
     assert.deepEqual(said, [], lang);
     for (const edition of ['plus', 'erevos', 'lite'] as const) {
       const left = guideFor(lang, edition).flatMap((s) => s.blocks.flatMap(blockTexts)).filter((t) => /\{[+-]|\[\+\]/.test(t));

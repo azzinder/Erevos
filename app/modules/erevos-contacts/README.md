@@ -25,6 +25,10 @@ Expo native module for the phone's contacts. Android only. Built into the Androi
   `ringtoneName()` is a ringtone's title.
 - **QR codes.** `readQr()` reads the QR code in a photo (a file:// or content:// address) with ZXing's core (the one
   dependency), at most 1600 points wide, as UTF-8 when the code does not say; nothing leaves the phone.
+- **Barcodes of cards.** `readBarcode()` reads the barcode in a photo of a card the same way, any kind a card prints
+  (QR, Aztec, PDF417, Data Matrix, Code 128, Code 39, Code 93, Codabar, EAN-13, EAN-8, UPC-A, UPC-E, ITF), the photo
+  turned a quarter too, and gives its kind and text (BarcodeReader.kt). `barcodeRows()` draws any of them but QR codes,
+  which Erevos draws itself, as rows of modules (Barcodes.kt), for passes and cards in the Collection.
 - **Merging.** The fields are merged in JS and saved into the contact kept; `takeOver()` then gives it the others'
   photo and ringtone when it has none, their star and their groups (in its own accounts), and deletes the others.
 - **Birthday reminders.** `setBirthdays()` turns them on or off (off at first). An alarm (not exact) goes off each
