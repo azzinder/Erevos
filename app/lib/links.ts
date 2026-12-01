@@ -20,20 +20,44 @@ const TRAILING = new Set([...".,;:!?'’”»"]);
 
 export type TextPart = { text: string; url?: string };
 
-/** The words, in order, each web address apart with where it opens. */
+/**
+ * The words, in order, each web address apart with where it opens. A link holds no space, so each
+ * run of the words with none is looked at alone (`linksInRun`), which finds the same links as the
+ * whole text would.
+ */
 export function splitLinks(text: string): TextPart[] {
   const parts: TextPart[] = [];
   let last = 0;
-  for (const match of text.matchAll(LINK)) {
-    const link = trimEnd(match[0]);
-    const at = match.index ?? 0;
-    if (link.length <= 4) continue;
-    if (at > last) parts.push({ text: text.slice(last, at) });
-    parts.push({ text: link, url: /^https?:\/\//i.test(link) ? link : `https://${link}` });
-    last = at + link.length;
+  for (const run of text.matchAll(/\S+/g)) {
+    const start = run.index ?? 0;
+    for (const { link, at } of linksInRun(run[0])) {
+      const from = start + at;
+      if (from > last) parts.push({ text: text.slice(last, from) });
+      parts.push({ text: link, url: /^https?:\/\//i.test(link) ? link : `https://${link}` });
+      last = from + link.length;
+    }
   }
   if (last < text.length) parts.push({ text: text.slice(last) });
   return parts;
+}
+
+/**
+ * The links in one run of words with no space in it, each with where it starts there. None in a
+ * run LINK cannot go through: Android's JavaScript (Hermes) stops a regex that has to keep too many
+ * places to go back to ("Maximum regex stack depth reached"), and a chat holding such a message
+ * then closed Erevos each time it opened; the run stays words.
+ */
+function linksInRun(run: string): { link: string; at: number }[] {
+  const found: { link: string; at: number }[] = [];
+  try {
+    for (const match of run.matchAll(LINK)) {
+      const link = trimEnd(match[0]);
+      if (link.length > 4) found.push({ link, at: match.index ?? 0 });
+    }
+  } catch {
+    return [];
+  }
+  return found;
 }
 
 /**

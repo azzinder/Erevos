@@ -335,3 +335,26 @@ test('a bare web name with a known ending is a link too, as Telegram and Signal 
   assert.deepEqual(urls('photo.jpg and notes.txt, v1.2'), []);
   assert.deepEqual(urls('https://example.org/a.com'), ['https://example.org/a.com']);
 });
+
+test('each run of words with no space is looked at alone, and one the regex cannot go through stays words', () => {
+  // The same parts as when the whole text was looked at once: spaces of every kind, lines, brackets.
+  assert.deepEqual(splitLinks('a https://a.org/x,\tb\n(www.b.org) c.example.com/p?q=1.  '), [
+    { text: 'a ' },
+    { text: 'https://a.org/x', url: 'https://a.org/x' },
+    { text: ',\tb\n(' },
+    { text: 'www.b.org', url: 'https://www.b.org' },
+    { text: ') ' },
+    { text: 'c.example.com/p?q=1', url: 'https://c.example.com/p?q=1' },
+    { text: '.  ' },
+  ]);
+  assert.deepEqual(urls('me@mail.org photo.jpg t.me/name'), ['https://t.me/name']);
+  // A long run with no space in it among other words: the words and links around it are kept.
+  const run = `${'a.'.repeat(30000)}x`;
+  const parts = splitLinks(`see https://a.org ${run} and www.b.org`);
+  assert.equal(parts.map((part) => part.text).join(''), `see https://a.org ${run} and www.b.org`);
+  assert.deepEqual(urls(`see https://a.org ${run} and www.b.org`), ['https://a.org', 'https://www.b.org']);
+  // Hermes's "Maximum regex stack depth reached" is caught for the run it came from only.
+  const source = readFileSync(join(import.meta.dirname, '../lib/links.ts'), 'utf8');
+  assert.match(source, /for \(const run of text\.matchAll\(\/\\S\+\/g\)\) \{/);
+  assert.match(source, /try \{\s*for \(const match of run\.matchAll\(LINK\)\) \{[\s\S]*?\} catch \{\s*return \[\];\s*\}/);
+});
