@@ -3,11 +3,12 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { History } from '../lock/history';
+import { currentSpace } from '../lock/keys';
 import { placeQueues } from '../lock/queues-data';
 import { hiddenHolder } from '../lock/sealed-file';
-import { E2E } from './e2e';
+import { E2E, type Voice } from './e2e';
 import { sweepPieces, type PiecePlace } from './nostr-pieces';
-import type { SpaceChats } from './space-chats';
+import { spaceChatsNow, type SpaceChats } from './space-chats';
 import { VoiceAssembler } from './voice';
 import { placeSeenKey, shownAt } from './last-seen';
 import { loadHiddenData, updateHiddenData } from '../lock/space-data';
@@ -44,7 +45,8 @@ export function placeChats(space: number, pocket: number, key: Uint8Array): Prom
   if (was && sameKey(was.key, key)) return was.chats;
   const chats = (async () => {
     const history = await History.open(hiddenHolder(pocket), space, key);
-    const e2e = await E2E.open(hiddenHolder(pocket), space, key);
+    // A chat moved here from the space speaks as the space's account, while its chats are open (lib/e2e.ts Voice).
+    const e2e = await E2E.open(hiddenHolder(pocket), space, key, () => spaceVoice(space));
     // When their queue was made, as the place says it, before anything is sealed.
     const kept = await placeQueues(space, pocket, key).load();
     if (kept.moved > 0) e2e.setQueueAge(kept.moved, kept.now?.queue.senderHex);
@@ -73,6 +75,18 @@ export function placeChats(space: number, pocket: number, key: Uint8Array): Prom
     },
   );
   return chats;
+}
+
+// The account of the open space, as its hidden chats speak for a chat moved into them from it
+// (lib/e2e.ts E2E.voice): only once its chats are open, never opened for them, so hidden chats never
+// wait on the space's. Null while they are not, or for a place of a space that is not the one open.
+function spaceVoice(space: number): Voice | null {
+  try {
+    if (currentSpace().space !== space) return null;
+  } catch {
+    return null;
+  }
+  return spaceChatsNow()?.e2e.voice() ?? null;
 }
 
 /** The chats of the hidden place in `pocket` of `space` if they are open already, or null. */

@@ -3506,7 +3506,9 @@ automatic backup uses the files of the ones before it too: keep the whole folder
   contact's messages stop opening on this phone, for example because they put back an older backup: Erevos starts a new
   encrypted conversation with them by itself, quietly, at most once an hour, and the messages already in the chat stay
   as they are. In hidden chats, when the server cannot be reached, the first message of the new conversation also goes
-  through the contact's Nostr servers. With a contact whose Erevos is older, ask them for their contact link again.
+  through the contact's Nostr servers. A chat moved from the space into its hidden chats starts its new conversation
+  with the space's key, so its safety number stays the same. With a contact whose Erevos is older, ask them for their
+  contact link again.
   Before a restored chat writes again, its conversations skip ahead past the keys they may have used since the backup,
   so no key ever seals two messages: one sealed twice would let whoever kept both packets read the two together. In a
   group, a restored member asks the admin's Erevos to put it in again, which works while the group moved on only a

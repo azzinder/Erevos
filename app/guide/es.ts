@@ -3793,7 +3793,9 @@ mantén junta toda la carpeta. Está en **Ajustes** → **Datos y dispositivos**
   de abrirse en este teléfono, por ejemplo porque restauró una copia más antigua: Erevos empieza solo y sin ruido una
   conversación nueva cifrada con él, como máximo una vez por hora, y los mensajes que ya están en el chat se quedan como
   están. En los chats ocultos, cuando no se llega al servidor, el primer mensaje de la conversación nueva sale también
-  por los servidores Nostr del contacto. Con un contacto cuyo Erevos es más antiguo, pídele su enlace de contacto otra
+  por los servidores Nostr del contacto. Un chat movido del espacio a sus chats ocultos empieza su conversación nueva
+  con la clave del espacio, así que su número de seguridad sigue igual. Con un contacto cuyo Erevos es más antiguo,
+  pídele su enlace de contacto otra
   vez. Antes de que un chat restaurado vuelva a escribir, sus conversaciones saltan por delante de las claves que puedan
   haber usado desde la copia, para que ninguna clave selle nunca dos mensajes: uno sellado dos veces dejaría a quien
   guardara los dos paquetes leerlos juntos. En un grupo, un miembro restaurado pide al Erevos del administrador que lo

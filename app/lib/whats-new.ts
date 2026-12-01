@@ -24,7 +24,9 @@ export type Changes = { forYou: string[]; underTheHood: string[] };
 export type WhatsNew = Changes & { version: string };
 
 export const NEXT: Changes = {
-  forYou: [],
+  forYou: [
+    mark("**Chats moved into hidden chats heal themselves too**: a chat moved from the space into its hidden chats now also starts a new encrypted conversation by itself, with the space's key, after a restore or when its messages stop opening, so its safety number stays the same, and the messages already in it stay. See [Backups](#backup)."),
+  ],
   underTheHood: [],
 };
 

@@ -82,7 +82,9 @@ export type Contact = {
   /** The identity key, hex, they know this chat by, when it is not this account's: a chat moved
    *  here from the space (into its hidden chats) keeps the space's, so the safety number stays the
    *  same, and one moved from hidden chats into the space keeps theirs; to them the chat says nothing
-   *  of devices (lib/e2e.ts partOf). Empty for this account's own; on a linked device, its account's. */
+   *  of devices (lib/e2e.ts partOf). One moved from the space starts and takes new conversations
+   *  with them as the space's account, while it is open (lib/e2e.ts Voice). Empty for this account's
+   *  own; on a linked device, its account's. */
   ownIdentity: string;
   /** Ids of the first messages taken from them, the latest MAX_SEEN_EACH: one a relay sends again
    *  is refused, however many others came since. */

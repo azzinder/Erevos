@@ -3996,7 +3996,9 @@ sous **Réglages** → **Données et appareils** → **Sauvegardes**.
   exemple parce qu’il a remis une sauvegarde plus ancienne : Erevos ouvre de lui-même et sans bruit une nouvelle
   conversation chiffrée avec lui, au plus une fois par heure, et les messages déjà dans la discussion restent tels
   quels. Dans les discussions masquées, quand le serveur est injoignable, le premier message de la nouvelle conversation
-  passe aussi par les serveurs Nostr du contact. Avec un contact dont l’Erevos est plus ancien, demande-lui de nouveau
+  passe aussi par les serveurs Nostr du contact. Une discussion déplacée de l’espace dans ses discussions masquées ouvre
+  sa nouvelle conversation avec la clé de l’espace, si bien que son numéro de sécurité reste le même. Avec un contact
+  dont l’Erevos est plus ancien, demande-lui de nouveau
   son lien de contact. Avant qu’une discussion restaurée écrive de nouveau, ses conversations sautent au-delà des clés
   qu’elles ont pu utiliser depuis la sauvegarde, si bien qu’aucune clé ne scelle jamais deux messages : une clé qui en
   scellerait deux permettrait à celui qui a gardé les deux paquets de les lire ensemble. Dans un groupe, un membre

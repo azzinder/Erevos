@@ -3769,7 +3769,9 @@ pasta toda. Fica em **Configurações** → **Dados e dispositivos** →
   telefone, por exemplo porque ele restaurou um backup mais antigo: o Erevos começa sozinho e em silêncio uma conversa
   nova criptografada com ele, no máximo uma vez por hora, e as mensagens que já estão na conversa ficam como estão. Nas
   conversas ocultas, quando o servidor não pode ser alcançado, a primeira mensagem da conversa nova vai também pelos
-  servidores Nostr do contato. Com um contato cujo Erevos é mais antigo, peça de novo o link de contato dele. Antes de
+  servidores Nostr do contato. Uma conversa movida do espaço para as conversas ocultas dele começa a conversa nova com a
+  chave do espaço, então o número de segurança dela continua o mesmo. Com um contato cujo Erevos é mais antigo, peça de
+  novo o link de contato dele. Antes de
   uma conversa restaurada escrever de novo, as conversas dela pulam adiante das chaves que podem ter usado desde o
   backup, para que nenhuma chave sele duas mensagens: uma selada duas vezes deixaria quem guardou os dois pacotes ler os
   dois juntos. Em um grupo, um membro restaurado pede ao Erevos do administrador que o ponha de novo, o que funciona

@@ -4026,7 +4026,9 @@ ein automatisches Backup nutzt auch die Dateien der früheren: Halte den ganzen 
   eines Kontakts auf diesem Telefon nicht mehr aufgehen, zum Beispiel weil er ein älteres Backup zurückgespielt hat:
   Erevos beginnt von selbst und leise eine neue verschlüsselte Unterhaltung mit ihm, höchstens einmal pro Stunde, und
   die Nachrichten, die schon im Chat sind, bleiben, wie sie sind. In versteckten Chats geht, wenn der Server nicht
-  erreichbar ist, die erste Nachricht der neuen Unterhaltung auch über die Nostr-Server des Kontakts. Bei einem Kontakt,
+  erreichbar ist, die erste Nachricht der neuen Unterhaltung auch über die Nostr-Server des Kontakts. Ein Chat, der aus
+  dem Bereich in seine versteckten Chats verschoben wurde, beginnt seine neue Unterhaltung mit dem Schlüssel des
+  Bereichs, sodass seine Sicherheitsnummer gleich bleibt. Bei einem Kontakt,
   dessen Erevos älter ist, bitte ihn erneut um seinen Kontaktlink. Bevor ein wiederhergestellter Chat wieder schreibt,
   springen seine Unterhaltungen über die Schlüssel hinaus, die sie seit dem Backup genutzt haben könnten, sodass nie ein
   Schlüssel zwei Nachrichten versiegelt: Einer, der zweimal versiegelt, würde jedem, der beide Pakete aufbewahrt hat,

@@ -8,6 +8,28 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
+## Unreleased
+
+### For you
+
+- **Chats moved into hidden chats heal themselves too** (#96): a chat moved from the space into its hidden chats keeps
+  the space's key, so its safety number stays the same, and so it never started a new encrypted conversation: when its
+  two phones went on where neither could follow, as after one of them was put back from an older backup, it stayed at
+  one tick both ways, however long it waited, as 3.0.0-rc.6 healed only the chats that were never moved. Now it starts
+  one too, with the space's key, after a restore or when its contact's messages stop opening, and takes the one the
+  other phone starts; the messages already in it stay as they are, and both phones send again their messages of the
+  last two weeks that still have one tick.
+
+### Under the hood
+
+- Hidden chats are handed the account of the space they are in, held in memory only while both are open, for the chats
+  moved into them from it (#96): with it they start a new conversation with such a contact, open a first packet started
+  with the space's prekeys only from a contact whose chat moved from it, never from someone new, and give such a
+  contact the space's newer prekeys, once each. Nothing of it is written to the space, and the space never uses its
+  hidden chats' account, so what it sends never depends on them. A chat moved from another space, or from hidden chats
+  into the space, still cannot start anew, as the account it speaks as is not open with it. A new conversation that
+  cannot start from a contact's newer prekeys now leaves theirs as it is, and the message that brought them is taken.
+
 ## 3.2.0-rc.6 (2026-12-01)
 
 The sixth release candidate of Erevos Lite: Erevos 3.0.0-rc.6 for Erevos's own chats and calls, with what is below.

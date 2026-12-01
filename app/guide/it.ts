@@ -3807,7 +3807,9 @@ la cartella. Si trova in **Impostazioni** → **Dati e dispositivi** →
   smettono di aprirsi su questo telefono, per esempio perché ha rimesso un backup più vecchio: Erevos avvia da solo e in
   silenzio una nuova conversazione cifrata con lui, al massimo una volta all’ora, e i messaggi già nella chat restano
   come sono. Nelle chat nascoste, quando il server non è raggiungibile, il primo messaggio della nuova conversazione
-  passa anche dai server Nostr del contatto. Con un contatto il cui Erevos è più vecchio, chiedigli di nuovo il suo link
+  passa anche dai server Nostr del contatto. Una chat spostata dallo spazio nelle sue chat nascoste avvia la sua nuova
+  conversazione con la chiave dello spazio, così il suo codice di sicurezza resta lo stesso. Con un contatto il cui
+  Erevos è più vecchio, chiedigli di nuovo il suo link
   di contatto. Prima che una chat ripristinata scriva di nuovo, le sue conversazioni saltano oltre le chiavi che
   potrebbero aver usato dopo il backup, così nessuna chiave sigilla mai due messaggi: una usata due volte permetterebbe
   a chi ha conservato entrambi i pacchetti di leggerli insieme. In un gruppo, un membro ripristinato chiede all’Erevos

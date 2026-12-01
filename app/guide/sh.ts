@@ -3621,7 +3621,9 @@ svaka, čija imena počinju kao njeno; automatska kopija koristi i datoteke pret
   god se poruke kontakta prestanu otvarati na ovom telefonu, na primjer jer je vratio stariju rezervnu kopiju: Erevos
   sam i tiho započinje novi šifrirani razgovor s njim, najviše jednom na sat, a poruke koje su već u razgovoru ostaju
   kakve jesu. U skrivenim razgovorima, kad se server ne može dosegnuti, prva poruka novog razgovora ide i preko Nostr
-  servera kontakta. S kontaktom čiji je Erevos stariji, zamolite ga ponovo za njegov link za kontakt. Prije nego što
+  servera kontakta. Razgovor premješten iz prostora u njegove skrivene razgovore započinje novi razgovor ključem tog
+  prostora, pa njegov sigurnosni broj ostaje isti. S kontaktom čiji je Erevos stariji, zamolite ga ponovo za njegov link
+  za kontakt. Prije nego što
   vraćeni razgovor ponovo piše, njegovi razgovori preskaču ključeve koje su možda koristili od kopije, pa nijedan ključ
   nikad ne zapečaćuje dvije poruke: poruka zapečaćena dvaput omogućila bi onome ko je sačuvao oba paketa da ih pročita
   zajedno. U grupi vraćeni član traži od Erevosa admina da ga ponovo unese, što uspijeva dok je grupa otišla samo malo

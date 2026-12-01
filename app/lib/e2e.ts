@@ -85,7 +85,14 @@ import type { VoiceKind } from './voice-change';
 // So does a chat whose contact's packet, sealed with their mark, opens in none of their
 // conversations (E2E.startAgainBroken): one of the two phones went on where the other cannot
 // follow, as a phone put back from a backup made before what the two said since, and from then on
-// neither would open what the other sends, with nothing to say so.
+// neither would open what the other sends, with nothing to say so. A chat moved into hidden chats
+// from the space, which its contact still knows by the space's identity (Contact.ownIdentity), does
+// all of this as the space's account, open in memory while the space is open with them (E2E.voice):
+// it starts a new conversation as it, takes one the contact starts with the space's prekeys, and
+// gives them the space's newer prekeys, so the safety number stays the same. Nothing of it is kept
+// in the space, and the space never speaks for its hidden chats, so what it sends never waits on
+// them. One moved from elsewhere (another space, or into the space from its hidden chats) cannot,
+// as the account it speaks as is not open with it.
 //
 // The space's chat also knows about the linked devices of its contacts' accounts, and of its own
 // (docs/multi-device.md). Hidden chats know about their contacts' as the space's chat does, but
@@ -831,6 +838,20 @@ function blankAgain(w: Way): Way {
   return { ...blankWay(w.id, w.bundle, w.sender ? { s: w.sender, relay: w.relay, rk: w.relayKey } : undefined), sealTo: w.sealTo };
 }
 
+/**
+ * An account open in memory, as a chat moved from it speaks as it (Contact.ownIdentity): the
+ * space's, for one moved into its hidden chats (E2E.voice). A new conversation with that chat's
+ * contact is started as it, and one they start with it is opened as it; what either moves on is kept
+ * only in the chat that speaks as it, never where the account is. Its newest prekeys, for that
+ * contact to start one with (`ak`), with when they were made.
+ */
+export type Voice = {
+  identity: string;
+  start(bundle: Uint8Array, plaintext: Uint8Array): Promise<core.Sealed>;
+  accept(packet: Uint8Array): Promise<core.Opened>;
+  prekeys(): { bundle: Uint8Array; at: number } | null;
+};
+
 /** Which of a contact's conversations a packet opened in: their account's, or one of their endpoints' (by its identity). */
 type Slot = { contact: Contact; way: Way | null };
 
@@ -1039,6 +1060,12 @@ export class E2E {
   private readonly refused = new Set<string>();
   // The endpoints the device list as last signed names, read from it once.
   private listed: { b: string; ids: string[] } | null = null;
+  // Of hidden chats: their space's account, as a chat moved here from the space speaks as it (Voice),
+  // asked for each time, as it is open in memory only while the space's chats are (lib/place-chats.ts).
+  // None for the space's own chat.
+  private spaceVoice: () => Voice | null = () => null;
+  // This account as a chat moved from it speaks as it, once asked for (voice).
+  private voiced: Voice | null = null;
 
   private constructor(data: E2EData, account: Uint8Array, identity: Uint8Array, bundle: Uint8Array, store: (data: E2EData) => Promise<void>, takesPart: boolean, keepFanout: (data: FanoutData) => Promise<void>) {
     this.data = data;
@@ -1051,8 +1078,13 @@ export class E2E {
     this.tellTor(data.contacts);
   }
 
-  /** The space's own chat, or its hidden chats (`holder`), sealed with `key`. Makes the account the first time. */
-  static async open(holder: Holder, space: number, key: Uint8Array): Promise<E2E> {
+  /**
+   * The space's own chat, or its hidden chats (`holder`), sealed with `key`. Makes the account the
+   * first time. Hidden chats are given how to reach their space's account, as it speaks for a chat
+   * moved into them from it (`voice`, the space's E2E.voice() while its chats are open, else null),
+   * before a backup put back starts anything anew.
+   */
+  static async open(holder: Holder, space: number, key: Uint8Array, voice: () => Voice | null = () => null): Promise<E2E> {
     const store = (data: E2EData) => saveE2EData(holder, space, key, data);
     let data = await loadE2EData(holder, space, key);
     const made = !data.account;
@@ -1073,10 +1105,50 @@ export class E2E {
     const e2e = new E2E(data, account, await core.accountIdentity(account), await core.accountBundle(account), store, takesPart, keepFanout);
     if (data.endpoint) e2e.ownEndpoint = await endpointOf(fromBase64(data.endpoint)).catch(() => null);
     e2e.bells = holder !== 'space';
+    // Only hidden chats speak as their space, never the space as one of its hidden places: what the
+    // space sends never waits on whether hidden chats are open.
+    if (holder !== 'space') e2e.spaceVoice = voice;
     if (takesPart) e2e.fanout = await loadFanoutData(holder, space, key);
     if (takesPart && holder === 'space') await keepFanoutFile(space, key, e2e.fanout).catch(() => undefined);
     if (restore && data.restore !== restore && core.canRestore()) await e2e.putBack(restore, made);
     return e2e;
+  }
+
+  /**
+   * This account as a chat moved from it into its hidden chats speaks (Voice): it starts a new
+   * conversation with that chat's contact, and opens one they start with it. Not in the chat's turn,
+   * as startAsAccount, and moves nothing it keeps: the account and prekeys only, as they are when
+   * called. Null on a linked device, which holds no account of its own to speak as.
+   */
+  voice(): Voice | null {
+    if (this.data.own || this.link?.through) return null;
+    // As it is at each call: nothing once this phone holds the account no more.
+    const holds = () => !this.data.own && !this.link?.through;
+    return (this.voiced ??= {
+      identity: this.identityHex(),
+      start: async (bundle, plaintext) => {
+        if (!holds()) throw new Error('No account to start as');
+        return core.startConversation(this.account, bundle, plaintext);
+      },
+      accept: async (packet) => {
+        if (!holds()) throw new Error('No account to open as');
+        return core.acceptConversation(this.account, packet, (this.data.prekeys ?? []).map((p) => fromBase64(p.secret)));
+      },
+      prekeys: () => {
+        const newest = holds() ? this.data.prekeys?.[0] : undefined;
+        return newest ? { bundle: fromBase64(newest.bundle), at: newest.at } : null;
+      },
+    });
+  }
+
+  // The account a chat moved here from the space (Contact.ownIdentity) speaks as: the space's, while
+  // its chats are open. Null for this account's own contacts, and for one moved from elsewhere
+  // (another space, or into the space from its hidden chats), whose account is not open here: what
+  // moved on with those needs their link again. Never on a linked device.
+  private movedVoice(contact: Pick<Contact, 'ownIdentity'>): Voice | null {
+    if (!contact.ownIdentity) return null;
+    const voice = this.spaceVoice();
+    return voice && voice.identity === contact.ownIdentity && !this.data.own && !this.link?.through ? voice : null;
   }
 
   // A backup put back (lock/restored.ts), the first time this chat opens since: each contact's
@@ -1104,17 +1176,20 @@ export class E2E {
   // until they answer in the new one; but one started as theirs no longer open here (`broken`,
   // startAgainBroken) is sent in at once whatever, as the one it would go on in is the one that
   // broke. Its first message also says that what they sent before may never have opened here (`ag`),
-  // so their messages with no word of having come go again (Contact.sendAgain). Not on a linked
-  // device, nor with one who knows this chat by another identity, a request not accepted, one whose
+  // so their messages with no word of having come go again (Contact.sendAgain). A chat moved here
+  // from the space starts it as the space's account, which they know it by (movedVoice), so the
+  // safety number stays the same; nothing of it is kept in the space. Not on a linked device, nor
+  // with one who knows this chat by an identity not open here, a request not accepted, one whose
   // first packet still waits, or one who never gave newer prekeys (an Erevos before them): what
   // moved on with those needs their link again.
   private async startAnew(contact: Contact, now: number, broken = false): Promise<Contact> {
     const bundle = contact.bundle;
-    if (this.data.own || contact.ownIdentity || contact.request || contact.first || !bundle || contact.conversations.length === 0) return contact;
+    const moved = contact.ownIdentity ? this.movedVoice(contact) : null;
+    if (this.data.own || (contact.ownIdentity && !moved) || contact.request || contact.first || !bundle || contact.conversations.length === 0) return contact;
     const first: Message = { from: '', relay: '', relayKey: '', text: '', tag: '', erase: null, timer: null, timerAt: 0, lasts: 0, got: [], read: [], voice: null, file: null, ...SAYS_NOTHING, call: null, group: null, pk: this.ownPacketKey(contact), ...this.saysDevices(contact), fa: firstAt(), ag: 1 };
     let started: core.Sealed;
     try {
-      started = await core.startConversation(this.account, fromBase64(bundle), encodeMessage(first));
+      started = moved ? await moved.start(fromBase64(bundle), encodeMessage(first)) : await core.startConversation(this.account, fromBase64(bundle), encodeMessage(first));
     } catch {
       return contact;
     }
@@ -3359,10 +3434,17 @@ export class E2E {
     });
   }
 
-  // Its newest prekeys and its device list. Not from a linked device, nor to one who knows this
-  // chat by the space's identity (who starts nothing with this account), nor to a request not accepted.
+  // Its newest prekeys and its device list. To one who knows this chat by the space's identity, as a
+  // chat moved here from the space, the space's newest prekeys, as it starts and takes conversations
+  // with them as the space (movedVoice), and nothing of devices; none while the space is not open
+  // here, nor to one who knows it by another identity. Not from a linked device, nor to a request not
+  // accepted.
   private prekeysFor(contact: Contact): { ak: string; dl?: DeviceList } | null {
-    if (this.link?.through || contact.ownIdentity || contact.request || !contact.conversations[0]) return null;
+    if (this.link?.through || contact.request || !contact.conversations[0]) return null;
+    if (contact.ownIdentity) {
+      const theirs = this.movedVoice(contact)?.prekeys();
+      return theirs && (contact.bundleSent ?? 0) < theirs.at ? { ak: toBase64Url(theirs.bundle) } : null;
+    }
     const newest = this.data.prekeys?.[0];
     const prekeys = newest !== undefined && (contact.bundleSent ?? 0) < newest.at;
     const list = this.listFor(contact);
@@ -3423,7 +3505,8 @@ export class E2E {
   keysGiven(identity: string): Promise<void> {
     return this.run(async () => {
       const contact = this.find(identity);
-      const newest = this.data.prekeys?.[0];
+      // Of the space's, for a chat moved here from it, as prekeysFor gave them.
+      const newest = contact?.ownIdentity ? (this.movedVoice(contact)?.prekeys() ?? undefined) : this.data.prekeys?.[0];
       const sealed = this.listSealed.get(identity);
       this.listSealed.delete(identity);
       const said = this.nostrSealed.get(identity);
@@ -3689,6 +3772,19 @@ export class E2E {
     }
   }
 
+  // A first packet that did not open as this account, opened as the space's (movedVoice), with what
+  // it opened as: only while a chat moved here from the space is among these, and the space is open
+  // with them. Null when it does not open so either.
+  private async acceptAsMoved(packet: Uint8Array): Promise<{ opened: core.Opened; as: Voice } | null> {
+    const voice = this.data.own || this.link?.through ? null : this.spaceVoice();
+    if (!voice || !this.data.contacts.some((c) => c.ownIdentity === voice.identity)) return null;
+    try {
+      return { opened: await voice.accept(packet), as: voice };
+    } catch {
+      return null;
+    }
+  }
+
   // A first packet: a contact starting a conversation with this account, or someone new who has its
   // link (a message request). On a linked device, whose endpoint alone takes them, one a contact's
   // account starts with it, or one of their endpoints (`acct`); each only when it says it is for
@@ -3703,14 +3799,22 @@ export class E2E {
     const device = this.link?.through === true;
     if (device && (!this.takesPart || !this.data.endpoint)) return { kind: 'refused', reason: 'unknown' };
     let opened: core.Opened;
+    // The account it opened as, when not this one's: the space's, for a chat moved here from it.
+    let as: Voice | null = null;
     try {
       opened = device
         ? await core.acceptConversation(fromBase64(this.data.endpoint!), packet)
         : await core.acceptConversation(this.account, packet, (this.data.prekeys ?? []).map((p) => fromBase64(p.secret)));
     } catch {
-      return { kind: 'refused', reason: 'unknown' };
+      // One a contact who knows this chat by the space's identity started with the space's prekeys,
+      // as with a chat moved here from it (movedVoice): opened as the space, in memory.
+      const tried = device ? null : await this.acceptAsMoved(packet);
+      if (!tried) return { kind: 'refused', reason: 'unknown' };
+      ({ opened, as } = tried);
     }
     const identity = toHex(await core.conversationPeer(opened.conversation));
+    // Opened as the space: taken only from a contact whose chat moved here from it, never as someone new.
+    if (as && this.find(identity)?.ownIdentity !== as.identity) return { kind: 'refused', reason: 'unknown' };
     // Someone blocked here: dropped, kept nowhere, a request too.
     if (this.isBlocked(identity)) return { kind: 'refused', reason: 'blocked' };
     const message = decodeMessage(opened.plaintext);
@@ -4073,11 +4177,13 @@ export class E2E {
   // started with them at once, with nothing in it. Its first packet goes on its own, through the
   // relay (`renew`, see `pending`), and nothing waits for it: this chat goes on sending in the one it
   // sends in, and moves to the new one once they answer in it, as their Erevos does once it has the
-  // first packet. Not on a linked device, whose conversations the primary starts; nor for one who
-  // knows this chat by the space's identity, nor a request not accepted (who hears nothing back),
-  // nor while their conversation's own first packet still waits.
+  // first packet. A chat moved here from the space starts it as the space's account (movedVoice).
+  // Not on a linked device, whose conversations the primary starts; nor for one who knows this chat
+  // by an identity not open here, nor a request not accepted (who hears nothing back), nor while
+  // their conversation's own first packet still waits.
   private async startedAgain(contact: Contact, message: Message): Promise<Pick<Contact, 'bundle' | 'bundleAt' | 'conversations' | 'renew'> | null> {
-    if (!message.ak || this.link?.through || contact.ownIdentity || contact.request || contact.first) return null;
+    const moved = contact.ownIdentity ? this.movedVoice(contact) : null;
+    if (!message.ak || this.link?.through || (contact.ownIdentity && !moved) || contact.request || contact.first) return null;
     let bundle: Uint8Array;
     try {
       bundle = fromBase64Url(message.ak);
@@ -4087,7 +4193,9 @@ export class E2E {
     }
     if (toBase64(bundle) === contact.bundle) return null;
     const first = { from: '', relay: '', relayKey: '', text: '', tag: '', erase: null, timer: null, timerAt: 0, lasts: 0, got: [], read: [], voice: null, file: null, ...SAYS_NOTHING, call: null, group: null, pk: this.ownPacketKey(contact), ...this.saysDevices(contact), fa: firstAt() };
-    const started = await core.startConversation(this.account, bundle, encodeMessage(first));
+    // One that cannot start leaves their conversation as it is, as startAnew does, and the message is taken.
+    const started = await (moved ? moved.start(bundle, encodeMessage(first)) : core.startConversation(this.account, bundle, encodeMessage(first))).catch(() => null);
+    if (!started) return null;
     const [sending, ...older] = contact.conversations;
     return { bundle: toBase64(bundle), bundleAt: Date.now(), conversations: [sending, toBase64(started.conversation), ...older].slice(0, MAX_CONVERSATIONS), renew: toBase64(started.packet) };
   }
