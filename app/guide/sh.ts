@@ -3603,6 +3603,14 @@ svaka, čija imena počinju kao njeno; automatska kopija koristi i datoteke pret
   kao i uvijek. Aplikacija za računar i web-aplikacija nemaju Tor: server s uključenim prekidačem odatle ne dobija
   ništa. Dijelovi rezervne kopije koje dajete prijateljima ([Dijelovi rezervne kopije kod prijatelja](#backup-pieces))
   ne nose prekidač.
+- **Šta rezervna kopija sadrži:** kad njena lozinka otvori rezervnu kopiju, a prije **Zamijeni sve**, Erevos kaže šta je
+  u njoj: kad je napravljena, koliko je velika s fotografijama, datotekama i glasovnim porukama{~, i koliko SMS-ova i
+  poziva telefona sadrži|}. Ona napravljena na ovom telefonu to kaže, osim ako je Erevos u međuvremenu ponovo instaliran
+  na njemu, kao nakon formatiranja telefona. Kaže i da ono što je napisano poslije nije u njoj, pa se rezervna kopija
+  starija od vaših razgovora ne vraća nehotice. Ništa se ne kaže o prostorima u njoj: svaki je i dalje šifriran svojom
+  lozinkom, a ništa ne kaže koliko ih je. Rezervna kopija čuva, šifrirano s ostalim, kad je napravljena; ona od prije
+  ove verzije to kaže samo ako to kaže ime njene datoteke (erevos-backup-2026-11-30-0501…), a stariji Erevos to ne uzima
+  u obzir.
 - **Razgovori koji su se nastavili nakon kopije:** vraćanje vraća ključeve svakog razgovora kakvi su tada bili. Poruke
   koje su stigle nakon kopije i već su pročitane nisu u njoj. Razgovor koji se nastavio nakon kopije prestao bi
   otvarati nove poruke, pa svaki vraćeni razgovor, onaj prostora i onaj svakog skrivenog mjesta kad se otvori, sam i

@@ -443,4 +443,12 @@ export const settings: Record<string, string> = {
   'Into a folder': 'U folder',
   'Saved {name} in {folder}, with {n} file beside it: {total} in all.': 'Datoteka {name} sačuvana je u {folder}, s {n} datotekom pored nje: ukupno {total}.',
   'Saved {name} in {folder}, with {n} files beside it: {total} in all.': 'Datoteka {name} sačuvana je u {folder}, s {n} datotekom pored nje: ukupno {total}. | Datoteka {name} sačuvana je u {folder}, s {n} datoteke pored nje: ukupno {total}. | Datoteka {name} sačuvana je u {folder}, s {n} datoteka pored nje: ukupno {total}.',
+  'Made on {date}.': 'Napravljena {date}.',
+  'Made on {date}, on {device}.': 'Napravljena {date}, na {device}.',
+  'Made on {device}.': 'Napravljena na {device}.',
+  '{size} in all, with its photos, files and voice messages.': '{size} ukupno, s fotografijama, datotekama i glasovnim porukama.',
+  'It holds {sms} SMS and {mms} MMS of the phone.': 'Sadrži {sms} SMS i {mms} MMS telefona.',
+  'What was written after that is not in it.': 'Ono što je napisano nakon toga nije u njoj.',
+  '{n} call of the phone.': '{n} poziv telefona.',
+  '{n} calls of the phone.': '{n} poziv telefona. | {n} poziva telefona. | {n} poziva telefona.',
 };

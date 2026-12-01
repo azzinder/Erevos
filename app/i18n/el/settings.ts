@@ -443,4 +443,12 @@ export const settings: Record<string, string> = {
   'Into a folder': 'Σε φάκελο',
   'Saved {name} in {folder}, with {n} file beside it: {total} in all.': 'Αποθηκεύτηκε το {name} στο {folder}, με {n} αρχείο δίπλα του: {total} συνολικά.',
   'Saved {name} in {folder}, with {n} files beside it: {total} in all.': 'Αποθηκεύτηκε το {name} στο {folder}, με {n} αρχεία δίπλα του: {total} συνολικά.',
+  'Made on {date}.': 'Δημιουργήθηκε στις {date}.',
+  'Made on {date}, on {device}.': 'Δημιουργήθηκε στις {date}, σε {device}.',
+  'Made on {device}.': 'Δημιουργήθηκε σε {device}.',
+  '{size} in all, with its photos, files and voice messages.': '{size} συνολικά, με τις φωτογραφίες, τα αρχεία και τα φωνητικά μηνύματα.',
+  'It holds {sms} SMS and {mms} MMS of the phone.': 'Περιέχει {sms} SMS και {mms} MMS του τηλεφώνου.',
+  'What was written after that is not in it.': 'Ό,τι γράφτηκε μετά, δεν περιλαμβάνεται.',
+  '{n} call of the phone.': '{n} κλήση του τηλεφώνου.',
+  '{n} calls of the phone.': '{n} κλήσεις του τηλεφώνου.',
 };

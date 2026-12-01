@@ -3750,6 +3750,14 @@ pasta toda. Fica em **Configurações** → **Dados e dispositivos** →
   navegador em si vai como sempre. O app de computador e o app web não têm Tor: um servidor com a chave ligada não
   recebe nada de lá. As partes do backup que você dá a amigos ([Partes do backup com amigos](#backup-pieces)) não
   levam a chave.
+- **O que um backup guarda:** depois que a senha dele abre um backup, e antes de **Substituir tudo**, o Erevos diz o que
+  há nele: quando foi feito, o tamanho com as fotos, os arquivos e as mensagens de voz{~, e quantos SMS e chamadas do
+  telefone ele guarda|}. Um feito neste celular diz isso, a menos que o Erevos tenha sido instalado de novo nele desde
+  então, como depois de formatar o celular. Diz também que o que foi escrito depois não está nele, para que um backup
+  mais antigo que as suas conversas não seja posto de volta sem você perceber. Dos espaços que há dentro dele não se diz
+  nada: cada um continua criptografado com a própria senha, e nada diz quantos são. Um backup guarda, criptografado com
+  o resto, quando foi feito; um de antes desta versão só diz isso se o nome do arquivo disser
+  (erevos-backup-2026-11-30-0501…), e um Erevos mais antigo não leva isso em conta.
 - **Conversas que continuaram depois do backup:** restaurar devolve as chaves de cada conversa como estavam então. As
   mensagens que chegaram depois do backup e já foram lidas não estão nele. Uma conversa que continuou depois do backup
   deixaria de abrir mensagens novas, então cada conversa restaurada, a do espaço e a de cada lugar oculto quando abre,

@@ -442,4 +442,12 @@ export const settings: Record<string, string> = {
   'Into a folder': 'Numa pasta',
   'Saved {name} in {folder}, with {n} file beside it: {total} in all.': '{name} salvo em {folder}, com {n} arquivo ao lado: {total} no total.',
   'Saved {name} in {folder}, with {n} files beside it: {total} in all.': '{name} salvo em {folder}, com {n} arquivos ao lado: {total} no total.',
+  'Made on {date}.': 'Feito em {date}.',
+  'Made on {date}, on {device}.': 'Feito em {date}, {device}.',
+  'Made on {device}.': 'Feito {device}.',
+  '{size} in all, with its photos, files and voice messages.': '{size} no total, com fotos, arquivos e mensagens de voz.',
+  'It holds {sms} SMS and {mms} MMS of the phone.': 'Contém {sms} SMS e {mms} MMS do telefone.',
+  'What was written after that is not in it.': 'O que foi escrito depois não está nele.',
+  '{n} call of the phone.': '{n} chamada do telefone.',
+  '{n} calls of the phone.': '{n} chamadas do telefone.',
 };

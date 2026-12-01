@@ -40,6 +40,7 @@ export const VERSIONS: WhatsNew[] = [
     version: '3.0.0-rc.6',
     forYou: [
       mark("**Cards in the Collection**: a new **Cards** tab, between **TV** and **Files**, holds the cards you make and the passes. **New card** reads a barcode from a photo or takes its number, and can keep photos of both sides, for an identity card or a driving licence. A card opens with its barcode large and the screen bright, and favourites come first. See [Collection](#collection)."),
+      mark("**A backup says what it holds before a restore**: once its password opens it, and before **Replace everything**, a backup now says when it was made, how large it is and how many of the phone's SMS and calls it holds, and that what was written after that is not in it. Nothing of the spaces inside it is said. See [Backups](#backup)."),
       mark("**The web app on an iPhone keeps clear of its top edge**: added to the home screen, Erevos now starts below the status bar and the notch, as on a phone, so the buttons at the top show and can be tapped."),
       mark("**The first start's main button looks right**: on Android its colour now reaches its right end, on every step."),
       mark("**The screen stays on while a video plays**: on Android a TV channel or a video of the Collection now keeps the screen on as it plays, instead of the screen dimming and then locking. See [Collection](#collection)."),
@@ -57,6 +58,7 @@ export const VERSIONS: WhatsNew[] = [
     ],
     underTheHood: [
       mark("Every change in **Collection settings** now holds as soon as you are back in the Collection. Until now, until it was opened again, a station or a channel could still play straight right after **Play through Tor** was turned on, a radio or TV list be fetched straight right after **Through Tor**, the channels' logos still come after **Show channel logos** was turned off, and a photo taken out still keep where and when it was taken after **Photos leave with their place and time** was turned off."),
+      mark("A backup now keeps, encrypted with the rest, when it was made, which an older Erevos does not heed."),
     ],
   },
   {

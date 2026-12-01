@@ -154,6 +154,12 @@ The sixth release candidate of Erevos Lite: Erevos 3.0.0-rc.6 for Erevos's own c
   opened most on this phone, then the newest. A card is encrypted like every file of the Collection, and goes into
   backups and to linked devices as they do. On a computer and in a browser only QR codes are read and drawn; other
   barcodes show their number there.
+- **Before a restore, a backup says what it holds** (#97): once its password opens it, and before **Replace
+  everything**, a backup now says when it was made, how large it is with its photos, files and voice messages, how many
+  of the phone's SMS and calls it holds, and that what was written after that is not in it: so one older than the chats
+  is not put back unawares. One made on this phone says so too, unless Erevos was installed on it anew since, as after
+  the phone was formatted. Nothing of the spaces in it is said, each still encrypted with its own password, not even how
+  many there are. One made before this version says when only by its file's name.
 
 ### Under the hood
 
@@ -193,6 +199,8 @@ The sixth release candidate of Erevos Lite: Erevos 3.0.0-rc.6 for Erevos's own c
   start and end letters, and drawn by ZXing's writers (`Barcodes.kt`), a Data Matrix square; an EAN's or a UPC's check
   digit is checked before it is kept. The favourites (`stars`) are kept in the Collection's catalogue, encrypted with
   it; how often each card was opened (`uses`) too, this device's own, as where a film was left.
+- A backup now keeps when it was made, in the table of its parts, encrypted with the rest; an Erevos from before does
+  not heed it.
 
 ## 3.2.0-rc.5 (2026-11-28)
 

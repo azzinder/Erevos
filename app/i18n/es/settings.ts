@@ -446,4 +446,12 @@ export const settings: Record<string, string> = {
   'Into a folder': 'En una carpeta',
   'Saved {name} in {folder}, with {n} file beside it: {total} in all.': '{name} guardado en {folder}, con {n} archivo al lado: {total} en total.',
   'Saved {name} in {folder}, with {n} files beside it: {total} in all.': '{name} guardado en {folder}, con {n} archivos al lado: {total} en total.',
+  'Made on {date}.': 'Hecha el {date}.',
+  'Made on {date}, on {device}.': 'Hecha el {date}, en {device}.',
+  'Made on {device}.': 'Hecha en {device}.',
+  '{size} in all, with its photos, files and voice messages.': '{size} en total, con sus fotos, archivos y mensajes de voz.',
+  'It holds {sms} SMS and {mms} MMS of the phone.': 'Contiene {sms} SMS y {mms} MMS del teléfono.',
+  'What was written after that is not in it.': 'Lo que se escribió después no está en ella.',
+  '{n} call of the phone.': '{n} llamada del teléfono.',
+  '{n} calls of the phone.': '{n} llamadas del teléfono.',
 };

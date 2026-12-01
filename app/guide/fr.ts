@@ -3976,6 +3976,14 @@ sous **Réglages** → **Données et appareils** → **Sauvegardes**.
   de bureau et l’appli web n’ont pas Tor : un serveur dont l’interrupteur est activé ne reçoit rien de là. Les
   morceaux de sauvegarde que tu donnes à des amis ([Morceaux de sauvegarde chez des amis](#backup-pieces)) ne portent
   pas l’interrupteur.
+- **Ce que contient une sauvegarde :** une fois que son mot de passe ouvre une sauvegarde, et avant **Tout remplacer**,
+  Erevos dit ce qu’il y a dedans : quand elle a été faite, sa taille avec ses photos, fichiers et messages vocaux{~, et
+  combien de SMS et d’appels du téléphone elle contient|}. Une sauvegarde faite sur ce téléphone le dit, sauf si Erevos
+  y a été réinstallé depuis, comme après un formatage du téléphone. Il dit aussi que ce qui a été écrit après n’y est
+  pas, pour qu’une sauvegarde plus ancienne que tes discussions ne soit pas remise à ton insu. Rien n’est dit des
+  espaces qu’elle contient : chacun reste chiffré avec son propre mot de passe, et rien ne dit combien il y en a. Une
+  sauvegarde garde, chiffré avec le reste, le moment où elle a été faite ; une d’avant cette version ne le dit que si le
+  nom de son fichier le dit (erevos-backup-2026-11-30-0501…), et un Erevos plus ancien n’en tient pas compte.
 - **Les discussions qui ont continué après la sauvegarde :** restaurer remet les clés de chaque conversation telles
   qu’elles étaient alors. Les messages arrivés après la sauvegarde et déjà lus n’y sont pas. Une conversation qui a
   continué après la sauvegarde n’ouvrirait plus les nouveaux messages, si bien que chaque discussion restaurée, celle

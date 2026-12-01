@@ -312,9 +312,10 @@ export type PartRecord = { size: number; sha: string; id: string; n: number; fil
 export type PartMade = PartRecord & { name: string; stamps: string[] };
 
 /** The parts of a backup, opened: their names in their order, with the backup's id and the key
- *  that opens them, the id of the phone it was made on ('' when it does not say), and what binds
- *  each part, in the same order (null for a backup that does not say, made by hand or before). */
-export type BackupParts = { names: string[]; id: Uint8Array; key: Uint8Array; phone: string; made: PartRecord[] | null };
+ *  that opens them, the id of the phone it was made on ('' when it does not say), when it was made
+ *  (ms; 0 for one from before it said), and what binds each part, in the same order (null for a
+ *  backup that does not say, made by hand or before). */
+export type BackupParts = { names: string[]; id: Uint8Array; key: Uint8Array; phone: string; at: number; made: PartRecord[] | null };
 
 /** What a backup holds, opened: ready to restore. `unknown`: how many entries in it have a name
  *  this Erevos does not restore, left out. `parts`: its photos, files and voice messages,
@@ -726,6 +727,7 @@ export async function makeBackup({ key, salt, iter, hard }: BackupKey, { parts, 
   // Every backup made has Argon2id: a key without it is only for opening old ones.
   if (!hard) throw new Error('a backup is made with Argon2id');
   // The backup itself is read first, then the parts: a photo its messages show is on the phone then.
+  const started = Date.now();
   const entries = await collect();
   if (phoneSms) entries.push({ kind: KIND_PHONE_SMS, name: PHONE_SMS, data: phoneSms });
   if (phoneCalls) entries.push({ kind: KIND_PHONE_CALLS, name: PHONE_CALLS, data: phoneCalls });
@@ -736,7 +738,8 @@ export async function makeBackup({ key, salt, iter, hard }: BackupKey, { parts, 
   const names = named.map((part) => part.name);
   // One that names a part of an earlier backup is of a kind an Erevos from before refuses.
   const shared = named.some((part) => part.id !== toHex(id));
-  const table = earlier ? { id: toHex(id), names, phone, made: named.map(recordJson) } : { id: toHex(id), names, phone };
+  // When it was read from the phone, which an Erevos from before does not heed.
+  const table = earlier ? { id: toHex(id), names, phone, at: started, made: named.map(recordJson) } : { id: toHex(id), names, phone, at: started };
   entries.push({ kind: shared ? KIND_SHARED : KIND_PARTS, name: PARTS, data: utf8Encode(JSON.stringify(table)) });
   if (bare) {
     const size = HEAD + SEALING + pack(entries).length + PAD_ENTRY;
@@ -782,19 +785,20 @@ function recordsOf(value: unknown, count: number): PartRecord[] | null {
 // The parts a backup's PARTS or SHARED entry names. Throws NotABackupError when it is not one Erevos makes.
 function partsOf(entry: Entry, key: Uint8Array): BackupParts {
   try {
-    const value = JSON.parse(utf8Decode(entry.data)) as { id?: unknown; names?: unknown; phone?: unknown; made?: unknown };
+    const value = JSON.parse(utf8Decode(entry.data)) as { id?: unknown; names?: unknown; phone?: unknown; at?: unknown; made?: unknown };
     const names = value.names;
     if (typeof value.id !== 'string' || !HEX_ID.test(value.id) || !Array.isArray(names) || names.length > MOST_PARTS) throw new NotABackupError();
     // A name of a file or an upload, no path: each place reads only names of its own (lib/backup-place.ts, lib/backup-cloud.ts).
     // eslint-disable-next-line no-control-regex
     if (!names.every((name): name is string => typeof name === 'string' && /^[^/\\\u0000-\u001f]{1,255}$/.test(name))) throw new NotABackupError();
     const phone = typeof value.phone === 'string' && value.phone.length <= 64 ? value.phone : '';
+    const at = typeof value.at === 'number' && Number.isSafeInteger(value.at) && value.at > 0 ? value.at : 0;
     let made = value.made === undefined ? null : recordsOf(value.made, names.length);
     // SHARED says what binds each part; PARTS only of its own parts, each where the backup put it,
     // and what it says otherwise is not heeded, as an Erevos from before does not heed it either.
     if (entry.kind === KIND_SHARED && !made) throw new NotABackupError();
     if (entry.kind === KIND_PARTS && made?.some((record, n) => record.id !== value.id || record.n !== n || record.out.length > 0)) made = null;
-    return { names, id: fromHex(value.id), key: partKey(key), phone, made };
+    return { names, id: fromHex(value.id), key: partKey(key), phone, at, made };
   } catch {
     throw new NotABackupError();
   }

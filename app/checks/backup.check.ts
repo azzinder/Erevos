@@ -17,6 +17,7 @@ import { join } from 'node:path';
 import { mock, test } from 'node:test';
 
 import { decryptBytes, encryptBytes, HARD, hardCost, nodeStyleGcm, randomBytes, setGcm, setHardCost, setPbkdf2, sha256Bytes, toHex, utf8Decode, utf8Encode, webCryptoPbkdf2 } from '../lib/crypto';
+import { backupSummary, madeByName } from '../lib/backup-summary';
 import { SmsLink } from '../lib/sms-link';
 import { sendDue, waitsForOwner } from '../lib/sms-later';
 import {
@@ -2332,7 +2333,7 @@ async function resealed(file: Uint8Array, password: string, change: (entries: Se
 }
 
 // A backup's table of its parts, as JSON (lock/backup.ts makeBackup).
-type Table = { id: string; names: string[]; phone: string; made?: Record<string, unknown>[] };
+type Table = { id: string; names: string[]; phone: string; at?: number; made?: Record<string, unknown>[] };
 
 // The backup with its table of parts as `change` makes it, and of kind `kind` if given.
 const withTable = (file: Uint8Array, password: string, change: (table: Table) => unknown, kind?: number) =>
@@ -2611,7 +2612,8 @@ t('an Erevos from before refuses a backup that names earlier parts, with nothing
   assert.ok(!(await kinds(two)).includes(5));
   // The first's table says what an Erevos from before reads of its parts, as ever, and more that it does not heed.
   const table = JSON.parse(utf8Decode((await sealedOf(one, 'auto-pass')).entries.find((entry) => entry.name === 'parts')!.data)) as Table;
-  assert.deepEqual(Object.keys(table).sort(), ['id', 'made', 'names', 'phone']);
+  assert.deepEqual(Object.keys(table).sort(), ['at', 'id', 'made', 'names', 'phone']);
+  assert.ok(typeof table.at === 'number' && table.at > 0 && table.at <= Date.now());
   assert.deepEqual(table.names, first.map((part) => part.name));
   assert.deepEqual(await elsewhere(await openBackup(one, 'auto-pass'), fromShelf), held);
   assert.deepEqual(await elsewhere(await openBackup(two, 'auto-pass'), fromShelf), held);
@@ -3359,3 +3361,35 @@ t('a backup sent to the server by hand says before it starts that all of it goes
   assert.match(screen, /CAN_AUTO_BACKUP\n\s+\? t\("With automatic backups on, only what is new goes each time\."\)/);
 });
 
+
+t('a backup says, once opened, when it was made, on this phone or another, how large it is, and how many of the phone\'s SMS and calls it holds; nothing of its spaces', async () => {
+  await phone();
+  const before = Date.now();
+  const sms = utf8Encode('EREVOS SMS 1\n');
+  const counted = new Uint8Array(sms.length + 12);
+  counted.set(sms);
+  new DataView(counted.buffer).setUint32(sms.length, 120);
+  new DataView(counted.buffer).setUint32(sms.length + 4, 3);
+  const calls = phoneCallsEntry({ calls: [{ number: '+306922222222', presentation: 1, date: 1_800_000_000_000, duration: 75, type: 2, features: 0, new: false, sim: 0 }], blocked: ['+302103333333'] });
+  const file = await backUp(await backupKey('backup-pass'), { phoneSms: counted, phoneCalls: calls });
+  const opened = await openBackup(file, 'backup-pass');
+  const said = await backupSummary(opened, 'copy.erevos');
+  assert.ok(said.made >= before && said.made <= Date.now());
+  assert.equal(said.here, true);
+  assert.equal(said.size, file.length + opened.parts!.names.length * BARE_PART);
+  assert.deepEqual([said.sms, said.calls], [{ sms: 120, mms: 3 }, { calls: 1, blocked: 1 }]);
+  assert.deepEqual(Object.keys(said).sort(), ['calls', 'here', 'made', 'size', 'sms']);
+  // On another phone it says so; one from before it said when, by its name, on this phone's clock.
+  store.delete('erevos.phone-id');
+  const older = { ...opened, parts: { ...opened.parts!, at: 0 } };
+  const another = await backupSummary(older, 'erevos-backup-2026-11-30-0501.erevos');
+  assert.equal(another.here, false);
+  assert.equal(another.made, new Date(2026, 10, 30, 5, 1).getTime());
+  // Neither: it cannot say; nor which phone, from before phones were named.
+  const unnamed = await backupSummary({ ...older, parts: { ...older.parts, phone: '' } }, 'copy.erevos');
+  assert.deepEqual([unnamed.made, unnamed.here], [0, null]);
+  assert.equal(madeByName('erevos-backup-2026-13-30-0501.erevos'), 0);
+  // Without SMS and calls it says none.
+  const plain = await backupSummary(await openBackup(await backUp(await backupKey('backup-pass')), 'backup-pass'), 'x');
+  assert.deepEqual([plain.sms, plain.calls], [null, null]);
+});

@@ -109,6 +109,7 @@ import {
 } from "../lib/backup-check";
 import { phoneSettingsForBackup } from "../lib/backup-native";
 import { afterRestore, beforeRestore } from "../lib/backup-settings";
+import { backupSummary, type BackupSummary } from "../lib/backup-summary";
 import {
   backsUpSms,
   canBackUpSms,
@@ -1318,13 +1319,14 @@ export default function Backups() {
         );
         if (!withoutCalls) return;
       }
+      const held = await heldLines(backup, opening.name);
       if (
         await confirm(
           t("Replace everything"),
-          t(
+          `${held ? `${held}\n\n` : ""}${t(
             "Every space on {device}, with its contacts, messages and hidden chats, will be replaced by what the backup holds. What is here now and not in the backup is gone for good. Then Erevos opens as it was when the backup was made, with the passwords used then.",
             { device: t(THIS_DEVICE) },
-          ),
+          )}`,
         )
       ) {
         // Nothing may keep what was here over what the backup brings: the receiver stops first,
@@ -2525,6 +2527,39 @@ function sizeText(bytes: number): string {
   return bytes < 1024 * 1024
     ? `${Math.max(1, Math.round(bytes / 1024))} KB`
     : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+// What a backup says of itself, as short lines for the question before it replaces everything:
+// when it was made, and here if it was, how large it is, the phone's SMS and calls in it, and that
+// what was written after it is not in it. Empty when it cannot be read. One made on another phone
+// is not said to be: so is every backup of a phone formatted since, or of an Erevos installed anew
+// (lock/restored.ts phoneId), which would only alarm.
+async function heldLines(backup: Backup, name: string): Promise<string> {
+  let held: BackupSummary;
+  try {
+    held = await backupSummary(backup, name);
+  } catch {
+    return "";
+  }
+  const date = held.made
+    ? new Date(held.made).toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" })
+    : "";
+  const device = t(THIS_DEVICE);
+  const lines: string[] = [];
+  if (held.made > 0) {
+    lines.push(held.here ? t("Made on {date}, on {device}.", { date, device }) : t("Made on {date}.", { date }));
+  } else if (held.here) {
+    lines.push(t("Made on {device}.", { device }));
+  }
+  lines.push(t("{size} in all, with its photos, files and voice messages.", { size: sizeText(held.size) }));
+  if (held.sms) {
+    lines.push(t("It holds {sms} SMS and {mms} MMS of the phone.", { sms: held.sms.sms, mms: held.sms.mms }));
+  }
+  if (held.calls) {
+    lines.push(plural(held.calls.calls, "{n} call of the phone.", "{n} calls of the phone."));
+  }
+  if (held.made > 0) lines.push(t("What was written after that is not in it."));
+  return lines.join("\n");
 }
 
 // How many of the backups on a server are offered to restore: it keeps the newest few anyway.

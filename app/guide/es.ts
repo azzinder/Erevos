@@ -3774,6 +3774,14 @@ mantén junta toda la carpeta. Está en **Ajustes** → **Datos y dispositivos**
   interruptor del servidor para el que se hace: la página del navegador en sí va como siempre. La aplicación de
   escritorio y la app web no tienen Tor: un servidor con el interruptor activado no recibe nada desde allí. Las piezas
   de copia que das a amigos ([Piezas de copias con amigos](#backup-pieces)) no llevan el interruptor.
+- **Qué guarda una copia:** una vez que su contraseña abre una copia, y antes de **Sustituirlo todo**, Erevos dice qué
+  hay en ella: cuándo se hizo, cuánto ocupa con sus fotos, archivos y mensajes de voz{~, y cuántos SMS y llamadas del
+  teléfono guarda|}. Una hecha en este teléfono lo dice, salvo que Erevos se haya instalado de nuevo en él desde
+  entonces, como tras formatear el teléfono. Dice también que lo escrito después no está en ella, para que una copia más
+  antigua que tus chats no se restaure sin que lo notes. De los espacios que hay dentro no se dice nada: cada uno sigue
+  cifrado con su propia contraseña, y nada dice cuántos son. Una copia guarda, cifrada con el resto, cuándo se hizo; una
+  de antes de esta versión lo dice solo si lo dice el nombre de su archivo (erevos-backup-2026-11-30-0501…), y un Erevos
+  más antiguo no lo tiene en cuenta.
 - **Chats que siguieron después de la copia:** restaurar devuelve las claves de cada conversación como estaban
   entonces. Los mensajes que llegaron después de la copia y ya se leyeron no están en ella. Una conversación que
   siguió después de la copia dejaría de abrir mensajes nuevos, así que cada chat restaurado, el del espacio y el de

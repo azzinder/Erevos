@@ -3788,6 +3788,14 @@ la cartella. Si trova in **Impostazioni** → **Dati e dispositivi** →
   server per cui si fa: la pagina nel browser va come sempre. L’app per computer e l’app web non hanno Tor: un server
   con l’interruttore attivo non riceve nulla da lì. I pezzi del backup che dai agli amici ([Pezzi del backup presso
   amici](#backup-pieces)) non portano l’interruttore.
+- **Cosa contiene un backup:** una volta che la sua password apre un backup, e prima di **Sostituisci tutto**, Erevos
+  dice cosa c’è dentro: quando è stato fatto, quanto è grande con le sue foto, i file e i messaggi vocali{~, e quanti
+  SMS e chiamate del telefono contiene|}. Uno fatto su questo telefono lo dice, a meno che Erevos non vi sia stato
+  reinstallato nel frattempo, come dopo una formattazione del telefono. Dice anche che quello che è stato scritto dopo
+  non c’è, così un backup più vecchio delle tue chat non viene rimesso a tua insaputa. Degli spazi al suo interno non si
+  dice nulla: ognuno è ancora cifrato con la propria password, e nulla dice quanti siano. Un backup tiene, cifrato con
+  il resto, quando è stato fatto; uno di prima di questa versione lo dice solo se lo dice il nome del suo file
+  (erevos-backup-2026-11-30-0501…), e un Erevos più vecchio non ne tiene conto.
 - **Le chat proseguite dopo il backup:** il ripristino rimette le chiavi di ogni conversazione com’erano allora. I
   messaggi arrivati dopo il backup e già letti non ci sono. Una conversazione proseguita dopo il backup smetterebbe di
   aprire i nuovi messaggi, quindi ogni chat ripristinata, quella dello spazio e quella di ogni posto nascosto quando

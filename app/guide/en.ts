@@ -3489,6 +3489,13 @@ automatic backup uses the files of the ones before it too: keep the whole folder
   Nextcloud sign-in follows the switch of the server it signs in for: the browser page itself goes as the browser
   always does. The desktop app and the web app have no Tor: a server with the switch on gets nothing from there.
   Backup pieces you give to friends ([Backup pieces with friends](#backup-pieces)) do not carry the switch.
+- **What a backup holds:** once its password opens a backup, and before **Replace everything**, Erevos says what is in
+  it: when it was made, how large it is with its photos, files and voice messages{~, and how many of the phone's SMS and
+  calls it holds|}. One made on this phone says so, unless Erevos was installed on it anew since, as after the phone was
+  formatted. It says too that what was written after that is not in it, so a backup older than your chats is not put
+  back unawares. Nothing of the spaces inside it is said: each is still encrypted with its own password, and nothing
+  says how many there are. A backup keeps, encrypted with the rest, when it was made; one from before this version says
+  it only if its file name does (erevos-backup-2026-11-30-0501…), and an older Erevos does not heed it.
 - **Chats that went on after the backup:** restoring puts back each conversation's keys as they were then. Messages
   that came after the backup and were already read are not in it. A conversation that went on after the backup would
   stop opening new messages, so each restored chat, the space's and each hidden place's as it opens, starts a new

@@ -4006,6 +4006,14 @@ ein automatisches Backup nutzt auch die Dateien der früheren: Halte den ganzen 
   immer. Die Desktop-App und die Web-App haben kein Tor: Ein Server mit eingeschaltetem Schalter bekommt von dort
   nichts. Backup-Teile, die du Freunden gibst ([Backup-Teile bei Freunden](#backup-pieces)), tragen den Schalter
   nicht.
+- **Was ein Backup enthält:** Sobald sein Passwort ein Backup öffnet, und vor **Alles ersetzen**, sagt Erevos, was darin
+  ist: wann es gemacht wurde, wie groß es mit seinen Fotos, Dateien und Sprachnachrichten ist{~, und wie viele SMS und
+  Anrufe des Telefons es enthält|}. Eines, das auf diesem Telefon gemacht wurde, sagt das, außer Erevos wurde seitdem
+  neu darauf installiert, wie nach dem Zurücksetzen des Telefons. Es sagt auch, dass das, was danach geschrieben wurde,
+  nicht darin ist, damit ein Backup, das älter ist als deine Chats, nicht unbemerkt zurückgespielt wird. Von den
+  Bereichen darin wird nichts gesagt: Jeder ist weiter mit seinem eigenen Passwort verschlüsselt, und nichts sagt, wie
+  viele es sind. Ein Backup behält, mit dem Rest verschlüsselt, wann es gemacht wurde; eines von vor dieser Version sagt
+  es nur, wenn sein Dateiname es sagt (erevos-backup-2026-11-30-0501…), und ein älteres Erevos beachtet es nicht.
 - **Chats, die nach dem Backup weitergingen:** Das Wiederherstellen setzt die Schlüssel jeder Unterhaltung so zurück,
   wie sie damals waren. Nachrichten, die nach dem Backup kamen und schon gelesen waren, sind nicht darin. Eine
   Unterhaltung, die nach dem Backup weiterging, würde keine neuen Nachrichten mehr öffnen, also beginnt jeder
