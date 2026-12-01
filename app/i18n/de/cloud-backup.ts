@@ -309,4 +309,32 @@ export const cloudBackup: Record<string, string> = {
     "Chats, Kontakte und Einstellungen werden wiederhergestellt…",
   "Keep Erevos open until it is done: then it opens again as the backup has it.":
     "Lass Erevos offen, bis es fertig ist: Dann öffnet es sich wieder so, wie das Backup es hat.",
+  "The last confirmed backup":
+    "Das letzte bestätigte Backup",
+  "Automatic backups are off, so Erevos has none to confirm. Turn them on under Automatic backups, below.":
+    "Automatische Backups sind aus, also hat Erevos keines zu bestätigen. Schalte sie unten unter „Automatische Backups“ ein.",
+  "{when}, in {place}.":
+    "{when}, in {place}.",
+  "None yet: the first is made while Erevos is open.":
+    "Noch keines: Das erste entsteht, während Erevos offen ist.",
+  "It is older than automatic backups should leave it. Keep Erevos open for a moment, or press Back up now.":
+    "Es ist älter, als automatische Backups es werden lassen sollten. Lass Erevos einen Moment offen oder tippe auf „Jetzt sichern“.",
+  "It holds every space, with its chats, photos and files, and the phone’s SMS and calls.":
+    "Es enthält jeden Bereich mit seinen Chats, Fotos und Dateien sowie die SMS und Anrufe des Telefons.",
+  "It holds every space, with its chats, photos and files, and the phone’s SMS.":
+    "Es enthält jeden Bereich mit seinen Chats, Fotos und Dateien sowie die SMS des Telefons.",
+  "It holds every space, with its chats, photos and files, and the phone’s calls.":
+    "Es enthält jeden Bereich mit seinen Chats, Fotos und Dateien sowie die Anrufe des Telefons.",
+  "It holds every space, with its chats, photos and files.":
+    "Es enthält jeden Bereich mit seinen Chats, Fotos und Dateien.",
+  "Restore test, {when}: the password is right, and the newest backup opens in every place it goes to.":
+    "Wiederherstellungstest, {when}: Das Passwort stimmt, und das neueste Backup lässt sich an jedem Ort öffnen, an den es geht.",
+  "Restore test, {when}: the password is right, but a backup has a problem. See Check the backups, below.":
+    "Wiederherstellungstest, {when}: Das Passwort stimmt, aber ein Backup hat ein Problem. Siehe „Backups prüfen“ weiter unten.",
+  "Restore test":
+    "Wiederherstellungstest",
+  "Type the password of automatic backups, as a restore would ask for it. Erevos checks it is the right one, then reads the newest backup back from each place and opens it. Nothing Erevos keeps here changes.":
+    "Gib das Passwort der automatischen Backups ein, so wie eine Wiederherstellung danach fragen würde. Erevos prüft, ob es das richtige ist, liest dann das neueste Backup von jedem Ort zurück und öffnet es. Nichts von dem, was Erevos hier aufbewahrt, ändert sich.",
+  "Test":
+    "Testen",
 };

@@ -311,4 +311,32 @@ export const cloudBackup: Record<string, string> = {
     "Επαναφορά συνομιλιών, επαφών και ρυθμίσεων…",
   "Keep Erevos open until it is done: then it opens again as the backup has it.":
     "Κράτα το Erevos ανοιχτό μέχρι να τελειώσει: μετά ανοίγει ξανά όπως το έχει το αντίγραφο.",
+  "The last confirmed backup":
+    "Το τελευταίο επιβεβαιωμένο αντίγραφο",
+  "Automatic backups are off, so Erevos has none to confirm. Turn them on under Automatic backups, below.":
+    "Τα αυτόματα αντίγραφα ασφαλείας είναι κλειστά, οπότε το Erevos δεν έχει κάποιο να επιβεβαιώσει. Άνοιξέ τα πιο κάτω, στα «Αυτόματα αντίγραφα ασφαλείας».",
+  "{when}, in {place}.":
+    "{when}, σε: {place}.",
+  "None yet: the first is made while Erevos is open.":
+    "Κανένα ακόμα: το πρώτο γίνεται όσο το Erevos είναι ανοιχτό.",
+  "It is older than automatic backups should leave it. Keep Erevos open for a moment, or press Back up now.":
+    "Είναι παλαιότερο από όσο θα έπρεπε με τα αυτόματα αντίγραφα. Κράτα το Erevos ανοιχτό για λίγο ή πάτησε «Αντίγραφο τώρα».",
+  "It holds every space, with its chats, photos and files, and the phone’s SMS and calls.":
+    "Περιέχει κάθε χώρο, με τις συνομιλίες, τις φωτογραφίες και τα αρχεία του, και τα SMS και τις κλήσεις του τηλεφώνου.",
+  "It holds every space, with its chats, photos and files, and the phone’s SMS.":
+    "Περιέχει κάθε χώρο, με τις συνομιλίες, τις φωτογραφίες και τα αρχεία του, και τα SMS του τηλεφώνου.",
+  "It holds every space, with its chats, photos and files, and the phone’s calls.":
+    "Περιέχει κάθε χώρο, με τις συνομιλίες, τις φωτογραφίες και τα αρχεία του, και τις κλήσεις του τηλεφώνου.",
+  "It holds every space, with its chats, photos and files.":
+    "Περιέχει κάθε χώρο, με τις συνομιλίες, τις φωτογραφίες και τα αρχεία του.",
+  "Restore test, {when}: the password is right, and the newest backup opens in every place it goes to.":
+    "Δοκιμή επαναφοράς, {when}: ο κωδικός είναι σωστός και το νεότερο αντίγραφο ανοίγει σε κάθε μέρος όπου πηγαίνει.",
+  "Restore test, {when}: the password is right, but a backup has a problem. See Check the backups, below.":
+    "Δοκιμή επαναφοράς, {when}: ο κωδικός είναι σωστός, αλλά ένα αντίγραφο έχει πρόβλημα. Δες τον «Έλεγχο αντιγράφων» πιο κάτω.",
+  "Restore test":
+    "Δοκιμή επαναφοράς",
+  "Type the password of automatic backups, as a restore would ask for it. Erevos checks it is the right one, then reads the newest backup back from each place and opens it. Nothing Erevos keeps here changes.":
+    "Γράψε τον κωδικό των αυτόματων αντιγράφων, όπως θα τον ζητούσε μια επαναφορά. Το Erevos ελέγχει ότι είναι ο σωστός, μετά ξαναδιαβάζει το νεότερο αντίγραφο από κάθε μέρος και το ανοίγει. Τίποτα από όσα κρατά εδώ το Erevos δεν αλλάζει.",
+  "Test":
+    "Δοκιμή",
 };

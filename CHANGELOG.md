@@ -38,6 +38,12 @@ and 0.1.15 never came out.
   name, and **Fix** opens **Permissions**; when **Only while Erevos shows** is chosen, it says so, and a tap opens
   that setting. Before, only **Permissions** said it, by itself once after each new version. What it reads is the
   phone's, the same in every space.
+- **Backups say first whether you have one**: where automatic backups can be made, a card at the top of **Backups**
+  says when the last confirmed one was made and where, what a backup holds, whether it is older than it should be,
+  and why the last one failed, if it did. **Restore test** there asks for the password of automatic backups, as a
+  restore would, checks it is the right one, then reads the newest backup back from each place and opens it. Nothing
+  Erevos keeps changes. Before, the screen began with its choices, and nothing asked whether the password was still
+  known before the day it was needed.
 
 ### Under the hood
 

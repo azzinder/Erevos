@@ -25,6 +25,7 @@ export type WhatsNew = Changes & { version: string };
 
 export const NEXT: Changes = {
   forYou: [
+    mark("**Backups say first whether you have one, and let you test a restore**: the card at the top of **Backups** says when the last confirmed automatic backup was made and where, what it holds, and why the last one failed, if it did. **Restore test** asks for the password as a restore would and opens the newest backup from each place, changing nothing. See [Backups](#backup)."),
     mark("**Home says whether the phone is ready to receive**: on Android, a line above the chats says whether calls and messages come even with Erevos closed; when something they need is missing, it says what, and **Fix** opens **Permissions**. See [Chat through a server](#relay)."),
     mark("**Ways say in a word whether messages go, and what to do first**: on top of **Ways**, and after the **Ways** line on home, **Sending**, **Connecting…**, **Waiting** or **No connection**; when something keeps them, **What to do first** says what, with a button to where it is done. The card of the phones nearby names your contacts near now. See [How Erevos picks the path](#paths)."),
     mark("**Ways say whom SMS is ready for**: the SMS card of **Ways** names the contacts it is ready for, and those with no number linked, which it cannot reach; when SMS is turned on but Erevos is not the SMS app, **What to do first** says so. See [SMS](#sms)."),

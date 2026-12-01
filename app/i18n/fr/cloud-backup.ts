@@ -310,4 +310,32 @@ export const cloudBackup: Record<string, string> = {
     "Remise en place des discussions, contacts et réglages…",
   "Keep Erevos open until it is done: then it opens again as the backup has it.":
     "Garde Erevos ouvert jusqu’à la fin : il se rouvre ensuite tel que la sauvegarde l’a.",
+  "The last confirmed backup":
+    "La dernière sauvegarde confirmée",
+  "Automatic backups are off, so Erevos has none to confirm. Turn them on under Automatic backups, below.":
+    "Les sauvegardes automatiques sont désactivées : Erevos n’en a donc aucune à confirmer. Active-les plus bas, sous « Sauvegardes automatiques ».",
+  "{when}, in {place}.":
+    "{when}, dans {place}.",
+  "None yet: the first is made while Erevos is open.":
+    "Aucune pour l’instant : la première se fait pendant qu’Erevos est ouvert.",
+  "It is older than automatic backups should leave it. Keep Erevos open for a moment, or press Back up now.":
+    "Elle est plus ancienne que ne devraient le permettre les sauvegardes automatiques. Laisse Erevos ouvert un moment, ou appuie sur « Sauvegarder maintenant ».",
+  "It holds every space, with its chats, photos and files, and the phone’s SMS and calls.":
+    "Elle contient chaque espace, avec ses discussions, ses photos et ses fichiers, ainsi que les SMS et les appels du téléphone.",
+  "It holds every space, with its chats, photos and files, and the phone’s SMS.":
+    "Elle contient chaque espace, avec ses discussions, ses photos et ses fichiers, ainsi que les SMS du téléphone.",
+  "It holds every space, with its chats, photos and files, and the phone’s calls.":
+    "Elle contient chaque espace, avec ses discussions, ses photos et ses fichiers, ainsi que les appels du téléphone.",
+  "It holds every space, with its chats, photos and files.":
+    "Elle contient chaque espace, avec ses discussions, ses photos et ses fichiers.",
+  "Restore test, {when}: the password is right, and the newest backup opens in every place it goes to.":
+    "Test de restauration, {when} : le mot de passe est le bon, et la sauvegarde la plus récente s’ouvre à chaque endroit où elle va.",
+  "Restore test, {when}: the password is right, but a backup has a problem. See Check the backups, below.":
+    "Test de restauration, {when} : le mot de passe est le bon, mais une sauvegarde a un problème. Vois « Vérifier les sauvegardes », plus bas.",
+  "Restore test":
+    "Test de restauration",
+  "Type the password of automatic backups, as a restore would ask for it. Erevos checks it is the right one, then reads the newest backup back from each place and opens it. Nothing Erevos keeps here changes.":
+    "Saisis le mot de passe des sauvegardes automatiques, comme une restauration le demanderait. Erevos vérifie que c’est le bon, puis relit la sauvegarde la plus récente à chaque endroit et l’ouvre. Rien de ce qu’Erevos garde ici ne change.",
+  "Test":
+    "Tester",
 };

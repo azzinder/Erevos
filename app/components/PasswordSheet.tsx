@@ -18,14 +18,16 @@ export const MIN_PASSWORD = 4;
 export const MIN_BACKUP_PASSWORD = 12;
 
 // A sheet that asks for a password: a new one, typed twice (`repeat`), of at least `least`
-// characters, or one to open something. `hint` says what the new one is for, under its field.
+// characters, or one to open something. `hint` says what the new one is for, under its field;
+// `asks` what one typed once is asked for, where that needs saying.
 // `onSubmit` returns false when the password opens nothing, and throws for the errors it shows.
-export function PasswordSheet({ visible, title, repeat, least = MIN_PASSWORD, hint, warnWeak, submitLabel, onClose, onSubmit }: {
+export function PasswordSheet({ visible, title, repeat, least = MIN_PASSWORD, hint, asks, warnWeak, submitLabel, onClose, onSubmit }: {
   visible: boolean;
   title: string;
   repeat: boolean;
   least?: number;
   hint?: string;
+  asks?: string;
   /** A new password that guards a space or hidden chats: a word of care under a short one (lib/password-strength.ts). */
   warnWeak?: boolean;
   submitLabel: string;
@@ -86,7 +88,7 @@ export function PasswordSheet({ visible, title, repeat, least = MIN_PASSWORD, hi
   const ready = !!first && (!repeat || !!second) && !busy;
   return (
     <Sheet visible={visible} onClose={close} title={title}>
-      <Field label={repeat ? t('New password') : t('Password')} hint={repeat ? hint : undefined}>
+      <Field label={repeat ? t('New password') : t('Password')} hint={repeat ? hint : asks}>
         <Input
           value={first}
           onChangeText={setFirst}

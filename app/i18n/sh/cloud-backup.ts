@@ -309,4 +309,32 @@ export const cloudBackup: Record<string, string> = {
     "Vraćaju se razgovori, kontakti i podešavanja…",
   "Keep Erevos open until it is done: then it opens again as the backup has it.":
     "Držite Erevos otvoren dok ne završi: onda se ponovo otvara onakav kakvim ga ima rezervna kopija.",
+  "The last confirmed backup":
+    "Posljednja potvrđena rezervna kopija",
+  "Automatic backups are off, so Erevos has none to confirm. Turn them on under Automatic backups, below.":
+    "Automatske rezervne kopije su isključene, pa Erevos nema nijednu da potvrdi. Uključite ih niže, pod „Automatske rezervne kopije“.",
+  "{when}, in {place}.":
+    "{when}, u: {place}.",
+  "None yet: the first is made while Erevos is open.":
+    "Još nijedna: prva se pravi dok je Erevos otvoren.",
+  "It is older than automatic backups should leave it. Keep Erevos open for a moment, or press Back up now.":
+    "Starija je nego što bi automatske rezervne kopije smjele dopustiti. Ostavite Erevos otvoren na trenutak ili pritisnite „Napravi kopiju sada“.",
+  "It holds every space, with its chats, photos and files, and the phone’s SMS and calls.":
+    "Sadrži svaki prostor, s njegovim razgovorima, fotografijama i datotekama, te SMS-ove i pozive telefona.",
+  "It holds every space, with its chats, photos and files, and the phone’s SMS.":
+    "Sadrži svaki prostor, s njegovim razgovorima, fotografijama i datotekama, te SMS-ove telefona.",
+  "It holds every space, with its chats, photos and files, and the phone’s calls.":
+    "Sadrži svaki prostor, s njegovim razgovorima, fotografijama i datotekama, te pozive telefona.",
+  "It holds every space, with its chats, photos and files.":
+    "Sadrži svaki prostor, s njegovim razgovorima, fotografijama i datotekama.",
+  "Restore test, {when}: the password is right, and the newest backup opens in every place it goes to.":
+    "Proba vraćanja, {when}: lozinka je ispravna, a najnovija rezervna kopija se otvara na svakom mjestu na koje ide.",
+  "Restore test, {when}: the password is right, but a backup has a problem. See Check the backups, below.":
+    "Proba vraćanja, {when}: lozinka je ispravna, ali jedna rezervna kopija ima problem. Pogledajte „Provjera rezervnih kopija“, niže.",
+  "Restore test":
+    "Proba vraćanja",
+  "Type the password of automatic backups, as a restore would ask for it. Erevos checks it is the right one, then reads the newest backup back from each place and opens it. Nothing Erevos keeps here changes.":
+    "Upišite lozinku automatskih rezervnih kopija, onako kako bi je vraćanje tražilo. Erevos provjerava da je prava, zatim ponovo čita najnoviju rezervnu kopiju sa svakog mjesta i otvara je. Ništa od onoga što Erevos ovdje čuva se ne mijenja.",
+  "Test":
+    "Probaj",
 };

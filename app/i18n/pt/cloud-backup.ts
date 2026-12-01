@@ -309,4 +309,32 @@ export const cloudBackup: Record<string, string> = {
     "Restaurando conversas, contatos e configurações…",
   "Keep Erevos open until it is done: then it opens again as the backup has it.":
     "Mantenha o Erevos aberto até terminar: depois ele abre de novo como o backup o tem.",
+  "The last confirmed backup":
+    "O último backup confirmado",
+  "Automatic backups are off, so Erevos has none to confirm. Turn them on under Automatic backups, below.":
+    "Os backups automáticos estão desativados, então o Erevos não tem nenhum para confirmar. Ative-os mais abaixo, em “Backups automáticos”.",
+  "{when}, in {place}.":
+    "{when}, em {place}.",
+  "None yet: the first is made while Erevos is open.":
+    "Nenhum ainda: o primeiro é feito enquanto o Erevos está aberto.",
+  "It is older than automatic backups should leave it. Keep Erevos open for a moment, or press Back up now.":
+    "Ele é mais antigo do que os backups automáticos deveriam deixar. Mantenha o Erevos aberto por um momento ou toque em “Fazer backup agora”.",
+  "It holds every space, with its chats, photos and files, and the phone’s SMS and calls.":
+    "Ele contém todos os espaços, com suas conversas, fotos e arquivos, e os SMS e as chamadas do telefone.",
+  "It holds every space, with its chats, photos and files, and the phone’s SMS.":
+    "Ele contém todos os espaços, com suas conversas, fotos e arquivos, e os SMS do telefone.",
+  "It holds every space, with its chats, photos and files, and the phone’s calls.":
+    "Ele contém todos os espaços, com suas conversas, fotos e arquivos, e as chamadas do telefone.",
+  "It holds every space, with its chats, photos and files.":
+    "Ele contém todos os espaços, com suas conversas, fotos e arquivos.",
+  "Restore test, {when}: the password is right, and the newest backup opens in every place it goes to.":
+    "Teste de restauração, {when}: a senha está certa e o backup mais recente abre em cada lugar para onde vai.",
+  "Restore test, {when}: the password is right, but a backup has a problem. See Check the backups, below.":
+    "Teste de restauração, {when}: a senha está certa, mas um backup tem um problema. Veja “Verificar as cópias”, mais abaixo.",
+  "Restore test":
+    "Teste de restauração",
+  "Type the password of automatic backups, as a restore would ask for it. Erevos checks it is the right one, then reads the newest backup back from each place and opens it. Nothing Erevos keeps here changes.":
+    "Digite a senha dos backups automáticos, como uma restauração pediria. O Erevos verifica se é a certa, depois lê de volta o backup mais recente de cada lugar e o abre. Nada do que o Erevos guarda aqui muda.",
+  "Test":
+    "Testar",
 };
