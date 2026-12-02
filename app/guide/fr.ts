@@ -165,6 +165,11 @@ discussion en sourdine**. Au plus 10 discussions restent épinglées. Une discus
 qu’un nouveau message en vienne ; touche **Archivées** en haut pour voir ce que tu as archivé,{~ SMS compris,} et
 touche-le encore pour revenir. Les discussions masquées ont leurs propres discussions épinglées et archivées.
 
+**Supprimer les messages :** la discussion d’un contact ou d’un groupe, le doigt gardé dessus, a aussi **Supprimer les
+messages** : ses messages partent, et le contact ou le groupe reste. Pour un contact, Erevos demande **Ce téléphone** ou
+**Les deux téléphones**, comme ses détails ; ceux d’un groupe partent de ce téléphone seulement, et les membres gardent
+les leurs. Une discussion verrouillée par un PIN ne le montre qu’une fois ouverte.
+
 - **L’image** est dessinée à partir de la clé du contact : la même clé donne toujours les mêmes couleurs et la même lune{+
   (en verts sous Matrix)}, si bien que tu reconnais une discussion d’un coup d’œil sans aucune photo. Ce n’est pas une
   vérification de la clé ; le [numéro de sécurité](#relay) en est une.

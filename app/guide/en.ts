@@ -150,6 +150,10 @@ SMS}{-{~or an SMS conversation}}, for **Pin to the top**, **Archive** and, on An
 archived chat leaves the list until a new message comes from it; tap **Archived** at the top to see what you archived,{~
 SMS too,} and tap it again to go back. Hidden chats keep their own pinned and archived chats.
 
+**Delete messages:** a contact's chat or a group's, held down, also has **Delete messages**: its messages go, and the
+contact or the group stays. A contact's asks **This phone** or **Both phones**, as its details do; a group's go from
+this phone only, and the members keep theirs. A chat locked with a PIN shows it only once it is open.
+
 - **The picture** is drawn from the contact's key: the same key always gives the same colours and moon{+ (in greens under Matrix)}, so you know
   a chat at a glance without any photo. It is not a check of the key; the [safety number](#relay) is.
 - **The line under the search** says whether a server is set and your queue is ready. Tap it to set one up.

@@ -158,6 +158,11 @@ mentre il loro PIN le tiene aperte.
 **Archiviate** in alto per vedere ciò che hai archiviato,{~ SMS compresi,} e toccalo di nuovo per tornare. Le chat
 nascoste hanno le proprie chat fissate e archiviate.
 
+**Elimina messaggi:** la chat di un contatto o di un gruppo, tenuta premuta, ha anche **Elimina messaggi**: i suoi
+messaggi se ne vanno, e il contatto o il gruppo resta. Per un contatto chiede **Questo telefono** o **Entrambi i
+telefoni**, come i suoi dettagli; quelli di un gruppo se ne vanno solo da questo telefono, e i membri tengono i loro.
+Una chat bloccata con un PIN lo mostra solo quando è aperta.
+
 - **L’immagine** è disegnata dalla chiave del contatto: la stessa chiave dà sempre gli stessi colori e la stessa luna{+
   (nei verdi con Matrix)}, così riconosci una chat a colpo d’occhio senza nessuna foto. Non è una verifica della chiave;
   il [codice di sicurezza](#relay) lo è.

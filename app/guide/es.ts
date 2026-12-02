@@ -161,6 +161,11 @@ chats quedan fijados. Un chat archivado sale de la lista hasta que llega un mens
 arriba para ver lo que archivaste,{~ SMS también,} y tócalo otra vez para volver. Los chats ocultos tienen sus propios
 chats fijados y archivados.
 
+**Eliminar mensajes:** el chat de un contacto o de un grupo, mantenido pulsado, también tiene **Eliminar mensajes**: sus
+mensajes se van, y el contacto o el grupo se queda. El de un contacto pregunta **Este teléfono** o **Los dos
+teléfonos**, como sus detalles; los de un grupo se van solo de este teléfono, y los miembros conservan los suyos. Un
+chat bloqueado con un PIN lo muestra solo cuando está abierto.
+
 - **La imagen** se dibuja a partir de la clave del contacto: la misma clave da siempre los mismos colores y la misma luna{+
   (en verdes con Matrix)}, así que reconoces un chat de un vistazo sin ninguna foto. No es una comprobación de la clave;
   el [número de seguridad](#relay) sí lo es.

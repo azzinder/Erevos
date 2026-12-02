@@ -166,6 +166,11 @@ stummschalten**. Höchstens 10 Chats bleiben angeheftet. Ein archivierter Chat v
 Nachricht von dort kommt; tippe oben auf **Archiviert**, um zu sehen, was du archiviert hast,{~ auch SMS,} und tippe noch
 einmal, um zurückzugehen. Versteckte Chats haben ihre eigenen angehefteten und archivierten Chats.
 
+**Nachrichten löschen:** Der Chat eines Kontakts oder einer Gruppe hat gedrückt gehalten auch **Nachrichten löschen**:
+Seine Nachrichten verschwinden, der Kontakt oder die Gruppe bleibt. Bei einem Kontakt fragt Erevos **Dieses Telefon**
+oder **Beide Telefone**, wie in seinen Details; bei einer Gruppe verschwinden sie nur auf diesem Telefon, und die
+Mitglieder behalten ihre. Ein Chat mit PIN zeigt es erst, wenn er offen ist.
+
 - **Das Bild** wird aus dem Schlüssel des Kontakts gezeichnet: Derselbe Schlüssel ergibt immer dieselben Farben und
   denselben Mond{+ (in Grüntönen unter Matrix)}, sodass du einen Chat auf einen Blick erkennst, ohne Foto. Es ist keine
   Prüfung des Schlüssels; das ist die [Sicherheitsnummer](#relay).

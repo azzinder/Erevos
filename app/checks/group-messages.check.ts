@@ -398,6 +398,13 @@ test('replies, stickers, polls, reactions, votes, pins, edits and deleting go to
   await bob.groups.deleteHere(id, asked.tag);
   assert.equal(said(bob, id).length, 0);
   assert.equal(said(alice, id).length, 1);
+
+  // Delete messages (#100): every message of the group goes on this phone, its notes too; the
+  // group stays, and the members keep theirs.
+  await alice.groups.clearHere(id);
+  assert.equal(alice.groups.messages(id).length, 0);
+  assert.ok(alice.groups.list().some((g) => g.id === id));
+  assert.ok(bob.groups.messages(id).length > 0);
 });
 
 test('a poll ended, a contact card and what the group is about go to every member, the last from its admin only', { skip: !existsSync(built) }, async () => {

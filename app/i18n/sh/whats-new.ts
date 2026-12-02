@@ -4,6 +4,8 @@
 
 // The Serbo-Croatian of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/sh/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Delete messages from the list**: hold a contact's chat or a group's down on the home screen, or in hidden chats, and tap **Delete messages**: its messages go, the contact or the group stays. A group's Details have it too. See [Getting started](#start).":
+    "**Brisanje poruka s popisa**: na početnom ekranu, ili u skrivenim razgovorima, zadržite razgovor s kontaktom ili grupom i dodirnite **Obriši poruke**: njegove poruke nestaju, a kontakt ili grupa ostaje. Imaju ga i detalji grupe. Pogledajte [Prvi koraci](#start).",
   "**Leftovers ask first whether every PIN and password is typed**: **Find leftovers** no longer counts the photos and files of hidden chats you did not open there as leftovers: it asks first, every time, whether you typed each PIN and password, and counts nothing until you say so. See [Backups](#backup).":
     "**Ostaci prvo pitaju jesu li upisani svaki PIN i lozinka**: **Pronađi ostatke** više ne broji kao ostatke fotografije i datoteke skrivenih razgovora koje tamo niste otvorili: prvo pita, svaki put, jeste li upisali svaki PIN i lozinku, i ne broji ništa dok to ne kažete. Pogledajte [Rezervne kopije](#backup).",
   "**What takes room speaks in words**: its rows no longer show file names, such as \"Other: erevos-contacts\", but what they are, such as **Contacts, chats and settings, encrypted**. See [Backups](#backup).":

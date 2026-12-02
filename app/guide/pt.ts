@@ -158,6 +158,11 @@ ficam fixadas. Uma conversa arquivada sai da lista até chegar uma mensagem nova
 para ver o que você arquivou,{~ SMS também,} e toque de novo para voltar. As conversas ocultas têm suas próprias
 conversas fixadas e arquivadas.
 
+**Apagar mensagens:** a conversa de um contato ou de um grupo, segurada, também tem **Apagar mensagens**: as mensagens
+dela somem, e o contato ou o grupo fica. A de um contato pergunta **Este celular** ou **Os dois celulares**, como os
+detalhes dele; as de um grupo somem só deste celular, e os membros ficam com as deles. Uma conversa bloqueada com um PIN
+só mostra isso quando está aberta.
+
 - **A imagem** é desenhada a partir da chave do contato: a mesma chave dá sempre as mesmas cores e a mesma lua{+ (em tons
   de verde no Matrix)}, para você reconhecer uma conversa de relance sem nenhuma foto. Não é uma verificação da chave; o
   [número de segurança](#relay) é.

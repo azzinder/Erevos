@@ -931,6 +931,16 @@ export class Groups {
     });
   }
 
+  /** Deletes every message of a group on this phone only, the group's notes too; the members keep theirs, and the group stays. */
+  clearHere(id: string): Promise<void> {
+    return this.run(async () => {
+      const group = this.find(id);
+      if (!group || group.messages.length === 0) return;
+      await this.save(this.withGroup({ ...group, messages: [] }));
+      this.changed();
+    });
+  }
+
   /**
    * Sends a photo or file, or with `ms` a voice message, to the group: `offer` says where it is on
    * our relay and its key, and `ref` where it is kept here. With `parts`, what it answers, or that

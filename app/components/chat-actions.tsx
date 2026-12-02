@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 
-import { ask } from '../lib/alert';
+import { ask, confirm } from '../lib/alert';
 import { archiveChat, arrangeChats, chatListOf, forgetArchived, isArchived, isPinnedHere, mutedNotify, onChatListChanged, pinChat, type Arranged, type ChatListPlace } from '../lib/chat-list';
 import { t } from '../lib/i18n';
 import { shownName, type InboxRow } from '../lib/inbox';
@@ -20,7 +20,7 @@ import { spaceGroupsAt } from '../lib/space-groups';
 import { xmppNow, xmppSetNotify } from '../lib/xmpp-store';
 import { EMPTY_CHAT_LIST, MAX_CHAT_PINS, type ChatListData } from '../lock/chat-list-data';
 import { radius, space, type Colors } from '../theme/colors';
-import { useStyles } from '../theme/context';
+import { useStyles, useTheme } from '../theme/context';
 import { canNotifyChats } from './chat-notify-sheet';
 import { Sheet, Text } from './ui';
 import { offerUndo } from './undo-bar';
@@ -31,6 +31,9 @@ import { offerUndo } from './undo-bar';
 // which has its own (components/sms-actions.tsx): an Erevos contact's, a group's, a Matrix room's, an
 // XMPP chat's and a Nostr one's, the space's on home and a hidden place's in its hidden chats, each
 // list kept apart. A Matrix room is pinned as our favourite (m.favourite), in our Matrix account.
+// Delete messages (#100) deletes a chat's messages and keeps the contact or the group: a contact's as
+// its Details do (app/chat.tsx deleteMessages, This phone or Both phones), a group's on this phone
+// only. Not for a chat locked with a PIN, whose messages go only once it is open.
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -107,21 +110,31 @@ async function muteChat(row: InboxRow, on: boolean, place: ChatListPlace, where:
   }
 }
 
+/** Deletes every message of a group on this phone, after one question. */
+async function clearGroup(row: InboxRow, id: string, place: ChatListPlace): Promise<void> {
+  if (!(await confirm(t('Delete messages'), t('Delete the messages of {name} on this phone? They cannot be brought back. The members keep theirs, and the group stays.', { name: shownName(row) }), t('Delete')))) return;
+  const groups = await (place.pocket === undefined ? spaceGroupsAt : placeGroupsAt(place.space, place.pocket, place.key)).groups();
+  await groups.clearHere(id);
+}
+
 /**
  * The actions of the chat held down (`target`), in a sheet. `place`: where the list keeps its order;
  * `where`: whose network accounts it shows. `undo`: Undo shows after archiving, as on home (not in
  * hidden chats, where the bar of the next screen would tell of them). `onChanged`: something of the
- * chat changed that its row shows (muted), for the list to read it again.
+ * chat changed that its row shows (muted), for the list to read it again. `onDeleteContact`: asks
+ * to delete the messages of a contact's chat (by identity), as its Details do.
  */
-export function ChatActions({ target, place, where, undo = false, onClose, onChanged }: {
+export function ChatActions({ target, place, where, undo = false, onClose, onChanged, onDeleteContact }: {
   target: InboxRow | null;
   place: ChatListPlace | null;
   where: NetworkWhere;
   undo?: boolean;
   onClose: () => void;
   onChanged?: () => void;
+  onDeleteContact?: (identity: string) => void;
 }) {
   const styles = useStyles(makeStyles);
+  const { colors } = useTheme();
   const [data, setData] = useState<ChatListData | null>(null);
 
   useEffect(() => {
@@ -187,17 +200,26 @@ export function ChatActions({ target, place, where, undo = false, onClose, onCha
       .catch(notDone);
   }
 
-  const rows: { label: string; run: () => void; note?: string }[] = [
+  function deleteMessages() {
+    onClose();
+    const kind = kindOf(row);
+    if (kind.kind === 'contact') onDeleteContact?.(kind.identity);
+    else if (kind.kind === 'group') clearGroup(row, kind.id, place!).then(() => onChanged?.()).catch(notDone);
+  }
+
+  const rows: { label: string; run: () => void; note?: string; danger?: boolean }[] = [
     { label: pinned ? t('Unpin') : t('Pin to the top'), run: pin, ...(matrixRoom ? { note: t('As your favourite on Matrix: your other Matrix apps show it so too.') } : {}) },
     { label: archived ? t('Unarchive') : t('Archive'), run: archive },
   ];
   if (canNotifyChats) rows.push({ label: row.muted ? t('Unmute this chat') : t('Mute this chat'), run: mute });
+  const kind = kindOf(row).kind;
+  if (!row.locked && ((kind === 'contact' && onDeleteContact) || kind === 'group')) rows.push({ label: t('Delete messages'), run: deleteMessages, danger: true });
 
   return (
     <Sheet visible onClose={onClose} title={shownName(row)}>
       {rows.map((item) => (
         <Pressable key={item.label} accessibilityRole="button" disabled={!data} onPress={item.run} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-          <Text variant="bodyStrong" tone={data ? undefined : 'faint'}>
+          <Text variant="bodyStrong" tone={data ? undefined : 'faint'} color={data && item.danger ? colors.danger : undefined}>
             {item.label}
           </Text>
           {item.note ? (

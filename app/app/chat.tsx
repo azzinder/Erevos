@@ -323,12 +323,13 @@ export default function ChatScreen() {
   // the tag of a message to go to, starred or found. A call to start with the contact comes only
   // from a tap in Erevos (lib/call-handoff.ts), never from the address, which any app or web page
   // can open.
-  const { contact, hidden, setup, phone, at } = useLocalSearchParams<{
+  const { contact, hidden, setup, phone, at, ask: asked } = useLocalSearchParams<{
     contact?: string;
     hidden?: string;
     setup?: string;
     phone?: string;
     at?: string;
+    ask?: string;
   }>();
   const fromSearch = hidden === 'open';
   // A hidden contact's call answered with no PIN (components/hidden-ring-screen.tsx): the place's
@@ -428,6 +429,7 @@ export default function ChatScreen() {
               hiddenKey={null}
               initial={initial}
               at={initial && typeof at === 'string' && isTag(at) ? at : null}
+              deleteNow={!!initial && asked === 'delete'}
               initialCall={initialCall}
               linkNumber={linkNumber}
               relaySettings={setup === 'relay'}
@@ -486,12 +488,14 @@ function BackButton({ onPress }: { onPress?: () => void }) {
 
 // One chat: the space's own (`hiddenKey` null), or hidden chats, sealed with that key, in the
 // space's `pocket` of them.
-function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = null, linkNumber = '', relaySettings = false, nearbyOpen = false, inviteNow = false, codeNow = false, nearNow = false, shown, callOnly = false, onHidden, onChangePassword, onLook }: {
+function Chat({ hiddenKey, pocket = 0, initial = null, at = null, deleteNow = false, initialCall = null, linkNumber = '', relaySettings = false, nearbyOpen = false, inviteNow = false, codeNow = false, nearNow = false, shown, callOnly = false, onHidden, onChangePassword, onLook }: {
   hiddenKey: Uint8Array | null;
   pocket?: number;
   initial?: string | null;
   /** The tag of a message of the `initial` chat to go to once it shows. */
   at?: string | null;
+  /** Asks at once to delete the messages of the `initial` chat, as its Details do (a chat held down on home, #100). */
+  deleteNow?: boolean;
   /** A call to start with the `initial` contact once the chat is loaded. */
   initialCall?: 'voice' | 'video' | null;
   /** A phone number to link to the `initial` contact. */
@@ -2927,6 +2931,21 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       { text: t('Both phones'), style: 'destructive', onPress: () => void eraseOnBoth(peer, { all: true }, () => forgetChat(peer)) },
     ]);
   }
+
+  // Delete messages asked from home's list (deleteNow): asked once the chats are open, and what was
+  // imported is read, or a moment after if it cannot be.
+  const deleteAsked = useRef(!deleteNow);
+  const [importedLate, setImportedLate] = useState(false);
+  useEffect(() => {
+    if (!e2e || archive || deleteAsked.current) return;
+    const timer = setTimeout(() => setImportedLate(true), 1500);
+    return () => clearTimeout(timer);
+  }, [e2e, archive]);
+  useEffect(() => {
+    if (deleteAsked.current || !initial || !e2e || !history.current || !(archive || importedLate)) return;
+    deleteAsked.current = true;
+    deleteMessages(initial);
+  }, [e2e, archive, importedLate]);
 
   function deleteMessage(message: Message) {
     // One a relay holds for later is taken back from it, if it did not go yet (takeBackHeld).
@@ -7841,7 +7860,14 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                     ))}
                     {placeArchive && placeOrdered?.archived.length === 0 ? <Text tone="muted">{t('Nothing archived.')}</Text> : null}
                     {placeRows.length === 0 ? <Text tone="muted">{t('No hidden chats yet. Add a contact below, or move a chat here from its details.')}</Text> : null}
-                    <ChatActions target={placeTarget} place={chatListPlace} where="place" onClose={() => setPlaceTarget(null)} onChanged={() => e2e && setContacts(e2e.contacts())} />
+                    <ChatActions
+                      target={placeTarget}
+                      place={chatListPlace}
+                      where="place"
+                      onClose={() => setPlaceTarget(null)}
+                      onChanged={() => e2e && setContacts(e2e.contacts())}
+                      onDeleteContact={(identity) => deleteMessages(`${CONTACT_PREFIX}${identity}`)}
+                    />
                     {(placeWhere && canGroup()) || canMatrix() || canXmpp() || canNostrChat() || hasCore() ? (
                       // The place's own accounts on the networks (lib/place-networks.ts), apart from the space's,
                       // and its own linked devices (app/devices.tsx), which the space's know nothing of. On a

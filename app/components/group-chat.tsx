@@ -1101,6 +1101,21 @@ function MembersSheet({ visible, onClose, onOpen, info, name, faceName, contacts
               <Button title={t('Chat look')} kind="secondary" compact onPress={onStyle} />
               {onPin ? <Button title={info.locked ? t('Take the PIN off') : t('Lock with a PIN')} kind="secondary" compact onPress={onPin} /> : null}
             </Row>
+            {/* The messages go, the group stays (#100): as a contact's Delete messages, on this phone only. */}
+            <Button
+              title={t('Delete messages')}
+              kind="secondary"
+              disabled={busy}
+              onPress={() =>
+                void closeThenConfirm(
+                  t('Delete messages'),
+                  t('Delete the messages of {name} on this phone? They cannot be brought back. The members keep theirs, and the group stays.', { name: info.name }),
+                  t('Delete'),
+                ).then((ok) => {
+                  if (ok) void run(async () => (await groupsAt.groups()).clearHere(info.id));
+                })
+              }
+            />
             {out ? (
               <Button
                 title={t('Delete the group here')}

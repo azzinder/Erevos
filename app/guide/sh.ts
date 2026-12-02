@@ -154,6 +154,10 @@ razgovora ostaje prikvačeno. Arhivirani razgovor napušta popis dok iz njega ne
 **Arhivirano** na vrhu da vidite šta ste arhivirali{~, i SMS}, i dodirnite ponovo da se vratite. Skriveni razgovori imaju
 svoje prikvačene i arhivirane razgovore.
 
+**Obriši poruke:** razgovor s kontaktom ili grupom, kad ga zadržite, ima i **Obriši poruke**: njegove poruke nestaju, a
+kontakt ili grupa ostaje. Za kontakt pita **Ovaj telefon** ili **Oba telefona**, kao u njegovim detaljima; poruke grupe
+nestaju samo s ovog telefona, a članovi zadržavaju svoje. Razgovor zaključan PIN-om to pokazuje tek kad je otvoren.
+
 - **Slika** se iscrtava iz ključa kontakta: isti ključ uvijek daje iste boje i isti mjesec{+ (u zelenim tonovima pod
   Matrixom)}, pa razgovor prepoznajete na prvi pogled, bez ikakve fotografije. To nije provjera ključa; to je
   [sigurnosni broj](#relay).

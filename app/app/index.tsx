@@ -1148,7 +1148,15 @@ function Home() {
       <NewSmsSheet visible={writingSms} onClose={() => setWritingSms(false)} />
       <UndoBar bottom={insets.bottom + space.xl + 56 + space.md} />
       <SmsActions target={target} onClose={() => setTarget(null)} />
-      <ChatActions target={chatTarget} place={listPlace} where="space" undo onClose={() => setChatTarget(null)} onChanged={() => reload.current()} />
+      <ChatActions
+        target={chatTarget}
+        place={listPlace}
+        where="space"
+        undo
+        onClose={() => setChatTarget(null)}
+        onChanged={() => reload.current()}
+        onDeleteContact={(identity) => router.push(`/chat?contact=${identity}&ask=delete`)}
+      />
       {feed.sheet}
       <Sheet visible={door} onClose={closeDoor}>
         <Input

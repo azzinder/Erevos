@@ -22,6 +22,12 @@ and 0.1.15 never came out.
   encrypted lists and settings now show as **Contacts, chats and settings, encrypted**, Android's own folders for
   Erevos as one row, the speech and translation models, the photos taken while Erevos was locked and Erevos's folder
   in the phone's storage by name, and the rest as **Other** (`lib/app-space.ts`).
+- **Delete messages from the list** (#100): a chat's messages could be deleted only from a contact's **Details**, and a
+  group's only one by one. Now a contact's chat or a group's, held down on the home screen or in hidden chats, has
+  **Delete messages**: its messages go, and the contact or the group stays. A contact's asks **This phone** or **Both
+  phones**, as its Details do; a group's go from this phone only, the members keep theirs, and a group's Details have it
+  too. A chat locked with a PIN does not show it until it is open (`components/chat-actions.tsx`, `lib/groups.ts`
+  `clearHere`).
 
 ## 3.2.0-rc.8 (2026-12-02)
 

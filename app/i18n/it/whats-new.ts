@@ -4,6 +4,8 @@
 
 // The Italian of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/it/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Delete messages from the list**: hold a contact's chat or a group's down on the home screen, or in hidden chats, and tap **Delete messages**: its messages go, the contact or the group stays. A group's Details have it too. See [Getting started](#start).":
+    "**Elimina messaggi dall’elenco**: tieni premuta la chat di un contatto o di un gruppo nella schermata principale, o nelle chat nascoste, e tocca **Elimina messaggi**: i suoi messaggi se ne vanno, il contatto o il gruppo resta. Ce l’hanno anche i dettagli di un gruppo. Vedi [Per iniziare](#start).",
   "**Leftovers ask first whether every PIN and password is typed**: **Find leftovers** no longer counts the photos and files of hidden chats you did not open there as leftovers: it asks first, every time, whether you typed each PIN and password, and counts nothing until you say so. See [Backups](#backup).":
     "**Gli avanzi chiedono prima se ogni PIN e password è scritto**: **Cerca avanzi** non conta più come avanzi le foto e i file di chat nascoste che non hai aperto lì: chiede prima, ogni volta, se hai scritto ogni PIN e password, e non conta nulla finché non lo dici. Vedi [Backup](#backup).",
   "**What takes room speaks in words**: its rows no longer show file names, such as \"Other: erevos-contacts\", but what they are, such as **Contacts, chats and settings, encrypted**. See [Backups](#backup).":
