@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import {
@@ -211,4 +212,16 @@ test("the search for leftovers names through the notes too, before the places", 
     source,
     /const named = await idsOfDrops\(\);\s*for \(const place of places\) await idsOfPlace\(place, stores, named\);/,
   );
+});
+
+test("nothing is counted as a leftover before the owner says every PIN and password is typed, asked each time whatever there is", () => {
+  const card = readFileSync(new URL("../components/leftovers.tsx", import.meta.url), "utf8");
+  const from = card.indexOf("async function look()");
+  const body = card.slice(from, card.indexOf("async function remove()"));
+  // The question comes first, and going back counts nothing.
+  assert.ok(body.indexOf('t("Did you type every PIN and password?")') > 0);
+  assert.ok(body.indexOf("if (!sure) return;") < body.indexOf("findLeftovers("));
+  assert.ok(body.indexOf('t("Did you type every PIN and password?")') < body.indexOf("findLeftovers("));
+  // Asked the same whatever was typed: nothing in it says whether there are hidden chats.
+  assert.doesNotMatch(body.slice(0, body.indexOf("if (!sure) return;")), /searchHidden|searchOpens|hiddenHolder/);
 });

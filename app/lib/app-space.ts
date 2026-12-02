@@ -21,9 +21,28 @@ const KINDS: Record<string, () => string> = {
   "files/tor/": () => "Tor",
   "*.new": () => t("Left over from writes that did not end"),
   "*.part": () => t("Left over from writes that did not end"),
+  "erevos-drop-": () => t("Photos and videos taken while Erevos was locked"),
+  "files/speech/": () => t("Speech model, for In words"),
+  "files/translate/": () => t("Translation model"),
+  "external/": () => t("Erevos's folder in the phone's storage"),
   "cache/": () => t("Cache"),
   "code_cache/": () => t("Cache"),
 };
+
+// What Android keeps for Erevos itself, in folders of the app's space: its settings, its
+// databases and its web view's.
+const ANDROID = /^(?:shared_prefs|databases|no_backup|app_[a-z_]+|files\/(?:datastore|profileInstalled|profileinstaller[a-z_]*))\/$/;
+
+// A kind no row above names, in words, never its file name, which says nothing to the owner: a file
+// of Erevos's own (erevos-…) is one of its encrypted lists and settings (lock/sealed-file.ts), the
+// contacts, chats, groups and the rest; Android's own; anything else is Other.
+function labelOf(kind: string): string {
+  const named = KINDS[kind];
+  if (named) return named();
+  if (kind.startsWith("erevos-")) return t("Contacts, chats and settings, encrypted");
+  if (ANDROID.test(kind)) return t("Android's own files for Erevos");
+  return t("Other");
+}
 
 /** How much room Erevos takes, the largest first; null where it cannot be measured. */
 export async function measureAppSpace(): Promise<SpaceRow[] | null> {
@@ -36,7 +55,7 @@ export async function measureAppSpace(): Promise<SpaceRow[] | null> {
 export function spaceRows(rows: AppSpaceRow[]): SpaceRow[] {
   const joined = new Map<string, SpaceRow>();
   for (const { kind, bytes, files } of rows) {
-    const label = KINDS[kind]?.() ?? t("Other: {name}", { name: kind });
+    const label = labelOf(kind);
     const row = joined.get(label) ?? { label, bytes: 0, files: 0 };
     row.bytes += bytes;
     row.files += files;

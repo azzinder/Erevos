@@ -136,8 +136,32 @@ export const cloudBackup: Record<string, string> = {
     "Restos de escrituras que no terminaron",
   "Cache":
     "Caché",
-  "Other: {name}":
-    "Otros: {name}",
+  "Did you type every PIN and password?":
+    "¿Escribiste cada PIN y contraseña?",
+  "Read so far: this space only.":
+    "Leído hasta ahora: solo este espacio.",
+  "Read so far: this space and one more.":
+    "Leídos hasta ahora: este espacio y uno más.",
+  "Read so far: this space and {n} more.":
+    "Leídos hasta ahora: este espacio y {n} más.",
+  "Photos and files of hidden chats, or of a space, whose PIN or password you did not type above are counted as leftovers, and deleting them loses them for good. Erevos cannot tell whether you have any: type each one first.":
+    "Las fotos y archivos de chats ocultos, o de un espacio, cuyo PIN o contraseña no escribiste arriba cuentan como restos, y si los borras se pierden para siempre. Erevos no puede saber si tienes alguno: escribe primero cada uno.",
+  "Type them first":
+    "Escribirlos primero",
+  "Every one is typed":
+    "Están todos escritos",
+  "Photos and videos taken while Erevos was locked":
+    "Fotos y vídeos tomados con Erevos bloqueado",
+  "Speech model, for In words":
+    "Modelo de voz, para En palabras",
+  "Translation model":
+    "Modelo de traducción",
+  "Erevos's folder in the phone's storage":
+    "La carpeta de Erevos en el almacenamiento del teléfono",
+  "Contacts, chats and settings, encrypted":
+    "Contactos, chats y ajustes, cifrados",
+  "Android's own files for Erevos":
+    "Archivos propios de Android para Erevos",
   "Some of what a place keeps could not be read, so nothing is taken for a leftover. Try again later.":
     "Parte de lo que guarda un lugar no se pudo leer, así que nada se toma por un resto. Inténtalo más tarde.",
   "Nothing opens with that. Check it and type it again.":

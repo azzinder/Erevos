@@ -135,8 +135,32 @@ export const cloudBackup: Record<string, string> = {
     "Resti di scritture non concluse",
   "Cache":
     "Cache",
-  "Other: {name}":
-    "Altro: {name}",
+  "Did you type every PIN and password?":
+    "Hai scritto ogni PIN e password?",
+  "Read so far: this space only.":
+    "Letto finora: solo questo spazio.",
+  "Read so far: this space and one more.":
+    "Letti finora: questo spazio e un altro.",
+  "Read so far: this space and {n} more.":
+    "Letti finora: questo spazio e altri {n}.",
+  "Photos and files of hidden chats, or of a space, whose PIN or password you did not type above are counted as leftovers, and deleting them loses them for good. Erevos cannot tell whether you have any: type each one first.":
+    "Le foto e i file di chat nascoste, o di uno spazio, di cui non hai scritto sopra il PIN o la password contano come avanzi, e se li elimini si perdono per sempre. Erevos non può sapere se ne hai: scrivi prima ognuno.",
+  "Type them first":
+    "Prima li scrivo",
+  "Every one is typed":
+    "Li ho scritti tutti",
+  "Photos and videos taken while Erevos was locked":
+    "Foto e video fatti con Erevos bloccato",
+  "Speech model, for In words":
+    "Modello vocale, per In parole",
+  "Translation model":
+    "Modello di traduzione",
+  "Erevos's folder in the phone's storage":
+    "La cartella di Erevos nella memoria del telefono",
+  "Contacts, chats and settings, encrypted":
+    "Contatti, chat e impostazioni, cifrati",
+  "Android's own files for Erevos":
+    "File di Android per Erevos",
   "Some of what a place keeps could not be read, so nothing is taken for a leftover. Try again later.":
     "Parte di ciò che un luogo conserva non si è potuta leggere, quindi nulla viene preso per un avanzo. Riprova più tardi.",
   "Nothing opens with that. Check it and type it again.":

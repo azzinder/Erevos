@@ -135,8 +135,32 @@ export const cloudBackup: Record<string, string> = {
     "Ostaci nedovršenih upisa",
   "Cache":
     "Keš",
-  "Other: {name}":
-    "Ostalo: {name}",
+  "Did you type every PIN and password?":
+    "Jeste li upisali svaki PIN i lozinku?",
+  "Read so far: this space only.":
+    "Pročitano do sada: samo ovaj prostor.",
+  "Read so far: this space and one more.":
+    "Pročitano do sada: ovaj prostor i još jedan.",
+  "Read so far: this space and {n} more.":
+    "Pročitano do sada: ovaj prostor i još {n}. | Pročitano do sada: ovaj prostor i još {n}. | Pročitano do sada: ovaj prostor i još {n}.",
+  "Photos and files of hidden chats, or of a space, whose PIN or password you did not type above are counted as leftovers, and deleting them loses them for good. Erevos cannot tell whether you have any: type each one first.":
+    "Fotografije i datoteke skrivenih razgovora, ili nekog prostora, čiji PIN ili lozinku niste upisali gore računaju se kao ostaci, i ako ih obrišete gube se zauvijek. Erevos ne može znati imate li takve: prvo upišite svaki.",
+  "Type them first":
+    "Prvo ću ih upisati",
+  "Every one is typed":
+    "Svi su upisani",
+  "Photos and videos taken while Erevos was locked":
+    "Fotografije i video snimci snimljeni dok je Erevos bio zaključan",
+  "Speech model, for In words":
+    "Model govora, za Riječima",
+  "Translation model":
+    "Model prevođenja",
+  "Erevos's folder in the phone's storage":
+    "Mapa Erevosa u memoriji telefona",
+  "Contacts, chats and settings, encrypted":
+    "Kontakti, razgovori i postavke, šifrirani",
+  "Android's own files for Erevos":
+    "Androidove datoteke za Erevos",
   "Some of what a place keeps could not be read, so nothing is taken for a leftover. Try again later.":
     "Dio onoga što neko mjesto čuva nije se mogao pročitati, pa se ništa ne smatra ostatkom. Pokušaj kasnije.",
   "Nothing opens with that. Check it and type it again.":

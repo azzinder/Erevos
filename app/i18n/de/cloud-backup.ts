@@ -135,8 +135,32 @@ export const cloudBackup: Record<string, string> = {
     "Reste unvollendeter Schreibvorgänge",
   "Cache":
     "Cache",
-  "Other: {name}":
-    "Sonstiges: {name}",
+  "Did you type every PIN and password?":
+    "Hast du jede PIN und jedes Passwort eingegeben?",
+  "Read so far: this space only.":
+    "Bisher gelesen: nur dieser Bereich.",
+  "Read so far: this space and one more.":
+    "Bisher gelesen: dieser Bereich und einer mehr.",
+  "Read so far: this space and {n} more.":
+    "Bisher gelesen: dieser Bereich und {n} weitere.",
+  "Photos and files of hidden chats, or of a space, whose PIN or password you did not type above are counted as leftovers, and deleting them loses them for good. Erevos cannot tell whether you have any: type each one first.":
+    "Fotos und Dateien versteckter Chats oder eines Bereichs, deren PIN oder Passwort du oben nicht eingegeben hast, zählen als Reste, und wenn du sie löschst, sind sie für immer weg. Erevos kann nicht wissen, ob du solche hast: gib zuerst jede ein.",
+  "Type them first":
+    "Erst eingeben",
+  "Every one is typed":
+    "Alle sind eingegeben",
+  "Photos and videos taken while Erevos was locked":
+    "Fotos und Videos, aufgenommen, während Erevos gesperrt war",
+  "Speech model, for In words":
+    "Sprachmodell für In Worten",
+  "Translation model":
+    "Übersetzungsmodell",
+  "Erevos's folder in the phone's storage":
+    "Der Ordner von Erevos im Speicher des Telefons",
+  "Contacts, chats and settings, encrypted":
+    "Kontakte, Chats und Einstellungen, verschlüsselt",
+  "Android's own files for Erevos":
+    "Androids eigene Dateien für Erevos",
   "Some of what a place keeps could not be read, so nothing is taken for a leftover. Try again later.":
     "Einiges, was ein Ort aufbewahrt, ließ sich nicht lesen, daher gilt nichts als Rest. Versuche es später noch einmal.",
   "Nothing opens with that. Check it and type it again.":

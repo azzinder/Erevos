@@ -4,9 +4,9 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { confirm } from "../lib/alert";
+import { choose, confirm } from "../lib/alert";
 import { spaceText } from "../lib/app-space";
-import { t } from "../lib/i18n";
+import { plural, t } from "../lib/i18n";
 import {
   deleteLeftovers,
   findLeftovers,
@@ -175,11 +175,30 @@ export function LeftoversCard({ onDeleted }: { onDeleted?: () => void }) {
     }
   }
 
+  // Before anything is counted, the owner says every place is typed: the phone cannot tell
+  // whether there are hidden chats or other spaces, nor how many, and must not, so it asks every
+  // time, whatever there is. The photos and files of one not typed would be counted as leftovers,
+  // and deleting them would lose them for good.
   async function look() {
+    const open = currentSpace();
+    const more = places.current.filter((p) => !(p.holder === "space" && p.space === open.space)).length;
+    const sure = await choose(
+      t("Did you type every PIN and password?"),
+      [
+        more === 0
+          ? t("Read so far: this space only.")
+          : plural(more, "Read so far: this space and one more.", "Read so far: this space and {n} more."),
+        t(
+          "Photos and files of hidden chats, or of a space, whose PIN or password you did not type above are counted as leftovers, and deleting them loses them for good. Erevos cannot tell whether you have any: type each one first.",
+        ),
+      ].join(" "),
+      t("Type them first"),
+      t("Every one is typed"),
+    );
+    if (!sure) return;
     setBusy(true);
     say("");
     try {
-      const open = currentSpace();
       keep({ holder: "space", space: open.space, key: open.key });
       setFound(await findLeftovers(places.current));
     } catch (error) {

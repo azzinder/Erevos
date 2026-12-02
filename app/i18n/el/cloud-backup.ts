@@ -137,8 +137,32 @@ export const cloudBackup: Record<string, string> = {
     "Υπολείμματα από εγγραφές που δεν ολοκληρώθηκαν",
   "Cache":
     "Κρυφή μνήμη",
-  "Other: {name}":
-    "Άλλα: {name}",
+  "Did you type every PIN and password?":
+    "Έγραψες κάθε PIN και κωδικό;",
+  "Read so far: this space only.":
+    "Διαβάστηκε ως τώρα: μόνο αυτός ο χώρος.",
+  "Read so far: this space and one more.":
+    "Διαβάστηκαν ως τώρα: αυτός ο χώρος και ένας ακόμα.",
+  "Read so far: this space and {n} more.":
+    "Διαβάστηκαν ως τώρα: αυτός ο χώρος και {n} ακόμα.",
+  "Photos and files of hidden chats, or of a space, whose PIN or password you did not type above are counted as leftovers, and deleting them loses them for good. Erevos cannot tell whether you have any: type each one first.":
+    "Οι φωτογραφίες και τα αρχεία κρυφών συνομιλιών, ή ενός χώρου, που το PIN ή τον κωδικό τους δεν έγραψες παραπάνω μετριούνται ως υπολείμματα, και αν τα διαγράψεις χάνονται για πάντα. Το Erevos δεν μπορεί να ξέρει αν έχεις τέτοια: γράψε πρώτα το καθένα.",
+  "Type them first":
+    "Θα τα γράψω πρώτα",
+  "Every one is typed":
+    "Τα έγραψα όλα",
+  "Photos and videos taken while Erevos was locked":
+    "Φωτογραφίες και βίντεο που τραβήχτηκαν με το Erevos κλειδωμένο",
+  "Speech model, for In words":
+    "Μοντέλο ομιλίας, για το Σε λέξεις",
+  "Translation model":
+    "Μοντέλο μετάφρασης",
+  "Erevos's folder in the phone's storage":
+    "Ο φάκελος του Erevos στον χώρο αποθήκευσης του τηλεφώνου",
+  "Contacts, chats and settings, encrypted":
+    "Επαφές, συνομιλίες και ρυθμίσεις, κρυπτογραφημένα",
+  "Android's own files for Erevos":
+    "Αρχεία του Android για το Erevos",
   "Some of what a place keeps could not be read, so nothing is taken for a leftover. Try again later.":
     "Κάποια από όσα κρατά ένα μέρος δεν διαβάστηκαν, οπότε τίποτα δεν θεωρείται υπόλειμμα. Δοκίμασε ξανά αργότερα.",
   "Nothing opens with that. Check it and type it again.":

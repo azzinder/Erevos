@@ -8,6 +8,21 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
+## Unreleased
+
+### For you
+
+- **Leftovers ask first whether every PIN and password is typed** (#99): **Find leftovers** counted at once whatever
+  the places read so far did not name, so with only the open space read, the photos and files of its hidden chats
+  showed as gigabytes of leftovers, with **Delete them** beside them. It now asks first, every time, whether you typed
+  the PIN of each of your hidden chats and the password of any other space, says how many were read, and counts
+  nothing until you say so. It asks the same whatever there is, since Erevos cannot tell whether you have any, so the
+  question tells no one that you do (`components/leftovers.tsx`).
+- **What takes room speaks in words** (#99): rows such as "Other: erevos-contacts" said a file's name. Erevos's own
+  encrypted lists and settings now show as **Contacts, chats and settings, encrypted**, Android's own folders for
+  Erevos as one row, the speech and translation models, the photos taken while Erevos was locked and Erevos's folder
+  in the phone's storage by name, and the rest as **Other** (`lib/app-space.ts`).
+
 ## 3.2.0-rc.8 (2026-12-02)
 
 The eighth release candidate of Erevos Lite: Erevos 3.0.0-rc.8 for Erevos's own chats and calls, with what is below.
