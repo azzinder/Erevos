@@ -64,6 +64,8 @@ export const chat: Record<string, string> = {
   'Not deleted. {reason}': 'Non eliminato. {reason}',
   'Delete the messages with {name}? They cannot be brought back. Imported messages stay: delete them in Imported chats.': 'Eliminare i messaggi con {name}? Non potranno essere recuperati. I messaggi importati restano: eliminali in «Chat importate».',
   'Delete the messages with {name}? They cannot be brought back.': 'Eliminare i messaggi con {name}? Non potranno essere recuperati.',
+  "Delete the messages with {name} on this phone? They cannot be brought back. To delete them on their phone too, open the chat, tap its name and then Delete messages.": "Eliminare i messaggi con {name} su questo telefono? Non potranno essere recuperati. Per eliminarli anche sul suo telefono, apri la chat, tocca il suo nome e poi «Elimina messaggi».",
+  "Delete the messages with {name} on this phone? They cannot be brought back. Imported messages stay: delete them in Imported chats. To delete them on their phone too, open the chat, tap its name and then Delete messages.": "Eliminare i messaggi con {name} su questo telefono? Non potranno essere recuperati. I messaggi importati restano: eliminali in «Chat importate». Per eliminarli anche sul suo telefono, apri la chat, tocca il suo nome e poi «Elimina messaggi».",
   'Delete the messages of {name} on this phone? They cannot be brought back. The members keep theirs, and the group stays.': 'Eliminare i messaggi di {name} su questo telefono? Non potranno essere recuperati. I membri tengono i loro, e il gruppo resta.',
   'Delete messages': 'Elimina messaggi',
   'This phone': 'Questo telefono',

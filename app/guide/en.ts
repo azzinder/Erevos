@@ -151,8 +151,9 @@ archived chat leaves the list until a new message comes from it; tap **Archived*
 SMS too,} and tap it again to go back. Hidden chats keep their own pinned and archived chats.
 
 **Delete messages:** a contact's chat or a group's, held down, also has **Delete messages**: its messages go, and the
-contact or the group stays. A contact's asks **This phone** or **Both phones**, as its details do; a group's go from
-this phone only, and the members keep theirs. A chat locked with a PIN shows it only once it is open.
+contact or the group stays. They go from this phone only, and the contact or the members keep theirs: to delete a
+contact's on their phone too, tap the chat's name and then **Delete messages**, which asks **This phone** or **Both
+phones**; hidden chats ask that from the list too. A chat locked with a PIN shows it only once it is open.
 
 - **The picture** is drawn from the contact's key: the same key always gives the same colours and moon{+ (in greens under Matrix)}, so you know
   a chat at a glance without any photo. It is not a check of the key; the [safety number](#relay) is.
@@ -323,7 +324,8 @@ phone's own settings do. In the other languages it is named in that language and
 - **Search the settings,** at the top, finds a setting by the start of its words, with or without accents, and shows
   where it is, such as {~**Phone and SMS › SMS**|**Privacy and security › Hidden chats**}. Tap it to open it.
 - **How visible are you?** Under the search, three choices for who sees your phone's internet address: **SPEED**,
-  **ANONYMOUS** and **INVISIBLE**. **What it changes** opens their screen. See [How visible are you?](#direct).
+  **ANONYMOUS** and **INVISIBLE**. Under each, an open eye marks who sees the address; a crossed eye, with the name
+  struck through, who does not. **What it changes** opens their screen. See [How visible are you?](#direct).
 - **Language · Γλώσσα,** the row under it, opens the list of languages, see Language below.
 - **A group** opens the list of its settings, and a setting opens its screen. A setting with parts, such as {~**SMS**|**Backups**},
   lists them, and each part opens alone.

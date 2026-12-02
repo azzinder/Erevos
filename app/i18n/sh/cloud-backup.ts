@@ -135,6 +135,8 @@ export const cloudBackup: Record<string, string> = {
     "Ostaci nedovršenih upisa",
   "Cache":
     "Keš",
+  "What you typed is not read yet. Tap Add first, then Find leftovers.":
+    "Ono što ste upisali još nije pročitano. Prvo dodirnite „Dodaj“, pa „Pronađi ostatke“.",
   "Did you type every PIN and password?":
     "Jeste li upisali svaki PIN i lozinku?",
   "Read so far: this space only.":

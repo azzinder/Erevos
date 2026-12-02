@@ -4,6 +4,8 @@
 
 // The Greek of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/el/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**How visible are you? shows who sees your address**: under SPEED, ANONYMOUS and INVISIBLE, **server** and **contacts** looked the same in all three. Now an open eye marks who sees your address, and a crossed eye, with the name struck through, who does not. See [How visible are you?](#direct).":
+    "**Το «Πόσο φαίνεσαι;» δείχνει ποιος βλέπει τη διεύθυνσή σου**: κάτω από τα SPEED, ANONYMOUS και INVISIBLE, τα **server** και **επαφές** έμοιαζαν ίδια και στα τρία. Τώρα ένα ανοιχτό μάτι δείχνει ποιος βλέπει τη διεύθυνσή σου, και ένα διαγραμμένο μάτι, με το όνομα διαγραμμένο, ποιος όχι. Δες [Πόσο φαίνεσαι;](#direct).",
   "**Delete messages from the list**: hold a contact's chat or a group's down on the home screen, or in hidden chats, and tap **Delete messages**: its messages go, the contact or the group stays. A group's Details have it too. See [Getting started](#start).":
     "**Διαγραφή μηνυμάτων από τη λίστα**: κράτα πατημένη τη συνομιλία μιας επαφής ή μιας ομάδας στην αρχική οθόνη, ή στις κρυφές συνομιλίες, και πάτα **Διαγραφή μηνυμάτων**: φεύγουν τα μηνύματά της, η επαφή ή η ομάδα μένει. Το έχουν και οι Λεπτομέρειες μιας ομάδας. Δες [Πρώτα βήματα](#start).",
   "**Leftovers ask first whether every PIN and password is typed**: **Find leftovers** no longer counts the photos and files of hidden chats you did not open there as leftovers: it asks first, every time, whether you typed each PIN and password, and counts nothing until you say so. See [Backups](#backup).":

@@ -137,6 +137,8 @@ export const cloudBackup: Record<string, string> = {
     "Υπολείμματα από εγγραφές που δεν ολοκληρώθηκαν",
   "Cache":
     "Κρυφή μνήμη",
+  "What you typed is not read yet. Tap Add first, then Find leftovers.":
+    "Αυτό που έγραψες δεν διαβάστηκε ακόμα. Πάτα πρώτα «Προσθήκη» και μετά «Εύρεση υπολειμμάτων».",
   "Did you type every PIN and password?":
     "Έγραψες κάθε PIN και κωδικό;",
   "Read so far: this space only.":

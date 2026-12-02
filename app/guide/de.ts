@@ -167,9 +167,10 @@ Nachricht von dort kommt; tippe oben auf **Archiviert**, um zu sehen, was du arc
 einmal, um zurückzugehen. Versteckte Chats haben ihre eigenen angehefteten und archivierten Chats.
 
 **Nachrichten löschen:** Der Chat eines Kontakts oder einer Gruppe hat gedrückt gehalten auch **Nachrichten löschen**:
-Seine Nachrichten verschwinden, der Kontakt oder die Gruppe bleibt. Bei einem Kontakt fragt Erevos **Dieses Telefon**
-oder **Beide Telefone**, wie in seinen Details; bei einer Gruppe verschwinden sie nur auf diesem Telefon, und die
-Mitglieder behalten ihre. Ein Chat mit PIN zeigt es erst, wenn er offen ist.
+Seine Nachrichten verschwinden, der Kontakt oder die Gruppe bleibt. Sie verschwinden nur auf diesem Telefon, und der
+Kontakt oder die Mitglieder behalten ihre: Um die eines Kontakts auch auf dessen Telefon zu löschen, tippe auf den Namen
+des Chats und dann auf **Nachrichten löschen**, das **Dieses Telefon** oder **Beide Telefone** fragt; versteckte Chats
+fragen das auch aus der Liste. Ein Chat mit PIN zeigt es erst, wenn er offen ist.
 
 - **Das Bild** wird aus dem Schlüssel des Kontakts gezeichnet: Derselbe Schlüssel ergibt immer dieselben Farben und
   denselben Mond{+ (in Grüntönen unter Matrix)}, sodass du einen Chat auf einen Blick erkennst, ohne Foto. Es ist keine
@@ -363,8 +364,9 @@ nicht lesen kannst.
 - **Einstellungen durchsuchen,** oben, findet eine Einstellung über den Anfang ihrer Wörter, mit oder ohne Akzente,
   und zeigt, wo sie ist, etwa {~**Telefon und SMS › SMS**|**Datenschutz und Sicherheit › Versteckte Chats**}. Tippe darauf, um sie zu öffnen.
 - **Wie sichtbar bist du?** Unter der Suche, drei Wahlmöglichkeiten dafür, wer die Internetadresse deines Telefons
-  sieht: **SPEED**, **ANONYMOUS** und **INVISIBLE**. **Was sie ändern** öffnet ihren Bildschirm. Siehe [Wie sichtbar
-  bist du?](#direct).
+  sieht: **SPEED**, **ANONYMOUS** und **INVISIBLE**. Darunter zeigt ein offenes Auge, wer die Adresse sieht; ein
+  durchgestrichenes Auge mit durchgestrichenem Namen, wer nicht. **Was sie ändern** öffnet ihren Bildschirm. Siehe
+  [Wie sichtbar bist du?](#direct).
 - **Sprache · Language,** die Zeile darunter, öffnet die Liste der Sprachen, siehe „Sprache“ weiter unten.
 - **Eine Gruppe** öffnet die Liste ihrer Einstellungen, und eine Einstellung öffnet ihren Bildschirm. Eine
   Einstellung mit Teilen, etwa {~**SMS**|**Backups**}, listet sie auf, und jeder Teil öffnet sich einzeln.

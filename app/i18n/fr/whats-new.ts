@@ -4,6 +4,8 @@
 
 // The French of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/fr/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**How visible are you? shows who sees your address**: under SPEED, ANONYMOUS and INVISIBLE, **server** and **contacts** looked the same in all three. Now an open eye marks who sees your address, and a crossed eye, with the name struck through, who does not. See [How visible are you?](#direct).":
+    "**« À quel point es-tu visible ? » montre qui voit ton adresse** : sous SPEED, ANONYMOUS et INVISIBLE, **serveur** et **contacts** avaient le même aspect dans les trois. Désormais un œil ouvert marque qui voit ton adresse, et un œil barré, avec le nom barré, qui ne la voit pas. Voir [À quel point es-tu visible ?](#direct).",
   "**Delete messages from the list**: hold a contact's chat or a group's down on the home screen, or in hidden chats, and tap **Delete messages**: its messages go, the contact or the group stays. A group's Details have it too. See [Getting started](#start).":
     "**Supprimer les messages depuis la liste** : garde le doigt sur la discussion d’un contact ou d’un groupe sur l’écran d’accueil, ou dans les discussions masquées, et touche **Supprimer les messages** : ses messages partent, le contact ou le groupe reste. Les détails d’un groupe l’ont aussi. Voir [Premiers pas](#start).",
   "**Leftovers ask first whether every PIN and password is typed**: **Find leftovers** no longer counts the photos and files of hidden chats you did not open there as leftovers: it asks first, every time, whether you typed each PIN and password, and counts nothing until you say so. See [Backups](#backup).":

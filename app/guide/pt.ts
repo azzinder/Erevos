@@ -159,9 +159,10 @@ para ver o que você arquivou,{~ SMS também,} e toque de novo para voltar. As c
 conversas fixadas e arquivadas.
 
 **Apagar mensagens:** a conversa de um contato ou de um grupo, segurada, também tem **Apagar mensagens**: as mensagens
-dela somem, e o contato ou o grupo fica. A de um contato pergunta **Este celular** ou **Os dois celulares**, como os
-detalhes dele; as de um grupo somem só deste celular, e os membros ficam com as deles. Uma conversa bloqueada com um PIN
-só mostra isso quando está aberta.
+dela somem, e o contato ou o grupo fica. Elas somem só deste celular, e o contato ou os membros ficam com as deles: para
+apagar as de um contato também no celular dele, toque no nome da conversa e depois em **Apagar mensagens**, que pergunta
+**Este celular** ou **Os dois celulares**; as conversas ocultas perguntam isso também pela lista. Uma conversa bloqueada
+com um PIN só mostra isso quando está aberta.
 
 - **A imagem** é desenhada a partir da chave do contato: a mesma chave dá sempre as mesmas cores e a mesma lua{+ (em tons
   de verde no Matrix)}, para você reconhecer uma conversa de relance sem nenhuma foto. Não é uma verificação da chave; o
@@ -344,8 +345,9 @@ em grupos, como fazem as configurações do próprio celular. Nos outros idiomas
 
 - **Buscar nas configurações,** no topo, encontra uma configuração pelo começo das palavras dela, com ou sem acentos,
   e mostra onde ela fica, como {~**Telefone e SMS › SMS**|**Privacidade e segurança › Conversas ocultas**}. Toque nela para abri-la.
-- **Quão visível você é?** Abaixo da busca, três escolhas para quem vê o endereço de internet do seu celular: **SPEED**,
-  **ANONYMOUS** e **INVISIBLE**. **O que muda** abre a tela delas. Veja [Quão visível você é?](#direct).
+- **Quão visível você é?** Abaixo da busca, três escolhas para quem vê o endereço de internet do seu celular:
+  **SPEED**, **ANONYMOUS** e **INVISIBLE**. Abaixo de cada uma, um olho aberto marca quem vê o endereço; um olho
+  riscado, com o nome riscado, quem não vê. **O que muda** abre a tela delas. Veja [Quão visível você é?](#direct).
 - **Idioma · Language,** a linha de baixo, abre a lista de idiomas, veja Idioma abaixo.
 - **Um grupo** abre a lista das configurações dele, e uma configuração abre a tela dela. Uma configuração com partes,
   como {~**SMS**|**Backups**}, lista essas partes, e cada parte abre sozinha.

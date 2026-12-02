@@ -65,6 +65,8 @@ export const chat: Record<string, string> = {
   'Not deleted. {reason}': 'Δεν διαγράφηκε. {reason}',
   'Delete the messages with {name}? They cannot be brought back. Imported messages stay: delete them in Imported chats.': 'Διαγραφή των μηνυμάτων με {name}; Δεν μπορούν να επανέλθουν. Τα εισαγμένα μηνύματα μένουν: διάγραψέ τα στις «Εισαγμένες συνομιλίες».',
   'Delete the messages with {name}? They cannot be brought back.': 'Διαγραφή των μηνυμάτων με {name}; Δεν μπορούν να επανέλθουν.',
+  "Delete the messages with {name} on this phone? They cannot be brought back. To delete them on their phone too, open the chat, tap its name and then Delete messages.": "Διαγραφή των μηνυμάτων με {name} σε αυτό το κινητό; Δεν μπορούν να επανέλθουν. Για να σβηστούν και στο κινητό της επαφής, άνοιξε τη συνομιλία, πάτα το όνομά της και μετά «Διαγραφή μηνυμάτων».",
+  "Delete the messages with {name} on this phone? They cannot be brought back. Imported messages stay: delete them in Imported chats. To delete them on their phone too, open the chat, tap its name and then Delete messages.": "Διαγραφή των μηνυμάτων με {name} σε αυτό το κινητό; Δεν μπορούν να επανέλθουν. Τα εισαγμένα μηνύματα μένουν: διάγραψέ τα στις «Εισαγμένες συνομιλίες». Για να σβηστούν και στο κινητό της επαφής, άνοιξε τη συνομιλία, πάτα το όνομά της και μετά «Διαγραφή μηνυμάτων».",
   'Delete the messages of {name} on this phone? They cannot be brought back. The members keep theirs, and the group stays.': 'Διαγραφή των μηνυμάτων της ομάδας {name} σε αυτό το κινητό; Δεν μπορούν να επανέλθουν. Τα μέλη κρατούν τα δικά τους, και η ομάδα μένει.',
   'Delete messages': 'Διαγραφή μηνυμάτων',
   'This phone': 'Αυτό το τηλέφωνο',

@@ -3,10 +3,11 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 // Delete messages from a list of chats, held down (#100, components/chat-actions.tsx): a chat's
-// messages go and its contact or group stays. A contact's is asked as its Details ask it
-// (app/chat.tsx deleteMessages: This phone or Both phones), on home by opening the chat with
-// ask=delete; a group's on this phone only (lib/groups.ts clearHere). Never for a chat locked with
-// a PIN. Read from the sources, as the screens cannot run here.
+// messages go and its contact or group stays. On home a contact's go from this phone without its
+// chat opening (lib/chat-delete.ts); in hidden chats they are asked about as the chat's Details
+// ask (app/chat.tsx deleteMessages); a group's go from this phone only (lib/groups.ts clearHere).
+// Never for a chat locked with a PIN, and never asked for by an address, which any app or web
+// page can open (lib/open-link.ts). Read from the sources, as the screens cannot run here.
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
@@ -18,20 +19,28 @@ const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.ur
 test('a chat held down offers Delete messages, never for one locked with a PIN', () => {
   const actions = read('components/chat-actions.tsx');
   assert.match(actions, /t\('Delete messages'\)/);
-  assert.match(actions, /!row\.locked && \(\(kind === 'contact' && onDeleteContact\) \|\| kind === 'group'\)/);
+  assert.match(actions, /if \(!row\.locked && \(\(kind === 'contact' && \(onDeleteContact \|\| place\.pocket === undefined\)\) \|\| kind === 'group'\)\) rows\.push\(\{ label: t\('Delete messages'\)/);
   assert.match(actions, /groups\.clearHere\(id\)/);
   // A group's is asked first.
   assert.ok(actions.indexOf('await confirm(') < actions.indexOf('groups.clearHere(id)'));
 });
 
-test("a contact's messages are asked about as its Details ask, on home through its chat", () => {
+test("a contact's messages go from home's list by a tap alone: no address asks for it, and its chat does not open", () => {
   const home = read('app/index.tsx');
-  assert.match(home, /onDeleteContact=\{\(identity\) => router\.push\(`\/chat\?contact=\$\{identity\}&ask=delete`\)\}/);
   const chat = read('app/chat.tsx');
-  assert.match(chat, /deleteNow=\{!!initial && asked === 'delete'\}/);
+  // Nothing of it rides on a route, which a link from outside can open.
+  for (const source of [home, chat, read('lib/open-link.ts'), read('components/chat-actions.tsx')]) {
+    assert.doesNotMatch(source, /ask=delete|deleteNow/);
+  }
+  assert.doesNotMatch(read('components/chat-actions.tsx'), /router\./);
+  const actions = read('components/chat-actions.tsx');
+  // Asked first, then deleted here, and the account's linked devices are told.
+  assert.ok(actions.indexOf("await confirm(t('Delete messages'), question") < actions.indexOf('await deleteChatHere(identity)'));
+  const lib = read('lib/chat-delete.ts');
+  assert.match(lib, /history\.clear\(`\$\{CONTACT_PREFIX\}\$\{identity\}`\)/);
+  assert.match(lib, /changedHere\(\{ c: identity, gone: true \}\)/);
+  // Hidden chats ask as the chat's Details do.
   assert.match(chat, /onDeleteContact=\{\(identity\) => deleteMessages\(`\$\{CONTACT_PREFIX\}\$\{identity\}`\)\}/);
-  // Asked once, for the chat it opened on.
-  assert.match(chat, /deleteAsked\.current = true;\n\s+deleteMessages\(initial\);/);
 });
 
 test("a group's Details delete its messages here and keep the group", () => {

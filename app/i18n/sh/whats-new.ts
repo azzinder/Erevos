@@ -4,6 +4,8 @@
 
 // The Serbo-Croatian of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/sh/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**How visible are you? shows who sees your address**: under SPEED, ANONYMOUS and INVISIBLE, **server** and **contacts** looked the same in all three. Now an open eye marks who sees your address, and a crossed eye, with the name struck through, who does not. See [How visible are you?](#direct).":
+    "**„Koliko ste vidljivi?“ pokazuje ko vidi vašu adresu**: ispod SPEED, ANONYMOUS i INVISIBLE, **server** i **kontakti** izgledali su isto u sva tri. Sada otvoreno oko označava ko vidi vašu adresu, a precrtano oko, s precrtanim imenom, ko je ne vidi. Pogledajte [Koliko ste vidljivi?](#direct).",
   "**Delete messages from the list**: hold a contact's chat or a group's down on the home screen, or in hidden chats, and tap **Delete messages**: its messages go, the contact or the group stays. A group's Details have it too. See [Getting started](#start).":
     "**Brisanje poruka s popisa**: na početnom ekranu, ili u skrivenim razgovorima, zadržite razgovor s kontaktom ili grupom i dodirnite **Obriši poruke**: njegove poruke nestaju, a kontakt ili grupa ostaje. Imaju ga i detalji grupe. Pogledajte [Prvi koraci](#start).",
   "**Leftovers ask first whether every PIN and password is typed**: **Find leftovers** no longer counts the photos and files of hidden chats you did not open there as leftovers: it asks first, every time, whether you typed each PIN and password, and counts nothing until you say so. See [Backups](#backup).":

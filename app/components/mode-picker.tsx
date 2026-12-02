@@ -20,6 +20,7 @@ import { loadCurrentSpaceData, updateCurrentSpaceData } from '../lock/space-data
 import { radius, space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
 import { CloseIcon, PhoneIcon } from './icons';
+import { SeesMark, seesColor } from './sees-mark';
 import { Card, Text, TextButton } from './ui';
 
 // The three modes (lib/modes.ts): how much of this phone's internet address the open space shows,
@@ -86,16 +87,15 @@ async function asked(mode: Mode): Promise<boolean> {
   return confirm(t('Choose SPEED?'), t('Tor is then turned off for this space, Nostr through Tor too, and the servers and your contacts see your internet address.'), t('Choose'));
 }
 
-// Who sees the address, in two marks: the server, and the contacts.
+// Who sees the address, in two marks: the server, and the contacts (components/sees-mark.tsx).
 function Sees({ who, sees }: { who: string; sees: boolean }) {
   const colors = useColors();
-  const color = sees ? colors.warning : colors.success;
   return (
-    <View style={{ paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8, backgroundColor: withAlpha(color, 0.14) }}>
-      <Text variant="caption" color={color} style={{ fontSize: 11, fontWeight: '700', textDecorationLine: sees ? 'none' : 'line-through' }}>
+    <SeesMark sees={sees} strong={colors.text} faint={colors.textMuted}>
+      <Text variant="caption" color={seesColor(sees, colors.text, colors.textMuted)} style={{ fontSize: 11, fontWeight: '700' }}>
         {who}
       </Text>
-    </View>
+    </SeesMark>
   );
 }
 

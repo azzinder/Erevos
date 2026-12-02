@@ -135,6 +135,8 @@ export const cloudBackup: Record<string, string> = {
     "Restos de escritas que não terminaram",
   "Cache":
     "Cache",
+  "What you typed is not read yet. Tap Add first, then Find leftovers.":
+    "O que você digitou ainda não foi lido. Toque primeiro em “Adicionar” e depois em “Procurar restos”.",
   "Did you type every PIN and password?":
     "Você digitou cada PIN e senha?",
   "Read so far: this space only.":

@@ -1155,7 +1155,6 @@ function Home() {
         undo
         onClose={() => setChatTarget(null)}
         onChanged={() => reload.current()}
-        onDeleteContact={(identity) => router.push(`/chat?contact=${identity}&ask=delete`)}
       />
       {feed.sheet}
       <Sheet visible={door} onClose={closeDoor}>

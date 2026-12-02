@@ -47,6 +47,7 @@ import {
   type IconName,
 } from './first-start-look';
 import { modeSays } from './mode-picker';
+import { SeesMark, seesColor } from './sees-mark';
 
 // The first start's third, fourth and last steps (lib/first-start.ts), in its look
 // (components/first-start-look.tsx): How visible are you?, the three modes; Miss nothing, every
@@ -557,16 +558,16 @@ export function KeepStep({ dots, lock, onLock, lockedBefore, backup, onBackup, m
   );
 }
 
-// Who sees the address, in a mark: warn where they do, ok and struck through where they do not.
+// Who sees the address, in a mark (components/sees-mark.tsx): filled with an open eye where they
+// do, faint, with a crossed eye and a line through the name, where they do not.
 function Sees({ who, sees }: { who: string; sees: boolean }) {
   const look = useStartLook();
-  const color = sees ? look.warn : look.ok;
   return (
-    <View style={{ paddingHorizontal: 7, paddingVertical: 3, borderRadius: 8, backgroundColor: tint(color, 0.14) }}>
-      <L size={10.5} weight="700" tone={color} line={14} style={{ textDecorationLine: sees ? 'none' : 'line-through' }}>
+    <SeesMark sees={sees} strong={look.text} faint={look.muted}>
+      <L size={10.5} weight="700" tone={seesColor(sees, look.text, look.muted)} line={14}>
         {who}
       </L>
-    </View>
+    </SeesMark>
   );
 }
 

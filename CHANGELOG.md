@@ -17,17 +17,24 @@ and 0.1.15 never came out.
   showed as gigabytes of leftovers, with **Delete them** beside them. It now asks first, every time, whether you typed
   the PIN of each of your hidden chats and the password of any other space, says how many were read, and counts
   nothing until you say so. It asks the same whatever there is, since Erevos cannot tell whether you have any, so the
-  question tells no one that you do (`components/leftovers.tsx`).
+  question tells no one that you do. A PIN typed in the field but not added stops it first: **Add** reads it
+  (`components/leftovers.tsx`).
 - **What takes room speaks in words** (#99): rows such as "Other: erevos-contacts" said a file's name. Erevos's own
   encrypted lists and settings now show as **Contacts, chats and settings, encrypted**, Android's own folders for
   Erevos as one row, the speech and translation models, the photos taken while Erevos was locked and Erevos's folder
   in the phone's storage by name, and the rest as **Other** (`lib/app-space.ts`).
 - **Delete messages from the list** (#100): a chat's messages could be deleted only from a contact's **Details**, and a
   group's only one by one. Now a contact's chat or a group's, held down on the home screen or in hidden chats, has
-  **Delete messages**: its messages go, and the contact or the group stays. A contact's asks **This phone** or **Both
-  phones**, as its Details do; a group's go from this phone only, the members keep theirs, and a group's Details have it
-  too. A chat locked with a PIN does not show it until it is open (`components/chat-actions.tsx`, `lib/groups.ts`
-  `clearHere`).
+  **Delete messages**: its messages go from this phone, and the contact or the group stays. On the home screen the chat
+  is not opened for it, so nothing in it is marked read, and it is asked for only by a tap, never by a link; to delete a
+  contact's on their phone too, the chat's Details ask **This phone** or **Both phones**, as hidden chats do from their
+  list. A group's Details have it too, and a chat locked with a PIN does not show it until it is open
+  (`components/chat-actions.tsx`, `lib/chat-delete.ts`, `lib/groups.ts` `clearHere`).
+- **How visible are you? shows who sees your address** (#101): under each of SPEED, ANONYMOUS and INVISIBLE the marks
+  **server** and **contacts** looked the same in all three, as they differed only by a colour that some looks draw
+  nearly alike and a strike-through the letters did not draw on Android. One who sees the address is now a filled mark
+  with an open eye; one who does not is an empty, faint one with a crossed eye and a line through its name, in Settings
+  and at the first start (`components/sees-mark.tsx`).
 
 ## 3.2.0-rc.8 (2026-12-02)
 

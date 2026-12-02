@@ -64,6 +64,8 @@ export const chat: Record<string, string> = {
   'Not deleted. {reason}': 'Nije obrisano. {reason}',
   'Delete the messages with {name}? They cannot be brought back. Imported messages stay: delete them in Imported chats.': 'Obrisati poruke s kontaktom {name}? Ne mogu se vratiti. Uvezene poruke ostaju: obrišite ih u „Uvezeni razgovori“.',
   'Delete the messages with {name}? They cannot be brought back.': 'Obrisati poruke s kontaktom {name}? Ne mogu se vratiti.',
+  "Delete the messages with {name} on this phone? They cannot be brought back. To delete them on their phone too, open the chat, tap its name and then Delete messages.": "Obrisati poruke s kontaktom {name} na ovom telefonu? Ne mogu se vratiti. Da ih obrišete i na telefonu kontakta, otvorite razgovor, dodirnite njegovo ime, pa „Obriši poruke“.",
+  "Delete the messages with {name} on this phone? They cannot be brought back. Imported messages stay: delete them in Imported chats. To delete them on their phone too, open the chat, tap its name and then Delete messages.": "Obrisati poruke s kontaktom {name} na ovom telefonu? Ne mogu se vratiti. Uvezene poruke ostaju: obrišite ih u „Uvezeni razgovori“. Da ih obrišete i na telefonu kontakta, otvorite razgovor, dodirnite njegovo ime, pa „Obriši poruke“.",
   'Delete the messages of {name} on this phone? They cannot be brought back. The members keep theirs, and the group stays.': 'Obrisati poruke grupe {name} na ovom telefonu? Ne mogu se vratiti. Članovi zadržavaju svoje, a grupa ostaje.',
   'Delete messages': 'Obriši poruke',
   'This phone': 'Ovaj telefon',

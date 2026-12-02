@@ -155,8 +155,9 @@ razgovora ostaje prikvačeno. Arhivirani razgovor napušta popis dok iz njega ne
 svoje prikvačene i arhivirane razgovore.
 
 **Obriši poruke:** razgovor s kontaktom ili grupom, kad ga zadržite, ima i **Obriši poruke**: njegove poruke nestaju, a
-kontakt ili grupa ostaje. Za kontakt pita **Ovaj telefon** ili **Oba telefona**, kao u njegovim detaljima; poruke grupe
-nestaju samo s ovog telefona, a članovi zadržavaju svoje. Razgovor zaključan PIN-om to pokazuje tek kad je otvoren.
+kontakt ili grupa ostaje. Nestaju samo s ovog telefona, a kontakt ili članovi zadržavaju svoje: da obrišete poruke
+kontakta i na njegovom telefonu, dodirnite ime razgovora, pa **Obriši poruke**, što pita **Ovaj telefon** ili **Oba
+telefona**; skriveni razgovori to pitaju i s popisa. Razgovor zaključan PIN-om to pokazuje tek kad je otvoren.
 
 - **Slika** se iscrtava iz ključa kontakta: isti ključ uvijek daje iste boje i isti mjesec{+ (u zelenim tonovima pod
   Matrixom)}, pa razgovor prepoznajete na prvi pogled, bez ikakve fotografije. To nije provjera ključa; to je
@@ -336,7 +337,8 @@ kraj među njima kao vaši razgovori: server ih prenosi samo šifrirane.
 - **Pretraži postavke,** na vrhu, pronalazi postavku po početku njenih riječi, sa ili bez dijakritičkih znakova, i
   pokazuje gdje se nalazi, kao {~**Telefon i SMS › SMS**|**Privatnost i sigurnost › Skriveni razgovori**}. Dodirnite je da je otvorite.
 - **Koliko ste vidljivi?** Ispod pretrage, tri izbora o tome ko vidi internet adresu vašeg telefona: **SPEED**,
-  **ANONYMOUS** i **INVISIBLE**. **Šta se mijenja** otvara njihov ekran. Pogledajte [Koliko ste vidljivi?](#direct).
+  **ANONYMOUS** i **INVISIBLE**. Ispod svakog, otvoreno oko označava ko vidi adresu; precrtano oko, s precrtanim
+  imenom, ko je ne vidi. **Šta se mijenja** otvara njihov ekran. Pogledajte [Koliko ste vidljivi?](#direct).
 - **Jezik · Language,** red ispod, otvara popis jezika, pogledajte Jezik ispod.
 - **Grupa** otvara popis svojih postavki, a postavka otvara svoj ekran. Postavka s dijelovima, kao {~**SMS**|**Rezervne kopije**}, navodi ih,
   i svaki dio se otvara zasebno.

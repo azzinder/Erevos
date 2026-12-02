@@ -214,6 +214,14 @@ test("the search for leftovers names through the notes too, before the places", 
   );
 });
 
+test('a PIN typed in the field but not added stops Find leftovers before it asks anything', () => {
+  const source = readFileSync(new URL('../components/leftovers.tsx', import.meta.url), 'utf8');
+  const look = source.slice(source.indexOf('async function look()'));
+  const stop = look.indexOf('if (secret) {');
+  assert.ok(stop > 0 && stop < look.indexOf('await choose('));
+  assert.match(look.slice(stop, look.indexOf('await choose(')), /Tap Add first[\s\S]*return;/);
+});
+
 test("nothing is counted as a leftover before the owner says every PIN and password is typed, asked each time whatever there is", () => {
   const card = readFileSync(new URL("../components/leftovers.tsx", import.meta.url), "utf8");
   const from = card.indexOf("async function look()");

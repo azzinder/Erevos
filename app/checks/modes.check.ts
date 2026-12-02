@@ -316,3 +316,17 @@ test('a screen that changes the mode by the way says which it is now, and what i
   for (const mode of MODES) assert.ok(modeSaid(mode).includes(MODE_NAMES[mode]) && !/This space/.test(modeSaid(mode)), mode);
   await setLang('en');
 });
+
+// #101: who sees the address is told by shape (an eye, a crossed eye and a drawn line), not by a
+// palette's colours or the letters' own strike-through, which looked the same on a phone.
+test('the marks of who sees the address differ by shape in Settings and at the first start', () => {
+  const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+  const mark = read('components/sees-mark.tsx');
+  assert.match(mark, /<EyeIcon color=\{color\} size=\{13\} crossed=\{!sees\} \/>/);
+  assert.match(mark, /sees \? null : <View style=\{\{ position: 'absolute'/);
+  for (const screen of ['components/mode-picker.tsx', 'components/start-steps.tsx']) {
+    const source = read(screen);
+    assert.match(source, /<SeesMark sees=\{sees\}/);
+    assert.doesNotMatch(source, /line-through/);
+  }
+});

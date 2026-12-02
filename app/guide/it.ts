@@ -159,8 +159,9 @@ mentre il loro PIN le tiene aperte.
 nascoste hanno le proprie chat fissate e archiviate.
 
 **Elimina messaggi:** la chat di un contatto o di un gruppo, tenuta premuta, ha anche **Elimina messaggi**: i suoi
-messaggi se ne vanno, e il contatto o il gruppo resta. Per un contatto chiede **Questo telefono** o **Entrambi i
-telefoni**, come i suoi dettagli; quelli di un gruppo se ne vanno solo da questo telefono, e i membri tengono i loro.
+messaggi se ne vanno, e il contatto o il gruppo resta. Se ne vanno solo da questo telefono, e il contatto o i membri
+tengono i loro: per eliminare quelli di un contatto anche sul suo telefono, tocca il nome della chat e poi **Elimina
+messaggi**, che chiede **Questo telefono** o **Entrambi i telefoni**; le chat nascoste lo chiedono anche dall’elenco.
 Una chat bloccata con un PIN lo mostra solo quando è aperta.
 
 - **L’immagine** è disegnata dalla chiave del contatto: la stessa chiave dà sempre gli stessi colori e la stessa luna{+
@@ -345,7 +346,8 @@ inglese, come **Impostazioni · Settings**, così la trovi anche in una lingua c
 - **Cerca nelle impostazioni,** in alto, trova un’impostazione dall’inizio delle sue parole, con o senza accenti, e
   mostra dove si trova, come {~**Telefono e SMS › SMS**|**Privacy e sicurezza › Chat nascoste**}. Toccala per aprirla.
 - **Quanto sei visibile?** Sotto la ricerca, tre scelte per chi vede l’indirizzo internet del tuo telefono: **SPEED**,
-  **ANONYMOUS** e **INVISIBLE**. **Cosa cambia** apre la loro schermata. Vedi [Quanto sei visibile?](#direct).
+  **ANONYMOUS** e **INVISIBLE**. Sotto ciascuna, un occhio aperto indica chi vede l’indirizzo; un occhio barrato, con
+  il nome barrato, chi no. **Cosa cambia** apre la loro schermata. Vedi [Quanto sei visibile?](#direct).
 - **Lingua · Language,** la riga sotto, apre l’elenco delle lingue, vedi Lingua più sotto.
 - **Un gruppo** apre l’elenco delle sue impostazioni, e un’impostazione apre la sua schermata. Un’impostazione con
   parti, come {~**SMS**|**Backup**}, le elenca, e ogni parte si apre da sola.

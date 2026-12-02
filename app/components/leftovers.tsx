@@ -180,6 +180,11 @@ export function LeftoversCard({ onDeleted }: { onDeleted?: () => void }) {
   // time, whatever there is. The photos and files of one not typed would be counted as leftovers,
   // and deleting them would lose them for good.
   async function look() {
+    // What is typed in the field but not added is not read yet: it would count as typed in good faith.
+    if (secret) {
+      say(t("What you typed is not read yet. Tap Add first, then Find leftovers."), true);
+      return;
+    }
     const open = currentSpace();
     const more = places.current.filter((p) => !(p.holder === "space" && p.space === open.space)).length;
     const sure = await choose(

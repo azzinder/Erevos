@@ -162,9 +162,10 @@ arriba para ver lo que archivaste,{~ SMS también,} y tócalo otra vez para volv
 chats fijados y archivados.
 
 **Eliminar mensajes:** el chat de un contacto o de un grupo, mantenido pulsado, también tiene **Eliminar mensajes**: sus
-mensajes se van, y el contacto o el grupo se queda. El de un contacto pregunta **Este teléfono** o **Los dos
-teléfonos**, como sus detalles; los de un grupo se van solo de este teléfono, y los miembros conservan los suyos. Un
-chat bloqueado con un PIN lo muestra solo cuando está abierto.
+mensajes se van, y el contacto o el grupo se queda. Se van solo de este teléfono, y el contacto o los miembros conservan
+los suyos: para eliminar los de un contacto también en su teléfono, toca el nombre del chat y luego **Eliminar
+mensajes**, que pregunta **Este teléfono** o **Los dos teléfonos**; los chats ocultos lo preguntan también desde la
+lista. Un chat bloqueado con un PIN lo muestra solo cuando está abierto.
 
 - **La imagen** se dibuja a partir de la clave del contacto: la misma clave da siempre los mismos colores y la misma luna{+
   (en verdes con Matrix)}, así que reconoces un chat de un vistazo sin ninguna foto. No es una comprobación de la clave;
@@ -346,7 +347,8 @@ como **Ajustes · Settings**, para encontrarlo en un idioma que no sabes leer.
 - **Buscar en los ajustes,** arriba, encuentra un ajuste por el principio de sus palabras, con o sin tildes, y muestra
   dónde está, como {~**Teléfono y SMS › SMS**|**Privacidad y seguridad › Chats ocultos**}. Tócalo para abrirlo.
 - **¿Cuánto se te ve?** Bajo la búsqueda, tres opciones para quién ve la dirección de internet de tu teléfono:
-  **SPEED**, **ANONYMOUS** e **INVISIBLE**. **Qué cambia** abre su pantalla. Ver [¿Cuánto se te ve?](#direct).
+  **SPEED**, **ANONYMOUS** e **INVISIBLE**. Debajo de cada una, un ojo abierto marca quién ve la dirección; un ojo
+  tachado, con el nombre tachado, quién no. **Qué cambia** abre su pantalla. Ver [¿Cuánto se te ve?](#direct).
 - **Idioma · Language,** la fila de debajo, abre la lista de idiomas, ver Idioma más abajo.
 - **Un grupo** abre la lista de sus ajustes, y un ajuste abre su pantalla. Un ajuste con partes, como {~**SMS**|**Copias de seguridad**}, las
   lista, y cada parte se abre por separado.

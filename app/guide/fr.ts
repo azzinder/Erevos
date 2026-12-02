@@ -166,9 +166,10 @@ qu’un nouveau message en vienne ; touche **Archivées** en haut pour voir ce q
 touche-le encore pour revenir. Les discussions masquées ont leurs propres discussions épinglées et archivées.
 
 **Supprimer les messages :** la discussion d’un contact ou d’un groupe, le doigt gardé dessus, a aussi **Supprimer les
-messages** : ses messages partent, et le contact ou le groupe reste. Pour un contact, Erevos demande **Ce téléphone** ou
-**Les deux téléphones**, comme ses détails ; ceux d’un groupe partent de ce téléphone seulement, et les membres gardent
-les leurs. Une discussion verrouillée par un PIN ne le montre qu’une fois ouverte.
+messages** : ses messages partent, et le contact ou le groupe reste. Ils partent de ce téléphone seulement, et le
+contact ou les membres gardent les leurs : pour supprimer ceux d’un contact sur son téléphone aussi, touche le nom de la
+discussion puis **Supprimer les messages**, qui demande **Ce téléphone** ou **Les deux téléphones** ; les discussions
+masquées le demandent aussi depuis la liste. Une discussion verrouillée par un PIN ne le montre qu’une fois ouverte.
 
 - **L’image** est dessinée à partir de la clé du contact : la même clé donne toujours les mêmes couleurs et la même lune{+
   (en verts sous Matrix)}, si bien que tu reconnais une discussion d’un coup d’œil sans aucune photo. Ce n’est pas une
@@ -362,7 +363,8 @@ langue et en anglais, comme **Einstellungen · Settings**, pour qu’on les trou
 - **Rechercher dans les réglages,** en haut, trouve un réglage par le début de ses mots, avec ou sans accents, et montre
   où il se trouve, comme {~**Téléphone et SMS › SMS**|**Confidentialité et sécurité › Discussions masquées**}. Appuie dessus pour l’ouvrir.
 - **À quel point es-tu visible ?** Sous la recherche, trois choix pour savoir qui voit l’adresse internet de ton
-  téléphone : **SPEED**, **ANONYMOUS** et **INVISIBLE**. **Ce que ça change** ouvre leur écran. Voir [À quel point es-tu
+  téléphone : **SPEED**, **ANONYMOUS** et **INVISIBLE**. Sous chacun, un œil ouvert marque qui voit l’adresse ; un œil
+  barré, avec le nom barré, qui ne la voit pas. **Ce que ça change** ouvre leur écran. Voir [À quel point es-tu
   visible ?](#direct).
 - **Langue · Language,** la ligne en dessous, ouvre la liste des langues, voir Langue ci-dessous.
 - **Un groupe** ouvre la liste de ses réglages, et un réglage ouvre son écran. Un réglage avec des parties, comme
