@@ -94,7 +94,8 @@ export default function BackupPieces() {
     setBusy(true);
     try {
       const chats = await spaceChats();
-      const server = withServer && cloud ? { url: cloud.url, user: cloud.user, password: cloud.password } : null;
+      // With a server over SSH goes the fingerprint of its key, so the new phone knows the server again without asking.
+      const server = withServer && cloud ? { url: cloud.url, user: cloud.user, password: cloud.password, ...(cloud.pin ? { pin: cloud.pin } : {}) } : null;
       await givePieces(chats, { password, server }, split.k, [...chosen]);
       setChosen(new Set());
       lookSoon();

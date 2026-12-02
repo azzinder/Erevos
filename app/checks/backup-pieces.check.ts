@@ -6,6 +6,7 @@
 // and the pieces made of it (lib/backup-pieces.ts).
 // Run with: npm run check
 /// <reference types="node" />
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -162,6 +163,10 @@ test('Pieces: their size and look tell nothing of the password, the server or wh
   const ssh = { url: 'sftp://example.org:22/~/backups/', user: 'me', password: '', pin: 'SHA256:0123456789abcdefghijklmnopqrstuvwxyzABCDEFG' };
   assert.deepEqual(unpackSecret(packSecret({ password: 'abcd', server: ssh }))?.server, ssh);
   assert.deepEqual(unpackSecret(packSecret({ password: 'abcd', server: SERVER }))?.server, { url: SERVER.url, user: SERVER.user, password: SERVER.password });
+  // The screen that gives the pieces hands the fingerprint over, and nothing else of the server's settings (the phone's key stays).
+  const screen = readFileSync(new URL('../app/backup-pieces.tsx', import.meta.url), 'utf8');
+  assert.ok(screen.includes("{ url: cloud.url, user: cloud.user, password: cloud.password, ...(cloud.pin ? { pin: cloud.pin } : {}) }"), 'the pieces carry the fingerprint');
+  assert.ok(!/cloud\.key/.test(screen), 'the phone’s key is not given to friends');
 });
 
 test('Pieces: one mistyped is refused, one forged or from another split does no harm with enough others', () => {
