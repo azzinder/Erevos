@@ -46,6 +46,14 @@ and 0.1.15 never came out.
   WebDAV do. A computer's Erevos and the web app have no SSH and say so; the Collection's own server stays WebDAV
   (`crates/erevos-tor/src/sftp.rs`, `lib/backup-sftp.ts`, `lib/backup-cloud.ts`).
 
+### Under the hood
+
+- **A release's Android build says why its packaging failed**: the F-Droid build of 3.0.0-rc.7 and the signed APK of
+  3.0.0-rc.8 both stopped at `:app:packageRelease` with no cause in the log, and passed when run again. The release
+  builds, F-Droid's and the one that rebuilds a release now run Gradle with `--stacktrace`, so the next such stop names
+  its cause; the APK they make is the same (`deploy/fdroid/build.sh`, `release.yml`, `release-lite.yml`,
+  `release-android.yml`, `scripts/reproduce-apk.sh`).
+
 ## 3.2.0-rc.8 (2026-12-02)
 
 The eighth release candidate of Erevos Lite: Erevos 3.0.0-rc.8 for Erevos's own chats and calls, with what is below.

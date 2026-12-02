@@ -101,7 +101,7 @@ test("the F-Droid build fetches them the same way, in F-Droid's Gradle, before i
   const script = read(name);
   assertLoop(script, 'gradle', 'arm64-v8a', false, name);
   const loop = script.indexOf('refresh=""');
-  const build = script.indexOf('\ngradle assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a\n');
+  const build = script.indexOf('\ngradle assembleRelease --no-daemon --stacktrace -PreactNativeArchitectures=arm64-v8a\n');
   assert.ok(loop > script.indexOf('\ncd android\n') && build > loop, `${name}: fetched in android/, before it builds`);
 });
 

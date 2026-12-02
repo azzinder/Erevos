@@ -84,7 +84,7 @@ fi
 	EREVOS_VERSION=$version EREVOS_BUILD=$build npx expo prebuild --platform android --no-install
 	cd android
 	EREVOS_VERSION=$version EREVOS_BUILD=$build EREVOS_UNSIGNED=1 \
-		./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
+		./gradlew assembleRelease --no-daemon --stacktrace -PreactNativeArchitectures=arm64-v8a
 ) >"$work/build.log" 2>&1 || {
 	tail -40 "$work/build.log" >&2
 	echo "The build failed; its log is above." >&2

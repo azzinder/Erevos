@@ -74,5 +74,5 @@ for wait in 15 30 60 0; do
   sleep "$wait"
   refresh=--refresh-dependencies
 done
-gradle assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
+gradle assembleRelease --no-daemon --stacktrace -PreactNativeArchitectures=arm64-v8a
 sha256sum app/build/outputs/apk/release/app-release-unsigned.apk
