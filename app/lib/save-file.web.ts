@@ -26,6 +26,9 @@ export async function saveFolderLabel(): Promise<string | null> {
   return null;
 }
 
+/** Nothing to delete here: no copy is kept on the way (save-file.ts keeps one in the phone's cache). */
+export function clearUnsaved(): void {}
+
 export async function saveFile(ref: FileRef): Promise<string | null> {
   if (SHELL) return saveInPieces(ref.name, refSource(ref));
   const bytes = await readFile(ref);

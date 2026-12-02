@@ -254,9 +254,10 @@ test('the question before a chat is written out says more for a hidden chat and 
   assert.match(plain, /not encrypted/);
   assert.doesNotMatch(plain, /hidden|imported into/);
   assert.match(exportAsked({ imported: true }), /imported into this chat from another messenger is written out with it\.$/);
+  // A hidden chat's file shows it is there: said before all else, in a paragraph of its own.
   const hidden = exportAsked({ hidden: true, imported: true });
-  assert.ok(hidden.startsWith(plain));
-  assert.match(hidden, /written out with it\. This chat is among hidden chats: the file, outside Erevos, shows that the chat exists/);
+  assert.equal(hidden, `This chat is among hidden chats: the file, outside Erevos, shows that the chat exists, and Erevos cannot hide or delete it there.\n\n${exportAsked({ imported: true })}`);
+  assert.equal(exportAsked({ hidden: true }).split('\n\n')[1], plain);
   // Every chat's own screen asks it so: a contact's and a group's, hidden or not, with what was
   // imported; one on another network; and an imported chat's own.
   const source = (file: string) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
@@ -269,6 +270,20 @@ test('the question before a chat is written out says more for a hidden chat and 
     assert.doesNotMatch(source(screen), /exportable/);
   }
   assert.match(source('app/imported.tsx'), /<TextButton title=\{t\('Export chat'\)\} onPress=\{exportChat\} \/>/);
+});
+
+test('what a save that never ended left unencrypted in the cache goes as Erevos starts', () => {
+  const source = (file: string) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+  const save = source('lib/save-file.ts');
+  // Every save, a chat written out too, is written first in a folder of that name: only those go,
+  // and never one being written now.
+  assert.match(save, /const SAVING = 'erevos-save-';/);
+  assert.match(save, /new Directory\(Paths\.cache, `\$\{SAVING\}\$\{toHex\(randomBytes\(8\)\)\}`\)/);
+  assert.match(save, /export function clearUnsaved\(\): void \{\s*try \{\s*for \(const entry of Paths\.cache\.list\(\)\) \{\s*if \(entry instanceof Directory && entry\.name\.startsWith\(SAVING\) && !writing\.has\(entry\.uri\)\) entry\.delete\(\);/);
+  assert.match(save, /const name = freeName\(named, taken\);\s*clearUnsaved\(\);/);
+  // As Erevos starts, before anything is unlocked; on a computer no copy is kept on the way.
+  assert.match(source('app/_layout.tsx'), /useEffect\(\(\) => \{\s*if \(Platform\.OS === 'android'\) clearCameraCache\(\);\s*clearUnsaved\(\);\s*\}, \[\]\);/);
+  assert.match(source('lib/save-file.web.ts'), /export function clearUnsaved\(\): void \{\}/);
 });
 
 test('a preview is of the first https link, from what its page says of itself', () => {

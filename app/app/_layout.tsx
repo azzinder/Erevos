@@ -51,6 +51,7 @@ import { startSmsLater } from '../lib/sms-later';
 import { startChatLater } from '../lib/chat-later';
 import { startSmsNotices } from '../lib/sms-notices';
 import { clearCameraCache } from '../lib/camera-cache';
+import { clearUnsaved } from '../lib/save-file';
 import { takeDrops } from '../lib/camera-drops';
 import { spaceCollection } from '../lib/collection-place';
 import { StickerImageHost } from '../lib/sticker-image';
@@ -199,9 +200,11 @@ export default function RootLayout() {
   useEffect(() => {
     if (Platform.OS === 'android') tellShareTexts();
   }, [lang]);
-  // What the Collection's camera left unencrypted in the cache, if Erevos stopped before it was kept.
+  // What the Collection's camera left unencrypted in the cache, if Erevos stopped before it was kept,
+  // and what a save out of Erevos left there, a chat written out as text too, if it stopped midway.
   useEffect(() => {
     if (Platform.OS === 'android') clearCameraCache();
+    clearUnsaved();
   }, []);
 
   useEffect(() => {

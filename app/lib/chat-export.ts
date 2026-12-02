@@ -133,16 +133,18 @@ export function importedWritten(messages: Imported[], left: (kinds: string) => s
 
 /**
  * What the owner is asked before a chat is written out. `hidden`: a hidden place's chat, whose file
- * outside Erevos shows that it is there; `imported`: what was brought into it goes with it.
+ * outside Erevos shows that it is there: said first, in a paragraph of its own, so that it is not
+ * read past. `imported`: what was brought into it goes with it.
  */
 export function exportAsked({ hidden = false, imported = false }: { hidden?: boolean; imported?: boolean } = {}): string {
-  return [
+  const how = [
     t('Its messages are written to a text file, with their times and who wrote them, saved where you choose. The file is not encrypted: anyone who has it, or any app that reads where it is, can read the chat. Photos, files and voice messages are only named, and messages that disappear are left out.'),
     imported ? t('What was imported into this chat from another messenger is written out with it.') : '',
-    hidden ? t('This chat is among hidden chats: the file, outside Erevos, shows that the chat exists, and Erevos cannot hide or delete it there.') : '',
   ]
     .filter(Boolean)
     .join(' ');
+  if (!hidden) return how;
+  return `${t('This chat is among hidden chats: the file, outside Erevos, shows that the chat exists, and Erevos cannot hide or delete it there.')}\n\n${how}`;
 }
 
 /** The written-out chat's file name, with the day it was written out. */

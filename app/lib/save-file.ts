@@ -16,6 +16,10 @@ import { freeName, type FileRef } from '../lock/attachment-files';
 // a folder's file while it is still being written, then copied into the folder in one go and the
 // cache's copy deleted. A chat written out as text (lib/chat-export.ts) goes the same way. Once
 // saved it is outside Erevos, not sealed. On a computer, save-file.web.ts.
+//
+// The cache's copy is not encrypted either: should Erevos stop before it is deleted (the battery
+// ran out, Android stopped Erevos while it wrote), it goes as Erevos next starts, before anything
+// is unlocked, and before the next save (clearUnsaved).
 
 const FOLDER = 'erevos.save-folder';
 const SAVING = 'erevos-save-';
@@ -31,13 +35,17 @@ export async function saveFolderLabel(): Promise<string | null> {
   return folder ? folderLabel(folder) : null;
 }
 
-function clearLeftovers(): void {
+/**
+ * Deletes what a save that never ended left in the cache, unencrypted: every such folder but those
+ * being written now. As Erevos starts (app/_layout.tsx) and before each save. Never throws.
+ */
+export function clearUnsaved(): void {
   try {
     for (const entry of Paths.cache.list()) {
       if (entry instanceof Directory && entry.name.startsWith(SAVING) && !writing.has(entry.uri)) entry.delete();
     }
   } catch {
-    // Tried again with the next save.
+    // Tried again as Erevos next starts, and with the next save.
   }
 }
 
@@ -79,7 +87,7 @@ async function save(named: string, choose: boolean, write: (handle: FileHandle) 
     taken = namesIn(folder) ?? new Set();
   }
   const name = freeName(named, taken);
-  clearLeftovers();
+  clearUnsaved();
   const staging = new Directory(Paths.cache, `${SAVING}${toHex(randomBytes(8))}`);
   writing.add(staging.uri);
   try {

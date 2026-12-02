@@ -41,12 +41,16 @@ and 0.1.15 never came out.
   where it came from after who wrote it; one the other app gave no time keeps its place, with none. An imported chat has
   **Export chat** on its own screen too. And hidden chats can be exported, their groups and their chats on other
   networks as well: until now they never were, so that no file outside Erevos showed they are there, so the question
-  before the export now says first that the file shows the chat exists, and that Erevos cannot hide or delete it there.
-  As before the file is plain text, not encrypted, and photos, files and voice messages are only named
-  (`lib/chat-export.ts` `importedWritten`, `exportAsked`).
+  before the export now says first, in a paragraph of its own, that the file shows the chat exists, and that Erevos
+  cannot hide or delete it there. As before the file is plain text, not encrypted, and photos, files and voice messages
+  are only named (`lib/chat-export.ts` `importedWritten`, `exportAsked`).
 
 ### Under the hood
 
+- A photo, a file or a chat saved out of Erevos on Android is written in Erevos's own cache first, not encrypted, then
+  copied into the folder you chose and deleted from the cache. Had Erevos stopped in between, that copy stayed in the
+  cache until the next save. It now also goes each time Erevos starts, before anything is unlocked (`lib/save-file.ts`
+  `clearUnsaved`, `app/_layout.tsx`).
 - `npm audit` passes again: ws goes to 7.5.14 (GHSA-37g9-w4hg-h9qr, memory used up through answers to pings) and terser
   to 5.51.4 (GHSA-6jpm-p5cq-9q44). Both are among the tools that build Erevos and serve it while it is developed;
   neither is in the app.
