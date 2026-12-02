@@ -1,0 +1,83 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 azzinder
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+#
+# The only thing a panel's SSH key may run on this machine, as its forced
+# command (see README.md, "A panel on another machine"). It reads what the
+# key asked for from SSH_ORIGINAL_COMMAND and does only this:
+#
+#   status                            erevos-status --json
+#   open-settings                     the open places' settings in force
+#   open-settings set name=value ...  change them (on, places, day,
+#                                     per_address, unused_days, first_days);
+#                                     the relay takes them within a minute
+#   open-settings reset               back to those of /etc/erevos-relay.env
+#
+# Anything else is refused. It never prints the relay's env file, a token or
+# an address. Each change is written to the system log.
+set -eu
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+umask 022
+
+env_file=${EREVOS_PANEL_ENV:-/etc/erevos-relay.env}
+relay=${EREVOS_PANEL_RELAY:-/usr/local/bin/erevos-relay}
+status=${EREVOS_PANEL_STATUS:-/usr/local/bin/erevos-status}
+
+refuse() { echo "erevos-panel: $1" >&2; exit 2; }
+
+# Only the settings of open places from the relay's env file, so the
+# command sees what the relay saw; nothing else from it is read.
+open_env() {
+    [ -r "$env_file" ] || refuse "cannot read the relay's settings"
+    grep -E '^(EREVOS_RELAY_TOKENS|EREVOS_RELAY_OPEN(_[A-Z_]+)?)=' "$env_file" |
+        sed -e "s/=[\"']/=/" -e "s/[\"']\$//" |
+        grep -E '^[A-Z_]+=[A-Za-z0-9/._-]*$' || true
+}
+run_relay() {
+    vars=$(open_env)
+    # shellcheck disable=SC2086 # one NAME=value a word, checked above
+    env -i PATH="$PATH" $vars "$relay" open-settings "$@"
+}
+
+set -f
+# shellcheck disable=SC2086 # split into words on purpose, globbing off
+set -- ${SSH_ORIGINAL_COMMAND:-}
+set +f
+case ${1:-} in
+    status)
+        [ $# -eq 1 ] || refuse "status takes nothing more"
+        exec "$status" --json
+        ;;
+    open-settings)
+        shift
+        case ${1:-} in
+            '')
+                run_relay
+                ;;
+            reset)
+                [ $# -eq 1 ] || refuse "reset takes nothing more"
+                run_relay reset
+                logger -t erevos-panel "open places: back to the settings of $env_file"
+                ;;
+            set)
+                shift
+                [ $# -ge 1 ] && [ $# -le 6 ] || refuse "set takes 1 to 6 name=value"
+                for pair in "$@"; do
+                    case $pair in
+                        on=on | on=off) ;;
+                        places=[0-9]* | day=[0-9]* | per_address=[0-9]* | unused_days=[0-9]* | first_days=[0-9]*)
+                            case ${pair#*=} in *[!0-9]*) refuse "$pair: a whole number" ;; esac
+                            [ ${#pair} -le 24 ] || refuse "$pair: too long"
+                            ;;
+                        *) refuse "$pair: not a setting the panel may change" ;;
+                    esac
+                done
+                run_relay set "$@"
+                logger -t erevos-panel "open places set by the panel: $*"
+                ;;
+            *) refuse "open-settings [set name=value ... | reset]" ;;
+        esac
+        ;;
+    *) refuse "only status and open-settings" ;;
+esac

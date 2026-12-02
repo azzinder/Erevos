@@ -139,10 +139,21 @@
 //! so a phone is not told again of messages it was told of already.
 //!
 //! Once a minute the relay writes totals for the operator's own panel to
-//! `<journal>.status`: queues, waiting messages and their bytes, connections,
-//! messages held for later, and how many other relays it sent to in the last
-//! day, nothing about a phone (see `status.rs`). Set `EREVOS_RELAY_STATUS` to
-//! another path, or to `off` for none.
+//! `<journal>.status`: queues, waiting messages and their bytes, files,
+//! connections against their limits, phones with a place, open places and
+//! their settings, push addresses, messages held for later, today's counts
+//! (messages, refused connections, forwards, pushes, coupons) and how many
+//! other relays it sent to in the last day, nothing about a phone (see
+//! `status.rs`). Each UTC day's counts go on a line of `<status>.days`, 90
+//! days kept. Set `EREVOS_RELAY_STATUS` to another path, or to `off` for none.
+//!
+//! The open places' settings `on`, `places`, `day`, `per_address`,
+//! `unused_days` and `first_days` may also be set in
+//! `<EREVOS_RELAY_TOKENS>.open-settings`, over the environment's, and the
+//! running relay takes a change there within a minute, with no restart:
+//! `erevos-relay open-settings` shows them, `erevos-relay open-settings set
+//! places=2000 day=200` checks and writes them, and `erevos-relay
+//! open-settings reset` goes back to the environment's.
 //!
 //! Each record of the journal is checked as it is read back: one the disk
 //! changed is reported, and the journal as it was kept beside it. An older
@@ -381,6 +392,94 @@ fn open_places() -> ExitCode {
     );
     println!("(UTC days, today among them. A place counts as used on the day it was made too.)");
     ExitCode::SUCCESS
+}
+
+/// `erevos-relay open-settings`: the open places' settings in force from
+/// `<EREVOS_RELAY_TOKENS>.open-settings` over those of the environment, one
+/// `name=value` a line. `erevos-relay open-settings set name=value …` checks
+/// the values and writes them to that file whole, keeping the others; the
+/// running relay takes them within a minute, with no restart.
+/// `erevos-relay open-settings reset` removes the file, so the environment's
+/// settings are in force again. Names: `on` (on/off), `places`, `day`,
+/// `per_address`, `unused_days`, `first_days` (see `open.rs`).
+fn open_settings(args: Vec<String>) -> ExitCode {
+    let Some(tokens) = env::var("EREVOS_RELAY_TOKENS")
+        .ok()
+        .filter(|path| !path.is_empty())
+    else {
+        elog!("erevos-relay: open-settings needs EREVOS_RELAY_TOKENS set to the file of tokens the relay uses");
+        return ExitCode::FAILURE;
+    };
+    let file = PathBuf::from(format!("{tokens}.open-settings"));
+    let base = (
+        open::wanted(env::var("EREVOS_RELAY_OPEN").ok().as_deref()),
+        match open_limits() {
+            Some(limits) => limits,
+            None => return ExitCode::FAILURE,
+        },
+    );
+    let now = match fs::read_to_string(&file) {
+        Ok(text) => match open::settings(&text, base) {
+            Ok(now) => now,
+            Err(why) => {
+                elog!("erevos-relay: {} is not taken: {why}", file.display());
+                base
+            }
+        },
+        Err(e) if e.kind() == io::ErrorKind::NotFound => base,
+        Err(e) => {
+            elog!("erevos-relay: cannot read {}: {e}", file.display());
+            return ExitCode::FAILURE;
+        }
+    };
+    match args.first().map(String::as_str) {
+        None => {
+            print!("{}", open::settings_text(now.0, &now.1));
+            ExitCode::SUCCESS
+        }
+        Some("reset") if args.len() == 1 => match fs::remove_file(&file) {
+            Ok(()) => {
+                println!("Removed {}: the settings of the environment are in force within a minute.", file.display());
+                ExitCode::SUCCESS
+            }
+            Err(e) if e.kind() == io::ErrorKind::NotFound => ExitCode::SUCCESS,
+            Err(e) => {
+                elog!("erevos-relay: cannot remove {}: {e}", file.display());
+                ExitCode::FAILURE
+            }
+        },
+        Some("set") if args.len() > 1 => {
+            let mut text = open::settings_text(now.0, &now.1);
+            for pair in &args[1..] {
+                if !pair.contains('=') || pair.contains('\n') {
+                    elog!("erevos-relay: {pair:?} is not name=value");
+                    return ExitCode::FAILURE;
+                }
+                text.push_str(pair);
+                text.push('\n');
+            }
+            let (on, limits) = match open::settings(&text, base) {
+                Ok(new) => new,
+                Err(why) => {
+                    elog!("erevos-relay: nothing written: {why}");
+                    return ExitCode::FAILURE;
+                }
+            };
+            let whole = open::settings_text(on, &limits);
+            if let Err(e) = journal::write_whole(&file, whole.as_bytes()) {
+                elog!("erevos-relay: cannot write {}: {e}", file.display());
+                return ExitCode::FAILURE;
+            }
+            // Readable by the relay, which runs as a user of its own.
+            let _ = fs::set_permissions(&file, std::os::unix::fs::PermissionsExt::from_mode(0o644));
+            print!("{whole}");
+            ExitCode::SUCCESS
+        }
+        _ => {
+            elog!("usage: erevos-relay open-settings [set name=value ... | reset]");
+            ExitCode::from(2)
+        }
+    }
 }
 
 /// Reads the relay key from `path`, or makes one there if the file does not exist.
@@ -631,6 +730,9 @@ fn main() -> ExitCode {
     }
     if env::args().nth(1).as_deref() == Some("downgrade-journal") {
         return downgrade_journal(env::args().nth(2));
+    }
+    if env::args().nth(1).as_deref() == Some("open-settings") {
+        return open_settings(env::args().skip(2).collect());
     }
     if env::args().nth(1).as_deref() == Some("open-places") {
         return open_places();
@@ -932,6 +1034,8 @@ fn main() -> ExitCode {
             let kept = format!("{path}.open");
             match open::OpenPlaces::open(giving, open_limits, Path::new(&kept)) {
                 Ok(open) => {
+                    // The panel's settings, if set, over those of the environment, taken within a minute.
+                    let open = open.with_settings_file(PathBuf::from(format!("{path}.open-settings")));
                     let limits = open.limits();
                     if open.on() {
                         elog!(
@@ -1247,7 +1351,17 @@ fn main() -> ExitCode {
             let status_store = Arc::clone(&store);
             thread::spawn(move || status::run(status_store, path));
         }
-        None => elog!("erevos-relay: writing no totals for the panel"),
+        None => {
+            elog!("erevos-relay: writing no totals for the panel");
+            // The open places' settings are still taken from their file each minute.
+            let settings_store = Arc::clone(&store);
+            thread::spawn(move || loop {
+                thread::sleep(Duration::from_secs(60));
+                if let Some(open) = settings_store.open.get() {
+                    open.reload();
+                }
+            });
+        }
     }
     let sweep_store = Arc::clone(&store);
     thread::spawn(move || loop {

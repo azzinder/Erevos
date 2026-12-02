@@ -516,13 +516,26 @@ and it answers `429` too.
   browsers' push addresses, in the same private place: see
   [Notifications for the web app](#notifications-for-the-web-app).
 - `/var/lib/erevos-relay/queues.journal.status`: totals for your own panel,
-  written again every minute, readable by all: when the relay started, how
-  many queues it holds, how many messages wait and how many bytes they take,
-  connections open now, messages held for later, and how many other relays it
-  sent something to in the last 24 hours. Nothing about a phone, a queue or a
-  contact, and no address: the other relays are counted in memory only, as
-  keyed hashes of their names, and forgotten when the relay stops.
+  written again every minute, readable by all: when the relay started and
+  which version it is, how many queues it holds, how many messages wait and
+  how many bytes they take, the files' bytes, connections open now and the
+  most today against their limits, phones with a place, invited and signed
+  in, open places (how many, made and used today, this week and month, and
+  their settings), push addresses, messages held for later, today's counts
+  of messages, refused connections, forwards, pushes and coupons, and how
+  many other relays it sent something to in the last 24 hours. Nothing about
+  a phone, a queue or a contact, and no address: the other relays are
+  counted in memory only, as keyed hashes of their names, and forgotten when
+  the relay stops. Each UTC day's counts are added as one line to
+  `queues.journal.status.days`, 90 days kept.
   `EREVOS_RELAY_STATUS` puts it elsewhere, or with `off` writes none.
+- `<tokens>.open-settings`, only when the panel set one: the open places'
+  settings over those of the environment (`on`, `places`, `day`,
+  `per_address`, `unused_days`, `first_days`), taken by the running relay
+  within a minute with no restart. `erevos-relay open-settings` shows them,
+  `erevos-relay open-settings set places=2000` checks and writes them, and
+  `erevos-relay open-settings reset` removes the file, so the environment's
+  are in force again.
   `deploy/relay/erevos-status` reads it together with whether the relay and
   the call relay run and, where the TURN counters of
   `/var/log/erevos-turn.log` are set up, the call traffic per day: run it for
@@ -907,6 +920,31 @@ To see how they are used:
 says, from the file and its `.open` alone, how many open places there are, how
 many were made today and in the last 7 days, and how many were used (their
 token connected, or they were made) today and in the last 7 and 30 days.
+
+## A panel on another machine
+
+`erevos-status --json` gives a panel everything above in one JSON object:
+whether the relay, the call relay and nginx run, the relay's totals and its
+last days, connections over the last day, the call traffic per day, disk,
+memory, updates, the last backup, the certificates and whether the other
+servers answer. A panel on another machine reaches it through SSH with a
+key that may run `erevos-panel` and nothing else: that shows the status and
+the open places' settings, and changes those six settings only.
+
+    sudo install -m 0755 deploy/relay/erevos-status /usr/local/bin/
+    sudo install -m 0755 deploy/relay/erevos-panel /usr/local/sbin/
+    sudo useradd --system --create-home --home-dir /var/lib/erevos-panel --shell /bin/sh erevos-panel
+    echo 'Defaults!/usr/local/sbin/erevos-panel env_keep += "SSH_ORIGINAL_COMMAND"
+    erevos-panel ALL=(root) NOPASSWD: /usr/local/sbin/erevos-panel ""' | sudo tee /etc/sudoers.d/erevos-panel
+    sudo chmod 0440 /etc/sudoers.d/erevos-panel
+
+and in `/var/lib/erevos-panel/.ssh/authorized_keys`, one line, with the
+panel machine's address:
+
+    restrict,from="203.0.113.7",command="sudo -n /usr/local/sbin/erevos-panel" ssh-ed25519 AAAA… panel
+
+The panel then runs `ssh erevos-panel@<this machine> status`,
+`… open-settings` or `… open-settings set places=2000 day=200`.
 
 ## Lending places
 

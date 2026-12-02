@@ -770,7 +770,13 @@ impl Push {
             .and_then(|keys| encrypt(keys, &payload(queue, tally, unix_now())));
         // The service's name only: the whole address lets anyone push.
         let host = host(&address.endpoint).unwrap_or_default();
-        let failed = match self.send(&address.endpoint, body.as_deref()) {
+        let sent = self.send(&address.endpoint, body.as_deref());
+        crate::status::count(if matches!(sent, Ok(200..=299)) {
+            crate::status::Event::PushOk
+        } else {
+            crate::status::Event::PushFailed
+        });
+        let failed = match sent {
             Ok(200..=299) => false,
             Ok(status @ (404 | 410)) => {
                 if self.tells(host, &status.to_string()) {

@@ -84,7 +84,10 @@ fn notify_line(line: &[u8]) -> bool {
 pub fn serve(stream: &mut (impl Read + Write), shared: &Shared) -> io::Result<()> {
     let (status, body) = match read_request(stream) {
         Ok((method, body)) if method == "POST" => match push_keys(&body) {
-            Some((keys, event)) => (200, rejected(&wake(shared, &keys, event))),
+            Some((keys, event)) => {
+                crate::status::count(crate::status::Event::MatrixPush);
+                (200, rejected(&wake(shared, &keys, event)))
+            }
             None => (400, error("M_NOT_JSON", "Not a notification")),
         },
         Ok(_) => (405, error("M_UNRECOGNIZED", "Only POST")),

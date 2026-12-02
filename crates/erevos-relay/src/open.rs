@@ -146,6 +146,81 @@ const UNFORWARDED_EVERY: u64 = 60 * 60;
 const COUNTS_HEADER: &[u8; 8] = b"EREVOSO1";
 /// What the lock here is called if it is poisoned (see `lock.rs`).
 const COUNTS_LOCK: &str = "lock of the counts of open places";
+const SETTINGS_LOCK: &str = "lock of the open places' settings";
+
+/// The settings of open places the operator may change while the relay runs,
+/// in the file `<file of tokens>.open-settings`, one `name=value` a line, as
+/// `erevos-relay open-settings set` writes it; a line starting with `#` is a
+/// note. Those not in the file stay as set at start. Each name with the
+/// least and most it may be:
+pub const SETTINGS: [(&str, u64, u64); 6] = [
+    // on or off, written as 1 or 0 here: see `settings`.
+    ("on", 0, 1),
+    ("places", 1, 1_000_000),
+    ("day", 1, 100_000),
+    ("per_address", 1, 1000),
+    ("unused_days", 1, 3650),
+    // 0 would take out a place on the day it was made, before its phone could come back.
+    ("first_days", 1, 365),
+];
+
+/// The settings `text` gives, over `base`. An error says which line is
+/// wrong and why, and then nothing of it is taken.
+pub fn settings(text: &str, base: (bool, Limits)) -> Result<(bool, Limits), String> {
+    let (mut on, mut limits) = base;
+    for (n, line) in text.lines().enumerate() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let (name, value) = line
+            .split_once('=')
+            .map(|(a, b)| (a.trim(), b.trim()))
+            .ok_or_else(|| format!("line {} is not name=value", n + 1))?;
+        let Some(&(_, least, most)) = SETTINGS.iter().find(|(known, _, _)| *known == name) else {
+            return Err(format!("line {}: no setting is called {name:?}", n + 1));
+        };
+        let number = match (name, value) {
+            ("on", "on" | "yes" | "true") => 1,
+            ("on", "off" | "no" | "false") => 0,
+            _ => value
+                .parse::<u64>()
+                .map_err(|_| format!("line {}: {name} must be a whole number", n + 1))?,
+        };
+        if !(least..=most).contains(&number) {
+            return Err(format!("line {}: {name} must be from {least} to {most}", n + 1));
+        }
+        let small = u32::try_from(number).unwrap_or(u32::MAX);
+        match name {
+            "on" => on = number == 1,
+            "places" => limits.places = usize::try_from(number).unwrap_or(usize::MAX),
+            "day" => limits.day = small,
+            "per_address" => limits.per_address = small,
+            "unused_days" => limits.unused_days = number,
+            _ => limits.first_days = number,
+        }
+    }
+    if limits.first_days > limits.unused_days {
+        return Err(format!(
+            "first_days ({}) may not be more than unused_days ({})",
+            limits.first_days, limits.unused_days
+        ));
+    }
+    Ok((on, limits))
+}
+
+/// The settings as the file holds them, with a note on top.
+pub fn settings_text(on: bool, limits: &Limits) -> String {
+    format!(
+        "# Open places, as erevos-relay open-settings writes them. The relay takes them within a minute.\non={}\nplaces={}\nday={}\nper_address={}\nunused_days={}\nfirst_days={}\n",
+        if on { "on" } else { "off" },
+        limits.places,
+        limits.day,
+        limits.per_address,
+        limits.unused_days,
+        limits.first_days
+    )
+}
 
 /// Whether open places are given, from the value of `EREVOS_RELAY_OPEN`:
 /// `on` gives them; unset, or anything else, gives none.
@@ -403,8 +478,14 @@ struct Inner {
 }
 
 pub struct OpenPlaces {
-    on: bool,
-    limits: Limits,
+    /// Whether it gives open places now, and how many: as set at start,
+    /// changed since by the file of settings (`reload`).
+    settings: Mutex<(bool, Limits)>,
+    /// As set at start, under the file of settings.
+    started: (bool, Limits),
+    /// The file of settings (`<file of tokens>.open-settings`) and when it
+    /// was last read, if there is one.
+    settings_file: Mutex<Option<(PathBuf, Option<std::time::SystemTime>)>>,
     /// The key of the HMAC addresses are counted by: drawn at start, kept
     /// nowhere.
     secret: [u8; 32],
@@ -420,8 +501,9 @@ impl OpenPlaces {
         let mut secret = [0u8; 32];
         rand::rngs::OsRng.fill_bytes(&mut secret);
         OpenPlaces {
-            on,
-            limits,
+            settings: Mutex::new((on, limits)),
+            started: (on, limits),
+            settings_file: Mutex::new(None),
             secret,
             inner: Mutex::default(),
             path: None,
@@ -454,11 +536,73 @@ impl OpenPlaces {
 
     /// Whether the relay gives open places now.
     pub fn on(&self) -> bool {
-        self.on
+        self.settings().0
     }
 
     pub fn limits(&self) -> Limits {
-        self.limits
+        self.settings().1
+    }
+
+    /// Whether it gives open places now, and its limits.
+    pub fn settings(&self) -> (bool, Limits) {
+        *lock(&self.settings, SETTINGS_LOCK)
+    }
+
+    /// Takes the settings in the file at `path` from now on, read now and
+    /// again by `reload` whenever it changes (see `Settings`).
+    pub fn with_settings_file(self, path: PathBuf) -> OpenPlaces {
+        *lock(&self.settings_file, SETTINGS_LOCK) = Some((path, None));
+        self.reload();
+        self
+    }
+
+    /// Reads the file of settings again if it changed since it was last read:
+    /// its settings over those set at start, or those set at start alone
+    /// once the file is gone. A file that cannot be read, or holds a setting
+    /// it should not, changes nothing and is said in the log.
+    pub fn reload(&self) {
+        let mut file = lock(&self.settings_file, SETTINGS_LOCK);
+        let Some((path, seen)) = file.as_mut() else {
+            return;
+        };
+        let stamp = fs::metadata(&*path).and_then(|m| m.modified()).ok();
+        if stamp == *seen && seen.is_some() {
+            return;
+        }
+        let was_there = seen.is_some();
+        *seen = stamp;
+        let text = match fs::read_to_string(&*path) {
+            Ok(text) => text,
+            Err(e) if e.kind() == ErrorKind::NotFound => {
+                if was_there {
+                    *lock(&self.settings, SETTINGS_LOCK) = self.started;
+                    elog!("erevos-relay: {} is gone, open places are as set at start again", path.display());
+                }
+                return;
+            }
+            Err(e) => {
+                elog!("erevos-relay: cannot read {}, the open places' settings stay as they were: {e}", path.display());
+                return;
+            }
+        };
+        match settings(&text, self.started) {
+            Ok((on, limits)) => {
+                let before = std::mem::replace(&mut *lock(&self.settings, SETTINGS_LOCK), (on, limits));
+                if before.0 != on || before.1 != limits {
+                    elog!(
+                        "erevos-relay: open places from {}: {}, {} at most at once, {} a day, {} a day to one address, gone after {} days unused or {} days when never used again",
+                        path.display(),
+                        if on { "given" } else { "not given" },
+                        limits.places,
+                        limits.day,
+                        limits.per_address,
+                        limits.unused_days,
+                        limits.first_days
+                    );
+                }
+            }
+            Err(why) => elog!("erevos-relay: {} is not taken, the open places' settings stay as they were: {why}", path.display()),
+        }
     }
 
     fn inner(&self) -> MutexGuard<'_, Inner> {
@@ -517,7 +661,7 @@ impl OpenPlaces {
     /// `now` (Unix seconds), with nothing of the phone or of where it came
     /// from. Whether it was said now.
     pub fn unforwarded(&self, now: u64) -> bool {
-        if !self.on {
+        if !self.on() {
             return false;
         }
         let mut inner = self.inner();
@@ -543,7 +687,7 @@ impl OpenPlaces {
         tokens: &Tokens,
         now: u64,
     ) -> Result<String, Refused> {
-        if !self.on {
+        if !self.on() {
             return Err(Refused::Off);
         }
         let today = now / DAY;
@@ -557,18 +701,18 @@ impl OpenPlaces {
             .iter()
             .filter(|(_, name)| is_open(name))
             .count();
-        if open >= self.limits.places {
+        if open >= self.limits().places {
             return Err(Refused::Full);
         }
         inner.kept.roll(today);
-        if inner.kept.given >= self.limits.day {
+        if inner.kept.given >= self.limits().day {
             return Err(Refused::Day);
         }
         if inner.from_day != today {
             inner.from_day = today;
             inner.from.clear();
         }
-        if inner.from.get(&from).copied().unwrap_or(0) >= self.limits.per_address {
+        if inner.from.get(&from).copied().unwrap_or(0) >= self.limits().per_address {
             return Err(Refused::Address);
         }
         let before = inner.kept.clone();
@@ -715,10 +859,10 @@ impl OpenPlaces {
             calls: had.calls.saturating_add(more.calls),
             forwards: had.forwards.saturating_add(more.forwards),
         };
-        let allowed = after.queues <= self.limits.queues
-            && after.bytes <= self.limits.file_bytes
-            && after.calls <= self.limits.calls
-            && after.forwards <= self.limits.forwards;
+        let allowed = after.queues <= self.limits().queues
+            && after.bytes <= self.limits().file_bytes
+            && after.calls <= self.limits().calls
+            && after.forwards <= self.limits().forwards;
         let counted = allowed && more != Used::default();
         if counted {
             inner.kept.today.insert(*line, after);
@@ -759,7 +903,7 @@ impl OpenPlaces {
                 if record.made == 0 {
                     record.made = on_line;
                 }
-                if record.goes(today, &self.limits) {
+                if record.goes(today, &self.limits()) {
                     unused.push(*hash);
                 }
             }
@@ -780,8 +924,8 @@ impl OpenPlaces {
         if taken_out > 0 {
             elog!(
                 "erevos-relay: took out {taken_out} open places unused for more than {} days, or not used again in the {} days after the day they were made",
-                self.limits.unused_days,
-                self.limits.first_days
+                self.limits().unused_days,
+                self.limits().first_days
             );
         }
         let names: HashMap<[u8; 32], String> = tokens.lines().into_iter().collect();
@@ -950,6 +1094,59 @@ mod tests {
             queued: 1000,
             later: 2,
         }
+    }
+
+    fn base() -> Limits {
+        Limits {
+            first_days: 7,
+            ..small()
+        }
+    }
+
+    #[test]
+    fn the_panel_settings_are_checked_and_keep_the_rest() {
+        let (on, limits) = settings("# a note\non=on\n places = 9 \n\nday=5\n", (false, base())).unwrap();
+        assert!(on);
+        assert_eq!((limits.places, limits.day), (9, 5));
+        assert_eq!(limits.per_address, base().per_address);
+        assert_eq!(limits.calls, base().calls);
+        for bad in [
+            "places=0",
+            "places=lots",
+            "on=maybe",
+            "colour=red",
+            "day",
+            "unused_days=5\nfirst_days=6",
+            "first_days=366",
+        ] {
+            assert!(settings(bad, (false, base())).is_err(), "{bad}");
+        }
+        let text = settings_text(true, &Limits { places: 9, ..base() });
+        assert_eq!(settings(&text, (false, small())).unwrap(), (true, Limits { places: 9, ..base() }));
+    }
+
+    #[test]
+    fn the_settings_file_is_taken_when_it_changes_and_left_when_it_is_bad_or_gone() {
+        let file = TempPath::new("open-settings");
+        let open = OpenPlaces::in_memory(false, base()).with_settings_file(file.0.clone());
+        assert_eq!(open.settings(), (false, base()));
+
+        fs::write(&file.0, "on=on\nplaces=2\n").unwrap();
+        open.reload();
+        assert!(open.on());
+        assert_eq!(open.limits().places, 2);
+
+        // A bad file changes nothing.
+        fs::write(&file.0, "places=0\n").unwrap();
+        let later = std::time::SystemTime::now() + std::time::Duration::from_secs(5);
+        fs::File::options().write(true).open(&file.0).unwrap().set_modified(later).unwrap();
+        open.reload();
+        assert_eq!(open.limits().places, 2);
+
+        // Gone: as set at start again.
+        fs::remove_file(&file.0).unwrap();
+        open.reload();
+        assert_eq!(open.settings(), (false, base()));
     }
 
     #[test]

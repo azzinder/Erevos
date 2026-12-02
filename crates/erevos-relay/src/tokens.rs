@@ -128,6 +128,11 @@ pub struct Phone {
 }
 
 impl Tokens {
+    /// The tokens file.
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+
     /// The tokens in the file at `path`, read when first asked.
     pub fn new(path: PathBuf) -> Tokens {
         Tokens {

@@ -427,6 +427,7 @@ fn answer(iq: &El, push: &XmppPush, shared: &Shared) -> Option<String> {
 fn wake(shared: &Shared, node: &str) -> Result<(), QueueError> {
     let sender = sender_of(node).ok_or(QueueError::NotFound)?;
     shared.store().wake(&sender)?;
+    crate::status::count(crate::status::Event::XmppPush);
     shared.arrived.notify_all();
     Ok(())
 }

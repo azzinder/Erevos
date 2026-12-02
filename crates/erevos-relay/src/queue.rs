@@ -669,13 +669,13 @@ impl Store {
 
     /// Queues held, messages waiting in them, and the bytes those count
     /// against the caps: totals only, for the operator's panel.
-    pub fn totals(&self) -> (usize, usize, usize) {
+    pub fn totals(&self) -> (usize, usize, usize, usize, usize) {
         let waiting = self
             .queues
             .values()
             .map(|q| q.messages.len().saturating_sub(q.dropped))
             .sum();
-        (self.queues.len(), waiting, self.usage.total)
+        (self.queues.len(), waiting, self.usage.total, self.max_queues, self.max_bytes)
     }
 
     /// Removes every expired message. The relay calls this now and then, so
@@ -874,6 +874,7 @@ impl Store {
         self.usage.add(q.owner, q.open, cost);
         q.news.came(said);
         self.tidy();
+        crate::status::count(crate::status::Event::Message);
         Ok(())
     }
 

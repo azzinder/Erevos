@@ -29,10 +29,12 @@ use std::collections::HashMap;
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::Duration;
 
 use rand::RngCore;
+use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
 use crate::queue::system_now;
@@ -96,50 +98,176 @@ fn forget_old(others: &mut HashMap<[u8; 32], u64>, now: u64) {
     others.retain(|_, at| at.saturating_add(DAY) > now);
 }
 
-/// The numbers, as the file holds them.
-pub struct Numbers {
-    pub at: u64,
-    pub started: u64,
-    pub queues: usize,
-    pub waiting: usize,
-    pub waiting_bytes: usize,
-    pub connections: usize,
-    pub later: usize,
-    pub other_relays: usize,
+/// Things the relay counts through the day, for the panel: totals only, in
+/// memory, started again at each UTC day and at each start. At the end of a
+/// day they go into one line of `<status>.days` (see `run`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Event {
+    /// A message put into a queue.
+    Message,
+    /// A connection refused because the relay had taken all it takes at once.
+    Refused,
+    /// A message or file's chunk handed to another relay, which answered.
+    ForwardOk,
+    /// One that could not be handed over.
+    ForwardFailed,
+    /// A push to a web app that its push service took.
+    PushOk,
+    /// One it did not take, or that could not be sent.
+    PushFailed,
+    /// A Matrix homeserver's notice for a queue.
+    MatrixPush,
+    /// An XMPP server's notice for a queue.
+    XmppPush,
+    /// A coupon signed here for a phone of this relay.
+    CouponSigned,
+    /// A coupon from another relay taken here.
+    CouponTaken,
 }
 
-impl Numbers {
-    pub fn json(&self) -> String {
-        serde_json::json!({
-            "v": 1,
-            "at": self.at,
-            "started": self.started,
-            "queues": self.queues,
-            "waiting": self.waiting,
-            "waiting_bytes": self.waiting_bytes,
-            "connections": self.connections,
-            "later": self.later,
-            "other_relays_24h": self.other_relays,
-        })
-        .to_string()
+const EVENTS: [(Event, &str); 10] = [
+    (Event::Message, "messages"),
+    (Event::Refused, "refused"),
+    (Event::ForwardOk, "forwards_ok"),
+    (Event::ForwardFailed, "forwards_failed"),
+    (Event::PushOk, "push_ok"),
+    (Event::PushFailed, "push_failed"),
+    (Event::MatrixPush, "matrix_push"),
+    (Event::XmppPush, "xmpp_push"),
+    (Event::CouponSigned, "coupons_signed"),
+    (Event::CouponTaken, "coupons_taken"),
+];
+
+static COUNTS: [AtomicU64; 10] = [const { AtomicU64::new(0) }; 10];
+/// The most connections open at once today.
+static PEAK: AtomicU64 = AtomicU64::new(0);
+
+/// Counts one `event` today.
+pub fn count(event: Event) {
+    let i = EVENTS.iter().position(|(e, _)| *e == event).expect("every event is listed");
+    COUNTS[i].fetch_add(1, Ordering::Relaxed);
+}
+
+/// Notes that `now` connections are open, for today's most at once.
+pub fn connections(now: usize) {
+    PEAK.fetch_max(now as u64, Ordering::Relaxed);
+}
+
+/// Today's counts, by name.
+fn today() -> serde_json::Map<String, Value> {
+    let mut out = serde_json::Map::new();
+    for (i, (_, name)) in EVENTS.iter().enumerate() {
+        out.insert((*name).into(), COUNTS[i].load(Ordering::Relaxed).into());
     }
+    out.insert("peak_connections".into(), PEAK.load(Ordering::Relaxed).into());
+    out
 }
 
-/// The numbers now. Takes each lock on its own, briefly.
-pub fn numbers(shared: &Shared) -> Numbers {
+/// Today's counts, by name, set back to zero for the next day; the most
+/// connections at once starts again from those open now.
+fn take_today(open_now: usize) -> serde_json::Map<String, Value> {
+    let mut out = serde_json::Map::new();
+    for (i, (_, name)) in EVENTS.iter().enumerate() {
+        out.insert((*name).into(), COUNTS[i].swap(0, Ordering::Relaxed).into());
+    }
+    out.insert("peak_connections".into(), PEAK.swap(open_now as u64, Ordering::Relaxed).into());
+    out
+}
+
+/// The relay's commit, if the build was told it (`EREVOS_RELAY_COMMIT` when
+/// it was built), else the crate's version.
+pub fn version() -> &'static str {
+    option_env!("EREVOS_RELAY_COMMIT").unwrap_or(env!("CARGO_PKG_VERSION"))
+}
+
+/// The numbers now, as the file holds them. Takes each lock on its own,
+/// briefly, and reads the file of tokens for the open places' counts.
+pub fn numbers(shared: &Shared) -> Value {
     let now = system_now();
-    let (queues, waiting, waiting_bytes) = shared.store().totals();
+    let (queues, waiting, waiting_bytes, max_queues, max_bytes) = shared.store().totals();
+    let (files_bytes, files_max) = {
+        let files = shared.files();
+        (files.used(), files.cap())
+    };
     let later = shared.held().len();
-    Numbers {
-        at: now,
-        started: shared.status.started,
-        queues,
-        waiting,
-        waiting_bytes,
-        connections: shared.open_connections(),
-        later,
-        other_relays: shared.status.others(now),
-    }
+    let open_now = shared.open_connections();
+    connections(open_now);
+    let limits = shared.limits;
+    let tokens = shared.tokens.get();
+    let invited = match (shared.invites.get(), tokens) {
+        (Some(invites), Some(tokens)) => {
+            let (n, most) = invites.invited(tokens, now);
+            json!({ "on": invites.on(), "count": n, "max": most })
+        }
+        _ => Value::Null,
+    };
+    let open = shared.open.get().map(|open| {
+        let (on, l) = open.settings();
+        let tally = tokens.and_then(|t| open_tally(t.path(), now));
+        json!({
+            "on": on,
+            "places": tally.as_ref().map(|t| t.places),
+            "places_max": l.places,
+            "made_today": tally.as_ref().map(|t| t.made_today),
+            "made_week": tally.as_ref().map(|t| t.made_week),
+            "day_max": l.day,
+            "per_address": l.per_address,
+            "used_today": tally.as_ref().map(|t| t.used_today),
+            "used_week": tally.as_ref().map(|t| t.used_week),
+            "used_month": tally.as_ref().map(|t| t.used_month),
+            "unused_days": l.unused_days,
+            "first_days": l.first_days,
+            "each": {
+                "queues": l.queues,
+                "file_mb": l.file_bytes >> 20,
+                "calls": l.calls,
+                "forwards": l.forwards,
+                "queued_mb": l.queued >> 20,
+                "later": l.later,
+            },
+        })
+    });
+    let push = shared.push.get().map(|push| {
+        json!({ "addresses": push.addresses(), "queues": push.len() })
+    });
+    json!({
+        "v": 2,
+        "at": now,
+        "started": shared.status.started,
+        "version": version(),
+        "queues": { "count": queues, "max": max_queues },
+        "waiting": { "messages": waiting, "bytes": waiting_bytes, "max_bytes": max_bytes },
+        "files": { "bytes": files_bytes, "max_bytes": files_max },
+        "later": later,
+        "connections": {
+            "now": open_now,
+            "max": limits.connections,
+            "tokenless": shared.tokenless_connections(),
+            "tokenless_max": limits.tokenless,
+            "reading": shared.reading_connections(),
+            "reading_max": limits.reading,
+        },
+        "phones": {
+            "tokens": tokens.map(|t| t.count()),
+            "invited": invited,
+            "signed_in": shared.signin.get().map(|s| s.len()),
+        },
+        "open": open,
+        "push": push,
+        "other_relays_24h": shared.status.others(now),
+        "pair": shared.pair.get().map(|p| p.len()),
+        "today": today(),
+    })
+}
+
+/// What `erevos-relay open-places` says, from the file of tokens at `path`
+/// and its file of counts, if both can be read.
+fn open_tally(path: &Path, now: u64) -> Option<crate::open::Tally> {
+    let text = fs::read_to_string(path).ok()?;
+    let mut counts = path.as_os_str().to_owned();
+    counts.push(".open");
+    let kept = fs::read(PathBuf::from(counts)).ok();
+    crate::open::tally(&text, kept.as_deref(), now)
 }
 
 /// Where the file goes: `EREVOS_RELAY_STATUS` if set (`off` for none), else
@@ -181,11 +309,50 @@ pub fn write(path: &Path, text: &str) -> std::io::Result<()> {
     fs::rename(&tmp, path)
 }
 
+/// Days kept in `<status>.days`.
+const DAYS_KEPT: usize = 90;
+
+/// Where the day's lines go: beside the file of numbers.
+pub fn days_path(path: &Path) -> PathBuf {
+    let mut days = path.as_os_str().to_owned();
+    days.push(".days");
+    PathBuf::from(days)
+}
+
+/// Adds `line` to the file of days at `path`, keeping the last `DAYS_KEPT`.
+pub fn add_day(path: &Path, line: &str) -> std::io::Result<()> {
+    let old = match fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
+        Err(e) => return Err(e),
+    };
+    let mut lines: Vec<&str> = old.lines().filter(|l| !l.trim().is_empty()).collect();
+    lines.push(line);
+    let from = lines.len().saturating_sub(DAYS_KEPT);
+    write(path, &lines[from..].join("\n"))
+}
+
 /// Writes the file now and then once every `EVERY`, until the relay stops.
+/// When a UTC day ends, adds that day's counts to `<status>.days` first.
+/// Each minute it also takes the open places' settings again from their
+/// file, if they changed there (see `open.rs`).
 pub fn run(shared: crate::server::SharedStore, path: PathBuf) {
     let mut failed = false;
+    let mut day = system_now() / DAY;
     loop {
-        match write(&path, &numbers(&shared).json()) {
+        let now = system_now();
+        if now / DAY != day {
+            let mut counts = take_today(shared.open_connections());
+            counts.insert("day".into(), crate::invites::date(day * DAY).into());
+            if let Err(e) = add_day(&days_path(&path), &Value::Object(counts).to_string()) {
+                elog!("erevos-relay: cannot add the day's counts for the panel: {e}");
+            }
+            day = now / DAY;
+        }
+        if let Some(open) = shared.open.get() {
+            open.reload();
+        }
+        match write(&path, &numbers(&shared).to_string()) {
             Ok(()) => failed = false,
             Err(e) if !failed => {
                 failed = true;
@@ -244,36 +411,41 @@ mod tests {
     }
 
     #[test]
-    fn writes_whole_json_with_totals_only() {
+    fn writes_whole_files_readable_by_all_and_keeps_90_days() {
         let dir = std::env::temp_dir().join(format!("erevos-status-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
         let file = dir.join("queues.journal.status");
-        let n = Numbers {
-            at: 10,
-            started: 5,
-            queues: 3,
-            waiting: 7,
-            waiting_bytes: 4096,
-            connections: 2,
-            later: 1,
-            other_relays: 4,
-        };
-        write(&file, &n.json()).unwrap();
-        let v: serde_json::Value =
-            serde_json::from_str(&fs::read_to_string(&file).unwrap()).unwrap();
-        assert_eq!(v["queues"], 3);
-        assert_eq!(v["waiting"], 7);
-        assert_eq!(v["other_relays_24h"], 4);
-        assert_eq!(v.as_object().unwrap().len(), 9);
+        write(&file, r#"{"v":2}"#).unwrap();
+        assert_eq!(fs::read_to_string(&file).unwrap(), "{\"v\":2}\n");
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
-            assert_eq!(
-                fs::metadata(&file).unwrap().permissions().mode() & 0o777,
-                0o644
-            );
+            assert_eq!(fs::metadata(&file).unwrap().permissions().mode() & 0o777, 0o644);
         }
         assert!(!dir.join("queues.journal.status.new").exists());
+        let days = days_path(&file);
+        for d in 0..100 {
+            add_day(&days, &format!(r#"{{"day":{d}}}"#)).unwrap();
+        }
+        let text = fs::read_to_string(&days).unwrap();
+        let lines: Vec<&str> = text.lines().collect();
+        assert_eq!(lines.len(), DAYS_KEPT);
+        assert_eq!(lines[0], r#"{"day":10}"#);
+        assert_eq!(lines[89], r#"{"day":99}"#);
         fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn counts_the_day_and_starts_again() {
+        // Other tests may count too, as the counts are shared: compare before and after.
+        let before = today()["coupons_taken"].as_u64().unwrap();
+        count(Event::CouponTaken);
+        count(Event::CouponTaken);
+        assert!(today()["coupons_taken"].as_u64().unwrap() >= before + 2);
+        connections(7);
+        assert!(today()["peak_connections"].as_u64().unwrap() >= 7);
+        let taken = take_today(3);
+        assert!(taken["coupons_taken"].as_u64().unwrap() >= before + 2);
+        assert_eq!(taken.len(), EVENTS.len() + 1);
     }
 }

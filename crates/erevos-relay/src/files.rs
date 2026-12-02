@@ -182,6 +182,11 @@ impl FileStore {
         self.used
     }
 
+    /// Bytes all chunks may take together.
+    pub fn cap(&self) -> u64 {
+        self.cap
+    }
+
     fn hour(&self) -> u64 {
         ((self.clock)() / HOUR * HOUR).max(1)
     }

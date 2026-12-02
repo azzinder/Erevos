@@ -536,6 +536,7 @@ impl Slot {
                 Err(now) => n = now,
             }
         }
+        crate::status::count(crate::status::Event::Refused);
         None
     }
 }
@@ -590,6 +591,16 @@ impl Shared {
     /// Connections open now.
     pub fn open_connections(&self) -> usize {
         self.connections.load(Ordering::Relaxed)
+    }
+
+    /// Of those, the ones on the paths that need no token.
+    pub fn tokenless_connections(&self) -> usize {
+        self.tokenless.load(Ordering::Relaxed)
+    }
+
+    /// And the ones reading queues with no token.
+    pub fn reading_connections(&self) -> usize {
+        self.reading.load(Ordering::Relaxed)
     }
 
     pub fn store(&self) -> MutexGuard<'_, Store> {
@@ -776,6 +787,7 @@ pub fn serve(listener: TcpListener, store: SharedStore) -> ! {
         let Some(slot) = Slot::take(&store.connections, store.limits.connections) else {
             continue;
         };
+        crate::status::connections(store.open_connections());
         let store = Arc::clone(&store);
         thread::spawn(move || {
             let _slot = slot;
@@ -797,6 +809,7 @@ pub fn serve_ws(listener: TcpListener, store: SharedStore, token: Option<Arc<str
         let Some(slot) = Slot::take(&store.connections, store.limits.connections) else {
             continue;
         };
+        crate::status::connections(store.open_connections());
         let store = Arc::clone(&store);
         let token = token.clone();
         thread::spawn(move || {
@@ -1868,6 +1881,7 @@ fn respond(
             match coupons_of(shared, access) {
                 Some((coupons, phone)) => match coupons.sign(&phone, &blinded, system_now()) {
                     Ok(signature) => {
+                        crate::status::count(crate::status::Event::CouponSigned);
                         let mut out = vec![OK];
                         out.extend_from_slice(&signature);
                         out
@@ -1907,6 +1921,7 @@ fn respond(
                 (Some(coupons), Some(tokens)) => {
                     match coupons.redeem(&issuer, &nonce, &randomizer, &signature, &line, tokens, system_now()) {
                         Ok(name) => {
+                            crate::status::count(crate::status::Event::CouponTaken);
                             let mut out = vec![OK];
                             out.extend_from_slice(name.as_bytes());
                             out
@@ -2511,10 +2526,14 @@ fn forward(shared: &Shared, address: &str, sealed: &[u8], mark: Mark) -> u8 {
     request.extend(mark.byte());
     let (status, why) = match call_relay(shared, &url, request, FORWARD_TIMEOUT) {
         Ok(reply) if reply == [FAILED] => (FAILED, Cow::Borrowed("it could not keep the message")),
-        Ok(reply) if reply.len() == 1 && reply[0] < FAILED => return reply[0],
+        Ok(reply) if reply.len() == 1 && reply[0] < FAILED => {
+            crate::status::count(crate::status::Event::ForwardOk);
+            return reply[0];
+        }
         Ok(_) => (UNREACHABLE, Cow::Borrowed(ODD_REPLY)),
         Err(why) => (UNREACHABLE, why),
     };
+    crate::status::count(crate::status::Event::ForwardFailed);
     say_failed(&FORWARDS_FAILED, "a forward to another relay", &why);
     status
 }
@@ -5330,15 +5349,17 @@ mod tests {
             .local_addr()
             .unwrap();
         send(format!("ws://{closed}{SEALED_PATH}"));
-        assert_eq!(crate::status::numbers(&shared).other_relays, 0);
+        assert_eq!(crate::status::numbers(&shared)["other_relays_24h"], 0);
 
         let far = start_ws_with(Some("far"), Some(RelayKey::generate()));
         send(format!("ws://{far}{SEALED_PATH}"));
         send(format!("ws://{far}{SEALED_PATH}"));
         let n = crate::status::numbers(&shared);
-        assert_eq!(n.other_relays, 1);
-        assert_eq!((n.queues, n.waiting, n.later), (0, 0, 0));
-        let json = n.json();
+        assert_eq!(n["other_relays_24h"], 1);
+        assert_eq!(n["queues"]["count"], 0);
+        assert_eq!(n["waiting"]["messages"], 0);
+        assert_eq!(n["later"], 0);
+        let json = n.to_string();
         assert!(!json.contains("127.0.0.1"), "{json}");
     }
 

@@ -355,6 +355,13 @@ impl Invites {
         self.on
     }
 
+    /// Phones let in by invite now, counting the invites still open, and how
+    /// many it lets in at most: totals only, for the operator's panel.
+    pub fn invited(&self, tokens: &Tokens, now: u64) -> (usize, usize) {
+        let state = lock(&self.state, INVITES_LOCK);
+        (Invites::counted(&state, tokens, now), self.most)
+    }
+
     /// How many invites are kept now, open and used.
     pub fn len(&self) -> usize {
         lock(&self.state, INVITES_LOCK).invites.len()
