@@ -24,15 +24,20 @@ export type Changes = { forYou: string[]; underTheHood: string[] };
 export type WhatsNew = Changes & { version: string };
 
 export const NEXT: Changes = {
-  forYou: [
-    mark("**A chat heals by itself even where both phones' keys for a new conversation were too old**: when a message stops opening, as after a restore, each phone now also gives the other its newest keys by itself, outside the conversation, so the new encrypted conversation starts even where the keys each held of the other had long been thrown away, as in a chat moved into hidden chats months ago. Both phones need this version. While it does, the chat's **Details** say where it stands. See [Backups](#backup)."),
-    mark("**Export chat for every chat, with what was imported**: **Export chat** now also writes out what was imported into a chat from Telegram, WhatsApp or Viber, an imported chat has it on its own screen, and hidden chats can be exported too, after a question that says the file shows the chat exists. See [Imported chats](#import)."),
-    mark("**A hidden chat on a restored phone heals without waiting**: a chat moved into hidden chats, on a phone whose backup was put back before 3.0.0-rc.7, now starts its new encrypted conversation by itself the first time you open its hidden chats after the update, instead of waiting for a message from the other phone, and sends again its messages of the last two weeks that still have one tick (✓). See [Backups](#backup)."),
-  ],
+  forYou: [],
   underTheHood: [],
 };
 
 export const VERSIONS: WhatsNew[] = [
+  {
+    version: '3.0.0-rc.8',
+    forYou: [
+      mark("**A chat heals by itself even where both phones' keys for a new conversation were too old**: when a message stops opening, as after a restore, each phone now also gives the other its newest keys by itself, outside the conversation, so the new encrypted conversation starts even where the keys each held of the other had long been thrown away, as in a chat moved into hidden chats months ago. Both phones need this version. While it does, the chat's **Details** say where it stands. See [Backups](#backup)."),
+      mark("**Export chat for every chat, with what was imported**: **Export chat** now also writes out what was imported into a chat from Telegram, WhatsApp or Viber, an imported chat has it on its own screen, and hidden chats can be exported too, after a question that says the file shows the chat exists. See [Imported chats](#import)."),
+      mark("**A hidden chat on a restored phone heals without waiting**: a chat moved into hidden chats, on a phone whose backup was put back before 3.0.0-rc.7, now starts its new encrypted conversation by itself the first time you open its hidden chats after the update, instead of waiting for a message from the other phone, and sends again its messages of the last two weeks that still have one tick (✓). See [Backups](#backup)."),
+    ],
+    underTheHood: [],
+  },
   {
     version: '3.2.0-rc.7',
     forYou: [
