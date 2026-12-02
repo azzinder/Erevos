@@ -3725,6 +3725,11 @@ senha própria antes de sair do Erevos, então o lugar que o guarda não lê nad
    digital da chave do servidor e pergunta **Este é o seu servidor?**; ele guarda essa chave e nunca envia nada,
    nem senha nem backup, a um servidor que mostre outra. Vai para lá o mesmo que vai por WebDAV: backups
    criptografados no celular, com nomes aleatórios.
+   Para comparar a impressão digital, rode no servidor \`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub\`; a
+   chave que o Erevos vê também pode ser a ecdsa ou a rsa, nos arquivos ao lado. Se você entra só com a chave do
+   celular, lembre que um celular novo tem uma chave nova: os pedaços do backup dados a amigos trazem de volta o
+   servidor e a impressão digital dele, mas nada que entre, então o Erevos mostra a linha do celular novo, para
+   adicionar antes no servidor.
 4. **Também para o Google Drive:** no Android, os backups automáticos também podem ir para o seu Google Drive, numa
    pasta chamada Erevos que o Erevos cria lá, ou só para lá. **Entrar com o Google**, em **Também para o Google Drive**,
    diz primeiro o que o Google passa a saber, como o **Google Drive** do primeiro início: os backups saem criptografados

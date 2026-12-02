@@ -57,7 +57,7 @@ import {
   type PartReader,
   type PartSink,
 } from '../lock/backup';
-import { setSftpAsk, sftpAddress, SftpAddressError, sftpHere, sftpLabel, sftpPlace, sftpSeen } from '../lib/backup-sftp';
+import { setSftpAsk, sftpAddress, SftpAddressError, sftpAsk, sftpHere, sftpLabel, SftpNotSent, sftpPlace, sftpSeen } from '../lib/backup-sftp';
 import {
   askServer,
   backupsListed,
@@ -3522,4 +3522,44 @@ test('SFTP is the same by name in the app, the phone’s module and the core, an
   // A server whose key is not the one kept is told nothing: its key is looked at as the connection is made, before any sign-in.
   const transport = readFileSync(new URL('../../crates/erevos-tor/src/sftp.rs', import.meta.url), 'utf8');
   assert.ok(transport.includes('495'), 'another key is 495');
+});
+
+test('nothing but its key is asked of a server over SSH whose key is not kept, whatever asks it', async () => {
+  const asked: string[] = [];
+  setSftpAsk(async (_place, _sign, op) => {
+    asked.push(op);
+    return { status: 200, fingerprint: 'SHA256:server', bytes: utf8Encode('[]') };
+  });
+  try {
+    const address = sftpAddress('example.org', '', 'backups');
+    // The server's key alone, before any sign-in.
+    assert.equal(await sftpSeen(address, false), 'SHA256:server');
+    assert.deepEqual(asked, ['key']);
+    // As pieces from before gave a server back, with its password and no key kept: not one request goes.
+    const bare = { url: address, user: 'me', password: 'the password' };
+    await assert.rejects(() => listCloud(bare));
+    await assert.rejects(() => fetchFromCloud(bare, '0123456789abcdef01234567'));
+    for (const op of ['check', 'list', 'put', 'get', 'delete'] as const) await assert.rejects(() => sftpAsk(address, { user: 'me', password: 'the password', pin: '' }, op, '0123456789abcdef01234567'), SftpNotSent);
+    assert.deepEqual(asked, ['key']);
+    // With the key kept it goes.
+    assert.deepEqual(await listCloud({ ...bare, pin: 'SHA256:server' }), []);
+    assert.deepEqual(asked, ['key', 'check', 'list']);
+  } finally {
+    setSftpAsk(null);
+  }
+  // The core refuses the same by itself, and the screen vouches for a server that came from elsewhere before it lists it.
+  const core = readFileSync(new URL('../../crates/erevos-tor/src/sftp.rs', import.meta.url), 'utf8');
+  assert.match(core, /if op != "key" && server\.pin\.is_empty\(\) \{\s+return Err\(/);
+  const screen = readFileSync(new URL('../app/backup.tsx', import.meta.url), 'utf8');
+  assert.match(screen, /const chosen = server \? await vouched\(server\) : cloudServer\(/);
+  const vouched = screen.slice(screen.indexOf('async function vouched('), screen.indexOf('async function offerLine('));
+  assert.ok(vouched.includes('if (server.pin) return') && vouched.includes('sftpSeen(server.url') && vouched.includes('t("Is this your server?")'), 'a server with no key kept is shown first');
+  assert.ok(screen.includes('if (error instanceof NotSignedIn) await offerLine('), 'a new phone is given its line');
+  // What the form says of the phone's key is true: it is in the backups too.
+  assert.ok(!screen.includes('never leaves the phone'));
+  // The Collection's form is not filled with a server over SSH.
+  const collection = readFileSync(new URL('../app/collection-settings.tsx', import.meta.url), 'utf8');
+  assert.ok(collection.includes('kept && !isSftp(kept.url) ? kept : null'));
+  // Only Erevos's own names are deleted from what a sending left.
+  assert.ok(core.includes('name.strip_suffix(PART).is_some_and(own)'));
 });

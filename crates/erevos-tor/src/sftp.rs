@@ -193,6 +193,11 @@ fn plain(name: &str) -> bool {
     !name.is_empty() && name.len() <= 128 && !name.starts_with('.') && name.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_'))
 }
 
+/// Whether `name` is one Erevos gives a backup or a part of one: 24 or 16 letters of 0-9 and a-f.
+fn own(name: &str) -> bool {
+    matches!(name.len(), 16 | 24) && name.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
 /// One thing asked of the open connection: Err(None) when the connection failed, to open another.
 async fn ask(open: &Open, op: &str, name: &str, body: &[u8], most: usize) -> std::result::Result<(u16, Vec<u8>), Option<String>> {
     let sftp = &open.sftp;
@@ -213,7 +218,7 @@ async fn ask(open: &Open, op: &str, name: &str, body: &[u8], most: usize) -> std
                 for entry in &entries {
                     let name = entry.file_name();
                     let old = entry.metadata().mtime.is_some_and(|when| u64::from(when) + STALE.as_secs() < now);
-                    if old && !entry.file_type().is_dir() && name.strip_suffix(PART).is_some_and(plain) {
+                    if old && !entry.file_type().is_dir() && name.strip_suffix(PART).is_some_and(own) {
                         let _ = sftp.remove_file(path_of(&open.server, &name)).await;
                     }
                 }
@@ -284,6 +289,10 @@ pub fn request(server: &Server, op: &str, name: &str, body: &[u8], most: usize) 
     }
     if server.folder.bytes().any(|b| b < b' ') || (matches!(op, "put" | "get" | "delete") && !plain(name)) {
         return Err("not a file that can be asked for".to_string());
+    }
+    // Only the server's key itself is asked of a server whose key is not kept: nothing signs in there.
+    if op != "key" && server.pin.is_empty() {
+        return Err("the server's key is not kept: nothing is sent to it".to_string());
     }
     let (server, op, name, body) = (server.clone(), op.to_string(), name.to_string(), body.to_vec());
     runtime()?.block_on(async move {
@@ -375,8 +384,10 @@ mod tests {
         let asked = request(&Server { user: "nobody-here".into(), password: String::new(), ..base.clone() }, "key", "", &[], 0).unwrap();
         assert_eq!(asked.status, 200);
 
-        // The first time any key is taken, and its fingerprint told.
-        let first = request(&base, "check", "", &[], 0).unwrap();
+        // With no key kept nothing but the key is asked: no sign-in goes to a server not known.
+        assert!(request(&base, "check", "", &[], 0).is_err());
+        assert!(request(&base, "put", "0123456789abcdef01234567", b"x", 0).is_err());
+        let first = request(&Server { pin: asked.fingerprint.clone(), ..base.clone() }, "check", "", &[], 0).unwrap();
         assert_eq!(asked.fingerprint, first.fingerprint);
         assert_eq!(first.status, 200);
         assert!(first.fingerprint.starts_with("SHA256:"), "{}", first.fingerprint);
@@ -409,15 +420,19 @@ mod tests {
         // What a sending cut short left: not listed, deleted once it is a day old, kept while it may still be going.
         let folder = std::env::var("EREVOS_SFTP_FOLDER").ok();
         if let Some(folder) = &folder {
-            let (old, new) = (format!("{folder}/aaaaaaaaaaaaaaaaaaaaaaaa.part"), format!("{folder}/bbbbbbbbbbbbbbbbbbbbbbbb.part"));
+            // Another program's old file of that ending stays: only Erevos's own names are deleted.
+            let (old, new, other) = (format!("{folder}/aaaaaaaaaaaaaaaaaaaaaaaa.part"), format!("{folder}/bbbbbbbbbbbbbbbbbbbbbbbb.part"), format!("{folder}/movie.part"));
             std::fs::write(&old, b"cut").unwrap();
             std::fs::write(&new, b"going").unwrap();
+            std::fs::write(&other, b"not ours").unwrap();
             let then = std::time::SystemTime::now() - Duration::from_secs(2 * 24 * 60 * 60);
             std::fs::File::options().write(true).open(&old).unwrap().set_modified(then).unwrap();
+            std::fs::File::options().write(true).open(&other).unwrap().set_modified(then).unwrap();
             let listed = String::from_utf8(request(&pinned, "list", "", &[], 0).unwrap().body).unwrap();
             assert!(!listed.contains(".part"), "{listed}");
-            assert!(!std::path::Path::new(&old).exists() && std::path::Path::new(&new).exists());
+            assert!(!std::path::Path::new(&old).exists() && std::path::Path::new(&new).exists() && std::path::Path::new(&other).exists());
             std::fs::remove_file(&new).unwrap();
+            std::fs::remove_file(&other).unwrap();
         }
 
         // No name leaves the folder.
@@ -438,6 +453,7 @@ mod tests {
 
     #[test]
     fn names_and_paths() {
+        assert!(own("0123456789abcdef01234567") && own("0123456789abcdef") && !own("movie") && !own("0123456789ABCDEF") && !own("0123456789abcdef0"));
         assert!(plain("0123456789abcdef01234567") && !plain("") && !plain("a/b") && !plain("..") && !plain(".part") && !plain("a b"));
         let server = |folder: &str| Server { host: "h".into(), port: 22, user: "u".into(), password: String::new(), key: String::new(), pin: String::new(), folder: folder.into(), tor: false };
         assert_eq!(path_of(&server("/srv/backups/"), "a"), "/srv/backups/a");

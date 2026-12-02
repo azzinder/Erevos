@@ -5,6 +5,12 @@
 // Τα ελληνικά του αντιγράφου σε server (lib/backup-cloud.ts, app/backup.tsx, Ρυθμίσεις →
 // Δεδομένα και συσκευές → Αντίγραφα ασφαλείας) (i18n/el/index.ts).
 export const cloudBackup: Record<string, string> = {
+  "Erevos has not kept this server’s key yet, so nothing was sent to it. Add the server again.":
+    "Το Erevos δεν έχει κρατήσει ακόμα το κλειδί αυτού του server, γι’ αυτό δεν του έστειλε τίποτα. Πρόσθεσε ξανά τον server.",
+  "The server does not know this phone yet":
+    "Ο server δεν γνωρίζει ακόμα αυτό το κινητό",
+  "If you sign in there with a key and not a password, add this phone’s line to the file .ssh/authorized_keys of that user on the server, then try again:":
+    "Αν συνδέεσαι εκεί με κλειδί και όχι με κωδικό, πρόσθεσε τη γραμμή αυτού του κινητού στο αρχείο .ssh/authorized_keys αυτού του χρήστη στον server και δοκίμασε ξανά:",
   "Is this your server?":
     "Είναι αυτός ο server σου;",
   "Erevos reached {server}. The fingerprint of its key is:\n\n{fingerprint}\n\nIf you can, compare it with the one your server shows. Erevos keeps it, and from now on sends nothing to a server with another key.":
@@ -27,8 +33,8 @@ export const cloudBackup: Record<string, string> = {
     "Ένας φάκελος που υπάρχει ήδη στον server: backups για έναν μέσα στον προσωπικό φάκελο αυτού του χρήστη, ή ολόκληρη διαδρομή όπως /srv/backups.",
   "Leave it empty if the server takes only keys: then give it this phone’s key, below.":
     "Άφησέ το κενό αν ο server δέχεται μόνο κλειδιά: τότε δώσ' του το κλειδί αυτού του κινητού, πιο κάτω.",
-  "This phone’s key: for a server that takes keys, add this line to the file .ssh/authorized_keys of that user on the server. The key itself never leaves the phone.":
-    "Το κλειδί αυτού του κινητού: για server που δέχεται κλειδιά, πρόσθεσε αυτή τη γραμμή στο αρχείο .ssh/authorized_keys αυτού του χρήστη στον server. Το ίδιο το κλειδί δεν φεύγει ποτέ από το κινητό.",
+  "This phone’s key: for a server that takes keys, add this line to the file .ssh/authorized_keys of that user on the server. Its private half is kept in this phone’s keystore and, encrypted, in your backups.":
+    "Το κλειδί αυτού του κινητού: για server που δέχεται κλειδιά, πρόσθεσε αυτή τη γραμμή στο αρχείο .ssh/authorized_keys αυτού του χρήστη στον server. Το ιδιωτικό του μισό κρατιέται στο keystore αυτού του κινητού και, κρυπτογραφημένο, μέσα στα αντίγραφά σου.",
   "Copy the line":
     "Αντιγραφή της γραμμής",
   "That is not a server address. It is a name like example.org, or an IP address.":

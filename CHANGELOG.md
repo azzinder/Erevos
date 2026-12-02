@@ -43,8 +43,11 @@ and 0.1.15 never came out.
   key and asks whether it is your server; it keeps it, and a server that later shows another key is told nothing, no
   password and no file. What goes is what goes over WebDAV: backups encrypted on the phone before they leave it, under
   random names, checked there by what the server lists, and brought back from there. It goes through Tor as backups over
-  WebDAV do. A computer's Erevos and the web app have no SSH and say so; the Collection's own server stays WebDAV
-  (`crates/erevos-tor/src/sftp.rs`, `lib/backup-sftp.ts`, `lib/backup-cloud.ts`).
+  WebDAV do. A computer's Erevos and the web app have no SSH and say so; the Collection's own server stays WebDAV.
+  Nothing but its key is ever asked of a server whose key is not kept, in the core itself: backup pieces given to
+  friends carry the server's fingerprint, and a server that comes back without one is shown and asked about first. A
+  new phone, whose own key the server does not know yet, is given its line to copy when the sign-in is refused
+  (`crates/erevos-tor/src/sftp.rs`, `lib/backup-sftp.ts`, `lib/backup-cloud.ts`, `lib/backup-pieces.ts`).
 
 ### Under the hood
 

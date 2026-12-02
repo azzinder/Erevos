@@ -3765,6 +3765,11 @@ una password tutta sua prima di lasciare Erevos, così il posto che lo conserva 
    della chiave del server e chiede **È questo il tuo server?**; conserva quella chiave e non invia mai nulla, né
    password né backup, a un server che ne mostra un’altra. Lì va ciò che va via WebDAV: backup cifrati sul
    telefono, con nomi casuali.
+   Per confrontare l’impronta, esegui sul server \`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub\`; la chiave
+   che Erevos vede può anche essere quella ecdsa o rsa, nei file accanto. Se accedi con la sola chiave del
+   telefono, ricorda che un telefono nuovo ha una chiave nuova: i pezzi del backup dati agli amici restituiscono il
+   server e la sua impronta, ma nulla che acceda, quindi Erevos mostra allora la riga del telefono nuovo, da
+   aggiungere prima sul server.
 4. **Anche su Google Drive:** su Android, i backup automatici possono andare anche sul tuo Google Drive, in una cartella
    chiamata Erevos che Erevos crea lì, o solo lì. **Accedi con Google**, sotto **Anche su Google Drive**, dice prima che
    cosa Google sa allora, come il **Google Drive** del primo avvio: i backup partono con crittografia e Google non può

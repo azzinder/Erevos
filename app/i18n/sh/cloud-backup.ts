@@ -4,6 +4,12 @@
 
 // Srpskohrvatski za rezervne kopije na serveru (lib/backup-cloud.ts, app/backup.tsx) (i18n/sh/index.ts).
 export const cloudBackup: Record<string, string> = {
+  "Erevos has not kept this server’s key yet, so nothing was sent to it. Add the server again.":
+    "Erevos još nije sačuvao ključ ovog servera, pa mu ništa nije poslano. Dodajte server ponovo.",
+  "The server does not know this phone yet":
+    "Server još ne poznaje ovaj telefon",
+  "If you sign in there with a key and not a password, add this phone’s line to the file .ssh/authorized_keys of that user on the server, then try again:":
+    "Ako se tamo prijavljujete ključem, a ne lozinkom, dodajte red ovog telefona u datoteku .ssh/authorized_keys tog korisnika na serveru, pa pokušajte ponovo:",
   "Is this your server?":
     "Je li ovo vaš server?",
   "Erevos reached {server}. The fingerprint of its key is:\n\n{fingerprint}\n\nIf you can, compare it with the one your server shows. Erevos keeps it, and from now on sends nothing to a server with another key.":
@@ -26,8 +32,8 @@ export const cloudBackup: Record<string, string> = {
     "Folder koji već postoji na serveru: backups za jedan u ličnom folderu tog korisnika, ili cijela putanja kao /srv/backups.",
   "Leave it empty if the server takes only keys: then give it this phone’s key, below.":
     "Ostavite prazno ako server prima samo ključeve: tada mu dajte ključ ovog telefona, ispod.",
-  "This phone’s key: for a server that takes keys, add this line to the file .ssh/authorized_keys of that user on the server. The key itself never leaves the phone.":
-    "Ključ ovog telefona: za server koji prima ključeve, dodajte ovaj red u datoteku .ssh/authorized_keys tog korisnika na serveru. Sam ključ nikad ne napušta telefon.",
+  "This phone’s key: for a server that takes keys, add this line to the file .ssh/authorized_keys of that user on the server. Its private half is kept in this phone’s keystore and, encrypted, in your backups.":
+    "Ključ ovog telefona: za server koji prima ključeve, dodajte ovaj red u datoteku .ssh/authorized_keys tog korisnika na serveru. Njegova privatna polovina čuva se u spremištu ključeva ovog telefona i, šifrirana, u vašim rezervnim kopijama.",
   "Copy the line":
     "Kopiraj red",
   "That is not a server address. It is a name like example.org, or an IP address.":

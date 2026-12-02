@@ -38,6 +38,7 @@ import {
   CLOUD_RESTORE_MOST,
   fetchFromCloud,
   listCloud,
+  NotSignedIn,
   loadCloudBackup,
   sendToCloud,
   setCloudTor,
@@ -48,7 +49,7 @@ import {
   type CloudFile,
   type CloudServer,
 } from "../lib/backup-cloud";
-import { phoneKey, sftpAddress, sftpHere, sftpSeen } from "../lib/backup-sftp";
+import { isSftp, phoneKey, sftpAddress, sftpHere, sftpSeen } from "../lib/backup-sftp";
 import { copyText } from "../lib/clipboard";
 import { canTor } from "../lib/core";
 import { FDROID } from "../lib/distribution";
@@ -597,6 +598,38 @@ export default function Backups() {
     return mine ? { address: at, more: { key: key.private, pin } } : null;
   }
 
+  // A server that came from elsewhere than the form, as the one backup pieces gave back on a new
+  // phone: over SSH it gets this phone's own key, and its key is the one that came with it; one
+  // that came with none is asked and shown first, as a typed one is. Null when the owner says it is
+  // not theirs. Nothing signs in to a server whose key is not kept (lib/backup-sftp.ts sftpAsk).
+  async function vouched(server: CloudServer): Promise<CloudServer | null> {
+    if (!isSftp(server.url)) return server;
+    const key = server.key || (await phoneKey()).private;
+    if (server.pin) return { ...server, key };
+    const pin = await sftpSeen(server.url, server.tor === true);
+    const mine = await confirm(
+      t("Is this your server?"),
+      t(
+        "Erevos reached {server}. The fingerprint of its key is:\n\n{fingerprint}\n\nIf you can, compare it with the one your server shows. Erevos keeps it, and from now on sends nothing to a server with another key.",
+        { server: cloudLabel(server), fingerprint: pin },
+      ),
+      t("It is mine"),
+    );
+    return mine ? { ...server, key, pin } : null;
+  }
+
+  // The server over SSH did not take the sign-in: on a new phone it does not know this phone's key
+  // yet, and with no password kept nothing else signs in. The line to add there, to copy.
+  async function offerLine(why: string) {
+    const line = (await phoneKey()).public;
+    const copy = await confirm(
+      t("The server does not know this phone yet"),
+      `${why}\n\n${t("If you sign in there with a key and not a password, add this phone’s line to the file .ssh/authorized_keys of that user on the server, then try again:")}\n\n${line}`,
+      t("Copy the line"),
+    );
+    if (copy) say((await copyText(line)) ? t("Copied. Any app that reads the clipboard can read it now.") : t("Not copied."));
+  }
+
   async function addServer() {
     // Added from Make a backup: a backup goes there now, and only there. Added from the first
     // start: automatic backups begin, to the server alone until a folder is chosen too.
@@ -850,7 +883,8 @@ export default function Backups() {
     try {
       const typed = server ? null : await typedServer();
       if (!server && !typed) return;
-      const chosen = server ?? cloudServer(typed!.address, user, secret, serverTor, typed!.more);
+      const chosen = server ? await vouched(server) : cloudServer(typed!.address, user, secret, serverTor, typed!.more);
+      if (!chosen) return;
       const files = await listCloud(chosen);
       setForm(null);
       setSecret("");
@@ -860,6 +894,7 @@ export default function Backups() {
       } else setListed({ server: chosen, files });
     } catch (error) {
       say(errorText(error), true);
+      if (error instanceof NotSignedIn) await offerLine(errorText(error));
     } finally {
       setBusy(false);
     }
@@ -936,7 +971,7 @@ export default function Backups() {
             <Input value={secret} onChangeText={setSecret} secureTextEntry autoCapitalize="none" autoCorrect={false} accessibilityLabel={t("Password")} />
           </Field>
           <Text variant="caption" tone="muted" style={hint}>
-            {t("This phone’s key: for a server that takes keys, add this line to the file .ssh/authorized_keys of that user on the server. The key itself never leaves the phone.")}
+            {t("This phone’s key: for a server that takes keys, add this line to the file .ssh/authorized_keys of that user on the server. Its private half is kept in this phone’s keystore and, encrypted, in your backups.")}
           </Text>
           {sshLine ? (
             <>

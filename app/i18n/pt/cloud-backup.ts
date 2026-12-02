@@ -4,6 +4,12 @@
 
 // O português dos backups para um servidor (lib/backup-cloud.ts, app/backup.tsx) (i18n/pt/index.ts).
 export const cloudBackup: Record<string, string> = {
+  "Erevos has not kept this server’s key yet, so nothing was sent to it. Add the server again.":
+    "O Erevos ainda não guardou a chave deste servidor, então nada foi enviado a ele. Adicione o servidor de novo.",
+  "The server does not know this phone yet":
+    "O servidor ainda não conhece este celular",
+  "If you sign in there with a key and not a password, add this phone’s line to the file .ssh/authorized_keys of that user on the server, then try again:":
+    "Se você entra lá com uma chave e não com uma senha, adicione a linha deste celular ao arquivo .ssh/authorized_keys desse usuário no servidor e tente de novo:",
   "Is this your server?":
     "Este é o seu servidor?",
   "Erevos reached {server}. The fingerprint of its key is:\n\n{fingerprint}\n\nIf you can, compare it with the one your server shows. Erevos keeps it, and from now on sends nothing to a server with another key.":
@@ -26,8 +32,8 @@ export const cloudBackup: Record<string, string> = {
     "Uma pasta que já existe no servidor: backups para uma na pasta pessoal desse usuário, ou um caminho inteiro como /srv/backups.",
   "Leave it empty if the server takes only keys: then give it this phone’s key, below.":
     "Deixe vazia se o servidor só aceita chaves: dê a ele então a chave deste celular, abaixo.",
-  "This phone’s key: for a server that takes keys, add this line to the file .ssh/authorized_keys of that user on the server. The key itself never leaves the phone.":
-    "A chave deste celular: para um servidor que aceita chaves, adicione esta linha ao arquivo .ssh/authorized_keys desse usuário no servidor. A chave em si nunca sai do celular.",
+  "This phone’s key: for a server that takes keys, add this line to the file .ssh/authorized_keys of that user on the server. Its private half is kept in this phone’s keystore and, encrypted, in your backups.":
+    "A chave deste celular: para um servidor que aceita chaves, adicione esta linha ao arquivo .ssh/authorized_keys desse usuário no servidor. A metade privada fica no armazenamento de chaves deste celular e, criptografada, nos seus backups.",
   "Copy the line":
     "Copiar a linha",
   "That is not a server address. It is a name like example.org, or an IP address.":

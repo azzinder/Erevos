@@ -3468,6 +3468,10 @@ before it leaves Erevos, so the place that keeps it reads nothing of it.
    the server's key and asks **Is this your server?**; it keeps that key, and never sends anything, password or
    backup, to a server that shows another. What goes there is what goes over WebDAV: backups encrypted on the
    phone, under random names.
+   To compare the fingerprint, run \`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub\` on the server; the key
+   Erevos sees may also be the ecdsa or the rsa one, in the files beside that one. If you sign in with the phone's
+   key alone, mind that a new phone has a new key: backup pieces given to friends bring back the server and its
+   fingerprint, but nothing that signs in, so Erevos then shows the new phone's line, to add on the server first.
 4. **To Google Drive too:** on Android, automatic backups can also go to your Google Drive, into a folder named Erevos
    that Erevos makes there, or only there. **Sign in with Google** under **To Google Drive too** first says what Google
    then knows, as the first start's **Google Drive** does: the backups leave encrypted and Google cannot read them, but

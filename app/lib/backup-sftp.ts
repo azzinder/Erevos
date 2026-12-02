@@ -120,6 +120,8 @@ export async function sftpAsk(address: string, sign: SftpSign, op: SftpOp, name 
   const place = sftpPlace(address);
   if (!place) throw new SftpNotSent(t('That is not a server address. It is a name like example.org, or an IP address.'));
   if (!can()) throw new SftpNotSent(t('Backups over SSH go from the phone only: this Erevos has none.'));
+  // Only the server's key itself is asked of a server whose key is not kept: nothing signs in there.
+  if (op !== 'key' && !sign.pin) throw new SftpNotSent(t('Erevos has not kept this server’s key yet, so nothing was sent to it. Add the server again.'));
   if (sign.tor) {
     if (!canTor()) throw new SftpNotSent(t('This goes only through Tor, which this build of Erevos does not have.'));
     await torForChat();

@@ -4,6 +4,12 @@
 
 // Le français des sauvegardes vers un serveur (lib/backup-cloud.ts, app/backup.tsx) (i18n/fr/index.ts).
 export const cloudBackup: Record<string, string> = {
+  "Erevos has not kept this server’s key yet, so nothing was sent to it. Add the server again.":
+    "Erevos n’a pas encore gardé la clé de ce serveur, donc rien ne lui a été envoyé. Ajoute le serveur à nouveau.",
+  "The server does not know this phone yet":
+    "Le serveur ne connaît pas encore ce téléphone",
+  "If you sign in there with a key and not a password, add this phone’s line to the file .ssh/authorized_keys of that user on the server, then try again:":
+    "Si tu t’y connectes avec une clé et non un mot de passe, ajoute la ligne de ce téléphone au fichier .ssh/authorized_keys de cet utilisateur sur le serveur, puis réessaie :",
   "Is this your server?":
     "Est-ce bien ton serveur ?",
   "Erevos reached {server}. The fingerprint of its key is:\n\n{fingerprint}\n\nIf you can, compare it with the one your server shows. Erevos keeps it, and from now on sends nothing to a server with another key.":
@@ -26,8 +32,8 @@ export const cloudBackup: Record<string, string> = {
     "Un dossier déjà présent sur le serveur : backups pour un dossier dans le répertoire personnel de cet utilisateur, ou un chemin entier comme /srv/backups.",
   "Leave it empty if the server takes only keys: then give it this phone’s key, below.":
     "Laisse vide si le serveur n’accepte que des clés : donne-lui alors la clé de ce téléphone, ci-dessous.",
-  "This phone’s key: for a server that takes keys, add this line to the file .ssh/authorized_keys of that user on the server. The key itself never leaves the phone.":
-    "La clé de ce téléphone : pour un serveur qui accepte les clés, ajoute cette ligne au fichier .ssh/authorized_keys de cet utilisateur sur le serveur. La clé elle-même ne quitte jamais le téléphone.",
+  "This phone’s key: for a server that takes keys, add this line to the file .ssh/authorized_keys of that user on the server. Its private half is kept in this phone’s keystore and, encrypted, in your backups.":
+    "La clé de ce téléphone : pour un serveur qui accepte les clés, ajoute cette ligne au fichier .ssh/authorized_keys de cet utilisateur sur le serveur. Sa moitié privée est gardée dans le magasin de clés de ce téléphone et, chiffrée, dans tes sauvegardes.",
   "Copy the line":
     "Copier la ligne",
   "That is not a server address. It is a name like example.org, or an IP address.":

@@ -4,6 +4,12 @@
 
 // L’italiano dei backup su un server (lib/backup-cloud.ts, app/backup.tsx) (i18n/it/index.ts).
 export const cloudBackup: Record<string, string> = {
+  "Erevos has not kept this server’s key yet, so nothing was sent to it. Add the server again.":
+    "Erevos non ha ancora conservato la chiave di questo server, quindi non gli è stato inviato nulla. Aggiungi di nuovo il server.",
+  "The server does not know this phone yet":
+    "Il server non conosce ancora questo telefono",
+  "If you sign in there with a key and not a password, add this phone’s line to the file .ssh/authorized_keys of that user on the server, then try again:":
+    "Se accedi lì con una chiave e non con una password, aggiungi la riga di questo telefono al file .ssh/authorized_keys di quell’utente sul server, poi riprova:",
   "Is this your server?":
     "È questo il tuo server?",
   "Erevos reached {server}. The fingerprint of its key is:\n\n{fingerprint}\n\nIf you can, compare it with the one your server shows. Erevos keeps it, and from now on sends nothing to a server with another key.":
@@ -26,8 +32,8 @@ export const cloudBackup: Record<string, string> = {
     "Una cartella che c’è già sul server: backups per una nella home di quell’utente, o un percorso intero come /srv/backups.",
   "Leave it empty if the server takes only keys: then give it this phone’s key, below.":
     "Lasciala vuota se il server accetta solo chiavi: dagli allora la chiave di questo telefono, qui sotto.",
-  "This phone’s key: for a server that takes keys, add this line to the file .ssh/authorized_keys of that user on the server. The key itself never leaves the phone.":
-    "La chiave di questo telefono: per un server che accetta chiavi, aggiungi questa riga al file .ssh/authorized_keys di quell’utente sul server. La chiave stessa non lascia mai il telefono.",
+  "This phone’s key: for a server that takes keys, add this line to the file .ssh/authorized_keys of that user on the server. Its private half is kept in this phone’s keystore and, encrypted, in your backups.":
+    "La chiave di questo telefono: per un server che accetta chiavi, aggiungi questa riga al file .ssh/authorized_keys di quell’utente sul server. La sua metà privata è custodita nell’archivio chiavi di questo telefono e, cifrata, nei tuoi backup.",
   "Copy the line":
     "Copia la riga",
   "That is not a server address. It is a name like example.org, or an IP address.":

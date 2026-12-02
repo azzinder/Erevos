@@ -3947,6 +3947,11 @@ est chiffrée avec un mot de passe à elle avant de quitter Erevos, si bien que 
    Erevos montre l’empreinte de la clé du serveur et demande **Est-ce bien ton serveur ?** ; il garde cette clé et
    n’envoie jamais rien, ni mot de passe ni sauvegarde, à un serveur qui en montre une autre. Il y va ce qui va par
    WebDAV : des sauvegardes chiffrées sur le téléphone, sous des noms aléatoires.
+   Pour comparer l’empreinte, lance sur le serveur \`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub\` ; la clé
+   que voit Erevos peut aussi être la clé ecdsa ou rsa, dans les fichiers d’à côté. Si tu te connectes avec la
+   seule clé du téléphone, retiens qu’un nouveau téléphone a une nouvelle clé : les morceaux de sauvegarde donnés à
+   des amis rendent le serveur et son empreinte, mais rien qui se connecte, donc Erevos montre alors la ligne du
+   nouveau téléphone, à ajouter d’abord sur le serveur.
 4. **Aussi vers Google Drive :** sur Android, les sauvegardes automatiques peuvent aussi aller vers ton Google Drive,
    dans un dossier nommé Erevos qu’Erevos y crée, ou seulement là. **Se connecter avec Google**, sous **Aussi vers
    Google Drive**, dit d’abord ce que Google sait alors, comme le **Google Drive** du premier démarrage : les

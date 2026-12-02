@@ -11,6 +11,7 @@ import { serverTorLine, TorSwitch } from '../components/tor-switch';
 import { Button, Card, Field, Input, Page, Row, Text, Toggle } from '../components/ui';
 import { fileSize } from '../lib/attachments';
 import { cloudLabel, loadCloudBackup } from '../lib/backup-cloud';
+import { isSftp } from '../lib/backup-sftp';
 import { CAN_CLOUD_BACKUP } from '../lib/backup-place';
 import { canTorHttp } from '../lib/core';
 import { CAN_SAVE_TO_GALLERY, galleryTrouble } from '../lib/collection-gallery';
@@ -451,7 +452,9 @@ function ServerCard({ place, tor, torReady, onTor }: { place: CollectionPlace; t
       setUser(server.user);
       setSecret(server.password);
     } else {
-      const cloud = await loadCloudBackup().catch(() => null);
+      // The backups' server only when it is a WebDAV one: the Collection's copies do not go over SSH.
+      const kept = await loadCloudBackup().catch(() => null);
+      const cloud = kept && !isSftp(kept.url) ? kept : null;
       setAddress(cloud?.url ?? '');
       setUser(cloud?.user ?? '');
       setSecret(cloud?.password ?? '');

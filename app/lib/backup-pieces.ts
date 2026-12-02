@@ -24,7 +24,8 @@ import { combine, split, type Share } from './shamir';
 // owner, or the other friends.
 //
 // The secret: VERSION, the password's length and its UTF-8, the server's length (2 bytes, 0 for
-// none) and the server as JSON ({u, n, p}: folder address, user name, password), random bytes,
+// none) and the server as JSON ({u, n, p}: folder address, user name, password; k, the fingerprint of
+// the key of a server over SSH, which is no secret, so a new phone knows the server again), random bytes,
 // then CHECK bytes of SHA-256 of all that. It is inside the split, so no piece shows it, and a
 // friend with one piece has nothing to try guessed passwords against; put together, it says the
 // pieces were the right ones.
@@ -91,7 +92,7 @@ const check = (body: Uint8Array) => sha256Bytes(new Uint8Array([...CHECK_LABEL, 
 export function packSecret({ password, server }: PiecesSecret, random: (length: number) => Uint8Array = randomBytes): Uint8Array {
   const pass = utf8Encode(password);
   if (pass.length === 0 || pass.length > MOST_PASSWORD) throw new Error(t('That password is too long to give in pieces.'));
-  const where = server ? utf8Encode(JSON.stringify({ u: server.url, n: server.user, p: server.password })) : new Uint8Array(0);
+  const where = server ? utf8Encode(JSON.stringify({ u: server.url, n: server.user, p: server.password, ...(server.pin ? { k: server.pin } : {}) })) : new Uint8Array(0);
   const used = 2 + pass.length + 2 + where.length;
   if (used > SECRET - CHECK) throw new Error(t('The server address and password are too long to give in pieces. Give the pieces without the server.'));
   const out = new Uint8Array(SECRET);
@@ -117,9 +118,9 @@ export function unpackSecret(secret: Uint8Array): PiecesSecret | null {
     const whereLength = (secret[2 + length] << 8) | secret[3 + length];
     if (4 + length + whereLength > SECRET - CHECK) return null;
     if (!whereLength) return { password, server: null };
-    const v = JSON.parse(utf8Decode(secret.subarray(4 + length, 4 + length + whereLength))) as { u?: unknown; n?: unknown; p?: unknown };
+    const v = JSON.parse(utf8Decode(secret.subarray(4 + length, 4 + length + whereLength))) as { u?: unknown; n?: unknown; p?: unknown; k?: unknown };
     if (typeof v.u !== 'string' || typeof v.n !== 'string' || typeof v.p !== 'string') return null;
-    return { password, server: { url: v.u, user: v.n, password: v.p } };
+    return { password, server: { url: v.u, user: v.n, password: v.p, ...(typeof v.k === 'string' && v.k ? { pin: v.k } : {}) } };
   } catch {
     return null;
   }

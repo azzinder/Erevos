@@ -158,6 +158,10 @@ test('Pieces: their size and look tell nothing of the password, the server or wh
   assert.throws(() => packSecret({ password: 'a'.repeat(100), server: { ...SERVER, url: `https://x/${'y'.repeat(300)}` } }));
   // Only pieces made of the same split go together.
   assert.equal(unpackSecret(packSecret({ password: 'abcd', server: null }))?.password, 'abcd');
+  // A server over SSH comes back with the fingerprint of its key, so a new phone knows it again; a WebDAV one as before.
+  const ssh = { url: 'sftp://example.org:22/~/backups/', user: 'me', password: '', pin: 'SHA256:0123456789abcdefghijklmnopqrstuvwxyzABCDEFG' };
+  assert.deepEqual(unpackSecret(packSecret({ password: 'abcd', server: ssh }))?.server, ssh);
+  assert.deepEqual(unpackSecret(packSecret({ password: 'abcd', server: SERVER }))?.server, { url: SERVER.url, user: SERVER.user, password: SERVER.password });
 });
 
 test('Pieces: one mistyped is refused, one forged or from another split does no harm with enough others', () => {

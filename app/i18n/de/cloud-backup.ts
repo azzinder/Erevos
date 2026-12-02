@@ -4,6 +4,12 @@
 
 // Das Deutsche für Backups auf einen Server (lib/backup-cloud.ts, app/backup.tsx) (i18n/de/index.ts).
 export const cloudBackup: Record<string, string> = {
+  "Erevos has not kept this server’s key yet, so nothing was sent to it. Add the server again.":
+    "Erevos hat den Schlüssel dieses Servers noch nicht gespeichert, deshalb wurde ihm nichts gesendet. Füge den Server erneut hinzu.",
+  "The server does not know this phone yet":
+    "Der Server kennt dieses Telefon noch nicht",
+  "If you sign in there with a key and not a password, add this phone’s line to the file .ssh/authorized_keys of that user on the server, then try again:":
+    "Wenn du dich dort mit einem Schlüssel und nicht mit einem Passwort anmeldest, füge die Zeile dieses Telefons in die Datei .ssh/authorized_keys dieses Benutzers auf dem Server ein und versuche es dann erneut:",
   "Is this your server?":
     "Ist das dein Server?",
   "Erevos reached {server}. The fingerprint of its key is:\n\n{fingerprint}\n\nIf you can, compare it with the one your server shows. Erevos keeps it, and from now on sends nothing to a server with another key.":
@@ -26,8 +32,8 @@ export const cloudBackup: Record<string, string> = {
     "Ein Ordner, den es auf dem Server schon gibt: backups für einen im Home-Verzeichnis dieses Benutzers oder ein ganzer Pfad wie /srv/backups.",
   "Leave it empty if the server takes only keys: then give it this phone’s key, below.":
     "Leer lassen, wenn der Server nur Schlüssel annimmt: Gib ihm dann den Schlüssel dieses Telefons, unten.",
-  "This phone’s key: for a server that takes keys, add this line to the file .ssh/authorized_keys of that user on the server. The key itself never leaves the phone.":
-    "Der Schlüssel dieses Telefons: Für einen Server, der Schlüssel annimmt, füge diese Zeile in die Datei .ssh/authorized_keys dieses Benutzers auf dem Server ein. Der Schlüssel selbst verlässt das Telefon nie.",
+  "This phone’s key: for a server that takes keys, add this line to the file .ssh/authorized_keys of that user on the server. Its private half is kept in this phone’s keystore and, encrypted, in your backups.":
+    "Der Schlüssel dieses Telefons: Für einen Server, der Schlüssel annimmt, füge diese Zeile in die Datei .ssh/authorized_keys dieses Benutzers auf dem Server ein. Seine private Hälfte liegt im Schlüsselspeicher dieses Telefons und, verschlüsselt, in deinen Backups.",
   "Copy the line":
     "Zeile kopieren",
   "That is not a server address. It is a name like example.org, or an IP address.":

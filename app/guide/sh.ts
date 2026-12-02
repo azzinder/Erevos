@@ -3579,6 +3579,11 @@ lozinkom prije nego što napusti Erevos, pa mjesto koje je čuva ne čita ništa
    **Je li ovo vaš server?**; čuva taj ključ i nikad ne šalje ništa, ni lozinku ni rezervnu kopiju, serveru koji
    pokaže drugi. Tamo ide isto što ide i preko WebDAV-a: rezervne kopije šifrirane na telefonu, pod nasumičnim
    imenima.
+   Da uporedite otisak, pokrenite na serveru \`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub\`; ključ koji
+   Erevos vidi može biti i ecdsa ili rsa, u datotekama pored te. Ako se prijavljujete samo ključem telefona, imajte
+   na umu da novi telefon ima novi ključ: dijelovi rezervne kopije dati prijateljima vraćaju server i njegov
+   otisak, ali ništa čime se prijavljuje, pa Erevos tada pokazuje red novog telefona, koji prvo treba dodati na
+   serveru.
 4. **I na Google Drive:** na Androidu, automatske rezervne kopije mogu ići i na vaš Google Drive, u folder po imenu
    Erevos koji Erevos tamo napravi, ili samo tamo. **Prijavite se na Google**, pod **I na Google Drive**, prvo kaže što
    Google tada zna, kao **Google Drive** pri prvom pokretanju: kopije odlaze šifrirane i Google ih ne može pročitati,

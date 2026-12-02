@@ -227,6 +227,9 @@ export function cloudThroughTor(): boolean {
 
 export class CloudError extends Error {}
 
+/** A server over SSH did not take the sign-in (401): as on a new phone, whose own key the server does not know yet. */
+export class NotSignedIn extends CloudError {}
+
 /** The server could not be reached for this request: it may be, a moment later. */
 export class Unreached extends CloudError {}
 
@@ -756,7 +759,7 @@ async function filesIn(server: CloudServer, kind: (name: string) => boolean): Pr
   // Whether the folder is there first: a listing of one that is not says so less plainly.
   const there = await reach(server, 'PROPFIND', '');
   const why = said(server, there.status);
-  if (why) throw there.status === 404 ? new Missing(why) : new CloudError(why);
+  if (why) throw there.status === 404 ? new Missing(why) : there.status === 401 ? new NotSignedIn(why) : new CloudError(why);
   const answer = await sftpAsk(server.url, server, 'list').catch((error: unknown) => {
     throw new Unreached(t('Could not reach the server. {error}', { error: error instanceof Error ? error.message : String(error) }));
   });

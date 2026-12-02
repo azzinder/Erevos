@@ -3749,6 +3749,11 @@ antes de salir de Erevos, así que el lugar que la guarda no lee nada de ella.
    Erevos muestra la huella de la clave del servidor y pregunta **¿Es este tu servidor?**; guarda esa clave y nunca
    envía nada, ni contraseña ni copia, a un servidor que muestre otra. Allí va lo mismo que por WebDAV: copias
    cifradas en el teléfono, con nombres aleatorios.
+   Para comparar la huella, ejecuta en el servidor \`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub\`; la clave
+   que ve Erevos también puede ser la ecdsa o la rsa, en los archivos de al lado. Si inicias sesión solo con la
+   clave del teléfono, ten en cuenta que un teléfono nuevo tiene una clave nueva: las partes de la copia dadas a
+   amigos devuelven el servidor y su huella, pero nada que inicie sesión, así que Erevos muestra entonces la línea
+   del teléfono nuevo, para añadirla antes en el servidor.
 4. **También a Google Drive:** en Android, las copias automáticas pueden ir también a tu Google Drive, a una carpeta
    llamada Erevos que Erevos crea allí, o solo allí. **Iniciar sesión con Google**, bajo **También a Google Drive**,
    dice primero lo que Google sabe entonces, como el **Google Drive** del primer inicio: las copias salen cifradas y

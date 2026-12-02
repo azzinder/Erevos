@@ -3977,6 +3977,12 @@ einem eigenen Passwort verschlüsselt, bevor es Erevos verlässt, sodass der Ort
    den Fingerabdruck des Serverschlüssels und fragt **Ist das dein Server?**; es behält diesen Schlüssel und sendet
    nie etwas, weder Passwort noch Backup, an einen Server, der einen anderen zeigt. Dorthin geht, was über WebDAV
    geht: auf dem Telefon verschlüsselte Backups unter zufälligen Namen.
+   Um den Fingerabdruck zu vergleichen, führe auf dem Server \`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub\`
+   aus; der Schlüssel, den Erevos sieht, kann auch der ecdsa- oder der rsa-Schlüssel sein, in den Dateien daneben.
+   Wenn du dich nur mit dem Schlüssel des Telefons anmeldest, bedenke, dass ein neues Telefon einen neuen Schlüssel
+   hat: Backup-Teile, die du Freunden gegeben hast, bringen den Server und seinen Fingerabdruck zurück, aber
+   nichts, was sich anmeldet, also zeigt Erevos dann die Zeile des neuen Telefons, die zuerst auf dem Server
+   einzutragen ist.
 4. **Auch an Google Drive:** Auf Android können automatische Backups auch an dein Google Drive gehen, in einen Ordner
    namens Erevos, den Erevos dort anlegt, oder nur dorthin. **Mit Google anmelden** unter **Auch an Google Drive** sagt
    zuerst, was Google dann weiß, wie das **Google Drive** des ersten Starts: Die Backups gehen verschlüsselt weg und
