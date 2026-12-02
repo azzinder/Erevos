@@ -3652,6 +3652,8 @@ lozinkom prije nego što napusti Erevos, pa mjesto koje je čuva ne čita ništa
   također sam daje drugome svoje najnovije ključeve, izvan razgovora, čim se poruka drugoga ne otvori, i novi razgovor
   započinje njima, kad oba telefona imaju Erevos koji to radi. Skriveni razgovori sve ovo rade samo dok su otvoreni,
   osim ako je uključeno **Primanje dok su zatvoreni**.
+  Dok razgovor to radi, njegovi **Detalji** u jednom redu kažu dokle je stigao na ovom telefonu: šta još treba da se
+  desi, ili u koliko sati je posljednji put započeo razgovor ili dao svoje ključeve, još jedan dan nakon toga.
   S kontaktom čiji je Erevos stariji, zamolite ga ponovo za njegov link
   za kontakt. Prije nego što
   vraćeni razgovor ponovo piše, njegovi razgovori preskaču ključeve koje su možda koristili od kopije, pa nijedan ključ

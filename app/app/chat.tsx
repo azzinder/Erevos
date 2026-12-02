@@ -26,6 +26,7 @@ import { inviteLine, isInviteCame, shownLine } from '../lib/call-lines';
 import { onSpaceCallLine, spaceCalls } from '../lib/space-calls';
 import { rtc } from '../lib/webrtc';
 import { canChangeVoice, clearLeftovers, playVoice, useVoiceRecorder } from '../lib/audio';
+import { healLine } from '../lib/chat-heal';
 import { VOICE_KINDS, VOICE_NAMES, type VoiceKind } from '../lib/voice-change';
 import { isWeakSecret, WEAK_SECRET } from '../lib/password-strength';
 import { MAX_VOICE_MS, MIN_VOICE_MS, VoiceAssembler } from '../lib/voice';
@@ -2200,6 +2201,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const selectedHidden = contacts.some((c) => `${CONTACT_PREFIX}${c.identity}` === selected && c.hide);
   const selectedTor = contacts.some((c) => `${CONTACT_PREFIX}${c.identity}` === selected && c.tor === true);
   const selectedVoice = contacts.find((c) => `${CONTACT_PREFIX}${c.identity}` === selected)?.voice;
+  // While the chat gets its encrypted conversation going again by itself, where that stands
+  // (lib/chat-heal.ts): for a chat that stays at one tick, what this phone did and when.
+  const selectedHeal = details && e2e && selected?.startsWith(CONTACT_PREFIX) ? healLine(e2e.healing(selected.slice(CONTACT_PREFIX.length))) : '';
   const selectedAccepted = contacts.some((c) => `${CONTACT_PREFIX}${c.identity}` === selected && !c.request);
   const linked = hiddenKey ? 0 : nearby.count();
   useEffect(() => {
@@ -7161,6 +7165,14 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                               {selectedVoice
                                 ? t('Your voice messages in this chat go with your voice changed: it is hard to know by ear, though someone with the recording and time could undo some of it. The walkie-talkie keeps your voice.')
                                 : t('Your voice messages in this chat go with your own voice. Change it for someone who should not know your voice.')}
+                            </Text>
+                          </>
+                        ) : null}
+                        {selectedHeal ? (
+                          <>
+                            <View style={styles.rule} />
+                            <Text variant="caption" tone="muted" style={styles.rowMore}>
+                              {selectedHeal}
                             </Text>
                           </>
                         ) : null}

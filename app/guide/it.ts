@@ -3842,6 +3842,8 @@ una password tutta sua prima di lasciare Erevos, così il posto che lo conserva 
   dell’altro non si apre, e la nuova conversazione inizia da quelle, una volta che entrambi i telefoni hanno un Erevos
   che lo fa. Le chat nascoste fanno tutto questo solo mentre sono aperte, a meno che **Ricevere da chiuse** non sia
   attivo.
+  Mentre una chat lo fa, i suoi **Dettagli** dicono in una riga a che punto è su questo telefono: che cosa deve ancora
+  accadere, o a che ora ha avviato l’ultima volta una conversazione o ha dato le sue chiavi, per un giorno dopo.
   Con un contatto il cui
   Erevos è più vecchio, chiedigli di nuovo il suo link
   di contatto. Prima che una chat ripristinata scriva di nuovo, le sue conversazioni saltano oltre le chiavi che

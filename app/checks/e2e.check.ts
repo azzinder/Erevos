@@ -19,6 +19,7 @@ import { BlockedContactError, E2E, KEYS_LAST, NoKeyError, ONLINE, OPEN_EVERY, OP
 import { onShownEnded, placeSeenKey, placeShown, shownAt, spaceSeenKey, spaceShown } from '../lib/last-seen';
 import { giveLinkedName } from '../lib/linked-name';
 import { tookOf } from '../lib/queue-move';
+import { HEAL_SHOWN, healLine } from '../lib/chat-heal';
 import { keysPacket, packetKeys, readKeysPacket, sealPacket } from '../lib/sealed-packet';
 import { PART_SIZE, VoiceAssembler } from '../lib/voice';
 import { checkedAvatar, FILE, loadE2EData, MAX_NAME, saveE2EData } from '../lock/e2e-data';
@@ -2752,4 +2753,40 @@ t('the name a chat goes by reaches its accepted contacts once, encrypted, and sh
   // Kept as the chat is.
   const reopened = await E2E.open('space', 1, bob.key);
   assert.equal(reopened.myName(), 'Bob');
+});
+
+test("a chat's Details say where its new conversation stands: what is still to happen, or when this phone last started one or gave its keys", () => {
+  const now = new Date(2026, 11, 2, 12, 0).getTime();
+  const at = (h: number, m: number) => new Date(2026, 11, 2, h, m).getTime();
+  assert.equal(healLine({}, now), '');
+  // What is still to happen comes before what was done.
+  assert.match(healLine({ anewDue: now, first: 'AA', offer: now, restartedAt: at(11, 0) }, now), /is due in this chat and has not started yet/);
+  assert.match(healLine({ first: 'AA', offer: now }, now), /first message has not reached the server yet/);
+  assert.match(healLine({ renew: 'AA' }, now), /first message has not reached the server yet/);
+  assert.match(healLine({ offer: now, restartedAt: at(11, 0) }, now), /about to give the other its newest keys/);
+  // What was done, by this phone's clock, for a day after.
+  assert.match(healLine({ restartedAt: at(9, 5), offeredAt: at(9, 6) }, now), /started a new encrypted conversation at 09:05 and gave the other its newest keys at 09:06\./);
+  assert.match(healLine({ restartedAt: at(9, 5) }, now), /at 09:05\. If messages still stay at one tick \(✓\), the other phone has not answered in it yet\.$/);
+  assert.match(healLine({ offeredAt: at(9, 6) }, now), /gave the other its newest keys at 09:06\./);
+  assert.match(healLine({ restartedAt: now - HEAL_SHOWN - 1, offeredAt: at(9, 6) }, now), /^This phone gave/);
+  assert.equal(healLine({ restartedAt: now - HEAL_SHOWN - 1, offeredAt: now - HEAL_SHOWN }, now), '');
+  assert.equal(healLine({ restartedAt: now + 60_000 }, now), '');
+  // The chat's Details show it, from what the chat keeps of its contact.
+  const screen = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
+  assert.match(screen, /healLine\(e2e\.healing\(selected\.slice\(CONTACT_PREFIX\.length\)\)\)/);
+  assert.match(screen, /\{selectedHeal \? \(/);
+});
+
+t("what a chat says of its new conversation follows what happens in it: its prekeys due, then given", async () => {
+  const { restored, bob, aliceId, bobId, queue } = await movedLongAgo('bob');
+  assert.deepEqual(bob.healing('nobody'), {});
+  assert.equal(healLine(bob.healing(aliceId)), '');
+  assert.deepEqual(await bob.receive((await restored.seal(bobId, 'after the restore', queue)).packet), theirsUnopened);
+  assert.notEqual(bob.healing(aliceId).offer, undefined);
+  assert.notEqual(healLine(bob.healing(aliceId)), '');
+  for (const { identity } of bob.pending()) await bob.firstSent(identity);
+  assert.match(healLine(bob.healing(aliceId)), /about to give the other its newest keys/);
+  await bob.keysOffers();
+  await bob.keysOffered(aliceId);
+  assert.match(healLine(bob.healing(aliceId)), /gave the other its newest keys at \d\d:\d\d/);
 });

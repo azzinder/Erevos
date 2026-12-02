@@ -738,6 +738,18 @@ export const messages: Record<string, string> = {
     'Was aus einem anderen Messenger in diesen Chat importiert wurde, wird mitgeschrieben.',
   'This chat is among hidden chats: the file, outside Erevos, shows that the chat exists, and Erevos cannot hide or delete it there.':
     'Dieser Chat gehört zu den versteckten Chats: Die Datei zeigt außerhalb von Erevos, dass es den Chat gibt, und Erevos kann sie dort weder verstecken noch löschen.',
+  'A new encrypted conversation is due in this chat and has not started yet.':
+    'In diesem Chat steht eine neue verschlüsselte Unterhaltung an, die noch nicht begonnen hat.',
+  'A new encrypted conversation started in this chat. Its first message has not reached the server yet.':
+    'In diesem Chat hat eine neue verschlüsselte Unterhaltung begonnen. Ihre erste Nachricht hat den Server noch nicht erreicht.',
+  'This phone is about to give the other its newest keys, for a new encrypted conversation.':
+    'Dieses Telefon gibt dem anderen gleich seine neuesten Schlüssel, für eine neue verschlüsselte Unterhaltung.',
+  'This phone started a new encrypted conversation at {started} and gave the other its newest keys at {given}. If messages still stay at one tick (✓), the other phone has not answered yet.':
+    'Dieses Telefon hat um {started} eine neue verschlüsselte Unterhaltung begonnen und dem anderen um {given} seine neuesten Schlüssel gegeben. Bleiben Nachrichten weiter bei einem Häkchen (✓), hat das andere Telefon noch nicht geantwortet.',
+  'This phone started a new encrypted conversation at {started}. If messages still stay at one tick (✓), the other phone has not answered in it yet.':
+    'Dieses Telefon hat um {started} eine neue verschlüsselte Unterhaltung begonnen. Bleiben Nachrichten weiter bei einem Häkchen (✓), hat das andere Telefon darin noch nicht geantwortet.',
+  'This phone gave the other its newest keys at {given}. If messages still stay at one tick (✓), the other phone has not started a new conversation with them yet.':
+    'Dieses Telefon hat dem anderen um {given} seine neuesten Schlüssel gegeben. Bleiben Nachrichten weiter bei einem Häkchen (✓), hat das andere Telefon damit noch keine neue Unterhaltung begonnen.',
   'Export this chat?': 'Diesen Chat exportieren?',
   Export: 'Exportieren',
   'Its messages are written to a text file, with their times and who wrote them, saved where you choose. The file is not encrypted: anyone who has it, or any app that reads where it is, can read the chat. Photos, files and voice messages are only named, and messages that disappear are left out.':

@@ -738,6 +738,18 @@ export const messages: Record<string, string> = {
     'Ono što je u ovaj razgovor uvezeno iz druge aplikacije za poruke zapisuje se s njim.',
   'This chat is among hidden chats: the file, outside Erevos, shows that the chat exists, and Erevos cannot hide or delete it there.':
     'Ovaj razgovor je među skrivenim razgovorima: datoteka, izvan Erevosa, pokazuje da razgovor postoji, a Erevos je tamo ne može ni sakriti ni izbrisati.',
+  'A new encrypted conversation is due in this chat and has not started yet.':
+    'U ovom razgovoru čeka novi šifrirani razgovor, koji još nije započeo.',
+  'A new encrypted conversation started in this chat. Its first message has not reached the server yet.':
+    'U ovom razgovoru započeo je novi šifrirani razgovor. Njegova prva poruka još nije stigla do servera.',
+  'This phone is about to give the other its newest keys, for a new encrypted conversation.':
+    'Ovaj telefon će upravo dati drugom svoje najnovije ključeve, za novi šifrirani razgovor.',
+  'This phone started a new encrypted conversation at {started} and gave the other its newest keys at {given}. If messages still stay at one tick (✓), the other phone has not answered yet.':
+    'Ovaj telefon je započeo novi šifrirani razgovor u {started} i dao drugom svoje najnovije ključeve u {given}. Ako poruke i dalje ostaju s jednom oznakom (✓), drugi telefon još nije odgovorio.',
+  'This phone started a new encrypted conversation at {started}. If messages still stay at one tick (✓), the other phone has not answered in it yet.':
+    'Ovaj telefon je započeo novi šifrirani razgovor u {started}. Ako poruke i dalje ostaju s jednom oznakom (✓), drugi telefon još nije odgovorio u njemu.',
+  'This phone gave the other its newest keys at {given}. If messages still stay at one tick (✓), the other phone has not started a new conversation with them yet.':
+    'Ovaj telefon je dao drugom svoje najnovije ključeve u {given}. Ako poruke i dalje ostaju s jednom oznakom (✓), drugi telefon još nije započeo novi razgovor s njima.',
   'Export this chat?': 'Izvesti ovaj razgovor?',
   Export: 'Izvezi',
   'Its messages are written to a text file, with their times and who wrote them, saved where you choose. The file is not encrypted: anyone who has it, or any app that reads where it is, can read the chat. Photos, files and voice messages are only named, and messages that disappear are left out.':

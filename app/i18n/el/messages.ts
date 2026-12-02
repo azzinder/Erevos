@@ -738,6 +738,18 @@ export const messages: Record<string, string> = {
     'Ό,τι εισήχθη σε αυτή τη συνομιλία από άλλη εφαρμογή μηνυμάτων γράφεται μαζί της.',
   'This chat is among hidden chats: the file, outside Erevos, shows that the chat exists, and Erevos cannot hide or delete it there.':
     'Αυτή η συνομιλία είναι στις κρυφές συνομιλίες: το αρχείο, έξω από το Erevos, δείχνει ότι η συνομιλία υπάρχει, και το Erevos δεν μπορεί να το κρύψει ούτε να το σβήσει εκεί.',
+  'A new encrypted conversation is due in this chat and has not started yet.':
+    'Σε αυτή τη συνομιλία εκκρεμεί μια νέα κρυπτογραφημένη συνομιλία, που δεν έχει ξεκινήσει ακόμα.',
+  'A new encrypted conversation started in this chat. Its first message has not reached the server yet.':
+    'Σε αυτή τη συνομιλία ξεκίνησε μια νέα κρυπτογραφημένη συνομιλία. Το πρώτο της μήνυμα δεν έχει φτάσει ακόμα στον server.',
+  'This phone is about to give the other its newest keys, for a new encrypted conversation.':
+    'Αυτό το τηλέφωνο πρόκειται να δώσει στο άλλο τα νεότερα κλειδιά του, για μια νέα κρυπτογραφημένη συνομιλία.',
+  'This phone started a new encrypted conversation at {started} and gave the other its newest keys at {given}. If messages still stay at one tick (✓), the other phone has not answered yet.':
+    'Αυτό το τηλέφωνο ξεκίνησε μια νέα κρυπτογραφημένη συνομιλία στις {started} και έδωσε στο άλλο τα νεότερα κλειδιά του στις {given}. Αν τα μηνύματα μένουν ακόμα με ένα σημάδι (✓), το άλλο τηλέφωνο δεν έχει απαντήσει ακόμα.',
+  'This phone started a new encrypted conversation at {started}. If messages still stay at one tick (✓), the other phone has not answered in it yet.':
+    'Αυτό το τηλέφωνο ξεκίνησε μια νέα κρυπτογραφημένη συνομιλία στις {started}. Αν τα μηνύματα μένουν ακόμα με ένα σημάδι (✓), το άλλο τηλέφωνο δεν έχει απαντήσει ακόμα μέσα της.',
+  'This phone gave the other its newest keys at {given}. If messages still stay at one tick (✓), the other phone has not started a new conversation with them yet.':
+    'Αυτό το τηλέφωνο έδωσε στο άλλο τα νεότερα κλειδιά του στις {given}. Αν τα μηνύματα μένουν ακόμα με ένα σημάδι (✓), το άλλο τηλέφωνο δεν έχει ξεκινήσει ακόμα νέα συνομιλία με αυτά.',
   'Export this chat?': 'Εξαγωγή αυτής της συνομιλίας;',
   Export: 'Εξαγωγή',
   'Its messages are written to a text file, with their times and who wrote them, saved where you choose. The file is not encrypted: anyone who has it, or any app that reads where it is, can read the chat. Photos, files and voice messages are only named, and messages that disappear are left out.':

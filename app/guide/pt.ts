@@ -3802,6 +3802,8 @@ senha própria antes de sair do Erevos, então o lugar que o guarda não lê nad
   cada telefone também dá sozinho ao outro as suas chaves mais novas, fora da conversa, assim que uma mensagem do outro
   não abre, e a conversa nova começa com elas, desde que os dois telefones tenham um Erevos que faça isso. As conversas
   ocultas fazem tudo isso só enquanto estão abertas, a não ser que **Receber quando fechadas** esteja ligado.
+  Enquanto uma conversa faz isso, os **Detalhes** dela dizem numa linha em que ponto está neste telefone: o que ainda
+  falta acontecer, ou a que horas começou pela última vez uma conversa nova ou deu as suas chaves, por um dia depois.
   Com um contato cujo Erevos é mais antigo, peça de
   novo o link de contato dele. Antes de
   uma conversa restaurada escrever de novo, as conversas dela pulam adiante das chaves que podem ter usado desde o

@@ -3537,6 +3537,8 @@ before it leaves Erevos, so the place that keeps it reads nothing of it.
   outside the conversation, as soon as a message of theirs does not open, and the new conversation starts from those,
   once both phones have an Erevos that does so. Hidden chats do all of this only while they are open, unless **Receive
   while closed** is on.
+  While a chat does this, its **Details** say in a line where it stands on this phone: what is still to happen, or
+  at what time it last started a conversation or gave its keys, for a day after.
   With a contact whose Erevos is older, ask them for their
   contact link again.
   Before a restored chat writes again, its conversations skip ahead past the keys they may have used since the backup,

@@ -4061,6 +4061,8 @@ einem eigenen Passwort verschlüsselt, bevor es Erevos verlässt, sodass der Ort
   Unterhaltung, sobald eine Nachricht des anderen nicht aufgeht, und die neue Unterhaltung beginnt mit diesen, sobald
   beide Telefone ein Erevos haben, das dies tut. Versteckte Chats tun all das nur, solange sie offen sind, es sei denn,
   **Empfangen, wenn geschlossen** ist an.
+  Solange ein Chat das tut, sagen seine **Details** in einer Zeile, wo er auf diesem Telefon steht: was noch aussteht,
+  oder um wie viel Uhr er zuletzt eine Unterhaltung begonnen oder seine Schlüssel gegeben hat, einen Tag lang danach.
   Bei einem Kontakt,
   dessen Erevos älter ist, bitte ihn erneut um seinen Kontaktlink. Bevor ein wiederhergestellter Chat wieder schreibt,
   springen seine Unterhaltungen über die Schlüssel hinaus, die sie seit dem Backup genutzt haben könnten, sodass nie ein

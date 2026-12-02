@@ -27,7 +27,10 @@ and 0.1.15 never came out.
   prekeys, go on a Tor-only chat's own circuits. A moved hidden chat on a phone restored before 3.0.0-rc.7
   gives them the first time it opens, with no message come first. Both phones need this version: an Erevos from before
   ignores what it is given. Hidden chats do this only while open, unless **Receive while closed** is on
-  (`lib/sealed-packet.ts` `keysPacket`; `E2E.keysOffers`, `takeKeys`, `Contact.offer`).
+  (`lib/sealed-packet.ts` `keysPacket`; `E2E.keysOffers`, `takeKeys`, `Contact.offer`). While a chat does any of
+  this, its **Details** say in a line where it stands on this phone: that a new conversation is due or on its way to
+  the server, that its keys are about to be given, or at what time it last started one or gave them, for a day after.
+  So a chat that still stays at one tick shows on each phone what that phone did (`lib/chat-heal.ts`).
 - **A moved hidden chat on a phone restored before 3.0.0-rc.7 heals without waiting** (#96): 3.0.0-rc.7 let a chat moved
   into hidden chats start a new encrypted conversation, but where the backup had been put back by an Erevos before it,
   the restore was already counted as done, so the chat started one only once a new message from the other phone came and

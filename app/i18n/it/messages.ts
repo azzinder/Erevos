@@ -738,6 +738,18 @@ export const messages: Record<string, string> = {
     'Ciò che è stato importato in questa chat da un’altra app di messaggi viene scritto insieme.',
   'This chat is among hidden chats: the file, outside Erevos, shows that the chat exists, and Erevos cannot hide or delete it there.':
     'Questa chat è tra le chat nascoste: il file, fuori da Erevos, mostra che la chat esiste, e lì Erevos non può né nasconderlo né cancellarlo.',
+  'A new encrypted conversation is due in this chat and has not started yet.':
+    'In questa chat è in attesa una nuova conversazione cifrata, che non è ancora iniziata.',
+  'A new encrypted conversation started in this chat. Its first message has not reached the server yet.':
+    'In questa chat è iniziata una nuova conversazione cifrata. Il suo primo messaggio non è ancora arrivato al server.',
+  'This phone is about to give the other its newest keys, for a new encrypted conversation.':
+    'Questo telefono sta per dare all’altro le sue chiavi più recenti, per una nuova conversazione cifrata.',
+  'This phone started a new encrypted conversation at {started} and gave the other its newest keys at {given}. If messages still stay at one tick (✓), the other phone has not answered yet.':
+    'Questo telefono ha avviato una nuova conversazione cifrata alle {started} e ha dato all’altro le sue chiavi più recenti alle {given}. Se i messaggi restano con un solo segno (✓), l’altro telefono non ha ancora risposto.',
+  'This phone started a new encrypted conversation at {started}. If messages still stay at one tick (✓), the other phone has not answered in it yet.':
+    'Questo telefono ha avviato una nuova conversazione cifrata alle {started}. Se i messaggi restano con un solo segno (✓), l’altro telefono non vi ha ancora risposto.',
+  'This phone gave the other its newest keys at {given}. If messages still stay at one tick (✓), the other phone has not started a new conversation with them yet.':
+    'Questo telefono ha dato all’altro le sue chiavi più recenti alle {given}. Se i messaggi restano con un solo segno (✓), l’altro telefono non ha ancora avviato una nuova conversazione con esse.',
   'Export this chat?': 'Esportare questa chat?',
   Export: 'Esporta',
   'Its messages are written to a text file, with their times and who wrote them, saved where you choose. The file is not encrypted: anyone who has it, or any app that reads where it is, can read the chat. Photos, files and voice messages are only named, and messages that disappear are left out.':

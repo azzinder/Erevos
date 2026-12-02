@@ -3826,6 +3826,8 @@ antes de salir de Erevos, así que el lugar que la guarda no lee nada de ella.
   teléfono da además por sí solo al otro sus claves más nuevas, fuera de la conversación, en cuanto un mensaje del otro
   no se abre, y la conversación nueva empieza con ellas, una vez que los dos teléfonos tienen un Erevos que lo hace. Los
   chats ocultos hacen todo esto solo mientras están abiertos, salvo que **Recibir estando cerrados** esté activado.
+  Mientras un chat lo hace, sus **Detalles** dicen en una línea cómo va en este teléfono: qué falta por ocurrir, o a
+  qué hora empezó por última vez una conversación o dio sus claves, durante un día después.
   Con un contacto cuyo Erevos es más antiguo,
   pídele su enlace de contacto otra
   vez. Antes de que un chat restaurado vuelva a escribir, sus conversaciones saltan por delante de las claves que puedan

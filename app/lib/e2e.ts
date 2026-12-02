@@ -15,6 +15,7 @@ import { acts, carriedOf, toCarry, type Carried } from './chat-parts';
 import { decodeCall, type CallSignal } from './call-signal';
 import { decodeGroup, encodeGroup, type GroupSignal } from './group-signal';
 import { isVoicePart, splitVoice, voiceIdOf, type VoicePart } from './voice';
+import { type Healing } from './chat-heal';
 import { entryKey, isSealedPacket, keysPacket, openPacket, ownPacketKey, packetKeys, readKeysPacket, SEALED_OVERHEAD, sealedWith, sealPacket, type PacketKeys } from './sealed-packet';
 import { bodyOf, checkedList, checkedPass, PASS_MARGIN, readPass, verifyList, verifyPass, type DeviceList, type Pass } from './device-list';
 import { blankWay, copiedAs, waysFor, withEarlyFirst, withRoutes, withUnverified } from './endpoints';
@@ -2223,6 +2224,14 @@ export class E2E {
   /** The voice the chat with `identity` changes its voice messages to, if any. */
   voiceOf(identity: string): VoiceKind | undefined {
     return this.find(identity)?.voice;
+  }
+
+  /** What the chat with `identity` still has to do to get its conversation going again, and when it last did (lib/chat-heal.ts). */
+  healing(identity: string): Healing {
+    const contact = this.find(identity);
+    if (!contact) return {};
+    const { anewDue, first, renew, offer, restartedAt, offeredAt } = contact;
+    return { anewDue, first, renew, offer, restartedAt, offeredAt };
   }
 
   /** Whether the chat with `identity` goes only through Tor (Contact.tor, lib/tor-chats.ts). */

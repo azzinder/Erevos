@@ -4030,6 +4030,9 @@ est chiffrée avec un mot de passe à elle avant de quitter Erevos, si bien que 
   récentes, hors de la conversation, dès qu’un message de l’autre ne s’ouvre pas, et la nouvelle conversation s’ouvre
   avec celles-ci, une fois que les deux téléphones ont un Erevos qui le fait. Les discussions masquées ne font tout cela
   que tant qu’elles sont ouvertes, sauf si **Recevoir une fois fermées** est activé.
+  Tant qu’une discussion fait cela, ses **Détails** disent en une ligne où elle en est sur ce téléphone : ce qui reste
+  à faire, ou à quelle heure elle a ouvert une conversation ou donné ses clés pour la dernière fois, pendant un jour
+  ensuite.
   Avec un contact
   dont l’Erevos est plus ancien, demande-lui de nouveau
   son lien de contact. Avant qu’une discussion restaurée écrive de nouveau, ses conversations sautent au-delà des clés
