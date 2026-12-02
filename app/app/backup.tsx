@@ -48,6 +48,8 @@ import {
   type CloudFile,
   type CloudServer,
 } from "../lib/backup-cloud";
+import { phoneKey, sftpAddress, sftpHere, sftpSeen } from "../lib/backup-sftp";
+import { copyText } from "../lib/clipboard";
 import { canTor } from "../lib/core";
 import { FDROID } from "../lib/distribution";
 import {
@@ -314,6 +316,20 @@ export default function Backups() {
   const [address, setAddress] = useState("");
   const [user, setUser] = useState("");
   const [secret, setSecret] = useState("");
+  // A server over SSH (SFTP) in place of WebDAV, where this Erevos has it (lib/backup-sftp.ts): its
+  // name, port and folder, and the line of the phone's own key, shown to paste on the server.
+  const [overSsh, setOverSsh] = useState(false);
+  const [sshHost, setSshHost] = useState("");
+  const [sshPort, setSshPort] = useState("");
+  const [sshFolder, setSshFolder] = useState("");
+  const [sshLine, setSshLine] = useState("");
+  useEffect(() => {
+    if (!overSsh || sshLine) return;
+    void phoneKey().then(
+      (key) => setSshLine(key.public),
+      () => undefined,
+    );
+  }, [overSsh, sshLine]);
   // The server's own Tor switch, as the form to add one or to restore from one shows it: the
   // server's when there is one, kept with it (lib/backup-cloud.ts), else this screen's until then.
   const [serverTor, setServerTor] = useState(false);
@@ -562,6 +578,25 @@ export default function Backups() {
     }
   }
 
+  // The server as typed: over WebDAV its folder's address; over SSH the address its fields make, the
+  // phone's own key, and the server's key, asked before anything is signed in there and shown to the
+  // owner, who says whether it is theirs. Null when they say it is not.
+  async function typedServer(): Promise<{ address: string; more: { key?: string; pin?: string } } | null> {
+    if (!overSsh) return { address, more: {} };
+    const at = sftpAddress(sshHost, sshPort, sshFolder);
+    const key = await phoneKey();
+    const pin = await sftpSeen(at, serverTor);
+    const mine = await confirm(
+      t("Is this your server?"),
+      t(
+        "Erevos reached {server}. The fingerprint of its key is:\n\n{fingerprint}\n\nIf you can, compare it with the one your server shows. Erevos keeps it, and from now on sends nothing to a server with another key.",
+        { server: sshHost.trim(), fingerprint: pin },
+      ),
+      t("It is mine"),
+    );
+    return mine ? { address: at, more: { key: key.private, pin } } : null;
+  }
+
   async function addServer() {
     // Added from Make a backup: a backup goes there now, and only there. Added from the first
     // start: automatic backups begin, to the server alone until a folder is chosen too.
@@ -570,7 +605,9 @@ export default function Backups() {
     say("");
     setBusy(true);
     try {
-      setCloud(await startCloudBackup(address, user.trim(), secret, serverTor));
+      const typed = await typedServer();
+      if (!typed) return;
+      setCloud(await startCloudBackup(typed.address, user.trim(), secret, serverTor, typed.more));
       setChecks(await saveCheck("server", null));
       setForm(null);
       setSecret("");
@@ -811,7 +848,9 @@ export default function Backups() {
     say("");
     setBusy(true);
     try {
-      const chosen = server ?? cloudServer(address, user, secret, serverTor);
+      const typed = server ? null : await typedServer();
+      if (!server && !typed) return;
+      const chosen = server ?? cloudServer(typed!.address, user, secret, serverTor, typed!.more);
       const files = await listCloud(chosen);
       setForm(null);
       setSecret("");
@@ -860,15 +899,63 @@ export default function Backups() {
     }
   }
 
-  // The fields of a server: its folder's address, user name and password.
+  // The fields of a server: its folder's address, user name and password; or, over SSH, its name,
+  // port, user name, folder and password, and the phone's own key to paste there.
   const serverFields = (
     <>
+      {sftpHere() ? (
+        <Row wrap>
+          <Chip label={t("WebDAV (Nextcloud)")} selected={!overSsh} onPress={() => setOverSsh(false)} />
+          <Chip label={t("SSH (SFTP)")} selected={overSsh} onPress={() => setOverSsh(true)} />
+        </Row>
+      ) : null}
       <TorSwitch
         on={serverTor}
         onChange={(on) => void changeServerTor(on)}
         disabled={busy}
         said={serverTorLine(serverTor)}
       />
+      {overSsh ? (
+        <>
+          <Field label={t("Server")} hint={t("The name or IP address you sign in to with SSH, like example.org.")}>
+            <Input value={sshHost} onChangeText={setSshHost} autoCapitalize="none" autoCorrect={false} keyboardType="url" placeholder="example.org" accessibilityLabel={t("Server")} />
+          </Field>
+          <Field label={t("Port")} hint={t("Leave it empty for 22, the usual one.")}>
+            <Input value={sshPort} onChangeText={setSshPort} keyboardType="number-pad" placeholder="22" accessibilityLabel={t("Port")} />
+          </Field>
+          <Field label={t("User name")}>
+            <Input value={user} onChangeText={setUser} autoCapitalize="none" autoCorrect={false} accessibilityLabel={t("User name")} />
+          </Field>
+          <Field
+            label={t("Folder")}
+            hint={t("A folder that is already on the server: backups for one in that user’s home, or a whole path like /srv/backups.")}
+          >
+            <Input value={sshFolder} onChangeText={setSshFolder} autoCapitalize="none" autoCorrect={false} placeholder="backups" accessibilityLabel={t("Folder")} />
+          </Field>
+          <Field label={t("Password")} hint={t("Leave it empty if the server takes only keys: then give it this phone’s key, below.")}>
+            <Input value={secret} onChangeText={setSecret} secureTextEntry autoCapitalize="none" autoCorrect={false} accessibilityLabel={t("Password")} />
+          </Field>
+          <Text variant="caption" tone="muted" style={hint}>
+            {t("This phone’s key: for a server that takes keys, add this line to the file .ssh/authorized_keys of that user on the server. The key itself never leaves the phone.")}
+          </Text>
+          {sshLine ? (
+            <>
+              <Text variant="mono" selectable style={{ fontSize: 12 }}>
+                {sshLine}
+              </Text>
+              <Row wrap>
+                <Button
+                  title={t("Copy the line")}
+                  kind="secondary"
+                  compact
+                  onPress={() => void copyText(sshLine).then((done) => say(done ? t("Copied. Any app that reads the clipboard can read it now.") : t("Not copied."), !done))}
+                />
+              </Row>
+            </>
+          ) : null}
+        </>
+      ) : (
+        <>
       <NextcloudSignIn
         folder="backups"
         disabled={busy}
@@ -919,9 +1006,11 @@ export default function Backups() {
           accessibilityLabel={t("Password")}
         />
       </Field>
+        </>
+      )}
     </>
   );
-  const serverReady = !!address.trim() && !!user.trim() && !!secret;
+  const serverReady = overSsh ? !!sshHost.trim() && !!user.trim() : !!address.trim() && !!user.trim() && !!secret;
 
   async function toggleSms() {
     await setBacksUpSms(!smsToo);

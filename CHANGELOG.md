@@ -35,6 +35,16 @@ and 0.1.15 never came out.
   nearly alike and a strike-through the letters did not draw on Android. One who sees the address is now a filled mark
   with an open eye; one who does not is an empty, faint one with a crossed eye and a line through its name, in Settings
   and at the first start (`components/sees-mark.tsx`).
+- **Backups to your own server over SSH (SFTP)** (#58): automatic backups, and one made by hand, could go to a server
+  only over WebDAV, which asks for a Nextcloud or the like. On the phone, where a server is added, **SSH (SFTP)** beside
+  **WebDAV (Nextcloud)** now takes any server you sign in to with SSH, with nothing more installed there: its address,
+  port, user name and a folder, then the password, or no password and **the phone's own key**, a line Erevos shows to
+  copy into that user's `.ssh/authorized_keys`. Before the first sign-in Erevos shows the fingerprint of the server's
+  key and asks whether it is your server; it keeps it, and a server that later shows another key is told nothing, no
+  password and no file. What goes is what goes over WebDAV: backups encrypted on the phone before they leave it, under
+  random names, checked there by what the server lists, and brought back from there. It goes through Tor as backups over
+  WebDAV do. A computer's Erevos and the web app have no SSH and say so; the Collection's own server stays WebDAV
+  (`crates/erevos-tor/src/sftp.rs`, `lib/backup-sftp.ts`, `lib/backup-cloud.ts`).
 
 ## 3.2.0-rc.8 (2026-12-02)
 

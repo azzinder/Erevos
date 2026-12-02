@@ -55,6 +55,8 @@ use tokio_tungstenite::WebSocketStream;
 use tor_config::PaddingLevel;
 use tor_rtcompat::PreferredRuntime;
 
+pub mod sftp;
+
 pub type Result<T> = std::result::Result<T, String>;
 
 /// How long a connection or a reply may take through Tor before it is given up.

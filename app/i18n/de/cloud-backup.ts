@@ -4,6 +4,54 @@
 
 // Das Deutsche für Backups auf einen Server (lib/backup-cloud.ts, app/backup.tsx) (i18n/de/index.ts).
 export const cloudBackup: Record<string, string> = {
+  "Is this your server?":
+    "Ist das dein Server?",
+  "Erevos reached {server}. The fingerprint of its key is:\n\n{fingerprint}\n\nIf you can, compare it with the one your server shows. Erevos keeps it, and from now on sends nothing to a server with another key.":
+    "Erevos hat {server} erreicht. Der Fingerabdruck seines Schlüssels ist:\n\n{fingerprint}\n\nWenn du kannst, vergleiche ihn mit dem, den dein Server zeigt. Erevos behält ihn und sendet von nun an nichts an einen Server mit einem anderen Schlüssel.",
+  "It is mine":
+    "Das ist meiner",
+  "WebDAV (Nextcloud)":
+    "WebDAV (Nextcloud)",
+  "SSH (SFTP)":
+    "SSH (SFTP)",
+  "The name or IP address you sign in to with SSH, like example.org.":
+    "Der Name oder die IP-Adresse, bei der du dich mit SSH anmeldest, etwa example.org.",
+  "Port":
+    "Port",
+  "Leave it empty for 22, the usual one.":
+    "Leer lassen für 22, den üblichen.",
+  "Folder":
+    "Ordner",
+  "A folder that is already on the server: backups for one in that user’s home, or a whole path like /srv/backups.":
+    "Ein Ordner, den es auf dem Server schon gibt: backups für einen im Home-Verzeichnis dieses Benutzers oder ein ganzer Pfad wie /srv/backups.",
+  "Leave it empty if the server takes only keys: then give it this phone’s key, below.":
+    "Leer lassen, wenn der Server nur Schlüssel annimmt: Gib ihm dann den Schlüssel dieses Telefons, unten.",
+  "This phone’s key: for a server that takes keys, add this line to the file .ssh/authorized_keys of that user on the server. The key itself never leaves the phone.":
+    "Der Schlüssel dieses Telefons: Für einen Server, der Schlüssel annimmt, füge diese Zeile in die Datei .ssh/authorized_keys dieses Benutzers auf dem Server ein. Der Schlüssel selbst verlässt das Telefon nie.",
+  "Copy the line":
+    "Zeile kopieren",
+  "That is not a server address. It is a name like example.org, or an IP address.":
+    "Das ist keine Serveradresse. Sie ist ein Name wie example.org oder eine IP-Adresse.",
+  "Put the user name in its own field, not in the address.":
+    "Schreibe den Benutzernamen in sein eigenes Feld, nicht in die Adresse.",
+  "The port is a number from 1 to 65535. SSH usually has 22.":
+    "Der Port ist eine Zahl von 1 bis 65535. SSH hat meist 22.",
+  "That is not a folder. Type its path on the server, like backups or /srv/backups.":
+    "Das ist kein Ordner. Gib seinen Pfad auf dem Server ein, etwa backups oder /srv/backups.",
+  "Backups over SSH go from the phone only: this Erevos has none.":
+    "Backups über SSH gehen nur vom Telefon aus: Dieses Erevos hat das nicht.",
+  "The server did not take that user name with the password or with Erevos’s key.":
+    "Der Server hat diesen Benutzernamen weder mit dem Passwort noch mit dem Schlüssel von Erevos angenommen.",
+  "The server does not let that user read or write in that folder.":
+    "Der Server lässt diesen Benutzer in diesem Ordner nicht lesen oder schreiben.",
+  "The server’s key is not the one Erevos kept for it, so nothing was sent. If the server was set up again, remove it here and add it again; if not, someone may be standing between you and it.":
+    "Der Schlüssel des Servers ist nicht der, den Erevos für ihn behalten hat, also wurde nichts gesendet. Wenn der Server neu eingerichtet wurde, entferne ihn hier und füge ihn wieder hinzu; wenn nicht, steht vielleicht jemand zwischen dir und ihm.",
+  "The server could not do it ({status}). It may have no room left.":
+    "Der Server konnte es nicht tun ({status}). Vielleicht hat er keinen Platz mehr.",
+  "The server did not show its key.":
+    "Der Server hat seinen Schlüssel nicht gezeigt.",
+  "This build of Erevos has no SFTP.":
+    "Dieser Build von Erevos hat kein SFTP.",
   'Made a backup in {folder}, but it did not go to the server. {error}': 'Backup in {folder} gemacht, aber es ging nicht an den Server. {error}',
   'Made a backup in {folder} and sent it to {server}.': 'Backup in {folder} gemacht und an {server} gesendet.',
   'Stop sending to the server': 'Nicht mehr an den Server senden',

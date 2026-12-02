@@ -4,6 +4,54 @@
 
 // Le français des sauvegardes vers un serveur (lib/backup-cloud.ts, app/backup.tsx) (i18n/fr/index.ts).
 export const cloudBackup: Record<string, string> = {
+  "Is this your server?":
+    "Est-ce bien ton serveur ?",
+  "Erevos reached {server}. The fingerprint of its key is:\n\n{fingerprint}\n\nIf you can, compare it with the one your server shows. Erevos keeps it, and from now on sends nothing to a server with another key.":
+    "Erevos a joint {server}. L’empreinte de sa clé est :\n\n{fingerprint}\n\nSi tu peux, compare-la avec celle que ton serveur affiche. Erevos la garde et, désormais, n’envoie rien à un serveur qui a une autre clé.",
+  "It is mine":
+    "C’est le mien",
+  "WebDAV (Nextcloud)":
+    "WebDAV (Nextcloud)",
+  "SSH (SFTP)":
+    "SSH (SFTP)",
+  "The name or IP address you sign in to with SSH, like example.org.":
+    "Le nom ou l’adresse IP où tu te connectes en SSH, comme example.org.",
+  "Port":
+    "Port",
+  "Leave it empty for 22, the usual one.":
+    "Laisse vide pour 22, l’habituel.",
+  "Folder":
+    "Dossier",
+  "A folder that is already on the server: backups for one in that user’s home, or a whole path like /srv/backups.":
+    "Un dossier déjà présent sur le serveur : backups pour un dossier dans le répertoire personnel de cet utilisateur, ou un chemin entier comme /srv/backups.",
+  "Leave it empty if the server takes only keys: then give it this phone’s key, below.":
+    "Laisse vide si le serveur n’accepte que des clés : donne-lui alors la clé de ce téléphone, ci-dessous.",
+  "This phone’s key: for a server that takes keys, add this line to the file .ssh/authorized_keys of that user on the server. The key itself never leaves the phone.":
+    "La clé de ce téléphone : pour un serveur qui accepte les clés, ajoute cette ligne au fichier .ssh/authorized_keys de cet utilisateur sur le serveur. La clé elle-même ne quitte jamais le téléphone.",
+  "Copy the line":
+    "Copier la ligne",
+  "That is not a server address. It is a name like example.org, or an IP address.":
+    "Ce n’est pas une adresse de serveur. C’est un nom comme example.org, ou une adresse IP.",
+  "Put the user name in its own field, not in the address.":
+    "Mets le nom d’utilisateur dans son propre champ, pas dans l’adresse.",
+  "The port is a number from 1 to 65535. SSH usually has 22.":
+    "Le port est un nombre de 1 à 65535. SSH a d’ordinaire 22.",
+  "That is not a folder. Type its path on the server, like backups or /srv/backups.":
+    "Ce n’est pas un dossier. Saisis son chemin sur le serveur, comme backups ou /srv/backups.",
+  "Backups over SSH go from the phone only: this Erevos has none.":
+    "Les sauvegardes par SSH ne partent que du téléphone : cet Erevos n’en a pas.",
+  "The server did not take that user name with the password or with Erevos’s key.":
+    "Le serveur n’a accepté ce nom d’utilisateur ni avec le mot de passe ni avec la clé d’Erevos.",
+  "The server does not let that user read or write in that folder.":
+    "Le serveur ne laisse pas cet utilisateur lire ou écrire dans ce dossier.",
+  "The server’s key is not the one Erevos kept for it, so nothing was sent. If the server was set up again, remove it here and add it again; if not, someone may be standing between you and it.":
+    "La clé du serveur n’est pas celle qu’Erevos a gardée pour lui, donc rien n’a été envoyé. Si le serveur a été réinstallé, retire-le ici et ajoute-le de nouveau ; sinon, quelqu’un se tient peut-être entre toi et lui.",
+  "The server could not do it ({status}). It may have no room left.":
+    "Le serveur n’a pas pu le faire ({status}). Il n’a peut-être plus de place.",
+  "The server did not show its key.":
+    "Le serveur n’a pas montré sa clé.",
+  "This build of Erevos has no SFTP.":
+    "Cette version d’Erevos n’a pas SFTP.",
   'Made a backup in {folder}, but it did not go to the server. {error}': 'Sauvegarde faite dans {folder}, mais elle n’est pas partie vers le serveur. {error}',
   'Made a backup in {folder} and sent it to {server}.': 'Sauvegarde faite dans {folder} et envoyée à {server}.',
   'Stop sending to the server': 'Ne plus envoyer au serveur',

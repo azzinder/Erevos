@@ -3742,6 +3742,13 @@ antes de salir de Erevos, así que el lugar que la guarda no lee nada de ella.
    copias que envías; **Dejar de enviar** lo olvida, y las que hay allí se quedan. Cada servidor tiene un interruptor
    **Por Tor**, en su tarjeta y en el formulario que lo añade, desactivado salvo que lo actives (mira **En un
    servidor** más abajo).
+   En Android el formulario tiene también **SSH (SFTP)**, para cualquier servidor en el que inicias sesión con SSH,
+   sin instalar nada más allí: escribe **Servidor**, **Puerto** si no es el 22, **Nombre de usuario** y
+   **Carpeta**, que ya debe existir, y una **Contraseña**, o déjala vacía y añade la línea bajo **La clave de este
+   teléfono** al \`.ssh/authorized_keys\` de ese usuario en el servidor. Antes de iniciar sesión la primera vez,
+   Erevos muestra la huella de la clave del servidor y pregunta **¿Es este tu servidor?**; guarda esa clave y nunca
+   envía nada, ni contraseña ni copia, a un servidor que muestre otra. Allí va lo mismo que por WebDAV: copias
+   cifradas en el teléfono, con nombres aleatorios.
 4. **También a Google Drive:** en Android, las copias automáticas pueden ir también a tu Google Drive, a una carpeta
    llamada Erevos que Erevos crea allí, o solo allí. **Iniciar sesión con Google**, bajo **También a Google Drive**,
    dice primero lo que Google sabe entonces, como el **Google Drive** del primer inicio: las copias salen cifradas y

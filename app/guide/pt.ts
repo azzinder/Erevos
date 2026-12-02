@@ -3718,6 +3718,13 @@ senha própria antes de sair do Erevos, então o lugar que o guarda não lê nad
    menos. Desligar os backups automáticos mantém o servidor, para os backups que você envia; **Parar de enviar** o
    esquece, e os que estão lá ficam. Cada servidor tem uma chave **Pelo Tor**, no seu cartão e no formulário que
    adiciona um, desligada a menos que você a ligue (veja **Num servidor** mais abaixo).
+   No Android o formulário também tem **SSH (SFTP)**, para qualquer servidor em que você entra com SSH, sem
+   instalar mais nada lá: digite **Servidor**, **Porta** se não for a 22, **Nome de usuário** e **Pasta**, que já
+   precisa existir, e uma **Senha**, ou deixe-a vazia e adicione a linha em **A chave deste celular** ao
+   \`.ssh/authorized_keys\` desse usuário no servidor. Antes de entrar pela primeira vez, o Erevos mostra a impressão
+   digital da chave do servidor e pergunta **Este é o seu servidor?**; ele guarda essa chave e nunca envia nada,
+   nem senha nem backup, a um servidor que mostre outra. Vai para lá o mesmo que vai por WebDAV: backups
+   criptografados no celular, com nomes aleatórios.
 4. **Também para o Google Drive:** no Android, os backups automáticos também podem ir para o seu Google Drive, numa
    pasta chamada Erevos que o Erevos cria lá, ou só para lá. **Entrar com o Google**, em **Também para o Google Drive**,
    diz primeiro o que o Google passa a saber, como o **Google Drive** do primeiro início: os backups saem criptografados

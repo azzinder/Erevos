@@ -3461,6 +3461,13 @@ before it leaves Erevos, so the place that keeps it reads nothing of it.
    is on Android. Turning automatic backups off keeps the server, for the backups you send; **Stop sending** forgets
    it, and those there stay. Each server has a **Through Tor** switch, in its card and in the form that adds one, off
    unless you turn it on (see **On a server** below).
+   On Android the form also has **SSH (SFTP)**, for any server you sign in to with SSH, with nothing more to
+   install there: type the **Server**, the **Port** if it is not 22, the **User name** and the **Folder**, which
+   must be there already, and a **Password**, or leave it empty and add the line under **This phone's key** to that
+   user's \`.ssh/authorized_keys\` on the server. Before it signs in the first time, Erevos shows the fingerprint of
+   the server's key and asks **Is this your server?**; it keeps that key, and never sends anything, password or
+   backup, to a server that shows another. What goes there is what goes over WebDAV: backups encrypted on the
+   phone, under random names.
 4. **To Google Drive too:** on Android, automatic backups can also go to your Google Drive, into a folder named Erevos
    that Erevos makes there, or only there. **Sign in with Google** under **To Google Drive too** first says what Google
    then knows, as the first start's **Google Drive** does: the backups leave encrypted and Google cannot read them, but

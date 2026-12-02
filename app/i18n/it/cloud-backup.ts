@@ -4,6 +4,54 @@
 
 // L’italiano dei backup su un server (lib/backup-cloud.ts, app/backup.tsx) (i18n/it/index.ts).
 export const cloudBackup: Record<string, string> = {
+  "Is this your server?":
+    "È questo il tuo server?",
+  "Erevos reached {server}. The fingerprint of its key is:\n\n{fingerprint}\n\nIf you can, compare it with the one your server shows. Erevos keeps it, and from now on sends nothing to a server with another key.":
+    "Erevos ha raggiunto {server}. L’impronta della sua chiave è:\n\n{fingerprint}\n\nSe puoi, confrontala con quella che mostra il tuo server. Erevos la conserva e d’ora in poi non invia nulla a un server con un’altra chiave.",
+  "It is mine":
+    "È il mio",
+  "WebDAV (Nextcloud)":
+    "WebDAV (Nextcloud)",
+  "SSH (SFTP)":
+    "SSH (SFTP)",
+  "The name or IP address you sign in to with SSH, like example.org.":
+    "Il nome o l’indirizzo IP a cui accedi con SSH, come example.org.",
+  "Port":
+    "Porta",
+  "Leave it empty for 22, the usual one.":
+    "Lascia vuoto per la 22, quella solita.",
+  "Folder":
+    "Cartella",
+  "A folder that is already on the server: backups for one in that user’s home, or a whole path like /srv/backups.":
+    "Una cartella che c’è già sul server: backups per una nella home di quell’utente, o un percorso intero come /srv/backups.",
+  "Leave it empty if the server takes only keys: then give it this phone’s key, below.":
+    "Lasciala vuota se il server accetta solo chiavi: dagli allora la chiave di questo telefono, qui sotto.",
+  "This phone’s key: for a server that takes keys, add this line to the file .ssh/authorized_keys of that user on the server. The key itself never leaves the phone.":
+    "La chiave di questo telefono: per un server che accetta chiavi, aggiungi questa riga al file .ssh/authorized_keys di quell’utente sul server. La chiave stessa non lascia mai il telefono.",
+  "Copy the line":
+    "Copia la riga",
+  "That is not a server address. It is a name like example.org, or an IP address.":
+    "Non è un indirizzo di server. È un nome come example.org, o un indirizzo IP.",
+  "Put the user name in its own field, not in the address.":
+    "Metti il nome utente nel suo campo, non nell’indirizzo.",
+  "The port is a number from 1 to 65535. SSH usually has 22.":
+    "La porta è un numero da 1 a 65535. SSH di solito ha la 22.",
+  "That is not a folder. Type its path on the server, like backups or /srv/backups.":
+    "Non è una cartella. Scrivi il suo percorso sul server, come backups o /srv/backups.",
+  "Backups over SSH go from the phone only: this Erevos has none.":
+    "I backup via SSH partono solo dal telefono: questo Erevos non ce l’ha.",
+  "The server did not take that user name with the password or with Erevos’s key.":
+    "Il server non ha accettato quel nome utente né con la password né con la chiave di Erevos.",
+  "The server does not let that user read or write in that folder.":
+    "Il server non lascia leggere o scrivere a quell’utente in quella cartella.",
+  "The server’s key is not the one Erevos kept for it, so nothing was sent. If the server was set up again, remove it here and add it again; if not, someone may be standing between you and it.":
+    "La chiave del server non è quella che Erevos ha conservato per lui, quindi non è stato inviato nulla. Se il server è stato reinstallato, toglilo qui e aggiungilo di nuovo; altrimenti qualcuno potrebbe trovarsi tra te e lui.",
+  "The server could not do it ({status}). It may have no room left.":
+    "Il server non è riuscito a farlo ({status}). Forse non ha più spazio.",
+  "The server did not show its key.":
+    "Il server non ha mostrato la sua chiave.",
+  "This build of Erevos has no SFTP.":
+    "Questa build di Erevos non ha SFTP.",
   'Made a backup in {folder}, but it did not go to the server. {error}': 'Backup fatto in {folder}, ma non è arrivato al server. {error}',
   'Made a backup in {folder} and sent it to {server}.': 'Backup fatto in {folder} e inviato a {server}.',
   'Stop sending to the server': 'Smetti di inviare al server',

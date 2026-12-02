@@ -122,6 +122,13 @@ export interface Core {
    *  url, headers}`; answers the status in 2 bytes, big-endian, then the body. Missing in a build
    *  made before it. */
   torHttp?(head: string, body: Uint8Array): Promise<Uint8Array>;
+  /** One thing asked of a folder on a server over SSH (SFTP), for backups to the owner's own server
+   *  (lib/backup-sftp.ts): `head` is JSON, `{host, port, user, password, key, pin, folder, tor, op,
+   *  name, most}`; answers the status in 2 bytes, big-endian, the length of the fingerprint of the
+   *  server's key in 1 byte and the fingerprint, then what came. Missing in a build made before it. */
+  sftp?(head: string, body: Uint8Array): Promise<Uint8Array>;
+  /** A new SSH key for the phone, as JSON: `{private, public}`; `of` is not read. */
+  sftpKey?(of: string): Promise<string>;
   /** An XMPP server's connection (lib/xmpp-net.ts), straight or through Tor: `head` is JSON,
    *  `{host, port, domain, tls: 'direct' | 'starttls', tor}`; answers its handle. What the server
    *  sent waits until asked for (`netRead`, the wait in milliseconds, 8 bytes big-endian), empty
@@ -435,6 +442,25 @@ export function torHttp(head: string, body: Uint8Array): Promise<Uint8Array> {
   const it = need();
   if (!it.torHttp) throw new Error(t('This build of Erevos has no Tor.'));
   return it.torHttp(head, body);
+}
+
+/** Whether this build reaches a folder on a server over SSH (SFTP). */
+export function canSftp(): boolean {
+  return typeof core?.sftp === 'function' && typeof core?.sftpKey === 'function';
+}
+
+/** One thing asked of a folder over SFTP (Core.sftp), or an error saying this build has none. */
+export function sftp(head: string, body: Uint8Array): Promise<Uint8Array> {
+  const it = need();
+  if (!it.sftp) throw new Error(t('This build of Erevos has no SFTP.'));
+  return it.sftp(head, body);
+}
+
+/** A new SSH key for the phone: its private half, as OpenSSH writes it, and the line of its public half. */
+export async function sftpKey(): Promise<{ private: string; public: string }> {
+  const it = need();
+  if (!it.sftpKey) throw new Error(t('This build of Erevos has no SFTP.'));
+  return JSON.parse(await it.sftpKey('')) as { private: string; public: string };
 }
 
 /** Whether this build's Tor opens connections on circuits of a name (torOpenOn). */

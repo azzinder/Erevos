@@ -3758,6 +3758,13 @@ una password tutta sua prima di lasciare Erevos, così il posto che lo conserva 
    backup che invii; **Smetti di inviare** lo dimentica, e quelli che ci sono restano. Ogni server ha un interruttore
    **Tramite Tor**, nella sua scheda e nel modulo che ne aggiunge uno, disattivato finché non lo attivi (vedi **Su un
    server** più sotto).
+   Su Android il modulo ha anche **SSH (SFTP)**, per qualsiasi server a cui accedi con SSH, senza installarvi
+   altro: scrivi **Server**, **Porta** se non è la 22, **Nome utente** e **Cartella**, che deve già esserci, e una
+   **Password**, oppure lasciala vuota e aggiungi la riga sotto **La chiave di questo telefono** al
+   \`.ssh/authorized_keys\` di quell’utente sul server. Prima di accedere la prima volta, Erevos mostra l’impronta
+   della chiave del server e chiede **È questo il tuo server?**; conserva quella chiave e non invia mai nulla, né
+   password né backup, a un server che ne mostra un’altra. Lì va ciò che va via WebDAV: backup cifrati sul
+   telefono, con nomi casuali.
 4. **Anche su Google Drive:** su Android, i backup automatici possono andare anche sul tuo Google Drive, in una cartella
    chiamata Erevos che Erevos crea lì, o solo lì. **Accedi con Google**, sotto **Anche su Google Drive**, dice prima che
    cosa Google sa allora, come il **Google Drive** del primo avvio: i backup partono con crittografia e Google non può

@@ -680,23 +680,23 @@ Electron, which the computer app runs on, and the packages it needs (`desktop/pa
 
 | Package | Version | Licence |
 | --- | --- | --- |
-| @electron-internal/extract-zip | 1.0.5 | BSD-2-Clause |
-| @electron/get | 5.1.0 | MIT |
-| @types/node | 24.19.2 | MIT |
+| [@electron-internal/extract-zip](https://github.com/electron/extract-zip) | 1.0.5 | BSD-2-Clause |
+| [@electron/get](https://github.com/electron/get) | 5.1.0 | MIT |
+| [@types/node](https://github.com/DefinitelyTyped/DefinitelyTyped) | 24.19.2 | MIT |
 | [debug](https://github.com/debug-js/debug) | 4.4.3 | MIT |
-| electron | 44.10.0 | MIT |
-| env-paths | 3.0.0 | MIT |
+| [electron](https://github.com/electron/electron) | 44.10.0 | MIT |
+| [env-paths](https://github.com/sindresorhus/env-paths) | 3.0.0 | MIT |
 | [graceful-fs](https://github.com/isaacs/node-graceful-fs) | 4.2.11 | ISC |
 | [ms](https://github.com/vercel/ms) | 2.1.3 | MIT |
 | [progress](https://github.com/visionmedia/node-progress) | 2.0.3 | MIT |
 | [semver](https://github.com/npm/node-semver) | 7.8.5 | ISC |
-| sumchecker | 3.0.1 | Apache-2.0 |
-| undici | 7.30.1 | MIT |
-| undici-types | 7.24.6 | MIT |
+| [sumchecker](https://github.com/malept/sumchecker) | 3.0.1 | Apache-2.0 |
+| [undici](https://github.com/nodejs/undici) | 7.30.1 | MIT |
+| [undici-types](https://github.com/nodejs/undici) | 7.24.6 | MIT |
 
 ### Rust crates
 
-The core of the app, the relay and the Tor connection are written in Rust. Every crate in `Cargo.lock` but Erevos's own. 681 crates.
+The core of the app, the relay and the Tor connection are written in Rust. Every crate in `Cargo.lock` but Erevos's own. 723 crates.
 
 | Crate | Version | Licence |
 | --- | --- | --- |
@@ -706,6 +706,7 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [aes](https://github.com/RustCrypto/block-ciphers) | 0.8.4 | MIT OR Apache-2.0 |
 | [aes](https://github.com/RustCrypto/block-ciphers) | 0.9.4 | MIT OR Apache-2.0 |
 | [aes-gcm](https://github.com/RustCrypto/AEADs) | 0.10.3 | Apache-2.0 OR MIT |
+| [aes-gcm](https://github.com/RustCrypto/AEADs) | 0.11.1 | Apache-2.0 OR MIT |
 | [ahash](https://github.com/tkaitchuck/ahash) | 0.8.12 | MIT OR Apache-2.0 |
 | [aho-corasick](https://github.com/BurntSushi/aho-corasick) | 1.1.5 | Unlicense OR MIT |
 | [allocator-api2](https://github.com/zakarumych/allocator-api2) | 0.2.21 | MIT OR Apache-2.0 |
@@ -716,6 +717,7 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [android_system_properties](https://github.com/nical/android_system_properties) | 0.1.6 | MIT OR Apache-2.0 |
 | [anyhow](https://github.com/dtolnay/anyhow) | 1.0.104 | MIT OR Apache-2.0 |
 | [argon2](https://github.com/RustCrypto/password-hashes/tree/master/argon2) | 0.5.3 | MIT OR Apache-2.0 |
+| [argon2](https://github.com/RustCrypto/password-hashes) | 0.6.0 | MIT OR Apache-2.0 |
 | [arrayvec](https://github.com/bluss/arrayvec) | 0.7.8 | MIT OR Apache-2.0 |
 | [arti-client](https://gitlab.torproject.org/tpo/core/arti) | 0.48.0 | MIT OR Apache-2.0 |
 | [ascii](https://github.com/tomprogrammer/rust-ascii) | 1.1.0 | Apache-2.0 OR MIT |
@@ -735,6 +737,7 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [base64](https://github.com/marshallpierce/rust-base64) | 0.22.1 | MIT OR Apache-2.0 |
 | [base64](https://github.com/marshallpierce/rust-base64) | 0.23.1 | MIT OR Apache-2.0 |
 | [base64ct](https://github.com/RustCrypto/formats) | 1.8.3 | Apache-2.0 OR MIT |
+| [bcrypt-pbkdf](https://github.com/RustCrypto/password-hashes) | 0.11.0 | MIT OR Apache-2.0 |
 | [bincode](https://github.com/bincode-org/bincode) | 2.0.1 | MIT |
 | [bindgen](https://github.com/rust-lang/rust-bindgen) | 0.72.1 | BSD-3-Clause |
 | [bit-set](https://github.com/contain-rs/bit-set) | 0.8.0 | Apache-2.0 OR MIT |
@@ -742,11 +745,13 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [bitflags](https://github.com/bitflags/bitflags) | 2.13.2 | MIT OR Apache-2.0 |
 | [bitvec](https://github.com/bitvecto-rs/bitvec) | 1.1.1 | MIT |
 | [blake2](https://github.com/RustCrypto/hashes) | 0.10.6 | MIT OR Apache-2.0 |
+| [blake2](https://github.com/RustCrypto/hashes) | 0.11.0 | MIT OR Apache-2.0 |
 | [blanket](https://github.com/althonos/blanket) | 0.3.0 | MIT |
 | [blind-rsa-signatures](https://github.com/jedisct1/rust-blind-rsa-signatures) | 0.18.0 | MIT |
 | [block-buffer](https://github.com/RustCrypto/utils) | 0.10.4 | MIT OR Apache-2.0 |
 | [block-buffer](https://github.com/RustCrypto/utils) | 0.12.1 | MIT OR Apache-2.0 |
 | [block-padding](https://github.com/RustCrypto/utils) | 0.4.2 | MIT OR Apache-2.0 |
+| [blowfish](https://github.com/RustCrypto/block-ciphers) | 0.10.0 | MIT OR Apache-2.0 |
 | [bs58](https://github.com/Nullus157/bs58-rs) | 0.5.1 | MIT OR Apache-2.0 |
 | [bstr](https://github.com/BurntSushi/bstr) | 1.13.1 | MIT OR Apache-2.0 |
 | [bumpalo](https://github.com/fitzgen/bumpalo) | 3.20.4 | MIT OR Apache-2.0 |
@@ -822,7 +827,9 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [darling_macro](https://github.com/TedDriggs/darling) | 0.21.3 | MIT |
 | [darling_macro](https://github.com/TedDriggs/darling) | 0.24.1 | MIT |
 | [dary_heap](https://github.com/hanmertens/dary_heap) | 0.3.9 | MIT OR Apache-2.0 |
+| [dashmap](https://github.com/xacrimon/dashmap) | 6.2.1 | MIT |
 | [data-encoding](https://github.com/ia0/data-encoding) | 2.11.1 | MIT |
+| [delegate](https://github.com/kobzol/rust-delegate) | 0.13.5 | MIT OR Apache-2.0 |
 | [der](https://github.com/RustCrypto/formats/tree/master/der) | 0.7.10 | Apache-2.0 OR MIT |
 | [der](https://github.com/RustCrypto/formats) | 0.8.3 | Apache-2.0 OR MIT |
 | [der-parser](https://github.com/rusticata/der-parser) | 10.0.0 | MIT OR Apache-2.0 |
@@ -838,6 +845,7 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [derive_builder_macro_fork_arti](https://github.com/ijackson/rust-derive-builder) | 0.11.2 | MIT OR Apache-2.0 |
 | [derive_more](https://github.com/JelteF/derive_more) | 2.1.1 | MIT |
 | [derive_more-impl](https://github.com/JelteF/derive_more) | 2.1.1 | MIT |
+| [des](https://github.com/RustCrypto/block-ciphers) | 0.9.0 | MIT OR Apache-2.0 |
 | [digest](https://github.com/RustCrypto/traits) | 0.10.7 | MIT OR Apache-2.0 |
 | [digest](https://github.com/RustCrypto/traits) | 0.11.3 | MIT OR Apache-2.0 |
 | [directories](https://github.com/soc/directories-rs) | 6.0.0 | MIT OR Apache-2.0 |
@@ -849,6 +857,7 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [dyn-stack](https://codeberg.org/sarah-quinones/dyn-stack) | 0.13.2 | MIT |
 | [dyn-stack-macros](https://github.com/kitegi/dynstack) | 0.1.3 | MIT |
 | [ecdsa](https://github.com/RustCrypto/signatures/tree/master/ecdsa) | 0.16.9 | Apache-2.0 OR MIT |
+| [ecdsa](https://github.com/RustCrypto/signatures) | 0.17.0 | Apache-2.0 OR MIT |
 | [ed25519](https://github.com/RustCrypto/signatures/tree/master/ed25519) | 2.2.3 | Apache-2.0 OR MIT |
 | [ed25519](https://github.com/RustCrypto/signatures) | 3.0.0 | Apache-2.0 OR MIT |
 | [ed25519-dalek](https://github.com/dalek-cryptography/curve25519-dalek/tree/main/ed25519-dalek) | 2.2.0 | BSD-3-Clause |
@@ -856,6 +865,7 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [educe](https://github.com/magiclen/educe) | 0.4.23 | MIT |
 | [either](https://github.com/rayon-rs/either) | 1.19.0 | MIT OR Apache-2.0 |
 | [elliptic-curve](https://github.com/RustCrypto/traits/tree/master/elliptic-curve) | 0.13.8 | Apache-2.0 OR MIT |
+| [elliptic-curve](https://github.com/RustCrypto/traits) | 0.14.3 | Apache-2.0 OR MIT |
 | [enum-as-inner](https://github.com/bluejekyll/enum-as-inner) | 0.6.1 | MIT OR Apache-2.0 |
 | [enum-ordinalize](https://github.com/magiclen/enum-ordinalize) | 3.1.15 | MIT |
 | [enum_dispatch](https://gitlab.com/antonok/enum_dispatch) | 0.3.13 | MIT OR Apache-2.0 |
@@ -871,6 +881,7 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [fancy-regex](https://github.com/fancy-regex/fancy-regex) | 0.17.0 | MIT |
 | [fastrand](https://github.com/smol-rs/fastrand) | 2.5.0 | Apache-2.0 OR MIT |
 | [ff](https://github.com/zkcrypto/ff) | 0.13.1 | MIT OR Apache-2.0 |
+| [ff](https://github.com/zkcrypto/ff) | 0.14.0 | MIT OR Apache-2.0 |
 | [fiat-crypto](https://github.com/mit-plv/fiat-crypto) | 0.2.9 | MIT OR Apache-2.0 OR BSD-1-Clause |
 | [fiat-crypto](https://github.com/mit-plv/fiat-crypto) | 0.3.0 | MIT OR Apache-2.0 OR BSD-1-Clause |
 | [figment](https://github.com/SergioBenitez/Figment) | 0.10.19 | MIT OR Apache-2.0 |
@@ -909,11 +920,15 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [getrandom](https://github.com/rust-random/getrandom) | 0.4.3 | MIT OR Apache-2.0 |
 | [getset](https://github.com/jbaublitz/getset) | 0.1.7 | MIT |
 | [ghash](https://github.com/RustCrypto/universal-hashes) | 0.5.1 | Apache-2.0 OR MIT |
+| [ghash](https://github.com/RustCrypto/universal-hashes) | 0.6.0 | Apache-2.0 OR MIT |
 | [glob](https://github.com/rust-lang/glob) | 0.3.4 | MIT OR Apache-2.0 |
 | glob-match | 0.2.1 | MIT |
+| [gloo-timers](https://github.com/rustwasm/gloo/tree/master/crates/timers) | 0.4.1 | MIT OR Apache-2.0 |
 | [group](https://github.com/zkcrypto/group) | 0.13.0 | MIT OR Apache-2.0 |
+| [group](https://github.com/zkcrypto/group) | 0.14.0 | MIT OR Apache-2.0 |
 | [half](https://github.com/VoidStarKat/half-rs) | 2.7.1 | MIT OR Apache-2.0 |
 | [hashbrown](https://github.com/rust-lang/hashbrown) | 0.12.3 | MIT OR Apache-2.0 |
+| [hashbrown](https://github.com/rust-lang/hashbrown) | 0.14.5 | MIT OR Apache-2.0 |
 | [hashbrown](https://github.com/rust-lang/hashbrown) | 0.15.5 | MIT OR Apache-2.0 |
 | [hashbrown](https://github.com/rust-lang/hashbrown) | 0.16.1 | MIT OR Apache-2.0 |
 | [hashbrown](https://github.com/rust-lang/hashbrown) | 0.17.1 | MIT OR Apache-2.0 |
@@ -924,6 +939,7 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [heck](https://github.com/withoutboats/heck) | 0.5.0 | MIT OR Apache-2.0 |
 | [hermit-abi](https://github.com/hermit-os/hermit-rs) | 0.5.3 | MIT OR Apache-2.0 |
 | [hex](https://github.com/KokaKiwi/rust-hex) | 0.4.3 | MIT OR Apache-2.0 |
+| [hex-literal](https://github.com/RustCrypto/utils) | 1.1.0 | MIT OR Apache-2.0 |
 | [hkdf](https://github.com/RustCrypto/KDFs) | 0.12.4 | MIT OR Apache-2.0 |
 | [hkdf](https://github.com/RustCrypto/KDFs) | 0.13.0 | MIT OR Apache-2.0 |
 | [hmac](https://github.com/RustCrypto/MACs) | 0.12.1 | MIT OR Apache-2.0 |
@@ -1019,6 +1035,7 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [macro_rules_attribute-proc_macro](https://github.com/danielhenrymantilla/macro_rules_attribute-rs) | 0.2.3 | Apache-2.0 OR MIT OR Zlib |
 | [matrix-pickle](https://github.com/matrix-org/matrix-pickle) | 0.2.3 | Apache-2.0 |
 | [matrix-pickle-derive](https://github.com/matrix-org/matrix-pickle) | 0.2.3 | Apache-2.0 |
+| [md5](https://github.com/stainless-steel/md5) | 0.8.1 | Apache-2.0 OR MIT |
 | [memchr](https://github.com/BurntSushi/memchr) | 2.8.3 | Unlicense OR MIT |
 | [memmap2](https://github.com/RazrFalcon/memmap2-rs) | 0.9.12 | MIT OR Apache-2.0 |
 | [minimal-lexical](https://github.com/Alexhuszagh/minimal-lexical) | 0.2.1 | MIT OR Apache-2.0 |
@@ -1029,6 +1046,7 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [module-lattice](https://github.com/RustCrypto/KEMs) | 0.2.4 | Apache-2.0 OR MIT |
 | [monostate](https://github.com/dtolnay/monostate) | 0.1.18 | MIT OR Apache-2.0 |
 | [monostate-impl](https://github.com/dtolnay/monostate) | 0.1.18 | MIT OR Apache-2.0 |
+| [nix](https://github.com/nix-rust/nix) | 0.31.4 | MIT |
 | [nix](https://github.com/nix-rust/nix) | 0.32.0 | MIT |
 | [nom](https://github.com/Geal/nom) | 7.1.3 | MIT |
 | [nonany](https://github.com/rick-de-water/nonany) | 0.3.0 | MIT OR Apache-2.0 |
@@ -1036,6 +1054,7 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [notify-types](https://github.com/notify-rs/notify) | 2.3.1 | MIT OR Apache-2.0 |
 | [ntapi](https://github.com/MSxDOS/ntapi) | 0.4.3 | Apache-2.0 OR MIT |
 | [num-bigint](https://github.com/rust-num/num-bigint) | 0.4.8 | MIT OR Apache-2.0 |
+| [num-bigint](https://github.com/rust-num/num-bigint) | 0.5.1 | MIT OR Apache-2.0 |
 | [num-bigint-dig](https://github.com/dignifiedquire/num-bigint) | 0.8.6 | MIT OR Apache-2.0 |
 | [num-complex](https://github.com/rust-num/num-complex) | 0.4.6 | MIT OR Apache-2.0 |
 | [num-conv](https://github.com/jhpratt/num-conv) | 0.2.2 | MIT OR Apache-2.0 |
@@ -1060,17 +1079,24 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [ordered-float](https://github.com/reem/rust-ordered-float) | 2.10.1 | MIT |
 | [os_str_bytes](https://github.com/dylni/os_str_bytes) | 6.6.1 | MIT OR Apache-2.0 |
 | [p256](https://github.com/RustCrypto/elliptic-curves/tree/master/p256) | 0.13.2 | Apache-2.0 OR MIT |
+| [p256](https://github.com/RustCrypto/elliptic-curves) | 0.14.0 | Apache-2.0 OR MIT |
 | [p384](https://github.com/RustCrypto/elliptic-curves/tree/master/p384) | 0.13.1 | Apache-2.0 OR MIT |
+| [p384](https://github.com/RustCrypto/elliptic-curves) | 0.14.0 | Apache-2.0 OR MIT |
 | [p521](https://github.com/RustCrypto/elliptic-curves/tree/master/p521) | 0.13.3 | Apache-2.0 OR MIT |
+| [p521](https://github.com/RustCrypto/elliptic-curves) | 0.14.0 | Apache-2.0 OR MIT |
+| [pageant](https://github.com/warp-tech/russh) | 0.2.5 | Apache-2.0 |
 | [parking](https://github.com/smol-rs/parking) | 2.2.1 | Apache-2.0 OR MIT |
 | [parking_lot](https://github.com/Amanieu/parking_lot) | 0.12.5 | MIT OR Apache-2.0 |
 | [parking_lot_core](https://github.com/Amanieu/parking_lot) | 0.9.12 | MIT OR Apache-2.0 |
 | [password-hash](https://github.com/RustCrypto/traits/tree/master/password-hash) | 0.5.0 | MIT OR Apache-2.0 |
+| [password-hash](https://github.com/RustCrypto/traits) | 0.6.1 | MIT OR Apache-2.0 |
 | [paste](https://github.com/dtolnay/paste) | 1.0.15 | MIT OR Apache-2.0 |
 | [pastey](https://github.com/as1100k/pastey) | 0.2.3 | MIT OR Apache-2.0 |
+| [pbkdf2](https://github.com/RustCrypto/password-hashes) | 0.13.0 | MIT OR Apache-2.0 |
 | [pem-rfc7468](https://github.com/RustCrypto/formats/tree/master/pem-rfc7468) | 0.7.0 | Apache-2.0 OR MIT |
 | [pem-rfc7468](https://github.com/RustCrypto/formats) | 1.0.0 | Apache-2.0 OR MIT |
 | [percent-encoding](https://github.com/servo/rust-url) | 2.3.2 | MIT OR Apache-2.0 |
+| [phc](https://github.com/RustCrypto/formats) | 0.6.1 | Apache-2.0 OR MIT |
 | [phf](https://github.com/rust-phf/rust-phf) | 0.14.0 | MIT |
 | [phf_generator](https://github.com/rust-phf/rust-phf) | 0.14.0 | MIT |
 | [phf_macros](https://github.com/rust-phf/rust-phf) | 0.14.0 | MIT |
@@ -1080,6 +1106,7 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [pin-project-lite](https://github.com/taiki-e/pin-project-lite) | 0.2.17 | Apache-2.0 OR MIT |
 | [pkcs1](https://github.com/RustCrypto/formats/tree/master/pkcs1) | 0.7.5 | Apache-2.0 OR MIT |
 | [pkcs1](https://github.com/RustCrypto/formats) | 0.8.0-rc.4 | Apache-2.0 OR MIT |
+| [pkcs5](https://github.com/RustCrypto/formats) | 0.8.1 | Apache-2.0 OR MIT |
 | [pkcs8](https://github.com/RustCrypto/formats/tree/master/pkcs8) | 0.10.2 | Apache-2.0 OR MIT |
 | [pkcs8](https://github.com/RustCrypto/formats) | 0.11.0 | Apache-2.0 OR MIT |
 | [pkg-config](https://github.com/rust-lang/pkg-config-rs) | 0.3.34 | MIT OR Apache-2.0 |
@@ -1094,7 +1121,9 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [powerfmt](https://github.com/jhpratt/powerfmt) | 0.2.1 | MIT OR Apache-2.0 |
 | [ppv-lite86](https://github.com/cryptocorrosion/cryptocorrosion) | 0.2.21 | MIT OR Apache-2.0 |
 | [prettyplease](https://github.com/dtolnay/prettyplease) | 0.2.37 | MIT OR Apache-2.0 |
+| [primefield](https://github.com/RustCrypto/elliptic-curves) | 0.14.0 | Apache-2.0 OR MIT |
 | [primeorder](https://github.com/RustCrypto/elliptic-curves/tree/master/primeorder) | 0.13.6 | Apache-2.0 OR MIT |
+| [primeorder](https://github.com/RustCrypto/elliptic-curves) | 0.14.0 | Apache-2.0 OR MIT |
 | [proc-macro-crate](https://github.com/bkchr/proc-macro-crate) | 3.5.0 | MIT OR Apache-2.0 |
 | [proc-macro-error-attr2](https://github.com/GnomedDev/proc-macro-error-2) | 2.0.0 | MIT OR Apache-2.0 |
 | [proc-macro-error2](https://github.com/GnomedDev/proc-macro-error-2) | 2.0.1 | MIT OR Apache-2.0 |
@@ -1136,11 +1165,16 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [reseeding_rng](https://github.com/LiosK/reseeding_rng-rs) | 0.10.7 | Apache-2.0 |
 | [retry-error](https://gitlab.torproject.org/tpo/core/arti) | 0.14.1 | MIT OR Apache-2.0 |
 | [rfc6979](https://github.com/RustCrypto/signatures/tree/master/rfc6979) | 0.4.0 | Apache-2.0 OR MIT |
+| [rfc6979](https://github.com/RustCrypto/signatures) | 0.6.0 | Apache-2.0 OR MIT |
 | [ring](https://github.com/briansmith/ring) | 0.17.14 | Apache-2.0 AND ISC |
 | [rsa](https://github.com/RustCrypto/RSA) | 0.9.10 | MIT OR Apache-2.0 |
 | [rsa](https://github.com/RustCrypto/RSA) | 0.10.0-rc.18 | MIT OR Apache-2.0 |
 | rsqlite-vfs | 0.1.1 | MIT |
 | [rusqlite](https://github.com/rusqlite/rusqlite) | 0.40.2 | MIT |
+| [russh](https://github.com/warp-tech/russh) | 0.65.4 | Apache-2.0 |
+| [russh-cryptovec](https://github.com/warp-tech/russh) | 0.62.0 | Apache-2.0 |
+| [russh-sftp](https://github.com/AspectUnk/russh-sftp) | 2.4.0 | Apache-2.0 |
+| [russh-util](https://github.com/warp-tech/russh) | 0.52.0 | Apache-2.0 |
 | [rustc-hash](https://github.com/rust-lang/rustc-hash) | 2.1.3 | Apache-2.0 OR MIT |
 | [rustc_version](https://github.com/djc/rustc-version-rs) | 0.4.1 | MIT OR Apache-2.0 |
 | [rusticata-macros](https://github.com/rusticata/rusticata-macros) | 4.1.0 | MIT OR Apache-2.0 |
@@ -1152,13 +1186,16 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [ryu](https://github.com/dtolnay/ryu) | 1.0.23 | Apache-2.0 OR BSL-1.0 |
 | [safelog](https://gitlab.torproject.org/tpo/core/arti) | 0.10.1 | MIT OR Apache-2.0 |
 | [safetensors](https://github.com/huggingface/safetensors) | 0.8.0 | Apache-2.0 |
+| [salsa20](https://github.com/RustCrypto/stream-ciphers) | 0.11.0 | MIT OR Apache-2.0 |
 | [same-file](https://github.com/BurntSushi/same-file) | 1.0.6 | Unlicense OR MIT |
 | [sanitize-filename](https://github.com/kardeiz/sanitize-filename) | 0.6.0 | MIT |
 | [saturating-time](https://gitlab.torproject.org/tpo/core/arti) | 0.6.0 | MIT OR Apache-2.0 |
 | [schemars](https://github.com/GREsau/schemars) | 0.9.0 | MIT |
 | [schemars](https://github.com/GREsau/schemars) | 1.2.3 | MIT |
 | [scopeguard](https://github.com/bluss/scopeguard) | 1.2.0 | MIT OR Apache-2.0 |
+| [scrypt](https://github.com/RustCrypto/password-hashes) | 0.12.0 | MIT OR Apache-2.0 |
 | [sec1](https://github.com/RustCrypto/formats/tree/master/sec1) | 0.7.3 | Apache-2.0 OR MIT |
+| [sec1](https://github.com/RustCrypto/formats) | 0.8.1 | Apache-2.0 OR MIT |
 | [semver](https://github.com/dtolnay/semver) | 1.0.28 | MIT OR Apache-2.0 |
 | [seq-macro](https://github.com/dtolnay/seq-macro) | 0.3.6 | MIT OR Apache-2.0 |
 | [serde](https://github.com/serde-rs/serde) | 1.0.229 | MIT OR Apache-2.0 |
@@ -1198,8 +1235,11 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [spm_precompiled](https://github.com/huggingface/spm_precompiled) | 0.1.4 | Apache-2.0 |
 | [sponge-cursor](https://github.com/RustCrypto/utils) | 0.1.0 | MIT OR Apache-2.0 |
 | [sqlite-wasm-rs](https://github.com/Spxg/sqlite-wasm-rs) | 0.5.5 | MIT |
+| [ssh-cipher](https://github.com/RustCrypto/SSH) | 0.3.0 | Apache-2.0 OR MIT |
 | [ssh-cipher-fork-arti](https://github.com/RustCrypto/SSH/tree/master/ssh-cipher) | 0.2.0 | Apache-2.0 OR MIT |
+| [ssh-encoding](https://github.com/RustCrypto/SSH) | 0.3.0 | Apache-2.0 OR MIT |
 | [ssh-encoding-fork-arti](https://github.com/RustCrypto/SSH/tree/master/ssh-encoding) | 0.2.0 | Apache-2.0 OR MIT |
+| [ssh-key](https://github.com/RustCrypto/SSH) | 0.7.0-rc.12 | Apache-2.0 OR MIT |
 | [ssh-key-fork-arti](https://github.com/RustCrypto/SSH/tree/master/ssh-key) | 0.6.7 | Apache-2.0 OR MIT |
 | [stable_deref_trait](https://github.com/storyyeller/stable_deref_trait) | 1.2.1 | MIT OR Apache-2.0 |
 | [static_assertions](https://github.com/nvzqz/static-assertions-rs) | 1.1.0 | MIT OR Apache-2.0 |
@@ -1312,6 +1352,7 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [wasip2](https://github.com/bytecodealliance/wasi-rs) | 1.0.4+wasi-0.2.12 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | [wasix](https://github.com/wasix-org/wasix-abi-rust) | 0.13.2 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | [wasm-bindgen](https://github.com/wasm-bindgen/wasm-bindgen) | 0.2.129 | MIT OR Apache-2.0 |
+| [wasm-bindgen-futures](https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/futures) | 0.4.79 | MIT OR Apache-2.0 |
 | [wasm-bindgen-macro](https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/macro) | 0.2.129 | MIT OR Apache-2.0 |
 | [wasm-bindgen-macro-support](https://github.com/wasm-bindgen/wasm-bindgen/tree/main/crates/macro-support) | 0.2.129 | MIT OR Apache-2.0 |
 | [wasm-bindgen-shared](https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/shared) | 0.2.129 | MIT OR Apache-2.0 |
@@ -1359,6 +1400,7 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [winnow](https://github.com/winnow-rs/winnow) | 0.7.15 | MIT |
 | [winnow](https://github.com/winnow-rs/winnow) | 1.0.5 | MIT |
 | [wit-bindgen](https://github.com/bytecodealliance/wit-bindgen) | 0.57.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| [wnaf](https://github.com/RustCrypto/elliptic-curves) | 0.14.1 | Apache-2.0 OR MIT |
 | [writeable](https://github.com/unicode-org/icu4x) | 0.6.4 | Unicode-3.0 |
 | [wyz](https://github.com/myrrlyn/wyz) | 0.5.1 | MIT |
 | [x-wing](https://github.com/RustCrypto/KEMs/tree/master/x-wing) | 0.1.1 | Apache-2.0 OR MIT |

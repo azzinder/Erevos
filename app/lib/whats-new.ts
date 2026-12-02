@@ -29,6 +29,7 @@ export const NEXT: Changes = {
     mark("**What takes room speaks in words**: its rows no longer show file names, such as \"Other: erevos-contacts\", but what they are, such as **Contacts, chats and settings, encrypted**. See [Backups](#backup)."),
     mark("**Delete messages from the list**: hold a contact's chat or a group's down on the home screen, or in hidden chats, and tap **Delete messages**: its messages go, the contact or the group stays. A group's Details have it too. See [Getting started](#start)."),
     mark("**How visible are you? shows who sees your address**: under SPEED, ANONYMOUS and INVISIBLE, **server** and **contacts** looked the same in all three. Now an open eye marks who sees your address, and a crossed eye, with the name struck through, who does not. See [How visible are you?](#direct)."),
+    mark("**Backups to your own server over SSH (SFTP)**: on the phone, where a server for backups is added, **SSH (SFTP)** beside **WebDAV (Nextcloud)** takes any server you sign in to with SSH: its address, user name and a folder, with the password or with the phone's own key. Erevos shows the fingerprint of the server's key before the first sign-in, and the backups leave the phone encrypted, as always. See [Backups](#backup)."),
   ],
   underTheHood: [],
 };

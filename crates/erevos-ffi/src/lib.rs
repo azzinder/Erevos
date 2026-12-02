@@ -543,6 +543,42 @@ pub mod tor {
         Ok(out)
     }
 
+    /// One thing asked of a folder on a server over SSH (SFTP), for backups to the owner's own
+    /// server (crates/erevos-tor/src/sftp.rs): `head` is JSON, `{host, port, user, password, key,
+    /// pin, folder, tor, op, name, most}`, with `op` check, list, put (`body` as `name`), get or
+    /// delete. Answers the status in 2 bytes, big-endian, the length of the fingerprint of the
+    /// server's key in 1 byte and the fingerprint, then what came.
+    pub fn sftp(head: &[u8], body: &[u8]) -> Result<Vec<u8>> {
+        let head: serde_json::Value = serde_json::from_slice(head).map_err(|e| e.to_string())?;
+        let field = |name: &str| head.get(name).and_then(serde_json::Value::as_str).unwrap_or_default().to_string();
+        let number = |name: &str| head.get(name).and_then(serde_json::Value::as_u64).unwrap_or_default();
+        let server = erevos_tor::sftp::Server {
+            host: field("host"),
+            port: u16::try_from(number("port")).map_err(|_| "not a port".to_string())?,
+            user: field("user"),
+            password: field("password"),
+            key: field("key"),
+            pin: field("pin"),
+            folder: field("folder"),
+            tor: head.get("tor").and_then(serde_json::Value::as_bool).unwrap_or(false),
+        };
+        let most = usize::try_from(number("most")).unwrap_or(usize::MAX);
+        let mut answer = erevos_tor::sftp::request(&server, &field("op"), &field("name"), body, most)?;
+        let fingerprint = answer.fingerprint.as_bytes();
+        let mut out = answer.status.to_be_bytes().to_vec();
+        out.push(u8::try_from(fingerprint.len()).map_err(|_| "not a fingerprint".to_string())?);
+        out.extend_from_slice(fingerprint);
+        out.append(&mut answer.body);
+        Ok(out)
+    }
+
+    /// A new SSH key for the phone, as JSON: `{"private", "public"}` (erevos_tor::sftp::new_key).
+    /// `_of` is not read: every call here takes bytes.
+    pub fn sftp_key(_of: &[u8]) -> Result<Vec<u8>> {
+        let (private, public) = erevos_tor::sftp::new_key()?;
+        Ok(serde_json::json!({ "private": private, "public": public }).to_string().into_bytes())
+    }
+
     /// A Nostr relay's connection through Tor, for text frames: its handle.
     pub fn text_open(url: &[u8]) -> Result<Vec<u8>> {
         Ok(erevos_tor::text_open(text(url)?)?.to_be_bytes().to_vec())

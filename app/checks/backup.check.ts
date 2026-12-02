@@ -57,9 +57,12 @@ import {
   type PartReader,
   type PartSink,
 } from '../lock/backup';
+import { setSftpAsk, sftpAddress, SftpAddressError, sftpHere, sftpLabel, sftpPlace, sftpSeen } from '../lib/backup-sftp';
 import {
+  askServer,
   backupsListed,
   cloudFolder,
+  cloudLabel,
   CloudError,
   cloudParts,
   cloudServer,
@@ -1083,6 +1086,113 @@ t('sends automatic backups to a WebDAV folder under random names, keeps the newe
     await stopCloudBackup();
   }
   assert.equal(await loadCloudBackup(), null);
+});
+
+t('sends automatic backups to a folder over SSH (SFTP) as to a WebDAV one, signs in with the phone’s key and the server’s key kept, and tells a server with another key nothing', async () => {
+  const there = new Map<string, Uint8Array>();
+  const asked: { op: string; tor: boolean; pin: string; key: string }[] = [];
+  let serverKey = 'SHA256:first-key';
+  let folderThere = true;
+  setSftpAsk(async (place, sign, op, name, body, most, tor) => {
+    asked.push({ op, tor, pin: sign.pin ?? '', key: sign.key ?? '' });
+    const said = (status: number, bytes: Uint8Array = new Uint8Array(0)) => ({ status, fingerprint: serverKey, bytes });
+    assert.deepEqual(place, { host: 'backup.example', port: 2222, folder: 'backups' });
+    // Its key alone, before any sign-in; one with another key than the one kept is told nothing.
+    if (op === 'key') return said(200);
+    if (sign.pin && sign.pin !== serverKey) return said(495);
+    if (!(sign.user === 'me' && (sign.password === 'ssh-pass' || sign.key === 'PRIVATE'))) return said(401);
+    if (!folderThere) return said(404);
+    if (op === 'check') return said(200);
+    if (op === 'list') return said(200, new TextEncoder().encode(JSON.stringify([{ name: 'notes.txt', size: 12, when: 1 }, ...[...there].map(([file, bytes], i) => ({ name: file, size: bytes.length, when: 1000 * (2 + i) }))])));
+    if (op === 'put') return there.set(name, body!), said(200);
+    if (op === 'delete') return said(there.delete(name) ? 200 : 404);
+    if (op === 'get') return !there.has(name) ? said(404) : there.get(name)!.length > most ? said(413) : said(200, there.get(name));
+    return said(400);
+  });
+  try {
+    // The address its fields make: from the user's home, or from the server's root.
+    const address = sftpAddress(' Backup.Example ', '2222', 'backups/');
+    assert.equal(address, 'sftp://backup.example:2222/~/backups/');
+    assert.equal(sftpAddress('sftp://backup.example/', '', '/srv/backups'), 'sftp://backup.example:22/srv/backups/');
+    assert.deepEqual(sftpPlace('sftp://backup.example:22/srv/backups/'), { host: 'backup.example', port: 22, folder: '/srv/backups' });
+    assert.deepEqual(sftpPlace('sftp://backup.example:22/~/'), { host: 'backup.example', port: 22, folder: '' });
+    assert.deepEqual(sftpPlace('sftp://192.0.2.7:22/'), { host: '192.0.2.7', port: 22, folder: '/' });
+    assert.equal(sftpPlace('sftp://backup.example/backups/'), null);
+    for (const [host, port, folder] of [['me@backup.example', '', ''], ['backup example', '', ''], ['backup.example', '0', ''], ['backup.example', '70000', ''], ['backup.example', '', '../etc'], ['', '', '']]) {
+      assert.throws(() => sftpAddress(host, port, folder), SftpAddressError);
+    }
+    assert.equal(cloudFolder(address), address);
+    assert.throws(() => cloudFolder('sftp://backup.example/backups'), CloudError);
+    assert.equal(sftpLabel(address), 'backup.example:2222');
+    assert.equal(sftpLabel('sftp://backup.example:22/~/'), 'backup.example');
+
+    // The server's key is asked before anything is signed in, and kept from then on.
+    const pin = await sftpSeen(address, false);
+    assert.equal(pin, 'SHA256:first-key');
+    assert.deepEqual(asked, [{ op: 'key', tor: false, pin: '', key: '' }]);
+    await assert.rejects(startCloudBackup(address, 'me', 'wrong', false, { pin }), /did not take that user name with the password or with Erevos’s key/);
+    folderThere = false;
+    await assert.rejects(startCloudBackup(address, 'me', 'ssh-pass', false, { pin }), /not on the server/);
+    folderThere = true;
+    // With the phone's own key and no password.
+    let cloud = await startCloudBackup(address, 'me', '', false, { key: 'PRIVATE', pin });
+    assert.equal(cloud.pin, pin);
+    assert.equal(cloud.key, 'PRIVATE');
+    assert.equal(cloudLabel(cloud), 'backup.example:2222');
+
+    await phone();
+    const key = await backupKey('backup-pass');
+    for (let i = 1; i <= 4; i++) cloud = await sendToCloud(cloud, toServer(key), 3, i);
+    assert.equal(cloud.error, '');
+    assert.equal(cloud.last, 4);
+    // As over WebDAV: the three newest, each with its one part, under random names of one length.
+    assert.equal(there.size, 6);
+    assert.ok(cloud.names.every((name) => there.has(name)));
+    for (const name of there.keys()) assert.match(name, /^[0-9a-f]{24}$/);
+    assert.deepEqual(await loadCloudBackup(), cloud);
+    // Every request after the first carried the key kept, so a server with another is told nothing.
+    assert.ok(asked.slice(1).every((each) => each.pin === pin));
+    const newest = there.get(cloud.names[2])!;
+    assert.equal((await openBackup(newest, 'backup-pass')).unknown, 0);
+
+    // Restored from the server itself: only Erevos's names, newest first, and the one chosen whole.
+    const server = cloudServer(address, ' me ', 'ssh-pass', false, { pin });
+    const listed = await listCloud(server);
+    assert.deepEqual(
+      listed.map((file) => file.name),
+      [...cloud.names].reverse(),
+    );
+    assert.deepEqual(await fetchFromCloud(server, listed[0].name, 200 * 1024 * 1024), newest);
+    await assert.rejects(fetchFromCloud(server, listed[0].name, 10), /does not come from a server/);
+    const parts = await cloudParts(server);
+    assert.deepEqual(parts.missing([partName(cloud.parts[cloud.names[2]].seed, 0), 'f'.repeat(24)]), ['f'.repeat(24)]);
+
+    // The server has another key now: nothing goes, and the backup says why.
+    serverKey = 'SHA256:another-key';
+    const before = there.size;
+    const refused = await sendToCloud(cloud, toServer(key), 3, 5);
+    assert.match(refused.error, /key is not the one Erevos kept/);
+    assert.equal(refused.last, 4);
+    assert.equal(there.size, before);
+    serverKey = 'SHA256:first-key';
+
+    // The Collection's copies stay with WebDAV.
+    await assert.rejects(askServer(server, 'PROPFIND', ''), CloudError);
+
+    // A space that sends Everything through Tor sends nothing straight, in a build without Tor.
+    asked.length = 0;
+    setThroughTor('all');
+    const held = await sendToCloud(cloud, toServer(key), 3, 6);
+    assert.match(held.error, /Tor/);
+    assert.deepEqual(asked, []);
+  } finally {
+    setThroughTor('off');
+    setSftpAsk(null);
+    await stopCloudBackup();
+  }
+  // A build with no SFTP, as a computer's: nothing is asked, and it says so.
+  assert.equal(sftpHere(), false);
+  await assert.rejects(startCloudBackup('sftp://backup.example:22/~/', 'me', 'ssh-pass'), /from the phone only/);
 });
 
 t('a part the server misses for a moment, busy (503), slow (408) or out of reach, goes again, and only one it keeps missing ends the backup', async () => {
@@ -3392,4 +3502,24 @@ t('a backup says, once opened, when it was made, on this phone or another, how l
   // Without SMS and calls it says none.
   const plain = await backupSummary(await openBackup(await backUp(await backupKey('backup-pass')), 'backup-pass'), 'x');
   assert.deepEqual([plain.sms, plain.calls], [null, null]);
+});
+
+test('SFTP is the same by name in the app, the phone’s module and the core, and the core’s head carries what the app sends', () => {
+  const kotlin = readFileSync(new URL('../modules/erevos-core/android/src/main/java/expo/modules/erevoscore/ErevosCoreModule.kt', import.meta.url), 'utf8');
+  const android = readFileSync(new URL('../../crates/erevos-ffi/src/android.rs', import.meta.url), 'utf8');
+  const core = readFileSync(new URL('../../crates/erevos-ffi/src/lib.rs', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../lib/backup-sftp.ts', import.meta.url), 'utf8');
+  for (const name of ['sftp', 'sftpKey']) {
+    assert.ok(kotlin.includes(`AsyncFunction("${name}")`), `${name} in the module`);
+    assert.ok(new RegExp(`external fun ${name}\\(`).test(kotlin), `${name} declared native`);
+    assert.ok(new RegExp(`ErevosCoreNative_${name} =>`).test(android), `${name} in the core’s JNI`);
+  }
+  // Every field of the head the app writes is one the core reads by that name.
+  const head = /JSON\.stringify\(\{([^}]+)\}\)/.exec(app)?.[1] ?? '';
+  const fields = head.split(',').map((each) => each.trim().split(':')[0].trim());
+  assert.ok(fields.length >= 11, 'the head’s fields');
+  for (const field of fields) assert.ok(new RegExp(`"${field}"`).test(core), `the core reads ${field}`);
+  // A server whose key is not the one kept is told nothing: its key is looked at as the connection is made, before any sign-in.
+  const transport = readFileSync(new URL('../../crates/erevos-tor/src/sftp.rs', import.meta.url), 'utf8');
+  assert.ok(transport.includes('495'), 'another key is 495');
 });

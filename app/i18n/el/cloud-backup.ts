@@ -5,6 +5,54 @@
 // Τα ελληνικά του αντιγράφου σε server (lib/backup-cloud.ts, app/backup.tsx, Ρυθμίσεις →
 // Δεδομένα και συσκευές → Αντίγραφα ασφαλείας) (i18n/el/index.ts).
 export const cloudBackup: Record<string, string> = {
+  "Is this your server?":
+    "Είναι αυτός ο server σου;",
+  "Erevos reached {server}. The fingerprint of its key is:\n\n{fingerprint}\n\nIf you can, compare it with the one your server shows. Erevos keeps it, and from now on sends nothing to a server with another key.":
+    "Το Erevos έφτασε στο {server}. Το αποτύπωμα του κλειδιού του είναι:\n\n{fingerprint}\n\nΑν μπορείς, σύγκρινέ το με αυτό που δείχνει ο server σου. Το Erevos το κρατά, και από εδώ και πέρα δεν στέλνει τίποτα σε server με άλλο κλειδί.",
+  "It is mine":
+    "Είναι ο δικός μου",
+  "WebDAV (Nextcloud)":
+    "WebDAV (Nextcloud)",
+  "SSH (SFTP)":
+    "SSH (SFTP)",
+  "The name or IP address you sign in to with SSH, like example.org.":
+    "Το όνομα ή η διεύθυνση IP όπου συνδέεσαι με SSH, όπως example.org.",
+  "Port":
+    "Θύρα",
+  "Leave it empty for 22, the usual one.":
+    "Άφησέ το κενό για την 22, τη συνηθισμένη.",
+  "Folder":
+    "Φάκελος",
+  "A folder that is already on the server: backups for one in that user’s home, or a whole path like /srv/backups.":
+    "Ένας φάκελος που υπάρχει ήδη στον server: backups για έναν μέσα στον προσωπικό φάκελο αυτού του χρήστη, ή ολόκληρη διαδρομή όπως /srv/backups.",
+  "Leave it empty if the server takes only keys: then give it this phone’s key, below.":
+    "Άφησέ το κενό αν ο server δέχεται μόνο κλειδιά: τότε δώσ' του το κλειδί αυτού του κινητού, πιο κάτω.",
+  "This phone’s key: for a server that takes keys, add this line to the file .ssh/authorized_keys of that user on the server. The key itself never leaves the phone.":
+    "Το κλειδί αυτού του κινητού: για server που δέχεται κλειδιά, πρόσθεσε αυτή τη γραμμή στο αρχείο .ssh/authorized_keys αυτού του χρήστη στον server. Το ίδιο το κλειδί δεν φεύγει ποτέ από το κινητό.",
+  "Copy the line":
+    "Αντιγραφή της γραμμής",
+  "That is not a server address. It is a name like example.org, or an IP address.":
+    "Αυτό δεν είναι διεύθυνση server. Είναι ένα όνομα όπως example.org, ή μια διεύθυνση IP.",
+  "Put the user name in its own field, not in the address.":
+    "Γράψε το όνομα χρήστη στο δικό του πεδίο, όχι μέσα στη διεύθυνση.",
+  "The port is a number from 1 to 65535. SSH usually has 22.":
+    "Η θύρα είναι αριθμός από 1 έως 65535. Το SSH έχει συνήθως την 22.",
+  "That is not a folder. Type its path on the server, like backups or /srv/backups.":
+    "Αυτό δεν είναι φάκελος. Γράψε τη διαδρομή του στον server, όπως backups ή /srv/backups.",
+  "Backups over SSH go from the phone only: this Erevos has none.":
+    "Τα αντίγραφα ασφαλείας μέσω SSH φεύγουν μόνο από το κινητό: αυτό το Erevos δεν το έχει.",
+  "The server did not take that user name with the password or with Erevos’s key.":
+    "Ο server δεν δέχτηκε αυτό το όνομα χρήστη με τον κωδικό ή με το κλειδί του Erevos.",
+  "The server does not let that user read or write in that folder.":
+    "Ο server δεν αφήνει αυτόν τον χρήστη να διαβάσει ή να γράψει σε αυτόν τον φάκελο.",
+  "The server’s key is not the one Erevos kept for it, so nothing was sent. If the server was set up again, remove it here and add it again; if not, someone may be standing between you and it.":
+    "Το κλειδί του server δεν είναι αυτό που κράτησε το Erevos γι' αυτόν, οπότε δεν στάλθηκε τίποτα. Αν ο server στήθηκε ξανά, αφαίρεσέ τον εδώ και πρόσθεσέ τον πάλι· αν όχι, ίσως κάποιος στέκεται ανάμεσα σε σένα και σε αυτόν.",
+  "The server could not do it ({status}). It may have no room left.":
+    "Ο server δεν μπόρεσε να το κάνει ({status}). Ίσως δεν έχει άλλο χώρο.",
+  "The server did not show its key.":
+    "Ο server δεν έδειξε το κλειδί του.",
+  "This build of Erevos has no SFTP.":
+    "Αυτή η έκδοση του Erevos δεν έχει SFTP.",
   'Made a backup in {folder}, but it did not go to the server. {error}': 'Έγινε αντίγραφο στο {folder}, αλλά δεν πήγε στον server. {error}',
   'Made a backup in {folder} and sent it to {server}.': 'Έγινε αντίγραφο στο {folder} και στάλθηκε στο {server}.',
   'Stop sending to the server': 'Τέλος η αποστολή στον server',

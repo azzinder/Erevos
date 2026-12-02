@@ -4,6 +4,54 @@
 
 // Srpskohrvatski za rezervne kopije na serveru (lib/backup-cloud.ts, app/backup.tsx) (i18n/sh/index.ts).
 export const cloudBackup: Record<string, string> = {
+  "Is this your server?":
+    "Je li ovo vaš server?",
+  "Erevos reached {server}. The fingerprint of its key is:\n\n{fingerprint}\n\nIf you can, compare it with the one your server shows. Erevos keeps it, and from now on sends nothing to a server with another key.":
+    "Erevos je stigao do {server}. Otisak njegovog ključa je:\n\n{fingerprint}\n\nAko možete, uporedite ga s onim koji vaš server pokazuje. Erevos ga čuva i od sada ne šalje ništa serveru s drugim ključem.",
+  "It is mine":
+    "Moj je",
+  "WebDAV (Nextcloud)":
+    "WebDAV (Nextcloud)",
+  "SSH (SFTP)":
+    "SSH (SFTP)",
+  "The name or IP address you sign in to with SSH, like example.org.":
+    "Ime ili IP adresa na koju se prijavljujete putem SSH-a, kao example.org.",
+  "Port":
+    "Port",
+  "Leave it empty for 22, the usual one.":
+    "Ostavite prazno za 22, uobičajeni.",
+  "Folder":
+    "Folder",
+  "A folder that is already on the server: backups for one in that user’s home, or a whole path like /srv/backups.":
+    "Folder koji već postoji na serveru: backups za jedan u ličnom folderu tog korisnika, ili cijela putanja kao /srv/backups.",
+  "Leave it empty if the server takes only keys: then give it this phone’s key, below.":
+    "Ostavite prazno ako server prima samo ključeve: tada mu dajte ključ ovog telefona, ispod.",
+  "This phone’s key: for a server that takes keys, add this line to the file .ssh/authorized_keys of that user on the server. The key itself never leaves the phone.":
+    "Ključ ovog telefona: za server koji prima ključeve, dodajte ovaj red u datoteku .ssh/authorized_keys tog korisnika na serveru. Sam ključ nikad ne napušta telefon.",
+  "Copy the line":
+    "Kopiraj red",
+  "That is not a server address. It is a name like example.org, or an IP address.":
+    "To nije adresa servera. To je ime kao example.org, ili IP adresa.",
+  "Put the user name in its own field, not in the address.":
+    "Korisničko ime upišite u njegovo polje, ne u adresu.",
+  "The port is a number from 1 to 65535. SSH usually has 22.":
+    "Port je broj od 1 do 65535. SSH obično ima 22.",
+  "That is not a folder. Type its path on the server, like backups or /srv/backups.":
+    "To nije folder. Upišite njegovu putanju na serveru, kao backups ili /srv/backups.",
+  "Backups over SSH go from the phone only: this Erevos has none.":
+    "Rezervne kopije putem SSH-a idu samo s telefona: ovaj Erevos to nema.",
+  "The server did not take that user name with the password or with Erevos’s key.":
+    "Server nije prihvatio to korisničko ime ni s lozinkom ni s Erevosovim ključem.",
+  "The server does not let that user read or write in that folder.":
+    "Server ne dopušta tom korisniku da čita ili piše u tom folderu.",
+  "The server’s key is not the one Erevos kept for it, so nothing was sent. If the server was set up again, remove it here and add it again; if not, someone may be standing between you and it.":
+    "Ključ servera nije onaj koji je Erevos sačuvao za njega, pa ništa nije poslano. Ako je server ponovo postavljen, uklonite ga ovdje i dodajte ponovo; ako nije, možda neko stoji između vas i njega.",
+  "The server could not do it ({status}). It may have no room left.":
+    "Server to nije mogao uraditi ({status}). Možda više nema mjesta.",
+  "The server did not show its key.":
+    "Server nije pokazao svoj ključ.",
+  "This build of Erevos has no SFTP.":
+    "Ova verzija Erevosa nema SFTP.",
   'Made a backup in {folder}, but it did not go to the server. {error}': 'Rezervna kopija napravljena u {folder}, ali nije otišla na server. {error}',
   'Made a backup in {folder} and sent it to {server}.': 'Rezervna kopija napravljena u {folder} i poslana na {server}.',
   'Stop sending to the server': 'Prestani slati na server',

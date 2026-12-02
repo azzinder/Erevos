@@ -3970,6 +3970,13 @@ einem eigenen Passwort verschlüsselt, bevor es Erevos verlässt, sodass der Ort
    die automatischen Backups aus, bleibt der Server, für die Backups, die du schickst; **Nicht mehr senden** vergisst
    ihn, und die dort bleiben. Jeder Server hat einen Schalter **Über Tor**, in seiner Karte und im Formular, das einen
    hinzufügt, aus, solange du ihn nicht einschaltest (siehe **Auf einem Server** unten).
+   Auf Android hat das Formular auch **SSH (SFTP)**, für jeden Server, bei dem du dich mit SSH anmeldest, ohne dort
+   etwas zu installieren: Gib **Server**, **Port**, wenn er nicht 22 ist, **Benutzername** und **Ordner** ein, den
+   es schon geben muss, und ein **Passwort**, oder lass es leer und füge die Zeile unter **Der Schlüssel dieses
+   Telefons** in \`.ssh/authorized_keys\` dieses Benutzers auf dem Server ein. Vor der ersten Anmeldung zeigt Erevos
+   den Fingerabdruck des Serverschlüssels und fragt **Ist das dein Server?**; es behält diesen Schlüssel und sendet
+   nie etwas, weder Passwort noch Backup, an einen Server, der einen anderen zeigt. Dorthin geht, was über WebDAV
+   geht: auf dem Telefon verschlüsselte Backups unter zufälligen Namen.
 4. **Auch an Google Drive:** Auf Android können automatische Backups auch an dein Google Drive gehen, in einen Ordner
    namens Erevos, den Erevos dort anlegt, oder nur dorthin. **Mit Google anmelden** unter **Auch an Google Drive** sagt
    zuerst, was Google dann weiß, wie das **Google Drive** des ersten Starts: Die Backups gehen verschlüsselt weg und

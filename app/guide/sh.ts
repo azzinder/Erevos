@@ -3572,6 +3572,13 @@ lozinkom prije nego što napusti Erevos, pa mjesto koje je čuva ne čita ništa
    a na Androidu i koliko je to otprilike. Isključivanje automatskih kopija zadržava server, za kopije koje šaljete;
    **Prestani slati** ga zaboravlja, a one koje su tamo ostaju. Svaki server ima prekidač **Preko Tora**, na svojoj
    kartici i u obrascu koji ga dodaje, isključen dok ga ne uključite (vidi **Na serveru** niže).
+   Na Androidu obrazac ima i **SSH (SFTP)**, za svaki server na koji se prijavljujete putem SSH-a, bez instaliranja
+   ičega drugog tamo: upišite **Server**, **Port** ako nije 22, **Korisničko ime** i **Folder**, koji već mora
+   postojati, i **Lozinku**, ili je ostavite praznom i dodajte red ispod **Ključ ovog telefona** u
+   \`.ssh/authorized_keys\` tog korisnika na serveru. Prije prve prijave Erevos pokazuje otisak ključa servera i pita
+   **Je li ovo vaš server?**; čuva taj ključ i nikad ne šalje ništa, ni lozinku ni rezervnu kopiju, serveru koji
+   pokaže drugi. Tamo ide isto što ide i preko WebDAV-a: rezervne kopije šifrirane na telefonu, pod nasumičnim
+   imenima.
 4. **I na Google Drive:** na Androidu, automatske rezervne kopije mogu ići i na vaš Google Drive, u folder po imenu
    Erevos koji Erevos tamo napravi, ili samo tamo. **Prijavite se na Google**, pod **I na Google Drive**, prvo kaže što
    Google tada zna, kao **Google Drive** pri prvom pokretanju: kopije odlaze šifrirane i Google ih ne može pročitati,

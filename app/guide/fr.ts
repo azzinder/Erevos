@@ -3940,6 +3940,13 @@ est chiffrée avec un mot de passe à elle avant de quitter Erevos, si bien que 
    serveur, pour les sauvegardes que tu envoies ; **Ne plus envoyer** l’oublie, et celles qui y sont restent. Chaque
    serveur a un interrupteur **Par Tor**, dans sa carte et dans le formulaire qui en ajoute un, désactivé tant que tu
    ne l’actives pas (voir **Sur un serveur** plus bas).
+   Sur Android, le formulaire a aussi **SSH (SFTP)**, pour tout serveur où tu te connectes en SSH, sans rien
+   installer de plus là-bas : saisis **Serveur**, **Port** s’il n’est pas 22, **Nom d’utilisateur** et **Dossier**,
+   qui doit déjà exister, et un **Mot de passe**, ou laisse-le vide et ajoute la ligne sous **La clé de ce
+   téléphone** au \`.ssh/authorized_keys\` de cet utilisateur sur le serveur. Avant de se connecter la première fois,
+   Erevos montre l’empreinte de la clé du serveur et demande **Est-ce bien ton serveur ?** ; il garde cette clé et
+   n’envoie jamais rien, ni mot de passe ni sauvegarde, à un serveur qui en montre une autre. Il y va ce qui va par
+   WebDAV : des sauvegardes chiffrées sur le téléphone, sous des noms aléatoires.
 4. **Aussi vers Google Drive :** sur Android, les sauvegardes automatiques peuvent aussi aller vers ton Google Drive,
    dans un dossier nommé Erevos qu’Erevos y crée, ou seulement là. **Se connecter avec Google**, sous **Aussi vers
    Google Drive**, dit d’abord ce que Google sait alors, comme le **Google Drive** du premier démarrage : les

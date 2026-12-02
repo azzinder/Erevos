@@ -8,6 +8,7 @@ import { canTorHttp } from './core';
 import { fromHex, randomBytes, sha256Bytes, toBase64, toHex, utf8Decode, utf8Encode } from './crypto';
 import { t } from './i18n';
 import { cloudRequest } from './backup-http';
+import { isSftp, sftpAsk, sftpLabel, sftpListed, SftpNotSent, sftpPlace, sftpStatusText, type SftpOp } from './backup-sftp';
 import { HTTP_MOST, HttpTooLargeError, NoTorError, type HttpMethod } from './net-http';
 import { throughTor, torFor, waitForTor } from './relay';
 import { secureDelete, secureGet, secureSet } from './secure';
@@ -61,6 +62,10 @@ import { secureDelete, secureGet, secureSet } from './secure';
 // downloaded and opened with its password as a file is, on the phone, then its parts one at a
 // time (cloudParts). Nothing is written on the server for it.
 //
+// A folder on a server over SSH (SFTP) takes them the same way too (lib/backup-sftp.ts): its
+// address starts with sftp://, and reach asks it there what it asks a WebDAV server here; the
+// server's key kept (`pin`) and the phone's own key (`key`) stay with the settings.
+//
 // Google Drive takes automatic backups the same way (lib/google-drive.ts): sendBare sends to either
 // place, which only says how a file goes there, is deleted there, and which parts are there.
 //
@@ -68,8 +73,18 @@ import { secureDelete, secureGet, secureSet } from './secure';
 // own are, with the names of the backups sent, oldest first. Backups hold it (lock/backup.ts):
 // restored where the phone sends to the same folder, the phone's own list of what went there stays.
 
-/** A folder on a server, with the user name and password for it; `tor`: reached only through Tor (lib/net-http.ts httpFor). */
-export type CloudServer = { url: string; user: string; password: string; tor?: boolean };
+/** A folder on a server, with the user name and password for it; `tor`: reached only through Tor
+ *  (lib/net-http.ts httpFor). Over SFTP (lib/backup-sftp.ts) also the phone's own key (`key`) and
+ *  the fingerprint of the server's key kept (`pin`). */
+export type CloudServer = { url: string; user: string; password: string; tor?: boolean; key?: string; pin?: string };
+
+/** What a server over SFTP has besides: the phone's own key and the server's key kept. */
+export type SftpMore = { key?: string; pin?: string };
+
+const sftpMore = (value: SftpMore): SftpMore => ({
+  ...(typeof value.key === 'string' && value.key ? { key: value.key } : {}),
+  ...(typeof value.pin === 'string' && value.pin ? { pin: value.pin } : {}),
+});
 
 /** A backup on the server: its name, its size in bytes and when it came, milliseconds, 0 if the server does not say. */
 export type CloudFile = { name: string; size: number; when: number };
@@ -108,6 +123,8 @@ export type CloudBackup = {
   user: string;
   password: string;
   tor?: boolean;
+  key?: string;
+  pin?: string;
   names: string[];
   parts: Record<string, CloudParts>;
   held: CloudHeld[];
@@ -224,6 +241,11 @@ export class Missing extends CloudError {}
 
 /** The folder's address as Erevos uses it: https, ending in /. Throws CloudError with why not. */
 export function cloudFolder(address: string): string {
+  // A folder over SFTP, as lib/backup-sftp.ts writes its address (sftpAddress).
+  if (isSftp(address)) {
+    if (!sftpPlace(address)) throw new CloudError(t('That is not a server address. It is a name like example.org, or an IP address.'));
+    return address.trim();
+  }
   // Without what follows ? or #, which a folder's address has no use for.
   const text = address.trim().replace(/[?#].*$/, '');
   let url: URL;
@@ -275,6 +297,32 @@ async function ask(method: HttpMethod, url: string, headers: Record<string, stri
   }
 }
 
+// What a WebDAV request asks, as a folder over SFTP is asked it.
+const SFTP_OPS: Partial<Record<HttpMethod, SftpOp>> = { PROPFIND: 'check', PUT: 'put', GET: 'get', DELETE: 'delete' };
+
+// One request to `name` in the server's folder ('' for the folder itself), over WebDAV or, for a
+// folder over SFTP, as lib/backup-sftp.ts asks it: the answer, whatever its status (said says it
+// in words). Throws CloudError when nothing can go, Unreached when the server cannot be reached.
+async function reach(server: CloudServer, method: HttpMethod, name: string, { headers = {}, body, most }: { headers?: Record<string, string>; body?: Uint8Array; most?: number } = {}): Promise<CloudAnswer> {
+  if (!isSftp(server.url)) return ask(method, server.url + name, { ...authorization(server), ...headers }, body, most, server.tor === true);
+  const op = SFTP_OPS[method];
+  if (!op) throw new CloudError(t('The server answered {status}.', { status: 405 }));
+  const cap = Math.min(most ?? HTTP_MOST, HTTP_MOST);
+  try {
+    if (!server.tor && canTorHttp()) await waitForTor(torWaitMs);
+    const answer = await sftpAsk(server.url, server, op, name, body, cap);
+    if (answer.status === 413) throw new CloudError(tooLargeText(cap));
+    return { status: answer.status, bytes: answer.bytes };
+  } catch (error) {
+    if (error instanceof CloudError) throw error;
+    if (error instanceof SftpNotSent) throw new CloudError(error.message);
+    throw new Unreached(t('Could not reach the server. {error}', { error: error instanceof Error ? error.message : String(error) }));
+  }
+}
+
+// What the server's status says, in words, as its kind of server says it; null when all went well.
+const said = (server: Pick<CloudServer, 'url'>, status: number): string | null => (isSftp(server.url) ? sftpStatusText(status) : cloudStatusText(status));
+
 /**
  * One request to `name` in the server's folder ('' for the folder itself), with its user name and
  * password: the server's answer, whatever its status (cloudStatusText says it in words). Goes
@@ -283,6 +331,8 @@ async function ask(method: HttpMethod, url: string, headers: Record<string, stri
  * (lib/collection-webdav.ts) ask theirs so too.
  */
 export function askServer(server: CloudServer, method: HttpMethod, name: string, { headers = {}, body, most }: { headers?: Record<string, string>; body?: Uint8Array; most?: number } = {}): Promise<CloudAnswer> {
+  // WebDAV only: the Collection's copies do not go to a folder over SFTP.
+  if (isSftp(server.url)) return Promise.reject(new CloudError(t('The address has to start with https://, so the password and backups go encrypted.')));
   return ask(method, server.url + name, { ...authorization(server), ...headers }, body, most, server.tor === true);
 }
 
@@ -302,6 +352,7 @@ export async function loadCloudBackup(): Promise<CloudBackup | null> {
       user: value.user,
       password: value.password,
       ...(value.tor === true ? { tor: true } : {}),
+      ...sftpMore(value),
       ...sentOf(value),
     };
   } catch {
@@ -333,26 +384,14 @@ export function sentOf(value: Partial<Record<keyof BareSent, unknown>>): BareSen
 /**
  * Sends automatic backups to the folder at `address` from now on, after asking the server whether
  * the folder is there and takes the user name and password; with `tor`, only through Tor, then and
- * from now on. Throws CloudError with why not.
+ * from now on. For a folder over SFTP, `more` has the phone's own key and the server's key kept.
+ * Throws CloudError with why not.
  */
-export async function startCloudBackup(address: string, user: string, password: string, tor = false): Promise<CloudBackup> {
+export async function startCloudBackup(address: string, user: string, password: string, tor = false, more: SftpMore = {}): Promise<CloudBackup> {
   const url = cloudFolder(address);
-  const said = cloudStatusText(
-    (
-      await ask(
-        'PROPFIND',
-        url,
-        {
-          ...authorization({ user, password }),
-          Depth: '0',
-        },
-        undefined,
-        undefined,
-        tor,
-      )
-    ).status,
-  );
-  if (said) throw new CloudError(said);
+  const server: CloudServer = { url, user, password, ...(tor ? { tor: true } : {}), ...sftpMore(more) };
+  const why = said(server, (await reach(server, 'PROPFIND', '', { headers: { Depth: '0' } })).status);
+  if (why) throw new CloudError(why);
   const before = await loadCloudBackup();
   // The same folder keeps the names of what went there, so the oldest still go.
   const same = before?.url === url;
@@ -361,6 +400,7 @@ export async function startCloudBackup(address: string, user: string, password: 
     user,
     password,
     ...(tor ? { tor: true } : {}),
+    ...sftpMore(more),
     names: same ? before.names : [],
     parts: same ? before.parts : {},
     held: same ? before.held : [],
@@ -430,9 +470,10 @@ export async function tryAgain(send: () => Promise<{ said: string | null; again:
 function put(cloud: CloudBackup, name: string, bytes: Uint8Array): Promise<void> {
   return tryAgain(async () => {
     try {
-      const { status } = await ask('PUT', cloud.url + name, { ...authorization(cloud), 'Content-Type': 'application/octet-stream' }, bytes, undefined, cloud.tor === true);
+      const { status } = await reach(cloud, 'PUT', name, { headers: { 'Content-Type': 'application/octet-stream' }, body: bytes });
       if (status === 423) throw new Locked(cloudStatusText(status) ?? '');
-      return { said: cloudStatusText(status), again: passing(status) };
+      // Over SFTP a server that failed may take it when asked again, as one busy or short of time; not one that refuses.
+      return { said: said(cloud, status), again: isSftp(cloud.url) ? status >= 500 : passing(status) };
     } catch (error) {
       if (!(error instanceof Unreached)) throw error;
       return { said: error.message, again: true };
@@ -442,11 +483,11 @@ function put(cloud: CloudBackup, name: string, bytes: Uint8Array): Promise<void>
 
 // Deletes `name` on the server: whether it is gone now, as one already gone is.
 async function gone(cloud: CloudBackup, name: string): Promise<boolean> {
-  const status = await ask('DELETE', cloud.url + name, authorization(cloud), undefined, undefined, cloud.tor === true).then(
+  const status = await reach(cloud, 'DELETE', name).then(
     (answer) => answer.status,
     () => 0,
   );
-  return status === 404 || !cloudStatusText(status);
+  return status === 404 || !said(cloud, status);
 }
 
 /** What a place that takes bare backups keeps of what went there: CloudBackup's, and Google
@@ -479,7 +520,7 @@ function davPlace(cloud: CloudBackup): BarePlace {
   return {
     put: (name, bytes) => put(cloud, name, bytes),
     gone: (name) => gone(cloud, name),
-    parts: async () => new Map(listed(await listing(cloud), (file) => PART_NAME.test(file)).map((file) => [file.name, file.size])),
+    parts: async () => new Map((await filesIn(cloud, (file) => PART_NAME.test(file))).map((file) => [file.name, file.size])),
   };
 }
 
@@ -681,6 +722,7 @@ export async function sendBare<S extends BareSent>(
 
 /** The server's name, as the screen shows it: cloud.example.org. */
 export function cloudLabel(cloud: Pick<CloudBackup, 'url'>): string {
+  if (isSftp(cloud.url)) return sftpLabel(cloud.url);
   try {
     return new URL(cloud.url).host;
   } catch {
@@ -689,8 +731,8 @@ export function cloudLabel(cloud: Pick<CloudBackup, 'url'>): string {
 }
 
 /** A folder on a server as the owner typed it, to restore from; with `tor`, reached only through Tor. Throws CloudError when the address is not one. */
-export function cloudServer(address: string, user: string, password: string, tor = false): CloudServer {
-  return { url: cloudFolder(address), user: user.trim(), password, ...(tor ? { tor: true } : {}) };
+export function cloudServer(address: string, user: string, password: string, tor = false, more: SftpMore = {}): CloudServer {
+  return { url: cloudFolder(address), user: user.trim(), password, ...(tor ? { tor: true } : {}), ...sftpMore(more) };
 }
 
 // What WebDAV is asked of each file in the folder.
@@ -699,12 +741,30 @@ const LISTING =
 
 /** The backups in the server's folder, newest first, without their parts. Throws CloudError with why not. */
 export async function listCloud(server: CloudServer): Promise<CloudFile[]> {
-  return backupsListed(await listing(server));
+  return backupsAmong(await filesIn(server, isBackupName));
 }
 
 /** The files in the server's folder whose names are of `kind`, newest first, with their sizes. Throws CloudError with why not. */
 export async function listFolder(server: CloudServer, kind: (name: string) => boolean): Promise<CloudFile[]> {
-  return listed(await listing(server), kind);
+  return filesIn(server, kind);
+}
+
+// The files in the server's folder whose names are of `kind`, newest first: from WebDAV's listing,
+// or a folder over SFTP's own. Throws CloudError with why not.
+async function filesIn(server: CloudServer, kind: (name: string) => boolean): Promise<CloudFile[]> {
+  if (!isSftp(server.url)) return listed(await listing(server), kind);
+  // Whether the folder is there first: a listing of one that is not says so less plainly.
+  const there = await reach(server, 'PROPFIND', '');
+  const why = said(server, there.status);
+  if (why) throw there.status === 404 ? new Missing(why) : new CloudError(why);
+  const answer = await sftpAsk(server.url, server, 'list').catch((error: unknown) => {
+    throw new Unreached(t('Could not reach the server. {error}', { error: error instanceof Error ? error.message : String(error) }));
+  });
+  const not = sftpStatusText(answer.status);
+  if (not) throw new CloudError(not);
+  return sftpListed(answer.bytes)
+    .filter((file) => kind(file.name))
+    .sort((a, b) => b.when - a.when);
 }
 
 // The folder's WebDAV listing. Throws CloudError with why not.
@@ -728,15 +788,15 @@ async function listing(server: CloudServer): Promise<string> {
  * at most CLOUD_RESTORE_MOST bytes. Throws CloudError with why not.
  */
 export async function cloudParts(server: CloudServer): Promise<{ missing(names: string[]): string[]; read: PartReader }> {
-  const there = new Set(listed(await listing(server), (name) => PART_NAME.test(name)).map((file) => file.name));
+  const there = new Set((await filesIn(server, (name) => PART_NAME.test(name))).map((file) => file.name));
   return {
     missing: (names) => names.filter((name) => !there.has(name)),
     read: async (name) => {
       if (!PART_NAME.test(name) || !there.has(name)) return null;
-      const answer = await ask('GET', server.url + name, authorization(server), undefined, CLOUD_RESTORE_MOST, server.tor === true);
+      const answer = await reach(server, 'GET', name, { most: CLOUD_RESTORE_MOST });
       if (answer.status === 404) return null;
-      const said = cloudStatusText(answer.status);
-      if (said) throw new CloudError(said);
+      const why = said(server, answer.status);
+      if (why) throw new CloudError(why);
       return answer.bytes;
     },
   };
@@ -748,15 +808,15 @@ export async function cloudParts(server: CloudServer): Promise<{ missing(names: 
  * backup there is whole (lib/backup-check.ts). Throws CloudError with why not.
  */
 export async function cloudFiles(server: CloudServer): Promise<{ sizes: Map<string, number>; read: PartReader }> {
-  const sizes = new Map(listed(await listing(server), isBackupName).map((file) => [file.name, file.size || -1]));
+  const sizes = new Map((await filesIn(server, isBackupName)).map((file) => [file.name, file.size || -1]));
   return {
     sizes,
     read: async (name) => {
       if (!sizes.has(name)) return null;
-      const answer = await ask('GET', server.url + name, authorization(server), undefined, CLOUD_RESTORE_MOST, server.tor === true);
+      const answer = await reach(server, 'GET', name, { most: CLOUD_RESTORE_MOST });
       if (answer.status === 404) return null;
-      const said = cloudStatusText(answer.status);
-      if (said) throw new CloudError(said);
+      const why = said(server, answer.status);
+      if (why) throw new CloudError(why);
       return answer.bytes;
     },
   };
@@ -806,9 +866,9 @@ function listed(xml: string, kind: (name: string) => boolean): CloudFile[] {
 export async function fetchFromCloud(server: CloudServer, name: string, most: number = CLOUD_RESTORE_MOST): Promise<Uint8Array> {
   if (!isBackupName(name)) throw new CloudError(t('That file is not an Erevos backup.'));
   const cap = Math.min(most, CLOUD_RESTORE_MOST);
-  const answer = await ask('GET', server.url + name, authorization(server), undefined, cap, server.tor === true);
-  const said = cloudStatusText(answer.status);
-  if (said) throw new CloudError(said);
+  const answer = await reach(server, 'GET', name, { most: cap });
+  const why = said(server, answer.status);
+  if (why) throw new CloudError(why);
   if (answer.bytes.length > cap) throw new CloudError(tooLargeText(cap));
   return answer.bytes;
 }
