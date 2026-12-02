@@ -5,6 +5,18 @@
 // The Greek of the Collection (lock/collection-data.ts, app/collection.tsx and the screens that
 // send to it) (i18n/el/index.ts).
 export const collectionText: Record<string, string> = {
+  "In the Collection. The original stays in the gallery: it was not allowed in Android’s window.": "Στη Συλλογή. Η αρχική μένει στη γκαλερί: δεν επιτράπηκε στο παράθυρο του Android.",
+  "In the Collection. The original stays: Android before 11 does not let Erevos delete it.": "Στη Συλλογή. Η αρχική μένει: το Android πριν το 11 δεν αφήνει το Erevos να τη σβήσει.",
+  "Google Photos may still show the copy it backed up to your Google account: delete it there too if you want it gone.": "Το Google Photos μπορεί να δείχνει ακόμα το αντίγραφο που κράτησε στον λογαριασμό Google σου: σβήσ’ το κι εκεί αν θέλεις να φύγει.",
+  "Album": "Άλμπουμ",
+  "This album is empty.": "Αυτό το άλμπουμ είναι άδειο.",
+  "No albums on the Immich server yet.": "Δεν υπάρχουν ακόμα άλμπουμ στον server του Immich.",
+  "This folder is empty.": "Αυτός ο φάκελος είναι άδειος.",
+  "No folders on the Immich server yet.": "Δεν υπάρχουν ακόμα φάκελοι στον server του Immich.",
+  "Albums": "Άλμπουμ",
+  "Folders": "Φάκελοι",
+  "The API key may not read albums. In Immich, give it all permissions, or add album.read.": "Το κλειδί API δεν επιτρέπεται να διαβάζει άλμπουμ. Στο Immich, δώσε του όλα τα δικαιώματα, ή πρόσθεσε το album.read.",
+  "The API key may not read folders. In Immich, give it all permissions, or add folder.read.": "Το κλειδί API δεν επιτρέπεται να διαβάζει φακέλους. Στο Immich, δώσε του όλα τα δικαιώματα, ή πρόσθεσε το folder.read.",
   "Save to the Collection": "Αποθήκευση στη Συλλογή",
   "Tap what to send, then Send": "Πάτα ό,τι θα στείλεις, μετά Αποστολή",
   "Saved to the Collection.": "Αποθηκεύτηκε στη Συλλογή.",

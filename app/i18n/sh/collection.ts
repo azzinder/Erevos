@@ -5,6 +5,18 @@
 // The Serbo-Croatian of the Collection (lock/collection-data.ts, app/collection.tsx and the screens that
 // send to it) (i18n/sh/index.ts).
 export const collectionText: Record<string, string> = {
+  "In the Collection. The original stays in the gallery: it was not allowed in Android’s window.": "U Zbirci. Original ostaje u galeriji: nije dopušteno u prozoru Androida.",
+  "In the Collection. The original stays: Android before 11 does not let Erevos delete it.": "U Zbirci. Original ostaje: Android prije 11 ne dopušta Erevosu da ga izbriše.",
+  "Google Photos may still show the copy it backed up to your Google account: delete it there too if you want it gone.": "Google Fotografije možda i dalje pokazuju kopiju sačuvanu na vašem Google računu: izbrišite je i tamo ako želite da nestane.",
+  "Album": "Album",
+  "This album is empty.": "Ovaj album je prazan.",
+  "No albums on the Immich server yet.": "Na Immich serveru još nema albuma.",
+  "This folder is empty.": "Ovaj folder je prazan.",
+  "No folders on the Immich server yet.": "Na Immich serveru još nema foldera.",
+  "Albums": "Albumi",
+  "Folders": "Folderi",
+  "The API key may not read albums. In Immich, give it all permissions, or add album.read.": "API ključ ne smije čitati albume. U Immichu mu dajte sve dozvole ili dodajte album.read.",
+  "The API key may not read folders. In Immich, give it all permissions, or add folder.read.": "API ključ ne smije čitati foldere. U Immichu mu dajte sve dozvole ili dodajte folder.read.",
   "Save to the Collection": "Spremi u Zbirku",
   "Tap what to send, then Send": "Dodirnite ono što šaljete, pa Pošalji",
   "Saved to the Collection.": "Spremljeno u Zbirku.",

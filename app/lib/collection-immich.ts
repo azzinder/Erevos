@@ -12,7 +12,7 @@ import { playVideoLink, sealedRef, type LiveOptions } from './collection-play';
 import { logoType } from './collection-tv';
 import { randomBytes, toHex, utf8Decode, utf8Encode } from './crypto';
 import { t } from './i18n';
-import { assetsOf, checkedImmichAddress, checkedImmichKey, fieldsOf, IMMICH_ID, IMMICH_PAGE, immichTrouble, ImmichTooLargeError, IN_MEMORY_MOST, multipart, sentOf, STREAMED_MOST, TOR_MOST, type ImmichAsset, type Sent } from './immich-api';
+import { albumsOf, assetsOf, checkedImmichAddress, checkedImmichKey, fieldsOf, folderAssetsOf, foldersOf, IMMICH_ID, IMMICH_PAGE, immichListTrouble, immichTrouble, ImmichTooLargeError, IN_MEMORY_MOST, multipart, sentOf, STREAMED_MOST, TOR_MOST, type ImmichAlbum, type ImmichAsset, type Sent } from './immich-api';
 import { onNetworkChange } from './network-change';
 import { throughTorNow, type HttpAnswer, type HttpMethod } from './net-http';
 import { throughTor } from './relay';
@@ -50,6 +50,8 @@ const THUMB_MOST = 4 * 1024 * 1024;
 const PREVIEW_MOST = 32 * 1024 * 1024;
 /** The most bytes of an answer that is not a picture. */
 const ANSWER_MOST = 4 * 1024 * 1024;
+// The most bytes of a list of albums, of folders, or of a folder's photos and videos, which the server gives whole.
+const LIST_MOST = 32 * 1024 * 1024;
 
 /** How Erevos tells Immich who asks: the API key, and only to the server's own address. */
 const asked = (immich: Pick<CollectionImmich, 'key'>, more: Record<string, string> = {}): Record<string, string> => ({ 'x-api-key': immich.key, Accept: 'application/json', ...more });
@@ -98,11 +100,38 @@ export async function connectImmich(place: CollectionPlace, address: string, key
 }
 
 /** A page of the newest photos and videos on the server (`page` from 1), as the Collection shows them: throws why not, in words. */
-export async function immichPage(immich: Pick<CollectionImmich, 'url' | 'key'>, tor: boolean, page: number): Promise<{ assets: ImmichAsset[]; next: number | null }> {
-  const answer = await ask(immich, tor, 'POST', 'search/metadata', { page, size: IMMICH_PAGE, order: 'desc', visibility: 'timeline', withDeleted: false });
-  const trouble = immichTrouble(answer.status);
+export async function immichPage(immich: Pick<CollectionImmich, 'url' | 'key'>, tor: boolean, page: number, album?: string): Promise<{ assets: ImmichAsset[]; next: number | null }> {
+  // An album's own, whether or not they show in the server's timeline; else the timeline's.
+  if (album !== undefined && !IMMICH_ID.test(album)) return { assets: [], next: null };
+  const which = album === undefined ? { visibility: 'timeline' } : { albumIds: [album] };
+  const answer = await ask(immich, tor, 'POST', 'search/metadata', { page, size: IMMICH_PAGE, order: 'desc', ...which, withDeleted: false });
+  const trouble = album === undefined ? immichTrouble(answer.status) : immichListTrouble(answer.status, 'albums');
   if (trouble) throw new Error(trouble);
   return assetsOf(jsonOf(answer.bytes));
+}
+
+/** The albums on the server, the owner's and those shared with them, by name: throws why not, in words. */
+export async function immichAlbums(immich: Pick<CollectionImmich, 'url' | 'key'>, tor: boolean): Promise<ImmichAlbum[]> {
+  const answer = await ask(immich, tor, 'GET', 'albums', undefined, LIST_MOST);
+  const trouble = immichListTrouble(answer.status, 'albums');
+  if (trouble) throw new Error(trouble);
+  return albumsOf(jsonOf(answer.bytes));
+}
+
+/** The folders the server's photos and videos lie in, as it writes them (lib/immich-api.ts insideFolder walks them): throws why not, in words. */
+export async function immichFolders(immich: Pick<CollectionImmich, 'url' | 'key'>, tor: boolean): Promise<string[]> {
+  const answer = await ask(immich, tor, 'GET', 'view/folder/unique-paths', undefined, LIST_MOST);
+  const trouble = immichListTrouble(answer.status, 'folders');
+  if (trouble) throw new Error(trouble);
+  return foldersOf(jsonOf(answer.bytes));
+}
+
+/** The photos and videos right in the folder `path` (one of immichFolders), the newest first: throws why not, in words. */
+export async function immichFolder(immich: Pick<CollectionImmich, 'url' | 'key'>, tor: boolean, path: string): Promise<ImmichAsset[]> {
+  const answer = await ask(immich, tor, 'GET', `view/folder?path=${encodeURIComponent(path)}`, undefined, LIST_MOST);
+  const trouble = immichListTrouble(answer.status, 'folders');
+  if (trouble) throw new Error(trouble);
+  return folderAssetsOf(jsonOf(answer.bytes));
 }
 
 /** A photo's or video's small picture (`thumbnail`) or a photo as shown whole (`preview`), and its type: null when the server has none. */

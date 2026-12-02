@@ -30,6 +30,8 @@ export const NEXT: Changes = {
     mark("**Delete messages from the list**: hold a contact's chat or a group's down on the home screen, or in hidden chats, and tap **Delete messages**: its messages go, the contact or the group stays. A group's Details have it too. See [Getting started](#start)."),
     mark("**How visible are you? shows who sees your address**: under SPEED, ANONYMOUS and INVISIBLE, **server** and **contacts** looked the same in all three. Now an open eye marks who sees your address, and a crossed eye, with the name struck through, who does not. See [How visible are you?](#direct)."),
     mark("**Backups to your own server over SSH (SFTP)**: on the phone, where a server for backups is added, **SSH (SFTP)** beside **WebDAV (Nextcloud)** takes any server you sign in to with SSH: its address, user name and a folder, with the password or with the phone's own key. Erevos shows the fingerprint of the server's key before the first sign-in, and the backups leave the phone encrypted, as always. See [Backups](#backup)."),
+    mark("**Immich's albums and folders**: the Collection's **Immich** tab now offers **Everything**, **Albums** and **Folders**: your albums on the server, those shared with you among them, or the folders its files lie in, as in Immich itself. The API key needs album.read and folder.read for it. See [Collection](#collection)."),
+    mark("**The gallery's originals: what became of them**: with **Delete the original from the gallery after importing** on, the Collection now says each time whether the originals were deleted or why they stay, and that Google Photos may still show its backed-up copy. See [Collection](#collection)."),
   ],
   underTheHood: [],
 };

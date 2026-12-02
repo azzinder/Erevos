@@ -16,12 +16,17 @@ import { test } from 'node:test';
 
 import { randomBytes, toHex, utf8Decode } from '../lib/crypto';
 import {
+  albumsOf,
   assetsOf,
   checkedImmichAddress,
   checkedImmichKey,
   durationOf,
   fieldsOf,
+  folderAssetsOf,
+  foldersOf,
   immichAddress,
+  immichListTrouble,
+  insideFolder,
   ImmichTooLargeError,
   immichTrouble,
   IN_MEMORY_MOST,
@@ -315,4 +320,68 @@ test("Immich's videos play with the API key on what is asked of its server only"
   assert.match(playing, /return link\.scheme == "https" && at\.scheme == "https" && !link\.host\.isNullOrEmpty\(\) && link\.host\.equals\(at\.host, ignoreCase = true\) && port\(link\) == port\(at\)/);
   // The key goes as a header, never in a link a log could keep.
   assert.doesNotMatch(read('lib/collection-immich.ts'), /[?&](?:apiKey|key)=/);
+});
+
+test("the server's albums and folders are listed as Immich writes them, and a folder is walked a step at a time", () => {
+  const A = '11111111-1111-4111-8111-111111111111';
+  const B = '22222222-2222-4222-8222-222222222222';
+  const C = '33333333-3333-4333-8333-333333333333';
+  // Albums by name, each once, with how many they hold and the picture that stands for them; anything else is left out.
+  assert.deepEqual(
+    albumsOf([
+      { id: B, albumName: 'Summer\u0000 2026 ', assetCount: 12, albumThumbnailAssetId: C.toUpperCase() },
+      { id: A, albumName: 'Family', assetCount: -3, albumThumbnailAssetId: 'x' },
+      { id: A, albumName: 'Again' },
+      { id: 'not-an-id', albumName: 'x' },
+      null,
+      'x',
+    ]),
+    [
+      { id: A, name: 'Family', count: 0, cover: null },
+      { id: B, name: 'Summer 2026', count: 12, cover: C },
+    ],
+  );
+  for (const json of [null, 'x', {}, { albums: [] }]) assert.deepEqual(albumsOf(json), []);
+
+  // Folders as the server writes them; nothing that steps back, holds a control character or is empty.
+  const paths = foldersOf(['/photos/2026/summer', '/photos/2026', '/photos/2025/', 'upload/phone', '/photos/2026', '/a/../b', '', '/', 7, null, '/x\u0001y']);
+  assert.deepEqual(paths, ['/photos/2026/summer', '/photos/2026', '/photos/2025/', 'upload/phone']);
+  for (const json of [null, 'x', {}]) assert.deepEqual(foldersOf(json), []);
+  // At the top: the first part of each. A step in: what lies right under, and the server's own path where files lie right in it.
+  assert.deepEqual(insideFolder(paths, []), { folders: ['photos', 'upload'], own: null });
+  assert.deepEqual(insideFolder(paths, ['photos']), { folders: ['2025', '2026'], own: null });
+  assert.deepEqual(insideFolder(paths, ['photos', '2026']), { folders: ['summer'], own: '/photos/2026' });
+  assert.deepEqual(insideFolder(paths, ['photos', '2025']), { folders: [], own: '/photos/2025/' });
+  assert.deepEqual(insideFolder(paths, ['upload', 'phone']), { folders: [], own: 'upload/phone' });
+  assert.deepEqual(insideFolder(paths, ['photo']), { folders: [], own: null });
+
+  // A folder's photos and videos, the newest first, each once.
+  const listed = folderAssetsOf([
+    { id: A, type: 'IMAGE', originalFileName: 'old.jpg', fileCreatedAt: '2026-01-01T10:00:00.000Z' },
+    { id: B, type: 'VIDEO', originalFileName: 'new.mp4', fileCreatedAt: '2026-06-01T10:00:00.000Z', duration: '0:00:05.000000' },
+    { id: A, type: 'IMAGE', originalFileName: 'twice.jpg' },
+    { id: C, type: 'AUDIO' },
+  ]);
+  assert.deepEqual(listed.map((a) => a.name), ['new.mp4', 'old.jpg']);
+  assert.deepEqual(folderAssetsOf({ assets: [] }), []);
+
+  // A key that may not read them says which permission to add; anything else as before.
+  assert.match(immichListTrouble(403, 'albums') ?? '', /album\.read/);
+  assert.match(immichListTrouble(403, 'folders') ?? '', /folder\.read/);
+  assert.equal(immichListTrouble(200, 'albums'), null);
+  assert.equal(immichListTrouble(401, 'folders'), immichTrouble(401));
+
+  // What is asked of the server: its albums, an album's own by its id, its folders, and one folder by the path the server gave.
+  const lib = read('lib/collection-immich.ts');
+  assert.ok(lib.includes("ask(immich, tor, 'GET', 'albums', undefined, LIST_MOST)"));
+  assert.ok(lib.includes("album === undefined ? { visibility: 'timeline' } : { albumIds: [album] }"));
+  assert.ok(lib.includes('if (album !== undefined && !IMMICH_ID.test(album)) return'));
+  assert.ok(lib.includes("'view/folder/unique-paths'") && lib.includes('`view/folder?path=${encodeURIComponent(path)}`'));
+  // Nothing on the server is changed from the tab: it only reads, and search is the one thing it posts.
+  const asks = [...lib.matchAll(/\bask\((?:immich|\{ url, key \}), tor, '([A-Z]+)', (['`][^'`]+)/g)].map((m) => `${m[1]} ${m[2].slice(1)}`);
+  assert.equal(asks.length, 5, asks.join(', '));
+  assert.deepEqual(asks.filter((one) => !one.startsWith('GET ')), ['POST search/metadata', 'POST search/metadata']);
+  // The tab offers the three, steps back out of an album or a folder, and holds nothing but small pictures.
+  const tab = read('components/collection-immich.tsx');
+  for (const word of ["t('Everything')", "t('Albums')", "t('Folders')", "BackHandler.addEventListener('hardwareBackPress'"]) assert.ok(tab.includes(word), word);
 });

@@ -210,10 +210,17 @@ async function deleteOriginals(added: CollectionItem[], uris: string[], told?: (
   if (!CAN_DELETE_ORIGINALS) return;
   const theirs = uris.filter((_, i) => isGalleryType(added[i].file.mime));
   if (theirs.length === 0) return;
-  const outcome = await collectionNative?.deleteFromGallery(theirs).catch(() => 'failed' as const);
+  // Android's window is another app's on top: the time away for it closes nothing, as for a picker.
+  const outcome = await whilePicking(() => collectionNative?.deleteFromGallery(theirs) ?? Promise.resolve(undefined)).catch(() => 'failed' as const);
+  // Whatever became of the originals is said each time, so one that stays is never a surprise.
   if (outcome === 'none') told?.(t('In the Collection. The original stays: Android did not say which photo of the gallery it is. Pick it from Images or the phone’s storage, not from Recent.'));
-  else if (outcome === 'failed') told?.(t('In the Collection. Android could not delete the original.'));
-  else if (outcome === 'deleted' && theirs.length > 1) told?.(plural(theirs.length, '{n} file is in the Collection, and its original is deleted from the gallery.', '{n} files are in the Collection, and their originals are deleted from the gallery.'));
+  else if (outcome === 'failed' || outcome === undefined) told?.(t('In the Collection. Android could not delete the original.'));
+  else if (outcome === 'kept') told?.(t('In the Collection. The original stays in the gallery: it was not allowed in Android’s window.'));
+  else if (outcome === 'unavailable') told?.(t('In the Collection. The original stays: Android before 11 does not let Erevos delete it.'));
+  else
+    told?.(
+      `${plural(theirs.length, '{n} file is in the Collection, and its original is deleted from the gallery.', '{n} files are in the Collection, and their originals are deleted from the gallery.')} ${t('Google Photos may still show the copy it backed up to your Google account: delete it there too if you want it gone.')}`,
+    );
 }
 
 // A picked file's clean name, and its type: the one the phone said, else the one its name says.

@@ -5,6 +5,18 @@
 // The Italian of the Collection (lock/collection-data.ts, app/collection.tsx and the screens that
 // send to it) (i18n/it/index.ts).
 export const collectionText: Record<string, string> = {
+  "In the Collection. The original stays in the gallery: it was not allowed in Android’s window.": "Nella Raccolta. L’originale resta nella galleria: non è stato consentito nella finestra di Android.",
+  "In the Collection. The original stays: Android before 11 does not let Erevos delete it.": "Nella Raccolta. L’originale resta: Android prima dell’11 non lascia che Erevos lo elimini.",
+  "Google Photos may still show the copy it backed up to your Google account: delete it there too if you want it gone.": "Google Foto potrebbe mostrare ancora la copia salvata nel tuo account Google: eliminala anche lì se vuoi che sparisca.",
+  "Album": "Album",
+  "This album is empty.": "Questo album è vuoto.",
+  "No albums on the Immich server yet.": "Non ci sono ancora album sul server Immich.",
+  "This folder is empty.": "Questa cartella è vuota.",
+  "No folders on the Immich server yet.": "Non ci sono ancora cartelle sul server Immich.",
+  "Albums": "Album",
+  "Folders": "Cartelle",
+  "The API key may not read albums. In Immich, give it all permissions, or add album.read.": "La chiave API non può leggere gli album. In Immich, dalle tutti i permessi, oppure aggiungi album.read.",
+  "The API key may not read folders. In Immich, give it all permissions, or add folder.read.": "La chiave API non può leggere le cartelle. In Immich, dalle tutti i permessi, oppure aggiungi folder.read.",
   "Save to the Collection": "Salva nella Raccolta",
   "Tap what to send, then Send": "Tocca ciò che vuoi inviare, poi Invia",
   "Saved to the Collection.": "Salvato nella Raccolta.",

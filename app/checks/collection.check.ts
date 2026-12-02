@@ -244,3 +244,13 @@ t('a catalogue naming chunks that are gone says so', async () => {
   assert.equal(await itemThere(item), false);
   assert.equal(await openItem(item), null);
 });
+
+test('with the originals to be deleted from the gallery, the Collection says each time what became of them, and Android\'s window is no time away', () => {
+  const lib = readFileSync(new URL('../lib/collection-import.ts', import.meta.url), 'utf8');
+  const body = lib.slice(lib.indexOf('async function deleteOriginals('), lib.indexOf('// A picked file\'s clean name'));
+  assert.ok(body.includes('whilePicking(() => collectionNative?.deleteFromGallery(theirs)'), 'the window is picking');
+  for (const outcome of ["'none'", "'failed'", "'kept'", "'unavailable'"]) assert.ok(body.includes(`outcome === ${outcome}`), outcome);
+  // Deleted, one or many: said, with Google Photos' copy.
+  assert.ok(!body.includes('theirs.length > 1'), 'one deleted is said too');
+  assert.ok(body.includes("t('Google Photos may still show the copy it backed up to your Google account: delete it there too if you want it gone.')"));
+});

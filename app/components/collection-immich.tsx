@@ -3,24 +3,26 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
-import { FlatList, Image, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { BackHandler, FlatList, Image, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { immichPage, immichPicture, playImmichVideo } from '../lib/collection-immich';
+import { immichAlbums, immichFolder, immichFolders, immichPage, immichPicture, playImmichVideo } from '../lib/collection-immich';
 import { memoryUri, onCollectionMemoryDropped, releaseMemoryUri } from '../lib/collection-memory';
 import { playTime } from '../lib/collection-play';
 import { locale, t } from '../lib/i18n';
-import type { ImmichAsset } from '../lib/immich-api';
+import { insideFolder, type ImmichAlbum, type ImmichAsset } from '../lib/immich-api';
 import type { CollectionImmich } from '../lock/collection-data';
 import { space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
 import { VideoScreen } from './collection-player';
-import { BackIcon, PhotoIcon, VideoIcon } from './icons';
-import { Button, Text } from './ui';
+import { BackIcon, FolderIcon, PhotoIcon, VideoIcon } from './icons';
+import { Button, Chip, Text } from './ui';
 
 // The Collection's Immich tab (Collection settings, Show Immich in the Collection;
 // lib/collection-immich.ts): the photos and videos on the owner's Immich server, newest first, a
-// page at a time as the grid scrolls, each small picture fetched as it shows. A tap shows a photo
+// page at a time as the grid scrolls, each small picture fetched as it shows. Albums shows the
+// server's albums, the owner's and those shared with them, and one's photos and videos; Folders
+// walks the folders the server's files lie in, as Immich's own Folders does. A tap shows a photo
 // whole, as Immich made it to be shown (its preview), or plays a video from the server
 // (VideoScreen), the API key going only to the server. All of it is held in memory only, never
 // written on this phone, and goes as the Collection closes, the space locks or the panic button is
@@ -89,6 +91,14 @@ function pictureOf(immich: Pick<CollectionImmich, 'url' | 'key'>, tor: boolean, 
 
 const dayOf = (ms: number) => (ms > 0 ? new Date(ms).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
+/** What the Immich tab shows: everything newest first, the server's albums, or the folders its files lie in. */
+type View3 = 'all' | 'albums' | 'folders';
+
+// One square of the grid: a photo or video, an album, or a folder.
+type Cell = { kind: 'asset'; asset: ImmichAsset } | { kind: 'album'; album: ImmichAlbum } | { kind: 'folder'; name: string };
+
+const keyOf = (cell: Cell) => (cell.kind === 'asset' ? cell.asset.id : cell.kind === 'album' ? `album:${cell.album.id}` : `folder:${cell.name}`);
+
 export function ImmichList({
   header,
   immich,
@@ -108,6 +118,13 @@ export function ImmichList({
   bottom: number;
 }) {
   const colors = useColors();
+  const [view, setView] = useState<View3>('all');
+  // The album open, and the folder open as its parts ([] at the top).
+  const [album, setAlbum] = useState<ImmichAlbum | null>(null);
+  const [path, setPath] = useState<string[]>([]);
+  const [albums, setAlbums] = useState<ImmichAlbum[]>([]);
+  // The server's folders as it writes them: null until asked.
+  const [folders, setFolders] = useState<string[] | null>(null);
   const [assets, setAssets] = useState<ImmichAsset[]>([]);
   // The next page to fetch (from 1), null at the end.
   const [next, setNext] = useState<number | null>(1);
@@ -116,37 +133,59 @@ export function ImmichList({
   const [note, setNote] = useState('');
   const [showing, setShowing] = useState<ImmichAsset | null>(null);
   const [watching, setWatching] = useState(false);
-  // Counts each fetch from the first page, so an answer to one before is not taken.
+  // Counts each fetch from the start, so an answer to one before is not taken.
   const run = useRef(0);
   const server = useMemo(() => ({ url: immich.url, key: immich.key }), [immich.url, immich.key]);
+  const inside = useMemo(() => insideFolder(folders ?? [], path), [folders, path]);
+  const paged = view === 'all' || (view === 'albums' && album !== null);
 
+  // What shows now, from its start (`page` 1, `again` to ask the server's lists anew) or its next page.
   const load = useCallback(
-    async (page: number) => {
+    async (page: number, again = false) => {
       const mine = page === 1 ? ++run.current : run.current;
       setLoading(true);
       setError('');
       try {
-        const got = await immichPage(server, tor, page);
-        if (mine !== run.current) return;
-        setAssets((was) => {
-          const kept = page === 1 ? [] : was;
-          const seen = new Set(kept.map((a) => a.id));
-          return [...kept, ...got.assets.filter((a) => !seen.has(a.id))];
-        });
-        setNext(got.next);
+        if (view === 'albums' && !album) {
+          const got = await immichAlbums(server, tor);
+          if (mine !== run.current) return;
+          setAlbums(got);
+          setAssets([]);
+          setNext(null);
+        } else if (view === 'folders') {
+          const all = folders && !again ? folders : await immichFolders(server, tor);
+          if (mine !== run.current) return;
+          if (all !== folders) setFolders(all);
+          const own = insideFolder(all, path).own;
+          const got = own === null ? [] : await immichFolder(server, tor, own);
+          if (mine !== run.current) return;
+          setAssets(got);
+          setNext(null);
+        } else {
+          const got = await immichPage(server, tor, page, album?.id);
+          if (mine !== run.current) return;
+          setAssets((was) => {
+            const kept = page === 1 ? [] : was;
+            const seen = new Set(kept.map((a) => a.id));
+            return [...kept, ...got.assets.filter((a) => !seen.has(a.id))];
+          });
+          setNext(got.next);
+        }
       } catch (e) {
         if (mine === run.current) setError((e instanceof Error ? e.message : String(e)).split('\n')[0]);
       } finally {
         if (mine === run.current) setLoading(false);
       }
     },
-    [server, tor],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [server, tor, view, album?.id, path],
   );
 
   useEffect(() => {
     setAssets([]);
-    setNext(1);
+    setNext(paged ? 1 : null);
     void load(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [load]);
 
   // What was held in memory went (the space locked): nothing stays over the window.
@@ -158,6 +197,29 @@ export function ImmichList({
       }),
     [],
   );
+
+  // One step back: out of the album, or up a folder.
+  const deep = album !== null || (view === 'folders' && path.length > 0);
+  const up = useCallback(() => {
+    if (album) setAlbum(null);
+    else setPath((was) => was.slice(0, -1));
+  }, [album]);
+  useEffect(() => {
+    if (!deep) return;
+    const held = BackHandler.addEventListener('hardwareBackPress', () => {
+      up();
+      return true;
+    });
+    return () => held.remove();
+  }, [deep, up]);
+
+  function choose(nextView: View3) {
+    if (nextView === view && !deep) return;
+    setNote('');
+    setAlbum(null);
+    setPath([]);
+    setView(nextView);
+  }
 
   async function open(asset: ImmichAsset) {
     setNote('');
@@ -171,22 +233,47 @@ export function ImmichList({
   }
 
   const more = () => {
-    if (!loading && !error && next !== null && assets.length > 0) void load(next);
+    if (paged && !loading && !error && next !== null && assets.length > 0) void load(next);
   };
+
+  const cells = useMemo<Cell[]>(() => {
+    const of = assets.map((asset): Cell => ({ kind: 'asset', asset }));
+    if (view === 'albums' && !album) return albums.map((one): Cell => ({ kind: 'album', album: one }));
+    if (view === 'folders') return [...inside.folders.map((name): Cell => ({ kind: 'folder', name })), ...of];
+    return of;
+  }, [assets, albums, album, view, inside.folders]);
+
+  const where = album ? album.name || t('Album') : path.join(' / ');
+  const empty =
+    view === 'albums' ? (album ? t('This album is empty.') : t('No albums on the Immich server yet.')) : view === 'folders' ? (path.length ? t('This folder is empty.') : t('No folders on the Immich server yet.')) : t('No photos or videos on the Immich server yet.');
 
   return (
     <>
       <FlatList
-        data={assets}
-        keyExtractor={(a) => a.id}
+        data={cells}
+        keyExtractor={keyOf}
         numColumns={3}
         columnWrapperStyle={styles.row}
         ListHeaderComponent={
           <View>
             {header}
-            <Text variant="caption" tone="muted" style={styles.about}>
-              {t('Photos and videos on your Immich server, newest first. There they are not encrypted; here they are held in memory only.')}
-            </Text>
+            <View accessibilityRole="tablist" style={styles.views}>
+              <Chip label={t('Everything')} selected={view === 'all'} onPress={() => choose('all')} />
+              <Chip label={t('Albums')} selected={view === 'albums'} onPress={() => choose('albums')} />
+              <Chip label={t('Folders')} selected={view === 'folders'} onPress={() => choose('folders')} />
+            </View>
+            {deep ? (
+              <Pressable onPress={up} accessibilityRole="button" accessibilityLabel={`${t('Back')}: ${where}`} style={({ pressed }) => [styles.where, pressed && { opacity: 0.7 }]}>
+                <BackIcon color={colors.text} size={20} />
+                <Text variant="bodyStrong" numberOfLines={2} style={styles.whereName}>
+                  {where}
+                </Text>
+              </Pressable>
+            ) : (
+              <Text variant="caption" tone="muted" style={styles.about}>
+                {t('Photos and videos on your Immich server, newest first. There they are not encrypted; here they are held in memory only.')}
+              </Text>
+            )}
             {note ? (
               <Pressable onPress={() => setNote('')} accessibilityRole="button" accessibilityLabel={t('Close')}>
                 <Text variant="caption" color={colors.warning} style={styles.about}>
@@ -199,7 +286,7 @@ export function ImmichList({
         ListEmptyComponent={
           loading || error ? undefined : (
             <Text tone="muted" style={styles.empty}>
-              {t('No photos or videos on the Immich server yet.')}
+              {empty}
             </Text>
           )
         }
@@ -209,7 +296,7 @@ export function ImmichList({
               <Text variant="caption" color={colors.warning} style={styles.centered}>
                 {error}
               </Text>
-              <Button title={t('Try again')} kind="secondary" compact onPress={() => void load(assets.length === 0 ? 1 : (next ?? 1))} />
+              <Button title={t('Try again')} kind="secondary" compact onPress={() => void load(!paged || assets.length === 0 ? 1 : (next ?? 1), true)} />
             </View>
           ) : loading ? (
             <Text variant="caption" tone="muted" style={[styles.footer, styles.centered]}>
@@ -217,11 +304,19 @@ export function ImmichList({
             </Text>
           ) : undefined
         }
-        renderItem={({ item }) => <Thumb immich={server} tor={tor} asset={item} size={side} onOpen={() => void open(item)} />}
+        renderItem={({ item }) =>
+          item.kind === 'asset' ? (
+            <Thumb immich={server} tor={tor} asset={item.asset} size={side} onOpen={() => void open(item.asset)} />
+          ) : item.kind === 'album' ? (
+            <AlbumCell immich={server} tor={tor} album={item.album} size={side} onOpen={() => setAlbum(item.album)} />
+          ) : (
+            <FolderCell name={item.name} size={side} onOpen={() => setPath((was) => [...was, item.name])} />
+          )
+        }
         onEndReached={more}
         onEndReachedThreshold={1.5}
         refreshing={false}
-        onRefresh={() => void load(1)}
+        onRefresh={() => void load(1, true)}
         contentContainerStyle={{ paddingBottom: bottom }}
         windowSize={7}
         initialNumToRender={12}
@@ -231,6 +326,55 @@ export function ImmichList({
     </>
   );
 }
+
+// An album as a square: the small picture that stands for it, its name and how many it holds.
+const AlbumCell = memo(function AlbumCell({ immich, tor, album, size, onOpen }: { immich: Pick<CollectionImmich, 'url' | 'key'>; tor: boolean; album: ImmichAlbum; size: number; onOpen: () => void }) {
+  const colors = useColors();
+  const [uri, setUri] = useState<string | null>(() => (album.cover ? (pictures.get(album.cover) ?? null) : null));
+  useEffect(() => {
+    if (uri || !album.cover) return;
+    let active = true;
+    pictureOf(immich, tor, album.cover)
+      .then((got) => active && got && setUri(got))
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [album.cover, immich.url, immich.key, tor]);
+  const name = album.name || t('Album');
+  return (
+    <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${t('Album')}: ${name}, ${album.count}`} style={({ pressed }) => [styles.cell, { width: size, height: size, backgroundColor: withAlpha(colors.text, 0.06) }, pressed && { opacity: 0.7 }]}>
+      {uri ? <Image source={{ uri }} style={{ width: size, height: size }} resizeMode="cover" accessibilityIgnoresInvertColors /> : null}
+      {!uri ? (
+        <View style={styles.icon}>
+          <PhotoIcon color={colors.textFaint} size={28} />
+        </View>
+      ) : null}
+      <View style={styles.named}>
+        <Text variant="caption" color="#FFFFFF" numberOfLines={2} style={styles.name}>
+          {name}
+        </Text>
+        <Text variant="caption" color="#FFFFFF" style={styles.count}>
+          {album.count}
+        </Text>
+      </View>
+    </Pressable>
+  );
+});
+
+// A folder as a square: its name under a folder's mark.
+const FolderCell = memo(function FolderCell({ name, size, onOpen }: { name: string; size: number; onOpen: () => void }) {
+  const colors = useColors();
+  return (
+    <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${t('Folder')}: ${name}`} style={({ pressed }) => [styles.cell, styles.folder, { width: size, height: size, backgroundColor: withAlpha(colors.text, 0.06) }, pressed && { opacity: 0.7 }]}>
+      <FolderIcon color={colors.textMuted} size={32} />
+      <Text variant="caption" numberOfLines={2} style={styles.centered}>
+        {name}
+      </Text>
+    </Pressable>
+  );
+});
 
 // One photo's or video's small picture, fetched as it shows; a video says how long it is.
 const Thumb = memo(function Thumb({ immich, tor, asset, size, onOpen }: { immich: Pick<CollectionImmich, 'url' | 'key'>; tor: boolean; asset: ImmichAsset; size: number; onOpen: () => void }) {
@@ -319,6 +463,13 @@ function Shown({ immich, tor, asset, onClose }: { immich: Pick<CollectionImmich,
 
 const styles = StyleSheet.create({
   about: { paddingHorizontal: space.md, paddingBottom: space.sm },
+  views: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingHorizontal: space.md, paddingBottom: space.sm },
+  where: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingBottom: space.sm, minHeight: 44 },
+  whereName: { flex: 1 },
+  named: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'flex-end', gap: 4, paddingHorizontal: 6, paddingVertical: 4, backgroundColor: 'rgba(0,0,0,0.55)' },
+  name: { flex: 1 },
+  count: { fontWeight: '700' },
+  folder: { alignItems: 'center', justifyContent: 'center', gap: 4, padding: 6 },
   empty: { padding: space.lg, textAlign: 'center' },
   footer: { padding: space.lg, gap: space.sm, alignItems: 'center' },
   centered: { textAlign: 'center' },

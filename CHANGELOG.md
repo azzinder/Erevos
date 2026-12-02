@@ -48,6 +48,18 @@ and 0.1.15 never came out.
   friends carry the server's fingerprint, and a server that comes back without one is shown and asked about first. A
   new phone, whose own key the server does not know yet, is given its line to copy when the sign-in is refused
   (`crates/erevos-tor/src/sftp.rs`, `lib/backup-sftp.ts`, `lib/backup-cloud.ts`, `lib/backup-pieces.ts`).
+- **Immich's albums and folders in the Collection** (#102): the Collection's **Immich** tab showed the server's photos
+  and videos only as one list, newest first. Above it now **Everything**, **Albums** and **Folders** choose: the albums
+  on the server, those shared with you among them, each with its picture and how many it holds, and an album's own
+  photos and videos; or the folders the server's files lie in, walked a step at a time as in Immich's own **Folders**.
+  **Back**, and the phone's back, step out again. It only reads: nothing on the server changes. The API key needs
+  **album.read** and **folder.read** for it, and says so when it lacks them (`lib/collection-immich.ts`,
+  `lib/immich-api.ts`, `components/collection-immich.tsx`).
+- **The gallery's originals: Erevos says what became of them** (#103): with **Delete the original from the gallery
+  after importing** on, Erevos said nothing when the original stayed because Android's window was not allowed, or on
+  Android before 11, and nothing when one photo was deleted. It now says each time whether the originals were deleted
+  or why they stay, and that Google Photos may still show the copy it backed up to your Google account. Android's
+  window no longer counts as time away from Erevos (`lib/collection-import.ts`).
 
 ### Under the hood
 

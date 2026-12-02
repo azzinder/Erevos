@@ -5,6 +5,18 @@
 // The Portuguese of the Collection (lock/collection-data.ts, app/collection.tsx and the screens that
 // send to it) (i18n/pt/index.ts).
 export const collectionText: Record<string, string> = {
+  "In the Collection. The original stays in the gallery: it was not allowed in Android’s window.": "Na Coleção. O original fica na galeria: não foi permitido na janela do Android.",
+  "In the Collection. The original stays: Android before 11 does not let Erevos delete it.": "Na Coleção. O original fica: o Android anterior ao 11 não deixa o Erevos apagá-lo.",
+  "Google Photos may still show the copy it backed up to your Google account: delete it there too if you want it gone.": "O Google Fotos pode ainda mostrar a cópia que guardou na sua conta Google: apague-a lá também se quiser que suma.",
+  "Album": "Álbum",
+  "This album is empty.": "Este álbum está vazio.",
+  "No albums on the Immich server yet.": "Ainda não há álbuns no servidor do Immich.",
+  "This folder is empty.": "Esta pasta está vazia.",
+  "No folders on the Immich server yet.": "Ainda não há pastas no servidor do Immich.",
+  "Albums": "Álbuns",
+  "Folders": "Pastas",
+  "The API key may not read albums. In Immich, give it all permissions, or add album.read.": "A chave de API não pode ler álbuns. No Immich, dê a ela todas as permissões, ou adicione album.read.",
+  "The API key may not read folders. In Immich, give it all permissions, or add folder.read.": "A chave de API não pode ler pastas. No Immich, dê a ela todas as permissões, ou adicione folder.read.",
   "Save to the Collection": "Salvar na Coleção",
   "Tap what to send, then Send": "Toque no que quer enviar e depois em Enviar",
   "Saved to the Collection.": "Salvo na Coleção.",
