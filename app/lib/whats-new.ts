@@ -30,6 +30,13 @@ export const NEXT: Changes = {
 
 export const VERSIONS: WhatsNew[] = [
   {
+    version: '3.2.0-rc.8',
+    forYou: [
+      mark("**Release candidate 8**: Erevos Lite with what Erevos 3.0.0-rc.8 brought to its chats: a chat whose two phones held only keys the other had thrown away heals by itself, each phone giving the other its newest keys, a chat's Details say where that stands, and Export chat works in every chat, hidden ones and what was imported too. Both phones need this version."),
+    ],
+    underTheHood: [],
+  },
+  {
     version: '3.0.0-rc.8',
     forYou: [
       mark("**A chat heals by itself even where both phones' keys for a new conversation were too old**: when a message stops opening, as after a restore, each phone now also gives the other its newest keys by itself, outside the conversation, so the new encrypted conversation starts even where the keys each held of the other had long been thrown away, as in a chat moved into hidden chats months ago. Both phones need this version. While it does, the chat's **Details** say where it stands. See [Backups](#backup)."),

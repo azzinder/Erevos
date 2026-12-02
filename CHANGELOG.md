@@ -8,6 +8,22 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
+## 3.2.0-rc.8 (2026-12-02)
+
+The eighth release candidate of Erevos Lite: Erevos 3.0.0-rc.8 for Erevos's own chats and calls, with what is below.
+
+### For you
+
+- What Erevos 3.0.0-rc.8 brought: **a chat whose two phones no longer hold keys to start anew with heals by itself**:
+  where each phone held only keys the other had thrown away, as after an older backup was put back or in a chat moved
+  into hidden chats long ago, the chat stayed at one tick both ways for good. Each phone now gives the other its
+  newest keys by itself, outside the conversation, and a new encrypted conversation starts from those; the messages
+  already in the chat stay, and its safety number stays the same. Both phones need this version.
+- **A chat's Details say where that stands**: what is still to happen on this phone, or at what time it last started
+  a conversation or gave its keys.
+- **Export chat for every chat, with what was imported**: hidden chats can be exported too, after a question that says
+  first that the file shows the chat exists, and what was imported into a chat is written out with it.
+
 ## 3.0.0-rc.8 (2026-12-02)
 
 ### For you
