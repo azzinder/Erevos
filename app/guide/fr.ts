@@ -4023,7 +4023,14 @@ est chiffrée avec un mot de passe à elle avant de quitter Erevos, si bien que 
   conversation chiffrée avec lui, au plus une fois par heure, et les messages déjà dans la discussion restent tels
   quels. Dans les discussions masquées, quand le serveur est injoignable, le premier message de la nouvelle conversation
   passe aussi par les serveurs Nostr du contact. Une discussion déplacée de l’espace dans ses discussions masquées ouvre
-  sa nouvelle conversation avec la clé de l’espace, si bien que son numéro de sécurité reste le même. Avec un contact
+  sa nouvelle conversation avec la clé de l’espace, si bien que son numéro de sécurité reste le même.
+  Là où les clés que chaque téléphone garde de l’autre sont trop anciennes pour commencer avec, comme après une
+  sauvegarde plus ancienne que les clés les plus récentes d’un téléphone, ou dans une discussion déplacée il y a
+  longtemps dans les discussions masquées, chaque téléphone donne aussi de lui-même à l’autre ses clés les plus
+  récentes, hors de la conversation, dès qu’un message de l’autre ne s’ouvre pas, et la nouvelle conversation s’ouvre
+  avec celles-ci, une fois que les deux téléphones ont un Erevos qui le fait. Les discussions masquées ne font tout cela
+  que tant qu’elles sont ouvertes, sauf si **Recevoir une fois fermées** est activé.
+  Avec un contact
   dont l’Erevos est plus ancien, demande-lui de nouveau
   son lien de contact. Avant qu’une discussion restaurée écrive de nouveau, ses conversations sautent au-delà des clés
   qu’elles ont pu utiliser depuis la sauvegarde, si bien qu’aucune clé ne scelle jamais deux messages : une clé qui en

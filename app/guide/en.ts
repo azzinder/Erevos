@@ -3531,7 +3531,13 @@ before it leaves Erevos, so the place that keeps it reads nothing of it.
   encrypted conversation with them by itself, quietly, at most once an hour, and the messages already in the chat stay
   as they are. In hidden chats, when the server cannot be reached, the first message of the new conversation also goes
   through the contact's Nostr servers. A chat moved from the space into its hidden chats starts its new conversation
-  with the space's key, so its safety number stays the same. With a contact whose Erevos is older, ask them for their
+  with the space's key, so its safety number stays the same.
+  Where the keys each phone holds of the other are too old to start with, as after a backup older than a phone's newest
+  keys, or in a chat moved into hidden chats long ago, each phone also gives the other its newest keys by itself,
+  outside the conversation, as soon as a message of theirs does not open, and the new conversation starts from those,
+  once both phones have an Erevos that does so. Hidden chats do all of this only while they are open, unless **Receive
+  while closed** is on.
+  With a contact whose Erevos is older, ask them for their
   contact link again.
   Before a restored chat writes again, its conversations skip ahead past the keys they may have used since the backup,
   so no key ever seals two messages: one sealed twice would let whoever kept both packets read the two together. In a

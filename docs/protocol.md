@@ -174,6 +174,19 @@ so the other side still opens it. Its post-quantum ratchet starts over in a late
 ([spqr.md](spqr.md)). The app also starts a new conversation with each contact from their newest
 prekeys (`E2E.startAnew`).
 
+**Prekeys given outside a conversation.** When a contact's sealed packet (§6) opens in none of
+their conversations, the app starts a new one from the newest prekeys they gave it, at most once
+an hour (`E2E.startAgainBroken`). Those prekeys may be gone on their phone: it keeps the last
+three, a phone put back from a backup has none made after it, a chat that takes a conversation
+keeps none of its starter's, and a chat moved into hidden chats neither gave nor took any before
+3.0.0-rc.7. Then nothing either side starts opens. So the app also gives that contact its own
+newest prekeys outside any conversation, as a sealed packet of its own kind (§6), at most once an
+hour, and a phone given some so starts a new conversation with them at once (`E2E.takeKeys`). The
+bundle is checked as a contact link's is: its signatures, and that its identity key is the
+contact's. One is taken only if it was said later than the last one taken from that contact (the
+giver's clock), no more than 30 days ago and no more than a day ahead. An Erevos from before
+ignores it.
+
 ## 5. Double ratchet
 
 `crates/erevos-core/src/ratchet.rs`. Signal's double ratchet, **without header encryption** (see
@@ -235,6 +248,9 @@ mark        = HMAC(markKey, nonce)[0..16]
   contact's conversations.
 - To the relay a sealed packet is random bytes apart from its length.
 - First packets (§4) are never sealed.
+- One sealed packet is not a conversation's: a phone's newest prekeys, given outside any
+  conversation (§4). Inside the seal: `0x00 0x01 ‖ made be64 ‖ said be64 ‖ bundle`, both times in
+  ms, `made` 0 for the contact link's own prekeys. No conversation packet starts with `0x00`.
 - Packets to a contact's linked devices use the same scheme, keyed per contact and per device
   entry (`"erevos entry key v1 "`), so one contact cannot open what another seals for that device.
 

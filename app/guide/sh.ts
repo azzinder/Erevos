@@ -3646,7 +3646,13 @@ lozinkom prije nego što napusti Erevos, pa mjesto koje je čuva ne čita ništa
   sam i tiho započinje novi šifrirani razgovor s njim, najviše jednom na sat, a poruke koje su već u razgovoru ostaju
   kakve jesu. U skrivenim razgovorima, kad se server ne može dosegnuti, prva poruka novog razgovora ide i preko Nostr
   servera kontakta. Razgovor premješten iz prostora u njegove skrivene razgovore započinje novi razgovor ključem tog
-  prostora, pa njegov sigurnosni broj ostaje isti. S kontaktom čiji je Erevos stariji, zamolite ga ponovo za njegov link
+  prostora, pa njegov sigurnosni broj ostaje isti.
+  Gdje su ključevi koje svaki telefon čuva od drugoga prestari da bi se njima započelo, kao nakon rezervne kopije
+  starije od najnovijih ključeva jednog telefona, ili u razgovoru davno premještenom u skrivene razgovore, svaki telefon
+  također sam daje drugome svoje najnovije ključeve, izvan razgovora, čim se poruka drugoga ne otvori, i novi razgovor
+  započinje njima, kad oba telefona imaju Erevos koji to radi. Skriveni razgovori sve ovo rade samo dok su otvoreni,
+  osim ako je uključeno **Primanje dok su zatvoreni**.
+  S kontaktom čiji je Erevos stariji, zamolite ga ponovo za njegov link
   za kontakt. Prije nego što
   vraćeni razgovor ponovo piše, njegovi razgovori preskaču ključeve koje su možda koristili od kopije, pa nijedan ključ
   nikad ne zapečaćuje dvije poruke: poruka zapečaćena dvaput omogućila bi onome ko je sačuvao oba paketa da ih pročita

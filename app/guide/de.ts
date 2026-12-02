@@ -4054,7 +4054,14 @@ einem eigenen Passwort verschlüsselt, bevor es Erevos verlässt, sodass der Ort
   die Nachrichten, die schon im Chat sind, bleiben, wie sie sind. In versteckten Chats geht, wenn der Server nicht
   erreichbar ist, die erste Nachricht der neuen Unterhaltung auch über die Nostr-Server des Kontakts. Ein Chat, der aus
   dem Bereich in seine versteckten Chats verschoben wurde, beginnt seine neue Unterhaltung mit dem Schlüssel des
-  Bereichs, sodass seine Sicherheitsnummer gleich bleibt. Bei einem Kontakt,
+  Bereichs, sodass seine Sicherheitsnummer gleich bleibt.
+  Wo die Schlüssel, die jedes Telefon vom anderen hält, zu alt sind, um damit zu beginnen, etwa nach einem Backup, das
+  älter ist als die neuesten Schlüssel eines Telefons, oder in einem Chat, der vor langer Zeit in versteckte Chats
+  verschoben wurde, gibt jedes Telefon dem anderen außerdem von selbst seine neuesten Schlüssel, außerhalb der
+  Unterhaltung, sobald eine Nachricht des anderen nicht aufgeht, und die neue Unterhaltung beginnt mit diesen, sobald
+  beide Telefone ein Erevos haben, das dies tut. Versteckte Chats tun all das nur, solange sie offen sind, es sei denn,
+  **Empfangen, wenn geschlossen** ist an.
+  Bei einem Kontakt,
   dessen Erevos älter ist, bitte ihn erneut um seinen Kontaktlink. Bevor ein wiederhergestellter Chat wieder schreibt,
   springen seine Unterhaltungen über die Schlüssel hinaus, die sie seit dem Backup genutzt haben könnten, sodass nie ein
   Schlüssel zwei Nachrichten versiegelt: Einer, der zweimal versiegelt, würde jedem, der beide Pakete aufbewahrt hat,

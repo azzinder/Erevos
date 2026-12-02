@@ -127,6 +127,16 @@ export type Contact = {
    *  moved into hidden chats from their space, whose account it starts as, while the space's chats
    *  were not open (lib/e2e.ts startDue). Missing once it started, or they started one. */
   anewDue?: number;
+  /** Since when (ms) this chat is to give them its newest prekeys outside any conversation, sealed
+   *  with the key they gave it for packets: a packet of theirs opened in none of their conversations,
+   *  and the prekeys they hold of this chat may be ones it no longer keeps (lib/e2e.ts keysOffers).
+   *  Gone once the relay took them; `offeredAt`: when it last did, as another goes only
+   *  RESTART_AGAIN later. */
+  offer?: number;
+  offeredAt?: number;
+  /** When the newest prekeys taken from them so were said (ms, their clock, lib/e2e.ts takeKeys): one
+   *  said no later is a copy, or came late, and is nothing new. Missing while none was taken. */
+  offerTaken?: number;
   /** The chains of the conversations with them that their packets opened in here, the latest
    *  MAX_CHAINS, newest first: each the first 8 bytes of the key its packets name (hex), a dot, and
    *  the highest number of theirs opened in it. One of theirs that opens in none of their
@@ -768,6 +778,9 @@ function checkedContact(value: unknown): Contact | null {
     ...(isBase64(v.renew) && v.renew ? { renew: v.renew } : {}),
     ...(isTime(v.restartedAt) && v.restartedAt > 0 ? { restartedAt: v.restartedAt } : {}),
     ...(isTime(v.anewDue) && v.anewDue > 0 ? { anewDue: v.anewDue } : {}),
+    ...(isTime(v.offer) && v.offer > 0 ? { offer: v.offer } : {}),
+    ...(isTime(v.offeredAt) && v.offeredAt > 0 ? { offeredAt: v.offeredAt } : {}),
+    ...(isTime(v.offerTaken) && v.offerTaken > 0 ? { offerTaken: v.offerTaken } : {}),
     ...(Array.isArray(v.chains) && v.chains.some(isChain) ? { chains: v.chains.filter(isChain).slice(0, MAX_CHAINS) } : {}),
     ...(isTime(v.sendAgain) ? { sendAgain: v.sendAgain } : {}),
     ...(isCount(v.dv) ? { dv: v.dv } : {}),

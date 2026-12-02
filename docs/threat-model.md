@@ -99,6 +99,17 @@ Notes:
   fresh ML-KEM-768 secret into the conversation every few dozen messages, so against someone who
   only recorded it, what comes after each epoch began needs ML-KEM broken too. Groups are not
   post-quantum at all.
+- **Prekeys given outside a conversation.** When a contact's packets stop opening, a phone gives
+  them its newest prekeys outside any conversation (protocol.md §4), so a new conversation can
+  start where the prekeys each held of the other were thrown away. They are public, signed by the
+  account's identity key and checked as a contact link's are, so whoever holds the key the two
+  phones seal their packets with (either phone, open) can make a phone start a conversation only
+  with prekeys that really are its contact's, never with someone else's. A relay cannot read or
+  make one. It can hold one back, as any packet, and hand it over later: taken once, and only
+  within 30 days of being said, it then starts one more conversation, with prekeys that contact
+  made, which may be older than its newest. To the relay it is a sealed packet of a bundle's
+  length, quiet as a first packet is, so it can guess that a conversation started anew, as it can
+  from a first packet. Not audited.
 - **What came, after it is gone.** On a linked device, and from a contact whose account lists
   devices, each chat keeps for 30 days the random tag of each message that came and the day it came,
   after the message disappeared or was deleted, so a second copy of it, through the phone or from

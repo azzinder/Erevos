@@ -3835,7 +3835,14 @@ una password tutta sua prima di lasciare Erevos, così il posto che lo conserva 
   silenzio una nuova conversazione cifrata con lui, al massimo una volta all’ora, e i messaggi già nella chat restano
   come sono. Nelle chat nascoste, quando il server non è raggiungibile, il primo messaggio della nuova conversazione
   passa anche dai server Nostr del contatto. Una chat spostata dallo spazio nelle sue chat nascoste avvia la sua nuova
-  conversazione con la chiave dello spazio, così il suo codice di sicurezza resta lo stesso. Con un contatto il cui
+  conversazione con la chiave dello spazio, così il suo codice di sicurezza resta lo stesso.
+  Dove le chiavi che ogni telefono tiene dell’altro sono troppo vecchie per iniziare con quelle, come dopo un backup più
+  vecchio delle chiavi più nuove di un telefono, o in una chat spostata nelle chat nascoste molto tempo fa, ogni
+  telefono dà inoltre da solo all’altro le sue chiavi più nuove, fuori dalla conversazione, appena un messaggio
+  dell’altro non si apre, e la nuova conversazione inizia da quelle, una volta che entrambi i telefoni hanno un Erevos
+  che lo fa. Le chat nascoste fanno tutto questo solo mentre sono aperte, a meno che **Ricevere da chiuse** non sia
+  attivo.
+  Con un contatto il cui
   Erevos è più vecchio, chiedigli di nuovo il suo link
   di contatto. Prima che una chat ripristinata scriva di nuovo, le sue conversazioni saltano oltre le chiavi che
   potrebbero aver usato dopo il backup, così nessuna chiave sigilla mai due messaggi: una usata due volte permetterebbe

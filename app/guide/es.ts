@@ -3820,7 +3820,13 @@ antes de salir de Erevos, así que el lugar que la guarda no lee nada de ella.
   conversación nueva cifrada con él, como máximo una vez por hora, y los mensajes que ya están en el chat se quedan como
   están. En los chats ocultos, cuando no se llega al servidor, el primer mensaje de la conversación nueva sale también
   por los servidores Nostr del contacto. Un chat movido del espacio a sus chats ocultos empieza su conversación nueva
-  con la clave del espacio, así que su número de seguridad sigue igual. Con un contacto cuyo Erevos es más antiguo,
+  con la clave del espacio, así que su número de seguridad sigue igual.
+  Donde las claves que cada teléfono guarda del otro son demasiado antiguas para empezar con ellas, como tras una copia
+  más antigua que las claves más nuevas de un teléfono, o en un chat movido a los chats ocultos hace mucho, cada
+  teléfono da además por sí solo al otro sus claves más nuevas, fuera de la conversación, en cuanto un mensaje del otro
+  no se abre, y la conversación nueva empieza con ellas, una vez que los dos teléfonos tienen un Erevos que lo hace. Los
+  chats ocultos hacen todo esto solo mientras están abiertos, salvo que **Recibir estando cerrados** esté activado.
+  Con un contacto cuyo Erevos es más antiguo,
   pídele su enlace de contacto otra
   vez. Antes de que un chat restaurado vuelva a escribir, sus conversaciones saltan por delante de las claves que puedan
   haber usado desde la copia, para que ninguna clave selle nunca dos mensajes: uno sellado dos veces dejaría a quien

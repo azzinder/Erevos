@@ -32,6 +32,18 @@ import { decryptBytes, encryptBytes, sameBytes, utf8Encode } from './crypto';
 // the key drawn from it and their identity (`entryKey`), so no contact, nor a relay that works with
 // one, opens what another seals for that endpoint. A device finds whose a packet is with one HMAC a
 // contact, as the phone does.
+//
+// One thing goes sealed so that is no packet of a conversation: a phone's newest prekeys, given to a
+// contact outside any conversation once none of theirs opens here any more (lib/e2e.ts
+// startAgainBroken, keysOffers), so they can start a new one with prekeys this phone still keeps:
+//
+//   [0, 1], when the prekeys were made and when this was said (each 8 bytes, ms, big-endian), then
+//   the bundle.
+//
+// A bundle says whose it is and is signed by their identity key (crates/erevos-core), so the seal
+// adds nothing to that: it keeps the relay from telling it from a message, and says whose it is
+// with one HMAC, as with any packet. No packet of a conversation starts with a zero (its version
+// is 1), so an Erevos from before takes it for one of theirs that opens in none, and does nothing.
 
 export const SEALED_PACKET = [1, 4];
 const MARK = 16;
@@ -79,6 +91,36 @@ export function openPacket(keys: PacketKeys, packet: Uint8Array): Uint8Array | n
   } catch {
     return null;
   }
+}
+
+const KEYS_PACKET = [0, 1];
+const KEYS_HEAD = 2 + 8 + 8;
+
+function putTime(out: Uint8Array, at: number, ms: number): void {
+  const view = new DataView(out.buffer, out.byteOffset + at, 8);
+  view.setUint32(0, Math.floor(ms / 2 ** 32));
+  view.setUint32(4, ms >>> 0);
+}
+
+function timeAt(packet: Uint8Array, at: number): number {
+  const view = new DataView(packet.buffer, packet.byteOffset + at, 8);
+  return view.getUint32(0) * 2 ** 32 + view.getUint32(4);
+}
+
+/** A phone's prekeys (`bundle`), made at `made` (ms, 0 for its link's own) and said at `at` (ms), as they go inside a seal. */
+export function keysPacket(bundle: Uint8Array, made: number, at: number): Uint8Array {
+  const out = new Uint8Array(KEYS_HEAD + bundle.length);
+  out.set(KEYS_PACKET);
+  putTime(out, 2, Math.max(0, Math.floor(made)));
+  putTime(out, 10, Math.max(0, Math.floor(at)));
+  out.set(bundle, KEYS_HEAD);
+  return out;
+}
+
+/** What `keysPacket` put together, or null when what a seal held is none. */
+export function readKeysPacket(packet: Uint8Array): { bundle: Uint8Array; made: number; at: number } | null {
+  if (packet.length <= KEYS_HEAD || packet[0] !== KEYS_PACKET[0] || packet[1] !== KEYS_PACKET[1]) return null;
+  return { bundle: packet.subarray(KEYS_HEAD), made: timeAt(packet, 2), at: timeAt(packet, 10) };
 }
 
 /** The key this account gives the contact with `identity` (hex) for the packets they send it. */

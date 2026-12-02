@@ -218,7 +218,7 @@ import { onPiece } from '../lib/nostr-pieces';
 import { useNfcShare } from '../lib/nfc-share';
 import { answerInvites, answerTextInvite, contactCard, expireTextInvites, linkInviter, refreshSmsLink, spaceSmsLink, takeInviteAnswer } from '../lib/sms-relay';
 import { inviteId, onTextInviteOffered, parseTextInvite, type TextInvite } from '../lib/text-invite';
-import { carriedFor, contactTarget, markOf, relayFor, ringOffer, sendSealed, sentMark, setLastSeen, setTellOpen, spaceChats, type SpaceChats } from '../lib/space-chats';
+import { carriedFor, contactTarget, markOf, relayFor, ringOffer, sealedTarget, sendSealed, sentMark, setLastSeen, setTellOpen, spaceChats, type SpaceChats } from '../lib/space-chats';
 import { placeChats, setPlaceLastSeen, setPlaceTellOpen } from '../lib/place-chats';
 import { myNameAt, setMyNameAt } from '../lib/my-name';
 import { answerPlaceGroupCalls, placeGroupsAt } from '../lib/place-groups';
@@ -1154,12 +1154,23 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   }
 
   // Hands the relay the first packets of conversations started here that it has not taken yet:
-  // until it does, the contact cannot read anything else from this chat.
+  // until it does, the contact cannot read anything else from this chat. Then this chat's newest
+  // prekeys for the contacts a packet of whose opened in none of their conversations, so they can
+  // start one that opens here (lib/e2e.ts keysOffers): those of a chat that goes only through Tor
+  // on its own circuits.
   async function sendPending(chats: E2E, target: Relay) {
     for (const { identity, sender, relay, relayKey: key, first } of chats.pending()) {
       try {
         await sendMessage(contactTarget(target, { relay, relayKey: key }), fromHex(sender), first, 'quiet');
         await chats.firstSent(identity);
+      } catch {
+        // Tried again with the next message, or the next look at the relay.
+      }
+    }
+    for (const { identity, sender, relay, relayKey, packet, torChat } of chats.keysOffers()) {
+      try {
+        await sendMessage(sealedTarget(target, { relay, relayKey, torChat }), fromHex(sender), packet, 'quiet');
+        await chats.keysOffered(identity);
       } catch {
         // Tried again with the next message, or the next look at the relay.
       }

@@ -12,6 +12,21 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **A chat whose two phones no longer hold keys to start anew with heals by itself** (#96): when a conversation stops
+  opening, as after a backup was put back, Erevos starts a new one from the newest prekeys the contact gave it. But a
+  phone keeps only its last three sets of prekeys, one put back from a backup has none made after it, a chat that takes
+  a conversation keeps none of its starter's, and a chat moved into hidden chats neither gave nor took newer ones before
+  3.0.0-rc.7. So each phone could be left holding only prekeys the other had thrown away: then whatever either started
+  opened nothing, and the chat stayed at one tick both ways for good, with both chats open or not. A chat whose
+  contact's message does not open now also gives them its newest prekeys outside any conversation, encrypted with the
+  key they gave it for what it sends them, so the server cannot tell it from a message; a chat given some so starts a
+  new conversation with them at once, which the giver surely opens, and sends again its messages of the last two weeks
+  that still have one tick. The prekeys are signed by the contact's identity key, as those in their contact link are,
+  and are taken only as theirs, each once and within a month of being said, so the safety number stays the same and
+  nothing is trusted that a conversation would not have given. A moved hidden chat on a phone restored before 3.0.0-rc.7
+  gives them the first time it opens, with no message come first. Both phones need this version: an Erevos from before
+  ignores what it is given. Hidden chats do this only while open, unless **Receive while closed** is on
+  (`lib/sealed-packet.ts` `keysPacket`; `E2E.keysOffers`, `takeKeys`, `Contact.offer`).
 - **A moved hidden chat on a phone restored before 3.0.0-rc.7 heals without waiting** (#96): 3.0.0-rc.7 let a chat moved
   into hidden chats start a new encrypted conversation, but where the backup had been put back by an Erevos before it,
   the restore was already counted as done, so the chat started one only once a new message from the other phone came and

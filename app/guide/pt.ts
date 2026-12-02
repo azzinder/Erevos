@@ -3796,7 +3796,13 @@ senha própria antes de sair do Erevos, então o lugar que o guarda não lê nad
   nova criptografada com ele, no máximo uma vez por hora, e as mensagens que já estão na conversa ficam como estão. Nas
   conversas ocultas, quando o servidor não pode ser alcançado, a primeira mensagem da conversa nova vai também pelos
   servidores Nostr do contato. Uma conversa movida do espaço para as conversas ocultas dele começa a conversa nova com a
-  chave do espaço, então o número de segurança dela continua o mesmo. Com um contato cujo Erevos é mais antigo, peça de
+  chave do espaço, então o número de segurança dela continua o mesmo.
+  Onde as chaves que cada telefone guarda do outro são antigas demais para começar com elas, como depois de um backup
+  mais antigo que as chaves mais novas de um telefone, ou numa conversa movida para as conversas ocultas há muito tempo,
+  cada telefone também dá sozinho ao outro as suas chaves mais novas, fora da conversa, assim que uma mensagem do outro
+  não abre, e a conversa nova começa com elas, desde que os dois telefones tenham um Erevos que faça isso. As conversas
+  ocultas fazem tudo isso só enquanto estão abertas, a não ser que **Receber quando fechadas** esteja ligado.
+  Com um contato cujo Erevos é mais antigo, peça de
   novo o link de contato dele. Antes de
   uma conversa restaurada escrever de novo, as conversas dela pulam adiante das chaves que podem ter usado desde o
   backup, para que nenhuma chave sele duas mensagens: uma selada duas vezes deixaria quem guardou os dois pacotes ler os
