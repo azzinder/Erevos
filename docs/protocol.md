@@ -181,11 +181,14 @@ three, a phone put back from a backup has none made after it, a chat that takes 
 keeps none of its starter's, and a chat moved into hidden chats neither gave nor took any before
 3.0.0-rc.7. Then nothing either side starts opens. So the app also gives that contact its own
 newest prekeys outside any conversation, as a sealed packet of its own kind (§6), at most once an
-hour, and a phone given some so starts a new conversation with them at once (`E2E.takeKeys`). The
-bundle is checked as a contact link's is: its signatures, and that its identity key is the
-contact's. One is taken only if it was said later than the last one taken from that contact (the
-giver's clock), no more than 30 days ago and no more than a day ahead. An Erevos from before
-ignores it.
+hour, and a phone given some so starts a new conversation with them at once (`E2E.takeKeys`). A
+bundle's signatures are made by the signing key it carries, so by themselves they do not say
+that key belongs to the identity key beside it. With the bundle therefore goes the identity
+key's own word that the signing key is its own (XEdDSA, `Identity::bind` in
+`crates/erevos-core/src/bind.rs`), and the bundle is taken only if its signatures hold, that word
+holds, and the identity key is the contact's (`bundleBound`). One is taken only if it was said
+later than the last one taken from that contact (the giver's clock), no more than 30 days ago and
+no more than a day ahead. An Erevos from before ignores it.
 
 ## 5. Double ratchet
 
@@ -249,8 +252,11 @@ mark        = HMAC(markKey, nonce)[0..16]
 - To the relay a sealed packet is random bytes apart from its length.
 - First packets (§4) are never sealed.
 - One sealed packet is not a conversation's: a phone's newest prekeys, given outside any
-  conversation (§4). Inside the seal: `0x00 0x01 ‖ made be64 ‖ said be64 ‖ bundle`, both times in
-  ms, `made` 0 for the contact link's own prekeys. No conversation packet starts with `0x00`.
+  conversation (§4). Inside the seal: `0x00 0x01 ‖ made be64 ‖ said be64 ‖ bind (64) ‖ bundle`,
+  both times in ms, `made` 0 for the contact link's own prekeys, `bind` the identity key's word
+  that the bundle's signing key is its own. No conversation packet starts with `0x00`.
+- A first packet a conversation still waits to hand over, and those prekeys, go on a Tor-only
+  chat's own circuits, as its sealed packets do.
 - Packets to a contact's linked devices use the same scheme, keyed per contact and per device
   entry (`"erevos entry key v1 "`), so one contact cannot open what another seals for that device.
 

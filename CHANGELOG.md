@@ -21,9 +21,10 @@ and 0.1.15 never came out.
   contact's message does not open now also gives them its newest prekeys outside any conversation, encrypted with the
   key they gave it for what it sends them, so the server cannot tell it from a message; a chat given some so starts a
   new conversation with them at once, which the giver surely opens, and sends again its messages of the last two weeks
-  that still have one tick. The prekeys are signed by the contact's identity key, as those in their contact link are,
-  and are taken only as theirs, each once and within a month of being said, so the safety number stays the same and
-  nothing is trusted that a conversation would not have given. A moved hidden chat on a phone restored before 3.0.0-rc.7
+  that still have one tick. With the prekeys goes the contact's identity key's own word that the key which signed them
+  is its own, and they are taken only with it, each once and within a month of being said, so the safety number stays
+  the same and nothing is trusted that a conversation would not have given. A first packet still waiting, and these
+  prekeys, go on a Tor-only chat's own circuits. A moved hidden chat on a phone restored before 3.0.0-rc.7
   gives them the first time it opens, with no message come first. Both phones need this version: an Erevos from before
   ignores what it is given. Hidden chats do this only while open, unless **Receive while closed** is on
   (`lib/sealed-packet.ts` `keysPacket`; `E2E.keysOffers`, `takeKeys`, `Contact.offer`).

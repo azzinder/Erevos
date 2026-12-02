@@ -45,7 +45,7 @@ import { answerInvites, expireTextInvites, linkInviter, refreshSmsLink, takeInvi
 import { isGroupPacket } from './groups';
 import { cameAt } from './later';
 import { linkOf, spaceMover, tookOf, type Took } from './queue-move';
-import { contactTarget, relayFor, sealedTarget, sendSealed, spaceChats, type SpaceChats } from './space-chats';
+import { relayFor, sealedTarget, sendSealed, spaceChats, type SpaceChats } from './space-chats';
 import { lookAtSpare, spareBackup } from './spare';
 import { lookNow, looksAsked, onLookNow } from './look-now';
 import { briefLook, joinSleepLooks, lightSleep, lookBegan, lookEnded, waitBegan, waitEnded } from './sleep-look';
@@ -985,18 +985,18 @@ export async function sendKeys(chats: SpaceChats, place: Place | null, near: Nea
 
 // The first packets of conversations started here that the relay has not taken yet, then this
 // chat's newest prekeys for the contacts a packet of whose opened in none of their conversations
-// (lib/e2e.ts keysOffers), which go on their own as well: those of a chat that goes only through
-// Tor on its own circuits.
+// (lib/e2e.ts keysOffers), which go on their own as well. Those of a chat that goes only through
+// Tor go on its own circuits, both kinds.
 export async function sendPending({ e2e }: SpaceChats, sends: Relay) {
-  for (const { identity, sender, relay, relayKey: key, first } of e2e.pending()) {
+  for (const { identity, sender, relay, relayKey, first, torChat } of e2e.pending()) {
     try {
-      await sendMessage(contactTarget(sends, { relay, relayKey: key }), fromHex(sender), first, 'quiet');
+      await sendMessage(sealedTarget(sends, { relay, relayKey, torChat }), fromHex(sender), first, 'quiet');
       await e2e.firstSent(identity);
     } catch {
       // Tried again with the next look.
     }
   }
-  for (const { identity, sender, relay, relayKey, packet, torChat } of e2e.keysOffers()) {
+  for (const { identity, sender, relay, relayKey, packet, torChat } of await e2e.keysOffers()) {
     try {
       await sendMessage(sealedTarget(sends, { relay, relayKey, torChat }), fromHex(sender), packet, 'quiet');
       await e2e.keysOffered(identity);

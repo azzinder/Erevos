@@ -101,10 +101,11 @@ Notes:
   post-quantum at all.
 - **Prekeys given outside a conversation.** When a contact's packets stop opening, a phone gives
   them its newest prekeys outside any conversation (protocol.md §4), so a new conversation can
-  start where the prekeys each held of the other were thrown away. They are public, signed by the
-  account's identity key and checked as a contact link's are, so whoever holds the key the two
-  phones seal their packets with (either phone, open) can make a phone start a conversation only
-  with prekeys that really are its contact's, never with someone else's. A relay cannot read or
+  start where the prekeys each held of the other were thrown away. They are public. With them goes
+  the account's identity key's own word that the key which signed them is its own, and they are
+  taken only with it (XEdDSA, protocol.md §4), so whoever holds the key the two phones seal their
+  packets with (either phone, open) can make a phone start a conversation only with prekeys that
+  really are its contact's, never with someone else's under the contact's identity. A relay cannot read or
   make one. It can hold one back, as any packet, and hand it over later: taken once, and only
   within 30 days of being said, it then starts one more conversation, with prekeys that contact
   made, which may be older than its newest. To the relay it is a sealed packet of a bundle's

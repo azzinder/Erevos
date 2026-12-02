@@ -863,6 +863,8 @@ export type Voice = {
   start(bundle: Uint8Array, plaintext: Uint8Array): Promise<core.Sealed>;
   accept(packet: Uint8Array): Promise<core.Opened>;
   prekeys(): { bundle: Uint8Array; at: number } | null;
+  /** Its identity's word that its bundles' signing key is its own (lib/core.ts accountBind); null with a core that cannot say it. */
+  bind(): Promise<Uint8Array | null>;
 };
 
 /** Which of a contact's conversations a packet opened in: their account's, or one of their endpoints' (by its identity). */
@@ -1161,6 +1163,7 @@ export class E2E {
         const newest = holds() ? this.data.prekeys?.[0] : undefined;
         return newest ? { bundle: fromBase64(newest.bundle), at: newest.at } : null;
       },
+      bind: async () => (holds() ? this.ownBind() : null),
     });
   }
 
@@ -1279,13 +1282,30 @@ export class E2E {
   // this chat by the space's identity (movedVoice), as it takes what they start as the space; none
   // while the space is not open here, nor to one who knows it by another identity. Its link's own
   // while it has made none newer.
-  private keysToOffer(contact: Contact): { bundle: Uint8Array; made: number } | null {
+  // With them, how to get its identity's word that their signing key is its own (`bind`), which
+  // the contact takes them by; none with a core from before, which cannot say it.
+  private keysToOffer(contact: Contact): { bundle: Uint8Array; made: number; bind: () => Promise<Uint8Array | null> } | null {
+    if (!core.canBind()) return null;
     if (contact.ownIdentity) {
-      const theirs = this.movedVoice(contact)?.prekeys();
-      return theirs ? { bundle: theirs.bundle, made: theirs.at } : null;
+      const voice = this.movedVoice(contact);
+      const theirs = voice?.prekeys();
+      return voice && theirs ? { bundle: theirs.bundle, made: theirs.at, bind: () => voice.bind() } : null;
     }
     const newest = this.data.prekeys?.[0];
-    return newest ? { bundle: fromBase64(newest.bundle), made: newest.at } : { bundle: this.bundle, made: 0 };
+    const bind = () => this.ownBind();
+    return newest ? { bundle: fromBase64(newest.bundle), made: newest.at, bind } : { bundle: this.bundle, made: 0, bind };
+  }
+
+  // This account's identity saying its bundles' signing key is its own, made once while Erevos runs.
+  private bound: Promise<Uint8Array | null> | null = null;
+  private ownBind(): Promise<Uint8Array | null> {
+    return (this.bound ??= core.accountBind(this.account).then(
+      (bind) => bind,
+      () => {
+        this.bound = null;
+        return null;
+      },
+    ));
   }
 
   // Whether this chat's prekeys become due a contact outside any conversation now (Contact.offer):
@@ -1306,16 +1326,19 @@ export class E2E {
    * space is not open. For a chat that goes only through Tor, the name of its own circuits
    * (`torChat`), which they go on (lib/space-chats.ts sealedTarget).
    */
-  keysOffers(now = Date.now()): { identity: string; sender: string; relay: string; relayKey: string; packet: Uint8Array; torChat?: string }[] {
+  async keysOffers(now = Date.now()): Promise<{ identity: string; sender: string; relay: string; relayKey: string; packet: Uint8Array; torChat?: string }[]> {
     if (this.link?.through || this.data.own) return [];
-    return this.data.contacts.flatMap((contact) => {
-      if (contact.offer === undefined || contact.request || !contact.sender || !contact.sealTo) return [];
+    const offers = [];
+    for (const contact of this.data.contacts) {
+      if (contact.offer === undefined || contact.request || !contact.sender || !contact.sealTo) continue;
       const keys = this.keysToOffer(contact);
-      if (!keys) return [];
-      const packet = sealPacket(this.keysOf(contact.sealTo), keysPacket(keys.bundle, keys.made, now));
+      const bind = keys ? await keys.bind() : null;
+      if (!keys || !bind) continue;
+      const packet = sealPacket(this.keysOf(contact.sealTo), keysPacket(keys.bundle, keys.made, now, bind));
       const torChat = contact.tor === true ? { torChat: circuitOf(contact.identity) } : {};
-      return [{ identity: contact.identity, sender: contact.sender, relay: contact.relay, relayKey: contact.relayKey, packet, ...torChat }];
-    });
+      offers.push({ identity: contact.identity, sender: contact.sender, relay: contact.relay, relayKey: contact.relayKey, packet, ...torChat });
+    }
+    return offers;
   }
 
   /** The relay took the prekeys `keysOffers` gave for this contact. */
@@ -1330,8 +1353,10 @@ export class E2E {
 
   // A contact's newest prekeys, given outside any conversation and sealed with this chat's key for
   // their packets (keysOffers on their phone): a packet of this chat's opened in none of their
-  // conversations there. Taken only as theirs: the bundle says whose it is and is signed by their
-  // identity key, as their link's and what they give inside a conversation (`ak`) are. Each once:
+  // conversations there. Taken only as theirs: the bundle holds as signed by the signing key it
+  // carries, and their identity key itself says that signing key is its own (lib/core.ts
+  // bundleBound), so not even one who holds this chat's key for their packets gives prekeys of
+  // their own under the contact's identity. Each once:
   // one said no later than the last taken is a copy a relay sent again, or came late; nor one said
   // longer ago than KEYS_LAST, whose prekeys their phone may be about to throw away. A new
   // conversation starts with them at once, sent in from its first packet, as for one that broke
@@ -1342,10 +1367,11 @@ export class E2E {
   // chat moved here from the space starts it once the space is open (Contact.anewDue, startDue).
   // Not on a linked device, nor for a request not accepted, nor for someone whose only conversation
   // is one this chat just started with their link, which says what a new one would not.
-  private async takeKeys(contact: Contact, given: { bundle: Uint8Array; made: number; at: number }, now = Date.now()): Promise<void> {
+  private async takeKeys(contact: Contact, given: { bundle: Uint8Array; made: number; at: number; bind: Uint8Array }, now = Date.now()): Promise<void> {
     if (this.link?.through || this.data.own || contact.request || contact.conversations.length === 0) return;
     if (given.at <= (contact.offerTaken ?? 0) || given.at > now + KEYS_AHEAD || now - given.at > KEYS_LAST) return;
-    const whose = await core.bundleIdentity(given.bundle).then(toHex, () => '');
+    if (!core.canBind()) return;
+    const whose = await core.bundleBound(given.bundle, given.bind).then((identity) => (identity ? toHex(identity) : ''), () => '');
     if (whose !== contact.identity) return;
     const bundle = toBase64(given.bundle);
     const fresh = bundle !== contact.bundle;
@@ -3861,11 +3887,15 @@ export class E2E {
     });
   }
 
-  /** The first packets still waiting for the relay, if any, and where they go: a new conversation's, or a newer one's (`renew`). */
-  pending(): { identity: string; sender: string; relay: string; relayKey: string; spare: Spare | null; first: Uint8Array }[] {
+  /**
+   * The first packets still waiting for the relay, if any, and where they go: a new conversation's,
+   * or a newer one's (`renew`). For a chat that goes only through Tor, the name of its own circuits
+   * (`torChat`), which they go on (lib/space-chats.ts sealedTarget).
+   */
+  pending(): { identity: string; sender: string; relay: string; relayKey: string; spare: Spare | null; first: Uint8Array; torChat?: string }[] {
     return this.data.contacts
       .filter((contact) => (contact.first || contact.renew) && contact.sender)
-      .map(({ identity, sender, relay, relayKey, spare, first, renew }) => ({ identity, sender, relay, relayKey, spare: spare ?? null, first: fromBase64(first || renew!) }));
+      .map(({ identity, sender, relay, relayKey, spare, first, renew, tor }) => ({ identity, sender, relay, relayKey, spare: spare ?? null, first: fromBase64(first || renew!), ...(tor === true ? { torChat: circuitOf(identity) } : {}) }));
   }
 
   /** The relay took the first packet `pending` gave for this contact. */
