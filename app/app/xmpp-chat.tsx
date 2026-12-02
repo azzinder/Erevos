@@ -794,7 +794,7 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
           goTo(id);
           return true;
         }}
-        exportable={where === 'space'}
+        hidden={where !== 'space'}
         shown={shown}
         say={setNote}
       />
@@ -1041,7 +1041,7 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
                 />
               </OptionList>
               <OptionList title={t('Find')}>
-                <HistoryButtons tools={history} exportable={where === 'space'} onRun={() => setMore(false)} />
+                <HistoryButtons tools={history} onRun={() => setMore(false)} />
               </OptionList>
               {/* A contact's name of our own: their item's in the account's contacts, which its other apps show too. */}
               {!room && state.roster[jid] ? (

@@ -862,7 +862,6 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
           drawn.current = Math.max(drawn.current, count + SMS_BEFORE);
           load();
         }}
-        exportable
         say={setNote}
       />
       {/* Who the chat is with: fixed over the thread, it stays while the thread scrolls (#12). */}
@@ -1336,7 +1335,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
       </Sheet>
       <PlaceSheet visible={placing} onClose={() => setPlacing(false)} onSend={sendPlace} said={t('Plain SMS: not encrypted. The phone company can read these messages.')} />
       <ContactsSheet<CardRow> visible={choosingCard} onClose={() => setChoosingCard(false)} rows={contactRows} onPick={(row) => void pickCard(row.card)} phoneOnly />
-      <SmsActions target={menu} onClose={() => setMenu(null)} onTrashed={() => router.canGoBack() && router.back()} more={historyRows(history, true)} />
+      <SmsActions target={menu} onClose={() => setMenu(null)} onTrashed={() => router.canGoBack() && router.back()} more={historyRows(history)} />
     </KeyboardPaddedView>
   );
 }

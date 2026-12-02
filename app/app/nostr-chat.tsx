@@ -649,7 +649,7 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
             />
           </OptionList>
           <OptionList title={t('Find')}>
-            <HistoryButtons tools={history} exportable={where === 'space'} onRun={() => setMore(false)} />
+            <HistoryButtons tools={history} onRun={() => setMore(false)} />
           </OptionList>
           {self ? null : (
             <OptionList title={group ? t('This group') : t('This contact')}>
@@ -781,7 +781,7 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
           goTo(id);
           return true;
         }}
-        exportable={where === 'space'}
+        hidden={where !== 'space'}
         shown={shown}
         say={setNote}
       />

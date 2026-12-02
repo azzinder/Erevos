@@ -21,6 +21,14 @@ and 0.1.15 never came out.
   with their space after the update, and sends again in it its messages of the last two weeks that still have one tick,
   never in the conversation that broke. The other phone takes it the next time its hidden chats are open
   (`E2EData.anewFor`, `E2E.dueMoved`, `startDue`; `sendAgainDue` waits for the start).
+- **Export chat for every chat, with what was imported** (#98): **Export chat** in a chat's **Details** now also writes
+  out what was imported into the chat from Telegram, WhatsApp or Viber, each message in its place by time and saying
+  where it came from after who wrote it; one the other app gave no time keeps its place, with none. An imported chat has
+  **Export chat** on its own screen too. And hidden chats can be exported, their groups and their chats on other
+  networks as well: until now they never were, so that no file outside Erevos showed they are there, so the question
+  before the export now says first that the file shows the chat exists, and that Erevos cannot hide or delete it there.
+  As before the file is plain text, not encrypted, and photos, files and voice messages are only named
+  (`lib/chat-export.ts` `importedWritten`, `exportAsked`).
 
 ### Under the hood
 

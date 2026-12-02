@@ -251,8 +251,8 @@ razgovoru**, **Mediji, linkovi i fajlovi**, **Idi na dan** i **Izvezi razgovor**
 XMPP-u ili Nostru, i }svaki SMS i MMS razgovora na telefonu; odlazak na stariji SMS učitava razgovor do njega. Ništa
 što upišete u pretragu ne napušta telefon. Fotografije i fajlovi su na popisu, a dodir vodi do svakog u razgovoru,
 gdje ga dodir donosi s njegovog servera kao i prije, pa nijedan server ne saznaje koje ste pogledali; slike MMS-a vide
-se na samom popisu. **Izvezi razgovor** ispisuje razgovor kao za kontakt, nakon istog pitanja; razgovori skrivenog
-mjesta se ne izvoze.
+se na samom popisu. **Izvezi razgovor** ispisuje razgovor kao za kontakt, nakon istog pitanja; i razgovor skrivenog
+mjesta, nakon što pitanje kaže da datoteka pokazuje da razgovor postoji.
 
 Dobar prvi sat:
 
@@ -1045,8 +1045,10 @@ s razgovorom. **Kao u aplikaciji** mu ponovo daje izgled aplikacije.
 Da biste razgovor sačuvali izvan Erevosa, dodirnite njegovo ime, a zatim **Izvezi razgovor**: njegove poruke idu u
 tekstualnu datoteku, svaki dan pod svojim datumom i svaka poruka sa svojim vremenom i autorom, sačuvanu u folderu
 koji izaberete (na računaru, gdje izaberete). Datoteka nije šifrirana: svako ko je ima, ili svaka aplikacija koja čita
-taj folder, može je pročitati. Fotografije, datoteke i glasovne poruke samo se navode po imenu, poruke koje nestaju
-se izostavljaju, a skriveni razgovori se ne izvoze, kako nijedna datoteka izvan Erevosa ne bi pokazala da postoje.
+taj folder, može je pročitati. Fotografije, datoteke i glasovne poruke samo se navode po imenu, a poruke koje nestaju se
+izostavljaju. Ono što je u razgovor uvezeno iz druge aplikacije za poruke zapisuje se s njim, i svaka poruka kaže odakle
+je došla; uvezeni razgovor ima **Izvezi razgovor** i na svom ekranu. I skriveni razgovor se može izvesti: pitanje prvo
+kaže da datoteka, izvan Erevosa, pokazuje da razgovor postoji, i da je Erevos tamo ne može ni sakriti ni izbrisati.
 
 **Zašto:** poruka koja nestaje se izostavlja, kao i citat takve poruke, jer je onaj ko ju je poslao htio da nestane,
 a ne da ostane u datoteci.

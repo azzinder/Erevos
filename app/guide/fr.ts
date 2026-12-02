@@ -270,7 +270,8 @@ ou Nostr, et }chaque SMS et MMS de la conversation sur le téléphone ; aller à
 jusqu’à lui. Rien de ce que tu tapes dans la recherche ne quitte le téléphone. Les photos et les fichiers sont listés,
 et un appui mène à chacun dans la discussion, où un appui le récupère sur son serveur comme avant, donc aucun serveur
 n’apprend lesquels tu as regardés ; les images d’un MMS s’affichent dans la liste même. **Exporter la discussion**
-l’écrit comme pour un contact, après la même question ; les discussions d’un emplacement masqué ne sont pas exportées.
+l’écrit comme pour un contact, après la même question ; celle d’un emplacement masqué aussi, une fois que la question a
+dit que le fichier montre que la discussion existe.
 
 Une bonne première heure :
 
@@ -1144,9 +1145,11 @@ l’app** lui redonne l’aspect de l’app.
 Pour garder une discussion hors d’Erevos, appuie sur son nom puis sur **Exporter la discussion** : ses messages vont
 dans un fichier texte, chaque jour sous sa date et chaque message avec son heure et son auteur, enregistré dans le
 dossier que tu choisis (sur un ordinateur, là où tu choisis). Le fichier n’est pas chiffré : quiconque l’a, ou toute app
-qui lit ce dossier, peut le lire. Les photos, fichiers et messages vocaux sont seulement nommés, les messages qui
-disparaissent sont exclus, et les discussions masquées ne sont pas exportées, pour qu’aucun fichier hors d’Erevos ne
-montre qu’elles sont là.
+qui lit ce dossier, peut le lire. Les photos, fichiers et messages vocaux sont seulement nommés, et les messages qui
+disparaissent sont exclus. Ce qui a été importé dans la discussion depuis une autre messagerie est écrit avec elle,
+chaque message disant d’où il vient, et une discussion importée a aussi **Exporter la discussion** sur son propre écran.
+Une discussion masquée s’exporte aussi : la question dit d’abord que le fichier, hors d’Erevos, montre que la discussion
+existe, et qu’Erevos ne peut ni le cacher ni le supprimer là-bas.
 
 **Pourquoi :** un message qui disparaît est exclu, de même qu’une citation de celui-ci, car son expéditeur voulait qu’il
 disparaisse, pas qu’il reste dans un fichier.

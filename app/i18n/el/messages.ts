@@ -734,6 +734,10 @@ export const messages: Record<string, string> = {
     'Πηγαίνει ως αντίγραφο, σταλμένο από την αρχή και κρυπτογραφημένο από άκρη σε άκρη, με την ένδειξη ότι προωθήθηκε αλλά όχι από πού.',
   // Writing a chat out as text (lib/chat-export.ts).
   'Export chat': 'Εξαγωγή συνομιλίας',
+  'What was imported into this chat from another messenger is written out with it.':
+    'Ό,τι εισήχθη σε αυτή τη συνομιλία από άλλη εφαρμογή μηνυμάτων γράφεται μαζί της.',
+  'This chat is among hidden chats: the file, outside Erevos, shows that the chat exists, and Erevos cannot hide or delete it there.':
+    'Αυτή η συνομιλία είναι στις κρυφές συνομιλίες: το αρχείο, έξω από το Erevos, δείχνει ότι η συνομιλία υπάρχει, και το Erevos δεν μπορεί να το κρύψει ούτε να το σβήσει εκεί.',
   'Export this chat?': 'Εξαγωγή αυτής της συνομιλίας;',
   Export: 'Εξαγωγή',
   'Its messages are written to a text file, with their times and who wrote them, saved where you choose. The file is not encrypted: anyone who has it, or any app that reads where it is, can read the chat. Photos, files and voice messages are only named, and messages that disappear are left out.':

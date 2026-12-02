@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { Platform } from 'react-native';
 
 import { choose } from '../lib/alert';
-import { chatText, exportName } from '../lib/chat-export';
+import { chatText, exportAsked, exportName } from '../lib/chat-export';
 import { drawnTo, firstOfDay, historyDays, historyMedia, historyWritten, joined, searchHistory, type HistoryMessage } from '../lib/chat-history';
 import { t } from '../lib/i18n';
 import { saveText } from '../lib/save-file';
@@ -22,8 +22,8 @@ import { Button, Input, Row, Text, TextButton } from './ui';
 // (an older SMS) is drawn first. Where the chat can fetch older messages from its server (Matrix),
 // the search offers to, as the top of the thread does. The media list and the calendar are an Erevos chat's own
 // (components/chat-media.tsx). The export writes the chat out as an Erevos chat's, after the same
-// warning; a hidden place's chat is not written out, as a file outside Erevos would show it is
-// there. Nothing of the search leaves the phone.
+// warning; a hidden place's chat too, once its owner was told that a file outside Erevos shows it
+// is there (lib/chat-export.ts exportAsked). Nothing of the search leaves the phone.
 
 type Tool = 'search' | 'media' | 'day';
 
@@ -37,21 +37,21 @@ export function useHistoryTools(): HistoryTools {
   return { tool, open, exportNow };
 }
 
-/** The four, as a menu's rows (an SMS conversation's ⋮): Export only where the chat may be written out. */
-export function historyRows(tools: HistoryTools, exportable: boolean): { label: string; run: () => void }[] {
+/** The four, as a menu's rows (an SMS conversation's ⋮). */
+export function historyRows(tools: HistoryTools): { label: string; run: () => void }[] {
   return [
     { label: t('Search in this chat'), run: () => tools.open('search') },
     { label: t('Media, links and files'), run: () => tools.open('media') },
     { label: t('Go to a day'), run: () => tools.open('day') },
-    ...(exportable ? [{ label: t('Export chat'), run: () => tools.exportNow.current?.() }] : []),
+    { label: t('Export chat'), run: () => tools.exportNow.current?.() },
   ];
 }
 
 /** The four, as buttons, among a chat's own under its thread. */
-export function HistoryButtons({ tools, exportable, onRun }: { tools: HistoryTools; exportable: boolean; /** Called first: a sheet they show in closes, so the tool is not under it. */ onRun?: () => void }) {
+export function HistoryButtons({ tools, onRun }: { tools: HistoryTools; /** Called first: a sheet they show in closes, so the tool is not under it. */ onRun?: () => void }) {
   return (
     <Row wrap>
-      {historyRows(tools, exportable).map((row) => (
+      {historyRows(tools).map((row) => (
         <Button
           key={row.label}
           title={row.label}
@@ -73,7 +73,7 @@ const TRIES = 30;
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
 
-export function ChatHistory({ tools, name, messages, kept, goTo, drawMore, earlier, exportable, shown = true, say }: {
+export function ChatHistory({ tools, name, messages, kept, goTo, drawMore, earlier, hidden = false, shown = true, say }: {
   tools: HistoryTools;
   /** The chat's name: the export's, and the media list's. */
   name: string;
@@ -88,8 +88,8 @@ export function ChatHistory({ tools, name, messages, kept, goTo, drawMore, earli
   drawMore?: (count: number) => void;
   /** Fetches older messages from the chat's server, while it has more. */
   earlier?: () => Promise<unknown>;
-  /** Whether the chat may be written out: not a hidden place's. */
-  exportable: boolean;
+  /** Whether the chat is a hidden place's: its export says first that the file shows it is there. */
+  hidden?: boolean;
   /** Whether the chat is on the screen: the lists show over it only then. */
   shown?: boolean;
   /** Says how the export went, where the chat says such things. */
@@ -157,9 +157,7 @@ export function ChatHistory({ tools, name, messages, kept, goTo, drawMore, earli
 
   // Writes the chat out as text where the owner picks (lib/chat-export.ts), once they say so.
   async function exportChat() {
-    if (!exportable) return;
-    const asked = t('Its messages are written to a text file, with their times and who wrote them, saved where you choose. The file is not encrypted: anyone who has it, or any app that reads where it is, can read the chat. Photos, files and voice messages are only named, and messages that disappear are left out.');
-    if (!(await choose(t('Export this chat?'), asked, t('Cancel'), t('Export')))) return;
+    if (!(await choose(t('Export this chat?'), exportAsked({ hidden }), t('Cancel'), t('Export')))) return;
     const at = Date.now();
     try {
       const { messages: shownNow, kept: keptNow } = now.current;

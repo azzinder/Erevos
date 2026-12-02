@@ -259,7 +259,8 @@ della chat), quelli di una chat XMPP o Nostr, e }ogni SMS e MMS della conversazi
 vecchio carica la conversazione fino a lì. Niente di ciò che scrivi nella ricerca lascia il telefono. Foto e file sono
 elencati, e un tocco porta a ciascuno nella chat, dove un tocco lo prende dal suo server come prima, così nessun
 server sa quali hai guardato; le immagini di un MMS si vedono nell’elenco stesso. **Esporta chat** scrive la chat come
-per un contatto, dopo la stessa domanda; le chat di un luogo nascosto non si esportano.
+per un contatto, dopo la stessa domanda; anche la chat di un luogo nascosto, dopo che la domanda ha detto che il file
+mostra che la chat esiste.
 
 Una buona prima ora:
 
@@ -1076,8 +1077,11 @@ telefono, sigillato con la chat. **Come l’app** le ridà l’aspetto dell’ap
 Per tenere una chat fuori da Erevos, tocca il suo nome e poi **Esporta chat**: i suoi messaggi vanno in un file di
 testo, ogni giorno sotto la sua data e ogni messaggio con la sua ora e chi l’ha scritto, salvato nella cartella che
 scegli (su un computer, dove scegli). Il file non è crittografato: chiunque lo abbia, o qualsiasi app che legge quella
-cartella, può leggerlo. Foto, file e messaggi vocali sono solo nominati, i messaggi effimeri sono esclusi, e le chat
-nascoste non vengono esportate, così nessun file fuori da Erevos mostra che esistono.
+cartella, può leggerlo. Foto, file e messaggi vocali sono solo nominati, e i messaggi effimeri sono esclusi. Ciò che è
+stato importato nella chat da un’altra app di messaggi viene scritto insieme, e ogni messaggio dice da dove viene; una
+chat importata ha **Esporta chat** anche nella propria schermata. Anche una chat nascosta si può esportare: la domanda
+dice prima che il file, fuori da Erevos, mostra che la chat esiste, e che lì Erevos non può né nasconderlo né
+cancellarlo.
 
 **Perché:** un messaggio effimero viene escluso, e così una sua citazione, perché chi l’ha inviato voleva che
 scomparisse, non che restasse in un file.

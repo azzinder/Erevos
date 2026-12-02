@@ -43,7 +43,7 @@ import { watchHiddenAway } from '../lib/hidden-away';
 import { isPicking } from '../lib/picking';
 import { loadPhotoQuality, savePhotoQuality } from '../lib/photo-quality';
 import { saveFile, saveText } from '../lib/save-file';
-import { chatText, exportName } from '../lib/chat-export';
+import { chatText, exportAsked, exportName, importedWritten } from '../lib/chat-export';
 import { FileViewer, openRefWith, shownOf, useShownPhotos } from '../components/attachment';
 import { ComposerPanel, DraftComposer, IconButton, useDraft, type ComposerTile, type ComposerWay, type SendWay } from '../components/composer';
 import { ConnectPicker, useCanConnect } from '../components/connect-picker';
@@ -5057,17 +5057,20 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     setViewing(message);
   }
 
-  // Writes the chat out as text where the owner picks (lib/chat-export.ts), once they say so.
-  // Hidden chats are not written out: a file outside Erevos would show they are there.
+  // Writes the chat out as text where the owner picks (lib/chat-export.ts), once they say so, with
+  // what was imported into it from another messenger (lock/archive.ts). A hidden place's too: the
+  // question says first that the file, outside Erevos, shows the chat is there.
   async function exportChat() {
-    if (!selectedContact || hiddenKey) return;
+    if (!selectedContact) return;
     setDetails(false);
     const them = selectedName;
-    const asked = t('Its messages are written to a text file, with their times and who wrote them, saved where you choose. The file is not encrypted: anyone who has it, or any app that reads where it is, can read the chat. Photos, files and voice messages are only named, and messages that disappear are left out.');
-    if (!(await choose(t('Export this chat?'), asked, t('Cancel'), t('Export')))) return;
+    // As kept now, not as the thread drew them: all of them, whatever it shows.
+    const brought = archive && selectedIdentity ? archive.linked(selectedIdentity) : [];
+    if (!(await choose(t('Export this chat?'), exportAsked({ hidden: !!hiddenKey, imported: brought.length > 0 }), t('Cancel'), t('Export')))) return;
     const now = Date.now();
     try {
-      const where = await saveText(exportName(them, now), chatText(messages.filter((m) => m.peer === selectedContact), them, now));
+      const written = [...importedWritten(brought.map((m) => ({ ...m, via: SOURCE_LABELS[m.source] })), mediaText), ...messages.filter((m) => m.peer === selectedContact)];
+      const where = await saveText(exportName(them, now), chatText(written, them, now));
       if (where) setNote(t('Saved in {where}. There it is outside Erevos, not sealed.', { where }));
     } catch (error) {
       setNote(t('Not saved. {error}', { error: errorText(error) }));
@@ -7270,12 +7273,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                             ))}
                           </View>
                         ) : null}
-                        {!hiddenKey ? (
-                          <>
-                            <View style={styles.rule} />
-                            <DetailRow title={t('Export chat')} onPress={() => void exportChat()} />
-                          </>
-                        ) : null}
+                        <View style={styles.rule} />
+                        <DetailRow title={t('Export chat')} onPress={() => void exportChat()} />
                         {chatSms.number ? (
                           <>
                             <View style={styles.rule} />

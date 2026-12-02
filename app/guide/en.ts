@@ -242,7 +242,7 @@ of an XMPP or Nostr chat, and }every SMS and MMS of the conversation on the phon
 conversation back to it. Nothing you type in the search leaves the phone. Photos and files are listed, and a tap goes
 to each in the chat, where a tap fetches it from its server as before, so no server learns which ones you looked at;
 an MMS's pictures show in the list itself. **Export chat** writes the chat out as for a contact, after the same
-question; a hidden place's chats are not exported.
+question; a hidden place's chat too, once the question has said that the file shows the chat exists.
 
 A good first hour:
 
@@ -1000,9 +1000,11 @@ colors, letters, wallpaper, messages and their text size), for that chat only. A
 
 To keep a chat outside Erevos, tap its name and then **Export chat**: its messages go into a text file, each day under its
 date and each message with its time and who wrote it, saved in the folder you pick (on a computer, where you choose). The
-file is not encrypted: anyone who has it, or any app that reads that folder, can read it. Photos, files and voice messages
-are only named, messages that disappear are left out, and hidden chats are not exported, so that no file outside Erevos
-shows they are there.
+file is not encrypted: anyone who has it, or any app that reads that folder, can read it. Photos, files and voice
+messages are only named, and messages that disappear are left out. What was imported into the chat from another
+messenger is written out with it, each message saying where it came from, and an imported chat has **Export chat** on
+its own screen too. A hidden chat can be exported as well: the question says first that the file, outside Erevos, shows
+that the chat exists, and that Erevos cannot hide or delete it there.
 
 **Why:** a message that disappears is left out, and so is a quote of one, as whoever sent it meant it to disappear,
 not to stay in a file.

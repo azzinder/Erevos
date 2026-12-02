@@ -734,6 +734,10 @@ export const messages: Record<string, string> = {
     'Il part en copie, envoyé à nouveau et chiffré de bout en bout, marqué comme transféré mais sans dire d’où.',
   // Writing a chat out as text (lib/chat-export.ts).
   'Export chat': 'Exporter la discussion',
+  'What was imported into this chat from another messenger is written out with it.':
+    'Ce qui a été importé dans cette discussion depuis une autre messagerie est écrit avec elle.',
+  'This chat is among hidden chats: the file, outside Erevos, shows that the chat exists, and Erevos cannot hide or delete it there.':
+    'Cette discussion fait partie des discussions masquées : le fichier, hors d’Erevos, montre que la discussion existe, et Erevos ne peut ni le cacher ni le supprimer là-bas.',
   'Export this chat?': 'Exporter cette discussion ?',
   Export: 'Exporter',
   'Its messages are written to a text file, with their times and who wrote them, saved where you choose. The file is not encrypted: anyone who has it, or any app that reads where it is, can read the chat. Photos, files and voice messages are only named, and messages that disappear are left out.':

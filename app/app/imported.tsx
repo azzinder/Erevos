@@ -11,10 +11,11 @@ import { Attachment, FileViewer, SHOWN_PHOTOS, useShownPhotos } from '../compone
 import { FoundExport, useImportFlow } from '../components/import-flow';
 import { Button, Card, Chip, Page, Row, Text, TextButton } from '../components/ui';
 import { ask } from '../lib/alert';
+import { chatText, exportAsked, exportName, importedWritten } from '../lib/chat-export';
 import { askToShare } from '../lib/chat-share';
 import { plural, t } from '../lib/i18n';
 import { mediaText, shownTime, SOURCE_LABELS } from '../lib/imports';
-import { saveFile } from '../lib/save-file';
+import { saveFile, saveText } from '../lib/save-file';
 import { Archive, type ArchivedMessage, type ChatSummary } from '../lock/archive';
 import type { FileRef } from '../lock/attachment-files';
 import { loadE2EData } from '../lock/e2e-data';
@@ -26,7 +27,8 @@ import { useStyles } from '../theme/context';
 // (lock/archive.ts). They are only to read: Erevos cannot show who really wrote them, and they
 // are sent nowhere on their own. One can go on in Erevos: linked to one of the space's contacts, it
 // shows in the chat with them, ahead of the new messages, and can be shared with them alone (their
-// chat asks first and sends it, lib/chat-share.ts).
+// chat asks first and sends it, lib/chat-share.ts). Each can be written out as text, as an Erevos
+// chat can (lib/chat-export.ts).
 
 type Contact = { identity: string; name: string; locked?: boolean };
 
@@ -231,6 +233,26 @@ function ChatView({ archive, chat, contacts, onLink, onBack, onDelete }: {
     }
   }
 
+  // Writes the chat out as text where the owner picks (lib/chat-export.ts), once they say so.
+  function exportChat() {
+    ask(t('Export this chat?'), exportAsked(), [
+      { text: t('Cancel'), style: 'cancel' },
+      {
+        text: t('Export'),
+        onPress: () => {
+          const now = Date.now();
+          const written = importedWritten(
+            messages.map(([at, sender, text, media, files = []]) => ({ at, sender, text, media, files, mine: chat.me !== '' && sender === chat.me })),
+            mediaText,
+          );
+          saveText(exportName(title, now), chatText(written, title, now))
+            .then((where) => where && setNote(t('Saved in {where}. There it is outside Erevos, not sealed.', { where })))
+            .catch((error) => setNote(t('Not saved. {error}', { error: errorText(error) })));
+        },
+      },
+    ]);
+  }
+
   const render = ({ item: [at, sender, text, kinds, kept = []] }: { item: ArchivedMessage }) => {
     const mine = chat.me !== '' && sender === chat.me;
     const files = mediaText(kinds);
@@ -302,6 +324,7 @@ function ChatView({ archive, chat, contacts, onLink, onBack, onDelete }: {
       ) : (
         <TextButton title={t('Continue in Erevos')} onPress={() => setPicking(true)} />
       )}
+      <TextButton title={t('Export chat')} onPress={exportChat} />
       <FlatList
         data={newestFirst}
         // Android's clipping of rows off the screen closed Erevos on Fabric (a row added twice).

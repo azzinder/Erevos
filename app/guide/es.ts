@@ -260,8 +260,8 @@ como hace el principio del chat), los de un chat de XMPP o Nostr, y }cada SMS y 
 ir a un SMS más antiguo carga la conversación hasta él. Nada de lo que escribes en la búsqueda sale del teléfono. Las
 fotos y los archivos aparecen en la lista, y un toque lleva a cada uno en el chat, donde un toque lo trae de su
 servidor como antes, así ningún servidor sabe cuáles miraste; las imágenes de un MMS se ven en la propia lista.
-**Exportar chat** escribe el chat como para un contacto, tras la misma pregunta; los chats de un lugar oculto no se
-exportan.
+**Exportar chat** escribe el chat como para un contacto, tras la misma pregunta; también el chat de un lugar oculto,
+después de que la pregunta diga que el archivo muestra que el chat existe.
 
 Una buena primera hora:
 
@@ -1083,8 +1083,11 @@ queda en este teléfono, sellado con el chat. **Como la app** le devuelve el asp
 Para guardar un chat fuera de Erevos, toca su nombre y luego **Exportar chat**: sus mensajes van a un archivo de texto,
 cada día bajo su fecha y cada mensaje con su hora y quién lo escribió, guardado en la carpeta que elijas (en un
 ordenador, donde elijas). El archivo no está cifrado: cualquiera que lo tenga, o cualquier app que lea esa carpeta,
-puede leerlo. Las fotos, los archivos y los mensajes de voz solo se nombran, los mensajes que desaparecen se omiten, y
-los chats ocultos no se exportan, para que ningún archivo fuera de Erevos muestre que existen.
+puede leerlo. Las fotos, los archivos y los mensajes de voz solo se nombran, y los mensajes que desaparecen se omiten.
+Lo que se importó al chat desde otra app de mensajería se escribe con él, y cada mensaje dice de dónde vino; un chat
+importado tiene **Exportar chat** también en su propia pantalla. Un chat oculto también se puede exportar: la pregunta
+dice primero que el archivo, fuera de Erevos, muestra que el chat existe, y que Erevos no puede ocultarlo ni borrarlo
+allí.
 
 **Por qué:** un mensaje que desaparece se omite, y también una cita de uno, porque quien lo envió quería que
 desapareciera, no que se quedara en un archivo.

@@ -9,7 +9,7 @@ import { BackHandler, Platform, Pressable, ScrollView, View, type LayoutChangeEv
 import { ask } from '../lib/alert';
 import { bytesSource, readFile, takeOffRelay } from '../lib/attachments';
 import { cardWords } from '../lib/card-share';
-import { chatText, exportName } from '../lib/chat-export';
+import { chatText, exportAsked, exportName } from '../lib/chat-export';
 import { choose as chooseOption, editableWords, joinedText, placeWords, pollOpen, pollWords, stillEditable, threadRoots, threadSizes, type Place, type Poll } from '../lib/chat-parts';
 import { CAN_COPY, copyText } from '../lib/clipboard';
 import type { Among } from '../lib/contact-book';
@@ -528,7 +528,8 @@ export function useGroupMessages({ id, info, messages, name, onNote, scroll, at,
   // Writes the group out as text where the owner picks (lib/chat-export.ts), once they say so.
   async function exportGroup() {
     if (!info) return;
-    const asked = t('Its messages are written to a text file, with their times and who wrote them, saved where you choose. The file is not encrypted: anyone who has it, or any app that reads where it is, can read the chat. Photos, files and voice messages are only named, and messages that disappear are left out.');
+    // A hidden place's group: the question says first that the file shows it is there.
+    const asked = exportAsked({ hidden: !!where.at.hidden });
     const go = await new Promise<boolean>((resolve) =>
       ask(t('Export this chat?'), asked, [
         { text: t('Cancel'), style: 'cancel', onPress: () => resolve(false) },
