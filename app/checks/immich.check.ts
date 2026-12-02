@@ -374,14 +374,20 @@ test("the server's albums and folders are listed as Immich writes them, and a fo
   // What is asked of the server: its albums, an album's own by its id, its folders, and one folder by the path the server gave.
   const lib = read('lib/collection-immich.ts');
   assert.ok(lib.includes("ask(immich, tor, 'GET', 'albums', undefined, LIST_MOST)"));
+  // Immich before 3 gives a plain albums the owner's own alone: those shared with him are asked too, and kept once.
+  assert.ok(lib.includes("ask(immich, tor, 'GET', 'albums?shared=true', undefined, LIST_MOST).catch(() => null)"));
+  assert.ok(lib.includes('return albumsOf([...(Array.isArray(own) ? own : []), ...(Array.isArray(theirs) ? theirs : [])]);'));
   assert.ok(lib.includes("album === undefined ? { visibility: 'timeline' } : { albumIds: [album] }"));
   assert.ok(lib.includes('if (album !== undefined && !IMMICH_ID.test(album)) return'));
   assert.ok(lib.includes("'view/folder/unique-paths'") && lib.includes('`view/folder?path=${encodeURIComponent(path)}`'));
   // Nothing on the server is changed from the tab: it only reads, and search is the one thing it posts.
   const asks = [...lib.matchAll(/\bask\((?:immich|\{ url, key \}), tor, '([A-Z]+)', (['`][^'`]+)/g)].map((m) => `${m[1]} ${m[2].slice(1)}`);
-  assert.equal(asks.length, 5, asks.join(', '));
+  assert.equal(asks.length, 6, asks.join(', '));
   assert.deepEqual(asks.filter((one) => !one.startsWith('GET ')), ['POST search/metadata', 'POST search/metadata']);
   // The tab offers the three, steps back out of an album or a folder, and holds nothing but small pictures.
   const tab = read('components/collection-immich.tsx');
   for (const word of ["t('Everything')", "t('Albums')", "t('Folders')", "BackHandler.addEventListener('hardwareBackPress'"]) assert.ok(tab.includes(word), word);
+  // Another server (address or key changed) keeps nothing of the one before: its folders are asked anew.
+  assert.ok(tab.includes('folders && !again && foldersOf.current === server ? folders'));
+  for (const word of ['setAlbums([]);', 'setFolders(null);', 'setAlbum(null);', 'setPath([]);']) assert.ok(tab.includes(word), word);
 });

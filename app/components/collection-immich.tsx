@@ -125,6 +125,8 @@ export function ImmichList({
   const [albums, setAlbums] = useState<ImmichAlbum[]>([]);
   // The server's folders as it writes them: null until asked.
   const [folders, setFolders] = useState<string[] | null>(null);
+  // The server those folders are of: another one (the address or key changed) asks its own.
+  const foldersOf = useRef<{ url: string; key: string } | null>(null);
   const [assets, setAssets] = useState<ImmichAsset[]>([]);
   // The next page to fetch (from 1), null at the end.
   const [next, setNext] = useState<number | null>(1);
@@ -153,8 +155,9 @@ export function ImmichList({
           setAssets([]);
           setNext(null);
         } else if (view === 'folders') {
-          const all = folders && !again ? folders : await immichFolders(server, tor);
+          const all = folders && !again && foldersOf.current === server ? folders : await immichFolders(server, tor);
           if (mine !== run.current) return;
+          foldersOf.current = server;
           if (all !== folders) setFolders(all);
           const own = insideFolder(all, path).own;
           const got = own === null ? [] : await immichFolder(server, tor, own);
@@ -180,6 +183,19 @@ export function ImmichList({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [server, tor, view, album?.id, path],
   );
+
+  // Another server (its address or key changed while this shows): nothing of the one before stays,
+  // and what was open there is closed.
+  const shownFor = useRef(server);
+  useEffect(() => {
+    if (shownFor.current === server) return;
+    shownFor.current = server;
+    setAlbums([]);
+    setFolders(null);
+    setAlbum(null);
+    setPath([]);
+    setShowing(null);
+  }, [server]);
 
   useEffect(() => {
     setAssets([]);

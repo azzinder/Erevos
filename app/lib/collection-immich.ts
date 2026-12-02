@@ -115,7 +115,13 @@ export async function immichAlbums(immich: Pick<CollectionImmich, 'url' | 'key'>
   const answer = await ask(immich, tor, 'GET', 'albums', undefined, LIST_MOST);
   const trouble = immichListTrouble(answer.status, 'albums');
   if (trouble) throw new Error(trouble);
-  return albumsOf(jsonOf(answer.bytes));
+  const own = jsonOf(answer.bytes);
+  // Immich before 3 answers a plain albums with the owner's own alone; the ones shared with him
+  // come with shared=true (Immich 3 gives both to a plain one and leaves shared aside). Both are
+  // asked and kept once each; the shared ones missing leaves the own ones shown.
+  const shared = await ask(immich, tor, 'GET', 'albums?shared=true', undefined, LIST_MOST).catch(() => null);
+  const theirs = shared && shared.status >= 200 && shared.status < 300 ? jsonOf(shared.bytes) : [];
+  return albumsOf([...(Array.isArray(own) ? own : []), ...(Array.isArray(theirs) ? theirs : [])]);
 }
 
 /** The folders the server's photos and videos lie in, as it writes them (lib/immich-api.ts insideFolder walks them): throws why not, in words. */
