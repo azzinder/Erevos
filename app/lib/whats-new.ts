@@ -24,7 +24,9 @@ export type Changes = { forYou: string[]; underTheHood: string[] };
 export type WhatsNew = Changes & { version: string };
 
 export const NEXT: Changes = {
-  forYou: [],
+  forYou: [
+    mark("**A hidden chat on a restored phone heals without waiting**: a chat moved into hidden chats, on a phone whose backup was put back before 3.0.0-rc.7, now starts its new encrypted conversation by itself the first time you open its hidden chats after the update, instead of waiting for a message from the other phone, and sends again its messages of the last two weeks that still have one tick (✓). See [Backups](#backup)."),
+  ],
   underTheHood: [],
 };
 

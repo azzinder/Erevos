@@ -1120,6 +1120,7 @@ export class E2E {
     if (takesPart) e2e.fanout = await loadFanoutData(holder, space, key);
     if (takesPart && holder === 'space') await keepFanoutFile(space, key, e2e.fanout).catch(() => undefined);
     if (restore && data.restore !== restore && core.canRestore()) await e2e.putBack(restore, made);
+    else if (core.canRestore()) await e2e.dueMoved();
     return e2e;
   }
 
@@ -1177,7 +1178,24 @@ export class E2E {
         return started === restored && this.waitsForSpace(restored) ? { ...restored, anewDue: now } : started;
       }),
     );
-    await this.save({ ...this.data, contacts, restore, ...(made ? {} : { putBack: now }), ready: undefined, gone: withGone(this.data.gone, ready) });
+    await this.save({ ...this.data, contacts, restore, anewFor: restore, ...(made ? {} : { putBack: now }), ready: undefined, gone: withGone(this.data.gone, ready) });
+  }
+
+  // Hidden chats a backup was put back for by an Erevos from before a chat moved here from the space
+  // could start anew (startAnew as the space's account, movedVoice): it started none with such a
+  // chat then, and marked the backup put back. Since then one starts only once a packet of their
+  // contact's opens in none here (startAgainBroken), which takes their phone to write first, both
+  // hidden chats open in turn, and nothing says so: the chat stays at one mark both ways meanwhile.
+  // Each such chat is due its new conversation now, once for that backup (E2EData.anewFor), started
+  // as the space's chats are open (startDue), and what it sent since with no word of having come
+  // goes again in it (Contact.sendAgain, held back until it started: sendAgainDue). Not on a linked
+  // device, nor for a request not accepted.
+  private async dueMoved(): Promise<void> {
+    const restore = this.data.restore;
+    if (!restore || this.data.anewFor === restore) return;
+    const now = Date.now();
+    const due = (c: Contact) => this.spaceLater && !this.data.own && !!c.ownIdentity && c.anewDue === undefined && !c.request && c.conversations.length > 0;
+    await this.save({ ...this.data, contacts: this.data.contacts.map((c) => (due(c) ? { ...c, anewDue: now, sendAgain: againSince(c, now) } : c)), anewFor: restore });
   }
 
   // A new conversation with a contact a backup put back (putBack), started with the newest prekeys
@@ -1261,7 +1279,11 @@ export class E2E {
           if (contact.anewDue === undefined || this.waitsForSpace(contact)) return contact;
           started = true;
           const { anewDue: _due, ...rest } = contact;
-          return this.startAnew(rest, now);
+          // One whose messages wait to go again in it (dueMoved) is sent in at once, as one started for
+          // a conversation that broke is: the one it would go on in is the one they cannot open.
+          const broken = rest.sendAgain !== undefined;
+          const anew = await this.startAnew(rest, now, broken);
+          return broken && anew !== rest ? { ...anew, restartedAt: now } : anew;
         }),
       );
       if (started) await this.save({ ...this.data, contacts });
@@ -1277,7 +1299,8 @@ export class E2E {
    */
   sendAgainDue(): { identity: string; since: number }[] {
     if (this.link?.through) return [];
-    return this.data.contacts.filter((c) => c.sendAgain !== undefined).map((c) => ({ identity: c.identity, since: c.sendAgain! }));
+    // Not while the new conversation they are to go in is still due (startDue): they would go in the one that broke.
+    return this.data.contacts.filter((c) => c.sendAgain !== undefined && c.anewDue === undefined).map((c) => ({ identity: c.identity, since: c.sendAgain! }));
   }
 
   /** Those messages to the contact are marked to go again (sendAgainDue). */

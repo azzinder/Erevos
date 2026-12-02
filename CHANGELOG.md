@@ -10,6 +10,18 @@ and 0.1.15 never came out.
 
 ## Unreleased
 
+### For you
+
+- **A moved hidden chat on a phone restored before 3.0.0-rc.7 heals without waiting** (#96): 3.0.0-rc.7 let a chat moved
+  into hidden chats start a new encrypted conversation, but where the backup had been put back by an Erevos before it,
+  the restore was already counted as done, so the chat started one only once a new message from the other phone came and
+  failed to open. That took the other phone to write first and both hidden chats to be open in turn, a few times, as
+  hidden chats reach the server only while open, and nothing on the screen said so: meanwhile the chat stayed at one
+  tick both ways. Such a chat now starts its new conversation by itself, once, the first time its hidden chats are open
+  with their space after the update, and sends again in it its messages of the last two weeks that still have one tick,
+  never in the conversation that broke. The other phone takes it the next time its hidden chats are open
+  (`E2EData.anewFor`, `E2E.dueMoved`, `startDue`; `sendAgainDue` waits for the start).
+
 ### Under the hood
 
 - `npm audit` passes again: ws goes to 7.5.14 (GHSA-37g9-w4hg-h9qr, memory used up through answers to pings) and terser

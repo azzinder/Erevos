@@ -610,6 +610,10 @@ export type E2EData = {
   /** The restore of a backup (lock/restored.ts) the conversations were last moved past, or ''.
    *  Missing in what was kept before it. */
   restore: string;
+  /** The restore (`restore`) for which the chats moved here from the space were given their new
+   *  conversation, or were marked due one (lib/e2e.ts putBack, dueMoved): an Erevos from before
+   *  they could start one left it out, so each is due one, once. Missing in what was kept before it. */
+  anewFor?: string;
   /** The account's newer prekeys (lib/e2e.ts PREKEYS_EVERY), newest first, each its secret and
    *  bundle (base64) and when it was made (ms): contacts start their next conversations with the
    *  newest, and a first packet opens with any kept. Missing in what was kept before them. */
@@ -998,6 +1002,7 @@ function checked(value: unknown): E2EData {
     contacts,
     seen: Array.isArray(v.seen) ? v.seen.filter(isHex) : [],
     restore: isHex(v.restore) && v.restore.length === 32 ? v.restore : '',
+    ...(isHex(v.anewFor) && v.anewFor.length === 32 ? { anewFor: v.anewFor } : {}),
     ...(Array.isArray(v.prekeys) ? { prekeys: v.prekeys.map(checkedPrekeys).filter((p): p is Prekeys => p !== null).slice(0, MAX_PREKEYS) } : {}),
     ...(isBase64(v.endpoint) && v.endpoint ? { endpoint: v.endpoint } : {}),
     ...(own ? { own } : {}),
