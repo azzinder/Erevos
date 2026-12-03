@@ -6,15 +6,17 @@
 export const guide = `
 ## What Erevos is {#about}
 
-Erevos is a messenger made for privacy. You need no account, no phone number and no email to use it, and it is
-meant to keep working wherever you are: through a nearby phone with no network at all, over Wi-Fi, or over the
-internet.
+{~Erevos is a private safe and a private way to talk, in one app.|Erevos Lite is Erevos's private way to talk, and nothing else.} What you say{~, and what you keep,} stays
+encrypted on your device, and no one needs your phone number, your email or an account to reach you.
 
-- **Nearby, without internet:** two Android phones talk directly over Bluetooth, Wi-Fi Aware or Wi-Fi Direct, end-to-end
-  encrypted, and phones and computers on the same Wi-Fi or a phone's hotspot do too. With a LoRa radio, texts go kilometres.
-- **Through a server:** over Wi-Fi or the internet, through a small server that you can run yourself.
-- **Spaces:** a password lock, a second password that opens a separate, empty Erevos, and hidden chats in every
-  space.
+- **Talk:** messages, voice and video calls and groups, end-to-end encrypted. Through a server, through Nostr, or with
+  no internet at all, through phones nearby or a LoRa radio. You choose how visible you are: SPEED, ANONYMOUS or
+  INVISIBLE, at the top of **Settings**.
+- **Keep:** {~the Collection holds your photos, videos, music and files, each encrypted with its own key, and Erevos's
+  own camera puts what it takes straight into it, never into the phone's gallery. Its **Cards** keep loyalty cards with their barcodes, both sides of an ID card, boarding passes and tickets. }A second password opens a hidden
+  space, hidden chats wait behind a PIN, and a panic button wipes it all at once.
+- **Control:** one encrypted backup of everything, into a folder or onto your own server or Nextcloud. LPHL's server,
+  one of your own, or none at all: you choose, and you can change it. {~Your own Immich server can show in the Collection too.}
 - **Appearance:** the LPHL looks: Classic, Modernist and Nocturne, twelve palettes, and glass as on lphl.nekten.eu.
 
 {-**Erevos+** is the same app with more: chats with people on Telegram, Messenger, Signal, Session, Matrix, XMPP

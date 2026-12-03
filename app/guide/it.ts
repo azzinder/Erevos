@@ -6,17 +6,18 @@
 export const guide = `
 ## Che cos’è Erevos {#about}
 
-Erevos è un’app di messaggistica fatta per la privacy. Per usarla non ti servono un account, un numero di telefono o
-un’email, ed è pensata per continuare a funzionare ovunque tu sia: tramite un telefono vicino senza alcuna rete, via
-Wi-Fi o via internet.
+{~Erevos è una cassaforte privata e un modo privato di parlare, in un’unica app.|Erevos Lite è il modo privato di parlare di Erevos, e nient’altro.} Ciò che dici{~ e ciò che custodisci} resta
+cifrato sul tuo dispositivo, e nessuno ha bisogno del tuo numero di telefono, della tua email o di un account per trovarti.
 
-- **Da vicino, senza internet:** due telefoni Android si parlano direttamente via Bluetooth, Wi-Fi Aware o Wi-Fi
-  Direct, con crittografia end-to-end, e lo stesso fanno telefoni e computer sulla stessa rete Wi-Fi o sull’hotspot di
-  un telefono. Con una radio LoRa, i testi arrivano a chilometri di distanza.
-- **Tramite un server:** via Wi-Fi o internet, attraverso un piccolo server che puoi far funzionare tu stesso.
-- **Spazi:** un blocco con password, una seconda password che apre un Erevos separato e vuoto, e chat nascoste in ogni
-  spazio.
-- **Aspetto:** gli stili di LPHL: Classic, Modernist e Nocturne, dodici tavolozze e il vetro come su lphl.nekten.eu.
+- **Parla:** messaggi, chiamate vocali e video e gruppi, cifrati end-to-end. Tramite un server, tramite Nostr o senza
+  alcuna rete internet, attraverso telefoni vicini o una radio LoRa. Scegli quanto sei visibile: SPEED, ANONYMOUS o
+  INVISIBLE, in cima alle **Impostazioni**.
+- **Custodisci:** {~la Raccolta tiene foto, video, musica e file, ognuno cifrato con la sua chiave, e la fotocamera di
+  Erevos ci mette direttamente ciò che scatta, mai nella galleria del telefono. Le sue **Tessere** tengono carte fedeltà con il loro codice a barre, i due lati di un documento d’identità, carte d’imbarco e biglietti. }Una seconda password apre uno spazio
+  nascosto, le chat nascoste aspettano dietro un PIN e un pulsante antipanico cancella tutto in un colpo.
+- **Decidi:** un backup cifrato di tutto, in una cartella, sul tuo server o su Nextcloud. Il server di LPHL, uno tuo o
+  nessuno: scegli tu, e puoi cambiare quando vuoi. {~Anche il tuo server Immich può comparire nella Raccolta.}
+- **Aspetto:** gli stili LPHL: Classic, Modernist e Nocturne, dodici palette e il vetro come su lphl.nekten.eu.
 
 {-**Erevos+** è la stessa app con di più: chat con persone su Telegram, Messenger, Signal, Session, Matrix, XMPP e
 Nostr, su Android 8.0 o successivo. Ci passi, o torni indietro, in **Aggiornamenti**: vedi

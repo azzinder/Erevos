@@ -6,18 +6,18 @@
 export const guide = `
 ## Qué es Erevos {#about}
 
-Erevos es una app de mensajería hecha para la privacidad. No necesitas cuenta, número de teléfono ni email para usarla,
-y está pensada para seguir funcionando estés donde estés: a través de un teléfono cercano sin ninguna red, por Wi-Fi o
-por internet.
+{~Erevos es una caja fuerte privada y una forma privada de hablar, en una sola app.|Erevos Lite es la forma privada de hablar de Erevos, y nada más.} Lo que dices{~ y lo que guardas} queda
+cifrado en tu dispositivo, y nadie necesita tu número de teléfono, tu correo ni una cuenta para encontrarte.
 
-- **Cerca, sin internet:** dos teléfonos Android hablan directamente por Bluetooth, Wi-Fi Aware o Wi-Fi Direct, con
-  cifrado de extremo a extremo, y lo mismo hacen teléfonos y ordenadores en la misma Wi-Fi o en el punto de acceso de un
-  teléfono. Con una radio LoRa, los textos llegan a kilómetros.
-- **A través de un servidor:** por Wi-Fi o por internet, a través de un pequeño servidor que puedes tener tú
-  mismo.
-- **Espacios:** un bloqueo con contraseña, una segunda contraseña que abre un Erevos aparte y vacío, y chats ocultos en
-  cada espacio.
-- **Apariencia:** los acabados de LPHL: Classic, Modernist y Nocturne, doce paletas, y cristal como en lphl.nekten.eu.
+- **Habla:** mensajes, llamadas de voz y vídeo y grupos, cifrados de extremo a extremo. Por un servidor, por Nostr o
+  sin internet, a través de teléfonos cercanos o de una radio LoRa. Eliges cuánto se te ve: SPEED, ANONYMOUS o
+  INVISIBLE, arriba en **Ajustes**.
+- **Guarda:** {~la Colección guarda tus fotos, vídeos, música y archivos, cada uno cifrado con su propia clave, y la
+  cámara propia de Erevos pone lo que toma directamente allí, nunca en la galería del teléfono. Sus **Tarjetas** guardan tarjetas de fidelidad con su código de barras, las dos caras de un documento de identidad, tarjetas de embarque y entradas. }Una segunda contraseña
+  abre un espacio oculto, los chats ocultos esperan tras un PIN y un botón de pánico lo borra todo de una vez.
+- **Decide:** una copia de seguridad cifrada de todo, en una carpeta, en tu propio servidor o en Nextcloud. El servidor
+  de LPHL, uno tuyo o ninguno: tú eliges, y puedes cambiarlo cuando quieras. {~Tu propio servidor Immich también puede verse en la Colección.}
+- **Apariencia:** los estilos de LPHL: Classic, Modernist y Nocturne, doce paletas y cristal como en lphl.nekten.eu.
 
 {-**Erevos+** es la misma app con más: chats con gente en Telegram, Messenger, Signal, Session, Matrix, XMPP y
 Nostr, en Android 8.0 o posterior. Pasa a ella, o vuelve, en **Actualizaciones**: ver [Erevos, Erevos+ o Erevos Lite, y betas](#update-channel).}

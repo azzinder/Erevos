@@ -6,18 +6,18 @@
 export const guide = `
 ## Ce qu’est Erevos {#about}
 
-Erevos est une messagerie faite pour la confidentialité. Tu n’as besoin ni de compte, ni de numéro de téléphone, ni
-d’e-mail pour l’utiliser, et elle est faite pour continuer à fonctionner où que tu sois : par un téléphone à proximité
-sans aucun réseau, par Wi-Fi, ou par internet.
+{~Erevos est un coffre-fort privé et une façon privée de parler, dans une seule app.|Erevos Lite est la façon privée de parler d’Erevos, et rien d’autre.} Ce que tu dis{~ et ce que tu gardes} reste
+chiffré sur ton appareil, et personne n’a besoin de ton numéro de téléphone, de ton e-mail ni d’un compte pour te joindre.
 
-- **À proximité, sans internet :** deux téléphones Android se parlent directement par Bluetooth, Wi-Fi Aware ou Wi-Fi
-  Direct, chiffré de bout en bout, et les téléphones et ordinateurs sur le même Wi-Fi ou sur le point d’accès d’un
-  téléphone aussi. Avec une radio LoRa, les textes vont à des kilomètres.
-- **Par un serveur :** par Wi-Fi ou par internet, via un petit serveur que tu peux faire tourner toi-même.
-- **Espaces :** un verrou par mot de passe, un second mot de passe qui ouvre un Erevos séparé et vide, et des
-  discussions masquées dans chaque espace.
-- **Apparence :** les rendus LPHL : Classic, Modernist et Nocturne, douze palettes, et le verre comme sur
-  lphl.nekten.eu.
+- **Parle :** messages, appels vocaux et vidéo et groupes, chiffrés de bout en bout. Par un serveur, par Nostr, ou
+  sans internet du tout, par des téléphones à proximité ou une radio LoRa. Tu choisis à quel point tu es visible :
+  SPEED, ANONYMOUS ou INVISIBLE, en haut des **Réglages**.
+- **Garde :** {~la Collection garde tes photos, vidéos, musique et fichiers, chacun chiffré avec sa propre clé, et
+  l’appareil photo d’Erevos y met directement ce qu’il prend, jamais dans la galerie du téléphone. Ses **Cartes** gardent les cartes de fidélité avec leur code-barres, les deux faces d’une carte d’identité, les cartes d’embarquement et les billets. }Un second mot de
+  passe ouvre un espace caché, les discussions cachées attendent derrière un code PIN, et un bouton panique efface tout d’un coup.
+- **Décide :** une sauvegarde chiffrée de tout, dans un dossier, sur ton propre serveur ou Nextcloud. Le serveur de
+  LPHL, l’un des tiens, ou aucun : c’est toi qui choisis, et tu peux changer quand tu veux. {~Ton propre serveur Immich peut aussi s’afficher dans la Collection.}
+- **Apparence :** les styles LPHL : Classic, Modernist et Nocturne, douze palettes, et le verre comme sur lphl.nekten.eu.
 
 {-**Erevos+** est la même app, avec plus : des discussions avec des gens sur Telegram, Messenger, Signal, Session,
 Matrix, XMPP et Nostr, sur Android 8.0 ou plus récent. On y passe, ou on en revient, dans **Mises à jour** : voir

@@ -6,16 +6,17 @@
 export const guide = `
 ## Šta je Erevos {#about}
 
-Erevos je aplikacija za razmjenu poruka napravljena za privatnost. Za korištenje vam ne trebaju nalog, broj telefona
-ni e-mail, i zamišljen je tako da radi gdje god da ste: preko telefona u blizini bez ikakve mreže, preko Wi-Fi mreže
-ili preko interneta.
+{~Erevos je privatni sef i privatan način razgovora, u jednoj aplikaciji.|Erevos Lite je Erevosov privatan način razgovora, i ništa više.} Ono što govorite{~ i ono što čuvate} ostaje
+šifrovano na vašem uređaju, i niko ne treba vaš broj telefona, e-mail ni nalog da bi vas pronašao.
 
-- **U blizini, bez interneta:** dva Android telefona razgovaraju direktno preko Bluetootha, Wi-Fi Aware ili Wi-Fi
-  Directa, šifrirano s kraja na kraj, a isto tako i telefoni i računari na istoj Wi-Fi mreži ili na hotspotu nekog
-  telefona. S LoRa radiom tekstovi idu kilometrima daleko.
-- **Preko servera:** preko Wi-Fi mreže ili interneta, kroz mali server koji možete sami pokretati.
-- **Prostori:** zaključavanje lozinkom, druga lozinka koja otvara zaseban, prazan Erevos, i skriveni razgovori u
-  svakom prostoru.
+- **Razgovarajte:** poruke, glasovni i video pozivi i grupe, šifrovani s kraja na kraj. Preko servera, preko Nostra ili
+  bez ikakvog interneta, preko telefona u blizini ili LoRa radija. Birate koliko ste vidljivi: SPEED, ANONYMOUS ili
+  INVISIBLE, na vrhu **Postavki**.
+- **Čuvajte:** {~Zbirka čuva vaše fotografije, videozapise, muziku i datoteke, svaku šifrovanu vlastitim ključem, a
+  Erevosova kamera ono što snimi stavlja pravo tamo, nikad u galeriju telefona. Njene **Kartice** čuvaju kartice lojalnosti sa bar-kodom, obje strane lične karte, karte za ukrcavanje i ulaznice. }Druga lozinka otvara skriveni
+  prostor, skriveni razgovori čekaju iza PIN-a, a dugme za paniku briše sve odjednom.
+- **Odlučujte:** jedna šifrovana rezervna kopija svega, u mapu, na vaš server ili u Nextcloud. Server LPHL-a, vaš ili
+  nikakav: vi birate, i možete promijeniti kad god želite. {~I vaš vlastiti Immich server može se prikazati u Zbirci.}
 - **Izgled:** LPHL izgledi: Classic, Modernist i Nocturne, dvanaest paleta i staklo kao na lphl.nekten.eu.
 
 {-**Erevos+** je ista aplikacija sa više: razgovori sa ljudima na Telegramu, Messengeru, Signalu, Sessionu, Matrixu,

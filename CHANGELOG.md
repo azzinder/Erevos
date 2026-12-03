@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **The guide's first section says what Erevos is now**: **What Erevos is** tells, in all eight languages, of
+  the four parts, talk, keep, control and appearance, with the three ways of being seen, the Collection and its
+  Cards, the hidden space and chats, the backup and your own server. Erevos Lite's guide speaks only of talking
+  (`guide/*.ts`).
 - **Leftovers ask first whether every PIN and password is typed** (#99): **Find leftovers** counted at once whatever
   the places read so far did not name, so with only the open space read, the photos and files of its hidden chats
   showed as gigabytes of leftovers, with **Delete them** beside them. It now asks first, every time, whether you typed

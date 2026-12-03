@@ -6,17 +6,18 @@
 export const guide = `
 ## O que é o Erevos {#about}
 
-O Erevos é um mensageiro feito para a privacidade. Você não precisa de conta, nem de número de telefone, nem de e-mail
-para usá-lo, e ele foi pensado para continuar funcionando onde quer que você esteja: por um celular por perto sem
-nenhuma rede, pelo Wi-Fi ou pela internet.
+{~O Erevos é um cofre privado e um jeito privado de conversar, em um só app.|O Erevos Lite é o jeito privado de conversar do Erevos, e nada mais.} O que você diz{~ e o que você guarda} fica
+criptografado no seu aparelho, e ninguém precisa do seu número de telefone, do seu e-mail ou de uma conta para achar você.
 
-- **Por perto, sem internet:** dois celulares Android falam direto por Bluetooth, Wi-Fi Aware ou Wi-Fi Direct,
-  criptografados de ponta a ponta, e celulares e computadores na mesma rede Wi-Fi ou no hotspot de um celular também.
-  Com um rádio LoRa, os textos vão a quilômetros.
-- **Por um servidor:** pelo Wi-Fi ou pela internet, através de um pequeno servidor que você mesmo pode rodar.
-- **Espaços:** um bloqueio com senha, uma segunda senha que abre um Erevos separado e vazio, e conversas ocultas em
-  cada espaço.
-- **Aparência:** os visuais do LPHL: Classic, Modernist e Nocturne, doze paletas, e vidro como em lphl.nekten.eu.
+- **Converse:** mensagens, chamadas de voz e vídeo e grupos, criptografados de ponta a ponta. Por um servidor, pelo
+  Nostr ou sem internet nenhuma, por celulares por perto ou por um rádio LoRa. Você escolhe quão visível é: SPEED,
+  ANONYMOUS ou INVISIBLE, no topo de **Configurações**.
+- **Guarde:** {~a Coleção guarda suas fotos, vídeos, músicas e arquivos, cada um criptografado com a própria chave, e a
+  câmera do Erevos coloca o que fotografa direto nela, nunca na galeria do celular. Os **Cartões** dela guardam cartões de fidelidade com o código de barras, os dois lados de um documento de identidade, cartões de embarque e ingressos. }Uma segunda senha abre um espaço
+  oculto, as conversas ocultas esperam atrás de um PIN e um botão de pânico apaga tudo de uma vez.
+- **Decida:** um backup criptografado de tudo, numa pasta, no seu próprio servidor ou no Nextcloud. O servidor da LPHL,
+  um seu ou nenhum: você escolhe, e pode mudar quando quiser. {~O seu próprio servidor Immich também pode aparecer na Coleção.}
+- **Aparência:** os visuais da LPHL: Classic, Modernist e Nocturne, doze paletas e vidro como em lphl.nekten.eu.
 
 {-O **Erevos+** é o mesmo app com mais: conversas com pessoas no Telegram, Messenger, Signal, Session, Matrix, XMPP
 e Nostr, no Android 8.0 ou mais recente. Passe para ele, ou volte, em **Atualizações**: veja
