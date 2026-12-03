@@ -85,6 +85,15 @@ and 0.1.15 never came out.
   builds, F-Droid's and the one that rebuilds a release now run Gradle with `--stacktrace`, so the next such stop names
   its cause; the APK they make is the same (`deploy/fdroid/build.sh`, `release.yml`, `release-lite.yml`,
   `release-android.yml`, `scripts/reproduce-apk.sh`).
+- **Each server gives its numbers to the LPHL Panel**: the server now writes, once a minute, how many phones are
+  connected, messages, notifications and call traffic, and keeps one line a day for 90 days, only numbers, never who
+  (`crates/erevos-relay/src/status.rs`). `deploy/relay/erevos-status` adds the machine, the backup and the certificates.
+- **Open places change without a restart**: the six open-place settings are read again while the server runs, and
+  `erevos-relay open-settings` sets or resets them (`crates/erevos-relay/src/open.rs`).
+- **All three servers from one page of the Panel**: `deploy/relay/erevos-panel` runs, for one SSH key that can run only
+  it, the server's tasks: restart, settings (never the secrets) that go back by themselves if the server does not
+  start, phones and invites, coupons, certificates, backup and restore, and the switch to the next version and back
+  (`deploy/relay/README.md`, **A panel on another machine**).
 
 ## 3.2.0-rc.8 (2026-12-02)
 
