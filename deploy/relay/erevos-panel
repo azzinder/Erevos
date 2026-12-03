@@ -7,77 +7,299 @@
 # command (see README.md, "A panel on another machine"). It reads what the
 # key asked for from SSH_ORIGINAL_COMMAND and does only this:
 #
-#   status                            erevos-status --json
-#   open-settings                     the open places' settings in force
-#   open-settings set name=value ...  change them (on, places, day,
-#                                     per_address, unused_days, first_days);
-#                                     the relay takes them within a minute
-#   open-settings reset               back to those of /etc/erevos-relay.env
+#   status                          erevos-status --json
+#   restart relay|turn              restart, and say whether it runs again
+#   settings                        the relay's settings, secrets hidden
+#   settings set NAME=value ...     change them (secrets and key files
+#   settings unset NAME ...         excepted), restart, and put the old ones
+#                                   back by itself if the relay then fails
+#   open-settings [set ...|reset]   the open places' settings (no restart)
+#   phones                          the names on the lines of the tokens file
+#   phone-add NAME                  a new phone's token, shown this once
+#   phone-remove NAME               take that phone's line out
+#   coupons                         the names of the relays whose coupons
+#                                   this one takes
+#   certs-renew                     certbot renew
+#   backup now|list                 a backup now; the backups there are
+#   backup restore ARCHIVE NAME     put the relay's state back from ARCHIVE,
+#                                   NAME being this machine's panel name; a
+#                                   backup is made first and the state as it
+#                                   was is kept beside it
+#   version                         the relay programs here: now, next, before
+#   version next|back               run the prepared one, or the one before,
+#                                   and go back by itself if it fails
 #
-# Anything else is refused. It never prints the relay's env file, a token or
-# an address. Each change is written to the system log.
+# Anything else is refused. It never prints a token already given, a secret,
+# a key or an address. Each change goes to the system log.
+#
+# Where things are on this machine: /etc/erevos-panel.conf, NAME=value lines
+# (no shell): NAME (how the panel calls it), RELAY_UNIT, TURN_UNIT, WEB_UNIT,
+# BACKUP_UNIT, BACKUP_SCRIPT, ENV_FILE, RELAY_BIN, STATE_DIR, STATUS_FILE,
+# CERTS, REACH.
 set -eu
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 umask 022
 
-env_file=${EREVOS_PANEL_ENV:-/etc/erevos-relay.env}
-relay=${EREVOS_PANEL_RELAY:-/usr/local/bin/erevos-relay}
-status=${EREVOS_PANEL_STATUS:-/usr/local/bin/erevos-status}
+conf=${EREVOS_PANEL_CONF:-/etc/erevos-panel.conf}
+NAME=$(hostname -s); RELAY_UNIT=erevos-relay; TURN_UNIT=coturn; WEB_UNIT=nginx
+BACKUP_UNIT=erevos-backup; BACKUP_SCRIPT=/usr/local/sbin/erevos-backup
+ENV_FILE=/etc/erevos-relay.env; RELAY_BIN=/usr/local/bin/erevos-relay
+STATE_DIR=/var/lib/private/erevos-relay
+STATUS_FILE=/var/lib/erevos-relay/queues.journal.status; CERTS=; REACH=
+if [ -r "$conf" ]; then
+    while IFS= read -r line; do
+        case $line in '#'* | '') continue ;; esac
+        key=${line%%=*}; val=${line#*=}
+        printf '%s' "$val" | grep -Eq '^[A-Za-z0-9 ./:=_@+-]*$' || continue
+        case $key in
+            NAME | RELAY_UNIT | TURN_UNIT | WEB_UNIT | BACKUP_UNIT | BACKUP_SCRIPT | ENV_FILE | RELAY_BIN | STATE_DIR | STATUS_FILE | CERTS | REACH)
+                eval "$key=\$val" ;;
+        esac
+    done < "$conf"
+fi
+status_cmd=${EREVOS_PANEL_STATUS:-/usr/local/bin/erevos-status}
 
 refuse() { echo "erevos-panel: $1" >&2; exit 2; }
+fail() { echo "erevos-panel: $1" >&2; exit 1; }
+log() { logger -t erevos-panel "$*" 2>/dev/null || true; }
 
-# Only the settings of open places from the relay's env file, so the
-# command sees what the relay saw; nothing else from it is read.
-open_env() {
-    [ -r "$env_file" ] || refuse "cannot read the relay's settings"
-    grep -E '^(EREVOS_RELAY_TOKENS|EREVOS_RELAY_OPEN(_[A-Z_]+)?)=' "$env_file" |
-        sed -e "s/=[\"']/=/" -e "s/[\"']\$//" |
-        grep -E '^[A-Z_]+=[A-Za-z0-9/._-]*$' || true
+# A setting's value as the relay reads it from the env file.
+env_value() { sed -n "s/^$1=//p" "$ENV_FILE" | tail -n 1 | sed -e "s/^[\"']//" -e "s/[\"']\$//"; }
+# Only settings whose names say they hold no secret may be shown or changed.
+secret() { case $1 in *TOKEN | *SECRET* | *PASSWORD* | *PASS) return 0 ;; *) return 1 ;; esac; }
+fixed() { case $1 in *_KEY | *TOKENS | *JOURNAL | *FILES | *STATUS) return 0 ;; *) return 1 ;; esac; }
+
+# The settings of the tokens and open places, to run the relay's commands
+# as the relay would see them.
+relay_env() {
+    grep -E '^(EREVOS_RELAY_TOKENS|EREVOS_RELAY_OPEN(_[A-Z_]+)?)=' "$ENV_FILE" |
+        sed -e "s/=[\"']/=/" -e "s/[\"']\$//" | grep -E '^[A-Z_]+=[A-Za-z0-9/._-]*$' || true
 }
 run_relay() {
-    vars=$(open_env)
+    vars=$(relay_env)
     # shellcheck disable=SC2086 # one NAME=value a word, checked above
-    env -i PATH="$PATH" $vars "$relay" open-settings "$@"
+    env -i PATH="$PATH" $vars "$RELAY_BIN" "$@"
 }
+tokens_file() { f=$(env_value EREVOS_RELAY_TOKENS); [ -n "$f" ] || fail "this relay has no file of tokens"; echo "$f"; }
+
+# Restarts a unit and waits up to 15 seconds: whether it then runs.
+restart_ok() {
+    systemctl reset-failed "$1" 2>/dev/null || true
+    systemctl restart "$1" 2>/dev/null || return 1
+    i=0
+    while [ $i -lt 5 ]; do
+        sleep 3
+        systemctl is-active -q "$1" || return 1
+        i=$((i + 1))
+    done
+}
+stamp() { date +%Y%m%d-%H%M%S; }
+name_ok() { printf '%s' "$1" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$'; }
 
 set -f
 # shellcheck disable=SC2086 # split into words on purpose, globbing off
 set -- ${SSH_ORIGINAL_COMMAND:-}
 set +f
-case ${1:-} in
-    status)
-        [ $# -eq 1 ] || refuse "status takes nothing more"
-        exec "$status" --json
+what=${1:-}; [ $# -gt 0 ] && shift
+case $what in
+status)
+    [ $# -eq 0 ] || refuse "status takes nothing more"
+    EREVOS_STATUS_RELAY_UNIT=$RELAY_UNIT EREVOS_STATUS_TURN_UNIT=$TURN_UNIT \
+        EREVOS_STATUS_WEB_UNIT=$WEB_UNIT EREVOS_STATUS_BACKUP_UNIT=$BACKUP_UNIT \
+        EREVOS_STATUS_FILE=$STATUS_FILE EREVOS_STATUS_CERTS=${CERTS:-$NAME} \
+        EREVOS_STATUS_REACH=$REACH EREVOS_STATUS_NAME=$NAME \
+        exec "$status_cmd" --json
+    ;;
+restart)
+    [ $# -eq 1 ] || refuse "restart relay|turn"
+    case $1 in relay) unit=$RELAY_UNIT ;; turn) unit=$TURN_UNIT ;; *) refuse "restart relay|turn" ;; esac
+    log "restart $unit asked by the panel"
+    if restart_ok "$unit"; then echo "$unit: runs"; else fail "$unit does not run after the restart"; fi
+    ;;
+settings)
+    sub=${1:-}; [ $# -gt 0 ] && shift
+    case $sub in
+    '')
+        grep -E '^EREVOS_[A-Z0-9_]+=' "$ENV_FILE" | while IFS= read -r line; do
+            key=${line%%=*}
+            if secret "$key"; then echo "$key=(κρυφό)"
+            elif fixed "$key"; then echo "$key=$(env_value "$key") (μόνο ανάγνωση)"
+            else echo "$key=$(env_value "$key")"; fi
+        done
         ;;
-    open-settings)
+    set | unset)
+        [ $# -ge 1 ] && [ $# -le 20 ] || refuse "$sub takes 1 to 20 settings"
+        new=$(mktemp "$ENV_FILE.panel.XXXXXX"); cp -p "$ENV_FILE" "$new"
+        for pair in "$@"; do
+            key=${pair%%=*}
+            printf '%s' "$key" | grep -Eq '^EREVOS_(RELAY|TURN)_[A-Z0-9_]{1,40}$' || { rm -f "$new"; refuse "$key: not a setting"; }
+            if secret "$key" || fixed "$key"; then rm -f "$new"; refuse "$key: the panel may not change it"; fi
+            grep -v "^$key=" "$new" > "$new.x" || true; cat "$new.x" > "$new"; rm -f "$new.x"
+            if [ "$sub" = set ]; then
+                case $pair in *=*) ;; *) rm -f "$new"; refuse "$pair is not NAME=value" ;; esac
+                val=${pair#*=}
+                [ ${#val} -le 512 ] && printf '%s' "$val" | grep -Eq '^[A-Za-z0-9./:,=_@+-]*$' ||
+                    { rm -f "$new"; refuse "$key: a value the panel may not write"; }
+                echo "$key=$val" >> "$new"
+            fi
+        done
+        before="$ENV_FILE.before-panel-$(stamp)"
+        cp -p "$ENV_FILE" "$before"; mv -f "$new" "$ENV_FILE"; chmod 0600 "$ENV_FILE"
+        # The last 20 kept.
+        ls -t "$ENV_FILE".before-panel-* 2>/dev/null | tail -n +21 | while IFS= read -r f; do rm -f "$f"; done
+        log "settings $sub by the panel: $* (before: $before)"
+        if restart_ok "$RELAY_UNIT"; then
+            echo "Saved, and the server runs with them. The ones before are in $before."
+        else
+            cp -p "$before" "$ENV_FILE"
+            if restart_ok "$RELAY_UNIT"; then
+                log "settings by the panel undone: the relay did not start with them"
+                fail "the server did not start with them, so the ones before are back and it runs again"
+            fi
+            log "settings by the panel undone, and the relay still does not run"
+            fail "the server did not start with them; the ones before are back, but it still does not run"
+        fi
+        ;;
+    *) refuse "settings [set NAME=value ... | unset NAME ...]" ;;
+    esac
+    ;;
+open-settings)
+    case ${1:-} in
+    '') [ $# -eq 0 ] || refuse "open-settings takes nothing more"; run_relay open-settings ;;
+    reset)
+        [ $# -eq 1 ] || refuse "reset takes nothing more"
+        run_relay open-settings reset
+        log "open places: back to the settings of $ENV_FILE"
+        ;;
+    set)
         shift
-        case ${1:-} in
-            '')
-                run_relay
-                ;;
-            reset)
-                [ $# -eq 1 ] || refuse "reset takes nothing more"
-                run_relay reset
-                logger -t erevos-panel "open places: back to the settings of $env_file"
-                ;;
-            set)
-                shift
-                [ $# -ge 1 ] && [ $# -le 6 ] || refuse "set takes 1 to 6 name=value"
-                for pair in "$@"; do
-                    case $pair in
-                        on=on | on=off) ;;
-                        places=[0-9]* | day=[0-9]* | per_address=[0-9]* | unused_days=[0-9]* | first_days=[0-9]*)
-                            case ${pair#*=} in *[!0-9]*) refuse "$pair: a whole number" ;; esac
-                            [ ${#pair} -le 24 ] || refuse "$pair: too long"
-                            ;;
-                        *) refuse "$pair: not a setting the panel may change" ;;
-                    esac
-                done
-                run_relay set "$@"
-                logger -t erevos-panel "open places set by the panel: $*"
-                ;;
-            *) refuse "open-settings [set name=value ... | reset]" ;;
-        esac
+        [ $# -ge 1 ] && [ $# -le 6 ] || refuse "set takes 1 to 6 name=value"
+        for pair in "$@"; do
+            case $pair in
+                on=on | on=off) ;;
+                places=[0-9]* | day=[0-9]* | per_address=[0-9]* | unused_days=[0-9]* | first_days=[0-9]*)
+                    case ${pair#*=} in *[!0-9]*) refuse "$pair: a whole number" ;; esac
+                    [ ${#pair} -le 24 ] || refuse "$pair: too long"
+                    ;;
+                *) refuse "$pair: not a setting the panel may change" ;;
+            esac
+        done
+        run_relay open-settings set "$@"
+        log "open places set by the panel: $*"
         ;;
-    *) refuse "only status and open-settings" ;;
+    *) refuse "open-settings [set name=value ... | reset]" ;;
+    esac
+    ;;
+phones)
+    [ $# -eq 0 ] || refuse "phones takes nothing more"
+    f=$(tokens_file)
+    # The name after each line's hash, and where it came from; never the hash.
+    [ -r "$f" ] && awk '$1 ~ /^[0-9a-f]+$/ && length($1) == 64 { $1 = ""; sub(/^ /, ""); print ($0 == "" ? "(χωρίς όνομα)" : $0) }' "$f" || true
+    ;;
+phone-add)
+    [ $# -eq 1 ] && name_ok "$1" || refuse "phone-add NAME (letters, digits, . _ -)"
+    case $1 in [Oo][Pp][Ee][Nn]-*) refuse "names starting open- are the open places'" ;; esac
+    f=$(tokens_file)
+    grep -Eq "^[0-9a-f]{64} $1( |\$)" "$f" 2>/dev/null && refuse "a phone is already called $1"
+    out=$(run_relay new-token "$1")
+    token=$(printf '%s\n' "$out" | sed -n '2p')
+    line=$(printf '%s\n' "$out" | tail -n 1)
+    printf '%s' "$line" | grep -Eq "^[0-9a-f]{64} $1\$" || fail "the relay gave no line for the file"
+    printf '%s # by the panel on %s\n' "$line" "$(date -u +%F)" >> "$f"
+    log "phone $1 added by the panel"
+    echo "$token"
+    ;;
+phone-remove)
+    [ $# -eq 1 ] && name_ok "$1" || refuse "phone-remove NAME"
+    f=$(tokens_file)
+    grep -Eq "^[0-9a-f]{64} $1( |\$)" "$f" 2>/dev/null || fail "no phone is called $1"
+    t=$(mktemp "$f.panel.XXXXXX")
+    grep -Ev "^[0-9a-f]{64} $1( |\$)" "$f" > "$t" || true
+    chown --reference="$f" "$t"; chmod --reference="$f" "$t"; mv -f "$t" "$f"
+    log "phone $1 removed by the panel"
+    echo "Removed: $1 can no longer use this server."
+    ;;
+coupons)
+    [ $# -eq 0 ] || refuse "coupons takes nothing more"
+    f=$(env_value EREVOS_RELAY_COUPON_ISSUERS)
+    [ -n "$f" ] && [ -r "$f" ] || { echo "(takes no coupons)"; exit 0; }
+    awk '!/^#/ && NF > 1 { $1 = ""; sub(/^ /, ""); print }' "$f"
+    ;;
+certs-renew)
+    [ $# -eq 0 ] || refuse "certs-renew takes nothing more"
+    log "certificates renewal asked by the panel"
+    certbot renew --quiet && echo "Certificates checked: those near their end were renewed." || fail "certbot renew failed; see journalctl -u certbot"
+    ;;
+backup)
+    [ -x "$BACKUP_SCRIPT" ] || fail "this server has no backups set up"
+    # The repository and how to reach it, as the backup script sets them;
+    # the passphrase stays in its file.
+    eval "$(grep -E '^export BORG_(REPO|RSH|PASSCOMMAND)=' "$BACKUP_SCRIPT")"
+    case ${1:-} in
+    now)
+        [ $# -eq 1 ] || refuse "backup now takes nothing more"
+        log "backup asked by the panel"
+        systemctl start --no-block "$BACKUP_UNIT.service"
+        echo "Started: it ends in a few minutes, and the status shows it."
+        ;;
+    list)
+        [ $# -eq 1 ] || refuse "backup list takes nothing more"
+        borg list --short 2>/dev/null | tail -n 60
+        ;;
+    restore)
+        [ $# -eq 3 ] || refuse "backup restore ARCHIVE NAME"
+        archive=$2
+        printf '%s' "$archive" | grep -Eq '^[A-Za-z0-9._:-]{1,80}$' || refuse "not an archive's name"
+        [ "$3" = "$NAME" ] || refuse "the name typed is not this server's ($NAME)"
+        borg list --short 2>/dev/null | grep -qx "$archive" || fail "no backup is called $archive"
+        log "restore of $archive asked by the panel"
+        "$BACKUP_SCRIPT" || fail "the backup before the restore failed, so nothing was changed"
+        kept="$STATE_DIR.before-restore-$(stamp)"
+        systemctl stop "$RELAY_UNIT"
+        mv "$STATE_DIR" "$kept"
+        rel=${STATE_DIR#/}
+        if (cd / && borg extract "::$archive" "$rel") && restart_ok "$RELAY_UNIT"; then
+            log "restored $archive; the state before is in $kept"
+            echo "Restored from $archive, and the server runs. The state before is kept in $kept."
+        else
+            systemctl stop "$RELAY_UNIT" 2>/dev/null || true
+            rm -rf "$STATE_DIR"; mv "$kept" "$STATE_DIR"
+            restart_ok "$RELAY_UNIT" || true
+            log "restore of $archive failed; the state before is back"
+            fail "the restore failed, so the state before is back"
+        fi
+        ;;
+    *) refuse "backup now|list|restore ARCHIVE NAME" ;;
+    esac
+    ;;
+version)
+    short() { [ -f "$1" ] && sha256sum "$1" | cut -c1-12 || echo "-"; }
+    case ${1:-} in
+    '')
+        echo "now $(short "$RELAY_BIN")"
+        echo "next $(short "$RELAY_BIN.next")"
+        echo "before $(short "$RELAY_BIN.before")"
+        ;;
+    next | back)
+        [ $# -eq 1 ] || refuse "version next|back"
+        if [ "$1" = next ]; then from=$RELAY_BIN.next; else from=$RELAY_BIN.before; fi
+        [ -x "$from" ] || fail "there is no such program here"
+        old=$(mktemp "$RELAY_BIN.panel.XXXXXX"); cp -p "$RELAY_BIN" "$old"
+        install -m 0755 "$from" "$RELAY_BIN.panel-new" && mv -f "$RELAY_BIN.panel-new" "$RELAY_BIN"
+        log "relay version $1 by the panel: $(short "$RELAY_BIN")"
+        if restart_ok "$RELAY_UNIT"; then
+            mv -f "$old" "$RELAY_BIN.before"
+            [ "$1" = next ] && rm -f "$RELAY_BIN.next"
+            echo "The server runs $(short "$RELAY_BIN"); the one before is kept."
+        else
+            mv -f "$old" "$RELAY_BIN"
+            restart_ok "$RELAY_UNIT" || true
+            log "relay version $1 undone: it did not run"
+            fail "it did not run, so the one before is back"
+        fi
+        ;;
+    *) refuse "version [next|back]" ;;
+    esac
+    ;;
+*) refuse "not something the panel may do" ;;
 esac

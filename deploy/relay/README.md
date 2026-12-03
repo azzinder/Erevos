@@ -943,8 +943,13 @@ panel machine's address:
 
     restrict,from="203.0.113.7",command="sudo -n /usr/local/sbin/erevos-panel" ssh-ed25519 AAAA… panel
 
-The panel then runs `ssh erevos-panel@<this machine> status`,
-`… open-settings` or `… open-settings set places=2000 day=200`.
+The panel then runs `ssh erevos-panel@<this machine> status`, `… restart
+relay`, `… settings set NAME=value`, `… phone-add NAME`, `… backup list`,
+`… version next` and the rest that `erevos-panel` lists at its top. A
+change of settings or of the relay's program is undone by itself if the
+relay then does not run. Where the units, the env file and the backup
+script are on each machine goes in `/etc/erevos-panel.conf`, `NAME=value`
+lines.
 
 ## Lending places
 
