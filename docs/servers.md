@@ -57,7 +57,8 @@ community's, one you run yourself (the program comes with Erevos), or none at al
 
 It writes **no log of connections**, and the web server in front of it keeps no access log since 24 October 2026.
 Errors are logged, and an error can name an address. The server's folder is **backed up every day**, with the waiting
-messages still encrypted. The machine is hosted by **Hetzner**, which runs its network.
+messages still encrypted. The machine is hosted by **netcup**, which runs its network, and the daily copies,
+encrypted, are kept on LPHL's other machine, hosted by **Hetzner**.
 
 A server someone else runs keeps what its operator chooses: the program is the same, its settings and logs are theirs.
 A **home server** (Settings → Server and networks → Home server), which contacts write to while yours is down, sees the

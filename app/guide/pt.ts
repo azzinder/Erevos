@@ -4872,7 +4872,8 @@ celulares nela.
 **Cópias.** A pasta do servidor tem backup todo dia, com as mensagens que esperam ainda criptografadas de ponta a ponta.
 As cópias guardam o que a tabela acima lista, pelo tempo que são mantidas.
 
-**Outros que veem algo:** a empresa de hospedagem (Hetzner), que roda a máquina e a rede dela; o login do LPHL
+**Outros que veem algo:** a empresa de hospedagem (netcup), que roda a máquina e a rede dela, e a Hetzner, que hospeda
+a outra máquina da LPHL, onde as cópias diárias ficam criptografadas; o login do LPHL
 (Authentik), que vê cada entrada com LPHL; e, para o app web com avisos enquanto fechado, o serviço de push do
 navegador (Apple, Google ou Mozilla), que vê que chegou um aviso, nunca o quê.
 

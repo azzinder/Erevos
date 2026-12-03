@@ -4936,7 +4936,8 @@ chiamate, gli indirizzi IP dei telefoni che vi partecipano.
 **Copie.** La cartella del server viene copiata in un backup ogni giorno, con i messaggi in attesa ancora crittografati
 end-to-end. Le copie contengono quello che elenca la tabella qui sopra, per tutto il tempo in cui vengono conservate.
 
-**Altri che vedono qualcosa:** la società di hosting (Hetzner), che gestisce la macchina e la sua rete; l’accesso di
+**Altri che vedono qualcosa:** la società di hosting (netcup), che gestisce la macchina e la sua rete, e Hetzner, che ospita
+l’altra macchina di LPHL, dove le copie giornaliere restano cifrate; l’accesso di
 LPHL (Authentik), che vede ogni accesso con LPHL; e per la web app con le notifiche ad app chiusa, il servizio push
 del browser (Apple, Google o Mozilla), che vede che è arrivata una notifica, mai che cosa.
 

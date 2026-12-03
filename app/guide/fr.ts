@@ -5184,7 +5184,8 @@ d’appel, les adresses IP des téléphones qui y sont.
 **Copies.** Le dossier du serveur est sauvegardé chaque jour, avec les messages en attente toujours chiffrés de bout en
 bout. Les copies contiennent ce que liste le tableau ci-dessus, aussi longtemps qu’elles sont gardées.
 
-**D’autres qui voient quelque chose :** l’hébergeur (Hetzner), qui fait tourner la machine et son réseau ; le service de
+**D’autres qui voient quelque chose :** l’hébergeur (netcup), qui fait tourner la machine et son réseau, et Hetzner, qui héberge
+l’autre machine de LPHL, où les copies quotidiennes sont gardées chiffrées ; le service de
 connexion de LPHL (Authentik), qui voit chaque connexion avec LPHL ; et pour l’app web avec les notifications quand elle
 est fermée, le service push du navigateur (Apple, Google ou Mozilla), qui voit qu’une notification est arrivée, jamais
 quoi.

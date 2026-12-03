@@ -16,6 +16,9 @@ and 0.1.15 never came out.
   the four parts, talk, keep, control and appearance, with the three ways of being seen, the Collection and its
   Cards, the hidden space and chats, the backup and your own server. Erevos Lite's guide speaks only of talking
   (`guide/*.ts`).
+- **Who hosts LPHL's server, as it is now**: since 2 December LPHL's server runs on a machine at netcup. The guide's
+  **Transparency** part and `docs/servers.md` said Hetzner; they now name netcup, and Hetzner for LPHL's other
+  machine, where the daily copies are kept, encrypted.
 - **Leftovers ask first whether every PIN and password is typed** (#99): **Find leftovers** counted at once whatever
   the places read so far did not name, so with only the open space read, the photos and files of its hidden chats
   showed as gigabytes of leftovers, with **Delete them** beside them. It now asks first, every time, whether you typed

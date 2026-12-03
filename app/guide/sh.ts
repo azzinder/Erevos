@@ -4699,7 +4699,8 @@ ponovo kaže.
 **Kopije.** Folder servera kopira se svaki dan, s porukama na čekanju i dalje šifriranim s kraja na kraj. Kopije sadrže
 ono što navodi tabela iznad, onoliko dugo koliko se čuvaju.
 
-**Drugi koji nešto vide:** hosting kompanija (Hetzner), koja vodi mašinu i njenu mrežu; LPHL-ova prijava (Authentik),
+**Drugi koji nešto vide:** hosting kompanija (netcup), koja vodi mašinu i njenu mrežu, i Hetzner, koji drži
+drugu mašinu LPHL-a, gdje se dnevne kopije čuvaju šifrovane; LPHL-ova prijava (Authentik),
 koja vidi svaku prijavu preko LPHL-a; a za web-aplikaciju s obavijestima dok je zatvorena, push usluga preglednika
 (Apple, Google ili Mozilla), koja vidi da je obavijest stigla, nikad šta.
 

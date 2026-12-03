@@ -4542,7 +4542,8 @@ What it still sees while it runs: the IP addresses that connect, when messages c
 **Copies.** The server's folder is backed up every day, with the waiting messages still encrypted end to end. The copies
 hold what the table above lists, for as long as they are kept.
 
-**Others who see something:** the hosting company (Hetzner), which runs the machine and its network; LPHL's sign-in
+**Others who see something:** the hosting company (netcup), which runs the machine and its network, and Hetzner, which
+holds LPHL's other machine, where the daily copies are kept, encrypted; LPHL's sign-in
 (Authentik), which sees each sign-in with LPHL; and for the web app with notices while closed, the push service of the
 browser (Apple, Google or Mozilla), which sees that a notice came, never what.
 

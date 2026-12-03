@@ -4919,7 +4919,8 @@ IP de los teléfonos que están en ella.
 **Copias.** De la carpeta del servidor se hace una copia cada día, con los mensajes en espera todavía cifrados de extremo a
 extremo. Las copias contienen lo que lista la tabla de arriba, mientras se conserven.
 
-**Otros que ven algo:** la empresa de alojamiento (Hetzner), que gestiona la máquina y su red; el inicio de sesión de
+**Otros que ven algo:** la empresa de alojamiento (netcup), que gestiona la máquina y su red, y Hetzner, que aloja
+la otra máquina de LPHL, donde se guardan cifradas las copias diarias; el inicio de sesión de
 LPHL (Authentik), que ve cada inicio de sesión con LPHL; y para la app web con avisos con la app cerrada, el servicio
 push del navegador (Apple, Google o Mozilla), que ve que llegó un aviso, nunca qué.
 

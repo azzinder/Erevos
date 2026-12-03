@@ -5196,7 +5196,8 @@ IP-Adressen der Telefone darin.
 **Kopien.** Der Ordner des Servers wird jeden Tag gesichert, mit den wartenden Nachrichten weiterhin Ende zu Ende
 verschlüsselt. Die Kopien enthalten, was die Tabelle oben aufführt, so lange sie aufbewahrt werden.
 
-**Andere, die etwas sehen:** die Hosting-Firma (Hetzner), die die Maschine und ihr Netz betreibt; die Anmeldung von
+**Andere, die etwas sehen:** die Hosting-Firma (netcup), die die Maschine und ihr Netz betreibt, und Hetzner,
+das die andere Maschine von LPHL betreibt, auf der die täglichen Sicherungen verschlüsselt liegen; die Anmeldung von
 LPHL (Authentik), die jede Anmeldung mit LPHL sieht; und für die Web-App mit Benachrichtigungen, wenn geschlossen, der
 Push-Dienst des Browsers (Apple, Google oder Mozilla), der sieht, dass eine Benachrichtigung kam, nie was.
 
