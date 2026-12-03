@@ -56,6 +56,15 @@ Meshtastic link have not run on a phone yet.
   JS as base64 on `onMesh` events, and `lib/lora.ts` speaks the protocol (`lib/meshtastic.ts`).
   `android/lora-check/run.sh` compiles `MeshtasticLink` with the Android classes and checks the order
   of its Bluetooth operations (`MeshOps`); it passed on 2026-10-18. No radio was at hand to try it on.
+- **The same radio on a USB cable** (`UsbMeshLink`, an address `usb:<vendor>:<product>` to
+  `meshConnect`; `meshScan` lists the radios on the cable too). USB CDC ACM through Android's own
+  `UsbManager`, with no library: 115200 8N1, DTR and RTS on, then Meshtastic's serial frames (0x94 0xC3,
+  the length in two bytes, the same ToRadio and FromRadio bytes as over Bluetooth); the radio's log
+  between frames is passed by. Radios whose USB is their own serial port only (nRF52 such as the
+  Heltec T114 and RAK4631, ESP32-S3); those with a CP210x or CH340 link by Bluetooth. `UsbAttachActivity`
+  with the device filter `res/xml/erevos_usb_radios.xml` lets Android offer "always" for a radio, so
+  it is not asked again each time the radio restarts. `android/lora-check/run.sh` compiles it and checks
+  its frames (`SerialFramesTest`); not run on a phone or a radio yet.
 
 ## JS API
 

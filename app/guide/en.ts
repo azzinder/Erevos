@@ -484,16 +484,20 @@ and yours them, as before.
 
 ## Over a LoRa radio {#lora}
 
-With a Meshtastic LoRa radio linked to the phone by Bluetooth, Erevos reaches Erevos with a radio on the same mesh,
+With a Meshtastic LoRa radio linked to the phone by Bluetooth or a USB-C cable, Erevos reaches Erevos with a radio on the same mesh,
 kilometres away, with no internet: straight, or through the Meshtastic radios between. It is off unless you set a
 radio, and on Android only.
 
-1. Set up the radio in the Meshtastic app first, its **region** above all: without one it sends nothing. Then close
-   the Meshtastic app, or disconnect it there: a radio links to one app at a time.
+1. Turn the radio on near the phone, or plug it into the phone with a USB-C cable, which also powers it. On a cable
+   nothing is paired: Android asks whether Erevos may use the radio; tick **Always**, or it asks again each time the
+   radio restarts. If the Meshtastic app is linked to the radio, disconnect it there first: a radio links to one app at
+   a time.
 2. Open **Settings** → **Server and networks** → **LoRa radio**, tap **Find my radio**, read what it says, and tap
    your radio when it shows. A radio not paired yet asks for its PIN: it shows on the radio's screen, or is 123456.
-3. Your contact does the same with theirs, on the same mesh: the same region and the same first channel.
-4. Write as always. When the server cannot be reached and no phone is near, a text goes over LoRa,
+3. A new radio has no **region**, and sends nothing without one: choose it under **The radio's settings**, on the same
+   screen. Erevos offers the one for the phone's country first: EU_868 all over Europe.
+4. Your contact does the same with theirs, on the same mesh: the same region and the same first channel.
+5. Write as always. When the server cannot be reached and no phone is near, a text goes over LoRa,
    and the line under the chat says so.
 
 - **Only text, and slowly:** a message goes in pieces of about 220 bytes, each a second or two on the air, and the law
@@ -517,6 +521,14 @@ radio, and on Android only.
 - **It stays linked** while Erevos runs, and links again by itself when the radio comes back in reach. **Turn LoRa
   off** gives the radio back its role and GPS, if it is linked, then unlinks it and forgets it. Hidden chats never go
   over LoRa.
+- **The radio's settings:** besides the region, **Hops** (how many times a message may be passed on by the radios, 3
+  as usual), **Power** (**Most allowed**, or **Lower**, which saves the radio's battery and is heard less far) and
+  **Transmitting** (off, the radio only listens). Each is said in plain words on the screen. The radio restarts with
+  each change, and links again by itself. Its channels stay in the Meshtastic app.
+- **By cable:** radios whose USB is their own serial port link this way, such as the Heltec T114, the RAK4631 and
+  ESP32-S3 boards; others link by Bluetooth. Over a cable, nothing about the link goes over the air.
+- **The radio's firmware** is not updated in Erevos: use the Mesh+ app (on F-Droid) or the Meshtastic app, then link
+  the radio to Erevos again.
 
 **Why:** what a Meshtastic radio says of itself goes in the clear, to anyone listening kilometres away: its name and
 where it is could show where you are and tie the radio to you, so Erevos keeps it quiet unless you choose otherwise.

@@ -546,17 +546,21 @@ Telefone mit einem älteren Erevos finden deins, und deins sie, wie bisher.
 
 ## Über LoRa-Funk {#lora}
 
-Mit einem Meshtastic-LoRa-Funkgerät, das per Bluetooth mit dem Telefon verbunden ist, erreicht Erevos ein Erevos mit
+Mit einem Meshtastic-LoRa-Funkgerät, das per Bluetooth oder USB-C-Kabel mit dem Telefon verbunden ist, erreicht Erevos ein Erevos mit
 einem Funkgerät im selben Mesh, kilometerweit entfernt, ohne Internet: direkt oder über die Meshtastic-Funkgeräte
 dazwischen. Es ist aus, solange du kein Funkgerät einstellst, und nur auf Android.
 
-1. Richte das Funkgerät zuerst in der Meshtastic-App ein, vor allem seine **Region**: Ohne sie sendet es nichts.
-   Schließe dann die Meshtastic-App oder trenne sie dort: Ein Funkgerät verbindet sich immer nur mit einer App.
+1. Schalte das Funkgerät in der Nähe des Telefons ein, oder schließe es mit einem USB-C-Kabel an das Telefon an, das
+   es auch mit Strom versorgt. Am Kabel wird nichts gekoppelt: Android fragt, ob Erevos das Funkgerät benutzen darf;
+   hake **Immer** an, sonst fragt es jedes Mal neu, wenn das Funkgerät neu startet. Ist die Meshtastic-App mit dem
+   Funkgerät verbunden, trenne sie dort zuerst: Ein Funkgerät verbindet sich immer nur mit einer App.
 2. Öffne **Einstellungen** → **Server und Netze** → **LoRa-Funk**, tippe auf **Mein Funkgerät finden**, lies, was dort
    steht, und tippe auf dein Funkgerät, wenn es erscheint. Ein noch nicht gekoppeltes Funkgerät fragt nach seiner PIN:
    Sie steht auf dem Bildschirm des Funkgeräts, oder sie ist 123456.
-3. Dein Kontakt macht dasselbe mit seinem, im selben Mesh: dieselbe Region und derselbe erste Kanal.
-4. Schreib wie immer. Wenn der Server nicht erreichbar und kein Telefon in der Nähe ist, geht ein Text über LoRa, und
+3. Ein neues Funkgerät hat keine **Region** und sendet ohne sie nichts: Wähle sie unter **Einstellungen des
+   Funkgeräts**, auf demselben Bildschirm. Erevos bietet zuerst die für das Land des Telefons an: EU_868 in ganz Europa.
+4. Dein Kontakt macht dasselbe mit seinem, im selben Mesh: dieselbe Region und derselbe erste Kanal.
+5. Schreib wie immer. Wenn der Server nicht erreichbar und kein Telefon in der Nähe ist, geht ein Text über LoRa, und
    die Zeile unter dem Chat sagt es.
 
 - **Nur Text, und langsam:** Eine Nachricht geht in Stücken von etwa 220 Bytes, jedes eine oder zwei Sekunden in der
@@ -584,6 +588,16 @@ dazwischen. Es ist aus, solange du kein Funkgerät einstellst, und nur auf Andro
 - **Es bleibt verbunden**, solange Erevos läuft, und verbindet sich von selbst wieder, wenn das Funkgerät wieder in
   Reichweite kommt. **LoRa ausschalten** gibt dem Funkgerät seine Rolle und sein GPS zurück, wenn es verbunden ist,
   trennt es dann und vergisst es. Versteckte Chats gehen nie über LoRa.
+- **Einstellungen des Funkgeräts:** neben der Region **Weiterleitungen** (wie oft eine Nachricht von den Funkgeräten
+  weitergegeben werden darf, üblich 3), **Leistung** (**Höchste erlaubte**, oder **Geringer**, was den Akku des
+  Funkgeräts schont und weniger weit zu hören ist) und **Senden** (aus hört das Funkgerät nur zu). Jede wird auf dem
+  Bildschirm in einfachen Worten erklärt. Das Funkgerät startet mit jeder Änderung neu und verbindet sich von selbst
+  wieder. Seine Kanäle bleiben in der Meshtastic-App.
+- **Per Kabel:** So verbinden sich Funkgeräte, deren USB ihr eigener serieller Anschluss ist, etwa das Heltec T114, das
+  RAK4631 und ESP32-S3-Boards; andere verbinden sich per Bluetooth. Am Kabel geht nichts über die Verbindung über die
+  Luft.
+- **Die Firmware des Funkgeräts** wird nicht in Erevos aktualisiert: Nimm die App Mesh+ (auf F-Droid) oder die
+  Meshtastic-App, und verbinde das Funkgerät danach wieder mit Erevos.
 
 **Warum:** Was ein Meshtastic-Funkgerät über sich selbst sagt, geht im Klartext an jeden, der kilometerweit entfernt
 zuhört: Sein Name und wo es ist könnten zeigen, wo du bist, und das Funkgerät mit dir in Verbindung bringen, also hält

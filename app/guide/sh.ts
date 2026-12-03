@@ -502,17 +502,21 @@ i prije.
 
 ## Preko LoRa radija {#lora}
 
-S Meshtastic LoRa radiom povezanim s telefonom preko Bluetootha, Erevos dopire do Erevosa s radiom na istoj mesh
+S Meshtastic LoRa radiom povezanim s telefonom preko Bluetootha ili USB-C kabla, Erevos dopire do Erevosa s radiom na istoj mesh
 mreži, kilometrima daleko, bez interneta: direktno ili preko Meshtastic radija između njih. Isključeno je dok ne
 postavite radio, i samo na Androidu.
 
-1. Prvo podesite radio u aplikaciji Meshtastic, prije svega njegovu **regiju**: bez nje ništa ne šalje. Zatim
-   zatvorite aplikaciju Meshtastic ili u njoj prekinite vezu: radio se povezuje s jednom po jednom aplikacijom.
+1. Uključite radio blizu telefona, ili ga spojite s telefonom USB-C kablom, koji ga i napaja. Kablom se ništa ne
+   uparuje: Android pita smije li Erevos koristiti radio; označite **Uvijek**, inače pita ponovo svaki put kad se radio
+   ponovo pokrene. Ako je aplikacija Meshtastic povezana s radiom, prvo je tamo odspojite: radio se povezuje samo s
+   jednom aplikacijom odjednom.
 2. Otvorite **Postavke** → **Server i mreže** → **LoRa radio**, dodirnite **Pronađi moj radio**, pročitajte šta piše i
    dodirnite svoj radio kad se pojavi. Radio koji još nije uparen traži svoj PIN: prikazuje se na ekranu radija, ili
    je 123456.
-3. Vaš kontakt radi isto sa svojim, na istoj mesh mreži: ista regija i isti prvi kanal.
-4. Pišite kao i uvijek. Kad server nije dostupan i nijedan telefon nije u blizini, tekst ide preko LoRa veze, a linija
+3. Novi radio nema **regiju**, i bez nje ništa ne šalje: izaberite je u **Postavkama radija**, na istom ekranu. Erevos
+   prvo nudi onu za zemlju telefona: EU_868 u cijeloj Evropi.
+4. Vaš kontakt radi isto sa svojim, na istoj mesh mreži: ista regija i isti prvi kanal.
+5. Pišite kao i uvijek. Kad server nije dostupan i nijedan telefon nije u blizini, tekst ide preko LoRa veze, a linija
    ispod razgovora to i kaže.
 
 - **Samo tekst, i to sporo:** poruka ide u dijelovima od oko 220 bajtova, svaki po sekundu-dvije u eteru, a zakon
@@ -537,6 +541,14 @@ postavite radio, i samo na Androidu.
 - **Ostaje povezan** dok Erevos radi, i sam se ponovo povezuje kad se radio vrati u domet. **Isključi LoRa** vraća
   radiju ulogu i GPS, ako je povezan, a zatim prekida vezu s njim i zaboravlja ga. Skriveni razgovori nikad ne idu
   preko LoRa veze.
+- **Postavke radija:** osim regije, **Skokovi** (koliko puta radiji smiju prenijeti poruku dalje, obično 3),
+  **Snaga** (**Najviše dozvoljena**, ili **Niža**, koja štedi bateriju radija i čuje se manje daleko) i **Emitovanje**
+  (isključeno, radio samo sluša). Svaka je objašnjena jednostavnim riječima na ekranu. Radio se ponovo pokreće sa
+  svakom promjenom i sam se ponovo povezuje. Njegovi kanali ostaju u aplikaciji Meshtastic.
+- **Kablom:** ovako se povezuju radiji čiji je USB njihov vlastiti serijski port, kao Heltec T114, RAK4631 i ESP32-S3
+  ploče; ostali se povezuju preko Bluetootha. Kablom ništa o vezi ne ide kroz zrak.
+- **Firmver radija** se ne ažurira u Erevosu: koristite aplikaciju Mesh+ (na F-Droidu) ili aplikaciju Meshtastic, pa
+  ponovo povežite radio s Erevosom.
 
 **Zašto:** ono što Meshtastic radio kaže o sebi ide nešifrirano, svakome ko sluša kilometrima daleko: njegovo ime i
 lokacija mogli bi otkriti gdje ste i povezati radio s vama, pa ga Erevos drži skrivenim osim ako ne izaberete drukčije.

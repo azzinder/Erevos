@@ -514,17 +514,21 @@ acha eles, como antes.
 
 ## Por um rádio LoRa {#lora}
 
-Com um rádio LoRa Meshtastic conectado ao celular por Bluetooth, o Erevos chega a outro Erevos com um rádio na mesma
+Com um rádio LoRa Meshtastic conectado ao celular por Bluetooth ou por um cabo USB-C, o Erevos chega a outro Erevos com um rádio na mesma
 malha, a quilômetros, sem internet: direto, ou pelos rádios Meshtastic que houver no caminho. Fica desativado a menos
 que você configure um rádio, e só no Android.
 
-1. Configure o rádio primeiro no app Meshtastic, sobretudo a **região** dele: sem ela ele não transmite nada. Depois
-   feche o app Meshtastic, ou desconecte-o lá: um rádio se conecta a um app de cada vez.
+1. Ligue o rádio perto do celular, ou conecte-o ao celular com um cabo USB-C, que também o alimenta. Pelo cabo nada é
+   pareado: o Android pergunta se o Erevos pode usar o rádio; marque **Sempre**, senão ele pergunta de novo cada vez
+   que o rádio reinicia. Se o app Meshtastic estiver conectado ao rádio, desconecte-o lá primeiro: um rádio se conecta
+   a um app por vez.
 2. Abra **Configurações** → **Servidor e redes** → **Rádio LoRa**, toque em **Encontrar meu rádio**, leia o que ele diz e
    toque no seu rádio quando ele aparecer. Um rádio ainda não pareado pede o PIN: ele aparece na tela do rádio, ou é
    123456.
-3. O seu contato faz o mesmo com o dele, na mesma malha: a mesma região e o mesmo primeiro canal.
-4. Escreva como sempre. Quando o servidor não está acessível e não há nenhum celular por perto, um texto vai por LoRa, e
+3. Um rádio novo não tem **região**, e sem ela não transmite nada: escolha em **Configurações do rádio**, na mesma
+   tela. O Erevos oferece primeiro a do país do celular: EU_868 em toda a Europa.
+4. O seu contato faz o mesmo com o dele, na mesma malha: a mesma região e o mesmo primeiro canal.
+5. Escreva como sempre. Quando o servidor não está acessível e não há nenhum celular por perto, um texto vai por LoRa, e
    a linha abaixo da conversa diz isso.
 
 - **Só texto, e devagar:** uma mensagem vai em pedaços de cerca de 220 bytes, cada um um ou dois segundos no ar, e a
@@ -549,6 +553,14 @@ que você configure um rádio, e só no Android.
 - **Ele continua conectado** enquanto o Erevos roda, e se conecta de novo sozinho quando o rádio volta ao alcance.
   **Desativar o LoRa** devolve ao rádio a função e o GPS dele, se estiver conectado, e depois o desconecta e o
   esquece. As conversas ocultas nunca vão por LoRa.
+- **Configurações do rádio:** além da região, **Saltos** (quantas vezes os rádios podem repassar uma mensagem, 3 o
+  comum), **Potência** (**Máxima permitida**, ou **Menor**, que poupa a bateria do rádio e é ouvida menos longe) e
+  **Transmissão** (desativada, o rádio só escuta). Cada uma é explicada em palavras simples na tela. O rádio reinicia a
+  cada mudança e se conecta de novo sozinho. Os canais dele continuam no app Meshtastic.
+- **Por cabo:** conectam-se assim os rádios cujo USB é a própria porta serial, como o Heltec T114, o RAK4631 e as
+  placas ESP32-S3; os outros se conectam por Bluetooth. Pelo cabo, nada da conexão passa pelo ar.
+- **O firmware do rádio** não é atualizado no Erevos: use o app Mesh+ (no F-Droid) ou o app Meshtastic, e depois
+  conecte o rádio ao Erevos de novo.
 
 **Por quê:** o que um rádio Meshtastic diz de si mesmo vai às claras, para qualquer um que esteja ouvindo a
 quilômetros: o nome dele e onde está poderiam mostrar onde você está e ligar o rádio a você, então o Erevos o mantém em

@@ -8,8 +8,8 @@ import { Platform } from 'react-native';
 // Phone radio for Android: Wi-Fi Aware for data when both phones support it, BLE GATT
 // for data otherwise, and BLE for presence. Apart from the radio, links to Erevos phones and
 // computers on the same Wi-Fi or hotspot (startLan, the protocol of desktop/lan.js), on a Wi-Fi
-// made with Wi-Fi Direct (startDirect), and to a Meshtastic LoRa radio over Bluetooth
-// (meshConnect; lib/lora.ts speaks to it).
+// made with Wi-Fi Direct (startDirect), and to a Meshtastic LoRa radio over Bluetooth or on a USB
+// cable (meshConnect, with an address `usb:…` for a cable; lib/lora.ts speaks to it).
 // On other platforms every function is a no-op, so the app still bundles for web.
 
 export type RadioStatus = {
@@ -28,7 +28,7 @@ export type RadioEvents = {
   onMesh: (event: MeshEvent) => void;
 };
 
-/** What the Meshtastic radio's Bluetooth link says: a radio found, how the link is, or a FromRadio (base64). */
+/** What the Meshtastic radio's link (Bluetooth or cable) says: a radio found, how the link is, or a FromRadio (base64). */
 export type MeshEvent =
   | { kind: 'found'; address: string; name: string }
   | { kind: 'state'; state: 'connecting' | 'up' | 'down' | 'refused'; detail: string }
@@ -104,12 +104,12 @@ export function hasMesh(): boolean {
   return !!native?.meshConnect;
 }
 
-/** Looks for Meshtastic radios for a few seconds: each found comes once, as an `onMesh` event. */
+/** Looks for Meshtastic radios for a few seconds, by Bluetooth and on the USB cable: each found comes once, as an `onMesh` event. */
 export function meshScan(): void {
   native?.meshScan?.();
 }
 
-/** Links to the Meshtastic radio at this Bluetooth address, pairing first if need be. */
+/** Links to the Meshtastic radio at this Bluetooth address, pairing first if need be, or on the cable (`usb:…`), Android asking first. */
 export function meshConnect(address: string): void {
   native?.meshConnect?.(address);
 }

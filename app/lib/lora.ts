@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { CONFIG_ONLY, MAX_PAYLOAD, PRIVATE_APP, quieted, readFromRadio, restored, toRadioAdmin, toRadioPacket, wantConfig, type Admin } from './meshtastic';
+import { CONFIG_ONLY, loraWith, MAX_PAYLOAD, PRIVATE_APP, quieted, readFromRadio, restored, toRadioAdmin, toRadioPacket, wantConfig, type Admin, type LoraChange } from './meshtastic';
 import { framesOf, SLOW_PREFIX } from './nearby';
 import { fromBase64, randomBytes, toBase64 } from './crypto';
 import { recover, sparesOf } from './fec';
 import { t, mark } from './i18n';
 
-// Erevos over a Meshtastic LoRa radio linked to the phone by Bluetooth (modules/erevos-radio), for
+// Erevos over a Meshtastic LoRa radio linked to the phone by Bluetooth or a USB cable (modules/erevos-radio), for
 // when there is no internet and no phone near: one slow link of lib/nearby.ts, to every Erevos
 // with a radio of the same mesh, kilometres away, through the Meshtastic radios between.
 //
@@ -31,7 +31,7 @@ import { t, mark } from './i18n';
 // loses some on the way, makes them up from the spares, without anything sent again. The pieces are
 // as before, and an Erevos from before spares passes the spares by.
 
-/** The link to a radio, as the phone's Bluetooth does it (modules/erevos-radio). */
+/** The link to a radio, as the phone's Bluetooth or USB does it (modules/erevos-radio): an address `usb:…` is a cable. */
 export type Mesh = {
   connect(address: string): void;
   disconnect(): void;
@@ -43,7 +43,9 @@ export type LoraStatus = 'off' | 'connecting' | 'starting' | 'up' | 'down';
 
 /**
  * How the radio is, for the LoRa screen. `region` is Meshtastic's code (0 is not set yet), null
- * until read. `notQuiet`: it did not keep the settings that stop it saying its name and where it is.
+ * until read. `hopLimit` is how often a packet may be passed on (0: the radio's own, 3), `txPower`
+ * its power in dBm (0: the most its region allows). `notQuiet`: it did not keep the settings that
+ * stop it saying its name and where it is.
  */
 export type LoraState = {
   status: LoraStatus;
@@ -52,6 +54,8 @@ export type LoraState = {
   name: string;
   region: number | null;
   transmits: boolean;
+  hopLimit: number;
+  txPower: number;
   waiting: number;
   notQuiet: boolean;
 };
@@ -145,6 +149,10 @@ export class Lora {
   private name = '';
   private region: number | null = null;
   private transmits = true;
+  private hopLimit = 0;
+  private txPower = 0;
+  // Its LoRa settings, as it sent them (Config.lora).
+  private loraSettings: Uint8Array | null = null;
   // Its settings that say who and where it is, as it sent them (Config.device, Config.position).
   private device: Uint8Array | null = null;
   private position: Uint8Array | null = null;
@@ -204,6 +212,7 @@ export class Lora {
     this.node = 0;
     this.name = '';
     this.region = null;
+    this.loraSettings = null;
     this.device = null;
     this.position = null;
     this.notQuiet = false;
@@ -226,8 +235,8 @@ export class Lora {
   }
 
   state(): LoraState {
-    const { status, detail, address, name, region, transmits, notQuiet } = this;
-    return { status, detail, address, name, region, transmits, waiting: this.queue.length, notQuiet };
+    const { status, detail, address, name, region, transmits, hopLimit, txPower, notQuiet } = this;
+    return { status, detail, address, name, region, transmits, hopLimit, txPower, waiting: this.queue.length, notQuiet };
   }
 
   /** The slow link to the mesh (lib/nearby.ts), while the radio is linked. */
@@ -258,6 +267,15 @@ export class Lora {
     this.detail = t(RESTARTING);
     this.changed();
     return true;
+  }
+
+  /**
+   * Changes the radio's LoRa settings (its region, hops, power, whether it sends), the rest as they
+   * were: it restarts with them, and links again. False when it is not linked or did not say them.
+   */
+  changeLora(change: LoraChange): boolean {
+    if (!this.loraSettings) return false;
+    return this.applySettings([{ lora: loraWith(this.loraSettings, change) }]);
   }
 
   /** Says whether the radio kept the settings that keep it quiet (keepRadio), for the LoRa screen. */
@@ -386,6 +404,9 @@ export class Lora {
     } else if (said.kind === 'lora') {
       this.region = said.region;
       this.transmits = said.txEnabled;
+      this.hopLimit = said.hopLimit;
+      this.txPower = said.txPower;
+      this.loraSettings = said.bytes;
     } else if (said.kind === 'device') {
       this.device = said.bytes;
     } else if (said.kind === 'position') {
@@ -499,7 +520,7 @@ function joined(parts: Uint8Array[]): Uint8Array {
 }
 
 /**
- * A Meshtastic radio by its Bluetooth address, and the name it went by when found. `shares`: it
+ * A Meshtastic radio by its Bluetooth address (or `usb:` and its maker's and product's numbers, by cable), and the name it went by when found. `shares`: it
  * says its own name and where it is, as Meshtastic does; otherwise Erevos keeps it quiet, and
  * `kept` holds its device and position settings (base64) from before, to put back.
  */

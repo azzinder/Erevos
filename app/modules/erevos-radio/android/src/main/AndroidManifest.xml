@@ -7,6 +7,8 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <uses-feature android:name="android.hardware.wifi.aware" android:required="false" />
   <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+  <!-- A LoRa radio on a USB cable (UsbMeshLink). -->
+  <uses-feature android:name="android.hardware.usb.host" android:required="false" />
 
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -34,4 +36,20 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
   <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
   <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="32" />
+
+  <application>
+    <!-- Android asks "Open Erevos?" when a LoRa radio is plugged in; with "always" ticked, Erevos
+         may use it from then on without asking (UsbMeshLink). It shows nothing. -->
+    <activity
+      android:name="expo.modules.erevosradio.UsbAttachActivity"
+      android:exported="true"
+      android:excludeFromRecents="true"
+      android:noHistory="true"
+      android:theme="@android:style/Theme.NoDisplay">
+      <intent-filter>
+        <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
+      </intent-filter>
+      <meta-data android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" android:resource="@xml/erevos_usb_radios" />
+    </activity>
+  </application>
 </manifest>

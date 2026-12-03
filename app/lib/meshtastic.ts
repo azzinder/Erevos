@@ -37,7 +37,7 @@ export type Outgoing = { id: number; channel: number; portnum: number; payload: 
 export type FromRadio =
   | { kind: 'myInfo'; node: number }
   | { kind: 'nodeInfo'; node: number; longName: string; shortName: string }
-  | { kind: 'lora'; region: number; hopLimit: number; txEnabled: boolean }
+  | { kind: 'lora'; bytes: Uint8Array; region: number; hopLimit: number; txEnabled: boolean; txPower: number }
   | { kind: 'device'; bytes: Uint8Array; role: number }
   | { kind: 'position'; bytes: Uint8Array; gpsMode: number; fixed: boolean }
   | { kind: 'configComplete'; id: number }
@@ -213,7 +213,16 @@ export function readFromRadio(bytes: Uint8Array): FromRadio {
       if (lora) {
         const set = fields(lora);
         // tx_enabled (9) is false unless set, and the Meshtastic app sets it when it sets the region.
-        return { kind: 'lora', region: first(set, 7)?.value ?? 0, hopLimit: first(set, 8)?.value ?? 0, txEnabled: first(set, 9)?.value === 1 };
+        // tx_power (10) is an int32: 0 is the most the region allows, and a negative one reads large.
+        const power = first(set, 10)?.value ?? 0;
+        return {
+          kind: 'lora',
+          bytes: lora.slice(),
+          region: first(set, 7)?.value ?? 0,
+          hopLimit: first(set, 8)?.value ?? 0,
+          txEnabled: first(set, 9)?.value === 1,
+          txPower: power > 0x7fffffff ? 0 : power,
+        };
       }
       if (device) return { kind: 'device', bytes: device.slice(), role: first(fields(device), 1)?.value ?? 0 };
       if (position) {
@@ -249,7 +258,26 @@ function withVarint(bytes: Uint8Array, field: number, value: number): Uint8Array
 }
 
 /** A setting for the phone's own radio, in an AdminMessage. */
-export type Admin = { begin: true } | { commit: true } | { removeFixedPosition: true } | { device: Uint8Array } | { position: Uint8Array };
+export type Admin = { begin: true } | { commit: true } | { removeFixedPosition: true } | { device: Uint8Array } | { position: Uint8Array } | { lora: Uint8Array };
+
+/** What can be changed of the radio's LoRa settings here. */
+export type LoraChange = { region?: number; hopLimit?: number; txPower?: number; transmits?: boolean };
+
+/**
+ * The radio's LoRa settings (Config.lora, as it sent them) with these changed, the rest as it was.
+ * A new region also sets the power to the most that region allows (0), as the radio keeps the old
+ * region's limit otherwise, and lets it send, as Meshtastic's own app does when it sets the region.
+ */
+export function loraWith(lora: Uint8Array, change: LoraChange): Uint8Array {
+  let out = lora;
+  if (change.region !== undefined) {
+    out = withVarint(withVarint(withVarint(out, 7, change.region), 10, 0), 9, 1);
+  }
+  if (change.hopLimit !== undefined) out = withVarint(out, 8, Math.min(7, Math.max(1, change.hopLimit)));
+  if (change.txPower !== undefined) out = withVarint(out, 10, Math.min(30, Math.max(0, change.txPower)));
+  if (change.transmits !== undefined) out = withVarint(out, 9, change.transmits ? 1 : 0);
+  return out;
+}
 
 /**
  * The radio's device and position settings (Config.device, Config.position, as it sent them) made
@@ -285,7 +313,8 @@ export function toRadioAdmin(node: number, id: number, admin: Admin): Uint8Array
   else if ('removeFixedPosition' in admin) uintField(message, 42, 1);
   else {
     const config: number[] = [];
-    bytesField(config, 'device' in admin ? 1 : 2, 'device' in admin ? admin.device : admin.position);
+    if ('lora' in admin) bytesField(config, 6, admin.lora);
+    else bytesField(config, 'device' in admin ? 1 : 2, 'device' in admin ? admin.device : admin.position);
     bytesField(message, 34, config);
   }
   return toRadio(node, { id, channel: 0, portnum: ADMIN_APP, payload: Uint8Array.from(message), hopLimit: 0, wantAck: false });
@@ -314,12 +343,13 @@ export const fromRadio = {
     bytesField(out, 4, info);
     return Uint8Array.from(out);
   },
-  lora(region: number, hopLimit: number, txEnabled = true): Uint8Array {
+  lora(region: number, hopLimit: number, txEnabled = true, txPower = 0): Uint8Array {
     const lora: number[] = [];
     uintField(lora, 1, 1);
     uintField(lora, 7, region);
     uintField(lora, 8, hopLimit);
     if (txEnabled) uintField(lora, 9, 1);
+    uintField(lora, 10, txPower);
     const config: number[] = [];
     bytesField(config, 6, lora);
     const out: number[] = [];
@@ -348,8 +378,8 @@ export const fromRadio = {
     bytesField(out, 5, config);
     return Uint8Array.from(out);
   },
-  /** FromRadio with Config.device (1) or Config.position (2) as these bytes say it. */
-  config(which: 1 | 2, bytes: Uint8Array): Uint8Array {
+  /** FromRadio with Config.device (1), Config.position (2) or Config.lora (6) as these bytes say it. */
+  config(which: 1 | 2 | 6, bytes: Uint8Array): Uint8Array {
     const config: number[] = [];
     bytesField(config, which, bytes);
     const out: number[] = [];
@@ -406,7 +436,17 @@ export const fromRadio = {
     };
   },
   /** What an AdminMessage the phone wrote sets: as `Admin`, the configs' role, GPS mode and fixed position read. */
-  admin(payload: Uint8Array): { begin?: true; commit?: true; removeFixedPosition?: true; role?: number; gpsMode?: number; fixed?: boolean; device?: Uint8Array; position?: Uint8Array } {
+  admin(payload: Uint8Array): {
+    begin?: true;
+    commit?: true;
+    removeFixedPosition?: true;
+    role?: number;
+    gpsMode?: number;
+    fixed?: boolean;
+    device?: Uint8Array;
+    position?: Uint8Array;
+    lora?: { bytes: Uint8Array; region: number; hopLimit: number; txPower: number; txEnabled: boolean; usePreset: number };
+  } {
     const message = fields(payload);
     if (first(message, 64)) return { begin: true };
     if (first(message, 65)) return { commit: true };
@@ -414,6 +454,12 @@ export const fromRadio = {
     const config = fields(first(message, 34)?.bytes ?? new Uint8Array(0));
     const device = first(config, 1)?.bytes;
     if (device) return { device: device.slice(), role: first(fields(device), 1)?.value ?? 0 };
+    const lora = first(config, 6)?.bytes;
+    if (lora) {
+      const set = fields(lora);
+      const v = (field: number) => first(set, field)?.value ?? 0;
+      return { lora: { bytes: lora.slice(), region: v(7), hopLimit: v(8), txPower: v(10), txEnabled: v(9) === 1, usePreset: v(1) } };
+    }
     const position = first(config, 2)?.bytes ?? new Uint8Array(0);
     const set = fields(position);
     return { position: position.slice(), gpsMode: first(set, 13)?.value ?? 0, fixed: first(set, 3)?.value === 1 };

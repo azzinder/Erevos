@@ -17,7 +17,8 @@ import { setCore, type Core } from '../lib/core';
 import { randomBytes } from '../lib/crypto';
 import { E2E, toBase64Url, type Received } from '../lib/e2e';
 import { keepRadio, Lora, piecesOf, type LoraTiming, type RadioStore, type SavedRadio } from '../lib/lora';
-import { ADMIN_APP, CONFIG_ONLY, fromRadio, PRIVATE_APP, quieted, readFromRadio, toRadioPacket, type FromRadio } from '../lib/meshtastic';
+import { phoneCountry, regionFor } from '../lib/lora-region';
+import { ADMIN_APP, CONFIG_ONLY, fromRadio, loraWith, PRIVATE_APP, quieted, readFromRadio, toRadioPacket, type FromRadio } from '../lib/meshtastic';
 import { framesOf, Nearby, NoWayError, TooLargeForLoraError } from '../lib/nearby';
 import { RelayError } from '../lib/relay';
 import { files } from './files-memory';
@@ -63,9 +64,10 @@ class Radio {
   // Its own settings, as Config.device and Config.position say them.
   device = fromRadio.device(0, 900);
   position = fromRadio.position(1, true, 600);
+  loraConfig = fromRadio.lora(3, 3);
   admin: ReturnType<typeof fromRadio.admin>[] = [];
   takesSettings = true;
-  private staged: { device?: Uint8Array; position?: Uint8Array; removeFixed?: boolean } = {};
+  private staged: { device?: Uint8Array; position?: Uint8Array; lora?: Uint8Array; removeFixed?: boolean } = {};
 
   constructor(air: Radio[], node: number) {
     this.air = air;
@@ -95,7 +97,7 @@ class Radio {
           fromRadio.myInfo(this.node),
           fromRadio.nodeInfo(this.node, `Radio ${this.node}`, 'R'),
           fromRadio.nodeInfo(77, 'Someone else', 'S'),
-          fromRadio.lora(3, 3),
+          this.loraConfig,
           this.device,
           this.position,
           fromRadio.configComplete(said.wantConfig),
@@ -127,10 +129,12 @@ class Radio {
     else if (admin.removeFixedPosition) this.staged.removeFixed = true;
     else if (admin.device) this.staged.device = admin.device;
     else if (admin.position) this.staged.position = admin.position;
+    else if (admin.lora) this.staged.lora = admin.lora.bytes;
     else if (admin.commit) {
       if (this.takesSettings) {
         if (this.staged.device) this.device = fromRadio.config(1, this.staged.device);
         if (this.staged.position) this.position = fromRadio.config(2, this.staged.position);
+        if (this.staged.lora) this.loraConfig = fromRadio.config(6, this.staged.lora);
       }
       // It restarts: the phone's Bluetooth link drops, and it is back a moment later.
       setTimeout(() => {
@@ -238,7 +242,7 @@ test('a radio turned on links, tells its name and region, and is one slow link',
   assert.equal(a.lora.state().status, 'connecting');
   await until('the link', () => a.links.length === 1);
   assert.equal(a.links[0], 'lora-0a0b0c0d');
-  assert.deepEqual(a.lora.state(), { status: 'up', detail: '', address: 'AA:BB', name: 'Radio 168496141', region: 3, transmits: true, waiting: 0, notQuiet: false });
+  assert.deepEqual(a.lora.state(), { status: 'up', detail: '', address: 'AA:BB', name: 'Radio 168496141', region: 3, transmits: true, hopLimit: 3, txPower: 0, waiting: 0, notQuiet: false });
   // A slow link is not a phone nearby.
   assert.equal(a.nearby.count(), 0);
   // Gone, it links again a while later, as the same link.
@@ -522,4 +526,56 @@ test('a radio quiet already is left as it is, and one that never takes the setti
   assert.equal(b.lora.state().notQuiet, true, 'the LoRa screen says so');
   b.lora.turnOff();
   assert.equal(b.lora.state().notQuiet, false);
+});
+
+test('Erevos sets the radio\'s region, hops, power and sending itself, the rest of its LoRa settings as they were', async () => {
+  const air: Radio[] = [];
+  const a = phone(air, 1);
+  // A new radio: no region, so it sends nothing; a power set for another region.
+  a.radio.loraConfig = fromRadio.lora(0, 0, false, 27);
+  assert.equal(a.lora.changeLora({ region: 3 }), false, 'not linked yet');
+  a.lora.turnOn('usb:239a:8029');
+  await until('the link', () => a.links.length === 1);
+  assert.deepEqual([a.lora.state().region, a.lora.state().transmits, a.lora.state().txPower], [0, false, 27]);
+
+  assert.equal(a.lora.changeLora({ region: 3 }), true);
+  await until('linked again', () => a.links.length === 2 && a.lora.state().status === 'up');
+  // Begin, the LoRa settings, commit: the radio restarts with them.
+  assert.deepEqual(
+    a.radio.admin.map((x) => (x.begin ? 'begin' : x.commit ? 'commit' : x.lora ? 'lora' : '?')),
+    ['begin', 'lora', 'commit'],
+  );
+  const set = a.radio.admin[1].lora!;
+  assert.deepEqual([set.region, set.txPower, set.txEnabled, set.usePreset], [3, 0, true, 1], 'the most power of the new region, sending, the preset kept');
+  assert.deepEqual([a.lora.state().region, a.lora.state().transmits, a.lora.state().txPower], [3, true, 0]);
+
+  a.lora.changeLora({ hopLimit: 5 });
+  await until('hops', () => a.lora.state().hopLimit === 5 && a.lora.state().status === 'up');
+  a.lora.changeLora({ txPower: 10 });
+  await until('power', () => a.lora.state().txPower === 10 && a.lora.state().status === 'up');
+  a.lora.changeLora({ transmits: false });
+  await until('listening only', () => !a.lora.state().transmits && a.lora.state().status === 'up');
+  assert.deepEqual([a.lora.state().region, a.lora.state().hopLimit, a.lora.state().txPower], [3, 5, 10], 'each change keeps the others');
+  a.lora.turnOff();
+
+  // Hops stay 1 to 7, and power 0 (the most allowed) to 30 dBm.
+  const base = (readFromRadio(fromRadio.lora(3, 3)) as Extract<FromRadio, { kind: 'lora' }>).bytes;
+  const read = (bytes: Uint8Array) => readFromRadio(fromRadio.config(6, bytes)) as Extract<FromRadio, { kind: 'lora' }>;
+  assert.equal(read(loraWith(base, { hopLimit: 12 })).hopLimit, 7);
+  assert.equal(read(loraWith(base, { hopLimit: 0 })).hopLimit, 1);
+  assert.equal(read(loraWith(base, { txPower: 99 })).txPower, 30);
+});
+
+test('the region offered first comes from the phone\'s language settings', () => {
+  assert.equal(phoneCountry('el-GR'), 'GR');
+  assert.equal(phoneCountry('sr-Latn-RS'), 'RS');
+  assert.equal(phoneCountry('en'), '');
+  assert.equal(phoneCountry(null), '');
+  assert.equal(regionFor('GR'), 3);
+  assert.equal(regionFor('rs'), 3);
+  assert.equal(regionFor('GB'), 3);
+  assert.equal(regionFor('US'), 1);
+  assert.equal(regionFor('AU'), 6);
+  assert.equal(regionFor('UA'), 15);
+  assert.equal(regionFor('ZZ'), 0, 'not known: the user chooses');
 });

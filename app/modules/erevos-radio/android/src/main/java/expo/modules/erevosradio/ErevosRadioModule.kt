@@ -23,6 +23,9 @@ class ErevosRadioModule : Module() {
   private var direct: WifiDirectLink? = null
   private var quiet = false
   private var mesh: MeshtasticLink? = null
+  private var usbMesh: UsbMeshLink? = null
+  // Which of the two the radio is on: a cable (`usb:` address) or Bluetooth.
+  private var meshOnUsb = false
   // The chunks of large files to and from the account's devices on the same Wi-Fi (ChunkChannel).
   private var chunks: ChunkChannel? = null
   private val chunkTakers = java.util.concurrent.ConcurrentHashMap<String, ChunkChannel.Taker>()
@@ -147,17 +150,27 @@ class ErevosRadioModule : Module() {
       direct?.setQuiet(on)
     }
 
-    // A Meshtastic LoRa radio (MeshtasticLink): bytes to and from it go as base64, on onMesh.
+    // A Meshtastic LoRa radio, by Bluetooth (MeshtasticLink) or on a USB cable (UsbMeshLink, an
+    // address `usb:…`): bytes to and from it go as base64, on onMesh. Looking finds both.
     Function("meshScan") {
+      usbMeshLink().scan()
       meshLink().scan()
     }
 
     Function("meshConnect") { address: String ->
-      meshLink().connect(address)
+      meshOnUsb = address.startsWith(UsbMeshLink.PREFIX)
+      if (meshOnUsb) {
+        mesh?.disconnect()
+        usbMeshLink().connect(address)
+      } else {
+        usbMesh?.disconnect()
+        meshLink().connect(address)
+      }
     }
 
     Function("meshDisconnect") {
       mesh?.disconnect()
+      usbMesh?.disconnect()
     }
 
     Function("meshSend") { data: String ->
@@ -166,7 +179,7 @@ class ErevosRadioModule : Module() {
       } catch (e: IllegalArgumentException) {
         null
       }
-      bytes != null && mesh?.send(bytes) == true
+      bytes != null && (if (meshOnUsb) usbMesh?.send(bytes) else mesh?.send(bytes)) == true
     }
 
     // Gives chunks from the app's files (on) or stops: answers the port and this phone's addresses.
@@ -223,6 +236,8 @@ class ErevosRadioModule : Module() {
       lan = null
       mesh?.disconnect()
       mesh = null
+      usbMesh?.disconnect()
+      usbMesh = null
       chunks?.stop()
       chunks = null
     }
@@ -251,6 +266,25 @@ class ErevosRadioModule : Module() {
       },
       onLog = { text -> main.post { sendEvent("onStatus", mapOf("text" to text)) } },
     ).also { mesh = it }
+  }
+
+  private fun usbMeshLink(): UsbMeshLink {
+    usbMesh?.let { return it }
+    val context = appContext.reactContext ?: throw IllegalStateException("No app context")
+    return UsbMeshLink(
+      context,
+      onFound = { address, name ->
+        main.post { sendEvent("onMesh", mapOf("kind" to "found", "address" to address, "name" to name)) }
+      },
+      onState = { state, detail ->
+        main.post { if (meshOnUsb) sendEvent("onMesh", mapOf("kind" to "state", "state" to state, "detail" to detail)) }
+      },
+      onData = { bytes ->
+        val data = Base64.encodeToString(bytes, Base64.NO_WRAP)
+        main.post { if (meshOnUsb) sendEvent("onMesh", mapOf("kind" to "data", "data" to data)) }
+      },
+      onLog = { text -> main.post { sendEvent("onStatus", mapOf("text" to text)) } },
+    ).also { usbMesh = it }
   }
 
   private fun stopRadio() {

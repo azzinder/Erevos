@@ -9,19 +9,17 @@ import { ask } from '../lib/alert';
 import { mark, plural, t } from '../lib/i18n';
 import { canLora, findRadios, lora, resumeLora, savedRadio, setRadio, setSharing, type SavedRadio } from '../lib/radio';
 import type { LoraState } from '../lib/lora';
+import type { LoraChange } from '../lib/meshtastic';
+import { COMMON_REGIONS, REGIONS, suggestedRegion } from '../lib/lora-region';
 
-// LoRa through a Meshtastic radio (lib/lora.ts), off unless a radio is set here: finding one,
-// what it means for privacy before it is on, whether the radio may say its name and where it is,
-// and how the radio is.
+// LoRa through a Meshtastic radio (lib/lora.ts), by Bluetooth or a USB cable, off unless a radio
+// is set here: finding one, what it means for privacy before it is on, whether the radio may say
+// its name and where it is, how the radio is, and its few settings, each said in plain words.
 
-// Meshtastic's regions by their code (config.proto, RegionCode), named as its app names them.
-const REGIONS = [
-  '',
-  'US', 'EU_433', 'EU_868', 'CN', 'JP', 'ANZ', 'KR', 'TW', 'RU', 'IN', 'NZ_865', 'TH', 'LORA_24', 'UA_433',
-  'UA_868', 'MY_433', 'MY_919', 'SG_923', 'PH_433', 'PH_868', 'PH_915', 'ANZ_433', 'KZ_433', 'KZ_863',
-  'NP_865', 'BR_902', 'ITU1_2M', 'ITU2_2M', 'EU_866', 'EU_874', 'EU_917', 'EU_N_868', 'ITU3_2M', 'ITU1_70CM',
-  'ITU2_70CM', 'ITU3_70CM', 'ITU2_125CM',
-];
+// A radio on a cable has an address `usb:…` (modules/erevos-radio, UsbMeshLink).
+const onCable = (address: string) => address.startsWith('usb:');
+// The lower power offered, in dBm (10 mW), which still reaches some kilometres in the open.
+const LOW_POWER = 10;
 
 const SHOWN: Record<LoraState['status'], string> = {
   off: mark('Off'),
@@ -38,6 +36,8 @@ export default function LoraScreen() {
   const [found, setFound] = useState<SavedRadio[] | null>(null);
   const [round, setRound] = useState(0);
   const [note, setNote] = useState('');
+  // The list of every region, shown on asking.
+  const [allRegions, setAllRegions] = useState(false);
 
   useEffect(() => {
     savedRadio()
@@ -122,6 +122,25 @@ export default function LoraScreen() {
     );
   }
 
+  function change(what: LoraChange) {
+    setNote('');
+    if (!lora.changeLora(what)) setNote(t('The radio is not linked now. Try again once it is.'));
+  }
+
+  function pickRegion(code: number) {
+    if (code === state.region) return;
+    ask(
+      t('Set the region to {region}?', { region: REGIONS[code] ?? String(code) }),
+      t(
+        'The radio then sends only on the frequencies of that region, at the most power the region allows. Use the one for the country you are in: sending on another country\'s frequencies may be against its law, and radios set to another region do not hear yours. The radio restarts and links again.',
+      ),
+      [
+        { text: t('Cancel'), style: 'cancel' },
+        { text: t('Set the region'), onPress: () => change({ region: code }) },
+      ],
+    );
+  }
+
   async function turnOff() {
     setNote('');
     try {
@@ -148,7 +167,12 @@ export default function LoraScreen() {
     );
   }
 
-  const { status, detail, name, region, transmits, waiting, notQuiet } = state;
+  const { status, detail, name, region, transmits, hopLimit, txPower, waiting, notQuiet } = state;
+  const suggested = suggestedRegion();
+  const offered = allRegions
+    ? REGIONS.map((_, code) => code).filter((code) => code > 0)
+    : [...new Set([...(suggested ? [suggested] : []), ...COMMON_REGIONS, ...(region ? [region] : [])])];
+  const hops = hopLimit || 3;
   return (
     <Page>
       <Text variant="title">{t('LoRa radio')}</Text>
@@ -156,7 +180,7 @@ export default function LoraScreen() {
         <Text variant="bodyStrong">{radio ? t('LoRa: on, {name}', { name: radio.name || radio.address }) : t('LoRa: off')}</Text>
         <Text tone="muted">
           {t(
-            'With a Meshtastic LoRa radio linked to this phone by Bluetooth, Erevos reaches Erevos with a radio on the same mesh, kilometres away, with no internet, through the Meshtastic radios between too.',
+            'With a Meshtastic LoRa radio linked to this phone by Bluetooth or a USB-C cable, Erevos reaches Erevos with a radio on the same mesh, kilometres away, with no internet, through the Meshtastic radios between too.',
           )}
         </Text>
         <Text tone="muted">
@@ -177,9 +201,14 @@ export default function LoraScreen() {
         <Card>
           <Text variant="bodyStrong">{found.length > 0 ? t('Radios found') : t('Looking for Meshtastic radios…')}</Text>
           <Text tone="muted">{t('Turn the radio on and keep it near. A radio not paired yet asks for its PIN: it shows on its screen, or is 123456.')}</Text>
+          <Text tone="muted">
+            {t(
+              'Or plug it into the phone with a USB-C cable: then nothing is paired, nothing about the link goes over the air, and the phone powers the radio. Android asks whether Erevos may use it: tick Always, or it asks again each time the radio restarts.',
+            )}
+          </Text>
           <Row wrap>
             {found.map((r) => (
-              <Chip key={r.address} label={r.name || r.address} onPress={() => void use(r)} />
+              <Chip key={r.address} label={onCable(r.address) ? t('By cable: {name}', { name: r.name || t('radio') }) : r.name || r.address} onPress={() => void use(r)} />
             ))}
           </Row>
           <Row wrap>
@@ -194,10 +223,68 @@ export default function LoraScreen() {
           {name ? <Text tone="muted">{t('The radio: {name}', { name })}</Text> : null}
           {status === 'down' && detail ? <Text tone="muted">{detail}</Text> : null}
           {status === 'down' ? <Text variant="caption" tone="faint">{t('Erevos tries again every half a minute while it is open.')}</Text> : null}
-          {region === 0 ? <Text tone="muted">{t('Its region is not set, so it sends nothing. Set it in the Meshtastic app.')}</Text> : null}
+          {radio && onCable(radio.address) ? <Text variant="caption" tone="faint">{t('On the USB cable')}</Text> : null}
+          {region === 0 ? <Text tone="muted">{t('Its region is not set, so it sends nothing. Choose it below.')}</Text> : null}
           {region ? <Text variant="caption" tone="faint">{t('Region: {region}', { region: REGIONS[region] ?? region })}</Text> : null}
-          {!transmits ? <Text tone="muted">{t('It does not send: Transmit enabled is off in its LoRa settings, in the Meshtastic app.')}</Text> : null}
+          {!transmits ? <Text tone="muted">{t('It only listens: nothing you send goes out. Turn Transmitting on below.')}</Text> : null}
           {waiting > 0 ? <Text variant="caption" tone="faint">{plural(waiting, '{n} piece waiting to go', '{n} pieces waiting to go')}</Text> : null}
+        </Card>
+      ) : null}
+      {radio && status === 'up' && region !== null ? (
+        <Card>
+          <Text variant="bodyStrong">{t('The radio\'s settings')}</Text>
+          <Text variant="caption" tone="muted">{t('Each change is sent to the radio at once. It restarts with it, and links again in a few seconds.')}</Text>
+
+          <Text variant="bodyStrong">{t('Region')}</Text>
+          <Text variant="caption" tone="muted">
+            {t(
+              'Each country allows radios only some frequencies, and a new radio sends nothing until it knows which. Choose the region for where you are: EU_868 all over Europe.',
+            )}
+          </Text>
+          {suggested && region !== suggested ? (
+            <Text variant="caption" tone="muted">{t('For this phone\'s country: {region}.', { region: REGIONS[suggested] })}</Text>
+          ) : null}
+          <Row wrap>
+            {offered.map((code) => (
+              <Chip key={code} label={REGIONS[code]} selected={region === code} onPress={() => pickRegion(code)} />
+            ))}
+          </Row>
+          <Button title={allRegions ? t('Fewer regions') : t('All regions')} kind="secondary" compact onPress={() => setAllRegions((on) => !on)} />
+
+          <Text variant="bodyStrong">{t('Hops')}</Text>
+          <Text variant="caption" tone="muted">
+            {t(
+              'How many times a message may be passed on by the radios on its way. 3 is plenty for most meshes. More reaches farther through many radios, but every radio around then has more to send.',
+            )}
+          </Text>
+          <Row wrap>
+            {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+              <Chip key={n} label={n === 3 ? t('{n} (usual)', { n }) : String(n)} selected={hops === n} onPress={() => n !== hops && change({ hopLimit: n })} />
+            ))}
+          </Row>
+
+          <Text variant="bodyStrong">{t('Power')}</Text>
+          <Text variant="caption" tone="muted">
+            {t(
+              'Most allowed sends as strongly as the law of the region and the radio allow, so it reaches farthest. Lower saves the radio\'s battery and is heard less far, by others too.',
+            )}
+          </Text>
+          <Row wrap>
+            <Chip label={t('Most allowed')} selected={txPower === 0} onPress={() => txPower !== 0 && change({ txPower: 0 })} />
+            <Chip label={t('Lower')} selected={txPower === LOW_POWER} onPress={() => txPower !== LOW_POWER && change({ txPower: LOW_POWER })} />
+          </Row>
+          {txPower !== 0 && txPower !== LOW_POWER ? (
+            <Text variant="caption" tone="faint">{t('Now: {n} dBm, set elsewhere.', { n: txPower })}</Text>
+          ) : null}
+
+          <Text variant="bodyStrong">{t('Transmitting')}</Text>
+          <Text variant="caption" tone="muted">
+            {t('Off, the radio only listens: messages still come, but nothing you send goes out, and the radio cannot be found by its signal.')}
+          </Text>
+          <Row wrap>
+            <Chip label={t('On')} selected={transmits} onPress={() => !transmits && change({ transmits: true })} />
+            <Chip label={t('Listens only')} selected={!transmits} onPress={() => transmits && change({ transmits: false })} />
+          </Row>
         </Card>
       ) : null}
       {radio ? (
