@@ -34,7 +34,7 @@ export const NEXT: Changes = {
     mark("**Immich's locked photos**: the Collection's **Immich** tab has **Locked** too, on Android: sign in with your Immich email and password, or in your browser through Authentik or however your server signs you in, then type your Immich PIN, and the photos and videos you locked there show, each time. Leaving them signs Erevos out of Immich. See [Collection](#collection)."),
     mark("**The gallery's originals: what became of them**: with **Delete the original from the gallery after importing** on, the Collection now says each time whether the originals were deleted or why they stay, and that Google Photos may still show its backed-up copy. See [Collection](#collection)."),
     mark("**LoRa radios on a USB-C cable**: a Meshtastic radio now also links to the phone with a USB-C cable, as the Heltec T114 and RAK4631 do: nothing is paired, nothing about the link goes over the air, and the phone powers the radio. See [Over a LoRa radio](#lora)."),
-    mark("**The LoRa radio's settings in Erevos**: a new radio's region is set on the LoRa screen, the one for the phone's country offered first, so the Meshtastic app is no longer needed for it. Its hops, its power and whether it transmits are set there too, each said in plain words. See [Over a LoRa radio](#lora)."),
+    mark("**The LoRa radio's settings in Erevos**: a new radio's region is set on the LoRa screen, the one the phone's language settings point to offered first, to check, so the Meshtastic app is no longer needed for it. Its hops, its power and whether it transmits are set there too, each said in plain words. See [Over a LoRa radio](#lora)."),
   ],
   underTheHood: [],
 };

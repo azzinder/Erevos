@@ -52,7 +52,7 @@ class UsbMeshLink(
   @Volatile private var port: Port? = null
   private var asking: BroadcastReceiver? = null
   private var detached: BroadcastReceiver? = null
-  private var writer = Executors.newSingleThreadExecutor()
+  @Volatile private var writer = Executors.newSingleThreadExecutor()
 
   private class Port(
     val device: UsbDevice,
@@ -88,8 +88,13 @@ class UsbMeshLink(
   fun send(bytes: ByteArray): Boolean {
     if (!up || bytes.isEmpty() || bytes.size > MeshtasticLink.MAX_TO_RADIO) return false
     val framed = SerialFrames.frame(bytes)
-    writer.execute { if (!writeAll(framed)) main.post { lost("The radio stopped answering on the cable.") } }
-    return true
+    return try {
+      writer.execute { if (!writeAll(framed)) main.post { lost("The radio stopped answering on the cable.") } }
+      true
+    } catch (e: java.util.concurrent.RejectedExecutionException) {
+      // Closed at that moment: not linked.
+      false
+    }
   }
 
   private fun connectOnMain(address: String) {
@@ -173,14 +178,37 @@ class UsbMeshLink(
   }
 
   private fun readLoop() {
+    try {
+      readFrames()
+    } catch (e: InterruptedException) {
+      // Closed while it rested.
+    }
+  }
+
+  private fun readFrames() {
     val frames = SerialFrames.Reader()
     val buffer = ByteArray(BUFFER)
+    // Reads that failed at once, not after waiting: the radio is gone, though Android may not say so.
+    var failedAtOnce = 0
     while (true) {
       val p = port ?: return
       if (Thread.currentThread() !== p.reader) return
+      val started = android.os.SystemClock.elapsedRealtime()
       val n = p.connection.bulkTransfer(p.read, buffer, buffer.size, READ_WAIT_MS)
-      if (n <= 0) continue
-      for (frame in frames.add(buffer, n)) onData(frame)
+      if (n > 0) {
+        failedAtOnce = 0
+        for (frame in frames.add(buffer, n)) onData(frame)
+        continue
+      }
+      if (n < 0 && android.os.SystemClock.elapsedRealtime() - started < READ_WAIT_MS / 2) {
+        if (++failedAtOnce >= MAX_FAILED_AT_ONCE) {
+          main.post { if (port === p) lost("The radio stopped answering on the cable.") }
+          return
+        }
+        Thread.sleep(READ_WAIT_MS.toLong() / 5)
+      } else {
+        failedAtOnce = 0
+      }
     }
   }
 
@@ -250,6 +278,7 @@ class UsbMeshLink(
     private const val TIMEOUT_MS = 1000
     private const val READ_WAIT_MS = 250
     private const val BUFFER = 4096
+    private const val MAX_FAILED_AT_ONCE = 20
 
     /** `usb:` and the maker's and product's numbers, in hex: the same after the radio restarts. */
     fun addressOf(device: UsbDevice): String = "$PREFIX%04x:%04x".format(device.vendorId, device.productId)
@@ -353,11 +382,20 @@ object SerialFrames {
 /**
  * Opened by Android when a radio is plugged in (the device filter in res/xml): its question
  * "Open Erevos?" with "always" ticked lets Erevos use that radio from then on without asking, even
- * after it restarts. It shows nothing and closes; the LoRa screen links.
+ * after it restarts. It opens Erevos on its LoRa screen and closes. The filter is by maker, so
+ * Android may offer Erevos for other boards of the same makers too; Cancel is enough there.
  */
 class UsbAttachActivity : Activity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    // Erevos opens on its LoRa screen (erevos://lora, this app only), once a space is open.
+    runCatching {
+      startActivity(
+        Intent(Intent.ACTION_VIEW, android.net.Uri.parse("erevos://lora"))
+          .setPackage(packageName)
+          .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+      )
+    }
     finish()
   }
 }

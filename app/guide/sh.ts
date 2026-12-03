@@ -514,7 +514,8 @@ postavite radio, i samo na Androidu.
    dodirnite svoj radio kad se pojavi. Radio koji još nije uparen traži svoj PIN: prikazuje se na ekranu radija, ili
    je 123456.
 3. Novi radio nema **regiju**, i bez nje ništa ne šalje: izaberite je u **Postavkama radija**, na istom ekranu. Erevos
-   prvo nudi onu za zemlju telefona: EU_868 u cijeloj Evropi.
+   prvo nudi onu na koju upućuju postavke jezika telefona: provjerite da li je to zemlja u kojoj ste (EU_868 u
+   cijeloj Evropi).
 4. Vaš kontakt radi isto sa svojim, na istoj mesh mreži: ista regija i isti prvi kanal.
 5. Pišite kao i uvijek. Kad server nije dostupan i nijedan telefon nije u blizini, tekst ide preko LoRa veze, a linija
    ispod razgovora to i kaže.
@@ -546,7 +547,9 @@ postavite radio, i samo na Androidu.
   (isključeno, radio samo sluša). Svaka je objašnjena jednostavnim riječima na ekranu. Radio se ponovo pokreće sa
   svakom promjenom i sam se ponovo povezuje. Njegovi kanali ostaju u aplikaciji Meshtastic.
 - **Kablom:** ovako se povezuju radiji čiji je USB njihov vlastiti serijski port, kao Heltec T114, RAK4631 i ESP32-S3
-  ploče; ostali se povezuju preko Bluetootha. Kablom ništa o vezi ne ide kroz zrak.
+  ploče; ostali se povezuju preko Bluetootha. Kablom ništa o vezi ne ide kroz zrak. Kad
+  priključite radio, Android nudi da otvori Erevos, na njegovom LoRa ekranu; može to ponuditi i za druge ploče istih
+  proizvođača, gdje je dovoljno **Otkaži**.
 - **Firmver radija** se ne ažurira u Erevosu: koristite aplikaciju Mesh+ (na F-Droidu) ili aplikaciju Meshtastic, pa
   ponovo povežite radio s Erevosom.
 

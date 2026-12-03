@@ -526,7 +526,8 @@ que você configure um rádio, e só no Android.
    toque no seu rádio quando ele aparecer. Um rádio ainda não pareado pede o PIN: ele aparece na tela do rádio, ou é
    123456.
 3. Um rádio novo não tem **região**, e sem ela não transmite nada: escolha em **Configurações do rádio**, na mesma
-   tela. O Erevos oferece primeiro a do país do celular: EU_868 em toda a Europa.
+   tela. O Erevos oferece primeiro a que as configurações de idioma do celular indicam: confira se é o país onde
+   você está (EU_868 em toda a Europa).
 4. O seu contato faz o mesmo com o dele, na mesma malha: a mesma região e o mesmo primeiro canal.
 5. Escreva como sempre. Quando o servidor não está acessível e não há nenhum celular por perto, um texto vai por LoRa, e
    a linha abaixo da conversa diz isso.
@@ -558,7 +559,9 @@ que você configure um rádio, e só no Android.
   **Transmissão** (desativada, o rádio só escuta). Cada uma é explicada em palavras simples na tela. O rádio reinicia a
   cada mudança e se conecta de novo sozinho. Os canais dele continuam no app Meshtastic.
 - **Por cabo:** conectam-se assim os rádios cujo USB é a própria porta serial, como o Heltec T114, o RAK4631 e as
-  placas ESP32-S3; os outros se conectam por Bluetooth. Pelo cabo, nada da conexão passa pelo ar.
+  placas ESP32-S3; os outros se conectam por Bluetooth. Pelo cabo, nada da conexão passa pelo ar. Ao ligar
+  um rádio, o Android oferece abrir o Erevos, na tela LoRa; pode oferecer também para outras placas dos mesmos
+  fabricantes, onde basta **Cancelar**.
 - **O firmware do rádio** não é atualizado no Erevos: use o app Mesh+ (no F-Droid) ou o app Meshtastic, e depois
   conecte o rádio ao Erevos de novo.
 

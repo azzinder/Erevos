@@ -495,7 +495,8 @@ radio, and on Android only.
 2. Open **Settings** → **Server and networks** → **LoRa radio**, tap **Find my radio**, read what it says, and tap
    your radio when it shows. A radio not paired yet asks for its PIN: it shows on the radio's screen, or is 123456.
 3. A new radio has no **region**, and sends nothing without one: choose it under **The radio's settings**, on the same
-   screen. Erevos offers the one for the phone's country first: EU_868 all over Europe.
+   screen. Erevos offers first the one the phone's language settings point to: check that it is the country you are in
+   (EU_868 all over Europe).
 4. Your contact does the same with theirs, on the same mesh: the same region and the same first channel.
 5. Write as always. When the server cannot be reached and no phone is near, a text goes over LoRa,
    and the line under the chat says so.
@@ -526,7 +527,9 @@ radio, and on Android only.
   **Transmitting** (off, the radio only listens). Each is said in plain words on the screen. The radio restarts with
   each change, and links again by itself. Its channels stay in the Meshtastic app.
 - **By cable:** radios whose USB is their own serial port link this way, such as the Heltec T114, the RAK4631 and
-  ESP32-S3 boards; others link by Bluetooth. Over a cable, nothing about the link goes over the air.
+  ESP32-S3 boards; others link by Bluetooth. Over a cable, nothing about the link goes over the air. When a radio is
+  plugged in, Android offers to open Erevos, on its LoRa screen; it may offer it for other boards of the same makers
+  too, where **Cancel** is enough.
 - **The radio's firmware** is not updated in Erevos: use the Mesh+ app (on F-Droid) or the Meshtastic app, then link
   the radio to Erevos again.
 

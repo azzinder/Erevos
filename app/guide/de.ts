@@ -558,7 +558,8 @@ dazwischen. Es ist aus, solange du kein Funkgerät einstellst, und nur auf Andro
    steht, und tippe auf dein Funkgerät, wenn es erscheint. Ein noch nicht gekoppeltes Funkgerät fragt nach seiner PIN:
    Sie steht auf dem Bildschirm des Funkgeräts, oder sie ist 123456.
 3. Ein neues Funkgerät hat keine **Region** und sendet ohne sie nichts: Wähle sie unter **Einstellungen des
-   Funkgeräts**, auf demselben Bildschirm. Erevos bietet zuerst die für das Land des Telefons an: EU_868 in ganz Europa.
+   Funkgeräts**, auf demselben Bildschirm. Erevos bietet zuerst die an, auf die die Spracheinstellungen des Telefons deuten: Prüfe, ob es das Land
+   ist, in dem du bist (EU_868 in ganz Europa).
 4. Dein Kontakt macht dasselbe mit seinem, im selben Mesh: dieselbe Region und derselbe erste Kanal.
 5. Schreib wie immer. Wenn der Server nicht erreichbar und kein Telefon in der Nähe ist, geht ein Text über LoRa, und
    die Zeile unter dem Chat sagt es.
@@ -595,7 +596,8 @@ dazwischen. Es ist aus, solange du kein Funkgerät einstellst, und nur auf Andro
   wieder. Seine Kanäle bleiben in der Meshtastic-App.
 - **Per Kabel:** So verbinden sich Funkgeräte, deren USB ihr eigener serieller Anschluss ist, etwa das Heltec T114, das
   RAK4631 und ESP32-S3-Boards; andere verbinden sich per Bluetooth. Am Kabel geht nichts über die Verbindung über die
-  Luft.
+  Luft. Wird ein Funkgerät angeschlossen, bietet Android an, Erevos auf seinem LoRa-Bildschirm zu öffnen; es kann das
+  auch bei anderen Boards derselben Hersteller anbieten, dort genügt **Abbrechen**.
 - **Die Firmware des Funkgeräts** wird nicht in Erevos aktualisiert: Nimm die App Mesh+ (auf F-Droid) oder die
   Meshtastic-App, und verbinde das Funkgerät danach wieder mit Erevos.
 

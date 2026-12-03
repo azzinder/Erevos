@@ -15,11 +15,12 @@ and 0.1.15 never came out.
 - **LoRa radios on a USB-C cable**: a Meshtastic radio now also links to the phone with a USB-C cable, as the
   Heltec T114 and RAK4631 do: nothing is paired, nothing about the link goes over the air, and the phone powers the
   radio. **Find my radio** shows radios on the cable beside those found by Bluetooth. Android asks whether Erevos may
-  use the radio; with **Always** ticked it does not ask again after the radio restarts. Radios with a separate USB
+  use the radio; with **Always** ticked it does not ask again after the radio restarts, and plugging the radio in
+  opens Erevos on its LoRa screen. Radios with a separate USB
   chip (CP210x, CH340) still link by Bluetooth (`modules/erevos-radio/.../UsbMeshLink.kt`).
-- **The LoRa radio's settings in Erevos**: the LoRa screen sets a new radio's region itself, the one for the
-  phone's country offered first (EU_868 all over Europe, read from the phone's language settings, never its
-  network), so the Meshtastic app is no longer needed for it. A new region also sets the power to the most it
+- **The LoRa radio's settings in Erevos**: the LoRa screen sets a new radio's region itself, the one the phone's
+  language settings point to offered first, with a word to check that it is the country you are in (never read
+  from the network), so the Meshtastic app is no longer needed for it. A new region also sets the power to the most it
   allows and turns transmitting on, as Meshtastic's own app does. **Hops**, **Power** (**Most allowed** or
   **Lower**) and **Transmitting** are set there too, each said in plain words. The guide says to update a radio's
   firmware with Mesh+ or the Meshtastic app (`app/lora.tsx`, `lib/lora-region.ts`, `lib/meshtastic.ts`).

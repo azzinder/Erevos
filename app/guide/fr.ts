@@ -555,7 +555,8 @@ tant que tu ne configures pas de radio, et sur Android seulement.
    appuie sur ta radio quand elle apparaît. Une radio pas encore appairée demande son code PIN : il s’affiche sur
    l’écran de la radio, ou c’est 123456.
 3. Une radio neuve n’a pas de **région**, et sans elle n’émet rien : choisis-la dans **Réglages de la radio**, sur le
-   même écran. Erevos propose d’abord celle du pays du téléphone : EU_868 dans toute l’Europe.
+   même écran. Erevos propose d’abord celle qu’indiquent les réglages de langue du téléphone : vérifie que c’est le pays
+   où tu es (EU_868 dans toute l’Europe).
 4. Ton contact fait de même avec la sienne, sur le même mesh : la même région et le même premier canal.
 5. Écris comme d’habitude. Quand le serveur est injoignable et qu’aucun téléphone n’est proche, un texte part par LoRa,
    et la ligne sous la discussion le dit.
@@ -591,6 +592,8 @@ tant que tu ne configures pas de radio, et sur Android seulement.
   Meshtastic.
 - **Par câble :** se relient ainsi les radios dont l’USB est leur propre port série, comme la Heltec T114, la RAK4631
   et les cartes ESP32-S3 ; les autres se relient en Bluetooth. Par câble, rien de la liaison ne passe par les ondes.
+  Quand une radio est branchée, Android propose d’ouvrir Erevos, sur son écran LoRa ; il peut le proposer aussi pour
+  d’autres cartes des mêmes fabricants, où **Annuler** suffit.
 - **Le firmware de la radio** ne se met pas à jour dans Erevos : utilise l’app Mesh+ (sur F-Droid) ou l’app
   Meshtastic, puis relie de nouveau la radio à Erevos.
 

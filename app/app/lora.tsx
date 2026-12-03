@@ -242,7 +242,7 @@ export default function LoraScreen() {
             )}
           </Text>
           {suggested && region !== suggested ? (
-            <Text variant="caption" tone="muted">{t('For this phone\'s country: {region}.', { region: REGIONS[suggested] })}</Text>
+            <Text variant="caption" tone="muted">{t('From the phone\'s language settings: {region}. Check that it is the country you are in.', { region: REGIONS[suggested] })}</Text>
           ) : null}
           <Row wrap>
             {offered.map((code) => (
