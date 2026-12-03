@@ -426,7 +426,7 @@ test("Immich's locked photos: a sign-in in the browser and the PIN, each time, h
 
   const session = read('lib/immich-session.ts');
   // PKCE, and the mark and the secret in memory only: nothing of a sign-in or a session is written anywhere.
-  assert.ok(session.includes("ask({ url: immich.url, key: '' }, tor, 'POST', 'oauth/authorize', { redirectUri: immichRedirectOf(DRIVE_PACKAGE), state, codeChallenge: challengeOf(verifier) })"));
+  assert.ok(session.includes("ask({ url: immich.url, key: '' }, tor, 'POST', 'oauth/authorize', { redirectUri: IMMICH_BACK, state, codeChallenge: challengeOf(verifier) })"));
   for (const word of ['secureSet', 'writeFile', 'saveSetting', 'AsyncStorage', 'localStorage', 'console.']) assert.ok(!session.includes(word), word);
   // The sign-in is taken at the first answer, and only its own mark, from the same space, in time, makes a session.
   assert.ok(session.includes('const waiting = pending;\n  pending = null;'));
@@ -457,6 +457,11 @@ test("Immich's locked photos: a sign-in in the browser and the PIN, each time, h
   assert.ok(tab.includes('endImmichSession(url);\n      dropImmichPictures();'));
   assert.ok(tab.includes('setPin(\'\');') && tab.includes('setPassword(\'\');'));
   assert.ok(read('app/collection.tsx').includes('lockedOk={!inHidden}'));
+  // The browser never goes through Tor: where everything for Immich does, the owner is asked first,
+  // each time; and the address the sign-in service must allow is shown where the button is, to copy.
+  assert.ok(tab.includes('if ((tor || throughTor()) && !browserOk) {'));
+  assert.ok(tab.includes("t('Open the browser without Tor')") && tab.includes('copyText(IMMICH_BACK)'));
+  assert.ok(session.includes('export const IMMICH_BACK = immichRedirectOf(DRIVE_PACKAGE);'));
   const back = read('app/immich-callback.tsx');
   assert.ok(back.includes('finishImmichSignIn(') && back.includes('if (!CAN_IMMICH_LOCKED)'));
 });

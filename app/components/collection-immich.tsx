@@ -9,9 +9,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { immichAlbums, immichFolder, immichFolders, immichPage, immichPicture, playImmichVideo, type ImmichWho } from '../lib/collection-immich';
 import { memoryUri, onCollectionMemoryDropped, releaseMemoryUri } from '../lib/collection-memory';
 import { playTime } from '../lib/collection-play';
+import { copyText } from '../lib/clipboard';
 import { locale, t } from '../lib/i18n';
+import { throughTor } from '../lib/relay';
 import { IMMICH_PIN, insideFolder, type ImmichAlbum, type ImmichAsset } from '../lib/immich-api';
-import { beginImmichSignIn, CAN_IMMICH_LOCKED, endImmichSession, immichHasPin, immichLockedPage, ImmichLockedAgain, immichSession, immichSignInWays, ImmichSignedOut, signInWithPassword, unlockImmich, watchImmichSessions } from '../lib/immich-session';
+import { beginImmichSignIn, CAN_IMMICH_LOCKED, IMMICH_BACK, endImmichSession, immichHasPin, immichLockedPage, ImmichLockedAgain, immichSession, immichSignInWays, ImmichSignedOut, signInWithPassword, unlockImmich, watchImmichSessions } from '../lib/immich-session';
 import type { CollectionImmich } from '../lock/collection-data';
 import { space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
@@ -163,6 +165,9 @@ export function ImmichList({
   // The Immich account's email and password, while typed: sent only to the server, then forgotten.
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  // Whether the owner said, this once, that the browser may open Immich's sign-in page straight
+  // while everything else for Immich goes only through Tor.
+  const [browserOk, setBrowserOk] = useState(false);
   // How the server lets its users sign in: null until asked.
   const [ways, setWays] = useState<{ password: boolean; oauth: boolean } | null>(null);
   const locked = view === 'locked';
@@ -260,6 +265,7 @@ export function ImmichList({
       setPin('');
       setPassword('');
       setEmail('');
+      setBrowserOk(false);
       setShowing(null);
       setWatching(false);
     };
@@ -291,9 +297,16 @@ export function ImmichList({
     }
   }
 
-  // Opens Immich's sign-in page in the browser, which comes back to app/immich-callback.tsx.
+  // Opens Immich's sign-in page in the browser, which comes back to app/immich-callback.tsx. The
+  // browser goes straight, never through Tor: where everything for Immich goes only through Tor (the
+  // place's switch, or the space on INVISIBLE), the owner is asked first, each time.
   async function signIn() {
     if (signing) return;
+    if ((tor || throughTor()) && !browserOk) {
+      setBrowserOk(true);
+      return;
+    }
+    setBrowserOk(false);
     setNote('');
     setSigning(true);
     try {
@@ -411,7 +424,7 @@ export function ImmichList({
                 <Text variant="caption" tone="muted">
                   {session
                     ? t('Type your Immich PIN. It goes only to the server and is not kept.')
-                    : t('Immich shows the photos you locked there only after you sign in and type your PIN, each time. Sign in with your Immich email and password, or on Immich’s sign-in page in your browser, outside Tor; then type the PIN here.')}
+                    : t('Immich shows the photos you locked there only after you sign in and type your PIN, each time. Sign in with your Immich email and password, or on Immich’s sign-in page in your browser; then type the PIN here.')}
                 </Text>
                 {session ? (
                   <>
@@ -437,7 +450,29 @@ export function ImmichList({
                         <Button title={t('Sign in with email and password')} onPress={() => void signInHere()} disabled={!email.trim() || !password} loading={signing} />
                       </>
                     ) : null}
-                    {ways?.oauth !== false ? <Button title={t('Sign in in the browser')} kind={ways?.password !== false ? 'secondary' : 'primary'} onPress={() => void signIn()} loading={signing} /> : null}
+                    {ways?.oauth !== false ? (
+                      <>
+                        {browserOk ? (
+                          <Text variant="caption" color={colors.warning}>
+                            {t('Here everything for Immich goes only through Tor, but the browser does not: it opens the sign-in page straight, and that server sees your address. Email and password stay in Tor.')}
+                          </Text>
+                        ) : null}
+                        <Button
+                          title={browserOk ? t('Open the browser without Tor') : t('Sign in in the browser')}
+                          kind={ways?.password !== false ? 'secondary' : 'primary'}
+                          onPress={() => void signIn()}
+                          loading={signing}
+                        />
+                        <Pressable onPress={() => void copyText(IMMICH_BACK).then((done) => done && setNote(t('Copied.')))} accessibilityRole="button" accessibilityHint={t('Copy the link')}>
+                          <Text variant="caption" tone="muted">
+                            {t('For the browser, your sign-in service (Authentik, say) must allow this address. Tap to copy it:')}
+                          </Text>
+                          <Text variant="caption" selectable style={styles.address}>
+                            {IMMICH_BACK}
+                          </Text>
+                        </Pressable>
+                      </>
+                    ) : null}
                   </>
                 )}
               </View>
@@ -648,6 +683,7 @@ function Shown({ immich, tor, asset, onClose }: { immich: ImmichWho; tor: boolea
 const styles = StyleSheet.create({
   about: { paddingHorizontal: space.md, paddingBottom: space.sm },
   lock: { gap: space.sm, paddingHorizontal: space.md, paddingBottom: space.md },
+  address: { fontFamily: 'monospace' },
   views: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingHorizontal: space.md, paddingBottom: space.sm },
   where: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingBottom: space.sm, minHeight: 44 },
   whereName: { flex: 1 },

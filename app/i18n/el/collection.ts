@@ -5,7 +5,10 @@
 // The Greek of the Collection (lock/collection-data.ts, app/collection.tsx and the screens that
 // send to it) (i18n/el/index.ts).
 export const collectionText: Record<string, string> = {
-  "Immich shows the photos you locked there only after you sign in and type your PIN, each time. Sign in with your Immich email and password, or on Immich’s sign-in page in your browser, outside Tor; then type the PIN here.": "Το Immich δείχνει τις φωτογραφίες που κλείδωσες εκεί μόνο αφού συνδεθείς και γράψεις το PIN σου, κάθε φορά. Συνδέσου με το email και τον κωδικό σου του Immich, ή στη σελίδα σύνδεσης του Immich στον browser σου, έξω από το Tor· μετά γράψε το PIN εδώ.",
+  "Immich shows the photos you locked there only after you sign in and type your PIN, each time. Sign in with your Immich email and password, or on Immich’s sign-in page in your browser; then type the PIN here.": "Το Immich δείχνει τις φωτογραφίες που κλείδωσες εκεί μόνο αφού συνδεθείς και γράψεις το PIN σου, κάθε φορά. Συνδέσου με το email και τον κωδικό σου του Immich, ή στη σελίδα σύνδεσης του Immich στον browser σου· μετά γράψε το PIN εδώ.",
+  "Here everything for Immich goes only through Tor, but the browser does not: it opens the sign-in page straight, and that server sees your address. Email and password stay in Tor.": "Εδώ ό,τι αφορά το Immich πηγαίνει μόνο μέσω Tor, όμως ο browser όχι: ανοίγει τη σελίδα σύνδεσης απευθείας, και εκείνος ο server βλέπει τη διεύθυνσή σου. Με email και κωδικό μένεις στο Tor.",
+  "Open the browser without Tor": "Άνοιγμα browser χωρίς Tor",
+  "For the browser, your sign-in service (Authentik, say) must allow this address. Tap to copy it:": "Για τον browser, η υπηρεσία σύνδεσής σου (π.χ. Authentik) πρέπει να επιτρέπει αυτή τη διεύθυνση. Πάτα για αντιγραφή:",
   "Sign in in the browser": "Σύνδεση μέσω browser",
   "Immich email": "Email του Immich",
   "Immich password": "Κωδικός του Immich",

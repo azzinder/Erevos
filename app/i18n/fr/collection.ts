@@ -5,7 +5,10 @@
 // The French of the Collection (lock/collection-data.ts, app/collection.tsx and the screens that
 // send to it) (i18n/fr/index.ts).
 export const collectionText: Record<string, string> = {
-  "Immich shows the photos you locked there only after you sign in and type your PIN, each time. Sign in with your Immich email and password, or on Immich’s sign-in page in your browser, outside Tor; then type the PIN here.": "Immich ne montre les photos que tu y as verrouillées qu’après que tu te connectes et saisis ton code PIN, à chaque fois. Connecte-toi avec l’e-mail et le mot de passe de ton compte Immich, ou sur la page de connexion d’Immich dans ton navigateur, hors de Tor ; puis saisis le code PIN ici.",
+  "Immich shows the photos you locked there only after you sign in and type your PIN, each time. Sign in with your Immich email and password, or on Immich’s sign-in page in your browser; then type the PIN here.": "Immich ne montre les photos que tu y as verrouillées qu’après que tu te connectes et saisis ton code PIN, à chaque fois. Connecte-toi avec l’e-mail et le mot de passe de ton compte Immich, ou sur la page de connexion d’Immich dans ton navigateur ; puis saisis le code PIN ici.",
+  "Here everything for Immich goes only through Tor, but the browser does not: it opens the sign-in page straight, and that server sees your address. Email and password stay in Tor.": "Ici tout ce qui concerne Immich passe seulement par Tor, mais pas le navigateur : il ouvre la page de connexion directement, et ce serveur voit ton adresse. Avec e-mail et mot de passe, tu restes dans Tor.",
+  "Open the browser without Tor": "Ouvrir le navigateur sans Tor",
+  "For the browser, your sign-in service (Authentik, say) must allow this address. Tap to copy it:": "Pour le navigateur, ton service de connexion (Authentik, par exemple) doit autoriser cette adresse. Touche pour la copier :",
   "Sign in in the browser": "Se connecter dans le navigateur",
   "Immich email": "E-mail Immich",
   "Immich password": "Mot de passe Immich",

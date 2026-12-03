@@ -31,6 +31,9 @@ import { assetsOf, hasPinOf, IMMICH_PAGE, IMMICH_PIN, immichPasswordTrouble, imm
 // Every request but the browser's goes as the rest of the tab's (lib/collection-immich.ts): through
 // Tor as the place's switch says. Android only: the browser comes back to the app.
 
+/** The address the browser comes back to, which the server's sign-in service (Authentik, say) must allow. */
+export const IMMICH_BACK = immichRedirectOf(DRIVE_PACKAGE);
+
 /** How long a sign-in waits for the browser to come back, milliseconds. */
 export const SIGN_IN_MS = 10 * 60_000;
 
@@ -88,7 +91,7 @@ export async function beginImmichSignIn(immich: ImmichWho, tor: boolean, hidden:
   const state = toBase64Url(randomBytes(32));
   const verifier = toBase64Url(randomBytes(32));
   // Asked with nothing of the owner's: the page is the same for anyone.
-  const answer = await ask({ url: immich.url, key: '' }, tor, 'POST', 'oauth/authorize', { redirectUri: immichRedirectOf(DRIVE_PACKAGE), state, codeChallenge: challengeOf(verifier) });
+  const answer = await ask({ url: immich.url, key: '' }, tor, 'POST', 'oauth/authorize', { redirectUri: IMMICH_BACK, state, codeChallenge: challengeOf(verifier) });
   const trouble = immichSignInTrouble(answer.status);
   if (trouble) throw new Error(trouble);
   const page = signInPageOf(jsonOf(answer.bytes));
@@ -126,7 +129,7 @@ export async function finishImmichSignIn(back: string, now = Date.now()): Promis
   if (!state || state !== waiting.state) throw new Error(t('This sign-in is not the one Erevos started, or it took too long. Try again.'));
   if (/[?&]error=/.test(back.split('#', 1)[0]) && !/[?&]code=/.test(back.split('#', 1)[0])) throw new Error(t('The sign-in did not finish.'));
   // The address as the server must see it: the one it named, with what the sign-in page added.
-  const url = `${immichRedirectOf(DRIVE_PACKAGE)}?${back.split('#', 1)[0].split('?', 2)[1] ?? ''}`;
+  const url = `${IMMICH_BACK}?${back.split('#', 1)[0].split('?', 2)[1] ?? ''}`;
   const answer = await ask({ url: waiting.url, key: '' }, waiting.tor, 'POST', 'oauth/callback', { url, state, codeVerifier: waiting.verifier });
   const trouble = immichSignInTrouble(answer.status);
   if (trouble) throw new Error(trouble);
