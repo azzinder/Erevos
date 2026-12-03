@@ -197,6 +197,21 @@ export function immichSignInTrouble(status: number): string | null {
   return t('Immich answered {status}.', { status });
 }
 
+/** How the server lets its users sign in, from server/features: by email and password, by OAuth; both when it does not say. */
+export function signInWaysOf(json: unknown): { password: boolean; oauth: boolean } {
+  const x = json as { passwordLogin?: unknown; oauth?: unknown } | null;
+  if (typeof x?.passwordLogin !== 'boolean' && typeof x?.oauth !== 'boolean') return { password: true, oauth: true };
+  return { password: x?.passwordLogin !== false, oauth: x?.oauth === true };
+}
+
+/** Why signing in with email and password did not work, in words, by the status Immich answered. */
+export function immichPasswordTrouble(status: number): string | null {
+  if (status >= 200 && status < 300) return null;
+  if (status === 400 || status === 401) return t('Immich did not take this email and password.');
+  if (status === 429) return t('Too many tries. Wait a while, then try again.');
+  return t('Immich answered {status}.', { status });
+}
+
 /** Why the locked photos did not open, in words, by the status unlocking answered. */
 export function immichUnlockTrouble(status: number): string | null {
   if (status >= 200 && status < 300) return null;

@@ -5,9 +5,13 @@
 // The French of the Collection (lock/collection-data.ts, app/collection.tsx and the screens that
 // send to it) (i18n/fr/index.ts).
 export const collectionText: Record<string, string> = {
+  "Immich shows the photos you locked there only after you sign in and type your PIN, each time. Sign in with your Immich email and password, or on Immich’s sign-in page in your browser, outside Tor; then type the PIN here.": "Immich ne montre les photos que tu y as verrouillées qu’après que tu te connectes et saisis ton code PIN, à chaque fois. Connecte-toi avec l’e-mail et le mot de passe de ton compte Immich, ou sur la page de connexion d’Immich dans ton navigateur, hors de Tor ; puis saisis le code PIN ici.",
+  "Sign in in the browser": "Se connecter dans le navigateur",
+  "Immich email": "E-mail Immich",
+  "Immich password": "Mot de passe Immich",
+  "Sign in with email and password": "Se connecter avec e-mail et mot de passe",
+  "Immich did not take this email and password.": "Immich n’a pas accepté cet e-mail et ce mot de passe.",
   "Locked": "Verrouillées",
-  "Immich shows the photos you locked there only after you sign in and type your PIN, each time. Erevos opens Immich’s sign-in page in your browser, outside Tor; then you type the PIN here.": "Immich ne montre les photos que tu y as verrouillées qu’après que tu te connectes et saisis ton code PIN, à chaque fois. Erevos ouvre la page de connexion d’Immich dans ton navigateur, hors de Tor ; ensuite tu saisis le code PIN ici.",
-  "Sign in to Immich": "Se connecter à Immich",
   "Type your Immich PIN. It goes only to the server and is not kept.": "Saisis ton code PIN Immich. Il va seulement au serveur et n’est pas gardé.",
   "Immich PIN": "Code PIN Immich",
   "The photos and videos you locked in Immich, held in memory only. Leaving them signs Erevos out of Immich.": "Les photos et vidéos que tu as verrouillées dans Immich, en mémoire seulement. En les quittant, Erevos se déconnecte d’Immich.",

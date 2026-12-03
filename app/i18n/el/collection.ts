@@ -5,9 +5,13 @@
 // The Greek of the Collection (lock/collection-data.ts, app/collection.tsx and the screens that
 // send to it) (i18n/el/index.ts).
 export const collectionText: Record<string, string> = {
+  "Immich shows the photos you locked there only after you sign in and type your PIN, each time. Sign in with your Immich email and password, or on Immich’s sign-in page in your browser, outside Tor; then type the PIN here.": "Το Immich δείχνει τις φωτογραφίες που κλείδωσες εκεί μόνο αφού συνδεθείς και γράψεις το PIN σου, κάθε φορά. Συνδέσου με το email και τον κωδικό σου του Immich, ή στη σελίδα σύνδεσης του Immich στον browser σου, έξω από το Tor· μετά γράψε το PIN εδώ.",
+  "Sign in in the browser": "Σύνδεση μέσω browser",
+  "Immich email": "Email του Immich",
+  "Immich password": "Κωδικός του Immich",
+  "Sign in with email and password": "Σύνδεση με email και κωδικό",
+  "Immich did not take this email and password.": "Το Immich δεν δέχτηκε αυτό το email και τον κωδικό.",
   "Locked": "Κλειδωμένες",
-  "Immich shows the photos you locked there only after you sign in and type your PIN, each time. Erevos opens Immich’s sign-in page in your browser, outside Tor; then you type the PIN here.": "Το Immich δείχνει τις φωτογραφίες που κλείδωσες εκεί μόνο αφού συνδεθείς και γράψεις το PIN σου, κάθε φορά. Το Erevos ανοίγει τη σελίδα σύνδεσης του Immich στον browser σου, έξω από το Tor· μετά γράφεις το PIN εδώ.",
-  "Sign in to Immich": "Σύνδεση στο Immich",
   "Type your Immich PIN. It goes only to the server and is not kept.": "Γράψε το PIN σου του Immich. Πηγαίνει μόνο στον server και δεν κρατιέται.",
   "Immich PIN": "PIN του Immich",
   "The photos and videos you locked in Immich, held in memory only. Leaving them signs Erevos out of Immich.": "Οι φωτογραφίες και τα βίντεο που κλείδωσες στο Immich, μόνο στη μνήμη. Μόλις φύγεις από εδώ, το Erevos αποσυνδέεται από το Immich.",

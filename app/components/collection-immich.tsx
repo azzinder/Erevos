@@ -11,7 +11,7 @@ import { memoryUri, onCollectionMemoryDropped, releaseMemoryUri } from '../lib/c
 import { playTime } from '../lib/collection-play';
 import { locale, t } from '../lib/i18n';
 import { IMMICH_PIN, insideFolder, type ImmichAlbum, type ImmichAsset } from '../lib/immich-api';
-import { beginImmichSignIn, CAN_IMMICH_LOCKED, endImmichSession, immichHasPin, immichLockedPage, ImmichLockedAgain, immichSession, ImmichSignedOut, unlockImmich, watchImmichSessions } from '../lib/immich-session';
+import { beginImmichSignIn, CAN_IMMICH_LOCKED, endImmichSession, immichHasPin, immichLockedPage, ImmichLockedAgain, immichSession, immichSignInWays, ImmichSignedOut, signInWithPassword, unlockImmich, watchImmichSessions } from '../lib/immich-session';
 import type { CollectionImmich } from '../lock/collection-data';
 import { space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
@@ -160,6 +160,11 @@ export function ImmichList({
   const [unlocked, setUnlocked] = useState(false);
   const [pin, setPin] = useState('');
   const [signing, setSigning] = useState(false);
+  // The Immich account's email and password, while typed: sent only to the server, then forgotten.
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  // How the server lets its users sign in: null until asked.
+  const [ways, setWays] = useState<{ password: boolean; oauth: boolean } | null>(null);
   const locked = view === 'locked';
   // Who asks the server: with the session for the locked photos, else with the API key.
   const who = useMemo<ImmichWho>(() => (locked && session ? { ...server, session } : server), [locked, session, server]);
@@ -253,10 +258,38 @@ export function ImmichList({
       dropImmichPictures();
       setUnlocked(false);
       setPin('');
+      setPassword('');
+      setEmail('');
       setShowing(null);
       setWatching(false);
     };
   }, [locked, server.url]);
+
+  // How the server lets its users sign in, asked once the locked photos are chosen with no session.
+  useEffect(() => {
+    if (!locked || session || ways) return;
+    let live = true;
+    void immichSignInWays(server, tor).then((got) => live && setWays(got));
+    return () => {
+      live = false;
+    };
+  }, [locked, session, ways, server, tor]);
+  useEffect(() => setWays(null), [server]);
+
+  // Signs in with the Immich account's email and password: they go only to the server, and are forgotten here.
+  async function signInHere() {
+    if (signing || !email.trim() || !password) return;
+    setNote('');
+    setSigning(true);
+    try {
+      await signInWithPassword(server, tor, email, password);
+    } catch (e) {
+      setNote((e instanceof Error ? e.message : String(e)).split('\n')[0]);
+    } finally {
+      setPassword('');
+      setSigning(false);
+    }
+  }
 
   // Opens Immich's sign-in page in the browser, which comes back to app/immich-callback.tsx.
   async function signIn() {
@@ -378,7 +411,7 @@ export function ImmichList({
                 <Text variant="caption" tone="muted">
                   {session
                     ? t('Type your Immich PIN. It goes only to the server and is not kept.')
-                    : t('Immich shows the photos you locked there only after you sign in and type your PIN, each time. Erevos opens Immich’s sign-in page in your browser, outside Tor; then you type the PIN here.')}
+                    : t('Immich shows the photos you locked there only after you sign in and type your PIN, each time. Sign in with your Immich email and password, or on Immich’s sign-in page in your browser, outside Tor; then type the PIN here.')}
                 </Text>
                 {session ? (
                   <>
@@ -396,7 +429,16 @@ export function ImmichList({
                     <Button title={t('Unlock')} onPress={() => void unlock()} disabled={!IMMICH_PIN.test(pin)} loading={signing} />
                   </>
                 ) : (
-                  <Button title={t('Sign in to Immich')} onPress={() => void signIn()} loading={signing} />
+                  <>
+                    {ways?.password !== false ? (
+                      <>
+                        <Input value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" accessibilityLabel={t('Immich email')} placeholder={t('Immich email')} />
+                        <Input value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete="password" accessibilityLabel={t('Immich password')} placeholder={t('Immich password')} onSubmitEditing={() => void signInHere()} />
+                        <Button title={t('Sign in with email and password')} onPress={() => void signInHere()} disabled={!email.trim() || !password} loading={signing} />
+                      </>
+                    ) : null}
+                    {ways?.oauth !== false ? <Button title={t('Sign in in the browser')} kind={ways?.password !== false ? 'secondary' : 'primary'} onPress={() => void signIn()} loading={signing} /> : null}
+                  </>
                 )}
               </View>
             ) : null}

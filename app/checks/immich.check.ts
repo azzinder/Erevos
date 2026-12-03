@@ -26,6 +26,7 @@ import {
   foldersOf,
   hasPinOf,
   IMMICH_PIN,
+  immichPasswordTrouble,
   immichAddress,
   immichRedirectOf,
   immichSignInTrouble,
@@ -39,6 +40,7 @@ import {
   sentOf,
   sessionTokenOf,
   signInPageOf,
+  signInWaysOf,
   STREAMED_MOST,
   TOR_MOST,
 } from '../lib/immich-api';
@@ -435,7 +437,14 @@ test("Immich's locked photos: a sign-in in the browser and the PIN, each time, h
   assert.ok(session.includes("visibility: 'locked'"));
   // What it asks: the sign-in, the PIN, the list, and ending the session; nothing of the photos changes.
   const asks = [...session.matchAll(/\bask\(.*?, (?:tor|waiting\.tor), '([A-Z]+)', '([^']+)'/g)].map((m) => `${m[1]} ${m[2]}`);
-  assert.deepEqual(asks.sort(), ['GET auth/status', 'POST auth/logout', 'POST auth/session/lock', 'POST auth/session/unlock', 'POST oauth/authorize', 'POST oauth/callback', 'POST search/metadata'].sort(), asks.join(', '));
+  assert.deepEqual(asks.sort(), ['GET auth/status', 'GET server/features', 'POST auth/login', 'POST auth/logout', 'POST auth/session/lock', 'POST auth/session/unlock', 'POST oauth/authorize', 'POST oauth/callback', 'POST search/metadata'].sort(), asks.join(', '));
+  // Or with the account's email and password, which go only to the server, sent without the API key, and are forgotten.
+  assert.ok(session.includes("ask({ url: immich.url, key: '' }, tor, 'POST', 'auth/login', { email: mail, password })"));
+  assert.deepEqual(signInWaysOf({ passwordLogin: true, oauth: false }), { password: true, oauth: false });
+  assert.deepEqual(signInWaysOf({ passwordLogin: false, oauth: true }), { password: false, oauth: true });
+  assert.deepEqual(signInWaysOf(null), { password: true, oauth: true });
+  assert.match(immichPasswordTrouble(401) ?? '', /email and password/);
+  assert.equal(immichPasswordTrouble(201), null);
   // Ended at the server the way it went, when the space locks or closes.
   assert.ok(session.includes('onImmichStop(() => {') && session.includes('void endAt({ url, key: \'\', session: session.token }, session.tor);'));
   const api = read('lib/collection-immich.ts');
@@ -446,7 +455,7 @@ test("Immich's locked photos: a sign-in in the browser and the PIN, each time, h
   const tab = read('components/collection-immich.tsx');
   assert.ok(tab.includes("{lockedOk && CAN_IMMICH_LOCKED ? <Chip label={t('Locked')}"));
   assert.ok(tab.includes('endImmichSession(url);\n      dropImmichPictures();'));
-  assert.ok(tab.includes('setPin(\'\');'));
+  assert.ok(tab.includes('setPin(\'\');') && tab.includes('setPassword(\'\');'));
   assert.ok(read('app/collection.tsx').includes('lockedOk={!inHidden}'));
   const back = read('app/immich-callback.tsx');
   assert.ok(back.includes('finishImmichSignIn(') && back.includes('if (!CAN_IMMICH_LOCKED)'));

@@ -9,16 +9,18 @@ import { ask, jsonOf, onImmichStop, type ImmichWho } from './collection-immich';
 import { randomBytes, sha256Bytes, toBase64Url, utf8Encode } from './crypto';
 import { DRIVE_PACKAGE } from './google-drive-ids';
 import { t } from './i18n';
-import { assetsOf, hasPinOf, IMMICH_PAGE, IMMICH_PIN, immichRedirectOf, immichSignInTrouble, immichTrouble, immichUnlockTrouble, sessionTokenOf, signInPageOf, type ImmichAsset } from './immich-api';
+import { assetsOf, hasPinOf, IMMICH_PAGE, IMMICH_PIN, immichPasswordTrouble, immichRedirectOf, immichSignInTrouble, immichTrouble, immichUnlockTrouble, sessionTokenOf, signInPageOf, signInWaysOf, type ImmichAsset } from './immich-api';
 
 // The photos and videos the owner keeps in Immich's Locked folder, shown in the Collection's Immich
 // tab (components/collection-immich.tsx). An API key cannot see them: Immich shows them only to a
 // session of the owner's own, unlocked with the PIN they set in Immich, for 15 minutes. So, each
 // time (the owner's word, 2026-12-02: «με σύνδεση και PIN»):
-// 1. Erevos asks the server where to sign in (oauth/authorize, PKCE as RFC 7636) and opens that page
+// 1. The owner signs in with the email and password of their Immich account, typed in Erevos and
+//    sent only to the server (auth/login), not kept; or, where the server signs in through
+//    Authentik or another OAuth service, Erevos asks the server where to sign in (oauth/authorize, PKCE as RFC 7636) and opens that page
 //    in the phone's browser, outside Erevos and so outside Tor: the owner signs in there as in
-//    Immich itself, through Authentik or whatever the server uses.
-// 2. The browser comes back to <package>:/immich-callback (app/immich-callback.tsx), which
+//    Immich itself.
+// 2. Then the browser comes back to <package>:/immich-callback (app/immich-callback.tsx), which
 //    Authentik must allow for Immich. The sign-in's mark (state) and its secret (verifier) waited
 //    for it in memory only, SIGN_IN_MS at most, for the space that started it (the password may be
 //    asked again on the way back), and are taken at the first answer: the server alone turns the
@@ -135,6 +137,35 @@ export async function finishImmichSignIn(back: string, now = Date.now()): Promis
   if (before && before.token !== token) void endAt({ url: waiting.url, key: '', session: before.token }, before.tor);
   told();
   return { hidden: waiting.hidden, url: waiting.url };
+}
+
+/** How the server lets its users sign in (server/features): email and password, OAuth (the browser). Both when it cannot tell. */
+export async function immichSignInWays(immich: ImmichWho, tor: boolean): Promise<{ password: boolean; oauth: boolean }> {
+  try {
+    const answer = await ask({ url: immich.url, key: '' }, tor, 'GET', 'server/features');
+    return answer.status === 200 ? signInWaysOf(jsonOf(answer.bytes)) : { password: true, oauth: CAN_IMMICH_LOCKED };
+  } catch {
+    return { password: true, oauth: CAN_IMMICH_LOCKED };
+  }
+}
+
+/**
+ * Signs in to the server at `immich.url` with the email and password of the owner's Immich
+ * account, which go only to it and are not kept: the session is held as one from the browser is.
+ * Throws why not, in words.
+ */
+export async function signInWithPassword(immich: ImmichWho, tor: boolean, email: string, password: string): Promise<void> {
+  const mail = email.trim();
+  if (!mail || !password || mail.length > 320 || password.length > 1024) throw new Error(t('Immich did not take this email and password.'));
+  const answer = await ask({ url: immich.url, key: '' }, tor, 'POST', 'auth/login', { email: mail, password });
+  const trouble = immichPasswordTrouble(answer.status);
+  if (trouble) throw new Error(trouble);
+  const token = sessionTokenOf(jsonOf(answer.bytes));
+  if (!token) throw new Error(t('Immich did not take the sign-in. Try again.'));
+  const before = sessions.get(immich.url);
+  sessions.set(immich.url, { token, tor });
+  if (before && before.token !== token) void endAt({ url: immich.url, key: '', session: before.token }, before.tor);
+  told();
 }
 
 /** Whether the owner has a PIN on the server, for the session: throws why not, in words. */

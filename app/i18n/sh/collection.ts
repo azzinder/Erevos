@@ -5,9 +5,13 @@
 // The Serbo-Croatian of the Collection (lock/collection-data.ts, app/collection.tsx and the screens that
 // send to it) (i18n/sh/index.ts).
 export const collectionText: Record<string, string> = {
+  "Immich shows the photos you locked there only after you sign in and type your PIN, each time. Sign in with your Immich email and password, or on Immich’s sign-in page in your browser, outside Tor; then type the PIN here.": "Immich prikazuje fotografije koje ste tamo zaključali tek nakon što se prijavite i unesete svoj PIN, svaki put. Prijavite se e-poštom i lozinkom svog Immich računa, ili na Immichovoj stranici za prijavu u pregledniku, izvan Tora; zatim ovdje unesite PIN.",
+  "Sign in in the browser": "Prijava u pregledniku",
+  "Immich email": "Immich e-pošta",
+  "Immich password": "Immich lozinka",
+  "Sign in with email and password": "Prijava e-poštom i lozinkom",
+  "Immich did not take this email and password.": "Immich nije prihvatio ovu e-poštu i lozinku.",
   "Locked": "Zaključane",
-  "Immich shows the photos you locked there only after you sign in and type your PIN, each time. Erevos opens Immich’s sign-in page in your browser, outside Tor; then you type the PIN here.": "Immich prikazuje fotografije koje ste tamo zaključali tek nakon što se prijavite i unesete svoj PIN, svaki put. Erevos otvara Immichovu stranicu za prijavu u vašem pregledniku, izvan Tora; zatim ovdje unosite PIN.",
-  "Sign in to Immich": "Prijava u Immich",
   "Type your Immich PIN. It goes only to the server and is not kept.": "Unesite svoj Immich PIN. Ide samo na server i ne čuva se.",
   "Immich PIN": "Immich PIN",
   "The photos and videos you locked in Immich, held in memory only. Leaving them signs Erevos out of Immich.": "Fotografije i videozapisi koje ste zaključali u Immichu, samo u memoriji. Kad ih napustite, Erevos se odjavljuje iz Immicha.",

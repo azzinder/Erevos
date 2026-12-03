@@ -57,12 +57,13 @@ and 0.1.15 never came out.
   `lib/immich-api.ts`, `components/collection-immich.tsx`).
 - **Immich's locked photos in the Collection** (#102): Immich shows the photos and videos locked in its Locked folder
   to no API key, only to a session of the owner's own unlocked with the PIN. The **Immich** tab now has **Locked**, on
-  Android: **Sign in to Immich** asks the server where to sign in and opens that page in the browser, outside Tor,
-  where the owner signs in through Authentik, or however the server signs them in; the browser comes back to
+  Android: the owner signs in with the email and password of their Immich account (auth/login), or with **Sign in in
+  the browser**, which asks the server where to sign in and opens that page in the browser, outside Tor, where the
+  owner signs in through Authentik, or however the server signs them in; the browser comes back to
   `<package>:/immich-callback`, which the sign-in service must allow, and the server alone turns the one-use code into
-  a session, with PKCE. Then the Immich PIN, typed in Erevos, opens them for Immich's 15 minutes. The session and the
-  PIN are held in memory only, each time: leaving **Locked**, closing the tab or the space locking signs out at the
-  server. Not in a hidden place's Collection. The F-Droid build now has the way back from the browser too
+  a session, with PKCE. Then the Immich PIN, typed in Erevos, opens them for Immich's 15 minutes. The email, the
+  password and the PIN go only to the server; they and the session are held in memory only, each time: leaving
+  **Locked**, closing the tab or the space locking signs out at the server. Not in a hidden place's Collection. The F-Droid build now has the way back from the browser too
   (`lib/immich-session.ts`, `app/immich-callback.tsx`, `components/collection-immich.tsx`, `app.config.js`).
 - **The gallery's originals: Erevos says what became of them** (#103): with **Delete the original from the gallery
   after importing** on, Erevos said nothing when the original stayed because Android's window was not allowed, or on

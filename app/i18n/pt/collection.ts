@@ -5,9 +5,13 @@
 // The Portuguese of the Collection (lock/collection-data.ts, app/collection.tsx and the screens that
 // send to it) (i18n/pt/index.ts).
 export const collectionText: Record<string, string> = {
+  "Immich shows the photos you locked there only after you sign in and type your PIN, each time. Sign in with your Immich email and password, or on Immich’s sign-in page in your browser, outside Tor; then type the PIN here.": "O Immich mostra as fotos que você bloqueou lá só depois que você entra e digita seu PIN, toda vez. Entre com o e-mail e a senha do Immich, ou na página de entrada do Immich no seu navegador, fora do Tor; depois digite o PIN aqui.",
+  "Sign in in the browser": "Entrar pelo navegador",
+  "Immich email": "E-mail do Immich",
+  "Immich password": "Senha do Immich",
+  "Sign in with email and password": "Entrar com e-mail e senha",
+  "Immich did not take this email and password.": "O Immich não aceitou este e-mail e senha.",
   "Locked": "Bloqueadas",
-  "Immich shows the photos you locked there only after you sign in and type your PIN, each time. Erevos opens Immich’s sign-in page in your browser, outside Tor; then you type the PIN here.": "O Immich mostra as fotos que você bloqueou lá só depois que você entra e digita seu PIN, toda vez. O Erevos abre a página de entrada do Immich no seu navegador, fora do Tor; depois você digita o PIN aqui.",
-  "Sign in to Immich": "Entrar no Immich",
   "Type your Immich PIN. It goes only to the server and is not kept.": "Digite seu PIN do Immich. Ele vai só para o servidor e não é guardado.",
   "Immich PIN": "PIN do Immich",
   "The photos and videos you locked in Immich, held in memory only. Leaving them signs Erevos out of Immich.": "As fotos e vídeos que você bloqueou no Immich, só na memória. Ao sair daqui, o Erevos sai do Immich.",
