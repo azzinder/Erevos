@@ -33,8 +33,8 @@
 #   EREVOS_STATUS_STATE_DIR   /var/lib/private/erevos-relay (keys, journal)
 #   EREVOS_STATUS_BACKUP_SCRIPT /usr/local/sbin/erevos-backup (the borg
 #                             repository the keys are compared with, read at
-#                             most once an hour, never during a backup, and
-#                             without its lock)
+#                             most once an hour, never during a backup or in
+#                             the 15 minutes before one)
 #   EREVOS_STATUS_WEB_DIR     /var/www/<web app>, if this machine serves one
 #   EREVOS_STATUS_POINTS      /var/lib/erevos-status/turn.points (a point of
 #                             the TURN counters every 2 minutes, 8 days)
@@ -485,23 +485,31 @@ host_slow() {
     fi
 }
 # The backups and the keys against the newest backup, from the repository
-# the backup script uses. Read at most once an hour, never while a backup
-# runs (the last answer is kept then), and without taking the repository's
-# lock, so a backup starting meanwhile is never kept from it.
+# the backup script uses, read with its lock and a short wait for it. At
+# most once an hour, and never while a backup runs or is about to start
+# (the last answer is kept then), so a read seldom meets a backup; the
+# backup script's own --lock-wait covers the rest.
 borg_part() {
     f=$cache/host-borg
-    if [ -r "$f" ]; then
-        young=$(( now - $(stat -c %Y "$f") < 3600 ))
-        if [ "$young" = 1 ] || systemctl is-active -q "$backup_unit.service" 2>/dev/null; then cat "$f"; return 0; fi
-    fi
+    if [ -r "$f" ] && [ $((now - $(stat -c %Y "$f"))) -lt 3600 ]; then cat "$f"; return 0; fi
+    if ! backup_quiet; then [ -r "$f" ] && cat "$f"; return 0; fi
     [ -r "$backup_script" ] && command -v borg >/dev/null 2>&1 || return 0
     s=$(borg_read) || { [ -r "$f" ] && cat "$f"; return 0; }
     keep host-borg "$s" || true
     printf '%s' "$s"
 }
+# Whether no backup runs now, nor starts in the next 15 minutes.
+backup_quiet() {
+    systemctl is-active -q "$backup_unit.service" 2>/dev/null && return 1
+    next=$(systemctl show "$backup_unit.timer" -p NextElapseUSecRealtime --value 2>/dev/null || true)
+    case $next in '' | n/a | 0) return 0 ;; esac
+    at=$(date -d "$next" +%s 2>/dev/null || echo 0)
+    [ "$at" -gt 0 ] && [ $((at - now)) -ge 0 ] && [ $((at - now)) -lt 900 ] && return 1
+    return 0
+}
 borg_read() {
     eval "$(grep -E '^export BORG_(REPO|RSH|PASSCOMMAND)=' "$backup_script")"
-    timeout 60 borg --bypass-lock list --short > "$tmp/backups.all" 2>/dev/null || return 1
+    timeout 60 borg --lock-wait 5 list --short > "$tmp/backups.all" 2>/dev/null || return 1
     grep -E '^[A-Za-z0-9._:-]+$' "$tmp/backups.all" | tail -n 400 > "$tmp/backups" || true
     newest=$(tail -n 1 "$tmp/backups")
     printf '"backups":{"count":%s,"items":[' "$(wc -l < "$tmp/backups")"
@@ -521,11 +529,16 @@ key_vs() {
     [ -e "$k" ] || { printf '"missing"'; return; }
     [ -n "$2" ] || { printf '"no_backup"'; return; }
     rel=${state_dir#/}/$1
-    # Whether the newest backup holds it at all, then the copy itself.
-    timeout 60 borg --bypass-lock list --short "::$2" "$rel" > "$tmp/has" 2>/dev/null || { printf null; return; }
+    # Whether the newest backup holds it at all, then the copy's checksum,
+    # straight from borg: the copy itself never lands in a file.
+    timeout 60 borg --lock-wait 5 list --short "::$2" "$rel" > "$tmp/has" 2>/dev/null || { printf null; return; }
     grep -qx "$rel" "$tmp/has" || { printf '"no_backup"'; return; }
-    timeout 60 borg --bypass-lock extract --stdout "::$2" "$rel" > "$tmp/key" 2>/dev/null || { rm -f "$tmp/key"; printf null; return; }
-    there=$(sha256sum < "$tmp/key" | cut -c1-64); rm -f "$tmp/key"
+    rm -f "$tmp/rc"
+    there=$({
+        if timeout 60 borg --lock-wait 5 extract --stdout "::$2" "$rel" 2>/dev/null; then r=0; else r=$?; fi
+        echo "$r" > "$tmp/rc"
+    } | sha256sum | cut -c1-64)
+    [ "$(cat "$tmp/rc" 2>/dev/null)" = 0 ] || { printf null; return; }
     here=$(sha256sum < "$k" | cut -c1-64)
     if [ "$there" = "$here" ]; then printf '"same"'; else printf '"different"'; fi
 }
@@ -557,11 +570,11 @@ host() {
 }
 
 if [ "$mode" = refresh ]; then
-    trap 'rmdir "$cache/refreshing" 2>/dev/null || true' EXIT
-    keep slow "$(slow)"
     tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"; rmdir "$cache/refreshing" 2>/dev/null || true' EXIT
+    trap 'exit 1' HUP INT TERM
+    keep slow "$(slow)"
     keep host "$(host_slow)"
-    rm -rf "$tmp"
     exit 0
 fi
 

@@ -975,8 +975,10 @@ that cannot be known is left out:
 - `cert`, `signin`, `errors`: renewed every 10 minutes in the background.
   The sign-in is one start on the relay itself.
 - `backups`, `keys`: read from the backup's repository at most once an
-  hour, never while a backup runs, and without its lock, so a backup is
-  never kept from starting. The keys are compared with their copies in the
+  hour, never while a backup runs or in the 15 minutes before its timer,
+  with the repository's lock and a 5-second wait for it. Give the backup
+  script's `borg create` a `--lock-wait 600` too, so that a read it meets
+  makes it wait seconds rather than fail. The keys are compared with their copies in the
   newest backup by checksum only (`same`, `different`, `missing`,
   `no_backup`, or `null` when the repository could not be read).
 - `rules` is `null` when the firewall has no rule this can read (ufw or
