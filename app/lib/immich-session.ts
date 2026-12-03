@@ -1,0 +1,244 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+import { Platform } from 'react-native';
+
+import { currentSpace } from '../lock/keys';
+import { ask, jsonOf, onImmichStop, type ImmichWho } from './collection-immich';
+import { randomBytes, sha256Bytes, toBase64Url, utf8Encode } from './crypto';
+import { DRIVE_PACKAGE } from './google-drive-ids';
+import { t } from './i18n';
+import { assetsOf, hasPinOf, IMMICH_PAGE, IMMICH_PIN, immichRedirectOf, immichSignInTrouble, immichTrouble, immichUnlockTrouble, sessionTokenOf, signInPageOf, type ImmichAsset } from './immich-api';
+
+// The photos and videos the owner keeps in Immich's Locked folder, shown in the Collection's Immich
+// tab (components/collection-immich.tsx). An API key cannot see them: Immich shows them only to a
+// session of the owner's own, unlocked with the PIN they set in Immich, for 15 minutes. So, each
+// time (the owner's word, 2026-12-02: «με σύνδεση και PIN»):
+// 1. Erevos asks the server where to sign in (oauth/authorize, PKCE as RFC 7636) and opens that page
+//    in the phone's browser, outside Erevos and so outside Tor: the owner signs in there as in
+//    Immich itself, through Authentik or whatever the server uses.
+// 2. The browser comes back to <package>:/immich-callback (app/immich-callback.tsx), which
+//    Authentik must allow for Immich. The sign-in's mark (state) and its secret (verifier) waited
+//    for it in memory only, SIGN_IN_MS at most, for the space that started it (the password may be
+//    asked again on the way back), and are taken at the first answer: the server alone turns the
+//    code into a session (oauth/callback).
+// 3. The owner types the PIN here; it goes to the server (auth/session/unlock) and is not kept.
+// The session is held in memory only, never written anywhere. Leaving the locked photos, closing the
+// Immich tab, or the space locking ends it at the server (auth/session/lock, auth/logout) and here.
+// Every request but the browser's goes as the rest of the tab's (lib/collection-immich.ts): through
+// Tor as the place's switch says. Android only: the browser comes back to the app.
+
+/** How long a sign-in waits for the browser to come back, milliseconds. */
+export const SIGN_IN_MS = 10 * 60_000;
+
+/** Whether the locked photos can be asked for here: on Android, which the browser comes back to. */
+export const CAN_IMMICH_LOCKED = Platform.OS === 'android' && DRIVE_PACKAGE !== '';
+
+// A sign-in waiting for the browser: for which server, which space, and which Collection (`hidden`).
+type Pending = { url: string; tor: boolean; space: number; hidden: boolean; state: string; verifier: string; at: number };
+let pending: Pending | null = null;
+
+// The sessions, by the server's address, with whether they go only through Tor: in memory only.
+const sessions = new Map<string, { token: string; tor: boolean }>();
+
+// The space open now, or -1.
+function spaceNow(): number {
+  try {
+    return currentSpace().space;
+  } catch {
+    return -1;
+  }
+}
+// Told when a session comes or goes.
+const watchers = new Set<() => void>();
+
+function told(): void {
+  for (const watch of [...watchers]) {
+    try {
+      watch();
+    } catch {
+      // A watcher's trouble is its own.
+    }
+  }
+}
+
+/** Tells `watch` when a session to a server comes or goes. Returns how to stop. */
+export function watchImmichSessions(watch: () => void): () => void {
+  watchers.add(watch);
+  return () => watchers.delete(watch);
+}
+
+/** The session to the server at `url`, or null. */
+export const immichSession = (url: string): string | null => sessions.get(url)?.token ?? null;
+
+/** The challenge PKCE sends for `verifier`: its SHA-256, in base64url (RFC 7636, S256). */
+export const challengeOf = (verifier: string): string => toBase64Url(sha256Bytes(utf8Encode(verifier)));
+
+/**
+ * Starts a sign-in to the server at `immich.url` for the Collection (`hidden`: the hidden chats'
+ * own): one started before is forgotten. Gives the address of the sign-in page, for the browser
+ * (Linking.openURL). Throws why not, in words.
+ */
+export async function beginImmichSignIn(immich: ImmichWho, tor: boolean, hidden: boolean, now = Date.now()): Promise<string> {
+  if (!CAN_IMMICH_LOCKED) throw new Error(t('This build of Erevos cannot do this. Update Erevos for it.'));
+  pending = null;
+  const state = toBase64Url(randomBytes(32));
+  const verifier = toBase64Url(randomBytes(32));
+  // Asked with nothing of the owner's: the page is the same for anyone.
+  const answer = await ask({ url: immich.url, key: '' }, tor, 'POST', 'oauth/authorize', { redirectUri: immichRedirectOf(DRIVE_PACKAGE), state, codeChallenge: challengeOf(verifier) });
+  const trouble = immichSignInTrouble(answer.status);
+  if (trouble) throw new Error(trouble);
+  const page = signInPageOf(jsonOf(answer.bytes));
+  if (!page) throw new Error(t('Immich did not say where to sign in. In Immich, sign-in with OAuth must be on.'));
+  pending = { url: immich.url, tor, space: spaceNow(), hidden, state, verifier, at: now };
+  return page;
+}
+
+/** The state an address the browser came back with carries, or ''. */
+function stateIn(back: string): string {
+  const query = back.split('#', 1)[0].split('?', 2)[1] ?? '';
+  for (const part of query.split('&')) {
+    const [name, value = ''] = part.split('=', 2);
+    if (name === 'state') {
+      try {
+        return decodeURIComponent(value.replace(/\+/g, ' '));
+      } catch {
+        return '';
+      }
+    }
+  }
+  return '';
+}
+
+/**
+ * The browser came back to <package>:/immich-callback with `back`, the whole address: the sign-in
+ * waiting for it is taken whatever came, and, when its mark is this one's, the server makes the
+ * session. Gives the Collection it was for (`hidden`) and the server's address. Throws why not, in words.
+ */
+export async function finishImmichSignIn(back: string, now = Date.now()): Promise<{ hidden: boolean; url: string }> {
+  const waiting = pending;
+  pending = null;
+  if (!waiting || waiting.space !== spaceNow() || waiting.space < 0 || Math.abs(now - waiting.at) > SIGN_IN_MS || back.length > 8192) throw new Error(t('This sign-in is not the one Erevos started, or it took too long. Try again.'));
+  const state = stateIn(back);
+  if (!state || state !== waiting.state) throw new Error(t('This sign-in is not the one Erevos started, or it took too long. Try again.'));
+  if (/[?&]error=/.test(back.split('#', 1)[0]) && !/[?&]code=/.test(back.split('#', 1)[0])) throw new Error(t('The sign-in did not finish.'));
+  // The address as the server must see it: the one it named, with what the sign-in page added.
+  const url = `${immichRedirectOf(DRIVE_PACKAGE)}?${back.split('#', 1)[0].split('?', 2)[1] ?? ''}`;
+  const answer = await ask({ url: waiting.url, key: '' }, waiting.tor, 'POST', 'oauth/callback', { url, state, codeVerifier: waiting.verifier });
+  const trouble = immichSignInTrouble(answer.status);
+  if (trouble) throw new Error(trouble);
+  const token = sessionTokenOf(jsonOf(answer.bytes));
+  if (!token) throw new Error(t('Immich did not take the sign-in. Try again.'));
+  const before = sessions.get(waiting.url);
+  sessions.set(waiting.url, { token, tor: waiting.tor });
+  if (before && before.token !== token) void endAt({ url: waiting.url, key: '', session: before.token }, before.tor);
+  told();
+  return { hidden: waiting.hidden, url: waiting.url };
+}
+
+/** Whether the owner has a PIN on the server, for the session: throws why not, in words. */
+export async function immichHasPin(immich: ImmichWho, tor: boolean): Promise<boolean> {
+  const answer = await ask(immich, tor, 'GET', 'auth/status');
+  if (answer.status === 401) throw new ImmichSignedOut();
+  const trouble = immichTrouble(answer.status);
+  if (trouble) throw new Error(trouble);
+  const pin = hasPinOf(jsonOf(answer.bytes));
+  if (pin === null) throw new Error(t('Immich answered {status}.', { status: answer.status }));
+  return pin;
+}
+
+/** The session is no more at the server (it ran out, or was ended there): sign in again. */
+export class ImmichSignedOut extends Error {
+  constructor() {
+    super(t('The sign-in to Immich ended. Sign in again.'));
+  }
+}
+
+/** Opens the locked photos for the session with the PIN, for 15 minutes at the server: throws why not, in words. */
+export async function unlockImmich(immich: ImmichWho, tor: boolean, pin: string): Promise<void> {
+  if (!IMMICH_PIN.test(pin)) throw new Error(t('The PIN is six digits.'));
+  const answer = await ask(immich, tor, 'POST', 'auth/session/unlock', { pinCode: pin });
+  const trouble = immichUnlockTrouble(answer.status);
+  if (trouble) throw new Error(trouble);
+}
+
+/**
+ * A page of the locked photos and videos (`page` from 1), newest first, for an unlocked session.
+ * Throws ImmichLockedAgain when the server locked them again (its 15 minutes ran out), ImmichSignedOut
+ * when the session is gone, or why not, in words.
+ */
+export async function immichLockedPage(immich: ImmichWho, tor: boolean, page: number): Promise<{ assets: ImmichAsset[]; next: number | null }> {
+  const answer = await ask(immich, tor, 'POST', 'search/metadata', { page, size: IMMICH_PAGE, order: 'desc', visibility: 'locked', withDeleted: false });
+  // Immich answers 401 both when the session is gone and when its PIN's 15 minutes ran out: its
+  // status says which (immichHasPin throws ImmichSignedOut for the first).
+  if (answer.status === 401 || answer.status === 403) {
+    await immichHasPin(immich, tor);
+    throw new ImmichLockedAgain();
+  }
+  const trouble = immichTrouble(answer.status);
+  if (trouble) throw new Error(trouble);
+  return assetsOf(jsonOf(answer.bytes));
+}
+
+/** The server locked the photos again: the PIN opens them again. */
+export class ImmichLockedAgain extends Error {
+  constructor() {
+    super(t('Immich locked these photos again. Type the PIN to see them.'));
+  }
+}
+
+// Ends a session at the server: locks it, then signs it out. What the server answers is not waited
+// for by anyone, and changes nothing here.
+async function endAt(immich: ImmichWho, tor: boolean): Promise<void> {
+  try {
+    await ask(immich, tor, 'POST', 'auth/session/lock');
+  } catch {
+    // Signing out below ends it all the same.
+  }
+  try {
+    await ask(immich, tor, 'POST', 'auth/logout');
+  } catch {
+    // The session runs out at the server by itself.
+  }
+}
+
+/** Ends the session to the server at `url`, here at once and at the server. */
+export function endImmichSession(url: string): void {
+  const session = sessions.get(url);
+  if (!session) return;
+  sessions.delete(url);
+  told();
+  void endAt({ url, key: '', session: session.token }, session.tor);
+}
+
+// The space locked or closed: every session ends, here at once, at the servers as they answer, each
+// the way it went. A sign-in waiting for the browser stays, for the same space only.
+onImmichStop(() => {
+  if (sessions.size === 0) return;
+  const all = [...sessions];
+  sessions.clear();
+  told();
+  for (const [url, session] of all) void endAt({ url, key: '', session: session.token }, session.tor);
+});
+
+// The server whose sign-in just came back, for the Collection to open its locked photos at once.
+let returned: string | null = null;
+
+/** The sign-in to the server at `url` came back: the Collection opens its Immich tab at the locked photos. */
+export function immichReturned(url: string): void {
+  returned = url;
+}
+
+/** The server whose sign-in came back, taken: the Collection asks once. */
+export function takeImmichReturned(): string | null {
+  const url = returned;
+  returned = null;
+  return url;
+}
+
+/** For the checks: nothing waits and no session is held. */
+export function forgetImmichSessions(): void {
+  pending = null;
+  sessions.clear();
+}

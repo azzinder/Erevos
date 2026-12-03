@@ -53,10 +53,17 @@ const ANSWER_MOST = 4 * 1024 * 1024;
 // The most bytes of a list of albums, of folders, or of a folder's photos and videos, which the server gives whole.
 const LIST_MOST = 32 * 1024 * 1024;
 
-/** How Erevos tells Immich who asks: the API key, and only to the server's own address. */
-const asked = (immich: Pick<CollectionImmich, 'key'>, more: Record<string, string> = {}): Record<string, string> => ({ 'x-api-key': immich.key, Accept: 'application/json', ...more });
+/**
+ * Who asks the server: its address and the API key; or, for the photos Immich keeps locked, a
+ * session of the owner's own (lib/immich-session.ts), which Immich asks for there in place of a key.
+ */
+export type ImmichWho = Pick<CollectionImmich, 'url' | 'key'> & { session?: string };
 
-function jsonOf(bytes: Uint8Array): unknown {
+/** How Erevos tells Immich who asks: the session if there is one, else the API key, and only to the server's own address. */
+const whoHeader = (immich: Pick<ImmichWho, 'key' | 'session'>): Record<string, string> => (immich.session ? { 'x-immich-user-token': immich.session } : { 'x-api-key': immich.key });
+const asked = (immich: Pick<ImmichWho, 'key' | 'session'>, more: Record<string, string> = {}): Record<string, string> => ({ ...whoHeader(immich), Accept: 'application/json', ...more });
+
+export function jsonOf(bytes: Uint8Array): unknown {
   try {
     return JSON.parse(utf8Decode(bytes));
   } catch {
@@ -64,8 +71,8 @@ function jsonOf(bytes: Uint8Array): unknown {
   }
 }
 
-/** Asks the server `path` of its API, with the key, a JSON `body` if any: the answer, `most` bytes at most. */
-function ask(immich: Pick<CollectionImmich, 'url' | 'key'>, tor: boolean, method: HttpMethod, path: string, body?: unknown, most = ANSWER_MOST): Promise<HttpAnswer> {
+/** Asks the server `path` of its API, with the key (or the session), a JSON `body` if any: the answer, `most` bytes at most. */
+export function ask(immich: ImmichWho, tor: boolean, method: HttpMethod, path: string, body?: unknown, most = ANSWER_MOST): Promise<HttpAnswer> {
   const headers = asked(immich, body === undefined ? {} : { 'Content-Type': 'application/json' });
   return cloudRequest(method, `${immich.url}api/${path}`, headers, body === undefined ? undefined : utf8Encode(JSON.stringify(body)), most, tor);
 }
@@ -141,7 +148,7 @@ export async function immichFolder(immich: Pick<CollectionImmich, 'url' | 'key'>
 }
 
 /** A photo's or video's small picture (`thumbnail`) or a photo as shown whole (`preview`), and its type: null when the server has none. */
-export async function immichPicture(immich: Pick<CollectionImmich, 'url' | 'key'>, tor: boolean, id: string, size: 'thumbnail' | 'preview'): Promise<{ bytes: Uint8Array; mime: string } | null> {
+export async function immichPicture(immich: ImmichWho, tor: boolean, id: string, size: 'thumbnail' | 'preview'): Promise<{ bytes: Uint8Array; mime: string } | null> {
   if (!IMMICH_ID.test(id)) return null;
   const answer = await cloudRequest('GET', `${immich.url}api/assets/${id}/thumbnail?size=${size}`, asked(immich, { Accept: 'image/*' }), undefined, size === 'preview' ? PREVIEW_MOST : THUMB_MOST, tor);
   const mime = answer.status === 200 ? logoType(answer.bytes) : null;
@@ -149,9 +156,9 @@ export async function immichPicture(immich: Pick<CollectionImmich, 'url' | 'key'
 }
 
 /** Where a video of the server plays from, with the headers it is asked with (the API key, which the player adds only to what it asks of the server). */
-export function immichVideo(immich: Pick<CollectionImmich, 'url' | 'key'>, id: string): { url: string; headers: Record<string, string> } | null {
+export function immichVideo(immich: ImmichWho, id: string): { url: string; headers: Record<string, string> } | null {
   if (!IMMICH_ID.test(id)) return null;
-  return { url: `${immich.url}api/assets/${id}/video/playback`, headers: { 'x-api-key': immich.key } };
+  return { url: `${immich.url}api/assets/${id}/video/playback`, headers: whoHeader(immich) };
 }
 
 /**
@@ -161,7 +168,7 @@ export function immichVideo(immich: Pick<CollectionImmich, 'url' | 'key'>, id: s
  * else straight. The player adds the API key only to what it asks of the server (Playing.kt
  * BySchemeDataSource).
  */
-export async function playImmichVideo(immich: Pick<CollectionImmich, 'url' | 'key'>, tor: boolean, asset: ImmichAsset, options: Omit<LiveOptions, 'tor'>): Promise<void> {
+export async function playImmichVideo(immich: ImmichWho, tor: boolean, asset: ImmichAsset, options: Omit<LiveOptions, 'tor'>): Promise<void> {
   const video = immichVideo(immich, asset.id);
   if (!video) throw new Error(t('This file could not be played.'));
   await playVideoLink({ id: asset.id, name: asset.name, ...video }, { ...options, tor: tor || throughTor() });
@@ -402,6 +409,21 @@ export function immichOpened(): void {
 /** The space locked or closed, or the panic button: nothing more goes until a place opens again (a file going now ends). */
 export function stopImmich(): void {
   for (const slot of [...slots.values()]) stopSlot(slot);
+  for (const stop of [...stopping]) {
+    try {
+      stop();
+    } catch {
+      // One's trouble is its own.
+    }
+  }
+}
+
+const stopping = new Set<() => void>();
+
+/** Calls `stop` each time the space locks or closes (stopImmich), as lib/immich-session.ts ends its sessions. */
+export function onImmichStop(stop: () => void): () => void {
+  stopping.add(stop);
+  return () => stopping.delete(stop);
 }
 
 // The phone changed network (onto Wi-Fi, say): what waits goes soon.

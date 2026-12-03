@@ -3,20 +3,21 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
-import { BackHandler, FlatList, Image, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { BackHandler, FlatList, Image, Linking, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { immichAlbums, immichFolder, immichFolders, immichPage, immichPicture, playImmichVideo } from '../lib/collection-immich';
+import { immichAlbums, immichFolder, immichFolders, immichPage, immichPicture, playImmichVideo, type ImmichWho } from '../lib/collection-immich';
 import { memoryUri, onCollectionMemoryDropped, releaseMemoryUri } from '../lib/collection-memory';
 import { playTime } from '../lib/collection-play';
 import { locale, t } from '../lib/i18n';
-import { insideFolder, type ImmichAlbum, type ImmichAsset } from '../lib/immich-api';
+import { IMMICH_PIN, insideFolder, type ImmichAlbum, type ImmichAsset } from '../lib/immich-api';
+import { beginImmichSignIn, CAN_IMMICH_LOCKED, endImmichSession, immichHasPin, immichLockedPage, ImmichLockedAgain, immichSession, ImmichSignedOut, unlockImmich, watchImmichSessions } from '../lib/immich-session';
 import type { CollectionImmich } from '../lock/collection-data';
 import { space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
 import { VideoScreen } from './collection-player';
 import { BackIcon, FolderIcon, PhotoIcon, VideoIcon } from './icons';
-import { Button, Chip, Text } from './ui';
+import { Button, Chip, Input, Text } from './ui';
 
 // The Collection's Immich tab (Collection settings, Show Immich in the Collection;
 // lib/collection-immich.ts): the photos and videos on the owner's Immich server, newest first, a
@@ -24,7 +25,9 @@ import { Button, Chip, Text } from './ui';
 // server's albums, the owner's and those shared with them, and one's photos and videos; Folders
 // walks the folders the server's files lie in, as Immich's own Folders does. A tap shows a photo
 // whole, as Immich made it to be shown (its preview), or plays a video from the server
-// (VideoScreen), the API key going only to the server. All of it is held in memory only, never
+// (VideoScreen), the API key going only to the server. Locked shows the photos and videos the
+// owner locked in Immich, after signing in in the browser and typing the PIN each time
+// (lib/immich-session.ts): leaving it ends that session. All of it is held in memory only, never
 // written on this phone, and goes as the Collection closes, the space locks or the panic button is
 // pressed. Through Tor as the place's own Immich Tor switch and the space's Tor way say. Nothing
 // on the server is changed from here.
@@ -63,7 +66,7 @@ async function inTurn<T>(job: () => Promise<T>): Promise<T> {
 }
 
 // The small picture of `id`, held in memory as an address to show: null when the server has none.
-function pictureOf(immich: Pick<CollectionImmich, 'url' | 'key'>, tor: boolean, id: string): Promise<string | null> {
+function pictureOf(immich: ImmichWho, tor: boolean, id: string): Promise<string | null> {
   const held = pictures.get(id);
   if (held) return Promise.resolve(held);
   const going = fetching.get(id);
@@ -91,8 +94,8 @@ function pictureOf(immich: Pick<CollectionImmich, 'url' | 'key'>, tor: boolean, 
 
 const dayOf = (ms: number) => (ms > 0 ? new Date(ms).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
-/** What the Immich tab shows: everything newest first, the server's albums, or the folders its files lie in. */
-type View3 = 'all' | 'albums' | 'folders';
+/** What the Immich tab shows: everything newest first, the server's albums, the folders its files lie in, or the photos locked there. */
+type View3 = 'all' | 'albums' | 'folders' | 'locked';
 
 // One square of the grid: a photo or video, an album, or a folder.
 type Cell = { kind: 'asset'; asset: ImmichAsset } | { kind: 'album'; album: ImmichAlbum } | { kind: 'folder'; name: string };
@@ -106,6 +109,8 @@ export function ImmichList({
   options,
   side,
   bottom,
+  lockedOk,
+  openLocked = 0,
 }: {
   header: ReactElement;
   immich: CollectionImmich;
@@ -116,9 +121,16 @@ export function ImmichList({
   /** A small picture's side. */
   side: number;
   bottom: number;
+  /** Whether the locked photos may be asked for here (lib/immich-session.ts): on Android, not in the hidden chats' Collection. */
+  lockedOk: boolean;
+  /** Counts each time the browser came back from signing in to Immich: the tab opens at the locked photos. */
+  openLocked?: number;
 }) {
   const colors = useColors();
-  const [view, setView] = useState<View3>('all');
+  const [view, setView] = useState<View3>(openLocked > 0 && lockedOk && CAN_IMMICH_LOCKED ? 'locked' : 'all');
+  useEffect(() => {
+    if (openLocked > 0 && lockedOk && CAN_IMMICH_LOCKED) setView('locked');
+  }, [openLocked, lockedOk]);
   // The album open, and the folder open as its parts ([] at the top).
   const [album, setAlbum] = useState<ImmichAlbum | null>(null);
   const [path, setPath] = useState<string[]>([]);
@@ -138,8 +150,21 @@ export function ImmichList({
   // Counts each fetch from the start, so an answer to one before is not taken.
   const run = useRef(0);
   const server = useMemo(() => ({ url: immich.url, key: immich.key }), [immich.url, immich.key]);
+  // The session for the locked photos while there is one (lib/immich-session.ts), whether the PIN
+  // opened them, and the PIN being typed, which is not kept.
+  const [session, setSession] = useState<string | null>(() => immichSession(immich.url));
+  useEffect(() => {
+    setSession(immichSession(immich.url));
+    return watchImmichSessions(() => setSession(immichSession(immich.url)));
+  }, [immich.url]);
+  const [unlocked, setUnlocked] = useState(false);
+  const [pin, setPin] = useState('');
+  const [signing, setSigning] = useState(false);
+  const locked = view === 'locked';
+  // Who asks the server: with the session for the locked photos, else with the API key.
+  const who = useMemo<ImmichWho>(() => (locked && session ? { ...server, session } : server), [locked, session, server]);
   const inside = useMemo(() => insideFolder(folders ?? [], path), [folders, path]);
-  const paged = view === 'all' || (view === 'albums' && album !== null);
+  const paged = view === 'all' || locked || (view === 'albums' && album !== null);
 
   // What shows now, from its start (`page` 1, `again` to ask the server's lists anew) or its next page.
   const load = useCallback(
@@ -148,7 +173,21 @@ export function ImmichList({
       setLoading(true);
       setError('');
       try {
-        if (view === 'albums' && !album) {
+        if (view === 'locked') {
+          if (!session || !unlocked) {
+            setAssets([]);
+            setNext(null);
+            return;
+          }
+          const got = await immichLockedPage({ ...server, session }, tor, page);
+          if (mine !== run.current) return;
+          setAssets((was) => {
+            const kept = page === 1 ? [] : was;
+            const seen = new Set(kept.map((a) => a.id));
+            return [...kept, ...got.assets.filter((a) => !seen.has(a.id))];
+          });
+          setNext(got.next);
+        } else if (view === 'albums' && !album) {
           const got = await immichAlbums(server, tor);
           if (mine !== run.current) return;
           setAlbums(got);
@@ -175,13 +214,19 @@ export function ImmichList({
           setNext(got.next);
         }
       } catch (e) {
-        if (mine === run.current) setError((e instanceof Error ? e.message : String(e)).split('\n')[0]);
+        // The server locked them again, or the session is gone: the PIN, or a new sign-in, opens them.
+        if (e instanceof ImmichLockedAgain || e instanceof ImmichSignedOut) {
+          if (e instanceof ImmichSignedOut) endImmichSession(server.url);
+          setUnlocked(false);
+          setAssets([]);
+          setNote(e.message);
+        } else if (mine === run.current) setError((e instanceof Error ? e.message : String(e)).split('\n')[0]);
       } finally {
         if (mine === run.current) setLoading(false);
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [server, tor, view, album?.id, path],
+    [server, tor, view, album?.id, path, session, unlocked],
   );
 
   // Another server (its address or key changed while this shows): nothing of the one before stays,
@@ -195,7 +240,56 @@ export function ImmichList({
     setAlbum(null);
     setPath([]);
     setShowing(null);
+    setUnlocked(false);
   }, [server]);
+
+  // Leaving the locked photos, or the tab, ends the session at the server and here, and what showed
+  // of them goes from memory.
+  useEffect(() => {
+    if (!locked) return;
+    const url = server.url;
+    return () => {
+      endImmichSession(url);
+      dropImmichPictures();
+      setUnlocked(false);
+      setPin('');
+      setShowing(null);
+      setWatching(false);
+    };
+  }, [locked, server.url]);
+
+  // Opens Immich's sign-in page in the browser, which comes back to app/immich-callback.tsx.
+  async function signIn() {
+    if (signing) return;
+    setNote('');
+    setSigning(true);
+    try {
+      await Linking.openURL(await beginImmichSignIn(server, tor, false));
+    } catch (e) {
+      setNote((e instanceof Error ? e.message : String(e)).split('\n')[0]);
+    } finally {
+      setSigning(false);
+    }
+  }
+
+  // Opens the locked photos with the PIN typed: it goes only to the server, and is forgotten here.
+  async function unlock() {
+    if (!session || signing || !IMMICH_PIN.test(pin)) return;
+    setNote('');
+    setSigning(true);
+    const at = { ...server, session };
+    try {
+      if (!(await immichHasPin(at, tor))) throw new Error(t('You have no PIN in Immich yet. Set one there first, in Account Settings.'));
+      await unlockImmich(at, tor, pin);
+      setUnlocked(true);
+    } catch (e) {
+      if (e instanceof ImmichSignedOut) endImmichSession(server.url);
+      setNote((e instanceof Error ? e.message : String(e)).split('\n')[0]);
+    } finally {
+      setPin('');
+      setSigning(false);
+    }
+  }
 
   useEffect(() => {
     setAssets([]);
@@ -241,7 +335,7 @@ export function ImmichList({
     setNote('');
     if (!asset.video) return setShowing(asset);
     try {
-      await playImmichVideo(server, tor, asset, options);
+      await playImmichVideo(who, tor, asset, options);
       setWatching(true);
     } catch (e) {
       setNote((e instanceof Error ? e.message : String(e)).split('\n')[0]);
@@ -261,7 +355,7 @@ export function ImmichList({
 
   const where = album ? album.name || t('Album') : path.join(' / ');
   const empty =
-    view === 'albums' ? (album ? t('This album is empty.') : t('No albums on the Immich server yet.')) : view === 'folders' ? (path.length ? t('This folder is empty.') : t('No folders on the Immich server yet.')) : t('No photos or videos on the Immich server yet.');
+    locked ? (unlocked ? t('No locked photos or videos on the Immich server.') : '') : view === 'albums' ? (album ? t('This album is empty.') : t('No albums on the Immich server yet.')) : view === 'folders' ? (path.length ? t('This folder is empty.') : t('No folders on the Immich server yet.')) : t('No photos or videos on the Immich server yet.');
 
   return (
     <>
@@ -277,7 +371,35 @@ export function ImmichList({
               <Chip label={t('Everything')} selected={view === 'all'} onPress={() => choose('all')} />
               <Chip label={t('Albums')} selected={view === 'albums'} onPress={() => choose('albums')} />
               <Chip label={t('Folders')} selected={view === 'folders'} onPress={() => choose('folders')} />
+              {lockedOk && CAN_IMMICH_LOCKED ? <Chip label={t('Locked')} selected={locked} onPress={() => choose('locked')} /> : null}
             </View>
+            {locked && !unlocked ? (
+              <View style={styles.lock}>
+                <Text variant="caption" tone="muted">
+                  {session
+                    ? t('Type your Immich PIN. It goes only to the server and is not kept.')
+                    : t('Immich shows the photos you locked there only after you sign in and type your PIN, each time. Erevos opens Immich’s sign-in page in your browser, outside Tor; then you type the PIN here.')}
+                </Text>
+                {session ? (
+                  <>
+                    <Input
+                      value={pin}
+                      onChangeText={(text) => setPin(text.replace(/[^0-9]/g, '').slice(0, 6))}
+                      keyboardType="number-pad"
+                      secureTextEntry
+                      maxLength={6}
+                      autoComplete="off"
+                      accessibilityLabel={t('Immich PIN')}
+                      placeholder={t('Immich PIN')}
+                      onSubmitEditing={() => void unlock()}
+                    />
+                    <Button title={t('Unlock')} onPress={() => void unlock()} disabled={!IMMICH_PIN.test(pin)} loading={signing} />
+                  </>
+                ) : (
+                  <Button title={t('Sign in to Immich')} onPress={() => void signIn()} loading={signing} />
+                )}
+              </View>
+            ) : null}
             {deep ? (
               <Pressable onPress={up} accessibilityRole="button" accessibilityLabel={`${t('Back')}: ${where}`} style={({ pressed }) => [styles.where, pressed && { opacity: 0.7 }]}>
                 <BackIcon color={colors.text} size={20} />
@@ -287,7 +409,11 @@ export function ImmichList({
               </Pressable>
             ) : (
               <Text variant="caption" tone="muted" style={styles.about}>
-                {t('Photos and videos on your Immich server, newest first. There they are not encrypted; here they are held in memory only.')}
+                {locked
+                  ? unlocked
+                    ? t('The photos and videos you locked in Immich, held in memory only. Leaving them signs Erevos out of Immich.')
+                    : ''
+                  : t('Photos and videos on your Immich server, newest first. There they are not encrypted; here they are held in memory only.')}
               </Text>
             )}
             {note ? (
@@ -322,7 +448,7 @@ export function ImmichList({
         }
         renderItem={({ item }) =>
           item.kind === 'asset' ? (
-            <Thumb immich={server} tor={tor} asset={item.asset} size={side} onOpen={() => void open(item.asset)} />
+            <Thumb immich={who} tor={tor} asset={item.asset} size={side} onOpen={() => void open(item.asset)} />
           ) : item.kind === 'album' ? (
             <AlbumCell immich={server} tor={tor} album={item.album} size={side} onOpen={() => setAlbum(item.album)} />
           ) : (
@@ -337,14 +463,14 @@ export function ImmichList({
         windowSize={7}
         initialNumToRender={12}
       />
-      <Shown immich={server} tor={tor} asset={showing} onClose={() => setShowing(null)} />
+      <Shown immich={who} tor={tor} asset={showing} onClose={() => setShowing(null)} />
       <VideoScreen visible={watching} onClose={() => setWatching(false)} />
     </>
   );
 }
 
 // An album as a square: the small picture that stands for it, its name and how many it holds.
-const AlbumCell = memo(function AlbumCell({ immich, tor, album, size, onOpen }: { immich: Pick<CollectionImmich, 'url' | 'key'>; tor: boolean; album: ImmichAlbum; size: number; onOpen: () => void }) {
+const AlbumCell = memo(function AlbumCell({ immich, tor, album, size, onOpen }: { immich: ImmichWho; tor: boolean; album: ImmichAlbum; size: number; onOpen: () => void }) {
   const colors = useColors();
   const [uri, setUri] = useState<string | null>(() => (album.cover ? (pictures.get(album.cover) ?? null) : null));
   useEffect(() => {
@@ -393,7 +519,7 @@ const FolderCell = memo(function FolderCell({ name, size, onOpen }: { name: stri
 });
 
 // One photo's or video's small picture, fetched as it shows; a video says how long it is.
-const Thumb = memo(function Thumb({ immich, tor, asset, size, onOpen }: { immich: Pick<CollectionImmich, 'url' | 'key'>; tor: boolean; asset: ImmichAsset; size: number; onOpen: () => void }) {
+const Thumb = memo(function Thumb({ immich, tor, asset, size, onOpen }: { immich: ImmichWho; tor: boolean; asset: ImmichAsset; size: number; onOpen: () => void }) {
   const colors = useColors();
   const [uri, setUri] = useState<string | null>(() => pictures.get(asset.id) ?? null);
   const [none, setNone] = useState(false);
@@ -429,7 +555,7 @@ const Thumb = memo(function Thumb({ immich, tor, asset, size, onOpen }: { immich
 });
 
 // A photo of the server shown whole, as Immich made it to be shown: held in memory while it shows.
-function Shown({ immich, tor, asset, onClose }: { immich: Pick<CollectionImmich, 'url' | 'key'>; tor: boolean; asset: ImmichAsset | null; onClose: () => void }) {
+function Shown({ immich, tor, asset, onClose }: { immich: ImmichWho; tor: boolean; asset: ImmichAsset | null; onClose: () => void }) {
   const insets = useSafeAreaInsets();
   const [uri, setUri] = useState<string | null>(null);
   const [error, setError] = useState('');
@@ -479,6 +605,7 @@ function Shown({ immich, tor, asset, onClose }: { immich: Pick<CollectionImmich,
 
 const styles = StyleSheet.create({
   about: { paddingHorizontal: space.md, paddingBottom: space.sm },
+  lock: { gap: space.sm, paddingHorizontal: space.md, paddingBottom: space.md },
   views: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingHorizontal: space.md, paddingBottom: space.sm },
   where: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingBottom: space.sm, minHeight: 44 },
   whereName: { flex: 1 },

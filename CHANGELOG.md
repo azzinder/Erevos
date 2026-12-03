@@ -55,6 +55,15 @@ and 0.1.15 never came out.
   **Back**, and the phone's back, step out again. It only reads: nothing on the server changes. The API key needs
   **album.read** and **folder.read** for it, and says so when it lacks them (`lib/collection-immich.ts`,
   `lib/immich-api.ts`, `components/collection-immich.tsx`).
+- **Immich's locked photos in the Collection** (#102): Immich shows the photos and videos locked in its Locked folder
+  to no API key, only to a session of the owner's own unlocked with the PIN. The **Immich** tab now has **Locked**, on
+  Android: **Sign in to Immich** asks the server where to sign in and opens that page in the browser, outside Tor,
+  where the owner signs in through Authentik, or however the server signs them in; the browser comes back to
+  `<package>:/immich-callback`, which the sign-in service must allow, and the server alone turns the one-use code into
+  a session, with PKCE. Then the Immich PIN, typed in Erevos, opens them for Immich's 15 minutes. The session and the
+  PIN are held in memory only, each time: leaving **Locked**, closing the tab or the space locking signs out at the
+  server. Not in a hidden place's Collection. The F-Droid build now has the way back from the browser too
+  (`lib/immich-session.ts`, `app/immich-callback.tsx`, `components/collection-immich.tsx`, `app.config.js`).
 - **The gallery's originals: Erevos says what became of them** (#103): with **Delete the original from the gallery
   after importing** on, Erevos said nothing when the original stayed because Android's window was not allowed, or on
   Android before 11, and nothing when one photo was deleted. It now says each time whether the originals were deleted

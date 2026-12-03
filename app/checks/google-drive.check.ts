@@ -761,11 +761,12 @@ test('the browser’s way back opens its own screen, in each edition', () => {
       const built = appConfig({ config });
       assert.equal(built.android.package, pkg);
       assert.deepEqual(built.android.intentFilters.at(-1), { action: 'VIEW', category: ['BROWSABLE', 'DEFAULT'], data: [{ scheme: pkg }] });
-      // The F-Droid build has no Google Drive, so no way back from Google's page either.
+      // The F-Droid build has no Google Drive, but the same way back, for Immich's sign-in
+      // (lib/immich-session.ts): a link to oauth2redirect there opens nothing (app/oauth2redirect.tsx).
       process.env.EREVOS_DISTRIBUTION = 'fdroid';
       const fdroid = appConfig({ config });
       delete process.env.EREVOS_DISTRIBUTION;
-      assert.deepEqual(fdroid.android.intentFilters, built.android.intentFilters.slice(0, -1));
+      assert.deepEqual(fdroid.android.intentFilters, built.android.intentFilters);
     }
   } finally {
     delete process.env.EREVOS_DISTRIBUTION;

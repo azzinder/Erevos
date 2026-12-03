@@ -14,6 +14,7 @@ import { NowPlaying } from '../components/collection-player';
 import { AddToPlaylistSheet, PlaylistScreen } from '../components/collection-playlist';
 import { AddStationSheet, StationsList } from '../components/collection-radio';
 import { dropImmichPictures, ImmichList } from '../components/collection-immich';
+import { takeImmichReturned } from '../lib/immich-session';
 import { AddChannelsSheet, ChannelsList } from '../components/collection-tv';
 import { CollectionEdit } from '../components/collection-edit';
 import { ErevosCamera } from '../components/erevos-camera';
@@ -286,6 +287,8 @@ function OpenCollection() {
   const [maker, setMaker] = useState<{ item: CollectionItem | null; card: Card | null } | null>(null);
   const [busy, setBusy] = useState<{ done: number; count: number } | null>(null);
   const [note, setNote] = useState('');
+  // Counts each time the browser came back from Immich's sign-in, to open its locked photos.
+  const [openLocked, setOpenLocked] = useState(0);
   // Counts each time what was held in memory went (the space locked), so the small pictures open again.
   const [fresh, setFresh] = useState(0);
   const player = usePlayer();
@@ -342,7 +345,12 @@ function OpenCollection() {
   useFocusEffect(
     useCallback(() => {
       void reload();
-    }, [reload]),
+      // Back from signing in to Immich (app/immich-callback.tsx): its tab opens at the locked photos.
+      if (takeImmichReturned() !== null && !inHidden) {
+        setTab('immich');
+        setOpenLocked((was) => was + 1);
+      }
+    }, [reload, inHidden]),
   );
   // What the camera took for this space while Erevos was locked comes in as it opens, should it
   // not have yet (lib/camera-drops.ts), and the list is read again whenever some comes in: once
@@ -842,6 +850,8 @@ function OpenCollection() {
           options={{ showTitle: there.showTitle === true, stopOnLock: there.stopOnLock === true }}
           side={side}
           bottom={bottomRoom}
+          lockedOk={!inHidden}
+          openLocked={openLocked}
         />
       ) : tab === 'tv' ? (
         <ChannelsList

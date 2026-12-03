@@ -231,7 +231,8 @@ test("the Collection's screen reads its choices again each time it shows, so one
   // originals after an import, or the radio and TV switches, until now held only once the
   // Collection was opened again.
   const screen = readFileSync(join(import.meta.dirname, '..', 'app/collection.tsx'), 'utf8');
-  assert.ok(screen.includes('  useFocusEffect(\n    useCallback(() => {\n      void reload();\n    }, [reload]),\n  );\n'));
+  assert.ok(screen.includes('  useFocusEffect(\n    useCallback(() => {\n      void reload();\n'));
+  assert.ok(screen.includes('    }, [reload, inHidden]),\n  );\n'));
   assert.ok(!screen.includes('useEffect(() => {\n    void reload();\n  }, [reload]);'));
   assert.ok(screen.includes("router.push(inHidden ? '/collection-settings?hidden=1' : '/collection-settings');"));
   assert.ok(screen.includes('importFromFiles(place!, folder, p, { deleteOriginal: there.deleteOriginals === true, told: setNote, gallery: true })'));

@@ -24,7 +24,12 @@ import {
   fieldsOf,
   folderAssetsOf,
   foldersOf,
+  hasPinOf,
+  IMMICH_PIN,
   immichAddress,
+  immichRedirectOf,
+  immichSignInTrouble,
+  immichUnlockTrouble,
   immichListTrouble,
   insideFolder,
   ImmichTooLargeError,
@@ -32,11 +37,14 @@ import {
   IN_MEMORY_MOST,
   multipart,
   sentOf,
+  sessionTokenOf,
+  signInPageOf,
   STREAMED_MOST,
   TOR_MOST,
 } from '../lib/immich-api';
 import { galleryWaiting, immichWaiting, loadCollection, MAX_GALLERY_WAITING, MAX_IMMICH_WAITING, setCollectionImmich, setCollectionOption, type CollectionItem, type CollectionPlace } from '../lock/collection-data';
 import { setCurrentSpace } from '../lock/keys';
+import { linkHref } from '../lib/open-link';
 import { blobs, files } from './files-memory';
 import { ROOT } from './words';
 
@@ -390,4 +398,56 @@ test("the server's albums and folders are listed as Immich writes them, and a fo
   // Another server (address or key changed) keeps nothing of the one before: its folders are asked anew.
   assert.ok(tab.includes('folders && !again && foldersOf.current === server ? folders'));
   for (const word of ['setAlbums([]);', 'setFolders(null);', 'setAlbum(null);', 'setPath([]);']) assert.ok(tab.includes(word), word);
+});
+
+test("Immich's locked photos: a sign-in in the browser and the PIN, each time, held in memory only, and ended on leaving", () => {
+  // The browser comes back to the app's own package, and that link opens only its screen.
+  assert.equal(immichRedirectOf('app.erevos'), 'app.erevos:/immich-callback');
+  assert.equal(linkHref('app.erevos:/immich-callback?code=a&state=b&iss=https%3A%2F%2Fauth.example.org%2F'), '/immich-callback?code=a&state=b&iss=https%3A%2F%2Fauth.example.org%2F');
+  assert.equal(linkHref('app.erevos.plus:/immich-callback?code=a&state=b'), '/immich-callback?code=a&state=b');
+  assert.equal(linkHref('com.example:/immich-callback?code=a'), '');
+  assert.equal(linkHref('app.erevos:/immich-elsewhere?code=a'), '');
+  // What is read of the server's answers: the session, the sign-in page (https only), whether there is a PIN.
+  const token = 'aB3dE5gH7jK9mN1pQ3sT5vX7zA9cE1gI3kM5oQ7s';
+  assert.equal(sessionTokenOf({ accessToken: token, userId: 'x' }), token);
+  for (const bad of [null, {}, { accessToken: 'short' }, { accessToken: 'with space in it 0123456789' }, { accessToken: 7 }]) assert.equal(sessionTokenOf(bad), '');
+  assert.equal(signInPageOf({ url: 'https://auth.example.org/application/o/authorize/?client_id=x' }), 'https://auth.example.org/application/o/authorize/?client_id=x');
+  for (const bad of [null, { url: 'http://auth.example.org/a?x' }, { url: 'javascript:alert(1)' }, { url: 'https://user@evil.example/?x' }, { url: 7 }]) assert.equal(signInPageOf(bad), '');
+  assert.equal(hasPinOf({ pinCode: true }), true);
+  assert.equal(hasPinOf({ pinCode: false }), false);
+  assert.equal(hasPinOf({}), null);
+  assert.ok(IMMICH_PIN.test('012345') && !IMMICH_PIN.test('12345') && !IMMICH_PIN.test('1234567') && !IMMICH_PIN.test('12a456'));
+  assert.equal(immichSignInTrouble(201), null);
+  assert.match(immichSignInTrouble(400) ?? '', /OAuth/);
+  assert.equal(immichUnlockTrouble(200), null);
+  assert.match(immichUnlockTrouble(401) ?? '', /PIN/);
+
+  const session = read('lib/immich-session.ts');
+  // PKCE, and the mark and the secret in memory only: nothing of a sign-in or a session is written anywhere.
+  assert.ok(session.includes("ask({ url: immich.url, key: '' }, tor, 'POST', 'oauth/authorize', { redirectUri: immichRedirectOf(DRIVE_PACKAGE), state, codeChallenge: challengeOf(verifier) })"));
+  for (const word of ['secureSet', 'writeFile', 'saveSetting', 'AsyncStorage', 'localStorage', 'console.']) assert.ok(!session.includes(word), word);
+  // The sign-in is taken at the first answer, and only its own mark, from the same space, in time, makes a session.
+  assert.ok(session.includes('const waiting = pending;\n  pending = null;'));
+  assert.ok(session.includes('waiting.space !== spaceNow()') && session.includes('state !== waiting.state') && session.includes('> SIGN_IN_MS'));
+  assert.ok(session.includes("'POST', 'oauth/callback', { url, state, codeVerifier: waiting.verifier }"));
+  // The PIN goes only to the server; the locked ones are asked for as Immich names them.
+  assert.ok(session.includes("'POST', 'auth/session/unlock', { pinCode: pin }"));
+  assert.ok(session.includes("visibility: 'locked'"));
+  // What it asks: the sign-in, the PIN, the list, and ending the session; nothing of the photos changes.
+  const asks = [...session.matchAll(/\bask\(.*?, (?:tor|waiting\.tor), '([A-Z]+)', '([^']+)'/g)].map((m) => `${m[1]} ${m[2]}`);
+  assert.deepEqual(asks.sort(), ['GET auth/status', 'POST auth/logout', 'POST auth/session/lock', 'POST auth/session/unlock', 'POST oauth/authorize', 'POST oauth/callback', 'POST search/metadata'].sort(), asks.join(', '));
+  // Ended at the server the way it went, when the space locks or closes.
+  assert.ok(session.includes('onImmichStop(() => {') && session.includes('void endAt({ url, key: \'\', session: session.token }, session.tor);'));
+  const api = read('lib/collection-immich.ts');
+  assert.ok(api.includes("immich.session ? { 'x-immich-user-token': immich.session } : { 'x-api-key': immich.key }"));
+  assert.ok(api.includes('for (const stop of [...stopping])'));
+
+  // The tab: Locked on Android only, not in the hidden chats' Collection; leaving it ends the session and drops what showed.
+  const tab = read('components/collection-immich.tsx');
+  assert.ok(tab.includes("{lockedOk && CAN_IMMICH_LOCKED ? <Chip label={t('Locked')}"));
+  assert.ok(tab.includes('endImmichSession(url);\n      dropImmichPictures();'));
+  assert.ok(tab.includes('setPin(\'\');'));
+  assert.ok(read('app/collection.tsx').includes('lockedOk={!inHidden}'));
+  const back = read('app/immich-callback.tsx');
+  assert.ok(back.includes('finishImmichSignIn(') && back.includes('if (!CAN_IMMICH_LOCKED)'));
 });

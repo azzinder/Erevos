@@ -162,6 +162,49 @@ export function immichListTrouble(status: number, what: 'albums' | 'folders'): s
     : t('The API key may not read folders. In Immich, give it all permissions, or add folder.read.');
 }
 
+// ---- The photos Immich keeps locked ----
+
+/** Where Immich's sign-in comes back to in Erevos: the app's own package as the scheme, as for Google's (app.config.js). */
+export const immichRedirectOf = (pkg: string): string => `${pkg}:/immich-callback`;
+
+/** An Immich PIN as Immich takes one: six digits. */
+export const IMMICH_PIN = /^[0-9]{6}$/;
+
+/** The session token of an answer of oauth/callback (Immich's login answer), or '' when it is not one. */
+export function sessionTokenOf(json: unknown): string {
+  const token = (json as { accessToken?: unknown } | null)?.accessToken;
+  return typeof token === 'string' && /^[A-Za-z0-9._~+/=-]{16,1024}$/.test(token) ? token : '';
+}
+
+/** The address of the sign-in page oauth/authorize gives, or '' when it is not an https one. */
+export function signInPageOf(json: unknown): string {
+  const url = (json as { url?: unknown } | null)?.url;
+  if (typeof url !== 'string' || url.length > 8192 || !/^https:\/\/[^\s/?#@]+[/?]/i.test(url)) return '';
+  return url;
+}
+
+/** Whether the owner has a PIN on the server, from auth/status: null when the answer is not one. */
+export function hasPinOf(json: unknown): boolean | null {
+  const pin = (json as { pinCode?: unknown } | null)?.pinCode;
+  return typeof pin === 'boolean' ? pin : null;
+}
+
+/** Why signing in to Immich did not work, in words, by the status it answered. */
+export function immichSignInTrouble(status: number): string | null {
+  if (status >= 200 && status < 300) return null;
+  if (status === 400) return t('Immich did not take the sign-in. In Immich, sign-in with OAuth must be on.');
+  if (status === 401 || status === 403) return t('Immich did not take the sign-in. Try again.');
+  return t('Immich answered {status}.', { status });
+}
+
+/** Why the locked photos did not open, in words, by the status unlocking answered. */
+export function immichUnlockTrouble(status: number): string | null {
+  if (status >= 200 && status < 300) return null;
+  if (status === 400 || status === 401) return t('Immich did not take this PIN.');
+  if (status === 429) return t('Too many tries. Wait a while, then try again.');
+  return t('Immich answered {status}.', { status });
+}
+
 // How long a video is: Immich 3 says it in ms, earlier ones as "0:01:02.500000".
 export function durationOf(value: unknown): number {
   if (typeof value === 'number') return Number.isFinite(value) && value > 0 ? Math.round(value) : 0;
