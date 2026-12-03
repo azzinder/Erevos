@@ -3125,8 +3125,9 @@ de você digitá-la, a menos que o Telefone abra sem ela (veja A senha do Erevos
   cópia dos números, sem os nomes, fica então no celular fora do espaço, e quem segurar o celular desbloqueado pode
   ligar para eles. Um espaço por vez. Ela pode mostrar que o espaço existe: quem vir outro espaço seu encontra as
   teclas ligando para números que não são daquele espaço. A cópia é apagada quando o Telefone volta a ficar protegido
-  pela senha, quando um backup é restaurado, quando o bloqueio é desativado e quando uma segunda senha é removida ou
-  definida de novo com outro espaço aberto; ligue-a de novo então.
+  pela senha, quando o bloqueio é desativado e quando uma segunda senha é removida ou definida de novo com outro espaço
+  aberto; ligue-a de novo então. Um backup guarda só de qual espaço ela é, nunca os números: depois de uma
+  restauração, esse espaço grava a cópia de novo assim que abre. Segurar uma tecla sem número mostra onde ativá-la.
 - **Configurações de chamada:** em **Telefone** → **Configurações**, **Configurações de chamada** abre as telas do
   próprio Android para o que a operadora guarda das chamadas de cada chip: **Encaminhamento, espera e o seu número**
   e **Número do correio de voz**; com dois chips, toque primeiro no chip. Em **Perguntar à operadora**, cada botão

@@ -13,6 +13,8 @@ import { secureDelete, secureGet, secureSet } from './secure';
 const KEY = 'erevos.phone-open';
 // The copy of one space's speed dial numbers, below.
 const SPEED_KEY = 'erevos.phone-speed';
+// Which space the copy is for, without its numbers: what a backup keeps of it (below).
+const FEED_KEY = 'erevos.phone-speed-feed';
 
 /** Whether the Phone opens without the password. */
 export async function phoneOpensLocked(): Promise<boolean> {
@@ -26,7 +28,7 @@ export async function phoneOpensLocked(): Promise<boolean> {
 /** Lets the Phone open without the password, or keeps it behind it again: the copy of a space's
  *  speed dial numbers (below) goes first then, as nothing reads it any more. */
 export async function setPhoneOpensLocked(on: boolean): Promise<void> {
-  if (!on) await secureDelete(SPEED_KEY);
+  if (!on) await setLockedSpeedDials(null);
   await secureSet(KEY, on ? 'yes' : 'no');
 }
 
@@ -43,7 +45,9 @@ export async function setPhoneOpensLocked(on: boolean): Promise<void> {
 // (above): going back behind it deletes the copy, and none is written meanwhile. Restoring a backup
 // deletes it (lock/backup.ts), as the spaces are then the backup's; turning the lock off deletes it,
 // and so does a password that stops opening its spaces, unless the space open then is the one that
-// keeps it (lock/config.ts). A space whose copy went that way turns it on again.
+// keeps it (lock/config.ts). A space whose copy went that way turns it on again, except after a
+// restore: a backup keeps the copy's `feed`, never its numbers, and the space whose `feed` it is
+// writes the copy again when it next opens behind the password (keepLockedCopy, lib/phone-sims.ts).
 
 /** The copy: each key from 2 to 9 with its number. */
 export type LockedSpeed = { feed: string; keys: { key: string; number: string }[] };
@@ -83,6 +87,21 @@ export async function lockedSpeedIs(feed: string): Promise<boolean> {
 /** Keeps the copy, or with null takes it away: speed dial then works with Erevos unlocked only.
  *  With the Phone behind the password nothing would read it, so none is kept then either. */
 export async function setLockedSpeedDials(value: LockedSpeed | null): Promise<void> {
-  if (value === null || !(await phoneOpensLocked())) await secureDelete(SPEED_KEY);
-  else await secureSet(SPEED_KEY, JSON.stringify({ feed: value.feed, keys: value.keys.map(({ key, number }) => ({ key, number })) }));
+  if (value === null || !(await phoneOpensLocked())) {
+    await secureDelete(SPEED_KEY);
+    await secureDelete(FEED_KEY);
+    return;
+  }
+  await secureSet(SPEED_KEY, JSON.stringify({ feed: value.feed, keys: value.keys.map(({ key, number }) => ({ key, number })) }));
+  await secureSet(FEED_KEY, value.feed);
+}
+
+/** The `feed` of the space the copy is for, kept when a restore took the copy itself away; '' for
+ *  none. */
+export async function lockedSpeedFeed(): Promise<string> {
+  try {
+    return (await secureGet(FEED_KEY)) ?? '';
+  } catch {
+    return '';
+  }
 }

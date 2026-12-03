@@ -364,7 +364,7 @@ export function PhoneView({ params, locked }: { params: { number?: string; tab?:
           return;
         }
         press();
-        setNote(t('Speed dial works with Erevos unlocked.'));
+        setNote(t('No number on {key} with Erevos locked. Unlock Erevos and turn it on under Phone → Settings: Let speed dial work with Erevos locked.', { key }));
       });
       return;
     }

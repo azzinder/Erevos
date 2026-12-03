@@ -9,7 +9,7 @@
 import { loadPhoneData, MAX_SIMS, savePhoneData, type PhoneData, type SpeedDial } from '../lock/phone-data';
 import type { PhoneAccount } from '../modules/erevos-phone';
 import { randomBytes, toHex } from './crypto';
-import { lockedSpeedIs, setLockedSpeedDials } from './phone-open';
+import { lockedSpeedDials, lockedSpeedFeed, lockedSpeedIs, setLockedSpeedDials } from './phone-open';
 import { plainNumber, sameNumber } from './sms-invite';
 
 export class PhoneSims {
@@ -65,6 +65,15 @@ export class PhoneSims {
   /** Whether speed dial works with Erevos locked with this space's numbers (lib/phone-open.ts). */
   feedsLocked(): Promise<boolean> {
     return lockedSpeedIs(this.data.lockedFeed);
+  }
+
+  /** Writes the copy of this space's numbers again when a restore took it away and kept that it
+   *  was this space's (lib/phone-open.ts): only with no copy at all, so never in another space's
+   *  place, and only while the Phone opens without the password. */
+  async keepLockedCopy(): Promise<void> {
+    const feed = this.data.lockedFeed;
+    if (!feed || (await lockedSpeedFeed()) !== feed || (await lockedSpeedDials()) !== null) return;
+    await setLockedSpeedDials({ feed, keys: this.data.speed });
   }
 
   /** Lets this space's speed dial work with Erevos locked, with a copy of its numbers outside the

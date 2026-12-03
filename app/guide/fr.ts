@@ -3304,9 +3304,10 @@ montre que ce titre, et appuyer dessus ouvre les **Réglages** du Téléphone.
   fait marcher là aussi : une copie des numéros, sans leurs noms, est alors gardée sur le téléphone hors de l’espace,
   et qui tient le téléphone déverrouillé peut les appeler. Un espace à la fois. Elle peut montrer que l’espace
   existe : qui voit un autre de tes espaces trouve que les touches appellent des numéros qui ne sont pas de cet
-  espace-là. La copie est supprimée quand le Téléphone repasse derrière le mot de passe, quand une sauvegarde est
-  restaurée, quand le verrou est désactivé, et quand un second mot de passe est supprimé ou défini de nouveau alors
-  qu’un autre espace est ouvert ; rallume-la alors.
+  espace-là. La copie est supprimée quand le Téléphone repasse derrière le mot de passe, quand le verrou est désactivé,
+  et quand un second mot de passe est supprimé ou défini de nouveau alors qu’un autre espace est ouvert ; rallume-la
+  alors. Une sauvegarde ne garde que l’espace concerné, jamais les numéros : après une restauration, cet espace
+  réécrit la copie dès qu’il s’ouvre. Maintenir une touche sans numéro montre où l’activer.
 - **Réglages d’appel :** sous **Téléphone** → **Réglages**, **Réglages d’appel** ouvre les écrans d’Android lui-même
   pour ce que ton opérateur garde des appels de chaque SIM : **Renvoi, double appel et ton numéro** et **Numéro de
   messagerie vocale** ; avec deux SIM, appuie d’abord sur la SIM. Sous **Demander à ton opérateur**, chaque bouton

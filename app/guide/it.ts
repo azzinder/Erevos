@@ -3155,8 +3155,9 @@ telefono piccolo mostra solo quel titolo, e toccarlo apre le **Impostazioni** de
   copia dei numeri, senza i nomi, resta allora sul telefono fuori dallo spazio, e chi tiene il telefono sbloccato può
   chiamarli. Uno spazio alla volta. Può mostrare che lo spazio esiste: chi vede un altro tuo spazio trova che i tasti
   chiamano numeri che non sono di quello spazio. La copia viene cancellata quando il Telefono torna dietro la
-  password, quando si ripristina un backup, quando si disattiva il blocco e quando una seconda password viene rimossa
-  o impostata di nuovo con un altro spazio aperto; riattivala allora.
+  password, quando si disattiva il blocco e quando una seconda password viene rimossa o impostata di nuovo con un altro
+  spazio aperto; riattivala allora. Un backup tiene solo di quale spazio è, mai i numeri: dopo un ripristino, quello
+  spazio riscrive la copia appena si apre. Tenere premuto un tasto senza numero mostra dove attivarla.
 - **Impostazioni chiamate:** in **Telefono** → **Impostazioni**, **Impostazioni chiamate** apre le schermate di
   Android stesso per ciò che il tuo operatore tiene delle chiamate di ogni SIM: **Inoltro, avviso e il tuo numero**
   e **Numero di segreteria**; con due SIM, tocca prima la SIM. In **Chiedi al tuo operatore**, ogni pulsante compone

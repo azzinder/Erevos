@@ -191,8 +191,9 @@ const HEARD = [...Array.from({ length: MOST_SLOTS }, (_, n) => [`erevos.watch.${
 // and the owner's choice, lib/boot-choice.ts), the battery mode (lib/battery-mode.ts), keeping the screen private
 // (lib/screen-privacy.ts), the photos' quality (lib/photo-quality.ts), carrying for phones nearby,
 // the same Wi-Fi, Wi-Fi Direct and Wi-Fi Aware (lib/nearby-links.ts), the LoRa radio, which is the
-// owner's and not the phone's (lib/radio.ts), whether the Phone opens without the password
-// (lib/phone-open.ts), whether the camera does (lock/camera-drop.ts), and whether backups hold the
+// owner's and not the phone's (lib/radio.ts), whether the Phone opens without the password and
+// which space's speed dial works with Erevos locked, without its numbers (lib/phone-open.ts),
+// whether the camera does (lock/camera-drop.ts), and whether backups hold the
 // phone's SMS (lib/backup-sms.ts) and its calls (lib/backup-calls.ts).
 const SETTINGS = [
   'erevos.lang',
@@ -212,6 +213,7 @@ const SETTINGS = [
   'erevos.aware',
   'erevos.lora',
   'erevos.phone-open',
+  'erevos.phone-speed-feed',
   CAMERA_OPEN_KEY,
   'erevos.backup-sms',
   'erevos.backup-calls',
@@ -225,7 +227,7 @@ const LATER_KEYS = [PANIC_KEY, ...SETTINGS, AUTO, CLOUD, DRIVE];
 // The keystore entries no backup holds and every restore deletes: the copy of one space's speed
 // dial numbers that the Phone calls with Erevos locked (lib/phone-open.ts). The spaces are the
 // backup's from then on, and the one that kept the copy may not be among them: nothing could take
-// it away then. A space that kept it turns it on again. And the public key the camera seals for
+// it away then. The space that kept it, if it is among them, writes it again when it opens. And the public key the camera seals for
 // with Erevos locked (lock/camera-drop.ts), which is one space's too: the next space that opens
 // gives its own, and what was taken for the old one goes with the restore (discardDrops).
 const NEVER_KEPT = ['erevos.phone-speed', CAMERA_DROP_KEY];

@@ -25,6 +25,7 @@ export type WhatsNew = Changes & { version: string };
 
 export const NEXT: Changes = {
   forYou: [
+    mark("**Speed dial with Erevos locked comes back after a restore**: restoring a backup took away the copy of the numbers the locked Phone calls, so holding 2 to 9 there did nothing until you turned it on again. Now the space it was for writes it again when it opens, and a key with no number says where to turn it on. See [Phone](#phone)."),
     mark("**Leftovers ask first whether every PIN and password is typed**: **Find leftovers** no longer counts the photos and files of hidden chats you did not open there as leftovers: it asks first, every time, whether you typed each PIN and password, and counts nothing until you say so. See [Backups](#backup)."),
     mark("**What takes room speaks in words**: its rows no longer show file names, such as \"Other: erevos-contacts\", but what they are, such as **Contacts, chats and settings, encrypted**. See [Backups](#backup)."),
     mark("**Delete messages from the list**: hold a contact's chat or a group's down on the home screen, or in hidden chats, and tap **Delete messages**: its messages go, the contact or the group stays. A group's Details have it too. See [Getting started](#start)."),

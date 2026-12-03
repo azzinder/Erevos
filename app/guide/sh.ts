@@ -2997,8 +2997,10 @@ upišete, osim ako se Telefon otvara bez nje (pogledajte Lozinka Erevosa, ispod)
   Erevos zaključan** (isprva isključeno) omogućava da radi i tamo: kopija brojeva, bez imena, tada stoji na telefonu
   izvan prostora, pa ih može pozvati svako ko drži otključan telefon. Jedan prostor u isto vrijeme. Može pokazati da
   prostor postoji: ko vidi neki drugi vaš prostor nalazi da tipke pozivaju brojeve koji nisu iz tog prostora. Kopija
-  se briše kad se Telefon vrati iza lozinke, kad se vrati rezervna kopija, kad se isključi zaključavanje i kad se
-  druga lozinka ukloni ili ponovo postavi dok je otvoren drugi prostor; tada ga ponovo uključite.
+  se briše kad se Telefon vrati iza lozinke, kad se isključi zaključavanje i kad se druga lozinka ukloni ili ponovo
+  postavi dok je otvoren drugi prostor; tada ga ponovo uključite. Rezervna kopija čuva samo za koji je prostor, nikad
+  brojeve: nakon vraćanja, taj prostor ponovo zapisuje kopiju čim se otvori. Držanje tipke bez broja pokazuje gdje se
+  uključuje.
 - **Postavke poziva:** pod **Telefon** → **Postavke**, **Postavke poziva** otvaraju Androidove vlastite ekrane za
   ono što operater čuva o pozivima svake SIM kartice: **Preusmjeravanje, čekanje i vaš broj** i **Broj govorne
   pošte**; s dvije SIM kartice prvo dodirnite SIM. Pod **Pitaj operatera** svako dugme bira kod mreže (**Provjeri**

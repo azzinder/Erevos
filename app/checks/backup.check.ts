@@ -507,16 +507,28 @@ t('no backup holds the copy of speed dial numbers the Phone calls with Erevos lo
   assert.ok(!opened.entries.some((entry) => entry.name === 'erevos.phone-speed'));
   assert.ok(opened.entries.some((entry) => entry.name === 'erevos.phone-open'));
 
-  // On the same phone, where the copy is this very space's: gone, and the space sees it is off.
+  // It keeps which space the copy is for, never a number.
+  const feed = opened.entries.find((entry) => entry.name === 'erevos.phone-speed-feed');
+  assert.ok(feed);
+  assert.ok(!new TextDecoder().decode(feed.data).includes('6911111111'));
+
+  // On the same phone, where the copy is this very space's: gone, and the space sees it is off,
+  // until it opens again and writes it back (#105).
   await restoreBackup(opened, fromShelf);
   assert.equal(store.has('erevos.phone-speed'), false);
   assert.equal(await phoneOpensLocked(), true);
   assert.equal(await (await PhoneSims.open(0, key)).feedsLocked(), false);
   assert.equal((await PhoneSims.open(0, key)).speed('2')?.number, '+306911111111');
+  await (await PhoneSims.open(0, key)).keepLockedCopy();
+  assert.equal(await (await PhoneSims.open(0, key)).feedsLocked(), true);
+  assert.deepEqual((await lockedSpeedDials())?.keys, [{ key: '2', number: '+306911111111' }]);
 
   // On a phone where another space kept one: gone too, so no number of a space that is no longer there is called.
   store.set('erevos.phone-speed', '{"feed":"cd","keys":[{"key":"3","number":"6922222222"}]}');
   await restoreBackup(await openBackup(file, 'backup-pass'), fromShelf);
+  assert.equal(store.has('erevos.phone-speed'), false);
+  // Another space of the backup's, opening first, writes nothing: the copy was not its own.
+  await (await PhoneSims.open(1, randomBytes(32))).keepLockedCopy();
   assert.equal(store.has('erevos.phone-speed'), false);
   // One from before the parts, which deletes fewer of the phone's own settings, takes it away as well.
   store.set('erevos.phone-speed', '{"feed":"cd","keys":[{"key":"3","number":"6922222222"}]}');

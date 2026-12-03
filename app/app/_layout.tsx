@@ -87,6 +87,7 @@ import { bringsServer } from '../lib/invite-server';
 import { firstServerDone, retryFirstServer, wantFirstServer } from '../lib/open-place';
 import { keepSetupAfter } from '../lib/setup-after';
 import { dropDraft, forgetPassword, loadDraft, typedPassword } from '../lib/setup-draft';
+import { PhoneSims } from '../lib/phone-sims';
 import { watchPlaceNetworks } from '../lib/place-networks';
 import { forgetTextInvite } from '../lib/text-invite';
 import { forgetWays } from '../lib/ways-read';
@@ -275,6 +276,8 @@ export default function RootLayout() {
       // What the camera took for this space while Erevos was locked comes in, and it takes for
       // this space from now on (lock/camera-drop.ts).
       cameraFollows(passwordLock);
+      // Speed dial with Erevos locked, should a restore have taken its copy away (lib/phone-sims.ts).
+      if (passwordLock && moduleOn('phone')) void PhoneSims.open(space, spaceKey).then((sims) => sims.keepLockedCopy()).catch(() => undefined);
       // A new Erevos is told at the top of the chats (lib/release-look.ts).
       watchReleases();
     },

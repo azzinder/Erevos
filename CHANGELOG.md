@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Speed dial with Erevos locked comes back after a restore**: a backup now keeps which space the locked copy of the
+  numbers is for, never the numbers, and that space writes the copy again when it opens behind the password; a key
+  with no number says where to turn it on (`app/lib/phone-open.ts`, `app/lib/phone-sims.ts`, `app/lock/backup.ts`).
 - **LoRa radios on a USB-C cable**: a Meshtastic radio now also links to the phone with a USB-C cable, as the
   Heltec T114 and RAK4631 do: nothing is paired, nothing about the link goes over the air, and the phone powers the
   radio. **Find my radio** shows radios on the cable beside those found by Bluetooth. Android asks whether Erevos may

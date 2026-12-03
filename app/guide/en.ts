@@ -2915,9 +2915,10 @@ that title, and tapping it opens the Phone's **Settings**.
   dial work with Erevos locked** (off at first) lets it work there too: a copy of the numbers, without their names, is
   then kept on the phone outside the space, so anyone holding the unlocked phone can call them. One space at a time.
   It can show that the space exists: someone shown another space of yours finds the keys calling numbers that are not
-  that space's. The copy is deleted when the Phone goes back behind the password, when a backup is restored, when the
-  lock is turned off, and when a second password is removed or set again while another space is open; turn it on again
-  then.
+  that space's. The copy is deleted when the Phone goes back behind the password, when the lock is turned off, and when
+  a second password is removed or set again while another space is open; turn it on again then. A backup keeps only
+  which space it is for, never the numbers: after a restore, that space writes the copy again when it opens. Holding a
+  key with no number shows where to turn it on.
 - **Call settings:** under **Phone** → **Settings**, **Call settings** opens Android's own screens for what your
   phone company keeps of each SIM's calls: **Forwarding, waiting and your number**, and **Voicemail number**; with
   two SIMs, tap the SIM first. Under **Ask your phone company**, each button dials the network's code (**Check**

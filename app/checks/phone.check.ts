@@ -151,6 +151,39 @@ test("speed dial with Erevos locked calls one space's numbers from a copy withou
   assert.deepEqual((await lockedSpeedDials())?.keys, [{ key: '5', number: '6922222222' }]);
   await (await PhoneSims.open(1, keyB)).setFeedsLocked(false);
   assert.equal(store.has('erevos.phone-speed'), false);
+  // With none kept, the space that lost its place never takes it back by opening (#105): only a
+  // restore keeps which space it was for.
+  assert.equal(store.has('erevos.phone-speed-feed'), false);
+  await (await PhoneSims.open(0, keyA)).keepLockedCopy();
+  assert.equal(store.has('erevos.phone-speed'), false);
+});
+
+test('a space that keeps the copy writes it again on opening only when a restore took it away (#105)', async () => {
+  files.clear();
+  store.clear();
+  await setPhoneOpensLocked(true);
+  const [keyA, keyB] = [randomBytes(32), randomBytes(32)];
+  const a = await PhoneSims.open(0, keyA);
+  await a.setSpeed('2', '6911111111', '');
+  await a.setFeedsLocked(true);
+  const b = await PhoneSims.open(1, keyB);
+  await b.setSpeed('5', '6922222222', '');
+  await b.setFeedsLocked(true);
+  // A restore takes the copy and keeps whose it was: B's, so A opening writes nothing, B does.
+  store.delete('erevos.phone-speed');
+  await (await PhoneSims.open(0, keyA)).keepLockedCopy();
+  assert.equal(await lockedSpeedDials(), null);
+  await (await PhoneSims.open(1, keyB)).keepLockedCopy();
+  assert.deepEqual((await lockedSpeedDials())?.keys, [{ key: '5', number: '6922222222' }]);
+  // Never over a copy there: B's stays when A opens.
+  await (await PhoneSims.open(0, keyA)).keepLockedCopy();
+  assert.deepEqual((await lockedSpeedDials())?.keys, [{ key: '5', number: '6922222222' }]);
+  // Behind the password the copy and whose it was both go, and nothing comes back.
+  await setPhoneOpensLocked(false);
+  assert.equal(store.has('erevos.phone-speed-feed'), false);
+  await setPhoneOpensLocked(true);
+  await (await PhoneSims.open(1, keyB)).keepLockedCopy();
+  assert.equal(await lockedSpeedDials(), null);
 });
 
 test('the copy of speed dial numbers is there only while the Phone opens without the password', async () => {

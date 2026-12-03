@@ -3146,8 +3146,10 @@ teléfono**; en un teléfono pequeño solo muestra ese título, y al tocarla se 
   ahí: una copia de los números, sin sus nombres, queda entonces en el móvil fuera del espacio, y quien tenga el móvil
   desbloqueado puede llamarlos. Un espacio a la vez. Puede mostrar que el espacio existe: quien vea otro espacio tuyo
   encuentra que las teclas llaman a números que no son de ese espacio. La copia se borra cuando el Teléfono vuelve
-  tras la contraseña, cuando se restaura una copia de seguridad, cuando se desactiva el bloqueo y cuando se quita o se
-  pone de nuevo una segunda contraseña con otro espacio abierto; actívala entonces otra vez.
+  tras la contraseña, cuando se desactiva el bloqueo y cuando se quita o se pone de nuevo una segunda contraseña con
+  otro espacio abierto; actívala entonces otra vez. Una copia de seguridad guarda solo de qué espacio es, nunca los
+  números: tras restaurarla, ese espacio vuelve a escribir la copia al abrirse. Mantener una tecla sin número muestra
+  dónde activarla.
 - **Ajustes de llamadas:** en **Teléfono** → **Ajustes**, **Ajustes de llamadas** abre las pantallas del propio
   Android para lo que tu compañía guarda de las llamadas de cada SIM: **Desvío, espera y tu número** y **Número del
   buzón de voz**; con dos SIM, toca primero la SIM. En **Preguntar a tu compañía**, cada botón marca el código de la

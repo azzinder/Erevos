@@ -3331,9 +3331,11 @@ auf einem kleinen Telefon zeigt sie nur diesen Titel, und ein Tippen darauf öff
   aus) sie auch dort funktionieren: Eine Kopie der Nummern, ohne Namen, liegt dann auf dem Handy außerhalb des
   Bereichs, und wer das entsperrte Handy hält, kann sie anrufen. Immer nur ein Bereich. Sie kann zeigen, dass es den
   Bereich gibt: Wer einen anderen Bereich von dir sieht, findet, dass die Tasten Nummern anrufen, die nicht zu jenem
-  Bereich gehören. Die Kopie wird gelöscht, wenn das Telefon wieder hinter das Passwort kommt, wenn ein Backup
-  wiederhergestellt wird, wenn die Sperre ausgeschaltet wird und wenn ein zweites Passwort entfernt oder neu
-  festgelegt wird, während ein anderer Bereich offen ist; schalte sie dann wieder ein.
+  Bereich gehören. Die Kopie wird gelöscht, wenn das Telefon wieder hinter das Passwort kommt, wenn die Sperre
+  ausgeschaltet wird und wenn ein zweites Passwort entfernt oder neu festgelegt wird, während ein anderer Bereich offen
+  ist; schalte sie dann wieder ein. Ein Backup hält nur fest, für welchen Bereich sie ist, nie die Nummern: Nach einer
+  Wiederherstellung schreibt dieser Bereich die Kopie neu, sobald er sich öffnet. Eine Taste ohne Nummer zeigt beim
+  Halten, wo man sie einschaltet.
 - **Anrufeinstellungen:** Unter **Telefon** → **Einstellungen** öffnen die **Anrufeinstellungen** die eigenen
   Bildschirme von Android für das, was dein Anbieter von den Anrufen jeder SIM verwaltet: **Umleitung, Anklopfen und
   deine Nummer** und **Mailbox-Nummer**; bei zwei SIMs tippe zuerst die SIM an. Unter **Deinen Anbieter fragen**
