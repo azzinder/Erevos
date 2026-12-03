@@ -29,8 +29,18 @@
 #   EREVOS_STATUS_DAYS        14 (days shown)
 #   EREVOS_STATUS_CERTS       names whose certificates are checked on :443
 #   EREVOS_STATUS_REACH       name=https-address pairs that should answer
-# The slow checks (certificates, other servers, updates) are kept for ten
-# minutes in /run/erevos-status.
+#   EREVOS_STATUS_ENV_FILE    /etc/erevos-relay.env (where the tokens file is)
+#   EREVOS_STATUS_STATE_DIR   /var/lib/private/erevos-relay (keys, journal)
+#   EREVOS_STATUS_BACKUP_SCRIPT /usr/local/sbin/erevos-backup (the borg
+#                             repository the keys are compared with)
+#   EREVOS_STATUS_WEB_DIR     /var/www/<web app>, if this machine serves one
+#   EREVOS_STATUS_POINTS      /var/lib/erevos-status/turn.points (a point of
+#                             the TURN counters every 2 minutes, 8 days)
+# The slow checks (certificates, other servers, updates, and the host part's
+# sign-in, keys, backups and errors) are kept for ten minutes in
+# /run/erevos-status. Once there, they are renewed in the background, so the
+# answer never waits for them. --json also gives "host", the machine as the
+# panel shows it (see README.md, "A panel on another machine").
 set -eu
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
@@ -46,11 +56,18 @@ days=${EREVOS_STATUS_DAYS:-14}
 case $days in '' | *[!0-9]*) days=14 ;; esac
 certs=${EREVOS_STATUS_CERTS:-erevos.lphl.nekten.eu erevosplus-web.lphl.nekten.eu erevosplus-call.lphl.nekten.eu relay.dojo-thessaloniki.gr}
 reach=${EREVOS_STATUS_REACH:-dojo=https://relay.dojo-thessaloniki.gr/ signin=https://auth2.nekten.eu/ web=https://erevos-web.lphl.nekten.eu/}
+env_file=${EREVOS_STATUS_ENV_FILE:-/etc/erevos-relay.env}
+state_dir=${EREVOS_STATUS_STATE_DIR:-/var/lib/private/erevos-relay}
+backup_script=${EREVOS_STATUS_BACKUP_SCRIPT:-/usr/local/sbin/erevos-backup}
+web_dir=${EREVOS_STATUS_WEB_DIR:-}
+points=${EREVOS_STATUS_POINTS:-/var/lib/erevos-status/turn.points}
+count_unit=${EREVOS_STATUS_TURN_COUNT_UNIT:-erevos-turn-count}
 cache=/run/erevos-status
 
 mode=text
 case ${1:-} in
     --json) mode=json ;;
+    --refresh) mode=refresh ;;
     '' | --text) ;;
     *) echo "usage: erevos-status [--json]" >&2; exit 2 ;;
 esac
@@ -211,13 +228,321 @@ slow() {
     security=$(apt-get -s -o Debug::NoLocking=1 upgrade 2>/dev/null | grep '^Inst ' | grep -ci security || true)
     printf '],"updates":%s,"security_updates":%s,"checked":%s' "${updates:-0}" "${security:-0}" "$now"
 }
+keep() { printf '%s' "$2" > "$cache/$1.new" 2>/dev/null && mv -f "$cache/$1.new" "$cache/$1"; }
+# The slow parts, renewed in the background once kept, so an answer never
+# waits for them; only the very first one waits for the old part.
 slow_part() {
     f=$cache/slow
-    if [ -r "$f" ] && [ $((now - $(stat -c %Y "$f"))) -lt 600 ]; then cat "$f"; return; fi
+    if [ -r "$f" ]; then
+        [ $((now - $(stat -c %Y "$f"))) -lt 600 ] || refresh_later
+        cat "$f"
+        return
+    fi
     s=$(slow)
-    if mkdir -p "$cache" 2>/dev/null && printf '%s' "$s" > "$f.new" 2>/dev/null; then mv -f "$f.new" "$f"; fi
+    mkdir -p "$cache" 2>/dev/null && keep slow "$s" || true
     printf '%s' "$s"
+    refresh_later
 }
+refresh_later() {
+    [ -n "${refreshing:-}" ] && return 0
+    refreshing=1
+    mkdir -p "$cache" 2>/dev/null || return 0
+    # One at a time; a lock left by one that died goes after 5 minutes.
+    l=$cache/refreshing
+    if [ -d "$l" ] && [ $((now - $(stat -c %Y "$l"))) -gt 300 ]; then rmdir "$l" 2>/dev/null || true; fi
+    mkdir "$l" 2>/dev/null || return 0
+    setsid "$0" --refresh </dev/null >/dev/null 2>&1 &
+}
+
+
+# ---- "host": the machine as the panel shows it --------------------------
+# Unknown values are null; a part that cannot be known is left out.
+
+# A string a panel may show as it is, or null.
+str() {
+    if [ -n "$1" ] && printf '%s' "$1" | grep -Eq '^[A-Za-z0-9 :./_+-]{1,120}$'; then printf '"%s"' "$1"; else printf null; fi
+}
+num() { case $1 in '' | *[!0-9]*) printf null ;; *) printf '%s' "$1" ;; esac; }
+# Escapes for JSON what awk prints as a string.
+esc_awk='function q(s) { gsub(/\\/, "\\\\", s); gsub(/"/, "\\\"", s); gsub(/[\001-\037]/, "", s); return "\"" s "\"" }'
+
+unit_part() {
+    systemctl show "$1" -p ActiveState -p SubState -p NRestarts -p ExecMainStartTimestamp 2>/dev/null |
+        awk -F= '
+            $1 == "ActiveState" { a = $2 } $1 == "SubState" { s = $2 }
+            $1 == "NRestarts" { r = $2 } $1 == "ExecMainStartTimestamp" { t = substr($0, length($1) + 2) }
+            END { printf "%s\n%s\n%s\n%s\n", a, s, r, t }' > "$tmp/unit"
+    { read -r a; read -r s; read -r r; read -r t; } < "$tmp/unit"
+    printf '"active":%s,"sub":%s,"restarts":%s,"since":%s' "$(str "$a")" "$(str "$s")" "$(str "$r")" "$(str "$t")"
+}
+# Whether a port is listened on (TCP or UDP), from ss read once.
+listens() {
+    [ -s "$tmp/ss" ] || { printf null; return; }
+    awk -v p=":$1" '{ l = $5; if (substr(l, length(l) - length(p) + 1) == p) f = 1 } END { printf (f ? "true" : "false") }' "$tmp/ss"
+}
+# Whether the firewall lets every one of these in: an accepting rule with
+# dport naming it, read once from the ruleset.
+allowed() {
+    [ -s "$tmp/rules" ] || { printf null; return; }
+    for want in "$@"; do
+        grep -E 'dport' "$tmp/rules" | grep -w accept | grep -Eq "(^|[ {,])$want([ },]|\$)" || { printf false; return; }
+    done
+    printf true
+}
+
+# The TURN counters, read on every call (never reset), and the time.
+traffic_part() {
+    tin=; tout=; state=missing
+    if command -v nft >/dev/null 2>&1 && nft list table inet "$table" >/dev/null 2>&1; then
+        state=unread
+        c() { nft list counter inet "$table" "$1" 2>/dev/null | awk '{ for (i = 1; i < NF; i++) if ($i == "bytes") print $(i + 1) }'; }
+        tin=$(c turn_in || true); tout=$(c turn_out || true)
+        case $tin$tout in *[!0-9]*) tin=; tout= ;; esac
+        [ -n "$tin" ] && [ -n "$tout" ] && state=running
+    elif ! command -v nft >/dev/null 2>&1; then
+        state=unread
+    fi
+    mono=$(awk '{ print $1 }' /proc/uptime)
+    at=$(date +%s)
+    # When they last started from 0: the day's line at 00:05, or the table
+    # put in, whichever came last.
+    t1=$(systemctl show "$count_unit.service" -p ExecMainStartTimestamp --value 2>/dev/null || true)
+    t2=$(systemctl show "$count_unit-table.service" -p ActiveEnterTimestamp --value 2>/dev/null || true)
+    s1=0; s2=0
+    [ -n "$t1" ] && s1=$(date -d "$t1" +%s 2>/dev/null || echo 0)
+    [ -n "$t2" ] && s2=$(date -d "$t2" +%s 2>/dev/null || echo 0)
+    since=null
+    if [ "$s1" -gt 0 ] && [ "$s1" -ge "$s2" ]; then since="{\"at\":\"$(date -d "@$s1" '+%F %H:%M')\",\"by\":\"timer\"}"
+    elif [ "$s2" -gt 0 ]; then since="{\"at\":\"$(date -d "@$s2" '+%F %H:%M')\",\"by\":\"table\"}"; fi
+    printf '"state":"%s","in_bytes":%s,"out_bytes":%s,"mono":%s,"at":%s,"since":%s' \
+        "$state" "$(num "$tin")" "$(num "$tout")" "${mono:-null}" "$at" "$since"
+    [ "$state" = running ] && add_point "$at" "$tin" "$tout"
+    printf ',"series":%s' "$(series)"
+    printf ',"log":%s' "$(turn_log_part)"
+}
+# A point "at in out" every 2 minutes or more, 8 days kept. Only root
+# writes it; two answers at once cannot both add one.
+add_point() {
+    d=$(dirname "$points")
+    [ -d "$d" ] || mkdir -p "$d" 2>/dev/null || return 0
+    mkdir "$points.lock" 2>/dev/null || {
+        [ $(($1 - $(stat -c %Y "$points.lock" 2>/dev/null || echo "$1"))) -gt 60 ] && rmdir "$points.lock" 2>/dev/null
+        return 0
+    }
+    last=$(tail -n 1 "$points" 2>/dev/null | awk '{ print $1 }')
+    case $last in '' | *[!0-9]*) last=0 ;; esac
+    if [ $(($1 - last)) -ge 115 ]; then
+        echo "$1 $2 $3" >> "$points" 2>/dev/null || true
+        first=$(head -n 1 "$points" | awk '{ print $1 }')
+        case $first in '' | *[!0-9]*) first=$1 ;; esac
+        # Cut to 8 days once a day's worth is past them.
+        if [ $(($1 - first)) -gt $((9 * 86400)) ]; then
+            awk -v from=$(($1 - 8 * 86400)) '$1 >= from' "$points" > "$points.new" && mv -f "$points.new" "$points"
+        fi
+    fi
+    rmdir "$points.lock" 2>/dev/null || true
+}
+# The intervals between points: [end, seconds, bytes in, bytes out]; a
+# counter that went down was set to 0, so its value after counts. Points
+# more than 600 seconds apart leave a gap.
+series() {
+    [ -r "$points" ] || { printf null; return; }
+    awk -v now="$(date +%s)" '
+        $1 !~ /^[0-9]+$/ || $2 !~ /^[0-9]+$/ || $3 !~ /^[0-9]+$/ { next }
+        {
+            n++; if (n == 1) first = $1
+            if (n > 1 && $1 > pa && $1 - pa <= 600) {
+                dt = $1 - pa
+                di = ($2 >= pi) ? $2 - pi : $2
+                do_ = ($3 >= po) ? $3 - po : $3
+                if ($1 > now - 86400) { h = h sep sprintf("[%d,%d,%.0f,%.0f]", $1, dt, di, do_); sep = "," }
+                if ($1 > now - 7 * 86400) {
+                    b = int(($1 - 1) / 1800) * 1800 + 1800
+                    if (!(b in bs)) order[++m] = b
+                    bs[b] += dt; bi[b] += di; bo[b] += do_
+                }
+            }
+            pa = $1; pi = $2; po = $3
+        }
+        END {
+            printf "{\"at\":%d,\"h24\":[%s],\"d7\":[", now, h
+            for (i = 1; i <= m; i++) { b = order[i]; printf "%s[%d,%d,%.0f,%.0f]", (i > 1 ? "," : ""), b, bs[b], bi[b], bo[b] }
+            printf "],\"points\":%d,\"first\":%s}", n, (n ? first : "null")
+        }' "$points"
+}
+# The last 31 days of the TURN log, newest first.
+turn_log_part() {
+    [ -e "$turn_log" ] || { printf '{"exists":false,"days":[]}'; return; }
+    printf '{"exists":true,"days":['
+    tail -n 31 "$turn_log" 2>/dev/null | awk "$esc_awk"'
+        $1 ~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/ {
+            day = $1; inn = "null"; out = "null"; rest = $0; sub(/^[^ ]+ ?/, "", rest)
+            if (match(rest, /^μέσα [0-9.]+ GB, έξω [0-9.]+ GB ?/)) {
+                split(rest, w, " "); inn = q(w[2]); out = q(w[5])
+                rest = substr(rest, RLENGTH + 1)
+            }
+            note = (rest == "") ? "null" : q(rest)
+            line[++n] = sprintf("{\"day\":\"%s\",\"in\":%s,\"out\":%s,\"note\":%s}", day, inn, out, note)
+        }
+        END { for (i = n; i >= 1; i--) printf "%s%s", line[i], (i > 1 ? "," : "") }'
+    printf ']}'
+}
+
+# The relay's file of tokens, from its settings.
+tokens_path() { sed -n 's/^EREVOS_RELAY_TOKENS=//p' "$env_file" 2>/dev/null | tail -n 1 | sed -e "s/^[\"']//" -e "s/[\"']\$//"; }
+# The phones: counts, and up to 300 lines as names and notes. Never a
+# whole hash, never a token.
+phones_part() {
+    f=$(tokens_path)
+    [ -n "$f" ] && [ -r "$f" ] || return 0
+    inv=$(printf '%s' "$numbers" | sed -n 's/.*"invited":{[^}]*"count":\([0-9]*\).*/\1/p')
+    sig=$(printf '%s' "$numbers" | sed -n 's/.*"signed_in":\([0-9]*\).*/\1/p')
+    awk -v inv="$(num "$inv")" -v sig="$(num "$sig")" "$esc_awk"'
+        /^[ \t]*(#|$)/ { next }
+        $1 !~ /^[0-9a-f]+$/ || length($1) != 64 { bad++; next }
+        {
+            total++
+            line = $0; note = ""; i = index(line, " # ")
+            if (i) { note = substr(line, i + 3); line = substr(line, 1, i - 1) }
+            name = line; sub(/^[0-9a-f]+ */, "", name)
+            kind = "other"; by = "null"; since = "null"
+            if (note ~ /^invited by /) { kind = "invited"; b = note; sub(/^invited by /, "", b); sub(/ on .*/, "", b); by = q(b); invited++ }
+            else if (note ~ /^signed in with /) kind = "lphl"
+            else if (note ~ /^came with the relay.s token/) kind = "shared"
+            if (match(note, / on [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/)) since = "\"" substr(note, RSTART + 4, 10) "\""
+            if (total <= 300) items = items (total > 1 ? "," : "") sprintf("{\"id\":\"%s\",\"name\":%s,\"kind\":\"%s\",\"since\":%s,\"by\":%s}", substr($1, 1, 12), (name == "" ? "null" : q(name)), kind, since, by)
+        }
+        END {
+            printf "\"phones\":{\"tokens\":%d,\"invites\":%s,\"signins\":%s,\"list\":{\"total\":%d,\"unreadable\":%d,\"by_invite\":%d,\"items\":[%s]}}", total, inv, sig, total, bad, invited, items
+        }' "$f"
+}
+
+journal_part() {
+    j=$state_dir/queues.journal
+    [ -e "$j" ] || return 0
+    magic=$(head -c 8 "$j" 2>/dev/null | tr -cd 'A-Z0-9')
+    printf '"journal":{"format":%s,"bytes":%s}' "$(str "$magic")" "$(num "$(stat -c %s "$j" 2>/dev/null)")"
+}
+
+web_part() {
+    w=$web_dir
+    if [ -z "$w" ]; then
+        for c in /var/www/*/current; do [ -r "$c/release.json" ] && { w=${c%/current}; break; }; done
+    fi
+    [ -n "$w" ] && [ -e "$w/current" ] || return 0
+    # The release's number and name, at the top of its release.json.
+    top=$(head -c 2048 "$w/current/release.json" 2>/dev/null | sed -n '1,/"files"/p')
+    rel=$(printf '%s\n' "$top" | sed -n 's/^ *"version": *\([0-9]*\),*$/\1/p' | head -n 1)
+    [ -n "$rel" ] || rel=$(basename "$(readlink "$w/current" 2>/dev/null)")
+    label=$(printf '%s\n' "$top" | sed -n 's/^ *"label": *"\([^"]*\)",*$/\1/p' | head -n 1)
+    printf '"web":{"release":%s,"label":%s}' "$(str "$rel")" "$(str "$label")"
+}
+
+# The slow part of "host", kept ten minutes: certificates, sign-in, keys
+# against the newest backup, backups, errors.
+cert_end() {
+    end=
+    [ -n "$1" ] || { printf null; return; }
+    if [ -r "/etc/letsencrypt/live/$1/cert.pem" ]; then
+        end=$(openssl x509 -noout -enddate -in "/etc/letsencrypt/live/$1/cert.pem" 2>/dev/null || true)
+    fi
+    if [ -z "$end" ]; then
+        end=$(echo | timeout 8 openssl s_client -servername "$1" -connect "$1:443" 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null || true)
+    fi
+    str "${end#notAfter=}"
+}
+host_slow() {
+    relay_name=; for n in $certs; do relay_name=$n; break; done
+    web_name=; for pair in $reach; do case $pair in web=*) web_name=${pair#web=}; web_name=${web_name#https://}; web_name=${web_name%%/*} ;; esac; done
+    printf '"cert":{"relay":%s,"web":%s}' "$(cert_end "$relay_name")" "$(cert_end "$web_name")"
+
+    # One sign-in start on the relay itself: never more than this, every
+    # ten minutes, since the relay counts them.
+    zeros=0000000000000000000000000000000000000000000000000000000000000000
+    out=$(curl -s -o /dev/null --max-time 5 -w '%{http_code} %{redirect_url}' "http://127.0.0.1:7879/signin/start?claim=$zeros" 2>/dev/null || true)
+    code=${out%% *}; to=${out#* }
+    case $code in [1-5][0-9][0-9]) ;; *) code=null ;; esac
+    lphl=false; case $to in https://auth2.nekten.eu/*) lphl=true ;; esac
+    [ "$code" = null ] && lphl=null
+    printf ',"signin":{"http":%s,"to_lphl":%s}' "$code" "$lphl"
+
+    # The backups and the keys, from the repository the backup script uses.
+    newest=
+    if [ -r "$backup_script" ] && command -v borg >/dev/null 2>&1; then
+        eval "$(grep -E '^export BORG_(REPO|RSH|PASSCOMMAND)=' "$backup_script")"
+        timeout 20 borg list --short 2>/dev/null | grep -E '^[A-Za-z0-9._:-]+$' | tail -n 400 > "$tmp/backups" || true
+        if [ -s "$tmp/backups" ]; then
+            newest=$(tail -n 1 "$tmp/backups")
+            printf ',"backups":{"count":%s,"items":[' "$(wc -l < "$tmp/backups")"
+            tail -n 30 "$tmp/backups" | awk '{ l[++n] = $0 } END {
+                for (i = n; i >= 1; i--) {
+                    at = "null"; if (match(l[i], /[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]/)) at = "\"" substr(l[i], RSTART, RLENGTH) "\""
+                    printf "%s{\"name\":\"%s\",\"at\":%s}", (i < n ? "," : ""), l[i], at
+                }
+            }'
+            printf ']}'
+        fi
+    fi
+    printf ',"keys":{"relay":"%s","push":"%s"}' "$(key_vs relay.key "$newest")" "$(key_vs push.key "$newest")"
+
+    # The relay's own errors over the last day: the lines it writes when it
+    # cannot do something.
+    if command -v journalctl >/dev/null 2>&1; then
+        journalctl -u "$relay_unit" --since "-24h" -o short-unix --no-pager 2>/dev/null |
+            grep -E 'erevos-relay: (cannot |nothing written)|panicked' > "$tmp/errors" || true
+        last=$(tail -n 1 "$tmp/errors" | awk '{ split($1, s, "."); print s[1] }')
+        lt=null; case $last in '' | *[!0-9]*) ;; *) lt="\"$(date -d "@$last" '+%F %H:%M')\"" ;; esac
+        printf ',"errors":{"count":%s,"last":%s}' "$(wc -l < "$tmp/errors")" "$lt"
+    fi
+}
+# A key here against its copy in the newest backup: same, different,
+# missing (not here) or no_backup. Only checksums are compared.
+key_vs() {
+    k=$state_dir/$1
+    [ -e "$k" ] || { echo missing; return; }
+    [ -n "$2" ] || { echo no_backup; return; }
+    there=$(timeout 20 borg extract --stdout "::$2" "${state_dir#/}/$1" 2>/dev/null | sha256sum | cut -c1-64)
+    here=$(sha256sum < "$k" | cut -c1-64)
+    empty=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    if [ "$there" = "$empty" ] || [ -z "$there" ]; then echo no_backup
+    elif [ "$there" = "$here" ]; then echo same
+    else echo different; fi
+}
+host_slow_part() {
+    f=$cache/host
+    [ -r "$f" ] && [ $((now - $(stat -c %Y "$f"))) -lt 600 ] || refresh_later
+    [ -r "$f" ] && cat "$f"
+    return 0
+}
+
+host() {
+    tmp=$(mktemp -d)
+    ss -lntuH 2>/dev/null > "$tmp/ss" || true
+    nft list ruleset 2>/dev/null > "$tmp/rules" || true
+    printf '"host":{'
+    printf '"relay":{%s,"version":%s,"listens":{"7878":%s,"7879":%s}}' \
+        "$(unit_part "$relay_unit")" \
+        "$(str "$(printf '%s' "$numbers" | sed -n 's/.*"version":"\([^"]*\)".*/\1/p')")" \
+        "$(listens 7878)" "$(listens 7879)"
+    printf ',"turn":{%s,"listens":%s,"rules":%s}' "$(unit_part "$turn_unit")" "$(listens 3480)" "$(allowed 3480 50000-50999)"
+    printf ',"traffic":{%s}' "$(traffic_part)"
+    p=$(web_part); [ -n "$p" ] && printf ',%s' "$p"
+    printf ',"xmpp":{"listens":%s,"rules":%s}' "$(listens 5269)" "$(allowed 5269)"
+    p=$(phones_part); [ -n "$p" ] && printf ',%s' "$p"
+    p=$(journal_part); [ -n "$p" ] && printf ',%s' "$p"
+    p=$(host_slow_part); [ -n "$p" ] && printf ',%s' "$p"
+    printf '}'
+    rm -rf "$tmp"
+}
+
+if [ "$mode" = refresh ]; then
+    trap 'rmdir "$cache/refreshing" 2>/dev/null || true' EXIT
+    keep slow "$(slow)"
+    tmp=$(mktemp -d)
+    keep host "$(host_slow)"
+    rm -rf "$tmp"
+    exit 0
+fi
 
 if [ "$mode" = json ]; then
     name=${EREVOS_STATUS_NAME:-$(hostname -s)}
@@ -232,7 +557,7 @@ if [ "$mode" = json ]; then
     printf '"machine":{"disk_used_pct":%s,"disk_free_gb":%s,"mem_used_pct":%s,"load":%s,"booted":%s,"reboot_needed":%s,"fail2ban_banned":%s},' \
         "${disk_pct:-0}" "${disk_free:-0}" "${mem_pct:-0}" "${load:-0}" "$booted" "$reboot" "$banned"
     printf '"backup":{"at":%s,"ok":%s},' "$backup_at" "$backup_ok"
-    printf '%s}\n' "$(slow_part)"
+    printf '%s,%s}\n' "$(slow_part)" "$(host)"
     exit 0
 fi
 

@@ -951,6 +951,35 @@ relay then does not run. Where the units, the env file and the backup
 script are on each machine goes in `/etc/erevos-panel.conf`, `NAME=value`
 lines.
 
+The JSON also has `"host"`, the machine as the panel shows it, in the same
+form for every server; a value that cannot be known is `null`, and a part
+that cannot be known is left out:
+
+- `relay`, `turn`: the units as `systemctl show` gives them (`active`,
+  `sub`, `restarts`, `since`), the relay's version, whether 7878 and 7879,
+  and 3480 for TURN, are listened on, and whether the firewall lets in 3480
+  and 50000-50999 (`rules`). `xmpp`: the same for 5269.
+- `traffic`: the TURN counters as read now (never set to zero), with the
+  time and the seconds since boot (`mono`) to make a rate of two readings,
+  when they last started from 0 (`timer` at 00:05, or `table` put in), the
+  last 24 hours as 2-minute intervals (`h24`, `[end, seconds, in, out]`) and
+  7 days in half hours (`d7`), and the last 31 lines of the day log. Each
+  answer adds a point to `/var/lib/erevos-status/turn.points` when 2 minutes
+  have passed since the last, and 8 days are kept; points more than 10
+  minutes apart leave a gap.
+- `web`: the release the web app serves, if this machine serves one.
+- `phones`: the counts, and up to 300 lines of the tokens file as the first
+  12 hex digits of the hash, the name and where it came from (`lphl`,
+  `shared`, `invited`, `other`). Never a whole hash, never a token.
+- `journal`: its first 8 bytes and its size.
+- `cert`, `signin`, `keys`, `backups`, `errors`: renewed every 10 minutes
+  in the background. The sign-in is one start on the relay itself; the keys
+  are compared with their copies in the newest backup by checksum only
+  (`same`, `different`, `missing`, `no_backup`).
+
+So the answer comes in well under 2 seconds, and the panel may ask every
+15 seconds.
+
 ## Lending places
 
 A relay can lend places to phones that have no relay of their own. Off unless

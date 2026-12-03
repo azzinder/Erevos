@@ -106,6 +106,9 @@ and 0.1.15 never came out.
   it, the server's tasks: restart, settings (never the secrets) that go back by themselves if the server does not
   start, phones and invites, coupons, certificates, backup and restore, and the switch to the next version and back
   (`deploy/relay/README.md`, **A panel on another machine**).
+- **The Panel sees each whole server**: `erevos-panel status` also gives the machine as the Panel shows it, the same
+  for every server: the call traffic live and over 24 hours and 7 days, the firewall, the keys against the newest
+  backup, the backups, the errors and the phones' lines without their hashes (`deploy/relay/erevos-status`).
 
 ## 3.2.0-rc.8 (2026-12-02)
 

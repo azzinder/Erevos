@@ -7,7 +7,7 @@
 # command (see README.md, "A panel on another machine"). It reads what the
 # key asked for from SSH_ORIGINAL_COMMAND and does only this:
 #
-#   status                          erevos-status --json
+#   status                          erevos-status --json, with "host"
 #   restart relay|turn              restart, and say whether it runs again
 #   settings                        the relay's settings, secrets hidden
 #   settings set NAME=value ...     change them (secrets and key files
@@ -108,6 +108,8 @@ status)
         EREVOS_STATUS_WEB_UNIT=$WEB_UNIT EREVOS_STATUS_BACKUP_UNIT=$BACKUP_UNIT \
         EREVOS_STATUS_FILE=$STATUS_FILE EREVOS_STATUS_CERTS=${CERTS:-$NAME} \
         EREVOS_STATUS_REACH=$REACH EREVOS_STATUS_NAME=$NAME \
+        EREVOS_STATUS_ENV_FILE=$ENV_FILE EREVOS_STATUS_STATE_DIR=$STATE_DIR \
+        EREVOS_STATUS_BACKUP_SCRIPT=$BACKUP_SCRIPT \
         exec "$status_cmd" --json
     ;;
 restart)
