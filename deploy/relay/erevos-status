@@ -32,7 +32,9 @@
 #   EREVOS_STATUS_ENV_FILE    /etc/erevos-relay.env (where the tokens file is)
 #   EREVOS_STATUS_STATE_DIR   /var/lib/private/erevos-relay (keys, journal)
 #   EREVOS_STATUS_BACKUP_SCRIPT /usr/local/sbin/erevos-backup (the borg
-#                             repository the keys are compared with)
+#                             repository the keys are compared with, read at
+#                             most once an hour, never during a backup, and
+#                             without its lock)
 #   EREVOS_STATUS_WEB_DIR     /var/www/<web app>, if this machine serves one
 #   EREVOS_STATUS_POINTS      /var/lib/erevos-status/turn.points (a point of
 #                             the TURN counters every 2 minutes, 8 days)
@@ -284,6 +286,9 @@ listens() {
 # dport naming it, read once from the ruleset.
 allowed() {
     [ -s "$tmp/rules" ] || { printf null; return; }
+    # No accepting dport rule at all: a firewall this cannot read (ufw,
+    # iptables, named ports), so unknown rather than closed.
+    grep -E 'dport' "$tmp/rules" | grep -qw accept || { printf null; return; }
     for want in "$@"; do
         grep -E 'dport' "$tmp/rules" | grep -w accept | grep -Eq "(^|[ {,])$want([ },]|\$)" || { printf false; return; }
     done
@@ -466,24 +471,8 @@ host_slow() {
     [ "$code" = null ] && lphl=null
     printf ',"signin":{"http":%s,"to_lphl":%s}' "$code" "$lphl"
 
-    # The backups and the keys, from the repository the backup script uses.
-    newest=
-    if [ -r "$backup_script" ] && command -v borg >/dev/null 2>&1; then
-        eval "$(grep -E '^export BORG_(REPO|RSH|PASSCOMMAND)=' "$backup_script")"
-        timeout 20 borg list --short 2>/dev/null | grep -E '^[A-Za-z0-9._:-]+$' | tail -n 400 > "$tmp/backups" || true
-        if [ -s "$tmp/backups" ]; then
-            newest=$(tail -n 1 "$tmp/backups")
-            printf ',"backups":{"count":%s,"items":[' "$(wc -l < "$tmp/backups")"
-            tail -n 30 "$tmp/backups" | awk '{ l[++n] = $0 } END {
-                for (i = n; i >= 1; i--) {
-                    at = "null"; if (match(l[i], /[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]/)) at = "\"" substr(l[i], RSTART, RLENGTH) "\""
-                    printf "%s{\"name\":\"%s\",\"at\":%s}", (i < n ? "," : ""), l[i], at
-                }
-            }'
-            printf ']}'
-        fi
-    fi
-    printf ',"keys":{"relay":"%s","push":"%s"}' "$(key_vs relay.key "$newest")" "$(key_vs push.key "$newest")"
+    # The backups and the keys: from their own cache (borg_part).
+    p=$(borg_part); [ -n "$p" ] && printf ',%s' "$p"
 
     # The relay's own errors over the last day: the lines it writes when it
     # cannot do something.
@@ -495,18 +484,50 @@ host_slow() {
         printf ',"errors":{"count":%s,"last":%s}' "$(wc -l < "$tmp/errors")" "$lt"
     fi
 }
-# A key here against its copy in the newest backup: same, different,
-# missing (not here) or no_backup. Only checksums are compared.
+# The backups and the keys against the newest backup, from the repository
+# the backup script uses. Read at most once an hour, never while a backup
+# runs (the last answer is kept then), and without taking the repository's
+# lock, so a backup starting meanwhile is never kept from it.
+borg_part() {
+    f=$cache/host-borg
+    if [ -r "$f" ]; then
+        young=$(( now - $(stat -c %Y "$f") < 3600 ))
+        if [ "$young" = 1 ] || systemctl is-active -q "$backup_unit.service" 2>/dev/null; then cat "$f"; return 0; fi
+    fi
+    [ -r "$backup_script" ] && command -v borg >/dev/null 2>&1 || return 0
+    s=$(borg_read) || { [ -r "$f" ] && cat "$f"; return 0; }
+    keep host-borg "$s" || true
+    printf '%s' "$s"
+}
+borg_read() {
+    eval "$(grep -E '^export BORG_(REPO|RSH|PASSCOMMAND)=' "$backup_script")"
+    timeout 60 borg --bypass-lock list --short > "$tmp/backups.all" 2>/dev/null || return 1
+    grep -E '^[A-Za-z0-9._:-]+$' "$tmp/backups.all" | tail -n 400 > "$tmp/backups" || true
+    newest=$(tail -n 1 "$tmp/backups")
+    printf '"backups":{"count":%s,"items":[' "$(wc -l < "$tmp/backups")"
+    tail -n 30 "$tmp/backups" | awk '{ l[++n] = $0 } END {
+        for (i = n; i >= 1; i--) {
+            at = "null"; if (match(l[i], /[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]/)) at = "\"" substr(l[i], RSTART, RLENGTH) "\""
+            printf "%s{\"name\":\"%s\",\"at\":%s}", (i < n ? "," : ""), l[i], at
+        }
+    }'
+    printf ']},"keys":{"relay":%s,"push":%s}' "$(key_vs relay.key "$newest")" "$(key_vs push.key "$newest")"
+}
+# A key here against its copy in the newest backup: "same", "different",
+# "missing" (not here) or "no_backup" (none there); null when the backup
+# could not be read. Only checksums are compared.
 key_vs() {
     k=$state_dir/$1
-    [ -e "$k" ] || { echo missing; return; }
-    [ -n "$2" ] || { echo no_backup; return; }
-    there=$(timeout 20 borg extract --stdout "::$2" "${state_dir#/}/$1" 2>/dev/null | sha256sum | cut -c1-64)
+    [ -e "$k" ] || { printf '"missing"'; return; }
+    [ -n "$2" ] || { printf '"no_backup"'; return; }
+    rel=${state_dir#/}/$1
+    # Whether the newest backup holds it at all, then the copy itself.
+    timeout 60 borg --bypass-lock list --short "::$2" "$rel" > "$tmp/has" 2>/dev/null || { printf null; return; }
+    grep -qx "$rel" "$tmp/has" || { printf '"no_backup"'; return; }
+    timeout 60 borg --bypass-lock extract --stdout "::$2" "$rel" > "$tmp/key" 2>/dev/null || { rm -f "$tmp/key"; printf null; return; }
+    there=$(sha256sum < "$tmp/key" | cut -c1-64); rm -f "$tmp/key"
     here=$(sha256sum < "$k" | cut -c1-64)
-    empty=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-    if [ "$there" = "$empty" ] || [ -z "$there" ]; then echo no_backup
-    elif [ "$there" = "$here" ]; then echo same
-    else echo different; fi
+    if [ "$there" = "$here" ]; then printf '"same"'; else printf '"different"'; fi
 }
 host_slow_part() {
     f=$cache/host

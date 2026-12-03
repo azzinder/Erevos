@@ -972,10 +972,15 @@ that cannot be known is left out:
   12 hex digits of the hash, the name and where it came from (`lphl`,
   `shared`, `invited`, `other`). Never a whole hash, never a token.
 - `journal`: its first 8 bytes and its size.
-- `cert`, `signin`, `keys`, `backups`, `errors`: renewed every 10 minutes
-  in the background. The sign-in is one start on the relay itself; the keys
-  are compared with their copies in the newest backup by checksum only
-  (`same`, `different`, `missing`, `no_backup`).
+- `cert`, `signin`, `errors`: renewed every 10 minutes in the background.
+  The sign-in is one start on the relay itself.
+- `backups`, `keys`: read from the backup's repository at most once an
+  hour, never while a backup runs, and without its lock, so a backup is
+  never kept from starting. The keys are compared with their copies in the
+  newest backup by checksum only (`same`, `different`, `missing`,
+  `no_backup`, or `null` when the repository could not be read).
+- `rules` is `null` when the firewall has no rule this can read (ufw or
+  iptables, say): check it on each server before trusting `false`.
 
 So the answer comes in well under 2 seconds, and the panel may ask every
 15 seconds.
