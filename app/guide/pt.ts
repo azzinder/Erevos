@@ -2952,6 +2952,12 @@ mais funciona**.
   são SMS de dados ocultos para o Erevos, que nenhum app de SMS mostra, e nada deles fica nos SMS do celular.
 - **Por onde foi:** toque e segure a mensagem: o menu dela diz **Foi por SMS** ou **Veio por SMS**. **✓✓** chega assim
   que o servidor ou o Nostr estiverem acessíveis de novo: nenhum SMS volta sozinho.
+- **Seu número para seus contatos do Erevos:** em **Configurações** → **Telefone e SMS** → **SMS** → **SMS quando nada
+  mais funciona**, digite seu número e toque em **Dar meu número aos meus contatos do Erevos**. Só com esse seu sim, o
+  Erevos dá seu número, criptografado, a cada um dos seus contatos do Erevos, e diz se o Erevos é o seu app de SMS; os
+  celulares deles o vinculam a você sozinhos, a menos que tenham vinculado outro número para você. Nunca para uma
+  solicitação de mensagem, nem a partir de conversas ocultas. **Parar de dar meu número** pede que o esqueçam. Cada um
+  deles dá o seu só com o próprio sim.
 
 **Por quê:** o SMS chega a um celular sem internet nenhuma, onde houver rede móvel. Mas custa dinheiro e conta à
 operadora quem fala com quem, o que o Erevos de outro modo esconde; por isso o SMS é o último caminho, e só quando você

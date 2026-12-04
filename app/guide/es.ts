@@ -2974,6 +2974,11 @@ para todos los contactos**), o para uno en los **Detalles** de su chat → **SMS
   de datos ocultos para Erevos, que ninguna app de SMS muestra, y nada de ellos queda en los SMS del teléfono.
 - **Por dónde fue:** mantén pulsado el mensaje: su menú dice **Enviado por SMS** o **Llegó por SMS**. **✓✓** llega en
   cuanto se puede llegar de nuevo al servidor o a Nostr: ningún SMS vuelve por sí solo.
+- **Tu número para tus contactos de Erevos:** en **Ajustes** → **Teléfono y SMS** → **SMS** → **SMS cuando nada más
+  funciona**, escribe tu número y toca **Dar mi número a mis contactos de Erevos**. Solo con ese sí tuyo, Erevos da tu
+  número, cifrado, a cada uno de tus contactos de Erevos, y dice si Erevos es tu app de SMS; sus móviles lo vinculan
+  contigo por sí solos, salvo que hayan vinculado otro número para ti. Nunca a una solicitud de mensajes, ni desde
+  chats ocultos. **Dejar de dar mi número** les dice que lo olviden. Cada uno da el suyo solo con su propio sí.
 
 **Por qué:** los SMS llegan a un teléfono sin nada de internet, donde haya red móvil. Pero cuestan dinero y le dicen a
 la compañía telefónica quién habla con quién, lo que Erevos si no oculta; por eso el SMS es el último camino, y solo

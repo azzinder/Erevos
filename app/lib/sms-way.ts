@@ -18,7 +18,7 @@
 
 import { t } from './i18n';
 import { nearby, SMS_LINK, type SmsWay } from './nearby';
-import { openNearby } from './receiver';
+import { onAppShown, openNearby } from './receiver';
 import { gatherSmsPieces, PIECE, smsPiecesOf } from './sms-packets';
 import { spaceSmsLink } from './sms-relay';
 import { spaceChatsNow } from './space-chats';
@@ -157,9 +157,19 @@ export function startSmsWay(): () => void {
   const subscription = onSmsEvent('onSmsPacket', take);
   // What came while Erevos was closed, or another space was open.
   take();
+  // Whether Erevos is the SMS app here, told with the number the space gives its contacts, if it
+  // gives one (lib/e2e.ts myPhone): as it opens, and each time Erevos comes back, as Android's
+  // Default apps may have changed it meanwhile.
+  const tellApp = () => {
+    const app = smsStatus()?.isDefault;
+    if (app !== undefined) void spaceChatsNow()?.e2e.smsAppIs(app).catch(() => undefined);
+  };
+  tellApp();
+  const back = onAppShown((shown) => shown && tellApp());
   return () => {
     active = false;
     if (nearby.smsWay === way) nearby.smsWay = null;
     subscription?.remove();
+    back();
   };
 }

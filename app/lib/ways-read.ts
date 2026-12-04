@@ -74,7 +74,9 @@ export async function readWays(): Promise<{ input: WaysInput; waiting: number }>
     const meant = contacts.filter((contact) => link.smsWayOn(contact.identity));
     const on = meant.filter((contact) => !!phones.get(contact.identity));
     const noNumber = meant.filter((contact) => !phones.get(contact.identity));
-    input.sms = { app, on: names(on), noNumber: names(noNumber) };
+    // Those who told this chat, with their number, that Erevos is not their SMS app (lib/e2e.ts `pn`).
+    const notApp = on.filter((contact) => contact.smsApp === false);
+    input.sms = { app, on: names(on.filter((contact) => contact.smsApp !== false)), noNumber: names(noNumber), notApp: names(notApp) };
   }
   if (canTor()) input.tor = { way: data.tor, ready: data.tor === 'off' ? false : !!(await torStatus().catch(() => null))?.ready };
   // Those sent for later wait for their time, not for a way.

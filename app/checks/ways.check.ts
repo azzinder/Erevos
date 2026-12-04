@@ -102,11 +102,11 @@ test('the phones nearby name the contacts near now, and SMS those it is ready fo
   assert.equal(smsOf({ app: true, on: ['Anna', 'Ben'], noNumber: [] }).who, 'Ready for Anna and Ben. Their phones need Erevos as their SMS app too.');
   assert.equal(smsOf({ app: true, on: ['Anna', 'Ben'], noNumber: [] }).figure, '2 contacts');
   const missing = smsOf({ app: true, on: ['Anna'], noNumber: ['Chris'] });
-  assert.equal(missing.who, 'Ready for Anna. Their phone needs Erevos as its SMS app too. No number linked for Chris, so SMS does not reach them. Link one from an SMS conversation with their number.');
+  assert.equal(missing.who, 'Ready for Anna. Their phone needs Erevos as its SMS app too. No number linked for Chris, so SMS does not reach them. Link one from an SMS conversation with their number, or ask them to give it, under Settings → SMS when nothing else works.');
   assert.equal(missing.look, 'up');
   // On, but for no one with a number: off, and it says why.
   const none = smsOf({ app: true, on: [], noNumber: ['Chris'] });
-  assert.deepEqual([none.look, none.line, none.who], ['off', 'No number linked for Chris, so SMS does not reach them. Link one from an SMS conversation with their number.', '']);
+  assert.deepEqual([none.look, none.line, none.who], ['off', 'No number linked for Chris, so SMS does not reach them. Link one from an SMS conversation with their number, or ask them to give it, under Settings → SMS when nothing else works.', '']);
   // Not the SMS app: no names, as nothing goes.
   assert.equal(smsOf({ app: false, on: ['Anna'], noNumber: ['Chris'] }).who, '');
   // The other ways name no one.

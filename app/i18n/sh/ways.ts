@@ -64,6 +64,7 @@ export const waysText: Record<string, string> = {
   "Near now: {names}.": "Sada u blizini: {names}.",
   "Ready for {names}. Their phone needs Erevos as its SMS app too.": "Spremno za {names}. I telefon tog kontakta treba Erevos kao SMS aplikaciju.",
   "Ready for {names}. Their phones need Erevos as their SMS app too.": "Spremno za {names}. I njihovi telefoni trebaju Erevos kao SMS aplikaciju. | Spremno za {names}. I njihovi telefoni trebaju Erevos kao SMS aplikaciju. | Spremno za {names}. I njihovi telefoni trebaju Erevos kao SMS aplikaciju.",
-  "No number linked for {names}, so SMS does not reach them. Link one from an SMS conversation with their number.": "Nijedan broj nije povezan za {names}, pa SMS ne stiže do njih. Povežite ga iz SMS razgovora s tim brojem.",
+  "No number linked for {names}, so SMS does not reach them. Link one from an SMS conversation with their number, or ask them to give it, under Settings → SMS when nothing else works.": "Nijedan broj nije povezan za {names}, pa SMS ne stiže do njih. Povežite ga iz SMS razgovora s tim brojem, ili ih zamolite da ga daju, pod «Postavke» → «SMS kad ništa drugo ne radi».",
+  "Erevos is not the SMS app on the phone of {names}, so SMS does not reach them yet.": "Na telefonu za {names} Erevos nije SMS aplikacija, pa SMS još ne stiže do njih.",
   "{names} and {n} more": "{names} i još {n}",
 };

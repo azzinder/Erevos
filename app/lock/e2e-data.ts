@@ -241,7 +241,29 @@ export type Contact = {
   /** The name this chat last told them it goes by (E2EData.myName), '' for none. Missing until it
    *  told them anything: then it says one only once it has one. */
   nameSaid?: string;
+  /** The phone number and SMS app this chat last told them (E2EData.myPhone, `phoneKey`), '' for
+   *  none. Missing until it told them anything. */
+  phoneSaid?: string;
+  /** The phone number they gave this chat, and whether Erevos is their SMS app (`pn`, lib/e2e.ts):
+   *  their number is linked to them with it, unless this chat linked another. Missing while they
+   *  gave none, or took it back. */
+  phoneHeard?: PhoneSaid;
 };
+
+/** A phone number an owner lets their Erevos contacts have (`n`, '' for none), and whether Erevos is
+ *  that phone's SMS app (`s`), so that SMS when nothing else works reaches them (lib/sms-way.ts). */
+export type PhoneSaid = { n: string; s: boolean };
+
+/** A number as one is linked to a contact (lib/e2e.ts linkPhone). */
+export const isPhoneNumber = (v: unknown): v is string => typeof v === 'string' && /^\+?\d{3,20}$/.test(v);
+
+/** A phone number said as it is kept, or null. */
+export function checkedPhoneSaid(v: unknown): PhoneSaid | null {
+  if (!v || typeof v !== 'object') return null;
+  const { n, s } = v as { n?: unknown; s?: unknown };
+  if (n !== '' && !isPhoneNumber(n)) return null;
+  return { n: n as string, s: n !== '' && (s === true || s === 1) };
+}
 
 /**
  * A contact's own queue on this chat's relay (Contact.mine): its recipient and sender ids (hex),
@@ -672,6 +694,11 @@ export type E2EData = {
    *  hidden place has its own, none at first, so a name never ties one of them to another. Missing
    *  while it has none. */
   myName?: string;
+  /** The phone number its owner lets this chat's contacts have, with whether Erevos is the SMS app
+   *  here (Settings, SMS when nothing else works): told, encrypted, to each contact it accepted
+   *  (`pn`, lib/e2e.ts). Only a space's own chats keep one, never a hidden place's. Missing while the
+   *  owner gives none: off unless turned on. */
+  myPhone?: PhoneSaid;
   /** Who each invite to the relay made from here is for, by the name of random letters the relay has for it (lib/e2e.ts lineFor), the latest last. Missing when none. */
   lines?: InviteLine[];
   /** Introductions made here, or asked of this chat (lib/intros.ts). Missing when none. */
@@ -813,6 +840,8 @@ function checkedContact(value: unknown): Contact | null {
     ...(isTime(v.verified) && v.verified > 0 ? { verified: v.verified } : {}),
     ...(isText(v.said) && cleanName(v.said) ? { said: cleanName(v.said) } : {}),
     ...(isText(v.nameSaid) ? { nameSaid: cleanName(v.nameSaid) } : {}),
+    ...(isText(v.phoneSaid) && v.phoneSaid.length <= 32 ? { phoneSaid: v.phoneSaid } : {}),
+    ...(checkedPhoneSaid(v.phoneHeard)?.n ? { phoneHeard: checkedPhoneSaid(v.phoneHeard)! } : {}),
   };
 }
 
@@ -1032,6 +1061,7 @@ function checked(value: unknown): E2EData {
     ...(Array.isArray(v.invited) ? { invited: v.invited.map(checkedInvited).filter((i): i is Invited => i !== null).slice(-MAX_INVITED) } : {}),
     ...(isText(v.invitedAs) && cleanName(v.invitedAs) ? { invitedAs: cleanName(v.invitedAs) } : {}),
     ...(isText(v.myName) && cleanName(v.myName) ? { myName: cleanName(v.myName) } : {}),
+    ...(checkedPhoneSaid(v.myPhone)?.n ? { myPhone: checkedPhoneSaid(v.myPhone)! } : {}),
     ...(Array.isArray(v.lines) && v.lines.length > 0 ? { lines: v.lines.map(checkedLine).filter((l): l is InviteLine => l !== null).slice(-MAX_LINES) } : {}),
     ...(Array.isArray(v.intros) ? { intros: v.intros.map(checkedIntroKept).filter((i): i is IntroKept => i !== null).slice(-MAX_INTROS) } : {}),
     ...(checkedPieces(v.pieces) ? { pieces: checkedPieces(v.pieces)! } : {}),

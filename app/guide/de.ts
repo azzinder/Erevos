@@ -3153,6 +3153,12 @@ nichts geht**.
   versteckte Daten-SMS für Erevos, die keine SMS-App zeigt, und nichts davon bleibt in den SMS des Telefons.
 - **Welchen Weg sie nahm:** Halte die Nachricht gedrückt: Ihr Menü sagt **Per SMS gesendet** oder **Per SMS gekommen**.
   **✓✓** kommt, sobald der Server oder Nostr wieder erreichbar ist: Keine SMS geht von selbst zurück.
+- **Deine Nummer für deine Erevos-Kontakte:** Unter **Einstellungen** → **Telefon und SMS** → **SMS** → **SMS, wenn
+  sonst nichts geht** gib deine Nummer ein und tippe auf **Meine Nummer meinen Erevos-Kontakten geben**. Nur mit diesem
+  Ja von dir gibt Erevos deine Nummer verschlüsselt an jeden deiner Erevos-Kontakte und sagt, ob Erevos deine SMS-App
+  ist; ihre Handys verknüpfen sie von selbst mit dir, außer sie haben eine andere Nummer für dich verknüpft. Nie an
+  eine Nachrichtenanfrage, nie aus versteckten Chats. **Meine Nummer nicht mehr geben** bittet sie, sie zu vergessen.
+  Jeder von ihnen gibt seine nur mit seinem eigenen Ja.
 
 **Warum:** SMS erreichen ein Telefon ganz ohne Internet, wo immer es ein Mobilfunknetz gibt. Aber sie kosten Geld und
 verraten dem Mobilfunkanbieter, wer mit wem spricht, was Erevos sonst verbirgt; darum ist SMS der letzte Weg, und nur,

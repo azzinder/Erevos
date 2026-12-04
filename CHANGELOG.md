@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Your number for your Erevos contacts**: with the owner's yes, under SMS when nothing else works, a space gives its
+  number to its accepted Erevos contacts, encrypted, with whether Erevos is its SMS app (`pn`); their phones link it
+  by themselves unless they linked another, and the SMS card of Ways says whose phone lacks Erevos as its SMS app
+  (`app/lib/e2e.ts`, `app/lock/e2e-data.ts`, `app/app/sms-settings.tsx`, `app/lib/ways.ts`).
 - **Speed dial with Erevos locked comes back after a restore**: a backup now keeps which space the locked copy of the
   numbers is for, never the numbers, and that space writes the copy again when it opens behind the password; a key
   with no number says where to turn it on (`app/lib/phone-open.ts`, `app/lib/phone-sims.ts`, `app/lock/backup.ts`).

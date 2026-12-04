@@ -43,7 +43,9 @@ export type WaysInput = {
   /** SMS as the last way: whether Erevos is the SMS app, and the names of the contacts it is on for
    *  (for all, or for them one by one: lib/sms-link.ts smsWayOn) that have a number linked, and of
    *  those that have none, whom it cannot reach. */
-  sms: { app: boolean; on: string[]; noNumber: string[] } | null;
+  /** For whom SMS is on: ready (`on`), with no number linked (`noNumber`), and those whose phone
+   *  said Erevos is not its SMS app (`notApp`). */
+  sms: { app: boolean; on: string[]; noNumber: string[]; notApp?: string[] } | null;
   /** Which of the space's requests go through Tor, and whether Tor is ready. */
   tor: { way: TorWay; ready: boolean } | null;
 };
@@ -97,20 +99,24 @@ function loraWay({ set, status, name }: NonNullable<WaysInput['lora']>): Way {
   return { ...base, line: t('Linking to the radio…'), figure: '…', look: 'trying' };
 }
 
-function smsWay({ app, on, noNumber }: NonNullable<WaysInput['sms']>): Way {
+function smsWay({ app, on, noNumber, notApp = [] }: NonNullable<WaysInput['sms']>): Way {
   const base = { id: 'sms' as const, title: 'SMS', href: '/sms-settings?part=last' };
-  // On for them, but with no number to send to: linked from an SMS conversation with their number (app/sms.tsx).
-  const missing = noNumber.length > 0 ? t('No number linked for {names}, so SMS does not reach them. Link one from an SMS conversation with their number.', { names: namesOf(noNumber) }) : '';
+  // On for them, but with no number to send to: linked from an SMS conversation with their number
+  // (app/sms.tsx), or given by their phone once its owner says yes there (lib/e2e.ts `pn`).
+  const missing = noNumber.length > 0 ? t('No number linked for {names}, so SMS does not reach them. Link one from an SMS conversation with their number, or ask them to give it, under Settings → SMS when nothing else works.', { names: namesOf(noNumber) }) : '';
+  // Their phone said Erevos is not its SMS app: nothing sent by SMS reaches them until it is.
+  const notTheirs = notApp.length > 0 ? t('Erevos is not the SMS app on the phone of {names}, so SMS does not reach them yet.', { names: namesOf(notApp) }) : '';
+  const more = [notTheirs, missing].filter(Boolean).join(' ');
   if (!app) return { ...base, line: t('Erevos is not the SMS app, so nothing goes by SMS.'), figure: t('off'), look: 'off', who: '' };
-  if (on.length === 0) return { ...base, line: missing || t('Off for every contact.'), figure: t('off'), look: 'off', who: '' };
-  // Ready on this phone; theirs must take SMS with Erevos too, which this phone cannot know.
+  if (on.length === 0) return { ...base, line: more || t('Off for every contact.'), figure: t('off'), look: 'off', who: '' };
+  // Ready on this phone; theirs must take SMS with Erevos too, which this phone knows only once they say.
   const who = plural(on.length, 'Ready for {names}. Their phone needs Erevos as its SMS app too.', 'Ready for {names}. Their phones need Erevos as their SMS app too.', { names: namesOf(on) });
   return {
     ...base,
     line: t('Texts only, encrypted, when nothing else takes them. The phone company sees who wrote to whom.'),
     figure: plural(on.length, '{n} contact', '{n} contacts'),
     look: 'up',
-    who: missing ? `${who} ${missing}` : who,
+    who: more ? `${who} ${more}` : who,
   };
 }
 

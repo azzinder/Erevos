@@ -14,6 +14,8 @@ import { mark, plural, t } from '../lib/i18n';
 import { guessHome, smsOrderChanged } from '../lib/sms-folders';
 import { smsAddress, smsNumbers } from '../lib/sms-group';
 import { SmsLink } from '../lib/sms-link';
+import { plainNumber } from '../lib/sms-invite';
+import { spaceChats } from '../lib/space-chats';
 import { smsDevicesChanged } from '../lib/sms-share';
 import { currentSpace } from '../lock/keys';
 import { MAX_WORDS, UNDO_SECONDS, WORD, type SmsData } from '../lock/sms-data';
@@ -89,6 +91,10 @@ export default function SmsSettings() {
   const [invites, setInvites] = useState(true);
   // SMS when nothing else works, for every contact with a number, and how many have it one by one.
   const [smsWay, setSmsWay] = useState<{ all: boolean; some: number }>({ all: false, some: 0 });
+  // The number the space gives its Erevos contacts (lib/e2e.ts myPhone), as typed, and whether it gives it.
+  const [mine, setMine] = useState('');
+  const [giving, setGiving] = useState(false);
+  const [mineNote, setMineNote] = useState('');
   const [names, setNames] = useState(false);
   // The phone's SMS on the space's linked devices too (lib/sms-share.ts).
   const [devices, setDevices] = useState(false);
@@ -130,6 +136,13 @@ export default function SmsSettings() {
         setNotices(opened.notices);
       })
       .catch(() => setNote(t('The SMS settings of this space could not open.')));
+    void spaceChats()
+      .then(({ e2e }) => {
+        const given = e2e.myPhone();
+        setGiving(!!given);
+        if (given) setMine(given.n);
+      })
+      .catch(() => undefined);
     const look = () => {
       const now = smsStatus();
       setStatus(now);
@@ -218,6 +231,30 @@ export default function SmsSettings() {
     const next = !smsWay.all;
     await link.setSmsWay(next);
     setSmsWay({ all: next, some: link.smsWay.some.length });
+  }
+
+  // The space's number to its Erevos contacts, with whether Erevos is the SMS app here: given only
+  // when the owner says so, and taken back the same way (lib/e2e.ts setMyPhone).
+  async function toggleGiving() {
+    setMineNote('');
+    try {
+      const { e2e } = await spaceChats();
+      if (giving) {
+        await e2e.setMyPhone(null);
+        setGiving(false);
+        return;
+      }
+      const number = plainNumber(mine);
+      if (!number) {
+        setMineNote(t('Type your number first.'));
+        return;
+      }
+      await e2e.setMyPhone({ n: number, s: !!smsStatus()?.isDefault });
+      setMine(number);
+      setGiving(true);
+    } catch (error) {
+      setMineNote(error instanceof Error ? error.message : String(error));
+    }
   }
 
   // Names from the phone's contacts: Android asks once, when the owner turns them on.
@@ -427,6 +464,18 @@ export default function SmsSettings() {
               </Text>
             ) : null}
             {status && !status.isDefault ? <Text variant="caption" tone="faint">{t('Erevos is not the SMS app yet, so nothing goes by SMS.')}</Text> : null}
+          </Card>
+          <Card>
+            <Text variant="bodyStrong">{t('Your number for your Erevos contacts')}</Text>
+            <Text tone="muted">
+              {t("SMS reaches only a contact whose number is linked. With your yes, Erevos gives your number, encrypted, to each of your Erevos contacts, and says whether Erevos is your SMS app: their phones then link it to you by themselves. Never to a message request, nor from hidden chats. Turned off, they are told to forget it.")}
+            </Text>
+            <Field label={t('Your number')}>
+              <Input value={mine} onChangeText={setMine} placeholder="+30 69…" keyboardType="phone-pad" maxLength={24} editable={!giving} autoCorrect={false} />
+            </Field>
+            <Button title={giving ? t('Stop giving my number') : t('Give my number to my Erevos contacts')} kind="secondary" onPress={() => void toggleGiving()} />
+            {giving ? <Text variant="caption" tone="faint">{t('Given to your Erevos contacts: {number}.', { number: mine })}</Text> : null}
+            {mineNote ? <Text tone="muted">{mineNote}</Text> : null}
           </Card>
         </>
       ) : null}

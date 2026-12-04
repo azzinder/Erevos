@@ -3127,6 +3127,12 @@ ne marche**.
   des SMS de données cachés pour Erevos, qu’aucune app SMS n’affiche, et rien n’en reste dans les SMS du téléphone.
 - **Par où il est passé :** reste appuyé sur le message : son menu dit **Envoyé par SMS** ou **Arrivé par SMS**.
   **✓✓** arrive dès que le serveur ou Nostr sont de nouveau joignables : aucun SMS ne repart tout seul.
+- **Ton numéro pour tes contacts Erevos :** dans **Réglages** → **Téléphone et SMS** → **SMS** → **SMS quand rien
+  d’autre ne marche**, tape ton numéro et touche **Donner mon numéro à mes contacts Erevos**. Avec ce seul oui de ta
+  part, Erevos donne ton numéro, chiffré, à chacun de tes contacts Erevos, et dit si Erevos est ton app SMS ; leurs
+  téléphones te l’associent d’eux-mêmes, sauf s’ils t’ont associé un autre numéro. Jamais à une demande de message, ni
+  depuis les discussions cachées. **Ne plus donner mon numéro** leur demande de l’oublier. Chacun d’eux ne donne le
+  sien qu’avec son propre oui.
 
 **Pourquoi :** les SMS atteignent un téléphone sans aucun internet, partout où il y a un réseau mobile. Mais ils
 coûtent de l’argent et disent à l’opérateur qui parle à qui, ce qu’Erevos cache sinon ; c’est pourquoi le SMS est le

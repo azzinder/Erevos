@@ -64,6 +64,7 @@ export const waysText: Record<string, string> = {
   "Near now: {names}.": "Gerade in der Nähe: {names}.",
   "Ready for {names}. Their phone needs Erevos as its SMS app too.": "Bereit für {names}. Auch das Telefon des Kontakts braucht Erevos als SMS-App.",
   "Ready for {names}. Their phones need Erevos as their SMS app too.": "Bereit für {names}. Auch ihre Telefone brauchen Erevos als SMS-App.",
-  "No number linked for {names}, so SMS does not reach them. Link one from an SMS conversation with their number.": "Für {names} ist keine Nummer verknüpft, daher erreicht sie keine SMS. Verknüpfe eine aus einer SMS-Unterhaltung mit dieser Nummer.",
+  "No number linked for {names}, so SMS does not reach them. Link one from an SMS conversation with their number, or ask them to give it, under Settings → SMS when nothing else works.": "Für {names} ist keine Nummer verknüpft, daher erreicht sie keine SMS. Verknüpfe eine aus einer SMS-Unterhaltung mit dieser Nummer, oder bitte sie, sie zu geben, unter „Einstellungen“ → „SMS, wenn sonst nichts geht“.",
+  "Erevos is not the SMS app on the phone of {names}, so SMS does not reach them yet.": "Auf dem Handy von {names} ist Erevos nicht die SMS-App, daher erreicht sie noch keine SMS.",
   "{names} and {n} more": "{names} und {n} weitere",
 };
