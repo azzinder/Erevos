@@ -60,7 +60,7 @@ object Notices {
 
   // The words in the app's language: `en` and `el` are given at the call, the others come from
   // OTHERS, keyed by the English. `{0}` in a text is put in place by `arg`.
-  private fun say(context: Context, en: String, el: String, arg: String? = null): String {
+  fun say(context: Context, en: String, el: String, arg: String? = null): String {
     val lang = lang(context)
     val text = when (lang) {
       "en" -> en
@@ -90,6 +90,11 @@ object Notices {
     "Incoming call" to t("Eingehender Anruf", "Llamada entrante", "Appel entrant", "Chiamata in arrivo", "Chamada recebida", "Dolazni poziv"),
     "Open Erevos to answer" to t("Öffne Erevos, um anzunehmen", "Abre Erevos para responder", "Ouvre Erevos pour répondre", "Apri Erevos per rispondere", "Abra o Erevos para atender", "Otvori Erevos da se javiš"),
     "New message" to t("Neue Nachricht", "Mensaje nuevo", "Nouveau message", "Nuovo messaggio", "Nova mensagem", "Nova poruka"),
+    "The phone was short of memory." to t("Das Handy hatte zu wenig Speicher.", "Al teléfono le faltaba memoria.", "Le téléphone manquait de mémoire.", "Il telefono aveva poca memoria.", "O celular estava com pouca memória.", "Telefonu je nedostajalo memorije."),
+    "Erevos crashed." to t("Erevos ist abgestürzt.", "Erevos se bloqueó y se cerró.", "Erevos a planté.", "Erevos si è bloccato.", "O Erevos travou.", "Erevos se srušio."),
+    "Erevos stopped answering." to t("Erevos hat nicht mehr reagiert.", "Erevos dejó de responder.", "Erevos ne répondait plus.", "Erevos non rispondeva più.", "O Erevos parou de responder.", "Erevos je prestao da odgovara."),
+    "Android found it used too much." to t("Android fand, dass es zu viel verbrauchte.", "Android vio que consumía demasiado.", "Android a jugé qu’il consommait trop.", "Android ha visto che consumava troppo.", "O Android achou que ele consumia demais.", "Android je ocijenio da troši previše."),
+    "Android froze it." to t("Android hat es eingefroren.", "Android lo congeló.", "Android l’a gelé.", "Android l’ha congelato.", "O Android o congelou.", "Android ga je zamrznuo."),
     "{0} new messages" to t("{0} neue Nachrichten", "{0} mensajes nuevos", "{0} nouveaux messages", "{0} nuovi messaggi", "{0} novas mensagens", "Nove poruke: {0}"),
   )
 
@@ -251,7 +256,11 @@ object Notices {
       .setContentTitle("Erevos")
       .setContentText(
         if (locked) say(context, "Locked. Open it to receive calls and messages again.", "Κλειδωμένο. Άνοιξέ το για να λαμβάνεις ξανά κλήσεις και μηνύματα.")
-        else say(context, "Closed by Android. Open it to receive calls and messages again.", "Το έκλεισε το Android. Άνοιξέ το για να λαμβάνεις ξανά κλήσεις και μηνύματα."),
+        else listOf(
+          say(context, "Closed by Android. Open it to receive calls and messages again.", "Το έκλεισε το Android. Άνοιξέ το για να λαμβάνεις ξανά κλήσεις και μηνύματα."),
+          // Why, as Android kept it (#108): in full under Settings, the background part.
+          ExitReasons.short(context, System.currentTimeMillis() - STOPPED_WITHIN_MS),
+        ).filter { it.isNotEmpty() }.joinToString(" "),
       )
       .setPriority(Notification.PRIORITY_LOW)
       .setVisibility(Notification.VISIBILITY_PRIVATE)
@@ -261,6 +270,9 @@ object Notices {
       .build()
     runCatching { manager(context).notify(STOPPED_ID, notification) }
   }
+
+  // How long before the notice a closing Android kept is taken as the one it tells of.
+  private const val STOPPED_WITHIN_MS = 6 * 3600_000L
 
   fun clearStopped(context: Context) {
     manager(context).cancel(STOPPED_ID)

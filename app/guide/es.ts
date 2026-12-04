@@ -1556,6 +1556,13 @@ que un SMS normal}. Los chats ocultos y los ordenadores no la tienen.
   tercera deja dormir también al teléfono, así que Erevos mira el servidor una vez por minuto y un mensaje o una llamada
   puede llegar uno o dos minutos tarde.
 - **Y el sueño ligero:** una cuarta opción allí, entre **Y los teléfonos cercanos** e **Y el sueño**. El teléfono puede dormir, pero Erevos deja abierta su espera en el servidor, así que lo que llega despierta al teléfono y un mensaje o una llamada sigue llegando al instante donde la red y Android lo permiten; Erevos también mira por sí mismo cada pocos minutos. Es nueva y aún no se ha probado en muchos teléfonos: si con ella los mensajes llegan tarde, elige otra.
+- **Cuando Android lo cierra:** Android aún puede cerrar Erevos en segundo plano, por ejemplo cuando al teléfono le
+  falta memoria. Erevos guarda sus claves solo mientras hay un espacio abierto, así que entonces no puede volver a
+  iniciarse solo: un aviso discreto dice «Android lo ha cerrado», con el motivo que dio Android en pocas palabras, y no
+  llega nada hasta que lo abras. En Android 11 y posteriores, el mismo lugar en **Ajustes** → **Notificaciones** → **En
+  segundo plano** también dice cuándo pasó por última vez y por qué, tal como lo guardó Android, durante un mes. Nada de
+  ello sale del teléfono. Si dice que al teléfono le faltaba memoria, ayuda cerrar otras apps; si Erevos se bloqueó,
+  dinos cuándo.
 - **El número en el icono:** con **Avisar de mensajes nuevos** activado, cuando sales de Erevos con mensajes sin leer
   en los chats y grupos del espacio abierto, el aviso se queda, sin sonido, y dice cuántos son, con los que avise
   después; se va mientras Erevos está a la vista, y vuelve al salir, hasta que los hayas leído. No cuenta los mensajes

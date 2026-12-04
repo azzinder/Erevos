@@ -7,6 +7,10 @@ import { requireOptionalNativeModule, type EventSubscription } from 'expo-module
 import { pageRing } from './page-ring';
 
 /** What Android lets Erevos do for ringing in the background. What came later is missing in a build made before it. */
+/** Why Android last closed Erevos when not asked to (#108): ApplicationExitInfo's reason, status,
+ *  importance and description, when (ms) and the memory it held then (kB). */
+export type LastExit = { reason: number; status: number; importance: number; description: string; at: number; pss: number; rss: number };
+
 export type BackgroundState = {
   notices: boolean;
   fullScreen: boolean;
@@ -113,6 +117,7 @@ type CallAudio = {
   /** Lets Erevos show over the lock screen and wake the screen, while a call shows. */
   showOverLock?(on: boolean): void;
   backgroundState?(): BackgroundState;
+  lastExit?(): LastExit | null;
   /** The kind of network the phone is on now, for Tor's Automatic bridges (lib/tor.ts). */
   networkKind?(): 'wifi' | 'cellular' | 'ethernet' | 'other';
   /** Whether Android counts the network the phone is on now as metered (mobile data, a hotspot), for Immich's Over mobile data too (lib/collection-immich.ts). */

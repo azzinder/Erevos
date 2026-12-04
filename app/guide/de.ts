@@ -1664,6 +1664,13 @@ Versteckte Chats und Computer haben das nicht.
   der Nähe aus, solange Erevos im Hintergrund ist, die dritte lässt auch das Telefon schlafen, sodass Erevos etwa einmal
   pro Minute am Server nachschaut und eine Nachricht oder ein Anruf ein bis zwei Minuten zu spät kommen kann.
 - **Und leichter Schlaf:** eine vierte Stufe dort, zwischen **Und Telefone in der Nähe** und **Und Schlaf**. Das Telefon darf schlafen, aber Erevos lässt sein Warten am Server offen, sodass das, was ankommt, das Telefon weckt und eine Nachricht oder ein Anruf weiterhin sofort kommt, wo Netz und Android es zulassen; Erevos schaut außerdem alle paar Minuten von selbst nach. Sie ist neu und noch nicht auf vielen Telefonen erprobt: Kommen Nachrichten damit verspätet, wähle eine andere.
+- **Wenn Android es beendet:** Android kann Erevos im Hintergrund trotzdem beenden, etwa wenn das Handy zu wenig
+  Speicher hat. Erevos hält seine Schlüssel nur, solange ein Bereich offen ist, und kann dann nicht von selbst wieder
+  starten: Eine leise Mitteilung sagt „Von Android beendet“, mit dem Grund, den Android nannte, in Kürze, und nichts
+  kommt, bis du es öffnest. Ab Android 11 sagt dieselbe Stelle unter **Einstellungen** → **Benachrichtigungen** → **Im
+  Hintergrund** auch, wann es zuletzt geschah und warum, wie Android es festhielt, einen Monat lang. Nichts davon
+  verlässt das Handy. Hatte das Handy zu wenig Speicher, hilft es, andere Apps zu schließen; ist Erevos abgestürzt, sag
+  uns, wann.
 - **Die Zahl auf dem Symbol:** Mit **Neue Nachrichten melden** bleibt die Meldung, wenn du Erevos mit ungelesenen
   Nachrichten in den Chats und Gruppen des offenen Bereichs verlässt, ohne Ton stehen und sagt, wie viele es sind, mit
   denen, die sie danach meldet; sie geht, solange Erevos sichtbar ist, und kommt wieder, wenn du es verlässt, bis du

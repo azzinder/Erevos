@@ -13,6 +13,7 @@ import { Button, Card, Chip, Field, Input, Page, Row, SectionTitle, Text } from 
 import { confirm } from '../lib/alert';
 import { loadBatteryMode, saveBatteryMode, type BatteryMode } from '../lib/battery-mode';
 import { dropsOfClosedSpaces } from '../lib/camera-drops';
+import { lastExitText } from '../lib/exit-reason';
 import { doorIsOpen, followDoor, setDoorOpen } from '../lib/closed-notices';
 import { DESKTOP } from '../lib/desktop';
 import { iconNumberOn, setIconNumberOn } from '../lib/icon-number';
@@ -29,6 +30,7 @@ import {
   backgroundState,
   canRingInBackground,
   canStartAtBoot,
+  lastExit,
   loadBootStart,
   loadMessageNotices,
   loadRingInBackground,
@@ -422,6 +424,7 @@ function BackgroundCalls({ titled }: { titled: boolean }) {
   // Whether a dot on the lock of the other spaces says a message came here while closed (SpaceData.sign, lib/unread-signs.ts).
   const [sign, setSign] = useState(false);
   const [allowed, setAllowed] = useState(backgroundState);
+  const [exitSaid] = useState(() => lastExitText(lastExit()));
   const [battery, setBattery] = useState<BatteryMode>('normal');
   // Whether Erevos starts by itself as the phone turns on (lib/background.ts): the phone's choice, on until turned off.
   const [boot, setBoot] = useState(loadBootStart);
@@ -577,6 +580,12 @@ function BackgroundCalls({ titled }: { titled: boolean }) {
         {on && allowed && !allowed.battery ? (
           <Text variant="caption" tone="muted" style={hint}>
             {t("Without it, Android's battery saving may stop Erevos after a while in the background.")}
+          </Text>
+        ) : null}
+        {/* Why Android last closed it, as Android keeps it (#108): read as this screen opens. */}
+        {on && exitSaid ? (
+          <Text variant="caption" tone="muted" style={hint}>
+            {exitSaid}
           </Text>
         ) : null}
         {on || (notices && allowed && !allowed.notices) ? (

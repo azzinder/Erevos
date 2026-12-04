@@ -8,7 +8,7 @@ import { mutedNow } from '../lock/chat-notify';
 import { loadBatteryMode, onBatteryMode, type BatteryMode } from './battery-mode';
 import { openDoors } from '../lock/doors';
 import { currentSpace } from '../lock/keys';
-import { callAudio, type BackgroundState } from '../modules/erevos-call';
+import { callAudio, type BackgroundState, type LastExit } from '../modules/erevos-call';
 import { onSmsEvent, smsShowOnScreen } from '../modules/erevos-sms';
 import { BOOT_BEFORE_KEY, BOOT_CHOICE_KEY, bootChoiceAtStart } from './boot-choice';
 import { currentCall, RING_MS } from './call';
@@ -353,6 +353,16 @@ export function backgroundState(): BackgroundState | null {
   if (!canRingInBackground) return null;
   try {
     return callAudio!.backgroundState?.() ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Why Android last closed Erevos when not asked to, as Android 11 and later keep it (#108); null for none. */
+export function lastExit(): LastExit | null {
+  if (!canRingInBackground) return null;
+  try {
+    return callAudio!.lastExit?.() ?? null;
   } catch {
     return null;
   }

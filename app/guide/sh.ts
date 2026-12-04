@@ -1497,6 +1497,12 @@ Skriveni razgovori i računari to nemaju.
   je Erevos u pozadini, treći dopušta i telefonu da spava, pa Erevos gleda server otprilike jednom u minuti, a poruka ili
   poziv mogu kasniti minutu-dvije.
 - **I lagani san:** četvrti izbor ondje, između **I telefoni u blizini** i **I san**. Telefon smije spavati, ali Erevos ostavlja otvorenim svoje čekanje na serveru, pa ono što stigne budi telefon i poruka ili poziv i dalje stižu odmah gdje to mreža i Android dopuštaju; Erevos uz to i sam pogleda svakih nekoliko minuta. Nov je i još nije isproban na mnogo telefona: ako s njim poruke kasne, odaberi drugi.
+- **Kad ga Android zatvori:** Android i dalje može zatvoriti Erevos u pozadini, recimo kad telefonu nedostaje memorije.
+  Erevos čuva svoje ključeve samo dok je neki prostor otvoren, pa se tada ne može sam ponovo pokrenuti: tiho
+  obavještenje kaže «Android ga je zatvorio», s kratkim razlogom koji je Android dao, i ništa ne stiže dok ga ne
+  otvorite. Na Androidu 11 i novijem isto mjesto pod **Postavke** → **Obavijesti** → **U pozadini** kaže i kad se to
+  posljednji put desilo i zašto, kako je Android to sačuvao, mjesec dana. Ništa od toga ne napušta telefon. Ako je
+  telefonu nedostajalo memorije, pomaže da zatvorite druge aplikacije; ako se Erevos srušio, javite nam kad.
 - **Broj na ikoni:** uz uključeno **Javi da je stigla poruka**, kad napustite Erevos s nepročitanim porukama u
   razgovorima i grupama otvorenog prostora, obavijest ostaje, bez zvuka, i kaže koliko ih je, s onima koje javi
   poslije; nestaje dok je Erevos na ekranu, i vraća se kad ga napustite, dok ih ne pročitate. Ne broji poruke utišanog

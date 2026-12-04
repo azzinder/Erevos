@@ -1561,6 +1561,12 @@ computer non ce l’hanno.
   se Android li chiede, **Continua anche col risparmio batteria** e **Mostra le chiamate sulla schermata di
   blocco**. Sotto, **Solo lo spreco** (predefinito), **E i telefoni vicini** e **E il sonno** stabiliscono quanta batteria risparmia in secondo piano: la seconda spegne anche le radio per i telefoni vicini finché Erevos è in secondo piano, la terza lascia dormire anche il telefono, così Erevos guarda il server circa una volta al minuto e un messaggio o una chiamata può arrivare con uno o due minuti di ritardo.
 - **E il sonno leggero:** una quarta scelta lì, tra **E i telefoni vicini** ed **E il sonno**. Il telefono può dormire, ma Erevos lascia aperta la sua attesa al server, così ciò che arriva sveglia il telefono e un messaggio o una chiamata arriva ancora subito dove la rete e Android lo consentono; Erevos guarda anche da solo ogni pochi minuti. È nuova e non ancora provata su molti telefoni: se con essa i messaggi arrivano in ritardo, scegline un’altra.
+- **Quando Android lo chiude:** Android può comunque chiudere Erevos in background, per esempio quando il telefono ha
+  poca memoria. Erevos tiene le sue chiavi solo finché uno spazio è aperto, quindi allora non può ripartire da solo: una
+  notifica discreta dice «Chiuso da Android», con in breve il motivo dato da Android, e non arriva nulla finché non lo
+  apri. Da Android 11 in poi, lo stesso punto in **Impostazioni** → **Notifiche** → **In background** dice anche quando
+  è successo l’ultima volta e perché, come Android l’ha conservato, per un mese. Nulla di ciò lascia il telefono. Se il
+  telefono aveva poca memoria, chiudere altre app aiuta; se Erevos si è bloccato, dicci quando.
 - **Il numero sull’icona:** con **Avvisa dei nuovi messaggi** attivo, quando esci da Erevos con messaggi non letti
   nelle chat e nei gruppi dello spazio aperto, la notifica resta, senza suono, e dice quanti sono, con quelli che
   segnala dopo; se ne va mentre Erevos è visibile, e torna quando lo lasci, finché non li hai letti. Non conta i

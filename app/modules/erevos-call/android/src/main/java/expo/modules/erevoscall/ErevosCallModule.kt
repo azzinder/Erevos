@@ -459,6 +459,12 @@ class ErevosCallModule : Module() {
       caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
     }
 
+    // Why Android last closed Erevos when not asked to (#108), or null (ExitReasons).
+    Function("lastExit") {
+      val context = context ?: return@Function null
+      ExitReasons.last(context)
+    }
+
     Function("backgroundState") {
       val context = context ?: return@Function mapOf("notices" to false, "fullScreen" to false, "battery" to false)
       val notices = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager

@@ -1643,6 +1643,13 @@ chiffré{~, pas plus qu’un SMS ordinaire}. Les discussions masquées et les or
   qu’Erevos regarde le serveur environ une fois par minute et qu’un message ou un appel peut avoir une ou deux minutes de
   retard.
 - **Et le sommeil léger :** un quatrième choix à cet endroit, entre **Et les téléphones proches** et **Et le sommeil**. Le téléphone peut dormir, mais Erevos laisse ouverte son attente au serveur, si bien que ce qui arrive réveille le téléphone et qu’un message ou un appel arrive toujours aussitôt là où le réseau et Android le permettent ; Erevos regarde aussi de lui-même toutes les quelques minutes. Il est nouveau et pas encore essayé sur beaucoup de téléphones : si les messages arrivent en retard avec lui, choisis-en un autre.
+- **Quand Android le ferme :** Android peut encore fermer Erevos en arrière-plan, par exemple quand le téléphone manque
+  de mémoire. Erevos ne garde ses clés que tant qu’un espace est ouvert, il ne peut donc pas redémarrer seul : une
+  notification discrète dit « Fermé par Android », avec en bref la raison donnée par Android, et rien n’arrive tant que
+  tu ne l’ouvres pas. Sous Android 11 et ultérieur, le même endroit, **Réglages** → **Notifications** → **En
+  arrière-plan**, dit aussi quand c’est arrivé la dernière fois et pourquoi, tel qu’Android l’a gardé, pendant un mois.
+  Rien de cela ne quitte le téléphone. Si le téléphone manquait de mémoire, fermer d’autres applis aide ; si Erevos a
+  planté, dis-nous quand.
 - **Le nombre sur l’icône :** avec **Signaler les nouveaux messages** activé, quand tu quittes Erevos avec des messages
   non lus dans les discussions et groupes de l’espace ouvert, la notification reste, sans son, et dit combien, avec ceux
   qu’elle signale ensuite ; elle part tant qu’Erevos est affiché, et revient quand tu le quittes, jusqu’à ce que tu les

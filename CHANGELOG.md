@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Why Android closed Erevos**: the notice that says Android closed it in the background gives the reason Android
+  kept, in short, and the background settings say when it last happened and why, for a month, from Android 11's
+  ApplicationExitInfo; nothing leaves the phone (`ExitReasons.kt`, `Notices.kt`, `app/lib/exit-reason.ts`,
+  `app/app/security.tsx`).
 - **Your number for your Erevos contacts**: with the owner's yes, under SMS when nothing else works, a space gives its
   number (with its country code) to its accepted Erevos contacts whose Erevos reads it (`pw`), encrypted, with whether
   Erevos is its SMS app (`pn`); each links it only with a tap in the chat (`phoneOffer`, `answerPhone`), and the SMS

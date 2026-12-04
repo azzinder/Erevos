@@ -1438,6 +1438,12 @@ call goes over the phone company's network and is not encrypted{~, as a plain SM
   notice**, which goes for while Erevos shows too. There too, if Android asks for them, **Keep running on battery** and **Show calls over the lock
   screen**. Below them, **Only the waste** (the default), **And nearby phones** and **And sleep** choose how much battery it spares in the background: the second also turns off the radios for phones nearby while Erevos is in the background, the third also lets the phone sleep, so Erevos looks at the server about once a minute, and a message or a call can be a minute or two late.
 - **And light sleep:** a fourth choice there, between **And nearby phones** and **And sleep**. The phone may sleep, but Erevos leaves its wait at the server open, so what comes wakes the phone and a message or a call still comes at once where the network and Android allow it; Erevos also looks by itself every few minutes. It is new and not tried on many phones yet: if messages come late with it, choose another.
+- **When Android closes it:** Android may still close Erevos in the background, when the phone is short of memory, say.
+  Erevos keeps its keys only while a space is open, so it cannot start again by itself then: a quiet notice says "Closed
+  by Android", with the reason Android gave in short, and nothing comes until you open it. On Android 11 and later the
+  same place in **Settings** → **Notifications** → **In the background** also says when it last happened and why, as
+  Android kept it, for a month. Nothing of it leaves the phone. If it says the phone was short of memory, closing other
+  apps helps; if Erevos crashed, tell us when.
 - **The number on the icon:** with **Say a message came** on, when you leave Erevos with messages not read in the open
   space's chats and groups, the notice stays, without sound, and says how many, with those it tells of after; it goes
   while Erevos shows, and comes back as you leave it, until you have read them. Messages in a muted chat are not
