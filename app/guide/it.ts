@@ -2985,11 +2985,13 @@ tutti i contatti**), o per uno solo nei **Dettagli** della sua chat → **SMS qu
 - **Da dove è passato:** tieni premuto il messaggio: il suo menu dice **Inviato via SMS** o **Arrivato via SMS**. **✓✓**
   arriva appena server o Nostr sono di nuovo raggiungibili: nessun SMS torna indietro da solo.
 - **Il tuo numero per i tuoi contatti Erevos:** in **Impostazioni** → **Telefono e SMS** → **SMS** → **SMS quando
-  nient’altro funziona**, scrivi il tuo numero e tocca **Dai il mio numero ai miei contatti Erevos**. Solo con quel tuo
-  sì, Erevos dà il tuo numero, cifrato, a ognuno dei tuoi contatti Erevos, e dice se Erevos è la tua app SMS; i loro
-  telefoni lo collegano a te da soli, a meno che non abbiano collegato un altro numero per te. Mai a una richiesta di
-  messaggi, né dalle chat nascoste. **Smetti di dare il mio numero** chiede loro di dimenticarlo. Ognuno di loro dà il
-  suo solo con il proprio sì.
+  nient’altro funziona**, scrivi il tuo numero con il prefisso del paese (come +39 312 345 6789) e tocca **Dai il mio
+  numero ai miei contatti Erevos**. Solo con quel tuo sì, Erevos dà il tuo numero, cifrato, a ognuno dei tuoi contatti
+  Erevos, e a quelli che aggiungi o accetti più avanti, e dice se Erevos è la tua app SMS. Mai a una richiesta di
+  messaggi, né dalle chat nascoste. Ognuno lo vede nella vostra chat, in una riga con **Collega** e **Non ora**: solo il
+  suo tocco lo collega, perché un numero collegato porta i suoi SMS in quella chat ed è lì che va l’SMS quando
+  nient’altro funziona, al costo del suo piano. **Smetti di dare il mio numero** fa sì che i loro telefoni lo
+  scolleghino, ma chi l’ha visto può averlo tenuto. Ognuno di loro dà il suo solo con il proprio sì.
 
 **Perché:** gli SMS raggiungono un telefono senza alcun internet, ovunque ci sia una rete mobile. Ma costano e dicono
 all’operatore chi parla con chi, cosa che altrimenti Erevos nasconde; per questo l’SMS è l’ultima strada, e solo quando

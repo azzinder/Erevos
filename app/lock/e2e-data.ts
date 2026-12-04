@@ -29,6 +29,9 @@ export type Contact = {
   identity: string;
   /** Their Erevos reads packed messages (lib/packing.ts), as their latest message said. Absent: it does not, or has not said. */
   packs?: true;
+  /** Their Erevos reads the phone number a contact gives (`pn`), as their latest message said
+   *  (`pw`). Absent: it does not, or has not said; this chat's number waits for it. */
+  phones?: true;
   /** The relay sender id that reaches them, hex. Empty until they say. */
   sender: string;
   /** The relay their queue is on, when it is not this chat's own: ws:// or wss://. Empty for the
@@ -248,14 +251,28 @@ export type Contact = {
    *  their number is linked to them with it, unless this chat linked another. Missing while they
    *  gave none, or took it back. */
   phoneHeard?: PhoneSaid;
+  /** Their number is linked as the one they gave (`phoneHeard`), by the owner's tap: it changes or
+   *  goes with what they say only then. Absent for a number linked by hand, or none. */
+  phoneLinked?: true;
+  /** A number they gave that the owner chose not to link, not offered again. */
+  phoneNo?: string;
 };
 
 /** A phone number an owner lets their Erevos contacts have (`n`, '' for none), and whether Erevos is
  *  that phone's SMS app (`s`), so that SMS when nothing else works reaches them (lib/sms-way.ts). */
 export type PhoneSaid = { n: string; s: boolean };
 
-/** A number as one is linked to a contact (lib/e2e.ts linkPhone). */
-export const isPhoneNumber = (v: unknown): v is string => typeof v === 'string' && /^\+?\d{3,20}$/.test(v);
+/** A number as one is given to contacts: international, with its country code (E.164). */
+export const isPhoneNumber = (v: unknown): v is string => typeof v === 'string' && /^\+[1-9]\d{7,14}$/.test(v);
+
+/** Whether two numbers are the same phone: the same last ten digits, or the same digits when shorter. */
+export function sameNumber(a: string, b: string): boolean {
+  const da = a.replace(/\D/g, '');
+  const db = b.replace(/\D/g, '');
+  if (!da || !db) return false;
+  if (da.length >= 10 && db.length >= 10) return da.slice(-10) === db.slice(-10);
+  return da === db;
+}
 
 /** A phone number said as it is kept, or null. */
 export function checkedPhoneSaid(v: unknown): PhoneSaid | null {
@@ -798,6 +815,7 @@ function checkedContact(value: unknown): Contact | null {
     sealsIn: v.sealsIn === true,
     ...(isHex(v.ringSender) && v.ringSender.length === 48 ? { ringSender: v.ringSender } : {}),
     ...(v.packs === true ? { packs: true as const } : {}),
+    ...(v.phones === true ? { phones: true as const } : {}),
     ...(isTime(v.seenAt) && v.seenAt > 0 ? { seenAt: v.seenAt } : {}),
     ...(isTime(v.firstAt) && v.firstAt > 0 ? { firstAt: v.firstAt } : {}),
     ...(isBase64(v.bundle) && v.bundle ? { bundle: v.bundle, ...(isTime(v.bundleAt) && v.bundleAt > 0 ? { bundleAt: v.bundleAt } : {}) } : {}),
@@ -842,6 +860,8 @@ function checkedContact(value: unknown): Contact | null {
     ...(isText(v.nameSaid) ? { nameSaid: cleanName(v.nameSaid) } : {}),
     ...(isText(v.phoneSaid) && v.phoneSaid.length <= 32 ? { phoneSaid: v.phoneSaid } : {}),
     ...(checkedPhoneSaid(v.phoneHeard)?.n ? { phoneHeard: checkedPhoneSaid(v.phoneHeard)! } : {}),
+    ...(v.phoneLinked === true ? { phoneLinked: true as const } : {}),
+    ...(isPhoneNumber(v.phoneNo) ? { phoneNo: v.phoneNo } : {}),
   };
 }
 

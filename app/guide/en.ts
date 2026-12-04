@@ -2758,10 +2758,13 @@ for one in their chat's **Details** → **SMS when nothing else works**.
 - **Which way it went:** hold the message: its menu says **Went by SMS** or **Came by SMS**. **✓✓** comes once the
   server or Nostr can be reached again: no SMS goes back by itself.
 - **Your number for your Erevos contacts:** under **Settings** → **Phone and SMS** → **SMS** → **SMS when nothing else
-  works**, type your number and tap **Give my number to my Erevos contacts**. With that yes of yours only, Erevos gives
-  your number, encrypted, to each of your Erevos contacts, and says whether Erevos is your SMS app; their phones link
-  it to you by themselves, unless they linked another number for you. Never to a message request, nor from hidden
-  chats. **Stop giving my number** tells them to forget it. Each of them gives theirs only with their own yes.
+  works**, type your number with its country code (like +30 691 234 5678) and tap **Give my number to my Erevos
+  contacts**. With that yes of yours only, Erevos gives your number, encrypted, to each of your Erevos contacts, and to
+  those you add or accept later, and says whether Erevos is your SMS app. Never to a message request, nor from hidden
+  chats. Each of them sees it in your chat, as a line with **Link** and **Not now**: only their tap links it, as a
+  linked number takes its SMS into that chat and is where SMS when nothing else works goes, at what their plan charges.
+  **Stop giving my number** has their phones unlink it, though whoever saw it may have kept it. Each of them gives
+  theirs only with their own yes.
 
 **Why:** SMS reach a phone with no internet at all, wherever there is a mobile network. But they cost money and tell
 the phone company who talks to whom, which Erevos otherwise hides, so SMS is the last way, and only when you choose it.

@@ -2837,11 +2837,14 @@ jedan u **Detaljima** njegovog razgovora → **SMS kad ništa drugo ne radi**.
   porukama telefona.
 - **Kojim je putem išla:** držite poruku: njen meni kaže **Poslano SMS-om** ili **Stiglo SMS-om**. **✓✓** stiže čim
   server ili Nostr ponovo budu dostupni: nijedan SMS se ne vraća sam od sebe.
-- **Vaš broj za vaše Erevos kontakte:** pod **Postavke** → **Telefon i SMS** → **SMS** → **SMS kad ništa drugo ne
-  radi** upišite svoj broj i dodirnite **Daj moj broj mojim Erevos kontaktima**. Samo uz to vaše da, Erevos daje vaš
-  broj, šifrovan, svakom vašem Erevos kontaktu i kaže da li je Erevos vaša SMS aplikacija; njihovi telefoni ga sami
-  povezuju s vama, osim ako su za vas povezali drugi broj. Nikad zahtjevu za poruke, ni iz skrivenih razgovora.
-  **Prestani davati moj broj** traži od njih da ga zaborave. Svako od njih daje svoj samo uz svoje vlastito da.
+- **Vaš broj za vaše Erevos kontakte:** pod **Postavke** → **Telefon i SMS** → **SMS** → **SMS kad ništa drugo ne radi**
+  upišite svoj broj s pozivnim brojem zemlje (npr. +387 61 234 567) i dodirnite **Daj moj broj mojim Erevos
+  kontaktima**. Samo uz to vaše da, Erevos daje vaš broj, šifrovan, svakom vašem Erevos kontaktu, i onima koje kasnije
+  dodate ili prihvatite, i kaže da li je Erevos vaša SMS aplikacija. Nikad zahtjevu za poruke, ni iz skrivenih
+  razgovora. Svako ga vidi u vašem razgovoru, u redu s **Poveži** i **Ne sada**: povezuje ga samo njegov dodir, jer
+  povezan broj donosi svoje SMS u taj razgovor i tamo ide SMS kad ništa drugo ne radi, po cijeni njegove tarife.
+  **Prestani davati moj broj** čini da ga njihovi telefoni odvežu, ali ko ga je vidio možda ga je zadržao. Svako od njih
+  daje svoj samo uz svoje vlastito da.
 
 **Zašto:** SMS stiže do telefona bez ikakvog interneta, gdje god postoji mobilna mreža. Ali košta i govori mobilnom
 operateru ko s kim razgovara, što Erevos inače skriva; zato je SMS posljednji put, i samo kad ga vi izaberete.

@@ -4235,6 +4235,17 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     setRenaming(peer);
   }
 
+  // The number a contact gave, linked to them with one tap, or not offered again (lib/e2e.ts answerPhone).
+  async function answerPhone(identity: string, link: boolean) {
+    if (!e2e) return;
+    try {
+      await e2e.answerPhone(identity, link);
+      setContacts(e2e.contacts());
+    } catch (error) {
+      setNote(errorText(error));
+    }
+  }
+
   async function acceptRequest(peer: string) {
     if (!e2e) return;
     try {
@@ -8346,6 +8357,22 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 </Row>
               </View>
             ))
+          : null}
+        {selectedContact && e2e
+          ? contacts
+              .filter((c) => c.phoneOffer && `${CONTACT_PREFIX}${c.identity}` === selectedContact)
+              .map((c) => (
+                <View key={`phone-${c.identity}`} style={styles.panel}>
+                  <Text>{t('{name} gave you their phone number: {number}', { name: label(selectedContact, contacts), number: c.phoneOffer! })}</Text>
+                  <Text variant="caption" tone="muted">
+                    {t('Linked, their SMS show in this chat, and SMS when nothing else works reaches them, at what your plan charges for SMS. Link it only if you know it is theirs.')}
+                  </Text>
+                  <Row wrap>
+                    <TextButton title={t('Link')} onPress={() => void answerPhone(c.identity, true)} />
+                    <TextButton title={t('Not now')} onPress={() => void answerPhone(c.identity, false)} />
+                  </Row>
+                </View>
+              ))
           : null}
         {searching !== null ? (
           <Row style={styles.searchBar}>

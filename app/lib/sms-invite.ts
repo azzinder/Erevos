@@ -123,11 +123,5 @@ export function plainNumber(number: string): string {
   return digits.startsWith('+') ? `+${digits.slice(1).replace(/\+/g, '')}` : digits.replace(/\+/g, '');
 }
 
-/** Whether two numbers are the same phone: the same last ten digits, or the same digits when shorter. */
-export function sameNumber(a: string, b: string): boolean {
-  const da = a.replace(/\D/g, '');
-  const db = b.replace(/\D/g, '');
-  if (!da || !db) return false;
-  if (da.length >= 10 && db.length >= 10) return da.slice(-10) === db.slice(-10);
-  return da === db;
-}
+/** Whether two numbers are the same phone (lock/e2e-data.ts). */
+export { sameNumber } from '../lock/e2e-data';

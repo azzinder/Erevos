@@ -468,7 +468,7 @@ export default function SmsSettings() {
           <Card>
             <Text variant="bodyStrong">{t('Your number for your Erevos contacts')}</Text>
             <Text tone="muted">
-              {t("SMS reaches only a contact whose number is linked. With your yes, Erevos gives your number, encrypted, to each of your Erevos contacts, and says whether Erevos is your SMS app: their phones then link it to you by themselves. Never to a message request, nor from hidden chats. Turned off, they are told to forget it.")}
+              {t("SMS reaches only a contact whose number is linked. With your yes, Erevos gives your number, encrypted, to each of your Erevos contacts, and to those you add or accept later, and says whether Erevos is your SMS app. Each of them sees it in your chat and links it with one tap. Never to a message request, nor from hidden chats. Turned off, their phones unlink it, though whoever saw it may have kept it.")}
             </Text>
             <Field label={t('Your number')}>
               <Input value={mine} onChangeText={setMine} placeholder="+30 69…" keyboardType="phone-pad" maxLength={24} editable={!giving} autoCorrect={false} />

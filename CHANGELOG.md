@@ -13,12 +13,14 @@ and 0.1.15 never came out.
 ### For you
 
 - **Your number for your Erevos contacts**: with the owner's yes, under SMS when nothing else works, a space gives its
-  number to its accepted Erevos contacts, encrypted, with whether Erevos is its SMS app (`pn`); their phones link it
-  by themselves unless they linked another, and the SMS card of Ways says whose phone lacks Erevos as its SMS app
-  (`app/lib/e2e.ts`, `app/lock/e2e-data.ts`, `app/app/sms-settings.tsx`, `app/lib/ways.ts`).
+  number (with its country code) to its accepted Erevos contacts whose Erevos reads it (`pw`), encrypted, with whether
+  Erevos is its SMS app (`pn`); each links it only with a tap in the chat (`phoneOffer`, `answerPhone`), and the SMS
+  card of Ways says whose phone lacks Erevos as its SMS app (`app/lib/e2e.ts`,
+  `app/lock/e2e-data.ts`, `app/app/sms-settings.tsx`, `app/app/chat.tsx`, `app/lib/ways.ts`).
 - **Speed dial with Erevos locked comes back after a restore**: a backup now keeps which space the locked copy of the
   numbers is for, never the numbers, and that space writes the copy again when it opens behind the password; a key
-  with no number says where to turn it on (`app/lib/phone-open.ts`, `app/lib/phone-sims.ts`, `app/lock/backup.ts`).
+  with no number says where to turn it on; a copy kept by 3.0.0-rc.8 gets its feed too (`app/lib/phone-open.ts`,
+  `app/lib/phone-sims.ts`, `app/lock/backup.ts`).
 - **LoRa radios on a USB-C cable**: a Meshtastic radio now also links to the phone with a USB-C cable, as the
   Heltec T114 and RAK4631 do: nothing is paired, nothing about the link goes over the air, and the phone powers the
   radio. **Find my radio** shows radios on the cable beside those found by Bluetooth. Android asks whether Erevos may
