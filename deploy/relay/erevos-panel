@@ -80,6 +80,10 @@ run_relay() {
     # shellcheck disable=SC2086 # one NAME=value a word, checked above
     env -i PATH="$PATH" $vars "$RELAY_BIN" "$@"
 }
+# has_phone: whether the file of tokens has a line for the phone called exactly $2 (the name
+# compared as text, never as a pattern: a dot is a dot). without_phone: the file without those lines.
+has_phone() { awk -v n="$2" '$1 ~ /^[0-9a-f]+$/ && length($1) == 64 && $2 == n { found = 1 } END { exit !found }' "$1" 2>/dev/null; }
+without_phone() { awk -v n="$2" '!($1 ~ /^[0-9a-f]+$/ && length($1) == 64 && $2 == n)' "$1"; }
 tokens_file() { f=$(env_value EREVOS_RELAY_TOKENS); [ -n "$f" ] || fail "this relay has no file of tokens"; echo "$f"; }
 
 # Restarts a unit and waits up to 15 seconds: whether it then runs.
@@ -202,11 +206,11 @@ phone-add)
     [ $# -eq 1 ] && name_ok "$1" || refuse "phone-add NAME (letters, digits, . _ -)"
     case $1 in [Oo][Pp][Ee][Nn]-*) refuse "names starting open- are the open places'" ;; esac
     f=$(tokens_file)
-    grep -Eq "^[0-9a-f]{64} $1( |\$)" "$f" 2>/dev/null && refuse "a phone is already called $1"
+    has_phone "$f" "$1" && refuse "a phone is already called $1"
     out=$(run_relay new-token "$1")
     token=$(printf '%s\n' "$out" | sed -n '2p')
     line=$(printf '%s\n' "$out" | tail -n 1)
-    printf '%s' "$line" | grep -Eq "^[0-9a-f]{64} $1\$" || fail "the relay gave no line for the file"
+    printf '%s\n' "$line" | awk -v n="$1" 'NF == 2 && $1 ~ /^[0-9a-f]+$/ && length($1) == 64 && $2 == n { ok = 1 } END { exit !ok }' || fail "the relay gave no line for the file"
     printf '%s # by the panel on %s\n' "$line" "$(date -u +%F)" >> "$f"
     log "phone $1 added by the panel"
     echo "$token"
@@ -214,9 +218,9 @@ phone-add)
 phone-remove)
     [ $# -eq 1 ] && name_ok "$1" || refuse "phone-remove NAME"
     f=$(tokens_file)
-    grep -Eq "^[0-9a-f]{64} $1( |\$)" "$f" 2>/dev/null || fail "no phone is called $1"
+    has_phone "$f" "$1" || fail "no phone is called $1"
     t=$(mktemp "$f.panel.XXXXXX")
-    grep -Ev "^[0-9a-f]{64} $1( |\$)" "$f" > "$t" || true
+    without_phone "$f" "$1" > "$t"
     chown --reference="$f" "$t"; chmod --reference="$f" "$t"; mv -f "$t" "$f"
     log "phone $1 removed by the panel"
     echo "Removed: $1 can no longer use this server."

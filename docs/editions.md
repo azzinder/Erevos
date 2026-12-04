@@ -14,7 +14,7 @@ a version says the edition: 3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite.
 
 | Edition | `EREVOS_EDITION` | Modules | Where |
 |---|---|---|---|
-| **Erevos+** | `plus` (default) | Erevos, Phone, SMS, Collection, Nostr, Matrix, XMPP, and the other networks as they come in (Telegram, Messenger, Signal, Session) | Android, web |
+| **Erevos+** | `plus` (default) | Erevos, Phone, SMS, Collection, Nostr, Matrix, XMPP, and the other networks as they come in (Telegram, Messenger, Signal, Session) | Android, Linux, Windows, web (macOS with the stable release) |
 | **Erevos** | `erevos` | Erevos, Phone, SMS, Collection | Android, Linux, Windows, macOS, Sailfish OS, web |
 | **Erevos Lite** | `lite` | Erevos | Android |
 

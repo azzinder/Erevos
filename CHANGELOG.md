@@ -119,6 +119,9 @@ and 0.1.15 never came out.
   it, the server's tasks: restart, settings (never the secrets) that go back by themselves if the server does not
   start, phones and invites, coupons, certificates, backup and restore, and the switch to the next version and back
   (`deploy/relay/README.md`, **A panel on another machine**).
+- **A phone's name is only that name on the Panel**: removing the phone `home.pc` no longer also removes `homeXpc`, and
+  adding one is refused only when that very name is there; the name is compared as text, never as a pattern
+  (`deploy/relay/erevos-panel`, `app/checks/panel-phones.check.ts`).
 - **The Panel sees each whole server**: `erevos-panel status` also gives the machine as the Panel shows it, the same
   for every server: the call traffic live and over 24 hours and 7 days, the firewall, the keys against the newest
   backup, the backups, the errors and the phones' lines without their hashes (`deploy/relay/erevos-status`).

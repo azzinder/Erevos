@@ -104,7 +104,7 @@ The second number of the version says which one it is.
 |---|---|---|---|
 | **Erevos Lite** (3.2.x) | `app.erevos.lite` | Erevos's own chats and calls only, with the fewest permissions | Android, from [erevos-lite-releases](https://github.com/azzinder/erevos-lite-releases/releases) |
 | **Erevos** (3.0.x) | `app.erevos` | All of the above, plus Phone, SMS, the Collection and its camera | Android, Linux, Windows, macOS, Sailfish OS, web |
-| **Erevos+** (3.1.x) | `app.erevos.plus` | All of Erevos, plus Telegram, Messenger, Signal, Session, Matrix, XMPP and Nostr | Android, web; source at [ErevosPlus](https://github.com/azzinder/ErevosPlus) |
+| **Erevos+** (3.1.x) | `app.erevos.plus` | All of Erevos, plus Telegram, Messenger, Signal, Session, Matrix, XMPP and Nostr | Android, Linux, Windows, web (macOS with the stable release); source at [ErevosPlus](https://github.com/azzinder/ErevosPlus) |
 
 Moving from one to another is done in **Settings → General → Updates**, and a backup for the move takes everything along
 ([docs/editions.md](docs/editions.md)).
