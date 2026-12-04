@@ -2957,7 +2957,7 @@ mais funciona**.
   contatos do Erevos**. Só com esse seu sim, o Erevos dá seu número, criptografado, a cada um dos seus contatos do
   Erevos, e aos que você adicionar ou aceitar depois, e diz se o Erevos é o seu app de SMS. Nunca para uma solicitação
   de mensagem, nem a partir de conversas ocultas. Cada um o vê na conversa de vocês, numa linha com **Conectar** e
-  **Agora não**: só o toque da pessoa o vincula, pois um número vinculado traz os SMS dele para essa conversa e é para
+  **Não**: só o toque da pessoa o vincula, pois um número vinculado traz os SMS dele para essa conversa e é para
   lá que vai o SMS quando nada mais funciona, pelo que o plano dela cobra. **Parar de dar meu número** faz os celulares
   deles o desvincularem, mas quem o viu pode tê-lo guardado. Cada um deles dá o seu só com o próprio sim.
 

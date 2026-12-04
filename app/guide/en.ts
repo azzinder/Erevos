@@ -2761,7 +2761,7 @@ for one in their chat's **Details** → **SMS when nothing else works**.
   works**, type your number with its country code (like +30 691 234 5678) and tap **Give my number to my Erevos
   contacts**. With that yes of yours only, Erevos gives your number, encrypted, to each of your Erevos contacts, and to
   those you add or accept later, and says whether Erevos is your SMS app. Never to a message request, nor from hidden
-  chats. Each of them sees it in your chat, as a line with **Link** and **Not now**: only their tap links it, as a
+  chats. Each of them sees it in your chat, as a line with **Link** and **No**: only their tap links it, as a
   linked number takes its SMS into that chat and is where SMS when nothing else works goes, at what their plan charges.
   **Stop giving my number** has their phones unlink it, though whoever saw it may have kept it. Each of them gives
   theirs only with their own yes.

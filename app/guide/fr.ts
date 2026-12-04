@@ -3131,8 +3131,7 @@ ne marche**.
   d’autre ne marche**, tape ton numéro avec son indicatif pays (comme +33 6 12 34 56 78) et touche **Donner mon numéro à
   mes contacts Erevos**. Avec ce seul oui de ta part, Erevos donne ton numéro, chiffré, à chacun de tes contacts Erevos,
   et à ceux que tu ajoutes ou acceptes plus tard, et dit si Erevos est ton app SMS. Jamais à une demande de message, ni
-  depuis les discussions cachées. Chacun le voit dans votre discussion, sur une ligne avec **Associer** et **Pas
-  maintenant** : seul son toucher l’associe, car un numéro associé amène ses SMS dans cette discussion et c’est là que
+  depuis les discussions cachées. Chacun le voit dans votre discussion, sur une ligne avec **Associer** et **Non** : seul son toucher l’associe, car un numéro associé amène ses SMS dans cette discussion et c’est là que
   va le SMS quand rien d’autre ne marche, au prix de son forfait. **Ne plus donner mon numéro** fait que leurs
   téléphones le dissocient, mais qui l’a vu peut l’avoir gardé. Chacun d’eux ne donne le sien qu’avec son propre oui.
 

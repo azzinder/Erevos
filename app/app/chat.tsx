@@ -148,7 +148,7 @@ import { loadWatched, rewatchLost, unwatchPocket, wasWatchedQueue, watchPocket }
 import { keepPlace, keepsPlace } from '../lock/hidden-keep';
 import { isRingedQueue, loadRinged, moveRingPocket, ringPocket, unringPocket } from '../lock/hidden-ring';
 import { CAN_COLLECT, importFromChat } from '../lib/collection-import';
-import { useModules } from '../lib/modules';
+import { moduleOn, useModules } from '../lib/modules';
 import { hiddenPlaceOpen } from '../lock/collection-data';
 import { hiddenHolder, POCKETS } from '../lock/sealed-file';
 import { openOwnSticker, type OwnSticker, type StickerPlace } from '../lock/sticker-data';
@@ -8358,7 +8358,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               </View>
             ))
           : null}
-        {selectedContact && e2e
+        {/* Only where a linked number does something: on a phone with SMS, never in hidden chats. */}
+        {selectedContact && e2e && !hiddenKey && !e2e.onLinkedDevice() && smsPacketsReady() && moduleOn('sms')
           ? contacts
               .filter((c) => c.phoneOffer && `${CONTACT_PREFIX}${c.identity}` === selectedContact)
               .map((c) => (
@@ -8369,7 +8370,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   </Text>
                   <Row wrap>
                     <TextButton title={t('Link')} onPress={() => void answerPhone(c.identity, true)} />
-                    <TextButton title={t('Not now')} onPress={() => void answerPhone(c.identity, false)} />
+                    <TextButton title={t('No')} onPress={() => void answerPhone(c.identity, false)} />
                   </Row>
                 </View>
               ))

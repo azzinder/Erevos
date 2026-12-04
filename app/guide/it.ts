@@ -2988,7 +2988,7 @@ tutti i contatti**), o per uno solo nei **Dettagli** della sua chat → **SMS qu
   nient’altro funziona**, scrivi il tuo numero con il prefisso del paese (come +39 312 345 6789) e tocca **Dai il mio
   numero ai miei contatti Erevos**. Solo con quel tuo sì, Erevos dà il tuo numero, cifrato, a ognuno dei tuoi contatti
   Erevos, e a quelli che aggiungi o accetti più avanti, e dice se Erevos è la tua app SMS. Mai a una richiesta di
-  messaggi, né dalle chat nascoste. Ognuno lo vede nella vostra chat, in una riga con **Collega** e **Non ora**: solo il
+  messaggi, né dalle chat nascoste. Ognuno lo vede nella vostra chat, in una riga con **Collega** e **No**: solo il
   suo tocco lo collega, perché un numero collegato porta i suoi SMS in quella chat ed è lì che va l’SMS quando
   nient’altro funziona, al costo del suo piano. **Smetti di dare il mio numero** fa sì che i loro telefoni lo
   scolleghino, ma chi l’ha visto può averlo tenuto. Ognuno di loro dà il suo solo con il proprio sì.

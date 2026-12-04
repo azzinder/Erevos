@@ -3158,7 +3158,7 @@ nichts geht**.
   meinen Erevos-Kontakten geben**. Nur mit diesem Ja von dir gibt Erevos deine Nummer verschlüsselt an jeden deiner
   Erevos-Kontakte, auch an die, die du später hinzufügst oder annimmst, und sagt, ob Erevos deine SMS-App ist. Nie an
   eine Nachrichtenanfrage, nie aus versteckten Chats. Jeder sieht sie in eurem Chat, als Zeile mit **Verknüpfen** und
-  **Nicht jetzt**: Verknüpft wird sie nur mit seinem Tippen, denn eine verknüpfte Nummer holt ihre SMS in diesen Chat,
+  **Nein**: Verknüpft wird sie nur mit seinem Tippen, denn eine verknüpfte Nummer holt ihre SMS in diesen Chat,
   und dorthin geht SMS, wenn sonst nichts geht, zu dem, was sein Tarif berechnet. **Meine Nummer nicht mehr geben**
   lässt ihre Handys die Verknüpfung aufheben, doch wer sie gesehen hat, kann sie behalten haben. Jeder von ihnen gibt
   seine nur mit seinem eigenen Ja.

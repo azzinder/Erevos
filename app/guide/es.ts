@@ -2978,7 +2978,7 @@ para todos los contactos**), o para uno en los **Detalles** de su chat → **SMS
   funciona**, escribe tu número con su prefijo de país (como +34 612 345 678) y toca **Dar mi número a mis contactos de
   Erevos**. Solo con ese sí tuyo, Erevos da tu número, cifrado, a cada uno de tus contactos de Erevos, y a los que
   añadas o aceptes más tarde, y dice si Erevos es tu app de SMS. Nunca a una solicitud de mensajes, ni desde chats
-  ocultos. Cada uno lo ve en vuestro chat, en una línea con **Vincular** y **Ahora no**: solo su toque lo vincula, ya
+  ocultos. Cada uno lo ve en vuestro chat, en una línea con **Vincular** y **No**: solo su toque lo vincula, ya
   que un número vinculado trae sus SMS a ese chat y es adonde va el SMS cuando nada más funciona, a lo que cobre su
   plan. **Dejar de dar mi número** hace que sus móviles lo desvinculen, aunque quien lo vio puede haberlo guardado. Cada
   uno da el suyo solo con su propio sí.

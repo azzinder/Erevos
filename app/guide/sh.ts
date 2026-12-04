@@ -2841,7 +2841,7 @@ jedan u **Detaljima** njegovog razgovora → **SMS kad ništa drugo ne radi**.
   upišite svoj broj s pozivnim brojem zemlje (npr. +387 61 234 567) i dodirnite **Daj moj broj mojim Erevos
   kontaktima**. Samo uz to vaše da, Erevos daje vaš broj, šifrovan, svakom vašem Erevos kontaktu, i onima koje kasnije
   dodate ili prihvatite, i kaže da li je Erevos vaša SMS aplikacija. Nikad zahtjevu za poruke, ni iz skrivenih
-  razgovora. Svako ga vidi u vašem razgovoru, u redu s **Poveži** i **Ne sada**: povezuje ga samo njegov dodir, jer
+  razgovora. Svako ga vidi u vašem razgovoru, u redu s **Poveži** i **Ne**: povezuje ga samo njegov dodir, jer
   povezan broj donosi svoje SMS u taj razgovor i tamo ide SMS kad ništa drugo ne radi, po cijeni njegove tarife.
   **Prestani davati moj broj** čini da ga njihovi telefoni odvežu, ali ko ga je vidio možda ga je zadržao. Svako od njih
   daje svoj samo uz svoje vlastito da.
