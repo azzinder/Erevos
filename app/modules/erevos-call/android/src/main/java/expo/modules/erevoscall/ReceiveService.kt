@@ -39,6 +39,8 @@ class ReceiveService : Service() {
     }
     receiving = true
     Notices.clearStopped(this)
+    // From when the closings Android keeps are this data's (ExitReasons, #108).
+    ExitReasons.since(this)
     // Started by itself as the phone turned on (BootStart): no space is open yet, only closed ones wait.
     val boot = intent.getBooleanExtra(BOOT, false)
     val notice = Notices.receiving(this, waiting = boot)

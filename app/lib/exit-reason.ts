@@ -6,7 +6,7 @@
 // settings (app/security.tsx), from what Android 11 and later keep (lib/background.ts lastExit).
 
 import type { LastExit } from '../modules/erevos-call';
-import { mark, t } from './i18n';
+import { locale, mark, t } from './i18n';
 
 // ApplicationExitInfo's reasons, in words (#108).
 const EXIT_WHY: Record<number, string> = {
@@ -24,7 +24,7 @@ const EXIT_WHY: Record<number, string> = {
 /** What `lastExit` says, in words: when, and why; '' for none or one older than `within` ms. */
 export function lastExitText(exit: LastExit | null, now = Date.now(), within = 30 * 86_400_000): string {
   if (!exit || now - exit.at > within) return '';
-  const when = new Date(exit.at).toLocaleString();
+  const when = new Date(exit.at).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' });
   const why = EXIT_WHY[exit.reason] ? t(EXIT_WHY[exit.reason]) : t('Android gave no reason.');
   const said = exit.description ? ` ${t('Android said: {text}', { text: exit.description })}` : '';
   return `${t('Last closed by Android: {when}.', { when })} ${why}${said}`;
