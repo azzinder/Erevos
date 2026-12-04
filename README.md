@@ -11,11 +11,12 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
   </picture>
 </p>
 
-<h3 align="center">One private place for your conversations and your files.</h3>
+<h3 align="center">Your private life on your phone, encrypted, in one app.</h3>
 
 <p align="center">
-  Chats and calls with no phone number, no email and no account,<br>
-  over the internet or without it, and an encrypted Collection for your photos, videos, music and documents.
+  A private digital safe and a private way to talk, in one.<br>
+  Chats and calls with no phone number, no email and no account, with or without internet,<br>
+  and an encrypted Collection for your photos, videos, music, files and cards. Part of Project Erevos by LPHL.
 </p>
 
 <p align="center">
@@ -50,22 +51,14 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 > **Early work, not audited.** No one outside the project has reviewed the code or the cryptography yet. Use it,
 > test it and tell us what breaks, but do not rely on it to protect anyone's safety.
 
-## Why Erevos
-
-The well-known apps ask for a phone number, know who talks to whom, and stop when the internet goes down. Erevos asks
-for nothing, and finds a way through whatever is there: the internet, Wi-Fi, Bluetooth, a phone nearby.
+## Talk. Keep. Control.
 
 | | |
 |---|---|
-| **No identity to give away** | No phone number, no email, no user name. You add people with a QR code or a link, or they invite you. |
-| **End-to-end encrypted** | PQXDH and the double ratchet for chats, MLS for groups, new keys every 30 days, safety numbers to compare. |
-| **Less for anyone to see** | A separate server queue for each contact, fixed message sizes, and Tor if you turn it on (it is off by default, as it makes messages slower). |
-| **Hidden spaces** | A second password opens a second, separate Erevos that nothing reveals. Hidden chats, a panic button and a panic password are built in. |
-| **Works without internet** | Phones nearby talk over Bluetooth LE, Wi-Fi Aware, Wi-Fi Direct, the same Wi-Fi or a hotspot, or a LoRa radio. |
-| **Your own server** | Run your own (the program comes with Erevos), use your community's, or start with no server at all. |
-| **Calls and groups** | End-to-end encrypted voice and video, group calls (voice up to 8, video up to 4), voice messages, photos, files and polls. |
-| **A Collection of your own** | Photos, videos, music and files in an encrypted place, with a player, a slideshow and internet radio. |
-| **Phone, SMS and contacts** | On Android Erevos can be your phone, SMS and contacts app too, with the SMS and contacts icons unlocking only themselves. |
+| **Talk** | Messages, voice and video calls and groups, end-to-end encrypted (PQXDH with ML-KEM-768, the double ratchet, MLS for groups), with no phone number, email or user name. You add people with a QR code, a link, a code or two phones side by side. Choose how visible you are: **SPEED**, **ANONYMOUS** (only the server sees your address) or **INVISIBLE** (everything through Tor). Through a server, through Nostr, or with no internet: Bluetooth, Wi-Fi, LoRa, encrypted SMS. Export any chat as a text file. |
+| **Keep** | The Collection: photos, videos, music and files up to 4 GB, each encrypted with its own key, with players, radio and TV. Erevos's own camera puts what it takes straight into it, never into the phone's gallery. **Cards** keep loyalty cards with their barcodes, both sides of an ID card, boarding passes and tickets (.pkpass). Contacts only Erevos sees, a second password for a hidden space, a PIN for each chat, a panic button. |
+| **Control** | One encrypted backup of everything, to a folder or your own WebDAV server or Nextcloud, checked after each one, with a restore test. LPHL's server with nothing to type, a server of your own (the program comes with Erevos), or none at all. Your own Immich server inside the Collection. Voice messages in words, speak to write and translation, all on the phone. |
+| **Your whole phone** | On Android Erevos can be your phone, SMS and contacts app too. Plain calls and SMS are marked not encrypted. |
 | **No ads, no trackers** | Free software, built on others' open-source work that is credited in the app. Nobody pays, nothing is collected. |
 
 ## Who it is for
@@ -74,8 +67,8 @@ For anyone who wants to talk with the people close to them without handing over 
 families, groups and communities that would rather run their own server, and people whose internet is down
 or blocked and who need a way to reach each other nearby.
 
-Want your Telegram, Messenger, Signal, Session, Matrix and XMPP chats in the same app? That is
-[Erevos+](#erevos), below.
+Only want messages and calls? That is [Erevos Lite](#three-apps-one-core). Want your Telegram, Messenger, Signal,
+Session, Matrix and XMPP chats in the same app? That is [Erevos+](#three-apps-one-core).
 
 ## Get it
 
@@ -102,19 +95,26 @@ Get Erevos only from the [releases page](https://github.com/azzinder/erevos-rele
 [web app](https://erevos-web.lphl.nekten.eu), the [website](https://lphl.nekten.eu/erevos) or the app's own
 **Updates**. A copy from anywhere else is not ours.
 
-### Erevos+
+## Three apps, one core
 
-Erevos+ is Erevos with more networks in it: Telegram, Facebook Messenger, Signal, Session, Matrix, XMPP and chats
-with other Nostr apps, next to Erevos's own chats. It is the same app with the same key and the same data, for
-Android only. To move to it, and back again: **Settings → General → Updates → Next update: Erevos+** (or **Erevos**).
-Its releases are titled **Erevos+ x.y.z** and are never the *Latest* one.
+One codebase gives three apps, each signed with the same key and each with its own data, so they can sit side by side.
+The second number of the version says which one it is.
+
+| App | Package | What it has | Where |
+|---|---|---|---|
+| **Erevos Lite** (3.2.x) | `app.erevos.lite` | Erevos's own chats and calls only, with the fewest permissions | Android, from [erevos-lite-releases](https://github.com/azzinder/erevos-lite-releases/releases) |
+| **Erevos** (3.0.x) | `app.erevos` | All of the above, plus Phone, SMS, the Collection and its camera | Android, Linux, Windows, macOS, Sailfish OS, web |
+| **Erevos+** (3.1.x) | `app.erevos.plus` | All of Erevos, plus Telegram, Messenger, Signal, Session, Matrix, XMPP and Nostr | Android, web; source at [ErevosPlus](https://github.com/azzinder/ErevosPlus) |
+
+Moving from one to another is done in **Settings → General → Updates**, and a backup for the move takes everything along
+([docs/editions.md](docs/editions.md)).
 
 ## Honest limits
 
 - **Not audited.** The cryptography follows published designs, but no independent expert has checked the code.
   An [AI-assisted review](#ai-assisted-security-review-november-2026) is not a substitute for one.
 - **Not everything has been tried on real phones.** The newest features among them; the changelog and the guide say which.
-- **A server sees some things.** Not what you write, but when messages arrive and, unless you turn Tor on, the address
+- **A server sees some things.** Not what you write, but when messages arrive and, unless the space is on INVISIBLE, the address
   your phone connects from.
 - **SMS are not private.** When Erevos is your SMS app, your carrier sees SMS as with any app.
 
