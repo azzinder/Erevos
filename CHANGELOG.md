@@ -8,6 +8,19 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
+## 3.2.0-rc.9 (2026-12-04)
+
+The ninth release candidate of Erevos Lite: Erevos 3.0.0-rc.9 for Erevos's own chats and calls, with what is below.
+
+### For you
+
+- What Erevos 3.0.0-rc.9 brought: **why Android closed Erevos**: the notice that says Android closed it in the
+  background gives the reason in short, and the background settings say when it last happened and why.
+- **Find leftovers asks first** whether every PIN and password is typed, and **what takes room** speaks in words.
+- **Delete a chat's messages from the list**, and **How visible are you?** shows who sees your address.
+- **Backups to your own server over SSH (SFTP)**, beside WebDAV (Nextcloud).
+- **LoRa radios on a USB-C cable**, and a new radio's region and settings set in Erevos.
+
 ## 3.0.0-rc.9 (2026-12-04)
 
 ### For you

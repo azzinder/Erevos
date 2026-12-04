@@ -30,6 +30,13 @@ export const NEXT: Changes = {
 
 export const VERSIONS: WhatsNew[] = [
   {
+    version: '3.2.0-rc.9',
+    forYou: [
+      mark("**Release candidate 9**: Erevos Lite with what Erevos 3.0.0-rc.9 brought to its chats: the notice that Android closed it in the background says why, Find leftovers asks first whether every PIN and password is typed, what takes room speaks in words, a chat's messages can be deleted from the list, How visible are you? shows who sees your address, backups go to your own server over SSH (SFTP) too, and a LoRa radio links on a USB-C cable, with its settings in Erevos."),
+    ],
+    underTheHood: [],
+  },
+  {
     version: '3.0.0-rc.9',
     forYou: [
       mark("**Why Android closed Erevos**: when Android closes Erevos in the background, the quiet notice that says so now gives the reason Android gave in short, such as the phone being short of memory. On Android 11 and later, **Settings** → **Notifications** → **In the background** also says when it last happened and why, for a month. Nothing of it leaves the phone. See [Chat through a server](#relay)."),
