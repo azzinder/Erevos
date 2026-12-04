@@ -185,6 +185,7 @@ export const phone: Record<string, string> = {
   "Hold a key from 2 to 9 on an empty keypad to call its number. 1 calls the voicemail. Kept sealed in this space.": "Zadržite tipku od 2 do 9 na praznoj tastaturi da pozovete njen broj. 1 poziva govornu poštu. Čuvaju se šifrovano u ovom prostoru.",
   "Set": "Postavi",
   "Speed dial works with Erevos unlocked.": "Brzo biranje radi kad je Erevos otključan.",
+  "No number on {key}. Unlock Erevos to put one on it.": "Nema broja na {key}. Otključajte Erevos da stavite jedan.",
   "No number on {key} with Erevos locked. Unlock Erevos and turn it on under Phone → Settings: Let speed dial work with Erevos locked.": "Nema broja na {key} kad je Erevos zaključan. Otključajte Erevos i uključite to pod «Telefon» → «Postavke»: «Brzo biranje i kad je Erevos zaključan».",
   "{name} is on speed dial {key}. Hold {key} to call.": "{name} je na brzom biranju {key}. Zadržite {key} za poziv.",
   "Speed dial {key}": "Brzo biranje {key}",

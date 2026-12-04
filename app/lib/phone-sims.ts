@@ -9,7 +9,7 @@
 import { loadPhoneData, MAX_SIMS, savePhoneData, type PhoneData, type SpeedDial } from '../lock/phone-data';
 import type { PhoneAccount } from '../modules/erevos-phone';
 import { randomBytes, toHex } from './crypto';
-import { lockedSpeedDials, lockedSpeedFeed, lockedSpeedIs, setLockedSpeedDials } from './phone-open';
+import { lockedSpeedDials, lockedSpeedFeed, lockedSpeedIs, keepLockedSpeedFeed, setLockedSpeedDials } from './phone-open';
 import { plainNumber, sameNumber } from './sms-invite';
 
 export class PhoneSims {
@@ -72,7 +72,10 @@ export class PhoneSims {
    *  place, and only while the Phone opens without the password. */
   async keepLockedCopy(): Promise<void> {
     const feed = this.data.lockedFeed;
-    if (!feed || (await lockedSpeedFeed()) !== feed || (await lockedSpeedDials()) !== null) return;
+    if (!feed) return;
+    // A copy kept before the feed was kept with it: the feed is written now, for the next restore.
+    if (await lockedSpeedIs(feed)) return keepLockedSpeedFeed(feed);
+    if ((await lockedSpeedFeed()) !== feed || (await lockedSpeedDials()) !== null) return;
     await setLockedSpeedDials({ feed, keys: this.data.speed });
   }
 

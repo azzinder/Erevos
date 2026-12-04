@@ -185,6 +185,7 @@ export const phone: Record<string, string> = {
   "Hold a key from 2 to 9 on an empty keypad to call its number. 1 calls the voicemail. Kept sealed in this space.": "Tieni premuto un tasto da 2 a 9 a tastierino vuoto per chiamarne il numero. L’1 chiama la segreteria. Conservati cifrati in questo spazio.",
   "Set": "Imposta",
   "Speed dial works with Erevos unlocked.": "La chiamata rapida funziona con Erevos sbloccato.",
+  "No number on {key}. Unlock Erevos to put one on it.": "Nessun numero sul {key}. Sblocca Erevos per metterne uno.",
   "No number on {key} with Erevos locked. Unlock Erevos and turn it on under Phone → Settings: Let speed dial work with Erevos locked.": "Nessun numero sul {key} con Erevos bloccato. Sblocca Erevos e attivala in «Telefono» → «Impostazioni»: «Chiamata rapida anche con Erevos bloccato».",
   "{name} is on speed dial {key}. Hold {key} to call.": "{name} è sulla chiamata rapida {key}. Tieni premuto {key} per chiamare.",
   "Speed dial {key}": "Chiamata rapida {key}",

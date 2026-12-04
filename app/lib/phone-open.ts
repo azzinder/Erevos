@@ -105,3 +105,10 @@ export async function lockedSpeedFeed(): Promise<string> {
     return '';
   }
 }
+
+/** Writes the `feed` beside a copy kept before it was written with it (Erevos 3.0.0-rc.8 and
+ *  before), so a backup made from now on brings the copy back after a restore too. */
+export async function keepLockedSpeedFeed(feed: string): Promise<void> {
+  if (!(await lockedSpeedIs(feed)) || (await lockedSpeedFeed()) === feed) return;
+  await secureSet(FEED_KEY, feed);
+}

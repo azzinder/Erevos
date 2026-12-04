@@ -364,7 +364,12 @@ export function PhoneView({ params, locked }: { params: { number?: string; tab?:
           return;
         }
         press();
-        setNote(t('No number on {key} with Erevos locked. Unlock Erevos and turn it on under Phone → Settings: Let speed dial work with Erevos locked.', { key }));
+        // With a copy, speed dial works locked and only this key has none; without, it is off.
+        setNote(
+          copy
+            ? t('No number on {key}. Unlock Erevos to put one on it.', { key })
+            : t('No number on {key} with Erevos locked. Unlock Erevos and turn it on under Phone → Settings: Let speed dial work with Erevos locked.', { key }),
+        );
       });
       return;
     }
