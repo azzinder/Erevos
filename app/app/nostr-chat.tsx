@@ -3,10 +3,11 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { DayMark } from '../components/chat-thread-lines';
 import { KeyboardPaddedView } from '../components/keyboard';
 import { LinkedText } from '../components/linked-text';
 import { keptName, StarredHere, useKeep } from '../components/keep-actions';
@@ -32,6 +33,7 @@ import { PlaceSheet } from '../components/place-sheet';
 import { chosenStyle, SelectBar, selectAction, useSelection } from '../components/select-bar';
 import { Button, Input, OptionList, Page, Row, Sheet, Text } from '../components/ui';
 import { ask } from '../lib/alert';
+import { newDayAt } from '../lib/day-mark';
 import { nostrHistory } from '../lib/chat-history-adapters';
 import type { Place } from '../lib/chat-parts';
 import { heldIn } from '../lib/chat-writing';
@@ -543,22 +545,24 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
       ) : null}
 
       <View style={THREAD_GROWS} {...threadProps}>
-        {shownList.map((message) => (
-          <Bubble
-            key={message.id}
-            state={state}
-            message={message}
-            group={group}
-            people={people}
-            answered={answeredBy(message)}
-            onRetry={() => nostrDmRetry(key, message.id).catch(fail)}
-            onMenu={() => setMenuFor(message.id)}
-            onSign={message.state !== 'failed' ? (sign) => void react(message, sign) : undefined}
-            chosen={selection.chosen.has(message.id)}
-            onChoose={selection.on ? () => selection.toggle(message.id) : undefined}
-            onLayout={place(message.id)}
-            starred={keep.starred.has(message.id)}
-          />
+        {shownList.map((message, i) => (
+          <Fragment key={message.id}>
+            {newDayAt(shownList[i - 1]?.at, message.at) ? <DayMark at={message.at} /> : null}
+            <Bubble
+              state={state}
+              message={message}
+              group={group}
+              people={people}
+              answered={answeredBy(message)}
+              onRetry={() => nostrDmRetry(key, message.id).catch(fail)}
+              onMenu={() => setMenuFor(message.id)}
+              onSign={message.state !== 'failed' ? (sign) => void react(message, sign) : undefined}
+              chosen={selection.chosen.has(message.id)}
+              onChoose={selection.on ? () => selection.toggle(message.id) : undefined}
+              onLayout={place(message.id)}
+              starred={keep.starred.has(message.id)}
+            />
+          </Fragment>
         ))}
       </View>
       <HeldBubbles held={heldIn(state.writing, key)} account={() => nostrDmWriting(where)} say={setNote} />

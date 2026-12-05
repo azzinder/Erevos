@@ -6,10 +6,11 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { setLang } from '../lib/i18n';
-import { dayLabel, sameDay } from '../lib/day-mark';
+import { dayLabel, newDayAt, sameDay } from '../lib/day-mark';
 
 // Saturday 21 November 2026, 09:30 on this machine's clock.
 const NOW = new Date(2026, 10, 21, 9, 30).getTime();
@@ -48,4 +49,21 @@ test('in Greek, with the weekday first in upper case', async () => {
 test('same day by the calendar, not by 24 hours', () => {
   assert.equal(sameDay(on(2026, 11, 21, 0), on(2026, 11, 21, 23)), true);
   assert.equal(sameDay(on(2026, 11, 20, 23), on(2026, 11, 21, 0)), false);
+});
+
+test('a new day only where the one before is of another day, or there is none', () => {
+  assert.equal(newDayAt(undefined, on(2026, 11, 21)), true);
+  assert.equal(newDayAt(on(2026, 11, 21, 8), on(2026, 11, 21, 20)), false);
+  assert.equal(newDayAt(on(2026, 11, 20, 23), on(2026, 11, 21, 0)), true);
+  // A message with no time (not sent yet) has no day over it.
+  assert.equal(newDayAt(on(2026, 11, 21), 0), false);
+});
+
+// #110: the chats of Matrix, XMPP and Nostr have the day over the first message of each day too,
+// as Erevos's own chats do (components/chat-thread-lines.tsx DayMark).
+test('the network chats put the day over their messages', () => {
+  for (const screen of ['matrix-chat', 'xmpp-chat', 'nostr-chat']) {
+    const source = readFileSync(new URL(`../app/${screen}.tsx`, import.meta.url), 'utf8');
+    assert.match(source, /newDayAt\([^)]*\) \? <DayMark at=\{message\.(ts|at)\} \/> : null/, screen);
+  }
 });

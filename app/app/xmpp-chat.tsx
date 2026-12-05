@@ -3,10 +3,11 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { DayMark } from '../components/chat-thread-lines';
 import { KeyboardPaddedView } from '../components/keyboard';
 import { LinkedText } from '../components/linked-text';
 import { StarredHere, useKeep } from '../components/keep-actions';
@@ -36,6 +37,7 @@ import { IconButton } from '../components/composer';
 import { CloseIcon, MoreIcon, OptionsIcon, PlusIcon } from '../components/icons';
 import { Button, Card, Chip, Input, OptionList, Page, Row, SectionTitle, Sheet, Text, TextButton } from '../components/ui';
 import { ask } from '../lib/alert';
+import { newDayAt } from '../lib/day-mark';
 import { currentCall } from '../lib/call';
 import { shownLine } from '../lib/call-lines';
 import { callPermissions } from '../lib/call-permissions';
@@ -846,24 +848,26 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
           ) : null}
 
           <View style={THREAD_GROWS} {...threadProps}>
-            {shownList.map((message) => {
+            {shownList.map((message, i) => {
               // While messages are chosen, a tap or a hold on one adds it or takes it out.
               const choose = selection.on && menuable(message) ? () => selection.toggle(message.id) : undefined;
               return (
-                <Bubble
-                  key={message.id}
-                  message={message}
-                  group={!!room}
-                  me={me}
-                  answered={answeredBy(message)}
-                  chosen={selection.chosen.has(message.id)}
-                  onPress={choose}
-                  onReact={menuable(message) && (!room || message.sid) ? (emoji) => react(message.id, emoji) : undefined}
-                  onMenu={selection.on ? choose : menuable(message) || notSent(message) ? () => setMenuFor(message.id) : undefined}
-                  onDuration={(ms) => void xmppHeard(jid, message.id, ms).catch(() => undefined)}
-                  onLayout={place(message.id)}
-                  starred={keep.starred.has(message.id)}
-                />
+                <Fragment key={message.id}>
+                  {newDayAt(shownList[i - 1]?.at, message.at) ? <DayMark at={message.at} /> : null}
+                  <Bubble
+                    message={message}
+                    group={!!room}
+                    me={me}
+                    answered={answeredBy(message)}
+                    chosen={selection.chosen.has(message.id)}
+                    onPress={choose}
+                    onReact={menuable(message) && (!room || message.sid) ? (emoji) => react(message.id, emoji) : undefined}
+                    onMenu={selection.on ? choose : menuable(message) || notSent(message) ? () => setMenuFor(message.id) : undefined}
+                    onDuration={(ms) => void xmppHeard(jid, message.id, ms).catch(() => undefined)}
+                    onLayout={place(message.id)}
+                    starred={keep.starred.has(message.id)}
+                  />
+                </Fragment>
               );
             })}
           </View>

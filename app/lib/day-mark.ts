@@ -23,6 +23,9 @@ function daysBefore(at: number, now: number): number {
   return Math.round((start(n) - start(d)) / 86_400_000);
 }
 
+/** Whether a message at `at` starts a new day after the one before it, at `before` (none: the first). */
+export const newDayAt = (before: number | undefined, at: number | undefined): boolean => !!at && (!before || !sameDay(before, at));
+
 /** The day `at` as its chat shows it, `now` being when it is read. */
 export function dayLabel(at: number, now: number = Date.now()): string {
   const days = daysBefore(at, now);

@@ -3,10 +3,11 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { DayMark } from '../components/chat-thread-lines';
 import { KeyboardPaddedView } from '../components/keyboard';
 import { StarredHere, useKeep } from '../components/keep-actions';
 import { MatrixRoomInfo } from '../components/matrix-members';
@@ -37,6 +38,7 @@ import { CloseIcon, MoreIcon, OptionsIcon, PlusIcon } from '../components/icons'
 import { Button, Chip, Input, OptionList, Page, Row, Sheet, Text } from '../components/ui';
 import { WhoRead } from '../components/who-read';
 import { ask } from '../lib/alert';
+import { newDayAt } from '../lib/day-mark';
 import { vanishTimer } from '../lib/chat-rules';
 import { callPermissions } from '../lib/call-permissions';
 import { callsOff, callsOffNote } from '../lib/modes';
@@ -806,25 +808,27 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
             <Button title={earlier ? t('Fetching…') : t('Load earlier messages')} kind="secondary" compact disabled={earlier} onPress={() => void loadEarlier()} />
           </Row>
         ) : null}
-        {shownMessages.map((message) => (
-          <MatrixBubble
-            key={message.id}
-            message={message}
-            me={me}
-            sender={room.members[message.sender]?.name || message.sender}
-            answered={answeredBy(message)}
-            names={(who) => room.members[who]?.name || who}
-            onVote={(option) => vote(message, option)}
-            onThread={!thread ? () => router.push({ pathname: '/matrix-chat', params: { room: roomId, thread: message.id, ...whereParams(where) } }) : undefined}
-            lit={lit === message.id}
-            onReact={(emoji) => void react(message.id, emoji)}
-            onMenu={menuable(message) && !selection.on ? () => setMenuFor(message.id) : undefined}
-            chosen={selection.chosen.has(message.id)}
-            onChoose={selection.on && choosable(message) ? () => selection.toggle(message.id) : undefined}
-            onLayout={place(message.id)}
-            mark={message.sender === me && !message.state && !message.call && !message.deleted ? (readByAll(room, message, me) ? '✓✓✓' : '✓') : undefined}
-            starred={keep.starred.has(message.id)}
-          />
+        {shownMessages.map((message, i) => (
+          <Fragment key={message.id}>
+            {newDayAt(shownMessages[i - 1]?.ts, message.ts) ? <DayMark at={message.ts} /> : null}
+            <MatrixBubble
+              message={message}
+              me={me}
+              sender={room.members[message.sender]?.name || message.sender}
+              answered={answeredBy(message)}
+              names={(who) => room.members[who]?.name || who}
+              onVote={(option) => vote(message, option)}
+              onThread={!thread ? () => router.push({ pathname: '/matrix-chat', params: { room: roomId, thread: message.id, ...whereParams(where) } }) : undefined}
+              lit={lit === message.id}
+              onReact={(emoji) => void react(message.id, emoji)}
+              onMenu={menuable(message) && !selection.on ? () => setMenuFor(message.id) : undefined}
+              chosen={selection.chosen.has(message.id)}
+              onChoose={selection.on && choosable(message) ? () => selection.toggle(message.id) : undefined}
+              onLayout={place(message.id)}
+              mark={message.sender === me && !message.state && !message.call && !message.deleted ? (readByAll(room, message, me) ? '✓✓✓' : '✓') : undefined}
+              starred={keep.starred.has(message.id)}
+            />
+          </Fragment>
         ))}
       </View>
       <HeldBubbles held={heldIn(state.writing, roomId).filter((held) => (held.thread ?? '') === (thread ?? ''))} account={() => matrixWriting(where)} say={setNote} />
