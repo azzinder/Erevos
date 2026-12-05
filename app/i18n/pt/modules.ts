@@ -32,4 +32,6 @@ export const modulesText: Record<string, string> = {
   "Its chats leave the list, and their messages do not come while it is off. Nothing is deleted: the account and the chats are there again when you turn it on.": "As conversas dela saem da lista, e as mensagens não chegam enquanto estiver desativada. Nada é apagado: a conta e as conversas voltam quando você a ativa.",
   "A backup was just restored. What Android lets Erevos do, and which apps make calls and send SMS, stay with each phone and come with no backup: this is what the modules on need on this phone.":
     "Um backup acabou de ser restaurado. O que o Android permite ao Erevos, e quais apps fazem as chamadas e enviam os SMS, ficam com cada celular e não vêm com nenhum backup: isto é o que os módulos ativados precisam neste celular.",
+  "Your phone's SMS: they come here through the phone. To stop them, turn off On my linked devices too on the phone, under Settings → Phone and SMS → SMS.":
+    "Os SMS do seu celular: eles chegam aqui pelo celular. Para pará-los, desative Também nos meus dispositivos conectados no celular, em Configurações → Telefone e SMS → SMS.",
 };

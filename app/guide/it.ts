@@ -412,6 +412,10 @@ aggiornamento ogni modulo resta attivo, come prima, finché non li cambi.
   Erevos le chiamate o gli SMS, conservati come prima. **Apri App predefinite** sceglie un’altra app.
 - **Il Telefono da solo:** senza nessun modulo che porti messaggi, la schermata principale lo dice, con **Telefono** e
   **Moduli**.
+- [~] **Gli SMS del telefono su un dispositivo collegato:** un computer o un browser non ha SMS propri, quindi lì non
+  sono un interruttore. Finché il telefono li dà, **Moduli** li mostra come del telefono, e si disattivano sul
+  telefono: **Impostazioni** → **Telefono e SMS** → **SMS** → **Anche sui miei dispositivi collegati**, vedi
+  [SMS](#sms).
 - **Conservato sul telefono:** la scelta vale per questo telefono, uguale in ogni spazio, ed è conservata fuori dagli
   spazi, come le icone, perché il Telefono può aprirsi senza la password.
 
@@ -4599,6 +4603,10 @@ messaggi e impostazioni sigillati allo stesso modo, nello spazio di Safari per l
    password**). Sul web conta più che mai: vedi più sotto.
 4. Imposta il server e aggiungi i contatti come sul telefono, vedi [Chat tramite un server](#relay).
 
+> **Non eliminare mai Erevos dalla schermata Home, né i suoi dati nel browser, per aggiornarlo: i suoi contatti,
+> messaggi e impostazioni se ne vanno con lui, e solo un backup li riporta indietro.** Si aggiorna da solo, vedi
+> [Aggiornamenti](#updates).
+
 **Come si controlla da sé.** Una web app è codice che invia il server, quindi un server violato, o a cui viene
 ordinato, potrebbe inviare codice modificato. Erevos non prende quel codice sulla fiducia:
 
@@ -4736,6 +4744,11 @@ versione, senza chiedere a GitHub, come spiega **Avvisato quando esce una nuova 
    Tramite Tor una nuova versione viene segnalata, ma non si scarica qui, perché il suo pacchetto è più grande di
    quanto accetti il Tor di Erevos: disattiva **Tramite Tor** per un momento per installarla, oppure scaricala dalla
    pagina delle versioni in Tor Browser.
+
+[~] **La web app** (su un iPhone, o in un browser) si aggiorna da sola: una nuova versione firmata parte la prossima
+volta che Erevos si apre, e **Impostazioni** → **Privacy e sicurezza** → **Questa web app** → **Cerca un
+aggiornamento** cerca subito. **Non eliminare mai Erevos dalla schermata Home, né i suoi dati nel browser, per
+aggiornarlo: i suoi contatti, messaggi e impostazioni se ne vanno con lui, e solo un backup li riporta indietro.**
 
 Una versione come **4.0.0-rc.1** è una versione di prova prima della 4.0.0 (una release candidate): si installa e si
 aggiorna come ogni altra, e la 4.0.0 arriva dopo.

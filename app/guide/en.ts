@@ -389,6 +389,9 @@ an update every module stays on, as before, until you change them.
   calls or the SMS, kept as before. **Open Default apps** chooses another app.
 - **The Phone alone:** with no module that brings messages on, the home screen says so, with **Phone** and
   **Modules**.
+- [~] **The phone's SMS on a linked device:** a computer or a browser has no SMS of its own, so there they are no
+  switch. While the phone gives them, **Modules** lists them as the phone's, turned off on the phone: **Settings** →
+  **Phone and SMS** → **SMS** → **On my linked devices too**, see [SMS](#sms).
 - **Kept on the phone:** the choice is for this phone, the same in every space, and kept outside the spaces, as the
   icons are, since the Phone may open without the password.
 
@@ -4228,6 +4231,9 @@ sealed the same way, in Safari's storage for the app.
    web it matters most: see below.
 4. Set the server and add contacts as on the phone, see [Chat through a server](#relay).
 
+> **Never delete Erevos from the home screen, or its data in the browser, to update it: its contacts, messages and
+> settings go with it, and only a backup brings them back.** It updates itself, see [Updates](#updates).
+
 **How it checks itself.** A web app is code the server sends, so a server that is broken into, or ordered to, could
 send changed code. Erevos does not take that code on trust:
 
@@ -4355,6 +4361,11 @@ asking GitHub, as **Told when a new version is out** below says. To update:
    the file Erevos names, the one of the package you have, and update as in the table below.
    Through Tor a new version is told, but it does not download here, as its package is larger than Erevos's Tor takes:
    turn **Through Tor** off for a moment to install it, or download it from the releases page in Tor Browser.
+
+[~] **The web app** (on an iPhone, or in a browser) updates itself: a new signed version starts the next time Erevos
+opens, and **Settings** → **Privacy and security** → **This web app** → **Look for an update** looks at once. **Never
+delete Erevos from the home screen, or its data in the browser, to update it: its contacts, messages and settings go
+with it, and only a backup brings them back.**
 
 A version such as **4.0.0-rc.1** is a test version before 4.0.0 (a release candidate): it installs and updates like
 any other, and 4.0.0 comes after it.

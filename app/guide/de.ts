@@ -435,6 +435,10 @@ einem Update bleibt jedes Modul an, wie bisher, bis du sie änderst.
   weiterhin die Anrufe oder die SMS, wie bisher gespeichert. **Standard-Apps öffnen** wählt eine andere App.
 - **Das Telefon allein:** Ohne ein Modul, das Nachrichten bringt, sagt der Startbildschirm es, mit **Telefon** und
   **Module**.
+- [~] **Die SMS des Telefons auf einem verknüpften Gerät:** Ein Computer oder ein Browser hat keine eigenen SMS, daher
+  sind sie dort kein Schalter. Solange das Telefon sie gibt, zeigt **Module** sie als die des Telefons, ausgeschaltet
+  werden sie auf dem Telefon: **Einstellungen** → **Telefon und SMS** → **SMS** → **Auch auf meinen verknüpften
+  Geräten**, siehe [SMS](#sms).
 - **Auf dem Telefon gespeichert:** Die Wahl gilt für dieses Telefon, in jedem Bereich gleich, und wird außerhalb der
   Bereiche gespeichert, wie die Symbole, da das Telefon ohne das Passwort öffnen kann.
 
@@ -4853,6 +4857,10 @@ Kontakte, Nachrichten und Einstellungen auf dieselbe Weise versiegelt auf, im Sp
    **Sperre und zweites Passwort**). Im Web ist sie am wichtigsten: siehe unten.
 4. Stelle den Server ein und füge Kontakte hinzu wie auf dem Telefon, siehe [Chat über einen Server](#relay).
 
+> **Lösche Erevos nie vom Home-Bildschirm, und auch nicht seine Daten im Browser, um es zu aktualisieren: Seine
+> Kontakte, Nachrichten und Einstellungen gehen damit verloren, und nur ein Backup bringt sie zurück.** Es
+> aktualisiert sich selbst, siehe [Updates](#updates).
+
 **Wie es sich selbst prüft.** Eine Web-App ist Code, den der Server schickt, also könnte ein Server, in den
 eingebrochen wird oder dem es befohlen wird, veränderten Code schicken. Erevos nimmt diesen Code nicht auf Treu und
 Glauben:
@@ -4996,6 +5004,12 @@ unten sagt. Zum Aktualisieren:
    Über Tor wird eine neue Version gemeldet, aber sie lädt hier nicht herunter, da ihr Paket größer ist, als das Tor
    von Erevos schafft: Schalte **Über Tor** zum Installieren kurz aus, oder lade sie von der Release-Seite im Tor
    Browser herunter.
+
+[~] **Die Web-App** (auf einem iPhone oder in einem Browser) aktualisiert sich selbst: Eine neue signierte Version
+startet, wenn Erevos das nächste Mal öffnet, und **Einstellungen** → **Datenschutz und Sicherheit** → **Diese
+Web-App** → **Nach Update suchen** sucht sofort. **Lösche Erevos nie vom Home-Bildschirm, und auch nicht seine Daten
+im Browser, um es zu aktualisieren: Seine Kontakte, Nachrichten und Einstellungen gehen damit verloren, und nur ein
+Backup bringt sie zurück.**
 
 Eine Version wie **4.0.0-rc.1** ist eine Testversion vor 4.0.0 (ein Release Candidate): Sie wird wie jede andere
 installiert und aktualisiert, und 4.0.0 kommt nach ihr.

@@ -402,6 +402,9 @@ ažuriranja svaki modul ostaje uključen, kao prije, dok ih ne promijenite.
 - **Telefon ili SMS isključen** dok je Erevos još aplikacija za telefon ili aplikacija za SMS: Android i dalje daje
   Erevosu pozive ili SMS-ove, sačuvane kao prije. **Otvori zadane aplikacije** bira drugu aplikaciju.
 - **Samo Telefon:** bez ijednog modula koji donosi poruke, početni ekran to kaže, uz **Telefon** i **Moduli**.
+- [~] **SMS poruke telefona na povezanom uređaju:** računar ili preglednik nema svoje SMS poruke, pa tamo nisu
+  prekidač. Dok ih telefon daje, **Moduli** ih prikazuju kao poruke telefona, a isključuju se na telefonu:
+  **Postavke** → **Telefon i SMS** → **SMS** → **I na mojim povezanim uređajima**, pogledajte [SMS](#sms).
 - **Čuva se na telefonu:** izbor vrijedi za ovaj telefon, isti u svakom prostoru, i čuva se izvan prostora, kao ikone,
   jer se Telefon može otvoriti bez lozinke.
 
@@ -4380,6 +4383,10 @@ postavke zapečaćene na isti način, u Safarijevoj pohrani za aplikaciju.
    lozinka**). Na webu je to najvažnije: pogledajte ispod.
 4. Postavite server i dodajte kontakte kao na telefonu, pogledajte [Razgovor preko servera](#relay).
 
+> **Nikada ne brišite Erevos s početnog ekrana, ni njegove podatke u pregledniku, da biste ga ažurirali: s njim odlaze
+> njegovi kontakti, poruke i postavke, a samo ih rezervna kopija vraća.** Ažurira se sam, pogledajte
+> [Ažuriranja](#updates).
+
 **Kako sama sebe provjerava.** Web-aplikacija je kôd koji šalje server, pa bi server koji je provaljen, ili kojem je
 to naređeno, mogao poslati izmijenjen kôd. Erevos tom kodu ne vjeruje na riječ:
 
@@ -4508,6 +4515,11 @@ kao što kaže **Obavijest kad izađe nova verzija** ispod. Da ažurirate:
    koju Erevos navodi, onu za paket koji imate, i ažurirajte kao u tabeli ispod.
    Preko Tora nova verzija se javi, ali se ovdje ne preuzima, jer je njen paket veći nego što Tor u Erevosu prima: na
    trenutak isključite **Preko Tora** da je instalirate, ili je preuzmite sa stranice izdanja u Tor Browseru.
+
+[~] **Web-aplikacija** (na iPhoneu ili u pregledniku) ažurira se sama: nova potpisana verzija pokreće se sljedeći put
+kad se Erevos otvori, a **Postavke** → **Privatnost i sigurnost** → **Ova web-aplikacija** → **Potraži ažuriranje**
+traži odmah. **Nikada ne brišite Erevos s početnog ekrana, ni njegove podatke u pregledniku, da biste ga ažurirali: s
+njim odlaze njegovi kontakti, poruke i postavke, a samo ih rezervna kopija vraća.**
 
 Verzija poput **4.0.0-rc.1** je probna verzija prije 4.0.0 (kandidat za izdanje): instalira se i ažurira kao svaka
 druga, a 4.0.0 dolazi poslije nje.

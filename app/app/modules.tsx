@@ -12,7 +12,7 @@ import { Button, Card, Page, Row, Text, Toggle } from '../components/ui';
 import { ask, confirm } from '../lib/alert';
 import { tap } from '../lib/haptics';
 import { t } from '../lib/i18n';
-import { modulesHere, setModules, useModules, type Module } from '../lib/modules';
+import { modulesHere, modulesListed, setModules, useModules, type Module } from '../lib/modules';
 import { HAS_CHECKS } from '../lib/permissions';
 import { phoneStatus } from '../modules/erevos-phone';
 import { smsMirrored, smsStatus } from '../modules/erevos-sms';
@@ -21,7 +21,10 @@ import { space } from '../theme/colors';
 // Settings → General → Modules: the parts of Erevos this phone uses (lib/modules.ts), any of them,
 // at least one. One turned off stops at once and leaves every screen, nothing of it deleted; one
 // turned on starts at once, and what Android should allow for it is asked again
-// (app/permissions.tsx), Erevos as the phone app or the SMS app among it.
+// (app/permissions.tsx), Erevos as the phone app or the SMS app among it. On a linked device with
+// no SMS of its own, a computer or a browser, the phone's SMS show when the phone gives them
+// (lib/sms-mirror.ts): they are not this device's to turn off, so they are a line among the
+// modules, which says where they are turned off, not a switch.
 
 export default function ModulesScreen() {
   const on = useModules();
@@ -32,7 +35,8 @@ export default function ModulesScreen() {
   async function turn(module: Module) {
     tap();
     if (on.has(module)) {
-      if ([...on].filter((m) => m !== 'collection').length === 1 && module !== 'collection') {
+      // The phone's SMS on a linked device are not among them: they are not this device's to keep on.
+      if (here.filter((m) => on.has(m) && m !== 'collection').length === 1 && module !== 'collection') {
         ask(t('At least one part stays on'), t('Turn another one on first, then this one off.'), [{ text: t('OK') }]);
         return;
       }
@@ -69,27 +73,38 @@ export default function ModulesScreen() {
           </Row>
         </Card>
       ) : null}
-      {here.map((module) => (
-        <Pressable
-          key={module}
-          onPress={() => void turn(module)}
-          accessibilityRole="switch"
-          accessibilityState={{ checked: on.has(module) }}
-          style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
-        >
-          <Card>
-            <Row style={{ alignItems: 'center', gap: space.md }}>
-              <View style={{ flex: 1, gap: 4 }}>
-                <Text variant="bodyStrong">{moduleName(module)}</Text>
-                <Text variant="caption" tone="muted" style={hint}>
-                  {moduleAbout(module)}
-                </Text>
-              </View>
-              <Toggle on={on.has(module)} />
-            </Row>
+      {modulesListed(on, here).map(({ module, own }) =>
+        !own ? (
+          <Card key={module}>
+            <View style={{ gap: 4 }}>
+              <Text variant="bodyStrong">{moduleName(module)}</Text>
+              <Text variant="caption" tone="muted" style={hint}>
+                {t("Your phone's SMS: they come here through the phone. To stop them, turn off On my linked devices too on the phone, under Settings → Phone and SMS → SMS.")}
+              </Text>
+            </View>
           </Card>
-        </Pressable>
-      ))}
+        ) : (
+          <Pressable
+            key={module}
+            onPress={() => void turn(module)}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: on.has(module) }}
+            style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
+          >
+            <Card>
+              <Row style={{ alignItems: 'center', gap: space.md }}>
+                <View style={{ flex: 1, gap: 4 }}>
+                  <Text variant="bodyStrong">{moduleName(module)}</Text>
+                  <Text variant="caption" tone="muted" style={hint}>
+                    {moduleAbout(module)}
+                  </Text>
+                </View>
+                <Toggle on={on.has(module)} />
+              </Row>
+            </Card>
+          </Pressable>
+        ),
+      )}
     </Page>
   );
 }

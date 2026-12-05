@@ -44,4 +44,6 @@ export const modulesText: Record<string, string> = {
     'Οι συνομιλίες του φεύγουν από τη λίστα, και τα μηνύματά τους δεν έρχονται όσο είναι ανενεργό. Τίποτα δεν σβήνεται: ο λογαριασμός και οι συνομιλίες είναι πάλι εκεί όταν το ενεργοποιήσεις.',
   "A backup was just restored. What Android lets Erevos do, and which apps make calls and send SMS, stay with each phone and come with no backup: this is what the modules on need on this phone.":
     "Μόλις έγινε επαναφορά αντιγράφου. Ό,τι επιτρέπει το Android στο Erevos, και ποιες εφαρμογές κάνουν τις κλήσεις και στέλνουν τα SMS, μένουν σε κάθε τηλέφωνο και δεν έρχονται με κανένα αντίγραφο: αυτά χρειάζονται σε αυτό το τηλέφωνο οι ενότητες που είναι ενεργές.",
+  "Your phone's SMS: they come here through the phone. To stop them, turn off On my linked devices too on the phone, under Settings → Phone and SMS → SMS.":
+    "Τα SMS του τηλεφώνου σου: έρχονται εδώ μέσω του τηλεφώνου. Για να τα σταματήσεις, κλείσε το «Και στις συνδεδεμένες συσκευές μου» στο τηλέφωνο, στις Ρυθμίσεις → Τηλέφωνο και SMS → SMS.",
 };

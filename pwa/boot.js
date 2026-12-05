@@ -10,7 +10,9 @@
 // - every time, it watches for a new worker that the browser fetched by itself, and checks that a
 //   signed release lists it (README.md says how far that check goes);
 // - it passes the worker's news to the app (lib/integrity.web.ts) as `erevos-integrity` events,
-//   and keeps the last ones in `window.erevosIntegrity`.
+//   and keeps the last ones in `window.erevosIntegrity`;
+// - it watches the app start, and says so on a screen of its own, with a button to try again,
+//   when the app does not show (watchApp below): the page is never left blank with nothing to read.
 // On an iPhone, in Safari, it first shows how to add Erevos to the home screen.
 (() => {
   const script = document.currentScript;
@@ -45,6 +47,181 @@
     }
     document.querySelector('.erevos-boot')?.remove();
     document.body.append(box);
+    return box;
+  }
+
+  // The app's words, before the app is there to say them: in the phone's language, as the app's
+  // first start takes it (app/lib/i18n.ts langOf), English for any other. The buttons are the
+  // app's own 'Try again' (app/i18n/<lang>/), so both say it the same way.
+  const WORDS = {
+    en: {
+      start: 'Erevos did not start',
+      stopped: 'Erevos stopped',
+      notLoaded: 'Its code did not load on this device.',
+      threw: 'It ran into an error as it started.',
+      slow: 'It has shown nothing for half a minute.',
+      crashed: 'An error closed it.',
+      safe: 'Nothing is lost: your chats stay on this device, and trying again deletes nothing.',
+      again: 'Try again',
+      details: 'Details',
+    },
+    el: {
+      start: 'Το Erevos δεν ξεκίνησε',
+      stopped: 'Το Erevos σταμάτησε',
+      notLoaded: 'Ο κώδικάς του δεν φόρτωσε σε αυτή τη συσκευή.',
+      threw: 'Βρήκε ένα σφάλμα καθώς ξεκινούσε.',
+      slow: 'Δεν έδειξε τίποτα για μισό λεπτό.',
+      crashed: 'Ένα σφάλμα το έκλεισε.',
+      safe: 'Δεν χάθηκε τίποτα: οι συνομιλίες σου μένουν σε αυτή τη συσκευή, και η νέα προσπάθεια δεν σβήνει τίποτα.',
+      again: 'Δοκίμασε ξανά',
+      details: 'Λεπτομέρειες',
+    },
+    de: {
+      start: 'Erevos ist nicht gestartet',
+      stopped: 'Erevos wurde beendet',
+      notLoaded: 'Sein Code wurde auf diesem Gerät nicht geladen.',
+      threw: 'Beim Start ist ein Fehler aufgetreten.',
+      slow: 'Seit einer halben Minute zeigt es nichts an.',
+      crashed: 'Ein Fehler hat es geschlossen.',
+      safe: 'Nichts ist verloren: Deine Chats bleiben auf diesem Gerät, und ein neuer Versuch löscht nichts.',
+      again: 'Erneut versuchen',
+      details: 'Details',
+    },
+    es: {
+      start: 'Erevos no se inició',
+      stopped: 'Erevos se detuvo',
+      notLoaded: 'Su código no se cargó en este dispositivo.',
+      threw: 'Encontró un error al iniciarse.',
+      slow: 'No ha mostrado nada en medio minuto.',
+      crashed: 'Un error lo cerró.',
+      safe: 'No se perdió nada: tus chats siguen en este dispositivo, y volver a intentarlo no borra nada.',
+      again: 'Volver a intentarlo',
+      details: 'Detalles',
+    },
+    fr: {
+      start: 'Erevos n’a pas démarré',
+      stopped: 'Erevos s’est arrêté',
+      notLoaded: 'Son code ne s’est pas chargé sur cet appareil.',
+      threw: 'Une erreur est survenue au démarrage.',
+      slow: 'Rien ne s’est affiché depuis une demi-minute.',
+      crashed: 'Une erreur l’a fermé.',
+      safe: 'Rien n’est perdu : tes discussions restent sur cet appareil, et réessayer n’efface rien.',
+      again: 'Réessayer',
+      details: 'Détails',
+    },
+    it: {
+      start: 'Erevos non si è avviato',
+      stopped: 'Erevos si è fermato',
+      notLoaded: 'Il suo codice non si è caricato su questo dispositivo.',
+      threw: 'Ha incontrato un errore durante l’avvio.',
+      slow: 'Non ha mostrato nulla per mezzo minuto.',
+      crashed: 'Un errore lo ha chiuso.',
+      safe: 'Non si è perso nulla: le tue chat restano su questo dispositivo, e riprovare non cancella nulla.',
+      again: 'Riprova',
+      details: 'Dettagli',
+    },
+    pt: {
+      start: 'O Erevos não iniciou',
+      stopped: 'O Erevos parou',
+      notLoaded: 'O código dele não carregou neste dispositivo.',
+      threw: 'Ele encontrou um erro ao iniciar.',
+      slow: 'Ele não mostrou nada por meio minuto.',
+      crashed: 'Um erro o fechou.',
+      safe: 'Nada se perdeu: suas conversas continuam neste dispositivo, e tentar de novo não apaga nada.',
+      again: 'Tentar de novo',
+      details: 'Detalhes',
+    },
+    sh: {
+      start: 'Erevos se nije pokrenuo',
+      stopped: 'Erevos se zaustavio',
+      notLoaded: 'Njegov kod se nije učitao na ovom uređaju.',
+      threw: 'Naišao je na grešku pri pokretanju.',
+      slow: 'Pola minute nije ništa prikazao.',
+      crashed: 'Greška ga je zatvorila.',
+      safe: 'Ništa nije izgubljeno: vaši razgovori ostaju na ovom uređaju, a ponovni pokušaj ništa ne briše.',
+      again: 'Pokušajte ponovo',
+      details: 'Detalji',
+    },
+  };
+
+  function words() {
+    let code = 'en';
+    try {
+      code = Intl.DateTimeFormat().resolvedOptions().locale.toLowerCase().split(/[-_]/)[0];
+    } catch {
+      // English, then.
+    }
+    if (['sr', 'hr', 'bs', 'cnr'].includes(code)) code = 'sh';
+    return Object.prototype.hasOwnProperty.call(WORDS, code) ? WORDS[code] : WORDS.en;
+  }
+
+  // How long a slow phone may take to show the app's first screen, and how long the app has to show
+  // one after an error as it starts, before the screen says it did not start.
+  const SLOW_MS = 30_000;
+  const AFTER_ERROR_MS = 3_000;
+
+  // Watches the app's start, from the moment its script goes on the page: if the script does not
+  // load, if the app throws and shows nothing, if it shows nothing for SLOW_MS, or if an error later
+  // takes the whole app off the page (React then leaves #root empty), a screen says so, with the
+  // last error, and a button that opens Erevos again. The screen goes once the app shows after all.
+  function watchApp(app) {
+    const root = document.getElementById('root');
+    if (!root) return;
+    const word = words();
+    let shown = false;
+    let told = '';
+    let error = '';
+    let box = null;
+    const stuck = (kind, title, line) => {
+      told = kind;
+      box = screen(title, [line, word.safe].concat(error ? `${word.details}: ${error}` : []), {
+        label: word.again,
+        run: () => window.location.reload(),
+      });
+    };
+    const showing = () => root.textContent.trim() !== '' || root.querySelector('img, svg, canvas, video, input, textarea') !== null;
+    const slow = setTimeout(() => {
+      if (!shown && !told) stuck('slow', word.start, word.slow);
+    }, SLOW_MS);
+    // Once the app shows, only whether it is still on the page is watched, which costs nothing.
+    const gone = new MutationObserver(() => {
+      if (root.childElementCount === 0 && told !== 'stopped') stuck('stopped', word.stopped, word.crashed);
+    });
+    const start = new MutationObserver(() => {
+      if (shown || !showing()) return;
+      shown = true;
+      clearTimeout(slow);
+      start.disconnect();
+      box?.remove();
+      box = null;
+      told = '';
+      gone.observe(root, { childList: true });
+    });
+    start.observe(root, { childList: true, subtree: true, characterData: true });
+    window.addEventListener('error', (event) => {
+      error = String(event.message || event.error?.message || event.error || '').slice(0, 300);
+      if (shown || told) return;
+      setTimeout(() => {
+        if (!shown && !told) stuck('threw', word.start, word.threw);
+      }, AFTER_ERROR_MS);
+    });
+    window.addEventListener('unhandledrejection', (event) => {
+      error = String(event.reason?.message ?? event.reason ?? '').slice(0, 300);
+    });
+    app.onerror = () => {
+      if (shown) return;
+      clearTimeout(slow);
+      stuck('not-loaded', word.start, word.notLoaded);
+      // What the worker answered for it (pwa/sw.js serve), to show with it.
+      fetch(entry, { cache: 'no-store' })
+        .then(async (response) => (response.ok ? '' : `${response.status} ${(await response.text()).slice(0, 200)}`.trim()))
+        .catch((reason) => String(reason?.message ?? reason))
+        .then((detail) => {
+          if (!detail || shown || told !== 'not-loaded') return;
+          error = detail;
+          stuck('not-loaded', word.start, word.notLoaded);
+        });
+    };
   }
 
   function startApp() {
@@ -52,6 +229,7 @@
     const app = document.createElement('script');
     app.src = entry;
     app.defer = true;
+    watchApp(app);
     document.body.append(app);
   }
 

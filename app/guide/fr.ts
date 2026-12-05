@@ -431,6 +431,10 @@ Après une mise à jour, chaque module reste activé, comme avant, jusqu’à ce
   donner à Erevos les appels ou les SMS, conservés comme avant. **Ouvrir les applis par défaut** choisit une autre app.
 - **Le Téléphone seul :** sans aucun module qui apporte des messages, l’écran d’accueil le dit, avec **Téléphone** et
   **Modules**.
+- [~] **Les SMS du téléphone sur un appareil associé :** un ordinateur ou un navigateur n’a pas de SMS à lui, ils n’y
+  sont donc pas un interrupteur. Tant que le téléphone les donne, **Modules** les montre comme ceux du téléphone, et
+  ils se désactivent sur le téléphone : **Réglages** → **Téléphone et SMS** → **SMS** → **Aussi sur mes appareils
+  associés**, voir [SMS](#sms).
 - **Gardé sur le téléphone :** le choix vaut pour ce téléphone, le même dans chaque espace, et il est gardé en dehors
   des espaces, comme les icônes, puisque le Téléphone peut s’ouvrir sans le mot de passe.
 
@@ -4835,6 +4839,10 @@ contacts, ses messages et ses réglages scellés de la même façon, dans le sto
    second mot de passe**). Sur le web, c’est ce qui compte le plus : voir plus bas.
 4. Configure le serveur et ajoute des contacts comme sur le téléphone, voir [Discuter par un serveur](#relay).
 
+> **Ne supprime jamais Erevos de l’écran d’accueil, ni ses données dans le navigateur, pour le mettre à jour : ses
+> contacts, ses messages et ses réglages partent avec lui, et seule une sauvegarde les ramène.** Il se met à jour tout
+> seul, voir [Mises à jour](#updates).
+
 **Comment il se vérifie lui-même.** Une app web est du code qu’envoie le serveur, donc un serveur piraté, ou qui en
 reçoit l’ordre, pourrait envoyer du code modifié. Erevos ne prend pas ce code sur parole :
 
@@ -4978,6 +4986,12 @@ version sort** plus bas. Pour mettre à jour :
    Par Tor, une nouvelle version est signalée, mais elle ne se télécharge pas ici, car son paquet est plus gros que ce
    que le Tor d’Erevos accepte : désactive **Par Tor** un instant pour l’installer, ou télécharge-la depuis la page
    des versions dans Tor Browser.
+
+[~] **L’app web** (sur un iPhone, ou dans un navigateur) se met à jour toute seule : une nouvelle version signée
+démarre la prochaine fois qu’Erevos s’ouvre, et **Réglages** → **Confidentialité et sécurité** → **Cette app web** →
+**Chercher une mise à jour** cherche tout de suite. **Ne supprime jamais Erevos de l’écran d’accueil, ni ses données
+dans le navigateur, pour le mettre à jour : ses contacts, ses messages et ses réglages partent avec lui, et seule une
+sauvegarde les ramène.**
 
 Une version comme **4.0.0-rc.1** est une version de test avant la 4.0.0 (une version candidate) : elle s’installe et
 se met à jour comme les autres, et la 4.0.0 vient après elle.

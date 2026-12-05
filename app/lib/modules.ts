@@ -164,6 +164,15 @@ export async function setModules(next: Iterable<Module>): Promise<boolean> {
   return true;
 }
 
+/**
+ * What Settings → General → Modules (app/modules.tsx) lists, in the modules order: each module this
+ * device runs, a switch (`own`); and on a linked device with no SMS of its own, a computer or a
+ * browser, the phone's SMS while the phone gives them, which only say where they are turned off.
+ */
+export function modulesListed(now: ReadonlySet<Module>, here: readonly Module[] = modulesHere()): { module: Module; own: boolean }[] {
+  return MODULES.filter((m) => here.includes(m) || (m === 'sms' && now.has(m))).map((m) => ({ module: m, own: here.includes(m) }));
+}
+
 /** Calls `listener` each time a module is turned on or off, until the function it gives is called. */
 export function onModulesChange(listener: () => void): () => void {
   changes.add(listener);

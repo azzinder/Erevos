@@ -248,7 +248,9 @@ app makes no Matrix calls and needs no second address.
 ## Files
 
 - `sw.js`: the service worker; `build.mjs` writes the public key into it.
-- `boot.js`, `boot.css`: the page's first script, and its screens before the app starts.
+- `boot.js`, `boot.css`: the page's first script, and its screens before the app starts, and when
+  it does not: its code did not load, it threw or showed nothing for half a minute, or an error took
+  it off the page. Those say so in the phone's language, with the last error and **Try again**.
 - `i/`: the page an invite sent by text message opens, `/i#<invite>`.
 - `c/`: the page a contact link for a website opens, `/c#<contact link>`.
 - `element-call.mjs`: makes Element Call ready for its frame, for the web app and the computer.

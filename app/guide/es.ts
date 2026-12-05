@@ -412,6 +412,10 @@ actualización todos los módulos siguen activados, como antes, hasta que los ca
   dando a Erevos las llamadas o los SMS, guardados como antes. **Abrir aplicaciones predeterminadas** elige otra app.
 - **El Teléfono solo:** sin ningún módulo que traiga mensajes, la pantalla de inicio lo dice, con **Teléfono** y
   **Módulos**.
+- [~] **Los SMS del teléfono en un dispositivo vinculado:** un ordenador o un navegador no tiene SMS propios, así que
+  allí no son un interruptor. Mientras el teléfono los da, **Módulos** los muestra como del teléfono, y se desactivan
+  en el teléfono: **Ajustes** → **Teléfono y SMS** → **SMS** → **También en mis dispositivos vinculados**, ver
+  [SMS](#sms).
 - **Guardado en el teléfono:** la elección es para este teléfono, la misma en todos los espacios, y se guarda fuera de
   los espacios, como los iconos, ya que el Teléfono puede abrirse sin la contraseña.
 
@@ -4584,6 +4588,10 @@ contactos, mensajes y ajustes sellados de la misma manera, en el almacenamiento 
    contraseña**). En la web es lo más importante: ver más abajo.
 4. Configura el servidor y añade contactos como en el teléfono, ver [Chatear a través de un servidor](#relay).
 
+> **Nunca elimines Erevos de la pantalla de inicio, ni sus datos en el navegador, para actualizarlo: sus contactos,
+> mensajes y ajustes se van con él, y solo una copia de seguridad los recupera.** Se actualiza solo, ver
+> [Actualizaciones](#updates).
+
 **Cómo se comprueba a sí mismo.** Una app web es código que envía el servidor, así que un servidor que sea atacado, o
 al que se le ordene, podría enviar código modificado. Erevos no se fía de ese código sin más:
 
@@ -4720,6 +4728,11 @@ versión nueva, sin preguntar a GitHub, como explica **Aviso cuando sale una ver
    Por Tor se avisa de una versión nueva, pero no se descarga aquí, porque su paquete es más grande de lo que admite
    el Tor de Erevos: desactiva **Por Tor** un momento para instalarla, o descárgala de la página de versiones en el
    Tor Browser.
+
+[~] **La app web** (en un iPhone, o en un navegador) se actualiza sola: una nueva versión firmada arranca la próxima
+vez que se abre Erevos, y **Ajustes** → **Privacidad y seguridad** → **Esta app web** → **Buscar una actualización**
+busca al momento. **Nunca elimines Erevos de la pantalla de inicio, ni sus datos en el navegador, para actualizarlo:
+sus contactos, mensajes y ajustes se van con él, y solo una copia de seguridad los recupera.**
 
 Una versión como **4.0.0-rc.1** es una versión de prueba anterior a la 4.0.0 (una versión candidata): se instala y se
 actualiza como cualquier otra, y la 4.0.0 llega después.

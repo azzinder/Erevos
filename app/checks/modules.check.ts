@@ -21,11 +21,13 @@ import {
   modulesChosen,
   MODULES,
   modulesHere,
+  modulesListed,
   modulesOn,
   onModulesChange,
   parseModules,
   screenModule,
   setModules,
+  setSmsMirrored,
   turnedOn,
   type Module,
 } from '../lib/modules';
@@ -247,4 +249,26 @@ test('the plain Erevos has only Erevos, the Phone, the SMS and the Collection; m
   assert.deepEqual([...(parseModules(kept, ANDROID) ?? [])], ['erevos', 'phone', 'nostr', 'matrix', 'xmpp', 'collection']);
   // Only Matrix-like modules chosen in Erevos+ leave nothing usable in the plain Erevos: every one of its own is on.
   assert.equal(parseModules('{"on":["matrix"],"known":["erevos","phone","sms","nostr","matrix","xmpp","collection"]}', LITE_HERE), null);
+});
+
+test("on a linked computer or browser, the phone's SMS are listed among the modules, but not as a switch", () => {
+  const web = modulesHere('web', null);
+  const listed = () => modulesListed(new Set(modulesOn()), web).map(({ module, own }) => (own ? module : `${module} (the phone's)`));
+  // The checks run where there are no SMS of its own, as a computer.
+  assert.ok(!modulesHere().includes('sms'));
+  assert.deepEqual(listed(), web);
+  setSmsMirrored(true);
+  try {
+    assert.ok(moduleOn('sms'));
+    assert.deepEqual(listed(), ['erevos', "sms (the phone's)", 'nostr', 'matrix', 'xmpp', 'collection']);
+  } finally {
+    setSmsMirrored(false);
+  }
+  assert.ok(!moduleOn('sms'));
+  assert.deepEqual(listed(), web);
+  // On Android the SMS are the phone's own, a switch as every other.
+  assert.deepEqual(
+    modulesListed(new Set(ANDROID), ANDROID).map(({ module, own }) => [module, own]),
+    ANDROID.map((m) => [m, true]),
+  );
 });

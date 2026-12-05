@@ -30,6 +30,8 @@
   margin: 0;
   max-width: 34em;
   color: #c9bfb1;
+  /* An error's details may hold a long address. */
+  overflow-wrap: anywhere;
 }
 
 .erevos-boot button {

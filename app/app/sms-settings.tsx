@@ -170,7 +170,7 @@ export default function SmsSettings() {
       <Page>
         <Text variant="title">SMS</Text>
         <Text tone="muted">
-          {t("These are your phone's SMS. They come here through the phone, and what you write here goes from the phone as soon as it gets it. Older SMS and photos stay on the phone. To stop them, turn off On my linked devices too on the phone, under Settings → SMS.")}
+          {t("These are your phone's SMS. They come here through the phone, and what you write here goes from the phone as soon as it gets it. Older SMS and photos stay on the phone. To stop them, turn off On my linked devices too on the phone, under Settings → Phone and SMS → SMS.")}
         </Text>
       </Page>
     );
