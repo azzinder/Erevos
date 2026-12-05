@@ -498,18 +498,27 @@ radio, and on Android only.
 2. Open **Settings** → **Server and networks** → **LoRa radio**, tap **Find my radio**, read what it says, and tap
    your radio when it shows. A radio not paired yet asks for its PIN: it shows on the radio's screen, or is 123456.
 3. A new radio has no **region**, and sends nothing without one: choose it under **The radio's settings**, on the same
-   screen. Erevos offers first the one the phone's language settings point to: check that it is the country you are in
-   (EU_868 all over Europe).
+   screen. Erevos offers first the one of the phone's time zone: check that it is the country you are in (EU_868 all
+   over Europe). When the time zone and the phone's language settings point to different regions, it asks which
+   country you are in, and offers both first.
 4. Your contact does the same with theirs, on the same mesh: the same region and the same first channel.
-5. Write as always. When the server cannot be reached and no phone is near, a text goes over LoRa,
-   and the line under the chat says so.
+5. Write as always. When the server cannot be reached and no phone is near, a text goes over LoRa, and the line under
+   the chat says so. When the server took it, but your contact wrote to you over LoRa within the last hour, it goes
+   over LoRa too, as they may have no internet.
 
 - **Only text, and slowly:** a message goes in pieces of about 220 bytes, each a second or two on the air, and the law
   allows a radio only so much air time (in the EU, a tenth of each hour). So LoRa takes only texts and deletes, and
   only when nothing else does. Voice messages, photos and files wait in the chat, marked **Waiting**, and go by
   themselves once the server or a phone nearby can take them; calls need one of those too. The first message to a
   contact takes longer, as it holds the keys.
-- **Marks:** **✓✓** comes with their next message, as marks alone do not go over LoRa.
+- **Marks:** when your message came to them over LoRa, their Erevos says so over LoRa too, so **✓✓** shows; **Read**
+  comes with their next message.
+- **What became of it:** press and hold a message that went over LoRa: its menu says what your radio told: it waits on
+  the radio, it was sent, another radio passed it on, or no radio passed it on after three tries, or it could not be
+  sent in time. Only **✓✓** says it came to their phone.
+- **Over LoRa too:** in a chat's details, while your radio is linked, your messages to that contact go over LoRa as
+  well as through the server, for someone often without internet. Each takes a few seconds of air time.
+- **When the radio restarts** with new settings, what waits goes by itself once it is linked again.
 - **Spare pieces, and long texts packed:** a message of two pieces or more goes with spare pieces after it, one for
   every four, so your contact's Erevos makes up pieces lost on the way, with nothing sent again; they take a little
   more air time. A long text goes packed, smaller and with nothing lost, to a contact whose Erevos reads packed

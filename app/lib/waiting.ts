@@ -10,6 +10,7 @@ import { offerOnNostr } from './nostr-send-files';
 import { contentOf, withoutPreview } from './chat-parts';
 import { pieceToGo, pieceWent } from './pieces-kept';
 import type { E2E, Where } from './e2e';
+import { loraSent } from './lora-sent';
 import { nearby, NoWayError, TooLargeForSlowWayError, type NearHeard } from './nearby';
 import { toBase64, fromBase64 } from './crypto';
 import { canHoldAt, canTryLater, CannotHoldError, dropLater, fromHex, isQueueFull, RelayError, sameRelay, sendMessage, sendMessageLater, type HeldAt, type Mark, type Relay } from './relay';
@@ -131,6 +132,38 @@ export type Went = { peer: string; tag: string; lasts: number; held?: HeldAt; he
 
 // Failed tries so far, by tag, and when the next may be.
 const tries = new Map<string, { count: number; next: number }>();
+// What is called when the earliest of those is due (onTriesDue), and its timer: with no internet,
+// nothing else might happen to try again, as when a LoRa radio restarted under the first try (#113).
+const triesDue = new Set<() => void>();
+let dueTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** Calls `listener` each time a message that failed may be tried again. Returns how to stop. */
+export function onTriesDue(listener: () => void): () => void {
+  triesDue.add(listener);
+  return () => {
+    triesDue.delete(listener);
+  };
+}
+
+/** A new way came, as a LoRa radio linked: what failed before is tried at once, not after its wait. */
+export function newWay(): void {
+  tries.clear();
+  if (dueTimer) clearTimeout(dueTimer);
+  dueTimer = null;
+}
+
+// Sets the timer for the earliest try due, after a round of sending.
+function wakeForTries(now: number) {
+  if (dueTimer) clearTimeout(dueTimer);
+  dueTimer = null;
+  let next = 0;
+  for (const { next: at } of tries.values()) if (next === 0 || at < next) next = at;
+  if (next === 0) return;
+  dueTimer = setTimeout(() => {
+    dueTimer = null;
+    triesDue.forEach((listener) => listener());
+  }, Math.max(1000, next - Date.now()));
+}
 // What sendWaiting is doing for each chats' history: the space's, and each hidden place's that receives.
 const sending = new WeakMap<object, Promise<Went[]>>();
 // What holdAgain is doing for each chats' history.
@@ -143,7 +176,10 @@ const holding = new WeakMap<object, Promise<Went[]>>();
 export function sendWaiting(chats: Chats, place: SendPlace, now = Date.now()): Promise<Went[]> {
   let run = sending.get(chats.history);
   if (!run) {
-    run = sendAll(chats, place, now).finally(() => sending.delete(chats.history));
+    run = sendAll(chats, place, now).finally(() => {
+      sending.delete(chats.history);
+      wakeForTries(now);
+    });
     sending.set(chats.history, run);
   }
   return run;
@@ -531,12 +567,14 @@ async function sendOne(e2e: E2E, place: SendPlace, identity: string, message: Me
   const all = sealed.first ? [sealed.first, ...packets] : packets;
   const carry = worthCarrying ? () => carriedFor(sealed, all, { url: place.own?.url ?? '', key: place.ownKey }, sentMark(sealed, 'message')) : null;
   try {
-    await e2e.copiesAfter(sealed.copies, nearby.deliver(identity, all, relay, carry, worthCarrying), true);
+    const way = await e2e.copiesAfter(sealed.copies, nearby.deliver(identity, all, relay, carry, worthCarrying), true);
+    if (way === 'lora' || way === 'relay-lora') loraSent(message.tag, all);
   } catch (error) {
     if (!(error instanceof TooLargeForSlowWayError) || !message.preview || message.voice || message.file) throw error;
     const bare = await e2e.seal(identity, message.text, place.senderHex, { ...options, quiet: message.quiet, more: withoutPreview(contentOf(message)) });
     const again = bare.first ? [bare.first, bare.packet] : [bare.packet];
-    await e2e.copiesAfter(bare.copies, nearby.deliver(identity, again, null, () => carriedFor(bare, again, { url: place.own?.url ?? '', key: place.ownKey }, sentMark(bare, 'message')), true), true);
+    const way = await e2e.copiesAfter(bare.copies, nearby.deliver(identity, again, null, () => carriedFor(bare, again, { url: place.own?.url ?? '', key: place.ownKey }, sentMark(bare, 'message')), true), true);
+    if (way === 'lora') loraSent(message.tag, again);
     return { lasts: bare.timer, bare: true };
   }
   return { lasts: sealed.timer, bare: false };

@@ -12,7 +12,7 @@ import { canRelaySeal, hasCore } from './core';
 import { randomBytes } from './crypto';
 import { ONLINE, toBase64Url, type E2E, type Extra, type Received, type Where } from './e2e';
 import { sendCopies } from './fanout';
-import { nearby, SMS_LINK, type NearHeard } from './nearby';
+import { Nearby, nearby, SMS_LINK, type NearHeard } from './nearby';
 import { unopenedNearby } from './place-nearby';
 import { nostrKeysChanged, nostrReady, readNostr } from './nostr';
 import { nostrOnlyWay, nostrReaderOf, onNostrWent, sendNostrAgain, sendNostrBackups } from './nostr-chats';
@@ -50,7 +50,7 @@ import { lookAtSpare, spareBackup } from './spare';
 import { lookNow, looksAsked, onLookNow } from './look-now';
 import { briefLook, joinSleepLooks, lightSleep, lookBegan, lookEnded, waitBegan, waitEnded } from './sleep-look';
 import { flushGroups, takeGroupPacket, takeGroupSignal } from './space-groups';
-import { nextDue, sendWaiting, type SendPlace } from './waiting';
+import { newWay, nextDue, onTriesDue, sendWaiting, type SendPlace } from './waiting';
 import { setShownCheck } from './safety';
 import { keepPush } from './web-push';
 import { cameUnread, onContactsCame } from './contact-queues';
@@ -584,7 +584,7 @@ async function openHere(link: string | null, packet: Uint8Array, nostr = false):
   if (!link) nearby.dropHeld(packet);
   if (received.kind === 'message' && link && link !== SMS_LINK) nearby.heardOn(received.identity, link);
   const came = cameBefore(chats, received);
-  const changed = await keep(chats, received, nearbyState, nostr, link === SMS_LINK ? 'sms' : link ? 'nearby' : undefined);
+  const changed = await keep(chats, received, nearbyState, nostr, Nearby.routeOf(link));
   if (came) {
     messageListeners.forEach((listener) => listener(came));
     if (came.group) await takeGroupSignal(came.identity, came.group, came.request).catch(() => undefined);
@@ -787,6 +787,16 @@ function sendPlace(place: Place | null, relayUp: boolean): SendPlace {
  * unless the chat screen is open, which does it itself.
  */
 export function nearbyChanged(): void {
+  // A way may have come (a LoRa radio linked, a phone near): what failed is tried at once.
+  newWay();
+  retryWaiting();
+}
+
+// What failed is tried again when its wait is over, even with nothing else happening (lib/waiting.ts).
+onTriesDue(() => retryWaiting());
+
+// Sends what waits to contacts nearby or over LoRa: unless the chat screen is open, which does it itself.
+function retryWaiting(): void {
   if (nearbyTaker || !hasCore()) return;
   void spaceChats()
     .then((chats) => sendWaiting(chats, sendPlace(lastPlace, false)))
@@ -821,6 +831,8 @@ async function keep(chats: SpaceChats, received: Received, state: State, nostr =
   // One sent for later that a relay sent too soon shows at its time, and one that waited on a relay
   // shows when it was sent (lib/later.ts).
   const shows = cameAt(received.due, received.sent, at);
+  // Theirs came through the server or Nostr: they reach the internet, so what goes to them need not go over LoRa too.
+  if (received.kind === 'message' && (route === 'relay' || (nostr && route === undefined))) nearby.heardElsewhere(identity);
   const hidden = e2e.contacts().some((contact) => contact.identity === identity && contact.hide);
   // Their phone says it is open, or when it last was: the home screen shows it.
   let changed = received.added || received.timerChanged || received.shotsChanged || received.online > 0 || received.seen;
@@ -910,7 +922,9 @@ export async function tell({ e2e }: SpaceChats, place: Place | null, identity: s
   const sealed = await e2e.seal(identity, '', place?.queue.senderHex ?? '', { ...extra, at: place?.here ?? { relay: '', relayKey: '' } });
   // With no relay between the two, through Nostr when they read there (lib/nostr-chats.ts).
   const relay = place && sealed.sender ? () => sendSealed(place.sends, sealed, [sealed.packet], 'quiet', () => e2e.firstSent(identity)) : nostrOnlyWay(e2e, identity, sealed, [sealed.packet]);
-  await e2e.copiesAfter(sealed.copies, nearby.deliver(identity, sealed.first ? [sealed.first, sealed.packet] : [sealed.packet], relay, null, false, near), true);
+  // That theirs came goes over LoRa too when theirs came over it lately, so they learn it (lib/nearby.ts alsoSlow).
+  const slow = !near && !!extra.got?.length && nearby.alsoSlow(identity);
+  await e2e.copiesAfter(sealed.copies, nearby.deliver(identity, sealed.first ? [sealed.first, sealed.packet] : [sealed.packet], relay, null, slow, near), true);
 }
 
 /** How long, at most, telling a contact that the app opened waits: a random time for each, so they do not all go at once. */

@@ -114,8 +114,8 @@ export function isResend(value: unknown): value is Resend {
 }
 
 /** The way a message went or came, as the phone knew it (lib/nearby.ts Delivery): this phone only. */
-export type Route = 'relay' | 'nearby' | 'spread' | 'carried' | 'lora' | 'sms';
-const ROUTES: readonly string[] = ['relay', 'nearby', 'spread', 'carried', 'lora', 'sms'];
+export type Route = 'relay' | 'relay-lora' | 'nearby' | 'spread' | 'carried' | 'lora' | 'sms';
+const ROUTES: readonly string[] = ['relay', 'relay-lora', 'nearby', 'spread', 'carried', 'lora', 'sms'];
 export const isRoute = (v: unknown): v is Route => typeof v === 'string' && ROUTES.includes(v);
 
 /** Each chat's messages, oldest first. */

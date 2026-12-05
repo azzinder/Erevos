@@ -60,10 +60,13 @@ export type LoraState = {
   notQuiet: boolean;
 };
 
-/** How long things take, milliseconds; shorter in the checks. */
-export type LoraTiming = { reconnectAfter: number; answerWithin: number; retryAfter: number; dropAfter: number };
+/**
+ * How long things take, milliseconds; shorter in the checks. `restartWithin`: how long a radio given
+ * new settings may take to go down and restart, after which it is taken to need none.
+ */
+export type LoraTiming = { reconnectAfter: number; answerWithin: number; retryAfter: number; dropAfter: number; restartWithin?: number };
 
-const TIMING: LoraTiming = { reconnectAfter: 30_000, answerWithin: 5_000, retryAfter: 30_000, dropAfter: 15 * 60_000 };
+const TIMING: LoraTiming = { reconnectAfter: 30_000, answerWithin: 5_000, retryAfter: 30_000, dropAfter: 15 * 60_000, restartWithin: 20_000 };
 
 // A piece: 'E' '1', the packet's id (4 bytes), its number and how many there are (4 bits each),
 // then its bytes.
@@ -136,6 +139,42 @@ export function piecesOf(packet: Uint8Array): Uint8Array[] | null {
 
 type Timer = ReturnType<typeof setTimeout>;
 
+/**
+ * Where a packet sent over LoRa is, as its radio told: `waiting` for the radio, which sends only so
+ * much an hour; `sent` on the air, with no word yet whether another radio heard it (older radios
+ * never say); `passed` on by another radio, every piece it needs; `unheard`, sent and tried again
+ * with no radio passing it on; `dropped`, as the radio could not send it within the quarter hour,
+ * or was unlinked first.
+ */
+export type LoraSent = 'waiting' | 'sent' | 'passed' | 'unheard' | 'dropped';
+
+// What became of each packet sent, by packetKey: its pieces, how many it needs to be put together,
+// how many wait for the radio, how many it took, and what it said of them. Kept an hour, at most 200.
+type Track = { need: number; queued: number; taken: number; passed: number; unheard: number; at: number };
+const MAX_TRACKS = 200;
+const TRACK_FOR = 3600_000;
+// The radio's ids of the pieces it took, with whose packet they are, to read what it says of them.
+const MAX_IDS = 256;
+// What a radio says of a piece (Routing.Error): sent, and tried again with no radio passing it on;
+// and not sent, as it sent as much as its region allows for now.
+const MAX_RETRANSMIT = 5;
+const DUTY_CYCLE_LIMIT = 9;
+
+/** A short name for a packet, to ask what became of it over LoRa (Lora.sentState). */
+export function packetKey(packet: Uint8Array): string {
+  // FNV-1a, twice, 64 bits all told.
+  let a = 0x811c9dc5;
+  let b = 0x01000193 ^ packet.length;
+  for (let i = 0; i < packet.length; i++) {
+    a = Math.imul(a ^ packet[i], 0x01000193) >>> 0;
+    b = Math.imul(b ^ packet[i] ^ (i & 0xff), 0x01000193) >>> 0;
+  }
+  return a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0');
+}
+
+// A piece waiting for the radio, and whose packet it is.
+type Queued = { piece: Uint8Array; at: number; key: string };
+
 // A packet coming in pieces: those that came, the spares that came, and, once a spare came, how
 // long the packet is and how many spares it has.
 type Gathering = { pieces: (Uint8Array | null)[]; spares: Map<number, Uint8Array>; length: number; at: number };
@@ -157,14 +196,20 @@ export class Lora {
   private device: Uint8Array | null = null;
   private position: Uint8Array | null = null;
   // Pieces to send, oldest first, and the one the radio is asked to send now.
-  private queue: { piece: Uint8Array; at: number }[] = [];
-  private sending: { id: number; timer: Timer } | null = null;
+  private queue: Queued[] = [];
+  private sending: { id: number; timer: Timer; item: Queued } | null = null;
+  private readonly tracks = new Map<string, Track>();
+  private readonly ids = new Map<number, Queued>();
   private resting: Timer | null = null;
   private full = false;
   // Refused a packet as the queue was full: the link is told again once there is room.
   private refused = false;
-  // Given new settings, after which it restarts.
+  // Given new settings, after which it restarts; and how long that may take.
   private restarting = false;
+  private restartTimer: Timer | null = null;
+  // Linked, while it is given its settings (settleWith): not ready for messages until then.
+  private settling = false;
+  private settle: (() => Promise<boolean>) | null = null;
   private notQuiet = false;
   private reconnect: Timer | null = null;
   private readonly gathering = new Map<string, Gathering>();
@@ -208,6 +253,8 @@ export class Lora {
     this.reconnect = null;
     this.idle();
     this.queue = [];
+    for (const track of this.tracks.values()) track.queued = 0;
+    this.ids.clear();
     this.gathering.clear();
     this.node = 0;
     this.name = '';
@@ -221,9 +268,12 @@ export class Lora {
   private idle() {
     if (this.sending) clearTimeout(this.sending.timer);
     if (this.resting) clearTimeout(this.resting);
+    if (this.restartTimer) clearTimeout(this.restartTimer);
     this.sending = null;
     this.resting = null;
+    this.restartTimer = null;
     this.full = false;
+    this.settling = false;
   }
 
   private connect() {
@@ -235,13 +285,28 @@ export class Lora {
   }
 
   state(): LoraState {
-    const { status, detail, address, name, region, transmits, hopLimit, txPower, notQuiet } = this;
+    const { detail, address, name, region, transmits, hopLimit, txPower, notQuiet } = this;
+    // Still being given its settings, it is shown as reading them.
+    const status = this.status === 'up' && this.settling ? 'starting' : this.status;
     return { status, detail, address, name, region, transmits, hopLimit, txPower, waiting: this.queue.length, notQuiet };
   }
 
-  /** The slow link to the mesh (lib/nearby.ts), while the radio is linked. */
+  /** The slow link to the mesh (lib/nearby.ts), while the radio is linked and has its settings. */
   link(): string | null {
-    return this.status === 'up' ? this.linkId() : null;
+    return this.status === 'up' && !this.settling ? this.linkId() : null;
+  }
+
+  /**
+   * What is done each time the radio links, before it takes messages: giving it its settings
+   * (keepRadio). Says whether it restarts with them: then it is ready only once linked again.
+   */
+  settleWith(settle: () => Promise<boolean>): void {
+    this.settle = settle;
+  }
+
+  /** Whether a piece is on its way to the radio now: no settings are written then, as it would restart under it. */
+  busy(): boolean {
+    return this.sending !== null;
   }
 
   // The link's id, once the radio said its node number: it stays the same for this radio.
@@ -259,14 +324,31 @@ export class Lora {
    * False when it is not linked.
    */
   applySettings(settings: Admin[]): boolean {
-    if (this.status !== 'up' || settings.length === 0) return false;
+    if (this.status !== 'up' || settings.length === 0 || this.sending) return false;
     for (const admin of [{ begin: true } as const, ...settings, { commit: true } as const]) {
       if (!this.mesh.write(toRadioAdmin(this.node, newId(), admin))) return false;
     }
     this.restarting = true;
     this.detail = t(RESTARTING);
+    // Nothing goes to it till it restarted; one that needed no restart is ready a while later.
+    if (this.restartTimer) clearTimeout(this.restartTimer);
+    this.restartTimer = setTimeout(() => {
+      this.restartTimer = null;
+      if (!this.restarting || this.status !== 'up') return;
+      this.restarting = false;
+      this.detail = '';
+      this.ready();
+    }, this.timing.restartWithin ?? 20_000);
     this.changed();
     return true;
+  }
+
+  // Ready for messages: it says so to the links, and sends what waits.
+  private ready() {
+    this.settling = false;
+    this.changed();
+    this.linkUp();
+    this.pump();
   }
 
   /**
@@ -331,7 +413,9 @@ export class Lora {
       return false;
     }
     const at = Date.now();
-    for (const piece of pieces) this.queue.push({ piece, at });
+    const key = packetKey(fromBase64(whole[1]));
+    for (const piece of pieces) this.queue.push({ piece, at, key });
+    this.keepTrack(key, pieces, at);
     this.pump();
     this.changed();
     return true;
@@ -339,9 +423,14 @@ export class Lora {
 
   // Asks the radio to send the next piece, when it is free and took the last one.
   private pump() {
-    if (this.status !== 'up' || this.sending || this.resting || this.full) return;
+    if (this.status !== 'up' || this.settling || this.restarting || this.sending || this.resting || this.full) return;
     const now = Date.now();
-    this.queue = this.queue.filter(({ at }) => now - at < this.timing.dropAfter);
+    this.queue = this.queue.filter((item) => {
+      if (now - item.at < this.timing.dropAfter) return true;
+      const track = this.tracks.get(item.key);
+      if (track) track.queued--;
+      return false;
+    });
     if (this.refused && this.queue.length <= MAX_WAITING / 2) {
       this.refused = false;
       this.linkUp();
@@ -359,9 +448,10 @@ export class Lora {
     // A radio that says nothing back took it, as older ones do not tell.
     this.sending = {
       id,
+      item: next,
       timer: setTimeout(() => {
         this.sending = null;
-        this.queue.shift();
+        this.took(id, next);
         this.pump();
       }, this.timing.answerWithin),
     };
@@ -416,9 +506,22 @@ export class Lora {
       this.status = 'up';
       this.detail = '';
       this.restarting = false;
+      if (this.restartTimer) clearTimeout(this.restartTimer);
+      this.restartTimer = null;
+      const settle = this.settle;
+      if (!settle) {
+        this.ready();
+        return;
+      }
+      // Its settings first: if it restarts with them, it is ready once linked again (#113).
+      this.settling = true;
       this.changed();
-      this.linkUp();
-      this.pump();
+      settle()
+        .catch(() => false)
+        .then((restarts) => {
+          if (this.status !== 'up' || !this.settling || (restarts && this.restarting)) return;
+          this.ready();
+        });
     } else if (said.kind === 'rebooted') {
       this.idle();
       this.status = 'starting';
@@ -426,9 +529,75 @@ export class Lora {
       this.changed();
     } else if (said.kind === 'queue') {
       this.queueSaid(said.res, said.free, said.packetId);
+    } else if (said.kind === 'routing') {
+      if (said.from === this.node || said.from === 0) this.routingSaid(said.requestId, said.error);
     } else if (said.kind === 'packet') {
       if (said.portnum === PRIVATE_APP && said.from !== this.node) this.pieceIn(said.from, said.payload, now);
     }
+  }
+
+  // The radio took a piece to send: off the queue, kept by its id to read what it says of it.
+  private took(id: number, item: Queued) {
+    const at = this.queue.indexOf(item);
+    if (at >= 0) this.queue.splice(at, 1);
+    const track = this.tracks.get(item.key);
+    if (track && at >= 0) {
+      track.queued--;
+      track.taken++;
+    }
+    this.ids.set(id, item);
+    while (this.ids.size > MAX_IDS) this.ids.delete(this.ids.keys().next().value as number);
+    this.changed();
+  }
+
+  // What the radio says of a piece it took (Routing): another radio passed it on, or none did after
+  // its tries; or it could not send it as its hour's air time was spent, so it waits again.
+  private routingSaid(id: number, error: number) {
+    const item = this.ids.get(id);
+    if (!item) return;
+    this.ids.delete(id);
+    const track = this.tracks.get(item.key);
+    if (!track) return;
+    track.taken--;
+    if (error === DUTY_CYCLE_LIMIT) {
+      track.queued++;
+      this.queue.splice(this.sending ? 1 : 0, 0, item);
+      if (!this.resting) {
+        this.resting = setTimeout(() => {
+          this.resting = null;
+          this.pump();
+        }, this.timing.retryAfter);
+      }
+    } else {
+      track.taken++;
+      if (error === 0) track.passed++;
+      else track.unheard++;
+    }
+    this.changed();
+  }
+
+  // Begins keeping what becomes of a packet sent, its pieces queued.
+  private keepTrack(key: string, pieces: Uint8Array[], at: number) {
+    for (const [k, track] of this.tracks) if (at - track.at > TRACK_FOR) this.tracks.delete(k);
+    const need = pieces.filter((piece) => piece[1] === MAGIC[1]).length;
+    const was = this.tracks.get(key);
+    // Sent again: what was said of it before stays, its new pieces wait.
+    this.tracks.delete(key);
+    this.tracks.set(key, was ? { ...was, queued: was.queued + pieces.length, at } : { need, queued: pieces.length, taken: 0, passed: 0, unheard: 0, at });
+    while (this.tracks.size > MAX_TRACKS) this.tracks.delete(this.tracks.keys().next().value as string);
+  }
+
+  /** What became of a packet sent over LoRa (by packetKey), as its radio told; null if this phone did not send it lately. */
+  sentState(key: string): LoraSent | null {
+    const track = this.tracks.get(key);
+    if (!track) return null;
+    if (track.passed >= track.need) return 'passed';
+    if (track.queued > 0) return 'waiting';
+    // Fewer pieces than it needs went: it cannot be put together.
+    if (track.taken < track.need) return 'dropped';
+    // The radio said of all those it took, and too few were passed on.
+    if (track.unheard > 0 && track.passed + track.unheard >= track.taken) return 'unheard';
+    return 'sent';
   }
 
   private queueSaid(res: number, free: number, packetId: number) {
@@ -438,7 +607,7 @@ export class Lora {
       clearTimeout(sending.timer);
       this.sending = null;
       if (res === 0 || res === SHOULD_RELEASE) {
-        this.queue.shift();
+        this.took(sending.id, sending.item);
       } else {
         // Its queue is full, or it sent as much as its region allows for now: the same piece, later.
         this.resting = setTimeout(() => {
@@ -522,9 +691,22 @@ function joined(parts: Uint8Array[]): Uint8Array {
 /**
  * A Meshtastic radio by its Bluetooth address (or `usb:` and its maker's and product's numbers, by cable), and the name it went by when found. `shares`: it
  * says its own name and where it is, as Meshtastic does; otherwise Erevos keeps it quiet, and
- * `kept` holds its device and position settings (base64) from before, to put back.
+ * `kept` holds its device and position settings (base64) from before, to put back. `most`: the
+ * power in dBm the radio wrote back when Erevos set it to the most allowed (0, which the firmware
+ * turns into its region's limit, src/mesh/RadioInterface.cpp), and `mostAsked` while that is to be read.
  */
-export type SavedRadio = { address: string; name: string; shares?: boolean; kept?: { device: string; position: string } };
+export type SavedRadio = { address: string; name: string; shares?: boolean; kept?: { device: string; position: string }; most?: number; mostAsked?: boolean };
+
+// The most power each region allows, as Meshtastic 2.7 writes it back for 0, for a radio Erevos
+// never set: as it comes from the maker (EU_868 27, US 30). Others are said in dBm.
+const REGION_MOST: Record<number, number> = { 1: 30, 3: 27 };
+
+/** Whether the radio sends at the most power allowed: 0, what it wrote back when Erevos asked for that, or as it came. */
+export function atMostPower(txPower: number, region: number | null, radio: Pick<SavedRadio, 'most'> | null): boolean {
+  if (txPower === 0) return true;
+  if (radio?.most !== undefined) return txPower === radio.most;
+  return region !== null && REGION_MOST[region] === txPower;
+}
 
 /** Where the radio set is kept: the phone's secure store (lib/radio.ts). */
 export type RadioStore = { get(): Promise<SavedRadio | null>; set(radio: SavedRadio): Promise<void> };
@@ -543,28 +725,31 @@ const MAX_QUIET_TRIES = 2;
  * back, unless it shares; sharing, with its settings from before put back, once. Called each
  * time it links.
  */
-export async function keepRadio(lora: Lora, store: RadioStore): Promise<void> {
+export async function keepRadio(lora: Lora, store: RadioStore): Promise<boolean> {
   const radio = await store.get();
   const own = lora.ownSettings();
-  if (!radio || !own || radio.address !== lora.state().address) return;
+  if (!radio || !own || radio.address !== lora.state().address) return false;
   if (radio.shares) {
     quietTries.delete(lora);
     lora.setNotQuiet(false);
-    if (radio.kept && putBack(lora, radio.kept)) await store.set({ ...radio, kept: undefined });
-    return;
+    if (radio.kept && putBack(lora, radio.kept)) {
+      await store.set({ ...radio, kept: undefined });
+      return true;
+    }
+    return false;
   }
   const quiet = quieted(own.device, own.position);
   if (!quiet) {
     quietTries.delete(lora);
     lora.setNotQuiet(false);
-    return;
+    return false;
   }
   const tries = (quietTries.get(lora) ?? 0) + 1;
   quietTries.set(lora, tries);
   if (tries > MAX_QUIET_TRIES) {
     lora.setNotQuiet(true);
-    return;
+    return false;
   }
   if (!radio.kept) await store.set({ ...radio, kept: { device: toBase64(own.device), position: toBase64(own.position) } });
-  lora.applySettings(quiet);
+  return lora.applySettings(quiet);
 }

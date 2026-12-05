@@ -15,6 +15,23 @@ and 0.1.15 never came out.
 - **The day over the messages in Matrix, XMPP and Nostr chats** (#110, Erevos+): as in Erevos's own chats, the day
   (Today, Yesterday, the weekday, or the date) now shows over the first message of each day, where only the time
   showed before (`app/app/matrix-chat.tsx`, `app/app/xmpp-chat.tsx`, `app/app/nostr-chat.tsx`, `app/lib/day-mark.ts`).
+- **What became of a message over LoRa** (#112): hold a message that went over LoRa, and its menu says what the radio
+  told: it waits on the radio, it was sent, another radio passed it on, no radio passed it on after three tries, or it
+  could not be sent in time. **✓✓** now comes over LoRa too, when the message came that way (`app/lib/lora.ts`,
+  `app/lib/meshtastic.ts`, `app/lib/lora-sent.ts`, `app/app/chat.tsx`).
+- **Replies over LoRa too** (#113): what goes to a contact who wrote over LoRa within the last hour goes over LoRa as
+  well as through the server, as they may have no internet; **Over LoRa too** in a chat's details does it always while
+  the radio is linked (`app/lib/nearby.ts`, `app/lib/e2e.ts`, `app/app/chat.tsx`).
+- **The radio's region from the time zone** (#111): the LoRa screen offers first the region of the phone's time zone,
+  and asks which country you are in when the language settings say another. **Most allowed** shows as chosen once the
+  radio wrote back its region's most, 27 dBm in EU_868, no longer as set elsewhere (`app/lib/lora-region.ts`,
+  `app/app/lora.tsx`).
+
+### Under the hood
+
+- **A message waiting for a LoRa radio goes once it is ready** (#113): a radio given its settings as it links takes
+  messages only once it has them and restarted, and what failed meanwhile is tried again as the radio links and when
+  its wait ends, with no restart of Erevos (`app/lib/lora.ts`, `app/lib/radio.ts`, `app/lib/waiting.ts`).
 
 ## 3.2.0-rc.9 (2026-12-04)
 

@@ -23,6 +23,7 @@ import {
 } from '../modules/erevos-radio';
 import { fromBase64, toBase64 } from './crypto';
 import { keepRadio, Lora, putBack, type RadioStore, type SavedRadio } from './lora';
+import { loraSentFrom } from './lora-sent';
 import { SLOW_PREFIX } from './nearby';
 import { secureDelete, secureGet, secureSet } from './secure';
 import { SHELL, shellFetch } from './shell';
@@ -48,6 +49,7 @@ export const HAS_LINKS = HAS_RADIO || SHELL !== null;
 
 /** The phone's Meshtastic LoRa radio, off unless one is set (app/lora.tsx). */
 export const lora = new Lora({ connect: meshConnect, disconnect: meshDisconnect, write: (bytes) => meshSend(toBase64(bytes)) });
+loraSentFrom((key) => lora.sentState(key));
 
 export type { SavedRadio };
 
@@ -70,7 +72,9 @@ export async function savedRadio(): Promise<SavedRadio | null> {
   const value = JSON.parse((await secureGet(LORA_KEY)) ?? 'null') as Partial<SavedRadio> | null;
   if (typeof value?.address !== 'string') return null;
   const kept = typeof value.kept?.device === 'string' && typeof value.kept.position === 'string' ? { kept: value.kept } : {};
-  return { address: value.address, name: typeof value.name === 'string' ? value.name : '', shares: value.shares === true, ...kept };
+  const most = typeof value.most === 'number' ? { most: value.most } : {};
+  const asked = value.mostAsked === true ? { mostAsked: true } : {};
+  return { address: value.address, name: typeof value.name === 'string' ? value.name : '', shares: value.shares === true, ...kept, ...most, ...asked };
 }
 
 // The radio set, in the phone's secure store.
@@ -109,11 +113,39 @@ export async function setSharing(on: boolean): Promise<void> {
   await keepRadio(lora, store);
 }
 
-// Each time the radio links, it is set as it should be: quiet, unless it shares.
-lora.onLink(() => {
-  keepRadio(lora, store).catch(() => {
-    // Tried again the next time it links.
-  });
+/**
+ * Sets the radio to send at the most power its region allows, remembering it asked so: what the
+ * radio writes back for it is shown as that from then on. False when it is not linked or busy.
+ */
+export async function setMostPower(): Promise<boolean> {
+  const radio = await savedRadio();
+  if (!radio || !lora.changeLora({ txPower: 0 })) return false;
+  await store.set({ ...radio, mostAsked: true });
+  return true;
+}
+
+/** Sets the radio's power in dBm, no longer the most allowed. False when it is not linked or busy. */
+export async function setPower(dbm: number): Promise<boolean> {
+  const radio = await savedRadio();
+  if (!radio || !lora.changeLora({ txPower: dbm })) return false;
+  await store.set({ ...radio, most: undefined, mostAsked: undefined });
+  return true;
+}
+
+// Linked again after Erevos asked for the most power: the number the radio wrote back for it.
+async function mostRead(): Promise<void> {
+  const radio = await savedRadio();
+  const { txPower, address } = lora.state();
+  if (!radio?.mostAsked || radio.address !== address) return;
+  await store.set({ ...radio, mostAsked: undefined, most: txPower });
+}
+
+// Each time the radio links, it is set as it should be: quiet, unless it shares. Ready for
+// messages only once it has its settings: one that restarts with them links again first
+// (lib/lora.ts settle).
+lora.settleWith(async () => {
+  await mostRead().catch(() => undefined);
+  return keepRadio(lora, store).catch(() => false);
 });
 
 /** Links to the radio set, if any, and not linked yet: LoRa stays on from then on while Erevos runs. */

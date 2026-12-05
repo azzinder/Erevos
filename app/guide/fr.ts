@@ -559,11 +559,13 @@ tant que tu ne configures pas de radio, et sur Android seulement.
    appuie sur ta radio quand elle apparaît. Une radio pas encore appairée demande son code PIN : il s’affiche sur
    l’écran de la radio, ou c’est 123456.
 3. Une radio neuve n’a pas de **région**, et sans elle n’émet rien : choisis-la dans **Réglages de la radio**, sur le
-   même écran. Erevos propose d’abord celle qu’indiquent les réglages de langue du téléphone : vérifie que c’est le pays
-   où tu es (EU_868 dans toute l’Europe).
+   même écran. Erevos propose d’abord celle du fuseau horaire du téléphone : vérifie que c’est le pays où tu es
+   (EU_868 dans toute l’Europe). Quand le fuseau horaire et les réglages de langue du téléphone indiquent des régions
+   différentes, il demande dans quel pays tu es, et propose d’abord les deux.
 4. Ton contact fait de même avec la sienne, sur le même mesh : la même région et le même premier canal.
-5. Écris comme d’habitude. Quand le serveur est injoignable et qu’aucun téléphone n’est proche, un texte part par LoRa,
-   et la ligne sous la discussion le dit.
+5. Écris comme d’habitude. Quand le serveur est injoignable et qu’aucun téléphone n’est proche, un texte part par
+   LoRa, et la ligne sous la discussion le dit. Quand le serveur l’a pris, mais que ton contact t’a écrit par LoRa
+   dans la dernière heure, il part aussi par LoRa, car il n’a peut-être pas internet.
 
 - **Du texte seulement, et lentement :** un message part en morceaux d’environ 220 octets, chacun une seconde ou deux
   sur les ondes, et la loi limite le temps d’émission d’une radio (dans l’UE, un dixième de chaque heure). LoRa ne prend
@@ -571,7 +573,15 @@ tant que tu ne configures pas de radio, et sur Android seulement.
   fichiers attendent dans la discussion, marqués **En attente**, et partent tout seuls dès que le serveur ou un téléphone
   à proximité peut les recevoir ; les appels ont aussi besoin de l’un des deux. Le premier message à un contact prend
   plus de temps, car il contient les clés.
-- **Marques :** **✓✓** arrive avec son prochain message, car les marques seules ne passent pas par LoRa.
+- **Marques :** quand ton message lui est arrivé par LoRa, son Erevos le dit aussi par LoRa, donc **✓✓** s’affiche ;
+  **Lu** arrive avec son prochain message.
+- **Ce qu’il est devenu :** appuie longuement sur un message parti par LoRa : son menu dit ce que ta radio a indiqué :
+  il attend sur la radio, il a été envoyé, une autre radio l’a relayé, aucune radio ne l’a relayé après trois essais,
+  ou il n’a pas pu partir à temps. Seul **✓✓** dit qu’il est arrivé sur son téléphone.
+- **Aussi par LoRa :** dans les détails d’une discussion, tant que ta radio est connectée, tes messages pour ce
+  contact passent par LoRa en plus du serveur, pour quelqu’un souvent sans internet. Chacun prend quelques secondes
+  d’émission.
+- **Quand la radio redémarre** avec de nouveaux réglages, ce qui attend part tout seul dès qu’elle est reconnectée.
 - **Pièces de secours, et textes longs compressés :** un message de deux pièces ou plus part avec des pièces de
   secours après lui, une pour quatre, pour que l’Erevos de ton contact refasse les pièces perdues en route, sans rien
   renvoyer ; elles prennent un peu plus de temps d’antenne. Un texte long part compressé, plus petit et sans rien

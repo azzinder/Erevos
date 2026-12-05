@@ -7,10 +7,10 @@ import { useEffect, useState } from 'react';
 import { Button, Card, Chip, Page, Row, Text } from '../components/ui';
 import { ask } from '../lib/alert';
 import { mark, plural, t } from '../lib/i18n';
-import { canLora, findRadios, lora, resumeLora, savedRadio, setRadio, setSharing, type SavedRadio } from '../lib/radio';
-import type { LoraState } from '../lib/lora';
+import { canLora, findRadios, lora, resumeLora, savedRadio, setMostPower, setPower, setRadio, setSharing, type SavedRadio } from '../lib/radio';
+import { atMostPower, type LoraState } from '../lib/lora';
 import type { LoraChange } from '../lib/meshtastic';
-import { COMMON_REGIONS, REGIONS, suggestedRegion } from '../lib/lora-region';
+import { COMMON_REGIONS, REGIONS, suggestion } from '../lib/lora-region';
 
 // LoRa through a Meshtastic radio (lib/lora.ts), by Bluetooth or a USB cable, off unless a radio
 // is set here: finding one, what it means for privacy before it is on, whether the radio may say
@@ -122,9 +122,24 @@ export default function LoraScreen() {
     );
   }
 
+  // Why a change did not go to the radio.
+  const notChanged = () =>
+    setNote(lora.busy() ? t('The radio is sending a message now. Try again in a moment.') : t('The radio is not linked now. Try again once it is.'));
+
   function change(what: LoraChange) {
     setNote('');
-    if (!lora.changeLora(what)) setNote(t('The radio is not linked now. Try again once it is.'));
+    if (!lora.changeLora(what)) notChanged();
+  }
+
+  // The power, remembered as Erevos set it: the most allowed shows so whatever number the radio writes back for it.
+  function power(most: boolean) {
+    setNote('');
+    (most ? setMostPower() : setPower(LOW_POWER))
+      .then((done) => {
+        if (!done) notChanged();
+        else savedRadio().then(setRadioShown).catch(() => undefined);
+      })
+      .catch(notChanged);
   }
 
   function pickRegion(code: number) {
@@ -168,10 +183,13 @@ export default function LoraScreen() {
   }
 
   const { status, detail, name, region, transmits, hopLimit, txPower, waiting, notQuiet } = state;
-  const suggested = suggestedRegion();
+  const suggested = suggestion();
+  // The region offered first: the time zone's, or both when it and the language say two.
+  const first = suggested.region ? [suggested.region] : [suggested.zone, suggested.language].filter((code) => code > 0);
   const offered = allRegions
     ? REGIONS.map((_, code) => code).filter((code) => code > 0)
-    : [...new Set([...(suggested ? [suggested] : []), ...COMMON_REGIONS, ...(region ? [region] : [])])];
+    : [...new Set([...first, ...COMMON_REGIONS, ...(region ? [region] : [])])];
+  const most = atMostPower(txPower, region, radio ?? null);
   const hops = hopLimit || 3;
   return (
     <Page>
@@ -241,8 +259,16 @@ export default function LoraScreen() {
               'Each country allows radios only some frequencies, and a new radio sends nothing until it knows which. Choose the region for where you are: EU_868 all over Europe.',
             )}
           </Text>
-          {suggested && region !== suggested ? (
-            <Text variant="caption" tone="muted">{t('From the phone\'s language settings: {region}. Check that it is the country you are in.', { region: REGIONS[suggested] })}</Text>
+          {region === 0 && suggested.region ? (
+            <Text variant="caption" tone="muted">{t('From the phone\'s time zone: {region}. Check that it is the country you are in.', { region: REGIONS[suggested.region] })}</Text>
+          ) : null}
+          {region === 0 && !suggested.region && suggested.zone && suggested.language ? (
+            <Text variant="caption" tone="muted">
+              {t('Which country are you in? The phone\'s time zone says {zone}, its language settings {language}. Choose the region of the country you are in now.', {
+                zone: REGIONS[suggested.zone],
+                language: REGIONS[suggested.language],
+              })}
+            </Text>
           ) : null}
           <Row wrap>
             {offered.map((code) => (
@@ -270,10 +296,10 @@ export default function LoraScreen() {
             )}
           </Text>
           <Row wrap>
-            <Chip label={t('Most allowed')} selected={txPower === 0} onPress={() => txPower !== 0 && change({ txPower: 0 })} />
-            <Chip label={t('Lower')} selected={txPower === LOW_POWER} onPress={() => txPower !== LOW_POWER && change({ txPower: LOW_POWER })} />
+            <Chip label={t('Most allowed')} selected={most} onPress={() => !most && power(true)} />
+            <Chip label={t('Lower')} selected={!most && txPower === LOW_POWER} onPress={() => (most || txPower !== LOW_POWER) && power(false)} />
           </Row>
-          {txPower !== 0 && txPower !== LOW_POWER ? (
+          {!most && txPower !== LOW_POWER ? (
             <Text variant="caption" tone="faint">{t('Now: {n} dBm, set elsewhere.', { n: txPower })}</Text>
           ) : null}
 

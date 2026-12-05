@@ -12,6 +12,8 @@ import { utf8Decode, utf8Encode } from './crypto';
 
 /** Meshtastic's port for an app's own data, which other Meshtastic apps leave alone. */
 export const PRIVATE_APP = 256;
+/** Meshtastic's port for what a radio says of a packet: passed on by another radio, or not (Routing). */
+export const ROUTING_APP = 5;
 /** Meshtastic's port for a radio's settings: to the phone's own radio, it needs no key. */
 export const ADMIN_APP = 6;
 // The role of a radio that says nothing of itself unless asked (Config.DeviceConfig.Role), and
@@ -43,6 +45,7 @@ export type FromRadio =
   | { kind: 'configComplete'; id: number }
   | { kind: 'queue'; res: number; free: number; packetId: number }
   | { kind: 'packet'; from: number; to: number; channel: number; id: number; portnum: number; payload: Uint8Array }
+  | { kind: 'routing'; from: number; requestId: number; error: number }
   | { kind: 'rebooted' }
   | { kind: 'other' };
 
@@ -182,13 +185,19 @@ function packetOf(bytes: Uint8Array): FromRadio {
   // One the radio could not open, on a channel it does not have, comes as `encrypted` (5): not for us.
   if (!decoded) return { kind: 'other' };
   const data = fields(decoded);
+  const portnum = first(data, 1)?.value ?? 0;
+  // What the radio says of a packet it sent (Data.request_id, Routing.error_reason; none: passed on).
+  if (portnum === ROUTING_APP) {
+    const routing = fields(first(data, 2)?.bytes ?? new Uint8Array(0));
+    return { kind: 'routing', from: first(packet, 1)?.value ?? 0, requestId: first(data, 6)?.value ?? 0, error: first(routing, 3)?.value ?? 0 };
+  }
   return {
     kind: 'packet',
     from: first(packet, 1)?.value ?? 0,
     to: first(packet, 2)?.value ?? 0,
     channel: first(packet, 3)?.value ?? 0,
     id: first(packet, 6)?.value ?? 0,
-    portnum: first(data, 1)?.value ?? 0,
+    portnum,
     payload: first(data, 2)?.bytes?.slice() ?? new Uint8Array(0),
   };
 }
@@ -404,6 +413,22 @@ export const fromRadio = {
     uintField(queue, 4, packetId);
     const out: number[] = [];
     bytesField(out, 11, queue);
+    return Uint8Array.from(out);
+  },
+  /** What a radio (`node`) says of the packet `requestId` it sent: error 0, another radio passed it on. */
+  routing(node: number, requestId: number, error: number): Uint8Array {
+    const routing: number[] = [];
+    if (error) uintField(routing, 3, error);
+    const data: number[] = [];
+    uintField(data, 1, ROUTING_APP);
+    bytesField(data, 2, routing);
+    fixed32Field(data, 6, requestId);
+    const packet: number[] = [];
+    fixed32Field(packet, 1, node);
+    fixed32Field(packet, 2, node);
+    bytesField(packet, 4, data);
+    const out: number[] = [];
+    bytesField(out, 2, packet);
     return Uint8Array.from(out);
   },
   /** A packet the radio heard, from `from`, as ToRadio of the phone that sent it had it. */

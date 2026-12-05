@@ -530,18 +530,28 @@ que você configure um rádio, e só no Android.
    toque no seu rádio quando ele aparecer. Um rádio ainda não pareado pede o PIN: ele aparece na tela do rádio, ou é
    123456.
 3. Um rádio novo não tem **região**, e sem ela não transmite nada: escolha em **Configurações do rádio**, na mesma
-   tela. O Erevos oferece primeiro a que as configurações de idioma do celular indicam: confira se é o país onde
-   você está (EU_868 em toda a Europa).
+   tela. O Erevos oferece primeiro a do fuso horário do celular: confira se é o país onde você está (EU_868 em toda a
+   Europa). Quando o fuso horário e as configurações de idioma do celular indicam regiões diferentes, ele pergunta em
+   que país você está e oferece as duas primeiro.
 4. O seu contato faz o mesmo com o dele, na mesma malha: a mesma região e o mesmo primeiro canal.
-5. Escreva como sempre. Quando o servidor não está acessível e não há nenhum celular por perto, um texto vai por LoRa, e
-   a linha abaixo da conversa diz isso.
+5. Escreva como sempre. Quando o servidor não está acessível e não há nenhum celular por perto, um texto vai por LoRa,
+   e a linha abaixo da conversa diz isso. Quando o servidor a recebeu, mas o seu contato escreveu para você por LoRa
+   na última hora, ela vai também por LoRa, pois ele pode estar sem internet.
 
 - **Só texto, e devagar:** uma mensagem vai em pedaços de cerca de 220 bytes, cada um um ou dois segundos no ar, e a
   lei só permite a um rádio um certo tempo no ar (na UE, um décimo de cada hora). Por isso o LoRa só leva textos e
   apagamentos, e só quando nada mais os leva. Mensagens de voz, fotos e arquivos esperam na conversa, marcados
   **Aguardando**, e vão sozinhos assim que o servidor ou um celular por perto puder levá-los; as chamadas também precisam
   de um deles. A primeira mensagem para um contato demora mais, pois leva as chaves.
-- **Marcas:** **✓✓** chega com a próxima mensagem da outra pessoa, pois as marcas sozinhas não vão por LoRa.
+- **Marcas:** quando a sua mensagem chegou por LoRa, o Erevos da outra pessoa avisa também por LoRa, então aparece
+  **✓✓**; **Lida** chega com a próxima mensagem dela.
+- **O que houve com ela:** toque e segure uma mensagem que foi por LoRa: o menu dela diz o que o seu rádio informou:
+  está esperando no rádio, foi enviada, outro rádio a passou adiante, nenhum rádio a passou depois de três tentativas,
+  ou não deu para enviá-la a tempo. Só o **✓✓** diz que chegou ao celular da pessoa.
+- **Também por LoRa:** nos detalhes de uma conversa, enquanto o seu rádio estiver conectado, as suas mensagens para
+  esse contato vão por LoRa além do servidor, para quem fica muito sem internet. Cada uma ocupa alguns segundos no ar.
+- **Quando o rádio reinicia** com novas configurações, o que está esperando sai sozinho assim que ele se conecta de
+  novo.
 - **Peças de reserva, e textos longos compactados:** uma mensagem de duas peças ou mais vai com peças de reserva
   depois dela, uma para cada quatro, para que o Erevos do seu contato refaça as peças perdidas no caminho, sem
   reenviar nada; elas ocupam um pouco mais de tempo no ar. Um texto longo vai compactado, menor e sem perder nada,

@@ -517,18 +517,26 @@ postavite radio, i samo na Androidu.
    dodirnite svoj radio kad se pojavi. Radio koji još nije uparen traži svoj PIN: prikazuje se na ekranu radija, ili
    je 123456.
 3. Novi radio nema **regiju**, i bez nje ništa ne šalje: izaberite je u **Postavkama radija**, na istom ekranu. Erevos
-   prvo nudi onu na koju upućuju postavke jezika telefona: provjerite da li je to zemlja u kojoj ste (EU_868 u
-   cijeloj Evropi).
+   prvo nudi onu iz vremenske zone telefona: provjerite da li je to zemlja u kojoj ste (EU_868 u cijeloj Evropi). Kad
+   vremenska zona i postavke jezika telefona upućuju na različite regije, pita u kojoj ste zemlji i prvo nudi obje.
 4. Vaš kontakt radi isto sa svojim, na istoj mesh mreži: ista regija i isti prvi kanal.
 5. Pišite kao i uvijek. Kad server nije dostupan i nijedan telefon nije u blizini, tekst ide preko LoRa veze, a linija
-   ispod razgovora to i kaže.
+   ispod razgovora to i kaže. Kad ga je server preuzeo, ali vam je kontakt u posljednjih sat vremena pisao preko LoRa
+   veze, ide i preko LoRa veze, jer možda nema internet.
 
 - **Samo tekst, i to sporo:** poruka ide u dijelovima od oko 220 bajtova, svaki po sekundu-dvije u eteru, a zakon
   radiju dozvoljava samo ograničeno vrijeme emitiranja (u EU desetinu svakog sata). Zato LoRa prenosi samo tekstove i
   brisanja, i to samo kad to ništa drugo ne može. Glasovne poruke, fotografije i datoteke čekaju u razgovoru, označene
   s **Na čekanju**, i odlaze same čim ih server ili telefon u blizini mogu preuzeti; i za pozive je potrebno jedno od
   toga. Prva poruka kontaktu traje duže, jer sadrži ključeve.
-- **Oznake:** **✓✓** dolazi s njegovom sljedećom porukom, jer same oznake ne idu preko LoRa veze.
+- **Oznake:** kad mu je vaša poruka stigla preko LoRa veze, njegov Erevos to javlja takođe preko LoRa veze, pa se
+  pojavi **✓✓**; **Pročitano** dolazi s njegovom sljedećom porukom.
+- **Šta je s njom bilo:** držite pritisnutu poruku koja je otišla preko LoRa veze: njen meni kaže šta je javio vaš
+  radio: čeka na radiju, poslana je, drugi radio ju je proslijedio, nijedan radio je nije proslijedio nakon tri
+  pokušaja, ili nije stigla biti poslana na vrijeme. Samo **✓✓** kaže da je stigla na njegov telefon.
+- **I preko LoRa:** u detaljima razgovora, dok je vaš radio povezan, vaše poruke tom kontaktu idu preko LoRa veze
+  pored servera, za nekoga ko je često bez interneta. Svaka uzima nekoliko sekundi emitiranja.
+- **Kad se radio ponovo pokrene** s novim postavkama, ono što čeka ode samo čim se ponovo poveže.
 - **Rezervni dijelovi, i dugi tekstovi sažeti:** poruka od dva dijela ili više ide s rezervnim dijelovima iza sebe,
   jednim na svaka četiri, pa Erevos vašeg kontakta nadoknadi dijelove izgubljene usput, bez ponovnog slanja; traže
   malo više vremena u eteru. Dug tekst ide sažet, manji i bez ikakvog gubitka, kontaktu čiji Erevos čita sažete

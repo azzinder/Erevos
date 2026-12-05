@@ -285,7 +285,6 @@ export const screens: Record<string, string> = {
   'Each change is sent to the radio at once. It restarts with it, and links again in a few seconds.': 'Ogni modifica va subito alla radio. Si riavvia con essa e si ricollega in pochi secondi.',
   'Region': 'Regione',
   'Each country allows radios only some frequencies, and a new radio sends nothing until it knows which. Choose the region for where you are: EU_868 all over Europe.': 'Ogni paese consente alle radio solo alcune frequenze, e una radio nuova non trasmette nulla finché non sa quali. Scegli la regione in cui ti trovi: EU_868 in tutta Europa.',
-  'From the phone\'s language settings: {region}. Check that it is the country you are in.': 'Dalle impostazioni della lingua del telefono: {region}. Controlla che sia il paese in cui ti trovi.',
   'Fewer regions': 'Meno regioni',
   'All regions': 'Tutte le regioni',
   'Hops': 'Salti',

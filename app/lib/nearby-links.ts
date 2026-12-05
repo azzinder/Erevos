@@ -19,6 +19,7 @@ import { ipWarningText } from './ip-warning';
 import { HAS_LINKS, onLinkEvent, resumeLora, SAMSUNG, sendLink, setAwareLinks, setDirectLinks, setLanLinks, setLinksQuiet, startLinks, stopLinks } from './radio';
 import { nearbyChanged, openNearby } from './receiver';
 import { secureGet, secureSet } from './secure';
+import { spaceChatsNow } from './space-chats';
 
 // The links to phones nearby while a space is open, whatever screen shows: the radio (Bluetooth,
 // Wi-Fi Aware, and a LoRa radio when one is set) and the same Wi-Fi or hotspot (lib/radio.ts). So
@@ -69,6 +70,8 @@ export function startNearbyLinks(): () => void {
   const stopNearby = nearby.start(sendLink);
   // The bridge: this phone reads queues for the phones beside it while it carries for others and reaches its relay.
   nearby.readForOthers = readForOthers;
+  // What the owner set to go over LoRa too, in the chats of the space open (Contact.lora).
+  nearby.slowToo = (identity) => spaceChatsNow()?.e2e.loraToo(identity) ?? false;
   // Another relay than its own: only once the owner said yes, warned that it sees this phone's address.
   nearby.askServe = async (_link, url) => {
     if (AppState.currentState !== 'active') return false;
@@ -177,6 +180,7 @@ export function startNearbyLinks(): () => void {
     setLinksQuiet(false);
     stopNearby();
     nearby.readForOthers = null;
+    nearby.slowToo = null;
     nearby.askServe = null;
     nearby.setOnline(false);
     forgetBridges();

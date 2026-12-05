@@ -16,8 +16,9 @@ import { test } from 'node:test';
 import { setCore, type Core } from '../lib/core';
 import { randomBytes } from '../lib/crypto';
 import { E2E, toBase64Url, type Received } from '../lib/e2e';
-import { keepRadio, Lora, piecesOf, type LoraTiming, type RadioStore, type SavedRadio } from '../lib/lora';
-import { phoneCountry, regionFor } from '../lib/lora-region';
+import { atMostPower, keepRadio, Lora, packetKey, piecesOf, type LoraSent, type LoraTiming, type RadioStore, type SavedRadio } from '../lib/lora';
+import { phoneCountry, regionFor, suggestion, zoneCountry } from '../lib/lora-region';
+import { loraSent, loraSentFrom, loraSentState } from '../lib/lora-sent';
 import { ADMIN_APP, CONFIG_ONLY, fromRadio, loraWith, PRIVATE_APP, quieted, readFromRadio, toRadioPacket, type FromRadio } from '../lib/meshtastic';
 import { framesOf, Nearby, NoWayError, TooLargeForLoraError } from '../lib/nearby';
 import { RelayError } from '../lib/relay';
@@ -578,4 +579,159 @@ test('the region offered first comes from the phone\'s language settings', () =>
   assert.equal(regionFor('AU'), 6);
   assert.equal(regionFor('UA'), 15);
   assert.equal(regionFor('ZZ'), 0, 'not known: the user chooses');
+});
+
+test('the region offered first comes from the time zone, and none when the language says another', () => {
+  assert.equal(zoneCountry('Europe/Athens'), 'EU');
+  assert.equal(zoneCountry('Europe/Kyiv'), 'UA');
+  assert.equal(zoneCountry('America/New_York'), 'US');
+  assert.equal(zoneCountry('Asia/Novosibirsk'), 'RU');
+  assert.equal(zoneCountry('Etc/UTC'), '');
+  assert.deepEqual(suggestion('Europe/Athens', 'el-GR'), { region: 3, zone: 3, language: 3 });
+  // A phone in Greece set to US English: the US region is not offered as if it were sure (#111).
+  assert.deepEqual(suggestion('Europe/Athens', 'en-US'), { region: 0, zone: 3, language: 1 });
+  assert.equal(suggestion('Europe/Athens', 'en').region, 3, 'a language with no country leaves it to the zone');
+  assert.equal(suggestion('America/Chicago', 'en-US').region, 1);
+  assert.equal(suggestion(null, 'el-GR').region, 0, 'no zone: the user chooses');
+});
+
+test('the most power allowed is known also once the radio wrote back what that is', () => {
+  assert.equal(atMostPower(0, 3, null), true);
+  // Meshtastic 2.7 writes 0 back as the region's most, 27 dBm in EU_868 (#111).
+  assert.equal(atMostPower(27, 3, null), true);
+  assert.equal(atMostPower(30, 1, null), true);
+  assert.equal(atMostPower(20, 3, null), false);
+  assert.equal(atMostPower(22, 3, { most: 22 }), true, 'as this radio wrote it back');
+  assert.equal(atMostPower(27, 3, { most: 22 }), false);
+  assert.equal(atMostPower(27, null, null), false);
+});
+
+test('a radio given its settings as it links takes messages only once it has them, even if it restarts', async () => {
+  const air: Radio[] = [];
+  const a = phone(air, 1);
+  let release: (restarts: boolean) => void = () => undefined;
+  a.lora.settleWith(() => new Promise<boolean>((resolve) => (release = resolve)));
+  a.lora.turnOn('usb:1');
+  await until('its settings read', () => a.lora.state().status === 'starting' && a.radio.up);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(a.lora.link(), null, 'not a link while it is given its settings');
+  assert.equal(a.lora.state().status, 'starting');
+  assert.equal(a.links.length, 0);
+  release(false);
+  await until('the link', () => a.links.length === 1);
+  assert.equal(a.lora.state().status, 'up');
+  a.lora.turnOff();
+});
+
+test('what became of a packet over LoRa is as the radio says: waiting, sent, passed on, heard by none, dropped', async () => {
+  const air: Radio[] = [];
+  const a = phone(air, 1);
+  a.lora.turnOn('usb:1');
+  await until('the link', () => a.links.length === 1);
+  const link = a.links[0];
+  const send = (size: number) => {
+    const packet = randomBytes(size);
+    assert.ok(a.lora.sendFrame(link, framesOf(packet)![0]));
+    return packetKey(packet);
+  };
+  const ids = () => a.radio.written.map((w) => w.id);
+
+  // One piece: taken, then another radio passed it on.
+  const one = send(100);
+  await until('taken', () => a.lora.state().waiting === 0);
+  assert.equal(a.lora.sentState(one), 'sent');
+  a.lora.meshData(fromRadio.routing(77, ids()[0], 0));
+  assert.equal(a.lora.sentState(one), 'sent', 'only what its own radio says counts');
+  a.lora.meshData(fromRadio.routing(1, ids()[0], 0));
+  assert.equal(a.lora.sentState(one), 'passed');
+
+  // Sent three times with no radio passing it on.
+  const two = send(100);
+  await until('taken', () => ids().length === 2 && a.lora.state().waiting === 0);
+  a.lora.meshData(fromRadio.routing(1, ids()[1], 5));
+  assert.equal(a.lora.sentState(two), 'unheard');
+
+  // Not sent, the hour's air time spent: it waits, and goes again.
+  const three = send(100);
+  await until('taken', () => ids().length === 3 && a.lora.state().waiting === 0);
+  a.lora.meshData(fromRadio.routing(1, ids()[2], 9));
+  assert.equal(a.lora.sentState(three), 'waiting');
+  await until('sent again', () => ids().length === 4);
+  assert.deepEqual(a.radio.written[3].payload, a.radio.written[2].payload);
+  a.lora.meshData(fromRadio.routing(1, ids()[3], 0));
+  assert.equal(a.lora.sentState(three), 'passed');
+
+  // In pieces, with a spare: passed on once enough pieces were, whatever became of the rest.
+  const four = send(500);
+  const pieces = piecesOf(randomBytes(500))!.length;
+  await until('all taken', () => ids().length === 4 + pieces && a.lora.state().waiting === 0);
+  const mine = ids().slice(4);
+  a.lora.meshData(fromRadio.routing(1, mine[0], 5));
+  assert.equal(a.lora.sentState(four), 'sent');
+  for (const id of mine.slice(1)) a.lora.meshData(fromRadio.routing(1, id, 0));
+  assert.equal(a.lora.sentState(four), 'passed');
+
+  // Unlinked before the radio took it.
+  a.radio.answer = () => null;
+  const five = send(100);
+  assert.equal(a.lora.sentState(five), 'waiting');
+  a.lora.turnOff();
+  assert.equal(a.lora.sentState(five), 'dropped');
+  assert.equal(a.lora.sentState(packetKey(randomBytes(10))), null, 'not sent from here');
+
+  // A message is as far as its least far packet.
+  const states = new Map<string, LoraSent>([
+    ['a', 'passed'],
+    ['b', 'sent'],
+  ]);
+  loraSentFrom((key) => states.get(key) ?? null);
+  const p1 = randomBytes(20);
+  const p2 = randomBytes(30);
+  states.clear();
+  states.set(packetKey(p1), 'passed');
+  states.set(packetKey(p2), 'sent');
+  loraSent('tag-1', [p1, p2]);
+  assert.equal(loraSentState('tag-1'), 'sent');
+  states.set(packetKey(p2), 'passed');
+  assert.equal(loraSentState('tag-1'), 'passed');
+  states.set(packetKey(p1), 'unheard');
+  assert.equal(loraSentState('tag-1'), 'unheard');
+  assert.equal(loraSentState('tag-2'), null);
+  loraSentFrom(() => null);
+});
+
+test('what goes to a contact heard over LoRa within the hour goes over it too, with the server\'s copy', async () => {
+  const nearby = new Nearby();
+  const sent: string[] = [];
+  nearby.start((link) => {
+    sent.push(link);
+    return true;
+  });
+  nearby.linkUp('lora-1');
+  const packet = randomBytes(100);
+  const relay = async () => undefined;
+  const now = Date.now();
+  assert.equal(await nearby.deliver('x', [packet], relay, null, true), 'relay', 'not heard over LoRa: the server only');
+  assert.equal(sent.length, 0);
+  nearby.heardOn('x', 'lora-1', now);
+  assert.equal(await nearby.deliver('x', [packet], relay, null, true), 'relay-lora');
+  assert.deepEqual(sent, ['lora-1']);
+  assert.equal(await nearby.deliver('x', [packet], relay, null, false), 'relay', 'a mark that need not go over LoRa');
+  assert.equal(await nearby.deliver('x', [packet], async () => 'nostr' as const, null, true), 'nostr');
+  // Theirs came through the server: they reach the internet again.
+  nearby.heardElsewhere('x');
+  assert.equal(await nearby.deliver('x', [packet], relay, null, true), 'relay');
+  // Heard over LoRa more than an hour ago.
+  nearby.heardOn('y', 'lora-1', now - 3600_001);
+  assert.equal(nearby.alsoSlow('y', now), false);
+  // Set so by the owner for the chat.
+  nearby.slowToo = (identity) => identity === 'z';
+  assert.equal(await nearby.deliver('z', [packet], relay, null, true), 'relay-lora');
+  // Too large for LoRa: the server's copy only.
+  assert.equal(await nearby.deliver('z', [randomBytes(5000)], relay, null, true), 'relay');
+  nearby.slowToo = null;
+  assert.equal(Nearby.routeOf('lora-1'), 'lora');
+  assert.equal(Nearby.routeOf('ble-link-1'), 'nearby');
+  assert.equal(Nearby.routeOf('sms'), 'sms');
+  assert.equal(Nearby.routeOf(null), undefined);
 });

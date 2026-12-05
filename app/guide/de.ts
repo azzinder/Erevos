@@ -562,11 +562,13 @@ dazwischen. Es ist aus, solange du kein Funkgerät einstellst, und nur auf Andro
    steht, und tippe auf dein Funkgerät, wenn es erscheint. Ein noch nicht gekoppeltes Funkgerät fragt nach seiner PIN:
    Sie steht auf dem Bildschirm des Funkgeräts, oder sie ist 123456.
 3. Ein neues Funkgerät hat keine **Region** und sendet ohne sie nichts: Wähle sie unter **Einstellungen des
-   Funkgeräts**, auf demselben Bildschirm. Erevos bietet zuerst die an, auf die die Spracheinstellungen des Telefons deuten: Prüfe, ob es das Land
-   ist, in dem du bist (EU_868 in ganz Europa).
+   Funkgeräts**, auf demselben Bildschirm. Erevos bietet zuerst die der Zeitzone des Telefons an: Prüfe, ob es das
+   Land ist, in dem du bist (EU_868 in ganz Europa). Deuten Zeitzone und Spracheinstellungen des Telefons auf
+   verschiedene Regionen, fragt es, in welchem Land du bist, und bietet beide zuerst an.
 4. Dein Kontakt macht dasselbe mit seinem, im selben Mesh: dieselbe Region und derselbe erste Kanal.
 5. Schreib wie immer. Wenn der Server nicht erreichbar und kein Telefon in der Nähe ist, geht ein Text über LoRa, und
-   die Zeile unter dem Chat sagt es.
+   die Zeile unter dem Chat sagt es. Hat der Server ihn genommen, hat dein Kontakt dir aber in der letzten Stunde über
+   LoRa geschrieben, geht er auch über LoRa, da er vielleicht kein Internet hat.
 
 - **Nur Text, und langsam:** Eine Nachricht geht in Stücken von etwa 220 Bytes, jedes eine oder zwei Sekunden in der
   Luft, und das Gesetz erlaubt einem Funkgerät nur begrenzt Sendezeit (in der EU ein Zehntel jeder Stunde). Deshalb
@@ -574,7 +576,16 @@ dazwischen. Es ist aus, solange du kein Funkgerät einstellst, und nur auf Andro
   im Chat, als **Wartet** markiert, und gehen von selbst, sobald der Server oder ein Telefon in der Nähe sie annehmen
   kann; auch Anrufe brauchen eines davon. Die erste Nachricht an einen Kontakt dauert länger, weil sie die Schlüssel
   enthält.
-- **Zeichen:** **✓✓** kommt mit der nächsten Nachricht des Kontakts, da Zeichen allein nicht über LoRa gehen.
+- **Zeichen:** Kam deine Nachricht über LoRa an, sagt sein Erevos das ebenfalls über LoRa, also erscheint **✓✓**;
+  **Gelesen** kommt mit seiner nächsten Nachricht.
+- **Was daraus wurde:** Halte eine Nachricht gedrückt, die über LoRa ging: Ihr Menü sagt, was dein Funkgerät gemeldet
+  hat: Sie wartet auf dem Funkgerät, sie wurde gesendet, ein anderes Funkgerät hat sie weitergegeben, nach drei
+  Versuchen hat keines sie weitergegeben, oder sie konnte nicht rechtzeitig gesendet werden. Nur **✓✓** sagt, dass sie
+  auf seinem Telefon ankam.
+- **Auch über LoRa:** In den Details eines Chats gehen deine Nachrichten an diesen Kontakt, solange dein Funkgerät
+  verbunden ist, neben dem Server auch über LoRa, für jemanden, der oft ohne Internet ist. Jede braucht ein paar
+  Sekunden Sendezeit.
+- **Startet das Funkgerät** mit neuen Einstellungen neu, geht, was wartet, von selbst, sobald es wieder verbunden ist.
 - **Ersatzstücke, und lange Texte gepackt:** Eine Nachricht aus zwei Stücken oder mehr geht mit Ersatzstücken
   danach, eines für je vier, damit das Erevos deines Kontakts unterwegs verlorene Stücke ersetzt, ohne dass etwas
   erneut gesendet wird; sie brauchen etwas mehr Sendezeit. Ein langer Text geht gepackt, kleiner und ohne Verlust,

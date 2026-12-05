@@ -285,7 +285,6 @@ export const screens: Record<string, string> = {
   'Each change is sent to the radio at once. It restarts with it, and links again in a few seconds.': 'Κάθε αλλαγή πηγαίνει αμέσως στον ασύρματο. Επανεκκινεί με αυτήν και συνδέεται ξανά σε λίγα δευτερόλεπτα.',
   'Region': 'Περιοχή',
   'Each country allows radios only some frequencies, and a new radio sends nothing until it knows which. Choose the region for where you are: EU_868 all over Europe.': 'Κάθε χώρα επιτρέπει στους ασυρμάτους μόνο κάποιες συχνότητες, και ένας καινούργιος ασύρματος δεν εκπέμπει τίποτα μέχρι να μάθει ποιες. Διάλεξε την περιοχή όπου βρίσκεσαι: EU_868 σε όλη την Ευρώπη.',
-  'From the phone\'s language settings: {region}. Check that it is the country you are in.': 'Από τις ρυθμίσεις γλώσσας του τηλεφώνου: {region}. Έλεγξε ότι είναι η χώρα όπου βρίσκεσαι.',
   'Fewer regions': 'Λιγότερες περιοχές',
   'All regions': 'Όλες οι περιοχές',
   'Hops': 'Αναμεταδόσεις',

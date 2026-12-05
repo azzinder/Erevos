@@ -65,7 +65,7 @@ import { fitsSms } from './sms-packets';
  * not knowing whether theirs is one; carried, when they also took it to hand to the contact's relay;
  * over LoRa, when only a slow link took it; by SMS, when nothing else did.
  */
-export type Delivery = 'nearby' | 'relay' | 'nostr' | 'spread' | 'carried' | 'lora' | 'sms';
+export type Delivery = 'nearby' | 'relay' | 'relay-lora' | 'nostr' | 'spread' | 'carried' | 'lora' | 'sms';
 
 /** What a packet that came by SMS is said to come on (lib/sms-way.ts), in place of a link nearby. */
 export const SMS_LINK = 'sms';
@@ -130,6 +130,8 @@ const MAX_PIECES = 8;
 const MAX_SPREAD = 8 * 1024;
 // The most a slow link takes for one message, in all: a text with the conversation's first packet.
 const MAX_SLOW = 3 * 1024;
+// How long after a contact was last heard over a slow link what goes to them goes over it too.
+const SLOW_TOO_FOR = 3600_000;
 // Packets for none of the open chats, kept for the other spaces: how many, and how long.
 const MAX_HELD = 200;
 const HELD_FOR = 6 * 3600 * 1000;
@@ -164,7 +166,8 @@ const RELAY_URL = /^wss?:\/\/[\x21-\x7e]{1,500}$/;
 const FRAME = /^(EVN1|EVC1|EVB0|EVB1|EVB2):([0-9a-f]{8}):([0-9]):([1-9]):([A-Za-z0-9+/]+={0,2})$/;
 
 const digestOf = (packet: Uint8Array) => toHex(sha256Bytes(packet)).slice(0, 32);
-const isSlow = (link: string) => link.startsWith(SLOW_PREFIX);
+/** Whether a link is a slow one, a LoRa radio. */
+export const isSlow = (link: string) => link.startsWith(SLOW_PREFIX);
 
 /** The frames a packet goes in, or null when it is too large for the radio. */
 export function framesOf(packet: Uint8Array, prefix = PREFIX): string[] | null {
@@ -305,6 +308,11 @@ export class Nearby {
   private readonly links = new Set<string>();
   // The link each contact was last heard on, by identity.
   private readonly heard = new Map<string, string>();
+  // When each contact was last heard over a slow link, kept while the radio links again: what goes
+  // to them goes over it too for a while after, as they may have no other way (#113).
+  private readonly heardFar = new Map<string, number>();
+  /** Whether the owner set what goes to a contact to go over LoRa too (Contact.lora), while a space is open. */
+  slowToo: ((identity: string) => boolean) | null = null;
   private readonly gathering = new Map<string, { pieces: (string | null)[]; at: number }>();
   private held: { packet: Uint8Array; digest: string; at: number }[] = [];
   private readonly seen: string[] = [];
@@ -356,6 +364,7 @@ export class Nearby {
     const forget = () => {
       this.links.clear();
       this.heard.clear();
+      this.heardFar.clear();
       this.gathering.clear();
       this.takenFrom.clear();
       this.bridges.clear();
@@ -434,10 +443,33 @@ export class Nearby {
   }
 
   /** A contact's packet came on this link: what goes to them goes there from now on. */
-  heardOn(identity: string, link: string): void {
+  heardOn(identity: string, link: string, now = Date.now()): void {
+    // Heard over LoRa, what goes to them goes over it too a while; heard nearby, no longer.
+    if (isSlow(link)) this.heardFar.set(identity, now);
+    else this.heardFar.delete(identity);
     if (this.heard.get(identity) === link) return;
     this.heard.set(identity, link);
     this.changed();
+  }
+
+  /** A contact's message came through the server or Nostr: they reach the internet, so LoRa no longer takes theirs too. */
+  heardElsewhere(identity: string): void {
+    this.heardFar.delete(identity);
+  }
+
+  /** The way a message that came on `link` (or through the server, with none) is kept as having come. */
+  static routeOf(link: string | null | undefined): 'sms' | 'lora' | 'nearby' | undefined {
+    return link === SMS_LINK ? 'sms' : link ? (isSlow(link) ? 'lora' : 'nearby') : undefined;
+  }
+
+  /**
+   * Whether what goes to a contact goes over LoRa too, with the server's copy: they were last heard
+   * on it within the hour, or the owner set it so (slowToo).
+   */
+  alsoSlow(identity: string, now = Date.now()): boolean {
+    const at = this.heardFar.get(identity);
+    if (at !== undefined && now - at > SLOW_TOO_FOR) this.heardFar.delete(identity);
+    return (at !== undefined && now - at <= SLOW_TOO_FOR) || !!this.slowToo?.(identity);
   }
 
   /** Calls `listener` when a link comes or goes, or a contact is heard nearby. Returns how to stop. */
@@ -505,7 +537,9 @@ export class Nearby {
    * nearby take those too, to hand over. With `slow`, the slow links take them too then, when
    * they are small enough. Throws the relay's error, or NoWayError, when nothing took them; or,
    * when only a slow link was up and they are too large for it, TooLargeForLoraError, which holds
-   * the relay's error if the relay was tried. With `slow`, when nothing took them, SMS takes them
+   * the relay's error if the relay was tried. With `slow`, when the relay took them and the contact
+   * was heard over LoRa within the hour, or the owner set them so (alsoSlow), the slow links take
+   * them too: 'relay-lora'. With `slow`, when nothing took them, SMS takes them
    * last, if it is on for the contact (`smsWay`) and they are small enough; too large, it throws
    * TooLargeForSmsError, and if the SMS did not go, what it would have thrown without SMS.
    * `heard`: a hidden place's (NearHeard), whose contact this is: then where they were heard is
@@ -533,7 +567,10 @@ export class Nearby {
     let failed: unknown = new NoWayError();
     if (relay) {
       try {
-        return (await relay()) === 'nostr' ? 'nostr' : 'relay';
+        const went = (await relay()) === 'nostr' ? 'nostr' : 'relay';
+        // Heard over LoRa lately, or set so: it goes over LoRa too, as they may not reach the server (#113 B).
+        if (slow && this.hasSlow() && this.alsoSlow(identity) && this.toLinks(identity, packets, true) !== null && went === 'relay') return 'relay-lora';
+        return went;
       } catch (error) {
         failed = error;
       }

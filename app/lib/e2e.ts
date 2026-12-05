@@ -709,6 +709,8 @@ export type ContactInfo = {
   tor?: boolean;
   /** Its voice messages go with the voice changed so (Contact.voice). */
   voice?: VoiceKind;
+  /** What goes to them goes over LoRa too (Contact.lora). */
+  lora?: boolean;
   /** Locked with a PIN of its own (lock/chat-pin.ts). */
   locked: boolean;
   /** Its own notifications (lock/chat-notify.ts); missing while it has none. */
@@ -2102,7 +2104,7 @@ export class E2E {
   }
 
   contacts(): ContactInfo[] {
-    return this.data.contacts.map(({ identity, sender, name, said, phone, phoneHeard, phoneNo, timer, shots, request, look, avatar, hide, tor, pin, notify, voice }) => ({
+    return this.data.contacts.map(({ identity, sender, name, said, phone, phoneHeard, phoneNo, timer, shots, request, look, avatar, hide, tor, pin, notify, voice, lora }) => ({
       identity,
       sender,
       // The name this chat gives them, or else the one they go by.
@@ -2119,6 +2121,7 @@ export class E2E {
       hide,
       ...(tor === true ? { tor: true } : {}),
       ...(voice ? { voice } : {}),
+      ...(lora === true ? { lora: true } : {}),
       locked: !!pin,
       ...(notify ? { notify } : {}),
     }));
@@ -2253,6 +2256,21 @@ export class E2E {
       const { voice: _was, ...rest } = contact;
       await this.save(this.withContact(voice ? { ...rest, voice } : rest));
     });
+  }
+
+  /** Whether what goes to a contact goes over LoRa too, with the server's copy (Contact.lora). */
+  setLora(identity: string, on: boolean): Promise<void> {
+    return this.run(async () => {
+      const contact = this.find(identity);
+      if (!contact) throw new Error(t('No such contact.'));
+      const { lora: _was, ...rest } = contact;
+      await this.save(this.withContact(on ? { ...rest, lora: true } : rest));
+    });
+  }
+
+  /** Whether the owner set what goes to `identity` to go over LoRa too (Contact.lora). */
+  loraToo(identity: string): boolean {
+    return this.find(identity)?.lora === true;
   }
 
   /** The voice the chat with `identity` changes its voice messages to, if any. */

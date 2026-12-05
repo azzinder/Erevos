@@ -24,8 +24,14 @@ export type Changes = { forYou: string[]; underTheHood: string[] };
 export type WhatsNew = Changes & { version: string };
 
 export const NEXT: Changes = {
-  forYou: [],
-  underTheHood: [],
+  forYou: [
+    mark('**What became of a message over LoRa**: hold a message that went over LoRa, and its menu says what your radio told: it waits on the radio, it was sent, another radio passed it on, no radio passed it on after three tries, or it could not be sent in time. **✓✓** now comes over LoRa too, when your message came that way. See [Over a LoRa radio](#lora).'),
+    mark('**Replies over LoRa too**: what goes to a contact who wrote to you over LoRa within the last hour goes over LoRa as well as through the server, as they may have no internet. **Over LoRa too**, in a chat\'s details, does it always while your radio is linked. See [Over a LoRa radio](#lora).'),
+    mark('**The radio\'s region from the time zone**: the LoRa screen offers first the region of the phone\'s time zone, and asks which country you are in when the phone\'s language settings say another. **Most allowed** shows as chosen once the radio says what its region allows, no longer as set elsewhere.'),
+  ],
+  underTheHood: [
+    mark('**A message waiting for a LoRa radio goes once it is ready**: when the radio restarts as Erevos gives it its settings, what waits goes as soon as it is linked again, with no need to restart Erevos.'),
+  ],
 };
 
 export const VERSIONS: WhatsNew[] = [
