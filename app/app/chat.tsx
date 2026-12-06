@@ -2758,10 +2758,13 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     if (received.more.piece && !twice) void keepPieceFrom(e2e, received.identity, received.more.piece, received.request).catch(() => null);
     // They type to us now, or wrote: then they no longer do.
     if (received.more.typing) setTyping((now) => ({ ...now, [peer]: Date.now() + TYPING_SHOWS }));
-    // Where they are, as they share it live (lib/live-place.ts); in hidden chats, their own.
+    else if (received.text || received.voice || received.file) setTyping(({ [peer]: _done, ...others }) => others);
+    // Where they are, as they share it live (lib/live-place.ts); in hidden chats, their own. Anything
+    // from them says they read their queue, so places go to them each minute again.
+    (hiddenKey ? hiddenLive : live).answered(received.identity);
+    if (!hiddenKey) outings.answered(received.identity);
     if (received.more.outing && !hiddenKey && !twice) outings.came(received.identity, received.more.outing, route === 'nearby');
     if (received.more.live) (hiddenKey ? hiddenLive : live).heard(received.identity, received.more.live, route === 'nearby' ? 'nearby' : route === 'lora' ? 'lora' : 'server');
-    else if (received.text || received.voice || received.file) setTyping(({ [peer]: _done, ...others }) => others);
     // One of the chat's messages pinned to its top on their phone, or taken down; their vote on a poll.
     const { pin, vote } = received.more;
     if (pin) pinHere(peer, pin.tag, pin.on);

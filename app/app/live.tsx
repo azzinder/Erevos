@@ -49,7 +49,8 @@ export default function LiveScreen() {
             <Button compact kind="secondary" title={t('Stop')} onPress={() => void live.stop(identity)} />
           </Row>
         ))}
-        {mine.length > 0 || hiddenLive.any() ? (
+        {/* Only with shares shown: shown with none, it would hint at hidden chats' (stopped too). */}
+        {mine.length > 0 ? (
           <Button
             kind="danger"
             title={t('Stop all')}

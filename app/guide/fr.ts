@@ -612,14 +612,15 @@ tant que tu ne configures pas de radio, et sur Android seulement.
   tait. À une radio sans GPS, comme la Heltec T114, c’est le téléphone qui dit où tu es pendant la sortie. Dans les
   deux cas, elle ne le dit que sur le canal chiffré propre à la sortie, à ses membres, jamais sur le canal ouvert.
 - **Un relais en hauteur :** pour une radio de rechange laissée sur un sommet ou un toit pendant une sortie : elle
-  retransmet ce qu’elle entend, pour que les autres portent plus loin, et ne dit rien d’elle-même. Active-le ici,
-  laisse-la là-bas avec sa batterie, et remets-le sur **Désactivé** après.
+  retransmet ce qu’elle entend, pour que les autres portent plus loin, et ne dit que son nom, une fois par semaine.
+  Active-le ici, laisse-la là-bas avec sa batterie, et remets-le sur **Désactivé** après.
 - **Le firmware de la radio :** pour une Heltec T114 reliée en Bluetooth, **Son firmware** donne sa version et propose
-  **Mettre à jour la radio** quand le serveur d’Erevos en a une plus récente, testée avec Erevos (sur Android
-  seulement, jamais pendant une sortie). Erevos vérifie le paquet avec la liste avant de l’envoyer, lâche la radio
-  pendant ce temps, puis s’y relie de nouveau. Garde le téléphone à côté de la radio, les deux chargés. En cas
-  d’échec, la radio attend dans son bootloader : réessaie, ou envoie le firmware par câble depuis un ordinateur. Les
-  autres radios se mettent à jour dans l’app Meshtastic ou sur flasher.meshtastic.org.
+  **Mettre à jour la radio** quand il y en a une plus récente, testée avec Erevos (sur Android seulement, jamais pendant
+  une sortie). Chacune vient avec une nouvelle version d’Erevos, qui connaît son paquet : Erevos le prend sur son
+  serveur et le vérifie avant de l’envoyer, si bien qu’aucun serveur ne pourrait donner une autre à la radio. Il lâche
+  la radio pendant ce temps, puis s’y relie de nouveau. Garde le téléphone à côté de la radio, les deux chargés. En cas
+  d’échec, la radio attend dans son bootloader : **Réessayer** l’envoie de nouveau d’ici, ou envoie le firmware par
+  câble depuis un ordinateur. Les autres radios se mettent à jour dans l’app Meshtastic ou sur flasher.meshtastic.org.
 
 **Pourquoi :** ce qu’une radio Meshtastic dit d’elle-même part en clair, vers quiconque écoute à des kilomètres : son
 nom et sa position pourraient montrer où tu es et relier la radio à toi, donc Erevos la fait taire sauf si tu choisis
@@ -672,24 +673,30 @@ SOS, textes courts, et un mot quand quelqu’un se perd ou s’éloigne. Sur And
    il y en a. La sortie montre chaque membre, à quelle distance et dans quelle direction, et sur la carte.
 
 - **SOS :** maintiens **SOS** trois secondes. Il part avec ta position, toutes les demi-minutes, puis toutes les deux
-  minutes, jusqu’à ce qu’un autre touche **Je l'ai vu** ; ton écran dit alors **Ton SOS a été vu**. **Appeler le 112**
-  est à côté. Les téléphones des autres affichent une notification et vibrent.
+  minutes, jusqu’à ce qu’un autre touche **Je l'ai vu**, même après la fin de la sortie, un jour au plus ; ton écran dit
+  alors **Ton SOS a été vu**. Avant que ton téléphone ait trouvé où tu es, il part sans, et les autres voient le dernier
+  endroit qu’ils avaient de toi. **Appeler le 112** est à côté. Les téléphones des autres sonnent une notification comme
+  une alarme et vibrent, verrouillés aussi, en disant seulement qu’une sortie a besoin d’eux.
 - **Textes courts :** jusqu’à 160 octets chacun (en grec, environ 80 lettres), avec des rapides : **Je vais bien**,
   **Attendez-moi**, **Je fais demi-tour**, **J'ai besoin d'aide**, **Ici**. Le **Prêts ?** du chef demande à tous, qui
   répondent d’un geste.
-- **Perdu ou loin :** celui qu’on n’entend plus depuis trois tours est dit **pas entendu depuis trois tours**, celui
-  plus loin que la sortie ne le permet **plus loin que permis**, avec une notification.
+- **Perdu ou loin :** celui qu’on n’entend plus depuis plus de 15 minutes est dit **pas entendu depuis plus de 15
+  minutes**, celui plus loin que la sortie ne le permet **plus loin que permis**, avec une notification. Quinze minutes
+  avant la fin, chacun reçoit aussi une notification.
 - **Temps d’antenne :** la sortie dit combien de l’antenne de cette heure ta radio a utilisé. Passé la moitié, les
   positions partent moins souvent ; vers la fin, seuls les positions et le SOS partent, et les textes attendent que
   l’antenne se libère.
-- **Demander à sa radio :** quand le téléphone d’un membre se tait, **Demander à sa radio où il est** interroge sa
-  radio sur le canal propre à la sortie. Elle répond avec ce que son téléphone lui a dit en dernier, ou ce que son GPS
-  a trouvé.
+- **Demander à sa radio :** quand le téléphone d’un membre se tait, **Demander à sa radio où il est** interroge sa radio
+  sur le canal propre à la sortie, une fois que son téléphone a dit quelle radio est la sienne. Elle répond avec ce que
+  son téléphone lui a dit en dernier, ou ce que son GPS a trouvé, pris seulement s’il est plus récent que ce qui est
+  venu de son téléphone.
 - **Ce téléphone est la base :** un téléphone laissé là où il y a internet, avec une radio, porte la sortie entre LoRa
   et internet, pour que ceux restés à la maison voient aussi. Le téléphone d’un membre avec une radio porte aussi par
   LoRa ce qui lui est venu par un téléphone à proximité. Rien d’autre n’est porté.
-- **Pour finir :** le chef a **Plus de temps** et **Terminer la sortie pour tous** ; les autres **Quitter la sortie**.
-  Ta position cesse alors de partir, et aussi quand son temps est écoulé.
+- **Pour finir :** le chef a **Plus de temps**, qui atteint aussi par LoRa ceux qui n’ont pas internet, et **Terminer la
+  sortie pour tous** ; les autres **Quitter la sortie**, et le chef le sait. Ta position cesse alors de partir, et aussi
+  quand son temps est écoulé. **Arrêter le partage** sur la notification de ta position arrête ce qui va aux discussions
+  ; la sortie voit toujours où tu es jusqu’à ce que tu la quittes.
 
 **Pourquoi :** loin d’internet, un téléphone seul ne peut pas dire où est son propriétaire. Une radio LoRa porte à des
 kilomètres, et la clé propre à la sortie garde ce qu’elle dit pour ses membres.

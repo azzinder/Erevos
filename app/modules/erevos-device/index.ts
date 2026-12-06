@@ -65,6 +65,10 @@ type Device = {
   startLivePlace?(title: string, text: string, stop: string, every: number): boolean;
   /** Stops following where the phone is, and its notice. Missing in a build before it. */
   stopLivePlace?(): void;
+  /** An outing's notice: `id` 0 to 63 (one notice each), `loud` as an alarm with sound, `hidden` all a locked screen shows (LivePlace.kt alarm). Missing in a build before it. */
+  outingAlarm?(id: number, title: string, text: string, hidden: string, loud: boolean): void;
+  /** Takes the outings' notices away. */
+  outingAlarmsGone?(): void;
   /** Keeps the app out of screenshots and the recent apps preview while on. False with no screen showing. Missing in a build before it. */
   setSecure?(on: boolean): boolean;
   /** The curtain over a space with a password lock (Curtain.kt, lib/curtain.ts): from now on the phone covers the screens as they go out of sight, in the colour `ground` (Android's own number for it), and keeps them covered when they come back after more than `after` ms; under 0, no longer. Missing in a build before it, as the four below. */

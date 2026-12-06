@@ -617,16 +617,17 @@ dazwischen. Es ist aus, solange du kein Funkgerät einstellst, und nur auf Andro
   verstummt. Einem Funkgerät ohne GPS, wie dem Heltec T114, sagt stattdessen das Handy während eines Ausflugs, wo du
   bist. So oder so sagt es das nur auf dem eigenen verschlüsselten Kanal des Ausflugs, seinen Mitgliedern, nie auf dem
   offenen.
-- **Ein Repeater oben:** für ein Ersatz-Funkgerät, das während eines Ausflugs auf einem Gipfel oder Dach bleibt: Es
-  gibt weiter, was es hört, damit die anderen weiter reichen, und sagt nichts über sich. Schalte es hier ein, lass es
-  dort mit seinem Akku, und stell es danach wieder auf **Aus**.
-- **Die Firmware des Funkgeräts:** Für einen per Bluetooth verbundenen Heltec T114 nennt **Seine Firmware** die
-  Version und bietet **Funkgerät aktualisieren** an, wenn der Server von Erevos eine neuere, mit Erevos getestete
-  führt (nur auf Android, nie während eines Ausflugs). Erevos prüft das Paket anhand der Liste, bevor es sendet, lässt
-  das Funkgerät los, solange es läuft, und verbindet sich danach wieder. Halte das Handy neben dem Funkgerät, beide
-  geladen. Schlägt es fehl, wartet das Funkgerät in seinem Bootloader: Versuch es erneut, oder spiel die Firmware per
-  Kabel von einem Computer auf. Andere Funkgeräte werden in der Meshtastic-App oder auf flasher.meshtastic.org
-  aktualisiert.
+- **Ein Repeater oben:** für ein Ersatz-Funkgerät, das während eines Ausflugs auf einem Gipfel oder Dach bleibt: Es gibt
+  weiter, was es hört, damit die anderen weiter reichen, und sagt nur seinen Namen, einmal pro Woche. Schalte es hier
+  ein, lass es dort mit seinem Akku, und stell es danach wieder auf **Aus**.
+- **Die Firmware des Funkgeräts:** Für einen per Bluetooth verbundenen Heltec T114 nennt **Seine Firmware** die Version
+  und bietet **Funkgerät aktualisieren** an, wenn es eine neuere, mit Erevos getestete gibt (nur auf Android, nie
+  während eines Ausflugs). Jede kommt mit einer neuen Version von Erevos, die ihr Paket kennt: Erevos holt es von seinem
+  Server und prüft es, bevor es sendet, sodass kein Server dem Funkgerät eine andere geben kann. Es lässt das Funkgerät
+  los, solange es läuft, und verbindet sich danach wieder. Halte das Handy neben dem Funkgerät, beide geladen. Schlägt
+  es fehl, wartet das Funkgerät in seinem Bootloader: **Erneut versuchen** sendet sie von hier noch einmal, oder spiel
+  die Firmware per Kabel von einem Computer auf. Andere Funkgeräte werden in der Meshtastic-App oder auf
+  flasher.meshtastic.org aktualisiert.
 
 **Warum:** Was ein Meshtastic-Funkgerät über sich selbst sagt, geht im Klartext an jeden, der kilometerweit entfernt
 zuhört: Sein Name und wo es ist könnten zeigen, wo du bist, und das Funkgerät mit dir in Verbindung bringen, also hält
@@ -682,23 +683,29 @@ LoRa-Funkgerät (siehe [Über LoRa-Funk](#lora)).
    Karte.
 
 - **SOS:** Halte **SOS** drei Sekunden gedrückt. Es geht mit deinem Ort, jede halbe Minute, später alle zwei Minuten,
-  bis jemand **Gesehen** tippt; dann sagt dein Bildschirm **Dein SOS wurde gesehen**. Daneben steht **112 anrufen**.
-  Die Handys der anderen zeigen eine Mitteilung und vibrieren.
+  bis jemand **Gesehen** tippt, auch nach dem Ende des Ausflugs, höchstens einen Tag; dann sagt dein Bildschirm **Dein
+  SOS wurde gesehen**. Bevor dein Handy deinen Ort gefunden hat, geht es ohne, und die anderen sehen den letzten Ort,
+  den sie von dir hatten. Daneben steht **112 anrufen**. Die Handys der anderen läuten eine Mitteilung wie einen Wecker
+  und vibrieren, auch gesperrt, und sagen nur, dass ein Ausflug sie braucht.
 - **Kurze Texte:** bis 160 Bytes je Text (auf Griechisch etwa 80 Buchstaben), mit schnellen: **Mir geht's gut**,
   **Wartet auf mich**, **Ich gehe zurück**, **Ich brauche Hilfe**, **Hier**. **Bereit?** des Leiters fragt alle, die
   mit einem Tippen antworten.
-- **Verloren oder weit:** Wer drei Runden lang nicht zu hören war, heißt **seit drei Runden nicht gehört**, wer weiter
-  weg ist, als der Ausflug erlaubt, **weiter weg als erlaubt**, mit einer Mitteilung.
+- **Verloren oder weit:** Wer über 15 Minuten nicht zu hören war, heißt **seit über 15 Minuten nicht gehört**, wer
+  weiter weg ist, als der Ausflug erlaubt, **weiter weg als erlaubt**, mit einer Mitteilung. Fünfzehn Minuten vor dem
+  Ende bekommt auch jeder eine Mitteilung.
 - **Sendezeit:** Der Ausflug sagt, wie viel der Sendezeit dieser Stunde dein Funkgerät verbraucht hat. Ab der Hälfte
   gehen Orte seltener; gegen Ende gehen nur Orte und SOS, und Texte warten, bis wieder Sendezeit frei ist.
 - **Ihr Funkgerät fragen:** Verstummt das Handy eines Mitglieds, fragt **Ihr Funkgerät fragen, wo sie sind** dessen
-  Funkgerät auf dem eigenen Kanal des Ausflugs. Es antwortet mit dem Ort, den ihm das Handy zuletzt sagte, oder den
-  sein GPS fand.
+  Funkgerät auf dem eigenen Kanal des Ausflugs, sobald sein Handy gesagt hat, welches Funkgerät seines ist. Es antwortet
+  mit dem Ort, den ihm das Handy zuletzt sagte, oder den sein GPS fand, übernommen nur, wenn er neuer ist als das, was
+  vom Handy kam.
 - **Dieses Handy ist die Basis:** Ein Handy, das mit Funkgerät dort bleibt, wo es Internet gibt, trägt den Ausflug
   zwischen LoRa und Internet, damit auch die zu Hause ihn sehen. Das Handy eines Mitglieds mit Funkgerät trägt
   außerdem über LoRa weiter, was über ein Telefon in der Nähe zu ihm kam. Sonst wird nichts getragen.
-- **Zum Ende:** Der Leiter hat **Mehr Zeit** und **Ausflug für alle beenden**; die anderen **Ausflug verlassen**. Dein
-  Ort geht dann nicht mehr hinaus, ebenso wenn seine Zeit um ist.
+- **Zum Ende:** Der Leiter hat **Mehr Zeit**, das über LoRa auch die ohne Internet erreicht, und **Ausflug für alle
+  beenden**; die anderen **Ausflug verlassen**, und der Leiter erfährt es. Dein Ort geht dann nicht mehr hinaus, ebenso
+  wenn seine Zeit um ist. **Teilen beenden** in der Mitteilung deines Orts beendet, was an Chats geht; der Ausflug sieht
+  weiter, wo du bist, bis du ihn verlässt.
 
 **Warum:** Fern vom Internet kann ein Handy allein nicht sagen, wo sein Besitzer ist. Ein LoRa-Funkgerät reicht
 kilometerweit, und der eigene Schlüssel des Ausflugs hält, was es sagt, unter seinen Mitgliedern.

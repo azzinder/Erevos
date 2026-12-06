@@ -21,8 +21,14 @@ export const ADMIN_APP = 6;
 const CLIENT_HIDDEN = 8;
 const GPS_ENABLED = 1;
 export const GPS_NOT_PRESENT = 2;
-/** The role of a radio left up high to pass on what it hears, saying nothing of itself (Role.REPEATER). */
-export const REPEATER = 4;
+/**
+ * The role of a radio left up high to pass on what it hears (Role.ROUTER_LATE): it always passes a
+ * packet on, after the others had their turn, whatever its port. Not REPEATER, which firmware 2.7
+ * turns into CLIENT, nor ROUTER, which passes on only Meshtastic's own ports, never Erevos's.
+ */
+export const REPEATER = 11;
+// Its name said to all in reach once a week, no more often (DeviceConfig.node_info_broadcast_secs).
+const REPEATER_NAME_EVERY = 7 * 24 * 3600;
 /** The Heltec Mesh Node T114's hardware (HardwareModel.HELTEC_MESH_NODE_T114): the only radio whose firmware Erevos updates. */
 export const T114 = 69;
 /** Meshtastic's port for where a radio is (Position). */
@@ -416,10 +422,15 @@ export function quieted(device: Uint8Array, position: Uint8Array, want: { repeat
   // Its GPS on only while asked for (an outing), and never one it does not have.
   const gpsWanted = gps === GPS_NOT_PRESENT ? GPS_NOT_PRESENT : want.gps ? GPS_ENABLED : 0;
   const roleWanted = want.repeater ? REPEATER : CLIENT_HIDDEN;
-  if (role === roleWanted && gps === gpsWanted && !fixed) return null;
+  // A repeater passes on every packet (rebroadcast_mode ALL) and says its name seldom.
+  const set6 = first(fields(device), 6)?.value ?? 0;
+  const set7 = first(fields(device), 7)?.value ?? 0;
+  const repeaterSet = !want.repeater || (set6 === 0 && set7 >= REPEATER_NAME_EVERY);
+  if (role === roleWanted && repeaterSet && gps === gpsWanted && !fixed) return null;
   const quietPosition = withVarint(withVarint(position, 13, gpsWanted), 3, 0);
+  const deviceWanted = want.repeater ? withVarint(withVarint(withVarint(device, 1, roleWanted), 6, 0), 7, REPEATER_NAME_EVERY) : withVarint(device, 1, roleWanted);
   // Position first: the role's own defaults, set with it, then stay.
-  return [...(fixed ? [{ removeFixedPosition: true as const }] : []), { position: quietPosition }, { device: withVarint(device, 1, roleWanted) }];
+  return [...(fixed ? [{ removeFixedPosition: true as const }] : []), { position: quietPosition }, { device: deviceWanted }];
 }
 
 /**

@@ -546,13 +546,14 @@ radio, and on Android only.
   with no GPS, as the Heltec T114, is told where you are by the phone during an outing instead. Either way it says it
   only on the outing's own encrypted channel, to its members, never on the open one.
 - **A repeater up high:** for a spare radio left on a hilltop or a roof during an outing: it passes on what it hears,
-  so the others reach further, and says nothing of itself. Turn it on here, then leave it there with its battery, and
+  so the others reach further, and says only its name, once a week. Turn it on here, then leave it there with its battery, and
   set it back to **Off** after.
 - **The radio's firmware:** for a Heltec T114 linked by Bluetooth, **Its firmware** says its version and offers
-  **Update the radio** when Erevos's server lists a newer one tested with Erevos (Android only, never during an
-  outing). Erevos checks the package against the list before it sends it, lets go of the radio while it goes, and
-  links to it again after. Keep the phone beside the radio, both charged. Should it fail, the radio waits in its
-  bootloader: try again, or send the firmware by cable from a computer. Other radios are updated in the Meshtastic app
+  **Update the radio** when there is a newer one tested with Erevos (Android only, never during an outing). Each comes
+  with a new version of Erevos, which knows its package: it is fetched from Erevos's server and checked before it is
+  sent, so no server could give the radio another. Erevos lets go of the radio while it goes, and links to it again
+  after. Keep the phone beside the radio, both charged. Should it fail, the radio waits in its bootloader: **Try
+  again** sends it again from here, or send the firmware by cable from a computer. Other radios are updated in the Meshtastic app
   or on flasher.meshtastic.org.
 
 **Why:** what a Meshtastic radio says of itself goes in the clear, to anyone listening kilometres away: its name and
@@ -601,21 +602,26 @@ or far. On Android, best with a LoRa radio each (see [Over a LoRa radio](#lora))
    internet where there is any. The outing shows each member, how far and which way, and on the map.
 
 - **SOS:** hold **SOS** for three seconds. It goes with where you are, every half a minute, later every two minutes,
-  until another taps **I saw it**; your screen then says **Your SOS was seen**. **Call 112** is beside it. The others'
-  phones show a notice and vibrate.
+  until another taps **I saw it**, even past the outing's end, for a day at most; your screen then says **Your SOS was
+  seen**. Before your phone has found where you are, it goes without, and the others see the last place they had of
+  you. **Call 112** is beside it. The others' phones sound a notice as an alarm and vibrate, locked too, saying only
+  that an outing needs them.
 - **Short texts:** up to 160 bytes each (in Greek, about 80 letters), with quick ones: **I'm fine**, **Wait for me**,
   **Going back**, **I need help**, **Here**. The leader's **Ready?** asks everyone, who answer with one tap.
-- **Lost or far:** one not heard for three rounds is said **not heard for three rounds**, one further than the outing
-  allows **further than allowed**, with a notice.
+- **Lost or far:** one not heard for over 15 minutes is said **not heard for over 15 minutes**, one further than the
+  outing allows **further than allowed**, with a notice. Fifteen minutes before the end, each gets a notice too.
 - **Air time:** the outing says how much of this hour's air your radio has used. Past half, places go less often; near
   the end, only places and SOS go, and texts wait until the air frees.
 - **Ask their radio:** when a member's phone goes quiet, **Ask their radio where they are** asks their radio on the
-  outing's own channel. It answers with where their phone last told it, or where its GPS found.
+  outing's own channel, once their phone said which radio is theirs. It answers with where their phone last told it,
+  or where its GPS found, taken only when newer than what came from their phone.
 - **This phone is the base:** a phone left where there is internet, with a radio, carries the outing between LoRa and
   the internet, so those at home see too. A member's phone with a radio also carries on over LoRa what came to it
   through a phone nearby. Nothing else is carried.
-- **To end:** the leader has **More time** and **End the outing for everyone**; the others **Leave the outing**. Where
-  you are stops going then, and when its time is up.
+- **To end:** the leader has **More time**, which reaches those out of the internet over LoRa too, and **End the
+  outing for everyone**; the others **Leave the outing**, and the leader is told. Where you are stops going then, and
+  when its time is up. **Stop sharing** on the notice of where you are stops what goes to chats; the outing still sees
+  where you are until you leave it.
 
 **Why:** out of reach of the internet, a phone alone cannot say where its owner is. A LoRa radio reaches kilometres,
 and the outing's own key keeps what it says to its members.

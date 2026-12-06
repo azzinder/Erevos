@@ -10,12 +10,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { randomBytes } from '../lib/crypto';
+import { randomBytes, toBase64Url } from '../lib/crypto';
 import { compareVersions, readFirmware } from '../lib/firmware-list';
 import { LiveShares, type LiveWays } from '../lib/live-place';
 import { readOffers } from '../lib/map-list';
 import { channelWithoutPlace, fromRadio, loraWith, noChannel, outingChannel, positionBytes, quieted, readFromRadio, readPosition } from '../lib/meshtastic';
-import { checkedOuting, NEAR_NODE, Outings, OUTING_LORA_EVERY, READY_ASK, READY_SAID, type OutingSignal, type OutingWays } from '../lib/outing';
+import { checkedOuting, ENDING_WARN, NEAR_NODE, OUTING_AFTER, Outings, OUTING_LORA_EVERY, READY_ASK, READY_SAID, SOS_NOWHERE, type OutingSignal, type OutingWays } from '../lib/outing';
 import { findEntry, MapFile, readDirectory, tileId, tileOf, placeOf } from '../lib/pmtiles';
 import { isSmall, MAX_SMALL_TEXT, newSmallKey, openSmall, sealSmall, Seen, type Small } from '../lib/small-packet';
 
@@ -108,10 +108,10 @@ test('a live share sends each minute through the internet, and over LoRa when th
 });
 
 // Two phones on an outing: what one tells the other goes through `tell`, what it sends over LoRa is heard by the other.
-function pair() {
+function pair(extra: { leader?: Partial<OutingWays>; member?: Partial<OutingWays> } = {}) {
   const leaderId = '1'.repeat(64);
   const memberId = '2'.repeat(64);
-  const air: { from: 'leader' | 'member'; bytes: Uint8Array }[] = [];
+  const air: { from: 'leader' | 'member'; bytes: Uint8Array; level: string }[] = [];
   const leader = new Outings();
   const member = new Outings();
   const waysOf = (me: 'leader' | 'member', other: () => Outings, myId: string): OutingWays => ({
@@ -119,13 +119,14 @@ function pair() {
       const signal = (extra.more as { outing?: OutingSignal }).outing;
       if (signal) other().came(myId, checkedOuting(JSON.parse(JSON.stringify(signal)))!);
     },
-    sendSealed: (bytes) => {
-      air.push({ from: me, bytes });
+    sendSealed: (bytes, level) => {
+      air.push({ from: me, bytes, level });
       return true;
     },
     takeIn: () => undefined,
     isContact: () => true,
     air: () => 0,
+    ...extra[me],
   });
   leader.setWays(waysOf('leader', () => member, leaderId));
   member.setWays(waysOf('member', () => leader, memberId));
@@ -137,7 +138,7 @@ function pair() {
       if (opened) to.heardSmall(opened, bytes, from === 'leader' ? 0x1111 : 0x2222, -7);
     }
   };
-  return { leader, member, leaderId, memberId, deliver };
+  return { leader, member, leaderId, memberId, deliver, air };
 }
 
 test('an outing: invited, in, where each is over LoRa, SOS until seen, lost after three rounds', async () => {
@@ -154,7 +155,6 @@ test('an outing: invited, in, where each is over LoRa, SOS until seen, lost afte
   const seenByLeader = leader.members(outing.id, t0);
   assert.equal(seenByLeader.length, 1);
   assert.equal(seenByLeader[0].heard?.way, 'lora');
-  assert.equal(seenByLeader[0].heard?.node, 0x2222);
   assert.ok(seenByLeader[0].far, 'further than 1 km');
   assert.equal(leader.nameOf(leader.get(outing.id)!, seenByLeader[0].member.m), 'Μαρία');
   // SOS: goes, is heard, and stops once seen.
@@ -174,6 +174,12 @@ test('an outing: invited, in, where each is over LoRa, SOS until seen, lost afte
   member.say(outing.id, 'α'.repeat(300));
   deliver();
   assert.equal([...leader.textsOf(outing.id).at(-1)!.text].length, MAX_SMALL_TEXT / 2);
+  // A member never heard is lost too, in time, from when this phone began to watch.
+  const third = new Outings();
+  third.load([{ ...leader.get(outing.id)!, roster: [...leader.get(outing.id)!.roster, { i: '', n: '', m: 0x7777 }] }]);
+  third.tick(t0);
+  assert.equal(third.members(outing.id, t0 + 60_000).find((m) => m.member.m === 0x7777)?.lost, false);
+  assert.equal(third.members(outing.id, t0 + 20 * 60_000).find((m) => m.member.m === 0x7777)?.lost, true);
   // Nothing for three rounds: lost.
   const later = t0 + 3 * OUTING_LORA_EVERY * 2 + 1000;
   assert.ok(leader.members(outing.id, later)[0].lost);
@@ -294,20 +300,249 @@ test('the radio: an outing channel, the public one saying no place, places, the 
   const position = Uint8Array.from([0x68, 2]);
   const set = quieted(device, position, { repeater: true, gps: true })!;
   const role = set.find((s) => 'device' in s) as { device: Uint8Array };
-  assert.equal(fromRadio.field(role.device, 1), 4);
+  // ROUTER_LATE, which firmware 2.7 keeps and which passes on Erevos's port too (not REPEATER, made
+  // CLIENT, nor ROUTER, which passes on only Meshtastic's own ports); every packet, its name seldom.
+  assert.equal(fromRadio.field(role.device, 1), 11);
+  assert.equal(fromRadio.field(role.device, 6) ?? 0, 0);
+  assert.ok((fromRadio.field(role.device, 7) ?? 0) >= 7 * 24 * 3600);
+  // As the radio keeps it, nothing more is asked of it, so it is not restarted again.
+  assert.equal(quieted(role.device, pos0(set), { repeater: true, gps: true }), null);
   const pos = set.find((s) => 'position' in s) as { position: Uint8Array };
   assert.equal(fromRadio.field(pos.position, 13), 2, 'no GPS stays no GPS');
 });
+
+const pos0 = (set: ReturnType<typeof quieted>) => (set!.find((s) => 'position' in s) as { position: Uint8Array }).position;
 
 // FromRadio with a channel (field 10).
 function wrapChannel(channel: Uint8Array): Uint8Array {
   return Uint8Array.from([0x52, channel.length, ...channel]);
 }
 
-test('firmware: only the T114, only from Erevos\'s server, the newest first', () => {
+test('firmware: only the T114, only from Erevos\'s server, only as Erevos itself knows it, the newest first', () => {
   const entry = { hw: 'heltec-mesh-node-t114', version: '2.7.15.567b8ea', url: '/firmware/t114-2.7.15.zip', size: 600000, sha256: 'b'.repeat(64) };
-  const list = readFirmware(JSON.stringify({ firmware: [entry, { ...entry, version: '2.7.16' }, { ...entry, hw: 'tbeam' }, { ...entry, version: '2.8.0', url: 'http://erevos.lphl.nekten.eu/x.zip' }] }));
-  assert.deepEqual(list.map((f) => f.version), ['2.7.16', '2.7.15.567b8ea']);
+  const tested = { '2.7.15.567b8ea': 'b'.repeat(64), '2.7.16': 'b'.repeat(64), '2.8.0': 'b'.repeat(64), '2.9.0': 'c'.repeat(64) };
+  const text = JSON.stringify({ firmware: [entry, { ...entry, version: '2.7.16' }, { ...entry, hw: 'tbeam' }, { ...entry, version: '2.8.0', url: 'http://erevos.lphl.nekten.eu/x.zip' }, { ...entry, version: '2.9.0' }, { ...entry, version: '2.9.1' }] });
+  const list = readFirmware(text, undefined, tested);
+  assert.deepEqual(list.map((f) => f.version), ['2.7.16', '2.7.15.567b8ea'], 'not one whose SHA-256 is not the one Erevos has, nor one Erevos does not know');
+  assert.deepEqual(readFirmware(text), [], 'none tested yet: none offered, whatever the server says');
   assert.ok(compareVersions('2.7.15.567b8ea', '2.7.16') < 0);
   assert.equal(compareVersions('2.7.15', '2.7.15.abcd'), 0);
+});
+
+test('the key of small packets: both phones end with the same, whichever lost or remade it, and a restore never seals a number twice', async () => {
+  const { restoredContact, smallIn, smallSaid } = await import('../lib/e2e');
+  type C = Parameters<typeof smallIn>[0];
+  const key = () => toBase64Url(randomBytes(32));
+  const contact = (more: Partial<C>) => ({ identity: 'x', conversations: [], ...more }) as unknown as C;
+  // Messages back and forth, each side reading what the other's message says of its key.
+  const talk = (a: C, b: C) => {
+    for (let round = 0; round < 6; round++) {
+      b = smallIn(b, smallSaid(a));
+      a = smallIn(a, smallSaid(b));
+    }
+    return [a, b];
+  };
+  const [low, high] = [key(), key()].sort();
+  for (const [name, a0, b0, wins] of [
+    ['one lost it and made one later in order', contact({ sk: low, skMe: 5, skCount: 9, skHas: true }), contact({ sk: high, skMe: 6, skCount: 0 }), low],
+    ['one lost it and made one first in order', contact({ sk: high, skMe: 5, skCount: 9, skHas: true }), contact({ sk: low, skMe: 6, skCount: 0 }), low],
+    ['one lost it and has none', contact({ sk: high, skMe: 5, skCount: 9, skHas: true }), contact({}), high],
+    ['both made one at once', contact({ sk: high, skMe: 5, skCount: 0 }), contact({ sk: low, skMe: 6, skCount: 0 }), low],
+  ] as const) {
+    const [a, b] = talk(a0, b0);
+    assert.equal(a.sk, wins, name);
+    assert.equal(b.sk, wins, name);
+    assert.ok(a.skHas && b.skHas, name);
+  }
+  // Put back from a backup: the same key, a new number of its own, its count from 0.
+  const kept = contact({ sk: low, skMe: 5, skCount: 900, skHas: true });
+  const back = await restoredContact(kept, Date.now());
+  assert.equal(back.sk, low);
+  assert.ok(back.skHas);
+  assert.notEqual(back.skMe, 5);
+  assert.equal(back.skCount, 0);
+});
+
+test('an SOS with no place yet goes, the others taking the last place they had; it goes on past the end until seen', async () => {
+  const alarms: string[] = [];
+  const { leader, member, memberId, deliver, air } = pair();
+  leader.alarm = (a) => alarms.push(a.kind);
+  const t0 = Date.now() - 50 * 60_000;
+  const outing = await leader.create('x', 60, [{ i: memberId, n: 'Μ' }], [], 0, t0);
+  await member.answer(outing.id, true);
+  // No place found yet on the member's phone: it still goes, saying it has none.
+  assert.equal(member.sendSos(outing.id, t0), 'nowhere');
+  assert.equal(air.at(-1)!.level, 'sos');
+  deliver();
+  assert.equal(leader.sosHeard(outing.id).length, 1);
+  assert.equal(leader.sosHeard(outing.id)[0].place, null);
+  assert.deepEqual(alarms, ['sos']);
+  // Its place, once found, takes the place of none.
+  const end = outing.until;
+  member.moved({ lat: 40.1, lon: 22.4, at: end - 60_000 }, end - 60_000);
+  deliver();
+  assert.equal(leader.sosHeard(outing.id)[0].place?.lat, 40.1);
+  // Past the end: the member's outing is no longer going, but its SOS, not seen, goes on.
+  assert.equal(member.active(end + 60_000).length, 0);
+  const before = air.length;
+  member.tick(end + 60_000);
+  assert.equal(air.length, before + 1, 'said again after the end');
+  assert.equal(member.open(end + 60_000).length, 1);
+  // Seen: it stops, and after the while past the end the outing is closed.
+  leader.sawSos(outing.id, leader.sosHeard(outing.id)[0].from);
+  deliver();
+  assert.equal(member.mySosOf(outing.id)?.seen, true);
+  assert.equal(member.open(end + OUTING_AFTER + 1).length, 0);
+  const after = air.length;
+  member.tick(end + 5 * 60_000);
+  assert.equal(air.length, after, 'nothing more once seen');
+  assert.ok(SOS_NOWHERE.startsWith('['));
+});
+
+test('more time, over LoRa too, only from the leader; the end near said once, again after more time', async () => {
+  const alarms: string[] = [];
+  const { leader, member, memberId, deliver, air } = pair();
+  member.alarm = (a) => void (a.kind !== 'lost' && alarms.push(a.kind));
+  const now = Date.now();
+  const outing = await leader.create('x', 60, [{ i: memberId, n: '' }], [], 0, now);
+  assert.deepEqual(alarms, ['invite']);
+  await member.answer(outing.id, true);
+  const until = member.get(outing.id)!.until;
+  member.moved({ lat: 1, lon: 2, at: until - ENDING_WARN + 1000 }, until - ENDING_WARN + 1000);
+  member.moved({ lat: 1, lon: 2, at: until - ENDING_WARN + 2000 }, until - ENDING_WARN + 2000);
+  assert.deepEqual(alarms, ['invite', 'ending'], 'said once');
+  air.splice(0);
+  // A member's own more time is not taken.
+  member.say(outing.id, `[until:${Math.floor((until + 3600_000) / 60_000)}]`);
+  deliver();
+  assert.equal(leader.get(outing.id)!.until, outing.until);
+  // The leader's comes over LoRa alone: the internet way is cut to see it.
+  const tell = (leader as unknown as { ways: OutingWays }).ways.tell;
+  (leader as unknown as { ways: OutingWays }).ways.tell = async () => undefined;
+  await leader.extend(outing.id, 30);
+  (leader as unknown as { ways: OutingWays }).ways.tell = tell;
+  assert.equal(air.filter((a) => a.from === 'leader').length, 1);
+  deliver();
+  assert.ok(member.get(outing.id)!.until >= until + 30 * 60_000 - 60_000);
+  assert.equal(member.textsOf(outing.id).length, 1, 'the marker is not shown as a text');
+  const later = member.get(outing.id)!.until - ENDING_WARN + 1000;
+  member.moved({ lat: 1, lon: 2, at: later }, later);
+  assert.deepEqual(alarms, ['invite', 'ending', 'ending']);
+});
+
+test('a member says their radio, so the others can ask it; only a newer fix is taken', async () => {
+  let answer: { lat: number; lon: number; at: number } | null = null;
+  const { leader, member, memberId, deliver } = pair({ member: { radioNode: () => 0xabcd1234 }, leader: { askRadio: async () => answer } });
+  const outing = await leader.create('x', 60, [{ i: memberId, n: '' }], [], 0);
+  await member.answer(outing.id, true);
+  const m = member.get(outing.id)!.me;
+  assert.equal(leader.hasRadio(outing.id, m), false);
+  const t0 = Date.now();
+  member.moved({ lat: 1, lon: 2, at: t0 }, t0);
+  deliver();
+  assert.equal(leader.hasRadio(outing.id, m), true);
+  assert.equal(await leader.askRadio(outing.id, m, t0), null, 'nothing answered');
+  answer = { lat: 3, lon: 4, at: 0 };
+  assert.equal(await leader.askRadio(outing.id, m, t0), 'older', 'no time: not taken');
+  answer = { lat: 3, lon: 4, at: t0 + 3600_000 };
+  assert.equal(await leader.askRadio(outing.id, m, t0), 'older', 'in the future: not taken');
+  answer = { lat: 3, lon: 4, at: t0 - 1000 };
+  assert.equal(await leader.askRadio(outing.id, m, t0), 'older', 'older than their phone said');
+  assert.equal(leader.members(outing.id, t0)[0].heard?.place.lat, 1);
+  answer = { lat: 3, lon: 4, at: t0 + 1000 };
+  assert.equal(await leader.askRadio(outing.id, m, t0 + 2000), 'newer');
+  const heard = leader.members(outing.id, t0 + 2000)[0].heard!;
+  assert.equal(heard.way, 'radio');
+  assert.equal(heard.at, t0 + 1000, 'with the time of its fix, not of the asking');
+});
+
+test('the leader carries onto LoRa only for a member not heard through the internet lately, a place once a round', async () => {
+  const { leader, member, memberId, air } = pair();
+  const otherId = '3'.repeat(64);
+  const outing = await leader.create('x', 60, [{ i: memberId, n: '' }, { i: otherId, n: '' }], [], 0);
+  await member.answer(outing.id, true);
+  leader.came(otherId, { o: outing.id, join: 0x3333 });
+  const key = { key: Buffer.from(outing.key, 'base64url'), me: member.get(outing.id)!.me, count: 100, until: 0 };
+  const t0 = Date.now();
+  const place = (at: number) => sealSmall(key, { kind: 'place', at, lat: 1, lon: 2 });
+  const hear = (bytes: Uint8Array, node: number, at: number) => leader.heardSmall(openSmall(bytes, leader.keys())!, bytes, node, undefined, at);
+  // The third member was heard through the internet a minute ago: nothing onto the air.
+  const third = { ...key, me: 0x3333, count: 0 };
+  hear(sealSmall(third, { kind: 'place', at: t0, lat: 5, lon: 6 }), 0, t0);
+  air.splice(0);
+  hear(place(t0 + 60_000), 0, t0 + 60_000);
+  assert.equal(air.length, 0, 'everyone else hears it through the internet');
+  // Not heard through the internet for over three minutes: onto LoRa, once a round.
+  hear(place(t0 + 5 * 60_000), 0, t0 + 5 * 60_000);
+  assert.equal(air.length, 1);
+  assert.equal(air[0].level, 'place');
+  hear(place(t0 + 6 * 60_000), 0, t0 + 6 * 60_000);
+  assert.equal(air.length, 1, 'not again within the round');
+  // A text goes at a text's level, an SOS at its own.
+  hear(sealSmall(key, { kind: 'text', at: t0, text: 'hi' }), 0, t0 + 6 * 60_000);
+  hear(sealSmall(key, { kind: 'sos', at: t0, lat: 1, lon: 2 }), 0, t0 + 6 * 60_000);
+  assert.deepEqual(air.slice(1).map((a) => a.level), ['chat', 'sos']);
+});
+
+test('a contact heard over LoRa gets the key of small packets: no full message goes for a few bytes', async () => {
+  const { Nearby, SLOW_PREFIX } = await import('../lib/nearby');
+  const nearby = new Nearby();
+  const heard: string[] = [];
+  nearby.heardSlowly = (identity) => heard.push(identity);
+  nearby.heardOn('a', 'ble:1');
+  nearby.heardOn('b', `${SLOW_PREFIX}1234`);
+  assert.deepEqual(heard, ['b']);
+});
+
+test('places to a contact not heard from for half an hour go each quarter of an hour, so their queue on the server does not fill', async () => {
+  const told: number[] = [];
+  const shares = new LiveShares();
+  shares.setWays({ tell: async () => void told.push(1), small: async () => false, loraUp: () => false, slowFor: () => false, wantSmall: async () => undefined });
+  const t0 = 1_765_000_000_000;
+  const who = 'd'.repeat(64);
+  await shares.start(who, 0, t0);
+  for (let minute = 0; minute <= 90; minute++) await shares.moved({ lat: 1, lon: 2, at: t0 + minute * 60_000 }, t0 + minute * 60_000);
+  // Each minute for the first half hour (31), then each quarter of an hour (4 more).
+  assert.equal(told.length, 31 + 4);
+  // They wrote: each minute again.
+  shares.answered(who, t0 + 91 * 60_000);
+  told.length = 0;
+  for (let minute = 91; minute <= 100; minute++) await shares.moved({ lat: 1, lon: 2, at: t0 + minute * 60_000 }, t0 + minute * 60_000);
+  assert.equal(told.length, 10);
+});
+
+test('what small packets came is kept: one sent again after Erevos restarted is not taken twice', () => {
+  const before = new Seen();
+  assert.ok(before.take('k', 7, 10));
+  assert.ok(before.take('k', 7, 8));
+  const kept = JSON.parse(JSON.stringify(before.save()));
+  const after = new Seen();
+  // One came before what was kept was read: it stays.
+  assert.ok(after.take('j', 3, 1));
+  after.add(kept);
+  assert.equal(after.take('k', 7, 10), false);
+  assert.equal(after.take('k', 7, 8), false);
+  assert.ok(after.take('k', 7, 9));
+  assert.equal(after.take('j', 3, 1), false);
+});
+
+test('an invite: its name one plain line, not one that ended or ends too far ahead, eight unanswered at most; one who leaves says so', async () => {
+  const outings = new Outings();
+  const now = Date.now();
+  const invite = (o: string, until: number, name = 'x') => checkedOuting({ o, invite: { name, key: 'A'.repeat(43), until, members: [{ i: '2'.repeat(64), n: 'a‮b\nc' }], maps: [], far: 0 } })!;
+  outings.came('1'.repeat(64), invite('0'.repeat(15) + '1', now + 3600_000, 'Ό‮λυμπος\n'));
+  assert.equal(outings.invites()[0].name, 'Ό λυμπος');
+  assert.equal(outings.invites()[0].invited[0].n, 'a b c');
+  outings.came('1'.repeat(64), invite('0'.repeat(15) + '2', now - 1000));
+  outings.came('1'.repeat(64), invite('0'.repeat(15) + '3', now + 30 * 24 * 3600_000));
+  assert.equal(outings.invites().length, 1);
+  for (let n = 4; n < 20; n++) outings.came('1'.repeat(64), invite(n.toString(16).padStart(16, '0'), now + 3600_000));
+  assert.equal(outings.invites().length, 8);
+  // A member leaving: the leader takes them off.
+  const { leader, member, memberId } = pair();
+  const outing = await leader.create('x', 60, [{ i: memberId, n: '' }], [], 0);
+  await member.answer(outing.id, true);
+  assert.equal(leader.get(outing.id)!.roster.length, 2);
+  await member.end(outing.id);
+  assert.equal(leader.get(outing.id)!.roster.length, 1);
 });

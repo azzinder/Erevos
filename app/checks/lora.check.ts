@@ -623,6 +623,23 @@ test('a radio given its settings as it links takes messages only once it has the
   a.lora.turnOff();
 });
 
+test('most of the hour\'s air spent: a message waits, and the link is said again once the air is back, not lost for good', async () => {
+  const air: Radio[] = [];
+  const a = phone(air, 1);
+  a.lora.turnOn('usb:1');
+  await until('the link', () => a.links.length === 1);
+  const link = a.links[0];
+  // Air spent so that it leaves the hour in a moment.
+  const spent = (a.lora as unknown as { air: { at: number; s: number }[] });
+  spent.air = [{ at: Date.now() - 3600_000 + 300, s: 10_000 }];
+  assert.ok(a.lora.airShare() >= 0.7);
+  assert.equal(a.lora.sendFrame(link, framesOf(randomBytes(100))![0]), false);
+  assert.equal(a.lora.state().waiting, 0, 'nothing taken');
+  await until('the link said again', () => a.links.length === 2, 4000);
+  assert.ok(a.lora.airShare() < 0.7);
+  assert.ok(a.lora.sendFrame(link, framesOf(randomBytes(100))![0]));
+});
+
 test('what became of a packet over LoRa is as the radio says: waiting, sent, passed on, heard by none, dropped', async () => {
   const air: Radio[] = [];
   const a = phone(air, 1);
@@ -717,7 +734,8 @@ test('what goes to a contact heard over LoRa within the hour goes over it too, w
   assert.equal(await nearby.deliver('x', [packet], relay, null, true), 'relay-lora');
   assert.deepEqual(sent, ['lora-1']);
   assert.equal(await nearby.deliver('x', [packet], relay, null, false), 'relay', 'a mark that need not go over LoRa');
-  assert.equal(await nearby.deliver('x', [packet], async () => 'nostr' as const, null, true), 'nostr');
+  // Through Nostr's servers, it still went over LoRa too, and is kept so.
+  assert.equal(await nearby.deliver('x', [packet], async () => 'nostr' as const, null, true), 'relay-lora');
   // Theirs came through the server: they reach the internet again.
   nearby.heardElsewhere('x');
   assert.equal(await nearby.deliver('x', [packet], relay, null, true), 'relay');
@@ -734,4 +752,29 @@ test('what goes to a contact heard over LoRa within the hour goes over it too, w
   assert.equal(Nearby.routeOf('ble-link-1'), 'nearby');
   assert.equal(Nearby.routeOf('sms'), 'sms');
   assert.equal(Nearby.routeOf(null), undefined);
+});
+
+test('the outings\' channels go on the radio together, a second outing too, and no settings go while it restarts', async () => {
+  const air: Radio[] = [];
+  const a = phone(air, 1);
+  a.lora.turnOn('usb:1');
+  await until('the link', () => a.links.length === 1);
+  type Channel = { role: number; bytes: Uint8Array; name: string; precision: number };
+  const channels = (a.lora as unknown as { channels: Map<number, Channel> }).channels;
+  channels.set(0, { role: 1, bytes: new Uint8Array(0), name: '', precision: 0 });
+  channels.set(1, { role: 2, bytes: new Uint8Array(0), name: 'Evold', precision: 32 });
+  channels.set(2, { role: 2, bytes: new Uint8Array(0), name: 'Friends', precision: 32 });
+  const psk = randomBytes(32);
+  const change = a.lora.outingChannelsChange('Ev', [{ psk, name: 'Evone' }, { psk, name: 'Evtwo' }]);
+  assert.ok(change);
+  assert.equal(change.settings.length, 2, 'the old one\'s place taken by one new, the other on a free place: two channels set');
+  assert.ok(a.lora.applyChanges([], change));
+  assert.equal(a.radio.admin.filter((x) => x.commit).length, 1, 'one change: one restart');
+  assert.deepEqual([...channels].filter(([, c]) => c.name.startsWith('Ev')).map(([i, c]) => [i, c.name]).sort(), [[1, 'Evone'], [3, 'Evtwo']]);
+  assert.equal(channels.get(2)?.name, 'Friends', 'not an outing\'s: left');
+  assert.equal(a.lora.outingChannelsChange('Ev', [{ psk, name: 'Evone' }, { psk, name: 'Evtwo' }]), null, 'nothing more to change');
+  // Restarting: nothing else goes till it is back.
+  assert.equal(a.lora.changing(), true);
+  assert.equal(a.lora.applySettings([{ lora: new Uint8Array(0) }]), false);
+  a.lora.turnOff();
 });

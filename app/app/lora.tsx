@@ -9,7 +9,7 @@ import { ask } from '../lib/alert';
 import { mark, plural, t } from '../lib/i18n';
 import { canLora, findRadios, lora, resumeLora, savedRadio, setMostPower, setPower, setRadio, setRepeater, setSharing, type SavedRadio } from '../lib/radio';
 import { atMostPower, type LoraState } from '../lib/lora';
-import { compareVersions, FirmwareCheckError, firmwareOffers, updateFirmware, whyNot, type FirmwareOffer } from '../lib/firmware';
+import { canTryAgain, compareVersions, FirmwareCheckError, firmwareOffers, tryAgain, updateFirmware, whyNot, type FirmwareOffer } from '../lib/firmware';
 import type { DfuEvent } from '../modules/erevos-radio';
 import type { LoraChange } from '../lib/meshtastic';
 import { COMMON_REGIONS, REGIONS, suggestion } from '../lib/lora-region';
@@ -367,7 +367,7 @@ export default function LoraScreen() {
             <Chip label={t('On')} selected={radio.repeater === true} onPress={() => repeat(true)} />
           </Row>
           <Text variant="caption" tone="muted">
-            {t('For a spare radio left on a hilltop or a roof during an outing: it passes on what it hears, so the others reach further, and says nothing of itself. Set it here, then leave it there with its battery; set it back to Off after.')}
+            {t('For a spare radio left on a hilltop or a roof during an outing: it passes on what it hears, so the others reach further, and says only its name, once a week. Set it here, then leave it there with its battery; set it back to Off after.')}
           </Text>
         </Card>
       ) : null}
@@ -452,6 +452,20 @@ function FirmwareCard() {
           {t(DFU_SHOWN[going.state])}
           {going.state === 'sending' && going.percent !== undefined ? ` ${going.percent}%` : ''}
         </Text>
+      ) : null}
+      {going?.state === 'failed' && canTryAgain() ? (
+        <Button
+          kind="secondary"
+          title={t('Try again')}
+          onPress={() => {
+            setError('');
+            setGoing({ state: 'starting' });
+            tryAgain(setGoing).catch((e: unknown) => {
+              setGoing(null);
+              setError(e instanceof FirmwareCheckError ? t('The package is not the one the list says, so nothing was sent.') : t('It did not start. Try again later.'));
+            });
+          }}
+        />
       ) : null}
       {busy ? (
         <Text variant="caption" tone="muted">

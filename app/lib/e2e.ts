@@ -323,21 +323,26 @@ type Message = {
 };
 
 /** What a message says of the key of small packets (Contact.sk): its name always, the key itself until they said they have it. */
-function smallSaid(contact: Contact): Pick<Message, 'sk' | 'skh'> {
+export function smallSaid(contact: Contact): Pick<Message, 'sk' | 'skh'> {
   if (!contact.sk) return {};
   return { skh: keyName(fromBase64Url(contact.sk)), ...(contact.skHas ? {} : { sk: contact.sk }) };
 }
 
 /**
  * The key of small packets as a message from them leaves it: theirs taken when this chat has none,
- * or when both made one at once and theirs is first in order, so both end with the same; and that
- * they have it, when they say its name or give it.
+ * or when both hold one and theirs is first in order, so both end with the same; and that they have
+ * it, when they say its name or give it. When they say they hold another, or none any more (lost,
+ * as after a restore), they are taken not to have this one, so it is given again with the next
+ * message: the first in order always wins, on both phones, whichever lost what.
  */
 export function smallIn(contact: Contact, message: Pick<Message, 'sk' | 'skh'>): Contact {
   let next = contact;
   if (message.sk && message.sk !== next.sk && (!next.sk || message.sk < next.sk)) {
     const { skHas: _had, ...rest } = next;
     next = { ...rest, sk: message.sk, skMe: randomNumber(), skCount: 0 };
+  } else if (next.sk && next.skHas && message.sk !== next.sk && message.skh !== keyName(fromBase64Url(next.sk))) {
+    const { skHas: _had, ...rest } = next;
+    next = rest;
   }
   if (next.sk && !next.skHas && (message.sk === next.sk || message.skh === keyName(fromBase64Url(next.sk)))) next = { ...next, skHas: true };
   return next;
@@ -879,14 +884,17 @@ async function newNostrKey(): Promise<NostrKey> {
 // moved on since the backup no longer opens here, nor what this one sends in it there: so a new one
 // is started with them (E2E.startAnew), and with each endpoint of their account with the next copy
 // for it (`again`, from `now`), as when their side may have lost what it spoke in them.
-async function restoredContact(contact: Contact, now: number): Promise<Contact> {
+export async function restoredContact(contact: Contact, now: number): Promise<Contact> {
   const restored = (list: string[]) => Promise.all(list.map(async (c) => toBase64(await core.restored(fromBase64(c)))));
   const conversations = await restored(contact.conversations);
   const endpoints = contact.endpoints && (await Promise.all(contact.endpoints.map(async (w) => ({ ...w, conversations: await restored(w.conversations), ...(w.conversations.length > 0 && !w.first ? { again: now } : {}) }))));
   const direct = contact.direct && { ...contact.direct, conversations: await restored(contact.direct.conversations) };
   // Texts kept to go through the relay as well were sealed in conversations moved past now.
   const { nostrBackup: _backup, ...rest } = contact;
-  return { ...rest, conversations, ...(endpoints ? { endpoints } : {}), ...(direct ? { direct } : {}) };
+  // The key of small packets stays, but this phone seals under a new number of its own from 0: the
+  // count kept may be behind what was sealed since the backup, and a nonce must never come twice.
+  const small = contact.sk ? { skMe: randomNumber(), skCount: 0 } : {};
+  return { ...rest, ...small, conversations, ...(endpoints ? { endpoints } : {}), ...(direct ? { direct } : {}) };
 }
 
 // A contact's ways to the endpoints of their account (lib/endpoints.ts) as none of them was spoken
@@ -2294,7 +2302,9 @@ export class E2E {
       const contact = this.find(identity);
       if (!contact) throw new Error(t('No such contact.'));
       const { lora: _was, ...rest } = contact;
-      await this.save(this.withContact(on ? { ...rest, lora: true } : rest));
+      // Over LoRa, what goes then is small when it can be: the chat gets its key of small packets, if none.
+      const key = on && !contact.sk ? newSmallKey() : null;
+      await this.save(this.withContact(on ? { ...rest, lora: true, ...(key ? { sk: toBase64Url(key.key), skMe: key.me, skCount: 0 } : {}) } : rest));
     });
   }
 

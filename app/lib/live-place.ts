@@ -27,6 +27,11 @@ export type Mine = { since: number; until: number; asked: number };
 /** How often a place goes through the internet, and over LoRa, while shared (ms). */
 export const NET_EVERY = 60_000;
 export const LORA_EVERY = 5 * 60_000;
+// A contact not heard from for half an hour may not be reading their queue on their server: a
+// place goes to it each quarter of an hour then, not each minute, so the queue does not fill with
+// places and refuse their messages (it holds 1000).
+export const NET_QUIET_AFTER = 30 * 60_000;
+export const NET_QUIET_EVERY = 15 * 60_000;
 /** How long a share with no end goes before it asks again whether to go on (ms). */
 export const ASK_EVERY = 24 * 3600_000;
 /** How many places of each contact the map keeps, for the way they went. */
@@ -55,6 +60,8 @@ export class LiveShares {
   private readonly mine = new Map<string, Mine>();
   private readonly theirs = new Map<string, Theirs[]>();
   private readonly sent = new Map<string, { net: number; lora: number; netFailed: boolean }>();
+  // When each contact was last heard from, any way: then they read their queue.
+  private readonly answeredAt = new Map<string, number>();
   private readonly listeners = new Set<() => void>();
   private ways: LiveWays | null = null;
   private here: (Place & { alt?: number; at: number }) | null = null;
@@ -94,6 +101,7 @@ export class LiveShares {
     this.mine.clear();
     this.theirs.clear();
     this.sent.clear();
+    this.answeredAt.clear();
     this.here = null;
     this.ways = null;
     this.changed();
@@ -123,7 +131,13 @@ export class LiveShares {
 
   /** Stops every share: told to each, unless `quiet`. */
   async stopAll(quiet = false): Promise<void> {
-    for (const identity of [...this.mine.keys()]) await this.stop(identity, quiet);
+    // All at once, then told: none goes on while the others are told.
+    const all = [...this.mine.keys()];
+    if (all.length === 0) return;
+    this.mine.clear();
+    this.sent.clear();
+    this.kept();
+    if (!quiet) for (const identity of all) await this.ways?.tell(identity, { more: { live: { stop: true } } }).catch(() => undefined);
   }
 
   /** The shares now, by contact. */
@@ -177,7 +191,8 @@ export class LiveShares {
         continue;
       }
       const sent = this.sent.get(identity) ?? { net: 0, lora: 0, netFailed: false };
-      if (now - sent.net >= NET_EVERY) {
+      const quiet = now - Math.max(share.since, this.answeredAt.get(identity) ?? 0) > NET_QUIET_AFTER;
+      if (now - sent.net >= (quiet ? NET_QUIET_EVERY : NET_EVERY)) {
         sent.net = now;
         const live: Live = { lat: here.lat, lon: here.lon, ...(here.acc !== undefined ? { acc: here.acc } : {}), ...(here.alt !== undefined ? { alt: here.alt } : {}), at: here.at, until: share.until };
         try {
@@ -194,6 +209,11 @@ export class LiveShares {
       }
       this.sent.set(identity, sent);
     }
+  }
+
+  /** Something came from a contact, any way: they read their queue, so places go each minute again. */
+  answered(identity: string, now = Date.now()): void {
+    this.answeredAt.set(identity, now);
   }
 
   /** A contact's place came, or that they stopped sharing. */

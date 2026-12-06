@@ -34,10 +34,13 @@ and 0.1.15 never came out.
   `app/components/live-card.tsx`, `app/app/live.tsx`, `app/app/chat.tsx`).
 - **Outings**: a leader invites contacts with the outing's own key, while there is internet; out there each sees where
   the others are over LoRa every three minutes and through the internet each minute, with SOS (held down, sent until
-  seen, **Call 112** beside it), short texts of 160 bytes with quick ones, **Ready?**, a word when someone is not heard
-  for three rounds or further than allowed, the radio's air time, and **Ask their radio where they are**; a phone left
-  with internet and a radio can be the base, carrying the outing between LoRa and the internet (`app/lib/outing.ts`,
-  `app/app/outing.tsx`, `app/lib/small-way.ts`, `app/lib/chat-parts.ts`).
+  seen, past the outing's end too, and without a place before the phone found one, **Call 112** beside it), short
+  texts of 160 bytes with quick ones, **Ready?**, a word when someone is not heard for over 15 minutes or further than
+  allowed, and 15 minutes before the end, as notices that sound as an alarm, locked too, saying only that an outing
+  needs you; the radio's air time, **More time** heard over LoRa too, and **Ask their radio where they are**; a phone
+  left with internet and a radio can be the base, carrying the outing between LoRa and the internet
+  (`app/lib/outing.ts`, `app/app/outing.tsx`, `app/lib/live-run.ts`, `app/lib/small-way.ts`, `app/lib/chat-parts.ts`,
+  `app/modules/erevos-device`).
 - **Maps without internet**: raster maps with contour lines, in one PMTiles file each, listed by Erevos's server and
   fetched in resumable pieces, through Tor if chosen and asked first on mobile data, each checked against the SHA-256 of
   the list; they show live location and outings with no internet, and Erevos Lite has them too (`app/lib/pmtiles.ts`,
@@ -45,10 +48,12 @@ and 0.1.15 never came out.
 - **The radio on an outing**: its GPS is on only during an outing; a radio with no GPS, as the Heltec T114, is told
   where the phone is and answers members who ask it on the outing's own channel, whose place precision is full while the
   open channel's stays at none; **A repeater up high** sets a spare radio to pass on what it hears; the duty-cycle
-  override is always written off (`app/lib/meshtastic.ts`, `app/lib/lora.ts`, `app/lib/radio.ts`, `app/app/lora.tsx`).
-- **The radio's firmware from Erevos**: a Heltec T114 linked by Bluetooth gets a firmware the server lists as tested,
-  its package checked against the list's SHA-256 and size, sent with Nordic's DFU library in a foreground service; never
-  during an outing, and Erevos links to the radio again after (`app/lib/firmware.ts`, `app/lib/firmware-list.ts`,
+  override is always written off; the outing's channels and the GPS are set in one change, as each restarts the radio
+  (`app/lib/meshtastic.ts`, `app/lib/lora.ts`, `app/lib/radio.ts`, `app/app/lora.tsx`).
+- **The radio's firmware from Erevos**: a Heltec T114 linked by Bluetooth gets a firmware tested with Erevos, each
+  with a new version of Erevos, which knows its package's SHA-256: fetched from Erevos's server and checked before it is
+  sent with Nordic's DFU library in a foreground service; never during an outing, **Try again** after a failure, and
+  Erevos links to the radio again after (`app/lib/firmware.ts`, `app/lib/firmware-list.ts`, `app/app/lora.tsx`,
   `app/modules/erevos-radio`).
 
 ### Under the hood
@@ -56,8 +61,15 @@ and 0.1.15 never came out.
 - **A message waiting for a LoRa radio goes once it is ready** (#113): a radio given its settings as it links takes
   messages only once it has them and restarted, and what failed meanwhile is tried again as the radio links and when
   its wait ends, with no restart of Erevos (`app/lib/lora.ts`, `app/lib/radio.ts`, `app/lib/waiting.ts`).
-- **Nordic DFU 2.11.0** (BSD-3-Clause) is added for the radio's firmware, and listed in the credits
-  (`app/modules/erevos-radio/android/build.gradle`, `scripts/credits.mjs`, `CREDITS.md`).
+- **Nordic DFU 2.11.0** (BSD-3-Clause) is added for the radio's firmware, and listed in the credits with the Gson it
+  brings (`app/modules/erevos-radio/android/build.gradle`, `scripts/credits.mjs`, `CREDITS.md`).
+- **LoRa kept within its air time, and small packets kept safe**: a message at the hour's air limit waits for the air
+  instead of failing for good; the key of small packets ends the same on both phones whichever lost or remade it, is
+  made once a contact is heard over LoRa or set to go over it, and a restored chat seals under a new number; what small
+  packets came is kept across restarts; a repeater is Meshtastic's router that passes on everything, saying its name
+  once a week; places to one not heard from for half an hour go each quarter of an hour, so their queue on the server
+  does not fill (`app/lib/lora.ts`, `app/lib/e2e.ts`, `app/lib/small-way.ts`, `app/lib/small-packet.ts`,
+  `app/lib/meshtastic.ts`, `app/lib/live-place.ts`, `app/lib/outing.ts`, `app/lib/nearby.ts`).
 
 ## 3.2.0-rc.9 (2026-12-04)
 

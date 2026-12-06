@@ -163,4 +163,58 @@ object LivePlace {
   fun stop(context: Context) {
     context.stopService(Intent(context, LivePlaceService::class.java))
   }
+
+  /**
+   * An outing's notice (lib/live-run.ts): an SOS, someone lost or far, the end near, or an invite.
+   * `loud`: on a channel of its own that sounds as an alarm and vibrates, seen over other apps, so
+   * it is heard with the phone in a pocket; otherwise as a message's. Locked, it shows only
+   * `hidden`, never who or where. Each `id` is one notice, made new when said again.
+   */
+  fun alarm(context: Context, id: Int, title: String, text: String, hidden: String, loud: Boolean) {
+    val notifications = context.getSystemService(NotificationManager::class.java) ?: return
+    if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+    val channel = if (loud) ALARM_CHANNEL else OUTING_CHANNEL
+    if (Build.VERSION.SDK_INT >= 26) {
+      val made = NotificationChannel(channel, hidden, if (loud) NotificationManager.IMPORTANCE_HIGH else NotificationManager.IMPORTANCE_DEFAULT)
+      if (loud) {
+        val sound = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM)
+          ?: android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION)
+        made.setSound(sound, android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).build())
+        made.enableVibration(true)
+        made.vibrationPattern = longArrayOf(0, 800, 300, 800, 300, 800)
+      }
+      made.lockscreenVisibility = Notification.VISIBILITY_PRIVATE
+      notifications.createNotificationChannel(made)
+    }
+    val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
+    val tap = launch?.let { PendingIntent.getActivity(context, ALARM_ID + id, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) }
+    fun builder() = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context, channel) else @Suppress("DEPRECATION") Notification.Builder(context)
+    val public = builder().setSmallIcon(android.R.drawable.ic_dialog_alert).setContentTitle(hidden).build()
+    val notice = builder()
+      .setSmallIcon(android.R.drawable.ic_dialog_alert)
+      .setContentTitle(title)
+      .setContentText(text)
+      .setStyle(Notification.BigTextStyle().bigText(text))
+      .setAutoCancel(true)
+      .setCategory(if (loud) Notification.CATEGORY_ALARM else Notification.CATEGORY_MESSAGE)
+      .setVisibility(Notification.VISIBILITY_PRIVATE)
+      .setPublicVersion(public)
+    if (Build.VERSION.SDK_INT < 26 && loud) {
+      @Suppress("DEPRECATION")
+      notice.setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL)
+    }
+    tap?.let { notice.setContentIntent(it) }
+    runCatching { notifications.notify(ALARM_ID + id, notice.build()) }
+  }
+
+  /** Takes away the outings' notices, as the space closes or the panic button wipes. */
+  fun alarmsGone(context: Context) {
+    val notifications = context.getSystemService(NotificationManager::class.java) ?: return
+    for (id in 0 until ALARM_IDS) runCatching { notifications.cancel(ALARM_ID + id) }
+  }
+
+  private const val ALARM_ID = 7400
+  private const val ALARM_IDS = 64
+  private const val ALARM_CHANNEL = "erevos-outing-alarm"
+  private const val OUTING_CHANNEL = "erevos-outing"
 }

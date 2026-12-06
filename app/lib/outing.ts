@@ -7,7 +7,7 @@ import { sha256 } from '@noble/hashes/sha2.js';
 
 import { fromBase64Url, randomBytes, toBase64Url, utf8Encode } from './crypto';
 import type { Extra } from './e2e';
-import { distanceTo } from './live-place';
+import { distanceTo, NET_QUIET_AFTER, NET_QUIET_EVERY } from './live-place';
 import type { Place } from './chat-parts';
 import { MAX_SMALL_TEXT, randomNumber, sealSmall, type Opened, type Small, type SmallKey } from './small-packet';
 import type { SmallLevel } from './lora';
@@ -63,7 +63,7 @@ export type Outing = {
 export type Heard = { place: Place & { alt?: number }; at: number; came: number; way: 'lora' | 'net' | 'radio'; snr?: number; battery?: number; node?: number };
 
 /** A cry for help heard: from whom, where, when, and whether this phone said it saw it. */
-export type Sos = { outing: string; from: number; count: number; place: Place; at: number; seen: boolean };
+export type Sos = { outing: string; from: number; count: number; place: Place | null; at: number; seen: boolean };
 
 /** A text in the outing. */
 export type OutingText = { outing: string; from: number; text: string; at: number };
@@ -85,6 +85,8 @@ export type OutingWays = {
   battery?(): number | undefined;
   /** Tells this phone's radio where the phone is, to keep (the black box). */
   tellRadio?(place: Place & { alt?: number; at: number }): void;
+  /** This phone's own radio's node, while one is linked; 0 or undefined when none. */
+  radioNode?(): number;
   /** Asks a member's radio, on the outing's channel, where it is: what it was last told. */
   askRadio?(node: number, outing: Outing): Promise<(Place & { alt?: number; at: number }) | null>;
 };
@@ -95,6 +97,8 @@ export const NEAR_NODE = 1;
 /** How often where this phone is goes over LoRa, and through the internet, in an outing (ms). */
 export const OUTING_LORA_EVERY = 3 * 60_000;
 export const OUTING_NET_EVERY = 60_000;
+/** A member heard through the internet within this is taken to hear the others there too: nothing is carried onto LoRa for them. */
+const CARRY_NET_FRESH = 3 * 60_000;
 /** Half of the air used: places go half as often. */
 const BUSY_AIR = 0.5;
 /** How often an SOS goes again until seen, and how many times at that pace before it slows. */
@@ -106,8 +110,30 @@ export const LOST_ROUNDS = 3;
 /** Texts that say something to the outing's phones rather than to the people: Ready? and Ready. */
 export const READY_ASK = '[ready?]';
 export const READY_SAID = '[ready]';
+/** A cry for help from a phone that has not found where it is: the others take its last place, if any. */
+export const SOS_NOWHERE = '[sos]';
+/** A member's own radio, said by the member, sealed: its node, so the others ask that radio, not one that carried for them. */
+const RADIO = /^\[radio:([0-9a-f]{8})\]$/;
+/** How often a member says its radio again, besides when it changes. */
+const RADIO_EVERY = 30 * 60_000;
+/** The leader's more time, over LoRa too, as a text: until when, in minutes since 1970. */
+const UNTIL = /^\[until:(\d{1,9})\]$/;
+/** After its end, an outing's packets still open this long, so more time, or a cry for help, is heard. */
+export const OUTING_AFTER = 2 * 3600_000;
+/** A cry for help not seen goes on after the end, this long at most. */
+const SOS_AFTER = 24 * 3600_000;
+/** How long before the end the owner is told it is near. */
+export const ENDING_WARN = 15 * 60_000;
 /** The quick replies offered. */
+/** The invites kept unanswered at most, and how far ahead an outing may end (three days, and more time after). */
+const INVITES_MOST = 8;
+const UNTIL_MOST = 7 * 24 * 3600_000;
+
 export const QUICK = ["I'm fine", 'Wait for me', 'Going back', 'I need help', 'Here'] as const;
+
+// A name as it is kept: one line, without the marks that turn text around (as lock/e2e-data.ts cleanName,
+// not taken from there, which would make a circle of imports).
+const cleanName = (text: string) => text.replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2028\u2029\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim();
 
 const isId = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{16}$/.test(v);
 const isIdentity = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v);
@@ -124,15 +150,15 @@ export function checkedOuting(value: unknown): OutingSignal | null {
     const i = v.invite as Record<string, unknown>;
     if (!isName(i.name) || typeof i.key !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(i.key) || !isTime(i.until)) return null;
     if (!Array.isArray(i.members) || i.members.length > 32 || !Array.isArray(i.maps) || i.maps.length > 8) return null;
-    const members = (i.members as { i?: unknown; n?: unknown }[]).filter((m) => m && isIdentity(m.i) && isName(m.n)).map((m) => ({ i: m.i as string, n: m.n as string }));
+    const members = (i.members as { i?: unknown; n?: unknown }[]).filter((m) => m && isIdentity(m.i) && isName(m.n)).map((m) => ({ i: m.i as string, n: cleanName(m.n as string).slice(0, 64) }));
     const maps = (i.maps as unknown[]).filter((m): m is string => typeof m === 'string' && /^[a-z0-9-]{1,40}$/.test(m));
     const far = typeof i.far === 'number' && Number.isFinite(i.far) && i.far >= 0 && i.far < 1e6 ? Math.round(i.far) : 0;
-    return { o, invite: { name: i.name, key: i.key, until: i.until, members, maps, far } };
+    return { o, invite: { name: cleanName(i.name).slice(0, 64), key: i.key, until: i.until, members, maps, far } };
   }
   if (isNumber(v.join)) return { o, join: v.join };
   if (v.no === true) return { o, no: true };
   if (Array.isArray(v.roster) && v.roster.length <= 33 && isTime(v.until)) {
-    const roster = (v.roster as { i?: unknown; n?: unknown; m?: unknown }[]).filter((m) => m && (m.i === '' || isIdentity(m.i)) && isName(m.n) && isNumber(m.m)).map((m) => ({ i: m.i as string, n: m.n as string, m: m.m as number }));
+    const roster = (v.roster as { i?: unknown; n?: unknown; m?: unknown }[]).filter((m) => m && (m.i === '' || isIdentity(m.i)) && isName(m.n) && isNumber(m.m)).map((m) => ({ i: m.i as string, n: cleanName(m.n as string).slice(0, 64), m: m.m as number }));
     return { o, roster, until: v.until };
   }
   if (typeof v.s === 'string' && v.s.length <= 400 && /^[A-Za-z0-9_-]+$/.test(v.s)) return { o, s: v.s };
@@ -167,6 +193,18 @@ export class Outings {
   private readonly sent = new Map<string, { net: number; lora: number }>();
   // When each member was last heard over LoRa, by outing and number.
   private readonly overLora = new Map<string, number>();
+  // When each member's phone was last heard from, by identity, and when places first and last went to it through the internet.
+  private readonly answeredAt = new Map<string, number>();
+  // When this phone began to watch each outing: a member never heard since is lost too, in time.
+  private readonly watching = new Map<string, number>();
+  private readonly netFirst = new Map<string, number>();
+  private readonly netLast = new Map<string, number>();
+  // Each member's own radio, as they said it, by outing and number; and when this phone said its own.
+  private readonly radios = new Map<string, number>();
+  private readonly radioSaid = new Map<string, { node: number; at: number }>();
+  // When each member was last heard through the internet, and when their place was last carried onto LoRa.
+  private readonly overNet = new Map<string, number>();
+  private readonly carried = new Map<string, number>();
   // This phone's own cries for help: the outing, and when it last went.
   private mySos = new Map<string, { since: number; last: number; times: number; seen: boolean }>();
   private readonly listeners = new Set<() => void>();
@@ -175,7 +213,7 @@ export class Outings {
   /** Keeps the outings when they change: given while a space is open (lib/outing-run.ts). */
   keep: ((all: Outing[]) => void) | null = null;
   /** Says a member lost, far, a cry for help or a text, to the owner (a notice). */
-  alarm: ((what: { kind: 'lost' | 'far' | 'sos' | 'text' | 'ready'; outing: Outing; name: string; text?: string }) => void) | null = null;
+  alarm: ((what: { kind: 'lost' | 'far' | 'sos' | 'text' | 'ready' | 'ending' | 'invite'; outing: Outing; name: string; text?: string }) => void) | null = null;
   // The alarms said, so each is said once until it changes.
   private readonly said = new Set<string>();
 
@@ -205,7 +243,7 @@ export class Outings {
       if (!outing || !isId(outing.id)) continue;
       // The count goes on well past what was kept, so no number is ever sealed twice under the key,
       // should Erevos have stopped after sealing and before keeping.
-      if (outing.state !== 'ended' && outing.until > now) this.all.set(outing.id, { ...outing, count: outing.count + 64 });
+      if (outing.state !== 'ended' && outing.until + OUTING_AFTER > now) this.all.set(outing.id, { ...outing, count: outing.count + 64 });
     }
     this.changed();
   }
@@ -217,6 +255,14 @@ export class Outings {
     this.texts.length = 0;
     this.sent.clear();
     this.overLora.clear();
+    this.answeredAt.clear();
+    this.watching.clear();
+    this.netFirst.clear();
+    this.netLast.clear();
+    this.overNet.clear();
+    this.carried.clear();
+    this.radios.clear();
+    this.radioSaid.clear();
     this.mySos.clear();
     this.said.clear();
     this.here = null;
@@ -235,6 +281,20 @@ export class Outings {
   /** The outings going on, this phone in them. */
   active(now = Date.now()): Outing[] {
     return this.list().filter((o) => o.state === 'in' && o.until > now);
+  }
+
+  /**
+   * The outings whose packets still open and go: those going on, and for a while after their end,
+   * so the leader's more time is heard over LoRa too; and while a cry for help of this phone's is not
+   * seen, a day at most, so it goes on.
+   */
+  open(now = Date.now()): Outing[] {
+    return this.list().filter((o) => {
+      if (o.state !== 'in') return false;
+      if (o.until + OUTING_AFTER > now) return true;
+      const mine = this.mySos.get(o.id);
+      return !!mine && !mine.seen && o.until + SOS_AFTER > now;
+    });
   }
 
   /** The outings this phone is invited to and did not answer. */
@@ -295,6 +355,9 @@ export class Outings {
     const next = { ...outing, until: Math.max(outing.until, Date.now()) + minutes * 60_000 };
     this.all.set(id, next);
     this.kept();
+    this.said.delete(`ending:${id}`);
+    // Over LoRa too, where those out there hear it: a text the others' phones read, not show.
+    this.out(next, { kind: 'text', at: Date.now(), text: `[until:${Math.floor(next.until / 60_000)}]` }, 'place', true, false);
     await this.sendRoster(next);
   }
 
@@ -306,7 +369,12 @@ export class Outings {
     this.heard.delete(id);
     this.mySos.delete(id);
     this.kept();
-    if (outing.leader === '') for (const member of outing.roster) if (member.i) await this.ways?.tell(member.i, { more: { outing: { o: id, end: true } } }).catch(() => undefined);
+    if (outing.leader === '') {
+      for (const member of outing.roster) if (member.i) await this.ways?.tell(member.i, { more: { outing: { o: id, end: true } } }).catch(() => undefined);
+    } else if (outing.state === 'in') {
+      // A member who leaves says so to the leader, who takes them off the roster.
+      await this.ways?.tell(outing.leader, { more: { outing: { o: id, no: true } } }).catch(() => undefined);
+    }
   }
 
   /** Whether this phone carries between LoRa and the internet for an outing. */
@@ -317,15 +385,24 @@ export class Outings {
     this.kept();
   }
 
+  /** Something came from a contact, any way: they read their queue, so places go to them each minute again. */
+  answered(identity: string, now = Date.now()): void {
+    this.answeredAt.set(identity, now);
+  }
+
   /** What an outing's message carried, from a contact. */
   came(identity: string, signal: OutingSignal, nearby = false): void {
     const node = nearby ? NEAR_NODE : NET_NODE;
     const outing = this.all.get(signal.o);
     if ('invite' in signal) {
-      if (outing) return;
+      // One that ended or ends too far ahead is no outing; and so many unanswered are enough.
+      const now = Date.now();
+      if (outing || signal.invite.until <= now || signal.invite.until > now + UNTIL_MOST || this.invites().length >= INVITES_MOST) return;
       const me = randomNumber();
-      this.all.set(signal.o, { id: signal.o, name: signal.invite.name, key: signal.invite.key, me, count: 0, leader: identity, until: signal.invite.until, invited: signal.invite.members, roster: [], maps: signal.invite.maps, far: signal.invite.far, state: 'invited' });
+      const invited: Outing = { id: signal.o, name: signal.invite.name, key: signal.invite.key, me, count: 0, leader: identity, until: signal.invite.until, invited: signal.invite.members, roster: [], maps: signal.invite.maps, far: signal.invite.far, state: 'invited' };
+      this.all.set(signal.o, invited);
       this.kept();
+      this.alarm?.({ kind: 'invite', outing: invited, name: '' });
       return;
     }
     if (!outing) return;
@@ -345,6 +422,7 @@ export class Outings {
       return;
     }
     if ('roster' in signal) {
+      if (signal.until > Date.now() + UNTIL_MOST) return;
       // The leader's own entry has no identity in the roster: it is theirs.
       const roster = signal.roster.map((m) => (m.i === '' ? { ...m, i: identity } : m));
       this.all.set(outing.id, { ...outing, roster, until: signal.until });
@@ -360,7 +438,7 @@ export class Outings {
 
   /** The keys to open small packets with (lib/small-way.ts addKeys). */
   keys(): { key: Uint8Array; of: string }[] {
-    return this.active().map((o) => ({ key: fromBase64Url(o.key), of: o.id }));
+    return this.open().map((o) => ({ key: fromBase64Url(o.key), of: o.id }));
   }
 
   /** A member's name, by their number; their identity, if a contact. */
@@ -384,17 +462,11 @@ export class Outings {
       const members = this.heard.get(outing.id) ?? new Map<number, Heard>();
       const last = members.get(opened.from);
       if (!last || small.at > last.at) {
-        members.set(opened.from, { place: { lat: small.lat, lon: small.lon, ...(small.acc !== undefined ? { acc: small.acc } : {}), ...('alt' in small && small.alt !== undefined ? { alt: small.alt } : {}) }, at: small.at, came: now, way, ...(snr !== undefined ? { snr } : {}), ...(small.battery !== undefined ? { battery: small.battery } : {}), ...(way === 'lora' ? { node } : last?.node !== undefined ? { node: last.node } : {}) });
+        members.set(opened.from, { place: { lat: small.lat, lon: small.lon, ...(small.acc !== undefined ? { acc: small.acc } : {}), ...('alt' in small && small.alt !== undefined ? { alt: small.alt } : {}) }, at: small.at, came: now, way, ...(snr !== undefined ? { snr } : {}), ...(small.battery !== undefined ? { battery: small.battery } : {}), });
         this.heard.set(outing.id, members);
         this.said.delete(`lost:${outing.id}:${opened.from}`);
       }
-      if (small.kind === 'sos') {
-        const was = this.sos.find((s) => s.outing === outing.id && s.from === opened.from && !s.seen);
-        if (!was) {
-          this.sos.push({ outing: outing.id, from: opened.from, count: opened.count, place: { lat: small.lat, lon: small.lon }, at: small.at, seen: false });
-          this.alarm?.({ kind: 'sos', outing, name: this.nameOf(outing, opened.from) });
-        } else was.count = opened.count;
-      }
+      if (small.kind === 'sos') this.sosCame(outing, opened.from, opened.count, { lat: small.lat, lon: small.lon }, small.at);
     } else if (small.kind === 'seen') {
       if (small.of === outing.me) {
         const mine = this.mySos.get(outing.id);
@@ -403,30 +475,97 @@ export class Outings {
       // Whoever saw it, the others need not say it again.
       for (const s of this.sos) if (s.outing === outing.id && s.from === small.of) s.seen = true;
     } else if (small.kind === 'text') {
+      const until = UNTIL.exec(small.text);
+      if (until) {
+        // More time, said only by the leader.
+        const leader = outing.roster.find((m) => m.i === outing.leader && outing.leader !== '');
+        if (leader && leader.m === opened.from) {
+          const at = Number(until[1]) * 60_000;
+          if (at > outing.until) {
+            this.all.set(outing.id, { ...outing, until: at });
+            this.said.delete(`ending:${outing.id}`);
+            this.kept();
+          }
+        }
+        this.carryOn(outing, bytes, node, way, opened.from, now);
+        this.changed();
+        return;
+      }
+      const radio = RADIO.exec(small.text);
+      if (radio) {
+        this.radios.set(`${outing.id}:${opened.from}`, parseInt(radio[1], 16));
+        this.carryOn(outing, bytes, node, way, opened.from, now);
+        return;
+      }
+      if (small.text === SOS_NOWHERE) {
+        const last = this.heard.get(outing.id)?.get(opened.from);
+        this.sosCame(outing, opened.from, opened.count, last ? { lat: last.place.lat, lon: last.place.lon } : null, small.at);
+        this.carryOn(outing, bytes, node, way, opened.from, now);
+        this.changed();
+        return;
+      }
       if (small.text === READY_ASK) this.alarm?.({ kind: 'ready', outing, name: this.nameOf(outing, opened.from) });
       this.texts.push({ outing: outing.id, from: opened.from, text: small.text, at: small.at });
       if (this.texts.length > 200) this.texts.shift();
       if (small.text !== READY_ASK && small.text !== READY_SAID) this.alarm?.({ kind: 'text', outing, name: this.nameOf(outing, opened.from), text: small.text });
     }
-    // The leader's phone, and the base's, carry what they hear on to the other way; and a phone
-    // with a radio carries onto LoRa what a member with none, beside it, sent it (no LoRa heard of them lately).
-    const loraKey = `${outing.id}:${opened.from}`;
-    if (way === 'lora') this.overLora.set(loraKey, now);
-    const neighbour = node === NEAR_NODE && !!this.ways?.radioUp?.() && now - (this.overLora.get(loraKey) ?? 0) > 2 * OUTING_LORA_EVERY;
-    if (outing.leader === '' || outing.bridge || neighbour) this.carry(outing, bytes, way === 'net' ? 'lora' : 'net', opened.from);
+    this.carryOn(outing, bytes, node, way, opened.from, now, opened.small);
     this.changed();
   }
 
-  private carry(outing: Outing, bytes: Uint8Array, to: 'lora' | 'net', from: number) {
+  // A cry for help heard: said to the owner once, until seen.
+  private sosCame(outing: Outing, from: number, count: number, place: Place | null, at: number) {
+    const was = this.sos.find((s) => s.outing === outing.id && s.from === from && !s.seen);
+    if (!was) {
+      this.sos.push({ outing: outing.id, from, count, place, at, seen: false });
+      this.alarm?.({ kind: 'sos', outing, name: this.nameOf(outing, from) });
+    } else {
+      was.count = count;
+      if (place) was.place = place;
+    }
+  }
+
+  // The leader's phone, and the base's, carry what they hear on to the other way; and a phone
+  // with a radio carries onto LoRa what a member with none, beside it, sent it (no LoRa heard of them lately).
+  private carryOn(outing: Outing, bytes: Uint8Array, node: number, way: 'lora' | 'net', from: number, now: number, small?: Small) {
+    const loraKey = `${outing.id}:${from}`;
+    if (way === 'lora') this.overLora.set(loraKey, now);
+    else if (node === NET_NODE) this.overNet.set(loraKey, now);
+    const neighbour = node === NEAR_NODE && !!this.ways?.radioUp?.() && now - (this.overLora.get(loraKey) ?? 0) > 2 * OUTING_LORA_EVERY;
+    if (outing.leader === '' || outing.bridge || neighbour) this.carry(outing, bytes, way === 'net' ? 'lora' : 'net', from, small, now);
+  }
+
+  private carry(outing: Outing, bytes: Uint8Array, to: 'lora' | 'net', from: number, small?: Small, now = Date.now()) {
     const ways = this.ways;
     if (!ways) return;
     if (to === 'lora') {
-      ways.sendSealed(bytes, 'place');
+      // Onto the air only while a member may hear it only there: one not heard through the internet
+      // lately. A member's place at most once a round, as their own radio would send it; a cry for
+      // help and its answer at their own level, a text at a text's.
+      const others = outing.roster.filter((m) => m.m !== from && m.m !== outing.me);
+      if (!others.some((m) => now - (this.overNet.get(`${outing.id}:${m.m}`) ?? 0) > CARRY_NET_FRESH)) return;
+      const kind = small?.kind ?? 'place';
+      if (kind === 'place') {
+        const key = `${outing.id}:${from}`;
+        if (now - (this.carried.get(key) ?? 0) < OUTING_LORA_EVERY) return;
+        if (ways.sendSealed(bytes, 'place')) this.carried.set(key, now);
+        return;
+      }
+      ways.sendSealed(bytes, kind === 'text' ? 'chat' : kind === 'sos' || kind === 'seen' ? 'sos' : 'place');
       return;
     }
     const s = toBase64Url(bytes);
     for (const member of outing.roster) {
       if (!member.i || member.m === from || !ways.isContact(member.i)) continue;
+      // A place to a member not heard from lately goes each quarter of an hour, not each minute:
+      // they may not read their queue on their server, which it would fill (as lib/live-place.ts).
+      if ((small?.kind ?? 'place') === 'place') {
+        const first = this.netFirst.get(member.i) ?? now;
+        this.netFirst.set(member.i, first);
+        const quiet = now - Math.max(first, this.answeredAt.get(member.i) ?? 0) > NET_QUIET_AFTER;
+        if (quiet && now - (this.netLast.get(member.i) ?? 0) < NET_QUIET_EVERY) continue;
+        this.netLast.set(member.i, now);
+      }
       void ways.tell(member.i, { more: { outing: { o: outing.id, s } } }).catch(() => undefined);
     }
   }
@@ -446,7 +585,7 @@ export class Outings {
     if (!ways) return false;
     const bytes = this.seal(outing, small);
     const went = lora ? ways.sendSealed(bytes, level) : false;
-    if (net) this.carry(this.all.get(outing.id)!, bytes, 'net', outing.me);
+    if (net) this.carry(this.all.get(outing.id)!, bytes, 'net', outing.me, small);
     return went;
   }
 
@@ -468,20 +607,43 @@ export class Outings {
         if (lora) ways.tellRadio?.(place);
         if (net) sent.net = now;
         this.sent.set(outing.id, sent);
+        this.sayRadio(outing, now);
       }
       this.sosAgain(outing, now);
     }
+    // A cry for help not seen goes on after the end.
+    for (const outing of this.open(now)) if (outing.until <= now) this.sosAgain(outing, now);
     this.watch(now);
   }
 
-  /** Cries for help from this phone: where it is, now, then every half a minute until someone saw it. */
-  sendSos(id: string, now = Date.now()): boolean {
+  /** Each quarter of a minute or so, with no new place: a cry for help goes on, and the end comes near. */
+  tick(now = Date.now()): void {
+    for (const outing of this.open(now)) this.sosAgain(outing, now);
+    this.watch(now);
+  }
+
+  // Says this phone's own radio to the others, sealed, when it changes and now and then.
+  private sayRadio(outing: Outing, now: number) {
+    const node = this.ways?.radioNode?.() ?? 0;
+    if (!node) return;
+    const said = this.radioSaid.get(outing.id);
+    if (said && said.node === node && now - said.at < RADIO_EVERY) return;
+    this.radioSaid.set(outing.id, { node, at: now });
+    this.out(outing, { kind: 'text', at: now, text: `[radio:${(node >>> 0).toString(16).padStart(8, '0')}]` }, 'place');
+  }
+
+  /**
+   * Cries for help from this phone: where it is, now, then every half a minute until someone saw it.
+   * With no place found yet it goes still, the others taking the last they had of this phone.
+   * 'nowhere' then; false when there is no such outing.
+   */
+  sendSos(id: string, now = Date.now()): 'sent' | 'nowhere' | false {
     const outing = this.all.get(id);
-    if (!outing || !this.here) return false;
+    if (!outing) return false;
     this.mySos.set(id, { since: now, last: 0, times: 0, seen: false });
     this.sosAgain(outing, now);
     this.changed();
-    return true;
+    return this.here ? 'sent' : 'nowhere';
   }
 
   /** Stops this phone's cry for help. */
@@ -499,13 +661,14 @@ export class Outings {
   private sosAgain(outing: Outing, now: number) {
     const mine = this.mySos.get(outing.id);
     const here = this.here;
-    if (!mine || mine.seen || !here) return;
+    if (!mine || mine.seen) return;
     const every = mine.times < SOS_FAST ? SOS_EVERY : SOS_SLOW;
     if (now - mine.last < every) return;
     mine.last = now;
     mine.times += 1;
     const battery = this.ways?.battery?.();
-    this.out(outing, { kind: 'sos', at: here.at, lat: here.lat, lon: here.lon, ...(here.acc !== undefined ? { acc: here.acc } : {}), ...(battery !== undefined ? { battery } : {}) }, 'sos');
+    if (here) this.out(outing, { kind: 'sos', at: here.at, lat: here.lat, lon: here.lon, ...(here.acc !== undefined ? { acc: here.acc } : {}), ...(battery !== undefined ? { battery } : {}) }, 'sos');
+    else this.out(outing, { kind: 'text', at: now, text: SOS_NOWHERE }, 'sos');
   }
 
   /** Says this phone saw a cry for help: so it stops. */
@@ -558,15 +721,22 @@ export class Outings {
       const member = this.memberOf(outing, m) ?? { i: '', n: '', m };
       const last = heard.get(m) ?? null;
       const metres = last && this.here ? distanceTo(this.here, last.place).metres : null;
-      const lost = !!last && now - last.came > LOST_ROUNDS * OUTING_LORA_EVERY * 2;
+      const since = last ? last.came : this.watching.get(id);
+      const lost = since !== undefined && now - since > LOST_ROUNDS * OUTING_LORA_EVERY * 2;
       const far = outing.far > 0 && metres !== null && metres > outing.far;
       return { member, heard: last, lost, far, metres };
     });
   }
 
-  /** Says once each member newly lost or far. */
+  /** Says once each member newly lost or far, and the end near. */
   private watch(now: number) {
     for (const outing of this.active(now)) {
+      if (!this.watching.has(outing.id)) this.watching.set(outing.id, now);
+      const ending = `ending:${outing.id}`;
+      if (outing.until - now <= ENDING_WARN && !this.said.has(ending)) {
+        this.said.add(ending);
+        this.alarm?.({ kind: 'ending', outing, name: '' });
+      }
       for (const { member, lost, far } of this.members(outing.id, now)) {
         for (const [kind, on] of [['lost', lost], ['far', far]] as const) {
           const said = `${kind}:${outing.id}:${member.m}`;
@@ -583,24 +753,31 @@ export class Outings {
     return this.here;
   }
 
+  /** Whether a member said their own radio, so it can be asked (askRadio). */
+  hasRadio(id: string, number: number): boolean {
+    return this.radios.has(`${id}:${number}`);
+  }
+
   /**
-   * Asks a member's radio where it is, on the outing's channel: what their phone last told it, or
-   * its GPS found, should their phone have gone quiet (the black box). Whether an answer came.
+   * Asks a member's own radio, as they said it, on the outing's channel, where it is: what their
+   * phone last told it, or its GPS found, should their phone have gone quiet (the black box).
+   * 'newer' when it said a place newer than what came from their phone, taken with the time of its
+   * fix; 'older' when what it said was not newer, or had no time; null when nothing answered.
    */
-  async askRadio(id: string, number: number, now = Date.now()): Promise<boolean> {
+  async askRadio(id: string, number: number, now = Date.now()): Promise<'newer' | 'older' | null> {
     const outing = this.all.get(id);
-    const node = this.heard.get(id)?.get(number)?.node;
-    if (!outing || node === undefined || !this.ways?.askRadio) return false;
+    const node = this.radios.get(`${id}:${number}`);
+    if (!outing || node === undefined || !this.ways?.askRadio) return null;
     const place = await this.ways.askRadio(node, outing);
-    if (!place) return false;
+    if (!place) return null;
     const members = this.heard.get(id) ?? new Map<number, Heard>();
     const last = members.get(number);
-    // Taken only when newer than what came from their phone.
-    if (last && place.at <= last.at) return true;
-    members.set(number, { place: { lat: place.lat, lon: place.lon, ...(place.alt !== undefined ? { alt: place.alt } : {}) }, at: place.at || now, came: now, way: 'radio', node, ...(last?.battery !== undefined ? { battery: last.battery } : {}) });
+    // Taken only with the time of its fix, and when newer than what came from their phone.
+    if (!place.at || place.at > now + 60_000 || (last && place.at <= last.at)) return 'older';
+    members.set(number, { place: { lat: place.lat, lon: place.lon, ...(place.alt !== undefined ? { alt: place.alt } : {}) }, at: place.at, came: now, way: 'radio', node, ...(last?.battery !== undefined ? { battery: last.battery } : {}) });
     this.heard.set(id, members);
     this.changed();
-    return true;
+    return 'newer';
   }
 }
 

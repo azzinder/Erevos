@@ -55,6 +55,27 @@ const hex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).padSt
 export async function updateFirmware(offer: FirmwareOffer, said: (event: DfuEvent) => void, http: Http = httpFor(false)): Promise<void> {
   const why = whyNot();
   if (why) throw new Error(why);
+  const { address, name } = lora.state();
+  await sendFirmware(offer, address, name, said, http);
+}
+
+// The last update that failed: the radio waits in its bootloader, not linked, so it is sent again
+// from here (tryAgain), to the same radio.
+let failed: { offer: FirmwareOffer; address: string; name: string } | null = null;
+
+/** Whether an update failed, so it can be tried again though the radio is not linked (it waits in its bootloader). */
+export function canTryAgain(): boolean {
+  return failed !== null && Platform.OS === 'android' && outings.active().length === 0;
+}
+
+/** Sends the firmware that failed again, to the same radio. */
+export async function tryAgain(said: (event: DfuEvent) => void, http: Http = httpFor(false)): Promise<void> {
+  const last = failed;
+  if (!last || !canTryAgain()) throw new Error('nothing to try again');
+  await sendFirmware(last.offer, last.address, last.name, said, http);
+}
+
+async function sendFirmware(offer: FirmwareOffer, address: string, name: string, said: (event: DfuEvent) => void, http: Http): Promise<void> {
   const answer = await http('GET', offer.url, {}, undefined, PACKAGE_MOST);
   if (answer.status !== 200 || answer.bytes.length !== offer.size || hex(sha256(answer.bytes)) !== offer.sha256) throw new FirmwareCheckError('not the package the list says');
   const { File, Paths } = require('expo-file-system') as typeof import('expo-file-system');
@@ -62,13 +83,13 @@ export async function updateFirmware(offer: FirmwareOffer, said: (event: DfuEven
   if (file.exists) file.delete();
   file.create();
   file.writeSync(answer.bytes);
-  const { address, name } = lora.state();
   // Erevos lets go of the radio, so Nordic's library can link to it alone.
   lora.turnOff();
   await new Promise((resolve) => setTimeout(resolve, 2000));
   const listening = onDfu((event) => {
     said(event);
     if (event.state === 'done' || event.state === 'failed') {
+      failed = event.state === 'failed' ? { offer, address, name } : null;
       listening.remove();
       if (file.exists) file.delete();
       // The radio starts its new firmware, then Erevos links to it again.

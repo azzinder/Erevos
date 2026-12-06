@@ -872,6 +872,9 @@ async function keep(chats: SpaceChats, received: Received, state: State, nostr =
   if (received.text) await add({ text: received.text });
   if (received.got.length > 0 && (await history.mark(peer, true, 1, at, received.got)).length > 0) changed = true;
   // Where they are, as they share it live: shown in the chat's live card, never as a message.
+  // Anything from them: they read their queue, so live places go to them each minute again.
+  live.answered(identity);
+  outings.answered(identity);
   if (received.more.live && !ofPlace) live.heard(identity, received.more.live, route === 'nearby' ? 'nearby' : 'server');
   // An outing's invite, answer, roster, or small packet carried (lib/outing.ts).
   if (received.more.outing && !ofPlace && !received.twice) outings.came(identity, received.more.outing, route === 'nearby');

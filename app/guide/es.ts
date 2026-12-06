@@ -582,15 +582,16 @@ desactivado salvo que configures una radio, y solo en Android.
 - **Su GPS:** apagado, y encendido solo durante una salida, para que la radio guarde dónde estás si tu teléfono se
   calla. A una radio sin GPS, como la Heltec T114, se lo dice en cambio el teléfono durante la salida. En ambos casos
   lo dice solo en el canal cifrado propio de la salida, a sus miembros, nunca en el abierto.
-- **Un repetidor en lo alto:** para una radio de repuesto que dejas en una cima o una azotea durante una salida: pasa
-  lo que oye, para que los demás lleguen más lejos, y no dice nada de sí misma. Actívalo aquí, déjala allí con su
-  batería, y vuelve a ponerlo en **Desactivado** después.
+- **Un repetidor en lo alto:** para una radio de repuesto que dejas en una cima o una azotea durante una salida: pasa lo
+  que oye, para que los demás lleguen más lejos, y solo dice su nombre, una vez por semana. Actívalo aquí, déjala allí
+  con su batería, y vuelve a ponerlo en **Desactivado** después.
 - **El firmware de la radio:** para una Heltec T114 conectada por Bluetooth, **Su firmware** dice su versión y ofrece
-  **Actualizar la radio** cuando el servidor de Erevos tiene una más nueva, probada con Erevos (solo en Android, nunca
-  durante una salida). Erevos comprueba el paquete con la lista antes de enviarlo, suelta la radio mientras dura, y
-  vuelve a conectarse después. Deja el teléfono junto a la radio, ambos cargados. Si falla, la radio espera en su
-  bootloader: inténtalo otra vez, o envía el firmware por cable desde un ordenador. Las demás radios se actualizan en
-  la app Meshtastic o en flasher.meshtastic.org.
+  **Actualizar la radio** cuando hay una más nueva, probada con Erevos (solo en Android, nunca durante una salida). Cada
+  una llega con una nueva versión de Erevos, que conoce su paquete: Erevos lo trae de su servidor y lo comprueba antes
+  de enviarlo, así ningún servidor podría darle otro a la radio. Suelta la radio mientras dura, y vuelve a conectarse
+  después. Deja el teléfono junto a la radio, ambos cargados. Si falla, la radio espera en su bootloader: **Volver a
+  intentarlo** lo envía de nuevo desde aquí, o envía el firmware por cable desde un ordenador. Las demás radios se
+  actualizan en la app Meshtastic o en flasher.meshtastic.org.
 
 **Por qué:** lo que una radio Meshtastic dice de sí misma va sin cifrar, a cualquiera que escuche a kilómetros: su nombre
 y dónde está podrían mostrar dónde estás tú y vincular la radio contigo, así que Erevos la mantiene en silencio salvo que
@@ -643,22 +644,28 @@ una radio LoRa](#lora)).
    lo haya. La salida muestra a cada miembro, a qué distancia y hacia dónde, y en el mapa.
 
 - **SOS:** mantén pulsado **SOS** tres segundos. Va con dónde estás, cada medio minuto, luego cada dos minutos, hasta
-  que otro toca **Lo vi**; entonces tu pantalla dice **Tu SOS fue visto**. Al lado está **Llamar al 112**. Los
-  teléfonos de los demás muestran un aviso y vibran.
+  que otro toca **Lo vi**, incluso tras el final de la salida, un día como mucho; entonces tu pantalla dice **Tu SOS fue
+  visto**. Antes de que tu teléfono sepa dónde estás, va sin ello, y los demás ven el último lugar que tenían de ti. Al
+  lado está **Llamar al 112**. Los teléfonos de los demás suenan con un aviso como una alarma y vibran, también
+  bloqueados, diciendo solo que una salida los necesita.
 - **Textos cortos:** hasta 160 bytes cada uno (en griego, unas 80 letras), con rápidos: **Estoy bien**, **Esperadme**,
   **Vuelvo**, **Necesito ayuda**, **Aquí**. El **¿Listos?** del líder pregunta a todos, que responden con un toque.
-- **Perdido o lejos:** quien no se oye en tres rondas aparece **sin oírse en tres rondas**, quien está más lejos de lo
-  que permite la salida **más lejos de lo permitido**, con un aviso.
+- **Perdido o lejos:** quien no se oye en más de 15 minutos aparece **sin oírse desde hace más de 15 minutos**, quien
+  está más lejos de lo que permite la salida **más lejos de lo permitido**, con un aviso. Quince minutos antes del
+  final, cada uno recibe también un aviso.
 - **Tiempo en el aire:** la salida dice cuánto del aire de esta hora ha usado tu radio. Pasada la mitad, los lugares
   van más espaciados; cerca del final, solo van lugares y SOS, y los textos esperan a que se libere el aire.
-- **Preguntar a su radio:** cuando el teléfono de un miembro se calla, **Preguntar a su radio dónde está** pregunta a
-  su radio en el canal propio de la salida. Responde con dónde le dijo su teléfono por última vez, o dónde lo encontró
-  su GPS.
+- **Preguntar a su radio:** cuando el teléfono de un miembro se calla, **Preguntar a su radio dónde está** pregunta a su
+  radio en el canal propio de la salida, una vez que su teléfono dijo cuál es su radio. Responde con dónde le dijo su
+  teléfono por última vez, o dónde lo encontró su GPS, y se toma solo si es más reciente que lo que llegó de su
+  teléfono.
 - **Este teléfono es la base:** un teléfono que queda donde hay internet, con una radio, lleva la salida entre LoRa e
   internet, para que también la vean los que están en casa. El teléfono de un miembro con radio también lleva por LoRa
   lo que le llegó por un teléfono cercano. No se lleva nada más.
-- **Para terminar:** el líder tiene **Más tiempo** y **Terminar la salida para todos**; los demás, **Salir de la
-  salida**. Dónde estás deja de enviarse entonces, y cuando se acaba su tiempo.
+- **Para terminar:** el líder tiene **Más tiempo**, que llega por LoRa también a quienes no tienen internet, y
+  **Terminar la salida para todos**; los demás, **Salir de la salida**, y el líder se entera. Dónde estás deja de
+  enviarse entonces, y cuando se acaba su tiempo. **Dejar de compartir** en el aviso de tu ubicación detiene lo que va a
+  los chats; la salida sigue viendo dónde estás hasta que sales de ella.
 
 **Por qué:** lejos de internet, un teléfono solo no puede decir dónde está su dueño. Una radio LoRa llega a
 kilómetros, y la clave propia de la salida guarda lo que dice para sus miembros.

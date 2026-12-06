@@ -110,7 +110,8 @@ function NewOuting({ onMade }: { onMade: (id: string) => void }) {
           setBusy(true);
           const members = who.map((i) => {
             const c = contacts.find((x) => x.identity === i);
-            return { i, n: (c?.said || c?.name || '').slice(0, 64) };
+            // The name they gave themselves, never the one the owner gave them, which the others would see.
+            return { i, n: (c?.said || '').slice(0, 64) };
           });
           void outings
             .create(name.trim(), minutes, members, maps, far)
@@ -142,7 +143,7 @@ function SosButton({ outing }: { outing: Outing }) {
       accessibilityLabel={t('SOS: hold for 3 seconds')}
       delayLongPress={2500}
       onLongPress={() => {
-        if (!outings.sendSos(outing.id)) ask(t('Not yet'), t('The phone has not found where you are yet. Call 112 if you can.'), [{ text: t('OK') }]);
+        if (outings.sendSos(outing.id) === 'nowhere') ask(t('SOS'), t('Your SOS went without where you are: the phone has not found it yet. The others see the last place they had of you. Call 112 if you can.'), [{ text: t('OK') }]);
       }}
       style={({ pressed }) => [styles.sos, { backgroundColor: pressed ? colors.text : colors.danger }]}
     >
@@ -193,7 +194,7 @@ function OpenOuting({ outing, now, onClose }: { outing: Outing; now: number; onC
   const askedReady = texts.some((x) => x.text === READY_ASK);
   const askedByLeader = !leader && askedReady && !ready.has(outing.me);
   const points: MapPoint[] = members.filter((m) => m.heard).map((m) => ({ lat: m.heard!.place.lat, lon: m.heard!.place.lon, color: m.lost ? colors.textFaint : m.far ? colors.warning : colors.primary, label: nameOf(m.member.m).slice(0, 1).toUpperCase() }));
-  for (const s of sos) points.push({ lat: s.place.lat, lon: s.place.lon, color: colors.danger, label: '!' });
+  for (const s of sos) if (s.place) points.push({ lat: s.place.lat, lon: s.place.lon, color: colors.danger, label: '!' });
   if (here) points.push({ lat: here.lat, lon: here.lon, color: colors.success, label: t('Me').slice(0, 2) });
   const say = (words: string) => {
     if (!outings.say(outing.id, words)) ask(t('Not over LoRa'), t('The radio is not linked, or its air is used up: it went through the internet only, where there is any.'), [{ text: t('OK') }]);
@@ -210,7 +211,8 @@ function OpenOuting({ outing, now, onClose }: { outing: Outing; now: number; onC
       {sos.map((s) => (
         <Card key={`${s.from}`} style={{ borderColor: colors.danger, borderWidth: 2 }}>
           <Text variant="bodyStrong">{t('SOS from {name}', { name: nameOf(s.from) })}</Text>
-          {here ? <Text>{`${distanceText(distanceTo(here, s.place).metres)} ${t(POINT[compassPoint(distanceTo(here, s.place).bearing)])}`}</Text> : null}
+          {here && s.place ? <Text>{`${distanceText(distanceTo(here, s.place).metres)} ${t(POINT[compassPoint(distanceTo(here, s.place).bearing)])}`}</Text> : null}
+          {!s.place ? <Text tone="muted">{t('Where they are is not known: their phone had not found it.')}</Text> : null}
           <Row wrap>
             <Button kind="danger" title={t('I saw it')} onPress={() => outings.sawSos(outing.id, s.from)} />
             <Button kind="secondary" title={t('Call 112')} onPress={() => void Linking.openURL('tel:112').catch(() => undefined)} />
@@ -240,14 +242,14 @@ function OpenOuting({ outing, now, onClose }: { outing: Outing; now: number; onC
                     plural(Math.max(0, Math.floor((now - heard.at) / 60_000)), '{n} minute ago', '{n} minutes ago'),
                     heard.way === 'lora' ? t('over LoRa') : heard.way === 'radio' ? t('from their radio') : t('through the internet'),
                     heard.battery !== undefined ? t('their radio {n}%', { n: heard.battery }) : '',
-                    lost ? t('not heard for three rounds') : '',
+                    lost ? t('not heard for over 15 minutes') : '',
                     far ? t('further than allowed') : '',
                   ]
                     .filter(Boolean)
                     .join(' · ')
                 : t('Not heard yet')}
             </Text>
-            {heard?.node !== undefined && (lost || now - heard.came > 10 * 60_000) ? (
+            {outings.hasRadio(outing.id, member.m) && (!heard || lost || now - heard.came > 10 * 60_000) ? (
               <Button
                 compact
                 kind="secondary"
@@ -258,7 +260,8 @@ function OpenOuting({ outing, now, onClose }: { outing: Outing; now: number; onC
                   void outings
                     .askRadio(outing.id, member.m)
                     .then((came) => {
-                      if (!came) ask(t('No answer'), t('Their radio did not answer: it may be off, out of reach, or not on the outing yet.'), [{ text: t('OK') }]);
+                      if (came === null) ask(t('No answer'), t('Their radio did not answer: it may be off, out of reach, or not on the outing yet.'), [{ text: t('OK') }]);
+                      else if (came === 'older') ask(t('Nothing newer'), t('Their radio had nothing newer than what came from their phone.'), [{ text: t('OK') }]);
                     })
                     .finally(() => setAsking(null));
                 }}

@@ -35,6 +35,9 @@ export function levelOf(small: Small): SmallLevel {
 export class SmallWay {
   private seen = new Seen();
   private readonly others = new Set<SmallKeys>();
+  /** Keeps what came (Seen), a few seconds after, so a packet sent again after Erevos restarts is not taken twice. Set while a space is open. */
+  keep: ((saved: [string, number, string][]) => void) | null = null;
+  private keepTimer: ReturnType<typeof setTimeout> | null = null;
   private stopRadio: (() => void) | null = null;
 
   private readonly radio: SmallRadio;
@@ -56,7 +59,27 @@ export class SmallWay {
   stop(): void {
     this.stopRadio?.();
     this.stopRadio = null;
+    if (this.keepTimer) {
+      clearTimeout(this.keepTimer);
+      this.keepTimer = null;
+      this.keep?.(this.seen.save());
+    }
+    this.keep = null;
     this.seen = new Seen();
+  }
+
+  /** What came before, as kept (keep): taken in besides what came since. */
+  load(saved: unknown): void {
+    this.seen.add(saved);
+  }
+
+  private taken() {
+    if (!this.keep || this.keepTimer) return;
+    this.keepTimer = setTimeout(() => {
+      this.keepTimer = null;
+      this.keep?.(this.seen.save());
+    }, 5000);
+    (this.keepTimer as { unref?: () => void }).unref?.();
   }
 
   /** More keys to open with (an outing's), until the function it gives is called. */
@@ -88,7 +111,10 @@ export class SmallWay {
     const opened = openSmall(bytes, chats, now);
     if (opened) {
       const key = chats.find((k) => k.of === opened.with)!.key;
-      if (this.seen.take(keyName(key), opened.from, opened.count)) this.heardOf(opened.with, opened.small, node, snr);
+      if (this.seen.take(keyName(key), opened.from, opened.count)) {
+        this.taken();
+        this.heardOf(opened.with, opened.small, node, snr);
+      }
       return;
     }
     for (const other of this.others) {
@@ -96,7 +122,10 @@ export class SmallWay {
       const theirs = openSmall(bytes, keys, now);
       if (!theirs) continue;
       const key = keys.find((k) => k.of === theirs.with)!.key;
-      if (this.seen.take(keyName(key), theirs.from, theirs.count)) other.heard(theirs, node, snr, bytes);
+      if (this.seen.take(keyName(key), theirs.from, theirs.count)) {
+        this.taken();
+        other.heard(theirs, node, snr, bytes);
+      }
       return;
     }
   }

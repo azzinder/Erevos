@@ -19,7 +19,8 @@ import { randomBytes, utf8Decode, utf8Encode } from './crypto';
 //
 //   0  'E' '3'
 //   2  the key's mark this hour (4 bytes): HMAC-SHA256(mark key, hour), so packets of one key are
-//      told apart from others' without saying which key, and an hour's do not tie to the next's
+//      told apart from others' without saying which key. The sender's number and count are in the
+//      clear, so one who listens can tie a sender's packets together across hours, never read them
 //   6  the sender's number (4 bytes)
 //  10  its count (4 bytes, big-endian)
 //  14  what it says, sealed, then the tag (16 bytes)
@@ -261,14 +262,18 @@ export class Seen {
 
   static load(saved: unknown): Seen {
     const seen = new Seen();
-    if (Array.isArray(saved)) {
-      for (const one of saved.slice(0, 2000)) {
-        if (Array.isArray(one) && typeof one[0] === 'string' && Number.isSafeInteger(one[1]) && typeof one[2] === 'string' && /^[0-9a-f]{1,16}$/.test(one[2])) {
-          seen.last.set(one[0], { top: one[1], below: BigInt(`0x${one[2]}`) });
-        }
+    seen.add(saved);
+    return seen;
+  }
+
+  /** Takes in what was kept (save), besides what came since: what came since stays as it is. */
+  add(saved: unknown): void {
+    if (!Array.isArray(saved)) return;
+    for (const one of saved.slice(-2000)) {
+      if (Array.isArray(one) && typeof one[0] === 'string' && Number.isSafeInteger(one[1]) && typeof one[2] === 'string' && /^[0-9a-f]{1,16}$/.test(one[2])) {
+        if (!this.last.has(one[0])) this.last.set(one[0], { top: one[1], below: BigInt(`0x${one[2]}`) });
       }
     }
-    return seen;
   }
 }
 

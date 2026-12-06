@@ -58,14 +58,29 @@ export async function cameByLora(identity: string, tags: string[]): Promise<bool
   return all;
 }
 
+// One notice for each kind, outing and member, made new when said again: 0 to 63 (LivePlace.kt).
+function alarmIdOf(what: string): number {
+  let h = 0;
+  for (const c of what) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h % 64;
+}
+
 const keyOf = (space: number) => `erevos.live.${space}`;
 const outingsKeyOf = (space: number) => `erevos.outings.${space}`;
+const seenKeyOf = (space: number) => `erevos.small-seen.${space}`;
 
 /** Runs live location and small packets while a space is open. Returns how to stop. */
 export function startLiveRun(): () => void {
   let stopped = false;
   const { space, key } = currentSpace();
   smallWay.start();
+  // What small packets came, kept encrypted: one sent again after Erevos restarted is not taken twice.
+  smallWay.keep = (saved) => void secureSet(seenKeyOf(space), encryptText(key, JSON.stringify(saved))).catch(() => undefined);
+  void secureGet(seenKeyOf(space))
+    .then((saved) => {
+      if (!stopped && saved) smallWay.load(JSON.parse(decryptText(key, saved)));
+    })
+    .catch(() => undefined);
   nearby.cameSmall = cameByLora;
   live.setWays({
     tell: (identity, extra) => tellContact(identity, extra),
@@ -98,6 +113,7 @@ export function startLiveRun(): () => void {
     air: () => lora.airShare(),
     radioUp: () => lora.state().status === 'up',
     tellRadio: (place) => void lora.tellOwnPlace(place),
+    radioNode: () => lora.nodeOf(),
     askRadio: async (node, outing) => {
       const { index, there } = lora.channelFor(outingChannelOf(outing.key).name);
       return there ? lora.askPlace(node, index) : null;
@@ -115,30 +131,50 @@ export function startLiveRun(): () => void {
     })
     .catch(() => undefined);
   const stopKeys = smallWay.addKeys({ keys: () => outings.keys(), heard: (opened, node, snr, bytes) => outings.heardSmall(opened, bytes, node, snr) });
+  // Each is a notice of the system's, so it is heard with the phone in a pocket: an SOS, one lost
+  // or far, and the end near sound as an alarm; a text, Ready? and an invite as a message. Locked,
+  // the screen shows only that an outing needs the owner, never who or where.
   outings.alarm = (what) => {
     if (stopped) return;
     const name = what.name;
+    const outing = what.outing.name;
+    const notice = (kind: string, title: string, text: string, loud: boolean) => {
+      try {
+        device?.outingAlarm?.(alarmIdOf(`${kind}:${what.outing.id}:${name}`), title, text, loud ? t('Erevos: an outing needs you') : t('Erevos: an outing'), loud);
+      } catch {
+        // A build from before the notice: the vibration alone.
+      }
+    };
     if (what.kind === 'sos') {
       Vibration.vibrate([0, 800, 300, 800, 300, 800], false);
-      ask(t('SOS from {name}', { name }), t('{name} asks for help in {outing}. See where on the outing\'s map.', { name, outing: what.outing.name }), [{ text: t('OK') }]);
+      notice('sos', t('SOS from {name}', { name }), t("{name} asks for help in {outing}. See where on the outing's map.", { name, outing }), true);
+      ask(t('SOS from {name}', { name }), t("{name} asks for help in {outing}. See where on the outing's map.", { name, outing }), [{ text: t('OK') }]);
     } else if (what.kind === 'lost' || what.kind === 'far') {
       Vibration.vibrate([0, 400, 200, 400], false);
-      ask(what.kind === 'lost' ? t('{name} is not heard', { name }) : t('{name} is far', { name }), what.kind === 'lost' ? t('Nothing came from {name} for three rounds.', { name }) : t('{name} is further than the outing allows.', { name }), [{ text: t('OK') }]);
+      notice(
+        what.kind,
+        what.kind === 'lost' ? t('{name} is not heard', { name }) : t('{name} is far', { name }),
+        what.kind === 'lost' ? t('Nothing came from {name} for over 15 minutes.', { name }) : t('{name} is further than the outing allows.', { name }),
+        true,
+      );
+    } else if (what.kind === 'ending') {
+      notice('ending', t('{outing} ends in 15 minutes', { outing }), t('The leader can give it more time. An SOS not seen yet goes on after the end.'), true);
+    } else if (what.kind === 'invite') {
+      notice('invite', t('An invite to {outing}', { outing }), t('Open Outings to say whether you are in.'), false);
     } else if (what.kind === 'ready') {
-      Vibration.vibrate(300);
+      notice('ready', outing, t('The leader asks: ready?'), false);
     } else if (what.kind === 'text') {
-      Vibration.vibrate(200);
+      notice('text', `${outing}: ${name}`, what.text ?? '', false);
     }
   };
   let holdLinks: (() => void) | null = null;
   // The radio, as the outings want it: their channels on it, for the black box; its GPS on while
   // one goes on, where it has one; and both taken off after.
   const radioForOutings = () => {
-    if (stopped || lora.state().status !== 'up') return;
+    if (stopped || lora.state().status !== 'up' || lora.changing()) return;
     const active = outings.active();
-    void setRadioGps(active.length > 0);
-    const names = active.map((o) => outingChannelOf(o.key));
-    if (!lora.dropOutingChannels(OUTING_CHANNEL, names.map((n) => n.name))) for (const { psk, name } of names) if (lora.addOutingChannel(psk, name) >= 0) break;
+    // In one change with the GPS: each change restarts the radio.
+    void setRadioGps(active.length > 0, lora.outingChannelsChange(OUTING_CHANNEL, active.map((o) => outingChannelOf(o.key))));
   };
   const stopRadioWatch = lora.onChange(radioForOutings);
   const watchOutings = () => {
@@ -156,15 +192,17 @@ export function startLiveRun(): () => void {
   const outingTick = setInterval(() => {
     const here = outings.herePlace();
     if (here && outings.active().length > 0) outings.moved(here);
+    else outings.tick();
   }, 15_000);
 
   // The phone's place followed only while it shares, or is on an outing.
   let following = false;
-  const any = () => live.any() || hiddenLive.any() || outings.active().length > 0;
+  const any = () => live.any() || hiddenLive.any() || outings.open().some((o) => o.until > Date.now() || outings.mySosOf(o.id) !== null);
   const follow = () => {
     if (stopped) return;
     if (any() && !following) {
-      following = device?.startLivePlace?.(t('You are sharing your location'), t('Tap to open Erevos.'), t('Stop sharing'), NET_EVERY) === true;
+      const sharing = live.any() || hiddenLive.any();
+      following = device?.startLivePlace?.(sharing ? t('You are sharing your location') : t('An outing sees where you are'), t('Tap to open Erevos.'), t('Stop sharing'), NET_EVERY) === true;
     } else if (!any() && following) {
       device?.stopLivePlace?.();
       following = false;
@@ -178,6 +216,15 @@ export function startLiveRun(): () => void {
       following = false;
       void live.stopAll();
       void hiddenLive.stopAll();
+      // An outing still follows where the phone is, said so: it stops only by leaving it.
+      if (any()) {
+        follow();
+        try {
+          device?.outingAlarm?.(alarmIdOf('stop'), t('The outing still sees where you are'), t('Sharing with chats stopped. To stop this too, leave the outing in Outings.'), t('Erevos: an outing'), false);
+        } catch {
+          // A build from before the notices.
+        }
+      }
       return;
     }
     if (event.error) {
@@ -236,6 +283,11 @@ export function startLiveRun(): () => void {
     holdLinks?.();
     outings.keep = null;
     outings.alarm = null;
+    try {
+      device?.outingAlarmsGone?.();
+    } catch {
+      // A build from before the notices.
+    }
     outings.setWays(null);
     outings.clear();
     subscription?.remove();

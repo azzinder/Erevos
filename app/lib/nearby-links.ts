@@ -72,6 +72,7 @@ export function startNearbyLinks(): () => void {
   nearby.readForOthers = readForOthers;
   // What the owner set to go over LoRa too, in the chats of the space open (Contact.lora).
   nearby.slowToo = (identity) => spaceChatsNow()?.e2e.loraToo(identity) ?? false;
+  nearby.heardSlowly = (identity) => void spaceChatsNow()?.e2e.wantSmall(identity).catch(() => undefined);
   // Another relay than its own: only once the owner said yes, warned that it sees this phone's address.
   nearby.askServe = async (_link, url) => {
     if (AppState.currentState !== 'active') return false;
@@ -181,6 +182,7 @@ export function startNearbyLinks(): () => void {
     stopNearby();
     nearby.readForOthers = null;
     nearby.slowToo = null;
+    nearby.heardSlowly = null;
     nearby.askServe = null;
     nearby.setOnline(false);
     forgetBridges();

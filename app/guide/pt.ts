@@ -580,13 +580,14 @@ que você configure um rádio, e só no Android.
   ficar mudo. A um rádio sem GPS, como o Heltec T114, é o celular que diz onde você está durante a saída. Nos dois
   casos ele só diz isso no canal criptografado próprio da saída, aos membros dela, nunca no aberto.
 - **Um repetidor no alto:** para um rádio reserva deixado num pico ou num terraço durante uma saída: ele repassa o que
-  ouve, para que os outros alcancem mais longe, e não diz nada de si. Ligue aqui, deixe-o lá com a bateria, e volte
-  para **Desativado** depois.
+  ouve, para que os outros alcancem mais longe, e só diz o nome dele, uma vez por semana. Ligue aqui, deixe-o lá com a
+  bateria, e volte para **Desativado** depois.
 - **O firmware do rádio:** para um Heltec T114 conectado por Bluetooth, **O firmware dele** diz a versão e oferece
-  **Atualizar o rádio** quando o servidor do Erevos tem uma mais nova, testada com o Erevos (só no Android, nunca
-  durante uma saída). O Erevos confere o pacote com a lista antes de enviá-lo, solta o rádio enquanto isso, e se
-  conecta de novo depois. Deixe o celular ao lado do rádio, os dois carregados. Se falhar, o rádio espera no
-  bootloader: tente de novo, ou envie o firmware por cabo de um computador. Os outros rádios são atualizados no app
+  **Atualizar o rádio** quando há uma mais nova, testada com o Erevos (só no Android, nunca durante uma saída). Cada uma
+  vem com uma nova versão do Erevos, que conhece o pacote dela: o Erevos o busca no servidor dele e o confere antes de
+  enviar, então nenhum servidor poderia dar outro ao rádio. Ele solta o rádio enquanto isso, e se conecta de novo
+  depois. Deixe o celular ao lado do rádio, os dois carregados. Se falhar, o rádio espera no bootloader: **Tentar de
+  novo** envia de novo daqui, ou envie o firmware por cabo de um computador. Os outros rádios são atualizados no app
   Meshtastic ou em flasher.meshtastic.org.
 
 **Por quê:** o que um rádio Meshtastic diz de si mesmo vai às claras, para qualquer um que esteja ouvindo a
@@ -641,24 +642,29 @@ LoRa](#lora)).
 3. Lá fora, mantenha o seu rádio conectado. Onde você está vai a cada três minutos por LoRa, e a cada minuto pela
    internet onde houver. A saída mostra cada membro, a que distância e para que lado, e no mapa.
 
-- **SOS:** segure **SOS** por três segundos. Ele vai com onde você está, a cada meio minuto, depois a cada dois
-  minutos, até alguém tocar em **Eu vi**; aí a sua tela diz **Seu SOS foi visto**. Ao lado está **Ligar para 112**. Os
-  celulares dos outros mostram uma notificação e vibram.
+- **SOS:** segure **SOS** por três segundos. Ele vai com onde você está, a cada meio minuto, depois a cada dois minutos,
+  até alguém tocar em **Eu vi**, mesmo depois do fim da saída, um dia no máximo; aí a sua tela diz **Seu SOS foi
+  visto**. Antes de o celular achar onde você está, ele vai sem isso, e os outros veem o último lugar que tinham de
+  você. Ao lado está **Ligar para 112**. Os celulares dos outros tocam uma notificação como um alarme e vibram,
+  bloqueados também, dizendo só que uma saída precisa deles.
 - **Textos curtos:** até 160 bytes cada (em grego, cerca de 80 letras), com rápidos: **Estou bem**, **Me esperem**,
   **Estou voltando**, **Preciso de ajuda**, **Aqui**. O **Prontos?** do líder pergunta a todos, que respondem com um
   toque.
-- **Perdido ou longe:** quem não é ouvido há três rodadas aparece **sem sinal há três rodadas**, quem está mais longe
-  do que a saída permite **mais longe que o permitido**, com uma notificação.
+- **Perdido ou longe:** quem não é ouvido há mais de 15 minutos aparece **sem sinal há mais de 15 minutos**, quem está
+  mais longe do que a saída permite **mais longe que o permitido**, com uma notificação. Quinze minutos antes do fim,
+  cada um também recebe uma notificação.
 - **Tempo no ar:** a saída diz quanto do ar desta hora o seu rádio já usou. Passada a metade, os lugares vão com menos
   frequência; perto do fim, só vão lugares e SOS, e os textos esperam o ar liberar.
 - **Perguntar ao rádio dele:** quando o celular de um membro fica mudo, **Perguntar ao rádio dele onde está** pergunta
-  ao rádio dele no canal próprio da saída. Ele responde com onde o celular lhe disse por último, ou onde o GPS dele
-  achou.
+  ao rádio dele no canal próprio da saída, depois que o celular dele disse qual rádio é o dele. Ele responde com onde o
+  celular lhe disse por último, ou onde o GPS dele achou, aceito só se for mais recente do que veio do celular.
 - **Este celular é a base:** um celular deixado onde há internet, com um rádio, leva a saída entre LoRa e internet,
   para que quem está em casa também veja. O celular de um membro com rádio também leva por LoRa o que chegou a ele por
   um celular por perto. Nada mais é levado.
-- **Para terminar:** o líder tem **Mais tempo** e **Encerrar a saída para todos**; os outros, **Sair da saída**. Onde
-  você está deixa de ir então, e quando o tempo dela acaba.
+- **Para terminar:** o líder tem **Mais tempo**, que chega por LoRa também a quem está sem internet, e **Encerrar a
+  saída para todos**; os outros, **Sair da saída**, e o líder fica sabendo. Onde você está deixa de ir então, e quando o
+  tempo dela acaba. **Parar de compartilhar** na notificação da sua localização para o que vai às conversas; a saída
+  ainda vê onde você está até você sair dela.
 
 **Por quê:** longe da internet, um celular sozinho não consegue dizer onde está o dono. Um rádio LoRa alcança
 quilômetros, e a chave própria da saída guarda o que ele diz para os membros dela.

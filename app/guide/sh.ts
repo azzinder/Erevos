@@ -565,13 +565,14 @@ postavite radio, i samo na Androidu.
   GPS-a, kao što je Heltec T114, tokom izleta umjesto toga telefon kaže gdje ste. U oba slučaja on to kaže samo na
   vlastitom šifriranom kanalu izleta, njegovim članovima, nikad na otvorenom.
 - **Repetitor na visini:** za rezervni radio ostavljen na vrhu ili krovu tokom izleta: prosljeđuje ono što čuje, da
-  ostali dosegnu dalje, i ništa ne kaže o sebi. Uključite ga ovdje, ostavite ga tamo s njegovom baterijom, i poslije
-  ga vratite na **Isključeno**.
+  ostali dosegnu dalje, i kaže samo svoje ime, jednom sedmično. Uključite ga ovdje, ostavite ga tamo s njegovom
+  baterijom, i poslije ga vratite na **Isključeno**.
 - **Firmver radija:** za Heltec T114 povezan preko Bluetootha, **Njegov firmware** kaže njegovu verziju i nudi
-  **Ažuriraj radio** kad server Erevosa ima noviju, isprobanu s Erevosom (samo na Androidu, nikad tokom izleta).
-  Erevos provjeri paket prema listi prije slanja, pusti radio dok traje, i poslije se ponovo poveže. Držite telefon
-  pored radija, oba napunjena. Ako ne uspije, radio čeka u svom bootloaderu: pokušajte ponovo, ili pošaljite firmver
-  kablom s računara. Ostali radiji se ažuriraju u aplikaciji Meshtastic ili na flasher.meshtastic.org.
+  **Ažuriraj radio** kad postoji novija, isprobana s Erevosom (samo na Androidu, nikad tokom izleta). Svaka dolazi s
+  novom verzijom Erevosa, koja zna njen paket: Erevos ga uzme sa svog servera i provjeri prije slanja, tako da nijedan
+  server ne bi mogao dati radiju drugi. Pusti radio dok traje, i poslije se ponovo poveže. Držite telefon pored radija,
+  oba napunjena. Ako ne uspije, radio čeka u svom bootloaderu: **Pokušajte ponovo** ga šalje ponovo odavde, ili
+  pošaljite firmver kablom s računara. Ostali radiji se ažuriraju u aplikaciji Meshtastic ili na flasher.meshtastic.org.
 
 **Zašto:** ono što Meshtastic radio kaže o sebi ide nešifrirano, svakome ko sluša kilometrima daleko: njegovo ime i
 lokacija mogli bi otkriti gdje ste i povezati radio s vama, pa ga Erevos drži skrivenim osim ako ne izaberete drukčije.
@@ -621,21 +622,27 @@ ili udalji. Na Androidu, najbolje s LoRa radijem za svakog (pogledajte [Preko Lo
    ima. Izlet pokazuje svakog člana, koliko daleko i u kom pravcu, i na karti.
 
 - **SOS:** držite **SOS** tri sekunde. Ide s vašom lokacijom, svakih pola minute, kasnije svake dvije minute, dok neko
-  ne dodirne **Vidio sam**; tada vaš ekran kaže **Vaš SOS je viđen**. Pored je **Pozovi 112**. Telefoni ostalih
-  pokazuju obavještenje i vibriraju.
+  ne dodirne **Vidio sam**, i nakon kraja izleta, najviše jedan dan; tada vaš ekran kaže **Vaš SOS je viđen**. Prije
+  nego što vaš telefon pronađe gdje ste, ide bez toga, a ostali vide posljednje mjesto koje su imali od vas. Pored je
+  **Pozovi 112**. Telefoni ostalih zvone obavještenjem kao alarmom i vibriraju, i zaključani, govoreći samo da ih izlet
+  treba.
 - **Kratki tekstovi:** do 160 bajtova svaki (na grčkom oko 80 slova), s brzim: **Dobro sam**, **Sačekajte me**,
   **Vraćam se**, **Trebam pomoć**, **Ovdje**. Vođino **Spremni?** pita sve, a oni odgovaraju jednim dodirom.
-- **Izgubljen ili daleko:** ko se nije čuo tri kruga piše **nije čuven tri kruga**, ko je dalje nego što izlet
-  dozvoljava **dalje nego što je dozvoljeno**, uz obavještenje.
+- **Izgubljen ili daleko:** ko se nije čuo više od 15 minuta piše **nije se čuo više od 15 minuta**, ko je dalje nego
+  što izlet dozvoljava **dalje nego što je dozvoljeno**, uz obavještenje. Petnaest minuta prije kraja, svako dobije i
+  obavještenje.
 - **Vrijeme u eteru:** izlet kaže koliko je vaš radio potrošio od etera ovog sata. Preko pola, lokacije idu rjeđe;
   pred kraj idu samo lokacije i SOS, a tekstovi čekaju da se eter oslobodi.
 - **Pitajte njihov radio:** kad telefon člana utihne, **Pitaj njihov radio gdje su** pita njegov radio na vlastitom
-  kanalu izleta. Odgovara s mjestom koje mu je telefon zadnje rekao, ili koje je našao njegov GPS.
+  kanalu izleta, nakon što je njegov telefon rekao koji je radio njegov. Odgovara s mjestom koje mu je telefon zadnje
+  rekao, ili koje je našao njegov GPS, uzetim samo ako je novije od onoga što je stiglo s telefona.
 - **Ovaj telefon je baza:** telefon ostavljen gdje ima interneta, s radijem, prenosi izlet između LoRa veze i
   interneta, da vide i oni kod kuće. Telefon člana s radijem takođe prenosi preko LoRa veze ono što mu je stiglo preko
   telefona u blizini. Ništa drugo se ne prenosi.
-- **Za kraj:** vođa ima **Više vremena** i **Završi izlet za sve**; ostali **Napusti izlet**. Vaša lokacija tada
-  prestaje ići, i kad mu istekne vrijeme.
+- **Za kraj:** vođa ima **Više vremena**, koje preko LoRe stiže i do onih bez interneta, i **Završi izlet za sve**;
+  ostali **Napusti izlet**, i vođa to sazna. Vaša lokacija tada prestaje ići, i kad mu istekne vrijeme. **Prekini
+  dijeljenje** u obavještenju o vašoj lokaciji zaustavlja ono što ide u razgovore; izlet i dalje vidi gdje ste dok ga ne
+  napustite.
 
 **Zašto:** daleko od interneta, sam telefon ne može reći gdje mu je vlasnik. LoRa radio doseže kilometre, a vlastiti
 ključ izleta čuva ono što kaže za njegove članove.

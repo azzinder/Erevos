@@ -212,6 +212,9 @@ const HOUR = 3600_000;
 
 // A packet coming in pieces: those that came, the spares that came, and, once a spare came, how
 // long the packet is and how many spares it has.
+/** A change of the radio's settings, and what to note once it went (Lora.applyChanges). */
+export type SettingsChange = { settings: Admin[]; done(): void };
+
 type Gathering = { pieces: (Uint8Array | null)[]; spares: Map<number, Uint8Array>; length: number; at: number };
 
 /** The phone's LoRa radio, and what goes over it. The app has one (`lora` in lib/radio.ts). */
@@ -243,17 +246,21 @@ export class Lora {
   private firmware: { version: string; hwModel: number } | null = null;
   private channels = new Map<number, { role: number; bytes: Uint8Array; name: string; precision: number }>();
   // Places other radios said, asked for (askPlace).
-  private readonly placeListeners = new Set<(from: number, place: { lat: number; lon: number; alt?: number; at: number }) => void>();
+  private readonly placeListeners = new Set<(from: number, channel: number, place: { lat: number; lon: number; alt?: number; at: number }) => void>();
   private readonly ids = new Map<number, Queued>();
   private resting: Timer | null = null;
   private full = false;
   // Refused a packet as the queue was full: the link is told again once there is room.
   private refused = false;
+  // Refused a message as most of the hour's air was spent: the link is told again once it is back.
+  private airWait: Timer | null = null;
   // Given new settings, after which it restarts; and how long that may take.
   private restarting = false;
   private restartTimer: Timer | null = null;
   // Linked, while it is given its settings (settleWith): not ready for messages until then.
   private settling = false;
+  // While its settings are set as it links (settleWith): only they go then.
+  private inSettle = false;
   private settle: (() => Promise<boolean>) | null = null;
   private notQuiet = false;
   private reconnect: Timer | null = null;
@@ -317,6 +324,8 @@ export class Lora {
     if (this.sending) clearTimeout(this.sending.timer);
     if (this.resting) clearTimeout(this.resting);
     if (this.restartTimer) clearTimeout(this.restartTimer);
+    if (this.airWait) clearTimeout(this.airWait);
+    this.airWait = null;
     this.sending = null;
     this.resting = null;
     this.restartTimer = null;
@@ -330,6 +339,11 @@ export class Lora {
     this.detail = '';
     this.changed();
     this.mesh.connect(this.address);
+  }
+
+  /** Its own node number, once it said it (0 before). */
+  nodeOf(): number {
+    return this.node;
   }
 
   state(): LoraState {
@@ -382,14 +396,12 @@ export class Lora {
     return this.mesh.write(toRadioTo(this.node, { id: newId(), channel: 0, portnum: POSITION_APP, payload: positionBytes(place), hopLimit: 0, wantAck: false }));
   }
 
-  /** Says no place on the public channel (0): what the radio keeps of the phone's goes nowhere there. False when nothing was to change. */
-  publicQuiet(): boolean {
+  /** Says no place on the public channel (0): what the radio keeps of the phone's goes nowhere there. Null when nothing is to change. */
+  publicQuietChange(): SettingsChange | null {
     const primary = this.channels.get(0);
-    if (!primary || primary.precision === 0) return false;
+    if (!primary || primary.precision === 0) return null;
     const bytes = channelWithoutPlace(primary.bytes);
-    if (!this.applySettings([{ channel: bytes }])) return false;
-    this.channels.set(0, { ...primary, bytes, precision: 0 });
-    return true;
+    return { settings: [{ channel: bytes }], done: () => this.channels.set(0, { ...primary, bytes, precision: 0 }) };
   }
 
   /** The index of the channel with this name, or of a free one for it; -1 when the radio has none free. */
@@ -399,28 +411,53 @@ export class Lora {
     return { index: -1, there: false };
   }
 
-  /** Puts an outing's channel on the radio (lib/outing.ts): its index, or -1. */
-  addOutingChannel(psk: Uint8Array, name: string): number {
-    const { index, there } = this.channelFor(name);
-    if (index < 0 || there) return index;
-    if (this.restarting || this.settling) return -1;
-    const bytes = outingChannel(index, psk, name);
-    if (!this.applySettings([{ channel: bytes }])) return -1;
-    // As the radio has it now, so it is not set again before it says its channels anew.
-    this.channels.set(index, { role: 2, bytes, name, precision: 32 });
-    return index;
-  }
-
-  /** Takes the outings' channels off the radio: those whose names start so. */
-  dropOutingChannels(prefix: string, keep: string[] = []): boolean {
-    if (this.restarting || this.settling) return false;
+  /**
+   * The outings' channels as they should be on the radio (lib/outing.ts): those named so and not
+   * wanted taken off, each wanted one not there put on a free place, all in one change, as each
+   * change restarts the radio. Null when nothing is to change.
+   */
+  outingChannelsChange(prefix: string, wanted: { psk: Uint8Array; name: string }[]): SettingsChange | null {
+    const there = (name: string) => [...this.channels].some(([index, c]) => index > 0 && c.role !== 0 && c.name === name);
     const gone: number[] = [];
     for (const [index, channel] of this.channels) {
-      if (index > 0 && channel.role !== 0 && channel.name.startsWith(prefix) && !keep.includes(channel.name)) gone.push(index);
+      if (index > 0 && channel.role !== 0 && channel.name.startsWith(prefix) && !wanted.some((w) => w.name === channel.name)) gone.push(index);
     }
-    if (gone.length === 0 || !this.applySettings(gone.map((index) => ({ channel: noChannel(index) })))) return false;
-    for (const index of gone) this.channels.delete(index);
+    const added: { index: number; bytes: Uint8Array; name: string }[] = [];
+    for (const { psk, name } of wanted) {
+      if (there(name) || added.some((a) => a.name === name)) continue;
+      let index = -1;
+      for (let i = 1; i < 8 && index < 0; i++) {
+        if ((gone.includes(i) || (this.channels.get(i)?.role ?? 0) === 0) && !added.some((a) => a.index === i)) index = i;
+      }
+      if (index < 0) break;
+      added.push({ index, bytes: outingChannel(index, psk, name), name });
+    }
+    const settings: Admin[] = [
+      ...gone.filter((i) => !added.some((a) => a.index === i)).map((i) => ({ channel: noChannel(i) })),
+      ...added.map((a) => ({ channel: a.bytes })),
+    ];
+    if (settings.length === 0) return null;
+    return {
+      settings,
+      done: () => {
+        // As the radio has them now, so they are not set again before it says its channels anew.
+        for (const index of gone) this.channels.delete(index);
+        for (const { index, bytes, name } of added) this.channels.set(index, { role: 2, bytes, name, precision: 32 });
+      },
+    };
+  }
+
+  /** Makes a change (publicQuietChange, outingChannelsChange) with others, at once. False when it did not go. */
+  applyChanges(settings: Admin[], ...changes: (SettingsChange | null)[]): boolean {
+    const all = [...settings, ...changes.flatMap((c) => c?.settings ?? [])];
+    if (!this.applySettings(all)) return false;
+    for (const change of changes) change?.done();
     return true;
+  }
+
+  /** Whether it is restarting with new settings, or not ready after linking: no settings go then. */
+  changing(): boolean {
+    return this.restarting || this.settling;
   }
 
   /**
@@ -438,8 +475,10 @@ export class Lora {
         this.placeListeners.delete(listener);
         resolve(place);
       };
-      const listener = (from: number, place: { lat: number; lon: number; alt?: number; at: number }) => {
-        if (from === node) done(place);
+      // Only its answer on that channel, whose key only the outing's members have: on the open one
+      // anyone could say a place in its name.
+      const listener = (from: number, on: number, place: { lat: number; lon: number; alt?: number; at: number }) => {
+        if (from === node && on === channel) done(place);
       };
       const timer = setTimeout(() => done(null), wait);
       this.placeListeners.add(listener);
@@ -456,7 +495,8 @@ export class Lora {
    * False when it is not linked.
    */
   applySettings(settings: Admin[]): boolean {
-    if (this.status !== 'up' || settings.length === 0 || this.sending) return false;
+    // Never while it restarts with others, or is not ready yet: each change restarts it.
+    if (this.status !== 'up' || settings.length === 0 || this.sending || this.restarting || (this.settling && !this.inSettle)) return false;
     for (const admin of [{ begin: true } as const, ...settings, { commit: true } as const]) {
       if (!this.mesh.write(toRadioAdmin(this.node, newId(), admin))) return false;
     }
@@ -539,7 +579,12 @@ export class Lora {
     const whole = WHOLE.exec(text);
     if (!whole) return false;
     // Most of the hour's air time spent: messages wait, so places and an SOS still go.
-    if (this.airShare() >= CHAT_AIR) return false;
+    // Refused so, the link is not lost for good: it is said again once the air is back, and the
+    // message waits meanwhile, as when the queue is full.
+    if (this.airShare() >= CHAT_AIR) {
+      this.waitForAir();
+      return false;
+    }
     const pieces = piecesOf(fromBase64(whole[1]));
     if (!pieces) return false;
     if (this.queue.length + pieces.length > MAX_WAITING) {
@@ -589,6 +634,18 @@ export class Lora {
     this.air = this.air.filter(({ at }) => now - at < HOUR);
     const spent = this.air.reduce((sum, { s }) => sum + s, 0);
     return spent / (dutyOf(this.region) * 3600);
+  }
+
+  // Says the link again once the air time spent is back under the share for messages.
+  private waitForAir() {
+    if (this.airWait) return;
+    const at = this.airBackAt(CHAT_AIR);
+    this.airWait = setTimeout(() => {
+      this.airWait = null;
+      if (this.airShare() >= CHAT_AIR) this.waitForAir();
+      else this.linkUp();
+    }, Math.max(1000, at - Date.now() + 1000));
+    (this.airWait as unknown as { unref?: () => void }).unref?.();
   }
 
   /** When the air time spent now is back under `share` of the hour's, as what was sent leaves the hour (ms). */
@@ -703,9 +760,11 @@ export class Lora {
       // Its settings first: if it restarts with them, it is ready once linked again (#113).
       this.settling = true;
       this.changed();
+      this.inSettle = true;
       settle()
         .catch(() => false)
         .then((restarts) => {
+          this.inSettle = false;
           if (this.status !== 'up' || !this.settling || (restarts && this.restarting)) return;
           this.ready();
         });
@@ -724,7 +783,7 @@ export class Lora {
         else this.pieceIn(said.from, said.payload, now);
       } else if (said.portnum === POSITION_APP && said.from !== this.node) {
         const place = readPosition(said.payload);
-        if (place) this.placeListeners.forEach((listener) => listener(said.from, place));
+        if (place) this.placeListeners.forEach((listener) => listener(said.from, said.channel, place));
       }
     }
   }
@@ -921,18 +980,20 @@ const MAX_QUIET_TRIES = 2;
  * back, unless it shares; sharing, with its settings from before put back, once. Called each
  * time it links.
  */
-export async function keepRadio(lora: Lora, store: RadioStore, gps = false): Promise<boolean> {
+export async function keepRadio(lora: Lora, store: RadioStore, gps = false, extra: SettingsChange | null = null): Promise<boolean> {
   const radio = await store.get();
   const own = lora.ownSettings();
   if (!radio || !own || radio.address !== lora.state().address) return false;
+  // What else is to change (an outing's channels) goes with it: each change restarts the radio.
+  const alone = () => !!extra && lora.applyChanges([], extra);
   if (radio.shares) {
     quietTries.delete(lora);
     lora.setNotQuiet(false);
-    if (radio.kept && putBack(lora, radio.kept)) {
+    if (radio.kept && lora.applyChanges(restored(fromBase64(radio.kept.device), fromBase64(radio.kept.position)), extra)) {
       await store.set({ ...radio, kept: undefined });
       return true;
     }
-    return false;
+    return alone();
   }
   // Quiet: as a repeater up high when set so, with its GPS on only while an outing wants it.
   const quiet = quieted(own.device, own.position, { repeater: radio.repeater === true, gps });
@@ -940,14 +1001,15 @@ export async function keepRadio(lora: Lora, store: RadioStore, gps = false): Pro
     quietTries.delete(lora);
     lora.setNotQuiet(false);
     // And no place said on the public channel, whatever it was told.
-    return lora.publicQuiet();
+    const publicQuiet = lora.publicQuietChange();
+    return (!!publicQuiet || !!extra) && lora.applyChanges([], publicQuiet, extra);
   }
   const tries = (quietTries.get(lora) ?? 0) + 1;
   quietTries.set(lora, tries);
   if (tries > MAX_QUIET_TRIES) {
     lora.setNotQuiet(true);
-    return false;
+    return alone();
   }
   if (!radio.kept) await store.set({ ...radio, kept: { device: toBase64(own.device), position: toBase64(own.position) } });
-  return lora.applySettings(quiet);
+  return lora.applyChanges(quiet, extra);
 }

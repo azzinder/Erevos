@@ -315,6 +315,8 @@ export class Nearby {
   cameSmall: ((identity: string, tags: string[]) => Promise<boolean>) | null = null;
   /** Whether the owner set what goes to a contact to go over LoRa too (Contact.lora), while a space is open. */
   slowToo: ((identity: string) => boolean) | null = null;
+  /** A contact heard over LoRa: the chat gets its key of small packets, if none, as what goes back over it then is small (lib/e2e.ts wantSmall). */
+  heardSlowly: ((identity: string) => void) | null = null;
   private readonly gathering = new Map<string, { pieces: (string | null)[]; at: number }>();
   private held: { packet: Uint8Array; digest: string; at: number }[] = [];
   private readonly seen: string[] = [];
@@ -447,8 +449,10 @@ export class Nearby {
   /** A contact's packet came on this link: what goes to them goes there from now on. */
   heardOn(identity: string, link: string, now = Date.now()): void {
     // Heard over LoRa, what goes to them goes over it too a while; heard nearby, no longer.
-    if (isSlow(link)) this.heardFar.set(identity, now);
-    else this.heardFar.delete(identity);
+    if (isSlow(link)) {
+      this.heardFar.set(identity, now);
+      this.heardSlowly?.(identity);
+    } else this.heardFar.delete(identity);
     if (this.heard.get(identity) === link) return;
     this.heard.set(identity, link);
     this.changed();
@@ -571,7 +575,8 @@ export class Nearby {
       try {
         const went = (await relay()) === 'nostr' ? 'nostr' : 'relay';
         // Heard over LoRa lately, or set so: it goes over LoRa too, as they may not reach the server (#113 B).
-        if (slow && this.hasSlow() && this.alsoSlow(identity) && this.toLinks(identity, packets, true) !== null && went === 'relay') return 'relay-lora';
+        // Kept as gone over LoRa too whichever server took it, its own or Nostr's: it went over LoRa.
+        if (slow && this.hasSlow() && this.alsoSlow(identity) && this.toLinks(identity, packets, true) !== null) return 'relay-lora';
         return went;
       } catch (error) {
         failed = error;

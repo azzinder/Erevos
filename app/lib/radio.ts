@@ -22,7 +22,7 @@ import {
   stopRadio,
 } from '../modules/erevos-radio';
 import { fromBase64, toBase64 } from './crypto';
-import { keepRadio, Lora, putBack, type RadioStore, type SavedRadio } from './lora';
+import { keepRadio, Lora, putBack, type RadioStore, type SavedRadio, type SettingsChange } from './lora';
 import { loraSentFrom } from './lora-sent';
 import { SLOW_PREFIX } from './nearby';
 import { secureDelete, secureGet, secureSet } from './secure';
@@ -152,11 +152,18 @@ lora.settleWith(async () => {
 // Whether the radio's GPS is wanted now: during an outing (lib/outing-run in lib/live-run.ts).
 let gpsWanted = false;
 
-/** Turns the radio's GPS on while an outing goes on, and off after, where it has one. */
-export async function setRadioGps(on: boolean): Promise<void> {
-  if (gpsWanted === on) return;
+/**
+ * Turns the radio's GPS on while an outing goes on, and off after, where it has one; with the
+ * outings' channels (`extra`), all in one change, as each restarts the radio.
+ */
+export async function setRadioGps(on: boolean, extra: SettingsChange | null = null): Promise<void> {
+  if (lora.state().status !== 'up' || lora.changing()) return;
+  if (gpsWanted === on) {
+    if (extra) lora.applyChanges([], extra);
+    return;
+  }
   gpsWanted = on;
-  if (lora.state().status === 'up') await keepRadio(lora, store, gpsWanted).catch(() => false);
+  await keepRadio(lora, store, gpsWanted, extra).catch(() => false);
 }
 
 /** Makes the radio a repeater left up high, saying nothing of itself, or a quiet one again. */

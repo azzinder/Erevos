@@ -104,6 +104,7 @@ export function panicFolderChanged(folder: string): void {
 export async function wipeNow(backupsIn = ''): Promise<void> {
   // Where the phone is is no longer followed, and its notice goes.
   device?.stopLivePlace?.();
+  device?.outingAlarmsGone?.();
   collectionNative?.panic();
   dropCollectionMemory();
   stopCollectionServers();
