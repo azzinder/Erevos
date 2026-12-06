@@ -543,7 +543,7 @@ postavite radio, i samo na Androidu.
   poruke, pa traži manje dijelova, ili uopšte stane; kratak ide kakav jeste.
 - **Svakom radiju u dometu:** svaku poruku čuje svaki radio u okolini, a Meshtastic radiji je prosljeđuju dalje, kao
   što to Meshtastic radi. Svaki Erevos je isproba; otvara je samo radio vašeg kontakta. Preko LoRa veze ništa se ne
-  prenosi za druge.
+  prenosi za druge, osim na izletu, pogledajte [Izleti](#outing).
 - **Njegovo ime i lokacija:** Meshtastic radiji povremeno javljaju svoje ime svakom radiju u dometu, a i gdje se
   nalaze ako imaju GPS ili fiksnu poziciju, nešifrirano. Erevos to sprječava kod vašeg (**Skriveno**): postavlja mu
   ulogu Client hidden, isključuje GPS i uklanja fiksnu poziciju. I dalje odgovara radiju koji pita za njegovo ime, pa
@@ -561,8 +561,17 @@ postavite radio, i samo na Androidu.
   ploče; ostali se povezuju preko Bluetootha. Kablom ništa o vezi ne ide kroz zrak. Kad
   priključite radio, Android nudi da otvori Erevos, na njegovom LoRa ekranu; može to ponuditi i za druge ploče istih
   proizvođača, gdje je dovoljno **Otkaži**.
-- **Firmver radija** se ne ažurira u Erevosu: koristite aplikaciju Mesh+ (na F-Droidu) ili aplikaciju Meshtastic, pa
-  ponovo povežite radio s Erevosom.
+- **Njegov GPS:** isključen, a uključen samo tokom izleta, da radio zna gdje ste ako vaš telefon utihne. Radiju bez
+  GPS-a, kao što je Heltec T114, tokom izleta umjesto toga telefon kaže gdje ste. U oba slučaja on to kaže samo na
+  vlastitom šifriranom kanalu izleta, njegovim članovima, nikad na otvorenom.
+- **Repetitor na visini:** za rezervni radio ostavljen na vrhu ili krovu tokom izleta: prosljeđuje ono što čuje, da
+  ostali dosegnu dalje, i ništa ne kaže o sebi. Uključite ga ovdje, ostavite ga tamo s njegovom baterijom, i poslije
+  ga vratite na **Isključeno**.
+- **Firmver radija:** za Heltec T114 povezan preko Bluetootha, **Njegov firmware** kaže njegovu verziju i nudi
+  **Ažuriraj radio** kad server Erevosa ima noviju, isprobanu s Erevosom (samo na Androidu, nikad tokom izleta).
+  Erevos provjeri paket prema listi prije slanja, pusti radio dok traje, i poslije se ponovo poveže. Držite telefon
+  pored radija, oba napunjena. Ako ne uspije, radio čeka u svom bootloaderu: pokušajte ponovo, ili pošaljite firmver
+  kablom s računara. Ostali radiji se ažuriraju u aplikaciji Meshtastic ili na flasher.meshtastic.org.
 
 **Zašto:** ono što Meshtastic radio kaže o sebi ide nešifrirano, svakome ko sluša kilometrima daleko: njegovo ime i
 lokacija mogli bi otkriti gdje ste i povezati radio s vama, pa ga Erevos drži skrivenim osim ako ne izaberete drukčije.
@@ -572,6 +581,85 @@ ništa drugo ne može prenijeti, nikad za ono što bi drugi telefoni htjeli da p
 > LoRa radio se čuje kilometrima daleko, a njegov signal može se pratiti do mjesta gdje se nalazi, skriven ili ne. Ono
 > što Erevos šalje ostaje šifrirano s kraja na kraj, ali svako s radiom može saznati da vaš radio šalje, kada i koliko.
 > S postavkom **Javlja se svima u dometu**, svako s radiom može pročitati i njegovo ime i lokaciju.
+
+## Gdje ste, uživo {#live}
+
+U razgovoru s kontaktom, **+** → **Lokacija** ispod mjesta nudi **Ili je dijelite uživo**: na 15 minuta, sat, 8 sati,
+ili **Dok ne zaustavim**. Erevos tada svake minute šalje kuda idete, šifrirano s kraja na kraj, kako idu poruke
+razgovora: preko servera, Nostra ili telefona u blizini. Dok je vaš LoRa radio povezan i kontakt se nedavno čuo preko
+LoRa veze, ide i preko LoRa veze, svakih pet minuta, u vlastitom malom paketu. Na Androidu.
+
+- **Dok traje:** vidi se obavještenje, s **Zaustavi**. Uz **Dok ne zaustavim**, Erevos jednom dnevno pita da li
+  nastaviti.
+- **U razgovoru:** kartica ispod zakačenih poruka kaže gdje je drugi: koliko daleko i u kom pravcu, koliko više ili
+  niže, prije koliko, kojim putem je stiglo, i koliko baterije ima njegov radio. **Prikaži na karti** to pokazuje na
+  karti sačuvanoj na telefonu (pogledajte [Karte bez interneta](#maps)); bez karte za to mjesto, samo mjesta, sa
+  sjeverom gore.
+- **Ko vidi gdje sam:** u **Postavke** → **Privatnost i sigurnost** kaže s kim dijelite i do kada, i ima **Zaustavi
+  sve**. Gumb za paniku tiho zaustavlja svako dijeljenje.
+- **Skriveni razgovori** takođe dijele uživo, samo kroz svoje razgovore dok su otvoreni, nikad preko LoRa veze; svako
+  dijeljenje prestaje, uz poruku kontaktu, kad se zatvore.
+
+**Zašto:** mjesto poslano jednom zastari za minut hoda. Ono uživo ide samo onome koga izaberete, samo onoliko koliko
+kažete, šifrirano s kraja na kraj, a dnevno pitanje sprječava da zaboravljeno dijeljenje traje zauvijek.
+
+> S kim dijelite vidi kuda idete, svake minute, dok ne prestane. Preko LoRa veze svako s radijem može znati da vaš
+> emituje, ali ne šta ni za koga.
+
+## Izleti {#outing}
+
+Za šetnju, uspon ili vožnju čamcem gdje nema interneta: svako vidi gdje su ostali, preko LoRa radija i telefona u
+blizini, šifrirano s kraja na kraj vlastitim ključem izleta. SOS, kratki tekstovi, i obavještenje kad se neko izgubi
+ili udalji. Na Androidu, najbolje s LoRa radijem za svakog (pogledajte [Preko LoRa radija](#lora)).
+
+1. Prije polaska, dok ima interneta, otvorite **Postavke** → **Server i mreže** → **Izleti** → **Novi izlet**: njegovo
+   ime, koliko traje, ko ide (samo vaši kontakti), karte koje koristi (pogledajte [Karte bez interneta](#maps)) i koja
+   udaljenost je prevelika.
+2. Svako odmah dobije poziv, s ključem izleta, i dodirne **Idem**. Kome nedostaje neka od njegovih karata, kaže mu se
+   da je preuzme.
+3. Napolju držite radio povezan. Gdje ste ide svake tri minute preko LoRa veze, i svake minute preko interneta gdje ga
+   ima. Izlet pokazuje svakog člana, koliko daleko i u kom pravcu, i na karti.
+
+- **SOS:** držite **SOS** tri sekunde. Ide s vašom lokacijom, svakih pola minute, kasnije svake dvije minute, dok neko
+  ne dodirne **Vidio sam**; tada vaš ekran kaže **Vaš SOS je viđen**. Pored je **Pozovi 112**. Telefoni ostalih
+  pokazuju obavještenje i vibriraju.
+- **Kratki tekstovi:** do 160 bajtova svaki (na grčkom oko 80 slova), s brzim: **Dobro sam**, **Sačekajte me**,
+  **Vraćam se**, **Trebam pomoć**, **Ovdje**. Vođino **Spremni?** pita sve, a oni odgovaraju jednim dodirom.
+- **Izgubljen ili daleko:** ko se nije čuo tri kruga piše **nije čuven tri kruga**, ko je dalje nego što izlet
+  dozvoljava **dalje nego što je dozvoljeno**, uz obavještenje.
+- **Vrijeme u eteru:** izlet kaže koliko je vaš radio potrošio od etera ovog sata. Preko pola, lokacije idu rjeđe;
+  pred kraj idu samo lokacije i SOS, a tekstovi čekaju da se eter oslobodi.
+- **Pitajte njihov radio:** kad telefon člana utihne, **Pitaj njihov radio gdje su** pita njegov radio na vlastitom
+  kanalu izleta. Odgovara s mjestom koje mu je telefon zadnje rekao, ili koje je našao njegov GPS.
+- **Ovaj telefon je baza:** telefon ostavljen gdje ima interneta, s radijem, prenosi izlet između LoRa veze i
+  interneta, da vide i oni kod kuće. Telefon člana s radijem takođe prenosi preko LoRa veze ono što mu je stiglo preko
+  telefona u blizini. Ništa drugo se ne prenosi.
+- **Za kraj:** vođa ima **Više vremena** i **Završi izlet za sve**; ostali **Napusti izlet**. Vaša lokacija tada
+  prestaje ići, i kad mu istekne vrijeme.
+
+**Zašto:** daleko od interneta, sam telefon ne može reći gdje mu je vlasnik. LoRa radio doseže kilometre, a vlastiti
+ključ izleta čuva ono što kaže za njegove članove.
+
+> Svako s radijem može znati da radiji emituju, kada, koliko i otprilike odakle, ali ne ko ni šta. Telefon ostavljen
+> kao baza vidi sve s izleta, kao član.
+
+## Karte bez interneta {#maps}
+
+Karta sačuvana na telefonu pokazuje gdje su vaši kontakti kad nema interneta: u lokaciji uživo i na izletu.
+**Postavke** → **Server i mreže** → **Karte bez interneta**, u aplikaciji na telefonu.
+
+- **Za preuzimanje:** karte koje nudi server Erevosa, napravljene od OpenStreetMapa, sa izohipsama. **Preuzmi** donosi
+  jednu u dijelovima; ako stane, **Preuzmi ponovo** nastavlja odakle je stalo. Ono što stigne provjeri se prema listi,
+  i briše ako nije karta koju lista navodi.
+- **Na mobilnim podacima** Erevos prvo pita, s veličinom karte: **Preuzmi sada** ili **Sačekaj Wi-Fi**.
+- **Preko Tora:** lista i karte stižu preko Tora, pa server ne vidi vašu internet adresu (pogledajte [Preko
+  Tora](#tor)).
+- **Na telefonu:** sačuvane karte i prostor koji zauzimaju; svaka se može obrisati, i kasnije ponovo preuzeti.
+- **Na karti:** povucite je da je pomjerite, **+** i **−** da priđete bliže ili odete dalje. Na njoj se vidi zahvala
+  saradnicima OpenStreetMapa.
+
+**Zašto:** karta učitana s interneta kaže svom serveru kuda gledate. Karta na telefonu radi bez ikakvog interneta, a
+karte su iste za sve, pa preuzimanje jedne kaže samo da ju je ovaj telefon preuzeo.
 
 ## Razgovor preko servera {#relay}
 

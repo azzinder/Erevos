@@ -35,6 +35,7 @@ import { iconNumberOn, onIconNumberChange } from '../lib/icon-number';
 import { startIntegrityAlarm } from '../lib/integrity';
 import { startNearbyLinks } from '../lib/nearby-links';
 import { startSmsWay } from '../lib/sms-way';
+import { startLiveRun } from '../lib/live-run';
 import { dropLink, hrefLink, keepLink, linkHref, linkMove, linkParts, lockingKeepsLink, onLinkHeld, ONLY_SCREENS, onlyPartOf, peekLink, RELOCK_MS, screenLink, screenParams, setupKeepsLink, takeLink, type OnlyPart } from '../lib/open-link';
 import { phoneOpensLocked } from '../lib/phone-open';
 import { forgetHistory } from '../lib/phone-log';
@@ -1196,7 +1197,7 @@ function Receiver({ space }: { space: number }) {
       const relays = !erevos ? [] : relayStopped() ? [watchStoppedPlaces()] : [startReceiver(), startPlaceReceiver(), startPublicDoors(), startShellWatch()];
       return [
         ...relays,
-        ...(erevos ? [startNearbyLinks(), startSmsWay(), startLinkedAccounts(), startChunkChannel(), watchPlaceNetworks()] : []),
+        ...(erevos ? [startNearbyLinks(), startSmsWay(), startLiveRun(), startLinkedAccounts(), startChunkChannel(), watchPlaceNetworks()] : []),
         ...(moduleOn('sms') ? [startSmsLater(), startSmsNotices()] : []),
         ...(moduleOn('phone') ? [watchKnownNames()] : []),
         // Receiving and ringing in the background, for what brings messages and calls; the phone's

@@ -102,6 +102,8 @@ export function panicFolderChanged(folder: string): void {
  * computer or Sailfish OS, `backupsIn` is the automatic backups' folder when they go too.
  */
 export async function wipeNow(backupsIn = ''): Promise<void> {
+  // Where the phone is is no longer followed, and its notice goes.
+  device?.stopLivePlace?.();
   collectionNative?.panic();
   dropCollectionMemory();
   stopCollectionServers();

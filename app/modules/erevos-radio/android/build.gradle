@@ -16,3 +16,8 @@ android {
     versionName "0.0.1"
   }
 }
+
+dependencies {
+  // A T114 radio's firmware over Bluetooth (RadioDfu.kt): Nordic's DFU library, Apache-2.0.
+  implementation 'no.nordicsemi.android:dfu:2.11.0'
+}

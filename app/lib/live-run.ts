@@ -1,0 +1,250 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+import { Vibration } from 'react-native';
+
+import { currentSpace } from '../lock/keys';
+import { device } from '../modules/erevos-device';
+import { decryptText, encryptText } from './crypto';
+import { ask } from './alert';
+import { t } from './i18n';
+import { hiddenLive, live, NET_EVERY, type Mine } from './live-place';
+import { nearby } from './nearby';
+import { holdNearbyLinks } from './nearby-links';
+import { OUTING_CHANNEL, outingChannelOf, outings, type Outing } from './outing';
+import { lora, setRadioGps } from './radio';
+import { cameOver, tellContact } from './receiver';
+import { secureDelete, secureGet, secureSet } from './secure';
+import type { Small } from './small-packet';
+import { SmallWay } from './small-way';
+import { spaceChatsNow } from './space-chats';
+
+// Live location and the small packets of the space open (lib/live-place.ts, lib/small-way.ts), from
+// when it opens until it closes (app/_layout.tsx): what this phone shares, kept encrypted with the
+// space's key so it goes on after Erevos restarts; the phone's place followed while it shares
+// (LivePlace.kt); and what comes in small packets, handed on.
+
+/** How long a place that came over LoRa shows, with nothing newer (ms): a share's end is not said there. */
+const LORA_SHOWS = 30 * 60_000;
+
+/** The app's small packets. */
+export const smallWay = new SmallWay(lora, () => spaceChatsNow()?.e2e ?? null, heardSmall);
+
+function heardSmall(identity: string, small: Small, _node: number, snr: number | undefined): void {
+  if (small.kind === 'place') {
+    live.heard(identity, { lat: small.lat, lon: small.lon, ...(small.acc !== undefined ? { acc: small.acc } : {}), ...(small.alt !== undefined ? { alt: small.alt } : {}), at: small.at, until: small.at + LORA_SHOWS }, 'lora', Date.now(), {
+      ...(snr !== undefined ? { snr } : {}),
+      ...(small.battery !== undefined ? { battery: small.battery } : {}),
+    });
+    // Heard over LoRa: what goes to them goes over it too a while (lib/nearby.ts).
+    const link = lora.link();
+    if (link) nearby.heardOn(identity, link);
+  } else if (small.kind === 'came') {
+    void cameOver(identity, [small.tag]).catch(() => undefined);
+  }
+}
+
+/**
+ * Says over LoRa, in small packets, that messages of a contact's came, when theirs came over LoRa
+ * lately and the chat has a key of small packets: about 0.6 s on the air each, where a whole
+ * message would take 6.6 s. Says whether all went so.
+ */
+export async function cameByLora(identity: string, tags: string[]): Promise<boolean> {
+  const e2e = spaceChatsNow()?.e2e;
+  if (!e2e || tags.length === 0 || !nearby.hasSlow() || !nearby.alsoSlow(identity) || !e2e.smallReady(identity)) return false;
+  let all = true;
+  for (const tag of tags) if (!(await smallWay.toContact(identity, { kind: 'came', tag }))) all = false;
+  return all;
+}
+
+const keyOf = (space: number) => `erevos.live.${space}`;
+const outingsKeyOf = (space: number) => `erevos.outings.${space}`;
+
+/** Runs live location and small packets while a space is open. Returns how to stop. */
+export function startLiveRun(): () => void {
+  let stopped = false;
+  const { space, key } = currentSpace();
+  smallWay.start();
+  nearby.cameSmall = cameByLora;
+  live.setWays({
+    tell: (identity, extra) => tellContact(identity, extra),
+    small: (identity, small) => smallWay.toContact(identity, small),
+    loraUp: () => !!lora.link(),
+    slowFor: (identity) => nearby.alsoSlow(identity),
+    wantSmall: async (identity) => {
+      await spaceChatsNow()?.e2e.wantSmall(identity);
+    },
+  });
+  live.keep = (mine) => {
+    if (stopped) return;
+    if (Object.keys(mine).length === 0) void secureDelete(keyOf(space)).catch(() => undefined);
+    else void secureSet(keyOf(space), encryptText(key, JSON.stringify(mine))).catch(() => undefined);
+  };
+  void secureGet(keyOf(space))
+    .then((saved) => {
+      if (stopped || !saved) return;
+      live.load(JSON.parse(decryptText(key, saved)) as Record<string, Mine>);
+    })
+    .catch(() => undefined);
+
+  // Outings (lib/outing.ts): kept encrypted too; their small packets opened with their keys; the
+  // links to phones nearby kept up while one goes on; and what goes wrong said at once.
+  outings.setWays({
+    tell: (identity, extra) => tellContact(identity, extra),
+    sendSealed: (bytes, level) => smallWay.sendSealed(bytes, level),
+    takeIn: (bytes, node) => smallWay.came(node, bytes),
+    isContact: (identity) => !!spaceChatsNow()?.e2e.contacts().some((c) => c.identity === identity),
+    air: () => lora.airShare(),
+    radioUp: () => lora.state().status === 'up',
+    tellRadio: (place) => void lora.tellOwnPlace(place),
+    askRadio: async (node, outing) => {
+      const { index, there } = lora.channelFor(outingChannelOf(outing.key).name);
+      return there ? lora.askPlace(node, index) : null;
+    },
+  });
+  outings.keep = (all) => {
+    if (stopped) return;
+    if (all.length === 0) void secureDelete(outingsKeyOf(space)).catch(() => undefined);
+    else void secureSet(outingsKeyOf(space), encryptText(key, JSON.stringify(all))).catch(() => undefined);
+  };
+  void secureGet(outingsKeyOf(space))
+    .then((saved) => {
+      if (stopped || !saved) return;
+      outings.load(JSON.parse(decryptText(key, saved)) as Outing[]);
+    })
+    .catch(() => undefined);
+  const stopKeys = smallWay.addKeys({ keys: () => outings.keys(), heard: (opened, node, snr, bytes) => outings.heardSmall(opened, bytes, node, snr) });
+  outings.alarm = (what) => {
+    if (stopped) return;
+    const name = what.name;
+    if (what.kind === 'sos') {
+      Vibration.vibrate([0, 800, 300, 800, 300, 800], false);
+      ask(t('SOS from {name}', { name }), t('{name} asks for help in {outing}. See where on the outing\'s map.', { name, outing: what.outing.name }), [{ text: t('OK') }]);
+    } else if (what.kind === 'lost' || what.kind === 'far') {
+      Vibration.vibrate([0, 400, 200, 400], false);
+      ask(what.kind === 'lost' ? t('{name} is not heard', { name }) : t('{name} is far', { name }), what.kind === 'lost' ? t('Nothing came from {name} for three rounds.', { name }) : t('{name} is further than the outing allows.', { name }), [{ text: t('OK') }]);
+    } else if (what.kind === 'ready') {
+      Vibration.vibrate(300);
+    } else if (what.kind === 'text') {
+      Vibration.vibrate(200);
+    }
+  };
+  let holdLinks: (() => void) | null = null;
+  // The radio, as the outings want it: their channels on it, for the black box; its GPS on while
+  // one goes on, where it has one; and both taken off after.
+  const radioForOutings = () => {
+    if (stopped || lora.state().status !== 'up') return;
+    const active = outings.active();
+    void setRadioGps(active.length > 0);
+    const names = active.map((o) => outingChannelOf(o.key));
+    if (!lora.dropOutingChannels(OUTING_CHANNEL, names.map((n) => n.name))) for (const { psk, name } of names) if (lora.addOutingChannel(psk, name) >= 0) break;
+  };
+  const stopRadioWatch = lora.onChange(radioForOutings);
+  const watchOutings = () => {
+    if (stopped) return;
+    radioForOutings();
+    const on = outings.active().length > 0;
+    if (on && !holdLinks) holdLinks = holdNearbyLinks();
+    else if (!on && holdLinks) {
+      holdLinks();
+      holdLinks = null;
+    }
+  };
+  const stopOutings = outings.onChange(watchOutings);
+  // A cry for help goes again every half a minute, whether the phone moved or not.
+  const outingTick = setInterval(() => {
+    const here = outings.herePlace();
+    if (here && outings.active().length > 0) outings.moved(here);
+  }, 15_000);
+
+  // The phone's place followed only while it shares, or is on an outing.
+  let following = false;
+  const any = () => live.any() || hiddenLive.any() || outings.active().length > 0;
+  const follow = () => {
+    if (stopped) return;
+    if (any() && !following) {
+      following = device?.startLivePlace?.(t('You are sharing your location'), t('Tap to open Erevos.'), t('Stop sharing'), NET_EVERY) === true;
+    } else if (!any() && following) {
+      device?.stopLivePlace?.();
+      following = false;
+    }
+  };
+  const stopChanges = live.onChange(follow);
+  const stopHidden = hiddenLive.onChange(follow);
+  const stopOutingsFollow = outings.onChange(follow);
+  const subscription = device?.addListener?.('onLivePlace', (event) => {
+    if (event.stopped) {
+      following = false;
+      void live.stopAll();
+      void hiddenLive.stopAll();
+      return;
+    }
+    if (event.error) {
+      following = false;
+      return;
+    }
+    if (typeof event.lat !== 'number' || typeof event.lon !== 'number') return;
+    const place = {
+      lat: event.lat,
+      lon: event.lon,
+      ...(typeof event.acc === 'number' && event.acc >= 0 ? { acc: Math.round(event.acc) } : {}),
+      ...(typeof event.alt === 'number' && event.alt > -99999 ? { alt: Math.round(event.alt) } : {}),
+      at: typeof event.at === 'number' && event.at > 0 ? event.at : Date.now(),
+    };
+    void live.moved(place);
+    void hiddenLive.moved(place);
+    outings.moved(place);
+  });
+  follow();
+  // A share with no end asks each day whether it goes on: unanswered, it goes on, and asks again.
+  const asked = new Set<string>();
+  const askDue = () => {
+    for (const identity of live.dueToAsk()) {
+      if (asked.has(identity)) continue;
+      asked.add(identity);
+      const name = spaceChatsNow()?.e2e.contacts().find((c) => c.identity === identity)?.name || identity.slice(0, 8);
+      ask(t('Still sharing your location?'), t('{name} has seen where you are for a day now. Go on sharing?', { name }), [
+        {
+          text: t('Stop sharing'),
+          style: 'destructive',
+          onPress: () => {
+            asked.delete(identity);
+            void live.stop(identity);
+          },
+        },
+        {
+          text: t('Go on'),
+          onPress: () => {
+            asked.delete(identity);
+            live.confirm(identity);
+          },
+        },
+      ]);
+    }
+  };
+  const asking = setInterval(askDue, 10 * 60_000);
+  return () => {
+    stopped = true;
+    stopChanges();
+    stopHidden();
+    stopOutingsFollow();
+    stopOutings();
+    clearInterval(outingTick);
+    stopRadioWatch();
+    stopKeys();
+    holdLinks?.();
+    outings.keep = null;
+    outings.alarm = null;
+    outings.setWays(null);
+    outings.clear();
+    subscription?.remove();
+    clearInterval(asking);
+    if (following) device?.stopLivePlace?.();
+    live.keep = null;
+    live.setWays(null);
+    live.clear();
+    if (nearby.cameSmall === cameByLora) nearby.cameSmall = null;
+    smallWay.stop();
+  };
+}

@@ -1,0 +1,76 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+import { useEffect, useState } from 'react';
+
+import { whereLine } from '../components/live-card';
+import { OfflineMap, type MapPoint } from '../components/offline-map';
+import { Button, Card, Page, Row, Text } from '../components/ui';
+import { locale, t } from '../lib/i18n';
+import { hiddenLive, live } from '../lib/live-place';
+import { spaceChatsNow } from '../lib/space-chats';
+import { useColors } from '../theme/context';
+
+// Who sees where I am (Settings → Privacy and security; lib/live-place.ts): every contact this
+// phone shares its place with, until when, each with Stop, and Stop all; and where those who share
+// theirs are, on the map kept on the phone. The hidden chats' shares show only in their chats.
+
+const until = (at: number) => new Date(at).toLocaleString(locale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+
+export default function LiveScreen() {
+  const colors = useColors();
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const stop = live.onChange(() => setNow(Date.now()));
+    const tick = setInterval(() => setNow(Date.now()), 30_000);
+    return () => {
+      stop();
+      clearInterval(tick);
+    };
+  }, []);
+  const contacts = spaceChatsNow()?.e2e.contacts() ?? [];
+  const nameOf = (identity: string) => contacts.find((c) => c.identity === identity)?.name || identity.slice(0, 8);
+  const mine = live.sharing();
+  const theirs = live.everyone(now);
+  const here = live.herePlace();
+  const points: MapPoint[] = theirs.map(([identity, place]) => ({ lat: place.lat, lon: place.lon, color: colors.primary, label: nameOf(identity).slice(0, 1).toUpperCase() }));
+  if (here) points.push({ lat: here.lat, lon: here.lon, color: colors.success, label: t('Me').slice(0, 2) });
+  return (
+    <Page>
+      <Text variant="title">{t('Who sees where I am')}</Text>
+      <Card>
+        {mine.length === 0 ? <Text tone="muted">{t('You share where you are with no one.')}</Text> : null}
+        {mine.map(([identity, share]) => (
+          <Row key={identity}>
+            <Text style={{ flex: 1 }}>
+              {nameOf(identity)} · {share.until === 0 ? t('until you stop') : t('until {time}', { time: until(share.until) })}
+            </Text>
+            <Button compact kind="secondary" title={t('Stop')} onPress={() => void live.stop(identity)} />
+          </Row>
+        ))}
+        {mine.length > 0 || hiddenLive.any() ? (
+          <Button
+            kind="danger"
+            title={t('Stop all')}
+            onPress={() => {
+              void live.stopAll();
+              void hiddenLive.stopAll();
+            }}
+          />
+        ) : null}
+      </Card>
+      {theirs.length > 0 ? (
+        <Card>
+          <Text variant="bodyStrong">{t('Who shares where they are with you')}</Text>
+          {theirs.map(([identity, place]) => (
+            <Text key={identity}>
+              {nameOf(identity)}: {whereLine(place, here, now)}
+            </Text>
+          ))}
+          <OfflineMap points={points} />
+        </Card>
+      ) : null}
+    </Page>
+  );
+}

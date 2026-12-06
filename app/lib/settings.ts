@@ -174,6 +174,8 @@ export const SETTINGS: SettingsGroup[] = [
       { id: 'hidden', title: mark('Hidden chats'), detail: mark('Chats that open only with their own PIN'), href: '/security?part=hidden', when: uses('erevos') },
       { id: 'last-seen', title: mark('Last seen'), detail: mark('Who sees when you last had Erevos open: off in a new space, until you turn it on'), href: '/security?part=lastseen', when: uses('erevos') },
       { id: 'forget-me', title: mark('Delete me from everywhere'), detail: mark('Delete what the servers keep for this space, and stop it'), href: '/forget-me', when: uses('erevos', 'nostr', 'matrix', 'xmpp') },
+      // Live location (lib/live-place.ts): with whom this phone shares where it is, each with Stop.
+      { id: 'live', title: mark('Who sees where I am'), detail: mark('Your live location: with whom, until when, and Stop all'), href: '/live', when: phoneUses('erevos') },
       { id: 'panic', title: mark('Panic button'), detail: mark('Wipe Erevos at once, from here, a panic app or a panic password'), href: '/panic' },
       { id: 'calculator', title: mark('Calculator in place of Erevos'), detail: mark("Hide Erevos's icon behind a calculator that works"), href: '/appearance?part=icons', when: (place) => place.launcher },
       { id: 'screenshots', title: mark('Screenshots'), detail: mark('Let screenshots and screen recordings of Erevos, or keep them out'), href: '/security?part=screen', when: phone },
@@ -196,6 +198,10 @@ export const SETTINGS: SettingsGroup[] = [
       { id: 'xmpp', title: mark('XMPP'), detail: mark('Chats with people on XMPP: encrypted, not anonymous'), href: '/xmpp', when: uses('xmpp') },
       { id: 'nostr-chats', title: mark('Nostr chats'), detail: mark('Chats with people on other Nostr apps: encrypted, not anonymous'), href: '/nostr-chats', when: uses('nostr') },
       { id: 'lora', title: mark('LoRa radio'), detail: mark('Text over a Meshtastic radio, kilometres away, without internet'), href: '/lora', when: phoneUses('erevos') },
+      // Outings (lib/outing.ts): where each is with no internet, over LoRa and the phones nearby, SOS.
+      { id: 'outing', title: mark('Outings'), detail: mark('Out with no internet: where each is, SOS, short texts'), href: '/outing', when: phoneUses('erevos') },
+      // Maps kept on the phone, for live location and outings with no internet (lib/maps.ts).
+      { id: 'maps', title: mark('Maps without internet'), detail: mark('Maps kept on the phone, with contour lines'), href: '/maps', when: phoneUses('erevos') },
     ],
   },
   {

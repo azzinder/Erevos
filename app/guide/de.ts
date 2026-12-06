@@ -593,7 +593,7 @@ dazwischen. Es ist aus, solange du kein Funkgerät einstellst, und nur auf Andro
   ein kurzer geht, wie er ist.
 - **An jedes Funkgerät in Reichweite:** Jede Nachricht wird von jedem Funkgerät in der Umgebung gehört und von den
   Meshtastic-Funkgeräten weitergegeben, wie Meshtastic es tut. Jedes Erevos probiert sie; nur das deines Kontakts
-  öffnet sie. Über LoRa wird nichts für andere mitgenommen.
+  öffnet sie. Über LoRa wird nichts für andere mitgenommen, außer auf einem Ausflug, siehe [Ausflüge](#outing).
 - **Sein Name und wo es ist:** Meshtastic-Funkgeräte nennen ab und zu jedem Funkgerät in Reichweite ihren Namen, und
   wo sie sind, wenn sie GPS oder eine feste Position haben, im Klartext. Erevos hält deines davon ab
   (**Verschwiegen**): Es setzt seine Rolle auf Client hidden, schaltet sein GPS aus und entfernt eine feste Position.
@@ -613,8 +613,20 @@ dazwischen. Es ist aus, solange du kein Funkgerät einstellst, und nur auf Andro
   RAK4631 und ESP32-S3-Boards; andere verbinden sich per Bluetooth. Am Kabel geht nichts über die Verbindung über die
   Luft. Wird ein Funkgerät angeschlossen, bietet Android an, Erevos auf seinem LoRa-Bildschirm zu öffnen; es kann das
   auch bei anderen Boards derselben Hersteller anbieten, dort genügt **Abbrechen**.
-- **Die Firmware des Funkgeräts** wird nicht in Erevos aktualisiert: Nimm die App Mesh+ (auf F-Droid) oder die
-  Meshtastic-App, und verbinde das Funkgerät danach wieder mit Erevos.
+- **Sein GPS:** aus, und nur während eines Ausflugs an, damit das Funkgerät weiß, wo du bist, falls dein Handy
+  verstummt. Einem Funkgerät ohne GPS, wie dem Heltec T114, sagt stattdessen das Handy während eines Ausflugs, wo du
+  bist. So oder so sagt es das nur auf dem eigenen verschlüsselten Kanal des Ausflugs, seinen Mitgliedern, nie auf dem
+  offenen.
+- **Ein Repeater oben:** für ein Ersatz-Funkgerät, das während eines Ausflugs auf einem Gipfel oder Dach bleibt: Es
+  gibt weiter, was es hört, damit die anderen weiter reichen, und sagt nichts über sich. Schalte es hier ein, lass es
+  dort mit seinem Akku, und stell es danach wieder auf **Aus**.
+- **Die Firmware des Funkgeräts:** Für einen per Bluetooth verbundenen Heltec T114 nennt **Seine Firmware** die
+  Version und bietet **Funkgerät aktualisieren** an, wenn der Server von Erevos eine neuere, mit Erevos getestete
+  führt (nur auf Android, nie während eines Ausflugs). Erevos prüft das Paket anhand der Liste, bevor es sendet, lässt
+  das Funkgerät los, solange es läuft, und verbindet sich danach wieder. Halte das Handy neben dem Funkgerät, beide
+  geladen. Schlägt es fehl, wartet das Funkgerät in seinem Bootloader: Versuch es erneut, oder spiel die Firmware per
+  Kabel von einem Computer auf. Andere Funkgeräte werden in der Meshtastic-App oder auf flasher.meshtastic.org
+  aktualisiert.
 
 **Warum:** Was ein Meshtastic-Funkgerät über sich selbst sagt, geht im Klartext an jeden, der kilometerweit entfernt
 zuhört: Sein Name und wo es ist könnten zeigen, wo du bist, und das Funkgerät mit dir in Verbindung bringen, also hält
@@ -626,6 +638,91 @@ mitnehmen lassen würden.
 > ob still oder nicht. Was Erevos sendet, bleibt Ende-zu-Ende-verschlüsselt, aber jeder mit einem Funkgerät kann
 > erkennen, dass deines sendet, wann und wie viel. Mit **Allen in Reichweite gesagt** kann außerdem jeder mit einem
 > Funkgerät seinen Namen lesen und wo es ist.
+
+## Wo du bist, live {#live}
+
+In einem Chat mit einem Kontakt bietet **+** → **Standort** unter dem Ort **Oder live teilen** an: für 15 Minuten,
+eine Stunde, 8 Stunden oder **Bis ich es beende**. Erevos sendet dann jede Minute, wo du gehst,
+Ende-zu-Ende-verschlüsselt, so wie die Nachrichten des Chats gehen: über den Server, Nostr oder ein Telefon in der
+Nähe. Solange dein LoRa-Funkgerät verbunden ist und der Kontakt kürzlich über LoRa zu hören war, geht es auch über
+LoRa, alle fünf Minuten, in einem eigenen kleinen Paket. Auf Android.
+
+- **Solange es läuft:** Eine Mitteilung zeigt es an, mit **Stoppen**. Bei **Bis ich es beende** fragt Erevos einmal am
+  Tag, ob es weitergehen soll.
+- **Im Chat:** Eine Karte unter den angehefteten Nachrichten sagt, wo der andere ist: wie weit und in welcher
+  Richtung, wie viel höher oder tiefer, vor wie langer Zeit, auf welchem Weg es kam, und wie voll der Akku seines
+  Funkgeräts ist. **Auf der Karte zeigen** zeigt es auf einer Karte, die auf dem Handy liegt (siehe [Karten ohne
+  Internet](#maps)); ohne Karte dafür nur die Orte, Norden oben.
+- **Wer sieht, wo ich bin:** Unter **Einstellungen** → **Datenschutz und Sicherheit** steht, mit wem du teilst und bis
+  wann, mit **Alle stoppen**. Der Panikknopf beendet jedes Teilen, still.
+- **Versteckte Chats** teilen auch live, nur über ihre eigenen Chats, solange sie offen sind, nie über LoRa; jedes
+  Teilen endet, dem Kontakt gesagt, wenn sie sich schließen.
+
+**Warum:** Ein einmal gesendeter Ort ist nach einer Minute Gehen alt. Ein Live-Ort geht nur an die, die du wählst, nur
+so lange, wie du sagst, Ende-zu-Ende-verschlüsselt, und die tägliche Frage verhindert, dass ein vergessenes Teilen
+ewig weiterläuft.
+
+> Wer mit dir teilt, sieht jede Minute, wo du gehst, bis es endet. Über LoRa kann jeder mit einem Funkgerät erkennen,
+> dass deines sendet, aber nicht was oder für wen.
+
+## Ausflüge {#outing}
+
+Für eine Wanderung, eine Klettertour oder eine Bootsfahrt ohne Internet: Jeder sieht, wo die anderen sind, über
+LoRa-Funkgeräte und die Telefone in der Nähe, Ende-zu-Ende-verschlüsselt mit dem eigenen Schlüssel des Ausflugs. SOS,
+kurze Texte und eine Meldung, wenn jemand verloren geht oder zu weit weg ist. Auf Android, am besten mit je einem
+LoRa-Funkgerät (siehe [Über LoRa-Funk](#lora)).
+
+1. Vor dem Aufbruch, solange es Internet gibt, öffne **Einstellungen** → **Server und Netze** → **Ausflüge** → **Neuer
+   Ausflug**: sein Name, wie lange, wer mitkommt (nur deine Kontakte), die Karten dafür (siehe [Karten ohne
+   Internet](#maps)) und welcher Abstand zu groß ist.
+2. Jeder bekommt die Einladung sofort, mit dem Schlüssel des Ausflugs, und tippt **Ich bin dabei**. Wem eine seiner
+   Karten fehlt, dem wird gesagt, sie zu holen.
+3. Draußen bleibt dein Funkgerät verbunden. Wo du bist, geht alle drei Minuten über LoRa und jede Minute übers
+   Internet, wo es welches gibt. Der Ausflug zeigt jedes Mitglied, wie weit und in welcher Richtung, und auf der
+   Karte.
+
+- **SOS:** Halte **SOS** drei Sekunden gedrückt. Es geht mit deinem Ort, jede halbe Minute, später alle zwei Minuten,
+  bis jemand **Gesehen** tippt; dann sagt dein Bildschirm **Dein SOS wurde gesehen**. Daneben steht **112 anrufen**.
+  Die Handys der anderen zeigen eine Mitteilung und vibrieren.
+- **Kurze Texte:** bis 160 Bytes je Text (auf Griechisch etwa 80 Buchstaben), mit schnellen: **Mir geht's gut**,
+  **Wartet auf mich**, **Ich gehe zurück**, **Ich brauche Hilfe**, **Hier**. **Bereit?** des Leiters fragt alle, die
+  mit einem Tippen antworten.
+- **Verloren oder weit:** Wer drei Runden lang nicht zu hören war, heißt **seit drei Runden nicht gehört**, wer weiter
+  weg ist, als der Ausflug erlaubt, **weiter weg als erlaubt**, mit einer Mitteilung.
+- **Sendezeit:** Der Ausflug sagt, wie viel der Sendezeit dieser Stunde dein Funkgerät verbraucht hat. Ab der Hälfte
+  gehen Orte seltener; gegen Ende gehen nur Orte und SOS, und Texte warten, bis wieder Sendezeit frei ist.
+- **Ihr Funkgerät fragen:** Verstummt das Handy eines Mitglieds, fragt **Ihr Funkgerät fragen, wo sie sind** dessen
+  Funkgerät auf dem eigenen Kanal des Ausflugs. Es antwortet mit dem Ort, den ihm das Handy zuletzt sagte, oder den
+  sein GPS fand.
+- **Dieses Handy ist die Basis:** Ein Handy, das mit Funkgerät dort bleibt, wo es Internet gibt, trägt den Ausflug
+  zwischen LoRa und Internet, damit auch die zu Hause ihn sehen. Das Handy eines Mitglieds mit Funkgerät trägt
+  außerdem über LoRa weiter, was über ein Telefon in der Nähe zu ihm kam. Sonst wird nichts getragen.
+- **Zum Ende:** Der Leiter hat **Mehr Zeit** und **Ausflug für alle beenden**; die anderen **Ausflug verlassen**. Dein
+  Ort geht dann nicht mehr hinaus, ebenso wenn seine Zeit um ist.
+
+**Warum:** Fern vom Internet kann ein Handy allein nicht sagen, wo sein Besitzer ist. Ein LoRa-Funkgerät reicht
+kilometerweit, und der eigene Schlüssel des Ausflugs hält, was es sagt, unter seinen Mitgliedern.
+
+> Jeder mit einem Funkgerät kann erkennen, dass Funkgeräte senden, wann, wie viel und ungefähr von wo, aber nicht wer
+> oder was. Das Handy, das als Basis bleibt, sieht alles vom Ausflug, wie ein Mitglied.
+
+## Karten ohne Internet {#maps}
+
+Eine Karte auf dem Handy zeigt, wo deine Kontakte sind, wenn es kein Internet gibt: beim Live-Standort und auf einem
+Ausflug. **Einstellungen** → **Server und Netze** → **Karten ohne Internet**, in der App auf einem Handy.
+
+- **Zum Holen:** die Karten, die der Server von Erevos anbietet, aus OpenStreetMap gemacht, mit Höhenlinien. **Holen**
+  lädt eine in Stücken; bricht es ab, macht **Erneut holen** dort weiter, wo es aufhörte. Was kommt, wird anhand der
+  Liste geprüft und gelöscht, wenn es nicht die Karte ist, die die Liste nennt.
+- **Mit mobilen Daten** fragt Erevos zuerst, mit der Größe der Karte: **Jetzt holen** oder **Auf WLAN warten**.
+- **Über Tor:** Die Liste und die Karten kommen über Tor, so sieht der Server deine Internetadresse nicht (siehe [Über
+  Tor](#tor)).
+- **Auf dem Handy:** die gespeicherten Karten und ihr Platz; jede lässt sich löschen und später wieder holen.
+- **Auf der Karte:** Zieh sie, um sie zu bewegen, **+** und **−**, um näher heran oder weiter weg zu gehen. Der Dank
+  an die Mitwirkenden von OpenStreetMap steht darauf.
+
+**Warum:** Eine Karte aus dem Internet sagt ihrem Server, wohin du schaust. Eine Karte auf dem Handy geht ganz ohne
+Internet, und die Karten sind für alle gleich, also sagt das Holen einer nur, dass dieses Handy sie geholt hat.
 
 ## Chat über einen Server {#relay}
 

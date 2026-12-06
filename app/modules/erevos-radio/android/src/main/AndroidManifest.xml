@@ -37,7 +37,15 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
   <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="32" />
 
+  <!-- A T114 radio's firmware, made new over Bluetooth (RadioDfu): Nordic's DFU library runs it in a foreground service. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+
   <application>
+    <service
+      android:name="expo.modules.erevosradio.ErevosDfuService"
+      android:exported="false"
+      android:foregroundServiceType="connectedDevice" />
     <!-- Android asks "Open Erevos?" when a LoRa radio is plugged in; with "always" ticked, Erevos
          may use it from then on without asking (UsbMeshLink). It shows nothing. -->
     <activity

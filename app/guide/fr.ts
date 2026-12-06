@@ -589,7 +589,7 @@ tant que tu ne configures pas de radio, et sur Android seulement.
   court ; un texte court part tel quel.
 - **À toutes les radios à portée :** chaque message est entendu par toutes les radios alentour, et retransmis par les
   radios Meshtastic, comme le fait Meshtastic. Chaque Erevos l’essaie ; seul celui de ton contact l’ouvre. Rien n’est
-  transporté pour d’autres par LoRa.
+  transporté pour d’autres par LoRa, sauf lors d’une sortie, voir [Sorties](#outing).
 - **Son nom et sa position :** les radios Meshtastic annoncent de temps en temps leur nom à toutes les radios à portée,
   et leur position si elles ont un GPS ou une position fixe, en clair. Erevos empêche la tienne de le faire (**Gardés
   secrets**) : il règle son rôle sur Client hidden, coupe son GPS et supprime une position fixe. Elle répond encore à
@@ -608,8 +608,18 @@ tant que tu ne configures pas de radio, et sur Android seulement.
   et les cartes ESP32-S3 ; les autres se relient en Bluetooth. Par câble, rien de la liaison ne passe par les ondes.
   Quand une radio est branchée, Android propose d’ouvrir Erevos, sur son écran LoRa ; il peut le proposer aussi pour
   d’autres cartes des mêmes fabricants, où **Annuler** suffit.
-- **Le firmware de la radio** ne se met pas à jour dans Erevos : utilise l’app Mesh+ (sur F-Droid) ou l’app
-  Meshtastic, puis relie de nouveau la radio à Erevos.
+- **Son GPS :** éteint, et allumé seulement pendant une sortie, pour que la radio garde où tu es si ton téléphone se
+  tait. À une radio sans GPS, comme la Heltec T114, c’est le téléphone qui dit où tu es pendant la sortie. Dans les
+  deux cas, elle ne le dit que sur le canal chiffré propre à la sortie, à ses membres, jamais sur le canal ouvert.
+- **Un relais en hauteur :** pour une radio de rechange laissée sur un sommet ou un toit pendant une sortie : elle
+  retransmet ce qu’elle entend, pour que les autres portent plus loin, et ne dit rien d’elle-même. Active-le ici,
+  laisse-la là-bas avec sa batterie, et remets-le sur **Désactivé** après.
+- **Le firmware de la radio :** pour une Heltec T114 reliée en Bluetooth, **Son firmware** donne sa version et propose
+  **Mettre à jour la radio** quand le serveur d’Erevos en a une plus récente, testée avec Erevos (sur Android
+  seulement, jamais pendant une sortie). Erevos vérifie le paquet avec la liste avant de l’envoyer, lâche la radio
+  pendant ce temps, puis s’y relie de nouveau. Garde le téléphone à côté de la radio, les deux chargés. En cas
+  d’échec, la radio attend dans son bootloader : réessaie, ou envoie le firmware par câble depuis un ordinateur. Les
+  autres radios se mettent à jour dans l’app Meshtastic ou sur flasher.meshtastic.org.
 
 **Pourquoi :** ce qu’une radio Meshtastic dit d’elle-même part en clair, vers quiconque écoute à des kilomètres : son
 nom et sa position pourraient montrer où tu es et relier la radio à toi, donc Erevos la fait taire sauf si tu choisis
@@ -619,6 +629,95 @@ d’autre ne peut les prendre, jamais à ce que d’autres téléphones voudraie
 > Une radio LoRa s’entend à des kilomètres, et son signal peut être localisé, qu’elle se taise ou non. Ce qu’Erevos
 > envoie reste chiffré de bout en bout, mais quiconque a une radio peut savoir que la tienne émet, quand et combien.
 > Avec **Annoncés à tous à portée**, quiconque a une radio peut aussi lire son nom et sa position.
+
+## Où tu es, en direct {#live}
+
+Dans une discussion avec un contact, **+** → **Position** propose **Ou partage-la en direct** sous le lieu : pendant
+15 minutes, une heure, 8 heures, ou **Jusqu'à ce que je l'arrête**. Erevos envoie alors où tu vas chaque minute,
+chiffré de bout en bout, comme partent les messages de la discussion : par le serveur, Nostr ou un téléphone à
+proximité. Tant que ta radio LoRa est reliée et que le contact a été entendu par LoRa récemment, cela part aussi par
+LoRa, toutes les cinq minutes, dans un petit paquet à part. Sur Android.
+
+- **Pendant ce temps :** une notification s’affiche, avec **Arrêter**. Avec **Jusqu'à ce que je l'arrête**, Erevos
+  demande une fois par jour s’il faut continuer.
+- **Dans la discussion :** une carte sous les messages épinglés dit où est l’autre : à quelle distance et dans quelle
+  direction, combien plus haut ou plus bas, depuis quand, par quel chemin c’est venu, et la charge de la batterie de
+  sa radio. **Afficher sur la carte** le montre sur une carte gardée sur le téléphone (voir [Cartes sans
+  internet](#maps)) ; sans carte de l’endroit, les lieux seuls, nord en haut.
+- **Qui voit où je suis :** dans **Réglages** → **Confidentialité et sécurité**, dit avec qui tu partages et jusqu’à
+  quand, avec **Tout arrêter**. Le bouton panique arrête chaque partage, sans bruit.
+- **Les discussions cachées** partagent aussi en direct, seulement par leurs propres discussions tant qu’elles sont
+  ouvertes, jamais par LoRa ; chaque partage s’arrête, le contact prévenu, quand elles se ferment.
+
+**Pourquoi :** un lieu envoyé une fois est dépassé au bout d’une minute de marche. Un lieu en direct ne va qu’à qui tu
+choisis, que pour le temps que tu dis, chiffré de bout en bout, et la question quotidienne empêche un partage oublié
+de durer toujours.
+
+> Celui avec qui tu partages voit où tu vas, chaque minute, jusqu’à l’arrêt. Par LoRa, n’importe qui avec une radio
+> peut savoir que la tienne émet, mais pas quoi ni pour qui.
+
+## Sorties {#outing}
+
+Pour une randonnée, une ascension ou une sortie en bateau là où il n’y a pas d’internet : chacun voit où sont les
+autres, par des radios LoRa et les téléphones à proximité, chiffré de bout en bout avec la clé propre à la sortie.
+SOS, textes courts, et un mot quand quelqu’un se perd ou s’éloigne. Sur Android, au mieux avec une radio LoRa chacun
+(voir [Par une radio LoRa](#lora)).
+
+1. Avant de partir, tant qu’il y a internet, ouvre **Réglages** → **Serveur et réseaux** → **Sorties** → **Nouvelle
+   sortie** : son nom, sa durée, qui vient (seulement tes contacts), les cartes qu’elle utilise (voir [Cartes sans
+   internet](#maps)) et quelle distance est de trop.
+2. Chacun reçoit l’invitation aussitôt, avec la clé de la sortie, et touche **J'en suis**. Celui à qui manque une de
+   ses cartes est invité à la récupérer.
+3. Là-bas, garde ta radio reliée. Où tu es part toutes les trois minutes par LoRa, et chaque minute par internet là où
+   il y en a. La sortie montre chaque membre, à quelle distance et dans quelle direction, et sur la carte.
+
+- **SOS :** maintiens **SOS** trois secondes. Il part avec ta position, toutes les demi-minutes, puis toutes les deux
+  minutes, jusqu’à ce qu’un autre touche **Je l'ai vu** ; ton écran dit alors **Ton SOS a été vu**. **Appeler le 112**
+  est à côté. Les téléphones des autres affichent une notification et vibrent.
+- **Textes courts :** jusqu’à 160 octets chacun (en grec, environ 80 lettres), avec des rapides : **Je vais bien**,
+  **Attendez-moi**, **Je fais demi-tour**, **J'ai besoin d'aide**, **Ici**. Le **Prêts ?** du chef demande à tous, qui
+  répondent d’un geste.
+- **Perdu ou loin :** celui qu’on n’entend plus depuis trois tours est dit **pas entendu depuis trois tours**, celui
+  plus loin que la sortie ne le permet **plus loin que permis**, avec une notification.
+- **Temps d’antenne :** la sortie dit combien de l’antenne de cette heure ta radio a utilisé. Passé la moitié, les
+  positions partent moins souvent ; vers la fin, seuls les positions et le SOS partent, et les textes attendent que
+  l’antenne se libère.
+- **Demander à sa radio :** quand le téléphone d’un membre se tait, **Demander à sa radio où il est** interroge sa
+  radio sur le canal propre à la sortie. Elle répond avec ce que son téléphone lui a dit en dernier, ou ce que son GPS
+  a trouvé.
+- **Ce téléphone est la base :** un téléphone laissé là où il y a internet, avec une radio, porte la sortie entre LoRa
+  et internet, pour que ceux restés à la maison voient aussi. Le téléphone d’un membre avec une radio porte aussi par
+  LoRa ce qui lui est venu par un téléphone à proximité. Rien d’autre n’est porté.
+- **Pour finir :** le chef a **Plus de temps** et **Terminer la sortie pour tous** ; les autres **Quitter la sortie**.
+  Ta position cesse alors de partir, et aussi quand son temps est écoulé.
+
+**Pourquoi :** loin d’internet, un téléphone seul ne peut pas dire où est son propriétaire. Une radio LoRa porte à des
+kilomètres, et la clé propre à la sortie garde ce qu’elle dit pour ses membres.
+
+> N’importe qui avec une radio peut savoir que des radios émettent, quand, combien et à peu près d’où, mais pas qui ni
+> quoi. Le téléphone laissé comme base voit tout de la sortie, comme un membre.
+
+## Cartes sans internet {#maps}
+
+Une carte gardée sur le téléphone montre où sont tes contacts quand il n’y a pas d’internet : dans la position en
+direct et pendant une sortie. **Réglages** → **Serveur et réseaux** → **Cartes sans internet**, dans l’app sur un
+téléphone.
+
+- **À récupérer :** les cartes que propose le serveur d’Erevos, faites à partir d’OpenStreetMap, avec les courbes de
+  niveau. **Obtenir** en télécharge une par morceaux ; si cela s’arrête, **Obtenir à nouveau** reprend là où cela
+  s’est arrêté. Ce qui arrive est vérifié avec la liste, et supprimé si ce n’est pas la carte que dit la liste.
+- **Sur données mobiles**, Erevos demande d’abord, avec la taille de la carte : **Récupérer maintenant** ou **Attendre
+  le Wi-Fi**.
+- **Par Tor :** la liste et les cartes arrivent par Tor, ainsi le serveur ne voit pas ton adresse internet (voir [Par
+  Tor](#tor)).
+- **Sur le téléphone :** les cartes gardées et la place qu’elles prennent ; chacune peut être supprimée, et récupérée
+  plus tard.
+- **Sur la carte :** fais-la glisser pour la déplacer, **+** et **−** pour te rapprocher ou t’éloigner. La mention des
+  contributeurs d’OpenStreetMap y figure.
+
+**Pourquoi :** charger une carte depuis internet dit à son serveur où tu regardes. Une carte sur le téléphone marche
+sans aucun internet, et les cartes sont les mêmes pour tous, donc en récupérer une dit seulement que ce téléphone l’a
+récupérée.
 
 ## Discuter par un serveur {#relay}
 

@@ -1498,7 +1498,7 @@ The Android app's Tor bridges are lyrebird, built from these modules (`transport
 
 ### Android libraries
 
-Libraries that Erevos's own Android code declares (`group:name`). React Native and Expo also bring Google's AndroidX libraries (Apache-2.0) when the Android app is built. React Native WebRTC brings the WebRTC library (BSD-3-Clause, built by Jitsi) and React Native Quick Crypto brings OpenSSL (Apache-2.0). 13 libraries.
+Libraries that Erevos's own Android code declares (`group:name`). React Native and Expo also bring Google's AndroidX libraries (Apache-2.0) when the Android app is built. React Native WebRTC brings the WebRTC library (BSD-3-Clause, built by Jitsi) and React Native Quick Crypto brings OpenSSL (Apache-2.0). 14 libraries.
 
 | Library | Version | Licence |
 | --- | --- | --- |
@@ -1515,6 +1515,7 @@ Libraries that Erevos's own Android code declares (`group:name`). React Native a
 | [com.google.zxing:core](https://github.com/zxing/zxing) | 3.5.3 | Apache-2.0 |
 | [com.googlecode.libphonenumber:geocoder](https://github.com/google/libphonenumber) | 3.43 | Apache-2.0 |
 | [com.googlecode.libphonenumber:libphonenumber](https://github.com/google/libphonenumber) | 9.0.43 | Apache-2.0 |
+| [no.nordicsemi.android:dfu](https://github.com/NordicSemiconductor/Android-DFU-Library) | 2.11.0 | BSD-3-Clause |
 
 <!-- generated:end -->
 

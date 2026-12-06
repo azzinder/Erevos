@@ -311,6 +311,8 @@ export class Nearby {
   // When each contact was last heard over a slow link, kept while the radio links again: what goes
   // to them goes over it too for a while after, as they may have no other way (#113).
   private readonly heardFar = new Map<string, number>();
+  /** Says over LoRa, in small packets, that a contact's messages came (lib/live-run.ts cameByLora); true when all went so. Set while a space is open. */
+  cameSmall: ((identity: string, tags: string[]) => Promise<boolean>) | null = null;
   /** Whether the owner set what goes to a contact to go over LoRa too (Contact.lora), while a space is open. */
   slowToo: ((identity: string) => boolean) | null = null;
   private readonly gathering = new Map<string, { pieces: (string | null)[]; at: number }>();

@@ -12,9 +12,29 @@
 
 import { checkedPaid, checkedPay, type Paid, type Pay } from './pay';
 import { checkInvite } from './relay-invite';
+import { checkedOuting, type OutingSignal } from './outing';
 
 /** A poll: its question, its options, and whether more than one can be chosen. */
 export type Poll = { q: string; o: string[]; m?: boolean };
+
+/**
+ * Where the sender is now, while they share it live (lib/live-place.ts): the place, its height
+ * (metres) and when the phone found it (ms), and until when they share (ms; 0: until they stop).
+ * `stop`: they stopped. It shows in the chat's live card, never as a message of its own.
+ */
+export type Live = (Place & { alt?: number; at: number; until: number }) | { stop: true };
+
+/** A live place as it may come, or null. */
+export function checkedLive(value: unknown): Live | null {
+  const v = value as { stop?: unknown; alt?: unknown; at?: unknown; until?: unknown } | null;
+  if (!v || typeof v !== 'object') return null;
+  if (v.stop === true) return { stop: true };
+  const place = checkedPlace(v);
+  const time = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n < 1e14;
+  if (!place || !time(v.at) || !time(v.until)) return null;
+  const alt = typeof v.alt === 'number' && Number.isFinite(v.alt) && Math.abs(v.alt) < 20000 ? Math.round(v.alt) : undefined;
+  return { ...place, ...(alt !== undefined ? { alt } : {}), at: Math.round(v.at), until: Math.round(v.until) };
+}
 
 /** A place sent once: latitude and longitude, degrees, and how near it is, metres, when known. */
 export type Place = { lat: number; lon: number; acc?: number };
@@ -124,7 +144,7 @@ export function checkedRounds(value: unknown): Rounds | null {
  */
 export type Taking = { tag: string; f?: true };
 
-export type Carried = { sticker?: string; place?: Place; poll?: Poll; preview?: Preview; forwarded?: true; pin?: Pin; vote?: Vote; edit?: Edit; typing?: true; ri?: RelayOffer; intro?: IntroSignal; piece?: string; pay?: Pay; settled?: Paid; card?: string; close?: Close; rounds?: Rounds; taking?: Taking };
+export type Carried = { sticker?: string; place?: Place; poll?: Poll; preview?: Preview; forwarded?: true; pin?: Pin; vote?: Vote; edit?: Edit; typing?: true; ri?: RelayOffer; intro?: IntroSignal; piece?: string; pay?: Pay; settled?: Paid; card?: string; close?: Close; rounds?: Rounds; taking?: Taking; live?: Live; outing?: OutingSignal };
 
 /** A backup piece's text (lib/backup-pieces.ts), as it is carried. */
 export const isPieceText = (v: unknown): v is string => typeof v === 'string' && /^erevos-piece:[A-Za-z0-9_-]{447}$/.test(v);
@@ -173,7 +193,11 @@ export function carriedOf(value: Record<string, unknown>): Carried {
   const close = value.close as { tag?: unknown } | null | undefined;
   const rounds = checkedRounds(value.rounds);
   const taking = value.taking as { tag?: unknown; f?: unknown } | null | undefined;
+  const live = checkedLive(value.live);
+  const outing = checkedOuting(value.outing);
   return {
+    ...(live ? { live } : {}),
+    ...(outing ? { outing } : {}),
     ...(isStickerName(value.sticker) ? { sticker: value.sticker } : {}),
     ...(place ? { place } : {}),
     ...(poll ? { poll } : {}),
@@ -202,10 +226,10 @@ export function contentOf({ sticker, place, poll, preview, pay, forwarded, card 
 
 /** What a message may carry, as sealed: with words (`words`), what goes with them; with none, a signal only. */
 export function toCarry(carried: Carried, words: boolean): Carried {
-  const { sticker, place, poll, preview, forwarded, pin, vote, edit, typing, ri, intro, piece, pay, settled, card, close, rounds, taking } = carriedOf(carried);
+  const { sticker, place, poll, preview, forwarded, pin, vote, edit, typing, ri, intro, piece, pay, settled, card, close, rounds, taking, live, outing } = carriedOf(carried);
   const asks = intro?.s === 'ask';
   if (words) return { ...(sticker ? { sticker } : {}), ...(place ? { place } : {}), ...(poll ? { poll } : {}), ...(pay ? { pay } : {}), ...(card ? { card } : {}), ...(preview ? { preview } : {}), ...(forwarded ? { forwarded } : {}), ...(asks ? { intro } : {}), ...(piece ? { piece } : {}) };
-  return { ...(pin ? { pin } : {}), ...(vote ? { vote } : {}), ...(close ? { close } : {}), ...(settled ? { settled } : {}), ...(edit ? { edit } : {}), ...(typing ? { typing } : {}), ...(ri ? { ri } : {}), ...(intro && !asks ? { intro } : {}), ...(rounds ? { rounds } : {}), ...(taking ? { taking } : {}) };
+  return { ...(pin ? { pin } : {}), ...(vote ? { vote } : {}), ...(close ? { close } : {}), ...(settled ? { settled } : {}), ...(edit ? { edit } : {}), ...(typing ? { typing } : {}), ...(ri ? { ri } : {}), ...(intro && !asks ? { intro } : {}), ...(rounds ? { rounds } : {}), ...(taking ? { taking } : {}), ...(live ? { live } : {}), ...(outing ? { outing } : {}) };
 }
 
 /** Whether what a message carries is the user's own doing, as words are: it accepts a request and says the phone is open. */

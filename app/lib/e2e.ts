@@ -19,6 +19,7 @@ import { type Healing } from './chat-heal';
 import { entryKey, isSealedPacket, keysPacket, openPacket, ownPacketKey, packetKeys, readKeysPacket, SEALED_OVERHEAD, sealedWith, sealPacket, type PacketKeys } from './sealed-packet';
 import { bodyOf, checkedList, checkedPass, PASS_MARGIN, readPass, verifyList, verifyPass, type DeviceList, type Pass } from './device-list';
 import { blankWay, copiedAs, waysFor, withEarlyFirst, withRoutes, withUnverified } from './endpoints';
+import { keyName, newSmallKey, randomNumber, sealSmall, type Small } from './small-packet';
 import { fromBase64, fromBase64Url, fromHex, randomBytes, sha256Bytes, toBase64, toBase64Url, toHex, utf8Decode, utf8Encode } from './crypto';
 import { packed, unpacked } from './packing';
 import { circuitOf, tellTorChats } from './tor-chats';
@@ -315,7 +316,32 @@ type Message = {
   pq?: boolean;
   /** Says the sender's Erevos reads packed messages (lib/packing.ts): a long one to them may go packed. Absent: an Erevos before it. */
   zp?: boolean;
+  /** The key of the small packets between the two (Contact.sk), said until they say they have it. */
+  sk?: string;
+  /** The short name of the key of small packets the sender has (lib/small-packet.ts keyName). */
+  skh?: string;
 };
+
+/** What a message says of the key of small packets (Contact.sk): its name always, the key itself until they said they have it. */
+function smallSaid(contact: Contact): Pick<Message, 'sk' | 'skh'> {
+  if (!contact.sk) return {};
+  return { skh: keyName(fromBase64Url(contact.sk)), ...(contact.skHas ? {} : { sk: contact.sk }) };
+}
+
+/**
+ * The key of small packets as a message from them leaves it: theirs taken when this chat has none,
+ * or when both made one at once and theirs is first in order, so both end with the same; and that
+ * they have it, when they say its name or give it.
+ */
+export function smallIn(contact: Contact, message: Pick<Message, 'sk' | 'skh'>): Contact {
+  let next = contact;
+  if (message.sk && message.sk !== next.sk && (!next.sk || message.sk < next.sk)) {
+    const { skHas: _had, ...rest } = next;
+    next = { ...rest, sk: message.sk, skMe: randomNumber(), skCount: 0 };
+  }
+  if (next.sk && !next.skHas && (message.sk === next.sk || message.skh === keyName(fromBase64Url(next.sk)))) next = { ...next, skHas: true };
+  return next;
+}
 
 /** A chat's screenshot setting as a message says it (Message.sh). */
 type Shots = { on: boolean; at: number };
@@ -412,7 +438,7 @@ function encodeMessage(message: Message, packs = false): Uint8Array {
   return (packs && packed(plain)) || plain;
 }
 
-function plainMessage({ from, relay, relayKey, spare, text, tag, erase, timer, timerAt, lasts, got, read, voice, file, on, onAt, ask, call, group, quiet, due, re, react, more, pk, ak, rf, dv, cl, dl, acct, to, ab, ap, qa, hi, ns, ls, fa, ag, st, sh, nm, pn }: Message): Uint8Array {
+function plainMessage({ from, relay, relayKey, spare, text, tag, erase, timer, timerAt, lasts, got, read, voice, file, on, onAt, ask, call, group, quiet, due, re, react, more, pk, ak, rf, dv, cl, dl, acct, to, ab, ap, qa, hi, ns, ls, fa, ag, st, sh, nm, pn, sk, skh }: Message): Uint8Array {
   // Every message says this Erevos reads post-quantum ones, and packed ones, whatever it carries: one is enough.
   return utf8Encode(
     JSON.stringify({
@@ -458,6 +484,8 @@ function plainMessage({ from, relay, relayKey, spare, text, tag, erase, timer, t
       ...(nm !== undefined ? { nm } : {}),
       ...(pn !== undefined ? { pn: { n: pn.n, s: pn.s ? 1 : 0 } } : {}),
       ...(core.canPq() ? { pq: 1 } : {}),
+      ...(sk ? { sk } : {}),
+      ...(skh ? { skh } : {}),
       zp: 1,
       pw: 1,
       ...more,
@@ -641,6 +669,8 @@ function decodeMessage(bytes: Uint8Array): Message {
       ...('pn' in value ? { pn: checkedPhoneSaid(value.pn) ?? { n: '', s: false } } : {}),
       ...(value.pq === 1 ? { pq: true } : {}),
       ...(value.zp === 1 ? { zp: true } : {}),
+      ...(isRelayKey(value.sk) ? { sk: value.sk } : {}),
+      ...(typeof value.skh === 'string' && /^[0-9a-f]{16}$/.test(value.skh) ? { skh: value.skh } : {}),
       ...(value.pw === 1 ? { pw: true } : {}),
       ...(value.ns === '' ? { ns: '' as const } : checkedNostrTo(value.ns) ? { ns: checkedNostrTo(value.ns)! } : {}),
     };
@@ -2268,6 +2298,39 @@ export class E2E {
     });
   }
 
+  /** Makes the key of small packets with a contact, if the chat has none: it is given with the next message (Contact.sk). */
+  wantSmall(identity: string): Promise<void> {
+    return this.run(async () => {
+      const contact = this.find(identity);
+      if (!contact || contact.sk) return;
+      const key = newSmallKey();
+      await this.save(this.withContact({ ...contact, sk: toBase64Url(key.key), skMe: key.me, skCount: 0 }));
+    });
+  }
+
+  /** Whether the chat with `identity` has a key of small packets that they have too. */
+  smallReady(identity: string): boolean {
+    const contact = this.find(identity);
+    return !!contact?.sk && contact.skHas === true;
+  }
+
+  /** The keys of small packets of the chats, to open what came (lib/small-packet.ts openSmall). */
+  smallKeys(): { key: Uint8Array; of: string }[] {
+    return this.data.contacts.filter((c) => c.sk).map((c) => ({ key: fromBase64Url(c.sk!), of: c.identity }));
+  }
+
+  /** Seals a small packet for a contact with the chat's key, under its next count, kept. Null when there is no key they have. */
+  sealSmall(identity: string, small: Small): Promise<Uint8Array | null> {
+    return this.run(async () => {
+      const contact = this.find(identity);
+      if (!contact?.sk || !contact.skHas) return null;
+      const key = { key: fromBase64Url(contact.sk), me: contact.skMe ?? 1, count: contact.skCount ?? 0, until: 0 };
+      const bytes = sealSmall(key, small);
+      await this.save(this.withContact({ ...contact, skCount: key.count }));
+      return bytes;
+    });
+  }
+
   /** Whether the owner set what goes to `identity` to go over LoRa too (Contact.lora). */
   loraToo(identity: string): boolean {
     return this.find(identity)?.lora === true;
@@ -3085,6 +3148,7 @@ export class E2E {
         ...shotsSaid(contact),
         ...(tellsName ? { nm: this.myName() } : {}),
         ...(tellsPhone ? { pn: this.myPhone() ?? { n: '', s: false } } : {}),
+        ...smallSaid(contact),
         rf,
       };
       // Writing, reacting, pinning or calling accepts a request; telling them only what came or was read never does.
@@ -4294,7 +4358,7 @@ export class E2E {
       ...(known?.phoneSaid !== undefined && stale ? { phoneSaid: known.phoneSaid } : {}),
     };
     const learned = this.partOf(contact) ? await this.heardOf(contact, message) : {};
-    const { contact: next, twice } = tookIn(this.seenIn(this.phonedIn(namedIn({ ...contact, ...learned }, message), message), message), message, this.link?.through === true);
+    const { contact: next, twice } = tookIn(this.seenIn(this.phonedIn(smallIn(namedIn({ ...contact, ...learned }, message), message), message), message), message, this.link?.through === true);
     const kept = { ...this.withContact(next), seen: [...this.data.seen, id].slice(-MAX_SEEN) };
     if (welcomed) {
       const invited = (kept.invited ?? []).filter((i) => i.hi !== welcomed.hi);
@@ -4679,7 +4743,7 @@ export class E2E {
     const account = !given && (!way || direct);
     const renewed = account && !way ? await this.startedAgain(updated, message) : null;
     const learned = account && this.partOf(updated) ? await this.heardOf(updated, message) : null;
-    const { contact: took, twice } = tookIn(this.seenIn(this.phonedIn(namedIn({ ...updated, ...renewed, ...learned }, message), message), message), message, this.link?.through === true);
+    const { contact: took, twice } = tookIn(this.seenIn(this.phonedIn(smallIn(namedIn({ ...updated, ...renewed, ...learned }, message), message), message), message), message, this.link?.through === true);
     const next = withShots(cameThrough(took, message), timing.shots);
     await this.save(this.withContact(next));
     if (next.list && next.list.n !== contact.list?.n) await this.retryUnverified(contact.identity);

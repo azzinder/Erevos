@@ -110,6 +110,7 @@ const ANDROID_KNOWN = {
   'androidx.camera:camera-video': { license: 'Apache-2.0', link: 'https://developer.android.com/jetpack/androidx/releases/camera' },
   'androidx.camera:camera-view': { license: 'Apache-2.0', link: 'https://developer.android.com/jetpack/androidx/releases/camera' },
   'androidx.camera:camera-extensions': { license: 'Apache-2.0', link: 'https://developer.android.com/jetpack/androidx/releases/camera' },
+  'no.nordicsemi.android:dfu': { license: 'BSD-3-Clause', link: 'https://github.com/NordicSemiconductor/Android-DFU-Library' },
 };
 
 /** A package that names its licence nowhere in its package.json or the lock. Element Call's source files

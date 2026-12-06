@@ -7,6 +7,8 @@ import { requireOptionalNativeModule, type EventSubscription } from 'expo-module
 export type DeviceEvents = {
   /** Where the phone was found, once findPlace started: `acc` metres, -1 when not said, `age` seconds before; or `error`. */
   onPlace: (event: { lat?: number; lon?: number; acc?: number; age?: number; error?: 'timeout' }) => void;
+  /** Where the phone is now, while live location follows it (startLivePlace): `acc` metres, -1 when not said, `alt` metres, under -99999 when not said, `at` ms; or that it `stopped` (Stop on its notice), or an `error`. */
+  onLivePlace: (event: { lat?: number; lon?: number; acc?: number; alt?: number; at?: number; stopped?: boolean; error?: 'permission' | 'off' }) => void;
 };
 
 /**
@@ -59,6 +61,10 @@ type Device = {
   findPlace?(): '' | 'permission' | 'off' | 'approximate';
   /** Stops looking, with nothing said. Missing in a build before it. */
   stopPlace?(): void;
+  /** Follows where the phone is every `every` ms, with a notice saying `title` and `text` and a button `stop` (LivePlace.kt). False when Erevos may not use the location. Missing in a build before it. */
+  startLivePlace?(title: string, text: string, stop: string, every: number): boolean;
+  /** Stops following where the phone is, and its notice. Missing in a build before it. */
+  stopLivePlace?(): void;
   /** Keeps the app out of screenshots and the recent apps preview while on. False with no screen showing. Missing in a build before it. */
   setSecure?(on: boolean): boolean;
   /** The curtain over a space with a password lock (Curtain.kt, lib/curtain.ts): from now on the phone covers the screens as they go out of sight, in the colour `ground` (Android's own number for it), and keeps them covered when they come back after more than `after` ms; under 0, no longer. Missing in a build before it, as the four below. */

@@ -48,7 +48,7 @@ class ErevosDeviceModule : Module() {
     // Where the phone was found, once findPlace started looking: lat, lon, how near, metres (-1
     // when the phone does not say) and how long ago, seconds; or `error` "timeout" when nothing
     // came in time.
-    Events("onPlace")
+    Events("onPlace", "onLivePlace")
 
     // Puts the text on the clipboard, on the main thread, as Android's clipboard wants. False when
     // there is no app context to reach it from.
@@ -85,6 +85,27 @@ class ErevosDeviceModule : Module() {
     // `after` in ms, under 0 for no longer; `ground` the look's ground colour, as Android has colours.
     OnCreate {
       Curtain.register(context?.applicationContext as? Application)
+      LivePlace.listener = { what -> sendEvent("onLivePlace", what) }
+    }
+
+    OnDestroy {
+      LivePlace.listener = null
+      context?.applicationContext?.let { LivePlace.stop(it) }
+    }
+
+    // Live location (LivePlace.kt): follows where the phone is every `every` ms, with the notice
+    // that says so (`title`, `text`, Stop as `stop`), until stopLivePlace or Stop. Each place comes
+    // as onLivePlace. False when Erevos may not use the location.
+    Function("startLivePlace") { title: String, text: String, stop: String, every: Double ->
+      val app = context?.applicationContext ?: return@Function false
+      val fine = app.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+      val coarse = app.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+      if (!fine && !coarse) return@Function false
+      runCatching { LivePlace.start(app, title, text, stop, every.toLong()) }.isSuccess
+    }
+
+    Function("stopLivePlace") {
+      context?.applicationContext?.let { LivePlace.stop(it) }
     }
 
     Function("curtainArm") { after: Double, ground: Double ->

@@ -7,8 +7,10 @@ import { useEffect, useState } from 'react';
 import { Button, Card, Chip, Page, Row, Text } from '../components/ui';
 import { ask } from '../lib/alert';
 import { mark, plural, t } from '../lib/i18n';
-import { canLora, findRadios, lora, resumeLora, savedRadio, setMostPower, setPower, setRadio, setSharing, type SavedRadio } from '../lib/radio';
+import { canLora, findRadios, lora, resumeLora, savedRadio, setMostPower, setPower, setRadio, setRepeater, setSharing, type SavedRadio } from '../lib/radio';
 import { atMostPower, type LoraState } from '../lib/lora';
+import { compareVersions, FirmwareCheckError, firmwareOffers, updateFirmware, whyNot, type FirmwareOffer } from '../lib/firmware';
+import type { DfuEvent } from '../modules/erevos-radio';
 import type { LoraChange } from '../lib/meshtastic';
 import { COMMON_REGIONS, REGIONS, suggestion } from '../lib/lora-region';
 
@@ -94,6 +96,17 @@ export default function LoraScreen() {
     } catch (error) {
       setNote(error instanceof Error ? error.message : String(error));
     }
+  }
+
+  // Whether the radio has a GPS: null until it is linked and said.
+  const gps = state.status === 'up' ? lora.hasGps() : null;
+
+  function repeat(on: boolean) {
+    if (!radio || on === (radio.repeater === true)) return;
+    setNote('');
+    setRepeater(on)
+      .then(() => setRadioShown({ ...radio, repeater: on || undefined }))
+      .catch((error: unknown) => setNote(error instanceof Error ? error.message : String(error)));
   }
 
   function share(on: boolean) {
@@ -334,7 +347,118 @@ export default function LoraScreen() {
           ) : null}
         </Card>
       ) : null}
+      {radio && !radio.shares ? (
+        <Card>
+          <Text variant="bodyStrong">{t('Its GPS')}</Text>
+          <Text tone="muted">
+            {gps === null
+              ? t('Said once the radio is linked.')
+              : gps
+                ? t('Off, and on only during an outing, so the radio keeps where you are should your phone go quiet.')
+                : t('This radio has no GPS: during an outing your phone tells it where you are, to keep.')}
+          </Text>
+        </Card>
+      ) : null}
+      {radio && !radio.shares ? (
+        <Card>
+          <Text variant="bodyStrong">{t('A repeater up high')}</Text>
+          <Row wrap>
+            <Chip label={t('Off')} selected={!radio.repeater} onPress={() => repeat(false)} />
+            <Chip label={t('On')} selected={radio.repeater === true} onPress={() => repeat(true)} />
+          </Row>
+          <Text variant="caption" tone="muted">
+            {t('For a spare radio left on a hilltop or a roof during an outing: it passes on what it hears, so the others reach further, and says nothing of itself. Set it here, then leave it there with its battery; set it back to Off after.')}
+          </Text>
+        </Card>
+      ) : null}
+      {radio ? <FirmwareCard /> : null}
       {note ? <Text tone="muted">{note}</Text> : null}
     </Page>
+  );
+}
+
+const WHY_NOT: Record<string, string> = {
+  'not-android': mark('Firmware is updated from the app on Android.'),
+  'not-linked': mark('Said once the radio is linked.'),
+  'not-t114': mark('Erevos updates only a Heltec T114. Update this radio in the Meshtastic app or on flasher.meshtastic.org.'),
+  cable: mark('Link the radio by Bluetooth to update it from here.'),
+  outing: mark('Not during an outing: end it first.'),
+};
+
+const DFU_SHOWN: Record<DfuEvent['state'], string> = {
+  connecting: mark('Linking to the radio…'),
+  starting: mark('Starting…'),
+  bootloader: mark('The radio restarts to take it…'),
+  sending: mark('Sending…'),
+  checking: mark('The radio checks it…'),
+  done: mark('Done: the radio starts its new firmware, and Erevos links to it again.'),
+  failed: mark('It did not go. The radio waits in its bootloader: try again, or send the firmware by cable from a computer.'),
+};
+
+// A T114's firmware: the version it has, and a newer one Erevos's server lists as tested, sent over Bluetooth.
+function FirmwareCard() {
+  const [offers, setOffers] = useState<FirmwareOffer[] | null>(null);
+  const [going, setGoing] = useState<DfuEvent | null>(null);
+  const [error, setError] = useState('');
+  const [, setTick] = useState(0);
+  useEffect(() => lora.onChange(() => setTick((n) => n + 1)), []);
+  const firmware = lora.firmwareOf();
+  const why = whyNot();
+  useEffect(() => {
+    if (why || offers) return;
+    firmwareOffers()
+      .then(setOffers)
+      .catch(() => setOffers([]));
+  }, [why]);
+  const newest = offers?.[0] ?? null;
+  const newer = !!newest && !!firmware && compareVersions(newest.version, firmware.version) > 0;
+  const busy = going !== null && going.state !== 'done' && going.state !== 'failed';
+  return (
+    <Card>
+      <Text variant="bodyStrong">{t('Its firmware')}</Text>
+      {firmware?.version ? <Text>{t('Version {version}', { version: firmware.version })}</Text> : null}
+      {why && !going ? <Text tone="muted">{t(WHY_NOT[why])}</Text> : null}
+      {!why && offers !== null && !newer && !going ? <Text tone="muted">{t('It has the newest firmware tested with Erevos.')}</Text> : null}
+      {!why && newer && !going ? (
+        <>
+          <Text>{t('Version {version} is tested with Erevos.', { version: newest.version })}</Text>
+          <Button
+            title={t('Update the radio')}
+            onPress={() =>
+              ask(
+                t('Update the radio?'),
+                t('It takes a few minutes. Keep the phone beside the radio, both charged, and do not turn either off. Erevos checks the package before it sends it.'),
+                [
+                  { text: t('Cancel'), style: 'cancel' },
+                  {
+                    text: t('Update'),
+                    onPress: () => {
+                      setError('');
+                      setGoing({ state: 'starting' });
+                      updateFirmware(newest, setGoing).catch((e: unknown) => {
+                        setGoing(null);
+                        setError(e instanceof FirmwareCheckError ? t('The package is not the one the list says, so nothing was sent.') : t('It did not start. Try again later.'));
+                      });
+                    },
+                  },
+                ],
+              )
+            }
+          />
+        </>
+      ) : null}
+      {going ? (
+        <Text>
+          {t(DFU_SHOWN[going.state])}
+          {going.state === 'sending' && going.percent !== undefined ? ` ${going.percent}%` : ''}
+        </Text>
+      ) : null}
+      {busy ? (
+        <Text variant="caption" tone="muted">
+          {t('LoRa is off while it goes.')}
+        </Text>
+      ) : null}
+      {error ? <Text tone="muted">{error}</Text> : null}
+    </Card>
   );
 }

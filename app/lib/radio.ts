@@ -74,7 +74,8 @@ export async function savedRadio(): Promise<SavedRadio | null> {
   const kept = typeof value.kept?.device === 'string' && typeof value.kept.position === 'string' ? { kept: value.kept } : {};
   const most = typeof value.most === 'number' ? { most: value.most } : {};
   const asked = value.mostAsked === true ? { mostAsked: true } : {};
-  return { address: value.address, name: typeof value.name === 'string' ? value.name : '', shares: value.shares === true, ...kept, ...most, ...asked };
+  const repeater = value.repeater === true ? { repeater: true } : {};
+  return { address: value.address, name: typeof value.name === 'string' ? value.name : '', shares: value.shares === true, ...kept, ...most, ...asked, ...repeater };
 }
 
 // The radio set, in the phone's secure store.
@@ -110,7 +111,7 @@ export async function setSharing(on: boolean): Promise<void> {
   const radio = await savedRadio();
   if (!radio) return;
   await store.set({ ...radio, shares: on });
-  await keepRadio(lora, store);
+  await keepRadio(lora, store, gpsWanted);
 }
 
 /**
@@ -145,8 +146,26 @@ async function mostRead(): Promise<void> {
 // (lib/lora.ts settle).
 lora.settleWith(async () => {
   await mostRead().catch(() => undefined);
-  return keepRadio(lora, store).catch(() => false);
+  return keepRadio(lora, store, gpsWanted).catch(() => false);
 });
+
+// Whether the radio's GPS is wanted now: during an outing (lib/outing-run in lib/live-run.ts).
+let gpsWanted = false;
+
+/** Turns the radio's GPS on while an outing goes on, and off after, where it has one. */
+export async function setRadioGps(on: boolean): Promise<void> {
+  if (gpsWanted === on) return;
+  gpsWanted = on;
+  if (lora.state().status === 'up') await keepRadio(lora, store, gpsWanted).catch(() => false);
+}
+
+/** Makes the radio a repeater left up high, saying nothing of itself, or a quiet one again. */
+export async function setRepeater(on: boolean): Promise<void> {
+  const radio = await savedRadio();
+  if (!radio) return;
+  await store.set({ ...radio, repeater: on || undefined });
+  await keepRadio(lora, store, gpsWanted);
+}
 
 /** Links to the radio set, if any, and not linked yet: LoRa stays on from then on while Erevos runs. */
 export function resumeLora(): void {

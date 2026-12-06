@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { CONFIG_ONLY, loraWith, MAX_PAYLOAD, PRIVATE_APP, quieted, readFromRadio, restored, toRadioAdmin, toRadioPacket, wantConfig, type Admin, type LoraChange } from './meshtastic';
+import { isSmall } from './small-packet';
+import { channelWithoutPlace, CONFIG_ONLY, GPS_NOT_PRESENT, loraWith, MAX_PAYLOAD, noChannel, outingChannel, POSITION_APP, positionBytes, PRIVATE_APP, quieted, readFromRadio, readPosition, restored, toRadioAdmin, toRadioPacket, toRadioTo, wantConfig, type Admin, type LoraChange } from './meshtastic';
 import { framesOf, SLOW_PREFIX } from './nearby';
 import { fromBase64, randomBytes, toBase64 } from './crypto';
 import { recover, sparesOf } from './fec';
@@ -172,8 +173,42 @@ export function packetKey(packet: Uint8Array): string {
   return a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0');
 }
 
-// A piece waiting for the radio, and whose packet it is.
-type Queued = { piece: Uint8Array; at: number; key: string };
+// A piece waiting for the radio, and whose packet it is; `small`: a small packet (lib/small-packet.ts),
+// sent once with no radio asked to pass word back, as what it says comes again soon.
+type Queued = { piece: Uint8Array; at: number; key: string; small?: true };
+
+/**
+ * How urgent a small packet is, for the air time left this hour: an SOS goes whatever is left; where
+ * the phone is, until 90 % of the hour's air time is spent; words, until 70 %, as messages do, so
+ * there is always air for an SOS.
+ */
+export type SmallLevel = 'sos' | 'place' | 'chat';
+/** Past this share of the hour's air time, only places and SOS go. */
+export const CHAT_AIR = 0.7;
+const PLACE_AIR = 0.9;
+
+// Meshtastic's LongFast, the default: spreading factor 11, 250 kHz, coding rate 4/5, a preamble of
+// 16 symbols. On the air a packet has Meshtastic's head (16 bytes) and its data's few bytes besides.
+const SF = 11;
+const BW = 250_000;
+const PREAMBLE = 16;
+const MESH_HEAD = 16 + 6;
+
+/** How long a packet with `payload` bytes of an app's data takes on the air with LongFast, in seconds. */
+export function airtimeOf(payload: number): number {
+  const symbol = 2 ** SF / BW;
+  const lowRate = symbol > 0.016 ? 1 : 0;
+  const bytes = payload + MESH_HEAD;
+  const symbols = 8 + Math.max(Math.ceil((8 * bytes - 4 * SF + 28 + 16) / (4 * (SF - 2 * lowRate))) * 5, 0);
+  return (PREAMBLE + 4.25) * symbol + symbols * symbol;
+}
+
+// The share of each hour a radio may send in its region, by Meshtastic's region code: 10 % in
+// Europe's 868 and 433 MHz bands; elsewhere no such limit, and Erevos keeps to 10 % all the same, as
+// the air is shared.
+const DUTY: Record<number, number> = { 2: 0.1, 3: 0.1 };
+const dutyOf = (region: number | null) => (region !== null && DUTY[region]) || 0.1;
+const HOUR = 3600_000;
 
 // A packet coming in pieces: those that came, the spares that came, and, once a spare came, how
 // long the packet is and how many spares it has.
@@ -199,6 +234,16 @@ export class Lora {
   private queue: Queued[] = [];
   private sending: { id: number; timer: Timer; item: Queued } | null = null;
   private readonly tracks = new Map<string, Track>();
+  // What this radio sent in the last hour, as Erevos counts it: when, and seconds on the air.
+  private air: { at: number; s: number }[] = [];
+  private readonly smallListeners = new Set<(from: number, bytes: Uint8Array, snr?: number) => void>();
+  // Its channels, as it sent them (Channel), by index.
+  private gpsMode: number | null = null;
+  // Its firmware's version and its hardware (DeviceMetadata), as it said them.
+  private firmware: { version: string; hwModel: number } | null = null;
+  private channels = new Map<number, { role: number; bytes: Uint8Array; name: string; precision: number }>();
+  // Places other radios said, asked for (askPlace).
+  private readonly placeListeners = new Set<(from: number, place: { lat: number; lon: number; alt?: number; at: number }) => void>();
   private readonly ids = new Map<number, Queued>();
   private resting: Timer | null = null;
   private full = false;
@@ -262,6 +307,9 @@ export class Lora {
     this.loraSettings = null;
     this.device = null;
     this.position = null;
+    this.channels = new Map();
+    this.gpsMode = null;
+    this.firmware = null;
     this.notQuiet = false;
   }
 
@@ -312,6 +360,90 @@ export class Lora {
   // The link's id, once the radio said its node number: it stays the same for this radio.
   private linkId(): string | null {
     return this.node ? `${SLOW_PREFIX}${this.node.toString(16).padStart(8, '0')}` : null;
+  }
+
+  /** The radio's firmware version and hardware, as it said them while linked; null before. */
+  firmwareOf(): { version: string; hwModel: number } | null {
+    return this.firmware;
+  }
+
+  /** Whether the radio has a GPS: null while not known (not linked). */
+  hasGps(): boolean | null {
+    return this.gpsMode === null ? null : this.gpsMode !== GPS_NOT_PRESENT;
+  }
+
+  /**
+   * Tells the radio where the phone is, as Meshtastic's apps do for a radio with no GPS: it keeps it
+   * as its own place, saying it to no one on the public channel (precision 0, publicQuiet), only
+   * when asked on an outing's channel, should the phone go quiet (the black box). False when not linked.
+   */
+  tellOwnPlace(place: { lat: number; lon: number; alt?: number; at: number }): boolean {
+    if (this.status !== 'up' || this.restarting || !this.node) return false;
+    return this.mesh.write(toRadioTo(this.node, { id: newId(), channel: 0, portnum: POSITION_APP, payload: positionBytes(place), hopLimit: 0, wantAck: false }));
+  }
+
+  /** Says no place on the public channel (0): what the radio keeps of the phone's goes nowhere there. False when nothing was to change. */
+  publicQuiet(): boolean {
+    const primary = this.channels.get(0);
+    if (!primary || primary.precision === 0) return false;
+    const bytes = channelWithoutPlace(primary.bytes);
+    if (!this.applySettings([{ channel: bytes }])) return false;
+    this.channels.set(0, { ...primary, bytes, precision: 0 });
+    return true;
+  }
+
+  /** The index of the channel with this name, or of a free one for it; -1 when the radio has none free. */
+  channelFor(name: string): { index: number; there: boolean } {
+    for (const [index, channel] of this.channels) if (channel.role !== 0 && channel.name === name) return { index, there: true };
+    for (let index = 1; index < 8; index++) if ((this.channels.get(index)?.role ?? 0) === 0) return { index, there: false };
+    return { index: -1, there: false };
+  }
+
+  /** Puts an outing's channel on the radio (lib/outing.ts): its index, or -1. */
+  addOutingChannel(psk: Uint8Array, name: string): number {
+    const { index, there } = this.channelFor(name);
+    if (index < 0 || there) return index;
+    if (this.restarting || this.settling) return -1;
+    const bytes = outingChannel(index, psk, name);
+    if (!this.applySettings([{ channel: bytes }])) return -1;
+    // As the radio has it now, so it is not set again before it says its channels anew.
+    this.channels.set(index, { role: 2, bytes, name, precision: 32 });
+    return index;
+  }
+
+  /** Takes the outings' channels off the radio: those whose names start so. */
+  dropOutingChannels(prefix: string, keep: string[] = []): boolean {
+    if (this.restarting || this.settling) return false;
+    const gone: number[] = [];
+    for (const [index, channel] of this.channels) {
+      if (index > 0 && channel.role !== 0 && channel.name.startsWith(prefix) && !keep.includes(channel.name)) gone.push(index);
+    }
+    if (gone.length === 0 || !this.applySettings(gone.map((index) => ({ channel: noChannel(index) })))) return false;
+    for (const index of gone) this.channels.delete(index);
+    return true;
+  }
+
+  /**
+   * Asks a radio on an outing's channel where it is: what it was last told, or its GPS found. The
+   * place, or null after `wait` ms with no answer.
+   */
+  askPlace(node: number, channel: number, wait = 90_000): Promise<{ lat: number; lon: number; alt?: number; at: number } | null> {
+    if (this.status !== 'up' || this.restarting || channel < 1 || this.airShare() >= PLACE_AIR) return Promise.resolve(null);
+    const sent = this.mesh.write(toRadioTo(node, { id: newId(), channel, portnum: POSITION_APP, payload: new Uint8Array(0), hopLimit: 3, wantAck: false }, true));
+    if (!sent) return Promise.resolve(null);
+    this.air.push({ at: Date.now(), s: airtimeOf(16) });
+    return new Promise((resolve) => {
+      const done = (place: { lat: number; lon: number; alt?: number; at: number } | null) => {
+        clearTimeout(timer);
+        this.placeListeners.delete(listener);
+        resolve(place);
+      };
+      const listener = (from: number, place: { lat: number; lon: number; alt?: number; at: number }) => {
+        if (from === node) done(place);
+      };
+      const timer = setTimeout(() => done(null), wait);
+      this.placeListeners.add(listener);
+    });
   }
 
   /** The radio's device and position settings, as it sent them, while it is linked. */
@@ -406,6 +538,8 @@ export class Lora {
     if (link !== this.link()) return false;
     const whole = WHOLE.exec(text);
     if (!whole) return false;
+    // Most of the hour's air time spent: messages wait, so places and an SOS still go.
+    if (this.airShare() >= CHAT_AIR) return false;
     const pieces = piecesOf(fromBase64(whole[1]));
     if (!pieces) return false;
     if (this.queue.length + pieces.length > MAX_WAITING) {
@@ -419,6 +553,54 @@ export class Lora {
     this.pump();
     this.changed();
     return true;
+  }
+
+  /**
+   * Sends a small packet (lib/small-packet.ts) to every radio in reach, once. An SOS goes before
+   * all that waits. False when the radio is not linked, has too much to send, or the hour's air
+   * time left is kept for what is more urgent (SmallLevel).
+   */
+  sendSmall(bytes: Uint8Array, level: SmallLevel): boolean {
+    if (!this.link() || bytes.length > MAX_PAYLOAD) return false;
+    const share = this.airShare();
+    if ((level === 'chat' && share >= CHAT_AIR) || (level === 'place' && share >= PLACE_AIR)) return false;
+    if (level !== 'sos' && this.queue.length >= MAX_WAITING) return false;
+    const at = Date.now();
+    const key = packetKey(bytes);
+    const item: Queued = { piece: bytes, at, key, small: true };
+    if (level === 'sos') this.queue.splice(this.sending ? 1 : 0, 0, item);
+    else this.queue.push(item);
+    this.keepTrack(key, [Uint8Array.of(MAGIC[0], MAGIC[1])], at);
+    this.pump();
+    this.changed();
+    return true;
+  }
+
+  /** Calls `listener` with each small packet another radio sent: its node, its bytes, how clearly it was heard (dB). Returns how to stop. */
+  onSmall(listener: (from: number, bytes: Uint8Array, snr?: number) => void): () => void {
+    this.smallListeners.add(listener);
+    return () => {
+      this.smallListeners.delete(listener);
+    };
+  }
+
+  /** The share of the hour's air time this radio spent, as Erevos counts what it sent: 0 to 1 and over. */
+  airShare(now = Date.now()): number {
+    this.air = this.air.filter(({ at }) => now - at < HOUR);
+    const spent = this.air.reduce((sum, { s }) => sum + s, 0);
+    return spent / (dutyOf(this.region) * 3600);
+  }
+
+  /** When the air time spent now is back under `share` of the hour's, as what was sent leaves the hour (ms). */
+  airBackAt(share: number, now = Date.now()): number {
+    const limit = share * dutyOf(this.region) * 3600;
+    let spent = this.air.filter(({ at }) => now - at < HOUR).reduce((sum, { s }) => sum + s, 0);
+    for (const { at, s } of this.air) {
+      if (spent < limit) return Math.max(now, at);
+      spent -= s;
+      if (spent < limit) return at + HOUR;
+    }
+    return now;
   }
 
   // Asks the radio to send the next piece, when it is free and took the last one.
@@ -443,7 +625,7 @@ export class Lora {
     const id = newId();
     // Hop limit 0 asks the radio for its own, as Meshtastic's apps do. The radio sends a piece
     // again if it hears no radio pass it on.
-    const sent = this.mesh.write(toRadioPacket({ id, channel: 0, portnum: PRIVATE_APP, payload: next.piece, hopLimit: 0, wantAck: true }));
+    const sent = this.mesh.write(toRadioPacket({ id, channel: 0, portnum: PRIVATE_APP, payload: next.piece, hopLimit: 0, wantAck: !next.small }));
     if (!sent) return;
     // A radio that says nothing back took it, as older ones do not tell.
     this.sending = {
@@ -497,10 +679,15 @@ export class Lora {
       this.hopLimit = said.hopLimit;
       this.txPower = said.txPower;
       this.loraSettings = said.bytes;
+    } else if (said.kind === 'metadata') {
+      this.firmware = { version: said.version, hwModel: said.hwModel };
+    } else if (said.kind === 'channel') {
+      this.channels.set(said.index, { role: said.role, bytes: said.bytes, name: said.name, precision: said.precision });
     } else if (said.kind === 'device') {
       this.device = said.bytes;
     } else if (said.kind === 'position') {
       this.position = said.bytes;
+      this.gpsMode = said.gpsMode;
     } else if (said.kind === 'configComplete') {
       if (this.status !== 'starting' || said.id !== CONFIG_ONLY) return;
       this.status = 'up';
@@ -532,7 +719,13 @@ export class Lora {
     } else if (said.kind === 'routing') {
       if (said.from === this.node || said.from === 0) this.routingSaid(said.requestId, said.error);
     } else if (said.kind === 'packet') {
-      if (said.portnum === PRIVATE_APP && said.from !== this.node) this.pieceIn(said.from, said.payload, now);
+      if (said.portnum === PRIVATE_APP && said.from !== this.node) {
+        if (isSmall(said.payload)) this.smallListeners.forEach((listener) => listener(said.from, said.payload, said.snr));
+        else this.pieceIn(said.from, said.payload, now);
+      } else if (said.portnum === POSITION_APP && said.from !== this.node) {
+        const place = readPosition(said.payload);
+        if (place) this.placeListeners.forEach((listener) => listener(said.from, place));
+      }
     }
   }
 
@@ -545,6 +738,7 @@ export class Lora {
       track.queued--;
       track.taken++;
     }
+    if (at >= 0) this.air.push({ at: Date.now(), s: airtimeOf(item.piece.length) });
     this.ids.set(id, item);
     while (this.ids.size > MAX_IDS) this.ids.delete(this.ids.keys().next().value as number);
     this.changed();
@@ -572,6 +766,8 @@ export class Lora {
       track.taken++;
       if (error === 0) track.passed++;
       else track.unheard++;
+      // Heard by none, the radio sent it twice more.
+      if (error === MAX_RETRANSMIT) this.air.push({ at: Date.now(), s: 2 * airtimeOf(item.piece.length) });
     }
     this.changed();
   }
@@ -695,7 +891,7 @@ function joined(parts: Uint8Array[]): Uint8Array {
  * power in dBm the radio wrote back when Erevos set it to the most allowed (0, which the firmware
  * turns into its region's limit, src/mesh/RadioInterface.cpp), and `mostAsked` while that is to be read.
  */
-export type SavedRadio = { address: string; name: string; shares?: boolean; kept?: { device: string; position: string }; most?: number; mostAsked?: boolean };
+export type SavedRadio = { address: string; name: string; shares?: boolean; kept?: { device: string; position: string }; most?: number; mostAsked?: boolean; repeater?: boolean };
 
 // The most power each region allows, as Meshtastic 2.7 writes it back for 0, for a radio Erevos
 // never set: as it comes from the maker (EU_868 27, US 30). Others are said in dBm.
@@ -725,7 +921,7 @@ const MAX_QUIET_TRIES = 2;
  * back, unless it shares; sharing, with its settings from before put back, once. Called each
  * time it links.
  */
-export async function keepRadio(lora: Lora, store: RadioStore): Promise<boolean> {
+export async function keepRadio(lora: Lora, store: RadioStore, gps = false): Promise<boolean> {
   const radio = await store.get();
   const own = lora.ownSettings();
   if (!radio || !own || radio.address !== lora.state().address) return false;
@@ -738,11 +934,13 @@ export async function keepRadio(lora: Lora, store: RadioStore): Promise<boolean>
     }
     return false;
   }
-  const quiet = quieted(own.device, own.position);
+  // Quiet: as a repeater up high when set so, with its GPS on only while an outing wants it.
+  const quiet = quieted(own.device, own.position, { repeater: radio.repeater === true, gps });
   if (!quiet) {
     quietTries.delete(lora);
     lora.setNotQuiet(false);
-    return false;
+    // And no place said on the public channel, whatever it was told.
+    return lora.publicQuiet();
   }
   const tries = (quietTries.get(lora) ?? 0) + 1;
   quietTries.set(lora, tries);

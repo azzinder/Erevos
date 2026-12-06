@@ -32,7 +32,14 @@ class ErevosRadioModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("ErevosRadio")
-    Events("onStatus", "onPeer", "onText", "onMesh")
+    Events("onStatus", "onPeer", "onText", "onMesh", "onDfu")
+
+    // A T114 radio's firmware, made new over Bluetooth (RadioDfu.kt): how it goes, said as it goes.
+    Function("startDfu") { address: String, zip: String, name: String ->
+      val context = appContext.reactContext ?: throw IllegalStateException("No app context")
+      RadioDfu.listener = { what -> sendEvent("onDfu", what) }
+      RadioDfu.start(context, address, zip, name)
+    }
 
     Function("status") {
       val context = appContext.reactContext

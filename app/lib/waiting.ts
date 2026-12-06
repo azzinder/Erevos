@@ -163,6 +163,8 @@ function wakeForTries(now: number) {
     dueTimer = null;
     triesDue.forEach((listener) => listener());
   }, Math.max(1000, next - Date.now()));
+  // Never what keeps Node going, in the checks.
+  (dueTimer as unknown as { unref?: () => void }).unref?.();
 }
 // What sendWaiting is doing for each chats' history: the space's, and each hidden place's that receives.
 const sending = new WeakMap<object, Promise<Went[]>>();

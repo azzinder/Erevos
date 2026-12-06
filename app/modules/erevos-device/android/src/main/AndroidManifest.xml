@@ -10,6 +10,10 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
        which is kept for Bluetooth on Android 12 and older. -->
   <uses-permission-sdk-23 android:name="android.permission.ACCESS_COARSE_LOCATION" />
   <uses-permission-sdk-23 android:name="android.permission.ACCESS_FINE_LOCATION" />
+  <!-- Live location (LivePlace.kt): followed in the background only by a service started while
+       Erevos is in use, with its notice. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
   <!-- The reminders of Chat with myself (Reminders.kt): a notice at their time, their alarm set
        again when the phone starts. -->
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -54,6 +58,10 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
         <category android:name="android.intent.category.DEFAULT" />
       </intent-filter>
     </activity>
+    <service
+      android:name="expo.modules.erevosdevice.LivePlaceService"
+      android:exported="false"
+      android:foregroundServiceType="location" />
     <!-- NfcShare.kt: only Android's NFC service may reach it, and it answers only while Erevos shows an
          invite or a contact link. -->
     <service

@@ -26,7 +26,11 @@ export type RadioEvents = {
   onPeer: (event: { id: string; kind: 'wifi-aware' | 'ble-link' | 'ble' | 'lan' }) => void;
   onText: (event: { peer: string; text: string }) => void;
   onMesh: (event: MeshEvent) => void;
+  onDfu: (event: DfuEvent) => void;
 };
+
+/** How a radio's firmware update goes (RadioDfu.kt). */
+export type DfuEvent = { state: 'connecting' | 'starting' | 'bootloader' | 'sending' | 'checking' | 'done' | 'failed'; percent?: number; error?: string };
 
 /** What the Meshtastic radio's link (Bluetooth or cable) says: a radio found, how the link is, or a FromRadio (base64). */
 export type MeshEvent =
@@ -49,6 +53,7 @@ type NativeRadio = {
   meshDisconnect?(): void;
   meshSend?(data: string): boolean;
   sendText(peer: string, text: string): boolean;
+  startDfu?(address: string, zip: string, name: string): boolean;
   chunksServe?(on: boolean): Promise<{ port: number; hosts: string[] }>;
   chunksAllow?(key: string, ids: string[]): void;
   chunksForget?(key: string): void;
@@ -157,4 +162,14 @@ export function onRadioEvent<Name extends keyof RadioEvents>(
   listener: RadioEvents[Name],
 ): EventSubscription | null {
   return native ? native.addListener(name, listener) : null;
+}
+
+/** Sends a firmware package (a file path) to the radio at `address` over Bluetooth; false where it cannot. */
+export function startDfu(address: string, zip: string, name: string): boolean {
+  return native?.startDfu?.(address, zip, name) ?? false;
+}
+
+/** How a firmware update goes, while it does. */
+export function onDfu(listener: (event: DfuEvent) => void): { remove(): void } {
+  return native ? native.addListener('onDfu', listener) : { remove: () => undefined };
 }

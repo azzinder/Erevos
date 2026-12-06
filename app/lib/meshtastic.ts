@@ -20,7 +20,18 @@ export const ADMIN_APP = 6;
 // GPS modes (Config.PositionConfig.GpsMode).
 const CLIENT_HIDDEN = 8;
 const GPS_ENABLED = 1;
-const GPS_NOT_PRESENT = 2;
+export const GPS_NOT_PRESENT = 2;
+/** The role of a radio left up high to pass on what it hears, saying nothing of itself (Role.REPEATER). */
+export const REPEATER = 4;
+/** The Heltec Mesh Node T114's hardware (HardwareModel.HELTEC_MESH_NODE_T114): the only radio whose firmware Erevos updates. */
+export const T114 = 69;
+/** Meshtastic's port for where a radio is (Position). */
+export const POSITION_APP = 3;
+/** Every bit of a place kept, on a channel (ModuleSettings.position_precision); 0: none said. */
+const FULL_PRECISION = 32;
+// Channel roles (Channel.Role).
+const DISABLED = 0;
+const SECONDARY = 2;
 /** The node number a packet to every radio in reach goes to. */
 export const BROADCAST = 0xffffffff;
 /**
@@ -44,8 +55,10 @@ export type FromRadio =
   | { kind: 'position'; bytes: Uint8Array; gpsMode: number; fixed: boolean }
   | { kind: 'configComplete'; id: number }
   | { kind: 'queue'; res: number; free: number; packetId: number }
-  | { kind: 'packet'; from: number; to: number; channel: number; id: number; portnum: number; payload: Uint8Array }
+  | { kind: 'packet'; from: number; to: number; channel: number; id: number; portnum: number; payload: Uint8Array; snr?: number }
   | { kind: 'routing'; from: number; requestId: number; error: number }
+  | { kind: 'channel'; index: number; role: number; bytes: Uint8Array; name: string; precision: number }
+  | { kind: 'metadata'; version: string; hwModel: number }
   | { kind: 'rebooted' }
   | { kind: 'other' };
 
@@ -93,10 +106,16 @@ export function toRadioPacket(outgoing: Outgoing): Uint8Array {
   return toRadio(BROADCAST, outgoing);
 }
 
-function toRadio(to: number, { id, channel, portnum, payload, hopLimit, wantAck }: Outgoing): Uint8Array {
+/** ToRadio with a packet to one radio, `wantResponse` asking it to answer (Data.want_response). */
+export function toRadioTo(to: number, outgoing: Outgoing, wantResponse = false): Uint8Array {
+  return toRadio(to, outgoing, wantResponse);
+}
+
+function toRadio(to: number, { id, channel, portnum, payload, hopLimit, wantAck }: Outgoing, wantResponse = false): Uint8Array {
   const data: number[] = [];
   uintField(data, 1, portnum);
   bytesField(data, 2, payload);
+  if (wantResponse) uintField(data, 3, 1);
   const packet: number[] = [];
   fixed32Field(packet, 2, to);
   uintField(packet, 3, channel);
@@ -179,6 +198,13 @@ function fields(bytes: Uint8Array): Field[] {
 const first = (list: Field[], field: number) => list.find((f) => f.field === field);
 const text = (f: Field | undefined) => (f?.bytes ? utf8Decode(f.bytes) : '');
 
+// How clearly the radio heard a packet (MeshPacket.rx_snr, a float), in dB, when it says.
+function snrOf(f: Field | undefined): { snr?: number } {
+  if (!f?.bytes || f.wire !== 5) return {};
+  const snr = new DataView(f.bytes.buffer, f.bytes.byteOffset, 4).getFloat32(0, true);
+  return Number.isFinite(snr) && snr !== 0 ? { snr: Math.round(snr * 4) / 4 } : {};
+}
+
 function packetOf(bytes: Uint8Array): FromRadio {
   const packet = fields(bytes);
   const decoded = first(packet, 4)?.bytes;
@@ -199,6 +225,7 @@ function packetOf(bytes: Uint8Array): FromRadio {
     id: first(packet, 6)?.value ?? 0,
     portnum,
     payload: first(data, 2)?.bytes?.slice() ?? new Uint8Array(0),
+    ...snrOf(first(packet, 8)),
   };
 }
 
@@ -240,6 +267,18 @@ export function readFromRadio(bytes: Uint8Array): FromRadio {
       }
       return { kind: 'other' };
     }
+    if (f.field === 10 && f.bytes) {
+      // A channel (Channel): its index, role, name and how much of a place it says.
+      const channel = fields(f.bytes);
+      const settings = fields(first(channel, 2)?.bytes ?? new Uint8Array(0));
+      const module = fields(first(settings, 7)?.bytes ?? new Uint8Array(0));
+      return { kind: 'channel', index: first(channel, 1)?.value ?? 0, role: first(channel, 3)?.value ?? 0, bytes: f.bytes.slice(), name: text(first(settings, 3)), precision: first(module, 1)?.value ?? 0 };
+    }
+    if (f.field === 13 && f.bytes) {
+      // What the radio is (DeviceMetadata): its firmware's version, and its hardware.
+      const meta = fields(f.bytes);
+      return { kind: 'metadata', version: text(first(meta, 1)), hwModel: first(meta, 9)?.value ?? 0 };
+    }
     if (f.field === 7 && f.wire === 0) return { kind: 'configComplete', id: f.value };
     if (f.field === 8) return { kind: 'rebooted' };
     if (f.field === 11 && f.bytes) {
@@ -266,8 +305,83 @@ function withVarint(bytes: Uint8Array, field: number, value: number): Uint8Array
   return Uint8Array.from(out);
 }
 
+// A message as it was, but with a message field made anew from what it was (empty when it was not there).
+function withMessage(bytes: Uint8Array, field: number, change: (inner: Uint8Array) => Uint8Array): Uint8Array {
+  const reader = new Reader(bytes);
+  const out: number[] = [];
+  let inner: Uint8Array = new Uint8Array(0);
+  while (!reader.done()) {
+    const start = reader.position();
+    const f = reader.next();
+    if (f.field === field && f.bytes) inner = f.bytes;
+    else for (const b of bytes.subarray(start, reader.position())) out.push(b);
+  }
+  bytesField(out, field, change(inner));
+  return Uint8Array.from(out);
+}
+
 /** A setting for the phone's own radio, in an AdminMessage. */
-export type Admin = { begin: true } | { commit: true } | { removeFixedPosition: true } | { device: Uint8Array } | { position: Uint8Array } | { lora: Uint8Array };
+export type Admin = { begin: true } | { commit: true } | { removeFixedPosition: true } | { device: Uint8Array } | { position: Uint8Array } | { lora: Uint8Array } | { channel: Uint8Array };
+
+/** A channel (Channel) as it was, saying no place on it (position_precision 0): the public one. */
+export function channelWithoutPlace(channel: Uint8Array): Uint8Array {
+  return withMessage(channel, 2, (settings) => withMessage(settings, 7, (module) => withVarint(module, 1, 0)));
+}
+
+/** An outing's channel (lib/outing.ts), at `index`: its key and name, places said whole on it, so a radio can be asked where it is there. */
+export function outingChannel(index: number, psk: Uint8Array, name: string): Uint8Array {
+  const module: number[] = [];
+  uintField(module, 1, FULL_PRECISION);
+  const settings: number[] = [];
+  bytesField(settings, 2, psk);
+  bytesField(settings, 3, utf8Encode(name));
+  bytesField(settings, 7, module);
+  const channel: number[] = [];
+  uintField(channel, 1, index);
+  bytesField(channel, 2, settings);
+  uintField(channel, 3, SECONDARY);
+  return Uint8Array.from(channel);
+}
+
+/** No channel at `index` any more. */
+export function noChannel(index: number): Uint8Array {
+  const channel: number[] = [];
+  uintField(channel, 1, index);
+  uintField(channel, 3, DISABLED);
+  return Uint8Array.from(channel);
+}
+
+/** A place as Meshtastic says it (Position): degrees × 10⁷, metres, seconds. */
+export function positionBytes(place: { lat: number; lon: number; alt?: number; at: number }): Uint8Array {
+  const out: number[] = [];
+  key(out, 1, 5);
+  const lat = Math.round(place.lat * 1e7) >>> 0;
+  out.push(lat & 0xff, (lat >>> 8) & 0xff, (lat >>> 16) & 0xff, lat >>> 24);
+  key(out, 2, 5);
+  const lon = Math.round(place.lon * 1e7) >>> 0;
+  out.push(lon & 0xff, (lon >>> 8) & 0xff, (lon >>> 16) & 0xff, lon >>> 24);
+  if (place.alt !== undefined && place.alt > 0) uintField(out, 3, Math.round(place.alt));
+  fixed32Field(out, 4, Math.floor(place.at / 1000));
+  return Uint8Array.from(out);
+}
+
+/** A Position read: null when it says no place. */
+export function readPosition(bytes: Uint8Array): { lat: number; lon: number; alt?: number; at: number } | null {
+  try {
+    const list = fields(bytes);
+    const lat = first(list, 1);
+    const lon = first(list, 2);
+    if (!lat?.bytes || !lon?.bytes) return null;
+    const signed = (f: Field) => f.value | 0;
+    const place = { lat: signed(lat) / 1e7, lon: signed(lon) / 1e7 };
+    if ((place.lat === 0 && place.lon === 0) || Math.abs(place.lat) > 90 || Math.abs(place.lon) > 180) return null;
+    const alt = first(list, 3)?.value;
+    const time = first(list, 4)?.value ?? 0;
+    return { ...place, ...(alt !== undefined && alt < 0x7fffffff ? { alt } : {}), at: time * 1000 };
+  } catch {
+    return null;
+  }
+}
 
 /** What can be changed of the radio's LoRa settings here. */
 export type LoraChange = { region?: number; hopLimit?: number; txPower?: number; transmits?: boolean };
@@ -285,7 +399,8 @@ export function loraWith(lora: Uint8Array, change: LoraChange): Uint8Array {
   if (change.hopLimit !== undefined) out = withVarint(out, 8, Math.min(7, Math.max(1, change.hopLimit)));
   if (change.txPower !== undefined) out = withVarint(out, 10, Math.min(30, Math.max(0, change.txPower)));
   if (change.transmits !== undefined) out = withVarint(out, 9, change.transmits ? 1 : 0);
-  return out;
+  // The region's duty cycle is never overridden (LoRaConfig.override_duty_cycle): air is shared.
+  return withVarint(out, 12, 0);
 }
 
 /**
@@ -293,15 +408,18 @@ export function loraWith(lora: Uint8Array, change: LoraChange): Uint8Array {
  * quiet: the role that says nothing of itself unless asked (Client hidden), its GPS off and no fixed
  * position, the rest as it was. The settings to send, or null when it is quiet already.
  */
-export function quieted(device: Uint8Array, position: Uint8Array): Admin[] | null {
+export function quieted(device: Uint8Array, position: Uint8Array, want: { repeater?: boolean; gps?: boolean } = {}): Admin[] | null {
   const role = first(fields(device), 1)?.value ?? 0;
   const set = fields(position);
   const gps = first(set, 13)?.value ?? 0;
   const fixed = first(set, 3)?.value === 1;
-  if (role === CLIENT_HIDDEN && gps !== GPS_ENABLED && !fixed) return null;
-  const quietPosition = withVarint(withVarint(position, 13, gps === GPS_NOT_PRESENT ? GPS_NOT_PRESENT : 0), 3, 0);
+  // Its GPS on only while asked for (an outing), and never one it does not have.
+  const gpsWanted = gps === GPS_NOT_PRESENT ? GPS_NOT_PRESENT : want.gps ? GPS_ENABLED : 0;
+  const roleWanted = want.repeater ? REPEATER : CLIENT_HIDDEN;
+  if (role === roleWanted && gps === gpsWanted && !fixed) return null;
+  const quietPosition = withVarint(withVarint(position, 13, gpsWanted), 3, 0);
   // Position first: the role's own defaults, set with it, then stay.
-  return [...(fixed ? [{ removeFixedPosition: true as const }] : []), { position: quietPosition }, { device: withVarint(device, 1, CLIENT_HIDDEN) }];
+  return [...(fixed ? [{ removeFixedPosition: true as const }] : []), { position: quietPosition }, { device: withVarint(device, 1, roleWanted) }];
 }
 
 /**
@@ -320,6 +438,7 @@ export function toRadioAdmin(node: number, id: number, admin: Admin): Uint8Array
   if ('begin' in admin) uintField(message, 64, 1);
   else if ('commit' in admin) uintField(message, 65, 1);
   else if ('removeFixedPosition' in admin) uintField(message, 42, 1);
+  else if ('channel' in admin) bytesField(message, 33, admin.channel);
   else {
     const config: number[] = [];
     if ('lora' in admin) bytesField(config, 6, admin.lora);

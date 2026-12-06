@@ -1,0 +1,173 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+import { useEffect, useRef, useState } from 'react';
+
+import { TorSwitch } from '../components/tor-switch';
+import { Button, Card, Page, Row, Text } from '../components/ui';
+import { ask } from '../lib/alert';
+import { fileSize } from '../lib/attachments';
+import { freeRoom } from '../lib/files';
+import { t } from '../lib/i18n';
+import { canKeepMaps, deleteMap, fetchedOf, fetchMap, keptMaps, mapName, mapOffers, mapsRoom, mapsTor, MapCheckError, setMapsTor, type KeptMap, type MapOffer } from '../lib/maps';
+import { callAudio } from '../modules/erevos-call';
+
+// Maps without internet (Settings → Server and networks; lib/maps.ts): the maps kept on the phone,
+// with the room each takes and what is still free, and those Erevos's server has, to fetch, through
+// Tor if chosen, asked first on mobile data. Shown in live location and outings.
+
+export default function MapsScreen() {
+  const [kept, setKept] = useState<KeptMap[]>(() => keptMaps());
+  const [offers, setOffers] = useState<MapOffer[] | null>(null);
+  const [free, setFree] = useState<number | null>(null);
+  const [tor, setTor] = useState(() => mapsTor());
+  const [note, setNote] = useState('');
+  // The map being fetched, and how far.
+  const [fetching, setFetching] = useState<{ id: string; got: number; of: number } | null>(null);
+  const stop = useRef(false);
+
+  const refresh = () => {
+    setKept(keptMaps());
+    void freeRoom().then(setFree);
+  };
+
+  const list = () => {
+    setNote('');
+    setOffers(null);
+    mapOffers(tor)
+      .then(setOffers)
+      .catch(() => {
+        setOffers([]);
+        setNote(t('The list of maps did not come. Try again later.'));
+      });
+  };
+
+  useEffect(() => {
+    refresh();
+    if (canKeepMaps()) list();
+    return () => {
+      stop.current = true;
+    };
+  }, []);
+
+  if (!canKeepMaps()) {
+    return (
+      <Page>
+        <Text variant="title">{t('Maps without internet')}</Text>
+        <Text tone="muted">{t('Maps are kept only in the app on a phone.')}</Text>
+      </Page>
+    );
+  }
+
+  const fetchNow = async (offer: MapOffer) => {
+    stop.current = false;
+    setNote('');
+    setFetching({ id: offer.id, got: fetchedOf(offer.id), of: offer.size });
+    try {
+      const done = await fetchMap(offer, tor, (got, of) => setFetching({ id: offer.id, got, of }), () => stop.current);
+      if (done) setNote(t('{map} is kept on the phone.', { map: mapName(offer) }));
+    } catch (error) {
+      setNote(error instanceof MapCheckError ? t('What came is not the map the list says, so it was deleted. Try again.') : t('The download stopped. Tap Get again to go on from where it stopped.'));
+    } finally {
+      setFetching(null);
+      refresh();
+    }
+  };
+
+  const get = (offer: MapOffer) => {
+    const room = offer.size - fetchedOf(offer.id);
+    if (free !== null && room > free) {
+      setNote(t('The phone has {free} free, and this map needs {size}.', { free: fileSize(free), size: fileSize(room) }));
+      return;
+    }
+    if (callAudio?.networkKind?.() === 'cellular') {
+      ask(t('On mobile data'), t('This map is {size}. Fetch it on mobile data, or wait for Wi-Fi?', { size: fileSize(room) }), [
+        { text: t('Wait for Wi-Fi'), style: 'cancel' },
+        { text: t('Fetch now'), onPress: () => void fetchNow(offer) },
+      ]);
+      return;
+    }
+    void fetchNow(offer);
+  };
+
+  const remove = (map: KeptMap) =>
+    ask(t('Delete {map}?', { map: mapName(map) }), t('It can be fetched again later.'), [
+      { text: t('Cancel'), style: 'cancel' },
+      {
+        text: t('Delete'),
+        style: 'destructive',
+        onPress: () => {
+          deleteMap(map.id);
+          refresh();
+        },
+      },
+    ]);
+
+  const keptIds = new Set(kept.map((m) => m.id));
+  return (
+    <Page>
+      <Text variant="title">{t('Maps without internet')}</Text>
+      <Text tone="muted">
+        {t('A map kept on the phone shows where your contacts are when there is no internet: in live location and on an outing. The maps are made from OpenStreetMap, with contour lines, and are the same for everyone, so getting one says only that this phone fetched it.')}
+      </Text>
+      <Card>
+        <Text variant="bodyStrong">{t('On the phone')}</Text>
+        {kept.length === 0 ? <Text tone="muted">{t('No map yet.')}</Text> : null}
+        {kept.map((map) => (
+          <Row key={map.id}>
+            <Text style={{ flex: 1 }}>
+              {mapName(map)} · {fileSize(map.size)}
+            </Text>
+            <Button compact kind="secondary" title={t('Delete')} onPress={() => remove(map)} />
+          </Row>
+        ))}
+        <Text tone="muted">
+          {t('Maps take {used}; {free} still free.', { used: fileSize(mapsRoom()), free: free === null ? '?' : fileSize(free) })}
+        </Text>
+      </Card>
+      <Card>
+        <Text variant="bodyStrong">{t('To get')}</Text>
+        <TorSwitch
+          on={tor}
+          onChange={(on) => {
+            setTor(on);
+            setMapsTor(on);
+          }}
+        />
+        {offers === null ? <Text tone="muted">{t('Getting the list…')}</Text> : null}
+        {offers?.map((offer) => {
+          const busy = fetching?.id === offer.id;
+          const part = fetchedOf(offer.id);
+          return (
+            <Card key={offer.id}>
+              <Text variant="bodyStrong">{mapName(offer)}</Text>
+              <Text tone="muted">
+                {fileSize(offer.size)}
+                {offer.contours ? ` · ${t('with contour lines')}` : ''}
+              </Text>
+              {busy ? <Text>{t('{got} of {size}', { got: fileSize(fetching.got), size: fileSize(fetching.of) })}</Text> : null}
+              <Row wrap>
+                {busy ? (
+                  <Button
+                    compact
+                    kind="secondary"
+                    title={t('Stop')}
+                    onPress={() => {
+                      stop.current = true;
+                    }}
+                  />
+                ) : (
+                  <Button compact disabled={fetching !== null} title={keptIds.has(offer.id) ? t('Get again') : part > 0 ? t('Go on') : t('Get')} onPress={() => get(offer)} />
+                )}
+              </Row>
+            </Card>
+          );
+        })}
+        {offers !== null && offers.length === 0 && !note ? <Text tone="muted">{t('The server has no maps yet.')}</Text> : null}
+        {offers !== null && note ? <Button compact kind="secondary" title={t('Try again')} onPress={list} /> : null}
+      </Card>
+      {note ? <Text tone="muted">{note}</Text> : null}
+    </Page>
+  );
+}

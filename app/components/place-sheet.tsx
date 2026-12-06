@@ -11,16 +11,21 @@ import { plural, t } from '../lib/i18n';
 import { findPlace, PlaceError, stopPlace, type Found } from '../lib/place';
 import { useColors } from '../theme/context';
 import { openPlace } from './message-parts';
-import { Button, Row, Sheet, Text, TextButton } from './ui';
+import { Button, Chip, Row, Sheet, Text, TextButton } from './ui';
 
 // "Send where you are?" (lib/place.ts), of a chat and of a group: it opens at once and says it is
 // looking, then shows the place before it goes, or why none was found, with the phone's screen
 // that changes that and Try again. Closing it stops the look.
 
-export function PlaceSheet({ visible, onClose, onSend, said }: {
+/** How long a live share goes, offered: minutes, 0 until stopped. */
+const LIVE_FOR = [15, 60, 8 * 60, 0];
+
+export function PlaceSheet({ visible, onClose, onSend, onLive, said }: {
   visible: boolean;
   onClose: () => void;
   onSend: (place: Place) => void;
+  /** Shares where the phone is live instead, for `minutes` (0: until stopped); only in a contact's chat. */
+  onLive?: (place: Place, minutes: number) => void;
   /** Who gets the place, said under it. */
   said: string;
 }) {
@@ -67,6 +72,23 @@ export function PlaceSheet({ visible, onClose, onSend, said }: {
             <TextButton title={t('Open in maps')} onPress={() => openPlace(found.place)} />
             <TextButton title={t('Cancel')} onPress={onClose} />
           </Row>
+          {onLive ? (
+            <>
+              <Text variant="bodyStrong">{t('Or share it live')}</Text>
+              <Text variant="caption" tone="muted">
+                {t('Where you go is sent each minute, end-to-end encrypted, and over LoRa when there is no internet. A notice shows while it goes, with Stop.')}
+              </Text>
+              <Row wrap>
+                {LIVE_FOR.map((minutes) => (
+                  <Chip
+                    key={minutes}
+                    label={minutes === 0 ? t('Until I stop it') : minutes < 60 ? plural(minutes, '{n} minute', '{n} minutes') : plural(minutes / 60, '{n} hour', '{n} hours')}
+                    onPress={() => onLive(found.place, minutes)}
+                  />
+                ))}
+              </Row>
+            </>
+          ) : null}
         </>
       ) : trouble ? (
         <>

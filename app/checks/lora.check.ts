@@ -656,7 +656,7 @@ test('what became of a packet over LoRa is as the radio says: waiting, sent, pas
   await until('taken', () => ids().length === 3 && a.lora.state().waiting === 0);
   a.lora.meshData(fromRadio.routing(1, ids()[2], 9));
   assert.equal(a.lora.sentState(three), 'waiting');
-  await until('sent again', () => ids().length === 4);
+  await until('sent again', () => ids().length === 4 && a.lora.state().waiting === 0);
   assert.deepEqual(a.radio.written[3].payload, a.radio.written[2].payload);
   a.lora.meshData(fromRadio.routing(1, ids()[3], 0));
   assert.equal(a.lora.sentState(three), 'passed');

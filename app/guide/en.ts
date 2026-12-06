@@ -524,7 +524,7 @@ radio, and on Android only.
   more air time. A long text goes packed, smaller and with nothing lost, to a contact whose Erevos reads packed
   messages, so it takes fewer pieces, or fits at all; a short one goes as it is.
 - **To every radio in reach:** each message is heard by every radio around, and passed on by the Meshtastic radios, as
-  Meshtastic does. Every Erevos tries it; only your contact's opens it. Nothing is carried for others over LoRa.
+  Meshtastic does. Every Erevos tries it; only your contact's opens it. Nothing is carried for others over LoRa, but within an outing, see [Outings](#outing).
 - **Its name and where it is:** Meshtastic radios say their name to every radio in reach now and then, and where they
   are if they have GPS or a fixed position, in the clear. Erevos keeps yours from doing so (**Kept quiet**): it sets
   its role to Client hidden, turns its GPS off and removes a fixed position. It still answers a radio that asks its
@@ -542,8 +542,18 @@ radio, and on Android only.
   ESP32-S3 boards; others link by Bluetooth. Over a cable, nothing about the link goes over the air. When a radio is
   plugged in, Android offers to open Erevos, on its LoRa screen; it may offer it for other boards of the same makers
   too, where **Cancel** is enough.
-- **The radio's firmware** is not updated in Erevos: use the Mesh+ app (on F-Droid) or the Meshtastic app, then link
-  the radio to Erevos again.
+- **Its GPS:** off, and on only during an outing, so the radio keeps where you are should your phone go quiet. A radio
+  with no GPS, as the Heltec T114, is told where you are by the phone during an outing instead. Either way it says it
+  only on the outing's own encrypted channel, to its members, never on the open one.
+- **A repeater up high:** for a spare radio left on a hilltop or a roof during an outing: it passes on what it hears,
+  so the others reach further, and says nothing of itself. Turn it on here, then leave it there with its battery, and
+  set it back to **Off** after.
+- **The radio's firmware:** for a Heltec T114 linked by Bluetooth, **Its firmware** says its version and offers
+  **Update the radio** when Erevos's server lists a newer one tested with Erevos (Android only, never during an
+  outing). Erevos checks the package against the list before it sends it, lets go of the radio while it goes, and
+  links to it again after. Keep the phone beside the radio, both charged. Should it fail, the radio waits in its
+  bootloader: try again, or send the firmware by cable from a computer. Other radios are updated in the Meshtastic app
+  or on flasher.meshtastic.org.
 
 **Why:** what a Meshtastic radio says of itself goes in the clear, to anyone listening kilometres away: its name and
 where it is could show where you are and tie the radio to you, so Erevos keeps it quiet unless you choose otherwise.
@@ -553,6 +563,83 @@ never for what other phones would have it carry.
 > A LoRa radio is heard kilometres away, and its signal can be traced to where it is, quiet or not. What Erevos sends
 > stays end-to-end encrypted, but anyone with a radio can tell that yours sends, when and how much. With
 > **Said to all in reach**, anyone with a radio can also read its name and where it is.
+
+## Where you are, live {#live}
+
+In a chat with a contact, **+** → **Location** offers **Or share it live** under the place: for 15 minutes, an hour, 8
+hours, or **Until I stop it**. Erevos then sends where you go each minute, end-to-end encrypted, as the chat's
+messages go: through the server, Nostr or a phone nearby. While your LoRa radio is linked and the contact was heard
+over LoRa lately, it goes over LoRa too, every five minutes, in a small packet of its own. On Android.
+
+- **While it goes:** a notice shows, with **Stop**. With **Until I stop it**, Erevos asks once a day whether to go on.
+- **In the chat:** a card under the pinned messages says where the other is: how far and which way, how much higher or
+  lower, how long ago, which way it came, and how full their radio's battery is. **Show on the map** shows it on a map
+  kept on the phone (see [Maps without internet](#maps)); with none for there, the places alone, north up.
+- **Who sees where I am:** under **Settings** → **Privacy and security**, it says with whom you share and until when,
+  and has **Stop all**. The panic button stops every share, quietly.
+- **Hidden chats** share live too, only through their own chats while they are open, never over LoRa; each share
+  stops, told to the contact, as they close.
+
+**Why:** a place sent once is old in a minute when you walk. A live one goes only to whom you choose, only for as long
+as you say, encrypted end to end, and the daily question keeps one you forgot from going on for ever.
+
+> Whoever you share with sees where you go, every minute, until it stops. Over LoRa, anyone with a radio can tell that
+> yours sends, but not what or for whom.
+
+## Outings {#outing}
+
+For a walk, a climb or a boat trip where there is no internet: each sees where the others are, over LoRa radios and
+the phones nearby, end-to-end encrypted with the outing's own key. SOS, short texts, and a word when someone is lost
+or far. On Android, best with a LoRa radio each (see [Over a LoRa radio](#lora)).
+
+1. Before you leave, while there is internet, open **Settings** → **Server and networks** → **Outings** → **New
+   outing**: its name, for how long, who comes (only your contacts), the maps it uses (see [Maps without
+   internet](#maps)) and how far apart is too far.
+2. Each gets the invite at once, with the outing's key, and taps **I'm in**. Whoever lacks one of its maps is told to
+   get it.
+3. Out there, keep your radio linked. Where you are goes every three minutes over LoRa, and each minute through the
+   internet where there is any. The outing shows each member, how far and which way, and on the map.
+
+- **SOS:** hold **SOS** for three seconds. It goes with where you are, every half a minute, later every two minutes,
+  until another taps **I saw it**; your screen then says **Your SOS was seen**. **Call 112** is beside it. The others'
+  phones show a notice and vibrate.
+- **Short texts:** up to 160 bytes each (in Greek, about 80 letters), with quick ones: **I'm fine**, **Wait for me**,
+  **Going back**, **I need help**, **Here**. The leader's **Ready?** asks everyone, who answer with one tap.
+- **Lost or far:** one not heard for three rounds is said **not heard for three rounds**, one further than the outing
+  allows **further than allowed**, with a notice.
+- **Air time:** the outing says how much of this hour's air your radio has used. Past half, places go less often; near
+  the end, only places and SOS go, and texts wait until the air frees.
+- **Ask their radio:** when a member's phone goes quiet, **Ask their radio where they are** asks their radio on the
+  outing's own channel. It answers with where their phone last told it, or where its GPS found.
+- **This phone is the base:** a phone left where there is internet, with a radio, carries the outing between LoRa and
+  the internet, so those at home see too. A member's phone with a radio also carries on over LoRa what came to it
+  through a phone nearby. Nothing else is carried.
+- **To end:** the leader has **More time** and **End the outing for everyone**; the others **Leave the outing**. Where
+  you are stops going then, and when its time is up.
+
+**Why:** out of reach of the internet, a phone alone cannot say where its owner is. A LoRa radio reaches kilometres,
+and the outing's own key keeps what it says to its members.
+
+> Anyone with a radio can tell that radios send, when and how much, and roughly from where, but not who or what. The
+> phone left as the base sees everything of the outing, as a member does.
+
+## Maps without internet {#maps}
+
+A map kept on the phone shows where your contacts are when there is no internet: in live location and on an outing.
+**Settings** → **Server and networks** → **Maps without internet**, in the app on a phone.
+
+- **To get:** the maps Erevos's server offers, made from OpenStreetMap, with contour lines. **Get** fetches one in
+  pieces; if it stops, **Get again** goes on from where it stopped. What comes is checked against the list, and
+  deleted if it is not the map the list says.
+- **On mobile data** Erevos asks first, with the map's size: **Fetch now**, or **Wait for Wi-Fi**.
+- **Through Tor:** the list and the maps come through Tor, so the server does not see your internet address (see
+  [Through Tor](#tor)).
+- **On the phone:** the maps kept and the room they take; each can be deleted, and fetched again later.
+- **On the map:** drag it to move, **+** and **−** to come nearer or go further. The credit to OpenStreetMap's
+  contributors shows on it.
+
+**Why:** loading a map from the internet tells its server where you look. A map kept on the phone works with no
+internet at all, and the maps are the same for everyone, so getting one says only that this phone fetched it.
 
 ## Chat through a server {#relay}
 

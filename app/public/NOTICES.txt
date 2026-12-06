@@ -7193,7 +7193,7 @@ golang.org/x/tools v0.49.0
 
 
 ==============================================================================
-Android libraries (13)
+Android libraries (14)
 ==============================================================================
 
 androidx.camera:camera-camera2 1.6.0
@@ -7260,6 +7260,11 @@ com.googlecode.libphonenumber:libphonenumber 9.0.43
   Licence: Apache-2.0
   Source: https://github.com/google/libphonenumber
   Text: Apache-2.0, standard text [107]
+
+no.nordicsemi.android:dfu 2.11.0
+  Licence: BSD-3-Clause
+  Source: https://github.com/NordicSemiconductor/Android-DFU-Library
+  Text: BSD-3-Clause, standard text [32]
 
 
 ==============================================================================

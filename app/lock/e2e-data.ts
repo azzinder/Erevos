@@ -70,6 +70,13 @@ export type Contact = {
    *  Only this phone knows it. Missing: over LoRa only when nothing else took it, or they were last
    *  heard on it. */
   lora?: true;
+  /** The key of the small packets between the two (lib/small-packet.ts), base64url, made by either
+   *  phone and given in a message (Message.sk); `skMe` this phone's number under it, `skCount` the
+   *  count of the last it sealed, `skHas` that they said they have it (Message.skh). */
+  sk?: string;
+  skMe?: number;
+  skCount?: number;
+  skHas?: true;
   /** They wrote first, from this chat's link, and this chat has not accepted them yet: a message
    *  request. Their phone hears nothing back (not even that a message came) until it does. */
   request: boolean;
@@ -821,6 +828,7 @@ function checkedContact(value: unknown): Contact | null {
     sealsIn: v.sealsIn === true,
     ...(isHex(v.ringSender) && v.ringSender.length === 48 ? { ringSender: v.ringSender } : {}),
     ...(v.packs === true ? { packs: true as const } : {}),
+    ...(isRelayKey(v.sk) ? { sk: v.sk, skMe: isCount(v.skMe) && v.skMe > 0 ? v.skMe : 1, skCount: isCount(v.skCount) ? v.skCount : 0, ...(v.skHas === true ? { skHas: true as const } : {}) } : {}),
     ...(v.phones === true ? { phones: true as const } : {}),
     ...(isTime(v.seenAt) && v.seenAt > 0 ? { seenAt: v.seenAt } : {}),
     ...(isTime(v.firstAt) && v.firstAt > 0 ? { firstAt: v.firstAt } : {}),

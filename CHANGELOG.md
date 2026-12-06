@@ -26,12 +26,38 @@ and 0.1.15 never came out.
   and asks which country you are in when the language settings say another. **Most allowed** shows as chosen once the
   radio wrote back its region's most, 27 dBm in EU_868, no longer as set elsewhere (`app/lib/lora-region.ts`,
   `app/app/lora.tsx`).
+- **Live location**: in a chat, **+** → **Location** → **Or share it live**, for 15 minutes, an hour, 8 hours or until
+  stopped: where you go is sent each minute, end-to-end encrypted, through the server, Nostr or a phone nearby, and over
+  LoRa every five minutes in a small packet when the contact was heard there lately; a card in the chat says how far,
+  which way, how much higher and by which way it came; hidden chats share too, never over LoRa; **Who sees where I am**
+  has **Stop all**, and an open-ended share is asked about once a day (`app/lib/live-place.ts`, `app/lib/live-run.ts`,
+  `app/components/live-card.tsx`, `app/app/live.tsx`, `app/app/chat.tsx`).
+- **Outings**: a leader invites contacts with the outing's own key, while there is internet; out there each sees where
+  the others are over LoRa every three minutes and through the internet each minute, with SOS (held down, sent until
+  seen, **Call 112** beside it), short texts of 160 bytes with quick ones, **Ready?**, a word when someone is not heard
+  for three rounds or further than allowed, the radio's air time, and **Ask their radio where they are**; a phone left
+  with internet and a radio can be the base, carrying the outing between LoRa and the internet (`app/lib/outing.ts`,
+  `app/app/outing.tsx`, `app/lib/small-way.ts`, `app/lib/chat-parts.ts`).
+- **Maps without internet**: raster maps with contour lines, in one PMTiles file each, listed by Erevos's server and
+  fetched in resumable pieces, through Tor if chosen and asked first on mobile data, each checked against the SHA-256 of
+  the list; they show live location and outings with no internet, and Erevos Lite has them too (`app/lib/pmtiles.ts`,
+  `app/lib/maps.ts`, `app/lib/map-list.ts`, `app/components/offline-map.tsx`, `app/app/maps.tsx`).
+- **The radio on an outing**: its GPS is on only during an outing; a radio with no GPS, as the Heltec T114, is told
+  where the phone is and answers members who ask it on the outing's own channel, whose place precision is full while the
+  open channel's stays at none; **A repeater up high** sets a spare radio to pass on what it hears; the duty-cycle
+  override is always written off (`app/lib/meshtastic.ts`, `app/lib/lora.ts`, `app/lib/radio.ts`, `app/app/lora.tsx`).
+- **The radio's firmware from Erevos**: a Heltec T114 linked by Bluetooth gets a firmware the server lists as tested,
+  its package checked against the list's SHA-256 and size, sent with Nordic's DFU library in a foreground service; never
+  during an outing, and Erevos links to the radio again after (`app/lib/firmware.ts`, `app/lib/firmware-list.ts`,
+  `app/modules/erevos-radio`).
 
 ### Under the hood
 
 - **A message waiting for a LoRa radio goes once it is ready** (#113): a radio given its settings as it links takes
   messages only once it has them and restarted, and what failed meanwhile is tried again as the radio links and when
   its wait ends, with no restart of Erevos (`app/lib/lora.ts`, `app/lib/radio.ts`, `app/lib/waiting.ts`).
+- **Nordic DFU 2.11.0** (BSD-3-Clause) is added for the radio's firmware, and listed in the credits
+  (`app/modules/erevos-radio/android/build.gradle`, `scripts/credits.mjs`, `CREDITS.md`).
 
 ## 3.2.0-rc.9 (2026-12-04)
 
