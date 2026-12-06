@@ -33,6 +33,7 @@ export const NEXT: Changes = {
     mark("**Group map**: in a group, **+** → **Location** → **Or share it live** shares where you go with every member, end-to-end encrypted with the group's key. Only those who choose to share show on the group map. See [Where you are, live](#live)."),
     mark("**SOS to all**: on an outing, while your SOS goes, it can also go, once you say so twice, to anyone with a Meshtastic radio in reach, unencrypted, without your name. The leader's phone and the base's say again the last texts and SOS to one heard again after a quiet while, and beside each member you see when they last heard you. See [Outings](#outing)."),
     mark("**Maps without internet**: maps made from OpenStreetMap, with contour lines, kept on the phone, fetched through Tor if you like, show where your contacts are with no internet at all. See [Maps without internet](#maps)."),
+    mark("**Maps kept encrypted**: maps on the phone are kept encrypted with a key of their own, and the panic button deletes them. Where a contact is and you have no map, one tap offers the smallest that covers the place, with its size. An outing's maps come by themselves on Wi-Fi once you are in; on mobile data, a button with the size. See [Maps without internet](#maps)."),
     mark("**The radio on an outing**: its GPS is on only during an outing, a radio with no GPS keeps where the phone told it, so the others can ask it, and a spare radio becomes **A repeater up high**. See [Over a LoRa radio](#lora)."),
   ],
   underTheHood: [

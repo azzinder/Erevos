@@ -9,6 +9,7 @@ import { locale, t } from '../lib/i18n';
 import { groupLiveKey, type LiveShares } from '../lib/live-place';
 import { useColors } from '../theme/context';
 import { whereLine } from './live-card';
+import { MapOfferLine } from './map-offer';
 import { OfflineMap, type MapPoint } from './offline-map';
 import { Button, Card, Row, Text, TextButton } from './ui';
 
@@ -62,6 +63,7 @@ export function GroupLiveCard({ shares, group, groupName, name }: { shares: Live
       )}
       {points.length > 0 ? <TextButton title={open ? t('Hide the map') : t('Show on the map')} onPress={() => setOpen((o) => !o)} /> : null}
       {open && points.length > 0 ? <OfflineMap points={points} /> : null}
+      {open && points.length > 0 ? <MapOfferLine lat={points[points.length - 1].lat} lon={points[points.length - 1].lon} /> : null}
     </Card>
   );
 }

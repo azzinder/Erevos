@@ -59,6 +59,14 @@ and 0.1.15 never came out.
   fetched in resumable pieces, through Tor if chosen and asked first on mobile data, each checked against the SHA-256 of
   the list; they show live location and outings with no internet, and Erevos Lite has them too (`app/lib/pmtiles.ts`,
   `app/lib/maps.ts`, `app/lib/map-list.ts`, `app/components/offline-map.tsx`, `app/app/maps.tsx`).
+- **Maps kept encrypted**: each map is kept on the phone in pieces of 16 KiB, each encrypted with AES-256-GCM under a
+  key of its own file (HKDF-SHA256 from the maps' key, kept in the phone's keystore, a salt new at each download, and
+  the map's id and size), with random file names and an encrypted list; nothing is written while a hidden place is
+  open; the panic button deletes the key first, then the maps. Where a contact is and no map covers it, one tap offers
+  the smallest that does, with its size, asked first on mobile data. An outing's maps come by themselves on Wi-Fi once
+  you are in, after a wait by chance, up to 200 MB; else the outing's card has a button with the size. Unpicked outing
+  maps go 30 days after the outing (`app/lib/map-seal.ts`, `app/lib/map-store.ts`, `app/lib/maps.ts`,
+  `app/lib/outing-maps.ts`, `app/lib/outing-maps-run.ts`, `app/components/map-offer.tsx`, `app/app/outing.tsx`).
 - **The radio on an outing**: its GPS is on only during an outing; a radio with no GPS, as the Heltec T114, is told
   where the phone is and answers members who ask it on the outing's own channel, whose place precision is full while the
   open channel's stays at none; **A repeater up high** sets a spare radio to pass on what it hears; the duty-cycle

@@ -6,13 +6,16 @@ import { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { distanceText } from '../components/live-card';
+import { MapOfferLine } from '../components/map-offer';
 import { OfflineMap, type MapPoint } from '../components/offline-map';
 import { Button, Card, Chip, Input, Page, Row, Text } from '../components/ui';
 import { ask } from '../lib/alert';
 import { locale, mark, plural, t } from '../lib/i18n';
 import { compassPoint, distanceTo } from '../lib/live-place';
 import { CHAT_AIR } from '../lib/lora';
+import { fileSize } from '../lib/attachments';
 import { keptMaps, mapName } from '../lib/maps';
+import { fetchOutingMaps, onOutingMapsChange, outingMapsOf, prepareOutingMaps } from '../lib/outing-maps-run';
 import { MAX_SMALL_TEXT } from '../lib/small-packet';
 import { fitBytes, outings, QUICK, READY_ASK, READY_SAID, type Outing } from '../lib/outing';
 import { utf8Encode } from '../lib/crypto';
@@ -221,6 +224,47 @@ function AirMeter() {
   );
 }
 
+// Where the outing's maps are on this phone (lib/outing-maps.ts): ready, coming, or missing, with Get now and the size.
+function OutingMaps({ outing }: { outing: Outing }) {
+  const [, setTick] = useState(0);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => onOutingMapsChange(() => setTick((n) => n + 1)), []);
+  const state = outingMapsOf(outing);
+  if (!state) return null;
+  if (state.kind === 'ready') return <Text variant="caption" tone="muted">{t('Map: ready on the phone')}</Text>;
+  if (state.kind === 'fetching') return <Text variant="caption" tone="muted">{t('Map: coming, {got} of {size}', { got: fileSize(state.got), size: fileSize(state.of) })}</Text>;
+  const said =
+    state.why === 'hidden'
+      ? t('Map: missing. Hidden chats do not fetch maps: get it in the space.')
+      : state.why === 'room'
+        ? t('Map: missing, {size}, and the phone has not that much room free.', { size: fileSize(state.size) })
+        : state.why === 'none'
+          ? t('Map: missing. The server did not give it now.')
+          : state.why === 'large'
+            ? t('Map: missing, {size}: more than is fetched by itself.', { size: fileSize(state.size) })
+            : t('Map: missing, {size}. It comes by itself on Wi-Fi.', { size: fileSize(state.size) });
+  const can = state.why === 'data' || state.why === 'large' || state.why === 'none';
+  return (
+    <Row wrap>
+      <Text variant="caption" style={{ flex: 1 }}>
+        {said}
+      </Text>
+      {can ? (
+        <Button
+          compact
+          kind="secondary"
+          disabled={busy}
+          title={state.why === 'none' ? t('Try again') : t('Get now')}
+          onPress={() => {
+            setBusy(true);
+            void fetchOutingMaps(outing, true).finally(() => setBusy(false));
+          }}
+        />
+      ) : null}
+    </Row>
+  );
+}
+
 function OpenOuting({ outing, now, onClose }: { outing: Outing; now: number; onClose: () => void }) {
   const colors = useColors();
   const [text, setText] = useState('');
@@ -252,6 +296,7 @@ function OpenOuting({ outing, now, onClose }: { outing: Outing; now: number; onC
         <Button compact kind="secondary" title={t('All outings')} onPress={onClose} />
       </Row>
       <Text tone="muted">{t('Until {time}', { time: timeText(outing.until) })}</Text>
+      <OutingMaps outing={outing} />
       {sos.map((s) => (
         <Card key={`${s.from}`} style={{ borderColor: colors.danger, borderWidth: 2 }}>
           <Text variant="bodyStrong">{t('SOS from {name}', { name: nameOf(s.from) })}</Text>
@@ -271,6 +316,7 @@ function OpenOuting({ outing, now, onClose }: { outing: Outing; now: number; onC
         </Card>
       ) : null}
       {points.length > 0 ? <OfflineMap points={points} height={300} /> : null}
+      {here ? <MapOfferLine lat={here.lat} lon={here.lon} /> : null}
       <Card>
         {members.length === 0 ? <Text tone="muted">{t('No one has said they are in yet.')}</Text> : null}
         {members.map(({ member, heard, lost, far, metres, heardMe }) => (
@@ -427,6 +473,7 @@ export default function OutingScreen() {
               title={t("I'm in")}
               onPress={() => {
                 void outings.answer(o.id, true);
+                prepareOutingMaps(o);
                 setOpen(o.id);
               }}
             />

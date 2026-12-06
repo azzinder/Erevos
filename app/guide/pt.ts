@@ -698,8 +698,17 @@ saída. **Configurações** → **Servidor e redes** → **Mapas sem internet**,
   lista, e apagado se não for o mapa que a lista diz.
 - **Nos dados móveis** o Erevos pergunta antes, com o tamanho do mapa: **Baixar agora** ou **Esperar o Wi-Fi**.
 - **Pelo Tor:** a lista e os mapas chegam pelo Tor, assim o servidor não vê o seu endereço de internet (veja [Pelo
-  Tor](#tor)).
+  Tor](#tor)). Em ANONYMOUS e INVISIBLE, sempre.
 - **No celular:** os mapas guardados e o espaço que ocupam; cada um pode ser apagado, e baixado de novo depois.
+- **Guardados criptografados:** cada mapa e a lista deles ficam criptografados no celular, com uma chave no
+  armazenamento seguro do próprio celular, não com a sua senha: quem consegue abrir o Erevos os vê, mas o que sobra
+  deles no celular depois do botão de pânico nunca abre, porque ele apaga a chave primeiro. As conversas ocultas veem os
+  mesmos mapas, e nunca baixam nem apagam nenhum.
+- **Onde não há:** embaixo de uma localização ao vivo, um mapa do grupo ou uma saída, **Encontrar um mapa** pede ao
+  servidor a lista dele, só então, e oferece o menor mapa que tem o lugar, com o tamanho.
+- **Para uma saída:** assim que você entra, os mapas que quem a lidera escolheu chegam sozinhos, alguns minutos depois,
+  no Wi-Fi, até 200 MB no total; se não, a saída diz **Mapa: falta** com o tamanho, e **Baixar agora**. Esses são
+  apagados um mês depois do fim da saída, a menos que você mesmo os tenha baixado.
 - **No mapa:** arraste para mover, **+** e **−** para chegar mais perto ou mais longe. O crédito aos colaboradores do
   OpenStreetMap aparece nele.
 

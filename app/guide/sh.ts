@@ -674,8 +674,17 @@ Karta sačuvana na telefonu pokazuje gdje su vaši kontakti kad nema interneta: 
   i briše ako nije karta koju lista navodi.
 - **Na mobilnim podacima** Erevos prvo pita, s veličinom karte: **Preuzmi sada** ili **Sačekaj Wi-Fi**.
 - **Preko Tora:** lista i karte stižu preko Tora, pa server ne vidi vašu internet adresu (pogledajte [Preko
-  Tora](#tor)).
+  Tora](#tor)). U ANONYMOUS i INVISIBLE uvijek.
 - **Na telefonu:** sačuvane karte i prostor koji zauzimaju; svaka se može obrisati, i kasnije ponovo preuzeti.
+- **Čuvane šifrovane:** svaka karta i njihova lista čuvaju se šifrovane na telefonu, ključem u sigurnoj memoriji samog
+  telefona, ne vašom lozinkom: ko može otvoriti Erevos, vidi ih, ali ono što od njih ostane na telefonu nakon dugmeta za
+  paniku nikad se ne otvara, jer ono prvo briše ključ. Skriveni razgovori vide iste karte, i nikad nijednu ne preuzimaju
+  niti brišu.
+- **Gdje je nema:** ispod lokacije uživo, karte grupe ili izleta, **Pronađi kartu** traži od servera njegovu listu, tek
+  tada, i nudi najmanju kartu koja ima to mjesto, s njenom veličinom.
+- **Za izlet:** čim ste u njemu, karte koje je izabrao vođa stižu same, nekoliko minuta kasnije, preko Wi-Fi mreže, do
+  200 MB ukupno; inače izlet kaže **Karta: nedostaje** s veličinom, i **Preuzmi sada**. One se brišu mjesec dana nakon
+  kraja izleta, osim ako ste ih sami preuzeli.
 - **Na karti:** povucite je da je pomjerite, **+** i **−** da priđete bliže ili odete dalje. Na njoj se vidi zahvala
   saradnicima OpenStreetMapa.
 

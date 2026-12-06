@@ -8,6 +8,7 @@ import { View } from 'react-native';
 import { locale, mark, plural, t } from '../lib/i18n';
 import { compassPoint, distanceTo, type LiveShares, type Theirs } from '../lib/live-place';
 import { useColors } from '../theme/context';
+import { MapOfferLine } from './map-offer';
 import { openPlace } from './message-parts';
 import { OfflineMap, type MapPoint } from './offline-map';
 import { Button, Card, Row, Text, TextButton } from './ui';
@@ -116,6 +117,7 @@ export function LiveCard({ shares, identity, name, letter }: { shares: LiveShare
         </View>
       ) : null}
       {open && points.length > 0 ? <OfflineMap points={points} /> : null}
+      {open && (here ?? theirs) ? <MapOfferLine lat={(here ?? theirs)!.lat} lon={(here ?? theirs)!.lon} /> : null}
     </Card>
   );
 }

@@ -10,6 +10,7 @@ import { stopImmich } from './collection-immich';
 import { dropCollectionMemory } from './collection-memory';
 import { stopCollectionServers } from './collection-webdav';
 import { t } from './i18n';
+import { wipeMaps } from './maps';
 import { SHELL, shellFetch } from './shell';
 import { webWipe } from './web-store';
 
@@ -102,6 +103,8 @@ export function panicFolderChanged(folder: string): void {
  * computer or Sailfish OS, `backupsIn` is the automatic backups' folder when they go too.
  */
 export async function wipeNow(backupsIn = ''): Promise<void> {
+  // The maps' key first, then their files: what stays of them on the phone never opens (lib/maps.ts).
+  await wipeMaps().catch(() => undefined);
   // Where the phone is is no longer followed, and its notice goes.
   device?.stopLivePlace?.();
   device?.outingAlarmsGone?.();

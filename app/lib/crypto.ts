@@ -268,6 +268,11 @@ export function aesGcmSeal(key: Uint8Array, nonce: Uint8Array, data: Uint8Array)
   return aesGcm.seal(key, nonce, data);
 }
 
+/** Opens what aesGcmSeal sealed; throws when the tag is wrong. */
+export function aesGcmOpen(key: Uint8Array, nonce: Uint8Array, sealed: Uint8Array): Uint8Array {
+  return aesGcm.open(key, nonce, sealed);
+}
+
 // AES-GCM in JavaScript takes seconds for each megabyte of a file on a phone, so the app plugs in
 // a native one at startup. It is kept only if it seals exactly as the JavaScript one does, opens
 // what that sealed, and refuses what was changed. Says whether it was kept. Past 64 KB, where a

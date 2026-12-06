@@ -653,8 +653,16 @@ A map kept on the phone shows where your contacts are when there is no internet:
   deleted if it is not the map the list says.
 - **On mobile data** Erevos asks first, with the map's size: **Fetch now**, or **Wait for Wi-Fi**.
 - **Through Tor:** the list and the maps come through Tor, so the server does not see your internet address (see
-  [Through Tor](#tor)).
+  [Through Tor](#tor)). In ANONYMOUS and INVISIBLE always.
 - **On the phone:** the maps kept and the room they take; each can be deleted, and fetched again later.
+- **Kept encrypted:** each map and the list of them are encrypted on the phone, with a key in the phone's own secure
+  store, not your password: whoever can open Erevos can see them, but what is left of them on the phone after the panic
+  button never opens, as it deletes the key first. Hidden chats see the same maps, and never fetch or delete one.
+- **Where there is none:** under a live card, a group map or an outing, **Find a map** asks the server for its list,
+  only then, and offers the smallest map that has the place, with its size.
+- **For an outing:** once you are in, the maps its leader chose come by themselves, a few minutes later, on Wi-Fi, up to
+  200 MB in all; otherwise the outing says **Map: missing** with the size, and **Get now**. Those go a month after the
+  outing ends, unless you got them yourself.
 - **On the map:** drag it to move, **+** and **−** to come nearer or go further. The credit to OpenStreetMap's
   contributors shows on it.
 

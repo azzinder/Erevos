@@ -740,8 +740,17 @@ Ausflug. **Einstellungen** → **Server und Netze** → **Karten ohne Internet**
   Liste geprüft und gelöscht, wenn es nicht die Karte ist, die die Liste nennt.
 - **Mit mobilen Daten** fragt Erevos zuerst, mit der Größe der Karte: **Jetzt holen** oder **Auf WLAN warten**.
 - **Über Tor:** Die Liste und die Karten kommen über Tor, so sieht der Server deine Internetadresse nicht (siehe [Über
-  Tor](#tor)).
+  Tor](#tor)). In ANONYMOUS und INVISIBLE immer.
 - **Auf dem Handy:** die gespeicherten Karten und ihr Platz; jede lässt sich löschen und später wieder holen.
+- **Verschlüsselt:** Jede Karte und ihre Liste sind auf dem Handy verschlüsselt, mit einem Schlüssel im sicheren
+  Speicher des Handys selbst, nicht mit deinem Passwort: Wer Erevos öffnen kann, sieht sie, aber was nach dem Panikknopf
+  von ihnen auf dem Handy bleibt, öffnet sich nie, weil er zuerst den Schlüssel löscht. Versteckte Chats sehen dieselben
+  Karten und holen oder löschen nie eine.
+- **Wo keine ist:** Unter einer Live-Karte, einer Gruppenkarte oder einem Ausflug fragt **Karte finden** den Server nach
+  seiner Liste, erst dann, und bietet die kleinste Karte an, die den Ort hat, mit ihrer Größe.
+- **Für einen Ausflug:** Sobald du dabei bist, kommen die Karten, die der Leiter gewählt hat, von selbst, ein paar
+  Minuten später, über WLAN, bis 200 MB insgesamt; sonst sagt der Ausflug **Karte: fehlt** mit der Größe und **Jetzt
+  holen**. Diese gehen einen Monat nach dem Ende des Ausflugs, außer du hast sie selbst geholt.
 - **Auf der Karte:** Zieh sie, um sie zu bewegen, **+** und **−**, um näher heran oder weiter weg zu gehen. Der Dank
   an die Mitwirkenden von OpenStreetMap steht darauf.
 

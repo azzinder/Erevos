@@ -3,22 +3,27 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useEffect, useRef, useState } from 'react';
+import { View } from 'react-native';
 
 import { TorSwitch } from '../components/tor-switch';
 import { Button, Card, Page, Row, Text } from '../components/ui';
 import { ask } from '../lib/alert';
 import { fileSize } from '../lib/attachments';
 import { freeRoom } from '../lib/files';
-import { t } from '../lib/i18n';
-import { canKeepMaps, deleteMap, fetchedOf, fetchMap, keptMaps, mapName, mapOffers, mapsRoom, mapsTor, MapCheckError, setMapsTor, type KeptMap, type MapOffer } from '../lib/maps';
+import { locale, t } from '../lib/i18n';
+import { useOpenHiddenPlace } from '../lib/hidden-contacts';
+import { canKeepMaps, deleteMap, fetchedOf, fetchMap, keptMaps, mapName, mapOffers, mapsKeyLost, mapsRoom, mapsThroughTor, mapsTor, MapCheckError, onMapsChange, openMaps, setMapsTor, type HeldMap, type MapOffer } from '../lib/maps';
+import { modeNow } from '../lib/modes';
 import { callAudio } from '../modules/erevos-call';
 
 // Maps without internet (Settings → Server and networks; lib/maps.ts): the maps kept on the phone,
-// with the room each takes and what is still free, and those Erevos's server has, to fetch, through
-// Tor if chosen, asked first on mobile data. Shown in live location and outings.
+// encrypted, with the room each takes, when each was last used, and what is still free, and those
+// Erevos's server has, to fetch, through Tor in ANONYMOUS and INVISIBLE or if chosen, asked first on
+// mobile data. Shown in live location, group maps and outings. In a hidden place, only those kept:
+// it fetches and deletes nothing.
 
 export default function MapsScreen() {
-  const [kept, setKept] = useState<KeptMap[]>(() => keptMaps());
+  const [kept, setKept] = useState<HeldMap[]>(() => keptMaps());
   const [offers, setOffers] = useState<MapOffer[] | null>(null);
   const [free, setFree] = useState<number | null>(null);
   const [tor, setTor] = useState(() => mapsTor());
@@ -27,15 +32,18 @@ export default function MapsScreen() {
   const [fetching, setFetching] = useState<{ id: string; got: number; of: number } | null>(null);
   const stop = useRef(false);
 
+  const hidden = useOpenHiddenPlace() !== null;
+  const torMode = modeNow() !== 'speed';
   const refresh = () => {
     setKept(keptMaps());
+    setTor(mapsTor());
     void freeRoom().then(setFree);
   };
 
   const list = () => {
     setNote('');
     setOffers(null);
-    mapOffers(tor)
+    mapOffers(mapsThroughTor())
       .then(setOffers)
       .catch(() => {
         setOffers([]);
@@ -45,9 +53,17 @@ export default function MapsScreen() {
 
   useEffect(() => {
     refresh();
-    if (canKeepMaps()) list();
+    const stopWatch = onMapsChange(refresh);
+    void openMaps()
+      .then(() => {
+        if (mapsKeyLost()) setNote(t('The phone lost the key of the maps kept, so they were deleted. Get them again.'));
+        refresh();
+        if (canKeepMaps() && !hidden) list();
+      })
+      .catch(() => undefined);
     return () => {
       stop.current = true;
+      stopWatch();
     };
   }, []);
 
@@ -65,7 +81,7 @@ export default function MapsScreen() {
     setNote('');
     setFetching({ id: offer.id, got: fetchedOf(offer.id), of: offer.size });
     try {
-      const done = await fetchMap(offer, tor, (got, of) => setFetching({ id: offer.id, got, of }), () => stop.current);
+      const done = await fetchMap(offer, mapsThroughTor(), (got, of) => setFetching({ id: offer.id, got, of }), () => stop.current);
       if (done) setNote(t('{map} is kept on the phone.', { map: mapName(offer) }));
     } catch (error) {
       setNote(error instanceof MapCheckError ? t('What came is not the map the list says, so it was deleted. Try again.') : t('The download stopped. Tap Get again to go on from where it stopped.'));
@@ -91,7 +107,7 @@ export default function MapsScreen() {
     void fetchNow(offer);
   };
 
-  const remove = (map: KeptMap) =>
+  const remove = (map: HeldMap) =>
     ask(t('Delete {map}?', { map: mapName(map) }), t('It can be fetched again later.'), [
       { text: t('Cancel'), style: 'cancel' },
       {
@@ -116,25 +132,38 @@ export default function MapsScreen() {
         {kept.length === 0 ? <Text tone="muted">{t('No map yet.')}</Text> : null}
         {kept.map((map) => (
           <Row key={map.id}>
-            <Text style={{ flex: 1 }}>
-              {mapName(map)} · {fileSize(map.size)}
-            </Text>
-            <Button compact kind="secondary" title={t('Delete')} onPress={() => remove(map)} />
+            <View style={{ flex: 1 }}>
+              <Text>
+                {mapName(map)} · {fileSize(map.size)}
+              </Text>
+              <Text variant="caption" tone="muted">
+                {map.outing && !map.picked ? t('For an outing: it goes a month after the outing ends.') : t('Last used {date}', { date: new Date(map.used).toLocaleDateString(locale()) })}
+              </Text>
+            </View>
+            {hidden ? null : <Button compact kind="secondary" title={t('Delete')} onPress={() => remove(map)} />}
           </Row>
         ))}
         <Text tone="muted">
           {t('Maps take {used}; {free} still free.', { used: fileSize(mapsRoom()), free: free === null ? '?' : fileSize(free) })}
         </Text>
       </Card>
+      <Text variant="caption" tone="muted">
+        {t('The maps are kept encrypted, with a key in the phone’s own secure store, not your password: whoever can open Erevos can see them. The panic button deletes the key first, then the maps.')}
+      </Text>
+      {hidden ? null : (
       <Card>
         <Text variant="bodyStrong">{t('To get')}</Text>
-        <TorSwitch
-          on={tor}
-          onChange={(on) => {
-            setTor(on);
-            setMapsTor(on);
-          }}
-        />
+        {torMode ? (
+          <Text variant="caption" tone="muted">{t('In ANONYMOUS and INVISIBLE maps always come through Tor.')}</Text>
+        ) : (
+          <TorSwitch
+            on={tor}
+            onChange={(on) => {
+              setTor(on);
+              setMapsTor(on);
+            }}
+          />
+        )}
         {offers === null ? <Text tone="muted">{t('Getting the list…')}</Text> : null}
         {offers?.map((offer) => {
           const busy = fetching?.id === offer.id;
@@ -167,6 +196,7 @@ export default function MapsScreen() {
         {offers !== null && offers.length === 0 && !note ? <Text tone="muted">{t('The server has no maps yet.')}</Text> : null}
         {offers !== null && note ? <Button compact kind="secondary" title={t('Try again')} onPress={list} /> : null}
       </Card>
+      )}
       {note ? <Text tone="muted">{note}</Text> : null}
     </Page>
   );

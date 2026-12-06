@@ -696,10 +696,19 @@ una salida. **Ajustes** → **Servidor y redes** → **Mapas sin internet**, en 
   **Obtener** descarga uno por partes; si se detiene, **Obtener otra vez** sigue desde donde paró. Lo que llega se
   comprueba con la lista, y se borra si no es el mapa que dice la lista.
 - **Con datos móviles** Erevos pregunta primero, con el tamaño del mapa: **Descargar ahora** o **Esperar al Wi-Fi**.
-- **A través de Tor:** la lista y los mapas llegan por Tor, así el servidor no ve tu dirección de internet (consulta
-  [A través de Tor](#tor)).
+- **A través de Tor:** la lista y los mapas llegan por Tor, así el servidor no ve tu dirección de internet (consulta [A
+  través de Tor](#tor)). En ANONYMOUS e INVISIBLE, siempre.
 - **En el teléfono:** los mapas guardados y el espacio que ocupan; cada uno se puede borrar, y obtener de nuevo más
   tarde.
+- **Guardados cifrados:** cada mapa y su lista se guardan cifrados en el teléfono, con una clave en el almacén seguro
+  del propio teléfono, no con tu contraseña: quien pueda abrir Erevos los ve, pero lo que quede de ellos en el teléfono
+  tras el botón de pánico nunca se abre, porque borra primero la clave. Los chats ocultos ven los mismos mapas, y nunca
+  descargan ni borran ninguno.
+- **Donde no hay:** bajo una ubicación en vivo, un mapa del grupo o una salida, **Buscar un mapa** pide al servidor su
+  lista, solo entonces, y ofrece el mapa más pequeño que tiene el lugar, con su tamaño.
+- **Para una salida:** en cuanto entras, los mapas que eligió quien la lidera llegan solos, unos minutos después, con
+  wifi, hasta 200 MB en total; si no, la salida dice **Mapa: falta** con el tamaño, y **Descargar ahora**. Esos se
+  borran un mes después de que termine, salvo que los descargaras tú.
 - **En el mapa:** arrástralo para moverlo, **+** y **−** para acercarte o alejarte. El crédito a los colaboradores de
   OpenStreetMap se ve en él.
 

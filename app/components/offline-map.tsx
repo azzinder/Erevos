@@ -7,7 +7,7 @@ import { Image, PanResponder, Pressable, StyleSheet, View } from 'react-native';
 
 import { toBase64 } from '../lib/crypto';
 import { t } from '../lib/i18n';
-import { keptMaps, mapFor, openMap, type KeptMap } from '../lib/maps';
+import { keptMaps, mapFor, onMapsChange, openMap, openMaps, type KeptMap } from '../lib/maps';
 import { placeOf, tileOf } from '../lib/pmtiles';
 import { radius, space } from '../theme/colors';
 import { useColors } from '../theme/context';
@@ -62,7 +62,13 @@ export function OfflineMap({ points, height = 260 }: { points: MapPoint[]; heigh
   const [width, setWidth] = useState(0);
   const main = points.filter((p) => !p.faint);
   const middle = main.length > 0 ? { lat: main.reduce((s, p) => s + p.lat, 0) / main.length, lon: main.reduce((s, p) => s + p.lon, 0) / main.length } : points[0];
-  const map = useMemo(() => (middle ? mapFor(middle.lat, middle.lon, keptMaps()) : null), [middle?.lat, middle?.lon]);
+  // The maps open with the space (lib/maps.ts): drawn again as they open or change.
+  const [mapsTick, setMapsTick] = useState(0);
+  useEffect(() => {
+    void openMaps().catch(() => undefined);
+    return onMapsChange(() => setMapsTick((n) => n + 1));
+  }, []);
+  const map = useMemo(() => (middle ? mapFor(middle.lat, middle.lon, keptMaps()) : null), [middle?.lat, middle?.lon, mapsTick]);
   const most = map?.maxZoom ?? 16;
   const [zoom, setZoom] = useState<number | null>(null);
   const [center, setCenter] = useState<{ lat: number; lon: number } | null>(null);

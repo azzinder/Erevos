@@ -13,6 +13,8 @@ import { hiddenLive, live, liveGroupOf, NET_EVERY, type Mine } from './live-plac
 import { nearby } from './nearby';
 import { holdNearbyLinks } from './nearby-links';
 import { OUTING_CHANNEL, outingChannelOf, outings, type Outing } from './outing';
+import { closeMaps, openMaps } from './maps';
+import { prepareOutingMaps } from './outing-maps-run';
 import { lora, setRadioGps } from './radio';
 import { cameOver, tellContact } from './receiver';
 import { secureDelete, secureGet, secureSet } from './secure';
@@ -82,6 +84,8 @@ const seenKeyOf = (space: number) => `erevos.small-seen.${space}`;
 export function startLiveRun(): () => void {
   let stopped = false;
   const { space, key } = currentSpace();
+  // The maps kept on the phone: their key read while the space is open (lib/maps.ts).
+  void openMaps().catch(() => undefined);
   smallWay.start();
   // What small packets came, kept encrypted: one sent again after Erevos restarted is not taken twice.
   smallWay.keep = (saved) => void secureSet(seenKeyOf(space), encryptText(key, JSON.stringify(saved))).catch(() => undefined);
@@ -154,6 +158,8 @@ export function startLiveRun(): () => void {
     .then((saved) => {
       if (stopped || !saved) return;
       outings.load(JSON.parse(decryptText(key, saved)) as Outing[]);
+      // An outing going on gets its maps, as when the member said they are in (lib/outing-maps.ts).
+      for (const outing of outings.active()) prepareOutingMaps(outing);
     })
     .catch(() => undefined);
   // What comes on the open channel, heard only while this phone's SOS to all goes (lib/outing.ts).
@@ -327,6 +333,7 @@ export function startLiveRun(): () => void {
     live.keep = null;
     live.setWays(null);
     live.clear();
+    closeMaps();
     if (nearby.cameSmall === cameByLora) nearby.cameSmall = null;
     smallWay.stop();
   };

@@ -734,9 +734,19 @@ téléphone.
 - **Sur données mobiles**, Erevos demande d’abord, avec la taille de la carte : **Récupérer maintenant** ou **Attendre
   le Wi-Fi**.
 - **Par Tor :** la liste et les cartes arrivent par Tor, ainsi le serveur ne voit pas ton adresse internet (voir [Par
-  Tor](#tor)).
+  Tor](#tor)). En ANONYMOUS et INVISIBLE, toujours.
 - **Sur le téléphone :** les cartes gardées et la place qu’elles prennent ; chacune peut être supprimée, et récupérée
   plus tard.
+- **Gardées chiffrées :** chaque carte et leur liste sont chiffrées sur le téléphone, avec une clé dans le stockage
+  sécurisé du téléphone lui-même, pas avec ton mot de passe : qui peut ouvrir Erevos les voit, mais ce qu’il en reste
+  sur le téléphone après le bouton panique ne s’ouvre jamais, car il efface d’abord la clé. Les discussions cachées
+  voient les mêmes cartes, et n’en récupèrent ni n’en effacent jamais.
+- **Là où il n’y en a pas :** sous une position en direct, une carte du groupe ou une sortie, **Trouver une carte**
+  demande sa liste au serveur, seulement alors, et propose la plus petite carte qui a le lieu, avec sa taille.
+- **Pour une sortie :** dès que tu en es, les cartes choisies par celui qui la mène arrivent toutes seules, quelques
+  minutes plus tard, en Wi-Fi, jusqu’à 200 Mo en tout ; sinon la sortie dit **Carte : manquante** avec la taille, et
+  **Récupérer maintenant**. Elles sont effacées un mois après la fin de la sortie, sauf si tu les as récupérées
+  toi-même.
 - **Sur la carte :** fais-la glisser pour la déplacer, **+** et **−** pour te rapprocher ou t’éloigner. La mention des
   contributeurs d’OpenStreetMap y figure.
 

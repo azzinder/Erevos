@@ -699,9 +699,18 @@ un’uscita. **Impostazioni** → **Server e reti** → **Mappe senza internet**
   è controllato con l’elenco, e cancellato se non è la mappa che dice l’elenco.
 - **Con dati mobili** Erevos chiede prima, con la dimensione della mappa: **Scarica ora** o **Aspetta il Wi-Fi**.
 - **Tramite Tor:** l’elenco e le mappe arrivano tramite Tor, così il server non vede il tuo indirizzo internet (vedi
-  [Tramite Tor](#tor)).
+  [Tramite Tor](#tor)). In ANONYMOUS e INVISIBLE sempre.
 - **Sul telefono:** le mappe tenute e lo spazio che occupano; ognuna si può cancellare, e scaricare di nuovo più
   tardi.
+- **Tenute cifrate:** ogni mappa e il loro elenco sono cifrati sul telefono, con una chiave nell’archivio sicuro del
+  telefono stesso, non con la tua password: chi può aprire Erevos le vede, ma ciò che ne resta sul telefono dopo il
+  pulsante antipanico non si apre mai, perché cancella prima la chiave. Le chat nascoste vedono le stesse mappe, e non
+  ne scaricano né cancellano mai.
+- **Dove non c’è:** sotto una posizione dal vivo, una mappa del gruppo o un’uscita, **Trova una mappa** chiede al server
+  il suo elenco, solo allora, e offre la mappa più piccola che ha il posto, con la sua dimensione.
+- **Per un’uscita:** appena ci sei, le mappe scelte da chi la guida arrivano da sole, qualche minuto dopo, con il Wi-Fi,
+  fino a 200 MB in tutto; altrimenti l’uscita dice **Mappa: manca** con la dimensione, e **Scarica ora**. Queste si
+  cancellano un mese dopo la fine dell’uscita, a meno che non le abbia scaricate tu.
 - **Sulla mappa:** trascinala per spostarla, **+** e **−** per avvicinarti o allontanarti. Il credito ai contributori
   di OpenStreetMap si vede su di essa.
 
