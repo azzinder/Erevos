@@ -33,7 +33,7 @@ const NONCE = 12;
 const TAG = 16;
 const HEAD = 8;
 const CHUNK_SIZES = [64 * 1024, 256 * 1024, 1024 * 1024];
-const MOST_CHUNKS = 4096;
+const MOST_CHUNKS = 16384;
 // The most files held at once: a list of the Collection's, with its subtitles.
 const MOST_FILES = 4000;
 const ID = /^[0-9a-f]{32}$/;

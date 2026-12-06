@@ -4,7 +4,7 @@
 
 /**
  * The account's own devices on the same Wi-Fi or hotspot handing each other the chunks of large
- * files (the Collection's, up to 4 GB), fast: a TCP connection of its own, apart from the links of
+ * files (the Collection's, up to 16 GB), fast: a TCP connection of its own, apart from the links of
  * lan.js, whose frames of 16 KB go through the app. The phone's side is the same, in
  * app/modules/erevos-radio (ChunkChannel.kt). docs/sync.md, phase S3.
  *

@@ -73,7 +73,7 @@ const MARK = (() => {
 })();
 // As many chunks as a file of the Collection may have (lock/collection-data.ts COLLECTION_CHUNKS);
 // a small picture is one chunk.
-const MOST_CHUNKS = 4096;
+const MOST_CHUNKS = 16384;
 const MOST_NOTE = 16 * 1024;
 
 /** What a note holds: the file as it lies in its chunks, its small picture if it has one, and when it was taken. */

@@ -24,7 +24,7 @@ import { cameraView, collectionNative } from '../modules/erevos-collection';
 // and a photo or file of a chat, Erevos's, one on another network or an MMS. Each goes straight into the Collection, encrypted a piece at a
 // time, with a small picture of a photo. A file picked from the phone's files is read from
 // Android's link by modules/erevos-collection and encrypted as it is read, with no copy anywhere,
-// up to the Collection's 4 GB. A photo or file another app shared comes already encrypted the same
+// up to the Collection's 16 GB. A photo or file another app shared comes already encrypted the same
 // way (modules/erevos-collection, ShareActivity.kt), with no copy either. In a build without that,
 // and for the camera, the copies that Android or the picker leave in the app's cache are deleted
 // as soon as they are read. When the owner chose it (lock/collection-data.ts

@@ -139,10 +139,12 @@ t('moving and deleting files', async () => {
   assert.deepEqual(chunkNames(), []);
 });
 
-t('a file of the Collection may be about 4 GiB, 4096 chunks; a message keeps its 1000', async () => {
-  assert.equal(COLLECTION_CHUNKS, 4096);
-  assert.equal(MAX_COLLECTION_FILE, 4096 * room(CHUNK_SIZES[CHUNK_SIZES.length - 1]));
-  assert.ok(MAX_COLLECTION_FILE > 4 * 1000 * 1000 * 1000 && MAX_COLLECTION_FILE < 4 * 1024 * 1024 * 1024);
+t('a file of the Collection may be about 16 GiB, 16384 chunks; a message keeps its 1000', async () => {
+  assert.equal(COLLECTION_CHUNKS, 16384);
+  assert.equal(MAX_COLLECTION_FILE, 16384 * room(CHUNK_SIZES[CHUNK_SIZES.length - 1]));
+  assert.ok(MAX_COLLECTION_FILE > 16 * 1000 * 1000 * 1000 && MAX_COLLECTION_FILE < 16 * 1024 * 1024 * 1024);
+  // His 4.52 GB video (#117) fits, with room to spare.
+  assert.ok(MAX_COLLECTION_FILE > 4.52 * 1000 * 1000 * 1000 * 3);
   const p = place();
   // A file Android encrypted as it read it (modules/erevos-collection), as large as there may be:
   // the catalogue takes it, and keeps it when loaded again.

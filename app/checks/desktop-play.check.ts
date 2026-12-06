@@ -8,7 +8,7 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -16,7 +16,7 @@ import { test } from 'node:test';
 
 import { bytesSource } from '../lib/attachments';
 import { randomBytes } from '../lib/crypto';
-import { addToCollection, type CollectionPlace } from '../lock/collection-data';
+import { addToCollection, COLLECTION_CHUNKS, type CollectionPlace } from '../lock/collection-data';
 import { setCurrentSpace } from '../lock/keys';
 import { blobs, files } from './files-memory';
 
@@ -90,4 +90,9 @@ test("a file's bytes come from its chunks by range, and not once it is forgotten
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
+});
+
+test('the computer plays a file of the Collection as large as the Collection keeps', () => {
+  const play = readFileSync(join(import.meta.dirname, '../../desktop/play.js'), 'utf8');
+  assert.match(play, new RegExp(`const MOST_CHUNKS = ${COLLECTION_CHUNKS};`));
 });

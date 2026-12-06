@@ -17,7 +17,7 @@ import { sealedFile, type Holder } from './sealed-file';
 // which the owner keeps apart from the chats. Every file is kept as a message's file is
 // (lock/attachment-files.ts): encrypted with a key of its own, in chunks named at random lying
 // among the chats' chunks, of the same sizes, though a file here may have more of them (up to
-// COLLECTION_CHUNKS, about 4 GiB, where a message's has 1000 at most). So nothing on the phone
+// COLLECTION_CHUNKS, about 16 GiB, where a message's has 1000 at most). So nothing on the phone
 // tells a file of the Collection from a photo of a chat, nor whether any space or hidden place has
 // a Collection.
 // Only the catalogue says which chunks are whose, with their names, folders and keys: one sealed
@@ -169,8 +169,8 @@ export const FILE = 'erevos-collection';
 const BLOCK = 16 * 1024;
 
 /** The most chunks a file of the Collection has: more than a message's (MOST_CHUNKS), as the owner chose. */
-export const COLLECTION_CHUNKS = 4096;
-/** The largest file the Collection keeps, about 4 GiB: COLLECTION_CHUNKS of the largest size. */
+export const COLLECTION_CHUNKS = 16384;
+/** The largest file the Collection keeps, about 16 GiB: COLLECTION_CHUNKS of the largest size. */
 export const MAX_COLLECTION_FILE = COLLECTION_CHUNKS * room(CHUNK_SIZES[CHUNK_SIZES.length - 1]);
 /** How many deletions are remembered, the newest. */
 export const MAX_GONE = 2000;

@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Files up to 16 GB in the Collection** (#117): a video or file brought into the Collection can be up to 16 GB,
+  where it was 4 GB: 16384 chunks instead of 4096, on Android, the computer and the camera's drops
+  (`app/lock/collection-data.ts`, `SealedFile.kt`, `desktop/play.js`). A chat still sends 100 MB at most.
+  A linked device still on 4 GB leaves a larger file out of its Collection, without deleting it.
 - **The day over the messages in Matrix, XMPP and Nostr chats** (#110, Erevos+): as in Erevos's own chats, the day
   (Today, Yesterday, the weekday, or the date) now shows over the first message of each day, where only the time
   showed before (`app/app/matrix-chat.tsx`, `app/app/xmpp-chat.tsx`, `app/app/nostr-chat.tsx`, `app/lib/day-mark.ts`).
