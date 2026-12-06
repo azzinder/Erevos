@@ -680,9 +680,12 @@ export class Lora {
       return;
     }
     const id = newId();
-    // Hop limit 0 asks the radio for its own, as Meshtastic's apps do. The radio sends a piece
-    // again if it hears no radio pass it on.
-    const sent = this.mesh.write(toRadioPacket({ id, channel: 0, portnum: PRIVATE_APP, payload: next.piece, hopLimit: 0, wantAck: !next.small }));
+    // Hop limit 0 asks the radio for its own, as Meshtastic's apps do, but only for a packet that
+    // wants an ack (firmware 2.7.15 to 2.7.26): the radio sends a piece again if it hears
+    // no radio pass it on. A small packet wants none, so it says the hop limit itself, the radio's
+    // own (3 when it said none): with 0 no radio, nor a repeater, would pass it on.
+    const hopLimit = next.small ? this.hopLimit || 3 : 0;
+    const sent = this.mesh.write(toRadioPacket({ id, channel: 0, portnum: PRIVATE_APP, payload: next.piece, hopLimit, wantAck: !next.small }));
     if (!sent) return;
     // A radio that says nothing back took it, as older ones do not tell.
     this.sending = {

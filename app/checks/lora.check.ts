@@ -22,6 +22,7 @@ import { loraSent, loraSentFrom, loraSentState } from '../lib/lora-sent';
 import { ADMIN_APP, CONFIG_ONLY, fromRadio, loraWith, PRIVATE_APP, quieted, readFromRadio, toRadioPacket, type FromRadio } from '../lib/meshtastic';
 import { framesOf, Nearby, NoWayError, TooLargeForLoraError } from '../lib/nearby';
 import { RelayError } from '../lib/relay';
+import { newSmallKey, sealSmall } from '../lib/small-packet';
 import { files } from './files-memory';
 
 const require = createRequire(import.meta.url);
@@ -59,6 +60,8 @@ class Radio {
   up = false;
   connects = 0;
   written: { id: number; payload: Uint8Array }[] = [];
+  // Each packet's hop limit and whether it wants an ack, as written.
+  hops: { hopLimit: number; wantAck: boolean }[] = [];
   answer: (id: number) => number | null = () => 0;
   // Whether the air loses a piece this radio sent, before the others hear it.
   loses: (payload: Uint8Array) => boolean = () => false;
@@ -113,7 +116,7 @@ class Radio {
       return true;
     }
     assert.equal(said.portnum, PRIVATE_APP);
-    assert.ok(said.wantAck);
+    this.hops.push({ hopLimit: said.hopLimit, wantAck: said.wantAck });
     this.written.push({ id: said.id, payload: said.payload });
     const res = this.answer(said.id);
     setTimeout(() => {
@@ -776,5 +779,22 @@ test('the outings\' channels go on the radio together, a second outing too, and 
   // Restarting: nothing else goes till it is back.
   assert.equal(a.lora.changing(), true);
   assert.equal(a.lora.applySettings([{ lora: new Uint8Array(0) }]), false);
+  a.lora.turnOff();
+});
+
+test('a small packet goes with the radio\'s own hop limit, never 0, so radios and a repeater pass it on', async () => {
+  const air: Radio[] = [];
+  const a = phone(air, 1);
+  a.lora.turnOn('usb:1');
+  await until('the link', () => a.links.length === 1);
+  const link = a.links[0];
+  assert.ok(a.lora.sendFrame(link, framesOf(randomBytes(100))![0]));
+  await until('the message sent', () => a.radio.hops.length === 1);
+  assert.deepEqual(a.radio.hops[0], { hopLimit: 0, wantAck: true }, 'a whole message: the radio\'s own, by its ack');
+  const small = sealSmall(newSmallKey(), { kind: 'place', at: Date.now(), lat: 1, lon: 2 });
+  await until('the queue free', () => a.lora.state().waiting === 0);
+  assert.ok(a.lora.sendSmall(small, 'sos'));
+  await until('the small packet sent', () => a.radio.hops.length === 2);
+  assert.deepEqual(a.radio.hops[1], { hopLimit: 3, wantAck: false });
   a.lora.turnOff();
 });
