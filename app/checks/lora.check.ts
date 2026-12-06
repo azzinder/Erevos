@@ -19,7 +19,7 @@ import { E2E, toBase64Url, type Received } from '../lib/e2e';
 import { atMostPower, keepRadio, Lora, packetKey, piecesOf, type LoraSent, type LoraTiming, type RadioStore, type SavedRadio } from '../lib/lora';
 import { phoneCountry, regionFor, suggestion, zoneCountry } from '../lib/lora-region';
 import { loraSent, loraSentFrom, loraSentState } from '../lib/lora-sent';
-import { ADMIN_APP, CONFIG_ONLY, fromRadio, loraWith, PRIVATE_APP, quieted, readFromRadio, toRadioPacket, type FromRadio } from '../lib/meshtastic';
+import { ADMIN_APP, CONFIG_ONLY, fromRadio, loraWith, PRIVATE_APP, quieted, readFromRadio, TEXT_APP, toRadioPacket, type FromRadio } from '../lib/meshtastic';
 import { framesOf, Nearby, NoWayError, TooLargeForLoraError } from '../lib/nearby';
 import { RelayError } from '../lib/relay';
 import { newSmallKey, sealSmall } from '../lib/small-packet';
@@ -62,6 +62,7 @@ class Radio {
   written: { id: number; payload: Uint8Array }[] = [];
   // Each packet's hop limit and whether it wants an ack, as written.
   hops: { hopLimit: number; wantAck: boolean }[] = [];
+  texts: { portnum: number; payload: Uint8Array }[] = [];
   answer: (id: number) => number | null = () => 0;
   // Whether the air loses a piece this radio sent, before the others hear it.
   loses: (payload: Uint8Array) => boolean = () => false;
@@ -115,8 +116,9 @@ class Radio {
       this.settings(fromRadio.admin(said.payload));
       return true;
     }
-    assert.equal(said.portnum, PRIVATE_APP);
+    assert.ok(said.portnum === PRIVATE_APP || said.portnum === TEXT_APP);
     this.hops.push({ hopLimit: said.hopLimit, wantAck: said.wantAck });
+    this.texts.push({ portnum: said.portnum, payload: said.payload });
     this.written.push({ id: said.id, payload: said.payload });
     const res = this.answer(said.id);
     setTimeout(() => {
@@ -796,5 +798,26 @@ test('a small packet goes with the radio\'s own hop limit, never 0, so radios an
   assert.ok(a.lora.sendSmall(small, 'sos'));
   await until('the small packet sent', () => a.radio.hops.length === 2);
   assert.deepEqual(a.radio.hops[1], { hopLimit: 3, wantAck: false });
+  a.lora.turnOff();
+});
+
+test('an SOS to all goes as a plain text on the open channel, passed on, and texts there are heard only while one listens', async () => {
+  const air: Radio[] = [];
+  const a = phone(air, 1);
+  a.lora.turnOn('usb:1');
+  await until('the link', () => a.links.length === 1);
+  assert.ok(a.lora.sendPublicText('SOS 40.08530,22.35840 07:15Z'));
+  await until('sent', () => a.radio.texts.length === 1);
+  assert.equal(a.radio.texts[0].portnum, TEXT_APP);
+  assert.equal(new TextDecoder().decode(a.radio.texts[0].payload), 'SOS 40.08530,22.35840 07:15Z');
+  assert.deepEqual(a.radio.hops[0], { hopLimit: 3, wantAck: false });
+  const heard: string[] = [];
+  const text = (t: string, channel = 0) => toRadioPacket({ id: 9, channel, portnum: TEXT_APP, payload: new TextEncoder().encode(t), hopLimit: 3, wantAck: false });
+  a.lora.meshData(fromRadio.heard(77, text('not heard')));
+  const stop = a.lora.onPublicText((_from, t) => heard.push(t));
+  a.lora.meshData(fromRadio.heard(77, text('coming\u202e')));
+  a.lora.meshData(fromRadio.heard(77, text('on another channel', 2)));
+  stop();
+  assert.deepEqual(heard, ['coming']);
   a.lora.turnOff();
 });

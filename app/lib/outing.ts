@@ -87,6 +87,8 @@ export type OutingWays = {
   tellRadio?(place: Place & { alt?: number; at: number }): void;
   /** This phone's own radio's node, while one is linked; 0 or undefined when none. */
   radioNode?(): number;
+  /** Sends a plain text on the radios' open channel, to any Meshtastic app: an SOS to all. False when it did not go. */
+  sendPublic?(text: string): boolean;
   /** Asks a member's radio, on the outing's channel, where it is: what it was last told. */
   askRadio?(node: number, outing: Outing): Promise<(Place & { alt?: number; at: number }) | null>;
 };
@@ -124,6 +126,15 @@ export const OUTING_AFTER = 2 * 3600_000;
 const SOS_AFTER = 24 * 3600_000;
 /** How long before the end the owner is told it is near. */
 export const ENDING_WARN = 15 * 60_000;
+/** A member heard within this long is said heard, in this phone's places (Small heard). */
+const HEARD_RECENT = 10 * 60_000;
+/** The leader's and the base's mailbox: what is kept to say again, at most, and for how long. */
+export const MAIL_MOST = 8;
+export const MAIL_KEEP = 60 * 60_000;
+/** A member heard over LoRa again after this long quiet gets the mailbox, at most this often. */
+export const MAIL_QUIET = 10 * 60_000;
+/** An SOS to all on the open channel goes again this often, until stopped. */
+export const PUBLIC_SOS_EVERY = 5 * 60_000;
 /** The quick replies offered. */
 /** The invites kept unanswered at most, and how far ahead an outing may end (three days, and more time after). */
 const INVITES_MOST = 8;
@@ -134,6 +145,9 @@ export const QUICK = ["I'm fine", 'Wait for me', 'Going back', 'I need help', 'H
 // A name as it is kept: one line, without the marks that turn text around (as lock/e2e-data.ts cleanName,
 // not taken from there, which would make a circle of imports).
 const cleanName = (text: string) => text.replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2028\u2029\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim();
+
+// The time as an SOS to all says it: hours and minutes, UTC, as anyone reads it anywhere.
+const hourOf = (ms: number) => `${new Date(ms).toISOString().slice(11, 16)}Z`;
 
 const isId = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{16}$/.test(v);
 const isIdentity = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v);
@@ -199,6 +213,15 @@ export class Outings {
   private readonly watching = new Map<string, number>();
   // More time said over LoRa again, a few rounds, as one packet may be lost: how many more, and when last.
   private readonly untilAgain = new Map<string, { left: number; last: number }>();
+  // When each member last said, in their place, that they heard this phone.
+  private readonly heardMe = new Map<string, number>();
+  // The leader's and the base's mailbox, by outing: texts, cries for help not seen, their answers and
+  // more time, sealed as they went, said again over LoRa to a member heard again after a quiet while.
+  private readonly mail = new Map<string, { bytes: Uint8Array; level: SmallLevel; at: number; from: number; sos: boolean }[]>();
+  private readonly mailed = new Map<string, number>();
+  // This phone's SOS to all on the open channel, and what came there meanwhile, from anyone.
+  private publicSos: { outing: string; last: number } | null = null;
+  private readonly publicHeard: { from: number; text: string; at: number }[] = [];
   private readonly netFirst = new Map<string, number>();
   private readonly netLast = new Map<string, number>();
   // Each member's own radio, as they said it, by outing and number; and when this phone said its own.
@@ -260,6 +283,11 @@ export class Outings {
     this.answeredAt.clear();
     this.watching.clear();
     this.untilAgain.clear();
+    this.heardMe.clear();
+    this.mail.clear();
+    this.mailed.clear();
+    this.publicSos = null;
+    this.publicHeard.length = 0;
     this.netFirst.clear();
     this.netLast.clear();
     this.overNet.clear();
@@ -372,6 +400,7 @@ export class Outings {
     this.all.delete(id);
     this.heard.delete(id);
     this.mySos.delete(id);
+    if (this.publicSos?.outing === id) this.stopPublicSos();
     this.kept();
     if (outing.leader === '') {
       for (const member of outing.roster) if (member.i) await this.ways?.tell(member.i, { more: { outing: { o: id, end: true } } }).catch(() => undefined);
@@ -462,6 +491,14 @@ export class Outings {
     if (!outing || opened.from === outing.me) return;
     const small = opened.small;
     const way = node === NET_NODE || node === NEAR_NODE ? 'net' : 'lora';
+    // Heard over LoRa again after a quiet while: the mailbox goes to them; and what may be needed
+    // later is kept for the others.
+    if (way === 'lora') this.mailTo(outing, opened.from, now);
+    this.keepMail(outing, bytes, small, opened.from, now);
+    if (small.kind === 'place' && small.heard !== undefined) {
+      const bit = this.bitOf(outing, outing.me);
+      if (bit >= 0 && Math.floor(small.heard / 2 ** bit) % 2 === 1) this.heardMe.set(`${outing.id}:${opened.from}`, now);
+    }
     if (small.kind === 'place' || small.kind === 'sos') {
       const members = this.heard.get(outing.id) ?? new Map<number, Heard>();
       const last = members.get(opened.from);
@@ -592,6 +629,7 @@ export class Outings {
     const ways = this.ways;
     if (!ways) return false;
     const bytes = this.seal(outing, small);
+    this.keepMail(outing, bytes, small, outing.me, Date.now());
     const went = lora ? ways.sendSealed(bytes, level) : false;
     if (net) this.carry(this.all.get(outing.id)!, bytes, 'net', outing.me, small);
     return went;
@@ -609,7 +647,7 @@ export class Outings {
       const net = now - sent.net >= OUTING_NET_EVERY;
       if (lora || net) {
         const battery = ways.battery?.();
-        const small: Small = { kind: 'place', at: place.at, lat: place.lat, lon: place.lon, ...(place.alt !== undefined ? { alt: place.alt } : {}), ...(place.acc !== undefined ? { acc: place.acc } : {}), ...(battery !== undefined ? { battery } : {}) };
+        const small: Small = { kind: 'place', at: place.at, lat: place.lat, lon: place.lon, ...(place.alt !== undefined ? { alt: place.alt } : {}), ...(place.acc !== undefined ? { acc: place.acc } : {}), ...(battery !== undefined ? { battery } : {}), heard: this.heardMask(outing, now) };
         if (this.out(outing, small, 'place', lora, net) && lora) sent.lora = now;
         // The radio keeps it too, to say when asked should this phone go quiet (the black box).
         if (lora) ways.tellRadio?.(place);
@@ -624,6 +662,7 @@ export class Outings {
       if (outing.until <= now) this.sosAgain(outing, now);
       this.sayUntilAgain(outing, now);
     }
+    this.publicAgain(now);
     this.watch(now);
   }
 
@@ -633,7 +672,104 @@ export class Outings {
       this.sosAgain(outing, now);
       this.sayUntilAgain(outing, now);
     }
+    this.publicAgain(now);
     this.watch(now);
+  }
+
+  // A member's bit in what a place says of whom the phone heard: by the order of their numbers.
+  private bitOf(outing: Outing, number: number): number {
+    const numbers = outing.roster.map((m) => m.m).sort((a, b) => a - b);
+    const at = numbers.indexOf(number);
+    return at < 40 ? at : -1;
+  }
+
+  // Whom this phone heard lately, any way, as bits.
+  private heardMask(outing: Outing, now: number): number {
+    let mask = 0;
+    for (const [number, last] of this.heard.get(outing.id) ?? []) {
+      const bit = this.bitOf(outing, number);
+      if (bit >= 0 && number !== outing.me && now - last.came <= HEARD_RECENT) mask += 2 ** bit;
+    }
+    return mask;
+  }
+
+  // Keeps in the mailbox, on the leader's phone and the base's, what is of use later: texts, more
+  // time, cries for help and that they were seen; never places, nor a member's radio.
+  private keepMail(outing: Outing, bytes: Uint8Array, small: Small, from: number, now: number) {
+    if (outing.leader !== '' && !outing.bridge) return;
+    const text = small.kind === 'text' ? small.text : null;
+    if (small.kind !== 'sos' && small.kind !== 'seen' && (text === null || RADIO.test(text))) return;
+    let box = (this.mail.get(outing.id) ?? []).filter((m) => now - m.at <= MAIL_KEEP);
+    // Seen: that cry for help is no longer said again.
+    if (small.kind === 'seen') box = box.filter((m) => !(m.sos && m.from === small.of));
+    const sos = small.kind === 'sos' || text === SOS_NOWHERE;
+    const level: SmallLevel = sos || small.kind === 'seen' ? 'sos' : text !== null && UNTIL.test(text) ? 'place' : 'chat';
+    // Of one member's cries for help, only the last.
+    if (sos) box = box.filter((m) => !(m.sos && m.from === from));
+    box.push({ bytes, level, at: now, from, sos });
+    this.mail.set(outing.id, box.slice(-MAIL_MOST));
+  }
+
+  // A member heard over LoRa again after a quiet while: what the mailbox holds goes again, theirs
+  // not, at most once each quiet while. Those that had it already drop it again (Seen).
+  private mailTo(outing: Outing, from: number, now: number) {
+    if (outing.leader !== '' && !outing.bridge) return;
+    const key = `${outing.id}:${from}`;
+    const last = this.overLora.get(key);
+    if (last !== undefined && now - last <= MAIL_QUIET) return;
+    if (now - (this.mailed.get(key) ?? 0) <= MAIL_QUIET) return;
+    const box = (this.mail.get(outing.id) ?? []).filter((m) => now - m.at <= MAIL_KEEP && m.from !== from);
+    if (box.length === 0) return;
+    this.mailed.set(key, now);
+    for (const m of box) this.ways?.sendSealed(m.bytes, m.level);
+  }
+
+  /**
+   * Starts an SOS to all on the radios' open channel, beside the outing's own: plain, so any
+   * Meshtastic app shows it, with where the phone is and the time, never a name; every five minutes
+   * until stopped. Only when the owner asks, twice. False when there is no radio or no such outing.
+   */
+  startPublicSos(id: string, now = Date.now()): boolean {
+    if (!this.all.has(id) || !this.ways?.sendPublic || !this.ways.radioUp?.()) return false;
+    this.publicSos = { outing: id, last: 0 };
+    this.publicHeard.length = 0;
+    this.publicAgain(now);
+    this.changed();
+    return true;
+  }
+
+  /** Stops the SOS to all, and says so on the open channel. */
+  stopPublicSos(now = Date.now()): void {
+    if (!this.publicSos) return;
+    this.publicSos = null;
+    this.ways?.sendPublic?.(`SOS end ${hourOf(now)}`);
+    this.changed();
+  }
+
+  /** Whether the SOS to all goes on, for an outing. */
+  publicSosOf(id: string): boolean {
+    return this.publicSos?.outing === id;
+  }
+
+  /** What came on the open channel while the SOS to all went: from anyone, unencrypted, newest last. */
+  publicReplies(): { from: number; text: string; at: number }[] {
+    return [...this.publicHeard];
+  }
+
+  /** A plain text on the open channel (lib/lora.ts onPublicText): kept only while the SOS to all goes. */
+  publicCame(from: number, text: string, now = Date.now()): void {
+    if (!this.publicSos) return;
+    this.publicHeard.push({ from, text: text.slice(0, 240), at: now });
+    if (this.publicHeard.length > 50) this.publicHeard.shift();
+    this.changed();
+  }
+
+  private publicAgain(now: number) {
+    const on = this.publicSos;
+    if (!on || now - on.last < PUBLIC_SOS_EVERY) return;
+    const here = this.here;
+    const where = here ? ` ${here.lat.toFixed(5)},${here.lon.toFixed(5)}` : '';
+    if (this.ways?.sendPublic?.(`SOS${where} ${hourOf(now)}`)) on.last = now;
   }
 
   // The leader's more time, over LoRa again each round, a few times.
@@ -734,7 +870,7 @@ export class Outings {
   }
 
   /** Each member and where they were last; `lost` when not heard for three rounds, `far` past the outing's distance. */
-  members(id: string, now = Date.now()): { member: Member; heard: Heard | null; lost: boolean; far: boolean; metres: number | null }[] {
+  members(id: string, now = Date.now()): { member: Member; heard: Heard | null; lost: boolean; far: boolean; metres: number | null; heardMe: number | null }[] {
     const outing = this.all.get(id);
     if (!outing) return [];
     const heard = this.heard.get(id) ?? new Map<number, Heard>();
@@ -747,7 +883,7 @@ export class Outings {
       const since = last ? last.came : this.watching.get(id);
       const lost = since !== undefined && now - since > LOST_ROUNDS * OUTING_LORA_EVERY * 2;
       const far = outing.far > 0 && metres !== null && metres > outing.far;
-      return { member, heard: last, lost, far, metres };
+      return { member, heard: last, lost, far, metres, heardMe: this.heardMe.get(`${id}:${m}`) ?? null };
     });
   }
 

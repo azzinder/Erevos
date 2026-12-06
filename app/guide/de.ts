@@ -687,12 +687,18 @@ LoRa-Funkgerät (siehe [Über LoRa-Funk](#lora)).
   SOS wurde gesehen**. Bevor dein Handy deinen Ort gefunden hat, geht es ohne, und die anderen sehen den letzten Ort,
   den sie von dir hatten. Daneben steht **112 anrufen**. Die Handys der anderen läuten eine Mitteilung wie einen Wecker
   und vibrieren, auch gesperrt, und sagen nur, dass ein Ausflug sie braucht.
+- **SOS an alle:** Solange dein SOS geht, fragt **SOS an alle mit Meshtastic-Funkgerät** zuerst nach und sendet es dann
+  unverschlüsselt auf dem offenen Kanal der Funkgeräte an jeden mit einem Meshtastic-Funkgerät in Reichweite: SOS, dein
+  Ort und die Uhrzeit, nie dein Name, alle 5 Minuten bis **SOS an alle beenden**. Jeder kann es lesen, und es lässt sich
+  nicht zurücknehmen; es ist kein Rettungsdienst, und vielleicht hören es nur wenige. Was inzwischen auf diesem Kanal
+  zurückkommt, erscheint als von einem unbekannten Funkgerät, unverschlüsselt, vielleicht nicht wahr.
 - **Kurze Texte:** bis 160 Bytes je Text (auf Griechisch etwa 80 Buchstaben), mit schnellen: **Mir geht's gut**,
   **Wartet auf mich**, **Ich gehe zurück**, **Ich brauche Hilfe**, **Hier**. **Bereit?** des Leiters fragt alle, die
   mit einem Tippen antworten.
 - **Verloren oder weit:** Wer über 15 Minuten nicht zu hören war, heißt **seit über 15 Minuten nicht gehört**, wer
   weiter weg ist, als der Ausflug erlaubt, **weiter weg als erlaubt**, mit einer Mitteilung. Fünfzehn Minuten vor dem
-  Ende bekommt auch jeder eine Mitteilung.
+  Ende bekommt auch jeder eine Mitteilung. Neben jedem Mitglied sagt **hat dich vor … Minuten gehört**, wann sein Handy
+  zuletzt sagte, dass es deines gehört hat.
 - **Sendezeit:** Der Ausflug sagt, wie viel der Sendezeit dieser Stunde dein Funkgerät verbraucht hat. Ab der Hälfte
   gehen Orte seltener; gegen Ende gehen nur Orte und SOS, und Texte warten, bis wieder Sendezeit frei ist.
 - **Ihr Funkgerät fragen:** Verstummt das Handy eines Mitglieds, fragt **Ihr Funkgerät fragen, wo sie sind** dessen
@@ -700,8 +706,11 @@ LoRa-Funkgerät (siehe [Über LoRa-Funk](#lora)).
   mit dem Ort, den ihm das Handy zuletzt sagte, oder den sein GPS fand, übernommen nur, wenn er neuer ist als das, was
   vom Handy kam.
 - **Dieses Handy ist die Basis:** Ein Handy, das mit Funkgerät dort bleibt, wo es Internet gibt, trägt den Ausflug
-  zwischen LoRa und Internet, damit auch die zu Hause ihn sehen. Das Handy eines Mitglieds mit Funkgerät trägt
-  außerdem über LoRa weiter, was über ein Telefon in der Nähe zu ihm kam. Sonst wird nichts getragen.
+  zwischen LoRa und Internet, damit auch die zu Hause ihn sehen. Das Handy eines Mitglieds mit Funkgerät trägt außerdem
+  über LoRa weiter, was über ein Telefon in der Nähe zu ihm kam. Sonst wird nichts getragen. Die Handys der Basis und
+  des Leiters behalten die letzten Texte, noch nicht gesehene SOS, ihre Antworten und mehr Zeit, eine Stunde lang,
+  höchstens 8, und senden sie über LoRa erneut an ein Mitglied, das nach 10 Minuten Stille wieder zu hören ist; nie alte
+  Orte.
 - **Zum Ende:** Der Leiter hat **Mehr Zeit**, das über LoRa auch die ohne Internet erreicht, und **Ausflug für alle
   beenden**; die anderen **Ausflug verlassen**, und der Leiter erfährt es. Dein Ort geht dann nicht mehr hinaus, ebenso
   wenn seine Zeit um ist. **Teilen beenden** in der Mitteilung deines Orts beendet, was an Chats geht; der Ausflug sieht

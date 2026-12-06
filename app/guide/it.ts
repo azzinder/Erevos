@@ -647,12 +647,18 @@ LoRa](#lora)).
   SOS è stato visto**. Prima che il tuo telefono abbia trovato dove sei, va senza, e gli altri vedono l’ultimo punto che
   avevano di te. Accanto c’è **Chiama il 112**. I telefoni degli altri suonano una notifica come una sveglia e vibrano,
   anche bloccati, dicendo solo che un’uscita ha bisogno di loro.
+- **SOS a tutti:** mentre va il tuo SOS, **SOS a tutti con una radio Meshtastic** chiede prima, poi lo invia non cifrato
+  sul canale aperto delle radio a chiunque abbia una radio Meshtastic a portata: SOS, dove sei e l’ora, mai il tuo nome,
+  ogni 5 minuti fino a **Ferma l’SOS a tutti**. Chiunque può leggerlo e non si può ritirare; non è un servizio di
+  soccorso, e forse lo sentono in pochi. Ciò che torna su quel canale nel frattempo appare come da una radio
+  sconosciuta, non cifrato, forse non vero.
 - **Testi brevi:** fino a 160 byte ciascuno (in greco, circa 80 lettere), con quelli rapidi: **Sto bene**,
   **Aspettatemi**, **Torno indietro**, **Ho bisogno di aiuto**, **Qui**. Il **Pronti?** del capo chiede a tutti, che
   rispondono con un tocco.
 - **Perso o lontano:** chi non si sente da oltre 15 minuti è detto **non sentito da oltre 15 minuti**, chi è più lontano
   di quanto l’uscita consente **più lontano del consentito**, con una notifica. Quindici minuti prima della fine, ognuno
-  riceve anche una notifica.
+  riceve anche una notifica. Accanto a ogni membro, **ti ha sentito … minuti fa** dice quando il suo telefono ha detto
+  l’ultima volta di aver sentito il tuo.
 - **Tempo in onda:** l’uscita dice quanto dell’aria di quest’ora ha usato la tua radio. Oltre la metà, le posizioni
   vanno più di rado; verso la fine vanno solo posizioni e SOS, e i testi aspettano che l’aria si liberi.
 - **Chiedi alla sua radio:** quando il telefono di un membro tace, **Chiedi alla sua radio dove si trova** interroga la
@@ -661,7 +667,9 @@ LoRa](#lora)).
   dal telefono.
 - **Questo telefono è la base:** un telefono lasciato dove c’è internet, con una radio, porta l’uscita tra LoRa e
   internet, così vede anche chi è a casa. Il telefono di un membro con una radio porta inoltre via LoRa ciò che gli è
-  arrivato da un telefono vicino. Nient’altro viene portato.
+  arrivato da un telefono vicino. Nient’altro viene portato. I telefoni della base e del capo tengono gli ultimi testi,
+  gli SOS non ancora visti, le loro risposte e il tempo in più, per un’ora, al massimo 8, e li rimandano via LoRa a un
+  membro che si risente dopo 10 minuti di silenzio; mai vecchie posizioni.
 - **Per finire:** il capo ha **Più tempo**, che arriva via LoRa anche a chi è senza internet, e **Termina l'uscita per
   tutti**; gli altri **Lascia l'uscita**, e il capo lo sa. Dove sei smette allora di partire, e quando il suo tempo
   finisce. **Interrompi la condivisione** nella notifica della tua posizione ferma ciò che va alle chat; l’uscita vede

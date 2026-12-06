@@ -648,11 +648,17 @@ una radio LoRa](#lora)).
   visto**. Antes de que tu teléfono sepa dónde estás, va sin ello, y los demás ven el último lugar que tenían de ti. Al
   lado está **Llamar al 112**. Los teléfonos de los demás suenan con un aviso como una alarma y vibran, también
   bloqueados, diciendo solo que una salida los necesita.
+- **SOS a todos:** mientras va tu SOS, **SOS a todos con radio Meshtastic** pregunta primero y luego lo envía sin cifrar
+  por el canal abierto de las radios a quien tenga una radio Meshtastic al alcance: SOS, dónde estás y la hora, nunca tu
+  nombre, cada 5 minutos hasta **Detener el SOS a todos**. Cualquiera puede leerlo y no se puede retirar; no es un
+  servicio de rescate, y quizá lo oigan pocos. Lo que llegue por ese canal mientras tanto se muestra como de una radio
+  desconocida, sin cifrar, que puede no ser cierto.
 - **Textos cortos:** hasta 160 bytes cada uno (en griego, unas 80 letras), con rápidos: **Estoy bien**, **Esperadme**,
   **Vuelvo**, **Necesito ayuda**, **Aquí**. El **¿Listos?** del líder pregunta a todos, que responden con un toque.
 - **Perdido o lejos:** quien no se oye en más de 15 minutos aparece **sin oírse desde hace más de 15 minutos**, quien
   está más lejos de lo que permite la salida **más lejos de lo permitido**, con un aviso. Quince minutos antes del
-  final, cada uno recibe también un aviso.
+  final, cada uno recibe también un aviso. Junto a cada miembro, **te oyó hace … minutos** dice cuándo su teléfono dijo
+  por última vez que oyó el tuyo.
 - **Tiempo en el aire:** la salida dice cuánto del aire de esta hora ha usado tu radio. Pasada la mitad, los lugares
   van más espaciados; cerca del final, solo van lugares y SOS, y los textos esperan a que se libere el aire.
 - **Preguntar a su radio:** cuando el teléfono de un miembro se calla, **Preguntar a su radio dónde está** pregunta a su
@@ -661,7 +667,9 @@ una radio LoRa](#lora)).
   teléfono.
 - **Este teléfono es la base:** un teléfono que queda donde hay internet, con una radio, lleva la salida entre LoRa e
   internet, para que también la vean los que están en casa. El teléfono de un miembro con radio también lleva por LoRa
-  lo que le llegó por un teléfono cercano. No se lleva nada más.
+  lo que le llegó por un teléfono cercano. No se lleva nada más. Los teléfonos de la base y del líder guardan los
+  últimos textos, los SOS que nadie vio aún, sus respuestas y el tiempo extra, durante una hora, 8 como mucho, y los
+  reenvían por LoRa a un miembro que se vuelve a oír tras 10 minutos de silencio; nunca lugares viejos.
 - **Para terminar:** el líder tiene **Más tiempo**, que llega por LoRa también a quienes no tienen internet, y
   **Terminar la salida para todos**; los demás, **Salir de la salida**, y el líder se entera. Dónde estás deja de
   enviarse entonces, y cuando se acaba su tiempo. **Dejar de compartir** en el aviso de tu ubicación detiene lo que va a

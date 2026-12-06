@@ -3,9 +3,9 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { isSmall } from './small-packet';
-import { channelWithoutPlace, CONFIG_ONLY, GPS_NOT_PRESENT, loraWith, MAX_PAYLOAD, noChannel, outingChannel, POSITION_APP, positionBytes, PRIVATE_APP, quieted, readFromRadio, readPosition, restored, toRadioAdmin, toRadioPacket, toRadioTo, wantConfig, type Admin, type LoraChange } from './meshtastic';
+import { channelWithoutPlace, CONFIG_ONLY, GPS_NOT_PRESENT, loraWith, MAX_PAYLOAD, noChannel, outingChannel, POSITION_APP, positionBytes, PRIVATE_APP, quieted, readFromRadio, readPosition, restored, TEXT_APP, toRadioAdmin, toRadioPacket, toRadioTo, wantConfig, type Admin, type LoraChange } from './meshtastic';
 import { framesOf, SLOW_PREFIX } from './nearby';
-import { fromBase64, randomBytes, toBase64 } from './crypto';
+import { fromBase64, randomBytes, toBase64, utf8Decode, utf8Encode } from './crypto';
 import { recover, sparesOf } from './fec';
 import { t, mark } from './i18n';
 
@@ -175,7 +175,7 @@ export function packetKey(packet: Uint8Array): string {
 
 // A piece waiting for the radio, and whose packet it is; `small`: a small packet (lib/small-packet.ts),
 // sent once with no radio asked to pass word back, as what it says comes again soon.
-type Queued = { piece: Uint8Array; at: number; key: string; small?: true };
+type Queued = { piece: Uint8Array; at: number; key: string; small?: true; portnum?: number };
 
 /**
  * How urgent a small packet is, for the air time left this hour: an SOS goes whatever is left; where
@@ -240,6 +240,8 @@ export class Lora {
   // What this radio sent in the last hour, as Erevos counts it: when, and seconds on the air.
   private air: { at: number; s: number }[] = [];
   private readonly smallListeners = new Set<(from: number, bytes: Uint8Array, snr?: number) => void>();
+  // Plain texts on the open channel (0), from any Meshtastic radio: heard only while one listens.
+  private readonly publicListeners = new Set<(from: number, text: string) => void>();
   // Its channels, as it sent them (Channel), by index.
   private gpsMode: number | null = null;
   // Its firmware's version and its hardware (DeviceMetadata), as it said them.
@@ -621,6 +623,27 @@ export class Lora {
     return true;
   }
 
+  /**
+   * Sends a plain text on the open channel (0), as any Meshtastic app shows it, unencrypted: only for
+   * an SOS to all (lib/outing.ts), before what waits, whatever air is left. False when not linked.
+   */
+  sendPublicText(text: string): boolean {
+    const bytes = utf8Encode(text);
+    if (!this.link() || bytes.length === 0 || bytes.length > MAX_PAYLOAD) return false;
+    this.queue.splice(this.sending ? 1 : 0, 0, { piece: bytes, at: Date.now(), key: `public:${newId()}`, small: true, portnum: TEXT_APP });
+    this.pump();
+    this.changed();
+    return true;
+  }
+
+  /** Calls `listener` with each plain text on the open channel from another radio. Returns how to stop. */
+  onPublicText(listener: (from: number, text: string) => void): () => void {
+    this.publicListeners.add(listener);
+    return () => {
+      this.publicListeners.delete(listener);
+    };
+  }
+
   /** Calls `listener` with each small packet another radio sent: its node, its bytes, how clearly it was heard (dB). Returns how to stop. */
   onSmall(listener: (from: number, bytes: Uint8Array, snr?: number) => void): () => void {
     this.smallListeners.add(listener);
@@ -685,7 +708,7 @@ export class Lora {
     // no radio pass it on. A small packet wants none, so it says the hop limit itself, the radio's
     // own (3 when it said none): with 0 no radio, nor a repeater, would pass it on.
     const hopLimit = next.small ? this.hopLimit || 3 : 0;
-    const sent = this.mesh.write(toRadioPacket({ id, channel: 0, portnum: PRIVATE_APP, payload: next.piece, hopLimit, wantAck: !next.small }));
+    const sent = this.mesh.write(toRadioPacket({ id, channel: 0, portnum: next.portnum ?? PRIVATE_APP, payload: next.piece, hopLimit, wantAck: !next.small }));
     if (!sent) return;
     // A radio that says nothing back took it, as older ones do not tell.
     this.sending = {
@@ -784,6 +807,9 @@ export class Lora {
       if (said.portnum === PRIVATE_APP && said.from !== this.node) {
         if (isSmall(said.payload)) this.smallListeners.forEach((listener) => listener(said.from, said.payload, said.snr));
         else this.pieceIn(said.from, said.payload, now);
+      } else if (said.portnum === TEXT_APP && said.channel === 0 && said.from !== this.node && this.publicListeners.size > 0) {
+        const text = utf8Decode(said.payload).replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').trim().slice(0, 240);
+        if (text) this.publicListeners.forEach((listener) => listener(said.from, text));
       } else if (said.portnum === POSITION_APP && said.from !== this.node) {
         const place = readPosition(said.payload);
         if (place) this.placeListeners.forEach((listener) => listener(said.from, said.channel, place));

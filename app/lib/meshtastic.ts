@@ -33,6 +33,8 @@ const REPEATER_NAME_EVERY = 7 * 24 * 3600;
 export const T114 = 69;
 /** Meshtastic's port for where a radio is (Position). */
 export const POSITION_APP = 3;
+/** A plain text message, as every Meshtastic app shows it (PortNum.TEXT_MESSAGE_APP). */
+export const TEXT_APP = 1;
 /** Every bit of a place kept, on a channel (ModuleSettings.position_precision); 0: none said. */
 const FULL_PRECISION = 32;
 // Channel roles (Channel.Role).

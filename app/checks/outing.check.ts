@@ -15,7 +15,7 @@ import { compareVersions, readFirmware } from '../lib/firmware-list';
 import { LiveShares, type LiveWays } from '../lib/live-place';
 import { readOffers } from '../lib/map-list';
 import { channelWithoutPlace, fromRadio, loraWith, noChannel, outingChannel, positionBytes, quieted, readFromRadio, readPosition } from '../lib/meshtastic';
-import { checkedOuting, ENDING_WARN, NEAR_NODE, OUTING_AFTER, Outings, OUTING_LORA_EVERY, READY_ASK, READY_SAID, SOS_NOWHERE, type OutingSignal, type OutingWays } from '../lib/outing';
+import { checkedOuting, ENDING_WARN, MAIL_QUIET, NEAR_NODE, OUTING_AFTER, Outings, PUBLIC_SOS_EVERY, OUTING_LORA_EVERY, READY_ASK, READY_SAID, SOS_NOWHERE, type OutingSignal, type OutingWays } from '../lib/outing';
 import { findEntry, MapFile, readDirectory, tileId, tileOf, placeOf } from '../lib/pmtiles';
 import { isSmall, MAX_SMALL_TEXT, newSmallKey, openSmall, sealSmall, Seen, type Small } from '../lib/small-packet';
 
@@ -599,4 +599,74 @@ test('more time is said over LoRa again for a few rounds, and none too far ahead
   member.heardSmall(openSmall(far, member.keys())!, far, 0x1111, undefined, t);
   assert.equal(member.get(outing.id)!.until, until);
   deliver();
+});
+
+test('the leader\'s mailbox: texts, SOS not seen and more time go again to a member heard over LoRa after a quiet while, never places', async () => {
+  const { leader, member, memberId, air } = pair();
+  const otherId = '3'.repeat(64);
+  const outing = await leader.create('x', 120, [{ i: memberId, n: '' }, { i: otherId, n: '' }], [], 0);
+  await member.answer(outing.id, true);
+  leader.came(otherId, { o: outing.id, join: 0x3333 });
+  const t0 = Date.now();
+  const key = { key: Buffer.from(outing.key, 'base64url'), me: 0x3333, count: 0, until: 0 };
+  const hear = (small: Small, node: number, at: number, k = key) => {
+    const bytes = sealSmall(k, small);
+    leader.heardSmall(openSmall(bytes, leader.keys())!, bytes, node, undefined, at);
+  };
+  // The third member, over LoRa: a text, a place, an SOS.
+  hear({ kind: 'place', at: t0, lat: 1, lon: 2 }, 0x3333, t0);
+  hear({ kind: 'text', at: t0, text: 'Wait for me' }, 0x3333, t0 + 1000);
+  hear({ kind: 'sos', at: t0, lat: 1, lon: 2 }, 0x3333, t0 + 2000);
+  leader.say(outing.id, 'Going back', t0 + 3000);
+  air.splice(0);
+  // The member, heard over LoRa for the first time: what the mailbox holds goes, never a place.
+  const mine = { key: Buffer.from(outing.key, 'base64url'), me: member.get(outing.id)!.me, count: 0, until: 0 };
+  hear({ kind: 'place', at: t0, lat: 5, lon: 6 }, 0x2222, t0 + 4000, mine);
+  assert.deepEqual(air.map((a) => a.level), ['chat', 'sos', 'chat']);
+  air.splice(0);
+  // Heard again soon after: nothing again.
+  hear({ kind: 'place', at: t0 + 60_000, lat: 5, lon: 6 }, 0x2222, t0 + 60_000, mine);
+  assert.equal(air.length, 0);
+  // The SOS seen: it is no longer in the mailbox; quiet a while, then heard: the rest goes.
+  leader.sawSos(outing.id, 0x3333);
+  air.splice(0);
+  hear({ kind: 'place', at: t0 + 30 * 60_000, lat: 5, lon: 6 }, 0x2222, t0 + 60_000 + MAIL_QUIET + 1000, mine);
+  assert.deepEqual(air.map((a) => a.level), ['chat', 'chat', 'sos'], 'the texts, and that the SOS was seen');
+});
+
+test('each place says whom the phone heard lately, so the others see that they were heard', async () => {
+  const { leader, member, memberId, deliver } = pair();
+  const outing = await leader.create('x', 60, [{ i: memberId, n: '' }], [], 0);
+  await member.answer(outing.id, true);
+  const t0 = Date.now();
+  member.moved({ lat: 1, lon: 2, at: t0 }, t0);
+  deliver();
+  assert.equal(member.members(outing.id, t0)[0].heardMe, null, 'the leader heard no one yet');
+  leader.moved({ lat: 1, lon: 2, at: t0 + 1000 }, t0 + 1000);
+  deliver();
+  assert.ok(member.members(outing.id, t0 + 1000)[0].heardMe !== null, 'the leader heard the member');
+});
+
+test('an SOS to all: only when asked, on the open channel, no name, every 5 minutes until stopped; what comes back kept only meanwhile', async () => {
+  const said: string[] = [];
+  const outings = new Outings();
+  const id = '0'.repeat(15) + '9';
+  outings.load([{ id, name: 'x', key: 'A'.repeat(43), me: 5, count: 0, leader: '', until: Date.now() + 3600_000, invited: [], roster: [{ i: '', n: 'Μαρία', m: 5 }], maps: [], far: 0, state: 'in' }]);
+  outings.setWays({ tell: async () => undefined, sendSealed: () => true, takeIn: () => undefined, isContact: () => false, air: () => 0, radioUp: () => true, sendPublic: (text) => (said.push(text), true) });
+  outings.publicCame(7, 'before');
+  const t0 = Date.parse('2026-12-06T07:15:00Z');
+  outings.moved({ lat: 40.0853, lon: 22.3584, at: t0 }, t0);
+  assert.equal(said.length, 0, 'never by itself');
+  assert.ok(outings.startPublicSos(id, t0));
+  assert.deepEqual(said, ['SOS 40.08530,22.35840 07:15Z']);
+  outings.tick(t0 + 60_000);
+  outings.tick(t0 + PUBLIC_SOS_EVERY + 1000);
+  assert.equal(said.length, 2);
+  outings.publicCame(7, 'coming');
+  assert.deepEqual(outings.publicReplies().map((r) => r.text), ['coming'], 'only what came while it went');
+  outings.stopPublicSos(t0 + PUBLIC_SOS_EVERY + 2000);
+  assert.equal(said.at(-1), 'SOS end 07:20Z');
+  assert.ok(said.every((s) => !s.includes('Μαρία')));
+  outings.tick(t0 + 3 * PUBLIC_SOS_EVERY);
+  assert.equal(said.length, 3);
 });

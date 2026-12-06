@@ -626,19 +626,27 @@ ili udalji. Na Androidu, najbolje s LoRa radijem za svakog (pogledajte [Preko Lo
   nego što vaš telefon pronađe gdje ste, ide bez toga, a ostali vide posljednje mjesto koje su imali od vas. Pored je
   **Pozovi 112**. Telefoni ostalih zvone obavještenjem kao alarmom i vibriraju, i zaključani, govoreći samo da ih izlet
   treba.
+- **SOS svima:** dok vaš SOS ide, **SOS svima s Meshtastic radijom** prvo pita, pa ga šalje nešifrovano na otvorenom
+  kanalu radija svakome s Meshtastic radijom u dometu: SOS, gdje ste i vrijeme, nikad vaše ime, svakih 5 minuta dok ne
+  dodirnete **Zaustavi SOS svima**. Svako ga može pročitati i ne može se povući; nije služba spašavanja, i možda ga čuje
+  malo njih. Ono što u međuvremenu stigne na tom kanalu pokazuje se kao s nepoznatog radija, nešifrovano, možda nije
+  istina.
 - **Kratki tekstovi:** do 160 bajtova svaki (na grčkom oko 80 slova), s brzim: **Dobro sam**, **Sačekajte me**,
   **Vraćam se**, **Trebam pomoć**, **Ovdje**. Vođino **Spremni?** pita sve, a oni odgovaraju jednim dodirom.
 - **Izgubljen ili daleko:** ko se nije čuo više od 15 minuta piše **nije se čuo više od 15 minuta**, ko je dalje nego
   što izlet dozvoljava **dalje nego što je dozvoljeno**, uz obavještenje. Petnaest minuta prije kraja, svako dobije i
-  obavještenje.
+  obavještenje. Pored svakog člana, **čuo vas je prije … minuta** kaže kad je njegov telefon posljednji put rekao da je
+  čuo vaš.
 - **Vrijeme u eteru:** izlet kaže koliko je vaš radio potrošio od etera ovog sata. Preko pola, lokacije idu rjeđe;
   pred kraj idu samo lokacije i SOS, a tekstovi čekaju da se eter oslobodi.
 - **Pitajte njihov radio:** kad telefon člana utihne, **Pitaj njihov radio gdje su** pita njegov radio na vlastitom
   kanalu izleta, nakon što je njegov telefon rekao koji je radio njegov. Odgovara s mjestom koje mu je telefon zadnje
   rekao, ili koje je našao njegov GPS, uzetim samo ako je novije od onoga što je stiglo s telefona.
-- **Ovaj telefon je baza:** telefon ostavljen gdje ima interneta, s radijem, prenosi izlet između LoRa veze i
-  interneta, da vide i oni kod kuće. Telefon člana s radijem takođe prenosi preko LoRa veze ono što mu je stiglo preko
-  telefona u blizini. Ništa drugo se ne prenosi.
+- **Ovaj telefon je baza:** telefon ostavljen gdje ima interneta, s radijem, prenosi izlet između LoRa veze i interneta,
+  da vide i oni kod kuće. Telefon člana s radijem takođe prenosi preko LoRa veze ono što mu je stiglo preko telefona u
+  blizini. Ništa drugo se ne prenosi. Telefoni baze i vođe čuvaju posljednje tekstove, SOS koje još niko nije vidio,
+  odgovore na njih i produženje, jedan sat, najviše 8, i ponovo ih šalju preko LoRe članu koji se ponovo čuje nakon 10
+  minuta tišine; nikad stara mjesta.
 - **Za kraj:** vođa ima **Više vremena**, koje preko LoRe stiže i do onih bez interneta, i **Završi izlet za sve**;
   ostali **Napusti izlet**, i vođa to sazna. Vaša lokacija tada prestaje ići, i kad mu istekne vrijeme. **Prekini
   dijeljenje** u obavještenju o vašoj lokaciji zaustavlja ono što ide u razgovore; izlet i dalje vidi gdje ste dok ga ne

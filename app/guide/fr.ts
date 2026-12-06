@@ -677,12 +677,18 @@ SOS, textes courts, et un mot quand quelqu’un se perd ou s’éloigne. Sur And
   alors **Ton SOS a été vu**. Avant que ton téléphone ait trouvé où tu es, il part sans, et les autres voient le dernier
   endroit qu’ils avaient de toi. **Appeler le 112** est à côté. Les téléphones des autres sonnent une notification comme
   une alarme et vibrent, verrouillés aussi, en disant seulement qu’une sortie a besoin d’eux.
+- **SOS à tous :** tant que ton SOS part, **SOS à tous avec une radio Meshtastic** demande d’abord, puis l’envoie non
+  chiffré sur le canal ouvert des radios à quiconque a une radio Meshtastic à portée : SOS, ta position et l’heure,
+  jamais ton nom, toutes les 5 minutes jusqu’à **Arrêter le SOS à tous**. N’importe qui peut le lire et il ne peut pas
+  être repris ; ce n’est pas un service de secours, et peu l’entendront peut-être. Ce qui revient sur ce canal
+  entre-temps s’affiche comme venant d’une radio inconnue, non chiffré, peut-être faux.
 - **Textes courts :** jusqu’à 160 octets chacun (en grec, environ 80 lettres), avec des rapides : **Je vais bien**,
   **Attendez-moi**, **Je fais demi-tour**, **J'ai besoin d'aide**, **Ici**. Le **Prêts ?** du chef demande à tous, qui
   répondent d’un geste.
 - **Perdu ou loin :** celui qu’on n’entend plus depuis plus de 15 minutes est dit **pas entendu depuis plus de 15
   minutes**, celui plus loin que la sortie ne le permet **plus loin que permis**, avec une notification. Quinze minutes
-  avant la fin, chacun reçoit aussi une notification.
+  avant la fin, chacun reçoit aussi une notification. À côté de chaque membre, **t’a entendu il y a … minutes** dit
+  quand son téléphone a dit pour la dernière fois avoir entendu le tien.
 - **Temps d’antenne :** la sortie dit combien de l’antenne de cette heure ta radio a utilisé. Passé la moitié, les
   positions partent moins souvent ; vers la fin, seuls les positions et le SOS partent, et les textes attendent que
   l’antenne se libère.
@@ -692,7 +698,10 @@ SOS, textes courts, et un mot quand quelqu’un se perd ou s’éloigne. Sur And
   venu de son téléphone.
 - **Ce téléphone est la base :** un téléphone laissé là où il y a internet, avec une radio, porte la sortie entre LoRa
   et internet, pour que ceux restés à la maison voient aussi. Le téléphone d’un membre avec une radio porte aussi par
-  LoRa ce qui lui est venu par un téléphone à proximité. Rien d’autre n’est porté.
+  LoRa ce qui lui est venu par un téléphone à proximité. Rien d’autre n’est porté. Les téléphones de la base et du chef
+  gardent les derniers textes, les SOS pas encore vus, leurs réponses et le temps en plus, pendant une heure, 8 au plus,
+  et les renvoient par LoRa à un membre qu’on entend de nouveau après 10 minutes de silence ; jamais d’anciennes
+  positions.
 - **Pour finir :** le chef a **Plus de temps**, qui atteint aussi par LoRa ceux qui n’ont pas internet, et **Terminer la
   sortie pour tous** ; les autres **Quitter la sortie**, et le chef le sait. Ta position cesse alors de partir, et aussi
   quand son temps est écoulé. **Arrêter le partage** sur la notification de ta position arrête ce qui va aux discussions

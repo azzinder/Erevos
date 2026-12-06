@@ -134,6 +134,7 @@ function SosButton({ outing }: { outing: Outing }) {
           <Button kind="danger" title={t('Call 112')} onPress={() => void Linking.openURL('tel:112').catch(() => undefined)} />
           <Button kind="secondary" title={t('Stop SOS')} onPress={() => outings.stopSos(outing.id)} />
         </Row>
+        <PublicSos outing={outing} />
       </Card>
     );
   }
@@ -151,6 +152,49 @@ function SosButton({ outing }: { outing: Outing }) {
         {t('SOS: hold for 3 seconds')}
       </Text>
     </Pressable>
+  );
+}
+
+// The SOS to all, on the radios' open channel: never by itself, only asked for twice, and what comes
+// back shown as from anyone, unencrypted, as anyone may say anything there.
+// Whole minutes since `at`, never below 0.
+const minutesSince = (at: number, now: number) => Math.max(0, Math.floor((now - at) / 60_000));
+// That a member's phone said it heard this one, so many minutes ago.
+const heardYou = (minutes: number) => plural(minutes, 'heard you {n} minute ago', 'heard you {n} minutes ago');
+
+function PublicSos({ outing }: { outing: Outing }) {
+  const colors = useColors();
+  if (!outings.publicSosOf(outing.id)) {
+    if (lora.state().status !== 'up') return null;
+    return (
+      <Button
+        kind="secondary"
+        title={t('SOS to all with a Meshtastic radio')}
+        onPress={() =>
+          ask(
+            t('SOS to all?'),
+            t('It goes unencrypted on the open channel to every Meshtastic radio in reach, with where you are and the time, never your name, every 5 minutes until you stop it. Anyone may read it, and it cannot be taken back. It is not a rescue service: no one has to listen, and few may. Call 112 if you can.'),
+            [
+              { text: t('Cancel'), style: 'cancel' },
+              { text: t('Send to all'), style: 'destructive', onPress: () => void outings.startPublicSos(outing.id) },
+            ],
+          )
+        }
+      />
+    );
+  }
+  const replies = outings.publicReplies();
+  return (
+    <View style={{ gap: 6 }}>
+      <Text>{t('Your SOS goes to all with a Meshtastic radio every 5 minutes.')}</Text>
+      <Button kind="secondary" title={t('Stop the SOS to all')} onPress={() => outings.stopPublicSos()} />
+      {replies.length === 0 ? <Text tone="muted">{t('Nothing came back on the open channel yet.')}</Text> : null}
+      {replies.map((r, n) => (
+        <Text key={n} style={{ color: colors.warning }}>
+          {t('From an unknown radio, unencrypted, may not be true: {text}', { text: r.text })}
+        </Text>
+      ))}
+    </View>
   );
 }
 
@@ -229,7 +273,7 @@ function OpenOuting({ outing, now, onClose }: { outing: Outing; now: number; onC
       {points.length > 0 ? <OfflineMap points={points} height={300} /> : null}
       <Card>
         {members.length === 0 ? <Text tone="muted">{t('No one has said they are in yet.')}</Text> : null}
-        {members.map(({ member, heard, lost, far, metres }) => (
+        {members.map(({ member, heard, lost, far, metres, heardMe }) => (
           <View key={member.m}>
             <Text variant="bodyStrong">
               {nameOf(member.m)}
@@ -242,6 +286,7 @@ function OpenOuting({ outing, now, onClose }: { outing: Outing; now: number; onC
                     plural(Math.max(0, Math.floor((now - heard.at) / 60_000)), '{n} minute ago', '{n} minutes ago'),
                     heard.way === 'lora' ? t('over LoRa') : heard.way === 'radio' ? t('from their radio') : t('through the internet'),
                     heard.battery !== undefined ? t('their radio {n}%', { n: heard.battery }) : '',
+                    heardMe !== null ? heardYou(minutesSince(heardMe, now)) : '',
                     lost ? t('not heard for over 15 minutes') : '',
                     far ? t('further than allowed') : '',
                   ]

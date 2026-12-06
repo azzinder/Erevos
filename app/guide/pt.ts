@@ -647,20 +647,28 @@ LoRa](#lora)).
   visto**. Antes de o celular achar onde você está, ele vai sem isso, e os outros veem o último lugar que tinham de
   você. Ao lado está **Ligar para 112**. Os celulares dos outros tocam uma notificação como um alarme e vibram,
   bloqueados também, dizendo só que uma saída precisa deles.
+- **SOS para todos:** enquanto o seu SOS vai, **SOS para todos com rádio Meshtastic** pergunta antes e depois envia sem
+  criptografia pelo canal aberto dos rádios para quem tiver um rádio Meshtastic ao alcance: SOS, onde você está e a
+  hora, nunca o seu nome, a cada 5 minutos até **Parar o SOS para todos**. Qualquer um pode ler e não dá para desfazer;
+  não é um serviço de resgate, e talvez poucos ouçam. O que voltar por esse canal nesse meio-tempo aparece como de um
+  rádio desconhecido, sem criptografia, que pode não ser verdade.
 - **Textos curtos:** até 160 bytes cada (em grego, cerca de 80 letras), com rápidos: **Estou bem**, **Me esperem**,
   **Estou voltando**, **Preciso de ajuda**, **Aqui**. O **Prontos?** do líder pergunta a todos, que respondem com um
   toque.
 - **Perdido ou longe:** quem não é ouvido há mais de 15 minutos aparece **sem sinal há mais de 15 minutos**, quem está
   mais longe do que a saída permite **mais longe que o permitido**, com uma notificação. Quinze minutos antes do fim,
-  cada um também recebe uma notificação.
+  cada um também recebe uma notificação. Ao lado de cada membro, **ouviu você há … minutos** diz quando o celular dele
+  disse por último que ouviu o seu.
 - **Tempo no ar:** a saída diz quanto do ar desta hora o seu rádio já usou. Passada a metade, os lugares vão com menos
   frequência; perto do fim, só vão lugares e SOS, e os textos esperam o ar liberar.
 - **Perguntar ao rádio dele:** quando o celular de um membro fica mudo, **Perguntar ao rádio dele onde está** pergunta
   ao rádio dele no canal próprio da saída, depois que o celular dele disse qual rádio é o dele. Ele responde com onde o
   celular lhe disse por último, ou onde o GPS dele achou, aceito só se for mais recente do que veio do celular.
-- **Este celular é a base:** um celular deixado onde há internet, com um rádio, leva a saída entre LoRa e internet,
-  para que quem está em casa também veja. O celular de um membro com rádio também leva por LoRa o que chegou a ele por
-  um celular por perto. Nada mais é levado.
+- **Este celular é a base:** um celular deixado onde há internet, com um rádio, leva a saída entre LoRa e internet, para
+  que quem está em casa também veja. O celular de um membro com rádio também leva por LoRa o que chegou a ele por um
+  celular por perto. Nada mais é levado. Os celulares da base e do líder guardam os últimos textos, os SOS ainda não
+  vistos, as respostas e o tempo extra, por uma hora, no máximo 8, e reenviam por LoRa para um membro que volta a ser
+  ouvido depois de 10 minutos de silêncio; nunca lugares antigos.
 - **Para terminar:** o líder tem **Mais tempo**, que chega por LoRa também a quem está sem internet, e **Encerrar a
   saída para todos**; os outros, **Sair da saída**, e o líder fica sabendo. Onde você está deixa de ir então, e quando o
   tempo dela acaba. **Parar de compartilhar** na notificação da sua localização para o que vai às conversas; a saída

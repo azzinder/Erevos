@@ -41,6 +41,13 @@ and 0.1.15 never came out.
   left with internet and a radio can be the base, carrying the outing between LoRa and the internet
   (`app/lib/outing.ts`, `app/app/outing.tsx`, `app/lib/live-run.ts`, `app/lib/small-way.ts`, `app/lib/chat-parts.ts`,
   `app/modules/erevos-device`).
+- **SOS to all, the mailbox, and who heard you** (outings): while your SOS goes, **SOS to all with a Meshtastic
+  radio**, asked twice, sends it unencrypted on the radios' open channel to anyone in reach, with where you are and the
+  time, never a name, every 5 minutes until stopped, and shows what comes back there as from an unknown radio; the
+  leader's phone and the base's keep the last texts, cries for help not seen, their answers and more time (8 at most,
+  an hour) and say them again over LoRa to a member heard after 10 minutes quiet; each place says whom the phone heard
+  lately, so beside each member shows **heard you … minutes ago** (`app/lib/outing.ts`, `app/lib/lora.ts`,
+  `app/lib/small-packet.ts`, `app/app/outing.tsx`).
 - **Maps without internet**: raster maps with contour lines, in one PMTiles file each, listed by Erevos's server and
   fetched in resumable pieces, through Tor if chosen and asked first on mobile data, each checked against the SHA-256 of
   the list; they show live location and outings with no internet, and Erevos Lite has them too (`app/lib/pmtiles.ts`,
@@ -63,6 +70,9 @@ and 0.1.15 never came out.
   its wait ends, with no restart of Erevos (`app/lib/lora.ts`, `app/lib/radio.ts`, `app/lib/waiting.ts`).
 - **Nordic DFU 2.11.0** (BSD-3-Clause) is added for the radio's firmware, and listed in the credits with the Gson it
   brings (`app/modules/erevos-radio/android/build.gradle`, `scripts/credits.mjs`, `CREDITS.md`).
+- **Small packets are passed on by radios**: they go with the radio's own hop limit (3 when it said none), as
+  Meshtastic 2.7.15 to 2.7.26 sets its own only for a packet that wants an ack; with 0, no radio, nor a repeater,
+  passed on a place or an SOS (`app/lib/lora.ts`).
 - **LoRa kept within its air time, and small packets kept safe**: a message at the hour's air limit waits for the air
   instead of failing for good; the key of small packets ends the same on both phones whichever lost or remade it, is
   made once a contact is heard over LoRa or set to go over it, and a restored chat seals under a new number; what small

@@ -606,10 +606,16 @@ or far. On Android, best with a LoRa radio each (see [Over a LoRa radio](#lora))
   seen**. Before your phone has found where you are, it goes without, and the others see the last place they had of
   you. **Call 112** is beside it. The others' phones sound a notice as an alarm and vibrate, locked too, saying only
   that an outing needs them.
+- **SOS to all:** while your SOS goes, **SOS to all with a Meshtastic radio** asks first, then sends it unencrypted on
+  the radios' open channel to anyone with a Meshtastic radio in reach: SOS, where you are and the time, never your name,
+  every 5 minutes until **Stop the SOS to all**. Anyone may read it and it cannot be taken back; it is not a rescue
+  service, and few may hear it. What comes back on that channel meanwhile shows as from an unknown radio, unencrypted,
+  which may not be true.
 - **Short texts:** up to 160 bytes each (in Greek, about 80 letters), with quick ones: **I'm fine**, **Wait for me**,
   **Going back**, **I need help**, **Here**. The leader's **Ready?** asks everyone, who answer with one tap.
 - **Lost or far:** one not heard for over 15 minutes is said **not heard for over 15 minutes**, one further than the
-  outing allows **further than allowed**, with a notice. Fifteen minutes before the end, each gets a notice too.
+  outing allows **further than allowed**, with a notice. Fifteen minutes before the end, each gets a notice too. Beside
+  each member, **heard you … minutes ago** says when their phone last said it heard yours.
 - **Air time:** the outing says how much of this hour's air your radio has used. Past half, places go less often; near
   the end, only places and SOS go, and texts wait until the air frees.
 - **Ask their radio:** when a member's phone goes quiet, **Ask their radio where they are** asks their radio on the
@@ -617,7 +623,9 @@ or far. On Android, best with a LoRa radio each (see [Over a LoRa radio](#lora))
   or where its GPS found, taken only when newer than what came from their phone.
 - **This phone is the base:** a phone left where there is internet, with a radio, carries the outing between LoRa and
   the internet, so those at home see too. A member's phone with a radio also carries on over LoRa what came to it
-  through a phone nearby. Nothing else is carried.
+  through a phone nearby. Nothing else is carried. The base's and the leader's phones keep the last texts, cries for
+  help not yet seen, their answers and more time, for an hour, at most 8, and send them again over LoRa to a member
+  heard again after 10 minutes quiet; never old places.
 - **To end:** the leader has **More time**, which reaches those out of the internet over LoRa too, and **End the
   outing for everyone**; the others **Leave the outing**, and the leader is told. Where you are stops going then, and
   when its time is up. **Stop sharing** on the notice of where you are stops what goes to chats; the outing still sees

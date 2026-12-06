@@ -41,7 +41,7 @@ export type SmallKey = { key: Uint8Array; me: number; count: number; until: numb
 
 /** What a small packet says. */
 export type Small =
-  | { kind: 'place'; at: number; lat: number; lon: number; alt?: number; acc?: number; battery?: number }
+  | { kind: 'place'; at: number; lat: number; lon: number; alt?: number; acc?: number; battery?: number; heard?: number }
   | { kind: 'sos'; at: number; lat: number; lon: number; acc?: number; battery?: number }
   | { kind: 'seen'; of: number; count: number }
   | { kind: 'text'; at: number; text: string }
@@ -50,6 +50,8 @@ export type Small =
 const KINDS = { place: 1, sos: 2, seen: 3, text: 4, came: 5 } as const;
 const NONE16 = 0x8000;
 const NONE_BATTERY = 0xff;
+/** The bytes that say whom an outing's member heard: 40 bits, more than an outing's 33 members. */
+const HEARD_BYTES = 5;
 
 /** A new key for small packets, this phone's number under it chosen at random. */
 export function newSmallKey(until = 0): SmallKey {
@@ -89,7 +91,10 @@ export function encodeSmall(small: Small): Uint8Array {
   switch (small.kind) {
     case 'place':
     case 'sos': {
-      const out = new Uint8Array(1 + 4 + 4 + 4 + 2 + 2 + 1);
+      // An outing's place may say, after, whom the phone heard lately (5 bytes, a bit for each
+      // member by the order of their numbers: lib/outing.ts).
+      const heard = small.kind === 'place' && small.heard !== undefined ? small.heard : null;
+      const out = new Uint8Array(1 + 4 + 4 + 4 + 2 + 2 + 1 + (heard === null ? 0 : HEARD_BYTES));
       const view = new DataView(out.buffer);
       out[0] = KINDS[small.kind];
       view.setUint32(1, Math.floor(small.at / 1000));
@@ -99,6 +104,7 @@ export function encodeSmall(small: Small): Uint8Array {
       view.setUint16(13, alt === null ? NONE16 : alt & 0xffff);
       view.setUint16(15, small.acc === undefined ? 0xffff : Math.max(0, Math.min(0xfffe, Math.round(small.acc))));
       out[17] = small.battery === undefined ? NONE_BATTERY : Math.max(0, Math.min(100, Math.round(small.battery)));
+      if (heard !== null) for (let i = 0; i < HEARD_BYTES; i++) out[18 + i] = Math.floor(heard / 2 ** (8 * i)) & 0xff;
       return out;
     }
     case 'seen': {
@@ -134,7 +140,7 @@ export function decodeSmall(bytes: Uint8Array): Small | null {
   if (bytes.length < 1) return null;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const kind = bytes[0];
-  if ((kind === KINDS.place || kind === KINDS.sos) && bytes.length === 18) {
+  if ((kind === KINDS.place || kind === KINDS.sos) && (bytes.length === 18 || (kind === KINDS.place && bytes.length === 18 + HEARD_BYTES))) {
     const lat = view.getInt32(5) / 1e7;
     const lon = view.getInt32(9) / 1e7;
     if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
@@ -146,7 +152,12 @@ export function decodeSmall(bytes: Uint8Array): Small | null {
       ...(bytes[17] !== NONE_BATTERY && bytes[17] <= 100 ? { battery: bytes[17] } : {}),
     };
     if (kind === KINDS.sos) return { kind: 'sos', at, lat, lon, ...more };
-    return { kind: 'place', at, lat, lon, ...(altRaw !== NONE16 ? { alt: altRaw > 0x7fff ? altRaw - 0x10000 : altRaw } : {}), ...more };
+    let heard: number | undefined;
+    if (bytes.length > 18) {
+      heard = 0;
+      for (let i = 0; i < HEARD_BYTES; i++) heard += bytes[18 + i] * 2 ** (8 * i);
+    }
+    return { kind: 'place', at, lat, lon, ...(altRaw !== NONE16 ? { alt: altRaw > 0x7fff ? altRaw - 0x10000 : altRaw } : {}), ...more, ...(heard !== undefined ? { heard } : {}) };
   }
   if (kind === KINDS.seen && bytes.length === 9) return { kind: 'seen', of: view.getUint32(1), count: view.getUint32(5) };
   if (kind === KINDS.text && bytes.length >= 5 && bytes.length <= 5 + MAX_SMALL_TEXT) {

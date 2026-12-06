@@ -119,6 +119,7 @@ export function startLiveRun(): () => void {
     radioUp: () => lora.state().status === 'up',
     tellRadio: (place) => void lora.tellOwnPlace(place),
     radioNode: () => lora.nodeOf(),
+    sendPublic: (text) => lora.sendPublicText(text),
     askRadio: async (node, outing) => {
       const { index, there } = lora.channelFor(outingChannelOf(outing.key).name);
       return there ? lora.askPlace(node, index) : null;
@@ -135,6 +136,8 @@ export function startLiveRun(): () => void {
       outings.load(JSON.parse(decryptText(key, saved)) as Outing[]);
     })
     .catch(() => undefined);
+  // What comes on the open channel, heard only while this phone's SOS to all goes (lib/outing.ts).
+  const stopPublic = lora.onPublicText((from, text) => outings.publicCame(from, text));
   const stopKeys = smallWay.addKeys({ keys: () => outings.keys(), heard: (opened, node, snr, bytes) => outings.heardSmall(opened, bytes, node, snr) });
   // Each is a notice of the system's, so it is heard with the phone in a pocket: an SOS, one lost
   // or far, and the end near sound as an alarm; a text, Ready? and an invite as a message. Locked,
@@ -285,6 +288,7 @@ export function startLiveRun(): () => void {
     clearInterval(outingTick);
     stopRadioWatch();
     stopKeys();
+    stopPublic();
     holdLinks?.();
     outings.keep = null;
     outings.alarm = null;
