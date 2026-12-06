@@ -24,30 +24,35 @@ export type Changes = { forYou: string[]; underTheHood: string[] };
 export type WhatsNew = Changes & { version: string };
 
 export const NEXT: Changes = {
-  forYou: [
-    mark('**What became of a message over LoRa**: hold a message that went over LoRa, and its menu says what your radio told: it waits on the radio, it was sent, another radio passed it on, no radio passed it on after three tries, or it could not be sent in time. **✓✓** now comes over LoRa too, when your message came that way. See [Over a LoRa radio](#lora).'),
-    mark('**Replies over LoRa too**: what goes to a contact who wrote to you over LoRa within the last hour goes over LoRa as well as through the server, as they may have no internet. **Over LoRa too**, in a chat\'s details, does it always while your radio is linked. See [Over a LoRa radio](#lora).'),
-    mark('**The radio\'s region from the time zone**: the LoRa screen offers first the region of the phone\'s time zone, and asks which country you are in when the phone\'s language settings say another. **Most allowed** shows as chosen once the radio says what its region allows, no longer as set elsewhere.'),
-    mark("**Live location**: in a chat, **+** → **Location** → **Or share it live**, for a while or until you stop it: where you go is sent each minute, end-to-end encrypted, and over LoRa when there is no internet. Hidden chats share live too. **Settings** → **Privacy and security** → **Who sees where I am** has **Stop all**. See [Where you are, live](#live)."),
-    mark("**Outings**: out where there is no internet, each sees where the others are, over LoRa radios and the phones nearby, encrypted end to end with the outing's own key, with SOS, short texts, **Ready?**, and a word when someone is lost or far. A phone left where there is internet, with a radio, can be the base. See [Outings](#outing)."),
-    mark("**Group map**: in a group, **+** → **Location** → **Or share it live** shares where you go with every member, end-to-end encrypted with the group's key. Only those who choose to share show on the group map. See [Where you are, live](#live)."),
-    mark("**SOS to all**: on an outing, while your SOS goes, it can also go, once you say so twice, to anyone with a Meshtastic radio in reach, unencrypted, without your name. The leader's phone and the base's say again the last texts and SOS to one heard again after a quiet while, and beside each member you see when they last heard you. See [Outings](#outing)."),
-    mark("**Maps without internet**: maps made from OpenStreetMap, with contour lines, kept on the phone, fetched through Tor if you like, show where your contacts are with no internet at all. See [Maps without internet](#maps)."),
-    mark("**Maps kept encrypted**: maps on the phone are kept encrypted with a key of their own, and the panic button deletes them. Where a contact is and you have no map, one tap offers the smallest that covers the place, with its size. An outing's maps come by themselves on Wi-Fi once you are in; on mobile data, a button with the size. See [Maps without internet](#maps)."),
-    mark("**Immich's locked photos with the PIN only**: sign in to Immich once, by email and password or in the browser; the sign-in is kept for the space, encrypted, and from then on only the PIN is asked. **Sign out of Immich** ends it. See [Collection](#collection)."),
-    mark("**Imported photos and videos to Immich too**: in the Collection's settings, **Photos and videos brought in go to Immich too** sends each photo and video brought in from the gallery, the phone's files or another app to your Immich server, as the camera's go. See [Collection](#collection)."),
-    mark("**Files up to 16 GB in the Collection**: a video or file brought into the Collection can now be up to 16 GB, where it was 4 GB. A chat still sends 100 MB at most. Update Erevos on your linked devices too: one still on 4 GB leaves a larger file out of its Collection, without deleting it."),
-    mark("**Notifications while closed on Android**: for a phone that closes Erevos in the background, or a space you leave locked, **Settings** → **Notifications** → **Notifications while closed** now works on Android too, through a UnifiedPush app you choose, such as ntfy. While no space is open, Erevos shows how many messages came, or that a call rings, never who. Off unless you turn it on, per space. See [Chat through a server](#relay)."),
-    mark("**A text that did not come goes over LoRa too**: with your radio linked, a text that went through the server and got no **✓✓** within ten minutes goes over LoRa by itself, and once more at thirty minutes, to any contact; hidden chats' only while they are open. At most ten an hour. See [Over a LoRa radio](#lora)."),
-    mark("**The radio on an outing**: its GPS is on only during an outing, a radio with no GPS keeps where the phone told it, so the others can ask it, and a spare radio becomes **A repeater up high**. See [Over a LoRa radio](#lora)."),
-  ],
-  underTheHood: [
-    mark("**No message key twice after a backup is put back**: once a backup is put back, each chat seals nothing more in the chain it had, however many messages went since the backup, but in a new conversation started with the contact, and later in a new chain of its own."),
-    mark('**A message waiting for a LoRa radio goes once it is ready**: when the radio restarts as Erevos gives it its settings, what waits goes as soon as it is linked again, with no need to restart Erevos.'),
-  ],
+  forYou: [],
+  underTheHood: [],
 };
 
 export const VERSIONS: WhatsNew[] = [
+  {
+    version: '3.0.0-rc.10',
+    forYou: [
+      mark('**What became of a message over LoRa**: hold a message that went over LoRa, and its menu says what your radio told: it waits on the radio, it was sent, another radio passed it on, no radio passed it on after three tries, or it could not be sent in time. **✓✓** now comes over LoRa too, when your message came that way. See [Over a LoRa radio](#lora).'),
+      mark('**Replies over LoRa too**: what goes to a contact who wrote to you over LoRa within the last hour goes over LoRa as well as through the server, as they may have no internet. **Over LoRa too**, in a chat\'s details, does it always while your radio is linked. See [Over a LoRa radio](#lora).'),
+      mark('**The radio\'s region from the time zone**: the LoRa screen offers first the region of the phone\'s time zone, and asks which country you are in when the phone\'s language settings say another. **Most allowed** shows as chosen once the radio says what its region allows, no longer as set elsewhere.'),
+      mark("**Live location**: in a chat, **+** → **Location** → **Or share it live**, for a while or until you stop it: where you go is sent each minute, end-to-end encrypted, and over LoRa when there is no internet. Hidden chats share live too. **Settings** → **Privacy and security** → **Who sees where I am** has **Stop all**. See [Where you are, live](#live)."),
+      mark("**Outings**: out where there is no internet, each sees where the others are, over LoRa radios and the phones nearby, encrypted end to end with the outing's own key, with SOS, short texts, **Ready?**, and a word when someone is lost or far. A phone left where there is internet, with a radio, can be the base. See [Outings](#outing)."),
+      mark("**Group map**: in a group, **+** → **Location** → **Or share it live** shares where you go with every member, end-to-end encrypted with the group's key. Only those who choose to share show on the group map. See [Where you are, live](#live)."),
+      mark("**SOS to all**: on an outing, while your SOS goes, it can also go, once you say so twice, to anyone with a Meshtastic radio in reach, unencrypted, without your name. The leader's phone and the base's say again the last texts and SOS to one heard again after a quiet while, and beside each member you see when they last heard you. See [Outings](#outing)."),
+      mark("**Maps without internet**: maps made from OpenStreetMap, with contour lines, kept on the phone, fetched through Tor if you like, show where your contacts are with no internet at all. See [Maps without internet](#maps)."),
+      mark("**Maps kept encrypted**: maps on the phone are kept encrypted with a key of their own, and the panic button deletes them. Where a contact is and you have no map, one tap offers the smallest that covers the place, with its size. An outing's maps come by themselves on Wi-Fi once you are in; on mobile data, a button with the size. See [Maps without internet](#maps)."),
+      mark("**Immich's locked photos with the PIN only**: sign in to Immich once, by email and password or in the browser; the sign-in is kept for the space, encrypted, and from then on only the PIN is asked. **Sign out of Immich** ends it. See [Collection](#collection)."),
+      mark("**Imported photos and videos to Immich too**: in the Collection's settings, **Photos and videos brought in go to Immich too** sends each photo and video brought in from the gallery, the phone's files or another app to your Immich server, as the camera's go. See [Collection](#collection)."),
+      mark("**Files up to 16 GB in the Collection**: a video or file brought into the Collection can now be up to 16 GB, where it was 4 GB. A chat still sends 100 MB at most. Update Erevos on your linked devices too: one still on 4 GB leaves a larger file out of its Collection, without deleting it."),
+      mark("**Notifications while closed on Android**: for a phone that closes Erevos in the background, or a space you leave locked, **Settings** → **Notifications** → **Notifications while closed** now works on Android too, through a UnifiedPush app you choose, such as ntfy. While no space is open, Erevos shows how many messages came, or that a call rings, never who. Off unless you turn it on, per space. See [Chat through a server](#relay)."),
+      mark("**A text that did not come goes over LoRa too**: with your radio linked, a text that went through the server and got no **✓✓** within ten minutes goes over LoRa by itself, and once more at thirty minutes, to any contact; hidden chats' only while they are open. At most ten an hour. See [Over a LoRa radio](#lora)."),
+      mark("**The radio on an outing**: its GPS is on only during an outing, a radio with no GPS keeps where the phone told it, so the others can ask it, and a spare radio becomes **A repeater up high**. See [Over a LoRa radio](#lora)."),
+    ],
+    underTheHood: [
+      mark("**No message key twice after a backup is put back**: once a backup is put back, each chat seals nothing more in the chain it had, however many messages went since the backup, but in a new conversation started with the contact, and later in a new chain of its own."),
+      mark('**A message waiting for a LoRa radio goes once it is ready**: when the radio restarts as Erevos gives it its settings, what waits goes as soon as it is linked again, with no need to restart Erevos.'),
+    ],
+  },
   {
     version: '3.2.0-rc.9',
     forYou: [
