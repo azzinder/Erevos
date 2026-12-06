@@ -201,8 +201,11 @@ export function fetchedOf(id: string): number {
  * one the list says, and keeps it. `how`: the owner picked it, or it came for an outing going until
  * `outing`. `stopped` stops it between pieces. Throws MapCheckError when it is not that map.
  */
-export function fetchMap(offer: MapOffer, tor: boolean, progress?: (got: number, of: number) => void, stopped?: () => boolean, http: Http = httpFor(tor), how: { picked: boolean; outing?: number } = { picked: true }): Promise<boolean> {
-  return store.fetch(offer, http, how, progress, stopped);
+export async function fetchMap(offer: MapOffer, tor: boolean, progress?: (got: number, of: number) => void, stopped?: () => boolean, http: Http = httpFor(tor), how: { picked: boolean; outing?: number } = { picked: true }): Promise<boolean> {
+  // A map fetched anew is read from its new file.
+  const done = await store.fetch(offer, http, how, progress, stopped);
+  if (done) opened.delete(offer.id);
+  return done;
 }
 
 /** Deletes a map, or what a download cut short fetched of it. */

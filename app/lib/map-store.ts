@@ -72,6 +72,7 @@ export class MapStore {
   private state: State = fresh();
   private opened = false;
   private lost = false;
+  private fetching: Promise<void> = Promise.resolve();
   private readonly listeners = new Set<() => void>();
   private readonly readers = new Map<string, SealedReader>();
   private readonly disk: MapDisk;
@@ -111,7 +112,13 @@ export class MapStore {
    */
   async open(): Promise<void> {
     if (this.opened) return;
-    const saved = await this.keys.get().catch(() => null);
+    // A read that fails is tried once more; failing again, the maps stay shut, never deleted for it.
+    let saved: string | null;
+    try {
+      saved = await this.keys.get().catch(() => this.keys.get());
+    } catch {
+      return;
+    }
     const write = !this.readOnly();
     if (saved) this.master = fromBase64(saved);
     else if (this.disk.exists(LIST)) {
@@ -191,8 +198,30 @@ export class MapStore {
    * then checks it is that map, and keeps it. `picked`: the owner asked for it, else it came for an
    * outing going until `outing`. `stopped` stops it between pieces. False when stopped.
    */
-  async fetch(offer: MapOffer, http: Http, how: { picked: boolean; outing?: number }, progress?: (got: number, of: number) => void, stopped?: () => boolean): Promise<boolean> {
+  fetch(offer: MapOffer, http: Http, how: { picked: boolean; outing?: number }, progress?: (got: number, of: number) => void, stopped?: () => boolean): Promise<boolean> {
+    // One at a time: there is one download cut short to go on from, so two at once would write
+    // into each other's file.
+    const run = this.fetching.then(() => this.fetchOne(offer, http, how, progress, stopped));
+    this.fetching = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    return run;
+  }
+
+  private async fetchOne(offer: MapOffer, http: Http, how: { picked: boolean; outing?: number }, progress?: (got: number, of: number) => void, stopped?: () => boolean): Promise<boolean> {
     if (!this.opened || this.readOnly()) throw new MapKeyLostError('the maps are not open');
+    // Fetched meanwhile, by a download before this one: kept as it is, picked if asked.
+    const had = this.state.maps.find((m) => m.id === offer.id && m.size === offer.size && m.sha256 === offer.sha256);
+    if (had && this.disk.exists(`${had.file}.map`)) {
+      if (how.picked && !had.picked) {
+        had.picked = true;
+        delete had.outing;
+        this.save();
+        this.changed();
+      } else if (!how.picked && how.outing) this.neededUntil(offer.id, how.outing);
+      return true;
+    }
     if (offer.size <= 0) throw new MapCheckError('no map');
     const same = this.state.part && this.state.part.id === offer.id && this.state.part.size === offer.size && this.state.part.sha256 === offer.sha256;
     if (!same) {

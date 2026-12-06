@@ -10,7 +10,7 @@ import { Button, Card, Page, Row, Text } from '../components/ui';
 import { ask } from '../lib/alert';
 import { fileSize } from '../lib/attachments';
 import { freeRoom } from '../lib/files';
-import { locale, t } from '../lib/i18n';
+import { t } from '../lib/i18n';
 import { useOpenHiddenPlace } from '../lib/hidden-contacts';
 import { canKeepMaps, deleteMap, fetchedOf, fetchMap, keptMaps, mapName, mapOffers, mapsKeyLost, mapsRoom, mapsThroughTor, mapsTor, MapCheckError, onMapsChange, openMaps, setMapsTor, type HeldMap, type MapOffer } from '../lib/maps';
 import { modeNow } from '../lib/modes';
@@ -132,14 +132,10 @@ export default function MapsScreen() {
         {kept.length === 0 ? <Text tone="muted">{t('No map yet.')}</Text> : null}
         {kept.map((map) => (
           <Row key={map.id}>
-            <View style={{ flex: 1 }}>
-              <Text>
-                {mapName(map)} · {fileSize(map.size)}
-              </Text>
-              <Text variant="caption" tone="muted">
-                {map.outing && !map.picked ? t('For an outing: it goes a month after the outing ends.') : t('Last used {date}', { date: new Date(map.used).toLocaleDateString(locale()) })}
-              </Text>
-            </View>
+            {/* Name and size only: the maps are the phone's, and what another space did with them is not for this one to see. */}
+            <Text style={{ flex: 1 }}>
+              {mapName(map)} · {fileSize(map.size)}
+            </Text>
             {hidden ? null : <Button compact kind="secondary" title={t('Delete')} onPress={() => remove(map)} />}
           </Row>
         ))}

@@ -291,3 +291,42 @@ test("an outing's maps go by themselves only on Wi-Fi, up to 200 MB with room fr
   assert.ok(autoPlan(['c'], new Set(), offers, now) && AUTO_MOST === 200 * 1024 * 1024);
   for (const r of [0, 0.5, 0.999]) assert.ok(autoWait(r) >= 30_000 && autoWait(r) <= AUTO_WAIT_MOST);
 });
+
+test('two downloads at once go one after the other, and both read back whole', async () => {
+  const { disk } = memoryDisk();
+  const store = new MapStore(disk, memoryKeys().keys, () => false);
+  await store.open();
+  const a = randomBytes(2 * FETCH_PIECE + 11);
+  const b = randomBytes(FETCH_PIECE + 3);
+  const [gotA, gotB, again] = await Promise.all([
+    store.fetch(offerOf('a', a), server(a), { picked: false, outing: Date.now() + 60_000 }),
+    store.fetch(offerOf('b', b), server(b), { picked: true }),
+    store.fetch(offerOf('a', a), server(a, 0), { picked: true }),
+  ]);
+  assert.deepEqual([gotA, gotB, again], [true, true, true]);
+  assert.deepEqual(await (await store.reader('a'))!.bytes(0, a.length), a);
+  assert.deepEqual(await (await store.reader('b'))!.bytes(0, b.length), b);
+  // The third asked nothing of the server: 'a' was kept by then, and is now picked.
+  assert.equal(store.kept().find((m) => m.id === 'a')?.picked, true);
+});
+
+test('a read of the key that fails is tried again, and failing twice deletes nothing', async () => {
+  const { files, disk } = memoryDisk();
+  const keys = memoryKeys();
+  const first = new MapStore(disk, keys.keys, () => false);
+  await first.open();
+  const map = randomBytes(CHUNK);
+  await first.fetch(offerOf('a', map), server(map), { picked: true });
+  let fails = 1;
+  const flaky: MapKeys = { ...keys.keys, get: async () => (fails-- > 0 ? Promise.reject(new Error('busy')) : keys.keys.get()) };
+  const second = new MapStore(disk, flaky, () => false);
+  await second.open();
+  assert.deepEqual(second.kept().map((m) => m.id), ['a']);
+  assert.equal(second.keyLost(), false);
+  fails = 2;
+  const third = new MapStore(disk, flaky, () => false);
+  await third.open();
+  assert.equal(third.isOpen(), false);
+  assert.equal(third.keyLost(), false);
+  assert.ok(files.size >= 2);
+});
