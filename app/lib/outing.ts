@@ -463,6 +463,7 @@ export class Outings {
     } else if ('end' in signal) {
       this.all.delete(outing.id);
       this.heard.delete(outing.id);
+      if (this.publicSos?.outing === outing.id) this.stopPublicSos();
       this.kept();
     } else if ('s' in signal) {
       this.ways?.takeIn(fromBase64Url(signal.s), node);
@@ -727,10 +728,11 @@ export class Outings {
   /**
    * Starts an SOS to all on the radios' open channel, beside the outing's own: plain, so any
    * Meshtastic app shows it, with where the phone is and the time, never a name; every five minutes
-   * until stopped. Only when the owner asks, twice. False when there is no radio or no such outing.
+   * while this phone's own SOS of that outing lasts. Only when the owner asks, twice. False when
+   * there is no radio, no such outing, or no own SOS in it.
    */
   startPublicSos(id: string, now = Date.now()): boolean {
-    if (!this.all.has(id) || !this.ways?.sendPublic || !this.ways.radioUp?.()) return false;
+    if (!this.all.has(id) || !this.mySos.has(id) || !this.ways?.sendPublic || !this.ways.radioUp?.()) return false;
     this.publicSos = { outing: id, last: 0 };
     this.publicHeard.length = 0;
     this.publicAgain(now);
@@ -766,7 +768,13 @@ export class Outings {
 
   private publicAgain(now: number) {
     const on = this.publicSos;
-    if (!on || now - on.last < PUBLIC_SOS_EVERY) return;
+    if (!on) return;
+    // It lives only with the own SOS, in an outing still open here: gone either, it ends, and says so.
+    if (!this.mySos.has(on.outing) || !this.open(now).some((o) => o.id === on.outing)) {
+      this.stopPublicSos(now);
+      return;
+    }
+    if (now - on.last < PUBLIC_SOS_EVERY) return;
     const here = this.here;
     const where = here ? ` ${here.lat.toFixed(5)},${here.lon.toFixed(5)}` : '';
     if (this.ways?.sendPublic?.(`SOS${where} ${hourOf(now)}`)) on.last = now;
@@ -808,6 +816,7 @@ export class Outings {
   /** Stops this phone's cry for help. */
   stopSos(id: string): void {
     this.mySos.delete(id);
+    if (this.publicSos?.outing === id) this.stopPublicSos();
     this.changed();
   }
 

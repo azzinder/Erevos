@@ -240,7 +240,7 @@ export class Lora {
   // What this radio sent in the last hour, as Erevos counts it: when, and seconds on the air.
   private air: { at: number; s: number }[] = [];
   private readonly smallListeners = new Set<(from: number, bytes: Uint8Array, snr?: number) => void>();
-  // Plain texts on the open channel (0), from any Meshtastic radio: heard only while one listens.
+  // Plain texts on the open channel (0), from any Meshtastic radio: kept only while an SOS to all goes (lib/outing.ts publicCame).
   private readonly publicListeners = new Set<(from: number, text: string) => void>();
   // Its channels, as it sent them (Channel), by index.
   private gpsMode: number | null = null;
@@ -808,7 +808,7 @@ export class Lora {
         if (isSmall(said.payload)) this.smallListeners.forEach((listener) => listener(said.from, said.payload, said.snr));
         else this.pieceIn(said.from, said.payload, now);
       } else if (said.portnum === TEXT_APP && said.channel === 0 && said.from !== this.node && this.publicListeners.size > 0) {
-        const text = utf8Decode(said.payload).replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').trim().slice(0, 240);
+        const text = utf8Decode(said.payload).replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, ' ').trim().slice(0, 240);
         if (text) this.publicListeners.forEach((listener) => listener(said.from, text));
       } else if (said.portnum === POSITION_APP && said.from !== this.node) {
         const place = readPosition(said.payload);

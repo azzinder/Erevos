@@ -657,6 +657,8 @@ test('an SOS to all: only when asked, on the open channel, no name, every 5 minu
   const t0 = Date.parse('2026-12-06T07:15:00Z');
   outings.moved({ lat: 40.0853, lon: 22.3584, at: t0 }, t0);
   assert.equal(said.length, 0, 'never by itself');
+  assert.equal(outings.startPublicSos(id, t0), false, 'not without an own SOS');
+  outings.sendSos(id, t0);
   assert.ok(outings.startPublicSos(id, t0));
   assert.deepEqual(said, ['SOS 40.08530,22.35840 07:15Z']);
   outings.tick(t0 + 60_000);
@@ -669,4 +671,55 @@ test('an SOS to all: only when asked, on the open channel, no name, every 5 minu
   assert.ok(said.every((s) => !s.includes('Μαρία')));
   outings.tick(t0 + 3 * PUBLIC_SOS_EVERY);
   assert.equal(said.length, 3);
+});
+
+test('the SOS to all lives only with the own SOS: stopping it, the leader ending, or the outing closing ends it, and says so', () => {
+  const leaderId = '2'.repeat(64);
+  const make = (until: number) => {
+    const said: string[] = [];
+    const outings = new Outings();
+    const id = '0'.repeat(15) + 'a';
+    outings.load([{ id, name: 'x', key: 'A'.repeat(43), me: 5, count: 0, leader: leaderId, until, invited: [], roster: [{ i: leaderId, n: 'Νίκος', m: 1 }, { i: '', n: 'Μαρία', m: 5 }], maps: [], far: 0, state: 'in' }]);
+    outings.setWays({ tell: async () => undefined, sendSealed: () => true, takeIn: () => undefined, isContact: () => false, air: () => 0, radioUp: () => true, sendPublic: (text) => (said.push(text), true) });
+    return { said, outings, id };
+  };
+  const now = Date.now();
+
+  // Stopping the own SOS stops the one to all too.
+  const a = make(now + 3600_000);
+  a.outings.sendSos(a.id, now);
+  assert.ok(a.outings.startPublicSos(a.id, now));
+  a.outings.stopSos(a.id);
+  assert.equal(a.outings.publicSosOf(a.id), false);
+  assert.match(a.said.at(-1)!, /^SOS end /);
+  const sent = a.said.length;
+  a.outings.tick(now + 3 * PUBLIC_SOS_EVERY);
+  assert.equal(a.said.length, sent, 'nothing more goes');
+
+  // The leader ends the outing.
+  const b = make(now + 3600_000);
+  b.outings.sendSos(b.id, now);
+  assert.ok(b.outings.startPublicSos(b.id, now));
+  b.outings.came(leaderId, { o: b.id, end: true });
+  assert.equal(b.outings.publicSosOf(b.id), false);
+  assert.match(b.said.at(-1)!, /^SOS end /);
+
+  // The outing closes here: a day after its end the own SOS no longer goes, nor the one to all.
+  const c = make(now + 3600_000);
+  c.outings.sendSos(c.id, now);
+  assert.ok(c.outings.startPublicSos(c.id, now));
+  c.outings.tick(now + 30 * 3600_000);
+  assert.equal(c.outings.publicSosOf(c.id), false);
+  assert.match(c.said.at(-1)!, /^SOS end /);
+  const after = c.said.length;
+  c.outings.tick(now + 31 * 3600_000);
+  assert.equal(c.said.length, after);
+
+  // Leaving the outing.
+  const d = make(now + 3600_000);
+  d.outings.sendSos(d.id, now);
+  assert.ok(d.outings.startPublicSos(d.id, now));
+  void d.outings.end(d.id);
+  assert.equal(d.outings.publicSosOf(d.id), false);
+  assert.match(d.said.at(-1)!, /^SOS end /);
 });
