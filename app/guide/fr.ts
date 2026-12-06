@@ -669,8 +669,10 @@ SOS, textes courts, et un mot quand quelqu’un se perd ou s’éloigne. Sur And
    internet](#maps)) et quelle distance est de trop.
 2. Chacun reçoit l’invitation aussitôt, avec la clé de la sortie, et touche **J'en suis**. Celui à qui manque une de
    ses cartes est invité à la récupérer.
-3. Là-bas, garde ta radio reliée. Où tu es part toutes les trois minutes par LoRa, et chaque minute par internet là où
-   il y en a. La sortie montre chaque membre, à quelle distance et dans quelle direction, et sur la carte.
+3. Là-bas, garde ta radio reliée. Où tu es part par LoRa quand tu as bougé d’une centaine de mètres, au plus toutes les
+   deux minutes, et toutes les six minutes quand tu restes sur place, pour que les autres sachent que tu es là ; par
+   internet chaque minute, là où il y en a. La sortie montre chaque membre, à quelle distance et dans quelle direction,
+   et sur la carte.
 
 - **SOS :** maintiens **SOS** trois secondes. Il part avec ta position, toutes les demi-minutes, puis toutes les deux
   minutes, jusqu’à ce qu’un autre touche **Je l'ai vu**, même après la fin de la sortie, un jour au plus ; ton écran dit

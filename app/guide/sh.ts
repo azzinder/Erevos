@@ -618,8 +618,9 @@ ili udalji. Na Androidu, najbolje s LoRa radijem za svakog (pogledajte [Preko Lo
    udaljenost je prevelika.
 2. Svako odmah dobije poziv, s ključem izleta, i dodirne **Idem**. Kome nedostaje neka od njegovih karata, kaže mu se
    da je preuzme.
-3. Napolju držite radio povezan. Gdje ste ide svake tri minute preko LoRa veze, i svake minute preko interneta gdje ga
-   ima. Izlet pokazuje svakog člana, koliko daleko i u kom pravcu, i na karti.
+3. Napolju držite radio povezan. Gdje ste ide preko LoRa veze kad ste se pomjerili oko 100 metara, najviše svake dvije
+   minute, i svakih šest minuta kad ostajete na mjestu, da bi ostali znali da ste tu; preko interneta svake minute, gdje
+   ga ima. Izlet pokazuje svakog člana, koliko daleko i u kom pravcu, i na karti.
 
 - **SOS:** držite **SOS** tri sekunde. Ide s vašom lokacijom, svakih pola minute, kasnije svake dvije minute, dok neko
   ne dodirne **Vidio sam**, i nakon kraja izleta, najviše jedan dan; tada vaš ekran kaže **Vaš SOS je viđen**. Prije

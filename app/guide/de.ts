@@ -678,9 +678,10 @@ LoRa-Funkgerät (siehe [Über LoRa-Funk](#lora)).
    Internet](#maps)) und welcher Abstand zu groß ist.
 2. Jeder bekommt die Einladung sofort, mit dem Schlüssel des Ausflugs, und tippt **Ich bin dabei**. Wem eine seiner
    Karten fehlt, dem wird gesagt, sie zu holen.
-3. Draußen bleibt dein Funkgerät verbunden. Wo du bist, geht alle drei Minuten über LoRa und jede Minute übers
-   Internet, wo es welches gibt. Der Ausflug zeigt jedes Mitglied, wie weit und in welcher Richtung, und auf der
-   Karte.
+3. Draußen bleibt dein Funkgerät verbunden. Wo du bist, geht über LoRa, wenn du dich etwa 100 Meter bewegt hast,
+   höchstens alle zwei Minuten, und alle sechs Minuten, wenn du an einer Stelle bleibst, damit die anderen wissen, dass
+   du da bist; übers Internet jede Minute, wo es welches gibt. Der Ausflug zeigt jedes Mitglied, wie weit und in welcher
+   Richtung, und auf der Karte.
 
 - **SOS:** Halte **SOS** drei Sekunden gedrückt. Es geht mit deinem Ort, jede halbe Minute, später alle zwei Minuten,
   bis jemand **Gesehen** tippt, auch nach dem Ende des Ausflugs, höchstens einen Tag; dann sagt dein Bildschirm **Dein

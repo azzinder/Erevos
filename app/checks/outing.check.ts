@@ -15,7 +15,7 @@ import { compareVersions, readFirmware } from '../lib/firmware-list';
 import { LiveShares, type LiveWays } from '../lib/live-place';
 import { readOffers } from '../lib/map-list';
 import { channelWithoutPlace, fromRadio, loraWith, noChannel, outingChannel, positionBytes, quieted, readFromRadio, readPosition } from '../lib/meshtastic';
-import { checkedOuting, ENDING_WARN, MAIL_QUIET, NEAR_NODE, OUTING_AFTER, Outings, PUBLIC_SOS_EVERY, OUTING_LORA_EVERY, READY_ASK, READY_SAID, SOS_NOWHERE, type OutingSignal, type OutingWays } from '../lib/outing';
+import { ALIVE_EVERY, checkedOuting, ENDING_WARN, MOVE_EVERY, MAIL_QUIET, NEAR_NODE, OUTING_AFTER, Outings, PUBLIC_SOS_EVERY, OUTING_LORA_EVERY, READY_ASK, READY_SAID, SOS_NOWHERE, type OutingSignal, type OutingWays } from '../lib/outing';
 import { findEntry, MapFile, readDirectory, tileId, tileOf, placeOf } from '../lib/pmtiles';
 import { isSmall, MAX_SMALL_TEXT, newSmallKey, openSmall, sealSmall, Seen, type Small } from '../lib/small-packet';
 
@@ -181,7 +181,7 @@ test('an outing: invited, in, where each is over LoRa, SOS until seen, lost afte
   assert.equal(third.members(outing.id, t0 + 60_000).find((m) => m.member.m === 0x7777)?.lost, false);
   assert.equal(third.members(outing.id, t0 + 20 * 60_000).find((m) => m.member.m === 0x7777)?.lost, true);
   // Nothing for three rounds: lost.
-  const later = t0 + 3 * OUTING_LORA_EVERY * 2 + 1000;
+  const later = t0 + 3 * ALIVE_EVERY + 1000;
   assert.ok(leader.members(outing.id, later)[0].lost);
   // The leader ends it for everyone.
   await leader.end(outing.id);
@@ -741,4 +741,45 @@ test('the list shows an ended outing while the own SOS still goes there, so it c
   assert.ok(outings.publicSosOf(ended));
   outings.stopSos(ended);
   assert.deepEqual(outings.listed(later).map((o) => o.id), [going]);
+});
+
+test('over LoRa a place goes when one moved, at most every 2 minutes (4 with the air half used), and still every 6 at least', () => {
+  const outings = new Outings();
+  const id = '0'.repeat(15) + 'e';
+  const now = Date.now();
+  outings.load([{ id, name: 'x', key: 'A'.repeat(43), me: 5, count: 0, leader: '', until: now + 24 * 3600_000, invited: [], roster: [{ i: '', n: 'Μαρία', m: 5 }], maps: [], far: 0, state: 'in' }]);
+  let air = 0;
+  let chance = 0;
+  const went: number[] = [];
+  outings.setWays({ tell: async () => undefined, sendSealed: (_bytes, level) => (level === 'place' && went.push(1), true), takeIn: () => undefined, isContact: () => false, air: () => air, random: () => chance });
+  const at = (lat: number, minutes: number, acc?: number) => {
+    const when = now + minutes * 60_000;
+    outings.moved({ lat, lon: 22.35, at: when, ...(acc !== undefined ? { acc } : {}) }, when);
+    return went.length;
+  };
+  const north = (metres: number) => 40 + metres / 111_195;
+  // Chance 0: moving waits a fifth less (1.6 minutes), "I am here" the full 6.
+  assert.equal(at(north(0), 0), 1, 'the first goes at once');
+  assert.equal(at(north(200), 1), 1, 'moved, but too soon');
+  assert.equal(at(north(200), 2), 2, 'moved, and 2 minutes on');
+  assert.equal(at(north(250), 4), 2, 'only 50 m: still');
+  assert.equal(at(north(250), 7.9), 2, 'still, before 6 minutes');
+  assert.equal(at(north(250), 8), 3, '"I am here" at 6 minutes');
+  // The air half used: moving waits twice as long; "I am here" does not.
+  air = 0.6;
+  assert.equal(at(north(500), 11), 3, 'moved, 3 minutes on, the air busy');
+  assert.equal(at(north(500), 11.3), 4, 'moved, past 3.2 minutes');
+  air = 0;
+  // A poor fix: twice its accuracy is the distance that counts.
+  assert.equal(at(north(650), 14, 80), 4, '150 m with ±80 m is not a move');
+  assert.equal(at(north(700), 15, 80), 5, '200 m with ±80 m is');
+  // Chance 1: moving waits a fifth more, "I am here" a fifth less, never more than 6.
+  chance = 1;
+  const before = at(north(1000), 17.5);
+  assert.equal(before, 6, 'moved, past 1.6 minutes (the chance of the last that went)');
+  assert.equal(at(north(1200), 17.5 + MOVE_EVERY / 60_000), before, 'not yet at 2 minutes with chance 1');
+  const moved = 17.5 + (MOVE_EVERY * 1.2) / 60_000 + 0.01;
+  assert.equal(at(north(1200), moved), before + 1);
+  assert.equal(at(north(1200), moved + (ALIVE_EVERY * 0.8) / 60_000 - 0.01), before + 1);
+  assert.equal(at(north(1200), moved + (ALIVE_EVERY * 0.8) / 60_000 + 0.01), before + 2, '"I am here" up to a fifth early');
 });

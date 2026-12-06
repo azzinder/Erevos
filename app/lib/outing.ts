@@ -80,6 +80,8 @@ export type OutingWays = {
   isContact(identity: string): boolean;
   /** How much of the hour's air the radio used (0 to 1), and its battery. */
   air(): number;
+  /** A number from 0 to 1, by chance (Math.random unless given, as checks do). */
+  random?(): number;
   /** Whether a LoRa radio is linked now. */
   radioUp?(): boolean;
   battery?(): number | undefined;
@@ -103,6 +105,16 @@ export const OUTING_NET_EVERY = 60_000;
 const CARRY_NET_FRESH = 3 * 60_000;
 /** Half of the air used: places go half as often. */
 const BUSY_AIR = 0.5;
+/**
+ * Over LoRa a place goes when the phone moved: past this many metres from the last that went (or
+ * twice its accuracy, if more), at most this often (twice as long with the air half used); and,
+ * still, an "I am here" this often, never less, so a member not heard for three of them is lost.
+ * Each wait a little random (a fifth), so the radios do not keep speaking at the same moment.
+ */
+export const MOVE_METRES = 100;
+export const MOVE_EVERY = 2 * 60_000;
+export const ALIVE_EVERY = 6 * 60_000;
+const JITTER = 0.2;
 /** How often an SOS goes again until seen, and how many times at that pace before it slows. */
 export const SOS_EVERY = 30_000;
 const SOS_FAST = 20;
@@ -204,7 +216,7 @@ export class Outings {
   private readonly heard = new Map<string, Map<number, Heard>>();
   private readonly sos: Sos[] = [];
   private readonly texts: OutingText[] = [];
-  private readonly sent = new Map<string, { net: number; lora: number }>();
+  private readonly sent = new Map<string, { net: number; lora: number; at?: Place; chance?: number }>();
   // When each member was last heard over LoRa, by outing and number.
   private readonly overLora = new Map<string, number>();
   // When each member's phone was last heard from, by identity, and when places first and last went to it through the internet.
@@ -651,13 +663,16 @@ export class Outings {
     if (!ways) return;
     for (const outing of this.active(now)) {
       const sent = this.sent.get(outing.id) ?? { net: 0, lora: 0 };
-      const every = ways.air() >= BUSY_AIR ? OUTING_LORA_EVERY * 2 : OUTING_LORA_EVERY;
-      const lora = now - sent.lora >= every;
+      const lora = this.loraDue(sent, place, now);
       const net = now - sent.net >= OUTING_NET_EVERY;
       if (lora || net) {
         const battery = ways.battery?.();
         const small: Small = { kind: 'place', at: place.at, lat: place.lat, lon: place.lon, ...(place.alt !== undefined ? { alt: place.alt } : {}), ...(place.acc !== undefined ? { acc: place.acc } : {}), ...(battery !== undefined ? { battery } : {}), heard: this.heardMask(outing, now) };
-        if (this.out(outing, small, 'place', lora, net) && lora) sent.lora = now;
+        if (this.out(outing, small, 'place', lora, net) && lora) {
+          sent.lora = now;
+          sent.at = { lat: place.lat, lon: place.lon };
+          sent.chance = ways.random?.() ?? Math.random();
+        }
         // The radio keeps it too, to say when asked should this phone go quiet (the black box).
         if (lora) ways.tellRadio?.(place);
         if (net) sent.net = now;
@@ -673,6 +688,19 @@ export class Outings {
     }
     this.publicAgain(now);
     this.watch(now);
+  }
+
+  // Whether a place goes over LoRa now: moved far enough and not too soon, or still for long.
+  private loraDue(sent: { lora: number; at?: Place; chance?: number }, place: Place, now: number): boolean {
+    if (!sent.lora || !sent.at) return true;
+    const since = now - sent.lora;
+    const chance = sent.chance ?? 0.5;
+    // "I am here" never later than ALIVE_EVERY: its chance only brings it earlier, by up to a fifth.
+    if (since >= ALIVE_EVERY * (1 - JITTER * chance)) return true;
+    const far = Math.max(MOVE_METRES, 2 * (place.acc ?? 0));
+    if (distanceTo(sent.at, place).metres < far) return false;
+    const every = (this.ways?.air() ?? 0) >= BUSY_AIR ? MOVE_EVERY * 2 : MOVE_EVERY;
+    return since >= every * (1 + JITTER * (2 * chance - 1));
   }
 
   /** Each quarter of a minute or so, with no new place: a cry for help goes on, and the end comes near. */
@@ -898,7 +926,7 @@ export class Outings {
       const last = heard.get(m) ?? null;
       const metres = last && this.here ? distanceTo(this.here, last.place).metres : null;
       const since = last ? last.came : this.watching.get(id);
-      const lost = since !== undefined && now - since > LOST_ROUNDS * OUTING_LORA_EVERY * 2;
+      const lost = since !== undefined && now - since > LOST_ROUNDS * ALIVE_EVERY;
       const far = outing.far > 0 && metres !== null && metres > outing.far;
       return { member, heard: last, lost, far, metres, heardMe: this.heardMe.get(`${id}:${m}`) ?? null };
     });

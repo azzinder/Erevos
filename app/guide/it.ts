@@ -639,8 +639,9 @@ LoRa](#lora)).
    quale distanza è troppa.
 2. Ognuno riceve subito l’invito, con la chiave dell’uscita, e tocca **Ci sono**. A chi manca una delle sue mappe
    viene detto di scaricarla.
-3. Là fuori, tieni la radio collegata. Dove sei va ogni tre minuti via LoRa, e ogni minuto tramite internet dove c’è.
-   L’uscita mostra ogni membro, quanto lontano e in che direzione, e sulla mappa.
+3. Là fuori, tieni la radio collegata. Dove sei va via LoRa quando ti sei spostato di circa 100 metri, al massimo ogni
+   due minuti, e ogni sei minuti quando resti fermo, così gli altri sanno che ci sei; tramite internet ogni minuto, dove
+   c’è. L’uscita mostra ogni membro, quanto lontano e in che direzione, e sulla mappa.
 
 - **SOS:** tieni premuto **SOS** per tre secondi. Va con dove sei, ogni mezzo minuto, poi ogni due minuti, finché un
   altro tocca **L'ho visto**, anche dopo la fine dell’uscita, un giorno al massimo; allora il tuo schermo dice **Il tuo

@@ -70,6 +70,9 @@ and 0.1.15 never came out.
   its wait ends, with no restart of Erevos (`app/lib/lora.ts`, `app/lib/radio.ts`, `app/lib/waiting.ts`).
 - **Nordic DFU 2.11.0** (BSD-3-Clause) is added for the radio's firmware, and listed in the credits with the Gson it
   brings (`app/modules/erevos-radio/android/build.gradle`, `scripts/credits.mjs`, `CREDITS.md`).
+- **Places over LoRa by movement in an outing**: a place goes when the phone moved some 100 metres (or twice its
+  accuracy), at most every 2 minutes (4 with the air half used), and every 6 minutes when still, each wait a little
+  random; lost after 18 minutes, as before. Live location to contacts keeps its fixed pace (`app/lib/outing.ts`).
 - **Small packets are passed on by radios**: they go with the radio's own hop limit (3 when it said none), as
   Meshtastic 2.7.15 to 2.7.26 sets its own only for a packet that wants an ack; with 0, no radio, nor a repeater,
   passed on a place or an SOS (`app/lib/lora.ts`).

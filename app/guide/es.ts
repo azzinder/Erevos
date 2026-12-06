@@ -640,8 +640,9 @@ una radio LoRa](#lora)).
    internet](#maps)) y qué distancia es demasiada.
 2. Cada uno recibe la invitación al momento, con la clave de la salida, y toca **Me apunto**. A quien le falta uno de
    sus mapas se le dice que lo obtenga.
-3. Allí fuera, mantén tu radio conectada. Dónde estás va cada tres minutos por LoRa, y cada minuto por internet donde
-   lo haya. La salida muestra a cada miembro, a qué distancia y hacia dónde, y en el mapa.
+3. Allí fuera, mantén tu radio conectada. Dónde estás va por LoRa cuando te has movido unos 100 metros, como mucho cada
+   dos minutos, y cada seis minutos cuando te quedas en un sitio, para que los demás sepan que estás ahí; por internet
+   cada minuto, donde lo haya. La salida muestra a cada miembro, a qué distancia y hacia dónde, y en el mapa.
 
 - **SOS:** mantén pulsado **SOS** tres segundos. Va con dónde estás, cada medio minuto, luego cada dos minutos, hasta
   que otro toca **Lo vi**, incluso tras el final de la salida, un día como mucho; entonces tu pantalla dice **Tu SOS fue

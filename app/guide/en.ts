@@ -598,8 +598,9 @@ or far. On Android, best with a LoRa radio each (see [Over a LoRa radio](#lora))
    internet](#maps)) and how far apart is too far.
 2. Each gets the invite at once, with the outing's key, and taps **I'm in**. Whoever lacks one of its maps is told to
    get it.
-3. Out there, keep your radio linked. Where you are goes every three minutes over LoRa, and each minute through the
-   internet where there is any. The outing shows each member, how far and which way, and on the map.
+3. Out there, keep your radio linked. Where you are goes over LoRa when you have moved some 100 metres, at most every
+   two minutes, and every six minutes when you stay put, so the others know you are there; through the internet each
+   minute where there is any. The outing shows each member, how far and which way, and on the map.
 
 - **SOS:** hold **SOS** for three seconds. It goes with where you are, every half a minute, later every two minutes,
   until another taps **I saw it**, even past the outing's end, for a day at most; your screen then says **Your SOS was
