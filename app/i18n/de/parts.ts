@@ -248,7 +248,6 @@ export const parts: Record<string, string> = {
   'The server address is too long for an SMS invite.': 'Die Serveradresse ist zu lang für eine SMS-Einladung.',
 
   // Notifications in the web app (lib/web-push*.ts).
-  'Notifications through the browser are for the web app.': 'Benachrichtigungen über den Browser gibt es nur für die Web-App.',
   'Your server does not send notifications. It needs a newer version, set up with a push key.':
     'Dein Server sendet keine Benachrichtigungen. Er braucht eine neuere Version, eingerichtet mit einem Push-Schlüssel.',
   'This browser cannot show notifications for a closed web app. On an iPhone, add Erevos to the home screen first.':

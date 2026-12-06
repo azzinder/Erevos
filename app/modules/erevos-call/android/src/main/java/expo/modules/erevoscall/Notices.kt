@@ -28,6 +28,9 @@ object Notices {
   const val RINGING_ID = 7102
   const val MESSAGES_ID = 7103
   private const val STOPPED_ID = 7104
+  // What a push through the UnifiedPush app said, while no space was open (PushNotices).
+  private const val PUSHED_ID = 7105
+  private const val PUSHED_CALL_ID = 7106
   private const val RECEIVING_CHANNEL = "erevos-receiving"
   // Started by itself as the phone turned on (BootStart): its notice shows in the status bar, so it
   // is seen to run, where the one while a space is open stays out of it.
@@ -95,6 +98,8 @@ object Notices {
     "Erevos stopped answering." to t("Erevos hat nicht mehr reagiert.", "Erevos dejó de responder.", "Erevos ne répondait plus.", "Erevos non rispondeva più.", "O Erevos parou de responder.", "Erevos je prestao da odgovara."),
     "Android found it used too much." to t("Android fand, dass es zu viel verbrauchte.", "Android vio que consumía demasiado.", "Android a jugé qu’il consommait trop.", "Android ha visto che consumava troppo.", "O Android achou que ele consumia demais.", "Android je ocijenio da troši previše."),
     "Android froze it." to t("Android hat es eingefroren.", "Android lo congeló.", "Android l’a gelé.", "Android l’ha congelato.", "O Android o congelou.", "Android ga je zamrznuo."),
+    "Which app brings the notifications?" to t("Welche App bringt die Benachrichtigungen?", "¿Qué app trae las notificaciones?", "Quelle app apporte les notifications ?", "Quale app porta le notifiche?", "Qual app traz as notificações?", "Koja aplikacija donosi obavijesti?"),
+    "Missed call" to t("Verpasster Anruf", "Llamada perdida", "Appel manqué", "Chiamata persa", "Chamada perdida", "Propušten poziv"),
     "{0} new messages" to t("{0} neue Nachrichten", "{0} mensajes nuevos", "{0} nouveaux messages", "{0} nuovi messaggi", "{0} novas mensagens", "Nove poruke: {0}"),
   )
 
@@ -297,6 +302,67 @@ object Notices {
       .apply { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) setTimeoutAfter(ErevosCallModule.RING_WAKE_MS) }
       .build()
     manager(context).notify(RINGING_ID, notification)
+  }
+
+  // A push through the UnifiedPush app said a call rang (PushNotices): ringing now, "Incoming
+  // call", over the lock screen, gone once it would have stopped ringing; or before, "Missed call".
+  // Never who calls, nor in which space.
+  fun pushedCall(context: Context, ringing: Boolean) = runCatching {
+    channels(context)
+    val open = opening(context, 5)
+    @Suppress("DEPRECATION")
+    val locked = builder(context, if (ringing) CALLS_CHANNEL else MESSAGES_CHANNEL)
+      .setSmallIcon(R.drawable.erevos_call_notice)
+      .setContentTitle("Erevos")
+      .setShowWhen(false)
+      .build()
+    @Suppress("DEPRECATION")
+    val notification = builder(context, if (ringing) CALLS_CHANNEL else MESSAGES_CHANNEL)
+      .setSmallIcon(R.drawable.erevos_call_notice)
+      .setContentTitle(if (ringing) say(context, "Incoming call", "Εισερχόμενη κλήση") else say(context, "Missed call", "Αναπάντητη κλήση"))
+      .setContentText(say(context, "Open Erevos to answer", "Άνοιξε το Erevos για να απαντήσεις").takeIf { ringing })
+      .setCategory(if (ringing) Notification.CATEGORY_CALL else Notification.CATEGORY_MESSAGE)
+      .setPriority(if (ringing) Notification.PRIORITY_MAX else Notification.PRIORITY_DEFAULT)
+      .setVisibility(Notification.VISIBILITY_PRIVATE)
+      .setPublicVersion(locked)
+      .setAutoCancel(true)
+      .setContentIntent(open)
+      .apply { if (ringing && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) setTimeoutAfter(ErevosCallModule.RING_WAKE_MS) }
+      .build()
+    manager(context).notify(PUSHED_CALL_ID, notification)
+  }
+
+  // A push through the UnifiedPush app said messages came (PushNotices): how many since a space
+  // was last open, as the open space's own notice says them, never from whom, nor in which space.
+  fun pushedMessages(context: Context, count: Long) = runCatching {
+    channels(context)
+    val n = count.coerceIn(1, 9999).toInt()
+    val text = if (n == 1) say(context, "New message", "Νέο μήνυμα") else say(context, "{0} new messages", "{0} νέα μηνύματα", n.toString())
+    @Suppress("DEPRECATION")
+    val locked = builder(context, MESSAGES_CHANNEL)
+      .setSmallIcon(R.drawable.erevos_call_notice)
+      .setContentTitle("Erevos")
+      .setShowWhen(false)
+      .build()
+    @Suppress("DEPRECATION")
+    val notification = builder(context, MESSAGES_CHANNEL)
+      .setSmallIcon(R.drawable.erevos_call_notice)
+      .setContentTitle("Erevos")
+      .setContentText(text)
+      .setNumber(n)
+      .setCategory(Notification.CATEGORY_MESSAGE)
+      .setPriority(Notification.PRIORITY_DEFAULT)
+      .setVisibility(Notification.VISIBILITY_PRIVATE)
+      .setPublicVersion(locked)
+      .setAutoCancel(true)
+      .setContentIntent(opening(context, 6))
+      .build()
+    manager(context).notify(PUSHED_ID, notification)
+  }
+
+  fun clearPushed(context: Context) {
+    manager(context).cancel(PUSHED_ID)
+    manager(context).cancel(PUSHED_CALL_ID)
   }
 
   fun stopRinging(context: Context) {

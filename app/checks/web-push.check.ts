@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-// The web app's notifications (lib/web-push.web.ts) when a browser opens more than one space: each
+// The web app's notifications (lib/web-push.web.ts, lib/push-flow.ts) when a browser opens more than one space: each
 // space that turns them on has a push address of its own, from a registration of its own of the
 // app's worker, so every space gets them, and no relay is ever given an address another space gave
 // its relay: nothing at the relays ties two spaces together by it.
@@ -31,10 +31,12 @@ if (coreReady) {
 
 // The web app, as lib/web-push.web.ts finds it (lib/integrity.web.ts), and its relays, in memory.
 const PUSH = new URL('../lib/web-push.web.ts', import.meta.url).href;
+// The flow it shares with the phone's (lib/push-flow.ts), which talks to the relays.
+const FLOW = new URL('../lib/push-flow.ts', import.meta.url).href;
 const RELAYS = new URL('./push-relay-memory.ts', import.meta.url).href;
 const hooks = `export async function resolve(specifier, context, next) {
   if (context.parentURL === ${JSON.stringify(PUSH)} && specifier === './integrity') return { url: 'data:text/javascript,export const WEB_APP = true;', shortCircuit: true };
-  if (context.parentURL === ${JSON.stringify(PUSH)} && specifier === './relay') return { url: ${JSON.stringify(RELAYS)}, shortCircuit: true };
+  if ((context.parentURL === ${JSON.stringify(PUSH)} || context.parentURL === ${JSON.stringify(FLOW)}) && specifier === './relay') return { url: ${JSON.stringify(RELAYS)}, shortCircuit: true };
   return next(specifier, context);
 }`;
 register(`data:text/javascript,${encodeURIComponent(hooks)}`);

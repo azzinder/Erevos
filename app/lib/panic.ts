@@ -14,6 +14,7 @@ import { t } from './i18n';
 import { wipeMaps } from './maps';
 import { SHELL, shellFetch } from './shell';
 import { webWipe } from './web-store';
+import { forgetPushApp } from './web-push';
 
 export type { PanicResponder, PanicState };
 
@@ -115,6 +116,8 @@ export async function wipeNow(backupsIn = ''): Promise<void> {
   // Signed out of Immich, and the sessions kept for the space go, before anything stops.
   await panicImmichSessions().catch(() => undefined);
   stopImmich();
+  // The UnifiedPush app forgets Erevos's push addresses, so no relay can wake it any more (lib/web-push.ts).
+  forgetPushApp();
   if (CAN_PANIC_APP && device?.wipeNow?.()) return;
   if (Platform.OS !== 'web') throw new Error(t('Erevos cannot wipe itself here.'));
   if (SHELL) {

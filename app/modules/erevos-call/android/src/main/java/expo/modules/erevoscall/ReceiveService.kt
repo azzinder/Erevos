@@ -15,7 +15,7 @@ import android.os.Looper
 import android.os.PowerManager
 
 // Keeps Erevos running while it is in the background with a space open, so it goes on waiting at
-// the relay and on the links to phones nearby, and a call can ring. Erevos uses no push service, so without this Android would stop
+// the relay and on the links to phones nearby, and a call can ring. Erevos uses no push service while a space is open (PushApp only says something came while none is), so without this Android would stop
 // it soon after it leaves the screen. It holds the processor awake only as much as that needs and
 // shows the one quiet notice Android requires (Notices.receiving).
 class ReceiveService : Service() {
@@ -60,6 +60,7 @@ class ReceiveService : Service() {
       startForeground(Notices.RECEIVING_ID, notice)
     }
     instance = this
+    waiting = boot
     holdPower()
     if (boot) BootStart.startTask(this)
     // Started again by Android if it closes Erevos, only to say so (above): the keys are in the
@@ -113,6 +114,12 @@ class ReceiveService : Service() {
     // Whether the alarm is still wanted: the service runs, in this process, and may sleep. An
     // alarm left from a process Android closed finds no service, and sets no next one.
     fun looks(): Boolean = sleepy && instance != null
+
+    // Started by itself as the phone turned on, with no space open yet (BootStart).
+    @Volatile private var waiting = false
+
+    /** Whether the service runs for a space open in this process, which waits at its relay itself. */
+    fun forSpace(): Boolean = instance != null && !waiting
 
     private const val BOOT = "boot"
 

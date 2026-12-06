@@ -18,7 +18,7 @@ export type SettingsPlace = {
   web: boolean;
   /** The web app in a browser (lib/integrity.ts): its signed release, and Web Push. */
   webApp: boolean;
-  /** Web Push works here (lib/web-push.ts). */
+  /** Notifications while closed work here: Web Push, or UnifiedPush on Android (lib/web-push.ts). */
   push: boolean;
   /** Receiving and ringing in the background (lib/background.ts), or on a computer with the window closed (lib/desktop.ts). */
   background: boolean;

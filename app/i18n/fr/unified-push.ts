@@ -1,0 +1,24 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// French for notifications while closed through the UnifiedPush app on Android
+// (lib/web-push.ts, components/push-app-card.tsx) (i18n/fr/index.ts).
+export const unifiedPushText: Record<string, string> = {
+  "No app for notifications is on this phone.":
+    "Aucune app de notifications n’est installée sur ce téléphone.",
+  "Notifications while closed are not in this version of Erevos.":
+    "Les notifications quand l’app est fermée ne sont pas dans cette version d’Erevos.",
+  "No app for notifications is on this phone. Install a UnifiedPush app, such as ntfy, then turn them on again.":
+    "Aucune app de notifications n’est installée sur ce téléphone. Installe une app UnifiedPush, comme ntfy, puis réactive-les.",
+  "No app was chosen, so notifications stay off.":
+    "Aucune app choisie : les notifications restent désactivées.",
+  "For a phone that closes Erevos in the background, or a space you leave locked: while no space is open, your server sends a push through your UnifiedPush app (such as ntfy), and Erevos shows how many messages came, such as \"3 new messages\", or \"Incoming call\", nothing more. Open Erevos to read them or to answer. While a space is open, Erevos waits at your server itself, as without them.":
+    "Pour un téléphone qui ferme Erevos en arrière-plan, ou un espace que tu laisses verrouillé : tant qu’aucun espace n’est ouvert, ton serveur envoie un push via ton app UnifiedPush (comme ntfy), et Erevos montre combien de messages sont arrivés, comme « 3 nouveaux messages », ou « Appel entrant », rien de plus. Ouvre Erevos pour les lire ou pour répondre. Tant qu’un espace est ouvert, Erevos attend lui-même sur ton serveur, comme sans elles.",
+  "The push carries no message and no sender, and what it says is encrypted for this phone, but your UnifiedPush app's server sees when something comes for this phone. You need a UnifiedPush app installed, and a server of Erevos that takes its addresses. Hidden chats never get notifications.":
+    "Le push ne contient ni message ni expéditeur, et ce qu’il dit est chiffré pour ce téléphone, mais le serveur de ton app UnifiedPush voit quand quelque chose arrive pour ce téléphone. Il te faut une app UnifiedPush installée, et un serveur d’Erevos qui accepte ses adresses. Les discussions cachées n’ont jamais de notifications.",
+  "Each space has a push address of its own, so the address does not tie two spaces together at their server. The UnifiedPush app lists Erevos as many times whether one space turns them on or several, so its list does not say how many spaces there are.":
+    "Chaque espace a sa propre adresse push, donc l’adresse ne relie pas deux espaces sur leur serveur. L’app UnifiedPush affiche Erevos autant de fois qu’un seul espace les active ou plusieurs, donc sa liste ne dit pas combien d’espaces il y a.",
+  "Whoever sees Erevos in that list can tell that some space on this phone turned them on, even one you do not show.":
+    "Qui voit Erevos dans cette liste peut savoir qu’un espace de ce téléphone les a activées, même un que tu ne montres pas.",
+};

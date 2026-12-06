@@ -20,7 +20,14 @@
 //!
 //! Only addresses of known push services are taken, and of those the
 //! operator adds, so the relay cannot be made to send requests anywhere
-//! else. At most one push per address goes out every `PUSH_GAP`, whichever
+//! else; and, unless the operator turns it off, those a phone gives from its
+//! UnifiedPush app (its distributor, such as ntfy), at whatever server that
+//! app uses: only `https:` on port 443, at a DNS name, never an IP address
+//! or a name of a network's own (`.local`, `.internal`, ...), and sent only
+//! to the public addresses the name has when the push goes, so the relay
+//! reaches nothing of its own network or the phone's through them; at most
+//! `MAX_OPEN` such addresses, `MAX_OPEN_AT_HOST` at one server, so the
+//! relay cannot be made to push to one server more than so often. At most one push per address goes out every `PUSH_GAP`, whichever
 //! of its queues it is for: a browser has one address for all its spaces on
 //! a relay, and two pushes closer than that would tell its push service it
 //! has two. What comes within the gap goes in one more push once it is over,
@@ -45,7 +52,7 @@
 use std::collections::{HashMap, VecDeque};
 use std::fs;
 use std::io::{self, Read, Write};
-use std::net::{SocketAddr, ToSocketAddrs};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr, ToSocketAddrs};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
@@ -80,6 +87,28 @@ pub const PUSH_SERVICES: &[&str] = &[
 ];
 /// Longest push address taken.
 pub const MAX_ENDPOINT: usize = 1024;
+/// Most push addresses taken at servers no operator named (UnifiedPush, see
+/// `open_host`), in all, and at one server.
+pub const MAX_OPEN: usize = 3000;
+pub const MAX_OPEN_AT_HOST: usize = 1000;
+/// The ends of names a network keeps for itself, never taken as a push
+/// service's (`open_host`).
+const LOCAL_NAMES: &[&str] = &[
+    ".localhost",
+    ".local",
+    ".localdomain",
+    ".internal",
+    ".intranet",
+    ".private",
+    ".corp",
+    ".lan",
+    ".home",
+    ".arpa",
+    ".onion",
+    ".test",
+    ".example",
+    ".invalid",
+];
 /// Shortest time between two pushes to one address.
 pub const PUSH_GAP: Duration = Duration::from_secs(15);
 /// How many times a push that does not get through is tried, at most.
@@ -231,6 +260,8 @@ pub struct Push {
     queue: Mutex<Sender<(QueueId, Came)>>,
     /// The worker is gone, which the log said.
     stopped: AtomicBool,
+    /// Addresses at servers no operator named are taken (UnifiedPush).
+    open: AtomicBool,
 }
 
 impl Push {
@@ -273,10 +304,18 @@ impl Push {
             logged: Mutex::new(HashMap::new()),
             queue: Mutex::new(tx),
             stopped: AtomicBool::new(false),
+            open: AtomicBool::new(false),
         });
         let worker = Arc::clone(&push);
         thread::spawn(move || worker.run(rx));
         Ok(push)
+    }
+
+    /// Takes the addresses a phone gives from its UnifiedPush app, at
+    /// servers no operator named, or no more (see `open_host`). Off unless
+    /// turned on. Turned off, the addresses taken before push no more.
+    pub fn take_open(&self, on: bool) {
+        self.open.store(on, Ordering::Relaxed);
     }
 
     /// The public key browsers subscribe with: the uncompressed P-256 point.
@@ -326,6 +365,12 @@ impl Push {
         let mut changed = self.endpoints().clone();
         if same(&changed) {
             return Ok(());
+        }
+        if !endpoint.is_empty()
+            && !self.listed(endpoint)
+            && !self.room_for(&changed, queue, endpoint)
+        {
+            return Err(SetError::Refused);
         }
         if endpoint.is_empty() {
             changed.remove(queue);
@@ -531,11 +576,46 @@ impl Push {
         endpoint.len() <= MAX_ENDPOINT
             && endpoint.is_ascii()
             && !endpoint.contains(char::is_whitespace)
-            && self.allowed.iter().any(|prefix| {
-                endpoint.starts_with(prefix.as_str())
-                    && (prefix != "https://wns2-"
-                        || host(endpoint).is_some_and(|h| h.ends_with(".notify.windows.com")))
-            })
+            && (self.listed(endpoint) || self.takes_open(endpoint))
+    }
+
+    /// Whether the address is at a push service known or the operator named.
+    fn listed(&self, endpoint: &str) -> bool {
+        self.allowed.iter().any(|prefix| {
+            endpoint.starts_with(prefix.as_str())
+                && (prefix != "https://wns2-"
+                    || host(endpoint).is_some_and(|h| h.ends_with(".notify.windows.com")))
+        })
+    }
+
+    /// Whether the address is one a phone's UnifiedPush app may give, and
+    /// such addresses are taken.
+    fn takes_open(&self, endpoint: &str) -> bool {
+        self.open.load(Ordering::Relaxed) && open_host(endpoint).is_some()
+    }
+
+    /// Whether `endpoint`, at a server no operator named, may be taken for
+    /// `queue` besides the addresses the other queues have: one they have
+    /// already, or a new one within `MAX_OPEN`, and `MAX_OPEN_AT_HOST` at its
+    /// server.
+    fn room_for(
+        &self,
+        endpoints: &HashMap<QueueId, Address>,
+        queue: &QueueId,
+        endpoint: &str,
+    ) -> bool {
+        let others: std::collections::HashSet<&str> = endpoints
+            .iter()
+            .filter(|(q, _)| *q != queue)
+            .map(|(_, a)| a.endpoint.as_str())
+            .filter(|e| !self.listed(e))
+            .collect();
+        if others.contains(endpoint) {
+            return true;
+        }
+        let at = open_host(endpoint);
+        others.len() < MAX_OPEN
+            && others.iter().filter(|e| open_host(e) == at).count() < MAX_OPEN_AT_HOST
     }
 
     fn save(&self, endpoints: &HashMap<QueueId, Address>) -> io::Result<()> {
@@ -881,7 +961,27 @@ impl Push {
         )
         .into_bytes();
         request.extend_from_slice(body.unwrap_or_default());
-        let addresses = resolve(host, port)?;
+        // At a server no operator named (UnifiedPush): only while such
+        // addresses are taken, and only to the name's public addresses, as
+        // it has them now, connected to as they are, so a name that points
+        // elsewhere next time reaches nothing more.
+        let open = !self.listed(endpoint);
+        if open && !self.takes_open(endpoint) {
+            return Err(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                "push addresses at servers no operator named are not taken",
+            ));
+        }
+        let mut addresses = resolve(host, port)?;
+        if open {
+            addresses.retain(|a| is_public(a.ip()));
+            if addresses.is_empty() {
+                return Err(io::Error::new(
+                    io::ErrorKind::PermissionDenied,
+                    "the push service's name has no public address",
+                ));
+            }
+        }
         let tcp = connect::to_any(&addresses, TIMEOUT)?;
         tcp.set_read_timeout(Some(TIMEOUT))?;
         tcp.set_write_timeout(Some(TIMEOUT))?;
@@ -1032,6 +1132,71 @@ pub fn is_service(prefix: &str) -> bool {
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'.')
         && port.is_none_or(|port| port.parse::<u16>().is_ok_and(|port| port > 0))
+}
+
+/// The server of an address a phone's UnifiedPush app gives: `https:`, port
+/// 443, a DNS name of at least two labels whose last is letters only (so no
+/// IP address), not one a network keeps for itself (`LOCAL_NAMES`), and a
+/// path after it. None when it is not such an address.
+fn open_host(endpoint: &str) -> Option<&str> {
+    let rest = endpoint.strip_prefix("https://")?;
+    let authority = &rest[..rest.find('/')?];
+    let name = authority.strip_suffix(":443").unwrap_or(authority);
+    let labels: Vec<&str> = name.split('.').collect();
+    let named = name.len() <= 253
+        && labels.len() >= 2
+        && labels.iter().all(|label| {
+            !label.is_empty()
+                && label.len() <= 63
+                && !label.starts_with('-')
+                && !label.ends_with('-')
+                && label
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        })
+        && labels
+            .last()
+            .is_some_and(|top| top.bytes().all(|b| b.is_ascii_lowercase()))
+        && !LOCAL_NAMES.iter().any(|end| name.ends_with(end));
+    named.then_some(name)
+}
+
+/// Whether `ip` is an address of the internet, not of a network's own, the
+/// machine's own, one kept for documents or tests, or many at once.
+fn is_public(ip: IpAddr) -> bool {
+    match ip {
+        IpAddr::V4(v4) => is_public_v4(v4),
+        IpAddr::V6(v6) => {
+            if let Some(v4) = v6.to_ipv4_mapped() {
+                return is_public_v4(v4);
+            }
+            let s = v6.segments();
+            // Global unicast (2000::/3), less documentation (2001:db8::/32,
+            // 3fff::/20), the IETF's own (2001::/23: Teredo, benchmarking)
+            // and 6to4 (2002::/16), which carries an IPv4 address.
+            (s[0] & 0xe000) == 0x2000
+                && !(s[0] == 0x2001 && (s[1] < 0x0200 || s[1] == 0x0db8))
+                && s[0] != 0x2002
+                && !(s[0] == 0x3fff && s[1] < 0x1000)
+        }
+    }
+}
+
+fn is_public_v4(ip: Ipv4Addr) -> bool {
+    let o = ip.octets();
+    !(o[0] == 0
+        || o[0] == 10
+        || o[0] == 127
+        || o[0] >= 224
+        || (o[0] == 100 && (o[1] & 0xc0) == 64)
+        || (o[0] == 169 && o[1] == 254)
+        || (o[0] == 172 && (o[1] & 0xf0) == 16)
+        || (o[0] == 192 && o[1] == 168)
+        || (o[0] == 192 && o[1] == 0 && (o[2] == 0 || o[2] == 2))
+        || (o[0] == 192 && o[1] == 88 && o[2] == 99)
+        || (o[0] == 198 && (o[1] & 0xfe) == 18)
+        || (o[0] == 198 && o[1] == 51 && o[2] == 100)
+        || (o[0] == 203 && o[1] == 0 && o[2] == 113))
 }
 
 /// Reads up to the end of the status line.
@@ -2327,6 +2492,168 @@ pub(crate) mod tests {
             Err(SetError::Refused)
         );
         assert_eq!(p.set(&q, "https://web.push.apple.com/a", None), Ok(()));
+    }
+
+    #[test]
+    fn unified_push_addresses_are_taken_at_public_names_only() {
+        let p = push(PUSH_SERVICES, None);
+        let q = [42u8; 24];
+        // Off unless turned on.
+        assert_eq!(
+            p.set(&q, "https://ntfy.sh/upAbc?up=1", None),
+            Err(SetError::Refused)
+        );
+        p.take_open(true);
+        for good in [
+            "https://ntfy.sh/upAbc?up=1",
+            "https://ntfy.example.org:443/upX",
+            "https://push.my-server.eu/_matrix/push/v1/notify/x",
+        ] {
+            assert_eq!(p.set(&q, good, None), Ok(()), "{good}");
+        }
+        for wrong in [
+            "http://ntfy.sh/upAbc",
+            "https://ntfy.sh",
+            "https://ntfy.sh?up=1",
+            "https://ntfy.sh:8443/upAbc",
+            "https://me@ntfy.sh/upAbc",
+            "https://127.0.0.1/x",
+            "https://10.0.0.1:443/x",
+            "https://[::1]/x",
+            "https://localhost/x",
+            "https://ntfy.localhost/x",
+            "https://nas.local/x",
+            "https://push.internal/x",
+            "https://router.lan/x",
+            "https://x.home.arpa/x",
+            "https://abc.onion/x",
+            "https://NTFY.SH/x",
+            "https://ntfy..sh/x",
+            "https://-x.sh/x",
+            "https://ntfy.sh./x",
+        ] {
+            assert_eq!(p.set(&q, wrong, None), Err(SetError::Refused), "{wrong}");
+        }
+        p.take_open(false);
+        assert_eq!(
+            p.set(&q, "https://ntfy.sh/upOther", None),
+            Err(SetError::Refused)
+        );
+    }
+
+    #[test]
+    fn unified_push_addresses_are_limited() {
+        let p = push(PUSH_SERVICES, None);
+        p.take_open(true);
+        let queue = |n: usize| -> QueueId {
+            let mut q = [0u8; 24];
+            q[..8].copy_from_slice(&(n as u64).to_be_bytes());
+            q
+        };
+        let mut endpoints = HashMap::new();
+        for n in 0..MAX_OPEN_AT_HOST {
+            endpoints.insert(
+                queue(n),
+                Address {
+                    endpoint: format!("https://ntfy.sh/up{n}"),
+                    keys: None,
+                },
+            );
+        }
+        *p.endpoints() = endpoints.clone();
+        // One more at the same server is refused, at another taken; one a
+        // queue has already is given to another queue too; known services
+        // are not counted.
+        assert_eq!(
+            p.set(&queue(usize::MAX), "https://ntfy.sh/upNew", None),
+            Err(SetError::Refused)
+        );
+        assert_eq!(
+            p.set(&queue(usize::MAX), "https://ntfy.sh/up7", None),
+            Ok(())
+        );
+        assert_eq!(
+            p.set(&queue(usize::MAX - 1), "https://up.example.org/a", None),
+            Ok(())
+        );
+        assert_eq!(
+            p.set(&queue(usize::MAX - 2), "https://web.push.apple.com/a", None),
+            Ok(())
+        );
+        // A queue that changes its own address is not counted against itself.
+        assert_eq!(p.set(&queue(3), "https://ntfy.sh/up3b", None), Ok(()));
+        for n in 0..MAX_OPEN {
+            endpoints.insert(
+                queue(n),
+                Address {
+                    endpoint: format!("https://s{n}.example.org/up"),
+                    keys: None,
+                },
+            );
+        }
+        *p.endpoints() = endpoints;
+        assert_eq!(
+            p.set(&queue(usize::MAX), "https://new.example.org/up", None),
+            Err(SetError::Refused)
+        );
+        assert_eq!(
+            p.set(&queue(usize::MAX), "https://s5.example.org/up", None),
+            Ok(())
+        );
+    }
+
+    #[test]
+    fn unified_pushes_go_to_public_addresses_only() {
+        for public in [
+            "1.1.1.1",
+            "8.8.8.8",
+            "2a01:4f8::1",
+            "2606:4700::1111",
+            "::ffff:1.1.1.1",
+        ] {
+            assert!(is_public(public.parse().unwrap()), "{public}");
+        }
+        for own in [
+            "0.0.0.0",
+            "10.1.2.3",
+            "100.64.0.1",
+            "127.0.0.1",
+            "169.254.169.254",
+            "172.16.0.1",
+            "172.31.255.255",
+            "192.0.0.8",
+            "192.0.2.1",
+            "192.88.99.1",
+            "192.168.1.1",
+            "198.18.0.1",
+            "198.51.100.1",
+            "203.0.113.1",
+            "224.0.0.1",
+            "255.255.255.255",
+            "::",
+            "::1",
+            "fc00::1",
+            "fd12:3456::1",
+            "fe80::1",
+            "ff02::1",
+            "64:ff9b::a00:1",
+            "2001:db8::1",
+            "2001::1",
+            "2002:a00:1::1",
+            "3fff::1",
+            "::ffff:10.0.0.1",
+            "::ffff:127.0.0.1",
+        ] {
+            assert!(!is_public(own.parse().unwrap()), "{own}");
+        }
+        // A name with no public address gets no push; one turned off, none.
+        let p = push(PUSH_SERVICES, None);
+        p.take_open(true);
+        let refused = p.send("https://localhost.example.org/up", None);
+        assert!(refused.is_err());
+        p.take_open(false);
+        let off = p.send("https://ntfy.sh/up", None).unwrap_err();
+        assert_eq!(off.kind(), io::ErrorKind::PermissionDenied);
     }
 
     #[test]

@@ -54,6 +54,9 @@ export type NoticeChannel = { importance: number; sound: boolean; lockScreen: nu
 export type SettingsScreen = 'notices' | 'calls' | 'messages' | 'quiet' | 'own' | 'reminders' | 'data' | 'alarms' | 'unused' | 'saver' | 'sound' | 'app';
 
 /** Where a call's sound can go (modules/erevos-call, CallOutputs.kt): `name` is a Bluetooth headset's own, '' for the others. */
+/** A push address the UnifiedPush app gave, with this phone's keys for it, base64url (PushApp.kt). */
+export type PushAddress = { endpoint: string; p256dh: string; auth: string };
+
 export type CallOutput = { id: string; kind: 'earpiece' | 'speaker' | 'wired' | 'bluetooth'; name: string };
 
 // What came after the first calls is missing in a build made before it, so it is optional.
@@ -132,6 +135,16 @@ type CallAudio = {
   openSettings?(which: SettingsScreen): boolean;
   /** Opens the phone maker's own screen for apps that may run in the background; false if it has none known. */
   openMaker?(): boolean;
+  /** The UnifiedPush apps on this phone (distributors, such as ntfy), by package and name (PushApp.kt). Missing in a build before it, as are the push calls below. */
+  pushApps?(): { id: string; name: string }[];
+  /** The app to bring notifications: the one chosen while it is on the phone, else the only one, else the one the owner picks from a list; null with none on the phone, '' when the owner went back. */
+  pushPick?(): Promise<string | null>;
+  /** The push address of the space `instance` (its number) for a relay whose key is `vapid` (base64url), with this phone's keys for it (base64url); every other slot up to `slots` is registered too. `fresh`: a new one. */
+  pushAddress?(slots: number, instance: number, vapid: string, fresh: boolean): Promise<PushAddress>;
+  /** The push address the space `instance` has now, without asking; null when it has none. */
+  pushKept?(instance: number): PushAddress | null;
+  /** The panic button: every registration with the UnifiedPush app goes. */
+  pushForgetAll?(): void;
   /** "onNetwork": the phone's network changed (lib/network-change.ts). */
   addListener?(name: 'onNetwork', listener: () => void): EventSubscription;
   /** "onSleepLook": the alarm of the battery mode Sleep woke the phone, and holds it awake for a look (lib/sleep-look.ts). */

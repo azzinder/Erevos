@@ -116,7 +116,9 @@ Mozilla or Microsoft) gets a push of always the same size, encrypted for your br
 - **It sees** that a notice came, or a call rang, and when: at most one push every 15 seconds.
 - **It does not see** what came or from whom.
 
-The Android app uses **no push service**: it waits at the server itself.
+The Android app uses **no push service** unless you turn on notices while closed for a space, through a UnifiedPush
+app you chose (such as ntfy): its server then gets the same push, encrypted for your phone, and sees the same as above.
+While a space is open, the app waits at the server itself.
 
 ## GitHub
 

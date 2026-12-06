@@ -361,7 +361,7 @@ como **Ajustes · Settings**, para encontrarlo en un idioma que no sabes leer.
 | --- | --- |
 | **General** | **Idioma**, {~**Módulos**, |}**Actualizaciones**, **Dar Erevos a un teléfono cercano** (Android), **Novedades**, **Acerca de Erevos**, **Apoyar Erevos** y **Permisos** (Android y la app web). Ver Idioma más abajo, {~[Módulos](#modules), |}[Actualizaciones](#updates) y [Erevos a un teléfono cercano](#give-app). |
 | **Apariencia** | **Estilo y colores** (acabado, cristal, estilo, tema, colores y texto sobre zonas de color, con la vista previa), **Fondo de pantalla**, **Mensajes** (la forma de las burbujas), **Iconos del lanzador** (Android), **Widget** (Android) y **Vibrar al tocar** (Android). Ver [Apariencia](#appearance). |
-| **Notificaciones** | **En segundo plano** (Android y la app de ordenador): recibir y sonar mientras Erevos está cerrado, y el aviso de mensajes; en un ordenador, si Erevos sigue funcionando con la ventana cerrada. **Notificaciones con la app cerrada** (la app web): Web Push. **Número en el icono**: cuántos mensajes no has leído, en el icono de Erevos. Ver [En un iPhone](#iphone) y [En un ordenador](#desktop). |
+| **Notificaciones** | **En segundo plano** (Android y la app de ordenador): recibir y sonar mientras Erevos está cerrado, y el aviso de mensajes; en un ordenador, si Erevos sigue funcionando con la ventana cerrada. **Notificaciones con la app cerrada**: Web Push en la app web, una app de UnifiedPush en Android. **Número en el icono**: cuántos mensajes no has leído, en el icono de Erevos. Ver [En un iPhone](#iphone) y [En un ordenador](#desktop). |
 | **Privacidad y seguridad** | **¿Cuánto se te ve?** (SPEED, ANONYMOUS o INVISIBLE: quién ve tu dirección de internet, y cómo van las llamadas), **Bloqueo y segunda contraseña** (bloquear al abrir Erevos, la contraseña, la privacidad de la pantalla, huella o cara, la segunda contraseña), **Chats ocultos** (los PIN de los 4 lugares), **Botón de pánico** (con la contraseña de pánico), **Calculadora en lugar de Erevos** (Android, en Apariencia), **Capturas de pantalla** (Android) y **Esta app web** (solo la app web). Ver [¿Cuánto se te ve?](#direct), [Bloqueo con contraseña](#lock), [Segunda contraseña](#second), [Chats ocultos](#hidden) y [Botón de pánico](#panic). Ver también [Borrarme de todas partes](#forget). |
 | **Servidor y redes** | **Caminos**, **Servidor** (abre **Chat nuevo** con **Para usuarios avanzados** abierto), **Servidor de casa**, **Tor** (Android), **Nostr**{+,}{- y} **Radio LoRa** (Android){+, **Matrix**, **XMPP** y **Chats de Nostr**}. Ver [Chatear a través de un servidor](#relay), [Servidor de casa](#home-relay), [A través de Tor](#tor), [A través de Nostr](#nostr){+,}{- y} [Con una radio LoRa](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) y [Chats con otras apps de Nostr](#nostr-chats)}. |
 [~] | **Teléfono y SMS** (Android) | **Teléfono**, los ajustes de la app de teléfono, los mismos que **Teléfono** → **Ajustes**. **SMS**, en partes: **Erevos como app de SMS**, **Descubrir Erevos en un número**, **SMS cuando nada más funciona**, **Nombres de tus contactos**, **Archivadas, spam y papelera**, **Filtro de spam**, **Números bloqueados**, **Deshacer el envío de un SMS**, **Dos SIM** (solo con dos SIM) y **SMS nuevo**. Ver [Teléfono](#phone) y [SMS](#sms). |
@@ -1701,6 +1701,17 @@ que un SMS normal}. Los chats ocultos y los ordenadores no la tienen.
   segundo plano** también dice cuándo pasó por última vez y por qué, tal como lo guardó Android, durante un mes. Nada de
   ello sale del teléfono. Si dice que al teléfono le faltaba memoria, ayuda cerrar otras apps; si Erevos se bloqueó,
   dinos cuándo.
+- **Notificaciones con la app cerrada (Android):** para un teléfono que cierra Erevos de todos modos, o un espacio
+  que dejas bloqueado. Con una app de UnifiedPush instalada (como ntfy, que trae los push desde su propio servidor),
+  **Ajustes** → **Notificaciones** → **Notificaciones con la app cerrada** → **Activar** le pide una dirección push para el
+  espacio, y tu servidor envía allí un push cuando llega algo. Mientras no haya ningún espacio abierto, Erevos muestra
+  entonces «Mensaje nuevo» o cuántos llegaron, o «Llamada entrante» con «Abre Erevos para responder», o «Llamada
+  perdida»: nunca quién, ni en qué espacio. El push no lleva ningún mensaje ni remitente, y lo que dice va cifrado para
+  este teléfono, pero el servidor de la app de UnifiedPush ve cuándo llega algo. Mientras un espacio está abierto,
+  Erevos espera en el servidor por sí mismo, como sin ellas. Cada espacio tiene su propia dirección, y la app de
+  UnifiedPush muestra Erevos las mismas veces, la activen los espacios que la activen. Tu servidor debe ser lo bastante
+  nuevo para aceptar esas direcciones. El botón de pánico las elimina todas.
+  Quien vea Erevos en esa lista puede saber que algún espacio de aquí las activó, incluso uno que no muestras.
 - **El número en el icono:** con **Avisar de mensajes nuevos** activado, cuando sales de Erevos con mensajes sin leer
   en los chats y grupos del espacio abierto, el aviso se queda, sin sonido, y dice cuántos son, con los que avise
   después; se va mientras Erevos está a la vista, y vuelve al salir, hasta que los hayas leído. No cuenta los mensajes

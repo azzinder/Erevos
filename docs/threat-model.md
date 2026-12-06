@@ -40,7 +40,12 @@ Notes:
   spoil one by a piece of their own with its id, but cannot get anything opened that the contact
   did not seal, nor one opened twice. Marks go back through the relay or Nostr only. Hidden chats
   never use it.
-- **The Android app uses no push service.** It waits at the relay itself.
+- **The Android app uses no push service** unless a space turns on notifications while closed, through
+  a UnifiedPush app the person chose: then that app's server sees when something comes for the
+  phone (a push of always the same size, encrypted for the phone, at most one every 15 seconds),
+  never what or from whom. The relay pushes only to `https:` names with public addresses, so a
+  push address cannot point it at a network of its own. While a space is open, the app waits at
+  the relay itself.
 - **Tor** is on Android only, per space, off unless the person turns it on, and carries only relay and Nostr relay connections. Calls,
   through the call relay or direct, never go through Tor. Link previews are not made while Tor is
   on, and the update check refuses to run.

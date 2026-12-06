@@ -352,7 +352,7 @@ kraj među njima kao vaši razgovori: server ih prenosi samo šifrirane.
 | --- | --- |
 | **Općenito** | **Jezik**, {~**Moduli**, |}**Ažuriranja**, **Daj Erevos obližnjem telefonu** (Android), **Šta je novo**, **O Erevosu**, **Podržite Erevos** i **Dozvole** (Android i web-aplikacija). Pogledajte Jezik ispod, {~[Moduli](#modules), |}[Ažuriranja](#updates) i [Erevos obližnjem telefonu](#give-app). |
 | **Izgled** | **Stil i boje** (površina, staklo, stil, tema, boje i tekst na obojenim površinama, s pregledom), **Pozadina**, **Poruke** (oblik oblačića), **Ikone u pokretaču** (Android), **Widget** (Android) i **Vibracija na dodir** (Android). Pogledajte [Izgled](#appearance). |
-| **Obavijesti** | **U pozadini** (Android i aplikacija za računar): primanje i zvonjenje dok je Erevos zatvoren, i obavijest o porukama; na računaru, ostaje li Erevos pokrenut sa zatvorenim prozorom. **Obavijesti dok je Erevos zatvoren** (web-aplikacija): Web Push. **Broj na ikoni**: koliko poruka nije pročitano, na ikoni Erevosa. Pogledajte [Na iPhoneu](#iphone) i [Na računaru](#desktop). |
+| **Obavijesti** | **U pozadini** (Android i aplikacija za računar): primanje i zvonjenje dok je Erevos zatvoren, i obavijest o porukama; na računaru, ostaje li Erevos pokrenut sa zatvorenim prozorom. **Obavijesti dok je Erevos zatvoren**: Web Push u web-aplikaciji, UnifiedPush aplikacija na Androidu. **Broj na ikoni**: koliko poruka nije pročitano, na ikoni Erevosa. Pogledajte [Na iPhoneu](#iphone) i [Na računaru](#desktop). |
 | **Privatnost i sigurnost** | **Koliko ste vidljivi?** (SPEED, ANONYMOUS ili INVISIBLE: ko vidi vašu internet adresu, i kako idu pozivi), **Zaključavanje i druga lozinka** (zaključavanje pri otvaranju Erevosa, lozinka, privatnost ekrana, otisak prsta ili lice, druga lozinka), **Skriveni razgovori** (PIN-ovi 4 mjesta), **Gumb za paniku** (s lozinkom za paniku), **Kalkulator umjesto Erevosa** (Android, u Izgledu), **Snimci ekrana** (Android) i **Ova web-aplikacija** (samo web-aplikacija). Pogledajte [Koliko ste vidljivi?](#direct), [Zaključavanje lozinkom](#lock), [Druga lozinka](#second), [Skriveni razgovori](#hidden) i [Gumb za paniku](#panic). Vidi i [Obriši me odasvud](#forget). |
 | **Server i mreže** | **Putevi**, **Server** (otvara **Novi razgovor** s otvorenim **Za napredne korisnike**), **Kućni server**, **Tor** (Android), **Nostr**{+,}{- i} **LoRa radio** (Android){+, **Matrix**, **XMPP** i **Nostr razgovori**}. Pogledajte [Razgovor preko servera](#relay), [Kućni server](#home-relay), [Preko Tora](#tor), [Preko Nostra](#nostr){+,}{- i} [Preko LoRa radija](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) i [Razgovori s drugim Nostr aplikacijama](#nostr-chats)}. |
 [~] | **Telefon i SMS** (Android) | **Telefon**, postavke aplikacije za telefon, iste kao **Telefon** → **Postavke**. **SMS**, u dijelovima: **Erevos kao SMS aplikacija**, **Pronađi Erevos na broju**, **SMS kad ništa drugo ne radi**, **Imena iz vaših kontakata**, **Arhiva, spam i otpad**, **Filter spama**, **Blokirani brojevi**, **Povlačenje SMS-a**, **Dvije SIM kartice** (samo s dvije SIM kartice) i **Novi SMS**. Pogledajte [Telefon](#phone) i [SMS](#sms). |
@@ -1632,6 +1632,16 @@ Skriveni razgovori i računari to nemaju.
   otvorite. Na Androidu 11 i novijem isto mjesto pod **Postavke** → **Obavijesti** → **U pozadini** kaže i kad se to
   posljednji put desilo i zašto, kako je Android to sačuvao, mjesec dana. Ništa od toga ne napušta telefon. Ako je
   telefonu nedostajalo memorije, pomaže da zatvorite druge aplikacije; ako se Erevos srušio, javite nam kad.
+- **Obavijesti dok je Erevos zatvoren (Android):** za telefon koji ipak gasi Erevos, ili prostor koji ostavite
+  zaključan. Uz instaliranu UnifiedPush aplikaciju (kao što je ntfy, koja donosi push sa svog servera), **Postavke** →
+  **Obavijesti** → **Obavijesti dok je Erevos zatvoren** → **Uključi** traži od nje push adresu za prostor, a Vaš server
+  šalje push na nju kad nešto stigne. Dok nijedan prostor nije otvoren, Erevos tada pokazuje „Nova poruka“ ili koliko ih
+  je stiglo, ili „Dolazni poziv“ s „Otvori Erevos da se javiš“, ili „Propušten poziv“: nikad ko, ni u kom prostoru.
+  Push ne nosi ni poruku ni pošiljaoca, a ono što kaže šifrovano je za ovaj telefon, ali server UnifiedPush aplikacije
+  vidi kad nešto stigne. Dok je neki prostor otvoren, Erevos sam čeka na serveru, kao i bez njih. Svaki prostor ima
+  svoju adresu, a UnifiedPush aplikacija prikazuje Erevos isti broj puta, koliko god prostora ih uključi. Vaš server
+  mora biti dovoljno nov da prima takve adrese. Dugme za paniku ih sve uklanja.
+  Ko vidi Erevos na tom spisku može zaključiti da ih je neki prostor ovdje uključio, čak i onaj koji ne pokazujete.
 - **Broj na ikoni:** uz uključeno **Javi da je stigla poruka**, kad napustite Erevos s nepročitanim porukama u
   razgovorima i grupama otvorenog prostora, obavijest ostaje, bez zvuka, i kaže koliko ih je, s onima koje javi
   poslije; nestaje dok je Erevos na ekranu, i vraća se kad ga napustite, dok ih ne pročitate. Ne broji poruke utišanog

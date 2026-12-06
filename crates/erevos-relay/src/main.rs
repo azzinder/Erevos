@@ -213,6 +213,10 @@
 //! are taken; set `EREVOS_RELAY_PUSH_SERVICES` to more, each an `https:`
 //! origin and the `/` after it (`https://push.example.org/`), separated by
 //! commas or spaces.
+//! Phones also give the addresses of their UnifiedPush app (such as ntfy),
+//! at whatever server it uses: taken only as `push.rs` says (`https:` on
+//! port 443 at a public DNS name, a limited number). Set
+//! `EREVOS_RELAY_UNIFIED_PUSH=off` to take none. On unless set.
 //!
 //! The WebSocket port also takes Matrix homeservers' pushes, on
 //! `/_matrix/push/v1/notify` (see `matrix_push.rs`), so that a space closed on
@@ -1281,6 +1285,13 @@ fn main() -> ExitCode {
             let addresses = format!("{path}.addresses");
             match push::Push::new(key, subject, allowed, Some(addresses.clone().into())) {
                 Ok(push) => {
+                    let open = env::var("EREVOS_RELAY_UNIFIED_PUSH").as_deref() != Ok("off");
+                    push.take_open(open);
+                    if open {
+                        elog!("erevos-relay: phones may give the push addresses of their UnifiedPush app too, at public https: servers");
+                    } else {
+                        elog!("erevos-relay: EREVOS_RELAY_UNIFIED_PUSH=off, phones' UnifiedPush addresses are not taken");
+                    }
                     elog!(
                         "erevos-relay: web apps may ask for notifications, {} push addresses for {} queues kept in {addresses}",
                         push.addresses(),

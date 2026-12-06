@@ -105,8 +105,13 @@ class ErevosCallModule : Module() {
       if (overLock) setOverLock(activity, true)
     }
     override fun onActivityStarted(activity: Activity) {}
-    override fun onActivityResumed(activity: Activity) {}
-    override fun onActivityPaused(activity: Activity) {}
+    // Erevos on the screen: what a push says is no notice then (PushNotices).
+    override fun onActivityResumed(activity: Activity) {
+      PushNotices.inFront = true
+    }
+    override fun onActivityPaused(activity: Activity) {
+      PushNotices.inFront = false
+    }
     override fun onActivityStopped(activity: Activity) {}
     override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) {}
     override fun onActivityDestroyed(activity: Activity) {}
@@ -114,6 +119,20 @@ class ErevosCallModule : Module() {
 
   private val context: Context?
     get() = appContext.reactContext
+
+  // The push addresses asked of the UnifiedPush app, by instance, until it answers (PushApp).
+  private val pushWaits = mutableMapOf<Int, Promise>()
+  private val pushTimer = Handler(Looper.getMainLooper())
+
+  private fun pushAnswered(instance: Int, answer: PushApp.Answer) {
+    val promise = synchronized(pushWaits) { pushWaits.remove(instance) } ?: return
+    when (answer) {
+      is PushApp.Answer.Given -> promise.resolve(pushMap(answer.address))
+      is PushApp.Answer.Failed -> promise.reject("ERR_PUSH_REFUSED", answer.reason, null)
+    }
+  }
+
+  private fun pushMap(address: PushApp.Address) = mapOf("endpoint" to address.endpoint, "p256dh" to address.p256dh, "auth" to address.auth)
 
   // Where a call's sound goes, and its changes told to the screen.
   private val outputs = CallOutputs({ runCatching { sendEvent("onOutputs", mapOf()) } }, { atEar(it) })
@@ -127,6 +146,7 @@ class ErevosCallModule : Module() {
     Events("onNetwork", "onSleepLook", "onOutputs")
 
     OnCreate {
+      PushApp.answered = { instance, answer -> pushAnswered(instance, answer) }
       (context?.applicationContext as? Application)?.registerActivityLifecycleCallbacks(created)
       // Nothing rings yet in a new start: an "Incoming call" notice still there is from an Erevos
       // Android closed while it rang.
@@ -151,6 +171,7 @@ class ErevosCallModule : Module() {
     }
 
     OnDestroy {
+      PushApp.answered = null
       (context?.applicationContext as? Application)?.unregisterActivityLifecycleCallbacks(created)
       runCatching { context?.applicationContext?.unregisterReceiver(dreams) }
       runCatching { context?.applicationContext?.getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(networks) }
@@ -220,6 +241,8 @@ class ErevosCallModule : Module() {
       context?.let {
         try {
           ReceiveService.start(it)
+          // A space opened: what pushes said while none was is read there (PushNotices).
+          PushNotices.opened(it)
         } catch (e: Exception) {
           // Refused, as Erevos already left the screen (Android 12 and later): a quiet notice says
           // it receives nothing, until it shows and starts again (lib/background.ts).
@@ -285,7 +308,78 @@ class ErevosCallModule : Module() {
     // The space that received closed and Erevos left the screen locked: a quiet notice says it
     // receives nothing until it is open again; gone when it shows again or receives.
     Function("setLocked") { on: Boolean ->
+      PushNotices.locked = on
       context?.let { if (on) Notices.stopped(it, locked = true) else Notices.clearStopped(it) }
+      null
+    }
+
+    // Notifications while Erevos is closed, through the owner's UnifiedPush app (PushApp,
+    // app/lib/web-push.ts): the apps on the phone, the one chosen, a space's push address and the
+    // panic button's end of them all.
+    Function("pushApps") {
+      context?.let { c -> PushApp.apps(c).map { mapOf("id" to it.first, "name" to it.second) } } ?: emptyList()
+    }
+
+    // The app to use: the one chosen while it is on the phone, else the only one, else the one the
+    // owner picks from a list; null with none on the phone, '' when the owner went back.
+    AsyncFunction("pushPick") { promise: Promise ->
+      val context = context ?: return@AsyncFunction promise.resolve(null)
+      PushApp.chosen(context)?.let { return@AsyncFunction promise.resolve(it) }
+      val apps = PushApp.apps(context)
+      when (apps.size) {
+        0 -> promise.resolve(null)
+        1 -> {
+          PushApp.choose(context, apps[0].first)
+          promise.resolve(apps[0].first)
+        }
+        else -> {
+          val activity = appContext.currentActivity ?: return@AsyncFunction promise.resolve("")
+          UiThreadUtil.runOnUiThread {
+            var done = false
+            android.app.AlertDialog.Builder(activity)
+              .setTitle(Notices.say(context, "Which app brings the notifications?", "Ποια εφαρμογή φέρνει τις ειδοποιήσεις;"))
+              .setItems(apps.map { it.second }.toTypedArray()) { _, which ->
+                done = true
+                PushApp.choose(context, apps[which].first)
+                promise.resolve(apps[which].first)
+              }
+              .setOnDismissListener { if (!done) promise.resolve("") }
+              .show()
+          }
+        }
+      }
+    }
+
+    // The push address of the space in `instance` (its number), for a relay with the key `vapid`;
+    // every other slot up to `slots` is registered too (PushApp). `fresh`: a new one.
+    AsyncFunction("pushAddress") { slots: Int, instance: Int, vapid: String, fresh: Boolean, promise: Promise ->
+      val context = context ?: return@AsyncFunction promise.reject("ERR_PUSH", "No context", null)
+      if (instance !in 0 until PushApp.MOST) return@AsyncFunction promise.reject("ERR_PUSH", "No such space", null)
+      synchronized(pushWaits) { pushWaits.remove(instance) }?.reject("ERR_PUSH_AGAIN", "Asked again", null)
+      synchronized(pushWaits) { pushWaits[instance] = promise }
+      val kept = try {
+        PushApp.register(context, slots, instance, vapid, fresh)
+      } catch (e: Exception) {
+        synchronized(pushWaits) { pushWaits.remove(instance) }
+        return@AsyncFunction promise.reject("ERR_PUSH_NO_APP", e.message, e)
+      }
+      if (kept != null) {
+        synchronized(pushWaits) { pushWaits.remove(instance) }
+        return@AsyncFunction promise.resolve(pushMap(kept))
+      }
+      pushTimer.postDelayed({
+        val waited = synchronized(pushWaits) { pushWaits[instance]?.takeIf { it === promise }?.also { pushWaits.remove(instance) } }
+        waited?.reject("ERR_PUSH_TIMEOUT", "The UnifiedPush app did not answer", null)
+      }, PUSH_ANSWER_MS)
+    }
+
+    // The push address the space in `instance` has now, without asking: null when it has none.
+    Function("pushKept") { instance: Int ->
+      context?.let { c -> PushApp.address(c, instance)?.let { pushMap(it) } }
+    }
+
+    Function("pushForgetAll") {
+      context?.let { PushApp.forgetAll(it) }
       null
     }
 
@@ -696,5 +790,7 @@ class ErevosCallModule : Module() {
     const val KEEP_TASK = "ErevosReceive"
     // As long as a call rings (lib/call.ts RING_MS).
     const val RING_WAKE_MS = 45_000L
+    // How long the UnifiedPush app is given to answer with a push address.
+    private const val PUSH_ANSWER_MS = 30_000L
   }
 }

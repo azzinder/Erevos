@@ -27,6 +27,17 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
   <!-- Starting by itself as the phone turns on, when the owner chose it (BootStart.kt). -->
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+  <!-- Notifications while Erevos is closed, through the owner's UnifiedPush app (PushApp.kt):
+       finding the apps on the phone that bring them, and asking them for push addresses. -->
+  <queries>
+    <intent>
+      <action android:name="org.unifiedpush.android.distributor.REGISTER" />
+    </intent>
+    <intent>
+      <action android:name="org.unifiedpush.android.distributor.UNREGISTER" />
+    </intent>
+  </queries>
+
   <application>
     <service
       android:name="expo.modules.erevoscall.ReceiveService"
@@ -42,6 +53,17 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
       <intent-filter>
         <action android:name="android.intent.action.BOOT_COMPLETED" />
         <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+      </intent-filter>
+    </receiver>
+    <!-- What the UnifiedPush app sends: push addresses and pushes. Any app may send it, so it
+         takes only what carries a token of Erevos's own (PushApp.received). -->
+    <receiver android:name="expo.modules.erevoscall.PushReceiver" android:exported="true">
+      <intent-filter>
+        <action android:name="org.unifiedpush.android.connector.MESSAGE" />
+        <action android:name="org.unifiedpush.android.connector.UNREGISTERED" />
+        <action android:name="org.unifiedpush.android.connector.NEW_ENDPOINT" />
+        <action android:name="org.unifiedpush.android.connector.REGISTRATION_FAILED" />
+        <action android:name="org.unifiedpush.android.connector.TEMP_UNAVAILABLE" />
       </intent-filter>
     </receiver>
     <!-- The alarm of the battery mode Sleep: a short look at the relay about once a minute. -->

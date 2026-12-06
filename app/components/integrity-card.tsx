@@ -8,7 +8,7 @@ import { AppState } from 'react-native';
 
 import { loadCurrentSpaceData } from '../lock/space-data';
 import { checkForUpdate, integrityStatus, watchIntegrity, WEB_APP, type IntegrityStatus } from '../lib/integrity';
-import { PUSH_AVAILABLE, turnOffPush, turnOnPush } from '../lib/web-push';
+import { PUSH_AVAILABLE, pushAllowed, turnOffPush, turnOnPush } from '../lib/web-push';
 import { useTheme } from '../theme/context';
 import { locale, t } from '../lib/i18n';
 
@@ -21,7 +21,7 @@ import { Button, Card, Row, SectionTitle, Text } from './ui';
 const when = (ms: number) => new Date(ms).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 // Whether the browser lets Erevos show notifications: it may have been refused since they were turned on.
-const allowed = () => !PUSH_AVAILABLE || Notification.permission === 'granted';
+const allowed = pushAllowed;
 
 /** The web app's signed release and its Web Push; with `part`, only the one, as a screen of its own. */
 export function IntegrityCard({ part }: { part?: 'web' | 'push' }) {

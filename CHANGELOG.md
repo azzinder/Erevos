@@ -93,9 +93,26 @@ and 0.1.15 never came out.
   sent with Nordic's DFU library in a foreground service; never during an outing, **Try again** after a failure, and
   Erevos links to the radio again after (`app/lib/firmware.ts`, `app/lib/firmware-list.ts`, `app/app/lora.tsx`,
   `app/modules/erevos-radio`).
+- **Notifications while closed on Android** (#108): for a phone that closes Erevos in the background, or a space left
+  locked, **Settings** → **Notifications** → **Notifications while closed** now works on Android too, through a
+  UnifiedPush app the owner chooses (a distributor, such as ntfy). Each space asks it for a push address of its own,
+  given to its server with the phone's keys for it, so what a push says (how many messages came, a call that rings) is
+  encrypted for the phone. While no space is open, Erevos shows "New message" or how many, "Incoming call" or "Missed
+  call", never who nor in which space; while one is, it waits at its server itself. Every slot of spaces has a
+  registration, so the UnifiedPush app's list says nothing of how many spaces there are; the panic button removes them
+  all. Off unless turned on, per space (`app/lib/web-push.ts`, `app/lib/push-flow.ts`,
+  `app/components/push-app-card.tsx`, `app/modules/erevos-call` PushApp.kt, PushNotices.kt, WebPushOpen.kt).
 
 ### Under the hood
 
+- **The server takes UnifiedPush addresses** (#108): besides the push services it knew, it takes a phone's push
+  address at any server its UnifiedPush app uses, but only `https:` on port 443 at a DNS name, never an IP address or
+  a name of a network's own, and pushes only to that name's public addresses, as it resolves when the push goes; at
+  most 3000 such addresses, 1000 at one server. `EREVOS_RELAY_UNIFIED_PUSH=off` takes none
+  (`crates/erevos-relay/src/push.rs`, `crates/erevos-relay/src/main.rs`).
+- **The UnifiedPush protocol without a library**: Erevos speaks it for Android itself and opens the pushes with Java's
+  own crypto (RFC 8291, tried on its own example), so no new library comes with it (`app/modules/erevos-call`). The
+  browser's and the phone's push share one flow to the server (`app/lib/push-flow.ts`).
 - **A message waiting for a LoRa radio goes once it is ready** (#113): a radio given its settings as it links takes
   messages only once it has them and restarted, and what failed meanwhile is tried again as the radio links and when
   its wait ends, with no restart of Erevos (`app/lib/lora.ts`, `app/lib/radio.ts`, `app/lib/waiting.ts`).

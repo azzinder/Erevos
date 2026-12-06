@@ -9,6 +9,7 @@ import { AppState, View } from 'react-native';
 import { DesktopBackground } from '../components/desktop-background';
 import { IntegrityCard } from '../components/integrity-card';
 import { PasswordSheet } from '../components/PasswordSheet';
+import { PushAppCard } from '../components/push-app-card';
 import { Button, Card, Chip, Field, Input, Page, Row, SectionTitle, Text } from '../components/ui';
 import { confirm } from '../lib/alert';
 import { loadBatteryMode, saveBatteryMode, type BatteryMode } from '../lib/battery-mode';
@@ -381,6 +382,7 @@ export default function Security() {
       {DESKTOP && shows('background') ? <DesktopBackground titled={!part} /> : null}
 
       {!part || part === 'web' || part === 'push' ? <IntegrityCard part={part === 'web' || part === 'push' ? part : undefined} /> : null}
+      {!part || part === 'push' ? <PushAppCard titled={!part} /> : null}
 
       {(PUSH_AVAILABLE || canRingInBackground) && shows('icon') ? <IconNumberChoice titled={!part} /> : null}
 
