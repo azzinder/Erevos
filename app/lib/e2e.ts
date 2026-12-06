@@ -899,6 +899,42 @@ export async function restoredContact(contact: Contact, now: number): Promise<Co
   return { ...rest, ...small, conversations, ...(endpoints ? { endpoints } : {}), ...(direct ? { direct } : {}) };
 }
 
+// A contact a backup put back, with a new conversation started with them (E2E.startAnew): the ones
+// put back seal nothing more in the chains they had (core.hold), however many keys they were moved
+// past, as more than RESTORE_SKIP may have been sealed with since the backup; the new one seals
+// meanwhile (sealFirst), and each put back seals again, in a new chain, once their side's next
+// ratchet key comes in it. A build without holding keeps them as moved past.
+async function heldRestored(contact: Contact, restored: string[]): Promise<Contact> {
+  if (!core.canHold()) return contact;
+  const put = new Set(restored);
+  const conversations = await Promise.all(contact.conversations.map(async (c) => (put.has(c) ? toBase64(await core.hold(fromBase64(c))) : c)));
+  return { ...contact, conversations };
+}
+
+/**
+ * Seals each of `plaintexts` in the first of `conversations` that is not held (core.hold), in order:
+ * the conversations as they are after, with the one sealed in first, and the packets.
+ */
+export async function sealFirst(conversations: string[], plaintexts: Uint8Array[]): Promise<{ conversations: string[]; packets: Uint8Array[] }> {
+  const list = [...conversations];
+  const packets: Uint8Array[] = [];
+  for (const plaintext of plaintexts) {
+    let sealed: core.Sealed | null = null;
+    for (let i = 0; i < list.length && !sealed; i++) {
+      try {
+        sealed = await core.seal(fromBase64(list[i]), plaintext);
+      } catch (error) {
+        if (!core.isHeld(error) || i === list.length - 1) throw error;
+        continue;
+      }
+      list.splice(i, 1);
+      list.unshift(toBase64(sealed.conversation));
+    }
+    packets.push(sealed!.packet);
+  }
+  return { conversations: list, packets };
+}
+
 // A contact's ways to the endpoints of their account (lib/endpoints.ts) as none of them was spoken
 // to: what a linked device's endpoint that is gone, or another now, started with them it no longer
 // opens or seals in.
@@ -1266,7 +1302,8 @@ export class E2E {
       this.data.contacts.map(async (contact) => {
         const restored = await restoredContact(contact, now);
         const started = await this.startAnew(restored, now);
-        return started === restored && this.waitsForSpace(restored) ? { ...restored, anewDue: now } : started;
+        if (started === restored) return this.waitsForSpace(restored) ? { ...restored, anewDue: now } : started;
+        return heldRestored(started, restored.conversations);
       }),
     );
     await this.save({ ...this.data, contacts, restore, anewFor: restore, ...(made ? {} : { putBack: now }), ready: undefined, gone: withGone(this.data.gone, ready) });
@@ -3398,16 +3435,15 @@ export class E2E {
     const packs = !through && !direct && contact.packs === true;
     const plaintexts = main.map((m) => encodeMessage(m, packs));
     const sealTo = (direct ?? contact).sealTo;
-    let conversation = through ? null : fromBase64((direct ?? contact).conversations[0]);
     const packets: Uint8Array[] = [];
-    for (const plaintext of plaintexts) {
-      if (through) {
-        packets.push(await this.link!.wrap(contact.identity, plaintext));
-        continue;
-      }
-      const sealed = await core.seal(conversation!, plaintext);
-      conversation = sealed.conversation;
-      packets.push(sealTo ? sealPacket(this.keysOf(sealTo), sealed.packet) : sealed.packet);
+    let conversations = (direct ?? contact).conversations;
+    if (through) {
+      for (const plaintext of plaintexts) packets.push(await this.link!.wrap(contact.identity, plaintext));
+    } else {
+      // In the first not held (sealFirst): one a backup put back seals nothing in its old chain.
+      const sealed = await sealFirst(conversations, plaintexts);
+      conversations = sealed.conversations;
+      for (const packet of sealed.packets) packets.push(sealTo ? sealPacket(this.keysOf(sealTo), packet) : packet);
     }
     const request = contact.request && !writes;
     const held = release ? { heldGot: [], heldRead: [] } : {};
@@ -3417,11 +3453,7 @@ export class E2E {
     const mine = this.mineHere(contact);
     const toldOwn = !this.link?.through && said.some((m) => !!m.from && m.from !== mine?.s);
     const knows = toldOwn ? { knows: this.ownAge > 0 ? this.ownAge : undefined } : {};
-    const sentIn = direct
-      ? { direct: { ...direct, conversations: [toBase64(conversation!), ...direct.conversations.slice(1)] } }
-      : through
-        ? {}
-        : { conversations: [toBase64(conversation!), ...contact.conversations.slice(1)] };
+    const sentIn = direct ? { direct: { ...direct, conversations } } : through ? {} : { conversations };
     await this.save(this.withContact({ ...contact, ...held, ...kept, request, ...sentIn, ...knows }));
     if (said.some((message) => message.on > 0)) this.told.set(contact.identity, now);
     if (!through) for (const plaintext of plaintexts) this.link?.sealed(contact.identity, plaintext);

@@ -48,6 +48,10 @@ const FOLLOWING_PQ: u8 = 3;
 // kept before it has the session's first byte, crate::wire::VERSION.
 const PQ_KEPT: u8 = 0xa5;
 const _: () = assert!(PQ_KEPT != VERSION);
+// Marks a hold on sealing (`Conversation::hold`), with the ratchet key it holds
+// for, before the post-quantum ratchet's state.
+const HELD_KEPT: u8 = 0xa6;
+const _: () = assert!(HELD_KEPT != VERSION && HELD_KEPT != PQ_KEPT);
 
 /// What a packet is, read from its first two bytes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -79,6 +83,9 @@ pub struct Conversation {
     peer: [u8; 32],
     /// The post-quantum ratchet, once on.
     pq: Option<Spqr>,
+    /// Sealing held (`hold`) while this side's ratchet key is still this one:
+    /// the sending chain of a conversation put back from a backup.
+    held: Option<[u8; 32]>,
 }
 
 impl Account {
@@ -169,6 +176,7 @@ pub fn start(me: &Account, bundle: &PrekeyBundle, plaintext: &[u8]) -> Result<(C
         ad: pair(&me.identity_key(), bundle.identity_dh.as_bytes()),
         peer: bundle.identity_dh.to_bytes(),
         pq: None,
+        held: None,
     };
     let handshake = handshake.to_bytes();
     let (header, ciphertext) = conversation.encrypt(plaintext)?;
@@ -204,6 +212,7 @@ fn accept_using(identity: &Identity, identity_key: [u8; 32], prekeys: &mut Preke
         ad: pair(handshake.identity_dh.as_bytes(), &identity_key),
         peer: handshake.identity_dh.to_bytes(),
         pq: None,
+        held: None,
     };
     let plaintext = conversation.decrypt(&header, ciphertext)?;
     Ok((conversation, plaintext))
@@ -238,6 +247,14 @@ fn pair(initiator: &[u8; 32], responder: &[u8; 32]) -> [u8; 64] {
 impl Conversation {
     /// Seals a message for the other person.
     pub fn seal(&mut self, plaintext: &[u8]) -> Result<Vec<u8>, Error> {
+        if self.held.is_some() {
+            if self.held == self.session.sending_key() {
+                return Err(Error::Held);
+            }
+            // The other side's next ratchet key came: this side seals in a
+            // new chain, from a ratchet key of its own never used before.
+            self.held = None;
+        }
         let Some(pq) = &self.pq else {
             let (header, ciphertext) = self.encrypt(plaintext)?;
             let mut packet = Vec::with_capacity(2 + Header::LEN + ciphertext.len());
@@ -282,12 +299,32 @@ impl Conversation {
     /// post-quantum ratchet, which has lost the epochs since, starts over in a
     /// later generation that the other side follows it into.
     pub fn restored(&mut self) -> Result<(), Error> {
+        // (`hold` goes further: it seals nothing in the chain put back.)
         self.session.skip_sending(RESTORE_SKIP)?;
         let initiator = self.initiator();
         if let Some(pq) = &mut self.pq {
             pq.restart(initiator);
         }
         Ok(())
+    }
+
+    /// Seals nothing more in the sending chain put back from a backup, however
+    /// many keys `restored` moved it past: the keys it sealed with since the
+    /// backup are not known here, and over `RESTORE_SKIP` of them would come
+    /// round again. Sealing fails (`Error::Held`) until the other side's next
+    /// ratchet key comes, after which this side seals in a new chain, from a
+    /// ratchet key of its own made then. For an app that has another
+    /// conversation to seal in meanwhile (a new one, started anew). A
+    /// conversation that cannot seal yet has nothing to hold.
+    pub fn hold(&mut self) {
+        if self.session.can_send() {
+            self.held = self.session.sending_key();
+        }
+    }
+
+    /// Whether sealing is held (`hold`) still.
+    pub fn is_held(&self) -> bool {
+        self.held.is_some() && self.held == self.session.sending_key()
     }
 
     /// Opens a message from the other person. A packet that is not theirs
@@ -341,6 +378,10 @@ impl Conversation {
         out.push(VERSION);
         out.extend_from_slice(&self.ad);
         out.extend_from_slice(&self.peer);
+        if let Some(held) = &self.held {
+            out.push(HELD_KEPT);
+            out.extend_from_slice(held);
+        }
         if let Some(pq) = &self.pq {
             let pq = pq.to_secret_bytes();
             out.push(PQ_KEPT);
@@ -359,6 +400,12 @@ impl Conversation {
         if peer[..] != ad[..32] && peer[..] != ad[32..] {
             return Err(Error::Malformed);
         }
+        let held = if r.peek() == Some(HELD_KEPT) {
+            r.u8()?;
+            Some(r.array::<32>()?)
+        } else {
+            None
+        };
         let pq = if r.peek() == Some(PQ_KEPT) {
             r.u8()?;
             let len = r.u32()? as usize;
@@ -367,7 +414,7 @@ impl Conversation {
             None
         };
         let session = Session::from_secret_bytes(r.rest())?;
-        Ok(Conversation { session, ad, peer, pq })
+        Ok(Conversation { session, ad, peer, pq, held })
     }
 
     fn encrypt(&mut self, plaintext: &[u8]) -> Result<(Header, Vec<u8>), Error> {
@@ -464,6 +511,48 @@ mod tests {
         assert_eq!(restored.open(&reply).unwrap(), b"got it");
         // Unrestored, the backup's next packet would have been the first one sent after it.
         assert_eq!(header(&reload(&backup).seal(b"x").unwrap()).n, header(&sent[0]).n);
+    }
+
+    #[test]
+    fn a_conversation_put_back_after_more_than_restore_skip_sends_is_held_until_a_new_chain() {
+        let alice = Account::generate();
+        let mut bob = Account::generate();
+        let (mut a, first) = start(&alice, &bob.bundle(), b"hi").unwrap();
+        let (mut b, _) = accept(&mut bob, &first).unwrap();
+        let backup = reload(&a);
+        // After the backup, Alice sends more than RESTORE_SKIP in the one chain
+        // (Bob, offline, answers nothing); Bob reads only the last.
+        let header = |p: &[u8]| Header::from_bytes(&p[2..2 + Header::LEN]).unwrap();
+        let mut sent = Vec::new();
+        for i in 0..RESTORE_SKIP + 5 {
+            sent.push(header(&a.seal(format!("{i}").as_bytes()).unwrap()));
+        }
+        // Moved past RESTORE_SKIP keys only, the backup would seal under a
+        // ratchet key and number already used: the same message key, twice.
+        let mut skipped = reload(&backup);
+        skipped.restored().unwrap();
+        let reused = header(&skipped.seal(b"after the restore").unwrap());
+        assert!(sent.iter().any(|h| h.dh == reused.dh && h.n == reused.n));
+        // Held, it seals nothing in that chain, nor after it is kept and loaded again.
+        let mut held = reload(&backup);
+        held.restored().unwrap();
+        held.hold();
+        assert!(held.is_held());
+        assert!(matches!(held.seal(b"x"), Err(Error::Held)));
+        let mut held = reload(&held);
+        assert!(held.is_held());
+        assert!(matches!(held.seal(b"x"), Err(Error::Held)));
+        // Bob answers in a new chain of his: Alice opens it, and seals from then
+        // on under a ratchet key of her own that no packet used.
+        let last = a.seal(b"the newest").unwrap();
+        assert_eq!(b.open(&last).unwrap(), b"the newest");
+        let reply = b.seal(b"back online").unwrap();
+        assert_eq!(held.open(&reply).unwrap(), b"back online");
+        assert!(!held.is_held());
+        let fresh = held.seal(b"after the answer").unwrap();
+        assert!(sent.iter().all(|h| h.dh != header(&fresh).dh));
+        assert_eq!(b.open(&fresh).unwrap(), b"after the answer");
+        assert!(!reload(&held).is_held());
     }
 
     #[test]

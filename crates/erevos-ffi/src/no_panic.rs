@@ -124,6 +124,7 @@ fn packets_between_two_people_never_panic() {
     never_panics("conversation_open", &reply[1], 8, |b| drop(conversation_open(&started[0], b)));
     never_panics("conversation_open state", &started[0], 9, |b| drop(conversation_open(b, &reply[1])));
     never_panics("conversation_restored", &accepted[0], 10, |b| drop(conversation_restored(b)));
+    never_panics("conversation_hold", &accepted[0], 10, |b| drop(conversation_hold(b)));
     never_panics("conversation_peer", &accepted[0], 11, |b| drop(conversation_peer(b)));
     never_panics("packet_kind", &started[1], 12, |b| {
         let _ = packet_kind(b);

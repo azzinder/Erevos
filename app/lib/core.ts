@@ -23,6 +23,8 @@ export interface Core {
   conversationPeer(conversation: Uint8Array): Promise<Uint8Array>;
   /** Missing in a build made before conversations were made safe after a restore. */
   conversationRestored?(conversation: Uint8Array): Promise<Uint8Array>;
+  /** Missing in a build made before a restored conversation could be held (conversation_hold). */
+  conversationHold?(conversation: Uint8Array): Promise<Uint8Array>;
   /** The post-quantum ratchet (crates/erevos-core spqr). Missing in a build made before it. */
   conversationEnablePq?(conversation: Uint8Array): Promise<Uint8Array>;
   conversationPq?(conversation: Uint8Array): Promise<Uint8Array>;
@@ -638,6 +640,24 @@ export function restored(conversation: Uint8Array): Promise<Uint8Array> {
   const it = need();
   if (!it.conversationRestored) throw new NoCoreError();
   return it.conversationRestored(conversation);
+}
+
+/** Whether this build can hold a conversation put back from a backup (`hold`). */
+export function canHold(): boolean {
+  return typeof core?.conversationHold === 'function';
+}
+
+/** A conversation put back from a backup that seals nothing more in the chain put back, until the
+ *  other side's next ratchet key comes: sealing in it fails with HELD meanwhile. */
+export function hold(conversation: Uint8Array): Promise<Uint8Array> {
+  const it = need();
+  if (!it.conversationHold) throw new NoCoreError();
+  return it.conversationHold(conversation);
+}
+
+/** Whether `error` is a seal refused as the conversation is held (`hold`). */
+export function isHeld(error: unknown): boolean {
+  return /sealing is held/.test(error instanceof Error ? error.message : String(error));
 }
 
 /** Whether this build's core seals and opens messages with the post-quantum ratchet as well

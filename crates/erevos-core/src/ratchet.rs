@@ -129,6 +129,17 @@ impl Session {
         }
     }
 
+    /// Whether this side can seal: it has a sending chain.
+    pub fn can_send(&self) -> bool {
+        self.cks.is_some()
+    }
+
+    /// This side's ratchet public key while it has a sending chain: a new
+    /// one each time the other side's next ratchet key comes.
+    pub fn sending_key(&self) -> Option<[u8; 32]> {
+        self.cks.as_ref().map(|_| PublicKey::from(&self.dhs).to_bytes())
+    }
+
     /// Moves the sending chain `n` keys on without using them. A session
     /// put back from a backup would otherwise seal with the keys it already
     /// sealed with after that backup, and since the key and nonce both come

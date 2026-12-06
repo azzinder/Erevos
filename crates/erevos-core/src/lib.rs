@@ -44,6 +44,8 @@ pub enum Error {
     UnknownPrekey,
     #[error("the relay did not prove its key")]
     NotTheRelay,
+    #[error("sealing is held in a conversation put back from a backup")]
+    Held,
 }
 
 /// Checks an Ed25519 signature (strictly, so no other bytes pass for the same

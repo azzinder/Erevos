@@ -102,6 +102,11 @@ pub fn conversation_restored(conversation: &[u8]) -> Result<Vec<u8>, JsError> {
     js(crate::conversation_restored(conversation))
 }
 
+#[wasm_bindgen(js_name = conversationHold)]
+pub fn conversation_hold(conversation: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::conversation_hold(conversation))
+}
+
 #[wasm_bindgen(js_name = conversationEnablePq)]
 pub fn conversation_enable_pq(conversation: &[u8]) -> Result<Vec<u8>, JsError> {
     js(crate::conversation_enable_pq(conversation))

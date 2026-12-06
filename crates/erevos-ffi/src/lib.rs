@@ -185,6 +185,15 @@ pub fn conversation_restored(conversation: &[u8]) -> Result<Vec<u8>> {
     Ok(conversation.to_secret_bytes().to_vec())
 }
 
+/// A conversation put back from a backup, sealing nothing more in the chain
+/// put back until the other side's next ratchet key comes (Conversation::hold):
+/// for one with another conversation to seal in meanwhile.
+pub fn conversation_hold(conversation: &[u8]) -> Result<Vec<u8>> {
+    let mut conversation = Conversation::from_secret_bytes(conversation).map_err(fail)?;
+    conversation.hold();
+    Ok(conversation.to_secret_bytes().to_vec())
+}
+
 /// The conversation with the post-quantum ratchet on (erevos_core::spqr), once
 /// the other side's Erevos says it reads its messages. On already, as it was.
 pub fn conversation_enable_pq(conversation: &[u8]) -> Result<Vec<u8>> {

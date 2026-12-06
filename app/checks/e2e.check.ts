@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 import { test } from 'node:test';
 
 import { contactLink, parseContact } from '../lib/contact-code';
-import { accountBundle, accountIdentity, accountSign, bundleVerify, canPq, canSign, newAccount, pqOn, setCore, type Core } from '../lib/core';
+import { accountBundle, accountIdentity, accountSign, bundleVerify, canPq, canSign, isHeld, newAccount, pqOn, seal as coreSeal, setCore, type Core } from '../lib/core';
 import { fromBase64, fromBase64Url, randomBytes, setHardCost, toHex, utf8Encode } from '../lib/crypto';
 import { qrRows } from '../lib/qr';
 import { BlockedContactError, E2E, KEYS_LAST, NoKeyError, ONLINE, OPEN_EVERY, OPEN_RECENT, ONLINE_AFTER_WRITE, AGAIN_WITHIN, OwnCodeError, PREKEYS_EVERY, RESTART_AGAIN, staleFirst, toBase64Url, type Received } from '../lib/e2e';
@@ -605,6 +605,11 @@ t('a chat put back from a backup starts a new conversation with each contact, wh
   // what Alice writes goes in it, after it.
   const [pending] = restored.pending();
   assert.equal(pending.identity, bobId);
+  // The conversations put back seal nothing in the chains they had, as more than RESTORE_SKIP may
+  // have been sealed in them since the backup: they are held, and what she writes goes in the new one.
+  const put = (await loadE2EData('space', 0, key)).contacts[0].conversations.slice(1);
+  assert.ok(put.length > 0);
+  for (const c of put) await assert.rejects(coreSeal(fromBase64(c), utf8Encode('again')), (e) => isHeld(e));
   const sent = await restored.seal(bobId, 'after the restore', alice.from);
   assert.deepEqual(sent.first, pending.first);
   // Bob's Erevos takes it quietly, as the one it sends in from then on, and sends again what he sent

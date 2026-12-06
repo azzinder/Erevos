@@ -41,6 +41,7 @@ export const NEXT: Changes = {
     mark("**The radio on an outing**: its GPS is on only during an outing, a radio with no GPS keeps where the phone told it, so the others can ask it, and a spare radio becomes **A repeater up high**. See [Over a LoRa radio](#lora)."),
   ],
   underTheHood: [
+    mark("**No message key twice after a backup is put back**: once a backup is put back, each chat seals nothing more in the chain it had, however many messages went since the backup, but in a new conversation started with the contact, and later in a new chain of its own."),
     mark('**A message waiting for a LoRa radio goes once it is ready**: when the radio restarts as Erevos gives it its settings, what waits goes as soon as it is linked again, with no need to restart Erevos.'),
   ],
 };

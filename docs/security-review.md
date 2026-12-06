@@ -70,9 +70,10 @@ would help most.
    taken only from inside a conversation (`PrekeyBundle::verify_signed`).
 3. **Ratchet headers in the clear** on a conversation's first packets, before the extra sealing
    for the relay starts (`app/lib/sealed-packet.ts`).
-4. **Restoring a backup** skips 900 sending keys per conversation so that no message key and nonce
-   is used twice (`RESTORE_SKIP`). More than 900 messages sent between backup and restore would
-   meet used keys.
+4. **Restoring a backup** holds each conversation put back where a new one was started with the
+   contact (`Conversation::hold`): it seals again only in a new chain, after the contact's next
+   ratchet key. Where none could be started, it skips 900 sending keys (`RESTORE_SKIP`), and more
+   than 900 messages sent between backup and restore would meet used keys.
 5. **Zero nonce** in two-hop sealing, safe only while every request uses a new X25519 key
    (`relay_seal.rs`). The sender refuses a non-contributory X25519 result; the relay's
    `RelayKey::open` does not check it.

@@ -58,6 +58,7 @@ class ErevosCoreModule : Module() {
     }
     AsyncFunction("conversationPeer") { conversation: ByteArray -> ErevosCoreNative.conversationPeer(conversation) }
     AsyncFunction("conversationRestored") { conversation: ByteArray -> ErevosCoreNative.conversationRestored(conversation) }
+    AsyncFunction("conversationHold") { conversation: ByteArray -> ErevosCoreNative.conversationHold(conversation) }
     AsyncFunction("conversationEnablePq") { conversation: ByteArray -> ErevosCoreNative.conversationEnablePq(conversation) }
     AsyncFunction("conversationPq") { conversation: ByteArray -> ErevosCoreNative.conversationPq(conversation) }
     AsyncFunction("packetKind") { packet: ByteArray -> ErevosCoreNative.packetKind(packet) }
@@ -233,6 +234,7 @@ internal object ErevosCoreNative {
   @JvmStatic external fun conversationOpen(conversation: ByteArray, packet: ByteArray): ByteArray
   @JvmStatic external fun conversationPeer(conversation: ByteArray): ByteArray
   @JvmStatic external fun conversationRestored(conversation: ByteArray): ByteArray
+  @JvmStatic external fun conversationHold(conversation: ByteArray): ByteArray
   @JvmStatic external fun conversationEnablePq(conversation: ByteArray): ByteArray
   @JvmStatic external fun conversationPq(conversation: ByteArray): ByteArray
   @JvmStatic external fun packetKind(packet: ByteArray): Int

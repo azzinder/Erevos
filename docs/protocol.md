@@ -172,7 +172,12 @@ packets in any of them.
 key-and-nonce pairs, that it already used after the backup was made. 900 stays below `MAX_SKIP`,
 so the other side still opens it. Its post-quantum ratchet starts over in a later generation
 ([spqr.md](spqr.md)). The app also starts a new conversation with each contact from their newest
-prekeys (`E2E.startAnew`).
+prekeys (`E2E.startAnew`). When it does, each conversation put back is also held
+(`Conversation::hold`): it seals nothing more in the chain put back, however many keys it moved past,
+and what the user writes goes in the new conversation meanwhile (`sealFirst`). It seals again, in a
+new chain of its own, once the other side's next ratchet key comes in it. Held is kept with the
+conversation. With no new conversation (no prekeys of theirs, a linked device's way, a request
+not yet accepted), `RESTORE_SKIP` alone stands.
 
 **Prekeys given outside a conversation.** When a contact's sealed packet (§6) opens in none of
 their conversations, the app starts a new one from the newest prekeys they gave it, at most once
@@ -208,8 +213,9 @@ Message key/nonce  = HKDF(salt = none, ikm = mk, info = "erevos ratchet message 
 
 **Nonce handling.** Every message key is used once, and both the AEAD key and the 96-bit nonce come
 from it. So no nonce is ever reused under one key, unless a message key is used twice. The only way
-that could happen is a state put back from a backup. `RESTORE_SKIP` (§4) prevents it unless more
-than 900 messages were sent in one sending chain between the backup and the restore.
+that could happen is a state put back from a backup. Holding the conversations put back (§4) prevents
+it where a new conversation was started; elsewhere `RESTORE_SKIP` prevents it unless more than 900
+messages were sent in one sending chain between the backup and the restore.
 
 Header (40 bytes): `DHs_pub(32) ‖ PN be32 ‖ N be32`.
 
