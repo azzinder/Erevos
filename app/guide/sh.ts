@@ -605,7 +605,7 @@ LoRa veze, ide i preko LoRa veze, svakih pet minuta, u vlastitom malom paketu. N
   Ako neko uđe dok dijelite, rečeno vam je, s **Prekini dijeljenje**. Grupa s više od 30 drugih ga nema.
 - **Ko vidi gdje sam:** u **Postavke** → **Privatnost i sigurnost** kaže s kim dijelite i do kada, i ima **Zaustavi
   sve**. Gumb za paniku tiho zaustavlja svako dijeljenje.
-  Prikazuje i izlete koji vide gdje ste: **Zaustavi sve** njih ne zaustavlja, napustite izlet u **Izletima**.
+  Prikazuje i izlete koji vide gdje ste: **Zaustavi sve** njih ne zaustavlja, napustite izlet, ili ga završite ako ga vodite, u **Izletima**.
 - **Skriveni razgovori** takođe dijele uživo, samo kroz svoje razgovore dok su otvoreni, nikad preko LoRa veze; svako
   dijeljenje prestaje, uz poruku kontaktu, kad se zatvore.
 

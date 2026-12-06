@@ -626,7 +626,7 @@ pacote pequeno próprio. No Android.
   outros não tem.
 - **Quem vê onde estou:** em **Configurações** → **Privacidade e segurança**, diz com quem você compartilha e até
   quando, e tem **Parar tudo**. O botão de pânico para cada compartilhamento, em silêncio.
-  Também mostra as saídas que veem onde você está: **Parar tudo** não as para, saia da saída em **Saídas**.
+  Também mostra as saídas que veem onde você está: **Parar tudo** não as para, saia da saída, ou encerre-a se você a lidera, em **Saídas**.
 - **As conversas ocultas** também compartilham ao vivo, só pelas próprias conversas enquanto estão abertas, nunca por
   LoRa; cada compartilhamento para, avisando o contato, quando elas fecham.
 

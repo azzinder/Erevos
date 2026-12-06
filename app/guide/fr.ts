@@ -656,7 +656,7 @@ LoRa, toutes les cinq minutes, dans un petit paquet à part. Sur Android.
   n’en a pas.
 - **Qui voit où je suis :** dans **Réglages** → **Confidentialité et sécurité**, dit avec qui tu partages et jusqu’à
   quand, avec **Tout arrêter**. Le bouton panique arrête chaque partage, sans bruit.
-  Il montre aussi les sorties qui voient où tu es : **Tout arrêter** ne les arrête pas, quitte la sortie dans **Sorties**.
+  Il montre aussi les sorties qui voient où tu es : **Tout arrêter** ne les arrête pas, quitte la sortie, ou termine-la si tu la mènes, dans **Sorties**.
 - **Les discussions cachées** partagent aussi en direct, seulement par leurs propres discussions tant qu’elles sont
   ouvertes, jamais par LoRa ; chaque partage s’arrête, le contact prévenu, quand elles se ferment.
 

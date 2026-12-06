@@ -625,7 +625,7 @@ pequeño propio. En Android.
   Si alguien entra mientras compartes, se te dice, con **Dejar de compartir**. Un grupo de más de 30 otros no lo tiene.
 - **Quién ve dónde estoy:** en **Ajustes** → **Privacidad y seguridad** dice con quién compartes y hasta cuándo, y
   tiene **Detener todo**. El botón de pánico detiene cada envío, en silencio.
-  También muestra las salidas que ven dónde estás: **Detener todo** no las detiene, deja la salida en **Salidas**.
+  También muestra las salidas que ven dónde estás: **Detener todo** no las detiene, deja la salida, o termínala si la diriges, en **Salidas**.
 - **Los chats ocultos** también comparten en vivo, solo por sus propios chats mientras están abiertos, nunca por LoRa;
   cada envío se detiene, avisando al contacto, al cerrarse.
 

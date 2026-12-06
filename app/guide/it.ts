@@ -627,7 +627,7 @@ Android.
   non ce l’ha.
 - **Chi vede dove sono:** in **Impostazioni** → **Privacy e sicurezza**, dice con chi condividi e fino a quando, e ha
   **Ferma tutto**. Il pulsante di panico ferma ogni condivisione, in silenzio.
-  Mostra anche le uscite che vedono dove sei: **Ferma tutto** non le ferma, lascia l’uscita in **Uscite**.
+  Mostra anche le uscite che vedono dove sei: **Ferma tutto** non le ferma, lascia l’uscita, o terminala se la guidi, in **Uscite**.
 - **Le chat nascoste** condividono anche dal vivo, solo tramite le loro chat finché sono aperte, mai via LoRa; ogni
   condivisione si ferma, detto al contatto, quando si chiudono.
 

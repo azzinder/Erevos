@@ -211,7 +211,7 @@ export const outingsText: Record<string, string> = {
   'You share where you are with no chat or group.': 'Δεν μοιράζεσαι πού είσαι με καμία συνομιλία ή ομάδα.',
   'Outings that see where you are': 'Εκδρομές που βλέπουν πού είσαι',
   'your SOS still goes': 'το SOS σου στέλνεται ακόμα',
-  'Everyone on the outing sees where you are. Stop all does not stop this: leave the outing in Outings.': 'Όλοι στην εκδρομή βλέπουν πού είσαι. Το «Σταμάτα όλα» δεν το σταματά αυτό: φύγε από την εκδρομή στις Εκδρομές.',
+  'Everyone on the outing sees where you are. Stop all does not stop this: leave the outing, or end it if you lead it, in Outings.': 'Όλοι στην εκδρομή βλέπουν πού είσαι. Το «Σταμάτα όλα» δεν το σταματά αυτό: φύγε από την εκδρομή, ή τερμάτισέ τη αν είσαι ο αρχηγός, στις Εκδρομές.',
   'Open Outings': 'Άνοιγμα Εκδρομών',
   'Radio: not linked. What you send goes through the internet only, where there is any.': 'Ασύρματος: μη συνδεδεμένος. Ό,τι στέλνεις πάει μόνο μέσω internet, όπου υπάρχει.',
   'Radio: its region is not set, so it sends nothing. Set it on the LoRa screen.': 'Ασύρματος: η περιοχή του δεν έχει οριστεί, οπότε δεν εκπέμπει τίποτα. Όρισέ τη στην οθόνη LoRa.',

@@ -268,7 +268,7 @@ function OutingMaps({ outing }: { outing: Outing }) {
   );
 }
 
-// Before going and on the way: whether the radio is linked and sends, and when this phone last found
+// Before going and on the way: whether the radio set up here is linked and sends (nothing without one), and when this phone last found
 // where it is, each a line beside the map's, so what is missing shows in one place.
 function OutingReady({ now }: { now: number }) {
   const radio = lora.state();
@@ -282,9 +282,11 @@ function OutingReady({ now }: { now: number }) {
   const hereLine = here ? t('Where you are: found {n}', { n: plural(minutesSince(here.at, now), '{n} minute ago', '{n} minutes ago') }) : t('Where you are: not found yet.');
   return (
     <>
-      <Text variant="caption" tone={radio.status === 'up' && radio.region !== 0 ? 'muted' : undefined}>
-        {radioLine}
-      </Text>
+      {radio.address ? (
+        <Text variant="caption" tone={radio.status === 'up' && radio.region !== 0 ? 'muted' : undefined}>
+          {radioLine}
+        </Text>
+      ) : null}
       <Text variant="caption" tone={here ? 'muted' : undefined}>
         {hereLine}
       </Text>

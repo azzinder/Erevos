@@ -87,7 +87,10 @@ test('what the locked camera keeps says nothing in the clear, and only its space
   const said = JSON.parse(note) as { v: number; files: { id: string; count: number }[]; sealed: string };
   assert.deepEqual(Object.keys(said).sort(), ['files', 'sealed', 'v']);
   assert.equal(said.files.length, 2);
-  assert.ok(!/IMG_|jpeg|jpg|4000|3000|300000|"key"/.test(note));
+  // Only its open part: the sealed part and the chunks' random ids may hold any letters by chance.
+  for (const file of said.files) assert.deepEqual(Object.keys(file).sort(), ['count', 'id']);
+  const open = JSON.stringify({ ...said, sealed: '', files: said.files.map((file) => ({ ...file, id: '' })) });
+  assert.ok(!/IMG_|jpeg|jpg|4000|3000|300000|"key"/.test(open));
   for (const file of said.files) for (let n = 0; n < file.count; n++) assert.ok(blobs.has(`${PREFIX}${file.id}-${n}`));
   assert.equal(chunks().length, said.files.reduce((sum, file) => sum + file.count, 0));
   // No chunk holds the photo's bytes as they are.

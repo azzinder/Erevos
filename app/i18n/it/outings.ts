@@ -211,7 +211,7 @@ export const outingsText: Record<string, string> = {
   'You share where you are with no chat or group.': 'Non condividi dove sei con nessuna chat né gruppo.',
   'Outings that see where you are': 'Uscite che vedono dove sei',
   'your SOS still goes': 'il tuo SOS viene ancora inviato',
-  'Everyone on the outing sees where you are. Stop all does not stop this: leave the outing in Outings.': 'Tutti nell’uscita vedono dove sei. «Ferma tutto» non lo ferma: lascia l’uscita in Uscite.',
+  'Everyone on the outing sees where you are. Stop all does not stop this: leave the outing, or end it if you lead it, in Outings.': 'Tutti nell’uscita vedono dove sei. «Ferma tutto» non lo ferma: lascia l’uscita, o terminala se la guidi, in Uscite.',
   'Open Outings': 'Apri Uscite',
   'Radio: not linked. What you send goes through the internet only, where there is any.': 'Radio: non collegata. Ciò che invii va solo via internet, dove c’è.',
   'Radio: its region is not set, so it sends nothing. Set it on the LoRa screen.': 'Radio: la sua regione non è impostata, quindi non trasmette nulla. Impostala nella schermata LoRa.',

@@ -665,7 +665,7 @@ LoRa, alle fünf Minuten, in einem eigenen kleinen Paket. Auf Android.
   keine.
 - **Wer sieht, wo ich bin:** Unter **Einstellungen** → **Datenschutz und Sicherheit** steht, mit wem du teilst und bis
   wann, mit **Alle stoppen**. Der Panikknopf beendet jedes Teilen, still.
-  Es zeigt auch die Ausflüge, die sehen, wo du bist: **Alle stoppen** stoppt diese nicht, verlasse den Ausflug unter **Ausflüge**.
+  Es zeigt auch die Ausflüge, die sehen, wo du bist: **Alle stoppen** stoppt diese nicht, verlasse den Ausflug, oder beende ihn, wenn du ihn leitest, unter **Ausflüge**.
 - **Versteckte Chats** teilen auch live, nur über ihre eigenen Chats, solange sie offen sind, nie über LoRa; jedes
   Teilen endet, dem Kontakt gesagt, wenn sie sich schließen.
 

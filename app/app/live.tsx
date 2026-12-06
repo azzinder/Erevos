@@ -88,7 +88,7 @@ export default function LiveScreen() {
             </Text>
           ))}
           <Text variant="caption" tone="muted">
-            {t('Everyone on the outing sees where you are. Stop all does not stop this: leave the outing in Outings.')}
+            {t('Everyone on the outing sees where you are. Stop all does not stop this: leave the outing, or end it if you lead it, in Outings.')}
           </Text>
           <Button kind="secondary" title={t('Open Outings')} onPress={() => router.push('/outing')} />
         </Card>
