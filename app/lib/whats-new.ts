@@ -30,6 +30,13 @@ export const NEXT: Changes = {
 
 export const VERSIONS: WhatsNew[] = [
   {
+    version: '3.2.0-rc.10',
+    forYou: [
+      mark("**Release candidate 10**: Erevos Lite with what Erevos 3.0.0-rc.10 brought to its chats: live location in chats and groups, with Who sees where I am; outings over LoRa radios, with SOS and SOS to all; maps without internet, kept encrypted; over LoRa, what became of a message, replies over LoRa too, a text that did not come goes over LoRa too, and the radio's region from the time zone; and notifications while closed on Android, through a UnifiedPush app you choose."),
+    ],
+    underTheHood: [],
+  },
+  {
     version: '3.0.0-rc.10',
     forYou: [
       mark('**What became of a message over LoRa**: hold a message that went over LoRa, and its menu says what your radio told: it waits on the radio, it was sent, another radio passed it on, no radio passed it on after three tries, or it could not be sent in time. **✓✓** now comes over LoRa too, when your message came that way. See [Over a LoRa radio](#lora).'),
