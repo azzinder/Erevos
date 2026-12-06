@@ -122,6 +122,9 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **The LPHL Panel sees whether the LoRa maps and firmware lists are on the server**: each address `erevos-status`
+  checks now gives its HTTP code too, so 200 (there) and 404 (not yet) are told apart (`deploy/relay/erevos-status`).
+
 - **No message key twice after a backup is put back**: a conversation put back, where a new one was started with the
   contact, is held: it seals nothing more in the chain it had, however many messages went since the backup, and seals
   again in a new chain once the contact's next ratchet key comes; what you write goes in the new one meanwhile

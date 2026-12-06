@@ -927,7 +927,11 @@ token connected, or they were made) today and in the last 7 and 30 days.
 whether the relay, the call relay and nginx run, the relay's totals and its
 last days, connections over the last day, the call traffic per day, disk,
 memory, updates, the last backup, the certificates and whether the other
-servers answer. A panel on another machine reaches it through SSH with a
+servers answer. Each address in `EREVOS_STATUS_REACH` gives its HTTP code
+too (`"http"`), so a panel tells a file that is there (200) from one that is
+not (404): on the main server, say, the LoRa maps and firmware lists, as
+`maps=https://<name>/maps/index.json firmware=https://<name>/firmware/index.json`.
+A panel on another machine reaches it through SSH with a
 key that may run `erevos-panel` and nothing else: that shows the status and
 the open places' settings, and changes those six settings only.
 

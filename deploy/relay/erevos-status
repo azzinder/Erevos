@@ -29,6 +29,7 @@
 #   EREVOS_STATUS_DAYS        14 (days shown)
 #   EREVOS_STATUS_CERTS       names whose certificates are checked on :443
 #   EREVOS_STATUS_REACH       name=https-address pairs that should answer
+#                             (each gives ok, ms and the HTTP code, "http")
 #   EREVOS_STATUS_ENV_FILE    /etc/erevos-relay.env (where the tokens file is)
 #   EREVOS_STATUS_STATE_DIR   /var/lib/private/erevos-relay (keys, journal)
 #   EREVOS_STATUS_BACKUP_SCRIPT /usr/local/sbin/erevos-backup (the borg
@@ -222,9 +223,9 @@ slow() {
         name=${pair%%=*}; url=${pair#*=}
         out=$(curl -s -o /dev/null --max-time 8 -w '%{http_code} %{time_total}' "$url" 2>/dev/null || true)
         code=${out% *}; secs=${out#* }
-        ok=false; ms=null
-        case $code in [1-5][0-9][0-9]) ok=true; ms=$(awk -v s="$secs" 'BEGIN { printf "%d", s * 1000 }') ;; esac
-        plain "\"$name\"" && printf '%s{"name":"%s","ok":%s,"ms":%s}' "$sep" "$name" "$ok" "$ms" && sep=,
+        ok=false; ms=null; http=null
+        case $code in [1-5][0-9][0-9]) ok=true; http=$code; ms=$(awk -v s="$secs" 'BEGIN { printf "%d", s * 1000 }') ;; esac
+        plain "\"$name\"" && printf '%s{"name":"%s","ok":%s,"ms":%s,"http":%s}' "$sep" "$name" "$ok" "$ms" "$http" && sep=,
     done
     updates=$(apt-get -s -o Debug::NoLocking=1 upgrade 2>/dev/null | grep -c '^Inst ' || true)
     security=$(apt-get -s -o Debug::NoLocking=1 upgrade 2>/dev/null | grep '^Inst ' | grep -ci security || true)
