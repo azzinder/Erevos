@@ -945,3 +945,50 @@ test('a live place goes to every member of the group, quiet, and leaves no messa
   await net.settle();
   assert.deepEqual(texts(bob, id), ['after']);
 });
+
+test('only being out of a group says so: a message erased unread does not, taken out, leaving and a closed group do', { skip: !existsSync(built) }, async () => {
+  const net = network();
+  const alice = net.phone('alice');
+  const bob = net.phone('bob');
+  const carol = net.phone('carol');
+  const dave = net.phone('dave');
+  const id = await alice.groups.create('g', [bob.identity, carol.identity, dave.identity], alice.transport);
+  await net.settle();
+  const out: string[] = [];
+  const members: string[] = [];
+  for (const p of [alice, bob, carol, dave]) {
+    p.groups.onOut((group) => out.push(`${p.name}:${group === id}`));
+    p.groups.onMember((group, who, what) => members.push(`${p.name}:${group === id}:${who.slice(0, 4)}:${what}`));
+  }
+  // Carol erases for everyone a message of hers no one read yet: nothing is out.
+  const tag = 'aaaaaaaaaaaa';
+  await carol.groups.send(id, 'oops', carol.transport, {}, tag);
+  await net.settle();
+  await carol.groups.mark(id, { t: 'erase', tag }, carol.transport);
+  await net.settle();
+  assert.equal(out.length, 0);
+  // Bob is taken out: his phone is out, the others hear he left.
+  const bobLeaf = (await alice.groups.members(id)).find((m) => m.about?.id === bob.identity)!.leaf;
+  await alice.groups.remove(id, bobLeaf, alice.transport);
+  await net.settle();
+  assert.deepEqual(out, ['bob:true']);
+  const b = bob.identity.slice(0, 4);
+  assert.ok(members.includes(`alice:true:${b}:left`));
+  assert.ok(members.includes(`carol:true:${b}:left`));
+  await assert.rejects(bob.groups.live(id, { lat: 1, lon: 2, at: Date.now(), until: 0 }, bob.transport));
+  assert.equal(await bob.groups.canLive(id), false);
+  // Carol leaves.
+  await carol.groups.leave(id, carol.transport);
+  await net.settle();
+  assert.deepEqual(out, ['bob:true', 'carol:true']);
+  // One joins: the others hear of it.
+  const eve = net.phone('eve');
+  eve.groups.onOut(() => out.push('eve'));
+  await alice.groups.add(id, [eve.identity], alice.transport);
+  await net.settle();
+  assert.ok(members.includes(`dave:true:${eve.identity.slice(0, 4)}:joined`));
+  // The admin closes the group: every member left is out.
+  await alice.groups.leave(id, alice.transport);
+  await net.settle();
+  assert.deepEqual(out.sort(), ['alice:true', 'bob:true', 'carol:true', 'dave:true', 'eve'].sort());
+});

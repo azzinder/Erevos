@@ -11,7 +11,9 @@ import { CAN_KEEP_PRIVATE, keepPrivate, loadScreenPrivacy } from '../lib/screen-
 import { notYoursToSee } from '../lib/see-once';
 import { CAN_DIRECT, canLora, HAS_LINKS, HAS_RADIO, lora, SAMSUNG } from '../lib/radio';
 import { loraSent, loraSentState } from '../lib/lora-sent';
-import { groupLiveKey, groupMemberKey, hiddenLive, live, liveGroupOf } from '../lib/live-place';
+import { hiddenLive, live, liveGroupOf } from '../lib/live-place';
+import { followGroupMap, tellGroup } from '../lib/group-live';
+import { joinedWhileSharing } from '../lib/group-live-ask';
 import { outings } from '../lib/outing';
 import { CAN_GIVE } from '../lib/give-app';
 import { pastedLink } from '../lib/open-link';
@@ -1071,19 +1073,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         if (!active) return;
         const read = () => setPlaceGroupList(groups.list());
         read();
-        // Their group maps (lib/live-place.ts): each member's place as they share it in the group.
-        const stops = [
-          groups.onChange(read),
-          groups.onLive((group, from, said) => {
-            hiddenLive.answered(groupLiveKey(group));
-            hiddenLive.heard(groupMemberKey(group, from), said, 'server');
-          }),
-          groups.onMessage((group) => hiddenLive.answered(groupLiveKey(group))),
-          groups.onGone((group) => {
-            void hiddenLive.stop(groupLiveKey(group), true);
-            hiddenLive.forgetGroup(group);
-          }),
-        ];
+        // Their group maps (lib/group-live.ts).
+        const stops = [groups.onChange(read), followGroupMap(hiddenLive, groups, (group, who) => joinedWhileSharing(hiddenLive, groups, group, who))];
         stop = () => stops.forEach((s) => s());
       },
       () => undefined,
@@ -3708,7 +3699,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const of = liveGroupOf(identity);
     if (!of) return sendToContact(relayTarget(), identity, '', extra);
     const said = extra.more?.live;
-    if (said && placeGroups && canGroup()) await (await placeGroups.groups()).live(of.group, said, placeGroups.transport);
+    if (said && placeGroups && canGroup()) await tellGroup(hiddenLive, await placeGroups.groups(), of.group, said, placeGroups.transport);
   };
   async function sendToContact(target: Relay | null, identity: string, text: string, extra: Extra = {}, waits = false): Promise<{ tag: string; timer: number; way: Delivery }> {
     if (!e2e) throw new Error(notOpen());

@@ -269,11 +269,12 @@ export class LiveShares {
     });
   }
 
-  /** Forgets the places of a group's members: the group is gone here. */
-  forgetGroup(group: string): void {
+  /** Forgets the places of a group's members (the group is gone here), or of one, who left it. */
+  forgetGroup(group: string, member?: string): void {
     let any = false;
     for (const key of [...this.theirs.keys()]) {
-      if (liveGroupOf(key)?.group === group && this.theirs.delete(key)) any = true;
+      const of = liveGroupOf(key);
+      if (of?.group === group && (member === undefined || of.member === member) && this.theirs.delete(key)) any = true;
     }
     if (any) this.changed();
   }

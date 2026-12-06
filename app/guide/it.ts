@@ -621,6 +621,8 @@ Android.
   LoRa. La scheda **Mappa del gruppo** in alto mostra ogni membro che vi condivide la propria, quanto lontano, in che
   direzione e da quanto, e tutti sulla mappa; nessuno appare se non ha scelto di condividere. Uscire dal gruppo la
   ferma.
+  Se qualcuno entra mentre condividi, ti viene detto, con **Interrompi la condivisione**. Un gruppo di oltre 30 altri
+  non ce l’ha.
 - **Chi vede dove sono:** in **Impostazioni** → **Privacy e sicurezza**, dice con chi condividi e fino a quando, e ha
   **Ferma tutto**. Il pulsante di panico ferma ogni condivisione, in silenzio.
 - **Le chat nascoste** condividono anche dal vivo, solo tramite le loro chat finché sono aperte, mai via LoRa; ogni

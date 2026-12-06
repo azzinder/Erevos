@@ -580,6 +580,7 @@ over LoRa lately, it goes over LoRa too, every five minutes, in a small packet o
   with every member, each minute, inside the group's messages, end-to-end encrypted with its key, never over LoRa. The
   **Group map** card at the top shows each member who shares theirs there, how far and which way and how long ago, and
   all on the map; no one shows who did not choose to share. Leaving the group stops it.
+  If someone joins while you share, you are told, with **Stop sharing**. A group of more than 30 others has none.
 - **Who sees where I am:** under **Settings** → **Privacy and security**, it says with whom you share and until when,
   and has **Stop all**. The panic button stops every share, quietly.
 - **Hidden chats** share live too, only through their own chats while they are open, never over LoRa; each share

@@ -41,6 +41,7 @@ export const outingsText: Record<string, string> = {
   'Hide the map': 'Κρύψε τον χάρτη',
   'a group': 'μια ομάδα',
   'Group map': 'Χάρτης ομάδας',
+  '{name} joined {group} and now sees where you are.': '{name} μπήκε στην ομάδα {group} και βλέπει πλέον πού είσαι.',
   'No one else shares where they are in this group now.': 'Κανείς άλλος δεν μοιράζεται πού είναι σε αυτή την ομάδα τώρα.',
   'Where you go is sent to every member of the group each minute, end-to-end encrypted with its key, never over LoRa. It shows on the group map, with only those who share theirs. A notice shows while it goes, with Stop.': 'Το πού πηγαίνεις στέλνεται σε κάθε μέλος της ομάδας κάθε λεπτό, κρυπτογραφημένο από άκρη σε άκρη με το κλειδί της, ποτέ μέσω LoRa. Φαίνεται στον χάρτη της ομάδας, μόνο μαζί με όσους μοιράζονται το δικό τους. Όσο γίνεται φαίνεται μια ειδοποίηση, με Σταμάτα.',
   'Show on the map': 'Δείξε στον χάρτη',

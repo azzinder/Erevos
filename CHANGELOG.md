@@ -44,7 +44,10 @@ and 0.1.15 never came out.
 - **Group map**: in a group, **+** → **Location** → **Or share it live** shares where you go with every member, inside
   the group's own messages, end-to-end encrypted with its key, never over LoRa, and never kept to send again later. A
   **Group map** card shows each member who shares theirs there; no one shows who did not choose to. In hidden chats'
-  groups too. Leaving the group stops it; the panic button and **Stop all** stop it with the rest.
+  groups too. Being out of the group, taken out, left or closed, stops it, quietly, and its places go; a member who
+  leaves takes theirs. Whoever joins while you share there is said, with **Stop sharing**. A group of more than 30
+  others has none, and the places go out after the groups' queue, so the group's messages never wait behind them. The
+  panic button and **Stop all** stop it with the rest (`app/lib/group-live.ts`).
 - **SOS to all, the mailbox, and who heard you** (outings): while your SOS goes, **SOS to all with a Meshtastic
   radio**, asked twice, sends it unencrypted on the radios' open channel to anyone in reach, with where you are and the
   time, never a name, every 5 minutes until stopped, and shows what comes back there as from an unknown radio; the

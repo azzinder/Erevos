@@ -41,6 +41,7 @@ export const outingsText: Record<string, string> = {
   'Hide the map': 'Karte ausblenden',
   'a group': 'eine Gruppe',
   'Group map': 'Gruppenkarte',
+  '{name} joined {group} and now sees where you are.': '{name} ist {group} beigetreten und sieht jetzt, wo du bist.',
   'No one else shares where they are in this group now.': 'Sonst teilt gerade niemand in dieser Gruppe, wo er ist.',
   'Where you go is sent to every member of the group each minute, end-to-end encrypted with its key, never over LoRa. It shows on the group map, with only those who share theirs. A notice shows while it goes, with Stop.': 'Wohin du gehst, geht jede Minute an jedes Mitglied der Gruppe, Ende-zu-Ende-verschlüsselt mit ihrem Schlüssel, nie über LoRa. Es zeigt sich auf der Gruppenkarte, nur mit denen, die ihren Ort teilen. Solange es läuft, zeigt sich eine Mitteilung mit Stopp.',
   'Show on the map': 'Auf der Karte zeigen',

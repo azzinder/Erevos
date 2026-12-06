@@ -13,6 +13,8 @@ import { test } from 'node:test';
 import { randomBytes, toBase64Url } from '../lib/crypto';
 import { compareVersions, readFirmware } from '../lib/firmware-list';
 import { groupLiveKey, groupMemberKey, liveGroupOf, LiveShares, type LiveWays } from '../lib/live-place';
+import { followGroupMap, tellGroup } from '../lib/group-live';
+import type { Groups } from '../lib/groups';
 import { readOffers } from '../lib/map-list';
 import { channelWithoutPlace, fromRadio, loraWith, noChannel, outingChannel, positionBytes, quieted, readFromRadio, readPosition } from '../lib/meshtastic';
 import { ALIVE_EVERY, checkedOuting, ENDING_WARN, MOVE_EVERY, MAIL_QUIET, NEAR_NODE, OUTING_AFTER, Outings, PUBLIC_SOS_EVERY, OUTING_LORA_EVERY, READY_ASK, READY_SAID, SOS_NOWHERE, type OutingSignal, type OutingWays } from '../lib/outing';
@@ -818,4 +820,57 @@ test('a share with a group goes to the group, never over LoRa; the group map sho
   assert.equal(shares.theirPlace(member, now)?.lat, 42, 'the contact\'s own share stays');
   await shares.stop(groupLiveKey(group));
   assert.deepEqual(told.at(-1), { to: groupLiveKey(group), live: { stop: true } });
+});
+
+test('the group map follows the groups: out stops the share quietly, a member who leaves goes, one who joins is said', async () => {
+  const group = 'ab'.repeat(16);
+  const member = 'cd'.repeat(32);
+  const told: unknown[] = [];
+  const shares = new LiveShares();
+  shares.setWays({ tell: async (to, extra) => void told.push(extra.more?.live), small: async () => false, loraUp: () => false, slowFor: () => false, wantSmall: async () => undefined });
+  const on: Record<string, (...args: never[]) => void> = {};
+  let status = 'in';
+  let can = true;
+  const lived: unknown[] = [];
+  const fake = {
+    onLive: (l: never) => ((on.live = l), () => undefined),
+    onMessage: (l: never) => ((on.message = l), () => undefined),
+    onOut: (l: never) => ((on.out = l), () => undefined),
+    onMember: (l: never) => ((on.member = l), () => undefined),
+    canLive: async () => can && status === 'in',
+    list: () => [{ id: group, status }],
+    live: async (_g: string, said: unknown) => void lived.push(said),
+  } as unknown as Groups;
+  const joined: string[] = [];
+  followGroupMap(shares, fake, (g, who) => joined.push(`${g === group}:${who === member}`));
+  const now = Date.now();
+  (on.live as (g: string, f: string, l: unknown) => void)(group, member, { lat: 40, lon: 22, at: now, until: 0 });
+  assert.equal(shares.groupEveryone(group).length, 1);
+  // Not sharing: a join says nothing.
+  (on.member as (g: string, w: string, x: string) => void)(group, 'ee'.repeat(32), 'joined');
+  assert.deepEqual(joined, []);
+  await shares.start(groupLiveKey(group), 0, now);
+  (on.member as (g: string, w: string, x: string) => void)(group, 'ee'.repeat(32), 'joined');
+  assert.deepEqual(joined, ['true:false']);
+  // A member who leaves takes their place with them.
+  (on.member as (g: string, w: string, x: string) => void)(group, member, 'left');
+  assert.deepEqual(shares.groupEveryone(group), []);
+  // Told through the group while in; a group grown too large stops the share, quietly.
+  await tellGroup(shares, fake, group, { lat: 1, lon: 2, at: now, until: 0 }, {} as never);
+  assert.equal(lived.length, 1);
+  can = false;
+  await tellGroup(shares, fake, group, { lat: 1, lon: 2, at: now, until: 0 }, {} as never);
+  assert.equal(lived.length, 1);
+  assert.equal(shares.isSharing(groupLiveKey(group)), null);
+  assert.deepEqual(told, []);
+  // Out of the group: the share stops, quietly, and the places go.
+  can = true;
+  await shares.start(groupLiveKey(group), 0, now);
+  (on.live as (g: string, f: string, l: unknown) => void)(group, member, { lat: 40, lon: 22, at: now, until: 0 });
+  status = 'out';
+  (on.out as (g: string) => void)(group);
+  await Promise.resolve();
+  assert.equal(shares.isSharing(groupLiveKey(group)), null);
+  assert.deepEqual(shares.groupEveryone(group), []);
+  assert.deepEqual(told, []);
 });

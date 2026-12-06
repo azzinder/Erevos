@@ -659,6 +659,8 @@ LoRa, alle fünf Minuten, in einem eigenen kleinen Paket. Auf Android.
   Schlüssel, nie über LoRa. Die Karte **Gruppenkarte** oben zeigt jedes Mitglied, das dort seinen Ort teilt, wie weit,
   in welcher Richtung und vor wie langer Zeit, und alle auf der Karte; wer nicht teilen wollte, zeigt sich nicht. Wer
   die Gruppe verlässt, beendet es.
+  Kommt jemand dazu, während du teilst, erfährst du es, mit **Teilen beenden**. Eine Gruppe mit mehr als 30 anderen hat
+  keine.
 - **Wer sieht, wo ich bin:** Unter **Einstellungen** → **Datenschutz und Sicherheit** steht, mit wem du teilst und bis
   wann, mit **Alle stoppen**. Der Panikknopf beendet jedes Teilen, still.
 - **Versteckte Chats** teilen auch live, nur über ihre eigenen Chats, solange sie offen sind, nie über LoRa; jedes

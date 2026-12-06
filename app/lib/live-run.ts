@@ -9,7 +9,7 @@ import { device } from '../modules/erevos-device';
 import { decryptText, encryptText } from './crypto';
 import { ask } from './alert';
 import { t } from './i18n';
-import { groupLiveKey, groupMemberKey, hiddenLive, live, liveGroupOf, NET_EVERY, type Mine } from './live-place';
+import { hiddenLive, live, liveGroupOf, NET_EVERY, type Mine } from './live-place';
 import { nearby } from './nearby';
 import { holdNearbyLinks } from './nearby-links';
 import { OUTING_CHANNEL, outingChannelOf, outings, type Outing } from './outing';
@@ -20,6 +20,8 @@ import type { Small } from './small-packet';
 import { SmallWay } from './small-way';
 import { spaceChatsNow } from './space-chats';
 import { spaceGroupTransport, spaceGroups, spaceGroupsNow } from './space-groups';
+import { followGroupMap, tellGroup } from './group-live';
+import { joinedWhileSharing } from './group-live-ask';
 import { canGroup } from './core';
 
 // Live location and the small packets of the space open (lib/live-place.ts, lib/small-way.ts), from
@@ -95,7 +97,7 @@ export function startLiveRun(): () => void {
       const of = liveGroupOf(identity);
       if (!of) return tellContact(identity, extra);
       const said = extra.more?.live;
-      if (said && canGroup()) await (await spaceGroups()).live(of.group, said, spaceGroupTransport);
+      if (said && canGroup()) await tellGroup(live, await spaceGroups(), of.group, said, spaceGroupTransport);
     },
     small: async (identity, small) => (liveGroupOf(identity) ? false : smallWay.toContact(identity, small)),
     loraUp: () => !!lora.link(),
@@ -104,24 +106,13 @@ export function startLiveRun(): () => void {
       if (!liveGroupOf(identity)) await spaceChatsNow()?.e2e.wantSmall(identity);
     },
   });
-  // The group map: each member's place, as they share it in the group; anything from a group says
-  // its members read their queues; a group gone takes this phone's share with it, and their places.
+  // The group map (lib/group-live.ts).
   const groupStops: (() => void)[] = [];
   if (canGroup()) {
     void spaceGroups()
       .then((groups) => {
         if (stopped) return;
-        groupStops.push(
-          groups.onLive((group, from, said) => {
-            live.answered(groupLiveKey(group));
-            live.heard(groupMemberKey(group, from), said, 'server');
-          }),
-          groups.onMessage((group) => live.answered(groupLiveKey(group))),
-          groups.onGone((group) => {
-            void live.stop(groupLiveKey(group), true);
-            live.forgetGroup(group);
-          }),
-        );
+        groupStops.push(followGroupMap(live, groups, (group, who) => joinedWhileSharing(live, groups, group, who, spaceChatsNow()?.e2e.contacts().find((c) => c.identity === who)?.name)));
       })
       .catch(() => undefined);
   }

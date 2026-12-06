@@ -600,6 +600,7 @@ LoRa veze, ide i preko LoRa veze, svakih pet minuta, u vlastitom malom paketu. N
   članom, svake minute, unutar poruka grupe, šifrirano s kraja na kraj njenim ključem, nikad preko LoRa veze. Kartica
   **Karta grupe** na vrhu pokazuje svakog člana koji tu dijeli svoju, koliko daleko, u kom pravcu i prije koliko, i sve
   na karti; niko se ne vidi ako nije izabrao da dijeli. Izlazak iz grupe to zaustavlja.
+  Ako neko uđe dok dijelite, rečeno vam je, s **Prekini dijeljenje**. Grupa s više od 30 drugih ga nema.
 - **Ko vidi gdje sam:** u **Postavke** → **Privatnost i sigurnost** kaže s kim dijelite i do kada, i ima **Zaustavi
   sve**. Gumb za paniku tiho zaustavlja svako dijeljenje.
 - **Skriveni razgovori** takođe dijele uživo, samo kroz svoje razgovore dok su otvoreni, nikad preko LoRa veze; svako

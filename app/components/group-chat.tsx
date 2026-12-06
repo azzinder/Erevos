@@ -157,7 +157,22 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   const gated = !hidden && !!info?.locked && !unlocked;
   const shown = gated ? NONE : messages;
   // Replies, reactions, pins, stickers, places, polls and the rest: the menu, sheets, and bubble parts.
-  const parts = useGroupMessages({ id, info, messages: shown, name, onNote: setNote, scroll, at, draft, canLive: !pub.isPublic });
+  // The group map (lib/groups.ts canLive): not in public groups, nor in one too large for it.
+  const [liveOk, setLiveOk] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void groupsAt
+      .groups()
+      .then((groups) => groups.canLive(id))
+      .then((ok) => {
+        if (active) setLiveOk(ok);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [id, groupsAt, info?.status, messages.length]);
+  const parts = useGroupMessages({ id, info, messages: shown, name, onNote: setNote, scroll, at, draft, canLive: liveOk && !pub.isPublic });
   spot.current = () => (left.current ? (parts.yOf(left.current) ?? null) : undefined);
   // The @word being typed (lib/mentions.ts), and the members, but this phone, to name with it.
   const [typedName, setTypedName] = useState<string | null>(null);

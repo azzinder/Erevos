@@ -343,6 +343,9 @@ function decodeRenewed(bytes: Uint8Array): { group: string; welcome: Uint8Array 
 
 // Public groups (lib/public-groups.ts) are these groups with more to them: what they need here is
 // `protected` rather than private, and the three hooks below `messages` do nothing for the rest.
+/** The most members, besides this phone, a group may have for its group map: each place goes to each of them, each minute. */
+export const GROUP_LIVE_MOST = 30;
+
 export class Groups {
   protected data: GroupData;
   private readonly store: (data: GroupData) => Promise<void>;
@@ -353,6 +356,8 @@ export class Groups {
   private readonly liveListeners = new Set<(group: string, from: string, live: Live) => void>();
   private readonly messageListeners = new Set<(group: string, named?: boolean) => void>();
   private readonly goneListeners = new Set<(group: string) => void>();
+  private readonly outListeners = new Set<(group: string) => void>();
+  private readonly memberListeners = new Set<(group: string, who: string, what: 'joined' | 'left') => void>();
   private link: GroupLink | null = null;
   // Members' messages that came, by group, not yet told to their senders: each tag with its sender.
   private readonly gotWaiting = new Map<string, { tags: Map<string, string>; transport: GroupTransport }>();
@@ -406,6 +411,26 @@ export class Groups {
     return () => {
       this.goneListeners.delete(listener);
     };
+  }
+
+  /** Calls `listener` with a group this phone is no longer in: taken out, left, closed by its admin, or forgotten here. */
+  onOut(listener: (group: string) => void): () => void {
+    this.outListeners.add(listener);
+    return () => {
+      this.outListeners.delete(listener);
+    };
+  }
+
+  /** Calls `listener` with each member who joins or leaves a group, by identity. */
+  onMember(listener: (group: string, who: string, what: 'joined' | 'left') => void): () => void {
+    this.memberListeners.add(listener);
+    return () => {
+      this.memberListeners.delete(listener);
+    };
+  }
+
+  private wentOut(id: string) {
+    this.outListeners.forEach((listener) => listener(id));
   }
 
   protected changed() {
@@ -1016,21 +1041,27 @@ export class Groups {
    * quiet, and never kept to send again later, as a place is stale by then. Not from a linked device
    * that does not hold the groups, nor in a group this phone is not in.
    */
-  live(id: string, live: Live, transport: GroupTransport): Promise<void> {
-    return this.run(async () => {
-      if (this.through() || this.find(id)?.status !== 'in') throw new Error(t('You are not in this group any more.'));
+  async live(id: string, live: Live, transport: GroupTransport): Promise<void> {
+    // Sealed in the groups' queue; posted after it, all at once, so the group's own messages never
+    // wait behind a place.
+    const packets = await this.run(async () => {
+      if (this.through() || this.find(id)?.status !== 'in' || this.isPublic(id)) throw new Error(t('You are not in this group any more.'));
+      const members = (await this.membersIn(id)).filter((m) => !m.me && m.about);
+      if (members.length > GROUP_LIVE_MOST) throw new Error('too many members for the group map');
       const sealed = await core.group.seal(this.kept(), fromHex(id), encodeSaid({ t: 'live', live }));
       await this.save({ ...this.data, state: toBase64(sealed.state) });
-      let went = 0;
-      for (const member of await this.membersIn(id)) {
-        if (member.me || !member.about) continue;
-        await transport.post(member.about, await this.sealFor(member.about, sealed.message), 'quiet').then(
-          () => (went += 1),
-          () => undefined,
-        );
-      }
-      if (went === 0 && (await this.membersIn(id)).some((m) => !m.me && m.about)) throw new Error('no member took it');
+      const out: { to: About; packet: Uint8Array }[] = [];
+      for (const m of members) out.push({ to: m.about!, packet: await this.sealFor(m.about!, sealed.message) });
+      return out;
     });
+    const went = await Promise.all(packets.map((p) => transport.post(p.to, p.packet, 'quiet').then(() => true, () => false)));
+    if (packets.length > 0 && !went.some(Boolean)) throw new Error('no member took it');
+  }
+
+  /** Whether a group may have its group map: a group of this phone's, not public, of at most GROUP_LIVE_MOST others. */
+  async canLive(id: string): Promise<boolean> {
+    if (this.find(id)?.status !== 'in' || this.isPublic(id)) return false;
+    return (await this.members(id)).filter((m) => !m.me).length <= GROUP_LIVE_MOST;
   }
 
   /** Says something about a group call: to the member `signal.to` names, or else to every member. */
@@ -1351,6 +1382,7 @@ export class Groups {
       }
       await this.save({ ...this.data, groups: this.data.groups.filter((g) => g.id !== id) });
       this.changed();
+      this.wentOut(id);
     });
   }
 
@@ -1592,6 +1624,7 @@ export class Groups {
     const group = what === 'left' && who ? withContactAsks(found, found.wants?.filter((w) => w.id !== who), found.asks?.filter((a) => a.id !== who), Date.now()) : found;
     await this.save(this.withGroup({ ...group, messages: this.trimmed([...group.messages, { at: Date.now(), from: '', text, tag: '', note: true }]) }));
     this.changed();
+    if (who && (what === 'joined' || what === 'left')) this.memberListeners.forEach((listener) => listener(id, who, what));
   }
 
   protected async out(id: string, text: string) {
@@ -1603,6 +1636,7 @@ export class Groups {
     }
     await this.save(this.withGroup({ ...withContactAsks(group, [], [], 0), status: 'out', asked: [], later: [], outbox: [] }));
     await this.note(id, text);
+    this.wentOut(id);
   }
 
   /**
@@ -1751,6 +1785,8 @@ export class Groups {
         return;
       }
       if (said.t === 'live') {
+        // Not in public groups (lib/public-groups.ts): no group map there.
+        if (this.isPublic(id)) return;
         this.liveListeners.forEach((listener) => listener(id, from, said.live));
         return;
       }
@@ -1829,6 +1865,7 @@ export class Groups {
       // The core forgot the group already.
       await this.save(this.withGroup({ ...withContactAsks(this.find(id)!, [], [], 0), status: 'out', asked: [], later: [], outbox: [] }));
       await this.note(id, leaving ? mark('You left the group.') : mark('You are no longer in the group.'));
+      this.wentOut(id);
     } else if (opened.kind === 'leaving') {
       const now = this.find(id)!;
       if (!now.admin) return;

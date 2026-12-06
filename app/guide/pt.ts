@@ -620,6 +620,8 @@ pacote pequeno próprio. No Android.
   chave dele, nunca por LoRa. O cartão **Mapa do grupo** no topo mostra cada membro que compartilha a sua ali, a que
   distância, para que lado e há quanto tempo, e todos no mapa; ninguém aparece sem ter escolhido compartilhar. Sair do
   grupo para isso.
+  Se alguém entrar enquanto você compartilha, você fica sabendo, com **Parar de compartilhar**. Um grupo de mais de 30
+  outros não tem.
 - **Quem vê onde estou:** em **Configurações** → **Privacidade e segurança**, diz com quem você compartilha e até
   quando, e tem **Parar tudo**. O botão de pânico para cada compartilhamento, em silêncio.
 - **As conversas ocultas** também compartilham ao vivo, só pelas próprias conversas enquanto estão abertas, nunca por

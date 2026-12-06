@@ -41,6 +41,7 @@ export const outingsText: Record<string, string> = {
   'Hide the map': 'Sakrij kartu',
   'a group': 'grupa',
   'Group map': 'Karta grupe',
+  '{name} joined {group} and now sees where you are.': '{name} je ušao u {group} i sada vidi gdje ste.',
   'No one else shares where they are in this group now.': 'Niko drugi sada ne dijeli gdje je u ovoj grupi.',
   'Where you go is sent to every member of the group each minute, end-to-end encrypted with its key, never over LoRa. It shows on the group map, with only those who share theirs. A notice shows while it goes, with Stop.': 'Gdje idete šalje se svakom članu grupe svake minute, šifrovano s kraja na kraj njenim ključem, nikad preko LoRa veze. Vidi se na karti grupe, samo s onima koji dijele svoju. Dok se šalje, vidi se obavještenje sa Zaustavi.',
   'Show on the map': 'Prikaži na karti',

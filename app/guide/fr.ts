@@ -650,6 +650,8 @@ LoRa, toutes les cinq minutes, dans un petit paquet à part. Sur Android.
   par LoRa. La carte **Carte du groupe** en haut montre chaque membre qui y partage la sienne, à quelle distance, dans
   quelle direction et depuis quand, et tous sur la carte ; personne n’apparaît sans l’avoir choisi. Quitter le groupe
   l’arrête.
+  Si quelqu’un entre pendant que tu partages, on te le dit, avec **Arrêter le partage**. Un groupe de plus de 30 autres
+  n’en a pas.
 - **Qui voit où je suis :** dans **Réglages** → **Confidentialité et sécurité**, dit avec qui tu partages et jusqu’à
   quand, avec **Tout arrêter**. Le bouton panique arrête chaque partage, sans bruit.
 - **Les discussions cachées** partagent aussi en direct, seulement par leurs propres discussions tant qu’elles sont

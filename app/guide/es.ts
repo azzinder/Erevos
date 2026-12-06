@@ -620,6 +620,7 @@ pequeño propio. En Android.
   con cada miembro, cada minuto, dentro de los mensajes del grupo, cifrado de extremo a extremo con su clave, nunca por
   LoRa. La tarjeta **Mapa del grupo** arriba muestra a cada miembro que comparte allí la suya, a qué distancia, hacia
   dónde y hace cuánto, y a todos en el mapa; nadie aparece sin haber elegido compartir. Salir del grupo lo detiene.
+  Si alguien entra mientras compartes, se te dice, con **Dejar de compartir**. Un grupo de más de 30 otros no lo tiene.
 - **Quién ve dónde estoy:** en **Ajustes** → **Privacidad y seguridad** dice con quién compartes y hasta cuándo, y
   tiene **Detener todo**. El botón de pánico detiene cada envío, en silencio.
 - **Los chats ocultos** también comparten en vivo, solo por sus propios chats mientras están abiertos, nunca por LoRa;
