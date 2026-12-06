@@ -723,3 +723,22 @@ test('the SOS to all lives only with the own SOS: stopping it, the leader ending
   assert.equal(d.outings.publicSosOf(d.id), false);
   assert.match(d.said.at(-1)!, /^SOS end /);
 });
+
+test('the list shows an ended outing while the own SOS still goes there, so it can be stopped', () => {
+  const outings = new Outings();
+  const now = Date.now();
+  const going = '0'.repeat(15) + 'b';
+  const ended = '0'.repeat(15) + 'c';
+  const quiet = '0'.repeat(15) + 'd';
+  const one = (id: string, until: number) => ({ id, name: 'x', key: 'A'.repeat(43), me: 5, count: 0, leader: '', until, invited: [], roster: [{ i: '', n: 'Μαρία', m: 5 }], maps: [], far: 0, state: 'in' as const });
+  outings.load([one(going, now + 3600_000), one(ended, now + 1000), one(quiet, now + 1000)]);
+  outings.setWays({ tell: async () => undefined, sendSealed: () => true, takeIn: () => undefined, isContact: () => false, air: () => 0, radioUp: () => true, sendPublic: () => true });
+  outings.sendSos(ended, now);
+  assert.ok(outings.startPublicSos(ended, now));
+  const later = now + 3600_000 - 1000;
+  assert.deepEqual(outings.active(later).map((o) => o.id), [going]);
+  assert.deepEqual(outings.listed(later).map((o) => o.id).sort(), [going, ended].sort());
+  assert.ok(outings.publicSosOf(ended));
+  outings.stopSos(ended);
+  assert.deepEqual(outings.listed(later).map((o) => o.id), [going]);
+});

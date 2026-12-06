@@ -315,6 +315,14 @@ export class Outings {
   }
 
   /**
+   * The outings the list shows: those going on, and after their end one whose own SOS still goes here,
+   * so it opens again and can be stopped (with the SOS to all beside it).
+   */
+  listed(now = Date.now()): Outing[] {
+    return this.open(now).filter((o) => o.until > now || this.mySos.has(o.id));
+  }
+
+  /**
    * The outings whose packets still open and go: those going on, and for a while after their end,
    * so the leader's more time is heard over LoRa too; and while a cry for help of this phone's is not
    * seen, a day at most, so it goes on.

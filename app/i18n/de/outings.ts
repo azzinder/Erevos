@@ -180,6 +180,7 @@ export const outingsText: Record<string, string> = {
   'It goes unencrypted on the open channel to every Meshtastic radio in reach, with where you are and the time, never your name, every 5 minutes until you stop it. Anyone may read it, and it cannot be taken back. It is not a rescue service: no one has to listen, and few may. Call 112 if you can.': 'Es geht unverschlüsselt auf dem offenen Kanal an jedes Meshtastic-Funkgerät in Reichweite, mit deinem Ort und der Uhrzeit, nie deinem Namen, alle 5 Minuten, bis du es beendest. Jeder kann es lesen, und es lässt sich nicht zurücknehmen. Es ist kein Rettungsdienst: Niemand muss zuhören, und vielleicht hören nur wenige. Ruf 112 an, wenn du kannst.',
   'Send to all': 'An alle senden',
   'Your SOS goes to all with a Meshtastic radio every 5 minutes.': 'Dein SOS geht alle 5 Minuten an alle mit Meshtastic-Funkgerät.',
+  'Ended at {time}. Your SOS still goes: open it to stop it.': 'Beendet um {time}. Dein SOS geht noch: öffne ihn, um es zu stoppen.',
   'Stop the SOS to all': 'SOS an alle beenden',
   'Nothing came back on the open channel yet.': 'Auf dem offenen Kanal kam noch nichts zurück.',
   'From an unknown radio, unencrypted, may not be true: {text}': 'Von einem unbekannten Funkgerät, unverschlüsselt, vielleicht nicht wahr: {text}',

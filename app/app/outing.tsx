@@ -397,6 +397,7 @@ function OpenOuting({ outing, now, onClose }: { outing: Outing; now: number; onC
 
 export default function OutingScreen() {
   const now = useTick();
+  const colors = useColors();
   const [open, setOpen] = useState<string | null>(null);
   const [making, setMaking] = useState(false);
   const outing = open ? outings.get(open) : null;
@@ -407,7 +408,7 @@ export default function OutingScreen() {
       </Page>
     );
   }
-  const active = outings.active(now);
+  const active = outings.listed(now);
   const invites = outings.invites();
   const contacts = contactsNow();
   return (
@@ -441,7 +442,11 @@ export default function OutingScreen() {
             </Text>
             <Button compact title={t('Open')} onPress={() => setOpen(o.id)} />
           </Row>
-          <Text tone="muted">{t('Until {time}', { time: timeText(o.until) })}</Text>
+          {o.until > now ? (
+            <Text tone="muted">{t('Until {time}', { time: timeText(o.until) })}</Text>
+          ) : (
+            <Text style={{ color: colors.danger }}>{t('Ended at {time}. Your SOS still goes: open it to stop it.', { time: timeText(o.until) })}</Text>
+          )}
         </Card>
       ))}
       {making ? (
