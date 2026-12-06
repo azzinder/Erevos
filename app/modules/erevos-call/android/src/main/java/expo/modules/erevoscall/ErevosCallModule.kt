@@ -317,7 +317,9 @@ class ErevosCallModule : Module() {
     // app/lib/web-push.ts): the apps on the phone, the one chosen, a space's push address and the
     // panic button's end of them all.
     Function("pushApps") {
-      context?.let { c -> PushApp.apps(c).map { mapOf("id" to it.first, "name" to it.second) } } ?: emptyList()
+      val c = context
+      if (c == null) emptyList<Map<String, String>>()
+      else PushApp.apps(c).map { app -> mapOf("id" to app.first, "name" to app.second) }
     }
 
     // The app to use: the one chosen while it is on the phone, else the only one, else the one the
