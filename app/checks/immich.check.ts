@@ -310,7 +310,7 @@ test('what Erevos\'s camera takes is copied out, and to Immich the photos and vi
   assert.match(sending, /if \(ids\.length === 0 \|\| !\(await loadCollection\(place\)\)\.immich\?\.imports\) return;\s*await immichWaiting\(place, ids, false, 'import'\);/);
   assert.match(sending, /i\.file\.mime\.startsWith\('image\/'\) \|\| i\.file\.mime\.startsWith\('video\/'\)/);
   const importing = read('lib/collection-import.ts');
-  assert.equal(importing.match(/await importedToImmich\(place, /g)?.length, 3);
+  assert.equal(importing.match(/await importedToImmich\(place, /g)?.length, 4);
   assert.ok(importing.indexOf('await importedToImmich(place, added).catch(() => undefined);\n  if (deleteOriginal)') > 0, 'waiting before the originals are deleted');
   assert.match(read('lock/collection-data.ts'), /if \(!at \|\| \(!done && !\(from === 'camera' \? at\.send : at\.imports\)\)\)/);
   const callers = (pattern: RegExp) => {
@@ -514,7 +514,45 @@ test('a session to Immich is kept for its space only, encrypted with its key, an
   await keepImmichSessions(1, {});
   setCurrentSpace(1, one);
   assert.equal(Object.keys((await keptImmichSessions()).sessions).length, 1);
+  const before = (await secureGet('erevos.immich.1'))!.length;
   await forgetKeptImmichSessions();
-  assert.equal(await secureGet('erevos.immich.1'), null);
+  assert.deepEqual((await keptImmichSessions()).sessions, {});
+  // Written empty, of the same length, never deleted (lock/space-extra.ts).
+  assert.equal((await secureGet('erevos.immich.1'))?.length, before);
   setCurrentSpace(null);
+});
+
+test('what a space keeps besides its data leaves the same entries, of the same lengths, whether a second space uses it or not', async () => {
+  const { store } = await import('./secure-memory');
+  const { loadExtra, prepareExtras, saveExtra, EXTRA_KINDS } = await import('../lock/space-extra');
+  const shape = () =>
+    [...store.entries()]
+      .filter(([name]) => EXTRA_KINDS.some((kind) => name.startsWith(`erevos.${kind}.`)))
+      .map(([name, value]) => `${name}:${value.length}`)
+      .sort();
+  const run = async (used: boolean) => {
+    for (const name of [...store.keys()]) if (name.startsWith('erevos.')) store.delete(name);
+    const zero = randomBytes(32);
+    const one = randomBytes(32);
+    await prepareExtras(0, zero);
+    await saveExtra('live', 0, zero, JSON.stringify({ a: 1 }));
+    await prepareExtras(1, one);
+    if (used) {
+      for (const kind of EXTRA_KINDS) await saveExtra(kind, 1, one, JSON.stringify({ kind, some: 'x'.repeat(200) }));
+      assert.equal(await loadExtra('immich', 1, one), JSON.stringify({ kind: 'immich', some: 'x'.repeat(200) }));
+      // Emptied, it is written empty, not deleted.
+      await saveExtra('immich', 1, one, null);
+      assert.equal(await loadExtra('immich', 1, one), null);
+    }
+    assert.equal(await loadExtra('live', 1, zero), null, 'another space\'s key opens nothing');
+    return shape();
+  };
+  const unused = await run(false);
+  const used = await run(true);
+  assert.equal(unused.length, 4 * EXTRA_KINDS.length);
+  assert.deepEqual(used, unused);
+  // The kinds kept before as entries of their own are kept so no more.
+  const run2 = read('lib/live-run.ts');
+  assert.ok(!/secure(Get|Set|Delete)/.test(run2));
+  assert.ok(!/secure(Get|Set|Delete)/.test(read('lib/immich-kept.ts')));
 });

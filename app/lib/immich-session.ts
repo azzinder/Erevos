@@ -280,6 +280,12 @@ export function endImmichSession(url: string): void {
   void endAt({ url, key: '', session: session.token }, session.tor);
 }
 
+/** The server at `url` was removed or changed here: the sign-in kept for it ends, read first if not yet. */
+export async function forgetImmichServer(url: string): Promise<void> {
+  await restoreImmichSessions().catch(() => undefined);
+  endImmichSession(url);
+}
+
 /** Leaving the locked photos: the server locks them again, and only the PIN opens them next time. */
 export function lockImmichSession(url: string): void {
   const session = sessions.get(url);

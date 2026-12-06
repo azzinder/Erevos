@@ -3,19 +3,17 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { currentSpace } from '../lock/keys';
-import { decryptText, encryptText } from './crypto';
+import { loadExtra, saveExtra } from '../lock/space-extra';
 import { openHiddenPlace } from './hidden-contacts';
-import { secureDelete, secureGet, secureSet } from './secure';
 
 // The sessions to Immich (lib/immich-session.ts) a space keeps between its openings, so the browser
 // signs in only the first time and then only the PIN is asked (the owner's word, 2026-12-06, #114):
-// in the phone's secure store, encrypted with the space's own key, one entry for each space. Never
+// in the phone's secure store, encrypted with the space's own key, as lock/space-extra.ts keeps what
+// a space keeps, so the entries say nothing of which spaces use Immich. Never
 // while a hidden place is open. A session the server no longer knows, signing out, and the panic
 // button take it away.
 
 export type KeptSession = { token: string; tor: boolean };
-
-const keyOf = (space: number) => `erevos.immich.${space}`;
 
 function spaceKey(): { space: number; key: Uint8Array } | null {
   try {
@@ -40,8 +38,8 @@ export async function keptImmichSessions(): Promise<{ space: number; sessions: R
   const at = spaceKey();
   if (!at || openHiddenPlace() !== null) return { space: -1, sessions: {} };
   try {
-    const saved = await secureGet(keyOf(at.space));
-    return { space: at.space, sessions: saved ? checked(JSON.parse(decryptText(at.key, saved))) : {} };
+    const saved = await loadExtra('immich', at.space, at.key);
+    return { space: at.space, sessions: saved ? checked(JSON.parse(saved)) : {} };
   } catch {
     return { space: at.space, sessions: {} };
   }
@@ -51,12 +49,11 @@ export async function keptImmichSessions(): Promise<{ space: number; sessions: R
 export async function keepImmichSessions(space: number, sessions: Record<string, KeptSession>): Promise<void> {
   const at = spaceKey();
   if (!at || at.space !== space || openHiddenPlace() !== null) return;
-  if (Object.keys(sessions).length === 0) await secureDelete(keyOf(space)).catch(() => undefined);
-  else await secureSet(keyOf(space), encryptText(at.key, JSON.stringify(sessions))).catch(() => undefined);
+  await saveExtra('immich', space, at.key, Object.keys(sessions).length === 0 ? null : JSON.stringify(sessions)).catch(() => undefined);
 }
 
-/** The panic button: the space's kept sessions go. */
+/** The panic button: the space's kept sessions go (the entry stays, empty, as every slot has one). */
 export async function forgetKeptImmichSessions(): Promise<void> {
   const at = spaceKey();
-  if (at) await secureDelete(keyOf(at.space)).catch(() => undefined);
+  if (at) await saveExtra('immich', at.space, at.key, null).catch(() => undefined);
 }

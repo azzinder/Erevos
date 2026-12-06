@@ -6,7 +6,7 @@ import { Vibration } from 'react-native';
 
 import { currentSpace } from '../lock/keys';
 import { device } from '../modules/erevos-device';
-import { decryptText, encryptText } from './crypto';
+import { loadExtra, prepareExtras, saveExtra } from '../lock/space-extra';
 import { ask } from './alert';
 import { t } from './i18n';
 import { hiddenLive, live, liveGroupOf, NET_EVERY, type Mine } from './live-place';
@@ -17,7 +17,6 @@ import { closeMaps, openMaps } from './maps';
 import { prepareOutingMaps } from './outing-maps-run';
 import { lora, setRadioGps } from './radio';
 import { cameOver, tellContact } from './receiver';
-import { secureDelete, secureGet, secureSet } from './secure';
 import type { Small } from './small-packet';
 import { SmallWay } from './small-way';
 import { spaceChatsNow } from './space-chats';
@@ -76,10 +75,6 @@ function alarmIdOf(what: string): number {
   return id;
 }
 
-const keyOf = (space: number) => `erevos.live.${space}`;
-const outingsKeyOf = (space: number) => `erevos.outings.${space}`;
-const seenKeyOf = (space: number) => `erevos.small-seen.${space}`;
-
 /** Runs live location and small packets while a space is open. Returns how to stop. */
 export function startLiveRun(): () => void {
   let stopped = false;
@@ -88,10 +83,13 @@ export function startLiveRun(): () => void {
   void openMaps().catch(() => undefined);
   smallWay.start();
   // What small packets came, kept encrypted: one sent again after Erevos restarted is not taken twice.
-  smallWay.keep = (saved) => void secureSet(seenKeyOf(space), encryptText(key, JSON.stringify(saved))).catch(() => undefined);
-  void secureGet(seenKeyOf(space))
+  // Each kept as lock/space-extra.ts keeps what a space keeps: an entry for every slot, padded.
+  const ready = prepareExtras(space, key).catch(() => undefined);
+  smallWay.keep = (saved) => void ready.then(() => saveExtra('small-seen', space, key, JSON.stringify(saved))).catch(() => undefined);
+  void ready
+    .then(() => loadExtra('small-seen', space, key))
     .then((saved) => {
-      if (!stopped && saved) smallWay.load(JSON.parse(decryptText(key, saved)));
+      if (!stopped && saved) smallWay.load(JSON.parse(saved));
     })
     .catch(() => undefined);
   nearby.cameSmall = cameByLora;
@@ -122,13 +120,13 @@ export function startLiveRun(): () => void {
   }
   live.keep = (mine) => {
     if (stopped) return;
-    if (Object.keys(mine).length === 0) void secureDelete(keyOf(space)).catch(() => undefined);
-    else void secureSet(keyOf(space), encryptText(key, JSON.stringify(mine))).catch(() => undefined);
+    void ready.then(() => saveExtra('live', space, key, Object.keys(mine).length === 0 ? null : JSON.stringify(mine))).catch(() => undefined);
   };
-  void secureGet(keyOf(space))
+  void ready
+    .then(() => loadExtra('live', space, key))
     .then((saved) => {
       if (stopped || !saved) return;
-      live.load(JSON.parse(decryptText(key, saved)) as Record<string, Mine>);
+      live.load(JSON.parse(saved) as Record<string, Mine>);
     })
     .catch(() => undefined);
 
@@ -151,13 +149,13 @@ export function startLiveRun(): () => void {
   });
   outings.keep = (all) => {
     if (stopped) return;
-    if (all.length === 0) void secureDelete(outingsKeyOf(space)).catch(() => undefined);
-    else void secureSet(outingsKeyOf(space), encryptText(key, JSON.stringify(all))).catch(() => undefined);
+    void ready.then(() => saveExtra('outings', space, key, all.length === 0 ? null : JSON.stringify(all))).catch(() => undefined);
   };
-  void secureGet(outingsKeyOf(space))
+  void ready
+    .then(() => loadExtra('outings', space, key))
     .then((saved) => {
       if (stopped || !saved) return;
-      outings.load(JSON.parse(decryptText(key, saved)) as Outing[]);
+      outings.load(JSON.parse(saved) as Outing[]);
       // An outing going on gets its maps, as when the member said they are in (lib/outing-maps.ts).
       for (const outing of outings.active()) prepareOutingMaps(outing);
     })

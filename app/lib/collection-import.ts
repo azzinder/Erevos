@@ -287,6 +287,13 @@ async function keepSource(place: CollectionPlace, folder: string, file: { name: 
  * a copy in the cache is deleted once read.
  */
 export async function importShared(place: CollectionPlace, shared: SharedFile, folder: string, progress?: Progress): Promise<CollectionItem> {
+  const added = await keepShared(place, shared, folder, progress);
+  // A photo or video shared from another app goes to Immich too, as one picked from the gallery (#116).
+  await importedToImmich(place, [added]).catch(() => undefined);
+  return added;
+}
+
+async function keepShared(place: CollectionPlace, shared: SharedFile, folder: string, progress?: Progress): Promise<CollectionItem> {
   if (shared.sealed) {
     const sealed = shared.sealed;
     // Android lets go of its key first: should the catalogue not take it, addSealedToCollection deletes the chunks.

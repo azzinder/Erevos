@@ -62,11 +62,14 @@ and 0.1.15 never came out.
 - **Immich's locked photos with the PIN only** (#114): the sign-in to Immich, by email and password or in the browser,
   is kept for the space in the phone's secure store, encrypted with the space's key, never in a hidden place; leaving
   **Locked** or the space locking only locks the photos again at the server (`auth/session/lock`), so from then on only
-  the PIN is asked. **Sign out of Immich**, a session the server no longer knows, and the panic button end it there
-  (`auth/logout`) and here (`app/lib/immich-kept.ts`, `app/lib/immich-session.ts`, `app/components/collection-immich.tsx`).
+  the PIN is asked. **Sign out of Immich**, a session the server no longer knows, removing or changing the server, and
+  the panic button end it there (`auth/logout`) and here. What a space keeps besides its data (live location, outings,
+  the small packets seen, the sign-ins to Immich) is now kept as its data is: an entry for every slot, used or not,
+  padded, never deleted, so the keystore says nothing of which spaces use them (`app/lock/space-extra.ts`,
+  `app/lib/immich-kept.ts`, `app/lib/immich-session.ts`, `app/lib/live-run.ts`).
 - **Photos and videos brought in go to Immich too** (#116): a switch of its own in the Collection's Immich settings
-  sends each photo and video brought in from the gallery or the phone's files to the Immich server, as the camera's
-  go, waiting in the same list, before the originals are deleted (`app/lib/collection-immich.ts`,
+  sends each photo and video brought in from the gallery, the phone's files or another app to the Immich server, as the
+  camera's go, waiting in the same list, before the originals are deleted (`app/lib/collection-immich.ts`,
   `app/lib/collection-import.ts`, `app/lock/collection-data.ts`, `app/app/collection-settings.tsx`).
 - **Maps kept encrypted**: each map is kept on the phone in pieces of 16 KiB, each encrypted with AES-256-GCM under a
   key of its own file (HKDF-SHA256 from the maps' key, kept in the phone's keystore, a salt new at each download, and

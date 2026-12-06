@@ -23,6 +23,7 @@ import { bringBackAll, checkCollectionServer, connectCollectionServer, scheduleS
 import { tap } from '../lib/haptics';
 import { locale, plural, t } from '../lib/i18n';
 import { checkedImmichAddress, checkedImmichKey } from '../lib/immich-api';
+import { forgetImmichServer } from '../lib/immich-session';
 import { throughTorNow } from '../lib/net-http';
 import { cameraOpensLocked, setCameraOpensLocked } from '../lock/camera-drop';
 import { FillStoppedError, loadCollection, setCollectionBackup, setCollectionImmich, setCollectionOption, type Collection, type CollectionImmich, type CollectionOption, type CollectionPlace, type CollectionServer } from '../lock/collection-data';
@@ -677,7 +678,11 @@ function ImmichCard({
     setBusy(true);
     setNote('');
     try {
-      setImmich(await connectImmich(place, address, key, form === 'send' || form === 'show' || form === 'imports' ? form : null));
+      const was = immich?.url;
+      const now = await connectImmich(place, address, key, form === 'send' || form === 'show' || form === 'imports' ? form : null);
+      // Another server: the sign-in kept for the one before ends there (lib/immich-session.ts).
+      if (was && was !== now.url) void forgetImmichServer(was);
+      setImmich(now);
       setForm(null);
       setKey('');
     } catch (error) {
@@ -692,6 +697,7 @@ function ImmichCard({
     setNote('');
     try {
       await setCollectionImmich(place, null);
+      if (immich) void forgetImmichServer(immich.url);
       setImmich(null);
       setForm(null);
     } catch (error) {
@@ -720,7 +726,7 @@ function ImmichCard({
       ) : null}
       <Switch
         title={t('Photos and videos brought in go to Immich too')}
-        text={t('Each photo and video brought into the Collection, from the gallery or the phone’s files, goes to the Immich server too, as it is, while this space or hidden place is open.')}
+        text={t('Each photo and video brought into the Collection, from the gallery, the phone’s files or another app, goes to the Immich server too, as it is, while this space or hidden place is open.')}
         on={immich?.imports === true}
         disabled={immich === undefined || busy}
         onPress={() => void turn('imports')}
