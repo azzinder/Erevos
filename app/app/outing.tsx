@@ -244,9 +244,12 @@ function OutingMaps({ outing }: { outing: Outing }) {
             ? t('Map: missing, {size}: more than is fetched by itself.', { size: fileSize(state.size) })
             : t('Map: missing, {size}. It comes by itself on Wi-Fi.', { size: fileSize(state.size) });
   const can = state.why === 'data' || state.why === 'large' || state.why === 'none';
+  // Some of its maps here, not all: how many, so a partial map is never taken for the whole.
+  const part = state.have !== undefined && state.need !== undefined ? t('{have} of {need} maps on the phone.', { have: state.have, need: state.need }) + ' ' : '';
   return (
     <Row wrap>
       <Text variant="caption" style={{ flex: 1 }}>
+        {part}
         {said}
       </Text>
       {can ? (
@@ -262,6 +265,30 @@ function OutingMaps({ outing }: { outing: Outing }) {
         />
       ) : null}
     </Row>
+  );
+}
+
+// Before going and on the way: whether the radio is linked and sends, and when this phone last found
+// where it is, each a line beside the map's, so what is missing shows in one place.
+function OutingReady({ now }: { now: number }) {
+  const radio = lora.state();
+  const here = outings.herePlace();
+  const radioLine =
+    radio.status !== 'up'
+      ? t('Radio: not linked. What you send goes through the internet only, where there is any.')
+      : radio.region === 0
+        ? t('Radio: its region is not set, so it sends nothing. Set it on the LoRa screen.')
+        : t('Radio: linked');
+  const hereLine = here ? t('Where you are: found {n}', { n: plural(minutesSince(here.at, now), '{n} minute ago', '{n} minutes ago') }) : t('Where you are: not found yet.');
+  return (
+    <>
+      <Text variant="caption" tone={radio.status === 'up' && radio.region !== 0 ? 'muted' : undefined}>
+        {radioLine}
+      </Text>
+      <Text variant="caption" tone={here ? 'muted' : undefined}>
+        {hereLine}
+      </Text>
+    </>
   );
 }
 
@@ -297,6 +324,7 @@ function OpenOuting({ outing, now, onClose }: { outing: Outing; now: number; onC
       </Row>
       <Text tone="muted">{t('Until {time}', { time: timeText(outing.until) })}</Text>
       <OutingMaps outing={outing} />
+      <OutingReady now={now} />
       {sos.map((s) => (
         <Card key={`${s.from}`} style={{ borderColor: colors.danger, borderWidth: 2 }}>
           <Text variant="bodyStrong">{t('SOS from {name}', { name: nameOf(s.from) })}</Text>

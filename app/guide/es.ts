@@ -535,6 +535,7 @@ desactivado salvo que configures una radio, y solo en Android.
    pantalla. Erevos ofrece primero la de la zona horaria del teléfono: comprueba que es el país donde estás (EU_868 en
    toda Europa). Cuando la zona horaria y los ajustes de idioma del teléfono indican regiones distintas, pregunta en
    qué país estás y ofrece primero las dos.
+   Una radio ya configurada en otra región que la de la zona horaria del teléfono se muestra así, para que lo compruebes.
 4. Tu contacto hace lo mismo con la suya, en la misma malla: la misma región y el mismo primer canal.
 5. Escribe como siempre. Cuando el servidor no está disponible y no hay ningún teléfono cerca, un texto va por LoRa, y
    la línea bajo el chat lo dice. Cuando el servidor lo tomó, pero tu contacto te escribió por LoRa en la última hora,
@@ -592,6 +593,7 @@ desactivado salvo que configures una radio, y solo en Android.
   después. Deja el teléfono junto a la radio, ambos cargados. Si falla, la radio espera en su bootloader: **Volver a
   intentarlo** lo envía de nuevo desde aquí, o envía el firmware por cable desde un ordenador. Las demás radios se
   actualizan en la app Meshtastic o en flasher.meshtastic.org.
+  Mientras no haya firmware probado con esta versión de Erevos, lo dice: no es un fallo.
 
 **Por qué:** lo que una radio Meshtastic dice de sí misma va sin cifrar, a cualquiera que escuche a kilómetros: su nombre
 y dónde está podrían mostrar dónde estás tú y vincular la radio contigo, así que Erevos la mantiene en silencio salvo que
@@ -623,6 +625,7 @@ pequeño propio. En Android.
   Si alguien entra mientras compartes, se te dice, con **Dejar de compartir**. Un grupo de más de 30 otros no lo tiene.
 - **Quién ve dónde estoy:** en **Ajustes** → **Privacidad y seguridad** dice con quién compartes y hasta cuándo, y
   tiene **Detener todo**. El botón de pánico detiene cada envío, en silencio.
+  También muestra las salidas que ven dónde estás: **Detener todo** no las detiene, deja la salida en **Salidas**.
 - **Los chats ocultos** también comparten en vivo, solo por sus propios chats mientras están abiertos, nunca por LoRa;
   cada envío se detiene, avisando al contacto, al cerrarse.
 
@@ -645,6 +648,7 @@ una radio LoRa](#lora)).
    internet](#maps)) y qué distancia es demasiada.
 2. Cada uno recibe la invitación al momento, con la clave de la salida, y toca **Me apunto**. A quien le falta uno de
    sus mapas se le dice que lo obtenga.
+   La salida dice entonces, en cada teléfono, cuántos de sus mapas hay, si la radio está conectada con su región configurada y cuándo encontró el teléfono por última vez dónde estás, para que lo que falta se vea antes de salir.
 3. Allí fuera, mantén tu radio conectada. Dónde estás va por LoRa cuando te has movido unos 100 metros, como mucho cada
    dos minutos, y cada seis minutos cuando te quedas en un sitio, para que los demás sepan que estás ahí; por internet
    cada minuto, donde lo haya. La salida muestra a cada miembro, a qué distancia y hacia dónde, y en el mapa.

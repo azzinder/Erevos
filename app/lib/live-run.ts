@@ -9,7 +9,7 @@ import { device } from '../modules/erevos-device';
 import { loadExtra, prepareExtras, saveExtra } from '../lock/space-extra';
 import { ask } from './alert';
 import { t } from './i18n';
-import { hiddenLive, live, liveGroupOf, NET_EVERY, type Mine } from './live-place';
+import { hiddenLive, live, liveGroupOf, NET_EVERY, takenAt, type Mine } from './live-place';
 import { nearby } from './nearby';
 import { holdNearbyLinks } from './nearby-links';
 import { OUTING_CHANNEL, outingChannelOf, outings, type Outing } from './outing';
@@ -38,7 +38,8 @@ export const smallWay = new SmallWay(lora, () => spaceChatsNow()?.e2e ?? null, h
 
 function heardSmall(identity: string, small: Small, _node: number, snr: number | undefined): void {
   if (small.kind === 'place') {
-    live.heard(identity, { lat: small.lat, lon: small.lon, ...(small.acc !== undefined ? { acc: small.acc } : {}), ...(small.alt !== undefined ? { alt: small.alt } : {}), at: small.at, until: small.at + LORA_SHOWS }, 'lora', Date.now(), {
+    const now = Date.now();
+    live.heard(identity, { lat: small.lat, lon: small.lon, ...(small.acc !== undefined ? { acc: small.acc } : {}), ...(small.alt !== undefined ? { alt: small.alt } : {}), at: small.at, until: takenAt(small.at, now) + LORA_SHOWS }, 'lora', now, {
       ...(snr !== undefined ? { snr } : {}),
       ...(small.battery !== undefined ? { battery: small.battery } : {}),
     });

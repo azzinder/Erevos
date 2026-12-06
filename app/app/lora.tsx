@@ -10,6 +10,7 @@ import { mark, plural, t } from '../lib/i18n';
 import { canLora, findRadios, lora, resumeLora, savedRadio, setMostPower, setPower, setRadio, setRepeater, setSharing, type SavedRadio } from '../lib/radio';
 import { atMostPower, type LoraState } from '../lib/lora';
 import { canTryAgain, compareVersions, FirmwareCheckError, firmwareOffers, tryAgain, updateFirmware, whyNot, type FirmwareOffer } from '../lib/firmware';
+import { TESTED } from '../lib/firmware-list';
 import type { DfuEvent } from '../modules/erevos-radio';
 import type { LoraChange } from '../lib/meshtastic';
 import { COMMON_REGIONS, REGIONS, suggestion } from '../lib/lora-region';
@@ -272,6 +273,14 @@ export default function LoraScreen() {
               'Each country allows radios only some frequencies, and a new radio sends nothing until it knows which. Choose the region for where you are: EU_868 all over Europe.',
             )}
           </Text>
+          {region && suggested.zone && region !== suggested.zone ? (
+            <Text variant="caption" tone="muted">
+              {t('The radio is set to {region}, the phone\'s time zone says {zone}. Check that it is the region of the country you are in now.', {
+                region: REGIONS[region] ?? String(region),
+                zone: REGIONS[suggested.zone],
+              })}
+            </Text>
+          ) : null}
           {region === 0 && suggested.region ? (
             <Text variant="caption" tone="muted">{t('From the phone\'s time zone: {region}. Check that it is the country you are in.', { region: REGIONS[suggested.region] })}</Text>
           ) : null}
@@ -400,15 +409,21 @@ function FirmwareCard() {
   const [offers, setOffers] = useState<FirmwareOffer[] | null>(null);
   const [going, setGoing] = useState<DfuEvent | null>(null);
   const [error, setError] = useState('');
+  const [unreached, setUnreached] = useState(false);
   const [, setTick] = useState(0);
   useEffect(() => lora.onChange(() => setTick((n) => n + 1)), []);
   const firmware = lora.firmwareOf();
   const why = whyNot();
   useEffect(() => {
     if (why || offers) return;
+    // None tested with this Erevos: nothing to ask the server, and nothing that looks like a failure.
+    if (Object.keys(TESTED).length === 0) return setOffers([]);
     firmwareOffers()
       .then(setOffers)
-      .catch(() => setOffers([]));
+      .catch(() => {
+        setUnreached(true);
+        setOffers([]);
+      });
   }, [why]);
   const newest = offers?.[0] ?? null;
   const newer = !!newest && !!firmware && compareVersions(newest.version, firmware.version) > 0;
@@ -419,7 +434,15 @@ function FirmwareCard() {
       {firmware?.version ? <Text>{t('Version {version}', { version: firmware.version })}</Text> : null}
       {why && !going ? <Text tone="muted">{t(WHY_NOT[why])}</Text> : null}
       {!why && offers !== null && !newer && !going ? (
-        <Text tone="muted">{offers.length === 0 ? t('No firmware is tested with Erevos yet: update it in the Meshtastic app for now.') : t('It has the newest firmware tested with Erevos.')}</Text>
+        <Text tone="muted">
+          {Object.keys(TESTED).length === 0
+            ? t('No firmware is tested with this version of Erevos yet. This is not a fault: update it in the Meshtastic app for now.')
+            : unreached
+              ? t('The list of tested firmware could not be fetched now. Try again later.')
+              : offers.length === 0
+                ? t('No firmware is tested with Erevos yet: update it in the Meshtastic app for now.')
+                : t('It has the newest firmware tested with Erevos.')}
+        </Text>
       ) : null}
       {!why && newer && !going ? (
         <>

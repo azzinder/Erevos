@@ -7,7 +7,7 @@ import { sha256 } from '@noble/hashes/sha2.js';
 
 import { fromBase64Url, randomBytes, toBase64Url, utf8Encode } from './crypto';
 import type { Extra } from './e2e';
-import { distanceTo, NET_QUIET_AFTER, NET_QUIET_EVERY } from './live-place';
+import { distanceTo, NET_QUIET_AFTER, NET_QUIET_EVERY, takenAt } from './live-place';
 import type { Place } from './chat-parts';
 import { MAX_SMALL_TEXT, randomNumber, sealSmall, type Opened, type Small, type SmallKey } from './small-packet';
 import type { SmallLevel } from './lora';
@@ -523,12 +523,14 @@ export class Outings {
     if (small.kind === 'place' || small.kind === 'sos') {
       const members = this.heard.get(outing.id) ?? new Map<number, Heard>();
       const last = members.get(opened.from);
-      if (!last || small.at > last.at) {
-        members.set(opened.from, { place: { lat: small.lat, lon: small.lon, ...(small.acc !== undefined ? { acc: small.acc } : {}), ...('alt' in small && small.alt !== undefined ? { alt: small.alt } : {}) }, at: small.at, came: now, way, ...(snr !== undefined ? { snr } : {}), ...(small.battery !== undefined ? { battery: small.battery } : {}), });
+      // A time far ahead of this phone's clock counts as when it came (takenAt), so it never freezes them.
+      const at = takenAt(small.at, now);
+      if (!last || at > last.at) {
+        members.set(opened.from, { place: { lat: small.lat, lon: small.lon, ...(small.acc !== undefined ? { acc: small.acc } : {}), ...('alt' in small && small.alt !== undefined ? { alt: small.alt } : {}) }, at, came: now, way, ...(snr !== undefined ? { snr } : {}), ...(small.battery !== undefined ? { battery: small.battery } : {}), });
         this.heard.set(outing.id, members);
         this.said.delete(`lost:${outing.id}:${opened.from}`);
       }
-      if (small.kind === 'sos') this.sosCame(outing, opened.from, opened.count, { lat: small.lat, lon: small.lon }, small.at);
+      if (small.kind === 'sos') this.sosCame(outing, opened.from, opened.count, { lat: small.lat, lon: small.lon }, at);
     } else if (small.kind === 'seen') {
       if (small.of === outing.me) {
         const mine = this.mySos.get(outing.id);

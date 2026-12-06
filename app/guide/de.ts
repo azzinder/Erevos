@@ -565,6 +565,7 @@ dazwischen. Es ist aus, solange du kein Funkgerät einstellst, und nur auf Andro
    Funkgeräts**, auf demselben Bildschirm. Erevos bietet zuerst die der Zeitzone des Telefons an: Prüfe, ob es das
    Land ist, in dem du bist (EU_868 in ganz Europa). Deuten Zeitzone und Spracheinstellungen des Telefons auf
    verschiedene Regionen, fragt es, in welchem Land du bist, und bietet beide zuerst an.
+   Ein Funkgerät, das schon auf eine andere Region eingestellt ist als die der Zeitzone des Telefons, wird so angezeigt, damit du es prüfst.
 4. Dein Kontakt macht dasselbe mit seinem, im selben Mesh: dieselbe Region und derselbe erste Kanal.
 5. Schreib wie immer. Wenn der Server nicht erreichbar und kein Telefon in der Nähe ist, geht ein Text über LoRa, und
    die Zeile unter dem Chat sagt es. Hat der Server ihn genommen, hat dein Kontakt dir aber in der letzten Stunde über
@@ -628,6 +629,7 @@ dazwischen. Es ist aus, solange du kein Funkgerät einstellst, und nur auf Andro
   es fehl, wartet das Funkgerät in seinem Bootloader: **Erneut versuchen** sendet sie von hier noch einmal, oder spiel
   die Firmware per Kabel von einem Computer auf. Andere Funkgeräte werden in der Meshtastic-App oder auf
   flasher.meshtastic.org aktualisiert.
+  Solange keine Firmware mit dieser Version von Erevos getestet ist, sagt es das: Das ist kein Fehler.
 
 **Warum:** Was ein Meshtastic-Funkgerät über sich selbst sagt, geht im Klartext an jeden, der kilometerweit entfernt
 zuhört: Sein Name und wo es ist könnten zeigen, wo du bist, und das Funkgerät mit dir in Verbindung bringen, also hält
@@ -663,6 +665,7 @@ LoRa, alle fünf Minuten, in einem eigenen kleinen Paket. Auf Android.
   keine.
 - **Wer sieht, wo ich bin:** Unter **Einstellungen** → **Datenschutz und Sicherheit** steht, mit wem du teilst und bis
   wann, mit **Alle stoppen**. Der Panikknopf beendet jedes Teilen, still.
+  Es zeigt auch die Ausflüge, die sehen, wo du bist: **Alle stoppen** stoppt diese nicht, verlasse den Ausflug unter **Ausflüge**.
 - **Versteckte Chats** teilen auch live, nur über ihre eigenen Chats, solange sie offen sind, nie über LoRa; jedes
   Teilen endet, dem Kontakt gesagt, wenn sie sich schließen.
 
@@ -685,6 +688,7 @@ LoRa-Funkgerät (siehe [Über LoRa-Funk](#lora)).
    Internet](#maps)) und welcher Abstand zu groß ist.
 2. Jeder bekommt die Einladung sofort, mit dem Schlüssel des Ausflugs, und tippt **Ich bin dabei**. Wem eine seiner
    Karten fehlt, dem wird gesagt, sie zu holen.
+   Der Ausflug sagt dann auf jedem Telefon, wie viele seiner Karten dort sind, ob das Funkgerät verbunden und seine Region eingestellt ist und wann das Telefon zuletzt gefunden hat, wo du bist, damit sich vor dem Aufbruch zeigt, was fehlt.
 3. Draußen bleibt dein Funkgerät verbunden. Wo du bist, geht über LoRa, wenn du dich etwa 100 Meter bewegt hast,
    höchstens alle zwei Minuten, und alle sechs Minuten, wenn du an einer Stelle bleibst, damit die anderen wissen, dass
    du da bist; übers Internet jede Minute, wo es welches gibt. Der Ausflug zeigt jedes Mitglied, wie weit und in welcher

@@ -519,6 +519,7 @@ postavite radio, i samo na Androidu.
 3. Novi radio nema **regiju**, i bez nje ništa ne šalje: izaberite je u **Postavkama radija**, na istom ekranu. Erevos
    prvo nudi onu iz vremenske zone telefona: provjerite da li je to zemlja u kojoj ste (EU_868 u cijeloj Evropi). Kad
    vremenska zona i postavke jezika telefona upućuju na različite regije, pita u kojoj ste zemlji i prvo nudi obje.
+   Radio već podešen na drugu regiju od one iz vremenske zone telefona prikazuje se tako, da to provjerite.
 4. Vaš kontakt radi isto sa svojim, na istoj mesh mreži: ista regija i isti prvi kanal.
 5. Pišite kao i uvijek. Kad server nije dostupan i nijedan telefon nije u blizini, tekst ide preko LoRa veze, a linija
    ispod razgovora to i kaže. Kad ga je server preuzeo, ali vam je kontakt u posljednjih sat vremena pisao preko LoRa
@@ -573,6 +574,7 @@ postavite radio, i samo na Androidu.
   server ne bi mogao dati radiju drugi. Pusti radio dok traje, i poslije se ponovo poveže. Držite telefon pored radija,
   oba napunjena. Ako ne uspije, radio čeka u svom bootloaderu: **Pokušajte ponovo** ga šalje ponovo odavde, ili
   pošaljite firmver kablom s računara. Ostali radiji se ažuriraju u aplikaciji Meshtastic ili na flasher.meshtastic.org.
+  Dok nijedan firmware nije testiran sa ovom verzijom Erevosa, to piše: nije greška.
 
 **Zašto:** ono što Meshtastic radio kaže o sebi ide nešifrirano, svakome ko sluša kilometrima daleko: njegovo ime i
 lokacija mogli bi otkriti gdje ste i povezati radio s vama, pa ga Erevos drži skrivenim osim ako ne izaberete drukčije.
@@ -603,6 +605,7 @@ LoRa veze, ide i preko LoRa veze, svakih pet minuta, u vlastitom malom paketu. N
   Ako neko uđe dok dijelite, rečeno vam je, s **Prekini dijeljenje**. Grupa s više od 30 drugih ga nema.
 - **Ko vidi gdje sam:** u **Postavke** → **Privatnost i sigurnost** kaže s kim dijelite i do kada, i ima **Zaustavi
   sve**. Gumb za paniku tiho zaustavlja svako dijeljenje.
+  Prikazuje i izlete koji vide gdje ste: **Zaustavi sve** njih ne zaustavlja, napustite izlet u **Izletima**.
 - **Skriveni razgovori** takođe dijele uživo, samo kroz svoje razgovore dok su otvoreni, nikad preko LoRa veze; svako
   dijeljenje prestaje, uz poruku kontaktu, kad se zatvore.
 
@@ -623,6 +626,7 @@ ili udalji. Na Androidu, najbolje s LoRa radijem za svakog (pogledajte [Preko Lo
    udaljenost je prevelika.
 2. Svako odmah dobije poziv, s ključem izleta, i dodirne **Idem**. Kome nedostaje neka od njegovih karata, kaže mu se
    da je preuzme.
+   Izlet tada na svakom telefonu kaže koliko je njegovih karata tu, da li je radio povezan i ima postavljenu regiju, i kada je telefon posljednji put pronašao gdje ste, da se ono što nedostaje vidi prije polaska.
 3. Napolju držite radio povezan. Gdje ste ide preko LoRa veze kad ste se pomjerili oko 100 metara, najviše svake dvije
    minute, i svakih šest minuta kad ostajete na mjestu, da bi ostali znali da ste tu; preko interneta svake minute, gdje
    ga ima. Izlet pokazuje svakog člana, koliko daleko i u kom pravcu, i na karti.

@@ -52,6 +52,17 @@ export const ASK_EVERY = 24 * 3600_000;
 const TRAIL = 60;
 /** A place heard that is older than this is not taken (a packet heard again much later). */
 const TOO_OLD = 24 * 3600_000;
+/** How far ahead of this phone's clock a place may say it was taken: more is a wrong clock. */
+export const FUTURE_SKEW = 2 * 60_000;
+
+/**
+ * When a place that came at `now` counts as taken: as it says, unless that is more than
+ * FUTURE_SKEW ahead, a sender's clock gone wrong; then when it came. So one place with a time far
+ * ahead never makes the true ones after it look older and freezes where a contact is.
+ */
+export function takenAt(at: number, now: number): number {
+  return at > now + FUTURE_SKEW ? now : at;
+}
 
 /** What the live share needs of the rest of Erevos, while a space is open. */
 export type LiveWays = {
@@ -238,11 +249,12 @@ export class LiveShares {
       return;
     }
     if (now - live.at > TOO_OLD) return;
+    const at = takenAt(live.at, now);
     const trail = this.theirs.get(identity) ?? [];
     const last = trail[trail.length - 1];
     // An older place, come late or again by another way, is not the latest.
-    if (last && live.at <= last.at) return;
-    const place: Theirs = { lat: live.lat, lon: live.lon, ...(live.acc !== undefined ? { acc: live.acc } : {}), ...(live.alt !== undefined ? { alt: live.alt } : {}), at: live.at, came: now, way, until: live.until, ...more };
+    if (last && at <= last.at) return;
+    const place: Theirs = { lat: live.lat, lon: live.lon, ...(live.acc !== undefined ? { acc: live.acc } : {}), ...(live.alt !== undefined ? { alt: live.alt } : {}), at, came: now, way, until: live.until, ...more };
     this.theirs.set(identity, [...trail, place].slice(-TRAIL));
     this.changed();
   }

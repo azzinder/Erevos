@@ -535,6 +535,7 @@ mezzo. È disattivato finché non imposti una radio, e solo su Android.
    nella stessa schermata. Erevos propone prima quella del fuso orario del telefono: controlla che sia il paese in cui
    ti trovi (EU_868 in tutta Europa). Quando il fuso orario e le impostazioni della lingua del telefono indicano
    regioni diverse, chiede in quale paese ti trovi e propone prima entrambe.
+   Una radio già impostata su una regione diversa da quella del fuso orario del telefono viene segnalata, perché tu la controlli.
 4. Il tuo contatto fa lo stesso con la sua, sulla stessa mesh: la stessa regione e lo stesso primo canale.
 5. Scrivi come sempre. Quando il server non è raggiungibile e nessun telefono è vicino, un testo va via LoRa, e la
    riga sotto la chat lo dice. Quando il server l’ha preso, ma il tuo contatto ti ha scritto via LoRa nell’ultima ora,
@@ -591,6 +592,7 @@ mezzo. È disattivato finché non imposti una radio, e solo su Android.
   ricollega dopo. Tieni il telefono accanto alla radio, entrambi carichi. Se non riesce, la radio aspetta nel suo
   bootloader: **Riprova** lo invia di nuovo da qui, o invia il firmware via cavo da un computer. Le altre radio si
   aggiornano nell’app Meshtastic o su flasher.meshtastic.org.
+  Finché nessun firmware è testato con questa versione di Erevos, lo dice: non è un errore.
 
 **Perché:** quello che una radio Meshtastic dice di sé va in chiaro, a chiunque ascolti a chilometri di distanza: il
 suo nome e dove si trova potrebbero mostrare dove sei e collegare la radio a te, quindi Erevos la tiene in silenzio a
@@ -625,6 +627,7 @@ Android.
   non ce l’ha.
 - **Chi vede dove sono:** in **Impostazioni** → **Privacy e sicurezza**, dice con chi condividi e fino a quando, e ha
   **Ferma tutto**. Il pulsante di panico ferma ogni condivisione, in silenzio.
+  Mostra anche le uscite che vedono dove sei: **Ferma tutto** non le ferma, lascia l’uscita in **Uscite**.
 - **Le chat nascoste** condividono anche dal vivo, solo tramite le loro chat finché sono aperte, mai via LoRa; ogni
   condivisione si ferma, detto al contatto, quando si chiudono.
 
@@ -646,6 +649,7 @@ LoRa](#lora)).
    quale distanza è troppa.
 2. Ognuno riceve subito l’invito, con la chiave dell’uscita, e tocca **Ci sono**. A chi manca una delle sue mappe
    viene detto di scaricarla.
+   L’uscita dice allora, su ogni telefono, quante delle sue mappe ci sono, se la radio è collegata con la regione impostata e quando il telefono ha trovato l’ultima volta dove sei, così ciò che manca si vede prima di partire.
 3. Là fuori, tieni la radio collegata. Dove sei va via LoRa quando ti sei spostato di circa 100 metri, al massimo ogni
    due minuti, e ogni sei minuti quando resti fermo, così gli altri sanno che ci sei; tramite internet ogni minuto, dove
    c’è. L’uscita mostra ogni membro, quanto lontano e in che direzione, e sulla mappa.

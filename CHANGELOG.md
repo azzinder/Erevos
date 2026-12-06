@@ -105,8 +105,24 @@ and 0.1.15 never came out.
   (`app/lib/web-push.ts`, `app/lib/push-flow.ts`, `app/components/push-app-card.tsx`, `app/modules/erevos-call`
   PushApp.kt, PushNotices.kt, WebPushOpen.kt).
 
+- **Who sees where I am shows outings too**: **Settings** → **Privacy and security** → **Who sees where I am** lists
+  the outings that still see where you are, until when or that your SOS still goes, and says that **Stop all** does
+  not stop them, with **Open Outings** (`app/app/live.tsx`). Only the open space's.
+- **An outing says what is missing**: how many of its maps are on the phone (2 of 3), never «ready» while one is
+  missing, whether the radio is linked with its region set, and when the phone last found where you are
+  (`app/lib/outing-maps.ts`, `app/lib/outing-maps-run.ts`, `app/app/outing.tsx`).
+- **The radio's region checked**: a radio set to another region than the phone's time zone says is shown so, to check;
+  with no firmware tested with this Erevos, **Its firmware** says it is not a fault, and a list not fetched says so
+  (`app/app/lora.tsx`).
+
 ### Under the hood
 
+- **No message key twice after a backup is put back**: a conversation put back, where a new one was started with the
+  contact, is held: it seals nothing more in the chain it had, however many messages went since the backup, and seals
+  again in a new chain once the contact's next ratchet key comes; what you write goes in the new one meanwhile
+  (`Conversation::hold`, `crates/erevos-core/src/conversation.rs`, `app/lib/e2e.ts`). Elsewhere `RESTORE_SKIP` stands.
+- **A place from a clock far ahead holds back none after it**: a live place or an outing's place said to be taken more
+  than two minutes ahead is taken as of when it came (`app/lib/live-place.ts`, `app/lib/outing.ts`).
 - **The server takes UnifiedPush addresses** (#108): besides the push services it knew, it takes a phone's push
   address at any server its UnifiedPush app uses, but only `https:` on port 443 at a DNS name, never an IP address or
   a name of a network's own, and pushes only to that name's public addresses, as it resolves when the push goes; at

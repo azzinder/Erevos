@@ -562,6 +562,7 @@ tant que tu ne configures pas de radio, et sur Android seulement.
    même écran. Erevos propose d’abord celle du fuseau horaire du téléphone : vérifie que c’est le pays où tu es
    (EU_868 dans toute l’Europe). Quand le fuseau horaire et les réglages de langue du téléphone indiquent des régions
    différentes, il demande dans quel pays tu es, et propose d’abord les deux.
+   Une radio déjà réglée sur une autre région que celle du fuseau horaire du téléphone est signalée, pour que tu vérifies.
 4. Ton contact fait de même avec la sienne, sur le même mesh : la même région et le même premier canal.
 5. Écris comme d’habitude. Quand le serveur est injoignable et qu’aucun téléphone n’est proche, un texte part par
    LoRa, et la ligne sous la discussion le dit. Quand le serveur l’a pris, mais que ton contact t’a écrit par LoRa
@@ -621,6 +622,7 @@ tant que tu ne configures pas de radio, et sur Android seulement.
   la radio pendant ce temps, puis s’y relie de nouveau. Garde le téléphone à côté de la radio, les deux chargés. En cas
   d’échec, la radio attend dans son bootloader : **Réessayer** l’envoie de nouveau d’ici, ou envoie le firmware par
   câble depuis un ordinateur. Les autres radios se mettent à jour dans l’app Meshtastic ou sur flasher.meshtastic.org.
+  Tant qu’aucun firmware n’est testé avec cette version d’Erevos, il le dit : ce n’est pas une panne.
 
 **Pourquoi :** ce qu’une radio Meshtastic dit d’elle-même part en clair, vers quiconque écoute à des kilomètres : son
 nom et sa position pourraient montrer où tu es et relier la radio à toi, donc Erevos la fait taire sauf si tu choisis
@@ -654,6 +656,7 @@ LoRa, toutes les cinq minutes, dans un petit paquet à part. Sur Android.
   n’en a pas.
 - **Qui voit où je suis :** dans **Réglages** → **Confidentialité et sécurité**, dit avec qui tu partages et jusqu’à
   quand, avec **Tout arrêter**. Le bouton panique arrête chaque partage, sans bruit.
+  Il montre aussi les sorties qui voient où tu es : **Tout arrêter** ne les arrête pas, quitte la sortie dans **Sorties**.
 - **Les discussions cachées** partagent aussi en direct, seulement par leurs propres discussions tant qu’elles sont
   ouvertes, jamais par LoRa ; chaque partage s’arrête, le contact prévenu, quand elles se ferment.
 
@@ -676,6 +679,7 @@ SOS, textes courts, et un mot quand quelqu’un se perd ou s’éloigne. Sur And
    internet](#maps)) et quelle distance est de trop.
 2. Chacun reçoit l’invitation aussitôt, avec la clé de la sortie, et touche **J'en suis**. Celui à qui manque une de
    ses cartes est invité à la récupérer.
+   La sortie dit alors, sur chaque téléphone, combien de ses cartes y sont, si la radio est reliée avec sa région configurée, et quand le téléphone a trouvé où tu es pour la dernière fois, pour que ce qui manque se voie avant de partir.
 3. Là-bas, garde ta radio reliée. Où tu es part par LoRa quand tu as bougé d’une centaine de mètres, au plus toutes les
    deux minutes, et toutes les six minutes quand tu restes sur place, pour que les autres sachent que tu es là ; par
    internet chaque minute, là où il y en a. La sortie montre chaque membre, à quelle distance et dans quelle direction,

@@ -533,6 +533,7 @@ que você configure um rádio, e só no Android.
    tela. O Erevos oferece primeiro a do fuso horário do celular: confira se é o país onde você está (EU_868 em toda a
    Europa). Quando o fuso horário e as configurações de idioma do celular indicam regiões diferentes, ele pergunta em
    que país você está e oferece as duas primeiro.
+   Um rádio já definido para outra região que a do fuso horário do celular aparece assim, para você conferir.
 4. O seu contato faz o mesmo com o dele, na mesma malha: a mesma região e o mesmo primeiro canal.
 5. Escreva como sempre. Quando o servidor não está acessível e não há nenhum celular por perto, um texto vai por LoRa,
    e a linha abaixo da conversa diz isso. Quando o servidor a recebeu, mas o seu contato escreveu para você por LoRa
@@ -589,6 +590,7 @@ que você configure um rádio, e só no Android.
   depois. Deixe o celular ao lado do rádio, os dois carregados. Se falhar, o rádio espera no bootloader: **Tentar de
   novo** envia de novo daqui, ou envie o firmware por cabo de um computador. Os outros rádios são atualizados no app
   Meshtastic ou em flasher.meshtastic.org.
+  Enquanto nenhum firmware for testado com esta versão do Erevos, ele diz isso: não é uma falha.
 
 **Por quê:** o que um rádio Meshtastic diz de si mesmo vai às claras, para qualquer um que esteja ouvindo a
 quilômetros: o nome dele e onde está poderiam mostrar onde você está e ligar o rádio a você, então o Erevos o mantém em
@@ -624,6 +626,7 @@ pacote pequeno próprio. No Android.
   outros não tem.
 - **Quem vê onde estou:** em **Configurações** → **Privacidade e segurança**, diz com quem você compartilha e até
   quando, e tem **Parar tudo**. O botão de pânico para cada compartilhamento, em silêncio.
+  Também mostra as saídas que veem onde você está: **Parar tudo** não as para, saia da saída em **Saídas**.
 - **As conversas ocultas** também compartilham ao vivo, só pelas próprias conversas enquanto estão abertas, nunca por
   LoRa; cada compartilhamento para, avisando o contato, quando elas fecham.
 
@@ -646,6 +649,7 @@ LoRa](#lora)).
    que distância é demais.
 2. Cada um recebe o convite na hora, com a chave da saída, e toca em **Eu vou**. Quem não tem um dos mapas dela é
    avisado para baixá-lo.
+   A saída diz então, em cada celular, quantos dos seus mapas estão nele, se o rádio está conectado com a região definida e quando o celular encontrou pela última vez onde você está, para que o que falta apareça antes de sair.
 3. Lá fora, mantenha o seu rádio conectado. Onde você está vai por LoRa quando você se moveu uns 100 metros, no máximo a
    cada dois minutos, e a cada seis minutos quando você fica parado, para que os outros saibam que você está lá; pela
    internet a cada minuto, onde houver. A saída mostra cada membro, a que distância e para que lado, e no mapa.

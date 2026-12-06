@@ -501,6 +501,7 @@ radio, and on Android only.
    screen. Erevos offers first the one of the phone's time zone: check that it is the country you are in (EU_868 all
    over Europe). When the time zone and the phone's language settings point to different regions, it asks which
    country you are in, and offers both first.
+   A radio already set to another region than the phone's time zone says is shown so, for you to check.
 4. Your contact does the same with theirs, on the same mesh: the same region and the same first channel.
 5. Write as always. When the server cannot be reached and no phone is near, a text goes over LoRa, and the line under
    the chat says so. When the server took it, but your contact wrote to you over LoRa within the last hour, it goes
@@ -555,6 +556,7 @@ radio, and on Android only.
   after. Keep the phone beside the radio, both charged. Should it fail, the radio waits in its bootloader: **Try
   again** sends it again from here, or send the firmware by cable from a computer. Other radios are updated in the Meshtastic app
   or on flasher.meshtastic.org.
+  Until a firmware is tested with this version of Erevos, it says so: that is not a fault.
 
 **Why:** what a Meshtastic radio says of itself goes in the clear, to anyone listening kilometres away: its name and
 where it is could show where you are and tie the radio to you, so Erevos keeps it quiet unless you choose otherwise.
@@ -583,6 +585,7 @@ over LoRa lately, it goes over LoRa too, every five minutes, in a small packet o
   If someone joins while you share, you are told, with **Stop sharing**. A group of more than 30 others has none.
 - **Who sees where I am:** under **Settings** → **Privacy and security**, it says with whom you share and until when,
   and has **Stop all**. The panic button stops every share, quietly.
+  It lists the outings that see where you are too: **Stop all** does not stop those, leave the outing in **Outings**.
 - **Hidden chats** share live too, only through their own chats while they are open, never over LoRa; each share
   stops, told to the contact, as they close.
 
@@ -603,6 +606,7 @@ or far. On Android, best with a LoRa radio each (see [Over a LoRa radio](#lora))
    internet](#maps)) and how far apart is too far.
 2. Each gets the invite at once, with the outing's key, and taps **I'm in**. Whoever lacks one of its maps is told to
    get it.
+   The outing then says, on each phone, how many of its maps are there, whether the radio is linked with its region set, and when the phone last found where you are, so what is missing shows before you leave.
 3. Out there, keep your radio linked. Where you are goes over LoRa when you have moved some 100 metres, at most every
    two minutes, and every six minutes when you stay put, so the others know you are there; through the internet each
    minute where there is any. The outing shows each member, how far and which way, and on the map.

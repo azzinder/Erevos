@@ -16,7 +16,7 @@ import type { MapOffer } from '../lib/map-list';
 import { CHUNK, chunkAt, fileKey, HEADER, MapSealError, newHeader, plainHeld, readHeader, SealedReader, sealedSize, sealFrom, TAG } from '../lib/map-seal';
 import { FETCH_PIECE, MapCheckError, MapStore, OUTING_MAPS_KEPT, type MapDisk, type MapKeys } from '../lib/map-store';
 import type { Http } from '../lib/net-http';
-import { AUTO_MOST, AUTO_WAIT_MOST, autoPlan, autoWait } from '../lib/outing-maps';
+import { AUTO_MOST, AUTO_WAIT_MOST, autoPlan, autoWait, stillMissing } from '../lib/outing-maps';
 
 // A map sealed as a download would seal it, in parts of `part` bytes (whole pieces).
 function sealed(master: Uint8Array, id: string, map: Uint8Array, part = 4 * CHUNK) {
@@ -290,6 +290,18 @@ test("an outing's maps go by themselves only on Wi-Fi, up to 200 MB with room fr
   assert.equal((autoPlan(['zz'], new Set(), offers, now) as { why: string }).why, 'none');
   assert.ok(autoPlan(['c'], new Set(), offers, now) && AUTO_MOST === 200 * 1024 * 1024);
   for (const r of [0, 0.5, 0.999]) assert.ok(autoWait(r) >= 30_000 && autoWait(r) <= AUTO_WAIT_MOST);
+});
+
+test("an outing's maps are ready only when every one is on the phone, one the server does not list among them", () => {
+  const offer = (id: string, size: number) => ({ ...offerOf(id, new Uint8Array(1)), size });
+  const offers = [offer('a', 50e6)];
+  const now = { wifi: true, free: 10e9, hidden: false };
+  // 'zz' is listed by no server: 'a' goes, and the plan says one more is wanted.
+  assert.deepEqual(autoPlan(['a', 'zz'], new Set(), offers, now), { go: [offers[0]], unlisted: 1 });
+  // With 'a' here, 'zz' is still missing: not ready.
+  assert.equal((autoPlan(['a', 'zz'], new Set(['a']), offers, now) as { why: string }).why, 'none');
+  assert.deepEqual(stillMissing(['a', 'zz', 'a'], new Set(['a'])), ['zz']);
+  assert.deepEqual(stillMissing(['a'], new Set(['a'])), []);
 });
 
 test('two downloads at once go one after the other, and both read back whole', async () => {

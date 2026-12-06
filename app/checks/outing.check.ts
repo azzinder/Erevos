@@ -12,7 +12,7 @@ import { test } from 'node:test';
 
 import { randomBytes, toBase64Url } from '../lib/crypto';
 import { compareVersions, readFirmware } from '../lib/firmware-list';
-import { groupLiveKey, groupMemberKey, liveGroupOf, LiveShares, type LiveWays } from '../lib/live-place';
+import { FUTURE_SKEW, groupLiveKey, groupMemberKey, liveGroupOf, LiveShares, takenAt, type LiveWays } from '../lib/live-place';
 import { followGroupMap, tellGroup } from '../lib/group-live';
 import type { Groups } from '../lib/groups';
 import { readOffers } from '../lib/map-list';
@@ -873,4 +873,30 @@ test('the group map follows the groups: out stops the share quietly, a member wh
   assert.equal(shares.isSharing(groupLiveKey(group)), null);
   assert.deepEqual(shares.groupEveryone(group), []);
   assert.deepEqual(told, []);
+});
+
+test('a place said to be taken in the future is taken as of now, so it never holds back the ones after it', async () => {
+  const t0 = Date.now();
+  assert.equal(takenAt(t0 + FUTURE_SKEW, t0), t0 + FUTURE_SKEW, 'a clock a little ahead is believed');
+  assert.equal(takenAt(t0 + 3_600_000, t0), t0);
+  // A live share.
+  const shares = new LiveShares();
+  const them = 'c'.repeat(64);
+  shares.heard(them, { lat: 1, lon: 2, at: t0 + 3_600_000, until: 0 }, 'server', t0);
+  assert.equal(shares.theirPlace(them, t0)!.at, t0);
+  shares.heard(them, { lat: 3, lon: 4, at: t0 + 60_000, until: 0 }, 'server', t0 + 60_000);
+  assert.equal(shares.theirPlace(them, t0 + 60_000)!.lat, 3, 'the next place is taken');
+  // An outing's member.
+  const { leader, member, memberId } = pair();
+  const outing = await leader.create('x', 60, [{ i: memberId, n: '' }], [], 0);
+  await member.answer(outing.id, true);
+  const key = { key: Buffer.from(outing.key, 'base64url'), me: member.get(outing.id)!.me, count: 100, until: 0 };
+  const hear = (at: number, lat: number, now: number) => {
+    const bytes = sealSmall(key, { kind: 'place', at, lat, lon: 2 });
+    leader.heardSmall(openSmall(bytes, leader.keys())!, bytes, 0, undefined, now);
+  };
+  hear(t0 + 3_600_000, 1, t0);
+  assert.equal(leader.members(outing.id, t0)[0].heard!.at, t0);
+  hear(t0 + 60_000, 5, t0 + 60_000);
+  assert.equal(leader.members(outing.id, t0 + 60_000)[0].heard!.place.lat, 5, 'the next place is taken');
 });
