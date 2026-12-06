@@ -645,6 +645,11 @@ LoRa, toutes les cinq minutes, dans un petit paquet à part. Sur Android.
   direction, combien plus haut ou plus bas, depuis quand, par quel chemin c’est venu, et la charge de la batterie de
   sa radio. **Afficher sur la carte** le montre sur une carte gardée sur le téléphone (voir [Cartes sans
   internet](#maps)) ; sans carte de l’endroit, les lieux seuls, nord en haut.
+- **Dans un groupe :** dans un de tes groupes, pas un public, **+** → **Position** → **Ou partage-la en direct** partage
+  où tu vas avec chaque membre, chaque minute, dans les messages du groupe, chiffré de bout en bout avec sa clé, jamais
+  par LoRa. La carte **Carte du groupe** en haut montre chaque membre qui y partage la sienne, à quelle distance, dans
+  quelle direction et depuis quand, et tous sur la carte ; personne n’apparaît sans l’avoir choisi. Quitter le groupe
+  l’arrête.
 - **Qui voit où je suis :** dans **Réglages** → **Confidentialité et sécurité**, dit avec qui tu partages et jusqu’à
   quand, avec **Tout arrêter**. Le bouton panique arrête chaque partage, sans bruit.
 - **Les discussions cachées** partagent aussi en direct, seulement par leurs propres discussions tant qu’elles sont

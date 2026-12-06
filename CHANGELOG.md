@@ -41,6 +41,10 @@ and 0.1.15 never came out.
   left with internet and a radio can be the base, carrying the outing between LoRa and the internet
   (`app/lib/outing.ts`, `app/app/outing.tsx`, `app/lib/live-run.ts`, `app/lib/small-way.ts`, `app/lib/chat-parts.ts`,
   `app/modules/erevos-device`).
+- **Group map**: in a group, **+** → **Location** → **Or share it live** shares where you go with every member, inside
+  the group's own messages, end-to-end encrypted with its key, never over LoRa, and never kept to send again later. A
+  **Group map** card shows each member who shares theirs there; no one shows who did not choose to. In hidden chats'
+  groups too. Leaving the group stops it; the panic button and **Stop all** stop it with the rest.
 - **SOS to all, the mailbox, and who heard you** (outings): while your SOS goes, **SOS to all with a Meshtastic
   radio**, asked twice, sends it unencrypted on the radios' open channel to anyone in reach, with where you are and the
   time, never a name, every 5 minutes until stopped, and shows what comes back there as from an unknown radio; the

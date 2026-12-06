@@ -12,7 +12,7 @@ import { test } from 'node:test';
 
 import { randomBytes, toBase64Url } from '../lib/crypto';
 import { compareVersions, readFirmware } from '../lib/firmware-list';
-import { LiveShares, type LiveWays } from '../lib/live-place';
+import { groupLiveKey, groupMemberKey, liveGroupOf, LiveShares, type LiveWays } from '../lib/live-place';
 import { readOffers } from '../lib/map-list';
 import { channelWithoutPlace, fromRadio, loraWith, noChannel, outingChannel, positionBytes, quieted, readFromRadio, readPosition } from '../lib/meshtastic';
 import { ALIVE_EVERY, checkedOuting, ENDING_WARN, MOVE_EVERY, MAIL_QUIET, NEAR_NODE, OUTING_AFTER, Outings, PUBLIC_SOS_EVERY, OUTING_LORA_EVERY, READY_ASK, READY_SAID, SOS_NOWHERE, type OutingSignal, type OutingWays } from '../lib/outing';
@@ -782,4 +782,40 @@ test('over LoRa a place goes when one moved, at most every 2 minutes (4 with the
   assert.equal(at(north(1200), moved), before + 1);
   assert.equal(at(north(1200), moved + (ALIVE_EVERY * 0.8) / 60_000 - 0.01), before + 1);
   assert.equal(at(north(1200), moved + (ALIVE_EVERY * 0.8) / 60_000 + 0.01), before + 2, '"I am here" up to a fifth early');
+});
+
+test('a share with a group goes to the group, never over LoRa; the group map shows only members who share there', async () => {
+  const group = 'ab'.repeat(16);
+  const told: { to: string; live: unknown }[] = [];
+  let small = 0;
+  const shares = new LiveShares();
+  shares.setWays({
+    tell: async (to, extra) => void told.push({ to, live: extra.more?.live }),
+    small: async () => (small++, true),
+    loraUp: () => true,
+    slowFor: () => true,
+    wantSmall: async () => undefined,
+  });
+  assert.deepEqual(liveGroupOf(groupLiveKey(group)), { group, member: '' });
+  assert.deepEqual(liveGroupOf(groupMemberKey(group, 'cd'.repeat(32))), { group, member: 'cd'.repeat(32) });
+  assert.equal(liveGroupOf('cd'.repeat(32)), null);
+  const now = Date.now();
+  await shares.start(groupLiveKey(group), 15, now);
+  await shares.moved({ lat: 40, lon: 22, at: now }, now);
+  assert.equal(told.length, 1);
+  assert.equal(told[0].to, groupLiveKey(group));
+  assert.equal(small, 0, 'never over LoRa');
+  const member = 'cd'.repeat(32);
+  shares.heard(groupMemberKey(group, member), { lat: 40.01, lon: 22, at: now, until: 0 }, 'server', now);
+  shares.heard(groupMemberKey('ef'.repeat(16), member), { lat: 41, lon: 22, at: now, until: 0 }, 'server', now);
+  shares.heard(member, { lat: 42, lon: 22, at: now, until: 0 }, 'server', now);
+  assert.deepEqual(shares.groupEveryone(group, now).map(([identity, place]) => `${identity === member}:${place.lat}`), ['true:40.01']);
+  shares.heard(groupMemberKey(group, member), { stop: true }, 'server', now);
+  assert.deepEqual(shares.groupEveryone(group, now), []);
+  shares.heard(groupMemberKey(group, member), { lat: 40.02, lon: 22, at: now + 1, until: 0 }, 'server', now);
+  shares.forgetGroup(group);
+  assert.deepEqual(shares.groupEveryone(group, now), []);
+  assert.equal(shares.theirPlace(member, now)?.lat, 42, 'the contact\'s own share stays');
+  await shares.stop(groupLiveKey(group));
+  assert.deepEqual(told.at(-1), { to: groupLiveKey(group), live: { stop: true } });
 });

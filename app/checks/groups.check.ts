@@ -922,3 +922,26 @@ test('members learn the name each goes by in the group, kept, and shown with the
   await carol.groups.members(id);
   assert.equal(carol.groups.saidName(alice.identity), 'Alice B');
 });
+
+test('a live place goes to every member of the group, quiet, and leaves no message behind', { skip: !existsSync(built) }, async () => {
+  const net = network();
+  const alice = net.phone('alice');
+  const bob = net.phone('bob');
+  const carol = net.phone('carol');
+  const id = await alice.groups.create('g', [bob.identity, carol.identity], alice.transport);
+  await net.settle();
+  const heard: Record<string, string[]> = { bob: [], carol: [], alice: [] };
+  for (const p of [alice, bob, carol]) p.groups.onLive((group, from, live) => heard[p.name].push(`${group === id}:${from.slice(0, 4)}:${'stop' in live ? 'stop' : `${live.lat},${live.lon}`}`));
+  await bob.groups.live(id, { lat: 40.08, lon: 22.35, at: Date.now(), until: 0 }, bob.transport);
+  await net.settle();
+  await bob.groups.live(id, { stop: true }, bob.transport);
+  await net.settle();
+  const b = bob.identity.slice(0, 4);
+  assert.deepEqual(heard.alice, [`true:${b}:40.08,22.35`, `true:${b}:stop`]);
+  assert.deepEqual(heard.carol, [`true:${b}:40.08,22.35`, `true:${b}:stop`]);
+  assert.deepEqual(heard.bob, []);
+  assert.deepEqual(texts(carol, id), []);
+  await carol.groups.send(id, 'after', carol.transport);
+  await net.settle();
+  assert.deepEqual(texts(bob, id), ['after']);
+});

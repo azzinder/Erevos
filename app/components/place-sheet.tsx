@@ -20,12 +20,14 @@ import { Button, Chip, Row, Sheet, Text, TextButton } from './ui';
 /** How long a live share goes, offered: minutes, 0 until stopped. */
 const LIVE_FOR = [15, 60, 8 * 60, 0];
 
-export function PlaceSheet({ visible, onClose, onSend, onLive, said }: {
+export function PlaceSheet({ visible, onClose, onSend, onLive, liveSaid, said }: {
   visible: boolean;
   onClose: () => void;
   onSend: (place: Place) => void;
   /** Shares where the phone is live instead, for `minutes` (0: until stopped); only in a contact's chat. */
   onLive?: (place: Place, minutes: number) => void;
+  /** What sharing live does, said under it, when not as in a contact's chat. */
+  liveSaid?: string;
   /** Who gets the place, said under it. */
   said: string;
 }) {
@@ -76,7 +78,7 @@ export function PlaceSheet({ visible, onClose, onSend, onLive, said }: {
             <>
               <Text variant="bodyStrong">{t('Or share it live')}</Text>
               <Text variant="caption" tone="muted">
-                {t('Where you go is sent each minute, end-to-end encrypted, and over LoRa when there is no internet. A notice shows while it goes, with Stop.')}
+                {liveSaid ?? t('Where you go is sent each minute, end-to-end encrypted, and over LoRa when there is no internet. A notice shows while it goes, with Stop.')}
               </Text>
               <Row wrap>
                 {LIVE_FOR.map((minutes) => (

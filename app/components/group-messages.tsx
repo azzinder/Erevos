@@ -20,6 +20,7 @@ import { memberName, type GroupInfo } from '../lib/groups';
 import { useOpenHiddenPlace } from '../lib/hidden-contacts';
 import { plural, t } from '../lib/i18n';
 import { firstLink, fitPreview, previewWay } from '../lib/link-preview';
+import { groupLiveKey, hiddenLive, live } from '../lib/live-place';
 import { CAN_PREVIEW, makePreview } from '../lib/make-preview';
 import { mentionsIn } from '../lib/mentions';
 import { messageLine } from '../lib/message-line';
@@ -96,7 +97,7 @@ type Target = { key: string; name: string; go: () => Promise<void> };
  * message; `at`, the tag of one to go to once it shows; `draft`, what the message bar holds, which
  * takes the words of one of ours to edit.
  */
-export function useGroupMessages({ id, info, messages, name, onNote, scroll, at, draft }: {
+export function useGroupMessages({ id, info, messages, name, onNote, scroll, at, draft, canLive = false }: {
   id: string;
   info: GroupInfo | null;
   messages: GroupMessage[];
@@ -105,6 +106,8 @@ export function useGroupMessages({ id, info, messages, name, onNote, scroll, at,
   scroll: RefObject<ScrollViewInstance | null>;
   at?: string;
   draft?: DraftBox;
+  /** Whether where this phone is can be shared live with the group (not a public group's). */
+  canLive?: boolean;
 }) {
   const colors = useColors();
   const where = useGroupsWhere();
@@ -783,6 +786,16 @@ export function useGroupMessages({ id, info, messages, name, onNote, scroll, at,
             setPlacing(false);
             sendParts(placeWords(place), { place });
           }}
+          onLive={
+            canLive
+              ? (place: Place, minutes: number) => {
+                  setPlacing(false);
+                  const shares = where.at.hidden ? hiddenLive : live;
+                  void shares.start(groupLiveKey(id), minutes).then(() => shares.moved({ ...place, at: Date.now() }));
+                }
+              : undefined
+          }
+          liveSaid={t('Where you go is sent to every member of the group each minute, end-to-end encrypted with its key, never over LoRa. It shows on the group map, with only those who share theirs. A notice shows while it goes, with Stop.')}
           said={t('Everyone in {name} gets this place once, end-to-end encrypted. Erevos does not follow where you go after.', { name: info?.name ?? '' })}
         />
       </>

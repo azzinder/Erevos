@@ -8,12 +8,13 @@ import { whereLine } from '../components/live-card';
 import { OfflineMap, type MapPoint } from '../components/offline-map';
 import { Button, Card, Page, Row, Text } from '../components/ui';
 import { locale, t } from '../lib/i18n';
-import { hiddenLive, live } from '../lib/live-place';
+import { hiddenLive, live, liveGroupOf } from '../lib/live-place';
+import { groupMemberSaid, spaceGroupsNow } from '../lib/space-groups';
 import { spaceChatsNow } from '../lib/space-chats';
 import { useColors } from '../theme/context';
 
-// Who sees where I am (Settings → Privacy and security; lib/live-place.ts): every contact this
-// phone shares its place with, until when, each with Stop, and Stop all; and where those who share
+// Who sees where I am (Settings → Privacy and security; lib/live-place.ts): every contact and group
+// this phone shares its place with, until when, each with Stop, and Stop all; and where those who share
 // theirs are, on the map kept on the phone. The hidden chats' shares show only in their chats.
 
 const until = (at: number) => new Date(at).toLocaleString(locale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' });
@@ -30,7 +31,14 @@ export default function LiveScreen() {
     };
   }, []);
   const contacts = spaceChatsNow()?.e2e.contacts() ?? [];
-  const nameOf = (identity: string) => contacts.find((c) => c.identity === identity)?.name || identity.slice(0, 8);
+  const contactName = (identity: string) => contacts.find((c) => c.identity === identity)?.name || groupMemberSaid(identity) || identity.slice(0, 8);
+  // A share with a group (the group map) says the group's name; a member's place there, theirs and the group's.
+  const nameOf = (key: string) => {
+    const of = liveGroupOf(key);
+    if (!of) return contactName(key);
+    const group = spaceGroupsNow()?.list().find((g) => g.id === of.group)?.name || t('a group');
+    return of.member ? `${contactName(of.member)} · ${group}` : group;
+  };
   const mine = live.sharing();
   const theirs = live.everyone(now);
   const here = live.herePlace();

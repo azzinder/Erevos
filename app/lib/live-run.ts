@@ -9,7 +9,7 @@ import { device } from '../modules/erevos-device';
 import { decryptText, encryptText } from './crypto';
 import { ask } from './alert';
 import { t } from './i18n';
-import { hiddenLive, live, NET_EVERY, type Mine } from './live-place';
+import { groupLiveKey, groupMemberKey, hiddenLive, live, liveGroupOf, NET_EVERY, type Mine } from './live-place';
 import { nearby } from './nearby';
 import { holdNearbyLinks } from './nearby-links';
 import { OUTING_CHANNEL, outingChannelOf, outings, type Outing } from './outing';
@@ -19,6 +19,8 @@ import { secureDelete, secureGet, secureSet } from './secure';
 import type { Small } from './small-packet';
 import { SmallWay } from './small-way';
 import { spaceChatsNow } from './space-chats';
+import { spaceGroupTransport, spaceGroups, spaceGroupsNow } from './space-groups';
+import { canGroup } from './core';
 
 // Live location and the small packets of the space open (lib/live-place.ts, lib/small-way.ts), from
 // when it opens until it closes (app/_layout.tsx): what this phone shares, kept encrypted with the
@@ -87,15 +89,42 @@ export function startLiveRun(): () => void {
     })
     .catch(() => undefined);
   nearby.cameSmall = cameByLora;
+  // A share with a group goes inside the group's messages (lib/groups.ts live), never over LoRa.
   live.setWays({
-    tell: (identity, extra) => tellContact(identity, extra),
-    small: (identity, small) => smallWay.toContact(identity, small),
+    tell: async (identity, extra) => {
+      const of = liveGroupOf(identity);
+      if (!of) return tellContact(identity, extra);
+      const said = extra.more?.live;
+      if (said && canGroup()) await (await spaceGroups()).live(of.group, said, spaceGroupTransport);
+    },
+    small: async (identity, small) => (liveGroupOf(identity) ? false : smallWay.toContact(identity, small)),
     loraUp: () => !!lora.link(),
-    slowFor: (identity) => nearby.alsoSlow(identity),
+    slowFor: (identity) => !liveGroupOf(identity) && nearby.alsoSlow(identity),
     wantSmall: async (identity) => {
-      await spaceChatsNow()?.e2e.wantSmall(identity);
+      if (!liveGroupOf(identity)) await spaceChatsNow()?.e2e.wantSmall(identity);
     },
   });
+  // The group map: each member's place, as they share it in the group; anything from a group says
+  // its members read their queues; a group gone takes this phone's share with it, and their places.
+  const groupStops: (() => void)[] = [];
+  if (canGroup()) {
+    void spaceGroups()
+      .then((groups) => {
+        if (stopped) return;
+        groupStops.push(
+          groups.onLive((group, from, said) => {
+            live.answered(groupLiveKey(group));
+            live.heard(groupMemberKey(group, from), said, 'server');
+          }),
+          groups.onMessage((group) => live.answered(groupLiveKey(group))),
+          groups.onGone((group) => {
+            void live.stop(groupLiveKey(group), true);
+            live.forgetGroup(group);
+          }),
+        );
+      })
+      .catch(() => undefined);
+  }
   live.keep = (mine) => {
     if (stopped) return;
     if (Object.keys(mine).length === 0) void secureDelete(keyOf(space)).catch(() => undefined);
@@ -258,7 +287,8 @@ export function startLiveRun(): () => void {
     for (const identity of live.dueToAsk()) {
       if (asked.has(identity)) continue;
       asked.add(identity);
-      const name = spaceChatsNow()?.e2e.contacts().find((c) => c.identity === identity)?.name || identity.slice(0, 8);
+      const of = liveGroupOf(identity);
+      const name = of ? spaceGroupsNow()?.list().find((g) => g.id === of.group)?.name || t('a group') : spaceChatsNow()?.e2e.contacts().find((c) => c.identity === identity)?.name || identity.slice(0, 8);
       ask(t('Still sharing your location?'), t('{name} has seen where you are for a day now. Go on sharing?', { name }), [
         {
           text: t('Stop sharing'),
@@ -281,6 +311,7 @@ export function startLiveRun(): () => void {
   const asking = setInterval(askDue, 10 * 60_000);
   return () => {
     stopped = true;
+    groupStops.forEach((stop) => stop());
     stopChanges();
     stopHidden();
     stopOutingsFollow();

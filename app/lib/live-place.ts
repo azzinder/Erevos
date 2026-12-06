@@ -15,6 +15,20 @@ import type { Small } from './small-packet';
 // "You are sharing your location" (modules/erevos-device LivePlace.kt). A share with no end asks
 // again each day whether it should go on. The panic button stops every share, quietly.
 
+// A group's live places (the group map): this phone's share with a group is kept by `g:` and the
+// group's id, and each member's place by that and their identity. They go inside the group's own
+// messages, encrypted with its key (lib/groups.ts live), never over LoRa, and show only who shares.
+
+/** The key of a share with a group, or of a member's place in it. */
+export const groupLiveKey = (group: string): string => `g:${group}`;
+export const groupMemberKey = (group: string, identity: string): string => `g:${group}:${identity}`;
+
+/** The group a key is of, and the member's identity when it is a member's place; null for a contact. */
+export function liveGroupOf(key: string): { group: string; member: string } | null {
+  const m = /^g:([0-9a-f]+)(?::([0-9a-f]+))?$/.exec(key);
+  return m ? { group: m[1], member: m[2] ?? '' } : null;
+}
+
 /** How a place came: through the server (or Nostr), from a phone nearby, or over LoRa. */
 export type LiveWay = 'server' | 'nearby' | 'lora';
 
@@ -202,7 +216,8 @@ export class LiveShares {
           sent.netFailed = true;
         }
       }
-      if (ways.loraUp() && now - sent.lora >= LORA_EVERY && (sent.netFailed || ways.slowFor(identity))) {
+      // A group's never goes over LoRa: the air is kept for outings and contacts.
+      if (!liveGroupOf(identity) && ways.loraUp() && now - sent.lora >= LORA_EVERY && (sent.netFailed || ways.slowFor(identity))) {
         const battery = ways.battery?.();
         const small: Small = { kind: 'place', at: here.at, lat: here.lat, lon: here.lon, ...(here.alt !== undefined ? { alt: here.alt } : {}), ...(here.acc !== undefined ? { acc: here.acc } : {}), ...(battery !== undefined ? { battery } : {}) };
         if (await ways.small(identity, small).catch(() => false)) sent.lora = now;
@@ -244,6 +259,23 @@ export class LiveShares {
   /** The places a contact went through lately, oldest first. */
   trail(identity: string): Theirs[] {
     return this.theirs.get(identity) ?? [];
+  }
+
+  /** The members of a group whose place is known now, by identity. */
+  groupEveryone(group: string, now = Date.now()): [string, Theirs][] {
+    return this.everyone(now).flatMap(([key, place]) => {
+      const of = liveGroupOf(key);
+      return of && of.group === group && of.member ? [[of.member, place] as [string, Theirs]] : [];
+    });
+  }
+
+  /** Forgets the places of a group's members: the group is gone here. */
+  forgetGroup(group: string): void {
+    let any = false;
+    for (const key of [...this.theirs.keys()]) {
+      if (liveGroupOf(key)?.group === group && this.theirs.delete(key)) any = true;
+    }
+    if (any) this.changed();
   }
 
   /** Everyone whose place is known now, by contact. */

@@ -11,7 +11,7 @@ import { CAN_KEEP_PRIVATE, keepPrivate, loadScreenPrivacy } from '../lib/screen-
 import { notYoursToSee } from '../lib/see-once';
 import { CAN_DIRECT, canLora, HAS_LINKS, HAS_RADIO, lora, SAMSUNG } from '../lib/radio';
 import { loraSent, loraSentState } from '../lib/lora-sent';
-import { hiddenLive, live } from '../lib/live-place';
+import { groupLiveKey, groupMemberKey, hiddenLive, live, liveGroupOf } from '../lib/live-place';
 import { outings } from '../lib/outing';
 import { CAN_GIVE } from '../lib/give-app';
 import { pastedLink } from '../lib/open-link';
@@ -1071,7 +1071,20 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         if (!active) return;
         const read = () => setPlaceGroupList(groups.list());
         read();
-        stop = groups.onChange(read);
+        // Their group maps (lib/live-place.ts): each member's place as they share it in the group.
+        const stops = [
+          groups.onChange(read),
+          groups.onLive((group, from, said) => {
+            hiddenLive.answered(groupLiveKey(group));
+            hiddenLive.heard(groupMemberKey(group, from), said, 'server');
+          }),
+          groups.onMessage((group) => hiddenLive.answered(groupLiveKey(group))),
+          groups.onGone((group) => {
+            void hiddenLive.stop(groupLiveKey(group), true);
+            hiddenLive.forgetGroup(group);
+          }),
+        ];
+        stop = () => stops.forEach((s) => s());
       },
       () => undefined,
     );
@@ -3690,7 +3703,13 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
 
   // Seals a message for a contact and hands it to their phone (handOver). Returns the message's
   // tag, how long it lasts, and how it went. `waits`: should it fail, it is tried again as it is.
-  liveSend.current = (identity, extra) => sendToContact(relayTarget(), identity, '', extra);
+  liveSend.current = async (identity, extra) => {
+    // A share with one of these hidden chats' groups goes inside the group's messages.
+    const of = liveGroupOf(identity);
+    if (!of) return sendToContact(relayTarget(), identity, '', extra);
+    const said = extra.more?.live;
+    if (said && placeGroups && canGroup()) await (await placeGroups.groups()).live(of.group, said, placeGroups.transport);
+  };
   async function sendToContact(target: Relay | null, identity: string, text: string, extra: Extra = {}, waits = false): Promise<{ tag: string; timer: number; way: Delivery }> {
     if (!e2e) throw new Error(notOpen());
     // A hidden place that rings says its ring queue (lock/hidden-ring.ts); '' tells contacts it no

@@ -32,6 +32,7 @@ import { offerRef, readOffer, type FileFrom, type FileOffer } from './attachment
 import * as core from './core';
 import { fromBase64, fromHex, randomBytes, toBase64, toHex, utf8Decode, utf8Encode } from './crypto';
 import { fromBase64Url, toBase64Url } from './e2e';
+import { checkedLive, type Live } from './chat-parts';
 import { decodeGroupCall, type GroupCallSignal } from './group-call-signal';
 import type { GroupContacts } from './group-contacts';
 import { groupPartsOf, markedOf, MAX_SEEN_TAGS, seenOf, withMarked, withSeen, type Marked, type Seen } from './group-parts';
@@ -213,6 +214,7 @@ type Said =
   | ({ t: 'text'; text: string; tag: string } & GroupParts)
   | { t: 'name'; name: string }
   | { t: 'call'; call: GroupCallSignal }
+  | { t: 'live'; live: Live }
   | ({ t: 'file'; file: FileOffer; tag: string; ms?: number } & GroupParts)
   | { t: 'renew'; kp: string }
   | DescSaid
@@ -251,6 +253,10 @@ function decodeSaid(bytes: Uint8Array): Said | null {
     if (v.t === 'call') {
       const call = decodeGroupCall(v.call);
       if (call) return { t: 'call', call };
+    }
+    if (v.t === 'live') {
+      const live = checkedLive(v.live);
+      if (live) return { t: 'live', live };
     }
     if (v.t === 'file') {
       const file = readOffer(v.file);
@@ -344,6 +350,7 @@ export class Groups {
   private queue: Promise<unknown> = Promise.resolve();
   private readonly listeners = new Set<() => void>();
   private readonly callListeners = new Set<(group: string, from: string, signal: GroupCallSignal) => void>();
+  private readonly liveListeners = new Set<(group: string, from: string, live: Live) => void>();
   private readonly messageListeners = new Set<(group: string, named?: boolean) => void>();
   private readonly goneListeners = new Set<(group: string) => void>();
   private link: GroupLink | null = null;
@@ -366,6 +373,14 @@ export class Groups {
     this.listeners.add(listener);
     return () => {
       this.listeners.delete(listener);
+    };
+  }
+
+  /** Calls `listener` with each member's live place in a group, or that they stopped sharing it, and who in which group. */
+  onLive(listener: (group: string, from: string, live: Live) => void): () => void {
+    this.liveListeners.add(listener);
+    return () => {
+      this.liveListeners.delete(listener);
     };
   }
 
@@ -993,6 +1008,28 @@ export class Groups {
       await this.save(this.withGroup({ ...group, messages }));
       this.changed();
       return true;
+    });
+  }
+
+  /**
+   * Says where this phone is to every member of a group, live (lib/live-place.ts), or that it stopped:
+   * quiet, and never kept to send again later, as a place is stale by then. Not from a linked device
+   * that does not hold the groups, nor in a group this phone is not in.
+   */
+  live(id: string, live: Live, transport: GroupTransport): Promise<void> {
+    return this.run(async () => {
+      if (this.through() || this.find(id)?.status !== 'in') throw new Error(t('You are not in this group any more.'));
+      const sealed = await core.group.seal(this.kept(), fromHex(id), encodeSaid({ t: 'live', live }));
+      await this.save({ ...this.data, state: toBase64(sealed.state) });
+      let went = 0;
+      for (const member of await this.membersIn(id)) {
+        if (member.me || !member.about) continue;
+        await transport.post(member.about, await this.sealFor(member.about, sealed.message), 'quiet').then(
+          () => (went += 1),
+          () => undefined,
+        );
+      }
+      if (went === 0 && (await this.membersIn(id)).some((m) => !m.me && m.about)) throw new Error('no member took it');
     });
   }
 
@@ -1711,6 +1748,10 @@ export class Groups {
         // there in a public group, lib/public-groups.ts aboutAs), as `call` sends it (above).
         if ('to' in signal && signal.to !== ((await this.membersIn(id)).find((m) => m.me)?.about?.id ?? (await this.me()).id)) return;
         this.callListeners.forEach((listener) => listener(id, from, signal));
+        return;
+      }
+      if (said.t === 'live') {
+        this.liveListeners.forEach((listener) => listener(id, from, said.live));
         return;
       }
       if (said.t === 'contact') {

@@ -616,6 +616,11 @@ Android.
   più in alto o più in basso, da quanto, per quale via è arrivato, e quanta batteria ha la sua radio. **Mostra sulla
   mappa** lo mostra su una mappa tenuta sul telefono (vedi [Mappe senza internet](#maps)); senza mappa di lì, solo i
   luoghi, col nord in alto.
+- **In un gruppo:** in un tuo gruppo, non pubblico, **+** → **Posizione** → **Oppure condividila dal vivo** condivide
+  dove vai con ogni membro, ogni minuto, dentro i messaggi del gruppo, cifrato end-to-end con la sua chiave, mai via
+  LoRa. La scheda **Mappa del gruppo** in alto mostra ogni membro che vi condivide la propria, quanto lontano, in che
+  direzione e da quanto, e tutti sulla mappa; nessuno appare se non ha scelto di condividere. Uscire dal gruppo la
+  ferma.
 - **Chi vede dove sono:** in **Impostazioni** → **Privacy e sicurezza**, dice con chi condividi e fino a quando, e ha
   **Ferma tutto**. Il pulsante di panico ferma ogni condivisione, in silenzio.
 - **Le chat nascoste** condividono anche dal vivo, solo tramite le loro chat finché sono aperte, mai via LoRa; ogni

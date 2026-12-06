@@ -616,6 +616,10 @@ pequeño propio. En Android.
   más alto o más bajo, hace cuánto, por qué camino llegó, y cuánta batería tiene su radio. **Mostrar en el mapa** lo
   muestra en un mapa guardado en el teléfono (consulta [Mapas sin internet](#maps)); sin mapa de allí, solo los
   lugares, con el norte arriba.
+- **En un grupo:** en un grupo tuyo, no público, **+** → **Ubicación** → **O compártela en vivo** comparte adónde vas
+  con cada miembro, cada minuto, dentro de los mensajes del grupo, cifrado de extremo a extremo con su clave, nunca por
+  LoRa. La tarjeta **Mapa del grupo** arriba muestra a cada miembro que comparte allí la suya, a qué distancia, hacia
+  dónde y hace cuánto, y a todos en el mapa; nadie aparece sin haber elegido compartir. Salir del grupo lo detiene.
 - **Quién ve dónde estoy:** en **Ajustes** → **Privacidad y seguridad** dice con quién compartes y hasta cuándo, y
   tiene **Detener todo**. El botón de pánico detiene cada envío, en silencio.
 - **Los chats ocultos** también comparten en vivo, solo por sus propios chats mientras están abiertos, nunca por LoRa;

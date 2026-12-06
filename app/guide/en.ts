@@ -576,6 +576,10 @@ over LoRa lately, it goes over LoRa too, every five minutes, in a small packet o
 - **In the chat:** a card under the pinned messages says where the other is: how far and which way, how much higher or
   lower, how long ago, which way it came, and how full their radio's battery is. **Show on the map** shows it on a map
   kept on the phone (see [Maps without internet](#maps)); with none for there, the places alone, north up.
+- **In a group:** in a group of yours, not a public one, **+** → **Location** → **Or share it live** shares where you go
+  with every member, each minute, inside the group's messages, end-to-end encrypted with its key, never over LoRa. The
+  **Group map** card at the top shows each member who shares theirs there, how far and which way and how long ago, and
+  all on the map; no one shows who did not choose to share. Leaving the group stops it.
 - **Who sees where I am:** under **Settings** → **Privacy and security**, it says with whom you share and until when,
   and has **Stop all**. The panic button stops every share, quietly.
 - **Hidden chats** share live too, only through their own chats while they are open, never over LoRa; each share

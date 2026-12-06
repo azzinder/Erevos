@@ -13,6 +13,7 @@ import { ChatPinGate } from './chat-pin-gate';
 import { DayMark } from './chat-thread-lines';
 import { DraftComposer, IconButton, useDraft } from './composer';
 import { useGlassBlur } from './glass';
+import { GroupLiveCard } from './group-live-card';
 import { useGroupMedia } from './group-media';
 import { useGroupMessages } from './group-messages';
 import { useGroupsWhere } from './groups-at';
@@ -33,6 +34,7 @@ import { currentCall } from '../lib/call';
 import { sameDay } from '../lib/day-mark';
 import { shownLine } from '../lib/call-lines';
 import { callPermissions } from '../lib/call-permissions';
+import { hiddenLive, live } from '../lib/live-place';
 import { callsOff, callsOffNote } from '../lib/modes';
 import { currentGroupCall } from '../lib/group-call';
 import { groupCallGoingOn, joinGroupCall, onGroupCallChange, startGroupCall } from '../lib/group-calls';
@@ -155,7 +157,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   const gated = !hidden && !!info?.locked && !unlocked;
   const shown = gated ? NONE : messages;
   // Replies, reactions, pins, stickers, places, polls and the rest: the menu, sheets, and bubble parts.
-  const parts = useGroupMessages({ id, info, messages: shown, name, onNote: setNote, scroll, at, draft });
+  const parts = useGroupMessages({ id, info, messages: shown, name, onNote: setNote, scroll, at, draft, canLive: !pub.isPublic });
   spot.current = () => (left.current ? (parts.yOf(left.current) ?? null) : undefined);
   // The @word being typed (lib/mentions.ts), and the members, but this phone, to name with it.
   const [typedName, setTypedName] = useState<string | null>(null);
@@ -526,6 +528,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
           ) : null}
         </View>
       ) : null}
+      {pub.isPublic || !info ? null : <GroupLiveCard shares={hidden ? hiddenLive : live} group={id} groupName={info.name} name={name} />}
       {parts.pinned}
       {parts.search}
       <View style={{ flex: 1 }}>

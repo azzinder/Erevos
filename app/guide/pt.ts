@@ -615,6 +615,11 @@ pacote pequeno próprio. No Android.
   quanto mais alto ou mais baixo, há quanto tempo, por qual caminho veio, e quanta bateria tem o rádio dele. **Mostrar
   no mapa** mostra num mapa guardado no celular (veja [Mapas sem internet](#maps)); sem mapa de lá, só os lugares, com
   o norte para cima.
+- **Em um grupo:** em um grupo seu, não público, **+** → **Localização** → **Ou compartilhe ao vivo** compartilha para
+  onde você vai com cada membro, a cada minuto, dentro das mensagens do grupo, com criptografia de ponta a ponta com a
+  chave dele, nunca por LoRa. O cartão **Mapa do grupo** no topo mostra cada membro que compartilha a sua ali, a que
+  distância, para que lado e há quanto tempo, e todos no mapa; ninguém aparece sem ter escolhido compartilhar. Sair do
+  grupo para isso.
 - **Quem vê onde estou:** em **Configurações** → **Privacidade e segurança**, diz com quem você compartilha e até
   quando, e tem **Parar tudo**. O botão de pânico para cada compartilhamento, em silêncio.
 - **As conversas ocultas** também compartilham ao vivo, só pelas próprias conversas enquanto estão abertas, nunca por
