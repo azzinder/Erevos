@@ -56,7 +56,7 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 | | |
 |---|---|
 | **Talk** | Messages, voice and video calls and groups, end-to-end encrypted (PQXDH with ML-KEM-768, the double ratchet, MLS for groups), with no phone number, email or user name. You add people with a QR code, a link, a code or two phones side by side. Choose how visible you are: **SPEED**, **ANONYMOUS** (only the server sees your address) or **INVISIBLE** (everything through Tor). Through a server, through Nostr, or with no internet: Bluetooth, Wi-Fi, LoRa (by Bluetooth or a USB-C cable), encrypted SMS. Export any chat as a text file. |
-| **Keep** | The Collection: photos, videos, music and files up to 4 GB, each encrypted with its own key, with players, radio and TV. Erevos's own camera puts what it takes straight into it, never into the phone's gallery. **Cards** keep loyalty cards with their barcodes, both sides of an ID card, boarding passes and tickets (.pkpass). Contacts only Erevos sees, a second password for a hidden space, a PIN for each chat, a panic button. |
+| **Keep** | The Collection: photos, videos, music and files up to 16 GB, each encrypted with its own key, with players, radio and TV. Erevos's own camera puts what it takes straight into it, never into the phone's gallery. **Cards** keep loyalty cards with their barcodes, both sides of an ID card, boarding passes and tickets (.pkpass). Contacts only Erevos sees, a second password for a hidden space, a PIN for each chat, a panic button. |
 | **Control** | One encrypted backup of everything, to a folder or your own server over WebDAV (Nextcloud) or SSH (SFTP), checked after each one, with a restore test. LPHL's server with nothing to type, a server of your own (the program comes with Erevos), or none at all. Your own Immich server inside the Collection, with its albums, folders and locked photos. Voice messages in words, speak to write and translation, all on the phone. |
 | **Your whole phone** | On Android Erevos can be your phone, SMS and contacts app too. Plain calls and SMS are marked not encrypted. |
 | **No ads, no trackers** | Free software, built on others' open-source work that is credited in the app. Nobody pays, nothing is collected. |
@@ -108,6 +108,253 @@ The second number of the version says which one it is.
 
 Moving from one to another is done in **Settings → General → Updates**, and a backup for the move takes everything along
 ([docs/editions.md](docs/editions.md)).
+
+## What each edition has
+
+The three apps share one core. Lite has only the chats and calls; Erevos adds the Phone, SMS, the Collection and its camera; Erevos+ adds the other networks. Open a group to see it line by line.
+
+Of 150 features: Erevos Lite 104, Erevos 134, Erevos+ 148.
+
+<details><summary><b>Getting started and contacts</b></summary>
+
+| Feature | Lite | Erevos | Erevos+ |
+|---|:-:|:-:|:-:|
+| No phone number, email or account | ✓ | ✓ | ✓ |
+| A first start with Back and Next <sub>Nothing is used before the end</sub> | ✓ | ✓ | ✓ |
+| LPHL's server by itself, with nothing to type <sub>Open places</sub> | ✓ | ✓ | ✓ |
+| Add people with a QR code, a link or an 8-digit code <sub>Or two phones side by side</sub> | ✓ | ✓ | ✓ |
+| Invite with one QR code or link <sub>A place on the server and a contact at once</sub> | ✓ | ✓ | ✓ |
+| Invite someone without Erevos by SMS <sub>Lite has no SMS</sub> |  | ✓ | ✓ |
+| A link for a web page that does not expire | ✓ | ✓ | ✓ |
+| Requests from strangers: you see only their words | ✓ | ✓ | ✓ |
+| «Careful»: a scam warning <sub>Checked on the phone only</sub> | ✓ | ✓ | ✓ |
+| Safety number and «Checked in person» | ✓ | ✓ | ✓ |
+| Introduce two contacts to each other | ✓ | ✓ | ✓ |
+| The name others see, per space | ✓ | ✓ | ✓ |
+
+</details>
+
+<details><summary><b>Chats</b></summary>
+
+| Feature | Lite | Erevos | Erevos+ |
+|---|:-:|:-:|:-:|
+| Text, photos, videos, files and voice messages, end-to-end encrypted | ✓ | ✓ | ✓ |
+| ✓ sent, ✓✓ arrived, ✓✓✓ read | ✓ | ✓ | ✓ |
+| «Typing…», «online», and offline to whoever you choose | ✓ | ✓ | ✓ |
+| Last seen <sub>Off at first</sub> | ✓ | ✓ | ✓ |
+| Reactions, replies and threads | ✓ | ✓ | ✓ |
+| Edit for up to a day, delete from both phones | ✓ | ✓ | ✓ |
+| Forward, select many, star, pin | ✓ | ✓ | ✓ |
+| Bold, italics, code and hidden words | ✓ | ✓ | ✓ |
+| Disappearing messages | ✓ | ✓ | ✓ |
+| Send later and send silently <sub>The server sends it even with the phone off</sub> | ✓ | ✓ | ✓ |
+| A safety message if you do not open Erevos for a while <sub>6 hours to a week</sub> | ✓ | ✓ | ✓ |
+| Polls | ✓ | ✓ | ✓ |
+| 576 stickers, and your own from photos | ✓ | ✓ | ✓ |
+| Hidden photo, view-once photo and camera | ✓ | ✓ | ✓ |
+| Voice changer for voice messages | ✓ | ✓ | ✓ |
+| Voice messages in words, speak to write, translation, all on the phone <sub>No internet needed</sub> | ✓ | ✓ | ✓ |
+| Location once and contact card | ✓ | ✓ | ✓ |
+| Payment request from Fasouli, with «Paid» <sub>In Lite it shows as words only</sub> |  | ✓ | ✓ |
+| Link previews, off unless you open them | ✓ | ✓ | ✓ |
+| Photos without place, time and phone, in three qualities | ✓ | ✓ | ✓ |
+| Block screenshots per chat | ✓ | ✓ | ✓ |
+| Notifications of its own for each chat <sub>Mute, sound, ringtone</sub> | ✓ | ✓ | ✓ |
+| Chat with myself, with folders and reminders | ✓ | ✓ | ✓ |
+| Media, links and files by month, with a calendar | ✓ | ✓ | ✓ |
+| Export a chat as a text file <sub>Hidden and imported ones too</sub> | ✓ | ✓ | ✓ |
+| Delete messages from the list, without opening the chat <sub>Groups too</sub> | ✓ | ✓ | ✓ |
+| Which way each message went <sub>Server, Nostr, nearby, LoRa or SMS</sub> | ✓ | ✓ | ✓ |
+| Share from other apps into Erevos | ✓ | ✓ | ✓ |
+| Import chats from WhatsApp, Telegram, Viber | ✓ | ✓ | ✓ |
+| Stuck chats start again by themselves | ✓ | ✓ | ✓ |
+
+</details>
+
+<details><summary><b>Groups</b></summary>
+
+| Feature | Lite | Erevos | Erevos+ |
+|---|:-:|:-:|:-:|
+| Private groups encrypted with MLS, with @mentions and a description <sub>Inside a hidden place too</sub> | ✓ | ✓ | ✓ |
+| Public groups up to 100 members, with admins <sub>A different «face» in each public group</sub> | ✓ | ✓ | ✓ |
+| One-off groups that end at a set time | ✓ | ✓ | ✓ |
+| A shared map with members' places, in ordinary groups <sub>Not in public groups, never over LoRa</sub> | ✓ | ✓ | ✓ |
+
+</details>
+
+<details><summary><b>Calls</b></summary>
+
+| Feature | Lite | Erevos | Erevos+ |
+|---|:-:|:-:|:-:|
+| Voice and video calls, encrypted | ✓ | ✓ | ✓ |
+| Group calls: voice up to 8, video up to 4 | ✓ | ✓ | ✓ |
+| Walkie-talkie inside the chat <sub>Bluetooth too</sub> | ✓ | ✓ | ✓ |
+| Answer with voice or video, add video, speaker or Bluetooth | ✓ | ✓ | ✓ |
+| Calls with no server in between <sub>Direct, signalled through Nostr</sub> | ✓ | ✓ | ✓ |
+| SPEED calls through the call server | ✓ | ✓ | ✓ |
+| Calls with no internet on the same Wi-Fi or hotspot | ✓ | ✓ | ✓ |
+| Rings in the background, and after the phone starts <sub>Android</sub> | ✓ | ✓ | ✓ |
+| Matrix (Element Call) and XMPP calls |  |  | ✓ |
+| Telegram, Signal and Session calls <sub>Android only</sub> |  |  | ✓ |
+
+</details>
+
+<details><summary><b>Ways: with or without internet</b></summary>
+
+| Feature | Lite | Erevos | Erevos+ |
+|---|:-:|:-:|:-:|
+| Through a server that reads nothing | ✓ | ✓ | ✓ |
+| Through Nostr, as a backup way or with no server at all | ✓ | ✓ | ✓ |
+| Nearby: Bluetooth, Wi-Fi Aware, Wi-Fi Direct, same Wi-Fi | ✓ | ✓ | ✓ |
+| Other Erevos phones carry the message, encrypted | ✓ | ✓ | ✓ |
+| A nearby phone with internet fetches your messages <sub>It asks first</sub> | ✓ | ✓ | ✓ |
+| Encrypted SMS when nothing else gets through |  | ✓ | ✓ |
+| A Ways screen that says in a word whether messages go <sub>On home too</sub> | ✓ | ✓ | ✓ |
+| Your own server, and up to three home servers | ✓ | ✓ | ✓ |
+| «Delete me from everywhere» | ✓ | ✓ | ✓ |
+| Give Erevos to a nearby phone with no internet | ✓ | ✓ | ✓ |
+
+</details>
+
+<details><summary><b>Privacy: How visible are you?</b></summary>
+
+| Feature | Lite | Erevos | Erevos+ |
+|---|:-:|:-:|:-:|
+| SPEED, ANONYMOUS or INVISIBLE for each space <sub>INVISIBLE: everything through Tor, no calls</sub> | ✓ | ✓ | ✓ |
+| Clear marks for who sees your address | ✓ | ✓ | ✓ |
+| Tor inside the app, with bridges that test themselves <sub>Android</sub> | ✓ | ✓ | ✓ |
+| «My network is watched» and «Check my connection» | ✓ | ✓ | ✓ |
+| One chat through Tor only | ✓ | ✓ | ✓ |
+| A warning before your address shows | ✓ | ✓ | ✓ |
+| INVISIBLE for Telegram, Signal, Messenger, Session, Matrix, XMPP too |  |  | ✓ |
+
+</details>
+
+<details><summary><b>Lock, spaces and hidden chats</b></summary>
+
+| Feature | Lite | Erevos | Erevos+ |
+|---|:-:|:-:|:-:|
+| Password, and fingerprint or face at once | ✓ | ✓ | ✓ |
+| A second password that opens a second, separate space | ✓ | ✓ | ✓ |
+| Hidden chats: 4 hidden places, opened with a PIN in search | ✓ | ✓ | ✓ |
+| Lock a chat or group with a PIN | ✓ | ✓ | ✓ |
+| Locked, yet receiving | ✓ | ✓ | ✓ |
+| Panic button, panic password, panic apps such as Ripple | ✓ | ✓ | ✓ |
+| A calculator in place of the icon | ✓ | ✓ | ✓ |
+| A wait that grows after 5 wrong passwords | ✓ | ✓ | ✓ |
+| With Erevos locked: SMS only or Contacts only |  | ✓ | ✓ |
+| The camera opens before the password |  | ✓ | ✓ |
+| Why Android closed Erevos <sub>Nothing leaves the phone</sub> | ✓ | ✓ | ✓ |
+| Leftovers and «What takes room», in words <sub>Asks first about every PIN</sub> | ✓ | ✓ | ✓ |
+
+</details>
+
+<details><summary><b>Collection, camera and Immich</b></summary>
+
+| Feature | Lite | Erevos | Erevos+ |
+|---|:-:|:-:|:-:|
+| Photos, videos, music, documents up to 16 GB, each with its own key |  | ✓ | ✓ |
+| Music player with playlists, subtitles, PDF, plays with the screen off |  | ✓ | ✓ |
+| Radio and TV, through Tor too <sub>Radio Browser, iptv-org</sub> |  | ✓ | ✓ |
+| Cards: loyalty cards with barcodes, both sides of an ID card, boarding passes and tickets (.pkpass) |  | ✓ | ✓ |
+| Erevos's own camera: Night, Portrait, HDR, 4K, zoom 0.5× to 5× <sub>Straight into the Collection, never the gallery</sub> |  | ✓ | ✓ |
+| Import from the gallery, delete the original, says what became of it |  | ✓ | ✓ |
+| Rotate and crop a photo |  | ✓ | ✓ |
+| Sync with WebDAV or Nextcloud and with linked devices |  | ✓ | ✓ |
+| The camera also sends to the gallery or to Immich, if you want |  | ✓ | ✓ |
+| Your Immich in the Collection: everything, albums, folders |  | ✓ | ✓ |
+| Immich's locked photos: sign in once, then only the PIN <sub>Android</sub> |  | ✓ | ✓ |
+| Imported photos and videos go to Immich too |  | ✓ | ✓ |
+
+</details>
+
+<details><summary><b>Phone, SMS and contacts</b></summary>
+
+| Feature | Lite | Erevos | Erevos+ |
+|---|:-:|:-:|:-:|
+| Phone app: keypad, history, two SIMs, decline with a message <sub>Android</sub> |  | ✓ | ✓ |
+| Speed dial, also with Erevos locked |  | ✓ | ✓ |
+| Block numbers and spam calls |  | ✓ | ✓ |
+| SMS app with MMS, filter, send later, one-time codes |  | ✓ | ✓ |
+| Your number for your Erevos contacts, only with your yes <sub>Encrypted</sub> |  | ✓ | ✓ |
+| The phone's SMS on linked devices too |  | ✓ | ✓ |
+| Contacts app: .vcf, QR, merge, birthdays |  | ✓ | ✓ |
+| Contacts only Erevos sees <sub>From a .vcf file</sub> | ✓ | ✓ | ✓ |
+
+</details>
+
+<details><summary><b>Backups and a new phone</b></summary>
+
+| Feature | Lite | Erevos | Erevos+ |
+|---|:-:|:-:|:-:|
+| Encrypted backups, by hand or automatic, to a folder | ✓ | ✓ | ✓ |
+| To your own server over WebDAV (Nextcloud) | ✓ | ✓ | ✓ |
+| To your own server over SSH (SFTP) <sub>On the phone</sub> | ✓ | ✓ | ✓ |
+| Automatic to Google Drive <sub>Not in the F-Droid build</sub> | ✓ | ✓ | ✓ |
+| Pieces of the password with friends (e.g. 2 of 3) | ✓ | ✓ | ✓ |
+| Says what it holds, restore test, progress in notifications | ✓ | ✓ | ✓ |
+| Move to a new phone with everything, hidden chats too | ✓ | ✓ | ✓ |
+| The phone's SMS and calls in the backups |  | ✓ | ✓ |
+| Signal, Session, Telegram, Messenger in the backups |  |  | ✓ |
+| Move from one edition to another with all your data <sub>Settings → Updates</sub> | ✓ | ✓ | ✓ |
+
+</details>
+
+<details><summary><b>LoRa and outings</b></summary>
+
+| Feature | Lite | Erevos | Erevos+ |
+|---|:-:|:-:|:-:|
+| LoRa radio (Meshtastic) over Bluetooth | ✓ | ✓ | ✓ |
+| A radio on a USB-C cable, with its settings inside Erevos <sub>Region, hops, power, transmitting</sub> | ✓ | ✓ | ✓ |
+| Region from the time zone, «Most allowed» power set right | ✓ | ✓ | ✓ |
+| What became of each LoRa message, and ✓✓ over LoRa | ✓ | ✓ | ✓ |
+| Replies go over LoRa too <sub>A waiting message leaves as soon as the radio is ready</sub> | ✓ | ✓ | ✓ |
+| Live location: 15 minutes, 1 hour, 8 hours or until you stop it <sub>In hidden chats too, never over LoRa there</sub> | ✓ | ✓ | ✓ |
+| Outings with a leader, members' map, SOS, «Call 112», «Ready?» <sub>For those without a radio too</sub> | ✓ | ✓ | ✓ |
+| A base phone that bridges LoRa and the internet | ✓ | ✓ | ✓ |
+| SOS to everyone, a mailbox at the base, «heard you X minutes ago» | ✓ | ✓ | ✓ |
+| Smart location pace: when you move, and every 6 minutes when still | ✓ | ✓ | ✓ |
+| The radio on an outing: GPS only then, a repeater up high | ✓ | ✓ | ✓ |
+
+</details>
+
+<details><summary><b>Other networks</b></summary>
+
+| Feature | Lite | Erevos | Erevos+ |
+|---|:-:|:-:|:-:|
+| Modules you turn on and off <sub>Lite has only one</sub> |  | ✓ | ✓ |
+| Matrix: groups, encryption, calls, threads, polls |  |  | ✓ |
+| XMPP: groups, OMEMO, calls, new account |  |  | ✓ |
+| Nostr: chats with other apps and the Public feed |  |  | ✓ |
+| Telegram: your account, folders, calls |  |  | ✓ |
+| Signal: a new account or linked to the phone's Signal, calls |  |  | ✓ |
+| Session: account with 13 words, groups, calls |  |  | ✓ |
+| Messenger |  |  | ✓ |
+| Facebook inside the app <sub>Android only</sub> |  |  | ✓ |
+| Export chats from the other networks too |  |  | ✓ |
+| One card when a network does not connect |  |  | ✓ |
+| The day above messages in Matrix, XMPP, Nostr |  |  | ✓ |
+| Ticks and days in Signal, Messenger, Session |  |  | ✓ |
+
+</details>
+
+<details><summary><b>Platforms and look</b></summary>
+
+| Feature | Lite | Erevos | Erevos+ |
+|---|:-:|:-:|:-:|
+| Android | ✓ | ✓ | ✓ |
+| Linux and Windows <sub>Erevos+: no Telegram, Signal, Session calls</sub> |  | ✓ | ✓ |
+| macOS |  | ✓ |  |
+| Sailfish OS |  | ✓ |  |
+| iPhone and any browser (web app) |  | ✓ | ✓ |
+| Linked devices, up to 4 <sub>For Lite, the computer runs Erevos</sub> | ✓ | ✓ | ✓ |
+| Updates inside the app, signed only | ✓ | ✓ | ✓ |
+| 8 languages, and the guide in all of them | ✓ | ✓ | ✓ |
+| Three looks, 12 palettes, glass, Material You, a look of its own for each space | ✓ | ✓ | ✓ |
+| Widget and unread count on the icon | ✓ | ✓ | ✓ |
+| Starts as soon as the phone does, with battery options | ✓ | ✓ | ✓ |
+
+</details>
 
 ## Honest limits
 
