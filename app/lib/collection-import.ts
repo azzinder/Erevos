@@ -14,6 +14,7 @@ import { plural, t } from './i18n';
 import { NoCameraError, preparePhoto } from './pick-photo';
 import { photoSize } from './photo';
 import { pickLinks, pickSource } from './pick-file';
+import { importedToImmich } from './collection-immich';
 import { whilePicking } from './picking';
 import { isSharedPhoto, readShared, type SharedFile } from './share-in';
 import { cameraView, collectionNative } from '../modules/erevos-collection';
@@ -171,6 +172,7 @@ export async function importFromFiles(
     } finally {
       picked.close();
     }
+    await importedToImmich(place, [added]).catch(() => undefined);
     if (deleteOriginal && picked.uri) await deleteOriginals([added], [picked.uri], told);
     return added;
   }
@@ -194,9 +196,12 @@ export async function importFromFiles(
   } catch (error) {
     // What came in before stays; the owner hears how many, then why the rest did not.
     if (added.length === 0) throw error;
+    await importedToImmich(place, added).catch(() => undefined);
     told?.(t('{done} of {count} files are in the Collection. {error}', { done: String(added.length), count: String(count), error: error instanceof Error ? error.message : String(error) }));
     return added[added.length - 1];
   }
+  // Their copies for Immich wait in its list first, so deleting the originals loses none.
+  await importedToImmich(place, added).catch(() => undefined);
   if (deleteOriginal) await deleteOriginals(added, uris, told);
   if (picked.tooLarge > 0) told?.(plural(picked.tooLarge, '{n} file was left out: larger than the Collection holds.', '{n} files were left out: larger than the Collection holds.'));
   else if (count > 1 && !deleteOriginal) told?.(plural(count, '{n} file is in the Collection.', '{n} files are in the Collection.'));

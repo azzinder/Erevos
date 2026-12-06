@@ -606,7 +606,7 @@ function ImmichCard({
   const [immich, setImmich] = useState<CollectionImmich | null | undefined>(undefined);
   const [status, setStatus] = useState<ImmichStatus | null>(() => immichStatus(place));
   // Why the form is open: a switch turned on with no server yet, or to change the server.
-  const [form, setForm] = useState<'send' | 'show' | 'change' | null>(null);
+  const [form, setForm] = useState<'send' | 'show' | 'imports' | 'change' | null>(null);
   const [address, setAddress] = useState('');
   const [key, setKey] = useState('');
   const [busy, setBusy] = useState(false);
@@ -637,18 +637,18 @@ function ImmichCard({
     };
   }, [place]);
 
-  function openForm(why: 'send' | 'show' | 'change') {
+  function openForm(why: 'send' | 'show' | 'imports' | 'change') {
     setNote('');
     setAddress(immich?.url ?? '');
     setKey(immich?.key ?? '');
     setForm(why);
   }
 
-  async function turn(which: 'send' | 'show') {
+  async function turn(which: 'send' | 'show' | 'imports') {
     if (immich === undefined || busy) return;
     tap();
     if (!immich) return openForm(which);
-    const next = { url: immich.url, key: immich.key, send: immich.send, show: immich.show, [which]: !immich[which] };
+    const next = { url: immich.url, key: immich.key, send: immich.send, show: immich.show, imports: immich.imports === true, [which]: !immich[which] };
     setImmich({ ...immich, [which]: next[which] });
     try {
       await setCollectionImmich(place, next);
@@ -677,7 +677,7 @@ function ImmichCard({
     setBusy(true);
     setNote('');
     try {
-      setImmich(await connectImmich(place, address, key, form === 'send' || form === 'show' ? form : null));
+      setImmich(await connectImmich(place, address, key, form === 'send' || form === 'show' || form === 'imports' ? form : null));
       setForm(null);
       setKey('');
     } catch (error) {
@@ -718,10 +718,17 @@ function ImmichCard({
           onPress={() => void turn('send')}
         />
       ) : null}
-      {CAN_TAKE_PHOTO && immich?.send ? (
+      <Switch
+        title={t('Photos and videos brought in go to Immich too')}
+        text={t('Each photo and video brought into the Collection, from the gallery or the phone’s files, goes to the Immich server too, as it is, while this space or hidden place is open.')}
+        on={immich?.imports === true}
+        disabled={immich === undefined || busy}
+        onPress={() => void turn('imports')}
+      />
+      {(CAN_TAKE_PHOTO && immich?.send) || immich?.imports ? (
         <Switch
           title={t('Over mobile data too')}
-          text={t('Off, the camera’s photos and videos wait for Wi-Fi to go to Immich, as a video can use up much of a data plan; another phone’s hotspot counts as mobile data. Send now sends them at once.')}
+          text={t('Off, the photos and videos wait for Wi-Fi to go to Immich, as a video can use up much of a data plan; another phone’s hotspot counts as mobile data. Send now sends them at once.')}
           on={metered}
           disabled={!torReady || busy}
           onPress={() => {
@@ -737,7 +744,7 @@ function ImmichCard({
         disabled={immich === undefined || busy}
         onPress={() => void turn('show')}
       />
-      {hidden && immich?.send ? (
+      {hidden && (immich?.send || immich?.imports) ? (
         <Text variant="caption" color={colors.warning}>
           {t('In a hidden place, copies outside Erevos can show that it is there.')}
         </Text>
@@ -747,10 +754,10 @@ function ImmichCard({
         <>
           <Text variant="caption" tone="muted">
             {immich.url.replace(/^https:\/\//, '').replace(/\/$/, '')}
-            {immich.send ? ` · ${immichText(count, status)}` : ''}
+            {immich.send || immich.imports ? ` · ${immichText(count, status)}` : ''}
           </Text>
           <Row wrap>
-            {immich.send && count > 0 ? <Button title={t('Send now')} kind="secondary" compact onPress={() => scheduleImmichSend(place, 0, true)} disabled={status?.running === true || busy} /> : null}
+            {(immich.send || immich.imports) && count > 0 ? <Button title={t('Send now')} kind="secondary" compact onPress={() => scheduleImmichSend(place, 0, true)} disabled={status?.running === true || busy} /> : null}
             <Button title={t('Change the server')} kind="secondary" compact onPress={() => openForm('change')} disabled={busy} />
             <Button title={t('Remove the server')} kind="secondary" compact onPress={() => void remove()} disabled={busy} />
           </Row>

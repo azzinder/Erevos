@@ -12,8 +12,9 @@ import { scheduleImmichSend } from './collection-immich';
 // where the place's Collection settings say, each off until turned on: to the phone's gallery
 // (Collection.cameraGallery, lib/collection-gallery.ts) and to the owner's Immich server
 // (CollectionImmich `send`, lib/collection-immich.ts). Either way the Collection keeps it
-// encrypted as before. Nothing else of the Collection goes: not a file brought in from the phone,
-// nor one that came from a linked device.
+// encrypted as before. Of what is brought in from the gallery or the phone's files, only photos and
+// videos go, to Immich only, with their own switch (CollectionImmich `imports`, lib/collection-immich.ts
+// importedToImmich); nothing that came from a linked device goes.
 // Each waits in its place's list until it went (Collection.galleryWaiting, CollectionImmich
 // `waiting`), so none is lost when Erevos is closed, or stopped, while one is written or sent:
 // what still waits goes again once the space or hidden place opens. A copy for the gallery that

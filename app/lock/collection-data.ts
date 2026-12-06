@@ -79,7 +79,8 @@ export type CollectionServer = { on: boolean; url: string; user: string; passwor
  * first (`waiting`, MAX_IMMICH_WAITING): this device's own, as is the server itself, which no
  * linked device is sent.
  */
-export type CollectionImmich = { url: string; key: string; send: boolean; show: boolean; waiting?: string[] };
+/** An Immich server: `send` what the camera takes there, `imports` the photos and videos brought in too (#116), `show` its tab. */
+export type CollectionImmich = { url: string; key: string; send: boolean; show: boolean; imports?: boolean; waiting?: string[] };
 
 /** What was deleted, and when. */
 export type Gone = { id: string; at: number };
@@ -221,7 +222,7 @@ function immichOf(value: unknown): CollectionImmich | null {
   if (!v || typeof v.url !== 'string' || !/^https:\/\/[^\s/@?#]+\/(?:[^\s?#]*\/)?$/.test(v.url) || v.url.length > 2048) return null;
   if (typeof v.key !== 'string' || !IMMICH_KEY.test(v.key)) return null;
   const ids = Array.isArray(v.waiting) ? [...new Set(v.waiting.filter((id): id is string => typeof id === 'string' && ID.test(id)))].slice(-MAX_IMMICH_WAITING) : [];
-  return { url: v.url, key: v.key, send: v.send === true, show: v.show === true, ...(ids.length > 0 ? { waiting: ids } : {}) };
+  return { url: v.url, key: v.key, send: v.send === true, show: v.show === true, ...(v.imports === true ? { imports: true } : {}), ...(ids.length > 0 ? { waiting: ids } : {}) };
 }
 
 // The Collection with the chunks of `out`, files it no longer has, to be deleted on its server too,
@@ -921,7 +922,7 @@ export function setCollectionImmich(place: CollectionPlace, immich: Omit<Collect
   return change(place, async (c) => {
     const { immich: was, ...rest } = c;
     if (!immich) return { next: was ? rest : null, result: undefined };
-    const waiting = was && was.url === immich.url && immich.send ? (was.waiting ?? []) : [];
+    const waiting = was && was.url === immich.url && (immich.send || immich.imports) ? (was.waiting ?? []) : [];
     const next = immichOf({ ...immich, waiting });
     if (!next) throw new Error('Not an Immich server');
     return { next: { ...rest, immich: next }, result: undefined };
@@ -929,17 +930,17 @@ export function setCollectionImmich(place: CollectionPlace, immich: Omit<Collect
 }
 
 /**
- * Adds files the camera took (by id) to those that wait to go to the place's Immich server, when it
- * has one they go to; or, with `done`, takes those that went, or are gone here, off. No change to
- * tell of: which of them went is this device's own.
+ * Adds files the camera took (by id), or photos and videos brought in (`from` 'import'), to those
+ * that wait to go to the place's Immich server, when it has one they go to; or, with `done`, takes
+ * those that went, or are gone here, off. No change to tell of: which of them went is this device's own.
  */
-export function immichWaiting(place: CollectionPlace, ids: string[], done = false): Promise<void> {
+export function immichWaiting(place: CollectionPlace, ids: string[], done = false, from: 'camera' | 'import' = 'camera'): Promise<void> {
   if (ids.length === 0) return Promise.resolve();
   return change(
     place,
     async (c) => {
       const at = c.immich;
-      if (!at || (!done && !at.send)) return { next: null, result: undefined };
+      if (!at || (!done && !(from === 'camera' ? at.send : at.imports))) return { next: null, result: undefined };
       const was = at.waiting ?? [];
       const out = new Set(ids);
       const waiting = done ? was.filter((id) => !out.has(id)) : [...was.filter((id) => !out.has(id)), ...ids.filter((id) => ID.test(id))].slice(-MAX_IMMICH_WAITING);

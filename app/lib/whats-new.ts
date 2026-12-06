@@ -35,6 +35,7 @@ export const NEXT: Changes = {
     mark("**Maps without internet**: maps made from OpenStreetMap, with contour lines, kept on the phone, fetched through Tor if you like, show where your contacts are with no internet at all. See [Maps without internet](#maps)."),
     mark("**Maps kept encrypted**: maps on the phone are kept encrypted with a key of their own, and the panic button deletes them. Where a contact is and you have no map, one tap offers the smallest that covers the place, with its size. An outing's maps come by themselves on Wi-Fi once you are in; on mobile data, a button with the size. See [Maps without internet](#maps)."),
     mark("**Immich's locked photos with the PIN only**: sign in to Immich once, by email and password or in the browser; the sign-in is kept for the space, encrypted, and from then on only the PIN is asked. **Sign out of Immich** ends it. See [Collection](#collection)."),
+    mark("**Imported photos and videos to Immich too**: in the Collection's settings, **Photos and videos brought in go to Immich too** sends each photo and video brought in from the gallery or the phone's files to your Immich server, as the camera's go. See [Collection](#collection)."),
     mark("**The radio on an outing**: its GPS is on only during an outing, a radio with no GPS keeps where the phone told it, so the others can ask it, and a spare radio becomes **A repeater up high**. See [Over a LoRa radio](#lora)."),
   ],
   underTheHood: [

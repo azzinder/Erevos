@@ -94,13 +94,13 @@ export async function testImmich(url: string, key: string, tor: boolean): Promis
  * takes the key, through Tor as the place's own switch says; how it is used stays, and `on`, the
  * switch that asked for a server, turns on. Throws why not, in words.
  */
-export async function connectImmich(place: CollectionPlace, address: string, key: string, on: 'send' | 'show' | null): Promise<CollectionImmich> {
+export async function connectImmich(place: CollectionPlace, address: string, key: string, on: 'send' | 'show' | 'imports' | null): Promise<CollectionImmich> {
   const url = checkedImmichAddress(address);
   const k = checkedImmichKey(key);
   const c = await loadCollection(place);
   await testImmich(url, k, c.immichTor === true);
   const was = (await loadCollection(place)).immich;
-  await setCollectionImmich(place, { url, key: k, send: on === 'send' || was?.send === true, show: on === 'show' || was?.show === true });
+  await setCollectionImmich(place, { url, key: k, send: on === 'send' || was?.send === true, show: on === 'show' || was?.show === true, imports: on === 'imports' || was?.imports === true });
   const now = (await loadCollection(place)).immich;
   if (!now) throw new Error(t('That is not a server address. It starts with https://'));
   return now;
@@ -274,6 +274,18 @@ type Slot = { place: CollectionPlace; timer: ReturnType<typeof setTimeout> | nul
 const slots = new Map<string, Slot>();
 
 /**
+ * Photos and videos just brought into the place's Collection, from the gallery or the phone's
+ * files: they wait to go to its Immich server too when it says so (`imports`, #116), as the
+ * camera's do. Nothing else brought in goes.
+ */
+export async function importedToImmich(place: CollectionPlace, items: CollectionItem[]): Promise<void> {
+  const ids = items.filter((i) => i.file.mime.startsWith('image/') || i.file.mime.startsWith('video/')).map((i) => i.id);
+  if (ids.length === 0 || !(await loadCollection(place)).immich?.imports) return;
+  await immichWaiting(place, ids, false, 'import');
+  scheduleImmichSend(place);
+}
+
+/**
  * Sends what waits for the place's Immich server `after` ms from now, while the place is open; one
  * running now goes on once it ends. `now`: the owner asked for it (Send now), so it goes over any
  * network, metered too.
@@ -345,7 +357,7 @@ async function sendWaiting(slot: Slot, now: boolean): Promise<boolean> {
     if (slot.stopped || !placeIsOpen(place)) return false;
     const c = await loadCollection(place);
     const at = c.immich;
-    const waiting = at?.send ? (at.waiting ?? []) : [];
+    const waiting = at?.send || at?.imports ? (at.waiting ?? []) : [];
     const id = waiting.find((w) => !skip.has(w));
     if (!at || id === undefined) {
       if (at) tell(place, { running: false, sent, left: waiting.length, error: passed || dropped, at: Date.now() });

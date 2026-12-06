@@ -243,6 +243,24 @@ t("only the camera's files wait to go, while sending is on, and the newest at mo
   assert.deepEqual((await loadCollection(p)).immich?.waiting, many.slice(-MAX_IMMICH_WAITING));
 });
 
+t('photos and videos brought in wait to go to Immich only with their own switch on, and the camera\'s only with its own', async () => {
+  const p = place();
+  const [a, b] = newIds(2);
+  await setCollectionImmich(p, { ...SERVER, send: false });
+  await immichWaiting(p, [a], false, 'import');
+  assert.equal((await loadCollection(p)).immich?.waiting, undefined);
+  await setCollectionImmich(p, { ...SERVER, send: false, imports: true });
+  assert.equal((await loadCollection(p)).immich?.imports, true);
+  await immichWaiting(p, [b]);
+  assert.equal((await loadCollection(p)).immich?.waiting, undefined, 'the camera\'s switch is off');
+  await immichWaiting(p, [a], false, 'import');
+  assert.deepEqual((await loadCollection(p)).immich?.waiting, [a]);
+  // Both off: what waits is forgotten.
+  await setCollectionImmich(p, { ...SERVER, send: false, imports: false });
+  assert.equal((await loadCollection(p)).immich?.waiting, undefined);
+  assert.equal((await loadCollection(p)).immich?.imports, undefined);
+});
+
 t("the camera's copies for the gallery wait until written, only while those copies are on, and the newest at most", async () => {
   const p = place();
   const [a, b, c] = newIds(3);
@@ -276,7 +294,7 @@ test('what the camera took waits for Wi-Fi to go to Immich, unless the owner let
   assert.match(call, /Function\("networkMetered"\) \{\s*val connectivity = context\?\.applicationContext\?\.getSystemService\(ConnectivityManager::class\.java\) \?: return@Function true\s*connectivity\.isActiveNetworkMetered\s*\}/);
 });
 
-test('only what Erevos\'s camera takes is copied out, as its settings say, and no linked device is sent the server', () => {
+test('what Erevos\'s camera takes is copied out, and to Immich the photos and videos brought in too, as the settings say; no linked device is sent the server', () => {
   const copies = read('lib/camera-copies.ts');
   assert.match(copies, /if \(c\.immich\?\.send\) \{\s*await immichWaiting\(place, items\.map\(\(i\) => i\.id\)\);\s*scheduleImmichSend\(place\);\s*\}/);
   assert.match(copies, /if \(!c\.cameraGallery \|\| !CAN_SAVE_TO_GALLERY\) return true;\s*await galleryWaiting\(place, items\.map\(\(i\) => i\.id\)\);\s*await galleryCopies\(place\);/);
@@ -286,7 +304,15 @@ test('only what Erevos\'s camera takes is copied out, as its settings say, and n
   assert.match(copies, /watchCollections\(\(place, event\) => \{\s*if \(event === 'opened'\) void galleryCopies\(place\)/);
   assert.equal(read('app/_layout.tsx').match(/immichOpened\(\);\s*galleryOpened\(\);/g)?.length, 2);
   assert.match(copies, /onDropsTaken\(\(place, _came, items\) => \{\s*void cameraCopies\(place, items\)/);
-  // Who copies out: the camera, and what it took with Erevos locked (above); nothing brought in.
+  // Who copies out: the camera, and what it took with Erevos locked (above); and, to Immich only,
+  // the photos and videos brought in from the gallery or the phone's files (#116), with their own switch.
+  const sending = read('lib/collection-immich.ts');
+  assert.match(sending, /if \(ids\.length === 0 \|\| !\(await loadCollection\(place\)\)\.immich\?\.imports\) return;\s*await immichWaiting\(place, ids, false, 'import'\);/);
+  assert.match(sending, /i\.file\.mime\.startsWith\('image\/'\) \|\| i\.file\.mime\.startsWith\('video\/'\)/);
+  const importing = read('lib/collection-import.ts');
+  assert.equal(importing.match(/await importedToImmich\(place, /g)?.length, 3);
+  assert.ok(importing.indexOf('await importedToImmich(place, added).catch(() => undefined);\n  if (deleteOriginal)') > 0, 'waiting before the originals are deleted');
+  assert.match(read('lock/collection-data.ts'), /if \(!at \|\| \(!done && !\(from === 'camera' \? at\.send : at\.imports\)\)\)/);
   const callers = (pattern: RegExp) => {
     const found: string[] = [];
     const walk = (dir: string) => {
@@ -302,6 +328,7 @@ test('only what Erevos\'s camera takes is copied out, as its settings say, and n
   assert.deepEqual(callers(/\bcameraCopies\(/), ['components/erevos-camera.tsx', 'lib/camera-copies.ts']);
   assert.deepEqual(callers(/\bcopyToGallery\(/), ['lib/camera-copies.ts', 'lib/collection-gallery.ts']);
   assert.deepEqual(callers(/\bimmichWaiting\(/), ['lib/camera-copies.ts', 'lib/collection-immich.ts', 'lock/collection-data.ts']);
+  assert.deepEqual(callers(/\bimportedToImmich\(/), ['lib/collection-immich.ts', 'lib/collection-import.ts']);
   assert.deepEqual(callers(/\bgalleryWaiting\(/), ['lib/camera-copies.ts', 'lock/collection-data.ts']);
   // A linked device gets the Collection's files and its WebDAV server, never the Immich server nor these choices.
   assert.doesNotMatch(read('lib/sync/collection.ts'), /immich|cameraGallery|galleryWaiting/i);
