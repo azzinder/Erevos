@@ -58,11 +58,16 @@ export async function cameByLora(identity: string, tags: string[]): Promise<bool
   return all;
 }
 
-// One notice for each kind, outing and member, made new when said again: 0 to 63 (LivePlace.kt).
+// One notice for each kind, outing and member, made new when said again: 0 to 255 (LivePlace.kt),
+// each new one the next free, so two never share one until 256 were said.
+const alarmIds = new Map<string, number>();
 function alarmIdOf(what: string): number {
-  let h = 0;
-  for (const c of what) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return h % 64;
+  const was = alarmIds.get(what);
+  if (was !== undefined) return was;
+  const id = alarmIds.size % 256;
+  if (alarmIds.size >= 256) alarmIds.clear();
+  alarmIds.set(what, id);
+  return id;
 }
 
 const keyOf = (space: number) => `erevos.live.${space}`;

@@ -31,7 +31,7 @@ export const NEXT: Changes = {
     mark("**Live location**: in a chat, **+** → **Location** → **Or share it live**, for a while or until you stop it: where you go is sent each minute, end-to-end encrypted, and over LoRa when there is no internet. Hidden chats share live too. **Settings** → **Privacy and security** → **Who sees where I am** has **Stop all**. See [Where you are, live](#live)."),
     mark("**Outings**: out where there is no internet, each sees where the others are, over LoRa radios and the phones nearby, encrypted end to end with the outing's own key, with SOS, short texts, **Ready?**, and a word when someone is lost or far. A phone left where there is internet, with a radio, can be the base. See [Outings](#outing)."),
     mark("**Maps without internet**: maps made from OpenStreetMap, with contour lines, kept on the phone, fetched through Tor if you like, show where your contacts are with no internet at all. See [Maps without internet](#maps)."),
-    mark("**The radio on an outing**: its GPS is on only during an outing, a radio with no GPS keeps where the phone told it, so the others can ask it, a spare radio becomes **A repeater up high**, and a Heltec T114 gets new firmware from the LoRa screen, its package checked first. See [Over a LoRa radio](#lora)."),
+    mark("**The radio on an outing**: its GPS is on only during an outing, a radio with no GPS keeps where the phone told it, so the others can ask it, and a spare radio becomes **A repeater up high**. See [Over a LoRa radio](#lora)."),
   ],
   underTheHood: [
     mark('**A message waiting for a LoRa radio goes once it is ready**: when the radio restarts as Erevos gives it its settings, what waits goes as soon as it is linked again, with no need to restart Erevos.'),

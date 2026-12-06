@@ -197,6 +197,8 @@ export class Outings {
   private readonly answeredAt = new Map<string, number>();
   // When this phone began to watch each outing: a member never heard since is lost too, in time.
   private readonly watching = new Map<string, number>();
+  // More time said over LoRa again, a few rounds, as one packet may be lost: how many more, and when last.
+  private readonly untilAgain = new Map<string, { left: number; last: number }>();
   private readonly netFirst = new Map<string, number>();
   private readonly netLast = new Map<string, number>();
   // Each member's own radio, as they said it, by outing and number; and when this phone said its own.
@@ -257,6 +259,7 @@ export class Outings {
     this.overLora.clear();
     this.answeredAt.clear();
     this.watching.clear();
+    this.untilAgain.clear();
     this.netFirst.clear();
     this.netLast.clear();
     this.overNet.clear();
@@ -358,6 +361,7 @@ export class Outings {
     this.said.delete(`ending:${id}`);
     // Over LoRa too, where those out there hear it: a text the others' phones read, not show.
     this.out(next, { kind: 'text', at: Date.now(), text: `[until:${Math.floor(next.until / 60_000)}]` }, 'place', true, false);
+    this.untilAgain.set(id, { left: 2, last: Date.now() });
     await this.sendRoster(next);
   }
 
@@ -481,26 +485,26 @@ export class Outings {
         const leader = outing.roster.find((m) => m.i === outing.leader && outing.leader !== '');
         if (leader && leader.m === opened.from) {
           const at = Number(until[1]) * 60_000;
-          if (at > outing.until) {
+          if (at > outing.until && at <= now + UNTIL_MOST) {
             this.all.set(outing.id, { ...outing, until: at });
             this.said.delete(`ending:${outing.id}`);
             this.kept();
           }
         }
-        this.carryOn(outing, bytes, node, way, opened.from, now);
+        this.carryOn(outing, bytes, node, way, opened.from, now, small);
         this.changed();
         return;
       }
       const radio = RADIO.exec(small.text);
       if (radio) {
         this.radios.set(`${outing.id}:${opened.from}`, parseInt(radio[1], 16));
-        this.carryOn(outing, bytes, node, way, opened.from, now);
+        this.carryOn(outing, bytes, node, way, opened.from, now, small);
         return;
       }
       if (small.text === SOS_NOWHERE) {
         const last = this.heard.get(outing.id)?.get(opened.from);
         this.sosCame(outing, opened.from, opened.count, last ? { lat: last.place.lat, lon: last.place.lon } : null, small.at);
-        this.carryOn(outing, bytes, node, way, opened.from, now);
+        this.carryOn(outing, bytes, node, way, opened.from, now, small);
         this.changed();
         return;
       }
@@ -551,7 +555,11 @@ export class Outings {
         if (ways.sendSealed(bytes, 'place')) this.carried.set(key, now);
         return;
       }
-      ways.sendSealed(bytes, kind === 'text' ? 'chat' : kind === 'sos' || kind === 'seen' ? 'sos' : 'place');
+      // A text that says something to the phones: an SOS with no place at an SOS's level; more
+      // time and a member's radio at a place's, not paced with the member's places.
+      const said = small?.kind === 'text' ? small.text : '';
+      const level = said === SOS_NOWHERE || kind === 'sos' || kind === 'seen' ? 'sos' : UNTIL.test(said) || RADIO.test(said) ? 'place' : kind === 'text' ? 'chat' : 'place';
+      ways.sendSealed(bytes, level);
       return;
     }
     const s = toBase64Url(bytes);
@@ -611,15 +619,30 @@ export class Outings {
       }
       this.sosAgain(outing, now);
     }
-    // A cry for help not seen goes on after the end.
-    for (const outing of this.open(now)) if (outing.until <= now) this.sosAgain(outing, now);
+    // A cry for help not seen goes on after the end; more time is said again.
+    for (const outing of this.open(now)) {
+      if (outing.until <= now) this.sosAgain(outing, now);
+      this.sayUntilAgain(outing, now);
+    }
     this.watch(now);
   }
 
   /** Each quarter of a minute or so, with no new place: a cry for help goes on, and the end comes near. */
   tick(now = Date.now()): void {
-    for (const outing of this.open(now)) this.sosAgain(outing, now);
+    for (const outing of this.open(now)) {
+      this.sosAgain(outing, now);
+      this.sayUntilAgain(outing, now);
+    }
     this.watch(now);
+  }
+
+  // The leader's more time, over LoRa again each round, a few times.
+  private sayUntilAgain(outing: Outing, now: number) {
+    const again = this.untilAgain.get(outing.id);
+    if (!again || outing.leader !== '' || now - again.last < OUTING_LORA_EVERY) return;
+    this.out(outing, { kind: 'text', at: now, text: `[until:${Math.floor(outing.until / 60_000)}]` }, 'place', true, false);
+    if (again.left <= 1) this.untilAgain.delete(outing.id);
+    else this.untilAgain.set(outing.id, { left: again.left - 1, last: now });
   }
 
   // Says this phone's own radio to the others, sealed, when it changes and now and then.

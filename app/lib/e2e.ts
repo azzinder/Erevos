@@ -318,13 +318,15 @@ type Message = {
   zp?: boolean;
   /** The key of the small packets between the two (Contact.sk), said until they say they have it. */
   sk?: string;
-  /** The short name of the key of small packets the sender has (lib/small-packet.ts keyName). */
+  /** The short name of the key of small packets the sender has (lib/small-packet.ts keyName); '' when it has none. */
   skh?: string;
 };
 
 /** What a message says of the key of small packets (Contact.sk): its name always, the key itself until they said they have it. */
 export function smallSaid(contact: Contact): Pick<Message, 'sk' | 'skh'> {
-  if (!contact.sk) return {};
+  // None: said so (an empty name), so they give theirs again; a message that says nothing of it (a
+  // voice message, a file) changes nothing.
+  if (!contact.sk) return { skh: '' };
   return { skh: keyName(fromBase64Url(contact.sk)), ...(contact.skHas ? {} : { sk: contact.sk }) };
 }
 
@@ -340,7 +342,7 @@ export function smallIn(contact: Contact, message: Pick<Message, 'sk' | 'skh'>):
   if (message.sk && message.sk !== next.sk && (!next.sk || message.sk < next.sk)) {
     const { skHas: _had, ...rest } = next;
     next = { ...rest, sk: message.sk, skMe: randomNumber(), skCount: 0 };
-  } else if (next.sk && next.skHas && message.sk !== next.sk && message.skh !== keyName(fromBase64Url(next.sk))) {
+  } else if (next.sk && next.skHas && message.skh !== undefined && message.sk !== next.sk && message.skh !== keyName(fromBase64Url(next.sk))) {
     const { skHas: _had, ...rest } = next;
     next = rest;
   }
@@ -490,7 +492,7 @@ function plainMessage({ from, relay, relayKey, spare, text, tag, erase, timer, t
       ...(pn !== undefined ? { pn: { n: pn.n, s: pn.s ? 1 : 0 } } : {}),
       ...(core.canPq() ? { pq: 1 } : {}),
       ...(sk ? { sk } : {}),
-      ...(skh ? { skh } : {}),
+      ...(skh !== undefined ? { skh } : {}),
       zp: 1,
       pw: 1,
       ...more,
@@ -675,7 +677,7 @@ function decodeMessage(bytes: Uint8Array): Message {
       ...(value.pq === 1 ? { pq: true } : {}),
       ...(value.zp === 1 ? { zp: true } : {}),
       ...(isRelayKey(value.sk) ? { sk: value.sk } : {}),
-      ...(typeof value.skh === 'string' && /^[0-9a-f]{16}$/.test(value.skh) ? { skh: value.skh } : {}),
+      ...(typeof value.skh === 'string' && /^([0-9a-f]{16})?$/.test(value.skh) ? { skh: value.skh } : {}),
       ...(value.pw === 1 ? { pw: true } : {}),
       ...(value.ns === '' ? { ns: '' as const } : checkedNostrTo(value.ns) ? { ns: checkedNostrTo(value.ns)! } : {}),
     };

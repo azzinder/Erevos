@@ -174,4 +174,5 @@ export const outingsText: Record<string, string> = {
   'An outing sees where you are': 'Ein Ausflug sieht, wo du bist',
   'The outing still sees where you are': 'Der Ausflug sieht weiter, wo du bist',
   'Sharing with chats stopped. To stop this too, leave the outing in Outings.': 'Das Teilen in Chats wurde beendet. Um auch das zu beenden, verlasse den Ausflug unter Ausflüge.',
+  'No firmware is tested with Erevos yet: update it in the Meshtastic app for now.': 'Noch keine Firmware ist mit Erevos getestet: Aktualisiere es vorerst in der Meshtastic-App.',
 };

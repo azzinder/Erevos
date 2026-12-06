@@ -65,7 +65,7 @@ type Device = {
   startLivePlace?(title: string, text: string, stop: string, every: number): boolean;
   /** Stops following where the phone is, and its notice. Missing in a build before it. */
   stopLivePlace?(): void;
-  /** An outing's notice: `id` 0 to 63 (one notice each), `loud` as an alarm with sound, `hidden` all a locked screen shows (LivePlace.kt alarm). Missing in a build before it. */
+  /** An outing's notice: `id` 0 to 255 (one notice each), `loud` as an alarm with sound, `hidden` all a locked screen shows (LivePlace.kt alarm). Missing in a build before it. */
   outingAlarm?(id: number, title: string, text: string, hidden: string, loud: boolean): void;
   /** Takes the outings' notices away. */
   outingAlarmsGone?(): void;

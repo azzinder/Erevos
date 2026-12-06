@@ -171,6 +171,7 @@ object LivePlace {
    * `hidden`, never who or where. Each `id` is one notice, made new when said again.
    */
   fun alarm(context: Context, id: Int, title: String, text: String, hidden: String, loud: Boolean) {
+    if (id !in 0 until ALARM_IDS) return
     val notifications = context.getSystemService(NotificationManager::class.java) ?: return
     if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
     val channel = if (loud) ALARM_CHANNEL else OUTING_CHANNEL
@@ -213,8 +214,9 @@ object LivePlace {
     for (id in 0 until ALARM_IDS) runCatching { notifications.cancel(ALARM_ID + id) }
   }
 
-  private const val ALARM_ID = 7400
-  private const val ALARM_IDS = 64
+  // 7600 to 7855: clear of the birthday notice (7401) and the others.
+  private const val ALARM_ID = 7600
+  private const val ALARM_IDS = 256
   private const val ALARM_CHANNEL = "erevos-outing-alarm"
   private const val OUTING_CHANNEL = "erevos-outing"
 }

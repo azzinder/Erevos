@@ -546,3 +546,57 @@ test('an invite: its name one plain line, not one that ended or ends too far ahe
   await member.end(outing.id);
   assert.equal(leader.get(outing.id)!.roster.length, 1);
 });
+
+test('a voice message or a file, saying nothing of the key of small packets, leaves it as it was', async () => {
+  const { smallIn, smallSaid } = await import('../lib/e2e');
+  type C = Parameters<typeof smallIn>[0];
+  const sk = toBase64Url(randomBytes(32));
+  const had = { identity: 'x', conversations: [], sk, skMe: 5, skCount: 3, skHas: true } as unknown as C;
+  assert.equal(smallIn(had, {}).skHas, true, 'nothing said: kept');
+  assert.deepEqual(smallSaid({ identity: 'y', conversations: [] } as unknown as C), { skh: '' }, 'none is said as none');
+  assert.equal(smallIn(had, { skh: '' }).skHas, undefined, 'they say they have none: given again');
+});
+
+test('an SOS with no place, more time and a radio are carried onto LoRa at their own level, not paced as places', async () => {
+  const { leader, member, memberId, air } = pair();
+  const otherId = '3'.repeat(64);
+  const outing = await leader.create('x', 60, [{ i: memberId, n: '' }, { i: otherId, n: '' }], [], 0);
+  await member.answer(outing.id, true);
+  leader.came(otherId, { o: outing.id, join: 0x3333 });
+  const key = { key: Buffer.from(outing.key, 'base64url'), me: member.get(outing.id)!.me, count: 500, until: 0 };
+  const t0 = Date.now();
+  air.splice(0);
+  for (let i = 0; i < 6; i++) {
+    const bytes = sealSmall(key, { kind: 'text', at: t0, text: SOS_NOWHERE });
+    leader.heardSmall(openSmall(bytes, leader.keys())!, bytes, 0, undefined, t0 + i * 30_000);
+  }
+  assert.deepEqual(air.map((a) => a.level), Array(6).fill('sos'));
+  air.splice(0);
+  const radio = sealSmall(key, { kind: 'text', at: t0, text: '[radio:0000abcd]' });
+  leader.heardSmall(openSmall(radio, leader.keys())!, radio, 0, undefined, t0 + 200_000);
+  const place = sealSmall(key, { kind: 'place', at: t0, lat: 1, lon: 2 });
+  leader.heardSmall(openSmall(place, leader.keys())!, place, 0, undefined, t0 + 201_000);
+  assert.deepEqual(air.map((a) => a.level), ['place', 'place'], 'the radio did not use up the member\'s place');
+});
+
+test('more time is said over LoRa again for a few rounds, and none too far ahead is taken', async () => {
+  const { leader, member, memberId, deliver, air } = pair();
+  const outing = await leader.create('x', 60, [{ i: memberId, n: '' }], [], 0);
+  await member.answer(outing.id, true);
+  air.splice(0);
+  await leader.extend(outing.id, 30);
+  const t = Date.now();
+  leader.tick(t + 60_000);
+  leader.tick(t + OUTING_LORA_EVERY + 1000);
+  leader.tick(t + 2 * OUTING_LORA_EVERY + 2000);
+  leader.tick(t + 3 * OUTING_LORA_EVERY + 3000);
+  assert.equal(air.filter((a) => a.from === 'leader').length, 3, 'once, then twice again');
+  air.splice(0);
+  // A leader's marker a month ahead is not taken.
+  const until = member.get(outing.id)!.until;
+  const key = { key: Buffer.from(outing.key, 'base64url'), me: leader.get(outing.id)!.me, count: 900, until: 0 };
+  const far = sealSmall(key, { kind: 'text', at: t, text: `[until:${Math.floor((t + 30 * 24 * 3600_000) / 60_000)}]` });
+  member.heardSmall(openSmall(far, member.keys())!, far, 0x1111, undefined, t);
+  assert.equal(member.get(outing.id)!.until, until);
+  deliver();
+});

@@ -418,7 +418,9 @@ function FirmwareCard() {
       <Text variant="bodyStrong">{t('Its firmware')}</Text>
       {firmware?.version ? <Text>{t('Version {version}', { version: firmware.version })}</Text> : null}
       {why && !going ? <Text tone="muted">{t(WHY_NOT[why])}</Text> : null}
-      {!why && offers !== null && !newer && !going ? <Text tone="muted">{t('It has the newest firmware tested with Erevos.')}</Text> : null}
+      {!why && offers !== null && !newer && !going ? (
+        <Text tone="muted">{offers.length === 0 ? t('No firmware is tested with Erevos yet: update it in the Meshtastic app for now.') : t('It has the newest firmware tested with Erevos.')}</Text>
+      ) : null}
       {!why && newer && !going ? (
         <>
           <Text>{t('Version {version} is tested with Erevos.', { version: newest.version })}</Text>

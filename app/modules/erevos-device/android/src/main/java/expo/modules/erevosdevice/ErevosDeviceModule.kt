@@ -108,7 +108,7 @@ class ErevosDeviceModule : Module() {
       context?.applicationContext?.let { LivePlace.stop(it) }
     }
 
-    // An outing's notice (LivePlace.alarm): `id` 0 to 63, `loud` as an alarm, `hidden` all a locked screen shows.
+    // An outing's notice (LivePlace.alarm): `id` 0 to 255, `loud` as an alarm, `hidden` all a locked screen shows.
     Function("outingAlarm") { id: Double, title: String, text: String, hidden: String, loud: Boolean ->
       context?.applicationContext?.let { LivePlace.alarm(it, id.toInt().coerceIn(0, 63), title, text, hidden, loud) }
     }
