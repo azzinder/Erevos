@@ -19,6 +19,10 @@ export const unifiedPushText: Record<string, string> = {
     "Push ne nosi ni poruku ni pošiljaoca, a ono što kaže šifrovano je za ovaj telefon, ali server Vaše UnifiedPush aplikacije vidi kada nešto stigne za ovaj telefon. Potrebna Vam je instalirana UnifiedPush aplikacija i Erevos server koji prima njene adrese. Skriveni razgovori nikad ne dobijaju obavijesti.",
   "Each space has a push address of its own, so the address does not tie two spaces together at their server. The UnifiedPush app lists Erevos as many times whether one space turns them on or several, so its list does not say how many spaces there are.":
     "Svaki prostor ima svoju push adresu, pa adresa ne povezuje dva prostora na njihovom serveru. UnifiedPush aplikacija prikazuje Erevos isti broj puta bez obzira na to da li ih uključi jedan prostor ili više njih, pa njen spisak ne kaže koliko prostora postoji.",
-  "Whoever sees Erevos in that list can tell that some space on this phone turned them on, even one you do not show.":
-    "Ko vidi Erevos na tom spisku može zaključiti da ih je neki prostor na ovom telefonu uključio, čak i onaj koji ne pokazujete.",
+  "Whoever sees Erevos in that list can tell that some space on this phone turned them on, even one you do not show, and a space on another server registers with that server's key, which the UnifiedPush app sees. So leave them off in a space you do not show.":
+    "Ko vidi Erevos na tom spisku može zaključiti da ih je neki prostor na ovom telefonu uključio, čak i onaj koji ne pokazujete, a prostor na drugom serveru se prijavljuje ključem tog servera, koji UnifiedPush aplikacija vidi. Zato ih ostavite isključene u prostoru koji ne pokazujete.",
+  "In {mode}, Erevos goes through Tor, but your UnifiedPush app connects to its server by itself, outside Tor, so that server sees this phone's internet address.":
+    "U {mode}, Erevos ide preko Tora, ali vaša UnifiedPush aplikacija se sama povezuje sa svojim serverom, izvan Tora, pa taj server vidi internet adresu ovog telefona.",
+  "Turn on anyway":
+    "Ipak uključi",
 };

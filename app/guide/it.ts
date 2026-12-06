@@ -1718,6 +1718,9 @@ computer non ce l’hanno.
   che siano gli spazi che le attivano. Il tuo server deve essere abbastanza recente da accettare questi indirizzi. Il
   pulsante antipanico li rimuove tutti.
   Chi vede Erevos in quella lista può capire che qualche spazio qui le ha attivate, anche uno che non mostri.
+  Uno spazio su un altro server si registra con la chiave di quel server, che l’app UnifiedPush vede: lasciale disattivate
+  in uno spazio che non mostri. In ANONYMOUS e INVISIBLE, l’app UnifiedPush si collega da sola al suo server, fuori da Tor,
+  quindi quel server vede l’indirizzo internet del telefono: Erevos lo dice prima di attivarle.
 - **Il numero sull’icona:** con **Avvisa dei nuovi messaggi** attivo, quando esci da Erevos con messaggi non letti
   nelle chat e nei gruppi dello spazio aperto, la notifica resta, senza suono, e dice quanti sono, con quelli che
   segnala dopo; se ne va mentre Erevos è visibile, e torna quando lo lasci, finché non li hai letti. Non conta i

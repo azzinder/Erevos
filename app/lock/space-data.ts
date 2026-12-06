@@ -80,6 +80,10 @@ export type SpaceData = {
   // own in this browser while notifications are on (lib/web-push.web.ts): 32 hex digits, at random.
   // Empty when there is none.
   pushScope: string;
+  // The key of the relay this space's push address from the UnifiedPush app was made for
+  // (lib/web-push.ts), base64url: kept here, encrypted, so nothing on the phone outside the space
+  // says which slot a space uses. Empty when there is none.
+  pushVapid: string;
   // Whether this phone makes the preview of a link it sends (lib/make-preview.ts). Off unless set.
   previews: boolean;
   // Whether the page and picture of a preview are fetched only through Tor, whatever the Tor way
@@ -175,6 +179,7 @@ export const EMPTY_SPACE: SpaceData = {
   push: false,
   pushLeft: false,
   pushScope: '',
+  pushVapid: '',
   previews: false,
   lend: NO_LENDING,
   offered: NO_OFFER,
@@ -270,6 +275,7 @@ function checked(value: unknown): SpaceData {
     push: v.push === true,
     pushLeft: v.pushLeft === true,
     pushScope: typeof v.pushScope === 'string' && /^[0-9a-f]{32}$/.test(v.pushScope) ? v.pushScope : '',
+    pushVapid: typeof v.pushVapid === 'string' && /^[A-Za-z0-9_-]{87}$/.test(v.pushVapid) ? v.pushVapid : '',
     previews: v.previews === true,
     ...(v.previewsTor === true ? { previewsTor: true } : {}),
     lend: checkedLending(v.lend),

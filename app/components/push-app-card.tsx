@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
 import { t } from '../lib/i18n';
+import { MODE_NAMES, modeNow } from '../lib/modes';
 import { PUSH_AVAILABLE, turnOffPush, turnOnPush } from '../lib/web-push';
 import { loadCurrentSpaceData } from '../lock/space-data';
 import { useTheme } from '../theme/context';
@@ -19,6 +20,8 @@ export function PushAppCard({ titled }: { titled: boolean }) {
   const [push, setPush] = useState<boolean | null>(null);
   const [pushLeft, setPushLeft] = useState(false);
   const [note, setNote] = useState('');
+  // In ANONYMOUS or INVISIBLE, turning them on says first what the UnifiedPush app shows outside Tor.
+  const [warned, setWarned] = useState(false);
 
   useEffect(() => {
     loadCurrentSpaceData().then(
@@ -32,7 +35,14 @@ export function PushAppCard({ titled }: { titled: boolean }) {
 
   if (Platform.OS !== 'android' || !PUSH_AVAILABLE) return null;
 
+  const mode = modeNow();
+
   function switchPush() {
+    if (!push && mode !== 'speed' && !warned) {
+      setWarned(true);
+      return;
+    }
+    setWarned(false);
     setBusy(true);
     setNote('');
     const change = push ? turnOffPush().then(() => null) : turnOnPush();
@@ -72,15 +82,22 @@ export function PushAppCard({ titled }: { titled: boolean }) {
           )}
         </Text>
         <Text variant="caption" tone="muted" style={hint}>
-          {t('Whoever sees Erevos in that list can tell that some space on this phone turned them on, even one you do not show.')}
+          {t(
+            "Whoever sees Erevos in that list can tell that some space on this phone turned them on, even one you do not show, and a space on another server registers with that server's key, which the UnifiedPush app sees. So leave them off in a space you do not show.",
+          )}
         </Text>
+        {warned && !push && mode !== 'speed' ? (
+          <Text variant="caption" color={colors.warning} style={hint}>
+            {t("In {mode}, Erevos goes through Tor, but your UnifiedPush app connects to its server by itself, outside Tor, so that server sees this phone's internet address.", { mode: MODE_NAMES[mode] })}
+          </Text>
+        ) : null}
         {note ? (
           <Text variant="caption" color={colors.danger} style={hint}>
             {note}
           </Text>
         ) : null}
         <Row wrap>
-          <Button title={push ? t('Turn off') : t('Turn on')} kind="secondary" compact onPress={switchPush} disabled={busy || push === null} />
+          <Button title={push ? t('Turn off') : warned && mode !== 'speed' ? t('Turn on anyway') : t('Turn on')} kind="secondary" compact onPress={switchPush} disabled={busy || push === null} />
         </Row>
       </Card>
     </>

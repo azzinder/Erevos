@@ -1809,6 +1809,9 @@ chiffré{~, pas plus qu’un SMS ordinaire}. Les discussions masquées et les or
   et l’app UnifiedPush affiche Erevos autant de fois, quel que soit le nombre d’espaces qui les activent. Ton serveur
   doit être assez récent pour accepter ces adresses. Le bouton panique les supprime toutes.
   Qui voit Erevos dans cette liste peut savoir qu’un espace d’ici les a activées, même un que tu ne montres pas.
+  Un espace sur un autre serveur s’inscrit avec la clé de ce serveur, que l’app UnifiedPush voit : laisse-les désactivées
+  dans un espace que tu ne montres pas. En ANONYMOUS et INVISIBLE, l’app UnifiedPush se connecte d’elle-même à son serveur,
+  hors de Tor, donc ce serveur voit l’adresse internet du téléphone : Erevos le dit avant de les activer.
 - **Le nombre sur l’icône :** avec **Signaler les nouveaux messages** activé, quand tu quittes Erevos avec des messages
   non lus dans les discussions et groupes de l’espace ouvert, la notification reste, sans son, et dit combien, avec ceux
   qu’elle signale ensuite ; elle part tant qu’Erevos est affiché, et revient quand tu le quittes, jusqu’à ce que tu les

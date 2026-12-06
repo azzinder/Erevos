@@ -19,6 +19,10 @@ export const unifiedPushText: Record<string, string> = {
     "O push não leva mensagem nem remetente, e o que ele diz é criptografado para este celular, mas o servidor do seu app de UnifiedPush vê quando chega algo para este celular. Você precisa de um app de UnifiedPush instalado e de um servidor do Erevos que aceite os endereços dele. Conversas ocultas nunca recebem notificações.",
   "Each space has a push address of its own, so the address does not tie two spaces together at their server. The UnifiedPush app lists Erevos as many times whether one space turns them on or several, so its list does not say how many spaces there are.":
     "Cada espaço tem seu próprio endereço push, então o endereço não liga dois espaços no servidor deles. O app de UnifiedPush mostra o Erevos o mesmo número de vezes, seja um espaço ou vários que as ativem, então a lista dele não diz quantos espaços existem.",
-  "Whoever sees Erevos in that list can tell that some space on this phone turned them on, even one you do not show.":
-    "Quem vê o Erevos nessa lista pode saber que algum espaço deste celular as ativou, mesmo um que você não mostra.",
+  "Whoever sees Erevos in that list can tell that some space on this phone turned them on, even one you do not show, and a space on another server registers with that server's key, which the UnifiedPush app sees. So leave them off in a space you do not show.":
+    "Quem vê o Erevos nessa lista pode saber que algum espaço deste celular as ativou, mesmo um que você não mostra, e um espaço em outro servidor se registra com a chave desse servidor, que o app UnifiedPush vê. Então deixe-as desativadas em um espaço que você não mostra.",
+  "In {mode}, Erevos goes through Tor, but your UnifiedPush app connects to its server by itself, outside Tor, so that server sees this phone's internet address.":
+    "No {mode}, o Erevos passa pelo Tor, mas o seu app UnifiedPush se conecta sozinho ao servidor dele, fora do Tor, então esse servidor vê o endereço de internet deste celular.",
+  "Turn on anyway":
+    "Ativar mesmo assim",
 };

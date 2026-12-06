@@ -46,7 +46,8 @@ const hooks = `export async function resolve(specifier, context, next) {
 register(`data:text/javascript,${encodeURIComponent(hooks)}`);
 
 // The UnifiedPush app, as PushApp.kt gives it to the app: a registration by instance, each with
-// its own address and keys, made again for a new relay key or when asked for a fresh one.
+// its own address and keys, all with the key of the relay that asked, made again when asked for a
+// fresh one (the space keeps which key its address was made for).
 type Registration = { endpoint: string; p256dh: string; auth: string; vapid: string };
 const registrations = new Map<number, Registration>();
 const asked: { slots: number; instance: number; vapid: string; fresh: boolean }[] = [];
@@ -59,12 +60,12 @@ let forgotten = 0;
     asked.push({ slots, instance, vapid, fresh });
     for (let n = 0; n < slots; n++) {
       const had = registrations.get(n);
-      if (had && !(n === instance && (fresh || had.vapid !== vapid))) continue;
+      if (had && !(n === instance && fresh)) continue;
       registrations.set(n, {
         endpoint: `https://ntfy.example.org/up${++made}?up=1`,
         p256dh: toBase64Url(randomBytes(65)),
         auth: toBase64Url(randomBytes(16)),
-        vapid: n === instance ? vapid : toBase64Url(randomBytes(65)),
+        vapid,
       });
     }
     const { endpoint, p256dh, auth } = registrations.get(instance)!;
@@ -126,8 +127,14 @@ test('each space that turns them on has its own address, for its relay key, with
     assert.equal(last.slots, Math.max(SLOTS, s.number + 1));
     assert.deepEqual(fromBase64Url(last.vapid), s.relay.key);
   }
-  // Every slot up to the highest space has a registration, used or not.
+  // Every slot up to the highest space has a registration, used or not, each with the key of the
+  // relay of the space that asked as it was registered: the slots there are with the first's, the
+  // ones the seventh space added with its.
   assert.deepEqual([...registrations.keys()].sort((a, b) => a - b), [0, 1, 2, 3, 4, 5, 6]);
+  const shared = toBase64Url(one.relay.key);
+  for (let n = 0; n <= 6; n++) assert.equal(registrations.get(n)!.vapid, n < SLOTS ? shared : toBase64Url(six.relay.key), `slot ${n}`);
+  // Which key a space's address was made for is in its own encrypted data only.
+  assert.equal((await one.data()).pushVapid, shared);
   const addresses = [one, two, six].map((s) => registrations.get(s.number)!.endpoint);
   assert.equal(new Set(addresses).size, 3);
   [one, two, six].forEach((s, i) => assert.equal(s.relay.queues.get(s.queue.recipientHex), addresses[i]));
@@ -141,6 +148,15 @@ test('each space that turns them on has its own address, for its relay key, with
     assert.equal(s.relay.queues.get(s.queue.recipientHex), registrations.get(s.number)!.endpoint);
   }
   assert.equal(made, before);
+  // An address the space made for another relay key is asked for again, fresh.
+  await updateSpaceData(1, one.key, { pushVapid: toBase64Url(randomBytes(65)) });
+  one.open();
+  const was = registrations.get(1)!.endpoint;
+  const from = asked.length;
+  assert.equal(await turnOnPush(), null);
+  assert.ok(asked.slice(from).some((a) => a.instance === 1 && a.fresh));
+  assert.notEqual(registrations.get(1)!.endpoint, was);
+  assert.equal((await one.data()).pushVapid, toBase64Url(one.relay.key));
 });
 
 test('turned off, the relay forgets the address and the registration stays; the panic button removes them all', { skip: !coreReady }, async () => {
@@ -181,8 +197,11 @@ test('only pushes encrypted for a registration of ours are read, and every slot 
   // A push that does not open with the registration's keys is no push of ours: never read as plain.
   assert.match(app, /val said = body\?\.let \{ WebPushOpen\.open\(keys, it\) \} \?: return/);
   assert.match(app, /for \(n in 0 until slots\.coerceIn\(instance \+ 1, MOST\)\)/);
-  // The slots no space uses get a key as a relay's would look.
-  assert.match(app, /val key = if \(own\) vapid else b64\(WebPushOpen\.newKeys\(\)\.public\)/);
+  // Every slot is registered with the key the space gave: none tells a used slot from another,
+  // and no relay key is kept outside the space's own data.
+  assert.match(app, /putExtra\(EXTRA_VAPID, vapid\)/);
+  assert.doesNotMatch(app, /"vapid\./);
+  assert.match(app, /if \(kept != null && !fresh\) return kept/);
   // Only https addresses are kept.
   assert.match(app, /if \(!endpoint\.startsWith\("https:\/\/"\)/);
   const open = read(`${KOTLIN}WebPushOpen.kt`);

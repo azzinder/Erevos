@@ -19,6 +19,10 @@ export const unifiedPushText: Record<string, string> = {
     "El push no lleva ningún mensaje ni remitente, y lo que dice va cifrado para este teléfono, pero el servidor de tu app de UnifiedPush ve cuándo llega algo para este teléfono. Necesitas una app de UnifiedPush instalada y un servidor de Erevos que acepte sus direcciones. Los chats ocultos nunca reciben notificaciones.",
   "Each space has a push address of its own, so the address does not tie two spaces together at their server. The UnifiedPush app lists Erevos as many times whether one space turns them on or several, so its list does not say how many spaces there are.":
     "Cada espacio tiene su propia dirección push, así que la dirección no une dos espacios en su servidor. La app de UnifiedPush muestra Erevos las mismas veces tanto si las activa un espacio como varios, así que su lista no dice cuántos espacios hay.",
-  "Whoever sees Erevos in that list can tell that some space on this phone turned them on, even one you do not show.":
-    "Quien vea Erevos en esa lista puede saber que algún espacio de este teléfono las activó, incluso uno que no muestras.",
+  "Whoever sees Erevos in that list can tell that some space on this phone turned them on, even one you do not show, and a space on another server registers with that server's key, which the UnifiedPush app sees. So leave them off in a space you do not show.":
+    "Quien vea Erevos en esa lista puede saber que algún espacio de este teléfono las activó, incluso uno que no muestras, y un espacio en otro servidor se registra con la clave de ese servidor, que la app UnifiedPush ve. Así que déjalas desactivadas en un espacio que no muestras.",
+  "In {mode}, Erevos goes through Tor, but your UnifiedPush app connects to its server by itself, outside Tor, so that server sees this phone's internet address.":
+    "En {mode}, Erevos va por Tor, pero tu app UnifiedPush se conecta sola a su servidor, fuera de Tor, así que ese servidor ve la dirección de internet de este teléfono.",
+  "Turn on anyway":
+    "Activar de todos modos",
 };

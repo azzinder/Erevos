@@ -99,16 +99,20 @@ and 0.1.15 never came out.
   given to its server with the phone's keys for it, so what a push says (how many messages came, a call that rings) is
   encrypted for the phone. While no space is open, Erevos shows "New message" or how many, "Incoming call" or "Missed
   call", never who nor in which space; while one is, it waits at its server itself. Every slot of spaces has a
-  registration, so the UnifiedPush app's list says nothing of how many spaces there are; the panic button removes them
-  all. Off unless turned on, per space (`app/lib/web-push.ts`, `app/lib/push-flow.ts`,
-  `app/components/push-app-card.tsx`, `app/modules/erevos-call` PushApp.kt, PushNotices.kt, WebPushOpen.kt).
+  registration, with the key of the same server, so the UnifiedPush app's list says nothing of how many spaces there
+  are (a space on another server shows its server's key); the panic button removes them all. In ANONYMOUS and
+  INVISIBLE, Erevos says first that the UnifiedPush app connects outside Tor. Off unless turned on, per space
+  (`app/lib/web-push.ts`, `app/lib/push-flow.ts`, `app/components/push-app-card.tsx`, `app/modules/erevos-call`
+  PushApp.kt, PushNotices.kt, WebPushOpen.kt).
 
 ### Under the hood
 
 - **The server takes UnifiedPush addresses** (#108): besides the push services it knew, it takes a phone's push
   address at any server its UnifiedPush app uses, but only `https:` on port 443 at a DNS name, never an IP address or
   a name of a network's own, and pushes only to that name's public addresses, as it resolves when the push goes; at
-  most 3000 such addresses, 1000 at one server. `EREVOS_RELAY_UNIFIED_PUSH=off` takes none
+  most 3000 such addresses, 1000 at one server. Those pushes go on threads of their own with 5 seconds in all, and a
+  server that failed waits longer each time, so one that never answers holds up no other push.
+  `EREVOS_RELAY_UNIFIED_PUSH=off` takes none
   (`crates/erevos-relay/src/push.rs`, `crates/erevos-relay/src/main.rs`).
 - **The UnifiedPush protocol without a library**: Erevos speaks it for Android itself and opens the pushes with Java's
   own crypto (RFC 8291, tried on its own example), so no new library comes with it (`app/modules/erevos-call`). The

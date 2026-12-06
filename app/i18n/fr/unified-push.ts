@@ -19,6 +19,10 @@ export const unifiedPushText: Record<string, string> = {
     "Le push ne contient ni message ni expéditeur, et ce qu’il dit est chiffré pour ce téléphone, mais le serveur de ton app UnifiedPush voit quand quelque chose arrive pour ce téléphone. Il te faut une app UnifiedPush installée, et un serveur d’Erevos qui accepte ses adresses. Les discussions cachées n’ont jamais de notifications.",
   "Each space has a push address of its own, so the address does not tie two spaces together at their server. The UnifiedPush app lists Erevos as many times whether one space turns them on or several, so its list does not say how many spaces there are.":
     "Chaque espace a sa propre adresse push, donc l’adresse ne relie pas deux espaces sur leur serveur. L’app UnifiedPush affiche Erevos autant de fois qu’un seul espace les active ou plusieurs, donc sa liste ne dit pas combien d’espaces il y a.",
-  "Whoever sees Erevos in that list can tell that some space on this phone turned them on, even one you do not show.":
-    "Qui voit Erevos dans cette liste peut savoir qu’un espace de ce téléphone les a activées, même un que tu ne montres pas.",
+  "Whoever sees Erevos in that list can tell that some space on this phone turned them on, even one you do not show, and a space on another server registers with that server's key, which the UnifiedPush app sees. So leave them off in a space you do not show.":
+    "Qui voit Erevos dans cette liste peut savoir qu’un espace de ce téléphone les a activées, même un que tu ne montres pas, et un espace sur un autre serveur s’inscrit avec la clé de ce serveur, que l’app UnifiedPush voit. Laisse-les donc désactivées dans un espace que tu ne montres pas.",
+  "In {mode}, Erevos goes through Tor, but your UnifiedPush app connects to its server by itself, outside Tor, so that server sees this phone's internet address.":
+    "En {mode}, Erevos passe par Tor, mais ton app UnifiedPush se connecte d’elle-même à son serveur, hors de Tor, donc ce serveur voit l’adresse internet de ce téléphone.",
+  "Turn on anyway":
+    "Activer quand même",
 };

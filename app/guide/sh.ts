@@ -1642,6 +1642,9 @@ Skriveni razgovori i računari to nemaju.
   svoju adresu, a UnifiedPush aplikacija prikazuje Erevos isti broj puta, koliko god prostora ih uključi. Vaš server
   mora biti dovoljno nov da prima takve adrese. Dugme za paniku ih sve uklanja.
   Ko vidi Erevos na tom spisku može zaključiti da ih je neki prostor ovdje uključio, čak i onaj koji ne pokazujete.
+  Prostor na drugom serveru se prijavljuje ključem tog servera, koji UnifiedPush aplikacija vidi: ostavite ih isključene
+  u prostoru koji ne pokazujete. U ANONYMOUS i INVISIBLE, UnifiedPush aplikacija se sama povezuje sa svojim serverom, izvan
+  Tora, pa taj server vidi internet adresu telefona: Erevos to kaže prije uključivanja.
 - **Broj na ikoni:** uz uključeno **Javi da je stigla poruka**, kad napustite Erevos s nepročitanim porukama u
   razgovorima i grupama otvorenog prostora, obavijest ostaje, bez zvuka, i kaže koliko ih je, s onima koje javi
   poslije; nestaje dok je Erevos na ekranu, i vraća se kad ga napustite, dok ih ne pročitate. Ne broji poruke utišanog

@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { SLOTS } from '../lock/slots';
+import { loadSpaceData, updateSpaceData } from '../lock/space-data';
 import { callAudio, type PushAddress } from '../modules/erevos-call';
 
 import { fromBase64Url, toBase64Url } from './crypto';
@@ -40,9 +41,15 @@ const flow = pushFlow({
   available: PUSH_AVAILABLE,
   // Android's own permission for notices, asked as Erevos first starts (lib/permissions.ts).
   allowed: () => true,
+  // Which relay key the space's address was made for is kept in the space's own data, never on the
+  // phone outside it (PushApp.kt): an address for another key is asked for again.
   async subscribe(mine, key, gone) {
     if (!callAudio?.pushAddress) throw new Error(t('No app for notifications is on this phone.'));
-    return sub(await callAudio.pushAddress(Math.max(SLOTS, mine.space + 1), mine.space, toBase64Url(key), gone));
+    const vapid = toBase64Url(key);
+    const made = (await loadSpaceData(mine.space, mine.key)).pushVapid;
+    const address = sub(await callAudio.pushAddress(Math.max(SLOTS, mine.space + 1), mine.space, vapid, gone || made !== vapid));
+    if (made !== vapid) await updateSpaceData(mine.space, mine.key, { pushVapid: vapid });
+    return address;
   },
   async current(mine) {
     const address = callAudio?.pushKept?.(mine.space);

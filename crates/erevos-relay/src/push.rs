@@ -124,6 +124,14 @@ const LOG_EVERY: Duration = Duration::from_secs(60 * 60);
 /// How long a push service keeps a push for a browser that is offline.
 const PUSH_TTL: u32 = 24 * 60 * 60;
 const TIMEOUT: Duration = Duration::from_secs(15);
+/// The whole of a push to a server no operator named (UnifiedPush), found,
+/// connected, sent and answered: anyone may name a server of their own that
+/// never answers, so it is short, and such pushes go on threads of their own
+/// (`OPEN_SENDERS`), never in the way of the push services' pushes.
+const OPEN_TIMEOUT: Duration = Duration::from_secs(5);
+const OPEN_SENDERS: usize = 4;
+/// How many servers no operator named are remembered as failing, at most.
+const MAX_OPEN_FAILING: usize = 4096;
 /// The browser's key for a push address (an uncompressed P-256 point) and
 /// its authentication secret, as `PushSubscription.getKey` gives them.
 pub const P256DH_LEN: usize = 65;
@@ -214,6 +222,13 @@ struct Tally {
     sending: bool,
 }
 
+/// What the worker is told: something came into a queue, or a push to a
+/// server no operator named did not get through, so many times in a row.
+enum Work {
+    Came(QueueId, Came),
+    Failed(QueueId, String, u32),
+}
+
 /// The queues of an address that wait for its gap to end, in turn.
 struct Waiting {
     /// When it ends.
@@ -257,11 +272,21 @@ pub struct Push {
     gone: Mutex<HashMap<String, Instant>>,
     /// When each push service and status was last said in the log.
     logged: Mutex<HashMap<(String, String), Instant>>,
-    queue: Mutex<Sender<(QueueId, Came)>>,
+    queue: Mutex<Sender<Work>>,
+    /// The queues whose push goes to a server no operator named, for the
+    /// threads that send those (`OPEN_SENDERS`).
+    open_queue: Mutex<Sender<QueueId>>,
+    /// The servers no operator named whose push did not get through, how
+    /// many times in a row, and until when they are not tried.
+    open_failing: Mutex<HashMap<String, (u32, Instant)>>,
     /// The worker is gone, which the log said.
     stopped: AtomicBool,
     /// Addresses at servers no operator named are taken (UnifiedPush).
     open: AtomicBool,
+    /// Pushes to servers no operator named go to this machine's own
+    /// addresses too: for tests only.
+    #[cfg(test)]
+    open_here: AtomicBool,
 }
 
 impl Push {
@@ -289,6 +314,7 @@ impl Push {
             None => HashMap::new(),
         };
         let (tx, rx) = mpsc::channel();
+        let (open_tx, open_rx) = mpsc::channel::<QueueId>();
         let push = Arc::new(Push {
             key,
             subject,
@@ -303,11 +329,21 @@ impl Push {
             gone: Mutex::new(HashMap::new()),
             logged: Mutex::new(HashMap::new()),
             queue: Mutex::new(tx),
+            open_queue: Mutex::new(open_tx),
+            open_failing: Mutex::new(HashMap::new()),
             stopped: AtomicBool::new(false),
             open: AtomicBool::new(false),
+            #[cfg(test)]
+            open_here: AtomicBool::new(false),
         });
         let worker = Arc::clone(&push);
         thread::spawn(move || worker.run(rx));
+        let open_rx = Arc::new(Mutex::new(open_rx));
+        for _ in 0..OPEN_SENDERS {
+            let sender = Arc::clone(&push);
+            let jobs = Arc::clone(&open_rx);
+            thread::spawn(move || sender.send_open(&jobs));
+        }
         Ok(push)
     }
 
@@ -433,7 +469,7 @@ impl Push {
             tally.fresh = true;
             tally.drained = false;
         }
-        let sent = lock(&self.queue, PUSH_LOCK).send((*queue, came));
+        let sent = lock(&self.queue, PUSH_LOCK).send(Work::Came(*queue, came));
         if sent.is_err() && !self.stopped.swap(true, Ordering::Relaxed) {
             elog!("erevos-relay: the pushes stopped, no web app is told of a message until the relay starts again");
         }
@@ -591,7 +627,17 @@ impl Push {
     /// Whether the address is one a phone's UnifiedPush app may give, and
     /// such addresses are taken.
     fn takes_open(&self, endpoint: &str) -> bool {
-        self.open.load(Ordering::Relaxed) && open_host(endpoint).is_some()
+        self.open.load(Ordering::Relaxed) && (open_host(endpoint).is_some() || self.open_here())
+    }
+
+    #[cfg(test)]
+    fn open_here(&self) -> bool {
+        self.open_here.load(Ordering::Relaxed)
+    }
+
+    #[cfg(not(test))]
+    fn open_here(&self) -> bool {
+        false
     }
 
     /// Whether `endpoint`, at a server no operator named, may be taken for
@@ -640,7 +686,20 @@ impl Push {
         journal::write_whole(path, &addresses)
     }
 
-    fn run(&self, rx: Receiver<(QueueId, Came)>) {
+    /// Sends the pushes to servers no operator named, one at a time, as
+    /// the worker hands them over; one that does not get through goes back
+    /// to the worker, which tries it again later.
+    fn send_open(&self, jobs: &Mutex<Receiver<QueueId>>) {
+        loop {
+            let job = lock(jobs, PUSH_LOCK).recv();
+            let Ok(queue) = job else { return };
+            if let Pushed::Failed(endpoint, tries) = self.push_now(&queue) {
+                let _ = lock(&self.queue, PUSH_LOCK).send(Work::Failed(queue, endpoint, tries));
+            }
+        }
+    }
+
+    fn run(&self, rx: Receiver<Work>) {
         // When each address was last pushed to.
         let mut last: HashMap<String, Instant> = HashMap::new();
         // The queues that wait for an address's gap to end.
@@ -658,8 +717,11 @@ impl Push {
                 None => rx.recv().map_err(|_| RecvTimeoutError::Disconnected),
             };
             match got {
-                Ok((queue, came)) => {
+                Ok(Work::Came(queue, came)) => {
                     self.offer(queue, came == Came::Ring, &mut last, &mut later, &mut again)
+                }
+                Ok(Work::Failed(queue, endpoint, tries)) => {
+                    self.tried(&queue, &endpoint, tries, &mut again)
                 }
                 Err(RecvTimeoutError::Timeout) => {}
                 Err(RecvTimeoutError::Disconnected) => return,
@@ -799,14 +861,47 @@ impl Push {
         last: &mut HashMap<String, Instant>,
         again: &mut HashMap<QueueId, Instant>,
     ) -> bool {
+        // To a server no operator named: on the threads for those, so one
+        // that is slow or never answers holds up nobody else's push. What
+        // did not get through comes back (`Work::Failed`).
+        let open = self
+            .endpoints()
+            .get(queue)
+            .map(|a| a.endpoint.clone())
+            .filter(|endpoint| !self.listed(endpoint));
+        if let Some(endpoint) = open {
+            if !self.tallies().get(queue).is_some_and(|t| t.fresh) {
+                return false;
+            }
+            if lock(&self.open_queue, PUSH_LOCK).send(*queue).is_err() {
+                return false;
+            }
+            last.insert(endpoint, Instant::now());
+            return true;
+        }
         let (endpoint, tries) = match self.push_now(queue) {
             Pushed::Nothing => return false,
             Pushed::Went(endpoint) => (endpoint, 0),
             Pushed::Failed(endpoint, tries) => (endpoint, tries),
         };
+        self.tried(queue, &endpoint, tries, again);
+        last.insert(endpoint, Instant::now());
+        true
+    }
+
+    /// A push for `queue` to `endpoint` that did not get through `tries`
+    /// times in a row is tried again a gap later, twice as long for each try
+    /// before it, or given up.
+    fn tried(
+        &self,
+        queue: &QueueId,
+        endpoint: &str,
+        tries: u32,
+        again: &mut HashMap<QueueId, Instant>,
+    ) {
         let now = Instant::now();
         if tries >= PUSH_TRIES {
-            let host = host(&endpoint).unwrap_or_default();
+            let host = host(endpoint).unwrap_or_default();
             if self.tells(host, "given up") {
                 elog!("erevos-relay: a push to {host} did not get through in {PUSH_TRIES} tries, it waits for the next message");
             }
@@ -814,8 +909,6 @@ impl Push {
             let wait = self.gap.saturating_mul(1 << (tries - 1)).min(MAX_RETRY);
             again.insert(*queue, now + wait);
         }
-        last.insert(endpoint, now);
-        true
     }
 
     /// Pushes what came into `queue`, unless an earlier push said it all.
@@ -927,6 +1020,44 @@ impl Push {
     /// service the queues of a browser apart (its spaces), and one per
     /// browser would let a queue's push replace another's.
     fn send(&self, endpoint: &str, body: Option<&[u8]>) -> io::Result<u16> {
+        if self.listed(endpoint) {
+            return self.send_to(endpoint, body, false);
+        }
+        // At a server no operator named: one that failed is not tried until
+        // its wait is over, twice as long after each failure in a row.
+        let server = host(endpoint).unwrap_or_default().to_string();
+        let now = Instant::now();
+        let failing = lock(&self.open_failing, PUSH_LOCK).get(&server).copied();
+        if failing.is_some_and(|(_, until)| until > now) {
+            return Err(io::Error::new(
+                io::ErrorKind::WouldBlock,
+                "the push service failed lately, it is tried again later",
+            ));
+        }
+        let sent = self.send_to(endpoint, body, true);
+        let mut failing = lock(&self.open_failing, PUSH_LOCK);
+        if matches!(sent, Ok(status) if status != 429 && status < 500) {
+            failing.remove(&server);
+        } else {
+            let times = failing
+                .get(&server)
+                .map_or(0, |(n, _)| *n)
+                .saturating_add(1);
+            let wait = OPEN_TIMEOUT
+                .saturating_mul(1 << times.min(16))
+                .min(MAX_RETRY);
+            if failing.len() >= MAX_OPEN_FAILING && !failing.contains_key(&server) {
+                failing.retain(|_, (_, until)| *until > now);
+            }
+            if failing.len() < MAX_OPEN_FAILING || failing.contains_key(&server) {
+                failing.insert(server, (times, now + wait));
+            }
+        }
+        sent
+    }
+
+    /// Sends as `send` says, to a server no operator named if `open`.
+    fn send_to(&self, endpoint: &str, body: Option<&[u8]>, open: bool) -> io::Result<u16> {
         let (tls, rest) = if let Some(rest) = endpoint.strip_prefix("https://") {
             (true, rest)
         } else if let Some(rest) = endpoint.strip_prefix("http://") {
@@ -965,15 +1096,16 @@ impl Push {
         // addresses are taken, and only to the name's public addresses, as
         // it has them now, connected to as they are, so a name that points
         // elsewhere next time reaches nothing more.
-        let open = !self.listed(endpoint);
         if open && !self.takes_open(endpoint) {
             return Err(io::Error::new(
                 io::ErrorKind::PermissionDenied,
                 "push addresses at servers no operator named are not taken",
             ));
         }
-        let mut addresses = resolve(host, port)?;
-        if open {
+        let started = Instant::now();
+        let timeout = if open { OPEN_TIMEOUT } else { TIMEOUT };
+        let mut addresses = resolve(host, port, timeout)?;
+        if open && !self.open_here() {
             addresses.retain(|a| is_public(a.ip()));
             if addresses.is_empty() {
                 return Err(io::Error::new(
@@ -982,9 +1114,25 @@ impl Push {
                 ));
             }
         }
-        let tcp = connect::to_any(&addresses, TIMEOUT)?;
+        let left = timeout.saturating_sub(started.elapsed());
+        if left.is_zero() {
+            return Err(io::Error::new(
+                io::ErrorKind::TimedOut,
+                "the push took too long",
+            ));
+        }
+        let tcp = connect::to_any(&addresses, left)?;
         tcp.set_read_timeout(Some(TIMEOUT))?;
         tcp.set_write_timeout(Some(TIMEOUT))?;
+        // At a server no operator named, the rest has what is left of
+        // `OPEN_TIMEOUT` in all, however slowly it answers: then the
+        // connection is shut.
+        let _watch = if open {
+            let left = timeout.saturating_sub(started.elapsed());
+            Some(Watch::shut_after(tcp.try_clone()?, left))
+        } else {
+            None
+        };
         let mut reply = Vec::new();
         if tls {
             let name = rustls::pki_types::ServerName::try_from(host.to_string())
@@ -1094,9 +1242,31 @@ fn encrypt_with(
     Some(body)
 }
 
+/// Shuts a connection once its time is over, unless dropped before.
+struct Watch(Option<Sender<()>>);
+
+impl Watch {
+    fn shut_after(tcp: std::net::TcpStream, after: Duration) -> Watch {
+        let (tx, rx) = mpsc::channel::<()>();
+        thread::spawn(move || {
+            if let Err(RecvTimeoutError::Timeout) = rx.recv_timeout(after) {
+                let _ = tcp.shutdown(std::net::Shutdown::Both);
+            }
+        });
+        Watch(Some(tx))
+    }
+}
+
+impl Drop for Watch {
+    fn drop(&mut self) {
+        // Dropping the sender ends the watch at once.
+        self.0.take();
+    }
+}
+
 /// The addresses of `host`, looked up on a thread of its own, so a resolver
-/// that does not answer holds the pushes up for `TIMEOUT` at most.
-fn resolve(host: &str, port: u16) -> io::Result<Vec<SocketAddr>> {
+/// that does not answer holds the pushes up for `timeout` at most.
+fn resolve(host: &str, port: u16, timeout: Duration) -> io::Result<Vec<SocketAddr>> {
     let (tx, rx) = mpsc::channel();
     let name = host.to_string();
     thread::spawn(move || {
@@ -1106,7 +1276,7 @@ fn resolve(host: &str, port: u16) -> io::Result<Vec<SocketAddr>> {
                 .map(|addresses| addresses.collect()),
         );
     });
-    rx.recv_timeout(TIMEOUT).unwrap_or_else(|_| {
+    rx.recv_timeout(timeout).unwrap_or_else(|_| {
         Err(io::Error::new(
             io::ErrorKind::TimedOut,
             "the push service's name was not found in time",
@@ -1788,7 +1958,7 @@ pub(crate) mod tests {
         let (_, third, count, _, _) = said(&secret, &keys, &body);
         assert_ne!(third, next);
         assert_eq!(count, 1);
-        let _ = p.queue.lock().unwrap().send((q, Came::Message));
+        let _ = p.queue.lock().unwrap().send(Work::Came(q, Came::Message));
         assert!(requests
             .recv_timeout(gap + Duration::from_millis(200))
             .is_err());
@@ -2600,6 +2770,57 @@ pub(crate) mod tests {
             p.set(&queue(usize::MAX), "https://s5.example.org/up", None),
             Ok(())
         );
+    }
+
+    #[test]
+    fn a_unified_push_server_that_never_answers_holds_up_no_other_push() {
+        let (listed, requests) = service(201);
+        let p = push(&[&listed], None);
+        p.take_open(true);
+        p.open_here.store(true, Ordering::Relaxed);
+        // A server anyone may name: it takes the connection and never answers.
+        let hang = TcpListener::bind("127.0.0.1:0").unwrap();
+        let open = format!("http://{}/up", hang.local_addr().unwrap());
+        thread::spawn(move || {
+            let mut kept = Vec::new();
+            for stream in hang.incoming() {
+                kept.push(stream);
+            }
+        });
+        let slow = [1u8; 24];
+        let fast = [2u8; 24];
+        *p.endpoints() = HashMap::from([
+            (
+                slow,
+                Address {
+                    endpoint: open,
+                    keys: None,
+                },
+            ),
+            (
+                fast,
+                Address {
+                    endpoint: listed,
+                    keys: None,
+                },
+            ),
+        ]);
+        let started = Instant::now();
+        p.arrived(&slow, Came::Message);
+        thread::sleep(Duration::from_millis(200));
+        p.arrived(&fast, Came::Message);
+        // The push service's push goes at once, not after the other.
+        requests.recv_timeout(Duration::from_secs(2)).unwrap();
+        assert!(started.elapsed() < Duration::from_secs(2));
+        // The one that never answers is given up within its time, and its
+        // server waits before it is tried again.
+        while lock(&p.open_failing, PUSH_LOCK).is_empty() {
+            assert!(started.elapsed() < OPEN_TIMEOUT + Duration::from_secs(3));
+            thread::sleep(Duration::from_millis(50));
+        }
+        let (times, until) = *lock(&p.open_failing, PUSH_LOCK).values().next().unwrap();
+        assert_eq!(times, 1);
+        assert!(until > Instant::now());
     }
 
     #[test]

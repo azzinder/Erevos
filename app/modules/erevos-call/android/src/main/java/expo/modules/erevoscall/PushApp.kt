@@ -24,9 +24,12 @@ import java.util.UUID
 // for us. Keys and addresses are kept in the app's own preferences (PREFS), on the phone only.
 //
 // One instance for each space slot, the space's number, and one for every slot there is (lock/
-// slots.ts), registered all at once, those of spaces that do not use them with a key of their own
-// that no relay has: so the distributor, and whoever can see its list, sees as many registrations
+// slots.ts), registered all at once, each with the key of the relay of the space that asked then:
+// so the distributor, and whoever can see its list, sees as many registrations, with the same key,
 // whether one space turns notifications on or several, and which spaces there are says nothing.
+// Nothing here says which slot a space uses: which relay key its address was made for is kept in
+// the space's own encrypted data (lib/web-push.ts). What is left: a space whose relay has another
+// key registers its slot again with that key, which the distributor sees.
 // A space that turns them off keeps its registration, which no relay pushes to any more; the panic
 // button removes them all (forgetAll).
 object PushApp {
@@ -109,27 +112,25 @@ object PushApp {
   /**
    * Asks the chosen app for the push address of `instance`, for a relay whose key is `vapid`
    * (base64url, its public key), and registers every other slot up to `slots` that has no
-   * registration yet. One kept for the same key is given at once, unless `fresh` (the relay said
-   * the push service no longer takes it): then a new one is asked for. The answer comes through
-   * `answered`, or null is returned with the address kept.
+   * registration yet, with the same key. One kept is given at once, unless `fresh` (the relay said
+   * the push service no longer takes it, or the space's address was made for another key, which
+   * only the space knows): then a new one is asked for. The answer comes through `answered`, or
+   * null is returned with the address kept.
    */
   fun register(context: Context, slots: Int, instance: Int, vapid: String, fresh: Boolean): Address? {
     val app = chosen(context) ?: throw IllegalStateException("no UnifiedPush app")
     val prefs = prefs(context)
     val kept = address(context, instance)
-    if (kept != null && !fresh && prefs.getString("vapid.$instance", null) == vapid) return kept
+    if (kept != null && !fresh) return kept
     for (n in 0 until slots.coerceIn(instance + 1, MOST)) {
       val own = n == instance
       if (!own && prefs.getString("token.$n", null) != null) continue
       // A new token: the old one, if any, goes, with the address it had.
       prefs.getString("token.$n", null)?.let { unregister(context, app, it) }
       val keys = WebPushOpen.newKeys()
-      // The slots no space uses get a key of their own, as a relay's would look.
-      val key = if (own) vapid else b64(WebPushOpen.newKeys().public)
       val token = UUID.randomUUID().toString()
       prefs.edit()
         .putString("token.$n", token)
-        .putString("vapid.$n", key)
         .putString("private.$n", b64(keys.private))
         .putString("public.$n", b64(keys.public))
         .putString("auth.$n", b64(keys.auth))
@@ -140,7 +141,8 @@ object PushApp {
         putExtra(EXTRA_FEATURES, arrayOf(FEATURE_BYTES_MESSAGE))
         putExtra(EXTRA_APPLICATION, context.packageName)
         putExtra(EXTRA_MESSAGE_FOR_DISTRIB, NAME)
-        putExtra(EXTRA_VAPID, key)
+        // The same key for every slot: none tells a space's from one no space uses.
+        putExtra(EXTRA_VAPID, vapid)
       }
     }
     return null
@@ -222,7 +224,7 @@ object PushApp {
       ACTION_UNREGISTERED -> {
         // The app no longer has it: the space asks again as it next opens (healPush).
         val edit = prefs(context).edit()
-        for (name in listOf("token", "vapid", "private", "public", "auth", "endpoint")) edit.remove("$name.$instance")
+        for (name in listOf("token", "private", "public", "auth", "endpoint")) edit.remove("$name.$instance")
         edit.commit()
       }
       ACTION_MESSAGE -> {

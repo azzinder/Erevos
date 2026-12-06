@@ -1827,6 +1827,9 @@ Versteckte Chats und Computer haben das nicht.
   Jeder Bereich hat eine eigene Adresse, und die UnifiedPush-App zeigt Erevos gleich oft, wie viele Bereiche sie auch
   einschalten. Dein Server muss neu genug sein, um solche Adressen anzunehmen. Der Panikknopf entfernt sie alle.
   Wer Erevos in dieser Liste sieht, kann erkennen, dass ein Bereich hier sie eingeschaltet hat, auch einer, den du nicht zeigst.
+  Ein Bereich auf einem anderen Server meldet sich mit dem Schlüssel dieses Servers an, den die UnifiedPush-App sieht:
+  Lass sie in einem Bereich aus, den du nicht zeigst. In ANONYMOUS und INVISIBLE verbindet sich die UnifiedPush-App selbst
+  mit ihrem Server, außerhalb von Tor, sodass dieser Server die Internetadresse des Telefons sieht: Erevos sagt es vor dem Einschalten.
 - **Die Zahl auf dem Symbol:** Mit **Neue Nachrichten melden** bleibt die Meldung, wenn du Erevos mit ungelesenen
   Nachrichten in den Chats und Gruppen des offenen Bereichs verlässt, ohne Ton stehen und sagt, wie viele es sind, mit
   denen, die sie danach meldet; sie geht, solange Erevos sichtbar ist, und kommt wieder, wenn du es verlässt, bis du

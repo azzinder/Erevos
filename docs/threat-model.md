@@ -44,8 +44,12 @@ Notes:
   a UnifiedPush app the person chose: then that app's server sees when something comes for the
   phone (a push of always the same size, encrypted for the phone, at most one every 15 seconds),
   never what or from whom. The relay pushes only to `https:` names with public addresses, so a
-  push address cannot point it at a network of its own. While a space is open, the app waits at
-  the relay itself.
+  push address cannot point it at a network of its own, and sends those pushes apart from the
+  push services', with a short deadline, so a server that never answers delays no one else's. The
+  UnifiedPush app connects outside Tor, so its server sees the phone's internet address; in
+  ANONYMOUS and INVISIBLE the app says so before they are turned on. Every space slot is registered
+  with the same relay key, so the app's list does not tell how many spaces use it; a space on
+  another relay shows that relay's key. While a space is open, the app waits at the relay itself.
 - **Tor** is on Android only, per space, off unless the person turns it on, and carries only relay and Nostr relay connections. Calls,
   through the call relay or direct, never go through Tor. Link previews are not made while Tor is
   on, and the update check refuses to run.

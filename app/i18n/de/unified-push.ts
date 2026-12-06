@@ -19,6 +19,10 @@ export const unifiedPushText: Record<string, string> = {
     "Der Push enthält keine Nachricht und keinen Absender, und was er sagt, ist für dieses Telefon verschlüsselt, aber der Server deiner UnifiedPush-App sieht, wann etwas für dieses Telefon kommt. Du brauchst eine installierte UnifiedPush-App und einen Erevos-Server, der ihre Adressen annimmt. Verborgene Chats bekommen nie Benachrichtigungen.",
   "Each space has a push address of its own, so the address does not tie two spaces together at their server. The UnifiedPush app lists Erevos as many times whether one space turns them on or several, so its list does not say how many spaces there are.":
     "Jeder Bereich hat eine eigene Push-Adresse, die Adresse verbindet also nicht zwei Bereiche an ihrem Server. Die UnifiedPush-App zeigt Erevos gleich oft, ob ein Bereich sie einschaltet oder mehrere, ihre Liste sagt also nicht, wie viele Bereiche es gibt.",
-  "Whoever sees Erevos in that list can tell that some space on this phone turned them on, even one you do not show.":
-    "Wer Erevos in dieser Liste sieht, kann erkennen, dass ein Bereich auf diesem Telefon sie eingeschaltet hat, auch einer, den du nicht zeigst.",
+  "Whoever sees Erevos in that list can tell that some space on this phone turned them on, even one you do not show, and a space on another server registers with that server's key, which the UnifiedPush app sees. So leave them off in a space you do not show.":
+    "Wer Erevos in dieser Liste sieht, kann erkennen, dass ein Bereich auf diesem Telefon sie eingeschaltet hat, auch einer, den du nicht zeigst, und ein Bereich auf einem anderen Server meldet sich mit dem Schlüssel dieses Servers an, den die UnifiedPush-App sieht. Lass sie deshalb in einem Bereich aus, den du nicht zeigst.",
+  "In {mode}, Erevos goes through Tor, but your UnifiedPush app connects to its server by itself, outside Tor, so that server sees this phone's internet address.":
+    "In {mode} geht Erevos über Tor, aber deine UnifiedPush-App verbindet sich selbst mit ihrem Server, außerhalb von Tor, sodass dieser Server die Internetadresse dieses Telefons sieht.",
+  "Turn on anyway":
+    "Trotzdem einschalten",
 };

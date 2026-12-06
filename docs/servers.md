@@ -117,7 +117,9 @@ Mozilla or Microsoft) gets a push of always the same size, encrypted for your br
 - **It does not see** what came or from whom.
 
 The Android app uses **no push service** unless you turn on notices while closed for a space, through a UnifiedPush
-app you chose (such as ntfy): its server then gets the same push, encrypted for your phone, and sees the same as above.
+app you chose (such as ntfy): its server then gets the same push, encrypted for your phone, and sees the same as above,
+and your phone's internet address, as that app connects to it outside Tor. Your server sends those pushes apart from the
+others, 5 seconds at most each, so a UnifiedPush server that never answers delays no other notification.
 While a space is open, the app waits at the server itself.
 
 ## GitHub

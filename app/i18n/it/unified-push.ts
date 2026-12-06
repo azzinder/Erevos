@@ -19,6 +19,10 @@ export const unifiedPushText: Record<string, string> = {
     "Il push non porta né messaggi né mittente, e quello che dice è cifrato per questo telefono, ma il server della tua app UnifiedPush vede quando arriva qualcosa per questo telefono. Ti serve un’app UnifiedPush installata e un server di Erevos che accetti i suoi indirizzi. Le chat nascoste non ricevono mai notifiche.",
   "Each space has a push address of its own, so the address does not tie two spaces together at their server. The UnifiedPush app lists Erevos as many times whether one space turns them on or several, so its list does not say how many spaces there are.":
     "Ogni spazio ha un suo indirizzo push, quindi l’indirizzo non lega due spazi sul loro server. L’app UnifiedPush mostra Erevos lo stesso numero di volte sia che le attivi uno spazio sia più spazi, quindi la sua lista non dice quanti spazi ci sono.",
-  "Whoever sees Erevos in that list can tell that some space on this phone turned them on, even one you do not show.":
-    "Chi vede Erevos in quella lista può capire che qualche spazio su questo telefono le ha attivate, anche uno che non mostri.",
+  "Whoever sees Erevos in that list can tell that some space on this phone turned them on, even one you do not show, and a space on another server registers with that server's key, which the UnifiedPush app sees. So leave them off in a space you do not show.":
+    "Chi vede Erevos in quell’elenco può capire che qualche spazio su questo telefono le ha attivate, anche uno che non mostri, e uno spazio su un altro server si registra con la chiave di quel server, che l’app UnifiedPush vede. Quindi lasciale disattivate in uno spazio che non mostri.",
+  "In {mode}, Erevos goes through Tor, but your UnifiedPush app connects to its server by itself, outside Tor, so that server sees this phone's internet address.":
+    "In {mode}, Erevos passa per Tor, ma la tua app UnifiedPush si collega da sola al suo server, fuori da Tor, quindi quel server vede l’indirizzo internet di questo telefono.",
+  "Turn on anyway":
+    "Attiva comunque",
 };

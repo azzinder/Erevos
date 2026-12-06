@@ -19,6 +19,10 @@ export const unifiedPushText: Record<string, string> = {
     "Το push δεν έχει μήνυμα ούτε αποστολέα, και ό,τι λέει είναι κρυπτογραφημένο για αυτό το τηλέφωνο, αλλά ο server της εφαρμογής UnifiedPush βλέπει πότε έρχεται κάτι για αυτό το τηλέφωνο. Χρειάζεσαι εγκατεστημένη μια εφαρμογή UnifiedPush, και server του Erevos που δέχεται τις διευθύνσεις της. Οι κρυφές συνομιλίες δεν έχουν ποτέ ειδοποιήσεις.",
   "Each space has a push address of its own, so the address does not tie two spaces together at their server. The UnifiedPush app lists Erevos as many times whether one space turns them on or several, so its list does not say how many spaces there are.":
     "Κάθε χώρος έχει δική του διεύθυνση push, οπότε η διεύθυνση δεν δένει δύο χώρους μεταξύ τους στον server τους. Η εφαρμογή UnifiedPush δείχνει το Erevos τις ίδιες φορές είτε τις ενεργοποιήσει ένας χώρος είτε περισσότεροι, οπότε η λίστα της δεν λέει πόσοι χώροι υπάρχουν.",
-  "Whoever sees Erevos in that list can tell that some space on this phone turned them on, even one you do not show.":
-    "Όποιος δει το Erevos σε αυτή τη λίστα μπορεί να καταλάβει ότι κάποιος χώρος σε αυτό το τηλέφωνο τις ενεργοποίησε, ακόμη κι ένας που δεν δείχνεις.",
+  "Whoever sees Erevos in that list can tell that some space on this phone turned them on, even one you do not show, and a space on another server registers with that server's key, which the UnifiedPush app sees. So leave them off in a space you do not show.":
+    "Όποιος δει το Erevos σε αυτή τη λίστα μπορεί να καταλάβει ότι κάποιος χώρος σε αυτό το τηλέφωνο τις ενεργοποίησε, ακόμη κι ένας που δεν δείχνεις, και ένας χώρος σε άλλον server γράφεται με το κλειδί εκείνου του server, που το βλέπει η εφαρμογή UnifiedPush. Γι' αυτό άφησέ τες ανενεργές σε χώρο που δεν δείχνεις.",
+  "In {mode}, Erevos goes through Tor, but your UnifiedPush app connects to its server by itself, outside Tor, so that server sees this phone's internet address.":
+    "Στο {mode}, το Erevos περνά από το Tor, αλλά η εφαρμογή UnifiedPush συνδέεται μόνη της στον server της, έξω από το Tor, οπότε εκείνος ο server βλέπει τη διεύθυνση internet αυτού του τηλεφώνου.",
+  "Turn on anyway":
+    "Ενεργοποίηση παρ' όλα αυτά",
 };
