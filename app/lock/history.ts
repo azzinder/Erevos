@@ -84,7 +84,7 @@ export type Kept = [
  * when its sender ended the poll it is (this phone's clock); `j`, the contact card it is (a vCard,
  * lib/card-share.ts; its text says it).
  */
-type More = { h?: string; r?: string; g?: string; q?: 1; p?: string; y?: string; o?: string; n?: number; f?: 1; s?: string; l?: Place; k?: Poll; a?: number[]; b?: number[]; w?: Preview; d?: 1; t?: 1; e?: number; v?: Route; z?: number; c?: Resend; m?: Pay; u?: number; x?: number; j?: string; i?: number };
+type More = { h?: string; r?: string; g?: string; q?: 1; p?: string; y?: string; o?: string; n?: number; f?: 1; s?: string; l?: Place; k?: Poll; a?: number[]; b?: number[]; w?: Preview; d?: 1; t?: 1; e?: number; v?: Route; z?: number; c?: Resend; m?: Pay; u?: number; x?: number; j?: string; i?: number; L?: LoraLater };
 
 /**
  * A safety message as sealed once (lib/safety.ts): the packets and where they go (the contact's
@@ -110,6 +110,28 @@ export function isResend(value: unknown): value is Resend {
     v.p.length <= 4 &&
     v.p.every((p) => typeof p === 'string' && p.length <= 90_000 && B64.test(p)) &&
     (v.m === undefined || v.m === 'quiet')
+  );
+}
+
+/**
+ * Ours, a text that went through the server or Nostr, while no word came that it reached their
+ * phone (lib/lora-later.ts): its packets `p`, to go over LoRa too, how many times they went `n`, and
+ * when they first did `f` (this phone's clock), counted for the hour's most after `p` is let go.
+ */
+export type LoraLater = { p?: string[]; n: number; f?: number };
+
+/** Whether `value`, as kept, is a LoraLater: at most two packets, each LoRa's size at most. */
+export function isLoraLater(value: unknown): value is LoraLater {
+  const v = value as Partial<LoraLater> | null;
+  return (
+    !!v &&
+    typeof v.n === 'number' &&
+    Number.isInteger(v.n) &&
+    v.n >= 0 &&
+    v.n <= 2 &&
+    (v.f === undefined || (typeof v.f === 'number' && Number.isFinite(v.f) && v.f > 0)) &&
+    (v.p === undefined || (Array.isArray(v.p) && v.p.length > 0 && v.p.length <= 2 && v.p.every((p) => typeof p === 'string' && p.length <= 4200 && B64.test(p)))) &&
+    (v.p !== undefined || v.f !== undefined)
   );
 }
 
@@ -185,6 +207,8 @@ export type Parts = {
   paid?: number;
   /** A photo to see once (lib/see-once.ts) whose file this phone let go of: theirs once seen, ours once it reached them (milliseconds). */
   seenOnce?: number;
+  /** Ours, a text to go over LoRa too while no word came that it reached them (lib/lora-later.ts). */
+  loraLater?: LoraLater;
 };
 
 type Fields = Omit<Message, 'peer'>;
@@ -197,7 +221,7 @@ function letGoOnce<M extends Fields>(m: M, now: number): M {
 }
 
 // A message's Parts as kept in More, and back.
-function moreOf({ re, myReaction, theirReaction, pinned, starred, sticker, place, poll, myVote, theirVote, closed, card, preview, forwarded, nostr, route, edited, safety, resend, pay, paid, seenOnce }: Parts): More {
+function moreOf({ re, myReaction, theirReaction, pinned, starred, sticker, place, poll, myVote, theirVote, closed, card, preview, forwarded, nostr, route, edited, safety, resend, pay, paid, seenOnce, loraLater }: Parts): More {
   return {
     ...(re ? { p: re } : {}),
     ...(myReaction ? { y: myReaction } : {}),
@@ -221,6 +245,7 @@ function moreOf({ re, myReaction, theirReaction, pinned, starred, sticker, place
     ...(pay ? { m: pay } : {}),
     ...(pay && paid ? { u: paid } : {}),
     ...(seenOnce ? { i: seenOnce } : {}),
+    ...(loraLater ? { L: loraLater } : {}),
   };
 }
 
@@ -248,6 +273,7 @@ function partsOf(more: More | undefined): Parts {
     ...(more?.m ? { pay: more.m } : {}),
     ...(more?.m && more.u ? { paid: more.u } : {}),
     ...(typeof more?.i === 'number' && more.i > 0 ? { seenOnce: more.i } : {}),
+    ...(more?.L ? { loraLater: more.L } : {}),
   };
 }
 
@@ -284,7 +310,7 @@ const QUEUE_ID = /^[0-9a-f]{48}$/;
 
 // What is said of ours only is kept of ours only.
 function checkedMore(value: unknown, mine: boolean): More | undefined {
-  const v = value as { h?: unknown; r?: unknown; g?: unknown; q?: unknown; p?: unknown; y?: unknown; o?: unknown; n?: unknown; f?: unknown; s?: unknown; l?: unknown; k?: unknown; a?: unknown; b?: unknown; w?: unknown; d?: unknown; t?: unknown; e?: unknown; v?: unknown; z?: unknown; c?: unknown ; m?: unknown; u?: unknown; x?: unknown; j?: unknown; i?: unknown } | null;
+  const v = value as { h?: unknown; r?: unknown; g?: unknown; q?: unknown; p?: unknown; y?: unknown; o?: unknown; n?: unknown; f?: unknown; s?: unknown; l?: unknown; k?: unknown; a?: unknown; b?: unknown; w?: unknown; d?: unknown; t?: unknown; e?: unknown; v?: unknown; z?: unknown; c?: unknown ; m?: unknown; u?: unknown; x?: unknown; j?: unknown; i?: unknown; L?: unknown } | null;
   if (!v || typeof v !== 'object') return undefined;
   const place = checkedPlace(v.l);
   const poll = checkedPoll(v.k);
@@ -317,6 +343,7 @@ function checkedMore(value: unknown, mine: boolean): More | undefined {
     ...(mine && isSafetyHours(v.z) ? { z: v.z, ...(isResend(v.c) ? { c: v.c } : {}) } : {}),
     ...(pay ? { m: pay, ...(count(v.u) ? { u: count(v.u) } : {}) } : {}),
     ...(count(v.i) ? { i: count(v.i) } : {}),
+    ...(mine && isLoraLater(v.L) ? { L: v.L } : {}),
   };
   return Object.keys(more).length > 0 ? more : undefined;
 }
@@ -785,6 +812,18 @@ export class History {
     const kept = this.data.chats[peer]?.find((m) => m[3] === tag);
     if (!kept || !kept[9]?.z || kept[6] !== WAITING || kept[1] !== 1) return Promise.resolve(false);
     return this.change(peer, tag, { at });
+  }
+
+  /** Ours with a LoraLater (lib/lora-later.ts), newest first. */
+  loraLater(): (Message & { loraLater: LoraLater })[] {
+    const out: (Message & { loraLater: LoraLater })[] = [];
+    for (const [peer, list] of Object.entries(this.data.chats)) for (const m of list) if (m[1] === 1 && m[9]?.L) out.push({ peer, ...unpack(m) } as Message & { loraLater: LoraLater });
+    return out.sort((a, b) => b.at - a.at);
+  }
+
+  /** Sets what of ours goes over LoRa too (lib/lora-later.ts), or none; with `route`, the way it went now. False if it is gone. */
+  setLoraLater(peer: string, tag: string, later: LoraLater | undefined, route?: Route): Promise<boolean> {
+    return this.change(peer, tag, { loraLater: later, ...(route ? { route } : {}) });
   }
 
   /** Ours held for later is held anew (lib/waiting.ts, holdAgain): by `held` now, for the contact's queue `heldFor`. False if it is gone. */

@@ -554,6 +554,11 @@ desactivado salvo que configures una radio, y solo en Android.
 - **También por LoRa:** en los detalles de un chat, mientras tu radio esté conectada, tus mensajes para ese contacto
   van por LoRa además del servidor, para alguien que a menudo está sin internet. Cada uno ocupa unos segundos de
   emisión.
+- **Cuando no llega confirmación:** un texto tuyo que fue por el servidor, y del que no llegó **✓✓** en diez minutos,
+  va solo también por LoRa mientras tu radio está conectada, y una vez más a los treinta minutos, a cualquier
+  contacto; de los chats ocultos solo mientras están abiertos. Como mucho diez textos por hora, primero los más
+  nuevos; su menú dice entonces que fue por el servidor y por LoRa. El teléfono del contacto lo muestra una vez, por
+  el camino que llegue primero.
 - **Cuando la radio se reinicia** con ajustes nuevos, lo que espera sale solo en cuanto vuelve a conectarse.
 - **Piezas de repuesto, y textos largos comprimidos:** un mensaje de dos piezas o más va con piezas de repuesto
   detrás, una por cada cuatro, para que el Erevos de tu contacto rehaga las piezas perdidas por el camino, sin

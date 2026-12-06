@@ -11,6 +11,7 @@ import { CAN_KEEP_PRIVATE, keepPrivate, loadScreenPrivacy } from '../lib/screen-
 import { notYoursToSee } from '../lib/see-once';
 import { CAN_DIRECT, canLora, HAS_LINKS, HAS_RADIO, lora, SAMSUNG } from '../lib/radio';
 import { loraSent, loraSentState } from '../lib/lora-sent';
+import { loraLaterOf, loraLaterSend, sendLoraLater } from '../lib/lora-later';
 import { hiddenLive, live, liveGroupOf } from '../lib/live-place';
 import { followGroupMap, tellGroup } from '../lib/group-live';
 import { joinedWhileSharing } from '../lib/group-live-ask';
@@ -18,7 +19,7 @@ import { outings } from '../lib/outing';
 import { CAN_GIVE } from '../lib/give-app';
 import { pastedLink } from '../lib/open-link';
 import { nearbyOn as nearbyOnNow, nearbySettings, setAwareKept, setCarryingKept, setDirectKept, setLanKept, setNearbyKept } from '../lib/nearby-links';
-import { Nearby, nearby, SMS_LINK, TooLargeForSlowWayError, TooLargeForSmsError, type Delivery, type NearHeard } from '../lib/nearby';
+import { MAX_SLOW, Nearby, nearby, SMS_LINK, TooLargeForSlowWayError, TooLargeForSmsError, type Delivery, type NearHeard } from '../lib/nearby';
 import { openHeldIn, openPlaceNearby, placeNear, unopenedNearby, type PlaceOpener } from '../lib/place-nearby';
 import { canWait, dropHeld, handOverHidden, heldAfter, heldFor, keepUnsent, newWay, onTriesDue, Owed, OwedError, sendWaiting, takeBack, type SendPlace, type Unsent, type Went } from '../lib/waiting';
 import { currentCall, soon } from '../lib/call';
@@ -180,7 +181,7 @@ import { setOpenHiddenPlace, useOpenHiddenPlace } from '../lib/hidden-contacts';
 import { giveLinkedName } from '../lib/linked-name';
 import { linkCard, onSealedChange, type Place as SealedPlace } from '../lib/sealed-contacts';
 import { linkedCardNumber, type Among, type Card as ContactCard } from '../lib/contact-book';
-import { History, isTag, newTag, WAITING, withMark, type Mark, type Message as Kept, type Parts, type Route } from '../lock/history';
+import { History, isTag, newTag, WAITING, withMark, type LoraLater, type Mark, type Message as Kept, type Parts, type Route } from '../lock/history';
 import { currentSpace } from '../lock/keys';
 import { changedRelaySettings, loadCurrentSpaceData, loadHiddenData, loadSpaceData, NO_LENDING, relaySettingsOf, updateCurrentSpaceData, updateHiddenData, updateSpaceData, watchHiddenData, watchSpaceData, type Queue, type RelaySettings, type SpaceData } from '../lock/space-data';
 import { isGroupPacket, memberName, noteText, type GroupInfo } from '../lib/groups';
@@ -1700,12 +1701,16 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     });
     // And what failed, once its wait is over, with nothing else happening (#113).
     const stopTries = onTriesDue(() => void sendWaitingNow.current(false));
+    // And, each minute, what went with no word that it came and is due over LoRa (lib/lora-later.ts),
+    // with no internet to look at the server.
+    const loraLaterTimer = setInterval(() => void loraLaterNow.current(), 60_000);
     const stopWatchingLora = lora.onChange(() => setNearbyChanged((n) => n + 1));
     const release = takeNearby((link, packet) => nearbyCame.current(link, packet));
     return () => {
       active = false;
       stopWatching();
       stopTries();
+      clearInterval(loraLaterTimer);
       stopWatchingLora();
       release();
     };
@@ -3701,7 +3706,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const said = extra.more?.live;
     if (said && placeGroups && canGroup()) await tellGroup(hiddenLive, await placeGroups.groups(), of.group, said, placeGroups.transport);
   };
-  async function sendToContact(target: Relay | null, identity: string, text: string, extra: Extra = {}, waits = false): Promise<{ tag: string; timer: number; way: Delivery }> {
+  async function sendToContact(target: Relay | null, identity: string, text: string, extra: Extra = {}, waits = false): Promise<{ tag: string; timer: number; way: Delivery; loraLater?: LoraLater }> {
     if (!e2e) throw new Error(notOpen());
     // A hidden place that rings says its ring queue (lock/hidden-ring.ts); '' tells contacts it no
     // longer rings. The space's own chats never ring, so they say nothing of one.
@@ -3718,7 +3723,10 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     if (target && extra.call) void ringOffer(e2e, target, identity, extra.call, sealed.packet.length).catch(() => undefined);
     // Writing, reacting or pinning in a message request accepts it.
     if (text || extra.react || acts(extra.more ?? {})) setContacts(e2e.contacts());
-    return { tag: sealed.tag, timer: sealed.timer, way };
+    // Words that went through the server or Nostr go over LoRa too, later, while no word comes that
+    // they reached their phone (lib/lora-later.ts): their packets are kept with them for that.
+    const later = text && !extra.call && (way === 'relay' || way === 'nostr') ? loraLaterOf(sealed.first ? [sealed.first, sealed.packet] : [sealed.packet], MAX_SLOW) : undefined;
+    return { tag: sealed.tag, timer: sealed.timer, way, ...(later ? { loraLater: later } : {}) };
   }
 
   // Hands a contact's packets to their phone, after the first packet of the conversation if the
@@ -3898,6 +3906,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   }
 
   function wayOf(m: Message): string | undefined {
+    if (m.nostr && m.mine && m.route === 'relay-lora') return t('Went through Nostr and over LoRa.');
     if (m.nostr) return m.mine ? t('Went through Nostr.') : t('Came through Nostr.');
     if (m.route === 'relay') return m.mine ? t('Went through the server.') : t('Came through the server.');
     if (m.route === 'nearby') return m.mine ? t('Went to their phone nearby.') : t('Came from a phone nearby.');
@@ -3997,14 +4006,14 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const extra = { lasts, quiet, ...answer, more: carried, tag: sealedAs };
     try {
       let bare = false;
-      const { tag, timer, way } = await sendToContact(relayTarget(), identity, text, extra, true).catch((error: unknown) => {
+      const { tag, timer, way, loraLater } = await sendToContact(relayTarget(), identity, text, extra, true).catch((error: unknown) => {
         if (!(error instanceof TooLargeForSlowWayError) || !carried.preview) throw error;
         // Sealed anew without it, for LoRa or SMS only: the relay just failed.
         bare = true;
         return sendToContact(null, identity, text, { ...extra, more: withoutPreview(carried) }, true);
       });
       shown();
-      addMessage(to, text, true, tag, timer, undefined, undefined, 0, Date.now(), { ...(bare ? { ...answer, ...withoutPreview(carried) } : parts), ...wayParts(way) });
+      addMessage(to, text, true, tag, timer, undefined, undefined, 0, Date.now(), { ...(bare ? { ...answer, ...withoutPreview(carried) } : parts), ...wayParts(way), ...(loraLater ? { loraLater } : {}) });
       const sent = sentNote(way, quiet ? t('Sent without sound') : t('Sent'), label(to, contacts));
       const said = timer ? t('{sent} It disappears from both phones {time} after it is read.', { sent, time: timerLabel(timer) }) : sent;
       const without = way === 'sms' ? t('It went without the link’s preview, which is too much for SMS.') : t('It went without the link’s preview, which is too much for LoRa.');
@@ -4165,12 +4174,22 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // holds for later for a contact whose queue moved is held anew, and what it holds for one deleted
   // or blocked is dropped.
   const sendWaitingNow = useRef((_relayUp: boolean) => Promise.resolve([] as Went[]));
+  // What went through the server with no word yet that it came goes over LoRa too, when due
+  // (lib/lora-later.ts), shown as gone over LoRa too.
+  const loraLaterNow = useRef(() => Promise.resolve());
+  loraLaterNow.current = async () => {
+    const kept = history.current;
+    if (!kept) return;
+    const overLora = await sendLoraLater(kept, loraLaterSend).catch(() => []);
+    if (overLora.length > 0) setMessages((list) => list.map((m) => (overLora.some((o) => o.peer === m.peer && o.tag === m.tag) ? { ...m, route: 'relay-lora' as const } : m)));
+  };
   sendWaitingNow.current = async (relayUp) => {
     const kept = history.current;
     if (!e2e || !kept) return [];
     // With the relay down, hidden chats' wait, but for what goes through Nostr.
     if (hiddenKey && relayUp) await owed.current.retry(e2e, relayTarget()).catch(() => undefined);
     const went = await sendWaiting({ e2e, history: kept }, waitingPlace(relayUp)).catch(() => [] as Went[]);
+    await loraLaterNow.current();
     if (went.length > 0) {
       setMessages((list) =>
         list.map((m) => {

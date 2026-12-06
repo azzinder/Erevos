@@ -582,6 +582,11 @@ tant que tu ne configures pas de radio, et sur Android seulement.
 - **Aussi par LoRa :** dans les détails d’une discussion, tant que ta radio est connectée, tes messages pour ce
   contact passent par LoRa en plus du serveur, pour quelqu’un souvent sans internet. Chacun prend quelques secondes
   d’émission.
+- **Quand aucune confirmation ne vient :** un texte à toi passé par le serveur, pour lequel aucun **✓✓** n’est venu
+  en dix minutes, part tout seul aussi par LoRa tant que ta radio est reliée, et une fois de plus à trente minutes,
+  vers n’importe quel contact ; ceux des discussions cachées seulement tant qu’elles sont ouvertes. Au plus dix textes
+  par heure, les plus récents d’abord ; son menu dit alors qu’il est passé par le serveur et par LoRa. Le téléphone du
+  contact le montre une fois, par le chemin arrivé en premier.
 - **Quand la radio redémarre** avec de nouveaux réglages, ce qui attend part tout seul dès qu’elle est reconnectée.
 - **Pièces de secours, et textes longs compressés :** un message de deux pièces ou plus part avec des pièces de
   secours après lui, une pour quatre, pour que l’Erevos de ton contact refasse les pièces perdues en route, sans rien

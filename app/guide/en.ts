@@ -519,6 +519,10 @@ radio, and on Android only.
   sent in time. Only **✓✓** says it came to their phone.
 - **Over LoRa too:** in a chat's details, while your radio is linked, your messages to that contact go over LoRa as
   well as through the server, for someone often without internet. Each takes a few seconds of air time.
+- **When no word comes:** a text of yours that went through the server, and to which no **✓✓** came after ten
+  minutes, goes over LoRa too by itself while your radio is linked, and once more at thirty minutes, to any contact,
+  hidden chats' only while they are open. At most ten texts an hour, the newest first; its menu then says it went
+  through the server and over LoRa. Their phone shows it once, whichever way it came first.
 - **When the radio restarts** with new settings, what waits goes by itself once it is linked again.
 - **Spare pieces, and long texts packed:** a message of two pieces or more goes with spare pieces after it, one for
   every four, so your contact's Erevos makes up pieces lost on the way, with nothing sent again; they take a little

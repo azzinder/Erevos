@@ -551,6 +551,11 @@ que você configure um rádio, e só no Android.
   ou não deu para enviá-la a tempo. Só o **✓✓** diz que chegou ao celular da pessoa.
 - **Também por LoRa:** nos detalhes de uma conversa, enquanto o seu rádio estiver conectado, as suas mensagens para
   esse contato vão por LoRa além do servidor, para quem fica muito sem internet. Cada uma ocupa alguns segundos no ar.
+- **Quando não vem confirmação:** um texto seu que foi pelo servidor, e para o qual não veio **✓✓** em dez minutos,
+  vai sozinho também por LoRa enquanto o seu rádio está conectado, e mais uma vez aos trinta minutos, para qualquer
+  contato; dos chats ocultos só enquanto estão abertos. No máximo dez textos por hora, os mais novos primeiro; o menu
+  dele diz então que foi pelo servidor e por LoRa. O celular do contato mostra uma vez, pelo caminho que chegar
+  primeiro.
 - **Quando o rádio reinicia** com novas configurações, o que está esperando sai sozinho assim que ele se conecta de
   novo.
 - **Peças de reserva, e textos longos compactados:** uma mensagem de duas peças ou mais vai com peças de reserva

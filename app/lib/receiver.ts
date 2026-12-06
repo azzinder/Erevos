@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { loraLaterSend, sendLoraLater } from './lora-later';
 import { newTag, type Message, type Route } from '../lock/history';
 import type { QueueKind, QueuesData } from '../lock/queues-data';
 import { loadCurrentSpaceData, type Queue } from '../lock/space-data';
@@ -760,6 +761,8 @@ async function lookOnce(state: State, stop: () => boolean): Promise<boolean> {
   await expireTextInvites(place.own).catch(() => undefined);
   // What waited to go, now that the relay answers (lib/waiting.ts).
   if (!failed && (await sendWaiting(chats, sendPlace(place, true)).catch(() => [])).length > 0) changed = true;
+  // What went with no word yet that it came goes over LoRa too, when due (lib/lora-later.ts).
+  if ((await sendLoraLater(chats.history, loraLaterSend).catch(() => [])).length > 0) changed = true;
   // Imported chats shared, going and coming in rounds while Erevos runs (lib/share-rounds.ts).
   if (!failed) driveShares({ chats, own: here.own, send: (identity, rounds) => tell(chats, here, identity, { more: { rounds } }), stopped: stop });
   lookWhenDue(nextDue(chats.history));
@@ -803,7 +806,7 @@ function retryWaiting(): void {
   // As the space closes under it, there is nothing to send.
   void Promise.resolve()
     .then(() => spaceChats())
-    .then((chats) => sendWaiting(chats, sendPlace(lastPlace, false)))
+    .then(async (chats) => [...(await sendWaiting(chats, sendPlace(lastPlace, false))), ...(await sendLoraLater(chats.history, loraLaterSend).catch(() => []))])
     .then((went) => {
       if (went.length > 0) listeners.forEach((listener) => listener());
     })

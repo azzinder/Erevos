@@ -129,7 +129,7 @@ const MAX_PIECES = 8;
 // The largest packet sent to every phone nearby; larger ones go to a contact heard nearby only.
 const MAX_SPREAD = 8 * 1024;
 // The most a slow link takes for one message, in all: a text with the conversation's first packet.
-const MAX_SLOW = 3 * 1024;
+export const MAX_SLOW = 3 * 1024;
 // How long after a contact was last heard over a slow link what goes to them goes over it too.
 const SLOW_TOO_FOR = 3600_000;
 // Packets for none of the open chats, kept for the other spaces: how many, and how long.
@@ -523,6 +523,15 @@ export class Nearby {
     let reached = 0;
     for (const other of links) if (this.sendOn(other, all)) reached++;
     return reached > 0 ? 'spread' : null;
+  }
+
+  /**
+   * Sends a contact's packets over LoRa only, now (lib/lora-later.ts): on the radio link they were
+   * heard on, or to every radio in reach. False when no radio is linked, they are too large, or the
+   * radio refused them, as most of the hour's air time is spent.
+   */
+  overSlow(identity: string, packets: Uint8Array[]): boolean {
+    return this.hasSlow() && this.toLinks(identity, packets, true) !== null;
   }
 
   /**

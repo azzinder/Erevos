@@ -586,6 +586,11 @@ dazwischen. Es ist aus, solange du kein Funkgerät einstellst, und nur auf Andro
 - **Auch über LoRa:** In den Details eines Chats gehen deine Nachrichten an diesen Kontakt, solange dein Funkgerät
   verbunden ist, neben dem Server auch über LoRa, für jemanden, der oft ohne Internet ist. Jede braucht ein paar
   Sekunden Sendezeit.
+- **Wenn keine Bestätigung kommt:** Ein Text von dir, der über den Server ging und für den nach zehn Minuten kein
+  **✓✓** kam, geht von selbst auch über LoRa, solange dein Funkgerät verbunden ist, und noch einmal nach dreißig
+  Minuten, an jeden Kontakt, aus versteckten Chats nur, solange sie offen sind. Höchstens zehn Texte pro Stunde, die
+  neuesten zuerst; sein Menü sagt dann, dass er über den Server und über LoRa ging. Das Telefon des Kontakts zeigt ihn
+  einmal, auf welchem Weg er zuerst ankam.
 - **Startet das Funkgerät** mit neuen Einstellungen neu, geht, was wartet, von selbst, sobald es wieder verbunden ist.
 - **Ersatzstücke, und lange Texte gepackt:** Eine Nachricht aus zwei Stücken oder mehr geht mit Ersatzstücken
   danach, eines für je vier, damit das Erevos deines Kontakts unterwegs verlorene Stücke ersetzt, ohne dass etwas

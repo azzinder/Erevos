@@ -12,6 +12,7 @@ export const loraStateText: Record<string, string> = {
   'Your radio could not send it in time, or was unlinked first: it did not go over LoRa. Send it again once the radio is linked.': 'Dein Funkgerät konnte es nicht rechtzeitig senden oder wurde vorher getrennt: Es ging nicht über LoRa. Sende es noch einmal, sobald das Funkgerät verbunden ist.',
   'Came over LoRa.': 'Über LoRa empfangen.',
   'Went through the server and over LoRa.': 'Über den Server und über LoRa gesendet.',
+  'Went through Nostr and over LoRa.': 'Über Nostr und über LoRa gesendet.',
   '{what} through the server and over LoRa, end-to-end encrypted.': '{what}: über den Server und über LoRa, Ende-zu-Ende-verschlüsselt.',
   'Over LoRa too': 'Auch über LoRa',
   'While your LoRa radio is linked, your messages to them go over LoRa too, besides the server, for when they have no internet. Each takes a few seconds of the air time LoRa allows.': 'Solange dein LoRa-Funkgerät verbunden ist, gehen deine Nachrichten an sie neben dem Server auch über LoRa, für den Fall, dass sie kein Internet haben. Jede braucht ein paar Sekunden der Sendezeit, die LoRa erlaubt.',

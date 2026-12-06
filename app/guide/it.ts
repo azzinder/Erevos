@@ -554,6 +554,11 @@ mezzo. È disattivato finché non imposti una radio, e solo su Android.
 - **Anche tramite LoRa:** nei dettagli di una chat, finché la tua radio è collegata, i tuoi messaggi a quel contatto
   vanno via LoRa oltre che tramite il server, per chi spesso è senza internet. Ognuno occupa qualche secondo di
   trasmissione.
+- **Quando non arriva conferma:** un tuo testo andato tramite il server, per cui non è arrivato **✓✓** entro dieci
+  minuti, va da solo anche tramite LoRa finché la tua radio è collegata, e un’altra volta a trenta minuti, a qualsiasi
+  contatto; dalle chat nascoste solo finché sono aperte. Al massimo dieci testi l’ora, prima i più recenti; il suo
+  menu dice allora che è andato tramite il server e tramite LoRa. Il telefono del contatto lo mostra una volta, dalla
+  via arrivata prima.
 - **Quando la radio si riavvia** con nuove impostazioni, ciò che attende parte da solo appena è di nuovo collegata.
 - **Pezzi di scorta, e testi lunghi compressi:** un messaggio di due pezzi o più parte con pezzi di scorta dopo,
   uno ogni quattro, così l’Erevos del tuo contatto ricostruisce i pezzi persi per strada, senza rimandare nulla;

@@ -114,6 +114,11 @@ and 0.1.15 never came out.
 - **The radio's region checked**: a radio set to another region than the phone's time zone says is shown so, to check;
   with no firmware tested with this Erevos, **Its firmware** says it is not a fault, and a list not fetched says so
   (`app/app/lora.tsx`).
+- **A text that did not come goes over LoRa too**: with a radio linked, a text that went through the server or Nostr
+  and got no word from their phone within ten minutes goes over LoRa by itself, the same packets, and once more at
+  thirty minutes, to any contact; hidden chats' only while open. At most ten texts an hour, newest first, under the
+  radio's air limit. What goes when is kept with the message, encrypted; nothing new on the server or the air
+  (`app/lib/lora-later.ts`, `app/lock/history.ts`, `app/app/chat.tsx`, `app/lib/receiver.ts`).
 
 ### Under the hood
 

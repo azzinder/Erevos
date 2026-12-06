@@ -12,6 +12,7 @@ export const loraStateText: Record<string, string> = {
   'Your radio could not send it in time, or was unlinked first: it did not go over LoRa. Send it again once the radio is linked.': 'Ο ασύρματός σου δεν πρόλαβε να το στείλει, ή αποσυνδέθηκε πρώτα: δεν πήγε μέσω LoRa. Στείλ\' το ξανά μόλις συνδεθεί ο ασύρματος.',
   'Came over LoRa.': 'Ήρθε μέσω LoRa.',
   'Went through the server and over LoRa.': 'Πήγε μέσω του server και μέσω LoRa.',
+  'Went through Nostr and over LoRa.': 'Πήγε μέσω Nostr και μέσω LoRa.',
   '{what} through the server and over LoRa, end-to-end encrypted.': '{what} μέσω του server και μέσω LoRa, κρυπτογραφημένο από άκρη σε άκρη.',
   'Over LoRa too': 'Και μέσω LoRa',
   'While your LoRa radio is linked, your messages to them go over LoRa too, besides the server, for when they have no internet. Each takes a few seconds of the air time LoRa allows.': 'Όσο ο ασύρματος LoRa σου είναι συνδεδεμένος, τα μηνύματά σου προς αυτούς πηγαίνουν και μέσω LoRa, εκτός από τον server, για όταν δεν έχουν internet. Το καθένα παίρνει λίγα δευτερόλεπτα από τον χρόνο εκπομπής που επιτρέπει το LoRa.',
