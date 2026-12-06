@@ -5,7 +5,8 @@
 // The Spanish of the Collection (lock/collection-data.ts, app/collection.tsx and the screens that
 // send to it) (i18n/es/index.ts).
 export const collectionText: Record<string, string> = {
-  "Immich shows the photos you locked there only after you sign in and type your PIN, each time. Sign in with your Immich email and password, or on Immich’s sign-in page in your browser; then type the PIN here.": "Immich muestra las fotos que bloqueaste allí solo después de que inicies sesión y escribas tu PIN, cada vez. Inicia sesión con el correo y la contraseña de Immich, o en la página de inicio de sesión de Immich en tu navegador; luego escribe el PIN aquí.",
+  "Immich shows the photos you locked there only after you sign in and type your PIN. Sign in once, with your Immich email and password or on Immich’s sign-in page in your browser; from then on only the PIN is asked here.": "Immich muestra las fotos que bloqueaste allí solo después de que inicies sesión y escribas tu PIN. Inicia sesión una vez, con el correo y la contraseña de Immich o en la página de inicio de sesión de Immich en tu navegador; desde entonces aquí solo se pide el PIN.",
+  "Sign out of Immich": "Cerrar sesión en Immich",
   "Here everything for Immich goes only through Tor, but the browser does not: it opens the sign-in page straight, and that server sees your address. Email and password stay in Tor.": "Aquí todo lo de Immich va solo por Tor, pero el navegador no: abre la página de inicio de sesión directamente, y ese servidor ve tu dirección. Con correo y contraseña sigues en Tor.",
   "Open the browser without Tor": "Abrir el navegador sin Tor",
   "For the browser, your sign-in service (Authentik, say) must allow this address. Tap to copy it:": "Para el navegador, tu servicio de inicio de sesión (Authentik, por ejemplo) debe permitir esta dirección. Toca para copiarla:",

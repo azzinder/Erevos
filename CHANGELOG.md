@@ -59,6 +59,11 @@ and 0.1.15 never came out.
   fetched in resumable pieces, through Tor if chosen and asked first on mobile data, each checked against the SHA-256 of
   the list; they show live location and outings with no internet, and Erevos Lite has them too (`app/lib/pmtiles.ts`,
   `app/lib/maps.ts`, `app/lib/map-list.ts`, `app/components/offline-map.tsx`, `app/app/maps.tsx`).
+- **Immich's locked photos with the PIN only** (#114): the sign-in to Immich, by email and password or in the browser,
+  is kept for the space in the phone's secure store, encrypted with the space's key, never in a hidden place; leaving
+  **Locked** or the space locking only locks the photos again at the server (`auth/session/lock`), so from then on only
+  the PIN is asked. **Sign out of Immich**, a session the server no longer knows, and the panic button end it there
+  (`auth/logout`) and here (`app/lib/immich-kept.ts`, `app/lib/immich-session.ts`, `app/components/collection-immich.tsx`).
 - **Maps kept encrypted**: each map is kept on the phone in pieces of 16 KiB, each encrypted with AES-256-GCM under a
   key of its own file (HKDF-SHA256 from the maps' key, kept in the phone's keystore, a salt new at each download, and
   the map's id and size), with random file names and an encrypted list; nothing is written while a hidden place is

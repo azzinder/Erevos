@@ -402,7 +402,7 @@ test("the server's albums and folders are listed as Immich writes them, and a fo
   for (const word of ['setAlbums([]);', 'setFolders(null);', 'setAlbum(null);', 'setPath([]);']) assert.ok(tab.includes(word), word);
 });
 
-test("Immich's locked photos: a sign-in in the browser and the PIN, each time, held in memory only, and ended on leaving", () => {
+test("Immich's locked photos: a sign-in once, kept for the space, then the PIN each time; locked again on leaving", () => {
   // The browser comes back to the app's own package, and that link opens only its screen.
   assert.equal(immichRedirectOf('app.erevos'), 'app.erevos:/immich-callback');
   assert.equal(linkHref('app.erevos:/immich-callback?code=a&state=b&iss=https%3A%2F%2Fauth.example.org%2F'), '/immich-callback?code=a&state=b&iss=https%3A%2F%2Fauth.example.org%2F');
@@ -425,7 +425,8 @@ test("Immich's locked photos: a sign-in in the browser and the PIN, each time, h
   assert.match(immichUnlockTrouble(401) ?? '', /PIN/);
 
   const session = read('lib/immich-session.ts');
-  // PKCE, and the mark and the secret in memory only: nothing of a sign-in or a session is written anywhere.
+  // PKCE, and the mark and the secret in memory only: nothing of a sign-in is written anywhere, and a
+  // session only through lib/immich-kept.ts, encrypted with the space's key (#114).
   assert.ok(session.includes("ask({ url: immich.url, key: '' }, tor, 'POST', 'oauth/authorize', { redirectUri: IMMICH_BACK, state, codeChallenge: challengeOf(verifier) })"));
   for (const word of ['secureSet', 'writeFile', 'saveSetting', 'AsyncStorage', 'localStorage', 'console.']) assert.ok(!session.includes(word), word);
   // The sign-in is taken at the first answer, and only its own mark, from the same space, in time, makes a session.
@@ -437,7 +438,7 @@ test("Immich's locked photos: a sign-in in the browser and the PIN, each time, h
   assert.ok(session.includes("visibility: 'locked'"));
   // What it asks: the sign-in, the PIN, the list, and ending the session; nothing of the photos changes.
   const asks = [...session.matchAll(/\bask\(.*?, (?:tor|waiting\.tor), '([A-Z]+)', '([^']+)'/g)].map((m) => `${m[1]} ${m[2]}`);
-  assert.deepEqual(asks.sort(), ['GET auth/status', 'GET server/features', 'POST auth/login', 'POST auth/logout', 'POST auth/session/lock', 'POST auth/session/unlock', 'POST oauth/authorize', 'POST oauth/callback', 'POST search/metadata'].sort(), asks.join(', '));
+  assert.deepEqual(asks.sort(), ['GET auth/status', 'GET server/features', 'POST auth/login', 'POST auth/logout', 'POST auth/session/lock', 'POST auth/session/lock', 'POST auth/session/unlock', 'POST oauth/authorize', 'POST oauth/callback', 'POST search/metadata'].sort(), asks.join(', '));
   // Or with the account's email and password, which go only to the server, sent without the API key, and are forgotten.
   assert.ok(session.includes("ask({ url: immich.url, key: '' }, tor, 'POST', 'auth/login', { email: mail, password })"));
   assert.deepEqual(signInWaysOf({ passwordLogin: true, oauth: false }), { password: true, oauth: false });
@@ -445,8 +446,11 @@ test("Immich's locked photos: a sign-in in the browser and the PIN, each time, h
   assert.deepEqual(signInWaysOf(null), { password: true, oauth: true });
   assert.match(immichPasswordTrouble(401) ?? '', /email and password/);
   assert.equal(immichPasswordTrouble(201), null);
-  // Ended at the server the way it went, when the space locks or closes.
-  assert.ok(session.includes('onImmichStop(() => {') && session.includes('void endAt({ url, key: \'\', session: session.token }, session.tor);'));
+  // Locked again at the server the way it went, when the space locks or closes; the session is kept
+  // for the space. Signing out and the panic button end it there.
+  assert.ok(session.includes('onImmichStop(() => {') && session.includes('void lockAt({ url, key: \'\', session: session.token }, session.tor);'));
+  assert.ok(session.includes('void endAt({ url, key: \'\', session: session.token }, session.tor);'));
+  assert.ok(read('lib/panic.ts').includes('await panicImmichSessions().catch(() => undefined);\n  stopImmich();'));
   const api = read('lib/collection-immich.ts');
   assert.ok(api.includes("immich.session ? { 'x-immich-user-token': immich.session } : { 'x-api-key': immich.key }"));
   assert.ok(api.includes('for (const stop of [...stopping])'));
@@ -454,7 +458,8 @@ test("Immich's locked photos: a sign-in in the browser and the PIN, each time, h
   // The tab: Locked on Android only, not in the hidden chats' Collection; leaving it ends the session and drops what showed.
   const tab = read('components/collection-immich.tsx');
   assert.ok(tab.includes("{lockedOk && CAN_IMMICH_LOCKED ? <Chip label={t('Locked')}"));
-  assert.ok(tab.includes('endImmichSession(url);\n      dropImmichPictures();'));
+  assert.ok(tab.includes('lockImmichSession(url);\n      dropImmichPictures();'));
+  assert.ok(tab.includes("onPress={() => endImmichSession(server.url)}"));
   assert.ok(tab.includes('setPin(\'\');') && tab.includes('setPassword(\'\');'));
   assert.ok(read('app/collection.tsx').includes('lockedOk={!inHidden}'));
   // The browser never goes through Tor: where everything for Immich does, the owner is asked first,
@@ -464,4 +469,25 @@ test("Immich's locked photos: a sign-in in the browser and the PIN, each time, h
   assert.ok(session.includes('export const IMMICH_BACK = immichRedirectOf(DRIVE_PACKAGE);'));
   const back = read('app/immich-callback.tsx');
   assert.ok(back.includes('finishImmichSignIn(') && back.includes('if (!CAN_IMMICH_LOCKED)'));
+});
+
+test('a session to Immich is kept for its space only, encrypted with its key, and goes with the panic button', async () => {
+  const { keepImmichSessions, keptImmichSessions, forgetKeptImmichSessions } = await import('../lib/immich-kept');
+  const { secureGet } = await import('../lib/secure');
+  const one = randomBytes(32);
+  const two = randomBytes(32);
+  setCurrentSpace(1, one);
+  await keepImmichSessions(1, { 'https://photos.example.org': { token: 'tok-one', tor: true } });
+  const raw = await secureGet('erevos.immich.1');
+  assert.ok(raw && !raw.includes('tok-one') && !raw.includes('photos.example.org'));
+  assert.deepEqual((await keptImmichSessions()).sessions, { 'https://photos.example.org': { token: 'tok-one', tor: true } });
+  // Another space reads nothing of it, nor writes for the first.
+  setCurrentSpace(2, two);
+  assert.deepEqual((await keptImmichSessions()).sessions, {});
+  await keepImmichSessions(1, {});
+  setCurrentSpace(1, one);
+  assert.equal(Object.keys((await keptImmichSessions()).sessions).length, 1);
+  await forgetKeptImmichSessions();
+  assert.equal(await secureGet('erevos.immich.1'), null);
+  setCurrentSpace(null);
 });

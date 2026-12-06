@@ -7,6 +7,7 @@ import { Platform } from 'react-native';
 import { collectionNative } from '../modules/erevos-collection';
 import { device, type PanicResponder, type PanicState } from '../modules/erevos-device';
 import { stopImmich } from './collection-immich';
+import { panicImmichSessions } from './immich-session';
 import { dropCollectionMemory } from './collection-memory';
 import { stopCollectionServers } from './collection-webdav';
 import { t } from './i18n';
@@ -111,6 +112,8 @@ export async function wipeNow(backupsIn = ''): Promise<void> {
   collectionNative?.panic();
   dropCollectionMemory();
   stopCollectionServers();
+  // Signed out of Immich, and the sessions kept for the space go, before anything stops.
+  await panicImmichSessions().catch(() => undefined);
   stopImmich();
   if (CAN_PANIC_APP && device?.wipeNow?.()) return;
   if (Platform.OS !== 'web') throw new Error(t('Erevos cannot wipe itself here.'));

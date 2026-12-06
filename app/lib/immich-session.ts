@@ -7,6 +7,7 @@ import { Platform } from 'react-native';
 import { currentSpace } from '../lock/keys';
 import { ask, jsonOf, onImmichStop, type ImmichWho } from './collection-immich';
 import { randomBytes, sha256Bytes, toBase64Url, utf8Encode } from './crypto';
+import { forgetKeptImmichSessions, keepImmichSessions, keptImmichSessions } from './immich-kept';
 import { DRIVE_PACKAGE } from './google-drive-ids';
 import { t } from './i18n';
 import { assetsOf, hasPinOf, IMMICH_PAGE, IMMICH_PIN, immichPasswordTrouble, immichRedirectOf, immichSignInTrouble, immichTrouble, immichUnlockTrouble, sessionTokenOf, signInPageOf, signInWaysOf, type ImmichAsset } from './immich-api';
@@ -26,8 +27,11 @@ import { assetsOf, hasPinOf, IMMICH_PAGE, IMMICH_PIN, immichPasswordTrouble, imm
 //    asked again on the way back), and are taken at the first answer: the server alone turns the
 //    code into a session (oauth/callback).
 // 3. The owner types the PIN here; it goes to the server (auth/session/unlock) and is not kept.
-// The session is held in memory only, never written anywhere. Leaving the locked photos, closing the
-// Immich tab, or the space locking ends it at the server (auth/session/lock, auth/logout) and here.
+// The session is kept for the space, encrypted with its key (lib/immich-kept.ts; the owner's word,
+// 2026-12-06, #114: the browser only the first time, then only the PIN). Leaving the locked photos,
+// closing the Immich tab, or the space locking locks them again at the server (auth/session/lock);
+// the session stays. Signing out, a session the server no longer knows, and the panic button end
+// it at the server (auth/logout) and here, and it is kept no more.
 // Every request but the browser's goes as the rest of the tab's (lib/collection-immich.ts): through
 // Tor as the place's switch says. Android only: the browser comes back to the app.
 
@@ -44,8 +48,26 @@ export const CAN_IMMICH_LOCKED = Platform.OS === 'android' && DRIVE_PACKAGE !== 
 type Pending = { url: string; tor: boolean; space: number; hidden: boolean; state: string; verifier: string; at: number };
 let pending: Pending | null = null;
 
-// The sessions, by the server's address, with whether they go only through Tor: in memory only.
+// The sessions, by the server's address, with whether they go only through Tor: those of the space
+// open, read from where it keeps them once (`restoredFor`, the space, or -1).
 const sessions = new Map<string, { token: string; tor: boolean }>();
+let restoredFor = -1;
+
+/** Reads the sessions the space open kept, once each time it opens. */
+export async function restoreImmichSessions(): Promise<void> {
+  const space = spaceNow();
+  if (space < 0 || restoredFor === space) return;
+  const got = await keptImmichSessions();
+  if (got.space !== space || spaceNow() !== space || restoredFor === space) return;
+  restoredFor = space;
+  for (const [url, session] of Object.entries(got.sessions)) if (!sessions.has(url)) sessions.set(url, session);
+  told();
+}
+
+// Keeps the space's sessions as they are now.
+function keep(): void {
+  void keepImmichSessions(spaceNow(), Object.fromEntries(sessions));
+}
 
 // The space open now, or -1.
 function spaceNow(): number {
@@ -138,6 +160,7 @@ export async function finishImmichSignIn(back: string, now = Date.now()): Promis
   const before = sessions.get(waiting.url);
   sessions.set(waiting.url, { token, tor: waiting.tor });
   if (before && before.token !== token) void endAt({ url: waiting.url, key: '', session: before.token }, before.tor);
+  keep();
   told();
   return { hidden: waiting.hidden, url: waiting.url };
 }
@@ -168,6 +191,7 @@ export async function signInWithPassword(immich: ImmichWho, tor: boolean, email:
   const before = sessions.get(immich.url);
   sessions.set(immich.url, { token, tor });
   if (before && before.token !== token) void endAt({ url: immich.url, key: '', session: before.token }, before.tor);
+  keep();
   told();
 }
 
@@ -237,23 +261,51 @@ async function endAt(immich: ImmichWho, tor: boolean): Promise<void> {
   }
 }
 
-/** Ends the session to the server at `url`, here at once and at the server. */
+// Locks the locked photos again at the server; the session stays. Not waited for.
+async function lockAt(immich: ImmichWho, tor: boolean): Promise<void> {
+  try {
+    await ask(immich, tor, 'POST', 'auth/session/lock');
+  } catch {
+    // Immich locks them by itself after 15 minutes.
+  }
+}
+
+/** Signs out of the server at `url`: the session ends here at once, at the server, and is kept no more. */
 export function endImmichSession(url: string): void {
   const session = sessions.get(url);
   if (!session) return;
   sessions.delete(url);
+  keep();
   told();
   void endAt({ url, key: '', session: session.token }, session.tor);
 }
 
-// The space locked or closed: every session ends, here at once, at the servers as they answer, each
-// the way it went. A sign-in waiting for the browser stays, for the same space only.
+/** Leaving the locked photos: the server locks them again, and only the PIN opens them next time. */
+export function lockImmichSession(url: string): void {
+  const session = sessions.get(url);
+  if (session) void lockAt({ url, key: '', session: session.token }, session.tor);
+}
+
+/** The panic button: every session of the space open ends at its server, and none is kept. */
+export async function panicImmichSessions(): Promise<void> {
+  const all = [...sessions];
+  sessions.clear();
+  restoredFor = -1;
+  told();
+  for (const [url, session] of all) void endAt({ url, key: '', session: session.token }, session.tor);
+  await forgetKeptImmichSessions();
+}
+
+// The space locked or closed: the servers lock the photos again, each the way it went, and the
+// sessions go from memory, kept for the space's next opening. A sign-in waiting for the browser
+// stays, for the same space only.
 onImmichStop(() => {
+  restoredFor = -1;
   if (sessions.size === 0) return;
   const all = [...sessions];
   sessions.clear();
   told();
-  for (const [url, session] of all) void endAt({ url, key: '', session: session.token }, session.tor);
+  for (const [url, session] of all) void lockAt({ url, key: '', session: session.token }, session.tor);
 });
 
 // The server whose sign-in just came back, for the Collection to open its locked photos at once.
@@ -274,5 +326,6 @@ export function takeImmichReturned(): string | null {
 /** For the checks: nothing waits and no session is held. */
 export function forgetImmichSessions(): void {
   pending = null;
+  restoredFor = -1;
   sessions.clear();
 }

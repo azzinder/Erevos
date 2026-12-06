@@ -5,7 +5,8 @@
 // The Serbo-Croatian of the Collection (lock/collection-data.ts, app/collection.tsx and the screens that
 // send to it) (i18n/sh/index.ts).
 export const collectionText: Record<string, string> = {
-  "Immich shows the photos you locked there only after you sign in and type your PIN, each time. Sign in with your Immich email and password, or on Immich’s sign-in page in your browser; then type the PIN here.": "Immich prikazuje fotografije koje ste tamo zaključali tek nakon što se prijavite i unesete svoj PIN, svaki put. Prijavite se e-poštom i lozinkom svog Immich računa, ili na Immichovoj stranici za prijavu u pregledniku; zatim ovdje unesite PIN.",
+  "Immich shows the photos you locked there only after you sign in and type your PIN. Sign in once, with your Immich email and password or on Immich’s sign-in page in your browser; from then on only the PIN is asked here.": "Immich prikazuje fotografije koje ste tamo zaključali tek nakon što se prijavite i unesete svoj PIN. Prijavite se jednom, e-poštom i lozinkom za Immich ili na Immichovoj stranici za prijavu u pregledniku; od tada se ovdje traži samo PIN.",
+  "Sign out of Immich": "Odjava iz Immicha",
   "Here everything for Immich goes only through Tor, but the browser does not: it opens the sign-in page straight, and that server sees your address. Email and password stay in Tor.": "Ovdje sve za Immich ide samo preko Tora, ali preglednik ne: on otvara stranicu za prijavu izravno, i taj server vidi vašu adresu. S e-poštom i lozinkom ostajete u Toru.",
   "Open the browser without Tor": "Otvori preglednik bez Tora",
   "For the browser, your sign-in service (Authentik, say) must allow this address. Tap to copy it:": "Za preglednik, vaša usluga prijave (na primjer Authentik) mora dopustiti ovu adresu. Dodirnite da je kopirate:",

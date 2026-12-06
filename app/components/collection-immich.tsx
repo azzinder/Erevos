@@ -13,7 +13,7 @@ import { copyText } from '../lib/clipboard';
 import { locale, t } from '../lib/i18n';
 import { throughTor } from '../lib/relay';
 import { IMMICH_PIN, insideFolder, type ImmichAlbum, type ImmichAsset } from '../lib/immich-api';
-import { beginImmichSignIn, CAN_IMMICH_LOCKED, IMMICH_BACK, endImmichSession, immichHasPin, immichLockedPage, ImmichLockedAgain, immichSession, immichSignInWays, ImmichSignedOut, signInWithPassword, unlockImmich, watchImmichSessions } from '../lib/immich-session';
+import { beginImmichSignIn, CAN_IMMICH_LOCKED, IMMICH_BACK, endImmichSession, immichHasPin, immichLockedPage, ImmichLockedAgain, immichSession, immichSignInWays, ImmichSignedOut, lockImmichSession, restoreImmichSessions, signInWithPassword, unlockImmich, watchImmichSessions } from '../lib/immich-session';
 import type { CollectionImmich } from '../lock/collection-data';
 import { space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
@@ -157,8 +157,11 @@ export function ImmichList({
   const [session, setSession] = useState<string | null>(() => immichSession(immich.url));
   useEffect(() => {
     setSession(immichSession(immich.url));
-    return watchImmichSessions(() => setSession(immichSession(immich.url)));
-  }, [immich.url]);
+    const stop = watchImmichSessions(() => setSession(immichSession(immich.url)));
+    // The session the space kept: then only the PIN is asked.
+    if (lockedOk) void restoreImmichSessions().catch(() => undefined);
+    return stop;
+  }, [immich.url, lockedOk]);
   const [unlocked, setUnlocked] = useState(false);
   const [pin, setPin] = useState('');
   const [signing, setSigning] = useState(false);
@@ -253,13 +256,13 @@ export function ImmichList({
     setUnlocked(false);
   }, [server]);
 
-  // Leaving the locked photos, or the tab, ends the session at the server and here, and what showed
-  // of them goes from memory.
+  // Leaving the locked photos, or the tab, locks them again at the server (the session stays, so the
+  // PIN alone opens them next time), and what showed of them goes from memory.
   useEffect(() => {
     if (!locked) return;
     const url = server.url;
     return () => {
-      endImmichSession(url);
+      lockImmichSession(url);
       dropImmichPictures();
       setUnlocked(false);
       setPin('');
@@ -424,7 +427,7 @@ export function ImmichList({
                 <Text variant="caption" tone="muted">
                   {session
                     ? t('Type your Immich PIN. It goes only to the server and is not kept.')
-                    : t('Immich shows the photos you locked there only after you sign in and type your PIN, each time. Sign in with your Immich email and password, or on Immich’s sign-in page in your browser; then type the PIN here.')}
+                    : t('Immich shows the photos you locked there only after you sign in and type your PIN. Sign in once, with your Immich email and password or on Immich’s sign-in page in your browser; from then on only the PIN is asked here.')}
                 </Text>
                 {session ? (
                   <>
@@ -440,6 +443,8 @@ export function ImmichList({
                       onSubmitEditing={() => void unlock()}
                     />
                     <Button title={t('Unlock')} onPress={() => void unlock()} disabled={!IMMICH_PIN.test(pin)} loading={signing} />
+                    {/* The session is kept for this space (lib/immich-kept.ts): this ends it, and the browser is asked again next time. */}
+                    <Button title={t('Sign out of Immich')} kind="secondary" onPress={() => endImmichSession(server.url)} disabled={signing} />
                   </>
                 ) : (
                   <>
