@@ -113,7 +113,7 @@ Moving from one to another is done in **Settings → General → Updates**, and 
 
 The three apps share one core. Lite has only the chats and calls; Erevos adds the Phone, SMS, the Collection and its camera; Erevos+ adds the other networks. Open a group to see it line by line.
 
-Of 151 features: Erevos Lite 105, Erevos 135, Erevos+ 149.
+Of 157 features: Erevos Lite 111, Erevos 141, Erevos+ 155.
 
 <details><summary><b>Getting started and contacts</b></summary>
 
@@ -178,6 +178,7 @@ Of 151 features: Erevos Lite 105, Erevos 135, Erevos+ 149.
 | Private groups encrypted with MLS, with @mentions and a description <sub>Inside a hidden place too</sub> | ✓ | ✓ | ✓ |
 | Public groups up to 100 members, with admins <sub>A different «face» in each public group</sub> | ✓ | ✓ | ✓ |
 | One-off groups that end at a set time | ✓ | ✓ | ✓ |
+| «Typing…» in groups too <sub>Not in public groups or over 30 members</sub> | ✓ | ✓ | ✓ |
 | A shared map with members' places, in ordinary groups <sub>Not in public groups, never over LoRa</sub> | ✓ | ✓ | ✓ |
 
 </details>
@@ -213,7 +214,7 @@ Of 151 features: Erevos Lite 105, Erevos 135, Erevos+ 149.
 | Your own server, and up to three home servers | ✓ | ✓ | ✓ |
 | «Delete me from everywhere» | ✓ | ✓ | ✓ |
 | Give Erevos to a nearby phone with no internet | ✓ | ✓ | ✓ |
-| Notifications while Erevos is closed, through a UnifiedPush app <sub>Android, e.g. ntfy; off unless you turn it on</sub> | ✓ | ✓ | ✓ |
+| Notifications while Erevos is closed, through a UnifiedPush app <sub>Android, e.g. ntfy or NextPush, and you can change the app; off unless you turn it on</sub> | ✓ | ✓ | ✓ |
 
 </details>
 
@@ -225,6 +226,7 @@ Of 151 features: Erevos Lite 105, Erevos 135, Erevos+ 149.
 | Clear marks for who sees your address | ✓ | ✓ | ✓ |
 | Tor inside the app, with bridges that test themselves <sub>Android</sub> | ✓ | ✓ | ✓ |
 | «My network is watched» and «Check my connection» | ✓ | ✓ | ✓ |
+| In SPEED, «typing…» goes straight from phone to phone <sub>The server never sees when you write</sub> | ✓ | ✓ | ✓ |
 | One chat through Tor only | ✓ | ✓ | ✓ |
 | A warning before your address shows | ✓ | ✓ | ✓ |
 | INVISIBLE for Telegram, Signal, Messenger, Session, Matrix, XMPP too |  |  | ✓ |
@@ -238,6 +240,7 @@ Of 151 features: Erevos Lite 105, Erevos 135, Erevos+ 149.
 | Password, and fingerprint or face at once | ✓ | ✓ | ✓ |
 | A second password that opens a second, separate space | ✓ | ✓ | ✓ |
 | Hidden chats: 4 hidden places, opened with a PIN in search | ✓ | ✓ | ✓ |
+| Hidden chats call and say «typing…» straight from phone to phone in SPEED | ✓ | ✓ | ✓ |
 | Lock a chat or group with a PIN | ✓ | ✓ | ✓ |
 | Locked, yet receiving | ✓ | ✓ | ✓ |
 | Panic button, panic password, panic apps such as Ripple | ✓ | ✓ | ✓ |
@@ -246,6 +249,7 @@ Of 151 features: Erevos Lite 105, Erevos 135, Erevos+ 149.
 | With Erevos locked: SMS only or Contacts only |  | ✓ | ✓ |
 | The camera opens before the password |  | ✓ | ✓ |
 | Why Android closed Erevos <sub>Nothing leaves the phone</sub> | ✓ | ✓ | ✓ |
+| A log for testing, to send to whoever looks into a fault <sub>Off unless you turn it on, kept 24 hours, no names or messages</sub> | ✓ | ✓ | ✓ |
 | Leftovers and «What takes room», in words <sub>Asks first about every PIN</sub> | ✓ | ✓ | ✓ |
 
 </details>
@@ -301,7 +305,7 @@ Of 151 features: Erevos Lite 105, Erevos 135, Erevos+ 149.
 
 </details>
 
-<details><summary><b>LoRa and outings</b></summary>
+<details><summary><b>LoRa, outings and maps</b></summary>
 
 | Feature | Lite | Erevos | Erevos+ |
 |---|:-:|:-:|:-:|
@@ -315,6 +319,8 @@ Of 151 features: Erevos Lite 105, Erevos 135, Erevos+ 149.
 | A base phone that bridges LoRa and the internet | ✓ | ✓ | ✓ |
 | SOS to everyone, a mailbox at the base, «heard you X minutes ago» | ✓ | ✓ | ✓ |
 | Smart location pace: when you move, and every 6 minutes when still | ✓ | ✓ | ✓ |
+| Offline maps of roads, paths and peaks, from our server, through Tor too <sub>Drawn on the phone, nothing from other servers</sub> | ✓ | ✓ | ✓ |
+| Maps encrypted on the phone | ✓ | ✓ | ✓ |
 | The radio on an outing: GPS only then, a repeater up high | ✓ | ✓ | ✓ |
 
 </details>
