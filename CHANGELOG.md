@@ -66,6 +66,12 @@ The eleventh release candidate of Erevos Lite: Erevos 3.0.0-rc.11 for Erevos's o
   straight too, as the space's chats do; their other warnings are still asked (`app/lib/typing-links.ts`,
   `app/lib/space-typing.ts`, `app/lib/groups.ts` typing, `app/lib/direct.ts`).
 
+### Under the hood
+
+- **serde_json 1.0.157**: two advisories on 1.0.154 (RUSTSEC-2026-0649, RUSTSEC-2026-0650: JSON from untrusted input
+  could overflow the stack, and a `RawValue` taken from a map skipped validation) are closed by the newer version
+  (`Cargo.lock`).
+
 ## 3.2.0-rc.10 (2026-12-06)
 
 The tenth release candidate of Erevos Lite: Erevos 3.0.0-rc.10 for Erevos's own chats and calls, with what is below.

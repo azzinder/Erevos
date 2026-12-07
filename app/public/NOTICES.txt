@@ -5761,7 +5761,7 @@ serde_ignored 0.1.14
   Source: https://github.com/dtolnay/serde-ignored
   Text: LICENSE-APACHE [269]; LICENSE-MIT [257]
 
-serde_json 1.0.154
+serde_json 1.0.157
   Licence: MIT OR Apache-2.0
   Source: https://github.com/serde-rs/json
   Text: LICENSE-APACHE [269]; LICENSE-MIT [257]
