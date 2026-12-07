@@ -744,7 +744,7 @@ kilometerweit, und der eigene Schlüssel des Ausflugs hält, was es sagt, unter 
 Eine Karte auf dem Handy zeigt, wo deine Kontakte sind, wenn es kein Internet gibt: beim Live-Standort und auf einem
 Ausflug. **Einstellungen** → **Server und Netze** → **Karten ohne Internet**, in der App auf einem Handy.
 
-- **Zum Holen:** die Karten, die der Server von Erevos anbietet, aus OpenStreetMap gemacht, mit Höhenlinien. **Holen**
+- **Zum Holen:** die Karten, die der Server von Erevos anbietet, aus OpenStreetMap gemacht, mit Straßen, Wegen, Flüssen, Orten und Gipfeln, die Namen in deiner Sprache, wo OpenStreetMap sie hat. **Holen**
   lädt eine in Stücken; bricht es ab, macht **Erneut holen** dort weiter, wo es aufhörte. Was kommt, wird anhand der
   Liste geprüft und gelöscht, wenn es nicht die Karte ist, die die Liste nennt.
 - **Mit mobilen Daten** fragt Erevos zuerst, mit der Größe der Karte: **Jetzt holen** oder **Auf WLAN warten**.

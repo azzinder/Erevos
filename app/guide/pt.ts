@@ -702,7 +702,7 @@ quilômetros, e a chave própria da saída guarda o que ele diz para os membros 
 Um mapa guardado no celular mostra onde os seus contatos estão quando não há internet: na localização ao vivo e numa
 saída. **Configurações** → **Servidor e redes** → **Mapas sem internet**, no app de um celular.
 
-- **Para baixar:** os mapas que o servidor do Erevos oferece, feitos a partir do OpenStreetMap, com curvas de nível.
+- **Para baixar:** os mapas que o servidor do Erevos oferece, feitos a partir do OpenStreetMap, com estradas, trilhas, rios, lugares e picos, os nomes no seu idioma onde o OpenStreetMap os tem.
   **Baixar** traz um em pedaços; se parar, **Baixar de novo** continua de onde parou. O que chega é conferido com a
   lista, e apagado se não for o mapa que a lista diz.
 - **Nos dados móveis** o Erevos pergunta antes, com o tamanho do mapa: **Baixar agora** ou **Esperar o Wi-Fi**.

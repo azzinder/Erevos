@@ -18,8 +18,9 @@ import { MapFile } from './pmtiles';
 import { secureDelete, secureGet, secureSet } from './secure';
 
 // Maps kept on the phone, to see where contacts are with no internet (live location, an outing):
-// one file for a country or a region, of pictures of the map with its contour lines, from
-// OpenStreetMap (© OpenStreetMap contributors), made on Erevos's server and fetched from it, through
+// one file for a country or a region, of shapes (roads, paths, water, places, peaks; older ones of
+// pictures), from OpenStreetMap (© OpenStreetMap contributors, built by Protomaps), cut on Erevos's
+// server and fetched from it, through
 // Tor in ANONYMOUS and INVISIBLE and if the owner chooses, in pieces, so a download cut short goes on
 // where it stopped. Each is checked against the SHA-256 the server's list says before it is used.
 // They are kept encrypted, one store for the whole phone that every space reads (lib/map-store.ts):

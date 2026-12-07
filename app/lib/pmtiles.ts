@@ -8,11 +8,12 @@ import type { Source } from './attachments';
 
 // A map kept on the phone (lib/maps.ts), in one PMTiles file (version 3): its tiles, each a picture
 // of a square of the map at a zoom, found by their number along a Hilbert curve through the
-// directories at its start, read a piece at a time from where the file is, never whole. Only maps
-// of pictures (PNG, JPEG, WebP), with their directories packed with gzip or not at all.
+// directories at its start, read a piece at a time from where the file is, never whole. Maps of
+// pictures (PNG, JPEG, WebP), or of shapes (vector tiles, lib/mvt.ts, drawn by lib/vector-draw.ts),
+// with their directories and tiles packed with gzip or not at all.
 
-/** A tile's picture: its bytes and their kind. */
-export type Tile = { bytes: Uint8Array; type: 'png' | 'jpeg' | 'webp' };
+/** A tile: its bytes and their kind, a picture or shapes (mvt). */
+export type Tile = { bytes: Uint8Array; type: 'mvt' | 'png' | 'jpeg' | 'webp' };
 
 /** What the start of the file says of the map. */
 export type MapHeader = {
@@ -37,7 +38,7 @@ export class MapFileError extends Error {}
 const u32 = (b: Uint8Array, at: number) => (b[at] | (b[at + 1] << 8) | (b[at + 2] << 16)) + b[at + 3] * 0x1000000;
 const u64 = (b: Uint8Array, at: number) => u32(b, at) + u32(b, at + 4) * 0x100000000;
 const i32 = (b: Uint8Array, at: number) => b[at] | (b[at + 1] << 8) | (b[at + 2] << 16) | (b[at + 3] << 24);
-const TYPES: Record<number, Tile['type']> = { 2: 'png', 3: 'jpeg', 4: 'webp' };
+const TYPES: Record<number, Tile['type']> = { 1: 'mvt', 2: 'png', 3: 'jpeg', 4: 'webp' };
 const HEADER = 127;
 
 /** The number of tile (z, x, y), as PMTiles counts them: all of the lower zooms first, then along a Hilbert curve. */

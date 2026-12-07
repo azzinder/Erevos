@@ -677,7 +677,7 @@ ključ izleta čuva ono što kaže za njegove članove.
 Karta sačuvana na telefonu pokazuje gdje su vaši kontakti kad nema interneta: u lokaciji uživo i na izletu.
 **Postavke** → **Server i mreže** → **Karte bez interneta**, u aplikaciji na telefonu.
 
-- **Za preuzimanje:** karte koje nudi server Erevosa, napravljene od OpenStreetMapa, sa izohipsama. **Preuzmi** donosi
+- **Za preuzimanje:** karte koje nudi server Erevosa, napravljene od OpenStreetMapa, sa putevima, stazama, rijekama, mjestima i vrhovima, imena na Vašem jeziku gdje ih OpenStreetMap ima. **Preuzmi** donosi
   jednu u dijelovima; ako stane, **Preuzmi ponovo** nastavlja odakle je stalo. Ono što stigne provjeri se prema listi,
   i briše ako nije karta koju lista navodi.
 - **Na mobilnim podacima** Erevos prvo pita, s veličinom karte: **Preuzmi sada** ili **Sačekaj Wi-Fi**.

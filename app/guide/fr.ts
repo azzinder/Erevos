@@ -737,8 +737,7 @@ Une carte gardée sur le téléphone montre où sont tes contacts quand il n’y
 direct et pendant une sortie. **Réglages** → **Serveur et réseaux** → **Cartes sans internet**, dans l’app sur un
 téléphone.
 
-- **À récupérer :** les cartes que propose le serveur d’Erevos, faites à partir d’OpenStreetMap, avec les courbes de
-  niveau. **Obtenir** en télécharge une par morceaux ; si cela s’arrête, **Obtenir à nouveau** reprend là où cela
+- **À récupérer :** les cartes que propose le serveur d’Erevos, faites à partir d’OpenStreetMap, avec routes, sentiers, rivières, lieux et sommets, les noms dans ta langue là où OpenStreetMap les a. **Obtenir** en télécharge une par morceaux ; si cela s’arrête, **Obtenir à nouveau** reprend là où cela
   s’est arrêté. Ce qui arrive est vérifié avec la liste, et supprimé si ce n’est pas la carte que dit la liste.
 - **Sur données mobiles**, Erevos demande d’abord, avec la taille de la carte : **Récupérer maintenant** ou **Attendre
   le Wi-Fi**.

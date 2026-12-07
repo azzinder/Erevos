@@ -201,7 +201,7 @@ export const SETTINGS: SettingsGroup[] = [
       // Outings (lib/outing.ts): where each is with no internet, over LoRa and the phones nearby, SOS.
       { id: 'outing', title: mark('Outings'), detail: mark('Out with no internet: where each is, SOS, short texts'), href: '/outing', when: phoneUses('erevos') },
       // Maps kept on the phone, for live location and outings with no internet (lib/maps.ts).
-      { id: 'maps', title: mark('Maps without internet'), detail: mark('Maps kept on the phone, with contour lines'), href: '/maps', when: phoneUses('erevos') },
+      { id: 'maps', title: mark('Maps without internet'), detail: mark('Maps kept on the phone: roads, paths, peaks'), href: '/maps', when: phoneUses('erevos') },
     ],
   },
   {

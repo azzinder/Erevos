@@ -656,7 +656,7 @@ and the outing's own key keeps what it says to its members.
 A map kept on the phone shows where your contacts are when there is no internet: in live location and on an outing.
 **Settings** → **Server and networks** → **Maps without internet**, in the app on a phone.
 
-- **To get:** the maps Erevos's server offers, made from OpenStreetMap, with contour lines. **Get** fetches one in
+- **To get:** the maps Erevos's server offers, made from OpenStreetMap, with roads, paths, rivers, places and peaks, the names in your language where OpenStreetMap has them. **Get** fetches one in
   pieces; if it stops, **Get again** goes on from where it stopped. What comes is checked against the list, and
   deleted if it is not the map the list says.
 - **On mobile data** Erevos asks first, with the map's size: **Fetch now**, or **Wait for Wi-Fi**.

@@ -25,6 +25,13 @@ and 0.1.15 never came out.
   their plain lowercase English words and small numbers kept. It is the space's own, encrypted with its key in a file
   the same size whether any space keeps a log; it notes only while that space is open, what a chat does only while no
   hidden chats are, and no backup holds it (`app/lib/debug-log.ts`, `app/app/debug-log.tsx`).
+- **Maps with roads, paths and peaks**: the maps without internet are now maps of shapes (vector tiles) cut on
+  Erevos's server from the OpenStreetMap builds of Protomaps (© OpenStreetMap contributors), drawn on the phone with
+  nothing fetched from anywhere else: roads, paths, rivers, places and peaks, sharp at every zoom and up to three steps
+  nearer than the map's own tiles, in the light and the dark look, with the names in the app's language where
+  OpenStreetMap has them. They are listed under their own name in the server's list, which Erevos 3.0.0-rc.10 never
+  reads, so it never fetches one it cannot open; they are kept encrypted as before. Greece is the first
+  (`app/lib/mvt.ts`, `app/lib/vector-draw.ts`, `app/components/offline-map.tsx`).
 
 ## 3.2.0-rc.10 (2026-12-06)
 

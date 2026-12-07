@@ -3,26 +3,32 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Image, PanResponder, Pressable, StyleSheet, View } from 'react-native';
+import { Image, PanResponder, Pressable, Text as Words, StyleSheet, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
 import { toBase64 } from '../lib/crypto';
-import { t } from '../lib/i18n';
+import { lang, t } from '../lib/i18n';
 import { keptMaps, mapFor, onMapsChange, openMap, openMaps, type KeptMap } from '../lib/maps';
-import { placeOf, tileOf } from '../lib/pmtiles';
+import { readTile } from '../lib/mvt';
+import { placeOf, tileOf, type MapFile } from '../lib/pmtiles';
+import { DRAWN, drawTile, type Drawing } from '../lib/vector-draw';
 import { radius, space } from '../theme/colors';
-import { useColors } from '../theme/context';
+import { useColors, useTheme } from '../theme/context';
 import { Text } from './ui';
 
 // A map with no internet (lib/maps.ts): the kept map's pictures around the places shown, moved by
 // a finger and brought nearer or further with + and −; each place a dot with its letter, and the
 // way a contact went as smaller dots. With no map kept for there, the places alone, on a plain
-// ground with north up, so how far and which way still shows.
+// ground with north up, so how far and which way still shows. A map of shapes (vector tiles) is
+// drawn here from them (lib/vector-draw.ts), nearer than its tiles go by drawing a part of one larger.
 
 /** A place on the map: where, its letter or two, its colour; `faint` for the way it went. */
 export type MapPoint = { lat: number; lon: number; label?: string; color: string; faint?: boolean };
 
 const TILE = 256;
 const MIN_ZOOM = 3;
+/** How much nearer than its tiles a map of shapes is drawn. */
+const BEYOND = 3;
 
 /** The zoom at which every point fits a width and height, at most `most`. */
 export function fitZoom(points: { lat: number; lon: number }[], width: number, height: number, most: number): number {
@@ -46,7 +52,7 @@ function TileImage({ map, z, x, y, left, top }: { map: KeptMap; z: number; x: nu
     openMap(map.id)
       .then((file) => file.tile(z, wrapped, y))
       .then((tile) => {
-        if (live && tile) setUri(`data:image/${tile.type};base64,${toBase64(tile.bytes)}`);
+        if (live && tile && tile.type !== 'mvt') setUri(`data:image/${tile.type};base64,${toBase64(tile.bytes)}`);
       })
       .catch(() => undefined);
     return () => {
@@ -55,6 +61,90 @@ function TileImage({ map, z, x, y, left, top }: { map: KeptMap; z: number; x: nu
   }, [map.id, z, x, y]);
   if (!uri) return null;
   return <Image source={{ uri }} style={{ position: 'absolute', left, top, width: TILE, height: TILE }} fadeDuration={0} />;
+}
+
+// Tiles of shapes drawn, the newest few held: a tile drawn nearer is a part of one, drawn again.
+const drawings = new Map<string, Promise<Drawing | null>>();
+function drawingOf(map: KeptMap, file: MapFile, z: number, x: number, y: number, dark: boolean): Promise<Drawing | null> {
+  const key = `${map.id}/${z}/${x}/${y}/${dark ? 'd' : 'l'}/${lang()}`;
+  const held = drawings.get(key);
+  if (held) return held;
+  const made = file.tile(z, x, y).then((tile) => (tile && tile.type === 'mvt' ? drawTile(readTile(tile.bytes, DRAWN), z, lang(), dark) : null));
+  made.catch(() => drawings.delete(key));
+  if (drawings.size >= 48) drawings.delete(drawings.keys().next().value!);
+  drawings.set(key, made);
+  return made;
+}
+
+function VectorTile({ map, file, z, x, y, left, top, dark }: { map: KeptMap; file: MapFile; z: number; x: number; y: number; left: number; top: number; dark: boolean }) {
+  const [drawing, setDrawing] = useState<Drawing | null>(null);
+  const n = 2 ** z;
+  const wrapped = ((x % n) + n) % n;
+  // The map's own tile that has this one, and which part of it this is.
+  const from = Math.min(z, file.header.maxZoom);
+  const parts = 2 ** (z - from);
+  const sx = Math.floor(wrapped / parts);
+  const sy = Math.floor(y / parts);
+  useEffect(() => {
+    let live = true;
+    setDrawing(null);
+    if (y < 0 || y >= n || from < file.header.minZoom) return;
+    drawingOf(map, file, from, sx, sy, dark)
+      .then((made) => {
+        if (live) setDrawing(made);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [map.id, file, from, sx, sy, dark]);
+  // Drawn once for its tile: moving the map moves it, never draws it again.
+  const drawn = useMemo(() => {
+    if (!drawing) return null;
+    const extent = 4096;
+    const size = extent / parts;
+    const vx = (wrapped - sx * parts) * size;
+    const vy = (y - sy * parts) * size;
+    // Widths are in screen points, the drawing in the tile's units.
+    const unit = size / TILE;
+    return (
+      <>
+        <Svg width={TILE} height={TILE} viewBox={`${vx} ${vy} ${size} ${size}`} style={{ backgroundColor: drawing.ground }}>
+          {drawing.paints.map((paint, i) =>
+            paint.fill ? (
+              <Path key={i} d={paint.d} fill={paint.fill} fillRule="evenodd" />
+            ) : (
+              <Path
+                key={i}
+                d={paint.d}
+                fill="none"
+                stroke={paint.stroke}
+                strokeWidth={(paint.width ?? 1) * unit}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeDasharray={paint.dash ? paint.dash.split(' ').map((v) => Number(v) * unit) : undefined}
+              />
+            ),
+          )}
+        </Svg>
+        {drawing.labels
+          .filter((l) => l.x >= vx && l.x < vx + size && l.y >= vy && l.y < vy + size)
+          .map((l, i) => (
+            <View key={i} style={[styles.label, { left: (l.x - vx) / unit - 80, top: (l.y - vy) / unit - l.size * 0.7 }]}>
+              <Words numberOfLines={1} style={{ fontSize: l.size, fontWeight: l.bold ? '700' : '400', color: l.color, textShadowColor: l.halo, textShadowRadius: 3, textShadowOffset: { width: 0, height: 0 } }}>
+                {l.text}
+              </Words>
+            </View>
+          ))}
+      </>
+    );
+  }, [drawing, parts, wrapped, sx, sy, y]);
+  if (!drawn) return null;
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left, top, width: TILE, height: TILE }}>
+      {drawn}
+    </View>
+  );
 }
 
 export function OfflineMap({ points, height = 260 }: { points: MapPoint[]; height?: number }) {
@@ -69,7 +159,23 @@ export function OfflineMap({ points, height = 260 }: { points: MapPoint[]; heigh
     return onMapsChange(() => setMapsTick((n) => n + 1));
   }, []);
   const map = useMemo(() => (middle ? mapFor(middle.lat, middle.lon, keptMaps()) : null), [middle?.lat, middle?.lon, mapsTick]);
-  const most = map?.maxZoom ?? 16;
+  // A map of shapes is drawn here; one of pictures is shown as its pictures.
+  const [shapes, setShapes] = useState<MapFile | null>(null);
+  useEffect(() => {
+    let live = true;
+    setShapes(null);
+    if (map)
+      openMap(map.id)
+        .then((file) => {
+          if (live && file.header.type === 'mvt') setShapes(file);
+        })
+        .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [map?.id, mapsTick]);
+  const dark = useTheme().scheme === 'dark';
+  const most = map ? map.maxZoom + (shapes ? BEYOND : 0) : 16;
   const [zoom, setZoom] = useState<number | null>(null);
   const [center, setCenter] = useState<{ lat: number; lon: number } | null>(null);
   const z = zoom ?? (width > 0 ? fitZoom(main.length > 0 ? main : points, width, height, most) : 12);
@@ -120,7 +226,8 @@ export function OfflineMap({ points, height = 260 }: { points: MapPoint[]; heigh
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       {...pan.panHandlers}
     >
-      {map && tiles.map((tile) => <TileImage key={`${z}/${tile.x}/${tile.y}`} map={map} z={z} {...tile} />)}
+      {map && shapes && tiles.map((tile) => <VectorTile key={`${z}/${tile.x}/${tile.y}`} map={map} file={shapes} z={z} dark={dark} {...tile} />)}
+      {map && !shapes && tiles.map((tile) => <TileImage key={`${z}/${tile.x}/${tile.y}`} map={map} z={z} {...tile} />)}
       {width > 0 &&
         points.map((p, n) => {
           const { left, top } = toScreen(p.lat, p.lon);
@@ -151,7 +258,7 @@ export function OfflineMap({ points, height = 260 }: { points: MapPoint[]; heigh
       </View>
       <View style={[styles.credit, { backgroundColor: colors.surface }]} pointerEvents="none">
         <Text variant="caption" tone="muted">
-          {map ? '© OpenStreetMap' : t('No map kept for here: places only, north up.')}
+          {map ? (shapes ? '© OpenStreetMap, Protomaps' : '© OpenStreetMap') : t('No map kept for here: places only, north up.')}
         </Text>
       </View>
     </View>
@@ -164,5 +271,6 @@ const styles = StyleSheet.create({
   letter: { color: '#FFFFFF', fontSize: 10, lineHeight: 12 },
   buttons: { position: 'absolute', right: space.sm, top: space.sm, gap: space.xs },
   button: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth },
+  label: { position: 'absolute', width: 160, alignItems: 'center' },
   credit: { position: 'absolute', left: 0, bottom: 0, paddingHorizontal: space.xs, opacity: 0.85 },
 });

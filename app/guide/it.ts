@@ -703,7 +703,7 @@ chilometri, e la chiave propria dell’uscita tiene ciò che dice per i suoi mem
 Una mappa tenuta sul telefono mostra dove sono i tuoi contatti quando non c’è internet: nella posizione dal vivo e in
 un’uscita. **Impostazioni** → **Server e reti** → **Mappe senza internet**, nell’app su un telefono.
 
-- **Da scaricare:** le mappe che offre il server di Erevos, fatte da OpenStreetMap, con le curve di livello.
+- **Da scaricare:** le mappe che offre il server di Erevos, fatte da OpenStreetMap, con strade, sentieri, fiumi, luoghi e vette, i nomi nella tua lingua dove OpenStreetMap li ha.
   **Scarica** ne prende una a pezzi; se si ferma, **Scarica di nuovo** riprende da dove si era fermata. Ciò che arriva
   è controllato con l’elenco, e cancellato se non è la mappa che dice l’elenco.
 - **Con dati mobili** Erevos chiede prima, con la dimensione della mappa: **Scarica ora** o **Aspetta il Wi-Fi**.

@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-// The list of maps on Erevos's server, read (lib/maps.ts).
+// The list of maps on Erevos's server, read (lib/maps.ts). Maps of shapes (vector tiles, from the
+// OpenStreetMap builds of Protomaps) are under "vector", which Erevos 3.0.0-rc.10 never read: it
+// took only the maps of pictures, under "maps", and could not open the others.
 
 /** Where the list of maps is. */
 export const MAPS_LIST = 'https://erevos.lphl.nekten.eu/maps/index.json';
@@ -24,14 +26,16 @@ export function readOffers(text: string, list = MAPS_LIST): MapOffer[] {
   } catch {
     return [];
   }
-  const maps = (parsed as { maps?: unknown })?.maps;
-  if (!Array.isArray(maps)) return [];
+  const said = parsed as { maps?: unknown; vector?: unknown } | null;
+  const vector = Array.isArray(said?.vector) ? (said.vector as unknown[]).filter((m) => (m as { format?: unknown })?.format === 'mvt') : [];
+  const maps = [...(Array.isArray(said?.maps) ? said.maps : []), ...vector];
   const origin = new URL(list).origin;
   const offers: MapOffer[] = [];
+  const seen = new Set<string>();
   for (const m of maps as Record<string, unknown>[]) {
     if (!m || typeof m !== 'object') continue;
     const { id, names, url, size, sha256: hash, bounds, maxZoom, contours } = m;
-    if (typeof id !== 'string' || !/^[a-z0-9-]{1,40}$/.test(id)) continue;
+    if (typeof id !== 'string' || !/^[a-z0-9-]{1,40}$/.test(id) || seen.has(id)) continue;
     if (!names || typeof names !== 'object' || typeof (names as Record<string, unknown>).en !== 'string') continue;
     if (typeof url !== 'string') continue;
     let at: URL;
@@ -46,6 +50,7 @@ export function readOffers(text: string, list = MAPS_LIST): MapOffer[] {
     if (!isBounds(bounds) || typeof maxZoom !== 'number' || maxZoom < 0 || maxZoom > 18) continue;
     const clean: Record<string, string> = {};
     for (const [l, name] of Object.entries(names as Record<string, unknown>)) if (typeof name === 'string' && name.length <= 80) clean[l] = name;
+    seen.add(id);
     offers.push({ id, names: clean, url: at.href, size, sha256: hash, bounds, maxZoom, contours: contours === true });
   }
   return offers;

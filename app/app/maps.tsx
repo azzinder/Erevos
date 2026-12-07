@@ -125,7 +125,7 @@ export default function MapsScreen() {
     <Page>
       <Text variant="title">{t('Maps without internet')}</Text>
       <Text tone="muted">
-        {t('A map kept on the phone shows where your contacts are when there is no internet: in live location and on an outing. The maps are made from OpenStreetMap, with contour lines, and are the same for everyone, so getting one says only that this phone fetched it.')}
+        {t('A map kept on the phone shows where your contacts are when there is no internet: in live location and on an outing. The maps are made from OpenStreetMap, with roads, paths, rivers and peaks, and are the same for everyone, so getting one says only that this phone fetched it.')}
       </Text>
       <Card>
         <Text variant="bodyStrong">{t('On the phone')}</Text>
