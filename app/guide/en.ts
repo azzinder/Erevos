@@ -217,6 +217,7 @@ phones**; hidden chats ask that from the list too. A chat locked with a PIN show
 | In the menu | What it opens |
 | --- | --- |
 | **New group** | A group chat with your contacts. See [Group chats](#groups). |
+| **New outing** | Out with no internet: where each is, SOS, short texts. See [Outings](#outing). |
 | **Public groups** | A group anyone with its link can ask to join, with an owner and admins. See [Public groups](#public-groups). |
 | **Starred messages** | The messages you starred, in all your chats. See A message's menu, under Chat through a server. |
 | **Nearby phones** | Your contacts over Bluetooth and Wi-Fi Aware, or on the same Wi-Fi, without internet. See [Chat with a nearby phone](#nearby). |
@@ -608,6 +609,8 @@ or far. On Android, best with a LoRa radio each (see [Over a LoRa radio](#lora))
 1. Before you leave, while there is internet, open **Settings** → **Server and networks** → **Outings** → **New
    outing**: its name, for how long, who comes (only your contacts), the maps it uses (see [Maps without
    internet](#maps)) and how far apart is too far.
+   Or from the home screen's menu, **New outing**. While the outing lasts, it stays pinned at the top of your chats, in
+   red when an SOS is heard or yours goes; tap it to open the outing.
 2. Each gets the invite at once, with the outing's key, and taps **I'm in**. Whoever lacks one of its maps is told to
    get it.
    The outing then says, on each phone, how many of its maps are there, whether the radio is linked with its region set, and when the phone last found where you are, so what is missing shows before you leave.

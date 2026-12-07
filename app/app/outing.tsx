@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
@@ -24,7 +25,8 @@ import { spaceChatsNow } from '../lib/space-chats';
 import { radius, space } from '../theme/colors';
 import { useColors } from '../theme/context';
 
-// Outings (Settings → Server and networks; lib/outing.ts): those going on and the invites; a new
+// Outings (the chats' menu, New outing; each going on pinned at the top of the chats,
+// components/outing-row.tsx; Settings → Server and networks; lib/outing.ts): those going on and the invites; a new
 // one, its leader choosing who, for how long, the maps and how far is too far; and one open: where
 // each is, on the map and in words, who is lost or far, SOS (held down), its texts and quick
 // replies, Ready?, more time, the base's phone, and how much of the radio's air is used.
@@ -474,8 +476,10 @@ function OpenOuting({ outing, now, onClose }: { outing: Outing; now: number; onC
 export default function OutingScreen() {
   const now = useTick();
   const colors = useColors();
-  const [open, setOpen] = useState<string | null>(null);
-  const [making, setMaking] = useState(false);
+  // Opened on one outing (its row at the top of the chats), or on a new one (the chats' menu), #125.
+  const params = useLocalSearchParams<{ id?: string; new?: string }>();
+  const [open, setOpen] = useState<string | null>(typeof params.id === 'string' && params.id ? params.id : null);
+  const [making, setMaking] = useState(params.new === '1');
   const outing = open ? outings.get(open) : null;
   if (outing && outing.state === 'in') {
     return (

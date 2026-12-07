@@ -240,6 +240,7 @@ masquées le demandent aussi depuis la liste. Une discussion verrouillée par un
 | Dans le menu | Ce que ça ouvre |
 | --- | --- |
 | **Nouveau groupe** | Une discussion de groupe avec tes contacts. Voir [Discussions de groupe](#groups). |
+| **Nouvelle sortie** | Dehors sans internet : où est chacun, SOS, textes courts. Voir [Sorties](#outing). |
 | **Groupes publics** | Un groupe que quiconque a son lien peut demander à rejoindre, avec un propriétaire et des admins. Voir [Groupes publics](#public-groups). |
 | **Messages avec étoile** | Les messages auxquels tu as ajouté une étoile, dans toutes tes discussions. Voir Le menu d’un message, sous Discuter par un serveur. |
 | **Téléphones à proximité** | Tes contacts par Bluetooth et Wi-Fi Aware, ou sur le même Wi-Fi, sans internet. Voir [Discuter avec un téléphone à proximité](#nearby). |
@@ -682,6 +683,8 @@ SOS, textes courts, et un mot quand quelqu’un se perd ou s’éloigne. Sur And
 1. Avant de partir, tant qu’il y a internet, ouvre **Réglages** → **Serveur et réseaux** → **Sorties** → **Nouvelle
    sortie** : son nom, sa durée, qui vient (seulement tes contacts), les cartes qu’elle utilise (voir [Cartes sans
    internet](#maps)) et quelle distance est de trop.
+   Ou depuis le menu de l’écran d’accueil, **Nouvelle sortie**. Tant que la sortie dure, elle reste épinglée tout en
+   haut de tes discussions, en rouge quand un SOS est entendu ou que le tien part ; touche-la pour l’ouvrir.
 2. Chacun reçoit l’invitation aussitôt, avec la clé de la sortie, et touche **J'en suis**. Celui à qui manque une de
    ses cartes est invité à la récupérer.
    La sortie dit alors, sur chaque téléphone, combien de ses cartes y sont, si la radio est reliée avec sa région configurée, et quand le téléphone a trouvé où tu es pour la dernière fois, pour que ce qui manque se voie avant de partir.

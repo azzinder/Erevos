@@ -232,6 +232,7 @@ lista. Un chat bloqueado con un PIN lo muestra solo cuando está abierto.
 | En el menú | Qué abre |
 | --- | --- |
 | **Grupo nuevo** | Un chat de grupo con tus contactos. Ver [Chats de grupo](#groups). |
+| **Nueva salida** | Fuera sin internet: dónde está cada uno, SOS, textos cortos. Ver [Salidas](#outing). |
 | **Grupos públicos** | Un grupo al que cualquiera con su enlace puede pedir unirse, con un propietario y admins. Ver [Grupos públicos](#public-groups). |
 | **Mensajes destacados** | Los mensajes que destacaste, en todos tus chats. Ver El menú de un mensaje, en Chatear a través de un servidor. |
 | **Teléfonos cercanos** | Tus contactos por Bluetooth y Wi-Fi Aware, o en la misma Wi-Fi, sin internet. Ver [Chatear con un teléfono cercano](#nearby). |
@@ -651,6 +652,8 @@ una radio LoRa](#lora)).
 1. Antes de salir, mientras hay internet, abre **Ajustes** → **Servidor y redes** → **Salidas** → **Nueva salida**: su
    nombre, por cuánto tiempo, quién viene (solo tus contactos), los mapas que usa (consulta [Mapas sin
    internet](#maps)) y qué distancia es demasiada.
+   O desde el menú de la pantalla de inicio, **Nueva salida**. Mientras dura la salida, queda fijada arriba del todo en
+   tus chats, en rojo cuando se oye un SOS o va el tuyo; tócala para abrirla.
 2. Cada uno recibe la invitación al momento, con la clave de la salida, y toca **Me apunto**. A quien le falta uno de
    sus mapas se le dice que lo obtenga.
    La salida dice entonces, en cada teléfono, cuántos de sus mapas hay, si la radio está conectada con su región configurada y cuándo encontró el teléfono por última vez dónde estás, para que lo que falta se vea antes de salir.

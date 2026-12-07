@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ChatActions, useArrangedChats } from '../components/chat-actions';
 import { ChatRow, MyselfRow } from '../components/chat-row';
+import { OutingRows, useOutingsShown } from '../components/outing-row';
 import { NewSmsSheet } from '../components/new-sms-sheet';
 import { FirstHome, NoPlaceCard } from '../components/first-home';
 import { firstServer, onFirstServer } from '../lib/open-place';
@@ -101,6 +102,8 @@ type Relay = RelayLine;
 // `erevos`: part of Erevos's own chats, so only while they are on (lib/modules.ts).
 const MENU: { title: string; detail: string; href: Href; links?: boolean; erevos?: boolean }[] = [
   { title: mark('New group'), detail: mark('A group chat with your contacts, end-to-end encrypted'), href: '/new-group', erevos: true },
+  // An outing with no internet (#125): made here as a group is, then pinned at the top of the chats while it lasts.
+  { title: mark('New outing'), detail: mark('Out with no internet: where each is, SOS, short texts'), href: '/outing?new=1', erevos: true },
   { title: mark('Public groups'), detail: mark('Make a group anyone with its link can join, or join one by a link'), href: '/public-groups', erevos: true },
   { title: mark('Starred messages'), detail: mark('The messages you starred, in all your chats'), href: '/starred' },
   {
@@ -810,6 +813,7 @@ function Home() {
 
   // The search and the Ways stay under the top bar with the services while the list scrolls (as
   // the services do): a search or another way out is a tap away from anywhere in the list.
+  const outingsShown = useOutingsShown();
   const pinned = messagesOn || erevosOn ? (
     <View style={styles.pinned}>
       {messagesOn ? (
@@ -961,6 +965,8 @@ function Home() {
         {topBar}
         {servicesBar ? <View style={styles.fixedServices}>{servicesBar}</View> : null}
         {pinned}
+        {/* The outings going on and the invites, always in sight above the chats while they last (#125). */}
+        {erevosOn && !query.trim() && !archiveOn ? <OutingRows {...outingsShown} /> : null}
       </View>
       <SwipeTabs tabs={mixed ? tabs : []} current={show} onChange={setShow}>
         <FlatList<InboxRow | PublicItem | Section>

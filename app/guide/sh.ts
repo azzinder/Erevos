@@ -224,6 +224,7 @@ telefona**; skriveni razgovori to pitaju i s popisa. Razgovor zaključan PIN-om 
 | U meniju | Šta otvara |
 | --- | --- |
 | **Nova grupa** | Grupni razgovor s vašim kontaktima. Pogledajte [Grupni razgovori](#groups). |
+| **Novi izlet** | Vani bez interneta: gdje je ko, SOS, kratke poruke. Pogledajte [Izleti](#outing). |
 | **Javne grupe** | Grupu u koju svako ko ima njen link može zatražiti ulazak, s vlasnikom i adminima. Pogledajte [Javne grupe](#public-groups). |
 | **Poruke sa zvjezdicom** | Poruke koje ste označili zvjezdicom, u svim vašim razgovorima. Pogledajte Meni poruke, pod Razgovor preko servera. |
 | **Telefoni u blizini** | Vaše kontakte preko Bluetootha i Wi-Fi Aware ili na istoj Wi-Fi mreži, bez interneta. Pogledajte [Razgovor s telefonom u blizini](#nearby). |
@@ -628,6 +629,8 @@ ili udalji. Na Androidu, najbolje s LoRa radijem za svakog (pogledajte [Preko Lo
 1. Prije polaska, dok ima interneta, otvorite **Postavke** → **Server i mreže** → **Izleti** → **Novi izlet**: njegovo
    ime, koliko traje, ko ide (samo vaši kontakti), karte koje koristi (pogledajte [Karte bez interneta](#maps)) i koja
    udaljenost je prevelika.
+   Ili iz menija početnog ekrana, **Novi izlet**. Dok izlet traje, ostaje prikačen na samom vrhu vaših razgovora, crven
+   kada se čuje SOS ili ide vaš; dodirnite ga da ga otvorite.
 2. Svako odmah dobije poziv, s ključem izleta, i dodirne **Idem**. Kome nedostaje neka od njegovih karata, kaže mu se
    da je preuzme.
    Izlet tada na svakom telefonu kaže koliko je njegovih karata tu, da li je radio povezan i ima postavljenu regiju, i kada je telefon posljednji put pronašao gdje ste, da se ono što nedostaje vidi prije polaska.

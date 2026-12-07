@@ -231,6 +231,7 @@ Una chat bloccata con un PIN lo mostra solo quando è aperta.
 | Nel menu | Cosa apre |
 | --- | --- |
 | **Nuovo gruppo** | Una chat di gruppo con i tuoi contatti. Vedi [Chat di gruppo](#groups). |
+| **Nuova uscita** | Fuori senza internet: dove si trova ognuno, SOS, testi brevi. Vedi [Uscite](#outing). |
 | **Gruppi pubblici** | Un gruppo in cui chiunque abbia il suo link può chiedere di entrare, con un proprietario e degli admin. Vedi [Gruppi pubblici](#public-groups). |
 | **Messaggi importanti** | I messaggi che hai segnato come importanti, in tutte le tue chat. Vedi Il menu di un messaggio, in Chat tramite un server. |
 | **Telefoni vicini** | I tuoi contatti via Bluetooth e Wi-Fi Aware, o sulla stessa rete Wi-Fi, senza internet. Vedi [Chat con un telefono vicino](#nearby). |
@@ -652,6 +653,8 @@ LoRa](#lora)).
 1. Prima di partire, finché c’è internet, apri **Impostazioni** → **Server e reti** → **Uscite** → **Nuova uscita**:
    il nome, per quanto, chi viene (solo i tuoi contatti), le mappe che usa (vedi [Mappe senza internet](#maps)) e
    quale distanza è troppa.
+   Oppure dal menu della schermata iniziale, **Nuova uscita**. Finché l’uscita dura, resta fissata in cima alle tue
+   chat, in rosso quando si sente un SOS o parte il tuo; toccala per aprirla.
 2. Ognuno riceve subito l’invito, con la chiave dell’uscita, e tocca **Ci sono**. A chi manca una delle sue mappe
    viene detto di scaricarla.
    L’uscita dice allora, su ogni telefono, quante delle sue mappe ci sono, se la radio è collegata con la regione impostata e quando il telefono ha trovato l’ultima volta dove sei, così ciò che manca si vede prima di partire.

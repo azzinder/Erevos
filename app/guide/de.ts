@@ -242,6 +242,7 @@ fragen das auch aus der Liste. Ein Chat mit PIN zeigt es erst, wenn er offen ist
 | Im Menü | Was es öffnet |
 | --- | --- |
 | **Neue Gruppe** | Einen Gruppenchat mit deinen Kontakten. Siehe [Gruppenchats](#groups). |
+| **Neuer Ausflug** | Draußen ohne Internet: wo jeder ist, SOS, kurze Texte. Siehe [Ausflüge](#outing). |
 | **Öffentliche Gruppen** | Eine Gruppe, um deren Beitritt jeder mit ihrem Link bitten kann, mit einem Inhaber und Admins. Siehe [Öffentliche Gruppen](#public-groups). |
 | **Markierte Nachrichten** | Die Nachrichten, die du mit einem Stern markiert hast, in all deinen Chats. Siehe „Das Menü einer Nachricht“ unter „Chat über einen Server“. |
 | **Telefone in der Nähe** | Deine Kontakte über Bluetooth und Wi-Fi Aware oder im selben WLAN, ohne Internet. Siehe [Chat mit einem Telefon in der Nähe](#nearby). |
@@ -691,6 +692,8 @@ LoRa-Funkgerät (siehe [Über LoRa-Funk](#lora)).
 1. Vor dem Aufbruch, solange es Internet gibt, öffne **Einstellungen** → **Server und Netze** → **Ausflüge** → **Neuer
    Ausflug**: sein Name, wie lange, wer mitkommt (nur deine Kontakte), die Karten dafür (siehe [Karten ohne
    Internet](#maps)) und welcher Abstand zu groß ist.
+   Oder über das Menü des Startbildschirms, **Neuer Ausflug**. Solange der Ausflug läuft, bleibt er oben über deinen
+   Chats angeheftet, rot, wenn ein SOS gehört wird oder deines läuft; tippe darauf, um ihn zu öffnen.
 2. Jeder bekommt die Einladung sofort, mit dem Schlüssel des Ausflugs, und tippt **Ich bin dabei**. Wem eine seiner
    Karten fehlt, dem wird gesagt, sie zu holen.
    Der Ausflug sagt dann auf jedem Telefon, wie viele seiner Karten dort sind, ob das Funkgerät verbunden und seine Region eingestellt ist und wann das Telefon zuletzt gefunden hat, wo du bist, damit sich vor dem Aufbruch zeigt, was fehlt.

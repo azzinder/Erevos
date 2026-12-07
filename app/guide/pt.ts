@@ -230,6 +230,7 @@ com um PIN só mostra isso quando está aberta.
 | No menu | O que abre |
 | --- | --- |
 | **Novo grupo** | Uma conversa em grupo com os seus contatos. Veja [Conversas em grupo](#groups). |
+| **Nova saída** | Fora sem internet: onde cada um está, SOS, textos curtos. Veja [Saídas](#outing). |
 | **Grupos públicos** | Um grupo em que qualquer pessoa com o link pode pedir para entrar, com um dono e admins. Veja [Grupos públicos](#public-groups). |
 | **Mensagens favoritas** | As mensagens que você favoritou, em todas as suas conversas. Veja O menu de uma mensagem, em Conversar por um servidor. |
 | **Celulares por perto** | Os seus contatos por Bluetooth e Wi-Fi Aware, ou na mesma rede Wi-Fi, sem internet. Veja [Conversar com um celular por perto](#nearby). |
@@ -652,6 +653,8 @@ LoRa](#lora)).
 1. Antes de sair, enquanto há internet, abra **Configurações** → **Servidor e redes** → **Saídas** → **Nova saída**: o
    nome, por quanto tempo, quem vem (só os seus contatos), os mapas que ela usa (veja [Mapas sem internet](#maps)) e
    que distância é demais.
+   Ou pelo menu da tela inicial, **Nova saída**. Enquanto a saída dura, ela fica fixada no topo das suas conversas, em
+   vermelho quando se ouve um SOS ou o seu está indo; toque nela para abri-la.
 2. Cada um recebe o convite na hora, com a chave da saída, e toca em **Eu vou**. Quem não tem um dos mapas dela é
    avisado para baixá-lo.
    A saída diz então, em cada celular, quantos dos seus mapas estão nele, se o rádio está conectado com a região definida e quando o celular encontrou pela última vez onde você está, para que o que falta apareça antes de sair.
