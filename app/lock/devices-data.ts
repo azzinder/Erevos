@@ -5,7 +5,7 @@
 import { readOffer, type FileOffer } from '../lib/attachments';
 import { isGroupId } from '../lib/group-signal';
 import { checkedGiven, checkedPlace, checkedSeat, checkedSynced, type GivenAccounts, type GroupSeat, type Place, type Synced } from '../lib/link-wire';
-import { checkedErased, checkedRemoved, checkedSiblings, type Siblings } from '../lib/siblings';
+import { checkedErased, checkedMissed, checkedRemoved, checkedSiblings, type Missed, type Siblings } from '../lib/siblings';
 
 import { isIdList } from './attachment-files';
 import { isRelayKey, MAX_BACK, type Endpoint } from './e2e-data';
@@ -99,6 +99,8 @@ export type Peer = {
    *  (lock/e2e-data.ts Relink); on a linked device its own. Missing while not given: a version from
    *  before gives none. */
   relink?: string;
+  /** On the primary, while it is behind: what of the chats was erased that it was not told of (lib/siblings.ts Missed), told once its outbox drains. */
+  missed?: Missed;
 };
 
 /**
@@ -298,6 +300,7 @@ function checkedPeer(value: unknown, unmarked = false): Peer | null {
     ...(v.notesSaid === true ? { notesSaid: true as const } : {}),
     ...(isTime(v.notesTold) && v.notesTold > 0 ? { notesTold: v.notesTold } : {}),
     ...(isRelayKey(v.relink) ? { relink: v.relink } : {}),
+    ...(checkedMissed(v.missed) ? { missed: checkedMissed(v.missed)! } : {}),
   };
 }
 

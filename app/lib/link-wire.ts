@@ -86,6 +86,8 @@ export type Envelope =
   | { k: 'send'; c: string; m: Json }
   | { k: 'add'; code: ContactCode; when?: number }
   | { k: 'blocked'; list: Blocked[] }
+  // What of the chats was erased while the device's outbox had no room (lib/siblings.ts Missed): by chat, the tags (`e`), and the chats erased whole, with when (`a`).
+  | { k: 'erased'; e: Record<string, string[]>; a: Record<string, number> }
   | { k: 'unblock'; c: string }
   | { k: 'set'; c: string; change: Partial<Omit<Synced, 'identity' | 'at'>>; remove?: boolean; when?: number; added?: true; del?: Deleted }
   | { k: 'history'; offer: FileOffer; last: boolean }
@@ -478,6 +480,12 @@ function checkedEnvelope(v: Json): Envelope | null {
       return Array.isArray(v.list) ? { k: 'blocked', list: v.list.map(checkedBlocked).filter((b): b is Blocked => b !== null).slice(-MAX_BLOCKED) } : null;
     case 'unblock':
       return isHex(v.c, 64) ? { k: 'unblock', c: v.c } : null;
+    case 'erased': {
+      const chat = (p: unknown): p is string => typeof p === 'string' && /^contact:[0-9a-f]{64}$/.test(p);
+      const e = isObject(v.e) ? Object.fromEntries(Object.entries(v.e).filter(([p, tags]) => chat(p) && Array.isArray(tags)).map(([p, tags]) => [p, (tags as unknown[]).filter(isTag).slice(-1000)] as const).slice(-1000)) : {};
+      const a = isObject(v.a) ? Object.fromEntries(Object.entries(v.a).filter((x): x is [string, number] => chat(x[0]) && isTime(x[1])).slice(-1000)) : {};
+      return { k: 'erased', e, a };
+    }
     case 'set': {
       if (!isHex(v.c, 64)) return null;
       const when = isTime(v.when) ? { when: v.when } : {};

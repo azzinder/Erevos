@@ -132,9 +132,12 @@ import {
   starts,
   withEarly,
   withErased,
+  withMissed,
+  missedTags,
   withRemoved,
   withRoutes,
   type Change,
+  type Missed,
   type Sibling,
   type Siblings,
 } from './siblings';
@@ -418,7 +421,7 @@ const isEmpty = (o: object | undefined) => !o || Object.keys(o).length === 0;
 // none or one. Not known, the place's key says none, which may not be so.
 type Here = { own: Relay; sends: Relay; place: Place; where: Where; keyed: boolean };
 // What is sealed for: a link, or another device directly.
-type Sealable = { conversation: string; outbox: string[]; marks?: Record<string, OutMark>; told: string; behind: number; key?: string; sealTo?: string };
+type Sealable = { conversation: string; outbox: string[]; marks?: Record<string, OutMark>; told: string; behind: number; key?: string; sealTo?: string; missed?: Missed };
 type Taken = Awaited<ReturnType<Link['open']>>;
 // A photo or file told of with an envelope, left on the relay for the devices it goes to; `phone`: this phone is still to take it too.
 type Leaving = { from: FileFrom; phone: boolean };
@@ -894,11 +897,16 @@ export class Links implements Link, TakenFiles {
   }
 
   // Seals an envelope for a peer and puts it in its outbox, in the turn. One the outbox has no room
-  // for is not sealed: the peer is behind from then on. Each says the key this side gives the peer,
-  // and once the peer said its own, each packet is sealed with it. One that is not quiet (`mark`)
-  // goes so with its last packet.
+  // for is not sealed: the peer is behind from then on, and what it erases is kept for it (#124:
+  // the history brought after says nothing of what was erased, and a device off for days showed
+  // what it took before as long as nothing else said it was gone). Each says the key this side gives
+  // the peer, and once the peer said its own, each packet is sealed with it. One that is not quiet
+  // (`mark`) goes so with its last packet.
   private async seal<T extends Sealable>(peer: T, envelope: Envelope, mark?: OutMark): Promise<T> {
-    if (peer.outbox.length >= MAX_OUTBOX) return { ...peer, behind: peer.behind || Date.now() };
+    if (peer.outbox.length >= MAX_OUTBOX) {
+      const missed = this.data.primary ? peer.missed : withMissed(peer.missed, envelope);
+      return { ...peer, behind: peer.behind || Date.now(), ...(missed ? { missed } : {}) };
+    }
     const key = peer.key || newPacketKey();
     let conversation = fromBase64(peer.conversation);
     const outbox = [...peer.outbox];
@@ -1284,6 +1292,11 @@ export class Links implements Link, TakenFiles {
       case 'in':
         // One erased here, from another device, before it came through the phone.
         if (isKept(said.m) && this.erasedHere(peerOf(said.c), said.m.tag as string)) break;
+        // One the contact erased, kept so: a copy of it that comes late, directly, does not bring it back (#124).
+        if (isObject(said.m.erase)) {
+          const erased = this.erasedBy(said.c, said.m);
+          if (erased !== this.data.erased) await this.save({ ...this.data, erased });
+        }
         return { kind: 'message', identity: said.c, plaintext: utf8Encode(JSON.stringify(said.m)) };
       case 'contacts': {
         // As settled with what this device keeps (lib/siblings.ts), and without those removed here
@@ -1323,6 +1336,9 @@ export class Links implements Link, TakenFiles {
       }
       case 'out':
         this.act(() => this.ownFrom(said.c, said.m, said.mark));
+        break;
+      case 'erased':
+        this.act(() => this.missedFrom(said.e, said.a));
         break;
       case 'history':
         await this.save({ ...this.data, packs: [...this.data.packs, said.offer] });
@@ -1557,6 +1573,10 @@ export class Links implements Link, TakenFiles {
   unblocked(identity: string): void {
     // Said ahead of what the chat says next, the link it adds again (add).
     if (this.data.primary) void this.say({ k: 'unblock', c: identity }).catch(() => undefined);
+  }
+
+  erased(identity: string, tag: string): boolean {
+    return !!this.data.primary && this.erasedHere(peerOf(identity), tag);
   }
 
   changed(contacts: readonly Contact[]): void {
@@ -3782,8 +3802,11 @@ export class Links implements Link, TakenFiles {
       await this.run(async () => {
         const now = this.data.devices.find((p) => p.id === d.id);
         if (!now) return;
-        const contacts = await this.seal({ ...now, behind: 0 }, { k: 'contacts', all: true, list: this.contactsNow(), gone: [], link: this.ownLink() });
-        const said = await this.groupsTo(await this.seal(contacts, { k: 'blocked', list: [...this.chats.e2e.blocked()] }), true);
+        const { missed, ...was } = now;
+        const contacts = await this.seal({ ...was, behind: 0 }, { k: 'contacts', all: true, list: this.contactsNow(), gone: [], link: this.ownLink() });
+        // What was erased meanwhile, before the history from then, which says nothing of it.
+        const erased = missed ? await this.seal(contacts, { k: 'erased', e: missed.e, a: missed.a }) : contacts;
+        const said = await this.groupsTo(await this.seal(erased, { k: 'blocked', list: [...this.chats.e2e.blocked()] }), true);
         const history = { since: now.behind, files: now.files, upTo: Date.now(), done: 0 };
         await this.keepPeer({ ...said, history });
       });
@@ -4878,6 +4901,27 @@ export class Links implements Link, TakenFiles {
   }
 
   // ---- On a linked device ----
+
+  // What was erased while this device was behind (#124), as the phone kept it: gone here, and kept
+  // erased, so neither the history nor a late copy brings it back. Of a chat erased whole, only what
+  // is from before then: what came here since, directly or written here, stays.
+  private async missedFrom(e: Record<string, string[]>, a: Record<string, number>): Promise<void> {
+    const { history } = this.chats;
+    const gone: LinkedChange['gone'] = [];
+    const taken = missedTags(history.messages(), e, a);
+    await this.run(async () => {
+      let erased = this.data.erased ?? {};
+      for (const [peer, tags] of Object.entries(taken)) erased = withErased(erased, peer, tags);
+      if (erased !== this.data.erased) await this.save({ ...this.data, erased });
+    });
+    for (const [peer, tags] of Object.entries(taken)) {
+      for (const tag of tags) {
+        await history.remove(peer, tag);
+        gone.push({ peer, tag });
+      }
+    }
+    if (gone.length > 0) this.announce({ gone });
+  }
 
   // A message the phone or another device sent to a contact, or what it said read or deleted: kept
   // here as this device's own, once, by its tag; one deleted stays so, should a copy come late.

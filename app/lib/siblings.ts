@@ -288,3 +288,75 @@ export function checkedErased(value: unknown): Record<string, string[]> {
   }
   return erased;
 }
+
+/**
+ * On the primary, for a device whose outbox had no room (lib/devices.ts seal): what of the chats was
+ * erased meanwhile, which it was not told of and the history brought after does not say (#124): the
+ * tags erased in each chat, by its peer (`e`), and the chats erased whole, each with when it was last
+ * (`a`), so what the device has of it from after then stays. Told to it with the contacts once its
+ * outbox drains, so what it took before it fell behind does not stay or come back.
+ */
+export type Missed = { e: Record<string, string[]>; a: Record<string, number> };
+
+/** The most tags, in all chats, and chats erased whole, kept for a device behind. */
+export const MAX_MISSED = 1000;
+
+const isPeer = (v: unknown): v is string => isText(v) && /^contact:[0-9a-f]{64}$/.test(v);
+
+/**
+ * What a device behind missed, with what `envelope` erases, had it gone (at `now`): a chat's message
+ * erased for everyone or here only, all of a chat's, or what was missed and could not go either.
+ */
+export function withMissed(missed: Missed | undefined, envelope: Envelope, now = Date.now()): Missed | undefined {
+  const gone: { peer: string; tag: string; at: number }[] = [];
+  if ((envelope.k === 'in' || envelope.k === 'out') && isObject(envelope.m.erase)) {
+    const erase = envelope.m.erase;
+    gone.push({ peer: `contact:${envelope.c}`, tag: erase.all === true ? '' : isTag(erase.tag) ? erase.tag : '-', at: now });
+  } else if (envelope.k === 'changed') {
+    for (const chat of envelope.chats) if (chat.gone) gone.push({ peer: `contact:${chat.c}`, tag: chat.tag === undefined ? '' : isTag(chat.tag) ? chat.tag : '-', at: now });
+  } else if (envelope.k === 'erased') {
+    for (const [peer, at] of Object.entries(envelope.a)) gone.push({ peer, tag: '', at });
+    for (const [peer, tags] of Object.entries(envelope.e)) for (const tag of tags) gone.push({ peer, tag, at: now });
+  }
+  let next = missed;
+  for (const { peer, tag, at } of gone) {
+    if (!isPeer(peer) || tag === '-' || !isTime(at)) continue;
+    const was = next ?? { e: {}, a: {} };
+    if (!tag) {
+      const { [peer]: _was, ...a } = was.a;
+      next = { e: was.e, a: { ...a, [peer]: Math.max(at, was.a[peer] ?? 0) } };
+    } else next = { e: withErased(was.e, peer, [tag]), a: was.a };
+  }
+  return next === missed ? missed : trimmedMissed(next!);
+}
+
+// The latest MAX_MISSED, the chats erased whole counting one each.
+function trimmedMissed(missed: Missed): Missed {
+  const whole = Object.entries(missed.a);
+  let over = whole.length + Object.values(missed.e).reduce((n, tags) => n + tags.length, 0) - MAX_MISSED;
+  if (over <= 0) return missed;
+  const e: Record<string, string[]> = {};
+  for (const [peer, tags] of Object.entries(missed.e)) {
+    const cut = Math.min(over, tags.length);
+    over -= cut;
+    if (cut < tags.length) e[peer] = tags.slice(cut);
+  }
+  return { e, a: over > 0 ? Object.fromEntries(whole.slice(over)) : missed.a };
+}
+
+/** The messages (by chat and tag) that what was missed (`e`, `a`) takes away of those a device holds: of a chat erased whole, only those from before then. */
+export function missedTags(held: readonly { peer: string; tag: string; at: number }[], e: Record<string, string[]>, a: Record<string, number>): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const m of held) if (m.tag && a[m.peer] !== undefined && m.at <= a[m.peer]) (out[m.peer] ??= []).push(m.tag);
+  for (const [peer, tags] of Object.entries(e)) out[peer] = [...new Set([...(out[peer] ?? []), ...tags])];
+  return out;
+}
+
+/** What a device behind missed, as kept or said, checked: undefined for nothing. */
+export function checkedMissed(value: unknown): Missed | undefined {
+  if (!isObject(value)) return undefined;
+  const e = checkedErased(value.e);
+  const a = isObject(value.a) ? Object.fromEntries(Object.entries(value.a).filter((x): x is [string, number] => isPeer(x[0]) && isTime(x[1])).slice(-MAX_MISSED)) : {};
+  if (Object.keys(a).length === 0 && Object.keys(e).length === 0) return undefined;
+  return trimmedMissed({ e, a });
+}

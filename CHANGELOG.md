@@ -12,6 +12,13 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **A computer or tablet back after days off no longer shows what was deleted** (#124): while a linked device is off
+  long enough that its queue on the server fills, the phone keeps what it could not tell it; what was deleted
+  meanwhile, for everyone or on the phone only, was dropped with the rest, and the history brought once it is back does
+  not say it, so messages it had before showed until something else said they were gone. The phone now keeps what was
+  deleted for it and tells it first, before the contacts and the history, and a late copy of one deleted is not taken
+  again (`app/lib/devices.ts`, `app/lib/siblings.ts` Missed). Erevos on the phone and on the device both need this
+  version.
 - **A photo or video picked from a folder leaves the gallery too** (#119): with **Delete the original from the gallery
   after importing** on, a photo or video brought in through **From the gallery** from a folder of the phone's storage
   is now deleted there once you confirm in Android's window. Android names such a file only as a file, and its delete

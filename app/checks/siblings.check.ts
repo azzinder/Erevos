@@ -17,12 +17,14 @@ import {
   buried,
   changedBy,
   checkedErased,
+  checkedMissed,
   checkedRemoved,
   checkedSiblings,
   EARLY_LASTS,
   goesFor,
   MAX_EARLY,
   MAX_ERASED,
+  MAX_MISSED,
   MAX_REMOVED,
   removedAtOf,
   settled,
@@ -32,6 +34,8 @@ import {
   starts,
   withEarly,
   withErased,
+  withMissed,
+  missedTags,
   withRemoved,
   withRoutes,
   type Siblings,
@@ -190,4 +194,46 @@ test('what goes between devices for it: when a change was made, where the others
   // When a device added a contact.
   const added = through({ k: 'add', code: { senderHex: 'ab'.repeat(24), relayUrl: 'ws://localhost:1', key: 'A'.repeat(1800) }, when: 9 });
   assert.equal(added?.k === 'add' && added.when, 9);
+});
+
+test('what a device behind missed of what was erased goes to it once it drains, and only that (#124)', () => {
+  const c = id('c');
+  const d = id('d');
+  const tag = (n: number) => n.toString(16).padStart(12, '0');
+  // A message erased for everyone, by the contact or this side, and one deleted here only.
+  let missed = withMissed(undefined, { k: 'in', c, m: { text: '', erase: { tag: tag(1) } } }, 10);
+  missed = withMissed(missed, { k: 'out', c, m: { text: '', erase: { tag: tag(2) } } }, 11);
+  missed = withMissed(missed, { k: 'changed', chats: [{ c: d, tag: tag(3), gone: true }, { c, tag: tag(5), gone: true }], groups: [], whole: [] }, 12);
+  assert.deepEqual(missed, { e: { [`contact:${c}`]: [tag(1), tag(2), tag(5)], [`contact:${d}`]: [tag(3)] }, a: {} });
+  // Nothing erased: as it was.
+  assert.equal(withMissed(missed, { k: 'in', c, m: { text: 'hi', tag: tag(4) } }), missed);
+  assert.equal(withMissed(missed, { k: 'changed', chats: [{ c, tag: tag(4), starred: true }], groups: [], whole: [] }), missed);
+  // A whole chat erased, with when it was last: what the device has from after then stays.
+  missed = withMissed(missed, { k: 'in', c, m: { text: '', erase: { all: true } } }, 20);
+  missed = withMissed(missed, { k: 'changed', chats: [{ c, gone: true }], groups: [], whole: [] }, 30);
+  assert.deepEqual(missed!.a, { [`contact:${c}`]: 30 });
+  // What could not go either is kept still, to go once there is room.
+  const said = { k: 'erased' as const, e: missed!.e, a: missed!.a };
+  assert.deepEqual(withMissed(undefined, said, 40), missed);
+  // Never more than MAX_MISSED, the oldest going first.
+  let many: ReturnType<typeof withMissed>;
+  for (let n = 0; n < MAX_MISSED + 10; n++) many = withMissed(many, { k: 'in', c: n % 2 ? c : d, m: { text: '', erase: { tag: tag(n) } } });
+  const kept = Object.values(many!.e).flat();
+  assert.equal(kept.length, MAX_MISSED);
+  assert.ok(!kept.includes(tag(0)) && kept.includes(tag(MAX_MISSED + 9)));
+  // Kept and said, checked.
+  assert.deepEqual(checkedMissed(JSON.parse(JSON.stringify(missed))), missed);
+  assert.equal(checkedMissed({ e: {}, a: {} }), undefined);
+  assert.deepEqual(checkedMissed({ e: { x: [tag(1)] }, a: { 'sms:1': 5, [`contact:${c}`]: 7, [`contact:${d}`]: -1 } }), { e: {}, a: { [`contact:${c}`]: 7 } });
+  // On the device: of the chat erased whole, what it holds from before then goes; one that came
+  // since, directly or written there, stays; and the tags said go wherever they are.
+  const held = [
+    { peer: `contact:${c}`, tag: tag(7), at: 25 },
+    { peer: `contact:${c}`, tag: tag(8), at: 35 },
+    { peer: `contact:${d}`, tag: tag(9), at: 1 },
+  ];
+  assert.deepEqual(missedTags(held, missed!.e, missed!.a), { [`contact:${c}`]: [tag(7), tag(1), tag(2), tag(5)], [`contact:${d}`]: [tag(3)] });
+  // It goes between devices as it is.
+  const parts = new Parts();
+  assert.deepEqual(parts.take('x', encodeEnvelope(said, place('a'), '')[0]), { ...said, at: place('a') });
 });

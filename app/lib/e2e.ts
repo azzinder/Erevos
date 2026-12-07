@@ -844,6 +844,8 @@ export interface Link {
   blockedChanged?(blocked: readonly Blocked[]): void;
   /** On a linked device: someone blocked on the phone was unblocked here, which the phone does too. */
   unblocked?(identity: string): void;
+  /** On a linked device: whether a contact's message (by its tag) was erased here, or on the phone while this device was behind (#124): a late copy of it is not taken again. */
+  erased?(identity: string, tag: string): boolean;
 }
 
 export class OwnCodeError extends Error {
@@ -4668,7 +4670,9 @@ export class E2E {
     const react = message.react ?? null;
     const more = message.more ?? {};
     const seen = message.ls !== undefined && !!this.seenWay;
-    return { kind: 'message', identity, text, tag, added, request, erase, got, read, voice, file, online, ask, seen, call, group, quiet, due, sent, re, react, more, from, twice, ...timing };
+    // On a linked device, one erased already (#124) comes as one taken before: it is not kept again.
+    const gone = !twice && !!tag && !erase && this.link?.through === true && (this.link.erased?.(identity, tag) ?? false);
+    return { kind: 'message', identity, text, tag, added, request, erase, got, read, voice, file, online, ask, seen, call, group, quiet, due, sent, re, react, more, from, twice: twice || gone, ...timing };
   }
 
   // A contact's newer prekeys (`ak`), given in their conversation: kept, and a new conversation
