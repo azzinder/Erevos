@@ -685,6 +685,7 @@ SOS, textes courts, et un mot quand quelqu’un se perd ou s’éloigne. Sur And
    internet](#maps)) et quelle distance est de trop.
    Ou depuis le menu de l’écran d’accueil, **Nouvelle sortie**. Tant que la sortie dure, elle reste épinglée tout en
    haut de tes discussions, en rouge quand un SOS est entendu ou que le tien part ; touche-la pour l’ouvrir.
+   Deux au plus y figurent ; les autres tiennent en une ligne qui ouvre Sorties.
 2. Chacun reçoit l’invitation aussitôt, avec la clé de la sortie, et touche **J'en suis**. Celui à qui manque une de
    ses cartes est invité à la récupérer.
    La sortie dit alors, sur chaque téléphone, combien de ses cartes y sont, si la radio est reliée avec sa région configurée, et quand le téléphone a trouvé où tu es pour la dernière fois, pour que ce qui manque se voie avant de partir.

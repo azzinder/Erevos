@@ -611,6 +611,7 @@ or far. On Android, best with a LoRa radio each (see [Over a LoRa radio](#lora))
    internet](#maps)) and how far apart is too far.
    Or from the home screen's menu, **New outing**. While the outing lasts, it stays pinned at the top of your chats, in
    red when an SOS is heard or yours goes; tap it to open the outing.
+   Two at most show there; the rest in one line that opens Outings.
 2. Each gets the invite at once, with the outing's key, and taps **I'm in**. Whoever lacks one of its maps is told to
    get it.
    The outing then says, on each phone, how many of its maps are there, whether the radio is linked with its region set, and when the phone last found where you are, so what is missing shows before you leave.

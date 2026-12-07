@@ -655,6 +655,7 @@ LoRa](#lora)).
    que distância é demais.
    Ou pelo menu da tela inicial, **Nova saída**. Enquanto a saída dura, ela fica fixada no topo das suas conversas, em
    vermelho quando se ouve um SOS ou o seu está indo; toque nela para abri-la.
+   Ali aparecem no máximo duas; as demais numa linha que abre Saídas.
 2. Cada um recebe o convite na hora, com a chave da saída, e toca em **Eu vou**. Quem não tem um dos mapas dela é
    avisado para baixá-lo.
    A saída diz então, em cada celular, quantos dos seus mapas estão nele, se o rádio está conectado com a região definida e quando o celular encontrou pela última vez onde você está, para que o que falta apareça antes de sair.

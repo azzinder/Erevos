@@ -694,6 +694,7 @@ LoRa-Funkgerät (siehe [Über LoRa-Funk](#lora)).
    Internet](#maps)) und welcher Abstand zu groß ist.
    Oder über das Menü des Startbildschirms, **Neuer Ausflug**. Solange der Ausflug läuft, bleibt er oben über deinen
    Chats angeheftet, rot, wenn ein SOS gehört wird oder deines läuft; tippe darauf, um ihn zu öffnen.
+   Höchstens zwei stehen dort; die übrigen in einer Zeile, die Ausflüge öffnet.
 2. Jeder bekommt die Einladung sofort, mit dem Schlüssel des Ausflugs, und tippt **Ich bin dabei**. Wem eine seiner
    Karten fehlt, dem wird gesagt, sie zu holen.
    Der Ausflug sagt dann auf jedem Telefon, wie viele seiner Karten dort sind, ob das Funkgerät verbunden und seine Region eingestellt ist und wann das Telefon zuletzt gefunden hat, wo du bist, damit sich vor dem Aufbruch zeigt, was fehlt.

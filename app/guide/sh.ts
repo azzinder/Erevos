@@ -631,6 +631,7 @@ ili udalji. Na Androidu, najbolje s LoRa radijem za svakog (pogledajte [Preko Lo
    udaljenost je prevelika.
    Ili iz menija početnog ekrana, **Novi izlet**. Dok izlet traje, ostaje prikačen na samom vrhu vaših razgovora, crven
    kada se čuje SOS ili ide vaš; dodirnite ga da ga otvorite.
+   Tamo se vide najviše dva; ostali u jednom redu koji otvara Izlete.
 2. Svako odmah dobije poziv, s ključem izleta, i dodirne **Idem**. Kome nedostaje neka od njegovih karata, kaže mu se
    da je preuzme.
    Izlet tada na svakom telefonu kaže koliko je njegovih karata tu, da li je radio povezan i ima postavljenu regiju, i kada je telefon posljednji put pronašao gdje ste, da se ono što nedostaje vidi prije polaska.

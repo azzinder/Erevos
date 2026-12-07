@@ -654,6 +654,7 @@ una radio LoRa](#lora)).
    internet](#maps)) y qué distancia es demasiada.
    O desde el menú de la pantalla de inicio, **Nueva salida**. Mientras dura la salida, queda fijada arriba del todo en
    tus chats, en rojo cuando se oye un SOS o va el tuyo; tócala para abrirla.
+   Ahí se ven dos como mucho; las demás, en una línea que abre Salidas.
 2. Cada uno recibe la invitación al momento, con la clave de la salida, y toca **Me apunto**. A quien le falta uno de
    sus mapas se le dice que lo obtenga.
    La salida dice entonces, en cada teléfono, cuántos de sus mapas hay, si la radio está conectada con su región configurada y cuándo encontró el teléfono por última vez dónde estás, para que lo que falta se vea antes de salir.

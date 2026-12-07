@@ -24,7 +24,8 @@ and 0.1.15 never came out.
   message is not kept when it comes, nor a copy of it after (`app/lock/history.ts` erase).
 - **New outing** is in the home screen's menu, beside **New group** (#125); while an outing lasts it stays pinned at
   the top of the chats, with until when, or in red when an SOS is heard or yours goes; tapped, it opens the outing.
-  Settings → Outings stays. `app/components/outing-row.tsx`, `app/app/index.tsx`, `app/app/outing.tsx`.
+  At most two show there, an SOS first, then the nearest end, then invites; the rest in one line that opens
+  Outings. Settings → Outings stays. `app/components/outing-row.tsx`, `app/app/index.tsx`, `app/app/outing.tsx`.
 
 ## 3.2.0-rc.11 (2026-12-07)
 

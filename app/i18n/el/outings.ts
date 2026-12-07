@@ -221,4 +221,7 @@ export const outingsText: Record<string, string> = {
   'The radio is set to {region}, the phone\'s time zone says {zone}. Check that it is the region of the country you are in now.': 'Ο ασύρματος είναι ρυθμισμένος σε {region}, η ζώνη ώρας του κινητού λέει {zone}. Έλεγξε ότι είναι η περιοχή της χώρας όπου είσαι τώρα.',
   'No firmware is tested with this version of Erevos yet. This is not a fault: update it in the Meshtastic app for now.': 'Κανένα firmware δεν έχει δοκιμαστεί ακόμα με αυτή την έκδοση του Erevos. Δεν είναι σφάλμα: προς το παρόν ενημέρωσέ τον στην εφαρμογή Meshtastic.',
   'The list of tested firmware could not be fetched now. Try again later.': 'Η λίστα με τα δοκιμασμένα firmware δεν ήρθε τώρα. Δοκίμασε ξανά αργότερα.',
+  'Someone invites you to {outing}': 'Κάποιος σε καλεί στην εκδρομή {outing}',
+  'and {n} more outing': 'και {n} ακόμα εκδρομή',
+  'and {n} more outings': 'και {n} ακόμα εκδρομές',
 };

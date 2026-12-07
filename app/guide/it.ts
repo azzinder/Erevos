@@ -655,6 +655,7 @@ LoRa](#lora)).
    quale distanza è troppa.
    Oppure dal menu della schermata iniziale, **Nuova uscita**. Finché l’uscita dura, resta fissata in cima alle tue
    chat, in rosso quando si sente un SOS o parte il tuo; toccala per aprirla.
+   Lì se ne vedono al massimo due; le altre in una riga che apre Uscite.
 2. Ognuno riceve subito l’invito, con la chiave dell’uscita, e tocca **Ci sono**. A chi manca una delle sue mappe
    viene detto di scaricarla.
    L’uscita dice allora, su ogni telefono, quante delle sue mappe ci sono, se la radio è collegata con la regione impostata e quando il telefono ha trovato l’ultima volta dove sei, così ciò che manca si vede prima di partire.
