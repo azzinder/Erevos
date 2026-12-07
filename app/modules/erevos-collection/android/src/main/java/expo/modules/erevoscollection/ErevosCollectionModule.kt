@@ -283,7 +283,14 @@ class ErevosCollectionModule : Module() {
         promise.resolve("none")
         return@AsyncFunction
       }
-      val request = MediaStore.createDeleteRequest(app.contentResolver, media)
+      // Android refuses a link it does not hold as a photo or video (one in a folder it does not
+      // scan, say): the originals then stay, and the owner is told so.
+      val request = try {
+        MediaStore.createDeleteRequest(app.contentResolver, media)
+      } catch (e: IllegalArgumentException) {
+        promise.resolve("failed")
+        return@AsyncFunction
+      }
       deleting = promise
       try {
         activity.startIntentSenderForResult(request.intentSender, DELETE_REQUEST, null, 0, 0, 0)
@@ -433,7 +440,23 @@ class ErevosCollectionModule : Module() {
     val path = media.pathSegments
     val first = path.firstOrNull() ?: return null
     if (first.startsWith("picker")) return pickedInGallery(context, media)
-    return if (path.contains("images") || path.contains("video") || path.contains("file")) media else null
+    if (path.contains("images") || path.contains("video")) return media
+    // A file of a folder (the phone's storage): MediaStore names it in its files table, and
+    // Android's delete dialog takes only a photo's or video's own link, so it is named by the same
+    // id in the table its type says. Anything else is not the gallery's, and is not deleted.
+    if (path.size == 3 && path[1] == "file") return byType(context, uri, first, path[2].toLongOrNull() ?: return null)
+    return null
+  }
+
+  // The photo's or video's own link in the gallery for the row `id` of `volume`, by the type the
+  // picked link `picked` says; null for any other type.
+  private fun byType(context: Context, picked: Uri, volume: String, id: Long): Uri? {
+    val type = runCatching { context.contentResolver.getType(picked) }.getOrNull() ?: return null
+    return when {
+      type.startsWith("image/") -> MediaStore.Images.Media.getContentUri(volume, id)
+      type.startsWith("video/") -> MediaStore.Video.Media.getContentUri(volume, id)
+      else -> null
+    }
   }
 
   // The photo picker's photo, as the gallery has it: only one on this phone (its own provider), by
@@ -452,7 +475,9 @@ class ErevosCollectionModule : Module() {
     val shown = nameAndSize(picked) ?: return null
     val gallery = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL, id)
     val there = nameAndSize(gallery) ?: return null
-    return if (shown.first != null && shown == there) gallery else null
+    if (shown.first == null || shown != there) return null
+    // Android's delete dialog takes the photo's or video's own link, not the files table's.
+    return byType(context, picked, MediaStore.VOLUME_EXTERNAL, id)
   }
 
   companion object {
