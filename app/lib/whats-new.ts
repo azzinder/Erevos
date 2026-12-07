@@ -26,6 +26,7 @@ export type WhatsNew = Changes & { version: string };
 export const NEXT: Changes = {
   forYou: [
     mark("**Outings at hand**: **New outing** is now in the home screen's menu, beside **New group**. While an outing lasts it stays pinned at the top of your chats, with until when, or in red when an SOS is heard or yours goes; tap it to open the outing. See [Outings](#outing)."),
+    mark("**Large maps keep faster**: a map fetched in one go is checked as it comes, so it is kept as soon as the last of it arrives; one fetched in parts says how far its check has come, and **Stop** stops it there too."),
   ],
   underTheHood: [],
 };

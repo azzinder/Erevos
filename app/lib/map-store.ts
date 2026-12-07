@@ -9,6 +9,7 @@ import { decryptText, encryptText, fromBase64, randomBytes, toBase64, toHex, utf
 import type { KeptMap, MapOffer } from './map-list';
 import { CHUNK, fileKey, HEADER, MapSealError, newHeader, plainHeld, readHeader, SealedReader, sealedSize, sealFrom } from './map-seal';
 import type { Http } from './net-http';
+import { sha256Stream } from './sha256-stream';
 
 // The maps kept on the phone, encrypted (lib/map-seal.ts), one store for the whole device that
 // every space reads, hidden places too, which never write to it. Its key is in the phone's secure
@@ -50,6 +51,11 @@ const USED_EVERY = 24 * 3600_000;
 export const OUTING_MAPS_KEPT = 30 * 24 * 3600_000;
 /** How much of a map is fetched at a time: whole pieces. */
 export const FETCH_PIECE = 256 * CHUNK;
+/** A map not fetched in one go is checked in pieces of this size, the screen drawn between them. */
+const CHECK_PIECE = 64 * CHUNK;
+
+/** What came of a map (`got` of `of` bytes), and, once all came, how much of it was checked. */
+export type MapProgress = (got: number, of: number, checked?: number) => void;
 // Files of the maps from before they were encrypted (none was ever fetched: deleted, never read).
 const PLAIN = /\.(pmtiles|json)$/;
 
@@ -197,8 +203,10 @@ export class MapStore {
    * same map as now offered (its id, size and SHA-256), else from its start with a salt of its own;
    * then checks it is that map, and keeps it. `picked`: the owner asked for it, else it came for an
    * outing going until `outing`. `stopped` stops it between pieces. False when stopped.
+   * `progress` says what came, then, while a map not fetched in one go is checked, how much of it is
+   * (`checked`).
    */
-  fetch(offer: MapOffer, http: Http, how: { picked: boolean; outing?: number }, progress?: (got: number, of: number) => void, stopped?: () => boolean): Promise<boolean> {
+  fetch(offer: MapOffer, http: Http, how: { picked: boolean; outing?: number }, progress?: MapProgress, stopped?: () => boolean): Promise<boolean> {
     // One at a time: there is one download cut short to go on from, so two at once would write
     // into each other's file.
     const run = this.fetching.then(() => this.fetchOne(offer, http, how, progress, stopped));
@@ -209,7 +217,7 @@ export class MapStore {
     return run;
   }
 
-  private async fetchOne(offer: MapOffer, http: Http, how: { picked: boolean; outing?: number }, progress?: (got: number, of: number) => void, stopped?: () => boolean): Promise<boolean> {
+  private async fetchOne(offer: MapOffer, http: Http, how: { picked: boolean; outing?: number }, progress?: MapProgress, stopped?: () => boolean): Promise<boolean> {
     if (!this.opened || this.readOnly()) throw new MapKeyLostError('the maps are not open');
     // Fetched meanwhile, by a download before this one: kept as it is, picked if asked.
     const had = this.state.maps.find((m) => m.id === offer.id && m.size === offer.size && m.sha256 === offer.sha256);
@@ -248,6 +256,10 @@ export class MapStore {
     }
     let got = plainHeld(this.disk.size(name), offer.size);
     progress?.(got, offer.size);
+    // Fetched in one go, its SHA-256 is taken as it comes (#127): a map of a gigabyte read again
+    // whole took an older phone many minutes, with the download showing done and nothing said.
+    const hash = sha256Stream();
+    const whole = got === 0;
     while (got < offer.size) {
       if (stopped?.()) return false;
       const end = Math.min(offer.size, got + FETCH_PIECE) - 1;
@@ -255,22 +267,27 @@ export class MapStore {
       if (answer.status !== 206 || answer.bytes.length !== end - got + 1) throw new Error(`HTTP ${answer.status}`);
       const { at, bytes } = sealFrom(key, offer.size, got, answer.bytes);
       this.disk.writeAt(name, at, bytes);
+      if (whole) hash.update(answer.bytes);
       got += answer.bytes.length;
       progress?.(got, offer.size);
     }
-    // The whole map, opened piece by piece, must be the one the list says.
-    const reader = new SealedReader((at, length) => this.disk.readAt(name, at, length), key, offer.size, 2);
-    const hash = sha256.create();
-    try {
-      for (let at = 0; at < offer.size; at += 64 * CHUNK) {
-        hash.update(await reader.bytes(at, 64 * CHUNK));
-        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    // Else the whole map, opened piece by piece as kept, must be the one the list says; stopped, it
+    // is checked again from its start the next time.
+    if (!whole) {
+      const reader = new SealedReader((at, length) => this.disk.readAt(name, at, length), key, offer.size, 2);
+      try {
+        for (let at = 0; at < offer.size; at += CHECK_PIECE) {
+          if (stopped?.()) return false;
+          hash.update(await reader.bytes(at, CHECK_PIECE));
+          progress?.(offer.size, offer.size, Math.min(offer.size, at + CHECK_PIECE));
+          await new Promise<void>((resolve) => setTimeout(resolve, 0));
+        }
+      } catch {
+        this.drop();
+        throw new MapCheckError('not the map the list says');
       }
-    } catch {
-      this.drop();
-      throw new MapCheckError('not the map the list says');
     }
-    if (toHex(hash.digest()) !== offer.sha256 || this.disk.size(name) !== sealedSize(offer.size)) {
+    if (hash.digest() !== offer.sha256 || this.disk.size(name) !== sealedSize(offer.size)) {
       this.drop();
       throw new MapCheckError('not the map the list says');
     }

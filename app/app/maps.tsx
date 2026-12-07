@@ -29,7 +29,7 @@ export default function MapsScreen() {
   const [tor, setTor] = useState(() => mapsTor());
   const [note, setNote] = useState('');
   // The map being fetched, and how far.
-  const [fetching, setFetching] = useState<{ id: string; got: number; of: number } | null>(null);
+  const [fetching, setFetching] = useState<{ id: string; got: number; of: number; checked?: number } | null>(null);
   const stop = useRef(false);
 
   const hidden = useOpenHiddenPlace() !== null;
@@ -81,7 +81,7 @@ export default function MapsScreen() {
     setNote('');
     setFetching({ id: offer.id, got: fetchedOf(offer.id), of: offer.size });
     try {
-      const done = await fetchMap(offer, mapsThroughTor(), (got, of) => setFetching({ id: offer.id, got, of }), () => stop.current);
+      const done = await fetchMap(offer, mapsThroughTor(), (got, of, checked) => setFetching({ id: offer.id, got, of, checked }), () => stop.current);
       if (done) setNote(t('{map} is kept on the phone.', { map: mapName(offer) }));
     } catch (error) {
       setNote(error instanceof MapCheckError ? t('What came is not the map the list says, so it was deleted. Try again.') : t('The download stopped. Tap Get again to go on from where it stopped.'));
@@ -171,7 +171,7 @@ export default function MapsScreen() {
                 {fileSize(offer.size)}
                 {offer.contours ? ` · ${t('with contour lines')}` : ''}
               </Text>
-              {busy ? <Text>{t('{got} of {size}', { got: fileSize(fetching.got), size: fileSize(fetching.of) })}</Text> : null}
+              {busy ? <Text>{fetching.checked !== undefined ? t('Checking the map: {n}%', { n: Math.floor((100 * fetching.checked) / Math.max(1, fetching.of)) }) : t('{got} of {size}', { got: fileSize(fetching.got), size: fileSize(fetching.of) })}</Text> : null}
               <Row wrap>
                 {busy ? (
                   <Button

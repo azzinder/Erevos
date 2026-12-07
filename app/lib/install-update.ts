@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { sha256 } from '@noble/hashes/sha2.js';
 import { Directory, File, FileMode, Paths } from 'expo-file-system';
 import { startActivityAsync } from 'expo-intent-launcher';
 import { Platform } from 'react-native';
 
 import { FDROID } from './distribution';
+import { sha256Stream } from './sha256-stream';
 import { DOWNLOAD_TRIES, stalled, type Release } from './updates';
 import { t } from './i18n';
 
@@ -21,28 +21,8 @@ const folder = () => new Directory(Paths.cache, 'updates');
 // The package is read in pieces of this size while its SHA-256 is computed.
 const PIECE = 1 << 20;
 
-interface Hasher {
-  update(bytes: Uint8Array): void;
-  digest(): string;
-}
-
-// OpenSSL's SHA-256 (react-native-quick-crypto), else the slower one in JavaScript.
-function hasher(): Hasher {
-  try {
-    const { createHash } = require('react-native-quick-crypto') as typeof import('react-native-quick-crypto');
-    const hash = createHash('sha256');
-    return { update: (bytes) => void hash.update(bytes), digest: () => String(hash.digest('hex')) };
-  } catch {
-    const hash = sha256.create();
-    return {
-      update: (bytes) => void hash.update(bytes),
-      digest: () => Array.from(hash.digest(), (b) => b.toString(16).padStart(2, '0')).join(''),
-    };
-  }
-}
-
 async function fileSha256(file: File): Promise<string> {
-  const hash = hasher();
+  const hash = sha256Stream();
   const handle = file.open(FileMode.ReadOnly);
   try {
     for (;;) {

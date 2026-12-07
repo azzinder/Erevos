@@ -224,4 +224,5 @@ export const outingsText: Record<string, string> = {
   'Someone invites you to {outing}': 'Neko vas poziva na {outing}',
   'and {n} more outing': 'i još {n} izlet',
   'and {n} more outings': 'i još {n} izlet | i još {n} izleta | i još {n} izleta',
+  'Checking the map: {n}%': 'Provjera karte: {n}%',
 };

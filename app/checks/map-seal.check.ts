@@ -218,6 +218,34 @@ test('a download goes on only if the map offered is the same one; else it starts
   assert.ok(![...files.keys()].some((n) => n.endsWith('.part')));
 });
 
+test('a map fetched in one go is checked as it comes; one gone on with is checked again, said, and may be stopped (#127)', async () => {
+  const { files, disk } = memoryDisk();
+  const store = new MapStore(disk, memoryKeys().keys, () => false);
+  await store.open();
+  // In one go: nothing is said checked, and a wrong one is still not kept.
+  const map = randomBytes(2 * FETCH_PIECE + 9);
+  const said: (number | undefined)[] = [];
+  assert.ok(await store.fetch(offerOf('a', map), server(map), { picked: true }, (_got, _of, checked) => said.push(checked)));
+  assert.ok(said.every((c) => c === undefined));
+  await assert.rejects(store.fetch({ ...offerOf('w', map), sha256: '00'.repeat(32) }, server(map), { picked: true }), MapCheckError);
+  // Cut short and gone on with: checked whole from the file, said as it goes; stopped meanwhile,
+  // it stays fetched and is checked again the next time.
+  const other = randomBytes(3 * FETCH_PIECE + 1);
+  await assert.rejects(store.fetch(offerOf('b', other), server(other, 1), { picked: true }), /cut/);
+  let checks = 0;
+  const stopAtCheck = await store.fetch(offerOf('b', other), server(other), { picked: true }, (_got, _of, checked) => checked !== undefined && checks++, () => checks > 0);
+  assert.equal(stopAtCheck, false);
+  assert.equal(store.fetched('b'), other.length);
+  const checked: number[] = [];
+  assert.ok(await store.fetch(offerOf('b', other), server(other), { picked: true }, (_got, _of, c) => c !== undefined && checked.push(c)));
+  assert.equal(checked.at(-1), other.length);
+  assert.deepEqual(await (await store.reader('b'))!.bytes(0, other.length), other);
+  // Gone on with, not the map the list says: not kept.
+  await assert.rejects(store.fetch(offerOf('c', other), server(other, 1), { picked: true }), /cut/);
+  await assert.rejects(store.fetch({ ...offerOf('c', other), sha256: '00'.repeat(32) }, server(other), { picked: true }), MapCheckError);
+  assert.ok(![...files.keys()].some((n) => n.endsWith('.part')));
+});
+
 test('a hidden place reads the maps and writes nothing; the panic button takes the key first', async () => {
   const { files, disk } = memoryDisk();
   const keys = memoryKeys();

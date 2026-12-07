@@ -108,6 +108,8 @@ export function sealFrom(key: Uint8Array, size: number, from: number, plain: Uin
 /** How much of a map a sealed file cut short holds, in whole pieces: where to go on from. */
 export function plainHeld(fileSize: number, size: number): number {
   if (fileSize <= HEADER) return 0;
+  // All came, its last piece shorter than the others (#127): not fetched again.
+  if (fileSize >= sealedSize(size)) return size;
   const whole = Math.floor((fileSize - HEADER) / (CHUNK + TAG));
   return Math.min(size, whole * CHUNK);
 }
