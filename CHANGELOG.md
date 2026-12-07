@@ -8,6 +8,18 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
+## 3.2.0-rc.11 (2026-12-07)
+
+The eleventh release candidate of Erevos Lite: Erevos 3.0.0-rc.11 for Erevos's own chats and calls, with what is below.
+
+### For you
+
+- **Maps without internet** drawn on the phone from OpenStreetMap's own shapes: roads, paths, rivers, places and peaks.
+- **“Typing…” in groups**, and straight between phones in SPEED; in SPEED hidden chats call straight too.
+- **Change the app** for notifications while closed, with two or more UnifiedPush apps on the phone.
+- **Log for testing**, under **Settings** → **For testing**.
+- **A computer or tablet back after days off no longer shows what was deleted** meanwhile (#124).
+
 ## 3.0.0-rc.11 (2026-12-07)
 
 ### For you

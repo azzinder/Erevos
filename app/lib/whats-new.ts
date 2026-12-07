@@ -30,6 +30,13 @@ export const NEXT: Changes = {
 
 export const VERSIONS: WhatsNew[] = [
   {
+    version: '3.2.0-rc.11',
+    forYou: [
+      mark("**Release candidate 11**: Erevos Lite with what Erevos 3.0.0-rc.11 brought to its chats: maps without internet drawn on the phone, with roads, paths and peaks; “typing…” in groups, and straight between phones in SPEED, where hidden chats call straight too; changing the app for notifications while closed; and the log for testing."),
+    ],
+    underTheHood: [],
+  },
+  {
     version: '3.0.0-rc.11',
     forYou: [
       mark("**A photo or video from a folder leaves the gallery too**: with **Delete the original from the gallery after importing** on, a photo or video you bring in from a folder of the phone's storage is now deleted from the gallery too, once you confirm in Android's window; until now Android refused and the original stayed. See [Collection](#collection)."),
