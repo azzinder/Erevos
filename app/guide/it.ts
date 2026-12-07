@@ -366,7 +366,7 @@ inglese, come **Impostazioni · Settings**, così la trovi anche in una lingua c
 | **Server e reti** | **Vie**, **Server** (apre **Nuova chat** con **Per utenti esperti** aperto), **Server di casa**, **Tor** (Android), **Nostr**{+,}{- e} **Radio LoRa** (Android){+, **Matrix**, **XMPP** e **Chat Nostr**}. Vedi [Chat tramite un server](#relay), [Server di casa](#home-relay), [Tramite Tor](#tor), [Tramite Nostr](#nostr){+,}{- e} [Con una radio LoRa](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) e [Chat con altre app Nostr](#nostr-chats)}. |
 [~] | **Telefono e SMS** (Android) | **Telefono**, le impostazioni dell’app Telefono, le stesse di **Telefono** → **Impostazioni**. **SMS**, in parti: **Erevos come app per gli SMS**, **Scopri Erevos dietro un numero**, **SMS quando nient’altro funziona**, **Nomi dai tuoi contatti**, **Archiviate, Spam e Cestino**, **Filtro antispam**, **Numeri bloccati**, **Annullare l’invio di un SMS**, **Due SIM** (solo con due SIM) e **Nuovo SMS**. Vedi [Telefono](#phone) e [SMS](#sms). |
 | **Dati e dispositivi** | **Backup**, **Pezzi del backup**, **Dispositivi collegati** e **Chat importate**. Vedi [Backup](#backup), [Pezzi del backup presso amici](#backup-pieces), [Dispositivi collegati](#devices) e [Chat importate](#import). |
-| **Per i test** | **Test del server** e **Test radio** (Android). Vedi [Le schermate di test](#tests). |
+| **Per i test** | **Test del server**, **Test radio** (Android) e **Registro per i test**. Vedi [Le schermate di test](#tests). |
 
 ### Lingua
 
@@ -5064,6 +5064,12 @@ Due schermate in **Impostazioni** → **Per i test** servono a provare i collega
 > ognuna la sua coda sul server e le sue chiavi. Crea entrambe le code sullo stesso server, tocca **Condividi il mio link
 > di contatto** in una e copialo, poi aggiungilo nell’altra, e scrivi in entrambe le direzioni. Il link della chat
 > stessa viene rifiutato come contatto.
+
+**Registro per i test** annota, quando lo attivi, cosa fa Erevos e gli errori che incontra, per poter trovare un guasto:
+mai cosa dice un messaggio o un file, né nomi, numeri, indirizzi o chiavi. Resta solo su questo telefono, cifrato nello
+spazio dove l’hai attivato, per 24 ore, e annota solo mentre quello spazio è aperto, niente mentre sono aperte chat
+nascoste; disattivato, viene eliminato tutto. **Condividi** lo invia, come testo, all’app che scegli, per esempio in una
+chat con chi cerca il guasto.
 
 ## Che cosa è protetto oggi {#privacy}
 

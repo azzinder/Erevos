@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { noteError } from './debug-log';
 import { loraLaterSend, sendLoraLater } from './lora-later';
 import { newTag, type Message, type Route } from '../lock/history';
 import type { QueueKind, QueuesData } from '../lock/queues-data';
@@ -575,7 +576,8 @@ async function openHere(link: string | null, packet: Uint8Array, nostr = false):
   let received: Received;
   try {
     received = await chats.e2e.receive(packet, link && link !== SMS_LINK ? { near: link } : {});
-  } catch {
+  } catch (error) {
+    noteError('receive', error);
     if (!link) nearby.dropHeld(packet);
     return;
   }
@@ -653,8 +655,9 @@ async function lookOnce(state: State, stop: () => boolean): Promise<boolean> {
       if (came) messageListeners.forEach((listener) => listener(came));
       if (received.kind === 'message' && received.group) await takeGroupSignal(received.identity, received.group, received.request).catch(() => undefined);
       return tookOf(received);
-    } catch {
+    } catch (error) {
       // This one is lost, as in the chat; the next ones still come.
+      noteError('receive', error);
       return { junk: false };
     }
   };
@@ -718,6 +721,7 @@ async function lookOnce(state: State, stop: () => boolean): Promise<boolean> {
     await ackTaken(place.own, recipient);
   } catch (error) {
     failed = error;
+    noteError('server', error);
   }
   // No internet here: a phone beside this one that has it may bring what waits (lib/bridge.ts).
   if (failed && needsBridge(failed, phoneOnline()) && !stop()) {

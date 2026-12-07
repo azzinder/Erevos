@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { debugLogHidden } from '../lib/debug-log';
 import { bytesSource, eachPiece, FileMissingError, keepFile, readFile, refSource, room, type Source } from '../lib/attachments';
 import { HLS, httpsLink } from '../lib/collection-radio';
 import { groupName } from '../lib/collection-tv';
@@ -1124,6 +1125,7 @@ const openHidden = new Map<string, CollectionPlace>();
 /** A hidden place opened, or closed (`open` false). */
 export function hiddenPlaceOpen(place: CollectionPlace, open: boolean): void {
   const name = placeName(place);
+  if (place.holder !== 'space' && open !== openHidden.has(name)) debugLogHidden(open);
   if (open && place.holder !== 'space') openHidden.set(name, place);
   else openHidden.delete(name);
   if (place.holder !== 'space') tell(place, open ? 'opened' : 'closed');

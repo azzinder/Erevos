@@ -26,6 +26,7 @@ export type WhatsNew = Changes & { version: string };
 export const NEXT: Changes = {
   forYou: [
     mark("**A photo or video from a folder leaves the gallery too**: with **Delete the original from the gallery after importing** on, a photo or video you bring in from a folder of the phone's storage is now deleted from the gallery too, once you confirm in Android's window; until now Android refused and the original stayed. See [Collection](#collection)."),
+    mark("**Log for testing**: **Settings** → **For testing** → **Log for testing** keeps, when you turn it on, what Erevos does and the errors it meets, for 24 hours, so you can send it with **Share** to whoever looks into a fault. It never holds what a message or a file says, nor names, numbers or addresses; it stays on this phone, encrypted in the space where you turned it on. See [The test screens](#tests)."),
   ],
   underTheHood: [],
 };

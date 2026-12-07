@@ -51,6 +51,7 @@ import { isPicking } from '../lib/picking';
 import { loadPhotoQuality, savePhotoQuality } from '../lib/photo-quality';
 import { saveFile, saveText } from '../lib/save-file';
 import { chatText, exportAsked, exportName, importedWritten } from '../lib/chat-export';
+import { note as noteLog } from '../lib/debug-log';
 import { FileViewer, openRefWith, shownOf, useShownPhotos } from '../components/attachment';
 import { ComposerPanel, DraftComposer, IconButton, useDraft, type ComposerTile, type ComposerWay, type SendWay } from '../components/composer';
 import { ConnectPicker, useCanConnect } from '../components/connect-picker';
@@ -3719,6 +3720,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const slow = !!text || !!extra.erase || (overLora && !(await nearby.cameSmall?.(identity, extra.got ?? []).catch(() => false)));
     const way = await handOver(e2e, target, identity, sealed, [sealed.packet], markOf(text, extra.call), !!text || !!extra.erase, waits, slow);
     if (way === 'lora' || way === 'relay-lora') loraSent(sealed.tag, sealed.first ? [sealed.first, sealed.packet] : [sealed.packet]);
+    // How it went, in the log for testing when the space keeps one (lib/debug-log.ts): the way only.
+    noteLog('send', 'went', { way: String(way), words: !!text, call: !!extra.call });
     // A call to a hidden contact that rings: wake it too, so it rings while its hidden chats are closed.
     if (target && extra.call) void ringOffer(e2e, target, identity, extra.call, sealed.packet.length).catch(() => undefined);
     // Writing, reacting or pinning in a message request accepts it.

@@ -1,0 +1,35 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// Serbo-Croatian for the log for testing (lib/debug-log.ts, app/debug-log.tsx) (i18n/sh/index.ts).
+export const debugLogText: Record<string, string> = {
+  "Log for testing":
+    "Zapis za testiranje",
+  "What Erevos does and its errors, to find a fault":
+    "Što Erevos radi i njegove greške, da se nađe kvar",
+  "Keep a log for testing":
+    "Vodi zapis za testiranje",
+  "Notes what Erevos does and the errors it meets, so a fault can be found. Never what a message or a file says, nor names, numbers, addresses or keys.":
+    "Bilježi što Erevos radi i greške na koje nailazi, da se može naći kvar. Nikad ono što piše u poruci ili datoteci, ni imena, brojeve, adrese ili ključeve.",
+  "Kept only on this phone, encrypted in this space, for 24 hours; turned off, all of it is deleted. It notes only while this space is open, and nothing while hidden chats are open. You send it yourself with Share.":
+    "Ostaje samo na ovom telefonu, šifriran u ovom prostoru, 24 sata; kad ga isključite, sve se briše. Bilježi samo dok je ovaj prostor otvoren, i ništa dok su otvoreni skriveni razgovori. Šaljete ga sami s Podijeli.",
+  "Nothing noted yet.":
+    "Još ništa nije zabilježeno.",
+  "{n} note in the last 24 hours.":
+    "{n} zapis u posljednja 24 sata.",
+  "{n} notes in the last 24 hours.":
+    "{n} zapis u posljednja 24 sata. | {n} zapisa u posljednja 24 sata. | {n} zapisa u posljednja 24 sata.",
+  "Empty it":
+    "Isprazni",
+  "Newest first":
+    "Najnoviji prvi",
+  "Share the log?":
+    "Podijeliti zapis?",
+  "It goes to the app you pick, outside Erevos and without encryption. Read its lines first: they should hold no messages, names, numbers or addresses.":
+    "Ide u aplikaciju koju odaberete, izvan Erevosa i bez šifriranja. Prvo pročitajte njegove retke: ne bi smjeli imati poruke, imena, brojeve ni adrese.",
+  "Empty the log?":
+    "Isprazniti zapis?",
+  "What it noted goes. It stays on and notes again from now.":
+    "Ono što je zabilježeno se briše. Ostaje uključen i bilježi ponovno od sada.",
+};

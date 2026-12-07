@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { note, noteError } from './debug-log';
 import { earlierParts, hardBackupKey, isBackupPassword, makeBackup, newBackupHard, unneededFiles, type BackupKey, type MakeOptions, type PartMade } from '../lock/backup';
 
 import { cloudFiles, loadCloudBackup, saveCloudBackup, sendToCloud, type CloudBackup } from './backup-cloud';
@@ -257,6 +258,7 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
     const cloudDue = !!cloud && (serverOnly || due || cloud.last < auto.last || (!auto.folder && (force || now - cloud.last >= every)));
     const driveDue = !!drive && !serverOnly && (due || drive.last < auto.last || (!auto.folder && (force || now - drive.last >= every)));
     if (!due && !cloudDue && !driveDue) return { auto, cloud, drive };
+    note('backup', 'start', { folder: due, server: cloudDue, drive: driveDue }, true);
     // How far it is shows in a notice meanwhile, once it takes more than a few seconds.
     backupProgress(t('Gathering chats, contacts, SMS, calls and settings…'), null);
     try {
@@ -294,8 +296,10 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
           const problem = checked ? checkProblem(checked) : '';
           auto = problem ? { ...auto, error: problem } : { ...auto, last: now, error: '' };
         } catch (error) {
+          noteError('backup', error, true);
           auto = { ...auto, error: errorText(error) };
         }
+        note('backup', 'folder', { ok: !auto.error }, true);
         await secureSet(AUTO, JSON.stringify(auto));
       }
       if (cloud && cloudDue) {
@@ -332,6 +336,7 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
             await saveCloudBackup(cloud);
           }
         }
+        note('backup', 'server', { ok: !cloud.error }, true);
       }
       if (drive && driveDue) {
         // Google Drive as the server, and checked after it the same way.
@@ -371,9 +376,11 @@ export function runAutoBackup(force = false, now = Date.now(), { checking = fals
             await saveDriveBackup(drive);
           }
         }
+        note('backup', 'drive', { ok: !drive.error }, true);
       }
       await saveLedger(key.key, ledger);
     } catch (error) {
+      noteError('backup', error, true);
       auto = { ...auto, error: errorText(error) };
       await secureSet(AUTO, JSON.stringify(auto));
     } finally {

@@ -366,7 +366,7 @@ como **Ajustes · Settings**, para encontrarlo en un idioma que no sabes leer.
 | **Servidor y redes** | **Caminos**, **Servidor** (abre **Chat nuevo** con **Para usuarios avanzados** abierto), **Servidor de casa**, **Tor** (Android), **Nostr**{+,}{- y} **Radio LoRa** (Android){+, **Matrix**, **XMPP** y **Chats de Nostr**}. Ver [Chatear a través de un servidor](#relay), [Servidor de casa](#home-relay), [A través de Tor](#tor), [A través de Nostr](#nostr){+,}{- y} [Con una radio LoRa](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) y [Chats con otras apps de Nostr](#nostr-chats)}. |
 [~] | **Teléfono y SMS** (Android) | **Teléfono**, los ajustes de la app de teléfono, los mismos que **Teléfono** → **Ajustes**. **SMS**, en partes: **Erevos como app de SMS**, **Descubrir Erevos en un número**, **SMS cuando nada más funciona**, **Nombres de tus contactos**, **Archivadas, spam y papelera**, **Filtro de spam**, **Números bloqueados**, **Deshacer el envío de un SMS**, **Dos SIM** (solo con dos SIM) y **SMS nuevo**. Ver [Teléfono](#phone) y [SMS](#sms). |
 | **Datos y dispositivos** | **Copias de seguridad**, **Piezas de copias**, **Dispositivos vinculados** y **Chats importados**. Ver [Copias de seguridad](#backup), [Piezas de copias con amigos](#backup-pieces), [Dispositivos vinculados](#devices) y [Chats importados](#import). |
-| **Para pruebas** | **Prueba del servidor** y **Prueba de radio** (Android). Ver [Las pantallas de prueba](#tests). |
+| **Para pruebas** | **Prueba del servidor**, **Prueba de radio** (Android) y **Registro para pruebas**. Ver [Las pantallas de prueba](#tests). |
 
 ### Idioma
 
@@ -5047,6 +5047,12 @@ Dos pantallas en **Ajustes** → **Para pruebas** sirven para probar las conexio
 > su propia cola en el servidor y sus propias claves. Crea las dos colas en el mismo servidor, toca **Compartir mi enlace de
 > contacto** en uno y cópialo, luego añádelo en el otro, y escribe en los dos sentidos. El propio enlace de un chat se
 > rechaza como contacto.
+
+**Registro para pruebas** anota, cuando lo activas, lo que hace Erevos y los errores que encuentra, para poder hallar un
+fallo: nunca lo que dice un mensaje o un archivo, ni nombres, números, direcciones o claves. Se queda solo en este
+teléfono, cifrado en el espacio donde lo activaste, durante 24 horas, y solo anota mientras ese espacio está abierto,
+nada mientras hay chats ocultos abiertos; al desactivarlo se borra todo. **Compartir** lo envía, como texto, a la app
+que elijas, por ejemplo a un chat con quien busca el fallo.
 
 ## Qué está protegido hoy {#privacy}
 

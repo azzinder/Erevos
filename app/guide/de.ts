@@ -386,7 +386,7 @@ nicht lesen kannst.
 | **Server und Netze** | **Wege**, **Server** (er öffnet **Neuer Chat** mit geöffnetem **Für Fortgeschrittene**), **Heimserver**, **Tor** (Android), **Nostr**{+,}{- und} **LoRa-Funk** (Android){+, **Matrix**, **XMPP** und **Nostr-Chats**}. Siehe [Chat über einen Server](#relay), [Heimserver](#home-relay), [Über Tor](#tor), [Über Nostr](#nostr){+,}{- und} [Über LoRa-Funk](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) und [Chats mit anderen Nostr-Apps](#nostr-chats)}. |
 [~] | **Telefon und SMS** (Android) | **Telefon**, die Einstellungen der Telefon-App, dieselben wie **Telefon** → **Einstellungen**. **SMS**, in Teilen: **Erevos als SMS-App**, **Erevos hinter einer Nummer finden**, **SMS, wenn sonst nichts geht**, **Namen aus deinen Kontakten**, **Archiv, Spam und Papierkorb**, **Spamfilter**, **Blockierte Nummern**, **SMS zurückholen**, **Zwei SIMs** (nur mit zwei SIMs) und **Neue SMS**. Siehe [Telefon](#phone) und [SMS](#sms). |
 | **Daten und Geräte** | **Backups**, **Backup-Teile**, **Verknüpfte Geräte** und **Importierte Chats**. Siehe [Backups](#backup), [Backup-Teile bei Freunden](#backup-pieces), [Verknüpfte Geräte](#devices) und [Importierte Chats](#import). |
-| **Zum Testen** | **Servertest** und **Funktest** (Android). Siehe [Die Testbildschirme](#tests). |
+| **Zum Testen** | **Servertest**, **Funktest** (Android) und **Protokoll zum Testen**. Siehe [Die Testbildschirme](#tests). |
 
 ### Sprache
 
@@ -5334,6 +5334,12 @@ testen.
 > **Versteckte Chats** haben jeweils ihre eigene Server-Warteschlange und ihre eigenen Schlüssel. Lege beide
 > Warteschlangen auf demselben Server an, tippe in einem auf **Meinen Kontaktlink teilen** und kopiere ihn, füge ihn
 > dann im anderen hinzu, und schreibe in beide Richtungen. Der eigene Link eines Chats wird als Kontakt abgelehnt.
+
+**Protokoll zum Testen** schreibt, wenn du es einschaltest, auf, was Erevos tut und welche Fehler es trifft, damit sich
+ein Fehler finden lässt: nie, was eine Nachricht oder eine Datei sagt, keine Namen, Nummern, Adressen oder Schlüssel. Es
+bleibt nur auf diesem Telefon, verschlüsselt in dem Bereich, in dem du es eingeschaltet hast, für 24 Stunden, und es
+schreibt nur, solange dieser Bereich offen ist, nichts, solange versteckte Chats offen sind; ausgeschaltet wird alles
+gelöscht. **Teilen** schickt es als Text an die App, die du wählst, etwa in einen Chat mit dem, der dem Fehler nachgeht.
 
 ## Was heute geschützt ist {#privacy}
 

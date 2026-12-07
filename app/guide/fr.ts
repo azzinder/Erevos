@@ -383,7 +383,7 @@ langue et en anglais, comme **Einstellungen · Settings**, pour qu’on les trou
 | **Serveur et réseaux** | **Voies**, **Serveur** (il ouvre **Nouvelle discussion** avec **Pour les utilisateurs avancés** ouvert), **Serveur d’attache**, **Tor** (Android), **Nostr**{+,}{- et} **Radio LoRa** (Android){+, **Matrix**, **XMPP** et **Discussions Nostr**}. Voir [Discuter par un serveur](#relay), [Serveur d’attache](#home-relay), [Par Tor](#tor), [Par Nostr](#nostr){+,}{- et} [Par une radio LoRa](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) et [Discussions avec d’autres applis Nostr](#nostr-chats)}. |
 [~] | **Téléphone et SMS** (Android) | **Téléphone**, les réglages de l’app Téléphone, les mêmes que **Téléphone** → **Réglages**. **SMS**, en parties : **Erevos comme app SMS**, **Trouver Erevos derrière un numéro**, **SMS quand rien d’autre ne marche**, **Noms de tes contacts**, **Archivées, spam et corbeille**, **Filtre anti-spam**, **Numéros bloqués**, **Annuler l’envoi d’un SMS**, **Deux SIM** (seulement avec deux SIM) et **Nouveau SMS**. Voir [Téléphone](#phone) et [SMS](#sms). |
 | **Données et appareils** | **Sauvegardes**, **Morceaux de sauvegarde**, **Appareils associés** et **Discussions importées**. Voir [Sauvegardes](#backup), [Morceaux de sauvegarde chez des amis](#backup-pieces), [Appareils associés](#devices) et [Discussions importées](#import). |
-| **Pour les tests** | **Test du serveur** et **Test radio** (Android). Voir [Les écrans de test](#tests). |
+| **Pour les tests** | **Test du serveur**, **Test radio** (Android) et **Journal pour les tests**. Voir [Les écrans de test](#tests). |
 
 ### Langue
 
@@ -5322,6 +5322,12 @@ Deux écrans sous **Réglages** → **Pour les tests** servent à tester les con
 > masquées** ont chacune leur propre file d’attente sur un serveur et leurs propres clés. Crée les deux files d’attente
 > sur le même serveur, appuie sur **Partager mon lien de contact** dans l’une et copie-le, puis ajoute-le dans l’autre,
 > et écris dans les deux sens. Le propre lien d’une discussion est refusé comme contact.
+
+**Journal pour les tests** note, quand tu l’actives, ce que fait Erevos et les erreurs qu’il rencontre, pour qu’on
+puisse trouver une panne : jamais ce que dit un message ou un fichier, ni noms, numéros, adresses ou clés. Il reste
+seulement sur ce téléphone, chiffré dans l’espace où tu l’as activé, pendant 24 heures, et il note seulement pendant que
+cet espace est ouvert, rien pendant que des discussions cachées sont ouvertes ; désactivé, tout est supprimé.
+**Partager** l’envoie, en texte, à l’app que tu choisis, par exemple dans une discussion avec qui cherche la panne.
 
 ## Ce qui est protégé aujourd’hui {#privacy}
 

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { chatsNoted, note, noteError } from './debug-log';
+import { linkKind } from './link-kind';
 import { File, FileMode, Paths } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
@@ -178,6 +180,7 @@ export async function importFromFiles(
   }
   // Read straight from Android's links and encrypted as each is read: no copy in the cache.
   const picked = await pickLinks(MAX_COLLECTION_FILE, gallery ? ['image/*', 'video/*'] : ['*/*']);
+  note('collection', 'picked', { gallery, count: picked?.files.length ?? 0, large: picked?.tooLarge ?? 0, from: picked?.files[0] ? linkKind(picked.files[0].uri) : null });
   if (!picked) return null;
   if (picked.files.length === 0) {
     if (picked.tooLarge > 0) throw new CollectionFileTooLargeError();
@@ -194,6 +197,7 @@ export async function importFromFiles(
       uris.push(file.uri);
     }
   } catch (error) {
+    noteError('collection', error);
     // What came in before stays; the owner hears how many, then why the rest did not.
     if (added.length === 0) throw error;
     await importedToImmich(place, added).catch(() => undefined);
@@ -214,9 +218,16 @@ export async function importFromFiles(
 async function deleteOriginals(added: CollectionItem[], uris: string[], told?: (text: string) => void): Promise<void> {
   if (!CAN_DELETE_ORIGINALS) return;
   const theirs = uris.filter((_, i) => isGalleryType(added[i].file.mime));
+  // The question and Android's answer are noted both or neither (lib/debug-log.ts chatsNoted).
+  const noted = chatsNoted();
+  note('collection', 'delete-ask', { count: theirs.length, of: uris.length, from: theirs[0] ? linkKind(theirs[0]) : null }, noted);
   if (theirs.length === 0) return;
   // Android's window is another app's on top: the time away for it closes nothing, as for a picker.
-  const outcome = await whilePicking(() => collectionNative?.deleteFromGallery(theirs) ?? Promise.resolve(undefined)).catch(() => 'failed' as const);
+  const outcome = await whilePicking(() => collectionNative?.deleteFromGallery(theirs) ?? Promise.resolve(undefined)).catch((error: unknown) => {
+    noteError('collection', error, noted);
+    return 'failed' as const;
+  });
+  note('collection', 'delete-said', { outcome: typeof outcome === 'string' ? outcome : null }, noted);
   // Whatever became of the originals is said each time, so one that stays is never a surprise.
   if (outcome === 'none') told?.(t('In the Collection. The original stays: Android did not say which photo of the gallery it is. Pick it from Images or the phone’s storage, not from Recent.'));
   else if (outcome === 'failed' || outcome === undefined) told?.(t('In the Collection. Android could not delete the original.'));

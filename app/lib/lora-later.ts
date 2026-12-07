@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { note } from './debug-log';
 import { fromBase64, toBase64 } from './crypto';
 import { loraSent } from './lora-sent';
 import { nearby } from './nearby';
@@ -106,7 +107,11 @@ async function sendDue(history: Pick<History, 'loraLater' | 'setLoraLater'>, sen
 
 /** Sends a contact's packets over the radio linked now (lib/nearby.ts overSlow), followed as LoRa's (lib/lora-sent.ts). */
 export function loraLaterSend(identity: string, packets: Uint8Array[], tag: string): boolean {
-  if (!nearby.overSlow(identity, packets)) return false;
+  if (!nearby.overSlow(identity, packets)) {
+    note('lora', 'later-refused');
+    return false;
+  }
   loraSent(tag, packets);
+  note('lora', 'later-sent', { packets: packets.length });
   return true;
 }

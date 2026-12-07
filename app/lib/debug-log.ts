@@ -1,0 +1,361 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+import { currentSpace } from '../lock/keys';
+import { SLOTS } from '../lock/slots';
+import { decryptText, encryptText, randomBytes, utf8Encode } from './crypto';
+import { readFile, writeFile } from './files';
+
+// The log for testing (Settings → For testing → Log for testing, app/debug-log.tsx): when turned
+// on, what Erevos does and the errors it meets, written down so the owner can send them to whoever
+// looks into a fault. Off unless turned on. It never holds what a message or a file says, nor names,
+// numbers, addresses, keys or links: only what was done (a kind of thing, a count, an outcome) and
+// errors, their messages with anything that looks like an address, a name with a dot, a number or a
+// key taken out (cleanError). What it notes is said by code (`note`), never by what came in.
+//
+// It is the open space's own: turned on in a space, kept in that space's value of FILE, sealed with
+// its key; each space writes its value as it opens, so the file is there, the same size, whether or
+// not any space ever kept a log. So it says nothing outside that space's password, not even whether
+// it is on. It notes only while its space is open, and what a chat does only while no hidden chats are,
+// so neither another space nor hidden chats leave a trace in it. What is older than KEEP_MS goes, and all of it goes when it
+// is turned off. No backup holds it.
+
+/** One thing noted: when (ms), its area, what happened, and what more is said (only short words and numbers). */
+export type LogEntry = [at: number, area: string, what: string, more?: string];
+
+type LogData = { on: boolean; e: LogEntry[] };
+
+const EMPTY: LogData = { on: false, e: [] };
+
+export const FILE = 'erevos-log';
+// How much each space's value holds, padded to it whatever it holds.
+const SIZE = 96 * 1024;
+/** How long a note is kept. */
+export const KEEP_MS = 24 * 60 * 60 * 1000;
+/** How many notes are kept at most: the oldest go first. */
+export const MOST = 1000;
+// How long a note waits before the log is written, so many at once are written once.
+const WRITE_AFTER_MS = 3000;
+
+const WORD = /^[a-z0-9][a-z0-9-]{0,39}$/;
+
+function checkedEntry(value: unknown): LogEntry | null {
+  if (!Array.isArray(value) || value.length < 3 || value.length > 4) return null;
+  const [at, area, what, more] = value as unknown[];
+  if (!Number.isSafeInteger(at) || typeof area !== 'string' || !WORD.test(area) || typeof what !== 'string' || !WORD.test(what)) return null;
+  if (more !== undefined && (typeof more !== 'string' || more.length > 400)) return null;
+  return more === undefined ? [at as number, area, what] : [at as number, area, what, more];
+}
+
+function checked(value: unknown): LogData {
+  const v = value as Partial<LogData> | null;
+  if (!v || typeof v !== 'object') return { ...EMPTY };
+  const e = Array.isArray(v.e) ? v.e.map(checkedEntry).filter((x): x is LogEntry => x !== null) : [];
+  return { on: v.on === true, e };
+}
+
+// FILE holds one value per space, at least SLOTS, each SIZE characters of JSON sealed with that
+// space's key, the unused ones with random keys, as lock/space-data.ts does: so the file, the same
+// size whether any space keeps a log or none, says nothing of which do. It is not among what a
+// backup holds (lock/backup.ts), so the log never leaves the phone but by Share.
+
+/** `data` with its oldest notes taken out until it fits in SIZE. */
+function fitted(data: LogData): LogData {
+  let kept = data;
+  while (utf8Encode(JSON.stringify(kept)).length > SIZE && kept.e.length > 0) kept = { ...kept, e: kept.e.slice(Math.max(1, Math.ceil(kept.e.length / 10))) };
+  return kept;
+}
+
+function sealed(key: Uint8Array, data: LogData): string {
+  const json = JSON.stringify(fitted(data));
+  return encryptText(key, json + ' '.repeat(Math.max(0, SIZE - utf8Encode(json).length)));
+}
+
+const fake = () => sealed(randomBytes(32), EMPTY);
+
+async function values(count: number): Promise<string[]> {
+  let list: string[] = [];
+  try {
+    const raw = await readFile(FILE);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(parsed)) list = parsed.map((v) => (typeof v === 'string' ? v : fake()));
+  } catch {
+    // A damaged file: it starts again.
+  }
+  while (list.length < Math.max(SLOTS, count)) list.push(fake());
+  return list;
+}
+
+// Writes go one after another, each on what the one before left.
+let writes: Promise<unknown> = Promise.resolve();
+
+const store = {
+  /** The space's log, or null when its value is not this key's (none written yet). */
+  async load(space: number, key: Uint8Array): Promise<LogData | null> {
+    await writes.catch(() => undefined);
+    const list = await values(space + 1);
+    try {
+      return checked(JSON.parse(decryptText(key, list[space])));
+    } catch {
+      return null;
+    }
+  },
+  save(space: number, key: Uint8Array, data: LogData): Promise<void> {
+    const run = writes
+      .catch(() => undefined)
+      .then(async () => {
+        const list = await values(space + 1);
+        list[space] = sealed(key, data);
+        await writeFile(FILE, JSON.stringify(list));
+      });
+    writes = run;
+    return run;
+  },
+};
+
+/** What may be said beside a note: numbers, yes or no, and short lowercase words (a kind, an outcome), nothing else. */
+export type LogMore = Record<string, number | boolean | string | null | undefined>;
+
+/** `more` as a note keeps it: a word that is not short, lowercase letters, digits and dashes becomes "?". */
+export function moreText(more: LogMore | undefined): string | undefined {
+  if (!more) return undefined;
+  const parts: string[] = [];
+  for (const [name, value] of Object.entries(more)) {
+    if (!WORD.test(name) || value === undefined) continue;
+    let said: string;
+    if (value === null) said = '-';
+    else if (typeof value === 'boolean') said = value ? 'yes' : 'no';
+    else if (typeof value === 'number') said = Number.isFinite(value) ? String(Math.round(value * 1000) / 1000) : '?';
+    else said = WORD.test(value) ? value : '?';
+    parts.push(`${name}=${said}`);
+  }
+  return parts.length ? parts.join(' ').slice(0, 400) : undefined;
+}
+
+/**
+ * An error's message as a note keeps it: its name, then only its words of small ASCII letters and
+ * numbers of at most three digits (never two numbers in a row), with a capital only for the first
+ * word; every other word (a name, a word of another language, an address, a link, a key, a longer
+ * number) becomes "…". At most 160 characters. Errors of servers and of Android are not ours, so
+ * nothing in them is trusted to say nothing.
+ */
+export function cleanError(error: unknown): string {
+  const name = error instanceof Error && /^[A-Za-z]{1,40}$/.test(error.name) ? error.name : 'Error';
+  const message = error instanceof Error ? error.message : typeof error === 'string' ? error : '';
+  const words: string[] = [];
+  let number = false;
+  for (const [index, raw] of message.split(/\s+/).filter(Boolean).entries()) {
+    const found = /^(.*?)([,.;:!?)]*)$/.exec(raw)!;
+    const [, word, after] = found;
+    const plain = /^[a-z]{1,30}$/.test(word) || (index === 0 && /^[A-Z][a-z]{1,29}$/.test(word));
+    const count: boolean = /^\d{1,3}$/.test(word) && !number;
+    const said = plain || count ? `${word}${after.slice(0, 1)}` : '…';
+    // A number after a number, even with a word taken out between, is never kept.
+    if (count) number = true;
+    else if (plain) number = false;
+    if (said === '…' && words[words.length - 1] === '…') continue;
+    words.push(said);
+  }
+  const cleaned = words.join(' ').slice(0, 160);
+  return cleaned ? `${name}: ${cleaned}` : name;
+}
+
+// The open space's log while it is open: its key, whether it is on, and its notes.
+let open: { of: object; space: number; key: Uint8Array; on: boolean; entries: LogEntry[]; ready: boolean; early: LogEntry[] } | null = null;
+// How many hidden chats are open: while any is, nothing is noted.
+let hiddenOpen = 0;
+let timer: ReturnType<typeof setTimeout> | null = null;
+const listeners = new Set<() => void>();
+
+function current(): { space: number; key: Uint8Array } | null {
+  try {
+    return currentSpace();
+  } catch {
+    return null;
+  }
+}
+
+/** Whether the log is on in the open space, as last read. */
+export function debugLogOn(): boolean {
+  const now = current();
+  return !!open && open.of === now && open.ready && open.on;
+}
+
+/** The notes of the open space's log, oldest first. */
+export function debugLogEntries(): LogEntry[] {
+  const now = current();
+  if (!open || open.of !== now || !open.on) return [];
+  return fresh(open.entries);
+}
+
+/** Has `listener` called when the log changes; returns how to stop. */
+export function watchDebugLog(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+const told = () => listeners.forEach((listener) => listener());
+
+const fresh = (entries: LogEntry[], now = Date.now()) => entries.filter(([at]) => at > now - KEEP_MS).slice(-MOST);
+
+// Reads the open space's log as it opens, writing its value empty if it has none, so the file is
+// there whatever space keeps a log.
+function opened(): typeof open {
+  const now = current();
+  if (!now) {
+    open = null;
+    return null;
+  }
+  if (open?.of === now) return open;
+  const was = open;
+  if (was && timer) void write(was);
+  const state: NonNullable<typeof open> = { of: now, space: now.space, key: now.key, on: false, entries: [], ready: false, early: [] };
+  open = state;
+  void (async () => {
+    let data: LogData = { ...EMPTY };
+    try {
+      const kept = await store.load(now.space, now.key);
+      if (kept) data = kept;
+      // Written again on every open, used or not, so the file's time says nothing of which space keeps a log.
+      await store.save(now.space, now.key, data.on ? { on: true, e: fresh(data.e) } : EMPTY);
+    } catch {
+      // Unreadable: it starts again, off.
+    }
+    state.on = data.on;
+    state.entries = data.on ? fresh([...data.e, ...state.early]) : [];
+    state.early = [];
+    state.ready = true;
+    // What went past while the log was read is kept now; what is older than KEEP_MS goes.
+    if (state.on && state.entries.length !== data.e.length) later(state);
+    told();
+  })();
+  return state;
+}
+
+function later(state: NonNullable<typeof open>): void {
+  if (timer) return;
+  timer = setTimeout(() => {
+    timer = null;
+    void write(state);
+  }, WRITE_AFTER_MS);
+}
+
+async function write(state: NonNullable<typeof open>): Promise<void> {
+  if (timer) {
+    clearTimeout(timer);
+    timer = null;
+  }
+  const data: LogData = state.on ? fitted({ on: true, e: fresh(state.entries) }) : EMPTY;
+  // What does not fit goes from the screen too, as it would after a restart.
+  if (state.on && data.e.length < state.entries.length) {
+    state.entries = state.entries.slice(state.entries.length - data.e.length);
+    told();
+  }
+  await store.save(state.space, state.key, data).catch(() => undefined);
+}
+
+/**
+ * Whether what a chat does is noted now: no hidden chats are open. What says nothing of any chat
+ * (Erevos coming to the front or going behind, a crash, a backup) is noted all the same (`always`),
+ * so that what is missing does not say hidden chats were open. Asked once at the start of what
+ * notes twice (a question and its answer), and given to both, so the pair stays whole.
+ */
+export function chatsNoted(): boolean {
+  return hiddenOpen === 0;
+}
+
+/**
+ * Notes that `what` happened in `area` (both short lowercase words, said by code), with `more`
+ * (moreText), when the open space keeps a log and, unless `noted` says otherwise (chatsNoted, or
+ * true for what says nothing of a chat), no hidden chats are open. Never throws.
+ */
+export function note(area: string, what: string, more?: LogMore, noted = chatsNoted()): void {
+  try {
+    if (!noted || !WORD.test(area) || !WORD.test(what)) return;
+    const state = opened();
+    if (!state) return;
+    const said = moreText(more);
+    const entry: LogEntry = said ? [Date.now(), area, what, said] : [Date.now(), area, what];
+    if (!state.ready) {
+      if (state.early.length < 200) state.early.push(entry);
+      return;
+    }
+    if (!state.on) return;
+    state.entries.push(entry);
+    if (state.entries.length > MOST + 200) state.entries = fresh(state.entries);
+    later(state);
+    told();
+  } catch {
+    // The log never stands in the way of what it notes.
+  }
+}
+
+/** Notes an error met in `area` (cleanError), as note does. */
+export function noteError(area: string, error: unknown, noted = chatsNoted()): void {
+  try {
+    if (!noted) return;
+    const state = opened();
+    if (!state) return;
+    const entry: LogEntry = [Date.now(), WORD.test(area) ? area : 'app', 'error', cleanError(error)];
+    if (!state.ready) {
+      if (state.early.length < 200) state.early.push(entry);
+      return;
+    }
+    if (!state.on) return;
+    state.entries.push(entry);
+    later(state);
+    told();
+  } catch {
+    // As note.
+  }
+}
+
+/** Hidden chats opened or closed: while any is open, nothing a chat does is noted (chatsNoted). */
+export function debugLogHidden(isOpen: boolean): void {
+  hiddenOpen = Math.max(0, hiddenOpen + (isOpen ? 1 : -1));
+}
+
+/** Turns the open space's log on (it starts empty) or off (all of it goes). */
+export async function setDebugLog(on: boolean): Promise<void> {
+  const now = current();
+  if (!now) throw new Error('No space is open');
+  const state = opened()!;
+  state.on = on;
+  state.entries = on ? [[Date.now(), 'log', 'on']] : [];
+  state.early = [];
+  state.ready = true;
+  await write(state);
+  told();
+}
+
+/** Empties the open space's log, which stays on. */
+export async function clearDebugLog(): Promise<void> {
+  const state = opened();
+  if (!state?.on) return;
+  state.entries = [];
+  await write(state);
+  told();
+}
+
+/** The log as text to send: one note a line, its time in UTC. */
+export function debugLogText(header: string): string {
+  const lines = debugLogEntries().map(([at, area, what, more]) => `${new Date(at).toISOString()} ${area} ${what}${more ? ` ${more}` : ''}`);
+  return [header, ...lines].join('\n');
+}
+
+/** Writes the open space's log now, when it keeps one (Erevos going behind, or ending). */
+export function writeDebugLogNow(): void {
+  const state = open;
+  if (state?.on && state.ready) void write(state);
+}
+
+/** The open space's log is read as the space opens (lib/debug-log-run.ts); returns how to let it go as it closes, what was noted written first. */
+export function openDebugLog(): () => void {
+  opened();
+  return () => {
+    const state = open;
+    if (state?.ready) void write(state);
+    open = null;
+  };
+}

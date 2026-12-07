@@ -366,7 +366,7 @@ em grupos, como fazem as configurações do próprio celular. Nos outros idiomas
 | **Servidor e redes** | **Caminhos**, **Servidor** (abre **Nova conversa** com **Para usuários avançados** aberto), **Servidor de casa**, **Tor** (Android), **Nostr**{+,}{- e} **Rádio LoRa** (Android){+, **Matrix**, **XMPP** e **Conversas Nostr**}. Veja [Conversar por um servidor](#relay), [Servidor de casa](#home-relay), [Pelo Tor](#tor), [Pelo Nostr](#nostr){+,}{- e} [Por um rádio LoRa](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) e [Conversas com outros apps Nostr](#nostr-chats)}. |
 [~] | **Telefone e SMS** (Android) | **Telefone**, as configurações do app de telefone, as mesmas de **Telefone** → **Configurações**. **SMS**, em partes: **O Erevos como app de SMS**, **Descobrir o Erevos num número**, **SMS quando nada mais funciona**, **Nomes dos seus contatos**, **Arquivadas, Spam e Lixeira**, **Filtro de spam**, **Números bloqueados**, **Desfazer envio de SMS**, **Dois chips** (só com dois chips) e **Novo SMS**. Veja [Telefone](#phone) e [SMS](#sms). |
 | **Dados e dispositivos** | **Backups**, **Partes do backup**, **Dispositivos conectados** e **Conversas importadas**. Veja [Backups](#backup), [Partes do backup com amigos](#backup-pieces), [Dispositivos conectados](#devices) e [Conversas importadas](#import). |
-| **Para testes** | **Teste do servidor** e **Teste de rádio** (Android). Veja [As telas de teste](#tests). |
+| **Para testes** | **Teste do servidor**, **Teste de rádio** (Android) e **Registro para testes**. Veja [As telas de teste](#tests). |
 
 ### Idioma
 
@@ -5000,6 +5000,12 @@ Duas telas em **Configurações** → **Para testes** servem para testar as cone
 > têm cada uma a sua própria fila no servidor e as suas próprias chaves. Crie as duas filas no mesmo servidor, toque em
 > **Compartilhar meu link de contato** numa e copie-o, depois adicione-o na outra, e escreva nos dois sentidos. O link
 > próprio de uma conversa é recusado como contato.
+
+**Registro para testes** anota, quando você o ativa, o que o Erevos faz e os erros que encontra, para que uma falha
+possa ser achada: nunca o que diz uma mensagem ou um arquivo, nem nomes, números, endereços ou chaves. Fica só neste
+telefone, criptografado no espaço onde você o ativou, por 24 horas, e só anota enquanto esse espaço está aberto, nada
+enquanto houver conversas ocultas abertas; desativado, tudo é apagado. **Compartilhar** o envia, como texto, para o app
+que você escolher, por exemplo para uma conversa com quem procura a falha.
 
 ## O que está protegido hoje {#privacy}
 

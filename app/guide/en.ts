@@ -345,7 +345,7 @@ phone's own settings do. In the other languages it is named in that language and
 | **Server and networks** | **Ways**, **Server** (it opens **New chat** with **For advanced users** open), **Home server**, **Tor** (Android), **Nostr**{+,}{- and} **LoRa radio** (Android){+, **Matrix**, **XMPP** and **Nostr chats**}. See [Chat through a server](#relay), [Home server](#home-relay), [Through Tor](#tor), [Through Nostr](#nostr){+,}{- and} [Over a LoRa radio](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) and [Chats with other Nostr apps](#nostr-chats)}. |
 [~] | **Phone and SMS** (Android) | **Phone**, the phone app's settings, the same as **Phone** → **Settings**. **SMS**, in parts: **Erevos as the SMS app**, **Find Erevos on a number**, **SMS when nothing else works**, **Names from your contacts**, **Archived, Spam and Trash**, **Spam filter**, **Blocked numbers**, **Taking an SMS back**, **Two SIMs** (only with two SIMs) and **New SMS**. See [Phone](#phone) and [SMS](#sms). |
 | **Data and devices** | **Backups**, **Backup pieces**, **Linked devices** and **Imported chats**. See [Backups](#backup), [Backup pieces with friends](#backup-pieces), [Linked devices](#devices) and [Imported chats](#import). |
-| **For testing** | **Server test** and **Radio test** (Android). See [The test screens](#tests). |
+| **For testing** | **Server test**, **Radio test** (Android) and **Log for testing**. See [The test screens](#tests). |
 
 ### Language
 
@@ -4655,6 +4655,12 @@ Two screens under **Settings** → **For testing** are there to test the connect
 > With one phone you can still try a chat through the server: your chats and your **Hidden chats** each have their
 > own server queue and their own keys. Create both queues on the same server, tap **Share my contact link** in one and
 > copy it, then add it in the other, and write both ways. A chat's own link is refused as a contact.
+
+**Log for testing** keeps, when you turn it on, what Erevos does and the errors it meets, so that a fault can be found:
+never what a message or a file says, nor names, numbers, addresses or keys. It stays only on this phone, encrypted in
+the space where you turned it on, for 24 hours, and it notes only while that space is open, nothing while hidden chats
+are open; turned off, all of it is deleted. **Share** sends it, as text, to the app you pick, such as a chat with
+whoever looks into the fault.
 
 ## What is protected today {#privacy}
 

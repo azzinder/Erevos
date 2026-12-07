@@ -17,6 +17,14 @@ and 0.1.15 never came out.
   is now deleted there once you confirm in Android's window. Android names such a file only as a file, and its delete
   window takes only a photo's or a video's own name, so it refused and the original stayed; it is now named by its type
   (`ErevosCollectionModule.kt`).
+- **Log for testing** (#120): **Settings** → **For testing** → **Log for testing**, off unless turned on, keeps what
+  Erevos does and the errors it meets for 24 hours, to send with **Share** to whoever looks into a fault: errors that
+  nobody caught, Erevos coming to the front or going behind, what the Collection picked and what Android said of the
+  originals, the way each message went, LoRa's later sends, backups and what could not be received. Never what a
+  message or file says, nor names, numbers, addresses, keys or links: only short words and counts, and errors with only
+  their plain lowercase English words and small numbers kept. It is the space's own, encrypted with its key in a file
+  the same size whether any space keeps a log; it notes only while that space is open, what a chat does only while no
+  hidden chats are, and no backup holds it (`app/lib/debug-log.ts`, `app/app/debug-log.tsx`).
 
 ## 3.2.0-rc.10 (2026-12-06)
 
