@@ -1199,7 +1199,15 @@ eles de qualquer forma.
 
 Enquanto você digita para um contato que aparece online, a conversa dele mostra **digitando…** abaixo do seu nome por
 alguns segundos, e a sua abaixo do nome dele quando ele digita. Isso é dito no máximo a cada poucos segundos, só
-enquanto ele aparece online, nunca para uma solicitação de mensagem, e não nos grupos.
+enquanto ele aparece online, nunca para uma solicitação de mensagem. Nos grupos também: o grupo mostra **Anna está
+digitando…** abaixo do nome dele, dito aos membros do mesmo jeito, mas não nos grupos públicos nem num com mais de 30 outros.
+
+No **SPEED**, enquanto a conversa de um contato (ou um grupo em que ele está) está aberta e ele aparece online, uma
+pequena conexão própria vai direto entre os dois celulares, como numa chamada, e o **digitando…** passa por ela, então o
+servidor nunca vê quando você escreve; cada celular vê o endereço de internet do outro, como numa chamada. Até ela abrir,
+e no ANONYMOUS e no INVISIBLE, vai como antes criptografado de ponta a ponta pelo servidor. **Avisar quando estou
+escrevendo**, em **Visto por último** nos detalhes de uma conversa, desliga isso para todas as conversas e grupos do
+espaço; as conversas ocultas avisam como antes.
 
 **Por quê:** estar online só é dito entre você e um contato cuja conversa está aberta, dentro da criptografia, então o
 servidor não vê mais do que uma mensagem de vez em quando entre duas pessoas conversando. A hora em que você foi visto
@@ -1918,7 +1926,7 @@ ou remove membros.
   aparecem acima: toque em um para pôr o nome inteiro. Um membro citado assim é avisado da mensagem mesmo que tenha
   silenciado o grupo. Só valem nomes inteiros, então **@Ana** não cita Ana Maria. Um Erevos de antes mostra só as
   palavras e avisa como dizem as configurações do grupo.
-- **Ainda não:** digitando e mensagens temporárias nos grupos, e grupos por um celular por perto.
+- **Ainda não:** mensagens temporárias nos grupos, e grupos por um celular por perto.
 
 ## Grupos públicos {#public-groups}
 

@@ -1117,7 +1117,14 @@ and your time goes only with what goes to them anyway.
 
 While you type to a contact who shows online, their chat shows **typing…** under your name for a few seconds, and
 yours under theirs when they type. It is said every few seconds at most, only while they show online, never to a
-message request, and not in groups.
+message request. In groups too: the group shows **Anna is typing…** under its name, said to its members the same way,
+but not in public groups nor in one of more than 30 others.
+
+In **SPEED**, while a contact's chat (or a group they are in) is open and they show online, a small link of its own goes
+straight between the two phones, as a call does, and **typing…** goes over it, so the server never sees when you write;
+each phone sees the other's internet address, as in a call. Until it is open, and in ANONYMOUS and INVISIBLE, it goes
+end-to-end encrypted through the server as before. **Say when I am writing**, under **Last seen** in a chat's details,
+turns it off for all the space's chats and groups; hidden chats say it as before.
 
 **Why:** being online is said only between you and a contact whose chat is open, inside the encryption, so the server
 sees no more than a message now and then between two people talking. The time you were last seen rides inside the same
@@ -1778,7 +1785,7 @@ out members.
   it: tap one to put in their whole name. A member named so is told of the message even if they muted the group. Only
   whole names count, so **@Anna** does not name Anna Maria. An Erevos from before shows the words only, and tells as
   the group's settings say.
-- **Not yet:** typing and disappearing messages in groups, and groups over a nearby phone.
+- **Not yet:** disappearing messages in groups, and groups over a nearby phone.
 
 ## Public groups {#public-groups}
 

@@ -1202,7 +1202,15 @@ verso di loro quando apri e chiudi Erevos, quindi può capire quando lo fai: spe
 
 Mentre scrivi a un contatto che appare online, la sua chat mostra **sta scrivendo…** sotto il tuo nome per qualche
 secondo, e la tua sotto il suo quando scrive. Viene detto al massimo ogni pochi secondi, solo mentre appare online, mai
-a una richiesta di messaggio, e non nei gruppi.
+a una richiesta di messaggio. Anche nei gruppi: il gruppo mostra **Anna sta scrivendo…** sotto il suo nome, detto ai
+suoi membri allo stesso modo, ma non nei gruppi pubblici né in uno con più di 30 altri.
+
+In **SPEED**, mentre la chat di un contatto (o un gruppo in cui è) è aperta e risulta online, un piccolo collegamento a
+sé va direttamente tra i due telefoni, come una chiamata, e **sta scrivendo…** passa da lì, quindi il server non vede mai
+quando scrivi; ogni telefono vede l’indirizzo internet dell’altro, come in una chiamata. Finché non è aperto, e in
+ANONYMOUS e INVISIBLE, passa come prima crittografato end-to-end attraverso il server. **Dire quando scrivo**, sotto
+**Ultimo accesso** nei dettagli di una chat, lo spegne per tutte le chat e i gruppi dello spazio; le chat nascoste lo
+dicono come prima.
 
 **Perché:** essere online viene detto solo tra te e un contatto la cui chat è aperta, dentro la crittografia, quindi
 il server non vede più di un messaggio ogni tanto tra due persone che parlano. L’ora del tuo ultimo accesso viaggia
@@ -1938,7 +1946,7 @@ solo l’admin aggiunge o rimuove membri.
   compaiono sopra: tocca uno per inserire il suo nome intero. Un membro nominato così viene avvisato del messaggio
   anche se ha silenziato il gruppo. Contano solo i nomi interi, quindi **@Anna** non nomina Anna Maria. Un Erevos di
   prima mostra solo le parole e avvisa come dicono le impostazioni del gruppo.
-- **Non ancora:** scrittura in corso e messaggi effimeri nei gruppi, e gruppi tramite un telefono vicino.
+- **Non ancora:** messaggi effimeri nei gruppi, e gruppi tramite un telefono vicino.
 
 ## Gruppi pubblici {#public-groups}
 

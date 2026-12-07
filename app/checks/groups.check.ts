@@ -992,3 +992,32 @@ test('only being out of a group says so: a message erased unread does not, taken
   await net.settle();
   assert.deepEqual(out.sort(), ['alice:true', 'bob:true', 'carol:true', 'dave:true', 'eve'].sort());
 });
+
+test('typing goes to the members not told straight, quiet, and leaves no message behind', { skip: !existsSync(built) }, async () => {
+  const net = network();
+  const alice = net.phone('alice');
+  const bob = net.phone('bob');
+  const carol = net.phone('carol');
+  const id = await alice.groups.create('g', [bob.identity, carol.identity], alice.transport);
+  await net.settle();
+  const heard: Record<string, string[]> = { bob: [], carol: [], alice: [] };
+  for (const p of [alice, bob, carol]) p.groups.onTyping((group, from) => heard[p.name].push(`${group === id}:${from.slice(0, 4)}`));
+  const before = bob.marks.length;
+  // Carol was told straight, over a link: only Alice hears it through the server.
+  await bob.groups.typing(id, bob.transport, new Set([carol.identity]));
+  await net.settle();
+  const b = bob.identity.slice(0, 4);
+  assert.deepEqual(heard.alice, [`true:${b}`]);
+  assert.deepEqual(heard.carol, []);
+  assert.deepEqual(heard.bob, []);
+  assert.deepEqual(bob.marks.slice(before), ['quiet']);
+  assert.deepEqual(texts(alice, id), []);
+  // All told straight: nothing goes.
+  await bob.groups.typing(id, bob.transport, new Set([alice.identity, carol.identity]));
+  assert.equal(bob.marks.length, before + 1);
+  // What is said after still opens on every phone.
+  await carol.groups.send(id, 'after', carol.transport);
+  await net.settle();
+  assert.deepEqual(texts(alice, id), ['after']);
+  assert.deepEqual(texts(bob, id), ['after']);
+});

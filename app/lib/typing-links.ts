@@ -1,0 +1,232 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+import { connectionConfig, describedSdp, type Connection, type DataChannel, type Rtc } from './call';
+import { randomBytes, toHex } from './crypto';
+import type { LinkSignal } from './link-signal';
+
+export { checkedLinkSignal, type LinkSignal } from './link-signal';
+
+// «Typing…» straight between two phones (#123), in SPEED only (lib/direct.ts): while a chat with a
+// contact, or a group they are in, is open, and they show online, a small connection of its own
+// goes straight between the two phones over the internet, as a call does, with one data channel and
+// nothing else, and «typing» goes over it instead of through the server, which then never sees when
+// anyone writes. Its two descriptions go as signals end to end encrypted (Carried.tl), through the
+// server or nearby, as a call's do, so the channel's own encryption (DTLS) is tied to the contact:
+// what comes over it is theirs. Each phone sees the other's internet address, as in a call in SPEED;
+// a phone not in SPEED, or for whom the chat goes through Tor, or a hidden chat, never makes one and
+// answers an offer with no (`x`), so its address is never in an answer. With no link, or one not
+// open yet, «typing» goes through the server as before (app/chat.tsx typed, lib/groups.ts typing).
+// A link unused for LINK_IDLE closes; one that does not open within LINK_WAIT, or is refused, is not
+// tried again with that contact for TRY_AGAIN.
+
+/** What goes over a link: typing to us, in group `g` or in our chat. */
+export type LinkSaid = { t: 1; g?: string };
+
+export const LINK_IDLE = 3 * 60_000;
+export const LINK_WAIT = 20_000;
+export const TRY_AGAIN = 10 * 60_000;
+/** The most links at once: one per contact. */
+export const LINKS_MOST = 12;
+const LABEL = 'erevos-typing';
+// Both sides open the same channel by its number, so neither waits for the other to announce it.
+const CHANNEL_ID = 7;
+const MAX_SAID = 200;
+
+/** What came over a link: checked, or null. */
+export function checkedLinkSaid(text: unknown): LinkSaid | null {
+  if (typeof text !== 'string' || text.length > MAX_SAID) return null;
+  try {
+    const v = JSON.parse(text) as Record<string, unknown>;
+    if (v.t !== 1) return null;
+    if (v.g === undefined) return { t: 1 };
+    if (typeof v.g === 'string' && /^[0-9a-f]{64}$/.test(v.g)) return { t: 1, g: v.g };
+  } catch {
+    // Not ours.
+  }
+  return null;
+}
+
+/** Where links are made: for the open space's chats (lib/space-links.ts). */
+export type LinkPlace = {
+  rtc: Rtc | null;
+  /** Whether a link with `peer` may be made or answered now: SPEED, a chat of the space, not through Tor, not hidden. */
+  allowed(peer: string): boolean;
+  /** The helper servers asked for this phone's internet address (lib/direct.ts callHelpers). */
+  helpers(peer: string): Promise<string[]>;
+  /** Sends a signal to `peer`, end to end encrypted. */
+  send(peer: string, signal: LinkSignal): Promise<void>;
+  /** What came over the link with `peer`. */
+  heard(peer: string, said: LinkSaid): void;
+};
+
+type Link = { id: string; ours: boolean; connection: Connection; channel: DataChannel | null; open: boolean; used: number; timer: ReturnType<typeof setTimeout> | null };
+
+/** The links of a place, by contact. */
+export class TypingLinks {
+  private readonly links = new Map<string, Link>();
+  private readonly resting = new Map<string, number>();
+  private readonly place: LinkPlace;
+  private readonly now: () => number;
+
+  constructor(place: LinkPlace, now: () => number = Date.now) {
+    this.place = place;
+    this.now = now;
+  }
+
+  /** Whether the link with `peer` is open. */
+  isOpen(peer: string): boolean {
+    return this.links.get(peer)?.open === true;
+  }
+
+  /** How many links there are, open or opening. */
+  count(): number {
+    return this.links.size;
+  }
+
+  /** A chat with `peer` (or a group with them) is open, and they show online: a link is made, if it may be. */
+  want(peer: string): void {
+    const held = this.links.get(peer);
+    if (held) {
+      held.used = this.now();
+      return;
+    }
+    if (!this.place.rtc || !this.place.allowed(peer) || this.links.size >= LINKS_MOST) return;
+    if ((this.resting.get(peer) ?? 0) > this.now()) return;
+    void this.offer(peer).catch(() => this.drop(peer, true));
+  }
+
+  /** Says `said` over the link with `peer`: false when there is no open link, and it goes through the server. */
+  say(peer: string, said: LinkSaid): boolean {
+    const link = this.links.get(peer);
+    if (!link?.open || !link.channel || link.channel.readyState !== 'open') return false;
+    if (!this.place.allowed(peer)) {
+      this.drop(peer, false);
+      return false;
+    }
+    try {
+      link.channel.send(JSON.stringify(said));
+      link.used = this.now();
+      return true;
+    } catch {
+      this.drop(peer, false);
+      return false;
+    }
+  }
+
+  /** A signal from `peer`, as it came in an encrypted message. */
+  async signal(peer: string, signal: LinkSignal): Promise<void> {
+    const held = this.links.get(peer);
+    if (signal.k === 'x') {
+      if (held?.id === signal.i) this.drop(peer, true);
+      return;
+    }
+    if (signal.k === 'a') {
+      if (!held?.ours || held.id !== signal.i || held.open) return;
+      await held.connection.setRemoteDescription({ type: 'answer', sdp: signal.s! }).catch(() => this.drop(peer, true));
+      return;
+    }
+    // An offer. Both phones may offer at once: the offer with the lower id goes on, the other is let go.
+    if (held) {
+      if (held.ours && !held.open && held.id < signal.i) return;
+      this.drop(peer, false);
+    }
+    if (!this.place.rtc || !this.place.allowed(peer) || this.links.size >= LINKS_MOST) {
+      await this.place.send(peer, { i: signal.i, k: 'x' }).catch(() => undefined);
+      return;
+    }
+    const helpers = await this.place.helpers(peer).catch(() => [] as string[]);
+    const link = this.make(peer, signal.i, false, helpers);
+    try {
+      await link.connection.setRemoteDescription({ type: 'offer', sdp: signal.s! });
+      await link.connection.setLocalDescription(await link.connection.createAnswer());
+      const sdp = await describedSdp(link.connection, false, true);
+      if (this.links.get(peer) !== link) return;
+      await this.place.send(peer, { i: link.id, k: 'a', s: sdp });
+    } catch {
+      if (this.links.get(peer) === link) this.drop(peer, true);
+    }
+  }
+
+  /** Closes the link with `peer`. */
+  close(peer: string): void {
+    this.drop(peer, false);
+  }
+
+  /** Closes every link: the space closes, or leaves SPEED. */
+  closeAll(): void {
+    for (const peer of [...this.links.keys()]) this.drop(peer, false);
+    this.resting.clear();
+  }
+
+  private async offer(peer: string): Promise<void> {
+    const helpers = await this.place.helpers(peer);
+    if (this.links.has(peer)) return;
+    const link = this.make(peer, toHex(randomBytes(8)), true, helpers);
+    await link.connection.setLocalDescription(await link.connection.createOffer());
+    const sdp = await describedSdp(link.connection, false, true);
+    if (this.links.get(peer) !== link) return;
+    await this.place.send(peer, { i: link.id, k: 'o', s: sdp });
+  }
+
+  private make(peer: string, id: string, ours: boolean, helpers: string[]): Link {
+    const connection = this.place.rtc!.connect(connectionConfig(null, helpers));
+    const link: Link = { id, ours, connection, channel: null, open: false, used: this.now(), timer: null };
+    this.links.set(peer, link);
+    const channel = connection.createDataChannel?.(LABEL, { negotiated: true, id: CHANNEL_ID, ordered: false, maxRetransmits: 0 }) ?? null;
+    if (!channel) {
+      this.drop(peer, true);
+      return link;
+    }
+    link.channel = channel;
+    channel.addEventListener('open', () => {
+      if (this.links.get(peer) !== link) return;
+      link.open = true;
+      link.used = this.now();
+    });
+    channel.addEventListener('close', () => {
+      if (this.links.get(peer) === link) this.drop(peer, false);
+    });
+    channel.addEventListener('message', (event: { data?: unknown }) => {
+      if (this.links.get(peer) !== link) return;
+      const said = checkedLinkSaid(event.data);
+      if (!said) return;
+      link.used = this.now();
+      this.place.heard(peer, said);
+    });
+    connection.addEventListener('connectionstatechange', () => {
+      if (this.links.get(peer) !== link) return;
+      if (connection.connectionState === 'failed' || connection.connectionState === 'closed') this.drop(peer, !link.open);
+    });
+    // Not open in time: let go, and not tried again for a while. Open: closed once unused.
+    link.timer = setTimeout(() => this.tick(peer, link), LINK_WAIT);
+    return link;
+  }
+
+  private tick(peer: string, link: Link): void {
+    if (this.links.get(peer) !== link) return;
+    if (!link.open) return this.drop(peer, true);
+    const idle = this.now() - link.used;
+    if (idle >= LINK_IDLE || !this.place.allowed(peer)) return this.drop(peer, false);
+    link.timer = setTimeout(() => this.tick(peer, link), Math.max(1000, LINK_IDLE - idle));
+  }
+
+  private drop(peer: string, rest: boolean): void {
+    const link = this.links.get(peer);
+    if (rest) this.resting.set(peer, this.now() + TRY_AGAIN);
+    if (!link) return;
+    this.links.delete(peer);
+    if (link.timer) clearTimeout(link.timer);
+    try {
+      link.channel?.close();
+    } catch {
+      // Closed already.
+    }
+    try {
+      link.connection.close();
+    } catch {
+      // Closed already.
+    }
+  }
+}

@@ -47,6 +47,8 @@ import { press } from '../lib/haptics';
 import { plural, t } from '../lib/i18n';
 import { appShown, onAppShown } from '../lib/receiver';
 import { keepPrivate } from '../lib/screen-privacy';
+import { GROUP_TYPING_EVERY, onGroupTyping, sayGroupTyping } from '../lib/space-typing';
+import { TYPING_SHOWS } from '../lib/chat-screen';
 import { rtc } from '../lib/webrtc';
 import { makeChatPin, opensChat, RELOCK_MS } from '../lock/chat-pin';
 import { ownSpaceKey } from '../lock/config';
@@ -244,6 +246,44 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
       clearInterval(timer);
     };
   }, []);
+
+  // Who writes in the group now, until when (#123, lib/space-typing.ts): through the server, or
+  // straight in SPEED. Not in hidden places' groups, nor in public ones. A message of theirs ends it.
+  const [writers, setWriters] = useState<Record<string, number>>({});
+  const typingSaid = useRef(0);
+  useEffect(() => {
+    if (hidden) return;
+    return onGroupTyping((group, from) => {
+      if (group !== id) return;
+      // One that came straight says only who sent it: a member of the group, or nothing shows.
+      void groupsAt
+        .groups()
+        .then((groups) => groups.members(id))
+        .then((members) => {
+          if (members.some((m) => !m.me && m.about?.id === from)) setWriters((now) => ({ ...now, [from]: Date.now() + TYPING_SHOWS }));
+        })
+        .catch(() => undefined);
+    });
+  }, [id, hidden, groupsAt]);
+  useEffect(() => {
+    const until = Math.max(0, ...Object.values(writers));
+    if (until <= Date.now()) return;
+    const timer = setTimeout(() => setWriters((now) => Object.fromEntries(Object.entries(now).filter(([, at]) => at > Date.now()))), until - Date.now() + 50);
+    return () => clearTimeout(timer);
+  }, [writers]);
+  useEffect(() => {
+    setWriters((now) => {
+      const left = Object.entries(now).filter(([from, until]) => !messages.some((m) => m.from === from && !m.note && m.at > until - TYPING_SHOWS));
+      return left.length === Object.keys(now).length ? now : Object.fromEntries(left);
+    });
+  }, [messages]);
+  // Says that this phone writes here now, every few seconds at most, while Erevos shows (SpaceData.sayTyping).
+  function typedHere(text: string) {
+    if (hidden || pub.isPublic || info?.status !== 'in' || !text.trim() || !appShown()) return;
+    if (Date.now() - typingSaid.current < GROUP_TYPING_EVERY) return;
+    typingSaid.current = Date.now();
+    void (async () => sayGroupTyping(directOn ? rtc : null, await groupsAt.groups(), id, groupsAt.transport))().catch(() => undefined);
+  }
 
   // Their chats' contacts, read again whenever the group changes: one added from it gets their name.
   const readContacts = useCallback(() => {
@@ -462,7 +502,16 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
     if (pub.isPublic) router.push(`/public-group?id=${id}`);
     else setSheet(true);
   };
-  const caption = out ? (info.status === 'leaving' ? t('Leaving') : t('You are not in this group')) : (pub.caption ?? t('Group · encrypted'));
+  const writing = out || pub.isPublic ? [] : Object.keys(writers).filter((from) => (writers[from] ?? 0) > Date.now());
+  const caption = out
+    ? info.status === 'leaving'
+      ? t('Leaving')
+      : t('You are not in this group')
+    : writing.length === 1
+      ? t('{name} is typing…', { name: name(writing[0]) })
+      : writing.length > 1
+        ? t('{n} are typing…', { n: writing.length })
+        : (pub.caption ?? t('Group · encrypted'));
   return (
     <KeyboardPaddedView bottom={insets.bottom} style={styles.screen}>
       {bar(
@@ -470,7 +519,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
           <Pressable
             onPress={openMembers}
             accessibilityRole="button"
-            accessibilityLabel={`${info.name}, ${out || pub.caption ? caption : t('Group · end-to-end encrypted')}`}
+            accessibilityLabel={`${info.name}, ${out || pub.caption || writing.length > 0 ? caption : t('Group · end-to-end encrypted')}`}
             accessibilityHint={t('Members and settings')}
             style={({ pressed }) => [styles.top, pressed && styles.pressed]}
           >
@@ -668,7 +717,10 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
       {out ? null : (
         <DraftComposer
           draft={draft}
-          onChangeText={(text) => setTypedName(typingMention(text))}
+          onChangeText={(text) => {
+            setTypedName(typingMention(text));
+            typedHere(text);
+          }}
           placeholder={t('Message {name}', { name: info.name })}
           maxLength={MAX_GROUP_TEXT}
           onSend={() => void send()}

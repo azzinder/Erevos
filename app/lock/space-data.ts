@@ -117,6 +117,9 @@ export type SpaceData = {
   // With "last seen" on, whether its contacts are told, unasked, that it opened (lib/receiver.ts
   // tellOpenLater, Say when I open Erevos): on unless turned off.
   tellOpen: boolean;
+  // Whether the space's contacts, and its groups, see «typing…» as you write (#123): on unless
+  // turned off. Only the space's own chats: hidden chats never say it.
+  sayTyping: boolean;
   // How the public feed (components/public-feed.tsx) fetches the photos of posts and the cards of
   // their links, from wherever a post says (lib/public-fetch.ts): 'always' unless changed.
   publicImages: PublicImages;
@@ -188,6 +191,7 @@ export const EMPTY_SPACE: SpaceData = {
   sign: false,
   lastSeen: false,
   tellOpen: true,
+  sayTyping: true,
   publicImages: 'always',
   publicCards: true,
   direct: true,
@@ -285,6 +289,7 @@ function checked(value: unknown): SpaceData {
     sign: v.sign === true,
     lastSeen: v.lastSeen !== false,
     tellOpen: v.tellOpen !== false,
+    sayTyping: v.sayTyping !== false,
     publicImages: PUBLIC_IMAGES.includes(v.publicImages as PublicImages) ? (v.publicImages as PublicImages) : 'always',
     publicCards: v.publicCards !== false,
     ...ipSeenOf(v.ipSeen),

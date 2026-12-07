@@ -10,6 +10,7 @@
 // from the phone: what is not of its shape is none, so an Erevos from before it, or a changed one,
 // cannot make the chat show more than these.
 
+import { checkedLinkSignal, type LinkSignal } from './link-signal';
 import { checkedPaid, checkedPay, type Paid, type Pay } from './pay';
 import { checkInvite } from './relay-invite';
 import { checkedOuting, type OutingSignal } from './outing';
@@ -129,7 +130,8 @@ export function checkedRounds(value: unknown): Rounds | null {
  * it was forwarded from another chat (`forwarded`). With words too, a contact card (`card`, a vCard),
  * whose words are its name, numbers and emails. With no words: a pin, a vote, the end of one of the
  * sender's own polls (`close`), new words for one
- * of the sender's own messages (`edit`), that they are typing to us now (`typing`), or an invite to
+ * of the sender's own messages (`edit`), that they are typing to us now (`typing`), a signal of a
+ * link for that straight between the two phones (`tl`, lib/typing-links.ts), or an invite to
  * their relay, which a phone with a relay sends by itself to a contact with none (`ri`, app/chat.tsx).
  * An introduction's ask goes with words, which an Erevos from before shows as they are; its other
  * steps go with none (`intro`, lib/intros.ts). A piece of a backup password, given to keep or
@@ -144,7 +146,7 @@ export function checkedRounds(value: unknown): Rounds | null {
  */
 export type Taking = { tag: string; f?: true };
 
-export type Carried = { sticker?: string; place?: Place; poll?: Poll; preview?: Preview; forwarded?: true; pin?: Pin; vote?: Vote; edit?: Edit; typing?: true; ri?: RelayOffer; intro?: IntroSignal; piece?: string; pay?: Pay; settled?: Paid; card?: string; close?: Close; rounds?: Rounds; taking?: Taking; live?: Live; outing?: OutingSignal };
+export type Carried = { sticker?: string; place?: Place; poll?: Poll; preview?: Preview; forwarded?: true; pin?: Pin; vote?: Vote; edit?: Edit; typing?: true; ri?: RelayOffer; intro?: IntroSignal; piece?: string; pay?: Pay; settled?: Paid; card?: string; close?: Close; rounds?: Rounds; taking?: Taking; live?: Live; outing?: OutingSignal; tl?: LinkSignal };
 
 /** A backup piece's text (lib/backup-pieces.ts), as it is carried. */
 export const isPieceText = (v: unknown): v is string => typeof v === 'string' && /^erevos-piece:[A-Za-z0-9_-]{447}$/.test(v);
@@ -195,7 +197,9 @@ export function carriedOf(value: Record<string, unknown>): Carried {
   const taking = value.taking as { tag?: unknown; f?: unknown } | null | undefined;
   const live = checkedLive(value.live);
   const outing = checkedOuting(value.outing);
+  const tl = checkedLinkSignal(value.tl);
   return {
+    ...(tl ? { tl } : {}),
     ...(live ? { live } : {}),
     ...(outing ? { outing } : {}),
     ...(isStickerName(value.sticker) ? { sticker: value.sticker } : {}),
@@ -226,10 +230,10 @@ export function contentOf({ sticker, place, poll, preview, pay, forwarded, card 
 
 /** What a message may carry, as sealed: with words (`words`), what goes with them; with none, a signal only. */
 export function toCarry(carried: Carried, words: boolean): Carried {
-  const { sticker, place, poll, preview, forwarded, pin, vote, edit, typing, ri, intro, piece, pay, settled, card, close, rounds, taking, live, outing } = carriedOf(carried);
+  const { sticker, place, poll, preview, forwarded, pin, vote, edit, typing, ri, intro, piece, pay, settled, card, close, rounds, taking, live, outing, tl } = carriedOf(carried);
   const asks = intro?.s === 'ask';
   if (words) return { ...(sticker ? { sticker } : {}), ...(place ? { place } : {}), ...(poll ? { poll } : {}), ...(pay ? { pay } : {}), ...(card ? { card } : {}), ...(preview ? { preview } : {}), ...(forwarded ? { forwarded } : {}), ...(asks ? { intro } : {}), ...(piece ? { piece } : {}) };
-  return { ...(pin ? { pin } : {}), ...(vote ? { vote } : {}), ...(close ? { close } : {}), ...(settled ? { settled } : {}), ...(edit ? { edit } : {}), ...(typing ? { typing } : {}), ...(ri ? { ri } : {}), ...(intro && !asks ? { intro } : {}), ...(rounds ? { rounds } : {}), ...(taking ? { taking } : {}), ...(live ? { live } : {}), ...(outing ? { outing } : {}) };
+  return { ...(pin ? { pin } : {}), ...(vote ? { vote } : {}), ...(close ? { close } : {}), ...(settled ? { settled } : {}), ...(edit ? { edit } : {}), ...(typing ? { typing } : {}), ...(ri ? { ri } : {}), ...(intro && !asks ? { intro } : {}), ...(rounds ? { rounds } : {}), ...(taking ? { taking } : {}), ...(live ? { live } : {}), ...(outing ? { outing } : {}), ...(tl ? { tl } : {}) };
 }
 
 /** Whether what a message carries is the user's own doing, as words are: it accepts a request and says the phone is open. */

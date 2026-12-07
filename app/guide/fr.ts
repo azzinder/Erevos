@@ -1273,7 +1273,15 @@ ce qui leur part de toute façon.
 
 Pendant que tu écris à un contact qui apparaît en ligne, sa discussion montre **écrit…** sous ton nom pendant quelques
 secondes, et la tienne sous le sien quand il écrit. C’est dit toutes les quelques secondes au plus, seulement tant qu’il
-apparaît en ligne, jamais à une demande de message, et pas dans les groupes.
+apparaît en ligne, jamais à une demande de message. Dans les groupes aussi : le groupe montre **Anna écrit…** sous son
+nom, dit à ses membres de la même façon, mais pas dans les groupes publics ni dans un groupe de plus de 30 autres.
+
+En **SPEED**, tant que la discussion d’un contact (ou un groupe où il est) est ouverte et qu’il apparaît en ligne, un
+petit lien à part va directement entre les deux téléphones, comme un appel, et **écrit…** passe par lui : le serveur ne
+voit donc jamais quand tu écris ; chaque téléphone voit l’adresse internet de l’autre, comme pendant un appel. Tant qu’il
+n’est pas ouvert, et en ANONYMOUS et INVISIBLE, cela passe comme avant chiffré de bout en bout par le serveur.
+**Dire quand j’écris**, sous **Vu pour la dernière fois** dans les détails d’une discussion, le coupe pour toutes les
+discussions et tous les groupes de l’espace ; les discussions cachées le disent comme avant.
 
 **Pourquoi :** être en ligne n’est dit qu’entre toi et un contact dont la discussion est ouverte, à l’intérieur du
 chiffrement, si bien que le serveur ne voit pas plus qu’un message de temps en temps entre deux personnes qui se
@@ -2036,7 +2044,7 @@ l’admin, et seul l’admin ajoute ou retire des membres.
   s’affichent au-dessus : touchez-en un pour mettre son nom entier. Un membre nommé ainsi est averti du message même
   s’il a mis le groupe en sourdine. Seuls les noms entiers comptent, donc **@Anna** ne nomme pas Anna Maria. Un Erevos
   d’avant montre seulement les mots, et avertit comme le disent les réglages du groupe.
-- **Pas encore :** la saisie et les messages éphémères dans les groupes, et les groupes par un téléphone à
+- **Pas encore :** les messages éphémères dans les groupes, et les groupes par un téléphone à
   proximité.
 
 ## Groupes publics {#public-groups}

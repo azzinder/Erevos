@@ -1281,7 +1281,15 @@ geht nur mit dem, was ohnehin an sie geht.
 
 Während du einem Kontakt schreibst, der online erscheint, zeigt sein Chat **schreibt…** unter deinem Namen für ein
 paar Sekunden, und deiner unter seinem, wenn er schreibt. Das wird höchstens alle paar Sekunden gesagt, nur solange er
-online erscheint, nie an eine Nachrichtenanfrage und nicht in Gruppen.
+online erscheint, nie an eine Nachrichtenanfrage. Auch in Gruppen: die Gruppe zeigt **Anna schreibt…** unter ihrem Namen, ihren
+Mitgliedern genauso gesagt, aber nicht in öffentlichen Gruppen und nicht in einer mit mehr als 30 anderen.
+
+In **SPEED** geht, solange der Chat eines Kontakts (oder eine Gruppe, in der er ist) offen ist und er online erscheint,
+eine kleine eigene Verbindung direkt zwischen den beiden Telefonen, wie bei einem Anruf, und **schreibt…** geht darüber,
+sodass der Server nie sieht, wann du schreibst; jedes Telefon sieht die Internetadresse des anderen, wie bei einem Anruf.
+Bis sie offen ist, und in ANONYMOUS und INVISIBLE, geht es wie bisher Ende-zu-Ende-verschlüsselt über den Server.
+**Sagen, wenn ich schreibe**, unter **Zuletzt online** in den Details eines Chats, schaltet es für alle Chats und Gruppen
+des Bereichs aus; versteckte Chats sagen es wie bisher.
 
 **Warum:** Online-Sein wird nur zwischen dir und einem Kontakt gesagt, dessen Chat offen ist, innerhalb der
 Verschlüsselung, also sieht der Server nicht mehr als ab und zu eine Nachricht zwischen zwei Leuten, die reden. Die
@@ -2056,7 +2064,7 @@ bittet, und nur der Admin fügt Mitglieder hinzu oder nimmt sie heraus.
   erscheinen darüber: Tippe auf eines, um den ganzen Namen einzusetzen. Ein so genanntes Mitglied erfährt von der
   Nachricht, auch wenn es die Gruppe stummgeschaltet hat. Nur ganze Namen zählen, daher nennt **@Anna** nicht Anna
   Maria. Ein Erevos von vorher zeigt nur die Worte und meldet, wie es die Einstellungen der Gruppe sagen.
-- **Noch nicht:** Tippen und verschwindende Nachrichten in Gruppen, und Gruppen über ein Telefon in der Nähe.
+- **Noch nicht:** verschwindende Nachrichten in Gruppen, und Gruppen über ein Telefon in der Nähe.
 
 ## Öffentliche Gruppen {#public-groups}
 

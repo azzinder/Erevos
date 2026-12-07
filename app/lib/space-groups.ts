@@ -21,6 +21,7 @@ import { PublicGroups } from './public-groups';
 import { groupSenders, useForMoves } from './queue-move';
 import { callRelay, fromHex, relayKey, sendMessage, toHex, type Relay } from './relay';
 import { contactTarget, relayFor, sendSealed, spaceChats, type SpaceChats } from './space-chats';
+import { groupTypingHeard } from './space-typing';
 import { t } from './i18n';
 
 // The open space's group chats (lib/groups.ts), opened once while the space is, as its chats are
@@ -149,6 +150,7 @@ export function spaceGroups(): Promise<PublicGroups> {
       });
       made.onCall((group, from, signal) => callListeners.forEach((listener) => listener(group, from, signal)));
       made.onMessage((group, named) => messageListeners.forEach((listener) => listener(group, named)));
+      made.onTyping((group, from) => groupTypingHeard(group, from));
       made.onGone((group) => goneListeners.forEach((listener) => listener(group)));
       if (opened?.of === current) shown = made;
       // A contact deleted here lets go of the asks for its contact link at once (lib/groups.ts contactRemoved).

@@ -37,6 +37,12 @@ and 0.1.15 never came out.
   space registers with the new one and gives its server the new address at once, with every slot registered again so
   the new app's list says no more than the old one's; another space with them on moves as it next opens
   (`PushApp.kt`, `ErevosCallModule.kt` pushChange, `app/lib/web-push.ts` changePushApp).
+- **“Typing…” in groups, and straight between phones** (#123): groups show who is writing, said to the members as one
+  quiet group message, encrypted end to end (not in public groups, nor above 30 others). In SPEED, while a chat with a
+  contact who shows online is open, a WebRTC data channel of its own goes straight between the two phones, its two
+  descriptions sent end to end encrypted, and “typing” goes over it, so the server never sees when anyone writes; a phone
+  not in SPEED, a chat through Tor or a hidden chat answers no and never sends its address. **Say when I am writing**
+  turns it off for the space (`app/lib/typing-links.ts`, `app/lib/space-typing.ts`, `app/lib/groups.ts` typing).
 
 ## 3.2.0-rc.10 (2026-12-06)
 

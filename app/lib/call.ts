@@ -143,7 +143,17 @@ export interface Connection {
   getStats?(): Promise<{ forEach(each: (value: unknown) => void): void }>;
   /** Media with no track of ours on it: their picture, in a video call we are in without our camera. */
   addTransceiver?(kind: 'audio' | 'video', init: { direction: string }): unknown;
+  /** A data channel, both sides opening the same one by its number (lib/typing-links.ts). */
+  createDataChannel?(label: string, init: { negotiated: boolean; id: number; ordered?: boolean; maxRetransmits?: number }): DataChannel;
   close(): void;
+}
+/** A data channel of a connection: words only (lib/typing-links.ts). */
+export interface DataChannel {
+  readonly readyState: string;
+  send(text: string): void;
+  close(): void;
+  addEventListener(type: 'open' | 'close', listener: () => void): void;
+  addEventListener(type: 'message', listener: (event: { data?: unknown }) => void): void;
 }
 export type IceServer = { urls: string[]; username?: string; credential?: string };
 export type ConnectionConfig = { iceServers: IceServer[]; iceTransportPolicy: 'relay' | 'all' };

@@ -30,6 +30,7 @@ import { callsOff, callsOffNote } from '../lib/modes';
 import { callLineMessage, callSignal, endCallsOf, keptLineMessage, onCallChange, startCall as beginCall, type CallPlace } from '../lib/calls';
 import { inviteLine, isInviteCame, shownLine } from '../lib/call-lines';
 import { onSpaceCallLine, spaceCalls } from '../lib/space-calls';
+import { linkSignal, linksFor, onLinkTyping, sayTypingNow, setSayTyping, spaceLinks } from '../lib/space-typing';
 import { rtc } from '../lib/webrtc';
 import { canChangeVoice, clearLeftovers, playVoice, useVoiceRecorder } from '../lib/audio';
 import { healLine } from '../lib/chat-heal';
@@ -537,6 +538,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [previewsTor, setPreviewsTor] = useState(false);
   // Whether the space's contacts see when it was last open, and it sees theirs (SpaceData.lastSeen).
   const [lastSeenOn, setLastSeenOn] = useState(true);
+  // Whether the space's chats and groups say «typing…» (SpaceData.sayTyping, #123).
+  const [sayTypingOn, setSayTypingOn] = useState(true);
   // With it on, whether they are told, unasked, that Erevos opened (SpaceData.tellOpen).
   const [tellOpenOn, setTellOpenOn] = useState(true);
   // Whether these hidden chats say a message came while they are closed (lock/hidden-watch.ts).
@@ -1230,6 +1233,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       .catch((error) => setNote(errorText(error)));
   }
 
+  // Says «typing…» in the space's chats and groups, or not (lib/space-typing.ts).
+  function changeSayTyping(on: boolean) {
+    setSayTypingOn(on);
+    setSayTyping(on).catch((error) => setNote(errorText(error)));
+  }
+
   // Tells the contacts, unasked, that Erevos opened, or only with what goes to them anyway (lib/receiver.ts tellOpenLater).
   function changeTellOpen(on: boolean) {
     setTellOpenOn(on);
@@ -1855,6 +1864,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         setPreviews(data.previews);
         setPreviewsTor(data.previewsTor === true);
         setLastSeenOn(data.lastSeen);
+        if (!hiddenKey) setSayTypingOn(data.sayTyping);
         setTellOpenOn(data.tellOpen);
         if (hiddenKey) setPlaceSign(data.sign);
         setHomeUrl(data.spare.url);
@@ -2768,6 +2778,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     if (received.more.piece && !twice) void keepPieceFrom(e2e, received.identity, received.more.piece, received.request).catch(() => null);
     // They type to us now, or wrote: then they no longer do.
     if (received.more.typing) setTyping((now) => ({ ...now, [peer]: Date.now() + TYPING_SHOWS }));
+    // A step of a link for «typing» straight between the two phones (lib/typing-links.ts): the space's chats only.
+    if (received.more.tl && !hiddenKey && !twice && !received.request) linkSignal(rtc, received.identity, received.more.tl);
     else if (received.text || received.voice || received.file) setTyping(({ [peer]: _done, ...others }) => others);
     // Where they are, as they share it live (lib/live-place.ts); in hidden chats, their own. Anything
     // from them says they read their queue, so places go to them each minute again.
@@ -3406,10 +3418,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // Keeps what is typed, and tells a contact who shows online that this phone is typing to them,
   // every few seconds at most. Never from a chat that appears offline, nor to a message request.
   function typed(text: string) {
-    if (!text.trim() || !selected?.startsWith(CONTACT_PREFIX) || !selectedOnline || !selectedAccepted || !appActive) return;
+    if (!text.trim() || !selected?.startsWith(CONTACT_PREFIX) || !selectedOnline || !selectedAccepted || !appActive || (!hiddenKey && !sayTypingNow())) return;
     const said = typingSaid.current.get(selected) ?? 0;
     if (Date.now() - said < TYPING_EVERY) return;
     typingSaid.current.set(selected, Date.now());
+    // Straight to their phone over an open link, in SPEED; else through the server, as before.
+    if (!hiddenKey && spaceLinks(rtc).say(selected.slice(CONTACT_PREFIX.length), { t: 1 })) return;
     sendToContact(relayTarget(), selected.slice(CONTACT_PREFIX.length), '', { more: { typing: true } }).catch(() => {
       // Said again with what is typed next.
     });
@@ -6852,6 +6866,26 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       live = false;
     };
   }, [details, canSmsWay]);
+  // «Typing…» straight between the two phones (#123, lib/space-typing.ts): the space's chats are
+  // the links', and a link is wanted while a contact's chat is open and they show online, in SPEED.
+  useEffect(() => {
+    if (hiddenKey) return;
+    linksFor(e2e);
+  }, [e2e]);
+  useEffect(() => {
+    if (hiddenKey) return;
+    return () => linksFor(null);
+  }, []);
+  useEffect(() => {
+    if (hiddenKey) return;
+    return onLinkTyping((identity, said) => {
+      if (!said.g) setTyping((now) => ({ ...now, [`${CONTACT_PREFIX}${identity}`]: Date.now() + TYPING_SHOWS }));
+    });
+  }, []);
+  useEffect(() => {
+    if (!directConnections || !selectedIdentity || !selectedOnline || !selectedAccepted || !appActive || !shown) return;
+    spaceLinks(rtc).want(selectedIdentity);
+  }, [directConnections, selectedIdentity, selectedOnline, selectedAccepted, appActive, shown, now]);
   const selectedSmsWay = !!smsWay && !!selectedIdentity && (smsWay.all || smsWay.some.includes(selectedIdentity));
   // A chat opened with its PIN keeps out of screenshots and the recent apps preview, as hidden chats do.
   const pinOpen = shown && !hiddenKey && selectedLocked && !gated;
@@ -7338,6 +7372,17 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                               {tellOpenOn
                                 ? t('As Erevos opens, the contacts you talked with in the last 30 days, who show their own time too, are told so at once, each after a random wait of up to a minute, at most every 15 minutes. As it closes, those told while it was open are told when it closed. The server sees that something goes to them then, so it can tell when you open and close Erevos.')
                                 : t('Your time goes only with what goes to your contacts anyway: a message, a mark that theirs came or was read, or an answer while they have your chat open. The server learns nothing new.')}
+                            </Text>
+                          </>
+                        ) : null}
+                        {!hiddenKey ? (
+                          <>
+                            <View style={styles.rule} />
+                            <DetailRow title={t('Say when I am writing')} checked={sayTypingOn} onPress={() => changeSayTyping(!sayTypingOn)} />
+                            <Text variant="caption" tone="muted" style={styles.rowMore}>
+                              {sayTypingOn
+                                ? t('Contacts who show online see “typing…” while you write to them, in their chat and in groups. In SPEED it goes straight from your phone to theirs once a link between them is open, so the server never sees when you write, and each phone sees the other’s internet address, as in a call. Otherwise it goes end-to-end encrypted through the server. In all chats and groups of this space.')
+                                : t('No one sees when you write, in the chats and groups of this space. You still see when they write.')}
                             </Text>
                           </>
                         ) : null}

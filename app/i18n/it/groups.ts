@@ -21,4 +21,8 @@ export const groups: Record<string, string> = {
   "The groups are here already.": "I gruppi sono già qui.",
   "The groups are on their way to the other device. Try again in a moment.": "I gruppi stanno andando all’altro dispositivo. Riprova tra un momento.",
   "The groups are too large to move.": "I gruppi sono troppo grandi per essere spostati.",
+  "{name} is typing…":
+    "{name} sta scrivendo…",
+  "{n} are typing…":
+    "{n} stanno scrivendo…",
 };

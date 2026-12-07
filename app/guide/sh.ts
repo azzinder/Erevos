@@ -1156,7 +1156,14 @@ nešto ide kad otvoriš i zatvoriš Erevos, pa može znati kada to činiš: iskl
 
 Dok pišete kontaktu koji je prikazan na mreži, njegov razgovor prikazuje **piše…** ispod vašeg imena nekoliko sekundi,
 a vaš ispod njegovog kad on piše. To se javlja najviše svakih nekoliko sekundi, samo dok je prikazan na mreži, nikad
-zahtjevu za razgovor, i ne u grupama.
+zahtjevu za razgovor. I u grupama: grupa prikazuje **Anna piše…** ispod svog imena, javljeno članovima na isti način,
+ali ne u javnim grupama ni u grupi s više od 30 drugih.
+
+U **SPEED**-u, dok je otvoren razgovor s kontaktom (ili grupa u kojoj je) i on je prikazan na mreži, mala posebna veza
+ide direktno između dva telefona, kao poziv, i **piše…** ide preko nje, tako da server nikad ne vidi kada pišete; svaki
+telefon vidi internet adresu drugog, kao u pozivu. Dok se ne otvori, i u ANONYMOUS i INVISIBLE, ide kao ranije šifrovano
+s kraja na kraj preko servera. **Reci kad pišem**, ispod **Posljednji put viđen** u detaljima razgovora, to isključuje za sve
+razgovore i grupe prostora; skriveni razgovori to javljaju kao ranije.
 
 **Zašto:** prisutnost na mreži javlja se samo između vas i kontakta čiji je razgovor otvoren, unutar šifriranja, pa
 server ne vidi ništa više od poruke s vremena na vrijeme između dvoje ljudi koji razgovaraju. Vrijeme kad ste
@@ -1847,7 +1854,7 @@ redu: svaki telefon ih preuzima od tog jednog. Zato član izlazi tako što zamol
   njega: dodirnite jednog da unesete cijelo njegovo ime. Član imenovan tako dobije obavijest o poruci čak i ako je
   utišao grupu. Računaju se samo cijela imena, pa **@Ana** ne imenuje Anu Mariju. Raniji Erevos prikazuje samo riječi i
   obavještava kako kažu postavke grupe.
-- **Još ne:** kucanje i poruke koje nestaju u grupama, te grupe preko telefona u blizini.
+- **Još ne:** poruke koje nestaju u grupama, te grupe preko telefona u blizini.
 
 ## Javne grupe {#public-groups}
 
