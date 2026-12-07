@@ -7,7 +7,7 @@ import { Platform } from 'react-native';
 
 import { t } from '../lib/i18n';
 import { MODE_NAMES, modeNow } from '../lib/modes';
-import { PUSH_AVAILABLE, turnOffPush, turnOnPush } from '../lib/web-push';
+import { changePushApp, PUSH_AVAILABLE, pushAppsNow, turnOffPush, turnOnPush } from '../lib/web-push';
 import { loadCurrentSpaceData } from '../lock/space-data';
 import { useTheme } from '../theme/context';
 
@@ -22,6 +22,8 @@ export function PushAppCard({ titled }: { titled: boolean }) {
   const [note, setNote] = useState('');
   // In ANONYMOUS or INVISIBLE, turning them on says first what the UnifiedPush app shows outside Tor.
   const [warned, setWarned] = useState(false);
+  // The UnifiedPush apps on the phone and the one in use, read again as it changes.
+  const [apps, setApps] = useState(() => pushAppsNow());
 
   useEffect(() => {
     loadCurrentSpaceData().then(
@@ -50,8 +52,20 @@ export function PushAppCard({ titled }: { titled: boolean }) {
       .then((problem) => {
         if (problem) setNote(problem);
         else setPush(!push);
+        setApps(pushAppsNow());
         // Turned off with the server out of reach, or told.
         loadCurrentSpaceData().then((data) => setPushLeft(data.pushLeft), () => undefined);
+      })
+      .finally(() => setBusy(false));
+  }
+
+  function changeApp() {
+    setBusy(true);
+    setNote('');
+    changePushApp()
+      .then(({ problem }) => {
+        if (problem) setNote(problem);
+        setApps(pushAppsNow());
       })
       .finally(() => setBusy(false));
   }
@@ -96,7 +110,18 @@ export function PushAppCard({ titled }: { titled: boolean }) {
             {note}
           </Text>
         ) : null}
+        {push && apps.chosen ? (
+          <Text variant="caption" tone="muted" style={hint}>
+            {t('They come through {app}.', { app: apps.chosen })}
+          </Text>
+        ) : null}
+        {push && apps.apps.length > 1 ? (
+          <Text variant="caption" tone="muted" style={hint}>
+            {t('To change the app, pick another: what was registered with the old one goes, and this space registers with the new one now. Another space with them on moves to it as it next opens.')}
+          </Text>
+        ) : null}
         <Row wrap>
+          {push && apps.apps.length > 1 ? <Button title={t('Change the app')} kind="secondary" compact onPress={changeApp} disabled={busy} /> : null}
           <Button title={push ? t('Turn off') : warned && mode !== 'speed' ? t('Turn on anyway') : t('Turn on')} kind="secondary" compact onPress={switchPush} disabled={busy || push === null} />
         </Row>
       </Card>

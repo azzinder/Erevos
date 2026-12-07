@@ -139,6 +139,10 @@ type CallAudio = {
   pushApps?(): { id: string; name: string }[];
   /** The app to bring notifications: the one chosen while it is on the phone, else the only one, else the one the owner picks from a list; null with none on the phone, '' when the owner went back. */
   pushPick?(): Promise<string | null>;
+  /** The UnifiedPush app in use, by package, while it is on the phone; null when none is chosen. */
+  pushChosen?(): string | null;
+  /** Another UnifiedPush app, picked from the list: the registrations with the old one go. Its package; '' when the owner went back or kept the same; null with none on the phone. */
+  pushChange?(): Promise<string | null>;
   /** The push address of the space `instance` (its number) for a relay whose key is `vapid` (base64url), with this phone's keys for it (base64url); every other slot up to `slots` is registered too. `fresh`: a new one. */
   pushAddress?(slots: number, instance: number, vapid: string, fresh: boolean): Promise<PushAddress>;
   /** The push address the space `instance` has now, without asking; null when it has none. */

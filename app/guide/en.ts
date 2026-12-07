@@ -1592,6 +1592,9 @@ call goes over the phone company's network and is not encrypted{~, as a plain SM
   A space on another server registers with that server's key, which the UnifiedPush app sees: leave them off in a
   space you do not show. In ANONYMOUS and INVISIBLE, the UnifiedPush app connects to its server by itself, outside
   Tor, so that server sees this phone's internet address: Erevos says so before turning them on.
+  **Change the app**, there with two or more UnifiedPush apps on the phone (such as ntfy and NextPush), lets you pick
+  another without removing one: what was registered with the old app goes, this space registers with the new one at
+  once, and another space with them on moves to it as it next opens.
 - **The number on the icon:** with **Say a message came** on, when you leave Erevos with messages not read in the open
   space's chats and groups, the notice stays, without sound, and says how many, with those it tells of after; it goes
   while Erevos shows, and comes back as you leave it, until you have read them. Messages in a muted chat are not

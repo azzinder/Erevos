@@ -25,4 +25,12 @@ export const unifiedPushText: Record<string, string> = {
     "Στο {mode}, το Erevos περνά από το Tor, αλλά η εφαρμογή UnifiedPush συνδέεται μόνη της στον server της, έξω από το Tor, οπότε εκείνος ο server βλέπει τη διεύθυνση internet αυτού του τηλεφώνου.",
   "Turn on anyway":
     "Ενεργοποίηση παρ' όλα αυτά",
+  "They come through {app}.":
+    "Έρχονται μέσω {app}.",
+  "To change the app, pick another: what was registered with the old one goes, and this space registers with the new one now. Another space with them on moves to it as it next opens.":
+    "Για να αλλάξεις εφαρμογή, διάλεξε άλλη: ό,τι είχε καταχωρηθεί στην παλιά φεύγει, και αυτός ο χώρος καταχωρείται τώρα στη νέα. Άλλος χώρος που τις έχει ενεργές περνά σε αυτήν μόλις ανοίξει ξανά.",
+  "Change the app":
+    "Αλλαγή εφαρμογής push",
+  "The new app did not give an address yet. Erevos asks it again as this space next opens.":
+    "Η νέα εφαρμογή δεν έδωσε ακόμη διεύθυνση. Το Erevos τη ρωτά ξανά όταν ανοίξει ξανά αυτός ο χώρος.",
 };

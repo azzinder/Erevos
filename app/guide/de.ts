@@ -1839,6 +1839,9 @@ Versteckte Chats und Computer haben das nicht.
   Ein Bereich auf einem anderen Server meldet sich mit dem Schlüssel dieses Servers an, den die UnifiedPush-App sieht:
   Lass sie in einem Bereich aus, den du nicht zeigst. In ANONYMOUS und INVISIBLE verbindet sich die UnifiedPush-App selbst
   mit ihrem Server, außerhalb von Tor, sodass dieser Server die Internetadresse des Telefons sieht: Erevos sagt es vor dem Einschalten.
+  **App wechseln**, dort, wenn zwei oder mehr UnifiedPush-Apps auf dem Handy sind (wie ntfy und NextPush), lässt dich
+  eine andere wählen, ohne eine zu entfernen: was bei der alten angemeldet war, geht, dieser Bereich meldet sich sofort
+  bei der neuen an, und ein anderer Bereich, in dem sie an sind, wechselt, sobald er wieder geöffnet wird.
 - **Die Zahl auf dem Symbol:** Mit **Neue Nachrichten melden** bleibt die Meldung, wenn du Erevos mit ungelesenen
   Nachrichten in den Chats und Gruppen des offenen Bereichs verlässt, ohne Ton stehen und sagt, wie viele es sind, mit
   denen, die sie danach meldet; sie geht, solange Erevos sichtbar ist, und kommt wieder, wenn du es verlässt, bis du

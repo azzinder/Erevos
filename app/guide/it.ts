@@ -1730,6 +1730,9 @@ computer non ce l’hanno.
   Uno spazio su un altro server si registra con la chiave di quel server, che l’app UnifiedPush vede: lasciale disattivate
   in uno spazio che non mostri. In ANONYMOUS e INVISIBLE, l’app UnifiedPush si collega da sola al suo server, fuori da Tor,
   quindi quel server vede l’indirizzo internet del telefono: Erevos lo dice prima di attivarle.
+  **Cambia app**, lì quando sul telefono ci sono due o più app UnifiedPush (come ntfy e NextPush), ti lascia sceglierne
+  un’altra senza disinstallarne nessuna: ciò che era registrato con la vecchia se ne va, questo spazio si registra subito
+  con la nuova, e un altro spazio che le ha attive passa a lei quando si riapre.
 - **Il numero sull’icona:** con **Avvisa dei nuovi messaggi** attivo, quando esci da Erevos con messaggi non letti
   nelle chat e nei gruppi dello spazio aperto, la notifica resta, senza suono, e dice quanti sono, con quelli che
   segnala dopo; se ne va mentre Erevos è visibile, e torna quando lo lasci, finché non li hai letti. Non conta i

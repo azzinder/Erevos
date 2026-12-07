@@ -79,9 +79,22 @@ let forgotten = 0;
     forgotten++;
     registrations.clear();
   },
+  // Another app picked (#122): the registrations with the old one go, as PushApp.choose does.
+  pushChosen: () => installed,
+  pushApps: () => [
+    { id: 'io.heckel.ntfy', name: 'ntfy' },
+    { id: 'org.unifiedpush.distributor.nextpush', name: 'NextPush' },
+  ],
+  pushChange: async () => {
+    if (picked === '' || picked === installed) return '';
+    installed = picked;
+    registrations.clear();
+    return picked;
+  },
 };
+let picked = '';
 
-const { PUSH_AVAILABLE, forgetPushApp, keepPush, turnOffPush, turnOnPush } = await import('../lib/web-push');
+const { PUSH_AVAILABLE, changePushApp, forgetPushApp, healPush, keepPush, pushAppsNow, turnOffPush, turnOnPush } = await import('../lib/web-push');
 
 /** A space, with its own relay, or the one at `url`, and its queue. */
 async function space(number: number, url = `wss://relay-${number}.example`) {
@@ -173,6 +186,36 @@ test('turned off, the relay forgets the address and the registration stays; the 
   forgetPushApp();
   assert.equal(forgotten, 1);
   assert.equal(registrations.size, 0);
+});
+
+test('another UnifiedPush app: the open space gives its server the new address at once, every slot registers again, another space moves as it opens', { skip: !coreReady }, async () => {
+  const eight = await space(8);
+  const nine = await space(9);
+  nine.open();
+  assert.equal(await turnOnPush(), null);
+  eight.open();
+  assert.equal(await turnOnPush(), null);
+  const old = { eight: registrations.get(8)!.endpoint, nine: registrations.get(9)!.endpoint };
+  assert.deepEqual(pushAppsNow(), { apps: [{ id: 'io.heckel.ntfy', name: 'ntfy' }, { id: 'org.unifiedpush.distributor.nextpush', name: 'NextPush' }], chosen: 'ntfy' });
+  // Went back, or the same one: nothing changes.
+  picked = '';
+  assert.deepEqual(await changePushApp(), { changed: false, problem: null });
+  assert.equal(registrations.get(8)!.endpoint, old.eight);
+  picked = 'org.unifiedpush.distributor.nextpush';
+  assert.deepEqual(await changePushApp(), { changed: true, problem: null });
+  assert.equal(pushAppsNow().chosen, 'NextPush');
+  const now = registrations.get(8)!.endpoint;
+  assert.notEqual(now, old.eight);
+  assert.equal(eight.relay.queues.get(eight.queue.recipientHex), now, 'its server has the new address');
+  for (let n = 0; n < Math.max(SLOTS, 9); n++) assert.ok(registrations.has(n), `slot ${n} registered again`);
+  // The other space's server still has the old one until it opens; then it is told.
+  assert.equal(nine.relay.queues.get(nine.queue.recipientHex), old.nine);
+  nine.open();
+  await healPush();
+  assert.equal(nine.relay.queues.get(nine.queue.recipientHex), registrations.get(9)!.endpoint);
+  assert.notEqual(registrations.get(9)!.endpoint, old.nine);
+  installed = 'io.heckel.ntfy';
+  picked = '';
 });
 
 const CALL = new URL('../modules/erevos-call/android/', import.meta.url);

@@ -25,4 +25,12 @@ export const unifiedPushText: Record<string, string> = {
     "U {mode}, Erevos ide preko Tora, ali vaša UnifiedPush aplikacija se sama povezuje sa svojim serverom, izvan Tora, pa taj server vidi internet adresu ovog telefona.",
   "Turn on anyway":
     "Ipak uključi",
+  "They come through {app}.":
+    "Stižu preko {app}.",
+  "To change the app, pick another: what was registered with the old one goes, and this space registers with the new one now. Another space with them on moves to it as it next opens.":
+    "Da promijenite aplikaciju, izaberite drugu: ono što je bilo prijavljeno kod stare odlazi, a ovaj prostor se sada prijavljuje kod nove. Drugi prostor u kojem su uključene prelazi na nju kad se sljedeći put otvori.",
+  "Change the app":
+    "Promijeni aplikaciju",
+  "The new app did not give an address yet. Erevos asks it again as this space next opens.":
+    "Nova aplikacija još nije dala adresu. Erevos je ponovo pita kad se ovaj prostor sljedeći put otvori.",
 };

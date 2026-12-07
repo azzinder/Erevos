@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { currentSpace } from '../lock/keys';
 import { SLOTS } from '../lock/slots';
 import { loadSpaceData, updateSpaceData } from '../lock/space-data';
 import { callAudio, type PushAddress } from '../modules/erevos-call';
@@ -76,6 +77,40 @@ export async function turnOnPush(): Promise<string | null> {
 }
 
 export const { turnOff: turnOffPush, keepPush, addPush, healPush, dropPush } = flow;
+
+/** The UnifiedPush apps on the phone, by package and name, and the one in use (its name), for the
+ *  owner to change it while two or more are on the phone. */
+export function pushAppsNow(): { apps: { id: string; name: string }[]; chosen: string | null } {
+  const apps = callAudio?.pushApps?.() ?? [];
+  const chosen = callAudio?.pushChosen?.() ?? null;
+  return { apps, chosen: apps.find((a) => a.id === chosen)?.name ?? null };
+}
+
+/**
+ * Changes the UnifiedPush app (#122): the owner picks another from the list, the registrations with
+ * the old one go, and the open space, if notifications are on in it, makes its own again with the new
+ * one and gives it to its server at once. Every other slot is registered again with it then too
+ * (PushApp.register), so the new app's list says no more than the old one's did; another space with
+ * them on gives its server the new address as it next opens (healPush). Says whether it changed, and
+ * what went wrong, or null.
+ */
+export async function changePushApp(): Promise<{ changed: boolean; problem: string | null }> {
+  if (!PUSH_AVAILABLE || !callAudio?.pushChange) return { changed: false, problem: t('Notifications while closed are not in this version of Erevos.') };
+  const app = await callAudio.pushChange().catch(() => '');
+  if (app === null) return { changed: false, problem: t('No app for notifications is on this phone. Install a UnifiedPush app, such as ntfy, then turn them on again.') };
+  if (app === '') return { changed: false, problem: null };
+  if (!(await flow.pushOn())) return { changed: true, problem: null };
+  await flow.healPush(true);
+  const mine = (() => {
+    try {
+      return currentSpace();
+    } catch {
+      return null;
+    }
+  })();
+  const kept = mine ? callAudio.pushKept?.(mine.space) : null;
+  return { changed: true, problem: kept ? null : t('The new app did not give an address yet. Erevos asks it again as this space next opens.') };
+}
 
 /** Whether the open space's push address is kept by the UnifiedPush app: null when that cannot be told. */
 export function pushSubscribed(): Promise<boolean | null> {

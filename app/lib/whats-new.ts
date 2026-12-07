@@ -28,6 +28,7 @@ export const NEXT: Changes = {
     mark("**A photo or video from a folder leaves the gallery too**: with **Delete the original from the gallery after importing** on, a photo or video you bring in from a folder of the phone's storage is now deleted from the gallery too, once you confirm in Android's window; until now Android refused and the original stayed. See [Collection](#collection)."),
     mark("**Log for testing**: **Settings** → **For testing** → **Log for testing** keeps, when you turn it on, what Erevos does and the errors it meets, for 24 hours, so you can send it with **Share** to whoever looks into a fault. It never holds what a message or a file says, nor names, numbers or addresses; it stays on this phone, encrypted in the space where you turned it on. See [The test screens](#tests)."),
     mark("**Maps with roads, paths and peaks**: the maps without internet are now drawn on the phone from OpenStreetMap's own shapes, built by Protomaps: roads, paths, rivers, places and peaks, sharp at every zoom and nearer than before, in the light and the dark look, with the names in your language where OpenStreetMap has them. Greece is the first."),
+    mark("**Change the app for notifications while closed**: with two or more UnifiedPush apps on the phone, such as ntfy and NextPush, **Settings** → **Notifications** → **Notifications while closed** → **Change the app** moves them to another without removing one."),
   ],
   underTheHood: [],
 };

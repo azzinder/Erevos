@@ -32,6 +32,11 @@ and 0.1.15 never came out.
   OpenStreetMap has them. They are listed under their own name in the server's list, which Erevos 3.0.0-rc.10 never
   reads, so it never fetches one it cannot open; they are kept encrypted as before. Greece is the first
   (`app/lib/mvt.ts`, `app/lib/vector-draw.ts`, `app/components/offline-map.tsx`).
+- **Change the app for notifications while closed** (#122): with two or more UnifiedPush apps on the phone (such as ntfy
+  and NextPush), **Change the app** picks another without removing one. The registrations with the old app go, the open
+  space registers with the new one and gives its server the new address at once, with every slot registered again so
+  the new app's list says no more than the old one's; another space with them on moves as it next opens
+  (`PushApp.kt`, `ErevosCallModule.kt` pushChange, `app/lib/web-push.ts` changePushApp).
 
 ## 3.2.0-rc.10 (2026-12-06)
 

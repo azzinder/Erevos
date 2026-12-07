@@ -1653,6 +1653,9 @@ Skriveni razgovori i računari to nemaju.
   Prostor na drugom serveru se prijavljuje ključem tog servera, koji UnifiedPush aplikacija vidi: ostavite ih isključene
   u prostoru koji ne pokazujete. U ANONYMOUS i INVISIBLE, UnifiedPush aplikacija se sama povezuje sa svojim serverom, izvan
   Tora, pa taj server vidi internet adresu telefona: Erevos to kaže prije uključivanja.
+  **Promijeni aplikaciju**, tu kad su na telefonu dvije ili više UnifiedPush aplikacija (kao ntfy i NextPush), dopušta
+  Vam da izaberete drugu bez uklanjanja ijedne: ono što je bilo prijavljeno kod stare odlazi, ovaj prostor se odmah
+  prijavljuje kod nove, a drugi prostor u kojem su uključene prelazi na nju kad se sljedeći put otvori.
 - **Broj na ikoni:** uz uključeno **Javi da je stigla poruka**, kad napustite Erevos s nepročitanim porukama u
   razgovorima i grupama otvorenog prostora, obavijest ostaje, bez zvuka, i kaže koliko ih je, s onima koje javi
   poslije; nestaje dok je Erevos na ekranu, i vraća se kad ga napustite, dok ih ne pročitate. Ne broji poruke utišanog

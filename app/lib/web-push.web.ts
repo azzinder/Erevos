@@ -169,6 +169,15 @@ export async function pushSubscribed(): Promise<boolean | null> {
 /** The panic button's end of them: lib/panic.ts unsubscribes the browser itself (stopWebPush). */
 export function forgetPushApp(): void {}
 
+/** The UnifiedPush app is Android's only: the browser brings them here. */
+export function pushAppsNow(): { apps: { id: string; name: string }[]; chosen: string | null } {
+  return { apps: [], chosen: null };
+}
+
+export async function changePushApp(): Promise<{ changed: boolean; problem: string | null }> {
+  return { changed: false, problem: null };
+}
+
 /** Erevos is open again: the spaces' workers close the notices they showed (pwa/sw.js, 'close'). */
 export async function closeSpaceNotices(): Promise<void> {
   if (!PUSH_AVAILABLE) return;

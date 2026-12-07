@@ -352,6 +352,40 @@ class ErevosCallModule : Module() {
       }
     }
 
+    // The app in use now, while it is still on the phone; null when none is chosen.
+    Function("pushChosen") {
+      context?.let { PushApp.chosen(it) }
+    }
+
+    // Another app to bring the notifications, picked from the list with the one in use marked:
+    // the registrations with the old one go (PushApp.choose), and each space makes its own again
+    // with the new one. Its package; '' when the owner went back or kept the same; null with none.
+    AsyncFunction("pushChange") { promise: Promise ->
+      val context = context ?: return@AsyncFunction promise.resolve(null)
+      val apps = PushApp.apps(context)
+      if (apps.isEmpty()) return@AsyncFunction promise.resolve(null)
+      val activity = appContext.currentActivity ?: return@AsyncFunction promise.resolve("")
+      val now = PushApp.chosen(context)
+      UiThreadUtil.runOnUiThread {
+        var done = false
+        android.app.AlertDialog.Builder(activity)
+          .setTitle(Notices.say(context, "Which app brings the notifications?", "Ποια εφαρμογή φέρνει τις ειδοποιήσεις;"))
+          .setSingleChoiceItems(apps.map { it.second }.toTypedArray(), apps.indexOfFirst { it.first == now }) { dialog, which ->
+            done = true
+            val picked = apps[which].first
+            if (picked == now) {
+              promise.resolve("")
+            } else {
+              PushApp.choose(context, picked)
+              promise.resolve(picked)
+            }
+            dialog.dismiss()
+          }
+          .setOnDismissListener { if (!done) promise.resolve("") }
+          .show()
+      }
+    }
+
     // The push address of the space in `instance` (its number), for a relay with the key `vapid`;
     // every other slot up to `slots` is registered too (PushApp). `fresh`: a new one.
     AsyncFunction("pushAddress") { slots: Int, instance: Int, vapid: String, fresh: Boolean, promise: Promise ->

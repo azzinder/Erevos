@@ -25,4 +25,12 @@ export const unifiedPushText: Record<string, string> = {
     "In {mode} geht Erevos über Tor, aber deine UnifiedPush-App verbindet sich selbst mit ihrem Server, außerhalb von Tor, sodass dieser Server die Internetadresse dieses Telefons sieht.",
   "Turn on anyway":
     "Trotzdem einschalten",
+  "They come through {app}.":
+    "Sie kommen über {app}.",
+  "To change the app, pick another: what was registered with the old one goes, and this space registers with the new one now. Another space with them on moves to it as it next opens.":
+    "Um die App zu wechseln, wähle eine andere: was bei der alten angemeldet war, geht, und dieser Bereich meldet sich jetzt bei der neuen an. Ein anderer Bereich, in dem sie an sind, wechselt, sobald er wieder geöffnet wird.",
+  "Change the app":
+    "App wechseln",
+  "The new app did not give an address yet. Erevos asks it again as this space next opens.":
+    "Die neue App hat noch keine Adresse gegeben. Erevos fragt sie erneut, wenn dieser Bereich das nächste Mal öffnet.",
 };

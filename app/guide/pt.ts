@@ -1716,6 +1716,9 @@ SMS comum não é}. As conversas ocultas e os computadores não têm isso.
   Um espaço em outro servidor se registra com a chave desse servidor, que o app UnifiedPush vê: deixe-as desativadas em
   um espaço que você não mostra. No ANONYMOUS e no INVISIBLE, o app UnifiedPush se conecta sozinho ao servidor dele, fora
   do Tor, então esse servidor vê o endereço de internet do celular: o Erevos avisa antes de ativá-las.
+  **Trocar o app**, ali quando há dois ou mais apps UnifiedPush no celular (como ntfy e NextPush), deixa você escolher
+  outro sem desinstalar nenhum: o que estava registrado no antigo some, este espaço se registra logo no novo, e outro
+  espaço que as tenha ativadas passa para ele quando abrir de novo.
 - **O número no ícone:** com **Avisar quando chega mensagem** ligado, quando você sai do Erevos com mensagens não
   lidas nas conversas e grupos do espaço aberto, a notificação fica, sem som, e diz quantas são, com as que avisar
   depois; ela some enquanto o Erevos está na tela, e volta quando você sai dele, até você lê-las. Não conta as
