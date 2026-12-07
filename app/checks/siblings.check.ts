@@ -36,6 +36,8 @@ import {
   withErased,
   withMissed,
   missedTags,
+  isAway,
+  AWAY,
   withRemoved,
   withRoutes,
   type Siblings,
@@ -236,4 +238,22 @@ test('what a device behind missed of what was erased goes to it once it drains, 
   // It goes between devices as it is.
   const parts = new Parts();
   assert.deepEqual(parts.take('x', encodeEnvelope(said, place('a'), '')[0]), { ...said, at: place('a') });
+});
+
+test('a device that says it is there, and has not for AWAY, is caught up on, not told each step (#124)', () => {
+  const c = id('c');
+  const now = 10 * AWAY;
+  const message: Envelope = { k: 'in', c, m: { text: 'hi', tag: '0'.repeat(12) } };
+  const away = { beats: true as const, heard: now - AWAY - 1 };
+  assert.equal(isAway(away, message, now), true);
+  assert.equal(isAway(away, { k: 'out', c, m: { text: 'hi' } }, now), true);
+  assert.equal(isAway(away, { k: 'changed', chats: [{ c, tag: '0'.repeat(12), gone: true }], groups: [], whole: [] }, now), true);
+  // Heard lately, or one from before that says nothing: as before, each step.
+  assert.equal(isAway({ beats: true, heard: now - AWAY }, message, now), false);
+  assert.equal(isAway({ heard: now - 2 * AWAY }, message, now), false);
+  assert.equal(isAway({ beats: true }, message, now), false);
+  // What is not of the chats goes as it does: the contacts, the groups, a group's change.
+  assert.equal(isAway(away, { k: 'contacts', all: false, list: [], gone: [] }, now), false);
+  assert.equal(isAway(away, { k: 'changed', chats: [], groups: [{ group: 'ab'.repeat(32), tag: '0'.repeat(12), unsent: true }], whole: [] }, now), false);
+  assert.equal(isAway(away, { k: 'beat' }, now), false);
 });

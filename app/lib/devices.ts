@@ -134,6 +134,7 @@ import {
   withErased,
   withMissed,
   missedTags,
+  isAway,
   withRemoved,
   withRoutes,
   type Change,
@@ -290,6 +291,8 @@ const LEFT_LASTS = 15 * 24 * 60 * 60_000;
 const ENDED_LASTS = 2 * 60_000;
 // How often the primary empties the queues of the places that fill its device list, and the most it takes from one at a time.
 const DRAIN_EVERY = 60 * 60_000;
+/** How often a linked device that is open says so to the phone (`beat`, lib/siblings.ts isAway). */
+const BEAT_EVERY = 30 * 60_000;
 // How often each side says how far it has the account's log (lib/sync/), besides each change.
 const SYNC_EVERY = 10 * 60_000;
 // The whole log goes as a file on the relay once larger than this (more than one packet), and is
@@ -421,7 +424,7 @@ const isEmpty = (o: object | undefined) => !o || Object.keys(o).length === 0;
 // none or one. Not known, the place's key says none, which may not be so.
 type Here = { own: Relay; sends: Relay; place: Place; where: Where; keyed: boolean };
 // What is sealed for: a link, or another device directly.
-type Sealable = { conversation: string; outbox: string[]; marks?: Record<string, OutMark>; told: string; behind: number; key?: string; sealTo?: string; missed?: Missed };
+type Sealable = { conversation: string; outbox: string[]; marks?: Record<string, OutMark>; told: string; behind: number; key?: string; sealTo?: string; missed?: Missed; heard?: number; beats?: true };
 type Taken = Awaited<ReturnType<Link['open']>>;
 // A photo or file told of with an envelope, left on the relay for the devices it goes to; `phone`: this phone is still to take it too.
 type Leaving = { from: FileFrom; phone: boolean };
@@ -585,6 +588,7 @@ export class Links implements Link, TakenFiles {
   private groupsWaiting: GroupsWaiting[] = [];
   private groupsProblem: string | null = null;
   private saidCan = false;
+  private beatAt = 0;
   // When the phone last looked who the accounts are (followAccounts); none yet, so the first tick does.
   private accountsLooked = 0;
   // Where each linked device gives the chunks of large files on the same Wi-Fi, as it last said (`chunks`).
@@ -907,6 +911,11 @@ export class Links implements Link, TakenFiles {
       const missed = this.data.primary ? peer.missed : withMissed(peer.missed, envelope);
       return { ...peer, behind: peer.behind || Date.now(), ...(missed ? { missed } : {}) };
     }
+    // A device away (it says it is there, and has not for AWAY): what the chats do is kept for it, from when it was last heard.
+    if (!this.data.primary && isAway(peer, envelope)) {
+      const missed = withMissed(peer.missed, envelope);
+      return { ...peer, behind: peer.behind || peer.heard!, ...(missed ? { missed } : {}) };
+    }
     const key = peer.key || newPacketKey();
     let conversation = fromBase64(peer.conversation);
     const outbox = [...peer.outbox];
@@ -1208,6 +1217,13 @@ export class Links implements Link, TakenFiles {
       case 'gsig':
         this.act(() => this.signalFor(peer, said.c, said.s, said.r === true));
         break;
+      case 'beat': {
+        // There now: caught up on, if it was away.
+        const now = this.data.devices.find((d) => d.id === peer.id);
+        if (now && !now.beats) await this.keepPeer({ ...now, beats: true });
+        if (now?.behind) this.act(() => this.flush());
+        break;
+      }
       case 'can': {
         const now = this.data.devices.find((d) => d.id === peer.id);
         if (now && !now.canHold) await this.keepPeer({ ...now, canHold: true });
@@ -3798,7 +3814,8 @@ export class Links implements Link, TakenFiles {
       this.groupsChanged();
     }
     for (const d of this.data.devices) {
-      if (!d.linked || !d.behind || d.outbox.length > 0) continue;
+      // One that says it is there is caught up on once heard after it fell behind; one from before, once its outbox drained.
+      if (!d.linked || !d.behind || d.outbox.length > 0 || (d.beats && d.heard <= d.behind)) continue;
       await this.run(async () => {
         const now = this.data.devices.find((p) => p.id === d.id);
         if (!now) return;
@@ -3837,6 +3854,11 @@ export class Links implements Link, TakenFiles {
     // it opens, that it can hold them.
     if (this.groups?.groups.handed()) this.act(() => this.sendHanded());
     if (this.data.primary && !this.saidCan) this.act(() => this.sayCan());
+    // On a device, that it is there, now and then (#124).
+    if (this.data.primary && Date.now() - this.beatAt >= BEAT_EVERY) {
+      this.beatAt = Date.now();
+      this.act(() => this.say({ k: 'beat' }).then(() => undefined));
+    }
     // What the relay dropped by now.
     const old = Date.now() - LEFT_LASTS;
     if (this.data.left.some((l) => l.at < old)) {
@@ -3952,7 +3974,7 @@ export class Links implements Link, TakenFiles {
       await history.clear(peer);
       gone.push({ peer });
     } else if (erase && isTag(erase.tag)) {
-      await history.remove(peer, erase.tag);
+      await history.erase(peer, erase.tag);
       gone.push({ peer, tag: erase.tag });
     }
     if (!kept && onlyCame(m, contact.timerAt)) {
@@ -4750,7 +4772,7 @@ export class Links implements Link, TakenFiles {
         await history.clear(peer);
         gone.push({ peer });
       } else if (change.gone) {
-        await history.remove(peer, change.tag);
+        await history.erase(peer, change.tag);
         gone.push({ peer, tag: change.tag });
       } else if (change.starred !== undefined) await history.star(peer, change.tag, change.starred);
     }
@@ -4947,7 +4969,7 @@ export class Links implements Link, TakenFiles {
       await history.clear(peer);
       gone.push({ peer });
     } else if (erase && isTag(erase.tag)) {
-      await history.remove(peer, erase.tag);
+      await history.erase(peer, erase.tag);
       gone.push({ peer, tag: erase.tag });
     }
     await this.marksAsOwn(peer, m, now);

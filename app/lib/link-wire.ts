@@ -103,6 +103,9 @@ export type Envelope =
   | ({ k: 'accounts' } & GivenAccounts)
   | { k: 'notes'; list: NoteSaid[]; gone: { id: string; v: number }[]; keep?: true }
   | { k: 'here' }
+  // From a linked device, now and then while it is open (lib/devices.ts BEAT_EVERY): the phone
+  // knows it is there, and while it is not, keeps the chats for it to catch up on, not each step.
+  | { k: 'beat' }
   | { k: 'sync'; s: Json }
   | ({ k: 'chunks' } & ChunkOffer)
   | { k: 'cfetch'; ids: string[] }
@@ -609,6 +612,7 @@ function checkedEnvelope(v: Json): Envelope | null {
     case 'match':
       return isText(v.code) && /^[0-9 ]{1,40}$/.test(v.code) ? { k: 'match', code: v.code } : null;
     case 'here':
+    case 'beat':
     case 'move':
     case 'give':
     case 'bye':

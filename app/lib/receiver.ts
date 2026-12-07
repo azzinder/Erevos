@@ -914,7 +914,7 @@ async function keep(chats: SpaceChats, received: Received, state: State, nostr =
     await history.clear(peer);
     changed = true;
   } else if (received.erase) {
-    await history.remove(peer, received.erase.tag);
+    await history.erase(peer, received.erase.tag);
     changed = true;
   }
   return changed;

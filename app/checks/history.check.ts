@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { randomBytes } from '../lib/crypto';
-import { EARLY_LASTS, FILE, History, newTag, PAGE, PAGE_PREFIX, pageSize, SIZE, WAITING } from '../lock/history';
+import { EARLY_LASTS, ERASED_EARLY_LASTS, FILE, History, newTag, PAGE, PAGE_PREFIX, pageSize, SIZE, WAITING } from '../lock/history';
 import { sealedFile, sealedSize } from '../lock/sealed-file';
 import { splitVoice, VoiceAssembler, PART_SIZE, MAX_PARTS } from '../lib/voice';
 import { loadClip, saveClip } from '../lock/voice-clips';
@@ -565,4 +565,25 @@ test('a voice message is cut in parts and put back together, whatever order they
   assert.equal(assembler.add('contact:bb', parts[1], 11 * 60_000), null);
   assert.equal(assembler.add('contact:bb', parts[2], 11 * 60_000), null);
   assert.throws(() => splitVoice(new Uint8Array(PART_SIZE * MAX_PARTS + 1), 1000), /too long/);
+});
+
+t('a message erased before it came is never shown, nor a copy of it that comes again (#124)', async () => {
+  const history = await History.open('space', 0, randomBytes(32));
+  const peer = 'contact:aa';
+  const [gone, kept, late] = [newTag(), newTag(), newTag()];
+  await history.add({ peer, text: 'kept', mine: false, at: 1, tag: kept });
+  // One that is here goes, as remove does; one not here yet is remembered.
+  await history.erase(peer, kept);
+  await history.erase(peer, gone);
+  assert.deepEqual(history.messages(), []);
+  await history.add({ peer, text: 'erased first', mine: false, at: 2, tag: gone });
+  await history.add({ peer, text: 'erased first', mine: false, at: 2, tag: gone });
+  await history.putIn([{ peer, text: 'erased first', mine: false, at: 2, tag: gone }]);
+  assert.deepEqual(history.messages(), []);
+  // In another chat, or with another tag, it is kept; and after ERASED_EARLY_LASTS too.
+  await history.add({ peer: 'contact:bb', text: 'other chat', mine: false, at: 3, tag: gone });
+  assert.deepEqual(history.messages().map((m) => m.text), ['other chat']);
+  await history.erase(peer, late, Date.now() - ERASED_EARLY_LASTS - 1);
+  await history.add({ peer, text: 'long after', mine: false, at: 4, tag: late });
+  assert.deepEqual(history.messages().map((m) => m.text), ['other chat', 'long after']);
 });

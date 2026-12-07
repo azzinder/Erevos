@@ -352,6 +352,25 @@ export function missedTags(held: readonly { peer: string; tag: string; at: numbe
   return out;
 }
 
+/**
+ * How long the phone waits without a word from a linked device that says it is there now and then
+ * (`beat`, lib/devices.ts BEAT_EVERY) before it takes it as away (#124): then what happens in the
+ * chats is not sealed for it step by step, to be played back in order once it is back, deleted
+ * messages showing on the way, but kept to catch up on: what was erased meanwhile (Missed), then the
+ * history since it was last heard, as it is by then.
+ */
+export const AWAY = 3 * 60 * 60_000;
+
+/**
+ * Whether what goes to a device (`peer`) is kept for it to catch up on instead: a message of a chat,
+ * what was read or erased of one, or a change made to one only on the phone (not the groups', which
+ * go as they do), to a device that says it is there now and then and has not for AWAY.
+ */
+export function isAway(peer: { heard?: number; beats?: true }, envelope: Envelope, now = Date.now()): boolean {
+  if (!peer.beats || !peer.heard || now - peer.heard <= AWAY) return false;
+  return envelope.k === 'in' || envelope.k === 'out' || (envelope.k === 'changed' && envelope.groups.length === 0 && envelope.whole.length === 0);
+}
+
 /** What a device behind missed, as kept or said, checked: undefined for nothing. */
 export function checkedMissed(value: unknown): Missed | undefined {
   if (!isObject(value)) return undefined;

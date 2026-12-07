@@ -522,6 +522,10 @@ export function withMark<M extends { mark?: Mark; until?: number; lasts?: number
 export const EARLY_LASTS = 10 * 60_000;
 const EARLY_MOST = 200;
 
+/** How long, ms, and for how many at most, a message erased before it was kept is not kept once it comes (History.erase, #124). */
+export const ERASED_EARLY_LASTS = 24 * 60 * 60_000;
+const ERASED_EARLY_MOST = 2000;
+
 /** One chat's history, kept as messages come and go. */
 export class History {
   private data: HistoryData = { chats: {} };
@@ -529,6 +533,10 @@ export class History {
   // it sends once it went, and their phone, which may have it from Nostr before the Nostr relay
   // said it took it, may say it came, or read it, before then. In memory, for a while.
   private readonly early = new Map<string, { mark: Mark; at: number }>();
+  // Messages erased before they were kept here, by chat and tag, with when (#124): what says a
+  // message is erased can come before the message, by another way (directly and through the phone,
+  // LoRa, Nostr), and the message is then never shown. In memory, for a while.
+  private readonly erasedEarly = new Map<string, number>();
   // Every message unpacked and in order, made again only after a change: the receiver and an open
   // chat look at them every few seconds. Shared by those who ask, who never change it.
   private all: Message[] | null = null;
@@ -729,6 +737,7 @@ export class History {
 
   /** Ours, kept: raised to the mark their phone gave it before (markedEarly). */
   async add({ peer, ...message }: Message): Promise<void> {
+    if (this.wasErased(peer, message.tag)) return;
     const early = message.mine ? this.markedEarly(peer, message.tag) : null;
     if (early) this.early.delete(`${peer} ${message.tag}`);
     const kept = letGoOnce(early ? withMark(message, early.mark, early.at) : message, Date.now());
@@ -936,6 +945,28 @@ export class History {
     return true;
   }
 
+  /**
+   * Deletes one message of a chat, by its tag, as erased (for everyone, or here): one not kept yet
+   * is not kept once it comes, for ERASED_EARLY_LASTS (#124).
+   */
+  erase(peer: string, tag: string, now = Date.now()): Promise<void> {
+    if (isTag(tag) && !this.has(peer, tag)) {
+      const key = `${peer} ${tag}`;
+      this.erasedEarly.delete(key);
+      this.erasedEarly.set(key, now);
+      for (const [k, at] of this.erasedEarly) if (this.erasedEarly.size > ERASED_EARLY_MOST || now - at >= ERASED_EARLY_LASTS) this.erasedEarly.delete(k);
+      return Promise.resolve();
+    }
+    return this.remove(peer, tag);
+  }
+
+  // Whether a message (by chat and tag) was erased before it came (erase): then it is not kept, nor
+  // a copy of it that comes again.
+  private wasErased(peer: string, tag: string | undefined, now = Date.now()): boolean {
+    const at = tag ? this.erasedEarly.get(`${peer} ${tag}`) : undefined;
+    return at !== undefined && now - at < ERASED_EARLY_LASTS;
+  }
+
   /** Deletes one message of a chat, by its tag. */
   remove(peer: string, tag: string): Promise<void> {
     const list = (this.data.chats[peer] ?? []).filter((m) => m[3] !== tag);
@@ -1005,7 +1036,7 @@ export class History {
   /** Puts in messages taken out of another history, after any already here for their chats. */
   putIn(messages: Message[]): Promise<void> {
     const chats = { ...this.data.chats };
-    for (const { peer, ...message } of messages) chats[peer] = [...(chats[peer] ?? []), pack(message)];
+    for (const { peer, ...message } of messages) if (!this.wasErased(peer, message.tag)) chats[peer] = [...(chats[peer] ?? []), pack(message)];
     for (const list of Object.values(chats)) list.sort((a, b) => a[0] - b[0]);
     return this.save({ chats });
   }

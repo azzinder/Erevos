@@ -101,6 +101,8 @@ export type Peer = {
   relink?: string;
   /** On the primary, while it is behind: what of the chats was erased that it was not told of (lib/siblings.ts Missed), told once its outbox drains. */
   missed?: Missed;
+  /** On the primary: the device says it is there now and then (`beat`): one not heard for AWAY is caught up on once back, not sent each step meanwhile. */
+  beats?: true;
 };
 
 /**
@@ -301,6 +303,7 @@ function checkedPeer(value: unknown, unmarked = false): Peer | null {
     ...(isTime(v.notesTold) && v.notesTold > 0 ? { notesTold: v.notesTold } : {}),
     ...(isRelayKey(v.relink) ? { relink: v.relink } : {}),
     ...(checkedMissed(v.missed) ? { missed: checkedMissed(v.missed)! } : {}),
+    ...(v.beats === true ? { beats: true as const } : {}),
   };
 }
 
