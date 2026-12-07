@@ -113,7 +113,7 @@ Moving from one to another is done in **Settings → General → Updates**, and 
 
 The three apps share one core. Lite has only the chats and calls; Erevos adds the Phone, SMS, the Collection and its camera; Erevos+ adds the other networks. Open a group to see it line by line.
 
-Of 150 features: Erevos Lite 104, Erevos 134, Erevos+ 148.
+Of 151 features: Erevos Lite 105, Erevos 135, Erevos+ 149.
 
 <details><summary><b>Getting started and contacts</b></summary>
 
@@ -213,6 +213,7 @@ Of 150 features: Erevos Lite 104, Erevos 134, Erevos+ 148.
 | Your own server, and up to three home servers | ✓ | ✓ | ✓ |
 | «Delete me from everywhere» | ✓ | ✓ | ✓ |
 | Give Erevos to a nearby phone with no internet | ✓ | ✓ | ✓ |
+| Notifications while Erevos is closed, through a UnifiedPush app <sub>Android, e.g. ntfy; off unless you turn it on</sub> | ✓ | ✓ | ✓ |
 
 </details>
 
