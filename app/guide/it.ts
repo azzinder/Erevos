@@ -1209,8 +1209,8 @@ In **SPEED**, mentre la chat di un contatto (o un gruppo in cui è) è aperta e 
 sé va direttamente tra i due telefoni, come una chiamata, e **sta scrivendo…** passa da lì, quindi il server non vede mai
 quando scrivi; ogni telefono vede l’indirizzo internet dell’altro, come in una chiamata. Finché non è aperto, e in
 ANONYMOUS e INVISIBLE, passa come prima crittografato end-to-end attraverso il server. **Dire quando scrivo**, sotto
-**Ultimo accesso** nei dettagli di una chat, lo spegne per tutte le chat e i gruppi dello spazio; le chat nascoste lo
-dicono come prima.
+**Ultimo accesso** nei dettagli di una chat, lo spegne per tutte le chat e i gruppi dello spazio. Le chat nascoste, e i loro gruppi, lo dicono come
+queste, direttamente anche in **SPEED**, qualunque cosa dica l’interruttore.
 
 **Perché:** essere online viene detto solo tra te e un contatto la cui chat è aperta, dentro la crittografia, quindi
 il server non vede più di un messaggio ogni tanto tra due persone che parlano. L’ora del tuo ultimo accesso viaggia
@@ -2348,7 +2348,8 @@ Nessuno di essi vede ciò che scrivi o dici: resta crittografato end-to-end.
 
 **Cosa non cambia nessuna delle tre:**
 
-- Le chat nascoste, e le chat impostate su **Tramite Tor**, non si collegano mai direttamente e continuano a chiedere.
+- Le chat impostate su **Tramite Tor** non si collegano mai direttamente e continuano a chiedere. Le chat nascoste
+  chiamano e dicono **sta scrivendo…** direttamente anche loro, come queste; gli altri avvisi continuano a chiedere.
 - Erevos continua a chiedere prima di aprire un link web o di mostrare l’anteprima di un link, e prima di portare i
   messaggi di un telefono accanto a questo da un server che questo telefono non usa.
 - Tor spento nella sua schermata lascia lo spazio in **ANONYMOUS**: niente si collega direttamente finché non scegli di

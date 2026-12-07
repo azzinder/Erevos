@@ -25,8 +25,9 @@ import { LPHL_HELPER, LPHL_RELAY, PUBLIC_HELPERS, START_RELAY } from './servers'
 // first: while anything of the space goes through Tor (its Tor way, or Nostr's own Tor switch) it
 // counts as off, and it is kept off from then on (directOf), so that turning Tor off later connects
 // nothing directly until the owner chooses SPEED again.
-// It is the space's own chats' alone: hidden chats keep their warnings (IpWarning.keep) and never
-// call so, and a chat set to go only through Tor is called only through a call relay, with its
+// Hidden chats call so too, and say «typing…» straight (lib/space-typing.ts), as the space's chats
+// do (his word 2026-12-07: hidden chats are hidden from whoever holds the phone, not from their
+// contacts); they keep their other warnings (IpWarning.keep). A chat set to go only through Tor is called only through a call relay, with its
 // warning (IpWarning.tor). Two things are asked whatever it says: a web link opened, and the
 // messages of a phone beside this one brought from a relay this phone does not use.
 
@@ -79,12 +80,13 @@ export function onDirect(listener: () => void): () => void {
 const QUIET: readonly string[] = ['erevos|send', 'erevos|call', 'erevos|file', 'erevos|relay', 'erevos|station', 'erevos|channel', 'nostr|pair'];
 
 /**
- * Whether `warning` is not said, as direct connections are on and cover it: never one kept with
- * hidden chats (`keep`), nor one of a chat set to go only through Tor (`tor`). Nothing is kept as
- * said then, so with the switch off again each is said as before.
+ * Whether `warning` is not said, as direct connections are on and cover it: of hidden chats
+ * (`keep`), only a call's, which goes straight as the space's do; never one of a chat set to go only
+ * through Tor (`tor`). Nothing is kept as said then, so with the switch off again each is said as before.
  */
 export function directSaysNothing(warning: Pick<IpWarning, 'network' | 'act' | 'keep' | 'tor'>): boolean {
-  return directNow() && !warning.keep && !warning.tor && QUIET.includes(`${warning.network.trim().toLowerCase()}|${warning.act}`);
+  const kind = `${warning.network.trim().toLowerCase()}|${warning.act}`;
+  return directNow() && (!warning.keep || kind === 'erevos|call') && !warning.tor && QUIET.includes(kind);
 }
 
 /** The port a call relay listens on (deploy/relay/turnserver.conf): it answers what a phone's internet address is there too. LPHL's listens on another (LPHL_HELPER). */

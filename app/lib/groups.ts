@@ -1070,22 +1070,25 @@ export class Groups {
   }
 
   /**
-   * Says to a group's members that this phone writes there now (#123): quiet, never kept to send
-   * again, not to those in `skip` (told straight, lib/typing-links.ts). Not in public groups, nor in
-   * one of more than GROUP_LIVE_MOST others, nor from a linked device that does not hold the groups.
-   * Says nothing, with no error, where it may not.
+   * Says to members of a group that this phone writes there now (#123): only to those in `to` (the
+   * members shown online, lib/space-typing.ts), so a member away does not find their queue full of
+   * it; quiet, never kept to send again. Not in public groups, nor in one of more than
+   * GROUP_LIVE_MOST others, nor from a linked device that does not hold the groups. Says nothing,
+   * with no error, where it may not, or to no one. A member left out misses a generation of the
+   * group's keys, which MLS allows for far beyond what typing skips (its forward distance, 1024).
    */
-  async typing(id: string, transport: GroupTransport, skip: ReadonlySet<string> = new Set()): Promise<void> {
+  async typing(id: string, transport: GroupTransport, to: ReadonlySet<string>): Promise<void> {
+    if (to.size === 0) return;
     const packets = await this.run(async () => {
       if (this.through() || this.find(id)?.status !== 'in' || this.isPublic(id)) return [];
       const members = (await this.membersIn(id)).filter((m) => !m.me && m.about);
       if (members.length > GROUP_LIVE_MOST) return [];
-      const to = members.filter((m) => !skip.has(m.about!.id));
-      if (to.length === 0) return [];
+      const told = members.filter((m) => to.has(m.about!.id));
+      if (told.length === 0) return [];
       const sealed = await core.group.seal(this.kept(), fromHex(id), encodeSaid({ t: 'typing' }));
       await this.save({ ...this.data, state: toBase64(sealed.state) });
       const out: { to: About; packet: Uint8Array }[] = [];
-      for (const m of to) out.push({ to: m.about!, packet: await this.sealFor(m.about!, sealed.message) });
+      for (const m of told) out.push({ to: m.about!, packet: await this.sealFor(m.about!, sealed.message) });
       return out;
     });
     await Promise.all(packets.map((p) => transport.post(p.to, p.packet, 'quiet').catch(() => undefined)));

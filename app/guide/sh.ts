@@ -1163,7 +1163,7 @@ U **SPEED**-u, dok je otvoren razgovor s kontaktom (ili grupa u kojoj je) i on j
 ide direktno između dva telefona, kao poziv, i **piše…** ide preko nje, tako da server nikad ne vidi kada pišete; svaki
 telefon vidi internet adresu drugog, kao u pozivu. Dok se ne otvori, i u ANONYMOUS i INVISIBLE, ide kao ranije šifrovano
 s kraja na kraj preko servera. **Reci kad pišem**, ispod **Posljednji put viđen** u detaljima razgovora, to isključuje za sve
-razgovore i grupe prostora; skriveni razgovori to javljaju kao ranije.
+razgovore i grupe prostora. Skriveni razgovori, i njihove grupe, javljaju to kao ovi, direktno i u **SPEED**-u, bez obzira na prekidač.
 
 **Zašto:** prisutnost na mreži javlja se samo između vas i kontakta čiji je razgovor otvoren, unutar šifriranja, pa
 server ne vidi ništa više od poruke s vremena na vrijeme između dvoje ljudi koji razgovaraju. Vrijeme kad ste
@@ -2232,7 +2232,8 @@ Nijedan od njih ne vidi šta pišete ili govorite: to ostaje šifrirano s kraja 
 
 **Šta ne mijenja nijedan od njih:**
 
-- Skriveni razgovori, i razgovori postavljeni na **Preko Tora**, nikad se ne spajaju direktno, a i dalje pitaju.
+- Razgovori postavljeni na **Preko Tora** nikad se ne spajaju direktno, a i dalje pitaju. Skriveni razgovori takođe
+  zovu i javljaju **piše…** direktno, kao ovi; njihova ostala upozorenja i dalje pitaju.
 - Erevos i dalje pita prije nego otvori web link ili pokaže pregled linka, i prije nego donese poruke telefona pored
   ovog sa servera koji ovaj telefon ne koristi.
 - Tor isključen na svom ekranu ostavlja prostor na **ANONYMOUS**: ništa se ne spaja direktno dok ponovo ne izaberete

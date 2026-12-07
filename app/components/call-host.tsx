@@ -213,7 +213,7 @@ export function CallHost() {
         if (call.state === 'incoming' && call.throughRelay && ours && call.peer.startsWith(CONTACT_PREFIX)) {
           const keep = shown?.place === spaceCalls ? undefined : (shown?.place.ipKeep?.() ?? 'memory');
           const identity = call.peer.slice(CONTACT_PREFIX.length);
-          // Not said while Direct connections cover it (lib/direct.ts): never for hidden chats, nor for a chat set to go only through Tor.
+          // Not said while Direct connections cover it (lib/direct.ts), hidden chats too: never for a chat set to go only through Tor.
           void (shown?.place.torChat?.(identity) ?? Promise.resolve(false))
             .catch(() => false)
             .then(async (tor) => {

@@ -15,11 +15,14 @@ export { checkedLinkSignal, type LinkSignal } from './link-signal';
 // anyone writes. Its two descriptions go as signals end to end encrypted (Carried.tl), through the
 // server or nearby, as a call's do, so the channel's own encryption (DTLS) is tied to the contact:
 // what comes over it is theirs. Each phone sees the other's internet address, as in a call in SPEED;
-// a phone not in SPEED, or for whom the chat goes through Tor, or a hidden chat, never makes one and
-// answers an offer with no (`x`), so its address is never in an answer. With no link, or one not
+// a phone not in SPEED, or for whom the chat goes through Tor, or a contact hidden from the list or
+// a message request, never makes one and answers an offer with no (`x`), so its address is never in an answer. With no link, or one not
 // open yet, «typing» goes through the server as before (app/chat.tsx typed, lib/groups.ts typing).
 // A link unused for LINK_IDLE closes; one that does not open within LINK_WAIT, or is refused, is not
-// tried again with that contact for TRY_AGAIN.
+// tried again with that contact for TRY_AGAIN. An offer is answered only while this phone shows
+// online to that contact and Erevos shows (LinkPlace.mayAnswer), as «typing» is said, and at most
+// once each ANSWER_EVERY: else it is let go, unanswered, so a contact cannot learn by offers alone
+// when this phone is open, nor its address, more than a message read would tell them.
 
 /** What goes over a link: typing to us, in group `g` or in our chat. */
 export type LinkSaid = { t: 1; g?: string };
@@ -27,6 +30,8 @@ export type LinkSaid = { t: 1; g?: string };
 export const LINK_IDLE = 3 * 60_000;
 export const LINK_WAIT = 20_000;
 export const TRY_AGAIN = 10 * 60_000;
+/** The least time between two answers to one contact. */
+export const ANSWER_EVERY = 2 * 60_000;
 /** The most links at once: one per contact. */
 export const LINKS_MOST = 12;
 const LABEL = 'erevos-typing';
@@ -51,8 +56,10 @@ export function checkedLinkSaid(text: unknown): LinkSaid | null {
 /** Where links are made: for the open space's chats (lib/space-links.ts). */
 export type LinkPlace = {
   rtc: Rtc | null;
-  /** Whether a link with `peer` may be made or answered now: SPEED, a chat of the space, not through Tor, not hidden. */
+  /** Whether a link with `peer` may be made or answered now: SPEED, a contact of these chats, not through Tor, not hidden from the list, not a request. */
   allowed(peer: string): boolean;
+  /** Whether an offer from `peer` is answered now: this phone shows online to them, and Erevos shows. Unsaid, always. */
+  mayAnswer?(peer: string): boolean;
   /** The helper servers asked for this phone's internet address (lib/direct.ts callHelpers). */
   helpers(peer: string): Promise<string[]>;
   /** Sends a signal to `peer`, end to end encrypted. */
@@ -67,6 +74,7 @@ type Link = { id: string; ours: boolean; connection: Connection; channel: DataCh
 export class TypingLinks {
   private readonly links = new Map<string, Link>();
   private readonly resting = new Map<string, number>();
+  private readonly answered = new Map<string, number>();
   private readonly place: LinkPlace;
   private readonly now: () => number;
 
@@ -132,6 +140,9 @@ export class TypingLinks {
       if (held.ours && !held.open && held.id < signal.i) return;
       this.drop(peer, false);
     }
+    // Not shown online to them now, or answered them a moment ago: let go, with no word.
+    if (this.place.mayAnswer?.(peer) === false || this.now() - (this.answered.get(peer) ?? -Infinity) < ANSWER_EVERY) return;
+    this.answered.set(peer, this.now());
     if (!this.place.rtc || !this.place.allowed(peer) || this.links.size >= LINKS_MOST) {
       await this.place.send(peer, { i: signal.i, k: 'x' }).catch(() => undefined);
       return;
@@ -158,6 +169,7 @@ export class TypingLinks {
   closeAll(): void {
     for (const peer of [...this.links.keys()]) this.drop(peer, false);
     this.resting.clear();
+    this.answered.clear();
   }
 
   private async offer(peer: string): Promise<void> {

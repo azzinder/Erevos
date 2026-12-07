@@ -1211,8 +1211,8 @@ En **SPEED**, mientras está abierto el chat de un contacto (o un grupo en el qu
 enlace propio va directamente entre los dos teléfonos, como una llamada, y **escribiendo…** va por él, así que el servidor
 nunca ve cuándo escribes; cada teléfono ve la dirección de internet del otro, como en una llamada. Hasta que se abre, y en
 ANONYMOUS e INVISIBLE, va como antes cifrado de extremo a extremo a través del servidor. **Avisar cuando escribo**, bajo
-**Última vez** en los detalles de un chat, lo apaga para todos los chats y grupos del espacio; los chats ocultos lo dicen
-como antes.
+**Última vez** en los detalles de un chat, lo apaga para todos los chats y grupos del espacio. Los chats ocultos, y sus grupos, lo dicen como estos,
+directamente también en **SPEED**, diga lo que diga el interruptor.
 
 **Por qué:** estar en línea solo se dice entre tú y un contacto cuyo chat está abierto, dentro del cifrado, así que el
 servidor no ve más que un mensaje de vez en cuando entre dos personas que hablan. La hora en que estuviste por última vez
@@ -2332,7 +2332,8 @@ Ninguno de ellos ve lo que escribes o dices: eso sigue cifrado de extremo a extr
 
 **Lo que no cambia ninguna de ellas:**
 
-- Los chats ocultos, y los chats puestos en **Por Tor**, nunca se conectan directamente y siguen preguntando.
+- Los chats puestos en **Por Tor** nunca se conectan directamente y siguen preguntando. Los chats ocultos llaman y dicen
+  **escribiendo…** directamente también, como estos; sus otros avisos siguen preguntando.
 - Erevos sigue preguntando antes de abrir un enlace web o de mostrar la vista previa de un enlace, y antes de traer los
   mensajes de un teléfono a su lado desde un servidor que este teléfono no usa.
 - Tor desactivado en su propia pantalla deja el espacio en **ANONYMOUS**: nada se conecta directamente hasta que eliges

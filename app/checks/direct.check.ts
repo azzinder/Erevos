@@ -120,9 +120,12 @@ test('on, it says nothing of what it covers; a web link, a bridge, hidden chats 
   setDirect(true);
   for (const [network, act] of covered) assert.equal(directSaysNothing({ network, act }), true, `${network} ${act}`);
   for (const [network, act] of always) assert.equal(directSaysNothing({ network, act }), false, `${network} ${act}`);
-  // Hidden chats keep their warnings, wherever they are kept; so does a chat set to go only through Tor.
+  // Hidden chats keep their warnings, wherever they are kept, but a call's: they call straight too.
+  // A chat set to go only through Tor keeps its own.
   assert.equal(directSaysNothing({ network: 'Erevos', act: 'send', keep: 'memory' }), false);
-  assert.equal(directSaysNothing({ network: 'Erevos', act: 'call', keep: { space: 0, pocket: 1, key: new Uint8Array(32) } }), false);
+  assert.equal(directSaysNothing({ network: 'Erevos', act: 'file', keep: { space: 0, pocket: 1, key: new Uint8Array(32) } }), false);
+  assert.equal(directSaysNothing({ network: 'Erevos', act: 'call', keep: { space: 0, pocket: 1, key: new Uint8Array(32) } }), true);
+  assert.equal(directSaysNothing({ network: 'Erevos', act: 'call', keep: 'memory' }), true);
   assert.equal(directSaysNothing({ network: 'Erevos', act: 'call', tor: true }), false);
   // While Tor is on in the space, it covers nothing.
   setThroughTor('messages');

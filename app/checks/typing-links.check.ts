@@ -252,3 +252,31 @@ test('only what is ours is taken from a link, and from a signal', () => {
   assert.deepEqual(toCarry({ tl: { i, k: 'x' } }, true), {});
   assert.deepEqual(toCarry({ tl: { i, k: 'x' } }, false), { tl: { i, k: 'x' } });
 });
+
+test('an offer is answered only while this phone shows online to them, and not again at once', async () => {
+  const { A, B } = pair();
+  let shows = false;
+  // As the place says it: B answers only while A shows online to it, and Erevos shows.
+  (B.links as unknown as { place: { mayAnswer?: (peer: string) => boolean } }).place.mayAnswer = () => shows;
+  A.links.want('B');
+  await turn();
+  // Let go, with no word: no answer, and no "no" either.
+  assert.deepEqual(B.sent, []);
+  assert.equal(B.made.length, 0);
+  A.links.closeAll();
+  shows = true;
+  A.links.want('B');
+  await turn();
+  assert.deepEqual(
+    (B.sent as LinkSignal[]).map((s) => s.k),
+    ['a'],
+  );
+  // The link goes, and is asked for again at once: not answered within ANSWER_EVERY.
+  A.links.closeAll();
+  B.links.close('A');
+  A.links.want('B');
+  await turn();
+  assert.equal(B.sent.length, 1);
+  A.links.closeAll();
+  B.links.closeAll();
+});

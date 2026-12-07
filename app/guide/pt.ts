@@ -1207,7 +1207,7 @@ pequena conexão própria vai direto entre os dois celulares, como numa chamada,
 servidor nunca vê quando você escreve; cada celular vê o endereço de internet do outro, como numa chamada. Até ela abrir,
 e no ANONYMOUS e no INVISIBLE, vai como antes criptografado de ponta a ponta pelo servidor. **Avisar quando estou
 escrevendo**, em **Visto por último** nos detalhes de uma conversa, desliga isso para todas as conversas e grupos do
-espaço; as conversas ocultas avisam como antes.
+espaço. As conversas ocultas, e os grupos delas, avisam como estas, direto também no **SPEED**, seja qual for o interruptor.
 
 **Por quê:** estar online só é dito entre você e um contato cuja conversa está aberta, dentro da criptografia, então o
 servidor não vê mais do que uma mensagem de vez em quando entre duas pessoas conversando. A hora em que você foi visto
@@ -2317,7 +2317,8 @@ Nenhum deles vê o que você escreve ou diz: isso continua criptografado de pont
 
 **O que nenhuma delas muda:**
 
-- As conversas ocultas, e as conversas definidas como **Pelo Tor**, nunca se conectam direto e continuam perguntando.
+- As conversas definidas como **Pelo Tor** nunca se conectam direto e continuam perguntando. As conversas ocultas
+  ligam e avisam **digitando…** direto também, como estas; os outros avisos delas continuam perguntando.
 - O Erevos continua perguntando antes de abrir um link da web ou de mostrar a prévia de um link, e antes de trazer, de
   um servidor que este celular não usa, as mensagens de um celular ao lado deste.
 - O Tor desligado na sua própria tela deixa o espaço em **ANONYMOUS**: nada se conecta direto até você escolher

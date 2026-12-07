@@ -30,7 +30,7 @@ import { callsOff, callsOffNote } from '../lib/modes';
 import { callLineMessage, callSignal, endCallsOf, keptLineMessage, onCallChange, startCall as beginCall, type CallPlace } from '../lib/calls';
 import { inviteLine, isInviteCame, shownLine } from '../lib/call-lines';
 import { onSpaceCallLine, spaceCalls } from '../lib/space-calls';
-import { linkSignal, linksFor, onLinkTyping, sayTypingNow, setSayTyping, spaceLinks } from '../lib/space-typing';
+import { hiddenLinks, hiddenLinksFor, linkSignal, linksFor, linksShownBy, onLinkTyping, sayTypingNow, setSayTyping, spaceLinks } from '../lib/space-typing';
 import { rtc } from '../lib/webrtc';
 import { canChangeVoice, clearLeftovers, playVoice, useVoiceRecorder } from '../lib/audio';
 import { healLine } from '../lib/chat-heal';
@@ -128,7 +128,7 @@ import { hostOf } from '../lib/relay-host';
 import { circuitOf } from '../lib/tor-chats';
 import { canGroup, canMatrix, canNostrChat, canRelaySeal, canSealOpen, canTor, canXmpp, hasCore } from '../lib/core';
 import { accountLink, changedHere, linkedRole, onLinked, placeLinksNow } from '../lib/devices';
-import { directNow } from '../lib/direct';
+import { callHelpers, directNow } from '../lib/direct';
 import type { ChatChange } from '../lib/link-wire';
 import { BlockedContactError, E2E, ONLINE, toBase64Url, type ContactInfo, type Where, type Erase, type Extra } from '../lib/e2e';
 import { sendCopies } from '../lib/fanout';
@@ -553,7 +553,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // Whether the Collection is on, for its way in at the top of hidden chats (lib/modules.ts).
   const modules = useModules();
   // Direct connections (lib/direct.ts), read again as the switch or a Tor setting changes: never of hidden chats.
-  const directConnections = useDirectNow() && !hiddenKey;
+  // Direct connections (lib/direct.ts): hidden chats call and say «typing…» straight too.
+  const directConnections = useDirectNow();
   const watchedNow = useRef(false);
   watchedNow.current = watched || receiving;
   // The links of these chats' own devices (lib/devices.ts): the space's, or these hidden chats' own,
@@ -930,7 +931,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const stopPlaying = useRef<(() => void) | null>(null);
   // Where this chat's calls belong (lib/calls.ts): the space's, or these hidden chats', which
   // seal with this chat's own keys and keep their lines here. Its functions use this render's state.
-  const latest = useRef({ send: async (_identity: string, _extra: Extra) => undefined as unknown, line: (_message: Kept) => undefined as void, name: (peer: string) => peer, relay: () => Promise.resolve(null as CallRelay | null), me: (): string => '', ipKeep: (): IpKeep | undefined => undefined });
+  const latest = useRef({ send: async (_identity: string, _extra: Extra) => undefined as unknown, line: (_message: Kept) => undefined as void, name: (peer: string) => peer, relay: () => Promise.resolve(null as CallRelay | null), me: (): string => '', ipKeep: (): IpKeep | undefined => undefined, chats: (): E2E | null => null });
   const hiddenCalls = useRef<CallPlace>({
     send: async (identity, signal) => {
       await latest.current.send(identity, { call: signal });
@@ -940,6 +941,14 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     name: (peer) => latest.current.name(peer),
     me: async () => latest.current.me(),
     ipKeep: () => latest.current.ipKeep(),
+    // In SPEED, straight between the two phones as the space's calls are (lib/space-calls.ts direct),
+    // but for a chat set to go only through Tor.
+    direct: async (identity) => {
+      const chats = latest.current.chats();
+      if (!chats || !directNow() || chats.torChat(identity)) return null;
+      return callHelpers(await loadCurrentSpaceData());
+    },
+    torChat: async (identity) => latest.current.chats()?.torChat(identity) ?? false,
   });
   hiddenCalls.current.nameless = callOnly;
   const callPlace = hiddenKey ? hiddenCalls.current : spaceCalls;
@@ -2778,9 +2787,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     if (received.more.piece && !twice) void keepPieceFrom(e2e, received.identity, received.more.piece, received.request).catch(() => null);
     // They type to us now, or wrote: then they no longer do.
     if (received.more.typing) setTyping((now) => ({ ...now, [peer]: Date.now() + TYPING_SHOWS }));
-    // A step of a link for «typing» straight between the two phones (lib/typing-links.ts): the space's chats only.
-    if (received.more.tl && !hiddenKey && !twice && !received.request) linkSignal(rtc, received.identity, received.more.tl);
     else if (received.text || received.voice || received.file) setTyping(({ [peer]: _done, ...others }) => others);
+    // A step of a link for «typing» straight between the two phones (lib/typing-links.ts): these chats' own links.
+    if (received.more.tl && !twice && !received.request) linkSignal(rtc, received.identity, received.more.tl, !!hiddenKey);
     // Where they are, as they share it live (lib/live-place.ts); in hidden chats, their own. Anything
     // from them says they read their queue, so places go to them each minute again.
     (hiddenKey ? hiddenLive : live).answered(received.identity);
@@ -3423,7 +3432,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     if (Date.now() - said < TYPING_EVERY) return;
     typingSaid.current.set(selected, Date.now());
     // Straight to their phone over an open link, in SPEED; else through the server, as before.
-    if (!hiddenKey && spaceLinks(rtc).say(selected.slice(CONTACT_PREFIX.length), { t: 1 })) return;
+    if ((hiddenKey ? hiddenLinks() : spaceLinks(rtc))?.say(selected.slice(CONTACT_PREFIX.length), { t: 1 })) return;
     sendToContact(relayTarget(), selected.slice(CONTACT_PREFIX.length), '', { more: { typing: true } }).catch(() => {
       // Said again with what is typed next.
     });
@@ -3790,6 +3799,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   }
 
   latest.current = {
+    chats: () => e2e,
     me: () => e2e?.endpoint()?.id ?? '',
     ipKeep: () => ipKeep().keep,
     send: async (identity, extra) => {
@@ -3852,17 +3862,17 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     // goes straight between the two: to the contact's link when heard on one, else to every link.
     const near = nearby.isNear(identity) || nearby.count() > 0;
     const relayed = !!ownQueue && !!relayUrl.trim();
-    // With Direct connections on (lib/direct.ts), in the space's own chats: the helper servers of a
-    // call straight between the two phones, and with no relay between the two the call is set up
-    // through Nostr, as their texts go (lib/space-calls.ts). Null with it off, in hidden chats, and
-    // for a chat set to go only through Tor: then all is as before it.
-    const helpers = hiddenKey || !e2e ? null : ((await spaceCalls.direct?.(identity).catch(() => null)) ?? null);
-    const throughNostr = !!helpers && !!e2e && !(relayed && !!e2e.queueOf(identity)?.sender) && e2e.readsOnNostr(identity) && nostrReady();
+    // With Direct connections on (lib/direct.ts), in the space's chats and in hidden chats: the
+    // helper servers of a call straight between the two phones; in the space's, with no relay
+    // between the two, the call is set up through Nostr, as their texts go (lib/space-calls.ts).
+    // Null with it off, and for a chat set to go only through Tor: then all is as before it.
+    const helpers = !e2e ? null : ((await callPlace.direct?.(identity).catch(() => null)) ?? null);
+    const throughNostr = !hiddenKey && !!helpers && !!e2e && !(relayed && !!e2e.queueOf(identity)?.sender) && e2e.readsOnNostr(identity) && nostrReady();
     if (!e2e || (!relayed && !near && !throughNostr)) {
       setNote(
         !e2e
           ? notOpen()
-          : helpers
+          : helpers && !hiddenKey
             ? t('With no server between you two, a call is set up through Nostr, and Nostr is off here or on their phone. Turn it on under Settings, Server and networks, Nostr, or get on the same Wi-Fi.')
             : t('Calls are set up through the server, or with a contact on the same Wi-Fi. Type the server address in Server first.'),
       );
@@ -6671,7 +6681,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     nearby: HAS_LINKS,
     lent: isLentToken(relayToken),
     via: !!viaUrl.trim(),
-    direct: directConnections,
+    direct: directConnections && !hiddenKey,
   });
   // Adding someone by what they gave: their contact link or an invite, pasted, or read from a
   // photo of its QR code.
@@ -6866,25 +6876,25 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       live = false;
     };
   }, [details, canSmsWay]);
-  // «Typing…» straight between the two phones (#123, lib/space-typing.ts): the space's chats are
-  // the links', and a link is wanted while a contact's chat is open and they show online, in SPEED.
+  // «Typing…» straight between the two phones (#123, lib/space-typing.ts): the space's chats, and
+  // the hidden chats open, each have their links, and a link is wanted while a contact's chat is
+  // open and they show online, in SPEED. Those of hidden chats send their signals as their messages go.
   useEffect(() => {
-    if (hiddenKey) return;
-    linksFor(e2e);
+    if (hiddenKey) hiddenLinksFor(rtc, e2e, async (peer, signal) => void (await latest.current.send(peer, { more: { tl: signal } })));
+    else linksFor(e2e);
   }, [e2e]);
-  useEffect(() => {
-    if (hiddenKey) return;
-    return () => linksFor(null);
-  }, []);
-  useEffect(() => {
-    if (hiddenKey) return;
-    return onLinkTyping((identity, said) => {
-      if (!said.g) setTyping((now) => ({ ...now, [`${CONTACT_PREFIX}${identity}`]: Date.now() + TYPING_SHOWS }));
-    });
-  }, []);
+  useEffect(() => () => (hiddenKey ? hiddenLinksFor(rtc, null) : linksFor(null)), []);
+  useEffect(() => linksShownBy(appShown), []);
+  useEffect(
+    () =>
+      onLinkTyping((identity, said) => {
+        if (!said.g) setTyping((now) => ({ ...now, [`${CONTACT_PREFIX}${identity}`]: Date.now() + TYPING_SHOWS }));
+      }, !!hiddenKey),
+    [],
+  );
   useEffect(() => {
     if (!directConnections || !selectedIdentity || !selectedOnline || !selectedAccepted || !appActive || !shown) return;
-    spaceLinks(rtc).want(selectedIdentity);
+    (hiddenKey ? hiddenLinks() : spaceLinks(rtc))?.want(selectedIdentity);
   }, [directConnections, selectedIdentity, selectedOnline, selectedAccepted, appActive, shown, now]);
   const selectedSmsWay = !!smsWay && !!selectedIdentity && (smsWay.all || smsWay.some.includes(selectedIdentity));
   // A chat opened with its PIN keeps out of screenshots and the recent apps preview, as hidden chats do.
@@ -8378,7 +8388,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                         title={t('Start without a server')}
                         line={
                           linkNostr
-                            ? directConnections
+                            ? directConnections && !hiddenKey
                               ? t('Give someone who uses Erevos your QR code or link. Texts go through Nostr, and calls straight from phone to phone.')
                               : t('Give someone who uses Erevos your QR code or link. Texts go through Nostr.')
                             : t('Give someone who uses Erevos your QR code or link. You reach each other when near, over Wi-Fi or Bluetooth.')

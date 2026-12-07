@@ -1281,7 +1281,8 @@ petit lien à part va directement entre les deux téléphones, comme un appel, e
 voit donc jamais quand tu écris ; chaque téléphone voit l’adresse internet de l’autre, comme pendant un appel. Tant qu’il
 n’est pas ouvert, et en ANONYMOUS et INVISIBLE, cela passe comme avant chiffré de bout en bout par le serveur.
 **Dire quand j’écris**, sous **Vu pour la dernière fois** dans les détails d’une discussion, le coupe pour toutes les
-discussions et tous les groupes de l’espace ; les discussions cachées le disent comme avant.
+discussions et tous les groupes de l’espace. Les discussions masquées, et leurs groupes, le disent comme celles-ci,
+directement aussi en **SPEED**, quoi que dise l’interrupteur.
 
 **Pourquoi :** être en ligne n’est dit qu’entre toi et un contact dont la discussion est ouverte, à l’intérieur du
 chiffrement, si bien que le serveur ne voit pas plus qu’un message de temps en temps entre deux personnes qui se
@@ -2452,8 +2453,8 @@ Aucun d’eux ne voit ce que tu écris ou dis : cela reste chiffré de bout en b
 
 **Ce qu’aucun des trois ne change :**
 
-- Les discussions masquées, et les discussions réglées sur **Par Tor**, ne se connectent jamais directement et demandent
-  toujours.
+- Les discussions réglées sur **Par Tor** ne se connectent jamais directement et demandent toujours. Les discussions
+  masquées appellent et disent **écrit…** directement elles aussi, comme celles-ci ; leurs autres avertissements demandent toujours.
 - Erevos demande toujours avant d’ouvrir un lien web ou d’afficher l’aperçu d’un lien, et avant de faire venir les
   messages d’un téléphone à côté de celui-ci depuis un serveur que ce téléphone n’utilise pas.
 - Tor désactivé sur son propre écran laisse l’espace en **ANONYMOUS** : rien ne se connecte directement jusqu’à ce que

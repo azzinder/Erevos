@@ -1289,7 +1289,8 @@ eine kleine eigene Verbindung direkt zwischen den beiden Telefonen, wie bei eine
 sodass der Server nie sieht, wann du schreibst; jedes Telefon sieht die Internetadresse des anderen, wie bei einem Anruf.
 Bis sie offen ist, und in ANONYMOUS und INVISIBLE, geht es wie bisher Ende-zu-Ende-verschlüsselt über den Server.
 **Sagen, wenn ich schreibe**, unter **Zuletzt online** in den Details eines Chats, schaltet es für alle Chats und Gruppen
-des Bereichs aus; versteckte Chats sagen es wie bisher.
+des Bereichs aus. Versteckte Chats und ihre Gruppen sagen es wie diese, in **SPEED** auch direkt, was auch immer
+der Schalter sagt.
 
 **Warum:** Online-Sein wird nur zwischen dir und einem Kontakt gesagt, dessen Chat offen ist, innerhalb der
 Verschlüsselung, also sieht der Server nicht mehr als ab und zu eine Nachricht zwischen zwei Leuten, die reden. Die
@@ -2476,7 +2477,8 @@ Keiner von ihnen sieht, was du schreibst oder sagst: Das bleibt Ende-zu-Ende-ver
 
 **Was keiner von ihnen ändert:**
 
-- Versteckte Chats und Chats, die auf **Über Tor** gestellt sind, verbinden sich nie direkt und fragen weiterhin nach.
+- Chats, die auf **Über Tor** gestellt sind, verbinden sich nie direkt und fragen weiterhin nach. Versteckte Chats
+  rufen an und sagen **schreibt…** auch direkt, wie diese; ihre anderen Warnungen fragen weiterhin.
 - Erevos fragt weiterhin, bevor es einen Web-Link öffnet oder die Vorschau eines Links zeigt, und bevor es die
   Nachrichten eines Telefons neben diesem von einem Server holt, den dieses Telefon nicht nutzt.
 - Tor, auf seinem eigenen Bildschirm ausgeschaltet, lässt den Bereich auf **ANONYMOUS**: Nichts verbindet sich direkt,

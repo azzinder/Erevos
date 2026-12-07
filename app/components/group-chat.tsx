@@ -248,11 +248,10 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   }, []);
 
   // Who writes in the group now, until when (#123, lib/space-typing.ts): through the server, or
-  // straight in SPEED. Not in hidden places' groups, nor in public ones. A message of theirs ends it.
+  // straight in SPEED; in hidden places' groups too, never in public ones. A message of theirs ends it.
   const [writers, setWriters] = useState<Record<string, number>>({});
   const typingSaid = useRef(0);
   useEffect(() => {
-    if (hidden) return;
     return onGroupTyping((group, from) => {
       if (group !== id) return;
       // One that came straight says only who sent it: a member of the group, or nothing shows.
@@ -264,7 +263,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
         })
         .catch(() => undefined);
     });
-  }, [id, hidden, groupsAt]);
+  }, [id, groupsAt]);
   useEffect(() => {
     const until = Math.max(0, ...Object.values(writers));
     if (until <= Date.now()) return;
@@ -279,10 +278,10 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   }, [messages]);
   // Says that this phone writes here now, every few seconds at most, while Erevos shows (SpaceData.sayTyping).
   function typedHere(text: string) {
-    if (hidden || pub.isPublic || info?.status !== 'in' || !text.trim() || !appShown()) return;
+    if (pub.isPublic || info?.status !== 'in' || !text.trim() || !appShown()) return;
     if (Date.now() - typingSaid.current < GROUP_TYPING_EVERY) return;
     typingSaid.current = Date.now();
-    void (async () => sayGroupTyping(directOn ? rtc : null, await groupsAt.groups(), id, groupsAt.transport))().catch(() => undefined);
+    void (async () => sayGroupTyping(directOn ? rtc : null, await groupsAt.groups(), id, groupsAt.transport, hidden))().catch(() => undefined);
   }
 
   // Their chats' contacts, read again whenever the group changes: one added from it gets their name.

@@ -1124,7 +1124,8 @@ In **SPEED**, while a contact's chat (or a group they are in) is open and they s
 straight between the two phones, as a call does, and **typing…** goes over it, so the server never sees when you write;
 each phone sees the other's internet address, as in a call. Until it is open, and in ANONYMOUS and INVISIBLE, it goes
 end-to-end encrypted through the server as before. **Say when I am writing**, under **Last seen** in a chat's details,
-turns it off for all the space's chats and groups; hidden chats say it as before.
+turns it off for all the space's chats and groups. Hidden chats, and their groups, say it as these do, straight in
+**SPEED** too, whatever the switch says.
 
 **Why:** being online is said only between you and a contact whose chat is open, inside the encryption, so the server
 sees no more than a message now and then between two people talking. The time you were last seen rides inside the same
@@ -2169,7 +2170,8 @@ None of them sees what you write or say: that stays end-to-end encrypted.
 
 **What none of them changes:**
 
-- Hidden chats, and chats set to **Through Tor**, never connect directly and still ask.
+- Chats set to **Through Tor** never connect directly and still ask. Hidden chats call and say **typing…** straight
+  too, as these do; their other warnings are still asked.
 - Erevos still asks before it opens a web link or shows a link's preview, and before it brings the messages of a phone
   beside this one from a server this phone does not use.
 - Tor turned off on its own screen leaves the space on **ANONYMOUS**: nothing connects directly until you choose

@@ -15,6 +15,7 @@ import { onForgetPlaceChats, placeChats } from './place-chats';
 import type { PublicGroups } from './public-groups';
 import type { MoveGroups } from './queue-move';
 import { groupCalls, groupSettings, groupTransport, openGroups, type GroupsAt } from './space-groups';
+import { groupTypingHeard } from './space-typing';
 
 // A hidden place's groups (lib/groups.ts), as the space's are (lib/space-groups.ts): kept with the
 // place, encrypted with its key, and opened once while its chats are (lib/place-chats.ts), the same
@@ -91,6 +92,8 @@ export function placeGroupsAt(space: number, pocket: number, key: Uint8Array): P
         else if (signal.kind === 'start') void place.line(group, `${CALL_LINE}Missed ${signal.video ? 'group video call' : 'group call'}`).catch(() => undefined);
       });
       place.onMessage((group, named) => messageListeners.forEach((listener) => listener(space, pocket, group, named)));
+      // A member writes in a group of these hidden chats now: shown while it is open (components/group-chat.tsx).
+      place.onTyping((group, from) => groupTypingHeard(group, from));
       return place;
     })();
     made = opening;
