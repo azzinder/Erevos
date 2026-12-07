@@ -678,6 +678,8 @@ una radio LoRa](#lora)).
   está más lejos de lo que permite la salida **más lejos de lo permitido**, con un aviso. Quince minutos antes del
   final, cada uno recibe también un aviso. Junto a cada miembro, **te oyó hace … minutos** dice cuándo su teléfono dijo
   por última vez que oyó el tuyo.
+  Un teléfono que aún no ha encontrado dónde está dice igualmente cada pocos minutos que sigue ahí: aparece **se oye,
+  sin ubicación**, no perdido.
 - **Tiempo en el aire:** la salida dice cuánto del aire de esta hora ha usado tu radio. Pasada la mitad, los lugares
   van más espaciados; cerca del final, solo van lugares y SOS, y los textos esperan a que se libere el aire.
 - **Preguntar a su radio:** cuando el teléfono de un miembro se calla, **Preguntar a su radio dónde está** pregunta a su

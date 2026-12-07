@@ -364,4 +364,6 @@ export const whatsNew: Record<string, string> = {
     "**As saídas à mão**: **Nova saída** agora está no menu da tela inicial, ao lado de **Novo grupo**. Enquanto uma saída dura, ela fica fixada no topo das suas conversas, com até quando, ou em vermelho quando se ouve um SOS ou o seu está indo; toque nela para abri-la. Veja [Saídas](#outing).",
   "**Large maps keep faster**: a map fetched in one go is checked as it comes, so it is kept as soon as the last of it arrives; one fetched in parts says how far its check has come, and **Stop** stops it there too.":
     "**Mapas grandes guardados mais rápido**: um mapa baixado de uma vez é verificado enquanto chega, então fica guardado assim que chega a última parte; um baixado em partes diz quanto da verificação já foi feito, e **Parar** também a interrompe.",
+  "**Outings without a place yet**: a phone that has not found where it is yet still says every few minutes that it is there, so the others see **heard, with no place**, not lost. The notices name members by their contact name.":
+    "**Saídas ainda sem localização**: um celular que ainda não encontrou onde está diz mesmo assim, a cada poucos minutos, que está lá, e os outros veem **ouvido, sem localização**, não perdido. As notificações chamam os membros pelo nome do contato.",
 };

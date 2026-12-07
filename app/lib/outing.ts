@@ -78,6 +78,8 @@ export type OutingWays = {
   takeIn(bytes: Uint8Array, node: number): void;
   /** Whether the identity is a contact of the space. */
   isContact(identity: string): boolean;
+  /** A contact's name, by identity; '' when not a contact. For the notices, which have no screen to ask. */
+  nameOfContact?(identity: string): string;
   /** How much of the hour's air the radio used (0 to 1), and its battery. */
   air(): number;
   /** A number from 0 to 1, by chance (Math.random unless given, as checks do). */
@@ -126,6 +128,8 @@ export const READY_ASK = '[ready?]';
 export const READY_SAID = '[ready]';
 /** A cry for help from a phone that has not found where it is: the others take its last place, if any. */
 export const SOS_NOWHERE = '[sos]';
+/** "I am here" from a phone that has not found where it is: heard, with no place (#126). */
+export const HERE_NOWHERE = '[here]';
 /** A member's own radio, said by the member, sealed: its node, so the others ask that radio, not one that carried for them. */
 const RADIO = /^\[radio:([0-9a-f]{8})\]$/;
 /** How often a member says its radio again, besides when it changes. */
@@ -242,6 +246,8 @@ export class Outings {
   // When each member was last heard through the internet, and when their place was last carried onto LoRa.
   private readonly overNet = new Map<string, number>();
   private readonly carried = new Map<string, number>();
+  // When each member last said "I am here" with no place, by outing and number (#126).
+  private readonly alive = new Map<string, number>();
   // This phone's own cries for help: the outing, and when it last went.
   private mySos = new Map<string, { since: number; last: number; times: number; seen: boolean }>();
   private readonly listeners = new Set<() => void>();
@@ -500,7 +506,7 @@ export class Outings {
     return outing.roster.find((m) => m.m === number) ?? null;
   }
 
-  nameOf(outing: Outing, number: number, nameOfContact: (identity: string) => string = () => ''): string {
+  nameOf(outing: Outing, number: number, nameOfContact: (identity: string) => string = (i) => this.ways?.nameOfContact?.(i) ?? ''): string {
     const member = this.memberOf(outing, number);
     if (!member) return `#${number.toString(16).slice(0, 4)}`;
     return (member.i && nameOfContact(member.i)) || member.n || `#${number.toString(16).slice(0, 4)}`;
@@ -561,6 +567,14 @@ export class Outings {
         this.carryOn(outing, bytes, node, way, opened.from, now, small);
         return;
       }
+      if (small.text === HERE_NOWHERE) {
+        // Heard, with no place: not lost; where they were last stays as it was.
+        this.alive.set(`${outing.id}:${opened.from}`, now);
+        this.said.delete(`lost:${outing.id}:${opened.from}`);
+        this.carryOn(outing, bytes, node, way, opened.from, now, small);
+        this.changed();
+        return;
+      }
       if (small.text === SOS_NOWHERE) {
         const last = this.heard.get(outing.id)?.get(opened.from);
         this.sosCame(outing, opened.from, opened.count, last ? { lat: last.place.lat, lon: last.place.lon } : null, small.at);
@@ -618,7 +632,7 @@ export class Outings {
       // A text that says something to the phones: an SOS with no place at an SOS's level; more
       // time and a member's radio at a place's, not paced with the member's places.
       const said = small?.kind === 'text' ? small.text : '';
-      const level = said === SOS_NOWHERE || kind === 'sos' || kind === 'seen' ? 'sos' : UNTIL.test(said) || RADIO.test(said) ? 'place' : kind === 'text' ? 'chat' : 'place';
+      const level = said === SOS_NOWHERE || kind === 'sos' || kind === 'seen' ? 'sos' : UNTIL.test(said) || RADIO.test(said) || said === HERE_NOWHERE ? 'place' : kind === 'text' ? 'chat' : 'place';
       ways.sendSealed(bytes, level);
       return;
     }
@@ -692,6 +706,19 @@ export class Outings {
     this.watch(now);
   }
 
+  // With no place found yet, "I am here" still goes, as often as a place would at the least: so
+  // the others hear this phone, with no place, rather than take it for lost (#126).
+  private hereNowhere(now: number) {
+    if (this.here || !this.ways) return;
+    for (const outing of this.active(now)) {
+      const sent = this.sent.get(outing.id) ?? { net: 0, lora: 0 };
+      const chance = sent.chance ?? 0.5;
+      if (now - Math.max(sent.lora, sent.net) < ALIVE_EVERY * (1 - JITTER * chance)) continue;
+      this.out(outing, { kind: 'text', at: now, text: HERE_NOWHERE }, 'place');
+      this.sent.set(outing.id, { ...sent, net: now, lora: now, chance: this.ways.random?.() ?? Math.random() });
+    }
+  }
+
   // Whether a place goes over LoRa now: moved far enough and not too soon, or still for long.
   private loraDue(sent: { lora: number; at?: Place; chance?: number }, place: Place, now: number): boolean {
     if (!sent.lora || !sent.at) return true;
@@ -707,6 +734,7 @@ export class Outings {
 
   /** Each quarter of a minute or so, with no new place: a cry for help goes on, and the end comes near. */
   tick(now = Date.now()): void {
+    this.hereNowhere(now);
     for (const outing of this.open(now)) {
       this.sosAgain(outing, now);
       this.sayUntilAgain(outing, now);
@@ -737,7 +765,7 @@ export class Outings {
   private keepMail(outing: Outing, bytes: Uint8Array, small: Small, from: number, now: number) {
     if (outing.leader !== '' && !outing.bridge) return;
     const text = small.kind === 'text' ? small.text : null;
-    if (small.kind !== 'sos' && small.kind !== 'seen' && (text === null || RADIO.test(text))) return;
+    if (small.kind !== 'sos' && small.kind !== 'seen' && (text === null || RADIO.test(text) || text === HERE_NOWHERE)) return;
     let box = (this.mail.get(outing.id) ?? []).filter((m) => now - m.at <= MAIL_KEEP);
     // Seen: that cry for help is no longer said again.
     if (small.kind === 'seen') box = box.filter((m) => !(m.sos && m.from === small.of));
@@ -917,7 +945,7 @@ export class Outings {
   }
 
   /** Each member and where they were last; `lost` when not heard for three rounds, `far` past the outing's distance. */
-  members(id: string, now = Date.now()): { member: Member; heard: Heard | null; lost: boolean; far: boolean; metres: number | null; heardMe: number | null }[] {
+  members(id: string, now = Date.now()): { member: Member; heard: Heard | null; lost: boolean; far: boolean; metres: number | null; heardMe: number | null; nowhere: number | null }[] {
     const outing = this.all.get(id);
     if (!outing) return [];
     const heard = this.heard.get(id) ?? new Map<number, Heard>();
@@ -927,10 +955,13 @@ export class Outings {
       const member = this.memberOf(outing, m) ?? { i: '', n: '', m };
       const last = heard.get(m) ?? null;
       const metres = last && this.here ? distanceTo(this.here, last.place).metres : null;
-      const since = last ? last.came : this.watching.get(id);
+      // Heard since with no place: when, if after their last place (#126).
+      const alive = this.alive.get(`${id}:${m}`);
+      const nowhere = alive !== undefined && (!last || alive > last.came) ? alive : null;
+      const since = nowhere ?? (last ? last.came : this.watching.get(id));
       const lost = since !== undefined && now - since > LOST_ROUNDS * ALIVE_EVERY;
       const far = outing.far > 0 && metres !== null && metres > outing.far;
-      return { member, heard: last, lost, far, metres, heardMe: this.heardMe.get(`${id}:${m}`) ?? null };
+      return { member, heard: last, lost, far, metres, heardMe: this.heardMe.get(`${id}:${m}`) ?? null, nowhere };
     });
   }
 

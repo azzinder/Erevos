@@ -364,4 +364,6 @@ export const whatsNew: Record<string, string> = {
     "**Οι εκδρομές στο χέρι**: η **Νέα εκδρομή** είναι πλέον στο μενού της αρχικής οθόνης, δίπλα στη **Νέα ομάδα**. Όσο διαρκεί μια εκδρομή, μένει καρφιτσωμένη πάνω πάνω στις συνομιλίες σου, με το ως πότε, ή με κόκκινο όταν ακούγεται SOS ή στέλνεται το δικό σου· πάτα την για να ανοίξει. Δες [Εκδρομές](#outing).",
   "**Large maps keep faster**: a map fetched in one go is checked as it comes, so it is kept as soon as the last of it arrives; one fetched in parts says how far its check has come, and **Stop** stops it there too.":
     "**Οι μεγάλοι χάρτες κρατιούνται πιο γρήγορα**: ένας χάρτης που κατεβαίνει μονομιάς ελέγχεται όσο έρχεται, οπότε κρατιέται μόλις φτάσει και το τελευταίο του κομμάτι· ένας που κατέβηκε σε κομμάτια λέει πόσο έχει προχωρήσει ο έλεγχός του, και η **Διακοπή** τον σταματά κι εκεί.",
+  "**Outings without a place yet**: a phone that has not found where it is yet still says every few minutes that it is there, so the others see **heard, with no place**, not lost. The notices name members by their contact name.":
+    "**Εκδρομές χωρίς θέση ακόμα**: ένα κινητό που δεν έχει βρει ακόμα πού είναι λέει κι αυτό κάθε λίγα λεπτά ότι είναι εκεί, οπότε οι άλλοι βλέπουν **ακούγεται, χωρίς θέση**, όχι χαμένο. Οι ειδοποιήσεις λένε τα μέλη με το όνομα της επαφής.",
 };

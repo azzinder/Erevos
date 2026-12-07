@@ -364,4 +364,6 @@ export const whatsNew: Record<string, string> = {
     "**Ausflüge zur Hand**: **Neuer Ausflug** steht jetzt im Menü des Startbildschirms, neben **Neue Gruppe**. Solange ein Ausflug läuft, bleibt er oben über deinen Chats angeheftet, mit seinem Ende, oder rot, wenn ein SOS gehört wird oder deines läuft; tippe darauf, um ihn zu öffnen. Siehe [Ausflüge](#outing).",
   "**Large maps keep faster**: a map fetched in one go is checked as it comes, so it is kept as soon as the last of it arrives; one fetched in parts says how far its check has come, and **Stop** stops it there too.":
     "**Große Karten sind schneller gespeichert**: Eine Karte, die in einem Zug kommt, wird geprüft, während sie kommt, und ist gespeichert, sobald ihr letztes Stück da ist; eine in Teilen geholte sagt, wie weit ihre Prüfung ist, und **Stoppen** hält auch sie an.",
+  "**Outings without a place yet**: a phone that has not found where it is yet still says every few minutes that it is there, so the others see **heard, with no place**, not lost. The notices name members by their contact name.":
+    "**Ausflüge ohne Standort**: Ein Handy, das noch nicht gefunden hat, wo es ist, sagt trotzdem alle paar Minuten, dass es da ist, und die anderen sehen **zu hören, ohne Standort**, nicht verloren. Die Mitteilungen nennen Mitglieder beim Namen des Kontakts.",
 };

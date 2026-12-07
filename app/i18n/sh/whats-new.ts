@@ -364,4 +364,6 @@ export const whatsNew: Record<string, string> = {
     "**Izleti pri ruci**: **Novi izlet** je sada u meniju početnog ekrana, pored **Nova grupa**. Dok izlet traje, ostaje prikačen na samom vrhu vaših razgovora, s tim do kada traje, ili crven kada se čuje SOS ili ide vaš; dodirnite ga da ga otvorite. Pogledajte [Izleti](#outing).",
   "**Large maps keep faster**: a map fetched in one go is checked as it comes, so it is kept as soon as the last of it arrives; one fetched in parts says how far its check has come, and **Stop** stops it there too.":
     "**Velike karte se brže čuvaju**: karta preuzeta odjednom provjerava se dok stiže, pa je sačuvana čim stigne njen posljednji dio; ona preuzeta u dijelovima kaže dokle je stigla provjera, a **Zaustavi** i nju zaustavlja.",
+  "**Outings without a place yet**: a phone that has not found where it is yet still says every few minutes that it is there, so the others see **heard, with no place**, not lost. The notices name members by their contact name.":
+    "**Izleti još bez lokacije**: telefon koji još nije našao gdje je ipak svakih nekoliko minuta kaže da je tu, pa ostali vide **čuje se, bez lokacije**, a ne izgubljen. Obavještenja imenuju članove imenom kontakta.",
 };

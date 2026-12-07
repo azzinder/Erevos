@@ -33,6 +33,11 @@ and 0.1.15 never came out.
   cut is checked from the file as before, saying how far (“Checking the map: n%”), and **Stop** stops it. A map whose
   last piece is shorter than the others no longer counts as not all fetched. `app/lib/map-store.ts`,
   `app/lib/map-seal.ts`, `app/app/maps.tsx`.
+- **Outings without a place yet** (#126): a phone with no GPS fix sent nothing, so after 15 minutes the others were told
+  it was not heard; it now says "I am here" with no place each round, as often as a place would at the least, and the
+  others see "heard, with no place". The notices named a member who is a contact by a number (#4229); now by the
+  contact's name, as the Outings screen does. `app/lib/outing.ts` (HERE_NOWHERE), `app/lib/live-run.ts`,
+  `app/app/outing.tsx`.
 
 ## 3.2.0-rc.11 (2026-12-07)
 

@@ -634,6 +634,8 @@ or far. On Android, best with a LoRa radio each (see [Over a LoRa radio](#lora))
 - **Lost or far:** one not heard for over 15 minutes is said **not heard for over 15 minutes**, one further than the
   outing allows **further than allowed**, with a notice. Fifteen minutes before the end, each gets a notice too. Beside
   each member, **heard you … minutes ago** says when their phone last said it heard yours.
+  A phone that has not found where it is yet still says every few minutes that it is there: it shows **heard, with no
+  place**, not lost.
 - **Air time:** the outing says how much of this hour's air your radio has used. Past half, places go less often; near
   the end, only places and SOS go, and texts wait until the air frees.
 - **Ask their radio:** when a member's phone goes quiet, **Ask their radio where they are** asks their radio on the

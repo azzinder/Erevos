@@ -655,6 +655,8 @@ ili udalji. Na Androidu, najbolje s LoRa radijem za svakog (pogledajte [Preko Lo
   što izlet dozvoljava **dalje nego što je dozvoljeno**, uz obavještenje. Petnaest minuta prije kraja, svako dobije i
   obavještenje. Pored svakog člana, **čuo vas je prije … minuta** kaže kad je njegov telefon posljednji put rekao da je
   čuo vaš.
+  Telefon koji još nije našao gdje je ipak svakih nekoliko minuta kaže da je tu: piše **čuje se, bez lokacije**, ne
+  izgubljen.
 - **Vrijeme u eteru:** izlet kaže koliko je vaš radio potrošio od etera ovog sata. Preko pola, lokacije idu rjeđe;
   pred kraj idu samo lokacije i SOS, a tekstovi čekaju da se eter oslobodi.
 - **Pitajte njihov radio:** kad telefon člana utihne, **Pitaj njihov radio gdje su** pita njegov radio na vlastitom

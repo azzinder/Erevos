@@ -711,6 +711,8 @@ SOS, textes courts, et un mot quand quelqu’un se perd ou s’éloigne. Sur And
   minutes**, celui plus loin que la sortie ne le permet **plus loin que permis**, avec une notification. Quinze minutes
   avant la fin, chacun reçoit aussi une notification. À côté de chaque membre, **t’a entendu il y a … minutes** dit
   quand son téléphone a dit pour la dernière fois avoir entendu le tien.
+  Un téléphone qui n’a pas encore trouvé où il est dit quand même toutes les quelques minutes qu’il est là : il apparaît
+  **entendu, sans position**, pas perdu.
 - **Temps d’antenne :** la sortie dit combien de l’antenne de cette heure ta radio a utilisé. Passé la moitié, les
   positions partent moins souvent ; vers la fin, seuls les positions et le SOS partent, et les textes attendent que
   l’antenne se libère.

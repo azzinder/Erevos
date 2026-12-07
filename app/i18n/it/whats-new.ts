@@ -364,4 +364,6 @@ export const whatsNew: Record<string, string> = {
     "**Le uscite a portata di mano**: **Nuova uscita** ora è nel menu della schermata iniziale, accanto a **Nuovo gruppo**. Finché un’uscita dura, resta fissata in cima alle tue chat, con fino a quando, o in rosso quando si sente un SOS o parte il tuo; toccala per aprirla. Vedi [Uscite](#outing).",
   "**Large maps keep faster**: a map fetched in one go is checked as it comes, so it is kept as soon as the last of it arrives; one fetched in parts says how far its check has come, and **Stop** stops it there too.":
     "**Le mappe grandi si tengono prima**: una mappa scaricata in una volta viene controllata mentre arriva, così è tenuta appena ne arriva l’ultima parte; una scaricata a pezzi dice a che punto è il suo controllo, e **Ferma** ferma anche quello.",
+  "**Outings without a place yet**: a phone that has not found where it is yet still says every few minutes that it is there, so the others see **heard, with no place**, not lost. The notices name members by their contact name.":
+    "**Uscite ancora senza posizione**: un telefono che non ha ancora trovato dove si trova dice comunque ogni pochi minuti che c’è, e gli altri vedono **si sente, senza posizione**, non perso. Le notifiche chiamano i membri con il nome del contatto.",
 };

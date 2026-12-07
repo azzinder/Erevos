@@ -720,6 +720,8 @@ LoRa-Funkgerät (siehe [Über LoRa-Funk](#lora)).
   weiter weg ist, als der Ausflug erlaubt, **weiter weg als erlaubt**, mit einer Mitteilung. Fünfzehn Minuten vor dem
   Ende bekommt auch jeder eine Mitteilung. Neben jedem Mitglied sagt **hat dich vor … Minuten gehört**, wann sein Handy
   zuletzt sagte, dass es deines gehört hat.
+  Ein Handy, das noch nicht gefunden hat, wo es ist, sagt trotzdem alle paar Minuten, dass es da ist: Es zeigt **zu
+  hören, ohne Standort**, nicht verloren.
 - **Sendezeit:** Der Ausflug sagt, wie viel der Sendezeit dieser Stunde dein Funkgerät verbraucht hat. Ab der Hälfte
   gehen Orte seltener; gegen Ende gehen nur Orte und SOS, und Texte warten, bis wieder Sendezeit frei ist.
 - **Ihr Funkgerät fragen:** Verstummt das Handy eines Mitglieds, fragt **Ihr Funkgerät fragen, wo sie sind** dessen

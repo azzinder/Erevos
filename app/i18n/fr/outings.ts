@@ -225,4 +225,5 @@ export const outingsText: Record<string, string> = {
   'and {n} more outing': 'et {n} autre sortie',
   'and {n} more outings': 'et {n} autres sorties',
   'Checking the map: {n}%': 'Vérification de la carte : {n} %',
+  'heard, with no place': 'entendu, sans position',
 };

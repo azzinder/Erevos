@@ -225,4 +225,5 @@ export const outingsText: Record<string, string> = {
   'and {n} more outing': 'i još {n} izlet',
   'and {n} more outings': 'i još {n} izlet | i još {n} izleta | i još {n} izleta',
   'Checking the map: {n}%': 'Provjera karte: {n}%',
+  'heard, with no place': 'čuje se, bez lokacije',
 };

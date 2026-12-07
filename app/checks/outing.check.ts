@@ -17,7 +17,7 @@ import { followGroupMap, tellGroup } from '../lib/group-live';
 import type { Groups } from '../lib/groups';
 import { readOffers } from '../lib/map-list';
 import { channelWithoutPlace, fromRadio, loraWith, noChannel, outingChannel, positionBytes, quieted, readFromRadio, readPosition } from '../lib/meshtastic';
-import { ALIVE_EVERY, checkedOuting, ENDING_WARN, MOVE_EVERY, MAIL_QUIET, NEAR_NODE, OUTING_AFTER, Outings, PUBLIC_SOS_EVERY, OUTING_LORA_EVERY, READY_ASK, READY_SAID, SOS_NOWHERE, type OutingSignal, type OutingWays } from '../lib/outing';
+import { ALIVE_EVERY, checkedOuting, ENDING_WARN, MOVE_EVERY, MAIL_QUIET, NEAR_NODE, OUTING_AFTER, Outings, PUBLIC_SOS_EVERY, OUTING_LORA_EVERY, READY_ASK, READY_SAID, SOS_NOWHERE, HERE_NOWHERE, type OutingSignal, type OutingWays } from '../lib/outing';
 import { findEntry, MapFile, readDirectory, tileId, tileOf, placeOf } from '../lib/pmtiles';
 import { isSmall, MAX_SMALL_TEXT, newSmallKey, openSmall, sealSmall, Seen, type Small } from '../lib/small-packet';
 
@@ -133,11 +133,11 @@ function pair(extra: { leader?: Partial<OutingWays>; member?: Partial<OutingWays
   leader.setWays(waysOf('leader', () => member, leaderId));
   member.setWays(waysOf('member', () => leader, memberId));
   // What went on the air reaches the other phone's radio.
-  const deliver = () => {
+  const deliver = (at?: number) => {
     for (const { from, bytes } of air.splice(0)) {
       const to = from === 'leader' ? member : leader;
       const opened = openSmall(bytes, to.keys());
-      if (opened) to.heardSmall(opened, bytes, from === 'leader' ? 0x1111 : 0x2222, -7);
+      if (opened) to.heardSmall(opened, bytes, from === 'leader' ? 0x1111 : 0x2222, -7, at);
     }
   };
   return { leader, member, leaderId, memberId, deliver, air };
@@ -188,6 +188,42 @@ test('an outing: invited, in, where each is over LoRa, SOS until seen, lost afte
   // The leader ends it for everyone.
   await leader.end(outing.id);
   assert.equal(member.get(outing.id), null);
+});
+
+test('a member with no place yet is heard, not lost; the notices name a contact by name (#126)', async () => {
+  const { leader, member, memberId, deliver, air } = pair({ leader: { nameOfContact: (i) => (i === '2'.repeat(64) ? 'Ζωή' : '') } });
+  const outing = await leader.create('Όλυμπος', 8 * 60, [{ i: memberId, n: '' }], [], 0);
+  await member.answer(outing.id, true);
+  const said: string[] = [];
+  leader.alarm = (what) => {
+    if (what.kind === 'lost') said.push(what.name);
+  };
+  const t0 = Date.now();
+  leader.moved({ lat: 40.09, lon: 22.36, at: t0 }, t0);
+  // The member's phone never found where it is: "I am here", with no place, each round.
+  for (let at = t0; at <= t0 + 30 * 60_000; at += 15_000) {
+    member.tick(at);
+    leader.tick(at);
+    deliver(at);
+  }
+  assert.ok(air.length === 0);
+  const seen = leader.members(outing.id, t0 + 30 * 60_000)[0];
+  assert.equal(seen.heard, null);
+  assert.ok(seen.nowhere !== null && t0 + 30 * 60_000 - seen.nowhere <= ALIVE_EVERY);
+  assert.equal(seen.lost, false);
+  assert.deepEqual(said, []);
+  // Not a text of the outing, and not kept for the mailbox.
+  assert.ok(!leader.textsOf(outing.id).some((x) => x.text === HERE_NOWHERE));
+  // Quiet since: lost, and said by the contact's name, not a number.
+  leader.tick(t0 + 60 * 60_000);
+  assert.deepEqual(said, ['Ζωή']);
+  // Once it finds a place, the place counts again.
+  member.moved({ lat: 40.08, lon: 22.35, at: t0 + 61 * 60_000 }, t0 + 61 * 60_000);
+  deliver(t0 + 61 * 60_000);
+  const placed = leader.members(outing.id, t0 + 61 * 60_000)[0];
+  assert.ok(placed.heard);
+  assert.equal(placed.nowhere, null);
+  assert.equal(placed.lost, false);
 });
 
 test('an outing kept and loaded again never seals a count twice', async () => {
@@ -592,7 +628,9 @@ test('more time is said over LoRa again for a few rounds, and none too far ahead
   leader.tick(t + OUTING_LORA_EVERY + 1000);
   leader.tick(t + 2 * OUTING_LORA_EVERY + 2000);
   leader.tick(t + 3 * OUTING_LORA_EVERY + 3000);
-  assert.equal(air.filter((a) => a.from === 'leader').length, 3, 'once, then twice again');
+  // The leader's phone has no place here: its "I am here" with none goes too (#126), not counted.
+  const said = (a: { bytes: Uint8Array }) => openSmall(a.bytes, member.keys())?.small;
+  assert.equal(air.filter((a) => a.from === 'leader' && !(said(a)?.kind === 'text' && (said(a) as { text: string }).text === HERE_NOWHERE)).length, 3, 'once, then twice again');
   air.splice(0);
   // A leader's marker a month ahead is not taken.
   const until = member.get(outing.id)!.until;

@@ -680,6 +680,8 @@ LoRa](#lora)).
   mais longe do que a saída permite **mais longe que o permitido**, com uma notificação. Quinze minutos antes do fim,
   cada um também recebe uma notificação. Ao lado de cada membro, **ouviu você há … minutos** diz quando o celular dele
   disse por último que ouviu o seu.
+  Um celular que ainda não encontrou onde está diz mesmo assim, a cada poucos minutos, que está lá: aparece **ouvido,
+  sem localização**, não perdido.
 - **Tempo no ar:** a saída diz quanto do ar desta hora o seu rádio já usou. Passada a metade, os lugares vão com menos
   frequência; perto do fim, só vão lugares e SOS, e os textos esperam o ar liberar.
 - **Perguntar ao rádio dele:** quando o celular de um membro fica mudo, **Perguntar ao rádio dele onde está** pergunta

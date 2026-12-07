@@ -351,14 +351,24 @@ function OpenOuting({ outing, now, onClose }: { outing: Outing; now: number; onC
       {here ? <MapOfferLine lat={here.lat} lon={here.lon} /> : null}
       <Card>
         {members.length === 0 ? <Text tone="muted">{t('No one has said they are in yet.')}</Text> : null}
-        {members.map(({ member, heard, lost, far, metres, heardMe }) => (
+        {members.map(({ member, heard, lost, far, metres, heardMe, nowhere }) => (
           <View key={member.m}>
             <Text variant="bodyStrong">
               {nameOf(member.m)}
               {leader && askedReady && ready.has(member.m) ? ` · ${t('ready')}` : ''}
             </Text>
             <Text tone={lost || far ? undefined : 'muted'} style={lost || far ? { color: colors.danger } : undefined}>
-              {heard
+              {nowhere !== null
+                ? [
+                    // Heard since their last place, with none (#126): no GPS fix on their phone yet.
+                    t('heard, with no place'),
+                    plural(Math.max(0, Math.floor((now - nowhere) / 60_000)), '{n} minute ago', '{n} minutes ago'),
+                    heardMe !== null ? heardYou(minutesSince(heardMe, now)) : '',
+                    lost ? t('not heard for over 15 minutes') : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')
+                : heard
                 ? [
                     metres !== null && here ? `${distanceText(metres)} ${t(POINT[compassPoint(distanceTo(here, heard.place).bearing)])}` : '',
                     plural(Math.max(0, Math.floor((now - heard.at) / 60_000)), '{n} minute ago', '{n} minutes ago'),

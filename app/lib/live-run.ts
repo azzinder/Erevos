@@ -138,6 +138,8 @@ export function startLiveRun(): () => void {
     sendSealed: (bytes, level) => smallWay.sendSealed(bytes, level),
     takeIn: (bytes, node) => smallWay.came(node, bytes),
     isContact: (identity) => !!spaceChatsNow()?.e2e.contacts().some((c) => c.identity === identity),
+    // The notices name a member as the Outings screen does: by the contact's name (#126).
+    nameOfContact: (identity) => spaceChatsNow()?.e2e.contacts().find((c) => c.identity === identity && !c.request)?.name ?? '',
     air: () => lora.airShare(),
     radioUp: () => lora.state().status === 'up',
     tellRadio: (place) => void lora.tellOwnPlace(place),

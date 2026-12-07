@@ -680,6 +680,8 @@ LoRa](#lora)).
   di quanto l’uscita consente **più lontano del consentito**, con una notifica. Quindici minuti prima della fine, ognuno
   riceve anche una notifica. Accanto a ogni membro, **ti ha sentito … minuti fa** dice quando il suo telefono ha detto
   l’ultima volta di aver sentito il tuo.
+  Un telefono che non ha ancora trovato dove si trova dice comunque ogni pochi minuti che c’è: appare **si sente, senza
+  posizione**, non perso.
 - **Tempo in onda:** l’uscita dice quanto dell’aria di quest’ora ha usato la tua radio. Oltre la metà, le posizioni
   vanno più di rado; verso la fine vanno solo posizioni e SOS, e i testi aspettano che l’aria si liberi.
 - **Chiedi alla sua radio:** quando il telefono di un membro tace, **Chiedi alla sua radio dove si trova** interroga la
