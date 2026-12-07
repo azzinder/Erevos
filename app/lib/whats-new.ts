@@ -24,17 +24,22 @@ export type Changes = { forYou: string[]; underTheHood: string[] };
 export type WhatsNew = Changes & { version: string };
 
 export const NEXT: Changes = {
-  forYou: [
-    mark("**A photo or video from a folder leaves the gallery too**: with **Delete the original from the gallery after importing** on, a photo or video you bring in from a folder of the phone's storage is now deleted from the gallery too, once you confirm in Android's window; until now Android refused and the original stayed. See [Collection](#collection)."),
-    mark("**Log for testing**: **Settings** → **For testing** → **Log for testing** keeps, when you turn it on, what Erevos does and the errors it meets, for 24 hours, so you can send it with **Share** to whoever looks into a fault. It never holds what a message or a file says, nor names, numbers or addresses; it stays on this phone, encrypted in the space where you turned it on. See [The test screens](#tests)."),
-    mark("**Maps with roads, paths and peaks**: the maps without internet are now drawn on the phone from OpenStreetMap's own shapes, built by Protomaps: roads, paths, rivers, places and peaks, sharp at every zoom and nearer than before, in the light and the dark look, with the names in your language where OpenStreetMap has them. Greece is the first."),
-    mark("**Change the app for notifications while closed**: with two or more UnifiedPush apps on the phone, such as ntfy and NextPush, **Settings** → **Notifications** → **Notifications while closed** → **Change the app** moves them to another without removing one."),
-    mark("**“Typing…” in groups, and straight between phones**: groups now show who is writing, as a contact's chat does. In SPEED it goes straight from your phone to theirs while the chat is open, so the server never sees when you write. **Say when I am writing**, under **Last seen** in a chat's details, turns it off. Hidden chats, and their groups, show it too, and in SPEED hidden chats call straight from phone to phone as the space's chats do."),
-  ],
+  forYou: [],
   underTheHood: [],
 };
 
 export const VERSIONS: WhatsNew[] = [
+  {
+    version: '3.0.0-rc.11',
+    forYou: [
+      mark("**A photo or video from a folder leaves the gallery too**: with **Delete the original from the gallery after importing** on, a photo or video you bring in from a folder of the phone's storage is now deleted from the gallery too, once you confirm in Android's window; until now Android refused and the original stayed. See [Collection](#collection)."),
+      mark("**Log for testing**: **Settings** → **For testing** → **Log for testing** keeps, when you turn it on, what Erevos does and the errors it meets, for 24 hours, so you can send it with **Share** to whoever looks into a fault. It never holds what a message or a file says, nor names, numbers or addresses; it stays on this phone, encrypted in the space where you turned it on. See [The test screens](#tests)."),
+      mark("**Maps with roads, paths and peaks**: the maps without internet are now drawn on the phone from OpenStreetMap's own shapes, built by Protomaps: roads, paths, rivers, places and peaks, sharp at every zoom and nearer than before, in the light and the dark look, with the names in your language where OpenStreetMap has them. Greece is the first."),
+      mark("**Change the app for notifications while closed**: with two or more UnifiedPush apps on the phone, such as ntfy and NextPush, **Settings** → **Notifications** → **Notifications while closed** → **Change the app** moves them to another without removing one."),
+      mark("**“Typing…” in groups, and straight between phones**: groups now show who is writing, as a contact's chat does. In SPEED it goes straight from your phone to theirs while the chat is open, so the server never sees when you write. **Say when I am writing**, under **Last seen** in a chat's details, turns it off. Hidden chats, and their groups, show it too, and in SPEED hidden chats call straight from phone to phone as the space's chats do."),
+    ],
+    underTheHood: [],
+  },
   {
     version: '3.2.0-rc.10',
     forYou: [
