@@ -64,9 +64,11 @@ function linkAllowed(e2e: E2E, identity: string, hidden: boolean): boolean {
 // Whether Erevos shows is told by the chat screen (lib/receiver.ts appShown, which takes this file
 // through the groups, so it cannot be taken here).
 let shownNow: () => boolean = () => false;
-// These chats show on the screen now (lib/e2e.ts showsNow: not the space's while hidden chats are
-// open, nor hidden chats once closed), so neither answers for the other.
-const mayAnswer = (e2e: E2E | null, identity: string): boolean => !!e2e && shownNow() && e2e.showsNow() && e2e.onlineUntil(identity) > 0;
+// These chats tell that contact now that they are open (lib/e2e.ts tellsOpenNow: «Last seen» on,
+// on the screen, not the space's while hidden chats are open nor hidden chats once closed, never a
+// chat that appears offline nor a request), so neither answers for the other, and those told
+// nothing of it hear nothing, not even no.
+const mayAnswer = (e2e: E2E | null, identity: string): boolean => !!e2e && shownNow() && e2e.tellsOpenNow(identity) && e2e.onlineUntil(identity) > 0;
 
 /** How links know whether Erevos shows now: an offer is answered only then. */
 export function linksShownBy(shown: () => boolean): void {

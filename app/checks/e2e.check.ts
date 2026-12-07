@@ -1263,6 +1263,27 @@ t('last seen goes inside messages, both ways, and is forgotten once turned off',
   assert.equal(alice.e2e.lastSeen(bobId), bobAt);
 });
 
+t('a chat tells a contact it is open only with last seen on, while it shows, and never a chat that appears offline', async () => {
+  const alice = await chat('space', 0);
+  const bob = await chat('space', 1);
+  const { identity: bobId } = await alice.e2e.addContact(bob.code, alice.from);
+  message(await bob.e2e.receive(alice.e2e.pending()[0].first));
+  await alice.e2e.firstSent(bobId);
+  const now = Date.now();
+  let at = now;
+  alice.e2e.setLastSeen({ on: true, at: () => at });
+  assert.equal(alice.e2e.tellsOpenNow(bobId, now), true);
+  assert.equal(alice.e2e.tellsOpenNow('ab'.repeat(32), now), false);
+  at = now - 60_000;
+  assert.equal(alice.e2e.tellsOpenNow(bobId, now), false);
+  at = now;
+  alice.e2e.setLastSeen({ on: false, at: () => at });
+  assert.equal(alice.e2e.tellsOpenNow(bobId, now), false);
+  alice.e2e.setLastSeen({ on: true, at: () => at });
+  await alice.e2e.setHidden(bobId, true);
+  assert.equal(alice.e2e.tellsOpenNow(bobId, now), false);
+});
+
 t('closing tells those told while it showed when it closed, once, and says it is open only while it shows', async () => {
   const alice = await chat('space', 0);
   const bob = await chat('space', 1);

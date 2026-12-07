@@ -2266,6 +2266,18 @@ export class E2E {
     return !way || way.at() >= now - 1000;
   }
 
+  /**
+   * Whether this chat tells `identity` now that it is open: "last seen" on, this space or hidden
+   * place on the screen, and a contact who is neither a chat that appears offline nor a request.
+   * What answers them unasked (lib/typing-links.ts) goes only then.
+   */
+  tellsOpenNow(identity: string, now = Date.now()): boolean {
+    const way = this.seenWay;
+    if (!way?.on || way.at() < now - 1000) return false;
+    const contact = this.find(identity);
+    return !!contact && !contact.hide && !contact.request;
+  }
+
   /** When a contact's Erevos was last open, as they said (ms), or 0: not said, not shown here, or a chat that appears offline. */
   lastSeen(identity: string): number {
     if (!this.seenWay?.on) return 0;
