@@ -580,6 +580,8 @@ t('a message erased before it came is never shown, nor a copy of it that comes a
   await history.add({ peer, text: 'erased first', mine: false, at: 2, tag: gone });
   await history.putIn([{ peer, text: 'erased first', mine: false, at: 2, tag: gone }]);
   assert.deepEqual(history.messages(), []);
+  // Counted as had, so the receiver says no notice of it (lib/receiver.ts cameBefore).
+  assert.equal(history.has(peer, gone), true);
   // In another chat, or with another tag, it is kept; and after ERASED_EARLY_LASTS too.
   await history.add({ peer: 'contact:bb', text: 'other chat', mine: false, at: 3, tag: gone });
   assert.deepEqual(history.messages().map((m) => m.text), ['other chat']);

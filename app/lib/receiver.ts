@@ -72,6 +72,7 @@ function phoneOnline(): boolean | undefined {
   }
 }
 import { onShownEnded } from './last-seen';
+import { ownQueueRead } from './own-read';
 
 // Messages that come while a space is open, whatever screen shows. The chat screen takes them
 // itself while it is open, and holds this meanwhile (holdReceiver). Otherwise this looks at the
@@ -711,14 +712,20 @@ async function lookOnce(state: State, stop: () => boolean): Promise<boolean> {
   try {
     if (!stop()) state.waited = await waitWhileAway(place.own, recipient, others.map(fromHex));
     // Nothing came to the queue while the wait lasted: it is not asked again.
+    let emptied = state.waited === 'empty';
     for (let i = 0; i < BATCH && state.waited !== 'empty' && !stop(); i++) {
       const bytes = await receiveMessage(place.own, recipient);
-      if (!bytes) break;
+      if (!bytes) {
+        emptied = true;
+        break;
+      }
       found.taken++;
       if ((await take(bytes, 'own')).junk) found.junk++;
     }
     // The last one taken is kept: the relay may delete it now, not only at the next look.
     await ackTaken(place.own, recipient);
+    // Read to the end: what the linked devices sent before now was heard (lib/own-read.ts).
+    if (emptied) ownQueueRead(chats.e2e);
   } catch (error) {
     failed = error;
     noteError('server', error);

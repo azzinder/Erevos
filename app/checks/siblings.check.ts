@@ -256,4 +256,11 @@ test('a device that says it is there, and has not for AWAY, is caught up on, not
   assert.equal(isAway(away, { k: 'contacts', all: false, list: [], gone: [] }, now), false);
   assert.equal(isAway(away, { k: 'changed', chats: [], groups: [{ group: 'ab'.repeat(32), tag: '0'.repeat(12), unsent: true }], whole: [] }, now), false);
   assert.equal(isAway(away, { k: 'beat' }, now), false);
+  // The phone itself silent (off, no internet) for 4 hours: the device's beat waits on the server,
+  // its own queue not read to the end since before then. A message is sealed in order, as before.
+  const silent = { beats: true as const, heard: now - 4 * 60 * 60_000 };
+  assert.equal(isAway(silent, message, now, now - 4 * 60 * 60_000 + 60_000), false);
+  assert.equal(isAway(silent, message, now, 0), false);
+  // Read to the end since, with no word from it: away.
+  assert.equal(isAway(silent, message, now, now - 60_000), true);
 });

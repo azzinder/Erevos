@@ -142,6 +142,7 @@ import {
   type Sibling,
   type Siblings,
 } from './siblings';
+import { ownQueueReadAt } from './own-read';
 import { contactTarget, joinSpaceChats, markOf, relayFor, sendSealed, spaceChats, type SpaceChats } from './space-chats';
 import { spaceGroups, spaceGroupTransport } from './space-groups';
 import { spareCode } from './spare';
@@ -912,7 +913,7 @@ export class Links implements Link, TakenFiles {
       return { ...peer, behind: peer.behind || Date.now(), ...(missed ? { missed } : {}) };
     }
     // A device away (it says it is there, and has not for AWAY): what the chats do is kept for it, from when it was last heard.
-    if (!this.data.primary && isAway(peer, envelope)) {
+    if (!this.data.primary && isAway(peer, envelope, Date.now(), ownQueueReadAt(this.chats.e2e))) {
       const missed = withMissed(peer.missed, envelope);
       return { ...peer, behind: peer.behind || peer.heard!, ...(missed ? { missed } : {}) };
     }

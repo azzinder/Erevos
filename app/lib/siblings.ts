@@ -366,8 +366,11 @@ export const AWAY = 3 * 60 * 60_000;
  * what was read or erased of one, or a change made to one only on the phone (not the groups', which
  * go as they do), to a device that says it is there now and then and has not for AWAY.
  */
-export function isAway(peer: { heard?: number; beats?: true }, envelope: Envelope, now = Date.now()): boolean {
-  if (!peer.beats || !peer.heard || now - peer.heard <= AWAY) return false;
+export function isAway(peer: { heard?: number; beats?: true }, envelope: Envelope, now = Date.now(), readAt = now): boolean {
+  // Away only by what the phone itself read: its own queue read to the end AWAY after the device
+  // was last heard. A phone off, or with no internet, for a night did not hear the device's beats,
+  // which wait on the server (lib/own-read.ts).
+  if (!peer.beats || !peer.heard || now - peer.heard <= AWAY || readAt - peer.heard <= AWAY) return false;
   return envelope.k === 'in' || envelope.k === 'out' || (envelope.k === 'changed' && envelope.groups.length === 0 && envelope.whole.length === 0);
 }
 

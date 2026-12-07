@@ -691,6 +691,12 @@ export class History {
 
   /** Whether a chat (`peer`) has a message with this tag: one that came twice, from a contact's account and one of their endpoints, or through the phone and directly, is kept once. */
   has(peer: string, tag: string): boolean {
+    // One erased before it came counts as had: it is not kept, nor said in a notice (#124).
+    return this.holds(peer, tag) || this.wasErased(peer, tag);
+  }
+
+  // Whether the chat holds the message now.
+  private holds(peer: string, tag: string): boolean {
     return !!tag && (this.data.chats[peer]?.some((m) => m[3] === tag) ?? false);
   }
 
@@ -950,7 +956,7 @@ export class History {
    * is not kept once it comes, for ERASED_EARLY_LASTS (#124).
    */
   erase(peer: string, tag: string, now = Date.now()): Promise<void> {
-    if (isTag(tag) && !this.has(peer, tag)) {
+    if (isTag(tag) && !this.holds(peer, tag)) {
       const key = `${peer} ${tag}`;
       this.erasedEarly.delete(key);
       this.erasedEarly.set(key, now);
@@ -961,7 +967,8 @@ export class History {
   }
 
   // Whether a message (by chat and tag) was erased before it came (erase): then it is not kept, nor
-  // a copy of it that comes again.
+  // a copy of it that comes again. In memory only: after a restart, a late copy shows again, as
+  // before #124, until the device next catches up.
   private wasErased(peer: string, tag: string | undefined, now = Date.now()): boolean {
     const at = tag ? this.erasedEarly.get(`${peer} ${tag}`) : undefined;
     return at !== undefined && now - at < ERASED_EARLY_LASTS;
