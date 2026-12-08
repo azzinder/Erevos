@@ -268,4 +268,10 @@ export const outingsText: Record<string, string> = {
   "Not on a Wi-Fi or hotspot: turn on your hotspot, have the others join it, and try again.": "No estás en una Wi-Fi ni en un punto de acceso: activa tu punto de acceso, que los demás se conecten, y vuelve a intentarlo.",
   "This device cannot give maps.": "Este dispositivo no puede dar mapas.",
   "The maps could not be made ready.": "No se pudieron preparar los mapas.",
+  "Map: missing. An area of a map is not on the server: a member who has it gives it with Give the maps, on the same Wi-Fi or hotspot.": "Mapa: falta. Un área de un mapa no está en el servidor: un miembro que la tiene la da con «Dar los mapas», en la misma Wi-Fi o punto de acceso.",
+  "The map from {name} needs {size} free on this phone: make room, and try again.": "El mapa de {name} necesita {size} libres en este teléfono: haz espacio e inténtalo de nuevo.",
+  "No room on this phone to make the maps ready: each takes its size again while you give it.": "No hay espacio en este teléfono para preparar los mapas: cada uno ocupa otra vez su tamaño mientras los das.",
+  "It counts on this phone while Erevos runs with this space open, in the background too. With Erevos closed, no one is told.": "Cuenta en este teléfono mientras Erevos funciona con este espacio abierto, también en segundo plano. Con Erevos cerrado, no se avisa a nadie.",
+  "While the outing goes on, this phone keeps where it went, encrypted here and sent nowhere. At the end you keep the route or delete it.": "Mientras dura la salida, este teléfono guarda por dónde fue, cifrado aquí y sin enviarlo a ninguna parte. Al final guardas la ruta o la borras.",
+  "It uses an area of a map that only a member can give: once you are in, on the same Wi-Fi or hotspot, Give the maps on their phone brings it.": "Usa un área de un mapa que solo un miembro puede dar: una vez dentro, en la misma Wi-Fi o punto de acceso, «Dar los mapas» en su teléfono la trae.",
 };

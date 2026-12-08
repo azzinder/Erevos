@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { utf8Decode, utf8Encode } from '../lib/crypto';
-import { ICS_BYTES, ICS_MOST, icsNoteText, isIcs, readIcs, writeIcs } from '../lib/ics';
+import { ICS_BYTES, ICS_MOST, icsDue, icsNoteText, isIcs, readIcs, writeIcs } from '../lib/ics';
 
 const file = (...lines: string[]) => utf8Encode(lines.join('\r\n'));
 
@@ -92,4 +92,11 @@ test('a reminder written as a calendar file reads back as it was', () => {
   const [event] = readIcs(bytes);
   assert.equal(event.title, 'Bring the keys, please; and\nthe map\\');
   assert.equal(event.due, at);
+});
+
+test('an event reminds at its alarm, or at its start once the alarm has gone by, and not once it started', () => {
+  const event = { title: 'x', place: '', start: 10_000, due: 4_000, allDay: false };
+  assert.equal(icsDue(event, 1_000), 4_000);
+  assert.equal(icsDue(event, 5_000), 10_000);
+  assert.equal(icsDue(event, 10_000), null);
 });

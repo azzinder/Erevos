@@ -27,6 +27,7 @@ import { spaceGroupTransport, spaceGroups, spaceGroupsNow } from './space-groups
 import { followGroupMap, tellGroup } from './group-live';
 import { joinedWhileSharing } from './group-live-ask';
 import { canGroup } from './core';
+import { freeRoom } from './files';
 
 // Live location and the small packets of the space open (lib/live-place.ts, lib/small-way.ts), from
 // when it opens until it closes (app/_layout.tsx): what this phone shares, kept encrypted with the
@@ -272,6 +273,7 @@ export function startLiveRun(): () => void {
     mapSource,
     keepMap: (map, bytes, until, progress, stopped) => keepGivenMap(map, bytes, until, (got) => progress(got), stopped),
     has: (id) => keptMaps().some((m) => m.id === id),
+    free: () => freeRoom(),
   });
   outings.gift = (outing, from, give) => {
     if (!stopped) void outingShare.came(outing, from, give).catch(() => undefined);

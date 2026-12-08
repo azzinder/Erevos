@@ -69,8 +69,13 @@ and 0.1.15 never came out.
   message, where it listens, a key for the outing's members alone, and each map's chunks and key. A member's phone
   missing one of the maps the outing names brings it by itself, each chunk opened with its key, then keeps it as maps
   are kept, checked against the SHA-256 the giver said, for the outing; the chunks are then deleted. Only from
-  members, only maps the outing names, only while it goes on; giving stops with the outing, or on **Stop giving**.
-  `app/lib/outing-share.ts`, `app/lib/outing-give.ts`, `app/lib/map-store.ts` keepMade, `app/app/outing.tsx`.
+  members, only maps the outing names, only while it goes on; giving stops with the outing, or on **Stop giving**. Only
+  local addresses (10/8, 172.16/12, 192.168/16, 169.254/16) are told and taken, so no member can make a phone connect to
+  an address on the internet (which would show where it is, in Anonymous and Invisible too), and the giver tells none of
+  its mobile data or VPN. Neither side goes on without room: the giver for the copy and the taker for chunks and map,
+  each with 300 MB to spare; said so, with **Try again**. An area of a map is not ticked by itself for a new outing (its
+  name says where its middle is), and members are told it comes only from a member. `app/lib/outing-share.ts`,
+  `app/lib/outing-give.ts`, `app/lib/map-store.ts` keepMade, `app/app/outing.tsx`.
 - **Reminders from outside** (#115): **Remind me** on any message of an Erevos chat, as in the SMS, Matrix,
   XMPP and Nostr chats, into Chat with myself with the name of the chat. A calendar file (.ics, RFC 5545) in a chat, or
   shared to Erevos from another app, has **Add to reminders**: its events (at most 50, of a file up to 512 KB), each

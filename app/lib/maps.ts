@@ -246,6 +246,9 @@ export function areaId(offer: Pick<MapOffer, 'id'>, lat: number, lon: number, km
   return `${offer.id}@${lat.toFixed(3)},${lon.toFixed(3)},${km}`;
 }
 
+/** Whether a map is an area of one (areaId): it holds where its middle is. */
+export const isAreaId = (id: string): boolean => id.includes('@');
+
 /**
  * Gets the area around a place, `km` each way, of the server's map, as planned, and keeps it as a
  * map of its own named `name`. `stopped` stops it between pieces (then nothing is kept).

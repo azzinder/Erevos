@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { icsNoteText, type IcsEvent } from '../lib/ics';
+import { icsDue, icsNoteText, type IcsEvent } from '../lib/ics';
 import { t } from '../lib/i18n';
 import { laterLabel } from '../lib/later';
 import { writeNote, type NotesAt } from '../lib/myself';
@@ -21,35 +21,43 @@ import { Button, Field, Input, Row, Sheet, Text } from './ui';
 export function IcsSheet({ events, at, onClose, say }: { events: IcsEvent[] | null; at: NotesAt | null; onClose: () => void; say: (note: string) => void }) {
   const [added, setAdded] = useState<Set<number>>(new Set());
   const now = Date.now();
-  const add = async (list: { event: IcsEvent; n: number }[]) => {
+  const add = async (list: { event: IcsEvent; n: number; due: number }[]) => {
     if (!at) return;
     try {
-      for (const { event, n } of list) {
-        await writeNote({ text: icsNoteText(event).slice(0, MAX_NOTE_TEXT), due: event.due }, at);
+      for (const { event, n, due } of list) {
+        await writeNote({ text: icsNoteText(event).slice(0, MAX_NOTE_TEXT), due }, at);
         setAdded((was) => new Set([...was, n]));
       }
-      say(list.length === 1 ? t('Reminds you on {when}.', { when: laterLabel(list[0].event.due) }) : t('Added to your reminders.'));
+      say(list.length === 1 ? t('Reminds you on {when}.', { when: laterLabel(list[0].due) }) : t('Added to your reminders.'));
     } catch (error) {
       say(t('Not kept. {reason}', { reason: error instanceof Error ? error.message : String(error) }));
     }
   };
-  const open = (events ?? []).map((event, n) => ({ event, n })).filter(({ event, n }) => event.due > now && !added.has(n));
+  // Its alarm, or its start once the alarm has gone by.
+  const dueOf = (event: IcsEvent) => icsDue(event, now);
+  const open = (events ?? []).flatMap((event, n) => {
+    const due = dueOf(event);
+    return due !== null && !added.has(n) ? [{ event, n, due }] : [];
+  });
   return (
     <Sheet visible={events !== null} onClose={onClose} title={t('Add to reminders')}>
       {events && events.length === 0 ? <Text tone="muted">{t('No event with a time was found in this calendar file.')}</Text> : null}
       {!at ? <Text tone="muted">{t('Reminders are in Chat with myself: turn on Erevos chats in Settings → General → Modules to keep them.')}</Text> : null}
-      {(events ?? []).map((event, n) => (
-        <View key={n} style={{ gap: space.xs, paddingVertical: space.xs }}>
-          <Text variant="bodyStrong">{event.title || '—'}</Text>
-          {event.place ? <Text tone="muted">{event.place}</Text> : null}
-          <Row>
-            <Text variant="caption" tone="muted" style={{ flex: 1 }}>
-              {event.due <= now ? t('Already past') : added.has(n) ? t('Added') : t('Reminds you on {when}.', { when: laterLabel(event.due) })}
-            </Text>
-            {at && event.due > now && !added.has(n) ? <Button compact kind="secondary" title={t('Add')} onPress={() => void add([{ event, n }])} /> : null}
-          </Row>
-        </View>
-      ))}
+      {(events ?? []).map((event, n) => {
+        const due = dueOf(event);
+        return (
+          <View key={n} style={{ gap: space.xs, paddingVertical: space.xs }}>
+            <Text variant="bodyStrong">{event.title || '—'}</Text>
+            {event.place ? <Text tone="muted">{event.place}</Text> : null}
+            <Row>
+              <Text variant="caption" tone="muted" style={{ flex: 1 }}>
+                {due === null ? t('Already past') : added.has(n) ? t('Added') : t('Reminds you on {when}.', { when: laterLabel(due) })}
+              </Text>
+              {at && due !== null && !added.has(n) ? <Button compact kind="secondary" title={t('Add')} onPress={() => void add([{ event, n, due }])} /> : null}
+            </Row>
+          </View>
+        );
+      })}
       {at && open.length > 1 ? <Button title={t('Add all')} onPress={() => void add(open)} /> : null}
       <Text variant="caption" tone="muted">
         {t('Read on this phone only. Each goes in Chat with myself, and only says “Reminder” on the phone at that time.')}

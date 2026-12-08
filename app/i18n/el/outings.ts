@@ -268,4 +268,10 @@ export const outingsText: Record<string, string> = {
   "Not on a Wi-Fi or hotspot: turn on your hotspot, have the others join it, and try again.": "Δεν είσαι σε Wi-Fi ή hotspot: άνοιξε το hotspot σου, να συνδεθούν οι άλλοι, και ξαναδοκίμασε.",
   "This device cannot give maps.": "Αυτή η συσκευή δεν μπορεί να δώσει χάρτες.",
   "The maps could not be made ready.": "Οι χάρτες δεν ετοιμάστηκαν.",
+  "Map: missing. An area of a map is not on the server: a member who has it gives it with Give the maps, on the same Wi-Fi or hotspot.": "Χάρτης: λείπει. Μια περιοχή χάρτη δεν είναι στον server: ένα μέλος που την έχει τη δίνει με «Δώσε τους χάρτες», στο ίδιο Wi-Fi ή hotspot.",
+  "The map from {name} needs {size} free on this phone: make room, and try again.": "Ο χάρτης από {name} χρειάζεται {size} ελεύθερα σε αυτό το τηλέφωνο: κάνε χώρο και δοκίμασε ξανά.",
+  "No room on this phone to make the maps ready: each takes its size again while you give it.": "Δεν υπάρχει χώρος σε αυτό το τηλέφωνο για να ετοιμαστούν οι χάρτες: όσο τους δίνεις, ο καθένας πιάνει άλλη μια φορά το μέγεθός του.",
+  "It counts on this phone while Erevos runs with this space open, in the background too. With Erevos closed, no one is told.": "Μετράει σε αυτό το τηλέφωνο όσο το Erevos τρέχει με αυτόν τον χώρο ανοιχτό, και στο παρασκήνιο. Με το Erevos κλειστό, δεν ειδοποιείται κανείς.",
+  "While the outing goes on, this phone keeps where it went, encrypted here and sent nowhere. At the end you keep the route or delete it.": "Όσο κρατά η εκδρομή, αυτό το τηλέφωνο κρατά από πού πέρασε, κρυπτογραφημένα εδώ, χωρίς να το στέλνει πουθενά. Στο τέλος κρατάς τη διαδρομή ή τη διαγράφεις.",
+  "It uses an area of a map that only a member can give: once you are in, on the same Wi-Fi or hotspot, Give the maps on their phone brings it.": "Χρησιμοποιεί μια περιοχή χάρτη που μόνο ένα μέλος μπορεί να δώσει: μόλις μπεις, στο ίδιο Wi-Fi ή hotspot, το «Δώσε τους χάρτες» στο δικό του τηλέφωνο τη φέρνει.",
 };

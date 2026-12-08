@@ -88,6 +88,11 @@ export function readIcs(bytes: Uint8Array): IcsEvent[] {
   return events.sort((a, b) => a.start - b.start);
 }
 
+/** When an event reminds, from `now`: its alarm, or its start once the alarm has gone by; null when it has started. */
+export function icsDue(event: IcsEvent, now: number): number | null {
+  return event.due > now ? event.due : event.start > now ? event.start : null;
+}
+
 /** What a reminder of an event says: its title, and where. */
 export function icsNoteText(event: IcsEvent): string {
   return [event.title || '—', event.place].filter(Boolean).join('\n');

@@ -268,4 +268,10 @@ export const outingsText: Record<string, string> = {
   "Not on a Wi-Fi or hotspot: turn on your hotspot, have the others join it, and try again.": "Niste na Wi-Fi-ju ni hotspotu: uključite hotspot, neka se drugi povežu, pa pokušajte ponovo.",
   "This device cannot give maps.": "Ovaj uređaj ne može davati mape.",
   "The maps could not be made ready.": "Mape nije bilo moguće pripremiti.",
+  "Map: missing. An area of a map is not on the server: a member who has it gives it with Give the maps, on the same Wi-Fi or hotspot.": "Karta: nedostaje. Područje karte nije na serveru: član koji ga ima daje ga sa „Daj mape“, na istom Wi-Fi-ju ili hotspotu.",
+  "The map from {name} needs {size} free on this phone: make room, and try again.": "Karti od {name} treba {size} slobodno na ovom telefonu: oslobodite prostor i pokušajte ponovo.",
+  "No room on this phone to make the maps ready: each takes its size again while you give it.": "Nema mjesta na ovom telefonu da se mape pripreme: svaka ponovo zauzima svoju veličinu dok ih dajete.",
+  "It counts on this phone while Erevos runs with this space open, in the background too. With Erevos closed, no one is told.": "Broji na ovom telefonu dok Erevos radi s ovim prostorom otvorenim, i u pozadini. Kad je Erevos zatvoren, niko nije obaviješten.",
+  "While the outing goes on, this phone keeps where it went, encrypted here and sent nowhere. At the end you keep the route or delete it.": "Dok izlet traje, ovaj telefon pamti kuda je prošao, šifrirano ovdje i nikamo ne šalje. Na kraju zadržite rutu ili je obrišite.",
+  "It uses an area of a map that only a member can give: once you are in, on the same Wi-Fi or hotspot, Give the maps on their phone brings it.": "Koristi područje karte koje samo član može dati: kad uđete, na istom Wi-Fi-ju ili hotspotu, „Daj mape“ na njegovom telefonu ga donosi.",
 };

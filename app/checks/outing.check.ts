@@ -1072,6 +1072,7 @@ test('maps from phone to phone in an outing: given on the same Wi-Fi, brought, c
     take: async () => false,
   };
   const kept = new Map<string, { bytes: Uint8Array; until: number }>();
+  let free: number | null = null;
   const waysOf = (has: Set<string>) => ({
     channel: () => channel,
     mapSource: async (id: string) => (id === map.id ? { size: bytes.length, read: async (at: number, length: number) => bytes.subarray(at, at + length) } : null),
@@ -1089,6 +1090,7 @@ test('maps from phone to phone in an outing: given on the same Wi-Fi, brought, c
       return true;
     },
     has: (id: string) => has.has(id),
+    free: async () => free,
   });
   const giver = new OutingShare();
   const taker = new OutingShare();
@@ -1098,15 +1100,26 @@ test('maps from phone to phone in an outing: given on the same Wi-Fi, brought, c
   // Not on a Wi-Fi or hotspot: nothing is given.
   hosts = [];
   assert.equal(await giver.give(outing, [map]), 'wifi');
-  hosts = ['192.168.43.1'];
+  // An address on the internet only (mobile data, a VPN): not told, so nothing is given.
+  hosts = ['85.12.4.9'];
+  assert.equal(await giver.give(outing, [map]), 'wifi');
+  // No room to copy it for giving: said so.
+  hosts = ['192.168.43.1', '85.12.4.9'];
+  free = 1000;
+  assert.equal(await giver.give(outing, [map]), 'room');
+  free = null;
   assert.equal(await giver.give({ ...outing, maps: [] }, [map]), 'none');
   const given = await giver.give(outing, [map]);
   assert.ok(typeof given === 'object');
+  assert.deepEqual(given.at.hosts, ['192.168.43.1'], 'only its local address is told');
   assert.deepEqual(allowed.get(given.at.key), [given.maps[0].file.id], 'that key takes those chunks only');
   // As it goes in an outing's message, and is read there.
   const read = checkedGive(JSON.parse(JSON.stringify(given)));
   assert.ok(read);
   assert.equal(checkedGive({ ...given, at: { ...given.at, hosts: ['example.com'] } }), null, 'only addresses on the Wi-Fi');
+  // A member who names an address on the internet makes no phone go there.
+  for (const host of ['8.8.8.8', '172.32.0.1', '192.169.1.1', '127.0.0.1', '10.0.0.300']) assert.equal(checkedGive({ ...given, at: { ...given.at, hosts: [host] } }), null, host);
+  assert.deepEqual(checkedGive({ ...given, at: { ...given.at, hosts: ['8.8.8.8', '10.1.2.3', '172.20.0.5', '169.254.3.4'] } })?.at.hosts, ['10.1.2.3', '172.20.0.5', '169.254.3.4']);
   assert.equal(checkedGive({ ...given, maps: [{ ...given.maps[0], map: { ...map, size: 0 } }] }), null);
   // A map the outing does not name is not brought.
   await taker.came({ ...outing, maps: [] }, 7, read);
@@ -1116,6 +1129,20 @@ test('maps from phone to phone in an outing: given on the same Wi-Fi, brought, c
   assert.equal(kept.get(map.id)?.until, outing.until, 'kept for the outing');
   assert.equal(taker.comingOf(map.id), null);
   assert.equal(await readChunk(read.maps[0].file.id, 0), null, 'its chunks deleted once kept');
+  // No room for its chunks and the map: not brought, said so, and tried again when asked.
+  await giver.stopGiving(outing.id);
+  const fresh = await giver.give(outing, [map]);
+  assert.ok(typeof fresh === 'object');
+  kept.clear();
+  free = 2 * map.size;
+  await taker.came(outing, 7, fresh);
+  assert.equal(kept.size, 0);
+  assert.deepEqual(taker.comingOf(map.id), { from: 7, got: 0, of: map.size, failed: true, room: true });
+  assert.equal(taker.canAgain(outing.id), true);
+  free = null;
+  await taker.again(outing.id);
+  assert.deepEqual(kept.get(map.id)?.bytes, bytes, 'brought when tried again');
+  assert.equal(taker.comingOf(map.id), null);
   // Said to be another map than it is: not kept, and said so.
   kept.clear();
   const lying = { ...read, maps: [{ ...read.maps[0], map: { ...map, sha256: '0'.repeat(64) } }] };
