@@ -43,7 +43,7 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { afterEach, test } from 'node:test';
+import { after, afterEach, test } from 'node:test';
 
 import { Call, currentCall } from '../lib/call';
 import type { CallSignal } from '../lib/call-signal';
@@ -52,7 +52,7 @@ import { fromBase64, randomBytes, utf8Decode, utf8Encode } from '../lib/crypto';
 import { bytesSource, dropFile, FileGoneError, keepFile, offerRef, readFile, sendFile, takeFile, watchTakenFiles, type FileOffer } from '../lib/attachments';
 import { addToCollection, deleteItems, loadCollection, setCollectionOption } from '../lock/collection-data';
 import { bodyOf, nextList, readPass, signList, signPass, verifyList, type Body } from '../lib/device-list';
-import { GroupsHeldError, handAccounts, handChunks, handSms, Links, type AccountsWho, type HistoryChoice } from '../lib/devices';
+import { forgetLinks, GroupsHeldError, handAccounts, handChunks, handSms, Links, type AccountsWho, type HistoryChoice } from '../lib/devices';
 import { BlockedContactError, E2E, fromBase64Url, toBase64Url, type Received, type Where } from '../lib/e2e';
 import { sendCopies } from '../lib/fanout';
 import { sendGroupFile, takeGroupFile } from '../lib/group-media';
@@ -284,6 +284,9 @@ const opened: Links[] = [];
 afterEach(() => {
   for (const links of opened.splice(0)) links.close();
 });
+// So do the open space's own links, which a check that opens its chats opens too: their minute's
+// tick would keep the checks from ending.
+after(() => forgetLinks());
 type Opened = Extract<Received, { kind: 'message' }>;
 
 // A relay, and phones on it: each a space of its own with its relay and queue set, its chats and its links.
