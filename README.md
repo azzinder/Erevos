@@ -113,7 +113,7 @@ Moving from one to another is done in **Settings → General → Updates**, and 
 
 The three apps share one core. Lite has only the chats and calls; Erevos adds the Phone, SMS, the Collection and its camera; Erevos+ adds the other networks. Open a group to see it line by line.
 
-Of 157 features: Erevos Lite 111, Erevos 141, Erevos+ 155.
+Of 164 features: Erevos Lite 118, Erevos 148, Erevos+ 162.
 
 <details><summary><b>Getting started and contacts</b></summary>
 
@@ -161,6 +161,7 @@ Of 157 features: Erevos Lite 111, Erevos 141, Erevos+ 155.
 | Block screenshots per chat | ✓ | ✓ | ✓ |
 | Notifications of its own for each chat <sub>Mute, sound, ringtone</sub> | ✓ | ✓ | ✓ |
 | Chat with myself, with folders and reminders | ✓ | ✓ | ✓ |
+| Reminders from outside: any message, a calendar file (.ics), words shared from another app <sub>And a reminder sent to a contact as a calendar file</sub> | ✓ | ✓ | ✓ |
 | Media, links and files by month, with a calendar | ✓ | ✓ | ✓ |
 | Export a chat as a text file <sub>Hidden and imported ones too</sub> | ✓ | ✓ | ✓ |
 | Delete messages from the list, without opening the chat <sub>Groups too</sub> | ✓ | ✓ | ✓ |
@@ -298,6 +299,7 @@ Of 157 features: Erevos Lite 111, Erevos 141, Erevos+ 155.
 | Automatic to Google Drive <sub>Not in the F-Droid build</sub> | ✓ | ✓ | ✓ |
 | Pieces of the password with friends (e.g. 2 of 3) | ✓ | ✓ | ✓ |
 | Says what it holds, restore test, progress in notifications | ✓ | ✓ | ✓ |
+| A word on the home screen after two weeks with no backup | ✓ | ✓ | ✓ |
 | Move to a new phone with everything, hidden chats too | ✓ | ✓ | ✓ |
 | The phone's SMS and calls in the backups |  | ✓ | ✓ |
 | Signal, Session, Telegram, Messenger in the backups |  |  | ✓ |
@@ -316,11 +318,16 @@ Of 157 features: Erevos Lite 111, Erevos 141, Erevos+ 155.
 | Replies go over LoRa too <sub>A waiting message leaves as soon as the radio is ready</sub> | ✓ | ✓ | ✓ |
 | Live location: 15 minutes, 1 hour, 8 hours or until you stop it <sub>In hidden chats too, never over LoRa there</sub> | ✓ | ✓ | ✓ |
 | Outings with a leader, members' map, SOS, «Call 112», «Ready?» <sub>For those without a radio too</sub> | ✓ | ✓ | ✓ |
+| New outing in the home menu, pinned at the top of the chats while it lasts | ✓ | ✓ | ✓ |
+| «I'm fine» on a timer: if you do not say it, the others are told, with where you are | ✓ | ✓ | ✓ |
+| The route of an outing, kept encrypted on the phone or deleted at the end | ✓ | ✓ | ✓ |
 | A base phone that bridges LoRa and the internet | ✓ | ✓ | ✓ |
 | SOS to everyone, a mailbox at the base, «heard you X minutes ago» | ✓ | ✓ | ✓ |
 | Smart location pace: when you move, and every 6 minutes when still | ✓ | ✓ | ✓ |
 | Offline maps of roads, paths and peaks, from our server, through Tor too <sub>Drawn on the phone, nothing from other servers</sub> | ✓ | ✓ | ✓ |
 | Maps encrypted on the phone | ✓ | ✓ | ✓ |
+| Only an area of a map, 25 to 150 km around a place <sub>A few hundred MB instead of a whole country</sub> | ✓ | ✓ | ✓ |
+| Maps from phone to phone in an outing, with no internet <sub>On the same Wi-Fi or a hotspot, end-to-end encrypted</sub> | ✓ | ✓ | ✓ |
 | The radio on an outing: GPS only then, a repeater up high | ✓ | ✓ | ✓ |
 
 </details>
