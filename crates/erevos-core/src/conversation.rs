@@ -338,12 +338,13 @@ impl Conversation {
         let header = Header::from_bytes(r.take(Header::LEN)?)?;
         if !pq {
             // Once the post-quantum ratchet has made a key with the other side
-            // (an epoch past the first, which takes their post-quantum
-            // messages), a message sealed with the classic ratchet alone is
-            // refused: whoever learned only the classic keys could have made
-            // it. One they sealed before, still on its way, has its key kept
-            // already, as the later ones went past it: it still opens.
-            if self.pq.as_ref().is_some_and(|pq| pq.epoch() > 0) && !self.session.has_skipped(&header) {
+            // (an epoch past the first, which takes many of their
+            // post-quantum messages both ways), a message sealed with the
+            // classic ratchet alone is refused: whoever learned only the
+            // classic keys could have made it, in the place of one of theirs
+            // held back. One they sealed before it was on, come later still,
+            // is refused too.
+            if self.pq.as_ref().is_some_and(|pq| pq.epoch() > 0) {
                 return Err(Error::Crypto);
             }
             return self.decrypt(&header, r.rest());
@@ -781,8 +782,20 @@ mod tests {
         let before = b.to_secret_bytes();
         assert!(matches!(b.open(&forged), Err(Error::Crypto)));
         assert_eq!(b.to_secret_bytes(), before);
-        // The classic message sealed before, come late, still opens.
-        assert_eq!(b.open(&early).unwrap(), b"classic, early");
+        // Nor does one sealed before, come only now: it could be one made in the
+        // place of a post-quantum message held back.
+        assert!(b.open(&early).is_err());
+        let (mut a2, mut b2) = pair_of_conversations();
+        talk(&mut a2, &mut b2, 1);
+        a2.enable_pq();
+        b2.enable_pq();
+        talk(&mut a2, &mut b2, 30);
+        let forger = classic_only(&a2);
+        let held_back = a2.seal(b"real").unwrap();
+        b2.open(&a2.seal(b"next").unwrap()).unwrap();
+        let mut forger = forger;
+        assert!(b2.open(&forger.seal(b"forged").unwrap()).is_err());
+        assert_eq!(b2.open(&held_back).unwrap(), b"real");
         // And the conversation goes on.
         talk(&mut a, &mut b, 2);
         // Before any post-quantum key is made, a classic message still opens.

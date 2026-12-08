@@ -18,7 +18,8 @@ import { fontStyle, Text } from './ui';
 // Backups opens; **Not now** says it again in three days. Before it, a restore that was cut off
 // (lock/restored.ts restoreCutOff: the app killed or the phone off while it put a backup back): the
 // phone may be part backup, part before, so it says to restore the same backup again, until a
-// restore ends; **Not now** says it again at the next start.
+// restore ends or a backup is made by hand (what the phone holds then is kept); **Not now** says it
+// again at the next start.
 
 export function BackupBanner() {
   const { colors } = useTheme();
@@ -27,20 +28,24 @@ export function BackupBanner() {
   const [later, setLater] = useState(false);
   useEffect(() => {
     let live = true;
-    void restoreCutOff()
-      .then((at) => {
-        if (live) setCutOff(at > 0);
-      })
-      .catch(() => undefined);
+    const cut = () =>
+      void restoreCutOff()
+        .then((at) => {
+          if (live) setCutOff(at > 0);
+        })
+        .catch(() => undefined);
+    cut();
     if (!CAN_BACK_UP) return () => {
       live = false;
     };
-    const look = () =>
+    const look = () => {
+      cut();
       void backupReminder()
         .then((d) => {
           if (live) setDays(d);
         })
         .catch(() => undefined);
+    };
     look();
     const stop = onBackupRemind(look);
     const timer = setInterval(look, 3600_000);

@@ -3968,7 +3968,7 @@ collegato.
 **Un ripristino interrotto:** se Erevos si chiude mentre ripristina un backup (chiuso a forza o con il telefono spento),
 il telefono può essere in parte backup, in parte di prima. All’avvio successivo la schermata iniziale dice **Il
 ripristino non è finito**: ripristina di nuovo lo stesso backup (un tocco apre Backup). **Non ora** lo ripete
-all’avvio successivo.
+all’avvio successivo. Anche un backup fatto a mano lo chiude.
 
 1. **Crea un backup:** sotto **Crea un backup**, tocca **In una cartella**, scegli una cartella (sul telefono, su una
    scheda di memoria, o in un’app cloud che vi mostra le sue cartelle; su un computer, qualsiasi cartella), scrivi due

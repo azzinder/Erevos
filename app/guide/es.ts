@@ -3950,7 +3950,7 @@ días. No en un dispositivo vinculado.
 **Una restauración cortada:** si Erevos se cierra mientras restaura una copia de seguridad (forzado o con el teléfono
 apagado), el teléfono puede quedar en parte copia, en parte de antes. Al iniciar de nuevo, la pantalla de inicio dice
 **La restauración no terminó**: restaura otra vez la misma copia (un toque abre Copias de seguridad). **Ahora no** lo
-vuelve a decir en el siguiente inicio.
+vuelve a decir en el siguiente inicio. Una copia hecha a mano también lo termina.
 
 1. **Hacer una copia de seguridad:** en **Hacer una copia de seguridad**, toca **En una carpeta**, elige una carpeta
    (en el teléfono, una tarjeta de memoria, o una app en la nube que muestre ahí sus carpetas; en un ordenador,

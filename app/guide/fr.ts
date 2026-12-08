@@ -4154,7 +4154,7 @@ jours. Pas sur un appareil lié.
 **Une restauration interrompue :** si Erevos se ferme pendant qu’il restaure une sauvegarde (tué, ou le téléphone
 éteint), le téléphone peut être en partie sauvegarde, en partie d’avant. Au démarrage suivant, l’écran d’accueil dit
 **La restauration n’est pas allée au bout** : restaure à nouveau la même sauvegarde (un geste ouvre Sauvegardes).
-**Pas maintenant** le redit au démarrage suivant.
+**Pas maintenant** le redit au démarrage suivant. Une sauvegarde faite à la main l’arrête aussi.
 
 1. **Créer une sauvegarde :** sous **Créer une sauvegarde**, appuie sur **Dans un dossier**, choisis un dossier (sur
    le téléphone, une carte mémoire, ou une app cloud qui y montre ses dossiers ; sur un ordinateur, n’importe quel

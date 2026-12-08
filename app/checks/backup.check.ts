@@ -17,6 +17,7 @@ import { join } from 'node:path';
 import { mock, test } from 'node:test';
 
 import { decryptBytes, encryptBytes, HARD, hardCost, nodeStyleGcm, randomBytes, setGcm, setHardCost, setPbkdf2, sha256Bytes, toHex, utf8Decode, utf8Encode, webCryptoPbkdf2 } from '../lib/crypto';
+import { backupMade } from '../lib/backup-remind';
 import { backupSummary, madeByName } from '../lib/backup-summary';
 import { SmsLink } from '../lib/sms-link';
 import { sendDue, waitsForOwner } from '../lib/sms-later';
@@ -289,6 +290,10 @@ t('a restore cut off midway (the app killed, the phone off) is still said at the
   assert.ok((await restoreCutOff()) > 0);
   const again = await backUp(await backupKey('backup-pass'));
   await restoreBackup(await openBackup(again, 'backup-pass'), fromShelf);
+  assert.equal(await restoreCutOff(), 0);
+  // Or a backup made by hand, keeping the phone as it is.
+  store.set('erevos.restoring', String(Date.now()));
+  await backupMade();
   assert.equal(await restoreCutOff(), 0);
 });
 

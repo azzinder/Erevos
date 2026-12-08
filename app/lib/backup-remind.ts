@@ -5,6 +5,7 @@
 import { loadCloudBackup } from './backup-cloud';
 import { loadAutoBackup } from './backup-folder';
 import { loadDriveBackup } from './google-drive';
+import { endRestoring } from '../lock/restored';
 import { secureGet, secureSet } from './secure';
 
 // A word on the home screen when no backup was made for REMIND_AFTER (#132): one made by hand, or
@@ -42,6 +43,8 @@ async function save(value: Remind) {
 
 /** A backup was made, by hand or by itself, now. */
 export async function backupMade(now = Date.now()): Promise<void> {
+  // A restore cut off is no more to be said: what the phone holds now is what was kept.
+  await endRestoring().catch(() => undefined);
   const was = await load(now);
   await save({ ...was, made: Math.max(was.made, now), later: 0 });
 }

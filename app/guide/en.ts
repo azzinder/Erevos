@@ -3655,7 +3655,7 @@ with how many days; one tap opens Backups, **Not now** says it again in three da
 
 **A restore cut off:** if Erevos closes while it restores a backup (killed, or the phone turned off), the phone may be
 part backup, part before. At the next start the home screen says **The restore did not finish**: restore the same
-backup again (one tap opens Backups). **Not now** says it again at the next start.
+backup again (one tap opens Backups). **Not now** says it again at the next start. A backup made by hand ends it too.
 
 1. **Make a backup:** under **Make a backup**, tap **Into a folder**, choose a folder (on the phone, a memory card, or
    a cloud app that shows its folders there; on a computer, any folder), type a password for the backup twice (at

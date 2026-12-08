@@ -103,7 +103,8 @@ The twelfth release candidate of Erevos Lite: Erevos 3.0.0-rc.12 for Erevos's ow
 - **A restore that was cut off is said**: Erevos killed or the phone turned off while a backup is restored could leave
   the phone part backup, part before, with nothing to say so. A mark kept outside any backup is set before the restore
   writes anything and taken away once it is over, done or put back; still there at the next start, the home screen says
-  **The restore did not finish**, to restore the same backup again (one tap opens Backups). `app/lock/restored.ts`,
+  **The restore did not finish**, to restore the same backup again (one tap opens Backups), until a restore ends or a
+  backup is made by hand. `app/lock/restored.ts`,
   `app/lock/backup.ts`, `app/components/backup-banner.tsx`.
 
 ### Under the hood
@@ -126,8 +127,9 @@ The twelfth release candidate of Erevos Lite: Erevos 3.0.0-rc.12 for Erevos's ow
   memory. A file taken out of an export's zip may now grow to 64 MB at most, and to no more than 100 times its packed
   size (text packs 10 to 20 times smaller; such a zip a thousand). `crates/erevos-import/src/zip.rs`.
 - **After post-quantum keys are made, a classic-only message is refused**: once the post-quantum ratchet of a
-  conversation has made a key with the other side, a message sealed with the classic ratchet alone (which whoever
-  learned only the classic keys could make) no longer opens; one the other side sealed before, still on its way, does.
+  conversation has made a key with the other side (many post-quantum messages both ways), a message sealed with the
+  classic ratchet alone, which whoever learned only the classic keys could make, even in the place of a real one held
+  back, no longer opens; one sealed before the switch and come only that late no longer does either.
   `crates/erevos-core/src/conversation.rs`.
 - **A restored chat whose new conversation starts later holds its old chains too**: a chat moved into hidden chats, put
   back while the space's chats were not open, started its new conversation once they were, but its old ones could

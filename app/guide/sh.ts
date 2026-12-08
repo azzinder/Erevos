@@ -3768,7 +3768,7 @@ povezanom uređaju.
 **Prekinuto vraćanje:** ako se Erevos zatvori dok vraća rezervnu kopiju (ugašen ili telefon isključen), telefon može
 biti dijelom rezervna kopija, dijelom od ranije. Pri sljedećem pokretanju početni ekran kaže **Vraćanje nije završeno**:
 vratite istu rezervnu kopiju ponovo (jedan dodir otvara Rezervne kopije). **Ne sada** ga ponavlja pri sljedećem
-pokretanju.
+pokretanju. Ručno napravljena rezervna kopija ga takođe završava.
 
 1. **Napravi rezervnu kopiju:** pod **Napravi rezervnu kopiju** dodirnite **U folder**, izaberite folder (na telefonu,
    memorijskoj kartici ili u aplikaciji za oblak koja tamo prikazuje svoje foldere; na računaru, bilo koji folder),

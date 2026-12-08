@@ -4189,7 +4189,7 @@ auf einem verknüpften Gerät.
 **Eine abgebrochene Wiederherstellung:** Wird Erevos geschlossen, während es ein Backup wiederherstellt (beendet oder
 das Telefon ausgeschaltet), kann das Telefon teils Backup, teils vorher sein. Beim nächsten Start sagt der
 Startbildschirm **Die Wiederherstellung wurde nicht fertig**: Stelle dasselbe Backup noch einmal wieder her (ein Tippen
-öffnet Backups). **Nicht jetzt** sagt es beim nächsten Start wieder.
+öffnet Backups). **Nicht jetzt** sagt es beim nächsten Start wieder. Ein von Hand erstelltes Backup beendet es auch.
 
 1. **Backup erstellen:** Tippe unter **Backup erstellen** auf **In einen Ordner**, wähle einen Ordner (auf dem
    Telefon, einer Speicherkarte oder einer Cloud-App, die dort ihre Ordner zeigt; auf einem Computer jeden Ordner),

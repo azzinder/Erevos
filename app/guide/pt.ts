@@ -3925,7 +3925,7 @@ backup**, com quantos dias; um toque abre Backups, **Agora não** repete em trê
 
 **Uma restauração interrompida:** se o Erevos fechar enquanto restaura um backup (forçado ou com o celular desligado),
 o celular pode ficar parte backup, parte de antes. Na próxima abertura, a tela inicial diz **A restauração não
-terminou**: restaure o mesmo backup de novo (um toque abre Backups). **Agora não** repete na próxima abertura.
+terminou**: restaure o mesmo backup de novo (um toque abre Backups). **Agora não** repete na próxima abertura. Um backup feito à mão também o encerra.
 
 1. **Fazer um backup:** em **Fazer um backup**, toque em **Numa pasta**, escolha uma pasta (no celular, num cartão de
    memória, ou num app de nuvem que mostre as pastas dele ali; num computador, qualquer pasta), digite duas vezes uma
