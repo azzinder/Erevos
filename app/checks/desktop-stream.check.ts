@@ -26,7 +26,7 @@ const require = createRequire(import.meta.url);
 const { Streams, rewritePlaylist, isPlaylist, publicAddress, vetted, pinned, askPinned } = require('../../desktop/stream.js') as {
   Streams: new (origin: string, options?: { resolve?: (host: string) => Promise<string[]>; ask?: (options: Asked) => Promise<IncomingMessage> }) => StreamsType;
   publicAddress: (address: unknown) => boolean;
-  vetted: (host: string, resolve: (host: string) => Promise<string[]>) => Promise<string>;
+  vetted: (host: string, resolve: (host: string) => Promise<string[]>) => Promise<string[]>;
   askPinned: (options: Asked) => Promise<IncomingMessage>;
   pinned: (address: string) => (host: string, options: unknown, callback?: unknown) => void;
   rewritePlaylist: (text: string, base: string, address: (link: string) => string | null) => string;
@@ -283,8 +283,9 @@ test('only addresses of the internet are ever asked', async () => {
   ]) assert.equal(publicAddress(address), false, String(address));
 
   // A name: every address it gives must be the internet's, and one of them is asked.
-  assert.equal(await vetted('site.example', resolve), '93.184.215.14');
-  assert.equal(await vetted('[2606:4700:4700::1111]', resolve), '2606:4700:4700::1111');
+  assert.deepEqual(await vetted('site.example', resolve), ['93.184.215.14']);
+  assert.deepEqual(await vetted('cdn.example', resolve), ['2606:2800:21f:cb07:6820:80da:af6b:8b2c', '93.184.215.14']);
+  assert.deepEqual(await vetted('[2606:4700:4700::1111]', resolve), ['2606:4700:4700::1111']);
   for (const host of ['home.example', 'local.example', 'ula.example', 'mapped.example', 'both.example', '127.0.0.1', '[::1]', '[::ffff:7f00:1]', 'nowhere.example']) {
     await assert.rejects(vetted(host, resolve), host);
   }
@@ -376,4 +377,36 @@ test("the request goes to the address checked, with the name for the server's ce
   assert.ok(hello.length > 0);
   assert.equal(hello[0], 0x16);
   assert.ok(hello.includes(Buffer.from('stream.example')));
+});
+
+test("an address that cannot be reached is passed over for the name's next one, both checked", async () => {
+  // cdn.example gives an IPv6 address first: on a computer with no working IPv6 it fails at once.
+  const tried: string[] = [];
+  const streams = new Streams(ORIGIN, {
+    resolve,
+    ask: (options: Asked) => {
+      tried.push(options.address);
+      if (options.address.includes(':')) return Promise.reject(Object.assign(new Error('connect ENETUNREACH'), { code: 'ENETUNREACH' }));
+      return ask(options);
+    },
+  });
+  const token = streams.add('https://cdn.example/moved/seg1.ts');
+  const piece = await get(streams, `${ORIGIN}/__stream/${token}/0`);
+  assert.equal(piece.status, 200);
+  assert.deepEqual(Buffer.from(await piece.arrayBuffer()), SEGMENT);
+  assert.deepEqual(tried, ['2606:2800:21f:cb07:6820:80da:af6b:8b2c', '93.184.215.14']);
+  // None can be reached: the last one's failure, and nothing more is asked.
+  tried.length = 0;
+  const none = new Streams(ORIGIN, {
+    resolve,
+    ask: (options: Asked) => {
+      tried.push(options.address);
+      return Promise.reject(new Error('connect ECONNREFUSED'));
+    },
+  });
+  const other = none.add('https://cdn.example/moved/seg1.ts');
+  assert.equal((await get(none, `${ORIGIN}/__stream/${other}/0`)).status, 502);
+  assert.equal(tried.length, 2);
+  streams.clear();
+  none.clear();
 });

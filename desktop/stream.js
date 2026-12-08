@@ -106,20 +106,23 @@ async function resolveAll(host) {
   return (await dns.promises.lookup(host, { all: true, verbatim: true })).map((found) => found.address);
 }
 
+// The most addresses of one name tried, one after another, when one cannot be reached.
+const MOST_ADDRESSES = 4;
+
 /**
- * The address to ask `host` at: itself when it is one, or else one of those its lookup gave, all
- * of which must be the internet's. Throws when one is not, or there are none.
+ * The addresses to ask `host` at, in the order to try them: itself when it is one, or else those
+ * its lookup gave, all of which must be the internet's. Throws when one is not, or there are none.
  */
 async function vetted(host, resolve) {
   const bare = host.startsWith('[') && host.endsWith(']') ? host.slice(1, -1) : host;
   if (net.isIP(bare)) {
     if (!publicAddress(bare)) throw new Error('not an internet address');
-    return bare;
+    return [bare];
   }
   const found = await resolve(bare);
   if (!Array.isArray(found) || found.length === 0) throw new Error('no address');
   if (!found.every(publicAddress)) throw new Error('not an internet address');
-  return found[0];
+  return [...new Set(found)].slice(0, MOST_ADDRESSES);
 }
 
 /** A lookup that gives `address` alone, whatever it is asked: the one checked. */
@@ -431,9 +434,18 @@ class Streams {
     let at = link;
     try {
       for (let hops = 0; ; hops += 1) {
-        const address = await vetted(new URL(at).hostname, this.resolve);
-        if (control.signal.aborted) throw new Error('stopped');
-        const answer = await this.ask({ url: at, address, headers: { ...headers }, signal: control.signal });
+        const addresses = await vetted(new URL(at).hostname, this.resolve);
+        // Each checked address in turn, as Chromium does, until one answers: an IPv6 one first,
+        // on a computer whose IPv6 does not work, fails at once and the next is asked.
+        let answer = null;
+        for (let i = 0; !answer; i += 1) {
+          if (control.signal.aborted) throw new Error('stopped');
+          try {
+            answer = await this.ask({ url: at, address: addresses[i], headers: { ...headers }, signal: control.signal });
+          } catch (error) {
+            if (control.signal.aborted || i + 1 >= addresses.length) throw error;
+          }
+        }
         const status = answer.statusCode;
         const location = [answer.headers.location].flat()[0];
         if ([301, 302, 303, 307, 308].includes(status) && typeof location === 'string') {
