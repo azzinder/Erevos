@@ -283,6 +283,13 @@ bilješke, fotografije, datoteke i glasovne poruke, kao i kod razgovora.
   podsjeti, izaberite vrijeme (**Za 1 sat**, **Večeras u 20:00**, **Sutra u 09:00** ili bilo koji dan, sat i minut) i
   dodirnite **Podsjeti me**. Ide u Razgovor sa sobom, sa zvonom i svojim vremenom. U razgovoru, **+** → **Podsjeti me**,
   ili zadržavanje prsta na strelici za slanje, i bilješci koju pišete daje vrijeme.
+- **Spolja:** meni poruke ima **Podsjeti me** u svakom razgovoru. Kalendarska datoteka (.ics) u razgovoru ima **Dodaj u
+  podsjetnike**: prikazuje njene događaje, svaki s vremenom podsjećanja (njegov prvi alarm, ili kada počinje), da ih
+  dodate jedan po jedan ili sa **Dodaj sve**; onaj koji je prošao se ne nudi. Riječi ili kalendarska datoteka
+  podijeljeni s Erevosom iz druge aplikacije imaju **Podsjeti me** ili **Dodaj u podsjetnike** iznad razgovora.
+  Kalendarska datoteka se čita samo na telefonu i nikamo se ne šalje. U razgovoru, **+** → **Podsjetnik** šalje kontaktu
+  podsjetnik kao kalendarsku datoteku: napišite šta, izaberite kada i dodirnite **Pošalji**; podsjeća samo ako je
+  kontakt doda, u Erevos ili u svoj kalendar.
 - **U zadano vrijeme**, na Androidu, telefon prikazuje obavijest, **Reminder** (ili **3 reminders**) – „Open Chat with
   myself to read it“, nikad ono što podsjetnik kaže, i kad je Erevos zatvoren i zaključan; kad je dodirnete, otvara
   Razgovor sa sobom, nakon lozinke. Dok ne otvorite razgovor, podsjetnik se prikazuje u njegovom redu na vrhu

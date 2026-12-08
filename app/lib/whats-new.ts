@@ -33,6 +33,7 @@ export const NEXT: Changes = {
     mark("**I'm fine on a timer in an outing**: choose 30 minutes, 1 hour or 2 hours and tap **I'm fine** before the time runs out; if you do not, your phone tells the others by itself, with where you are, over LoRa too. See [Outings](#outing)."),
     mark("**The route of an outing**: while it lasts, your phone keeps where it went, sealed in the space and sent nowhere; when it ends, **Keep it** keeps the route under **Kept routes**, to see on the map, and **Delete it** deletes it. See [Outings](#outing)."),
     mark("**Maps from phone to phone in an outing**: with no internet, a member taps **Give the maps**, and the others on the same Wi-Fi or on that phone's hotspot get the maps they lack by themselves, with no server, end-to-end encrypted. See [Outings](#outing)."),
+    mark("**Reminders from outside**: **Remind me** on any message of a chat; a calendar file (.ics) in a chat, or shared to Erevos from another app, gives its events to add as reminders, read on the phone only; words shared in can be a reminder too; and **+** → **Reminder** sends a contact a reminder as a calendar file, which reminds them if they add it."),
   ],
   underTheHood: [],
 };

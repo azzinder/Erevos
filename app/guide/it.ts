@@ -291,6 +291,13 @@ foto, file e messaggi vocali, come per le chat.
   ricordarti, scegli un’ora (**Tra 1 ora**, **Stasera 20:00**, **Domani 09:00**, o qualsiasi giorno, ora e minuto) e
   tocca **Ricordamelo**. Va nella Chat con me stesso, con una campanella e la sua ora. Nella chat, **+** →
   **Ricordamelo**, o tenere premuta la freccia di invio, dà un’ora anche alla nota che scrivi.
+- **Da fuori:** il menu di un messaggio ha **Ricordamelo** in ogni chat. Un file di calendario (.ics) in una chat ha
+  **Aggiungi ai promemoria**: mostra i suoi eventi, ognuno con quando ricorda (il suo primo avviso, o quando inizia), da
+  aggiungere uno per uno o con **Aggiungi tutti**; uno già passato non è offerto. Parole o un file di calendario
+  condivisi con Erevos da un’altra app hanno **Ricordamelo** o **Aggiungi ai promemoria** sopra le chat. Un file di
+  calendario è letto solo sul telefono, mai inviato altrove. In una chat, **+** → **Promemoria** invia al contatto un
+  promemoria come file di calendario: scrivi cosa, scegli quando e tocca **Invia**; ricorda solo se il contatto lo
+  aggiunge, in Erevos o nel suo calendario.
 - **All’ora stabilita**, su Android, il telefono mostra una notifica, **Reminder** (o **3 reminders**) – «Open Chat
   with myself to read it», mai quello che dice, anche con Erevos chiuso e bloccato; se la tocchi, apre la Chat con me
   stesso, dopo la password. Finché non apri la chat, il promemoria appare sulla sua riga in cima alle chat, con un

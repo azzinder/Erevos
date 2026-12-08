@@ -32,9 +32,9 @@ function Stepper({ label, value, onStep }: { label: string; value: string; onSte
 
 /**
  * Picks a time ahead and gives it to `onPick`, with Send later, or `remind`: with Remind me, for a
- * reminder of Chat with myself. One gone by, or more than a year ahead, cannot be picked.
+ * reminder of Chat with myself, or `them`: with Send, for a reminder sent to a contact. One gone by, or more than a year ahead, cannot be picked.
  */
-export function LaterPicker({ onPick, remind = false }: { onPick: (at: number) => void; remind?: boolean }) {
+export function LaterPicker({ onPick, remind = false, them = false }: { onPick: (at: number) => void; remind?: boolean; them?: boolean }) {
   const [at, setAt] = useState(() => firstLater());
   const ahead = at > Date.now();
   const fits = canPick(at);
@@ -53,14 +53,16 @@ export function LaterPicker({ onPick, remind = false }: { onPick: (at: number) =
       </Row>
       <Text variant="caption" tone={fits ? 'muted' : undefined}>
         {fits
-          ? remind
+          ? them
+            ? t('Reminds them on {when}, if they add it.', { when: laterLabel(at) })
+            : remind
             ? t('Reminds you on {when}.', { when: laterLabel(at) })
             : t('Goes on {when}.', { when: laterLabel(at) })
           : ahead
             ? t('At most a year ahead.')
             : t('That time has gone by. Choose one ahead.')}
       </Text>
-      <Button title={remind ? t('Remind me') : t('Send later')} compact disabled={!fits} onPress={() => canPick(at) && onPick(at)} />
+      <Button title={them ? t('Send') : remind ? t('Remind me') : t('Send later')} compact disabled={!fits} onPress={() => canPick(at) && onPick(at)} />
     </View>
   );
 }

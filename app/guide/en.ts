@@ -273,6 +273,12 @@ with chats.
   (**In 1 hour**, **Tonight 20:00**, **Tomorrow 09:00**, or any day, hour and minute) and tap **Remind me**. It goes in
   Chat with myself, with a bell and its time. In the chat, **+** → **Remind me**, or holding the send arrow, gives the
   note you write a time too.
+- **From outside:** a message's menu has **Remind me** in any chat. A calendar file (.ics) in a chat has **Add to
+  reminders**: it shows its events, each with when it reminds (its first alarm, or when it starts), to add one by one or
+  with **Add all**; one already past is left out. Words or a calendar file shared to Erevos from another app have
+  **Remind me** or **Add to reminders** above the chats. A calendar file is read on the phone only, never sent anywhere.
+  In a chat, **+** → **Reminder** sends the contact a reminder as a calendar file: write what, pick when, and tap
+  **Send**; it reminds them only if they add it, in Erevos or in their calendar.
 - **At its time**, on Android, the phone shows a notice, **Reminder** (or **3 reminders**) – "Open Chat with myself to
   read it", never what it says, with Erevos closed and locked too; tapped, it opens Chat with myself, after the
   password. Until you open the chat, the reminder shows on its row at the top of the chats, with a count, and in the

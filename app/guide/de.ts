@@ -306,6 +306,14 @@ Ein Backup nimmt alles davon mit, Notizen, Fotos, Dateien und Sprachnachrichten,
   eine Stunde und Minute) und tippe auf **Erinnern**. Sie landet in „Chat mit mir selbst“, mit einer Glocke und ihrer
   Zeit. Im Chat gibt **+** → **Erinnern**, oder das Gedrückthalten des Sendepfeils, auch der Notiz, die du schreibst,
   eine Zeit.
+- **Von außen:** Das Menü einer Nachricht hat in jedem Chat **Erinnern**. Eine Kalenderdatei (.ics) in einem Chat hat
+  **Zu Erinnerungen hinzufügen**: Sie zeigt ihre Termine, jeden mit dem Zeitpunkt der Erinnerung (sein erster Alarm,
+  oder wann er beginnt), zum Hinzufügen einzeln oder mit **Alle hinzufügen**; ein vergangener wird nicht angeboten.
+  Worte oder eine Kalenderdatei, die du aus einer anderen App an Erevos teilst, haben **Erinnern** oder **Zu
+  Erinnerungen hinzufügen** über den Chats. Eine Kalenderdatei wird nur auf dem Telefon gelesen und nirgendwohin
+  gesendet. In einem Chat sendet **+** → **Erinnerung** dem Kontakt eine Erinnerung als Kalenderdatei: Schreib, woran,
+  wähle wann und tippe auf **Senden**; sie erinnert nur, wenn der Kontakt sie hinzufügt, in Erevos oder im eigenen
+  Kalender.
 - **Zu ihrer Zeit** zeigt das Telefon auf Android eine Benachrichtigung, **Reminder** (oder **3 reminders**) –
   „Open Chat with myself to read it“, nie den Text der Erinnerung, auch wenn Erevos geschlossen und gesperrt ist;
   angetippt öffnet sie „Chat mit mir selbst“, nach dem Passwort. Bis du den Chat öffnest, erscheint die Erinnerung in

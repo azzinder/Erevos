@@ -38,6 +38,10 @@ import { VOICE_KINDS, VOICE_NAMES, type VoiceKind } from '../lib/voice-change';
 import { isWeakSecret, WEAK_SECRET } from '../lib/password-strength';
 import { MAX_VOICE_MS, MIN_VOICE_MS, VoiceAssembler } from '../lib/voice';
 import { deleteClip, loadClip, saveClip, type VoiceRef } from '../lock/voice-clips';
+import { RemindSheet, remindPlace, type RemindOf } from '../components/chat-writing';
+import { IcsSheet, ReminderForSheet } from '../components/ics-sheet';
+import { randomBytes } from '../lib/crypto';
+import { ICS_BYTES, isIcs, readIcs, writeIcs, type IcsEvent } from '../lib/ics';
 import { AUTO_TAKE, FileGoneError, fileSize, keepFile, MAX_FILE, offerRef, onRelay, PiecesMissingError, readFile, sendFile, takeFile, takeOffRelay, takesItself, bytesSource, refSource, type FileOffer, type Source } from '../lib/attachments';
 import { canRingInBackground, loadMessageNotices, loadRingInBackground, messageCameAt, messageGone, screenOfChat, screenOfHidden, showOnScreen } from '../lib/background';
 import { cleanFileName, cleanMime, deleteChunks, mimeOf, type FileKind, type FileMeta, type FileRef } from '../lock/attachment-files';
@@ -819,6 +823,10 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [hearing, setHearing] = useState<(() => Promise<Uint8Array | null>) | null>(null);
   // The text of the message being translated (components/translate-sheet.tsx), or null.
   const [translating, setTranslating] = useState<string | null>(null);
+  // A message to be reminded of, and a calendar file's events to add as reminders (#115).
+  const [reminding, setReminding] = useState<RemindOf | null>(null);
+  const [icsEvents, setIcsEvents] = useState<IcsEvent[] | null>(null);
+  const [remindingThem, setRemindingThem] = useState(false);
   const [replying, setReplying] = useState<Message | null>(null);
   // A thread of the chat shown alone, by the tag of its first message (null: the whole chat), as in a group.
   const [threadRoot, setThreadRoot] = useState<string | null>(null);
@@ -3265,6 +3273,21 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       actions.push({ title: t('In words'), onPress: () => setHearing(() => () => loadClip(voice)) });
     }
     if (canEdit(message)) actions.push({ title: t('Edit'), onPress: () => startEditing(message) });
+    // Any message to be reminded of, in Chat with myself (#115); a calendar file's events as reminders, on a tap.
+    if (remindPlace(hiddenKey ? 'place' : 'space') && !message.sending && (message.text || message.file)) {
+      const text = message.text && !message.sticker && !message.place && !message.poll && !isCallLine(message.text) ? shownLine(message.text) : messageLine(message);
+      actions.push({ title: t('Remind me'), onPress: () => setReminding({ from: message.mine ? t('You') : label(message.peer, shownContacts), text }) });
+    }
+    if (message.file && isIcs(message.file) && !message.file.from && message.file.size <= ICS_BYTES) {
+      const file = message.file;
+      actions.push({
+        title: t('Add to reminders'),
+        onPress: () =>
+          void readFile(file)
+            .then((bytes) => setIcsEvents(bytes ? readIcs(bytes) : []))
+            .catch(() => setIcsEvents([])),
+      });
+    }
     if (message.mine && pollOpen(message) && theyHave(message)) actions.push({ title: t('End poll'), onPress: () => void endPoll(message) });
     if (message.file?.sticker && !message.file.from) actions.push({ title: t('Add to my stickers'), onPress: () => void addToStickers(message.file!) });
     // A photo or file that is here goes into this chat's own Collection too: the space's, or these hidden chats'.
@@ -5157,6 +5180,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     );
   }
 
+  // A reminder for the contact (#115): what and when, as a calendar file, which they add if they want.
+  function sendReminderFor(title: string, at: number) {
+    void sendAttachment('file', async () => ({ name: 'reminder.ics', mime: 'text/calendar', source: bytesSource(writeIcs(title, at, `${toHex(randomBytes(16))}@erevos`)) }));
+  }
+
   // The contact who shared chats hears that they are being taken here, or did not come, for their
   // line (lib/share-rounds.ts takingCame); an Erevos from before takes no notice.
   function tellSharer(identity: string, tag: string, missed: boolean) {
@@ -6774,6 +6802,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   if (CAN_PLACE) tiles.push({ key: 'place', title: t('Location'), icon: 'place', onPress: () => afterSheet(() => setPlacing(true)) });
   tiles.push({ key: 'poll', title: t('Poll'), icon: 'poll', onPress: () => afterSheet(() => setPolling(true)) });
   tiles.push({ key: 'card', title: t('Contact card'), icon: 'contact', onPress: () => afterSheet(() => setSharingCard(true)) });
+  if (selectedContact) tiles.push({ key: 'reminder', title: t('Reminder'), icon: 'later', onPress: () => afterSheet(() => setRemindingThem(true)) });
   const ways: ComposerWay[] = selectedContact
     ? [
         {
@@ -8899,6 +8928,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         />
         <SpeechSheet sound={shown ? hearing : null} onClose={() => setHearing(null)} />
         <TranslateSheet text={shown ? translating : null} onClose={() => setTranslating(null)} />
+        <RemindSheet of={shown ? reminding : null} where={hiddenKey ? 'place' : 'space'} onClose={() => setReminding(null)} say={setNote} />
+        <ReminderForSheet visible={remindingThem && shown} onClose={() => setRemindingThem(false)} onSend={sendReminderFor} />
+        <IcsSheet events={shown ? icsEvents : null} at={remindPlace(hiddenKey ? 'place' : 'space')} onClose={() => setIcsEvents(null)} say={setNote} />
         <PollSheet visible={polling && shown} onClose={() => setPolling(false)} onSend={sendPoll} />
         <CardSheet visible={sharingCard && shown} onClose={() => setSharingCard(false)} onSend={sendCard} among={among} />
         <PlaceSheet

@@ -244,7 +244,7 @@ export function RemindSheet({ of, where, onClose, say }: { of: RemindOf | null; 
     if (!of || !place) return;
     onClose();
     try {
-      await writeNote({ text: `${of.from}\n${of.text}`.slice(0, MAX_NOTE_TEXT), due: at }, place);
+      await writeNote({ text: [of.from, of.text].filter(Boolean).join('\n').slice(0, MAX_NOTE_TEXT), due: at }, place);
       say(t('Reminds you on {when}.', { when: laterLabel(at) }));
     } catch (error) {
       say(t('Not kept. {reason}', { reason: error instanceof Error ? error.message : String(error) }));

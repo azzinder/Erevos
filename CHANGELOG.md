@@ -71,6 +71,14 @@ and 0.1.15 never came out.
   are kept, checked against the SHA-256 the giver said, for the outing; the chunks are then deleted. Only from
   members, only maps the outing names, only while it goes on; giving stops with the outing, or on **Stop giving**.
   `app/lib/outing-share.ts`, `app/lib/outing-give.ts`, `app/lib/map-store.ts` keepMade, `app/app/outing.tsx`.
+- **Reminders from outside** (#115): **Remind me** on any message of an Erevos chat, as in the SMS, Matrix,
+  XMPP and Nostr chats, into Chat with myself with the name of the chat. A calendar file (.ics, RFC 5545) in a chat, or
+  shared to Erevos from another app, has **Add to reminders**: its events (at most 50, of a file up to 512 KB), each
+  with what, where and when it reminds (its earliest alarm before it, or when it starts; a time in a named zone taken as
+  the phone's own), added one by one or all, never one already past; read on the phone only, nothing sent. Words shared
+  in have **Remind me** above the chats. **+** → **Reminder** in a chat sends the contact a reminder as a calendar file
+  (what, when, a random UID), which reminds them only if they add it, in Erevos or in their calendar. `app/lib/ics.ts`,
+  `app/components/ics-sheet.tsx`, `app/app/chat.tsx`, `app/app/share.tsx`.
 
 ## 3.2.0-rc.11 (2026-12-07)
 

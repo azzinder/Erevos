@@ -304,6 +304,14 @@ fichiers et messages vocaux, comme pour les discussions.
   rappeler, choisis une heure (**Dans 1 heure**, **Ce soir 20:00**, **Demain 09:00**, ou n’importe quel jour, heure et
   minute) et appuie sur **Me rappeler**. Il va dans Discussion avec moi-même, avec une cloche et son heure. Dans la
   discussion, **+** → **Me rappeler**, ou maintenir la flèche d’envoi, donne aussi une heure à la note que tu écris.
+- **De l’extérieur :** le menu d’un message a **Me rappeler** dans toute discussion. Un fichier de calendrier (.ics)
+  dans une discussion a **Ajouter aux rappels** : il montre ses événements, chacun avec le moment du rappel (sa première
+  alarme, ou quand il commence), à ajouter un par un ou avec **Tout ajouter** ; un événement déjà passé n’est pas
+  proposé. Des mots ou un fichier de calendrier partagés vers Erevos depuis une autre app ont **Me rappeler** ou
+  **Ajouter aux rappels** au-dessus des discussions. Un fichier de calendrier est lu sur le téléphone seulement, jamais
+  envoyé ailleurs. Dans une discussion, **+** → **Rappel** envoie au contact un rappel en fichier de calendrier : écris
+  quoi, choisis quand et appuie sur **Envoyer** ; il ne rappelle que si le contact l’ajoute, dans Erevos ou dans son
+  calendrier.
 - **À son heure**, sur Android, le téléphone montre une notification, **Reminder** (ou **3 reminders**) – « Open Chat
   with myself to read it », jamais ce que dit le rappel, même avec Erevos fermé et verrouillé ; quand tu appuies
   dessus, elle ouvre Discussion avec moi-même, après le mot de passe. Tant que tu n’as pas ouvert la discussion, le

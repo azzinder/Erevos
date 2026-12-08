@@ -292,6 +292,13 @@ todo, notas, fotos, archivos y mensajes de voz, como con los chats.
   recuerde, elige una hora (**En 1 hora**, **Esta noche 20:00**, **Mañana 09:00**, o cualquier día, hora y minuto) y
   toca **Recordarme**. Va a Chat conmigo, con una campana y su hora. En el chat, **+** → **Recordarme**, o mantener
   pulsada la flecha de enviar, también da una hora a la nota que escribes.
+- **Desde fuera:** el menú de un mensaje tiene **Recordarme** en cualquier chat. Un archivo de calendario (.ics) en un
+  chat tiene **Añadir a recordatorios**: muestra sus eventos, cada uno con cuándo recuerda (su primera alarma, o cuando
+  empieza), para añadirlos uno a uno o con **Añadir todos**; uno ya pasado no se ofrece. Palabras o un archivo de
+  calendario compartidos con Erevos desde otra app tienen **Recordarme** o **Añadir a recordatorios** encima de los
+  chats. Un archivo de calendario se lee solo en el teléfono y no se envía a ninguna parte. En un chat, **+** →
+  **Recordatorio** envía al contacto un recordatorio como archivo de calendario: escribe qué, elige cuándo y toca
+  **Enviar**; solo le recuerda si lo añade, en Erevos o en su calendario.
 - **A su hora**, en Android, el teléfono muestra un aviso, **Reminder** (o **3 reminders**) – «Open Chat with myself
   to read it», nunca lo que dice, también con Erevos cerrado y bloqueado; al tocarlo, abre Chat conmigo, tras la
   contraseña. Hasta que abras el chat, el recordatorio aparece en su fila arriba de los chats, con un contador, y en el

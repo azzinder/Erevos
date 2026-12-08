@@ -6,8 +6,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 
+import { remindPlace, RemindSheet, type RemindOf } from '../components/chat-writing';
 import { FoundRow } from '../components/found-row';
-import { FolderIcon, LockIcon } from '../components/icons';
+import { IcsSheet } from '../components/ics-sheet';
+import { BellIcon, FolderIcon, LockIcon } from '../components/icons';
 import { Button, Input, Page, Sheet, Text } from '../components/ui';
 import { CAN_COLLECT, importShared } from '../lib/collection-import';
 import { copyToSend } from '../lib/collection-out';
@@ -17,10 +19,11 @@ import { forwardTo } from '../lib/forward';
 import { locale, t } from '../lib/i18n';
 import { shownName } from '../lib/inbox';
 import { useModules } from '../lib/modules';
+import { ICS_BYTES, isIcs, readIcs, type IcsEvent } from '../lib/ics';
 import { holdsShare } from '../lib/open-link';
 import { EDITION } from '../lib/edition';
 import { handPay, payAmount, type Pay } from '../lib/pay';
-import { dropShared, handShared, isSharedPhoto, sharedFileOf, type SharedFile } from '../lib/share-in';
+import { dropShared, handShared, isSharedPhoto, readShared, sharedFileOf, type SharedFile } from '../lib/share-in';
 import { fitsNetwork, inOrder, networkOf, tooLargeFor, useNetworkTargets, type Network } from '../lib/share-networks';
 import { spaceChats } from '../lib/space-chats';
 import { spaceGroups } from '../lib/space-groups';
@@ -43,6 +46,9 @@ import { useColors } from '../theme/context';
 // as it is: Android encrypted it as it came (modules/erevos-collection, ShareActivity.kt), so no
 // plain copy of it is ever on the disk. Opened from the Collection itself (`collection`, the
 // ids of the files), it sends those to the chat picked, as a photo or file picked there goes.
+//
+// Words shared in can also be a reminder (#115): Remind me puts them in Chat with myself, to remind
+// at the time picked; and a calendar file (.ics) shared in gives its events, to add as reminders.
 
 type Target = { key: string; name: string; kind: 'chat' | 'group' | 'sms' | Network; at: number; to: string; open: string };
 
@@ -88,6 +94,10 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
   const [naming, setNaming] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [reminding, setReminding] = useState<RemindOf | null>(null);
+  const [icsEvents, setIcsEvents] = useState<IcsEvent[] | null>(null);
+  // The calendar file shared in was read, as reminders: it is gone, so it goes to no chat.
+  const [readIn, setReadIn] = useState(false);
   const fromCollection = !asked && typeof params.collection === 'string' && params.collection.length > 0;
   // Whether the photo or file was handed on: if not, it goes as Send to closes. Not as Erevos locks
   // over it, just after the share brought it back from the background: Send to opens again after
@@ -161,7 +171,7 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
   // Larger than a chat takes (100 MB): only the Collection may keep it.
   const onlyCollection = !!file?.sealed && file.sealed.size > MAX_FILE;
   const choices = useMemo(() => (targets ? inOrder<Target>([...targets, ...networks], order) : []), [targets, networks, order]);
-  const shown = (onlyCollection ? [] : choices).filter((target) => (asked ? target.kind === 'chat' : !withFile || target.kind !== 'sms') && (!q || plain(target.name).includes(q)));
+  const shown = (onlyCollection || readIn ? [] : choices).filter((target) => (asked ? target.kind === 'chat' : !withFile || target.kind !== 'sms') && (!q || plain(target.name).includes(q)));
   // The Collection takes a photo or file shared in, on the phone, when it is on.
   const toCollection = !!file && !fromCollection && CAN_COLLECT && Platform.OS !== 'web' && modules.has('collection');
   const kindOf = (target: Target) =>
@@ -201,6 +211,36 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
       }
     }
     router.replace(target.open);
+  }
+
+  // Chat with myself takes reminders while Erevos's own chats are on.
+  const remindAt = asked || fromCollection ? null : remindPlace('space');
+  const calendar = !!file && isIcs(file) && !!remindAt;
+
+  // The events of the calendar file shared in, read here, to add as reminders.
+  async function readCalendar() {
+    if (!file || busy) return;
+    setNote('');
+    const size = file.sealed?.size ?? file.held?.size ?? 0;
+    if (size > ICS_BYTES) {
+      setIcsEvents([]);
+      return;
+    }
+    setBusy(true);
+    handed.current = true;
+    setReadIn(true);
+    try {
+      const read = await readShared(file);
+      try {
+        setIcsEvents(read.source.size > ICS_BYTES ? [] : readIcs(await read.source.read(0, read.source.size)));
+      } finally {
+        read.close();
+      }
+    } catch (error) {
+      setNote(error instanceof Error ? error.message : String(error));
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function openFolders() {
@@ -273,6 +313,8 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
             </Text>
             </>
           )}
+          {remindAt && !file && text ? <ReminderRow title={t('Remind me')} text={t('In Chat with myself, at the time you pick')} onPress={() => setReminding({ from: '', text })} /> : null}
+          {calendar && !readIn ? <ReminderRow title={t('Add to reminders')} text={t('The events of this calendar file, in Chat with myself')} onPress={() => void readCalendar()} /> : null}
           {toCollection ? (
             <Pressable
               onPress={() => void openFolders()}
@@ -288,12 +330,14 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
               </View>
             </Pressable>
           ) : null}
-          {targets && shown.length === 0 ? <Text tone="muted">{t('No chat matches.')}</Text> : null}
+          {targets && shown.length === 0 && !readIn ? <Text tone="muted">{t('No chat matches.')}</Text> : null}
           {shown.map((target) => (
             <FoundRow key={target.key} name={target.name} line={kindOf(target)} at={target.at} now={Date.now()} onPress={() => void choose(target)} />
           ))}
         </>
       ) : null}
+      <RemindSheet of={reminding} where="space" onClose={() => setReminding(null)} say={setNote} />
+      <IcsSheet events={icsEvents} at={remindAt} onClose={() => setIcsEvents(null)} say={setNote} />
       <Sheet visible={asking && naming === null} onClose={() => setAsking(false)} title={t('Which folder?')}>
         <FolderRow title={t('No folder')} text={t('At the top of the Collection')} onPress={() => void keepIn('')} />
         {(folders?.folders ?? []).map((f) => (
@@ -324,6 +368,26 @@ function FolderRow({ title, text, count, onPress }: { title: string; text?: stri
         ) : null}
       </View>
       {count !== undefined ? <Text tone="muted">{count}</Text> : null}
+    </Pressable>
+  );
+}
+
+// A reminder made of what was shared in: what it does, and where it goes.
+function ReminderRow({ title, text, onPress }: { title: string; text: string; onPress: () => void }) {
+  const colors = useColors();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: pressed ? colors.surfacePressed : colors.surface, borderWidth: 1, borderColor: colors.border })}
+    >
+      <BellIcon color={colors.primary} size={22} />
+      <View style={{ flex: 1 }}>
+        <Text variant="bodyStrong">{title}</Text>
+        <Text variant="caption" tone="muted">
+          {text}
+        </Text>
+      </View>
     </Pressable>
   );
 }
