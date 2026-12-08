@@ -9,7 +9,7 @@ import type { Source } from './attachments';
 import { utf8Decode } from './crypto';
 import { openHiddenPlace } from './hidden-contacts';
 import { lang } from './i18n';
-import { MAPS_LIST, readOffers, type MapOffer } from './map-list';
+import { MAPS_LIST, readOffers, type KeptMap, type MapOffer } from './map-list';
 import { MapSealError } from './map-seal';
 import { MapStore, type HeldMap, type MapDisk, type MapProgress } from './map-store';
 import { modeNow } from './modes';
@@ -260,6 +260,18 @@ export async function fetchMapArea(offer: MapOffer, plan: AreaPlan, at: { lat: n
 }
 
 export { AreaError, AREA_KM } from './map-area';
+
+/** A kept map's bytes as they were, to give to a phone nearby (lib/outing-share.ts); null when it is not kept. */
+export async function mapSource(id: string): Promise<Source | null> {
+  const reader = await store.reader(id);
+  return reader ? { size: reader.size, read: (at, length) => reader.bytes(at, length) } : null;
+}
+
+/** Keeps a map a phone nearby gave for an outing (lib/outing-share.ts): checked against its SHA-256, kept until a month after `until`. */
+export function keepGivenMap(map: KeptMap, bytes: AsyncIterable<Uint8Array>, until: number, progress?: MapProgress, stopped?: () => boolean): Promise<boolean> {
+  const { size, sha256, ...rest } = map;
+  return store.keepMade(rest, size, bytes, progress, stopped, { sha256, outing: until });
+}
 
 /** Deletes a map, or what a download cut short fetched of it. */
 export function deleteMap(id: string): void {

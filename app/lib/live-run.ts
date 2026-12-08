@@ -13,7 +13,9 @@ import { hiddenLive, live, liveGroupOf, NET_EVERY, takenAt, type Mine } from './
 import { nearby } from './nearby';
 import { holdNearbyLinks } from './nearby-links';
 import { OUTING_CHANNEL, outingChannelOf, outings, type Outing } from './outing';
-import { closeMaps, openMaps } from './maps';
+import { closeMaps, keepGivenMap, keptMaps, mapSource, openMaps } from './maps';
+import { chunkChannel } from './chunk-channel';
+import { outingShare } from './outing-share';
 import { prepareOutingMaps } from './outing-maps-run';
 import { loadTracks, saveTracks, tracks, type Track } from './outing-tracks';
 import { lora, setRadioGps } from './radio';
@@ -263,7 +265,22 @@ export function startLiveRun(): () => void {
       if (!stopped) tracks.load(saved);
     })
     .catch(() => undefined);
-  const watchTracks = () => tracks.watch(new Set(outings.active().map((o) => o.id)));
+  // Maps from phone to phone (#130): given by this phone while the outing goes on; brought from a
+  // member who gives them, those the outing names that are missing here.
+  outingShare.setWays({
+    channel: chunkChannel,
+    mapSource,
+    keepMap: (map, bytes, until, progress, stopped) => keepGivenMap(map, bytes, until, (got) => progress(got), stopped),
+    has: (id) => keptMaps().some((m) => m.id === id),
+  });
+  outings.gift = (outing, from, give) => {
+    if (!stopped) void outingShare.came(outing, from, give).catch(() => undefined);
+  };
+  const watchTracks = () => {
+    const going = new Set(outings.active().map((o) => o.id));
+    tracks.watch(going);
+    for (const id of outingShare.givingFor()) if (!going.has(id)) void outingShare.stopGiving(id);
+  };
   const stopTracks = outings.onChange(watchTracks);
   // A cry for help goes again every half a minute, whether the phone moved or not.
   const outingTick = setInterval(() => {
@@ -364,6 +381,8 @@ export function startLiveRun(): () => void {
     tracks.keep = null;
     tracks.asks = null;
     tracks.clear();
+    outings.gift = null;
+    void outingShare.clear();
     clearInterval(outingTick);
     stopRadioWatch();
     stopKeys();

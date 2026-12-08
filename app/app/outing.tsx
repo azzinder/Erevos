@@ -18,6 +18,7 @@ import { fileSize } from '../lib/attachments';
 import { keptMaps, mapName } from '../lib/maps';
 import { fetchOutingMaps, onOutingMapsChange, outingMapsOf, prepareOutingMaps } from '../lib/outing-maps-run';
 import { MAX_SMALL_TEXT } from '../lib/small-packet';
+import { outingShare } from '../lib/outing-share';
 import { thinned, trackLength, tracks, type Track } from '../lib/outing-tracks';
 import { CHECK_MINUTES, fitBytes, outings, QUICK, READY_ASK, READY_SAID, type Outing } from '../lib/outing';
 import { utf8Encode } from '../lib/crypto';
@@ -52,11 +53,13 @@ function useTick() {
   useEffect(() => {
     const stop = outings.onChange(() => setNow(Date.now()));
     const stopTracks = tracks.onChange(() => setNow(Date.now()));
+    const stopShare = outingShare.onChange(() => setNow(Date.now()));
     const stopRadio = lora.onChange(() => setNow(Date.now()));
     const tick = setInterval(() => setNow(Date.now()), 15_000);
     return () => {
       stop();
       stopTracks();
+      stopShare();
       stopRadio();
       clearInterval(tick);
     };
@@ -274,6 +277,60 @@ function OutingMaps({ outing }: { outing: Outing }) {
   );
 }
 
+// Maps from phone to phone (#130): this phone gives the outing's maps it has to the others on the
+// same Wi-Fi or hotspot; those coming here from a member say how far they are.
+function MapsNearby({ outing, nameOf }: { outing: Outing; nameOf: (m: number) => string }) {
+  const colors = useColors();
+  const [busy, setBusy] = useState(false);
+  const [said, setSaid] = useState<string | null>(null);
+  const mine = keptMaps().filter((m) => outing.maps.includes(m.id));
+  const others = outing.roster.some((m) => m.i && m.m !== outing.me);
+  const coming = outing.maps.map((id) => ({ id, coming: outingShare.comingOf(id) })).filter((c) => c.coming !== null);
+  const giving = outingShare.givesFor(outing.id);
+  return (
+    <>
+      {coming.map(({ id, coming: c }) => (
+        <Text key={id} variant="caption" style={c!.failed ? { color: colors.danger } : undefined}>
+          {c!.failed
+            ? t('The map from {name} did not come: are you both on the same Wi-Fi or hotspot?', { name: nameOf(c!.from) })
+            : t('Map: coming from {name}, nearby, {got} of {size}', { name: nameOf(c!.from), got: fileSize(c!.got), size: fileSize(c!.of) })}
+        </Text>
+      ))}
+      {mine.length > 0 && others ? (
+        <Row wrap>
+          <Text variant="caption" tone="muted" style={{ flex: 1 }}>
+            {said ?? (giving ? t('The others on the same Wi-Fi or hotspot take the maps they lack by themselves.') : t('No internet? Give your maps to the others on the same Wi-Fi, or on your hotspot.'))}
+          </Text>
+          <Button
+            compact
+            kind="secondary"
+            disabled={busy}
+            title={busy ? t('Making them ready…') : giving ? t('Stop giving') : t('Give the maps')}
+            onPress={() => {
+              if (giving) {
+                setSaid(null);
+                void outingShare.stopGiving(outing.id);
+                return;
+              }
+              setBusy(true);
+              setSaid(null);
+              void outingShare
+                .give(outing, mine)
+                .then(async (given) => {
+                  if (given === 'wifi') setSaid(t('Not on a Wi-Fi or hotspot: turn on your hotspot, have the others join it, and try again.'));
+                  else if (given === 'channel') setSaid(t('This device cannot give maps.'));
+                  else if (given !== 'none') await outings.tellGive(outing.id, given);
+                })
+                .catch(() => setSaid(t('The maps could not be made ready.')))
+                .finally(() => setBusy(false));
+            }}
+          />
+        </Row>
+      ) : null}
+    </>
+  );
+}
+
 // Before going and on the way: whether the radio set up here is linked and sends (nothing without one), and when this phone last found
 // where it is, each a line beside the map's, so what is missing shows in one place.
 function OutingReady({ now }: { now: number }) {
@@ -364,6 +421,7 @@ function OpenOuting({ outing, now, onClose }: { outing: Outing; now: number; onC
       </Row>
       <Text tone="muted">{t('Until {time}', { time: timeText(outing.until) })}</Text>
       <OutingMaps outing={outing} />
+      <MapsNearby outing={outing} nameOf={nameOf} />
       <OutingReady now={now} />
       {sos.map((s) => (
         <Card key={`${s.from}`} style={{ borderColor: colors.danger, borderWidth: 2 }}>

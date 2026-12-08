@@ -519,4 +519,14 @@ test('only an area of a map: its tiles as they are, none outside, fetched in few
   const short = { ...source, read: async (from: number, length: number) => file.subarray(from, from + length - 1) };
   await assert.rejects(store.keepMade({ ...meta, id: 'other' }, plan.size, areaBytes(plan, short.read)), AreaError);
   assert.ok(!store.kept().some((m) => m.id === 'other'));
+  // Given by a phone nearby (#130): kept only when it is the map it was said to be, and for the outing.
+  const sha = createHash('sha256').update(made).digest('hex');
+  await assert.rejects(store.keepMade({ ...meta, id: 'given' }, plan.size, areaBytes(plan, source.read), undefined, undefined, { sha256: '0'.repeat(64) }), MapCheckError);
+  assert.ok(!store.kept().some((m) => m.id === 'given'));
+  assert.deepEqual([...files.keys()].filter((n) => n.endsWith('.made')), []);
+  const until = Date.now() + 3600_000;
+  assert.ok(await store.keepMade({ ...meta, id: 'given' }, plan.size, areaBytes(plan, source.read), undefined, undefined, { sha256: sha, outing: until }));
+  const given = store.kept().find((m) => m.id === 'given')!;
+  assert.equal(given.picked, false);
+  assert.equal(given.outing, until);
 });

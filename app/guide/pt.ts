@@ -683,6 +683,11 @@ LoRa](#lora)).
   **Manter** o mantém, criptografado, em **Percursos mantidos**, onde **Mostrar** o desenha no mapa e **Apagar** o
   apaga; **Apagar** na pergunta o apaga na hora. Sem resposta em 7 dias, é apagado. Os percursos mantidos vão nos
   backups do espaço.
+- **Mapas de celular para celular:** lá fora sem internet, um membro que tem os mapas da saída toca em **Dar os
+  mapas** ao lado; os outros na mesma Wi-Fi, ou no hotspot desse celular, pegam sozinhos os mapas que lhes faltam, de
+  celular para celular, sem servidor, criptografados de ponta a ponta com uma chave só para os membros da saída, e
+  cada mapa é verificado antes de ser mantido. Um mapa que chegou assim é mantido para a saída, como um baixado para
+  ela. **Parar de dar** para; também para quando a saída termina. No Android e no app de desktop.
 - **Textos curtos:** até 160 bytes cada (em grego, cerca de 80 letras), com rápidos: **Estou bem**, **Me esperem**,
   **Estou voltando**, **Preciso de ajuda**, **Aqui**. O **Prontos?** do líder pergunta a todos, que respondem com um
   toque.

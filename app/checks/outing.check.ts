@@ -18,6 +18,7 @@ import type { Groups } from '../lib/groups';
 import { readOffers } from '../lib/map-list';
 import { channelWithoutPlace, fromRadio, loraWith, noChannel, outingChannel, positionBytes, quieted, readFromRadio, readPosition } from '../lib/meshtastic';
 import { ALIVE_EVERY, checkedOuting, ENDING_WARN, MOVE_EVERY, MAIL_QUIET, NEAR_NODE, OUTING_AFTER, Outings, PUBLIC_SOS_EVERY, OUTING_LORA_EVERY, READY_ASK, READY_SAID, SOS_NOWHERE, HERE_NOWHERE, CHECK_WARN, LATE, FINE, type OutingSignal, type OutingWays } from '../lib/outing';
+import type { KeptMap } from '../lib/map-list';
 import { findEntry, MapFile, readDirectory, tileId, tileOf, placeOf } from '../lib/pmtiles';
 import { isSmall, MAX_SMALL_TEXT, newSmallKey, openSmall, sealSmall, Seen, type Small } from '../lib/small-packet';
 
@@ -1052,4 +1053,81 @@ test("an outing's route: this phone's own, kept as it moves, then kept or delete
   late.moved(going, { lat: 40.1, lon: 22.4, at: t0 + 10 * 60_000 }, t0 + 10 * 60_000);
   late.load([{ id: going[0].id, name: 'Όλυμπος', from: t0, to: t0, points: [[40.08, 22.35, t0]], state: 'going' }]);
   assert.equal(late.get(going[0].id)?.points.length, 2);
+});
+
+test('maps from phone to phone in an outing: given on the same Wi-Fi, brought, checked, kept for it (#130)', async () => {
+  const { OutingShare } = await import('../lib/outing-share');
+  const { checkedGive } = await import('../lib/outing-give');
+  const { readChunk } = await import('../lock/attachment-files');
+  const { sha256 } = await import('@noble/hashes/sha2.js');
+  const { toHex } = await import('../lib/crypto');
+  const bytes = randomBytes(300_000);
+  const map = { id: 'greece@40.08,22.35,100', names: { en: 'Litochoro' }, size: bytes.length, sha256: toHex(sha256(bytes)), bounds: [22, 40, 23, 41] as [number, number, number, number], maxZoom: 14, contours: false };
+  const allowed = new Map<string, string[]>();
+  let hosts = ['192.168.43.1'];
+  const channel = {
+    serve: async () => ({ port: 4711, hosts }),
+    allow: (key: string, ids: string[]) => void allowed.set(key, ids),
+    forget: (key: string) => void allowed.delete(key),
+    take: async () => false,
+  };
+  const kept = new Map<string, { bytes: Uint8Array; until: number }>();
+  const waysOf = (has: Set<string>) => ({
+    channel: () => channel,
+    mapSource: async (id: string) => (id === map.id ? { size: bytes.length, read: async (at: number, length: number) => bytes.subarray(at, at + length) } : null),
+    keepMap: async (m: KeptMap, pieces: AsyncIterable<Uint8Array>, until: number) => {
+      const all: Uint8Array[] = [];
+      for await (const piece of pieces) all.push(piece);
+      const got = new Uint8Array(all.reduce((n, p) => n + p.length, 0));
+      let at = 0;
+      for (const piece of all) {
+        got.set(piece, at);
+        at += piece.length;
+      }
+      if (toHex(sha256(got)) !== m.sha256) throw new Error('not the map it said');
+      kept.set(m.id, { bytes: got, until });
+      return true;
+    },
+    has: (id: string) => has.has(id),
+  });
+  const giver = new OutingShare();
+  const taker = new OutingShare();
+  giver.setWays(waysOf(new Set([map.id])));
+  taker.setWays(waysOf(new Set()));
+  const outing = { id: '0123456789abcdef', maps: [map.id], until: Date.now() + 3600_000 };
+  // Not on a Wi-Fi or hotspot: nothing is given.
+  hosts = [];
+  assert.equal(await giver.give(outing, [map]), 'wifi');
+  hosts = ['192.168.43.1'];
+  assert.equal(await giver.give({ ...outing, maps: [] }, [map]), 'none');
+  const given = await giver.give(outing, [map]);
+  assert.ok(typeof given === 'object');
+  assert.deepEqual(allowed.get(given.at.key), [given.maps[0].file.id], 'that key takes those chunks only');
+  // As it goes in an outing's message, and is read there.
+  const read = checkedGive(JSON.parse(JSON.stringify(given)));
+  assert.ok(read);
+  assert.equal(checkedGive({ ...given, at: { ...given.at, hosts: ['example.com'] } }), null, 'only addresses on the Wi-Fi');
+  assert.equal(checkedGive({ ...given, maps: [{ ...given.maps[0], map: { ...map, size: 0 } }] }), null);
+  // A map the outing does not name is not brought.
+  await taker.came({ ...outing, maps: [] }, 7, read);
+  assert.equal(kept.size, 0);
+  await taker.came(outing, 7, read);
+  assert.deepEqual(kept.get(map.id)?.bytes, bytes);
+  assert.equal(kept.get(map.id)?.until, outing.until, 'kept for the outing');
+  assert.equal(taker.comingOf(map.id), null);
+  assert.equal(await readChunk(read.maps[0].file.id, 0), null, 'its chunks deleted once kept');
+  // Said to be another map than it is: not kept, and said so.
+  kept.clear();
+  const lying = { ...read, maps: [{ ...read.maps[0], map: { ...map, sha256: '0'.repeat(64) } }] };
+  await giver.stopGiving(outing.id);
+  assert.equal(allowed.size, 0, 'no one takes them any more');
+  const again = await giver.give(outing, [map]);
+  assert.ok(typeof again === 'object');
+  await taker.came(outing, 7, { ...lying, maps: [{ ...lying.maps[0], file: again.maps[0].file }] });
+  assert.equal(kept.size, 0);
+  assert.equal(taker.comingOf(map.id)?.failed, true);
+  // The space closes: nothing more is given.
+  await giver.clear();
+  assert.equal(allowed.size, 0);
+  assert.equal(giver.givesFor(outing.id), false);
 });

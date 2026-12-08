@@ -374,4 +374,6 @@ export const whatsNew: Record<string, string> = {
     "**«Estou bem» com temporizador numa saída**: escolha 30 minutos, 1 hora ou 2 horas e toque em **Estou bem** antes que o tempo acabe; se não, o seu celular avisa os outros sozinho, com onde você está, também por LoRa. Veja [Saídas](#outing).",
   "**The route of an outing**: while it lasts, your phone keeps where it went, sealed in the space and sent nowhere; when it ends, **Keep it** keeps the route under **Kept routes**, to see on the map, and **Delete it** deletes it. See [Outings](#outing).":
     "**O percurso de uma saída**: enquanto dura, o seu celular guarda por onde andou, criptografado no espaço e não enviado a lugar nenhum; no fim, **Manter** mantém o percurso em **Percursos mantidos**, para ver no mapa, e **Apagar** o apaga. Veja [Saídas](#outing).",
+  "**Maps from phone to phone in an outing**: with no internet, a member taps **Give the maps**, and the others on the same Wi-Fi or on that phone's hotspot get the maps they lack by themselves, with no server, end-to-end encrypted. See [Outings](#outing).":
+    "**Mapas de celular para celular numa saída**: sem internet, um membro toca em **Dar os mapas**, e os outros na mesma Wi-Fi ou no hotspot desse celular pegam sozinhos os mapas que lhes faltam, sem servidor, criptografados de ponta a ponta. Veja [Saídas](#outing).",
 };

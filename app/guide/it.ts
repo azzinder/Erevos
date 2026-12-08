@@ -683,6 +683,12 @@ LoRa](#lora)).
   tiene, cifrato, in **Percorsi tenuti**, dove **Mostra** lo disegna sulla mappa ed **Elimina** lo elimina; **Elimina**
   nella domanda lo elimina subito. Senza risposta entro 7 giorni, viene eliminato. I percorsi tenuti vanno nei backup
   dello spazio.
+- **Mappe da telefono a telefono:** là fuori senza internet, un membro che ha le mappe dell’uscita tocca **Dai le
+  mappe** accanto; gli altri sulla stessa Wi-Fi, o sull’hotspot di quel telefono, prendono da soli le mappe che
+  mancano loro, da telefono a telefono, senza server, cifrate end-to-end con una chiave solo per i membri
+  dell’uscita, e ogni mappa è controllata prima di essere tenuta. Una mappa arrivata così è tenuta per l’uscita, come
+  una scaricata per essa. **Smetti di dare** la ferma; si ferma anche alla fine dell’uscita. Su Android e nell’app
+  desktop.
 - **Testi brevi:** fino a 160 byte ciascuno (in greco, circa 80 lettere), con quelli rapidi: **Sto bene**,
   **Aspettatemi**, **Torno indietro**, **Ho bisogno di aiuto**, **Qui**. Il **Pronti?** del capo chiede a tutti, che
   rispondono con un tocco.

@@ -32,6 +32,7 @@ export const NEXT: Changes = {
     mark("**A reminder to back up**: after 14 days with no backup, by hand or automatic, the home screen says **Make a backup** with how many days; one tap opens Backups, **Not now** says it again in three days. Not on a linked device. See [Backups](#backup)."),
     mark("**I'm fine on a timer in an outing**: choose 30 minutes, 1 hour or 2 hours and tap **I'm fine** before the time runs out; if you do not, your phone tells the others by itself, with where you are, over LoRa too. See [Outings](#outing)."),
     mark("**The route of an outing**: while it lasts, your phone keeps where it went, sealed in the space and sent nowhere; when it ends, **Keep it** keeps the route under **Kept routes**, to see on the map, and **Delete it** deletes it. See [Outings](#outing)."),
+    mark("**Maps from phone to phone in an outing**: with no internet, a member taps **Give the maps**, and the others on the same Wi-Fi or on that phone's hotspot get the maps they lack by themselves, with no server, end-to-end encrypted. See [Outings](#outing)."),
   ],
   underTheHood: [],
 };

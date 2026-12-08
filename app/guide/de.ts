@@ -724,6 +724,12 @@ LoRa-Funkgerät (siehe [Über LoRa-Funk](#lora)).
   **Behalten** behält sie verschlüsselt unter **Behaltene Routen**, wo **Zeigen** sie auf der Karte zeigt und
   **Löschen** sie löscht; **Löschen** in der Frage löscht sie sofort. Ohne Antwort binnen 7 Tagen wird sie gelöscht.
   Behaltene Routen kommen in die Backups des Bereichs.
+- **Karten von Handy zu Handy:** Draußen ohne Internet tippt ein Mitglied, das die Karten des Ausflugs hat, daneben
+  **Karten geben**; die anderen im selben WLAN oder im Hotspot dieses Handys holen sich die fehlenden Karten von
+  selbst, von Handy zu Handy, ohne Server, Ende-zu-Ende-verschlüsselt mit einem Schlüssel nur für die Mitglieder des
+  Ausflugs, und jede Karte wird geprüft, bevor sie behalten wird. Eine so gekommene Karte wird für den Ausflug
+  behalten, wie eine dafür geholte. **Nicht mehr geben** beendet es; es endet auch mit dem Ausflug. Auf Android und
+  in der Desktop-App.
 - **Kurze Texte:** bis 160 Bytes je Text (auf Griechisch etwa 80 Buchstaben), mit schnellen: **Mir geht's gut**,
   **Wartet auf mich**, **Ich gehe zurück**, **Ich brauche Hilfe**, **Hier**. **Bereit?** des Leiters fragt alle, die
   mit einem Tippen antworten.

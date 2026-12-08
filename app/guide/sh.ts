@@ -658,6 +658,11 @@ ili udalji. Na Androidu, najbolje s LoRa radijem za svakog (pogledajte [Preko Lo
   Kad izlet završi, ili ga napustite, Izleti pitaju da li da je zadržite: **Zadrži ga** je zadržava, šifrovanu, u
   **Zadržane rute**, gdje je **Prikaži** crta na mapi, a **Obriši** je briše; **Obriši je** u pitanju je odmah briše.
   Bez odgovora u roku od 7 dana, briše se. Zadržane rute idu u rezervne kopije prostora.
+- **Mape od telefona do telefona:** vani bez interneta, član koji ima mape izleta dodirne **Daj mape** pored njih;
+  drugi na istom Wi-Fi-ju, ili na hotspotu tog telefona, sami uzimaju mape koje im nedostaju, od telefona do
+  telefona, bez servera, šifrovano s kraja na kraj ključem samo za članove izleta, i svaka mapa se provjeri prije
+  nego što se zadrži. Mapa koja je tako stigla zadržava se za izlet, kao ona preuzeta za njega. **Prestani davati**
+  to zaustavlja; zaustavlja se i kad izlet završi. Na Androidu i u desktop aplikaciji.
 - **Kratki tekstovi:** do 160 bajtova svaki (na grčkom oko 80 slova), s brzim: **Dobro sam**, **Sačekajte me**,
   **Vraćam se**, **Trebam pomoć**, **Ovdje**. Vođino **Spremni?** pita sve, a oni odgovaraju jednim dodirom.
 - **Izgubljen ili daleko:** ko se nije čuo više od 15 minuta piše **nije se čuo više od 15 minuta**, ko je dalje nego

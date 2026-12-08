@@ -682,6 +682,12 @@ una radio LoRa](#lora)).
   la guarda, cifrada, en **Rutas guardadas**, donde **Mostrar** la dibuja en el mapa y **Eliminar** la elimina;
   **Eliminar** en la pregunta la elimina al momento. Sin respuesta en 7 días, se elimina. Las rutas guardadas van en
   las copias de seguridad del espacio.
+- **Mapas de teléfono a teléfono:** ahí fuera sin internet, un miembro que tiene los mapas de la salida toca **Dar los
+  mapas** junto a ellos; los demás en la misma Wi-Fi, o en el punto de acceso de ese teléfono, toman por sí solos los
+  mapas que les faltan, de teléfono a teléfono, sin servidor, cifrados de extremo a extremo con una clave solo para
+  los miembros de la salida, y cada mapa se comprueba antes de guardarse. Un mapa llegado así se guarda para la
+  salida, como uno descargado para ella. **Dejar de dar** lo detiene; también se detiene al terminar la salida. En
+  Android y en la app de escritorio.
 - **Textos cortos:** hasta 160 bytes cada uno (en griego, unas 80 letras), con rápidos: **Estoy bien**, **Esperadme**,
   **Vuelvo**, **Necesito ayuda**, **Aquí**. El **¿Listos?** del líder pregunta a todos, que responden con un toque.
 - **Perdido o lejos:** quien no se oye en más de 15 minutos aparece **sin oírse desde hace más de 15 minutos**, quien

@@ -715,6 +715,12 @@ SOS, textes courts, et un mot quand quelqu’un se perd ou s’éloigne. Sur And
   garder : **Le garder** le garde, chiffré, dans **Parcours gardés**, où **Afficher** le dessine sur la carte et
   **Supprimer** le supprime ; **Supprimer** dans la question le supprime aussitôt. Sans réponse sous 7 jours, il est
   supprimé. Les parcours gardés vont dans les sauvegardes de l’espace.
+- **Cartes de téléphone à téléphone :** là-bas sans internet, un membre qui a les cartes de la sortie touche **Donner
+  les cartes** à côté ; les autres sur le même Wi-Fi, ou sur le point d’accès de ce téléphone, prennent d’eux-mêmes
+  les cartes qui leur manquent, de téléphone à téléphone, sans serveur, chiffrées de bout en bout avec une clé pour
+  les seuls membres de la sortie, et chaque carte est vérifiée avant d’être gardée. Une carte venue ainsi est gardée
+  pour la sortie, comme une téléchargée pour elle. **Arrêter de donner** l’arrête ; cela s’arrête aussi à la fin de
+  la sortie. Sur Android et dans l’app de bureau.
 - **Textes courts :** jusqu’à 160 octets chacun (en grec, environ 80 lettres), avec des rapides : **Je vais bien**,
   **Attendez-moi**, **Je fais demi-tour**, **J'ai besoin d'aide**, **Ici**. Le **Prêts ?** du chef demande à tous, qui
   répondent d’un geste.

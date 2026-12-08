@@ -307,10 +307,12 @@ export class MapStore {
   /**
    * Keeps a map made on the phone (a piece of a country's, lib/map-area.ts): `bytes` in order, `size`
    * of them in all, sealed as they come, then kept as picked, its SHA-256 the one of what came. Not
-   * gone on with when cut short: started again. False when stopped.
+   * gone on with when cut short: started again. False when stopped. One given by a phone nearby
+   * (lib/outing-share.ts) comes with the SHA-256 it must have (`sha256`), and is kept for its outing
+   * (`outing`, until when), as one fetched for an outing is.
    */
-  keepMade(map: Omit<KeptMap, 'size' | 'sha256'>, size: number, bytes: AsyncIterable<Uint8Array>, progress?: MapProgress, stopped?: () => boolean): Promise<boolean> {
-    const run = this.fetching.then(() => this.keepMadeNow(map, size, bytes, progress, stopped));
+  keepMade(map: Omit<KeptMap, 'size' | 'sha256'>, size: number, bytes: AsyncIterable<Uint8Array>, progress?: MapProgress, stopped?: () => boolean, how: { sha256?: string; outing?: number } = {}): Promise<boolean> {
+    const run = this.fetching.then(() => this.keepMadeNow(map, size, bytes, progress, stopped, how));
     this.fetching = run.then(
       () => undefined,
       () => undefined,
@@ -318,7 +320,7 @@ export class MapStore {
     return run;
   }
 
-  private async keepMadeNow(map: Omit<KeptMap, 'size' | 'sha256'>, size: number, bytes: AsyncIterable<Uint8Array>, progress?: MapProgress, stopped?: () => boolean): Promise<boolean> {
+  private async keepMadeNow(map: Omit<KeptMap, 'size' | 'sha256'>, size: number, bytes: AsyncIterable<Uint8Array>, progress: MapProgress | undefined, stopped: (() => boolean) | undefined, how: { sha256?: string; outing?: number }): Promise<boolean> {
     if (!this.opened || this.readOnly()) throw new MapKeyLostError('the maps are not open');
     const file = toHex(randomBytes(16));
     const name = `${file}.made`;
@@ -366,10 +368,16 @@ export class MapStore {
       this.disk.remove(name);
       throw error;
     }
+    const sha256 = hash.digest();
+    if (how.sha256 !== undefined && sha256 !== how.sha256) {
+      this.disk.remove(name);
+      throw new MapCheckError('not the map it said');
+    }
     const was = this.state.maps.find((m) => m.id === map.id);
     if (was) this.removeFile(was);
     this.disk.rename(name, `${file}.map`);
-    this.state.maps = [...this.state.maps.filter((m) => m.id !== map.id), { ...map, size, sha256: hash.digest(), file, used: Date.now(), picked: true }];
+    const outing = how.outing ?? 0;
+    this.state.maps = [...this.state.maps.filter((m) => m.id !== map.id), { ...map, size, sha256, file, used: Date.now(), picked: outing <= 0, ...(outing > 0 ? { outing } : {}) }];
     this.save();
     this.changed();
     return true;

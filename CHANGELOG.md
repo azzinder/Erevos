@@ -62,6 +62,15 @@ and 0.1.15 never came out.
   **Kept routes**, drawn on the map, until deleted; **Delete it** deletes it. Not answered within 7 days, it is
   deleted. Kept routes go with the space's backups. An outing's members heard with no place, or late, are forgotten
   with it. `app/lib/outing-tracks.ts`, `app/lib/live-run.ts`, `app/app/outing.tsx`, `app/lock/backup.ts`.
+- **Maps from phone to phone in an outing** (#130): with no internet and no server, a member taps **Give the maps**;
+  the phone encrypts a copy of each of the outing's maps it has into chunks with a new random key (as a file is,
+  `keepFile`), listens on the fast channel the account's own devices use for large files on the same Wi-Fi
+  (ChunkChannel.kt, desktop/chunks.js, unchanged), and tells the other members, end-to-end encrypted as every outing
+  message, where it listens, a key for the outing's members alone, and each map's chunks and key. A member's phone
+  missing one of the maps the outing names brings it by itself, each chunk opened with its key, then keeps it as maps
+  are kept, checked against the SHA-256 the giver said, for the outing; the chunks are then deleted. Only from
+  members, only maps the outing names, only while it goes on; giving stops with the outing, or on **Stop giving**.
+  `app/lib/outing-share.ts`, `app/lib/outing-give.ts`, `app/lib/map-store.ts` keepMade, `app/app/outing.tsx`.
 
 ## 3.2.0-rc.11 (2026-12-07)
 

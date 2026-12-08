@@ -638,6 +638,11 @@ or far. On Android, best with a LoRa radio each (see [Over a LoRa radio](#lora))
   nowhere. When the outing ends, or you leave it, Outings asks whether to keep it: **Keep it** keeps it, encrypted,
   under **Kept routes**, where **Show** draws it on the map and **Delete** deletes it; **Delete it** deletes it at once.
   Not answered within 7 days, it is deleted. Kept routes go with the space's backups.
+- **Maps from phone to phone:** out there with no internet, a member who has the outing's maps taps **Give the maps**
+  beside them; the others on the same Wi-Fi, or on that phone's hotspot, get the maps they lack by themselves, phone
+  to phone, with no server, end-to-end encrypted with a key for the outing's members alone, and each map checked
+  before it is kept. A map that came so is kept for the outing, as one fetched for it. **Stop giving** stops it; it
+  stops too when the outing ends. On Android and in the desktop app.
 - **Short texts:** up to 160 bytes each (in Greek, about 80 letters), with quick ones: **I'm fine**, **Wait for me**,
   **Going back**, **I need help**, **Here**. The leader's **Ready?** asks everyone, who answer with one tap.
 - **Lost or far:** one not heard for over 15 minutes is said **not heard for over 15 minutes**, one further than the

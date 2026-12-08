@@ -9,6 +9,7 @@ import { fromBase64Url, randomBytes, toBase64Url, utf8Encode } from './crypto';
 import type { Extra } from './e2e';
 import { distanceTo, NET_QUIET_AFTER, NET_QUIET_EVERY, takenAt } from './live-place';
 import type { Place } from './chat-parts';
+import { checkedGive, type Give } from './outing-give';
 import { MAX_SMALL_TEXT, randomNumber, sealSmall, type Opened, type Small, type SmallKey } from './small-packet';
 import type { SmallLevel } from './lora';
 
@@ -31,7 +32,8 @@ export type OutingSignal =
   | { o: string; no: true }
   | { o: string; roster: { i: string; n: string; m: number }[]; until: number }
   | { o: string; s: string }
-  | { o: string; end: true };
+  | { o: string; end: true }
+  | { o: string; give: Give };
 
 /** A member of an outing: their identity ('' for this phone, or for the leader in the leader's own roster), their name, their number under the key. */
 export type Member = { i: string; n: string; m: number };
@@ -209,6 +211,11 @@ export function checkedOuting(value: unknown): OutingSignal | null {
   }
   if (typeof v.s === 'string' && v.s.length <= 400 && /^[A-Za-z0-9_-]+$/.test(v.s)) return { o, s: v.s };
   if (v.end === true) return { o, end: true };
+  // Maps from phone to phone (#130), from any member.
+  if (v.give !== undefined) {
+    const give = checkedGive(v.give);
+    return give ? { o, give } : null;
+  }
   return null;
 }
 
@@ -276,6 +283,8 @@ export class Outings {
   keep: ((all: Outing[]) => void) | null = null;
   /** Says a member lost, far, a cry for help or a text, to the owner (a notice). */
   alarm: ((what: { kind: 'lost' | 'far' | 'sos' | 'text' | 'ready' | 'ending' | 'invite' | 'check' | 'unchecked' | 'late' | 'fine'; outing: Outing; name: string; text?: string }) => void) | null = null;
+  /** A member gave the outing's maps, from phone to phone (lib/outing-share.ts): set while a space is open. */
+  gift: ((outing: Outing, from: number, give: Give) => void) | null = null;
   // The alarms said, so each is said once until it changes.
   private readonly said = new Set<string>();
 
@@ -458,6 +467,13 @@ export class Outings {
     }
   }
 
+  /** Tells the outing's other members that this phone gives its maps (lib/outing-share.ts), end-to-end encrypted. */
+  async tellGive(id: string, give: Give): Promise<void> {
+    const outing = this.all.get(id);
+    if (!outing) return;
+    for (const member of outing.roster) if (member.i && member.m !== outing.me) await this.ways?.tell(member.i, { more: { outing: { o: id, give } } }).catch(() => undefined);
+  }
+
   /** Whether this phone carries between LoRa and the internet for an outing. */
   setBridge(id: string, on: boolean): void {
     const outing = this.all.get(id);
@@ -500,6 +516,12 @@ export class Outings {
       this.all.set(outing.id, next);
       this.kept();
       void this.sendRoster(next);
+      return;
+    }
+    if ('give' in signal) {
+      // Only from a member, of an outing going on, this phone in it.
+      const member = outing.roster.find((m) => m.i === identity);
+      if (member && outing.state === 'in' && outing.until > Date.now()) this.gift?.(outing, member.m, signal.give);
       return;
     }
     // From here on, only the leader speaks for the outing.

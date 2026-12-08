@@ -374,4 +374,6 @@ export const whatsNew: Record<string, string> = {
     "**„Dobro sam“ s tajmerom na izletu**: izaberite 30 minuta, 1 sat ili 2 sata i dodirnite **Dobro sam** prije nego što vrijeme istekne; ako ne, vaš telefon sam obavještava druge, s tim gdje ste, i preko LoRa. Pogledajte [Izleti](#outing).",
   "**The route of an outing**: while it lasts, your phone keeps where it went, sealed in the space and sent nowhere; when it ends, **Keep it** keeps the route under **Kept routes**, to see on the map, and **Delete it** deletes it. See [Outings](#outing).":
     "**Ruta izleta**: dok traje, vaš telefon čuva kuda je išao, šifrovano u prostoru i nigdje poslato; na kraju, **Zadrži ga** zadržava rutu u **Zadržane rute**, da je vidite na mapi, a **Obriši je** je briše. Pogledajte [Izleti](#outing).",
+  "**Maps from phone to phone in an outing**: with no internet, a member taps **Give the maps**, and the others on the same Wi-Fi or on that phone's hotspot get the maps they lack by themselves, with no server, end-to-end encrypted. See [Outings](#outing).":
+    "**Mape od telefona do telefona na izletu**: bez interneta, član dodirne **Daj mape**, a drugi na istom Wi-Fi-ju ili na hotspotu tog telefona sami uzimaju mape koje im nedostaju, bez servera, šifrovano s kraja na kraj. Pogledajte [Izleti](#outing).",
 };
