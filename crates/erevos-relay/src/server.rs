@@ -358,7 +358,14 @@
 //! anyone cannot take all the places the relay's own phones need. A
 //! connection that sends nothing for `idle` is closed (a WebSocket with a
 //! close frame first), one whose WebSocket handshake is not over within
-//! `handshake` too, and one that takes no reply for `WRITE_TIMEOUT`.
+//! `handshake` too, and one that takes no reply for `WRITE_TIMEOUT`. One
+//! address (an IPv6 address by its /48) may have at most
+//! `MAX_HANDSHAKING_PER_ADDRESS` connections whose handshake is not over yet;
+//! past that a new one from it is closed as soon as it comes, so one computer
+//! that opens connections and sends half a request cannot take all the places
+//! from everyone else. A connection from this machine (a proxy in front, as
+//! Caddy is) is not counted so: the proxy reads each request whole before it
+//! passes it on.
 //!
 //! Not audited.
 
@@ -447,6 +454,9 @@ pub struct Shared {
     connections: Arc<AtomicUsize>,
     tokenless: Arc<AtomicUsize>,
     reading: Arc<AtomicUsize>,
+    /// Connections whose WebSocket handshake is not over yet, by address
+    /// (`handshaking`): in memory only.
+    handshaking: Arc<Mutex<HashMap<IpAddr, usize>>>,
     /// Totals for the operator's panel (`status.rs`).
     pub status: crate::status::Status,
 }
@@ -473,7 +483,10 @@ pub const IDLE_TIMEOUT: Duration = Duration::from_secs(5 * 60);
 /// How long a WebSocket handshake may take from the moment the connection
 /// came. A client sends its whole request at once; one that trickles it in
 /// to hold a place is closed.
-pub const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(30);
+pub const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(10);
+/// Connections from one address whose WebSocket handshake is not over yet:
+/// a phone opens a few at once, and each is over in a moment.
+pub const MAX_HANDSHAKING_PER_ADDRESS: usize = 32;
 /// How long a reply may wait for the other end to take any of it: one that
 /// takes nothing for that long has gone.
 const WRITE_TIMEOUT: Duration = Duration::from_secs(60);
@@ -547,6 +560,66 @@ impl Drop for Slot {
     }
 }
 
+/// What one address is counted as among the connections still in their
+/// handshake: an IPv4 address (mapped too) as itself, an IPv6 one by its /48,
+/// the block a provider often gives one customer whole.
+fn handshake_key(ip: IpAddr) -> IpAddr {
+    match ip {
+        IpAddr::V4(_) => ip,
+        IpAddr::V6(v6) => match v6.to_ipv4_mapped() {
+            Some(v4) => IpAddr::V4(v4),
+            None => {
+                let s = v6.segments();
+                IpAddr::V6(std::net::Ipv6Addr::new(s[0], s[1], s[2], 0, 0, 0, 0, 0))
+            }
+        },
+    }
+}
+
+/// A place among one address's connections still in their handshake.
+/// Dropping it, once the handshake is over or the connection ends, gives it
+/// back.
+struct Handshaking {
+    map: Arc<Mutex<HashMap<IpAddr, usize>>>,
+    key: IpAddr,
+}
+
+impl Handshaking {
+    /// A place for a connection from `peer`, if that address has fewer than
+    /// `max` in their handshake; a connection from this machine always has
+    /// one, uncounted (None inside).
+    fn take(map: &Arc<Mutex<HashMap<IpAddr, usize>>>, peer: IpAddr, max: usize) -> Option<Option<Handshaking>> {
+        let plain = match peer {
+            IpAddr::V6(v6) => v6.to_ipv4_mapped().map_or(peer, IpAddr::V4),
+            IpAddr::V4(_) => peer,
+        };
+        if plain.is_loopback() {
+            return Some(None);
+        }
+        let key = handshake_key(peer);
+        let mut counts = map.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let n = counts.entry(key).or_insert(0);
+        if *n >= max {
+            crate::status::count(crate::status::Event::Refused);
+            return None;
+        }
+        *n += 1;
+        Some(Some(Handshaking { map: Arc::clone(map), key }))
+    }
+}
+
+impl Drop for Handshaking {
+    fn drop(&mut self) {
+        let mut counts = self.map.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some(n) = counts.get_mut(&self.key) {
+            *n -= 1;
+            if *n == 0 {
+                counts.remove(&self.key);
+            }
+        }
+    }
+}
+
 /// What the shared locks are called in the line the relay prints if one is
 /// poisoned (see `lock.rs`).
 const STORE_LOCK: &str = "queue store lock";
@@ -584,6 +657,7 @@ impl Shared {
             connections: Arc::new(AtomicUsize::new(0)),
             tokenless: Arc::new(AtomicUsize::new(0)),
             reading: Arc::new(AtomicUsize::new(0)),
+            handshaking: Arc::default(),
             status: crate::status::Status::default(),
         })
     }
@@ -782,7 +856,7 @@ enum Access {
 /// one store.
 pub fn serve(listener: TcpListener, store: SharedStore) -> ! {
     loop {
-        let stream = accept(&listener);
+        let (stream, _) = accept(&listener);
         // Past the cap, closed at once, before it costs a thread.
         let Some(slot) = Slot::take(&store.connections, store.limits.connections) else {
             continue;
@@ -805,7 +879,12 @@ pub fn serve(listener: TcpListener, store: SharedStore) -> ! {
 /// as its subprotocol, which a browser needs to go on.
 pub fn serve_ws(listener: TcpListener, store: SharedStore, token: Option<Arc<str>>) -> ! {
     loop {
-        let stream = accept(&listener);
+        let (stream, peer) = accept(&listener);
+        // One address with too many still in their handshake: closed at once,
+        // before it takes one of everyone's places.
+        let Some(handshaking) = Handshaking::take(&store.handshaking, peer.ip(), MAX_HANDSHAKING_PER_ADDRESS) else {
+            continue;
+        };
         let Some(slot) = Slot::take(&store.connections, store.limits.connections) else {
             continue;
         };
@@ -814,7 +893,7 @@ pub fn serve_ws(listener: TcpListener, store: SharedStore, token: Option<Arc<str
         let token = token.clone();
         thread::spawn(move || {
             let _slot = slot;
-            let _ = handle_ws(stream, &store, token.as_deref());
+            let _ = handle_ws(stream, &store, token.as_deref(), handshaking);
         });
     }
 }
@@ -822,11 +901,11 @@ pub fn serve_ws(listener: TcpListener, store: SharedStore, token: Option<Arc<str
 /// The next connection. A front end that cannot take one for a moment (out
 /// of file descriptors, say) waits a little and goes on, instead of stopping
 /// while the rest of the relay runs.
-fn accept(listener: &TcpListener) -> TcpStream {
+fn accept(listener: &TcpListener) -> (TcpStream, std::net::SocketAddr) {
     let mut said = false;
     loop {
         match listener.accept() {
-            Ok((stream, _)) => return stream,
+            Ok(taken) => return taken,
             Err(e) => {
                 if !said {
                     elog!("erevos-relay: cannot take connections for now: {e}");
@@ -893,7 +972,7 @@ impl Write for Timed {
 
 // The error type of the handshake callback is fixed by tungstenite, so it cannot be boxed here.
 #[allow(clippy::result_large_err)]
-fn handle_ws(stream: TcpStream, store: &Shared, token: Option<&str>) -> io::Result<()> {
+fn handle_ws(stream: TcpStream, store: &Shared, token: Option<&str>, handshaking: Option<Handshaking>) -> io::Result<()> {
     let limits = store.limits;
     stream.set_write_timeout(Some(WRITE_TIMEOUT))?;
     let deadline = Instant::now() + limits.handshake;
@@ -1020,6 +1099,8 @@ fn handle_ws(stream: TcpStream, store: &Shared, token: Option<&str>) -> io::Resu
         Err(unauthorized())
     };
     let mut socket = tungstenite::accept_hdr_with_config(stream, check, Some(socket_config())).map_err(to_io)?;
+    // The handshake is over: the address has its place back.
+    drop(handshaking);
     let timed = socket.get_mut();
     timed.deadline = None;
     timed.stream.set_read_timeout(Some(limits.idle))?;
@@ -6036,6 +6117,45 @@ mod tests {
             ws_receive(&mut far_ws, &recipient).as_deref(),
             Some(&b"to 127.0.0.1"[..])
         );
+    }
+
+    #[test]
+    fn one_address_has_only_so_many_connections_in_their_handshake() {
+        let map: Arc<Mutex<HashMap<IpAddr, usize>>> = Arc::default();
+        let one: IpAddr = "203.0.113.7".parse().unwrap();
+        let mut held = Vec::new();
+        for _ in 0..MAX_HANDSHAKING_PER_ADDRESS {
+            held.push(Handshaking::take(&map, one, MAX_HANDSHAKING_PER_ADDRESS).expect("a place").expect("counted"));
+        }
+        // The next from it is refused; written as IPv6 too, it is the same address.
+        assert!(Handshaking::take(&map, one, MAX_HANDSHAKING_PER_ADDRESS).is_none());
+        let mapped: IpAddr = "::ffff:203.0.113.7".parse().unwrap();
+        assert!(Handshaking::take(&map, mapped, MAX_HANDSHAKING_PER_ADDRESS).is_none());
+        // Another address still has its places.
+        let other: IpAddr = "198.51.100.9".parse().unwrap();
+        assert!(Handshaking::take(&map, other, MAX_HANDSHAKING_PER_ADDRESS).is_some());
+        // One handshake over: one place back.
+        held.pop();
+        let again = Handshaking::take(&map, one, MAX_HANDSHAKING_PER_ADDRESS).expect("a place again");
+        assert!(Handshaking::take(&map, one, MAX_HANDSHAKING_PER_ADDRESS).is_none());
+        drop(again);
+        drop(held);
+        assert!(map.lock().unwrap().is_empty(), "nothing kept once all are over");
+
+        // IPv6 counts by its /48, whatever its /64.
+        let mut v6 = Vec::new();
+        for i in 0..MAX_HANDSHAKING_PER_ADDRESS {
+            let ip: IpAddr = format!("2001:db8:aa:{i:x}::1").parse().unwrap();
+            v6.push(Handshaking::take(&map, ip, MAX_HANDSHAKING_PER_ADDRESS).expect("a place"));
+        }
+        assert!(Handshaking::take(&map, "2001:db8:aa:ffff::9".parse().unwrap(), MAX_HANDSHAKING_PER_ADDRESS).is_none());
+        assert!(Handshaking::take(&map, "2001:db8:ab::1".parse().unwrap(), MAX_HANDSHAKING_PER_ADDRESS).is_some());
+
+        // A proxy on this machine is never counted: it reads each request whole.
+        for _ in 0..MAX_HANDSHAKING_PER_ADDRESS * 3 {
+            assert!(matches!(Handshaking::take(&map, "127.0.0.1".parse().unwrap(), MAX_HANDSHAKING_PER_ADDRESS), Some(None)));
+            assert!(matches!(Handshaking::take(&map, "::1".parse().unwrap(), MAX_HANDSHAKING_PER_ADDRESS), Some(None)));
+        }
     }
 
     #[test]

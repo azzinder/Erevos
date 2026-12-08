@@ -3965,6 +3965,11 @@ una password tutta sua prima di lasciare Erevos, così il posto che lo conserva 
 un backup**, con quanti giorni; un tocco apre Backup, **Non ora** lo ripete tra tre giorni. Non su un dispositivo
 collegato.
 
+**Un ripristino interrotto:** se Erevos si chiude mentre ripristina un backup (chiuso a forza o con il telefono spento),
+il telefono può essere in parte backup, in parte di prima. All’avvio successivo la schermata iniziale dice **Il
+ripristino non è finito**: ripristina di nuovo lo stesso backup (un tocco apre Backup). **Non ora** lo ripete
+all’avvio successivo.
+
 1. **Crea un backup:** sotto **Crea un backup**, tocca **In una cartella**, scegli una cartella (sul telefono, su una
    scheda di memoria, o in un’app cloud che vi mostra le sue cartelle; su un computer, qualsiasi cartella), scrivi due
    volte una password per il backup (almeno 12 caratteri, o quattro parole) e tocca **Salva**. In un browser il

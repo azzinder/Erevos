@@ -1922,6 +1922,10 @@ t('a chat moved into hidden chats, put back from a backup before the space\'s ch
     await again.startDue();
     const [pending] = again.pending();
     assert.equal(pending.identity, bobId);
+    // The ones put back seal nothing more in their old chains, as when putBack starts one at once.
+    const putBack = (await loadE2EData(holder, 0, hiddenKey)).contacts.find((c) => c.identity === bobId)!.conversations.slice(1);
+    assert.ok(putBack.length > 0);
+    for (const c of putBack) await assert.rejects(coreSeal(fromBase64(c), utf8Encode('again')), (e) => isHeld(e));
     await again.startDue();
     assert.deepEqual(again.pending(), [pending]);
     // Bob's Erevos takes it as Alice's, sends again what may never have opened on her phone, and both talk again.

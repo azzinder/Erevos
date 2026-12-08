@@ -9,19 +9,32 @@ import { Pressable, View } from 'react-native';
 import { CAN_BACK_UP } from '../lib/backup-folder';
 import { backupReminder, onBackupRemind, remindLater } from '../lib/backup-remind';
 import { plural, t } from '../lib/i18n';
+import { restoreCutOff } from '../lock/restored';
 import { radius, space, withAlpha } from '../theme/colors';
 import { useTheme } from '../theme/context';
 import { fontStyle, Text } from './ui';
 
 // On the home screen, when no backup was made for two weeks (#132, lib/backup-remind.ts): tapped,
-// Backups opens; **Not now** says it again in three days.
+// Backups opens; **Not now** says it again in three days. Before it, a restore that was cut off
+// (lock/restored.ts restoreCutOff: the app killed or the phone off while it put a backup back): the
+// phone may be part backup, part before, so it says to restore the same backup again, until a
+// restore ends; **Not now** says it again at the next start.
 
 export function BackupBanner() {
   const { colors } = useTheme();
   const [days, setDays] = useState<number | null>(null);
+  const [cutOff, setCutOff] = useState(false);
+  const [later, setLater] = useState(false);
   useEffect(() => {
-    if (!CAN_BACK_UP) return;
     let live = true;
+    void restoreCutOff()
+      .then((at) => {
+        if (live) setCutOff(at > 0);
+      })
+      .catch(() => undefined);
+    if (!CAN_BACK_UP) return () => {
+      live = false;
+    };
     const look = () =>
       void backupReminder()
         .then((d) => {
@@ -37,6 +50,27 @@ export function BackupBanner() {
       clearInterval(timer);
     };
   }, []);
+  if (cutOff && !later) {
+    const cutTitle = t('The restore did not finish');
+    const cutLine = t('Erevos closed while it restored a backup, so some of it may still be from before. Restore the same backup again: one tap opens Backups.');
+    return (
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.sm, padding: space.sm, borderRadius: radius.md, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.5), backgroundColor: withAlpha(colors.danger, 0.12) }}>
+        <Pressable onPress={() => router.push('/backup')} accessibilityRole="button" accessibilityLabel={`${cutTitle}. ${cutLine}`} style={({ pressed }) => [{ flex: 1, gap: 2 }, pressed && { opacity: 0.7 }]}>
+          <Text variant="caption" color={colors.danger} style={fontStyle('600')}>
+            {cutTitle}
+          </Text>
+          <Text variant="caption" tone="muted">
+            {cutLine}
+          </Text>
+        </Pressable>
+        <Pressable onPress={() => setLater(true)} accessibilityRole="button" accessibilityLabel={t('Not now')} hitSlop={10}>
+          <Text variant="caption" tone="muted">
+            {t('Not now')}
+          </Text>
+        </Pressable>
+      </View>
+    );
+  }
   if (days === null) return null;
   const title = t('Make a backup');
   const line = plural(days, 'No backup for {n} day: one tap opens Backups.', 'No backup for {n} days: one tap opens Backups.');

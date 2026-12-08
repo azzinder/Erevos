@@ -465,4 +465,6 @@ export const settings: Record<string, string> = {
   'Last closed by Android: {when}.': 'Τελευταία φορά που το έκλεισε το Android: {when}.',
   'No backup for {n} day: one tap opens Backups.': 'Κανένα αντίγραφο εδώ και {n} ημέρα: ένα πάτημα ανοίγει τα Αντίγραφα ασφαλείας.',
   'No backup for {n} days: one tap opens Backups.': 'Κανένα αντίγραφο εδώ και {n} ημέρες: ένα πάτημα ανοίγει τα Αντίγραφα ασφαλείας.',
+  'The restore did not finish': 'Η επαναφορά δεν τελείωσε',
+  'Erevos closed while it restored a backup, so some of it may still be from before. Restore the same backup again: one tap opens Backups.': 'Το Erevos έκλεισε ενώ έκανε επαναφορά ενός αντιγράφου, οπότε μέρος του μπορεί να είναι ακόμα από πριν. Κάνε ξανά επαναφορά του ίδιου αντιγράφου: ένα πάτημα ανοίγει τα Αντίγραφα ασφαλείας.',
 };

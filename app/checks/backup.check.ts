@@ -100,7 +100,7 @@ import { loadPhoto, savePhoto } from '../lock/avatar-photos';
 import { addOwnSticker, loadOwnStickers, openOwnSticker } from '../lock/sticker-data';
 import { loadStars, starMessage } from '../lock/stars-data';
 import { prepareQueueEntries } from '../lock/queues-data';
-import { lastRestore, lostAt, lostMark, markLost, phoneId, restoredAt, restoredFromOther } from '../lock/restored';
+import { lastRestore, lostAt, lostMark, markLost, phoneId, restoreCutOff, restoredAt, restoredFromOther } from '../lock/restored';
 import { letGoOfPages, PAGE_PREFIX, sealedFile } from '../lock/sealed-file';
 import { lockedSpeedDials, phoneOpensLocked, setPhoneOpensLocked } from '../lib/phone-open';
 import { PhoneSims } from '../lib/phone-sims';
@@ -261,6 +261,35 @@ t('a restore that cannot write all of it (a full phone) leaves the phone as it w
   await restoreBackup(await openBackup(file, 'backup-pass'), fromShelf);
   assert.ok(await unlock(await loadLockConfig(), 'real-1111'));
   assert.equal(store.has('erevos.phone-speed'), false);
+});
+
+t('a restore cut off midway (the app killed, the phone off) is still said at the next start, until a restore ends', async () => {
+  await phone();
+  const file = await backUp(await backupKey('backup-pass'));
+  assert.equal(await restoreCutOff(), 0);
+  // What the phone holds at each write: as a kill there would leave it.
+  const seen: number[] = [];
+  const setText = files.set.bind(files);
+  files.set = (name, value) => {
+    void restoreCutOff().then((at) => seen.push(at));
+    return setText(name, value);
+  };
+  try {
+    await restoreBackup(await openBackup(file, 'backup-pass'), fromShelf);
+  } finally {
+    files.set = setText;
+  }
+  await new Promise((done) => setTimeout(done, 0));
+  // Under way from before the first write, so a kill at any of them leaves it said.
+  assert.ok(seen.length > 0 && seen.every((at) => at > 0), String(seen));
+  // Over: nothing said.
+  assert.equal(await restoreCutOff(), 0);
+  // Killed: the mark stays (as restoreBackup never came back), and no backup holds or takes it.
+  store.set('erevos.restoring', String(Date.now()));
+  assert.ok((await restoreCutOff()) > 0);
+  const again = await backUp(await backupKey('backup-pass'));
+  await restoreBackup(await openBackup(again, 'backup-pass'), fromShelf);
+  assert.equal(await restoreCutOff(), 0);
 });
 
 // How far a backup made by hand is, and what came of it, are kept outside the screen

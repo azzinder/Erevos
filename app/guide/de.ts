@@ -4186,6 +4186,11 @@ einem eigenen Passwort verschlüsselt, bevor es Erevos verlässt, sodass der Ort
 **Backup erstellen**, mit wie vielen Tagen; ein Tippen öffnet Backups, **Nicht jetzt** sagt es in drei Tagen wieder. Nicht
 auf einem verknüpften Gerät.
 
+**Eine abgebrochene Wiederherstellung:** Wird Erevos geschlossen, während es ein Backup wiederherstellt (beendet oder
+das Telefon ausgeschaltet), kann das Telefon teils Backup, teils vorher sein. Beim nächsten Start sagt der
+Startbildschirm **Die Wiederherstellung wurde nicht fertig**: Stelle dasselbe Backup noch einmal wieder her (ein Tippen
+öffnet Backups). **Nicht jetzt** sagt es beim nächsten Start wieder.
+
 1. **Backup erstellen:** Tippe unter **Backup erstellen** auf **In einen Ordner**, wähle einen Ordner (auf dem
    Telefon, einer Speicherkarte oder einer Cloud-App, die dort ihre Ordner zeigt; auf einem Computer jeden Ordner),
    gib zweimal ein Passwort für das Backup ein (mindestens 12 Zeichen oder vier Wörter) und tippe auf **Speichern**.

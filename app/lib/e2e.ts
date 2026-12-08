@@ -1534,7 +1534,10 @@ export class E2E {
           // a conversation that broke is: the one it would go on in is the one they cannot open.
           const broken = rest.sendAgain !== undefined;
           const anew = await this.startAnew(rest, now, broken);
-          return broken && anew !== rest ? { ...anew, restartedAt: now } : anew;
+          if (anew === rest) return anew;
+          // Started: the ones put back seal nothing more in their old chains, as putBack holds them.
+          const held = await heldRestored(anew, rest.conversations);
+          return broken ? { ...held, restartedAt: now } : held;
         }),
       );
       if (started) await this.save({ ...this.data, contacts });

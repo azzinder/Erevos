@@ -4151,6 +4151,11 @@ est chiffrée avec un mot de passe à elle avant de quitter Erevos, si bien que 
 dit **Créer une sauvegarde**, avec combien de jours ; un geste ouvre Sauvegardes, **Pas maintenant** le redit dans trois
 jours. Pas sur un appareil lié.
 
+**Une restauration interrompue :** si Erevos se ferme pendant qu’il restaure une sauvegarde (tué, ou le téléphone
+éteint), le téléphone peut être en partie sauvegarde, en partie d’avant. Au démarrage suivant, l’écran d’accueil dit
+**La restauration n’est pas allée au bout** : restaure à nouveau la même sauvegarde (un geste ouvre Sauvegardes).
+**Pas maintenant** le redit au démarrage suivant.
+
 1. **Créer une sauvegarde :** sous **Créer une sauvegarde**, appuie sur **Dans un dossier**, choisis un dossier (sur
    le téléphone, une carte mémoire, ou une app cloud qui y montre ses dossiers ; sur un ordinateur, n’importe quel
    dossier), tape deux fois un mot de passe pour la sauvegarde (au moins 12 caractères, ou quatre mots) et appuie sur

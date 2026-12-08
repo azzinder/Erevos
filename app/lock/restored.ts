@@ -38,6 +38,11 @@ const PHONE = 'erevos.phone-id';
 const ELSEWHERE = 'erevos.restored-elsewhere';
 const OTHER = 'erevos.restored-other';
 const LOST = 'erevos.lost-phone';
+// A restore under way (restoreBackup): set before it writes anything, taken away once it is over,
+// put in place or put back as it was. Still there when Erevos opens, the restore was cut off (the
+// app killed, the phone off) and the phone may be part backup, part before: the home screen says
+// so, to restore the same backup again (components/backup-banner.tsx). Kept outside any backup.
+const RESTORING = 'erevos.restoring';
 
 const isId = (id: unknown): id is string => typeof id === 'string' && /^[0-9a-f]{32}$/.test(id);
 
@@ -72,6 +77,22 @@ export async function markRestore(now = Date.now(), elsewhere = false): Promise<
       else await secureSet(name, value);
     }
   };
+}
+
+/** A restore begins, at `now`: before it writes anything. */
+export async function beginRestoring(now = Date.now()): Promise<void> {
+  await secureSet(RESTORING, String(now));
+}
+
+/** The restore is over: put in place, or put back as it was. */
+export async function endRestoring(): Promise<void> {
+  await secureDelete(RESTORING);
+}
+
+/** When a restore began that never ended (cut off), milliseconds; 0 when none. */
+export async function restoreCutOff(): Promise<number> {
+  const at = Number(await secureGet(RESTORING));
+  return Number.isSafeInteger(at) && at > 0 ? at : 0;
 }
 
 /** Whether the last restore here was of a backup made on another phone. */

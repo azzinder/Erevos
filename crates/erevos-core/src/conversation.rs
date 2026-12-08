@@ -337,6 +337,15 @@ impl Conversation {
         let pq = r.u8()? == FOLLOWING_PQ;
         let header = Header::from_bytes(r.take(Header::LEN)?)?;
         if !pq {
+            // Once the post-quantum ratchet has made a key with the other side
+            // (an epoch past the first, which takes their post-quantum
+            // messages), a message sealed with the classic ratchet alone is
+            // refused: whoever learned only the classic keys could have made
+            // it. One they sealed before, still on its way, has its key kept
+            // already, as the later ones went past it: it still opens.
+            if self.pq.as_ref().is_some_and(|pq| pq.epoch() > 0) && !self.session.has_skipped(&header) {
+                return Err(Error::Crypto);
+            }
             return self.decrypt(&header, r.rest());
         }
         let field = r.take(spqr::FIELD)?;
@@ -746,6 +755,42 @@ mod tests {
         a.enable_pq();
         b.open(&a.seal(b"after").unwrap()).unwrap();
         assert_eq!(b.open(&late).unwrap(), b"sent before");
+    }
+
+    /// `c` as it would be without its post-quantum ratchet: the same classic one.
+    fn classic_only(c: &Conversation) -> Conversation {
+        let mut c = reload(c);
+        c.pq = None;
+        c
+    }
+
+    #[test]
+    fn once_post_quantum_keys_are_made_a_classic_message_is_refused() {
+        let (mut a, mut b) = pair_of_conversations();
+        talk(&mut a, &mut b, 1);
+        // Sealed before either turned it on, kept on the way.
+        let early = a.seal(b"classic, early").unwrap();
+        a.enable_pq();
+        b.enable_pq();
+        talk(&mut a, &mut b, 30);
+        assert!(b.pq().unwrap().1 > 0 && a.pq().unwrap().1 > 0);
+        // Whoever has only the classic keys seals a message: refused, and
+        // nothing changes.
+        let forged = classic_only(&a).seal(b"classic only").unwrap();
+        assert_eq!(forged[1], FOLLOWING);
+        let before = b.to_secret_bytes();
+        assert!(matches!(b.open(&forged), Err(Error::Crypto)));
+        assert_eq!(b.to_secret_bytes(), before);
+        // The classic message sealed before, come late, still opens.
+        assert_eq!(b.open(&early).unwrap(), b"classic, early");
+        // And the conversation goes on.
+        talk(&mut a, &mut b, 2);
+        // Before any post-quantum key is made, a classic message still opens.
+        let (mut a, mut b) = pair_of_conversations();
+        talk(&mut a, &mut b, 1);
+        b.enable_pq();
+        assert_eq!(b.pq().unwrap().1, 0);
+        assert_eq!(b.open(&a.seal(b"still classic").unwrap()).unwrap(), b"still classic");
     }
 
     #[test]

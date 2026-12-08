@@ -465,4 +465,6 @@ export const settings: Record<string, string> = {
   'Last closed by Android: {when}.': 'Posljednji put ga je Android zatvorio: {when}.',
   'No backup for {n} day: one tap opens Backups.': 'Nema rezervne kopije {n} dan: jedan dodir otvara Rezervne kopije.',
   'No backup for {n} days: one tap opens Backups.': 'Nema rezervne kopije {n} dan: jedan dodir otvara Rezervne kopije. | Nema rezervne kopije {n} dana: jedan dodir otvara Rezervne kopije. | Nema rezervne kopije {n} dana: jedan dodir otvara Rezervne kopije.',
+  'The restore did not finish': 'Vraćanje nije završeno',
+  'Erevos closed while it restored a backup, so some of it may still be from before. Restore the same backup again: one tap opens Backups.': 'Erevos se zatvorio dok je vraćao rezervnu kopiju, pa dio može još biti od ranije. Vratite istu rezervnu kopiju ponovo: jedan dodir otvara Rezervne kopije.',
 };

@@ -18,7 +18,7 @@ The twelfth release candidate of Erevos Lite: Erevos 3.0.0-rc.12 for Erevos's ow
 - **Only an area of a map**, 25 to 150 km around a place, instead of a whole country.
 - **Maps from phone to phone in an outing**, with no internet, on the same Wi-Fi or a hotspot.
 - **I'm fine on a timer** in an outing, and **the route of an outing**, kept encrypted or deleted at the end.
-- **A reminder to back up** after two weeks with none.
+- **A reminder to back up** after two weeks with none, and a word at the next start when a restore was cut off.
 - **Reminders from outside**: any message, a calendar file (.ics), words shared from another app, and a reminder sent
   to a contact.
 
@@ -100,6 +100,11 @@ The twelfth release candidate of Erevos Lite: Erevos 3.0.0-rc.12 for Erevos's ow
   nothing sent. Words shared in have **Remind me** above the chats. **+** → **Reminder** in a chat sends the contact a
   reminder as a calendar file (what, when, a random UID), which reminds them only if they add it, in Erevos or in their
   calendar. `app/lib/ics.ts`, `app/components/ics-sheet.tsx`, `app/app/chat.tsx`, `app/app/share.tsx`.
+- **A restore that was cut off is said**: Erevos killed or the phone turned off while a backup is restored could leave
+  the phone part backup, part before, with nothing to say so. A mark kept outside any backup is set before the restore
+  writes anything and taken away once it is over, done or put back; still there at the next start, the home screen says
+  **The restore did not finish**, to restore the same backup again (one tap opens Backups). `app/lock/restored.ts`,
+  `app/lock/backup.ts`, `app/components/backup-banner.tsx`.
 
 ### Under the hood
 
@@ -110,8 +115,24 @@ The twelfth release candidate of Erevos Lite: Erevos 3.0.0-rc.12 for Erevos's ow
   reserved, nor an IPv4 address inside IPv6: mapped, NAT64, Teredo, 6to4), and the request goes to the address
   checked, with the name kept for the server's certificate, so a second lookup cannot give another (DNS rebinding);
   the same at each redirect and each link of a playlist. One that cannot be reached (an IPv6 address on a computer
-  whose IPv6 does not work) is passed over for the name's next, checked as well. Asked with Node's https, no longer through the system's
-  proxy. `desktop/stream.js`.
+  whose IPv6 does not work) is passed over for the name's next, checked as well. Asked with Node's https, no longer
+  through the system's proxy. `desktop/stream.js`.
+- **The server: half-open connections from one address no longer shut out everyone**: one computer that opened
+  hundreds of connections and sent half a request each held all the server's places until the 30-second handshake time
+  ran out. Now one address (an IPv6 one by its /48) may have at most 32 connections still in their handshake, past
+  that a new one is closed at once, and a handshake must be over within 10 seconds. A proxy on the same machine (Caddy,
+  as the installer sets up) is not counted so: it reads each request whole first. `crates/erevos-relay/src/server.rs`.
+- **Imported chats: a zip made to fill memory is refused**: a 250 KB zip whose chat file grows to 250 MB took a GB of
+  memory. A file taken out of an export's zip may now grow to 64 MB at most, and to no more than 100 times its packed
+  size (text packs 10 to 20 times smaller; such a zip a thousand). `crates/erevos-import/src/zip.rs`.
+- **After post-quantum keys are made, a classic-only message is refused**: once the post-quantum ratchet of a
+  conversation has made a key with the other side, a message sealed with the classic ratchet alone (which whoever
+  learned only the classic keys could make) no longer opens; one the other side sealed before, still on its way, does.
+  `crates/erevos-core/src/conversation.rs`.
+- **A restored chat whose new conversation starts later holds its old chains too**: a chat moved into hidden chats, put
+  back while the space's chats were not open, started its new conversation once they were, but its old ones could
+  still seal in the chains the backup put back; now they are held from then on, as when the new one starts at once.
+  `app/lib/e2e.ts` startDue.
 
 ## 3.2.0-rc.11 (2026-12-07)
 

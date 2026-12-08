@@ -3653,6 +3653,10 @@ before it leaves Erevos, so the place that keeps it reads nothing of it.
 **A word after two weeks:** with no backup for 14 days, by hand or automatic, the home screen says **Make a backup**,
 with how many days; one tap opens Backups, **Not now** says it again in three days. Not on a linked device.
 
+**A restore cut off:** if Erevos closes while it restores a backup (killed, or the phone turned off), the phone may be
+part backup, part before. At the next start the home screen says **The restore did not finish**: restore the same
+backup again (one tap opens Backups). **Not now** says it again at the next start.
+
 1. **Make a backup:** under **Make a backup**, tap **Into a folder**, choose a folder (on the phone, a memory card, or
    a cloud app that shows its folders there; on a computer, any folder), type a password for the backup twice (at
    least 12 characters, or four words) and tap **Save**. In a browser the button is **Make a backup**, and the backup

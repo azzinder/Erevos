@@ -468,4 +468,6 @@ export const settings: Record<string, string> = {
   'Last closed by Android: {when}.': 'Dernière fermeture par Android : {when}.',
   'No backup for {n} day: one tap opens Backups.': 'Aucune sauvegarde depuis {n} jour : un geste ouvre Sauvegardes.',
   'No backup for {n} days: one tap opens Backups.': 'Aucune sauvegarde depuis {n} jours : un geste ouvre Sauvegardes.',
+  'The restore did not finish': 'La restauration n’est pas allée au bout',
+  'Erevos closed while it restored a backup, so some of it may still be from before. Restore the same backup again: one tap opens Backups.': 'Erevos s’est fermé pendant qu’il restaurait une sauvegarde : une partie peut encore dater d’avant. Restaure à nouveau la même sauvegarde : un geste ouvre Sauvegardes.',
 };

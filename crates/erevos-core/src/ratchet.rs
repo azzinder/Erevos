@@ -196,6 +196,12 @@ impl Session {
         Ok(pt)
     }
 
+    /// Whether the message with `header` has its key kept already, as one
+    /// that came out of order: the session has gone past it.
+    pub fn has_skipped(&self, header: &Header) -> bool {
+        self.skipped.contains_key(&(header.dh, header.n))
+    }
+
     fn decrypt_inner(&mut self, header: &Header, ciphertext: &[u8], ad: &[u8], mix: &dyn Fn(&[u8; 32]) -> [u8; 32]) -> Result<Vec<u8>, Error> {
         let ad = assoc(ad, header);
         let open = |mk: &MessageKey| open(&MessageKey(mix(&mk.0)), ciphertext, &ad);

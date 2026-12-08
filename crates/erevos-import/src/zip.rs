@@ -12,8 +12,16 @@ const END: u32 = 0x0605_4b50;
 const CENTRAL: u32 = 0x0201_4b50;
 const LOCAL: u32 = 0x0403_4b50;
 
-/// What a file taken out may grow to, so a small zip cannot fill the phone.
-pub const MAX_SIZE: usize = 256 * 1024 * 1024;
+/// What a file taken out may grow to, so a small zip cannot fill the phone's
+/// memory: reading a chat takes a few times its size again.
+pub const MAX_SIZE: usize = 64 * 1024 * 1024;
+/// How many times its packed size a file may grow to when taken out: text
+/// packs ten or twenty times smaller, never a hundred, where a zip made to
+/// fill memory (a "zip bomb") packs a thousand times.
+pub const MAX_RATIO: usize = 100;
+/// Up to this size a file may grow by any ratio: a short chat of the same
+/// words packs very small, and so little is no harm.
+const ANY_RATIO: usize = 1024 * 1024;
 
 pub fn is_zip(data: &[u8]) -> bool {
     data.len() >= 4 && u32le(data, 0) == Some(LOCAL)
@@ -38,12 +46,16 @@ pub fn read(data: &[u8], name: &str) -> Result<Vec<u8>, ImportError> {
     // Sizes come from the file: added with care, as a 32-bit phone could overflow.
     let end = start.checked_add(entry.compressed).ok_or_else(|| bad("a damaged zip"))?;
     let body = data.get(start..end).ok_or_else(|| bad("a damaged zip"))?;
-    if entry.size > MAX_SIZE {
+    // What it may grow to: never past MAX_SIZE, nor past MAX_RATIO times its
+    // packed size, whatever size the zip says it has.
+    let most = MAX_SIZE.min(entry.compressed.saturating_mul(MAX_RATIO).max(ANY_RATIO));
+    if entry.size > most || body.len() > MAX_SIZE {
         return Err(bad("a file in the zip is too large"));
     }
     match entry.method {
         0 => Ok(body.to_vec()),
-        8 => miniz_oxide::inflate::decompress_to_vec_with_limit(body, MAX_SIZE).map_err(|_| bad("a damaged zip")),
+        8 => miniz_oxide::inflate::decompress_to_vec_with_limit(body, most)
+            .map_err(|_| bad("a file in the zip is too large, or damaged")),
         _ => Err(bad("a zip packed in a way Erevos cannot read")),
     }
 }
@@ -166,6 +178,33 @@ pub(crate) mod tests {
         assert_eq!(names(&data).unwrap(), ["a.jpg", "_chat.txt"]);
         assert_eq!(read(&data, "_chat.txt").unwrap(), "γεια σου ".repeat(100).as_bytes());
         assert!(read(&data, "missing").is_err());
+    }
+
+    /// A zip whose one file says `size` as its size, whatever it is.
+    fn deflated(name: &str, text: &[u8], size: u32) -> Vec<u8> {
+        let mut data = zip(&[(name, text)]);
+        let central = data.windows(4).rposition(|w| w == CENTRAL.to_le_bytes()).unwrap();
+        data[22..26].copy_from_slice(&size.to_le_bytes());
+        data[central + 24..central + 28].copy_from_slice(&size.to_le_bytes());
+        data
+    }
+
+    #[test]
+    fn refuses_a_zip_made_to_fill_memory() {
+        // A chat that packs as text does is taken out.
+        let words: Vec<u8> = (0..3_000_000u32).flat_map(|i| format!("{} ", i.wrapping_mul(2_654_435_761) % 99_991).into_bytes()).collect();
+        let data = deflated("result.json", &words, words.len() as u32);
+        assert_eq!(read(&data, "result.json").unwrap(), words);
+        // 8 MB of one letter packs a thousand times smaller: refused, whether
+        // its size is told or not.
+        let bomb = vec![b'a'; 8 * 1024 * 1024];
+        assert!(read(&deflated("result.json", &bomb, bomb.len() as u32), "result.json").is_err());
+        assert!(read(&deflated("result.json", &bomb, 100), "result.json").is_err());
+        // A small one is no harm, whatever its ratio.
+        let small = vec![b'a'; 512 * 1024];
+        assert_eq!(read(&deflated("_chat.txt", &small, small.len() as u32), "_chat.txt").unwrap(), small);
+        // Past 64 MB is refused before anything is taken out.
+        assert!(read(&deflated("result.json", b"{}", (MAX_SIZE + 1) as u32), "result.json").is_err());
     }
 
     #[test]

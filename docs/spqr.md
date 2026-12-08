@@ -29,7 +29,11 @@ Each conversation turns it on by itself, with no switch:
 3. A side that opens a post-quantum packet turns it on too, if it was not already.
 
 An Erevos before this ignores `pq` and never receives a post-quantum packet, because no one turns
-it on for it. Packets of the older kind still open after it is on (one sent before, come late).
+it on for it. Packets of the older kind still open after it is on (one sent before, come late)
+until the ratchet has made a key with the other side (an epoch past 0): from then on a packet of
+the older kind opens only if its message key was kept already, as one the later packets went past
+(sent before, come late). Any other is refused, as whoever learned only the classic keys could have
+made it.
 Groups (MLS) do not have it.
 
 ## Packets

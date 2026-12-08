@@ -30,7 +30,7 @@ import { FILE as NOSTR_PIECES } from './nostr-pieces-data';
 import { FILE as PHONE } from './phone-data';
 import { FILE as PUBLIC_GROUPS } from './public-group-data';
 import { prepareQueueEntries } from './queues-data';
-import { markRestore, phoneId, thisPhone } from './restored';
+import { beginRestoring, endRestoring, markRestore, phoneId, thisPhone } from './restored';
 import { holdPages, POCKETS } from './sealed-file';
 import { FILE as SMS, ORDER_FILE as SMS_ORDER, smsDataChanged } from './sms-data';
 import { FILE as STARS } from './stars-data';
@@ -952,12 +952,19 @@ async function putBack(held: readonly Held[]): Promise<void> {
   }
 }
 
-export async function restoreBackup(
-  { entries, parts }: Backup,
-  read: PartReader | null = null,
-  progress?: (done: number, all: number) => void,
-  { without }: RestoreOptions = {},
-): Promise<Restored> {
+export async function restoreBackup(backup: Backup, read: PartReader | null = null, progress?: (done: number, all: number) => void, options: RestoreOptions = {}): Promise<Restored> {
+  // Said to be under way before anything is written, and no more once it is over, done or failed
+  // (a failure is said at once, and puts the phone back as it was): one cut off, by the app killed
+  // or the phone turned off, shows at the next start (lock/restored.ts restoreCutOff).
+  await beginRestoring();
+  try {
+    return await restoreWhole(backup, read, progress, options);
+  } finally {
+    await endRestoring();
+  }
+}
+
+async function restoreWhole({ entries, parts }: Backup, read: PartReader | null, progress: ((done: number, all: number) => void) | undefined, { without }: RestoreOptions): Promise<Restored> {
   const keep = new Set(entries.map((entry) => entry.name));
   // The chats' conversations are as they were when the backup was made: each moves past the
   // message keys it may have used since, when its chat next opens. Marked before anything is
