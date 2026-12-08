@@ -673,6 +673,11 @@ LoRa](#lora)).
   ogni 5 minuti fino a **Ferma l’SOS a tutti**. Chiunque può leggerlo e non si può ritirare; non è un servizio di
   soccorso, e forse lo sentono in pochi. Ciò che torna su quel canale nel frattempo appare come da una radio
   sconosciuta, non cifrato, forse non vero.
+- **«Sto bene» con timer:** nell’uscita, sotto **«Sto bene» con timer**, scegli **30 minuti**, **1 ora** o
+  **2 ore**, e tocca **Sto bene** prima che scada il tempo. Dieci minuti prima, una notifica te lo chiede. Se non
+  lo dici, il tuo telefono avvisa gli altri da solo, con dove sei, anche via LoRa, e i loro telefoni suonano come una
+  sveglia; accanto a te vedono che non l’hai detto, e il tuo ultimo posto è sulla mappa. Toccare **Sto bene** dopo dice
+  loro che stai bene. Solo sul tuo telefono; **Disattivato** lo ferma.
 - **Testi brevi:** fino a 160 byte ciascuno (in greco, circa 80 lettere), con quelli rapidi: **Sto bene**,
   **Aspettatemi**, **Torno indietro**, **Ho bisogno di aiuto**, **Qui**. Il **Pronti?** del capo chiede a tutti, che
   rispondono con un tocco.

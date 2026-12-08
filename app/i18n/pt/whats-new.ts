@@ -370,4 +370,6 @@ export const whatsNew: Record<string, string> = {
     "**Só uma área de um mapa**: ao lado de um mapa em **Mapas sem internet**, **Só uma área** deixa você mover o mapa até a cruz estar onde você vai e escolher de 25 a 150 km em volta; só esse quadrado é baixado e guardado, algumas centenas de MB em vez de um país inteiro. Veja [Mapas sem internet](#maps).",
   "**A reminder to back up**: after 14 days with no backup, by hand or automatic, the home screen says **Make a backup** with how many days; one tap opens Backups, **Not now** says it again in three days. Not on a linked device. See [Backups](#backup).":
     "**Um lembrete de backup**: após 14 dias sem backup, manual ou automático, a tela inicial diz **Fazer um backup** com quantos dias; um toque abre Backups, **Agora não** repete em três dias. Não num dispositivo vinculado. Veja [Backups](#backup).",
+  "**I'm fine on a timer in an outing**: choose 30 minutes, 1 hour or 2 hours and tap **I'm fine** before the time runs out; if you do not, your phone tells the others by itself, with where you are, over LoRa too. See [Outings](#outing).":
+    "**«Estou bem» com temporizador numa saída**: escolha 30 minutos, 1 hora ou 2 horas e toque em **Estou bem** antes que o tempo acabe; se não, o seu celular avisa os outros sozinho, com onde você está, também por LoRa. Veja [Saídas](#outing).",
 };

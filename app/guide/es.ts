@@ -672,6 +672,11 @@ una radio LoRa](#lora)).
   nombre, cada 5 minutos hasta **Detener el SOS a todos**. Cualquiera puede leerlo y no se puede retirar; no es un
   servicio de rescate, y quizá lo oigan pocos. Lo que llegue por ese canal mientras tanto se muestra como de una radio
   desconocida, sin cifrar, que puede no ser cierto.
+- **«Estoy bien» con temporizador:** en la salida, bajo **«Estoy bien» con temporizador**, elige **30 minutos**,
+  **1 hora** o **2 horas**, y toca **Estoy bien** antes de que acabe el tiempo. Diez minutos antes, un aviso te
+  lo pregunta. Si no lo dices, tu teléfono avisa a los demás por sí solo, con dónde estás, también por LoRa, y sus
+  teléfonos suenan como una alarma; junto a ti ven que no lo dijiste, y tu último lugar está en el mapa. Si tocas
+  **Estoy bien** después, saben que estás bien. Solo en tu teléfono; **Desactivado** lo detiene.
 - **Textos cortos:** hasta 160 bytes cada uno (en griego, unas 80 letras), con rápidos: **Estoy bien**, **Esperadme**,
   **Vuelvo**, **Necesito ayuda**, **Aquí**. El **¿Listos?** del líder pregunta a todos, que responden con un toque.
 - **Perdido o lejos:** quien no se oye en más de 15 minutos aparece **sin oírse desde hace más de 15 minutos**, quien

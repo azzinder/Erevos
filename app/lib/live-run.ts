@@ -200,6 +200,17 @@ export function startLiveRun(): () => void {
       notice('ready', outing, t('The leader asks: ready?'), false);
     } else if (what.kind === 'text') {
       notice('text', `${outing}: ${name}`, what.text ?? '', false);
+    } else if (what.kind === 'check') {
+      // I'm fine on a timer (#129): asked a while before; not said by then, the others are told.
+      Vibration.vibrate([0, 400, 200, 400], false);
+      notice('check', t("Say I'm fine in {outing}", { outing }), t('Within 10 minutes, or the others are told by themselves, with where you are.'), true);
+    } else if (what.kind === 'unchecked') {
+      notice('unchecked', t('{outing} was told', { outing }), t("You did not say I'm fine in time: the others were told, with where you are. Open the outing to say you are fine."), true);
+    } else if (what.kind === 'late') {
+      Vibration.vibrate([0, 600, 300, 600], false);
+      notice('late', t("{name} did not say I'm fine", { name }), t("{name} did not say I'm fine in time in {outing}. See where they were last on the outing's map.", { name, outing }), true);
+    } else if (what.kind === 'fine') {
+      notice('late', t('{name} is fine', { name }), t("{name} said I'm fine after all.", { name }), false);
     }
   };
   let holdLinks: (() => void) | null = null;

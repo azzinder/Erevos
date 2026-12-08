@@ -17,7 +17,7 @@ import { followGroupMap, tellGroup } from '../lib/group-live';
 import type { Groups } from '../lib/groups';
 import { readOffers } from '../lib/map-list';
 import { channelWithoutPlace, fromRadio, loraWith, noChannel, outingChannel, positionBytes, quieted, readFromRadio, readPosition } from '../lib/meshtastic';
-import { ALIVE_EVERY, checkedOuting, ENDING_WARN, MOVE_EVERY, MAIL_QUIET, NEAR_NODE, OUTING_AFTER, Outings, PUBLIC_SOS_EVERY, OUTING_LORA_EVERY, READY_ASK, READY_SAID, SOS_NOWHERE, HERE_NOWHERE, type OutingSignal, type OutingWays } from '../lib/outing';
+import { ALIVE_EVERY, checkedOuting, ENDING_WARN, MOVE_EVERY, MAIL_QUIET, NEAR_NODE, OUTING_AFTER, Outings, PUBLIC_SOS_EVERY, OUTING_LORA_EVERY, READY_ASK, READY_SAID, SOS_NOWHERE, HERE_NOWHERE, CHECK_WARN, LATE, FINE, type OutingSignal, type OutingWays } from '../lib/outing';
 import { findEntry, MapFile, readDirectory, tileId, tileOf, placeOf } from '../lib/pmtiles';
 import { isSmall, MAX_SMALL_TEXT, newSmallKey, openSmall, sealSmall, Seen, type Small } from '../lib/small-packet';
 
@@ -937,4 +937,59 @@ test('a place said to be taken in the future is taken as of now, so it never hol
   assert.equal(leader.members(outing.id, t0)[0].heard!.at, t0);
   hear(t0 + 60_000, 5, t0 + 60_000);
   assert.equal(leader.members(outing.id, t0 + 60_000)[0].heard!.place.lat, 5, 'the next place is taken');
+});
+
+test("I'm fine on a timer: asked before, the others told by themselves with the place, and fine after (#129)", async () => {
+  const { leader, member, memberId, deliver, air } = pair();
+  const outing = await leader.create('Όλυμπος', 8 * 60, [{ i: memberId, n: 'Μαρία' }], [], 0);
+  await member.answer(outing.id, true);
+  const mine: string[] = [];
+  const theirs: string[] = [];
+  member.alarm = (a) => void (a.kind !== 'lost' && mine.push(a.kind));
+  leader.alarm = (a) => void (a.kind !== 'lost' && theirs.push(a.kind));
+  const t0 = Date.now();
+  member.moved({ lat: 40.08, lon: 22.35, at: t0 }, t0);
+  deliver();
+  member.setCheck(outing.id, 30, t0);
+  assert.equal(member.checkOf(outing.id)?.minutes, 30);
+  // Kept with the outing, so it lasts past a restart.
+  assert.equal(member.get(outing.id)?.check?.every, 30 * 60_000);
+  member.tick(t0 + 30 * 60_000 - CHECK_WARN - 1);
+  assert.deepEqual(mine, []);
+  member.tick(t0 + 30 * 60_000 - CHECK_WARN);
+  member.tick(t0 + 30 * 60_000 - CHECK_WARN + 60_000);
+  assert.deepEqual(mine, ['check'], 'asked once, a while before');
+  // Said in time: nothing goes, and it begins again.
+  member.imFine(outing.id, t0 + 25 * 60_000);
+  assert.equal(member.checkOf(outing.id)?.due, t0 + 55 * 60_000);
+  air.splice(0);
+  // Not said: the others are told, with where the phone is, at an SOS's level.
+  const here = { lat: 40.1, lon: 22.4, at: t0 + 55 * 60_000 };
+  member.moved(here, t0 + 55 * 60_000);
+  assert.equal(member.checkOf(outing.id)?.late, true);
+  assert.ok(air.some((a) => a.from === 'member' && a.level === 'sos'));
+  deliver();
+  assert.ok(theirs.includes('late'));
+  const seen = leader.members(outing.id, t0 + 55 * 60_000)[0];
+  assert.ok(seen.late !== null);
+  assert.ok(Math.abs(seen.heard!.place.lat - 40.1) < 1e-4, 'the place came with it');
+  assert.ok(!leader.textsOf(outing.id).some((x) => x.text === LATE), 'read by the phone, not shown as a text');
+  // Said again a few rounds, but told to the owner once.
+  member.tick(t0 + 55 * 60_000 + OUTING_LORA_EVERY);
+  deliver();
+  assert.equal(theirs.filter((k) => k === 'late').length, 1);
+  assert.equal(mine.filter((k) => k === 'unchecked').length, 1);
+  // I'm fine after: the others are told so.
+  member.imFine(outing.id, t0 + 60 * 60_000);
+  assert.ok(air.some((a) => a.from === 'member' && a.level === 'place'));
+  deliver();
+  assert.ok(theirs.includes('fine'));
+  assert.equal(leader.members(outing.id, t0 + 60 * 60_000)[0].late, null);
+  assert.ok(!leader.textsOf(outing.id).some((x) => x.text === FINE));
+  // Off: nothing more.
+  member.setCheck(outing.id, 0, t0 + 61 * 60_000);
+  air.splice(0);
+  member.tick(t0 + 200 * 60_000);
+  assert.ok(!air.some((a) => a.level === 'sos'));
+  assert.equal(member.checkOf(outing.id), null);
 });

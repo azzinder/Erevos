@@ -629,6 +629,11 @@ or far. On Android, best with a LoRa radio each (see [Over a LoRa radio](#lora))
   every 5 minutes until **Stop the SOS to all**. Anyone may read it and it cannot be taken back; it is not a rescue
   service, and few may hear it. What comes back on that channel meanwhile shows as from an unknown radio, unencrypted,
   which may not be true.
+- **I'm fine on a timer:** in the outing, choose **30 minutes**, **1 hour** or **2 hours** under **I'm fine
+  on a timer**, and tap **I'm fine** before the time runs out. Ten minutes before, a notice asks you. If you do not
+  say it, your phone tells the others by itself, with where you are, over LoRa too, and their phones sound an alarm;
+  beside you they see that you did not say it, and your last place is on the map. Tapping **I'm fine** after tells
+  them you are fine. Only on your phone; **Off** stops it.
 - **Short texts:** up to 160 bytes each (in Greek, about 80 letters), with quick ones: **I'm fine**, **Wait for me**,
   **Going back**, **I need help**, **Here**. The leader's **Ready?** asks everyone, who answer with one tap.
 - **Lost or far:** one not heard for over 15 minutes is said **not heard for over 15 minutes**, one further than the

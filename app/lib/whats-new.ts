@@ -30,6 +30,7 @@ export const NEXT: Changes = {
     mark("**Outings without a place yet**: a phone that has not found where it is yet still says every few minutes that it is there, so the others see **heard, with no place**, not lost. The notices name members by their contact name."),
     mark("**Only an area of a map**: beside a map in **Maps without internet**, **Only an area** lets you move the map until its cross is where you go and choose 25 to 150 km around it; only that square is fetched and kept, a few hundred MB instead of a whole country. See [Maps without internet](#maps)."),
     mark("**A reminder to back up**: after 14 days with no backup, by hand or automatic, the home screen says **Make a backup** with how many days; one tap opens Backups, **Not now** says it again in three days. Not on a linked device. See [Backups](#backup)."),
+    mark("**I'm fine on a timer in an outing**: choose 30 minutes, 1 hour or 2 hours and tap **I'm fine** before the time runs out; if you do not, your phone tells the others by itself, with where you are, over LoRa too. See [Outings](#outing)."),
   ],
   underTheHood: [],
 };

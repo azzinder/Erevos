@@ -49,6 +49,13 @@ and 0.1.15 never came out.
   Google Drive, the home screen says **Make a backup** with how many days; one tap opens Backups, **Not now** says it
   again in three days. A phone just set up counts from its first look. Kept on the device, never in a space; not on a
   linked device. `app/lib/backup-remind.ts`, `app/components/backup-banner.tsx`.
+- **I'm fine on a timer in an outing** (#129): under **I'm fine on a timer**, 30 minutes, 1 hour or 2 hours; ten
+  minutes before, a notice asks. Not said in time, the phone tells the others by itself, sealed with the outing's key
+  as all its packets: where it is, then a word they read as "did not say I'm fine", at an SOS's level over LoRa, three
+  rounds at most, kept in the leader's and the base's mailbox; their phones sound an alarm once and show it beside
+  the member, the last place on the map. I'm fine after, or the timer turned off, tells them so. Only on the phone
+  that set it, kept with the outing. `app/lib/outing.ts` (LATE, FINE, setCheck, imFine), `app/app/outing.tsx`,
+  `app/lib/live-run.ts`.
 
 ## 3.2.0-rc.11 (2026-12-07)
 

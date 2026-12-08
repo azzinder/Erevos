@@ -713,6 +713,12 @@ LoRa-Funkgerät (siehe [Über LoRa-Funk](#lora)).
   Ort und die Uhrzeit, nie dein Name, alle 5 Minuten bis **SOS an alle beenden**. Jeder kann es lesen, und es lässt sich
   nicht zurücknehmen; es ist kein Rettungsdienst, und vielleicht hören es nur wenige. Was inzwischen auf diesem Kanal
   zurückkommt, erscheint als von einem unbekannten Funkgerät, unverschlüsselt, vielleicht nicht wahr.
+- **„Mir geht's gut“ mit Zeitgeber:** Wähle im Ausflug unter **„Mir geht's gut“ mit Zeitgeber** **30 Minuten**,
+  **1 Stunde** oder **2 Stunden** und tippe **Mir geht's gut**, bevor die Zeit abläuft. Zehn Minuten vorher
+  fragt dich eine Mitteilung. Sagst du es nicht, benachrichtigt dein Handy die anderen von selbst, mit deinem
+  Standort, auch über LoRa, und ihre Handys läuten wie ein Wecker; neben dir sehen sie, dass du es nicht gesagt hast,
+  und dein letzter Standort ist auf der Karte. Tippst du danach **Mir geht's gut**, erfahren sie, dass es dir gut geht.
+  Nur auf deinem Handy; **Aus** beendet es.
 - **Kurze Texte:** bis 160 Bytes je Text (auf Griechisch etwa 80 Buchstaben), mit schnellen: **Mir geht's gut**,
   **Wartet auf mich**, **Ich gehe zurück**, **Ich brauche Hilfe**, **Hier**. **Bereit?** des Leiters fragt alle, die
   mit einem Tippen antworten.

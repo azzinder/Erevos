@@ -18,7 +18,7 @@ import { fileSize } from '../lib/attachments';
 import { keptMaps, mapName } from '../lib/maps';
 import { fetchOutingMaps, onOutingMapsChange, outingMapsOf, prepareOutingMaps } from '../lib/outing-maps-run';
 import { MAX_SMALL_TEXT } from '../lib/small-packet';
-import { fitBytes, outings, QUICK, READY_ASK, READY_SAID, type Outing } from '../lib/outing';
+import { CHECK_MINUTES, fitBytes, outings, QUICK, READY_ASK, READY_SAID, type Outing } from '../lib/outing';
 import { utf8Encode } from '../lib/crypto';
 import { lora } from '../lib/radio';
 import { spaceChatsNow } from '../lib/space-chats';
@@ -29,7 +29,8 @@ import { useColors } from '../theme/context';
 // components/outing-row.tsx; Settings → Server and networks; lib/outing.ts): those going on and the invites; a new
 // one, its leader choosing who, for how long, the maps and how far is too far; and one open: where
 // each is, on the map and in words, who is lost or far, SOS (held down), its texts and quick
-// replies, Ready?, more time, the base's phone, and how much of the radio's air is used.
+// replies, Ready?, more time, the base's phone, how much of the radio's air is used, and I'm fine
+// on a timer (#129).
 
 const LENGTHS = [2 * 60, 4 * 60, 8 * 60, 24 * 60, 3 * 24 * 60];
 const FARS = [0, 500, 1000, 3000];
@@ -296,6 +297,38 @@ function OutingReady({ now }: { now: number }) {
   );
 }
 
+// I'm fine on a timer (#129): this phone's own; not said in time, the others are told by themselves.
+function CheckCard({ outing, now }: { outing: Outing; now: number }) {
+  const colors = useColors();
+  const check = outings.checkOf(outing.id);
+  const minutesText = (m: number) => (m < 60 ? plural(m, '{n} minute', '{n} minutes') : plural(m / 60, '{n} hour', '{n} hours'));
+  return (
+    <Card style={check?.late ? { borderColor: colors.danger, borderWidth: 2 } : undefined}>
+      <Text variant="bodyStrong">{t("I'm fine on a timer")}</Text>
+      {check ? (
+        <>
+          {check.late ? (
+            <Text style={{ color: colors.danger }}>{t("The others were told you did not say I'm fine, with where you are.")}</Text>
+          ) : (
+            <Text tone="muted">{t('Next by {time}', { time: timeText(Math.max(check.due, now)) })}</Text>
+          )}
+          <Button title={t("I'm fine")} onPress={() => outings.imFine(outing.id)} />
+        </>
+      ) : (
+        <Text variant="caption" tone="muted">
+          {t("Say I'm fine before the time runs out; if you do not, the others are told by themselves, with where you are, over LoRa too.")}
+        </Text>
+      )}
+      <Row wrap>
+        <Chip label={t('Off')} selected={!check} onPress={() => outings.setCheck(outing.id, 0)} />
+        {CHECK_MINUTES.map((m) => (
+          <Chip key={m} label={minutesText(m)} selected={check?.minutes === m} onPress={() => outings.setCheck(outing.id, m)} />
+        ))}
+      </Row>
+    </Card>
+  );
+}
+
 function OpenOuting({ outing, now, onClose }: { outing: Outing; now: number; onClose: () => void }) {
   const colors = useColors();
   const [text, setText] = useState('');
@@ -341,6 +374,7 @@ function OpenOuting({ outing, now, onClose }: { outing: Outing; now: number; onC
         </Card>
       ))}
       <SosButton outing={outing} />
+      <CheckCard outing={outing} now={now} />
       {askedByLeader ? (
         <Card>
           <Text variant="bodyStrong">{t('The leader asks: ready?')}</Text>
@@ -351,12 +385,13 @@ function OpenOuting({ outing, now, onClose }: { outing: Outing; now: number; onC
       {here ? <MapOfferLine lat={here.lat} lon={here.lon} /> : null}
       <Card>
         {members.length === 0 ? <Text tone="muted">{t('No one has said they are in yet.')}</Text> : null}
-        {members.map(({ member, heard, lost, far, metres, heardMe, nowhere }) => (
+        {members.map(({ member, heard, lost, far, metres, heardMe, nowhere, late }) => (
           <View key={member.m}>
             <Text variant="bodyStrong">
               {nameOf(member.m)}
               {leader && askedReady && ready.has(member.m) ? ` · ${t('ready')}` : ''}
             </Text>
+            {late !== null ? <Text style={{ color: colors.danger }}>{t("Did not say I'm fine in time: where they were last is on the map.")}</Text> : null}
             <Text tone={lost || far ? undefined : 'muted'} style={lost || far ? { color: colors.danger } : undefined}>
               {nowhere !== null
                 ? [

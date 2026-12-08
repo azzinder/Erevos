@@ -704,6 +704,12 @@ SOS, textes courts, et un mot quand quelqu’un se perd ou s’éloigne. Sur And
   jamais ton nom, toutes les 5 minutes jusqu’à **Arrêter le SOS à tous**. N’importe qui peut le lire et il ne peut pas
   être repris ; ce n’est pas un service de secours, et peu l’entendront peut-être. Ce qui revient sur ce canal
   entre-temps s’affiche comme venant d’une radio inconnue, non chiffré, peut-être faux.
+- **« Je vais bien » avec minuteur :** dans la sortie, sous **« Je vais bien » avec minuteur**, choisis **30
+  minutes**, **1 heure** ou **2 heures**, et touche **Je vais bien** avant la fin du temps. Dix
+  minutes avant, une notification te le demande. Si tu ne le dis pas, ton téléphone prévient les autres de lui-même,
+  avec l’endroit où tu es, par LoRa aussi, et leurs téléphones sonnent comme une alarme ; à côté de toi, ils voient que
+  tu ne l’as pas dit, et ton dernier endroit est sur la carte. Toucher **Je vais bien** ensuite leur dit que tu vas
+  bien. Seulement sur ton téléphone ; **Désactivé** l’arrête.
 - **Textes courts :** jusqu’à 160 octets chacun (en grec, environ 80 lettres), avec des rapides : **Je vais bien**,
   **Attendez-moi**, **Je fais demi-tour**, **J'ai besoin d'aide**, **Ici**. Le **Prêts ?** du chef demande à tous, qui
   répondent d’un geste.

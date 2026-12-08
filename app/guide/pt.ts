@@ -673,6 +673,11 @@ LoRa](#lora)).
   hora, nunca o seu nome, a cada 5 minutos até **Parar o SOS para todos**. Qualquer um pode ler e não dá para desfazer;
   não é um serviço de resgate, e talvez poucos ouçam. O que voltar por esse canal nesse meio-tempo aparece como de um
   rádio desconhecido, sem criptografia, que pode não ser verdade.
+- **«Estou bem» com temporizador:** na saída, em **«Estou bem» com temporizador**, escolha **30 minutos**,
+  **1 hora** ou **2 horas**, e toque em **Estou bem** antes que o tempo acabe. Dez minutos antes, uma
+  notificação pergunta. Se você não disser, o seu celular avisa os outros sozinho, com onde você está, também por LoRa,
+  e os celulares deles tocam como um alarme; ao seu lado veem que você não disse, e o seu último lugar está no mapa.
+  Tocar em **Estou bem** depois avisa que você está bem. Só no seu celular; **Desativado** para.
 - **Textos curtos:** até 160 bytes cada (em grego, cerca de 80 letras), com rápidos: **Estou bem**, **Me esperem**,
   **Estou voltando**, **Preciso de ajuda**, **Aqui**. O **Prontos?** do líder pergunta a todos, que respondem com um
   toque.

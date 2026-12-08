@@ -57,6 +57,11 @@ export type Outing = {
   state: 'invited' | 'in' | 'ended';
   /** This phone carries between LoRa and the internet (the base's phone). */
   bridge?: boolean;
+  /**
+   * I'm fine on a timer (#129), this phone's own: how often (ms), by when next, and, once it was
+   * not said in time, when the others were last told and how many times.
+   */
+  check?: { every: number; due: number; late?: { last: number; times: number } };
 };
 
 /** Where a member was last, and how it came. */
@@ -155,6 +160,17 @@ export const PUBLIC_SOS_EVERY = 5 * 60_000;
 /** The invites kept unanswered at most, and how far ahead an outing may end (three days, and more time after). */
 const INVITES_MOST = 8;
 const UNTIL_MOST = 7 * 24 * 3600_000;
+/** I'm fine on a timer (#129): how often the owner may choose it (minutes), and how long before it is due they are asked. */
+export const CHECK_MINUTES = [30, 60, 120] as const;
+export const CHECK_WARN = 10 * 60_000;
+/**
+ * Said by this phone by itself when its owner did not say I'm fine in time, with where it is, at an
+ * SOS's level, a few rounds; and, should they say it after, that they are fine. Read by the phones,
+ * not shown as texts.
+ */
+export const LATE = '[late]';
+export const FINE = '[fine]';
+const LATE_TIMES = 3;
 
 export const QUICK = ["I'm fine", 'Wait for me', 'Going back', 'I need help', 'Here'] as const;
 
@@ -248,6 +264,9 @@ export class Outings {
   private readonly carried = new Map<string, number>();
   // When each member last said "I am here" with no place, by outing and number (#126).
   private readonly alive = new Map<string, number>();
+  // Members who did not say I'm fine in time, by outing and number: since when, and when they last
+  // said they are fine, so one said again later, or carried late, is not taken for new (#129).
+  private readonly late = new Map<string, { since: number | null; fine: number }>();
   // This phone's own cries for help: the outing, and when it last went.
   private mySos = new Map<string, { since: number; last: number; times: number; seen: boolean }>();
   private readonly listeners = new Set<() => void>();
@@ -256,7 +275,7 @@ export class Outings {
   /** Keeps the outings when they change: given while a space is open (lib/outing-run.ts). */
   keep: ((all: Outing[]) => void) | null = null;
   /** Says a member lost, far, a cry for help or a text, to the owner (a notice). */
-  alarm: ((what: { kind: 'lost' | 'far' | 'sos' | 'text' | 'ready' | 'ending' | 'invite'; outing: Outing; name: string; text?: string }) => void) | null = null;
+  alarm: ((what: { kind: 'lost' | 'far' | 'sos' | 'text' | 'ready' | 'ending' | 'invite' | 'check' | 'unchecked' | 'late' | 'fine'; outing: Outing; name: string; text?: string }) => void) | null = null;
   // The alarms said, so each is said once until it changes.
   private readonly said = new Set<string>();
 
@@ -313,6 +332,8 @@ export class Outings {
     this.radios.clear();
     this.radioSaid.clear();
     this.mySos.clear();
+    this.alive.clear();
+    this.late.clear();
     this.said.clear();
     this.here = null;
     this.ways = null;
@@ -575,6 +596,12 @@ export class Outings {
         this.changed();
         return;
       }
+      if (small.text === LATE || small.text === FINE) {
+        this.lateCame(outing, opened.from, small.text === LATE, takenAt(small.at, now));
+        this.carryOn(outing, bytes, node, way, opened.from, now, small);
+        this.changed();
+        return;
+      }
       if (small.text === SOS_NOWHERE) {
         const last = this.heard.get(outing.id)?.get(opened.from);
         this.sosCame(outing, opened.from, opened.count, last ? { lat: last.place.lat, lon: last.place.lon } : null, small.at);
@@ -589,6 +616,21 @@ export class Outings {
     }
     this.carryOn(outing, bytes, node, way, opened.from, now, opened.small);
     this.changed();
+  }
+
+  // A member did not say I'm fine in time, or said it after: said to the owner once each (#129).
+  private lateCame(outing: Outing, from: number, isLate: boolean, at: number) {
+    const key = `${outing.id}:${from}`;
+    const was = this.late.get(key) ?? { since: null, fine: 0 };
+    if (isLate) {
+      if (was.since !== null || at <= was.fine) return;
+      this.late.set(key, { since: at, fine: was.fine });
+      this.alarm?.({ kind: 'late', outing, name: this.nameOf(outing, from) });
+    } else {
+      if (at <= was.fine || (was.since !== null && at < was.since)) return;
+      this.late.set(key, { since: null, fine: at });
+      if (was.since !== null) this.alarm?.({ kind: 'fine', outing, name: this.nameOf(outing, from) });
+    }
   }
 
   // A cry for help heard: said to the owner once, until seen.
@@ -632,7 +674,7 @@ export class Outings {
       // A text that says something to the phones: an SOS with no place at an SOS's level; more
       // time and a member's radio at a place's, not paced with the member's places.
       const said = small?.kind === 'text' ? small.text : '';
-      const level = said === SOS_NOWHERE || kind === 'sos' || kind === 'seen' ? 'sos' : UNTIL.test(said) || RADIO.test(said) || said === HERE_NOWHERE ? 'place' : kind === 'text' ? 'chat' : 'place';
+      const level = said === SOS_NOWHERE || said === LATE || kind === 'sos' || kind === 'seen' ? 'sos' : UNTIL.test(said) || RADIO.test(said) || said === HERE_NOWHERE || said === FINE ? 'place' : kind === 'text' ? 'chat' : 'place';
       ways.sendSealed(bytes, level);
       return;
     }
@@ -770,7 +812,7 @@ export class Outings {
     // Seen: that cry for help is no longer said again.
     if (small.kind === 'seen') box = box.filter((m) => !(m.sos && m.from === small.of));
     const sos = small.kind === 'sos' || text === SOS_NOWHERE;
-    const level: SmallLevel = sos || small.kind === 'seen' ? 'sos' : text !== null && UNTIL.test(text) ? 'place' : 'chat';
+    const level: SmallLevel = sos || small.kind === 'seen' || text === LATE ? 'sos' : text !== null && (UNTIL.test(text) || text === FINE) ? 'place' : 'chat';
     // Of one member's cries for help, only the last.
     if (sos) box = box.filter((m) => !(m.sos && m.from === from));
     box.push({ bytes, level, at: now, from, sos });
@@ -945,7 +987,7 @@ export class Outings {
   }
 
   /** Each member and where they were last; `lost` when not heard for three rounds, `far` past the outing's distance. */
-  members(id: string, now = Date.now()): { member: Member; heard: Heard | null; lost: boolean; far: boolean; metres: number | null; heardMe: number | null; nowhere: number | null }[] {
+  members(id: string, now = Date.now()): { member: Member; heard: Heard | null; lost: boolean; far: boolean; metres: number | null; heardMe: number | null; nowhere: number | null; late: number | null }[] {
     const outing = this.all.get(id);
     if (!outing) return [];
     const heard = this.heard.get(id) ?? new Map<number, Heard>();
@@ -961,12 +1003,13 @@ export class Outings {
       const since = nowhere ?? (last ? last.came : this.watching.get(id));
       const lost = since !== undefined && now - since > LOST_ROUNDS * ALIVE_EVERY;
       const far = outing.far > 0 && metres !== null && metres > outing.far;
-      return { member, heard: last, lost, far, metres, heardMe: this.heardMe.get(`${id}:${m}`) ?? null, nowhere };
+      return { member, heard: last, lost, far, metres, heardMe: this.heardMe.get(`${id}:${m}`) ?? null, nowhere, late: this.late.get(`${id}:${m}`)?.since ?? null };
     });
   }
 
   /** Says once each member newly lost or far, and the end near. */
   private watch(now: number) {
+    this.checkWatch(now);
     for (const outing of this.active(now)) {
       if (!this.watching.has(outing.id)) this.watching.set(outing.id, now);
       const ending = `ending:${outing.id}`;
@@ -983,6 +1026,58 @@ export class Outings {
           } else if (!on) this.said.delete(said);
         }
       }
+    }
+  }
+
+  /** I'm fine on a timer (#129): every so many minutes, or off (0). Turned off or changed while late, the others are told this phone is fine. */
+  setCheck(id: string, minutes: number, now = Date.now()): void {
+    const outing = this.all.get(id);
+    if (!outing) return;
+    const wasLate = !!outing.check?.late;
+    const every = Math.round(minutes) * 60_000;
+    this.all.set(id, { ...outing, check: every > 0 ? { every, due: now + every } : undefined });
+    this.said.delete(`check:${id}`);
+    this.kept();
+    if (wasLate) this.out(this.all.get(id)!, { kind: 'text', at: now, text: FINE }, 'place');
+  }
+
+  /** The owner says I'm fine: the timer begins again; when the others were told otherwise, they are told so. */
+  imFine(id: string, now = Date.now()): void {
+    const outing = this.all.get(id);
+    if (!outing?.check) return;
+    this.setCheck(id, outing.check.every / 60_000, now);
+  }
+
+  /** This phone's I'm fine timer in an outing: how often (minutes), by when, and whether the others were told it was not said. */
+  checkOf(id: string): { minutes: number; due: number; late: boolean } | null {
+    const check = this.all.get(id)?.check;
+    return check ? { minutes: check.every / 60_000, due: check.due, late: !!check.late } : null;
+  }
+
+  // The timer: the owner asked a while before; not said by then, the others told by themselves, with
+  // where this phone is (or the last place they had), at an SOS's level, a few rounds.
+  private checkWatch(now: number) {
+    for (const outing of this.active(now)) {
+      const check = outing.check;
+      if (!check) continue;
+      const asked = `check:${outing.id}`;
+      if (!check.late && now >= check.due - CHECK_WARN && !this.said.has(asked)) {
+        this.said.add(asked);
+        this.alarm?.({ kind: 'check', outing, name: '' });
+      }
+      if (now < check.due) continue;
+      const late = check.late ?? { last: 0, times: 0 };
+      if (late.times >= LATE_TIMES || (late.times > 0 && now - late.last < OUTING_LORA_EVERY)) continue;
+      this.all.set(outing.id, { ...outing, check: { ...check, late: { last: now, times: late.times + 1 } } });
+      this.keep?.([...this.all.values()]);
+      const here = this.here;
+      if (here) {
+        const battery = this.ways?.battery?.();
+        this.out(this.all.get(outing.id)!, { kind: 'place', at: here.at, lat: here.lat, lon: here.lon, ...(here.alt !== undefined ? { alt: here.alt } : {}), ...(here.acc !== undefined ? { acc: here.acc } : {}), ...(battery !== undefined ? { battery } : {}), heard: this.heardMask(outing, now) }, 'sos');
+      }
+      this.out(this.all.get(outing.id)!, { kind: 'text', at: now, text: LATE }, 'sos');
+      if (late.times === 0) this.alarm?.({ kind: 'unchecked', outing, name: '' });
+      this.changed();
     }
   }
 
