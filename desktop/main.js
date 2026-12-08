@@ -811,7 +811,7 @@ let plays = null;
 const playsNow = () => (plays ??= new Plays(dataPath('files')));
 // The HLS streams playing (stream.js): in this process's memory only.
 let streams = null;
-const streamsNow = () => (streams ??= new Streams(net.request, ORIGIN));
+const streamsNow = () => (streams ??= new Streams(ORIGIN));
 
 function handle(request) {
   const url = new URL(request.url);

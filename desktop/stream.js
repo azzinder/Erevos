@@ -21,7 +21,14 @@
  * page cannot have any other address fetched through here. Each is asked for over https only (a
  * redirect to anything else is refused, never followed), with the User-Agent "Erevos", no cookies
  * and, of the page's request, only its Range (a piece named by its bytes). Nothing of it is
- * logged. An answer that starts as a playlist (#EXTM3U) is read whole, 4 MB at most, and
+ * logged.
+ *
+ * And only from the internet: a link, a playlist's link or a redirect may name any server, so one
+ * that names this computer, the home network or another address that is not the internet's
+ * (publicAddress) is refused, never asked. A name is looked up once, every address it gives must be
+ * the internet's, and the request then goes to the address checked, not to a second lookup that
+ * could give another (the name still goes to the server, for its certificate). So it is asked by
+ * Node's https here, and not through the system's proxy. An answer that starts as a playlist (#EXTM3U) is read whole, 4 MB at most, and
  * rewritten; any other comes through as it arrives, as application/octet-stream: hls.js reads a
  * piece or a key by its bytes. A stream is forgotten when the page lets it go, the space locks,
  * the panic button (main.js, wipe) and when the window closes for good, and its requests still
@@ -29,6 +36,9 @@
  */
 
 const crypto = require('node:crypto');
+const dns = require('node:dns');
+const https = require('node:https');
+const net = require('node:net');
 const { Readable } = require('node:stream');
 
 /** What the requests say of the app: its name, nothing of the computer. */
@@ -52,6 +62,102 @@ const WAIT = 20_000;
 const HEAD = 16;
 const PLAYLIST = 'application/vnd.apple.mpegurl';
 const HEADERS = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
+
+// Addresses that are not the internet's: this computer, home and company networks, the provider's
+// own (CGNAT), link-local, documentation and test ranges, multicast, reserved. An IPv4 address
+// written as IPv6 (::ffff:…) is checked as itself. IPv6 must be global unicast (2000::/3, so
+// NAT64 64:ff9b::, ULA fc00::/7, link-local fe80::/10 and multicast ff00::/8 are out), and not
+// Teredo, 6to4 or documentation, which carry or stand for other addresses.
+const NOT_INTERNET = new net.BlockList();
+for (const [address, prefix] of [
+  ['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16],
+  ['172.16.0.0', 12], ['192.0.0.0', 24], ['192.0.2.0', 24], ['192.88.99.0', 24], ['192.168.0.0', 16],
+  ['198.18.0.0', 15], ['198.51.100.0', 24], ['203.0.113.0', 24], ['224.0.0.0', 4], ['240.0.0.0', 4],
+]) NOT_INTERNET.addSubnet(address, prefix, 'ipv4');
+for (const [address, prefix] of [
+  ['2001::', 32], ['2001:2::', 48], ['2001:10::', 28], ['2001:20::', 28], ['2001:db8::', 32], ['2002::', 16], ['3fff::', 20],
+]) NOT_INTERNET.addSubnet(address, prefix, 'ipv6');
+const GLOBAL_V6 = new net.BlockList();
+GLOBAL_V6.addSubnet('2000::', 3, 'ipv6');
+const MAPPED_V6 = new net.BlockList();
+MAPPED_V6.addSubnet('::ffff:0:0', 96, 'ipv6');
+
+/** Whether `address`, an IP address, is the internet's: anything else is never asked. */
+function publicAddress(address) {
+  if (typeof address !== 'string' || address.includes('%')) return false;
+  const kind = net.isIP(address);
+  if (kind === 4) return !NOT_INTERNET.check(address, 'ipv4');
+  if (kind !== 6) return false;
+  if (MAPPED_V6.check(address, 'ipv6')) {
+    const last = address.split(':').pop();
+    let v4 = last;
+    if (net.isIP(last) !== 4) {
+      // ::ffff:7f00:1 and the like: the last 32 bits, as hex.
+      const groups = address.split(':').slice(-2).map((g) => parseInt(g || '0', 16));
+      v4 = [groups[0] >> 8, groups[0] & 255, groups[1] >> 8, groups[1] & 255].join('.');
+    }
+    return net.isIP(v4) === 4 && !NOT_INTERNET.check(v4, 'ipv4');
+  }
+  return GLOBAL_V6.check(address, 'ipv6') && !NOT_INTERNET.check(address, 'ipv6');
+}
+
+/** Every address of `host`, as the computer's resolver gives them. */
+async function resolveAll(host) {
+  return (await dns.promises.lookup(host, { all: true, verbatim: true })).map((found) => found.address);
+}
+
+/**
+ * The address to ask `host` at: itself when it is one, or else one of those its lookup gave, all
+ * of which must be the internet's. Throws when one is not, or there are none.
+ */
+async function vetted(host, resolve) {
+  const bare = host.startsWith('[') && host.endsWith(']') ? host.slice(1, -1) : host;
+  if (net.isIP(bare)) {
+    if (!publicAddress(bare)) throw new Error('not an internet address');
+    return bare;
+  }
+  const found = await resolve(bare);
+  if (!Array.isArray(found) || found.length === 0) throw new Error('no address');
+  if (!found.every(publicAddress)) throw new Error('not an internet address');
+  return found[0];
+}
+
+/** A lookup that gives `address` alone, whatever it is asked: the one checked. */
+function pinned(address) {
+  const family = net.isIP(address);
+  return (_host, options, callback) => {
+    const done = typeof options === 'function' ? options : callback;
+    if (typeof options === 'object' && options?.all) done(null, [{ address, family }]);
+    else done(null, address, family);
+  };
+}
+
+/**
+ * One request, no redirect followed: GET `url` at `address`, with the host's name for its
+ * certificate (SNI and the name check), and `headers` alone; resolves with the answer as it begins.
+ */
+function askPinned({ url, address, headers, signal }) {
+  return new Promise((resolve, reject) => {
+    const target = new URL(url);
+    const host = target.hostname.startsWith('[') ? target.hostname.slice(1, -1) : target.hostname;
+    const asked = https.request(
+      {
+        method: 'GET',
+        hostname: host,
+        port: target.port || 443,
+        path: `${target.pathname}${target.search}`,
+        headers,
+        agent: false,
+        lookup: pinned(address),
+        ...(net.isIP(host) ? {} : { servername: host }),
+        signal,
+      },
+      resolve,
+    );
+    asked.on('error', reject);
+    asked.end();
+  });
+}
 
 /** `given` as an https link to ask for, without its #part; null when it is not one. */
 function httpsLink(given, base) {
@@ -156,12 +262,14 @@ class Stream {
 
 class Streams {
   /**
-   * `ask`: Electron's net.request, which asks as Chromium does, through the system's proxy;
    * `origin`: the page's own (app://erevos), for the addresses a playlist is rewritten with.
+   * `resolve` (a name's addresses) and `ask` (one request to a checked address, askPinned) are
+   * the checks' own stand-ins; left out, the computer's resolver and Node's https.
    */
-  constructor(ask, origin) {
-    this.ask = ask;
+  constructor(origin, { resolve = resolveAll, ask = askPinned } = {}) {
     this.origin = origin;
+    this.resolve = resolve;
+    this.ask = ask;
     this.streams = new Map();
   }
 
@@ -309,59 +417,51 @@ class Streams {
   }
 
   /**
-   * Asks for `link`, following https redirects only; resolves once the answer begins, with its
-   * status, headers, the link it finally came from, a reader of its body and how to stop it.
+   * Asks for `link`, following https redirects to the internet only, each checked as the link
+   * itself; resolves once the answer begins, with its status, headers, the link it finally came
+   * from, a reader of its body and how to stop it.
    */
-  fetch(stream, link, range) {
-    return new Promise((resolve, reject) => {
-      let at = link;
-      let hops = 0;
-      let settled = false;
-      let late = null;
-      const asked = this.ask({ method: 'GET', url: link, redirect: 'manual', credentials: 'omit', useSessionCookies: false, cache: 'no-store', referrerPolicy: 'no-referrer' });
-      stream.asking.add(asked);
-      const stop = () => {
-        stream.asking.delete(asked);
-        asked.abort();
-      };
-      const fail = (error) => {
-        stream.asking.delete(asked);
-        clearTimeout(late);
-        if (settled) return;
-        settled = true;
-        reject(error);
-      };
-      late = setTimeout(() => {
-        stop();
-        fail(new Error('no answer'));
-      }, WAIT);
-      asked.setHeader('User-Agent', AGENT);
-      if (range) asked.setHeader('Range', range);
-      asked.on('redirect', (_status, _method, next) => {
-        hops += 1;
-        const target = hops <= MOST_REDIRECTS ? httpsLink(next) : null;
-        if (!target) return; // Not followed: the request ends with an error.
-        at = target;
-        asked.followRedirect();
-      });
-      asked.on('response', (answer) => {
-        clearTimeout(late);
-        if (settled) {
-          stop();
-          return;
+  async fetch(stream, link, range) {
+    const control = new AbortController();
+    const asked = { abort: () => control.abort() };
+    stream.asking.add(asked);
+    const late = setTimeout(() => control.abort(), WAIT);
+    const headers = { 'User-Agent': AGENT };
+    if (range) headers.Range = range;
+    let at = link;
+    try {
+      for (let hops = 0; ; hops += 1) {
+        const address = await vetted(new URL(at).hostname, this.resolve);
+        if (control.signal.aborted) throw new Error('stopped');
+        const answer = await this.ask({ url: at, address, headers: { ...headers }, signal: control.signal });
+        const status = answer.statusCode;
+        const location = [answer.headers.location].flat()[0];
+        if ([301, 302, 303, 307, 308].includes(status) && typeof location === 'string') {
+          answer.destroy();
+          const next = hops < MOST_REDIRECTS ? httpsLink(location, at) : null;
+          if (!next) throw new Error('redirect not followed');
+          at = next;
+          continue;
         }
-        settled = true;
+        clearTimeout(late);
         const forget = () => stream.asking.delete(asked);
         answer.on('end', forget);
         answer.on('close', forget);
         answer.on('error', forget);
-        resolve({ status: answer.statusCode, headers: answer.headers, url: at, reader: Readable.toWeb(answer).getReader(), stop });
-      });
-      asked.on('error', fail);
-      asked.on('abort', () => fail(new Error('stopped')));
-      asked.end();
-    });
+        const stop = () => {
+          forget();
+          control.abort();
+          answer.destroy();
+        };
+        return { status, headers: answer.headers, url: at, reader: Readable.toWeb(answer).getReader(), stop };
+      }
+    } catch (error) {
+      clearTimeout(late);
+      stream.asking.delete(asked);
+      control.abort();
+      throw error;
+    }
   }
 }
 
-module.exports = { Streams, rewritePlaylist, isPlaylist, AGENT };
+module.exports = { Streams, rewritePlaylist, isPlaylist, publicAddress, vetted, pinned, askPinned, AGENT };

@@ -4,15 +4,15 @@
 
 // The computer app's fetching of HLS streams for the page's hls.js (desktop/stream.js): a
 // playlist's links are made addresses of the shell, each by a number, and only those are fetched,
-// over https only, with the User-Agent "Erevos" and the page's Range alone. Electron's net.request
-// is played here by a stand-in that asks a local server for each https link.
+// over https only, with the User-Agent "Erevos" and the page's Range alone, and only from addresses
+// of the internet, each name looked up once. The lookup and the one request to the address checked
+// are played here by stand-ins: names resolve as NAMES says, and each request goes to a local server.
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
-import { EventEmitter } from 'node:events';
 import { createServer, request as httpRequest, type IncomingHttpHeaders, type IncomingMessage, type Server } from 'node:http';
 import { createRequire } from 'node:module';
-import type { AddressInfo } from 'node:net';
+import { createServer as createTcpServer, type AddressInfo } from 'node:net';
 import { after, before, test } from 'node:test';
 
 type StreamsType = {
@@ -23,13 +23,38 @@ type StreamsType = {
   serve: (request: Request, rest: string) => Promise<Response>;
 };
 const require = createRequire(import.meta.url);
-const { Streams, rewritePlaylist, isPlaylist } = require('../../desktop/stream.js') as {
-  Streams: new (ask: (options: { url: string }) => unknown, origin: string) => StreamsType;
+const { Streams, rewritePlaylist, isPlaylist, publicAddress, vetted, pinned, askPinned } = require('../../desktop/stream.js') as {
+  Streams: new (origin: string, options?: { resolve?: (host: string) => Promise<string[]>; ask?: (options: Asked) => Promise<IncomingMessage> }) => StreamsType;
+  publicAddress: (address: unknown) => boolean;
+  vetted: (host: string, resolve: (host: string) => Promise<string[]>) => Promise<string>;
+  askPinned: (options: Asked) => Promise<IncomingMessage>;
+  pinned: (address: string) => (host: string, options: unknown, callback?: unknown) => void;
   rewritePlaylist: (text: string, base: string, address: (link: string) => string | null) => string;
   isPlaylist: (head: Uint8Array) => boolean;
 };
 
+type Asked = { url: string; address: string; headers: Record<string, string>; signal: AbortSignal };
+
 const ORIGIN = 'app://erevos';
+// What each name resolves to: the stream's servers are on the internet; the rest are not, or only
+// in part (a name that gives one address of the internet and one of the home network).
+const NAMES: Record<string, string[]> = {
+  'site.example': ['93.184.215.14'],
+  'cdn.example': ['2606:2800:21f:cb07:6820:80da:af6b:8b2c', '93.184.215.14'],
+  'other.example': ['151.101.1.69'],
+  'home.example': ['192.168.1.1'],
+  'local.example': ['127.0.0.1'],
+  'ula.example': ['fd12:3456:789a::1'],
+  'mapped.example': ['::ffff:10.0.0.1'],
+  'both.example': ['93.184.215.14', '10.0.0.7'],
+};
+const looked: string[] = [];
+const resolve = async (host: string) => {
+  looked.push(host);
+  const found = NAMES[host];
+  if (!found) throw new Error('ENOTFOUND');
+  return found;
+};
 const SEGMENT = Buffer.from(Array.from({ length: 1000 }, (_, i) => i % 251));
 
 // What the server was asked: the path and the headers.
@@ -67,6 +92,15 @@ before(async () => {
     } else if (path === '/down.m3u8') {
       res.writeHead(302, { Location: 'http://cdn.example/moved/index.m3u8' });
       res.end();
+    } else if (path === '/to-home.m3u8') {
+      res.writeHead(302, { Location: 'https://home.example/x.m3u8' });
+      res.end();
+    } else if (path === '/to-loopback.m3u8') {
+      res.writeHead(307, { Location: 'https://[::1]/x.m3u8' });
+      res.end();
+    } else if (path === '/inside.m3u8') {
+      res.setHeader('Content-Type', 'application/vnd.apple.mpegurl');
+      res.end('#EXTM3U\n#EXTINF:6,\nhttps://192.168.1.1/a.ts\n#EXTINF:6,\nhttps://local.example/b.ts\n#EXTINF:6,\nhttps://both.example/c.ts\n#EXTINF:6,\nhttps://[::ffff:127.0.0.1]/d.ts\n#EXTINF:6,\nhttps://0x7f.1/e.ts\n#EXTINF:6,\nhttps://cdn.example/moved/seg1.ts\n');
     } else if (path === '/huge.m3u8') {
       res.write('#EXTM3U\n');
       const line = `#EXTINF:1,\n${'x'.repeat(1000)}.ts\n`;
@@ -85,58 +119,21 @@ after(() => {
   server.close();
 });
 
-/** Electron's ClientRequest as stream.js uses it, asking the local server for any https link. */
-class Asking extends EventEmitter {
-  url: string;
-  headers: Record<string, string> = {};
-  followed = false;
-  aborted = false;
-  constructor(options: { url: string; credentials?: string; useSessionCookies?: boolean; redirect?: string }) {
-    super();
-    assert.equal(options.credentials, 'omit');
-    assert.equal(options.useSessionCookies, false);
-    assert.equal(options.redirect, 'manual');
-    this.url = options.url;
-  }
-  setHeader(name: string, value: string) {
-    this.headers[name] = value;
-  }
-  followRedirect() {
-    this.followed = true;
-  }
-  abort() {
-    if (this.aborted) return;
-    this.aborted = true;
-    process.nextTick(() => this.emit('abort'));
-  }
-  end() {
-    this.go(this.url);
-  }
-  go(url: string) {
-    const target = new URL(url);
-    if (target.protocol !== 'https:') {
-      this.emit('error', new Error('not https'));
-      return;
-    }
-    const req = httpRequest({ host: '127.0.0.1', port, path: target.pathname + target.search, headers: this.headers }, (res: IncomingMessage) => {
-      if (this.aborted) return res.destroy();
-      if (res.statusCode && res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-        res.resume();
-        this.followed = false;
-        const next = new URL(res.headers.location, url).href;
-        this.emit('redirect', res.statusCode, 'GET', next, res.headers);
-        if (this.followed) this.go(next);
-        else this.emit('error', new Error('Redirect was cancelled'));
-        return;
-      }
-      this.emit('response', res);
-    });
-    req.on('error', (error) => this.emit('error', error));
+/** The one request to a checked address, made to the local server; what it was asked, kept. */
+const requests: Asked[] = [];
+const ask = (options: Asked) =>
+  new Promise<IncomingMessage>((done, fail) => {
+    requests.push(options);
+    const host = new URL(options.url).hostname.replace(/^\[|\]$/g, '');
+    // Only an address its name resolved to, or the link's own.
+    assert.ok((NAMES[host] ?? [host]).includes(options.address), `${options.address} for ${host}`);
+    const target = new URL(options.url);
+    const req = httpRequest({ host: '127.0.0.1', port, path: target.pathname + target.search, headers: options.headers, signal: options.signal }, done);
+    req.on('error', fail);
     req.end();
-  }
-}
+  });
 
-const made = () => new Streams((options) => new Asking(options as { url: string }), ORIGIN);
+const made = () => new Streams(ORIGIN, { resolve, ask });
 const get = (streams: StreamsType, address: string, headers: Record<string, string> = {}) =>
   streams.serve(new Request(address, { headers }), address.slice(`${ORIGIN}/__stream/`.length));
 const linksOf = (playlist: string) => playlist.split('\n').filter((line) => line && !line.startsWith('#'));
@@ -273,4 +270,110 @@ test('the page holds and forgets streams by its own requests', async () => {
   for (let i = 0; i < 5; i += 1) tokens.push(streams.add('https://site.example/live/master.m3u8'));
   assert.equal((await get(streams, `${ORIGIN}/__stream/${tokens[0]}/0`)).status, 404);
   assert.equal((await get(streams, `${ORIGIN}/__stream/${tokens[4]}/0`)).status, 200);
+});
+
+test('only addresses of the internet are ever asked', async () => {
+  for (const address of ['93.184.215.14', '8.8.8.8', '2606:4700:4700::1111', '::ffff:93.184.215.14', '::ffff:5db8:d70e']) assert.equal(publicAddress(address), true, address);
+  for (const address of [
+    '127.0.0.1', '127.8.9.10', '0.0.0.0', '10.1.2.3', '172.16.0.1', '172.31.255.255', '192.168.1.1', '169.254.169.254', '100.64.0.1',
+    '192.0.2.1', '198.18.0.1', '198.51.100.7', '203.0.113.9', '224.0.0.1', '239.255.255.250', '255.255.255.255', '240.0.0.1',
+    '::', '::1', 'fe80::1', 'fe80::1%eth0', 'fd12:3456:789a::1', 'fc00::1', 'ff02::1', '::ffff:127.0.0.1', '::ffff:7f00:1', '::ffff:10.0.0.1',
+    '::ffff:c0a8:101', '64:ff9b::7f00:1', '64:ff9b::808:808', '2001:0:4136:e378::1', '2002:7f00:1::1', '2001:db8::1', '::127.0.0.1',
+    'localhost', '', null,
+  ]) assert.equal(publicAddress(address), false, String(address));
+
+  // A name: every address it gives must be the internet's, and one of them is asked.
+  assert.equal(await vetted('site.example', resolve), '93.184.215.14');
+  assert.equal(await vetted('[2606:4700:4700::1111]', resolve), '2606:4700:4700::1111');
+  for (const host of ['home.example', 'local.example', 'ula.example', 'mapped.example', 'both.example', '127.0.0.1', '[::1]', '[::ffff:7f00:1]', 'nowhere.example']) {
+    await assert.rejects(vetted(host, resolve), host);
+  }
+  // The request goes to the address checked, whatever a second lookup would say.
+  const lookup = pinned('93.184.215.14');
+  lookup('site.example', { all: true }, (error: unknown, found: unknown) => assert.deepEqual([error, found], [null, [{ address: '93.184.215.14', family: 4 }]]));
+  lookup('site.example', {}, (...got: unknown[]) => assert.deepEqual(got, [null, '93.184.215.14', 4]));
+  pinned('2606:4700:4700::1111')('x', (...got: unknown[]) => assert.deepEqual(got, [null, '2606:4700:4700::1111', 6]));
+});
+
+test('a stream, a redirect or a playlist link to this computer or the home network is refused, never asked', async () => {
+  const streams = made();
+  // Its own link: refused before anything is asked.
+  for (const link of ['https://127.0.0.1/a.m3u8', 'https://[::1]/a.m3u8', 'https://192.168.1.1/a.m3u8', 'https://local.example/a.m3u8', 'https://home.example/a.m3u8', 'https://ula.example/a.m3u8', 'https://mapped.example/a.m3u8', 'https://both.example/a.m3u8', 'https://[::ffff:127.0.0.1]/a.m3u8', 'https://0x7f.1/a.m3u8']) {
+    const token = streams.add(link);
+    assert.ok(token, link);
+    requests.length = 0;
+    assert.equal((await get(streams, `${ORIGIN}/__stream/${token}/0`)).status, 502, link);
+    assert.equal(requests.length, 0, link);
+  }
+  // A redirect to the home network, or to this computer: not followed.
+  for (const path of ['/to-home.m3u8', '/to-loopback.m3u8']) {
+    const token = streams.add(`https://site.example${path}`);
+    requests.length = 0;
+    assert.equal((await get(streams, `${ORIGIN}/__stream/${token}/0`)).status, 502, path);
+    assert.deepEqual(requests.map((r) => new URL(r.url).pathname), [path]);
+  }
+  // A playlist's links: each checked when hls.js asks for it; only the internet's one comes.
+  const token = streams.add('https://site.example/inside.m3u8');
+  const links = linksOf(await (await get(streams, `${ORIGIN}/__stream/${token}/0`)).text());
+  assert.equal(links.length, 6);
+  requests.length = 0;
+  for (const link of links.slice(0, 5)) assert.equal((await get(streams, link)).status, 502, link);
+  assert.equal(requests.length, 0);
+  const piece = await get(streams, links[5]);
+  assert.equal(piece.status, 200);
+  assert.deepEqual(Buffer.from(await piece.arrayBuffer()), SEGMENT);
+  assert.deepEqual(requests.map((r) => [r.url, r.address]), [['https://cdn.example/moved/seg1.ts', '2606:2800:21f:cb07:6820:80da:af6b:8b2c']]);
+  streams.clear();
+});
+
+test('a name is looked up once for each request, and asked at the address that lookup gave', async () => {
+  // A name that answers the internet's address first and the home network's next (rebinding):
+  // the one request goes to the first, checked, and the second lookup never comes.
+  let turn = 0;
+  const rebinding = async (host: string) => {
+    looked.push(host);
+    turn += 1;
+    return turn === 1 ? ['93.184.215.14'] : ['127.0.0.1'];
+  };
+  const seen: Asked[] = [];
+  const streams = new Streams(ORIGIN, {
+    resolve: rebinding,
+    ask: (options: Asked) => {
+      seen.push(options);
+      return ask({ ...options, url: options.url.replace('rebind.example', 'site.example'), address: '93.184.215.14' });
+    },
+  });
+  const token = streams.add('https://rebind.example/live/master.m3u8');
+  looked.length = 0;
+  const master = await get(streams, `${ORIGIN}/__stream/${token}/0`);
+  assert.equal(master.status, 200);
+  assert.deepEqual(looked, ['rebind.example']);
+  assert.deepEqual(seen.map((s) => s.address), ['93.184.215.14']);
+  // Asked again later, it is looked up again, and now refused.
+  requests.length = 0;
+  assert.equal((await get(streams, `${ORIGIN}/__stream/${token}/0`)).status, 502);
+  assert.equal(seen.length, 1);
+  streams.clear();
+});
+
+test("the request goes to the address checked, with the name for the server's certificate", async () => {
+  // A server that only reads the start of TLS: the name the computer gives it (SNI) is plain there.
+  let hello = Buffer.alloc(0);
+  const tls = createTcpServer((socket) => {
+    socket.on('data', (data) => {
+      hello = Buffer.concat([hello, Buffer.from(data)]);
+      socket.destroy();
+    });
+  });
+  await new Promise<void>((done) => tls.listen(0, '127.0.0.1', done));
+  const tlsPort = (tls.address() as AddressInfo).port;
+  // stream.example resolves nowhere here: only the address given is asked.
+  try {
+    await assert.rejects(askPinned({ url: `https://stream.example:${tlsPort}/live.m3u8`, address: '127.0.0.1', headers: { 'User-Agent': 'Erevos' }, signal: new AbortController().signal }));
+  } finally {
+    tls.close();
+  }
+  assert.ok(hello.length > 0);
+  assert.equal(hello[0], 0x16);
+  assert.ok(hello.includes(Buffer.from('stream.example')));
 });

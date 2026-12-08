@@ -101,6 +101,17 @@ The twelfth release candidate of Erevos Lite: Erevos 3.0.0-rc.12 for Erevos's ow
   reminder as a calendar file (what, when, a random UID), which reminds them only if they add it, in Erevos or in their
   calendar. `app/lib/ics.ts`, `app/components/ics-sheet.tsx`, `app/app/chat.tsx`, `app/app/share.tsx`.
 
+### Under the hood
+
+- **TV and radio in the computer app only from the internet**: a stream's link, a link its playlist names, or a
+  redirect could name this computer or the home network (127.0.0.1, 192.168.x, a router's page, a local service), and
+  the desktop app's shell fetched it for the page. Now every address is checked: a name is looked up once, every
+  address it gives must be the internet's (not loopback, private, CGNAT, link-local, ULA, multicast, documentation,
+  reserved, nor an IPv4 address inside IPv6: mapped, NAT64, Teredo, 6to4), and the request goes to the address
+  checked, with the name kept for the server's certificate, so a second lookup cannot give another (DNS rebinding);
+  the same at each redirect and each link of a playlist. Asked with Node's https, no longer through the system's
+  proxy. `desktop/stream.js`.
+
 ## 3.2.0-rc.11 (2026-12-07)
 
 The eleventh release candidate of Erevos Lite: Erevos 3.0.0-rc.11 for Erevos's own chats and calls, with what is below.
