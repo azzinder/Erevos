@@ -4121,6 +4121,10 @@ sous **Réglages** → **Données et appareils** → **Sauvegardes**.
 le ramener : sans sauvegarde, les discussions, les photos et les clés qu’il contient partent avec lui. Une sauvegarde
 est chiffrée avec un mot de passe à elle avant de quitter Erevos, si bien que l’endroit qui la garde n’en lit rien.
 
+**Un rappel au bout de deux semaines :** sans sauvegarde depuis 14 jours, à la main ou automatique, l’écran d’accueil
+dit **Créer une sauvegarde**, avec combien de jours ; un geste ouvre Sauvegardes, **Pas maintenant** le redit dans trois
+jours. Pas sur un appareil lié.
+
 1. **Créer une sauvegarde :** sous **Créer une sauvegarde**, appuie sur **Dans un dossier**, choisis un dossier (sur
    le téléphone, une carte mémoire, ou une app cloud qui y montre ses dossiers ; sur un ordinateur, n’importe quel
    dossier), tape deux fois un mot de passe pour la sauvegarde (au moins 12 caractères, ou quatre mots) et appuie sur

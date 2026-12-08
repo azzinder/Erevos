@@ -3896,6 +3896,9 @@ pasta toda. Fica em **Configurações** → **Dados e dispositivos** →
 sem um backup, as conversas, as fotos e as chaves que estão nele vão embora com ele. Um backup é criptografado com uma
 senha própria antes de sair do Erevos, então o lugar que o guarda não lê nada dele.
 
+**Um lembrete após duas semanas:** sem backup há 14 dias, manual ou automático, a tela inicial diz **Fazer um
+backup**, com quantos dias; um toque abre Backups, **Agora não** repete em três dias. Não num dispositivo vinculado.
+
 1. **Fazer um backup:** em **Fazer um backup**, toque em **Numa pasta**, escolha uma pasta (no celular, num cartão de
    memória, ou num app de nuvem que mostre as pastas dele ali; num computador, qualquer pasta), digite duas vezes uma
    senha para o backup (pelo menos 12 caracteres, ou quatro palavras) e toque em **Salvar**. Num navegador o botão é

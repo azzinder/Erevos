@@ -3739,6 +3739,10 @@ svaka, čija imena počinju kao njeno; automatska kopija koristi i datoteke pret
 rezervne kopije, razgovori, fotografije i ključevi na njemu nestaju s njim. Rezervna kopija se šifrira vlastitom
 lozinkom prije nego što napusti Erevos, pa mjesto koje je čuva ne čita ništa iz nje.
 
+**Podsjetnik nakon dvije sedmice:** bez rezervne kopije 14 dana, ručne ili automatske, početni ekran kaže **Napravi
+rezervnu kopiju**, s brojem dana; jedan dodir otvara Rezervne kopije, **Ne sada** ga ponavlja za tri dana. Ne na
+povezanom uređaju.
+
 1. **Napravi rezervnu kopiju:** pod **Napravi rezervnu kopiju** dodirnite **U folder**, izaberite folder (na telefonu,
    memorijskoj kartici ili u aplikaciji za oblak koja tamo prikazuje svoje foldere; na računaru, bilo koji folder),
    upišite lozinku za rezervnu kopiju dvaput (najmanje 12 znakova, ili četiri riječi) i dodirnite **Sačuvaj**. U

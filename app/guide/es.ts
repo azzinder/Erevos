@@ -3918,6 +3918,10 @@ mantén junta toda la carpeta. Está en **Ajustes** → **Datos y dispositivos**
 una copia, los chats, las fotos y las claves que tiene se van con él. Una copia se cifra con una contraseña propia
 antes de salir de Erevos, así que el lugar que la guarda no lee nada de ella.
 
+**Un aviso a las dos semanas:** sin copia de seguridad en 14 días, a mano o automática, la pantalla de inicio dice
+**Hacer una copia de seguridad**, con cuántos días; un toque abre Copias de seguridad, **Ahora no** lo vuelve a decir en tres
+días. No en un dispositivo vinculado.
+
 1. **Hacer una copia de seguridad:** en **Hacer una copia de seguridad**, toca **En una carpeta**, elige una carpeta
    (en el teléfono, una tarjeta de memoria, o una app en la nube que muestre ahí sus carpetas; en un ordenador,
    cualquier carpeta), escribe dos veces una contraseña para la copia (al menos 12 caracteres, o cuatro palabras) y

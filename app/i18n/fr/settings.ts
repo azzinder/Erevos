@@ -466,4 +466,6 @@ export const settings: Record<string, string> = {
   'Android gave no reason.': 'Android n’a donné aucune raison.',
   'Android said: {text}': 'Android a dit : {text}',
   'Last closed by Android: {when}.': 'Dernière fermeture par Android : {when}.',
+  'No backup for {n} day: one tap opens Backups.': 'Aucune sauvegarde depuis {n} jour : un geste ouvre Sauvegardes.',
+  'No backup for {n} days: one tap opens Backups.': 'Aucune sauvegarde depuis {n} jours : un geste ouvre Sauvegardes.',
 };

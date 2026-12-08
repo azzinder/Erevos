@@ -270,7 +270,7 @@ test('the Ways line on home never runs past a narrow screen: what waits goes und
 
 test('home shows the banner under the Ways line, only with a server: a tap opens Ways, and ✕ hides it until it says something else', () => {
   const home = read('../app/index.tsx');
-  assert.match(home, /\{erevosOn && relay === 'ready' \? <GoesBanner input=\{waysRead\?\.input \?\? null\} \/> : null\}\s*<\/View>\s*\) : null;\s*const header = \(/);
+  assert.match(home, /\{erevosOn && relay === 'ready' \? <GoesBanner input=\{waysRead\?\.input \?\? null\} \/> : null\}\s*(\{\/\*[^]*?\*\/\}\s*\{linkedRole\(\) !== 'linked' \? <BackupBanner \/> : null\}\s*)?<\/View>\s*\) : null;\s*const header = \(/);
   const banner = read('../components/goes-banner.tsx');
   assert.match(banner, /onPress=\{\(\) => router\.push\('\/ways'\)\}/);
   assert.match(banner, /accessibilityLiveRegion="polite"/);

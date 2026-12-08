@@ -3628,6 +3628,9 @@ automatic backup uses the files of the ones before it too: keep the whole folder
 backup, the chats, the photos and the keys on it are gone with it. A backup is encrypted with a password of its own
 before it leaves Erevos, so the place that keeps it reads nothing of it.
 
+**A word after two weeks:** with no backup for 14 days, by hand or automatic, the home screen says **Make a backup**,
+with how many days; one tap opens Backups, **Not now** says it again in three days. Not on a linked device.
+
 1. **Make a backup:** under **Make a backup**, tap **Into a folder**, choose a folder (on the phone, a memory card, or
    a cloud app that shows its folders there; on a computer, any folder), type a password for the backup twice (at
    least 12 characters, or four words) and tap **Save**. In a browser the button is **Make a backup**, and the backup

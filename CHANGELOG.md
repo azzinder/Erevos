@@ -45,6 +45,10 @@ and 0.1.15 never came out.
   the server, fetched in few long ranges), kept encrypted as any map. Not gone on with when cut short. The server sees
   which area was fetched; through Tor, not who. `app/lib/map-area.ts`, `app/app/map-area.tsx`,
   `app/lib/map-store.ts` keepMade, `app/components/offline-map.tsx`.
+- **A reminder to back up** (#132): after 14 days with no backup, by hand or automatic, to a folder, a server or
+  Google Drive, the home screen says **Make a backup** with how many days; one tap opens Backups, **Not now** says it
+  again in three days. A phone just set up counts from its first look. Kept on the device, never in a space; not on a
+  linked device. `app/lib/backup-remind.ts`, `app/components/backup-banner.tsx`.
 
 ## 3.2.0-rc.11 (2026-12-07)
 

@@ -103,3 +103,24 @@ test('the restore test asks the password as a restore would, then only reads: no
   assert.match(screen, /repeat=\{sheet\?\.kind !== "open" && sheet\?\.kind !== "test"\}/);
   assert.match(read('../components/PasswordSheet.tsx'), /hint=\{repeat \? hint : asks\}/);
 });
+
+test('a word on the home screen after two weeks with no backup (#132)', async () => {
+  const { remindDue, REMIND_AFTER, LATER } = await import('../lib/backup-remind');
+  const since = 1_000 * DAY;
+  const fresh = { made: 0, since, later: 0 };
+  // A phone just set up is not told at once, only once it counted two weeks.
+  assert.equal(remindDue(fresh, 0, since + REMIND_AFTER - 1), null);
+  assert.equal(remindDue(fresh, 0, since + REMIND_AFTER), 14);
+  // A backup by hand, or one known elsewhere (automatic, server, Drive), counts the same.
+  const made = { ...fresh, made: since + 10 * DAY };
+  assert.equal(remindDue(made, 0, since + 20 * DAY), null);
+  assert.equal(remindDue(made, 0, since + 25 * DAY), 15);
+  assert.equal(remindDue(fresh, since + 20 * DAY, since + 30 * DAY), null);
+  assert.equal(remindDue(fresh, since + 2 * DAY, since + 30 * DAY), 28);
+  // Not now: quiet until then.
+  const quiet = { ...fresh, later: since + 30 * DAY + LATER };
+  assert.equal(remindDue(quiet, 0, since + 30 * DAY), null);
+  assert.equal(remindDue(quiet, 0, since + 33 * DAY), 33);
+  // Only on the phone that owns the space, never on a linked device.
+  assert.match(read('../app/index.tsx'), /linkedRole\(\) !== 'linked' \? <BackupBanner \/>/);
+});

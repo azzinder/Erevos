@@ -3937,6 +3937,10 @@ la cartella. Si trova in **Impostazioni** → **Dati e dispositivi** →
 indietro: senza un backup, le chat, le foto e le chiavi che contiene se ne vanno con lui. Un backup viene cifrato con
 una password tutta sua prima di lasciare Erevos, così il posto che lo conserva non ne legge nulla.
 
+**Un promemoria dopo due settimane:** senza backup da 14 giorni, a mano o automatico, la schermata iniziale dice **Crea
+un backup**, con quanti giorni; un tocco apre Backup, **Non ora** lo ripete tra tre giorni. Non su un dispositivo
+collegato.
+
 1. **Crea un backup:** sotto **Crea un backup**, tocca **In una cartella**, scegli una cartella (sul telefono, su una
    scheda di memoria, o in un’app cloud che vi mostra le sue cartelle; su un computer, qualsiasi cartella), scrivi due
    volte una password per il backup (almeno 12 caratteri, o quattro parole) e tocca **Salva**. In un browser il

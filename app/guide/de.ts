@@ -4156,6 +4156,10 @@ ein automatisches Backup nutzt auch die Dateien der früheren: Halte den ganzen 
 es zurückzubringen: Ohne Backup sind die Chats, die Fotos und die Schlüssel darauf mit ihm weg. Ein Backup wird mit
 einem eigenen Passwort verschlüsselt, bevor es Erevos verlässt, sodass der Ort, der es aufbewahrt, nichts davon liest.
 
+**Ein Hinweis nach zwei Wochen:** ohne Backup seit 14 Tagen, von Hand oder automatisch, sagt der Startbildschirm
+**Backup erstellen**, mit wie vielen Tagen; ein Tippen öffnet Backups, **Nicht jetzt** sagt es in drei Tagen wieder. Nicht
+auf einem verknüpften Gerät.
+
 1. **Backup erstellen:** Tippe unter **Backup erstellen** auf **In einen Ordner**, wähle einen Ordner (auf dem
    Telefon, einer Speicherkarte oder einer Cloud-App, die dort ihre Ordner zeigt; auf einem Computer jeden Ordner),
    gib zweimal ein Passwort für das Backup ein (mindestens 12 Zeichen oder vier Wörter) und tippe auf **Speichern**.

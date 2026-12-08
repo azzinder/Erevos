@@ -79,6 +79,7 @@ import { EDITION, editionName, named, type Edition } from '../lib/edition';
 import { answerAsked, invitesToAsk, onInvitesToAsk } from '../lib/sms-relay';
 import { loadCurrentSpaceData } from '../lock/space-data';
 import { keepRelayLine, knownRelayLine, relayLineOf, type RelayLine } from '../lib/relay-line';
+import { BackupBanner } from '../components/backup-banner';
 import { GoesBanner } from '../components/goes-banner';
 import { waysNow } from '../lib/ways';
 import { HUES, NO_INPUT, stateColor, useWays } from '../lib/ways-read';
@@ -921,6 +922,8 @@ function Home() {
       ) : null}
       {/* What goes out now, once the server has been out of reach a while, and when it is back (#89). */}
       {erevosOn && relay === 'ready' ? <GoesBanner input={waysRead?.input ?? null} /> : null}
+      {/* No backup for two weeks (#132): once, until Not now or a backup. Not on a linked device. */}
+      {linkedRole() !== 'linked' ? <BackupBanner /> : null}
     </View>
   ) : null;
 
