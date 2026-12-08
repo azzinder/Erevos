@@ -28,6 +28,7 @@ export const NEXT: Changes = {
     mark("**Outings at hand**: **New outing** is now in the home screen's menu, beside **New group**. While an outing lasts it stays pinned at the top of your chats, with until when, or in red when an SOS is heard or yours goes; tap it to open the outing. See [Outings](#outing)."),
     mark("**Large maps keep faster**: a map fetched in one go is checked as it comes, so it is kept as soon as the last of it arrives; one fetched in parts says how far its check has come, and **Stop** stops it there too."),
     mark("**Outings without a place yet**: a phone that has not found where it is yet still says every few minutes that it is there, so the others see **heard, with no place**, not lost. The notices name members by their contact name."),
+    mark("**Only an area of a map**: beside a map in **Maps without internet**, **Only an area** lets you move the map until its cross is where you go and choose 25 to 150 km around it; only that square is fetched and kept, a few hundred MB instead of a whole country. See [Maps without internet](#maps)."),
   ],
   underTheHood: [],
 };

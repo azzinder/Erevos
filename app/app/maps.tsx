@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
@@ -183,7 +184,11 @@ export default function MapsScreen() {
                     }}
                   />
                 ) : (
-                  <Button compact disabled={fetching !== null} title={keptIds.has(offer.id) ? t('Get again') : part > 0 ? t('Go on') : t('Get')} onPress={() => get(offer)} />
+                  <>
+                    <Button compact disabled={fetching !== null} title={keptIds.has(offer.id) ? t('Get again') : part > 0 ? t('Go on') : t('Get')} onPress={() => get(offer)} />
+                    {/* Only the area around where the owner goes (#128). */}
+                    <Button compact kind="secondary" disabled={fetching !== null} title={t('Only an area')} onPress={() => router.push(`/map-area?id=${encodeURIComponent(offer.id)}`)} />
+                  </>
                 )}
               </Row>
             </Card>

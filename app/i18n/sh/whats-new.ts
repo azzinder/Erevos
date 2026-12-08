@@ -366,4 +366,6 @@ export const whatsNew: Record<string, string> = {
     "**Velike karte se brže čuvaju**: karta preuzeta odjednom provjerava se dok stiže, pa je sačuvana čim stigne njen posljednji dio; ona preuzeta u dijelovima kaže dokle je stigla provjera, a **Zaustavi** i nju zaustavlja.",
   "**Outings without a place yet**: a phone that has not found where it is yet still says every few minutes that it is there, so the others see **heard, with no place**, not lost. The notices name members by their contact name.":
     "**Izleti još bez lokacije**: telefon koji još nije našao gdje je ipak svakih nekoliko minuta kaže da je tu, pa ostali vide **čuje se, bez lokacije**, a ne izgubljen. Obavještenja imenuju članove imenom kontakta.",
+  "**Only an area of a map**: beside a map in **Maps without internet**, **Only an area** lets you move the map until its cross is where you go and choose 25 to 150 km around it; only that square is fetched and kept, a few hundred MB instead of a whole country. See [Maps without internet](#maps).":
+    "**Samo jedno područje karte**: pored karte u **Kartama bez interneta**, **Samo jedno područje** vam daje da pomjerate kartu dok njen krst ne bude tamo kuda idete i izaberete 25 do 150 km oko njega; preuzima se i čuva samo taj kvadrat, nekoliko stotina MB umjesto cijele zemlje. Vidi [Karte bez interneta](#maps).",
 };

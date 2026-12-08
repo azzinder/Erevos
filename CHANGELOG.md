@@ -38,6 +38,13 @@ and 0.1.15 never came out.
   others see "heard, with no place". The notices named a member who is a contact by a number (#4229); now by the
   contact's name, as the Outings screen does. `app/lib/outing.ts` (HERE_NOWHERE), `app/lib/live-run.ts`,
   `app/app/outing.tsx`.
+- **Only an area of a map** (#128): beside a map, **Only an area** draws the server's map a piece at a time; the cross
+  is moved to where the owner goes, 25 to 150 km around it chosen, and only that square is fetched and kept, under a
+  name given, not the whole country (100 km around Litochoro instead of 992 MB of Greece). The phone reads the server
+  file's directories for those tiles alone and makes a PMTiles file of its own (one directory, the tiles as packed on
+  the server, fetched in few long ranges), kept encrypted as any map. Not gone on with when cut short. The server sees
+  which area was fetched; through Tor, not who. `app/lib/map-area.ts`, `app/app/map-area.tsx`,
+  `app/lib/map-store.ts` keepMade, `app/components/offline-map.tsx`.
 
 ## 3.2.0-rc.11 (2026-12-07)
 

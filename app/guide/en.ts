@@ -665,6 +665,10 @@ A map kept on the phone shows where your contacts are when there is no internet:
 - **To get:** the maps Erevos's server offers, made from OpenStreetMap, with roads, paths, rivers, places and peaks, the names in your language where OpenStreetMap has them. **Get** fetches one in
   pieces; if it stops, **Get again** goes on from where it stopped. What comes is checked against the list, and
   deleted if it is not the map the list says.
+- **Only an area:** **Only an area** beside a map draws it from the server, a piece at a time: move it until the cross
+  is where you go, choose **25 km** to **150 km** around it, and **How much it takes** says the size; **Get** fetches
+  and keeps only that square, under the name you give it, not the whole country. The server sees which area you fetch;
+  through Tor it does not see who. Cut short, it starts again.
 - **On mobile data** Erevos asks first, with the map's size: **Fetch now**, or **Wait for Wi-Fi**.
 - **Through Tor:** the list and the maps come through Tor, so the server does not see your internet address (see
   [Through Tor](#tor)). In ANONYMOUS and INVISIBLE always.

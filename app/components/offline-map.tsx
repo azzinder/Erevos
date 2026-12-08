@@ -147,24 +147,32 @@ function VectorTile({ map, file, z, x, y, left, top, dark }: { map: KeptMap; fil
   );
 }
 
-export function OfflineMap({ points, height = 260 }: { points: MapPoint[]; height?: number }) {
+/**
+ * `given`: a map to draw instead of the one kept for there, as a map on the server read a piece at a
+ * time to choose an area of it (app/map-area.tsx), from `start`; `onCenter` is told where the middle
+ * is as the map moves, marked with a cross; `square` is drawn, as west, south, east, north.
+ */
+export function OfflineMap({ points, height = 260, given, start, onCenter, square }: { points: MapPoint[]; height?: number; given?: { map: KeptMap; file: MapFile }; start?: { lat: number; lon: number; zoom: number }; onCenter?: (at: { lat: number; lon: number }) => void; square?: [number, number, number, number] }) {
   const colors = useColors();
   const [width, setWidth] = useState(0);
   const main = points.filter((p) => !p.faint);
-  const middle = main.length > 0 ? { lat: main.reduce((s, p) => s + p.lat, 0) / main.length, lon: main.reduce((s, p) => s + p.lon, 0) / main.length } : points[0];
+  const middle = main.length > 0 ? { lat: main.reduce((s, p) => s + p.lat, 0) / main.length, lon: main.reduce((s, p) => s + p.lon, 0) / main.length } : (points[0] ?? start);
   // The maps open with the space (lib/maps.ts): drawn again as they open or change.
   const [mapsTick, setMapsTick] = useState(0);
   useEffect(() => {
     void openMaps().catch(() => undefined);
     return onMapsChange(() => setMapsTick((n) => n + 1));
   }, []);
-  const map = useMemo(() => (middle ? mapFor(middle.lat, middle.lon, keptMaps()) : null), [middle?.lat, middle?.lon, mapsTick]);
+  const kept = useMemo(() => (middle && !given ? mapFor(middle.lat, middle.lon, keptMaps()) : null), [middle?.lat, middle?.lon, mapsTick, given]);
+  const map = given?.map ?? kept;
   // A map of shapes is drawn here; one of pictures is shown as its pictures.
   const [shapes, setShapes] = useState<MapFile | null>(null);
   useEffect(() => {
     let live = true;
     setShapes(null);
-    if (map)
+    if (given) {
+      if (given.file.header.type === 'mvt') setShapes(given.file);
+    } else if (map)
       openMap(map.id)
         .then((file) => {
           if (live && file.header.type === 'mvt') setShapes(file);
@@ -173,13 +181,16 @@ export function OfflineMap({ points, height = 260 }: { points: MapPoint[]; heigh
     return () => {
       live = false;
     };
-  }, [map?.id, mapsTick]);
+  }, [map?.id, mapsTick, given]);
   const dark = useTheme().scheme === 'dark';
   const most = map ? map.maxZoom + (shapes ? BEYOND : 0) : 16;
   const [zoom, setZoom] = useState<number | null>(null);
   const [center, setCenter] = useState<{ lat: number; lon: number } | null>(null);
-  const z = zoom ?? (width > 0 ? fitZoom(main.length > 0 ? main : points, width, height, most) : 12);
+  const z = zoom ?? (start && points.length === 0 ? start.zoom : width > 0 ? fitZoom(main.length > 0 ? main : points, width, height, most) : 12);
   const at = center ?? middle ?? { lat: 0, lon: 0 };
+  useEffect(() => {
+    onCenter?.(at);
+  }, [at.lat, at.lon]);
   const mid = tileOf(at.lat, at.lon, z);
   // Where the finger started moving the map: the middle then, in tiles.
   const moving = useRef<{ x: number; y: number } | null>(null);
@@ -246,6 +257,19 @@ export function OfflineMap({ points, height = 260 }: { points: MapPoint[]; heigh
             </View>
           );
         })}
+      {width > 0 && square
+        ? (() => {
+            const a = toScreen(square[3], square[0]);
+            const b = toScreen(square[1], square[2]);
+            return <View pointerEvents="none" style={{ position: 'absolute', left: a.left, top: a.top, width: b.left - a.left, height: b.top - a.top, borderWidth: 2, borderColor: colors.primary }} />;
+          })()
+        : null}
+      {width > 0 && onCenter ? (
+        <View pointerEvents="none" style={[styles.cross, { left: width / 2 - 12, top: height / 2 - 12 }]}>
+          <View style={{ position: 'absolute', left: 11, top: 0, width: 2, height: 24, backgroundColor: colors.danger }} />
+          <View style={{ position: 'absolute', left: 0, top: 11, width: 24, height: 2, backgroundColor: colors.danger }} />
+        </View>
+      ) : null}
       <View style={styles.buttons}>
         {[
           ['+', z + 1],
@@ -272,5 +296,6 @@ const styles = StyleSheet.create({
   buttons: { position: 'absolute', right: space.sm, top: space.sm, gap: space.xs },
   button: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth },
   label: { position: 'absolute', width: 160, alignItems: 'center' },
+  cross: { position: 'absolute', width: 24, height: 24 },
   credit: { position: 'absolute', left: 0, bottom: 0, paddingHorizontal: space.xs, opacity: 0.85 },
 });

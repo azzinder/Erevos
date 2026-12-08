@@ -16,6 +16,8 @@ import type { MapOffer } from '../lib/map-list';
 import { CHUNK, chunkAt, fileKey, HEADER, MapSealError, newHeader, plainHeld, readHeader, SealedReader, sealedSize, sealFrom, TAG } from '../lib/map-seal';
 import { FETCH_PIECE, MapCheckError, MapStore, OUTING_MAPS_KEPT, type MapDisk, type MapKeys } from '../lib/map-store';
 import type { Http } from '../lib/net-http';
+import { AreaError, areaBytes, planArea, squareAround } from '../lib/map-area';
+import { MapFile, tileId, tileOf } from '../lib/pmtiles';
 import { AUTO_MOST, AUTO_WAIT_MOST, autoPlan, autoWait, stillMissing } from '../lib/outing-maps';
 
 // A map sealed as a download would seal it, in parts of `part` bytes (whole pieces).
@@ -369,4 +371,152 @@ test('a read of the key that fails is tried again, and failing twice deletes not
   assert.equal(third.isOpen(), false);
   assert.equal(third.keyLost(), false);
   assert.ok(files.size >= 2);
+});
+
+// A map of the whole world, zooms 0 to `most`, each tile its own bytes but where they are the same
+// (a run, as the sea), its directory in leaves, as the server's are (lib/map-area.ts reads it).
+function worldMap(most: number): { file: Uint8Array; tile: (z: number, x: number, y: number) => Uint8Array } {
+  const blobs: Uint8Array[] = [];
+  const entries: { id: number; run: number; offset: number; length: number }[] = [];
+  let data = 0;
+  const tileBytes = new Map<number, Uint8Array>();
+  for (let z = 0; z <= most; z++) {
+    const n = 2 ** z;
+    for (let x = 0; x < n; x++)
+      for (let y = 0; y < n; y++) {
+        // The south half of the deepest zoom is sea: one blob for all of it.
+        const sea = z === most && y >= n / 2;
+        tileBytes.set(tileId(z, x, y), sea ? Uint8Array.from([0xee, 0xee]) : Uint8Array.from([z, x & 255, x >> 8, y & 255, y >> 8, 7]));
+      }
+  }
+  const ids = [...tileBytes.keys()].sort((a, b) => a - b);
+  let seaAt = -1;
+  for (const id of ids) {
+    const bytes = tileBytes.get(id)!;
+    const isSea = bytes.length === 2;
+    if (isSea && seaAt >= 0) {
+      const last = entries[entries.length - 1];
+      if (last.offset === seaAt && last.id + last.run === id) last.run += 1;
+      else entries.push({ id, run: 1, offset: seaAt, length: 2 });
+      continue;
+    }
+    if (isSea) seaAt = data;
+    entries.push({ id, run: 1, offset: data, length: bytes.length });
+    blobs.push(bytes);
+    data += bytes.length;
+  }
+  const varint = (out: number[], value: number) => {
+    let v = value;
+    while (v >= 0x80) {
+      out.push((v % 0x80) | 0x80);
+      v = Math.floor(v / 0x80);
+    }
+    out.push(v);
+  };
+  const directory = (list: typeof entries) => {
+    const out: number[] = [];
+    varint(out, list.length);
+    let last = 0;
+    for (const e of list) {
+      varint(out, e.id - last);
+      last = e.id;
+    }
+    for (const e of list) varint(out, e.run);
+    for (const e of list) varint(out, e.length);
+    for (const e of list) varint(out, e.offset + 1);
+    return out;
+  };
+  // Leaves of 2000 entries each, and a root that points to them.
+  const leaves: number[] = [];
+  const root: typeof entries = [];
+  for (let i = 0; i < entries.length; i += 2000) {
+    const leaf = directory(entries.slice(i, i + 2000));
+    root.push({ id: entries[i].id, run: 0, offset: leaves.length, length: leaf.length });
+    leaves.push(...leaf);
+  }
+  const rootBytes = directory(root);
+  const header = new Uint8Array(127);
+  header.set([...'PMTiles'].map((c) => c.charCodeAt(0)));
+  header[7] = 3;
+  const view = new DataView(header.buffer);
+  const leafAt = 127 + rootBytes.length;
+  const tilesAt = leafAt + leaves.length;
+  view.setBigUint64(8, 127n, true);
+  view.setBigUint64(16, BigInt(rootBytes.length), true);
+  view.setBigUint64(40, BigInt(leafAt), true);
+  view.setBigUint64(56, BigInt(tilesAt), true);
+  header[97] = 1;
+  header[98] = 1;
+  header[99] = 1;
+  header[100] = 0;
+  header[101] = most;
+  view.setInt32(102, -1800000000, true);
+  view.setInt32(106, -850000000, true);
+  view.setInt32(110, 1800000000, true);
+  view.setInt32(114, 850000000, true);
+  const file = new Uint8Array(tilesAt + data);
+  file.set(header);
+  file.set(rootBytes, 127);
+  file.set(leaves, leafAt);
+  let at = tilesAt;
+  for (const blob of blobs) {
+    file.set(blob, at);
+    at += blob.length;
+  }
+  return { file, tile: (z, x, y) => tileBytes.get(tileId(z, x, y))! };
+}
+
+test('only an area of a map: its tiles as they are, none outside, fetched in few pieces, kept encrypted (#128)', async () => {
+  const most = 9;
+  const { file, tile } = worldMap(most);
+  const asked: [number, number][] = [];
+  const source = { size: file.length, read: async (at: number, length: number) => (asked.push([at, length]), file.subarray(at, at + length)) };
+  // Litochoro, 50 km each way.
+  const plan = await planArea(source, 40.103, 22.502, 50);
+  const read = asked.length;
+  assert.ok(plan.size < file.length / 50, 'a small part of the whole');
+  const parts: Uint8Array[] = [];
+  for await (const piece of areaBytes(plan, (at, length) => source.read(at, length))) parts.push(piece);
+  assert.ok(asked.length - read <= plan.parts.length);
+  assert.ok(plan.parts.length < plan.tiles / 4, 'tiles close together come together');
+  const made = new Uint8Array(plan.size);
+  let at = 0;
+  for (const p of parts) {
+    made.set(p, at);
+    at += p.length;
+  }
+  assert.equal(at, plan.size);
+  const map = await MapFile.open({ size: made.length, read: async (from, length) => made.subarray(from, from + length) });
+  assert.deepEqual(map.header.bounds.map((v) => Math.round(v * 100) / 100), plan.bounds.map((v) => Math.round(v * 100) / 100));
+  const [west, south, east, north] = squareAround(40.103, 22.502, 50);
+  for (let z = 0; z <= most; z++) {
+    const a = tileOf(north, west, z);
+    const b = tileOf(south, east, z);
+    for (let x = Math.floor(a.x); x <= Math.floor(b.x); x++) for (let y = Math.floor(a.y); y <= Math.floor(b.y); y++) assert.deepEqual((await map.tile(z, x, y))?.bytes, tile(z, x, y), `${z}/${x}/${y}`);
+    // Beside the square: not there.
+    if (z >= 4) assert.equal(await map.tile(z, Math.floor(b.x) + 1, Math.floor(b.y)), null);
+  }
+  // Far away (Sydney): nothing of it.
+  const sydney = tileOf(-33.86, 151.21, most);
+  assert.equal(await map.tile(most, Math.floor(sydney.x), Math.floor(sydney.y)), null);
+  // A place not in the map, and too large an area, are said.
+  await assert.rejects(planArea(source, 40.1, 22.5, 100_000), AreaError);
+  // Kept encrypted, read back the same; stopped, nothing is kept.
+  const { files, disk } = memoryDisk();
+  const store = new MapStore(disk, memoryKeys().keys, () => false);
+  await store.open();
+  const meta = { id: 'greece@40.103,22.502,50', names: { en: 'Litochoro' }, bounds: plan.bounds, maxZoom: plan.maxZoom, contours: false };
+  assert.equal(await store.keepMade(meta, plan.size, areaBytes(plan, source.read), undefined, () => true), false);
+  assert.deepEqual([...files.keys()].filter((n) => n !== 'maps.enc'), []);
+  assert.ok(await store.keepMade(meta, plan.size, areaBytes(plan, source.read)));
+  const kept = store.kept().find((m) => m.id === meta.id)!;
+  assert.equal(kept.size, plan.size);
+  assert.equal(kept.sha256, createHash('sha256').update(made).digest('hex'));
+  assert.ok(kept.picked);
+  assert.deepEqual(await (await store.reader(meta.id))!.bytes(0, made.length), made);
+  for (const [name, bytes] of files) if (name !== 'maps.enc') assert.ok(!Buffer.from(bytes).includes(Buffer.from(made.subarray(127, 160))), name);
+  // A part that comes short is not kept.
+  const short = { ...source, read: async (from: number, length: number) => file.subarray(from, from + length - 1) };
+  await assert.rejects(store.keepMade({ ...meta, id: 'other' }, plan.size, areaBytes(plan, short.read)), AreaError);
+  assert.ok(!store.kept().some((m) => m.id === 'other'));
 });

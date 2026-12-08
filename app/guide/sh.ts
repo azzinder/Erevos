@@ -686,6 +686,10 @@ Karta sačuvana na telefonu pokazuje gdje su vaši kontakti kad nema interneta: 
 - **Za preuzimanje:** karte koje nudi server Erevosa, napravljene od OpenStreetMapa, sa putevima, stazama, rijekama, mjestima i vrhovima, imena na Vašem jeziku gdje ih OpenStreetMap ima. **Preuzmi** donosi
   jednu u dijelovima; ako stane, **Preuzmi ponovo** nastavlja odakle je stalo. Ono što stigne provjeri se prema listi,
   i briše ako nije karta koju lista navodi.
+- **Samo jedno područje:** **Samo jedno područje** pored karte prikazuje je sa servera, dio po dio: pomjerajte je dok
+  krst ne bude tamo kuda idete, izaberite od **25 km** do **150 km** oko njega, i **Koliko prostora treba** kaže
+  veličinu; **Preuzmi** preuzima i čuva samo taj kvadrat, pod imenom koje mu date, ne cijelu zemlju. Server vidi koje
+  područje preuzimate; preko Tora ne vidi ko. Ako se prekine, počinje iznova.
 - **Na mobilnim podacima** Erevos prvo pita, s veličinom karte: **Preuzmi sada** ili **Sačekaj Wi-Fi**.
 - **Preko Tora:** lista i karte stižu preko Tora, pa server ne vidi vašu internet adresu (pogledajte [Preko
   Tora](#tor)). U ANONYMOUS i INVISIBLE uvijek.

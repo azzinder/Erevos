@@ -711,6 +711,10 @@ saída. **Configurações** → **Servidor e redes** → **Mapas sem internet**,
 - **Para baixar:** os mapas que o servidor do Erevos oferece, feitos a partir do OpenStreetMap, com estradas, trilhas, rios, lugares e picos, os nomes no seu idioma onde o OpenStreetMap os tem.
   **Baixar** traz um em pedaços; se parar, **Baixar de novo** continua de onde parou. O que chega é conferido com a
   lista, e apagado se não for o mapa que a lista diz.
+- **Só uma área:** **Só uma área** ao lado de um mapa o mostra a partir do servidor, um pedaço de cada vez: mova-o até
+  a cruz estar onde você vai, escolha de **25 km** a **150 km** em volta, e **Quanto espaço ocupa** diz o tamanho;
+  **Baixar** baixa e guarda só esse quadrado, com o nome que você der, não o país inteiro. O servidor vê qual área
+  você baixa; pelo Tor não vê quem. Se for interrompido, recomeça.
 - **Nos dados móveis** o Erevos pergunta antes, com o tamanho do mapa: **Baixar agora** ou **Esperar o Wi-Fi**.
 - **Pelo Tor:** a lista e os mapas chegam pelo Tor, assim o servidor não vê o seu endereço de internet (veja [Pelo
   Tor](#tor)). Em ANONYMOUS e INVISIBLE, sempre.

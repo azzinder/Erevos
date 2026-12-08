@@ -753,6 +753,10 @@ Ausflug. **Einstellungen** → **Server und Netze** → **Karten ohne Internet**
 - **Zum Holen:** die Karten, die der Server von Erevos anbietet, aus OpenStreetMap gemacht, mit Straßen, Wegen, Flüssen, Orten und Gipfeln, die Namen in deiner Sprache, wo OpenStreetMap sie hat. **Holen**
   lädt eine in Stücken; bricht es ab, macht **Erneut holen** dort weiter, wo es aufhörte. Was kommt, wird anhand der
   Liste geprüft und gelöscht, wenn es nicht die Karte ist, die die Liste nennt.
+- **Nur ein Gebiet:** **Nur ein Gebiet** neben einer Karte zeigt sie vom Server, Stück für Stück: Verschiebe sie, bis
+  das Kreuz dort ist, wohin du gehst, wähle **25 km** bis **150 km** darum herum, und **Wie viel Platz es braucht**
+  sagt die Größe; **Holen** holt und behält nur dieses Quadrat, unter dem Namen, den du ihm gibst, nicht das ganze
+  Land. Der Server sieht, welches Gebiet du holst; über Tor sieht er nicht, wer. Unterbrochen, beginnt es von vorn.
 - **Mit mobilen Daten** fragt Erevos zuerst, mit der Größe der Karte: **Jetzt holen** oder **Auf WLAN warten**.
 - **Über Tor:** Die Liste und die Karten kommen über Tor, so sieht der Server deine Internetadresse nicht (siehe [Über
   Tor](#tor)). In ANONYMOUS und INVISIBLE immer.

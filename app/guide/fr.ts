@@ -745,6 +745,10 @@ téléphone.
 
 - **À récupérer :** les cartes que propose le serveur d’Erevos, faites à partir d’OpenStreetMap, avec routes, sentiers, rivières, lieux et sommets, les noms dans ta langue là où OpenStreetMap les a. **Obtenir** en télécharge une par morceaux ; si cela s’arrête, **Obtenir à nouveau** reprend là où cela
   s’est arrêté. Ce qui arrive est vérifié avec la liste, et supprimé si ce n’est pas la carte que dit la liste.
+- **Seulement une zone :** **Seulement une zone** à côté d’une carte l’affiche depuis le serveur, morceau par morceau
+  : déplace-la jusqu’à ce que la croix soit là où tu vas, choisis de **25 km** à **150 km** autour, et **Combien ça
+  prend** donne la taille ; **Obtenir** télécharge et garde seulement ce carré, sous le nom que tu lui donnes, pas
+  tout le pays. Le serveur voit quelle zone tu télécharges ; via Tor, il ne voit pas qui. Interrompu, il recommence.
 - **Sur données mobiles**, Erevos demande d’abord, avec la taille de la carte : **Récupérer maintenant** ou **Attendre
   le Wi-Fi**.
 - **Par Tor :** la liste et les cartes arrivent par Tor, ainsi le serveur ne voit pas ton adresse internet (voir [Par

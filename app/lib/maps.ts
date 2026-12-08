@@ -14,6 +14,7 @@ import { MapSealError } from './map-seal';
 import { MapStore, type HeldMap, type MapDisk, type MapProgress } from './map-store';
 import { modeNow } from './modes';
 import { httpFor, type Http } from './net-http';
+import { AreaError, areaBytes, planArea, type AreaPlan } from './map-area';
 import { MapFile } from './pmtiles';
 import { secureDelete, secureGet, secureSet } from './secure';
 
@@ -208,6 +209,57 @@ export async function fetchMap(offer: MapOffer, tor: boolean, progress?: MapProg
   if (done) opened.delete(offer.id);
   return done;
 }
+
+/** The server's map, read a piece at a time as asked: to choose an area of it (#128). */
+function remoteSource(offer: MapOffer, http: Http): Source {
+  return {
+    size: offer.size,
+    read: async (at, length) => {
+      const end = Math.min(offer.size, at + length) - 1;
+      const answer = await http('GET', offer.url, { Range: `bytes=${at}-${end}` }, undefined, length + 1024);
+      if (answer.status !== 206 || answer.bytes.length !== end - at + 1) throw new Error(`HTTP ${answer.status}`);
+      return answer.bytes;
+    },
+  };
+}
+
+const remote = new Map<string, Promise<MapFile>>();
+
+/** The server's map, opened to draw a piece at a time, as an area of it is chosen. */
+export function openRemoteMap(offer: MapOffer, tor: boolean, http: Http = httpFor(tor)): Promise<MapFile> {
+  const key = `${offer.id}|${offer.sha256}|${tor}`;
+  const held = remote.get(key);
+  if (held) return held;
+  const map = MapFile.open(remoteSource(offer, http));
+  remote.set(key, map);
+  map.catch(() => remote.delete(key));
+  return map;
+}
+
+/** What getting the area around a place, `km` each way, of the server's map takes: read from its directories. */
+export function planMapArea(offer: MapOffer, lat: number, lon: number, km: number, tor: boolean, http: Http = httpFor(tor)): Promise<AreaPlan> {
+  return planArea(remoteSource(offer, http), lat, lon, km);
+}
+
+/** The id of an area of a map: of the map, the place and how far. */
+export function areaId(offer: Pick<MapOffer, 'id'>, lat: number, lon: number, km: number): string {
+  return `${offer.id}@${lat.toFixed(3)},${lon.toFixed(3)},${km}`;
+}
+
+/**
+ * Gets the area around a place, `km` each way, of the server's map, as planned, and keeps it as a
+ * map of its own named `name`. `stopped` stops it between pieces (then nothing is kept).
+ */
+export async function fetchMapArea(offer: MapOffer, plan: AreaPlan, at: { lat: number; lon: number; km: number }, name: string, tor: boolean, progress?: MapProgress, stopped?: () => boolean, http: Http = httpFor(tor)): Promise<boolean> {
+  const id = areaId(offer, at.lat, at.lon, at.km);
+  const source = remoteSource(offer, http);
+  const names = name.trim() ? { [lang()]: name.trim(), en: name.trim() } : offer.names;
+  const done = await store.keepMade({ id, names, bounds: plan.bounds, maxZoom: plan.maxZoom, contours: offer.contours }, plan.size, areaBytes(plan, (from, length) => source.read(from, length), stopped), progress, stopped);
+  if (done) opened.delete(id);
+  return done;
+}
+
+export { AreaError, AREA_KM } from './map-area';
 
 /** Deletes a map, or what a download cut short fetched of it. */
 export function deleteMap(id: string): void {

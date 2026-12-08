@@ -159,17 +159,21 @@ export class MapFile {
   /** Tile (z, x, y), or null where the map has none. */
   async tile(z: number, x: number, y: number): Promise<Tile | null> {
     if (z < this.header.minZoom || z > this.header.maxZoom) return null;
-    const id = tileId(z, x, y);
+    const at = await this.where(tileId(z, x, y));
+    if (!at) return null;
+    const packed = await this.source.read(at.offset, at.length);
+    return { bytes: this.header.tileGzip ? gunzipSync(packed) : packed, type: this.header.type };
+  }
+
+  /** Where tile number `id`'s bytes are in the file, as they are kept (packed), or null where the map has none. */
+  async where(id: number): Promise<{ offset: number; length: number } | null> {
     let offset = this.header.rootOffset;
     let length = this.header.rootLength;
     // Four levels of directories at most, as the format has.
     for (let depth = 0; depth < 4; depth++) {
       const entry = findEntry(await this.directory(offset, length), id);
       if (!entry) return null;
-      if (entry.run > 0) {
-        const packed = await this.source.read(this.header.tileOffset + entry.offset, entry.length);
-        return { bytes: this.header.tileGzip ? gunzipSync(packed) : packed, type: this.header.type };
-      }
+      if (entry.run > 0) return { offset: this.header.tileOffset + entry.offset, length: entry.length };
       offset = this.header.leafOffset + entry.offset;
       length = entry.length;
     }
