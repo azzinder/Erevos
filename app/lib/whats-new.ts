@@ -30,6 +30,13 @@ export const NEXT: Changes = {
 
 export const VERSIONS: WhatsNew[] = [
   {
+    version: '3.2.0-rc.12',
+    forYou: [
+      mark("**Release candidate 12**: Erevos Lite with what Erevos 3.0.0-rc.12 brought to its chats: New outing in the home menu, pinned at the top while it lasts; only an area of a map; maps from phone to phone in an outing; I'm fine on a timer; the route of an outing; a reminder to back up; and reminders from outside, from a message, a calendar file or words shared in."),
+    ],
+    underTheHood: [],
+  },
+  {
     version: '3.0.0-rc.12',
     forYou: [
       mark("**Outings at hand**: **New outing** is now in the home screen's menu, beside **New group**. While an outing lasts it stays pinned at the top of your chats, with until when, or in red when an SOS is heard or yours goes; tap it to open the outing. See [Outings](#outing)."),

@@ -8,6 +8,20 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
+## 3.2.0-rc.12 (2026-12-08)
+
+The twelfth release candidate of Erevos Lite: Erevos 3.0.0-rc.12 for Erevos's own chats and calls, with what is below.
+
+### For you
+
+- **New outing** in the home screen's menu, pinned at the top of the chats while it lasts.
+- **Only an area of a map**, 25 to 150 km around a place, instead of a whole country.
+- **Maps from phone to phone in an outing**, with no internet, on the same Wi-Fi or a hotspot.
+- **I'm fine on a timer** in an outing, and **the route of an outing**, kept encrypted or deleted at the end.
+- **A reminder to back up** after two weeks with none.
+- **Reminders from outside**: any message, a calendar file (.ics), words shared from another app, and a reminder sent
+  to a contact.
+
 ## 3.0.0-rc.12 (2026-12-08)
 
 ### For you
