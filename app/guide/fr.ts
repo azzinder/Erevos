@@ -710,6 +710,11 @@ SOS, textes courts, et un mot quand quelqu’un se perd ou s’éloigne. Sur And
   avec l’endroit où tu es, par LoRa aussi, et leurs téléphones sonnent comme une alarme ; à côté de toi, ils voient que
   tu ne l’as pas dit, et ton dernier endroit est sur la carte. Toucher **Je vais bien** ensuite leur dit que tu vas
   bien. Seulement sur ton téléphone ; **Désactivé** l’arrête.
+- **Le parcours :** tant qu’une sortie dure, ton téléphone garde où il est allé, son propre parcours seulement, chiffré
+  dans l’espace et envoyé nulle part. Quand la sortie se termine, ou que tu la quittes, Sorties demande s’il faut le
+  garder : **Le garder** le garde, chiffré, dans **Parcours gardés**, où **Afficher** le dessine sur la carte et
+  **Supprimer** le supprime ; **Supprimer** dans la question le supprime aussitôt. Sans réponse sous 7 jours, il est
+  supprimé. Les parcours gardés vont dans les sauvegardes de l’espace.
 - **Textes courts :** jusqu’à 160 octets chacun (en grec, environ 80 lettres), avec des rapides : **Je vais bien**,
   **Attendez-moi**, **Je fais demi-tour**, **J'ai besoin d'aide**, **Ici**. Le **Prêts ?** du chef demande à tous, qui
   répondent d’un geste.

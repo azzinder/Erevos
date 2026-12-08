@@ -634,6 +634,10 @@ or far. On Android, best with a LoRa radio each (see [Over a LoRa radio](#lora))
   say it, your phone tells the others by itself, with where you are, over LoRa too, and their phones sound an alarm;
   beside you they see that you did not say it, and your last place is on the map. Tapping **I'm fine** after tells
   them you are fine. Only on your phone; **Off** stops it.
+- **The route:** while an outing lasts, your phone keeps where it went, its own only, sealed in the space and sent
+  nowhere. When the outing ends, or you leave it, Outings asks whether to keep it: **Keep it** keeps it, encrypted,
+  under **Kept routes**, where **Show** draws it on the map and **Delete** deletes it; **Delete it** deletes it at once.
+  Not answered within 7 days, it is deleted. Kept routes go with the space's backups.
 - **Short texts:** up to 160 bytes each (in Greek, about 80 letters), with quick ones: **I'm fine**, **Wait for me**,
   **Going back**, **I need help**, **Here**. The leader's **Ready?** asks everyone, who answer with one tap.
 - **Lost or far:** one not heard for over 15 minutes is said **not heard for over 15 minutes**, one further than the

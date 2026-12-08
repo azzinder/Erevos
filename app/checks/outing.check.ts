@@ -993,3 +993,63 @@ test("I'm fine on a timer: asked before, the others told by themselves with the 
   assert.ok(!air.some((a) => a.level === 'sos'));
   assert.equal(member.checkOf(outing.id), null);
 });
+
+test("an outing's route: this phone's own, kept as it moves, then kept or deleted on the owner's word (#131)", async () => {
+  const { Tracks, TRACK_EVERY, ASK_DAYS, trackLength, thinned } = await import('../lib/outing-tracks');
+  const routes = new Tracks();
+  const kept: number[] = [];
+  const asked: string[] = [];
+  routes.keep = (all) => void kept.push(all.length);
+  routes.asks = (track) => void asked.push(track.name);
+  routes.load([]);
+  const going = [{ id: '0123456789abcdef', name: 'Όλυμπος' }];
+  const t0 = 1_765_000_000_000;
+  routes.moved(going, { lat: 40.08, lon: 22.35, alt: 2000, at: t0 }, t0);
+  // Not moved enough, nor long enough: not kept; rough: not taken.
+  routes.moved(going, { lat: 40.0801, lon: 22.35, at: t0 + 60_000 }, t0 + 60_000);
+  routes.moved(going, { lat: 40.09, lon: 22.35, acc: 500, at: t0 + 90_000 }, t0 + 90_000);
+  assert.equal(routes.get(going[0].id)?.points.length, 1);
+  routes.moved(going, { lat: 40.081, lon: 22.35, at: t0 + 120_000 }, t0 + 120_000);
+  routes.moved(going, { lat: 40.081, lon: 22.35, at: t0 + 120_000 + TRACK_EVERY }, t0 + 120_000 + TRACK_EVERY);
+  const track = routes.get(going[0].id)!;
+  assert.equal(track.points.length, 3);
+  assert.deepEqual(track.points[0], [40.08, 22.35, t0, 2000]);
+  assert.ok(Math.abs(trackLength(track.points) - 111) < 5, 'about 111 metres');
+  assert.equal(routes.asking().length, 0);
+  // The outing ended: it waits for a word, said once.
+  routes.watch(new Set(), t0 + 3600_000);
+  routes.watch(new Set(), t0 + 3600_000);
+  assert.deepEqual(asked, ['Όλυμπος']);
+  assert.equal(routes.asking().length, 1);
+  routes.choose(going[0].id, true);
+  assert.equal(routes.kept().length, 1);
+  assert.equal(routes.asking().length, 0);
+  // Kept, it stays past the days a route waits; deleted, it is gone.
+  routes.watch(new Set(), t0 + (ASK_DAYS + 1) * 24 * 3600_000);
+  assert.equal(routes.kept().length, 1);
+  routes.remove(going[0].id);
+  assert.equal(routes.get(going[0].id), null);
+  // One not answered is deleted after ASK_DAYS; one of a single point is no route.
+  const other = [{ id: 'fedcba9876543210', name: 'Θάλασσα' }];
+  routes.moved(other, { lat: 37.9, lon: 23.7, at: t0 }, t0);
+  routes.moved(other, { lat: 37.91, lon: 23.7, at: t0 + 60_000 }, t0 + 60_000);
+  routes.watch(new Set(), t0 + 120_000);
+  routes.watch(new Set(), t0 + 120_000 + ASK_DAYS * 24 * 3600_000 + 1);
+  assert.equal(routes.get(other[0].id), null);
+  const lone = [{ id: 'aaaaaaaaaaaaaaaa', name: 'Μία' }];
+  routes.moved(lone, { lat: 1, lon: 1, at: t0 }, t0);
+  routes.watch(new Set(), t0 + 1000);
+  assert.equal(routes.get(lone[0].id), null);
+  assert.ok(kept.length > 0, 'kept as it changed');
+  // Drawn thinned, its first and last among the points.
+  const many = Array.from({ length: 1000 }, (_, n) => [n, n, n] as [number, number, number]);
+  const drawn = thinned(many, 300);
+  assert.equal(drawn.length, 300);
+  assert.deepEqual(drawn[0], many[0]);
+  assert.deepEqual(drawn[299], many[999]);
+  // Before the space's routes are read, a place is not lost: it joins what was kept.
+  const late = new Tracks();
+  late.moved(going, { lat: 40.1, lon: 22.4, at: t0 + 10 * 60_000 }, t0 + 10 * 60_000);
+  late.load([{ id: going[0].id, name: 'Όλυμπος', from: t0, to: t0, points: [[40.08, 22.35, t0]], state: 'going' }]);
+  assert.equal(late.get(going[0].id)?.points.length, 2);
+});

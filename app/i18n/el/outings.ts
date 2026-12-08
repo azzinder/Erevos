@@ -251,4 +251,11 @@ export const outingsText: Record<string, string> = {
   "Next by {time}": "Επόμενο ως τις {time}",
   "Say I'm fine before the time runs out; if you do not, the others are told by themselves, with where you are, over LoRa too.": "Πες «Είμαι καλά» πριν τελειώσει ο χρόνος· αν δεν το πεις, οι άλλοι ειδοποιούνται μόνοι τους, με το πού είσαι, και μέσω LoRa.",
   "Did not say I'm fine in time: where they were last is on the map.": "Δεν είπε «Είμαι καλά» εγκαίρως: πού ήταν τελευταία φαίνεται στον χάρτη.",
+  "Keep the route of {outing}?": "Να κρατηθεί η διαδρομή του {outing};",
+  "Open Outings to keep it, encrypted, or delete it. Not answered within 7 days, it is deleted.": "Άνοιξε τις Εκδρομές για να την κρατήσεις, κρυπτογραφημένη, ή να τη σβήσεις. Αν δεν απαντήσεις σε 7 ημέρες, σβήνεται.",
+  "The route of {outing}": "Η διαδρομή του {outing}",
+  "Where this phone went, sealed in this space and sent nowhere. Not answered within 7 days, it is deleted.": "Πού πήγε αυτό το κινητό, κρυπτογραφημένο σε αυτόν τον χώρο, χωρίς να σταλεί πουθενά. Αν δεν απαντήσεις σε 7 ημέρες, σβήνεται.",
+  "Kept routes": "Διαδρομές που κράτησες",
+  "Delete the route?": "Να σβηστεί η διαδρομή;",
+  "It cannot be brought back.": "Δεν μπορεί να ξαναγυρίσει.",
 };

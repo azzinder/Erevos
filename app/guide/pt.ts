@@ -678,6 +678,11 @@ LoRa](#lora)).
   notificação pergunta. Se você não disser, o seu celular avisa os outros sozinho, com onde você está, também por LoRa,
   e os celulares deles tocam como um alarme; ao seu lado veem que você não disse, e o seu último lugar está no mapa.
   Tocar em **Estou bem** depois avisa que você está bem. Só no seu celular; **Desativado** para.
+- **O percurso:** enquanto uma saída dura, o seu celular guarda por onde andou, só o próprio percurso, criptografado no
+  espaço e não enviado a lugar nenhum. Quando a saída termina, ou você sai dela, Saídas pergunta se deve mantê-lo:
+  **Manter** o mantém, criptografado, em **Percursos mantidos**, onde **Mostrar** o desenha no mapa e **Apagar** o
+  apaga; **Apagar** na pergunta o apaga na hora. Sem resposta em 7 dias, é apagado. Os percursos mantidos vão nos
+  backups do espaço.
 - **Textos curtos:** até 160 bytes cada (em grego, cerca de 80 letras), com rápidos: **Estou bem**, **Me esperem**,
   **Estou voltando**, **Preciso de ajuda**, **Aqui**. O **Prontos?** do líder pergunta a todos, que respondem com um
   toque.

@@ -446,6 +446,7 @@ export class Outings {
     if (!outing) return;
     this.all.delete(id);
     this.heard.delete(id);
+    this.forgetMembers(id);
     this.mySos.delete(id);
     if (this.publicSos?.outing === id) this.stopPublicSos();
     this.kept();
@@ -468,6 +469,11 @@ export class Outings {
   /** Something came from a contact, any way: they read their queue, so places go to them each minute again. */
   answered(identity: string, now = Date.now()): void {
     this.answeredAt.set(identity, now);
+  }
+
+  // What was heard of an outing's members with no place, or late, goes with it.
+  private forgetMembers(id: string) {
+    for (const map of [this.alive, this.late]) for (const key of [...map.keys()]) if (key.startsWith(`${id}:`)) map.delete(key);
   }
 
   /** What an outing's message carried, from a contact. */
@@ -510,6 +516,7 @@ export class Outings {
     } else if ('end' in signal) {
       this.all.delete(outing.id);
       this.heard.delete(outing.id);
+      this.forgetMembers(outing.id);
       if (this.publicSos?.outing === outing.id) this.stopPublicSos();
       this.kept();
     } else if ('s' in signal) {

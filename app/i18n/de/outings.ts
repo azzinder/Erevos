@@ -251,4 +251,11 @@ export const outingsText: Record<string, string> = {
   "Next by {time}": "Nächstes bis {time}",
   "Say I'm fine before the time runs out; if you do not, the others are told by themselves, with where you are, over LoRa too.": "Sag „Mir geht's gut“, bevor die Zeit abläuft; sonst werden die anderen von selbst benachrichtigt, mit deinem Standort, auch über LoRa.",
   "Did not say I'm fine in time: where they were last is on the map.": "Nicht rechtzeitig „Mir geht's gut“ gesagt: Wo zuletzt, steht auf der Karte.",
+  "Keep the route of {outing}?": "Route von {outing} behalten?",
+  "Open Outings to keep it, encrypted, or delete it. Not answered within 7 days, it is deleted.": "Öffne Ausflüge, um sie verschlüsselt zu behalten oder zu löschen. Ohne Antwort binnen 7 Tagen wird sie gelöscht.",
+  "The route of {outing}": "Die Route von {outing}",
+  "Where this phone went, sealed in this space and sent nowhere. Not answered within 7 days, it is deleted.": "Wo dieses Handy war, verschlüsselt in diesem Bereich und nirgendwohin gesendet. Ohne Antwort binnen 7 Tagen wird sie gelöscht.",
+  "Kept routes": "Behaltene Routen",
+  "Delete the route?": "Route löschen?",
+  "It cannot be brought back.": "Sie lässt sich nicht zurückholen.",
 };

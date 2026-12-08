@@ -719,6 +719,11 @@ LoRa-Funkgerät (siehe [Über LoRa-Funk](#lora)).
   Standort, auch über LoRa, und ihre Handys läuten wie ein Wecker; neben dir sehen sie, dass du es nicht gesagt hast,
   und dein letzter Standort ist auf der Karte. Tippst du danach **Mir geht's gut**, erfahren sie, dass es dir gut geht.
   Nur auf deinem Handy; **Aus** beendet es.
+- **Die Route:** Solange ein Ausflug dauert, behält dein Handy, wo es war, nur seine eigene Route, verschlüsselt im
+  Bereich und nirgendwohin gesendet. Endet der Ausflug oder verlässt du ihn, fragen die Ausflüge, ob du sie behältst:
+  **Behalten** behält sie verschlüsselt unter **Behaltene Routen**, wo **Zeigen** sie auf der Karte zeigt und
+  **Löschen** sie löscht; **Löschen** in der Frage löscht sie sofort. Ohne Antwort binnen 7 Tagen wird sie gelöscht.
+  Behaltene Routen kommen in die Backups des Bereichs.
 - **Kurze Texte:** bis 160 Bytes je Text (auf Griechisch etwa 80 Buchstaben), mit schnellen: **Mir geht's gut**,
   **Wartet auf mich**, **Ich gehe zurück**, **Ich brauche Hilfe**, **Hier**. **Bereit?** des Leiters fragt alle, die
   mit einem Tippen antworten.

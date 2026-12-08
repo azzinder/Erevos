@@ -372,4 +372,6 @@ export const whatsNew: Record<string, string> = {
     "**Podsjetnik za rezervnu kopiju**: nakon 14 dana bez rezervne kopije, ručne ili automatske, početni ekran kaže **Napravi rezervnu kopiju** s brojem dana; jedan dodir otvara Rezervne kopije, **Ne sada** ga ponavlja za tri dana. Ne na povezanom uređaju. Pogledajte [Rezervne kopije](#backup).",
   "**I'm fine on a timer in an outing**: choose 30 minutes, 1 hour or 2 hours and tap **I'm fine** before the time runs out; if you do not, your phone tells the others by itself, with where you are, over LoRa too. See [Outings](#outing).":
     "**„Dobro sam“ s tajmerom na izletu**: izaberite 30 minuta, 1 sat ili 2 sata i dodirnite **Dobro sam** prije nego što vrijeme istekne; ako ne, vaš telefon sam obavještava druge, s tim gdje ste, i preko LoRa. Pogledajte [Izleti](#outing).",
+  "**The route of an outing**: while it lasts, your phone keeps where it went, sealed in the space and sent nowhere; when it ends, **Keep it** keeps the route under **Kept routes**, to see on the map, and **Delete it** deletes it. See [Outings](#outing).":
+    "**Ruta izleta**: dok traje, vaš telefon čuva kuda je išao, šifrovano u prostoru i nigdje poslato; na kraju, **Zadrži ga** zadržava rutu u **Zadržane rute**, da je vidite na mapi, a **Obriši je** je briše. Pogledajte [Izleti](#outing).",
 };

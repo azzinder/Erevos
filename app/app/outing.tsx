@@ -18,6 +18,7 @@ import { fileSize } from '../lib/attachments';
 import { keptMaps, mapName } from '../lib/maps';
 import { fetchOutingMaps, onOutingMapsChange, outingMapsOf, prepareOutingMaps } from '../lib/outing-maps-run';
 import { MAX_SMALL_TEXT } from '../lib/small-packet';
+import { thinned, trackLength, tracks, type Track } from '../lib/outing-tracks';
 import { CHECK_MINUTES, fitBytes, outings, QUICK, READY_ASK, READY_SAID, type Outing } from '../lib/outing';
 import { utf8Encode } from '../lib/crypto';
 import { lora } from '../lib/radio';
@@ -30,7 +31,7 @@ import { useColors } from '../theme/context';
 // one, its leader choosing who, for how long, the maps and how far is too far; and one open: where
 // each is, on the map and in words, who is lost or far, SOS (held down), its texts and quick
 // replies, Ready?, more time, the base's phone, how much of the radio's air is used, and I'm fine
-// on a timer (#129).
+// on a timer (#129); and, once one ended, its route on this phone, kept or deleted (#131).
 
 const LENGTHS = [2 * 60, 4 * 60, 8 * 60, 24 * 60, 3 * 24 * 60];
 const FARS = [0, 500, 1000, 3000];
@@ -50,10 +51,12 @@ function useTick() {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const stop = outings.onChange(() => setNow(Date.now()));
+    const stopTracks = tracks.onChange(() => setNow(Date.now()));
     const stopRadio = lora.onChange(() => setNow(Date.now()));
     const tick = setInterval(() => setNow(Date.now()), 15_000);
     return () => {
       stop();
+      stopTracks();
       stopRadio();
       clearInterval(tick);
     };
@@ -518,6 +521,76 @@ function OpenOuting({ outing, now, onClose }: { outing: Outing; now: number; onC
   );
 }
 
+const dayText = (at: number) => new Date(at).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' });
+
+// A route on the map: where this phone went, thinned to what is drawn, its start and its end marked.
+function RouteMap({ track }: { track: Track }) {
+  const colors = useColors();
+  const drawn = thinned(track.points, 300);
+  const first = drawn[0];
+  const last = drawn[drawn.length - 1];
+  const points: MapPoint[] = drawn.map(([lat, lon]) => ({ lat, lon, color: colors.primary, faint: true }));
+  if (first) points.push({ lat: first[0], lon: first[1], color: colors.success, label: '1' });
+  if (last && last !== first) points.push({ lat: last[0], lon: last[1], color: colors.danger, label: '2' });
+  return <OfflineMap points={points} height={240} />;
+}
+
+// The routes of outings that ended (#131): each waits for a word, keep or delete; those kept after.
+function Routes() {
+  const [shown, setShown] = useState<string | null>(null);
+  const asking = tracks.asking();
+  const kept = tracks.kept();
+  const line = (track: Track) => `${distanceText(trackLength(track.points))} · ${dayText(track.from)}`;
+  return (
+    <>
+      {asking.map((track) => (
+        <Card key={track.id}>
+          <Text variant="bodyStrong">{t('The route of {outing}', { outing: track.name })}</Text>
+          <Text tone="muted">{line(track)}</Text>
+          <RouteMap track={track} />
+          <Text variant="caption" tone="muted">
+            {t('Where this phone went, sealed in this space and sent nowhere. Not answered within 7 days, it is deleted.')}
+          </Text>
+          <Row wrap>
+            <Button title={t('Keep it')} onPress={() => tracks.choose(track.id, true)} />
+            <Button kind="secondary" title={t('Delete it')} onPress={() => tracks.choose(track.id, false)} />
+          </Row>
+        </Card>
+      ))}
+      {kept.length > 0 ? (
+        <Card>
+          <Text variant="bodyStrong">{t('Kept routes')}</Text>
+          {kept.map((track) => (
+            <View key={track.id}>
+              <Row>
+                <View style={{ flex: 1 }}>
+                  <Text>{track.name}</Text>
+                  <Text variant="caption" tone="muted">
+                    {line(track)}
+                  </Text>
+                </View>
+                <Button compact kind="secondary" title={shown === track.id ? t('Hide') : t('Show')} onPress={() => setShown(shown === track.id ? null : track.id)} />
+                <Button
+                  compact
+                  kind="secondary"
+                  title={t('Delete')}
+                  onPress={() =>
+                    ask(t('Delete the route?'), t('It cannot be brought back.'), [
+                      { text: t('Cancel'), style: 'cancel' },
+                      { text: t('Delete'), style: 'destructive', onPress: () => tracks.remove(track.id) },
+                    ])
+                  }
+                />
+              </Row>
+              {shown === track.id ? <RouteMap track={track} /> : null}
+            </View>
+          ))}
+        </Card>
+      ) : null}
+    </>
+  );
+}
+
 export default function OutingScreen() {
   const now = useTick();
   const colors = useColors();
@@ -575,6 +648,7 @@ export default function OutingScreen() {
           )}
         </Card>
       ))}
+      <Routes />
       {making ? (
         <NewOuting
           onMade={(id) => {

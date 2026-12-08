@@ -654,6 +654,10 @@ ili udalji. Na Androidu, najbolje s LoRa radijem za svakog (pogledajte [Preko Lo
   obavještenje. Ako to ne kažete, vaš telefon sam obavještava druge, s tim gdje ste, i preko LoRa, a njihovi telefoni
   zvone kao alarm; pored vas vide da niste rekli, a vaše posljednje mjesto je na mapi. Dodir na **Dobro sam** poslije
   im kaže da ste dobro. Samo na vašem telefonu; **Isključeno** to zaustavlja.
+- **Ruta:** dok izlet traje, vaš telefon čuva kuda je išao, samo svoju rutu, šifrovanu u prostoru i nigdje poslatu.
+  Kad izlet završi, ili ga napustite, Izleti pitaju da li da je zadržite: **Zadrži ga** je zadržava, šifrovanu, u
+  **Zadržane rute**, gdje je **Prikaži** crta na mapi, a **Obriši** je briše; **Obriši je** u pitanju je odmah briše.
+  Bez odgovora u roku od 7 dana, briše se. Zadržane rute idu u rezervne kopije prostora.
 - **Kratki tekstovi:** do 160 bajtova svaki (na grčkom oko 80 slova), s brzim: **Dobro sam**, **Sačekajte me**,
   **Vraćam se**, **Trebam pomoć**, **Ovdje**. Vođino **Spremni?** pita sve, a oni odgovaraju jednim dodirom.
 - **Izgubljen ili daleko:** ko se nije čuo više od 15 minuta piše **nije se čuo više od 15 minuta**, ko je dalje nego

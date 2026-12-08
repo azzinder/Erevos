@@ -251,4 +251,11 @@ export const outingsText: Record<string, string> = {
   "Next by {time}": "Sljedeće do {time}",
   "Say I'm fine before the time runs out; if you do not, the others are told by themselves, with where you are, over LoRa too.": "Recite „Dobro sam“ prije nego što vrijeme istekne; ako ne kažete, drugi dobiju obavještenje sami od sebe, s tim gdje ste, i preko LoRa.",
   "Did not say I'm fine in time: where they were last is on the map.": "Nije na vrijeme rekao/la „Dobro sam“: gdje je bio/la posljednji put, vidi se na mapi.",
+  "Keep the route of {outing}?": "Zadržati rutu izleta {outing}?",
+  "Open Outings to keep it, encrypted, or delete it. Not answered within 7 days, it is deleted.": "Otvorite Izlete da je zadržite, šifrovanu, ili obrišete. Bez odgovora u roku od 7 dana, briše se.",
+  "The route of {outing}": "Ruta izleta {outing}",
+  "Where this phone went, sealed in this space and sent nowhere. Not answered within 7 days, it is deleted.": "Kuda je išao ovaj telefon, šifrovano u ovom prostoru i nigdje poslato. Bez odgovora u roku od 7 dana, briše se.",
+  "Kept routes": "Zadržane rute",
+  "Delete the route?": "Obrisati rutu?",
+  "It cannot be brought back.": "Ne može se vratiti.",
 };

@@ -677,6 +677,11 @@ una radio LoRa](#lora)).
   lo pregunta. Si no lo dices, tu teléfono avisa a los demás por sí solo, con dónde estás, también por LoRa, y sus
   teléfonos suenan como una alarma; junto a ti ven que no lo dijiste, y tu último lugar está en el mapa. Si tocas
   **Estoy bien** después, saben que estás bien. Solo en tu teléfono; **Desactivado** lo detiene.
+- **La ruta:** mientras dura una salida, tu teléfono guarda por dónde fue, solo su propia ruta, cifrada en el espacio y
+  sin enviarla a ningún sitio. Cuando la salida termina, o sales de ella, Salidas pregunta si guardarla: **Mantenerlo**
+  la guarda, cifrada, en **Rutas guardadas**, donde **Mostrar** la dibuja en el mapa y **Eliminar** la elimina;
+  **Eliminar** en la pregunta la elimina al momento. Sin respuesta en 7 días, se elimina. Las rutas guardadas van en
+  las copias de seguridad del espacio.
 - **Textos cortos:** hasta 160 bytes cada uno (en griego, unas 80 letras), con rápidos: **Estoy bien**, **Esperadme**,
   **Vuelvo**, **Necesito ayuda**, **Aquí**. El **¿Listos?** del líder pregunta a todos, que responden con un toque.
 - **Perdido o lejos:** quien no se oye en más de 15 minutos aparece **sin oírse desde hace más de 15 minutos**, quien

@@ -56,6 +56,12 @@ and 0.1.15 never came out.
   the member, the last place on the map. I'm fine after, or the timer turned off, tells them so. Only on the phone
   that set it, kept with the outing. `app/lib/outing.ts` (LATE, FINE, setCheck, imFine), `app/app/outing.tsx`,
   `app/lib/live-run.ts`.
+- **The route of an outing** (#131): while an outing lasts, the phone keeps where it went, its own only, a point each
+  25 metres or 5 minutes, in a file of its own sealed with the space's key (lock/sealed-file.ts, paged as the others),
+  sent nowhere. When the outing ends, or the phone leaves it, a notice and Outings ask: **Keep it** keeps it under
+  **Kept routes**, drawn on the map, until deleted; **Delete it** deletes it. Not answered within 7 days, it is
+  deleted. Kept routes go with the space's backups. An outing's members heard with no place, or late, are forgotten
+  with it. `app/lib/outing-tracks.ts`, `app/lib/live-run.ts`, `app/app/outing.tsx`, `app/lock/backup.ts`.
 
 ## 3.2.0-rc.11 (2026-12-07)
 

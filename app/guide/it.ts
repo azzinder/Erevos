@@ -678,6 +678,11 @@ LoRa](#lora)).
   lo dici, il tuo telefono avvisa gli altri da solo, con dove sei, anche via LoRa, e i loro telefoni suonano come una
   sveglia; accanto a te vedono che non l’hai detto, e il tuo ultimo posto è sulla mappa. Toccare **Sto bene** dopo dice
   loro che stai bene. Solo sul tuo telefono; **Disattivato** lo ferma.
+- **Il percorso:** finché dura un’uscita, il tuo telefono tiene dov’è andato, solo il proprio percorso, cifrato nello
+  spazio e non inviato da nessuna parte. Quando l’uscita finisce, o la lasci, Uscite chiede se tenerlo: **Tienilo** lo
+  tiene, cifrato, in **Percorsi tenuti**, dove **Mostra** lo disegna sulla mappa ed **Elimina** lo elimina; **Elimina**
+  nella domanda lo elimina subito. Senza risposta entro 7 giorni, viene eliminato. I percorsi tenuti vanno nei backup
+  dello spazio.
 - **Testi brevi:** fino a 160 byte ciascuno (in greco, circa 80 lettere), con quelli rapidi: **Sto bene**,
   **Aspettatemi**, **Torno indietro**, **Ho bisogno di aiuto**, **Qui**. Il **Pronti?** del capo chiede a tutti, che
   rispondono con un tocco.

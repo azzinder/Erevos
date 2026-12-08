@@ -372,4 +372,6 @@ export const whatsNew: Record<string, string> = {
     "**Un promemoria per il backup**: dopo 14 giorni senza backup, a mano o automatico, la schermata iniziale dice **Crea un backup** con quanti giorni; un tocco apre Backup, **Non ora** lo ripete tra tre giorni. Non su un dispositivo collegato. Vedi [Backup](#backup).",
   "**I'm fine on a timer in an outing**: choose 30 minutes, 1 hour or 2 hours and tap **I'm fine** before the time runs out; if you do not, your phone tells the others by itself, with where you are, over LoRa too. See [Outings](#outing).":
     "**«Sto bene» con timer in un’uscita**: scegli 30 minuti, 1 ora o 2 ore e tocca **Sto bene** prima che scada il tempo; se no, il tuo telefono avvisa gli altri da solo, con dove sei, anche via LoRa. Vedi [Uscite](#outing).",
+  "**The route of an outing**: while it lasts, your phone keeps where it went, sealed in the space and sent nowhere; when it ends, **Keep it** keeps the route under **Kept routes**, to see on the map, and **Delete it** deletes it. See [Outings](#outing).":
+    "**Il percorso di un’uscita**: finché dura, il tuo telefono tiene dov’è andato, cifrato nello spazio e non inviato da nessuna parte; alla fine, **Tienilo** tiene il percorso in **Percorsi tenuti**, da vedere sulla mappa, ed **Elimina** lo elimina. Vedi [Uscite](#outing).",
 };

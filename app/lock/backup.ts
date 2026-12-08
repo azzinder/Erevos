@@ -34,6 +34,7 @@ import { markRestore, phoneId, thisPhone } from './restored';
 import { holdPages, POCKETS } from './sealed-file';
 import { FILE as SMS, ORDER_FILE as SMS_ORDER, smsDataChanged } from './sms-data';
 import { FILE as STARS } from './stars-data';
+import { FILE as TRACKS } from '../lib/outing-tracks';
 import { FILE as STICKERS } from './sticker-data';
 import { FILE as SYNC } from './sync-data';
 import { PREFIX as AVATAR } from './avatar-photos';
@@ -247,8 +248,9 @@ const STAYS_UNSAID = [CAMERA_OPEN_KEY];
 // Collections' catalogues (lock/collection-data.ts), which name their files among the chunks:
 // without them a restored phone would hold the chunks and nothing to open them by. And the order of
 // the lists of chats, pinned and archived (lock/chat-list-data.ts), the space's and each place's. And
-// the messages starred in the chats on Matrix, XMPP and Nostr and in the SMS (lock/stars-data.ts).
-const TEXT_FILES = [E2E, HISTORY, ARCHIVE, GROUPS, PUBLIC_GROUPS, SMS_ORDER, CHAT_LIST, CONTACTS, STICKERS, MYSELF, MATRIX, XMPP, NOSTR_DM, NOSTR_PIECES, COLLECTION, STARS];
+// the messages starred in the chats on Matrix, XMPP and Nostr and in the SMS (lock/stars-data.ts). And
+// the routes of outings, kept or waiting for a word (lib/outing-tracks.ts).
+const TEXT_FILES = [E2E, HISTORY, ARCHIVE, GROUPS, PUBLIC_GROUPS, SMS_ORDER, CHAT_LIST, CONTACTS, STICKERS, MYSELF, MATRIX, XMPP, NOSTR_DM, NOSTR_PIECES, COLLECTION, STARS, TRACKS];
 // The sealed files no backup holds, whose values may lie in pages too: the linked devices and the
 // account's log (lock/devices-data.ts, lock/sync-data.ts). Restoring deletes every page the backup
 // does not hold, theirs among them, so they go with their pages: a restored space links anew, its

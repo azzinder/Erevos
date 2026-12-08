@@ -15,6 +15,7 @@ import { holdNearbyLinks } from './nearby-links';
 import { OUTING_CHANNEL, outingChannelOf, outings, type Outing } from './outing';
 import { closeMaps, openMaps } from './maps';
 import { prepareOutingMaps } from './outing-maps-run';
+import { loadTracks, saveTracks, tracks, type Track } from './outing-tracks';
 import { lora, setRadioGps } from './radio';
 import { cameOver, tellContact } from './receiver';
 import type { Small } from './small-packet';
@@ -234,11 +235,42 @@ export function startLiveRun(): () => void {
     }
   };
   const stopOutings = outings.onChange(watchOutings);
+  // The routes of the outings (#131): this phone's own, sealed in the space, kept or deleted at the
+  // end on the owner's word. Kept at most each minute while they grow, and as the space closes.
+  let tracksDue: ReturnType<typeof setTimeout> | null = null;
+  let tracksNow: Track[] | null = null;
+  const saveTracksNow = () => {
+    tracksDue = null;
+    const all = tracksNow;
+    tracksNow = null;
+    if (all) void saveTracks(space, key, all).catch(() => undefined);
+  };
+  tracks.keep = (all) => {
+    if (stopped) return;
+    tracksNow = all;
+    tracksDue ??= setTimeout(saveTracksNow, 60_000);
+  };
+  tracks.asks = (track) => {
+    if (stopped) return;
+    try {
+      device?.outingAlarm?.(alarmIdOf(`route:${track.id}`), t('Keep the route of {outing}?', { outing: track.name }), t('Open Outings to keep it, encrypted, or delete it. Not answered within 7 days, it is deleted.'), t('Erevos: an outing'), false);
+    } catch {
+      // A build from before the notices.
+    }
+  };
+  void loadTracks(space, key)
+    .then((saved) => {
+      if (!stopped) tracks.load(saved);
+    })
+    .catch(() => undefined);
+  const watchTracks = () => tracks.watch(new Set(outings.active().map((o) => o.id)));
+  const stopTracks = outings.onChange(watchTracks);
   // A cry for help goes again every half a minute, whether the phone moved or not.
   const outingTick = setInterval(() => {
     const here = outings.herePlace();
     if (here && outings.active().length > 0) outings.moved(here);
     else outings.tick();
+    watchTracks();
   }, 15_000);
 
   // The phone's place followed only while it shares, or is on an outing.
@@ -288,6 +320,7 @@ export function startLiveRun(): () => void {
     void live.moved(place);
     void hiddenLive.moved(place);
     outings.moved(place);
+    tracks.moved(outings.active(), place);
   });
   follow();
   // A share with no end asks each day whether it goes on: unanswered, it goes on, and asks again.
@@ -325,6 +358,12 @@ export function startLiveRun(): () => void {
     stopHidden();
     stopOutingsFollow();
     stopOutings();
+    stopTracks();
+    if (tracksDue) clearTimeout(tracksDue);
+    saveTracksNow();
+    tracks.keep = null;
+    tracks.asks = null;
+    tracks.clear();
     clearInterval(outingTick);
     stopRadioWatch();
     stopKeys();
