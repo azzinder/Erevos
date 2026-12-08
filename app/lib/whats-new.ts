@@ -24,21 +24,26 @@ export type Changes = { forYou: string[]; underTheHood: string[] };
 export type WhatsNew = Changes & { version: string };
 
 export const NEXT: Changes = {
-  forYou: [
-    mark("**Outings at hand**: **New outing** is now in the home screen's menu, beside **New group**. While an outing lasts it stays pinned at the top of your chats, with until when, or in red when an SOS is heard or yours goes; tap it to open the outing. See [Outings](#outing)."),
-    mark("**Large maps keep faster**: a map fetched in one go is checked as it comes, so it is kept as soon as the last of it arrives; one fetched in parts says how far its check has come, and **Stop** stops it there too."),
-    mark("**Outings without a place yet**: a phone that has not found where it is yet still says every few minutes that it is there, so the others see **heard, with no place**, not lost. The notices name members by their contact name."),
-    mark("**Only an area of a map**: beside a map in **Maps without internet**, **Only an area** lets you move the map until its cross is where you go and choose 25 to 150 km around it; only that square is fetched and kept, a few hundred MB instead of a whole country. See [Maps without internet](#maps)."),
-    mark("**A reminder to back up**: after 14 days with no backup, by hand or automatic, the home screen says **Make a backup** with how many days; one tap opens Backups, **Not now** says it again in three days. Not on a linked device. See [Backups](#backup)."),
-    mark("**I'm fine on a timer in an outing**: choose 30 minutes, 1 hour or 2 hours and tap **I'm fine** before the time runs out; if you do not, your phone tells the others by itself, with where you are, over LoRa too. See [Outings](#outing)."),
-    mark("**The route of an outing**: while it lasts, your phone keeps where it went, sealed in the space and sent nowhere; when it ends, **Keep it** keeps the route under **Kept routes**, to see on the map, and **Delete it** deletes it. See [Outings](#outing)."),
-    mark("**Maps from phone to phone in an outing**: with no internet, a member taps **Give the maps**, and the others on the same Wi-Fi or on that phone's hotspot get the maps they lack by themselves, with no server, end-to-end encrypted. See [Outings](#outing)."),
-    mark("**Reminders from outside**: **Remind me** on any message of a chat; a calendar file (.ics) in a chat, or shared to Erevos from another app, gives its events to add as reminders, read on the phone only; words shared in can be a reminder too; and **+** → **Reminder** sends a contact a reminder as a calendar file, which reminds them if they add it."),
-  ],
+  forYou: [],
   underTheHood: [],
 };
 
 export const VERSIONS: WhatsNew[] = [
+  {
+    version: '3.0.0-rc.12',
+    forYou: [
+      mark("**Outings at hand**: **New outing** is now in the home screen's menu, beside **New group**. While an outing lasts it stays pinned at the top of your chats, with until when, or in red when an SOS is heard or yours goes; tap it to open the outing. See [Outings](#outing)."),
+      mark("**Large maps keep faster**: a map fetched in one go is checked as it comes, so it is kept as soon as the last of it arrives; one fetched in parts says how far its check has come, and **Stop** stops it there too."),
+      mark("**Outings without a place yet**: a phone that has not found where it is yet still says every few minutes that it is there, so the others see **heard, with no place**, not lost. The notices name members by their contact name."),
+      mark("**Only an area of a map**: beside a map in **Maps without internet**, **Only an area** lets you move the map until its cross is where you go and choose 25 to 150 km around it; only that square is fetched and kept, a few hundred MB instead of a whole country. See [Maps without internet](#maps)."),
+      mark("**A reminder to back up**: after 14 days with no backup, by hand or automatic, the home screen says **Make a backup** with how many days; one tap opens Backups, **Not now** says it again in three days. Not on a linked device. See [Backups](#backup)."),
+      mark("**I'm fine on a timer in an outing**: choose 30 minutes, 1 hour or 2 hours and tap **I'm fine** before the time runs out; if you do not, your phone tells the others by itself, with where you are, over LoRa too. See [Outings](#outing)."),
+      mark("**The route of an outing**: while it lasts, your phone keeps where it went, sealed in the space and sent nowhere; when it ends, **Keep it** keeps the route under **Kept routes**, to see on the map, and **Delete it** deletes it. See [Outings](#outing)."),
+      mark("**Maps from phone to phone in an outing**: with no internet, a member taps **Give the maps**, and the others on the same Wi-Fi or on that phone's hotspot get the maps they lack by themselves, with no server, end-to-end encrypted. See [Outings](#outing)."),
+      mark("**Reminders from outside**: **Remind me** on any message of a chat; a calendar file (.ics) in a chat, or shared to Erevos from another app, gives its events to add as reminders, read on the phone only; words shared in can be a reminder too; and **+** → **Reminder** sends a contact a reminder as a calendar file, which reminds them if they add it."),
+    ],
+    underTheHood: [],
+  },
   {
     version: '3.2.0-rc.11',
     forYou: [
