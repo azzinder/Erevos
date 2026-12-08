@@ -90,14 +90,16 @@ The twelfth release candidate of Erevos Lite: Erevos 3.0.0-rc.12 for Erevos's ow
   each with 300 MB to spare; said so, with **Try again**. An area of a map is not ticked by itself for a new outing (its
   name says where its middle is), and members are told it comes only from a member. `app/lib/outing-share.ts`,
   `app/lib/outing-give.ts`, `app/lib/map-store.ts` keepMade, `app/app/outing.tsx`.
-- **Reminders from outside** (#115): **Remind me** on any message of an Erevos chat, as in the SMS, Matrix,
-  XMPP and Nostr chats, into Chat with myself with the name of the chat. A calendar file (.ics, RFC 5545) in a chat, or
-  shared to Erevos from another app, has **Add to reminders**: its events (at most 50, of a file up to 512 KB), each
-  with what, where and when it reminds (its earliest alarm before it, or when it starts; a time in a named zone taken as
-  the phone's own), added one by one or all, never one already past; read on the phone only, nothing sent. Words shared
-  in have **Remind me** above the chats. **+** → **Reminder** in a chat sends the contact a reminder as a calendar file
-  (what, when, a random UID), which reminds them only if they add it, in Erevos or in their calendar. `app/lib/ics.ts`,
-  `app/components/ics-sheet.tsx`, `app/app/chat.tsx`, `app/app/share.tsx`.
+- **Reminders from outside** (#115): **Remind me** on any message of an Erevos chat, as in the SMS, Matrix, XMPP and
+  Nostr chats, into Chat with myself with the name of the chat. A calendar file (.ics, RFC 5545) in a chat, or shared to
+  Erevos from another app, has **Add to reminders**: its events (at most 50, of a file up to 512 KB), each with what,
+  where and when it reminds (its earliest alarm before it, or when it starts; a time with a zone (TZID) read in that
+  zone, summer time too, by the zones the phone knows, IANA names and the Windows ones Outlook writes; one it does not
+  know is taken as the phone's own time and the event says so, to be checked and added on its own tap, not with Add all;
+  a day with no time is the phone's own day), added one by one or all, never one already past; read on the phone only,
+  nothing sent. Words shared in have **Remind me** above the chats. **+** → **Reminder** in a chat sends the contact a
+  reminder as a calendar file (what, when, a random UID), which reminds them only if they add it, in Erevos or in their
+  calendar. `app/lib/ics.ts`, `app/components/ics-sheet.tsx`, `app/app/chat.tsx`, `app/app/share.tsx`.
 
 ## 3.2.0-rc.11 (2026-12-07)
 

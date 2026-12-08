@@ -297,9 +297,11 @@ conversas.
   conversa tem **Adicionar aos lembretes**: mostra seus eventos, cada um com quando lembra (seu primeiro alarme, ou
   quando começa), para adicionar um a um ou com **Adicionar todos**; um que já passou não é oferecido. Palavras ou um
   arquivo de calendário compartilhados com o Erevos de outro app têm **Lembrar-me** ou **Adicionar aos lembretes** acima
-  das conversas. Um arquivo de calendário é lido só no celular, nunca enviado a lugar nenhum. Numa conversa, **+** →
-  **Lembrete** envia ao contato um lembrete como arquivo de calendário: escreva o quê, escolha quando e toque em
-  **Enviar**; só lembra se o contato o adicionar, no Erevos ou no calendário dele.
+  das conversas. Um arquivo de calendário é lido só no celular, nunca enviado a lugar nenhum. Um horário em outro fuso
+  horário aparece no seu; se o celular não conhece o fuso, o evento avisa, para você conferir o horário, e ele só é
+  adicionado com o próprio toque. Numa conversa, **+** → **Lembrete** envia ao contato um lembrete como arquivo de
+  calendário: escreva o quê, escolha quando e toque em **Enviar**; só lembra se o contato o adicionar, no Erevos ou no
+  calendário dele.
 - **No horário dele**, no Android, o celular mostra um aviso, **Reminder** (ou **3 reminders**) – "Open Chat with
   myself to read it", nunca o que ele diz, também com o Erevos fechado e bloqueado; tocado, abre a Conversa comigo,
   depois da senha. Até você abrir a conversa, o lembrete aparece na linha dela no topo das conversas, com uma

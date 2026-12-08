@@ -295,9 +295,10 @@ foto, file e messaggi vocali, come per le chat.
   **Aggiungi ai promemoria**: mostra i suoi eventi, ognuno con quando ricorda (il suo primo avviso, o quando inizia), da
   aggiungere uno per uno o con **Aggiungi tutti**; uno già passato non è offerto. Parole o un file di calendario
   condivisi con Erevos da un’altra app hanno **Ricordamelo** o **Aggiungi ai promemoria** sopra le chat. Un file di
-  calendario è letto solo sul telefono, mai inviato altrove. In una chat, **+** → **Promemoria** invia al contatto un
-  promemoria come file di calendario: scrivi cosa, scegli quando e tocca **Invia**; ricorda solo se il contatto lo
-  aggiunge, in Erevos o nel suo calendario.
+  calendario è letto solo sul telefono, mai inviato altrove. Un orario in un altro fuso orario è mostrato nel tuo; se il
+  telefono non conosce il fuso, l’evento lo dice, per controllare l’orario, e si aggiunge solo col suo tocco. In una
+  chat, **+** → **Promemoria** invia al contatto un promemoria come file di calendario: scrivi cosa, scegli quando e
+  tocca **Invia**; ricorda solo se il contatto lo aggiunge, in Erevos o nel suo calendario.
 - **All’ora stabilita**, su Android, il telefono mostra una notifica, **Reminder** (o **3 reminders**) – «Open Chat
   with myself to read it», mai quello che dice, anche con Erevos chiuso e bloccato; se la tocchi, apre la Chat con me
   stesso, dopo la password. Finché non apri la chat, il promemoria appare sulla sua riga in cima alle chat, con un

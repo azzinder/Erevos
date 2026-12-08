@@ -20,4 +20,5 @@ export const remindersIn: Record<string, string> = {
   'What to remind them of': 'Qué recordarle',
   'It goes as a calendar file. It reminds them only if they add it, in Erevos or in their calendar.': 'Va como archivo de calendario. Solo le recuerda si lo añade, en Erevos o en su calendario.',
   'Reminds them on {when}, if they add it.': 'Le recuerda el {when}, si lo añade.',
+  'This phone does not know the time zone of this event: it is shown in your own. Check the time before you add it.': 'Este teléfono no conoce la zona horaria de este evento: se muestra en la tuya. Comprueba la hora antes de añadirlo.',
 };

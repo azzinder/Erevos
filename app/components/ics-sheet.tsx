@@ -11,6 +11,7 @@ import { laterLabel } from '../lib/later';
 import { writeNote, type NotesAt } from '../lib/myself';
 import { MAX_NOTE_TEXT } from '../lock/myself-data';
 import { space } from '../theme/colors';
+import { useColors } from '../theme/context';
 import { LaterPicker } from './later-picker';
 import { Button, Field, Input, Row, Sheet, Text } from './ui';
 
@@ -19,6 +20,7 @@ import { Button, Field, Input, Row, Sheet, Text } from './ui';
 // And a reminder for a contact: what and when, sent as such a file, which they add if they want.
 
 export function IcsSheet({ events, at, onClose, say }: { events: IcsEvent[] | null; at: NotesAt | null; onClose: () => void; say: (note: string) => void }) {
+  const colors = useColors();
   const [added, setAdded] = useState<Set<number>>(new Set());
   const now = Date.now();
   const add = async (list: { event: IcsEvent; n: number; due: number }[]) => {
@@ -49,6 +51,7 @@ export function IcsSheet({ events, at, onClose, say }: { events: IcsEvent[] | nu
           <View key={n} style={{ gap: space.xs, paddingVertical: space.xs }}>
             <Text variant="bodyStrong">{event.title || '—'}</Text>
             {event.place ? <Text tone="muted">{event.place}</Text> : null}
+            {event.zoneUnknown ? <Text variant="caption" color={colors.warning}>{t('This phone does not know the time zone of this event: it is shown in your own. Check the time before you add it.')}</Text> : null}
             <Row>
               <Text variant="caption" tone="muted" style={{ flex: 1 }}>
                 {due === null ? t('Already past') : added.has(n) ? t('Added') : t('Reminds you on {when}.', { when: laterLabel(due) })}
@@ -58,7 +61,8 @@ export function IcsSheet({ events, at, onClose, say }: { events: IcsEvent[] | nu
           </View>
         );
       })}
-      {at && open.length > 1 ? <Button title={t('Add all')} onPress={() => void add(open)} /> : null}
+      {/* One whose time zone is not known is added only on its own tap, once its time is checked. */}
+      {at && open.filter((one) => !one.event.zoneUnknown).length > 1 ? <Button title={t('Add all')} onPress={() => void add(open.filter((one) => !one.event.zoneUnknown))} /> : null}
       <Text variant="caption" tone="muted">
         {t('Read on this phone only. Each goes in Chat with myself, and only says “Reminder” on the phone at that time.')}
       </Text>

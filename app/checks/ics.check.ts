@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { utf8Decode, utf8Encode } from '../lib/crypto';
-import { ICS_BYTES, ICS_MOST, icsDue, icsNoteText, isIcs, readIcs, writeIcs } from '../lib/ics';
+import { ICS_BYTES, ICS_MOST, icsDue, icsNoteText, isIcs, readIcs, writeIcs, zonedTime } from '../lib/ics';
 
 const file = (...lines: string[]) => utf8Encode(lines.join('\r\n'));
 
@@ -99,4 +99,50 @@ test('an event reminds at its alarm, or at its start once the alarm has gone by,
   assert.equal(icsDue(event, 1_000), 4_000);
   assert.equal(icsDue(event, 5_000), 10_000);
   assert.equal(icsDue(event, 10_000), null);
+});
+
+test('a time in a named zone is read in that zone, summer time too, whatever the phone is set to', () => {
+  const one = (start: string) => readIcs(file('BEGIN:VEVENT', 'SUMMARY:x', start, 'END:VEVENT'))[0];
+  // New York in winter (UTC-5) and in summer (UTC-4); Athens in winter (UTC+2) and in summer (UTC+3).
+  assert.equal(one('DTSTART;TZID=America/New_York:20270115T090000').start, Date.UTC(2027, 0, 15, 14, 0, 0));
+  assert.equal(one('DTSTART;TZID=America/New_York:20270701T090000').start, Date.UTC(2027, 6, 1, 13, 0, 0));
+  assert.equal(one('DTSTART;TZID=Europe/Athens:20270110T100000').start, Date.UTC(2027, 0, 10, 8, 0, 0));
+  assert.equal(one('DTSTART;TZID="Europe/Athens":20270710T100000').start, Date.UTC(2027, 6, 10, 7, 0, 0));
+  // As Outlook writes them, and with a path before the name.
+  assert.equal(one('DTSTART;TZID=GTB Standard Time:20270710T100000').start, Date.UTC(2027, 6, 10, 7, 0, 0));
+  assert.equal(one('DTSTART;TZID=Eastern Standard Time:20270115T090000').start, Date.UTC(2027, 0, 15, 14, 0, 0));
+  assert.equal(one('DTSTART;TZID=/mozilla.org/20070129_1/Europe/Athens:20270110T100000').start, Date.UTC(2027, 0, 10, 8, 0, 0));
+  assert.equal(one('DTSTART;TZID=Europe/Athens:20270110T100000').zoneUnknown, undefined);
+  // The alarm counts from the start in its zone.
+  const [alarmed] = readIcs(file('BEGIN:VEVENT', 'DTSTART;TZID=America/New_York:20270701T090000', 'BEGIN:VALARM', 'TRIGGER:-PT30M', 'END:VALARM', 'END:VEVENT'));
+  assert.equal(alarmed.due, Date.UTC(2027, 6, 1, 12, 30, 0));
+});
+
+test('as the clocks change: a time skipped is an hour later, a time shown twice is the first', () => {
+  // New York goes forward on 14 March 2027 at 02:00 and back on 7 November at 02:00.
+  assert.equal(zonedTime('America/New_York', 2027, 2, 14, 2, 30, 0), Date.UTC(2027, 2, 14, 7, 30, 0));
+  assert.equal(zonedTime('America/New_York', 2027, 2, 14, 1, 30, 0), Date.UTC(2027, 2, 14, 6, 30, 0));
+  assert.equal(zonedTime('America/New_York', 2027, 2, 14, 3, 30, 0), Date.UTC(2027, 2, 14, 7, 30, 0));
+  assert.equal(zonedTime('America/New_York', 2027, 10, 7, 1, 30, 0), Date.UTC(2027, 10, 7, 5, 30, 0));
+  // Athens goes forward on 28 March 2027 at 03:00 and back on 31 October at 04:00.
+  assert.equal(zonedTime('Europe/Athens', 2027, 2, 28, 3, 30, 0), Date.UTC(2027, 2, 28, 1, 30, 0));
+  assert.equal(zonedTime('Europe/Athens', 2027, 9, 31, 3, 30, 0), Date.UTC(2027, 9, 31, 0, 30, 0));
+  assert.equal(zonedTime('Europe/Athens', 2027, 9, 31, 4, 30, 0), Date.UTC(2027, 9, 31, 2, 30, 0));
+});
+
+test('a zone the phone does not know is taken as its own time, and the event says so; all day stays the phone\'s day', () => {
+  const [unknown] = readIcs(file('BEGIN:VEVENT', 'DTSTART;TZID=Mars/Olympus_Mons:20270310T090000', 'END:VEVENT'));
+  assert.equal(unknown.start, new Date(2027, 2, 10, 9, 0, 0).getTime());
+  assert.equal(unknown.zoneUnknown, true);
+  assert.equal(zonedTime('Nowhere Standard Time', 2027, 0, 1, 0, 0, 0), null);
+  // A date with no time is the phone's own day, its zone or none.
+  for (const start of ['DTSTART;VALUE=DATE:20270301', 'DTSTART;TZID=America/New_York;VALUE=DATE:20270301']) {
+    const [day] = readIcs(file('BEGIN:VEVENT', start, 'END:VEVENT'));
+    assert.equal(day.allDay, true);
+    assert.equal(day.start, new Date(2027, 2, 1).getTime());
+    assert.equal(day.zoneUnknown, undefined);
+  }
+  // UTC stays UTC, with a zone named or not.
+  const [utc] = readIcs(file('BEGIN:VEVENT', 'DTSTART;TZID=America/New_York:20270310T090000Z', 'END:VEVENT'));
+  assert.equal(utc.start, Date.UTC(2027, 2, 10, 9, 0, 0));
 });
