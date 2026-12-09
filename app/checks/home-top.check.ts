@@ -127,3 +127,12 @@ test('a message held down lifts with the motion effects on, and is the sheet wit
   assert.match(menu, /if \(moving\) \{/);
   assert.match(menu, /<Sheet visible=\{visible\} onClose=\{onClose\}>/);
 });
+
+test('a chat swiped read waits for its Undo before it is read; a long greeting is fitted on phones', () => {
+  const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
+  assert.match(home, /onRead=\{toRead\(\[item\]\)\.length > 0 \? \(\) => swipeRead\(item\) : null\}/);
+  assert.match(home, /offerUndo\(\{\s*text: t\('Marked read in a moment, as if you opened it\.'\)/);
+  assert.match(home, /\}, UNDO_SHOWS \* 1000\);/);
+  const top = readFileSync(new URL('../components/home-top.tsx', import.meta.url), 'utf8');
+  assert.match(top, /const fit = room > 0 && natural > room \?/);
+});

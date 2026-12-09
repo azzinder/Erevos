@@ -384,7 +384,8 @@ appareils, chiffrées de bout en bout entre eux comme tes discussions : le serve
   du premier ou du dernier onglet il ne fait rien : reviens-y avec la flèche de retour.{~ Une conversation SMS s’archive
   ou se supprime par un appui long.}
 - **Lu d’un balayage :** sur l’écran d’accueil, balaie vers la droite une discussion avec des messages non lus, loin du
-  bord gauche de l’écran, et elle est marquée comme lue. Depuis le bord gauche, le balayage change toujours d’onglet.
+  bord gauche de l’écran, et elle est marquée comme lue une fois **Annuler** parti, comme en l’ouvrant : l’autre côté
+  peut apprendre que tu l’as lue, et les messages minutés démarrent. Depuis le bord gauche, le balayage change toujours d’onglet.
 
 ### Réglages
 

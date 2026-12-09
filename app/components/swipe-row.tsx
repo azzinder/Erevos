@@ -13,13 +13,13 @@ import { Text } from './ui';
 
 // A chat's row on home that a swipe to the left opens on two actions, Mute and Archive (#139): the
 // same as holding it down offers, a step shorter. A swipe to the right on a row with messages not
-// read marks it read, let go past READ_SWIPE (#145 Θ1). A swipe to the right from the screen's
+// read marks it read, let go past READ_SWIPE (#145 Θ1), once its Undo has gone (app/index.tsx). A swipe to the right from the screen's
 // left edge (lib/motion.ts tabsSwipe), on a row with nothing to read, or one that starts more up
 // than to the side, is left to the tabs (components/swipe-tabs.tsx) and the list. With the
 // motion effects on, the row springs open and shut; off, it is open or shut at once. One open row
 // at a time: opening another, or scrolling, shuts it. Archived from here, with the motion effects
 // on, the row dissolves (fades, shrinks a little and drifts away) before it leaves the list
-// (#145 Θ1); if it is still there after that (the archive failed), it comes back.
+// (#145 Θ1); if it is still there a while after that (the archive failed), it comes back.
 
 let shutOpen: (() => void) | null = null;
 
@@ -120,7 +120,7 @@ export function SwipeRow({ muted, onMute, onArchive, onRead, archived = false, c
         if (!alive.current) return;
         x.setValue(0);
         here.setValue(1);
-      }, 900);
+      }, 2500);
     });
   };
   const dissolve = here.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] });
@@ -132,7 +132,7 @@ export function SwipeRow({ muted, onMute, onArchive, onRead, archived = false, c
       {onRead ? (
         <Animated.View style={[styles.readSide, { backgroundColor: colors.success, opacity: readShows }]} pointerEvents="none">
           <Text variant="label" color="#FFFFFF">
-            {t('Marked read')}
+            {t('Mark as read')}
           </Text>
         </Animated.View>
       ) : null}

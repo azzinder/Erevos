@@ -35,7 +35,7 @@ import { SmsActions, type SmsTarget } from '../components/sms-actions';
 import { SmsHome } from '../components/sms-home';
 import { SwipeTabs } from '../components/swipe-tabs';
 import { Button, Chip, font, fontStyle, Input, Row, Sheet, Text } from '../components/ui';
-import { UndoBar } from '../components/undo-bar';
+import { offerUndo, UndoBar, UNDO_SHOWS } from '../components/undo-bar';
 import { ask } from '../lib/alert';
 import { canGroup, canNostrChat, canPublicGroup, hasCore } from '../lib/core';
 import { againNote, copyNote, linkedRole } from '../lib/devices';
@@ -800,8 +800,9 @@ function Home() {
     {erevosOn ? <LiveIsland /> : null}
     <View style={styles.topBar}>
       {/* A greeting by the hour and what it is (#139); Phone, Contacts and the Collection are in the bar at the foot. */}
-      <View style={styles.brand}>
-        <View style={{ flexShrink: 1 }}>
+      <View style={[styles.brand, { flex: 1, minWidth: 0 }]}>
+        {/* As wide as the bar leaves it, so a long greeting is fitted to that room (#145 Η). */}
+        <View style={{ flex: 1, minWidth: 0 }}>
           <GradientWords words={t(greeting(new Date(now).getHours()))} size={wide ? 40 : 34} />
           <Text variant="caption" tone="muted" numberOfLines={1}>
             {t('Your summary for today')}
@@ -852,6 +853,30 @@ function Home() {
   // The search and the Ways stay under the top bar with the services while the list scrolls (as
   // the services do): a search or another way out is a tap away from anywhere in the list.
   const outingsShown = useOutingsShown();
+  // A chat swiped to the right is marked read only once its Undo has gone (#145 Θ1, ρ1): reading it
+  // is what opening it does (the other side may be told, timed messages start), so it can be taken
+  // back until then. One swiped again while it waits is left as it is.
+  const readLater = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  function swipeRead(item: InboxRow) {
+    const key = item.identity;
+    if (readLater.current.has(key)) return;
+    const go = setTimeout(() => {
+      readLater.current.delete(key);
+      void readRows([item], { sms: smsListed.current, onOwnRead: () => reload.current() }).then(
+        () => reload.current(),
+        () => undefined,
+      );
+    }, UNDO_SHOWS * 1000);
+    readLater.current.set(key, go);
+    offerUndo({
+      text: t('Marked read in a moment, as if you opened it.'),
+      undo: () => {
+        clearTimeout(go);
+        readLater.current.delete(key);
+      },
+    });
+  }
+
   const pinned = messagesOn || erevosOn ? (
     <View style={styles.pinned}>
       {messagesOn ? (
@@ -1076,7 +1101,7 @@ function Home() {
                   archived={archiveOn}
                   onMute={canNotifyChats ? () => muteRow(item, listPlace, 'space', () => reload.current()) : null}
                   onArchive={() => archiveSwiped(listPlace, item)}
-                  onRead={toRead([item]).length > 0 ? () => void readRows([item], { sms: smsListed.current, onOwnRead: () => reload.current() }).then(() => reload.current(), () => undefined) : null}
+                  onRead={toRead([item]).length > 0 ? () => swipeRead(item) : null}
                 >
                   <ChatRow row={item} now={now} online={allOnline.has(item.identity)} onLong={() => setChatTarget(item)} onOpen={openOf(item)} />
                 </SwipeRow>

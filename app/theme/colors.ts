@@ -839,3 +839,11 @@ export function glossColors(primary: string, onPrimary: string): { top: string; 
   const css = `linear-gradient(160deg, ${top} 0%, ${primary} 55%, ${foot} 100%)`;
   return { top, css, shadow: `inset 0px 1px 0px rgba(255, 255, 255, 0.35), 0px 8px 20px -8px ${withAlpha(primary, 0.7)}` };
 }
+
+/**
+ * The greeting's middle colour: the accent made lighter, then stepped until it reads as large text
+ * (3:1) on the ground, so on a light ground the middle of the words never fades out (#145 Η).
+ */
+export function greetingMid(colors: Pick<Colors, 'primary' | 'background'>): string {
+  return readableOn(mixHex(colors.primary, '#FFFFFF', 0.45), colors.background, 3);
+}

@@ -15,7 +15,7 @@ import { live } from '../lib/live-place';
 import type { Way } from '../lib/ways';
 import { HUES } from '../lib/ways-read';
 import type { Note } from '../lib/myself';
-import { mixHex, radius, space, withAlpha } from '../theme/colors';
+import { greetingMid, mixHex, radius, space, withAlpha } from '../theme/colors';
 import { useTheme } from '../theme/context';
 import { RowFace, rowHref } from './chat-row';
 import { BellIcon, SmsIcon } from './icons';
@@ -27,17 +27,21 @@ import { fontStyle, Text } from './ui';
 // out; and the pinned chats as a row of faces, Chat with myself first, a lit ring on the unread.
 
 /**
- * Large words that fade from the text's colour into the accent (#145 Η): on the web the browser
- * clips a gradient to the letters, on phones an SVG fills them with it.
+ * Words large and in a gradient, from the text's colour through the accent: the greeting. In a
+ * browser the text itself is clipped to the gradient; on a phone it is drawn as SVG, as wide as the
+ * room it has, and a greeting longer than that is drawn smaller to fit (an SVG text never shrinks or
+ * ends in «…» by itself): its own width is read from an unseen Text first.
  */
 export function GradientWords({ words, size = 40 }: { words: string; size?: number }) {
   const { colors } = useTheme();
-  const hi = mixHex(colors.primary, '#FFFFFF', 0.45);
+  const mid = greetingMid(colors);
   const font = fontStyle('800') ?? {};
   const look: TextStyle = { fontSize: size, lineHeight: Math.round(size * 1.12), fontWeight: '800', letterSpacing: -size * 0.033 };
+  const [room, setRoom] = useState(0);
+  const [natural, setNatural] = useState(0);
   if (Platform.OS === 'web') {
     const clip = {
-      backgroundImage: `linear-gradient(100deg, ${colors.text} 10%, ${hi} 60%, ${colors.accentText})`,
+      backgroundImage: `linear-gradient(100deg, ${colors.text} 10%, ${mid} 60%, ${colors.accentText})`,
       backgroundClip: 'text',
       WebkitBackgroundClip: 'text',
       color: 'transparent',
@@ -48,21 +52,30 @@ export function GradientWords({ words, size = 40 }: { words: string; size?: numb
       </Text>
     );
   }
+  const fit = room > 0 && natural > room ? Math.max(12, Math.floor((size * room) / natural)) : size;
   const height = Math.round(size * 1.2);
   return (
-    <View accessible accessibilityRole="header" accessibilityLabel={words} style={{ height, alignSelf: 'stretch' }}>
-      <Svg width="100%" height={height}>
-        <Defs>
-          <LinearGradient id="words" x1="0" y1="0" x2="1" y2="0.2">
-            <Stop offset="0.1" stopColor={colors.text} />
-            <Stop offset="0.6" stopColor={hi} />
-            <Stop offset="1" stopColor={colors.accentText} />
-          </LinearGradient>
-        </Defs>
-        <SvgText x="0" y={Math.round(size * 0.92)} fill="url(#words)" fontSize={size} fontWeight="800" fontFamily={font.fontFamily} letterSpacing={-size * 0.033}>
+    <View accessible accessibilityRole="header" accessibilityLabel={words} style={{ height, alignSelf: 'stretch' }} onLayout={(e) => setRoom(e.nativeEvent.layout.width)}>
+      {/* Unseen and with room to spare, to read how wide the words are at their full size. */}
+      <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', left: 0, top: 0, width: 4000, opacity: 0 }}>
+        <Text style={[look, font, { alignSelf: 'flex-start' }]} numberOfLines={1} onLayout={(e) => setNatural(Math.ceil(e.nativeEvent.layout.width))}>
           {words}
-        </SvgText>
-      </Svg>
+        </Text>
+      </View>
+      {room > 0 && natural > 0 ? (
+        <Svg width="100%" height={height}>
+          <Defs>
+            <LinearGradient id="words" x1="0" y1="0" x2="1" y2="0.2">
+              <Stop offset="0.1" stopColor={colors.text} />
+              <Stop offset="0.6" stopColor={mid} />
+              <Stop offset="1" stopColor={colors.accentText} />
+            </LinearGradient>
+          </Defs>
+          <SvgText x="0" y={Math.round(fit * 0.92 + (size - fit) * 0.6)} fill="url(#words)" fontSize={fit} fontWeight="800" fontFamily={font.fontFamily} letterSpacing={-fit * 0.033}>
+            {words}
+          </SvgText>
+        </Svg>
+      ) : null}
     </View>
   );
 }

@@ -366,7 +366,8 @@ dispositivi, crittografate end-to-end tra loro come le tue chat: il server le tr
   prima o l’ultima scheda non fa nulla: torna indietro con la freccia indietro.{~ Una conversazione SMS si archivia o si
   elimina tenendola premuta.}
 - **Letto con uno scorrimento:** nella schermata iniziale, scorri verso destra una chat con messaggi non letti, lontano dal
-  bordo sinistro dello schermo, e viene segnata come letta. Dal bordo sinistro lo scorrimento cambia ancora scheda.
+  bordo sinistro dello schermo, e viene segnata come letta quando sparisce **Annulla**, come aprendola: l’altra parte
+  può sapere che l’hai letta, e i messaggi a tempo partono. Dal bordo sinistro lo scorrimento cambia ancora scheda.
 
 ### Impostazioni
 

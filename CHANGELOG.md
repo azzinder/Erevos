@@ -13,7 +13,8 @@ and 0.1.15 never came out.
 ### For you
 
 - **Swipe to read, and lifted messages** (#145, part Θ1-Θ3): on the home screen, swipe a chat with unread messages to
-  the right to mark it read (from the screen's left edge the swipe still changes the tab); such a chat glows softly in
+  the right to mark it read, as opening it would, once its **Undo** has gone (from the screen's left edge the swipe
+  still changes the tab); such a chat glows softly in
   the list, and one archived with a swipe dissolves. Holding a message down lifts it out of the chat, larger, over a
   dimmed (in a browser, blurred) chat, with the reactions above it and its menu below on glass. The **+** panel is
   glass with lit tiles that rise in, and sending a photo or file counts **Encrypting and sending… %** (through Nostr,

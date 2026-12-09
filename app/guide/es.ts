@@ -367,7 +367,8 @@ extremo entre ellos como tus chats: el servidor solo las lleva cifradas.
   primera o la última pestaña no hace nada: vuelve ahí con la flecha de volver.{~ Una conversación SMS se archiva o se
   elimina manteniéndola pulsada.}
 - **Leído deslizando:** en la pantalla de inicio, desliza hacia la derecha un chat con mensajes sin leer, lejos del borde
-  izquierdo de la pantalla, y queda marcado como leído. Desde el borde izquierdo, deslizar sigue cambiando la pestaña.
+  izquierdo de la pantalla, y queda marcado como leído cuando se va **Deshacer**, como al abrirlo: la otra parte puede
+  saber que lo leíste, y los mensajes temporales empiezan. Desde el borde izquierdo, deslizar sigue cambiando la pestaña.
 
 ### Ajustes
 

@@ -58,6 +58,11 @@ export function auroraLayers(accent: string, dark: boolean): string[] {
 }
 
 /** Film grain: a tile of 160 by 160 with specks at random, the same each time, light and dark. */
+// A small tile, repeated: 240 specks in 80 points square draw as fine a grain as 900 in 160 did,
+// at a quarter of the work, and each kind is made only once it is first shown (#145 Η, γ3).
+export const GRAIN_TILE = 80;
+export const GRAIN_SPECKS = 240;
+
 export function grainXml(dark: boolean): string {
   let seed = 7;
   const next = () => {
@@ -65,15 +70,16 @@ export function grainXml(dark: boolean): string {
     return seed / 2147483647;
   };
   const specks: string[] = [];
-  for (let i = 0; i < 900; i++) {
+  for (let i = 0; i < GRAIN_SPECKS; i++) {
     const light = next() < 0.5;
     const o = (0.05 + next() * (dark ? 0.1 : 0.08)).toFixed(3);
-    specks.push(`<rect x="${Math.floor(next() * 160)}" y="${Math.floor(next() * 160)}" width="1" height="1" fill="${light ? '#FFFFFF' : '#000000'}" fill-opacity="${o}"/>`);
+    specks.push(`<rect x="${Math.floor(next() * GRAIN_TILE)}" y="${Math.floor(next() * GRAIN_TILE)}" width="1" height="1" fill="${light ? '#FFFFFF' : '#000000'}" fill-opacity="${o}"/>`);
   }
-  return `<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="g" width="160" height="160" patternUnits="userSpaceOnUse">${specks.join('')}</pattern></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`;
+  return `<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="g" width="${GRAIN_TILE}" height="${GRAIN_TILE}" patternUnits="userSpaceOnUse">${specks.join('')}</pattern></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`;
 }
 
-const GRAIN = { dark: grainXml(true), light: grainXml(false) };
+const GRAIN: { dark?: string; light?: string } = {};
+const grainOf = (dark: boolean): string => (dark ? (GRAIN.dark ??= grainXml(true)) : (GRAIN.light ??= grainXml(false)));
 
 function ribbonXml(d: string, [from, to]: [string, string], i: number, strength: number): string {
   const id = `s${i}`;
@@ -133,7 +139,7 @@ export function Silk({ ground, accent, dark, moving }: { ground: string; accent:
       {/* A veil of the ground, so the screens' text reads over the ribbons. */}
       <View style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(ground, dark ? 0.28 : 0.22) }]} />
       <View style={StyleSheet.absoluteFill}>
-        <SvgXml xml={dark ? GRAIN.dark : GRAIN.light} width="100%" height="100%" />
+        <SvgXml xml={grainOf(dark)} width="100%" height="100%" />
       </View>
     </View>
   );

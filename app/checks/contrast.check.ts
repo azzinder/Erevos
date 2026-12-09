@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { buildColors, contrast, CUSTOM_GROUNDS, glossColors, timeInk, PALETTE_CHOICES, rawAccent, STYLES, takesGlass, type FrameText } from '../theme/colors';
+import { buildColors, contrast, CUSTOM_GROUNDS, glossColors, greetingMid, timeInk, PALETTE_CHOICES, rawAccent, STYLES, takesGlass, type FrameText } from '../theme/colors';
 import { barColor, glassEdge, GLASS_KINDS, glassSide, inkGround, wallLayers, withLook } from '../theme/glass';
 import { DEFAULT_LOOK } from '../theme/look';
 
@@ -86,5 +86,21 @@ test('our glossy bubble: its lighter top keeps the words as readable as the plai
   for (const side of ['noon', 'dusk'] as const) {
     const e = glassEdge(side);
     assert.notEqual(e.lit, e.plain);
+  }
+});
+
+test('the greeting\'s middle colour reads as large text (3:1) on the ground, light or dark', () => {
+  for (const style of STYLES) {
+    for (const scheme of SCHEMES) {
+      for (const palette of PALETTE_CHOICES) {
+        for (const customAccent of ACCENTS) {
+          const grounds = style === 'custom' ? CUSTOM_GROUNDS : [undefined];
+          for (const customGround of grounds) {
+            const c = buildColors(style, scheme, palette, { customAccent, frameText: 'palette', customGround });
+            assert.ok(contrast(greetingMid(c), c.background) >= 3, `${style} ${scheme} ${palette} ${customAccent} ${customGround ?? ''}: ${greetingMid(c)} on ${c.background}`);
+          }
+        }
+      }
+    }
   }
 });

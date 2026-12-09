@@ -345,7 +345,8 @@ carries them only sealed.
   tab it does nothing: go back there with the back arrow.{~ An SMS conversation is archived or deleted by holding it
   down.}
 - **Read with a swipe:** on the home screen, swipe a chat with unread messages to the right, away from the screen's left
-  edge, and it is marked read. From the left edge the swipe still changes the tab.
+  edge, and it is marked read once **Undo** goes, as opening it would: the other side may be told
+  you read it, and timed messages start. From the left edge the swipe still changes the tab.
 
 ### Settings
 

@@ -356,7 +356,8 @@ kraj među njima kao vaši razgovori: server ih prenosi samo šifrirane.
   kartice ne radi ništa: tamo se vratite strelicom nazad.{~ SMS razgovor se arhivira ili briše zadržavanjem prsta na
   njemu.}
 - **Pročitano prevlačenjem:** na početnom ekranu prevuci udesno razgovor s nepročitanim porukama, dalje od lijeve ivice
-  ekrana, i označen je kao pročitan. Od lijeve ivice prevlačenje i dalje mijenja karticu.
+  ekrana, i označen je kao pročitan kad nestane **Poništi**, kao da ga otvaraš: druga strana može saznati da je
+  pročitan, a poruke s tajmerom počinju. Od lijeve ivice prevlačenje i dalje mijenja karticu.
 
 ### Postavke
 

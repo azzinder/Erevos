@@ -385,7 +385,8 @@ Der Server trägt sie nur verschlüsselt.
   ersten oder letzten Tab hinaus tut es nichts: Geh dorthin mit dem Zurück-Pfeil zurück.{~ Eine SMS-Unterhaltung wird
   archiviert oder gelöscht, indem du sie gedrückt hältst.}
 - **Mit einem Wischen gelesen:** Wische auf dem Startbildschirm einen Chat mit ungelesenen Nachrichten nach rechts, nicht
-  vom linken Rand aus, und er ist als gelesen markiert. Vom linken Rand aus wechselt das Wischen weiter den Tab.
+  vom linken Rand aus, und er wird als gelesen markiert, sobald **Rückgängig** verschwindet, wie beim Öffnen: Die
+  andere Seite erfährt vielleicht, dass du ihn gelesen hast, und Nachrichten mit Timer beginnen. Vom linken Rand aus wechselt das Wischen weiter den Tab.
 
 ### Einstellungen
 

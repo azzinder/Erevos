@@ -142,6 +142,8 @@ export function MessageMenu({ visible, onClose, line, way, mine, reaction, onRea
     return (
       <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
         <View
+          accessibilityViewIsModal
+          onAccessibilityEscape={onClose}
           style={[
             { flex: 1, backgroundColor: colors.overlay, paddingTop: insets.top + space.lg, paddingBottom: insets.bottom + space.lg, paddingHorizontal: space.lg },
             Platform.OS === 'web' ? ({ backdropFilter: 'blur(14px) saturate(1.2)', WebkitBackdropFilter: 'blur(14px) saturate(1.2)' } as unknown as ViewStyle) : null,
@@ -149,7 +151,9 @@ export function MessageMenu({ visible, onClose, line, way, mine, reaction, onRea
         >
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
             {/* A tap beside the message and its menu closes it, as on the sheet's dim. */}
-            <Pressable style={{ flexGrow: 1, justifyContent: 'center' }} onPress={onClose} accessibilityLabel={t('Close')}>
+            {/* Not itself a button for a screen reader, so the message, its reactions and actions stay
+                each its own; Back, or the escape gesture, closes it there (#145 Θ2, ρ4). */}
+            <Pressable style={{ flexGrow: 1, justifyContent: 'center' }} onPress={onClose} accessible={false} importantForAccessibility="no">
             <View onStartShouldSetResponder={() => true} style={{ width: '100%', maxWidth: 520, alignSelf: 'center', gap: space.md, alignItems: mine ? 'flex-end' : 'flex-start' }}>
               {reactionsRow ? (
                 <Animated.View style={[card, lift, { padding: 6, borderRadius: 30, opacity: comeIn, transform: [{ scale: comeIn.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) }] }]}>

@@ -368,7 +368,8 @@ criptografadas de ponta a ponta entre eles como as suas conversas: o servidor s�
 - Numa tela com abas, deslizar só muda a aba, também sobre as linhas da lista dela, e antes da primeira ou depois da
   última aba não faz nada: volte dali com a seta de voltar.{~ Uma conversa de SMS é arquivada ou apagada segurando-a.}
 - **Lida com um deslize:** na tela inicial, deslize para a direita uma conversa com mensagens não lidas, longe da borda
-  esquerda da tela, e ela fica marcada como lida. A partir da borda esquerda, o deslize continua mudando a aba.
+  esquerda da tela, e ela fica marcada como lida quando **Desfazer** some, como ao abri-la: o outro lado pode saber
+  que você leu, e as mensagens temporárias começam. A partir da borda esquerda, o deslize continua mudando a aba.
 
 ### Configurações
 
