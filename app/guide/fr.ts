@@ -734,7 +734,7 @@ SOS, textes courts, et un mot quand quelqu’un se perd ou s’éloigne. Sur And
    Deux au plus y figurent ; les autres tiennent en une ligne qui ouvre Sorties.
 2. Chacun reçoit l’invitation aussitôt, avec la clé de la sortie, et touche **J'en suis**. Celui à qui manque une de
    ses cartes est invité à la récupérer.
-   La sortie dit alors, sur chaque téléphone, combien de ses cartes y sont, si la radio est reliée avec sa région configurée, et quand le téléphone a trouvé où tu es pour la dernière fois, pour que ce qui manque se voie avant de partir.
+   **Prêt à partir** ou **Pas encore prêt** coiffe une liste sur chaque téléphone : les cartes de la sortie (jamais prêt tant qu’il en manque une, qu’elle arrive encore ou n’est là qu’en partie), où tu es (trouvé dans les 15 dernières minutes), la radio s’il y en a une (liée, région réglée), qui est dedans et quand on a eu des nouvelles de quelqu’un, **« Je vais bien » avec minuteur**, et un mot pour charger le téléphone et la radio, dont Erevos ne peut lire la batterie.
 3. Là-bas, garde ta radio reliée. Où tu es part par LoRa quand tu as bougé d’une centaine de mètres, au plus toutes les
    deux minutes, et toutes les six minutes quand tu restes sur place, pour que les autres sachent que tu es là ; par
    internet chaque minute, là où il y en a. La sortie montre chaque membre, à quelle distance et dans quelle direction,

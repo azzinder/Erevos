@@ -702,7 +702,7 @@ una radio LoRa](#lora)).
    Ahí se ven dos como mucho; las demás, en una línea que abre Salidas.
 2. Cada uno recibe la invitación al momento, con la clave de la salida, y toca **Me apunto**. A quien le falta uno de
    sus mapas se le dice que lo obtenga.
-   La salida dice entonces, en cada teléfono, cuántos de sus mapas hay, si la radio está conectada con su región configurada y cuándo encontró el teléfono por última vez dónde estás, para que lo que falta se vea antes de salir.
+   **Listo para salir** o **Aún no está listo** encabeza una lista en cada teléfono: los mapas de la salida (nunca listo mientras falte uno, siga llegando o esté solo en parte), dónde estás (encontrado en los últimos 15 minutos), la radio si hay una configurada (vinculada, con región), quién está dentro y cuándo se supo de alguien por última vez, **«Estoy bien» con temporizador**, y un aviso para cargar el teléfono y la radio, cuya batería Erevos no puede leer.
 3. Allí fuera, mantén tu radio conectada. Dónde estás va por LoRa cuando te has movido unos 100 metros, como mucho cada
    dos minutos, y cada seis minutos cuando te quedas en un sitio, para que los demás sepan que estás ahí; por internet
    cada minuto, donde lo haya. La salida muestra a cada miembro, a qué distancia y hacia dónde, y en el mapa.

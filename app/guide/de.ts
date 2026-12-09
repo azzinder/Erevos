@@ -743,7 +743,7 @@ LoRa-Funkgerät (siehe [Über LoRa-Funk](#lora)).
    Höchstens zwei stehen dort; die übrigen in einer Zeile, die Ausflüge öffnet.
 2. Jeder bekommt die Einladung sofort, mit dem Schlüssel des Ausflugs, und tippt **Ich bin dabei**. Wem eine seiner
    Karten fehlt, dem wird gesagt, sie zu holen.
-   Der Ausflug sagt dann auf jedem Telefon, wie viele seiner Karten dort sind, ob das Funkgerät verbunden und seine Region eingestellt ist und wann das Telefon zuletzt gefunden hat, wo du bist, damit sich vor dem Aufbruch zeigt, was fehlt.
+   **Bereit zum Aufbruch** oder **Noch nicht bereit** steht über einer Liste auf jedem Telefon: die Karten des Ausflugs (nie bereit, solange eine fehlt, noch kommt oder nur teilweise da ist), wo du bist (in den letzten 15 Minuten gefunden), das Funkgerät, wenn eins eingerichtet ist (verbunden, Region eingestellt), wer dabei ist und wann zuletzt jemand zu hören war, **„Mir geht's gut“ mit Zeitgeber** und der Hinweis, Telefon und Funkgerät zu laden, deren Akku Erevos nicht lesen kann.
 3. Draußen bleibt dein Funkgerät verbunden. Wo du bist, geht über LoRa, wenn du dich etwa 100 Meter bewegt hast,
    höchstens alle zwei Minuten, und alle sechs Minuten, wenn du an einer Stelle bleibst, damit die anderen wissen, dass
    du da bist; übers Internet jede Minute, wo es welches gibt. Der Ausflug zeigt jedes Mitglied, wie weit und in welcher

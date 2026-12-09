@@ -704,7 +704,7 @@ LoRa](#lora)).
    Ali aparecem no máximo duas; as demais numa linha que abre Saídas.
 2. Cada um recebe o convite na hora, com a chave da saída, e toca em **Eu vou**. Quem não tem um dos mapas dela é
    avisado para baixá-lo.
-   A saída diz então, em cada celular, quantos dos seus mapas estão nele, se o rádio está conectado com a região definida e quando o celular encontrou pela última vez onde você está, para que o que falta apareça antes de sair.
+   **Pronto para sair** ou **Ainda não está pronto** encabeça uma lista em cada celular: os mapas da saída (nunca pronto enquanto faltar um, ainda estiver chegando ou só em parte), onde você está (encontrado nos últimos 15 minutos), o rádio se houver um (conectado, região definida), quem está dentro e quando se teve notícia de alguém, **«Estou bem» com temporizador**, e um lembrete para carregar o celular e o rádio, cuja bateria o Erevos não consegue ler.
 3. Lá fora, mantenha o seu rádio conectado. Onde você está vai por LoRa quando você se moveu uns 100 metros, no máximo a
    cada dois minutos, e a cada seis minutos quando você fica parado, para que os outros saibam que você está lá; pela
    internet a cada minuto, onde houver. A saída mostra cada membro, a que distância e para que lado, e no mapa.

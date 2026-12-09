@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Ready to go?** (#142): an outing shows one list on each phone, the maps, where you are, the radio, who is in, the
+  last heard, I'm fine on a timer and the batteries, under **Ready to go** or **Not ready yet**; never ready with a map
+  missing.
 - **A clearer Backups card** (#143): it says apart whether the newest backup was read back since it was made and
   whether its password was tried (the last **Restore test** is kept), with **Back up and check now**; other places and
   the room taken are under **More choices**.

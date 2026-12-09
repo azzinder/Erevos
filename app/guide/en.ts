@@ -658,7 +658,7 @@ or far. On Android, best with a LoRa radio each (see [Over a LoRa radio](#lora))
    Two at most show there; the rest in one line that opens Outings.
 2. Each gets the invite at once, with the outing's key, and taps **I'm in**. Whoever lacks one of its maps is told to
    get it.
-   The outing then says, on each phone, how many of its maps are there, whether the radio is linked with its region set, and when the phone last found where you are, so what is missing shows before you leave.
+   **Ready to go** or **Not ready yet** heads one list on each phone: the outing's maps (never ready while one is missing, coming or there only in part), where you are (found in the last 15 minutes), the radio if one is set up (linked, its region set), who is in and when someone was last heard, **I'm fine on a timer**, and a word to charge the phone and the radio, which Erevos cannot read.
 3. Out there, keep your radio linked. Where you are goes over LoRa when you have moved some 100 metres, at most every
    two minutes, and every six minutes when you stay put, so the others know you are there; through the internet each
    minute where there is any. The outing shows each member, how far and which way, and on the map.

@@ -17,6 +17,7 @@ import { CHAT_AIR } from '../lib/lora';
 import { fileSize } from '../lib/attachments';
 import { isAreaId, keptMaps, mapName } from '../lib/maps';
 import { fetchOutingMaps, onOutingMapsChange, outingMapsOf, prepareOutingMaps } from '../lib/outing-maps-run';
+import { outingReadiness } from '../lib/outing-ready';
 import { MAX_SMALL_TEXT } from '../lib/small-packet';
 import { outingShare } from '../lib/outing-share';
 import { thinned, trackLength, tracks, type Track } from '../lib/outing-tracks';
@@ -341,29 +342,41 @@ function MapsNearby({ outing, nameOf }: { outing: Outing; nameOf: (m: number) =>
   );
 }
 
-// Before going and on the way: whether the radio set up here is linked and sends (nothing without one), and when this phone last found
-// where it is, each a line beside the map's, so what is missing shows in one place.
-function OutingReady({ now }: { now: number }) {
+// Ready to go? (#142, lib/outing-ready.ts): what the outing needs on this phone, in one list,
+// ticked, missing or only said; ready only when nothing it must have is missing, and never with a
+// map missing. Read again as the screen's clock goes, and as the maps change.
+function ReadyCheck({ outing, now }: { outing: Outing; now: number }) {
+  const colors = useColors();
+  const [, setTick] = useState(0);
+  useEffect(() => onOutingMapsChange(() => setTick((n) => n + 1)), []);
   const radio = lora.state();
-  const here = outings.herePlace();
-  const radioLine =
-    radio.status !== 'up'
-      ? t('Radio: not linked. What you send goes through the internet only, where there is any.')
-      : radio.region === 0
-        ? t('Radio: its region is not set, so it sends nothing. Set it on the LoRa screen.')
-        : t('Radio: linked');
-  const hereLine = here ? t('Where you are: found {n}', { n: plural(minutesSince(here.at, now), '{n} minute ago', '{n} minutes ago') }) : t('Where you are: not found yet.');
+  const members = outings.members(outing.id, now);
+  const heardAt = members.reduce<number | null>((last, m) => {
+    const at = Math.max(m.heard?.came ?? 0, m.nowhere ?? 0);
+    return at > 0 && (last === null || at > last) ? at : last;
+  }, null);
+  const inNow = outing.roster.filter((m) => m.m !== outing.me).length;
+  const { items, ready } = outingReadiness({
+    maps: outing.maps.length > 0 ? outingMapsOf(outing) : null,
+    here: outings.herePlace(),
+    radio: { address: radio.address, status: radio.status, region: radio.region },
+    members: { in: inNow, invited: outing.invited.length },
+    lastHeard: heardAt,
+    timer: !!outing.check,
+    now,
+  });
+  const mark = { ok: '✓', missing: '✗', note: '•' } as const;
   return (
-    <>
-      {radio.address ? (
-        <Text variant="caption" tone={radio.status === 'up' && radio.region !== 0 ? 'muted' : undefined}>
-          {radioLine}
-        </Text>
-      ) : null}
-      <Text variant="caption" tone={here ? 'muted' : undefined}>
-        {hereLine}
+    <Card style={ready ? undefined : { borderColor: colors.warning, borderWidth: 1 }}>
+      <Text variant="bodyStrong" accessibilityRole="header">
+        {ready ? t('Ready to go') : t('Not ready yet')}
       </Text>
-    </>
+      {items.map((item) => (
+        <Text key={item.key} variant="caption" tone={item.state === 'missing' ? undefined : 'muted'} style={item.state === 'missing' ? { color: colors.warning } : undefined}>
+          {`${mark[item.state]} ${item.line}`}
+        </Text>
+      ))}
+    </Card>
   );
 }
 
@@ -438,7 +451,7 @@ function OpenOuting({ outing, now, onClose }: { outing: Outing; now: number; onC
       <Text variant="caption" tone="muted">
         {t('While the outing goes on, this phone keeps where it went, encrypted here and sent nowhere. At the end you keep the route or delete it.')}
       </Text>
-      <OutingReady now={now} />
+      <ReadyCheck outing={outing} now={now} />
       {sos.map((s) => (
         <Card key={`${s.from}`} style={{ borderColor: colors.danger, borderWidth: 2 }}>
           <Text variant="bodyStrong">{t('SOS from {name}', { name: nameOf(s.from) })}</Text>

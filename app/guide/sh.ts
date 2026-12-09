@@ -677,7 +677,7 @@ ili udalji. Na Androidu, najbolje s LoRa radijem za svakog (pogledajte [Preko Lo
    Tamo se vide najviše dva; ostali u jednom redu koji otvara Izlete.
 2. Svako odmah dobije poziv, s ključem izleta, i dodirne **Idem**. Kome nedostaje neka od njegovih karata, kaže mu se
    da je preuzme.
-   Izlet tada na svakom telefonu kaže koliko je njegovih karata tu, da li je radio povezan i ima postavljenu regiju, i kada je telefon posljednji put pronašao gdje ste, da se ono što nedostaje vidi prije polaska.
+   **Spremno za polazak** ili **Još nije spremno** stoji iznad liste na svakom telefonu: karte izleta (nikad spremno dok neka nedostaje, još stiže ili je tu samo djelimično), gdje ste (pronađeno u zadnjih 15 minuta), radio ako je podešen (povezan, regija podešena), ko je unutra i kada se zadnji put neko čuo, **„Dobro sam“ s tajmerom**, i podsjetnik da napunite telefon i radio, čiju bateriju Erevos ne može pročitati.
 3. Napolju držite radio povezan. Gdje ste ide preko LoRa veze kad ste se pomjerili oko 100 metara, najviše svake dvije
    minute, i svakih šest minuta kad ostajete na mjestu, da bi ostali znali da ste tu; preko interneta svake minute, gdje
    ga ima. Izlet pokazuje svakog člana, koliko daleko i u kom pravcu, i na karti.
