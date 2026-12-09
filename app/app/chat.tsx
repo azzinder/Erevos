@@ -999,6 +999,10 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const longest = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Let go of on purpose (slid away), so nothing is said of it.
   const letGo = useRef(false);
+  // A voice message stopped to listen to first (#145 Θ4), for the chat it was recorded in: in
+  // memory only, gone with the chat, and replaced by the next recording.
+  const [heard, setHeard] = useState<{ audio: Uint8Array; ms: number; peer: string } | null>(null);
+  const [heardPlaying, setHeardPlaying] = useState(false);
   // The voice message playing, and how to stop it.
   const [playingId, setPlayingId] = useState<number | null>(null);
   // How far the voice message playing has played, milliseconds.
@@ -4658,6 +4662,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     }
     holding.current = true;
     letGo.current = false;
+    if (heard) dropHeard();
     const talk = talkies.has(selectedContact);
     recordingTalk.current = talk;
     const started = (talk ? talkRecorder : recorder).start().then((ok) => {
@@ -4681,9 +4686,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     });
   }
 
-  // Stops recording and sends it, or, `cancel`led (slid away), lets it go. Under a second is
-  // taken for a slip, and is let go too.
-  async function stopTalking(cancel = false) {
+  // Stops recording and sends it, or, `cancel`led (slid away), lets it go, or, to `keep`, holds it
+  // to listen to first. Under a second is taken for a slip, and is let go too.
+  async function stopTalking(cancel = false, keep = false) {
     holding.current = false;
     letGo.current = cancel;
     if (longest.current) clearTimeout(longest.current);
@@ -4705,7 +4710,44 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         setNote(t('Hold to record, and let go to send.'));
         return;
       }
+      if (keep && !talk && selectedContact) {
+        setHeard({ audio: recorded.audio, ms: recorded.ms, peer: selectedContact });
+        return;
+      }
       await sendVoice(recorded.audio, recorded.ms, talk, selectedContact, false, takeVanish());
+    } catch (error) {
+      setNote(t('Not sent. {reason}', { reason: errorText(error) }));
+    }
+  }
+
+  // The voice message kept to listen to: plays it, or stops it playing.
+  function playHeard() {
+    if (!heard) return;
+    stopPlaying.current?.();
+    voiceNow.current = null;
+    if (heardPlaying) return;
+    const now = playVoice(heard.audio, () => {
+      if (stopPlaying.current === now) stopPlaying.current = null;
+      setHeardPlaying(false);
+    });
+    stopPlaying.current = now;
+    setHeardPlaying(true);
+  }
+
+  // Lets the kept voice message go, unsent.
+  function dropHeard() {
+    if (heardPlaying) stopPlaying.current?.();
+    setHeardPlaying(false);
+    setHeard(null);
+  }
+
+  // Sends the kept voice message to the chat it was recorded in.
+  async function sendHeard() {
+    const kept = heard;
+    if (!kept) return;
+    dropHeard();
+    try {
+      await sendVoice(kept.audio, kept.ms, false, kept.peer, false, takeVanish());
     } catch (error) {
       setNote(t('Not sent. {reason}', { reason: errorText(error) }));
     }
@@ -6696,6 +6738,10 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [placeArchive, setPlaceArchive] = useState(false);
   const [placeTarget, setPlaceTarget] = useState<InboxRow | null>(null);
   const selectedContact = selected?.startsWith(CONTACT_PREFIX) ? selected : null;
+  // A voice message kept to listen to goes with the chat it was recorded in, unsent.
+  useEffect(() => {
+    if (heard && heard.peer !== selectedContact) dropHeard();
+  }, [selectedContact]);
   // A message request's first messages, looked at on this phone for what often comes with a scam
   // (lib/scam-shield.ts): only a word of care, nothing is blocked.
   const requestOf = selectedContact ? contacts.find((c) => c.request && `${CONTACT_PREFIX}${c.identity}` === selectedContact) : undefined;
@@ -9091,7 +9137,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   : null
               }
               sendWays={editing ? [] : sendWays}
-              voice={{ recording: talking, start: startTalking, stop: (cancel) => void stopTalking(cancel) }}
+              voice={{ recording: talking, start: startTalking, stop: (cancel) => void stopTalking(cancel), keep: talkie ? undefined : () => void stopTalking(false, true) }}
+              heard={
+                heard && heard.peer === selectedContact && !editing
+                  ? { ms: heard.ms, playing: heardPlaying, onPlay: playHeard, onSend: () => void sendHeard(), onDelete: dropHeard }
+                  : null
+              }
               talkie={editing ? null : { on: talkie, onOff: () => toggleTalkie(selectedContact) }}
               vanish={
                 editing

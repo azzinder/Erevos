@@ -1667,6 +1667,12 @@ tippst du einmal, um zu beginnen, und noch einmal, um zu senden. Tippe auf eine 
 und noch einmal, um sie anzuhalten. Sprachnachrichten haben dieselben Zeichen wie der Rest und folgen der
 Verschwinden-Einstellung des Chats.
 
+**Sperren, und erst anhören:** Während du das Mikrofon hältst, wische nach oben zum Schloss, dann nimmt es mit
+angehobenem Finger weiter auf. Tippe danach auf den Pfeil zum Senden, auf **Abbrechen** zum Verwerfen oder auf
+**Stoppen**, um es erst anzuhören: Es wartet über der Nachrichtenleiste mit **Anhören** und **Senden**, und ✕ löscht es.
+Es bleibt nur im Speicher, solange dieser Chat offen ist, und eine neue Aufnahme ersetzt es. Das Walkie-Talkie sendet,
+während du sprichst, und hat daher kein Stoppen.
+
 **Meine Stimme ändern:** In den Details des Chats mit einem Kontakt schickt **Meine Stimme ändern** deine
 Sprachnachrichten in diesem Chat **Tiefer** oder **Höher**, so lang, wie du gesprochen hast. Dein Telefon ändert den
 Ton, bevor die Nachricht geht, deine eigene Stimme verlässt es also nie; schlägt die Änderung fehl, wird die Nachricht

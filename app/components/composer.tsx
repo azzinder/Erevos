@@ -62,8 +62,9 @@ import { buttonColors, Chip, fontStyle, Text, Toggle } from './ui';
 // to send (photo, camera, file, sticker, place, poll) as a grid of tiles, then how it goes, as rows.
 // While the panel is open "+" is a cross that closes it, and tapping the field closes it too.
 //
-// The microphone records only while it is held. Sliding left lets go of the recording; a press
-// just after the arrow turned back into the microphone (a double tap on send) does nothing, and a
+// The microphone records only while it is held. Sliding left lets go of the recording; sliding up
+// locks it, so it goes on with the finger lifted, until Send, Cancel or Stop (to listen first, where
+// the chat offers it). A press just after the arrow turned back into the microphone (a double tap on send) does nothing, and a
 // screen reader starts and stops recording with a tap each, as holding is hard with one.
 
 /** How long after the send arrow turns back into the microphone a press on it does nothing, ms. */
@@ -78,6 +79,8 @@ const MIC_MODES: { mode: MicMode; icon: ComponentType<{ color: string; size?: nu
 ];
 /** How far left the finger slides, holding the microphone, to let go of the recording, px. */
 const CANCEL_SLIDE = 96;
+/** How far up the finger slides, holding the microphone, to lock the recording on, px. */
+const LOCK_SLIDE = 72;
 /** The bar's corners where the style rounds them; square styles keep theirs. */
 const BAR_ROUND = 26;
 
@@ -140,6 +143,17 @@ export interface VoiceControl {
   recording: boolean;
   start: () => void;
   stop: (cancel: boolean) => void;
+  /** Stops a locked recording and keeps it to listen to before it goes (`heard`); none, no Stop. */
+  keep?: () => void;
+}
+
+/** A voice message recorded and kept, to listen to first: it goes on Send, or is deleted. */
+export interface Heard {
+  ms: number;
+  playing: boolean;
+  onPlay: () => void;
+  onSend: () => void;
+  onDelete: () => void;
 }
 
 /** The next message disappears, `seconds` after it is read, until turned off. */
@@ -335,6 +349,8 @@ export interface ComposerProps {
   problem?: { line: string; onAgain: () => void; onClose: () => void } | null;
   /** Nothing or only texts go now: `line` says that writing goes on as usual, and what waits. */
   waiting?: { line: string; onClose: () => void } | null;
+  /** A voice message stopped to listen to first. */
+  heard?: Heard | null;
   /** What "+" opens under the bar (ComposerPanel). */
   panel?: ReactNode;
   panelOpen: boolean;
@@ -358,6 +374,7 @@ export function Composer({
   onSticker,
   problem,
   waiting,
+  heard,
   panel,
   panelOpen,
   onPanel,
@@ -392,7 +409,10 @@ export function Composer({
   const [since, setSince] = useState(0);
   const [now, setNow] = useState(0);
   const [slide, setSlide] = useState(0);
-  const held = useRef({ on: false, tapped: false, ignored: false, x: 0 });
+  // Slid up so far (to lock), and locked: it records on with the finger lifted.
+  const [rise, setRise] = useState(0);
+  const [locked, setLocked] = useState(false);
+  const held = useRef({ on: false, tapped: false, ignored: false, x: 0, y: 0, locked: false, stopPress: false });
   // A press on the microphone before then does nothing (just after sending).
   const restUntil = useRef(0);
   const sent = useRef(canSend);
@@ -420,10 +440,11 @@ export function Composer({
   const wasRecording = useRef(false);
   useEffect(() => {
     if (wasRecording.current && !voice.recording && held.current.on) {
-      held.current.on = false;
-      held.current.tapped = false;
+      held.current = { ...held.current, on: false, tapped: false, locked: false, stopPress: false };
       setHolding(false);
       setTapped(false);
+      setLocked(false);
+      setRise(0);
     }
     wasRecording.current = voice.recording;
     if (voice.recording) setSince(Date.now());
@@ -467,10 +488,12 @@ export function Composer({
       held.current.ignored = true;
       return;
     }
-    held.current = { ...held.current, on: true, tapped: tap, ignored: false };
+    held.current = { ...held.current, on: true, tapped: tap, ignored: false, locked: false, stopPress: false };
     setHolding(true);
     setTapped(tap);
+    setLocked(false);
     setSlide(0);
+    setRise(0);
     setSince(Date.now());
     setNow(Date.now());
     buzz();
@@ -484,12 +507,34 @@ export function Composer({
       return;
     }
     if (!held.current.on) return;
-    held.current = { ...held.current, on: false, tapped: false };
+    held.current = { ...held.current, on: false, tapped: false, locked: false, stopPress: false };
     setHolding(false);
     setTapped(false);
+    setLocked(false);
     setSlide(0);
+    setRise(0);
     if (cancel) buzz();
     voice.stop(cancel);
+  }
+
+  // Slid up while held: it records on with the finger lifted, as for a screen reader.
+  function lock() {
+    held.current = { ...held.current, tapped: true, locked: true };
+    setTapped(true);
+    setLocked(true);
+    setSlide(0);
+    setRise(0);
+    buzz();
+  }
+
+  // Stops a locked recording, kept to listen to first.
+  function keep() {
+    if (!held.current.on || !voice.keep) return;
+    held.current = { ...held.current, on: false, tapped: false, locked: false, stopPress: false };
+    setHolding(false);
+    setTapped(false);
+    setLocked(false);
+    voice.keep();
   }
 
   const mic = {
@@ -497,6 +542,9 @@ export function Composer({
     onResponderTerminationRequest: () => false,
     onResponderGrant: (event: GestureResponderEvent) => {
       held.current.x = event.nativeEvent.pageX;
+      held.current.y = event.nativeEvent.pageY;
+      // Locked: a tap on it (Send now) sends what was recorded, once let go.
+      if (held.current.locked) held.current.stopPress = true;
       if (held.current.tapped) return;
       if (!micChooses) {
         begin(false);
@@ -520,6 +568,15 @@ export function Composer({
     onResponderMove: (event: GestureResponderEvent) => {
       if (!held.current.on || held.current.tapped) return;
       const dx = Math.min(0, event.nativeEvent.pageX - held.current.x);
+      const dy = Math.min(0, event.nativeEvent.pageY - held.current.y);
+      // Mostly up locks it; mostly left lets it go.
+      if (dy < dx) {
+        setSlide(0);
+        setRise(dy);
+        if (dy < -LOCK_SLIDE) lock();
+        return;
+      }
+      setRise(0);
       setSlide(dx);
       if (dx < -CANCEL_SLIDE) end(true);
     },
@@ -528,6 +585,11 @@ export function Composer({
         clearTimeout(pressing.current);
         pressing.current = null;
         openMenu('mic');
+        return;
+      }
+      if (held.current.stopPress) {
+        held.current.stopPress = false;
+        end(false);
         return;
       }
       if (held.current.tapped) return;
@@ -541,6 +603,7 @@ export function Composer({
         pressing.current = null;
         return;
       }
+      held.current.stopPress = false;
       if (!held.current.tapped) end(voice.recording);
     },
   };
@@ -552,6 +615,7 @@ export function Composer({
       else if (micWrites) setDictating(true);
       else begin(true);
     } else if (name === 'cancel') end(true);
+    else if (name === 'keep') keep();
     else if (name === 'choose') openMenu('mic');
   }
 
@@ -630,6 +694,21 @@ export function Composer({
         <Text variant="caption" numberOfLines={3} style={[stripText, { paddingVertical: 4 }]}>
           {waiting.line}
         </Text>
+      </Strip>,
+    );
+  }
+  if (heard && !holding) {
+    strips.push(
+      <Strip key="heard" first={strips.length === 0} icon={<MicIcon color={colors.accentText} size={18} />} onClose={heard.onDelete} closeLabel={t('Delete')}>
+        <View style={{ paddingVertical: 4, gap: 2 }}>
+          <Text variant="label" color={colors.accentText} numberOfLines={1} style={{ fontSize: 13 }}>
+            {`${t('Voice message')} · ${clockOf(heard.ms)}`}
+          </Text>
+          <View style={{ flexDirection: 'row', gap: space.md, paddingTop: 2 }}>
+            <StripAction label={heard.playing ? t('Stop') : t('Listen')} onPress={heard.onPlay} />
+            <StripAction label={t('Send')} onPress={heard.onSend} />
+          </View>
+        </View>
       </Strip>,
     );
   }
@@ -775,11 +854,26 @@ export function Composer({
                 {clockOf(elapsed)}
               </Text>
               {tapped ? (
-                <Pressable onPress={() => end(true)} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: space.sm }}>
-                  <Text variant="label" color={colors.accentText}>
-                    {t('Cancel')}
-                  </Text>
-                </Pressable>
+                <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
+                  <Pressable onPress={() => end(true)} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: space.sm }}>
+                    <Text variant="label" color={colors.accentText}>
+                      {t('Cancel')}
+                    </Text>
+                  </Pressable>
+                  {locked && voice.keep ? (
+                    <Pressable
+                      onPress={keep}
+                      accessibilityRole="button"
+                      accessibilityHint={t('Stops recording, to listen to it before it goes.')}
+                      style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: space.sm }}
+                    >
+                      <Text variant="label" color={colors.accentText}>
+                        {t('Stop')}
+                      </Text>
+                    </Pressable>
+                  ) : null}
+                  {locked ? <LockIcon color={colors.textMuted} size={16} /> : null}
+                </View>
               ) : (
                 <Text
                   variant="caption"
@@ -787,7 +881,7 @@ export function Composer({
                   numberOfLines={1}
                   style={{ flex: 1, transform: [{ translateX: slide * 0.6 }], opacity: Math.max(0.25, 1 + slide / CANCEL_SLIDE) }}
                 >
-                  {`‹  ${t('Slide left to cancel')}`}
+                  {rise < 0 ? `↑  ${t('Slide up to lock')}` : `‹  ${t('Slide left to cancel')}`}
                 </Text>
               )}
             </View>
@@ -900,16 +994,42 @@ export function Composer({
           ) : (
             <View>
             <MicGlow color={colors.primary} shown={!holding} />
+            {holding && !tapped ? (
+              <View
+                pointerEvents="none"
+                importantForAccessibility="no-hide-descendants"
+                style={{
+                  position: 'absolute',
+                  bottom: 56,
+                  left: 4,
+                  width: 36,
+                  paddingVertical: 8,
+                  borderRadius: 18,
+                  alignItems: 'center',
+                  gap: 2,
+                  backgroundColor: colors.surface,
+                  opacity: Math.min(1, 0.7 + -rise / LOCK_SLIDE),
+                  transform: [{ translateY: Math.max(-LOCK_SLIDE / 2, rise / 2) }],
+                  boxShadow: lift,
+                }}
+              >
+                <LockIcon color={rise <= -LOCK_SLIDE / 2 ? colors.primary : colors.textMuted} size={16} />
+                <View style={{ transform: [{ rotate: '-90deg' }] }}>
+                  <ChevronIcon color={colors.textMuted} size={12} />
+                </View>
+              </View>
+            ) : null}
             <View
               {...mic}
               accessible
               accessibilityRole="button"
-              accessibilityLabel={holding ? t('Stop and send') : talkieOn ? t('Talk with Talkie') : micWrites ? t('Speak to write') : t('Record a voice message')}
+              accessibilityLabel={locked ? t('Send now') : holding ? t('Stop and send') : talkieOn ? t('Talk with Talkie') : micWrites ? t('Speak to write') : t('Record a voice message')}
               accessibilityHint={holding ? undefined : talkieOn ? t('Hold while you talk; it plays on their phone as it comes.') : micWrites ? t('Hold to speak, and the words go into the field. Tap to choose a voice message instead.') : micChooses ? t('Hold to record, and let go to send. Tap to choose speaking to write instead.') : t('Hold to record, and let go to send.')}
               accessibilityState={{ busy: holding }}
               accessibilityActions={[
                 { name: 'activate', label: holding ? t('Stop and send') : micWrites ? t('Speak to write') : t('Start recording') },
                 ...(holding ? [{ name: 'cancel', label: t('Cancel recording') }] : []),
+                ...(holding && voice.keep ? [{ name: 'keep', label: t('Stop, to listen first') }] : []),
                 ...(micChooses && !holding ? [{ name: 'choose', label: t('What the microphone does') }] : []),
               ]}
               onAccessibilityAction={onMicAction}
@@ -919,7 +1039,7 @@ export function Composer({
                 shape.glow ? { boxShadow: `0px 0px 14px ${withAlpha(colors.primary, 0.55)}` } : null,
               ]}
             >
-              {talkieOn ? <TalkieIcon color={holding ? colors.onPrimary : button.fg} size={22} /> : micWrites ? <DictateIcon color={button.fg} size={22} /> : <MicIcon color={holding ? colors.onPrimary : button.fg} size={22} />}
+              {locked ? <SendIcon color={colors.onPrimary} cut="transparent" size={22} /> : talkieOn ? <TalkieIcon color={holding ? colors.onPrimary : button.fg} size={22} /> : micWrites ? <DictateIcon color={button.fg} size={22} /> : <MicIcon color={holding ? colors.onPrimary : button.fg} size={22} />}
             </View>
             </View>
           )}

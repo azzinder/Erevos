@@ -12,6 +12,8 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Voice messages, locked** (#145, part Θ4): slide up while holding the microphone, and it records on with the finger
+  lifted; **Stop** keeps it over the message bar to **Listen** to first, then **Send** or delete it.
 - **Who reacted** (#145, part Ν): in a group, a tap on a message's reactions lists who reacted, a tab per emoji with
   how many, newest or most used first, and when (kept from now on).
 - **Voice messages** (#145, part Ν): a wave to tap or slide along to go to any point, the speed **1× / 1.5× / 2×** beside

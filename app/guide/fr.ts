@@ -1649,6 +1649,12 @@ Android demande si Erevos peut utiliser le micro : il n’enregistre que tant qu
 une fois pour commencer et une autre pour envoyer. Appuie sur un message vocal pour l’écouter, et de nouveau pour
 l’arrêter. Les messages vocaux ont les mêmes marques que le reste, et suivent le réglage éphémère de la discussion.
 
+**Verrouiller, et écouter d’abord :** pendant que tu tiens le micro, glisse vers le haut jusqu’au cadenas : il continue
+d’enregistrer doigt levé. Ensuite, touche la flèche pour envoyer, **Annuler** pour le jeter, ou **Arrêter** pour
+l’écouter d’abord : il attend au-dessus de la barre de message avec **Écouter** et **Envoyer**, et ✕ le supprime. Il
+n’est gardé qu’en mémoire tant que cette discussion est ouverte, et un nouvel enregistrement prend sa place. Le
+talkie-walkie envoie pendant que tu parles, il n’a donc pas d’Arrêter.
+
 **Changer ma voix :** dans les détails de la discussion avec un contact, **Changer ma voix** envoie tes messages
 vocaux de cette discussion **Plus grave** ou **Plus aiguë**, de la même durée. Ton téléphone change le son avant que
 le message parte, ta propre voix ne le quitte donc jamais ; si le changement échoue, le message n’est pas envoyé. Seul

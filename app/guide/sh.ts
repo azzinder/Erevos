@@ -1502,6 +1502,11 @@ mikrofon: snima samo dok ga držite. S TalkBackom ga dodirnite jednom da počnet
 glasovnu poruku da je pustite, i ponovo da je zaustavite. Glasovne poruke imaju iste oznake kao i ostale i prate
 postavku nestajanja razgovora.
 
+**Zaključaj, i preslušaj prvo:** dok držite mikrofon, povucite gore do lokota, i snimanje se nastavlja s podignutim
+prstom. Zatim dodirnite strelicu da pošaljete, **Otkaži** da je odbacite, ili **Zaustavi** da je prvo preslušate:
+čeka iznad trake za poruku sa **Preslušaj** i **Pošalji**, a ✕ je briše. Čuva se samo u memoriji dok je taj razgovor
+otvoren, a novo snimanje zauzima njeno mjesto. Voki-toki šalje dok govorite, pa nema Zaustavi.
+
 **Promeni moj glas:** u detaljima razgovora sa kontaktom, **Promeni moj glas** šalje vaše glasovne poruke u tom
 razgovoru **Dublje** ili **Više**, iste dužine. Telefon menja zvuk pre nego što poruka ode, pa vaš glas nikad ne
 napušta telefon; ako promena ne uspe, poruka se ne šalje. Samo vaš telefon zna podešavanje. Glas postaje teško

@@ -249,3 +249,15 @@ test('who reacted: a tab per emoji, the most used first; newest first, those wit
   const gone = withMarked(after as never[], '', { t: 'react', tag: 't1', emoji: '' }, 600) as { reactedAt?: Record<string, number> }[];
   assert.equal(gone[0].reactedAt, undefined);
 });
+
+test('a voice message slid up records on locked; Stop keeps it to listen to, sent or dropped, never for the walkie-talkie', () => {
+  const composer = readFileSync(new URL('../components/composer.tsx', import.meta.url), 'utf8');
+  assert.match(composer, /const LOCK_SLIDE = \d+;/);
+  assert.match(composer, /if \(dy < -LOCK_SLIDE\) lock\(\);/);
+  assert.match(composer, /if \(held\.current\.stopPress\) \{\s+held\.current\.stopPress = false;\s+end\(false\);/);
+  assert.match(composer, /locked && voice\.keep \?/);
+  const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
+  assert.match(chat, /keep: talkie \? undefined : \(\) => void stopTalking\(false, true\)/);
+  assert.match(chat, /if \(keep && !talk && selectedContact\) \{/);
+  assert.match(chat, /if \(heard && heard\.peer !== selectedContact\) dropHeard\(\);/);
+});

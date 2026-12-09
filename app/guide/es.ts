@@ -1566,6 +1566,12 @@ Erevos puede usar el micrófono: solo graba mientras lo mantienes pulsado. Con T
 otra para enviar. Toca un mensaje de voz para reproducirlo, y tócalo otra vez para pararlo. Los mensajes de voz tienen
 las mismas marcas que el resto, y siguen el ajuste de mensajes temporales del chat.
 
+**Bloquear y escuchar antes:** mientras mantienes el micrófono, desliza hacia arriba hasta el candado y sigue grabando
+con el dedo levantado. Luego toca la flecha para enviar, **Cancelar** para descartarlo o **Detener** para escucharlo
+antes: espera sobre la barra de mensajes con **Escuchar** y **Enviar**, y ✕ lo borra. Solo se guarda en memoria mientras
+ese chat está abierto, y una grabación nueva ocupa su lugar. El walkie-talkie envía mientras hablas, así que no tiene
+Detener.
+
 **Cambiar mi voz:** en los detalles del chat con un contacto, **Cambiar mi voz** envía tus mensajes de voz en ese chat
 **Más grave** o **Más aguda**, igual de largos. Tu teléfono cambia el sonido antes de que salga el mensaje, así que tu
 propia voz nunca sale de él; si el cambio falla, el mensaje no se envía. Solo tu teléfono conoce el ajuste. Hace tu

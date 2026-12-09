@@ -1451,6 +1451,11 @@ microphone: it records only while you hold it. With TalkBack, tap it once to sta
 message to play it, and tap it again to stop. Voice messages have the same marks as the rest, and follow the chat's
 disappearing setting.
 
+**Lock, and listen first:** while you hold the microphone, slide up to the lock, and it records on with your finger
+lifted. Then tap the arrow to send, **Cancel** to drop it, or **Stop** to listen first: it waits over the message bar
+with **Listen** and **Send**, and ✕ deletes it. It is kept only in memory while that chat is open, and a new recording
+takes its place. The walkie-talkie sends as you talk, so it has no Stop.
+
 **Change my voice:** in a contact's chat details, **Change my voice** sends your voice messages in that chat
 **Deeper** or **Higher**, as long as you spoke. Your phone changes the sound before the message goes, so your own
 voice never leaves it; if the change fails, the message is not sent. Only your phone knows the setting. It makes your

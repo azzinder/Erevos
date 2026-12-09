@@ -1561,6 +1561,12 @@ Erevos pode usar o microfone: ele só grava enquanto você o segura. Com o TalkB
 de novo para enviar. Toque numa mensagem de voz para ouvi-la, e toque de novo para parar. As mensagens de voz têm as
 mesmas marcas que o resto, e seguem a configuração de mensagens temporárias da conversa.
 
+**Travar, e ouvir antes:** enquanto você segura o microfone, deslize para cima até o cadeado, e ele continua gravando
+com o dedo levantado. Depois toque na seta para enviar, em **Cancelar** para descartar, ou em **Parar** para ouvir
+antes: ela espera acima da barra de mensagem com **Ouvir** e **Enviar**, e o ✕ a apaga. Fica só na memória enquanto
+essa conversa está aberta, e uma nova gravação toma o lugar dela. O walkie-talkie envia enquanto você fala, então não
+tem Parar.
+
 **Mudar minha voz:** nos detalhes da conversa com um contato, **Mudar minha voz** envia suas mensagens de voz nessa
 conversa **Mais grave** ou **Mais aguda**, com a mesma duração. Seu telefone muda o som antes de a mensagem sair,
 então sua própria voz nunca sai dele; se a mudança falhar, a mensagem não é enviada. Só o seu telefone conhece o

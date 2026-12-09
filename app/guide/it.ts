@@ -1565,6 +1565,11 @@ chiede se Erevos può usare il microfono: registra solo mentre lo tieni premuto.
 iniziare e di nuovo per inviare. Tocca un messaggio vocale per riprodurlo, e toccalo di nuovo per fermarlo. I messaggi
 vocali hanno gli stessi segni degli altri, e seguono l’impostazione dei messaggi effimeri della chat.
 
+**Blocca, e ascolta prima:** mentre tieni premuto il microfono, scorri in alto fino al lucchetto e continua a registrare
+con il dito sollevato. Poi tocca la freccia per inviare, **Annulla** per scartarlo, o **Ferma** per ascoltarlo prima:
+aspetta sopra la barra dei messaggi con **Ascolta** e **Invia**, e ✕ lo elimina. Resta solo in memoria finché quella
+chat è aperta, e una nuova registrazione prende il suo posto. Il walkie-talkie invia mentre parli, quindi non ha Ferma.
+
 **Cambia la mia voce:** nei dettagli della chat con un contatto, **Cambia la mia voce** invia i tuoi messaggi vocali
 in quella chat **Più grave** o **Più acuta**, della stessa durata. Il telefono cambia il suono prima che il messaggio
 parta, quindi la tua voce non lo lascia mai; se il cambio non riesce, il messaggio non viene inviato. Solo il tuo
