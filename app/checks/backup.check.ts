@@ -3480,7 +3480,7 @@ t('the backup screen says of a backup made by hand its size in all, when it bega
   assert.match(screen, /\{form === "make" \? addForm : null\}/);
   assert.match(screen, /if \(!cloud\) setForm\("make"\);\n\s+else if \(CAN_AUTO_BACKUP && auto\) void serverNow\(\);\n\s+else setAsking\(\{ kind: "cloud" \}\);/);
   // The server's card wherever backups can go to one, with automatic backups on or not.
-  assert.match(screen, /\{CAN_CLOUD_BACKUP \? \(\n\s+<>\n\s+<SectionTitle title=\{t\("To a server too"\)\} \/>/);
+  assert.match(screen, /\{CAN_CLOUD_BACKUP && showDetails \? \(\n\s+<>\n\s+<SectionTitle title=\{t\("To a server too"\)\} \/>/);
   assert.doesNotMatch(screen, /CAN_CLOUD_BACKUP && \(auto \|\| !CAN_AUTO_BACKUP\)/);
   // The size in all, the files beside it with it; begun and done; what is not in it; then checked.
   assert.match(screen, /total: spaceText\(size \+ partsSize\)/);

@@ -655,7 +655,7 @@ test('without a client ID for the app nothing of Google Drive is offered', async
   assert.equal(steps.split("id: 'drive'").length, 2);
   const backups = read('app/backup.tsx');
   assert.ok(backups.includes('!(startAt === "drive" && CAN_DRIVE)'));
-  assert.ok(backups.includes('{CAN_DRIVE && CAN_AUTO_BACKUP ? ('));
+  assert.ok(backups.includes('{CAN_DRIVE && CAN_AUTO_BACKUP && showDetails ? ('));
   assert.ok(backups.includes('{CAN_CLOUD_RESTORE && CAN_DRIVE ? ('));
   assert.ok(backups.includes('if (CAN_DRIVE) void loadDriveBackup().then(setDrive);'));
   assert.ok(read('app/oauth2redirect.tsx').includes('if (!CAN_DRIVE) return null;'));
