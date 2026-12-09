@@ -94,6 +94,7 @@ import { PhoneSims } from '../lib/phone-sims';
 import { watchPlaceNetworks } from '../lib/place-networks';
 import { forgetTextInvite } from '../lib/text-invite';
 import { forgetWays } from '../lib/ways-read';
+import { forgetOpenedCollections } from '../lock/collection-data';
 import { forgetWelcome } from '../lib/welcome';
 import { dropKey, forgetDropKey, publishDropKey } from '../lock/camera-drop';
 import { hardenLock, loadLockConfig, lockWithPassword, type LockConfig, type Unlocked } from '../lock/config';
@@ -272,9 +273,7 @@ export default function RootLayout() {
       // The Collection copied to its server, when it has one (lib/collection-webdav.ts), and what
       // the camera took sent to its Immich server, when it has one (lib/collection-immich.ts), and
       // copied into the gallery, should some copies still wait (lib/camera-copies.ts).
-      collectionServerOpened();
-      immichOpened();
-      galleryOpened();
+      collectionJobsAfterOpen();
       // A place on LPHL's open server the first start still wants is taken now (lib/open-place.ts).
       void retryFirstServer().catch(() => undefined);
       // What the camera took for this space while Erevos was locked comes in, and it takes for
@@ -475,9 +474,7 @@ export default function RootLayout() {
         forgetKnownNamesAfter(-1);
         void refreshKnownNames();
         setPhase({ kind: 'open', space, passwordLock: true, only });
-        collectionServerOpened();
-        immichOpened();
-        galleryOpened();
+        collectionJobsAfterOpen();
         // What the camera took in front of the password screen comes in.
         cameraFollows(true);
         return;
@@ -1307,6 +1304,22 @@ function closeSpace(): void {
   stopReleases();
   forgetRelayLine();
   forgetWays();
+  forgetOpenedCollections();
+  collectionJobs.forEach(clearTimeout);
+  collectionJobs = [];
+}
+
+// The Collection's jobs after unlocking (#146): the gallery's waiting copies, its copy to its server,
+// and what goes to Immich, one after another and a while after the space opened, so reading a large
+// Collection does not hold the screen up as it comes back. Each looks at what is open when its time
+// comes: with the space locked again, it does nothing.
+const COLLECTION_JOBS_AFTER_MS = [20_000, 25_000, 32_000];
+let collectionJobs: ReturnType<typeof setTimeout>[] = [];
+
+function collectionJobsAfterOpen(): void {
+  collectionJobs.forEach(clearTimeout);
+  const jobs = [galleryOpened, collectionServerOpened, immichOpened];
+  collectionJobs = jobs.map((job, i) => setTimeout(job, COLLECTION_JOBS_AFTER_MS[i]));
 }
 
 function openKey(): Uint8Array | null {

@@ -19,8 +19,9 @@ import { scheduleImmichSend } from './collection-immich';
 // `waiting`), so none is lost when Erevos is closed, or stopped, while one is written or sent:
 // what still waits goes again once the space or hidden place opens. A copy for the gallery that
 // could not be written stays in the list, tried again then (galleryTrouble says why); one deleted
-// from the Collection before goes no more. Should Erevos stop right after a copy was written, before
-// the list says so, that one is written again: the gallery may then show it twice.
+// from the Collection before goes no more. Should Erevos stop after copies were written, before
+// the list says so (it says so every MARK_EVERY), those are written again: the gallery may then
+// show them twice.
 
 /**
  * Sends copies of `items`, just taken into the place's Collection, where its settings say: to the
@@ -63,24 +64,39 @@ export function galleryCopies(place: CollectionPlace): Promise<boolean> {
 // passed over, and stays for the next run.
 async function writeWaiting(place: CollectionPlace): Promise<boolean> {
   const failed = new Set<string>();
+  // The Collection is read once a round, not once a copy (#146): those written are taken off the
+  // list a few at a time, and a round ends when the list holds only those that failed.
   for (;;) {
     if (!CAN_SAVE_TO_GALLERY || !placeIsOpen(place)) return failed.size === 0;
     const c = await loadCollection(place);
     if (!c.cameraGallery) return true;
-    const id = (c.galleryWaiting ?? []).find((w) => !failed.has(w));
-    if (id === undefined) return failed.size === 0;
-    const item = c.items.find((i) => i.id === id);
-    if (item) {
-      try {
-        await copyToGallery(item);
-      } catch {
-        failed.add(id);
-        continue;
+    const ids = (c.galleryWaiting ?? []).filter((w) => !failed.has(w));
+    if (ids.length === 0) return failed.size === 0;
+    const items = new Map(c.items.map((i) => [i.id, i]));
+    let done: string[] = [];
+    for (const id of ids) {
+      if (!placeIsOpen(place)) break;
+      const item = items.get(id);
+      if (item) {
+        try {
+          await copyToGallery(item);
+        } catch {
+          failed.add(id);
+          continue;
+        }
+      }
+      done.push(id);
+      if (done.length >= MARK_EVERY) {
+        await galleryWaiting(place, done, true);
+        done = [];
       }
     }
-    await galleryWaiting(place, [id], true);
+    if (done.length > 0) await galleryWaiting(place, done, true);
   }
 }
+
+// How many copies written are taken off the list at once.
+const MARK_EVERY = 10;
 
 /** The space opened: the gallery's copies still waiting in what is open are written soon. */
 export function galleryOpened(): void {

@@ -47,6 +47,8 @@ export interface SealedFile<T> {
   save(holder: Holder, space: number, key: Uint8Array, data: T): Promise<void>;
   /** Whether a space's value, or its hidden chats', is sealed with `key`: not for a slot no one wrote, nor with no file. */
   opens(holder: Holder, space: number, key: Uint8Array): Promise<boolean>;
+  /** With `keep`: forgets every value kept open in memory, as a space locks (one slot's, or all). */
+  forget(holder?: Holder, space?: number): void;
 }
 
 type Values = Record<Holder, string[]>;
@@ -113,13 +115,20 @@ export function sealedSize(data: unknown): number {
   return utf8Encode(JSON.stringify(data)).length;
 }
 
-export function sealedFile<T>({ name, empty, checked, block, fixed = false }: {
+export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep = false }: {
   name: string;
   empty: T;
   /** What was stored, with anything of the wrong shape left out. */
   checked: (value: unknown) => T;
   block: number;
   fixed?: boolean;
+  /**
+   * Keeps each slot's value as last read, while its sealed value in the file stays the same and the
+   * same key asks: a large value read often (the Collection's index, #146) is then decrypted and
+   * read only once, not again by each job that looks at it. The value is shared: whoever loads it
+   * must not change it in place. Forgotten as it is written, and by `forget` as the space locks.
+   */
+  keep?: boolean;
 }): SealedFile<T> {
   function sealText(key: Uint8Array, json: string): string {
     const bytes = utf8Encode(json).length;
@@ -227,14 +236,29 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false }: {
   // its hidden chats can both be open and write the same file.
   let writes: Promise<void> = Promise.resolve();
 
+  // With `keep`, each slot's value as last read: by the sealed text it was read from, and the key.
+  const kept = new Map<string, { sealed: string; key: Uint8Array; value: T }>();
+  const sameBytes = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((v, i) => v === b[i]);
+
   return {
     async load(holder, space, key) {
       await writes.catch(() => undefined);
       const sealed = (await loadValues(space + 1))[holder][space];
+      const slot = slotName(holder, space);
+      const was = keep ? kept.get(slot) : undefined;
+      if (was && was.sealed === sealed && sameBytes(was.key, key)) return was.value;
       const opened = await open(holder, space, key, sealed);
-      return checked(opened ? opened.value : empty);
+      const value = checked(opened ? opened.value : empty);
+      // Kept only when this key opens it: what another key would see is the empty value.
+      if (keep && opened) kept.set(slot, { sealed, key: key.slice(), value });
+      return value;
+    },
+    forget(holder, space) {
+      if (holder === undefined) kept.clear();
+      else kept.delete(slotName(holder, space ?? 0));
     },
     save(holder, space, key, data) {
+      if (keep) kept.delete(slotName(holder, space));
       const run = writes
         .catch(() => undefined)
         .then(async () => {
@@ -248,6 +272,7 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false }: {
           }
           const { sealed, gone } = await seal(holder, space, key, data, before);
           values[holder][space] = sealed;
+          if (keep) kept.delete(slotName(holder, space));
           await writeFile(name, JSON.stringify(values));
           await letGoOfPages(gone);
         });

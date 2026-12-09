@@ -357,7 +357,16 @@ function channelOf(id: string, name: string, url: string, mime: unknown, group: 
   };
 }
 
-const store = sealedFile({ name: FILE, empty: EMPTY, checked, block: BLOCK });
+// Kept open in memory while its sealed text stays the same (#146): with thousands of files, reading
+// the index anew for each job after unlocking (copies to the server, to Immich, to the gallery) held
+// the screen up for seconds. Forgotten as the space locks (forgetOpenedCollections) and as a hidden
+// place closes; what is loaded is shared, so nothing here changes a Collection in place.
+const store = sealedFile({ name: FILE, empty: EMPTY, checked, block: BLOCK, keep: true });
+
+/** Forgets the Collections kept open in memory: as the space locks. */
+export function forgetOpenedCollections(): void {
+  store.forget();
+}
 
 // Changes to a place's Collection run one after another, each on what the one before left.
 const changes = new Map<string, Promise<unknown>>();
@@ -1128,6 +1137,7 @@ export function hiddenPlaceOpen(place: CollectionPlace, open: boolean): void {
   if (place.holder !== 'space' && open !== openHidden.has(name)) debugLogHidden(open);
   if (open && place.holder !== 'space') openHidden.set(name, place);
   else openHidden.delete(name);
+  if (!open) store.forget(place.holder, place.space);
   if (place.holder !== 'space') tell(place, open ? 'opened' : 'closed');
 }
 

@@ -126,3 +126,29 @@ t('while pages are held, as a backup reads, the ones let go of stay until it let
   await make().save('space', 0, key, many(300, 'z'));
   assert.ok(second.every((name) => !blobs.has(name)));
 });
+
+t('kept open (#146): read once while its sealed text and key stay the same; written, changed outside, another key, or forgotten, read anew', async () => {
+  const store = sealedFile({ name: NAME, empty: EMPTY, checked, block: BLOCK, keep: true });
+  const key = randomBytes(32);
+  await store.save('space', 0, key, many(40));
+  const first = await store.load('space', 0, key);
+  assert.equal(await store.load('space', 0, key), first);
+  // Another key sees the empty value, and what it saw is not kept for the first.
+  assert.deepEqual(await store.load('space', 0, randomBytes(32)), EMPTY);
+  assert.equal(await store.load('space', 0, key), first);
+  // Written: the new value.
+  await store.save('space', 0, key, many(3, 'y'));
+  const second = await store.load('space', 0, key);
+  assert.notEqual(second, first);
+  assert.equal(second.items[0], many(3, 'y').items[0]);
+  // The file written by something else (a restore): read anew.
+  const other = sealedFile({ name: NAME, empty: EMPTY, checked, block: BLOCK });
+  await other.save('space', 0, key, many(2, 'z'));
+  assert.equal((await store.load('space', 0, key)).items[0], many(2, 'z').items[0]);
+  // Forgotten as the space locks: read anew, equal but not the same.
+  const third = await store.load('space', 0, key);
+  store.forget();
+  const fourth = await store.load('space', 0, key);
+  assert.notEqual(fourth, third);
+  assert.deepEqual(fourth, third);
+});

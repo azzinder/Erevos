@@ -126,6 +126,10 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **Lighter unlocking with a large Collection** (#146): the Collection's index is read once and kept in
+  memory while the space is open (forgotten as it locks), not again by each job; the copies to the gallery, the server
+  and Immich start one after another, 20 to 40 seconds after unlocking; the gallery's waiting copies are read once a
+  round, not once each.
 - **Log for testing notes stalls** (#146): while Erevos is in front with the log on, a look every quarter second that comes
   half a second late or more is noted as `app slow`, with how long it held, how long after Erevos came to the front, and
   the area that noted last and how long before, so a slow start can be traced. The looks run only while the log is on.

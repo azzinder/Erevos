@@ -300,9 +300,14 @@ test('what Erevos\'s camera takes is copied out, and to Immich the photos and vi
   assert.match(copies, /if \(!c\.cameraGallery \|\| !CAN_SAVE_TO_GALLERY\) return true;\s*await galleryWaiting\(place, items\.map\(\(i\) => i\.id\)\);\s*await galleryCopies\(place\);/);
   // Each copy for the gallery leaves its list once written; one that was not stays, tried again
   // as the space or a hidden place opens.
-  assert.match(copies, /try \{\s*await copyToGallery\(item\);\s*\} catch \{\s*failed\.add\(id\);\s*continue;\s*\}\s*\}\s*await galleryWaiting\(place, \[id\], true\);/);
+  assert.match(copies, /try \{\s*await copyToGallery\(item\);\s*\} catch \{\s*failed\.add\(id\);\s*continue;\s*\}\s*\}\s*done\.push\(id\);/);
+  // Read once a round, not once a copy (#146); those written leave the list a few at a time, and the rest at the end.
+  assert.match(copies, /if \(done\.length > 0\) await galleryWaiting\(place, done, true\);/);
   assert.match(copies, /watchCollections\(\(place, event\) => \{\s*if \(event === 'opened'\) void galleryCopies\(place\)/);
-  assert.equal(read('app/_layout.tsx').match(/immichOpened\(\);\s*galleryOpened\(\);/g)?.length, 2);
+  // After each unlock, one after another, a while later (#146).
+  const layout = read('app/_layout.tsx');
+  assert.equal(layout.match(/collectionJobsAfterOpen\(\);/g)?.length, 2);
+  assert.match(layout, /const jobs = \[galleryOpened, collectionServerOpened, immichOpened\];/);
   assert.match(copies, /onDropsTaken\(\(place, _came, items\) => \{\s*void cameraCopies\(place, items\)/);
   // Who copies out: the camera, and what it took with Erevos locked (above); and, to Immich only,
   // the photos and videos brought in from the gallery or the phone's files (#116), with their own switch.

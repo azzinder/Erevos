@@ -233,7 +233,7 @@ test('the first home offers near and far, and the first card opens New chat on N
 test("LPHL's open server is wanted for a new start unless another or the invite brings a server, tried again once the steps are done, and offered on the first home", () => {
   assert.ok(layout.includes("const lphl = modules.includes('erevos') && !restore && !linkPhone && !bringsServer(invite) && chosen?.server !== 'other';"));
   // At each opening of a space, after the steps (lib/open-place.ts waits for them itself).
-  const opened = between(layout, 'collectionServerOpened();', 'cameraFollows(passwordLock);');
+  const opened = between(layout, 'collectionJobsAfterOpen();', 'cameraFollows(passwordLock);');
   assert.ok(opened.includes('void retryFirstServer().catch(() => undefined);'));
   // Start without a backup, after choosing to move from another phone, is a new start too; Back
   // from its first step goes back to the backup, with no place wanted any more.
