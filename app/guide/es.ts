@@ -802,7 +802,8 @@ de teléfono ni tu email para contactarte: quien tenga tu enlace de contacto pue
    solo a los teléfonos a su lado que tienen esta página abierta, y un nombre no prueba nada, las imágenes sí. Un
    contacto añadido con las imágenes está **Verificado** desde el principio, y **Estáis conectados** lo dice; añadido
    de otro modo dice **Añadido**, y los detalles del chat dicen **Añadido · aún sin verificar** en **Número de
-   seguridad** hasta que lo compruebes en persona. Si al cabo de un rato no aparece ningún teléfono, **No se encontró
+   seguridad** hasta que lo compruebes en persona.
+   El chat con alguien añadido así pregunta una vez, sobre los mensajes, **¿Es seguro que es …?**: **Comprobar ahora** abre el número de seguridad y el código para fotografiar, **Ahora no** quita la pregunta para siempre. Si al cabo de un rato no aparece ningún teléfono, **No se encontró
    el otro teléfono** dice qué falla probablemente, con **Volver a buscar** y **Conectar con un código QR**.
 5. **Está lejos**, para alguien que no está contigo: la página crea una invitación, un enlace para una persona, dentro de
    un mensaje listo para enviar. Toca **Enviar invitación** y elige la app con la que va (en un navegador y en un ordenador,

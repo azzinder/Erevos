@@ -42,6 +42,8 @@ export const contactTrust: Record<string, string> = {
   "Say no": "Όχι",
   "Verified": "Επαληθεύτηκε",
   "Added · not verified yet": "Προστέθηκε · δεν επαληθεύτηκε ακόμη",
-  "You both saw the same pictures, so it is surely them. What you write to each other is end-to-end encrypted.": "Είδατε και οι δύο τις ίδιες εικόνες, άρα είναι σίγουρα αυτός. Ό,τι γράφετε μεταξύ σας είναι κρυπτογραφημένο από άκρη σε άκρη.",
   "What you write to each other is end-to-end encrypted. To be sure it is them, verify when you meet: in the chat, tap their name, then Safety number.": "Ό,τι γράφετε μεταξύ σας είναι κρυπτογραφημένο από άκρη σε άκρη. Για να είσαι σίγουρος ότι είναι αυτός, επαλήθευσε όταν βρεθείτε: στη συνομιλία πάτα το όνομά του και μετά Αριθμός ασφαλείας.",
+  "Verified in person, so it is surely them. What you write to each other is end-to-end encrypted.": "Επαληθεύτηκε από κοντά, άρα είναι σίγουρα αυτός. Ό,τι γράφετε μεταξύ σας είναι κρυπτογραφημένο από άκρη σε άκρη.",
+  "Contact added and verified: you both saw the same pictures. Messages to it are end-to-end encrypted.": "Η επαφή προστέθηκε και επαληθεύτηκε: είδατε και οι δύο τις ίδιες εικόνες. Τα μηνύματα προς αυτήν είναι κρυπτογραφημένα από άκρη σε άκρη.",
+  "The other phone gives this name. The pictures are the proof.": "Το όνομα το δίνει το άλλο κινητό. Απόδειξη είναι οι εικόνες.",
 };

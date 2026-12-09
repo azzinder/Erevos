@@ -19,7 +19,12 @@ and 0.1.15 never came out.
   The way to connect, the encryption and the routes are chosen by themselves.
 - **Added and Verified are two things**: a contact added beside you, by the same pictures on both phones, is
   **Verified** from the start; one added by an invite or a link is **Added**, and the chat's details say **Added · not
-  verified yet** until you check them in person.
+  verified yet** until you check them in person. The note after adding by the pictures says so, and no longer asks to compare the safety
+  number; under a name a phone beside you gives, a line says the name comes from that phone and the pictures are the
+  proof.
+- **The chat asks once, Is this surely …?**: over the messages of someone added by an invite or a link, with
+  **Check now**, which opens the safety number and the code to photograph, and **Not now**, which puts the question
+  away for good. Contacts from before are not asked.
 - **An invite says what it is**: **An invite to Erevos**, who wants to start an encrypted conversation with you, that
   the name shown is not yet proof of who they are, and **Accept and start the conversation**.
 - **One card when the phone beside you is not found**: what is likely wrong, **Look again** and **Connect with a QR
@@ -36,6 +41,9 @@ and 0.1.15 never came out.
   with the owner's yes, and an Erevos from before leaves the frame alone and shows no name.
 - A contact added by the pictures is marked checked in person at once (`E2E.markVerified`): the pictures say no phone
   sat between the two as the contact link came.
+- A contact kept from now on carries `toCheck` until its key is checked or the question is put off (`E2E.asksCheck`,
+  `putOffCheck`, lock/e2e-data.ts): only this phone knows it, a message request is not asked about, and nothing of it
+  is said to the other side.
 
 ## 3.2.0-rc.12 (2026-12-08)
 

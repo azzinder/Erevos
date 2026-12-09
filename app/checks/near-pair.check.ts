@@ -568,6 +568,9 @@ test('what a pairing hands over is taken as a contact link only, never as an inv
   const near = chat.slice(nearAt, chat.indexOf('\n  }\n', nearAt));
   assert.ok(near.includes('const code = parseContact(link.trim());') && near.includes('if (!code) {'));
   assert.ok(near.indexOf('void acceptContact(code,') < near.indexOf('e2e.markVerified(identity)'));
+  // Its note says the contact is verified, not to compare the safety number (FABLE! σ1).
+  assert.ok(near.includes("true, undefined, '', true)"));
+  assert.match(chat, /added && seen\n\s+\? t\('Contact added and verified: you both saw the same pictures\./);
   assert.ok(!near.includes('parseInvite') && !near.includes('parseWelcome') && !near.includes('addContact('));
   // And that way reads a contact link, and takes nothing else.
   const way = chat.slice(contactAt, pairedAt);

@@ -803,7 +803,8 @@ solo tu la leggi.
    telefoni accanto che hanno questa pagina aperta, e un nome non prova nulla, le immagini sì. Un contatto aggiunto
    con le immagini è **Verificato** fin dall’inizio, e **Siete collegati** lo dice; aggiunto in altro modo dice
    **Aggiunto**, e i dettagli della chat dicono **Aggiunto · non ancora verificato** sotto **Codice di sicurezza**
-   finché non lo controlli di persona. Se dopo un po’ non compare nessun telefono, **L’altro telefono non è stato
+   finché non lo controlli di persona.
+   La chat con qualcuno aggiunto così chiede una volta, sopra i messaggi, **È davvero …?**: **Controlla ora** apre il codice di sicurezza e il codice da fotografare, **Non ora** toglie la domanda per sempre. Se dopo un po’ non compare nessun telefono, **L’altro telefono non è stato
    trovato** dice che cosa probabilmente non va, con **Cerca di nuovo** e **Collega con un codice QR**.
 5. **È lontano**, per qualcuno che non è con te: la pagina crea un invito, un link per una persona, dentro un messaggio
    pronto da inviare. Tocca **Invia l’invito** e scegli l’app con cui parte (in un browser e su un computer, **Copia

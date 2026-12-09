@@ -749,7 +749,8 @@ email to reach you: whoever has your contact link can write to your queue, and o
    phones beside you **Who is beside you?** lists them first: a phone tells its name, encrypted, only to the phones
    beside it that have this page open, and a name proves nothing, the pictures do. A contact added by the pictures is
    **Verified** from the start, and **You are connected** says so; added another way it says **Added**, and the chat's
-   details say **Added · not verified yet** under **Safety number** until you check them in person. If no phone shows
+   details say **Added · not verified yet** under **Safety number** until you check them in person.
+   The chat with someone added that way asks once, over its messages, **Is this surely …?**: **Check now** opens the safety number and the code to photograph, **Not now** puts the question away for good. If no phone shows
    after a while, **The other phone was not found** says what is likely wrong, with **Look again** and **Connect with
    a QR code**.
 5. **They are far away**, for someone who is not with you: the page makes an invite, one link for one person, inside a message

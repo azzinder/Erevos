@@ -72,4 +72,8 @@ export const newChatText: Record<string, string> = {
   "The other phone was not found": "Das andere Telefon wurde nicht gefunden",
   "Most likely the other phone does not have this same page open, or Bluetooth is off on one of the two.": "Wahrscheinlich ist auf dem anderen Telefon nicht dieselbe Seite offen, oder Bluetooth ist auf einem der beiden aus.",
   "Connect with a QR code": "Mit QR-Code verbinden",
+  'Is this surely {name}?':
+    'Ist das sicher {name}?',
+  'Your messages are encrypted, but a name alone is no proof of who they are. When you meet, take a photo of the code on their phone. On a call, compare the safety number.':
+    'Eure Nachrichten sind verschlüsselt, aber ein Name allein beweist nicht, wer es ist. Wenn ihr euch trefft, fotografiere den Code auf dem anderen Handy. In einem Anruf vergleicht die Sicherheitsnummer.',
 };

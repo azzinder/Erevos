@@ -149,6 +149,11 @@ export function FoundCard({ found, place, ready, onYes, onNo, onCancel }: {
       <Text variant="heading" style={styles.center}>
         {found.name || t('A phone was found')}
       </Text>
+      {found.name ? (
+        <Text variant="caption" tone="muted" style={styles.center}>
+          {t('The other phone gives this name. The pictures are the proof.')}
+        </Text>
+      ) : null}
       {place ? (
         <Text variant="caption" tone="muted" style={styles.center}>
           {t('Phone {n} of {count}', place)}

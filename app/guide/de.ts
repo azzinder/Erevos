@@ -849,7 +849,8 @@ schreiben, und nur du liest sie.
    verschlüsselt, nur den Telefonen neben ihm, auf denen diese Seite offen ist, und ein Name beweist nichts, die
    Bilder schon. Ein über die Bilder hinzugefügter Kontakt ist von Anfang an **Verifiziert**, und **Ihr seid
    verbunden** sagt es; anders hinzugefügt steht dort **Hinzugefügt**, und die Details des Chats sagen **Hinzugefügt ·
-   noch nicht verifiziert** unter **Sicherheitsnummer**, bis du die Person persönlich prüfst. Zeigt sich nach einer
+   noch nicht verifiziert** unter **Sicherheitsnummer**, bis du die Person persönlich prüfst.
+   Der Chat mit jemandem, der so hinzugefügt wurde, fragt einmal, über den Nachrichten, **Ist das sicher …?**: **Jetzt prüfen** öffnet die Sicherheitsnummer und den Code zum Fotografieren, **Nicht jetzt** blendet die Frage für immer aus. Zeigt sich nach einer
    Weile kein Telefon, sagt **Das andere Telefon wurde nicht gefunden**, woran es wahrscheinlich liegt, mit **Erneut
    suchen** und **Mit QR-Code verbinden**.
 5. **Die Person ist weit weg**, für jemanden, der nicht bei dir ist: Die Seite macht eine Einladung, einen Link für eine Person, in

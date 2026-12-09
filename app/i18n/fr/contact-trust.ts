@@ -42,6 +42,8 @@ export const contactTrust: Record<string, string> = {
   "Say no": "Dire non",
   "Verified": "Vérifié",
   "Added · not verified yet": "Ajouté · pas encore vérifié",
-  "You both saw the same pictures, so it is surely them. What you write to each other is end-to-end encrypted.": "Vous avez vu tous les deux les mêmes images, c’est donc bien cette personne. Ce que vous vous écrivez est chiffré de bout en bout.",
   "What you write to each other is end-to-end encrypted. To be sure it is them, verify when you meet: in the chat, tap their name, then Safety number.": "Ce que vous vous écrivez est chiffré de bout en bout. Pour être sûr de qui c’est, vérifiez quand vous vous voyez : dans la discussion, touche son nom, puis Numéro de sécurité.",
+  "Verified in person, so it is surely them. What you write to each other is end-to-end encrypted.": "Vérifié en personne, c’est donc bien cette personne. Ce que vous vous écrivez est chiffré de bout en bout.",
+  "Contact added and verified: you both saw the same pictures. Messages to it are end-to-end encrypted.": "Contact ajouté et vérifié : vous avez vu tous les deux les mêmes images. Les messages qui lui sont envoyés sont chiffrés de bout en bout.",
+  "The other phone gives this name. The pictures are the proof.": "C’est l’autre téléphone qui donne ce nom. La preuve, ce sont les images.",
 };

@@ -72,4 +72,8 @@ export const newChatText: Record<string, string> = {
   "The other phone was not found": "Δεν βρέθηκε το άλλο κινητό",
   "Most likely the other phone does not have this same page open, or Bluetooth is off on one of the two.": "Πιθανότατα το άλλο κινητό δεν έχει ανοιχτή την ίδια σελίδα, ή το Bluetooth είναι κλειστό σε ένα από τα δύο.",
   "Connect with a QR code": "Σύνδεση με QR",
+  'Is this surely {name}?':
+    'Είναι σίγουρα {name};',
+  'Your messages are encrypted, but a name alone is no proof of who they are. When you meet, take a photo of the code on their phone. On a call, compare the safety number.':
+    'Τα μηνύματά σας είναι κρυπτογραφημένα, αλλά το όνομα μόνο του δεν αποδεικνύει ποιος είναι. Όταν βρεθείτε, βγάλε φωτογραφία τον κωδικό στο κινητό του. Σε κλήση, συγκρίνετε τον αριθμό ασφαλείας.',
 };

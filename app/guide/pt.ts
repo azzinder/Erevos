@@ -801,7 +801,8 @@ a lê.
    aos celulares ao lado que estão com esta página aberta, e um nome não prova nada, as imagens sim. Um contato
    adicionado pelas imagens está **Verificado** desde o início, e **Vocês estão conectados** diz isso; adicionado de
    outro jeito diz **Adicionado**, e os detalhes da conversa dizem **Adicionado · ainda não verificado** em **Número
-   de segurança** até você conferi-lo pessoalmente. Se depois de um tempo nenhum celular aparecer, **O outro telefone
+   de segurança** até você conferi-lo pessoalmente.
+   A conversa com alguém adicionado assim pergunta uma vez, acima das mensagens, **É mesmo …?**: **Verificar agora** abre o número de segurança e o código para fotografar, **Agora não** tira a pergunta de vez. Se depois de um tempo nenhum celular aparecer, **O outro telefone
    não foi encontrado** diz o que provavelmente está errado, com **Procurar de novo** e **Conectar com um código QR**.
 5. **Está longe**, para alguém que não está com você: a página cria um convite, um link para uma pessoa, dentro de uma
    mensagem pronta para enviar. Toque em **Enviar convite** e escolha o app pelo qual ela vai (num navegador e num

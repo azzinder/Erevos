@@ -9,7 +9,7 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 
@@ -117,4 +117,48 @@ test('two chats check each other by their codes, each marks only what it saw, an
   await reopened.unverify(bobId);
   assert.equal(reopened.verifiedAt(bobId), 0);
   await assert.rejects(reopened.checkVerify('00'.repeat(32), 'EREVOSV1:x'));
+});
+
+test('the chat asks once about someone new: until they are checked, or the question is put off (#134)', { skip: !ready }, async () => {
+  files.clear();
+  const aliceKey = randomBytes(32);
+  const alice = await E2E.open('space', 0, aliceKey);
+  const bob = await E2E.open('hidden', 0, randomBytes(32));
+  const carol = await E2E.open('space', 1, randomBytes(32));
+  const aliceFrom = sender();
+  const link = (of: E2E) => parseContact(contactLink({ senderHex: sender(), relayUrl: 'ws://relay:7879', key: toBase64Url(of.bundle) }))!;
+  const bobId = (await alice.addContact(link(bob), aliceFrom)).identity;
+  const hello = (await bob.receive(alice.pending()[0].first)) as Extract<Received, { kind: 'message' }>;
+  const aliceId = hello.identity;
+
+  // Added by a link: asked. The one who was added asks too, but not while it is a request.
+  assert.equal(alice.asksCheck(bobId), true);
+  assert.equal(bob.asksCheck(aliceId), !bob.contacts().find((c) => c.identity === aliceId)!.request);
+  assert.equal(alice.asksCheck('00'.repeat(32)), false);
+
+  // A message from them changes nothing, and it is kept.
+  await alice.receive((await bob.seal(aliceId, 'hi', sender())).packet);
+  assert.equal(alice.asksCheck(bobId), true);
+  assert.equal((await loadE2EData('space', 0, aliceKey))?.contacts.find((c) => c.identity === bobId)?.toCheck, true);
+
+  // Put off: never asked again, a later message or opening again does not bring it back; they are still not checked.
+  await alice.putOffCheck(bobId);
+  assert.equal(alice.asksCheck(bobId), false);
+  await alice.receive((await bob.seal(aliceId, 'again', sender())).packet);
+  assert.equal(alice.asksCheck(bobId), false);
+  assert.equal(alice.verifiedAt(bobId), 0);
+  assert.equal((await E2E.open('space', 0, aliceKey)).asksCheck(bobId), false);
+
+  // Checked, by the code or by the same pictures beside this phone: not asked, and taking the mark off asks nothing anew.
+  const carolId = (await alice.addContact(link(carol), aliceFrom)).identity;
+  assert.equal(alice.asksCheck(carolId), true);
+  await alice.markVerified(carolId, 3000);
+  assert.equal(alice.asksCheck(carolId), false);
+  await alice.unverify(carolId);
+  assert.equal(alice.asksCheck(carolId), false);
+
+  // The chat shows it over the messages, with the check that exists and a way to put it off.
+  const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
+  assert.match(chat, /e2e\.asksCheck\(selectedContact\.slice\(CONTACT_PREFIX\.length\)\)/);
+  assert.match(chat, /e2e\.putOffCheck\(identity\)/);
 });

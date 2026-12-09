@@ -250,6 +250,11 @@ export type Contact = {
    *  (lib/verify-code.ts), ms. Missing while it has not. Only this phone knows it: theirs marks
    *  this one on its own, by the code this one shows. */
   verified?: number;
+  /** The chat with them asks once, over its messages, whether they are surely who the name says
+   *  (#134): set as they are added, by a link, an invite or their first message; taken off when
+   *  their key is checked, or the question is put off. Only this phone knows it. Missing for those
+   *  added before the question was, and once it was answered. */
+  toCheck?: true;
   /** The name they gave themselves (`nm`, lib/e2e.ts), cleaned as names are kept: shown while this
    *  chat gives them none of its own (`name`). Missing while they said none, or said they have none. */
   said?: string;
@@ -870,6 +875,7 @@ function checkedContact(value: unknown): Contact | null {
     ...(checkedMine(v.mine) ? { mine: checkedMine(v.mine)! } : {}),
     ...(isTime(v.knows) ? { knows: v.knows } : {}),
     ...(isTime(v.verified) && v.verified > 0 ? { verified: v.verified } : {}),
+    ...(v.toCheck === true && !(isTime(v.verified) && v.verified > 0) ? { toCheck: true as const } : {}),
     ...(isText(v.said) && cleanName(v.said) ? { said: cleanName(v.said) } : {}),
     ...(isText(v.nameSaid) ? { nameSaid: cleanName(v.nameSaid) } : {}),
     ...(isText(v.phoneSaid) && v.phoneSaid.length <= 32 ? { phoneSaid: v.phoneSaid } : {}),

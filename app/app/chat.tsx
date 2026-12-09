@@ -1309,7 +1309,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // Adds the contact of a link. `mine`: the relay, token and queue this phone has just taken for
   // itself, not in this render's state yet (takeWelcome). `hi`: the secret of their invite, said
   // back so they take this phone as a contact at once (lib/welcome.ts). Returns who was added, or null.
-  async function acceptContact(code: ContactCode, offered?: Offer, asked = false, mine?: { url: string; token: string; queue: Queue }, hi = ''): Promise<string | null> {
+  // `seen`: added beside this phone by the same pictures (#134), so the note asks for no comparing.
+  async function acceptContact(code: ContactCode, offered?: Offer, asked = false, mine?: { url: string; token: string; queue: Queue }, hi = '', seen = false): Promise<string | null> {
     if (!e2e) {
       setNote(notOpen());
       return null;
@@ -1398,7 +1399,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       if (nearbyOff) setNearbyShown(true);
       const turnOn = nearbyOff ? ` ${t('Phones nearby are off on this phone: turn on Look for phones nearby, on Add a contact, under For advanced users.')}` : '';
       setNote(
-        (added
+        (added && seen
+          ? t('Contact added and verified: you both saw the same pictures. Messages to it are end-to-end encrypted.')
+          : added
           ? nearbyOnly
             ? noPlace
               ? t('Contact added. Messages to it are end-to-end encrypted. Compare the safety number with theirs. Their server gave no place: {error}. Until you have a server, you reach each other nearby only.', {
@@ -6075,7 +6078,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       setNote(t('That is not an Erevos contact link.'));
       return;
     }
-    void acceptContact(code, said ? { place: contactsPlace, name: said } : undefined, true).then(async (identity) => {
+    void acceptContact(code, said ? { place: contactsPlace, name: said } : undefined, true, undefined, '', true).then(async (identity) => {
       if (!identity || !e2e) return;
       await e2e.markVerified(identity).catch(() => undefined);
       setContacts(e2e.contacts());
@@ -8562,6 +8565,31 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               <TextButton title={t('Accept')} onPress={() => void acceptRequest(selectedContact)} />
               <TextButton title={t('Refuse')} onPress={() => refuseRequest(selectedContact)} />
               <TextButton title={t('Block')} onPress={() => deleteContact(selectedContact, true)} />
+            </Row>
+          </View>
+        ) : null}
+        {/* Asked once of someone added by a link or an invite (#134): the name alone proves nothing. */}
+        {selectedContact && e2e && !threadRoot && e2e.asksCheck(selectedContact.slice(CONTACT_PREFIX.length)) ? (
+          <View style={styles.panel}>
+            <Text>{t('Is this surely {name}?', { name: selectedName })}</Text>
+            <Text variant="caption" tone="muted">
+              {t('Your messages are encrypted, but a name alone is no proof of who they are. When you meet, take a photo of the code on their phone. On a call, compare the safety number.')}
+            </Text>
+            <Row wrap>
+              <TextButton
+                title={t('Check now')}
+                onPress={() => {
+                  setDetails(true);
+                  if (safety?.peer !== selectedContact) void toggleSafety(selectedContact);
+                }}
+              />
+              <TextButton
+                title={t('Not now')}
+                onPress={() => {
+                  const identity = selectedContact.slice(CONTACT_PREFIX.length);
+                  void e2e.putOffCheck(identity).then(() => setContacts(e2e.contacts()), () => undefined);
+                }}
+              />
             </Row>
           </View>
         ) : null}

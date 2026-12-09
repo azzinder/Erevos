@@ -185,7 +185,7 @@ export function Joined({ face, name, verified = false, onName, onWrite, onAnothe
       </View>
       <Text tone="muted" style={styles.center}>
         {verified
-          ? t('You both saw the same pictures, so it is surely them. What you write to each other is end-to-end encrypted.')
+          ? t('Verified in person, so it is surely them. What you write to each other is end-to-end encrypted.')
           : t('What you write to each other is end-to-end encrypted. To be sure it is them, verify when you meet: in the chat, tap their name, then Safety number.')}
       </Text>
       <View style={styles.stretch}>

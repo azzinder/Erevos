@@ -843,7 +843,8 @@ personne n’a besoin de ton numéro de téléphone ou de ton e-mail pour te joi
    chiffré, seulement aux téléphones à côté de lui qui ont cette page ouverte, et un nom ne prouve rien, les images
    si. Un contact ajouté par les images est **Vérifié** dès le début, et **Vous êtes connectés** le dit ; ajouté
    autrement, il dit **Ajouté**, et les détails de la discussion disent **Ajouté · pas encore vérifié** sous **Numéro
-   de sécurité** jusqu’à ce que tu le vérifies en personne. Si aucun téléphone n’apparaît au bout d’un moment,
+   de sécurité** jusqu’à ce que tu le vérifies en personne.
+   La discussion avec quelqu’un ajouté ainsi demande une fois, au-dessus des messages, **Est-ce bien … ?** : **Vérifier maintenant** ouvre le numéro de sécurité et le code à photographier, **Pas maintenant** retire la question pour de bon. Si aucun téléphone n’apparaît au bout d’un moment,
    **L’autre téléphone n’a pas été trouvé** dit ce qui cloche probablement, avec **Chercher de nouveau** et
    **Connecter avec un code QR**.
 5. **La personne est loin**, pour quelqu’un qui n’est pas avec toi : la page crée une invitation, un lien pour une personne, dans un

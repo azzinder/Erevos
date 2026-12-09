@@ -194,6 +194,12 @@ const isHi = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{32
 // The `fa` a first message says: now, but later than the one before it, so two started in the same
 // millisecond still say which came last.
 let lastFirst = 0;
+/** The contact with the question of their chat (Contact.toCheck) answered: checked, or put off. */
+function checkedOnce(contact: Contact): Contact {
+  const { toCheck: _toCheck, ...rest } = contact;
+  return rest;
+}
+
 function firstAt(): number {
   lastFirst = Math.max(Date.now(), lastFirst + 1);
   return lastFirst;
@@ -2925,7 +2931,7 @@ export class E2E {
       const contact = this.find(identity);
       if (!contact) throw new Error(t('No such contact.'));
       const result = checkVerifyCode(text, contact.ownIdentity || this.identityHex(), identity);
-      if (result === 'match') await this.save(this.withContact({ ...contact, verified: now }));
+      if (result === 'match') await this.save(this.withContact({ ...checkedOnce(contact), verified: now }));
       return result;
     });
   }
@@ -2938,7 +2944,22 @@ export class E2E {
   markVerified(identity: string, now = Date.now()): Promise<void> {
     return this.run(async () => {
       const contact = this.find(identity);
-      if (contact && !contact.verified) await this.save(this.withContact({ ...contact, verified: now }));
+      if (contact && !contact.verified) await this.save(this.withContact({ ...checkedOnce(contact), verified: now }));
+    });
+  }
+
+  /** Whether the chat with them asks, over its messages, if they are surely who the name says
+   *  (Contact.toCheck): one added since the question was, not checked yet, and no request. */
+  asksCheck(identity: string): boolean {
+    const contact = this.find(identity);
+    return !!contact && contact.toCheck === true && !contact.verified && !contact.request;
+  }
+
+  /** Puts the question off for good: the chat no longer asks. Their details still say they are not checked. */
+  putOffCheck(identity: string): Promise<void> {
+    return this.run(async () => {
+      const contact = this.find(identity);
+      if (contact?.toCheck) await this.save(this.withContact(checkedOnce(contact)));
     });
   }
 
@@ -3133,6 +3154,7 @@ export class E2E {
           spare: spareOf(code),
           conversations: [toBase64(started.conversation)],
           first: toBase64(started.packet),
+          toCheck: true,
           name: '',
           timer: 0,
           timerAt: 0,
@@ -4420,6 +4442,8 @@ export class E2E {
       ...(known?.pin ? { pin: known.pin } : {}),
       ...(known?.notify ? { notify: known.notify } : {}),
       ...(known?.verified ? { verified: known.verified } : {}),
+      // Someone new is asked about once, in their chat (Contact.toCheck).
+      ...(known ? (known.toCheck && !known.verified ? { toCheck: true as const } : {}) : { toCheck: true as const }),
       // The name they go by stays, unless they say otherwise now. A conversation they start anew
       // may come from a phone that lost the one this chat goes by: it is told again.
       ...(known?.said ? { said: known.said } : {}),

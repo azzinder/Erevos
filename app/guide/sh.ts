@@ -771,7 +771,8 @@ e-mail da bi vas dosegao: ko god ima vaš link za kontakt može pisati u vaš re
    uz vas, **Ko je pored tebe?** ih prvo navede: telefon kaže svoje ime, šifrirano, samo telefonima uz njega na kojima
    je otvorena ova stranica, a ime ne dokazuje ništa, slike dokazuju. Kontakt dodan slikama od početka je
    **Provereno**, i **Povezani ste** to kaže; dodan drugačije kaže **Dodano**, a detalji razgovora kažu **Dodato · još
-   nije provereno** pod **Sigurnosni broj** dok ga ne provjerite uživo. Ako se nakon nekog vremena ne pojavi nijedan
+   nije provereno** pod **Sigurnosni broj** dok ga ne provjerite uživo.
+   Razgovor s nekim ko je tako dodan pita jednom, iznad poruka, **Je li ovo sigurno …?**: **Provjeri sada** otvara sigurnosni broj i kod za fotografisanje, **Ne sada** uklanja pitanje zauvijek. Ako se nakon nekog vremena ne pojavi nijedan
    telefon, **Drugi telefon nije pronađen** kaže šta vjerovatno nije u redu, uz **Traži ponovo** i **Poveži QR
    kodom**.
 5. **Daleko je**, za nekoga ko nije s vama: stranica pravi pozivnicu, jedan link za jednu osobu, unutar poruke spremne za
