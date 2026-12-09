@@ -161,6 +161,8 @@ uma linha. No pé da tela, uma barra leva a **Mensagens**{~, **Chamadas**}, **Co
 **Dispositivos**; as Configurações ficam no menu em cima. **Configurações** → **Aparência** → **Estilo e cores** →
 **Movimento** desliga os **Efeitos de movimento**, que de qualquer forma ficam parados enquanto o celular pedir menos
 movimento.
+Deslize a linha de uma conversa para a esquerda para **Silenciar** e **Arquivar**. Com os efeitos de movimento, os cartões
+e as linhas sobem um após o outro, as telas entram pela direita e o fundo fica mais suave quando a lista rola sobre ele.
 
 **Fixadas e arquivadas:** segure qualquer conversa na tela inicial, de um contato{+ ou}{-{~,| ou}} de um grupo{-{~ ou de uma conversa de SMS}}{+, no Matrix, XMPP,
 Nostr ou SMS}, para **Fixar no topo**, **Arquivar** e, no Android, **Silenciar esta conversa**. No máximo 10 conversas
@@ -4505,7 +4507,7 @@ abaixo, com a **Prévia**), **Papel de parede**, **Mensagens**, e no Android **�
 | **Personalizado** | Com **Personalizado** escolhido: o **fundo** dele (oito claros, oito escuros) e o **destaque** dele. O texto e as superfícies são feitos a partir do fundo, e cada cor é verificada para ser legível sobre ele. |
 | **Texto em áreas coloridas** | **Branco**, **Como a paleta**, ou **Minha cor**. |
 | **Tipo de letra** | As letras de todo texto: **A do estilo**, **A do telefone**, **Com serifa** (pequenos traços nas pontas das letras, como nos livros) ou **Monoespaçada** (cada letra com a mesma largura, como numa máquina de escrever). |
-| **Papel de parede** | O que fica atrás de cada tela: **Como o estilo** (a cena ou o brilho próprio do estilo), **Liso**, ou um padrão desenhado de leve na cor de destaque: **Pontos**, **Grade**, **Listras**, **Estrelas**, **Luzes** (círculos suaves de luz) ou **Degradê**; ou **Foto**, uma foto sua, reduzida, redesenhada e selada, sob um véu para o texto ser legível (**Trocar foto** escolhe outra). A tela da senha mostra a do próprio estilo no lugar. |
+| **Papel de parede** | O que fica atrás de cada tela: **Como o estilo** (a cena ou o brilho próprio do estilo), **Liso**, ou um padrão desenhado de leve na cor de destaque: **Pontos**, **Grade**, **Listras**, **Estrelas**, **Luzes** (círculos suaves de luz), **Degradê** ou **Seda** (fitas suaves de cor que se movem devagar enquanto os **Efeitos de movimento** estão ligados; uma instalação nova começa com ela); ou **Foto**, uma foto sua, reduzida, redesenhada e selada, sob um véu para o texto ser legível (**Trocar foto** escolhe outra). A tela da senha mostra a do próprio estilo no lugar. |
 | **Mensagens** | Como uma conversa desenha as mensagens: balões em formato **Arredondado** ou **Quadrado**, ou **Linha**, sem balão mas com uma linha ao lado do texto, como um registro. |
 | **Tamanho do texto** | Qual o tamanho do texto das mensagens: **Pequeno**, **Normal**, **Grande** ou **Maior**. O resto da tela continua como está. |
 

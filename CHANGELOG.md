@@ -50,6 +50,12 @@ and 0.1.15 never came out.
   where the edition and its modules have it: Lite shows three); the tiles at the top went into it. **Appearance** has
   **Motion**: **Motion effects** (on, still whenever the phone asks for reduced motion) and **Where the message is, live**.
 
+- **Silk, swipes and motion on home** (#139, part B): a new wallpaper, **Silk**, soft ribbons in the accent that drift
+  slowly while the motion effects are on; a new install starts on Glass and Silk, and a look kept from before stays as it
+  was. Swipe a chat's row to the left for **Mute** and **Archive** (with Undo). With the motion effects, home's cards and
+  first rows rise one after another, screens come in from the right (the bar's by fading), and the wallpaper softens as the
+  list scrolls over it. Under Glass in panes, each chat's row is a pane of its own.
+
 - **What the keyboard is on shows** (#138): in the browser and the computer app, **Tab** moves through buttons, links and
   fields, and a ring in the look's colour shows where it is; a mouse click on a button shows none.
 

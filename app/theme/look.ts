@@ -45,8 +45,8 @@ export interface Look {
   liveWhere: boolean;
 }
 
-export type Wallpaper = 'auto' | 'plain' | 'dots' | 'grid' | 'stripes' | 'stars' | 'bokeh' | 'gradient' | 'photo';
-export const WALLPAPERS: Wallpaper[] = ['auto', 'plain', 'dots', 'grid', 'stripes', 'stars', 'bokeh', 'gradient', 'photo'];
+export type Wallpaper = 'auto' | 'plain' | 'dots' | 'grid' | 'stripes' | 'stars' | 'bokeh' | 'gradient' | 'silk' | 'photo';
+export const WALLPAPERS: Wallpaper[] = ['auto', 'plain', 'dots', 'grid', 'stripes', 'stars', 'bokeh', 'gradient', 'silk', 'photo'];
 
 export type BubbleShape = 'round' | 'square' | 'line';
 export const BUBBLE_SHAPES: BubbleShape[] = ['round', 'square', 'line'];
@@ -72,7 +72,8 @@ export const DEFAULT_LOOK: Look = {
   glassKind: 'cards',
   bubbles: 'square',
   customGround: DEFAULT_CUSTOM_GROUND,
-  wallpaper: 'auto',
+  // A new install starts on the Silk wallpaper (#139); a kept look keeps its own (KEPT_LOOK).
+  wallpaper: 'silk',
   wallpaperPhoto: null,
   font: 'sans',
   textSize: 'normal',
@@ -91,6 +92,7 @@ export const KEPT_LOOK: Look = {
   prevStyle: 'classic',
   look: 'flat',
   bubbles: 'round',
+  wallpaper: 'auto',
   font: 'style',
 };
 

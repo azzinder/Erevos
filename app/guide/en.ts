@@ -154,6 +154,8 @@ with myself) first; hold a face down for the same choices as a row. At the foot,
 **Calls**}, **Contacts**{~, **Collection**} and **Devices**; Settings stay under the menu at the top. **Settings** →
 **Appearance** → **Style and colours** → **Motion** turns the **Motion effects** off, and they stay still anyway while
 the phone asks for reduced motion.
+Swipe a chat's row to the left for **Mute** and **Archive**. With the motion effects the cards and rows rise one after
+another, screens slide in from the right and the wallpaper softens as the list scrolls over it.
 
 **Pinned and archived:** hold any chat down on the home screen, a contact's or a group's{~, |}{+on Matrix, XMPP, Nostr or
 SMS}{-{~or an SMS conversation}}, for **Pin to the top**, **Archive** and, on Android, **Mute this chat**. At most 10 chats stay pinned. An
@@ -4189,7 +4191,7 @@ open alone: **Style and colours** (the look, glass, style, theme, colours and te
 | **Custom** | With **Custom** chosen: its **background** (eight light, eight dark) and its **accent**. The text and the surfaces are made from the background, and every color is checked to read on it. |
 | **Text on colored areas** | **White**, **As in the palette**, or **My color**. |
 | **Letters** | The letters of every text: **The style's own**, **The phone's**, **Serif** (small strokes at the letters' ends, as in books) or **Monospace** (every letter as wide, as on a typewriter). |
-| **Wallpaper** | What lies behind every screen: **Style default** (the style's own scene or glow), **Plain**, or a pattern drawn faintly in the accent: **Dots**, **Grid**, **Stripes**, **Stars**, **Lights** (soft circles of light) or **Gradient**; or **Photo**, a photo of your own, made smaller, drawn anew and sealed, under a veil so the text reads (**Change photo** picks another). The password screen shows the style's own instead. |
+| **Wallpaper** | What lies behind every screen: **Style default** (the style's own scene or glow), **Plain**, or a pattern drawn faintly in the accent: **Dots**, **Grid**, **Stripes**, **Stars**, **Lights** (soft circles of light), **Gradient** or **Silk** (soft ribbons of colour that drift slowly while **Motion effects** are on; a new install starts on it); or **Photo**, a photo of your own, made smaller, drawn anew and sealed, under a veil so the text reads (**Change photo** picks another). The password screen shows the style's own instead. |
 | **Messages** | How a chat draws messages: **Round** bubbles, **Square** ones, or **Line**, no bubble but a line beside the text, as a log. |
 | **Text size** | How large the messages' text is: **Small**, **Normal**, **Large** or **Larger**. The rest of the screen stays as it is. |
 

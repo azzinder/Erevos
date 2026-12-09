@@ -73,6 +73,7 @@ const WALLPAPER_LABELS: Record<Wallpaper, string> = {
   stars: mark('Stars'),
   bokeh: mark('Lights'),
   gradient: mark('Gradient'),
+  silk: mark('Silk'),
   photo: mark('Photo'),
 };
 const THEME_LABELS: Record<ThemePref, string> = { system: mark('System'), light: mark('Light'), dark: mark('Dark') };

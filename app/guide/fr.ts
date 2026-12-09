@@ -167,6 +167,8 @@ d’abord ; maintiens un visage appuyé pour les mêmes choix qu’une ligne. En
 **Appels**}, **Contacts**{~, **Collection**} et **Appareils** ; les Réglages restent dans le menu en haut. **Réglages**
 → **Apparence** → **Style et couleurs** → **Mouvement** coupe les **Effets de mouvement**, qui restent de toute façon
 immobiles tant que le téléphone demande moins de mouvement.
+Fais glisser la ligne d’une discussion vers la gauche pour **Sourdine** et **Archiver**. Avec les effets de mouvement,
+les cartes et les lignes montent l’une après l’autre, les écrans glissent depuis la droite et le fond s’adoucit quand la liste défile dessus.
 
 **Épinglées et archivées :** garde le doigt sur n’importe quelle discussion de l’écran d’accueil, d’un contact ou d’un
 groupe{~, |}{+sur Matrix, XMPP, Nostr ou en SMS}{-{~ou d’une conversation SMS}}, pour **Épingler en haut**, **Archiver** et, sur Android, **Mettre cette
@@ -4784,7 +4786,7 @@ et **Widget**.
 | **Personnalisé** | Avec **Personnalisé** choisi : son **fond** (huit clairs, huit sombres) et son **accent**. Le texte et les surfaces sont tirés du fond, et chaque couleur est vérifiée pour rester lisible dessus. |
 | **Texte sur les zones colorées** | **Blanc**, **Comme la palette**, ou **Ma couleur**. |
 | **Police** | Les lettres de chaque texte : **Celle du style**, **Celle du téléphone**, **Avec empattements** (petits traits au bout des lettres, comme dans les livres) ou **Chasse fixe** (chaque lettre aussi large, comme à la machine à écrire). |
-| **Fond d’écran** | Ce qui se trouve derrière chaque écran : **Selon le style** (la scène ou la lueur propre au style), **Uni**, ou un motif tracé légèrement dans l’accent : **Points**, **Grille**, **Rayures**, **Étoiles**, **Lumières** (de doux cercles de lumière) ou **Dégradé** ; ou **Photo**, une photo à toi, réduite, redessinée et scellée, sous un voile pour que le texte se lise (**Changer de photo** en choisit une autre). L’écran du mot de passe montre celui du style à la place. |
+| **Fond d’écran** | Ce qui se trouve derrière chaque écran : **Selon le style** (la scène ou la lueur propre au style), **Uni**, ou un motif tracé légèrement dans l’accent : **Points**, **Grille**, **Rayures**, **Étoiles**, **Lumières** (de doux cercles de lumière), **Dégradé** ou **Soie** (de doux rubans de couleur qui dérivent lentement tant que les **Effets de mouvement** sont activés ; une nouvelle installation commence avec elle) ; ou **Photo**, une photo à toi, réduite, redessinée et scellée, sous un voile pour que le texte se lise (**Changer de photo** en choisit une autre). L’écran du mot de passe montre celui du style à la place. |
 | **Messages** | Comment une discussion dessine les messages : en bulles rondes (**Arrondi**) ou carrées (**Carré**), ou en **Ligne**, sans bulle mais avec un trait à côté du texte, comme un journal. |
 | **Taille du texte** | La taille du texte des messages : **Petit**, **Normal**, **Grand** ou **Plus grand**. Le reste de l’écran ne change pas. |
 

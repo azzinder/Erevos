@@ -113,6 +113,7 @@ export const settings: Record<string, string> = {
   'Stars': 'Αστέρια',
   'Lights': 'Φώτα',
   'Gradient': 'Διαβάθμιση',
+  'Silk': 'Μετάξι',
   'System': 'Σύστημα',
   'Light': 'Φωτεινό',
   'Dark': 'Σκοτεινό',

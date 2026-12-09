@@ -4,10 +4,13 @@
 
 import { router, useFocusEffect, useLocalSearchParams, useNavigation, type Href } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Image, PermissionsAndroid, Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, Vibration, View } from 'react-native';
+import { Animated, FlatList, Image, PermissionsAndroid, Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ChatActions, useArrangedChats } from '../components/chat-actions';
+import { archiveSwiped, ChatActions, muteRow, useArrangedChats } from '../components/chat-actions';
+import { canNotifyChats } from '../components/chat-notify-sheet';
+import { Rise } from '../components/rise';
+import { shutSwipedRow, SwipeRow } from '../components/swipe-row';
 import { ChatRow, MyselfRow } from '../components/chat-row';
 import { OutingRows, useOutingsShown } from '../components/outing-row';
 import { NewSmsSheet } from '../components/new-sms-sheet';
@@ -20,6 +23,7 @@ import { LaterPicker } from '../components/later-picker';
 import { KeyboardPaddedView } from '../components/keyboard';
 import { ReceiveReadyLine } from '../components/receive-ready';
 import { usePublicFeed } from '../components/public-feed';
+import { useBackdropSpec } from '../components/backdrop';
 import { BottomBar } from '../components/bottom-bar';
 import { PinnedFaces, SummaryCards } from '../components/home-top';
 import { LockSign, ShortcutTile } from '../components/shortcut-tile';
@@ -88,7 +92,7 @@ import { GoesBanner } from '../components/goes-banner';
 import { waysNow } from '../lib/ways';
 import { HUES, NO_INPUT, stateColor, useWays } from '../lib/ways-read';
 import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
-import { useStyles, useTheme } from '../theme/context';
+import { useMotion, useStyles, useTheme } from '../theme/context';
 import Contacts from './contacts';
 
 // The home screen: the space's chats, newest first, as a messenger shows them, with a search over
@@ -652,6 +656,23 @@ function Home() {
   // Recent, each in the order they had (an SMS conversation pinned stays first of its own). A muted
   // chat's messages wait under Recent, as its number is left out of the service's.
   // On All with no search, the pinned chats are the row of faces above the list (#139), not rows in it.
+  // The cards and the first rows rise one after another as home first shows its chats (#139 Ε2),
+  // not again as the list is read anew or scrolled.
+  const moving = useMotion();
+  const [rising, setRising] = useState(true);
+  const hasRows = (everyRow?.length ?? 0) > 0;
+  useEffect(() => {
+    if (!hasRows || !rising) return;
+    const done = setTimeout(() => setRising(false), 1600);
+    return () => clearTimeout(done);
+  }, [hasRows, rising]);
+  const rise = moving && rising;
+  // The wallpaper softens under the list as it scrolls over it (#139 Ε3): a veil of the ground that
+  // thickens over the first 240 points, where there is a wallpaper and the effects are on.
+  const walled = useBackdropSpec() !== null;
+  const scrolled = useRef(new Animated.Value(0)).current;
+  const onListScroll = useMemo(() => Animated.event([{ nativeEvent: { contentOffset: { y: scrolled } } }], { useNativeDriver: false }), [scrolled]);
+  const veil = scrolled.interpolate({ inputRange: [0, 240], outputRange: [0, 0.5], extrapolate: 'clamp' });
   const facesOn = show === 'all' && !query.trim() && !archiveOn;
   const { faces, rest: unpinned } = useMemo(() => splitPinned(shown, facesOn), [shown, facesOn]);
   const listed = useMemo((): (InboxRow | Section)[] => {
@@ -932,15 +953,19 @@ function Home() {
       {/* What is not read and the reminder, then the pinned chats as faces (#139). */}
       {/* Not before the first chat: the first home says what to do then. */}
       {messagesOn && (everyRow?.length ?? 0) > 0 && !query.trim() && !archiveOn && show !== 'public' ? (
-        <SummaryCards rows={shown} notes={erevosOn ? notes : []} now={now} unreadOnly={unreadOnly} onUnread={() => setUnreadOnly(!unreadOnly)} onRemind={() => setReminding(true)} />
+        <Rise index={0} on={rise}>
+          <SummaryCards rows={shown} notes={erevosOn ? notes : []} now={now} unreadOnly={unreadOnly} onUnread={() => setUnreadOnly(!unreadOnly)} onRemind={() => setReminding(true)} />
+        </Rise>
       ) : null}
       {facesOn && (everyRow?.length ?? 0) > 0 ? (
-        <PinnedFaces
-          rows={faces}
-          online={allOnline}
-          myself={erevosOn && notes !== null}
-          onLong={(row) => (row.sms ? setTarget({ address: row.sms, name: shownName(row), at: row.at, folder: 'list' }) : setChatTarget(row))}
-        />
+        <Rise index={1} on={rise}>
+          <PinnedFaces
+            rows={faces}
+            online={allOnline}
+            myself={erevosOn && notes !== null}
+            onLong={(row) => (row.sms ? setTarget({ address: row.sms, name: shownName(row), at: row.at, folder: 'list' }) : setChatTarget(row))}
+          />
+        </Rise>
       ) : null}
       {/* A free place LPHL's server let go and cannot give again now: why, above the chats (the first home says it with none). */}
       {erevosOn && listed.length > 0 && (server.kind === 'refused' || server.kind === 'failed') ? <NoPlaceCard server={server} /> : null}
@@ -975,6 +1000,7 @@ function Home() {
   // The list ends above the keyboard while the search is typed in, and New chat floats above it.
   return (
     <KeyboardPaddedView inset={insets.bottom} style={styles.container}>
+      {walled && moving ? <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.background, opacity: veil }]} /> : null}
       {/* A swipe to the side goes to the chip beside (All messages, SMS, Erevos, Matrix, XMPP, Public, Nostr), on the rows too:
           an SMS conversation is archived or deleted by holding it down. */}
       <View style={[styles.list, styles.fixedBar]}>
@@ -994,7 +1020,10 @@ function Home() {
           ListHeaderComponent={header}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + BAR_ROOM + 120 }]}
-          renderItem={({ item }) =>
+          onScrollBeginDrag={shutSwipedRow}
+          onScroll={moving && walled ? onListScroll : undefined}
+          scrollEventThrottle={32}
+          renderItem={({ item, index }) =>
             isSection(item) ? (
               item.section === 'unread' ? (
                 <ListSection title={t('Unread · {n}', { n: tabUnread(shown, 'all') })} action={readAll ? t('Mark all as read') : undefined} onAction={readAll} />
@@ -1005,9 +1034,21 @@ function Home() {
               feed.render(item)
             ) : item.sms ? (
               <ChatRow row={item} now={now} onLong={() => setTarget({ address: item.sms, name: shownName(item), at: item.at, folder: archiveOn ? 'archived' : 'list' })} />
-            ) : (
-              // Held down, what can be done to it: an invitation is answered on its own screen.
+            ) : item.invited || item.locked || !listPlace ? (
+              // An invitation is answered on its own screen.
               <ChatRow row={item} now={now} online={allOnline.has(item.identity)} onLong={item.invited ? undefined : () => setChatTarget(item)} />
+            ) : (
+              // Held down, what can be done to it; swiped to the left, Mute and Archive (#139).
+              <Rise index={index + 2} on={rise && index < 9}>
+                <SwipeRow
+                  muted={!!item.muted}
+                  archived={archiveOn}
+                  onMute={canNotifyChats ? () => muteRow(item, listPlace, 'space', () => reload.current()) : null}
+                  onArchive={() => archiveSwiped(listPlace, item)}
+                >
+                  <ChatRow row={item} now={now} online={allOnline.has(item.identity)} onLong={() => setChatTarget(item)} />
+                </SwipeRow>
+              </Rise>
             )
           }
           extraData={feedShown ? feed.extra : allOnline}

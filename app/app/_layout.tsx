@@ -109,7 +109,8 @@ import { MovedOut, MoveFound } from '../components/moved-out';
 import { movedOut, onMovedOut, tellMoveTaken, waitingMove, type FoundMove } from '../lib/edition-move';
 import type { UpdateEdition } from '../lib/update-channel';
 import { space as gap } from '../theme/colors';
-import { ThemeProvider, useTheme } from '../theme/context';
+import { ThemeProvider, useMotion, useTheme } from '../theme/context';
+import { screenAnimation } from '../lib/motion';
 import { ensureStyleFonts } from '../theme/fonts';
 import { loadSettingsShared, lookFrom, lookToShare, onSettingCame, onSettingNow, settingChanged, shareLanguage } from '../lib/sync/settings';
 import { DEFAULT_LOOK, loadLockScreenLook, saveLockScreenLook, type Look } from '../theme/look';
@@ -810,6 +811,7 @@ function Shell({ lang, phase, error, lockState, onUnlock, onRetry, onMoveLater, 
 }) {
   const { colors, scheme } = useTheme();
   const spec = useBackdropSpec();
+  const motion = useMotion();
   // A screen of a module that is off shows that it is off instead (lib/modules.ts).
   const modules = useModules();
   const bar = <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />;
@@ -944,14 +946,16 @@ function Shell({ lang, phase, error, lockState, onUnlock, onRetry, onMoveLater, 
             </ScreenBackdrop>
           );
         }}
-        screenOptions={{
+        // With the motion effects on, a screen comes in from the right, the bar's own by fading (#139 Ε5).
+        screenOptions={({ route }) => ({
           title: '',
           headerStyle: { backgroundColor: headerColor },
           headerTransparent: spec !== null,
           headerTintColor: colors.text,
           headerShadowVisible: false,
           contentStyle: { backgroundColor: colors.ground },
-        }}
+          animation: screenAnimation(motion, route.name),
+        })}
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="chat" options={{ headerShown: false }} />

@@ -160,6 +160,8 @@ fissate sono una fila di volti, prima **Io** (Chat con me stesso); tieni premuto
 riga. In fondo, una barra porta a **Messaggi**{~, **Chiamate**}, **Contatti**{~, **Raccolta**} e **Dispositivi**; le
 Impostazioni restano nel menu in alto. **Impostazioni** → **Aspetto** → **Stile e colori** → **Movimento** spegne gli
 **Effetti di movimento**, che restano comunque fermi finché il telefono chiede meno movimento.
+Scorri la riga di una chat a sinistra per **Silenzia** e **Archivia**. Con gli effetti di movimento le schede e le righe
+salgono una dopo l’altra, le schermate entrano da destra e lo sfondo si ammorbidisce mentre la lista scorre sopra.
 
 **Fissate e archiviate:** tieni premuta una chat qualsiasi nella schermata principale, di un contatto o di un gruppo{~,
 |}{+su Matrix, XMPP, Nostr o SMS}{-{~o una conversazione SMS}}, per **Fissa in alto**, **Archivia** e, su Android, **Silenzia questa chat**. Al massimo
@@ -4551,7 +4553,7 @@ qui sotto, con l’**Anteprima**), **Sfondo**, **Messaggi**, e su Android **Icon
 | **Personalizzato** | Con **Personalizzato** scelto: il suo **fondo** (otto chiari, otto scuri) e il suo **accento**. Il testo e le superfici derivano dal fondo, e ogni colore viene controllato perché si legga bene sopra. |
 | **Testo sulle aree colorate** | **Bianco**, **Come la tavolozza**, o **Il mio colore**. |
 | **Carattere** | Le lettere di ogni testo: **Quello dello stile**, **Quello del telefono**, **Con grazie** (piccoli tratti alle estremità delle lettere, come nei libri) o **A spaziatura fissa** (ogni lettera larga uguale, come in una macchina da scrivere). |
-| **Sfondo** | Quello che c’è dietro ogni schermata: **Come lo stile** (la scena o il bagliore propri dello stile), **Tinta unita**, o un motivo disegnato tenue nel colore d’accento: **Puntini**, **Griglia**, **Righe**, **Stelle**, **Luci** (morbidi cerchi di luce) o **Sfumatura**; oppure **Foto**, una tua foto, rimpicciolita, ridisegnata e sigillata, sotto un velo perché il testo si legga (**Cambia foto** ne sceglie un’altra). La schermata della password mostra invece quello dello stile. |
+| **Sfondo** | Quello che c’è dietro ogni schermata: **Come lo stile** (la scena o il bagliore propri dello stile), **Tinta unita**, o un motivo disegnato tenue nel colore d’accento: **Puntini**, **Griglia**, **Righe**, **Stelle**, **Luci** (morbidi cerchi di luce), **Sfumatura** o **Seta** (morbidi nastri di colore che scorrono lenti finché gli **Effetti di movimento** sono attivi; una nuova installazione parte con questa); oppure **Foto**, una tua foto, rimpicciolita, ridisegnata e sigillata, sotto un velo perché il testo si legga (**Cambia foto** ne sceglie un’altra). La schermata della password mostra invece quello dello stile. |
 | **Messaggi** | Come una chat disegna i messaggi: nuvolette **Arrotondato**, nuvolette **Squadrato**, o **Linea**, nessuna nuvoletta ma una linea accanto al testo, come un registro. |
 | **Dimensione del testo** | Quanto è grande il testo dei messaggi: **Piccolo**, **Normale**, **Grande** o **Più grande**. Il resto della schermata resta com’è. |
 

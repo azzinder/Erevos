@@ -162,6 +162,8 @@ de caras, primero **Yo** (Chat conmigo); mantén pulsada una cara para las misma
 lleva a **Mensajes**{~, **Llamadas**}, **Contactos**{~, **Colección**} y **Dispositivos**; los Ajustes quedan en el menú
 de arriba. **Ajustes** → **Apariencia** → **Estilo y colores** → **Movimiento** apaga los **Efectos de movimiento**, que
 de todos modos se quedan quietos mientras el teléfono pida reducir el movimiento.
+Desliza la fila de un chat a la izquierda para **Silenciar** y **Archivar**. Con los efectos de movimiento, las tarjetas
+y las filas suben una tras otra, las pantallas entran desde la derecha y el fondo se suaviza al desplazar la lista sobre él.
 
 **Fijados y archivados:** mantén pulsado cualquier chat en la pantalla de inicio, de un contacto o de un grupo{~, de
 |}{+Matrix, XMPP, Nostr o SMS}{-{~una conversación SMS}}, para **Fijar arriba**, **Archivar** y, en Android, **Silenciar este chat**. Como mucho 10
@@ -4535,7 +4537,7 @@ lanzador** y **Widget**.
 | **Personalizado** | Con **Personalizado** elegido: su **fondo** (ocho claros, ocho oscuros) y su **acento**. El texto y las superficies se crean a partir del fondo, y se comprueba que cada color se lea bien sobre él. |
 | **Texto sobre zonas de color** | **Blanco**, **Como la paleta**, o **Mi color**. |
 | **Tipo de letra** | Las letras de todo texto: **La del estilo**, **La del teléfono**, **Con serifa** (trazos pequeños en los extremos de las letras, como en los libros) o **Monoespaciada** (cada letra igual de ancha, como en una máquina de escribir). |
-| **Fondo de pantalla** | Lo que hay detrás de cada pantalla: **Según el estilo** (la escena o el brillo propios del estilo), **Liso**, o un motivo dibujado suavemente en el color de acento: **Puntos**, **Cuadrícula**, **Rayas**, **Estrellas**, **Luces** (círculos suaves de luz) o **Degradado**; o **Foto**, una foto tuya, reducida, redibujada y sellada, bajo un velo para que el texto se lea (**Cambiar foto** elige otra). La pantalla de la contraseña muestra en su lugar el del estilo. |
+| **Fondo de pantalla** | Lo que hay detrás de cada pantalla: **Según el estilo** (la escena o el brillo propios del estilo), **Liso**, o un motivo dibujado suavemente en el color de acento: **Puntos**, **Cuadrícula**, **Rayas**, **Estrellas**, **Luces** (círculos suaves de luz), **Degradado** o **Seda** (suaves cintas de color que se mueven despacio mientras los **Efectos de movimiento** están activos; una instalación nueva empieza con ella); o **Foto**, una foto tuya, reducida, redibujada y sellada, bajo un velo para que el texto se lea (**Cambiar foto** elige otra). La pantalla de la contraseña muestra en su lugar el del estilo. |
 | **Mensajes** | Cómo dibuja un chat los mensajes: burbujas de tipo **Redondeado**, de tipo **Cuadrado**, o **Línea**, sin burbuja sino una línea junto al texto, como un registro. |
 | **Tamaño del texto** | Cómo de grande es el texto de los mensajes: **Pequeño**, **Normal**, **Grande** o **Más grande**. El resto de la pantalla sigue igual. |
 

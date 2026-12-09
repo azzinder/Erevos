@@ -71,3 +71,25 @@ test('the home screen: greeting, cards, faces, the bar; hidden chats never there
   for (const [file, tab] of [['contacts', 'contacts'], ['phone', 'calls'], ['collection', 'collection'], ['devices', 'devices']])
     assert.match(readFileSync(new URL(`../app/${file}.tsx`, import.meta.url), 'utf8'), new RegExp(`<BottomBar current="${tab}"`));
 });
+
+test('a row swiped to the left opens on Mute and Archive past half of them, or by a flick', async () => {
+  const { SWIPE_ACTIONS, swipeOffset, swipeOpens } = await import('../lib/motion');
+  assert.equal(swipeOpens(-SWIPE_ACTIONS / 2 - 1, 0, false), true);
+  assert.equal(swipeOpens(-SWIPE_ACTIONS / 2 + 1, 0, false), false);
+  assert.equal(swipeOpens(-20, -0.8, false), true);
+  assert.equal(swipeOpens(30, 0, true), true);
+  assert.equal(swipeOpens(30, 0.8, true), false);
+  assert.equal(swipeOpens(SWIPE_ACTIONS, 0, true), false);
+  // It never goes to the right of where it lies, and past its actions it gives slowly.
+  assert.equal(swipeOffset(40, false), 0);
+  assert.equal(swipeOffset(-60, false), -60);
+  assert.equal(swipeOffset(-SWIPE_ACTIONS - 100, false), -SWIPE_ACTIONS - 30);
+});
+
+test('screens come in from the right with the effects on, the bar\'s own by fading, and at once with them off', async () => {
+  const { screenAnimation } = await import('../lib/motion');
+  assert.equal(screenAnimation(true, 'chat'), 'slide_from_right');
+  assert.equal(screenAnimation(true, 'contacts'), 'fade');
+  assert.equal(screenAnimation(true, 'devices'), 'fade');
+  assert.equal(screenAnimation(false, 'chat'), 'none');
+});

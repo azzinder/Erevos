@@ -169,6 +169,8 @@ halte ein Gesicht gedrückt für dieselben Möglichkeiten wie bei einer Zeile. U
 **Nachrichten**{~, **Anrufe**}, **Kontakte**{~, **Sammlung**} und **Geräte**; die Einstellungen bleiben im Menü oben.
 **Einstellungen** → **Darstellung** → **Stil und Farben** → **Bewegung** schaltet die **Bewegungseffekte** aus, und sie
 bleiben ohnehin still, solange das Telefon weniger Bewegung wünscht.
+Wische die Zeile eines Chats nach links für **Stumm** und **Archivieren**. Mit den Bewegungseffekten steigen die Karten
+und Zeilen nacheinander auf, Bildschirme gleiten von rechts herein, und der Hintergrund wird weicher, wenn die Liste darüber rollt.
 
 **Angeheftet und archiviert:** Halte auf dem Startbildschirm einen beliebigen Chat gedrückt, den eines Kontakts oder
 einer Gruppe{~, |}{+bei Matrix, XMPP, Nostr oder SMS}{-{~auch eine SMS-Unterhaltung}}, für **Oben anheften**, **Archivieren** und, auf Android, **Diesen Chat
@@ -4803,7 +4805,7 @@ Flächen unten, mit der **Vorschau**), **Hintergrund**, **Nachrichten** und auf 
 | **Eigener** | Mit gewähltem **Eigener**: seine **Grundfarbe** (acht helle, acht dunkle) und seine **Akzentfarbe**. Der Text und die Flächen werden aus der Grundfarbe gemacht, und jede Farbe wird geprüft, ob sie darauf lesbar ist. |
 | **Text auf farbigen Flächen** | **Weiß**, **Wie die Palette** oder **Meine Farbe**. |
 | **Schrift** | Die Schrift jedes Textes: **Die des Stils**, **Die des Telefons**, **Serifen** (kleine Striche an den Enden der Buchstaben, wie in Büchern) oder **Feste Breite** (jeder Buchstabe gleich breit, wie auf einer Schreibmaschine). |
-| **Hintergrund** | Was hinter jedem Bildschirm liegt: **Wie der Stil** (die eigene Szene oder das Leuchten des Stils), **Schlicht** oder ein Muster, blass in der Akzentfarbe gezeichnet: **Punkte**, **Raster**, **Streifen**, **Sterne**, **Lichter** (weiche Lichtkreise) oder **Verlauf**; oder **Foto**, ein eigenes Foto, verkleinert, neu gezeichnet und versiegelt, unter einem Schleier, damit der Text lesbar bleibt (**Foto ändern** wählt ein anderes). Der Passwortbildschirm zeigt stattdessen den des Stils. |
+| **Hintergrund** | Was hinter jedem Bildschirm liegt: **Wie der Stil** (die eigene Szene oder das Leuchten des Stils), **Schlicht** oder ein Muster, blass in der Akzentfarbe gezeichnet: **Punkte**, **Raster**, **Streifen**, **Sterne**, **Lichter** (weiche Lichtkreise), **Verlauf** oder **Seide** (weiche Farbbänder, die langsam treiben, solange **Bewegungseffekte** an sind; eine neue Installation beginnt damit); oder **Foto**, ein eigenes Foto, verkleinert, neu gezeichnet und versiegelt, unter einem Schleier, damit der Text lesbar bleibt (**Foto ändern** wählt ein anderes). Der Passwortbildschirm zeigt stattdessen den des Stils. |
 | **Nachrichten** | Wie ein Chat Nachrichten zeichnet: **Rund** (runde Blasen), **Eckig** (eckige) oder **Linie**, keine Blase, sondern eine Linie neben dem Text, wie in einem Protokoll. |
 | **Textgröße** | Wie groß der Text der Nachrichten ist: **Klein**, **Normal**, **Groß** oder **Größer**. Der Rest des Bildschirms bleibt, wie er ist. |
 

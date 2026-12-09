@@ -132,6 +132,48 @@ async function clearGroup(row: InboxRow, id: string, place: ChatListPlace): Prom
 }
 
 /**
+ * Archives a chat, or brings it back from the Archive, with Undo after it where `undo` (home):
+ * what holding it down does, and a swipe to the left on its row (#139, components/swipe-row.tsx).
+ * `data`: the list's order as read; `pinned`: whether it was pinned, to pin it again on Undo.
+ */
+export function archiveRow(place: ChatListPlace, row: InboxRow, data: ChatListData, undo: boolean, pinned: boolean): void {
+  const id = row.identity;
+  const archived = isArchived(data, id);
+  const was = data.archived.find((mark) => mark.id === id)?.at ?? 0;
+  archiveChat(place, id, !archived)
+    .then(() => {
+      if (!undo) return;
+      offerUndo(
+        archived
+          ? { text: t('Back in the list.'), undo: () => archiveChat(place, id, true, was || Date.now()) }
+          : {
+              text: t('Archived. A new message from them brings it back.'),
+              undo: async () => {
+                await archiveChat(place, id, false);
+                if (pinned) await pinChat(place, id, true);
+              },
+            },
+      );
+    })
+    .catch(notDone);
+}
+
+/** The same from a row swiped, which has not read the list's order: it reads it first. */
+export function archiveSwiped(place: ChatListPlace, row: InboxRow): void {
+  const matrix = row.network === 'matrix';
+  chatListOf(place)
+    .then((data) => archiveRow(place, row, data, true, !matrix && isPinnedHere(data, row.identity)))
+    .catch(notDone);
+}
+
+/** Mutes a chat, or lets it sound again; `onChanged` for its row to show it. */
+export function muteRow(row: InboxRow, place: ChatListPlace, where: NetworkWhere, onChanged?: () => void): void {
+  muteChat(row, !row.muted, place, where)
+    .then(() => onChanged?.())
+    .catch(notDone);
+}
+
+/**
  * The actions of the chat held down (`target`), in a sheet. `place`: where the list keeps its order;
  * `where`: whose network accounts it shows. `undo`: Undo shows after archiving, as on home (not in
  * hidden chats, where the bar of the next screen would tell of them). `onChanged`: something of the
@@ -188,31 +230,12 @@ export function ChatActions({ target, place, where, undo = false, onClose, onCha
 
   function archive() {
     onClose();
-    const wasPinned = !matrixRoom && pinned;
-    const was = data?.archived.find((mark) => mark.id === id)?.at ?? 0;
-    archiveChat(place!, id, !archived)
-      .then(() => {
-        if (!undo) return;
-        offerUndo(
-          archived
-            ? { text: t('Back in the list.'), undo: () => archiveChat(place!, id, true, was || Date.now()) }
-            : {
-                text: t('Archived. A new message from them brings it back.'),
-                undo: async () => {
-                  await archiveChat(place!, id, false);
-                  if (wasPinned) await pinChat(place!, id, true);
-                },
-              },
-        );
-      })
-      .catch(notDone);
+    if (data) archiveRow(place!, row, data, undo, matrixRoom ? false : pinned);
   }
 
   function mute() {
     onClose();
-    muteChat(row, !row.muted, place!, where)
-      .then(() => onChanged?.())
-      .catch(notDone);
+    muteRow(row, place!, where, onChanged);
   }
 
   function deleteMessages() {

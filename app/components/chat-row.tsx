@@ -11,7 +11,7 @@ import { t } from '../lib/i18n';
 import { rowTime, shownName, type InboxRow } from '../lib/inbox';
 import { laterLabel } from '../lib/later';
 import { notesSummary, type Note } from '../lib/myself';
-import { radius, space, withAlpha, type Colors } from '../theme/colors';
+import { radius, space, takesGlass, withAlpha, type Colors } from '../theme/colors';
 import { useStyles, useTheme } from '../theme/context';
 
 import { BellIcon, LockIcon, PinIcon, QuietIcon, TimerIcon } from './icons';
@@ -98,7 +98,9 @@ export function ChatRow({
   onOpen?: () => void;
 }) {
   const styles = useStyles(makeStyles);
-  const { colors } = useTheme();
+  const { colors, look } = useTheme();
+  // Under the glass in panes, each row is a pane of its own over the wallpaper (#139).
+  const pane = look.look === 'glass' && look.glassKind === 'cards' && takesGlass(look.style);
   const name = shownName(row);
   const preview = row.locked ? t('Locked with a PIN') : row.draft || row.last || (row.imported ? t('Imported chat, goes on here') : t('No messages yet'));
   return (
@@ -114,7 +116,7 @@ export function ChatRow({
       onPress={onOpen ?? (() => router.push(rowHref(row, hidden) as Href))}
       accessibilityRole="button"
       accessibilityLabel={`${name}${online ? t(', online') : ''}${row.unread ? t(', {n} not read', { n: row.unread }) : ''}`}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, pane && styles.pane, pressed && styles.pressed]}
     >
       <RowFace row={row} size={52} online={online} hidden={hidden} />
       <View style={styles.rowBody}>
@@ -255,6 +257,15 @@ const makeStyles = (colors: Colors) =>
     },
     pressed: {
       backgroundColor: colors.surfacePressed,
+    },
+    pane: {
+      marginHorizontal: 0,
+      marginVertical: 3,
+      paddingHorizontal: space.md,
+      borderRadius: 24,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
     },
     rowBody: {
       flex: 1,

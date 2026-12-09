@@ -324,6 +324,13 @@ test('a wallpaper lies behind the screens of any style', () => {
   assert.equal(checkedLook({ ...DEFAULT_LOOK, wallpaper: 'bokeh' }).wallpaper, 'bokeh');
   assert.equal(checkedLook({ ...DEFAULT_LOOK, wallpaper: 'photo' }).wallpaper, 'auto');
   assert.equal(checkedLook({}).wallpaper, 'auto');
+  // Silk (#139): a new install starts on it, under glass; a kept look never moves to it by itself.
+  assert.equal(DEFAULT_LOOK.wallpaper, 'silk');
+  assert.equal(DEFAULT_LOOK.look, 'glass');
+  assert.equal(checkedLook(null).wallpaper, 'silk');
+  assert.equal(checkedLook({ ...DEFAULT_LOOK, wallpaper: 'silk' }).wallpaper, 'silk');
+  assert.equal(checkedLook({ look: 'glass' }).wallpaper, 'auto');
+  assert.equal(backdropKind('modernist', 'glass', 'silk'), 'pattern');
 });
 
 test('a photo wallpaper keeps its photo in the space, and the password screen\'s copy leaves it out', async () => {
