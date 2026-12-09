@@ -20,7 +20,7 @@ import { Archive, type ArchivedMessage, type ChatSummary } from '../lock/archive
 import type { FileRef } from '../lock/attachment-files';
 import { loadE2EData } from '../lock/e2e-data';
 import { currentSpace } from '../lock/keys';
-import { radius, space, type Colors } from '../theme/colors';
+import { type Colors, radius, space, timeInk } from '../theme/colors';
 import { useStyles } from '../theme/context';
 
 // Chats brought in from Telegram, WhatsApp and Viber exports (lib/imports.ts), kept sealed in this space
@@ -267,7 +267,7 @@ function ChatView({ archive, chat, contacts, onLink, onBack, onDelete }: {
         ))}
         {text ? <Text style={ink}>{text}</Text> : null}
         {files ? <Text style={[styles.files, ink]}>{t('{files}, not imported', { files })}</Text> : null}
-        <Text style={[styles.time, ink]}>{shownTime(at)}</Text>
+        <Text style={[styles.time, ink, mine ? styles.mineTime : styles.theirsTime]}>{shownTime(at)}</Text>
       </View>
     );
   };
@@ -393,6 +393,9 @@ const makeStyles = (colors: Colors) =>
       fontSize: 15,
       color: colors.text,
     },
+    // Softer than the text, at 4.5:1 still (theme/colors.ts timeInk).
+    mineTime: { color: timeInk(colors.onPrimary, colors.primary, colors.textMuted) },
+    theirsTime: { color: timeInk(colors.text, colors.surfaceAlt, colors.textMuted) },
     sender: {
       fontSize: 13,
       fontWeight: '700',

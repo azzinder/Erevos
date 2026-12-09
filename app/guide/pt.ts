@@ -169,6 +169,8 @@ enquanto toca, uma luz lenta gira em volta do microfone e os painéis sobem de b
 **Configurações** embaixo, e a conversa de um contato abre ao lado da lista em vez de por cima; a partir de 1280 pontos de largura, os **Detalhes** do
 contato ficam ao lado da conversa.}
 
+**A aparência:** a saudação é grande e se funde na cor de destaque. Embaixo, blocos: **Não lidas** num anel iluminado, **Lembrete** e **Caminhos**, um ponto para cada caminho de saída, aceso enquanto funciona (toque para ver os Caminhos). Enquanto você compartilha onde está, uma pílula escura bem no alto diz isso; toque para ver com quem. Com vidro, os cartões são vidro profundo, com as bordas iluminadas de cima à esquerda; suas mensagens brilham no destaque e as dos outros são de vidro. **Seda** tem uma suave aurora boreal e um grão fino atrás das fitas, e a foto de um contato nos detalhes dele e numa chamada tem um halo de luz, que respira devagar durante a chamada enquanto os **Efeitos de movimento** estão ligados.
+
 **Fixadas e arquivadas:** segure qualquer conversa na tela inicial, de um contato{+ ou}{-{~,| ou}} de um grupo{-{~ ou de uma conversa de SMS}}{+, no Matrix, XMPP,
 Nostr ou SMS}, para **Fixar no topo**, **Arquivar** e, no Android, **Silenciar esta conversa**. No máximo 10 conversas
 ficam fixadas. Uma conversa arquivada sai da lista até chegar uma mensagem nova dela; toque em **Arquivadas** no topo

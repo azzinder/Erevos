@@ -168,6 +168,8 @@ si muovono mentre suona, una luce lenta gira intorno al microfono e i pannelli s
 fondo, e la chat di un contatto si apre accanto alla lista invece che sopra; da 1280 punti di larghezza, i **Dettagli** del contatto
 stanno accanto alla chat.}
 
+**L’aspetto:** il saluto è grande e sfuma nel colore d’accento. Sotto, riquadri: **Non letti** in un anello luminoso, **Promemoria** e **Vie**, un punto per ogni via verso l’esterno, acceso finché funziona (toccalo per le Vie). Finché condividi dove sei, una pillola scura in cima lo dice; toccala per vedere con chi. Con il vetro, le schede sono vetro profondo, con i bordi illuminati dall’alto a sinistra; i tuoi messaggi brillano nell’accento e quelli degli altri sono di vetro. **Seta** ha una morbida aurora boreale e una grana fine dietro i suoi nastri, e la foto di un contatto nei suoi dettagli e in una chiamata ha un alone di luce, che respira piano durante la chiamata finché gli **Effetti di movimento** sono attivi.
+
 **Fissate e archiviate:** tieni premuta una chat qualsiasi nella schermata principale, di un contatto o di un gruppo{~,
 |}{+su Matrix, XMPP, Nostr o SMS}{-{~o una conversazione SMS}}, per **Fissa in alto**, **Archivia** e, su Android, **Silenzia questa chat**. Al massimo
 10 chat restano fissate. Una chat archiviata lascia l’elenco finché non ne arriva un nuovo messaggio; tocca

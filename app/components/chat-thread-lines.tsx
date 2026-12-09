@@ -29,7 +29,7 @@ import { onceLine } from '../lib/see-once';
 import { isImportedSticker, isSound, isVoice } from '../lib/chat-media';
 import { type LinkedMessage } from '../lock/archive';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
-import { bubbleStyles } from '../theme/bubbles';
+import { bubbleStyles, NO_GLOSS } from '../theme/bubbles';
 import { useColors, useMotion, useTheme } from '../theme/context';
 import { VoiceBars } from './voice-bars';
 import { type SmsMessage } from '../modules/erevos-sms';
@@ -719,6 +719,7 @@ export const makeStyles = (colors: Colors) =>
     },
     // A sticker stands on its own, with no bubble behind it.
     stickerBubble: {
+      ...NO_GLOSS,
       backgroundColor: 'transparent',
       borderWidth: 0,
       paddingHorizontal: 0,

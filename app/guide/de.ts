@@ -177,6 +177,8 @@ Sprachnachricht bewegen sich beim Abspielen, ein langsames Licht kreist um das M
 unten, und der Chat eines Kontakts öffnet sich neben der Liste statt darüber; ab 1280 Punkten Breite stehen die **Details** des
 Kontakts neben dem Chat.}
 
+**Das Aussehen:** Der Gruß ist groß und geht in die Akzentfarbe über. Darunter Kacheln: **Ungelesen** in einem leuchtenden Ring, **Erinnerung** und **Wege**, ein Punkt für jeden Weg nach draußen, leuchtend, solange er funktioniert (tippe für die Wege). Solange du teilst, wo du bist, sagt es eine dunkle Pille ganz oben; tippe darauf, um zu sehen, mit wem. Unter Glas sind die Karten tiefes Glas, ihre Kanten von oben links beleuchtet; deine Nachrichten glänzen in der Akzentfarbe, die anderen sind Glas. **Seide** hat sanftes Nordlicht und ein feines Korn hinter den Bändern, und das Bild eines Kontakts in seinen Details und in einem Anruf hat einen Lichtschein, der während eines Anrufs langsam atmet, solange die **Bewegungseffekte** an sind.
+
 **Angeheftet und archiviert:** Halte auf dem Startbildschirm einen beliebigen Chat gedrückt, den eines Kontakts oder
 einer Gruppe{~, |}{+bei Matrix, XMPP, Nostr oder SMS}{-{~auch eine SMS-Unterhaltung}}, für **Oben anheften**, **Archivieren** und, auf Android, **Diesen Chat
 stummschalten**. Höchstens 10 Chats bleiben angeheftet. Ein archivierter Chat verlässt die Liste, bis eine neue

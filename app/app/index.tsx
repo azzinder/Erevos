@@ -26,7 +26,7 @@ import { usePublicFeed } from '../components/public-feed';
 import { useBackdropSpec } from '../components/backdrop';
 import { BottomBar, SideRail } from '../components/bottom-bar';
 import { ChatView } from './chat';
-import { PinnedFaces, SummaryCards } from '../components/home-top';
+import { GradientWords, LiveIsland, PinnedFaces, SummaryCards } from '../components/home-top';
 import { LockSign, ShortcutTile } from '../components/shortcut-tile';
 import { BAR_ROOM, SPLIT_WIDTH, listWidth } from '../lib/bottom-bar';
 import { greeting, splitPinned } from '../lib/home-summary';
@@ -787,18 +787,22 @@ function Home() {
   const waysShown = waysNow(waysRead?.input ?? NO_INPUT, waysWaiting);
   // Until the ways were read once, no dot: one drawn from nothing would say the relay is off.
   const shownWays = waysRead ? waysShown.ways.filter((way) => way.id !== 'tor') : [];
+  // The tiles at the top (#139, #145 Η): not before the first chat, nor while searching or in the archive.
+  const tilesOn = messagesOn && (everyRow?.length ?? 0) > 0 && !query.trim() && !archiveOn && show !== 'public';
+  // With the tiles there, the Ways are one of them, and the line under the greeting gives way.
+  const waysInTiles = tilesOn && relay === 'ready' && shownWays.length > 0;
   // In a word after it, whether messages go, wait or have no way (lib/ways.ts), once read.
   const waysLabel = waysRead ? `${t('Ways')}, ${waysShown.word}, ${waysShown.lead} ${waysShown.waiting}` : t('Ways');
 
   // The bar at the top, with the name and its buttons, stays where it is while the list scrolls (#12).
   const topBar = (
+    <>
+    {erevosOn ? <LiveIsland /> : null}
     <View style={styles.topBar}>
       {/* A greeting by the hour and what it is (#139); Phone, Contacts and the Collection are in the bar at the foot. */}
       <View style={styles.brand}>
         <View style={{ flexShrink: 1 }}>
-          <Text variant="title" numberOfLines={1}>
-            {t(greeting(new Date(now).getHours()))}
-          </Text>
+          <GradientWords words={t(greeting(new Date(now).getHours()))} size={wide ? 40 : 34} />
           <Text variant="caption" tone="muted" numberOfLines={1}>
             {t('Your summary for today')}
           </Text>
@@ -821,6 +825,7 @@ function Home() {
         </IconButton>
       </View>
     </View>
+    </>
   );
 
   // The services: one button, which opens them all in a window (components/services.tsx), so
@@ -878,6 +883,8 @@ function Home() {
               messages go, wait or have no way; and how many of the space's own messages wait to go.
               Before, it says what the relay still needs. */}
           {relay === 'ready' ? (
+            // With the tiles there, the Ways are one of them, and this line gives way (#145 Η).
+            waysInTiles ? null : (
             <Pressable
               onPress={() => router.push('/ways')}
               accessibilityRole="button"
@@ -917,6 +924,7 @@ function Home() {
                 </View>
               ) : null}
             </Pressable>
+            )
           ) : relay === 'unknown' ? (
             // Not read yet: the line's place is kept, and it says nothing it does not know.
             <View style={[styles.status, styles.statusUnknown]} accessible={false} importantForAccessibility="no-hide-descendants">
@@ -963,9 +971,18 @@ function Home() {
     <View style={styles.headerBlock}>
       {/* What is not read and the reminder, then the pinned chats as faces (#139). */}
       {/* Not before the first chat: the first home says what to do then. */}
-      {messagesOn && (everyRow?.length ?? 0) > 0 && !query.trim() && !archiveOn && show !== 'public' ? (
+      {tilesOn ? (
         <Rise index={0} on={rise}>
-          <SummaryCards rows={shown} notes={erevosOn ? notes : []} now={now} unreadOnly={unreadOnly} onUnread={() => setUnreadOnly(!unreadOnly)} onRemind={() => setReminding(true)} />
+          <SummaryCards
+            rows={shown}
+            notes={erevosOn ? notes : []}
+            now={now}
+            unreadOnly={unreadOnly}
+            onUnread={() => setUnreadOnly(!unreadOnly)}
+            onRemind={() => setReminding(true)}
+            ways={relay === 'ready' ? shownWays : []}
+            waiting={waysWaiting}
+          />
         </Rise>
       ) : null}
       {facesOn && (everyRow?.length ?? 0) > 0 ? (

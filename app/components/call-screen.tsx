@@ -16,6 +16,7 @@ import type { CallEnd } from '../lib/call-signal';
 import { t, mark } from '../lib/i18n';
 import { CallVideo } from './call-video';
 import { PersonIcon } from './icons';
+import { Halo } from './halo';
 import { KeyFace } from './key-face';
 import { Button, Sheet, Text } from './ui';
 
@@ -177,7 +178,9 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
             <PersonIcon color="rgba(255,255,255,0.32)" size={48} />
           </View>
         ) : (
-          <KeyFace identity={identity} name={name} size={112} />
+          <Halo size={112} breathing={state !== 'ended'}>
+            <KeyFace identity={identity} name={name} size={112} />
+          </Halo>
         )}
         <Text variant="title" color="#FFFFFF" style={styles.shadow} numberOfLines={1}>
           {name}

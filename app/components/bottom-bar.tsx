@@ -71,7 +71,7 @@ export function BottomBar({ current, unread = 0, flow = false }: { current: BarT
               accessibilityLabel={tab === 'messages' && unread > 0 ? `${t(BAR_LABELS[tab])}, ${unread}` : t(BAR_LABELS[tab])}
               style={({ pressed }) => ({ flex: 1, alignItems: 'center', gap: 3, paddingVertical: 6, borderRadius: radius.lg, opacity: pressed ? 0.7 : 1 })}
             >
-              <View style={{ paddingHorizontal: 14, paddingVertical: 4, borderRadius: radius.chip, backgroundColor: on ? withAlpha(colors.primary, 0.16) : 'transparent' }}>
+              <View style={[{ paddingHorizontal: 14, paddingVertical: 4, borderRadius: radius.chip, backgroundColor: on ? withAlpha(colors.primary, 0.16) : 'transparent' }, on ? litPill(colors.primary) : null]}>
                 <Sign tab={tab} color={color} />
                 {tab === 'messages' && unread > 0 ? (
                   <View style={{ position: 'absolute', top: -2, right: 4, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
@@ -96,6 +96,11 @@ export function BottomBar({ current, unread = 0, flow = false }: { current: BarT
  * The same, standing at the left edge of a wide screen (#139 Δ3, the computer and the browser):
  * the tabs one under another, and Settings at the foot.
  */
+/** The chosen tab's pill, lit (#145 Η): a glow of the accent around it and a light line inside its top. */
+function litPill(accent: string) {
+  return { boxShadow: `inset 0px 1px 0px rgba(255, 255, 255, 0.18), 0px 0px 16px ${withAlpha(accent, 0.4)}` };
+}
+
 export function SideRail({ current, unread = 0 }: { current: BarTab; unread?: number }) {
   const { colors, look } = useTheme();
   const modules = useModules();
@@ -115,7 +120,7 @@ export function SideRail({ current, unread = 0 }: { current: BarTab; unread?: nu
       accessibilityLabel={badge > 0 ? `${label}, ${badge}` : label}
       style={({ pressed }) => ({ alignItems: 'center', gap: 3, paddingVertical: 8, width: '100%', opacity: pressed ? 0.7 : 1 })}
     >
-      <View style={{ paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.chip, backgroundColor: on ? withAlpha(colors.primary, 0.16) : 'transparent' }}>
+      <View style={[{ paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.chip, backgroundColor: on ? withAlpha(colors.primary, 0.16) : 'transparent' }, on ? litPill(colors.primary) : null]}>
         {sign}
         {badge > 0 ? (
           <View style={{ position: 'absolute', top: -2, right: 2, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>

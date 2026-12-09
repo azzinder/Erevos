@@ -4,7 +4,7 @@
 
 import type { TextStyle, ViewStyle } from 'react-native';
 
-import { contrast, mixHex, radius, shape, withAlpha, type Colors } from './colors';
+import { glossColors, radius, shape, timeInk, withAlpha, type Colors } from './colors';
 import { TEXT_SCALE, type BubbleShape, type TextSize } from './look';
 
 // How a chat draws its messages (the look's `bubbles`): round bubbles, square ones, or no bubble
@@ -25,18 +25,6 @@ export interface Bubbles {
   theirsTime: TextStyle;
 }
 
-/**
- * The time's ink on a bubble: the text's, softened toward the bubble by up to 30% while it reads
- * there at 4.5:1. On a see-through bubble (glass) the muted ink, made to read on its hardest point.
- */
-export function timeInk(ink: string, bubble: string, muted: string): string {
-  if (!/^#[0-9a-fA-F]{6}$/.test(ink) || !/^#[0-9a-fA-F]{6}$/.test(bubble)) return muted;
-  for (const t of [0.3, 0.25, 0.2, 0.15, 0.1, 0.05]) {
-    const c = mixHex(ink, bubble, t);
-    if (contrast(c, bubble) >= 4.5) return c;
-  }
-  return ink;
-}
 
 /**
  * The messages' text in the look's text size, over the chat's own (`base`, its line a little more):
@@ -47,6 +35,22 @@ export function textSized(size: TextSize, base: number): TextStyle | null {
   const scale = TEXT_SCALE[size] ?? 1;
   return { fontSize: Math.round(base * scale), lineHeight: Math.round(base * 1.4 * scale) };
 }
+
+// A browser (React Native Web) takes a gradient as backgroundImage, phones as experimental_backgroundImage;
+// told by the page's document, which phones have none of, so this file loads without React Native too.
+const WEB = typeof document !== 'undefined';
+
+/** Our bubble's gloss (#145 Η) as a style: see glossColors. */
+export function glossOf(primary: string, onPrimary: string): ViewStyle {
+  const { css, shadow } = glossColors(primary, onPrimary);
+  const gradient = WEB ? ({ backgroundImage: css } as unknown as ViewStyle) : { experimental_backgroundImage: css };
+  return { ...gradient, boxShadow: shadow };
+}
+
+export { timeInk };
+
+/** No gloss: for a sticker, which stands on its own, with no bubble behind it. */
+export const NO_GLOSS: ViewStyle = WEB ? ({ backgroundImage: 'none', boxShadow: 'none' } as unknown as ViewStyle) : { experimental_backgroundImage: [], boxShadow: [] };
 
 export function bubbleStyles(kind: BubbleShape, colors: Colors, size: TextSize = 'normal'): Bubbles {
   // The text of the messages, in the look's size (over Chat's 15).
@@ -72,8 +76,9 @@ export function bubbleStyles(kind: BubbleShape, colors: Colors, size: TextSize =
     // Under Neon and Matrix ours are lit glass: the accent as a line and a glow around a tinted fill.
     mine: shape.glow
       ? { alignSelf: 'flex-end', backgroundColor: withAlpha(colors.primary, 0.14), borderWidth: 1, borderColor: colors.primary, borderRadius: corner, ...glow }
-      : { alignSelf: 'flex-end', backgroundColor: colors.primary, borderRadius: corner },
-    theirs: { alignSelf: 'flex-start', backgroundColor: colors.surfaceAlt, borderRadius: corner, ...outline },
+      : { alignSelf: 'flex-end', backgroundColor: colors.primary, borderRadius: corner, ...glossOf(colors.primary, colors.onPrimary) },
+    // Theirs: glass, a light line along its top inside.
+    theirs: { alignSelf: 'flex-start', backgroundColor: colors.surfaceAlt, borderRadius: corner, boxShadow: 'inset 0px 1px 0px rgba(255, 255, 255, 0.12)', ...outline },
     mineTail: { borderBottomRightRadius: tail },
     theirsTail: { borderBottomLeftRadius: tail },
     mineText: { color: shape.glow ? colors.text : colors.onPrimary, ...sized },

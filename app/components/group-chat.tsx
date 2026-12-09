@@ -57,7 +57,7 @@ import { currentSpace } from '../lock/keys';
 import { MAX_NAME } from '../lock/e2e-data';
 import type { GroupMessage } from '../lock/group-data';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
-import { bubbleStyles } from '../theme/bubbles';
+import { bubbleStyles, NO_GLOSS } from '../theme/bubbles';
 import { useStyles, useTheme } from '../theme/context';
 import type { ChatLook } from '../theme/chat-theme';
 import { ContactPicker, groupableContacts } from './contact-picker';
@@ -1318,6 +1318,7 @@ const makeStyles = (colors: Colors) =>
     },
     // A sticker stands on its own, with no bubble behind it.
     stickerBubble: {
+      ...NO_GLOSS,
       backgroundColor: 'transparent',
       borderWidth: 0,
       paddingHorizontal: 0,

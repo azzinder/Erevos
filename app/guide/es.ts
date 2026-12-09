@@ -170,6 +170,8 @@ mueven mientras suena, una luz lenta gira alrededor del micrófono y las hojas s
 **Ajustes** al pie, y el chat de un contacto se abre junto a la lista en lugar de encima; desde 1280 puntos de ancho, los **Detalles** del
 contacto quedan junto al chat.}
 
+**El aspecto:** el saludo es grande y se funde con el color de acento. Debajo, mosaicos: **Sin leer** en un anillo iluminado, **Recordatorio** y **Caminos**, un punto por cada camino de salida, iluminado mientras funciona (tócalo para ver los Caminos). Mientras compartes dónde estás, una píldora oscura arriba del todo lo dice; tócala para ver con quién. Con cristal, las tarjetas son cristal profundo, con los bordes iluminados desde arriba a la izquierda; tus mensajes brillan en el acento y los de los demás son de cristal. **Seda** tiene una suave aurora boreal y un grano fino detrás de sus cintas, y la foto de un contacto en sus detalles y en una llamada tiene un halo de luz, que respira despacio durante la llamada mientras los **Efectos de movimiento** están activados.
+
 **Fijados y archivados:** mantén pulsado cualquier chat en la pantalla de inicio, de un contacto o de un grupo{~, de
 |}{+Matrix, XMPP, Nostr o SMS}{-{~una conversación SMS}}, para **Fijar arriba**, **Archivar** y, en Android, **Silenciar este chat**. Como mucho 10
 chats quedan fijados. Un chat archivado sale de la lista hasta que llega un mensaje nuevo de él; toca **Archivadas**

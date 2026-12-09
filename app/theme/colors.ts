@@ -804,3 +804,38 @@ export function applyStyle(style: StyleName, fonts: Fonts | null = null, look: '
 }
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
+
+/**
+ * The time's ink on a bubble: the text's, softened toward the bubble by up to 30% while it reads
+ * there at 4.5:1. On a see-through bubble (glass) the muted ink, made to read on its hardest point.
+ */
+export function timeInk(ink: string, bubble: string, muted: string): string {
+  if (!/^#[0-9a-fA-F]{6}$/.test(ink) || !/^#[0-9a-fA-F]{6}$/.test(bubble)) return muted;
+  for (const t of [0.3, 0.25, 0.2, 0.15, 0.1, 0.05]) {
+    const c = mixHex(ink, bubble, t);
+    if (contrast(c, bubble) >= 4.5) return c;
+  }
+  return ink;
+}
+
+/**
+ * Our bubble's gloss (#145 Η): the accent from a lighter top to a deeper foot, a light line along
+ * its top inside and a soft shadow in its own colour. The top is lightened only as far as the
+ * words on it read as well as on the plain accent (4.5:1, or the accent's own where it is less).
+ */
+export function glossColors(primary: string, onPrimary: string): { top: string; css: string; shadow: string } {
+  const need = Math.min(4.5, contrast(onPrimary, primary));
+  const lightWords = contrast(onPrimary, '#000000') > contrast(onPrimary, '#FFFFFF');
+  let top = primary;
+  for (const t of [0.22, 0.16, 0.1, 0.05]) {
+    const c = mixHex(primary, '#FFFFFF', t);
+    if (contrast(onPrimary, c) >= need) {
+      top = c;
+      break;
+    }
+  }
+  // The foot deepens toward what makes the words read more: darker under light words, lighter under dark ones.
+  const foot = mixHex(primary, lightWords ? '#000000' : '#FFFFFF', 0.14);
+  const css = `linear-gradient(160deg, ${top} 0%, ${primary} 55%, ${foot} 100%)`;
+  return { top, css, shadow: `inset 0px 1px 0px rgba(255, 255, 255, 0.35), 0px 8px 20px -8px ${withAlpha(primary, 0.7)}` };
+}

@@ -81,6 +81,7 @@ import { BackIcon, GlobeIcon, MoreIcon, PlusIcon, ShieldIcon, TimerIcon } from '
 import { canDial, DialTile } from '../components/dial-tile';
 import { useDirectNow } from '../components/mode-picker';
 import { CollectionSign, PhoneSign, ShortcutTile, VideoSign } from '../components/shortcut-tile';
+import { Halo } from '../components/halo';
 import { AVATAR_COLORS, AVATAR_SIGNS, KeyFace } from '../components/key-face';
 import { ThreadArrows, useThreadAway } from '../components/thread-arrows';
 import { ThreadFollow } from '../lib/thread-follow';
@@ -7195,7 +7196,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           accessibilityLabel={selectedContact ? t('Change picture') : undefined}
         >
           {selectedContact ? (
-            <KeyFace identity={selectedIdentity} name={contactName(selectedContact, shownContacts) ?? ''} size={104} avatar={selectedAvatar} />
+            <Halo size={104}>
+              <KeyFace identity={selectedIdentity} name={contactName(selectedContact, shownContacts) ?? ''} size={104} avatar={selectedAvatar} />
+            </Halo>
           ) : null}
           {selectedContact ? (
             <View style={styles.badge}>

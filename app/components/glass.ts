@@ -5,7 +5,7 @@
 import { Platform, type ViewStyle } from 'react-native';
 
 import { useTheme } from '../theme/context';
-import { CAN_BLUR, GLASS_BLUR, glassLift, glassSide } from '../theme/glass';
+import { CAN_BLUR, GLASS_BLUR, glassEdge, glassLift, glassSide } from '../theme/glass';
 
 // What the glass look (theme/glass.ts) adds to a view, as in LPHL FASOULI (src/components/glass.ts).
 
@@ -28,8 +28,22 @@ export function useGlassBlur(): ViewStyle | null {
   return useTheme().look.look === 'glass' && CAN_BLUR ? BLUR : null;
 }
 
-/** Under glass in panes, a card's lift as on the panel's Home: an inner highlight on its top edge and a soft shadow. */
+/**
+ * Under glass in panes, a card's lift (#145 Η, deep glass): an inner highlight on its top edge, a
+ * soft deep shadow, an edge lit from the top left, and where the engine can, what lies behind it
+ * blurred and made more vivid.
+ */
 export function useGlassLift(): ViewStyle | null {
   const { look, scheme } = useTheme();
-  return look.look === 'glass' && look.glassKind === 'cards' ? { boxShadow: glassLift(glassSide(scheme)) } : null;
+  if (look.look !== 'glass' || look.glassKind !== 'cards') return null;
+  const side = glassSide(scheme);
+  const edge = glassEdge(side);
+  return {
+    boxShadow: glassLift(side),
+    borderTopColor: edge.lit,
+    borderLeftColor: edge.half,
+    borderRightColor: edge.plain,
+    borderBottomColor: edge.plain,
+    ...(CAN_BLUR ? BLUR : null),
+  };
 }

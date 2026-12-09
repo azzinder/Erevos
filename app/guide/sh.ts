@@ -163,6 +163,8 @@ mikrofona, a listovi iskaču odozdo.
 razgovor kontakta otvara se pored liste umjesto preko nje; od 1280 tačaka širine, **Detalji** kontakta stoje pored
 razgovora.}
 
+**Izgled:** pozdrav je velik i prelazi u boju naglaska. Ispod su pločice: **Nepročitano** u svijetlom prstenu, **Podsjetnik** i **Putevi**, tačka za svaki put prema van, upaljena dok radi (dodirni za Puteve). Dok dijeliš gdje si, tamna pilula na samom vrhu to kaže; dodirni je da vidiš s kim. Sa staklom, kartice su duboko staklo, s ivicama osvijetljenim odozgo slijeva; tvoje poruke sjaje u boji naglaska, a tuđe su od stakla. **Svila** ima blagu polarnu svjetlost i fino zrno iza svojih traka, a slika kontakta u njegovim detaljima i u pozivu ima svjetlosni oreol, koji polako diše tokom poziva dok su **Efekti kretanja** uključeni.
+
 **Prikvačeni i arhivirani:** na početnom ekranu zadržite bilo koji razgovor, s kontaktom ili grupom{+, na Matrixu,
 XMPP-u, Nostru ili u SMS-u}{-{~, pa i SMS razgovor}}, za **Prikvači na vrh**, **Arhiviraj** i, na Androidu, **Utišaj ovaj razgovor**. Najviše 10
 razgovora ostaje prikvačeno. Arhivirani razgovor napušta popis dok iz njega ne stigne nova poruka; dodirnite

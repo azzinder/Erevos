@@ -175,6 +175,8 @@ message vocal bougent pendant la lecture, une lumière lente tourne autour du mi
 **Réglages** en bas, et la discussion d’un contact s’ouvre à côté de la liste au lieu de la recouvrir ; à partir de 1280 points de large, les
 **Détails** du contact se tiennent à côté de la discussion.}
 
+**L’apparence :** le salut est grand et se fond dans la couleur d’accent. Dessous, des tuiles : **Non lus** dans un anneau lumineux, **Rappel** et **Voies**, un point pour chaque chemin vers l’extérieur, allumé tant qu’il marche (touche-la pour les Voies). Tant que tu partages où tu es, une pilule sombre tout en haut le dit ; touche-la pour voir avec qui. Avec le verre, les cartes sont en verre profond, leurs bords éclairés d’en haut à gauche ; tes messages brillent dans l’accent et ceux des autres sont en verre. **Soie** a de douces aurores boréales et un grain fin derrière ses rubans, et la photo d’un contact dans ses détails et pendant un appel a un halo de lumière, qui respire lentement pendant l’appel tant que les **Effets de mouvement** sont activés.
+
 **Épinglées et archivées :** garde le doigt sur n’importe quelle discussion de l’écran d’accueil, d’un contact ou d’un
 groupe{~, |}{+sur Matrix, XMPP, Nostr ou en SMS}{-{~ou d’une conversation SMS}}, pour **Épingler en haut**, **Archiver** et, sur Android, **Mettre cette
 discussion en sourdine**. Au plus 10 discussions restent épinglées. Une discussion archivée quitte la liste jusqu’à ce

@@ -5,8 +5,10 @@
 import { useEffect, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 
+import { gradientStyle } from '../components/glass';
 import { KeyboardAvoidingView } from '../components/keyboard';
 import { Button, Input, Text, TextButton } from '../components/ui';
+import { mixHex, withAlpha } from '../theme/colors';
 import { useColors, useTheme } from '../theme/context';
 
 import { BiometricError, biometricOffered, biometricOfferedBefore, unlockWithBiometric } from './biometric';
@@ -102,7 +104,9 @@ export function PasswordGate({ config, onUnlock }: { config: LockConfig; onUnloc
   return (
     <KeyboardAvoidingView behavior="padding" style={[styles.container, { backgroundColor: colors.ground }]}>
       <View style={styles.column}>
-        <Logo />
+        <Orb>
+          <Logo />
+        </Orb>
         <Text variant="title">{editionName()}</Text>
         <Text tone="muted" style={styles.body}>
           {t('Enter your password')}
@@ -140,6 +144,28 @@ export function PasswordGate({ config, onUnlock }: { config: LockConfig; onUnloc
         ) : null}
       </View>
     </KeyboardAvoidingView>
+  );
+}
+
+/**
+ * A sphere of light in the edition's colours behind the mark (#145 Η): lit from the top left,
+ * glowing around. Behind the mark, so the mark keeps its own colours.
+ */
+function Orb({ children }: { children: React.ReactNode }) {
+  const colors = useColors();
+  const size = 112;
+  const hi = mixHex(colors.primary, '#FFFFFF', 0.5);
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <View
+        pointerEvents="none"
+        style={[
+          { position: 'absolute', width: size, height: size, borderRadius: size / 2, boxShadow: `0px 12px 40px -6px ${withAlpha(colors.primary, 0.7)}`, opacity: 0.9 },
+          gradientStyle(`radial-gradient(circle at 30% 25%, ${hi} 0%, ${colors.primary} 45%, ${mixHex(colors.primary, '#000000', 0.35)} 100%)`),
+        ]}
+      />
+      {children}
+    </View>
   );
 }
 

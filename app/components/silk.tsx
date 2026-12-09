@@ -7,11 +7,14 @@ import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
 import { mixHex, withAlpha } from '../theme/colors';
+import { gradientStyle } from './glass';
 
 // The «Silk» wallpaper (#139): three soft ribbons in the edition's colours, the accent, a lighter
 // accent and a blue, lying over the ground. With the motion effects on they drift slowly, each on
 // its own time (11, 13 and 9 seconds, there and back); off, they stay where they start. Soft edges
 // come from a wide faint stroke of the same colours rather than a blur filter, which phones draw slowly.
+// Behind them lie the northern lights (#145 Η): soft clouds of the same colours; over all, a fine
+// film grain, drawn once as a tile of specks.
 
 const BLUE = '#6E9EE6';
 
@@ -44,6 +47,33 @@ export function silkColors(accent: string, dark: boolean): [string, string][] {
     [dark ? mixHex(hi, '#FFFFFF', 0.4) : '#FFFFFF', hi],
   ];
 }
+
+/** The northern lights behind the ribbons: four soft clouds of the edition's colours (#145 Η). */
+export function auroraLayers(accent: string, dark: boolean): string[] {
+  const [a1, a2, a3] = [accent, BLUE, mixHex(accent, '#FFFFFF', 0.45)];
+  const k = dark ? 1 : 0.65;
+  const cloud = (w: number, h: number, x: number, y: number, c: string, a: number) =>
+    `radial-gradient(ellipse ${w}% ${h}% at ${x}% ${y}%, ${withAlpha(c, Math.round(a * k * 100) / 100)} 0%, ${withAlpha(c, 0)} 70%)`;
+  return [cloud(48, 34, 78, 8, a1, 0.42), cloud(50, 36, 12, 38, a2, 0.34), cloud(56, 40, 85, 70, a3, 0.3), cloud(50, 34, 20, 95, a1, 0.3)];
+}
+
+/** Film grain: a tile of 160 by 160 with specks at random, the same each time, light and dark. */
+export function grainXml(dark: boolean): string {
+  let seed = 7;
+  const next = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  const specks: string[] = [];
+  for (let i = 0; i < 900; i++) {
+    const light = next() < 0.5;
+    const o = (0.05 + next() * (dark ? 0.1 : 0.08)).toFixed(3);
+    specks.push(`<rect x="${Math.floor(next() * 160)}" y="${Math.floor(next() * 160)}" width="1" height="1" fill="${light ? '#FFFFFF' : '#000000'}" fill-opacity="${o}"/>`);
+  }
+  return `<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="g" width="160" height="160" patternUnits="userSpaceOnUse">${specks.join('')}</pattern></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`;
+}
+
+const GRAIN = { dark: grainXml(true), light: grainXml(false) };
 
 function ribbonXml(d: string, [from, to]: [string, string], i: number, strength: number): string {
   const id = `s${i}`;
@@ -88,8 +118,12 @@ function Ribbon({ xml, to, ms, moving }: { xml: string; to: (typeof RIBBONS)[num
 export function Silk({ ground, accent, dark, moving }: { ground: string; accent: string; dark: boolean; moving: boolean }) {
   const colors = useMemo(() => silkColors(accent, dark), [accent, dark]);
   const strength = dark ? 0.9 : 0.75;
+  const aurora = useMemo(() => auroraLayers(accent, dark), [accent, dark]);
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: ground, overflow: 'hidden' }]}>
+      {aurora.map((layer, i) => (
+        <View key={`a${i}`} style={[StyleSheet.absoluteFill, gradientStyle(layer)]} />
+      ))}
       {/* A little larger than the screen, so a drift never shows an edge. */}
       <View style={{ position: 'absolute', top: -40, left: -40, right: -40, bottom: -40 }}>
         {RIBBONS.map((r, i) => (
@@ -98,6 +132,9 @@ export function Silk({ ground, accent, dark, moving }: { ground: string; accent:
       </View>
       {/* A veil of the ground, so the screens' text reads over the ribbons. */}
       <View style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(ground, dark ? 0.28 : 0.22) }]} />
+      <View style={StyleSheet.absoluteFill}>
+        <SvgXml xml={dark ? GRAIN.dark : GRAIN.light} width="100%" height="100%" />
+      </View>
     </View>
   );
 }

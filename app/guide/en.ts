@@ -162,6 +162,8 @@ a slow light goes round the microphone, and sheets spring up from below.
 and a contact's chat opens beside the list instead of over it; from 1280 points wide, the contact's
 **Details** stand beside the chat.}
 
+**The look:** the greeting is large and fades into the accent. Under it, tiles: **Unread** in a lit ring, **Reminder**, and **Ways**, a dot for each way out, lit while it works (tap it for the Ways). While you share where you are, a dark pill at the very top says so; tap it to see with whom. Under glass the cards are deep glass, their edges lit from the top left; your messages shine in the accent and theirs are glass. **Silk** has soft northern lights and a fine grain behind its ribbons, and a contact's picture in its details and in a call has a halo of light, which breathes slowly during a call while **Motion effects** are on.
+
 **Pinned and archived:** hold any chat down on the home screen, a contact's or a group's{~, |}{+on Matrix, XMPP, Nostr or
 SMS}{-{~or an SMS conversation}}, for **Pin to the top**, **Archive** and, on Android, **Mute this chat**. At most 10 chats stay pinned. An
 archived chat leaves the list until a new message comes from it; tap **Archived** at the top to see what you archived,{~

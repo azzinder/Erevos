@@ -65,7 +65,9 @@ test('motion: on by default, kept off when chosen off, and never while the phone
 test('the home screen: greeting, cards, faces, the bar; hidden chats never there', () => {
   const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
   assert.match(home, /t\(greeting\(/);
-  assert.match(home, /<SummaryCards /);
+  assert.match(home, /<SummaryCards\s/);
+  assert.match(home, /<GradientWords words=\{t\(greeting\(/);
+  assert.match(home, /<LiveIsland \/>/);
   assert.match(home, /<PinnedFaces/);
   assert.match(home, /<BottomBar current="messages"/);
   for (const [file, tab] of [['contacts', 'contacts'], ['phone', 'calls'], ['collection', 'collection'], ['devices', 'devices']])

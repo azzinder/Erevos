@@ -51,8 +51,8 @@ const GLASS = {
     well: 'rgba(255, 255, 255, 0.55)',
     wellStrong: 'rgba(255, 255, 255, 0.82)',
     edge: 'rgba(22, 33, 26, 0.12)',
-    hi: 'rgba(255, 255, 255, 0.75)',
-    shadow: '0px 12px 30px rgba(22, 33, 26, 0.12)',
+    hi: 'rgba(255, 255, 255, 0.95)',
+    shadow: '0px 20px 40px -24px rgba(60, 40, 120, 0.35)',
     /** The bars' glass over the wallpaper's top, where an opaque color is needed (the site's theme-color). */
     bar: '#FBFCFD',
     /** Pop-overs where nothing blurs what lies under them: nearly opaque (the site's --glass-solid). */
@@ -72,8 +72,8 @@ const GLASS = {
     well: 'rgba(255, 255, 255, 0.07)',
     wellStrong: 'rgba(255, 255, 255, 0.13)',
     edge: 'rgba(255, 255, 255, 0.16)',
-    hi: 'rgba(255, 255, 255, 0.1)',
-    shadow: '0px 14px 36px rgba(0, 0, 0, 0.3)',
+    hi: 'rgba(255, 255, 255, 0.14)',
+    shadow: '0px 20px 40px -24px rgba(0, 0, 0, 0.7)',
     bar: '#131118',
     solid: 'rgba(19, 17, 24, 0.97)',
     haze: 'rgba(19, 17, 24, 0.45)',
@@ -239,6 +239,16 @@ export function glassHaze(side: GlassSide): string {
 }
 export function glassLift(side: GlassSide): string {
   return `inset 0px 1px 0px ${GLASS[side].hi}, ${GLASS[side].shadow}`;
+}
+
+/**
+ * The deep glass's edge (#145 Η): light falls on it from the top left, so those two sides are
+ * bright and the others keep the plain edge, as a gradient border would show it.
+ */
+export function glassEdge(side: GlassSide): { lit: string; half: string; plain: string } {
+  return side === 'noon'
+    ? { lit: 'rgba(255, 255, 255, 0.95)', half: 'rgba(255, 255, 255, 0.7)', plain: GLASS.noon.edge }
+    : { lit: 'rgba(255, 255, 255, 0.26)', half: 'rgba(255, 255, 255, 0.16)', plain: 'rgba(255, 255, 255, 0.07)' };
 }
 
 /** The glass's tokens for the one pane the screens lie on. */

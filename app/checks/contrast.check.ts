@@ -10,9 +10,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { timeInk } from '../theme/bubbles';
-import { buildColors, contrast, CUSTOM_GROUNDS, PALETTE_CHOICES, rawAccent, STYLES, takesGlass, type FrameText } from '../theme/colors';
-import { barColor, GLASS_KINDS, glassSide, inkGround, wallLayers, withLook } from '../theme/glass';
+import { buildColors, contrast, CUSTOM_GROUNDS, glossColors, timeInk, PALETTE_CHOICES, rawAccent, STYLES, takesGlass, type FrameText } from '../theme/colors';
+import { barColor, glassEdge, GLASS_KINDS, glassSide, inkGround, wallLayers, withLook } from '../theme/glass';
 import { DEFAULT_LOOK } from '../theme/look';
 
 const SCHEMES = ['light', 'dark'] as const;
@@ -70,4 +69,22 @@ test('the dark side is a dark grey (#131118), not near-black, and its text is no
   const c = buildColors(DEFAULT_LOOK.style, 'dark', DEFAULT_LOOK.palette, DEFAULT_LOOK);
   const g = withLook(c, { look: 'glass', style: DEFAULT_LOOK.style, scheme: 'dark', palette: DEFAULT_LOOK.palette, customAccent: DEFAULT_LOOK.customAccent, glassKind: DEFAULT_LOOK.glassKind, blur: false });
   for (const ink of [c.text, g.text]) assert.notEqual(ink.toUpperCase(), '#FFFFFF');
+});
+
+test('our glossy bubble: its lighter top keeps the words as readable as the plain accent (#145 Η)', () => {
+  for (const style of STYLES) {
+    for (const scheme of SCHEMES) {
+      for (const palette of PALETTE_CHOICES) {
+        const c = buildColors(style, scheme, palette, { customAccent: '#0EA5E9', frameText: 'palette' });
+        const { top, css } = glossColors(c.primary, c.onPrimary);
+        assert.ok(css.startsWith(`linear-gradient(160deg, ${top} 0%`), `${style} ${scheme} ${palette}: gradient`);
+        assert.ok(contrast(c.onPrimary, top) >= Math.min(4.5, contrast(c.onPrimary, c.primary)) - 0.001, `${style} ${scheme} ${palette}: top`);
+      }
+    }
+  }
+  // The deep glass's edge: lit from the top left, brighter than the plain edge.
+  for (const side of ['noon', 'dusk'] as const) {
+    const e = glassEdge(side);
+    assert.notEqual(e.lit, e.plain);
+  }
 });
