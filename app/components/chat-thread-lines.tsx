@@ -32,6 +32,9 @@ import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { bubbleStyles, NO_GLOSS } from '../theme/bubbles';
 import { useColors, useMotion, useTheme } from '../theme/context';
 import { VoiceBars } from './voice-bars';
+import { AnswersPill } from './face-stack';
+
+const NO_PEOPLE: { identity: string }[] = [];
 import { type SmsMessage } from '../modules/erevos-sms';
 import { press, tap } from '../lib/haptics';
 import { t, locale, plural, useLang } from '../lib/i18n';
@@ -260,7 +263,7 @@ export type LineLook = { styles: ReturnType<typeof makeStyles>; b: ReturnType<ty
 
 // A message of the thread. It draws again only when what it shows changes, not each time the
 // chat does (a voice message playing, a note), which keeps a long thread light to scroll.
-export const MessageLine = memo(function MessageLine({ message, quoted, name, newDay, tail, lit, played, photo, taking, stranger = false, plays, canAnswer, waits, choosing = false, chosen = false, answers = 0, holds = false, styles, b, colors, acts }: LineLook & {
+export const MessageLine = memo(function MessageLine({ message, quoted, name, newDay, tail, lit, played, photo, taking, stranger = false, plays, canAnswer, waits, choosing = false, chosen = false, answers = 0, answerPeople, holds = false, styles, b, colors, acts }: LineLook & {
   message: Message;
   /** The message it answers, when here. */
   quoted?: Message;
@@ -287,6 +290,8 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
   chosen?: boolean;
   /** How many answers its thread has, shown under it outside a thread (lib/chat-parts.ts threadSizes). */
   answers?: number;
+  /** Who wrote those answers, for their faces (#145 Ι). */
+  answerPeople?: { identity: string; name?: string }[];
   /** The line that the contact came onto this phone's relay with its invite, while they are there:
    *  Take back shows under it (lib/invite-place.ts holdsPlace). */
   holds?: boolean;
@@ -421,9 +426,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
         </View>
       </Pressable>
       {answers > 0 && !choosing ? (
-        <View style={{ alignSelf: message.mine ? 'flex-end' : 'flex-start', paddingHorizontal: space.sm }}>
-          <TextButton title={plural(answers, '{n} answer in the thread', '{n} answers in the thread')} onPress={() => acts.thread(message.tag)} />
-        </View>
+        <AnswersPill count={answers} people={answerPeople ?? NO_PEOPLE} mine={message.mine} onPress={() => acts.thread(message.tag)} />
       ) : null}
       {holds && !choosing ? (
         <View style={{ alignSelf: message.mine ? 'flex-end' : 'flex-start', paddingHorizontal: space.sm }}>

@@ -20,12 +20,14 @@ import { useGroupsWhere } from './groups-at';
 import { BackIcon, MoreIcon, ShieldIcon } from './icons';
 import { KeyboardPaddedView } from './keyboard';
 import { PasswordSheet } from './PasswordSheet';
+import { FaceStack } from './face-stack';
+import { ThreadTop } from './message-parts';
 import { KeyFace } from './key-face';
 import { LinkedText } from './linked-text';
 import { usePublicGroup } from './public-group';
 import { chosenStyle } from './select-bar';
 import { PhoneSign, ShortcutTile, VideoSign } from './shortcut-tile';
-import { ThreadArrows, useThreadAway } from './thread-arrows';
+import { ThreadArrows, useFreshAway, useThreadAway } from './thread-arrows';
 import { Button, Card, Chip, Field, Input, Row, Sheet, Text, TextButton } from './ui';
 import { choose, confirm } from '../lib/alert';
 import { screenOfGroup, showOnScreen } from '../lib/background';
@@ -490,6 +492,8 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   const out = info.status !== 'in';
   // The messages shown: those of the thread shown alone, or all.
   const lines = parts.thread ? shown.filter(parts.inThread) : shown;
+  // Members' messages that came while the thread was up from its end, for «↓ N new» (#145 Ι).
+  const freshAway = useFreshAway(away.end, lines.reduce((n, m) => (m.from ? n + 1 : n), 0), `${id}|${parts.thread ?? ''}`);
   const going = out ? null : groupCallGoingOn(id);
   // Who asks for this phone's contact link, but a contact here already: the first, the rest wait
   // in the members sheet.
@@ -508,8 +512,10 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
       : t('You are not in this group')
     : writing.length === 1
       ? t('{name} is typing…', { name: name(writing[0]) })
-      : writing.length > 1
-        ? t('{n} are typing…', { n: writing.length })
+      : writing.length === 2
+        ? t('{a} and {b} are typing…', { a: name(writing[0]), b: name(writing[1]) })
+        : writing.length > 2
+          ? t('{n} are typing…', { n: writing.length })
         : (pub.caption ?? t('Group · encrypted'));
   return (
     <KeyboardPaddedView bottom={insets.bottom} style={styles.screen}>
@@ -528,7 +534,12 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
                 {parts.thread ? t('Thread · {name}', { name: info.name }) : info.name}
               </Text>
               <View style={styles.subtitle}>
-                {out || narrow ? null : <ShieldIcon color={colors.success} size={11} />}
+                {/* Who is typing, by their faces as well as their names (#145 Ι). */}
+                {writing.length > 0 && !out ? (
+                  <FaceStack people={writing.map((identity) => ({ identity, name: name(identity) }))} size={14} />
+                ) : out || narrow ? null : (
+                  <ShieldIcon color={colors.success} size={11} />
+                )}
                 <Text variant="caption" tone="muted" numberOfLines={1} style={{ flex: 1 }}>
                   {caption}
                 </Text>
@@ -558,6 +569,16 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
           </View>
         </>,
       )}
+      {/* In a thread shown alone, back to it in the whole group (#145 Ι). */}
+      {parts.thread ? (
+        <ThreadTop
+          onPress={() => {
+            const root = parts.thread!;
+            parts.closeThread();
+            setTimeout(() => parts.goTo(root), 350);
+          }}
+        />
+      ) : null}
       {going ? (
         <Pressable onPress={() => void call(going.video)} accessibilityRole="button" style={({ pressed }) => [styles.going, pressed && styles.pressed]}>
           <Text variant="bodyStrong" color={colors.accentText}>
@@ -679,6 +700,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
           end={away.end}
           seen={away.seen}
           onSeen={() => left.current && parts.goTo(left.current)}
+          fresh={freshAway}
           onStart={() => {
             parts.stay(true);
             scroll.current?.scrollTo({ y: 0, animated: true });
@@ -720,7 +742,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
             setTypedName(typingMention(text));
             typedHere(text);
           }}
-          placeholder={t('Message {name}', { name: info.name })}
+          placeholder={parts.thread ? t('Answer in the thread…') : t('Message {name}', { name: info.name })}
           maxLength={MAX_GROUP_TEXT}
           onSend={() => void send()}
           voice={media.voice}

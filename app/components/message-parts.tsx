@@ -56,6 +56,12 @@ export function Quote({ name, line, ink, onPress, onClose }: {
           {line || t('The message is not on this phone.')}
         </Text>
       </View>
+      {/* Inside a bubble, an arrow says a tap goes up to it, where it is lit for a moment (#145 Ι). */}
+      {onPress && !onClose ? (
+        <Text accessibilityElementsHidden importantForAccessibility="no" style={[ink, { fontSize: 16, fontWeight: '700', opacity: 0.85 }]}>
+          ↑
+        </Text>
+      ) : null}
       {onClose ? (
         <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={t('Cancel')} hitSlop={10}>
           <Text style={{ fontSize: 18, color: colors.textMuted }}>✕</Text>
@@ -222,6 +228,35 @@ export function PreviewCard({ preview, ink }: { preview: Preview; ink?: StylePro
           {site}
         </Text>
       </View>
+    </Pressable>
+  );
+}
+
+/**
+ * Over a thread shown alone (#145 Ι): «To the message ↑», back to the whole chat at the thread's
+ * first message, lit a moment there.
+ */
+export function ThreadTop({ onPress }: { onPress: () => void }) {
+  const colors = useColors();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => ({
+        alignSelf: 'center',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        marginVertical: 6,
+        paddingHorizontal: 14,
+        minHeight: 34,
+        borderRadius: radius.pill,
+        backgroundColor: pressed ? withAlpha(colors.primary, 0.22) : withAlpha(colors.primary, 0.12),
+      })}
+    >
+      <Text variant="label" color={colors.accentText} style={{ fontSize: 13 }}>
+        {t('To the message ↑')}
+      </Text>
     </Pressable>
   );
 }

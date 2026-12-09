@@ -10,7 +10,8 @@ import { ask } from '../lib/alert';
 import { bytesSource, readFile, takeOffRelay } from '../lib/attachments';
 import { cardWords } from '../lib/card-share';
 import { chatText, exportAsked, exportName } from '../lib/chat-export';
-import { choose as chooseOption, editableWords, joinedText, placeWords, pollOpen, pollWords, stillEditable, threadRoots, threadSizes, type Place, type Poll } from '../lib/chat-parts';
+import { AnswersPill } from './face-stack';
+import { choose as chooseOption, editableWords, joinedText, placeWords, pollOpen, pollWords, stillEditable, threadRoots, threadSizes, threadWriters, type Place, type Poll } from '../lib/chat-parts';
 import { CAN_COPY, copyText } from '../lib/clipboard';
 import type { Among } from '../lib/contact-book';
 import { canForward, forwardToGroup, handForward, type Forwardable } from '../lib/forward';
@@ -232,6 +233,16 @@ export function useGroupMessages({ id, info, messages, name, onNote, scroll, at,
   // Each message's thread, by tag, and how many answers each thread has.
   const roots = useMemo(() => threadRoots(messages.filter((m) => !m.note && m.tag)), [messages]);
   const sizes = useMemo(() => threadSizes(roots), [roots]);
+  // Who answered in each thread, for the faces beside its count (#145 Ι): members, not us.
+  const answerers = useMemo(() => {
+    const at = new Map<string, GroupMessage>();
+    for (const m of messages) if (!m.note && m.tag && !at.has(m.tag)) at.set(m.tag, m);
+    const writers = threadWriters(roots, (tag) => (at.has(tag) ? (at.get(tag)!.from ?? '') : undefined), (tag) => at.get(tag)?.at ?? 0);
+    const people = new Map<string, { identity: string; name: string }[]>();
+    for (const [root, list] of writers) people.set(root, list.filter((w) => w !== '').map((identity) => ({ identity, name: name(identity) })));
+    return people;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roots, messages]);
   // A thread whose first message is gone shows no more; another group shown leaves it, and the choosing.
   useEffect(() => {
     if (thread && !roots.has(thread)) setThread(null);
@@ -625,11 +636,7 @@ export function useGroupMessages({ id, info, messages, name, onNote, scroll, at,
     threadCount: (m: GroupMessage): ReactNode => {
       const n = thread || m.note ? 0 : (sizes.get(m.tag) ?? 0);
       if (!n) return null;
-      return (
-        <View style={{ alignSelf: m.from ? 'flex-start' : 'flex-end', paddingHorizontal: space.sm }}>
-          <TextButton title={plural(n, '{n} answer in the thread', '{n} answers in the thread')} onPress={() => openThread(m.tag)} />
-        </View>
-      );
+      return <AnswersPill count={n} people={answerers.get(m.tag) ?? []} mine={!m.from} onPress={() => openThread(m.tag)} />;
     },
     /** The thread shown alone, by the tag of its first message, or null. */
     thread,

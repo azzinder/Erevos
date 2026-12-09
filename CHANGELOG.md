@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Threads and answers** (#145, part Ι): a message answered shows how many answers with the faces of who wrote them;
+  a quote's ↑ goes up to the message it answers and lights it; a thread has **To the message ↑** and **Answer in the
+  thread…**; scrolled up, **↓ N new messages** counts what came; in a group, two typing are named both, with faces.
 - **Search with filters** (#145, part Κ): under the home screen's search, chips narrow it to **Photos**, **Links**,
   **Voice messages** or **Files**, to one chat, to who wrote, and to today, the last 7 or 30 days or the last year. With
   a kind chosen, every message of that kind is found without typing. The words found are lit, with the words around

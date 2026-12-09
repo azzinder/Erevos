@@ -169,6 +169,8 @@ razgovora.}
 
 **Pretraga s filterima:** dodirni pretragu na vrhu početnog ekrana i ispod se pojave dugmad: **Fotografije**, **Linkovi**, **Glasovne poruke** i **Fajlovi**, **U kojem razgovoru**, **Od koga**, i koliko unazad (**Danas**, **Posljednjih 7 dana**, **Posljednjih 30 dana**, **Posljednja godina**). Kad izabereš vrstu, ne moraš ništa kucati: pronađu se sve poruke te vrste. Riječi koje tražiš svijetle u svakoj pronađenoj poruci, pronađene fotografije prikazuju se u mreži, a dodir otvara razgovor na toj poruci. Pretraga se radi samo na ovom uređaju: ništa od nje ne ide na server.
 
+**Niti i odgovori:** ispod poruke na koju je odgovoreno, oznaka kaže koliko odgovora ima njena nit, s licima onih koji su ih napisali; dodirni je da otvoriš nit. U niti, **Na poruku ↑** vraća na njenu prvu poruku u cijelom razgovoru, a polje kaže **Odgovori u niti…**. U poruci koja odgovara na drugu, ↑ pored citata ide do te poruke i nakratko je osvijetli. Kad si gore dok poruke stižu, strelica nadolje ih broji: **↓ 3 nove poruke**. U grupi, kad pišu dvoje, imenovani su oboje, s licima.
+
 **Prikvačeni i arhivirani:** na početnom ekranu zadržite bilo koji razgovor, s kontaktom ili grupom{+, na Matrixu,
 XMPP-u, Nostru ili u SMS-u}{-{~, pa i SMS razgovor}}, za **Prikvači na vrh**, **Arhiviraj** i, na Androidu, **Utišaj ovaj razgovor**. Najviše 10
 razgovora ostaje prikvačeno. Arhivirani razgovor napušta popis dok iz njega ne stigne nova poruka; dodirnite

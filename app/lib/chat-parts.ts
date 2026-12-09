@@ -442,3 +442,30 @@ export function threadSizes(roots: Map<string, string>): Map<string, number> {
   for (const [tag, root] of roots) if (tag !== root) sizes.set(root, (sizes.get(root) ?? 0) + 1);
   return sizes;
 }
+
+/**
+ * Who answered in each thread (#145 Ι): by its first message's tag, the writers of its answers,
+ * each once, the latest first, `most` at most. `whoOf` names a message's writer by its tag: '' for
+ * us, a contact's or a member's key otherwise, undefined when unknown.
+ */
+export function threadWriters(roots: Map<string, string>, whoOf: (tag: string) => string | undefined, order: (tag: string) => number, most = 4): Map<string, string[]> {
+  const byRoot = new Map<string, string[]>();
+  for (const [tag, root] of roots) {
+    if (tag === root) continue;
+    const list = byRoot.get(root) ?? [];
+    list.push(tag);
+    byRoot.set(root, list);
+  }
+  const writers = new Map<string, string[]>();
+  for (const [root, tags] of byRoot) {
+    const seen: string[] = [];
+    for (const tag of [...tags].sort((a, b) => order(b) - order(a))) {
+      const who = whoOf(tag);
+      if (who === undefined || seen.includes(who)) continue;
+      seen.push(who);
+      if (seen.length >= most) break;
+    }
+    writers.set(root, seen);
+  }
+  return writers;
+}

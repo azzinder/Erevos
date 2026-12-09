@@ -181,6 +181,8 @@ message vocal bougent pendant la lecture, une lumière lente tourne autour du mi
 
 **Recherche avec filtres :** touche la recherche en haut de l’écran d’accueil et des puces apparaissent dessous : **Photos**, **Liens**, **Messages vocaux** et **Fichiers**, **Dans quelle discussion**, **De qui**, et jusqu’à quand (**Aujourd’hui**, **7 derniers jours**, **30 derniers jours**, **Dernière année**). Avec un type choisi, inutile de taper : tous les messages de ce type sont trouvés. Les mots cherchés sont mis en lumière dans chaque message trouvé, les photos trouvées s’affichent en grille, et un toucher ouvre la discussion à ce message. La recherche se fait sur cet appareil seulement : rien n’en part vers un serveur.
 
+**Fils et réponses :** sous un message auquel on a répondu, une pastille dit combien de réponses a son fil, avec les visages de ceux qui les ont écrites ; touche-la pour ouvrir le fil. Dans un fil, **Au message ↑** ramène à son premier message dans toute la discussion, et le champ dit **Répondre dans le fil…**. Dans un message qui répond à un autre, la ↑ près de la citation remonte à celui-ci et l’éclaire un instant. Remonté pendant que des messages arrivent, la flèche vers le bas les compte : **↓ 3 nouveaux messages**. Dans un groupe, deux personnes qui écrivent sont nommées toutes deux, avec leurs visages.
+
 **Épinglées et archivées :** garde le doigt sur n’importe quelle discussion de l’écran d’accueil, d’un contact ou d’un
 groupe{~, |}{+sur Matrix, XMPP, Nostr ou en SMS}{-{~ou d’une conversation SMS}}, pour **Épingler en haut**, **Archiver** et, sur Android, **Mettre cette
 discussion en sourdine**. Au plus 10 discussions restent épinglées. Une discussion archivée quitte la liste jusqu’à ce

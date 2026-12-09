@@ -25,4 +25,7 @@ export const groups: Record<string, string> = {
     "{name} γράφει…",
   "{n} are typing…":
     "{n} γράφουν…",
+  "{a} and {b} are typing…": "{a} και {b} γράφουν…",
+  "To the message ↑": "Στο μήνυμα ↑",
+  "Answer in the thread…": "Απάντηση στο νήμα…",
 };

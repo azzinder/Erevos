@@ -176,6 +176,8 @@ contacto quedan junto al chat.}
 
 **Búsqueda con filtros:** toca la búsqueda arriba en la pantalla de inicio y debajo aparecen botones: **Fotos**, **Enlaces**, **Mensajes de voz** y **Archivos**, **En qué chat**, **De quién** y hasta cuándo (**Hoy**, **Últimos 7 días**, **Últimos 30 días**, **Último año**). Con un tipo elegido no hace falta escribir: se encuentran todos los mensajes de ese tipo. Las palabras que buscas se resaltan en cada mensaje encontrado, las fotos encontradas se ven en cuadrícula y un toque abre el chat en ese mensaje. La búsqueda se hace solo en este dispositivo: nada de ella va a un servidor.
 
+**Hilos y respuestas:** bajo un mensaje respondido, una etiqueta dice cuántas respuestas tiene su hilo, con las caras de quienes las escribieron; tócala para abrir el hilo. En un hilo, **Al mensaje ↑** vuelve a su primer mensaje en todo el chat, y el campo dice **Responder en el hilo…**. En un mensaje que responde a otro, la ↑ junto a la cita sube a ese y lo ilumina un momento. Si subiste mientras llegan mensajes, la flecha hacia abajo los cuenta: **↓ 3 mensajes nuevos**. En un grupo, si escriben dos, se nombran ambos, con sus caras.
+
 **Fijados y archivados:** mantén pulsado cualquier chat en la pantalla de inicio, de un contacto o de un grupo{~, de
 |}{+Matrix, XMPP, Nostr o SMS}{-{~una conversación SMS}}, para **Fijar arriba**, **Archivar** y, en Android, **Silenciar este chat**. Como mucho 10
 chats quedan fijados. Un chat archivado sale de la lista hasta que llega un mensaje nuevo de él; toca **Archivadas**

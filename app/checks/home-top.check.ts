@@ -175,3 +175,19 @@ test('photos found are read a few at a time, never one to see once; a chat, pers
   const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
   assert.match(home, /t\('Type what to find, or choose Photos, Links, Voice messages or Files\.'\)/);
 });
+
+test('threads: who answered, latest first, each once and four at most; «↓ N new» and the thread\'s own words in place', async () => {
+  const { threadRoots, threadWriters } = await import('../lib/chat-parts');
+  const at: Record<string, number> = { r: 1, a: 2, b: 3, c: 4, d: 5, e: 6, f: 7 };
+  const who: Record<string, string> = { r: 'x', a: 'anna', b: '', c: 'anna', d: 'nikos', e: 'eleni', f: 'maria' };
+  const roots = threadRoots([{ tag: 'r' }, { tag: 'a', re: 'r' }, { tag: 'b', re: 'a' }, { tag: 'c', re: 'r' }, { tag: 'd', re: 'r' }, { tag: 'e', re: 'r' }, { tag: 'f', re: 'r' }]);
+  const writers = threadWriters(roots, (tag) => who[tag], (tag) => at[tag]);
+  assert.deepEqual(writers.get('r'), ['maria', 'eleni', 'nikos', 'anna']);
+  const arrows = readFileSync(new URL('../components/thread-arrows.tsx', import.meta.url), 'utf8');
+  assert.match(arrows, /export function useFreshAway\(/);
+  const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
+  assert.match(chat, /placeholder=\{threadRoot \? t\('Answer in the thread…'\)/);
+  assert.match(chat, /<ThreadTop/);
+  const group = readFileSync(new URL('../components/group-chat.tsx', import.meta.url), 'utf8');
+  assert.match(group, /'\{a\} and \{b\} are typing…'/);
+});

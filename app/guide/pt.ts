@@ -175,6 +175,8 @@ contato ficam ao lado da conversa.}
 
 **Pesquisa com filtros:** toque na pesquisa no topo da tela inicial e aparecem botões por baixo: **Fotos**, **Links**, **Mensagens de voz** e **Arquivos**, **Em qual conversa**, **De quem**, e até quando (**Hoje**, **Últimos 7 dias**, **Últimos 30 dias**, **Último ano**). Com um tipo escolhido não é preciso digitar: todas as mensagens desse tipo são encontradas. As palavras procuradas ficam destacadas em cada mensagem encontrada, as fotos encontradas aparecem em grade, e um toque abre a conversa nessa mensagem. A pesquisa é feita só neste dispositivo: nada dela vai para um servidor.
 
+**Tópicos e respostas:** sob uma mensagem respondida, uma etiqueta diz quantas respostas tem o seu tópico, com os rostos de quem as escreveu; toque nela para abrir o tópico. Num tópico, **Para a mensagem ↑** volta à sua primeira mensagem na conversa inteira, e o campo diz **Responder no tópico…**. Numa mensagem que responde a outra, a ↑ ao lado da citação sobe até ela e a ilumina por um momento. Se você subiu enquanto chegam mensagens, a seta para baixo as conta: **↓ 3 mensagens novas**. Num grupo, duas pessoas digitando aparecem ambas, com seus rostos.
+
 **Fixadas e arquivadas:** segure qualquer conversa na tela inicial, de um contato{+ ou}{-{~,| ou}} de um grupo{-{~ ou de uma conversa de SMS}}{+, no Matrix, XMPP,
 Nostr ou SMS}, para **Fixar no topo**, **Arquivar** e, no Android, **Silenciar esta conversa**. No máximo 10 conversas
 ficam fixadas. Uma conversa arquivada sai da lista até chegar uma mensagem nova dela; toque em **Arquivadas** no topo

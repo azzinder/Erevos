@@ -168,6 +168,8 @@ and a contact's chat opens beside the list instead of over it; from 1280 points 
 
 **Search with filters:** tap the search at the top of the home screen and chips show under it: **Photos**, **Links**, **Voice messages** and **Files**, **In which chat**, **From whom**, and how far back (**Today**, **Last 7 days**, **Last 30 days**, **Last year**). With a kind chosen you need not type: every message of that kind is found. The words you look for are lit in each message found, photos found show as a grid, and a tap opens the chat at that message. The search runs on this device only: nothing of it goes to a server.
 
+**Threads and answers:** under a message answered, a pill says how many answers its thread has, with the faces of those who wrote them; tap it to open the thread. In a thread, **To the message ↑** goes back to its first message in the whole chat, and the field says **Answer in the thread…**. In a message that answers another, the ↑ beside the quote goes up to that one and lights it for a moment. Scrolled up while messages come, the arrow down counts them: **↓ 3 new messages**. In a group, two people typing are named both, with their faces.
+
 **Pinned and archived:** hold any chat down on the home screen, a contact's or a group's{~, |}{+on Matrix, XMPP, Nostr or
 SMS}{-{~or an SMS conversation}}, for **Pin to the top**, **Archive** and, on Android, **Mute this chat**. At most 10 chats stay pinned. An
 archived chat leaves the list until a new message comes from it; tap **Archived** at the top to see what you archived,{~

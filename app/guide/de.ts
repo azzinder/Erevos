@@ -183,6 +183,8 @@ Kontakts neben dem Chat.}
 
 **Suche mit Filtern:** Tippe oben auf dem Startbildschirm auf die Suche, und darunter erscheinen Chips: **Fotos**, **Links**, **Sprachnachrichten** und **Dateien**, **In welchem Chat**, **Von wem** und wie weit zurück (**Heute**, **Letzte 7 Tage**, **Letzte 30 Tage**, **Letztes Jahr**). Mit einer gewählten Art musst du nichts tippen: Jede Nachricht dieser Art wird gefunden. Die gesuchten Wörter leuchten in jeder gefundenen Nachricht, gefundene Fotos erscheinen als Raster, und ein Tippen öffnet den Chat bei dieser Nachricht. Die Suche läuft nur auf diesem Gerät: Nichts davon geht an einen Server.
 
+**Threads und Antworten:** Unter einer beantworteten Nachricht sagt eine Pille, wie viele Antworten ihr Thread hat, mit den Gesichtern derer, die sie schrieben; tippe darauf, um den Thread zu öffnen. In einem Thread führt **Zur Nachricht ↑** zurück zu seiner ersten Nachricht im ganzen Chat, und das Feld sagt **Im Thread antworten…**. In einer Nachricht, die auf eine andere antwortet, geht der ↑ neben dem Zitat zu jener und lässt sie kurz leuchten. Bist du nach oben gescrollt, während Nachrichten kommen, zählt sie der Pfeil nach unten: **↓ 3 neue Nachrichten**. In einer Gruppe werden zwei, die schreiben, beide genannt, mit ihren Gesichtern.
+
 **Angeheftet und archiviert:** Halte auf dem Startbildschirm einen beliebigen Chat gedrückt, den eines Kontakts oder
 einer Gruppe{~, |}{+bei Matrix, XMPP, Nostr oder SMS}{-{~auch eine SMS-Unterhaltung}}, für **Oben anheften**, **Archivieren** und, auf Android, **Diesen Chat
 stummschalten**. Höchstens 10 Chats bleiben angeheftet. Ein archivierter Chat verlässt die Liste, bis eine neue

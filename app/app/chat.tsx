@@ -83,7 +83,7 @@ import { useDirectNow } from '../components/mode-picker';
 import { CollectionSign, PhoneSign, ShortcutTile, VideoSign } from '../components/shortcut-tile';
 import { Halo } from '../components/halo';
 import { AVATAR_COLORS, AVATAR_SIGNS, KeyFace } from '../components/key-face';
-import { ThreadArrows, useThreadAway } from '../components/thread-arrows';
+import { ThreadArrows, useThreadAway, useFreshAway } from '../components/thread-arrows';
 import { ThreadFollow } from '../lib/thread-follow';
 import { Button, Chip, Field, Input, Page, Row, Sheet, Text, TextButton } from '../components/ui';
 import { TorSwitch } from '../components/tor-switch';
@@ -93,7 +93,7 @@ import { MessageMenu, type MenuAction } from '../components/message-menu';
 import { deleteSms, maySendSms, sendSmsAgain, SmsForward, useChatSms } from '../components/sms-message';
 import { UndoBar } from '../components/undo-bar';
 import { SwipeBack } from '../components/swipe-back';
-import { Pinned } from '../components/message-parts';
+import { Pinned, ThreadTop } from '../components/message-parts';
 import { PLAYS_LAST, StickerPicker } from '../components/stickers';
 import { LiveCard } from '../components/live-card';
 import { PlaceSheet } from '../components/place-sheet';
@@ -106,7 +106,7 @@ import { TranslateSheet } from '../components/translate-sheet';
 import { canWriteOut } from '../lib/speech';
 import { canTranslate } from '../lib/translate';
 import { languageOf } from '../lib/translate-ways';
-import { acts, checkedChoices, choose as chooseOption, contentOf, editableWords, joinedText, placeWords, pollWords, pollOpen, previewAfterEdit, stillEditable, threadRoots, threadSizes, withoutPreview, type Carried, type Content, type Place, type Poll } from '../lib/chat-parts';
+import { acts, checkedChoices, choose as chooseOption, contentOf, editableWords, joinedText, placeWords, pollWords, pollOpen, previewAfterEdit, stillEditable, threadRoots, threadSizes, threadWriters, withoutPreview, type Carried, type Content, type Place, type Poll } from '../lib/chat-parts';
 import { cardWords } from '../lib/card-share';
 import { firstLink, fitPreview, previewWay } from '../lib/link-preview';
 import { CAN_PREVIEW, makePreview } from '../lib/make-preview';
@@ -6201,6 +6201,19 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // Each message's thread, by tag, and how many answers each thread has (lib/chat-parts.ts).
   const threadRoots_ = useMemo(() => threadRoots(visible.filter((m) => m.tag && !m.sending && !isCallLine(m.text))), [visible]);
   const threadAnswers = useMemo(() => threadSizes(threadRoots_), [threadRoots_]);
+  // Their messages that came while the thread was up from its end, for «↓ N new» (#145 Ι).
+  const theirsHere = useMemo(() => visible.reduce((n, m) => (m.mine ? n : n + 1), 0), [visible]);
+  const freshAway = useFreshAway(away.end, theirsHere, `${selected ?? ''}|${threadRoot ?? ''}`);
+  // Who answered in each thread, for the faces beside its count (#145 Ι): here only the contact.
+  const threadPeople = useMemo(() => {
+    const people = new Map<string, { identity: string }[]>();
+    const writers = threadWriters(threadRoots_, (tag) => {
+      const m = byTag.get(tag);
+      return m ? (m.mine ? '' : m.peer.slice(CONTACT_PREFIX.length)) : undefined;
+    }, (tag) => byTag.get(tag)?.at ?? 0);
+    for (const [root, who] of writers) people.set(root, who.filter((w) => w !== '').map((identity) => ({ identity })));
+    return people;
+  }, [threadRoots_, byTag]);
   // A thread whose first message is gone shows no more.
   useEffect(() => {
     if (threadRoot && !threadRoots_.has(threadRoot)) setThreadRoot(null);
@@ -8649,6 +8662,17 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
             </Row>
           </View>
         ) : null}
+        {/* In a thread shown alone, back to it in the whole chat (#145 Ι). */}
+        {threadRoot && selected ? (
+          <ThreadTop
+            onPress={() => {
+              const root = threadRoot;
+              const peer = selected;
+              setThreadRoot(null);
+              setTimeout(() => rowDo.current?.goTo(peer, root), 350);
+            }}
+          />
+        ) : null}
         {/* Asked once of someone added by a link or an invite (#134): the name alone proves nothing. */}
         {selectedContact && e2e && !threadRoot && e2e.asksCheck(selectedContact.slice(CONTACT_PREFIX.length)) ? (
           <View style={styles.panel}>
@@ -8882,6 +8906,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   choosing={selection.on}
                   chosen={selection.on && selection.chosen.has(message.id)}
                   answers={threadRoot ? 0 : (threadAnswers.get(message.tag) ?? 0)}
+                  answerPeople={threadPeople.get(message.tag)}
                   holds={placeHeld && isInviteCame(message.text)}
                   styles={styles}
                   b={b}
@@ -8898,6 +8923,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
             end={away.end || later > 0}
             seen={away.seen}
             onSeen={() => left.current.peer && left.current.tag && goTo(left.current.peer, left.current.tag)}
+            fresh={freshAway}
             onStart={toStart}
             onEnd={toEnd}
           />
@@ -8923,7 +8949,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
             <DraftComposer
               draft={draft}
               onChangeText={typed}
-              placeholder={t('Message {name}', { name: selectedName })}
+              placeholder={threadRoot ? t('Answer in the thread…') : t('Message {name}', { name: selectedName })}
               maxLength={4000}
               enterSends
               onSend={() => void send()}

@@ -5,10 +5,11 @@
 import { useRef, useState } from 'react';
 import { Pressable, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
-import { t } from '../lib/i18n';
-import { space, withAlpha } from '../theme/colors';
+import { plural, t } from '../lib/i18n';
+import { radius, space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
 import { EdgeIcon, SeenIcon } from './icons';
+import { Text } from './ui';
 
 // Round arrows over a thread's lower right corner, as messengers have them: to its start (the
 // older), to where it was last seen (the first message that was new when it opened) and to its end
@@ -50,6 +51,17 @@ export function useThreadAway() {
 }
 
 /**
+ * How many of their messages came while the thread was away from its end (#145 Ι): counted from
+ * when it went away, till it is back at the end; another chat (`chat`) starts again. `theirs` is how
+ * many of their messages the chat has now.
+ */
+export function useFreshAway(awayEnd: boolean, theirs: number, chat: string): number {
+  const base = useRef<{ chat: string; from: number } | null>(null);
+  if (!awayEnd || base.current?.chat !== chat) base.current = awayEnd ? { chat, from: theirs } : null;
+  return awayEnd && base.current ? Math.max(0, theirs - base.current.from) : 0;
+}
+
+/**
  * The arrows, while the thread is away from its end (`end`): the one down to the end, and the one up
  * to the start while it is away from that too (`start`). Between them, the one to where the chat was
  * last seen (`seen`, with `onSeen`), for as long as the screen has that place and it is not in
@@ -64,6 +76,7 @@ export function ThreadArrows({
   onEnd,
   seen = false,
   onSeen,
+  fresh = 0,
   bottom = space.md,
 }: {
   start: boolean;
@@ -72,6 +85,8 @@ export function ThreadArrows({
   onEnd: () => void;
   seen?: boolean;
   onSeen?: () => void;
+  /** Their messages that came while away from the end: the arrow down says how many (#145 Ι). */
+  fresh?: number;
   bottom?: number;
 }) {
   const last = seen && !!onSeen;
@@ -80,7 +95,7 @@ export function ThreadArrows({
     <View pointerEvents="box-none" style={{ position: 'absolute', right: space.md, bottom, gap: space.sm }}>
       {start && end ? <Arrow up label={t('To the start of the chat')} onPress={onStart} /> : null}
       {last ? <Arrow seen label={t('To where you left off')} onPress={onSeen} /> : null}
-      {end ? <Arrow label={t('To the end of the chat')} onPress={onEnd} /> : null}
+      {end && fresh > 0 ? <FreshPill n={fresh} onPress={onEnd} /> : end ? <Arrow label={t('To the end of the chat')} onPress={onEnd} /> : null}
     </View>
   );
 }
@@ -106,6 +121,36 @@ function Arrow({ up = false, seen = false, label, onPress }: { up?: boolean; see
       })}
     >
       {seen ? <SeenIcon color={colors.text} size={22} /> : <EdgeIcon color={colors.text} size={22} up={up} />}
+    </Pressable>
+  );
+}
+
+/** «↓ N new», down to the end where they are. */
+function FreshPill({ n, onPress }: { n: number; onPress: () => void }) {
+  const colors = useColors();
+  const words = plural(n, '{n} new message', '{n} new messages');
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${t('To the end of the chat')}, ${words}`}
+      hitSlop={6}
+      style={({ pressed }) => ({
+        alignSelf: 'flex-end',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        height: 42,
+        paddingHorizontal: 14,
+        borderRadius: radius.pill,
+        backgroundColor: pressed ? withAlpha(colors.primary, 0.85) : colors.primary,
+        boxShadow: `0px 6px 18px ${withAlpha(colors.primary, 0.4)}`,
+      })}
+    >
+      <EdgeIcon color={colors.onPrimary} size={18} />
+      <Text variant="label" color={colors.onPrimary} style={{ fontSize: 13 }}>
+        {words}
+      </Text>
     </Pressable>
   );
 }
