@@ -16,4 +16,5 @@ export const chatWriting: Record<string, string> = {
   "You can write as usual. Texts go by {ways}; photos, files and voice messages wait here, encrypted, and go by themselves once the server answers.": "Du kannst wie gewohnt schreiben. Texte gehen über {ways}; Fotos, Dateien und Sprachnachrichten warten hier verschlüsselt und gehen von selbst, sobald der Server wieder antwortet.",
   "You can write as usual. What you send waits here, encrypted, and goes by itself once a way opens.": "Du kannst wie gewohnt schreiben. Was du sendest, wartet hier verschlüsselt und geht von selbst, sobald sich ein Weg öffnet.",
   "Say hello 👋": "Hallo sagen 👋",
+  "Speed {rate}×": "Tempo {rate}×",
 };

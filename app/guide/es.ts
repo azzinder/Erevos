@@ -184,6 +184,8 @@ contacto quedan junto al chat.}
 
 **Los detalles de un contacto en el móvil:** bajo su cara, botones redondos: **Llamar**, **Vídeo**, **Silenciar**, **Buscar** y **Cambiar nombre** (toca la cara para una imagen). Debajo, las pestañas **Fotos**, **Archivos**, **Mensajes de voz** y **Enlaces**, cada una con cuántos hay, abren los medios del chat en ese tipo.
 
+**Mensajes de voz:** un mensaje de voz muestra una onda; toca o desliza sobre ella para ir a ese punto, y suena desde ahí. Mientras suena, la velocidad a su lado pasa por **1×**, **1.5×**, **2×** y vuelve, también para los siguientes mientras el chat está abierto. Escrito con **En palabras** (solo en el teléfono, nunca se envía), sus palabras aparecen también debajo mientras el chat sigue abierto.
+
 **Fijados y archivados:** mantén pulsado cualquier chat en la pantalla de inicio, de un contacto o de un grupo{~, de
 |}{+Matrix, XMPP, Nostr o SMS}{-{~una conversación SMS}}, para **Fijar arriba**, **Archivar** y, en Android, **Silenciar este chat**. Como mucho 10
 chats quedan fijados. Un chat archivado sale de la lista hasta que llega un mensaje nuevo de él; toca **Archivadas**

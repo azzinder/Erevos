@@ -26,10 +26,12 @@ type Step =
 
 const MB = (bytes: number) => Math.round(bytes / 1_000_000);
 
-export function SpeechSheet({ sound, onClose }: {
+export function SpeechSheet({ sound, onClose, onWords }: {
   /** The voice message's sound, read when the sheet opens; null while it is closed. */
   sound: (() => Promise<Uint8Array | null>) | null;
   onClose: () => void;
+  /** Told the words once written out, to show them under the message too (#145 Ν). */
+  onWords?: (words: string) => void;
 }) {
   // Where the model comes from: LPHL's server, or a web folder the owner named (lib/models-server.ts).
   const host = useModelsHost();
@@ -45,7 +47,10 @@ export function SpeechSheet({ sound, onClose }: {
       const audio = await read();
       if (!audio) throw new Error(t("This voice message's sound is gone."));
       const words = await writeOut(audio);
-      if (turn.current === mine) setStep({ at: 'done', words });
+      if (turn.current === mine) {
+        setStep({ at: 'done', words });
+        if (words.trim()) onWords?.(words.trim());
+      }
     } catch (e) {
       if (turn.current === mine) setStep({ at: 'failed', why: errorText(e) });
     }

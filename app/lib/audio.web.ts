@@ -201,13 +201,19 @@ let playing: (() => void) | null = null;
  * One this browser cannot play throws why, for the screen to say; one that is played as it came,
  * with nothing to show (no `onTime`, no `ending`: the walkie-talkie), only ends at once.
  */
-export function playVoice(audio: Uint8Array, onEnd: () => void, onTime?: (ms: number) => void, ending?: string): () => void {
+/** Where a voice message starts, ms, and how fast it plays (1 as recorded). */
+export type PlayWay = { from?: number; rate?: number };
+
+/** The call that stops it, which also moves it to another point (ms) and changes how fast it plays (#145 Ν). */
+export type VoicePlay = (() => void) & { seek: (ms: number) => void; speed: (rate: number) => void };
+
+export function playVoice(audio: Uint8Array, onEnd: () => void, onTime?: (ms: number) => void, ending?: string, way: PlayWay = {}): VoicePlay {
   playing?.();
   const sound = playable(audio);
   if (!sound) {
     if (onTime || ending !== undefined) throw new Error(t('This browser cannot play this kind of sound. Safari can from iOS 18.4 and macOS 15.4.'));
     setTimeout(onEnd, 0);
-    return () => undefined;
+    return Object.assign(() => undefined, { seek: () => undefined, speed: () => undefined });
   }
   const uri = URL.createObjectURL(new Blob([sound.bytes as BlobPart], { type: sound.type }));
   const player = createAudioPlayer({ uri }, { updateInterval: 250 });
@@ -226,6 +232,15 @@ export function playVoice(audio: Uint8Array, onEnd: () => void, onTime?: (ms: nu
     else onTime?.(status.currentTime * 1000);
   });
   playing = stop;
+  if (way.rate && way.rate !== 1) player.setPlaybackRate(way.rate, 'high');
+  if (way.from && way.from > 0) void player.seekTo(way.from / 1000).catch(() => undefined);
   player.play();
-  return stop;
+  return Object.assign(stop, {
+    seek: (ms: number) => {
+      if (!done) void player.seekTo(Math.max(0, ms) / 1000).catch(() => undefined);
+    },
+    speed: (rate: number) => {
+      if (!done) player.setPlaybackRate(rate, 'high');
+    },
+  });
 }

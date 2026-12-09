@@ -189,6 +189,8 @@ message vocal bougent pendant la lecture, une lumière lente tourne autour du mi
 
 **Les détails d’un contact sur le téléphone :** sous son visage, des boutons ronds : **Appeler**, **Vidéo**, **Sourdine**, **Rechercher** et **Renommer** (touchez le visage pour une image). Dessous, les onglets **Photos**, **Fichiers**, **Messages vocaux** et **Liens**, chacun avec son nombre, ouvrent les médias de la discussion sur ce type.
 
+**Messages vocaux :** un message vocal montre une onde ; touchez-la ou glissez dessus pour aller à ce point, et il joue de là. Pendant qu’il joue, la vitesse à côté passe à **1×**, **1.5×**, **2×** puis revient, aussi pour les suivants tant que la discussion est ouverte. Écrit avec **En mots** (sur le téléphone seulement, jamais envoyé), ses mots s’affichent aussi dessous tant que la discussion reste ouverte.
+
 **Épinglées et archivées :** garde le doigt sur n’importe quelle discussion de l’écran d’accueil, d’un contact ou d’un
 groupe{~, |}{+sur Matrix, XMPP, Nostr ou en SMS}{-{~ou d’une conversation SMS}}, pour **Épingler en haut**, **Archiver** et, sur Android, **Mettre cette
 discussion en sourdine**. Au plus 10 discussions restent épinglées. Une discussion archivée quitte la liste jusqu’à ce

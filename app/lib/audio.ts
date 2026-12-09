@@ -187,7 +187,13 @@ function endingFor(audio: Uint8Array, ending: string): string {
  * played, milliseconds, a few times a second; `onEnd` is called once it stops, however (the player
  * failing too). Returns a call that stops it.
  */
-export function playVoice(audio: Uint8Array, onEnd: () => void, onTime?: (ms: number) => void, ending = 'm4a'): () => void {
+/** Where a voice message starts, ms, and how fast it plays (1 as recorded). */
+export type PlayWay = { from?: number; rate?: number };
+
+/** The call that stops it, which also moves it to another point (ms) and changes how fast it plays (#145 Ν). */
+export type VoicePlay = (() => void) & { seek: (ms: number) => void; speed: (rate: number) => void };
+
+export function playVoice(audio: Uint8Array, onEnd: () => void, onTime?: (ms: number) => void, ending = 'm4a', way: PlayWay = {}): VoicePlay {
   playing?.();
   const file = new File(Paths.cache, `erevos-play-${toHex(randomBytes(8))}.${endingFor(audio, ending)}`);
   file.writeSync(audio);
@@ -207,6 +213,15 @@ export function playVoice(audio: Uint8Array, onEnd: () => void, onTime?: (ms: nu
     else onTime?.(status.currentTime * 1000);
   });
   playing = stop;
+  if (way.rate && way.rate !== 1) player.setPlaybackRate(way.rate, 'high');
+  if (way.from && way.from > 0) void player.seekTo(way.from / 1000).catch(() => undefined);
   player.play();
-  return stop;
+  return Object.assign(stop, {
+    seek: (ms: number) => {
+      if (!done) void player.seekTo(Math.max(0, ms) / 1000).catch(() => undefined);
+    },
+    speed: (rate: number) => {
+      if (!done) player.setPlaybackRate(rate, 'high');
+    },
+  });
 }

@@ -12,6 +12,8 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Voice messages** (#145, part Ν): a wave to tap or slide along to go to any point, the speed **1× / 1.5× / 2×** beside
+  the one playing, and the words written out with **In words** shown under it while the chat is open.
 - **A contact's details on a phone** (#145, part Θ5): round **Call**, **Video**, **Mute chat**, **Search** and **Rename**,
   then tabs **Photos**, **Files**, **Voice messages** and **Links** with their counts, each opening the chat's media there.
 - **Empty screens** (#145, part Θ6): an empty chat shows a soft halo and **Say hello 👋**; home with no chats has

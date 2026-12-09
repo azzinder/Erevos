@@ -32,7 +32,7 @@ import { inviteLine, isInviteCame, shownLine } from '../lib/call-lines';
 import { onSpaceCallLine, spaceCalls } from '../lib/space-calls';
 import { hiddenLinks, hiddenLinksFor, linkSignal, linksFor, linksShownBy, onLinkTyping, sayTypingNow, setSayTyping, spaceLinks } from '../lib/space-typing';
 import { rtc } from '../lib/webrtc';
-import { canChangeVoice, clearLeftovers, playVoice, useVoiceRecorder } from '../lib/audio';
+import { canChangeVoice, clearLeftovers, playVoice, useVoiceRecorder, type VoicePlay } from '../lib/audio';
 import { healLine } from '../lib/chat-heal';
 import { VOICE_KINDS, VOICE_NAMES, type VoiceKind } from '../lib/voice-change';
 import { isWeakSecret, WEAK_SECRET } from '../lib/password-strength';
@@ -103,6 +103,7 @@ import { ProtectionLabel } from '../components/protection-label';
 import { SelectBar, selectAction, useSelection } from '../components/select-bar';
 import { PollSheet } from '../components/poll';
 import { SpeechSheet } from '../components/speech-sheet';
+import { nextRate } from '../lib/voice-wave';
 import { TranslateSheet } from '../components/translate-sheet';
 import { canWriteOut } from '../lib/speech';
 import { canTranslate } from '../lib/translate';
@@ -1003,6 +1004,13 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // How far the voice message playing has played, milliseconds.
   const [played, setPlayed] = useState(0);
   const stopPlaying = useRef<(() => void) | null>(null);
+  // The voice message playing, to move it or change its speed (#145 Ν), and how fast they play.
+  const voiceNow = useRef<VoicePlay | null>(null);
+  const [voiceRate, setVoiceRate] = useState(1);
+  // Voice messages written out here (components/speech-sheet.tsx), by id, shown under each while the
+  // chat is open: in memory only, never kept.
+  const [wordsOf, setWordsOf] = useState<ReadonlyMap<number, string>>(new Map());
+  const [hearingId, setHearingId] = useState<number | null>(null);
   // Where this chat's calls belong (lib/calls.ts): the space's, or these hidden chats', which
   // seal with this chat's own keys and keep their lines here. Its functions use this render's state.
   const latest = useRef({ send: async (_identity: string, _extra: Extra) => undefined as unknown, line: (_message: Kept) => undefined as void, name: (peer: string) => peer, relay: () => Promise.resolve(null as CallRelay | null), me: (): string => '', ipKeep: (): IpKeep | undefined => undefined, chats: (): E2E | null => null });
@@ -3339,7 +3347,13 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     }
     if (message.voice && canWriteOut()) {
       const voice = message.voice;
-      actions.push({ title: t('In words'), onPress: () => setHearing(() => () => loadClip(voice)) });
+      actions.push({
+        title: t('In words'),
+        onPress: () => {
+          setHearingId(message.id);
+          setHearing(() => () => loadClip(voice));
+        },
+      });
     }
     if (canEdit(message)) actions.push({ title: t('Edit'), onPress: () => startEditing(message) });
     // Any message to be reminded of, in Chat with myself (#115); a calendar file's events as reminders, on a tap.
@@ -4783,9 +4797,10 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   }
 
   // Plays a voice message, or stops it if it is the one playing.
-  async function play(message: Message) {
+  async function play(message: Message, from = 0) {
     stopPlaying.current?.();
-    if (playingId === message.id || !message.voice) return;
+    voiceNow.current = null;
+    if ((playingId === message.id && !from) || !message.voice) return;
     try {
       const audio = await loadClip(message.voice);
       if (!audio) {
@@ -4793,16 +4808,21 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         return;
       }
       setPlayingId(message.id);
-      setPlayed(0);
-      stopPlaying.current = playVoice(
+      setPlayed(Math.floor(from / 1000) * 1000);
+      const now = playVoice(
         audio,
         () => {
           stopPlaying.current = null;
+          if (voiceNow.current === now) voiceNow.current = null;
           setPlayingId((current) => (current === message.id ? null : current));
         },
         // In whole seconds, as it shows: the chat draws again once a second, not four times.
         (ms) => setPlayed(Math.floor(ms / 1000) * 1000),
+        undefined,
+        { from, rate: voiceRate },
       );
+      stopPlaying.current = now;
+      voiceNow.current = now;
     } catch (error) {
       setNote(t('Cannot play it. {error}', { error: errorText(error) }));
     }
@@ -6304,6 +6324,19 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     saveCard: (card) => saveCard(card, !!hiddenKey),
     thread: openThread,
     takeBack: () => void takeBackPlace(),
+    seek: (message, part) => {
+      if (!message.voice) return;
+      const at = Math.round(part * message.voice.ms);
+      if (playingId === message.id && voiceNow.current) {
+        voiceNow.current.seek(at);
+        setPlayed(Math.floor(at / 1000) * 1000);
+      } else void play(message, at);
+    },
+    speed: () => {
+      const next = nextRate(voiceRate);
+      setVoiceRate(next);
+      voiceNow.current?.speed(next);
+    },
   };
   // The SMS with their number, among the messages by time (lib/sms-chat.ts): never in hidden chats.
   const smsWith = selected?.startsWith(CONTACT_PREFIX) ? selected.slice(CONTACT_PREFIX.length) : '';
@@ -8975,6 +9008,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   tail={tail}
                   lit={lit === message.id}
                   played={playingId === message.id ? played : null}
+                  rate={playingId === message.id ? voiceRate : 1}
+                  words={message.voice ? wordsOf.get(message.id) : undefined}
                   photo={message.file ? photos[message.file.id] : undefined}
                   taking={taking[`${message.peer}|${message.tag}`] ?? (message.file?.history ? shareShown[`${message.peer}|${message.tag}`] : undefined)}
                   stranger={strangers.has(message.peer)}
@@ -9177,7 +9212,14 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
             draft.set((typed) => (typed.trim() ? `${typed}\n${text}` : text));
           }}
         />
-        <SpeechSheet sound={shown ? hearing : null} onClose={() => setHearing(null)} />
+        <SpeechSheet
+          sound={shown ? hearing : null}
+          onClose={() => setHearing(null)}
+          onWords={(words) => {
+            const id = hearingId;
+            if (id !== null) setWordsOf((was) => new Map(was).set(id, words));
+          }}
+        />
         <TranslateSheet text={shown ? translating : null} onClose={() => setTranslating(null)} />
         <RemindSheet of={shown ? reminding : null} where={hiddenKey ? 'place' : 'space'} onClose={() => setReminding(null)} say={setNote} />
         <ReminderForSheet visible={remindingThem && shown} onClose={() => setRemindingThem(false)} onSend={sendReminderFor} />

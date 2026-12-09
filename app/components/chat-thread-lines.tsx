@@ -31,7 +31,7 @@ import { type LinkedMessage } from '../lock/archive';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { bubbleStyles, NO_GLOSS } from '../theme/bubbles';
 import { useColors, useMotion, useTheme } from '../theme/context';
-import { VoiceBars } from './voice-bars';
+import { VoiceWave } from './voice-wave';
 import { AnswersPill } from './face-stack';
 
 const NO_PEOPLE: { identity: string }[] = [];
@@ -205,6 +205,10 @@ export type RowActs = {
   thread: (tag: string) => void;
   /** Takes back the place the contact came onto this phone's relay with (lib/invite-place.ts). */
   takeBack: (message: Message) => void;
+  /** Plays a voice message from this part of it, 0 to 1 (#145 Ν). */
+  seek: (message: Message, part: number) => void;
+  /** The next speed for voice messages. */
+  speed: () => void;
 };
 
 /** One RowActs that stays the same, doing what the latest render's does. */
@@ -231,6 +235,8 @@ export function steadyActs(latest: RefObject<RowActs | null>): RowActs {
     saveCard: (card) => now().saveCard(card),
     thread: (tag) => now().thread(tag),
     takeBack: (message) => now().takeBack(message),
+    seek: (message, part) => now().seek(message, part),
+    speed: () => now().speed(),
   };
 }
 
@@ -263,8 +269,12 @@ export type LineLook = { styles: ReturnType<typeof makeStyles>; b: ReturnType<ty
 
 // A message of the thread. It draws again only when what it shows changes, not each time the
 // chat does (a voice message playing, a note), which keeps a long thread light to scroll.
-export const MessageLine = memo(function MessageLine({ message, quoted, name, newDay, tail, lit, played, photo, taking, stranger = false, plays, canAnswer, waits, choosing = false, chosen = false, answers = 0, answerPeople, holds = false, styles, b, colors, acts }: LineLook & {
+export const MessageLine = memo(function MessageLine({ message, quoted, name, newDay, tail, lit, played, photo, taking, stranger = false, plays, canAnswer, waits, choosing = false, chosen = false, answers = 0, answerPeople, holds = false, rate = 1, words, styles, b, colors, acts }: LineLook & {
   message: Message;
+  /** How fast voice messages play, shown beside the one playing (#145 Ν). */
+  rate?: number;
+  /** A voice message written out here, shown under it, in memory only. */
+  words?: string;
   /** The message it answers, when here. */
   quoted?: Message;
   /** The contact's name. */
@@ -401,13 +411,21 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
             ) : message.file ? (
               <Attachment file={message.file} uri={photo} state={stranger && message.file.from && !taking ? 'stranger' : taking} ink={ink} mine={message.mine} />
             ) : message.voice ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-                <VoiceBars color={(StyleSheet.flatten(ink) as TextStyle).color} playing={played !== null} />
-                <Text style={ink}>
-                  {played !== null
-                    ? `■  ${t('Playing, {time}', { time: voiceDuration(Math.max(0, message.voice.ms - played)) })}`
-                    : `▶  ${t('Voice message, {time}', { time: voiceDuration(message.voice.ms) })}`}
-                </Text>
+              <View style={{ gap: 4 }}>
+                <VoiceWave
+                  seed={message.tag || String(message.id)}
+                  ms={message.voice.ms}
+                  played={played}
+                  rate={rate}
+                  ink={String((StyleSheet.flatten(ink) as TextStyle).color ?? colors.text)}
+                  onSeek={(part) => acts.seek(message, part)}
+                  onSpeed={acts.speed}
+                />
+                {words ? (
+                  <Text style={[ink, { fontStyle: 'italic', fontSize: 14 }]} selectable>
+                    {words}
+                  </Text>
+                ) : null}
               </View>
             ) : (
               <Text style={ink}>

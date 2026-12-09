@@ -177,6 +177,8 @@ razgovora.}
 
 **Detalji kontakta na telefonu:** ispod lica, okrugla dugmad: **Pozovi**, **Video**, **Utišaj**, **Traži** i **Preimenuj** (dodirnite lice za sliku). Ispod, kartice **Fotografije**, **Fajlovi**, **Glasovne poruke** i **Linkovi**, svaka s brojem, otvaraju medije razgovora na toj vrsti.
 
+**Glasovne poruke:** glasovna poruka pokazuje talas; dodirnite ga ili prevucite po njemu da odete na tu tačku, i svira odatle. Dok svira, brzina pored ide **1×**, **1.5×**, **2×** i nazad, i za sljedeće dok je razgovor otvoren. Ispisana sa **Riječima** (samo na telefonu, nikad poslano), njene riječi se vide i ispod dok razgovor ostaje otvoren.
+
 **Prikvačeni i arhivirani:** na početnom ekranu zadržite bilo koji razgovor, s kontaktom ili grupom{+, na Matrixu,
 XMPP-u, Nostru ili u SMS-u}{-{~, pa i SMS razgovor}}, za **Prikvači na vrh**, **Arhiviraj** i, na Androidu, **Utišaj ovaj razgovor**. Najviše 10
 razgovora ostaje prikvačeno. Arhivirani razgovor napušta popis dok iz njega ne stigne nova poruka; dodirnite

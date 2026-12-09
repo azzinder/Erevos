@@ -182,6 +182,8 @@ stanno accanto alla chat.}
 
 **I dettagli di un contatto sul telefono:** sotto il volto, pulsanti rotondi: **Chiama**, **Video**, **Silenzia**, **Cerca** e **Rinomina** (tocca il volto per un’immagine). Sotto, le schede **Foto**, **File**, **Messaggi vocali** e **Link**, ognuna con quanti ce ne sono, aprono i media della chat su quel tipo.
 
+**Messaggi vocali:** un messaggio vocale mostra un’onda; tocca o scorri su di essa per andare a quel punto, e suona da lì. Mentre suona, la velocità accanto passa a **1×**, **1.5×**, **2×** e torna, anche per i successivi finché la chat è aperta. Scritto con **In parole** (solo sul telefono, mai inviato), le sue parole compaiono anche sotto finché la chat resta aperta.
+
 **Fissate e archiviate:** tieni premuta una chat qualsiasi nella schermata principale, di un contatto o di un gruppo{~,
 |}{+su Matrix, XMPP, Nostr o SMS}{-{~o una conversazione SMS}}, per **Fissa in alto**, **Archivia** e, su Android, **Silenzia questa chat**. Al massimo
 10 chat restano fissate. Una chat archiviata lascia l’elenco finché non ne arriva un nuovo messaggio; tocca

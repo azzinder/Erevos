@@ -217,3 +217,15 @@ test("a contact's details: round Mute and Search beside Call and Video, and a ta
   const media = readFileSync(new URL('../components/chat-media.tsx', import.meta.url), 'utf8');
   assert.match(media, /if \(visible && start && counts\[start\] > 0\) setTab\(start\);/);
 });
+
+test('a voice message: a wave the same for the same message, a touch goes to its part, speeds 1, 1.5, 2 and back', async () => {
+  const { waveOf, waveAt, nextRate, WAVE_BARS } = await import('../lib/voice-wave');
+  assert.deepEqual(waveOf('a1'), waveOf('a1'));
+  assert.notDeepEqual(waveOf('a1'), waveOf('b2'));
+  assert.equal(waveOf('x').length, WAVE_BARS);
+  assert.ok(waveOf('x').every((h) => h >= 0.25 && h <= 1));
+  assert.deepEqual([waveAt(-5, 100), waveAt(50, 100), waveAt(150, 100), waveAt(10, 0)], [0, 0.5, 1, 0]);
+  assert.deepEqual([nextRate(1), nextRate(1.5), nextRate(2)], [1.5, 2, 1]);
+  const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
+  assert.match(chat, /\{ from, rate: voiceRate \}/);
+});
