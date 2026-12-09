@@ -103,3 +103,27 @@ test('beside the details, the chat keeps room: the list narrows below 1440', () 
   // rail 88, list, details 340: at 1280 the chat has at least 500 points.
   assert.ok(PANEL_WIDTH - 88 - listWidth(PANEL_WIDTH) - 340 >= 500);
 });
+
+test('a row swiped to the right marks its chat read past READ_SWIPE, or by a flick past half; from the edge it is the tabs\'', async () => {
+  const { READ_SWIPE, TABS_EDGE, readOffset, readSwiped, tabsSwipe } = await import('../lib/motion');
+  assert.equal(readSwiped(READ_SWIPE, 0), true);
+  assert.equal(readSwiped(READ_SWIPE - 1, 0), false);
+  assert.equal(readSwiped(READ_SWIPE / 2, 0.8), true);
+  assert.equal(readSwiped(READ_SWIPE / 2 - 1, 0.8), false);
+  assert.equal(readOffset(-30), 0);
+  assert.equal(readOffset(50), 50);
+  assert.equal(readOffset(READ_SWIPE + 100), READ_SWIPE + 30);
+  assert.equal(tabsSwipe(TABS_EDGE), true);
+  assert.equal(tabsSwipe(TABS_EDGE + 1), false);
+  const row = readFileSync(new URL('../components/swipe-row.tsx', import.meta.url), 'utf8');
+  // A shut row takes a swipe to the right only with something to read and away from the edge.
+  assert.match(row, /!!now\.current\.onRead && !tabsSwipe\(g\.x0\)/);
+  const chatRow = readFileSync(new URL('../components/chat-row.tsx', import.meta.url), 'utf8');
+  assert.match(chatRow, /const lit = row\.unread > 0 && !row\.muted;/);
+});
+
+test('a message held down lifts with the motion effects on, and is the sheet with them off', () => {
+  const menu = readFileSync(new URL('../components/message-menu.tsx', import.meta.url), 'utf8');
+  assert.match(menu, /if \(moving\) \{/);
+  assert.match(menu, /<Sheet visible=\{visible\} onClose=\{onClose\}>/);
+});

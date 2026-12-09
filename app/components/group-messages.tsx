@@ -727,6 +727,7 @@ export function useGroupMessages({ id, info, messages, name, onNote, scroll, at,
           visible={menuFor !== null}
           onClose={() => setMenuFor(null)}
           line={menuFor ? lineOf(menuFor) : ''}
+          mine={!!menuFor && !menuFor.from}
           reaction={menuFor?.reactions?.['']}
           onReact={menuFor && !out ? (emoji) => react(menuFor, emoji) : undefined}
           actions={menuFor ? menuActions(menuFor) : []}

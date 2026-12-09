@@ -7,7 +7,9 @@ import { Animated, PanResponder, StyleSheet, View, type ViewStyle } from 'react-
 
 // Tabs that a swipe to the side changes, as their chips do: to the left for the next one, to the
 // right for the one before. The content leans after the finger, and the new tab slides in from the
-// side it came from. Past the first or the last tab it only gives a little and comes back: a swipe
+// side it came from. Over home's rows, a swipe to the right is the row's (Read, #145 Θ1) unless it
+// starts at the screen's left edge, where it stays the tabs' (lib/motion.ts tabsSwipe).
+// Past the first or the last tab it only gives a little and comes back: a swipe
 // on tabs never goes back a screen (components/swipe-back.tsx), only the back arrow does there.
 
 const START = 18;

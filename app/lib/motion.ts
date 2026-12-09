@@ -26,6 +26,27 @@ export const SWIPE_ACTIONS = 160;
 /** How far the finger goes to the side before a row follows it, and not the tabs or the list. */
 export const SWIPE_START = 14;
 
+/** How far a row swiped to the right goes for Read (#145 Θ1): let go past it, the chat is marked read. */
+export const READ_SWIPE = 96;
+/** How near the screen's left edge a swipe to the right starts to change the tab instead (#145 Θ1). */
+export const TABS_EDGE = 28;
+
+/** Whether a swipe to the right that started at `x0` is the tabs' (from the edge) rather than a row's. */
+export function tabsSwipe(x0: number): boolean {
+  return x0 <= TABS_EDGE;
+}
+
+/** How far a row swiped to the right follows the finger: up to READ_SWIPE, slower past it. */
+export function readOffset(dx: number): number {
+  if (dx <= 0) return 0;
+  return dx <= READ_SWIPE ? dx : READ_SWIPE + (dx - READ_SWIPE) * 0.3;
+}
+
+/** Whether a row let go `dx` to the right, at speed `vx`, marks its chat read: past READ_SWIPE, or a quick flick past half. */
+export function readSwiped(dx: number, vx: number): boolean {
+  return dx >= READ_SWIPE || (vx > 0.6 && dx >= READ_SWIPE / 2);
+}
+
 /**
  * Whether a row swiped `dx` to the side (left is negative), at speed `vx`, stays open on its
  * actions when the finger lets go: past half of them, or a quick flick to the left.

@@ -48,7 +48,7 @@ import { armReminders, myNotes, onNotesChanged, writeNote, type Note } from '../
 import { CURRENT_BUILD } from '../lib/release-look';
 import { loadNotice, onNotice, shownRelease, type Told } from '../lib/release-notice';
 import { buildInbox, filterInbox, groupRows, inboxParts, matrixInboxRows, mergeRows, nostrInboxRows, rowOn, showsIn, shownName, tabUnread, xmppInboxRows, type InboxGroup, type InboxRow, type InboxShow, type InboxSms } from '../lib/inbox';
-import { askReadAll, toReadIn } from '../lib/read-all';
+import { askReadAll, readAll as readRows, toRead, toReadIn } from '../lib/read-all';
 import { moduleOn, onModulesChange, useModules } from '../lib/modules';
 import { arrangeServices, hideService, moveService, servicePart, startOn, startPart, useServiceOrder } from '../lib/service-order';
 import { matrixLearnJoins, matrixNow, onMatrixChange } from '../lib/matrix-store';
@@ -1076,6 +1076,7 @@ function Home() {
                   archived={archiveOn}
                   onMute={canNotifyChats ? () => muteRow(item, listPlace, 'space', () => reload.current()) : null}
                   onArchive={() => archiveSwiped(listPlace, item)}
+                  onRead={toRead([item]).length > 0 ? () => void readRows([item], { sms: smsListed.current, onOwnRead: () => reload.current() }).then(() => reload.current(), () => undefined) : null}
                 >
                   <ChatRow row={item} now={now} online={allOnline.has(item.identity)} onLong={() => setChatTarget(item)} onOpen={openOf(item)} />
                 </SwipeRow>

@@ -172,6 +172,8 @@ contacto quedan junto al chat.}
 
 **El aspecto:** el saludo es grande y se funde con el color de acento. Debajo, mosaicos: **Sin leer** en un anillo iluminado, **Recordatorio** y **Caminos**, un punto por cada camino de salida, iluminado mientras funciona (tócalo para ver los Caminos). Mientras compartes dónde estás, una píldora oscura arriba del todo lo dice; tócala para ver con quién. Con cristal, las tarjetas son cristal profundo, con los bordes iluminados desde arriba a la izquierda; tus mensajes brillan en el acento y los de los demás son de cristal. **Seda** tiene una suave aurora boreal y un grano fino detrás de sus cintas, y la foto de un contacto en sus detalles y en una llamada tiene un halo de luz, que respira despacio durante la llamada mientras los **Efectos de movimiento** están activados.
 
+**Filas, mensajes y +:** un chat con mensajes sin leer brilla suavemente en la lista. Con los **Efectos de movimiento** activados, uno que archivas deslizando se desvanece, y un mensaje que mantienes pulsado se eleva del chat: el chat de detrás se oscurece (y se difumina en un navegador), las reacciones aparecen encima y lo que puedes hacer debajo, sobre cristal. El panel bajo **+** también es de cristal, y mientras se prepara una foto o un archivo, la línea sobre la barra cuenta cuánto está cifrado.
+
 **Fijados y archivados:** mantén pulsado cualquier chat en la pantalla de inicio, de un contacto o de un grupo{~, de
 |}{+Matrix, XMPP, Nostr o SMS}{-{~una conversación SMS}}, para **Fijar arriba**, **Archivar** y, en Android, **Silenciar este chat**. Como mucho 10
 chats quedan fijados. Un chat archivado sale de la lista hasta que llega un mensaje nuevo de él; toca **Archivadas**
@@ -364,6 +366,8 @@ extremo entre ellos como tus chats: el servidor solo las lleva cifradas.
 - En una pantalla con pestañas, deslizar solo cambia de pestaña, también sobre las filas de su lista, y más allá de la
   primera o la última pestaña no hace nada: vuelve ahí con la flecha de volver.{~ Una conversación SMS se archiva o se
   elimina manteniéndola pulsada.}
+- **Leído deslizando:** en la pantalla de inicio, desliza hacia la derecha un chat con mensajes sin leer, lejos del borde
+  izquierdo de la pantalla, y queda marcado como leído. Desde el borde izquierdo, deslizar sigue cambiando la pestaña.
 
 ### Ajustes
 

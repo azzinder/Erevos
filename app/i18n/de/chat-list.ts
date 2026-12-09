@@ -6,6 +6,7 @@
 export const chatList: Record<string, string> = {
   'Archived. A new message from them brings it back.': 'Archiviert. Eine neue Nachricht von dort holt den Chat zurück.',
   'As your favourite on Matrix: your other Matrix apps show it so too.': 'Als dein Favorit auf Matrix: Deine anderen Matrix-Apps zeigen ihn auch so.',
+  'Marked read': 'Gelesen',
   'Mute chat': 'Stumm',
   'Unmute chat': 'Laut',
   'Mute this chat': 'Diesen Chat stummschalten',

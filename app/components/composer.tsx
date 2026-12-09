@@ -15,11 +15,13 @@ import { QUALITIES, qualityNote } from '../lib/photo-quality';
 import type { PhotoQuality } from '../lib/pick-photo';
 import { canWriteOut } from '../lib/speech';
 import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
-import { useTheme } from '../theme/context';
+import { useMotion, useTheme } from '../theme/context';
+import { glossOf } from '../theme/bubbles';
 import { glassLift, glassSide } from '../theme/glass';
 
 import { DictateSheet } from './dictate-sheet';
-import { useGlassBlur } from './glass';
+import { useGlassBlur, useGlassLift } from './glass';
+import { Rise } from './rise';
 import {
   BackIcon,
   CameraIcon,
@@ -1049,6 +1051,14 @@ export function ComposerPanel({ tiles, quality, ways = [], foot, page, encrypted
   const { colors } = useTheme();
   const window = useWindowDimensions();
   const [qualities, setQualities] = useState(false);
+  // #145 Θ3: a panel of glass (what lies behind blurred where the engine can, its edge lit), the
+  // tiles' faces lit in the accent's gloss with a soft glow, rising one after another as it opens
+  // with the motion effects on. Modernist's rules keep their flat faces.
+  const blur = useGlassBlur();
+  const lift = useGlassLift();
+  const moving = useMotion();
+  const lit = !shape.lines;
+  const face = lit ? { backgroundColor: colors.primary, ...glossOf(colors.primary, colors.onPrimary), boxShadow: `0px 6px 18px ${withAlpha(colors.primary, 0.35)}, inset 0px 1px 0px ${withAlpha('#FFFFFF', 0.35)}` } : { backgroundColor: tint(colors, 0.22) };
   const rows: ComposerTile[][] = [];
   for (let i = 0; i < tiles.length; i += 3) rows.push(tiles.slice(i, i + 3));
   const square = Math.min(16, radius.lg);
@@ -1064,7 +1074,7 @@ export function ComposerPanel({ tiles, quality, ways = [], foot, page, encrypted
     >
       <ScrollView
         nestedScrollEnabled
-        style={{ maxHeight: Math.max(280, Math.round(window.height * 0.52)), backgroundColor: colors.popover, borderTopWidth: 1, borderColor: colors.border, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl }}
+        style={[{ maxHeight: Math.max(280, Math.round(window.height * 0.52)), backgroundColor: colors.popover, borderTopWidth: 1, borderColor: colors.border, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl }, blur, lift ? { boxShadow: lift.boxShadow, borderTopColor: lift.borderTopColor } : null]}
         contentContainerStyle={{ paddingTop: space.sm, paddingBottom: space.md }}
         keyboardShouldPersistTaps="handled"
       >
@@ -1095,23 +1105,26 @@ export function ComposerPanel({ tiles, quality, ways = [], foot, page, encrypted
             <View style={{ paddingHorizontal: space.sm }}>
               {rows.map((row, r) => (
                 <View key={r} style={{ flexDirection: 'row' }}>
-                  {row.map((tile) => {
+                  {row.map((tile, c) => {
                     const Icon = ICONS[tile.icon];
                     return (
+                      <View key={tile.key} style={{ flex: 1 }}>
+                      <Rise index={r * 3 + c} on={moving}>
                       <Pressable
-                        key={tile.key}
                         onPress={tile.onPress}
                         accessibilityRole="button"
                         accessibilityLabel={tile.title}
                         style={({ pressed }) => ({ flex: 1, alignItems: 'center', gap: 6, paddingVertical: space.sm, borderRadius: square, backgroundColor: pressed ? colors.surfacePressed : 'transparent' })}
                       >
-                        <View style={{ width: 52, height: 52, borderRadius: square, alignItems: 'center', justifyContent: 'center', backgroundColor: tint(colors, 0.22) }}>
-                          <Icon color={colors.accentText} size={26} />
+                        <View style={[{ width: 52, height: 52, borderRadius: lit ? 18 : square, alignItems: 'center', justifyContent: 'center' }, face]}>
+                          <Icon color={lit ? colors.onPrimary : colors.accentText} size={26} />
                         </View>
                         <Text variant="caption" numberOfLines={1} style={{ fontSize: 13, color: colors.text }}>
                           {tile.title}
                         </Text>
                       </Pressable>
+                      </Rise>
+                      </View>
                     );
                   })}
                   {/* A row short of three keeps the tiles where the others are. */}

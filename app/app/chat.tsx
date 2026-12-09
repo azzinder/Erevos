@@ -5090,7 +5090,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         const ref = await keepFile(picked.source, meta, (done, count) => {
           if (count > 1) {
             const percent = Math.floor((done / count) * 100);
-            setNote(what === 'photo' ? t('Keeping the photo, {percent}%', { percent }) : t('Keeping the file, {percent}%', { percent }));
+            setNote(what === 'photo' ? t('Encrypting the photo, {percent}%', { percent }) : t('Encrypting the file, {percent}%', { percent }));
           }
         });
         await schedule(peer, later, { file: ref, lasts });
@@ -5112,7 +5112,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       const progress = (done: number, count: number) => {
         if (count > 1) {
           const percent = Math.floor((done / count) * 100);
-          setNote(what === 'photo' ? t('Sending the photo, {percent}%', { percent }) : t('Sending the file, {percent}%', { percent }));
+          // Through the server each piece is encrypted as it goes; through Nostr it was before (keepFile).
+          if (toNostr) setNote(what === 'photo' ? t('Sending the photo, {percent}%', { percent }) : t('Sending the file, {percent}%', { percent }));
+          else setNote(what === 'photo' ? t('Encrypting and sending the photo, {percent}%', { percent }) : t('Encrypting and sending the file, {percent}%', { percent }));
         }
       };
       let sent: { ref: FileRef; offer: FileOffer };
@@ -5120,7 +5122,13 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         const torChat = isTorChat(peer);
         if (!nostrReady(torChat)) throw new RelayUnreachableError(t('Tor is not ready.'));
         if (!goesInPieces(meta, picked.source.size) && picked.source.size > NOSTR_FILE_LIMIT) throw new NostrFileTooLargeError();
-        const ref = await keepFile(picked.source, meta);
+        // Through Nostr it is encrypted whole first, then goes: each with its own count (#145 Θ3).
+        const ref = await keepFile(picked.source, meta, (done, count) => {
+          if (count > 1) {
+            const percent = Math.floor((done / count) * 100);
+            setNote(what === 'photo' ? t('Encrypting the photo, {percent}%', { percent }) : t('Encrypting the file, {percent}%', { percent }));
+          }
+        });
         try {
           sent = { ref, offer: await offerOnNostr(refSource(ref), meta, toNostr, progress, torChat) };
         } catch (failed) {
@@ -5176,7 +5184,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         const ref = await keepFile(picked.source, meta, (done, count) => {
           if (count > 1) {
             const percent = Math.floor((done / count) * 100);
-            setNote(what === 'photo' ? t('Keeping the photo, {percent}%', { percent }) : t('Keeping the file, {percent}%', { percent }));
+            setNote(what === 'photo' ? t('Encrypting the photo, {percent}%', { percent }) : t('Encrypting the file, {percent}%', { percent }));
           }
         });
         addMessage(peer, '', true, newTag(), lasts || timerOf(peer), undefined, ref, WAITING, Date.now(), parts);
@@ -9015,6 +9023,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           onClose={() => setMenuFor(null)}
           line={menuFor ? messageLine(menuFor) : ''}
           way={menuFor ? wayLine(menuFor) : undefined}
+          mine={!!menuFor?.mine}
           reaction={menuFor?.myReaction}
           onReact={menuFor && theyHave(menuFor) ? (emoji) => void react(menuFor, emoji) : undefined}
           actions={menuFor ? menuActions(menuFor) : []}

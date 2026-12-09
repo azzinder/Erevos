@@ -102,6 +102,9 @@ export function ChatRow({
   // Under the glass in panes, each row is a pane of its own over the wallpaper (#139).
   const pane = look.look === 'glass' && look.glassKind === 'cards' && takesGlass(look.style);
   const name = shownName(row);
+  // A chat with something new glows softly, so it stands out before its number is read (#145 Θ1).
+  // A muted one stays plain, as its number does.
+  const lit = row.unread > 0 && !row.muted;
   const preview = row.locked ? t('Locked with a PIN') : row.draft || row.last || (row.imported ? t('Imported chat, goes on here') : t('No messages yet'));
   return (
     <Pressable
@@ -116,7 +119,7 @@ export function ChatRow({
       onPress={onOpen ?? (() => router.push(rowHref(row, hidden) as Href))}
       accessibilityRole="button"
       accessibilityLabel={`${name}${online ? t(', online') : ''}${row.unread ? t(', {n} not read', { n: row.unread }) : ''}`}
-      style={({ pressed }) => [styles.row, pane && styles.pane, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, lit && styles.lit, pane && styles.pane, pane && lit && styles.paneLit, pressed && styles.pressed]}
     >
       <RowFace row={row} size={52} online={online} hidden={hidden} />
       <View style={styles.rowBody}>
@@ -257,6 +260,13 @@ const makeStyles = (colors: Colors) =>
     },
     pressed: {
       backgroundColor: colors.surfacePressed,
+    },
+    lit: {
+      backgroundColor: withAlpha(colors.primary, 0.07),
+      boxShadow: `0px 0px 18px ${withAlpha(colors.primary, 0.22)}`,
+    },
+    paneLit: {
+      borderColor: withAlpha(colors.primary, 0.45),
     },
     pane: {
       marginHorizontal: 0,

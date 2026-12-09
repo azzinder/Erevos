@@ -165,6 +165,8 @@ razgovora.}
 
 **Izgled:** pozdrav je velik i prelazi u boju naglaska. Ispod su pločice: **Nepročitano** u svijetlom prstenu, **Podsjetnik** i **Putevi**, tačka za svaki put prema van, upaljena dok radi (dodirni za Puteve). Dok dijeliš gdje si, tamna pilula na samom vrhu to kaže; dodirni je da vidiš s kim. Sa staklom, kartice su duboko staklo, s ivicama osvijetljenim odozgo slijeva; tvoje poruke sjaje u boji naglaska, a tuđe su od stakla. **Svila** ima blagu polarnu svjetlost i fino zrno iza svojih traka, a slika kontakta u njegovim detaljima i u pozivu ima svjetlosni oreol, koji polako diše tokom poziva dok su **Efekti kretanja** uključeni.
 
+**Redovi, poruke i +:** razgovor s nepročitanim porukama blago svijetli na listi. S uključenim **Efektima kretanja**, onaj koji arhiviraš prevlačenjem polako nestaje, a poruka koju držiš pritisnutu izdiže se iz razgovora: razgovor iza potamni (i zamuti se u pregledaču), reakcije dođu iznad nje, a ono što možeš uraditi ispod, na staklu. I ploča ispod **+** je od stakla, a dok se fotografija ili datoteka priprema, red iznad trake broji koliko je šifrirano.
+
 **Prikvačeni i arhivirani:** na početnom ekranu zadržite bilo koji razgovor, s kontaktom ili grupom{+, na Matrixu,
 XMPP-u, Nostru ili u SMS-u}{-{~, pa i SMS razgovor}}, za **Prikvači na vrh**, **Arhiviraj** i, na Androidu, **Utišaj ovaj razgovor**. Najviše 10
 razgovora ostaje prikvačeno. Arhivirani razgovor napušta popis dok iz njega ne stigne nova poruka; dodirnite
@@ -353,6 +355,8 @@ kraj među njima kao vaši razgovori: server ih prenosi samo šifrirane.
 - Na ekranu s karticama prevlačenje samo mijenja karticu, i na redovima njenog popisa, a iza prve ili posljednje
   kartice ne radi ništa: tamo se vratite strelicom nazad.{~ SMS razgovor se arhivira ili briše zadržavanjem prsta na
   njemu.}
+- **Pročitano prevlačenjem:** na početnom ekranu prevuci udesno razgovor s nepročitanim porukama, dalje od lijeve ivice
+  ekrana, i označen je kao pročitan. Od lijeve ivice prevlačenje i dalje mijenja karticu.
 
 ### Postavke
 

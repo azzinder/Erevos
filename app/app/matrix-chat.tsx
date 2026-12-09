@@ -1024,6 +1024,7 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
         visible={!!menuMessage && menuable(menuMessage) && shown}
         onClose={() => setMenuFor(null)}
         line={menuMessage ? lineOf(menuMessage) : ''}
+        mine={menuMessage?.sender === me}
         reaction={menuMessage ? Object.keys(menuMessage.reactions ?? {}).find((emoji) => menuMessage.reactions![emoji].includes(me)) : undefined}
         onReact={menuMessage && !menuMessage.state ? (emoji) => void react(menuMessage.id, emoji) : undefined}
         actions={menuMessage ? actionsOf(menuMessage) : []}

@@ -171,6 +171,8 @@ contato ficam ao lado da conversa.}
 
 **A aparência:** a saudação é grande e se funde na cor de destaque. Embaixo, blocos: **Não lidas** num anel iluminado, **Lembrete** e **Caminhos**, um ponto para cada caminho de saída, aceso enquanto funciona (toque para ver os Caminhos). Enquanto você compartilha onde está, uma pílula escura bem no alto diz isso; toque para ver com quem. Com vidro, os cartões são vidro profundo, com as bordas iluminadas de cima à esquerda; suas mensagens brilham no destaque e as dos outros são de vidro. **Seda** tem uma suave aurora boreal e um grão fino atrás das fitas, e a foto de um contato nos detalhes dele e numa chamada tem um halo de luz, que respira devagar durante a chamada enquanto os **Efeitos de movimento** estão ligados.
 
+**Linhas, mensagens e +:** uma conversa com mensagens não lidas brilha suavemente na lista. Com os **Efeitos de movimento** ligados, uma que você arquiva deslizando se desfaz, e uma mensagem que você mantém pressionada se ergue da conversa: a conversa atrás escurece (e desfoca num navegador), as reações vêm por cima e o que você pode fazer por baixo, em vidro. O painel sob **+** também é de vidro, e enquanto uma foto ou um arquivo é preparado, a linha acima da barra conta quanto já está criptografado.
+
 **Fixadas e arquivadas:** segure qualquer conversa na tela inicial, de um contato{+ ou}{-{~,| ou}} de um grupo{-{~ ou de uma conversa de SMS}}{+, no Matrix, XMPP,
 Nostr ou SMS}, para **Fixar no topo**, **Arquivar** e, no Android, **Silenciar esta conversa**. No máximo 10 conversas
 ficam fixadas. Uma conversa arquivada sai da lista até chegar uma mensagem nova dela; toque em **Arquivadas** no topo
@@ -365,6 +367,8 @@ criptografadas de ponta a ponta entre eles como as suas conversas: o servidor s�
   inicial as partes são escolhidas na janela **Serviços**, pelo botão abaixo da barra do topo.}
 - Numa tela com abas, deslizar só muda a aba, também sobre as linhas da lista dela, e antes da primeira ou depois da
   última aba não faz nada: volte dali com a seta de voltar.{~ Uma conversa de SMS é arquivada ou apagada segurando-a.}
+- **Lida com um deslize:** na tela inicial, deslize para a direita uma conversa com mensagens não lidas, longe da borda
+  esquerda da tela, e ela fica marcada como lida. A partir da borda esquerda, o deslize continua mudando a aba.
 
 ### Configurações
 

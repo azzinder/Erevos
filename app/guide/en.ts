@@ -164,6 +164,8 @@ and a contact's chat opens beside the list instead of over it; from 1280 points 
 
 **The look:** the greeting is large and fades into the accent. Under it, tiles: **Unread** in a lit ring, **Reminder**, and **Ways**, a dot for each way out, lit while it works (tap it for the Ways). While you share where you are, a dark pill at the very top says so; tap it to see with whom. Under glass the cards are deep glass, their edges lit from the top left; your messages shine in the accent and theirs are glass. **Silk** has soft northern lights and a fine grain behind its ribbons, and a contact's picture in its details and in a call has a halo of light, which breathes slowly during a call while **Motion effects** are on.
 
+**Rows, messages and +:** a chat with unread messages glows softly in the list. With **Motion effects** on, one archived with a swipe fades away, and a message you hold down lifts out of the chat: the chat behind dims (and blurs in a browser), the reactions come above it and what you can do below, on glass. The panel under **+** is glass too, and while a photo or a file is made ready, the line above the bar counts how much is encrypted.
+
 **Pinned and archived:** hold any chat down on the home screen, a contact's or a group's{~, |}{+on Matrix, XMPP, Nostr or
 SMS}{-{~or an SMS conversation}}, for **Pin to the top**, **Archive** and, on Android, **Mute this chat**. At most 10 chats stay pinned. An
 archived chat leaves the list until a new message comes from it; tap **Archived** at the top to see what you archived,{~
@@ -342,6 +344,8 @@ carries them only sealed.
 - On a screen with tabs, a swipe only changes the tab, on the rows of its list too, and past the first or the last
   tab it does nothing: go back there with the back arrow.{~ An SMS conversation is archived or deleted by holding it
   down.}
+- **Read with a swipe:** on the home screen, swipe a chat with unread messages to the right, away from the screen's left
+  edge, and it is marked read. From the left edge the swipe still changes the tab.
 
 ### Settings
 

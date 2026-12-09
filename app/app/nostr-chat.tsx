@@ -757,6 +757,7 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
         visible={!!menuMessage && shown}
         onClose={() => setMenuFor(null)}
         line={menuMessage ? lineOf(menuMessage) : ''}
+        mine={!!menuMessage?.mine}
         reaction={menuMessage ? mineOn(menuMessage) : undefined}
         onReact={menuMessage && menuMessage.state !== 'failed' ? (emoji) => void react(menuMessage, emoji) : undefined}
         actions={menuMessage ? actionsOf(menuMessage) : []}

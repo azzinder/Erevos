@@ -162,7 +162,7 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
         (done, count) => {
           if (count < 2 || what === 'voice') return;
           const percent = Math.floor((done / count) * 100);
-          say(what === 'photo' ? t('Sending the photo, {percent}%', { percent }) : t('Sending the file, {percent}%', { percent }), true);
+          say(what === 'photo' ? t('Encrypting and sending the photo, {percent}%', { percent }) : t('Encrypting and sending the file, {percent}%', { percent }), true);
         },
         thread ? { re: thread } : {},
       );

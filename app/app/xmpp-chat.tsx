@@ -1165,6 +1165,7 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
             visible={!!menuMessage && (menuable(menuMessage) || notSent(menuMessage)) && shown}
             onClose={() => setMenuFor(null)}
             line={menuMessage ? lineOf(menuMessage) : ''}
+            mine={!!menuMessage?.mine}
             reaction={menuMessage?.reacted?.[me]?.[0]}
             onReact={menuMessage && menuable(menuMessage) && (!room || menuMessage.sid) ? (emoji) => react(menuMessage.id, emoji) : undefined}
             actions={menuMessage ? actionsOf(menuMessage) : []}
