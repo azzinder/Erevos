@@ -4,6 +4,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { callChatChanged, lastLines, setCallChat } from '../lib/call-chat';
+import type { SlashCommand } from '../lib/slash-commands';
 import { AppState, BackHandler, Linking, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7049,6 +7050,16 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   tiles.push({ key: 'poll', title: t('Poll'), icon: 'poll', onPress: () => afterSheet(() => setPolling(true)) });
   tiles.push({ key: 'card', title: t('Contact card'), icon: 'contact', onPress: () => afterSheet(() => setSharingCard(true)) });
   if (selectedContact) tiles.push({ key: 'reminder', title: t('Reminder'), icon: 'later', onPress: () => afterSheet(() => setRemindingThem(true)) });
+  // "/" and a word (#145 Π): the same screens as the panel's, by a word in the app's language.
+  const commands: SlashCommand[] = selectedContact
+    ? [
+        ...(CAN_PLACE ? [{ key: 'place', word: t('location'), title: t('Location'), run: () => setPlacing(true) }] : []),
+        { key: 'reminder', word: t('reminder'), title: t('Reminder'), run: () => setRemindingThem(true) },
+        { key: 'poll', word: t('poll'), title: t('Poll'), run: () => setPolling(true) },
+        ...(hiddenKey ? [] : [{ key: 'outing', word: t('outing'), title: t('New outing'), run: () => router.push('/outing?new=1') }]),
+        { key: 'vanish', word: t('disappear'), title: t('Disappearing message'), run: () => setVanishing(true) },
+      ]
+    : [];
   const ways: ComposerWay[] = selectedContact
     ? [
         {
@@ -9176,6 +9187,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   : null
               }
               sendWays={editing ? [] : sendWays}
+              commands={editing ? [] : commands}
               voice={{ recording: talking, start: startTalking, stop: (cancel) => void stopTalking(cancel), keep: talkie ? undefined : () => void stopTalking(false, true) }}
               heard={
                 heard && heard.peer === selectedContact && !editing

@@ -459,5 +459,13 @@ export const chat: Record<string, string> = {
   "sent": "gesendet",
   "read by all": "von allen gelesen",
   "reached all their devices": "auf allen Geräten angekommen",
+  // Quick commands with "/" (#145 Π, lib/slash-commands.ts).
+  location: 'standort',
+  reminder: 'erinnerung',
+  poll: 'umfrage',
+  outing: 'ausflug',
+  disappear: 'verschwinden',
+  'Quick commands': 'Quick commands',
+  'Opens what it names; nothing is sent.': 'Öffnet, was es nennt, nichts wird gesendet.',
   'A voice message is a minute at most. It waits above the bar: listen to it, or send it.': 'Eine Sprachnachricht ist höchstens eine Minute lang. Sie wartet über der Leiste: anhören oder senden.',
 };

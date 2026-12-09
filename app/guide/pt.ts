@@ -1581,6 +1581,11 @@ tem Parar.
 Um minuto é o máximo: o relógio fica vermelho nos últimos dez segundos, e no minuto ela para e espera do mesmo jeito,
 nunca enviada sozinha. Sair da conversa enquanto grava a descarta sem enviar.
 
+**Comandos rápidos:** digite **/** na barra de mensagem vazia e uma lista se abre: **/localização**, **/lembrete**,
+**/enquete**, **/saída** e **/temporária**. Digite algumas letras para filtrar e toque em um para abrir o que ele nomeia,
+como no painel **+**. O comando em si não envia nada. As palavras seguem o idioma do app, e as palavras em inglês também
+funcionam.
+
 **Mudar minha voz:** nos detalhes da conversa com um contato, **Mudar minha voz** envia suas mensagens de voz nessa
 conversa **Mais grave** ou **Mais aguda**, com a mesma duração. Seu telefone muda o som antes de a mensagem sair,
 então sua própria voz nunca sai dele; se a mudança falhar, a mensagem não é enviada. Só o seu telefone conhece o

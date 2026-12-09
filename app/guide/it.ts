@@ -1584,6 +1584,11 @@ chat è aperta, e una nuova registrazione prende il suo posto. Il walkie-talkie 
 Un minuto al massimo: l’orologio diventa rosso negli ultimi dieci secondi, e al minuto si ferma e aspetta allo stesso
 modo, mai inviato da solo. Uscire dalla chat mentre registra lo scarta senza inviarlo.
 
+**Comandi rapidi:** scrivi **/** nella barra del messaggio vuota e si apre un elenco: **/posizione**, **/promemoria**,
+**/sondaggio**, **/uscita** e **/effimero**. Scrivi qualche lettera per restringerlo e tocca un comando per aprire ciò che
+nomina, come il pannello **+**. Il comando da solo non invia nulla. Le parole seguono la lingua dell’app, e funzionano
+anche quelle inglesi.
+
 **Cambia la mia voce:** nei dettagli della chat con un contatto, **Cambia la mia voce** invia i tuoi messaggi vocali
 in quella chat **Più grave** o **Più acuta**, della stessa durata. Il telefono cambia il suono prima che il messaggio
 parta, quindi la tua voce non lo lascia mai; se il cambio non riesce, il messaggio non viene inviato. Solo il tuo

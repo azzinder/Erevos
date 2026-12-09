@@ -460,5 +460,13 @@ export const chat: Record<string, string> = {
   "sent": "poslano",
   "read by all": "svi su pročitali",
   "reached all their devices": "stiglo na sve njihove uređaje",
+  // Quick commands with "/" (#145 Π, lib/slash-commands.ts).
+  location: 'lokacija',
+  reminder: 'podsjetnik',
+  poll: 'anketa',
+  outing: 'izlet',
+  disappear: 'nestajanje',
+  'Quick commands': 'Brze naredbe',
+  'Opens what it names; nothing is sent.': 'Otvara ono što imenuje, ništa se ne šalje.',
   'A voice message is a minute at most. It waits above the bar: listen to it, or send it.': 'Glasovna poruka traje najviše minutu. Čeka iznad trake: preslušajte je ili pošaljite.',
 };

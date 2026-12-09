@@ -1688,6 +1688,11 @@ während du sprichst, und hat daher kein Stoppen.
 Eine Minute ist das Längste: Die Uhr wird in den letzten zehn Sekunden rot, und nach der Minute stoppt sie und wartet
 genauso, nie von selbst gesendet. Wer den Chat verlässt, während sie aufnimmt, verwirft sie ungesendet.
 
+**Schnellbefehle:** Tippe **/** in eine leere Nachrichtenleiste, und eine Liste öffnet sich: **/standort**,
+**/erinnerung**, **/umfrage**, **/ausflug** und **/verschwinden**. Tippe ein paar Buchstaben, um sie einzugrenzen, und
+tippe einen an, um zu öffnen, was er nennt, wie im **+**-Feld. Der Befehl selbst sendet nichts. Die Wörter folgen der
+Sprache der App, und die englischen Wörter gehen auch.
+
 **Meine Stimme ändern:** In den Details des Chats mit einem Kontakt schickt **Meine Stimme ändern** deine
 Sprachnachrichten in diesem Chat **Tiefer** oder **Höher**, so lang, wie du gesprochen hast. Dein Telefon ändert den
 Ton, bevor die Nachricht geht, deine eigene Stimme verlässt es also nie; schlägt die Änderung fehl, wird die Nachricht

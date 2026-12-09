@@ -1520,6 +1520,10 @@ otvoren, a novo snimanje zauzima njeno mjesto. Voki-toki šalje dok govorite, pa
 Jedna minuta je najviše: sat postaje crven zadnjih deset sekundi, a na minuti staje i čeka isto tako, nikad poslana
 sama. Ako napustite razgovor dok snima, odbacuje se neposlana.
 
+**Brze naredbe:** upišite **/** u praznu traku za poruku i otvara se lista: **/lokacija**, **/podsjetnik**,
+**/anketa**, **/izlet** i **/nestajanje**. Upišite nekoliko slova da je suzite, i dodirnite jednu da otvori ono što
+imenuje, kao ploča **+**. Sama naredba ne šalje ništa. Riječi prate jezik aplikacije, a rade i engleske riječi.
+
 **Promeni moj glas:** u detaljima razgovora sa kontaktom, **Promeni moj glas** šalje vaše glasovne poruke u tom
 razgovoru **Dublje** ili **Više**, iste dužine. Telefon menja zvuk pre nego što poruka ode, pa vaš glas nikad ne
 napušta telefon; ako promena ne uspe, poruka se ne šalje. Samo vaš telefon zna podešavanje. Glas postaje teško

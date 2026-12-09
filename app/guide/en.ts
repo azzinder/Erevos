@@ -1469,6 +1469,10 @@ takes its place. The walkie-talkie sends as you talk, so it has no Stop.
 A minute is the most: the clock turns red for the last ten seconds, and at the minute it stops and waits the same way,
 never sent by itself. Leaving the chat while it records lets it go, unsent.
 
+**Quick commands:** type **/** in an empty message bar and a list opens: **/location**, **/reminder**, **/poll**,
+**/outing** and **/disappear**. Type a few letters to narrow it, and tap one to open what it names, as the **+** panel
+does. Nothing is sent by the command itself. The words follow the app's language, and the English words work too.
+
 **Change my voice:** in a contact's chat details, **Change my voice** sends your voice messages in that chat
 **Deeper** or **Higher**, as long as you spoke. Your phone changes the sound before the message goes, so your own
 voice never leaves it; if the change fails, the message is not sent. Only your phone knows the setting. It makes your

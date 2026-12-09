@@ -1586,6 +1586,11 @@ Detener.
 Un minuto es lo máximo: el reloj se pone rojo los últimos diez segundos, y al minuto se detiene y espera igual, nunca
 se envía solo. Salir del chat mientras graba lo descarta sin enviarlo.
 
+**Comandos rápidos:** escribe **/** en la barra de mensaje vacía y se abre una lista: **/ubicación**,
+**/recordatorio**, **/encuesta**, **/salida** y **/temporal**. Escribe unas letras para acotarla y toca uno para abrir lo
+que nombra, como en el panel **+**. El comando en sí no envía nada. Las palabras siguen el idioma de la app, y las
+palabras en inglés también funcionan.
+
 **Cambiar mi voz:** en los detalles del chat con un contacto, **Cambiar mi voz** envía tus mensajes de voz en ese chat
 **Más grave** o **Más aguda**, igual de largos. Tu teléfono cambia el sonido antes de que salga el mensaje, así que tu
 propia voz nunca sale de él; si el cambio falla, el mensaje no se envía. Solo tu teléfono conoce el ajuste. Hace tu

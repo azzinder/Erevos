@@ -460,5 +460,13 @@ export const chat: Record<string, string> = {
   "sent": "στάλθηκε",
   "read by all": "διαβάστηκε από όλους",
   "reached all their devices": "έφτασε σε όλες τις συσκευές τους",
+  // Quick commands with "/" (#145 Π, lib/slash-commands.ts).
+  location: 'τοποθεσία',
+  reminder: 'υπενθύμιση',
+  poll: 'δημοσκόπηση',
+  outing: 'εκδρομή',
+  disappear: 'εξαφάνιση',
+  'Quick commands': 'Γρήγορες εντολές',
+  'Opens what it names; nothing is sent.': 'Ανοίγει αυτό που λέει, δεν στέλνεται τίποτα.',
   'A voice message is a minute at most. It waits above the bar: listen to it, or send it.': 'Ένα φωνητικό είναι το πολύ ένα λεπτό. Περιμένει πάνω από τη γραμμή: άκουσέ το ή στείλ’ το.',
 };

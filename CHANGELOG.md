@@ -12,6 +12,8 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Quick commands** (#145, part Π): **/** in an empty message bar lists **/location**, **/reminder**, **/poll**,
+  **/outing** and **/disappear**, in the app's language or in English; a tap opens what it names, and nothing is sent.
 - **Chat over the video** (#145, part Ξ): in a video call with a contact, **Chat** lays the chat over their picture,
   see-through, dragged by its top and sized by its corner, to read and write without leaving the call. Not in group calls.
 - **A strip for another chat** (#145, part Ο): with a chat open, a message in another chat of the space shows at the

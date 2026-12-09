@@ -1670,6 +1670,11 @@ talkie-walkie envoie pendant que tu parles, il n’a donc pas d’Arrêter.
 Une minute au plus : l’horloge passe au rouge les dix dernières secondes, et à la minute il s’arrête et attend de même,
 jamais envoyé seul. Quitter la discussion pendant l’enregistrement le laisse partir, non envoyé.
 
+**Commandes rapides :** tape **/** dans la barre de message vide et une liste s’ouvre : **/position**, **/rappel**,
+**/sondage**, **/sortie** et **/éphémère**. Tape quelques lettres pour la réduire, et touche une commande pour ouvrir ce
+qu’elle nomme, comme le panneau **+**. La commande elle-même n’envoie rien. Les mots suivent la langue de l’app, et les
+mots anglais marchent aussi.
+
 **Changer ma voix :** dans les détails de la discussion avec un contact, **Changer ma voix** envoie tes messages
 vocaux de cette discussion **Plus grave** ou **Plus aiguë**, de la même durée. Ton téléphone change le son avant que
 le message parte, ta propre voix ne le quitte donc jamais ; si le changement échoue, le message n’est pas envoyé. Seul

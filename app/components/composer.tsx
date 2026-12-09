@@ -15,6 +15,7 @@ import { QUALITIES, qualityNote } from '../lib/photo-quality';
 import type { PhotoQuality } from '../lib/pick-photo';
 import { canWriteOut } from '../lib/speech';
 import { MAX_VOICE_MS } from '../lib/voice';
+import { slashMatches, slashTyped, type SlashCommand } from '../lib/slash-commands';
 import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
 import { useMotion, useTheme } from '../theme/context';
 import { glossOf } from '../theme/bubbles';
@@ -80,6 +81,9 @@ const MIC_MODES: { mode: MicMode; icon: ComponentType<{ color: string; size?: nu
 ];
 /** How far left the finger slides, holding the microphone, to let go of the recording, px. */
 const CANCEL_SLIDE = 96;
+/** The English word of each command (#145 Π), which works in every language too. */
+const SLASH_ENGLISH: Record<string, string> = { place: 'location', reminder: 'reminder', poll: 'poll', outing: 'outing', vanish: 'disappear' };
+
 /** How far up the finger slides, holding the microphone, to lock the recording on, px. */
 const LOCK_SLIDE = 72;
 /** The bar's corners where the style rounds them; square styles keep theirs. */
@@ -352,6 +356,8 @@ export interface ComposerProps {
   waiting?: { line: string; onClose: () => void } | null;
   /** A voice message stopped to listen to first. */
   heard?: Heard | null;
+  /** What "/" at the start of the field lists (#145 Π, lib/slash-commands.ts). */
+  commands?: SlashCommand[];
   /** What "+" opens under the bar (ComposerPanel). */
   panel?: ReactNode;
   panelOpen: boolean;
@@ -376,6 +382,7 @@ export function Composer({
   problem,
   waiting,
   heard,
+  commands = [],
   panel,
   panelOpen,
   onPanel,
@@ -695,6 +702,37 @@ export function Composer({
         <Text variant="caption" numberOfLines={3} style={[stripText, { paddingVertical: 4 }]}>
           {waiting.line}
         </Text>
+      </Strip>,
+    );
+  }
+  // "/" and a word: the commands it can be, to tap (#145 Π).
+  const typedCommand = commands.length > 0 && !editing ? slashTyped(value) : null;
+  const commandsShown = typedCommand === null ? [] : slashMatches(typedCommand, commands, (key) => SLASH_ENGLISH[key] ?? key);
+  if (commandsShown.length > 0) {
+    strips.push(
+      <Strip key="commands" first={strips.length === 0} onClose={() => onChangeText('')} closeLabel={t('Cancel')}>
+        <View accessibilityRole="menu" accessibilityLabel={t('Quick commands')} style={{ paddingVertical: 2 }}>
+          {commandsShown.map((command) => (
+            <Pressable
+              key={command.key}
+              onPress={() => {
+                onChangeText('');
+                command.run();
+              }}
+              accessibilityRole="menuitem"
+              accessibilityLabel={`${command.title}, /${command.word}`}
+              accessibilityHint={t('Opens what it names; nothing is sent.')}
+              style={({ pressed }) => ({ minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: space.sm, opacity: pressed ? 0.6 : 1 })}
+            >
+              <Text variant="label" color={colors.accentText} style={fontStyle('700')}>
+                {`/${command.word}`}
+              </Text>
+              <Text variant="caption" tone="muted" numberOfLines={1} style={{ flex: 1 }}>
+                {command.title}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
       </Strip>,
     );
   }
