@@ -176,6 +176,8 @@ stanno accanto alla chat.}
 
 **Thread e risposte:** sotto un messaggio a cui si è risposto, una pillola dice quante risposte ha il suo thread, con i volti di chi le ha scritte; toccala per aprire il thread. In un thread, **Al messaggio ↑** torna al suo primo messaggio nell’intera chat, e il campo dice **Rispondi nel thread…**. In un messaggio che risponde a un altro, la ↑ accanto alla citazione sale a quello e lo illumina per un attimo. Se sei salito mentre arrivano messaggi, la freccia in basso li conta: **↓ 3 nuovi messaggi**. In un gruppo, due che scrivono sono nominati entrambi, con i loro volti.
 
+**Quando un messaggio non parte:** se un testo non può partire né aspettare, le sue parole tornano nel campo, e una striscia morbida sopra la barra del messaggio dice **Non inviato: il testo è tornato nel campo**, con il motivo. **Riprova** lo invia ancora una volta; **Cambia il testo** ti porta nel campo per correggerlo; **✕** nasconde la striscia. Quando il server non risponde per un po’, una striscia sopra la barra di una chat dice che puoi scrivere come sempre: i testi passano dalle vie che li prendono ancora, e foto, file e messaggi vocali aspettano qui, cifrati, e partono da soli appena il server risponde; oppure, quando niente prende i messaggi, che ciò che invii aspetta qui, cifrato. **✕** la nasconde finché non dice altro. Non nelle chat nascoste.
+
 **Fissate e archiviate:** tieni premuta una chat qualsiasi nella schermata principale, di un contatto o di un gruppo{~,
 |}{+su Matrix, XMPP, Nostr o SMS}{-{~o una conversazione SMS}}, per **Fissa in alto**, **Archivia** e, su Android, **Silenzia questa chat**. Al massimo
 10 chat restano fissate. Una chat archiviata lascia l’elenco finché non ne arriva un nuovo messaggio; tocca

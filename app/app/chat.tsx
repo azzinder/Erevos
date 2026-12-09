@@ -58,6 +58,7 @@ import { saveFile, saveText } from '../lib/save-file';
 import { chatText, exportAsked, exportName, importedWritten } from '../lib/chat-export';
 import { note as noteLog } from '../lib/debug-log';
 import { FileViewer, openRefWith, shownOf, useShownPhotos } from '../components/attachment';
+import { useGoesShown } from '../components/goes-banner';
 import { ComposerPanel, DraftComposer, IconButton, useDraft, type ComposerTile, type ComposerWay, type SendWay } from '../components/composer';
 import { ConnectPicker, useCanConnect } from '../components/connect-picker';
 import { KeyboardAwareScrollView, KeyboardPaddedView } from '../components/keyboard';
@@ -106,6 +107,8 @@ import { TranslateSheet } from '../components/translate-sheet';
 import { canWriteOut } from '../lib/speech';
 import { canTranslate } from '../lib/translate';
 import { languageOf } from '../lib/translate-ways';
+import { whatGoes } from '../lib/ways';
+import { useWays } from '../lib/ways-read';
 import { acts, checkedChoices, choose as chooseOption, contentOf, editableWords, joinedText, placeWords, pollWords, pollOpen, previewAfterEdit, stillEditable, threadRoots, threadSizes, threadWriters, withoutPreview, type Carried, type Content, type Place, type Poll } from '../lib/chat-parts';
 import { cardWords } from '../lib/card-share';
 import { firstLink, fitPreview, previewWay } from '../lib/link-preview';
@@ -330,6 +333,9 @@ import { QuickAction, DetailRow, SearchStep, dayOf, dayText, clock, dayLabel, ty
 
 /** How long a relay address stays the same before its queue is made by itself (#11). */
 const AUTO_QUEUE_MS = 3000;
+
+// How often the ways are read while a chat shows, for the strip over the bar (as on home), ms.
+const WAYS_EVERY = 10_000;
 /** What opens a chat: the route's own search params, or what the wide home's pane gives (#139). */
 export type ChatParams = { contact?: string; hidden?: string; setup?: string; phone?: string; at?: string };
 
@@ -680,6 +686,16 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const drafts = useRef(new Map<string, string>());
   const draftOf = useRef(selected);
   const [note, setNote] = useState('');
+  // The text that did not go and is back in the field, with why: a strip over the message bar
+  // offers to try again, only in the chat it was for (components/composer.tsx).
+  const [problem, setProblem] = useState<{ to: string; reason: string } | null>(null);
+  // While the server cannot be reached a while, a strip over the bar says writing goes on as
+  // usual, and what waits here, encrypted (components/goes-banner.tsx). Not in hidden chats, as the
+  // ways read are the space's own. Hidden by ✕ until it says something else.
+  const waysRead = useWays(WAYS_EVERY);
+  const goesRead = !hiddenKey && waysRead ? whatGoes(waysRead.input) : null;
+  const goesShown = useGoesShown(goesRead?.goes ?? null);
+  const [goesHidden, setGoesHidden] = useState(0);
   // With no chat open, New chat's pages (components/new-chat-doors.tsx): its first one asks where
   // the other person is, and each answer, and each of the three small buttons under them, is a
   // page of its own. Opened from elsewhere on one of them (the relay's settings, the phones nearby,
@@ -4067,6 +4083,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const text = content ? content.text : draft.text().trim();
     if (!text || !to?.startsWith(CONTACT_PREFIX) || previewing.current) return;
     if (!(await ipBeforeSend(to))) return;
+    setProblem(null);
     setVanishing(false);
     if (!e2e && !hasCore()) {
       setNote(t(NO_CORE));
@@ -4127,6 +4144,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         if (!content && !draft.text().trim()) {
           draft.set(text);
           if (answered) setReplying(answered);
+          // Said over the bar, with Try again, in place of a note that goes by itself.
+          setProblem({ to, reason: notSentReason(error) });
+          return;
         }
         setNote(notSent(error));
         return;
@@ -8953,6 +8973,29 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               maxLength={4000}
               enterSends
               onSend={() => void send()}
+              problem={
+                problem && problem.to === selectedContact
+                  ? {
+                      line: problem.reason,
+                      onAgain: () => {
+                        setProblem(null);
+                        void send();
+                      },
+                      onClose: () => setProblem(null),
+                    }
+                  : null
+              }
+              waiting={
+                (goesShown.shown === 'texts' || goesShown.shown === 'none') && goesShown.shownAt !== goesHidden
+                  ? {
+                      line:
+                        goesShown.shown === 'texts'
+                          ? t('You can write as usual. Texts go by {ways}; photos, files and voice messages wait here, encrypted, and go by themselves once the server answers.', { ways: goesRead?.by ?? '' })
+                          : t('You can write as usual. What you send waits here, encrypted, and goes by itself once a way opens.'),
+                      onClose: () => setGoesHidden(goesShown.shownAt),
+                    }
+                  : null
+              }
               sendWays={editing ? [] : sendWays}
               voice={{ recording: talking, start: startTalking, stop: (cancel) => void stopTalking(cancel) }}
               talkie={editing ? null : { on: talkie, onOff: () => toggleTalkie(selectedContact) }}

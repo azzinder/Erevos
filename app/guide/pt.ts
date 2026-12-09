@@ -177,6 +177,8 @@ contato ficam ao lado da conversa.}
 
 **Tópicos e respostas:** sob uma mensagem respondida, uma etiqueta diz quantas respostas tem o seu tópico, com os rostos de quem as escreveu; toque nela para abrir o tópico. Num tópico, **Para a mensagem ↑** volta à sua primeira mensagem na conversa inteira, e o campo diz **Responder no tópico…**. Numa mensagem que responde a outra, a ↑ ao lado da citação sobe até ela e a ilumina por um momento. Se você subiu enquanto chegam mensagens, a seta para baixo as conta: **↓ 3 mensagens novas**. Num grupo, duas pessoas digitando aparecem ambas, com seus rostos.
 
+**Quando uma mensagem não segue:** se um texto não pode seguir nem esperar, as suas palavras voltam ao campo, e uma faixa suave sobre a barra de mensagem diz **Não enviado: o texto voltou ao campo**, com o motivo. **Tentar de novo** envia-o mais uma vez; **Mudar o texto** leva-o ao campo para o corrigir; **✕** esconde a faixa. Quando o servidor não responde durante algum tempo, uma faixa sobre a barra de uma conversa diz que pode escrever como sempre: os textos vão pelos caminhos que ainda os levam, e fotos, ficheiros e mensagens de voz esperam aqui, cifrados, e seguem sozinhos assim que o servidor responder; ou, quando nada leva mensagens, que o que enviar espera aqui, cifrado. **✕** esconde-a até dizer outra coisa. Não nas conversas ocultas.
+
 **Fixadas e arquivadas:** segure qualquer conversa na tela inicial, de um contato{+ ou}{-{~,| ou}} de um grupo{-{~ ou de uma conversa de SMS}}{+, no Matrix, XMPP,
 Nostr ou SMS}, para **Fixar no topo**, **Arquivar** e, no Android, **Silenciar esta conversa**. No máximo 10 conversas
 ficam fixadas. Uma conversa arquivada sai da lista até chegar uma mensagem nova dela; toque em **Arquivadas** no topo

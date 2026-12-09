@@ -178,6 +178,8 @@ contacto quedan junto al chat.}
 
 **Hilos y respuestas:** bajo un mensaje respondido, una etiqueta dice cuántas respuestas tiene su hilo, con las caras de quienes las escribieron; tócala para abrir el hilo. En un hilo, **Al mensaje ↑** vuelve a su primer mensaje en todo el chat, y el campo dice **Responder en el hilo…**. En un mensaje que responde a otro, la ↑ junto a la cita sube a ese y lo ilumina un momento. Si subiste mientras llegan mensajes, la flecha hacia abajo los cuenta: **↓ 3 mensajes nuevos**. En un grupo, si escriben dos, se nombran ambos, con sus caras.
 
+**Cuando un mensaje no sale:** si un texto no puede salir ni esperar, sus palabras vuelven al campo, y una franja suave sobre la barra de mensaje dice **No enviado: el texto ha vuelto al campo**, con el motivo. **Volver a intentarlo** lo envía otra vez; **Cambiar el texto** te lleva al campo para corregirlo; **✕** oculta la franja. Cuando el servidor no responde durante un rato, una franja sobre la barra de un chat dice que puedes escribir como siempre: los textos van por los caminos que aún los llevan, y las fotos, archivos y mensajes de voz esperan aquí, cifrados, y salen solos en cuanto responda el servidor; o, cuando nada lleva mensajes, que lo que envíes espera aquí, cifrado. **✕** la oculta hasta que diga otra cosa. No en los chats ocultos.
+
 **Fijados y archivados:** mantén pulsado cualquier chat en la pantalla de inicio, de un contacto o de un grupo{~, de
 |}{+Matrix, XMPP, Nostr o SMS}{-{~una conversación SMS}}, para **Fijar arriba**, **Archivar** y, en Android, **Silenciar este chat**. Como mucho 10
 chats quedan fijados. Un chat archivado sale de la lista hasta que llega un mensaje nuevo de él; toca **Archivadas**

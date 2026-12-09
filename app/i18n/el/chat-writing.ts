@@ -11,4 +11,8 @@ export const chatWriting: Record<string, string> = {
     "Αυτό το μήνυμα ήταν να σταλεί στις {when}, πριν γίνει η επαναφορά αυτού του αντιγράφου, και δεν στάλθηκε από αυτό το τηλέφωνο. Το τηλέφωνο από όπου ήρθε το αντίγραφο μπορεί να το έχει στείλει ήδη.",
   "{n} messages already wait to go later.": "{n} μηνύματα περιμένουν ήδη να σταλούν αργότερα.",
   "This chat is not here any more.": "Αυτή η συνομιλία δεν είναι πια εδώ.",
+  "Not sent: the words are back in the field": "Δεν στάλθηκε: οι λέξεις ξαναμπήκαν στο πεδίο",
+  "Change the words": "Άλλαξε τις λέξεις",
+  "You can write as usual. Texts go by {ways}; photos, files and voice messages wait here, encrypted, and go by themselves once the server answers.": "Γράφεις κανονικά. Τα κείμενα πάνε με {ways}· φωτογραφίες, αρχεία και φωνητικά περιμένουν εδώ, κρυπτογραφημένα, και φεύγουν μόνα τους μόλις απαντήσει ο server.",
+  "You can write as usual. What you send waits here, encrypted, and goes by itself once a way opens.": "Γράφεις κανονικά. Ό,τι στείλεις περιμένει εδώ, κρυπτογραφημένο, και φεύγει μόνο του μόλις ανοίξει ένας δρόμος.",
 };

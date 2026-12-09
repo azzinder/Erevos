@@ -11,4 +11,8 @@ export const chatWriting: Record<string, string> = {
     "Esta mensagem estava agendada para {when}, antes de este backup ser restaurado, e não saiu deste celular. O celular de onde veio o backup pode já ter enviado.",
   "{n} messages already wait to go later.": "{n} mensagens já aguardam para sair mais tarde.",
   "This chat is not here any more.": "Esta conversa não está mais aqui.",
+  "Not sent: the words are back in the field": "Não enviado: o texto voltou ao campo",
+  "Change the words": "Mudar o texto",
+  "You can write as usual. Texts go by {ways}; photos, files and voice messages wait here, encrypted, and go by themselves once the server answers.": "Pode escrever como sempre. Os textos vão por {ways}; fotos, ficheiros e mensagens de voz esperam aqui, cifrados, e seguem sozinhos assim que o servidor responder.",
+  "You can write as usual. What you send waits here, encrypted, and goes by itself once a way opens.": "Pode escrever como sempre. O que enviar espera aqui, cifrado, e segue sozinho assim que um caminho abrir.",
 };

@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **When a message does not go** (#145, part Μ): a text that can neither go nor wait comes back in the field with a
+  soft strip over the message bar, **Not sent: the words are back in the field**, why, **Try again** and **Change the
+  words**, in place of a note that went by itself. While the server cannot be reached for a while, a strip over a chat's
+  bar says you can write as usual, and what waits here, encrypted, until it answers. Not in hidden chats.
 - **Threads and answers** (#145, part Ι): a message answered shows how many answers with the faces of who wrote them;
   a quote's ↑ goes up to the message it answers and lights it; a thread has **To the message ↑** and **Answer in the
   thread…**; scrolled up, **↓ N new messages** counts what came; in a group, two typing are named both, with faces.

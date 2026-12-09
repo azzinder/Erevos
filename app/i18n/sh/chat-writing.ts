@@ -11,4 +11,8 @@ export const chatWriting: Record<string, string> = {
     "Ova poruka je trebala otići {when}, prije nego što je ova rezervna kopija vraćena, i nije otišla s ovog telefona. Telefon s kojeg je rezervna kopija došla možda ju je već poslao.",
   "{n} messages already wait to go later.": "Već čeka zakazanih poruka: {n}.",
   "This chat is not here any more.": "Ovaj razgovor više nije ovdje.",
+  "Not sent: the words are back in the field": "Nije poslano: tekst je ponovo u polju",
+  "Change the words": "Promijenite tekst",
+  "You can write as usual. Texts go by {ways}; photos, files and voice messages wait here, encrypted, and go by themselves once the server answers.": "Možete pisati kao i obično. Tekstovi idu preko {ways}; fotografije, datoteke i glasovne poruke čekaju ovdje, šifrirane, i odlaze same čim server odgovori.",
+  "You can write as usual. What you send waits here, encrypted, and goes by itself once a way opens.": "Možete pisati kao i obično. Ono što pošaljete čeka ovdje, šifrirano, i odlazi samo čim se otvori neki put.",
 };

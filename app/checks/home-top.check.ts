@@ -191,3 +191,13 @@ test('threads: who answered, latest first, each once and four at most; «↓ N n
   const group = readFileSync(new URL('../components/group-chat.tsx', import.meta.url), 'utf8');
   assert.match(group, /'\{a\} and \{b\} are typing…'/);
 });
+
+test('a text that did not go: back in the field with Try again over the bar; a strip while the server is out, not in hidden chats', () => {
+  const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
+  assert.match(chat, /draft\.set\(text\);\n\s+if \(answered\) setReplying\(answered\);\n(\s+\/\/.*\n)*\s+setProblem\(\{ to, reason: notSentReason\(error\) \}\);/);
+  assert.match(chat, /problem && problem\.to === selectedContact/);
+  assert.match(chat, /const goesRead = !hiddenKey && waysRead \? whatGoes\(waysRead\.input\) : null;/);
+  const composer = readFileSync(new URL('../components/composer.tsx', import.meta.url), 'utf8');
+  assert.match(composer, /t\('Not sent: the words are back in the field'\)/);
+  assert.match(composer, /input\.current\?\.focus\(\);/);
+});

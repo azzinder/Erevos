@@ -242,8 +242,10 @@ export function SendDisc({ onPress, onLongPress, disabled, busy }: { onPress: ()
 }
 
 /** A strip inside the top of the bar: what the next message is. `first`: the topmost, rounded as the bar. */
-function Strip({ first, icon, children, onClose, closeLabel }: {
+function Strip({ first, icon, children, onClose, closeLabel, ground }: {
   first: boolean;
+  /** Its own ground, in place of the accent's: a soft warning. */
+  ground?: string;
   icon?: ReactNode;
   children: ReactNode;
   onClose: () => void;
@@ -263,7 +265,7 @@ function Strip({ first, icon, children, onClose, closeLabel }: {
         borderTopRightRadius: first ? top : Math.min(10, radius.md),
         borderBottomLeftRadius: Math.min(10, radius.md),
         borderBottomRightRadius: Math.min(10, radius.md),
-        backgroundColor: tint(colors, 0.18),
+        backgroundColor: ground ?? tint(colors, 0.18),
       }}
     >
       {icon}
@@ -277,6 +279,29 @@ function Strip({ first, icon, children, onClose, closeLabel }: {
         <CloseIcon color={colors.accentText} size={18} />
       </Pressable>
     </View>
+  );
+}
+
+/** The small mark of a soft warning in a strip: a ring with "!" in it. */
+function WarnDot({ color }: { color: string }) {
+  return (
+    <View style={{ width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: color, alignItems: 'center', justifyContent: 'center' }}>
+      <Text variant="caption" color={color} style={[fontStyle('700'), { fontSize: 12, lineHeight: 14 }]}>
+        !
+      </Text>
+    </View>
+  );
+}
+
+/** A word in a strip that does something: Try again, Change the words. */
+function StripAction({ label, onPress }: { label: string; onPress: () => void }) {
+  const { colors } = useTheme();
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" hitSlop={8} style={({ pressed }) => ({ minHeight: 28, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+      <Text variant="label" color={colors.accentText} style={{ fontSize: 13 }}>
+        {label}
+      </Text>
+    </Pressable>
   );
 }
 
@@ -306,6 +331,10 @@ export interface ComposerProps {
   /** The next photo, file or voice message goes later: `line` says when. */
   later?: { line: string; onCancel: () => void } | null;
   onSticker?: () => void;
+  /** The last message did not go, and is back in the field: `line` says why; Try again sends it. */
+  problem?: { line: string; onAgain: () => void; onClose: () => void } | null;
+  /** Nothing or only texts go now: `line` says that writing goes on as usual, and what waits. */
+  waiting?: { line: string; onClose: () => void } | null;
   /** What "+" opens under the bar (ComposerPanel). */
   panel?: ReactNode;
   panelOpen: boolean;
@@ -327,6 +356,8 @@ export function Composer({
   editing,
   later,
   onSticker,
+  problem,
+  waiting,
   panel,
   panelOpen,
   onPanel,
@@ -567,6 +598,41 @@ export function Composer({
   const lift = look.look === 'glass' ? glassLift(glassSide(scheme)) : `0px 2px 12px ${withAlpha('#000000', scheme === 'dark' ? 0.4 : 0.12)}`;
   const barRadius = radius.pill > 100 ? BAR_ROUND : radius.pill;
   const strips: ReactNode[] = [];
+  // Gently, in the warning's own soft ground: never red, as nothing is lost.
+  const softWarn = withAlpha(colors.warning, scheme === 'dark' ? 0.2 : 0.16);
+  if (problem) {
+    strips.push(
+      <Strip key="problem" first={strips.length === 0} ground={softWarn} icon={<WarnDot color={colors.warning} />} onClose={problem.onClose} closeLabel={t('Hide')}>
+        <View accessibilityLiveRegion="polite" style={{ paddingVertical: 4, gap: 2 }}>
+          <Text variant="label" numberOfLines={1} style={{ fontSize: 13 }}>
+            {t('Not sent: the words are back in the field')}
+          </Text>
+          <Text variant="caption" tone="muted" numberOfLines={3}>
+            {problem.line}
+          </Text>
+          <View style={{ flexDirection: 'row', gap: space.md, paddingTop: 2 }}>
+            <StripAction label={t('Try again')} onPress={problem.onAgain} />
+            <StripAction
+              label={t('Change the words')}
+              onPress={() => {
+                problem.onClose();
+                input.current?.focus();
+              }}
+            />
+          </View>
+        </View>
+      </Strip>,
+    );
+  }
+  if (waiting) {
+    strips.push(
+      <Strip key="waiting" first={strips.length === 0} ground={softWarn} icon={<WarnDot color={colors.warning} />} onClose={waiting.onClose} closeLabel={t('Hide')}>
+        <Text variant="caption" numberOfLines={3} style={[stripText, { paddingVertical: 4 }]}>
+          {waiting.line}
+        </Text>
+      </Strip>,
+    );
+  }
   if (editing) {
     strips.push(
       <Strip key="edit" first={strips.length === 0} icon={<PencilIcon color={colors.accentText} size={18} />} onClose={editing.onClose} closeLabel={t('Cancel')}>

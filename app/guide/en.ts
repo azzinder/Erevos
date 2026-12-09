@@ -170,6 +170,8 @@ and a contact's chat opens beside the list instead of over it; from 1280 points 
 
 **Threads and answers:** under a message answered, a pill says how many answers its thread has, with the faces of those who wrote them; tap it to open the thread. In a thread, **To the message ↑** goes back to its first message in the whole chat, and the field says **Answer in the thread…**. In a message that answers another, the ↑ beside the quote goes up to that one and lights it for a moment. Scrolled up while messages come, the arrow down counts them: **↓ 3 new messages**. In a group, two people typing are named both, with their faces.
 
+**When a message does not go:** if a text cannot go and cannot wait either, its words come back in the field, and a soft strip over the message bar says **Not sent: the words are back in the field**, with why. **Try again** sends it once more; **Change the words** puts you in the field to fix them; **✕** hides the strip. When the server cannot be reached for a while, a strip over the bar of a chat says you can write as usual: texts go by the ways that still take them, and photos, files and voice messages wait here, encrypted, and go by themselves once the server answers; or, when nothing takes messages, that what you send waits here, encrypted. **✕** hides it until it says something else. Not in hidden chats.
+
 **Pinned and archived:** hold any chat down on the home screen, a contact's or a group's{~, |}{+on Matrix, XMPP, Nostr or
 SMS}{-{~or an SMS conversation}}, for **Pin to the top**, **Archive** and, on Android, **Mute this chat**. At most 10 chats stay pinned. An
 archived chat leaves the list until a new message comes from it; tap **Archived** at the top to see what you archived,{~

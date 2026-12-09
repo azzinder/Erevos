@@ -7,10 +7,29 @@ import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { t } from '../lib/i18n';
-import { goesBannerChanges, nextGoesBanner, NO_GOES_BANNER, whatGoes, type WaysInput } from '../lib/ways';
+import { goesBannerChanges, nextGoesBanner, NO_GOES_BANNER, whatGoes, type Goes, type GoesBanner, type WaysInput } from '../lib/ways';
 import { radius, space, withAlpha } from '../theme/colors';
 import { useTheme } from '../theme/context';
 import { fontStyle, Text } from './ui';
+
+/**
+ * What the banner shows now of what goes (lib/ways.ts nextGoesBanner), kept as it changes by
+ * itself: the warning once the server stayed out of reach long enough, or the end of "everything
+ * goes again". Also the strip above a chat's message bar (app/chat.tsx).
+ */
+export function useGoesShown(goes: Goes | null): GoesBanner {
+  const [banner, setBanner] = useState(NO_GOES_BANNER);
+  useEffect(() => {
+    setBanner((was) => nextGoesBanner(was, goes, Date.now()));
+  }, [goes]);
+  useEffect(() => {
+    const at = goesBannerChanges(banner);
+    if (at === null) return;
+    const timer = setTimeout(() => setBanner((was) => nextGoesBanner(was, goes, Date.now())), Math.max(0, at - Date.now()) + 100);
+    return () => clearTimeout(timer);
+  }, [banner, goes]);
+  return banner;
+}
 
 // The banner on home that says what goes out of the space (lib/ways.ts whatGoes): once the server
 // has been out of reach a while, that only texts go now, and by which ways, as photos, files and
@@ -20,21 +39,9 @@ import { fontStyle, Text } from './ui';
 export function GoesBanner({ input }: { input: WaysInput | null }) {
   const { colors } = useTheme();
   const read = input ? whatGoes(input) : null;
-  const goes = read?.goes ?? null;
-  const [banner, setBanner] = useState(NO_GOES_BANNER);
+  const banner = useGoesShown(read?.goes ?? null);
   // The banner the owner hid, by when it began to show.
   const [hidden, setHidden] = useState(0);
-  useEffect(() => {
-    setBanner((was) => nextGoesBanner(was, goes, Date.now()));
-  }, [goes]);
-  // As its time comes, with nothing read anew: the warning, once the server stayed out of reach
-  // long enough, or the end of "everything goes again".
-  useEffect(() => {
-    const at = goesBannerChanges(banner);
-    if (at === null) return;
-    const timer = setTimeout(() => setBanner((was) => nextGoesBanner(was, goes, Date.now())), Math.max(0, at - Date.now()) + 100);
-    return () => clearTimeout(timer);
-  }, [banner, goes]);
   if (!banner.shown || banner.shownAt === hidden) return null;
   const tint = banner.shown === 'back' ? colors.success : colors.warning;
   const title = banner.shown === 'texts' ? t('Only texts go now') : banner.shown === 'none' ? t('Nothing goes now') : t('Everything goes again');

@@ -171,6 +171,8 @@ razgovora.}
 
 **Niti i odgovori:** ispod poruke na koju je odgovoreno, oznaka kaže koliko odgovora ima njena nit, s licima onih koji su ih napisali; dodirni je da otvoriš nit. U niti, **Na poruku ↑** vraća na njenu prvu poruku u cijelom razgovoru, a polje kaže **Odgovori u niti…**. U poruci koja odgovara na drugu, ↑ pored citata ide do te poruke i nakratko je osvijetli. Kad si gore dok poruke stižu, strelica nadolje ih broji: **↓ 3 nove poruke**. U grupi, kad pišu dvoje, imenovani su oboje, s licima.
 
+**Kada poruka ne ode:** ako tekst ne može otići ni čekati, njegove riječi se vraćaju u polje, a blaga traka iznad trake za poruku kaže **Nije poslano: tekst je ponovo u polju**, s razlogom. **Pokušajte ponovo** ga šalje još jednom; **Promijenite tekst** vas stavlja u polje da ga ispravite; **✕** skriva traku. Kada server neko vrijeme ne odgovara, traka iznad trake razgovora kaže da možete pisati kao i obično: tekstovi idu putevima koji ih još nose, a fotografije, datoteke i glasovne poruke čekaju ovdje, šifrirane, i odlaze same čim server odgovori; ili, kada ništa ne nosi poruke, da ono što pošaljete čeka ovdje, šifrirano. **✕** je skriva dok ne kaže nešto drugo. Ne u skrivenim razgovorima.
+
 **Prikvačeni i arhivirani:** na početnom ekranu zadržite bilo koji razgovor, s kontaktom ili grupom{+, na Matrixu,
 XMPP-u, Nostru ili u SMS-u}{-{~, pa i SMS razgovor}}, za **Prikvači na vrh**, **Arhiviraj** i, na Androidu, **Utišaj ovaj razgovor**. Najviše 10
 razgovora ostaje prikvačeno. Arhivirani razgovor napušta popis dok iz njega ne stigne nova poruka; dodirnite
