@@ -159,7 +159,8 @@ another, screens slide in from the right and the wallpaper softens as the list s
 messages rise in, one you send comes up from the bar, the dots of typing… hop, a voice message's bars move as it plays,
 a slow light goes round the microphone, and sheets spring up from below.
 {~On a computer, or a browser window at least 1000 points wide, the bar stands at the left with **Settings** at its foot,
-and a contact's chat opens beside the list instead of over it.}
+and a contact's chat opens beside the list instead of over it; from 1280 points wide, the contact's
+**Details** stand beside the chat.}
 
 **Pinned and archived:** hold any chat down on the home screen, a contact's or a group's{~, |}{+on Matrix, XMPP, Nostr or
 SMS}{-{~or an SMS conversation}}, for **Pin to the top**, **Archive** and, on Android, **Mute this chat**. At most 10 chats stay pinned. An

@@ -166,7 +166,8 @@ e as linhas sobem um após o outro, as telas entram pela direita e o fundo fica 
 sobem, a que você envia vem da barra, os pontos de “digitando…” saltam, as barras de uma mensagem de voz se movem
 enquanto toca, uma luz lenta gira em volta do microfone e os painéis sobem de baixo.
 {~Num computador, ou numa janela do navegador com pelo menos 1000 pontos de largura, a barra fica à esquerda com
-**Configurações** embaixo, e a conversa de um contato abre ao lado da lista em vez de por cima.}
+**Configurações** embaixo, e a conversa de um contato abre ao lado da lista em vez de por cima; a partir de 1280 pontos de largura, os **Detalhes** do
+contato ficam ao lado da conversa.}
 
 **Fixadas e arquivadas:** segure qualquer conversa na tela inicial, de um contato{+ ou}{-{~,| ou}} de um grupo{-{~ ou de uma conversa de SMS}}{+, no Matrix, XMPP,
 Nostr ou SMS}, para **Fixar no topo**, **Arquivar** e, no Android, **Silenciar esta conversa**. No máximo 10 conversas

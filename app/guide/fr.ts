@@ -172,7 +172,8 @@ les cartes et les lignes montent l’une après l’autre, les écrans glissent 
 messages montent, celui que tu envoies arrive depuis la barre, les points de « écrit… » sautillent, les barres d’un
 message vocal bougent pendant la lecture, une lumière lente tourne autour du micro et les volets montent d’en bas.
 {~Sur un ordinateur, ou dans une fenêtre de navigateur d’au moins 1000 points de large, la barre se tient à gauche avec
-**Réglages** en bas, et la discussion d’un contact s’ouvre à côté de la liste au lieu de la recouvrir.}
+**Réglages** en bas, et la discussion d’un contact s’ouvre à côté de la liste au lieu de la recouvrir ; à partir de 1280 points de large, les
+**Détails** du contact se tiennent à côté de la discussion.}
 
 **Épinglées et archivées :** garde le doigt sur n’importe quelle discussion de l’écran d’accueil, d’un contact ou d’un
 groupe{~, |}{+sur Matrix, XMPP, Nostr ou en SMS}{-{~ou d’une conversation SMS}}, pour **Épingler en haut**, **Archiver** et, sur Android, **Mettre cette

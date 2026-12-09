@@ -174,7 +174,8 @@ und Zeilen nacheinander auf, Bildschirme gleiten von rechts herein, und der Hint
 Nachrichten auf, eine gesendete kommt aus der Leiste herauf, die Punkte von „schreibt…“ hüpfen, die Balken einer
 Sprachnachricht bewegen sich beim Abspielen, ein langsames Licht kreist um das Mikrofon, und Fenster federn von unten herauf.
 {~Auf einem Computer, oder in einem Browserfenster ab 1000 Punkten Breite, steht die Leiste links mit **Einstellungen**
-unten, und der Chat eines Kontakts öffnet sich neben der Liste statt darüber.}
+unten, und der Chat eines Kontakts öffnet sich neben der Liste statt darüber; ab 1280 Punkten Breite stehen die **Details** des
+Kontakts neben dem Chat.}
 
 **Angeheftet und archiviert:** Halte auf dem Startbildschirm einen beliebigen Chat gedrückt, den eines Kontakts oder
 einer Gruppe{~, |}{+bei Matrix, XMPP, Nostr oder SMS}{-{~auch eine SMS-Unterhaltung}}, für **Oben anheften**, **Archivieren** und, auf Android, **Diesen Chat

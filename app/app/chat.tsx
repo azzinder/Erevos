@@ -244,6 +244,7 @@ import { forgetSpare, hiddenSpare, homeRelays, lookAtSpare, readySpare, setSpare
 import { space } from '../theme/colors';
 import { bubbleStyles } from '../theme/bubbles';
 import { useColors, useStyles, useTheme } from '../theme/context';
+import { PANEL_WIDTH } from '../lib/bottom-bar';
 import { TypingDots } from '../components/typing-dots';
 import { Arrive, useOpening } from '../components/rise';
 import { ChatTheme, type ChatLook } from '../theme/chat-theme';
@@ -710,7 +711,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const insets = useSafeAreaInsets();
   // A narrow phone (360 wide): the top bar's picture is smaller, and "Encrypted" goes without its
   // shield, so the word fits beside the three buttons.
-  const narrow = useWindowDimensions().width < 400;
+  const windowWidth = useWindowDimensions().width;
+  const narrow = windowWidth < 400;
+  // In the wide home's pane (#139 Δ3), and wide enough for the contact's details beside the chat.
+  const inPane = useContext(ChatPane) !== null;
+  const windowWide = windowWidth >= PANEL_WIDTH;
   const [relayUrl, setRelayUrl] = useState('');
   const [relayToken, setRelayToken] = useState('');
   // Our relay's key for sealed sends, put in our link so contacts on other relays can reach us.
@@ -2302,7 +2307,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const selectedLora = contacts.some((c) => `${CONTACT_PREFIX}${c.identity}` === selected && c.lora === true);
   // While the chat gets its encrypted conversation going again by itself, where that stands
   // (lib/chat-heal.ts): for a chat that stays at one tick, what this phone did and when.
-  const selectedHeal = details && e2e && selected?.startsWith(CONTACT_PREFIX) ? healLine(e2e.healing(selected.slice(CONTACT_PREFIX.length))) : '';
+  const selectedHeal = (details || (inPane && windowWide)) && e2e && selected?.startsWith(CONTACT_PREFIX) ? healLine(e2e.healing(selected.slice(CONTACT_PREFIX.length))) : '';
   const selectedAccepted = contacts.some((c) => `${CONTACT_PREFIX}${c.identity}` === selected && !c.request);
   const linked = hiddenKey ? 0 : nearby.count();
   useEffect(() => {
@@ -6957,7 +6962,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [smsWay, setSmsWay] = useState<{ all: boolean; some: readonly string[] } | null>(null);
   const canSmsWay = !hiddenKey && !!linkedPhone && smsPacketsReady();
   useEffect(() => {
-    if (!details || !canSmsWay) return;
+    if (!(details || (inPane && windowWide)) || !canSmsWay) return;
     let live = true;
     void spaceSmsLink()
       .then(async (link) => {
@@ -6968,7 +6973,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     return () => {
       live = false;
     };
-  }, [details, canSmsWay]);
+  }, [details, inPane, windowWide, canSmsWay]);
   // «Typing…» straight between the two phones (#123, lib/space-typing.ts): the space's chats, and
   // the hidden chats open, each have their links, and a link is wanted while a contact's chat is
   // open and they show online, in SPEED. Those of hidden chats send their signals as their messages go.
@@ -7169,8 +7174,730 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     </View>
   );
 
+  // A contact's details: in their own screen, or beside the chat on a wide screen (#139 Δ3, the panel).
+  const detailsBody = (
+    <KeyboardAwareScrollView
+      contentContainerStyle={[styles.sheetContent, { paddingBottom: insets.bottom + space.xl }]}
+      keyboardShouldPersistTaps="handled"
+      bottomOffset={space.xl}
+    >
+      <View style={styles.hero}>
+        <Pressable
+          onPress={selectedContact ? () => setOpened((now) => (now === 'picture' ? null : 'picture')) : undefined}
+          accessibilityRole={selectedContact ? 'button' : undefined}
+          accessibilityLabel={selectedContact ? t('Change picture') : undefined}
+        >
+          {selectedContact ? (
+            <KeyFace identity={selectedIdentity} name={contactName(selectedContact, shownContacts) ?? ''} size={104} avatar={selectedAvatar} />
+          ) : null}
+          {selectedContact ? (
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>✎</Text>
+            </View>
+          ) : null}
+        </Pressable>
+        <Text variant="title" numberOfLines={2} style={[styles.heroName, !contactName(selected ?? '', shownContacts) && styles.monoName]}>
+          {selectedName}
+        </Text>
+        <View style={styles.subtitle}>
+          {selectedContact ? <ShieldIcon color={colors.success} size={12} /> : null}
+          {selectedOnline ? <View style={[styles.onlineDot, { backgroundColor: colors.success }]} /> : null}
+          <Text variant="caption" tone="muted">
+            {subtitle}
+          </Text>
+        </View>
+      </View>
+      {selectedContact ? (
+        <>
+          <View style={styles.actions}>
+            <QuickAction title={t('Call')} sign="☏" onPress={() => {
+              setDetails(false);
+              void startCall(false);
+            }} />
+            <QuickAction title={t('Video')} sign="▶" onPress={() => {
+              setDetails(false);
+              void startCall(true);
+            }} />
+            <QuickAction title={t('Rename')} sign="✎" on={renaming === selectedContact} onPress={() => startRenaming(selectedContact)} />
+            <QuickAction title={t('Picture')} sign="☺" on={opened === 'picture'} onPress={() => setOpened((now) => (now === 'picture' ? null : 'picture'))} />
+          </View>
+          {renaming === selectedContact ? (
+            <View style={styles.group}>
+              <Text variant="caption" tone="muted">
+                {t('A name for them, only on this phone.')}
+              </Text>
+              <Row>
+                <Input
+                  value={nameDraft}
+                  onChangeText={setNameDraft}
+                  onSubmitEditing={() => void rename(selectedContact)}
+                  placeholder={contacts.find((c) => `${CONTACT_PREFIX}${c.identity}` === selectedContact)?.said || t('Name')}
+                  maxLength={MAX_NAME}
+                  autoFocus
+                  style={styles.grow}
+                />
+                <Button title={t('Save')} compact onPress={() => void rename(selectedContact)} />
+              </Row>
+            </View>
+          ) : null}
+          {said && said !== ownName ? (
+            <Text variant="caption" tone="muted">
+              {t('Calls themselves: {name}', { name: said })}
+            </Text>
+          ) : null}
+          {opened === 'picture' ? (
+            <View style={styles.group}>
+              <Text variant="caption" tone="muted">
+                {t('A picture for them, only on this phone. Without one, their picture is drawn from their key.')}
+              </Text>
+              <View style={styles.signs}>
+                {AVATAR_SIGNS.map((emoji) => (
+                  <Pressable
+                    key={emoji}
+                    onPress={() => void changeAvatar(selectedContact, { kind: 'emoji', emoji, color: signAvatar?.color ?? AVATAR_COLORS[5] })}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: signAvatar?.emoji === emoji }}
+                    accessibilityLabel={emoji}
+                    style={[styles.sign, signAvatar?.emoji === emoji && styles.signOn]}
+                  >
+                    <Text style={styles.signText}>{emoji}</Text>
+                  </Pressable>
+                ))}
+              </View>
+              {signAvatar ? (
+                <View style={styles.signs}>
+                  {AVATAR_COLORS.map((color) => (
+                    <Pressable
+                      key={color}
+                      onPress={() => void changeAvatar(selectedContact, { ...signAvatar, color })}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: signAvatar.color === color }}
+                      accessibilityLabel={t('Colour {color}', { color })}
+                      style={[styles.swatch, { backgroundColor: color }, signAvatar.color === color && styles.swatchOn]}
+                    />
+                  ))}
+                </View>
+              ) : null}
+              <Row wrap>
+                <Button title={t('Photo')} kind="secondary" compact onPress={() => void choosePhoto(selectedContact, 'photos')} />
+                {CAN_TAKE_PHOTOS ? <Button title={t('Take photo')} kind="secondary" compact onPress={() => void choosePhoto(selectedContact, 'camera')} /> : null}
+                {selectedAvatar ? <TextButton title={t('Picture from their key')} onPress={() => void changeAvatar(selectedContact, null)} /> : null}
+              </Row>
+            </View>
+          ) : null}
+          <Text variant="overline" tone="muted" style={styles.groupTitle}>
+            {t('Chat')}
+          </Text>
+          <View style={styles.group}>
+            <DetailRow
+              title={t('Search in this chat')}
+              onPress={() => {
+                setDetails(false);
+                setSearching('');
+                setSearchAt(0);
+              }}
+            />
+            <View style={styles.rule} />
+            <DetailRow
+              title={t('Media, links and files')}
+              value={media && media.length > 0 ? String(media.length) : ''}
+              onPress={() => {
+                setDetails(false);
+                setMediaOpen(true);
+              }}
+            />
+            <View style={styles.rule} />
+            <DetailRow
+              title={t('Go to a day')}
+              onPress={() => {
+                setDetails(false);
+                setDayPicking(true);
+              }}
+            />
+            <View style={styles.rule} />
+            <DetailRow
+              title={t('Disappearing messages')}
+              value={timerLabel(selectedTimer)}
+              open={opened === 'timer'}
+              onPress={() => setOpened((now) => (now === 'timer' ? null : 'timer'))}
+            />
+            {opened === 'timer' ? (
+              <View style={styles.rowMore}>
+                <Text variant="caption" tone="muted">
+                  {t('New messages, sent or received, disappear from both phones this long after they are read. Messages already here stay.')}
+                </Text>
+                <Row wrap>
+                  {TIMERS.map((timer) => (
+                    <Chip key={timer} label={timerLabel(timer)} selected={timer === selectedTimer} onPress={() => void changeTimer(selectedContact, timer)} />
+                  ))}
+                </Row>
+              </View>
+            ) : null}
+            <View style={styles.rule} />
+            <DetailRow title={t('Block screenshots')} checked={selectedShots} onPress={() => void changeShots(selectedContact, !selectedShots)} />
+            <Text variant="caption" tone="muted" style={styles.rowMore}>
+              {t('Screenshots and screen recordings of this chat are blocked on both phones, on Android. Either of you can turn it on or off. Erevos on an iPhone, on a computer, in a browser or on Sailfish cannot block them, and nothing stops a photo of the screen taken with another camera.')}
+              {selectedShots && !CAN_KEEP_PRIVATE ? ` ${t('Erevos here cannot block them.')}` : ''}
+            </Text>
+            {canNotifyChats ? (
+              <>
+                <View style={styles.rule} />
+                <DetailRow title={t('Notifications')} value={notifyValue(selectedNotify, !!hiddenKey)} onPress={() => setNotifying(true)} />
+              </>
+            ) : null}
+            {canSmsWay && smsWay ? (
+              <>
+                <View style={styles.rule} />
+                <DetailRow title={t('SMS when nothing else works')} checked={selectedSmsWay} onPress={() => void changeSmsWay(selectedContact, !selectedSmsWay)} />
+                <Text variant="caption" tone="muted" style={styles.rowMore}>
+                  {t('Texts go by SMS to their number, end-to-end encrypted, only when the server, Nostr, the phones nearby and LoRa all fail. Each costs SMS, and the phone company sees who wrote to whom, and when. Both phones need Erevos as the SMS app.')}
+                </Text>
+              </>
+            ) : null}
+            {/* Shown where there is no Tor too while it is on, turned on on the phone or another device, so it can be turned off. */}
+            {canTor() || selectedTor ? (
+              <>
+                <View style={styles.rule} />
+                <DetailRow title={t('Through Tor')} checked={selectedTor} onPress={() => void changeTor(selectedContact, !selectedTor)} />
+                <Text variant="caption" tone="muted" style={styles.rowMore}>
+                  {!canTor()
+                    ? t('This build of Erevos has no Tor, so this chat sends nothing from here while this is on. Turn it off here, or write from the phone.')
+                    : selectedTor
+                      ? t('This chat goes only through Tor, on its own circuits, whatever the space’s Tor setting: the server does not see your address for it. Slower, and it waits while Tor starts. Calls do not go through Tor.')
+                      : t('This chat goes as the space’s Tor setting says. Turn on to send it only through Tor.')}
+                </Text>
+              </>
+            ) : null}
+            {canChangeVoice() || selectedVoice ? (
+              <>
+                <View style={styles.rule} />
+                <Text variant="label">{t('Change my voice')}</Text>
+                <Row wrap>
+                  <Chip label={t('Off')} selected={!selectedVoice} onPress={() => void changeVoice(selectedContact, null)} />
+                  {VOICE_KINDS.map((kind) => (
+                    <Chip key={kind} label={t(VOICE_NAMES[kind])} selected={selectedVoice === kind} onPress={() => void changeVoice(selectedContact, kind)} />
+                  ))}
+                </Row>
+                <Text variant="caption" tone="muted" style={styles.rowMore}>
+                  {selectedVoice
+                    ? t('Your voice messages in this chat go with your voice changed: it is hard to know by ear, though someone with the recording and time could undo some of it. The walkie-talkie keeps your voice.')
+                    : t('Your voice messages in this chat go with your own voice. Change it for someone who should not know your voice.')}
+                </Text>
+              </>
+            ) : null}
+            {selectedHeal ? (
+              <>
+                <View style={styles.rule} />
+                <Text variant="caption" tone="muted" style={styles.rowMore}>
+                  {selectedHeal}
+                </Text>
+              </>
+            ) : null}
+            <View style={styles.rule} />
+            <DetailRow
+              title={t('Appear offline')}
+              checked={selectedHidden}
+              onPress={() => void changeHidden(selectedContact, !selectedHidden)}
+            />
+            <Text variant="caption" tone="muted" style={styles.rowMore}>
+              {selectedHidden
+                ? t('They do not see when you are online, nor that their messages came or were read, until you write. You do not see when they are online either.')
+                : t('They see when you are online, and which of their messages you read.')}
+            </Text>
+            {!hiddenKey && canLora() ? (
+              <>
+                <View style={styles.rule} />
+                <DetailRow title={t('Over LoRa too')} checked={selectedLora} onPress={() => void changeLora(selectedContact, !selectedLora)} />
+                <Text variant="caption" tone="muted" style={styles.rowMore}>
+                  {selectedLora
+                    ? t('While your LoRa radio is linked, your messages to them go over LoRa too, besides the server, for when they have no internet. Each takes a few seconds of the air time LoRa allows.')
+                    : t('Your messages to them go over LoRa only when the server cannot be reached, or when their messages came over LoRa within the last hour.')}
+                </Text>
+              </>
+            ) : null}
+            <View style={styles.rule} />
+            <DetailRow title={t('Last seen')} checked={lastSeenOn} onPress={() => changeLastSeen(!lastSeenOn)} />
+            <Text variant="caption" tone="muted" style={styles.rowMore}>
+              {lastSeenOn && hiddenKey
+                ? t('Your contacts here see the exact time you last had these hidden chats open, and you see theirs. It goes end-to-end encrypted to them only, never to the server. Only in these hidden chats, with a time of their own: the space’s chats have their own switch.')
+                : lastSeenOn
+                  ? t('Your contacts see the exact time you last had Erevos open, and you see theirs. It goes end-to-end encrypted to them only, never to the server. In all chats of this space; hidden chats have their own switch.')
+                  : hiddenKey
+                    ? t('No one here sees when you last had these hidden chats open, and you see no one’s here either. Those who saw it lose it with your next message.')
+                    : t('No one sees when you last had Erevos open, and you see no one’s either. Those who saw it lose it with your next message.')}
+            </Text>
+            {lastSeenOn ? (
+              <>
+                <View style={styles.rule} />
+                <DetailRow title={t('Say when I open and close Erevos')} checked={tellOpenOn} onPress={() => changeTellOpen(!tellOpenOn)} />
+                <Text variant="caption" tone="muted" style={styles.rowMore}>
+                  {tellOpenOn
+                    ? t('As Erevos opens, the contacts you talked with in the last 30 days, who show their own time too, are told so at once, each after a random wait of up to a minute, at most every 15 minutes. As it closes, those told while it was open are told when it closed. The server sees that something goes to them then, so it can tell when you open and close Erevos.')
+                    : t('Your time goes only with what goes to your contacts anyway: a message, a mark that theirs came or was read, or an answer while they have your chat open. The server learns nothing new.')}
+                </Text>
+              </>
+            ) : null}
+            {!hiddenKey ? (
+              <>
+                <View style={styles.rule} />
+                <DetailRow title={t('Say when I am writing')} checked={sayTypingOn} onPress={() => changeSayTyping(!sayTypingOn)} />
+                <Text variant="caption" tone="muted" style={styles.rowMore}>
+                  {sayTypingOn
+                    ? t('Contacts who show online see “typing…” while you write to them, in their chat and in groups. In SPEED it goes straight from your phone to theirs once a link between them is open, so the server never sees when you write, and each phone sees the other’s internet address, as in a call. Otherwise it goes end-to-end encrypted through the server. In all chats and groups of this space.')
+                    : t('No one sees when you write, in the chats and groups of this space. You still see when they write.')}
+                </Text>
+              </>
+            ) : null}
+            {!hiddenKey ? (
+              <>
+                <View style={styles.rule} />
+                <DetailRow title={t('Lock with a PIN')} checked={selectedLocked} onPress={() => setPinAsk(selectedLocked ? 'off' : 'on')} />
+                <Text variant="caption" tone="muted" style={styles.rowMore}>
+                  {selectedLocked
+                    ? t('It opens only with its PIN, and locks again once you leave it. The list shows its name with a lock, nothing of its messages, and the search finds none of them.')
+                    : t('A PIN of its own for this chat, asked each time it opens.')}
+                </Text>
+              </>
+            ) : selectedLocked ? (
+              <>
+                <View style={styles.rule} />
+                <Text variant="caption" tone="muted" style={styles.rowMore}>
+                  {t('Its PIN asks nothing while it is in hidden chats, and asks again once it goes back to the chats.')}
+                </Text>
+              </>
+            ) : null}
+            {CAN_PREVIEW ? (
+              <>
+                <View style={styles.rule} />
+                <DetailRow title={t('Link previews')} checked={previews} onPress={() => changePreviews(!previews)} />
+                <Text variant="caption" tone="muted" style={styles.rowMore}>
+                  {previewsTor
+                    ? previews && hiddenKey
+                      ? t("When you send a link, this phone fetches its page through Tor and sends its title, a line and a small picture inside the message. The site does not see this phone's internet address. Only in the hidden chats of this place.")
+                      : previews
+                        ? t("When you send a link, this phone fetches its page through Tor and sends its title, a line and a small picture inside the message. The site does not see this phone's internet address. In all chats of this space, not in hidden chats.")
+                        : t("Links go as they are. Turned on, this phone fetches a link's page through Tor as you send it, so the site does not see this phone's internet address. The phone that gets it fetches nothing.")
+                    : throughTor()
+                    ? t('None while this space sends everything through Tor, unless they go through Tor too: turn on Through Tor below.')
+                    : previews && hiddenKey
+                      ? t("When you send a link, this phone fetches its page straight from the site and sends its title, a line and a small picture inside the message. The site sees this phone's internet address. Only in the hidden chats of this place.")
+                    : previews
+                      ? t("When you send a link, this phone fetches its page straight from the site and sends its title, a line and a small picture inside the message. The site sees this phone's internet address. In all chats of this space, not in hidden chats.")
+                      : t("Links go as they are. Turned on, this phone fetches a link's page as you send it, and the site sees this phone's internet address. The phone that gets it fetches nothing.")}
+                </Text>
+                <View style={styles.rowMore}>
+                  <TorSwitch
+                    on={previewsTor}
+                    onChange={changePreviewsTor}
+                    said={previewsTor ? t('Slower, and waits while Tor starts. A page that sends you on elsewhere, or that does not let Tor in, gets no preview.') : undefined}
+                  />
+                </View>
+              </>
+            ) : null}
+            <View style={styles.rule} />
+            <DetailRow
+              title={t('Chat look')}
+              value={selectedLook ? t('Its own') : t('Same as the app')}
+              onPress={() => {
+                setDetails(false);
+                setStyling(true);
+              }}
+            />
+            <View style={styles.rule} />
+            <DetailRow
+              title={t('Starred messages')}
+              value={starredHere.length > 0 ? String(starredHere.length) : ''}
+              open={opened === 'starred'}
+              onPress={() => setOpened((now) => (now === 'starred' ? null : 'starred'))}
+            />
+            {opened === 'starred' ? (
+              <View style={styles.rowMore}>
+                {starredHere.length === 0 ? (
+                  <Text variant="caption" tone="muted">
+                    {t('No starred messages. Press and hold a message in a chat, then tap Star.')}
+                  </Text>
+                ) : null}
+                {starredHere.map((m) => (
+                  <Pressable
+                    key={m.id}
+                    onPress={() => {
+                      setDetails(false);
+                      setTimeout(() => goTo(m.peer, m.tag), 300);
+                    }}
+                    accessibilityRole="button"
+                    style={({ pressed }) => [styles.found, pressed && { opacity: 0.6 }]}
+                  >
+                    <Text numberOfLines={2}>{messageLine(m)}</Text>
+                    <Text variant="caption" tone="muted">
+                      {`${m.mine ? t('You') : selectedName} · ${dayLabel(m.at)} ${clock(m.at)}`}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
+            <View style={styles.rule} />
+            <DetailRow title={t('Export chat')} onPress={() => void exportChat()} />
+            {chatSms.number ? (
+              <>
+                <View style={styles.rule} />
+                <DetailRow
+                  title={t('Plain SMS')}
+                  value={chatSms.number}
+                  onPress={() => {
+                    setDetails(false);
+                    setAttaching(false);
+                    router.push(plainSmsHref(chatSms.number));
+                  }}
+                />
+                <Text variant="caption" tone="muted" style={styles.rowMore}>
+                  {t('The SMS with this number show in the chat too, marked SMS. This opens their SMS conversation, to write one when there is no internet, say. An SMS is not encrypted: the phone company can read it.')}
+                </Text>
+              </>
+            ) : null}
+          </View>
+          {archive && selectedIdentity ? (
+            <>
+              <Text variant="overline" tone="muted" style={styles.groupTitle}>
+                {t('Imported chats')}
+              </Text>
+              <View style={styles.group}>
+                {importedChats.map((chat) => {
+                  const title = chat.title || SOURCE_LABELS[chat.source];
+                  return (
+                    <View key={chat.id} style={styles.importedChat}>
+                      <Text variant="bodyStrong">{title}</Text>
+                      <Text variant="caption" tone="muted">
+                        {SOURCE_LABELS[chat.source]}, {plural(chat.count, '{n} message', '{n} messages')}.{' '}
+                        {hiddenKey || chat.inChat ? t('Kept only in this chat.') : t('Also in Settings → Data and devices → Imported chats.')}
+                      </Text>
+                      <Row wrap>
+                        {/* Hidden chats' imports are in no list: they show only in their chat, or are deleted. */}
+                        {hiddenKey ? null : chat.inChat ? (
+                          <TextButton
+                            title={t('Show in Imported chats too')}
+                            onPress={() => void changeImported(() => archive.link(chat.id, selectedIdentity, false))}
+                          />
+                        ) : (
+                          <TextButton title={t('Keep only in the chat')} onPress={() => void changeImported(() => archive.link(chat.id, selectedIdentity, true))} />
+                        )}
+                        {hiddenKey ? null : (
+                          <TextButton
+                            title={t('Unlink')}
+                            onPress={() =>
+                              void changeImported(
+                                () => archive.link(chat.id, ''),
+                                t('It no longer shows in this chat. Settings → Data and devices → Imported chats keeps it.'),
+                              )
+                            }
+                          />
+                        )}
+                        <TextButton title={t('Delete')} onPress={() => removeImported(chat.id, title)} />
+                      </Row>
+                      <View style={styles.rule} />
+                    </View>
+                  );
+                })}
+                {sharing.length > 0 && !importFlow.found ? (
+                  <DetailRow title={t('Share with {name}', { name: selectedName })} onPress={() => void shareImported()} />
+                ) : null}
+                {importFlow.found ? (
+                  <FoundExport flow={importFlow} />
+                ) : (
+                  <DetailRow title={t('Import a chat here')} value={importFlow.busy ? '…' : ''} onPress={() => void importFlow.pick()} />
+                )}
+                <Text variant="caption" tone="muted" style={styles.rowMore}>
+                  {importSaid ||
+                    t('A chat exported from Telegram, WhatsApp or Viber, to read here ahead of the new messages, with its photos, videos and voice messages. It stays on this phone, unless you share it with them: then it goes to them alone, end-to-end encrypted.')}
+                </Text>
+              </View>
+            </>
+          ) : null}
+          <Text variant="overline" tone="muted" style={styles.groupTitle}>
+            {t('Privacy')}
+          </Text>
+          <View style={styles.group}>
+            <DetailRow
+              title={t('Safety number')}
+              value={
+                (safety?.peer === selectedContact ? safety.verified : (e2e?.verifiedAt(selectedContact.slice(CONTACT_PREFIX.length)) ?? 0))
+                  ? t('Verified')
+                  : e2e?.onLinkedDevice()
+                    ? // A check made on the phone is not told to its devices (FABLE! υ1): here, no word of it either way.
+                      t('End-to-end encrypted')
+                    : t('Added · not verified yet')
+              }
+              open={safety?.peer === selectedContact}
+              onPress={() => void toggleSafety(selectedContact)}
+            />
+            {safety?.peer === selectedContact ? (
+              <View style={styles.rowMore}>
+                <Text variant="caption" tone="muted">
+                  {t('Compare it with theirs, in person or on a call: if both phones show the same, no one is in between.')}
+                </Text>
+                <WhyLink id="safety" />
+                <Text selectable variant="mono" style={styles.safety}>
+                  {safety.number.split(' ').reduce((lines, group, i) => lines + (i === 0 ? '' : i % 4 === 0 ? '\n' : '  ') + group, '')}
+                </Text>
+                <Text variant="caption" tone={safety.verified ? undefined : 'muted'}>
+                  {safety.verified
+                    ? t('Checked in person on {day}, by the code on their phone.', { day: dayText(safety.verified) })
+                    : t('Not checked in person yet.')}
+                </Text>
+                <Text variant="caption" tone="muted">
+                  {t('Or check it with codes, side by side: take a photo of the code on their phone, and let them take one of this. Each phone marks the other once it matches; nothing is sent.')}
+                </Text>
+                <QrCode text={safety.code} size={180} />
+                <Row wrap>
+                  {CAN_TAKE_PHOTOS ? (
+                    <Button title={t('Take a photo of their code')} kind="secondary" compact onPress={() => void verifyFromQr(selectedContact, 'camera')} />
+                  ) : null}
+                  <Button title={t('Choose a photo of their code')} kind="secondary" compact onPress={() => void verifyFromQr(selectedContact, 'photos')} />
+                  {safety.verified ? (
+                    <TextButton title={t('Take the mark off')} onPress={() => void unverify(selectedContact)} />
+                  ) : null}
+                </Row>
+                {safety.note ? (
+                  <Text variant="caption" tone="muted">
+                    {safety.note}
+                  </Text>
+                ) : null}
+                {safety.devices > 0 ? (
+                  <Text variant="caption" tone="muted">
+                    {t('The list of their linked devices last changed on {day}. Your messages go to each place in it too, used by a device or not. If they did not link or unlink one then, ask them.', { day: dayText(safety.devices) })}
+                  </Text>
+                ) : null}
+              </View>
+            ) : null}
+            <View style={styles.rule} />
+            <DetailRow
+              title={t('Introduce to a contact')}
+              open={introducing !== null}
+              onPress={() => {
+                setIntroducing((now) => (now === null ? '' : null));
+                setIntroNote('');
+              }}
+            />
+            {introducing !== null ? (
+              <View style={styles.rowMore}>
+                <Text variant="caption" tone="muted">
+                  {t('Choose whom to introduce them to. Each is asked in your chat with them, and sees the name you gave the other; they become contacts only if both say yes. Neither learns whether the other said no.')}
+                </Text>
+                <ContactPicker
+                  contacts={contacts
+                    .filter((c) => !c.request && `${CONTACT_PREFIX}${c.identity}` !== selectedContact)
+                    .map((c) => ({ identity: c.identity, name: c.name }))}
+                  chosen={new Set(introducing ? [introducing] : [])}
+                  onToggle={(identity) => setIntroducing((now) => (now === identity ? '' : identity))}
+                />
+                {introducing ? <Button title={t('Ask both')} compact onPress={() => void startIntro(selectedContact, introducing)} /> : null}
+              </View>
+            ) : null}
+            {e2e && introTick >= 0
+              ? introsMade(e2e, selectedContact.slice(CONTACT_PREFIX.length)).map((made) => (
+                  <Text key={made.i} variant="caption" tone="muted" style={styles.rowMore}>
+                    {made.end === 'went'
+                      ? t('{a} and {b}: both said yes.', { a: label(`${CONTACT_PREFIX}${made.a}`, contacts), b: label(`${CONTACT_PREFIX}${made.b}`, contacts) })
+                      : made.end === 'no'
+                        ? t('{a} and {b}: one said no.', { a: label(`${CONTACT_PREFIX}${made.a}`, contacts), b: label(`${CONTACT_PREFIX}${made.b}`, contacts) })
+                        : t('{a} and {b}: waiting for their answers.', { a: label(`${CONTACT_PREFIX}${made.a}`, contacts), b: label(`${CONTACT_PREFIX}${made.b}`, contacts) })}
+                  </Text>
+                ))
+              : null}
+            {introNote ? (
+              <Text variant="caption" tone="muted" style={styles.rowMore}>
+                {introNote}
+              </Text>
+            ) : null}
+            {!hiddenKey ? (
+              <>
+                <View style={styles.rule} />
+                <DetailRow
+                  title={t('Move to hidden chats')}
+                  open={opened === 'move'}
+                  onPress={() => {
+                    setOpened((now) => (now === 'move' ? null : 'move'));
+                    setMoveNote('');
+                    setStartingNew(false);
+                    setNewPocket(null);
+                  }}
+                />
+                {opened === 'move' ? (
+                  <View style={styles.rowMore}>
+                    <Text variant="caption" tone="muted">
+                      {t('The chat leaves this list and goes into the hidden chats, sealed with their PIN. To open them, type the PIN in the search on the home screen and press Enter. Nothing shows that they exist.')}
+                    </Text>
+                    <Input
+                      value={pinDraft}
+                      onChangeText={(text) => {
+                        setPinDraft(text);
+                        setMoveNote('');
+                      }}
+                      placeholder={t('PIN of the hidden chats, {n} or more characters', { n: MIN_PIN })}
+                      secureTextEntry
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      onSubmitEditing={() => !startingNew && void moveToHidden(selectedContact, pinDraft, null)}
+                    />
+                    {weakNewPin ? (
+                      <Text variant="caption" tone={weakPinSeen === pinDraft ? undefined : 'muted'} color={weakPinSeen === pinDraft ? colors.danger : undefined}>
+                        {t(WEAK_SECRET)}
+                      </Text>
+                    ) : null}
+                    {startingNew ? (
+                      <>
+                        <Text variant="caption" tone="muted">
+                          {t('Pick a place for them, 1 to {n}, and remember it: Erevos cannot tell which are used.', { n: POCKETS })}
+                        </Text>
+                        <Row wrap>
+                          {Array.from({ length: POCKETS }, (_, place) => (
+                            <Chip key={place} label={t('Place {n}', { n: place + 1 })} selected={newPocket === place} onPress={() => setNewPocket(place)} />
+                          ))}
+                        </Row>
+                        {newPocket !== null ? (
+                          <Text variant="caption" style={{ color: colors.danger }}>
+                            {t('New hidden chats start in place {n} with this PIN. If that place held hidden chats, they can no longer be opened.', { n: newPocket + 1 })}
+                          </Text>
+                        ) : null}
+                      </>
+                    ) : null}
+                    {moveNote ? (
+                      <Text variant="caption" style={{ color: colors.danger }}>
+                        {moveNote}
+                      </Text>
+                    ) : null}
+                    <Row wrap>
+                      <Button
+                        title={weakNewPin && weakPinSeen === pinDraft ? t('Use it anyway') : startingNew ? t('Start and move') : t('Move')}
+                        compact
+                        loading={moving}
+                        disabled={pinDraft.length < MIN_PIN || (startingNew && newPocket === null)}
+                        onPress={() => {
+                          if (weakNewPin && weakPinSeen !== pinDraft) return setWeakPinSeen(pinDraft);
+                          void moveToHidden(selectedContact, pinDraft, startingNew ? newPocket : null);
+                        }}
+                      />
+                      <Button
+                        title={startingNew ? t('Cancel') : t('New hidden chats')}
+                        kind="secondary"
+                        compact
+                        disabled={moving}
+                        onPress={() => {
+                          setStartingNew((on) => !on);
+                          setNewPocket(null);
+                        }}
+                      />
+                    </Row>
+                    <Text variant="caption" tone="muted">
+                      {t('Their phone is told at once where to write from now on. A message they send in that moment may not come.')}
+                    </Text>
+                  </View>
+                ) : null}
+                <View style={styles.rule} />
+                <DetailRow
+                  title={t('Move to another space')}
+                  open={opened === 'space'}
+                  onPress={() => {
+                    setOpened((now) => (now === 'space' ? null : 'space'));
+                    setMoveNote('');
+                    setPasswordDraft('');
+                    setRelayOffer(false);
+                  }}
+                />
+                {opened === 'space' ? (
+                  <View style={styles.rowMore}>
+                    <Text variant="caption" tone="muted">
+                      {t("The chat leaves this space with its messages, name, picture and look, and goes into the space whose password you type, sealed with that space's key. That space stays closed, and nothing here shows whether there is one. The safety number stays the same.")}
+                    </Text>
+                    <Input
+                      value={passwordDraft}
+                      onChangeText={(text) => {
+                        setPasswordDraft(text);
+                        setMoveNote('');
+                        setRelayOffer(false);
+                      }}
+                      placeholder={t('Password of the other space')}
+                      secureTextEntry
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      onSubmitEditing={() => void moveToOtherSpace(selectedContact, passwordDraft)}
+                    />
+                    {moveNote ? (
+                      <Text variant="caption" style={{ color: colors.danger }}>
+                        {moveNote}
+                      </Text>
+                    ) : null}
+                    {relayOffer ? (
+                      <Text variant="caption" tone="muted">
+                        {t("That space has no server yet. It can take this space's server, and keep it: the server can then tell that both spaces are on one phone.")}
+                      </Text>
+                    ) : null}
+                    <Row wrap>
+                      {relayOffer ? (
+                        <Button title={t("Move with this space's server")} compact loading={moving} onPress={() => void moveToOtherSpace(selectedContact, passwordDraft, true)} />
+                      ) : (
+                        <Button title={t('Move')} compact loading={moving} disabled={passwordDraft.length < MIN_PIN} onPress={() => void moveToOtherSpace(selectedContact, passwordDraft)} />
+                      )}
+                    </Row>
+                    <Text variant="caption" tone="muted">
+                      {t('Their phone is told at once where to write from now on. A message they send in that moment may not come.')}
+                    </Text>
+                  </View>
+                ) : null}
+              </>
+            ) : (
+              <>
+                <View style={styles.rule} />
+                <DetailRow
+                  title={t('Move back to my chats')}
+                  open={opened === 'back'}
+                  onPress={() => {
+                    setOpened((now) => (now === 'back' ? null : 'back'));
+                    setMoveNote('');
+                  }}
+                />
+                {opened === 'back' ? (
+                  <View style={styles.rowMore}>
+                    <Text variant="caption" tone="muted">
+                      {t('The chat leaves the hidden chats with its messages, name, picture and look, and shows again among the chats of this space, which anyone who opens Erevos with its password sees. The safety number stays the same.')}
+                    </Text>
+                    {moveNote ? (
+                      <Text variant="caption" style={{ color: colors.danger }}>
+                        {moveNote}
+                      </Text>
+                    ) : null}
+                    <Row wrap>
+                      <Button title={t('Move')} compact loading={moving} onPress={() => void moveToSpace(selectedContact)} />
+                    </Row>
+                    <Text variant="caption" tone="muted">
+                      {t('Their phone is told at once where to write from now on. A message they send in that moment may not come.')}
+                    </Text>
+                  </View>
+                ) : null}
+              </>
+            )}
+          </View>
+          <View style={[styles.group, styles.groupGap]}>
+            <DetailRow
+              title={t('Delete messages')}
+              danger
+              onPress={() => {
+                setDetails(false);
+                deleteMessages(selectedContact);
+              }}
+            />
+            <DetailRow title={t('Delete contact')} danger onPress={() => deleteContact(selectedContact, false)} />
+            <DetailRow title={t('Block contact')} danger onPress={() => deleteContact(selectedContact, true)} />
+          </View>
+        </>
+      ) : null}
+    </KeyboardAwareScrollView>
+  );
+  // On a wide screen's pane, 1280 points and more, the details of the contact stand beside the chat.
+  const panel = inPane && windowWide && !!selectedContact && shown && !gated;
+
   return (
     <SwipeBack onBack={goBack}>
+      <View style={panel ? styles.withPanel : styles.fill}>
       <View style={styles.container} onLayout={(event) => measured({ height: event.nativeEvent.layout.height })}>
         <Modal visible={styling && shown} animationType="slide" statusBarTranslucent onRequestClose={() => setStyling(false)}>
           <ScreenBackdrop>
@@ -7202,7 +7929,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           </ScreenBackdrop>
         </Modal>
         <Modal
-          visible={details && shown && !!selected}
+          visible={details && shown && !!selected && !panel}
           animationType="slide"
           statusBarTranslucent
           onRequestClose={() => setDetails(false)}
@@ -7217,721 +7944,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   </Text>
                   <TextButton title={t('Done')} onPress={() => setDetails(false)} />
                 </View>
-                <KeyboardAwareScrollView
-                  contentContainerStyle={[styles.sheetContent, { paddingBottom: insets.bottom + space.xl }]}
-                  keyboardShouldPersistTaps="handled"
-                  bottomOffset={space.xl}
-                >
-                  <View style={styles.hero}>
-                    <Pressable
-                      onPress={selectedContact ? () => setOpened((now) => (now === 'picture' ? null : 'picture')) : undefined}
-                      accessibilityRole={selectedContact ? 'button' : undefined}
-                      accessibilityLabel={selectedContact ? t('Change picture') : undefined}
-                    >
-                      {selectedContact ? (
-                        <KeyFace identity={selectedIdentity} name={contactName(selectedContact, shownContacts) ?? ''} size={104} avatar={selectedAvatar} />
-                      ) : null}
-                      {selectedContact ? (
-                        <View style={styles.badge}>
-                          <Text style={styles.badgeText}>✎</Text>
-                        </View>
-                      ) : null}
-                    </Pressable>
-                    <Text variant="title" numberOfLines={2} style={[styles.heroName, !contactName(selected ?? '', shownContacts) && styles.monoName]}>
-                      {selectedName}
-                    </Text>
-                    <View style={styles.subtitle}>
-                      {selectedContact ? <ShieldIcon color={colors.success} size={12} /> : null}
-                      {selectedOnline ? <View style={[styles.onlineDot, { backgroundColor: colors.success }]} /> : null}
-                      <Text variant="caption" tone="muted">
-                        {subtitle}
-                      </Text>
-                    </View>
-                  </View>
-                  {selectedContact ? (
-                    <>
-                      <View style={styles.actions}>
-                        <QuickAction title={t('Call')} sign="☏" onPress={() => {
-                          setDetails(false);
-                          void startCall(false);
-                        }} />
-                        <QuickAction title={t('Video')} sign="▶" onPress={() => {
-                          setDetails(false);
-                          void startCall(true);
-                        }} />
-                        <QuickAction title={t('Rename')} sign="✎" on={renaming === selectedContact} onPress={() => startRenaming(selectedContact)} />
-                        <QuickAction title={t('Picture')} sign="☺" on={opened === 'picture'} onPress={() => setOpened((now) => (now === 'picture' ? null : 'picture'))} />
-                      </View>
-                      {renaming === selectedContact ? (
-                        <View style={styles.group}>
-                          <Text variant="caption" tone="muted">
-                            {t('A name for them, only on this phone.')}
-                          </Text>
-                          <Row>
-                            <Input
-                              value={nameDraft}
-                              onChangeText={setNameDraft}
-                              onSubmitEditing={() => void rename(selectedContact)}
-                              placeholder={contacts.find((c) => `${CONTACT_PREFIX}${c.identity}` === selectedContact)?.said || t('Name')}
-                              maxLength={MAX_NAME}
-                              autoFocus
-                              style={styles.grow}
-                            />
-                            <Button title={t('Save')} compact onPress={() => void rename(selectedContact)} />
-                          </Row>
-                        </View>
-                      ) : null}
-                      {said && said !== ownName ? (
-                        <Text variant="caption" tone="muted">
-                          {t('Calls themselves: {name}', { name: said })}
-                        </Text>
-                      ) : null}
-                      {opened === 'picture' ? (
-                        <View style={styles.group}>
-                          <Text variant="caption" tone="muted">
-                            {t('A picture for them, only on this phone. Without one, their picture is drawn from their key.')}
-                          </Text>
-                          <View style={styles.signs}>
-                            {AVATAR_SIGNS.map((emoji) => (
-                              <Pressable
-                                key={emoji}
-                                onPress={() => void changeAvatar(selectedContact, { kind: 'emoji', emoji, color: signAvatar?.color ?? AVATAR_COLORS[5] })}
-                                accessibilityRole="radio"
-                                accessibilityState={{ selected: signAvatar?.emoji === emoji }}
-                                accessibilityLabel={emoji}
-                                style={[styles.sign, signAvatar?.emoji === emoji && styles.signOn]}
-                              >
-                                <Text style={styles.signText}>{emoji}</Text>
-                              </Pressable>
-                            ))}
-                          </View>
-                          {signAvatar ? (
-                            <View style={styles.signs}>
-                              {AVATAR_COLORS.map((color) => (
-                                <Pressable
-                                  key={color}
-                                  onPress={() => void changeAvatar(selectedContact, { ...signAvatar, color })}
-                                  accessibilityRole="radio"
-                                  accessibilityState={{ selected: signAvatar.color === color }}
-                                  accessibilityLabel={t('Colour {color}', { color })}
-                                  style={[styles.swatch, { backgroundColor: color }, signAvatar.color === color && styles.swatchOn]}
-                                />
-                              ))}
-                            </View>
-                          ) : null}
-                          <Row wrap>
-                            <Button title={t('Photo')} kind="secondary" compact onPress={() => void choosePhoto(selectedContact, 'photos')} />
-                            {CAN_TAKE_PHOTOS ? <Button title={t('Take photo')} kind="secondary" compact onPress={() => void choosePhoto(selectedContact, 'camera')} /> : null}
-                            {selectedAvatar ? <TextButton title={t('Picture from their key')} onPress={() => void changeAvatar(selectedContact, null)} /> : null}
-                          </Row>
-                        </View>
-                      ) : null}
-                      <Text variant="overline" tone="muted" style={styles.groupTitle}>
-                        {t('Chat')}
-                      </Text>
-                      <View style={styles.group}>
-                        <DetailRow
-                          title={t('Search in this chat')}
-                          onPress={() => {
-                            setDetails(false);
-                            setSearching('');
-                            setSearchAt(0);
-                          }}
-                        />
-                        <View style={styles.rule} />
-                        <DetailRow
-                          title={t('Media, links and files')}
-                          value={media && media.length > 0 ? String(media.length) : ''}
-                          onPress={() => {
-                            setDetails(false);
-                            setMediaOpen(true);
-                          }}
-                        />
-                        <View style={styles.rule} />
-                        <DetailRow
-                          title={t('Go to a day')}
-                          onPress={() => {
-                            setDetails(false);
-                            setDayPicking(true);
-                          }}
-                        />
-                        <View style={styles.rule} />
-                        <DetailRow
-                          title={t('Disappearing messages')}
-                          value={timerLabel(selectedTimer)}
-                          open={opened === 'timer'}
-                          onPress={() => setOpened((now) => (now === 'timer' ? null : 'timer'))}
-                        />
-                        {opened === 'timer' ? (
-                          <View style={styles.rowMore}>
-                            <Text variant="caption" tone="muted">
-                              {t('New messages, sent or received, disappear from both phones this long after they are read. Messages already here stay.')}
-                            </Text>
-                            <Row wrap>
-                              {TIMERS.map((timer) => (
-                                <Chip key={timer} label={timerLabel(timer)} selected={timer === selectedTimer} onPress={() => void changeTimer(selectedContact, timer)} />
-                              ))}
-                            </Row>
-                          </View>
-                        ) : null}
-                        <View style={styles.rule} />
-                        <DetailRow title={t('Block screenshots')} checked={selectedShots} onPress={() => void changeShots(selectedContact, !selectedShots)} />
-                        <Text variant="caption" tone="muted" style={styles.rowMore}>
-                          {t('Screenshots and screen recordings of this chat are blocked on both phones, on Android. Either of you can turn it on or off. Erevos on an iPhone, on a computer, in a browser or on Sailfish cannot block them, and nothing stops a photo of the screen taken with another camera.')}
-                          {selectedShots && !CAN_KEEP_PRIVATE ? ` ${t('Erevos here cannot block them.')}` : ''}
-                        </Text>
-                        {canNotifyChats ? (
-                          <>
-                            <View style={styles.rule} />
-                            <DetailRow title={t('Notifications')} value={notifyValue(selectedNotify, !!hiddenKey)} onPress={() => setNotifying(true)} />
-                          </>
-                        ) : null}
-                        {canSmsWay && smsWay ? (
-                          <>
-                            <View style={styles.rule} />
-                            <DetailRow title={t('SMS when nothing else works')} checked={selectedSmsWay} onPress={() => void changeSmsWay(selectedContact, !selectedSmsWay)} />
-                            <Text variant="caption" tone="muted" style={styles.rowMore}>
-                              {t('Texts go by SMS to their number, end-to-end encrypted, only when the server, Nostr, the phones nearby and LoRa all fail. Each costs SMS, and the phone company sees who wrote to whom, and when. Both phones need Erevos as the SMS app.')}
-                            </Text>
-                          </>
-                        ) : null}
-                        {/* Shown where there is no Tor too while it is on, turned on on the phone or another device, so it can be turned off. */}
-                        {canTor() || selectedTor ? (
-                          <>
-                            <View style={styles.rule} />
-                            <DetailRow title={t('Through Tor')} checked={selectedTor} onPress={() => void changeTor(selectedContact, !selectedTor)} />
-                            <Text variant="caption" tone="muted" style={styles.rowMore}>
-                              {!canTor()
-                                ? t('This build of Erevos has no Tor, so this chat sends nothing from here while this is on. Turn it off here, or write from the phone.')
-                                : selectedTor
-                                  ? t('This chat goes only through Tor, on its own circuits, whatever the space’s Tor setting: the server does not see your address for it. Slower, and it waits while Tor starts. Calls do not go through Tor.')
-                                  : t('This chat goes as the space’s Tor setting says. Turn on to send it only through Tor.')}
-                            </Text>
-                          </>
-                        ) : null}
-                        {canChangeVoice() || selectedVoice ? (
-                          <>
-                            <View style={styles.rule} />
-                            <Text variant="label">{t('Change my voice')}</Text>
-                            <Row wrap>
-                              <Chip label={t('Off')} selected={!selectedVoice} onPress={() => void changeVoice(selectedContact, null)} />
-                              {VOICE_KINDS.map((kind) => (
-                                <Chip key={kind} label={t(VOICE_NAMES[kind])} selected={selectedVoice === kind} onPress={() => void changeVoice(selectedContact, kind)} />
-                              ))}
-                            </Row>
-                            <Text variant="caption" tone="muted" style={styles.rowMore}>
-                              {selectedVoice
-                                ? t('Your voice messages in this chat go with your voice changed: it is hard to know by ear, though someone with the recording and time could undo some of it. The walkie-talkie keeps your voice.')
-                                : t('Your voice messages in this chat go with your own voice. Change it for someone who should not know your voice.')}
-                            </Text>
-                          </>
-                        ) : null}
-                        {selectedHeal ? (
-                          <>
-                            <View style={styles.rule} />
-                            <Text variant="caption" tone="muted" style={styles.rowMore}>
-                              {selectedHeal}
-                            </Text>
-                          </>
-                        ) : null}
-                        <View style={styles.rule} />
-                        <DetailRow
-                          title={t('Appear offline')}
-                          checked={selectedHidden}
-                          onPress={() => void changeHidden(selectedContact, !selectedHidden)}
-                        />
-                        <Text variant="caption" tone="muted" style={styles.rowMore}>
-                          {selectedHidden
-                            ? t('They do not see when you are online, nor that their messages came or were read, until you write. You do not see when they are online either.')
-                            : t('They see when you are online, and which of their messages you read.')}
-                        </Text>
-                        {!hiddenKey && canLora() ? (
-                          <>
-                            <View style={styles.rule} />
-                            <DetailRow title={t('Over LoRa too')} checked={selectedLora} onPress={() => void changeLora(selectedContact, !selectedLora)} />
-                            <Text variant="caption" tone="muted" style={styles.rowMore}>
-                              {selectedLora
-                                ? t('While your LoRa radio is linked, your messages to them go over LoRa too, besides the server, for when they have no internet. Each takes a few seconds of the air time LoRa allows.')
-                                : t('Your messages to them go over LoRa only when the server cannot be reached, or when their messages came over LoRa within the last hour.')}
-                            </Text>
-                          </>
-                        ) : null}
-                        <View style={styles.rule} />
-                        <DetailRow title={t('Last seen')} checked={lastSeenOn} onPress={() => changeLastSeen(!lastSeenOn)} />
-                        <Text variant="caption" tone="muted" style={styles.rowMore}>
-                          {lastSeenOn && hiddenKey
-                            ? t('Your contacts here see the exact time you last had these hidden chats open, and you see theirs. It goes end-to-end encrypted to them only, never to the server. Only in these hidden chats, with a time of their own: the space’s chats have their own switch.')
-                            : lastSeenOn
-                              ? t('Your contacts see the exact time you last had Erevos open, and you see theirs. It goes end-to-end encrypted to them only, never to the server. In all chats of this space; hidden chats have their own switch.')
-                              : hiddenKey
-                                ? t('No one here sees when you last had these hidden chats open, and you see no one’s here either. Those who saw it lose it with your next message.')
-                                : t('No one sees when you last had Erevos open, and you see no one’s either. Those who saw it lose it with your next message.')}
-                        </Text>
-                        {lastSeenOn ? (
-                          <>
-                            <View style={styles.rule} />
-                            <DetailRow title={t('Say when I open and close Erevos')} checked={tellOpenOn} onPress={() => changeTellOpen(!tellOpenOn)} />
-                            <Text variant="caption" tone="muted" style={styles.rowMore}>
-                              {tellOpenOn
-                                ? t('As Erevos opens, the contacts you talked with in the last 30 days, who show their own time too, are told so at once, each after a random wait of up to a minute, at most every 15 minutes. As it closes, those told while it was open are told when it closed. The server sees that something goes to them then, so it can tell when you open and close Erevos.')
-                                : t('Your time goes only with what goes to your contacts anyway: a message, a mark that theirs came or was read, or an answer while they have your chat open. The server learns nothing new.')}
-                            </Text>
-                          </>
-                        ) : null}
-                        {!hiddenKey ? (
-                          <>
-                            <View style={styles.rule} />
-                            <DetailRow title={t('Say when I am writing')} checked={sayTypingOn} onPress={() => changeSayTyping(!sayTypingOn)} />
-                            <Text variant="caption" tone="muted" style={styles.rowMore}>
-                              {sayTypingOn
-                                ? t('Contacts who show online see “typing…” while you write to them, in their chat and in groups. In SPEED it goes straight from your phone to theirs once a link between them is open, so the server never sees when you write, and each phone sees the other’s internet address, as in a call. Otherwise it goes end-to-end encrypted through the server. In all chats and groups of this space.')
-                                : t('No one sees when you write, in the chats and groups of this space. You still see when they write.')}
-                            </Text>
-                          </>
-                        ) : null}
-                        {!hiddenKey ? (
-                          <>
-                            <View style={styles.rule} />
-                            <DetailRow title={t('Lock with a PIN')} checked={selectedLocked} onPress={() => setPinAsk(selectedLocked ? 'off' : 'on')} />
-                            <Text variant="caption" tone="muted" style={styles.rowMore}>
-                              {selectedLocked
-                                ? t('It opens only with its PIN, and locks again once you leave it. The list shows its name with a lock, nothing of its messages, and the search finds none of them.')
-                                : t('A PIN of its own for this chat, asked each time it opens.')}
-                            </Text>
-                          </>
-                        ) : selectedLocked ? (
-                          <>
-                            <View style={styles.rule} />
-                            <Text variant="caption" tone="muted" style={styles.rowMore}>
-                              {t('Its PIN asks nothing while it is in hidden chats, and asks again once it goes back to the chats.')}
-                            </Text>
-                          </>
-                        ) : null}
-                        {CAN_PREVIEW ? (
-                          <>
-                            <View style={styles.rule} />
-                            <DetailRow title={t('Link previews')} checked={previews} onPress={() => changePreviews(!previews)} />
-                            <Text variant="caption" tone="muted" style={styles.rowMore}>
-                              {previewsTor
-                                ? previews && hiddenKey
-                                  ? t("When you send a link, this phone fetches its page through Tor and sends its title, a line and a small picture inside the message. The site does not see this phone's internet address. Only in the hidden chats of this place.")
-                                  : previews
-                                    ? t("When you send a link, this phone fetches its page through Tor and sends its title, a line and a small picture inside the message. The site does not see this phone's internet address. In all chats of this space, not in hidden chats.")
-                                    : t("Links go as they are. Turned on, this phone fetches a link's page through Tor as you send it, so the site does not see this phone's internet address. The phone that gets it fetches nothing.")
-                                : throughTor()
-                                ? t('None while this space sends everything through Tor, unless they go through Tor too: turn on Through Tor below.')
-                                : previews && hiddenKey
-                                  ? t("When you send a link, this phone fetches its page straight from the site and sends its title, a line and a small picture inside the message. The site sees this phone's internet address. Only in the hidden chats of this place.")
-                                : previews
-                                  ? t("When you send a link, this phone fetches its page straight from the site and sends its title, a line and a small picture inside the message. The site sees this phone's internet address. In all chats of this space, not in hidden chats.")
-                                  : t("Links go as they are. Turned on, this phone fetches a link's page as you send it, and the site sees this phone's internet address. The phone that gets it fetches nothing.")}
-                            </Text>
-                            <View style={styles.rowMore}>
-                              <TorSwitch
-                                on={previewsTor}
-                                onChange={changePreviewsTor}
-                                said={previewsTor ? t('Slower, and waits while Tor starts. A page that sends you on elsewhere, or that does not let Tor in, gets no preview.') : undefined}
-                              />
-                            </View>
-                          </>
-                        ) : null}
-                        <View style={styles.rule} />
-                        <DetailRow
-                          title={t('Chat look')}
-                          value={selectedLook ? t('Its own') : t('Same as the app')}
-                          onPress={() => {
-                            setDetails(false);
-                            setStyling(true);
-                          }}
-                        />
-                        <View style={styles.rule} />
-                        <DetailRow
-                          title={t('Starred messages')}
-                          value={starredHere.length > 0 ? String(starredHere.length) : ''}
-                          open={opened === 'starred'}
-                          onPress={() => setOpened((now) => (now === 'starred' ? null : 'starred'))}
-                        />
-                        {opened === 'starred' ? (
-                          <View style={styles.rowMore}>
-                            {starredHere.length === 0 ? (
-                              <Text variant="caption" tone="muted">
-                                {t('No starred messages. Press and hold a message in a chat, then tap Star.')}
-                              </Text>
-                            ) : null}
-                            {starredHere.map((m) => (
-                              <Pressable
-                                key={m.id}
-                                onPress={() => {
-                                  setDetails(false);
-                                  setTimeout(() => goTo(m.peer, m.tag), 300);
-                                }}
-                                accessibilityRole="button"
-                                style={({ pressed }) => [styles.found, pressed && { opacity: 0.6 }]}
-                              >
-                                <Text numberOfLines={2}>{messageLine(m)}</Text>
-                                <Text variant="caption" tone="muted">
-                                  {`${m.mine ? t('You') : selectedName} · ${dayLabel(m.at)} ${clock(m.at)}`}
-                                </Text>
-                              </Pressable>
-                            ))}
-                          </View>
-                        ) : null}
-                        <View style={styles.rule} />
-                        <DetailRow title={t('Export chat')} onPress={() => void exportChat()} />
-                        {chatSms.number ? (
-                          <>
-                            <View style={styles.rule} />
-                            <DetailRow
-                              title={t('Plain SMS')}
-                              value={chatSms.number}
-                              onPress={() => {
-                                setDetails(false);
-                                setAttaching(false);
-                                router.push(plainSmsHref(chatSms.number));
-                              }}
-                            />
-                            <Text variant="caption" tone="muted" style={styles.rowMore}>
-                              {t('The SMS with this number show in the chat too, marked SMS. This opens their SMS conversation, to write one when there is no internet, say. An SMS is not encrypted: the phone company can read it.')}
-                            </Text>
-                          </>
-                        ) : null}
-                      </View>
-                      {archive && selectedIdentity ? (
-                        <>
-                          <Text variant="overline" tone="muted" style={styles.groupTitle}>
-                            {t('Imported chats')}
-                          </Text>
-                          <View style={styles.group}>
-                            {importedChats.map((chat) => {
-                              const title = chat.title || SOURCE_LABELS[chat.source];
-                              return (
-                                <View key={chat.id} style={styles.importedChat}>
-                                  <Text variant="bodyStrong">{title}</Text>
-                                  <Text variant="caption" tone="muted">
-                                    {SOURCE_LABELS[chat.source]}, {plural(chat.count, '{n} message', '{n} messages')}.{' '}
-                                    {hiddenKey || chat.inChat ? t('Kept only in this chat.') : t('Also in Settings → Data and devices → Imported chats.')}
-                                  </Text>
-                                  <Row wrap>
-                                    {/* Hidden chats' imports are in no list: they show only in their chat, or are deleted. */}
-                                    {hiddenKey ? null : chat.inChat ? (
-                                      <TextButton
-                                        title={t('Show in Imported chats too')}
-                                        onPress={() => void changeImported(() => archive.link(chat.id, selectedIdentity, false))}
-                                      />
-                                    ) : (
-                                      <TextButton title={t('Keep only in the chat')} onPress={() => void changeImported(() => archive.link(chat.id, selectedIdentity, true))} />
-                                    )}
-                                    {hiddenKey ? null : (
-                                      <TextButton
-                                        title={t('Unlink')}
-                                        onPress={() =>
-                                          void changeImported(
-                                            () => archive.link(chat.id, ''),
-                                            t('It no longer shows in this chat. Settings → Data and devices → Imported chats keeps it.'),
-                                          )
-                                        }
-                                      />
-                                    )}
-                                    <TextButton title={t('Delete')} onPress={() => removeImported(chat.id, title)} />
-                                  </Row>
-                                  <View style={styles.rule} />
-                                </View>
-                              );
-                            })}
-                            {sharing.length > 0 && !importFlow.found ? (
-                              <DetailRow title={t('Share with {name}', { name: selectedName })} onPress={() => void shareImported()} />
-                            ) : null}
-                            {importFlow.found ? (
-                              <FoundExport flow={importFlow} />
-                            ) : (
-                              <DetailRow title={t('Import a chat here')} value={importFlow.busy ? '…' : ''} onPress={() => void importFlow.pick()} />
-                            )}
-                            <Text variant="caption" tone="muted" style={styles.rowMore}>
-                              {importSaid ||
-                                t('A chat exported from Telegram, WhatsApp or Viber, to read here ahead of the new messages, with its photos, videos and voice messages. It stays on this phone, unless you share it with them: then it goes to them alone, end-to-end encrypted.')}
-                            </Text>
-                          </View>
-                        </>
-                      ) : null}
-                      <Text variant="overline" tone="muted" style={styles.groupTitle}>
-                        {t('Privacy')}
-                      </Text>
-                      <View style={styles.group}>
-                        <DetailRow
-                          title={t('Safety number')}
-                          value={
-                            (safety?.peer === selectedContact ? safety.verified : (e2e?.verifiedAt(selectedContact.slice(CONTACT_PREFIX.length)) ?? 0))
-                              ? t('Verified')
-                              : e2e?.onLinkedDevice()
-                                ? // A check made on the phone is not told to its devices (FABLE! υ1): here, no word of it either way.
-                                  t('End-to-end encrypted')
-                                : t('Added · not verified yet')
-                          }
-                          open={safety?.peer === selectedContact}
-                          onPress={() => void toggleSafety(selectedContact)}
-                        />
-                        {safety?.peer === selectedContact ? (
-                          <View style={styles.rowMore}>
-                            <Text variant="caption" tone="muted">
-                              {t('Compare it with theirs, in person or on a call: if both phones show the same, no one is in between.')}
-                            </Text>
-                            <WhyLink id="safety" />
-                            <Text selectable variant="mono" style={styles.safety}>
-                              {safety.number.split(' ').reduce((lines, group, i) => lines + (i === 0 ? '' : i % 4 === 0 ? '\n' : '  ') + group, '')}
-                            </Text>
-                            <Text variant="caption" tone={safety.verified ? undefined : 'muted'}>
-                              {safety.verified
-                                ? t('Checked in person on {day}, by the code on their phone.', { day: dayText(safety.verified) })
-                                : t('Not checked in person yet.')}
-                            </Text>
-                            <Text variant="caption" tone="muted">
-                              {t('Or check it with codes, side by side: take a photo of the code on their phone, and let them take one of this. Each phone marks the other once it matches; nothing is sent.')}
-                            </Text>
-                            <QrCode text={safety.code} size={180} />
-                            <Row wrap>
-                              {CAN_TAKE_PHOTOS ? (
-                                <Button title={t('Take a photo of their code')} kind="secondary" compact onPress={() => void verifyFromQr(selectedContact, 'camera')} />
-                              ) : null}
-                              <Button title={t('Choose a photo of their code')} kind="secondary" compact onPress={() => void verifyFromQr(selectedContact, 'photos')} />
-                              {safety.verified ? (
-                                <TextButton title={t('Take the mark off')} onPress={() => void unverify(selectedContact)} />
-                              ) : null}
-                            </Row>
-                            {safety.note ? (
-                              <Text variant="caption" tone="muted">
-                                {safety.note}
-                              </Text>
-                            ) : null}
-                            {safety.devices > 0 ? (
-                              <Text variant="caption" tone="muted">
-                                {t('The list of their linked devices last changed on {day}. Your messages go to each place in it too, used by a device or not. If they did not link or unlink one then, ask them.', { day: dayText(safety.devices) })}
-                              </Text>
-                            ) : null}
-                          </View>
-                        ) : null}
-                        <View style={styles.rule} />
-                        <DetailRow
-                          title={t('Introduce to a contact')}
-                          open={introducing !== null}
-                          onPress={() => {
-                            setIntroducing((now) => (now === null ? '' : null));
-                            setIntroNote('');
-                          }}
-                        />
-                        {introducing !== null ? (
-                          <View style={styles.rowMore}>
-                            <Text variant="caption" tone="muted">
-                              {t('Choose whom to introduce them to. Each is asked in your chat with them, and sees the name you gave the other; they become contacts only if both say yes. Neither learns whether the other said no.')}
-                            </Text>
-                            <ContactPicker
-                              contacts={contacts
-                                .filter((c) => !c.request && `${CONTACT_PREFIX}${c.identity}` !== selectedContact)
-                                .map((c) => ({ identity: c.identity, name: c.name }))}
-                              chosen={new Set(introducing ? [introducing] : [])}
-                              onToggle={(identity) => setIntroducing((now) => (now === identity ? '' : identity))}
-                            />
-                            {introducing ? <Button title={t('Ask both')} compact onPress={() => void startIntro(selectedContact, introducing)} /> : null}
-                          </View>
-                        ) : null}
-                        {e2e && introTick >= 0
-                          ? introsMade(e2e, selectedContact.slice(CONTACT_PREFIX.length)).map((made) => (
-                              <Text key={made.i} variant="caption" tone="muted" style={styles.rowMore}>
-                                {made.end === 'went'
-                                  ? t('{a} and {b}: both said yes.', { a: label(`${CONTACT_PREFIX}${made.a}`, contacts), b: label(`${CONTACT_PREFIX}${made.b}`, contacts) })
-                                  : made.end === 'no'
-                                    ? t('{a} and {b}: one said no.', { a: label(`${CONTACT_PREFIX}${made.a}`, contacts), b: label(`${CONTACT_PREFIX}${made.b}`, contacts) })
-                                    : t('{a} and {b}: waiting for their answers.', { a: label(`${CONTACT_PREFIX}${made.a}`, contacts), b: label(`${CONTACT_PREFIX}${made.b}`, contacts) })}
-                              </Text>
-                            ))
-                          : null}
-                        {introNote ? (
-                          <Text variant="caption" tone="muted" style={styles.rowMore}>
-                            {introNote}
-                          </Text>
-                        ) : null}
-                        {!hiddenKey ? (
-                          <>
-                            <View style={styles.rule} />
-                            <DetailRow
-                              title={t('Move to hidden chats')}
-                              open={opened === 'move'}
-                              onPress={() => {
-                                setOpened((now) => (now === 'move' ? null : 'move'));
-                                setMoveNote('');
-                                setStartingNew(false);
-                                setNewPocket(null);
-                              }}
-                            />
-                            {opened === 'move' ? (
-                              <View style={styles.rowMore}>
-                                <Text variant="caption" tone="muted">
-                                  {t('The chat leaves this list and goes into the hidden chats, sealed with their PIN. To open them, type the PIN in the search on the home screen and press Enter. Nothing shows that they exist.')}
-                                </Text>
-                                <Input
-                                  value={pinDraft}
-                                  onChangeText={(text) => {
-                                    setPinDraft(text);
-                                    setMoveNote('');
-                                  }}
-                                  placeholder={t('PIN of the hidden chats, {n} or more characters', { n: MIN_PIN })}
-                                  secureTextEntry
-                                  autoCapitalize="none"
-                                  autoCorrect={false}
-                                  onSubmitEditing={() => !startingNew && void moveToHidden(selectedContact, pinDraft, null)}
-                                />
-                                {weakNewPin ? (
-                                  <Text variant="caption" tone={weakPinSeen === pinDraft ? undefined : 'muted'} color={weakPinSeen === pinDraft ? colors.danger : undefined}>
-                                    {t(WEAK_SECRET)}
-                                  </Text>
-                                ) : null}
-                                {startingNew ? (
-                                  <>
-                                    <Text variant="caption" tone="muted">
-                                      {t('Pick a place for them, 1 to {n}, and remember it: Erevos cannot tell which are used.', { n: POCKETS })}
-                                    </Text>
-                                    <Row wrap>
-                                      {Array.from({ length: POCKETS }, (_, place) => (
-                                        <Chip key={place} label={t('Place {n}', { n: place + 1 })} selected={newPocket === place} onPress={() => setNewPocket(place)} />
-                                      ))}
-                                    </Row>
-                                    {newPocket !== null ? (
-                                      <Text variant="caption" style={{ color: colors.danger }}>
-                                        {t('New hidden chats start in place {n} with this PIN. If that place held hidden chats, they can no longer be opened.', { n: newPocket + 1 })}
-                                      </Text>
-                                    ) : null}
-                                  </>
-                                ) : null}
-                                {moveNote ? (
-                                  <Text variant="caption" style={{ color: colors.danger }}>
-                                    {moveNote}
-                                  </Text>
-                                ) : null}
-                                <Row wrap>
-                                  <Button
-                                    title={weakNewPin && weakPinSeen === pinDraft ? t('Use it anyway') : startingNew ? t('Start and move') : t('Move')}
-                                    compact
-                                    loading={moving}
-                                    disabled={pinDraft.length < MIN_PIN || (startingNew && newPocket === null)}
-                                    onPress={() => {
-                                      if (weakNewPin && weakPinSeen !== pinDraft) return setWeakPinSeen(pinDraft);
-                                      void moveToHidden(selectedContact, pinDraft, startingNew ? newPocket : null);
-                                    }}
-                                  />
-                                  <Button
-                                    title={startingNew ? t('Cancel') : t('New hidden chats')}
-                                    kind="secondary"
-                                    compact
-                                    disabled={moving}
-                                    onPress={() => {
-                                      setStartingNew((on) => !on);
-                                      setNewPocket(null);
-                                    }}
-                                  />
-                                </Row>
-                                <Text variant="caption" tone="muted">
-                                  {t('Their phone is told at once where to write from now on. A message they send in that moment may not come.')}
-                                </Text>
-                              </View>
-                            ) : null}
-                            <View style={styles.rule} />
-                            <DetailRow
-                              title={t('Move to another space')}
-                              open={opened === 'space'}
-                              onPress={() => {
-                                setOpened((now) => (now === 'space' ? null : 'space'));
-                                setMoveNote('');
-                                setPasswordDraft('');
-                                setRelayOffer(false);
-                              }}
-                            />
-                            {opened === 'space' ? (
-                              <View style={styles.rowMore}>
-                                <Text variant="caption" tone="muted">
-                                  {t("The chat leaves this space with its messages, name, picture and look, and goes into the space whose password you type, sealed with that space's key. That space stays closed, and nothing here shows whether there is one. The safety number stays the same.")}
-                                </Text>
-                                <Input
-                                  value={passwordDraft}
-                                  onChangeText={(text) => {
-                                    setPasswordDraft(text);
-                                    setMoveNote('');
-                                    setRelayOffer(false);
-                                  }}
-                                  placeholder={t('Password of the other space')}
-                                  secureTextEntry
-                                  autoCapitalize="none"
-                                  autoCorrect={false}
-                                  onSubmitEditing={() => void moveToOtherSpace(selectedContact, passwordDraft)}
-                                />
-                                {moveNote ? (
-                                  <Text variant="caption" style={{ color: colors.danger }}>
-                                    {moveNote}
-                                  </Text>
-                                ) : null}
-                                {relayOffer ? (
-                                  <Text variant="caption" tone="muted">
-                                    {t("That space has no server yet. It can take this space's server, and keep it: the server can then tell that both spaces are on one phone.")}
-                                  </Text>
-                                ) : null}
-                                <Row wrap>
-                                  {relayOffer ? (
-                                    <Button title={t("Move with this space's server")} compact loading={moving} onPress={() => void moveToOtherSpace(selectedContact, passwordDraft, true)} />
-                                  ) : (
-                                    <Button title={t('Move')} compact loading={moving} disabled={passwordDraft.length < MIN_PIN} onPress={() => void moveToOtherSpace(selectedContact, passwordDraft)} />
-                                  )}
-                                </Row>
-                                <Text variant="caption" tone="muted">
-                                  {t('Their phone is told at once where to write from now on. A message they send in that moment may not come.')}
-                                </Text>
-                              </View>
-                            ) : null}
-                          </>
-                        ) : (
-                          <>
-                            <View style={styles.rule} />
-                            <DetailRow
-                              title={t('Move back to my chats')}
-                              open={opened === 'back'}
-                              onPress={() => {
-                                setOpened((now) => (now === 'back' ? null : 'back'));
-                                setMoveNote('');
-                              }}
-                            />
-                            {opened === 'back' ? (
-                              <View style={styles.rowMore}>
-                                <Text variant="caption" tone="muted">
-                                  {t('The chat leaves the hidden chats with its messages, name, picture and look, and shows again among the chats of this space, which anyone who opens Erevos with its password sees. The safety number stays the same.')}
-                                </Text>
-                                {moveNote ? (
-                                  <Text variant="caption" style={{ color: colors.danger }}>
-                                    {moveNote}
-                                  </Text>
-                                ) : null}
-                                <Row wrap>
-                                  <Button title={t('Move')} compact loading={moving} onPress={() => void moveToSpace(selectedContact)} />
-                                </Row>
-                                <Text variant="caption" tone="muted">
-                                  {t('Their phone is told at once where to write from now on. A message they send in that moment may not come.')}
-                                </Text>
-                              </View>
-                            ) : null}
-                          </>
-                        )}
-                      </View>
-                      <View style={[styles.group, styles.groupGap]}>
-                        <DetailRow
-                          title={t('Delete messages')}
-                          danger
-                          onPress={() => {
-                            setDetails(false);
-                            deleteMessages(selectedContact);
-                          }}
-                        />
-                        <DetailRow title={t('Delete contact')} danger onPress={() => deleteContact(selectedContact, false)} />
-                        <DetailRow title={t('Block contact')} danger onPress={() => deleteContact(selectedContact, true)} />
-                      </View>
-                    </>
-                  ) : null}
-                </KeyboardAwareScrollView>
+                {detailsBody}
               </View>
             </SwipeBack>
           </ScreenBackdrop>
@@ -9131,6 +9144,17 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         {gated && shown ? (
           <ChatPinGate name={selectedName} active={focused && appActive} open={openWithPin} forgot={lock.passwordLock ? forgotPin : undefined} onBack={goBack} />
         ) : null}
+      </View>
+      {panel ? (
+        <View style={[styles.sidePanel, { borderLeftColor: colors.border, backgroundColor: colors.ground }]}>
+          <View style={styles.sheetBar}>
+            <Text variant="heading" style={styles.grow}>
+              {t('Details')}
+            </Text>
+          </View>
+          {detailsBody}
+        </View>
+      ) : null}
       </View>
     </SwipeBack>
   );

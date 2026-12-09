@@ -167,7 +167,8 @@ y las filas suben una tras otra, las pantallas entran desde la derecha y el fond
 suben, el que envías llega desde la barra, los puntos de «escribiendo…» saltan, las barras de un mensaje de voz se
 mueven mientras suena, una luz lenta gira alrededor del micrófono y las hojas suben desde abajo.
 {~En un ordenador, o en una ventana del navegador de al menos 1000 puntos de ancho, la barra queda a la izquierda con
-**Ajustes** al pie, y el chat de un contacto se abre junto a la lista en lugar de encima.}
+**Ajustes** al pie, y el chat de un contacto se abre junto a la lista en lugar de encima; desde 1280 puntos de ancho, los **Detalles** del
+contacto quedan junto al chat.}
 
 **Fijados y archivados:** mantén pulsado cualquier chat en la pantalla de inicio, de un contacto o de un grupo{~, de
 |}{+Matrix, XMPP, Nostr o SMS}{-{~una conversación SMS}}, para **Fijar arriba**, **Archivar** y, en Android, **Silenciar este chat**. Como mucho 10

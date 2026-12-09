@@ -39,3 +39,6 @@ export const BAR_ROOM = 84;
 
 /** From how wide a screen the computer and the browser show the bar at the left and a chat beside the list (#139 Δ3). */
 export const SPLIT_WIDTH = 1000;
+
+/** From how wide a screen the contact's details stand beside a chat opened in the pane (#139 Δ3). */
+export const PANEL_WIDTH = 1280;

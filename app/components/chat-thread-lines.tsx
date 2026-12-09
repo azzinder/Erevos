@@ -559,6 +559,10 @@ export const ImportedLine = memo(
 
 export const makeStyles = (colors: Colors) =>
   StyleSheet.create({
+    // The wide home's pane (#139 Δ3): the chat and, beside it, the contact's details.
+    withPanel: { flex: 1, flexDirection: 'row' },
+    fill: { flex: 1 },
+    sidePanel: { width: 340, borderLeftWidth: 1 },
     container: {
       flex: 1,
       paddingHorizontal: space.lg,
