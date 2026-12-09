@@ -146,7 +146,7 @@ import { mediaText, SOURCE_LABELS } from '../lib/imports';
 import { packMeta, sharable, shareSize, takeAskToShare } from '../lib/chat-share';
 import { failed as buzzFailed } from '../lib/haptics';
 import { beginShare, driveShares, dropReady, onShares, packCame, readyShare, roundsCame, shareLines, sharingNow, stopShare, takePack, takingCame, type ReadyShare, type ShareWay } from '../lib/share-rounds';
-import { chatMediaSoon, dayKey, daysOf, IMPORTED_TAG, importedTag, soundEnding, type MediaItem } from '../lib/chat-media';
+import { chatMediaSoon, dayKey, daysOf, IMPORTED_TAG, importedTag, soundEnding, type MediaItem, type MediaKind } from '../lib/chat-media';
 import { ChatMedia, DayCalendar } from '../components/chat-media';
 import { ChatActions, useArrangedChats } from '../components/chat-actions';
 import { ChatRow, MyselfRow } from '../components/chat-row';
@@ -155,7 +155,7 @@ import { GroupChat } from '../components/group-chat';
 import { GroupsWhereProvider, type GroupsWhere } from '../components/groups-at';
 import { NewGroupForm } from '../components/new-group';
 import { armPlaceReminders, myNotes, onNotesChanged, type Note, type NotesAt } from '../lib/myself';
-import { dropChat, type ChatListPlace } from '../lib/chat-list';
+import { dropChat, mutedNotify, type ChatListPlace } from '../lib/chat-list';
 import { buildInbox, groupRows, matrixInboxRows, mergeRows, nostrInboxRows, xmppInboxRows, type InboxGroup, type InboxRow } from '../lib/inbox';
 import { matrixNow, onMatrixChange } from '../lib/matrix-store';
 import { nostrDmNow, onNostrDmChange } from '../lib/nostr-dm-store';
@@ -173,7 +173,7 @@ import { hiddenHolder, POCKETS } from '../lock/sealed-file';
 import { openOwnSticker, type OwnSticker, type StickerPlace } from '../lock/sticker-data';
 import { makeChatPin, opensChat, RELOCK_MS } from '../lock/chat-pin';
 import { MAX_SMS_WAY } from '../lock/sms-data';
-import type { ChatNotify } from '../lock/chat-notify';
+import { mutedNow, type ChatNotify } from '../lock/chat-notify';
 import { checkMove, moveChat } from '../lock/move-chat';
 import { ownSpaceKey, SamePasswordError } from '../lock/config';
 import { useLock } from '../lock/context';
@@ -257,7 +257,7 @@ import { sendSms, smsPacketsReady, type SmsMessage } from '../modules/erevos-sms
 import { ScreenBackdrop } from '../components/backdrop';
 import { WhyLink } from '../components/why-link';
 import { AppearanceEditor } from './appearance';
-import { t, plural, locale } from '../lib/i18n';
+import { t, plural, locale, mark } from '../lib/i18n';
 import { SCAM_LOOKED, SCAM_SAYS, scamSigns } from '../lib/scam-shield';
 import { lastSeenText, onShownEnded } from '../lib/last-seen';
 import {
@@ -333,6 +333,14 @@ import { QuickAction, DetailRow, SearchStep, dayOf, dayText, clock, dayLabel, ty
 
 /** How long a relay address stays the same before its queue is made by itself (#11). */
 const AUTO_QUEUE_MS = 3000;
+
+// The details' tabs of what a chat holds (#145 Θ5), each the kinds of media it opens on.
+const DETAIL_TABS: { label: string; kinds: MediaKind[] }[] = [
+  { label: mark('Photos'), kinds: ['photo', 'video'] },
+  { label: mark('Files'), kinds: ['file', 'music'] },
+  { label: mark('Voice messages'), kinds: ['voice'] },
+  { label: mark('Links'), kinds: ['link'] },
+];
 
 // How often the ways are read while a chat shows, for the strip over the bar (as on home), ms.
 const WAYS_EVERY = 10_000;
@@ -722,6 +730,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // The chat's media, links and files, each kind apart (components/chat-media.tsx), and the
   // calendar that goes to a day of the chat.
   const [mediaOpen, setMediaOpen] = useState(false);
+  // The kind it opens on, from a tab of the details (#145 Θ5).
+  const [mediaStart, setMediaStart] = useState<MediaKind | null>(null);
   const [dayPicking, setDayPicking] = useState(false);
   // The chat's own look being chosen, over the chat.
   const [styling, setStyling] = useState(false);
@@ -7061,6 +7071,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   }, [shotsBlocked]);
   const selectedAvatar = contacts.find((c) => c.identity === selectedIdentity)?.avatar ?? null;
   const said = contacts.find((c) => c.identity === selectedIdentity)?.said ?? '';
+  // Muted for good or for now, from the details' round button as from the list (lib/chat-list.ts).
+  const selectedMuted = mutedNow(selectedNotify, Date.now());
   const ownName = contacts.find((c) => c.identity === selectedIdentity)?.ownName ?? '';
   const signAvatar = selectedAvatar?.kind === 'emoji' ? selectedAvatar : null;
   // A group or Chat with myself shown here tells its own look itself, and once it closes the chat
@@ -7269,8 +7281,39 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               setDetails(false);
               void startCall(true);
             }} />
+            <QuickAction
+              title={selectedMuted ? t('Unmute chat') : t('Mute chat')}
+              sign={selectedMuted ? '🔔' : '🔕'}
+              on={selectedMuted}
+              onPress={() => void changeNotify(mutedNotify(selectedNotify, !selectedMuted)).catch((error) => setNote(errorText(error)))}
+            />
+            <QuickAction
+              title={t('Search')}
+              sign="⌕"
+              onPress={() => {
+                setDetails(false);
+                setSearching('');
+                setSearchAt(0);
+              }}
+            />
             <QuickAction title={t('Rename')} sign="✎" on={renaming === selectedContact} onPress={() => startRenaming(selectedContact)} />
-            <QuickAction title={t('Picture')} sign="☺" on={opened === 'picture'} onPress={() => setOpened((now) => (now === 'picture' ? null : 'picture'))} />
+          </View>
+          {/* What the chat holds, a tab for each kind, each opening the media on it (#145 Θ5). */}
+          <View style={styles.mediaTabs}>
+            {DETAIL_TABS.map((tab) => {
+              const n = media ? media.filter((item) => tab.kinds.includes(item.kind)).length : 0;
+              return (
+                <Chip
+                  key={tab.label}
+                  label={n > 0 ? `${t(tab.label)} ${n}` : t(tab.label)}
+                  onPress={() => {
+                    setDetails(false);
+                    setMediaStart(tab.kinds[0]);
+                    setMediaOpen(true);
+                  }}
+                />
+              );
+            })}
           </View>
           {renaming === selectedContact ? (
             <View style={styles.group}>
@@ -7354,6 +7397,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               value={media && media.length > 0 ? String(media.length) : ''}
               onPress={() => {
                 setDetails(false);
+                setMediaStart(null);
                 setMediaOpen(true);
               }}
             />
@@ -9200,6 +9244,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           visible={mediaOpen && shown && !!selected}
           items={media}
           name={selectedName}
+          start={mediaStart}
           onClose={() => setMediaOpen(false)}
           onShow={(item) => {
             holdScroll.current = true;

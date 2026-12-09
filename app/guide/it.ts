@@ -180,6 +180,8 @@ stanno accanto alla chat.}
 
 **Schermate vuote:** una chat senza messaggi mostra ciò che custodisce in un alone morbido, con **Saluta 👋** per inviare una prima parola con un tocco; la home senza chat ha **Aggiungi un contatto**.
 
+**I dettagli di un contatto sul telefono:** sotto il volto, pulsanti rotondi: **Chiama**, **Video**, **Silenzia**, **Cerca** e **Rinomina** (tocca il volto per un’immagine). Sotto, le schede **Foto**, **File**, **Messaggi vocali** e **Link**, ognuna con quanti ce ne sono, aprono i media della chat su quel tipo.
+
 **Fissate e archiviate:** tieni premuta una chat qualsiasi nella schermata principale, di un contatto o di un gruppo{~,
 |}{+su Matrix, XMPP, Nostr o SMS}{-{~o una conversazione SMS}}, per **Fissa in alto**, **Archivia** e, su Android, **Silenzia questa chat**. Al massimo
 10 chat restano fissate. Una chat archiviata lascia l’elenco finché non ne arriva un nuovo messaggio; tocca

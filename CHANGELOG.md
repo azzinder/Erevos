@@ -12,6 +12,8 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **A contact's details on a phone** (#145, part Θ5): round **Call**, **Video**, **Mute chat**, **Search** and **Rename**,
+  then tabs **Photos**, **Files**, **Voice messages** and **Links** with their counts, each opening the chat's media there.
 - **Empty screens** (#145, part Θ6): an empty chat shows a soft halo and **Say hello 👋**; home with no chats has
   **Add a contact**.
 - **Mark as not read** (#145): on the home screen, swipe a chat with nothing to read to the right to mark it not read,

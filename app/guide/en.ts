@@ -174,6 +174,8 @@ and a contact's chat opens beside the list instead of over it; from 1280 points 
 
 **Empty screens:** a chat with no messages yet shows what it keeps in a soft halo, with **Say hello 👋** to send a first word in one tap; home with no chats has **Add a contact**.
 
+**A contact's details on a phone:** under their face, round buttons: **Call**, **Video**, **Mute chat**, **Search** and **Rename** (tap the face for a picture). Under them, tabs **Photos**, **Files**, **Voice messages** and **Links**, each with how many the chat holds, open the chat's media on that kind.
+
 **Pinned and archived:** hold any chat down on the home screen, a contact's or a group's{~, |}{+on Matrix, XMPP, Nostr or
 SMS}{-{~or an SMS conversation}}, for **Pin to the top**, **Archive** and, on Android, **Mute this chat**. At most 10 chats stay pinned. An
 archived chat leaves the list until a new message comes from it; tap **Archived** at the top to see what you archived,{~

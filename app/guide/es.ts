@@ -182,6 +182,8 @@ contacto quedan junto al chat.}
 
 **Pantallas vacías:** un chat sin mensajes muestra lo que guarda en un halo suave, con **Saluda 👋** para enviar una primera palabra de un toque; el inicio sin chats tiene **Añadir un contacto**.
 
+**Los detalles de un contacto en el móvil:** bajo su cara, botones redondos: **Llamar**, **Vídeo**, **Silenciar**, **Buscar** y **Cambiar nombre** (toca la cara para una imagen). Debajo, las pestañas **Fotos**, **Archivos**, **Mensajes de voz** y **Enlaces**, cada una con cuántos hay, abren los medios del chat en ese tipo.
+
 **Fijados y archivados:** mantén pulsado cualquier chat en la pantalla de inicio, de un contacto o de un grupo{~, de
 |}{+Matrix, XMPP, Nostr o SMS}{-{~una conversación SMS}}, para **Fijar arriba**, **Archivar** y, en Android, **Silenciar este chat**. Como mucho 10
 chats quedan fijados. Un chat archivado sale de la lista hasta que llega un mensaje nuevo de él; toca **Archivadas**

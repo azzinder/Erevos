@@ -189,6 +189,8 @@ Kontakts neben dem Chat.}
 
 **Leere Bildschirme:** Ein Chat ohne Nachrichten zeigt in einem sanften Lichtkranz, was er bewahrt, mit **Hallo sagen 👋** für ein erstes Wort mit einem Tippen; die Startseite ohne Chats hat **Kontakt hinzufügen**.
 
+**Die Details eines Kontakts auf dem Handy:** unter dem Gesicht runde Tasten: **Anrufen**, **Video**, **Stumm**, **Suchen** und **Umbenennen** (tippe auf das Gesicht für ein Bild). Darunter öffnen die Reiter **Fotos**, **Dateien**, **Sprachnachrichten** und **Links**, jeder mit seiner Anzahl, die Medien des Chats auf dieser Art.
+
 **Angeheftet und archiviert:** Halte auf dem Startbildschirm einen beliebigen Chat gedrückt, den eines Kontakts oder
 einer Gruppe{~, |}{+bei Matrix, XMPP, Nostr oder SMS}{-{~auch eine SMS-Unterhaltung}}, für **Oben anheften**, **Archivieren** und, auf Android, **Diesen Chat
 stummschalten**. Höchstens 10 Chats bleiben angeheftet. Ein archivierter Chat verlässt die Liste, bis eine neue

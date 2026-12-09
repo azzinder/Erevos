@@ -111,8 +111,10 @@ function rowsOf(items: MediaItem[], columns: number): Row[] {
 // Until the chat's media are sorted out.
 const NO_ITEMS: MediaItem[] = [];
 
-export function ChatMedia({ visible, items: found, name, onClose, onShow }: {
+export function ChatMedia({ visible, items: found, name, onClose, onShow, start }: {
   visible: boolean;
+  /** The kind it opens on, as a tab of the contact's details asks (#145 Θ5); else the first it has. */
+  start?: MediaKind | null;
   /** The chat's media, the newest first; null while they are sorted out (lib/chat-media.ts chatMediaSoon). */
   items: MediaItem[] | null;
   /** The contact's name, for what they sent. */
@@ -154,6 +156,9 @@ export function ChatMedia({ visible, items: found, name, onClose, onShow }: {
   }, [items]);
   const kinds = MEDIA_KINDS.filter((kind) => counts[kind] > 0);
   // Opened on the first kind it has, or kept on the one chosen while it has any.
+  useEffect(() => {
+    if (visible && start && counts[start] > 0) setTab(start);
+  }, [visible, start]);
   useEffect(() => {
     if (visible && counts[tab] === 0 && kinds.length > 0) setTab(kinds[0]);
   }, [visible, counts]);

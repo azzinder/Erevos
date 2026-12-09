@@ -851,8 +851,16 @@ export const makeStyles = (colors: Colors) =>
     },
     actions: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
       justifyContent: 'center',
       gap: space.md,
+      paddingBottom: space.sm,
+    },
+    mediaTabs: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'center',
+      gap: space.sm,
       paddingBottom: space.sm,
     },
     groupTitle: {

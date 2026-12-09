@@ -209,3 +209,11 @@ test('empty screens: a chat with nothing yet offers a first word, home with no c
   const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
   assert.match(home, /<Button title=\{t\('Add a contact'\)\} compact onPress=\{\(\) => router\.push\(newChat\)\} \/>/);
 });
+
+test("a contact's details: round Mute and Search beside Call and Video, and a tab for each kind of media", () => {
+  const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
+  assert.match(chat, /changeNotify\(mutedNotify\(selectedNotify, !selectedMuted\)\)/);
+  assert.match(chat, /setMediaStart\(tab\.kinds\[0\]\);/);
+  const media = readFileSync(new URL('../components/chat-media.tsx', import.meta.url), 'utf8');
+  assert.match(media, /if \(visible && start && counts\[start\] > 0\) setTab\(start\);/);
+});

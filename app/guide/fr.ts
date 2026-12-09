@@ -187,6 +187,8 @@ message vocal bougent pendant la lecture, une lumière lente tourne autour du mi
 
 **Écrans vides :** une discussion sans message montre ce qu’elle garde dans un halo doux, avec **Dire bonjour 👋** pour envoyer un premier mot d’un toucher ; l’accueil sans discussion a **Ajouter un contact**.
 
+**Les détails d’un contact sur le téléphone :** sous son visage, des boutons ronds : **Appeler**, **Vidéo**, **Sourdine**, **Rechercher** et **Renommer** (touchez le visage pour une image). Dessous, les onglets **Photos**, **Fichiers**, **Messages vocaux** et **Liens**, chacun avec son nombre, ouvrent les médias de la discussion sur ce type.
+
 **Épinglées et archivées :** garde le doigt sur n’importe quelle discussion de l’écran d’accueil, d’un contact ou d’un
 groupe{~, |}{+sur Matrix, XMPP, Nostr ou en SMS}{-{~ou d’une conversation SMS}}, pour **Épingler en haut**, **Archiver** et, sur Android, **Mettre cette
 discussion en sourdine**. Au plus 10 discussions restent épinglées. Une discussion archivée quitte la liste jusqu’à ce
