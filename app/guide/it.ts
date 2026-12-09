@@ -164,6 +164,8 @@ Scorri la riga di una chat a sinistra per **Silenzia** e **Archivia**. Con gli e
 salgono una dopo l’altra, le schermate entrano da destra e lo sfondo si ammorbidisce mentre la lista scorre sopra. In una chat gli ultimi messaggi
 salgono, quello che invii arriva dalla barra, i puntini di «sta scrivendo…» saltellano, le barre di un messaggio vocale
 si muovono mentre suona, una luce lenta gira intorno al microfono e i pannelli salgono dal basso.
+{~Su un computer, o in una finestra del browser larga almeno 1000 punti, la barra sta a sinistra con **Impostazioni** in
+fondo, e la chat di un contatto si apre accanto alla lista invece che sopra.}
 
 **Fissate e archiviate:** tieni premuta una chat qualsiasi nella schermata principale, di un contatto o di un gruppo{~,
 |}{+su Matrix, XMPP, Nostr o SMS}{-{~o una conversazione SMS}}, per **Fissa in alto**, **Archivia** e, su Android, **Silenzia questa chat**. Al massimo

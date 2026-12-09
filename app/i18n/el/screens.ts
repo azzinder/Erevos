@@ -379,4 +379,5 @@ export const screens: Record<string, string> = {
   "in {n} chat": "σε {n} συνομιλία",
   "in {n} chats": "σε {n} συνομιλίες",
   "Good afternoon": "Καλησπέρα",
+  "Choose a chat to read it here.": "Διάλεξε μια συνομιλία για να τη διαβάσεις εδώ.",
 };

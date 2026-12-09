@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { router, type Href } from 'expo-router';
+import type { ReactNode } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,7 +12,7 @@ import { t } from '../lib/i18n';
 import { useModules } from '../lib/modules';
 import { radius, withAlpha } from '../theme/colors';
 import { useTheme } from '../theme/context';
-import { ChatsIcon, DevicesIcon, PersonIcon, PhoneIcon, PhotoIcon } from './icons';
+import { ChatsIcon, DevicesIcon, GearIcon, PersonIcon, PhoneIcon, PhotoIcon } from './icons';
 import { Text } from './ui';
 
 // The bar at the foot of the main screens (#139, lib/bottom-bar.ts): a floating pill, glass under the
@@ -87,6 +88,64 @@ export function BottomBar({ current, unread = 0, flow = false }: { current: BarT
           );
         })}
       </View>
+    </View>
+  );
+}
+
+/**
+ * The same, standing at the left edge of a wide screen (#139 Δ3, the computer and the browser):
+ * the tabs one under another, and Settings at the foot.
+ */
+export function SideRail({ current, unread = 0 }: { current: BarTab; unread?: number }) {
+  const { colors, look } = useTheme();
+  const modules = useModules();
+  const tabs = barTabs({ phone: modules.has('phone'), collection: modules.has('collection'), web: Platform.OS === 'web' });
+  const glass = look.look === 'glass';
+  const go = (tab: BarTab) => {
+    if (tab === current) return;
+    if (tab === 'messages') router.dismissTo('/' as Href);
+    else router.navigate(BAR_HREFS[tab] as Href);
+  };
+  const item = (key: string, label: string, on: boolean, sign: ReactNode, onPress: () => void, badge = 0) => (
+    <Pressable
+      key={key}
+      onPress={onPress}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: on }}
+      accessibilityLabel={badge > 0 ? `${label}, ${badge}` : label}
+      style={({ pressed }) => ({ alignItems: 'center', gap: 3, paddingVertical: 8, width: '100%', opacity: pressed ? 0.7 : 1 })}
+    >
+      <View style={{ paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.chip, backgroundColor: on ? withAlpha(colors.primary, 0.16) : 'transparent' }}>
+        {sign}
+        {badge > 0 ? (
+          <View style={{ position: 'absolute', top: -2, right: 2, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+            <Text variant="caption" color={colors.onPrimary} style={{ fontSize: 11, fontWeight: '700' }}>
+              {badge > 99 ? '99+' : String(badge)}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+      <Text variant="caption" numberOfLines={1} color={on ? colors.text : colors.textMuted} style={{ fontSize: 11, fontWeight: on ? '700' : '500' }}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+  return (
+    <View
+      accessibilityRole="tablist"
+      style={{
+        width: 88,
+        paddingVertical: 14,
+        alignItems: 'center',
+        gap: 4,
+        backgroundColor: glass ? withAlpha(colors.background, 0.6) : colors.surface,
+        borderRightWidth: 1,
+        borderRightColor: colors.border,
+      }}
+    >
+      {tabs.map((tab) => item(tab, t(BAR_LABELS[tab]), tab === current, <Sign tab={tab} color={tab === current ? colors.primary : colors.textMuted} />, () => go(tab), tab === 'messages' ? unread : 0))}
+      <View style={{ flex: 1 }} />
+      {item('settings', t('Settings'), false, <GearIcon color={colors.textMuted} size={22} />, () => router.push('/settings' as Href))}
     </View>
   );
 }

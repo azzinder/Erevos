@@ -380,4 +380,5 @@ export const screens: Record<string, string> = {
   "in {n} chat": "u {n} razgovoru",
   "in {n} chats": "u {n} razgovoru | u {n} razgovora | u {n} razgovora",
   "Good afternoon": "Dobar dan",
+  "Choose a chat to read it here.": "Izaberite razgovor da ga čitate ovdje.",
 };

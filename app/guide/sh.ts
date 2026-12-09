@@ -159,6 +159,8 @@ Povucite red razgovora ulijevo za **Utišaj** i **Arhiviraj**. S efektima kretan
 drugim, ekrani ulaze zdesna, a pozadina se omekšava dok lista klizi preko nje. U razgovoru se zadnje poruke podižu,
 poslana dolazi iz trake, tačkice „piše…“ skakuću, trake glasovne poruke se miču dok svira, sporo svjetlo kruži oko
 mikrofona, a listovi iskaču odozdo.
+{~Na računaru, ili u prozoru preglednika širokom bar 1000 tačaka, traka stoji lijevo s **Podešavanjima** na dnu, a
+razgovor kontakta otvara se pored liste umjesto preko nje.}
 
 **Prikvačeni i arhivirani:** na početnom ekranu zadržite bilo koji razgovor, s kontaktom ili grupom{+, na Matrixu,
 XMPP-u, Nostru ili u SMS-u}{-{~, pa i SMS razgovor}}, za **Prikvači na vrh**, **Arhiviraj** i, na Androidu, **Utišaj ovaj razgovor**. Najviše 10

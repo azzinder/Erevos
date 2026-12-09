@@ -18,16 +18,17 @@ import { FirstHome, NoPlaceCard } from '../components/first-home';
 import { firstServer, onFirstServer } from '../lib/open-place';
 import { FoundRow } from '../components/found-row';
 import { gradientStyle } from '../components/glass';
-import { BellIcon, ChevronIcon, GearIcon, MoreIcon, PencilIcon, PinIcon, PlusIcon, SearchIcon } from '../components/icons';
+import { BellIcon, ChatsIcon, ChevronIcon, GearIcon, MoreIcon, PencilIcon, PinIcon, PlusIcon, SearchIcon } from '../components/icons';
 import { LaterPicker } from '../components/later-picker';
 import { KeyboardPaddedView } from '../components/keyboard';
 import { ReceiveReadyLine } from '../components/receive-ready';
 import { usePublicFeed } from '../components/public-feed';
 import { useBackdropSpec } from '../components/backdrop';
-import { BottomBar } from '../components/bottom-bar';
+import { BottomBar, SideRail } from '../components/bottom-bar';
+import { ChatView } from './chat';
 import { PinnedFaces, SummaryCards } from '../components/home-top';
 import { LockSign, ShortcutTile } from '../components/shortcut-tile';
-import { BAR_ROOM } from '../lib/bottom-bar';
+import { BAR_ROOM, SPLIT_WIDTH } from '../lib/bottom-bar';
 import { greeting, splitPinned } from '../lib/home-summary';
 import { ListSection, Services, type Service } from '../components/services';
 import { SmsActions, type SmsTarget } from '../components/sms-actions';
@@ -294,7 +295,17 @@ function Home() {
   const [reminding, setReminding] = useState(false);
   const [reminder, setReminder] = useState('');
   const [reminderSaid, setReminderSaid] = useState('');
-  const wide = useWindowDimensions().width >= 400;
+  const windowWidth = useWindowDimensions().width;
+  const wide = windowWidth >= 400;
+  // A wide screen, the computer's or a browser's (#139 Δ3): the bar stands at the left, the list
+  // beside it, and a chat opens in the pane beside the list instead of a screen of its own.
+  const split = Platform.OS === 'web' && windowWidth >= SPLIT_WIDTH;
+  const [paneContact, setPaneContact] = useState<string | null>(null);
+  /** On a wide screen, a contact's chat opens in the pane; anything else as its own screen. */
+  const openOf = (row: InboxRow): (() => void) | undefined => {
+    if (!split || row.sms || row.network || row.identity.startsWith('group:') || !/^[0-9a-f]{64}$/.test(row.identity)) return undefined;
+    return () => setPaneContact(row.identity);
+  };
   // A new Erevos, told by Erevos itself above the chats until it is installed (lib/release-notice.ts),
   // and whether Updates was opened since it was told.
   const [release, setRelease] = useState<(Told & { seen: boolean }) | null>(null);
@@ -999,6 +1010,9 @@ function Home() {
 
   // The list ends above the keyboard while the search is typed in, and New chat floats above it.
   return (
+    <View style={styles.split}>
+    {split ? <SideRail current="messages" unread={tabUnread(allRows ?? [], 'all')} /> : null}
+    <View style={split ? styles.splitList : styles.splitWhole}>
     <KeyboardPaddedView inset={insets.bottom} style={styles.container}>
       {walled && moving ? <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.background, opacity: veil }]} /> : null}
       {/* A swipe to the side goes to the chip beside (All messages, SMS, Erevos, Matrix, XMPP, Public, Nostr), on the rows too:
@@ -1036,7 +1050,7 @@ function Home() {
               <ChatRow row={item} now={now} onLong={() => setTarget({ address: item.sms, name: shownName(item), at: item.at, folder: archiveOn ? 'archived' : 'list' })} />
             ) : item.invited || item.locked || !listPlace ? (
               // An invitation is answered on its own screen.
-              <ChatRow row={item} now={now} online={allOnline.has(item.identity)} onLong={item.invited ? undefined : () => setChatTarget(item)} />
+              <ChatRow row={item} now={now} online={allOnline.has(item.identity)} onLong={item.invited ? undefined : () => setChatTarget(item)} onOpen={item.invited ? undefined : openOf(item)} />
             ) : (
               // Held down, what can be done to it; swiped to the left, Mute and Archive (#139).
               <Rise index={index + 2} on={rise && index < 9}>
@@ -1046,7 +1060,7 @@ function Home() {
                   onMute={canNotifyChats ? () => muteRow(item, listPlace, 'space', () => reload.current()) : null}
                   onArchive={() => archiveSwiped(listPlace, item)}
                 >
-                  <ChatRow row={item} now={now} online={allOnline.has(item.identity)} onLong={() => setChatTarget(item)} />
+                  <ChatRow row={item} now={now} online={allOnline.has(item.identity)} onLong={() => setChatTarget(item)} onOpen={openOf(item)} />
                 </SwipeRow>
               </Rise>
             )
@@ -1211,7 +1225,7 @@ function Home() {
       <NewSmsSheet visible={writingSms} onClose={() => setWritingSms(false)} />
       <UndoBar bottom={insets.bottom + BAR_ROOM + space.xl + 56 + space.md} />
       {/* Messages · Calls · Contacts · Collection · Devices (#139), not while a search is typed. */}
-      {query ? null : <BottomBar current="messages" unread={tabUnread(allRows ?? [], 'all')} />}
+      {query || split ? null : <BottomBar current="messages" unread={tabUnread(allRows ?? [], 'all')} />}
       <SmsActions target={target} onClose={() => setTarget(null)} />
       <ChatActions
         target={chatTarget}
@@ -1329,6 +1343,20 @@ function Home() {
         </Pressable>
       </Sheet>
     </KeyboardPaddedView>
+    </View>
+    {split ? (
+      <View style={styles.pane}>
+        {paneContact ? (
+          <ChatView key={paneContact} params={{ contact: paneContact }} onClose={() => setPaneContact(null)} />
+        ) : (
+          <View style={styles.paneEmpty}>
+            <ChatsIcon color={colors.textFaint} size={40} />
+            <Text tone="muted">{t('Choose a chat to read it here.')}</Text>
+          </View>
+        )}
+      </View>
+    ) : null}
+    </View>
   );
 }
 
@@ -1392,6 +1420,11 @@ const makeStyles = (colors: Colors) =>
       flex: 1,
       backgroundColor: colors.ground,
     },
+    split: { flex: 1, flexDirection: 'row' },
+    splitList: { width: 400, borderRightWidth: 1, borderRightColor: colors.border },
+    splitWhole: { flex: 1 },
+    pane: { flex: 1 },
+    paneEmpty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md },
     list: {
       width: '100%',
       maxWidth: 760,

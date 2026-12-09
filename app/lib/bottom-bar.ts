@@ -36,3 +36,6 @@ export function barTabs(on: { phone: boolean; collection: boolean; web: boolean 
 
 /** The room the bar takes at the foot of a screen, so the last of it is never under the bar. */
 export const BAR_ROOM = 84;
+
+/** From how wide a screen the computer and the browser show the bar at the left and a chat beside the list (#139 Δ3). */
+export const SPLIT_WIDTH = 1000;

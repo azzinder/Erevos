@@ -64,6 +64,10 @@ and 0.1.15 never came out.
   with the screen behind them dimmed. Motion and the live line are the space's settings, the same in a chat with a look
   of its own.
 
+- **Chats beside the list on a computer** (#139, part D): on the computer app, or a browser window at least 1000 points
+  wide, the bar stands at the left (with **Settings** at its foot), the list beside it, and a contact's chat opens in the
+  pane beside the list instead of over it; groups and other networks still open as their own screen.
+
 - **What the keyboard is on shows** (#138): in the browser and the computer app, **Tab** moves through buttons, links and
   fields, and a ring in the look's colour shows where it is; a mouse click on a button shows none.
 

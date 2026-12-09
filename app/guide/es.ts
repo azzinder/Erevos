@@ -166,6 +166,8 @@ Desliza la fila de un chat a la izquierda para **Silenciar** y **Archivar**. Con
 y las filas suben una tras otra, las pantallas entran desde la derecha y el fondo se suaviza al desplazar la lista sobre él. En un chat, los últimos mensajes
 suben, el que envías llega desde la barra, los puntos de «escribiendo…» saltan, las barras de un mensaje de voz se
 mueven mientras suena, una luz lenta gira alrededor del micrófono y las hojas suben desde abajo.
+{~En un ordenador, o en una ventana del navegador de al menos 1000 puntos de ancho, la barra queda a la izquierda con
+**Ajustes** al pie, y el chat de un contacto se abre junto a la lista en lugar de encima.}
 
 **Fijados y archivados:** mantén pulsado cualquier chat en la pantalla de inicio, de un contacto o de un grupo{~, de
 |}{+Matrix, XMPP, Nostr o SMS}{-{~una conversación SMS}}, para **Fijar arriba**, **Archivar** y, en Android, **Silenciar este chat**. Como mucho 10
