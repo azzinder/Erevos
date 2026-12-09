@@ -9,12 +9,22 @@ import type { OtherLink } from '../lock/contacts-data';
 // number looks the same. Each chat keeps its own keys and its own check of them, and the card
 // opens each on its own network: nothing is sent on one network for another.
 
-/** The card's lasting name for its joins: the contact kept in Erevos, else the phone's, else the Erevos contact alone. */
-export function cardOwner(card: { sealed: { id: string } | null; phone: { lookup: string } | null; erevos: string }): string {
-  if (card.sealed) return `sealed:${card.sealed.id}`;
-  if (card.phone?.lookup) return `phone:${card.phone.lookup}`;
-  return card.erevos ? `erevos:${card.erevos}` : '';
+type CardKeys = { sealed: { id: string } | null; phone: { lookup: string } | null; erevos: string };
+
+/**
+ * Every name the card's joins may be kept under, the lasting one first: the contact kept in Erevos,
+ * else the phone's, else the Erevos contact alone. A contact moved between the phone and Erevos
+ * keeps its joins under the others, and they move to the first when seen.
+ */
+export function cardOwners(card: CardKeys): string[] {
+  return [card.sealed ? `sealed:${card.sealed.id}` : '', card.phone?.lookup ? `phone:${card.phone.lookup}` : '', card.erevos ? `erevos:${card.erevos}` : ''].filter(Boolean);
 }
+
+/** The card's lasting name for its joins; '' when it has none. */
+export const cardOwner = (card: CardKeys): string => cardOwners(card)[0] ?? '';
+
+/** The account a chat is with, as its network writes it (a JID, an npub, a Matrix room). */
+export const accountOf = (row: string): string => row.replace(/^(xmpp|nostr|matrix):/, '');
 
 export type OtherNetwork = 'xmpp' | 'nostr' | 'matrix';
 
@@ -27,5 +37,8 @@ export function joinable<R extends { identity: string; network?: string; invited
   return rows.filter((row) => !!row.network && !row.invited && networkOf(row.identity) !== null && !taken.has(row.identity));
 }
 
-/** The chats joined to `owner`, in the order joined. */
-export const joinedTo = (owner: string, others: readonly OtherLink[]): string[] => others.filter((o) => o.owner === owner).map((o) => o.row);
+/** The chats joined to any of `owners`, in the order joined. */
+export const joinedTo = (owners: string | readonly string[], others: readonly OtherLink[]): string[] => {
+  const all = typeof owners === 'string' ? [owners] : owners;
+  return others.filter((o) => all.includes(o.owner)).map((o) => o.row);
+};

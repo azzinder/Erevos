@@ -11,7 +11,7 @@ import { t } from '../lib/i18n';
 import { matrixNow, onMatrixChange } from '../lib/matrix-store';
 import { useModules } from '../lib/modules';
 import { nostrDmNow, onNostrDmChange } from '../lib/nostr-dm-store';
-import { joinable, joinedTo, networkOf, type OtherNetwork } from '../lib/person-links';
+import { accountOf, joinable, joinedTo, networkOf, type OtherNetwork } from '../lib/person-links';
 import { linkOther, loadPlace, spacePlace } from '../lib/sealed-contacts';
 import { onXmppChange, xmppNow } from '../lib/xmpp-store';
 import type { OtherLink } from '../lock/contacts-data';
@@ -24,7 +24,8 @@ import { Button, Card, Row, Text, TextButton } from './ui';
 
 const NETWORK: Record<OtherNetwork, string> = { xmpp: 'XMPP', nostr: 'Nostr', matrix: 'Matrix' };
 
-export function OtherNetworksCard({ owner }: { owner: string }) {
+export function OtherNetworksCard({ owners }: { owners: string[] }) {
+  const owner = owners[0];
   const modules = useModules();
   const [others, setOthers] = useState<OtherLink[] | null>(null);
   const [choosing, setChoosing] = useState(false);
@@ -34,15 +35,24 @@ export function OtherNetworksCard({ owner }: { owner: string }) {
     const stops = [onMatrixChange(again), onXmppChange(again), onNostrDmChange(again)];
     return () => stops.forEach((stop) => stop());
   }, []);
-  const read = () => void loadPlace(spacePlace()).then((data) => setOthers(data.others), () => setOthers([]));
-  useEffect(read, [owner]);
+  const read = () =>
+    void loadPlace(spacePlace()).then(
+      async (data) => {
+        // Joins kept under the card's other names (a contact moved between the phone and Erevos) move to its lasting one.
+        const moved = data.others.filter((o) => o.owner !== owner && owners.includes(o.owner));
+        for (const o of moved) await linkOther(spacePlace(), owner, o.row, true).catch(() => undefined);
+        setOthers(data.others.map((o) => (owners.includes(o.owner) ? { ...o, owner } : o)));
+      },
+      () => setOthers([]),
+    );
+  useEffect(read, [owners.join(' ')]);
 
   const xmpp = modules.has('xmpp') ? xmppNow().state : null;
   const nostr = modules.has('nostr') ? nostrDmNow().state : null;
   const matrix = modules.has('matrix') ? matrixNow().state : null;
   const rows: InboxRow[] = [...(xmpp ? xmppInboxRows(xmpp) : []), ...(nostr ? nostrInboxRows(nostr) : []), ...(matrix ? matrixInboxRows(matrix) : [])];
   if (rows.length === 0 || others === null) return null;
-  const mine = joinedTo(owner, others)
+  const mine = joinedTo(owners, others)
     .map((identity) => rows.find((row) => row.identity === identity))
     .filter((row): row is InboxRow => !!row);
   const free = joinable(rows, others);
@@ -63,8 +73,8 @@ export function OtherNetworksCard({ owner }: { owner: string }) {
           <RowFace row={row} size={32} />
           <View style={{ flex: 1 }}>
             <Text numberOfLines={1}>{shownName(row)}</Text>
-            <Text variant="caption" tone="muted">
-              {NETWORK[networkOf(row.identity)!]}
+            <Text variant="caption" tone="muted" numberOfLines={1} ellipsizeMode="middle">
+              {`${NETWORK[networkOf(row.identity)!]} · ${accountOf(row.identity)}`}
             </Text>
           </View>
           <Button title={t('Message')} kind="secondary" compact onPress={() => router.push(rowHref(row) as Href)} />
@@ -83,8 +93,8 @@ export function OtherNetworksCard({ owner }: { owner: string }) {
               <RowFace row={row} size={32} />
               <View style={{ flex: 1 }}>
                 <Text numberOfLines={1}>{shownName(row)}</Text>
-                <Text variant="caption" tone="muted">
-                  {NETWORK[networkOf(row.identity)!]}
+                <Text variant="caption" tone="muted" numberOfLines={1} ellipsizeMode="middle">
+                  {`${NETWORK[networkOf(row.identity)!]} · ${accountOf(row.identity)}`}
                 </Text>
               </View>
               <Button title={t('This is them')} compact onPress={() => void join(row, true)} />

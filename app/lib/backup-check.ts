@@ -15,7 +15,7 @@ import {
 import { cloudFiles, type CloudBackup } from "./backup-cloud";
 import type { Book } from "./backup-ledger";
 import { t } from "./i18n";
-import { secureGet, secureSet } from "./secure";
+import { secureDelete, secureGet, secureSet } from "./secure";
 
 // Whether the newest automatic backup in each place it goes to is there whole, as a restore would
 // need it (lib/backup-folder.ts, lib/backup-cloud.ts, lib/google-drive.ts).
@@ -132,6 +132,11 @@ export async function loadRestoreTest(): Promise<RestoreTest | null> {
 
 export async function saveRestoreTest(test: RestoreTest): Promise<void> {
   await secureSet(RESTORE_TESTED, JSON.stringify(test));
+}
+
+/** Forgets the last Restore test: a new password, or backups turned off, leave it saying nothing true. */
+export async function forgetRestoreTest(): Promise<void> {
+  await secureDelete(RESTORE_TESTED);
 }
 
 /**

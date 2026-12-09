@@ -459,6 +459,7 @@ export default function Backups() {
     if (!every) {
       // The server stays, for backups sent by hand (lib/backup-folder.ts).
       await stopAutoBackup();
+      setTested(null);
       setAuto(null);
       setChecks(await loadChecks());
       say(
@@ -537,7 +538,8 @@ export default function Backups() {
   // The card's one button (#143): a backup now, then read back as Check now does.
   async function backUpAndCheck() {
     try {
-      await backUpNow();
+      // Read back only a backup just made: after a failure the check would read the older one.
+      if (!(await backUpNow())) return;
     } catch (error) {
       say(errorText(error), true);
       return;
@@ -545,7 +547,8 @@ export default function Backups() {
     await checkNow();
   }
 
-  async function backUpNow() {
+  /** Whether a backup was made and went everywhere it should. */
+  async function backUpNow(): Promise<boolean> {
     setBusy(true);
     try {
       const { auto: next, cloud: sent, drive: went } = await runAutoBackup(true);
@@ -593,6 +596,7 @@ export default function Backups() {
         sayAll(
           t("Made a backup in {folder}.", { folder: folderLabel(next.folder) }),
         );
+      return !next?.error && !sent?.error && !went?.error && !!(next?.folder || sent || went);
     } finally {
       setBusy(false);
     }
@@ -765,6 +769,7 @@ export default function Backups() {
     setCloud(null);
     if (alone) {
       await stopAutoBackup();
+      setTested(null);
       setAuto(null);
     }
     setChecks(await (alone ? loadChecks() : saveCheck("server", null)));
@@ -818,6 +823,7 @@ export default function Backups() {
     setDriveLeft(null);
     if (alone) {
       await stopAutoBackup();
+      setTested(null);
       setAuto(null);
     }
     setChecks(await (alone ? loadChecks() : saveCheck("drive", null)));
@@ -1440,6 +1446,7 @@ export default function Backups() {
         asking.folder,
         await backupKey(password),
       );
+      setTested(null);
       setAsking(null);
       await backUpNow();
     } else {

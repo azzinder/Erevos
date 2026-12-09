@@ -142,3 +142,12 @@ test('#143: a backup that is there is not yet one read back; the test is kept; t
   const card = read('../components/backup-health.tsx');
   assert.match(card, /t\('Back up and check now'\)/);
 });
+
+test('Back up and check now reads back only a backup just made; a new password or backups off forget the Restore test', () => {
+  const screen = read('../app/backup.tsx');
+  assert.match(screen, /if \(!\(await backUpNow\(\)\)\) return;/);
+  assert.match(screen, /return !next\?\.error && !sent\?\.error && !went\?\.error/);
+  const folder = read('../lib/backup-folder.ts');
+  assert.match(folder, /secureSet\(AUTO, JSON\.stringify\(auto\)\);\n\s+await forgetRestoreTest\(\);/);
+  assert.match(folder, /secureDelete\(AUTO\);\n\s+await forgetRestoreTest\(\);/);
+});

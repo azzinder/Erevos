@@ -355,6 +355,8 @@ function ReadyCheck({ outing, now }: { outing: Outing; now: number }) {
     const at = Math.max(m.heard?.came ?? 0, m.nowhere ?? 0);
     return at > 0 && (last === null || at > last) ? at : last;
   }, null);
+  // Both say the others: on a member's phone `invited` holds this phone but not the leader, and the
+  // roster holds the leader; on the leader's, `invited` holds the others only.
   const inNow = outing.roster.filter((m) => m.m !== outing.me).length;
   const { items, ready } = outingReadiness({
     maps: outing.maps.length > 0 ? outingMapsOf(outing) : null,

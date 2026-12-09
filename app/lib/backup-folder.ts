@@ -9,7 +9,7 @@ import { cloudFiles, loadCloudBackup, saveCloudBackup, sendToCloud, type CloudBa
 import { phoneCallsForBackup } from './backup-calls';
 import { drivePlace, folderPlace, loadLedger, saveLedger, serverPlace, type Book, type Ledger } from './backup-ledger';
 import { phoneSettingsForBackup } from './backup-native';
-import { AUTO_SAMPLE, checkBackup, checkedWhole, checkListed, checkNewestSent, checkProblem, checkServer, HAND_SAMPLE, loadChecks, newestIn, saveCheck, type Checked, type CheckProgress, type Checks } from './backup-check';
+import { AUTO_SAMPLE, checkBackup, checkedWhole, checkListed, checkNewestSent, checkProblem, checkServer, forgetRestoreTest, HAND_SAMPLE, loadChecks, newestIn, saveCheck, type Checked, type CheckProgress, type Checks } from './backup-check';
 import { backupFilesIn, deleteBackupFiles, listBackupFiles, writeBackup } from './backup-place';
 import { backupProgress, backupProgressEnded } from './backup-notice';
 import { phoneSmsForBackup } from './backup-sms';
@@ -124,6 +124,7 @@ export async function startAutoBackup(every: number, folder: string, { key, salt
     error: '',
   };
   await secureSet(AUTO, JSON.stringify(auto));
+  await forgetRestoreTest();
   panicFolderChanged(folder);
   return auto;
 }
@@ -142,6 +143,7 @@ export async function changeAutoBackup(patch: Partial<Pick<AutoBackup, 'every' |
  *  Google Drive stays signed in, to send to again once they are on, and to restore from. */
 export async function stopAutoBackup(): Promise<void> {
   await secureDelete(AUTO);
+  await forgetRestoreTest();
   await saveCheck('folder', null);
   await saveCheck('server', null);
   await saveCheck('drive', null);

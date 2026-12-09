@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { isOtherRow, isOwner } from '../lock/contacts-data';
-import { cardOwner, joinable, joinedTo, networkOf } from '../lib/person-links';
+import { accountOf, cardOwner, cardOwners, joinable, joinedTo, networkOf } from '../lib/person-links';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -21,6 +21,10 @@ test('the card owner: kept in Erevos first, then the phone, then the Erevos cont
   assert.equal(cardOwner({ sealed: null, phone: { lookup: 'L' }, erevos: 'ff' }), 'phone:L');
   assert.equal(cardOwner({ sealed: null, phone: null, erevos: 'ff' }), 'erevos:ff');
   assert.equal(cardOwner({ sealed: null, phone: null, erevos: '' }), '');
+  // Moved between the phone and Erevos: its joins are still found, under any of its names.
+  assert.deepEqual(cardOwners({ sealed: { id: 'a1' }, phone: { lookup: 'L' }, erevos: 'ff' }), ['sealed:a1', 'phone:L', 'erevos:ff']);
+  assert.deepEqual(joinedTo(['sealed:a1', 'phone:L'], [{ owner: 'phone:L', row: 'xmpp:a@b' }, { owner: 'phone:M', row: 'xmpp:c@d' }]), ['xmpp:a@b']);
+  assert.equal(accountOf('xmpp:a@b'), 'a@b');
 });
 
 test('only chats on another network, not invitations, not joined already', () => {
@@ -51,7 +55,7 @@ test('one card per chat, joined by hand, shown on the contact card', () => {
   const store = read('../lib/sealed-contacts.ts');
   assert.match(store, /others: \[\.\.\.data\.others\.filter\(\(o\) => o\.row !== row\)/);
   const card = read('../app/contact-card.tsx');
-  assert.match(card, /<OtherNetworksCard owner=\{cardOwner\(card\)\} \/>/);
+  assert.match(card, /<OtherNetworksCard owners=\{cardOwners\(card\)\} \/>/);
   const view = read('../components/other-networks.tsx');
   assert.match(view, /rowHref\(row\)/);
   assert.doesNotMatch(view, /linkOther\([^)]*\)\s*;?\s*\}\s*,\s*\[/, 'never joins on its own in an effect');
