@@ -13,11 +13,14 @@ and 0.1.15 never came out.
 ### For you
 
 - **Voice messages, locked** (#145, part Θ4): slide up while holding the microphone, and it records on with the finger
-  lifted; **Stop** keeps it over the message bar to **Listen** to first, then **Send** or delete it.
+  lifted; **Stop** keeps it over the message bar to **Listen** to first, then **Send** or delete it. At the minute it
+  waits the same way, never sent by itself (the clock red for the last ten seconds); a chat left while recording lets it
+  go, unsent, and it never goes to another chat.
 - **Who reacted** (#145, part Ν): in a group, a tap on a message's reactions lists who reacted, a tab per emoji with
   how many, newest or most used first, and when (kept from now on).
 - **Voice messages** (#145, part Ν): a wave to tap or slide along to go to any point, the speed **1× / 1.5× / 2×** beside
-  the one playing, and the words written out with **In words** shown under it while the chat is open.
+  the one playing, and the words written out with **In words** shown under it while the chat is open. Not playing, a
+  tap on the message plays it from the start, and a hold or a side slide works as on any message.
 - **A contact's details on a phone** (#145, part Θ5): round **Call**, **Video**, **Mute chat**, **Search** and **Rename**,
   then tabs **Photos**, **Files**, **Voice messages** and **Links** with their counts, each opening the chat's media there.
 - **Empty screens** (#145, part Θ6): an empty chat shows a soft halo and **Say hello 👋**; home with no chats has

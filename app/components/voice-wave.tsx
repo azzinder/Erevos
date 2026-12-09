@@ -11,8 +11,9 @@ import { voiceDuration } from '../lib/voice';
 import { fontStyle, Text } from './ui';
 
 // A voice message's wave in its bubble (#145 Ν): bars drawn from the message itself, the part
-// played lit. A tap or a slide along it goes to that point, playing from there; the speed beside
-// it, while it plays, goes 1× → 1.5× → 2× → 1×. The bars are its look, the same each time for the
+// played lit. While it plays, a tap or a slide along it goes to that point; not playing, the wave
+// takes no touch, so a tap on the bubble plays it from the start, a hold opens its menu and a side
+// slide replies, as on any message. The speed beside it, while it plays, goes 1× → 1.5× → 2× → 1×. The bars are its look, the same each time for the
 // same message, not its sound's loudness, which is never read for this.
 
 export function VoiceWave({ seed, ms, played, rate, ink, onSeek, onSpeed }: {
@@ -30,13 +31,13 @@ export function VoiceWave({ seed, ms, played, rate, ink, onSeek, onSpeed }: {
   const width = useRef(0);
   // Where a slide is, shown before it is let go.
   const [sliding, setSliding] = useState<number | null>(null);
-  const now = useRef({ onSeek });
-  now.current = { onSeek };
+  const now = useRef({ onSeek, playing: played !== null });
+  now.current = { onSeek, playing: played !== null };
   const pan = useMemo(
     () =>
       PanResponder.create({
-        onStartShouldSetPanResponder: () => true,
-        onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > Math.abs(g.dy),
+        onStartShouldSetPanResponder: () => now.current.playing,
+        onMoveShouldSetPanResponder: (_, g) => now.current.playing && Math.abs(g.dx) > Math.abs(g.dy),
         onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: (e) => setSliding(waveAt(e.nativeEvent.locationX, width.current)),
         onPanResponderMove: (e) => setSliding(waveAt(e.nativeEvent.locationX, width.current)),

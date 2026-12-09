@@ -191,7 +191,7 @@ Kontakts neben dem Chat.}
 
 **Die Details eines Kontakts auf dem Handy:** unter dem Gesicht runde Tasten: **Anrufen**, **Video**, **Stumm**, **Suchen** und **Umbenennen** (tippe auf das Gesicht für ein Bild). Darunter öffnen die Reiter **Fotos**, **Dateien**, **Sprachnachrichten** und **Links**, jeder mit seiner Anzahl, die Medien des Chats auf dieser Art.
 
-**Sprachnachrichten:** Eine Sprachnachricht zeigt eine Welle; tippe oder wische darauf, um an diese Stelle zu springen, und sie spielt von dort. Während eine spielt, geht das Tempo daneben **1×**, **1.5×**, **2×** und zurück, auch für die folgenden, solange der Chat offen ist. Mit **In Worten** ausgeschrieben (nur auf dem Handy, nie gesendet), stehen ihre Worte auch darunter, solange der Chat offen bleibt.
+**Sprachnachrichten:** Eine Sprachnachricht zeigt eine Welle; tippe auf die Nachricht, um sie von vorn abzuspielen, und während sie spielt, tippe oder wische auf der Welle, um an diese Stelle zu springen. Spielt sie nicht, öffnet langes Drücken ihr Menü und seitliches Wischen antwortet, wie bei jeder Nachricht. Während eine spielt, geht das Tempo daneben **1×**, **1.5×**, **2×** und zurück, auch für die folgenden, solange der Chat offen ist. Mit **In Worten** ausgeschrieben (nur auf dem Handy, nie gesendet), stehen ihre Worte auch darunter, solange der Chat offen bleibt.
 
 **Wer reagiert hat:** Tippe in einer Gruppe auf die Reaktionen unter einer Nachricht, um zu sehen, wer reagiert hat, mit **Alle** und einem Reiter je Emoji mit Anzahl, **Neueste zuerst** oder **Häufigste zuerst**, und wann dieses Handy davon erfuhr (nicht für Reaktionen von vor diesem Update). Langes Drücken öffnet weiter das Menü.
 
@@ -1672,6 +1672,8 @@ angehobenem Finger weiter auf. Tippe danach auf den Pfeil zum Senden, auf **Abbr
 **Stoppen**, um es erst anzuhören: Es wartet über der Nachrichtenleiste mit **Anhören** und **Senden**, und ✕ löscht es.
 Es bleibt nur im Speicher, solange dieser Chat offen ist, und eine neue Aufnahme ersetzt es. Das Walkie-Talkie sendet,
 während du sprichst, und hat daher kein Stoppen.
+Eine Minute ist das Längste: Die Uhr wird in den letzten zehn Sekunden rot, und nach der Minute stoppt sie und wartet
+genauso, nie von selbst gesendet. Wer den Chat verlässt, während sie aufnimmt, verwirft sie ungesendet.
 
 **Meine Stimme ändern:** In den Details des Chats mit einem Kontakt schickt **Meine Stimme ändern** deine
 Sprachnachrichten in diesem Chat **Tiefer** oder **Höher**, so lang, wie du gesprochen hast. Dein Telefon ändert den

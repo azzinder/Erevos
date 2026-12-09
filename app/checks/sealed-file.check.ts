@@ -164,3 +164,14 @@ t('kept open only where keepIf allows as the load ends (#146): a hidden place cl
   const b = await store.load('space', 0, key);
   assert.equal(await store.load('space', 0, key), b);
 });
+
+t('a load under way as the space locks keeps nothing (FABLE! χ1b): forgotten meanwhile, read anew after', async () => {
+  const store = sealedFile({ name: NAME, empty: EMPTY, checked, block: BLOCK, keep: true });
+  const key = randomBytes(32);
+  await store.save('space', 0, key, many(5));
+  // The forget comes while the load is reading.
+  const loading = store.load('space', 0, key);
+  store.forget();
+  const a = await loading;
+  assert.notEqual(await store.load('space', 0, key), a);
+});

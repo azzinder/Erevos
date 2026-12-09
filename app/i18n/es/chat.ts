@@ -459,4 +459,5 @@ export const chat: Record<string, string> = {
   "sent": "enviado",
   "read by all": "leído por todos",
   "reached all their devices": "llegó a todos sus dispositivos",
+  'A voice message is a minute at most. It waits above the bar: listen to it, or send it.': 'Un mensaje de voz dura un minuto como máximo. Espera sobre la barra: escúchalo o envíalo.',
 };

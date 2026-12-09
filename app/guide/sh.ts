@@ -177,7 +177,7 @@ razgovora.}
 
 **Detalji kontakta na telefonu:** ispod lica, okrugla dugmad: **Pozovi**, **Video**, **Utišaj**, **Traži** i **Preimenuj** (dodirnite lice za sliku). Ispod, kartice **Fotografije**, **Fajlovi**, **Glasovne poruke** i **Linkovi**, svaka s brojem, otvaraju medije razgovora na toj vrsti.
 
-**Glasovne poruke:** glasovna poruka pokazuje talas; dodirnite ga ili prevucite po njemu da odete na tu tačku, i svira odatle. Dok svira, brzina pored ide **1×**, **1.5×**, **2×** i nazad, i za sljedeće dok je razgovor otvoren. Ispisana sa **Riječima** (samo na telefonu, nikad poslano), njene riječi se vide i ispod dok razgovor ostaje otvoren.
+**Glasovne poruke:** glasovna poruka pokazuje talas; dodirnite poruku da svira od početka, a dok svira, dodirnite ili prevucite po talasu da odete na tu tačku. Kad ne svira, dugi dodir otvara njen meni, a prevlačenje u stranu odgovara, kao kod svake poruke. Dok svira, brzina pored ide **1×**, **1.5×**, **2×** i nazad, i za sljedeće dok je razgovor otvoren. Ispisana sa **Riječima** (samo na telefonu, nikad poslano), njene riječi se vide i ispod dok razgovor ostaje otvoren.
 
 **Ko je reagovao:** u grupi dodirnite reakcije ispod poruke da vidite ko je reagovao, sa **Svi** i karticom za svaki emoji s brojem, **Najnoviji prvi** ili **Najčešće prvo**, i kada je ovaj telefon saznao (ne za reakcije od prije ovog ažuriranja). Dugi pritisak i dalje otvara meni.
 
@@ -1506,6 +1506,8 @@ postavku nestajanja razgovora.
 prstom. Zatim dodirnite strelicu da pošaljete, **Otkaži** da je odbacite, ili **Zaustavi** da je prvo preslušate:
 čeka iznad trake za poruku sa **Preslušaj** i **Pošalji**, a ✕ je briše. Čuva se samo u memoriji dok je taj razgovor
 otvoren, a novo snimanje zauzima njeno mjesto. Voki-toki šalje dok govorite, pa nema Zaustavi.
+Jedna minuta je najviše: sat postaje crven zadnjih deset sekundi, a na minuti staje i čeka isto tako, nikad poslana
+sama. Ako napustite razgovor dok snima, odbacuje se neposlana.
 
 **Promeni moj glas:** u detaljima razgovora sa kontaktom, **Promeni moj glas** šalje vaše glasovne poruke u tom
 razgovoru **Dublje** ili **Više**, iste dužine. Telefon menja zvuk pre nego što poruka ode, pa vaš glas nikad ne

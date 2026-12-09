@@ -182,7 +182,7 @@ stanno accanto alla chat.}
 
 **I dettagli di un contatto sul telefono:** sotto il volto, pulsanti rotondi: **Chiama**, **Video**, **Silenzia**, **Cerca** e **Rinomina** (tocca il volto per un’immagine). Sotto, le schede **Foto**, **File**, **Messaggi vocali** e **Link**, ognuna con quanti ce ne sono, aprono i media della chat su quel tipo.
 
-**Messaggi vocali:** un messaggio vocale mostra un’onda; tocca o scorri su di essa per andare a quel punto, e suona da lì. Mentre suona, la velocità accanto passa a **1×**, **1.5×**, **2×** e torna, anche per i successivi finché la chat è aperta. Scritto con **In parole** (solo sul telefono, mai inviato), le sue parole compaiono anche sotto finché la chat resta aperta.
+**Messaggi vocali:** un messaggio vocale mostra un’onda; tocca il messaggio per farlo suonare dall’inizio e, mentre suona, tocca o scorri sull’onda per andare a quel punto. Quando non suona, tenerlo premuto apre il suo menu e scorrerlo di lato risponde, come per ogni messaggio. Mentre suona, la velocità accanto passa a **1×**, **1.5×**, **2×** e torna, anche per i successivi finché la chat è aperta. Scritto con **In parole** (solo sul telefono, mai inviato), le sue parole compaiono anche sotto finché la chat resta aperta.
 
 **Chi ha reagito:** in un gruppo, tocca le reazioni sotto un messaggio per vedere chi ha reagito, con **Tutto** e una scheda per ogni emoji con quante, **Prima le più recenti** o **Prima le più usate**, e quando questo telefono l’ha saputo (non per reazioni di prima di questo aggiornamento). Tenerlo premuto apre ancora il suo menu.
 
@@ -1569,6 +1569,8 @@ vocali hanno gli stessi segni degli altri, e seguono l’impostazione dei messag
 con il dito sollevato. Poi tocca la freccia per inviare, **Annulla** per scartarlo, o **Ferma** per ascoltarlo prima:
 aspetta sopra la barra dei messaggi con **Ascolta** e **Invia**, e ✕ lo elimina. Resta solo in memoria finché quella
 chat è aperta, e una nuova registrazione prende il suo posto. Il walkie-talkie invia mentre parli, quindi non ha Ferma.
+Un minuto al massimo: l’orologio diventa rosso negli ultimi dieci secondi, e al minuto si ferma e aspetta allo stesso
+modo, mai inviato da solo. Uscire dalla chat mentre registra lo scarta senza inviarlo.
 
 **Cambia la mia voce:** nei dettagli della chat con un contatto, **Cambia la mia voce** invia i tuoi messaggi vocali
 in quella chat **Più grave** o **Più acuta**, della stessa durata. Il telefono cambia il suono prima che il messaggio

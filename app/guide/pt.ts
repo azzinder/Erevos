@@ -183,7 +183,7 @@ contato ficam ao lado da conversa.}
 
 **Os detalhes de um contato no celular:** sob o rosto, botões redondos: **Ligar**, **Vídeo**, **Silenciar**, **Buscar** e **Renomear** (toque no rosto para uma imagem). Abaixo, as abas **Fotos**, **Arquivos**, **Mensagens de voz** e **Links**, cada uma com quantos há, abrem as mídias da conversa nesse tipo.
 
-**Mensagens de voz:** uma mensagem de voz mostra uma onda; toque ou deslize sobre ela para ir a esse ponto, e ela toca dali. Enquanto toca, a velocidade ao lado passa por **1×**, **1.5×**, **2×** e volta, também para as seguintes enquanto a conversa está aberta. Escrita com **Em palavras** (só no celular, nunca enviada), suas palavras aparecem também embaixo enquanto a conversa fica aberta.
+**Mensagens de voz:** uma mensagem de voz mostra uma onda; toque na mensagem para ela tocar do início e, enquanto toca, toque ou deslize sobre a onda para ir a esse ponto. Sem tocar, segurar abre o menu dela e deslizar para o lado responde, como em qualquer mensagem. Enquanto toca, a velocidade ao lado passa por **1×**, **1.5×**, **2×** e volta, também para as seguintes enquanto a conversa está aberta. Escrita com **Em palavras** (só no celular, nunca enviada), suas palavras aparecem também embaixo enquanto a conversa fica aberta.
 
 **Quem reagiu:** em um grupo, toque nas reações sob uma mensagem para ver quem reagiu, com **Todas** e uma aba por emoji com quantas, **Mais recentes primeiro** ou **Mais usadas primeiro**, e quando este celular soube (não para reações de antes desta atualização). Segurar a mensagem ainda abre seu menu.
 
@@ -1566,6 +1566,8 @@ com o dedo levantado. Depois toque na seta para enviar, em **Cancelar** para des
 antes: ela espera acima da barra de mensagem com **Ouvir** e **Enviar**, e o ✕ a apaga. Fica só na memória enquanto
 essa conversa está aberta, e uma nova gravação toma o lugar dela. O walkie-talkie envia enquanto você fala, então não
 tem Parar.
+Um minuto é o máximo: o relógio fica vermelho nos últimos dez segundos, e no minuto ela para e espera do mesmo jeito,
+nunca enviada sozinha. Sair da conversa enquanto grava a descarta sem enviar.
 
 **Mudar minha voz:** nos detalhes da conversa com um contato, **Mudar minha voz** envia suas mensagens de voz nessa
 conversa **Mais grave** ou **Mais aguda**, com a mesma duração. Seu telefone muda o som antes de a mensagem sair,

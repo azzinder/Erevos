@@ -240,10 +240,14 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
 
   // With `keep`, each slot's value as last read: by the sealed text it was read from, and the key.
   const kept = new Map<string, { sealed: string; key: Uint8Array; value: T }>();
+  // Counts each forget: a load that was under way while one came keeps nothing (FABLE! χ1b), as
+  // the space may have locked, or the place closed, while it read.
+  let forgets = 0;
   const sameBytes = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((v, i) => v === b[i]);
 
   return {
     async load(holder, space, key) {
+      const at = forgets;
       await writes.catch(() => undefined);
       const sealed = (await loadValues(space + 1))[holder][space];
       const slot = slotName(holder, space);
@@ -252,10 +256,11 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
       const opened = await open(holder, space, key, sealed);
       const value = checked(opened ? opened.value : empty);
       // Kept only when this key opens it: what another key would see is the empty value.
-      if (keep && opened && (keepIf?.(holder, space) ?? true)) kept.set(slot, { sealed, key: key.slice(), value });
+      if (keep && opened && forgets === at && (keepIf?.(holder, space) ?? true)) kept.set(slot, { sealed, key: key.slice(), value });
       return value;
     },
     forget(holder, space) {
+      forgets += 1;
       if (holder === undefined) kept.clear();
       else kept.delete(slotName(holder, space ?? 0));
     },

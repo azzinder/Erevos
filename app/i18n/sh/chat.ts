@@ -460,4 +460,5 @@ export const chat: Record<string, string> = {
   "sent": "poslano",
   "read by all": "svi su pročitali",
   "reached all their devices": "stiglo na sve njihove uređaje",
+  'A voice message is a minute at most. It waits above the bar: listen to it, or send it.': 'Glasovna poruka traje najviše minutu. Čeka iznad trake: preslušajte je ili pošaljite.',
 };

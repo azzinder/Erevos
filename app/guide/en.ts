@@ -176,7 +176,7 @@ and a contact's chat opens beside the list instead of over it; from 1280 points 
 
 **A contact's details on a phone:** under their face, round buttons: **Call**, **Video**, **Mute chat**, **Search** and **Rename** (tap the face for a picture). Under them, tabs **Photos**, **Files**, **Voice messages** and **Links**, each with how many the chat holds, open the chat's media on that kind.
 
-**Voice messages:** a voice message shows a wave; tap or slide along it to go to that point, and it plays from there. While one plays, the speed beside it goes **1×**, **1.5×**, **2×** and back, for every voice message after it too while the chat is open. Written out with **In words** (on the phone only, never sent anywhere), its words show under it as well while the chat stays open.
+**Voice messages:** a voice message shows a wave; tap the message to play it from the start, and while it plays, tap or slide along the wave to go to that point. Not playing, a hold opens its menu and a side slide replies, as on any message. While one plays, the speed beside it goes **1×**, **1.5×**, **2×** and back, for every voice message after it too while the chat is open. Written out with **In words** (on the phone only, never sent anywhere), its words show under it as well while the chat stays open.
 
 **Who reacted:** in a group, tap the reactions under a message to see who reacted, with **All** and a tab for each emoji with how many, **Newest first** or **Most used first**, and when this phone heard each one (not for reactions from before this update). Holding the message still opens its menu.
 
@@ -1455,6 +1455,8 @@ disappearing setting.
 lifted. Then tap the arrow to send, **Cancel** to drop it, or **Stop** to listen first: it waits over the message bar
 with **Listen** and **Send**, and ✕ deletes it. It is kept only in memory while that chat is open, and a new recording
 takes its place. The walkie-talkie sends as you talk, so it has no Stop.
+A minute is the most: the clock turns red for the last ten seconds, and at the minute it stops and waits the same way,
+never sent by itself. Leaving the chat while it records lets it go, unsent.
 
 **Change my voice:** in a contact's chat details, **Change my voice** sends your voice messages in that chat
 **Deeper** or **Higher**, as long as you spoke. Your phone changes the sound before the message goes, so your own

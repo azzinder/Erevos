@@ -997,6 +997,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const holding = useRef(false);
   const recording = useRef<Promise<boolean> | null>(null);
   const longest = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The chat the recording is for, taken at its start: it goes only there (#145 Θ4, FABLE! θ1).
+  const talkingTo = useRef<string | null>(null);
   // Let go of on purpose (slid away), so nothing is said of it.
   const letGo = useRef(false);
   // A voice message stopped to listen to first (#145 Θ4), for the chat it was recorded in: in
@@ -4662,6 +4664,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     }
     holding.current = true;
     letGo.current = false;
+    talkingTo.current = selectedContact;
     if (heard) dropHeard();
     const talk = talkies.has(selectedContact);
     recordingTalk.current = talk;
@@ -4677,7 +4680,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         return false;
       }
       setTalking(true);
-      longest.current = setTimeout(() => void stopTalking(), MAX_VOICE_MS);
+      // At the limit the walkie-talkie's goes as it always did; any other waits to be listened to or
+      // sent, never sent unasked (FABLE! θ2).
+      longest.current = setTimeout(() => {
+        if (!talk) setNote(t('A voice message is a minute at most. It waits above the bar: listen to it, or send it.'));
+        void stopTalking(false, !talk);
+      }, MAX_VOICE_MS);
       return true;
     });
     recording.current = started.catch((error) => {
@@ -4695,12 +4703,14 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     longest.current = null;
     const started = recording.current;
     recording.current = null;
+    const peer = talkingTo.current;
+    talkingTo.current = null;
     if (!started || !(await started)) return;
     setTalking(false);
     try {
       const talk = recordingTalk.current;
       // The voice changed as the chat says (lib/voice-change.ts); never the walkie-talkie's.
-      const change = !talk && e2e && selectedContact?.startsWith(CONTACT_PREFIX) ? e2e.voiceOf(selectedContact.slice(CONTACT_PREFIX.length)) : undefined;
+      const change = !talk && e2e && peer?.startsWith(CONTACT_PREFIX) ? e2e.voiceOf(peer.slice(CONTACT_PREFIX.length)) : undefined;
       const recorded = await (talk ? talkRecorder.stop() : recorder.stop(change));
       if (cancel) {
         setNote(t('Recording cancelled.'));
@@ -4710,11 +4720,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         setNote(t('Hold to record, and let go to send.'));
         return;
       }
-      if (keep && !talk && selectedContact) {
-        setHeard({ audio: recorded.audio, ms: recorded.ms, peer: selectedContact });
+      if (!peer) return;
+      if (keep && !talk) {
+        setHeard({ audio: recorded.audio, ms: recorded.ms, peer });
         return;
       }
-      await sendVoice(recorded.audio, recorded.ms, talk, selectedContact, false, takeVanish());
+      await sendVoice(recorded.audio, recorded.ms, talk, peer, false, takeVanish());
     } catch (error) {
       setNote(t('Not sent. {reason}', { reason: errorText(error) }));
     }
@@ -4732,6 +4743,20 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     });
     stopPlaying.current = now;
     setHeardPlaying(true);
+  }
+
+  // A recording whose chat closed or changed: stopped and let go, never sent (FABLE! θ1).
+  function abandonTalking() {
+    holding.current = false;
+    letGo.current = true;
+    if (longest.current) clearTimeout(longest.current);
+    longest.current = null;
+    const started = recording.current;
+    recording.current = null;
+    talkingTo.current = null;
+    setTalking(false);
+    const talk = recordingTalk.current;
+    if (started) void started.then((ok) => (ok ? (talk ? talkRecorder : recorder).stop() : undefined)).catch(() => undefined);
   }
 
   // Lets the kept voice message go, unsent.
@@ -6739,9 +6764,17 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [placeTarget, setPlaceTarget] = useState<InboxRow | null>(null);
   const selectedContact = selected?.startsWith(CONTACT_PREFIX) ? selected : null;
   // A voice message kept to listen to goes with the chat it was recorded in, unsent.
+  // So does a recording still running for it, locked or not: stopped, and not sent anywhere.
   useEffect(() => {
     if (heard && heard.peer !== selectedContact) dropHeard();
+    if (recording.current && talkingTo.current !== selectedContact) {
+      abandonTalking();
+      setNote(t('Recording cancelled.'));
+    }
   }, [selectedContact]);
+  const abandonNow = useRef(abandonTalking);
+  abandonNow.current = abandonTalking;
+  useEffect(() => () => abandonNow.current(), []);
   // A message request's first messages, looked at on this phone for what often comes with a scam
   // (lib/scam-shield.ts): only a word of care, nothing is blocked.
   const requestOf = selectedContact ? contacts.find((c) => c.request && `${CONTACT_PREFIX}${c.identity}` === selectedContact) : undefined;

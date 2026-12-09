@@ -14,6 +14,7 @@ import { setMicMode, useMicMode, type MicMode } from '../lib/mic-mode';
 import { QUALITIES, qualityNote } from '../lib/photo-quality';
 import type { PhotoQuality } from '../lib/pick-photo';
 import { canWriteOut } from '../lib/speech';
+import { MAX_VOICE_MS } from '../lib/voice';
 import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
 import { useMotion, useTheme } from '../theme/context';
 import { glossOf } from '../theme/bubbles';
@@ -850,8 +851,9 @@ export function Composer({
           {holding ? (
             <View style={{ flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingLeft: space.md }} accessibilityLiveRegion="polite">
               <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.danger }} />
-              <Text variant="bodyStrong" style={{ minWidth: 44, fontVariant: ['tabular-nums'] }}>
-                {clockOf(elapsed)}
+              {/* The last ten seconds before the minute: the limit shown coming (FABLE! θ2). */}
+              <Text variant="bodyStrong" color={elapsed >= MAX_VOICE_MS - 10_000 ? colors.danger : undefined} style={{ minWidth: 44, fontVariant: ['tabular-nums'] }}>
+                {elapsed >= MAX_VOICE_MS - 10_000 ? `${clockOf(elapsed)} / ${clockOf(MAX_VOICE_MS)}` : clockOf(elapsed)}
               </Text>
               {tapped ? (
                 <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
