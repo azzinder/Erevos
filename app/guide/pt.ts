@@ -1103,6 +1103,16 @@ Erevos mais novo avisa: atualize o Erevos e tire a foto de novo.
 **Por quê:** o código tem só um hash das duas chaves, numa ordem que distingue os dois celulares, então uma foto da
 sua própria tela não confere nada, e uma foto do código não diz quem vocês são a quem não tem as duas chaves.
 
+**A etiqueta embaixo do nome:** no topo de cada conversa uma etiqueta diz, em palavras e cor, como ela é protegida.
+**Criptografada · Verificada** (verde): criptografado de ponta a ponta, e você verificou pessoalmente que é a pessoa.
+**Criptografada · Não verificada** (âmbar): criptografado de ponta a ponta, mas o nome sozinho não prova nada até você
+verificar. **Criptografada de ponta a ponta** (verde): um grupo, ou uma conversa num dispositivo vinculado, sem
+verificação para mostrar. {+**Só até o servidor** (cinza): uma conversa Matrix ou XMPP sem criptografia de ponta a
+ponta, que o servidor pode ler. }{~**Sem criptografia** (vermelho): SMS, que a operadora pode ler. }Toque na etiqueta
+para ver o que fica escondido de quem; quando diz Não verificada, **Verificar contato** abre o número de segurança.
+Segure uma mensagem para ver onde ela está: **Esperando neste celular**, **No servidor, criptografado**, **Chegou ao
+celular da pessoa** ou **Lida**. Uma mensagem por rádio diz também se o rádio a enviou e se ela foi ouvida.
+
 ### Apresentar dois contatos
 
 Nos detalhes da conversa de um contato, **Apresentar a um contato** deixa você escolher outro dos seus contatos e
@@ -4548,6 +4558,8 @@ O Erevos também roda num computador, Linux, macOS ou Windows, como um app próp
 criptografado de ponta a ponta como no celular, e guarda os contatos, as mensagens e as configurações dele selados do
 mesmo jeito.
 
+Com o teclado, **Tab** passa de botão em botão e de campo em campo, aqui e no navegador, e um contorno na cor da sua aparência mostra onde você está; **Enter** ou a barra de espaço pressiona.
+
 1. Instale-o. No Linux: o pacote para sistemas baseados em Arch (\`erevos-linux-x86_64.pacman\`, com
    \`sudo pacman -U\`) ou o AppImage. Num Mac: abra a imagem de disco e arraste o Erevos para Aplicativos. Ele não tem
    assinatura paga da Apple, então na primeira vez permita-o em
@@ -4754,6 +4766,13 @@ Então as conversas chegam ao computador, e depois delas as mensagens escolhidas
 - **Até quatro** dispositivos se conectam a um celular. Um backup não leva as conexões, mas depois de restaurar um em
   outro celular, esse celular pede a cada dispositivo que ainda é seu que se conecte de novo, com um toque em cada um,
   veja [Backups](#backup).
+- **Uma palavra para cada dispositivo:** em **Dispositivos vinculados** no celular, cada dispositivo mostra **Tem a
+  conta** (este celular), **Confiável** (vinculado), **Aguardando** (São iguais ainda não tocado nele) ou
+  **Desvinculado**, com o dia. **Perdi um dispositivo** diz, antes de você tocar em **Desvincular agora**, o que acontece
+  na hora e o que não: o que um computador perdido tinha fica nele, atrás do próprio PIN, até ele ficar online, e o
+  Erevos não pode tomar de volta chaves que um dispositivo já tem. Num computador, **Perdi meu celular** diz o que ainda
+  funciona sem o celular e o que fazer: restaure o backup num celular novo, e peça para vincular de novo só os
+  dispositivos que estão nas suas mãos.
 
 ## Num iPhone, pelo navegador {#iphone}
 

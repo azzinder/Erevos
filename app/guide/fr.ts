@@ -1171,6 +1171,16 @@ dit : mettez Erevos à jour, puis refaites la photo.
 photo de votre propre écran ne vérifie donc rien, et une photo du code ne dit pas qui vous êtes à quelqu’un qui n’a
 pas déjà les deux clés.
 
+**L’étiquette sous le nom :** en haut de chaque discussion, une étiquette dit, en mots et en couleur, comment elle
+est protégée. **Chiffré · Vérifié** (vert) : chiffré de bout en bout, et tu as vérifié en personne que c’est bien la
+personne. **Chiffré · Non vérifié** (orange) : chiffré de bout en bout, mais le nom seul ne prouve rien tant que tu n’as
+pas vérifié. **Chiffré de bout en bout** (vert) : un groupe, ou une discussion sur un appareil lié, sans vérification à
+montrer. {+**Seulement jusqu’au serveur** (gris) : une discussion Matrix ou XMPP sans chiffrement de bout en bout, que
+le serveur peut lire. }{~**Non chiffré** (rouge) : les SMS, que l’opérateur peut lire. }Touche l’étiquette pour voir ce
+qui est caché à qui ; quand elle dit Non vérifié, **Vérifier le contact** ouvre le numéro de sécurité. Maintiens un
+message appuyé pour voir où il en est : **Attend sur ce téléphone**, **Sur le serveur, chiffré**, **Arrivé sur son
+téléphone** ou **Lu**. Un message envoyé par radio dit aussi si la radio l’a envoyé et s’il a été entendu.
+
 ### Présenter deux contacts
 
 Dans les détails de la discussion d’un contact, **Présenter à un contact** vous laisse choisir un autre de vos contacts
@@ -4832,6 +4842,8 @@ Erevos fonctionne aussi sur un ordinateur, sous Linux, macOS ou Windows, comme u
 un serveur, chiffré de bout en bout comme sur le téléphone, et garde ses contacts, ses messages et ses réglages scellés
 de la même façon.
 
+Au clavier, **Tab** passe de bouton en bouton et de champ en champ, ici et dans le navigateur, et un contour à la couleur de ton apparence montre où tu es ; **Entrée** ou la barre d’espace appuie.
+
 1. Installe-le. Sous Linux : le paquet pour les systèmes basés sur Arch (\`erevos-linux-x86_64.pacman\`, avec \`sudo
    pacman -U\`) ou l’AppImage. Sur un Mac : ouvre l’image disque et fais glisser Erevos dans Applications. Il n’a pas de
    signature Apple payante, alors la première fois, autorise-le sous **Réglages Système → Confidentialité et sécurité →
@@ -5052,6 +5064,13 @@ Les discussions arrivent alors sur l’ordinateur, et après elles les messages 
 - **Jusqu’à quatre** appareils s’associent à un téléphone. Une sauvegarde n’emporte pas les associations, mais après
   en avoir restauré une sur un autre téléphone, ce téléphone demande à chaque appareil qui est encore à toi de
   s’associer de nouveau, d’un appui sur chacun, voir [Sauvegardes](#backup).
+- **Un mot pour chaque appareil :** dans **Appareils liés** sur le téléphone, chaque appareil montre **Détient le
+  compte** (ce téléphone), **De confiance** (lié), **En attente** (Ils correspondent pas encore touché dessus) ou
+  **Délié**, avec le jour. **J’ai perdu un appareil** dit, avant que tu touches **Délier maintenant**, ce qui se fait
+  tout de suite et ce qui ne se fait pas : ce qu’avait un ordinateur perdu reste dessus, derrière son propre PIN,
+  jusqu’à ce qu’il se connecte, et Erevos ne peut pas reprendre des clés qu’un appareil a déjà. Sur un ordinateur,
+  **J’ai perdu mon téléphone** dit ce qui marche encore sans le téléphone et quoi faire : restaure ta sauvegarde sur un
+  nouveau téléphone, et demande de relier seulement les appareils que tu as en main.
 
 ## Sur un iPhone, depuis le navigateur {#iphone}
 

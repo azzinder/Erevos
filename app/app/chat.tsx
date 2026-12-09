@@ -97,6 +97,7 @@ import { PLAYS_LAST, StickerPicker } from '../components/stickers';
 import { LiveCard } from '../components/live-card';
 import { PlaceSheet } from '../components/place-sheet';
 import { CardSheet, saveCard } from '../components/card-share';
+import { ProtectionLabel } from '../components/protection-label';
 import { SelectBar, selectAction, useSelection } from '../components/select-bar';
 import { PollSheet } from '../components/poll';
 import { SpeechSheet } from '../components/speech-sheet';
@@ -119,6 +120,7 @@ import { isSharedPhoto, readShared, takeShared } from '../lib/share-in';
 import { messageLine } from '../lib/message-line';
 import { cameAt, canPick, laterLabel, showsAt } from '../lib/later';
 import { inTurn, SAFETY_HOURS, safetyDue, stopSafety } from '../lib/safety';
+import { whereNow, whereSaysWay, type Protection } from '../lib/protection';
 import { ask, choose, confirm } from '../lib/alert';
 import { fasouliPaidLink, payAmount, takePay, type Pay } from '../lib/pay';
 import { contactLink, contactLinkName, offerFor, onContactOffered, parseContact, type ContactCode, type NostrCode, type Offer } from '../lib/contact-code';
@@ -3940,11 +3942,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     return way === 'nostr' ? { nostr: true } : { route: way };
   }
 
-  // Where a message's menu says it went or came, when this phone knows.
+  // Where a message's menu says it went or came, when this phone knows: first where one of ours is
+  // now, in the words every chat uses (#136), then the way, then what the radio said.
   function wayLine(m: Message): string | undefined {
-    const said = wayOf(m);
-    const radio = m.mine ? loraLine(m.tag) : undefined;
-    return said && radio ? `${said} ${radio}` : (said ?? radio);
+    const parts = [m.mine ? whereNow(m) : undefined, m.mine && whereSaysWay(m) ? undefined : wayOf(m), m.mine ? loraLine(m.tag) : undefined].filter((p): p is string => !!p);
+    return parts.length > 0 ? parts.join(' ') : undefined;
   }
 
   // What the radio said of a message of ours that went over LoRa lately (lib/lora-sent.ts).
@@ -6796,7 +6798,19 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         ? t('Nearby')
         : selectedSeen
           ? lastSeenText(selectedSeen, now)
-          : t('Encrypted');
+          : '';
+
+  // How the open chat is protected (#136, lib/protection.ts): checked in person or not; on a linked
+  // device, which is not told the phone's checks, only that it is encrypted.
+  const selectedProtection: Protection =
+    selectedIdentity && e2e?.verifiedAt(selectedIdentity) ? 'verified' : e2e?.onLinkedDevice() ? 'e2e' : 'unverified';
+
+  // Verify contact: the chat's details, at its safety number and the code to photograph.
+  function verifySelected() {
+    if (!selectedContact) return;
+    setDetails(true);
+    if (safety?.peer !== selectedContact) void toggleSafety(selectedContact);
+  }
 
   // What "+" opens under the message bar: what can be sent, as tiles, then how the next message
   // goes, as rows. "Send as SMS" (a chat whose contact has a phone number linked) goes last of the
@@ -7967,15 +7981,17 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                     </Text>
                     {selectedContact ? (
                       <View style={styles.subtitle}>
-                        {selectedOnline ? (
-                          <View style={[styles.onlineDot, { backgroundColor: colors.success }]} />
-                        ) : !selectedTyping && !narrow ? (
-                          <ShieldIcon color={colors.success} size={11} />
+                        {/* How the chat is protected, as every chat says it (#136); tapped, what that means. */}
+                        {!selectedTyping ? (
+                          <ProtectionLabel level={selectedProtection} name={selectedName} short={!!headerSays} onVerify={() => verifySelected()} />
                         ) : null}
+                        {selectedOnline ? <View style={[styles.onlineDot, { backgroundColor: colors.success }]} /> : null}
                         {selectedTimer ? <TimerIcon color={colors.textMuted} size={11} /> : null}
-                        <Text variant="caption" numberOfLines={1} color={selectedTyping ? colors.accentText : colors.textMuted} style={styles.grow}>
-                          {headerSays}
-                        </Text>
+                        {headerSays ? (
+                          <Text variant="caption" numberOfLines={1} color={selectedTyping ? colors.accentText : colors.textMuted} style={styles.grow}>
+                            {headerSays}
+                          </Text>
+                        ) : null}
                       </View>
                     ) : null}
                   </View>
@@ -8581,10 +8597,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
             <Row wrap>
               <TextButton
                 title={t('Check now')}
-                onPress={() => {
-                  setDetails(true);
-                  if (safety?.peer !== selectedContact) void toggleSafety(selectedContact);
-                }}
+                onPress={verifySelected}
               />
               <TextButton
                 title={t('Not now')}

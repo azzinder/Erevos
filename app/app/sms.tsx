@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { AppState, BackHandler, Image, PermissionsAndroid, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ProtectionLabel } from '../components/protection-label';
 import { ChatHistory, historyRows, useHistoryTools } from '../components/chat-history';
 import { RemindSheet, remindPlace, type RemindOf } from '../components/chat-writing';
 import { ChatTimer, useGoneAt } from '../components/chat-rules';
@@ -919,6 +920,8 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
           scrollEventThrottle={100}
         >
           <Card>
+            {/* How it is protected, as every chat says it (#136). */}
+            <ProtectionLabel level="none" name={title} />
             <Text variant="caption" color={colors.warning}>
               {t('Plain SMS: not encrypted. The phone company can read these messages.')}
             </Text>

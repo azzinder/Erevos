@@ -1065,6 +1065,16 @@ Erevos, pa fotografirajte ponovo.
 **Zašto:** kod sadrži samo hash vaša dva ključa, redom koji razlikuje dva telefona, pa fotografija vašeg vlastitog
 ekrana ne provjerava ništa, a fotografija koda ne govori ko ste nikome ko već nema oba ključa.
 
+**Oznaka ispod imena:** na vrhu svakog razgovora oznaka kaže, riječima i bojom, kako je zaštićen. **Šifrirano ·
+Provjereno** (zeleno): šifrirano s kraja na kraj, i uživo si provjerio da je to ta osoba. **Šifrirano · Nije
+provjereno** (narandžasto): šifrirano s kraja na kraj, ali samo ime ne dokazuje ništa dok ne provjeriš. **Šifrirano s
+kraja na kraj** (zeleno): grupa, ili razgovor na povezanom uređaju, bez provjere za pokazati. {+**Samo do servera**
+(sivo): Matrix ili XMPP razgovor bez šifrovanja s kraja na kraj, koji server može čitati. }{~**Nije šifrovano**
+(crveno): SMS, koji mobilni operater može čitati. }Dodirni oznaku da vidiš šta je skriveno od koga; kad piše Nije
+provjereno, **Provjeri kontakt** otvara sigurnosni broj. Drži poruku pritisnutu da vidiš gdje je: **Čeka na ovom
+telefonu**, **Na serveru, šifrovano**, **Stiglo na njegov telefon** ili **Pročitano**. Poruka poslata radiom kaže i da
+li ju je radio poslao i da li je čuta.
+
 ### Upoznavanje dva kontakta
 
 U detaljima razgovora s kontaktom, **Upoznajte s kontaktom** vam daje da izaberete još jedan svoj kontakt i **Pitajte
@@ -4375,6 +4385,8 @@ tekst uvijek bio dobro čitljiv, i na staklu.
 Erevos radi i na računaru, s Linuxom, macOS-om ili Windowsom, kao zasebna aplikacija. Razgovara preko servera,
 šifrirano s kraja na kraj kao na telefonu, i čuva svoje kontakte, poruke i postavke zapečaćene na isti način.
 
+Tastaturom, **Tab** prelazi s dugmeta na dugme i s polja na polje, ovdje i u pregledniku, a okvir u boji vašeg izgleda pokazuje gdje ste; **Enter** ili razmaknica pritišće.
+
 1. Instalirajte ga. Na Linuxu: paket za sisteme zasnovane na Archu (\`erevos-linux-x86_64.pacman\`, sa
    \`sudo pacman -U\`) ili AppImage. Na Macu: otvorite sliku diska i prevucite Erevos u Applications. Nema plaćeni
    Appleov potpis, pa ga prvi put dozvolite pod **Postavke sistema → Privatnost i sigurnost → Ipak otvori**. Na
@@ -4572,6 +4584,12 @@ Razgovori tada stižu na računar, a nakon njih i izabrane poruke.
 - **Do četiri** uređaja povezuje se s jednim telefonom. Rezervna kopija ne nosi veze, ali nakon vraćanja kopije na
   drugom telefonu, taj telefon traži od svakog uređaja koji je još vaš da se ponovo poveže, jednim dodirom na svaki,
   pogledajte [Rezervne kopije](#backup).
+- **Riječ za svaki uređaj:** u **Povezanim uređajima** na telefonu svaki uređaj pokazuje **Drži nalog** (ovaj
+  telefon), **Pouzdan** (povezan), **Na čekanju** (Podudaraju se još nije dodirnuto na njemu) ili **Odvezan**, s danom.
+  **Izgubio sam uređaj** kaže, prije nego dodirneš **Odveži sada**, šta se dešava odmah a šta ne: ono što je izgubljeni
+  računar imao ostaje na njemu, iza njegovog PIN-a, dok ne izađe na internet, i Erevos ne može vratiti ključeve koje
+  uređaj već ima. Na računaru, **Izgubio sam telefon** kaže šta i dalje radi bez telefona i šta da radiš: vrati
+  rezervnu kopiju na novi telefon, i traži ponovno povezivanje samo od uređaja koje imaš u rukama.
 
 ## Na iPhoneu, iz preglednika {#iphone}
 

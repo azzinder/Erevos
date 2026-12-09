@@ -44,6 +44,21 @@ and 0.1.15 never came out.
     messages are here**; **The same on both** says what goes both ways; and when the phone has not been heard from for
     45 minutes (the phone now answers the computer's beat, every 30 minutes while it is open), a card says what still works without it and what waits for it.
 
+- **What the keyboard is on shows** (#138): in the browser and the computer app, **Tab** moves through buttons, links and
+  fields, and a ring in the look's colour shows where it is; a mouse click on a button shows none.
+
+- **Every chat says how it is protected** (#136): under the name, a label in words and colour: **Encrypted · Verified**,
+  **Encrypted · Not verified**, **End-to-end encrypted** (on a linked device, in Nostr chats), **Only to the server** (a
+  Matrix room or XMPP chat without end-to-end encryption, an XMPP channel) or **Not encrypted** (SMS). A tap says what
+  is kept from whom, and **Verify contact** opens the safety number. Holding a message down says where it is now, in the
+  same words in every chat: **Waits on this phone**, **On the server, encrypted**, **Reached their phone**, **Read**.
+
+- **A lost device, said plainly** (#137): in **Linked devices** each device shows **Holds the account**, **Trusted**,
+  **Waiting** or **Unlinked** (the last five unlinked stay listed, with the day). **I lost a device** asks what was
+  lost; for a computer or tablet it says what unlinking does at once and what it cannot (what it had stays on it behind
+  its own PIN until it goes online; keys a device has cannot be taken back), then **Unlink now**. On a computer, **I lost
+  my phone** says what still works without the phone and what to do. The account's keys are not changed.
+
 ### Under the hood
 
 - Near me's pairing has one more frame, `name`: once the two phones have agreed on a key, each tells the other the
@@ -64,6 +79,13 @@ and 0.1.15 never came out.
 - The Collection and SMS chosen as a computer links are set once it is linked (with the full code, once the computer
   said the codes matched), on or off as chosen; with a device linked already the choice starts as the space has it,
   and bringing messages again changes neither.
+- The ring is one style sheet put in the page by `components/focus-ring.tsx` (`:focus-visible`, over the fields' own
+  `outlineStyle: 'none'`), changed with the look; nothing off the web.
+- The label's levels and words are in `lib/protection.ts` (`Protection`, `protectionLabel`, `protectionTold`,
+  `whereNow`), shown by `components/protection-label.tsx`; the header no longer says a bare "Encrypted".
+- The devices unlinked lately are kept on the phone as `gone` (`lock/devices-data.ts`, five at most, `lib/lost-device.ts`),
+  set as one is unlinked from the phone or unlinks itself; **Unlink now** for a lost device unlinks with the groups held
+  there all the same (`unlink(id, true)`).
 
 ## 3.2.0-rc.12 (2026-12-08)
 

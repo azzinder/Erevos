@@ -1110,6 +1110,16 @@ nuevo lo dice: actualiza Erevos y haz la foto de nuevo.
 una foto de tu propia pantalla no comprueba nada, y una foto del código no dice quiénes sois a quien no tenga ya las
 dos claves.
 
+**La etiqueta bajo el nombre:** arriba en cada chat una etiqueta dice, con palabras y color, cómo está protegido.
+**Cifrado · Verificado** (verde): cifrado de extremo a extremo, y comprobaste en persona que es esa persona. **Cifrado ·
+Sin verificar** (ámbar): cifrado de extremo a extremo, pero el nombre solo no prueba nada hasta que lo compruebes.
+**Cifrado de extremo a extremo** (verde): un grupo, o un chat en un dispositivo vinculado, sin comprobación que mostrar.
+{+**Solo hasta el servidor** (gris): un chat de Matrix o XMPP sin cifrado de extremo a extremo, que el servidor puede
+leer. }{~**Sin cifrar** (rojo): SMS, que la compañía telefónica puede leer. }Toca la etiqueta para ver qué se oculta a
+quién; si dice Sin verificar, **Verificar contacto** abre el número de seguridad. Mantén pulsado un mensaje para ver
+dónde está: **Espera en este teléfono**, **En el servidor, cifrado**, **Llegó a su teléfono** o **Leído**. Un mensaje
+por radio dice también si la radio lo envió y si se oyó.
+
 ### Presentar a dos contactos
 
 En los detalles del chat de un contacto, **Presentar a un contacto** te deja elegir a otro de tus contactos y **Preguntar
@@ -4579,6 +4589,8 @@ para que el texto siempre se lea bien, también sobre cristal.
 Erevos también funciona en un ordenador, Linux, macOS o Windows, como app propia. Chatea a través de un servidor, cifrado
 de extremo a extremo como en el teléfono, y guarda sus contactos, mensajes y ajustes sellados de la misma manera.
 
+Con el teclado, **Tab** pasa de botón en botón y de campo en campo, aquí y en el navegador, y un borde del color de tu aspecto muestra dónde estás; **Enter** o la barra espaciadora pulsa.
+
 1. Instálalo. En Linux: el paquete para sistemas basados en Arch (\`erevos-linux-x86_64.pacman\`, con
    \`sudo pacman -U\`) o la AppImage. En un Mac: abre la imagen de disco y arrastra Erevos a Aplicaciones. No tiene firma
    de pago de Apple, así que la primera vez permítelo en **Ajustes del Sistema → Privacidad y seguridad → Abrir
@@ -4792,6 +4804,13 @@ Los chats llegan entonces al ordenador, y tras ellos los mensajes elegidos.
 - **Hasta cuatro** dispositivos se vinculan a un teléfono. Una copia de seguridad no lleva los vínculos, pero después
   de restaurar una en otro teléfono, ese teléfono pide a cada dispositivo que siga siendo tuyo que se vincule de
   nuevo, con un toque en cada uno, ver [Copias de seguridad](#backup).
+- **Una palabra para cada dispositivo:** en **Dispositivos vinculados** del teléfono, cada dispositivo muestra **Tiene
+  la cuenta** (este teléfono), **De confianza** (vinculado), **En espera** (aún no se tocó Coinciden en él) o
+  **Desvinculado**, con el día. **He perdido un dispositivo** dice, antes de que toques **Desvincular ahora**, qué pasa
+  al momento y qué no: lo que tenía un ordenador perdido se queda en él, tras su propio PIN, hasta que se conecte, y
+  Erevos no puede quitar claves que un dispositivo ya tiene. En un ordenador, **He perdido mi teléfono** dice qué sigue
+  funcionando sin el teléfono y qué hacer: restaura tu copia en un teléfono nuevo, y pide volver a vincular solo los
+  dispositivos que tienes en tus manos.
 
 ## En un iPhone, desde el navegador {#iphone}
 

@@ -7,6 +7,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ProtectionLabel } from '../components/protection-label';
 import { DayMark } from '../components/chat-thread-lines';
 import { KeyboardPaddedView } from '../components/keyboard';
 import { LinkedText } from '../components/linked-text';
@@ -524,6 +525,8 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
           {npub}
         </Text>
       )}
+      {/* How it is protected, as every chat says it (#136). */}
+      <ProtectionLabel level="e2e" name={name} />
       <Text variant="caption" tone="muted">
         {t('Nostr · encrypted (NIP-17), not anonymous')}
       </Text>

@@ -1178,6 +1178,17 @@ dann noch einmal.
 unterscheidet. Ein Foto deines eigenen Bildschirms prüft also nichts, und ein Foto des Codes verrät niemandem ohne
 beide Schlüssel, wer ihr seid.
 
+**Das Etikett unter dem Namen:** oben in jedem Chat sagt ein Etikett in Worten und Farbe, wie er geschützt ist.
+**Verschlüsselt · Verifiziert** (grün): Ende-zu-Ende verschlüsselt, und du hast persönlich geprüft, dass es die Person
+ist. **Verschlüsselt · Nicht verifiziert** (orange): Ende-zu-Ende verschlüsselt, aber der Name allein beweist nichts,
+bis du prüfst. **Ende-zu-Ende-verschlüsselt** (grün): eine Gruppe oder ein Chat auf einem verknüpften Gerät, ohne
+Prüfung zum Zeigen. {+**Nur bis zum Server** (grau): ein Matrix- oder XMPP-Chat ohne Ende-zu-Ende-Verschlüsselung, den
+der Server lesen kann. }{~**Nicht verschlüsselt** (rot): SMS, die der Mobilfunkanbieter lesen kann. }Tippe auf das
+Etikett, um zu sehen, was vor wem geschützt ist; steht dort Nicht verifiziert, öffnet **Kontakt verifizieren** die
+Sicherheitsnummer. Halte eine Nachricht gedrückt, um zu sehen, wo sie ist: **Wartet auf diesem Telefon**, **Auf dem
+Server, verschlüsselt**, **Auf dem anderen Telefon angekommen** oder **Gelesen**. Eine Nachricht per Funk sagt auch, ob
+das Funkgerät sie gesendet hat und ob sie gehört wurde.
+
 ### Zwei Kontakte einander vorstellen
 
 In den Chatdetails eines Kontakts kannst du mit **Einem Kontakt vorstellen** einen anderen deiner Kontakte wählen und
@@ -4849,6 +4860,8 @@ Erevos läuft auch auf einem Computer, unter Linux, macOS oder Windows, als eige
 Ende-zu-Ende-verschlüsselt wie auf dem Telefon, und bewahrt seine Kontakte, Nachrichten und Einstellungen auf dieselbe
 Weise versiegelt auf.
 
+Mit der Tastatur springt **Tab** von Schaltfläche zu Schaltfläche und von Feld zu Feld, hier und im Browser, und ein Rahmen in der Farbe deines Aussehens zeigt, wo du bist; **Enter** oder die Leertaste drückt.
+
 1. Installiere es. Unter Linux: das Paket für Arch-basierte Systeme (\`erevos-linux-x86_64.pacman\`, mit
    \`sudo pacman -U\`) oder das AppImage. Auf einem Mac: Öffne das Disk-Image und zieh Erevos in „Programme“. Es hat
    keine bezahlte Apple-Signatur, also erlaube es beim ersten Mal unter
@@ -5070,6 +5083,13 @@ Die Chats kommen dann auf den Computer, und nach ihnen die gewählten Nachrichte
 - **Bis zu vier** Geräte lassen sich mit einem Telefon verknüpfen. Ein Backup nimmt die Verknüpfungen nicht mit, aber
   nachdem du eines auf einem anderen Telefon wiederhergestellt hast, bittet dieses Telefon jedes Gerät, das noch dir
   gehört, sich erneut zu verknüpfen, mit einem Tippen auf jedes, siehe [Backups](#backup).
+- **Ein Wort für jedes Gerät:** unter **Verknüpfte Geräte** auf dem Telefon zeigt jedes Gerät **Hält das Konto**
+  (dieses Telefon), **Vertraut** (verknüpft), **Wartet** (Stimmen überein dort noch nicht getippt) oder **Getrennt**,
+  mit dem Tag. **Ich habe ein Gerät verloren** sagt, bevor du auf **Jetzt trennen** tippst, was sofort passiert und was
+  nicht: Was ein verlorener Computer hatte, bleibt darauf, hinter seiner eigenen PIN, bis er online geht, und Erevos
+  kann Schlüssel, die ein Gerät schon hat, nicht zurücknehmen. Auf einem Computer sagt **Ich habe mein Telefon
+  verloren**, was ohne das Telefon noch geht und was zu tun ist: Spiele deine Sicherung auf ein neues Telefon zurück
+  und bitte nur die Geräte um erneutes Verknüpfen, die du in der Hand hast.
 
 ## Auf einem iPhone, im Browser {#iphone}
 

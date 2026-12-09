@@ -160,6 +160,7 @@ import { laterChanges, laterFrom, laterGone, type Scheduled } from './sync/later
 import { ASK_KIND, askDone, asksOf, oldAsks, READ_KIND, readsOf, SMS_KIND, smsChanges, smsShared, smsView, type SharedSmsAll, type SmsAsk } from './sync/sms';
 import { showMirrored } from './sms-mirror';
 import { cameAt } from './later';
+import { withGone, type GoneDevice } from './lost-device';
 
 // The account's other devices (docs/linked-devices.md): the phone that holds the account (the
 // primary) relays for a computer or a browser linked to it, and contacts see nothing new. Each link
@@ -827,6 +828,12 @@ export class Links implements Link, TakenFiles {
     return { n: this.data.came.n, done: this.data.came.last && this.data.packs.length === 0 };
   }
 
+  /** On the primary (#137): the devices unlinked lately, newest first, to show that they were. */
+  gone(): GoneDevice[] {
+    if (this.data.primary) return [];
+    return [...(this.data.gone ?? [])].filter((g) => !this.data.devices.some((d) => d.id === g.id)).reverse();
+  }
+
   devices(): DeviceInfo[] {
     const info = ({ id, name, since, heard, linked, history }: Peer): DeviceInfo => ({ id, name, since, heard, linked, history: history && { done: history.done } });
     return this.data.primary ? [info(this.data.primary)] : this.data.devices.map(info);
@@ -1300,7 +1307,7 @@ export class Links implements Link, TakenFiles {
         this.chunksGone(peer.id);
         // Gone with the groups held there (an Erevos that let it go all the same): they are left.
         if (this.data.holder === peer.id) await this.groupsGone();
-        await this.save({ ...this.data, devices: this.data.devices.filter((d) => d.id !== peer.id) });
+        await this.save({ ...this.data, devices: this.data.devices.filter((d) => d.id !== peer.id), gone: withGone(this.data.gone, { id: peer.id, name: peer.name, at: Date.now() }) });
         this.act(() => this.letGo(peer.id, null));
         this.callSteps(this.calls.unlinked(peer.id));
         this.act(() => this.signAgain());
@@ -2504,7 +2511,7 @@ export class Links implements Link, TakenFiles {
     if (this.data.primary) await this.forget();
     else {
       await this.run(async () => {
-        await this.save({ ...this.data, devices: this.data.devices.filter((d) => d.id !== peer.id) });
+        await this.save({ ...this.data, devices: this.data.devices.filter((d) => d.id !== peer.id), gone: withGone(this.data.gone, { id: peer.id, name: peer.name, at: Date.now() }) });
       });
       this.announce();
       // What was left on the relay only for it, and a call it has; the list no longer names it.

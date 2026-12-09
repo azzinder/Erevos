@@ -1,0 +1,76 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+import { mark, t } from './i18n';
+
+// How a chat is protected, said the same way in every chat (#136): in words and a colour, never by a
+// lock alone, and never more than the chat's way of sending gives.
+//   verified    end-to-end encrypted, and its key checked in person (by the code, the pictures, emoji)
+//   unverified  end-to-end encrypted, the key not checked: the name alone proves nothing
+//   e2e         end-to-end encrypted, with nothing to say here of a check (a group, a linked device, Nostr)
+//   server      encrypted only on the way to the server, which can read it (a Matrix room or an XMPP chat
+//               not encrypted, an XMPP channel)
+//   none        not encrypted at all (plain SMS: the phone company reads it)
+export type Protection = 'verified' | 'unverified' | 'e2e' | 'server' | 'none';
+
+/** The tone of each: the colour the label takes (components/protection-label.tsx). */
+export const PROTECTION_TONE: Record<Protection, 'success' | 'warning' | 'muted' | 'danger'> = {
+  verified: 'success',
+  unverified: 'warning',
+  e2e: 'success',
+  server: 'muted',
+  none: 'danger',
+};
+
+const SHORT: Record<Protection, string> = {
+  verified: mark('Encrypted · Verified'),
+  unverified: mark('Encrypted · Not verified'),
+  e2e: mark('End-to-end encrypted'),
+  server: mark('Only to the server'),
+  none: mark('Not encrypted'),
+};
+
+// Fewer words, where the header has a status beside it (online, typing, last seen).
+const SHORTER: Record<Protection, string> = {
+  verified: mark('Verified'),
+  unverified: mark('Not verified'),
+  e2e: mark('Encrypted'),
+  server: mark('Only to the server'),
+  none: mark('Not encrypted'),
+};
+
+/** The label's words; `short`, fewer, beside a status. */
+export function protectionLabel(level: Protection, short = false): string {
+  return t((short ? SHORTER : SHORT)[level]);
+}
+
+/** What the label says when tapped: what is kept from whom, and what is not, one line each. */
+export function protectionTold(level: Protection, name: string): { good: string[]; bad: string[] } {
+  const e2e = t('No one in between reads the messages, not the server either.');
+  if (level === 'verified') return { good: [e2e, t('You checked in person that it is {name}.', { name })], bad: [] };
+  if (level === 'unverified')
+    return {
+      good: [e2e],
+      bad: [t('You have not checked yet that it is {name}. When you meet, take a photo of the code on their phone. On a call, compare the safety number.', { name })],
+    };
+  if (level === 'e2e') return { good: [e2e], bad: [] };
+  if (level === 'server') return { good: [t('No one on the way to the server reads it.')], bad: [t('The server, and whoever runs it, can read this chat.')] };
+  return { good: [], bad: [t('Not encrypted: the phone company can read these messages.')] };
+}
+
+/** Where a message of ours is now, by its mark, in the words every chat uses: only what this phone
+ *  was told. `mark`: -1 waits here (lock/history.ts WAITING), 0 sent, 1 reached their phone, 2 read. */
+export function whereNow(m: { mark?: number; nostr?: boolean; route?: string }): string {
+  if (m.mark === -1) return t('Waits on this phone: it has not left yet.');
+  if (m.mark === 2) return t('Read.');
+  if (m.mark === 1) return t('Reached their phone.');
+  if (m.nostr) return t('On the Nostr relays, encrypted.');
+  if (m.route === 'relay' || m.route === 'relay-lora') return t('On the server, encrypted.');
+  return t('Sent from this phone.');
+}
+
+/** Whether `whereNow` already says the way (the server, Nostr), so the way need not be said again. */
+export function whereSaysWay(m: { mark?: number; nostr?: boolean; route?: string }): boolean {
+  return (m.mark ?? 0) === 0 && (m.nostr ? m.route !== 'relay-lora' : m.route === 'relay');
+}

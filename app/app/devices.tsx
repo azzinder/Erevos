@@ -8,11 +8,13 @@ import { Platform, Pressable, Share, View } from 'react-native';
 
 import { QrCode } from '../components/QrCode';
 import { QuickFromComputer, QuickToPhone } from '../components/quick-link';
+import { DeviceStatusChip, ToldLines } from '../components/device-status';
 import { RelaySignIn } from '../components/relay-signin';
 import { Button, Card, Chip, Field, Input, Page, Row, SectionTitle, Text, TextButton, Toggle } from '../components/ui';
 import { ask } from '../lib/alert';
 import { GroupsHeldError, onLinked, placeLinks, spaceLinks, type AccountsHere, type AgainInfo, type AskedHere, type DeviceInfo, type HistoryChoice, type Links } from '../lib/devices';
 import { tap } from '../lib/haptics';
+import { deviceStatus, lostDeviceTold, lostPhoneTold, type GoneDevice } from '../lib/lost-device';
 import { useModules } from '../lib/modules';
 import { SmsLink } from '../lib/sms-link';
 import { smsDevicesChanged } from '../lib/sms-share';
@@ -145,6 +147,11 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
   // On a phone a backup was put back on: the devices of the phone it was made on. On a linked device:
   // its phone, put back from a backup, asking it to link again.
   const [back, setBack] = useState<AgainInfo[]>([]);
+  // A lost device (#137): the devices unlinked lately; on the phone, the steps of I lost a device
+  // ('what' was lost, 'which' computer, then that one's 'device' id); on a computer, I lost my phone.
+  const [gone, setGone] = useState<GoneDevice[]>([]);
+  const [lost, setLost] = useState<{ step: 'what' | 'which' | 'phone' } | { step: 'device'; id: string } | null>(null);
+  const [lostPhone, setLostPhone] = useState(false);
   const [asking, setAsking] = useState<AskedHere | null>(null);
 
   const refresh = (l: Links) => {
@@ -162,6 +169,7 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
     setHere(l.accountsHere());
     setHolder(l.groupsHolder());
     setBack(l.fromBackup());
+    setGone(l.gone());
     setAsking(l.askedHere());
     // A code gone meanwhile, as when a phone's space read a place's: Link to my phone starts again.
     if (!l.offered()) setOffer(null);
@@ -437,6 +445,15 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
     ]);
   }
 
+  // A lost computer or tablet (#137): unlinked at once, the groups held there all the same (it is lost).
+  const unlinkLost = (device: DeviceInfo) =>
+    run(async () => {
+      if (!links) return;
+      const told = await links.unlink(device.id, true);
+      setLost(null);
+      unlinked(told, false);
+    });
+
   // On a phone a backup was put back on: a device of the phone it was made on, asked to link again, or let go of.
   const askAgain = (device: AgainInfo) =>
     run(async () => {
@@ -630,6 +647,56 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
       await links.moveGroups(to);
       setNote(to === null ? t('The groups come back to this phone once the device that holds them hears it.') : t('The groups go to {name} once it hears it.', { name: linkedNow.find((d) => d.id === to)?.name ?? '' }));
     });
+  // I lost a device (#137): what was lost; a computer or tablet, which, and what unlinking it does at
+  // once and what it cannot; or this phone, and what to do from another device.
+  const lostDevice = lost?.step === 'device' ? devices.find((d) => d.id === lost.id) : undefined;
+  const lostCard = lost ? (
+    <Card>
+      <Text variant="heading">{lostDevice ? t('Unlink {name}', { name: lostDevice.name }) : t('I lost a device')}</Text>
+      {lost.step === 'what' ? (
+        <>
+          <Text variant="bodyStrong">{t('What was lost?')}</Text>
+          <Pressable accessibilityRole="button" onPress={() => setLost({ step: 'which' })} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1, gap: 2 })}>
+            <Text variant="bodyStrong">{`${t('A computer or tablet')} ›`}</Text>
+            <Text variant="caption" tone="muted">
+              {t('You unlink it from here, now.')}
+            </Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={() => setLost({ step: 'phone' })} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1, gap: 2 })}>
+            <Text variant="bodyStrong">{`${t('My phone')} ›`}</Text>
+            <Text variant="caption" tone="muted">
+              {t('What happens, and what you do from another device.')}
+            </Text>
+          </Pressable>
+        </>
+      ) : lost.step === 'which' ? (
+        <>
+          <Text variant="bodyStrong">{t('Which one?')}</Text>
+          {devices.map((device) => (
+            <Button key={device.id} title={device.name} kind="secondary" disabled={busy} onPress={() => setLost({ step: 'device', id: device.id })} />
+          ))}
+        </>
+      ) : lost.step === 'phone' ? (
+        <>
+          <Text tone="muted">{t('This phone holds the account. If you lose it, open Linked devices on a linked computer and tap I lost my phone. Then:')}</Text>
+          {lostPhoneTold().steps.map((step, i) => (
+            <Text key={step}>{`${i + 1}. ${step}`}</Text>
+          ))}
+          <ToldLines bad={lostPhoneTold().no.slice(2)} />
+        </>
+      ) : lostDevice ? (
+        <>
+          <Text variant="bodyStrong">{t('Happens at once')}</Text>
+          <ToldLines good={lostDeviceTold().now} />
+          <Text variant="bodyStrong">{t('Does not happen')}</Text>
+          <ToldLines bad={lostDeviceTold().not} />
+          <Button title={t('Unlink now')} kind="danger" disabled={busy} onPress={() => void unlinkLost(lostDevice)} />
+        </>
+      ) : null}
+      <TextButton title={t('Cancel')} onPress={() => setLost(null)} />
+    </Card>
+  ) : null;
+
   const holding =
     role === 'primary' && linkedNow.length > 0 ? (
       <Card>
@@ -750,7 +817,19 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
                 )}
           </Text>
           {phone ? <Button title={t('Unlink this device')} kind="danger" disabled={busy} onPress={() => unlink(phone)} /> : null}
+          {place ? null : <TextButton title={t('I lost my phone')} onPress={() => setLostPhone(!lostPhone)} />}
         </Card>
+        {lostPhone && !place ? (
+          <Card>
+            <Text variant="heading">{t('I lost my phone')}</Text>
+            <ToldLines good={lostPhoneTold().yes} bad={lostPhoneTold().no} />
+            <Text variant="bodyStrong">{t('What you do')}</Text>
+            {lostPhoneTold().steps.map((step, i) => (
+              <Text key={step}>{`${i + 1}. ${step}`}</Text>
+            ))}
+            <TextButton title={t('Close')} onPress={() => setLostPhone(false)} />
+          </Card>
+        ) : null}
         {asking ? (
           <Card>
             <Text variant="heading">{t('{name} asks to link again', { name: asking.name })}</Text>
@@ -826,12 +905,19 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
         </Card>
       ) : null}
 
-      {devices.length > 0 ? (
+      {devices.length > 0 || gone.length > 0 ? (
         <>
           <SectionTitle title={t('Devices')} />
+          {place ? null : (
+            <Card>
+              <Text variant="heading">{t('This phone')}</Text>
+              <DeviceStatusChip status="holds" />
+            </Card>
+          )}
           {devices.map((device) => (
             <Card key={device.id}>
               <Text variant="heading">{device.name}</Text>
+              <DeviceStatusChip status={deviceStatus(device)} />
               <Text tone="muted">
                 {device.linked
                   ? device.heard
@@ -855,6 +941,19 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
               )}
             </Card>
           ))}
+          {gone.map((device) => (
+            <Card key={device.id}>
+              <Text variant="heading" tone="muted">
+                {device.name}
+              </Text>
+              <DeviceStatusChip status="unlinked" />
+              <Text variant="caption" tone="muted">
+                {t('Unlinked {when}. It gets nothing new.', { when: whenText(device.at) })}
+              </Text>
+            </Card>
+          ))}
+          {devices.length > 0 && !lost ? <Button title={t('I lost a device')} kind="secondary" disabled={busy} onPress={() => setLost({ step: 'what' })} /> : null}
+          {lostCard}
         </>
       ) : null}
 

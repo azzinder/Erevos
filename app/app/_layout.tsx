@@ -11,6 +11,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { AlertHost } from '../components/alert-host';
 import { CallHost, watchCalls } from '../components/call-host';
 import { ErevosCamera } from '../components/erevos-camera';
+import { FocusRing } from '../components/focus-ring';
 import { HiddenRingHost } from '../components/hidden-ring-screen';
 import { ScreenBackdrop, useBackdropSpec } from '../components/backdrop';
 import { KeyboardProvider } from '../components/keyboard';
@@ -767,6 +768,8 @@ export default function RootLayout() {
             <Shell lang={lang} phase={phase} error={error} lockState={lockState} onUnlock={unlocked} onRetry={retry} onMoveLater={moveLater} onSetup={(choice) => setupDone(choice).catch(fail)} />
           </View>
           {Platform.OS === 'web' ? <WebStatusStrip /> : null}
+          {/* What the keyboard is on, ringed (#138). */}
+          <FocusRing />
         </ThemeProvider>
       </KeyboardProvider>
     </WebSafeArea>

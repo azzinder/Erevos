@@ -7,6 +7,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ProtectionLabel } from '../components/protection-label';
 import { DayMark } from '../components/chat-thread-lines';
 import { KeyboardPaddedView } from '../components/keyboard';
 import { LinkedText } from '../components/linked-text';
@@ -814,6 +815,8 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
           <Text variant="caption" tone="muted">
             {jid}
           </Text>
+          {/* How it is protected, as every chat says it (#136). */}
+          <ProtectionLabel level={channel || plain ? 'server' : 'e2e'} name={name} />
           <Text variant="caption" tone="muted">
             {how}
           </Text>

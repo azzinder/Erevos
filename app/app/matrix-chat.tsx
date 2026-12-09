@@ -7,6 +7,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ProtectionLabel } from '../components/protection-label';
 import { DayMark } from '../components/chat-thread-lines';
 import { KeyboardPaddedView } from '../components/keyboard';
 import { StarredHere, useKeep } from '../components/keep-actions';
@@ -770,6 +771,12 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
           {room.topic}
         </Text>
       ) : null}
+      {/* How it is protected, as every chat says it (#136). */}
+      <ProtectionLabel
+        level={!room.encrypted ? 'server' : other ? (isVerified(state, other) ? 'verified' : 'unverified') : 'e2e'}
+        name={shownRoomName(room)}
+        onVerify={other ? () => matrixVerify(other, roomId).catch(fail) : undefined}
+      />
       <Text variant="caption" tone="muted">
         {room.encrypted ? t('Matrix · encrypted, not anonymous') : t('Not encrypted: the Matrix server can read this chat.')}
       </Text>

@@ -1033,6 +1033,16 @@ on to your linked devices. A code from a newer Erevos says so: update Erevos, th
 **Why:** the code holds only a hash of your two keys, in an order that tells the two phones apart, so a photo of your
 own screen checks nothing, and a photo of the code says nothing of who you are to someone without both keys.
 
+**The label under the name:** at the top of each chat a label says, in words and colour, how it is protected.
+**Encrypted · Verified** (green): end-to-end encrypted, and you checked in person that it is them. **Encrypted · Not
+verified** (amber): end-to-end encrypted, but the name alone proves nothing until you check. **End-to-end encrypted**
+(green): a group, or a chat on a linked device, with no check to show. {+**Only to the server** (grey): a Matrix or
+XMPP chat without end-to-end encryption, which the server can read. }{~**Not encrypted** (red): SMS, which the phone
+company can read. }Tap the label to see what is kept from whom; when it says Not verified, **Verify contact** opens the
+safety number. Hold a message down to see where it is: **Waits on this phone**, **On the server, encrypted**,
+**Reached their phone** or **Read**. A message sent by radio also says whether the radio sent it and whether it was
+heard.
+
 ### Introducing two contacts
 
 In a contact's chat details, **Introduce to a contact** lets you choose another of your contacts and **Ask both**.
@@ -4229,6 +4239,8 @@ always reads well, on glass too.
 Erevos also runs on a computer, Linux, macOS or Windows, as an app of its own. It chats through a server, end-to-end
 encrypted as on the phone, and keeps its contacts, messages and settings sealed the same way.
 
+With the keyboard, **Tab** moves from button to button and field to field, here and in the browser, and a ring in the colour of your look shows where you are; **Enter** or the space bar presses.
+
 1. Install it. On Linux: the package for Arch-based systems (\`erevos-linux-x86_64.pacman\`, with \`sudo pacman -U\`) or the
    AppImage. On a Mac: open the disk image and drag Erevos to Applications. It has no paid Apple signature, so the
    first time allow it under **System Settings → Privacy & Security → Open Anyway**. On Windows 10 or 11: run
@@ -4417,6 +4429,12 @@ The chats then come to the computer, and after them the messages chosen.
 - **Up to four** devices link to one phone. A backup does not carry the links, but after restoring one on
   another phone, that phone asks each device that is still yours to link again, with a tap on each, see
   [Backups](#backup).
+- **A word for each device:** in **Linked devices** on the phone, each device shows **Holds the account** (this phone),
+  **Trusted** (linked), **Waiting** (They match not tapped on it yet) or **Unlinked**, with the day. **I lost a device**
+  says, before you tap **Unlink now**, what happens at once and what does not: what a lost computer had stays on it,
+  behind its own PIN, until it goes online, and Erevos cannot take back keys a device already has. On a computer,
+  **I lost my phone** says what still works without the phone and what to do: put your backup on a new phone, and ask to
+  link again only the devices you have in your hands.
 
 ## On an iPhone, from the browser {#iphone}
 

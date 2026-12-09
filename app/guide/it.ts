@@ -1107,6 +1107,16 @@ Erevos più recente lo dice: aggiorna Erevos, poi rifai la foto.
 una foto del tuo schermo non verifica nulla, e una foto del codice non dice chi siete a chi non ha già entrambe le
 chiavi.
 
+**L’etichetta sotto il nome:** in alto in ogni chat un’etichetta dice, con parole e colore, come è protetta.
+**Crittografato · Verificato** (verde): crittografato end-to-end, e hai verificato di persona che è proprio lei o lui. **Crittografato ·
+Non verificato** (arancione): crittografato end-to-end, ma il nome da solo non prova nulla finché non verifichi. **Crittografato
+end-to-end** (verde): un gruppo, o una chat su un dispositivo collegato, senza verifica da mostrare. {+**Solo fino al
+server** (grigio): una chat Matrix o XMPP senza crittografia end-to-end, che il server può leggere. }{~**Non cifrato**
+(rosso): gli SMS, che l’operatore telefonico può leggere. }Tocca l’etichetta per vedere cosa è nascosto a chi; quando
+dice Non verificato, **Verifica contatto** apre il codice di sicurezza. Tieni premuto un messaggio per vedere dov’è:
+**Aspetta su questo telefono**, **Sul server, cifrato**, **Arrivato sul suo telefono** o **Letto**. Un messaggio via
+radio dice anche se la radio lo ha inviato e se è stato sentito.
+
 ### Presentare due contatti
 
 Nei dettagli della chat di un contatto, **Presenta a un contatto** ti fa scegliere un altro dei tuoi contatti e
@@ -4594,6 +4604,8 @@ perché il testo si legga sempre bene, anche sul vetro.
 Erevos funziona anche su un computer, Linux, macOS o Windows, come app a sé. Chatta tramite un server, crittografato
 end-to-end come sul telefono, e conserva i suoi contatti, messaggi e impostazioni sigillati allo stesso modo.
 
+Con la tastiera, **Tab** passa da pulsante a pulsante e da campo a campo, qui e nel browser, e un bordo nel colore del tuo aspetto mostra dove sei; **Invio** o la barra spaziatrice preme.
+
 1. Installalo. Su Linux: il pacchetto per i sistemi basati su Arch (\`erevos-linux-x86_64.pacman\`, con
    \`sudo pacman -U\`) o l’AppImage. Su un Mac: apri l’immagine disco e trascina Erevos in Applicazioni. Non ha una
    firma Apple a pagamento, quindi la prima volta consentilo in
@@ -4808,6 +4820,13 @@ Le chat arrivano allora sul computer, e dopo di esse i messaggi scelti.
 - **Fino a quattro** dispositivi si collegano a un telefono. Un backup non porta i collegamenti, ma dopo averne
   ripristinato uno su un altro telefono, quel telefono chiede a ogni dispositivo che è ancora tuo di collegarsi di
   nuovo, con un tocco su ognuno, vedi [Backup](#backup).
+- **Una parola per ogni dispositivo:** in **Dispositivi collegati** sul telefono, ogni dispositivo mostra **Tiene
+  l’account** (questo telefono), **Fidato** (collegato), **In attesa** (Coincidono non ancora toccato lì) o
+  **Scollegato**, con il giorno. **Ho perso un dispositivo** dice, prima che tocchi **Scollega ora**, cosa succede subito
+  e cosa no: ciò che aveva un computer perso resta lì, dietro il suo PIN, finché non va online, ed Erevos non può
+  riprendersi chiavi che un dispositivo ha già. Su un computer, **Ho perso il mio telefono** dice cosa funziona ancora
+  senza il telefono e cosa fare: ripristina il backup su un nuovo telefono, e chiedi di ricollegare solo i dispositivi
+  che hai in mano.
 
 ## Su iPhone, dal browser {#iphone}
 

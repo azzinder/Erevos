@@ -1,0 +1,59 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// One protection label in every chat's header, in words and colour (#136), and one set of words for
+// where a message of ours is now.
+// Run with: npm run check
+/// <reference types="node" />
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+import { PROTECTION_TONE, protectionLabel, protectionTold, whereNow, whereSaysWay, type Protection } from '../lib/protection';
+
+const LEVELS: Protection[] = ['verified', 'unverified', 'e2e', 'server', 'none'];
+
+test('each level has words, short and shorter, and a colour that never flatters it', () => {
+  for (const l of LEVELS) {
+    assert.ok(protectionLabel(l).length > 0);
+    assert.ok(protectionLabel(l, true).length > 0);
+  }
+  assert.equal(protectionLabel('verified'), 'Encrypted · Verified');
+  assert.equal(protectionLabel('unverified'), 'Encrypted · Not verified');
+  assert.equal(PROTECTION_TONE.unverified, 'warning');
+  assert.equal(PROTECTION_TONE.server, 'muted');
+  assert.equal(PROTECTION_TONE.none, 'danger');
+});
+
+test('what a tap says: the server and SMS say who can read, unverified says how to check', () => {
+  assert.deepEqual(protectionTold('verified', 'Maria').bad, []);
+  assert.match(protectionTold('unverified', 'Maria').bad[0], /Maria.*code.*safety number/s);
+  assert.match(protectionTold('server', 'X').bad[0], /server.*can read/);
+  assert.equal(protectionTold('none', 'X').good.length, 0);
+  assert.match(protectionTold('none', 'X').bad[0], /phone company/);
+});
+
+test('where a message is, by its mark, said once', () => {
+  assert.match(whereNow({ mark: -1, route: 'relay' }), /^Waits on this phone/);
+  assert.equal(whereNow({ mark: 0, route: 'relay' }), 'On the server, encrypted.');
+  assert.equal(whereNow({ mark: 0, nostr: true }), 'On the Nostr relays, encrypted.');
+  assert.equal(whereNow({ mark: 0, route: 'nearby' }), 'Sent from this phone.');
+  assert.equal(whereNow({ mark: 1, route: 'relay' }), 'Reached their phone.');
+  assert.equal(whereNow({ mark: 2, nostr: true }), 'Read.');
+  // The server and Nostr are not said twice; LoRa still is.
+  assert.equal(whereSaysWay({ mark: 0, route: 'relay' }), true);
+  assert.equal(whereSaysWay({ mark: 0, nostr: true }), true);
+  assert.equal(whereSaysWay({ mark: 0, route: 'relay-lora' }), false);
+  assert.equal(whereSaysWay({ mark: 1, route: 'relay' }), false);
+});
+
+test('every chat screen shows the label in its header', () => {
+  const read = (f: string) => readFileSync(new URL(`../app/${f}`, import.meta.url), 'utf8');
+  assert.match(read('chat.tsx'), /<ProtectionLabel level=\{selectedProtection\}/);
+  assert.match(read('chat.tsx'), /onLinkedDevice\(\)\s*\?\s*'e2e'/);
+  assert.match(read('matrix-chat.tsx'), /<ProtectionLabel/);
+  assert.match(read('xmpp-chat.tsx'), /<ProtectionLabel level=\{channel \|\| plain \? 'server' : 'e2e'\}/);
+  assert.match(read('nostr-chat.tsx'), /<ProtectionLabel level="e2e"/);
+  assert.match(read('sms.tsx'), /<ProtectionLabel level="none"/);
+});

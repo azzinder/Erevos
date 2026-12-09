@@ -185,6 +185,9 @@ export type DevicesData = {
   /** On a linked device (#135): the messages of the history taken in so far (`n`), and whether the
    *  phone said its last pack (`last`), for the screen that shows them coming. Missing before any. */
   came?: { n: number; last: boolean };
+  /** On the primary (#137): the devices unlinked lately, by id, name and when, newest last, only to
+   *  show in Linked devices that they were (lib/lost-device.ts, MAX_GONE). Missing before any. */
+  gone?: { id: string; name: string; at: number }[];
   /** On the primary: the linked device the groups are held on (docs/sync.md, S6), by its id; none
    *  while they are on this phone. And where they are to go next once that device gave them back
    *  (`moveTo`: a device's id, '' for this phone). */
@@ -434,6 +437,7 @@ function checked(value: unknown): DevicesData {
     ...(v.came && typeof v.came === 'object' && Number.isSafeInteger((v.came as { n?: unknown }).n) && ((v.came as { n: number }).n >= 0)
       ? { came: { n: (v.came as { n: number }).n, last: (v.came as { last?: unknown }).last === true } }
       : {}),
+    ...(checkedGone(v.gone).length > 0 ? { gone: checkedGone(v.gone) } : {}),
     ...(isText(v.holder) && /^[0-9a-f]{1,64}$/.test(v.holder) ? { holder: v.holder } : {}),
     ...(isText(v.moveTo) && /^[0-9a-f]{0,64}$/.test(v.moveTo) ? { moveTo: v.moveTo } : {}),
     ...(v.holds === true ? { holds: true as const } : {}),
@@ -457,4 +461,13 @@ export const saveDevicesData = (space: number, key: Uint8Array, data: DevicesDat
 /** Writes a space's links again, as `data` has them as it opens, so FILE is there and its time says only that a space was open. */
 export async function keepDevicesFile(space: number, key: Uint8Array, data: DevicesData): Promise<void> {
   await store.save('space', space, key, data);
+}
+
+// The devices unlinked lately, as kept (`gone`): each with an id, a name and a time, five at most.
+export function checkedGone(value: unknown): { id: string; name: string; at: number }[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((d): d is { id: string; name: string; at: number } => !!d && typeof d === 'object' && isText(d.id) && /^[0-9a-f]{1,64}$/.test(d.id) && isText(d.name) && d.name.length <= 200 && isTime(d.at) && d.at > 0)
+    .slice(-5)
+    .map((d) => ({ id: d.id, name: d.name, at: d.at }));
 }
