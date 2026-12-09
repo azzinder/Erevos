@@ -156,6 +156,19 @@ export async function linkedContact(place: Place, identity: string): Promise<{ p
   return { phones: [], lookup: data.links.find((l) => l.identity === identity)?.lookup ?? '' };
 }
 
+/** Joins, by hand, the chat `row` on another network to the card `owner` (#141); `on` false parts them. One chat belongs to one card at most. */
+export async function linkOther(place: Place, owner: string, row: string, on: boolean): Promise<void> {
+  await changePlace(place, (data) => ({
+    ...data,
+    others: [...data.others.filter((o) => o.row !== row), ...(on ? [{ owner, row }] : [])].slice(-MAX_LINKS),
+  }));
+}
+
+/** The chats on other networks joined to the card `owner`. */
+export async function othersOf(place: Place, owner: string): Promise<string[]> {
+  return (await loadPlace(place)).others.filter((o) => o.owner === owner).map((o) => o.row);
+}
+
 /** Makes a sealed contact the Erevos contact `identity`, or no Erevos contact with ''. */
 export async function linkSealed(place: Place, id: string, identity: string): Promise<void> {
   await changePlace(place, (data) => ({ ...data, contacts: data.contacts.map((c) => (c.id === id ? { ...c, erevos: identity } : c)) }));

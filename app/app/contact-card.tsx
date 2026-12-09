@@ -55,6 +55,8 @@ import { callHistory, phoneReady } from '../modules/erevos-phone';
 import { smsMessages, smsReady, smsStatus, smsThreads } from '../modules/erevos-sms';
 import { radius, space, type Colors } from '../theme/colors';
 import { useStyles, useTheme } from '../theme/context';
+import { OtherNetworksCard } from '../components/other-networks';
+import { cardOwner } from '../lib/person-links';
 
 // One contact, whole: its photo and name, then every number, email and address, its birthday and
 // note, and its groups. A number calls (Linking's tel: goes to the phone app) or writes an SMS in
@@ -571,6 +573,9 @@ export default function ContactCardScreen() {
           <Button title="SMS" kind="secondary" compact onPress={() => sms(first)} />
         </Row>
       ) : null}
+
+      {/* The same person on other networks, joined by hand only (#141); the space's own. */}
+      {!hidden && !contactsOnly && cardOwner(card) ? <OtherNetworksCard owner={cardOwner(card)} /> : null}
 
       {card.phones.length > 0 ? (
         <Card>

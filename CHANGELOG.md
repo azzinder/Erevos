@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **One card for a person** (#141, Erevos+): on a contact, **Join a chat of theirs** joins their XMPP, Nostr or Matrix chat to
+  the card, by hand only, never by a name, photo or number that looks the same; the card lists them under **On other
+  networks** with **Message**, each on its own network with its own keys.
 - **Ready to go?** (#142): an outing shows one list on each phone, the maps, where you are, the radio, who is in, the
   last heard, I'm fine on a timer and the batteries, under **Ready to go** or **Not ready yet**; never ready with a map
   missing.

@@ -3570,6 +3570,10 @@ los abre tras el bloqueo de Erevos: con contraseña, en cuanto la escribes.
 - **Un contacto:** toca uno para verlo entero. Toca un número para llamarlo{~, o **SMS** a su lado para escribirle en
   Erevos}; toca un email o una dirección para abrirlo. **Añadir a favoritos** arriba le da una estrella, en los contactos
   de Android, para que la app de teléfono también lo liste entre los favoritos.
+- [+] **En otras redes:** en un contacto, **Unir un chat suyo** muestra tus chats de XMPP, Nostr y Matrix; toca
+  **Es esta persona** en el suyo, y la ficha lo muestra en **En otras redes**, con **Mensaje** para escribir allí.
+  Solo tú los unes: Erevos nunca lo hace porque un nombre, una foto o un número parezcan iguales. Cada chat conserva
+  su red y sus claves, así que compruébalas en ese chat; nada se envía por una red para otra. **No es** lo deshace.
 - **Contacto nuevo** y **Editar:** nombre y apellidos, empresa y cargo, tantos números, emails y direcciones como
   necesites, cada uno con su tipo (**Móvil**, **Casa**, **Trabajo**, **Otro**), un cumpleaños (día/mes/año, o
   día/mes) y una nota. Un contacto nuevo se guarda **Solo en este teléfono**, o en una cuenta con la que el teléfono

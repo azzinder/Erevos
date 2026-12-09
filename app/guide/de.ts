@@ -3773,6 +3773,11 @@ Sperre von Erevos öffnet: mit Passwort, sobald du es eingibst.
   **SMS** daneben, um ihr in Erevos zu schreiben}; tippe auf eine E-Mail-Adresse oder eine Adresse, um sie zu öffnen.
   **Zu Favoriten hinzufügen** oben gibt ihm einen Stern, in den Kontakten von Android, sodass auch die Telefon-App ihn
   unter den Favoriten aufführt.
+- [+] **In anderen Netzen:** bei einem Kontakt zeigt **Einen Chat von ihnen verbinden** deine XMPP-, Nostr- und
+  Matrix-Chats; tippe bei ihrem auf **Das sind sie**, und die Karte zeigt ihn unter **In anderen Netzen**, mit
+  **Nachricht**, um dort zu schreiben. Nur du verbindest sie: Erevos tut es nie, weil ein Name, ein Foto oder eine
+  Nummer gleich aussieht. Jeder Chat behält sein Netz und seine Schlüssel, prüfe sie also in diesem Chat; nichts geht
+  über ein Netz für ein anderes. **Nicht sie** hebt es auf.
 - **Neuer Kontakt** und **Bearbeiten:** Vor- und Nachname, Firma und Position, so viele Nummern, E-Mail-Adressen und
   Adressen, wie du brauchst, jede mit ihrer Art (**Mobil**, **Privat**, **Geschäftlich**, **Andere**), ein Geburtstag
   (Tag/Monat/Jahr oder Tag/Monat) und eine Notiz. Ein neuer Kontakt wird **Nur auf diesem Telefon** gespeichert oder in

@@ -3579,6 +3579,11 @@ blocco di Erevos: con una password, appena l’hai inserita.
 - **Un contatto:** toccane uno per vederlo tutto. Tocca un numero per chiamarlo{~, o **SMS** accanto per scrivergli in
   Erevos}; tocca un’email o un indirizzo per aprirlo. **Aggiungi ai preferiti** in alto gli dà una stella, nei contatti
   di Android, così anche l’app Telefono lo elenca tra i preferiti.
+- [+] **Su altre reti:** su un contatto, **Unisci una sua chat** mostra le tue chat XMPP, Nostr e Matrix; tocca
+  **È questa persona** sulla sua, e la scheda la mostra in **Su altre reti**, con **Messaggio** per scrivere lì.
+  Solo tu le unisci: Erevos non lo fa mai perché un nome, una foto o un numero sembrano uguali. Ogni chat tiene la
+  sua rete e le sue chiavi, quindi controllale in quella chat; nulla è inviato su una rete per un’altra. **Non è**
+  lo annulla.
 - **Nuovo contatto** e **Modifica:** nome e cognome, azienda e qualifica, tutti i numeri, le email e gli indirizzi che
   ti servono, ognuno con il suo tipo (**Cellulare**, **Casa**, **Lavoro**, **Altro**), un compleanno (giorno/mese/anno,
   o giorno/mese) e una nota. Un nuovo contatto viene salvato **Solo su questo telefono**, o in un account con cui il

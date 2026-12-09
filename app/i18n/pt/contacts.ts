@@ -292,4 +292,12 @@ export const contacts: Record<string, string> = {
   'Take a photo of the QR code': 'Tirar foto do código QR',
   'Choose a photo of the QR code': 'Escolher foto do código QR',
   'The photo could not be read. Choose another one, or take it again.': 'Não foi possível ler a foto. Escolha outra ou tire-a de novo.',
+  // The same person on other networks (#141, components/other-networks.tsx).
+  "On other networks": "Em outras redes",
+  "Each writes on its own network, with its own keys: check them in each chat. Nothing goes on one network for another.": "Cada uma escreve na própria rede, com as próprias chaves: confira-as em cada conversa. Nada vai por uma rede no lugar de outra.",
+  "No other chat to join: each is joined to a card already.": "Nenhuma outra conversa para juntar: cada uma já está ligada a um cartão.",
+  "This is them": "É essa pessoa",
+  "Join a chat of theirs": "Juntar uma conversa dela",
+  "Not them: {name}": "Não é: {name}",
+  "Only you join chats here. Erevos never joins them by a name, a photo or a number that looks the same.": "Só você junta conversas aqui. O Erevos nunca as junta por um nome, uma foto ou um número parecidos.",
 };

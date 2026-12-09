@@ -3740,6 +3740,11 @@ derrière le verrou d’Erevos : avec un mot de passe, une fois que tu l’as ta
 - **Un contact :** appuie sur l’un pour tout voir. Appuie sur un numéro pour l’appeler{~, ou sur **SMS** à côté pour lui
   écrire dans Erevos} ; appuie sur un e-mail ou une adresse pour l’ouvrir. **Ajouter aux favoris** en haut lui donne une
   étoile, dans les contacts d’Android, si bien que l’app de téléphone le liste aussi parmi les favoris.
+- [+] **Sur d’autres réseaux :** sur un contact, **Joindre une de ses discussions** montre vos discussions XMPP, Nostr
+  et Matrix ; touchez **C’est bien elle** sur la sienne, et la fiche la montre sous **Sur d’autres réseaux**, avec
+  **Message** pour y écrire. Vous seul les joignez : Erevos ne le fait jamais parce qu’un nom, une photo ou un numéro
+  se ressemblent. Chaque discussion garde son réseau et ses clés, vérifiez-les donc dans cette discussion ; rien
+  n’est envoyé sur un réseau pour un autre. **Pas elle** l’annule.
 - **Nouveau contact** et **Modifier** : prénom et nom, entreprise et poste, autant de numéros, d’e-mails et d’adresses
   qu’il te faut, chacun avec son type (**Mobile**, **Domicile**, **Travail**, **Autre**), un anniversaire
   (jour/mois/année, ou jour/mois) et une note. Un nouveau contact est gardé **Seulement sur ce téléphone**, ou dans un

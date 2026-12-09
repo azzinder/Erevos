@@ -3307,6 +3307,11 @@ password, once you type it.
 - **A contact:** tap one to see all of it. Tap a number to call it{~, or **SMS** beside it to write to it in Erevos};
   tap an email or an address to open it. **Add to favourites** at the top gives it a star, in Android's contacts,
   so the phone app lists it among the favourites too.
+- [+] **On other networks:** on a contact, **Join a chat of theirs** lists your XMPP, Nostr and Matrix chats; tap
+  **This is them** on theirs, and the card shows it under **On other networks**, with **Message** to write there.
+  Only you join them: Erevos never does it because a name, a photo or a number looks the same. Each chat keeps its
+  own network and its own keys, so check them in that chat; nothing is sent on one network for another. **Not them**
+  undoes it.
 - **New contact** and **Edit:** first and last name, company and job title, as many numbers, emails and addresses
   as you need, each with its kind (**Mobile**, **Home**, **Work**, **Other**), a birthday (day/month/year, or
   day/month) and a note. A new contact is kept **On this phone only**, or in an account the phone syncs contacts

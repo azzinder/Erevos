@@ -28,9 +28,17 @@ export type SealedContact = Fields & {
 /** A phone contact (Android's lookup key, which stays the same as the phone syncs it) that is an Erevos contact. */
 export type ContactLink = { lookup: string; identity: string };
 
-export type ContactsData = { contacts: SealedContact[]; links: ContactLink[] };
+/**
+ * A chat on another network that is the same person as a card (#141, lib/person-links.ts), joined
+ * by hand only, never by a name, a photo or a number: `owner` is the card (`erevos:` and the Erevos
+ * contact's key, `sealed:` and a contact kept in Erevos, `phone:` and Android's lookup key), `row`
+ * the chat as the home list names it (`xmpp:`, `nostr:` or `matrix:` and who).
+ */
+export type OtherLink = { owner: string; row: string };
 
-export const EMPTY_CONTACTS: ContactsData = { contacts: [], links: [] };
+export type ContactsData = { contacts: SealedContact[]; links: ContactLink[]; others: OtherLink[] };
+
+export const EMPTY_CONTACTS: ContactsData = { contacts: [], links: [], others: [] };
 
 export const FILE = 'erevos-contacts';
 const BLOCK = 16 * 1024;
@@ -41,6 +49,12 @@ export const MAX_LINKS = 2000;
 const isText = (v: unknown): v is string => typeof v === 'string';
 const isIdentity = (v: unknown): v is string => isText(v) && /^[0-9a-f]{64}$/.test(v);
 const isId = (v: unknown): v is string => isText(v) && /^[A-Za-z0-9_-]{8,32}$/.test(v);
+
+/** A card's name for OtherLink.owner. */
+export const isOwner = (v: unknown): v is string =>
+  isText(v) && v.length <= 1000 && (/^erevos:[0-9a-f]{64}$/.test(v) || /^sealed:[A-Za-z0-9_-]{8,32}$/.test(v) || /^phone:.{1,990}$/s.test(v));
+/** A chat on another network as the home list names it. */
+export const isOtherRow = (v: unknown): v is string => isText(v) && v.length <= 600 && /^(xmpp|nostr|matrix):\S{1,590}$/.test(v);
 
 function checkedEntries(v: unknown): Entry[] {
   return (Array.isArray(v) ? v : []).slice(0, MAX_ENTRIES).flatMap((item) => {
@@ -83,7 +97,11 @@ function checked(value: unknown): ContactsData {
     const l = (item ?? {}) as Partial<Record<keyof ContactLink, unknown>>;
     return isText(l.lookup) && l.lookup.length > 0 && l.lookup.length <= 1000 && isIdentity(l.identity) ? [{ lookup: l.lookup, identity: l.identity }] : [];
   });
-  return { contacts: contacts.slice(0, MAX_SEALED), links: links.slice(-MAX_LINKS) };
+  const others = (Array.isArray(v.others) ? v.others : []).flatMap((item) => {
+    const o = (item ?? {}) as Partial<Record<keyof OtherLink, unknown>>;
+    return isOwner(o.owner) && isOtherRow(o.row) ? [{ owner: o.owner, row: o.row }] : [];
+  });
+  return { contacts: contacts.slice(0, MAX_SEALED), links: links.slice(-MAX_LINKS), others: others.slice(-MAX_LINKS) };
 }
 
 const store = sealedFile({ name: FILE, empty: EMPTY_CONTACTS, checked, block: BLOCK });

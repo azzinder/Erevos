@@ -282,4 +282,12 @@ export const contacts: Record<string, string> = {
   'Take a photo of the QR code': 'Λήψη φωτογραφίας του κωδικού QR',
   'Choose a photo of the QR code': 'Επιλογή φωτογραφίας του κωδικού QR',
   'The photo could not be read. Choose another one, or take it again.': 'Η φωτογραφία δεν διαβάστηκε. Διάλεξε άλλη ή τράβηξέ τη ξανά.',
+  // The same person on other networks (#141, components/other-networks.tsx).
+  "On other networks": "Σε άλλα δίκτυα",
+  "Each writes on its own network, with its own keys: check them in each chat. Nothing goes on one network for another.": "Το καθένα γράφει στο δικό του δίκτυο, με τα δικά του κλειδιά: έλεγξέ τα σε κάθε συνομιλία. Τίποτα δεν πάει από ένα δίκτυο για άλλο.",
+  "No other chat to join: each is joined to a card already.": "Καμία άλλη συνομιλία για ένωση: η καθεμία ανήκει ήδη σε μια κάρτα.",
+  "This is them": "Αυτός είναι",
+  "Join a chat of theirs": "Ένωσε μια συνομιλία του",
+  "Not them: {name}": "Δεν είναι αυτός: {name}",
+  "Only you join chats here. Erevos never joins them by a name, a photo or a number that looks the same.": "Μόνο εσύ ενώνεις συνομιλίες εδώ. Το Erevos δεν τις ενώνει ποτέ επειδή ένα όνομα, μια φωτογραφία ή ένας αριθμός μοιάζουν ίδια.",
 };
