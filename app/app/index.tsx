@@ -1004,7 +1004,7 @@ function Home() {
       {receivesAway && listed.length > 0 && !query.trim() && !archiveOn && (show === 'all' || show === 'erevos') ? <ReceiveReadyLine served={!erevosOn || relay === 'ready'} /> : null}
       {/* A new Erevos, then Chat with myself, stay first, whatever comes in, but for one network alone and a search. */}
       {release && !query.trim() && !archiveOn && (show === 'all' || show === 'erevos') ? <ReleaseRow release={release} /> : null}
-      {erevosOn && notes !== null && !query.trim() && !archiveOn && show === 'erevos' ? <MyselfRow notes={notes} /> : null}
+      {erevosOn && notes !== null && !query.trim() && !archiveOn && (show === 'erevos' || (show === 'all' && (everyRow?.length ?? 0) === 0)) ? <MyselfRow notes={notes} /> : null}
     </View>
   );
 
@@ -1040,7 +1040,7 @@ function Home() {
           renderItem={({ item, index }) =>
             isSection(item) ? (
               item.section === 'unread' ? (
-                <ListSection title={t('Unread · {n}', { n: tabUnread(shown, 'all') })} action={readAll ? t('Mark all as read') : undefined} onAction={readAll} />
+                <ListSection title={t('Unread · {n}', { n: tabUnread(unpinned, 'all') })} action={readAll ? t('Mark all as read') : undefined} onAction={readAll} />
               ) : (
                 <ListSection title={t('Recent')} />
               )
@@ -1077,6 +1077,11 @@ function Home() {
             ) : query ? (
               <Text tone="muted" style={styles.emptyText}>
                 {t('No chat has “{query}” in it.', { query: query.trim() })}
+              </Text>
+            ) : shown.length > 0 ? (
+              // Chats there are, but none in the list: all read while Unread is on, or all pinned above (#139).
+              <Text tone="muted" style={styles.emptyText}>
+                {unreadOnly ? t('All read. Tap Unread again to see every chat.') : t('All your chats are pinned, above.')}
               </Text>
             ) : show === 'matrix' ? (
               <Text tone="muted" style={styles.emptyText}>

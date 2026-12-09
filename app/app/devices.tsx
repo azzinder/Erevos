@@ -982,12 +982,8 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
           {!place && anyLinked ? (
             <Card>
               <Text variant="heading">{t('What goes to them')}</Text>
+              <Text tone="muted">{t('Always: chats, groups, contacts, files and read marks.')}</Text>
               <Row wrap>
-                <Chip label={t('Chats')} selected />
-                <Chip label={t('Groups')} selected />
-                <Chip label={t('Contacts')} selected />
-                <Chip label={t('Files')} selected />
-                <Chip label={t('Read marks')} selected />
                 {modules.has('collection') ? <Chip label={t('Collection')} selected={alsoCollection} onPress={() => void goesToo('collection', !alsoCollection)} /> : null}
                 {modules.has('sms') ? <Chip label={t('SMS')} selected={alsoSms} onPress={() => void goesToo('sms', !alsoSms)} /> : null}
               </Row>

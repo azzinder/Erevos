@@ -380,4 +380,6 @@ export const screens: Record<string, string> = {
   "in {n} chats": "σε {n} συνομιλίες",
   "Good afternoon": "Καλησπέρα",
   "Choose a chat to read it here.": "Διάλεξε μια συνομιλία για να τη διαβάσεις εδώ.",
+  "All read. Tap Unread again to see every chat.": "Όλα διαβασμένα. Πάτα ξανά τα Αδιάβαστα για να δεις όλες τις συνομιλίες.",
+  "All your chats are pinned, above.": "Όλες οι συνομιλίες σου είναι καρφιτσωμένες, πιο πάνω.",
 };

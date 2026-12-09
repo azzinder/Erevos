@@ -70,5 +70,5 @@ test('with «Where the message is, live» on, a message of ours says where it is
   assert.equal(whereWord({ mark: 0, route: 'nearby' }), 'sent');
   assert.equal(whereWord({ mark: 1 }), 'reached their device');
   assert.equal(whereWord({ mark: 2 }), 'was read');
-  assert.deepEqual([0, 1, 2].map(groupWord), ['reached the server', 'reached all their devices', 'read by all']);
+  assert.deepEqual([0, 1, 2].map(groupWord), ['sent', 'reached all their devices', 'read by all']);
 });

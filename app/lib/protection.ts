@@ -95,9 +95,12 @@ export function whereWord(m: { mark?: number; nostr?: boolean; route?: string })
   return t('sent');
 }
 
-/** The same for a group message of ours: on the server, at every member's device, read by them all. */
+/**
+ * The same for a group message of ours: sent, at every member's device, read by them all. A group
+ * message keeps no way it went (the server, nearby, the radio), so before it arrives it says only sent.
+ */
 export function groupWord(mark: number): string {
   if (mark >= 2) return t('read by all');
   if (mark === 1) return t('reached all their devices');
-  return t('reached the server');
+  return t('sent');
 }

@@ -282,7 +282,7 @@ export const devices: Record<string, string> = {
   "What you do": "Ce que tu fais",
   "This phone holds the account. If you lose it, open Linked devices on a linked computer and tap I lost my phone. Then:": "Ce téléphone détient le compte. Si tu le perds, ouvre Appareils liés sur un ordinateur lié et touche J’ai perdu mon téléphone. Puis :",
   "What goes to them": "Ce qui leur parvient",
-  "Read marks": "Marques de lecture",
   "Tap the Collection or SMS to send it to them too, or to stop.": "Touche Collection ou SMS pour les envoyer aussi, ou pour arrêter.",
   "Hidden chats link on their own, from inside them, with their own PIN: they do not show here. The PIN, fingerprint, permissions and LoRa stay on each device.": "Les discussions cachées se lient à part, de l’intérieur, avec leur propre PIN : elles n’apparaissent pas ici. Le PIN, l’empreinte, les autorisations et LoRa restent sur chaque appareil.",
+  "Always: chats, groups, contacts, files and read marks.": "Toujours : discussions, groupes, contacts, fichiers et marques de lecture.",
 };
