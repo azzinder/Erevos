@@ -4792,6 +4792,9 @@ Então as conversas chegam ao computador, e depois delas as mensagens escolhidas
   Erevos não pode tomar de volta chaves que um dispositivo já tem. Num computador, **Perdi meu celular** diz o que ainda
   funciona sem o celular e o que fazer: restaure o backup num celular novo, e peça para vincular de novo só os
   dispositivos que estão nas suas mãos.
+- **O que vai para eles:** abaixo dos aparelhos, o celular mostra o que os vinculados recebem: conversas, grupos,
+  contatos, arquivos e marcas de leitura{~, e a **Coleção** e os **SMS** quando você toca neles}. As conversas ocultas se
+  vinculam à parte, e o PIN, a digital, as permissões e o LoRa ficam em cada aparelho.
 
 ## Num iPhone, pelo navegador {#iphone}
 

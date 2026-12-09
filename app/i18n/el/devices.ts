@@ -279,4 +279,8 @@ export const devices: Record<string, string> = {
   "I lost my phone": "Έχασα το κινητό μου",
   "What you do": "Τι κάνεις",
   "This phone holds the account. If you lose it, open Linked devices on a linked computer and tap I lost my phone. Then:": "Αυτό το κινητό κρατά τον λογαριασμό. Αν το χάσεις, άνοιξε τις Συνδεδεμένες συσκευές σε έναν συνδεδεμένο υπολογιστή και πάτησε «Έχασα το κινητό μου». Μετά:",
+  "What goes to them": "Τι πηγαίνει σε αυτές",
+  "Read marks": "Σημάδια ανάγνωσης",
+  "Tap the Collection or SMS to send it to them too, or to stop.": "Πάτα τη Συλλογή ή τα SMS για να πηγαίνουν κι αυτά, ή για να σταματήσουν.",
+  "Hidden chats link on their own, from inside them, with their own PIN: they do not show here. The PIN, fingerprint, permissions and LoRa stay on each device.": "Οι κρυφές συνομιλίες συνδέονται χωριστά, από μέσα τους, με τον δικό τους PIN: δεν φαίνονται εδώ. Ο PIN, το δακτυλικό αποτύπωμα, οι άδειες και το LoRa μένουν σε κάθε συσκευή.",
 };

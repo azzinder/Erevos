@@ -4608,6 +4608,9 @@ Razgovori tada stižu na računar, a nakon njih i izabrane poruke.
   računar imao ostaje na njemu, iza njegovog PIN-a, dok ne izađe na internet, i Erevos ne može vratiti ključeve koje
   uređaj već ima. Na računaru, **Izgubio sam telefon** kaže šta i dalje radi bez telefona i šta da radiš: vrati
   rezervnu kopiju na novi telefon, i traži ponovno povezivanje samo od uređaja koje imaš u rukama.
+- **Šta ide na njih:** ispod uređaja, telefon pokazuje šta povezani uređaji dobijaju: razgovore, grupe, kontakte,
+  datoteke i oznake čitanja{~, i **Zbirku** i **SMS** kada ih dodirnete}. Skriveni razgovori se povezuju zasebno, a
+  PIN, otisak prsta, dozvole i LoRa ostaju na svakom uređaju.
 
 ## Na iPhoneu, iz preglednika {#iphone}
 

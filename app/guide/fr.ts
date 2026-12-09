@@ -5090,6 +5090,9 @@ Les discussions arrivent alors sur l’ordinateur, et après elles les messages 
   jusqu’à ce qu’il se connecte, et Erevos ne peut pas reprendre des clés qu’un appareil a déjà. Sur un ordinateur,
   **J’ai perdu mon téléphone** dit ce qui marche encore sans le téléphone et quoi faire : restaure ta sauvegarde sur un
   nouveau téléphone, et demande de relier seulement les appareils que tu as en main.
+- **Ce qui leur parvient :** sous les appareils, le téléphone montre ce que reçoivent les appareils liés : discussions,
+  groupes, contacts, fichiers et marques de lecture{~, et la **Collection** et les **SMS** quand tu les touches}. Les
+  discussions cachées se lient à part, et le PIN, l’empreinte, les autorisations et LoRa restent sur chaque appareil.
 
 ## Sur un iPhone, depuis le navigateur {#iphone}
 

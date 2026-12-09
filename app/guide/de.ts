@@ -5109,6 +5109,9 @@ Die Chats kommen dann auf den Computer, und nach ihnen die gewählten Nachrichte
   kann Schlüssel, die ein Gerät schon hat, nicht zurücknehmen. Auf einem Computer sagt **Ich habe mein Telefon
   verloren**, was ohne das Telefon noch geht und was zu tun ist: Spiele deine Sicherung auf ein neues Telefon zurück
   und bitte nur die Geräte um erneutes Verknüpfen, die du in der Hand hast.
+- **Was zu ihnen geht:** unter den Geräten zeigt das Telefon, was die verknüpften Geräte bekommen: Chats, Gruppen,
+  Kontakte, Dateien und Lesemarken{~, und die **Sammlung** und **SMS**, wenn du sie antippst}. Versteckte Chats werden
+  einzeln verknüpft, und PIN, Fingerabdruck, Berechtigungen und LoRa bleiben auf jedem Gerät.
 
 ## Auf einem iPhone, im Browser {#iphone}
 

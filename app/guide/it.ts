@@ -4846,6 +4846,9 @@ Le chat arrivano allora sul computer, e dopo di esse i messaggi scelti.
   riprendersi chiavi che un dispositivo ha già. Su un computer, **Ho perso il mio telefono** dice cosa funziona ancora
   senza il telefono e cosa fare: ripristina il backup su un nuovo telefono, e chiedi di ricollegare solo i dispositivi
   che hai in mano.
+- **Cosa arriva a loro:** sotto i dispositivi, il telefono mostra cosa ricevono quelli collegati: chat, gruppi,
+  contatti, file e segni di lettura{~, e la **Raccolta** e gli **SMS** quando li tocchi}. Le chat nascoste si
+  collegano a parte, e il PIN, l’impronta, i permessi e LoRa restano su ogni dispositivo.
 
 ## Su iPhone, dal browser {#iphone}
 

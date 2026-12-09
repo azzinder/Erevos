@@ -368,6 +368,24 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
 
   // With a device linked already, the chips start as the space has it now; else both on.
   const anyLinked = devices.some((d) => d.linked);
+
+  /** The Collection or SMS sent to the linked devices too, or no longer (#139 Δ8), as the setting for all of them. */
+  async function goesToo(what: 'collection' | 'sms', on: boolean) {
+    const { space: at, key } = currentSpace();
+    try {
+      if (what === 'collection') {
+        await setCollectionOption({ holder: 'space', space: at, key }, 'devices', on);
+        setAlsoCollection(on);
+      } else {
+        const sms = await SmsLink.open(at, key);
+        await sms.setDevices(on);
+        smsDevicesChanged();
+        setAlsoSms(on);
+      }
+    } catch (error) {
+      setNote(errorText(error));
+    }
+  }
   useEffect(() => {
     if (place || !anyLinked) return;
     let active = true;
@@ -960,6 +978,25 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
               </Text>
             </Card>
           ))}
+          {/* What goes to them and what stays on each (#139 Δ8): the Collection and SMS turn on and off here. */}
+          {!place && anyLinked ? (
+            <Card>
+              <Text variant="heading">{t('What goes to them')}</Text>
+              <Row wrap>
+                <Chip label={t('Chats')} selected />
+                <Chip label={t('Groups')} selected />
+                <Chip label={t('Contacts')} selected />
+                <Chip label={t('Files')} selected />
+                <Chip label={t('Read marks')} selected />
+                {modules.has('collection') ? <Chip label={t('Collection')} selected={alsoCollection} onPress={() => void goesToo('collection', !alsoCollection)} /> : null}
+                {modules.has('sms') ? <Chip label={t('SMS')} selected={alsoSms} onPress={() => void goesToo('sms', !alsoSms)} /> : null}
+              </Row>
+              {modules.has('collection') || modules.has('sms') ? <Text variant="caption" tone="muted">{t('Tap the Collection or SMS to send it to them too, or to stop.')}</Text> : null}
+              <Text variant="caption" tone="muted">
+                {t('Hidden chats link on their own, from inside them, with their own PIN: they do not show here. The PIN, fingerprint, permissions and LoRa stay on each device.')}
+              </Text>
+            </Card>
+          ) : null}
           {devices.length > 0 && !lost ? <Button title={t('I lost a device')} kind="secondary" disabled={busy} onPress={() => setLost({ step: 'what' })} /> : null}
           {lostCard}
         </>

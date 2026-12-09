@@ -284,4 +284,8 @@ export const devices: Record<string, string> = {
   "I lost my phone": "Izgubio sam telefon",
   "What you do": "Šta radiš",
   "This phone holds the account. If you lose it, open Linked devices on a linked computer and tap I lost my phone. Then:": "Ovaj telefon drži nalog. Ako ga izgubiš, otvori Povezane uređaje na povezanom računaru i dodirni Izgubio sam telefon. Zatim:",
+  "What goes to them": "Šta ide na njih",
+  "Read marks": "Oznake čitanja",
+  "Tap the Collection or SMS to send it to them too, or to stop.": "Dodirnite Zbirku ili SMS da i oni idu tamo, ili da prestanu.",
+  "Hidden chats link on their own, from inside them, with their own PIN: they do not show here. The PIN, fingerprint, permissions and LoRa stay on each device.": "Skriveni razgovori se povezuju zasebno, iznutra, svojim PIN-om: ovdje se ne prikazuju. PIN, otisak prsta, dozvole i LoRa ostaju na svakom uređaju.",
 };

@@ -4829,6 +4829,9 @@ Los chats llegan entonces al ordenador, y tras ellos los mensajes elegidos.
   Erevos no puede quitar claves que un dispositivo ya tiene. En un ordenador, **He perdido mi teléfono** dice qué sigue
   funcionando sin el teléfono y qué hacer: restaura tu copia en un teléfono nuevo, y pide volver a vincular solo los
   dispositivos que tienes en tus manos.
+- **Lo que les llega:** bajo los dispositivos, el teléfono muestra lo que reciben los vinculados: chats, grupos,
+  contactos, archivos y marcas de lectura{~, y la **Colección** y los **SMS** cuando los tocas}. Los chats ocultos se
+  vinculan aparte, y el PIN, la huella, los permisos y LoRa se quedan en cada dispositivo.
 
 ## En un iPhone, desde el navegador {#iphone}
 

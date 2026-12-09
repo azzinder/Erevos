@@ -4453,6 +4453,9 @@ The chats then come to the computer, and after them the messages chosen.
   behind its own PIN, until it goes online, and Erevos cannot take back keys a device already has. On a computer,
   **I lost my phone** says what still works without the phone and what to do: put your backup on a new phone, and ask to
   link again only the devices you have in your hands.
+- **What goes to them:** under the devices, the phone shows what its linked devices get: chats, groups, contacts,
+  files and read marks{~, and the **Collection** and **SMS** when you tap them on}. Hidden chats link on their own, and the
+  PIN, fingerprint, permissions and LoRa stay on each device.
 
 ## On an iPhone, from the browser {#iphone}
 

@@ -68,6 +68,10 @@ and 0.1.15 never came out.
   wide, the bar stands at the left (with **Settings** at its foot), the list beside it, and a contact's chat opens in the
   pane beside the list instead of over it; groups and other networks still open as their own screen.
 
+- **What goes to linked devices** (#139, part E): under the devices, the phone's **Linked devices** shows what they get
+  (chats, groups, contacts, files, read marks) and lets you tap the **Collection** and **SMS** on or off for them at any
+  time, not only while linking; it says that hidden chats link on their own and what stays on each device.
+
 - **What the keyboard is on shows** (#138): in the browser and the computer app, **Tab** moves through buttons, links and
   fields, and a ring in the look's colour shows where it is; a mouse click on a button shows none.
 
