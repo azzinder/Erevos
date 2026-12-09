@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { arrangeChats, archiveChat, cameBack, chatListOf, dropChat, forgetArchived, isArchived, isPinnedHere, mutedNotify, onChatListChanged, pinChat, type ChatListPlace } from '../lib/chat-list';
+import { arrangeChats, archiveChat, cameBack, chatListOf, dropChat, forgetArchived, isArchived, isMarkedUnread, isPinnedHere, markUnread, mutedNotify, onChatListChanged, pinChat, type ChatListPlace } from '../lib/chat-list';
 import { randomBytes } from '../lib/crypto';
 import { matrixInboxRows, type InboxRow } from '../lib/inbox';
 import { shownRoomName, type MatrixState } from '../lib/matrix';
@@ -214,4 +214,25 @@ test('a group MMS takes a name of its own, kept with the space\'s order of its S
   assert.ok(files.has('erevos-sms-order'));
   await again.setTitle('+306911111111,+306922222222', ' ');
   assert.equal(smsTitle((await SmsLink.open(0, key)).state, '+306911111111,+306922222222'), '');
+});
+
+test('marked not read by hand (#145): only here, a dot until opened or a message comes, kept through pins and archives', async () => {
+  files.clear();
+  const space: ChatListPlace = { holder: 'space', space: 0, key: randomBytes(32) };
+  await markUnread(space, A, true, 100);
+  await pinChat(space, A, true, 110);
+  await archiveChat(space, B, true, 120);
+  const data = await chatListOf(space);
+  assert.equal(isMarkedUnread(data, A), true);
+  // Nothing of theirs waits and nothing came after: a dot; a message after, or theirs waiting, and it is gone.
+  assert.equal(arrangeChats([row(A, 100)], data).list[0].marked, true);
+  assert.equal(arrangeChats([row(A, 101)], data).list[0].marked, undefined);
+  assert.equal(arrangeChats([row(A, 100, { unread: 2 })], data).list[0].marked, undefined);
+  // Opening it takes the mark away, and an empty list of marks is not kept at all.
+  await markUnread(space, A, false);
+  assert.deepEqual(await chatListOf(space), { pinned: [{ id: A, at: 110 }], archived: [{ id: B, at: 120 }] });
+  await markUnread(space, B, true, 5);
+  await dropChat(space, B);
+  assert.equal(isMarkedUnread(await chatListOf(space), B), false);
+  assert.deepEqual(checkedChatList({ pinned: [], archived: [], unread: [{ id: A, at: 1 }, { id: '', at: 2 }] }).unread, [{ id: A, at: 1 }]);
 });

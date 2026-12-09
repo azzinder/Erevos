@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { ALWAYS, type ChatNotify } from '../lock/chat-notify';
-import { loadChatList, MAX_ARCHIVED_CHATS, MAX_CHAT_PINS, saveChatList, type ChatListData, type ChatMark } from '../lock/chat-list-data';
+import { loadChatList, MAX_ARCHIVED_CHATS, MAX_CHAT_PINS, MAX_UNREAD_MARKS, saveChatList, type ChatListData, type ChatMark } from '../lock/chat-list-data';
 import type { Holder } from '../lock/sealed-file';
 import type { InboxRow } from './inbox';
 
@@ -35,6 +35,7 @@ export type Arranged = { list: InboxRow[]; archived: InboxRow[]; back: string[] 
 export function arrangeChats(rows: readonly InboxRow[], data: ChatListData): Arranged {
   const pins = new Set(data.pinned.map((mark) => mark.id));
   const marks = new Map(data.archived.map((mark) => [mark.id, mark]));
+  const unreadMarks = new Map((data.unread ?? []).map((mark) => [mark.id, mark]));
   const top: InboxRow[] = [];
   const middle: InboxRow[] = [];
   const end: InboxRow[] = [];
@@ -48,7 +49,10 @@ export function arrangeChats(rows: readonly InboxRow[], data: ChatListData): Arr
     }
     if (mark) back.push(mark.id);
     const pinned = row.pinned || (!row.sms && pins.has(row.identity));
-    const shown = pinned && !row.pinned ? { ...row, pinned: true } : row;
+    const pinnedRow = pinned && !row.pinned ? { ...row, pinned: true } : row;
+    // Marked not read by hand, while nothing came after and nothing of theirs waits anyway.
+    const marked = row.sms ? undefined : unreadMarks.get(row.identity);
+    const shown = marked && row.unread === 0 && row.at <= marked.at ? { ...pinnedRow, marked: true } : pinnedRow;
     (pinned ? top : row.low ? end : middle).push(shown);
   }
   return { list: [...top, ...middle, ...end], archived, back };
@@ -103,7 +107,7 @@ export function pinChat(place: ChatListPlace, id: string, on: boolean, now = Dat
   return change(place, (data) => {
     const others = without(data.pinned, id);
     if (on && others.length >= MAX_CHAT_PINS) return null;
-    return { pinned: on ? [...others, { id, at: now }] : others, archived: on ? without(data.archived, id) : data.archived };
+    return { ...data, pinned: on ? [...others, { id, at: now }] : others, archived: on ? without(data.archived, id) : data.archived };
   });
 }
 
@@ -111,6 +115,7 @@ export function pinChat(place: ChatListPlace, id: string, on: boolean, now = Dat
  *  Archive. The oldest archived go past MAX_ARCHIVED_CHATS. */
 export async function archiveChat(place: ChatListPlace, id: string, on: boolean, at = Date.now()): Promise<void> {
   await change(place, (data) => ({
+    ...data,
     pinned: on ? without(data.pinned, id) : data.pinned,
     archived: [...without(data.archived, id), ...(on ? [{ id, at }] : [])].slice(-MAX_ARCHIVED_CHATS),
   }));
@@ -125,6 +130,30 @@ export async function forgetArchived(place: ChatListPlace, ids: readonly string[
 /** Forgets all a list knows of a chat: one moved to another place leaves nothing of itself here. */
 export async function dropChat(place: ChatListPlace, id: string): Promise<void> {
   await change(place, (data) =>
-    data.pinned.some((mark) => mark.id === id) || data.archived.some((mark) => mark.id === id) ? { pinned: without(data.pinned, id), archived: without(data.archived, id) } : null,
+    [data.pinned, data.archived, data.unread ?? []].some((list) => list.some((mark) => mark.id === id))
+      ? withUnread({ pinned: without(data.pinned, id), archived: without(data.archived, id) }, without(data.unread ?? [], id))
+      : null,
   );
+}
+
+// A list with these marks of chats not read, left out when there are none.
+const withUnread = (data: ChatListData, unread: ChatMark[]): ChatListData => {
+  const { unread: _was, ...rest } = data;
+  return unread.length > 0 ? { ...rest, unread: unread.slice(-MAX_UNREAD_MARKS) } : rest;
+};
+
+/** Whether a chat is marked not read by hand here. */
+export const isMarkedUnread = (data: ChatListData, id: string): boolean => (data.unread ?? []).some((mark) => mark.id === id);
+
+/**
+ * Marks a chat not read by hand (`on`), its last message being at `at`, or takes the mark away, as
+ * opening it from the list does (#145): only on this phone, its messages and their marks as they
+ * were, so the other side is never told. Nothing changes when there is nothing to change.
+ */
+export async function markUnread(place: ChatListPlace, id: string, on: boolean, at = Date.now()): Promise<void> {
+  await change(place, (data) => {
+    const was = data.unread ?? [];
+    if (!on && !was.some((mark) => mark.id === id)) return null;
+    return withUnread(data, [...without(was, id), ...(on ? [{ id, at }] : [])]);
+  });
 }

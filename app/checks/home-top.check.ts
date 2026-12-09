@@ -116,10 +116,10 @@ test('a row swiped to the right marks its chat read past READ_SWIPE, or by a fli
   assert.equal(tabsSwipe(TABS_EDGE), true);
   assert.equal(tabsSwipe(TABS_EDGE + 1), false);
   const row = readFileSync(new URL('../components/swipe-row.tsx', import.meta.url), 'utf8');
-  // A shut row takes a swipe to the right only with something to read and away from the edge.
-  assert.match(row, /!!now\.current\.onRead && !tabsSwipe\(g\.x0\)/);
+  // A shut row takes a swipe to the right only with something to do (read, or mark not read) and away from the edge.
+  assert.match(row, /!!now\.current\.onRight && !tabsSwipe\(g\.x0\)/);
   const chatRow = readFileSync(new URL('../components/chat-row.tsx', import.meta.url), 'utf8');
-  assert.match(chatRow, /const lit = row\.unread > 0 && !row\.muted;/);
+  assert.match(chatRow, /const lit = \(row\.unread > 0 \|\| !!row\.marked\) && !row\.muted;/);
 });
 
 test('a message held down lifts with the motion effects on, and is the sheet with them off', () => {
@@ -130,7 +130,8 @@ test('a message held down lifts with the motion effects on, and is the sheet wit
 
 test('a chat swiped read waits for its Undo before it is read; a long greeting is fitted on phones', () => {
   const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
-  assert.match(home, /onRead=\{toRead\(\[item\]\)\.length > 0 \? \(\) => swipeRead\(item\) : null\}/);
+  assert.match(home, /toRead\(\[item\]\)\.length > 0\n\s+\? \(\) => swipeRead\(item\)/);
+  assert.match(home, /onUnread=\{listPlace && !item\.sms && !item\.marked/);
   assert.match(home, /offerUndo\(\{\s*text: t\('Marked read in a moment, as if you opened it\.'\)/);
   assert.match(home, /\}, UNDO_SHOWS \* 1000\);/);
   const top = readFileSync(new URL('../components/home-top.tsx', import.meta.url), 'utf8');

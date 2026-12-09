@@ -13,7 +13,8 @@ import { Text } from './ui';
 
 // A chat's row on home that a swipe to the left opens on two actions, Mute and Archive (#139): the
 // same as holding it down offers, a step shorter. A swipe to the right on a row with messages not
-// read marks it read, let go past READ_SWIPE (#145 Θ1), once its Undo has gone (app/index.tsx). A swipe to the right from the screen's
+// read marks it read, let go past READ_SWIPE (#145 Θ1), once its Undo has gone (app/index.tsx); on
+// one with nothing to read, it marks it not read, here only (#145). A swipe to the right from the screen's
 // left edge (lib/motion.ts tabsSwipe), on a row with nothing to read, or one that starts more up
 // than to the side, is left to the tabs (components/swipe-tabs.tsx) and the list. With the
 // motion effects on, the row springs open and shut; off, it is open or shut at once. One open row
@@ -28,10 +29,12 @@ export function shutSwipedRow(): void {
   shutOpen?.();
 }
 
-export function SwipeRow({ muted, onMute, onArchive, onRead, archived = false, children }: {
+export function SwipeRow({ muted, onMute, onArchive, onRead, onUnread, archived = false, children }: {
   muted: boolean;
   /** Marks the chat read: null when it has nothing to read. */
   onRead?: (() => void) | null;
+  /** With nothing to read, marks it not read, here only (lib/chat-list.ts markUnread): null where it cannot be. */
+  onUnread?: (() => void) | null;
   /** Null where the chat cannot be muted from here. */
   onMute: (() => void) | null;
   onArchive: () => void;
@@ -46,8 +49,10 @@ export function SwipeRow({ muted, onMute, onArchive, onRead, archived = false, c
   const here = useRef(new Animated.Value(1)).current;
   const alive = useRef(true);
   const open = useRef(false);
-  const now = useRef({ moving, onRead });
-  now.current = { moving, onRead };
+  // To the right: Read with something to read, else Not read where it can be.
+  const onRight = onRead ?? onUnread ?? null;
+  const now = useRef({ moving, onRight });
+  now.current = { moving, onRight };
   // Whether this swipe goes to the right, for Read.
   const reading = useRef(false);
 
@@ -78,7 +83,7 @@ export function SwipeRow({ muted, onMute, onArchive, onRead, archived = false, c
         onMoveShouldSetPanResponder: (_, g) =>
           Math.abs(g.dx) > SWIPE_START &&
           Math.abs(g.dx) > Math.abs(g.dy) * 2 &&
-          (g.dx < 0 || open.current || (!!now.current.onRead && !tabsSwipe(g.x0))),
+          (g.dx < 0 || open.current || (!!now.current.onRight && !tabsSwipe(g.x0))),
         onPanResponderGrant: (_, g) => {
           if (shutOpen && shutOpen !== shutThis) shutOpen();
           reading.current = !open.current && g.dx > 0;
@@ -88,7 +93,7 @@ export function SwipeRow({ muted, onMute, onArchive, onRead, archived = false, c
         onPanResponderRelease: (_, g) => {
           if (reading.current) {
             reading.current = false;
-            const read = now.current.onRead;
+            const read = now.current.onRight;
             to(0);
             if (read && readSwiped(g.dx, g.vx)) read();
             return;
@@ -129,10 +134,10 @@ export function SwipeRow({ muted, onMute, onArchive, onRead, archived = false, c
   const readShows = x.interpolate({ inputRange: [0, SWIPE_START, READ_SWIPE], outputRange: [0, 0, 1], extrapolate: 'clamp' });
   return (
     <View style={styles.box}>
-      {onRead ? (
-        <Animated.View style={[styles.readSide, { backgroundColor: colors.success, opacity: readShows }]} pointerEvents="none">
-          <Text variant="label" color="#FFFFFF">
-            {t('Mark as read')}
+      {onRight ? (
+        <Animated.View style={[styles.readSide, { backgroundColor: onRead ? colors.success : colors.primary, opacity: readShows }]} pointerEvents="none">
+          <Text variant="label" color={onRead ? '#FFFFFF' : colors.onPrimary}>
+            {onRead ? t('Mark as read') : t('Mark as not read')}
           </Text>
         </Animated.View>
       ) : null}

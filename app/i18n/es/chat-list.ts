@@ -27,4 +27,6 @@ export const chatList: Record<string, string> = {
   'Anyone': 'Cualquiera',
   'Nothing found with these filters.': 'No se encontró nada con estos filtros.',
   "Type what to find, or choose Photos, Links, Voice messages or Files.": "Escribe lo que buscas, o elige Fotos, Enlaces, Mensajes de voz o Archivos.",
+  "Mark as not read": "Marcar como no leído",
+  ", marked as not read": ", marcado como no leído",
 };

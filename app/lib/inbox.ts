@@ -65,6 +65,8 @@ export type InboxRow = {
   at: number;
   /** Their messages not read yet. */
   unread: number;
+  /** Marked not read by hand, with nothing of theirs waiting (lib/chat-list.ts markUnread): a dot, no number. */
+  marked?: boolean;
   /** Seconds after which new messages disappear, 0 if they stay. */
   timer: number;
   /** An imported chat goes on here. */

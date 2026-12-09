@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Mark as not read** (#145): on the home screen, swipe a chat with nothing to read to the right to mark it not read,
+  with a dot, on this device only: the other side is not told. Opening it from the list, a new message or another swipe
+  takes the dot away.
 - **When a message does not go** (#145, part Μ): a text that can neither go nor wait comes back in the field with a
   soft strip over the message bar, **Not sent: the words are back in the field**, why, **Try again** and **Change the
   words**, in place of a note that went by itself. While the server cannot be reached for a while, a strip over a chat's

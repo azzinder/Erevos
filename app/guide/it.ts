@@ -373,7 +373,7 @@ dispositivi, crittografate end-to-end tra loro come le tue chat: il server le tr
   elimina tenendola premuta.}
 - **Letto con uno scorrimento:** nella schermata iniziale, scorri verso destra una chat con messaggi non letti, lontano dal
   bordo sinistro dello schermo, e viene segnata come letta quando sparisce **Annulla**, come aprendola: l’altra parte
-  può sapere che l’hai letta, e i messaggi a tempo partono. Dal bordo sinistro lo scorrimento cambia ancora scheda.
+  può sapere che l’hai letta, e i messaggi a tempo partono. Dal bordo sinistro lo scorrimento cambia ancora scheda. Una chat senza nulla da leggere, con lo stesso scorrimento, viene segnata **da leggere**, con un punto, solo su questo dispositivo: l’altra parte non lo sa. Aprirla dalla lista, o un nuovo messaggio, toglie il punto; anche scorrerla di nuovo.
 
 ### Impostazioni
 

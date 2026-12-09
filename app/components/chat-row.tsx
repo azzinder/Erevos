@@ -104,7 +104,7 @@ export function ChatRow({
   const name = shownName(row);
   // A chat with something new glows softly, so it stands out before its number is read (#145 Θ1).
   // A muted one stays plain, as its number does.
-  const lit = row.unread > 0 && !row.muted;
+  const lit = (row.unread > 0 || !!row.marked) && !row.muted;
   const preview = row.locked ? t('Locked with a PIN') : row.draft || row.last || (row.imported ? t('Imported chat, goes on here') : t('No messages yet'));
   return (
     <Pressable
@@ -118,7 +118,7 @@ export function ChatRow({
       }
       onPress={onOpen ?? (() => router.push(rowHref(row, hidden) as Href))}
       accessibilityRole="button"
-      accessibilityLabel={`${name}${online ? t(', online') : ''}${row.unread ? t(', {n} not read', { n: row.unread }) : ''}`}
+      accessibilityLabel={`${name}${online ? t(', online') : ''}${row.unread ? t(', {n} not read', { n: row.unread }) : row.marked ? t(', marked as not read') : ''}`}
       style={({ pressed }) => [styles.row, lit && styles.lit, pane && styles.pane, pane && lit && styles.paneLit, pressed && styles.pressed]}
     >
       <RowFace row={row} size={52} online={online} hidden={hidden} />
@@ -178,6 +178,9 @@ export function ChatRow({
                 {row.unread > 99 ? '99+' : row.unread}
               </Text>
             </View>
+          ) : row.marked ? (
+            // Marked not read by hand: a dot, as there is no number to give.
+            <View style={styles.markedDot} />
           ) : null}
         </View>
       </View>
@@ -317,6 +320,13 @@ const makeStyles = (colors: Colors) =>
       borderRadius: 11,
       alignItems: 'center',
       justifyContent: 'center',
+      backgroundColor: colors.primary,
+    },
+    markedDot: {
+      width: 12,
+      height: 12,
+      marginRight: 5,
+      borderRadius: 6,
       backgroundColor: colors.primary,
     },
     badgeText: {

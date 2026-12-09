@@ -27,4 +27,6 @@ export const chatList: Record<string, string> = {
   'Anyone': 'Bilo ko',
   'Nothing found with these filters.': 'Ništa nije pronađeno s ovim filterima.',
   "Type what to find, or choose Photos, Links, Voice messages or Files.": "Upišite šta tražite, ili izaberite Fotografije, Linkove, Glasovne poruke ili Datoteke.",
+  "Mark as not read": "Označi kao nepročitano",
+  ", marked as not read": ", označeno kao nepročitano",
 };

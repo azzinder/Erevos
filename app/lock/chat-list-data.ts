@@ -21,6 +21,10 @@ export type ChatListData = {
   pinned: ChatMark[];
   /** Chats out of the list, until a message comes from them after `at`. */
   archived: ChatMark[];
+  /** Chats marked not read by hand, a swipe on home (#145): their last message was at `at`; the
+   *  mark lasts until the chat is opened from the list or a message comes after. Only here: the
+   *  other side is never told. Left out while empty, so what older Erevos kept reads the same. */
+  unread?: ChatMark[];
 };
 
 export const EMPTY_CHAT_LIST: ChatListData = { pinned: [], archived: [] };
@@ -30,6 +34,8 @@ const BLOCK = 4 * 1024;
 /** The chats that can be pinned here at once (a Matrix room our favourite is pinned besides), and those kept archived. */
 export const MAX_CHAT_PINS = 10;
 export const MAX_ARCHIVED_CHATS = 500;
+/** The chats kept marked not read by hand at once, the oldest marks going first. */
+export const MAX_UNREAD_MARKS = 100;
 
 const isId = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length <= 600;
 const isTime = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
@@ -49,7 +55,8 @@ function marks(value: unknown, max: number): ChatMark[] {
 /** What was kept, anything of the wrong shape left out. */
 export function checkedChatList(value: unknown): ChatListData {
   const v = (value ?? {}) as Partial<Record<keyof ChatListData, unknown>>;
-  return { pinned: marks(v.pinned, MAX_CHAT_PINS), archived: marks(v.archived, MAX_ARCHIVED_CHATS) };
+  const unread = marks(v.unread, MAX_UNREAD_MARKS);
+  return { pinned: marks(v.pinned, MAX_CHAT_PINS), archived: marks(v.archived, MAX_ARCHIVED_CHATS), ...(unread.length > 0 ? { unread } : {}) };
 }
 
 const store = sealedFile({ name: FILE, empty: EMPTY_CHAT_LIST, checked: checkedChatList, block: BLOCK });

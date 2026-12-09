@@ -11,7 +11,7 @@ import { archiveSwiped, ChatActions, muteRow, useArrangedChats } from '../compon
 import { canNotifyChats } from '../components/chat-notify-sheet';
 import { Rise } from '../components/rise';
 import { shutSwipedRow, SwipeRow } from '../components/swipe-row';
-import { ChatRow, MyselfRow } from '../components/chat-row';
+import { ChatRow, MyselfRow, rowHref } from '../components/chat-row';
 import { OutingRows, useOutingsShown } from '../components/outing-row';
 import { NewSmsSheet } from '../components/new-sms-sheet';
 import { FirstHome, NoPlaceCard } from '../components/first-home';
@@ -42,7 +42,7 @@ import { againNote, copyNote, linkedRole } from '../lib/devices';
 import { memberName, noteText } from '../lib/groups';
 import { handOverHidden } from '../lib/hidden-handoff';
 import { press } from '../lib/haptics';
-import type { ChatListPlace } from '../lib/chat-list';
+import { markUnread, type ChatListPlace } from '../lib/chat-list';
 import { lang, mark, plural, t, tFor } from '../lib/i18n';
 import { armReminders, myNotes, onNotesChanged, writeNote, type Note } from '../lib/myself';
 import { CURRENT_BUILD } from '../lib/release-look';
@@ -310,6 +310,17 @@ function Home() {
   const openOf = (row: InboxRow): (() => void) | undefined => {
     if (!split || row.sms || row.network || row.identity.startsWith('group:') || !/^[0-9a-f]{64}$/.test(row.identity)) return undefined;
     return () => setPaneContact(row.identity);
+  };
+  // A row marked not read by hand (#145) loses its mark as it is opened from the list.
+  const openMarked = (row: InboxRow): (() => void) | undefined => {
+    const open = openOf(row);
+    if (!row.marked || !listPlace) return open;
+    const place = listPlace;
+    return () => {
+      void markUnread(place, row.identity, false).catch(() => undefined);
+      if (open) open();
+      else router.push(rowHref(row) as Href);
+    };
   };
   // A new Erevos, told by Erevos itself above the chats until it is installed (lib/release-notice.ts),
   // and whether Updates was opened since it was told.
@@ -695,10 +706,12 @@ function Home() {
     // Looking for a kind of message with no words, only what is found shows, not the chats (#145 Κ).
     if (findFilter.kind && !query.trim()) return [];
     if (query.trim() || archiveOn) return shown;
-    const waiting = unpinned.filter((row) => row.unread > 0 && !row.muted);
+    // Marked not read by hand (#145) counts as not read here, never in the numbers.
+    const notRead = (row: InboxRow) => (row.unread > 0 || !!row.marked) && !row.muted;
+    const waiting = unpinned.filter(notRead);
     if (unreadOnly) return waiting;
     if (waiting.length === 0) return unpinned;
-    const rest = unpinned.filter((row) => !(row.unread > 0 && !row.muted));
+    const rest = unpinned.filter((row) => !notRead(row));
     return [{ section: 'unread' }, ...waiting, ...(rest.length ? [{ section: 'recent' } as Section, ...rest] : [])];
   }, [shown, unpinned, unreadOnly, query, archiveOn, findFilter.kind]);
   // The chats of the part shown with messages not read, whatever the search says, for Mark all as
@@ -1129,9 +1142,16 @@ function Home() {
                   archived={archiveOn}
                   onMute={canNotifyChats ? () => muteRow(item, listPlace, 'space', () => reload.current()) : null}
                   onArchive={() => archiveSwiped(listPlace, item)}
-                  onRead={toRead([item]).length > 0 ? () => swipeRead(item) : null}
+                  onRead={
+                    toRead([item]).length > 0
+                      ? () => swipeRead(item)
+                      : item.marked && listPlace
+                        ? () => void markUnread(listPlace, item.identity, false).catch(() => undefined)
+                        : null
+                  }
+                  onUnread={listPlace && !item.sms && !item.marked && !item.locked ? () => void markUnread(listPlace, item.identity, true, item.at).catch(() => undefined) : null}
                 >
-                  <ChatRow row={item} now={now} online={allOnline.has(item.identity)} onLong={() => setChatTarget(item)} onOpen={openOf(item)} />
+                  <ChatRow row={item} now={now} online={allOnline.has(item.identity)} onLong={() => setChatTarget(item)} onOpen={openMarked(item)} />
                 </SwipeRow>
               </Rise>
             )
