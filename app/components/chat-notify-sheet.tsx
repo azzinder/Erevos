@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
 
 import { plural, t } from '../lib/i18n';
-import { ALWAYS, mutedNow, type ChatNotify } from '../lock/chat-notify';
+import { ALWAYS, CHAT_LEVELS, chatLevel, mutedNow, withChatLevel, type ChatLevel, type ChatNotify } from '../lock/chat-notify';
 import { callAudio } from '../modules/erevos-call';
 import { Chip, Row, Sheet, Text } from './ui';
 
@@ -32,6 +32,22 @@ function untilLabel(until: number): string {
   const time = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
   return d.toDateString() === new Date().toDateString() ? time : `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${time}`;
 }
+
+// The five levels (#145 Ο), and what each does.
+const LEVEL_TITLES: Record<ChatLevel, () => string> = {
+  urgent: () => t('Urgent'),
+  important: () => t('Important'),
+  normal: () => t('Normal'),
+  quiet: () => t('Quiet'),
+  list: () => t('Only in the list'),
+};
+const LEVEL_SAYS: Record<ChatLevel, () => string> = {
+  urgent: () => t('Comes down over the screen, sounds in the quiet hours too, and asks to pass Do Not Disturb, where the phone lets it (Android settings → Notifications → Do Not Disturb → Apps).'),
+  important: () => t('Comes down over the screen and sounds in the quiet hours too.'),
+  normal: () => t('As the app’s settings say.'),
+  quiet: () => t('The notice shows, without sound.'),
+  list: () => t('No notice and no sound: its messages show in the list only. Calls still ring.'),
+};
 
 const muteLabel = (ms: number) => (ms % (24 * HOUR) === 0 ? plural(ms / (7 * 24 * HOUR), '{n} week', '{n} weeks') : plural(ms / HOUR, '{n} hour', '{n} hours'));
 
@@ -83,17 +99,8 @@ export function ChatNotifySheet({ visible, onClose, title, notify, hidden, calls
     if (visible) setNote('');
   }, [visible]);
 
-  // `patch`: what changes; a field given as undefined is as the app has it again.
-  const change = (patch: ChatNotify) => {
-    const next: ChatNotify = { ...(saving.current ? latest.current : shown.current), ...patch };
-    const kept: ChatNotify = {
-      ...(next.until ? { until: next.until } : {}),
-      ...(next.sound !== undefined ? { sound: next.sound } : {}),
-      ...(next.ring !== undefined ? { ring: next.ring } : {}),
-      // Muted for names with @ too (a group's «Mute», #145 Λ): only while it is muted.
-      ...(next.until && next.named === false ? { named: false as const } : {}),
-    };
-    const value = Object.keys(kept).length ? kept : null;
+  // Keeps `value` as the chat's notifications: the chips show it at once.
+  const keep = (value: ChatNotify | null) => {
     latest.current = value;
     saving.current += 1;
     setChosen({ notify: value });
@@ -103,6 +110,22 @@ export function ChatNotifySheet({ visible, onClose, title, notify, hidden, calls
         saving.current -= 1;
         if (!saving.current) setChosen(null);
       });
+  };
+
+  const chooseLevel = (level: ChatLevel) => keep(withChatLevel(saving.current ? latest.current : shown.current, level));
+
+  // `patch`: what changes; a field given as undefined is as the app has it again.
+  const change = (patch: ChatNotify) => {
+    const next: ChatNotify = { ...(saving.current ? latest.current : shown.current), ...patch };
+    const kept: ChatNotify = {
+      ...(next.until ? { until: next.until } : {}),
+      ...(next.sound !== undefined ? { sound: next.sound } : {}),
+      ...(next.ring !== undefined ? { ring: next.ring } : {}),
+      // Muted for names with @ too (a group's «Mute», #145 Λ): only while it is muted.
+      ...(next.until && next.named === false ? { named: false as const } : {}),
+      ...(next.level ? { level: next.level } : {}),
+    };
+    keep(Object.keys(kept).length ? kept : null);
   };
 
   const pick = async (kind: 'message' | 'ring') => {
@@ -121,8 +144,25 @@ export function ChatNotifySheet({ visible, onClose, title, notify, hidden, calls
 
   const now = Date.now();
   const until = mutedNow(current, now) ? current!.until! : 0;
+  const level = chatLevel(current);
   return (
     <Sheet visible={visible} onClose={onClose} title={title}>
+      {hidden ? null : (
+        <>
+          <Text variant="overline" tone="muted">
+            {t('How it tells you')}
+          </Text>
+          <Row wrap>
+            {CHAT_LEVELS.map((each) => (
+              <Chip key={each} label={LEVEL_TITLES[each]()} selected={level === each} onPress={() => chooseLevel(each)} />
+            ))}
+          </Row>
+          <Text variant="caption" tone="muted">
+            {LEVEL_SAYS[level]()}
+          </Text>
+          <View style={{ height: 4 }} />
+        </>
+      )}
       <Text variant="overline" tone="muted">
         {t('Muted')}
       </Text>

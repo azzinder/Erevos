@@ -1628,6 +1628,14 @@ les montre toujours, avec une cloche barrée, et ses appels sonnent toujours. **
 donnent un son à elle pour ses messages et pour ses appels, pris dans la liste de sons d’Android, ou **Sans son**. Dans
 les détails d’une discussion, la ligne dit alors **En sourdine jusqu’à** et l’heure, ou **Sons propres**.
 
+**Comment il te prévient :** **Urgent** descend sur l’écran, sonne aussi pendant les heures calmes et demande à passer
+Ne pas déranger, là où le téléphone le permet ; **Important** descend sur l’écran et sonne pendant les heures calmes ;
+**Normal** suit les réglages de l’app ; **Discret** affiche la notification sans son ; **Seulement dans la liste** est
+en sourdine pour toujours. Les **Heures calmes** sont dans **Réglages** → **Notifications** → **En arrière-plan** : dès 22:00,
+23:00 ou minuit, un message ne sonne pas, sauf si sa discussion est Urgent ou Important ; les appels sonnent. Android
+demande si Erevos peut afficher des notifications quand le premier message ou le premier appel arrive, pas à la première
+ouverture.
+
 **Pourquoi :** une discussion en sourdine compte toujours dans la liste, pour que rien de ce qui est arrivé ne se perde :
 seul le téléphone cesse de t’y appeler. Ses sons sont gardés sur ce téléphone seulement, avec la discussion dans les
 données chiffrées de l’espace, car chaque téléphone a ses propres sons : un appareil associé garde les siens, et l’autre

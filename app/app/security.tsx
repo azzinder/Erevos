@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { router, useLocalSearchParams } from 'expo-router';
+import { QUIET_CHOICES, quietLabel, type QuietHours } from '../lib/quiet-hours';
 import { useEffect, useState } from 'react';
 import { AppState, View } from 'react-native';
 
@@ -34,6 +35,8 @@ import {
   lastExit,
   loadBootStart,
   loadMessageNotices,
+  loadQuietHours,
+  saveQuietHours,
   loadRingInBackground,
   saveBootStart,
   saveMessageNotices,
@@ -421,6 +424,8 @@ export default function Security() {
 function BackgroundCalls({ titled }: { titled: boolean }) {
   const [on, setOn] = useState<boolean | null>(null);
   const [notices, setNotices] = useState(true);
+  // Quiet hours (lib/quiet-hours.ts, #145 Ο): none, or from and to.
+  const [quiet, setQuiet] = useState<QuietHours | null>(null);
   const [door, setDoor] = useState<boolean | null>(null);
   const [doorSaid, setDoorSaid] = useState('');
   // Whether a dot on the lock of the other spaces says a message came here while closed (SpaceData.sign, lib/unread-signs.ts).
@@ -435,6 +440,7 @@ function BackgroundCalls({ titled }: { titled: boolean }) {
     loadBatteryMode().then(setBattery);
     loadRingInBackground().then(setOn);
     loadMessageNotices().then(setNotices);
+    loadQuietHours().then(setQuiet, () => undefined);
     doorIsOpen().then(setDoor, () => setDoor(false));
     loadCurrentSpaceData().then(
       (data) => setSign(data.sign),
@@ -460,6 +466,11 @@ function BackgroundCalls({ titled }: { titled: boolean }) {
   function chooseNotices(next: boolean) {
     setNotices(next);
     void saveMessageNotices(next).then(() => setAllowed(backgroundState()));
+  }
+
+  function chooseQuiet(next: QuietHours | null) {
+    setQuiet(next);
+    void saveQuietHours(next);
   }
 
   function chooseBoot(next: boolean) {
@@ -499,6 +510,27 @@ function BackgroundCalls({ titled }: { titled: boolean }) {
         <Chip label={t('Say a message came')} selected={notices} onPress={() => chooseNotices(true)} />
         <Chip label={t('No notice')} selected={!notices} onPress={() => chooseNotices(false)} />
       </Row>
+      {notices ? (
+        <>
+          <Text variant="overline" tone="muted">
+            {t('Quiet hours')}
+          </Text>
+          <Row wrap>
+            <Chip label={t('Off')} selected={!quiet} onPress={() => chooseQuiet(null)} />
+            {QUIET_CHOICES.map((hours) => (
+              <Chip
+                key={quietLabel(hours)}
+                label={quietLabel(hours)}
+                selected={!!quiet && quiet.from === hours.from && quiet.to === hours.to}
+                onPress={() => chooseQuiet(hours)}
+              />
+            ))}
+          </Row>
+          <Text variant="caption" tone="muted" style={hint}>
+            {t('In those hours a message makes no sound: its notice shows quietly. Chats marked Urgent or Important still sound, and calls ring.')}
+          </Text>
+        </>
+      ) : null}
       {on && canRingInBackground ? (
         <>
           <Row wrap>

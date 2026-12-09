@@ -104,6 +104,8 @@ type CallAudio = {
    *  `quiet`: the last one came without sound, so it makes none (a build before it sounds as before);
    *  `sound`: it came in a chat with a sound of its own, this one (its address). */
   tellMessages?(count: number, quiet?: boolean, sound?: string | null): void;
+  /** As tellMessages, on the channel of the chat's level (#145 Ο): 'urgent', 'important' or '' for the usual. Missing in builds before it. */
+  tellMessagesAs?(count: number, quiet: boolean, sound: string | null, level: string): void;
   /** Some were read in Erevos: the notice, if it shows, says `count` without sound. */
   recountMessages?(count: number): void;
   clearMessages?(): void;

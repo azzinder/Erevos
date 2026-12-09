@@ -12,6 +12,11 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **How a chat tells you** (#145, part Ο): in a chat's **Notifications**, five levels: **Urgent** (comes down over the
+  screen, sounds in the quiet hours, asks to pass Do Not Disturb where the phone lets it), **Important**, **Normal**,
+  **Quiet** (no sound) and **Only in the list**. **Quiet hours** (22:00, 23:00 or midnight to morning) under
+  **Settings → Notifications → In the background**. Android asks for notices at the first message or call, not at the
+  first opening. Not in hidden chats, where a level would tell which chat it is.
 - **Groups** (#145, part Λ): in the members sheet, a member who is your contact and shares when last open shows a full dot
   and **Online**, or an empty one and when; the admin chooses who sends photos and videos (**All members** or **Only
   the admin**; an Erevos from before does not follow it, and what it sends anyway is not shown); notifications in

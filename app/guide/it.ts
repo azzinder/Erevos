@@ -1544,6 +1544,13 @@ barrata, e le sue chiamate suonano comunque. **Suono dei messaggi** e **Suoneria
 messaggi e per le sue chiamate, dall’elenco di suoni di Android stesso, o **Senza suono**. Nei dettagli di una chat la
 riga dice allora **In silenzio fino a** e l’ora, o **Suoni propri**.
 
+**Come ti avvisa:** **Urgente** scende sullo schermo, suona anche nelle ore di silenzio e chiede di superare Non
+disturbare, dove il telefono lo consente; **Importante** scende sullo schermo e suona nelle ore di silenzio; **Normale**
+segue le impostazioni dell’app; **Silenzioso** mostra la notifica senza suono; **Solo nell’elenco** è silenziato per
+sempre. Le **Ore di silenzio** sono in **Impostazioni** → **Notifiche** → **In background**: dalle 22:00, dalle 23:00 o da
+mezzanotte un messaggio non suona, a meno che la sua chat sia Urgente o Importante; le chiamate squillano. Android chiede
+se Erevos può mostrare notifiche quando arriva il primo messaggio o la prima chiamata, non alla prima apertura.
+
 **Perché:** una chat in silenzio conta comunque nella lista, così niente di ciò che è arrivato va perso: solo il
 telefono smette di chiamarti lì. I suoi suoni restano solo su questo telefono, con la chat nei dati cifrati dello
 spazio, perché ogni telefono ha i suoi suoni: un dispositivo collegato tiene i suoi, e l’altro telefono non ne sa

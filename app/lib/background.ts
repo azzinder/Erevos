@@ -4,7 +4,8 @@
 
 import { AppRegistry, AppState, PermissionsAndroid, Platform } from 'react-native';
 
-import { tellsThrough } from '../lock/chat-notify';
+import { soundsInQuiet, tellsThrough } from '../lock/chat-notify';
+import { inQuietHours, readQuietHours, type QuietHours } from './quiet-hours';
 import { loadBatteryMode, onBatteryMode, type BatteryMode } from './battery-mode';
 import { openDoors } from '../lock/doors';
 import { currentSpace } from '../lock/keys';
@@ -133,6 +134,20 @@ export async function saveMessageNotices(on: boolean): Promise<void> {
   changes.forEach((change) => change());
 }
 
+// The quiet hours (lib/quiet-hours.ts), as last read or set here: what tells of a message cannot wait for them.
+const QUIET_KEY = 'erevos.quiet-hours';
+let quietHours: QuietHours | null = null;
+
+export async function loadQuietHours(): Promise<QuietHours | null> {
+  quietHours = readQuietHours(await secureGet(QUIET_KEY).catch(() => null));
+  return quietHours;
+}
+
+export async function saveQuietHours(hours: QuietHours | null): Promise<void> {
+  quietHours = hours;
+  await secureSet(QUIET_KEY, hours ? `${hours.from}-${hours.to}` : 'off');
+}
+
 // While the messages notice is on, how many messages came, by where they show (a chat, a group,
 // a hidden place: screenOf...), since Erevos last came back from the background; and what the open
 // space had not read as Erevos left the screen, a muted chat's aside (lib/unread.ts), which the
@@ -173,14 +188,21 @@ export function messageCame(quiet = false, where = '', chat = where, times = 1, 
   const notify = chatNotify(chat, pocket);
   if (!tellsThrough(notify, named)) return;
   const sound = pocket === undefined ? notify?.sound : undefined;
-  const silent = quiet || sound === '';
+  // The chat's level (#145 Ο), but in hidden chats, where it would tell which chat it is, as a sound of their own would.
+  const level = pocket === undefined ? notify?.level : undefined;
+  const hush = inQuietHours(quietHours, new Date()) && !(pocket === undefined && soundsInQuiet(notify));
+  const silent = quiet || sound === '' || level === 'quiet' || hush;
+  wantNotices();
   if (where && where === onScreen && appShown()) {
     if (!silent) chime(sound);
     return;
   }
   count.came(where, chat, times, tag);
+  // Urgent and important come down over the screen, on channels of their own (a build before them as usual).
+  const loud = !silent && !sound && (level === 'urgent' || level === 'important') ? level : '';
   try {
-    if (silent || !sound) callAudio?.tellMessages?.(unseenCount(), silent);
+    if (loud && callAudio?.tellMessagesAs) callAudio.tellMessagesAs(unseenCount(), false, null, loud);
+    else if (silent || !sound) callAudio?.tellMessages?.(unseenCount(), silent);
     else callAudio?.tellMessages?.(unseenCount(), false, sound);
   } catch {
     // A build from before the notice: nothing shows.
@@ -383,6 +405,22 @@ function askNotices(): Promise<void> {
   );
   return asking;
 }
+
+// Android 13 and later: the question whether Erevos may show notices waits for the first message
+// or call that comes (#145 Ο), not the first opening; asked once Erevos shows, as Android asks over a
+// screen. Once a session: Android itself asks no more after two noes.
+let noticesWanted = false;
+let noticesAskedHere = false;
+export function wantNotices(): void {
+  if (noticesAskedHere || Platform.OS !== 'android' || Number(Platform.Version) < 33) return;
+  noticesWanted = true;
+  if (!appShown()) return;
+  noticesAskedHere = true;
+  void askNotices();
+}
+onAppShown((shown) => {
+  if (shown && noticesWanted && !noticesAskedHere) wantNotices();
+});
 
 /** Once Android's question whether Erevos may show notices, if one is up, has its answer. */
 export function noticesAsked(): Promise<void> {
@@ -670,15 +708,13 @@ export function startBackground(): () => void {
     keeping.clear();
   };
   const follow = async () => {
-    const [on, notices] = await Promise.all([loadRingInBackground(), loadMessageNotices()]);
+    const [on, notices] = await Promise.all([loadRingInBackground(), loadMessageNotices(), loadQuietHours().catch(() => null)]);
     if (stopped) return;
     // While Erevos shows, the notice tells of messages with the receiving off too.
     telling = notices;
     if (!notices) clearMessages();
     if (!on) {
       if (running) stop();
-      // The notice and the sound of a message while Erevos shows need it too.
-      if (notices) await askNotices();
       return;
     }
     if (running) {
@@ -686,7 +722,6 @@ export function startBackground(): () => void {
       ringHidden(true);
       return;
     }
-    await askNotices();
     if (stopped || running) return;
     const mode = await loadBatteryMode();
     if (stopped || running) return;

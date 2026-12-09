@@ -1432,6 +1432,13 @@ calls still ring. **Message sound** and **Ringtone** give it a sound of its own 
 from Android's own list of sounds, or **Without sound**. In a chat's details the row then says **Muted until** and the
 time, or **Sounds of its own**.
 
+**How it tells you:** **Urgent** comes down over the screen, sounds in the quiet hours too and asks to pass Do Not
+Disturb, where the phone lets it; **Important** comes down over the screen and sounds in the quiet hours; **Normal** is
+as the app's settings say; **Quiet** shows its notice without sound; **Only in the list** is muted for good. **Quiet
+hours** are in **Settings** → **Notifications** → **In the background**: from 22:00, 23:00 or midnight, a message makes no sound,
+unless its chat is Urgent or Important; calls ring. Android asks whether Erevos may show notices when the first
+message or call comes, not when Erevos first opens.
+
 **Why:** a muted chat still counts in the list, so nothing that came is lost: only the phone stops calling you to it.
 Its sounds are kept on this phone only, with the chat in the space's encrypted data, as each phone has sounds of its
 own: a linked device keeps its own, and the other phone learns nothing of them.

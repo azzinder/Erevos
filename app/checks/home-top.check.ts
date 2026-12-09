@@ -308,3 +308,33 @@ test("a group's notifications in three: everything, only names with @, or nothin
   assert.deepEqual(checkedChatNotify({ until: ALWAYS, named: false }), { until: ALWAYS, named: false });
   assert.deepEqual(checkedChatNotify({ until: ALWAYS, named: true }), { until: ALWAYS });
 });
+
+test('a chat in five levels; quiet hours over midnight; urgent and important sound through them, on channels of their own', async () => {
+  const { chatLevel, withChatLevel, soundsInQuiet, ALWAYS } = await import('../lock/chat-notify');
+  assert.equal(chatLevel(null), 'normal');
+  assert.equal(chatLevel({ until: ALWAYS }), 'list');
+  assert.equal(chatLevel({ until: Date.now() + 1000, level: 'quiet' }), 'quiet');
+  assert.deepEqual(withChatLevel({ sound: '', until: ALWAYS, named: false }, 'important'), { sound: '', level: 'important' });
+  assert.deepEqual(withChatLevel({ level: 'urgent' }, 'list'), { until: ALWAYS });
+  assert.equal(withChatLevel({ level: 'quiet' }, 'normal'), null);
+  assert.deepEqual(withChatLevel({ until: 5 }, 'quiet'), { until: 5, level: 'quiet' });
+  assert.equal(soundsInQuiet({ level: 'urgent' }) && soundsInQuiet({ level: 'important' }) && !soundsInQuiet({ level: 'quiet' }) && !soundsInQuiet(null), true);
+  const { inQuietHours, readQuietHours, quietLabel } = await import('../lib/quiet-hours');
+  const at = (h: number, m = 0) => new Date(2026, 0, 1, h, m);
+  const night = { from: 22 * 60, to: 7 * 60 };
+  assert.deepEqual([inQuietHours(night, at(23)), inQuietHours(night, at(6, 59)), inQuietHours(night, at(7)), inQuietHours(night, at(12))], [true, true, false, false]);
+  assert.deepEqual([inQuietHours({ from: 0, to: 480 }, at(0)), inQuietHours({ from: 0, to: 480 }, at(8))], [true, false]);
+  assert.equal(inQuietHours(null, at(23)), false);
+  assert.deepEqual(readQuietHours('1320-420'), night);
+  assert.equal(readQuietHours('off'), null);
+  assert.equal(readQuietHours('420-420'), null);
+  assert.equal(quietLabel(night), '22:00–07:00');
+  const background = readFileSync(new URL('../lib/background.ts', import.meta.url), 'utf8');
+  assert.match(background, /const hush = inQuietHours\(quietHours, new Date\(\)\) && !\(pocket === undefined && soundsInQuiet\(notify\)\);/);
+  assert.match(background, /if \(loud && callAudio\?\.tellMessagesAs\) callAudio\.tellMessagesAs\(unseenCount\(\), false, null, loud\);/);
+  // Android's question for notices waits for the first message or call, not the opening.
+  assert.doesNotMatch(background, /\n\s+await askNotices\(\);/);
+  const notices = readFileSync(new URL('../modules/erevos-call/android/src/main/java/expo/modules/erevoscall/Notices.kt', import.meta.url), 'utf8');
+  assert.match(notices, /setBypassDnd\(true\)/);
+  assert.match(notices, /"urgent" -> URGENT_CHANNEL/);
+});

@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useEffect, useRef, useState } from 'react';
+import { wantNotices } from '../lib/background';
 import { AppState, Modal } from 'react-native';
 
 import { callAudio } from '../modules/erevos-call';
@@ -62,6 +63,7 @@ export function watchCalls(): () => void {
   };
   // The ringtone of `chat`, as it has one of its own, or the phone's; with the notice too in the background.
   const ring = (video: boolean, chat: string) => {
+    wantNotices();
     const tone = chat ? chatNotify(chat)?.ring : undefined;
     if (tone === undefined) audio(() => callAudio?.ring?.(video, AppState.currentState !== 'active'));
     else audio(() => callAudio?.ring?.(video, AppState.currentState !== 'active', tone));

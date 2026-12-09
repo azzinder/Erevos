@@ -44,6 +44,10 @@ object Notices {
   // can sound as each chat says. A channel's sound is fixed once it is made, so one per chat would
   // be needed otherwise, each named in Android's settings.
   const val OWN_CHANNEL = "erevos-messages-own"
+  // The same notice for a chat marked Important (#145 Ο): it comes down over the screen. And for
+  // one marked Urgent, which also asks to pass Do Not Disturb, where the phone lets it.
+  const val IMPORTANT_CHANNEL = "erevos-messages-important"
+  const val URGENT_CHANNEL = "erevos-messages-urgent"
   // That Erevos stopped receiving in the background, closed by Android or locked: shows, without sound.
   private const val STOPPED_CHANNEL = "erevos-stopped"
 
@@ -142,6 +146,8 @@ object Notices {
       manager.getNotificationChannel(MESSAGES_CHANNEL)?.let { it.name = say(context, "Messages", "Μηνύματα"); manager.createNotificationChannel(it) }
       manager.getNotificationChannel(QUIET_CHANNEL)?.let { it.name = say(context, "Messages without sound", "Μηνύματα χωρίς ήχο"); manager.createNotificationChannel(it) }
       manager.getNotificationChannel(OWN_CHANNEL)?.let { it.name = say(context, "Messages with a chat's own sound", "Μηνύματα με δικό τους ήχο"); manager.createNotificationChannel(it) }
+      manager.getNotificationChannel(IMPORTANT_CHANNEL)?.let { it.name = say(context, "Important messages", "Σημαντικά μηνύματα"); manager.createNotificationChannel(it) }
+      manager.getNotificationChannel(URGENT_CHANNEL)?.let { it.name = say(context, "Urgent messages", "Επείγοντα μηνύματα"); manager.createNotificationChannel(it) }
       manager.getNotificationChannel(STOPPED_CHANNEL)?.let { it.name = say(context, "Not receiving", "Χωρίς λήψη"); manager.createNotificationChannel(it) }
     }
     if (manager.getNotificationChannel(RECEIVING_CHANNEL) == null) {
@@ -197,6 +203,24 @@ object Notices {
           setSound(null, null as AudioAttributes?)
           enableVibration(false)
           setShowBadge(true)
+          lockscreenVisibility = Notification.VISIBILITY_PRIVATE
+        },
+      )
+    }
+    if (manager.getNotificationChannel(IMPORTANT_CHANNEL) == null) {
+      manager.createNotificationChannel(
+        NotificationChannel(IMPORTANT_CHANNEL, say(context, "Important messages", "Σημαντικά μηνύματα"), NotificationManager.IMPORTANCE_HIGH).apply {
+          setShowBadge(true)
+          lockscreenVisibility = Notification.VISIBILITY_PRIVATE
+        },
+      )
+    }
+    if (manager.getNotificationChannel(URGENT_CHANNEL) == null) {
+      manager.createNotificationChannel(
+        NotificationChannel(URGENT_CHANNEL, say(context, "Urgent messages", "Επείγοντα μηνύματα"), NotificationManager.IMPORTANCE_HIGH).apply {
+          setShowBadge(true)
+          // Kept only where the phone lets an app's channel through Do Not Disturb; else the owner allows it in Android's settings.
+          setBypassDnd(true)
           lockscreenVisibility = Notification.VISIBILITY_PRIVATE
         },
       )
@@ -377,21 +401,28 @@ object Notices {
   // sound (`quiet`) came, it shows on the silent channel; one sent without sound only counts. One
   // from a chat with a sound of its own (`sound`, its address) shows without the channel's sound,
   // and its own plays.
-  fun messages(context: Context, count: Int, quiet: Boolean, sound: String? = null) {
+  // `level`: "urgent" or "important" for a chat marked so (#145 Ο), its own channel; else as before.
+  fun messages(context: Context, count: Int, quiet: Boolean, sound: String? = null, level: String? = null) {
     channels(context)
     val manager = manager(context)
     // Swiped away, it shows anew.
     val shown = showing(manager, count)
     if (!shown) on = null
+    val loud = when (level) {
+      "urgent" -> URGENT_CHANNEL
+      "important" -> IMPORTANT_CHANNEL
+      else -> MESSAGES_CHANNEL
+    }
     val channel = when {
       quiet -> on ?: QUIET_CHANNEL
       !sound.isNullOrEmpty() -> if (on == MESSAGES_CHANNEL) MESSAGES_CHANNEL else OWN_CHANNEL
-      else -> MESSAGES_CHANNEL
+      else -> loud
     }
     val alert = !quiet && sound.isNullOrEmpty()
-    // A notice that showed silently is taken away first, or the one that should sound would not;
-    // so is one Erevos does not know about, shown before Android closed it and it started again.
-    if (alert && shown && on != MESSAGES_CHANNEL) manager.cancel(MESSAGES_ID)
+    // A notice that showed silently, or on another channel, is taken away first, or the one that
+    // should sound would not; so is one Erevos does not know about, shown before Android closed it
+    // and it started again.
+    if (alert && shown && on != channel) manager.cancel(MESSAGES_ID)
     // Its sound plays instead of a chat's own that still does.
     if (alert) stopChime()
     show(context, count, channel, !alert)
@@ -428,7 +459,7 @@ object Notices {
       .setContentText(text)
       .setNumber(count)
       .setCategory(Notification.CATEGORY_MESSAGE)
-      .setPriority(Notification.PRIORITY_DEFAULT)
+      .setPriority(if (channel == IMPORTANT_CHANNEL || channel == URGENT_CHANNEL) Notification.PRIORITY_HIGH else Notification.PRIORITY_DEFAULT)
       .setVisibility(Notification.VISIBILITY_PRIVATE)
       .setPublicVersion(locked)
       .setOnlyAlertOnce(silent)

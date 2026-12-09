@@ -1645,6 +1645,14 @@ weiter. **Nachrichtenton** und **Klingelton** geben ihm einen eigenen Ton für s
 aus Androids eigener Liste von Tönen, oder **Ohne Ton**. In den Details eines Chats sagt die Zeile dann **Stumm bis**
 und die Uhrzeit, oder **Eigene Töne**.
 
+**Wie es dich benachrichtigt:** **Dringend** erscheint oben auf dem Bildschirm, klingt auch in den Ruhezeiten und
+bittet, Bitte nicht stören zu durchbrechen, wo das Handy es erlaubt; **Wichtig** erscheint oben und klingt in den
+Ruhezeiten; **Normal** ist, wie es die Einstellungen der App sagen; **Leise** zeigt die Mitteilung ohne Ton; **Nur in
+der Liste** ist für immer stumm. Die **Ruhezeiten** sind unter **Einstellungen** → **Benachrichtigungen** → **Im Hintergrund**: ab
+22:00, 23:00 oder Mitternacht macht eine Nachricht keinen Ton, außer ihr Chat ist Dringend oder Wichtig; Anrufe
+klingeln. Android fragt, ob Erevos Mitteilungen zeigen darf, wenn die erste Nachricht oder der erste Anruf kommt, nicht
+beim ersten Öffnen.
+
 **Warum:** Ein stummer Chat zählt in der Liste weiter, damit nichts verloren geht, was kam: Nur das Telefon ruft dich
 nicht mehr zu ihm. Seine Töne bleiben nur auf diesem Telefon, mit dem Chat in den verschlüsselten Daten des Bereichs,
 weil jedes Telefon seine eigenen Töne hat: Ein verknüpftes Gerät behält seine eigenen, und das andere Telefon erfährt

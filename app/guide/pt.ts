@@ -1540,6 +1540,13 @@ mostrando, com um sino riscado, e as chamadas continuam tocando. **Som das mensa
 próprio para as mensagens e para as chamadas, da própria lista de sons do Android, ou **Sem som**. Nos detalhes de uma
 conversa a linha diz então **Em silêncio até** e a hora, ou **Sons próprios**.
 
+**Como avisa você:** **Urgente** desce sobre a tela, toca também nas horas de silêncio e pede para passar o Não
+perturbe, onde o celular permite; **Importante** desce sobre a tela e toca nas horas de silêncio; **Normal** segue as
+configurações do app; **Silencioso** mostra a notificação sem som; **Só na lista** fica silenciado para sempre. As
+**Horas de silêncio** ficam em **Configurações** → **Notificações** → **Em segundo plano**: a partir das 22:00, das 23:00 ou da
+meia-noite, uma mensagem não toca, a menos que a conversa seja Urgente ou Importante; as chamadas tocam. O Android
+pergunta se o Erevos pode mostrar notificações quando chega a primeira mensagem ou chamada, não na primeira abertura.
+
 **Por quê:** uma conversa em silêncio continua contando na lista, para que nada do que chegou se perca: só o celular
 para de chamar você até ela. Os sons dela ficam só neste celular, com a conversa nos dados criptografados do espaço,
 porque cada celular tem os próprios sons: um dispositivo conectado guarda os dele, e o outro celular não sabe nada

@@ -479,6 +479,12 @@ class ErevosCallModule : Module() {
       null
     }
 
+    // The same, on the channel of the chat's level (#145 Ο): "urgent", "important" or "" for the usual.
+    Function("tellMessagesAs") { count: Int, quiet: Boolean?, sound: String?, level: String? ->
+      context?.let { Notices.messages(it, count, quiet == true, sound, level) }
+      null
+    }
+
     // Some were read in Erevos: the notice, if it shows, says how many are left, without sound.
     Function("recountMessages") { count: Int ->
       context?.let { Notices.recountMessages(it, count) }
