@@ -17,7 +17,7 @@ import { enterHiddenScreen, useOpenHiddenPlace } from '../lib/hidden-contacts';
 import { mark, t } from '../lib/i18n';
 import { checkLinkCode, linkCodeLink } from '../lib/link-code';
 import { canQuickLink } from '../lib/link-nostr';
-import { checkQuick, type QuickCode } from '../lib/link-quick';
+import { checkQuick, parseQuick, type QuickCode } from '../lib/link-quick';
 import { matrixWaiting } from '../lib/linked-accounts';
 import { placeChanged } from '../lib/receiver';
 import { createQueue, toHex } from '../lib/relay';
@@ -277,6 +277,14 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
   // ---- On the phone ----
 
   async function read(text: string) {
+    // A computer's short code pasted, not read by the camera: the same way as when the camera opens it.
+    const short = parseQuick(text);
+    if (short) {
+      setPasted('');
+      if (place) setNote(t('Inside hidden chats, link with the code Link to my phone shows inside the same hidden chats on the computer.'));
+      else setQuick(short);
+      return;
+    }
     await run(async () => {
       if (!links) return;
       setAsked(await links.prepare(text));
