@@ -28,4 +28,6 @@ export const chatNotify: Record<string, string> = {
   "No notice and no sound: its messages show in the list only. Calls still ring.": "Ούτε ειδοποίηση ούτε ήχος: τα μηνύματά της φαίνονται μόνο στη λίστα. Οι κλήσεις χτυπούν κανονικά.",
   "Quiet hours": "Ήσυχες ώρες",
   "In those hours a message makes no sound: its notice shows quietly. Chats marked Urgent or Important still sound, and calls ring.": "Αυτές τις ώρες ένα μήνυμα δεν κάνει ήχο: η ειδοποίησή του φαίνεται αθόρυβα. Οι συνομιλίες με «Επείγον» ή «Σημαντικό» ακούγονται, και οι κλήσεις χτυπούν.",
+  "New message": "Νέο μήνυμα",
+  "Opens the chat it came in": "Ανοίγει τη συνομιλία όπου ήρθε",
 };

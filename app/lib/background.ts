@@ -6,6 +6,7 @@ import { AppRegistry, AppState, PermissionsAndroid, Platform } from 'react-nativ
 
 import { soundsInQuiet, tellsThrough } from '../lock/chat-notify';
 import { inQuietHours, readQuietHours, type QuietHours } from './quiet-hours';
+import { inAppWanted, noticeInApp } from './in-app-notice';
 import { loadBatteryMode, onBatteryMode, type BatteryMode } from './battery-mode';
 import { openDoors } from '../lock/doors';
 import { currentSpace } from '../lock/keys';
@@ -197,6 +198,8 @@ export function messageCame(quiet = false, where = '', chat = where, times = 1, 
     if (!silent) chime(sound);
     return;
   }
+  // Another chat is open: a strip over it says who wrote, with Reply (components/in-app-notice.tsx).
+  if (inAppWanted(appShown(), where, chat, onScreen)) noticeInApp(chat);
   count.came(where, chat, times, tag);
   // Urgent and important come down over the screen, on channels of their own (a build before them as usual).
   const loud = !silent && !sound && (level === 'urgent' || level === 'important') ? level : '';

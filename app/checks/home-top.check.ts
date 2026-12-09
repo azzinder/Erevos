@@ -338,3 +338,24 @@ test('a chat in five levels; quiet hours over midnight; urgent and important sou
   assert.match(notices, /setBypassDnd\(true\)/);
   assert.match(notices, /"urgent" -> URGENT_CHANNEL/);
 });
+
+test('a strip inside Erevos for a message in another chat of the space: never the open one, a hidden one, nor where nothing is open; its line only where the list shows it', async () => {
+  const { inAppWanted, rowOf, noticeLine } = await import('../lib/in-app-notice');
+  assert.equal(inAppWanted(true, 'chat:aa', 'chat:aa', 'chat:bb'), true);
+  assert.equal(inAppWanted(true, 'group:g1', 'group:g1', 'chat:bb'), true);
+  assert.equal(inAppWanted(true, 'chat:aa', 'chat:aa', 'chat:aa'), false);
+  assert.equal(inAppWanted(true, 'chat:aa', 'chat:aa', null), false);
+  assert.equal(inAppWanted(false, 'chat:aa', 'chat:aa', 'chat:bb'), false);
+  assert.equal(inAppWanted(true, 'hidden:1', 'chat:aa', 'chat:bb'), false);
+  assert.equal(inAppWanted(true, 'sms:1', 'sms:1', 'chat:bb'), false);
+  const row = (identity: string, extra = {}) => ({ identity, name: 'N', last: 'hello', mine: false, mark: 0, at: 1, unread: 1, timer: 0, imported: false, avatar: null, sms: '', lastSms: false, ...extra }) as never;
+  const rows = [row('aa'), row('group:g1')];
+  assert.equal((rowOf('chat:aa', rows) as { identity: string }).identity, 'aa');
+  assert.equal((rowOf('group:g1', rows) as { identity: string }).identity, 'group:g1');
+  assert.equal(rowOf('chat:zz', rows), null);
+  assert.equal(noticeLine(row('aa')), 'hello');
+  assert.equal(noticeLine(row('aa', { locked: true })), '');
+  assert.equal(noticeLine(row('aa', { fades: true })), '');
+  const background = readFileSync(new URL('../lib/background.ts', import.meta.url), 'utf8');
+  assert.match(background, /if \(inAppWanted\(appShown\(\), where, chat, onScreen\)\) noticeInApp\(chat\);/);
+});

@@ -1551,6 +1551,11 @@ sempre. Le **Ore di silenzio** sono in **Impostazioni** → **Notifiche** → **
 mezzanotte un messaggio non suona, a meno che la sua chat sia Urgente o Importante; le chiamate squillano. Android chiede
 se Erevos può mostrare notifiche quando arriva il primo messaggio o la prima chiamata, non alla prima apertura.
 
+**Dentro Erevos:** con una chat aperta, un messaggio in un’altra chat dello spazio mostra in alto una striscia per
+qualche secondo, con chi ha scritto, una riga del messaggio (nessuna dove l’elenco non la mostra, come in una chat con
+PIN o un messaggio che scompare) e **Rispondi**, che apre quella chat. Mai per le chat nascoste, né per una chat
+silenziata.
+
 **Perché:** una chat in silenzio conta comunque nella lista, così niente di ciò che è arrivato va perso: solo il
 telefono smette di chiamarti lì. I suoi suoni restano solo su questo telefono, con la chat nei dati cifrati dello
 spazio, perché ogni telefono ha i suoi suoni: un dispositivo collegato tiene i suoi, e l’altro telefono non ne sa

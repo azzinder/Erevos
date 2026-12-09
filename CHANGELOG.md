@@ -12,6 +12,8 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **A strip for another chat** (#145, part Ο): with a chat open, a message in another chat of the space shows at the
+  top for a few seconds who wrote, a line of it where the list shows one, and **Reply**. Never for hidden or muted chats.
 - **How a chat tells you** (#145, part Ο): in a chat's **Notifications**, five levels: **Urgent** (comes down over the
   screen, sounds in the quiet hours, asks to pass Do Not Disturb where the phone lets it), **Important**, **Normal**,
   **Quiet** (no sound) and **Only in the list**. **Quiet hours** (22:00, 23:00 or midnight to morning) under

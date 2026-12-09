@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { router, Stack, useGlobalSearchParams, useRootNavigationState, usePathname, type Href } from 'expo-router';
+import { InAppNoticeHost } from '../components/in-app-notice';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, Linking, Platform, View } from 'react-native';
@@ -967,6 +968,7 @@ function Shell({ lang, phase, error, lockState, onUnlock, onRetry, onMoveLater, 
       </Stack>
       <OpenLink key={`link-${phase.space}-${lang}`} />
       <Receiver space={phase.space} />
+      <InAppNoticeHost />
       <CallHost key={`call-${phase.space}`} />
       <HiddenRingHost key={`ring-${phase.space}`} />
       <AlertHost />

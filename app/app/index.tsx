@@ -48,6 +48,7 @@ import { lang, mark, plural, t, tFor } from '../lib/i18n';
 import { armReminders, myNotes, onNotesChanged, writeNote, type Note } from '../lib/myself';
 import { CURRENT_BUILD } from '../lib/release-look';
 import { loadNotice, onNotice, shownRelease, type Told } from '../lib/release-notice';
+import { setNoticeRows } from '../lib/in-app-notice';
 import { buildInbox, filterInbox, groupRows, inboxParts, matrixInboxRows, mergeRows, nostrInboxRows, rowOn, showsIn, shownName, tabUnread, xmppInboxRows, type InboxGroup, type InboxRow, type InboxShow, type InboxSms } from '../lib/inbox';
 import { askReadAll, readAll as readRows, toRead, toReadIn } from '../lib/read-all';
 import { moduleOn, onModulesChange, useModules } from '../lib/modules';
@@ -187,6 +188,10 @@ function Home() {
   // Whether a module on receives while Erevos is in the background (lib/modules.ts): the SMS and the Phone come by Android.
   const receivesAway = erevosOn || modules.has('nostr') || modules.has('matrix') || modules.has('xmpp');
   const [rows, setRows] = useState<InboxRow[] | null>(null);
+  // The rows the strip over another chat reads its who and its line from (lib/in-app-notice.ts).
+  const rowsShown = useRef<readonly InboxRow[]>([]);
+  rowsShown.current = rows ?? [];
+  useEffect(() => setNoticeRows(() => rowsShown.current), []);
   // As last read while this space is open, so that back from the password screen the line shows
   // what holds from its first drawing, never "No relay yet" while the chats are still read.
   const [relay, setRelay] = useState<Relay>(() => {

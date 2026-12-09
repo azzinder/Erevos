@@ -1636,6 +1636,11 @@ en sourdine pour toujours. Les **Heures calmes** sont dans **Réglages** → **N
 demande si Erevos peut afficher des notifications quand le premier message ou le premier appel arrive, pas à la première
 ouverture.
 
+**Dans Erevos :** avec une discussion ouverte, un message dans une autre discussion de l’espace montre en haut un
+bandeau pendant quelques secondes, avec qui a écrit, une ligne du message (aucune là où la liste n’en montre pas, comme
+pour une discussion avec PIN ou un message qui disparaît) et **Répondre**, qui ouvre cette discussion. Jamais pour les
+discussions cachées, ni pour une discussion en sourdine.
+
 **Pourquoi :** une discussion en sourdine compte toujours dans la liste, pour que rien de ce qui est arrivé ne se perde :
 seul le téléphone cesse de t’y appeler. Ses sons sont gardés sur ce téléphone seulement, avec la discussion dans les
 données chiffrées de l’espace, car chaque téléphone a ses propres sons : un appareil associé garde les siens, et l’autre

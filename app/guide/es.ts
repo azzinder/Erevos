@@ -1553,6 +1553,10 @@ silenciado para siempre. Las **Horas de silencio** están en **Ajustes** → **N
 Android pregunta si Erevos puede mostrar avisos cuando llega el primer mensaje o la primera llamada, no al abrir Erevos
 por primera vez.
 
+**Dentro de Erevos:** con un chat abierto, un mensaje en otro chat del espacio muestra arriba una franja unos
+segundos, con quién escribió, una línea suya (ninguna donde la lista no la muestra, como en un chat con PIN o un
+mensaje que desaparece) y **Responder**, que abre ese chat. Nunca para chats ocultos, ni para un chat silenciado.
+
 **Por qué:** un chat silenciado sigue contando en la lista, para que no se pierda nada de lo que llegó: solo el
 teléfono deja de llamarte a él. Sus sonidos se guardan solo en este teléfono, con el chat en los datos cifrados del
 espacio, porque cada teléfono tiene sus propios sonidos: un dispositivo vinculado guarda los suyos, y el otro teléfono

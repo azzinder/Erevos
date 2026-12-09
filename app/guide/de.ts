@@ -1653,6 +1653,11 @@ der Liste** ist für immer stumm. Die **Ruhezeiten** sind unter **Einstellungen*
 klingeln. Android fragt, ob Erevos Mitteilungen zeigen darf, wenn die erste Nachricht oder der erste Anruf kommt, nicht
 beim ersten Öffnen.
 
+**In Erevos:** Ist ein Chat offen, zeigt eine Nachricht in einem anderen Chat des Raums oben für ein paar Sekunden
+einen Streifen, mit wer schrieb, einer Zeile davon (keine, wo die Liste keine zeigt, wie bei einem Chat mit PIN oder
+einer Nachricht, die verschwindet) und **Antworten**, das diesen Chat öffnet. Nie für versteckte Chats, noch für einen
+stummen Chat.
+
 **Warum:** Ein stummer Chat zählt in der Liste weiter, damit nichts verloren geht, was kam: Nur das Telefon ruft dich
 nicht mehr zu ihm. Seine Töne bleiben nur auf diesem Telefon, mit dem Chat in den verschlüsselten Daten des Bereichs,
 weil jedes Telefon seine eigenen Töne hat: Ein verknüpftes Gerät behält seine eigenen, und das andere Telefon erfährt
