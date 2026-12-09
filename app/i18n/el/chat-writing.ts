@@ -15,4 +15,5 @@ export const chatWriting: Record<string, string> = {
   "Change the words": "Άλλαξε τις λέξεις",
   "You can write as usual. Texts go by {ways}; photos, files and voice messages wait here, encrypted, and go by themselves once the server answers.": "Γράφεις κανονικά. Τα κείμενα πάνε με {ways}· φωτογραφίες, αρχεία και φωνητικά περιμένουν εδώ, κρυπτογραφημένα, και φεύγουν μόνα τους μόλις απαντήσει ο server.",
   "You can write as usual. What you send waits here, encrypted, and goes by itself once a way opens.": "Γράφεις κανονικά. Ό,τι στείλεις περιμένει εδώ, κρυπτογραφημένο, και φεύγει μόνο του μόλις ανοίξει ένας δρόμος.",
+  "Say hello 👋": "Πες γεια 👋",
 };

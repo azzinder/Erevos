@@ -202,3 +202,10 @@ test('a text that did not go: back in the field with Try again over the bar; a s
   assert.match(composer, /t\('Not sent: the words are back in the field'\)/);
   assert.match(composer, /input\.current\?\.focus\(\);/);
 });
+
+test('empty screens: a chat with nothing yet offers a first word, home with no chats Add a contact', () => {
+  const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
+  assert.match(chat, /title=\{t\('Say hello 👋'\)\}/);
+  const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
+  assert.match(home, /<Button title=\{t\('Add a contact'\)\} compact onPress=\{\(\) => router\.push\(newChat\)\} \/>/);
+});

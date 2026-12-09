@@ -34,6 +34,7 @@ import { ListSection, Services, type Service } from '../components/services';
 import { SmsActions, type SmsTarget } from '../components/sms-actions';
 import { SmsHome } from '../components/sms-home';
 import { SwipeTabs } from '../components/swipe-tabs';
+import { Halo } from '../components/halo';
 import { Button, Chip, font, fontStyle, Input, Row, Sheet, Text } from '../components/ui';
 import { offerUndo, UndoBar, UNDO_SHOWS } from '../components/undo-bar';
 import { ask } from '../lib/alert';
@@ -1221,8 +1222,11 @@ function Home() {
                 // Ready, with the first person to add (components/first-home.tsx).
                 <FirstHome />
               ) : (
+                // No chats (#145 Θ6): the logo in a soft halo, and the first step one tap away.
                 <View style={styles.empty}>
-                  <Logo size={64} />
+                  <Halo size={72}>
+                    <Logo size={64} />
+                  </Halo>
                   <Text variant="heading" style={styles.emptyText}>
                     {t('No chats yet')}
                   </Text>
@@ -1231,6 +1235,7 @@ function Home() {
                       {t("No account and no phone number. Share your contact link or QR code, or add someone else's, to start a chat.")}
                     </Text>
                   ) : null}
+                  {erevosOn && newChat && newChat !== 'sms' ? <Button title={t('Add a contact')} compact onPress={() => router.push(newChat)} /> : null}
                 </View>
               )
             )

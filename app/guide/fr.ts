@@ -185,6 +185,8 @@ message vocal bougent pendant la lecture, une lumière lente tourne autour du mi
 
 **Quand un message ne part pas :** si un texte ne peut ni partir ni attendre, ses mots reviennent dans le champ, et une bande douce au-dessus de la barre de message dit **Non envoyé : le texte est revenu dans le champ**, avec la raison. **Réessayer** l’envoie encore une fois ; **Modifier le texte** vous place dans le champ pour le corriger ; **✕** masque la bande. Quand le serveur ne répond pas pendant un moment, une bande au-dessus de la barre d’une discussion dit que vous pouvez écrire comme d’habitude : les textes passent par les chemins qui les prennent encore, et les photos, fichiers et messages vocaux attendent ici, chiffrés, et partent d’eux-mêmes dès que le serveur répond ; ou, quand rien ne prend les messages, que ce que vous envoyez attend ici, chiffré. **✕** la masque jusqu’à ce qu’elle dise autre chose. Pas dans les discussions cachées.
 
+**Écrans vides :** une discussion sans message montre ce qu’elle garde dans un halo doux, avec **Dire bonjour 👋** pour envoyer un premier mot d’un toucher ; l’accueil sans discussion a **Ajouter un contact**.
+
 **Épinglées et archivées :** garde le doigt sur n’importe quelle discussion de l’écran d’accueil, d’un contact ou d’un
 groupe{~, |}{+sur Matrix, XMPP, Nostr ou en SMS}{-{~ou d’une conversation SMS}}, pour **Épingler en haut**, **Archiver** et, sur Android, **Mettre cette
 discussion en sourdine**. Au plus 10 discussions restent épinglées. Une discussion archivée quitte la liste jusqu’à ce

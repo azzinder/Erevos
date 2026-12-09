@@ -12,6 +12,8 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Empty screens** (#145, part Θ6): an empty chat shows a soft halo and **Say hello 👋**; home with no chats has
+  **Add a contact**.
 - **Mark as not read** (#145): on the home screen, swipe a chat with nothing to read to the right to mark it not read,
   with a dot, on this device only: the other side is not told. Opening it from the list, a new message or another swipe
   takes the dot away.

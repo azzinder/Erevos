@@ -172,6 +172,8 @@ and a contact's chat opens beside the list instead of over it; from 1280 points 
 
 **When a message does not go:** if a text cannot go and cannot wait either, its words come back in the field, and a soft strip over the message bar says **Not sent: the words are back in the field**, with why. **Try again** sends it once more; **Change the words** puts you in the field to fix them; **✕** hides the strip. When the server cannot be reached for a while, a strip over the bar of a chat says you can write as usual: texts go by the ways that still take them, and photos, files and voice messages wait here, encrypted, and go by themselves once the server answers; or, when nothing takes messages, that what you send waits here, encrypted. **✕** hides it until it says something else. Not in hidden chats.
 
+**Empty screens:** a chat with no messages yet shows what it keeps in a soft halo, with **Say hello 👋** to send a first word in one tap; home with no chats has **Add a contact**.
+
 **Pinned and archived:** hold any chat down on the home screen, a contact's or a group's{~, |}{+on Matrix, XMPP, Nostr or
 SMS}{-{~or an SMS conversation}}, for **Pin to the top**, **Archive** and, on Android, **Mute this chat**. At most 10 chats stay pinned. An
 archived chat leaves the list until a new message comes from it; tap **Archived** at the top to see what you archived,{~

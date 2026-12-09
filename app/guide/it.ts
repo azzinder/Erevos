@@ -178,6 +178,8 @@ stanno accanto alla chat.}
 
 **Quando un messaggio non parte:** se un testo non può partire né aspettare, le sue parole tornano nel campo, e una striscia morbida sopra la barra del messaggio dice **Non inviato: il testo è tornato nel campo**, con il motivo. **Riprova** lo invia ancora una volta; **Cambia il testo** ti porta nel campo per correggerlo; **✕** nasconde la striscia. Quando il server non risponde per un po’, una striscia sopra la barra di una chat dice che puoi scrivere come sempre: i testi passano dalle vie che li prendono ancora, e foto, file e messaggi vocali aspettano qui, cifrati, e partono da soli appena il server risponde; oppure, quando niente prende i messaggi, che ciò che invii aspetta qui, cifrato. **✕** la nasconde finché non dice altro. Non nelle chat nascoste.
 
+**Schermate vuote:** una chat senza messaggi mostra ciò che custodisce in un alone morbido, con **Saluta 👋** per inviare una prima parola con un tocco; la home senza chat ha **Aggiungi un contatto**.
+
 **Fissate e archiviate:** tieni premuta una chat qualsiasi nella schermata principale, di un contatto o di un gruppo{~,
 |}{+su Matrix, XMPP, Nostr o SMS}{-{~o una conversazione SMS}}, per **Fissa in alto**, **Archivia** e, su Android, **Silenzia questa chat**. Al massimo
 10 chat restano fissate. Una chat archiviata lascia l’elenco finché non ne arriva un nuovo messaggio; tocca

@@ -15,4 +15,5 @@ export const chatWriting: Record<string, string> = {
   "Change the words": "Cambia il testo",
   "You can write as usual. Texts go by {ways}; photos, files and voice messages wait here, encrypted, and go by themselves once the server answers.": "Puoi scrivere come sempre. I testi passano da {ways}; foto, file e messaggi vocali aspettano qui, cifrati, e partono da soli appena il server risponde.",
   "You can write as usual. What you send waits here, encrypted, and goes by itself once a way opens.": "Puoi scrivere come sempre. Ciò che invii aspetta qui, cifrato, e parte da solo appena si apre una via.",
+  "Say hello 👋": "Saluta 👋",
 };

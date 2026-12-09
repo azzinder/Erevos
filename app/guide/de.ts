@@ -187,6 +187,8 @@ Kontakts neben dem Chat.}
 
 **Wenn eine Nachricht nicht geht:** Kann ein Text weder gehen noch warten, kommt sein Wortlaut zurück ins Feld, und ein sanfter Streifen über der Nachrichtenleiste sagt **Nicht gesendet: Der Text steht wieder im Feld**, mit dem Grund. **Erneut versuchen** sendet ihn noch einmal; **Text ändern** setzt dich ins Feld, um ihn zu korrigieren; **✕** blendet den Streifen aus. Ist der Server eine Weile nicht erreichbar, sagt ein Streifen über der Leiste eines Chats, dass du wie gewohnt schreiben kannst: Texte gehen über die Wege, die sie noch nehmen, und Fotos, Dateien und Sprachnachrichten warten hier verschlüsselt und gehen von selbst, sobald der Server antwortet; oder, wenn nichts Nachrichten nimmt, dass was du sendest hier verschlüsselt wartet. **✕** blendet ihn aus, bis er etwas anderes sagt. Nicht in versteckten Chats.
 
+**Leere Bildschirme:** Ein Chat ohne Nachrichten zeigt in einem sanften Lichtkranz, was er bewahrt, mit **Hallo sagen 👋** für ein erstes Wort mit einem Tippen; die Startseite ohne Chats hat **Kontakt hinzufügen**.
+
 **Angeheftet und archiviert:** Halte auf dem Startbildschirm einen beliebigen Chat gedrückt, den eines Kontakts oder
 einer Gruppe{~, |}{+bei Matrix, XMPP, Nostr oder SMS}{-{~auch eine SMS-Unterhaltung}}, für **Oben anheften**, **Archivieren** und, auf Android, **Diesen Chat
 stummschalten**. Höchstens 10 Chats bleiben angeheftet. Ein archivierter Chat verlässt die Liste, bis eine neue

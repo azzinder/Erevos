@@ -8885,11 +8885,25 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               </>
             )}
             {selected && visible.length === 0 && imported.length === 0 && chatSms.messages.length === 0 ? (
+              // An empty chat (#145 Θ6): a soft halo, what it keeps, and a first word one tap away.
               <View style={styles.hello}>
-                <ShieldIcon color={colors.textFaint} size={28} />
+                <Halo size={64}>
+                  <ShieldIcon color={colors.accentText} size={30} />
+                </Halo>
                 <Text variant="caption" tone="muted" style={styles.divider}>
                   {t('No messages yet. What you write here is end-to-end encrypted, and kept sealed on this phone.')}
                 </Text>
+                {selectedContact && !editing ? (
+                  <Button
+                    title={t('Say hello 👋')}
+                    kind="secondary"
+                    compact
+                    onPress={() => {
+                      draft.set('👋');
+                      void send();
+                    }}
+                  />
+                ) : null}
               </View>
             ) : null}
             {lines.slice(firstLine, lastLine).map((line, k) => {

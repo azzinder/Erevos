@@ -173,6 +173,8 @@ razgovora.}
 
 **Kada poruka ne ode:** ako tekst ne može otići ni čekati, njegove riječi se vraćaju u polje, a blaga traka iznad trake za poruku kaže **Nije poslano: tekst je ponovo u polju**, s razlogom. **Pokušajte ponovo** ga šalje još jednom; **Promijenite tekst** vas stavlja u polje da ga ispravite; **✕** skriva traku. Kada server neko vrijeme ne odgovara, traka iznad trake razgovora kaže da možete pisati kao i obično: tekstovi idu putevima koji ih još nose, a fotografije, datoteke i glasovne poruke čekaju ovdje, šifrirane, i odlaze same čim server odgovori; ili, kada ništa ne nosi poruke, da ono što pošaljete čeka ovdje, šifrirano. **✕** je skriva dok ne kaže nešto drugo. Ne u skrivenim razgovorima.
 
+**Prazni ekrani:** razgovor bez poruka pokazuje šta čuva u blagom oreolu, s **Recite zdravo 👋** za prvu riječ jednim dodirom; početni ekran bez razgovora ima **Dodaj kontakt**.
+
 **Prikvačeni i arhivirani:** na početnom ekranu zadržite bilo koji razgovor, s kontaktom ili grupom{+, na Matrixu,
 XMPP-u, Nostru ili u SMS-u}{-{~, pa i SMS razgovor}}, za **Prikvači na vrh**, **Arhiviraj** i, na Androidu, **Utišaj ovaj razgovor**. Najviše 10
 razgovora ostaje prikvačeno. Arhivirani razgovor napušta popis dok iz njega ne stigne nova poruka; dodirnite
