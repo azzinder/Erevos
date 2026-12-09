@@ -40,4 +40,8 @@ export const contactTrust: Record<string, string> = {
   "If you both say yes, you become contacts, and {name} is named as {by} named them. If you say no, {name} is not told.": "Si los dos decís que sí, os hacéis contactos, y {name} queda con el nombre que le dio {by}. Si dices que no, {name} no lo sabe.",
   "Say yes": "Decir que sí",
   "Say no": "Decir que no",
+  "Verified": "Verificado",
+  "Added · not verified yet": "Añadido · aún sin verificar",
+  "You both saw the same pictures, so it is surely them. What you write to each other is end-to-end encrypted.": "Habéis visto las mismas imágenes, así que seguro que es esa persona. Lo que os escribís está cifrado de extremo a extremo.",
+  "What you write to each other is end-to-end encrypted. To be sure it is them, verify when you meet: in the chat, tap their name, then Safety number.": "Lo que os escribís está cifrado de extremo a extremo. Para estar seguro de quién es, verificadlo cuando os veáis: en el chat, toca su nombre y luego Número de seguridad.",
 };

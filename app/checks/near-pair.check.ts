@@ -206,8 +206,12 @@ test('two phones beside each other show the same pictures, and both yeses give e
   assert.equal(foundA[0].id, foundB[0].id);
   assert.equal(foundA[0].pictures.length, NEAR_PICTURES);
   assert.deepEqual([foundA[0].waiting, foundA[0].refused, foundA[0].aside], [false, false, false]);
-  // Nothing that names an owner went yet.
-  for (const sent of air.sent) assert.ok(['hello', 'commit', 'share', 'open'].includes(sent.message?.t ?? ''), sent.text);
+  // Only the names went yet (#134), each encrypted with the key, after the shares: no link, and no name before a key.
+  for (const sent of air.sent) assert.ok(['hello', 'commit', 'share', 'open', 'name'].includes(sent.message?.t ?? ''), sent.text);
+  assert.ok(air.sent.findIndex((sent) => sent.message?.t === 'name') > air.sent.findIndex((sent) => sent.message?.t === 'open'));
+  assert.equal(foundA[0].name, 'Owner of b');
+  assert.equal(foundB[0].name, 'Owner of a');
+  assert.equal(air.said('a', 'name').length, 1);
   a.yes(foundA[0].id);
   await air.settle();
   assert.equal(a.found()[0].waiting, true);
@@ -548,7 +552,7 @@ test('what a pairing hands over is taken as a contact link only, never as an inv
   // The screens: the pictures' link and both ends of the code of 8 digits go the contact's way.
   const chat = readFileSync(join(import.meta.dirname, '..', 'app', 'chat.tsx'), 'utf8');
   for (const taken of [
-    'onJoined={(end) => void addPaired(end.link, end.name)}',
+    'onJoined={(end) => addNear(end.link, end.name)}',
     'onCodeLink={(link) => void addPaired(link)}',
     'onLink={(link) => void addPaired(link)}',
   ]) {
@@ -558,8 +562,43 @@ test('what a pairing hands over is taken as a contact link only, never as an inv
   assert.ok(contactAt > 0 && pairedAt > contactAt);
   const paired = chat.slice(pairedAt, chat.indexOf('\n  }\n', pairedAt));
   assert.ok(paired.includes('return addContactLink(link.trim(), said);'));
+  // The pictures' way (#134) reads a contact link itself, takes nothing else, and only then marks the contact checked.
+  const nearAt = chat.indexOf('  function addNear(');
+  assert.ok(nearAt > pairedAt);
+  const near = chat.slice(nearAt, chat.indexOf('\n  }\n', nearAt));
+  assert.ok(near.includes('const code = parseContact(link.trim());') && near.includes('if (!code) {'));
+  assert.ok(near.indexOf('void acceptContact(code,') < near.indexOf('e2e.markVerified(identity)'));
+  assert.ok(!near.includes('parseInvite') && !near.includes('parseWelcome') && !near.includes('addContact('));
   // And that way reads a contact link, and takes nothing else.
   const way = chat.slice(contactAt, pairedAt);
   assert.ok(way.includes('const code = parseContact(text);'));
   assert.ok(!/parseInvite|parseWelcome|parseTextInvite|joinRelay|takeWelcome|takeTextInvite|pastedLink/.test(way));
+});
+
+test('a name comes only with the pairing\'s key, is cleaned, and one from before that says none shows none (#134)', { skip: !coreReady }, async () => {
+  const air = new Air();
+  const [a, b] = [air.phone('a', N1), air.phone('b', N2)];
+  air.link('a', 'b');
+  await air.settle();
+  const id = a.found()[0].id;
+  // A name not encrypted with the key, and one for another pairing: neither is shown.
+  air.inject('a', 'to-b', { t: 'name', n: N2, to: N1, c: id, b: 'ab'.repeat(40) });
+  air.inject('a', 'to-b', { t: 'name', n: N2, to: N1, c: 'c'.repeat(64), b: air.said('b', 'name')[0].message!.t === 'name' ? (air.said('b', 'name')[0].message as { b: string }).b : '' });
+  await air.settle();
+  assert.equal(a.found()[0].name, 'Owner of b');
+  // A frame too long for a name is no frame.
+  assert.equal(readNear(nearFrame({ t: 'name', n: N2, to: N1, c: id, b: 'ab'.repeat(2000) })), null);
+  // The name's frame lost: it goes again with a hello, a few times at most.
+  const air2 = new Air();
+  air2.lose = (sent) => sent.message?.t === 'name' && air2.said(sent.from, 'name').length <= 1;
+  const [c, d] = [air2.phone('c', N1), air2.phone('d', N2)];
+  air2.link('c', 'd');
+  await air2.settle();
+  assert.equal(c.found()[0].name, '');
+  await air2.pass(3000);
+  assert.equal(c.found()[0].name, 'Owner of d');
+  assert.equal(d.found()[0].name, 'Owner of c');
+  for (let n = 0; n < 6; n++) await air2.pass(3000);
+  assert.ok(air2.said('c', 'name').length <= 3);
+  await Promise.all([a.stop(), b.stop(), c.stop(), d.stop()]);
 });

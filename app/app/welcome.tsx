@@ -31,23 +31,27 @@ export default function WelcomeScreen() {
 
   return (
     <Page>
-      <Text variant="title">{welcome.name ? t('{name} invites you to Erevos', { name: welcome.name }) : t('An invite to Erevos')}</Text>
-      <Text tone="muted">
-        {t('Join, and whoever invited you is your contact at once. What you write to each other is end-to-end encrypted. Erevos sets itself up to reach them, typing nothing. Take it only if it came from them.')}
+      <Text variant="title">{t('An invite to Erevos')}</Text>
+      <Text variant="bodyStrong">
+        {welcome.name ? t('{name} wants to start an encrypted conversation with you.', { name: welcome.name }) : t('Someone wants to start an encrypted conversation with you.')}
       </Text>
+      <Text tone="muted">
+        {t('Messages are protected with end-to-end encryption. They are your contact at once, and Erevos sets itself up to reach them, typing nothing. Take the invite only if it came from them.')}
+      </Text>
+      <Text variant="caption" tone="muted">{t('The name you see is not yet proof of who they are. You can verify it inside the conversation.')}</Text>
       <Card>
         <Field label={t('Their name')} hint={t('Only on this phone. You can change it later.')}>
           <Input value={name} onChangeText={setName} placeholder={t('Their name')} maxLength={MAX_NAME} />
         </Field>
       </Card>
       <Button
-        title={t('Join')}
+        title={t('Accept and start the conversation')}
         onPress={() => {
           offerWelcome({ ...welcome, name: name.trim() }, currentSpace().space);
           router.dismissTo('/chat');
         }}
       />
-      <TextButton title={t('Cancel')} onPress={() => router.dismissTo('/')} />
+      <TextButton title={t('Not now')} onPress={() => router.dismissTo('/')} />
     </Page>
   );
 }

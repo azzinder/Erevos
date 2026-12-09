@@ -44,10 +44,14 @@ export default function TextInviteScreen() {
         </>
       ) : (
         <>
-          <Text variant="title">{invite.name ? t('{name} invites you to Erevos', { name: invite.name }) : t('An invite to Erevos')}</Text>
-          <Text tone="muted">
-            {t('Join, and whoever invited you is your contact as soon as their phone hears of it. What you write to each other is end-to-end encrypted. Erevos sets itself up to reach them, typing nothing. Take it only if it came from them.')}
+          <Text variant="title">{t('An invite to Erevos')}</Text>
+          <Text variant="bodyStrong">
+            {invite.name ? t('{name} wants to start an encrypted conversation with you.', { name: invite.name }) : t('Someone wants to start an encrypted conversation with you.')}
           </Text>
+          <Text tone="muted">
+            {t('Messages are protected with end-to-end encryption. They are your contact as soon as their phone hears of it, and Erevos sets itself up to reach them, typing nothing. Take the invite only if it came from them.')}
+          </Text>
+          <Text variant="caption" tone="muted">{t('The name you see is not yet proof of who they are. You can verify it inside the conversation.')}</Text>
         </>
       )}
       <Card>
@@ -56,13 +60,13 @@ export default function TextInviteScreen() {
         </Field>
       </Card>
       <Button
-        title={invite.card ? t('Add') : t('Join')}
+        title={invite.card ? t('Add') : t('Accept and start the conversation')}
         onPress={() => {
           offerTextInvite({ ...invite, name: name.trim() }, currentSpace().space);
           router.dismissTo('/chat');
         }}
       />
-      <TextButton title={t('Cancel')} onPress={() => router.dismissTo('/')} />
+      <TextButton title={invite.card ? t('Cancel') : t('Not now')} onPress={() => router.dismissTo('/')} />
     </Page>
   );
 }

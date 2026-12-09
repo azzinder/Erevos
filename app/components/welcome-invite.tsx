@@ -175,7 +175,7 @@ export function WelcomeInvite({ visible, inline = false, onPlain, e2e, relay, on
         const own = await onOwnLine(relay);
         if (!own) {
           setFailed(
-            t('Your phone cannot let anyone in to your server yet: it uses a token typed in, not one of its own. On New chat, under For advanced users, sign in to the server below the Token, or take an invite to it, then make this invite again.'),
+            t('Your phone cannot let anyone in to your server yet: it uses a token typed in, not one of its own. On Add a contact, under For advanced users, sign in to the server below the Token, or take an invite to it, then make this invite again.'),
           );
           return;
         }
@@ -352,7 +352,7 @@ export function WelcomeInvite({ visible, inline = false, onPlain, e2e, relay, on
         {Platform.OS !== 'web' && CAN_COPY ? tile(t('Copy'), <CopyIcon color={colors.accentText} size={22} />, () => void share(made.link, true)) : null}
         {tile(t('Its QR code'), <QrSign color={colors.accentText} size={22} />, () => setQrShown(true))}
       </View>
-      <Button title={Platform.OS === 'web' ? t('Copy the invite') : t('Send with…')} style={styles.wide} onPress={() => void share(made.link)} />
+      <Button title={Platform.OS === 'web' ? t('Copy the invite') : t('Send invite')} style={styles.wide} onPress={() => void share(made.link)} />
       {/* Its QR code, large, for a camera: in a sheet, so the page stays as it was. */}
       <Sheet visible={qrShown && visible} onClose={() => setQrShown(false)} title={t('QR code')}>
         <QrCode text={made.link} size={260} />

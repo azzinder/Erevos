@@ -345,7 +345,7 @@ export const screens: Record<string, string> = {
   'Add your first person.': 'Πρόσθεσε τον πρώτο σου άνθρωπο.',
   'They are beside me': 'Είναι δίπλα μου',
   'They scan your QR code, or you scan theirs': 'Σαρώνει το QR σου, ή εσύ το δικό του',
-  'They are far away': 'Είναι μακριά',
+  'They are far away': 'Είναι μακριά μου',
   'Send them a link': 'Στείλε του έναν σύνδεσμο',
   'LPHL’s server gave no place. {why}': 'Ο server του LPHL δεν έδωσε θέση. {why}',
   'Erevos could not reach it now. It tries again by itself each time Erevos opens.': 'Το Erevos δεν μπόρεσε να τον φτάσει τώρα. Ξαναδοκιμάζει μόνο του κάθε φορά που ανοίγει το Erevos.',

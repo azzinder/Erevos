@@ -331,7 +331,7 @@ async function shortInvite(number: string, name: string, days: number): Promise<
   const line = chats ? await chats.e2e.lineFor(name.trim() || (number ? plainNumber(number) : '')) : randomLineName();
   const access = relay.token ? await makeInvite(relay, line) : null;
   if (!access) {
-    throw new Error(t('Your server does not let this phone invite anyone, so an invite by SMS could not let them in. Invite them with a QR code instead, from New chat.'));
+    throw new Error(t('Your server does not let this phone invite anyone, so an invite by SMS could not let them in. Invite them with a QR code instead, from Add a contact.'));
   }
   let key = '';
   if (canRelaySeal()) {

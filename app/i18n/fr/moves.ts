@@ -27,7 +27,7 @@ export const moves: Record<string, string> = {
     'Créer un nouveau lien de contact ? Les liens et codes QR donnés jusqu’ici fonctionnent jusqu’au {date}, puis plus du tout. Tes contacts ne sont pas concernés.',
   'You have a new contact link. The links and QR codes you gave before work until {date}.':
     'Tu as un nouveau lien de contact. Les liens et codes QR donnés avant fonctionnent jusqu’au {date}.',
-  "Create your server queue first, on New chat.": "Crée d’abord ta file d’attente sur le serveur, dans « Nouvelle discussion ».",
+  "Create your server queue first, on Add a contact.": "Crée d’abord ta file d’attente sur le serveur, dans « Ajouter un contact ».",
   'Blocked contacts': 'Contacts bloqués',
   'No one is blocked.': 'Personne n’est bloqué.',
   // What a move says once it is made.

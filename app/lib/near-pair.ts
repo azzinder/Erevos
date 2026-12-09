@@ -17,6 +17,7 @@ import { decryptBytes, encryptBytes, fromHex, randomBytes, sha256Bytes, toHex, u
 //   {v:1, t:'commit', n, to, c}     from the one with the lower `n`: the hash of its share, kept back
 //   {v:1, t:'share', n, to, c, y}   from the other: its share, in the open
 //   {v:1, t:'open', n, to, c, y}    from the first: its share, which must be the one it gave the hash of
+//   {v:1, t:'name', n, to, c, b}    once the key is agreed: the name it gives itself, encrypted with the key (#134)
 //   {v:1, t:'yes', n, to, c, b}     its owner said the pictures are the same: its contact link and the
 //                                   name it gives itself, encrypted with the key
 //   {v:1, t:'got', n, to, c}        that yes came
@@ -43,8 +44,10 @@ import { decryptBytes, encryptBytes, fromHex, randomBytes, sha256Bytes, toHex, u
 // million that both owners are shown the same six by a phone between them, as hard as guessing a
 // code of 8 digits in one try. With four pictures it would be one in twenty-six thousand.
 //
-// Nothing that names the owner goes before its yes: until then a phone nearby learns only that an
-// Erevos has this screen open. A link may drop a frame as it goes down, so each `hello` heard is
+// The name the owner gives itself goes once a key is agreed, encrypted with it (#134), so the other
+// screen says whose phone it found: any Erevos nearby with this screen open can agree on a key, so
+// it is shown to whoever is beside with the screen open, and to no phone that only listens. The
+// contact link goes only with the yes. A name here proves nothing: the pictures do. A link may drop a frame as it goes down, so each `hello` heard is
 // answered with whatever the other may still wait for. Self-contained but for the core, so it runs
 // under plain Node for the checks.
 
@@ -102,6 +105,15 @@ export function nearPictures(key: Uint8Array): number[] {
 }
 
 // The key a side's contact link is encrypted with, from the shared key.
+// The key a side's name is encrypted with, once the key is agreed.
+const nameKey = (key: Uint8Array, low: boolean) => hashOf(low ? 'erevos near v1 name low' : 'erevos near v1 name high', key);
+// A name's box, in hex, at most.
+const NAME_BOX_MOST = 2 * (6 * NAME_MOST + 64);
+// How often a name is said again, as a hello is heard, should its frame have gone down with a link.
+const NAME_TRIES = 3;
+
+const cleanName = (text: string) => [...text.replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2028\u2029\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim()].slice(0, NAME_MOST).join('');
+
 const boxKey = (key: Uint8Array, low: boolean) => hashOf(low ? 'erevos near v1 box low' : 'erevos near v1 box high', key);
 
 export type NearMessage =
@@ -110,6 +122,7 @@ export type NearMessage =
   | { t: 'commit'; n: string; to: string; c: string }
   | { t: 'share'; n: string; to: string; c: string; y: string }
   | { t: 'open'; n: string; to: string; c: string; y: string }
+  | { t: 'name'; n: string; to: string; c: string; b: string }
   | { t: 'yes'; n: string; to: string; c: string; b: string }
   | { t: 'got'; n: string; to: string; c: string }
   | { t: 'no'; n: string; to: string; c: string };
@@ -136,6 +149,7 @@ export function readNear(frame: string): NearMessage | null {
   const [to, c] = [v.to, v.c];
   if (v.t === 'commit') return { t: 'commit', n, to, c };
   if ((v.t === 'share' || v.t === 'open') && hex32(v.y)) return { t: v.t, n, to, c, y: v.y };
+  if (v.t === 'name' && typeof v.b === 'string' && HEX.test(v.b) && v.b.length <= NAME_BOX_MOST) return { t: 'name', n, to, c, b: v.b };
   if (v.t === 'yes' && typeof v.b === 'string' && HEX.test(v.b) && v.b.length <= BOX_MOST) return { t: 'yes', n, to, c, b: v.b };
   if (v.t === 'got' || v.t === 'no') return { t: v.t, n, to, c };
   return null;
@@ -152,6 +166,8 @@ export type NearFound = {
   /** Names this pairing: another, with other pictures, has another. */
   id: string;
   pictures: number[];
+  /** The name the other phone gives itself, or '' when it said none (an Erevos from before says none). */
+  name: string;
   /** This phone's owner said yes, and the other's answer is awaited. */
   waiting: boolean;
   /** The other phone's owner said no after this one's yes. */
@@ -176,6 +192,9 @@ type Session = {
   theirs: string | null;
   key: Uint8Array | null;
   pictures: number[] | null;
+  /** The name the other phone gave itself, and how often this one's was said. */
+  name: string;
+  named: number;
   said: boolean;
   /** This phone's yes as sent, sent again until the other says it came. */
   yes: string | null;
@@ -261,7 +280,7 @@ export class NearPair {
     return [...this.sessions.values()]
       .filter((session) => session.pictures && session.commit && !session.done)
       .sort((a, b) => Number(a.aside) - Number(b.aside) || a.made - b.made)
-      .map((session) => ({ id: session.commit!, pictures: session.pictures!, waiting: session.said, refused: session.refused, aside: session.aside }));
+      .map((session) => ({ id: session.commit!, pictures: session.pictures!, name: session.name, waiting: session.said, refused: session.refused, aside: session.aside }));
   }
 
   private byId(id: string): Session | null {
@@ -441,6 +460,8 @@ export class NearPair {
       theirs: null,
       key: null,
       pictures: null,
+      name: '',
+      named: 0,
       said: false,
       yes: null,
       came: false,
@@ -471,6 +492,8 @@ export class NearPair {
       theirs: null,
       key: null,
       pictures: null,
+      name: '',
+      named: 0,
       said: false,
       yes: null,
       came: false,
@@ -496,6 +519,15 @@ export class NearPair {
     session.pictures = nearPictures(session.key);
     this.onChange();
     return true;
+  }
+
+  // This phone's name, to the phone of a pairing whose key is agreed: NAME_TRIES times at most.
+  private sayName(session: Session): void {
+    if (!session.key || !session.commit || session.named >= NAME_TRIES) return;
+    const name = cleanName(this.own().name);
+    if (!name) return;
+    session.named += 1;
+    this.tell(session, { t: 'name', n: this.me, to: session.peer, c: session.commit, b: toHex(encryptBytes(nameKey(session.key, session.low), utf8Encode(name))) });
   }
 
   private async take(link: string, message: NearMessage): Promise<void> {
@@ -539,6 +571,7 @@ export class NearPair {
         if (session.low) this.tell(session, { t: 'commit', n: this.me, to: peer, c: session.commit! });
         else if (session.commit && !session.key) this.tell(session, { t: 'share', n: this.me, to: peer, c: session.commit, y: session.share });
         if (session.yes && !session.came) this.tell(session, session.yes);
+        this.sayName(session);
         return;
       case 'commit':
         if (session.low) return;
@@ -563,14 +596,29 @@ export class NearPair {
           if (!(await this.agree(session))) return;
         }
         this.tell(session, { t: 'open', n: this.me, to: peer, c: session.commit!, y: session.share });
+        // After the share it needs for the key: the name is encrypted with it.
+        this.sayName(session);
         return;
       case 'open':
         if (session.low || session.key || message.c !== session.commit) return;
         // Not the share it gave the hash of: not taken, and the pairing stays where it was.
         if (nearCommit(session.session, message.y) !== session.commit) return;
         session.theirs = message.y;
-        await this.agree(session);
+        if (await this.agree(session)) this.sayName(session);
         return;
+      case 'name': {
+        if (!session.key || message.c !== session.commit) return;
+        try {
+          const name = cleanName(utf8Decode(decryptBytes(nameKey(session.key, !session.low), fromHex(message.b))));
+          if (name !== session.name) {
+            session.name = name;
+            this.onChange();
+          }
+        } catch {
+          // Not encrypted with this pairing's key.
+        }
+        return;
+      }
       case 'yes': {
         if (!session.key || message.c !== session.commit) return;
         let box: NearEnd | null = null;

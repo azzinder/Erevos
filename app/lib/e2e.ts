@@ -2930,6 +2930,18 @@ export class E2E {
     });
   }
 
+  /**
+   * Marks a contact checked in person without a code: they were added beside this phone, once both
+   * owners saw the same six pictures on both screens (lib/near-pair.ts), which says no phone sat
+   * between the two as the contact link came (#134). One checked already keeps its day.
+   */
+  markVerified(identity: string, now = Date.now()): Promise<void> {
+    return this.run(async () => {
+      const contact = this.find(identity);
+      if (contact && !contact.verified) await this.save(this.withContact({ ...contact, verified: now }));
+    });
+  }
+
   /** The introductions made here or asked of this chat (lib/intros.ts), those still kept. */
   intros(now = Date.now()): IntroKept[] {
     return (this.data.intros ?? []).filter((i) => now - i.at < INTRO_LASTS);

@@ -32,6 +32,8 @@ import { useColors } from '../theme/context';
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
 // A phone newly shown takes no yes for this long: a tap meant for the one before it says nothing of this one.
 const SETTLE = 1200;
+// Looking with no phone found for this long says so, with what to do next (#134).
+const LATE = 25_000;
 
 /**
  * The phones beside this one that show Near me too, while `on`: the links are kept up whatever
@@ -124,7 +126,7 @@ function Lasts({ until }: { until: number }) {
   const left = Math.max(0, Math.round((until - now) / 1000));
   return (
     <Text variant="caption" tone="muted" style={styles.center}>
-      {t('On their phone: New chat, then I have their code. It lasts {time} more.', { time: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` })}
+      {t('On their phone: Add a contact, then I have their code. It lasts {time} more.', { time: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` })}
     </Text>
   );
 }
@@ -145,7 +147,7 @@ export function FoundCard({ found, place, ready, onYes, onNo, onCancel }: {
   return (
     <View style={[styles.card, { borderRadius: radius.lg, backgroundColor: colors.surface, borderColor: withAlpha(colors.primary, 0.6) }]} accessibilityLiveRegion="polite">
       <Text variant="heading" style={styles.center}>
-        {t('A phone was found')}
+        {found.name || t('A phone was found')}
       </Text>
       {place ? (
         <Text variant="caption" tone="muted" style={styles.center}>
@@ -175,11 +177,13 @@ export function FoundCard({ found, place, ready, onYes, onNo, onCancel }: {
           <Text style={styles.center}>
             {found.refused
               ? t('The other phone said the pictures are not the same. Compare them again, in the same order.')
-              : t('Does the other phone show these same pictures, in the same order?')}
+              : found.name
+                ? t('Does {name}’s phone show these same pictures, in the same order?', { name: found.name })
+                : t('Does the other phone show these same pictures, in the same order?')}
           </Text>
           <Row wrap style={styles.buttons}>
-            <Button title={t('No, others')} kind="secondary" onPress={onNo} />
-            <Button title={t('Yes, the same')} disabled={!ready} onPress={onYes} />
+            <Button title={t('They are not the same')} kind="secondary" onPress={onNo} />
+            <Button title={t('The same · Connect')} disabled={!ready} onPress={onYes} />
           </Row>
           <Text variant="caption" tone="muted" style={styles.center}>
             {t('The same pictures on both phones mean no other phone sits between them. Say yes only when you have looked at both screens.')}
@@ -217,13 +221,28 @@ export function NearMe({ shown, search, held, own, onJoined, qr, ownLink, canCod
 }) {
   const colors = useColors();
   const near = useNearPair(shown && search && !!ownLink, own, onJoined);
-  const first = near.found.find((found) => !found.aside) ?? null;
+  // More than one phone beside: the owner picks whose pictures to look at, by the name each gives itself (#134).
+  const [picked, setPicked] = useState<string | null>(null);
+  const open = near.found.filter((found) => !found.aside);
+  const busyOne = open.find((found) => found.waiting) ?? null;
+  const first = busyOne ?? (open.length > 1 ? (open.find((found) => found.id === picked) ?? null) : (open[0] ?? null));
   const [settled, setSettled] = useState<string | null>(null);
   useEffect(() => {
     if (!first) return;
     const timer = setTimeout(() => setSettled(first.id), SETTLE);
     return () => clearTimeout(timer);
   }, [first?.id]);
+
+  // Nothing found for a while: one card says what is likely wrong and what to do, in place of looking on.
+  const [late, setLate] = useState(false);
+  const [lookedFrom, setLookedFrom] = useState(0);
+  const nothing = shown && search && !!ownLink && near.found.length === 0 && !near.spent;
+  useEffect(() => {
+    setLate(false);
+    if (!nothing) return;
+    const timer = setTimeout(() => setLate(true), LATE);
+    return () => clearTimeout(timer);
+  }, [nothing, lookedFrom]);
 
   // The code of 8 digits, shown only once asked for: the phones meet on public Nostr relays for it.
   const [code, setCode] = useState('');
@@ -276,14 +295,55 @@ export function NearMe({ shown, search, held, own, onJoined, qr, ownLink, canCod
     <View style={styles.page}>
       {search ? (
         first ? (
-          <FoundCard
-            found={first}
-            place={near.found.length > 1 ? { n: near.found.indexOf(first) + 1, count: near.found.length } : undefined}
-            ready={settled === first.id}
-            onYes={() => near.yes(first.id)}
-            onNo={() => near.no(first.id)}
-            onCancel={() => near.no(first.id, false)}
-          />
+          <>
+            <FoundCard
+              found={first}
+              place={near.found.length > 1 && !first.name ? { n: near.found.indexOf(first) + 1, count: near.found.length } : undefined}
+              ready={settled === first.id}
+              onYes={() => near.yes(first.id)}
+              onNo={() => {
+                setPicked(null);
+                near.no(first.id);
+              }}
+              onCancel={() => near.no(first.id, false)}
+            />
+            {open.length > 1 && !first.waiting ? <TextButton title={t('Choose another')} onPress={() => setPicked(null)} /> : null}
+          </>
+        ) : open.length > 1 ? (
+          <View style={card} accessibilityLiveRegion="polite">
+            <Text variant="heading" style={styles.center}>
+              {t('Who is beside you?')}
+            </Text>
+            {open.map((found, n) => (
+              <Pressable
+                key={found.id}
+                onPress={() => setPicked(found.id)}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.person, { borderRadius: radius.md, backgroundColor: pressed ? colors.surfacePressed : colors.surfaceAlt }]}
+              >
+                <Text variant="bodyStrong" numberOfLines={1} style={styles.said}>
+                  {found.name || t('Phone {n} of {count}', { n: n + 1, count: open.length })}
+                </Text>
+                <Text tone="faint">›</Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : late && nothing ? (
+          <View style={[card, styles.status]} accessibilityLiveRegion="polite">
+            <Text variant="heading" style={styles.center}>
+              {t('The other phone was not found')}
+            </Text>
+            <Text tone="muted" style={styles.center}>
+              {t('Most likely the other phone does not have this same page open, or Bluetooth is off on one of the two.')}
+            </Text>
+            <Text tone="muted" style={styles.center}>
+              {t('On the other phone too: Add a contact, then They are beside me. Keep the two close, with Bluetooth on.')}
+            </Text>
+            <Row wrap style={styles.buttons}>
+              <Button title={t('Look again')} kind="secondary" onPress={() => setLookedFrom(Date.now())} />
+              <Button title={t('Connect with a QR code')} onPress={onScan} />
+            </Row>
+          </View>
         ) : (
           <View style={[card, styles.status]} accessibilityLiveRegion="polite">
             <Looking color={colors.primary} on={colors.onPrimary} />
@@ -298,14 +358,19 @@ export function NearMe({ shown, search, held, own, onJoined, qr, ownLink, canCod
             </Text>
             <Text tone="muted" style={styles.center}>
               {near.spent
-                ? t('Go back and open Near me again, on both phones.')
+                ? t('Go back and open They are beside me again, on both phones.')
                 : near.found.length > 0
                   ? t('The phones you set aside may show again.')
                   : near.linked > 0
-                    ? t('On that phone too: New chat, then Near me. The pictures show as soon as both are there.')
-                    : t('On the other phone too: New chat, then Near me. Keep the two close, with Bluetooth on.')}
+                    ? t('On that phone too: Add a contact, then They are beside me. The pictures show as soon as both are there.')
+                    : t('On the other phone too: Add a contact, then They are beside me. Keep the two close, with Bluetooth on.')}
             </Text>
             {near.found.length > 0 && !near.spent ? <Button title={t('Show them again')} kind="secondary" compact onPress={near.again} /> : null}
+            {!near.spent ? (
+              <Text variant="caption" tone="muted" style={styles.center}>
+                {t('The phones beside you with this page open see the name you gave yourself.')}
+              </Text>
+            ) : null}
             {held ? (
               <Text variant="caption" tone="muted" style={styles.center}>
                 {t('Bluetooth and Wi-Fi look for phones only while this page is open: Look for phones nearby stays off.')}
@@ -371,6 +436,13 @@ const RING = 150;
 const PICTURE = 88;
 
 const styles = StyleSheet.create({
+  person: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    paddingVertical: space.md,
+    paddingHorizontal: space.lg,
+  },
   page: {
     gap: space.md,
   },

@@ -346,7 +346,7 @@ export class QueueMove {
     return this.run(async () => {
       const space = await this.at.data.load();
       const url = space.url.trim();
-      if (!url || !space.ownQueue) throw new Error(t('Create your server queue first, on New chat.'));
+      if (!url || !space.ownQueue) throw new Error(t('Create your server queue first, on Add a contact.'));
       const here = { url, token: space.token.trim() };
       const { q } = await this.reconcile(space, here, own);
       const started = Date.now();

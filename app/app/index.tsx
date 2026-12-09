@@ -1138,7 +1138,7 @@ function Home() {
               }}
               delayLongPress={DOOR_HOLD}
               accessibilityRole="button"
-              accessibilityLabel={t('New chat')}
+              accessibilityLabel={t('Add a contact')}
               style={({ pressed }) => [
                 styles.fab,
                 // Neon and Matrix: lit, so it glows.
@@ -1148,7 +1148,7 @@ function Home() {
             >
               <PlusIcon color={colors.onPrimary} size={20} />
               <Text variant="label" color={colors.onPrimary}>
-                {newChat === 'sms' ? t('New SMS') : t('New chat')}
+                {newChat === 'sms' ? t('New SMS') : t('Add a contact')}
               </Text>
             </Pressable>
           )}

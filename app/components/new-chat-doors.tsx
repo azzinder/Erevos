@@ -12,13 +12,14 @@ import { MAX_NAME } from '../lock/e2e-data';
 import { radius, space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
 
-// New chat (app/chat.tsx, with no chat open) asks one thing, where the other person is, and each
-// answer is a page of its own: Near me (components/near-me.tsx), Far away (an invite to send,
-// components/welcome-invite.tsx) and I have their code (components/their-code.tsx). All three end
+// Add a contact (app/chat.tsx, with no chat open) asks one thing, how to connect with someone, and
+// each answer is a page of its own: beside me (components/near-me.tsx) and far from me (an invite to
+// send, components/welcome-invite.tsx); a code or link already given has a small line under them
+// (components/their-code.tsx). All three end
 // on the same page, You are connected. The rest of New chat, this phone's own link, who is blocked
 // and what is for advanced users, waits behind three small buttons under them.
 //
-// The question is a quiet line and the answers are what the page is: three large doors, the first
+// The answers are what the page is: two large doors, the first
 // lit in the look's own colour, as the way for the one beside you is the one most take.
 
 /** The pages of New chat: its first one, the three doors, where they end, and the rest. */
@@ -36,20 +37,6 @@ function NearSign({ size = 26, color = WHITE }: { size?: number; color?: string 
     <View style={{ width: size, height: size }}>
       {phone(1.5, 5.5)}
       {phone(12, 1.5)}
-    </View>
-  );
-}
-
-// The keys of a keypad, for a code typed.
-function CodeSign({ size = 26, color = WHITE }: { size?: number; color?: string }) {
-  const k = size / 22;
-  return (
-    <View style={{ width: size, height: size }}>
-      {[0, 1, 2].flatMap((row) =>
-        [0, 1, 2].map((column) => (
-          <View key={`${row}-${column}`} style={{ position: 'absolute', left: (2.5 + column * 6.6) * k, top: (2.5 + row * 6.6) * k, width: 3.8 * k, height: 3.8 * k, borderRadius: 1.2 * k, backgroundColor: color }} />
-        )),
-      )}
     </View>
   );
 }
@@ -95,32 +82,42 @@ function DoorCard({ lit = false, sign, title, line, onPress }: {
   );
 }
 
-/** Where is the other person: the three doors. `invites`: whether Far away sends an invite, or only this phone's contact link. */
+/**
+ * How to connect with someone (#134): two doors, beside me and far from me, a line that the way is
+ * chosen by itself, and a small one for a code or link already given. `invites`: whether far sends
+ * an invite, or only this phone's contact link.
+ */
 export function Doors({ invites, onOpen }: { invites: boolean; onOpen: (door: 'near' | 'far' | 'code') => void }) {
+  const colors = useColors();
   return (
     <View style={styles.doors}>
-      <Text variant="bodyStrong" tone="muted" accessibilityRole="header" style={styles.question}>
-        {t('Where is the other person?')}
+      <Text variant="heading" accessibilityRole="header" style={styles.question}>
+        {t('How do you want to connect with someone?')}
       </Text>
       <DoorCard
         lit
         sign={(color) => <NearSign color={color} />}
-        title={t('Near me')}
-        line={t('The two phones find each other by themselves, or with a code on the screen.')}
+        title={t('They are beside me')}
+        line={t('Scan their QR code, or find them automatically.')}
         onPress={() => onOpen('near')}
       />
       <DoorCard
         sign={(color) => <GlobeIcon color={color} size={26} />}
-        title={t('Far away')}
-        line={invites ? t('Send an invite with any app: they tap the link, and they are in.') : t('Send your contact link with any app: they add you with it.')}
+        title={t('They are far away')}
+        line={invites ? t('Send an invite with any app.') : t('Send your contact link with any app: they add you with it.')}
         onPress={() => onOpen('far')}
       />
-      <DoorCard
-        sign={(color) => <CodeSign color={color} />}
-        title={t('I have their code')}
-        line={t('8 digits, a link or a QR code they gave you.')}
-        onPress={() => onOpen('code')}
-      />
+      <Text variant="caption" tone="muted" style={styles.question}>
+        {t('The way to connect, the encryption and the routes are chosen automatically.')}
+      </Text>
+      <Pressable onPress={() => onOpen('code')} accessibilityRole="button" style={styles.given}>
+        <Text variant="caption" tone="muted">
+          {t('Were you given a code or a link?')}{' '}
+          <Text variant="caption" color={colors.accentText} style={styles.givenLink}>
+            {t('Paste it')}
+          </Text>
+        </Text>
+      </Pressable>
     </View>
   );
 }
@@ -151,10 +148,12 @@ export function Rest({ rows }: { rows: { title: string; onPress: () => void }[] 
  * here, which the other phone may have said and the owner may change, then writing to them or
  * adding someone else.
  */
-export function Joined({ face, name, onName, onWrite, onAnother, children }: {
+export function Joined({ face, name, verified = false, onName, onWrite, onAnother, children }: {
   face: ReactNode;
   /** Their name here now: what the field starts with. */
   name: string;
+  /** Whether they are checked in person already: added beside this phone by the same pictures (#134). */
+  verified?: boolean;
   /** The name as typed, kept as the field is left. */
   onName: (name: string) => void;
   onWrite: () => void;
@@ -179,8 +178,15 @@ export function Joined({ face, name, onName, onWrite, onAnother, children }: {
       <Text variant="title" style={styles.center} accessibilityRole="header">
         {t('You are connected')}
       </Text>
+      <View style={[styles.state, { borderRadius: radius.chip, backgroundColor: verified ? withAlpha(colors.success, 0.16) : colors.surfaceAlt }]}>
+        <Text variant="label" color={verified ? colors.success : colors.textMuted}>
+          {verified ? `✓ ${t('Verified')}` : t('Added')}
+        </Text>
+      </View>
       <Text tone="muted" style={styles.center}>
-        {t('What you write to each other is end-to-end encrypted.')}
+        {verified
+          ? t('You both saw the same pictures, so it is surely them. What you write to each other is end-to-end encrypted.')
+          : t('What you write to each other is end-to-end encrypted. To be sure it is them, verify when you meet: in the chat, tap their name, then Safety number.')}
       </Text>
       <View style={styles.stretch}>
         <Field label={t('Their name in your chats')}>
@@ -210,6 +216,18 @@ export function Joined({ face, name, onName, onWrite, onAnother, children }: {
 }
 
 const styles = StyleSheet.create({
+  state: {
+    alignSelf: 'center',
+    paddingVertical: space.xs,
+    paddingHorizontal: space.md,
+  },
+  given: {
+    alignItems: 'center',
+    paddingVertical: space.sm,
+  },
+  givenLink: {
+    fontWeight: '700',
+  },
   doors: {
     gap: space.md,
   },

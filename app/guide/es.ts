@@ -176,12 +176,12 @@ lista. Un chat bloqueado con un PIN lo muestra solo cuando está abierto.
   recordatorios más abajo.
 - [+] **Los chats de Matrix**, una vez que inicias sesión en Matrix, están en la lista con los demás, los más recientes
   primero, cada uno marcado **Matrix**, y una invitación sale arriba. El chip **Matrix** muestra solo ellos, y allí
-  **Chat nuevo** empieza un chat de Matrix: ver [Matrix](#matrix).
+  **Añadir un contacto** empieza un chat de Matrix: ver [Matrix](#matrix).
 - [+] **Los chats de XMPP**, una vez que inicias sesión en XMPP, están en la lista de la misma manera, cada uno marcado
-  **XMPP**, y quien pide añadirte o te invita a un grupo sale arriba. El chip **XMPP** muestra solo ellos, y allí **Chat
-  nuevo** empieza un chat de XMPP: ver [XMPP](#xmpp).
+  **XMPP**, y quien pide añadirte o te invita a un grupo sale arriba. El chip **XMPP** muestra solo ellos, y allí **Añadir
+  un contacto** empieza un chat de XMPP: ver [XMPP](#xmpp).
 - [+] **Los chats de Nostr**, cuando el espacio tiene una clave de Nostr, están en la lista de la misma manera, cada uno
-  marcado **Nostr**. El botón **Nostr** muestra solo ellos, con cuántos mensajes no se han leído, y allí **Chat nuevo**
+  marcado **Nostr**. El botón **Nostr** muestra solo ellos, con cuántos mensajes no se han leído, y allí **Añadir un contacto**
   abre la pantalla de chats de Nostr: ver [Chats con otras apps de Nostr](#nostr-chats).
 - **Marcar todo como leído**, en el menú ⋮, lee de una vez todos los chats de la parte de la lista en la que estás
   (todos los mensajes{~, SMS| o}{-{~ o|} Erevos}{+, Erevos, Matrix, XMPP o Nostr}), también los silenciados y los bloqueados con PIN, después de
@@ -196,7 +196,7 @@ lista. Un chat bloqueado con un PIN lo muestra solo cuando está abierto.
   **Fotos** elige cómo se traen las fotos y las tarjetas. Bajo una publicación: responder, compartir de nuevo, dar Me
   gusta y compartir; bajo un mensaje de Matrix: responder, reaccionar y compartir. **Nueva publicación**, el lápiz de
   abajo, escribe una publicación pública, con hasta cuatro fotos. Ver [Chats con otras apps de Nostr](#nostr-chats).
-- **Chat nuevo**, abajo, pregunta dónde está la otra persona, **A mi lado**, **Lejos** o **Tengo su código**, y la
+- **Añadir un contacto**, abajo, pregunta dónde está la otra persona, **Está a mi lado**, **Está lejos** o **Tengo su código**, y la
   añade; las filas de debajo abren tu propio enlace, los contactos bloqueados y los ajustes del servidor. **Recordarme**,
   la campana naranja de al lado, te escribe un recordatorio.
 - **{~El auricular verde y la persona violeta|La persona violeta}** de arriba, en Android, {~abren **Teléfono** y **Contactos** directamente, en
@@ -276,7 +276,7 @@ Una buena primera hora:
    que coja el teléfono pueda abrir Erevos.
 2. Abre **Teléfonos cercanos** desde el menú en dos teléfonos que estén cerca el uno del otro, y permite lo que pida
    Android.
-3. Añadíos mutuamente con **Chat nuevo** → **A mi lado**, en los dos teléfonos, como en [Chatear con un teléfono
+3. Añadíos mutuamente con **Añadir un contacto** → **Está a mi lado**, en los dos teléfonos, como en [Chatear con un teléfono
    cercano](#nearby), y envía un mensaje: va de cerca, cifrado de extremo a extremo, sin servidor y sin internet.
 4. Para hablar desde más lejos, configura un servidor como en [Chatear a través de un servidor](#relay).
 
@@ -288,7 +288,7 @@ espacio, y va solo a tus propios dispositivos vinculados, cifrado de extremo a e
 mismas notas y los mismos recordatorios (ver [Dispositivos vinculados](#devices)). Una copia de seguridad lo incluye
 todo, notas, fotos, archivos y mensajes de voz, como con los chats.
 
-- **Un recordatorio:** toca **Recordarme** (la campana naranja junto a **Chat nuevo**), escribe lo que quieres que te
+- **Un recordatorio:** toca **Recordarme** (la campana naranja junto a **Añadir un contacto**), escribe lo que quieres que te
   recuerde, elige una hora (**En 1 hora**, **Esta noche 20:00**, **Mañana 09:00**, o cualquier día, hora y minuto) y
   toca **Recordarme**. Va a Chat conmigo, con una campana y su hora. En el chat, **+** → **Recordarme**, o mantener
   pulsada la flecha de enviar, también da una hora a la nota que escribes.
@@ -373,7 +373,7 @@ como **Ajustes · Settings**, para encontrarlo en un idioma que no sabes leer.
 | **Apariencia** | **Estilo y colores** (acabado, cristal, estilo, tema, colores y texto sobre zonas de color, con la vista previa), **Fondo de pantalla**, **Mensajes** (la forma de las burbujas), **Iconos del lanzador** (Android), **Widget** (Android) y **Vibrar al tocar** (Android). Ver [Apariencia](#appearance). |
 | **Notificaciones** | **En segundo plano** (Android y la app de ordenador): recibir y sonar mientras Erevos está cerrado, y el aviso de mensajes; en un ordenador, si Erevos sigue funcionando con la ventana cerrada. **Notificaciones con la app cerrada**: Web Push en la app web, una app de UnifiedPush en Android. **Número en el icono**: cuántos mensajes no has leído, en el icono de Erevos. Ver [En un iPhone](#iphone) y [En un ordenador](#desktop). |
 | **Privacidad y seguridad** | **¿Cuánto se te ve?** (SPEED, ANONYMOUS o INVISIBLE: quién ve tu dirección de internet, y cómo van las llamadas), **Bloqueo y segunda contraseña** (bloquear al abrir Erevos, la contraseña, la privacidad de la pantalla, huella o cara, la segunda contraseña), **Chats ocultos** (los PIN de los 4 lugares), **Botón de pánico** (con la contraseña de pánico), **Calculadora en lugar de Erevos** (Android, en Apariencia), **Capturas de pantalla** (Android) y **Esta app web** (solo la app web). Ver [¿Cuánto se te ve?](#direct), [Bloqueo con contraseña](#lock), [Segunda contraseña](#second), [Chats ocultos](#hidden) y [Botón de pánico](#panic). Ver también [Borrarme de todas partes](#forget). |
-| **Servidor y redes** | **Caminos**, **Servidor** (abre **Chat nuevo** con **Para usuarios avanzados** abierto), **Servidor de casa**, **Tor** (Android), **Nostr**{+,}{- y} **Radio LoRa** (Android){+, **Matrix**, **XMPP** y **Chats de Nostr**}. Ver [Chatear a través de un servidor](#relay), [Servidor de casa](#home-relay), [A través de Tor](#tor), [A través de Nostr](#nostr){+,}{- y} [Con una radio LoRa](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) y [Chats con otras apps de Nostr](#nostr-chats)}. |
+| **Servidor y redes** | **Caminos**, **Servidor** (abre **Añadir un contacto** con **Para usuarios avanzados** abierto), **Servidor de casa**, **Tor** (Android), **Nostr**{+,}{- y} **Radio LoRa** (Android){+, **Matrix**, **XMPP** y **Chats de Nostr**}. Ver [Chatear a través de un servidor](#relay), [Servidor de casa](#home-relay), [A través de Tor](#tor), [A través de Nostr](#nostr){+,}{- y} [Con una radio LoRa](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) y [Chats con otras apps de Nostr](#nostr-chats)}. |
 [~] | **Teléfono y SMS** (Android) | **Teléfono**, los ajustes de la app de teléfono, los mismos que **Teléfono** → **Ajustes**. **SMS**, en partes: **Erevos como app de SMS**, **Descubrir Erevos en un número**, **SMS cuando nada más funciona**, **Nombres de tus contactos**, **Archivadas, spam y papelera**, **Filtro de spam**, **Números bloqueados**, **Deshacer el envío de un SMS**, **Dos SIM** (solo con dos SIM) y **SMS nuevo**. Ver [Teléfono](#phone) y [SMS](#sms). |
 | **Datos y dispositivos** | **Copias de seguridad**, **Piezas de copias**, **Dispositivos vinculados** y **Chats importados**. Ver [Copias de seguridad](#backup), [Piezas de copias con amigos](#backup-pieces), [Dispositivos vinculados](#devices) y [Chats importados](#import). |
 | **Para pruebas** | **Prueba del servidor**, **Prueba de radio** (Android) y **Registro para pruebas**. Ver [Las pantallas de prueba](#tests). |
@@ -440,14 +440,14 @@ igual. No hace falta internet, SIM ni red Wi-Fi. Lleva los mensajes a tus contac
 los que van por el servidor.
 
 Solo busca cuando **Buscar teléfonos cerca** está activado, en **Para usuarios avanzados** → **Cerca, sin internet**,
-en **Chat nuevo**: está apagado hasta que lo actives, en los dos teléfonos, y hasta entonces todo va por el servidor.
-Solo **A mi lado**, en Chat nuevo, busca sin él, mientras su página está abierta, para añadir un contacto.
+en **Añadir un contacto**: está apagado hasta que lo actives, en los dos teléfonos, y hasta entonces todo va por el servidor.
+Solo **Está a mi lado**, en Añadir un contacto, busca sin él, mientras su página está abierta, para añadir un contacto.
 
 1. Abre **Teléfonos cercanos** desde el menú en los dos teléfonos. La primera vez, Android pide permiso para encontrar
    dispositivos cercanos (en Android 12 y anteriores, también para la ubicación); permítelo, o los teléfonos no podrán
    encontrarse.
-2. Si aún no sois contactos, añadíos mutuamente: en los dos teléfonos toca **Chat nuevo** y luego **A mi lado**, y
-   toca **Sí, las mismas** cuando los dos muestren las mismas imágenes, como en [Chatear a través de un
+2. Si aún no sois contactos, añadíos mutuamente: en los dos teléfonos toca **Añadir un contacto** y luego **Está a mi lado**, y
+   toca **Las mismas · Conectar** cuando los dos muestren las mismas imágenes, como en [Chatear a través de un
    servidor](#relay). Sin servidor cada teléfono da solo sus claves, y os podéis contactar solo cerca, hasta que tengáis
    uno.
 3. Elige el contacto, escribe en la barra de mensajes de abajo y toca la flecha de enviar. En cuanto su teléfono
@@ -468,7 +468,7 @@ Solo **A mi lado**, en Chat nuevo, busca sin él, mientras su página está abie
   se encuentran y hablan directamente, aunque esa Wi-Fi no tenga internet; la app de escritorio también. Si Android
   pregunta si quedarse en una Wi-Fi sin internet, quédate. Cualquiera en esa Wi-Fi puede saber que hay una app Erevos,
   no de quién. El cortafuegos de un ordenador debe dejar entrar el puerto 47905 (UDP y TCP). Para detenerlo, desactiva
-  **Buscar Erevos en la misma Wi-Fi** bajo **Para usuarios avanzados** → **Cerca, sin internet**, en **Chat nuevo**.
+  **Buscar Erevos en la misma Wi-Fi** bajo **Para usuarios avanzados** → **Cerca, sin internet**, en **Añadir un contacto**.
 - **Una Wi-Fi propia (Android 10 y posteriores):** sin ninguna Wi-Fi en común, dos teléfonos con Erevos cerca el uno del
   otro crean una pequeña Wi-Fi propia (Wi-Fi Direct) y hablan por ella como en la misma Wi-Fi: más rápido que Bluetooth,
   y una llamada va por ella sin internet. No pregunta nada; cada teléfono se queda también en su propia Wi-Fi donde
@@ -489,7 +489,7 @@ Solo **A mi lado**, en Chat nuevo, busca sin él, mientras su página está abie
   propio servidor en cuanto puede; el tuyo hace lo mismo. No pueden leerlo, ni saber de quién es ni para quién: solo ven
   la dirección del servidor. Se conserva cuando Erevos se cierra, sellado en el teléfono. Los tuyos se quedan en tu
   espacio, y solo salen mientras está abierto. Llevar mensajes de otros está activado salvo que desactives **Llevar
-  mensajes de otros** bajo **Para usuarios avanzados** → **Cerca, sin internet**, en **Chat nuevo**, y solo para
+  mensajes de otros** bajo **Para usuarios avanzados** → **Cerca, sin internet**, en **Añadir un contacto**, y solo para
   servidores en internet con TLS (wss://): un desconocido cercano nunca hace que tu teléfono, o tu servidor, contacte con uno
   de una red local o del propio teléfono. Tus propios mensajes los llevan los teléfonos cercanos que lo tienen
   activado.
@@ -771,24 +771,24 @@ contacto, ver **Sin servidor propio** más abajo.
 **Por qué:** con colas y sin cuentas, ningún servidor tiene una lista de quién conoce a quién, y nadie necesita tu número
 de teléfono ni tu email para contactarte: quien tenga tu enlace de contacto puede escribir en tu cola, y solo tú la lees.
 
-1. En la pantalla de inicio, toca **Chat nuevo**. Mientras falte algo, arriba **Cómo te conectas ahora** dice con
+1. En la pantalla de inicio, toca **Añadir un contacto**. Mientras falte algo, arriba **Cómo te conectas ahora** dice con
    palabras sencillas cómo te contactan tus contactos: a través de tu servidor, a través de Nostr sin servidor, o solo de
    cerca; cuando todo funciona, no se muestra. Con un servidor, un campo arriba del todo encuentra un contacto por su
-   nombre o añade un enlace pegado en él. Luego viene una pregunta, **¿Dónde está la otra persona?**, y cada respuesta
-   abre una página propia: **A mi lado**, **Lejos** y **Tengo su código**, como en los pasos 4 a 6 de abajo. Tres
+   nombre o añade un enlace pegado en él. Luego viene una pregunta, **¿Cómo quieres conectar con alguien?**, y cada respuesta
+   abre una página propia: **Está a mi lado**, **Está lejos** y **Tengo su código**, como en los pasos 4 a 6 de abajo. Las dos primeras son las grandes; **Tengo su código** se abre desde **Pégalo**, en la línea **¿Te han dado un código o un enlace?** debajo de ellas, y la forma de conectar, el cifrado y las rutas se eligen solos. Tres
    botones pequeños debajo abren lo demás: **Mi enlace**, **Contactos bloqueados** y **Para usuarios avanzados**,
    donde están los ajustes propios del servidor, y un teléfono que aún no tiene servidor tiene uno más, **No tengo
-   invitación**, que abre la misma página; **Ajustes** → **Servidor y redes** → **Servidor** abre Chat nuevo con ellos
+   invitación**, que abre la misma página; **Ajustes** → **Servidor y redes** → **Servidor** abre Añadir un contacto con ellos
    abiertos.
 2. En **Para usuarios avanzados**, escribe la **Dirección del servidor**: \`ws://<dirección del ordenador>:7879\` para un
    servidor en tu propia red, o \`wss://relay.example.org\` para uno en internet. Añade el **Token** si el servidor lo pide.
 3. Erevos crea tu cola en él por sí solo, unos segundos después, y dice **Cola del servidor creada**: todo funciona, textos, fotos, mensajes de voz,
    llamadas y grupos, y **Cómo te conectas ahora** desaparece, porque no falta nada. Si no puede, la nota dice por qué; **Crear mi cola en el servidor**, debajo de la dirección, lo intenta de nuevo.
-4. **A mi lado**, para alguien que está junto a ti: en los dos teléfonos, tocad **Chat nuevo** y luego **A mi lado**.
+4. **Está a mi lado**, para alguien que está junto a ti: en los dos teléfonos, tocad **Añadir un contacto** y luego **Está a mi lado**.
    Los dos teléfonos se encuentran solos, por Bluetooth o por la Wi-Fi que comparten, y cada uno muestra **Se ha
    encontrado un teléfono** con seis imágenes. Mirad las dos pantallas: cuando las imágenes son las mismas, en el
-   mismo orden, cada uno toca **Sí, las mismas**, y ya sois contactos, sin servidor, sin internet y sin escribir nada.
-   **No, otras** deja ese teléfono a un lado. Las imágenes salen de una clave que los dos teléfonos crean entre sí,
+   mismo orden, cada uno toca **Las mismas · Conectar**, y ya sois contactos, sin servidor, sin internet y sin escribir nada.
+   **No son las mismas** deja ese teléfono a un lado. Las imágenes salen de una clave que los dos teléfonos crean entre sí,
    así que un teléfono que se pusiera en medio mostraría a cada uno otras distintas; cada teléfono da su enlace de
    contacto solo cuando su dueño dice que sí, cifrado con esa clave. La página busca teléfonos solo mientras está
    abierta, también con **Buscar teléfonos cerca** apagado, que sigue apagado; en los chats ocultos y en la app web no
@@ -797,8 +797,15 @@ de teléfono ni tu email para contactarte: quien tenga tu enlace de contacto pue
    contacto; **Mostrar un código de 8 dígitos**, que la otra persona escribe como en el paso 6; **Escanear el suyo** y
    **Escribir su código**, para el suyo; y, en Android, **¿No tiene Erevos en su teléfono?**, que le da la app misma.
    El código QR de ahí se ve pequeño; un toque lo muestra grande.
-5. **Lejos**, para alguien que no está contigo: la página crea una invitación, un enlace para una persona, dentro de
-   un mensaje listo para enviar. Toca **Enviar con…** y elige la app con la que va (en un navegador y en un ordenador,
+   Cada teléfono muestra, en lugar de **Se ha encontrado un teléfono**, el nombre que se ha puesto la otra persona, y
+   con varios teléfonos a tu lado **¿Quién está a tu lado?** los lista primero: un teléfono dice su nombre, cifrado,
+   solo a los teléfonos a su lado que tienen esta página abierta, y un nombre no prueba nada, las imágenes sí. Un
+   contacto añadido con las imágenes está **Verificado** desde el principio, y **Estáis conectados** lo dice; añadido
+   de otro modo dice **Añadido**, y los detalles del chat dicen **Añadido · aún sin verificar** en **Número de
+   seguridad** hasta que lo compruebes en persona. Si al cabo de un rato no aparece ningún teléfono, **No se encontró
+   el otro teléfono** dice qué falla probablemente, con **Volver a buscar** y **Conectar con un código QR**.
+5. **Está lejos**, para alguien que no está contigo: la página crea una invitación, un enlace para una persona, dentro de
+   un mensaje listo para enviar. Toca **Enviar invitación** y elige la app con la que va (en un navegador y en un ordenador,
    **Copiar la invitación**), o **El código QR de la invitación** para mostrarla como código. La otra persona toca el
    enlace: con Erevos en su teléfono se abre ahí, y sin él el enlace le muestra antes dónde conseguirlo. Su teléfono
    se une entonces a tu servidor con acceso propio, sin escribir nada, y ya sois contactos. La página dice por dónde va,
@@ -808,8 +815,8 @@ de teléfono ni tu email para contactarte: quien tenga tu enlace de contacto pue
    ordenador vinculado, la página da en su lugar tu enlace de contacto para enviar: la otra persona lo abre en Erevos,
    o lo pega en **Tengo su código**. En la página, el enlace del mensaje se ve corto, sin su parte central; lo que se
    envía, se copia o se muestra como código QR es siempre el enlace entero.
-6. **Tengo su código**, para lo que te ha dado la otra persona. Escribe los 8 dígitos que su teléfono muestra en **A
-   mi lado** → **Mostrar un código de 8 dígitos**, a tu lado o dichos en una llamada: entonces cada teléfono tiene al
+6. **Tengo su código**, para lo que te ha dado la otra persona. Escribe los 8 dígitos que su teléfono muestra en **Está
+   a mi lado** → **Mostrar un código de 8 dígitos**, a tu lado o dichos en una llamada: entonces cada teléfono tiene al
    otro como contacto. El código nunca sale de los teléfonos: se demuestran el uno al otro que lo conocen, y sus
    enlaces de contacto van cifrados con una clave que solo el mismo código da. Se encuentran en servidores públicos de
    Nostr, que no ven ni el código ni los enlaces, y quien adivina tiene 3 intentos antes de que el código se cierre.
@@ -829,7 +836,7 @@ de teléfono ni tu email para contactarte: quien tenga tu enlace de contacto pue
    y **Código QR pequeño** vuelve atrás. **Compartir**, debajo, envía un enlace corto que cualquier app te deja tocar;
    en Android abre Erevos, que pregunta antes de aceptarlo. Para añadir a alguien con su código QR de contacto, tu
    teléfono necesita antes un servidor. Este código QR solo funciona si los dos teléfonos tienen un servidor, como dice la
-   página: si no, usa **A mi lado**, o una invitación desde **Lejos**. **Escanear el suyo** y **Desde una foto de su
+   página: si no, usa **Está a mi lado**, o una invitación desde **Está lejos**. **Escanear el suyo** y **Desde una foto de su
    código QR**, debajo, leen desde aquí el código del otro teléfono. Lo mismo vale por contacto: mientras se muestra
    el código pequeño y el NFC está activado en Android, el otro teléfono lo toma si apoyas su parte trasera contra la
    del tuyo. Solo funciona con Erevos en primer plano, no en segundo plano, y nunca con el código QR grande.
@@ -911,33 +918,33 @@ que no da acceso a nadie no puede traer a otros.
 Un código QR o un enlace trae a alguien nuevo: su teléfono se une a Erevos en tu servidor, con acceso propio, sin escribir
 nada, y sois contactos el uno del otro al instante, sin solicitud de mensaje.
 
-- **Para invitar:** en la pantalla de inicio, toca **Invitar** junto a la línea del servidor o, en **Chat nuevo**, toca
-  **Lejos**. La invitación se crea al instante y aparece dentro de un mensaje listo para enviar: toca **Enviar con…**
+- **Para invitar:** en la pantalla de inicio, toca **Invitar** junto a la línea del servidor o, en **Añadir un contacto**, toca
+  **Está lejos**. La invitación se crea al instante y aparece dentro de un mensaje listo para enviar: toca **Enviar invitación**
   y elige la app, o toca **El código QR de la invitación** y deja que lo escanee con la cámara de su teléfono. **¿Para
   quién es?**, debajo, abre dos campos, su nombre en tus chats y **Tu nombre, para esa persona**: rellénalos, o deja
   ambos vacíos. Si la abres de nuevo mientras nadie la haya tomado y le quede al menos un día, muestra la misma
   invitación, así que no gasta ninguna de las 5 en espera ni de las 10 al día; **Invitar a otra persona** crea una
   nueva, y **Retirar esta invitación** cierra su enlace mientras ningún teléfono la haya tomado. Es para una persona,
   por 7 días, o menos si la invitación del servidor termina antes. Quien la toma primero la tiene, así que dásela solo a
-  esa persona. Para alguien que está a tu lado, **A mi lado** también muestra una invitación así como código QR. En un
+  esa persona. Para alguien que está a tu lado, **Está a mi lado** también muestra una invitación así como código QR. En un
   teléfono Android con NFC activado también puedes dársela por contacto: apoya la parte trasera de su teléfono contra
   la trasera del tuyo mientras se muestra el código, y su teléfono abre el enlace solo, en Erevos si está instalado, y
   si no en la página web de Erevos, que ofrece Erevos. Si el NFC está apagado, la página te dice que lo actives en los
   ajustes de Android.
 - **Para unirse:** toca el enlace que te ha enviado, o escanea la invitación con la cámara y abre el enlace en Erevos:
-  abre **… te invita a Erevos**, y tocas **Unirse** solo si viene de esa persona. Dentro de Erevos, **Tengo su
-  código** en **Chat nuevo** también acepta una invitación: toca **Escanear su código QR** y haz una foto de la
+  abre **Una invitación a Erevos**, y tocas **Aceptar y empezar la conversación** solo si viene de esa persona. Dentro de Erevos, **Tengo su
+  código** en **Añadir un contacto** también acepta una invitación: toca **Escanear su código QR** y haz una foto de la
   invitación en su pantalla, o **Desde una foto de su código QR**, o pega el enlace en el campo de ahí y toca
   **Añadir**. Erevos obtiene acceso propio a su servidor y una cola ahí, la añade y dice **Te damos la bienvenida a
   Erevos**. Su primer mensaje avisa a su teléfono, que añade este como contacto al instante, con el nombre que
   escribió.
-- **Las otras formas de entrar:** en **Chat nuevo**, **Para usuarios avanzados** abre las demás, para quien las
+- **Las otras formas de entrar:** en **Añadir un contacto**, **Para usuarios avanzados** abre las demás, para quien las
   busque: **Iniciar sesión con LPHL** inicia sesión en el servidor de LPHL desde este teléfono con una cuenta LPHL, en el
   navegador (ver Iniciar sesión en el servidor más abajo), y luego añades a tus contactos con sus invitaciones o enlaces;
   **Empezar sin servidor**, como en Sin ningún servidor, en A través de Nostr; y los ajustes del servidor, como en los pasos 1
   a 3 de arriba. Una invitación es la forma más sencilla de entrar, y en el servidor un teléfono invitado solo tiene un
   nombre de letras y cifras al azar.
-- **Un servidor propio:** en la misma pantalla, bajo **Dónde esperan tus mensajes**, **Tengo un servidor propio** toma la dirección de un servidor que es tuyo, o de tu familia, tu grupo o tu trabajo, y el código que te dieron para él (el token del servidor; déjalo vacío si el servidor no tiene). **Conectar** lo prueba al momento, y no se guarda nada si el servidor no responde. Mientras este teléfono no tiene servidor todavía, **No tengo invitación** en **Chat nuevo** abre también esta pantalla.
+- **Un servidor propio:** en la misma pantalla, bajo **Dónde esperan tus mensajes**, **Tengo un servidor propio** toma la dirección de un servidor que es tuyo, o de tu familia, tu grupo o tu trabajo, y el código que te dieron para él (el token del servidor; déjalo vacío si el servidor no tiene). **Conectar** lo prueba al momento, y no se guarda nada si el servidor no responde. Mientras este teléfono no tiene servidor todavía, **No tengo invitación** en **Añadir un contacto** abre también esta pantalla.
 - **Otro servidor:** debajo de **Iniciar sesión con LPHL**, **Mi cuenta está en otro servidor…** toma la dirección de otro
   servidor, tal como te la dio quien lo gestiona, por ejemplo relay.example.org: la tarjeta inicia sesión allí, con el
   nombre de las cuentas que acepta ese servidor, o dice que no ofrece inicio de sesión, y entonces quien lo gestiona puede
@@ -958,7 +965,7 @@ nada, y sois contactos el uno del otro al instante, sin solicitud de mensaje.
   **Invitar por SMS**. Escribe un SMS a su primer número con un enlace corto, en la app de SMS (la propia de Erevos
   cuando es la app de SMS del teléfono), para que lo envíes o no. La página del enlace en el servidor web de LPHL le
   ofrece Erevos (la app de Android, o la app web en un iPhone) y luego abre en ella la invitación; en la app web en un
-  iPhone, pega el enlace en **Tengo una invitación**. Toca **Unirse**: su teléfono se une a tu servidor como arriba y
+  iPhone, pega el enlace en **Tengo una invitación**. Toca **Aceptar y empezar la conversación**: su teléfono se une a tu servidor como arriba y
   responde al tuyo a través de él, lo que lo añade, vinculado a ese número y con el nombre de la ficha. Su primer
   mensaje, que sale solo, te hace su contacto, con el nombre con el que te presentaste en tu última invitación. La
   invitación va tras la **#** del enlace, que no se envía a ningún servidor web, pero la compañía telefónica ve el SMS,
@@ -974,7 +981,7 @@ un sitio ahí, sin token.
   servidor, prestado a través de su enlace, y a partir de entonces lo usa como propio: tu propio enlace lo nombra, así
   que los demás también te contactan ahí.
 - **Quién presta:** tu enlace lleva un billete para un sitio en tu servidor solo cuando activas **Compartir un sitio en
-  mi servidor con este enlace**, bajo **Mi enlace** en **Chat nuevo**, y solo para el enlace que se muestra entonces: la
+  mi servidor con este enlace**, bajo **Mi enlace** en **Añadir un contacto**, y solo para el enlace que se muestra entonces: la
   próxima vez que se abra el chat, vuelve a estar desactivado. El servidor necesita una clave para el envío en dos
   saltos, y solo presta cuando quien lo gestiona activa el préstamo; también puede retirar los sitios de un billete.
   Un billete dura 30 días y da hasta cuatro sitios. Cualquiera que vea un enlace con billete puede tomar un sitio con
@@ -998,12 +1005,12 @@ almacenamiento del servidor.
 Un teléfono con token propio en un servidor que acepta invitaciones puede dejar que un teléfono más use ese servidor, con un
 token propio de ese teléfono, así que no se escribe ni se pasa ningún token.
 
-- **Para invitar:** en **Para usuarios avanzados** de **Chat nuevo**, debajo del **Token**, toca **Invitar al servidor**,
+- **Para invitar:** en **Para usuarios avanzados** de **Añadir un contacto**, debajo del **Token**, toca **Invitar al servidor**,
   escribe para quién es y toca **Crear la invitación**. Se abre un código QR: deja que su teléfono lo escanee con la
   cámara y abra el enlace en Erevos, o toca **Compartir la invitación** y envíasela. Vale para un teléfono durante 7
   días, y quien la use primero se la queda, así que muéstrasela solo a esa persona.
 - **Para usar una:** el enlace abre **Invitación a un servidor**, con la dirección del servidor: toca **Usar este servidor**
-  solo si viene de alguien que conoces. En Erevos, **Tengo su código** en **Chat nuevo** también acepta una
+  solo si viene de alguien que conoces. En Erevos, **Tengo su código** en **Añadir un contacto** también acepta una
   invitación: con **Escanear su código QR**, **Desde una foto de su código QR**, o su enlace pegado en el campo de
   ahí. Erevos crea un token para este teléfono, lo guarda con la dirección del servidor solo en este espacio y crea tu
   cola ahí. Si el teléfono usa otro servidor, pregunta antes, y los contactos conocen tu nueva cola con tu siguiente
@@ -1341,7 +1348,7 @@ tiene una dirección push para las colas de todos tus contactos (ver [En un iPho
 - **Bloquear contacto**, debajo, hace lo mismo, y además descarta lo que envíe después, también una solicitud.
   **Bloquear**, junto a **Rechazar**, bloquea una solicitud de mensaje: una solicitud solo conoce tu enlace de contacto,
   así que mueve tu cola solo mientras el enlace todavía nombre esa, como pasa hasta tu primer movimiento. A quien
-  bloqueaste está en **Contactos bloqueados** en **Chat nuevo**, con **Desbloquear**. Volver a añadirlo desde su enlace
+  bloqueaste está en **Contactos bloqueados** en **Añadir un contacto**, con **Desbloquear**. Volver a añadirlo desde su enlace
   te pide desbloquearlo antes;
   hasta entonces nada lo añade, {~ni su respuesta a una invitación por SMS ni su enlace de contacto|ni siquiera su enlace de contacto} en un grupo. Cada
   persona que escribe desde tu enlace de contacto puede hacer sonar el teléfono, como cualquier mensaje: **Rechazar** o
@@ -1357,7 +1364,7 @@ tiene una dirección push para las colas de todos tus contactos (ver [En un iPho
   dice, como mucho una vez al día. Cuando la basura llena la cola que nombra tu enlace de contacto, recibes en su lugar
   un enlace nuevo. Una avalancha de solicitudes de mensaje inventadas también cuenta como basura, mientras que un lote de
   solicitudes reales sigue llegando.
-- **Nuevo enlace de contacto**, en **Mi enlace** de **Chat nuevo**, te da un enlace nuevo: los enlaces y códigos QR
+- **Nuevo enlace de contacto**, en **Mi enlace** de **Añadir un contacto**, te da un enlace nuevo: los enlaces y códigos QR
   que diste antes funcionan 14 días más, y luego ya no. Tus contactos no se ven afectados. Si el servidor pierde la cola
   que nombra tu enlace, recibes un enlace nuevo de la misma manera, pero los que diste antes dejan de funcionar al
   instante.
@@ -2081,7 +2088,7 @@ envías.
 
 Erevos no necesita los servidores de quien lo hace. Los de LPHL son solo los que ofrece primero: para cada cosa de abajo puedes usar el tuyo, desde la app, sin instalar nada más en el teléfono.
 
-- **Mensajes, fotos y archivos:** esperan, cifrados de extremo a extremo, en un servidor pequeño. Para usar el tuyo, o el de tu grupo: en **Chat nuevo**, **No tengo invitación**, luego **Tengo un servidor propio**, y escribe su dirección y el código que te dieron. Más tarde, esos dos son la dirección del servidor y el token en **Para usuarios avanzados**.
+- **Mensajes, fotos y archivos:** esperan, cifrados de extremo a extremo, en un servidor pequeño. Para usar el tuyo, o el de tu grupo: en **Añadir un contacto**, **No tengo invitación**, luego **Tengo un servidor propio**, y escribe su dirección y el código que te dieron. Más tarde, esos dos son la dirección del servidor y el token en **Para usuarios avanzados**.
 - **Llamadas:** nada más que ajustar. El servidor de llamadas viene con tu servidor, así que con un servidor propio una llamada pasa también por tu servidor, donde no va directamente de teléfono a teléfono (ver [¿Cuánto se te ve?](#direct)).
 - **Copias de seguridad:** en **Copias de seguridad**, **También a un servidor** envía cada copia, cifrada, a una carpeta en un servidor que eliges, como tu propio Nextcloud. Ver [Copias de seguridad](#backup).
 - [~] **La Colección:** en sus ajustes, **También en un servidor WebDAV** guarda sus archivos cifrados en un servidor que eliges. Ver [Colección](#collection).
@@ -2308,7 +2315,7 @@ servidor entre vosotros, las imágenes, los archivos y los mensajes de voz van t
 Un teléfono sin servidor, sin invitación y sin cuenta LPHL igualmente puede empezar: su enlace de contacto y su código QR
 dicen dónde lee en Nostr, y eso basta para hablar.
 
-- **Para empezar:** en **Chat nuevo**, en **Para usuarios avanzados**, toca **Empezar sin servidor**, luego **Mostrar mi
+- **Para empezar:** en **Añadir un contacto**, en **Para usuarios avanzados**, toca **Empezar sin servidor**, luego **Mostrar mi
   código QR** o **Compartir mi enlace de contacto**, y dáselo a alguien que use Erevos. Quien lo añada te escribe por
   Nostr, y aparece como solicitud de mensaje, que aceptas. Tú también puedes añadir su enlace o su código QR, de la
   misma manera.
@@ -2405,7 +2412,7 @@ muestra lo que escribes. Quien se conecta con tu teléfono la ve, salvo que la c
   Activa **Nostr por Tor** en **Ajustes** → **Servidor y redes** → **Nostr**, o **Por Tor** para un chat. En un
   ordenador, en la app web y en Sailfish OS no hay Tor: ahí solo **Textos por Nostr** en **Desactivado** se la oculta.
   Mira [A través de Nostr](#nostr).
-- **Un código de 8 dígitos**, en **A mi lado** y **Tengo su código**: los dos teléfonos se encuentran en esos mismos
+- **Un código de 8 dígitos**, en **Está a mi lado** y **Tengo su código**: los dos teléfonos se encuentran en esos mismos
   servidores públicos de Nostr, así que sin Nostr a través de Tor ven la dirección, pero no el código ni los enlaces de
   contacto. Erevos lo avisa antes de la primera vez.
 
@@ -2881,7 +2888,7 @@ privados como pide NIP-17. No es [A través de Nostr](#nostr), que lleva los cha
   pública de seguidos, buscada también en servidores que reúnen esas listas y en los servidores donde escribe tu clave), con
   sus nombres: toca una para escribirle. Cuando no encuentra a nadie, dice por qué, de quién buscó la lista y cómo
   respondió cada servidor. No se carga nada hasta que lo tocas, ni fotos de perfil. Los chats también están en la lista de
-  inicio, cada uno marcado **Nostr**; el botón **Nostr** muestra solo ellos, y allí **Chat nuevo** abre
+  inicio, cada uno marcado **Nostr**; el botón **Nostr** muestra solo ellos, y allí **Añadir un contacto** abre
   esta pantalla. **Ponerle un nombre aquí** da a un chat un nombre que solo ves tú.
 - **Grupos:** **Grupo nuevo** crea uno con dos o más de las personas con quienes chateas, veinte como mucho, con un
   nombre si quieres. Los grupos de Nostr no tienen administradores: un grupo son las personas que nombran sus mensajes,
@@ -3725,7 +3732,7 @@ lo que contienen los lugares que se quitaran.
    ocultos nuevos**, elige un lugar, y luego **Crear y mover**. Recuerda qué lugares usas: por privacidad, Erevos no
    puede decir cuáles están libres.
 2. Para abrirlos, escribe el PIN en **Buscar chats** en la pantalla de inicio y pulsa Intro (la tecla de búsqueda del
-   teclado). O mantén pulsado **Chat nuevo** un momento: se abre un campo para el PIN, con una vibración corta en Android, igual en todos los espacios;
+   teclado). O mantén pulsado **Añadir un contacto** un momento: se abre un campo para el PIN, con una vibración corta en Android, igual en todos los espacios;
    escríbelo y toca **Abrir**. Solo abre el lugar con ese PIN. Un PIN incorrecto es solo una búsqueda, o solo cierra el
    campo: no pasa nada.
 3. Se abren con el título **Chats ocultos**, con **Contactos** y **Cambiar PIN** arriba, y listan sus chats y grupos
@@ -4412,7 +4419,7 @@ Luego:
 
 Para seguir la conversación en Erevos, la otra persona también necesita Erevos:
 
-1. Con **Chat nuevo**, añádela como contacto a través del servidor, como en [Chatear a través de un servidor](#relay).
+1. Con **Añadir un contacto**, añádela como contacto a través del servidor, como en [Chatear a través de un servidor](#relay).
 2. Abre el chat importado, toca **Continuar en Erevos** y elígela.
 3. Su chat muestra ahora los mensajes antiguos antes de los nuevos, como si siempre hubieran estado en Erevos: en
    burbujas, por día, con sus horas, y **Continúa en Erevos** entre ellos y los nuevos. **Abrir el chat** te lleva ahí,

@@ -40,4 +40,8 @@ export const contactTrust: Record<string, string> = {
   "If you both say yes, you become contacts, and {name} is named as {by} named them. If you say no, {name} is not told.": "Ako oboje kažete da, postajete kontakti, a {name} dobija ime koje je dao/la {by}. Ako kažete ne, {name} to ne saznaje.",
   "Say yes": "Recite da",
   "Say no": "Recite ne",
+  "Verified": "Provereno",
+  "Added · not verified yet": "Dodato · još nije provereno",
+  "You both saw the same pictures, so it is surely them. What you write to each other is end-to-end encrypted.": "Oboje ste videli iste slike, dakle to je sigurno ta osoba. Ono što pišete jedno drugom šifrovano je s kraja na kraj.",
+  "What you write to each other is end-to-end encrypted. To be sure it is them, verify when you meet: in the chat, tap their name, then Safety number.": "Ono što pišete jedno drugom šifrovano je s kraja na kraj. Da budeš siguran ko je to, proverite kad se sretnete: u razgovoru dodirni ime, pa Sigurnosni broj.",
 };

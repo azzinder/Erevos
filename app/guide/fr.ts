@@ -181,13 +181,13 @@ masquées le demandent aussi depuis la liste. Une discussion verrouillée par un
   toi-même : voir Discussion avec moi-même et rappels ci-dessous.
 - [+] **Les discussions Matrix**, une fois que tu t’es connecté à Matrix, sont dans la liste avec les autres, les plus
   récentes d’abord, chacune marquée **Matrix**, et une invitation s’affiche en haut. La puce **Matrix** ne montre
-  qu’elles, et là **Nouvelle discussion** commence une discussion Matrix : voir [Matrix](#matrix).
+  qu’elles, et là **Ajouter un contact** commence une discussion Matrix : voir [Matrix](#matrix).
 - [+] **Les discussions XMPP**, une fois que tu t’es connecté à XMPP, sont dans la liste de la même façon, chacune marquée
   **XMPP**, et une personne qui demande à t’ajouter, ou un groupe qui t’invite, s’affiche en haut. La puce **XMPP** ne
-  montre qu’elles, et là **Nouvelle discussion** commence une discussion XMPP : voir [XMPP](#xmpp).
+  montre qu’elles, et là **Ajouter un contact** commence une discussion XMPP : voir [XMPP](#xmpp).
 - [+] **Les discussions Nostr**, une fois que l’espace a une clé Nostr, sont dans la liste de la même façon, chacune
-  marquée **Nostr**. Le bouton **Nostr** n’affiche qu’elles, avec le nombre de messages non lus, et là **Nouvelle
-  discussion** ouvre l’écran des discussions Nostr : voir [Discussions avec d’autres applis Nostr](#nostr-chats).
+  marquée **Nostr**. Le bouton **Nostr** n’affiche qu’elles, avec le nombre de messages non lus, et là **Ajouter
+  un contact** ouvre l’écran des discussions Nostr : voir [Discussions avec d’autres applis Nostr](#nostr-chats).
 - **Tout marquer comme lu**, dans le menu ⋮, lit d’un coup toutes les discussions de la partie de la liste où tu es
   (tous les messages{~, SMS| ou}{-{~ ou|} Erevos}{+, Erevos, Matrix, XMPP ou Nostr}), celles en sourdine et celles verrouillées par PIN aussi,
   après avoir demandé. Chacune est lue comme si tu l’ouvrais, donc ceux qui ont écrit en sont informés comme alors ; les
@@ -202,7 +202,7 @@ masquées le demandent aussi depuis la liste. Une discussion verrouillée par un
   comment les photos et les cartes sont récupérées. Sous une publication : répondre, partager à nouveau, aimer et
   partager ; sous un message Matrix : répondre, réagir et partager. **Nouvelle publication**, le stylo en bas, écrit une
   publication publique, avec jusqu’à quatre photos. Voir [Discussions avec d’autres applis Nostr](#nostr-chats).
-- **Nouvelle discussion**, en bas, demande où est l’autre personne, **À côté de moi**, **Loin** ou **J’ai son code**,
+- **Ajouter un contact**, en bas, demande où est l’autre personne, **La personne est à côté de moi**, **La personne est loin** ou **J’ai son code**,
   et l’ajoute ; les lignes en dessous ouvrent ton propre lien, les contacts bloqués et les réglages du serveur. **Me
   rappeler**, la cloche orange à côté, t’écrit un rappel.
 - **{~Le combiné vert et la personne violette|La personne violette}** en haut, sur Android, {~ouvrent directement **Téléphone** et **Contacts**,
@@ -286,7 +286,7 @@ Une bonne première heure :
    pour que personne qui prend le téléphone ne puisse ouvrir Erevos.
 2. Ouvre **Téléphones à proximité** depuis le menu sur deux téléphones proches l’un de l’autre, et autorise ce
    qu’Android demande.
-3. Ajoutez-vous l’un l’autre avec **Nouvelle discussion** → **À côté de moi**, sur les deux téléphones, comme dans
+3. Ajoutez-vous l’un l’autre avec **Ajouter un contact** → **La personne est à côté de moi**, sur les deux téléphones, comme dans
    [Discuter avec un téléphone à proximité](#nearby), et envoie un message : il part à proximité, chiffré de bout en
    bout, sans serveur et sans internet.
 4. Pour parler de plus loin, configure un serveur comme dans [Discuter par un serveur](#relay).
@@ -300,7 +300,7 @@ ne va qu’à tes propres appareils associés, chiffrée de bout en bout, pour q
 rappels (voir [Appareils associés](#devices)). Une sauvegarde la prend tout entière, notes, photos,
 fichiers et messages vocaux, comme pour les discussions.
 
-- **Un rappel :** appuie sur **Me rappeler** (la cloche orange à côté de **Nouvelle discussion**), écris de quoi te
+- **Un rappel :** appuie sur **Me rappeler** (la cloche orange à côté de **Ajouter un contact**), écris de quoi te
   rappeler, choisis une heure (**Dans 1 heure**, **Ce soir 20:00**, **Demain 09:00**, ou n’importe quel jour, heure et
   minute) et appuie sur **Me rappeler**. Il va dans Discussion avec moi-même, avec une cloche et son heure. Dans la
   discussion, **+** → **Me rappeler**, ou maintenir la flèche d’envoi, donne aussi une heure à la note que tu écris.
@@ -390,7 +390,7 @@ langue et en anglais, comme **Einstellungen · Settings**, pour qu’on les trou
 | **Apparence** | **Style et couleurs** (rendu, verre, style, thème, couleurs et texte sur les zones colorées, avec l’aperçu), **Fond d’écran**, **Messages** (la forme des bulles), **Icônes du lanceur** (Android), **Widget** (Android) et **Vibrer au toucher** (Android). Voir [Apparence](#appearance). |
 | **Notifications** | **En arrière-plan** (Android et l’app pour ordinateur) : recevoir et sonner quand Erevos est fermé, et la notification des messages ; sur un ordinateur, si Erevos continue de tourner fenêtre fermée. **Notifications quand l’app est fermée** : Web Push dans l’app web, une app UnifiedPush sur Android. **Nombre sur l’icône** : combien de messages ne sont pas lus, sur l’icône d’Erevos. Voir [Sur un iPhone](#iphone) et [Sur un ordinateur](#desktop). |
 | **Confidentialité et sécurité** | **À quel point es-tu visible ?** (SPEED, ANONYMOUS ou INVISIBLE : qui voit ton adresse internet, et comment passent les appels), **Verrou et second mot de passe** (verrouiller à l’ouverture d’Erevos, le mot de passe, la confidentialité de l’écran, l’empreinte digitale ou le visage, le second mot de passe), **Discussions masquées** (les codes PIN des 4 emplacements), **Bouton de panique** (avec le mot de passe de panique), **Calculatrice à la place d’Erevos** (Android, dans Apparence), **Captures d’écran** (Android) et **Cette app web** (l’app web seulement). Voir [À quel point es-tu visible ?](#direct), [Verrou par mot de passe](#lock), [Second mot de passe](#second), [Discussions masquées](#hidden) et [Bouton de panique](#panic). Voir aussi [Me supprimer partout](#forget). |
-| **Serveur et réseaux** | **Voies**, **Serveur** (il ouvre **Nouvelle discussion** avec **Pour les utilisateurs avancés** ouvert), **Serveur d’attache**, **Tor** (Android), **Nostr**{+,}{- et} **Radio LoRa** (Android){+, **Matrix**, **XMPP** et **Discussions Nostr**}. Voir [Discuter par un serveur](#relay), [Serveur d’attache](#home-relay), [Par Tor](#tor), [Par Nostr](#nostr){+,}{- et} [Par une radio LoRa](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) et [Discussions avec d’autres applis Nostr](#nostr-chats)}. |
+| **Serveur et réseaux** | **Voies**, **Serveur** (il ouvre **Ajouter un contact** avec **Pour les utilisateurs avancés** ouvert), **Serveur d’attache**, **Tor** (Android), **Nostr**{+,}{- et} **Radio LoRa** (Android){+, **Matrix**, **XMPP** et **Discussions Nostr**}. Voir [Discuter par un serveur](#relay), [Serveur d’attache](#home-relay), [Par Tor](#tor), [Par Nostr](#nostr){+,}{- et} [Par une radio LoRa](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) et [Discussions avec d’autres applis Nostr](#nostr-chats)}. |
 [~] | **Téléphone et SMS** (Android) | **Téléphone**, les réglages de l’app Téléphone, les mêmes que **Téléphone** → **Réglages**. **SMS**, en parties : **Erevos comme app SMS**, **Trouver Erevos derrière un numéro**, **SMS quand rien d’autre ne marche**, **Noms de tes contacts**, **Archivées, spam et corbeille**, **Filtre anti-spam**, **Numéros bloqués**, **Annuler l’envoi d’un SMS**, **Deux SIM** (seulement avec deux SIM) et **Nouveau SMS**. Voir [Téléphone](#phone) et [SMS](#sms). |
 | **Données et appareils** | **Sauvegardes**, **Morceaux de sauvegarde**, **Appareils associés** et **Discussions importées**. Voir [Sauvegardes](#backup), [Morceaux de sauvegarde chez des amis](#backup-pieces), [Appareils associés](#devices) et [Discussions importées](#import). |
 | **Pour les tests** | **Test du serveur**, **Test radio** (Android) et **Journal pour les tests**. Voir [Les écrans de test](#tests). |
@@ -460,15 +460,15 @@ internet, ni SIM, ni réseau Wi-Fi ne sont nécessaires. Il porte les messages �
 comme ceux qui passent par le serveur.
 
 Il ne cherche que lorsque **Chercher les téléphones à proximité** est activé, sous **Pour les utilisateurs
-avancés** → **À proximité, sans internet**, dans **Nouvelle discussion** : c’est désactivé jusqu’à ce que tu
-l’actives, sur les deux téléphones, et d’ici là tout passe par le serveur. Seul **À côté de moi**, dans Nouvelle
+avancés** → **À proximité, sans internet**, dans **Ajouter un contact** : c’est désactivé jusqu’à ce que tu
+l’actives, sur les deux téléphones, et d’ici là tout passe par le serveur. Seul **La personne est à côté de moi**, dans Nouvelle
 discussion, cherche sans lui, tant que sa page est ouverte, pour ajouter un contact.
 
 1. Ouvre **Téléphones à proximité** depuis le menu sur les deux téléphones. La première fois, Android demande
    l’autorisation de trouver les appareils à proximité (sur Android 12 et plus ancien, aussi pour la position) ;
    autorise-la, sinon les téléphones ne peuvent pas se trouver.
-2. Si vous n’êtes pas encore contacts, ajoutez-vous l’un l’autre : sur les deux téléphones, appuie sur **Nouvelle
-   discussion** puis sur **À côté de moi**, et appuie sur **Oui, les mêmes** dès que les deux montrent les mêmes
+2. Si vous n’êtes pas encore contacts, ajoutez-vous l’un l’autre : sur les deux téléphones, appuie sur **Ajouter
+   un contact** puis sur **La personne est à côté de moi**, et appuie sur **Les mêmes · Connecter** dès que les deux montrent les mêmes
    images, comme dans [Discuter par un serveur](#relay). Sans serveur, chaque téléphone ne donne que ses clés, et vous
    ne vous joignez qu’à proximité, jusqu’à ce que tu en aies un.
 3. Choisis le contact, tape dans la barre de message en bas et appuie sur la flèche d’envoi. Dès que son téléphone
@@ -490,7 +490,7 @@ discussion, cherche sans lui, tant que sa page est ouverte, pour ajouter un cont
   demande s’il faut rester sur un Wi-Fi sans internet, reste. Toute personne sur ce Wi-Fi peut savoir qu’une app
   Erevos est là, pas à qui elle est. Le pare-feu d’un ordinateur doit laisser entrer le port 47905 (UDP et TCP). Pour
   l’arrêter, désactive **Trouver Erevos sur le même Wi-Fi** sous **Pour les utilisateurs avancés** → **À proximité,
-  sans internet**, dans **Nouvelle discussion**.
+  sans internet**, dans **Ajouter un contact**.
 - **Un Wi-Fi à eux (Android 10 et plus récent) :** sans Wi-Fi commun, deux téléphones Erevos proches l’un de l’autre
   créent un petit Wi-Fi à eux (Wi-Fi Direct) et se parlent par lui comme sur le même Wi-Fi : plus rapide que le
   Bluetooth, et un appel passe par lui sans internet. Il ne demande rien ; chaque téléphone reste aussi sur son propre
@@ -513,7 +513,7 @@ discussion, cherche sans lui, tant que sa page est ouverte, pour ajouter un cont
   va : ils ne voient que l’adresse du serveur. Il reste quand Erevos se ferme, scellé sur le téléphone. Les tiens
   restent dans ton espace, et ne partent que tant qu’il est ouvert. Transporter pour d’autres est activé tant que tu
   ne désactives pas **Transporter des messages pour d’autres** sous **Pour les utilisateurs avancés** → **À proximité,
-  sans internet**, dans **Nouvelle discussion**, et seulement pour des serveurs sur internet en TLS (wss://) : un
+  sans internet**, dans **Ajouter un contact**, et seulement pour des serveurs sur internet en TLS (wss://) : un
   inconnu à proximité ne fait jamais joindre à ton téléphone, ni à ton serveur, un serveur sur un réseau local ou sur le
   téléphone lui-même. Tes propres messages sont transportés par les téléphones à proximité qui l’ont activé.
 - **Apportés par d’autres téléphones :** dans l’autre sens, quand ton téléphone n’a pas internet, un téléphone Erevos
@@ -811,25 +811,24 @@ sans serveur obtient une place sur celui de son contact, voir **Pas de serveur �
 personne n’a besoin de ton numéro de téléphone ou de ton e-mail pour te joindre : quiconque a ton lien de contact peut
 écrire dans ta file, et toi seul la lis.
 
-1. Sur l’écran d’accueil, appuie sur **Nouvelle discussion**. Tant qu’il manque quelque chose, **Comment tu te
+1. Sur l’écran d’accueil, appuie sur **Ajouter un contact**. Tant qu’il manque quelque chose, **Comment tu te
    connectes maintenant** dit en haut en mots simples comment tes contacts te joignent : par ton serveur, par Nostr
    sans serveur, ou seulement à proximité ; quand tout fonctionne, il n’est pas affiché. Avec un serveur, un champ tout
-   en haut trouve un contact par son nom ou ajoute un lien collé dedans. Vient ensuite une question, **Où est l’autre
-   personne ?**, et chaque réponse ouvre une page à elle : **À côté de moi**, **Loin** et **J’ai son code**, comme aux
-   étapes 4 à 6 ci-dessous. Trois petits boutons en dessous ouvrent le reste : **Mon lien**, **Contacts bloqués** et
+   en haut trouve un contact par son nom ou ajoute un lien collé dedans. Vient ensuite une question, **Comment veux-tu te connecter à quelqu’un ?**, et chaque réponse ouvre une page à elle : **La personne est à côté de moi**, **La personne est loin** et **J’ai son code**, comme aux
+   étapes 4 à 6 ci-dessous. Les deux premières sont les grandes ; **J’ai son code** s’ouvre depuis **Colle-le**, dans la ligne **On t’a donné un code ou un lien ?** en dessous, et le mode de connexion, le chiffrement et les routes se choisissent tout seuls. Trois petits boutons en dessous ouvrent le reste : **Mon lien**, **Contacts bloqués** et
    **Pour les utilisateurs avancés**, où sont les réglages propres du serveur, et un téléphone qui n’a pas encore de
    serveur en a un de plus, **Je n’ai pas d’invitation**, qui ouvre la même page ; **Réglages** → **Serveur et réseaux**
-   → **Serveur** ouvre Nouvelle discussion avec ceux-ci ouverts.
+   → **Serveur** ouvre Ajouter un contact avec ceux-ci ouverts.
 2. Sous **Pour les utilisateurs avancés**, tape l’**Adresse du serveur** : \`ws://<adresse de l’ordinateur>:7879\` pour
    un serveur sur ton propre réseau, ou \`wss://relay.example.org\` pour un serveur sur internet. Ajoute le **Jeton** si
    le serveur en demande un.
 3. Erevos crée ta file dessus tout seul, quelques secondes plus tard, et dit **File d’attente créée sur le serveur** : tout fonctionne, textes, photos, messages vocaux, appels et
    groupes, et **Comment tu te connectes maintenant** disparaît, car il ne manque rien. S’il n’y arrive pas, la note dit pourquoi ; **Créer ma file d’attente sur le serveur**, sous l’adresse, réessaie.
-4. **À côté de moi**, pour quelqu’un qui est près de toi : sur les deux téléphones, appuyez sur **Nouvelle
-   discussion** puis sur **À côté de moi**. Les deux téléphones se trouvent tout seuls, par Bluetooth ou par le Wi-Fi
+4. **La personne est à côté de moi**, pour quelqu’un qui est près de toi : sur les deux téléphones, appuyez sur **Ajouter
+   un contact** puis sur **La personne est à côté de moi**. Les deux téléphones se trouvent tout seuls, par Bluetooth ou par le Wi-Fi
    qu’ils partagent, et chacun montre **Un téléphone a été trouvé** avec six images. Regardez les deux écrans : quand
-   les images sont les mêmes, dans le même ordre, chacun appuie sur **Oui, les mêmes**, et vous êtes contacts, sans
-   serveur, sans internet et sans rien taper. **Non, d’autres** laisse ce téléphone de côté. Les images viennent d’une
+   les images sont les mêmes, dans le même ordre, chacun appuie sur **Les mêmes · Connecter**, et vous êtes contacts, sans
+   serveur, sans internet et sans rien taper. **Pas les mêmes** laisse ce téléphone de côté. Les images viennent d’une
    clé que les deux téléphones créent entre eux, si bien qu’un téléphone placé entre eux en montrerait d’autres à
    chacun ; chaque téléphone ne donne son lien de contact qu’une fois que son propriétaire a dit oui, chiffré avec
    cette clé. La page ne cherche des téléphones que tant qu’elle est ouverte, même avec **Chercher les téléphones à
@@ -839,8 +838,16 @@ personne n’a besoin de ton numéro de téléphone ou de ton e-mail pour te joi
    **Montrer un code à 8 chiffres**, que l’autre personne tape comme à l’étape 6 ; **Scanner le sien** et **Taper son
    code**, pour le sien ; et, sur Android, **Pas d’Erevos sur son téléphone ?**, qui lui donne l’application
    elle-même. Le code QR y apparaît en petit ; un appui l’affiche en grand.
-5. **Loin**, pour quelqu’un qui n’est pas avec toi : la page crée une invitation, un lien pour une personne, dans un
-   message prêt à envoyer. Appuie sur **Envoyer avec…** et choisis l’application par laquelle elle part (dans un
+   Chaque téléphone montre, à la place de **Un téléphone a été trouvé**, le nom que l’autre personne s’est donné, et
+   avec plusieurs téléphones à côté de toi **Qui est à côté de toi ?** les liste d’abord : un téléphone dit son nom,
+   chiffré, seulement aux téléphones à côté de lui qui ont cette page ouverte, et un nom ne prouve rien, les images
+   si. Un contact ajouté par les images est **Vérifié** dès le début, et **Vous êtes connectés** le dit ; ajouté
+   autrement, il dit **Ajouté**, et les détails de la discussion disent **Ajouté · pas encore vérifié** sous **Numéro
+   de sécurité** jusqu’à ce que tu le vérifies en personne. Si aucun téléphone n’apparaît au bout d’un moment,
+   **L’autre téléphone n’a pas été trouvé** dit ce qui cloche probablement, avec **Chercher de nouveau** et
+   **Connecter avec un code QR**.
+5. **La personne est loin**, pour quelqu’un qui n’est pas avec toi : la page crée une invitation, un lien pour une personne, dans un
+   message prêt à envoyer. Appuie sur **Envoyer l’invitation** et choisis l’application par laquelle elle part (dans un
    navigateur et sur un ordinateur, **Copier l’invitation**), ou sur **Le code QR de l’invitation** pour la montrer
    sous forme de code. La personne appuie sur le lien : avec Erevos sur son téléphone, il s’y ouvre, et sans lui le
    lien montre d’abord où l’obtenir. Son téléphone rejoint alors ton serveur avec un accès à lui, sans rien taper, et
@@ -851,8 +858,8 @@ personne n’a besoin de ton numéro de téléphone ou de ton e-mail pour te joi
    associé, la page donne à la place ton lien de contact à envoyer : la personne l’ouvre dans Erevos, ou le colle sous
    **J’ai son code**. Sur la page, le lien du message s’affiche en court, sans son milieu ; ce qui est envoyé, copié
    ou montré en code QR est toujours le lien entier.
-6. **J’ai son code**, pour ce que l’autre personne t’a donné. Tape les 8 chiffres que son téléphone montre sous **À
-   côté de moi** → **Montrer un code à 8 chiffres**, près de toi ou dits au téléphone : chaque téléphone a alors
+6. **J’ai son code**, pour ce que l’autre personne t’a donné. Tape les 8 chiffres que son téléphone montre sous **La
+   personne est à côté de moi** → **Montrer un code à 8 chiffres**, près de toi ou dits au téléphone : chaque téléphone a alors
    l’autre pour contact. Le code lui-même ne quitte jamais les téléphones : ils se prouvent l’un à l’autre qu’ils le
    connaissent, et leurs liens de contact partent chiffrés avec une clé que seul le même code donne. Ils se retrouvent
    sur des serveurs Nostr publics, qui ne voient ni le code ni les liens, et qui devine a 3 essais avant que le code ne
@@ -872,8 +879,8 @@ personne n’a besoin de ton numéro de téléphone ou de ton e-mail pour te joi
    sans internet, et **Petit code QR** revient en arrière. **Partager**, en dessous, envoie un lien court que toute
    application laisse toucher ; sur Android, il ouvre Erevos, qui demande avant de le prendre. Pour ajouter quelqu’un
    avec son code QR de contact, ton téléphone a d’abord besoin d’un serveur. Ce code QR ne marche que si les deux
-   téléphones ont un serveur, comme le dit la page : sinon, utilise **À côté de moi**, ou une invitation depuis
-   **Loin**. **Scanner le sien** et **Depuis une photo de son code QR**, en dessous, lisent d’ici le code de l’autre
+   téléphones ont un serveur, comme le dit la page : sinon, utilise **La personne est à côté de moi**, ou une invitation depuis
+   **La personne est loin**. **Scanner le sien** et **Depuis une photo de son code QR**, en dessous, lisent d’ici le code de l’autre
    téléphone. Il en va de même par contact : tant que le petit code de contact s’affiche et que le NFC est activé sur
    Android, l’autre téléphone le prend si tu poses son dos contre le dos du tien. Cela ne marche que lorsqu’Erevos est
    au premier plan, pas en arrière-plan, et jamais avec le grand code QR.
@@ -960,34 +967,34 @@ personne d’autre.
 Un code QR ou un lien fait entrer quelqu’un de nouveau : son téléphone rejoint Erevos sur ton serveur, avec un accès à
 lui, sans rien taper, et vous êtes aussitôt contacts l’un de l’autre, sans demande de message.
 
-- **Pour inviter :** sur l’écran d’accueil, appuie sur **Inviter** à côté de la ligne du serveur ou, dans **Nouvelle
-  discussion**, appuie sur **Loin**. L’invitation est créée tout de suite et s’affiche dans un message prêt à
-  envoyer : appuie sur **Envoyer avec…** et choisis l’application, ou appuie sur **Le code QR de l’invitation** et
+- **Pour inviter :** sur l’écran d’accueil, appuie sur **Inviter** à côté de la ligne du serveur ou, dans **Ajouter
+  un contact**, appuie sur **La personne est loin**. L’invitation est créée tout de suite et s’affiche dans un message prêt à
+  envoyer : appuie sur **Envoyer l’invitation** et choisis l’application, ou appuie sur **Le code QR de l’invitation** et
   laisse la personne le scanner avec l’appareil photo de son téléphone. **Pour qui est-elle ?**, en dessous, ouvre
   deux champs, son nom dans tes discussions et **Ton nom, pour cette personne** : remplis-les, ou laisse les deux
   vides. Rouverte tant que personne ne l’a prise et qu’il lui reste au moins un jour, elle montre la même invitation,
   et n’use donc aucune des 5 en attente ni des 10 par jour ; **Inviter quelqu’un d’autre** en crée une nouvelle, et
   **Reprendre cette invitation** ferme son lien tant qu’aucun téléphone ne l’a prise. Elle est pour une personne, pour
   7 jours, ou moins si l’invitation du serveur finit plus tôt. Celui qui la prend en premier l’a, donc donne-la à cette
-  personne seulement. Pour quelqu’un qui est près de toi, **À côté de moi** montre aussi une telle invitation en code
+  personne seulement. Pour quelqu’un qui est près de toi, **La personne est à côté de moi** montre aussi une telle invitation en code
   QR. Sur un téléphone Android dont le NFC est activé, tu peux aussi la lui donner par contact : pose le dos de son
   téléphone contre le dos du tien pendant que le code s’affiche, et son téléphone ouvre le lien tout seul, dans Erevos
   s’il est installé, sinon sur la page web d’Erevos, qui propose Erevos. Si le NFC est désactivé, la page te dit de
   l’activer dans les réglages d’Android.
 - **Pour rejoindre :** appuie sur le lien que la personne t’a envoyé, ou scanne l’invitation avec l’appareil photo et
-  ouvre le lien dans Erevos : il ouvre **… t’invite sur Erevos**, et tu appuies sur **Rejoindre** seulement s’il vient
-  de cette personne. Dans Erevos, **J’ai son code** dans **Nouvelle discussion** prend aussi une invitation : appuie
+  ouvre le lien dans Erevos : il ouvre **Une invitation sur Erevos**, et tu appuies sur **Accepter et commencer la conversation** seulement s’il vient
+  de cette personne. Dans Erevos, **J’ai son code** dans **Ajouter un contact** prend aussi une invitation : appuie
   sur **Scanner son code QR** et photographie l’invitation sur son écran, ou sur **Depuis une photo de son code QR**,
   ou colle le lien dans le champ là et appuie sur **Ajouter**. Erevos prend un accès à lui sur son serveur et une file
   d’attente là-bas, l’ajoute et dit **Bienvenue sur Erevos**. Son premier message prévient le téléphone de la
   personne, qui ajoute aussitôt celui-ci comme contact, nommé comme elle l’a tapé.
-- **Les autres façons d’entrer :** dans **Nouvelle discussion**, **Pour les utilisateurs avancés** ouvre les autres,
+- **Les autres façons d’entrer :** dans **Ajouter un contact**, **Pour les utilisateurs avancés** ouvre les autres,
   pour qui les cherche : **Se connecter avec LPHL** connecte ce téléphone au serveur de LPHL avec un compte LPHL, dans
   le navigateur (voir Se connecter au serveur ci-dessous), puis tu ajoutes tes contacts par leurs invitations ou leurs
   liens ; **Commencer sans serveur**, comme dans Sans aucun serveur, sous Par Nostr ; et les réglages du serveur, comme
   aux étapes 1 à 3 ci-dessus. Une invitation est la façon la plus simple d’entrer, et sur le serveur un téléphone
   invité n’a qu’un nom de lettres et de chiffres au hasard.
-- **Ton propre serveur :** sur le même écran, sous **Où tes messages attendent**, **J’ai mon propre serveur** prend l’adresse d’un serveur qui est le tien, ou celui de ta famille, de ton groupe ou de ton travail, et le code qu’on t’a donné pour lui (le jeton du serveur ; laisse-le vide si le serveur n’en a pas). **Connecter** l’essaie tout de suite, et rien n’est gardé si le serveur ne répond pas. Tant que ce téléphone n’a pas encore de serveur, **Je n’ai pas d’invitation** dans **Nouvelle discussion** ouvre aussi cet écran.
+- **Ton propre serveur :** sur le même écran, sous **Où tes messages attendent**, **J’ai mon propre serveur** prend l’adresse d’un serveur qui est le tien, ou celui de ta famille, de ton groupe ou de ton travail, et le code qu’on t’a donné pour lui (le jeton du serveur ; laisse-le vide si le serveur n’en a pas). **Connecter** l’essaie tout de suite, et rien n’est gardé si le serveur ne répond pas. Tant que ce téléphone n’a pas encore de serveur, **Je n’ai pas d’invitation** dans **Ajouter un contact** ouvre aussi cet écran.
 - **Un autre serveur :** sous **Se connecter avec LPHL**, **Mon compte est sur un autre serveur…** prend l’adresse d’un autre
   serveur, telle que son responsable te l’a donnée, par exemple relay.example.org : la carte s’y connecte alors, au nom
   des comptes que ce serveur accepte, ou dit qu’il ne propose pas de connexion, et son responsable peut alors te donner
@@ -1010,7 +1017,7 @@ lui, sans rien taper, et vous êtes aussitôt contacts l’un de l’autre, sans
   **Inviter par SMS**. Ce bouton écrit un SMS à son premier numéro avec un lien court, dans l’app SMS (celle d’Erevos
   quand c’est l’app SMS du téléphone), que tu envoies ou non. La page du lien sur le serveur web de LPHL propose Erevos
   à la personne (l’app Android, ou l’app web sur un iPhone) puis y ouvre l’invitation ; dans l’app web sur un iPhone,
-  elle colle le lien sous **J’ai une invitation**. Elle appuie sur **Rejoindre** : son téléphone rejoint ton serveur
+  elle colle le lien sous **J’ai une invitation**. Elle appuie sur **Accepter et commencer la conversation** : son téléphone rejoint ton serveur
   comme ci-dessus et répond au tien par lui, ce qui l’ajoute, reliée à ce numéro et nommée comme sur la fiche. Son
   premier message, qui part tout seul, fait de toi son contact, nommé comme tu t’es nommé dans ta dernière invitation.
   L’invitation suit le **#** dans le lien, qui n’est envoyé à aucun serveur web, mais l’opérateur téléphonique voit le
@@ -1027,7 +1034,7 @@ places, il prend une place là-bas, sans jeton.
   place sur son serveur, prêtée par son lien, et l’utilise désormais comme la tienne : ton propre lien la nomme, si
   bien que d’autres te joignent là aussi.
 - **Qui prête :** ton lien porte un ticket pour une place sur ton serveur seulement quand tu actives **Partager une
-  place sur mon serveur avec ce lien**, sous **Mon lien** dans **Nouvelle discussion**, et seulement pour le lien
+  place sur mon serveur avec ce lien**, sous **Mon lien** dans **Ajouter un contact**, et seulement pour le lien
   affiché à ce moment-là : la prochaine fois que la discussion s’ouvre, c’est de nouveau désactivé. Le serveur a besoin
   d’une clé pour l’envoi en deux sauts, et ne prête qu’une fois que celui qui le fait tourner active le prêt ; il peut
   aussi reprendre les places d’un ticket. Un ticket dure 30 jours et donne jusqu’à quatre places. Quiconque voit un
@@ -1051,14 +1058,14 @@ qu’elle ne prend jamais tout le stockage du serveur.
 Un téléphone qui a son propre jeton sur un serveur qui accepte les invitations peut laisser un téléphone de plus utiliser
 ce serveur, avec un jeton propre à ce téléphone, si bien qu’aucun jeton n’est tapé ni transmis.
 
-- **Pour inviter :** sous **Pour les utilisateurs avancés** dans **Nouvelle discussion**, sous le **Jeton**, appuie sur
+- **Pour inviter :** sous **Pour les utilisateurs avancés** dans **Ajouter un contact**, sous le **Jeton**, appuie sur
   **Inviter sur le serveur**, tape pour qui c’est et appuie sur **Créer l’invitation**. Un code QR s’ouvre : laisse son
   téléphone le scanner avec son appareil photo et ouvrir le lien dans Erevos, ou appuie sur **Partager l’invitation** et
   envoie-la-lui. Elle vaut pour un téléphone pendant 7 jours, et qui la prend en premier l’a, alors ne la montre qu’à
   cette personne.
 - **Pour en prendre une :** le lien ouvre **Invitation à un serveur**, avec l’adresse du serveur : appuie sur **Utiliser
-  ce serveur** seulement si elle vient de quelqu’un que tu connais. Dans Erevos, **J’ai son code** dans **Nouvelle
-  discussion** prend aussi une invitation : avec **Scanner son code QR**, **Depuis une photo de son code QR**, ou son
+  ce serveur** seulement si elle vient de quelqu’un que tu connais. Dans Erevos, **J’ai son code** dans **Ajouter
+  un contact** prend aussi une invitation : avec **Scanner son code QR**, **Depuis une photo de son code QR**, ou son
   lien collé dans le champ là. Erevos crée un jeton pour ce téléphone, le garde avec l’adresse du serveur dans cet
   espace seulement et y crée ta file d’attente. Si le téléphone utilise un autre serveur, il demande d’abord, et tes
   contacts apprennent ta nouvelle file d’attente par ton prochain message. Erevos accepte une invitation à un serveur
@@ -1416,7 +1423,7 @@ contacts (voir [Sur un iPhone](#iphone)).
 - **Bloquer le contact**, en dessous, fait de même, et rejette aussi ce qu’il envoie ensuite, une demande aussi.
   **Bloquer**, à côté de **Refuser**, bloque une demande de message : une demande ne connaît que ton lien de contact,
   donc elle ne déplace ta file que tant que le lien nomme encore celle-ci, comme c’est le cas jusqu’à ton premier
-  déplacement. Ceux que tu as bloqués sont sous **Contacts bloqués** dans **Nouvelle discussion**, avec **Débloquer**.
+  déplacement. Ceux que tu as bloqués sont sous **Contacts bloqués** dans **Ajouter un contact**, avec **Débloquer**.
   Les ajouter de nouveau depuis leur lien te demande d’abord de les débloquer ; d’ici là, rien ne les ajoute, {~ni leur
   réponse à une invitation par SMS ni leur lien de contact|pas même leur lien de contact} dans un groupe. Chaque personne qui écrit depuis ton lien de
   contact peut faire sonner le téléphone, comme tout message : **Refuser** ou **Bloquer** arrête celle-là,
@@ -1432,7 +1439,7 @@ contacts (voir [Sur un iPhone](#iphone)).
   même façon et le dit, au plus une fois par jour. Quand des indésirables remplissent la file que nomme ton lien de
   contact, tu obtiens plutôt un nouveau lien. Un déluge de demandes de message inventées compte aussi comme indésirable,
   tandis qu’un lot de vraies demandes arrive quand même.
-- **Nouveau lien de contact**, sous **Mon lien** dans **Nouvelle discussion**, te donne un nouveau lien : les liens et
+- **Nouveau lien de contact**, sous **Mon lien** dans **Ajouter un contact**, te donne un nouveau lien : les liens et
   codes QR que tu as donnés avant fonctionnent encore 14 jours, puis plus du tout. Tes contacts ne sont pas touchés.
   Si le serveur perdait la file que nomme ton lien, tu obtiendrais un nouveau lien de la même façon, mais ceux que tu
   as donnés avant cesseraient aussitôt de fonctionner.
@@ -2194,7 +2201,7 @@ envoies.
 
 Erevos n’a pas besoin des serveurs de celui qui le fait. Ceux de LPHL sont seulement ce qu’il propose d’abord : pour chaque chose ci-dessous tu peux utiliser le tien, depuis l’app, sans rien installer d’autre sur le téléphone.
 
-- **Messages, photos et fichiers :** ils attendent, chiffrés de bout en bout, sur un petit serveur. Pour utiliser le tien, ou celui de ton groupe : dans **Nouvelle discussion**, **Je n’ai pas d’invitation**, puis **J’ai mon propre serveur**, et écris son adresse et le code qu’on t’a donné. Plus tard, ces deux-là sont l’adresse du serveur et le jeton sous **Pour les utilisateurs avancés**.
+- **Messages, photos et fichiers :** ils attendent, chiffrés de bout en bout, sur un petit serveur. Pour utiliser le tien, ou celui de ton groupe : dans **Ajouter un contact**, **Je n’ai pas d’invitation**, puis **J’ai mon propre serveur**, et écris son adresse et le code qu’on t’a donné. Plus tard, ces deux-là sont l’adresse du serveur et le jeton sous **Pour les utilisateurs avancés**.
 - **Appels :** rien de plus à régler. Le serveur d’appels vient avec ton serveur : avec ton propre serveur, un appel passe donc aussi par ton serveur, là où il ne passe pas directement de téléphone à téléphone (voir [À quel point es-tu visible ?](#direct)).
 - **Sauvegardes :** dans **Sauvegardes**, **Aussi vers un serveur** envoie chaque sauvegarde, chiffrée, dans un dossier sur un serveur de ton choix, comme ton propre Nextcloud. Voir [Sauvegardes](#backup).
 - [~] **La Collection :** dans ses réglages, **Aussi sur un serveur WebDAV** garde ses fichiers chiffrés sur un serveur de ton choix. Voir [Collection](#collection).
@@ -2428,7 +2435,7 @@ serveur).
 Un téléphone sans serveur, sans invitation et sans compte LPHL peut quand même commencer : son lien de contact et son
 code QR disent où il lit sur Nostr, et cela suffit pour parler.
 
-- **Pour commencer :** dans **Nouvelle discussion**, sous **Pour les utilisateurs avancés**, appuie sur **Commencer sans serveur**, puis sur **Afficher mon code QR** ou **Partager mon lien de contact**, et donne-le à quelqu’un qui
+- **Pour commencer :** dans **Ajouter un contact**, sous **Pour les utilisateurs avancés**, appuie sur **Commencer sans serveur**, puis sur **Afficher mon code QR** ou **Partager mon lien de contact**, et donne-le à quelqu’un qui
   utilise Erevos. Celui qui l’ajoute t’écrit par Nostr, et apparaît comme une demande de message, que tu acceptes. Tu
   peux aussi ajouter son lien ou son code QR, de la même façon.
 - **Ce qui passe :** les textes, stickers, réactions, modifications, et les marques qu’un message est arrivé ou a été lu, tout par Nostr ; et les photos, fichiers et messages vocaux. Un message vocal passe en wraps comme un texte. Une photo jusqu’à 3 Mo passe en morceaux de 32 Ko, un wrap chacun, envoyés avant le message qui la propose ; l’autre téléphone les garde, chiffrés avec le reste de l’espace ou des discussions masquées pour lesquels ils sont venus, jusqu’à ce que tous soient arrivés, quatre jours au plus. Une photo plus grande, une vidéo ou tout autre fichier, jusqu’à 20 Mo, passe en un seul blob, chiffré sur le téléphone, vers un serveur de fichiers Blossom (blossom.primal.net, blossom.band ou nostr.download), via Tor comme le dit le choix Tor de l’espace (en direct avec **Rien**) : le serveur ne garde que ce qu’il ne peut pas lire. Les groupes ont besoin d’un serveur, ou de l’autre téléphone à proximité. Les appels sont établis par Nostr et passent directement de téléphone à téléphone avec **SPEED** (voir [À quel point es-tu visible ?](#direct)) ; avec **ANONYMOUS**, ils ont besoin d’un serveur ou de l’autre téléphone à proximité, et avec **INVISIBLE** il n’y en a pas. Les discussions masquées fonctionnent ainsi aussi, par Nostr seulement, mais un appel y a besoin d’un serveur ou de l’autre téléphone à proximité (voir [Discussions masquées](#hidden)).
@@ -2528,7 +2535,7 @@ ne montre pas ce que tu écris. Qui se connecte à ton téléphone la voit, sauf
   Active **Nostr par Tor** sous **Réglages** → **Serveur et réseaux** → **Nostr**, ou **Par Tor** pour une discussion.
   Sur un ordinateur, dans l’app web et sur Sailfish OS, il n’y a pas Tor : là, seul le réglage **Les textes par Nostr** sur
   **Désactivé** la leur cache. Voir [Par Nostr](#nostr).
-- **Un code à 8 chiffres**, sous **À côté de moi** et **J’ai son code** : les deux téléphones se retrouvent sur ces
+- **Un code à 8 chiffres**, sous **La personne est à côté de moi** et **J’ai son code** : les deux téléphones se retrouvent sur ces
   mêmes serveurs Nostr publics, donc sans Nostr via Tor ils voient l’adresse, mais pas le code ni les liens de contact.
   Erevos le dit avant la première fois.
 
@@ -3030,7 +3037,7 @@ discussions propres à Erevos.
   et sur les serveurs où écrit ta clé), avec leurs noms : touches-en une pour lui écrire. Quand il ne trouve personne, il
   dit pourquoi, de qui il a cherché la liste et comment chaque serveur a répondu. Rien n’est chargé avant que tu appuies
   dessus, et aucune photo de profil. Les discussions sont aussi dans la liste de l’accueil, chacune marquée **Nostr** ;
-  le bouton **Nostr** n’affiche qu’elles, et là **Nouvelle discussion** ouvre cet écran.
+  le bouton **Nostr** n’affiche qu’elles, et là **Ajouter un contact** ouvre cet écran.
   **Lui donner un nom ici** donne à une discussion un nom que toi seul vois.
 - **Groupes :** **Nouveau groupe** en crée un avec deux personnes ou plus parmi celles avec qui tu discutes, vingt au
   plus, avec un nom si tu veux. Les groupes Nostr n’ont pas d’administrateurs : un groupe, ce sont les personnes que
@@ -3915,7 +3922,7 @@ supprimerait ce que contiennent les emplacements retirés.
    discussions masquées**, choisis un emplacement, puis **Créer et déplacer**. Retiens les emplacements que tu
    utilises : par discrétion, Erevos ne peut pas dire lesquels sont libres.
 2. Pour les ouvrir, tape le code PIN dans **Rechercher dans les discussions** sur l’écran d’accueil et appuie sur Entrée
-   (la touche de recherche du clavier). Ou maintiens **Nouvelle discussion** un instant : un champ pour le code PIN
+   (la touche de recherche du clavier). Ou maintiens **Ajouter un contact** un instant : un champ pour le code PIN
    s’ouvre, avec une courte vibration sur Android, le même dans chaque espace ; tape-le et appuie sur **Ouvrir**. Il n’ouvre que l’emplacement qui a ce code
    PIN. Un code PIN erroné n’est qu’une recherche, ou ne fait que fermer le champ : rien ne se passe.
 3. Elles s’ouvrent avec le titre **Discussions masquées**, avec **Contacts** et **Changer le code PIN** en haut, et
@@ -4654,7 +4661,7 @@ Ensuite :
 
 Pour continuer la conversation dans Erevos, l’autre personne a aussi besoin d’Erevos :
 
-1. Avec **Nouvelle discussion**, ajoute-la comme contact par le serveur, comme dans [Discuter par un serveur](#relay).
+1. Avec **Ajouter un contact**, ajoute-la comme contact par le serveur, comme dans [Discuter par un serveur](#relay).
 2. Ouvre la discussion importée, appuie sur **Continuer dans Erevos** et choisis-la.
 3. Sa discussion montre maintenant les anciens messages avant les nouveaux, comme s’ils avaient toujours été dans
    Erevos : en bulles, par jour, avec leurs heures, et **Suite dans Erevos** entre eux et les nouveaux. **Ouvrir la

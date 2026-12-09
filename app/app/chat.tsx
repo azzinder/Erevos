@@ -1396,7 +1396,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       // Nearby only, with phones nearby off here: said, and where to turn them on opened for when it is looked for.
       const nearbyOff = added && nearbyOnly && HAS_LINKS && !nearbyOnNow();
       if (nearbyOff) setNearbyShown(true);
-      const turnOn = nearbyOff ? ` ${t('Phones nearby are off on this phone: turn on Look for phones nearby, on New chat, under For advanced users.')}` : '';
+      const turnOn = nearbyOff ? ` ${t('Phones nearby are off on this phone: turn on Look for phones nearby, on Add a contact, under For advanced users.')}` : '';
       setNote(
         (added
           ? nearbyOnly
@@ -4508,7 +4508,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   function newContactLink() {
     const url = relayUrl.trim();
     if (!url || !ownQueue || !mover.current) {
-      setNote(t('Create your server queue first, on New chat.'));
+      setNote(t('Create your server queue first, on Add a contact.'));
       return;
     }
     const date = new Date(Date.now() + 14 * 24 * 3600_000).toLocaleDateString(locale());
@@ -6067,6 +6067,21 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     return addContactLink(link.trim(), said);
   }
 
+  // By Near me's pictures (#134): the same six on both screens say no phone sat between the two as
+  // the link came, so the contact is checked in person from the start (E2E.markVerified).
+  function addNear(link: string, said = '') {
+    const code = parseContact(link.trim());
+    if (!code) {
+      setNote(t('That is not an Erevos contact link.'));
+      return;
+    }
+    void acceptContact(code, said ? { place: contactsPlace, name: said } : undefined, true).then(async (identity) => {
+      if (!identity || !e2e) return;
+      await e2e.markVerified(identity).catch(() => undefined);
+      setContacts(e2e.contacts());
+    });
+  }
+
   // The name typed on You are connected, for the contact just added: theirs in these chats from then on.
   async function nameJoined(identity: string, name: string) {
     if (!e2e) return;
@@ -7597,8 +7612,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                           title={t('Safety number')}
                           value={
                             (safety?.peer === selectedContact ? safety.verified : (e2e?.verifiedAt(selectedContact.slice(CONTACT_PREFIX.length)) ?? 0))
-                              ? t('Checked in person')
-                              : t('End-to-end encrypted')
+                              ? t('Verified')
+                              : t('Added · not verified yet')
                           }
                           open={safety?.peer === selectedContact}
                           onPress={() => void toggleSafety(selectedContact)}
@@ -7962,9 +7977,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               ) : (
                 <Text variant="title" numberOfLines={1} style={styles.grow}>
                   {door === 'near'
-                    ? t('Near me')
+                    ? t('They are beside me')
                     : door === 'far'
-                      ? t('Far away')
+                      ? t('They are far away')
                       : door === 'code'
                         ? t('I have their code')
                         : door === 'link'
@@ -7975,7 +7990,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                               ? t('For advanced users')
                               : hiddenKey
                                 ? t('Hidden chats')
-                                : t('New chat')}
+                                : t('Add a contact')}
                 </Text>
               )}
               {selectedContact ? (
@@ -8206,7 +8221,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 search={HAS_LINKS && !hiddenKey}
                 held={!nearbyOn}
                 own={() => (ownLink ? { link: ownLink, name: linkE2E?.invitedAs() ?? '' } : null)}
-                onJoined={(end) => void addPaired(end.link, end.name)}
+                onJoined={(end) => addNear(end.link, end.name)}
                 qr={
                   canWelcome && !nearPlain ? (
                     // An invite, which anyone's camera reads and which works with or without Erevos on their phone;
@@ -8293,6 +8308,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   face={<KeyFace identity={joined} name={contacts.find((c) => c.identity === joined)?.name ?? ''} size={72} avatar={contacts.find((c) => c.identity === joined)?.avatar} />}
                   name={contacts.find((c) => c.identity === joined)?.name ?? ''}
                   onName={(name) => void nameJoined(joined, name)}
+                  verified={!!e2e?.verifiedAt(joined)}
                   onWrite={() => setSelected(`${CONTACT_PREFIX}${joined}`)}
                   onAnother={leaveDoor}
                 />
@@ -8310,7 +8326,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 >
                   {card && !bigQr ? (
                     <Text variant="caption" tone="muted" style={styles.centered}>
-                      {t('This small code works only when both phones have a server. Otherwise use Near me, or an invite from Far away.')}
+                      {t('This small code works only when both phones have a server. Otherwise use They are beside me, or an invite from They are far away.')}
                     </Text>
                   ) : null}
                   {card && !bigQr && cardNfc === 'on' ? (

@@ -12,9 +12,30 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Add a contact, in place of New chat** (#134): one question, **How do you want to connect with someone?**, and two
+  answers. **They are beside me** finds the phones beside you and now shows each by the name its owner gave themselves,
+  with a list to pick from when there are several, then the six pictures and **The same · Connect**. **They are far
+  away** makes the invite, with one button, **Send invite**. A code or link you were given goes under **Paste it**.
+  The way to connect, the encryption and the routes are chosen by themselves.
+- **Added and Verified are two things**: a contact added beside you, by the same pictures on both phones, is
+  **Verified** from the start; one added by an invite or a link is **Added**, and the chat's details say **Added · not
+  verified yet** until you check them in person.
+- **An invite says what it is**: **An invite to Erevos**, who wants to start an encrypted conversation with you, that
+  the name shown is not yet proof of who they are, and **Accept and start the conversation**.
+- **One card when the phone beside you is not found**: what is likely wrong, **Look again** and **Connect with a QR
+  code**, in place of looking on without a word.
 - **A computer's code pasted on the phone links again** (#133): the short code a computer shows under Link to my phone
   was taken only by the phone's camera. Pasted in Linked devices, the phone said it was not a code from Linked devices;
   now it links the same way as when the camera reads it.
+
+### Under the hood
+
+- Near me's pairing has one more frame, `name`: once the two phones have agreed on a key, each tells the other the
+  name its owner gave themselves, encrypted with that key (lib/near-pair.ts). Any Erevos beside you with the page open
+  can agree on a key, so it reads the name; a phone that only listens reads nothing. The contact link still goes only
+  with the owner's yes, and an Erevos from before leaves the frame alone and shows no name.
+- A contact added by the pictures is marked checked in person at once (`E2E.markVerified`): the pictures say no phone
+  sat between the two as the contact link came.
 
 ## 3.2.0-rc.12 (2026-12-08)
 

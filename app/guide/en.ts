@@ -164,13 +164,13 @@ phones**; hidden chats ask that from the list too. A chat locked with a PIN show
 - **Chat with myself**, always first in the chats, with a pin, holds your notes to yourself: see Chat with myself and
   reminders below.
 - [+] **Matrix chats**, once you sign in to Matrix, are in the list with the others, newest first, each marked
-  **Matrix**, and an invite shows at the top. The **Matrix** chip shows only them, and there **New chat** starts a
+  **Matrix**, and an invite shows at the top. The **Matrix** chip shows only them, and there **Add a contact** starts a
   Matrix chat: see [Matrix](#matrix).
 - [+] **XMPP chats**, once you sign in to XMPP, are in the list the same way, each marked **XMPP**, and a person who asks to
-  add you, or a group that invites you, shows at the top. The **XMPP** chip shows only them, and there **New chat**
+  add you, or a group that invites you, shows at the top. The **XMPP** chip shows only them, and there **Add a contact**
   starts an XMPP chat: see [XMPP](#xmpp).
 - [+] **Nostr chats**, once the space has a Nostr key, are in the list the same way, each marked **Nostr**. The **Nostr**
-  chip shows only them, with how many are not read, and there **New chat** opens the Nostr chats screen: see
+  chip shows only them, with how many are not read, and there **Add a contact** opens the Nostr chats screen: see
   [Chats with other Nostr apps](#nostr-chats).
 - **Mark all as read**, in the ⋮ menu, reads at once every chat of the part of the list you are on (all messages{~, SMS| or}{-{~ or
  |} Erevos}{+,
@@ -184,7 +184,7 @@ phones**; hidden chats ask that from the list too. A chat locked with a PIN show
   choose what shows, and **Photos** chooses how photos and cards are fetched. Under a post: answer, share again, like
   and share; under a Matrix message: answer, react and share. **New post**, the pen at the bottom, writes a public
   post, with up to four photos. See [Chats with other Nostr apps](#nostr-chats).
-- **New chat**, at the bottom, asks where the other person is, **Near me**, **Far away** or **I have their code**, and
+- **Add a contact**, at the bottom, asks where the other person is, **They are beside me**, **They are far away** or **I have their code**, and
   adds them; the rows under these open your own link, who is blocked and the server settings. **Remind me**, the orange
   bell beside it, writes a reminder for you.
 - **{~The green handset and the violet person|The violet person}** at the top, on Android, {~open **Phone** and **Contacts** at once, in the
@@ -257,7 +257,7 @@ A good first hour:
 1. Open **Settings** → **Privacy and security** → **Lock and second password** and set a password, so nobody who
    picks up the phone can open Erevos.
 2. Open **Nearby phones** from the menu on two phones that are close to each other, and allow what Android asks for.
-3. Add each other with **New chat** → **Near me**, on both phones, as in [Chat with a nearby phone](#nearby), and send
+3. Add each other with **Add a contact** → **They are beside me**, on both phones, as in [Chat with a nearby phone](#nearby), and send
    a message: it goes nearby, end-to-end encrypted, with no server and no internet.
 4. To talk from further away, set up a server as in [Chat through a server](#relay).
 
@@ -269,7 +269,7 @@ encrypted in the space, and goes only to your own linked devices, end-to-end enc
 reminders (see [Linked devices](#devices)). A backup takes all of it, notes, photos, files and voice messages, as
 with chats.
 
-- **A reminder:** tap **Remind me** (the orange bell beside **New chat**), write what to remind you of, pick a time
+- **A reminder:** tap **Remind me** (the orange bell beside **Add a contact**), write what to remind you of, pick a time
   (**In 1 hour**, **Tonight 20:00**, **Tomorrow 09:00**, or any day, hour and minute) and tap **Remind me**. It goes in
   Chat with myself, with a bell and its time. In the chat, **+** → **Remind me**, or holding the send arrow, gives the
   note you write a time too.
@@ -351,7 +351,7 @@ phone's own settings do. In the other languages it is named in that language and
 | **Appearance** | **Style and colours** (look, glass, style, theme, colours and text on coloured areas, with the preview), **Wallpaper**, **Messages** (the bubbles' shape), **Launcher icons** (Android), **Widget** (Android) and **Vibrate on touch** (Android). See [Appearance](#appearance). |
 | **Notifications** | **In the background** (Android and the computer app): receiving and ringing while Erevos is closed, and the notice for messages; on a computer, whether Erevos keeps running with its window closed. **Notifications while closed**: Web Push in the web app, a UnifiedPush app on Android. **Number on the icon**: how many messages are not read, on Erevos's icon. See [On an iPhone](#iphone) and [On a computer](#desktop). |
 | **Privacy and security** | **How visible are you?** (SPEED, ANONYMOUS or INVISIBLE: who sees your internet address, and how calls go), **Lock and second password** (lock when Erevos opens, the password, screen privacy, fingerprint or face, the second password), **Hidden chats** (the PINs of the 4 places), **Panic button** (with the panic password), **Calculator in place of Erevos** (Android, under Appearance), **Screenshots** (Android) and **This web app** (the web app only). See [How visible are you?](#direct), [Password lock](#lock), [Second password](#second), [Hidden chats](#hidden) and [Panic button](#panic). See also [Delete me from everywhere](#forget). |
-| **Server and networks** | **Ways**, **Server** (it opens **New chat** with **For advanced users** open), **Home server**, **Tor** (Android), **Nostr**{+,}{- and} **LoRa radio** (Android){+, **Matrix**, **XMPP** and **Nostr chats**}. See [Chat through a server](#relay), [Home server](#home-relay), [Through Tor](#tor), [Through Nostr](#nostr){+,}{- and} [Over a LoRa radio](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) and [Chats with other Nostr apps](#nostr-chats)}. |
+| **Server and networks** | **Ways**, **Server** (it opens **Add a contact** with **For advanced users** open), **Home server**, **Tor** (Android), **Nostr**{+,}{- and} **LoRa radio** (Android){+, **Matrix**, **XMPP** and **Nostr chats**}. See [Chat through a server](#relay), [Home server](#home-relay), [Through Tor](#tor), [Through Nostr](#nostr){+,}{- and} [Over a LoRa radio](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) and [Chats with other Nostr apps](#nostr-chats)}. |
 [~] | **Phone and SMS** (Android) | **Phone**, the phone app's settings, the same as **Phone** → **Settings**. **SMS**, in parts: **Erevos as the SMS app**, **Find Erevos on a number**, **SMS when nothing else works**, **Names from your contacts**, **Archived, Spam and Trash**, **Spam filter**, **Blocked numbers**, **Taking an SMS back**, **Two SIMs** (only with two SIMs) and **New SMS**. See [Phone](#phone) and [SMS](#sms). |
 | **Data and devices** | **Backups**, **Backup pieces**, **Linked devices** and **Imported chats**. See [Backups](#backup), [Backup pieces with friends](#backup-pieces), [Linked devices](#devices) and [Imported chats](#import). |
 | **For testing** | **Server test**, **Radio test** (Android) and **Log for testing**. See [The test screens](#tests). |
@@ -414,13 +414,13 @@ phone has it, Wi-Fi Aware, and on the Wi-Fi it is on, phones and computers alike
 needed. It carries messages to your contacts, end-to-end encrypted like those through the server.
 
 It looks only once **Look for phones nearby** is on, under **For advanced users** → **Nearby, with no internet**, on
-**New chat**: it is off until you turn it on, on both phones, and until then everything goes through the server. Only
-**Near me**, on New chat, looks without it, while its page is open, to add a contact.
+**Add a contact**: it is off until you turn it on, on both phones, and until then everything goes through the server. Only
+**They are beside me**, on Add a contact, looks without it, while its page is open, to add a contact.
 
 1. Open **Nearby phones** from the menu on both phones. The first time, Android asks to find nearby devices (on Android 12 and
    older, also for the location); allow it, or the phones cannot find each other.
-2. If you are not contacts yet, add each other: on both phones tap **New chat** and then **Near me**, and tap **Yes,
-   the same** once both show the same pictures, as in [Chat through a server](#relay). Without a server each phone gives
+2. If you are not contacts yet, add each other: on both phones tap **Add a contact** and then **They are beside me**, and tap **The
+   same · Connect** once both show the same pictures, as in [Chat through a server](#relay). Without a server each phone gives
    only its keys, and you reach each other nearby only, until you have one.
 3. Pick the contact, type in the message bar at the bottom and tap the send arrow. Once their phone answers, the top of the chat says
    **Nearby**.
@@ -438,7 +438,7 @@ It looks only once **Look for phones nearby** is on, under **For advanced users*
   even when that Wi-Fi has no internet; the desktop app too. If Android asks whether to stay on a Wi-Fi with no
   internet, stay. Anyone on that Wi-Fi can tell an Erevos app is there, not whose. A computer's firewall must let port
   47905 in (UDP and TCP). To stop it, turn off **Find Erevos on the same Wi-Fi** under **For advanced
-  users** → **Nearby, with no internet**, on **New chat**.
+  users** → **Nearby, with no internet**, on **Add a contact**.
 - **A Wi-Fi of their own (Android 10 and later):** with no Wi-Fi in common, two Erevos phones near each other make a
   small Wi-Fi of their own (Wi-Fi Direct) and talk over it as on the same Wi-Fi: faster than Bluetooth, and a call
   goes over it with no internet. It asks nothing; each phone stays on its own Wi-Fi too where it can. Anyone near can
@@ -457,7 +457,7 @@ It looks only once **Look for phones nearby** is on, under **For advanced users*
   phones at most that it meets, and hands it to that server through its own server once it can; so does yours. They
   cannot read it, nor tell who it is from or for: they see only the server's address. It stays when Erevos closes,
   sealed on the phone. Yours stay in your space, and go only while it is open. Carrying for others is on unless you
-  turn off **Carry messages for others** under **For advanced users** → **Nearby, with no internet**, on **New chat**,
+  turn off **Carry messages for others** under **For advanced users** → **Nearby, with no internet**, on **Add a contact**,
   and only for servers on the internet over TLS (wss://): a stranger nearby never has your phone, or your server, reach
   one on a local network or on the phone itself. Your own messages are carried by the phones nearby that have it on.
 - **Brought by other phones:** the other way round, when your phone has no internet, an Erevos phone beside it that
@@ -720,23 +720,23 @@ your phone's address. A phone with no server gets a place on its contact's, see 
 **Why:** with queues and no accounts, no server holds a list of who knows whom, and no one needs your phone number or
 email to reach you: whoever has your contact link can write to your queue, and only you read it.
 
-1. On the home screen, tap **New chat**. While something is missing, **How you connect now** at the top says in plain
+1. On the home screen, tap **Add a contact**. While something is missing, **How you connect now** at the top says in plain
    words how your contacts reach you: through your server, through Nostr with no server, or only nearby; when everything
    works it is not shown. With a server, a field at the top finds a contact by name or adds a link pasted into it. Then
-   comes one question, **Where is the other person?**, and each answer opens a page of its own: **Near me**, **Far
-   away** and **I have their code**, as in 4 to 6 below. Three small buttons under them open the rest: **My link**,
+   comes one question, **How do you want to connect with someone?**, and each answer opens a page of its own: **They are beside me**, **They
+   are far away** and **I have their code**, as in 4 to 6 below. The first two are the large ones; **I have their code** opens from **Paste it**, in the line **Were you given a code or a link?** under them, and the way to connect, the encryption and the routes are chosen by themselves. Three small buttons under them open the rest: **My link**,
    **Blocked contacts** and **For advanced users**, where the server's own settings are, and a phone with no server yet
    has one more, **I have no invite**, which opens the same page; **Settings** → **Server and networks** → **Server**
-   opens New chat with them open.
+   opens Add a contact with them open.
 2. Under **For advanced users**, type the **Server address**: \`ws://<computer address>:7879\` for a server on your own network, or
    \`wss://relay.example.org\` for one on the internet. Add the **Token** if the server needs one.
 3. Erevos makes your queue on it by itself, a few seconds later, and says **Server queue created**: everything works, texts,
    photos, voice messages, calls and groups, and **How you connect now** goes, as nothing is missing. If it cannot, the note
    says why; **Create my server queue**, under the address, tries again.
-4. **Near me**, for someone beside you: on both phones, tap **New chat** and then **Near me**. The two phones find
+4. **They are beside me**, for someone beside you: on both phones, tap **Add a contact** and then **They are beside me**. The two phones find
    each other by themselves, over Bluetooth or the Wi-Fi they share, and each shows **A phone was found** with six
-   pictures. Look at both screens: when the pictures are the same, in the same order, each of you taps **Yes, the
-   same**, and you are each other's contacts, with no server, no internet and nothing typed. **No, others** leaves that
+   pictures. Look at both screens: when the pictures are the same, in the same order, each of you taps **The
+   same · Connect**, and you are each other's contacts, with no server, no internet and nothing typed. **They are not the same** leaves that
    phone aside. The pictures come from a key the two phones make with each other, so a phone that sat between them
    would show each of you different ones; each phone gives its contact link only once its owner says yes, encrypted
    with that key. The page looks for phones only while it is open, also with **Look for phones nearby** off, which
@@ -745,8 +745,15 @@ email to reach you: whoever has your contact link can write to your queue, and o
    and your contact link otherwise; **Show a code of 8 digits**, which they type as in 6; **Scan theirs** and **Type
    their code**, for theirs; and, on Android, **No Erevos on their phone?**, which hands them the app itself. The QR
    code there shows small; a tap shows it large.
-5. **Far away**, for someone who is not with you: the page makes an invite, one link for one person, inside a message
-   ready to send. Tap **Send with…** and choose the app it goes with (in a browser and on a computer, **Copy the
+   Each phone shows the name the other's owner gave themselves in place of **A phone was found**, and with several
+   phones beside you **Who is beside you?** lists them first: a phone tells its name, encrypted, only to the phones
+   beside it that have this page open, and a name proves nothing, the pictures do. A contact added by the pictures is
+   **Verified** from the start, and **You are connected** says so; added another way it says **Added**, and the chat's
+   details say **Added · not verified yet** under **Safety number** until you check them in person. If no phone shows
+   after a while, **The other phone was not found** says what is likely wrong, with **Look again** and **Connect with
+   a QR code**.
+5. **They are far away**, for someone who is not with you: the page makes an invite, one link for one person, inside a message
+   ready to send. Tap **Send invite** and choose the app it goes with (in a browser and on a computer, **Copy the
    invite**), or **Its QR code** to show it as a code. They tap the link: with Erevos on their phone it opens there,
    and with none the link first shows where to get it. Their phone then joins your server with access of its own,
    typing nothing, and you are each other's contacts. The page says how far things are, **The invite is ready**,
@@ -755,7 +762,7 @@ email to reach you: whoever has your contact link can write to your queue, and o
    invite, with no server yet, in hidden chats or on a linked computer, the page gives your contact link to send
    instead: they open it in Erevos, or paste it under **I have their code**. On the page the link in the message shows
    short, its middle left out; what is sent, copied or shown as a QR code is always the whole link.
-6. **I have their code**, for what they gave you. Type the 8 digits their phone shows under **Near me** → **Show a
+6. **I have their code**, for what they gave you. Type the 8 digits their phone shows under **They are beside me** → **Show a
    code of 8 digits**, beside you or said on a call: each phone then has the other as a contact. The code itself never
    leaves the phones: they prove to each other that they know it, and their contact links go encrypted with a key only
    the same code makes. They meet on public Nostr servers, which see neither the code nor the links, and whoever
@@ -773,8 +780,8 @@ email to reach you: whoever has your contact link can write to your queue, and o
    message request first. **Large QR code, for no internet** shows the whole code instead, which works nearby with no
    internet, and **Small QR code** goes back. **Share**, under it, sends a short link that any app lets you tap; on
    Android it opens Erevos, which asks before it takes it. To add someone with their contact QR code, your phone needs
-   a server first. This QR code works only when both phones have a server, as the page says: otherwise use **Near me**,
-   or an invite from **Far away**. **Scan theirs** and **From a photo of their QR code**, under it, read the other
+   a server first. This QR code works only when both phones have a server, as the page says: otherwise use **They are beside me**,
+   or an invite from **They are far away**. **Scan theirs** and **From a photo of their QR code**, under it, read the other
    phone's code from here. Touch works too: while the small contact QR code shows and NFC is on, on Android, the other
    phone takes it when you hold the back of their phone to the back of yours. It works only while Erevos is open in
    front, not in the background, and never with the large QR code.
@@ -850,24 +857,23 @@ cannot bring others in.
 One QR code or link brings someone new in: their phone joins Erevos on your server, with access of its own, typing
 nothing, and you are each other's contacts at once, with no message request.
 
-- **To invite:** on the home screen, tap **Invite** beside the server's line, or, on **New chat**, tap **Far away**.
-  The invite is made at once and shows inside a message ready to send: tap **Send with…** and choose the app, or tap
+- **To invite:** on the home screen, tap **Invite** beside the server's line, or, on **Add a contact**, tap **They are far away**.
+  The invite is made at once and shows inside a message ready to send: tap **Send invite** and choose the app, or tap
   **Its QR code** and let them scan it with their phone's camera. **Who is it for?**, below it, opens two fields,
   their name in your chats and **Your name, for them**: fill them in, or leave both empty. Opened again while no one
   took it and it has a day left, it shows the same invite, so it spends none of the 5 waiting and 10 a day; **Invite
   someone else** makes a new one, and **Take this invite back** closes its link while no phone has taken it. It is for
   one person, for 7 days, or less when the server's invite ends sooner. Whoever takes it first has it, so give it to
-  them only. For someone beside you, **Near me** shows such an invite as a QR code too. On an Android phone with NFC
+  them only. For someone beside you, **They are beside me** shows such an invite as a QR code too. On an Android phone with NFC
   on, you can also hand it over by touch: hold the back of their phone to the back of yours while the code shows, and
   their phone opens the link by itself, in Erevos if it is installed, otherwise on Erevos's web page, which offers
   Erevos. If NFC is off, the page says to turn it on in Android's settings.
-- **To join:** tap the link they sent, or scan the invite with the camera and open the link in Erevos: it opens **…
-  invites you to Erevos**, and you tap **Join** only if it came from them. Inside Erevos, **I have their code** on
-  **New chat** takes an invite too: tap **Scan their QR code** and take a photo of the invite on their screen, or
+- **To join:** tap the link they sent, or scan the invite with the camera and open the link in Erevos: it opens **An invite to Erevos**, and you tap **Accept and start the conversation** only if it came from them. Inside Erevos, **I have their code** on
+  **Add a contact** takes an invite too: tap **Scan their QR code** and take a photo of the invite on their screen, or
   **From a photo of their QR code**, or paste the link into the field there and tap **Add**. Erevos takes access of
   its own to their server and a queue there, adds them and says **Welcome to Erevos**. Its first message tells their
   phone, which adds this one as a contact at once, named as they typed.
-- **The other ways in:** on **New chat**, **For advanced users** opens the rest, for whoever looks for them: **Sign in
+- **The other ways in:** on **Add a contact**, **For advanced users** opens the rest, for whoever looks for them: **Sign in
   with LPHL** signs this phone in to LPHL's server with an LPHL account, in the browser (see Signing in to the server
   below), and then you add your contacts by their invites or links; **Start without a server**, as in With no server at
   all, under Through Nostr; and the server settings, as in 1 to 3 above. An invite is the simplest way in, and on the
@@ -875,7 +881,7 @@ nothing, and you are each other's contacts at once, with no message request.
 - **A server of your own:** on the same screen, under **Where your messages wait**, **I have a server of my own**
   takes the address of a server that is yours, or your family's, group's or workplace's, and the code you were given
   for it (the server's token; leave it empty if the server has none). **Connect** tries it at once, and nothing is kept
-  if the server does not answer. While this phone has no server yet, **I have no invite** on **New chat** opens this
+  if the server does not answer. While this phone has no server yet, **I have no invite** on **Add a contact** opens this
   screen too.
 - **Another server:** under **Sign in with LPHL**, **My account is at another server…** takes the address of another server,
   as its operator gave it, such as relay.example.org: the card then signs in there, named after the accounts that server
@@ -895,7 +901,7 @@ nothing, and you are each other's contacts at once, with no message request.
   SMS**. It writes an SMS to their first number with a short link, in the SMS app (Erevos's own when it is the phone's
   SMS app), for you to send or not. The link's page on LPHL's web server offers them Erevos (the Android app, or the
   web app on an iPhone) and then opens the invite in it; in the web app on an iPhone, they paste the link under **I
-  have an invite**. They tap **Join**: their phone joins your server as above and answers yours through it, which adds
+  have an invite**. They tap **Accept and start the conversation**: their phone joins your server as above and answers yours through it, which adds
   them, linked to that number and named as on the card. Its first message, which goes by itself, makes you their
   contact, named as you named yourself in your last invite. The invite follows the **#** in the link, which no web
   server is sent, but the phone company sees the SMS, as every SMS: so it is for one person, for two days, and when
@@ -910,7 +916,7 @@ takes a place there, with no token.
 - **How:** add their link as in 6, with nothing under **Server**. Erevos says you now have a place on their server, lent
   through their link, and uses it as its own from then on: your own link names it, so others reach you there too.
 - **Who lends:** your link carries a ticket for a place on your server only when you turn on **Share a place on my
-  server with this link**, under **My link** on **New chat**, and only for the link shown then: the next time the chat
+  server with this link**, under **My link** on **Add a contact**, and only for the link shown then: the next time the chat
   opens, it is off again. The server needs a key for two-hop sending, and lends only once whoever runs it turns lending
   on; they can also take back a ticket's places. A ticket lasts 30 days and gives up to four places. Anyone who sees a
   link with a ticket can take a place with it, so give such a link only to whom you mean to.
@@ -932,12 +938,12 @@ photos and voice messages a day, so it never takes the server's whole store.
 A phone with a token of its own on a server that takes invites can let one more phone use that server, with a token of
 that phone's own, so no token is typed or passed on.
 
-- **To invite:** under **For advanced users** on **New chat**, below the **Token**, tap **Invite to the server**, type who it is
+- **To invite:** under **For advanced users** on **Add a contact**, below the **Token**, tap **Invite to the server**, type who it is
   for and tap **Make the invite**. A QR code opens: let their phone scan it with its camera and open the link in
   Erevos, or tap **Share the invite** and send it to them. It is good for one phone for 7 days, and whoever takes it
   first has it, so show it to them only.
 - **To take one:** the link opens **Invite to a server**, with the server's address: tap **Use this server** only if it
-  came from someone you know. In Erevos, **I have their code** on **New chat** takes an invite too: with **Scan their
+  came from someone you know. In Erevos, **I have their code** on **Add a contact** takes an invite too: with **Scan their
   QR code**, **From a photo of their QR code**, or its link pasted into the field there. Erevos makes a token for this
   phone, keeps it with the server's address in this space only, and makes your queue there. If the phone uses another
   server, it asks first, and contacts learn your new queue from your next message. Erevos takes an invite to a wss://
@@ -1241,7 +1247,7 @@ push address for all your contacts' queues (see [On an iPhone](#iphone)).
 - **Block contact**, under it, does the same, and also drops what they send later, a request too. **Block**, beside
   **Refuse**, blocks a message request: a request knows only your contact link, so it moves your queue only while the
   link still names that one, as it does until your first move. Whoever you blocked is under **Blocked contacts** on
-  **New chat**, with **Unblock**. Adding them again from their link asks you to unblock them first;
+  **Add a contact**, with **Unblock**. Adding them again from their link asks you to unblock them first;
   until then nothing adds them, {~neither their answer to an invite by SMS nor their contact link|not even their contact link} in a group. Each
   person who writes from your contact link can make the phone sound, as any message does: **Refuse** or **Block**
   stops that one, **Notifications** → **Muted** in their chat silences them without refusing, and **New contact link**
@@ -1255,7 +1261,7 @@ push address for all your contacts' queues (see [On an iPhone](#iphone)).
 - **Junk:** when your queue fills with what is for no one here, Erevos gives you a new one the same way and says so, at
   most once a day. When junk fills the queue your contact link names, you get a new link instead. A flood of made-up
   message requests counts as junk too, while a batch of real ones still comes.
-- **New contact link**, under **My link** on **New chat**, gives you a new link: the links and QR codes you gave
+- **New contact link**, under **My link** on **Add a contact**, gives you a new link: the links and QR codes you gave
   before work for 14 more days, then no more. Your contacts are not affected. Should the server lose the queue your
   link names, you get a new link the same way, but the ones you gave before stop working at once.
 - **Link for a website**, beside it, in the space's chats, gives you a link to put on a web page, such as your contact
@@ -1921,7 +1927,7 @@ Erevos does not need its maker's servers. LPHL's are only what it offers first: 
 below, from inside the app, with nothing else to install on the phone.
 
 - **Messages, photos and files:** they wait, end-to-end encrypted, on a small server. To use yours, or
-  your group's: on **New chat**, **I have no invite**, then **I have a server of my own**, and type its address and
+  your group's: on **Add a contact**, **I have no invite**, then **I have a server of my own**, and type its address and
   the code you were given. Later, the same two are the server address and the token under **For advanced users**.
 - **Calls:** nothing more to set. The call server comes with your server, so with your own server a call goes through
   your own server too, where it does not go straight from phone to phone (see [How visible are you?](#direct)).
@@ -2147,7 +2153,7 @@ you, pictures, files and voice messages go there too (see With no server at all)
 A phone with no server, no invite and no LPHL account can still begin: its contact link and QR code say where it reads
 on Nostr, and that is enough to talk.
 
-- **To begin:** on **New chat**, under **For advanced users**, tap **Start without a server**, then **Show my QR code**
+- **To begin:** on **Add a contact**, under **For advanced users**, tap **Start without a server**, then **Show my QR code**
   or **Share my contact link**, and give it to someone who uses Erevos. Who adds it writes to you through Nostr, and
   shows as a message request, which you accept. You can add their link or QR code too, the same way.
 - **What goes:** texts, stickers, reactions, edits, and the marks that a message came or was read, all through Nostr; and photos, files and voice messages too. A voice message goes in wraps like a text. A photo up to 3 MB goes in pieces of 32 KB, a wrap each, sent before the message that offers it; the other phone keeps them, encrypted with the rest of the space or the hidden chats they came for, until all have come, four days at most. A larger photo, a video or any other file, up to 20 MB, goes as one blob, encrypted on the phone, to a Blossom file server (blossom.primal.net, blossom.band or nostr.download), through Tor as the space's Tor choice says (straight with **Nothing**): the server keeps only what it cannot read. Groups need a server, or the other phone nearby. Calls are set up through Nostr and go straight from phone to phone with **SPEED** (see [How visible are you?](#direct)); with **ANONYMOUS** they need a server or the other phone nearby, and with **INVISIBLE** there are none. Hidden chats work so too, through Nostr only, though a call there needs a server or the other phone nearby (see [Hidden chats](#hidden)).
@@ -2237,7 +2243,7 @@ show what you write. Whoever your phone connects to sees it, unless the connecti
   **Nostr through Tor** under **Settings** → **Server and networks** → **Nostr**, or **Through Tor** for one chat. On a
   computer, in the web app and on Sailfish OS there is no Tor: there only **Texts through Nostr** turned **Off** hides
   it from them. See [Through Nostr](#nostr).
-- **A code of 8 digits**, under **Near me** and **I have their code**: the two phones meet on those same public Nostr
+- **A code of 8 digits**, under **They are beside me** and **I have their code**: the two phones meet on those same public Nostr
   servers, so without Nostr through Tor they see the address, though not the code or the contact links. Erevos says so
   before the first one.
 
@@ -2679,7 +2685,7 @@ NIP-17 asks. It is not [Through Nostr](#nostr), which carries Erevos's own chats
   public follow list, looked for also on servers that gather such lists and on the servers your key writes on), with
   their names: tap one to write to them. When it finds no one, it says why, whose list it looked for and how each server
   answered. Nothing is loaded until you tap it, and no profile pictures. The chats are in the home list too, each
-  marked **Nostr**; the **Nostr** chip shows only them, and there **New chat** opens this screen.
+  marked **Nostr**; the **Nostr** chip shows only them, and there **Add a contact** opens this screen.
   **Name them here** gives a chat a name that only you see.
 - **Groups:** **New group** makes one from two or more of the people you chat with, twenty at most, with a name if you
   like. Nostr groups have no admins: a group is the people its messages name, each message goes to each of them,
@@ -3448,7 +3454,7 @@ what the places taken away hold.
    **Move to hidden chats**, type a PIN of 4 characters or more, tap **New hidden chats**, pick a place, then **Start
    and move**. Remember which places you use: for privacy, Erevos cannot tell which are free.
 2. To open them, type the PIN in **Search chats** on the home screen and press Enter (the keyboard's search key). Or
-   hold **New chat** down for a moment: a field for the PIN opens, with a short buzz on Android, the same in every space; type it and
+   hold **Add a contact** down for a moment: a field for the PIN opens, with a short buzz on Android, the same in every space; type it and
    tap **Open**. It opens only the place with that PIN. A wrong PIN is just a search, or only closes the field:
    nothing happens.
 3. They open titled **Hidden chats**, with **Contacts** and **Change PIN** at the top, and list their chats and groups
@@ -4075,7 +4081,7 @@ Then:
 
 To go on with the conversation in Erevos, the other person needs Erevos too:
 
-1. With **New chat**, add them as a contact through the server, as in [Chat through a server](#relay).
+1. With **Add a contact**, add them as a contact through the server, as in [Chat through a server](#relay).
 2. Open the imported chat, tap **Continue in Erevos** and pick them.
 3. Their chat now shows the old messages ahead of the new ones, as if they had always been in Erevos: in bubbles, by
    day, with their times, and **Continued in Erevos** between them and the new. **Open the chat** takes you there, and

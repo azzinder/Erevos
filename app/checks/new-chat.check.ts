@@ -86,16 +86,21 @@ test('Near me has its QR code as a small tile that shows large when tapped, and 
   assert.match(cards, /if \(!shown\) setLarge\(false\);/);
 });
 
-test('New chat asks its question quietly over three doors, the first lit, with the rest as small buttons', () => {
+test('Add a contact asks how to connect over two doors, the first lit, with a small line for a code given, and the rest as small buttons', () => {
   const doors = read('components', 'new-chat-doors.tsx');
-  // The question is a line, not the page's title.
-  assert.match(doors, /<Text variant="bodyStrong" tone="muted" accessibilityRole="header" style=\{styles\.question\}>\n\s+\{t\('Where is the other person\?'\)\}/);
-  assert.doesNotMatch(doors, /<Text variant="title">\{t\('Where is the other person\?'\)\}/);
-  // Three doors, and only Near me lit, drawn as the look draws its main button.
-  assert.equal(doors.match(/<DoorCard\n/g)?.length, 3);
+  // The question is a heading of the page, not its title.
+  assert.match(doors, /<Text variant="heading" accessibilityRole="header" style=\{styles\.question\}>\n\s+\{t\('How do you want to connect with someone\?'\)\}/);
+  assert.doesNotMatch(doors, /<Text variant="title">\{t\('How do you want to connect with someone\?'\)\}/);
+  // Two doors (#134), and only beside me lit, drawn as the look draws its main button.
+  assert.equal(doors.match(/<DoorCard\n/g)?.length, 2);
   assert.equal(doors.match(/^\s+lit$/gm)?.length, 1);
-  assert.match(doors, /<DoorCard\n\s+lit\n\s+sign=\{[^\n]+\n\s+title=\{t\('Near me'\)\}/);
+  assert.match(doors, /<DoorCard\n\s+lit\n\s+sign=\{[^\n]+\n\s+title=\{t\('They are beside me'\)\}/);
+  assert.match(doors, /title=\{t\('They are far away'\)\}/);
   assert.match(doors, /const main = buttonColors\('primary', colors\);/);
+  // A code or link already given: a small line under them, which opens its page.
+  assert.match(doors, /<Pressable onPress=\{\(\) => onOpen\('code'\)\} accessibilityRole="button" style=\{styles\.given\}>/);
+  assert.match(doors, /\{t\('Were you given a code or a link\?'\)\}/);
+  assert.match(doors, /\{t\('The way to connect, the encryption and the routes are chosen automatically\.'\)\}/);
   // The rest: buttons side by side, not a list of rows.
   assert.match(doors, /rest: \{\n\s+flexDirection: 'row',\n\s+flexWrap: 'wrap',/);
 });
