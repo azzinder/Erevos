@@ -171,7 +171,7 @@ test('a picked file is told by the kind of place it came from, never by its link
   assert.equal(linkKind('nonsense'), 'other');
 });
 
-test('a stall of half a second or more is noted, with the area that noted last unless hidden chats are open (#146)', async () => {
+test('a stall of half a second or more is noted, with the area that noted last, the same with hidden chats open (#146)', async () => {
   // A look that comes on time, or a little late, is no stall; half a second late or more is.
   assert.equal(stallOf(1000, 1000 + STALL_EVERY_MS), 0);
   assert.equal(stallOf(1000, 1000 + STALL_EVERY_MS + 499), 0);
@@ -189,11 +189,11 @@ test('a stall of half a second or more is noted, with the area that noted last u
     // A stall is not the area that ran before the next one.
     noteStall(600, null, at + 2000);
     assert.equal(debugLogEntries()[3][3], 'ms=600 front=- after=lora ago=1400');
-    // While hidden chats are open, the stall is noted without what ran.
+    // While hidden chats are open, the stall is said the same way, so its line says nothing of them.
     debugLogHidden(true);
     try {
       noteStall(700, 50, at + 3000);
-      assert.equal(debugLogEntries()[4][3], 'ms=700 front=50');
+      assert.equal(debugLogEntries()[4][3], 'ms=700 front=50 after=lora ago=2300');
     } finally {
       debugLogHidden(false);
     }

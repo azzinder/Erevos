@@ -5,12 +5,13 @@
 import Constants from 'expo-constants';
 import { AppState } from 'react-native';
 
-import { debugLogOn, note, noteError, noteStall, openDebugLog, stallOf, STALL_EVERY_MS, writeDebugLogNow } from './debug-log';
+import { debugLogOn, note, noteError, noteStall, openDebugLog, stallOf, STALL_EVERY_MS, watchDebugLog, writeDebugLogNow } from './debug-log';
 
 // The log for testing (lib/debug-log.ts) while a space is open (app/_layout.tsx): its log read,
 // the errors nobody caught noted, Erevos coming to the front or going behind, and, while it is in
 // front with the log on, each time its own work held everything up for half a second or more (#146):
-// a look every quarter second that comes that late means nothing else could run, taps included.
+// a look every quarter second that comes that late means nothing else could run, taps included. The
+// looks run only while Erevos is in front and the log is on.
 
 let installed = false;
 
@@ -41,15 +42,21 @@ export function startDebugLog(): () => void {
   };
   const look = () => {
     stopLooking();
+    if (!debugLogOn() || AppState.currentState !== 'active') return;
     let before = Date.now();
     looks = setInterval(() => {
       const now = Date.now();
       const ms = stallOf(before, now);
       before = now;
-      if (ms && debugLogOn()) noteStall(ms, front === null ? null : now - ms - front, now);
+      if (ms) noteStall(ms, front === null ? null : now - ms - front, now);
     }, STALL_EVERY_MS);
   };
-  if (AppState.currentState === 'active') look();
+  look();
+  // The log turned on or off (or read as the space opens): the looks start or stop with it.
+  const unwatch = watchDebugLog(() => {
+    if (!debugLogOn()) stopLooking();
+    else if (!looks) look();
+  });
   const watch = AppState.addEventListener('change', (state) => {
     if (state === 'active') {
       front = Date.now();
@@ -66,6 +73,7 @@ export function startDebugLog(): () => void {
   });
   return () => {
     watch.remove();
+    unwatch();
     stopLooking();
     close();
   };

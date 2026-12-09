@@ -310,10 +310,11 @@ export function stallOf(before: number, now: number, every = STALL_EVERY_MS): nu
 
 /**
  * Notes a stall of `ms` (#146), `front` ms after Erevos came to the front, with the area that noted
- * last and how long before; that area only while no hidden chats are open (chatsNoted).
+ * last and how long before. Said the same way whether hidden chats are open or not: the last area
+ * is one that was noted, and while they are open only what says nothing of a chat is.
  */
 export function noteStall(ms: number, front: number | null, now = Date.now()): void {
-  const near = last && chatsNoted() ? { after: last.area, ago: Math.max(0, now - ms - last.at) } : {};
+  const near = last ? { after: last.area, ago: Math.max(0, now - ms - last.at) } : {};
   note('app', 'slow', { ms, front: front === null ? null : Math.max(0, Math.round(front)), ...near }, true);
 }
 
