@@ -28,6 +28,8 @@ import { useLock } from '../lock/context';
 import { contactsReady, contactsStatus, onContactsEvent, phoneGroups, setBirthdayReminders, watchContacts, type PhoneGroup } from '../modules/erevos-contacts';
 import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
 import { useStyles, useTheme } from '../theme/context';
+import { BottomBar } from '../components/bottom-bar';
+import { BAR_ROOM } from '../lib/bottom-bar';
 
 // Contacts: the phone's own contacts, from Android's contacts (modules/erevos-contacts), and those
 // kept only in Erevos, sealed in the space (lib/sealed-contacts.ts), each as one card with the
@@ -340,7 +342,7 @@ export default function Contacts() {
           keyExtractor={(card) => card.key}
           ListHeaderComponent={header}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 120 }]}
+          contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + (hidden ? 0 : BAR_ROOM) + 120 }]}
           renderItem={({ item }) => (
             <ContactRow
               card={item}
@@ -396,7 +398,7 @@ export default function Contacts() {
         accessibilityLabel={t('New contact')}
         style={({ pressed }) => [
           styles.fab,
-          { bottom: insets.bottom + space.xl },
+          { bottom: insets.bottom + (hidden ? 0 : BAR_ROOM) + space.xl },
           shape.glow && { boxShadow: `0px 0px 18px ${withAlpha(colors.primary, 0.6)}` },
           pressed && styles.fabPressed,
         ]}
@@ -454,6 +456,7 @@ export default function Contacts() {
         </View>
         {note ? <Text tone="muted">{note}</Text> : null}
       </Sheet>
+      {hidden ? null : <BottomBar current="contacts" />}
     </KeyboardPaddedView>
   );
 }

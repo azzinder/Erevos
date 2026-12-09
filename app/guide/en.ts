@@ -147,6 +147,14 @@ the lower arrow, goes back to the end.
 on older phones most of all. Hidden chats are left out of the home screen's search so that the home screen looks the
 same whether a space has any or not: their messages can be read only while their PIN has them open.
 
+**At the top and the foot:** the home screen greets you by the hour, and two cards say what waits: **Unread**, how many
+messages in how many chats (tap it to see only those, and again for all), and **Reminder**, the next one (tap it to open
+Chat with myself, or, with none, to write one). Under them, on All, your pinned chats are a row of faces, **Me** (Chat
+with myself) first; hold a face down for the same choices as a row. At the foot, a bar goes to **Messages**{~,
+**Calls**}, **Contacts**{~, **Collection**} and **Devices**; Settings stay under the menu at the top. **Settings** →
+**Appearance** → **Style and colours** → **Motion** turns the **Motion effects** off, and they stay still anyway while
+the phone asks for reduced motion.
+
 **Pinned and archived:** hold any chat down on the home screen, a contact's or a group's{~, |}{+on Matrix, XMPP, Nostr or
 SMS}{-{~or an SMS conversation}}, for **Pin to the top**, **Archive** and, on Android, **Mute this chat**. At most 10 chats stay pinned. An
 archived chat leaves the list until a new message comes from it; tap **Archived** at the top to see what you archived,{~

@@ -155,6 +155,14 @@ sería lento, sobre todo en teléfonos antiguos. Los chats ocultos quedan fuera 
 para que se vea igual tanto si un espacio tiene alguno como si no: sus mensajes solo se pueden leer mientras su PIN los
 tiene abiertos.
 
+**Arriba y abajo:** la pantalla de inicio te saluda según la hora, y dos tarjetas dicen qué espera: **Sin leer**,
+cuántos mensajes en cuántos chats (tócala para ver solo esos, y otra vez para todos), y el próximo **Recordatorio**
+(tócalo para abrir el Chat conmigo, o, si no hay, para escribir uno). Debajo, en Todos, tus chats fijados son una fila
+de caras, primero **Yo** (Chat conmigo); mantén pulsada una cara para las mismas opciones que una fila. Abajo, una barra
+lleva a **Mensajes**{~, **Llamadas**}, **Contactos**{~, **Colección**} y **Dispositivos**; los Ajustes quedan en el menú
+de arriba. **Ajustes** → **Apariencia** → **Estilo y colores** → **Movimiento** apaga los **Efectos de movimiento**, que
+de todos modos se quedan quietos mientras el teléfono pida reducir el movimiento.
+
 **Fijados y archivados:** mantén pulsado cualquier chat en la pantalla de inicio, de un contacto o de un grupo{~, de
 |}{+Matrix, XMPP, Nostr o SMS}{-{~una conversación SMS}}, para **Fijar arriba**, **Archivar** y, en Android, **Silenciar este chat**. Como mucho 10
 chats quedan fijados. Un chat archivado sale de la lista hasta que llega un mensaje nuevo de él; toca **Archivadas**

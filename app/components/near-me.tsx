@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { ipGate } from './ip-warning';
-import { useReduceMotion } from './stickers';
+import { useReduceMotion } from '../lib/reduce-motion';
 import { Button, Row, Text, TextButton } from './ui';
 import { t } from '../lib/i18n';
 import { nearby } from '../lib/nearby';

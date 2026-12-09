@@ -35,6 +35,8 @@ import { loadCollection, setCollectionOption } from '../lock/collection-data';
 import { currentSpace } from '../lock/keys';
 import { loadCurrentSpaceData, loadHiddenData, updateCurrentSpaceData, updateHiddenData } from '../lock/space-data';
 import { space } from '../theme/colors';
+import { BottomBar } from '../components/bottom-bar';
+import { BAR_ROOM } from '../lib/bottom-bar';
 
 // Settings → Data and devices → Linked devices (lib/devices.ts, docs/linked-devices.md). On a computer or in a browser:
 // Link to my phone shows a code for the phone to read, then the code both show, to compare. On the
@@ -778,7 +780,8 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
     // Not heard from for a while: what still works here, and what waits for it (#135).
     const quiet = !!phone && Date.now() - phone.heard > PHONE_QUIET;
     return (
-      <Page>
+      <>
+        <Page>
         <Text variant="title">{t('Linked devices')}</Text>
         {quiet && phone ? (
           <Card>
@@ -860,12 +863,17 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
         {fromPhone}
         {sharing}
         {note ? <Text tone="muted">{note}</Text> : null}
-      </Page>
+        {place ? null : <View style={{ height: BAR_ROOM }} />}
+        </Page>
+        {/* The bar at the foot (#139); not in hidden chats. */}
+        {place ? null : <BottomBar current="devices" />}
+      </>
     );
   }
 
   return (
-    <Page>
+    <>
+      <Page>
       <Text variant="title">{t('Linked devices')}</Text>
       <Text tone="muted">
         {place
@@ -992,6 +1000,10 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
       {quick ? null : ON_COMPUTER ? fromComputer : toPhone}
 
       {note ? <Text tone="muted">{note}</Text> : null}
-    </Page>
+      {place ? null : <View style={{ height: BAR_ROOM }} />}
+      </Page>
+      {/* The bar at the foot (#139); not in hidden chats. */}
+      {place ? null : <BottomBar current="devices" />}
+    </>
   );
 }

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
@@ -25,6 +25,63 @@ const MARKS = ['✓', '✓✓', '✓✓✓'];
 /** A chat's row in a list of chats, as home has it (app/index.tsx) and hidden chats too
  *  (app/chat.tsx): tapped, it opens its chat, or does `onOpen` where one is given. In hidden chats
  *  (`hidden`), the chat of a network opens for the hidden place's own account (lib/network-place.ts). */
+/** Where a row opens: its chat, on its network's screen; `hidden`, the hidden place's own. */
+export function rowHref(row: InboxRow, hidden = false): string {
+  // What makes a network's screen the hidden place's own: after its other parameters, or alone.
+  const place = hidden ? '&hidden=1' : '';
+  const placeOnly = hidden ? '?hidden=1' : '';
+  return row.sms
+    ? `/sms?to=${encodeURIComponent(row.sms)}`
+    : row.network === 'matrix'
+      ? row.invited
+        ? `/matrix${placeOnly}`
+        : `/matrix-chat?room=${encodeURIComponent(row.identity.slice('matrix:'.length))}${place}`
+      : row.network === 'xmpp'
+        ? row.invited
+          ? `/xmpp${placeOnly}`
+          : `/xmpp-chat?jid=${encodeURIComponent(row.identity.slice('xmpp:'.length))}${place}`
+        : row.network === 'nostr'
+          ? `/nostr-chat?key=${row.identity.slice('nostr:'.length)}${place}`
+          : row.identity.startsWith('group:')
+            ? `/group?id=${row.identity.slice(6)}`
+            : `/chat?contact=${row.identity}`;
+}
+
+/** A row's picture: the phone's contact photo of an SMS number, a Matrix or XMPP one, a sign of the network, or the key's face. */
+export function RowFace({ row, size, online = false, hidden = false }: { row: InboxRow; size: number; online?: boolean; hidden?: boolean }) {
+  const { colors } = useTheme();
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const round = { width: size, height: size, borderRadius: size / 2, alignItems: 'center' as const, justifyContent: 'center' as const, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: withAlpha(colors.border, 0.6) };
+  const dot = Math.round(size * 0.27);
+  if (row.sms && row.photo && !photoFailed)
+    // The picture the phone's contacts have for the number, read from them as it shows.
+    return <Image source={{ uri: row.photo }} style={round} onError={() => setPhotoFailed(true)} accessibilityIgnoresInvertColors />;
+  if (row.network === 'matrix' || row.network === 'xmpp')
+    return (
+      <NetworkPicture
+        network={row.network}
+        of={row.network === 'matrix' ? row.picture : row.identity.slice('xmpp:'.length)}
+        size={size}
+        fallback={row.network === 'xmpp' ? 'xmpp' : '[m]'}
+        where={hidden ? 'place' : 'space'}
+      />
+    );
+  if (row.sms || row.network)
+    return (
+      <View style={round}>
+        <Text variant="label" tone="muted">
+          {row.sms ? 'SMS' : row.network === 'nostr' ? 'nostr' : '[m]'}
+        </Text>
+      </View>
+    );
+  return (
+    <View>
+      <KeyFace identity={row.identity.startsWith('group:') ? row.identity.slice(6) : row.identity} name={row.name} size={size} avatar={row.avatar} />
+      {online ? <View style={{ position: 'absolute', right: 0, bottom: 0, width: dot, height: dot, borderRadius: dot / 2, borderWidth: 2, backgroundColor: colors.success, borderColor: colors.background }} /> : null}
+    </View>
+  );
+}
+
 export function ChatRow({
   row,
   now,
@@ -42,11 +99,7 @@ export function ChatRow({
 }) {
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
-  const [photoFailed, setPhotoFailed] = useState(false);
   const name = shownName(row);
-  // What makes a network's screen the hidden place's own: after its other parameters, or alone.
-  const place = hidden ? '&hidden=1' : '';
-  const placeOnly = hidden ? '?hidden=1' : '';
   const preview = row.locked ? t('Locked with a PIN') : row.draft || row.last || (row.imported ? t('Imported chat, goes on here') : t('No messages yet'));
   return (
     <Pressable
@@ -58,54 +111,12 @@ export function ChatRow({
             }
           : undefined
       }
-      onPress={
-        onOpen ??
-        (() =>
-          router.push(
-            row.sms
-              ? `/sms?to=${encodeURIComponent(row.sms)}`
-              : row.network === 'matrix'
-                ? row.invited
-                  ? `/matrix${placeOnly}`
-                  : `/matrix-chat?room=${encodeURIComponent(row.identity.slice('matrix:'.length))}${place}`
-                : row.network === 'xmpp'
-                  ? row.invited
-                    ? `/xmpp${placeOnly}`
-                    : `/xmpp-chat?jid=${encodeURIComponent(row.identity.slice('xmpp:'.length))}${place}`
-                  : row.network === 'nostr'
-                    ? `/nostr-chat?key=${row.identity.slice('nostr:'.length)}${place}`
-                    : row.identity.startsWith('group:')
-                      ? `/group?id=${row.identity.slice(6)}`
-                      : `/chat?contact=${row.identity}`,
-          ))
-      }
+      onPress={onOpen ?? (() => router.push(rowHref(row, hidden) as Href))}
       accessibilityRole="button"
       accessibilityLabel={`${name}${online ? t(', online') : ''}${row.unread ? t(', {n} not read', { n: row.unread }) : ''}`}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      {row.sms && row.photo && !photoFailed ? (
-        // The picture the phone's contacts have for the number, read from them as it shows.
-        <Image source={{ uri: row.photo }} style={styles.smsFace} onError={() => setPhotoFailed(true)} accessibilityIgnoresInvertColors />
-      ) : row.network === 'matrix' || row.network === 'xmpp' ? (
-        <NetworkPicture
-          network={row.network}
-          of={row.network === 'matrix' ? row.picture : row.identity.slice('xmpp:'.length)}
-          size={52}
-          fallback={row.network === 'xmpp' ? 'xmpp' : '[m]'}
-          where={hidden ? 'place' : 'space'}
-        />
-      ) : row.sms || row.network ? (
-        <View style={styles.smsFace}>
-          <Text variant="label" tone="muted">
-            {row.sms ? 'SMS' : row.network === 'nostr' ? 'nostr' : '[m]'}
-          </Text>
-        </View>
-      ) : (
-        <View>
-          <KeyFace identity={row.identity.startsWith('group:') ? row.identity.slice(6) : row.identity} name={row.name} size={52} avatar={row.avatar} />
-          {online ? <View style={[styles.onlineDot, { backgroundColor: colors.success, borderColor: colors.background }]} /> : null}
-        </View>
-      )}
+      <RowFace row={row} size={52} online={online} hidden={hidden} />
       <View style={styles.rowBody}>
         <View style={styles.rowLine}>
           <Text variant="bodyStrong" numberOfLines={1} style={[styles.rowName, !row.name && styles.mono]}>
@@ -244,25 +255,6 @@ const makeStyles = (colors: Colors) =>
     },
     pressed: {
       backgroundColor: colors.surfacePressed,
-    },
-    smsFace: {
-      width: 52,
-      height: 52,
-      borderRadius: 26,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: colors.surfaceAlt,
-      borderWidth: 1,
-      borderColor: withAlpha(colors.border, 0.6),
-    },
-    onlineDot: {
-      position: 'absolute',
-      right: 0,
-      bottom: 0,
-      width: 14,
-      height: 14,
-      borderRadius: 7,
-      borderWidth: 2,
     },
     rowBody: {
       flex: 1,

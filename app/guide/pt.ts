@@ -153,6 +153,15 @@ sobretudo em celulares mais antigos. As conversas ocultas ficam fora da busca da
 pareça igual, quer um espaço tenha alguma ou não: as mensagens delas só podem ser lidas enquanto o PIN delas as mantém
 abertas.
 
+**Em cima e embaixo:** a tela inicial cumprimenta você conforme a hora, e dois cartões dizem o que espera: **Não
+lidas**, quantas mensagens em quantas conversas (toque para ver só essas, e de novo para todas), e o próximo
+**Lembrete** (toque para abrir a Conversa comigo, ou, se não houver, para escrever um). Embaixo deles, em Todas, suas
+conversas fixadas são uma fileira de rostos, primeiro **Eu** (Conversa comigo); segure um rosto para as mesmas opções de
+uma linha. No pé da tela, uma barra leva a **Mensagens**{~, **Chamadas**}, **Contatos**{~, **Coleção**} e
+**Dispositivos**; as Configurações ficam no menu em cima. **Configurações** → **Aparência** → **Estilo e cores** →
+**Movimento** desliga os **Efeitos de movimento**, que de qualquer forma ficam parados enquanto o celular pedir menos
+movimento.
+
 **Fixadas e arquivadas:** segure qualquer conversa na tela inicial, de um contato{+ ou}{-{~,| ou}} de um grupo{-{~ ou de uma conversa de SMS}}{+, no Matrix, XMPP,
 Nostr ou SMS}, para **Fixar no topo**, **Arquivar** e, no Android, **Silenciar esta conversa**. No máximo 10 conversas
 ficam fixadas. Uma conversa arquivada sai da lista até chegar uma mensagem nova dela; toque em **Arquivadas** no topo

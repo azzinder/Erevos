@@ -63,6 +63,8 @@ import { cameraOpensLocked } from '../lock/camera-drop';
 import { isPasswordLocked, loadLockConfig } from '../lock/config';
 import { space, radius, withAlpha, type Colors } from '../theme/colors';
 import { useColors, useStyles } from '../theme/context';
+import { BottomBar } from '../components/bottom-bar';
+import { BAR_ROOM } from '../lib/bottom-bar';
 
 // The Collection: the open space's own photos, files and folders, or a hidden place's own (`hidden`),
 // kept encrypted apart from the chats (lock/collection-data.ts). Tabs across the top: Photos as a
@@ -259,6 +261,8 @@ function OpenCollection() {
   const pickFor = typeof to === 'string' && /^contact:[0-9a-f]{64}$/.test(to) ? to : null;
   const handing = useRef(false);
   const place = useCollectionPlace(inHidden);
+  // The bar at the foot (#139): in the space's Collection, not while choosing or picking for a chat.
+  const barShown = !inHidden && !pickFor;
   // Counted among the screens over the hidden chats, to go back to them from a picker opened here.
   useEffect(() => (inHidden ? enterHiddenScreen() : undefined), [inHidden]);
   const [data, setData] = useState<Collection | null>(null);
@@ -911,7 +915,7 @@ function OpenCollection() {
       ) : null}
 
       {!choosing && musicBar ? (
-        <View style={{ paddingBottom: insets.bottom }}>
+        <View style={{ paddingBottom: barShown ? 0 : insets.bottom }}>
           <NowPlaying state={player} onOpen={() => setNowPlaying(true)} />
         </View>
       ) : null}
@@ -942,11 +946,12 @@ function OpenCollection() {
           onPress={() => (tab === 'radio' ? setAddingStation(true) : tab === 'tv' ? setAddingChannels(true) : tab === 'cards' ? setMaker({ item: null, card: null }) : setAdding(true))}
           accessibilityRole="button"
           accessibilityLabel={tab === 'radio' ? t('Add a station') : tab === 'tv' ? t('Add channels') : tab === 'cards' ? t('New card') : t('Add to the Collection')}
-          style={({ pressed }) => [styles.fab, { bottom: Math.max(space.lg, insets.bottom + space.sm) + (musicBar ? 72 : 0) }, pressed && { opacity: 0.85 }]}
+          style={({ pressed }) => [styles.fab, { bottom: Math.max(space.lg, insets.bottom + space.sm) + (musicBar ? 72 : 0) + (barShown ? BAR_ROOM : 0) }, pressed && { opacity: 0.85 }]}
         >
           <PlusIcon color={colors.onPrimary} size={26} />
         </Pressable>
       )}
+      {barShown && !choosing ? <BottomBar current="collection" flow /> : null}
 
       <Sheet visible={adding} onClose={() => setAdding(false)} title={t('Add to the Collection')}>
         {CAN_TAKE_PHOTO ? (

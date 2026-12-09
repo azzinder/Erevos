@@ -149,6 +149,13 @@ odjednom bilo bi sporo, naročito na starijim telefonima. Skriveni razgovori izo
 ekrana kako bi početni ekran izgledao isto, imao prostor skrivene razgovore ili ne: njihove poruke mogu se čitati samo
 dok ih njihov PIN drži otvorenima.
 
+**Gore i dole:** početni ekran te pozdravlja prema dobu dana, a dvije kartice kažu šta čeka: **Nepročitano**,
+koliko poruka u koliko razgovora (dodirni da vidiš samo njih, i ponovo za sve), i sljedeći **Podsjetnik** (dodirni da
+otvoriš Razgovor sa sobom, ili, ako ga nema, da napišeš jedan). Ispod, u Sve, tvoji zakačeni razgovori su red lica,
+prvo **Ja** (Razgovor sa sobom); drži lice pritisnuto za iste izbore kao red. Na dnu, traka vodi na **Poruke**{~,
+**Pozivi**}, **Kontakti**{~, **Zbirka**} i **Uređaji**; Podešavanja ostaju u meniju gore. **Podešavanja** → **Izgled**
+→ **Stil i boje** → **Kretanje** gasi **Efekte kretanja**, koji ionako miruju dok telefon traži manje kretanja.
+
 **Prikvačeni i arhivirani:** na početnom ekranu zadržite bilo koji razgovor, s kontaktom ili grupom{+, na Matrixu,
 XMPP-u, Nostru ili u SMS-u}{-{~, pa i SMS razgovor}}, za **Prikvači na vrh**, **Arhiviraj** i, na Androidu, **Utišaj ovaj razgovor**. Najviše 10
 razgovora ostaje prikvačeno. Arhivirani razgovor napušta popis dok iz njega ne stigne nova poruka; dodirnite

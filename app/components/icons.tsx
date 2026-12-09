@@ -791,3 +791,26 @@ export function AllIcon({ color, size = 24 }: Props) {
     </Grid>
   );
 }
+
+/** A speech bubble: the chats (the bottom bar, #139). */
+export function ChatsIcon({ color, size = 24 }: Props) {
+  const k = size / 24;
+  return (
+    <Grid size={size}>
+      <View style={[box(k, { x: 2.5, y: 3.5, w: 19, h: 14 }), { borderWidth: 2 * k, borderColor: color, borderRadius: 7 * k }]} />
+      <View style={[box(k, { x: 6, y: 16, w: 0, h: 0 }), { borderTopWidth: 5 * k, borderRightWidth: 4.5 * k, borderTopColor: color, borderRightColor: 'transparent' }]} />
+    </Grid>
+  );
+}
+
+/** A computer and a phone beside it: the devices (the bottom bar, #139). */
+export function DevicesIcon({ color, size = 24 }: Props) {
+  const k = size / 24;
+  return (
+    <Grid size={size}>
+      <View style={[box(k, { x: 1.5, y: 4, w: 12.5, h: 11 }), { borderWidth: 2 * k, borderColor: color, borderRadius: 2 * k }]} />
+      <Bar k={k} color={color} x={4} y={17.5} w={7.5} h={2} />
+      <View style={[box(k, { x: 15.5, y: 8, w: 7, h: 12 }), { borderWidth: 2 * k, borderColor: color, borderRadius: 2 * k }]} />
+    </Grid>
+  );
+}

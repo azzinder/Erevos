@@ -87,6 +87,8 @@ import { contactsStatus } from '../modules/erevos-contacts';
 import { blockedNumbers, blockNumber, canBlockNumbers, unblockNumber } from '../modules/erevos-sms';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { useStyles, useTheme } from '../theme/context';
+import { BottomBar } from '../components/bottom-bar';
+import { BAR_ROOM } from '../lib/bottom-bar';
 
 // The phone, with Erevos as Android's phone app (modules/erevos-phone): the keypad to call a
 // number, the calls (Android's call history, with filters) and the favourites (the phone's starred
@@ -449,7 +451,7 @@ export function PhoneView({ params, locked }: { params: { number?: string; tab?:
   };
 
   return (
-    <View style={[styles.screen, { paddingBottom: insets.bottom + space.md }]}>
+    <View style={[styles.screen, { paddingBottom: locked ? insets.bottom + space.md : 0 }]}>
       <View style={styles.top}>
         <Row style={styles.titleRow}>
           <Text variant="title" style={styles.title} numberOfLines={1} adjustsFontSizeToFit>
@@ -873,7 +875,9 @@ export function PhoneView({ params, locked }: { params: { number?: string; tab?:
         ) : null}
       </Sheet>
 
-      <UndoBar bottom={insets.bottom + space.md} />
+      <UndoBar bottom={insets.bottom + space.md + (locked ? 0 : BAR_ROOM)} />
+      {/* The bar at the foot (#139), under the phone's own keys; not over the password screen. */}
+      {locked ? null : <BottomBar current="calls" flow />}
     </View>
   );
 }

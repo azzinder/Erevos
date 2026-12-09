@@ -1,0 +1,73 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// The new structure's home screen (#139): a greeting by the hour, the Unread and Reminder cards,
+// the pinned chats as faces, the bar at the foot by edition and modules, and one switch for motion.
+// Run with: npm run check
+/// <reference types="node" />
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+import { barTabs } from '../lib/bottom-bar';
+import { greeting, shownReminder, splitPinned, unreadSummary } from '../lib/home-summary';
+import { moves, riseDelay } from '../lib/motion';
+import { checkedLook, DEFAULT_LOOK } from '../theme/look';
+import type { Note } from '../lock/myself-data';
+
+test('a greeting by the hour', () => {
+  assert.equal(greeting(4), 'Good evening');
+  assert.equal(greeting(5), 'Good morning');
+  assert.equal(greeting(11), 'Good morning');
+  assert.equal(greeting(12), 'Good afternoon');
+  assert.equal(greeting(18), 'Good evening');
+});
+
+test('the Unread card counts what the app counts: muted chats left out', () => {
+  assert.deepEqual(unreadSummary([{ unread: 3 }, { unread: 2, muted: true }, { unread: 0 }, { unread: 5 }]), { messages: 8, chats: 2 });
+});
+
+test('the Reminder card: one whose time came first, else the next to come', () => {
+  const now = 1_000_000;
+  const note = (id: string, due?: number, told?: true): Note => ({ id, at: 1, text: id, due, ...(told ? { told } : {}) });
+  assert.equal(shownReminder([note('a'), note('b', now + 5000), note('c', now + 1000)], now)?.note.id, 'c');
+  assert.equal(shownReminder([note('a', now - 10), note('b', now + 1000)], now)?.due, true);
+  assert.equal(shownReminder([note('a')], now), null);
+});
+
+test('pinned chats are faces on All, and out of the list there; elsewhere rows as before', () => {
+  const rows = [{ id: 1, pinned: true }, { id: 2 }, { id: 3, pinned: true, invited: true }];
+  const on = splitPinned(rows, true);
+  assert.deepEqual(on.faces.map((r) => r.id), [1]);
+  assert.deepEqual(on.rest.map((r) => r.id), [2, 3]);
+  assert.deepEqual(splitPinned(rows, false).rest.length, 3);
+});
+
+test('the bar has only what the edition and modules have: Lite three tabs', () => {
+  assert.deepEqual(barTabs({ phone: true, collection: true, web: false }), ['messages', 'calls', 'contacts', 'collection', 'devices']);
+  assert.deepEqual(barTabs({ phone: false, collection: false, web: false }), ['messages', 'contacts', 'devices']);
+  assert.deepEqual(barTabs({ phone: true, collection: true, web: true }), ['messages', 'contacts', 'collection', 'devices']);
+});
+
+test('motion: on by default, kept off when chosen off, and never while the phone asks for less', () => {
+  assert.equal(DEFAULT_LOOK.motion, true);
+  assert.equal(checkedLook({}).motion, true);
+  assert.equal(checkedLook({ ...DEFAULT_LOOK, motion: false }).motion, false);
+  assert.equal(checkedLook({ ...DEFAULT_LOOK, liveWhere: false }).liveWhere, false);
+  assert.equal(moves(true, false), true);
+  assert.equal(moves(true, true), false);
+  assert.equal(moves(true, null), false);
+  assert.equal(moves(false, false), false);
+  assert.equal(riseDelay(20), riseDelay(8));
+});
+
+test('the home screen: greeting, cards, faces, the bar; hidden chats never there', () => {
+  const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
+  assert.match(home, /t\(greeting\(/);
+  assert.match(home, /<SummaryCards /);
+  assert.match(home, /<PinnedFaces/);
+  assert.match(home, /<BottomBar current="messages"/);
+  for (const [file, tab] of [['contacts', 'contacts'], ['phone', 'calls'], ['collection', 'collection'], ['devices', 'devices']])
+    assert.match(readFileSync(new URL(`../app/${file}.tsx`, import.meta.url), 'utf8'), new RegExp(`<BottomBar current="${tab}"`));
+});

@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, Easing, Image, Platform, Pressable, ScrollView, Text as RNText, View, type ViewStyle } from 'react-native';
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Animated, Easing, Image, Platform, Pressable, ScrollView, Text as RNText, View, type ViewStyle } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
 import { ask } from '../lib/alert';
+import { useReduceMotion } from '../lib/reduce-motion';
 import { t } from '../lib/i18n';
 import { stickerPhoto } from '../lib/own-stickers';
 import { photoUri, releaseUri } from '../lib/photo-uri';
@@ -37,30 +38,6 @@ export const STICKER_SIZE = 128;
 export const PLAYS_LAST = 8;
 
 // Whether the phone asks for less motion: null until it said, and then whenever it changes.
-let reduceMotion: boolean | null = null;
-const watchers = new Set<() => void>();
-let watching = false;
-
-function setReduceMotion(on: boolean) {
-  reduceMotion = on;
-  for (const watcher of watchers) watcher();
-}
-
-function watchReduceMotion(watcher: () => void): () => void {
-  watchers.add(watcher);
-  if (!watching) {
-    watching = true;
-    AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion, () => setReduceMotion(true));
-    AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
-  }
-  return () => watchers.delete(watcher);
-}
-
-/** Whether the phone's reduce motion setting is on; null until it is known. */
-export function useReduceMotion(): boolean | null {
-  return useSyncExternalStore(watchReduceMotion, () => reduceMotion, () => null);
-}
-
 // Turned, grown or shifted on the web the phone's way; the native driver is the phone's.
 const NATIVE = Platform.OS !== 'web';
 // Each step of a move eases in and out.

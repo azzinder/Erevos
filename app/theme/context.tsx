@@ -5,6 +5,8 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, useColorScheme } from 'react-native';
 
+import { moves } from '../lib/motion';
+import { useReduceMotion } from '../lib/reduce-motion';
 import { phoneTones } from '../modules/erevos-look';
 
 import { applyStyle, buildColors, resolveScheme, setSystemTones, type Colors, type SystemTones } from './colors';
@@ -93,6 +95,12 @@ export function useTheme(): Theme {
   const theme = useContext(ThemeContext);
   if (!theme) throw new Error('useTheme outside ThemeProvider');
   return theme;
+}
+
+/** Whether effects run (#139): Motion effects on in Appearance, and the phone not asking for reduced motion. */
+export function useMotion(): boolean {
+  const { look } = useTheme();
+  return moves(look.motion, useReduceMotion());
 }
 
 export function useColors(): Colors {

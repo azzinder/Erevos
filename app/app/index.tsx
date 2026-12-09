@@ -20,7 +20,11 @@ import { LaterPicker } from '../components/later-picker';
 import { KeyboardPaddedView } from '../components/keyboard';
 import { ReceiveReadyLine } from '../components/receive-ready';
 import { usePublicFeed } from '../components/public-feed';
-import { CollectionSign, LockSign, PersonSign, PhoneSign, ShortcutTile } from '../components/shortcut-tile';
+import { BottomBar } from '../components/bottom-bar';
+import { PinnedFaces, SummaryCards } from '../components/home-top';
+import { LockSign, ShortcutTile } from '../components/shortcut-tile';
+import { BAR_ROOM } from '../lib/bottom-bar';
+import { greeting, splitPinned } from '../lib/home-summary';
 import { ListSection, Services, type Service } from '../components/services';
 import { SmsActions, type SmsTarget } from '../components/sms-actions';
 import { SmsHome } from '../components/sms-home';
@@ -382,6 +386,8 @@ function Home() {
   // The SMS conversations archived, and whether the list shows what is archived instead of itself.
   const [smsArchived, setSmsArchived] = useState<InboxSms[]>([]);
   const [archiveShown, setArchiveShown] = useState(false);
+  // The Unread card tapped (#139): only the chats with messages not read, until tapped again.
+  const [unreadOnly, setUnreadOnly] = useState(false);
   const smsRead = useRef(false);
   // Whether the list read now shows, or still the copy kept from last time (lock/inbox-cache.ts).
   const readShown = useRef(false);
@@ -645,13 +651,17 @@ function Home() {
   // With no search, the chats with messages not read come first, under Unread, and the rest under
   // Recent, each in the order they had (an SMS conversation pinned stays first of its own). A muted
   // chat's messages wait under Recent, as its number is left out of the service's.
+  // On All with no search, the pinned chats are the row of faces above the list (#139), not rows in it.
+  const facesOn = show === 'all' && !query.trim() && !archiveOn;
+  const { faces, rest: unpinned } = useMemo(() => splitPinned(shown, facesOn), [shown, facesOn]);
   const listed = useMemo((): (InboxRow | Section)[] => {
     if (query.trim() || archiveOn) return shown;
-    const waiting = shown.filter((row) => row.unread > 0 && !row.muted);
-    if (waiting.length === 0) return shown;
-    const rest = shown.filter((row) => !(row.unread > 0 && !row.muted));
+    const waiting = unpinned.filter((row) => row.unread > 0 && !row.muted);
+    if (unreadOnly) return waiting;
+    if (waiting.length === 0) return unpinned;
+    const rest = unpinned.filter((row) => !(row.unread > 0 && !row.muted));
     return [{ section: 'unread' }, ...waiting, ...(rest.length ? [{ section: 'recent' } as Section, ...rest] : [])];
-  }, [shown, query, archiveOn]);
+  }, [shown, unpinned, unreadOnly, query, archiveOn]);
   // The chats of the part shown with messages not read, whatever the search says, for Mark all as
   // read in the menu (lib/read-all.ts): none in the public feed.
   const unreadShown = useMemo(() => toReadIn((show === 'all' ? allRows : everyRow) ?? [], show), [everyRow, allRows, show]);
@@ -751,28 +761,18 @@ function Home() {
   // The bar at the top, with the name and its buttons, stays where it is while the list scrolls (#12).
   const topBar = (
     <View style={styles.topBar}>
+      {/* A greeting by the hour and what it is (#139); Phone, Contacts and the Collection are in the bar at the foot. */}
       <View style={styles.brand}>
-        <Logo size={30} />
-        <Text variant="title">{editionName()}</Text>
+        <View style={{ flexShrink: 1 }}>
+          <Text variant="title" numberOfLines={1}>
+            {t(greeting(new Date(now).getHours()))}
+          </Text>
+          <Text variant="caption" tone="muted" numberOfLines={1}>
+            {t('Your summary for today')}
+          </Text>
+        </View>
       </View>
       <View style={styles.tools}>
-        {Platform.OS !== 'web' ? (
-          <>
-            {phoneOn ? (
-              <ShortcutTile label={t('Phone')} tint="green" onPress={() => router.push('/phone')}>
-                <PhoneSign />
-              </ShortcutTile>
-            ) : null}
-            <ShortcutTile label={t('Contacts')} tint="violet" onPress={() => router.push('/contacts')}>
-              <PersonSign />
-            </ShortcutTile>
-          </>
-        ) : null}
-        {collectionOn ? (
-          <ShortcutTile label={t('Collection')} tint="blue" onPress={() => router.push('/collection')}>
-            <CollectionSign tint="blue" />
-          </ShortcutTile>
-        ) : null}
         <ShortcutTile
           label={lock.passwordLock ? t('Lock now') : t('Lock and second password')}
           tint="orange"
@@ -929,6 +929,19 @@ function Home() {
 
   const header = (
     <View style={styles.headerBlock}>
+      {/* What is not read and the reminder, then the pinned chats as faces (#139). */}
+      {/* Not before the first chat: the first home says what to do then. */}
+      {messagesOn && (everyRow?.length ?? 0) > 0 && !query.trim() && !archiveOn && show !== 'public' ? (
+        <SummaryCards rows={shown} notes={erevosOn ? notes : []} now={now} unreadOnly={unreadOnly} onUnread={() => setUnreadOnly(!unreadOnly)} onRemind={() => setReminding(true)} />
+      ) : null}
+      {facesOn && (everyRow?.length ?? 0) > 0 ? (
+        <PinnedFaces
+          rows={faces}
+          online={allOnline}
+          myself={erevosOn && notes !== null}
+          onLong={(row) => (row.sms ? setTarget({ address: row.sms, name: shownName(row), at: row.at, folder: 'list' }) : setChatTarget(row))}
+        />
+      ) : null}
       {/* A free place LPHL's server let go and cannot give again now: why, above the chats (the first home says it with none). */}
       {erevosOn && listed.length > 0 && (server.kind === 'refused' || server.kind === 'failed') ? <NoPlaceCard server={server} /> : null}
       {hasSmsRows && !smsMirrored() && show === 'sms' ? (
@@ -955,7 +968,7 @@ function Home() {
       {receivesAway && listed.length > 0 && !query.trim() && !archiveOn && (show === 'all' || show === 'erevos') ? <ReceiveReadyLine served={!erevosOn || relay === 'ready'} /> : null}
       {/* A new Erevos, then Chat with myself, stay first, whatever comes in, but for one network alone and a search. */}
       {release && !query.trim() && !archiveOn && (show === 'all' || show === 'erevos') ? <ReleaseRow release={release} /> : null}
-      {erevosOn && notes !== null && !query.trim() && !archiveOn && (show === 'all' || show === 'erevos') ? <MyselfRow notes={notes} /> : null}
+      {erevosOn && notes !== null && !query.trim() && !archiveOn && show === 'erevos' ? <MyselfRow notes={notes} /> : null}
     </View>
   );
 
@@ -980,7 +993,7 @@ function Home() {
           keyExtractor={(item) => (isSection(item) ? `section:${item.section}` : isPublicItem(item) ? item.id : item.identity)}
           ListHeaderComponent={header}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 120 }]}
+          contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + BAR_ROOM + 120 }]}
           renderItem={({ item }) =>
             isSection(item) ? (
               item.section === 'unread' ? (
@@ -1095,7 +1108,7 @@ function Home() {
       {/* Remind me, named where there is room for it beside New chat: Remind me only with Erevos, as it
           goes in Chat with myself, and New chat with any part that has chats (lib/modules.ts). */}
       {newChat || newPost ? (
-        <View style={[styles.fabs, { bottom: insets.bottom + space.xl }]}>
+        <View style={[styles.fabs, { bottom: insets.bottom + BAR_ROOM + space.sm }]}>
           {erevosOn ? (
             <Pressable
               onPress={() => setReminding(true)}
@@ -1155,7 +1168,9 @@ function Home() {
         </View>
       ) : null}
       <NewSmsSheet visible={writingSms} onClose={() => setWritingSms(false)} />
-      <UndoBar bottom={insets.bottom + space.xl + 56 + space.md} />
+      <UndoBar bottom={insets.bottom + BAR_ROOM + space.xl + 56 + space.md} />
+      {/* Messages · Calls · Contacts · Collection · Devices (#139), not while a search is typed. */}
+      {query ? null : <BottomBar current="messages" unread={tabUnread(allRows ?? [], 'all')} />}
       <SmsActions target={target} onClose={() => setTarget(null)} />
       <ChatActions
         target={chatTarget}

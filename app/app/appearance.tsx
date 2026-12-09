@@ -9,7 +9,7 @@ import { Platform, Pressable, StyleSheet, useColorScheme, View } from 'react-nat
 import { LauncherIcons } from '../components/launcher-icons';
 import { TouchChoice } from '../components/touch-choice';
 import { WidgetOrder } from '../components/widget-order';
-import { Button, Card, Chip, Page, Row, SectionTitle, Sheet, Text, TextButton } from '../components/ui';
+import { Button, Card, Chip, Page, Row, SectionTitle, Sheet, Text, TextButton, Toggle } from '../components/ui';
 import {
   buildColors,
   customAccentChoices,
@@ -346,6 +346,27 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
         </>
       ) : null}
 
+      {shows('style') ? (
+        <>
+          {/* Motion (#139): the effects, and the live line under each message of ours. */}
+          <SectionTitle title={t('Motion')} />
+          <Card>
+            <LookSwitch
+              title={t('Motion effects')}
+              text={t('Cards that rise, sheets that slide, a wallpaper that moves. They stay still while your phone asks for reduced motion.')}
+              on={look.motion}
+              onPress={() => void setLook({ motion: !look.motion })}
+            />
+            <LookSwitch
+              title={t('Where the message is, live')}
+              text={t('Under each message of yours, where it is now, in words that change as it goes. Off, the ticks alone.')}
+              on={look.liveWhere}
+              onPress={() => void setLook({ liveWhere: !look.liveWhere })}
+            />
+          </Card>
+        </>
+      ) : null}
+
       {shows('wallpaper') ? (
         <>
           {part ? null : <SectionTitle title={t('Wallpaper')} />}
@@ -503,3 +524,17 @@ const makeStyles = (colors: Colors) =>
       justifyContent: 'center',
     },
   });
+
+function LookSwitch({ title, text, on, onPress }: { title: string; text: string; on: boolean; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="switch" accessibilityState={{ checked: on }} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.xs }}>
+      <View style={{ flex: 1 }}>
+        <Text variant="bodyStrong">{title}</Text>
+        <Text variant="caption" tone="muted">
+          {text}
+        </Text>
+      </View>
+      <Toggle on={on} />
+    </Pressable>
+  );
+}

@@ -1,0 +1,92 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+import { router, type Href } from 'expo-router';
+import { Platform, Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { BAR_HREFS, BAR_LABELS, barTabs, type BarTab } from '../lib/bottom-bar';
+import { t } from '../lib/i18n';
+import { useModules } from '../lib/modules';
+import { radius, withAlpha } from '../theme/colors';
+import { useTheme } from '../theme/context';
+import { ChatsIcon, DevicesIcon, PersonIcon, PhoneIcon, PhotoIcon } from './icons';
+import { Text } from './ui';
+
+// The bar at the foot of the main screens (#139, lib/bottom-bar.ts): a floating pill, glass under the
+// glass look, with the unread messages on Messages. Not inside a chat.
+
+function Sign({ tab, color }: { tab: BarTab; color: string }) {
+  if (tab === 'messages') return <ChatsIcon color={color} size={22} />;
+  if (tab === 'calls') return <PhoneIcon color={color} size={20} />;
+  if (tab === 'contacts') return <PersonIcon color={color} size={20} />;
+  if (tab === 'collection') return <PhotoIcon color={color} size={22} />;
+  return <DevicesIcon color={color} size={22} />;
+}
+
+/** `flow`: in the screen's own column, at its foot, where the screen has bars of its own above it. */
+export function BottomBar({ current, unread = 0, flow = false }: { current: BarTab; unread?: number; flow?: boolean }) {
+  const { colors, look } = useTheme();
+  const insets = useSafeAreaInsets();
+  const modules = useModules();
+  const tabs = barTabs({ phone: modules.has('phone'), collection: modules.has('collection'), web: Platform.OS === 'web' });
+  const glass = look.look === 'glass';
+  const go = (tab: BarTab) => {
+    if (tab === current) return;
+    // Back to a screen already open below, or a new one; Messages is always the first.
+    if (tab === 'messages') router.dismissTo('/' as Href);
+    else router.navigate(BAR_HREFS[tab] as Href);
+  };
+  return (
+    <View pointerEvents="box-none" style={{ ...(flow ? { paddingTop: 6 } : { position: 'absolute' as const, left: 0, right: 0, bottom: 0 }), paddingBottom: Math.max(insets.bottom, 10), paddingHorizontal: 14, alignItems: 'center' }}>
+      <View
+        accessibilityRole="tablist"
+        style={{
+          flexDirection: 'row',
+          width: '100%',
+          maxWidth: 520,
+          padding: 5,
+          borderRadius: radius.lg + 8,
+          backgroundColor: glass ? withAlpha(colors.background, 0.96) : colors.surface,
+          borderWidth: 1,
+          borderColor: glass ? withAlpha(colors.text, 0.12) : colors.border,
+          shadowColor: '#000',
+          shadowOpacity: 0.18,
+          shadowRadius: 16,
+          shadowOffset: { width: 0, height: 6 },
+          elevation: 8,
+        }}
+      >
+        {tabs.map((tab) => {
+          const on = tab === current;
+          const color = on ? colors.primary : colors.textMuted;
+          return (
+            <Pressable
+              key={tab}
+              onPress={() => go(tab)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              accessibilityLabel={tab === 'messages' && unread > 0 ? `${t(BAR_LABELS[tab])}, ${unread}` : t(BAR_LABELS[tab])}
+              style={({ pressed }) => ({ flex: 1, alignItems: 'center', gap: 3, paddingVertical: 6, borderRadius: radius.lg, opacity: pressed ? 0.7 : 1 })}
+            >
+              <View style={{ paddingHorizontal: 14, paddingVertical: 4, borderRadius: radius.chip, backgroundColor: on ? withAlpha(colors.primary, 0.16) : 'transparent' }}>
+                <Sign tab={tab} color={color} />
+                {tab === 'messages' && unread > 0 ? (
+                  <View style={{ position: 'absolute', top: -2, right: 4, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+                    <Text variant="caption" color={colors.onPrimary} style={{ fontSize: 11, fontWeight: '700' }}>
+                      {unread > 99 ? '99+' : String(unread)}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+              <Text variant="caption" numberOfLines={1} color={on ? colors.text : colors.textMuted} style={{ fontSize: 11, fontWeight: on ? '700' : '500' }}>
+                {t(BAR_LABELS[tab])}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}

@@ -44,6 +44,12 @@ and 0.1.15 never came out.
     messages are here**; **The same on both** says what goes both ways; and when the phone has not been heard from for
     45 minutes (the phone now answers the computer's beat, every 30 minutes while it is open), a card says what still works without it and what waits for it.
 
+- **A new home screen** (#139, part A): it greets you by the hour, and two cards say what waits, **Unread** (tap: only
+  those chats) and the next **Reminder** (tap: Chat with myself, or write one). On All, pinned chats are a row of faces,
+  **Me** first. A bar at the foot goes to **Messages**, **Calls**, **Contacts**, **Collection** and **Devices** (each only
+  where the edition and its modules have it: Lite shows three); the tiles at the top went into it. **Appearance** has
+  **Motion**: **Motion effects** (on, still whenever the phone asks for reduced motion) and **Where the message is, live**.
+
 - **What the keyboard is on shows** (#138): in the browser and the computer app, **Tab** moves through buttons, links and
   fields, and a ring in the look's colour shows where it is; a mouse click on a button shows none.
 
@@ -80,6 +86,10 @@ and 0.1.15 never came out.
 - The Collection and SMS chosen as a computer links are set once it is linked (with the full code, once the computer
   said the codes matched), on or off as chosen; with a device linked already the choice starts as the space has it,
   and bringing messages again changes neither.
+- The look keeps `motion` and `liveWhere` (`theme/look.ts`, on unless kept off); `useMotion()` (`theme/context.tsx`,
+  `lib/motion.ts`, `lib/reduce-motion.ts`) is the one answer every effect asks. The home's top is `components/home-top.tsx`
+  (`lib/home-summary.ts`), the bar `components/bottom-bar.tsx` (`lib/bottom-bar.ts`); `rowHref` and `RowFace` came out of
+  `components/chat-row.tsx` to be shared.
 - The ring is one style sheet put in the page by `components/focus-ring.tsx` (`:focus-visible`, over the fields' own
   `outlineStyle: 'none'`), changed with the look; nothing off the web.
 - The label's levels and words are in `lib/protection.ts` (`Protection`, `protectionLabel`, `protectionTold`,

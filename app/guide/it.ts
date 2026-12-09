@@ -153,6 +153,14 @@ lento, soprattutto sui telefoni più vecchi. Le chat nascoste restano fuori dall
 così che la schermata principale appaia uguale che uno spazio ne abbia o no: i loro messaggi si possono leggere solo
 mentre il loro PIN le tiene aperte.
 
+**In alto e in basso:** la schermata principale ti saluta secondo l’ora, e due schede dicono cosa aspetta: **Non
+letti**, quanti messaggi in quante chat (toccala per vedere solo quelle, e di nuovo per tutte), e il prossimo
+**Promemoria** (toccalo per aprire la Chat con me stesso, o, se non ce n’è, per scriverne uno). Sotto, in Tutti, le chat
+fissate sono una fila di volti, prima **Io** (Chat con me stesso); tieni premuto un volto per le stesse scelte di una
+riga. In fondo, una barra porta a **Messaggi**{~, **Chiamate**}, **Contatti**{~, **Raccolta**} e **Dispositivi**; le
+Impostazioni restano nel menu in alto. **Impostazioni** → **Aspetto** → **Stile e colori** → **Movimento** spegne gli
+**Effetti di movimento**, che restano comunque fermi finché il telefono chiede meno movimento.
+
 **Fissate e archiviate:** tieni premuta una chat qualsiasi nella schermata principale, di un contatto o di un gruppo{~,
 |}{+su Matrix, XMPP, Nostr o SMS}{-{~o una conversazione SMS}}, per **Fissa in alto**, **Archivia** e, su Android, **Silenzia questa chat**. Al massimo
 10 chat restano fissate. Una chat archiviata lascia l’elenco finché non ne arriva un nuovo messaggio; tocca

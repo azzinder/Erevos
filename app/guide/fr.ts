@@ -159,6 +159,15 @@ coup serait lent, surtout sur les téléphones anciens. Les discussions masquée
 d’accueil pour que l’écran d’accueil ait le même aspect, qu’un espace en ait ou non : leurs messages ne peuvent être lus
 que tant que leur code PIN les tient ouvertes.
 
+**En haut et en bas :** l’écran d’accueil te salue selon l’heure, et deux cartes disent ce qui attend : **Non lus**,
+combien de messages dans combien de discussions (touche-la pour ne voir que celles-là, et encore pour toutes), et le
+prochain **Rappel** (touche-le pour ouvrir la Discussion avec moi-même, ou, s’il n’y en a pas, pour en écrire un).
+Dessous, dans Tout, tes discussions épinglées forment une rangée de visages, **Moi** (Discussion avec moi-même)
+d’abord ; maintiens un visage appuyé pour les mêmes choix qu’une ligne. En bas, une barre mène à **Messages**{~,
+**Appels**}, **Contacts**{~, **Collection**} et **Appareils** ; les Réglages restent dans le menu en haut. **Réglages**
+→ **Apparence** → **Style et couleurs** → **Mouvement** coupe les **Effets de mouvement**, qui restent de toute façon
+immobiles tant que le téléphone demande moins de mouvement.
+
 **Épinglées et archivées :** garde le doigt sur n’importe quelle discussion de l’écran d’accueil, d’un contact ou d’un
 groupe{~, |}{+sur Matrix, XMPP, Nostr ou en SMS}{-{~ou d’une conversation SMS}}, pour **Épingler en haut**, **Archiver** et, sur Android, **Mettre cette
 discussion en sourdine**. Au plus 10 discussions restent épinglées. Une discussion archivée quitte la liste jusqu’à ce

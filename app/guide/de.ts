@@ -161,6 +161,15 @@ zeichnen wäre langsam, vor allem auf älteren Telefonen. Versteckte Chats sind 
 ausgenommen, damit der Startbildschirm gleich aussieht, ob ein Bereich welche hat oder nicht: Ihre Nachrichten lassen
 sich nur lesen, solange ihre PIN sie geöffnet hat.
 
+**Oben und unten:** Der Startbildschirm grüßt dich nach der Tageszeit, und zwei Karten sagen, was wartet:
+**Ungelesen**, wie viele Nachrichten in wie vielen Chats (tippe, um nur diese zu sehen, und noch einmal für alle), und
+die nächste **Erinnerung** (tippe, um den Chat mit mir selbst zu öffnen, oder ohne eine, um eine zu schreiben).
+Darunter, unter Alle, sind deine angehefteten Chats eine Reihe von Gesichtern, **Ich** (Chat mit mir selbst) zuerst;
+halte ein Gesicht gedrückt für dieselben Möglichkeiten wie bei einer Zeile. Unten führt eine Leiste zu
+**Nachrichten**{~, **Anrufe**}, **Kontakte**{~, **Sammlung**} und **Geräte**; die Einstellungen bleiben im Menü oben.
+**Einstellungen** → **Darstellung** → **Stil und Farben** → **Bewegung** schaltet die **Bewegungseffekte** aus, und sie
+bleiben ohnehin still, solange das Telefon weniger Bewegung wünscht.
+
 **Angeheftet und archiviert:** Halte auf dem Startbildschirm einen beliebigen Chat gedrückt, den eines Kontakts oder
 einer Gruppe{~, |}{+bei Matrix, XMPP, Nostr oder SMS}{-{~auch eine SMS-Unterhaltung}}, für **Oben anheften**, **Archivieren** und, auf Android, **Diesen Chat
 stummschalten**. Höchstens 10 Chats bleiben angeheftet. Ein archivierter Chat verlässt die Liste, bis eine neue
