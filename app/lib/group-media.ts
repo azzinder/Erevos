@@ -34,6 +34,7 @@ export async function sendGroupFile(
   progress?: Progress,
   parts: GroupParts = {},
 ): Promise<void> {
+  groups.checkShare(id, meta, ms);
   const { ref, offer } = await sendFile(own, source, meta, progress);
   try {
     await groups.sendFile(id, ref, offer, ms, transport, parts);

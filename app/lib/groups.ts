@@ -25,6 +25,7 @@ import {
   type GroupData,
   type GroupMessage,
   type GroupParts,
+  type GroupRules,
 } from '../lock/group-data';
 import { newTag } from '../lock/history';
 import { checkedLook, type Look } from '../theme/look';
@@ -35,6 +36,7 @@ import { fromBase64Url, toBase64Url } from './e2e';
 import { checkedLive, type Live } from './chat-parts';
 import { decodeGroupCall, type GroupCallSignal } from './group-call-signal';
 import type { GroupContacts } from './group-contacts';
+import { laterRules, ruledOut } from './group-rules';
 import { groupPartsOf, markedOf, MAX_SEEN_TAGS, seenOf, withMarked, withSeen, type Marked, type Seen } from './group-parts';
 import { cleanGroupName, isGroupId, type GroupSignal } from './group-signal';
 import { t, mark } from './i18n';
@@ -205,6 +207,8 @@ export type GroupInfo = Pick<Group, 'id' | 'name' | 'admin' | 'status'> & {
   look?: Look;
   /** What the group is about, as its admin said it: '' while none was. */
   desc: string;
+  /** 'admin' while only its admin sends photos and videos (lib/group-rules.ts); missing: everyone. */
+  photos?: 'admin';
 };
 
 // What members say inside the group's messages. A `file` with `ms` is a voice message's sound. A
@@ -219,6 +223,7 @@ type Said =
   | ({ t: 'file'; file: FileOffer; tag: string; ms?: number } & GroupParts)
   | { t: 'renew'; kp: string }
   | DescSaid
+  | RulesSaid
   | ContactSaid
   | Marked
   | Seen;
@@ -227,6 +232,9 @@ type ContactSaid = { t: 'contact'; to: string; key: string; back?: true };
 
 /** What the group is about, said by an admin `at`, by its clock ('' takes it off). */
 type DescSaid = { t: 'desc'; text: string; at: number };
+
+/** The group's rules, said by its admin `at`, by its clock (lib/group-rules.ts). */
+type RulesSaid = { t: 'rules' } & GroupRules;
 
 /** A group's description once `said` came: the later one, and of two said at once, the one whose words sort first. Null when it changes nothing. */
 export function laterDesc(kept: Group['desc'], said: { text: string; at: number }): Group['desc'] | null {
@@ -246,6 +254,7 @@ function decodeSaid(bytes: Uint8Array): Said | null {
     }
     if (v.t === 'name' && typeof v.name === 'string') return { t: 'name', name: cleanGroupName(v.name) };
     if (v.t === 'desc' && typeof v.text === 'string' && typeof v.at === 'number' && Number.isFinite(v.at) && v.at > 0) return { t: 'desc', text: cleanGroupDesc(v.text), at: v.at };
+    if (v.t === 'rules' && (v.photos === 'admin' || v.photos === 'all') && typeof v.at === 'number' && Number.isFinite(v.at) && v.at > 0) return { t: 'rules', photos: v.photos, at: v.at };
     if (v.t === 'renew' && typeof v.kp === 'string' && v.kp.length <= MAX_RENEWAL && /^[A-Za-z0-9+/]+={0,2}$/.test(v.kp)) return { t: 'renew', kp: v.kp };
     if (v.t === 'contact' && typeof v.to === 'string' && /^[0-9a-f]{64}$/.test(v.to) && typeof v.key === 'string' && v.key.length <= MAX_CONTACT_KEY && /^[A-Za-z0-9_-]+$/.test(v.key)) {
       if (v.back === undefined) return { t: 'contact', to: v.to, key: v.key };
@@ -636,7 +645,7 @@ export class Groups {
           .sort((a, b) => a.at - b.at);
         const unread = g.messages.filter((m) => m.from && !m.note && m.at > g.readAt).length + asks.filter((a) => a.at > g.readAt).length;
         const wants = freshWants(g, now).map(({ id, at }) => ({ id, at }));
-        return { id: g.id, name: g.name, admin: g.admin, status: g.status, last, unread, asked: g.asked, wants, asks, locked: !!g.pin, desc: g.desc?.text ?? '', ...(g.notify ? { notify: g.notify } : {}), ...(g.look ? { look: g.look } : {}) };
+        return { id: g.id, name: g.name, admin: g.admin, status: g.status, last, unread, asked: g.asked, wants, asks, locked: !!g.pin, desc: g.desc?.text ?? '', ...(g.rules?.photos === 'admin' ? { photos: 'admin' as const } : {}), ...(g.notify ? { notify: g.notify } : {}), ...(g.look ? { look: g.look } : {}) };
       })
       .sort((a, b) => (b.last?.at ?? 0) - (a.last?.at ?? 0));
   }
@@ -1002,6 +1011,7 @@ export class Groups {
     return this.run(async () => {
       const group = this.find(id);
       if (!group || group.status !== 'in') throw new Error(t('You are not in this group any more.'));
+      if (ruledOut(group.rules, group.admin, offer, ms)) throw new Error(t('Only the admin sends photos and videos in this group.'));
       const voice = ms === undefined ? {} : { ms: Math.round(ms) };
       const carried = groupPartsOf(parts, false);
       const link = this.through();
@@ -1348,12 +1358,41 @@ export class Groups {
     });
   }
 
-  // Says the group's description again, as it was said, for a member just let in, who read nothing
-  // from before: those who have it already keep theirs.
+  /** Throws when the group's rules keep a file of this kind from this phone, before anything of it goes. */
+  checkShare(id: string, meta: Pick<FileOffer, 'kind' | 'mime'> & { sticker?: true }, ms?: number): void {
+    const group = this.find(id);
+    if (group && ruledOut(group.rules, group.admin, meta, ms)) throw new Error(t('Only the admin sends photos and videos in this group.'));
+  }
+
+  /** Says who sends photos and videos in a group this phone is the admin of: only the admin, or everyone. */
+  allowPhotos(id: string, who: 'admin' | 'all', transport: GroupTransport): Promise<void> {
+    return this.run(async () => {
+      const group = this.find(id);
+      if (!group || group.status !== 'in' || !this.mayDescribe(id)) throw new Error(t('Only the group’s admins do that.'));
+      if (this.through()) throw new Error(t('Make or join groups on the phone that holds this account.'));
+      if ((group.rules?.photos ?? 'all') === who) return;
+      const rules: GroupRules = { photos: who, at: Math.max(Date.now(), (group.rules?.at ?? 0) + 1) };
+      await this.broadcast(id, encodeSaid({ t: 'rules', ...rules }), transport);
+      await this.save(this.withGroup({ ...this.find(id)!, rules }));
+      this.changed();
+    });
+  }
+
+  // Says the group's description and rules again, as they were said, for a member just let in, who
+  // read nothing from before: those who have them already keep theirs.
   protected async describeAgain(id: string, transport: GroupTransport): Promise<void> {
-    const desc = this.find(id)?.desc;
-    if (!desc?.text) return;
-    await this.broadcast(id, encodeSaid({ t: 'desc', text: desc.text, at: desc.at }), transport);
+    const group = this.find(id);
+    if (group?.desc?.text) await this.broadcast(id, encodeSaid({ t: 'desc', text: group.desc.text, at: group.desc.at }), transport);
+    if (group?.rules) await this.broadcast(id, encodeSaid({ t: 'rules', ...group.rules }), transport);
+  }
+
+  // A group's rules as its admin said them, kept if they are the latest.
+  protected async ruled(id: string, said: GroupRules): Promise<void> {
+    const group = this.find(id);
+    const rules = group && laterRules(group.rules, said);
+    if (!group || !rules) return;
+    await this.save(this.withGroup({ ...group, rules }));
+    this.changed();
   }
 
   // A group's description as an admin said it, kept if it is the latest.
@@ -1836,6 +1875,8 @@ export class Groups {
         return;
       }
       if (said.t === 'file') {
+        // A photo or video the group's rules keep out: from a phone from before them (lib/group-rules.ts).
+        if (ruledOut(now.rules, opened.sender === (await this.keeperLeaf(id)), said.file, said.ms)) return;
         // Not taken yet: where to take it from.
         const media = { file: offerRef(said.file), ...(said.ms === undefined ? {} : { ms: said.ms }) };
         const parts = groupPartsOf(said, false);
@@ -1869,6 +1910,11 @@ export class Groups {
       if (said.t === 'desc') {
         // Only the admin says what the group is about.
         if (opened.sender === (await this.keeperLeaf(id))) await this.described(id, said);
+        return;
+      }
+      if (said.t === 'rules') {
+        // And only the admin says its rules.
+        if (opened.sender === (await this.keeperLeaf(id))) await this.ruled(id, { photos: said.photos, at: said.at });
         return;
       }
       if (said.t === 'name') {

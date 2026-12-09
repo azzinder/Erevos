@@ -1988,6 +1988,13 @@ ou remove membros.
 - **Um só admin:** um grupo privado tem um admin, quem o criou. **Por quê:** as mudanças do grupo precisam chegar numa
   só ordem, e com o MLS nenhum servidor as põe em ordem, então dois admins poderiam mudar o grupo ao mesmo tempo e
   parti-lo em dois. Um Erevos de antes disso aceita mudanças só de quem criou o grupo.
+- **Os membros num relance:** um membro que é seu contato, e compartilha quando esteve aberto pela última vez, mostra
+  um ponto cheio e **On-line**, ou um vazio e quando esteve lá pela última vez.
+- **Quem envia fotos e vídeos:** o admin escolhe **Todos os membros** ou **Só o administrador** na lista de membros.
+  Celulares com um Erevos de antes não seguem isso: fotos e vídeos que eles enviam mesmo assim não aparecem para os
+  outros. **Quem adiciona membros** é sempre o admin, pelo motivo em **Um só admin**.
+- **Notificações:** **Tudo**, **Só quando me mencionam** (uma mensagem que menciona você com @) ou **Silenciar** (nada,
+  nem isso). As chamadas continuam tocando. Só neste celular.
 - **Chamadas de grupo:** o fone verde no topo do grupo inicia uma chamada de voz nele, e a câmera azul ao lado dele
   uma videochamada (também **Videochamada** em **⋯**). Enquanto uma está em andamento, só o botão dela aparece, para
   entrar nela. Ela toca nos celulares dos membros onde o Erevos está aberto, e quem atende está nela. Uma chamada em

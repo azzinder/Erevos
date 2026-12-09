@@ -2107,6 +2107,14 @@ l’admin, et seul l’admin ajoute ou retire des membres.
   venir dans un seul ordre, et avec MLS aucun serveur ne les met en ordre, si bien que deux admins pourraient changer le
   groupe en même temps et le couper en deux. Un Erevos d’avant cela n’accepte les changements que de celui qui a créé le
   groupe.
+- **Les membres d’un coup d’œil :** un membre qui est ton contact, et qui partage quand il était ouvert pour la dernière
+  fois, montre un point plein et **En ligne**, ou un point vide et quand il y était pour la dernière fois.
+- **Qui envoie des photos et des vidéos :** l’admin choisit **Tous les membres** ou **Seulement l’admin** dans la
+  liste des membres. Les téléphones avec un Erevos d’avant ne le suivent pas : les photos et vidéos qu’ils envoient quand
+  même ne s’affichent pas chez les autres. **Qui ajoute des membres** est toujours l’admin, pour la raison sous **Un seul
+  admin**.
+- **Notifications :** **Tout**, **Seulement quand on me mentionne** (un message qui te mentionne avec @) ou **Sourdine**
+  (rien, même pas cela). Les appels sonnent toujours. Seulement sur ce téléphone.
 - **Appels de groupe :** le combiné vert en haut du groupe y lance un appel vocal, et la caméra bleue à côté un appel
   vidéo (aussi **Appel vidéo** sous **⋯**). Tant qu’un appel est en cours, seul son propre bouton s’affiche, pour le
   rejoindre. Il sonne sur les téléphones des membres où Erevos est ouvert, et qui répond y participe. Un appel en cours

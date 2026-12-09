@@ -2129,6 +2129,13 @@ bittet, und nur der Admin fügt Mitglieder hinzu oder nimmt sie heraus.
   müssen in einer Reihenfolge kommen, und bei MLS bringt kein Server sie in eine Reihenfolge, sodass zwei Admins die
   Gruppe gleichzeitig ändern und in zwei teilen könnten. Ein Erevos von vor dieser Funktion nimmt Änderungen nur von dem
   an, der die Gruppe gemacht hat.
+- **Mitglieder auf einen Blick:** Ein Mitglied, das dein Kontakt ist und teilt, wann es zuletzt offen war, zeigt einen
+  vollen Punkt und **Online**, oder einen leeren und wann es zuletzt da war.
+- **Wer Fotos und Videos sendet:** Der Admin wählt **Alle Mitglieder** oder **Nur der Admin** in der Mitgliederliste.
+  Handys mit einem Erevos von vorher befolgen es nicht: Fotos und Videos, die sie trotzdem senden, werden bei den anderen
+  nicht gezeigt. **Wer Mitglieder hinzufügt** ist immer der Admin, aus dem Grund unter **Ein Admin**.
+- **Benachrichtigungen:** **Alles**, **Nur wenn ich erwähnt werde** (eine Nachricht, die dich mit @ erwähnt) oder
+  **Stumm** (nichts, auch das nicht). Anrufe klingeln weiter. Nur auf diesem Handy.
 - **Gruppenanrufe:** Der grüne Hörer oben in der Gruppe startet darin einen Sprachanruf und die blaue Kamera daneben
   einen Videoanruf (auch **Videoanruf** unter **⋯**). Während einer läuft, erscheint nur seine eigene Taste, um
   beizutreten. Er klingelt auf den Telefonen der Mitglieder, auf denen Erevos offen ist, und wer annimmt, ist dabei.

@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Groups** (#145, part Λ): in the members sheet, a member who is your contact and shares when last open shows a full dot
+  and **Online**, or an empty one and when; the admin chooses who sends photos and videos (**All members** or **Only
+  the admin**; an Erevos from before does not follow it, and what it sends anyway is not shown); notifications in
+  three, **Everything**, **Only when named** or **Mute chat**, which silences messages that name you too.
 - **Voice messages, locked** (#145, part Θ4): slide up while holding the microphone, and it records on with the finger
   lifted; **Stop** keeps it over the message bar to **Listen** to first, then **Send** or delete it. At the minute it
   waits the same way, never sent by itself (the clock red for the last ten seconds); a chat left while recording lets it

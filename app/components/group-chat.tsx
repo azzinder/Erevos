@@ -9,6 +9,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ChatLookSheet } from './chat-look';
 import { canNotifyChats, ChatNotifySheet } from './chat-notify-sheet';
+import { notifyLevel, withNotifyLevel, type NotifyLevel } from '../lock/chat-notify';
+import { lastSeenText } from '../lib/last-seen';
 import { ChatPinGate } from './chat-pin-gate';
 import { DayMark } from './chat-thread-lines';
 import { DraftComposer, IconButton, useDraft } from './composer';
@@ -780,6 +782,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
         }}
         onExport={parts.exportGroup}
         onVideo={() => void call(true)}
+        onLevel={canNotifyChats ? (level) => void groupsAt.groups().then((groups) => groups.setNotify(id, withNotifyLevel(info.notify, level))).catch((error) => setNote(error instanceof Error ? error.message : String(error))) : undefined}
         onNotify={
           canNotifyChats
             ? () => {
@@ -868,7 +871,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   );
 }
 
-function MembersSheet({ visible, onClose, onOpen, info, name, faceName, contacts, onContacts, onNote, onSearch, onMedia, onExport, onVideo, onNotify, onStyle, onPin, onGone }: {
+function MembersSheet({ visible, onClose, onOpen, info, name, faceName, contacts, onContacts, onNote, onSearch, onMedia, onExport, onVideo, onLevel, onNotify, onStyle, onPin, onGone }: {
   visible: boolean;
   onClose: () => void;
   onOpen: () => void;
@@ -887,6 +890,8 @@ function MembersSheet({ visible, onClose, onOpen, info, name, faceName, contacts
   onExport: () => void;
   /** Starts a video call in the group, or joins the call going on. */
   onVideo: () => void;
+  /** Everything, only names with @, or nothing (#145 Λ): where chats can have notifications of their own. */
+  onLevel?: (level: NotifyLevel) => void;
   /** The group's own notifications (lock/chat-notify.ts): where chats can have them. */
   onNotify?: () => void;
   /** The group's own look (components/chat-look.tsx). */
@@ -899,6 +904,9 @@ function MembersSheet({ visible, onClose, onOpen, info, name, faceName, contacts
   const { colors } = useTheme();
   const { at: groupsAt, linked: groupsLinked } = useGroupsWhere();
   const [members, setMembers] = useState<GroupMember[]>([]);
+  // Members who are contacts and share when they were last open (lib/last-seen.ts): online, or when
+  // last, by identity. None in hidden chats, as a contact's chat there shows none either.
+  const [presence, setPresence] = useState<ReadonlyMap<string, { online: boolean; seen: number }>>(new Map());
   const [adding, setAdding] = useState<Contact[] | null>(null);
   const [chosen, setChosen] = useState<Set<string>>(new Set());
   const [rename, setRename] = useState('');
@@ -919,7 +927,22 @@ function MembersSheet({ visible, onClose, onOpen, info, name, faceName, contacts
     void groupsAt
       .groups()
       .then((groups) => groups.members(info.id))
-      .then(setMembers, () => setMembers([]));
+      .then(async (list) => {
+        setMembers(list);
+        if (groupsAt.hidden) return setPresence(new Map());
+        const { e2e } = await groupsAt.chats();
+        const now = Date.now();
+        const seen = new Map<string, { online: boolean; seen: number }>();
+        for (const m of list) {
+          const identity = m.about?.id;
+          if (!identity || m.me) continue;
+          const online = e2e.onlineUntil(identity, now) > 0;
+          const last = online ? 0 : e2e.lastSeen(identity);
+          if (online || last) seen.set(identity, { online, seen: last });
+        }
+        setPresence(seen);
+      })
+      .catch(() => setMembers([]));
   }, [visible, info.id, info.name, info.desc, groupsAt]);
 
   const run = async (action: () => Promise<void>) => {
@@ -1086,6 +1109,7 @@ function MembersSheet({ visible, onClose, onOpen, info, name, faceName, contacts
                       {m.me ? t('You') : name(m.about?.id ?? '')}
                       {m.leaf === 0 ? t('  · admin') : ''}
                     </Text>
+                    {m.about && presence.get(m.about.id) ? <Presence {...presence.get(m.about.id)!} /> : null}
                     {m.me || !m.about || out ? null : contactControl(m.about.id)}
                   </View>
                   {info.admin && !m.me && !out ? (
@@ -1152,6 +1176,49 @@ function MembersSheet({ visible, onClose, onOpen, info, name, faceName, contacts
                   />
                   <Button title={t('Add members')} kind="secondary" compact disabled={busy} onPress={() => void startAdding()} />
                 </Row>
+              </Card>
+            ) : null}
+            {out ? null : (
+              <Card>
+                <Text variant="overline" tone="muted">
+                  {t('Who sends photos and videos')}
+                </Text>
+                {info.admin && !linked ? (
+                  <Row wrap>
+                    <Chip label={t('All members')} selected={info.photos !== 'admin'} onPress={() => void run(async () => (await groupsAt.groups()).allowPhotos(info.id, 'all', groupsAt.transport))} />
+                    <Chip label={t('Only the admin')} selected={info.photos === 'admin'} onPress={() => void run(async () => (await groupsAt.groups()).allowPhotos(info.id, 'admin', groupsAt.transport))} />
+                  </Row>
+                ) : (
+                  <Text>{info.photos === 'admin' ? t('Only the admin') : t('All members')}</Text>
+                )}
+                <Text variant="caption" tone="muted">
+                  {t('Phones with an Erevos from before this rule do not follow it: photos and videos they send anyway are not shown on the others.')}
+                </Text>
+                <Text variant="overline" tone="muted">
+                  {t('Who adds members')}
+                </Text>
+                <Text variant="caption" tone="muted">
+                  {t('Only the admin: the group takes changes from its admin alone, so no server has to put them in order.')}
+                </Text>
+              </Card>
+            )}
+            {onLevel ? (
+              <Card>
+                <Text variant="overline" tone="muted">
+                  {t('Notifications')}
+                </Text>
+                <Row wrap>
+                  <Chip label={t('Everything')} selected={notifyLevel(info.notify) === 'all'} onPress={() => onLevel('all')} />
+                  <Chip label={t('Only when named')} selected={notifyLevel(info.notify) === 'named'} onPress={() => onLevel('named')} />
+                  <Chip label={t('Mute chat')} selected={notifyLevel(info.notify) === 'none'} onPress={() => onLevel('none')} />
+                </Row>
+                <Text variant="caption" tone="muted">
+                  {notifyLevel(info.notify) === 'named'
+                    ? t('Only a message that names you with @ tells you. Calls still ring.')
+                    : notifyLevel(info.notify) === 'none'
+                      ? t('Nothing tells you, not even a message that names you. Calls still ring.')
+                      : t('Every message tells you, as the app’s settings say.')}
+                </Text>
               </Card>
             ) : null}
             {info.admin && !out && !linked ? (
@@ -1245,6 +1312,19 @@ function MembersSheet({ visible, onClose, onOpen, info, name, faceName, contacts
         )}
       </ScrollView>
     </Sheet>
+  );
+}
+
+/** A member's presence, as their contact chat would show it: a full dot online, an empty one with when they were last. Not by colour alone. */
+function Presence({ online, seen }: { online: boolean; seen: number }) {
+  const { colors } = useTheme();
+  return (
+    <Row style={{ gap: 6 }}>
+      <View style={{ width: 8, height: 8, borderRadius: 4, borderWidth: 1.5, borderColor: online ? colors.success : colors.textMuted, backgroundColor: online ? colors.success : 'transparent' }} />
+      <Text variant="caption" tone="muted" numberOfLines={1}>
+        {online ? t('Online') : lastSeenText(seen)}
+      </Text>
+    </Row>
   );
 }
 

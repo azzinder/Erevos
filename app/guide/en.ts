@@ -1848,6 +1848,13 @@ out members.
 - **One admin:** a private group has one admin, the one who made it. **Why:** the group's changes must come in one
   order, and with MLS no server puts them in order, so two admins could change the group at once and split it in two. An
   Erevos from before this accepts changes only from the one who made the group.
+- **Members at a glance:** a member who is your contact, and shares when they were last open, shows a full dot and
+  **Online**, or an empty one and when they were last there.
+- **Who sends photos and videos:** the admin chooses **All members** or **Only the admin** in the members sheet. Phones
+  with an Erevos from before this do not follow it: photos and videos they send anyway are not shown on the others.
+  **Who adds members** is always the admin, for the reason under **One admin**.
+- **Notifications:** **Everything**, **Only when named** (a message that names you with @) or **Mute** (nothing, not
+  even that). Calls still ring. Only on this phone.
 - **Group calls:** the green handset at the top of the group starts a voice call in it, and the blue camera beside it
   a video call (also **Video call** under **⋯**). While one is going on, only its own button shows, to join it. It
   rings on the members' phones where Erevos is open, and whoever answers is in it. A call going on shows at the top of

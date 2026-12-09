@@ -4,7 +4,7 @@
 
 import { AppRegistry, AppState, PermissionsAndroid, Platform } from 'react-native';
 
-import { mutedNow } from '../lock/chat-notify';
+import { tellsThrough } from '../lock/chat-notify';
 import { loadBatteryMode, onBatteryMode, type BatteryMode } from './battery-mode';
 import { openDoors } from '../lock/doors';
 import { currentSpace } from '../lock/keys';
@@ -165,13 +165,13 @@ const unseenCount = () => count.total();
  * as a sound of their own would tell which chat it is. The chat screen tells of what it opens
  * itself. `tag` is the message's, so that it no longer counts once it is deleted (messageGone).
  * A group's message that names this phone with @ (`named`, lib/mentions.ts) tells in a muted
- * group too.
+ * group too, unless it is muted for those too (lock/chat-notify.ts `named`).
  */
 export function messageCame(quiet = false, where = '', chat = where, times = 1, tag?: string, named = false): void {
   if (!telling) return;
   const pocket = where.startsWith('hidden:') ? Number(where.slice('hidden:'.length)) : undefined;
   const notify = chatNotify(chat, pocket);
-  if (mutedNow(notify) && !named) return;
+  if (!tellsThrough(notify, named)) return;
   const sound = pocket === undefined ? notify?.sound : undefined;
   const silent = quiet || sound === '';
   if (where && where === onScreen && appShown()) {

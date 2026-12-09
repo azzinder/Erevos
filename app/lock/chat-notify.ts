@@ -10,9 +10,13 @@
 // ring. In hidden chats only muting counts: a sound of its own would tell which chat it is.
 
 /** A chat's own notifications, as kept: muted `until` then (ms; ALWAYS for good), and its messages'
- *  `sound` and calls' `ring`: a sound's address on the phone, or '' for none. What is missing is
- *  as the app has it. */
-export type ChatNotify = { until?: number; sound?: string; ring?: string };
+ *  `sound` and calls' `ring`: a sound's address on the phone, or '' for none. `named` false: a
+ *  muted group tells nothing even of a message that names this phone with @ (#145 Λ). What is
+ *  missing is as the app has it. */
+export type ChatNotify = { until?: number; sound?: string; ring?: string; named?: false };
+
+/** Whether a message tells through the chat's mute: never while muted, but one that names this phone, unless `named` is off too. */
+export const tellsThrough = (notify: ChatNotify | null | undefined, named: boolean, now = Date.now()): boolean => !mutedNow(notify, now) || (named && notify?.named !== false);
 
 /** `until` for a chat muted for good: the last time a Date can hold. */
 export const ALWAYS = 8_640_000_000_000_000;
@@ -30,6 +34,22 @@ export function checkedChatNotify(value: unknown): ChatNotify | null {
     ...(typeof v.until === 'number' && Number.isSafeInteger(v.until) && v.until > 0 && v.until <= ALWAYS ? { until: v.until } : {}),
     ...(isSound(v.sound) ? { sound: v.sound } : {}),
     ...(isSound(v.ring) ? { ring: v.ring } : {}),
+    ...(v.named === false ? { named: false as const } : {}),
   };
   return Object.keys(notify).length ? notify : null;
+}
+
+/** A group's notifications in three (#145 Λ): everything, only messages that name this phone with @, or nothing. */
+export type NotifyLevel = 'all' | 'named' | 'none';
+
+export function notifyLevel(notify: ChatNotify | null | undefined, now = Date.now()): NotifyLevel {
+  if (!mutedNow(notify, now)) return 'all';
+  return notify?.named === false ? 'none' : 'named';
+}
+
+/** The notifications with `level` chosen: its own sounds stay; the two that mute it mute it for good. Null when nothing of its own is left. */
+export function withNotifyLevel(notify: ChatNotify | null | undefined, level: NotifyLevel): ChatNotify | null {
+  const { until: _until, named: _named, ...sounds } = notify ?? {};
+  const next: ChatNotify = level === 'all' ? sounds : { ...sounds, until: ALWAYS, ...(level === 'none' ? { named: false as const } : {}) };
+  return Object.keys(next).length ? next : null;
 }

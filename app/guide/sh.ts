@@ -1914,6 +1914,13 @@ redu: svaki telefon ih preuzima od tog jednog. Zato član izlazi tako što zamol
 - **Jedan admin:** privatna grupa ima jednog admina, onoga ko ju je napravio. **Zašto:** promjene grupe moraju stizati
   jednim redoslijedom, a s MLS-om nijedan server ih ne slaže u red, pa bi dva admina mogla istovremeno promijeniti grupu
   i raspoloviti je. Erevos od prije ovoga prihvata promjene samo od onoga ko je grupu napravio.
+- **Članovi na prvi pogled:** član koji vam je kontakt, i dijeli kada je zadnji put bio otvoren, pokazuje punu tačku i
+  **Na mreži**, ili praznu i kada je zadnji put bio tu.
+- **Ko šalje fotografije i video:** admin bira **Svi članovi** ili **Samo administrator** na listi članova. Telefoni sa
+  Erevosom od prije to ne slijede: fotografije i video koje ipak pošalju ne prikazuju se drugima. **Ko dodaje članove**
+  je uvijek admin, iz razloga pod **Jedan admin**.
+- **Obavještenja:** **Sve**, **Samo kada me spomenu** (poruka koja vas spominje sa @) ili **Utišaj** (ništa, ni to).
+  Pozivi i dalje zvone. Samo na ovom telefonu.
 - **Grupni pozivi:** zelena slušalica na vrhu grupe pokreće glasovni poziv u njoj, a plava kamera pored nje
   videopoziv (i **Videopoziv** pod **⋯**). Dok jedan traje, prikazuje se samo njegovo dugme, da mu se pridružite.
   Zvoni na telefonima članova na kojima je Erevos otvoren, a ko se javi, u pozivu je. Poziv koji traje prikazuje se na

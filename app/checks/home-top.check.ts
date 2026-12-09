@@ -272,3 +272,39 @@ test('a voice message slid up records on locked; Stop keeps it to listen to, sen
   const wave = readFileSync(new URL('../components/voice-wave.tsx', import.meta.url), 'utf8');
   assert.match(wave, /onStartShouldSetPanResponder: \(\) => now\.current\.playing,/);
 });
+
+test('group rules: the later wins, the stricter at once; a photo or video, not a sticker nor a voice message, is kept out from members', async () => {
+  const { laterRules, ruledOut } = await import('../lib/group-rules');
+  assert.deepEqual(laterRules(undefined, { photos: 'admin', at: 5 }), { photos: 'admin', at: 5 });
+  assert.equal(laterRules({ photos: 'admin', at: 5 }, { photos: 'all', at: 4 }), null);
+  assert.equal(laterRules({ photos: 'admin', at: 5 }, { photos: 'all', at: 5 }), null);
+  assert.deepEqual(laterRules({ photos: 'all', at: 5 }, { photos: 'admin', at: 5 }), { photos: 'admin', at: 5 });
+  assert.deepEqual(laterRules({ photos: 'admin', at: 5 }, { photos: 'all', at: 6 }), { photos: 'all', at: 6 });
+  const only = { photos: 'admin' as const, at: 1 };
+  assert.equal(ruledOut(only, false, { kind: 'photo', mime: 'image/jpeg' }), true);
+  assert.equal(ruledOut(only, false, { kind: 'file', mime: 'video/mp4' }), true);
+  assert.equal(ruledOut(only, true, { kind: 'photo', mime: 'image/jpeg' }), false);
+  assert.equal(ruledOut(only, false, { kind: 'photo', mime: 'image/png', sticker: true }), false);
+  assert.equal(ruledOut(only, false, { kind: 'file', mime: 'audio/mp4' }, 3000), false);
+  assert.equal(ruledOut(only, false, { kind: 'file', mime: 'application/pdf' }), false);
+  assert.equal(ruledOut(undefined, false, { kind: 'photo', mime: 'image/jpeg' }), false);
+  const groups = readFileSync(new URL('../lib/groups.ts', import.meta.url), 'utf8');
+  assert.match(groups, /if \(said\.t === 'rules'\) \{\s+\/\/ And only the admin says its rules\.\s+if \(opened\.sender === \(await this\.keeperLeaf\(id\)\)\)/);
+  assert.match(groups, /if \(ruledOut\(now\.rules, opened\.sender === \(await this\.keeperLeaf\(id\)\), said\.file, said\.ms\)\) return;/);
+});
+
+test("a group's notifications in three: everything, only names with @, or nothing; its own sounds stay", async () => {
+  const { notifyLevel, withNotifyLevel, tellsThrough, checkedChatNotify, ALWAYS } = await import('../lock/chat-notify');
+  assert.equal(notifyLevel(null), 'all');
+  assert.equal(notifyLevel({ until: ALWAYS }), 'named');
+  assert.equal(notifyLevel({ until: ALWAYS, named: false }), 'none');
+  assert.deepEqual(withNotifyLevel({ sound: '' }, 'none'), { sound: '', until: ALWAYS, named: false });
+  assert.deepEqual(withNotifyLevel({ sound: '', until: ALWAYS, named: false }, 'all'), { sound: '' });
+  assert.equal(withNotifyLevel({ until: ALWAYS }, 'all'), null);
+  assert.equal(tellsThrough({ until: ALWAYS }, true), true);
+  assert.equal(tellsThrough({ until: ALWAYS, named: false }, true), false);
+  assert.equal(tellsThrough({ until: ALWAYS }, false), false);
+  assert.equal(tellsThrough(null, false), true);
+  assert.deepEqual(checkedChatNotify({ until: ALWAYS, named: false }), { until: ALWAYS, named: false });
+  assert.deepEqual(checkedChatNotify({ until: ALWAYS, named: true }), { until: ALWAYS });
+});

@@ -123,7 +123,13 @@ export type Group = {
   /** What the group is about, as its admin last said it (lib/groups.ts `describe`), and when, by
    *  the admin's clock: an empty text is one taken off. Missing while none was said. */
   desc?: { text: string; at: number };
+  /** Who sends photos and videos, as its admin last said it (lib/groups.ts `allowPhotos`), and
+   *  when, by the admin's clock. Missing while none was said: everyone. */
+  rules?: GroupRules;
 };
+
+/** A group's rules, as its admin said them: `photos` 'admin' while only the admin sends photos and videos. */
+export type GroupRules = { photos: 'admin' | 'all'; at: number };
 
 export type GroupData = {
   /** The MLS state, base64. Empty until the first group. */
@@ -322,7 +328,13 @@ export function checkedGroup(value: unknown): Group | null {
     ...(checkedChatNotify(v.notify) ? { notify: checkedChatNotify(v.notify)! } : {}),
     ...(v.look && typeof v.look === 'object' && !Array.isArray(v.look) ? { look: checkedLook(v.look) } : {}),
     ...checkedDesc(v.desc),
+    ...checkedRules(v.rules),
   };
+}
+
+function checkedRules(value: unknown): Pick<Group, 'rules'> {
+  const v = (value ?? {}) as { photos?: unknown; at?: unknown };
+  return (v.photos === 'admin' || v.photos === 'all') && isTime(v.at) && v.at > 0 ? { rules: { photos: v.photos, at: v.at } } : {};
 }
 
 function checkedDesc(value: unknown): Pick<Group, 'desc'> {

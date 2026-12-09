@@ -90,6 +90,8 @@ export function ChatNotifySheet({ visible, onClose, title, notify, hidden, calls
       ...(next.until ? { until: next.until } : {}),
       ...(next.sound !== undefined ? { sound: next.sound } : {}),
       ...(next.ring !== undefined ? { ring: next.ring } : {}),
+      // Muted for names with @ too (a group's «Mute», #145 Λ): only while it is muted.
+      ...(next.until && next.named === false ? { named: false as const } : {}),
     };
     const value = Object.keys(kept).length ? kept : null;
     latest.current = value;
