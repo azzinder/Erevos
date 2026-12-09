@@ -128,7 +128,7 @@ convite, o Erevos o mostra quando os passos terminam.
   as permissões, depois a impressão digital e para onde vão os backups automáticos, que ficam com cada celular; um
   bloqueio com senha que o backup trouxe aparece como ativado. **Ainda não tenho backup** diz como fazer um, e **Começar
   sem backup** começa como alguém novo.
-- [~] **Num computador ou num navegador:** **Conectar ao meu celular** pula os passos e abre **Dispositivos
+- [~] **Num computador ou num navegador:** **Já tenho Erevos no meu celular** pula os passos e abre **Dispositivos
   conectados**.
 
 A tela inicial é a lista das suas conversas, a que se moveu por último no topo. Cada uma mostra a imagem do contato, a
@@ -4706,7 +4706,7 @@ Então as conversas chegam ao computador, e depois delas as mensagens escolhidas
   aparecem então como abandonados no celular. Um computador com um Erevos mais antigo não pode guardá-los.
 - **Conversas ocultas e segundas senhas** nunca vão com a conexão do espaço: cada uma se conecta por conta própria, de
   dentro. Para uma posição de conversas ocultas: no computador, abra essa posição com o PIN dela, nova e vazia como um
-  PIN novo a deixa, e dê a ela uma fila própria no servidor em **Para usuários avançados** lá; depois toque em
+  PIN novo a deixa; ela recebe sozinha uma fila própria no servidor, no mesmo servidor das suas conversas; depois toque em
   **Dispositivos conectados** abaixo da lista dela, e em **Conectar ao meu celular**. No celular, abra a mesma posição
   com o PIN dela, toque em **Dispositivos conectados** abaixo da lista dela e escaneie o código do computador com a
   câmera enquanto a posição continua aberta, ou cole lá; depois como acima. Um código mostrado numa posição conecta só
@@ -4766,7 +4766,7 @@ mensagens e as configurações dele selados do mesmo jeito, no armazenamento do 
    pela tela de início. Precisa do iOS 17 ou posterior.
 2. No Erevos, abra **Configurações** → **Privacidade e segurança** → **Este app web** e compare a impressão digital da
    chave de publicação com a que você recebeu junto com o endereço, caractere por caractere. Se for diferente, apague
-   o app e avise quem lhe deu o endereço.
+   o app e avise quem lhe deu o endereço. {~**A Coleção também** e **Os SMS também** escolhem se eles vão também para o computador.} Seu PIN, a digital, as permissões do celular e o LoRa ficam em cada dispositivo separadamente. Enquanto as mensagens chegam, **Dispositivos conectados** no computador diz **Trazendo suas mensagens…** com quantas chegaram até agora, e você pode usá-lo enquanto isso; ali **Igual nos dois** diz o que vai nos dois sentidos, e se o celular não dá sinal por 45 minutos, um cartão diz o que ainda funciona sem ele.
 3. Defina um bloqueio com senha (no Erevos, **Configurações** → **Privacidade e segurança** → **Bloqueio e segunda
    senha**). Na web é onde ele mais importa: veja abaixo.
 4. Defina o servidor e adicione contatos como no celular, veja [Conversar por um servidor](#relay).

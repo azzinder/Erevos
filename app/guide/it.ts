@@ -128,7 +128,7 @@ invito, Erevos lo mostra a passi finiti.
   porta anch’esso: le autorizzazioni, poi l’impronta e dove vanno i backup automatici, che restano con ogni telefono; un
   blocco con password portato dal backup risulta attivo. **Non ho ancora un backup** dice come farne uno, e **Inizia
   senza backup** comincia come qualcuno di nuovo.
-- [~] **Su un computer o in un browser:** **Collega al mio telefono** salta i passi e apre **Dispositivi collegati**.
+- [~] **Su un computer o in un browser:** **Ho già Erevos sul mio telefono** salta i passi e apre **Dispositivi collegati**.
 
 La schermata principale è l’elenco delle tue chat, con in cima quella che si è mossa per ultima. Ognuna mostra
 l’immagine del contatto, l’ultimo messaggio con i suoi segni, quando è arrivato, e quanti dei suoi messaggi non hai
@@ -4758,7 +4758,7 @@ Le chat arrivano allora sul computer, e dopo di esse i messaggi scelti.
   abbandonati sul telefono. Un computer con un Erevos più vecchio non può tenerli.
 - **Le chat nascoste e le seconde password** non vanno mai con il collegamento dello spazio: ognuno si collega per conto
   suo, dall’interno. Per un posto di chat nascoste: sul computer, apri quel posto con il suo PIN, nuovo e vuoto come lo
-  lascia un nuovo PIN, e dagli una sua coda sul server in **Per utenti esperti** lì; poi tocca **Dispositivi collegati**
+  lascia un nuovo PIN; riceve da solo una sua coda sul server, sullo stesso server delle tue chat; poi tocca **Dispositivi collegati**
   sotto il suo elenco, e **Collega al mio telefono**. Sul telefono, apri lo stesso posto con il suo PIN, tocca
   **Dispositivi collegati** sotto il suo elenco e scansiona il codice del computer con la fotocamera mentre il posto
   resta aperto, oppure incollalo lì; poi come sopra. Un codice mostrato in un posto collega solo un posto, e quello di
@@ -4820,7 +4820,7 @@ messaggi e impostazioni sigillati allo stesso modo, nello spazio di Safari per l
    Home. Richiede iOS 17 o successivi.
 2. In Erevos, apri **Impostazioni** → **Privacy e sicurezza** → **Questa web app** e confronta l’impronta della
    chiave di rilascio con quella che ti è stata data con l’indirizzo, carattere per carattere. Se è diversa, elimina
-   l’app e dillo a chi ti ha dato l’indirizzo.
+   l’app e dillo a chi ti ha dato l’indirizzo. {~**Anche la Raccolta** e **Anche gli SMS** scelgono se vanno anche sul computer.} Il tuo PIN, l’impronta, i permessi del telefono e LoRa restano su ogni dispositivo per conto suo. Mentre arrivano i messaggi, **Dispositivi collegati** sul computer dice **Sto portando i tuoi messaggi…** con quanti sono arrivati finora, e puoi usarlo nel frattempo; lì **Uguale su entrambi** dice che cosa va nei due sensi, e se il telefono non si sente da 45 minuti, una scheda dice che cosa funziona ancora senza.
 3. Imposta un blocco con password (in Erevos, **Impostazioni** → **Privacy e sicurezza** → **Blocco e seconda
    password**). Sul web conta più che mai: vedi più sotto.
 4. Imposta il server e aggiungi i contatti come sul telefono, vedi [Chat tramite un server](#relay).

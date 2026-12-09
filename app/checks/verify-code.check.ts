@@ -161,4 +161,8 @@ test('the chat asks once about someone new: until they are checked, or the quest
   const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
   assert.match(chat, /e2e\.asksCheck\(selectedContact\.slice\(CONTACT_PREFIX\.length\)\)/);
   assert.match(chat, /e2e\.putOffCheck\(identity\)/);
+  // On a linked device, where the phone's check is not told, neither asked nor said to be unchecked (FABLE! υ1).
+  const lib = readFileSync(new URL('../lib/e2e.ts', import.meta.url), 'utf8');
+  assert.match(lib, /!contact\.request && !this\.onLinkedDevice\(\);/);
+  assert.match(chat, /: e2e\?\.onLinkedDevice\(\)\n\s+\? \/\/[^\n]*\n\s+t\('End-to-end encrypted'\)/);
 });

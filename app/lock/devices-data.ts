@@ -182,6 +182,9 @@ export type DevicesData = {
   /** On a linked device: what of the accounts the phone gave it is still to bring, and what it brought (lib/linked-accounts.ts). */
   given?: GivenAccounts;
   brought?: Brought;
+  /** On a linked device (#135): the messages of the history taken in so far (`n`), and whether the
+   *  phone said its last pack (`last`), for the screen that shows them coming. Missing before any. */
+  came?: { n: number; last: boolean };
   /** On the primary: the linked device the groups are held on (docs/sync.md, S6), by its id; none
    *  while they are on this phone. And where they are to go next once that device gave them back
    *  (`moveTo`: a device's id, '' for this phone). */
@@ -428,6 +431,9 @@ function checked(value: unknown): DevicesData {
     ...(isTime(v.moving) && v.moving > 0 ? { moving: v.moving } : {}),
     ...(Object.keys(given).length > 0 ? { given } : {}),
     ...(brought ? { brought } : {}),
+    ...(v.came && typeof v.came === 'object' && Number.isSafeInteger((v.came as { n?: unknown }).n) && ((v.came as { n: number }).n >= 0)
+      ? { came: { n: (v.came as { n: number }).n, last: (v.came as { last?: unknown }).last === true } }
+      : {}),
     ...(isText(v.holder) && /^[0-9a-f]{1,64}$/.test(v.holder) ? { holder: v.holder } : {}),
     ...(isText(v.moveTo) && /^[0-9a-f]{0,64}$/.test(v.moveTo) ? { moveTo: v.moveTo } : {}),
     ...(v.holds === true ? { holds: true as const } : {}),

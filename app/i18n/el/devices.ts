@@ -110,8 +110,6 @@ export const devices: Record<string, string> = {
     'Χρησιμοποίησέ το όταν αυτή η συσκευή είναι ο υπολογιστής: οι συνομιλίες του γίνονται του τηλεφώνου που έχει τον λογαριασμό.',
   'Use this when this device is the computer: these hidden chats become those of the same hidden chats on the phone that holds the account.':
     'Χρησιμοποίησέ το όταν αυτή η συσκευή είναι ο υπολογιστής: αυτές οι κρυφές συνομιλίες γίνονται οι ίδιες κρυφές συνομιλίες του τηλεφώνου που έχει τον λογαριασμό.',
-  'These hidden chats have no server queue yet: in them, type the server address under For advanced users, then create their queue.':
-    'Αυτές οι κρυφές συνομιλίες δεν έχουν ακόμα ουρά στον server: μέσα σε αυτές, γράψε τη διεύθυνση του server στο «Για προχωρημένους» και μετά φτιάξε την ουρά τους.',
   'The phone answers on a queue of this device on a server: the one the phone uses, or any other. If the server asks for a token, sign in when it offers that, or type one.':
     'Το τηλέφωνο απαντά σε μια ουρά αυτής της συσκευής σε έναν server: σε αυτόν που χρησιμοποιεί το τηλέφωνο ή σε οποιονδήποτε άλλον. Αν ο server χρειάζεται token, συνδέσου όταν σου προσφέρει σύνδεση, ή γράψε ένα.',
   'Name of this device': 'Όνομα αυτής της συσκευής',
@@ -239,4 +237,16 @@ export const devices: Record<string, string> = {
     'Το «{name}» ζητά επανασύνδεση από αυτή τη συσκευή, γιατί εκεί επαναφέρθηκε ένα αντίγραφο ασφαλείας του τηλεφώνου. Αν το έκανες εσύ, πάτα «Επανασύνδεση» στις Συνδεδεμένες συσκευές.',
   'The phone this backup was made on had linked devices. In Linked devices, ask those that are yours to link again: each keeps its chats.':
     'Το τηλέφωνο όπου φτιάχτηκε αυτό το αντίγραφο ασφαλείας είχε συνδεδεμένες συσκευές. Στις Συνδεδεμένες συσκευές, ζήτησε επανασύνδεση από όσες είναι δικές σου: η καθεμιά κρατά τις συνομιλίες της.',
+  "The Collection too": "Και η Συλλογή",
+  "SMS too": "Και τα SMS",
+  "Your PIN, fingerprint, the phone’s permissions and LoRa stay on each device. Signal, Telegram, Messenger and Session keep their own rules.": "Το PIN σου, το δαχτυλικό αποτύπωμα, οι άδειες του κινητού και το LoRa μένουν σε κάθε συσκευή χωριστά. Τα Signal, Telegram, Messenger και Session κρατούν τους δικούς τους κανόνες.",
+  "{name} seems to be off": "Το {name} μοιάζει κλειστό",
+  "Last heard from {last}. Contacts on this version of Erevos still write to you here, and you to them. Contacts on older versions, public groups and linking a new device wait until it is on.": "Τελευταία φορά {last}. Οι επαφές με αυτή την έκδοση του Erevos σού γράφουν κανονικά εδώ, κι εσύ σε αυτές. Οι επαφές με παλαιότερη έκδοση, οι δημόσιες ομάδες και η σύνδεση νέας συσκευής περιμένουν να ανοίξει.",
+  "Your messages are here": "Τα μηνύματά σου είναι εδώ",
+  "Bringing over your messages…": "Φέρνω τα μηνύματά σου…",
+  "{n} messages came from the phone. From now on everything comes here as it does there.": "Ήρθαν {n} μηνύματα από το κινητό. Από εδώ και πέρα όλα έρχονται εδώ όπως και εκεί.",
+  "{n} so far. You can use Erevos meanwhile: what is new comes at once, the older messages follow.": "{n} μέχρι τώρα. Μπορείς να χρησιμοποιείς το Erevos στο μεταξύ: τα νέα έρχονται αμέσως, τα παλιότερα ακολουθούν.",
+  "The same on both": "Ίδια και στα δύο",
+  "Chats, contacts, groups, photos, files, read marks and what you delete. Each device keeps its own PIN, fingerprint, permissions, LoRa and the contacts you checked in person on it.": "Συνομιλίες, επαφές, ομάδες, φωτογραφίες, αρχεία, σημάδια ανάγνωσης και ό,τι διαγράφεις. Κάθε συσκευή κρατά δικό της PIN, δαχτυλικό αποτύπωμα, άδειες, LoRa και τις επαφές που επαλήθευσες από κοντά σε αυτήν.",
+  "These hidden chats get a server queue of their own as you tap Link to my phone: nothing to set first.": "Οι κρυφές συνομιλίες παίρνουν δική τους ουρά στον server μόλις πατήσεις «Σύνδεση με το τηλέφωνό μου»: δεν χρειάζεται να ρυθμίσεις τίποτα πριν.",
 };

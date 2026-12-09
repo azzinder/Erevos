@@ -19,7 +19,8 @@ import type { SetupChosen } from '../lib/setup-after';
 import { draftNow, forgetPassword, keepDraft, newDraft, typedPassword, typePassword, type SetupDraft } from '../lib/setup-draft';
 import { welcomeOf } from '../lib/welcome';
 import { MAX_NAME } from '../lock/e2e-data';
-import { useStartLook, Dots, Emblem, FooterLink, Glass, Hero, Icon, L, MainButton, NavRow, noOutline, StartScreen, StartToggle, Tile, type IconName } from './first-start-look';
+import { SHELL } from '../lib/shell';
+import { useStartLook, Dots, Emblem, FooterLink, GhostButton, Glass, Hero, Icon, L, MainButton, NavRow, noOutline, StartScreen, StartToggle, Tile, type IconName } from './first-start-look';
 import { askInvisible } from './mode-picker';
 import { moduleAbout, moduleName } from './module-texts';
 import { MIN_PASSWORD } from './PasswordSheet';
@@ -261,13 +262,24 @@ export function Setup({ onDone }: { onDone: (choice: SetupChoice) => Promise<voi
         <StartScreen
           footer={
             <>
-              <MainButton title={t('Get started')} onPress={next} />
-              {Platform.OS === 'android' ? (
-                // The name and the modules come with the backup.
-                <FooterLink text={t('I already have Erevos on another phone')} link={t('Move it here')} onPress={moveHere} />
+              {SHELL === 'electron' ? (
+                // The computer app (#135): most who open it have Erevos on their phone already, so that comes
+                // first, and a start of its own second. The phone's modules are the ones that count.
+                <>
+                  <MainButton title={t('I already have {app} on my phone', { app: editionName() })} onPress={() => void onDone({ modules: here, name: '', restore: false, linkPhone: true })} />
+                  <GhostButton title={t('Start from the beginning')} onPress={next} />
+                </>
               ) : (
-                // A computer or a browser beside the phone: the phone's modules are the ones that count.
-                <FooterLink link={t('Link to my phone')} onPress={() => void onDone({ modules: here, name: '', restore: false, linkPhone: true })} />
+                <>
+                  <MainButton title={t('Get started')} onPress={next} />
+                  {Platform.OS === 'android' ? (
+                    // The name and the modules come with the backup.
+                    <FooterLink text={t('I already have Erevos on another phone')} link={t('Move it here')} onPress={moveHere} />
+                  ) : (
+                    // A browser beside the phone: the phone's modules are the ones that count.
+                    <FooterLink text={t('I already have {app} on my phone', { app: editionName() })} link={t('Link to my phone')} onPress={() => void onDone({ modules: here, name: '', restore: false, linkPhone: true })} />
+                  )}
+                </>
               )}
             </>
           }

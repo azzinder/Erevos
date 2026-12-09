@@ -135,7 +135,7 @@ geöffnet, zeigt es sie, sobald die Schritte durch sind.
   Fingerabdruck und wohin automatische Backups gehen, die bei jedem Telefon bleiben; eine Passwortsperre, die das Backup
   mitbrachte, steht als an. **Ich habe noch kein Backup** sagt, wie man eines macht, und **Ohne Backup anfangen**
   beginnt wie jemand Neues.
-- [~] **Auf einem Computer oder in einem Browser:** **Mit meinem Telefon verknüpfen** überspringt die Schritte und
+- [~] **Auf einem Computer oder in einem Browser:** **Ich habe Erevos schon auf meinem Telefon** überspringt die Schritte und
   öffnet **Verknüpfte Geräte**.
 
 Der Startbildschirm ist die Liste deiner Chats, der zuletzt bewegte oben. Jeder zeigt das Bild des Kontakts, die
@@ -5019,8 +5019,7 @@ Die Chats kommen dann auf den Computer, und nach ihnen die gewählten Nachrichte
   Gruppen erscheinen dann auf dem Telefon als verlassen. Ein Computer mit älterem Erevos kann sie nicht halten.
 - **Versteckte Chats und zweite Passwörter** gehen nie mit der Verknüpfung des Bereichs mit: Jedes wird für sich
   verknüpft, von innen. Für einen Platz versteckter Chats: Öffne auf dem Computer diesen Platz mit seiner PIN, neu und
-  leer, wie eine neue PIN ihn anlegt, und gib ihm dort unter **Für Fortgeschrittene** eine eigene Warteschlange auf dem
-  Server; tippe dann unter seiner Liste auf **Verknüpfte Geräte** und auf **Mit meinem Telefon verknüpfen**. Öffne auf
+  leer, wie eine neue PIN ihn anlegt; er bekommt von selbst eine eigene Warteschlange auf dem Server, auf demselben Server wie deine Chats; tippe dann unter seiner Liste auf **Verknüpfte Geräte** und auf **Mit meinem Telefon verknüpfen**. Öffne auf
   dem Telefon denselben Platz mit seiner PIN, tippe unter seiner Liste auf **Verknüpfte Geräte** und scanne den Code des
   Computers mit der Kamera, solange der Platz offen bleibt, oder füge ihn dort ein; dann wie oben. Ein Code, der in
   einem Platz gezeigt wird, verbindet nur einen Platz, und der eines Bereichs nur einen Bereich: Liest ihn das andere,
@@ -5083,7 +5082,7 @@ Kontakte, Nachrichten und Einstellungen auf dieselbe Weise versiegelt auf, im Sp
    Home-Bildschirm aus. Braucht iOS 17 oder neuer.
 2. Öffne in Erevos **Einstellungen** → **Datenschutz und Sicherheit** → **Diese Web-App** und vergleiche den
    Fingerabdruck des Release-Schlüssels Zeichen für Zeichen mit dem, den du mit der Adresse bekommen hast. Wenn er sich
-   unterscheidet, lösche die App und sag es dem, der dir die Adresse gegeben hat.
+   unterscheidet, lösche die App und sag es dem, der dir die Adresse gegeben hat. {~**Die Sammlung auch** und **SMS auch** wählen, ob auch diese auf den Computer gehen.} Deine PIN, der Fingerabdruck, die Berechtigungen des Telefons und LoRa bleiben auf jedem Gerät für sich. Während die Nachrichten kommen, sagt **Verknüpfte Geräte** auf dem Computer **Deine Nachrichten werden geholt…** mit der Zahl der bisher gekommenen, und du kannst ihn inzwischen benutzen; dort sagt **Auf beiden gleich**, was in beide Richtungen geht, und ist das Telefon 45 Minuten lang nicht zu hören, sagt eine Karte, was ohne es noch geht.
 3. Lege eine Passwortsperre fest (in Erevos **Einstellungen** → **Datenschutz und Sicherheit** →
    **Sperre und zweites Passwort**). Im Web ist sie am wichtigsten: siehe unten.
 4. Stelle den Server ein und füge Kontakte hinzu wie auf dem Telefon, siehe [Chat über einen Server](#relay).

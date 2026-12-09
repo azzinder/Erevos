@@ -103,4 +103,6 @@ export const setupText: Record<string, string> = {
   'Another server · you set it once the setup is done': 'Άλλος server · τον ορίζεις μόλις τελειώσεις',
   'Erevos closed before the password was kept: type it again.': 'Το Erevos έκλεισε πριν αποθηκευτεί ο κωδικός: γράψε τον ξανά.',
   'To open it with your fingerprint or face too, turn that on here.': 'Για να ανοίγει και με το δακτυλικό αποτύπωμα ή το πρόσωπο, ενεργοποίησέ το εδώ.',
+  "I already have {app} on my phone": "Έχω ήδη {app} στο κινητό μου",
+  "Start from the beginning": "Ξεκινάω από την αρχή",
 };

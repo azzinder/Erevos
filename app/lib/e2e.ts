@@ -2952,7 +2952,8 @@ export class E2E {
    *  (Contact.toCheck): one added since the question was, not checked yet, and no request. */
   asksCheck(identity: string): boolean {
     const contact = this.find(identity);
-    return !!contact && contact.toCheck === true && !contact.verified && !contact.request;
+    // Not on a linked device: a check made on the phone is not told to it, so it would ask of one checked there.
+    return !!contact && contact.toCheck === true && !contact.verified && !contact.request && !this.onLinkedDevice();
   }
 
   /** Puts the question off for good: the chat no longer asks. Their details still say they are not checked. */

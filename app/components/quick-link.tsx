@@ -166,6 +166,7 @@ export function QuickFromComputer({
   code,
   history,
   choosing,
+  linked,
   done,
   onNote,
 }: {
@@ -173,6 +174,8 @@ export function QuickFromComputer({
   code: QuickCode;
   history: () => HistoryChoice;
   choosing: React.ReactNode;
+  /** Once linked, before the note: what else was chosen goes on (app/devices.tsx). */
+  linked?: () => Promise<void>;
   done: () => void;
   onNote: (note: string) => void;
 }) {
@@ -221,6 +224,7 @@ export function QuickFromComputer({
       } finally {
         clearTimeout(timer);
       }
+      await linked?.();
       onNote(t('Linked to {name}. The chats go to it now.', { name }));
       done();
     } catch (error) {

@@ -124,7 +124,7 @@ steps are done.
   brings too: the permissions, then the fingerprint and where automatic backups go, which stay with each phone; a
   password lock the backup brought shows as on. **I have no backup yet** says how to make one, and **Start without a
   backup** begins as someone new.
-- [~] **On a computer or in a browser:** **Link to my phone** skips the steps and opens **Linked devices**.
+- [~] **On a computer or in a browser:** **I already have Erevos on my phone** skips the steps and opens **Linked devices**.
 
 The home screen is the list of your chats, the one that moved last at the top. Each shows the contact's picture,
 the last message with its marks, when it came, and how many of their messages you have not read. A clock beside it
@@ -4373,8 +4373,7 @@ The chats then come to the computer, and after them the messages chosen.
   that computer, move the groups back to the phone first. If it is lost, unlink it all the same: the groups
   then show as left on the phone. A computer whose Erevos is older cannot hold them.
 - **Hidden chats and second passwords** never go with the space's link: each links on its own, from inside it. For a
-  place of hidden chats: on the computer, open that place with its PIN, new and empty as a new PIN sets it, and give it
-  a server queue of its own under **For advanced users** there; then tap **Linked devices** under its list, and **Link to
+  place of hidden chats: on the computer, open that place with its PIN, new and empty as a new PIN sets it; it gets a server queue of its own by itself, on the same server as your chats; then tap **Linked devices** under its list, and **Link to
   my phone**. On the phone, open the same place with its PIN, tap **Linked devices** under its list, and scan the
   computer's code with the camera while the place stays open, or paste it there; then as above. A code shown in a place
   links only a place, and a space's only a space: read by the other, it just goes, and **Link to my phone** starts again on the computer. The
@@ -4429,7 +4428,7 @@ sealed the same way, in Safari's storage for the app.
    iOS 26, under **•••**), then **Add to Home Screen**, then open Erevos from the home screen. Needs iOS 17 or later.
 2. In Erevos, open **Settings** → **Privacy and security** → **This web app** and compare the release key's
    fingerprint with the one you were given with the address, character by character. If it differs, delete the app and
-   tell whoever gave you the address.
+   tell whoever gave you the address. {~**The Collection too** and **SMS too** choose whether those go to the computer as well.} Your PIN, fingerprint, the phone's permissions and LoRa stay on each device. While the messages come, the computer's **Linked devices** says **Bringing over your messages…** with how many came so far, and you can use it meanwhile; there **The same on both** says what goes both ways, and if the phone has not been heard from for 45 minutes, a card says what still works without it.
 3. Set a password lock (in Erevos, **Settings** → **Privacy and security** → **Lock and second password**). On the
    web it matters most: see below.
 4. Set the server and add contacts as on the phone, see [Chat through a server](#relay).

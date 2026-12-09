@@ -7616,7 +7616,10 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                           value={
                             (safety?.peer === selectedContact ? safety.verified : (e2e?.verifiedAt(selectedContact.slice(CONTACT_PREFIX.length)) ?? 0))
                               ? t('Verified')
-                              : t('Added · not verified yet')
+                              : e2e?.onLinkedDevice()
+                                ? // A check made on the phone is not told to its devices (FABLE! υ1): here, no word of it either way.
+                                  t('End-to-end encrypted')
+                                : t('Added · not verified yet')
                           }
                           open={safety?.peer === selectedContact}
                           onPress={() => void toggleSafety(selectedContact)}

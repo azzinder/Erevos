@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, Share, View } from 'react-native';
 
 import { QrCode } from '../components/QrCode';
@@ -13,6 +13,9 @@ import { Button, Card, Chip, Field, Input, Page, Row, SectionTitle, Text, TextBu
 import { ask } from '../lib/alert';
 import { GroupsHeldError, onLinked, placeLinks, spaceLinks, type AccountsHere, type AgainInfo, type AskedHere, type DeviceInfo, type HistoryChoice, type Links } from '../lib/devices';
 import { tap } from '../lib/haptics';
+import { useModules } from '../lib/modules';
+import { SmsLink } from '../lib/sms-link';
+import { smsDevicesChanged } from '../lib/sms-share';
 import { enterHiddenScreen, useOpenHiddenPlace } from '../lib/hidden-contacts';
 import { mark, t } from '../lib/i18n';
 import { checkLinkCode, linkCodeLink } from '../lib/link-code';
@@ -21,11 +24,14 @@ import { checkQuick, parseQuick, type QuickCode } from '../lib/link-quick';
 import { matrixWaiting } from '../lib/linked-accounts';
 import { placeChanged } from '../lib/receiver';
 import { createQueue, toHex } from '../lib/relay';
+import { relayFor } from '../lib/space-chats';
 import { ownToken } from '../lib/relay-signin';
 import { SHELL } from '../lib/shell';
 import { setSettingsShared, settingsShared } from '../lib/sync/settings';
 import { START_RELAY } from '../lib/welcome';
-import { loadCurrentSpaceData, loadHiddenData, updateCurrentSpaceData } from '../lock/space-data';
+import { loadCollection, setCollectionOption } from '../lock/collection-data';
+import { currentSpace } from '../lock/keys';
+import { loadCurrentSpaceData, loadHiddenData, updateCurrentSpaceData, updateHiddenData } from '../lock/space-data';
 import { space } from '../theme/colors';
 
 // Settings → Data and devices → Linked devices (lib/devices.ts, docs/linked-devices.md). On a computer or in a browser:
@@ -53,6 +59,10 @@ import { space } from '../theme/colors';
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
 const DAY = 24 * 3600 * 1000;
 type Period = 'all' | 'month' | 'week' | 'none';
+/** How long a phone may go unheard before a linked device says it seems to be off (#135): more than
+ *  the device's beat (lib/devices.ts BEAT_EVERY, 30 min), which the phone answers. */
+const PHONE_QUIET = 45 * 60_000;
+
 const PERIODS: { period: Period; label: string }[] = [
   { period: 'all', label: mark('All of it') },
   { period: 'month', label: mark('The last month') },
@@ -93,6 +103,8 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
   const place = hidden ? hiddenOpen : null;
   const [links, setLinks] = useState<Links | null>(null);
   const [devices, setDevices] = useState<DeviceInfo[]>([]);
+  // On a linked device: the messages brought over from the phone so far (#135).
+  const [coming, setComing] = useState<ReturnType<Links['coming']>>(null);
   const [role, setRole] = useState<ReturnType<Links['role']>>(null);
   const [answer, setAnswer] = useState<string | null>(null);
   const [note, setNote] = useState('');
@@ -112,6 +124,16 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
   const [another, setAnother] = useState(false);
   const [period, setPeriod] = useState<Period>('all');
   const [files, setFiles] = useState(true);
+  // On the phone, as a computer links (#135): the Collection and the SMS go to the linked devices
+  // too, chosen here, on unless the owner turns them off; the space's only, not a hidden place's.
+  const modules = useModules();
+  const [alsoCollection, setAlsoCollection] = useState(true);
+  const [alsoSms, setAlsoSms] = useState(true);
+  // Read when the link is said by the computer, after the codes matched, not as Link is tapped.
+  const also = useRef({ collection: true, sms: true });
+  also.current = { collection: alsoCollection, sms: alsoSms };
+  // When Link was tapped with the full code: set once the computer shows as linked since then.
+  const alsoWaits = useRef(0);
   const [again, setAgain] = useState<string | null>(null);
   // Whether this device has the same settings as the account's other devices (lib/sync/settings.ts).
   const [shared, setShared] = useState(settingsShared);
@@ -127,6 +149,13 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
 
   const refresh = (l: Links) => {
     setDevices(l.devices());
+    // The computer of the full code said the codes matched: what goes too is set now.
+    const waits = alsoWaits.current;
+    if (waits && l.role() === 'primary' && l.devices().some((d) => d.linked && d.since >= waits)) {
+      alsoWaits.current = 0;
+      void alsoOn();
+    }
+    setComing(l.coming());
     setRole(l.role());
     setAnswer(l.answerCode());
     setCopied(l.copied());
@@ -201,8 +230,24 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
     run(async () => {
       if (!links) return;
       const url = relayUrl.trim();
-      // Hidden chats keep their relay and queue themselves, which the phone answers on.
-      if (place && !hasQueue) throw new Error(t('These hidden chats have no server queue yet: in them, type the server address under For advanced users, then create their queue.'));
+      // Hidden chats keep their relay and queue themselves, which the phone answers on: with none
+      // yet, a queue of their own is made now (#135), on their server or else the space's, as a
+      // chat moved into them gets one (app/chat.tsx), with nothing to type under For advanced users.
+      if (place && !hasQueue) {
+        const data = await loadHiddenData(place.space, place.pocket, place.key);
+        const spaceData = data.url.trim() ? null : await loadCurrentSpaceData();
+        const settings = spaceData
+          ? { url: spaceData.url, token: spaceData.token, via: spaceData.via, viaToken: spaceData.viaToken }
+          : { url: data.url, token: data.token, via: data.via, viaToken: data.viaToken };
+        const target = relayFor(settings.url, settings.token, settings.via, settings.viaToken);
+        if (!target) throw new Error(t('Type the server address in Server first.'));
+        const ids = await createQueue(target);
+        await updateHiddenData(place.space, place.pocket, place.key, { ...settings, ownQueue: { recipientHex: toHex(ids.recipientId), senderHex: toHex(ids.senderId) } });
+        placeChanged();
+        setHasQueue(true);
+        setOffer(await links.makeOffer(name));
+        return;
+      }
       if (!/^wss?:\/\/[^\s/?#]+(\/[^\s]*)?$/i.test(url)) throw new Error(t('A server address starts with ws:// or wss://.'));
       // The phone answers on this space's queue, so there has to be one.
       if (!hasQueue) {
@@ -291,9 +336,49 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
     });
   }
 
+  // What was chosen to go too, set once linked: on or off, as the chips say. The setting is the
+  // space's, for all its devices, so with one linked already the chips start as it is (below).
+  // Not when a device is brought messages again, where the chips do not show.
+  async function alsoOn() {
+    if (place) return;
+    const chosen = also.current;
+    const { space: at, key } = currentSpace();
+    if (modules.has('collection')) {
+      const was = (await loadCollection({ holder: 'space', space: at, key }).catch(() => null))?.devices === true;
+      if (was !== chosen.collection) await setCollectionOption({ holder: 'space', space: at, key }, 'devices', chosen.collection).catch(() => undefined);
+    }
+    if (modules.has('sms')) {
+      const sms = await SmsLink.open(at, key).catch(() => null);
+      if (sms && sms.devices !== chosen.sms) {
+        await sms.setDevices(chosen.sms).catch(() => undefined);
+        smsDevicesChanged();
+      }
+    }
+  }
+
+  // With a device linked already, the chips start as the space has it now; else both on.
+  const anyLinked = devices.some((d) => d.linked);
+  useEffect(() => {
+    if (place || !anyLinked) return;
+    let active = true;
+    const { space: at, key } = currentSpace();
+    void Promise.all([
+      modules.has('collection') ? loadCollection({ holder: 'space', space: at, key }).then((c) => c.devices === true, () => true) : Promise.resolve(true),
+      modules.has('sms') ? SmsLink.open(at, key).then((sms) => sms.devices, () => true) : Promise.resolve(true),
+    ]).then(([collection, sms]) => {
+      if (!active) return;
+      setAlsoCollection(collection);
+      setAlsoSms(sms);
+    });
+    return () => {
+      active = false;
+    };
+  }, [place, anyLinked]);
+
   const link = () =>
     run(async () => {
       if (!links || !asked) return;
+      alsoWaits.current = Date.now();
       await links.link({ since: sinceOf(period), files }, t('Phone'));
       setAsked(null);
       setPasted('');
@@ -433,7 +518,14 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
       </Field>
       <Row wrap>
         <Chip label={t('Photos and files too')} selected={files} onPress={() => setFiles(!files)} />
+        {!place && !again && modules.has('collection') ? <Chip label={t('The Collection too')} selected={alsoCollection} onPress={() => setAlsoCollection(!alsoCollection)} /> : null}
+        {!place && !again && modules.has('sms') ? <Chip label={t('SMS too')} selected={alsoSms} onPress={() => setAlsoSms(!alsoSms)} /> : null}
       </Row>
+      {!place && !again ? (
+        <Text variant="caption" tone="muted">
+          {t('Your PIN, fingerprint, the phone’s permissions and LoRa stay on each device. Signal, Telegram, Messenger and Session keep their own rules.')}
+        </Text>
+      ) : null}
     </>
   );
 
@@ -493,7 +585,7 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
               : t('Use this when this device is the computer: its chats become those of the phone that holds the account.')}
           </Text>
           {copied ? <Text>{t('These chats came from a linked device’s backup: you can read them here, but not write in them. To write, link this device to the phone again, in Linked devices.')}</Text> : null}
-          {place && !hasQueue ? <Text>{t('These hidden chats have no server queue yet: in them, type the server address under For advanced users, then create their queue.')}</Text> : null}
+          {place && !hasQueue ? <Text variant="caption" tone="muted">{t('These hidden chats get a server queue of their own as you tap Link to my phone: nothing to set first.')}</Text> : null}
           {!hasQueue && !place ? (
             <>
               <Field label={t('Server address')}>
@@ -616,9 +708,35 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
         </Text>
       </Card>
     ) : null;
+    // Not heard from for a while: what still works here, and what waits for it (#135).
+    const quiet = !!phone && Date.now() - phone.heard > PHONE_QUIET;
     return (
       <Page>
         <Text variant="title">{t('Linked devices')}</Text>
+        {quiet && phone ? (
+          <Card>
+            <Text variant="heading">{t('{name} seems to be off', { name: phone.name || t('Phone') })}</Text>
+            <Text tone="muted">
+              {t('Last heard from {last}. Contacts on this version of Erevos still write to you here, and you to them. Contacts on older versions, public groups and linking a new device wait until it is on.', { last: whenText(phone.heard) })}
+            </Text>
+          </Card>
+        ) : null}
+        {coming ? (
+          <Card>
+            <Text variant="heading">{coming.done ? t('Your messages are here') : t('Bringing over your messages…')}</Text>
+            <Text tone="muted">
+              {coming.done
+                ? t('{n} messages came from the phone. From now on everything comes here as it does there.', { n: coming.n })
+                : t('{n} so far. You can use Erevos meanwhile: what is new comes at once, the older messages follow.', { n: coming.n })}
+            </Text>
+          </Card>
+        ) : null}
+        <Card>
+          <Text variant="heading">{t('The same on both')}</Text>
+          <Text tone="muted">
+            {t('Chats, contacts, groups, photos, files, read marks and what you delete. Each device keeps its own PIN, fingerprint, permissions, LoRa and the contacts you checked in person on it.')}
+          </Text>
+        </Card>
         <Card>
           <Text variant="heading">{t('Linked to {name}', { name: phone?.name || t('Phone') })}</Text>
           {phone ? <Text tone="muted">{t('Since {when}. Last heard from {last}.', { when: whenText(phone.since), last: whenText(phone.heard) })}</Text> : null}
@@ -686,6 +804,7 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
           code={quick}
           history={() => ({ since: sinceOf(period), files })}
           choosing={choosing}
+          linked={alsoOn}
           done={() => {
             setQuick(null);
             refresh(links);

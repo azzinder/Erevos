@@ -102,4 +102,6 @@ export const setupText: Record<string, string> = {
   'Another server · you set it once the setup is done': 'Otro servidor · lo configuras cuando termines',
   'Erevos closed before the password was kept: type it again.': 'Erevos se cerró antes de guardar la contraseña: escríbela de nuevo.',
   'To open it with your fingerprint or face too, turn that on here.': 'Para abrirlo también con tu huella o tu cara, actívalo aquí.',
+  "I already have {app} on my phone": "Ya tengo {app} en mi teléfono",
+  "Start from the beginning": "Empezar desde el principio",
 };

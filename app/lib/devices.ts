@@ -820,6 +820,13 @@ export class Links implements Link, TakenFiles {
   }
 
   /** On the primary its devices, linked or still being linked; on a linked device the phone. */
+  /** On a linked device (#135): the messages of the history brought in so far, and whether all are
+   *  here (the phone's last pack said and taken); null on the phone, or before any came. */
+  coming(): { n: number; done: boolean } | null {
+    if (!this.data.primary || !this.data.came) return null;
+    return { n: this.data.came.n, done: this.data.came.last && this.data.packs.length === 0 };
+  }
+
   devices(): DeviceInfo[] {
     const info = ({ id, name, since, heard, linked, history }: Peer): DeviceInfo => ({ id, name, since, heard, linked, history: history && { done: history.done } });
     return this.data.primary ? [info(this.data.primary)] : this.data.devices.map(info);
@@ -1223,6 +1230,8 @@ export class Links implements Link, TakenFiles {
         const now = this.data.devices.find((d) => d.id === peer.id);
         if (now && !now.beats) await this.keepPeer({ ...now, beats: true });
         if (now?.behind) this.act(() => this.flush());
+        // Answered, so the device knows this phone is on (#135: its screen says when it seems off).
+        this.act(() => this.say({ k: 'here' }, peer.id).then(() => undefined));
         break;
       }
       case 'can': {
@@ -1357,10 +1366,13 @@ export class Links implements Link, TakenFiles {
       case 'erased':
         this.act(() => this.missedFrom(said.e, said.a));
         break;
-      case 'history':
-        await this.save({ ...this.data, packs: [...this.data.packs, said.offer] });
+      case 'history': {
+        // A pack after the last one starts the count anew: the phone brings some again.
+        const came = this.data.came && !this.data.came.last ? this.data.came : { n: 0, last: false };
+        await this.save({ ...this.data, packs: [...this.data.packs, said.offer], came: { ...came, last: said.last } });
         this.act(() => this.takePacks());
         break;
+      }
       case 'call':
         this.endElsewhere(said.id, said.done === 'declined');
         break;
@@ -1453,6 +1465,10 @@ export class Links implements Link, TakenFiles {
           if (primary.relink) await this.save({ ...this.data, primary: await this.seal(primary, { k: 'relink', key: primary.relink }) });
           else await this.giveRelink();
         }
+        break;
+      case 'here':
+        // The phone answering a beat, or its place changed: its screen shows it heard now (#135).
+        this.announce();
         break;
       case 'bye':
         this.chunksGone(primary.id);
@@ -2275,7 +2291,7 @@ export class Links implements Link, TakenFiles {
       const { e2e } = this.chats;
       const synced = this.copied() ? Object.fromEntries(e2e.contacts().map((c) => [c.identity, syncedOf(e2e.record(c.identity)!)])) : {};
       const primary = await this.seal({ ...answer.peer, since: Date.now() }, { k: 'ready', name: this.data.offer?.name ?? '' });
-      await this.save({ ...withoutSiblings(this.data), primary, account: answer.account, offer: null, answer: null, synced, packs: [], copySaid: false, removed: undefined, erased: undefined });
+      await this.save({ ...withoutSiblings(this.data), primary, account: answer.account, offer: null, answer: null, synced, packs: [], copySaid: false, removed: undefined, erased: undefined, came: undefined });
     }).then(async () => {
       this.announce();
       // Its own endpoint, a new one, said after the codes matched: a phone from before leaves it alone.
@@ -2507,7 +2523,7 @@ export class Links implements Link, TakenFiles {
     const { e2e } = this.chats;
     const brought = await this.run(async () => {
       const was = this.data.brought;
-      await this.save({ ...withoutAsking(withoutSiblings(this.data)), primary: null, account: '', link: '', synced: {}, packs: [], offer: null, answer: null, members: {}, removed: undefined, erased: undefined, given: undefined, brought: undefined, holds: undefined, handing: undefined, tookHold: undefined, asksSeen: undefined });
+      await this.save({ ...withoutAsking(withoutSiblings(this.data)), primary: null, account: '', link: '', synced: {}, packs: [], offer: null, answer: null, members: {}, removed: undefined, erased: undefined, given: undefined, brought: undefined, came: undefined, holds: undefined, handing: undefined, tookHold: undefined, asksSeen: undefined });
       return was;
     });
     // The accounts brought from the phone go with the chats.
@@ -5029,7 +5045,8 @@ export class Links implements Link, TakenFiles {
       } catch (error) {
         if (!(error instanceof FileGoneError)) throw error;
       }
-      await this.putIn(entries);
+      const took = await this.putIn(entries);
+      if (took > 0) await this.run(async () => this.save({ ...this.data, came: { n: (this.data.came?.n ?? 0) + took, last: this.data.came?.last ?? false } }));
       if (groupEntries.length > 0) await this.mirrorFrom({ list: [], gone: [], entries: groupEntries }, true);
       await this.run(async () => {
         await this.save({ ...this.data, packs: this.data.packs.filter((p) => p !== offer && p.ids !== offer.ids) });
@@ -5037,7 +5054,8 @@ export class Links implements Link, TakenFiles {
     }
   }
 
-  private async putIn(entries: PackEntry[]): Promise<void> {
+  /** Puts the messages of a pack in the history; how many were new here. */
+  private async putIn(entries: PackEntry[]): Promise<number> {
     const { e2e, history } = this.chats;
     const known = new Set(e2e.contacts().map((c) => peerOf(c.identity)));
     const have = new Set(history.messages().map((m) => `${m.peer}|${m.tag}`));
@@ -5058,9 +5076,10 @@ export class Links implements Link, TakenFiles {
       } else if (e.file) added.push({ ...message, file: offerRef(e.file) });
       else if (e.text) added.push(message);
     }
-    if (added.length === 0) return;
+    if (added.length === 0) return 0;
     await history.putIn(added);
     this.announce();
+    return added.length;
   }
 }
 

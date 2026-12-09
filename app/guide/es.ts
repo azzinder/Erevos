@@ -129,7 +129,7 @@ muestra cuando terminan los pasos.
   te ve?**, que la copia también trae: los permisos, luego la huella y adónde van las copias automáticas, que se quedan
   con cada teléfono; un bloqueo con contraseña que trajo la copia aparece como activado. **Aún no tengo copia** dice
   cómo hacer una, y **Empezar sin copia** empieza como alguien nuevo.
-- [~] **En un ordenador o en un navegador:** **Vincular a mi teléfono** se salta los pasos y abre **Dispositivos
+- [~] **En un ordenador o en un navegador:** **Ya tengo Erevos en mi teléfono** se salta los pasos y abre **Dispositivos
   vinculados**.
 
 La pantalla de inicio es la lista de tus chats, con el que se movió por última vez arriba. Cada uno muestra la imagen del
@@ -4743,7 +4743,7 @@ Los chats llegan entonces al ordenador, y tras ellos los mensajes elegidos.
   grupos aparecen entonces como abandonados en el teléfono. Un ordenador con un Erevos más antiguo no puede guardarlos.
 - **Los chats ocultos y las segundas contraseñas** nunca van con el vínculo del espacio: cada uno se vincula por su
   cuenta, desde dentro. Para un lugar de chats ocultos: en el ordenador, abre ese lugar con su PIN, nuevo y vacío como
-  lo deja un PIN nuevo, y dale una cola propia en el servidor en **Para usuarios avanzados** allí; luego toca
+  lo deja un PIN nuevo; recibe por sí solo una cola propia en el servidor, en el mismo servidor que tus chats; luego toca
   **Dispositivos vinculados** bajo su lista, y **Vincular a mi teléfono**. En el teléfono, abre el mismo lugar con su
   PIN, toca **Dispositivos vinculados** bajo su lista y escanea el código del ordenador con la cámara mientras el lugar
   sigue abierto, o pégalo allí; luego como arriba. Un código mostrado en un lugar solo vincula un lugar, y el de un
@@ -4804,7 +4804,7 @@ contactos, mensajes y ajustes sellados de la misma manera, en el almacenamiento 
    pantalla de inicio. Necesita iOS 17 o posterior.
 2. En Erevos, abre **Ajustes** → **Privacidad y seguridad** → **Esta app web** y compara la huella de la clave de
    versión con la que te dieron con la dirección, carácter a carácter. Si es distinta, elimina la app y avisa a quien
-   te dio la dirección.
+   te dio la dirección. {~**La Colección también** y **Los SMS también** eligen si esos van también al ordenador.} Tu PIN, la huella, los permisos del teléfono y LoRa se quedan en cada dispositivo por separado. Mientras llegan los mensajes, **Dispositivos vinculados** en el ordenador dice **Trayendo tus mensajes…** con cuántos llegaron hasta ahora, y puedes usarlo mientras tanto; allí **Igual en los dos** dice qué va en ambos sentidos, y si no se sabe nada del teléfono durante 45 minutos, una tarjeta dice qué sigue funcionando sin él.
 3. Pon un bloqueo con contraseña (en Erevos, **Ajustes** → **Privacidad y seguridad** → **Bloqueo y segunda
    contraseña**). En la web es lo más importante: ver más abajo.
 4. Configura el servidor y añade contactos como en el teléfono, ver [Chatear a través de un servidor](#relay).

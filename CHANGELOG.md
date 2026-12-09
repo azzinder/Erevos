@@ -33,6 +33,17 @@ and 0.1.15 never came out.
   was taken only by the phone's camera. Pasted in Linked devices, the phone said it was not a code from Linked devices;
   now it links the same way as when the camera reads it.
 
+- **The phone and the computer as one Erevos** (#135):
+  - A computer starts at **I already have Erevos on my phone**, which opens Linked devices; **Start from the
+    beginning** is beside it.
+  - As a computer links, the phone asks **The Collection too** and **SMS too**, both on, and says what stays on each
+    device: the PIN, fingerprint, the phone's permissions and LoRa.
+  - Hidden chats on the computer get a server queue of their own as you tap **Link to my phone**, on the same server as
+    your chats: nothing to set under For advanced users first.
+  - The computer's Linked devices shows **Bringing over your messages…** with how many came so far, then **Your
+    messages are here**; **The same on both** says what goes both ways; and when the phone has not been heard from for
+    45 minutes (the phone now answers the computer's beat, every 30 minutes while it is open), a card says what still works without it and what waits for it.
+
 ### Under the hood
 
 - Near me's pairing has one more frame, `name`: once the two phones have agreed on a key, each tells the other the
@@ -44,6 +55,15 @@ and 0.1.15 never came out.
 - A contact kept from now on carries `toCheck` until its key is checked or the question is put off (`E2E.asksCheck`,
   `putOffCheck`, lock/e2e-data.ts): only this phone knows it, a message request is not asked about, and nothing of it
   is said to the other side.
+- On a linked device, whose phone does not tell it which contacts were checked in person, a chat's details say
+  **End-to-end encrypted** under Safety number, not **Added · not verified yet**, and the chat asks nothing.
+- A linked device counts the messages of the history it takes in (`DevicesData.came`, `Links.coming`), anew after a
+  pack that follows the last; forgotten when it links or is unlinked.
+- A hidden place linking from the computer with no queue makes one, on its own server or else the space's, as a chat
+  moved into hidden chats does (app/devices.tsx `showCode`).
+- The Collection and SMS chosen as a computer links are set once it is linked (with the full code, once the computer
+  said the codes matched), on or off as chosen; with a device linked already the choice starts as the space has it,
+  and bringing messages again changes neither.
 
 ## 3.2.0-rc.12 (2026-12-08)
 

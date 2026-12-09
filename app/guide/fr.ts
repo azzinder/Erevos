@@ -133,7 +133,7 @@ tapes à nouveau. Ouvert avec une invitation, Erevos la montre une fois les éta
   vont les sauvegardes automatiques, qui restent propres à chaque téléphone ; un verrouillage par mot de passe
   qu’apportait la sauvegarde apparaît comme activé. **Je n’ai pas encore de sauvegarde** dit comment en faire une, et
   **Commencer sans sauvegarde** commence comme quelqu’un de nouveau.
-- [~] **Sur un ordinateur ou dans un navigateur :** **Associer à mon téléphone** saute les étapes et ouvre **Appareils
+- [~] **Sur un ordinateur ou dans un navigateur :** **J’ai déjà Erevos sur mon téléphone** saute les étapes et ouvre **Appareils
   associés**.
 
 L’écran d’accueil est la liste de tes discussions, celle qui a bougé en dernier en haut. Chacune montre l’image du
@@ -4999,8 +4999,7 @@ Les discussions arrivent alors sur l’ordinateur, et après elles les messages 
   groupes apparaissent alors comme quittés sur le téléphone. Un ordinateur avec un Erevos plus ancien ne peut pas les garder.
 - **Les discussions masquées et les seconds mots de passe** ne partent jamais avec l’association de l’espace : chacun
   s’associe à part, depuis l’intérieur. Pour un emplacement de discussions masquées : sur l’ordinateur, ouvre cet
-  emplacement avec son PIN, neuf et vide comme le laisse un nouveau PIN, et donne-lui sa propre file d’attente sur le
-  serveur sous **Pour les utilisateurs avancés** ; puis appuie sur **Appareils associés** sous sa liste, et sur
+  emplacement avec son PIN, neuf et vide comme le laisse un nouveau PIN ; il reçoit tout seul sa propre file d’attente sur le serveur, sur le même serveur que tes discussions ; puis appuie sur **Appareils associés** sous sa liste, et sur
   **Associer à mon téléphone**. Sur le téléphone, ouvre le même emplacement avec son PIN, appuie sur **Appareils
   associés** sous sa liste, et scanne le code de l’ordinateur avec l’appareil photo tant que l’emplacement reste ouvert,
   ou colle-le là ; puis comme plus haut. Un code affiché dans un emplacement n’associe qu’un emplacement, et celui d’un
@@ -5065,7 +5064,7 @@ contacts, ses messages et ses réglages scellés de la même façon, dans le sto
    d’accueil. Il faut iOS 17 ou plus récent.
 2. Dans Erevos, ouvre **Réglages** → **Confidentialité et sécurité** → **Cette app web** et compare l’empreinte de la
    clé de publication avec celle qu’on t’a donnée avec l’adresse, caractère par caractère. Si elle diffère, supprime
-   l’app et préviens celui qui t’a donné l’adresse.
+   l’app et préviens celui qui t’a donné l’adresse. {~**La Collection aussi** et **Les SMS aussi** choisissent s’ils vont aussi sur l’ordinateur.} Ton code PIN, l’empreinte, les autorisations du téléphone et LoRa restent propres à chaque appareil. Pendant que les messages arrivent, **Appareils associés** sur l’ordinateur dit **Récupération de tes messages…** avec le nombre arrivé jusqu’ici, et tu peux l’utiliser en attendant ; là, **Pareil sur les deux** dit ce qui va dans les deux sens, et si le téléphone n’a pas donné signe de vie depuis 45 minutes, une carte dit ce qui marche encore sans lui.
 3. Configure un verrou par mot de passe (dans Erevos, **Réglages** → **Confidentialité et sécurité** → **Verrou et
    second mot de passe**). Sur le web, c’est ce qui compte le plus : voir plus bas.
 4. Configure le serveur et ajoute des contacts comme sur le téléphone, voir [Discuter par un serveur](#relay).

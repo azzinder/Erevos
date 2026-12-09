@@ -116,8 +116,6 @@ export const devices: Record<string, string> = {
     'Koristite ovo kad je ovaj uređaj računar: njegovi razgovori postaju razgovori telefona na kojem je račun.',
   'Use this when this device is the computer: these hidden chats become those of the same hidden chats on the phone that holds the account.':
     'Koristite ovo kad je ovaj uređaj računar: ovi skriveni razgovori postaju isti skriveni razgovori telefona na kojem je račun.',
-  'These hidden chats have no server queue yet: in them, type the server address under For advanced users, then create their queue.':
-    'Ovi skriveni razgovori još nemaju red na serveru: u njima upišite adresu servera pod „Za napredne korisnike“, a zatim napravite njihov red.',
   'The phone answers on a queue of this device on a server: the one the phone uses, or any other. If the server asks for a token, sign in when it offers that, or type one.':
     'Telefon odgovara na redu ovog uređaja na serveru: onom koji telefon koristi ili bilo kojem drugom. Ako server traži token, prijavite se kad to ponudi ili upišite jedan.',
   'Name of this device': 'Naziv ovog uređaja',
@@ -244,4 +242,16 @@ export const devices: Record<string, string> = {
     '{name} traži od ovog uređaja ponovno povezivanje, jer je tamo vraćena rezervna kopija telefona. Ako ste to vi uradili, dodirnite „Ponovo poveži“ u „Povezani uređaji“.',
   'The phone this backup was made on had linked devices. In Linked devices, ask those that are yours to link again: each keeps its chats.':
     'Telefon na kojem je napravljena ova rezervna kopija imao je povezane uređaje. U „Povezani uređaji“ zatražite ponovno povezivanje od onih koji su vaši: svaki zadržava svoje razgovore.',
+  "The Collection too": "I Kolekcija",
+  "SMS too": "I SMS",
+  "Your PIN, fingerprint, the phone’s permissions and LoRa stay on each device. Signal, Telegram, Messenger and Session keep their own rules.": "Tvoj PIN, otisak prsta, dozvole telefona i LoRa ostaju na svakom uređaju posebno. Signal, Telegram, Messenger i Session zadržavaju svoja pravila.",
+  "{name} seems to be off": "{name} izgleda isključen",
+  "Last heard from {last}. Contacts on this version of Erevos still write to you here, and you to them. Contacts on older versions, public groups and linking a new device wait until it is on.": "Posljednji put {last}. Kontakti s ovom verzijom Erevosa ti i dalje pišu ovdje, i ti njima. Kontakti sa starijim verzijama, javne grupe i povezivanje novog uređaja čekaju da se uključi.",
+  "Your messages are here": "Tvoje poruke su ovdje",
+  "Bringing over your messages…": "Donosim tvoje poruke…",
+  "{n} messages came from the phone. From now on everything comes here as it does there.": "Stiglo je {n} poruka s telefona. Od sada sve stiže ovdje kao i tamo.",
+  "{n} so far. You can use Erevos meanwhile: what is new comes at once, the older messages follow.": "{n} do sada. U međuvremenu možeš koristiti Erevos: novo stiže odmah, starije poruke slijede.",
+  "The same on both": "Isto na oba",
+  "Chats, contacts, groups, photos, files, read marks and what you delete. Each device keeps its own PIN, fingerprint, permissions, LoRa and the contacts you checked in person on it.": "Razgovori, kontakti, grupe, fotografije, fajlovi, oznake pročitanog i ono što obrišeš. Svaki uređaj čuva svoj PIN, otisak prsta, dozvole, LoRa i kontakte koje si na njemu provjerio uživo.",
+  "These hidden chats get a server queue of their own as you tap Link to my phone: nothing to set first.": "Ovi skriveni razgovori dobijaju svoj red na serveru kad dodirneš Poveži s mojim telefonom: ništa ne treba podešavati prije.",
 };

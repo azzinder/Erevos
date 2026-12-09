@@ -124,7 +124,7 @@ koja se nikad ne čuva: upišete je ponovo. Otvoren s pozivnicom, Erevos je prik
   također donosi: dozvole, zatim otisak prsta i kamo idu automatske rezervne kopije, koji ostaju uz svaki telefon;
   zaključavanje lozinkom koje je donijela rezervna kopija prikazuje se kao uključeno. **Još nemam rezervnu kopiju** kaže
   kako je napraviti, a **Počni bez rezervne kopije** počinje kao neko nov.
-- [~] **Na računaru ili u pregledniku:** **Poveži s mojim telefonom** preskače korake i otvara **Povezani uređaji**.
+- [~] **Na računaru ili u pregledniku:** **Već imam Erevos na telefonu** preskače korake i otvara **Povezani uređaji**.
 
 Početni ekran je popis vaših razgovora, s onim u kojem se posljednje nešto desilo na vrhu. Svaki prikazuje sliku
 kontakta, posljednju poruku s njenim oznakama, kada je stigla i koliko poruka te osobe niste pročitali. Sat pored njega
@@ -4527,8 +4527,7 @@ Razgovori tada stižu na računar, a nakon njih i izabrane poruke.
   (prvo izađi iz njih). Da bi odvojio taj računar, prvo vrati grupe na telefon. Ako je izgubljen, ipak ga odvoji: grupe se tada na
   telefonu prikazuju kao napuštene. Računar sa starijim Erevosom ne može ih držati.
 - **Skriveni razgovori i druge lozinke** nikad ne idu s vezom prostora: svaki se povezuje zasebno, iznutra. Za mjesto
-  skrivenih razgovora: na računaru otvorite to mjesto njegovim PIN-om, novo i prazno kakvim ga ostavlja novi PIN, i
-  dajte mu vlastiti red na serveru pod **Za napredne korisnike** tamo; zatim dodirnite **Povezani uređaji** ispod
+  skrivenih razgovora: na računaru otvorite to mjesto njegovim PIN-om, novo i prazno kakvim ga ostavlja novi PIN; ono samo dobija vlastiti red na serveru, na istom serveru kao vaši razgovori; zatim dodirnite **Povezani uređaji** ispod
   njegovog popisa, i **Poveži s mojim telefonom**. Na telefonu otvorite isto mjesto njegovim PIN-om, dodirnite
   **Povezani uređaji** ispod njegovog popisa i skenirajte kod računara kamerom dok mjesto ostaje otvoreno, ili ga tamo
   zalijepite; zatim kao gore. Kod prikazan na mjestu povezuje samo mjesto, a kod prostora samo prostor: ako ga pročita
@@ -4585,7 +4584,7 @@ postavke zapečaćene na isti način, u Safarijevoj pohrani za aplikaciju.
    ekrana. Potreban je iOS 17 ili noviji.
 2. U Erevosu otvorite **Postavke** → **Privatnost i sigurnost** → **Ova web-aplikacija** i uporedite otisak ključa
    izdanja s onim koji ste dobili uz adresu, znak po znak. Ako se razlikuje, obrišite aplikaciju i javite to onome ko
-   vam je dao adresu.
+   vam je dao adresu. {~**I Kolekcija** i **I SMS** biraju da li i oni idu na računar.} Vaš PIN, otisak prsta, dozvole telefona i LoRa ostaju na svakom uređaju posebno. Dok poruke stižu, **Povezani uređaji** na računaru kažu **Donosim tvoje poruke…** s brojem pristiglih do sada, i možete ga koristiti u međuvremenu; tamo **Isto na oba** kaže šta ide u oba smjera, a ako se telefon ne javi 45 minuta, kartica kaže šta i dalje radi bez njega.
 3. Postavite zaključavanje lozinkom (u Erevosu, **Postavke** → **Privatnost i sigurnost** → **Zaključavanje i druga
    lozinka**). Na webu je to najvažnije: pogledajte ispod.
 4. Postavite server i dodajte kontakte kao na telefonu, pogledajte [Razgovor preko servera](#relay).

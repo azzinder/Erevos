@@ -111,8 +111,6 @@ export const devices: Record<string, string> = {
     'Usalo quando questo dispositivo è il computer: le sue chat diventano quelle del telefono che ha l’account.',
   'Use this when this device is the computer: these hidden chats become those of the same hidden chats on the phone that holds the account.':
     'Usalo quando questo dispositivo è il computer: queste chat nascoste diventano le stesse chat nascoste del telefono che ha l’account.',
-  'These hidden chats have no server queue yet: in them, type the server address under For advanced users, then create their queue.':
-    'Queste chat nascoste non hanno ancora una coda sul server: al loro interno, scrivi l’indirizzo del server in «Per utenti esperti», poi crea la loro coda.',
   'The phone answers on a queue of this device on a server: the one the phone uses, or any other. If the server asks for a token, sign in when it offers that, or type one.':
     'Il telefono risponde su una coda di questo dispositivo su un server: quello che usa il telefono, o un altro qualsiasi. Se il server chiede un token, accedi quando lo offre, oppure scrivine uno.',
   'Name of this device': 'Nome di questo dispositivo',
@@ -239,4 +237,16 @@ export const devices: Record<string, string> = {
     '{name} chiede a questo dispositivo di collegarsi di nuovo, perché lì è stato ripristinato un backup del telefono. Se sei stato tu, tocca «Collega di nuovo» in Dispositivi collegati.',
   'The phone this backup was made on had linked devices. In Linked devices, ask those that are yours to link again: each keeps its chats.':
     'Il telefono su cui è stato fatto questo backup aveva dispositivi collegati. In Dispositivi collegati, chiedi a quelli tuoi di collegarsi di nuovo: ognuno tiene le sue chat.',
+  "The Collection too": "Anche la Raccolta",
+  "SMS too": "Anche gli SMS",
+  "Your PIN, fingerprint, the phone’s permissions and LoRa stay on each device. Signal, Telegram, Messenger and Session keep their own rules.": "Il tuo PIN, l’impronta, i permessi del telefono e LoRa restano su ogni dispositivo per conto suo. Signal, Telegram, Messenger e Session mantengono le loro regole.",
+  "{name} seems to be off": "{name} sembra spento",
+  "Last heard from {last}. Contacts on this version of Erevos still write to you here, and you to them. Contacts on older versions, public groups and linking a new device wait until it is on.": "Ultimo segnale {last}. I contatti con questa versione di Erevos ti scrivono ancora qui, e tu a loro. I contatti con versioni precedenti, i gruppi pubblici e il collegamento di un nuovo dispositivo aspettano che sia acceso.",
+  "Your messages are here": "I tuoi messaggi sono qui",
+  "Bringing over your messages…": "Sto portando i tuoi messaggi…",
+  "{n} messages came from the phone. From now on everything comes here as it does there.": "Sono arrivati {n} messaggi dal telefono. D’ora in poi tutto arriva qui come lì.",
+  "{n} so far. You can use Erevos meanwhile: what is new comes at once, the older messages follow.": "{n} finora. Puoi usare Erevos nel frattempo: il nuovo arriva subito, i messaggi più vecchi seguono.",
+  "The same on both": "Uguale su entrambi",
+  "Chats, contacts, groups, photos, files, read marks and what you delete. Each device keeps its own PIN, fingerprint, permissions, LoRa and the contacts you checked in person on it.": "Chat, contatti, gruppi, foto, file, segni di lettura e ciò che elimini. Ogni dispositivo tiene il proprio PIN, l’impronta, i permessi, LoRa e i contatti che vi hai verificato di persona.",
+  "These hidden chats get a server queue of their own as you tap Link to my phone: nothing to set first.": "Queste chat nascoste ricevono una coda propria sul server quando tocchi Collega al mio telefono: niente da impostare prima.",
 };
