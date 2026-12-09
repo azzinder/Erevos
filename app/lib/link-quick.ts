@@ -19,7 +19,11 @@ import { cleanDeviceName } from './link-code';
 //                      in it (`tk`, never a token of the phone's own), and the key the phone reads its answer on (`to`, made for this link alone);
 //   computer → phone  {v:1, t:'offer', s, link}: the computer's full code, as Link to my phone shows it;
 //   phone → computer  {v:1, t:'linked', s, code}: the code to compare, which the computer compares by
-//                      itself and takes, so nothing has to be compared by eye.
+//                      itself and takes, so nothing has to be compared by eye;
+//   or, with Check with a safety code on the phone (#140), {v:1, t:'check', s} in its place: no code
+//                      comes through Nostr, and the computer shows the code its own way brought
+//                      (lib/devices.ts answerCode) with They match and They differ, as the full code
+//                      does. A computer from before waits on, so that one is linked the full way.
 // Self-contained on purpose, so it can run under plain Node for checks.
 
 export type QuickCode = { nostr: string; secret: string; name: string };
@@ -27,7 +31,8 @@ export type QuickCode = { nostr: string; secret: string; name: string };
 export type QuickGrant = { t: 'grant'; s: string; relay: string; rk?: string; code?: string; tk?: string; to: string };
 export type QuickOffer = { t: 'offer'; s: string; link: string };
 export type QuickLinked = { t: 'linked'; s: string; code: string };
-export type QuickMessage = QuickGrant | QuickOffer | QuickLinked;
+export type QuickCheck = { t: 'check'; s: string };
+export type QuickMessage = QuickGrant | QuickOffer | QuickLinked | QuickCheck;
 
 /** The Nostr relays both read and write on for a link: the ones Erevos's Nostr chats start with. */
 export const QUICK_RELAYS = ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net'];
@@ -111,5 +116,6 @@ export function readQuick(text: string, secret: string): QuickMessage | null {
     const code = str(said.code) ?? '';
     return /^[0-9 ]{1,40}$/.test(code) ? { t: 'linked', s: secret, code } : null;
   }
+  if (said.t === 'check') return { t: 'check', s: secret };
   return null;
 }

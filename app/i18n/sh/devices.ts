@@ -288,4 +288,8 @@ export const devices: Record<string, string> = {
   "Tap the Collection or SMS to send it to them too, or to stop.": "Dodirnite Zbirku ili SMS da i oni idu tamo, ili da prestanu.",
   "Hidden chats link on their own, from inside them, with their own PIN: they do not show here. The PIN, fingerprint, permissions and LoRa stay on each device.": "Skriveni razgovori se povezuju zasebno, iznutra, svojim PIN-om: ovdje se ne prikazuju. PIN, otisak prsta, dozvole i LoRa ostaju na svakom uređaju.",
   "Always: chats, groups, contacts, files and read marks.": "Uvijek: razgovori, grupe, kontakti, datoteke i oznake čitanja.",
+  // Quick link checked by eye (#140, components/quick-link.tsx).
+  "Check with a safety code": "Provjeri sigurnosnim kodom",
+  "Both screens show a code, and the computer is linked only once you tap They match on it. It makes sure this is your own computer, not another that photographed its code.": "Oba ekrana pokazuju kod, a računar se povezuje tek kad na njemu dodirnete „Podudaraju se“. Tako ste sigurni da je to vaš računar, a ne neki drugi koji je fotografisao njegov kod.",
+  "Keep both open for a moment: a code to compare comes on both screens.": "Držite oba otvorena trenutak: na oba ekrana stiže kod za poređenje.",
 };

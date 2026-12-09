@@ -4756,6 +4756,10 @@ Per collegare un computer:
    file**, poi tocca **Collega**. Tutto qui: il telefono dà al computer ciò che gli serve tramite Nostr, cifrato
    end-to-end, il computer mostra al telefono il suo codice e i codici di sicurezza si confrontano da soli, quindi non
    scrivi né confronti nulla.
+   Per più sicurezza, attiva **Verifica con un codice di sicurezza** prima di **Collega**: entrambi gli schermi mostrano
+   allora un codice di quattro gruppi di cinque cifre, e il computer viene collegato solo quando tocchi **Coincidono** su
+   di esso; **Sono diversi** crea un nuovo codice. Un computer con un Erevos precedente resta in attesa: collegalo
+   nell’altro modo, sotto.
 3. Se Nostr non è raggiungibile, o il computer non può usare il server, lo dice. Lì tocca **Collega in un altro modo**:
    se chiede un server, quello di LPHL è già inserito, quindi tocca **Accedi con LPHL** per un token tutto del computer,
    o scrivi un altro server e il suo token. Dai un nome al dispositivo e tocca **Collega al mio telefono**: mostra allora

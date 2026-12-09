@@ -5,7 +5,9 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { QrCode } from './QrCode';
-import { Button, Card, Text, TextButton } from './ui';
+import { Pressable, View } from 'react-native';
+
+import { Button, Card, Text, TextButton, Toggle } from './ui';
 import type { HistoryChoice, Links } from '../lib/devices';
 import { t } from '../lib/i18n';
 import { cleanDeviceName } from '../lib/link-code';
@@ -15,6 +17,7 @@ import { placeChanged } from '../lib/receiver';
 import { createQueue, makeInvite, redeemInvite, toHex } from '../lib/relay';
 import { oldToken, ownToken } from '../lib/relay-signin';
 import { loadCurrentSpaceData, updateCurrentSpaceData } from '../lock/space-data';
+import { space } from '../theme/colors';
 
 // Linking a computer with the short code (lib/link-quick.ts, lib/link-nostr.ts), the space's only,
 // never hidden chats'. On the computer (QuickToPhone): the code at once, nothing typed; the phone
@@ -22,6 +25,9 @@ import { loadCurrentSpaceData, updateCurrentSpaceData } from '../lock/space-data
 // and takes the code to compare from it, so they match by themselves. On the phone
 // (QuickFromComputer): Link, once. Should Nostr not be reached, or the phone not let the computer
 // in to its relay, the computer goes back to the way before: the relay, with LPHL's sign-in.
+// With Check with a safety code (#140, off unless chosen on the phone), the code is compared by eye
+// on both screens, as with the full code: the computer is linked only once They match is tapped on
+// it, so a computer that photographed another's code is not linked unseen.
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
 
@@ -38,6 +44,7 @@ export function QuickToPhone({
   name,
   answer,
   confirm,
+  differ,
   fallback,
   onNote,
 }: {
@@ -45,6 +52,8 @@ export function QuickToPhone({
   name: string;
   answer: string | null;
   confirm: (code: string) => Promise<void>;
+  /** The codes differ, with Check with a safety code: the code goes, and a new one is made. */
+  differ: () => Promise<void>;
   fallback: (why: string, relay?: string) => void;
   onNote: (note: string) => void;
 }) {
@@ -52,6 +61,9 @@ export function QuickToPhone({
   const [made, setMade] = useState(0);
   const [stage, setStage] = useState<'waiting' | 'access' | 'linking'>('waiting');
   const [compare, setCompare] = useState<string | null>(null);
+  // The phone asked for the code to be compared by eye (#140).
+  const [checking, setChecking] = useState(false);
+  const [busy, setBusy] = useState(false);
   const channel = useRef<QuickChannel | null>(null);
   const taken = useRef(false);
   const confirming = useRef(false);
@@ -66,6 +78,7 @@ export function QuickToPhone({
     taken.current = false;
     setStage('waiting');
     setCompare(null);
+    setChecking(false);
     QuickChannel.open(secret, (message) => void take(message))
       .then((opened) => {
         if (!active) return opened.close();
@@ -105,6 +118,10 @@ export function QuickToPhone({
       setCompare(message.code);
       return;
     }
+    if (message.t === 'check') {
+      setChecking(true);
+      return;
+    }
     if (message.t !== 'grant' || taken.current) return;
     taken.current = true;
     setStage('access');
@@ -120,12 +137,33 @@ export function QuickToPhone({
     }
   }
 
+  if (checking && answer) {
+    const decide = (match: boolean) => {
+      setBusy(true);
+      void (match ? confirm(answer) : differ().then(() => setMade((n) => n + 1)))
+        .catch((error) => onNote(errorText(error)))
+        .finally(() => {
+          setBusy(false);
+          if (match) channel.current?.close();
+        });
+    };
+    return (
+      <>
+        <Text tone="muted">{t('The phone read the code. Does it show this one too?')}</Text>
+        <Text variant="mono" selectable style={{ fontSize: 20 }}>
+          {answer}
+        </Text>
+        <Button title={t('They match')} disabled={busy} onPress={() => decide(true)} />
+        <Button title={t('They differ')} kind="secondary" disabled={busy} onPress={() => decide(false)} />
+      </>
+    );
+  }
   if (stage !== 'waiting') {
     return (
       <>
         <Text>{stage === 'access' ? t('The phone answered. Setting up this computer…') : t('Linking with the phone…')}</Text>
         <Text variant="caption" tone="faint">
-          {t('Keep both open for a moment. Nothing has to be typed or compared.')}
+          {checking ? t('Keep both open for a moment: a code to compare comes on both screens.') : t('Keep both open for a moment. Nothing has to be typed or compared.')}
         </Text>
       </>
     );
@@ -181,6 +219,8 @@ export function QuickFromComputer({
 }) {
   const [busy, setBusy] = useState(false);
   const [waiting, setWaiting] = useState(false);
+  // Check with a safety code (#140): off, the quick way; on, compared by eye on both screens.
+  const [strict, setStrict] = useState(false);
   const channel = useRef<QuickChannel | null>(null);
   const name = code.name || t('Computer');
 
@@ -202,13 +242,16 @@ export function QuickFromComputer({
       const finished = new Promise<void>((resolve, reject) => {
         finish = (error) => (error ? reject(error) : resolve());
       });
+      let compareBy = '';
       const opened = await QuickChannel.open(code.secret, (message) => {
         if (message.t !== 'offer') return;
         void (async () => {
           try {
             const asked = await links.prepare(message.link);
             await links.link(history(), t('Phone'));
-            await opened.send(code.nostr, { t: 'linked', code: asked.code });
+            // Checked by eye: no code through Nostr, the computer shows its own to compare.
+            if (strict) compareBy = asked.code;
+            await opened.send(code.nostr, strict ? { t: 'check' } : { t: 'linked', code: asked.code });
             finish();
           } catch (error) {
             finish(error instanceof Error ? error : new Error(String(error)));
@@ -225,7 +268,7 @@ export function QuickFromComputer({
         clearTimeout(timer);
       }
       await linked?.();
-      onNote(t('Linked to {name}. The chats go to it now.', { name }));
+      onNote(compareBy ? t('Now the computer shows a code too. If it is {code}, tap They match there.', { code: compareBy }) : t('Linked to {name}. The chats go to it now.', { name }));
       done();
     } catch (error) {
       onNote(errorText(error));
@@ -242,6 +285,15 @@ export function QuickFromComputer({
       <Text variant="heading">{t('Link {name} to this phone?', { name })}</Text>
       <Text tone="muted">{t('Link only a computer of yours, whose code you scanned just now. It gets the chats of this space and the messages chosen below.')}</Text>
       {choosing}
+      <Pressable onPress={() => setStrict((on) => !on)} disabled={busy} accessibilityRole="switch" accessibilityState={{ checked: strict }} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <View style={{ flex: 1 }}>
+          <Text variant="bodyStrong">{t('Check with a safety code')}</Text>
+          <Text variant="caption" tone="muted">
+            {t('Both screens show a code, and the computer is linked only once you tap They match on it. It makes sure this is your own computer, not another that photographed its code.')}
+          </Text>
+        </View>
+        <Toggle on={strict} />
+      </Pressable>
       {waiting ? <Text tone="faint">{t('Waiting for the computer…')}</Text> : null}
       <Button title={t('Link')} disabled={busy} loading={busy} onPress={() => void link()} />
       <TextButton title={t('Cancel')} onPress={done} />

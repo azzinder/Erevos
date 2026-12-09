@@ -4709,6 +4709,10 @@ Para conectar um computador:
    também**, depois toque em **Conectar**. É só isso: o celular dá ao computador o que ele precisa pelo Nostr,
    criptografado de ponta a ponta, o computador mostra ao celular o próprio código e os códigos de segurança são
    comparados sozinhos, então você não digita nem compara nada.
+   Para mais segurança, ative **Conferir com um código de segurança** antes de **Conectar**: as duas telas mostram então
+   um código de quatro grupos de cinco dígitos, e o computador só é vinculado quando você toca em **São iguais** nele;
+   **São diferentes** cria um código novo. Um computador com um Erevos anterior fica esperando: vincule-o do outro
+   jeito, abaixo.
 3. Se o Nostr não puder ser alcançado, ou o computador não puder usar o servidor, ele avisa. Ali toque em **Conectar de
    outro jeito**: se ele pedir um servidor, o do LPHL já vem preenchido, então toque em **Entrar com LPHL** para um token
    próprio do computador, ou digite outro servidor e o token dele. Dê um nome ao dispositivo e toque em **Conectar ao meu

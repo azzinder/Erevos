@@ -4741,6 +4741,10 @@ Para vincular un ordenador:
    archivos**, y toca **Vincular**. Eso es todo: el teléfono da al ordenador lo que necesita a través de Nostr, cifrado
    de extremo a extremo, el ordenador muestra al teléfono su propio código y los códigos de seguridad se comparan solos,
    así que tú no escribes ni comparas nada.
+   Para más seguridad, activa **Comprobar con un código de seguridad** antes de **Vincular**: las dos pantallas muestran
+   entonces un código de cuatro grupos de cinco cifras, y el ordenador se vincula solo cuando tocas **Coinciden** en él;
+   **No coinciden** crea un código nuevo. Un ordenador con un Erevos anterior sigue esperando: vincúlalo de la otra
+   forma, abajo.
 3. Si no se llega a Nostr, o el ordenador no puede usar el servidor, lo dice. Toca ahí **Vincular de otra forma**: si pide
    un servidor, el de LPHL ya viene rellenado, así que toca **Iniciar sesión con LPHL** para un token propio del
    ordenador, o escribe otro servidor y su token. Ponle nombre al dispositivo y toca **Vincular a mi teléfono**: entonces

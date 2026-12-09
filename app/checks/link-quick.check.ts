@@ -6,7 +6,7 @@
 // through Nostr wraps on relays of the checks' own (lib/link-nostr.ts, checks/nostr-relay.ts).
 
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { after, before, test } from 'node:test';
 
@@ -54,6 +54,10 @@ test('only a message with the code’s secret, and in shape, is taken', () => {
     assert.equal(readQuick(JSON.stringify(bad), SECRET), null, JSON.stringify(bad));
   }
   assert.equal(readQuick('not json', SECRET), null);
+  // #140: Check with a safety code: no code through Nostr, the computer asks for They match.
+  assert.deepEqual(readQuick(quickText({ t: 'check', s: SECRET }), SECRET), { t: 'check', s: SECRET });
+  assert.deepEqual(readQuick(JSON.stringify({ v: 1, t: 'check', s: SECRET, code: '12345' }), SECRET), { t: 'check', s: SECRET });
+  assert.equal(readQuick(JSON.stringify({ v: 1, t: 'check', s: 'other' }), SECRET), null);
   assert.equal(readQuick(`{"v":1,"t":"offer","s":"${SECRET}","link":"erevos://link?${'x'.repeat(9000)}"}`, SECRET), null);
 });
 
@@ -147,4 +151,12 @@ test('a side whose relays are all out of reach says so', { skip: !coreReady }, a
   } finally {
     setNostrOpen(async (url) => relays.get(url)!.link());
   }
+});
+
+test('checked by eye (#140): the phone sends no code then, and the computer confirms only on They match', () => {
+  const quick = readFileSync(new URL('../components/quick-link.tsx', import.meta.url), 'utf8');
+  assert.match(quick, /await opened\.send\(code\.nostr, strict \? \{ t: 'check' \} : \{ t: 'linked', code: asked\.code \}\);/);
+  assert.match(quick, /const \[strict, setStrict\] = useState\(false\);/);
+  assert.match(quick, /if \(checking && answer\) \{/);
+  assert.match(quick, /void \(match \? confirm\(answer\) : differ\(\)/);
 });

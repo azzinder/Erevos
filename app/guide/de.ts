@@ -5015,6 +5015,10 @@ So verknüpfst du einen Computer:
    und Dateien**, und tippe dann auf **Verknüpfen**. Das ist alles: Das Telefon gibt dem Computer über Nostr,
    Ende-zu-Ende-verschlüsselt, was er braucht, der Computer zeigt dem Telefon seinen eigenen Code, und die
    Sicherheitscodes werden von selbst verglichen. Du tippst und vergleichst also nichts.
+   Für mehr Sicherheit schalte vor **Verknüpfen** **Mit Sicherheitscode prüfen** ein: Dann zeigen beide Bildschirme einen
+   Code aus vier Gruppen von fünf Ziffern, und der Computer wird erst verbunden, wenn du dort auf **Stimmen überein**
+   tippst; **Stimmen nicht überein** macht einen neuen Code. Ein Computer mit älterem Erevos wartet weiter: Verbinde ihn
+   auf die andere Art, unten.
 3. Ist Nostr nicht erreichbar oder kann der Computer den Server nicht nutzen, sagt er es. Tippe dort auf **Anders
    verknüpfen**: Wenn nach einem Server gefragt wird, ist der von LPHL schon eingetragen. Tippe auf **Mit LPHL
    anmelden** für ein eigenes Token des Computers, oder trage einen anderen Server und sein Token ein. Benenne das Gerät

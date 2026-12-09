@@ -12,6 +12,8 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Check with a safety code** (#140): linking a computer with the small QR code, the phone can ask for the code to be
+  compared on both screens, and the computer is linked only once **They match** is tapped on it. Off unless chosen.
 - **Quick commands** (#145, part Π): **/** in an empty message bar lists **/location**, **/reminder**, **/poll**,
   **/outing** and **/disappear**, in the app's language or in English; a tap opens what it names, and nothing is sent.
 - **Chat over the video** (#145, part Ξ): in a video call with a contact, **Chat** lays the chat over their picture,

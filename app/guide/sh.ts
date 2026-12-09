@@ -4530,6 +4530,9 @@ Da povežete računar:
    dodirnite **Poveži**. To je sve: telefon daje računaru ono što mu treba preko Nostra, šifrovano od kraja do kraja,
    računar telefonu pokazuje vlastiti kod, a sigurnosni kodovi se upoređuju sami, pa vi ništa ne upisujete niti
    upoređujete.
+   Za više sigurnosti, uključite **Provjeri sigurnosnim kodom** prije **Poveži**: oba ekrana tada pokazuju kod od četiri
+   grupe po pet cifara, a računar se povezuje tek kad na njemu dodirnete **Podudaraju se**; **Razlikuju se** pravi novi
+   kod. Računar sa starijim Erevosom čeka: povežite ga na drugi način, ispod.
 3. Ako se Nostr ne može dosegnuti, ili računar ne može koristiti server, javlja to. Ondje dodirnite **Poveži
    drugačije**: ako traži server, LPHL-ov je već upisan, pa dodirnite **Prijava preko LPHL** za vlastiti token računara,
    ili upišite drugi server i njegov token. Dajte ime uređaju i dodirnite **Poveži s mojim telefonom**: tada prikazuje

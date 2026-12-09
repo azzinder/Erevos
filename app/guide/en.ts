@@ -4379,6 +4379,9 @@ To link a computer:
    **Link**. That is all: the phone gives the computer what it needs through Nostr, end-to-end encrypted, and the
    computer shows its own code to the phone and the safety codes are compared on their own, so nothing is typed or
    compared by you.
+   For more safety, turn on **Check with a safety code** before **Link**: both screens then show a code of four groups
+   of five digits, and the computer is linked only once you tap **They match** on it; **They differ** makes a new code. A
+   computer with an older Erevos waits on: link it the other way, below.
 3. If Nostr cannot be reached, or the computer cannot use the server, it says so. Tap **Link another way** there: if it
    asks for a server, LPHL's is filled in, so tap **Sign in with LPHL** for a token of the computer's own, or type
    another server and its token. Name the device and tap **Link to my phone**: it then shows a larger QR code. Scan it

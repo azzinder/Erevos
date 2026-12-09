@@ -314,6 +314,14 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
     refresh(links);
   };
 
+  // On a computer linking with the short code, checked by eye (#140): the codes differ.
+  const quickDiffer = async () => {
+    if (!links) return;
+    await links.refuse();
+    setOffer(null);
+    setNote(t('Not linked. Someone else may have read the code. Make a new one, and link again.'));
+  };
+
   // On a computer: back to the way before, with why, and the phone's relay when one came.
   const quickFallback = (why: string, relay?: string) => {
     setAnother(true);
@@ -589,7 +597,7 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
       <Text variant="heading">{t('Link to my phone')}</Text>
       {quickHere && links ? (
         <>
-          <QuickToPhone links={links} name={name} answer={answer} confirm={quickConfirm} fallback={quickFallback} onNote={setNote} />
+          <QuickToPhone links={links} name={name} answer={answer} confirm={quickConfirm} differ={quickDiffer} fallback={quickFallback} onNote={setNote} />
           <TextButton title={t('Link another way')} onPress={() => setAnother(true)} />
         </>
       ) : answer ? (

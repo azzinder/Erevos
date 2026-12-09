@@ -4999,6 +4999,10 @@ Pour associer un ordinateur :
    fichiers aussi**, puis appuie sur **Associer**. C’est tout : le téléphone donne à l’ordinateur ce qu’il lui faut via
    Nostr, chiffré de bout en bout, l’ordinateur montre au téléphone son propre code et les codes de sécurité se
    comparent d’eux-mêmes, donc tu ne saisis ni ne compares rien.
+   Pour plus de sécurité, active **Vérifier avec un code de sécurité** avant **Associer** : les deux écrans montrent alors un
+   code de quatre groupes de cinq chiffres, et l’ordinateur n’est lié qu’une fois que tu touches **Ils correspondent**
+   dessus ; **Ils sont différents** crée un nouveau code. Un ordinateur avec un Erevos plus ancien attend : lie-le de
+   l’autre façon, plus bas.
 3. Si Nostr est injoignable, ou si l’ordinateur ne peut pas utiliser le serveur, il le dit. Appuie là-bas sur **Associer
    autrement** : s’il demande un serveur, celui de LPHL est déjà rempli, appuie donc sur **Se connecter avec LPHL** pour
    un jeton propre à l’ordinateur, ou tape un autre serveur et son jeton. Nomme l’appareil et appuie sur **Associer à mon

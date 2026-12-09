@@ -110,6 +110,13 @@ time instead: they would have to read it and answer before the phone, and the ph
 the link failed. Should no Nostr relay be reached, or the computer not be able to use the relay, it
 goes back to the way above, with the phone's relay filled in and LPHL's sign-in.
 
+For more, **Check with a safety code** on the phone (off unless chosen, #140) brings the safety check
+back: in step 3 the phone sends `{t:'check'}` in place of the code, so nothing to compare comes
+through Nostr. The computer shows the code its own way brought (the phone's first message on the
+relay) with **They match** and **They differ**, as with the full code, and is linked only once
+**They match** is tapped on it; **They differ** drops its code and makes a new one. A computer from
+before ignores `check` and waits on: it is then linked the full way.
+
 ### The device list
 
 Once the codes match, the computer also makes a key of its own, its **endpoint** (a core account

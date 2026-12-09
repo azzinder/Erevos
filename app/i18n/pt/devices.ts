@@ -288,4 +288,8 @@ export const devices: Record<string, string> = {
   "Tap the Collection or SMS to send it to them too, or to stop.": "Toque em Coleção ou SMS para enviá-los também, ou para parar.",
   "Hidden chats link on their own, from inside them, with their own PIN: they do not show here. The PIN, fingerprint, permissions and LoRa stay on each device.": "As conversas ocultas se vinculam à parte, de dentro delas, com o próprio PIN: não aparecem aqui. O PIN, a digital, as permissões e o LoRa ficam em cada aparelho.",
   "Always: chats, groups, contacts, files and read marks.": "Sempre: conversas, grupos, contatos, arquivos e marcas de leitura.",
+  // Quick link checked by eye (#140, components/quick-link.tsx).
+  "Check with a safety code": "Conferir com um código de segurança",
+  "Both screens show a code, and the computer is linked only once you tap They match on it. It makes sure this is your own computer, not another that photographed its code.": "As duas telas mostram um código, e o computador só é vinculado quando você toca em “São iguais” nele. Assim você tem certeza de que é o seu computador, não outro que fotografou o código dele.",
+  "Keep both open for a moment: a code to compare comes on both screens.": "Deixe os dois abertos por um momento: um código para comparar aparece nas duas telas.",
 };

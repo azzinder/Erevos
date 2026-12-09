@@ -283,4 +283,8 @@ export const devices: Record<string, string> = {
   "Tap the Collection or SMS to send it to them too, or to stop.": "Πάτα τη Συλλογή ή τα SMS για να πηγαίνουν κι αυτά, ή για να σταματήσουν.",
   "Hidden chats link on their own, from inside them, with their own PIN: they do not show here. The PIN, fingerprint, permissions and LoRa stay on each device.": "Οι κρυφές συνομιλίες συνδέονται χωριστά, από μέσα τους, με τον δικό τους PIN: δεν φαίνονται εδώ. Ο PIN, το δακτυλικό αποτύπωμα, οι άδειες και το LoRa μένουν σε κάθε συσκευή.",
   "Always: chats, groups, contacts, files and read marks.": "Πάντα: συνομιλίες, ομάδες, επαφές, αρχεία και σημάδια ανάγνωσης.",
+  // Quick link checked by eye (#140, components/quick-link.tsx).
+  "Check with a safety code": "Έλεγχος με κωδικό ασφαλείας",
+  "Both screens show a code, and the computer is linked only once you tap They match on it. It makes sure this is your own computer, not another that photographed its code.": "Και οι δύο οθόνες δείχνουν έναν κωδικό, και ο υπολογιστής συνδέεται μόνο όταν πατήσεις «Ταιριάζουν» σε αυτόν. Έτσι είσαι σίγουρος ότι είναι ο δικός σου υπολογιστής, όχι άλλος που φωτογράφισε τον κωδικό του.",
+  "Keep both open for a moment: a code to compare comes on both screens.": "Κράτα και τα δύο ανοιχτά για λίγο: έρχεται ένας κωδικός για σύγκριση και στις δύο οθόνες.",
 };
