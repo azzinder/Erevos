@@ -5015,6 +5015,9 @@ Pour associer un ordinateur :
 
 Les discussions arrivent alors sur l’ordinateur, et après elles les messages choisis.
 
+Pendant la lecture de **Appareils associés** ou des réglages de confidentialité et sécurité, une petite roue l’indique ; si la lecture échoue, c’est
+dit, avec **Réessayer**, et jamais les mots de l’erreur elle-même, qui pourraient nommer un fichier ou un réglage.
+
 - Les **messages** des contacts arrivent sur les deux, et chacun ne les garde qu’une fois : un message qui arrive de
   nouveau dans les 30 jours (jusqu’à 2000 d’un même contact) n’est pas gardé de nouveau, même après avoir disparu ou
   avoir été supprimé là. Pour cela, chacun garde, pendant 30 jours, quels messages sont arrivés et quel jour, pas ce

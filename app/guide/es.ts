@@ -4757,6 +4757,9 @@ Para vincular un ordenador:
 
 Los chats llegan entonces al ordenador, y tras ellos los mensajes elegidos.
 
+Mientras se leen **Dispositivos vinculados** o los ajustes de privacidad y seguridad, una pequeña rueda lo indica; si no se pueden leer, lo
+dice, con **Volver a intentarlo**, y nunca las palabras del propio error, que podrían nombrar un archivo o un ajuste.
+
 - **Los mensajes** de los contactos llegan a los dos, y cada uno los guarda una vez: uno que vuelve a llegar en 30 días
   (hasta 2000 de un mismo contacto) no se vuelve a guardar, aunque haya desaparecido o se haya eliminado ahí. Para eso
   cada uno guarda, durante 30 días, qué mensajes llegaron y qué día, no lo que decían, también una vez desaparecidos o

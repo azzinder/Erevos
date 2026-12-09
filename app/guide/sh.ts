@@ -4545,6 +4545,9 @@ Da povežete računar:
 
 Razgovori tada stižu na računar, a nakon njih i izabrane poruke.
 
+Dok se čitaju **Povezani uređaji** ili podešavanja privatnosti i sigurnosti, mali točak to pokazuje; ako se ne mogu pročitati, to piše, sa
+**Pokušajte ponovo**, i nikad riječi same greške, koje bi mogle imenovati datoteku ili podešavanje.
+
 - **Poruke** od kontakata stižu na oba, a svaki ih čuva jednom: poruka koja ponovo stigne u roku od 30 dana (do 2000
   od jednog kontakta) ne čuva se ponovo, čak ni nakon što je tamo nestala ili je obrisana. Za to svaki uređaj čuva,
   30 dana, koje su poruke stigle i kojeg dana, ali ne i šta su rekle, i nakon što su nestale ili obrisane, i u

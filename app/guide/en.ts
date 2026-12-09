@@ -4393,6 +4393,9 @@ To link a computer:
 
 The chats then come to the computer, and after them the messages chosen.
 
+While **Linked devices** or the privacy and security settings are read, a small wheel says so; should it not be read, it says so, with **Try
+again**, and never the error's own words, which could name a file or a setting.
+
 - **Messages** from contacts come to both, and each keeps them once: one that comes again within 30 days (up to 2000
   from one contact) is not kept again, even after it disappeared or was deleted there. For that each keeps, for 30
   days, which messages came and on what day, not what they said, also once they disappeared or were deleted, and in a

@@ -51,6 +51,7 @@ import { currentSpace, newSpaceKey } from '../lock/keys';
 import { EMPTY_SPACE, loadCurrentSpaceData, prepareSpaces, saveSpaceData, updateCurrentSpaceData } from '../lock/space-data';
 import { biometricSealer } from '../modules/erevos-biometric';
 import { useTheme } from '../theme/context';
+import { ScreenState } from '../components/screen-state';
 
 // What the password sheet sets: this space's own password, its second password, or the
 // password of its hidden chats. Or it asks for this space's password, to turn on unlocking with
@@ -97,6 +98,8 @@ export default function Security() {
   // The name this space goes by (lib/my-name.ts): null until read.
   const [myName, setMyName] = useState<string | null>(null);
 
+  // The settings not read (#144): why, and Try again, never a blank screen.
+  const [readError, setReadError] = useState<unknown>(null);
   const reload = async () => {
     setConfig(await loadLockConfig());
     setBiometric(biometricSealer.available() ? await biometricOn(biometricSealer) : null);
@@ -132,11 +135,21 @@ export default function Security() {
     keepPrivate('lock', on);
     setScreenPrivate(on);
   }
+  const firstRead = () => {
+    setReadError(null);
+    reload().catch((error: unknown) => setReadError(error ?? new Error('')));
+  };
   useEffect(() => {
-    reload();
+    firstRead();
   }, []);
 
-  if (!config) return <View style={{ flex: 1, backgroundColor: colors.ground }} />;
+  if (!config) {
+    return (
+      <Page>
+        <ScreenState state={readError ? 'error' : 'loading'} what={t('Reading the security settings…')} error={readError} sensitive onRetry={firstRead} />
+      </Page>
+    );
+  }
   const locked = config.slots.length > 0 && config.direct !== space;
 
   async function turnOff() {

@@ -8,6 +8,7 @@ import { Platform, Pressable, Share, View } from 'react-native';
 
 import { QrCode } from '../components/QrCode';
 import { QuickFromComputer, QuickToPhone } from '../components/quick-link';
+import { ScreenState } from '../components/screen-state';
 import { DeviceStatusChip, ToldLines } from '../components/device-status';
 import { RelaySignIn } from '../components/relay-signin';
 import { Button, Card, Chip, Field, Input, Page, Row, SectionTitle, Text, TextButton, Toggle } from '../components/ui';
@@ -106,6 +107,9 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
   const hiddenOpen = useOpenHiddenPlace();
   const place = hidden ? hiddenOpen : null;
   const [links, setLinks] = useState<Links | null>(null);
+  // Not read (#144): why, and Try again; `tries` reads again.
+  const [linksError, setLinksError] = useState<unknown>(null);
+  const [tries, setTries] = useState(0);
   const [devices, setDevices] = useState<DeviceInfo[]>([]);
   // On a linked device: the messages brought over from the phone so far (#135).
   const [coming, setComing] = useState<ReturnType<Links['coming']>>(null);
@@ -183,6 +187,7 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
     let active = true;
     let stop: () => void = () => undefined;
     setLinks(null);
+    setLinksError(null);
     if (hidden && !place) return;
     (place ? placeLinks(place.space, place.pocket, place.key) : spaceLinks())
       .then(async (l) => {
@@ -198,12 +203,14 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
         const shown = await l.shownOffer().catch(() => null);
         if (active) setOffer(shown);
       })
-      .catch((error) => active && setNote(errorText(error)));
+      .catch((error) => {
+        if (active) setLinksError(error ?? new Error(''));
+      });
     return () => {
       active = false;
       stop();
     };
-  }, [hidden, place]);
+  }, [hidden, place, tries]);
 
   // A code the camera opened Erevos with: read at once, but nothing goes until Link is tapped.
   const opened = checkLinkCode(params.key, params.id, params.relay, params.rk ?? '', params.s, params.name ?? '');
@@ -901,6 +908,7 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
     <>
       <Page>
       <Text variant="title">{t('Linked devices')}</Text>
+      {links ? null : <ScreenState state={linksError ? 'error' : 'loading'} what={t('Reading the linked devices…')} error={linksError} sensitive onRetry={() => setTries((n) => n + 1)} />}
       <Text tone="muted">
         {place
           ? t(

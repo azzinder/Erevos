@@ -4772,6 +4772,10 @@ Per collegare un computer:
 
 Le chat arrivano allora sul computer, e dopo di esse i messaggi scelti.
 
+Mentre **Dispositivi collegati** o le impostazioni di privacy e sicurezza vengono letti, una piccola rotella lo indica; se non si riesce a
+leggerli, lo dice, con **Riprova**, e mai le parole dell’errore stesso, che potrebbero nominare un file o
+un’impostazione.
+
 - **I messaggi** dei contatti arrivano a entrambi, e ognuno li conserva una volta: uno che arriva di nuovo entro 30
   giorni (fino a 2000 da un contatto) non viene conservato di nuovo, anche dopo che è scomparso o è stato eliminato lì.
   Per questo ognuno conserva, per 30 giorni, quali messaggi sono arrivati e in che giorno, non che cosa dicevano, anche

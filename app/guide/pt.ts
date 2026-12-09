@@ -4725,6 +4725,9 @@ Para conectar um computador:
 
 Então as conversas chegam ao computador, e depois delas as mensagens escolhidas.
 
+Enquanto **Dispositivos conectados** ou as configurações de privacidade e segurança são lidos, uma pequena roda mostra isso; se não der para ler, ele
+diz, com **Tentar de novo**, e nunca as palavras do próprio erro, que poderiam citar um arquivo ou uma configuração.
+
 - **Mensagens** dos contatos chegam aos dois, e cada um as guarda uma vez: uma que chega de novo dentro de 30 dias
   (até 2000 de um contato) não é guardada de novo, mesmo depois de ter desaparecido ou sido apagada ali. Para isso
   cada um guarda, por 30 dias, quais mensagens chegaram e em que dia, não o que diziam, também depois de terem

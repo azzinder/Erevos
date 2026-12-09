@@ -7,4 +7,10 @@ export const app: Record<string, string> = {
   Language: 'Γλώσσα',
   Cancel: 'Άκυρο',
   'Erevos could not open': 'Το Erevos δεν μπόρεσε να ανοίξει',
+  // One look for reading, not read and nothing there (#144, components/screen-state.tsx).
+  "Reading…": "Διαβάζεται…",
+  "This could not be read.": "Αυτό δεν μπόρεσε να διαβαστεί.",
+  "Nothing was changed. Try again; if it goes on, restart Erevos.": "Δεν άλλαξε τίποτα. Δοκίμασε ξανά· αν συνεχίζει, ξεκίνα ξανά το Erevos.",
+  "Reading the security settings…": "Διαβάζονται οι ρυθμίσεις ασφαλείας…",
+  "Reading the linked devices…": "Διαβάζονται οι συνδεδεμένες συσκευές…",
 };

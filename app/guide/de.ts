@@ -5032,6 +5032,10 @@ So verknüpfst du einen Computer:
 
 Die Chats kommen dann auf den Computer, und nach ihnen die gewählten Nachrichten.
 
+Während **Verknüpfte Geräte** oder die Einstellungen zu Datenschutz und Sicherheit gelesen werden, zeigt ein kleines Rad das an; kann es nicht gelesen
+werden, steht das dort, mit **Erneut versuchen**, und nie die Worte des Fehlers selbst, die eine Datei oder Einstellung
+nennen könnten.
+
 - **Nachrichten** von Kontakten kommen auf beide, und jedes bewahrt sie einmal auf: Eine, die innerhalb von 30 Tagen
   erneut kommt (bis zu 2000 von einem Kontakt), wird nicht noch einmal aufbewahrt, auch nachdem sie dort verschwunden
   ist oder gelöscht wurde. Dafür merkt sich jedes 30 Tage lang, welche Nachrichten an welchem Tag kamen, nicht was sie
