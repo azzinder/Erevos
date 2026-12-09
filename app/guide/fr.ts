@@ -1633,13 +1633,13 @@ Ne pas déranger, là où le téléphone le permet ; **Important** descend sur l
 **Normal** suit les réglages de l’app ; **Discret** affiche la notification sans son ; **Seulement dans la liste** est
 en sourdine pour toujours. Les **Heures calmes** sont dans **Réglages** → **Notifications** → **En arrière-plan** : dès 22:00,
 23:00 ou minuit, un message ne sonne pas, sauf si sa discussion est Urgent ou Important ; les appels sonnent. Android
-demande si Erevos peut afficher des notifications quand le premier message ou le premier appel arrive, pas à la première
+demande si Erevos peut afficher des notifications dès que tu as un premier contact, ou quand le premier message ou le premier appel arrive, pas à la première
 ouverture.
+Urgent et Important sonnent avec leur propre son, pas avec un son choisi pour la discussion.
 
 **Dans Erevos :** avec une discussion ouverte, un message dans une autre discussion de l’espace montre en haut un
-bandeau pendant quelques secondes, avec qui a écrit, une ligne du message (aucune là où la liste n’en montre pas, comme
-pour une discussion avec PIN ou un message qui disparaît) et **Répondre**, qui ouvre cette discussion. Jamais pour les
-discussions cachées, ni pour une discussion en sourdine.
+bandeau pendant quelques secondes, avec qui a écrit, **Nouveau message** (jamais ses mots) et **Répondre**, qui ouvre
+cette discussion. Jamais pour les discussions cachées, ni pour une discussion en sourdine.
 
 **Pourquoi :** une discussion en sourdine compte toujours dans la liste, pour que rien de ce qui est arrivé ne se perde :
 seul le téléphone cesse de t’y appeler. Ses sons sont gardés sur ce téléphone seulement, avec la discussion dans les

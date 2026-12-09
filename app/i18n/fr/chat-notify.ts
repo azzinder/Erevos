@@ -34,4 +34,5 @@ export const chatNotify: Record<string, string> = {
   "Opening the chat…": "La discussion s’ouvre…",
   "Nothing written yet.": "Rien d’écrit pour l’instant.",
   "Drag to make the chat bigger or smaller": "Fais glisser pour agrandir ou réduire la discussion",
+  "This chat has a PIN. Open it with its PIN to write here.": "Cette discussion a un PIN. Ouvre-la avec son PIN pour écrire ici.",
 };

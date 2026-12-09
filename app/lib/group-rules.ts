@@ -18,10 +18,21 @@ export function laterRules(kept: GroupRules | undefined, said: GroupRules): Grou
   return { photos: said.photos, at: said.at };
 }
 
-/** Whether a file is one the photo rule is about: a photo (not a sticker) or a video. A voice message's sound never is. */
-export const isPhotoOrVideo = (meta: Pick<FileMeta, 'kind' | 'mime'> & { sticker?: true }, ms?: number): boolean =>
-  ms === undefined && ((meta.kind === 'photo' && !meta.sticker) || meta.mime.toLowerCase().startsWith('video/'));
+// Endings that make a file a photo or a video whatever it is sent as (FABLE! λ1), as the chat's
+// media lists read them (lib/chat-media.ts fileKind).
+const PICTURE_ENDINGS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'heif', 'avif', 'bmp'];
+const VIDEO_ENDINGS = ['mp4', 'mov', 'm4v', 'webm', 'mkv', '3gp', 'avi'];
+
+type RuledFile = Pick<FileMeta, 'kind' | 'mime'> & { sticker?: true; name?: string };
+
+/** Whether a file is one the photo rule is about: a photo (not a sticker) or a video, sent as a photo or as a file, by its type or its ending. A voice message's sound never is. */
+export function isPhotoOrVideo(meta: RuledFile, ms?: number): boolean {
+  if (ms !== undefined || meta.sticker) return false;
+  const mime = meta.mime.toLowerCase();
+  const ending = (meta.name ?? '').toLowerCase().split('.').pop() ?? '';
+  return meta.kind === 'photo' || mime.startsWith('image/') || mime.startsWith('video/') || PICTURE_ENDINGS.includes(ending) || VIDEO_ENDINGS.includes(ending);
+}
 
 /** Whether a member's file is kept out by the group's rules: a photo or video while only the admin sends them, from another. */
-export const ruledOut = (rules: GroupRules | undefined, fromAdmin: boolean, meta: Pick<FileMeta, 'kind' | 'mime'> & { sticker?: true }, ms?: number): boolean =>
+export const ruledOut = (rules: GroupRules | undefined, fromAdmin: boolean, meta: RuledFile, ms?: number): boolean =>
   rules?.photos === 'admin' && !fromAdmin && isPhotoOrVideo(meta, ms);

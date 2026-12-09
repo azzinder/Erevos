@@ -1545,12 +1545,12 @@ perturbe, onde o celular permite; **Importante** desce sobre a tela e toca nas h
 configurações do app; **Silencioso** mostra a notificação sem som; **Só na lista** fica silenciado para sempre. As
 **Horas de silêncio** ficam em **Configurações** → **Notificações** → **Em segundo plano**: a partir das 22:00, das 23:00 ou da
 meia-noite, uma mensagem não toca, a menos que a conversa seja Urgente ou Importante; as chamadas tocam. O Android
-pergunta se o Erevos pode mostrar notificações quando chega a primeira mensagem ou chamada, não na primeira abertura.
+pergunta se o Erevos pode mostrar notificações assim que você tem um primeiro contato, ou quando chega a primeira mensagem ou chamada, não na primeira abertura.
+Urgente e Importante tocam com o som próprio deles, não com um escolhido para a conversa.
 
 **Dentro do Erevos:** com uma conversa aberta, uma mensagem em outra conversa do espaço mostra no alto uma faixa por
-alguns segundos, com quem escreveu, uma linha dela (nenhuma onde a lista não mostra, como numa conversa com PIN ou uma
-mensagem que desaparece) e **Responder**, que abre essa conversa. Nunca para conversas ocultas, nem para uma conversa
-silenciada.
+alguns segundos, com quem escreveu, **Nova mensagem** (nunca as palavras dela) e **Responder**, que abre essa conversa.
+Nunca para conversas ocultas, nem para uma conversa silenciada.
 
 **Por quê:** uma conversa em silêncio continua contando na lista, para que nada do que chegou se perca: só o celular
 para de chamar você até ela. Os sons dela ficam só neste celular, com a conversa nos dados criptografados do espaço,

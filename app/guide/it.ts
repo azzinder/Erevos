@@ -1549,12 +1549,12 @@ disturbare, dove il telefono lo consente; **Importante** scende sullo schermo e 
 segue le impostazioni dell’app; **Silenzioso** mostra la notifica senza suono; **Solo nell’elenco** è silenziato per
 sempre. Le **Ore di silenzio** sono in **Impostazioni** → **Notifiche** → **In background**: dalle 22:00, dalle 23:00 o da
 mezzanotte un messaggio non suona, a meno che la sua chat sia Urgente o Importante; le chiamate squillano. Android chiede
-se Erevos può mostrare notifiche quando arriva il primo messaggio o la prima chiamata, non alla prima apertura.
+se Erevos può mostrare notifiche appena hai un primo contatto, o quando arriva il primo messaggio o la prima chiamata, non alla prima apertura.
+Urgente e Importante suonano con il loro suono, non con uno scelto per la chat.
 
 **Dentro Erevos:** con una chat aperta, un messaggio in un’altra chat dello spazio mostra in alto una striscia per
-qualche secondo, con chi ha scritto, una riga del messaggio (nessuna dove l’elenco non la mostra, come in una chat con
-PIN o un messaggio che scompare) e **Rispondi**, che apre quella chat. Mai per le chat nascoste, né per una chat
-silenziata.
+qualche secondo, con chi ha scritto, **Nuovo messaggio** (mai le sue parole) e **Rispondi**, che apre quella chat. Mai per
+le chat nascoste, né per una chat silenziata.
 
 **Perché:** una chat in silenzio conta comunque nella lista, così niente di ciò che è arrivato va perso: solo il
 telefono smette di chiamarti lì. I suoi suoni restano solo su questo telefono, con la chat nei dati cifrati dello

@@ -15,9 +15,10 @@ and 0.1.15 never came out.
 - **Quick commands** (#145, part Π): **/** in an empty message bar lists **/location**, **/reminder**, **/poll**,
   **/outing** and **/disappear**, in the app's language or in English; a tap opens what it names, and nothing is sent.
 - **Chat over the video** (#145, part Ξ): in a video call with a contact, **Chat** lays the chat over their picture,
-  see-through, dragged by its top and sized by its corner, to read and write without leaving the call. Not in group calls.
+  see-through, dragged by its top and sized by its corner, to read and write without leaving the call. Not in group calls;
+  plain words only; nothing of a chat with a PIN unless it is open with it.
 - **A strip for another chat** (#145, part Ο): with a chat open, a message in another chat of the space shows at the
-  top for a few seconds who wrote, a line of it where the list shows one, and **Reply**. Never for hidden or muted chats.
+  top for a few seconds who wrote, **New message** (never its words), and **Reply**. Never for hidden or muted chats.
 - **How a chat tells you** (#145, part Ο): in a chat's **Notifications**, five levels: **Urgent** (comes down over the
   screen, sounds in the quiet hours, asks to pass Do Not Disturb where the phone lets it), **Important**, **Normal**,
   **Quiet** (no sound) and **Only in the list**. **Quiet hours** (22:00, 23:00 or midnight to morning) under

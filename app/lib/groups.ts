@@ -1359,7 +1359,7 @@ export class Groups {
   }
 
   /** Throws when the group's rules keep a file of this kind from this phone, before anything of it goes. */
-  checkShare(id: string, meta: Pick<FileOffer, 'kind' | 'mime'> & { sticker?: true }, ms?: number): void {
+  checkShare(id: string, meta: Pick<FileOffer, 'kind' | 'mime'> & { sticker?: true; name?: string }, ms?: number): void {
     const group = this.find(id);
     if (group && ruledOut(group.rules, group.admin, meta, ms)) throw new Error(t('Only the admin sends photos and videos in this group.'));
   }

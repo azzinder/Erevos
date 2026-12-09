@@ -288,6 +288,10 @@ test('group rules: the later wins, the stricter at once; a photo or video, not a
   assert.equal(ruledOut(only, false, { kind: 'file', mime: 'audio/mp4' }, 3000), false);
   assert.equal(ruledOut(only, false, { kind: 'file', mime: 'application/pdf' }), false);
   assert.equal(ruledOut(undefined, false, { kind: 'photo', mime: 'image/jpeg' }), false);
+  // FABLE! λ1: a picture sent as a file, a video known by its ending only.
+  assert.equal(ruledOut(only, false, { kind: 'file', mime: 'image/jpeg' }), true);
+  assert.equal(ruledOut(only, false, { kind: 'file', mime: 'application/octet-stream', name: 'clip.MOV' }), true);
+  assert.equal(ruledOut(only, false, { kind: 'file', mime: 'application/octet-stream', name: 'notes.txt' }), false);
   const groups = readFileSync(new URL('../lib/groups.ts', import.meta.url), 'utf8');
   assert.match(groups, /if \(said\.t === 'rules'\) \{\s+\/\/ And only the admin says its rules\.\s+if \(opened\.sender === \(await this\.keeperLeaf\(id\)\)\)/);
   assert.match(groups, /if \(ruledOut\(now\.rules, opened\.sender === \(await this\.keeperLeaf\(id\)\), said\.file, said\.ms\)\) return;/);
@@ -339,7 +343,7 @@ test('a chat in five levels; quiet hours over midnight; urgent and important sou
   assert.match(notices, /"urgent" -> URGENT_CHANNEL/);
 });
 
-test('a strip inside Erevos for a message in another chat of the space: never the open one, a hidden one, nor where nothing is open; its line only where the list shows it', async () => {
+test('a strip inside Erevos for a message in another chat of the space: never the open one, a hidden one, nor where nothing is open; never its words, as the row may be older than the message', async () => {
   const { inAppWanted, rowOf, noticeLine } = await import('../lib/in-app-notice');
   assert.equal(inAppWanted(true, 'chat:aa', 'chat:aa', 'chat:bb'), true);
   assert.equal(inAppWanted(true, 'group:g1', 'group:g1', 'chat:bb'), true);
@@ -353,9 +357,9 @@ test('a strip inside Erevos for a message in another chat of the space: never th
   assert.equal((rowOf('chat:aa', rows) as { identity: string }).identity, 'aa');
   assert.equal((rowOf('group:g1', rows) as { identity: string }).identity, 'group:g1');
   assert.equal(rowOf('chat:zz', rows), null);
-  assert.equal(noticeLine(row('aa')), 'hello');
-  assert.equal(noticeLine(row('aa', { locked: true })), '');
-  assert.equal(noticeLine(row('aa', { fades: true })), '');
+  // FABLE! ο1: the row is read for who only; the home screen's rows can be older than the message.
+  for (const extra of [{}, { locked: true }, { fades: true }, { mine: true }]) assert.equal(noticeLine(row('aa', extra)), 'New message');
+  assert.equal(noticeLine(null), '');
   const background = readFileSync(new URL('../lib/background.ts', import.meta.url), 'utf8');
   assert.match(background, /if \(inAppWanted\(appShown\(\), where, chat, onScreen\)\) noticeInApp\(chat\);/);
 });
@@ -365,6 +369,25 @@ test('the chat over a 1:1 video call: its latest lines with words, kept on the s
   const m = (id: number, peer: string, text: string, mine = false) => ({ id, peer, text, mine, at: id });
   const lines = lastLines([m(1, 'contact:a', 'hi'), m(2, 'contact:b', 'other'), m(3, 'contact:a', '  '), m(4, 'contact:a', 'yes', true)], 'contact:a');
   assert.deepEqual(lines.map((l) => l.id), [1, 4]);
+  // FABLE! ξ2: only plain words; nothing that disappears, is seen once, or is a file, place or poll.
+  const odd = [{ ...m(5, 'contact:a', 'x'), until: 9 }, { ...m(6, 'contact:a', 'x'), lasts: 60 }, { ...m(7, 'contact:a', 'x'), seenOnce: 1 }, { ...m(8, 'contact:a', '[here]'), place: {} }, { ...m(9, 'contact:a', 'q'), poll: {} }, { ...m(10, 'contact:a', 'f'), file: {} }];
+  assert.deepEqual(lastLines(odd, 'contact:a'), []);
+  // ξ3: by place, the latest that has the contact; ξ1: a closed chat shows nothing.
+  const { setCallChat, callChatNow } = await import('../lib/call-chat');
+  const chat = (who: string) => ({ has: (peer: string) => peer === who, closed: () => false, lines: () => [], send: async () => undefined });
+  const main = chat('contact:a');
+  const hidden = chat('contact:h');
+  const offMain = setCallChat(main);
+  const offHidden = setCallChat(hidden);
+  assert.equal(callChatNow('contact:a'), main);
+  assert.equal(callChatNow('contact:h'), hidden);
+  offHidden();
+  assert.equal(callChatNow('contact:a'), main);
+  assert.equal(callChatNow('contact:h'), null);
+  offMain();
+  const chatScreen = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
+  assert.match(chatScreen, /lines: \(peer\) => \(closed\(peer\) \? \[\] : lastLines\(/);
+  assert.match(chatScreen, /send: \(peer, text\) => \(closed\(peer\) \? Promise\.reject/);
   assert.equal(lastLines(Array.from({ length: 50 }, (_, i) => m(i, 'contact:a', 'x')), 'contact:a').length, 30);
   assert.deepEqual(keptPanel({ x: -50, y: -50, w: 10, h: 10 }, 400, 800, 40, 100), { x: 8, y: 48, w: PANEL_LEAST.w, h: PANEL_LEAST.h });
   assert.deepEqual(keptPanel({ x: 390, y: 790, w: 2000, h: 2000 }, 400, 800, 40, 100), { x: 8, y: 48, w: 384, h: 644 });

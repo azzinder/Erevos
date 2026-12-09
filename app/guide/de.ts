@@ -1650,13 +1650,13 @@ bittet, Bitte nicht stören zu durchbrechen, wo das Handy es erlaubt; **Wichtig*
 Ruhezeiten; **Normal** ist, wie es die Einstellungen der App sagen; **Leise** zeigt die Mitteilung ohne Ton; **Nur in
 der Liste** ist für immer stumm. Die **Ruhezeiten** sind unter **Einstellungen** → **Benachrichtigungen** → **Im Hintergrund**: ab
 22:00, 23:00 oder Mitternacht macht eine Nachricht keinen Ton, außer ihr Chat ist Dringend oder Wichtig; Anrufe
-klingeln. Android fragt, ob Erevos Mitteilungen zeigen darf, wenn die erste Nachricht oder der erste Anruf kommt, nicht
+klingeln. Android fragt, ob Erevos Mitteilungen zeigen darf, sobald du einen ersten Kontakt hast oder die erste Nachricht oder der erste Anruf kommt, nicht
 beim ersten Öffnen.
+Dringend und Wichtig klingen mit ihrem eigenen Ton, nicht mit einem für den Chat gewählten.
 
 **In Erevos:** Ist ein Chat offen, zeigt eine Nachricht in einem anderen Chat des Raums oben für ein paar Sekunden
-einen Streifen, mit wer schrieb, einer Zeile davon (keine, wo die Liste keine zeigt, wie bei einem Chat mit PIN oder
-einer Nachricht, die verschwindet) und **Antworten**, das diesen Chat öffnet. Nie für versteckte Chats, noch für einen
-stummen Chat.
+einen Streifen, mit wer schrieb, **Neue Nachricht** (nie ihre Worte) und **Antworten**, das diesen Chat öffnet. Nie für
+versteckte Chats, noch für einen stummen Chat.
 
 **Warum:** Ein stummer Chat zählt in der Liste weiter, damit nichts verloren geht, was kam: Nur das Telefon ruft dich
 nicht mehr zu ihm. Seine Töne bleiben nur auf diesem Telefon, mit dem Chat in den verschlüsselten Daten des Bereichs,

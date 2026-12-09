@@ -1486,12 +1486,12 @@ vlastite liste zvukova, ili **Bez zvuka**. U detaljima razgovora red tada kaže 
 uznemiravaj, gdje telefon to dopušta; **Važno** se spušta preko ekrana i zvoni u tihim satima; **Normalni** je kako
 kažu postavke aplikacije; **Tiho** pokazuje obavještenje bez zvuka; **Samo na listi** je utišano zauvijek. **Tihi
 sati** su u **Postavke** → **Obavijesti** → **U pozadini**: od 22:00, 23:00 ili ponoći poruka ne zvoni, osim ako je razgovor
-Hitno ili Važno; pozivi zvone. Android pita smije li Erevos pokazivati obavještenja kad stigne prva poruka ili prvi
-poziv, ne pri prvom otvaranju.
+Hitno ili Važno; pozivi zvone. Android pita smije li Erevos pokazivati obavještenja čim imate prvi kontakt, ili kad stigne prva poruka ili prvi poziv, ne pri prvom otvaranju.
+Hitno i Važno zvone svojim zvukom, ne onim izabranim za razgovor.
 
 **U Erevosu:** dok je razgovor otvoren, poruka u drugom razgovoru prostora pokazuje gore traku na nekoliko sekundi,
-sa time ko je pisao, jednim redom poruke (nijednim gdje ga lista ne pokazuje, kao u razgovoru sa PIN-om ili za poruku
-koja nestaje) i **Odgovori**, koje otvara taj razgovor. Nikad za skrivene razgovore, ni za utišan razgovor.
+sa time ko je pisao, **Nova poruka** (nikad njene riječi) i **Odgovori**, koje otvara taj razgovor. Nikad za skrivene
+razgovore, ni za utišan razgovor.
 
 **Zašto:** utišan razgovor se i dalje broji u listi, da se ništa od onoga što je stiglo ne izgubi: samo vas telefon
 više ne zove k njemu. Njegovi zvukovi se čuvaju samo na ovom telefonu, s razgovorom u šifriranim podacima prostora,

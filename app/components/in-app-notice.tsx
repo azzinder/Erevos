@@ -41,8 +41,10 @@ export function InAppNoticeHost() {
       timers.current.push(
         setTimeout(() => {
           const row = rowOf(where);
-          // A chat the list does not show (not read yet, or none): nothing to say who.
-          if (!row || row.muted) return;
+          // A chat the list does not show (not read yet, or none): nothing to say who. Muting is
+          // settled before (lib/background.ts); the row may be older than the message, so only its
+          // name and face are used (FABLE! ο1).
+          if (!row) return;
           setShown({ row, line: noticeLine(row) });
           timers.current.push(setTimeout(() => setShown(null), SHOWS_MS));
         }, READ_AFTER_MS),

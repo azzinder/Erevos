@@ -18,7 +18,9 @@ import { Text } from './ui';
 export function CallChatPanel({ peer, top, bottom, onClose }: { peer: string; top: number; bottom: number; onClose: () => void }) {
   const window = useWindowDimensions();
   const [panel, setPanel] = useState<Panel>(() => keptPanel({ x: 16, y: top + 96, w: Math.min(360, window.width - 32), h: 300 }, window.width, window.height, top, bottom));
-  const [lines, setLines] = useState<CallChatLine[] | null>(() => callChatNow()?.lines(peer) ?? null);
+  const [lines, setLines] = useState<CallChatLine[] | null>(() => callChatNow(peer)?.lines(peer) ?? null);
+  // A chat with a PIN, not open with it: nothing of it here (FABLE! ξ1).
+  const [closed, setClosed] = useState(() => !!callChatNow(peer)?.closed(peer));
   const [text, setText] = useState('');
   const [note, setNote] = useState('');
   const list = useRef<ScrollViewInstance>(null);
@@ -27,7 +29,15 @@ export function CallChatPanel({ peer, top, bottom, onClose }: { peer: string; to
   now.current = panel;
   const fit = (next: Panel) => setPanel(keptPanel(next, window.width, window.height, top, bottom));
 
-  useEffect(() => onCallChat(() => setLines(callChatNow()?.lines(peer) ?? null)), [peer]);
+  useEffect(
+    () =>
+      onCallChat(() => {
+        const chat = callChatNow(peer);
+        setClosed(!!chat?.closed(peer));
+        setLines(chat?.lines(peer) ?? null);
+      }),
+    [peer],
+  );
 
   const move = useRef(
     PanResponder.create({
@@ -49,9 +59,9 @@ export function CallChatPanel({ peer, top, bottom, onClose }: { peer: string; to
   ).current;
 
   async function send() {
-    const chat = callChatNow();
+    const chat = callChatNow(peer);
     const words = text.trim();
-    if (!chat || !words) return;
+    if (!chat || !words || chat.closed(peer)) return;
     setText('');
     setNote('');
     try {
@@ -86,7 +96,11 @@ export function CallChatPanel({ peer, top, bottom, onClose }: { peer: string; to
         </Pressable>
       </View>
       <ScrollView ref={list} style={{ flex: 1 }} contentContainerStyle={{ padding: space.sm, gap: 6 }} onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}>
-        {lines === null ? (
+        {closed ? (
+          <Text variant="caption" color="rgba(255,255,255,0.8)">
+            {t('This chat has a PIN. Open it with its PIN to write here.')}
+          </Text>
+        ) : lines === null ? (
           <Text variant="caption" color="rgba(255,255,255,0.8)">
             {t('Opening the chat…')}
           </Text>
@@ -125,6 +139,7 @@ export function CallChatPanel({ peer, top, bottom, onClose }: { peer: string; to
           onChangeText={setText}
           placeholder={t('Message')}
           placeholderTextColor="rgba(255,255,255,0.6)"
+          editable={!closed}
           onSubmitEditing={() => void send()}
           returnKeyType="send"
           maxLength={4000}
@@ -132,7 +147,7 @@ export function CallChatPanel({ peer, top, bottom, onClose }: { peer: string; to
         />
         <Pressable
           onPress={() => void send()}
-          disabled={!text.trim() || lines === null}
+          disabled={!text.trim() || lines === null || closed}
           accessibilityRole="button"
           accessibilityLabel={t('Send')}
           style={({ pressed }) => ({ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(120,140,255,0.85)', opacity: pressed || !text.trim() ? 0.6 : 1 })}

@@ -1436,12 +1436,12 @@ time, or **Sounds of its own**.
 Disturb, where the phone lets it; **Important** comes down over the screen and sounds in the quiet hours; **Normal** is
 as the app's settings say; **Quiet** shows its notice without sound; **Only in the list** is muted for good. **Quiet
 hours** are in **Settings** → **Notifications** → **In the background**: from 22:00, 23:00 or midnight, a message makes no sound,
-unless its chat is Urgent or Important; calls ring. Android asks whether Erevos may show notices when the first
-message or call comes, not when Erevos first opens.
+unless its chat is Urgent or Important; calls ring. Android asks whether Erevos may show notices once you have a first contact, or when the first message or call comes, not when Erevos first opens.
+Urgent and Important sound with their own sound, not one chosen for the chat.
 
 **Inside Erevos:** with a chat open, a message in another chat of the space shows a strip at the top for a few
-seconds, with who wrote, a line of it (none where the list shows none, as for a chat with a PIN or a message that
-disappears) and **Reply**, which opens that chat. Never for hidden chats, nor for a muted chat.
+seconds, with who wrote, **New message** (never its words) and **Reply**, which opens that chat. Never for hidden chats,
+nor for a muted chat.
 
 **Why:** a muted chat still counts in the list, so nothing that came is lost: only the phone stops calling you to it.
 Its sounds are kept on this phone only, with the chat in the space's encrypted data, as each phone has sounds of its

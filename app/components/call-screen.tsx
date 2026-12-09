@@ -101,7 +101,7 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
   const canChat = call.video && call.peer.startsWith(CONTACT_PREFIX) && !nameless && state === 'connected';
   function openChat() {
     // The chat screen gives the call its words: from the home screen it opens under the call first.
-    if (!callChatNow()) router.push({ pathname: '/chat', params: { contact: identity } });
+    if (!callChatNow(call.peer)) router.push({ pathname: '/chat', params: { contact: identity } });
     setChatting(true);
   }
   const [quality, setQuality] = useState<Quality | null>(null);

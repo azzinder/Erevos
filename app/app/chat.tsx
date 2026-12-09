@@ -45,7 +45,7 @@ import { IcsSheet, ReminderForSheet } from '../components/ics-sheet';
 import { randomBytes } from '../lib/crypto';
 import { ICS_BYTES, isIcs, readIcs, writeIcs, type IcsEvent } from '../lib/ics';
 import { AUTO_TAKE, FileGoneError, fileSize, keepFile, MAX_FILE, offerRef, onRelay, PiecesMissingError, readFile, sendFile, takeFile, takeOffRelay, takesItself, bytesSource, refSource, type FileOffer, type Source } from '../lib/attachments';
-import { canRingInBackground, loadMessageNotices, loadRingInBackground, messageCameAt, messageGone, screenOfChat, screenOfHidden, showOnScreen } from '../lib/background';
+import { canRingInBackground, loadMessageNotices, loadRingInBackground, messageCameAt, messageGone, screenOfChat, screenOfHidden, showOnScreen, wantNotices } from '../lib/background';
 import { cleanFileName, cleanMime, deleteChunks, mimeOf, type FileKind, type FileMeta, type FileRef } from '../lock/attachment-files';
 import { CAN_TAKE_PHOTOS, NoCameraError, pickPhoto, type PhotoQuality } from '../lib/pick-photo';
 import { readQrPhoto } from '../lib/read-qr';
@@ -662,6 +662,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [directOn, setDirectOn] = useState(!SAMSUNG);
   const [awareOn, setAwareOn] = useState(!SAMSUNG);
   const [contacts, setContacts] = useState<ContactInfo[]>([]);
+  // Android asks whether Erevos may show notices once there is someone to hear from, so a first
+  // message that comes in the background shows (FABLE! ο2; lib/background.ts wantNotices).
+  const anyContact = contacts.length > 0;
+  useEffect(() => {
+    if (anyContact) wantNotices();
+  }, [anyContact]);
   const [selected, setSelected] = useState<string | null>(initial);
   // Its last messages rise in as a chat opens, with the motion effects on (#139 Ε6).
   const threadOpening = useOpening(selected);
@@ -1042,9 +1048,20 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   });
   hiddenCalls.current.nameless = callOnly;
   // The chat over a video call (#145 Ξ, lib/call-chat.ts): this screen's messages and its Send, read when the call asks.
-  const forCall = useRef({ messages: [] as Message[], send: (_peer: string, _text: string) => Promise.resolve() });
-  forCall.current = { messages, send: (peer, text) => send(0, false, { text }, peer) };
-  useEffect(() => setCallChat({ lines: (peer) => lastLines(forCall.current.messages, peer), send: (peer, text) => forCall.current.send(peer, text) }), []);
+  // Only this screen's own contacts (its space, or its hidden place), and never a chat with a PIN
+  // that is not open with it now (FABLE! ξ1, ξ3); call lines and other kinds stay out (ξ2).
+  const forCall = useRef({ messages: [] as Message[], contacts: [] as ContactInfo[], unlocked: '', hidden: false, send: (_peer: string, _text: string) => Promise.resolve() });
+  forCall.current = { messages, contacts, unlocked, hidden: !!hiddenKey, send: (peer, text) => send(0, false, { text }, peer) };
+  useEffect(() => {
+    const contactOf = (peer: string) => forCall.current.contacts.find((c) => `${CONTACT_PREFIX}${c.identity}` === peer);
+    const closed = (peer: string) => !forCall.current.hidden && !!contactOf(peer)?.locked && forCall.current.unlocked !== peer;
+    return setCallChat({
+      has: (peer) => !!contactOf(peer),
+      closed,
+      lines: (peer) => (closed(peer) ? [] : lastLines(forCall.current.messages.filter((m) => !isCallLine(m.text)), peer)),
+      send: (peer, text) => (closed(peer) ? Promise.reject(new Error(t('This chat has a PIN. Open it with its PIN to write here.'))) : forCall.current.send(peer, text)),
+    });
+  }, []);
   useEffect(() => callChatChanged(), [messages]);
   const callPlace = hiddenKey ? hiddenCalls.current : spaceCalls;
   // Answered with no PIN: once the call it answered has come and ended, or none came in time, the

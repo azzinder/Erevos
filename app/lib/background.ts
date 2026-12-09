@@ -201,8 +201,10 @@ export function messageCame(quiet = false, where = '', chat = where, times = 1, 
   // Another chat is open: a strip over it says who wrote, with Reply (components/in-app-notice.tsx).
   if (inAppWanted(appShown(), where, chat, onScreen)) noticeInApp(chat);
   count.came(where, chat, times, tag);
-  // Urgent and important come down over the screen, on channels of their own (a build before them as usual).
-  const loud = !silent && !sound && (level === 'urgent' || level === 'important') ? level : '';
+  // Urgent and important come down over the screen, on channels of their own (a build before them as usual),
+  // with those channels' sound rather than the chat's own: only they come down, and urgent through Do
+  // not disturb (FABLE! ο3).
+  const loud = !silent && (level === 'urgent' || level === 'important') ? level : '';
   try {
     if (loud && callAudio?.tellMessagesAs) callAudio.tellMessagesAs(unseenCount(), false, null, loud);
     else if (silent || !sound) callAudio?.tellMessages?.(unseenCount(), silent);

@@ -1550,12 +1550,13 @@ molestar, donde el teléfono lo permite; **Importante** baja sobre la pantalla y
 **Normal** es como dicen los ajustes de la app; **Silencioso** muestra el aviso sin sonido; **Solo en la lista** está
 silenciado para siempre. Las **Horas de silencio** están en **Ajustes** → **Notificaciones** → **En segundo plano**: desde las
 22:00, las 23:00 o medianoche, un mensaje no suena, salvo que su chat sea Urgente o Importante; las llamadas suenan.
-Android pregunta si Erevos puede mostrar avisos cuando llega el primer mensaje o la primera llamada, no al abrir Erevos
+Android pregunta si Erevos puede mostrar avisos cuando tienes un primer contacto, o cuando llega el primer mensaje o la primera llamada, no al abrir Erevos
 por primera vez.
+Urgente e Importante suenan con su propio sonido, no con uno elegido para el chat.
 
 **Dentro de Erevos:** con un chat abierto, un mensaje en otro chat del espacio muestra arriba una franja unos
-segundos, con quién escribió, una línea suya (ninguna donde la lista no la muestra, como en un chat con PIN o un
-mensaje que desaparece) y **Responder**, que abre ese chat. Nunca para chats ocultos, ni para un chat silenciado.
+segundos, con quién escribió, **Mensaje nuevo** (nunca sus palabras) y **Responder**, que abre ese chat. Nunca para chats
+ocultos, ni para un chat silenciado.
 
 **Por qué:** un chat silenciado sigue contando en la lista, para que no se pierda nada de lo que llegó: solo el
 teléfono deja de llamarte a él. Sus sonidos se guardan solo en este teléfono, con el chat en los datos cifrados del

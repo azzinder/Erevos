@@ -10,6 +10,10 @@
 export type CallChatLine = { id: number; mine: boolean; text: string; at: number };
 
 export type CallChat = {
+  /** Whether `peer` is one of this chat screen's contacts (its space, or its hidden place). */
+  has(peer: string): boolean;
+  /** Whether the chat with `peer` has a PIN and is not open with it now: then nothing of it shows over the call (FABLE! ξ1). */
+  closed(peer: string): boolean;
   /** The latest lines of the chat with `peer` (`contact:` and the key), oldest first. */
   lines(peer: string): CallChatLine[];
   /** Sends `text` to `peer`, as the chat's Send does. */
@@ -19,21 +23,28 @@ export type CallChat = {
 /** The most lines shown over a call. */
 export const CALL_CHAT_LINES = 30;
 
-let chat: CallChat | null = null;
+// Each chat screen there gives one, by place (FABLE! ξ3): the main space's and a hidden place's
+// can both be mounted; a call is answered by the one whose contact it is, the latest first.
+const chats: CallChat[] = [];
 const listeners = new Set<() => void>();
 
 /** Gives the call its chat, while the chat screen is there. Returns how to take it back. */
 export function setCallChat(given: CallChat): () => void {
-  chat = given;
+  chats.push(given);
   listeners.forEach((listener) => listener());
   return () => {
-    if (chat !== given) return;
-    chat = null;
+    const at = chats.indexOf(given);
+    if (at < 0) return;
+    chats.splice(at, 1);
     listeners.forEach((listener) => listener());
   };
 }
 
-export const callChatNow = (): CallChat | null => chat;
+/** The chat screen that holds the chat with `peer`, if one is there. */
+export function callChatNow(peer: string): CallChat | null {
+  for (let i = chats.length - 1; i >= 0; i -= 1) if (chats[i].has(peer)) return chats[i];
+  return null;
+}
 
 /** Something in the chat changed: a message came or went. */
 export function callChatChanged(): void {
@@ -45,10 +56,33 @@ export function onCallChat(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-/** Of a chat's messages, the latest lines with words for `peer`, oldest first. */
-export function lastLines(messages: readonly { id: number; peer: string; mine: boolean; text: string; at: number }[], peer: string, most = CALL_CHAT_LINES): CallChatLine[] {
-  const mine = messages.filter((m) => m.peer === peer && m.text.trim().length > 0);
-  return mine.slice(-most).map(({ id, mine: ours, text, at }) => ({ id, mine: ours, text, at }));
+/** A message as lastLines reads it: what else it is, so that only plain words show. */
+type LineOf = {
+  id: number;
+  peer: string;
+  mine: boolean;
+  text: string;
+  at: number;
+  until?: number;
+  lasts?: number;
+  voice?: unknown;
+  file?: unknown;
+  place?: unknown;
+  poll?: unknown;
+  card?: unknown;
+  pay?: unknown;
+  sticker?: unknown;
+  seenOnce?: number;
+};
+
+/** Whether a message is plain words, to show over a call: no file, voice, place, poll, card or payment, nothing that disappears or is seen once (FABLE! ξ2). */
+export const plainLine = (m: LineOf): boolean =>
+  m.text.trim().length > 0 && !m.until && !m.lasts && !m.voice && !m.file && !m.place && !m.poll && !m.card && !m.pay && !m.sticker && !m.seenOnce;
+
+/** Of a chat's messages, the latest plain lines for `peer`, oldest first. */
+export function lastLines(messages: readonly LineOf[], peer: string, most = CALL_CHAT_LINES): CallChatLine[] {
+  const theirs = messages.filter((m) => m.peer === peer && plainLine(m));
+  return theirs.slice(-most).map(({ id, mine: ours, text, at }) => ({ id, mine: ours, text, at }));
 }
 
 /** Where the chat lies over the call, and how big. */
