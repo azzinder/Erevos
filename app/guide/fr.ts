@@ -1865,6 +1865,9 @@ appel manqué.
   soi-même.
 - **Changer de caméra :** **Retourner** passe à la caméra suivante. Sur un ordinateur, il ne s’affiche que s’il y a plus
   d’une caméra.
+- **La discussion sur la vidéo :** dans un appel vidéo avec un contact, **Discussion** pose la discussion sur son
+  image, transparente : fais-la glisser par le haut, agrandis-la ou réduis-la par le coin, et écris comme dans la
+  discussion. ✕ ou **Discussion** à nouveau la cache. Pas dans les appels de groupe.
 - **Comment l'appel est relié :** maintenez un instant l'écran de l'appel pour voir quelle part du son de l'autre a été
   perdue ou a dû être comblée, ce qui s'entend comme des coupures, combien de fois, le temps d'aller-retour, le chemin de
   l'appel et le temps qu'il a fallu pour sonner et se connecter. Un toucher le ferme. C'est mesuré sur votre téléphone

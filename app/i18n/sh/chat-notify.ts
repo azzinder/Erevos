@@ -30,4 +30,8 @@ export const chatNotify: Record<string, string> = {
   "In those hours a message makes no sound: its notice shows quietly. Chats marked Urgent or Important still sound, and calls ring.": "U tim satima poruka ne zvoni: obavještenje se pokazuje tiho. Razgovori označeni kao Hitno ili Važno i dalje zvone, a pozivi zvone.",
   "New message": "Nova poruka",
   "Opens the chat it came in": "Otvara razgovor u koji je stigla",
+  "Close the chat": "Zatvori razgovor",
+  "Opening the chat…": "Razgovor se otvara…",
+  "Nothing written yet.": "Još ništa nije napisano.",
+  "Drag to make the chat bigger or smaller": "Povucite da razgovor bude veći ili manji",
 };

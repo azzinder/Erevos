@@ -1775,6 +1775,9 @@ una chiamata persa.
   e sé stesso.
 - **Cambiare fotocamera:** **Gira** passa alla fotocamera successiva. Su un computer compare solo se c’è più di una
   fotocamera.
+- **La chat sul video:** in una videochiamata con un contatto, **Chat** mette la chat sopra la sua immagine,
+  trasparente: trascinala dall’alto, ingrandiscila o rimpiccioliscila dall’angolo e scrivi come nella chat. ✕ o di
+  nuovo **Chat** la nasconde. Non nelle chiamate di gruppo.
 - **Come si collega la chiamata:** tieni premuto per un momento lo schermo della chiamata per vedere quanto audio
   dell'altro si è perso o è stato ricostruito, che si sente come vuoti, quante volte è successo, il tempo di andata e
   ritorno, il percorso della chiamata e quanto ci ha messo a squillare e a collegarsi. Un tocco lo chiude. Si misura solo

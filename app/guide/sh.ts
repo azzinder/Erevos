@@ -1697,6 +1697,9 @@ mikrofon, uključiti ili isključiti zvučnik, isključiti kameru, prebacivati s
   prozor u gornjem uglu, na oba telefona, pa svako vidi drugog i sebe.
 - **Promijeniti kameru:** **Promijeni kameru** prelazi na sljedeću kameru. Na računaru se prikazuje samo kad postoji
   više od jedne kamere.
+- **Razgovor preko videa:** u video pozivu sa kontaktom, **Razgovor** stavlja razgovor preko slike, providno:
+  povucite ga za vrh, povećajte ili smanjite za ugao, i pišite kao u razgovoru. ✕ ili ponovo **Razgovor** ga skriva.
+  Ne u grupnim pozivima.
 - **Kako se poziv povezuje:** zadrži ekran poziva pritisnutim na trenutak da vidiš koliko je zvuka druge strane
   izgubljeno ili moralo biti popunjeno, što se čuje kao prekidi, koliko puta se to desilo, vrijeme tamo i natrag, put
   poziva i koliko je trebalo da zazvoni i da se poveže. Dodir ga zatvara. Mjeri se samo na tvom telefonu i pomaže da se

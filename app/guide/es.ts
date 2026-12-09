@@ -1767,6 +1767,9 @@ trasera, y **Colgar**. Cada llamada deja una línea en el chat, como cuánto dur
   a una ventana pequeña en la esquina superior, en ambos teléfonos, para que cada uno vea al otro y a sí mismo.
 - **Cambiar de cámara:** **Girar** pasa a la siguiente cámara. En un ordenador solo aparece cuando hay más de una
   cámara.
+- **Chat sobre el vídeo:** en una videollamada con un contacto, **Chat** pone el chat sobre su imagen, transparente:
+  arrástralo por arriba, agrándalo o achícalo por la esquina y escribe como en el chat. ✕ o **Chat** otra vez lo
+  ocultan. No en llamadas de grupo.
 - **Cómo se conecta la llamada:** mantén pulsada un momento la pantalla de la llamada para ver cuánto sonido del otro
   se perdió o hubo que rellenar, lo que se oye como cortes, cuántas veces pasó, el tiempo de ida y vuelta, el camino de la
   llamada y cuánto tardó en sonar y en conectarse. Un toque lo cierra. Se mide solo en tu teléfono y ayuda a saber por

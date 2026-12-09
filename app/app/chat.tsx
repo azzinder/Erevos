@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { callChatChanged, lastLines, setCallChat } from '../lib/call-chat';
 import { AppState, BackHandler, Linking, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -1039,6 +1040,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     torChat: async (identity) => latest.current.chats()?.torChat(identity) ?? false,
   });
   hiddenCalls.current.nameless = callOnly;
+  // The chat over a video call (#145 Ξ, lib/call-chat.ts): this screen's messages and its Send, read when the call asks.
+  const forCall = useRef({ messages: [] as Message[], send: (_peer: string, _text: string) => Promise.resolve() });
+  forCall.current = { messages, send: (peer, text) => send(0, false, { text }, peer) };
+  useEffect(() => setCallChat({ lines: (peer) => lastLines(forCall.current.messages, peer), send: (peer, text) => forCall.current.send(peer, text) }), []);
+  useEffect(() => callChatChanged(), [messages]);
   const callPlace = hiddenKey ? hiddenCalls.current : spaceCalls;
   // Answered with no PIN: once the call it answered has come and ended, or none came in time, the
   // hidden chats close again, having shown nothing.

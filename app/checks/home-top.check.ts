@@ -359,3 +359,17 @@ test('a strip inside Erevos for a message in another chat of the space: never th
   const background = readFileSync(new URL('../lib/background.ts', import.meta.url), 'utf8');
   assert.match(background, /if \(inAppWanted\(appShown\(\), where, chat, onScreen\)\) noticeInApp\(chat\);/);
 });
+
+test('the chat over a 1:1 video call: its latest lines with words, kept on the screen, at least its smallest; only for a contact', async () => {
+  const { lastLines, keptPanel, PANEL_LEAST } = await import('../lib/call-chat');
+  const m = (id: number, peer: string, text: string, mine = false) => ({ id, peer, text, mine, at: id });
+  const lines = lastLines([m(1, 'contact:a', 'hi'), m(2, 'contact:b', 'other'), m(3, 'contact:a', '  '), m(4, 'contact:a', 'yes', true)], 'contact:a');
+  assert.deepEqual(lines.map((l) => l.id), [1, 4]);
+  assert.equal(lastLines(Array.from({ length: 50 }, (_, i) => m(i, 'contact:a', 'x')), 'contact:a').length, 30);
+  assert.deepEqual(keptPanel({ x: -50, y: -50, w: 10, h: 10 }, 400, 800, 40, 100), { x: 8, y: 48, w: PANEL_LEAST.w, h: PANEL_LEAST.h });
+  assert.deepEqual(keptPanel({ x: 390, y: 790, w: 2000, h: 2000 }, 400, 800, 40, 100), { x: 8, y: 48, w: 384, h: 644 });
+  const screen = readFileSync(new URL('../components/call-screen.tsx', import.meta.url), 'utf8');
+  assert.match(screen, /const canChat = call\.video && call\.peer\.startsWith\(CONTACT_PREFIX\) && !nameless && state === 'connected';/);
+  const group = readFileSync(new URL('../components/group-call-screen.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(group, /CallChatPanel/);
+});

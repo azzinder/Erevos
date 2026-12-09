@@ -1761,6 +1761,9 @@ durou, ou uma chamada perdida.
 - **Sua própria imagem:** numa videochamada sua câmera ocupa a tela até chegar a imagem do outro; depois vai para uma
   janela pequena no canto de cima, nos dois celulares, para cada um ver o outro e a si mesmo.
 - **Trocar de câmera:** **Virar** passa para a câmera seguinte. Num computador só aparece quando há mais de uma câmera.
+- **Conversa sobre o vídeo:** numa videochamada com um contato, **Conversa** coloca a conversa sobre a imagem dele,
+  transparente: arraste pelo topo, aumente ou diminua pelo canto e escreva como na conversa. ✕ ou **Conversa** de novo
+  a esconde. Não em chamadas de grupo.
 - **Como a chamada se conecta:** segure a tela da chamada por um momento para ver quanto do som do outro se perdeu ou
   precisou ser preenchido, o que se ouve como falhas, quantas vezes isso aconteceu, o tempo de ida e volta, o caminho da
   chamada e quanto demorou para tocar e para conectar. Um toque fecha. É medido só no seu celular e ajuda a descobrir por

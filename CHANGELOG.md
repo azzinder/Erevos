@@ -12,6 +12,8 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Chat over the video** (#145, part Ξ): in a video call with a contact, **Chat** lays the chat over their picture,
+  see-through, dragged by its top and sized by its corner, to read and write without leaving the call. Not in group calls.
 - **A strip for another chat** (#145, part Ο): with a chat open, a message in another chat of the space shows at the
   top for a few seconds who wrote, a line of it where the list shows one, and **Reply**. Never for hidden or muted chats.
 - **How a chat tells you** (#145, part Ο): in a chat's **Notifications**, five levels: **Urgent** (comes down over the

@@ -30,4 +30,8 @@ export const chatNotify: Record<string, string> = {
   "In those hours a message makes no sound: its notice shows quietly. Chats marked Urgent or Important still sound, and calls ring.": "En esas horas un mensaje no suena: su aviso aparece en silencio. Los chats marcados como Urgente o Importante siguen sonando, y las llamadas suenan.",
   "New message": "Mensaje nuevo",
   "Opens the chat it came in": "Abre el chat en el que llegó",
+  "Close the chat": "Cerrar el chat",
+  "Opening the chat…": "Abriendo el chat…",
+  "Nothing written yet.": "Aún no hay nada escrito.",
+  "Drag to make the chat bigger or smaller": "Arrastra para agrandar o achicar el chat",
 };

@@ -1886,6 +1886,9 @@ und **Auflegen**. Jeder Anruf hinterlässt eine Zeile im Chat, etwa wie lange er
   Person und euch selbst seht.
 - **Kamera wechseln:** **Wechseln** geht zur nächsten Kamera. Auf einem Computer erscheint es nur, wenn es mehr als eine
   Kamera gibt.
+- **Chat über dem Video:** In einem Videoanruf mit einem Kontakt legt **Chat** den Chat durchsichtig über das Bild:
+  oben ziehen, um ihn zu verschieben, an der Ecke größer oder kleiner machen, und schreiben wie im Chat. ✕ oder noch
+  einmal **Chat** blendet ihn aus. Nicht in Gruppenanrufen.
 - **Wie der Anruf verbunden ist:** Halte den Anrufbildschirm kurz gedrückt, um zu sehen, wie viel vom Ton der anderen
   Seite verloren ging oder ergänzt werden musste, was als Lücken zu hören ist, wie oft das geschah, die Zeit hin und
   zurück, den Weg des Anrufs und wie lange es bis zum Klingeln und zur Verbindung dauerte. Ein Tippen schließt es. Es wird

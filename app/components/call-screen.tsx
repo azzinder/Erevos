@@ -9,12 +9,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Call } from '../lib/call';
 import { GAP_FILLED, readQuality, secondsBetween, type Quality, type SoundTotals } from '../lib/call-quality';
 import { callPermissions } from '../lib/call-permissions';
-import { callClock } from '../lib/calls';
+import { callClock, CONTACT_PREFIX } from '../lib/calls';
 import { headsetIn, soundInHeadset, soundName, soundShort, useCallSound } from '../lib/call-sound';
 import { press } from '../lib/haptics';
 import type { CallEnd } from '../lib/call-signal';
 import { t, mark } from '../lib/i18n';
 import { CallVideo } from './call-video';
+import { CallChatPanel } from './call-chat';
+import { callChatNow } from '../lib/call-chat';
+import { router } from 'expo-router';
 import { PersonIcon } from './icons';
 import { Halo } from './halo';
 import { KeyFace } from './key-face';
@@ -93,6 +96,14 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
   // How the call connects (lib/call-quality.ts), shown while the screen was held down; and of the
   // readings so far, how many had a gap in their sound.
   const [details, setDetails] = useState(false);
+  // The chat over the video (#145 Ξ): only with a contact, in a video call, with their name shown.
+  const [chatting, setChatting] = useState(false);
+  const canChat = call.video && call.peer.startsWith(CONTACT_PREFIX) && !nameless && state === 'connected';
+  function openChat() {
+    // The chat screen gives the call its words: from the home screen it opens under the call first.
+    if (!callChatNow()) router.push({ pathname: '/chat', params: { contact: identity } });
+    setChatting(true);
+  }
   const [quality, setQuality] = useState<Quality | null>(null);
   const [gaps, setGaps] = useState(0);
   const totals = useRef<SoundTotals | null>(null);
@@ -200,6 +211,7 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
         ) : null}
       </View>
       {details ? <CallDetails call={call} quality={quality} gaps={gaps} top={insets.top + 16} onClose={() => setDetails(false)} /> : null}
+      {chatting && canChat ? <CallChatPanel peer={call.peer} top={insets.top} bottom={insets.bottom + 120} onClose={() => setChatting(false)} /> : null}
       <View style={[styles.buttons, { paddingBottom: insets.bottom + 28 }]}>
         {call.askingVideo ? (
           <View style={styles.asking}>
@@ -229,6 +241,7 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
               <Round title={t('Camera on')} on onPress={() => withVideo(() => call.turnCameraOn())} />
             ) : null}
             {call.hasCamera && !call.cameraOff && call.cameras !== 1 ? <Round title={t('Flip')} onPress={() => call.switchCamera()} /> : null}
+            {canChat ? <Round title={t('Chat')} on={chatting} onPress={() => (chatting ? setChatting(false) : openChat())} /> : null}
             {!call.video && (call.canAddVideo || call.addingVideo) ? (
               <Round title={call.addingVideo ? t('Asking…') : t('Add video')} on={call.addingVideo} onPress={() => withVideo(() => call.addVideo())} />
             ) : null}
