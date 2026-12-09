@@ -67,7 +67,8 @@ and 0.1.15 never came out.
 - **Chats beside the list on a computer** (#139, part D): on the computer app, or a browser window at least 1000 points
   wide, the bar stands at the left (with **Settings** at its foot), the list beside it, and a contact's chat opens in the
   pane beside the list instead of over it; groups and other networks still open as their own screen. From 1280 points
-  wide, the contact's **Details** stand beside the chat in that pane.
+  wide, the contact's **Details** stand beside the chat in that pane, with the count of photos, videos and files; below
+  1440 points the list is narrower, so the chat keeps its room.
 
 - **What goes to linked devices** (#139, part E): under the devices, the phone's **Linked devices** shows what they get
   (chats, groups, contacts, files, read marks) and lets you tap the **Collection** and **SMS** on or off for them at any

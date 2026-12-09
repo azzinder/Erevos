@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { barTabs } from '../lib/bottom-bar';
+import { barTabs, listWidth, PANEL_WIDTH } from '../lib/bottom-bar';
 import { greeting, shownReminder, splitPinned, unreadSummary } from '../lib/home-summary';
 import { moves, riseDelay } from '../lib/motion';
 import { checkedLook, DEFAULT_LOOK } from '../theme/look';
@@ -92,4 +92,12 @@ test('screens come in from the right with the effects on, the bar\'s own by fadi
   assert.equal(screenAnimation(true, 'contacts'), 'fade');
   assert.equal(screenAnimation(true, 'devices'), 'fade');
   assert.equal(screenAnimation(false, 'chat'), 'none');
+});
+
+test('beside the details, the chat keeps room: the list narrows below 1440', () => {
+  assert.equal(listWidth(1000), 320);
+  assert.equal(listWidth(1439), 320);
+  assert.equal(listWidth(1440), 400);
+  // rail 88, list, details 340: at 1280 the chat has at least 500 points.
+  assert.ok(PANEL_WIDTH - 88 - listWidth(PANEL_WIDTH) - 340 >= 500);
 });

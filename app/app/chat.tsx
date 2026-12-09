@@ -6399,7 +6399,14 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // Sorted out only while the details or the lists show, a little at a time (lib/chat-media.ts
   // chatMediaSoon), so they open and close at once however long the chat, with what was imported;
   // null until then, and what was found before stays while it is sorted out again.
-  const mediaWanted = details || mediaOpen;
+  // On a wide screen's pane, 1280 points and more, the details of the contact stand beside the chat.
+  const panel = inPane && windowWide && !!selected?.startsWith(CONTACT_PREFIX) && shown && !gated;
+  // With the details beside the chat, the ones over it are not asked for: a tap on the name or on
+  // Verify while they stand there must not open them later by itself, when the window narrows.
+  useEffect(() => {
+    if (panel && details) setDetails(false);
+  }, [panel, details]);
+  const mediaWanted = details || mediaOpen || panel;
   const [mediaFound, setMediaFound] = useState<{ of: string; items: MediaItem[] } | null>(null);
   useEffect(() => {
     if (!mediaWanted) {
@@ -7892,8 +7899,6 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       ) : null}
     </KeyboardAwareScrollView>
   );
-  // On a wide screen's pane, 1280 points and more, the details of the contact stand beside the chat.
-  const panel = inPane && windowWide && !!selectedContact && shown && !gated;
 
   return (
     <SwipeBack onBack={goBack}>

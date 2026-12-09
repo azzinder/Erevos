@@ -42,3 +42,8 @@ export const SPLIT_WIDTH = 1000;
 
 /** From how wide a screen the contact's details stand beside a chat opened in the pane (#139 Δ3). */
 export const PANEL_WIDTH = 1280;
+
+/** How wide the list stands beside the chat: narrower below 1440 points, so the chat keeps its room beside the details. */
+export function listWidth(windowWidth: number): number {
+  return windowWidth >= 1440 ? 400 : 320;
+}

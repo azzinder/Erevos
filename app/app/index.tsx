@@ -28,7 +28,7 @@ import { BottomBar, SideRail } from '../components/bottom-bar';
 import { ChatView } from './chat';
 import { PinnedFaces, SummaryCards } from '../components/home-top';
 import { LockSign, ShortcutTile } from '../components/shortcut-tile';
-import { BAR_ROOM, SPLIT_WIDTH } from '../lib/bottom-bar';
+import { BAR_ROOM, SPLIT_WIDTH, listWidth } from '../lib/bottom-bar';
 import { greeting, splitPinned } from '../lib/home-summary';
 import { ListSection, Services, type Service } from '../components/services';
 import { SmsActions, type SmsTarget } from '../components/sms-actions';
@@ -1012,7 +1012,7 @@ function Home() {
   return (
     <View style={styles.split}>
     {split ? <SideRail current="messages" unread={tabUnread(allRows ?? [], 'all')} /> : null}
-    <View style={split ? styles.splitList : styles.splitWhole}>
+    <View style={split ? [styles.splitList, { width: listWidth(windowWidth) }] : styles.splitWhole}>
     <KeyboardPaddedView inset={insets.bottom} style={styles.container}>
       {walled && moving ? <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.background, opacity: veil }]} /> : null}
       {/* A swipe to the side goes to the chip beside (All messages, SMS, Erevos, Matrix, XMPP, Public, Nostr), on the rows too:
@@ -1426,7 +1426,7 @@ const makeStyles = (colors: Colors) =>
       backgroundColor: colors.ground,
     },
     split: { flex: 1, flexDirection: 'row' },
-    splitList: { width: 400, borderRightWidth: 1, borderRightColor: colors.border },
+    splitList: { borderRightWidth: 1, borderRightColor: colors.border },
     splitWhole: { flex: 1 },
     pane: { flex: 1 },
     paneEmpty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md },
