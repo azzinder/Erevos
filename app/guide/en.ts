@@ -178,6 +178,8 @@ and a contact's chat opens beside the list instead of over it; from 1280 points 
 
 **Voice messages:** a voice message shows a wave; tap or slide along it to go to that point, and it plays from there. While one plays, the speed beside it goes **1×**, **1.5×**, **2×** and back, for every voice message after it too while the chat is open. Written out with **In words** (on the phone only, never sent anywhere), its words show under it as well while the chat stays open.
 
+**Who reacted:** in a group, tap the reactions under a message to see who reacted, with **All** and a tab for each emoji with how many, **Newest first** or **Most used first**, and when this phone heard each one (not for reactions from before this update). Holding the message still opens its menu.
+
 **Pinned and archived:** hold any chat down on the home screen, a contact's or a group's{~, |}{+on Matrix, XMPP, Nostr or
 SMS}{-{~or an SMS conversation}}, for **Pin to the top**, **Archive** and, on Android, **Mute this chat**. At most 10 chats stay pinned. An
 archived chat leaves the list until a new message comes from it; tap **Archived** at the top to see what you archived,{~

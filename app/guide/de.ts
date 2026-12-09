@@ -193,6 +193,8 @@ Kontakts neben dem Chat.}
 
 **Sprachnachrichten:** Eine Sprachnachricht zeigt eine Welle; tippe oder wische darauf, um an diese Stelle zu springen, und sie spielt von dort. Während eine spielt, geht das Tempo daneben **1×**, **1.5×**, **2×** und zurück, auch für die folgenden, solange der Chat offen ist. Mit **In Worten** ausgeschrieben (nur auf dem Handy, nie gesendet), stehen ihre Worte auch darunter, solange der Chat offen bleibt.
 
+**Wer reagiert hat:** Tippe in einer Gruppe auf die Reaktionen unter einer Nachricht, um zu sehen, wer reagiert hat, mit **Alle** und einem Reiter je Emoji mit Anzahl, **Neueste zuerst** oder **Häufigste zuerst**, und wann dieses Handy davon erfuhr (nicht für Reaktionen von vor diesem Update). Langes Drücken öffnet weiter das Menü.
+
 **Angeheftet und archiviert:** Halte auf dem Startbildschirm einen beliebigen Chat gedrückt, den eines Kontakts oder
 einer Gruppe{~, |}{+bei Matrix, XMPP, Nostr oder SMS}{-{~auch eine SMS-Unterhaltung}}, für **Oben anheften**, **Archivieren** und, auf Android, **Diesen Chat
 stummschalten**. Höchstens 10 Chats bleiben angeheftet. Ein archivierter Chat verlässt die Liste, bis eine neue

@@ -185,6 +185,8 @@ contato ficam ao lado da conversa.}
 
 **Mensagens de voz:** uma mensagem de voz mostra uma onda; toque ou deslize sobre ela para ir a esse ponto, e ela toca dali. Enquanto toca, a velocidade ao lado passa por **1×**, **1.5×**, **2×** e volta, também para as seguintes enquanto a conversa está aberta. Escrita com **Em palavras** (só no celular, nunca enviada), suas palavras aparecem também embaixo enquanto a conversa fica aberta.
 
+**Quem reagiu:** em um grupo, toque nas reações sob uma mensagem para ver quem reagiu, com **Todas** e uma aba por emoji com quantas, **Mais recentes primeiro** ou **Mais usadas primeiro**, e quando este celular soube (não para reações de antes desta atualização). Segurar a mensagem ainda abre seu menu.
+
 **Fixadas e arquivadas:** segure qualquer conversa na tela inicial, de um contato{+ ou}{-{~,| ou}} de um grupo{-{~ ou de uma conversa de SMS}}{+, no Matrix, XMPP,
 Nostr ou SMS}, para **Fixar no topo**, **Arquivar** e, no Android, **Silenciar esta conversa**. No máximo 10 conversas
 ficam fixadas. Uma conversa arquivada sai da lista até chegar uma mensagem nova dela; toque em **Arquivadas** no topo

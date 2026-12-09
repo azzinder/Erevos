@@ -55,6 +55,8 @@ export type GroupParts = { re?: string; sticker?: string; place?: Place; poll?: 
  *  withSeen): a member is in one of them at most. */
 export type GroupMarks = {
   reactions?: Record<string, string>;
+  /** When each reaction came, as this phone heard it (#145 Ν): only those since this was kept. */
+  reactedAt?: Record<string, number>;
   votes?: Record<string, number[]>;
   pinned?: number;
   edited?: number;
@@ -225,6 +227,9 @@ function checkedParts(v: Record<string, unknown>, mine: boolean): GroupParts & G
   const preview = checkedPreview(v.preview);
   const card = checkedCard(v.card);
   const reactions = byMember(v.reactions, (emoji) => (isReactionEmoji(emoji) ? emoji : null));
+  // Only for a reaction still there.
+  const reactedAt = reactions ? byMember(v.reactedAt, (at) => (isTime(at) && at > 0 ? at : null)) : undefined;
+  const reactedKept = reactedAt ? Object.fromEntries(Object.entries(reactedAt).filter(([who]) => who in reactions!)) : {};
   const votes = poll ? byMember(v.votes, (chose) => checkedChoices(chose, poll.o.length, !!poll.m)) : undefined;
   return {
     ...(isTag(v.re) ? { re: v.re } : {}),
@@ -235,6 +240,7 @@ function checkedParts(v: Record<string, unknown>, mine: boolean): GroupParts & G
     ...(preview ? { preview } : {}),
     ...(v.forwarded === true ? { forwarded: true as const } : {}),
     ...(reactions ? { reactions } : {}),
+    ...(Object.keys(reactedKept).length > 0 ? { reactedAt: reactedKept } : {}),
     ...(votes ? { votes } : {}),
     ...(isTime(v.pinned) && v.pinned > 0 ? { pinned: v.pinned } : {}),
     ...(isTime(v.edited) && v.edited > 0 ? { edited: v.edited } : {}),

@@ -45,6 +45,7 @@ import { groupWord } from '../lib/protection';
 import { CardBubble, CardSheet, saveCard } from './card-share';
 import type { Answering, ComposerTile, DraftBox, Editing } from './composer';
 import { useGroupsWhere } from './groups-at';
+import { ReactionsSheet } from './reactions-sheet';
 import { MessageMenu, type MenuAction } from './message-menu';
 import { PlaceCard, Pinned, PreviewCard, Quote, Reactions } from './message-parts';
 import { PlaceSheet } from './place-sheet';
@@ -116,6 +117,8 @@ export function useGroupMessages({ id, info, messages, name, onNote, scroll, at,
   const where = useGroupsWhere();
   const { at: groupsAt } = where;
   const [menuFor, setMenuForNow] = useState<GroupMessage | null>(null);
+  // The message whose reactions are listed, who and when (#145 Ν).
+  const [reactionsFor, setReactionsFor] = useState<GroupMessage | null>(null);
   // Each opening of a message's menu, so each is a menu of its own (components/message-menu.tsx).
   const [menuTurn, setMenuTurn] = useState(0);
   const setMenuFor = (m: GroupMessage | null) => {
@@ -669,7 +672,7 @@ export function useGroupMessages({ id, info, messages, name, onNote, scroll, at,
     caption: (m: GroupMessage): string => [m.forwarded ? t('Forwarded') : '', m.edited ? t('Edited') : '', m.starred ? '★' : '', m.unsent ? t('Not sent by the phone') : '', markOf(m)].filter(Boolean).join('  ·  '),
     /** The reactions under a bubble. */
     reactions: (m: GroupMessage): ReactNode => (
-      <Reactions signs={Object.values(m.reactions ?? {})} mine={m.reactions?.['']} mineSide={!m.from} onPress={() => setMenuFor(m)} />
+      <Reactions signs={Object.values(m.reactions ?? {})} mine={m.reactions?.['']} mineSide={!m.from} onPress={() => setReactionsFor(m)} />
     ),
     /** The messages pinned, over the thread. */
     pinned: pinnedNow ? (
@@ -729,6 +732,16 @@ export function useGroupMessages({ id, info, messages, name, onNote, scroll, at,
     ],
     sheets: (
       <>
+        <ReactionsSheet
+          visible={reactionsFor !== null}
+          list={Object.entries(messages.find((m) => m.tag === reactionsFor?.tag)?.reactions ?? {}).map(([who, emoji]) => ({
+            who,
+            emoji,
+            at: messages.find((m) => m.tag === reactionsFor?.tag)?.reactedAt?.[who],
+          }))}
+          nameOf={(who) => (who ? name(who) : t('You'))}
+          onClose={() => setReactionsFor(null)}
+        />
         <MessageMenu
           key={`menu-${menuTurn}`}
           visible={menuFor !== null}

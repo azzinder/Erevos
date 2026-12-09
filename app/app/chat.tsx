@@ -8970,7 +8970,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 <Text variant="caption" tone="muted" style={styles.divider}>
                   {t('No messages yet. What you write here is end-to-end encrypted, and kept sealed on this phone.')}
                 </Text>
-                {selectedContact && !editing ? (
+                {/* Only with nothing typed, so nothing typed is lost to it. */}
+                {selectedContact && !editing && nothingTyped ? (
                   <Button
                     title={t('Say hello 👋')}
                     kind="secondary"

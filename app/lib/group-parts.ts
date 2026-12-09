@@ -155,6 +155,7 @@ export function withMarked(messages: GroupMessage[], from: string, marked: Marke
   if (marked.t === 'react') {
     if ((m.reactions?.[from] ?? '') === marked.emoji) return null;
     next.reactions = byMember(m.reactions, from, marked.emoji || null);
+    next.reactedAt = byMember(m.reactedAt, from, marked.emoji ? at : null);
   } else if (marked.t === 'pin') {
     if (!!m.pinned === marked.on) return null;
     next.pinned = marked.on ? at : undefined;
@@ -163,7 +164,7 @@ export function withMarked(messages: GroupMessage[], from: string, marked: Marke
     if (!chose) return null;
     next.votes = byMember(m.votes, from, chose.length > 0 ? chose : null);
   }
-  for (const key of ['reactions', 'pinned', 'votes'] as const) if (next[key] === undefined) delete next[key];
+  for (const key of ['reactions', 'reactedAt', 'pinned', 'votes'] as const) if (next[key] === undefined) delete next[key];
   return messages.map((old, j) => (j === i ? next : old));
 }
 

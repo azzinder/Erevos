@@ -229,3 +229,23 @@ test('a voice message: a wave the same for the same message, a touch goes to its
   const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
   assert.match(chat, /\{ from, rate: voiceRate \}/);
 });
+
+test('who reacted: a tab per emoji, the most used first; newest first, those with no time last; times kept as reactions come', async () => {
+  const { reactionTabs, reactedIn } = await import('../lib/reactions-list');
+  const list = [
+    { who: 'a', emoji: '👍', at: 10 },
+    { who: 'b', emoji: '❤️', at: 30 },
+    { who: 'c', emoji: '👍' },
+    { who: '', emoji: '👍', at: 20 },
+  ];
+  assert.deepEqual(reactionTabs(list), [{ emoji: '👍', n: 3 }, { emoji: '❤️', n: 1 }]);
+  assert.deepEqual(reactedIn(list, null, 'time').map((r) => r.who), ['b', '', 'a', 'c']);
+  assert.deepEqual(reactedIn(list, null, 'count').map((r) => r.who), ['', 'a', 'c', 'b']);
+  assert.deepEqual(reactedIn(list, '❤️', 'time').map((r) => r.who), ['b']);
+  const { withMarked } = await import('../lib/group-parts');
+  const base = [{ tag: 't1', from: 'f'.repeat(64), text: 'hi', at: 1 }] as never[];
+  const after = withMarked(base, '', { t: 'react', tag: 't1', emoji: '👍' }, 500) as { reactedAt?: Record<string, number> }[];
+  assert.deepEqual(after[0].reactedAt, { '': 500 });
+  const gone = withMarked(after as never[], '', { t: 'react', tag: 't1', emoji: '' }, 600) as { reactedAt?: Record<string, number> }[];
+  assert.equal(gone[0].reactedAt, undefined);
+});

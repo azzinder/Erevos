@@ -184,6 +184,8 @@ stanno accanto alla chat.}
 
 **Messaggi vocali:** un messaggio vocale mostra un’onda; tocca o scorri su di essa per andare a quel punto, e suona da lì. Mentre suona, la velocità accanto passa a **1×**, **1.5×**, **2×** e torna, anche per i successivi finché la chat è aperta. Scritto con **In parole** (solo sul telefono, mai inviato), le sue parole compaiono anche sotto finché la chat resta aperta.
 
+**Chi ha reagito:** in un gruppo, tocca le reazioni sotto un messaggio per vedere chi ha reagito, con **Tutto** e una scheda per ogni emoji con quante, **Prima le più recenti** o **Prima le più usate**, e quando questo telefono l’ha saputo (non per reazioni di prima di questo aggiornamento). Tenerlo premuto apre ancora il suo menu.
+
 **Fissate e archiviate:** tieni premuta una chat qualsiasi nella schermata principale, di un contatto o di un gruppo{~,
 |}{+su Matrix, XMPP, Nostr o SMS}{-{~o una conversazione SMS}}, per **Fissa in alto**, **Archivia** e, su Android, **Silenzia questa chat**. Al massimo
 10 chat restano fissate. Una chat archiviata lascia l’elenco finché non ne arriva un nuovo messaggio; tocca

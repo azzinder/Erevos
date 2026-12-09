@@ -28,4 +28,6 @@ export const groups: Record<string, string> = {
   "{a} and {b} are typing…": "{a} et {b} écrivent…",
   "To the message ↑": "Au message ↑",
   "Answer in the thread…": "Répondre dans le fil…",
+  "Reactions": "Réactions",
+  "Most used first": "Les plus utilisées d’abord",
 };

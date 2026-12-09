@@ -191,6 +191,8 @@ message vocal bougent pendant la lecture, une lumière lente tourne autour du mi
 
 **Messages vocaux :** un message vocal montre une onde ; touchez-la ou glissez dessus pour aller à ce point, et il joue de là. Pendant qu’il joue, la vitesse à côté passe à **1×**, **1.5×**, **2×** puis revient, aussi pour les suivants tant que la discussion est ouverte. Écrit avec **En mots** (sur le téléphone seulement, jamais envoyé), ses mots s’affichent aussi dessous tant que la discussion reste ouverte.
 
+**Qui a réagi :** dans un groupe, touchez les réactions sous un message pour voir qui a réagi, avec **Tous** et un onglet par emoji avec leur nombre, **Les plus récentes d’abord** ou **Les plus utilisées d’abord**, et quand ce téléphone l’a appris (pas pour les réactions d’avant cette mise à jour). Un appui long ouvre toujours son menu.
+
 **Épinglées et archivées :** garde le doigt sur n’importe quelle discussion de l’écran d’accueil, d’un contact ou d’un
 groupe{~, |}{+sur Matrix, XMPP, Nostr ou en SMS}{-{~ou d’une conversation SMS}}, pour **Épingler en haut**, **Archiver** et, sur Android, **Mettre cette
 discussion en sourdine**. Au plus 10 discussions restent épinglées. Une discussion archivée quitte la liste jusqu’à ce

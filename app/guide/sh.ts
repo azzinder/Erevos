@@ -179,6 +179,8 @@ razgovora.}
 
 **Glasovne poruke:** glasovna poruka pokazuje talas; dodirnite ga ili prevucite po njemu da odete na tu tačku, i svira odatle. Dok svira, brzina pored ide **1×**, **1.5×**, **2×** i nazad, i za sljedeće dok je razgovor otvoren. Ispisana sa **Riječima** (samo na telefonu, nikad poslano), njene riječi se vide i ispod dok razgovor ostaje otvoren.
 
+**Ko je reagovao:** u grupi dodirnite reakcije ispod poruke da vidite ko je reagovao, sa **Svi** i karticom za svaki emoji s brojem, **Najnoviji prvi** ili **Najčešće prvo**, i kada je ovaj telefon saznao (ne za reakcije od prije ovog ažuriranja). Dugi pritisak i dalje otvara meni.
+
 **Prikvačeni i arhivirani:** na početnom ekranu zadržite bilo koji razgovor, s kontaktom ili grupom{+, na Matrixu,
 XMPP-u, Nostru ili u SMS-u}{-{~, pa i SMS razgovor}}, za **Prikvači na vrh**, **Arhiviraj** i, na Androidu, **Utišaj ovaj razgovor**. Najviše 10
 razgovora ostaje prikvačeno. Arhivirani razgovor napušta popis dok iz njega ne stigne nova poruka; dodirnite

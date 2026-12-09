@@ -12,6 +12,8 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Who reacted** (#145, part Ν): in a group, a tap on a message's reactions lists who reacted, a tab per emoji with
+  how many, newest or most used first, and when (kept from now on).
 - **Voice messages** (#145, part Ν): a wave to tap or slide along to go to any point, the speed **1× / 1.5× / 2×** beside
   the one playing, and the words written out with **In words** shown under it while the chat is open.
 - **A contact's details on a phone** (#145, part Θ5): round **Call**, **Video**, **Mute chat**, **Search** and **Rename**,
