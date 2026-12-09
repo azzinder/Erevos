@@ -1181,8 +1181,9 @@ beide Schlüssel, wer ihr seid.
 **Das Etikett unter dem Namen:** oben in jedem Chat sagt ein Etikett in Worten und Farbe, wie er geschützt ist.
 **Verschlüsselt · Verifiziert** (grün): Ende-zu-Ende verschlüsselt, und du hast persönlich geprüft, dass es die Person
 ist. **Verschlüsselt · Nicht verifiziert** (orange): Ende-zu-Ende verschlüsselt, aber der Name allein beweist nichts,
-bis du prüfst. **Ende-zu-Ende-verschlüsselt** (grün): eine Gruppe oder ein Chat auf einem verknüpften Gerät, ohne
-Prüfung zum Zeigen. {+**Nur bis zum Server** (grau): ein Matrix- oder XMPP-Chat ohne Ende-zu-Ende-Verschlüsselung, den
+bis du prüfst. **Ende-zu-Ende-verschlüsselt** (grün): ein Chat auf einem verknüpften Gerät, ohne
+Prüfung zum Zeigen; eine Gruppe sagt es unter ihrem Namen. {+**Verschlüsselt · Schlüssel nicht verglichen** (orange):
+ein XMPP- oder Matrix-Chat, dessen Geräteschlüssel so genommen wurden, wie der Server sie gab. **Nur bis zum Server** (grau): ein Matrix- oder XMPP-Chat ohne Ende-zu-Ende-Verschlüsselung, den
 der Server lesen kann. }{~**Nicht verschlüsselt** (rot): SMS, die der Mobilfunkanbieter lesen kann. }Tippe auf das
 Etikett, um zu sehen, was vor wem geschützt ist; steht dort Nicht verifiziert, öffnet **Kontakt verifizieren** die
 Sicherheitsnummer. Halte eine Nachricht gedrückt, um zu sehen, wo sie ist: **Wartet auf diesem Telefon**, **Auf dem

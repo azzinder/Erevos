@@ -1036,7 +1036,8 @@ own screen checks nothing, and a photo of the code says nothing of who you are t
 **The label under the name:** at the top of each chat a label says, in words and colour, how it is protected.
 **Encrypted · Verified** (green): end-to-end encrypted, and you checked in person that it is them. **Encrypted · Not
 verified** (amber): end-to-end encrypted, but the name alone proves nothing until you check. **End-to-end encrypted**
-(green): a group, or a chat on a linked device, with no check to show. {+**Only to the server** (grey): a Matrix or
+(green): a chat on a linked device, with no check to show; a group says so under its name. {+**Encrypted · Keys not
+compared** (amber): an XMPP or Matrix chat whose devices' keys were taken as the server gave them. **Only to the server** (grey): a Matrix or
 XMPP chat without end-to-end encryption, which the server can read. }{~**Not encrypted** (red): SMS, which the phone
 company can read. }Tap the label to see what is kept from whom; when it says Not verified, **Verify contact** opens the
 safety number. Hold a message down to see where it is: **Waits on this phone**, **On the server, encrypted**,

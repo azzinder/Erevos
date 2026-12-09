@@ -816,7 +816,7 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
             {jid}
           </Text>
           {/* How it is protected, as every chat says it (#136). */}
-          <ProtectionLabel level={channel || plain ? 'server' : 'e2e'} name={name} />
+          <ProtectionLabel level={channel || plain ? 'server' : 'unchecked'} name={name} />
           <Text variant="caption" tone="muted">
             {how}
           </Text>

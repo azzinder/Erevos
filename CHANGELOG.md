@@ -48,7 +48,8 @@ and 0.1.15 never came out.
   fields, and a ring in the look's colour shows where it is; a mouse click on a button shows none.
 
 - **Every chat says how it is protected** (#136): under the name, a label in words and colour: **Encrypted · Verified**,
-  **Encrypted · Not verified**, **End-to-end encrypted** (on a linked device, in Nostr chats), **Only to the server** (a
+  **Encrypted · Not verified**, **Encrypted · Keys not compared** (XMPP OMEMO, an encrypted Matrix room: their devices'
+  keys as the server gave them), **End-to-end encrypted** (on a linked device, in Nostr chats), **Only to the server** (a
   Matrix room or XMPP chat without end-to-end encryption, an XMPP channel) or **Not encrypted** (SMS). A tap says what
   is kept from whom, and **Verify contact** opens the safety number. Holding a message down says where it is now, in the
   same words in every chat: **Waits on this phone**, **On the server, encrypted**, **Reached their phone**, **Read**.

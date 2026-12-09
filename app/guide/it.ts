@@ -1110,7 +1110,9 @@ chiavi.
 **L’etichetta sotto il nome:** in alto in ogni chat un’etichetta dice, con parole e colore, come è protetta.
 **Crittografato · Verificato** (verde): crittografato end-to-end, e hai verificato di persona che è proprio lei o lui. **Crittografato ·
 Non verificato** (arancione): crittografato end-to-end, ma il nome da solo non prova nulla finché non verifichi. **Crittografato
-end-to-end** (verde): un gruppo, o una chat su un dispositivo collegato, senza verifica da mostrare. {+**Solo fino al
+end-to-end** (verde): una chat su un dispositivo collegato, senza verifica da mostrare; un gruppo lo dice
+sotto il suo nome. {+**Crittografato · Chiavi non confrontate** (arancione): una chat XMPP o Matrix le cui chiavi dei
+dispositivi sono state prese come le ha date il server. **Solo fino al
 server** (grigio): una chat Matrix o XMPP senza crittografia end-to-end, che il server può leggere. }{~**Non cifrato**
 (rosso): gli SMS, che l’operatore telefonico può leggere. }Tocca l’etichetta per vedere cosa è nascosto a chi; quando
 dice Non verificato, **Verifica contatto** apre il codice di sicurezza. Tieni premuto un messaggio per vedere dov’è:

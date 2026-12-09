@@ -689,7 +689,7 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
           <Text variant="bodyStrong">{t('Happens at once')}</Text>
           <ToldLines good={lostDeviceTold().now} />
           <Text variant="bodyStrong">{t('Does not happen')}</Text>
-          <ToldLines bad={lostDeviceTold().not} />
+          <ToldLines bad={holder.on === lostDevice.id ? [...lostDeviceTold().not, t('Unlinked now, this phone shows each of the groups as left, unless they are still on their way to it: those stay here. Do it if the device is lost.')] : lostDeviceTold().not} />
           <Button title={t('Unlink now')} kind="danger" disabled={busy} onPress={() => void unlinkLost(lostDevice)} />
         </>
       ) : null}

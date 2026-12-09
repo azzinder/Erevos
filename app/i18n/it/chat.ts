@@ -427,6 +427,8 @@ export const chat: Record<string, string> = {
   'Write the message first, then choose when it goes.': 'Scrivi prima il messaggio, poi scegli quando parte.',
   "Encrypted · Verified": "Crittografato · Verificato",
   "Encrypted · Not verified": "Crittografato · Non verificato",
+  "Encrypted · Keys not compared": "Crittografato · Chiavi non confrontate",
+  "The keys of their devices were not compared here: the server could add one.": "Le chiavi dei suoi dispositivi non sono state confrontate qui: il server potrebbe aggiungerne uno.",
   "Only to the server": "Solo fino al server",
   "Not encrypted": "Non cifrato",
   "No one in between reads the messages, not the server either.": "Nessuno in mezzo legge i messaggi, nemmeno il server.",

@@ -1113,8 +1113,9 @@ dos claves.
 **La etiqueta bajo el nombre:** arriba en cada chat una etiqueta dice, con palabras y color, cómo está protegido.
 **Cifrado · Verificado** (verde): cifrado de extremo a extremo, y comprobaste en persona que es esa persona. **Cifrado ·
 Sin verificar** (ámbar): cifrado de extremo a extremo, pero el nombre solo no prueba nada hasta que lo compruebes.
-**Cifrado de extremo a extremo** (verde): un grupo, o un chat en un dispositivo vinculado, sin comprobación que mostrar.
-{+**Solo hasta el servidor** (gris): un chat de Matrix o XMPP sin cifrado de extremo a extremo, que el servidor puede
+**Cifrado de extremo a extremo** (verde): un chat en un dispositivo vinculado, sin comprobación que mostrar; un grupo
+lo dice bajo su nombre. {+**Cifrado · Claves sin comparar** (ámbar): un chat de XMPP o Matrix cuyas claves de
+dispositivos se tomaron tal como las dio el servidor. **Solo hasta el servidor** (gris): un chat de Matrix o XMPP sin cifrado de extremo a extremo, que el servidor puede
 leer. }{~**Sin cifrar** (rojo): SMS, que la compañía telefónica puede leer. }Toca la etiqueta para ver qué se oculta a
 quién; si dice Sin verificar, **Verificar contacto** abre el número de seguridad. Mantén pulsado un mensaje para ver
 dónde está: **Espera en este teléfono**, **En el servidor, cifrado**, **Llegó a su teléfono** o **Leído**. Un mensaje

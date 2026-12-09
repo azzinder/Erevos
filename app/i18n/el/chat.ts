@@ -428,6 +428,8 @@ export const chat: Record<string, string> = {
   'Write the message first, then choose when it goes.': 'Γράψε πρώτα το μήνυμα και μετά διάλεξε πότε θα φύγει.',
   "Encrypted · Verified": "Κρυπτογραφημένο · Επαληθεύτηκε",
   "Encrypted · Not verified": "Κρυπτογραφημένο · Δεν επαληθεύτηκε",
+  "Encrypted · Keys not compared": "Κρυπτογραφημένο · Κλειδιά χωρίς σύγκριση",
+  "The keys of their devices were not compared here: the server could add one.": "Τα κλειδιά των συσκευών τους δεν συγκρίθηκαν εδώ: ο server θα μπορούσε να προσθέσει μία.",
   "Only to the server": "Μόνο ως τον server",
   "Not encrypted": "Χωρίς κρυπτογράφηση",
   "No one in between reads the messages, not the server either.": "Κανείς ενδιάμεσα δεν διαβάζει τα μηνύματα, ούτε ο server.",

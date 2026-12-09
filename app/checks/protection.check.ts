@@ -12,7 +12,7 @@ import { test } from 'node:test';
 
 import { PROTECTION_TONE, protectionLabel, protectionTold, whereNow, whereSaysWay, type Protection } from '../lib/protection';
 
-const LEVELS: Protection[] = ['verified', 'unverified', 'e2e', 'server', 'none'];
+const LEVELS: Protection[] = ['verified', 'unverified', 'unchecked', 'e2e', 'server', 'none'];
 
 test('each level has words, short and shorter, and a colour that never flatters it', () => {
   for (const l of LEVELS) {
@@ -23,6 +23,9 @@ test('each level has words, short and shorter, and a colour that never flatters 
   assert.equal(protectionLabel('unverified'), 'Encrypted · Not verified');
   assert.equal(PROTECTION_TONE.unverified, 'warning');
   assert.equal(PROTECTION_TONE.server, 'muted');
+  // Keys taken as the server gave them are never shown green (an XMPP OMEMO chat, a Matrix room).
+  assert.equal(PROTECTION_TONE.unchecked, 'warning');
+  assert.match(protectionTold('unchecked', 'X').bad[0], /server could add one/);
   assert.equal(PROTECTION_TONE.none, 'danger');
 });
 
@@ -53,7 +56,8 @@ test('every chat screen shows the label in its header', () => {
   assert.match(read('chat.tsx'), /<ProtectionLabel level=\{selectedProtection\}/);
   assert.match(read('chat.tsx'), /onLinkedDevice\(\)\s*\?\s*'e2e'/);
   assert.match(read('matrix-chat.tsx'), /<ProtectionLabel/);
-  assert.match(read('xmpp-chat.tsx'), /<ProtectionLabel level=\{channel \|\| plain \? 'server' : 'e2e'\}/);
+  assert.match(read('xmpp-chat.tsx'), /<ProtectionLabel level=\{channel \|\| plain \? 'server' : 'unchecked'\}/);
+  assert.match(read('matrix-chat.tsx'), /: 'unchecked'\}/);
   assert.match(read('nostr-chat.tsx'), /<ProtectionLabel level="e2e"/);
   assert.match(read('sms.tsx'), /<ProtectionLabel level="none"/);
 });

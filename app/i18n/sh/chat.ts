@@ -428,6 +428,8 @@ export const chat: Record<string, string> = {
   'Write the message first, then choose when it goes.': 'Prvo upišite poruku, pa izaberite kada ide.',
   "Encrypted · Verified": "Šifrirano · Provjereno",
   "Encrypted · Not verified": "Šifrirano · Nije provjereno",
+  "Encrypted · Keys not compared": "Šifrirano · Ključevi nisu upoređeni",
+  "The keys of their devices were not compared here: the server could add one.": "Ključevi njegovih uređaja nisu upoređeni ovdje: server bi mogao dodati jedan.",
   "Only to the server": "Samo do servera",
   "Not encrypted": "Nije šifrovano",
   "No one in between reads the messages, not the server either.": "Niko između ne čita poruke, ni server.",

@@ -8,7 +8,9 @@
 export const FOCUS_STYLE_ID = 'erevos-focus-ring';
 
 /** The rules, for the look's colour. */
-export function focusCss(color: string): string {
+export function focusCss(look: string): string {
+  // Only a colour as the look gives it (#rgb … #rrggbbaa): nothing else goes into the page's rules.
+  const color = /^#[0-9a-fA-F]{3,8}$/.test(look) ? look : '#3B82F6';
   return [
     `:focus-visible { outline: 2px solid ${color} !important; outline-offset: 2px !important; }`,
     `input:focus-visible, textarea:focus-visible { outline: 2px solid ${color} !important; outline-offset: 0 !important; }`,

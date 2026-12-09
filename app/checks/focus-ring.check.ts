@@ -18,6 +18,8 @@ test('the ring is the look colour, on what the keyboard reached, over the fields
   assert.match(css, /input:focus-visible, textarea:focus-visible \{ outline: 2px solid #EC3013 !important;/);
   // Only :focus-visible: a mouse click on a button shows none.
   assert.doesNotMatch(css, /:focus[ ,{]/);
+  // Nothing but a colour goes into the rules.
+  assert.doesNotMatch(focusCss('red; } body { display: none'), /display/);
 });
 
 test('the app puts it in the page inside the look, once', () => {

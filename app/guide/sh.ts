@@ -1068,7 +1068,9 @@ ekrana ne provjerava ništa, a fotografija koda ne govori ko ste nikome ko već 
 **Oznaka ispod imena:** na vrhu svakog razgovora oznaka kaže, riječima i bojom, kako je zaštićen. **Šifrirano ·
 Provjereno** (zeleno): šifrirano s kraja na kraj, i uživo si provjerio da je to ta osoba. **Šifrirano · Nije
 provjereno** (narandžasto): šifrirano s kraja na kraj, ali samo ime ne dokazuje ništa dok ne provjeriš. **Šifrirano s
-kraja na kraj** (zeleno): grupa, ili razgovor na povezanom uređaju, bez provjere za pokazati. {+**Samo do servera**
+kraja na kraj** (zeleno): razgovor na povezanom uređaju, bez provjere za pokazati; grupa to kaže ispod
+imena. {+**Šifrirano · Ključevi nisu upoređeni** (narandžasto): XMPP ili Matrix razgovor čiji su ključevi uređaja
+uzeti onako kako ih je server dao. **Samo do servera**
 (sivo): Matrix ili XMPP razgovor bez šifrovanja s kraja na kraj, koji server može čitati. }{~**Nije šifrovano**
 (crveno): SMS, koji mobilni operater može čitati. }Dodirni oznaku da vidiš šta je skriveno od koga; kad piše Nije
 provjereno, **Provjeri kontakt** otvara sigurnosni broj. Drži poruku pritisnutu da vidiš gdje je: **Čeka na ovom

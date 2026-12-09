@@ -8,16 +8,19 @@ import { mark, t } from './i18n';
 // lock alone, and never more than the chat's way of sending gives.
 //   verified    end-to-end encrypted, and its key checked in person (by the code, the pictures, emoji)
 //   unverified  end-to-end encrypted, the key not checked: the name alone proves nothing
-//   e2e         end-to-end encrypted, with nothing to say here of a check (a group, a linked device, Nostr)
+//   e2e         end-to-end encrypted, with nothing to say here of a check (a linked device, Nostr)
+//   unchecked   end-to-end encrypted, but the keys of their devices were taken as the server gave them and
+//               not compared here (an OMEMO chat or group on XMPP, an encrypted Matrix room)
 //   server      encrypted only on the way to the server, which can read it (a Matrix room or an XMPP chat
 //               not encrypted, an XMPP channel)
 //   none        not encrypted at all (plain SMS: the phone company reads it)
-export type Protection = 'verified' | 'unverified' | 'e2e' | 'server' | 'none';
+export type Protection = 'verified' | 'unverified' | 'unchecked' | 'e2e' | 'server' | 'none';
 
 /** The tone of each: the colour the label takes (components/protection-label.tsx). */
 export const PROTECTION_TONE: Record<Protection, 'success' | 'warning' | 'muted' | 'danger'> = {
   verified: 'success',
   unverified: 'warning',
+  unchecked: 'warning',
   e2e: 'success',
   server: 'muted',
   none: 'danger',
@@ -26,6 +29,7 @@ export const PROTECTION_TONE: Record<Protection, 'success' | 'warning' | 'muted'
 const SHORT: Record<Protection, string> = {
   verified: mark('Encrypted · Verified'),
   unverified: mark('Encrypted · Not verified'),
+  unchecked: mark('Encrypted · Keys not compared'),
   e2e: mark('End-to-end encrypted'),
   server: mark('Only to the server'),
   none: mark('Not encrypted'),
@@ -35,6 +39,7 @@ const SHORT: Record<Protection, string> = {
 const SHORTER: Record<Protection, string> = {
   verified: mark('Verified'),
   unverified: mark('Not verified'),
+  unchecked: mark('Not verified'),
   e2e: mark('Encrypted'),
   server: mark('Only to the server'),
   none: mark('Not encrypted'),
@@ -54,6 +59,7 @@ export function protectionTold(level: Protection, name: string): { good: string[
       good: [e2e],
       bad: [t('You have not checked yet that it is {name}. When you meet, take a photo of the code on their phone. On a call, compare the safety number.', { name })],
     };
+  if (level === 'unchecked') return { good: [e2e], bad: [t('The keys of their devices were not compared here: the server could add one.')] };
   if (level === 'e2e') return { good: [e2e], bad: [] };
   if (level === 'server') return { good: [t('No one on the way to the server reads it.')], bad: [t('The server, and whoever runs it, can read this chat.')] };
   return { good: [], bad: [t('Not encrypted: the phone company can read these messages.')] };

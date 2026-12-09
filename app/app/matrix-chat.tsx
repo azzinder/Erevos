@@ -773,7 +773,7 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
       ) : null}
       {/* How it is protected, as every chat says it (#136). */}
       <ProtectionLabel
-        level={!room.encrypted ? 'server' : other ? (isVerified(state, other) ? 'verified' : 'unverified') : 'e2e'}
+        level={!room.encrypted ? 'server' : other ? (isVerified(state, other) ? 'verified' : 'unverified') : 'unchecked'}
         name={shownRoomName(room)}
         onVerify={other ? () => matrixVerify(other, roomId).catch(fail) : undefined}
       />

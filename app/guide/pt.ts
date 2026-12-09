@@ -1106,8 +1106,9 @@ sua própria tela não confere nada, e uma foto do código não diz quem vocês 
 **A etiqueta embaixo do nome:** no topo de cada conversa uma etiqueta diz, em palavras e cor, como ela é protegida.
 **Criptografada · Verificada** (verde): criptografado de ponta a ponta, e você verificou pessoalmente que é a pessoa.
 **Criptografada · Não verificada** (âmbar): criptografado de ponta a ponta, mas o nome sozinho não prova nada até você
-verificar. **Criptografada de ponta a ponta** (verde): um grupo, ou uma conversa num dispositivo vinculado, sem
-verificação para mostrar. {+**Só até o servidor** (cinza): uma conversa Matrix ou XMPP sem criptografia de ponta a
+verificar. **Criptografada de ponta a ponta** (verde): uma conversa num dispositivo vinculado, sem
+verificação para mostrar; um grupo diz isso embaixo do nome. {+**Criptografada · Chaves não comparadas** (âmbar):
+uma conversa XMPP ou Matrix cujas chaves de dispositivos vieram como o servidor as deu. **Só até o servidor** (cinza): uma conversa Matrix ou XMPP sem criptografia de ponta a
 ponta, que o servidor pode ler. }{~**Sem criptografia** (vermelho): SMS, que a operadora pode ler. }Toque na etiqueta
 para ver o que fica escondido de quem; quando diz Não verificada, **Verificar contato** abre o número de segurança.
 Segure uma mensagem para ver onde ela está: **Esperando neste celular**, **No servidor, criptografado**, **Chegou ao
