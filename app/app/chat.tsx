@@ -244,6 +244,8 @@ import { forgetSpare, hiddenSpare, homeRelays, lookAtSpare, readySpare, setSpare
 import { space } from '../theme/colors';
 import { bubbleStyles } from '../theme/bubbles';
 import { useColors, useStyles, useTheme } from '../theme/context';
+import { TypingDots } from '../components/typing-dots';
+import { Arrive, useOpening } from '../components/rise';
 import { ChatTheme, type ChatLook } from '../theme/chat-theme';
 import { callAudio } from '../modules/erevos-call';
 import { sendSms, smsPacketsReady, type SmsMessage } from '../modules/erevos-sms';
@@ -615,6 +617,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [awareOn, setAwareOn] = useState(!SAMSUNG);
   const [contacts, setContacts] = useState<ContactInfo[]>([]);
   const [selected, setSelected] = useState<string | null>(initial);
+  // Its last messages rise in as a chat opens, with the motion effects on (#139 Ε6).
+  const threadOpening = useOpening(selected);
   // Counts the times a hidden place's chat was opened from outside, so what was handed to it goes even if it was open already.
   const [arrival, setArrival] = useState(0);
   // A chat locked with a PIN of its own (lock/chat-pin.ts) shows only once its PIN is typed, until
@@ -7987,6 +7991,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                         ) : null}
                         {selectedOnline ? <View style={[styles.onlineDot, { backgroundColor: colors.success }]} /> : null}
                         {selectedTimer ? <TimerIcon color={colors.textMuted} size={11} /> : null}
+                        {selectedTyping ? <TypingDots color={colors.accentText} /> : null}
                         {headerSays ? (
                           <Text variant="caption" numberOfLines={1} color={selectedTyping ? colors.accentText : colors.textMuted} style={styles.grow}>
                             {headerSays}
@@ -8802,8 +8807,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               }
               const message = line.message;
               return (
+                <Arrive key={message.id} order={lastLine - 1 - i} opening={threadOpening} fresh={message.mine && Date.now() - message.at < 2500}>
                 <MessageLine
-                  key={message.id}
                   message={message}
                   quoted={message.re ? byTag.get(message.re) : undefined}
                   name={selectedName}
@@ -8826,6 +8831,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   colors={colors}
                   acts={rowActs}
                 />
+                </Arrive>
               );
             })}
             {later > 0 ? <TextButton title={t('Show later messages ({n} more)', { n: later })} onPress={showLater} /> : null}

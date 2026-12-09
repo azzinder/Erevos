@@ -445,4 +445,12 @@ export const chat: Record<string, string> = {
   "On the Nostr relays, encrypted.": "En los relays de Nostr, cifrado.",
   "On the server, encrypted.": "En el servidor, cifrado.",
   "Sent from this phone.": "Enviado desde este teléfono.",
+  "waits here": "espera aquí",
+  "was read": "leído",
+  "reached their device": "llegó al dispositivo",
+  "reached the Nostr relays": "llegó a los relays de Nostr",
+  "reached the server": "llegó al servidor",
+  "sent": "enviado",
+  "read by all": "leído por todos",
+  "reached all their devices": "llegó a todos sus dispositivos",
 };

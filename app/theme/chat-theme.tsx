@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { applyStyle } from './colors';
 import { useTheme, ThemeProvider } from './context';
@@ -25,7 +25,8 @@ export function ChatTheme({ look, onChange, children }: {
   children: ReactNode;
 }) {
   const outer = useTheme().look;
-  const shown = look ?? outer;
+  // The motion effects and the live line are the space's, whatever look the chat has (#139).
+  const shown = useMemo(() => (look ? { ...look, motion: outer.motion, liveWhere: outer.liveWhere } : outer), [look, outer]);
   // A style whose fonts are not loaded yet draws in the phone's own until they are.
   const [, loaded] = useState(0);
   useEffect(() => {

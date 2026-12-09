@@ -38,7 +38,8 @@ import type { FileRef } from '../lock/attachment-files';
 import type { GroupMessage, GroupParts } from '../lock/group-data';
 import { openOwnSticker, type OwnSticker } from '../lock/sticker-data';
 import { space } from '../theme/colors';
-import { useColors } from '../theme/context';
+import { useColors, useTheme } from '../theme/context';
+import { groupWord } from '../lib/protection';
 
 import { CardBubble, CardSheet, saveCard } from './card-share';
 import type { Answering, ComposerTile, DraftBox, Editing } from './composer';
@@ -110,6 +111,7 @@ export function useGroupMessages({ id, info, messages, name, onNote, scroll, at,
   canLive?: boolean;
 }) {
   const colors = useColors();
+  const liveWhere = useTheme().look.liveWhere;
   const where = useGroupsWhere();
   const { at: groupsAt } = where;
   const [menuFor, setMenuForNow] = useState<GroupMessage | null>(null);
@@ -191,7 +193,12 @@ export function useGroupMessages({ id, info, messages, name, onNote, scroll, at,
   }, [messages]);
   const meantFor = (m: GroupMessage) => (others ?? []).filter((member) => (joined.get(member) ?? 0) <= m.at);
   // How far one of ours went, as its mark; none for a member's, or in a public group.
-  const markOf = (m: GroupMessage) => (m.from || !m.tag || m.unsent || others === null ? '' : MARKS[seenMark(m, meantFor(m))]);
+  // With «Where the message is, live» on (#139), where it is in words beside the marks.
+  const markOf = (m: GroupMessage) => {
+    if (m.from || !m.tag || m.unsent || others === null) return '';
+    const seen = seenMark(m, meantFor(m));
+    return liveWhere ? `${MARKS[seen]} ${groupWord(seen)}` : MARKS[seen];
+  };
 
   useFocusEffect(
     useCallback(() => {

@@ -446,4 +446,12 @@ export const chat: Record<string, string> = {
   "On the Nostr relays, encrypted.": "Na Nostr relejima, šifrovano.",
   "On the server, encrypted.": "Na serveru, šifrovano.",
   "Sent from this phone.": "Poslato s ovog telefona.",
+  "waits here": "čeka ovdje",
+  "was read": "pročitano",
+  "reached their device": "stiglo na uređaj",
+  "reached the Nostr relays": "stiglo na Nostr releje",
+  "reached the server": "stiglo na server",
+  "sent": "poslano",
+  "read by all": "svi su pročitali",
+  "reached all their devices": "stiglo na sve njihove uređaje",
 };

@@ -61,3 +61,14 @@ test('every chat screen shows the label in its header', () => {
   assert.match(read('nostr-chat.tsx'), /<ProtectionLabel level="e2e"/);
   assert.match(read('sms.tsx'), /<ProtectionLabel level="none"/);
 });
+
+test('with «Where the message is, live» on, a message of ours says where it is in a word or two (#139)', async () => {
+  const { groupWord, whereWord } = await import('../lib/protection');
+  assert.equal(whereWord({ mark: -1 }), 'waits here');
+  assert.equal(whereWord({ mark: 0, route: 'relay' }), 'reached the server');
+  assert.equal(whereWord({ mark: 0, nostr: true }), 'reached the Nostr relays');
+  assert.equal(whereWord({ mark: 0, route: 'nearby' }), 'sent');
+  assert.equal(whereWord({ mark: 1 }), 'reached their device');
+  assert.equal(whereWord({ mark: 2 }), 'was read');
+  assert.deepEqual([0, 1, 2].map(groupWord), ['reached the server', 'reached all their devices', 'read by all']);
+});

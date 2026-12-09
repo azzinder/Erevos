@@ -80,3 +80,24 @@ export function whereNow(m: { mark?: number; nostr?: boolean; route?: string }):
 export function whereSaysWay(m: { mark?: number; nostr?: boolean; route?: string }): boolean {
   return (m.mark ?? 0) === 0 && (m.nostr ? m.route !== 'relay-lora' : m.route === 'relay');
 }
+
+/**
+ * Where a message of ours is, in a word or two for the line under it (#139, «Where the message is,
+ * live»): waits here, reached the server (or the Nostr relays), reached their device, read. Only
+ * what is known: a message gone another way (nearby, by radio, carried) says only that it was sent.
+ */
+export function whereWord(m: { mark?: number; nostr?: boolean; route?: string }): string {
+  if (m.mark === -1) return t('waits here');
+  if (m.mark === 2) return t('was read');
+  if (m.mark === 1) return t('reached their device');
+  if (m.nostr && m.route !== 'relay-lora') return t('reached the Nostr relays');
+  if (m.route === 'relay' || m.route === 'relay-lora') return t('reached the server');
+  return t('sent');
+}
+
+/** The same for a group message of ours: on the server, at every member's device, read by them all. */
+export function groupWord(mark: number): string {
+  if (mark >= 2) return t('read by all');
+  if (mark === 1) return t('reached all their devices');
+  return t('reached the server');
+}

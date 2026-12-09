@@ -168,7 +168,9 @@ d’abord ; maintiens un visage appuyé pour les mêmes choix qu’une ligne. En
 → **Apparence** → **Style et couleurs** → **Mouvement** coupe les **Effets de mouvement**, qui restent de toute façon
 immobiles tant que le téléphone demande moins de mouvement.
 Fais glisser la ligne d’une discussion vers la gauche pour **Sourdine** et **Archiver**. Avec les effets de mouvement,
-les cartes et les lignes montent l’une après l’autre, les écrans glissent depuis la droite et le fond s’adoucit quand la liste défile dessus.
+les cartes et les lignes montent l’une après l’autre, les écrans glissent depuis la droite et le fond s’adoucit quand la liste défile dessus. Dans une discussion, les derniers
+messages montent, celui que tu envoies arrive depuis la barre, les points de « écrit… » sautillent, les barres d’un
+message vocal bougent pendant la lecture, une lumière lente tourne autour du micro et les volets montent d’en bas.
 
 **Épinglées et archivées :** garde le doigt sur n’importe quelle discussion de l’écran d’accueil, d’un contact ou d’un
 groupe{~, |}{+sur Matrix, XMPP, Nostr ou en SMS}{-{~ou d’une conversation SMS}}, pour **Épingler en haut**, **Archiver** et, sur Android, **Mettre cette
@@ -1192,6 +1194,9 @@ le serveur peut lire. }{~**Non chiffré** (rouge) : les SMS, que l’opérateur 
 qui est caché à qui ; quand elle dit Non vérifié, **Vérifier le contact** ouvre le numéro de sécurité. Maintiens un
 message appuyé pour voir où il en est : **Attend sur ce téléphone**, **Sur le serveur, chiffré**, **Arrivé sur son
 téléphone** ou **Lu**. Un message envoyé par radio dit aussi si la radio l’a envoyé et s’il a été entendu.
+Avec **Où est le message, en direct** activé (**Apparence** → **Mouvement**), la ligne sous chacun de tes messages le dit
+en mots à mesure qu’il avance : **attend ici**, **arrivé au serveur**, **arrivé sur l’appareil**, **lu** ; dans un
+groupe, **arrivé sur tous leurs appareils** et **lu par tous**{~ ; un SMS, **envoyé**}.
 
 ### Présenter deux contacts
 

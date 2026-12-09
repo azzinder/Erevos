@@ -161,7 +161,9 @@ riga. In fondo, una barra porta a **Messaggi**{~, **Chiamate**}, **Contatti**{~,
 Impostazioni restano nel menu in alto. **Impostazioni** → **Aspetto** → **Stile e colori** → **Movimento** spegne gli
 **Effetti di movimento**, che restano comunque fermi finché il telefono chiede meno movimento.
 Scorri la riga di una chat a sinistra per **Silenzia** e **Archivia**. Con gli effetti di movimento le schede e le righe
-salgono una dopo l’altra, le schermate entrano da destra e lo sfondo si ammorbidisce mentre la lista scorre sopra.
+salgono una dopo l’altra, le schermate entrano da destra e lo sfondo si ammorbidisce mentre la lista scorre sopra. In una chat gli ultimi messaggi
+salgono, quello che invii arriva dalla barra, i puntini di «sta scrivendo…» saltellano, le barre di un messaggio vocale
+si muovono mentre suona, una luce lenta gira intorno al microfono e i pannelli salgono dal basso.
 
 **Fissate e archiviate:** tieni premuta una chat qualsiasi nella schermata principale, di un contatto o di un gruppo{~,
 |}{+su Matrix, XMPP, Nostr o SMS}{-{~o una conversazione SMS}}, per **Fissa in alto**, **Archivia** e, su Android, **Silenzia questa chat**. Al massimo
@@ -1128,6 +1130,9 @@ server** (grigio): una chat Matrix o XMPP senza crittografia end-to-end, che il 
 dice Non verificato, **Verifica contatto** apre il codice di sicurezza. Tieni premuto un messaggio per vedere dov’è:
 **Aspetta su questo telefono**, **Sul server, cifrato**, **Arrivato sul suo telefono** o **Letto**. Un messaggio via
 radio dice anche se la radio lo ha inviato e se è stato sentito.
+Con **Dov’è il messaggio, dal vivo** attivo (**Aspetto** → **Movimento**), la riga sotto ogni tuo messaggio lo dice a
+parole mentre va avanti: **aspetta qui**, **arrivato al server**, **arrivato al dispositivo**, **letto**; in un gruppo,
+**arrivato a tutti i loro dispositivi** e **letto da tutti**{~; un SMS, **inviato**}.
 
 ### Presentare due contatti
 

@@ -163,7 +163,9 @@ lleva a **Mensajes**{~, **Llamadas**}, **Contactos**{~, **Colección**} y **Disp
 de arriba. **Ajustes** → **Apariencia** → **Estilo y colores** → **Movimiento** apaga los **Efectos de movimiento**, que
 de todos modos se quedan quietos mientras el teléfono pida reducir el movimiento.
 Desliza la fila de un chat a la izquierda para **Silenciar** y **Archivar**. Con los efectos de movimiento, las tarjetas
-y las filas suben una tras otra, las pantallas entran desde la derecha y el fondo se suaviza al desplazar la lista sobre él.
+y las filas suben una tras otra, las pantallas entran desde la derecha y el fondo se suaviza al desplazar la lista sobre él. En un chat, los últimos mensajes
+suben, el que envías llega desde la barra, los puntos de «escribiendo…» saltan, las barras de un mensaje de voz se
+mueven mientras suena, una luz lenta gira alrededor del micrófono y las hojas suben desde abajo.
 
 **Fijados y archivados:** mantén pulsado cualquier chat en la pantalla de inicio, de un contacto o de un grupo{~, de
 |}{+Matrix, XMPP, Nostr o SMS}{-{~una conversación SMS}}, para **Fijar arriba**, **Archivar** y, en Android, **Silenciar este chat**. Como mucho 10
@@ -1130,6 +1132,9 @@ leer. }{~**Sin cifrar** (rojo): SMS, que la compañía telefónica puede leer. }
 quién; si dice Sin verificar, **Verificar contacto** abre el número de seguridad. Mantén pulsado un mensaje para ver
 dónde está: **Espera en este teléfono**, **En el servidor, cifrado**, **Llegó a su teléfono** o **Leído**. Un mensaje
 por radio dice también si la radio lo envió y si se oyó.
+Con **Dónde está el mensaje, en directo** activo (**Apariencia** → **Movimiento**), la línea bajo cada mensaje tuyo lo dice
+con palabras a medida que avanza: **espera aquí**, **llegó al servidor**, **llegó al dispositivo**, **leído**; en un
+grupo, **llegó a todos sus dispositivos** y **leído por todos**{~; un SMS, **enviado**}.
 
 ### Presentar a dos contactos
 

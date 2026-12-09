@@ -109,9 +109,13 @@ test("the chat's messages and the SMS with their number go in one line by time, 
 
 test('an SMS shows the marks of the SMS screen, and one that did not go is found again', () => {
   assert.deepEqual(
-    (['sent', 'delivered', 'undelivered', 'failed', 'sending', 'done'] as const).map(smsMark),
+    (['sent', 'delivered', 'undelivered', 'failed', 'sending', 'done'] as const).map((state) => smsMark(state)),
     ['✓', '✓✓✓', 'not delivered', 'not sent', 'sending', ''],
   );
+  // With «Where the message is, live» on (#139), in words beside the marks.
+  assert.equal(smsMark('sent', true), '✓ sent');
+  assert.equal(smsMark('delivered', true), '✓✓✓ reached their device');
+  assert.equal(smsMark('failed', true), 'not sent');
   assert.equal(smsLineId({ id: 3, kind: 'mms' }), 'mms:3');
   assert.equal(smsLineId({ id: 12 }), 'sms:12');
   const found = searchMessages(

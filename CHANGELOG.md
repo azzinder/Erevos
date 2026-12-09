@@ -56,6 +56,14 @@ and 0.1.15 never came out.
   first rows rise one after another, screens come in from the right (the bar's by fading), and the wallpaper softens as the
   list scrolls over it. Under Glass in panes, each chat's row is a pane of its own.
 
+- **Where the message is, live, and motion in chats** (#139, part C): with **Where the message is, live** on, the line
+  under each message of yours says where it is in words, fading to the next as it moves on: **waits here**, **reached
+  the server**, **reached their device**, **was read** (a group: **reached all their devices**, **read by all**; an SMS:
+  **sent**). With the motion effects, a chat's last messages rise in, one you send comes up from the bar, the dots of
+  **typing…** hop, a voice message's bars move as it plays, a slow light goes round the microphone, and sheets spring up
+  with the screen behind them dimmed. Motion and the live line are the space's settings, the same in a chat with a look
+  of its own.
+
 - **What the keyboard is on shows** (#138): in the browser and the computer app, **Tab** moves through buttons, links and
   fields, and a ring in the look's colour shows where it is; a mouse click on a button shows none.
 

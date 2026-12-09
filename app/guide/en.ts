@@ -155,7 +155,9 @@ with myself) first; hold a face down for the same choices as a row. At the foot,
 **Appearance** → **Style and colours** → **Motion** turns the **Motion effects** off, and they stay still anyway while
 the phone asks for reduced motion.
 Swipe a chat's row to the left for **Mute** and **Archive**. With the motion effects the cards and rows rise one after
-another, screens slide in from the right and the wallpaper softens as the list scrolls over it.
+another, screens slide in from the right and the wallpaper softens as the list scrolls over it. In a chat, the last
+messages rise in, one you send comes up from the bar, the dots of typing… hop, a voice message's bars move as it plays,
+a slow light goes round the microphone, and sheets spring up from below.
 
 **Pinned and archived:** hold any chat down on the home screen, a contact's or a group's{~, |}{+on Matrix, XMPP, Nostr or
 SMS}{-{~or an SMS conversation}}, for **Pin to the top**, **Archive** and, on Android, **Mute this chat**. At most 10 chats stay pinned. An
@@ -1053,6 +1055,9 @@ company can read. }Tap the label to see what is kept from whom; when it says Not
 safety number. Hold a message down to see where it is: **Waits on this phone**, **On the server, encrypted**,
 **Reached their phone** or **Read**. A message sent by radio also says whether the radio sent it and whether it was
 heard.
+With **Where the message is, live** on (**Appearance** → **Motion**), the line under each message of yours says it in
+words as it goes: **waits here**, **reached the server**, **reached their device**, **was read**; a group's, **reached
+all their devices** and **read by all**{~; an SMS, **sent**}.
 
 ### Introducing two contacts
 

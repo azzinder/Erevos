@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform } from 'react-native';
 
 import { riseDelay } from '../lib/motion';
+import { useMotion } from '../theme/context';
 
 // Cards and rows that rise one after another as a screen first shows (#139 Ε2): each from a little
 // lower and faint to where it stays, 70 ms after the one before it. Only those there as it first
@@ -29,4 +30,41 @@ export function Rise({ index, on, children }: { index: number; on: boolean; chil
   }, []);
   const lift = shown.interpolate({ inputRange: [0, 1], outputRange: [16, 0] });
   return <Animated.View style={{ opacity: shown, transform: [{ translateY: lift }] }}>{children}</Animated.View>;
+}
+
+/**
+ * A message of a chat as it comes into the thread (#139 Ε6): as the chat opens, the last ones rise
+ * one after another from the newest up (`order`: how many come after it); one of ours just sent
+ * comes up from the message bar, a little smaller, to its place. Any other simply shows.
+ */
+export function Arrive({ order, opening, fresh, children }: { order: number; opening: boolean; fresh: boolean; children: ReactNode }) {
+  const moving = useMotion();
+  const kind = !moving ? null : fresh ? 'sent' : opening && order < 8 ? 'open' : null;
+  const shown = useRef(new Animated.Value(kind ? 0 : 1)).current;
+  useEffect(() => {
+    if (!kind) return;
+    const step =
+      kind === 'sent'
+        ? Animated.spring(shown, { toValue: 1, useNativeDriver: Platform.OS !== 'web', bounciness: 6, speed: 14 })
+        : Animated.timing(shown, { toValue: 1, duration: 420, delay: riseDelay(order), easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' });
+    step.start();
+    return () => step.stop();
+    // Only as it is put up.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  if (!kind) return <>{children}</>;
+  const lift = shown.interpolate({ inputRange: [0, 1], outputRange: [kind === 'sent' ? 60 : 14, 0] });
+  const scale = shown.interpolate({ inputRange: [0, 1], outputRange: [kind === 'sent' ? 0.9 : 1, 1] });
+  return <Animated.View style={{ opacity: shown, transform: [{ translateY: lift }, { scale }] }}>{children}</Animated.View>;
+}
+
+/** Whether a chat has just opened (`which` changed in the last 1.5 s), for its messages to rise in. */
+export function useOpening(which: string | null | undefined): boolean {
+  const [opening, setOpening] = useState(true);
+  useEffect(() => {
+    setOpening(true);
+    const done = setTimeout(() => setOpening(false), 1500);
+    return () => clearTimeout(done);
+  }, [which]);
+  return opening;
 }

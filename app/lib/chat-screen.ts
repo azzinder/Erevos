@@ -15,6 +15,7 @@ import { type ContactInfo } from './e2e';
 import { WAITING, type Mark, type Parts } from '../lock/history';
 import { type HeldAt } from './relay';
 import { t, plural, mark } from './i18n';
+import { whereWord } from './protection';
 
 // `tag` names a message with a contact on both phones (lock/history.ts).
 // `until`: when it disappears, milliseconds, or 0. `lasts`: seconds it lasts once read, while it
@@ -114,15 +115,22 @@ export const scheduled = (message: Message) => message.mine && (message.mark ===
 
 // How long a voice message is: 0:07.
 // Under a message to or from a contact: its mark if it is ours, and when it disappears.
-export function caption(message: Message): string {
+/** `live`: with «Where the message is, live» on (#139), where it is in words beside its marks. */
+export function caption(message: Message, live = false): string {
   const parts: string[] = message.starred ? ['★'] : [];
   if (message.sending) parts.push(t('Sending…'));
   else if (scheduled(message) && message.safety) parts.push(t('Safety message · goes {when} unless you open Erevos', { when: laterLabel(message.at) }));
   else if (scheduled(message)) parts.push(t('Scheduled · {when}', { when: laterLabel(message.at) }));
-  else if (message.mine && message.tag && !isCallLine(message.text)) parts.push(message.mark === WAITING ? t('Waiting') : MARKS[message.mark]);
+  else if (message.mine && message.tag && !isCallLine(message.text)) parts.push(live ? liveMark(message) : message.mark === WAITING ? t('Waiting') : MARKS[message.mark]);
   if (message.until) parts.push(t('Disappears {when}', { when: disappearsAt(message.until) }));
   else if (message.lasts) parts.push(t('Disappears {time} after it is read', { time: timerLabel(message.lasts) }));
   return parts.join('  ·  ');
+}
+
+/** A message's marks with where it is in words: «✓✓ reached their device»; waiting, the words alone. */
+export function liveMark(message: Pick<Message, 'mark' | 'nostr' | 'route'>): string {
+  const word = whereWord(message);
+  return message.mark === WAITING ? word : `${MARKS[message.mark]} ${word}`;
 }
 
 export function timerLabel(seconds: number): string {

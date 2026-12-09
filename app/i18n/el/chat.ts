@@ -446,4 +446,12 @@ export const chat: Record<string, string> = {
   "On the Nostr relays, encrypted.": "Στους relays του Nostr, κρυπτογραφημένο.",
   "On the server, encrypted.": "Στον server, κρυπτογραφημένο.",
   "Sent from this phone.": "Στάλθηκε από αυτό το κινητό.",
+  "waits here": "περιμένει εδώ",
+  "was read": "διαβάστηκε",
+  "reached their device": "έφτασε στη συσκευή",
+  "reached the Nostr relays": "έφτασε στους relays του Nostr",
+  "reached the server": "έφτασε στον server",
+  "sent": "στάλθηκε",
+  "read by all": "διαβάστηκε από όλους",
+  "reached all their devices": "έφτασε σε όλες τις συσκευές τους",
 };

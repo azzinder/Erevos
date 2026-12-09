@@ -234,7 +234,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
   const to = conversationOf(raw);
   const group = numbers.length > 1;
   const styles = useStyles(makeStyles);
-  const { colors } = useTheme();
+  const { colors, look } = useTheme();
   const insets = useSafeAreaInsets();
   const [messages, setMessages] = useState<SmsMessage[]>([]);
   // How many of the latest SMS show: more once an older one is gone to. Search in this chat, its
@@ -995,7 +995,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
                   <Text variant="caption" tone="faint">
                     {new Date(m.at).toLocaleString(locale())}
                     {sims.length > 1 && simLabel(sims, m.sim) ? ` · ${simLabel(sims, m.sim)}` : ''}
-                    {m.mine && smsMark(m.state) ? ` · ${smsMark(m.state)}` : ''}
+                    {m.mine && smsMark(m.state) ? ` · ${smsMark(m.state, look.liveWhere)}` : ''}
                     {isPinned(pins, m) ? ` · ${t('Pinned')}` : ''}
                     {keep.starred.has(id) ? ' · ★' : ''}
                   </Text>

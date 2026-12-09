@@ -156,7 +156,9 @@ prvo **Ja** (Razgovor sa sobom); drži lice pritisnuto za iste izbore kao red. N
 **Pozivi**}, **Kontakti**{~, **Zbirka**} i **Uređaji**; Podešavanja ostaju u meniju gore. **Podešavanja** → **Izgled**
 → **Stil i boje** → **Kretanje** gasi **Efekte kretanja**, koji ionako miruju dok telefon traži manje kretanja.
 Povucite red razgovora ulijevo za **Utišaj** i **Arhiviraj**. S efektima kretanja kartice i redovi se podižu jedan za
-drugim, ekrani ulaze zdesna, a pozadina se omekšava dok lista klizi preko nje.
+drugim, ekrani ulaze zdesna, a pozadina se omekšava dok lista klizi preko nje. U razgovoru se zadnje poruke podižu,
+poslana dolazi iz trake, tačkice „piše…“ skakuću, trake glasovne poruke se miču dok svira, sporo svjetlo kruži oko
+mikrofona, a listovi iskaču odozdo.
 
 **Prikvačeni i arhivirani:** na početnom ekranu zadržite bilo koji razgovor, s kontaktom ili grupom{+, na Matrixu,
 XMPP-u, Nostru ili u SMS-u}{-{~, pa i SMS razgovor}}, za **Prikvači na vrh**, **Arhiviraj** i, na Androidu, **Utišaj ovaj razgovor**. Najviše 10
@@ -1085,6 +1087,9 @@ uzeti onako kako ih je server dao. **Samo do servera**
 provjereno, **Provjeri kontakt** otvara sigurnosni broj. Drži poruku pritisnutu da vidiš gdje je: **Čeka na ovom
 telefonu**, **Na serveru, šifrovano**, **Stiglo na njegov telefon** ili **Pročitano**. Poruka poslata radiom kaže i da
 li ju je radio poslao i da li je čuta.
+Kad je **Gdje je poruka, uživo** uključeno (**Izgled** → **Kretanje**), red ispod svake vaše poruke to kaže riječima
+dok ide: **čeka ovdje**, **stiglo na server**, **stiglo na uređaj**, **pročitano**; u grupi **stiglo na sve njihove
+uređaje** i **svi su pročitali**{~; SMS, **poslano**}.
 
 ### Upoznavanje dva kontakta
 

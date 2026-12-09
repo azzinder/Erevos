@@ -347,9 +347,9 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
         </>
       ) : null}
 
-      {shows('style') ? (
+      {/* Motion (#139): the effects, and the live line under each message of ours; the space's, never a chat's own. */}
+      {shows('style') && title === undefined ? (
         <>
-          {/* Motion (#139): the effects, and the live line under each message of ours. */}
           <SectionTitle title={t('Motion')} />
           <Card>
             <LookSwitch

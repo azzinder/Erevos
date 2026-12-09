@@ -33,12 +33,14 @@ export const smsLineId = (m: Pick<SmsMessage, 'kind' | 'id'>): string => `${m.ki
 
 /** Where one of ours is: on its way, not sent, went (✓), reached their phone (✓✓✓), or not; '' when
  *  it does not say (one that came, or from a build before the delivery reports). */
-export function smsMark(state: SmsMessage['state']): string {
+export function smsMark(state: SmsMessage['state'], live = false): string {
   if (state === 'failed') return t('not sent');
   if (state === 'sending') return t('sending');
   if (state === 'undelivered') return t('not delivered');
-  if (state === 'delivered') return '✓✓✓';
-  return state === 'sent' ? '✓' : '';
+  // With «Where the message is, live» on (#139), in words too: an SMS says only that it went and arrived.
+  if (state === 'delivered') return live ? `✓✓✓ ${t('reached their device')}` : '✓✓✓';
+  if (state === 'sent') return live ? `✓ ${t('sent')}` : '✓';
+  return '';
 }
 
 /** One of ours that did not go, or did not reach their phone: a tap sends it again. */

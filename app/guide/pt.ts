@@ -162,7 +162,9 @@ uma linha. No pé da tela, uma barra leva a **Mensagens**{~, **Chamadas**}, **Co
 **Movimento** desliga os **Efeitos de movimento**, que de qualquer forma ficam parados enquanto o celular pedir menos
 movimento.
 Deslize a linha de uma conversa para a esquerda para **Silenciar** e **Arquivar**. Com os efeitos de movimento, os cartões
-e as linhas sobem um após o outro, as telas entram pela direita e o fundo fica mais suave quando a lista rola sobre ele.
+e as linhas sobem um após o outro, as telas entram pela direita e o fundo fica mais suave quando a lista rola sobre ele. Numa conversa, as últimas mensagens
+sobem, a que você envia vem da barra, os pontos de “digitando…” saltam, as barras de uma mensagem de voz se movem
+enquanto toca, uma luz lenta gira em volta do microfone e os painéis sobem de baixo.
 
 **Fixadas e arquivadas:** segure qualquer conversa na tela inicial, de um contato{+ ou}{-{~,| ou}} de um grupo{-{~ ou de uma conversa de SMS}}{+, no Matrix, XMPP,
 Nostr ou SMS}, para **Fixar no topo**, **Arquivar** e, no Android, **Silenciar esta conversa**. No máximo 10 conversas
@@ -1124,6 +1126,9 @@ ponta, que o servidor pode ler. }{~**Sem criptografia** (vermelho): SMS, que a o
 para ver o que fica escondido de quem; quando diz Não verificada, **Verificar contato** abre o número de segurança.
 Segure uma mensagem para ver onde ela está: **Esperando neste celular**, **No servidor, criptografado**, **Chegou ao
 celular da pessoa** ou **Lida**. Uma mensagem por rádio diz também se o rádio a enviou e se ela foi ouvida.
+Com **Onde está a mensagem, ao vivo** ligado (**Aparência** → **Movimento**), a linha sob cada mensagem sua diz isso em
+palavras conforme avança: **espera aqui**, **chegou ao servidor**, **chegou ao aparelho**, **lida**; num grupo,
+**chegou a todos os aparelhos** e **lida por todos**{~; um SMS, **enviada**}.
 
 ### Apresentar dois contatos
 

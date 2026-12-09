@@ -170,7 +170,9 @@ halte ein Gesicht gedrückt für dieselben Möglichkeiten wie bei einer Zeile. U
 **Einstellungen** → **Darstellung** → **Stil und Farben** → **Bewegung** schaltet die **Bewegungseffekte** aus, und sie
 bleiben ohnehin still, solange das Telefon weniger Bewegung wünscht.
 Wische die Zeile eines Chats nach links für **Stumm** und **Archivieren**. Mit den Bewegungseffekten steigen die Karten
-und Zeilen nacheinander auf, Bildschirme gleiten von rechts herein, und der Hintergrund wird weicher, wenn die Liste darüber rollt.
+und Zeilen nacheinander auf, Bildschirme gleiten von rechts herein, und der Hintergrund wird weicher, wenn die Liste darüber rollt. In einem Chat steigen die letzten
+Nachrichten auf, eine gesendete kommt aus der Leiste herauf, die Punkte von „schreibt…“ hüpfen, die Balken einer
+Sprachnachricht bewegen sich beim Abspielen, ein langsames Licht kreist um das Mikrofon, und Fenster federn von unten herauf.
 
 **Angeheftet und archiviert:** Halte auf dem Startbildschirm einen beliebigen Chat gedrückt, den eines Kontakts oder
 einer Gruppe{~, |}{+bei Matrix, XMPP, Nostr oder SMS}{-{~auch eine SMS-Unterhaltung}}, für **Oben anheften**, **Archivieren** und, auf Android, **Diesen Chat
@@ -1200,6 +1202,9 @@ Etikett, um zu sehen, was vor wem geschützt ist; steht dort Nicht verifiziert, 
 Sicherheitsnummer. Halte eine Nachricht gedrückt, um zu sehen, wo sie ist: **Wartet auf diesem Telefon**, **Auf dem
 Server, verschlüsselt**, **Auf dem anderen Telefon angekommen** oder **Gelesen**. Eine Nachricht per Funk sagt auch, ob
 das Funkgerät sie gesendet hat und ob sie gehört wurde.
+Mit **Wo die Nachricht ist, live** (**Darstellung** → **Bewegung**) sagt die Zeile unter jeder deiner Nachrichten es in
+Worten, während sie unterwegs ist: **wartet hier**, **auf dem Server angekommen**, **auf dem Gerät angekommen**,
+**gelesen**; in einer Gruppe **auf allen Geräten angekommen** und **von allen gelesen**{~; eine SMS **gesendet**}.
 
 ### Zwei Kontakte einander vorstellen
 

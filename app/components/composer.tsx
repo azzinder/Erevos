@@ -6,6 +6,7 @@ import { useIsFocused } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { ActivityIndicator, BackHandler, Keyboard, Modal, Platform, Pressable, ScrollView, TextInput, View, useWindowDimensions, type AccessibilityActionEvent, type GestureResponderEvent, type NativeSyntheticEvent, type TextInputKeyPressEvent, type TextStyle, type HostInstance, type TextInputInstance } from 'react-native';
 
+import { MicGlow } from './mic-glow';
 import { withDictated } from '../lib/dictate';
 import { press, tap } from '../lib/haptics';
 import { t } from '../lib/i18n';
@@ -829,6 +830,8 @@ export function Composer({
               <SendIcon color={button.fg} cut={button.line ? 'transparent' : button.bg} size={22} />
             </Pressable>
           ) : (
+            <View>
+            <MicGlow color={colors.primary} shown={!holding} />
             <View
               {...mic}
               accessible
@@ -849,6 +852,7 @@ export function Composer({
               ]}
             >
               {talkieOn ? <TalkieIcon color={holding ? colors.onPrimary : button.fg} size={22} /> : micWrites ? <DictateIcon color={button.fg} size={22} /> : <MicIcon color={holding ? colors.onPrimary : button.fg} size={22} />}
+            </View>
             </View>
           )}
         </View>

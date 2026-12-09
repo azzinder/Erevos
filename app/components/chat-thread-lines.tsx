@@ -5,8 +5,8 @@
 // The lines of a chat's thread, the rows of its details, and the chat screen's styles
 // (app/chat.tsx).
 
-import { memo, type ReactNode, type RefObject } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { memo, useEffect, useRef, type ReactNode, type RefObject } from 'react';
+import { Animated, Image, Platform, Pressable, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
 import { shownLine } from '../lib/call-lines';
 import { voiceDuration } from '../lib/voice';
 import { type FileRef } from '../lock/attachment-files';
@@ -30,7 +30,8 @@ import { isImportedSticker, isSound, isVoice } from '../lib/chat-media';
 import { type LinkedMessage } from '../lock/archive';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { bubbleStyles } from '../theme/bubbles';
-import { useColors } from '../theme/context';
+import { useColors, useMotion, useTheme } from '../theme/context';
+import { VoiceBars } from './voice-bars';
 import { type SmsMessage } from '../modules/erevos-sms';
 import { press, tap } from '../lib/haptics';
 import { t, locale, plural, useLang } from '../lib/i18n';
@@ -230,6 +231,31 @@ export function steadyActs(latest: RefObject<RowActs | null>): RowActs {
   };
 }
 
+/**
+ * The line under a message: when it was sent, Forwarded, Edited, and, for ours, its marks, or with
+ * «Where the message is, live» on (#139) where it is in words, which fade in anew each time it moves
+ * on while the motion effects are on.
+ */
+function CaptionLine({ message, waits, style }: { message: Message; waits: boolean; style: StyleProp<TextStyle> }) {
+  const { look } = useTheme();
+  const moving = useMotion();
+  const shown = useRef(new Animated.Value(1)).current;
+  const was = useRef(message.mark);
+  useEffect(() => {
+    if (was.current === message.mark) return;
+    was.current = message.mark;
+    if (!moving || !look.liveWhere) return;
+    shown.setValue(0.15);
+    Animated.timing(shown, { toValue: 1, duration: 420, useNativeDriver: Platform.OS !== 'web' }).start();
+  }, [message.mark, moving, look.liveWhere, shown]);
+  const line = [message.forwarded ? t('Forwarded') : '', message.at && !waits ? clock(message.at) : '', message.edited ? t('Edited') : '', caption(message, look.liveWhere)].filter(Boolean).join('  ·  ');
+  return (
+    <Animated.View style={{ opacity: shown }}>
+      <Text style={style}>{line}</Text>
+    </Animated.View>
+  );
+}
+
 export type LineLook = { styles: ReturnType<typeof makeStyles>; b: ReturnType<typeof bubbleStyles>; colors: Colors; acts: RowActs };
 
 // A message of the thread. It draws again only when what it shows changes, not each time the
@@ -369,19 +395,22 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
               <Text style={[ink, { fontStyle: 'italic' }]}>{onceLine(message.mine, true)}</Text>
             ) : message.file ? (
               <Attachment file={message.file} uri={photo} state={stranger && message.file.from && !taking ? 'stranger' : taking} ink={ink} mine={message.mine} />
+            ) : message.voice ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+                <VoiceBars color={(StyleSheet.flatten(ink) as TextStyle).color} playing={played !== null} />
+                <Text style={ink}>
+                  {played !== null
+                    ? `■  ${t('Playing, {time}', { time: voiceDuration(Math.max(0, message.voice.ms - played)) })}`
+                    : `▶  ${t('Voice message, {time}', { time: voiceDuration(message.voice.ms) })}`}
+                </Text>
+              </View>
             ) : (
               <Text style={ink}>
-                {message.voice
-                  ? played !== null
-                    ? `■  ${t('Playing, {time}', { time: voiceDuration(Math.max(0, message.voice.ms - played)) })}`
-                    : `▶  ${t('Voice message, {time}', { time: voiceDuration(message.voice.ms) })}`
-                  : <LinkedText text={shownLine(message.text)} />}
+                <LinkedText text={shownLine(message.text)} />
               </Text>
             )}
             {message.preview && !message.voice && !message.file && !stranger ? <PreviewCard preview={message.preview} ink={ink} /> : null}
-            <Text style={[ink, styles.time, stuck && { color: colors.textMuted }]}>
-              {[message.forwarded ? t('Forwarded') : '', message.at && !waits ? clock(message.at) : '', message.edited ? t('Edited') : '', caption(message)].filter(Boolean).join('  ·  ')}
-            </Text>
+            <CaptionLine message={message} waits={waits} style={[ink, styles.time, stuck && { color: colors.textMuted }]} />
           </Pressable>
           <Reactions
             signs={[message.theirReaction, message.myReaction].filter((sign): sign is string => !!sign)}
@@ -415,6 +444,7 @@ export const SmsLine = memo(function SmsLine({ sms: m, earlier, newDay, tail, li
   lit: boolean;
 }) {
   useLang();
+  const liveWhere = useTheme().look.liveWhere;
   const id = smsLineId(m);
   const ink = m.mine ? [styles.mineText, b.mineText] : [styles.theirsText, b.theirsText];
   return (
@@ -444,7 +474,7 @@ export const SmsLine = memo(function SmsLine({ sms: m, earlier, newDay, tail, li
         <SmsExtras m={m} ink={ink} />
         {/* Marked plain: what the SMS screen says of every SMS, and its marks. */}
         <Text style={[ink, styles.time]}>
-          {[m.kind === 'mms' ? t('MMS (not encrypted)') : t('SMS (not encrypted)'), clock(m.at), m.mine ? smsMark(m.state) : ''].filter(Boolean).join('  ·  ')}
+          {[m.kind === 'mms' ? t('MMS (not encrypted)') : t('SMS (not encrypted)'), clock(m.at), m.mine ? smsMark(m.state, liveWhere) : ''].filter(Boolean).join('  ·  ')}
         </Text>
         {smsFailed(m) ? <Text style={[styles.time, { color: colors.danger }]}>{t('Tap to send it again.')}</Text> : null}
       </Pressable>

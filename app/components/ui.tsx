@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { Children, createContext, isValidElement, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
+  Animated,
   Modal,
   Platform,
   Pressable,
@@ -24,12 +25,13 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
-import { useColors } from '../theme/context';
+import { useColors, useMotion } from '../theme/context';
 import { press, tap } from '../lib/haptics';
 import { plural, t } from '../lib/i18n';
 
 import { useGlassBlur, useGlassLift } from './glass';
 import { EyeIcon } from './icons';
+import { Rise } from './rise';
 import { KeyboardAvoidingView, KeyboardAwareScrollView } from './keyboard';
 
 // The app's building blocks in the colours and shapes of the open look, as in LPHL FASOULI
@@ -552,15 +554,32 @@ export function Sheet({ visible, onClose, title, children }: {
   const colors = useColors();
   const blur = useGlassBlur();
   const insets = useSafeAreaInsets();
+  // With the motion effects on (#139 Ε10), the screen behind fades and blurs while the sheet springs
+  // up from below and what it holds rises a part at a time; off, it slides up as it always did.
+  const moving = useMotion();
+  const up = useRef(new Animated.Value(moving ? 1 : 0)).current;
+  useEffect(() => {
+    if (!visible || !moving) return;
+    up.setValue(1);
+    Animated.spring(up, { toValue: 0, useNativeDriver: Platform.OS !== 'web', bounciness: 4, speed: 14 }).start();
+  }, [visible, moving, up]);
+  const rise = up.interpolate({ inputRange: [0, 1], outputRange: [0, 480] });
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={visible} transparent animationType={moving ? 'fade' : 'slide'} onRequestClose={onClose} statusBarTranslucent>
       {/* The sheet rises with the keyboard, so its fields stay in sight. One taller than the
           screen stops below the status bar and scrolls. */}
-      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, justifyContent: 'flex-end', paddingTop: insets.top + space.sm, backgroundColor: colors.overlay }}>
+      <KeyboardAvoidingView
+        behavior="padding"
+        style={[
+          { flex: 1, justifyContent: 'flex-end', paddingTop: insets.top + space.sm, backgroundColor: colors.overlay },
+          moving && Platform.OS === 'web' ? ({ backdropFilter: 'blur(6px)' } as ViewStyle) : null,
+        ]}
+      >
         <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel={t('Close')} />
-        <View
+        <Animated.View
           style={[
             {
+              transform: [{ translateY: rise }],
               flexShrink: 1,
               gap: 10,
               padding: space.xl - 4,
@@ -585,9 +604,17 @@ export function Sheet({ visible, onClose, title, children }: {
             </Text>
           ) : null}
           <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ gap: 10 }} keyboardShouldPersistTaps="handled">
-            <ButtonsAs.Provider value="buttons">{children}</ButtonsAs.Provider>
+            <ButtonsAs.Provider value="buttons">
+              {moving
+                ? Children.toArray(children).map((child, i) => (
+                    <Rise key={isValidElement(child) && child.key !== null ? child.key : i} index={i} on>
+                      {child}
+                    </Rise>
+                  ))
+                : children}
+            </ButtonsAs.Provider>
           </ScrollView>
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );
