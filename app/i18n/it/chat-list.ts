@@ -17,4 +17,13 @@ export const chatList: Record<string, string> = {
   'Only on this device: nobody is told. Empty, its usual name shows again.': 'Solo su questo dispositivo: nessuno viene avvisato. Vuoto, mostra di nuovo il nome di sempre.',
   'Kept in your contacts on your XMPP server, so your other XMPP apps show it too. They are not told. Empty, their address shows again.': 'Salvato nei tuoi contatti sul tuo server XMPP, così anche le tue altre app XMPP lo mostrano. Non viene avvisato. Vuoto, mostra di nuovo il suo indirizzo.',
   'They are not in your XMPP contacts.': 'Non è nei tuoi contatti XMPP.',
+  'Last 7 days': 'Ultimi 7 giorni',
+  'Last 30 days': 'Ultimi 30 giorni',
+  'Last year': 'Ultimo anno',
+  'In which chat': 'In quale chat',
+  'From whom': 'Da chi',
+  'Clear filters': 'Togli i filtri',
+  'All chats': 'Tutte le chat',
+  'Anyone': 'Chiunque',
+  'Nothing found with these filters.': 'Niente trovato con questi filtri.',
 };

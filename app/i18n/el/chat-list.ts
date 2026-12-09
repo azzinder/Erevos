@@ -17,4 +17,13 @@ export const chatList: Record<string, string> = {
   'Only on this device: nobody is told. Empty, its usual name shows again.': 'Μόνο σε αυτή τη συσκευή: δεν ενημερώνεται κανείς. Κενό, δείχνει ξανά το συνηθισμένο όνομα.',
   'Kept in your contacts on your XMPP server, so your other XMPP apps show it too. They are not told. Empty, their address shows again.': 'Κρατιέται στις επαφές σου στον server XMPP, οπότε το δείχνουν και οι άλλες εφαρμογές XMPP σου. Δεν ενημερώνεται. Κενό, δείχνει ξανά τη διεύθυνσή του.',
   'They are not in your XMPP contacts.': 'Δεν είναι στις επαφές σου στο XMPP.',
+  'Last 7 days': 'Τελευταίες 7 ημέρες',
+  'Last 30 days': 'Τελευταίες 30 ημέρες',
+  'Last year': 'Τελευταίο έτος',
+  'In which chat': 'Σε ποια συνομιλία',
+  'From whom': 'Από ποιον',
+  'Clear filters': 'Καθαρισμός φίλτρων',
+  'All chats': 'Όλες οι συνομιλίες',
+  'Anyone': 'Οποιοσδήποτε',
+  'Nothing found with these filters.': 'Δεν βρέθηκε τίποτα με αυτά τα φίλτρα.',
 };

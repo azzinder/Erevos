@@ -172,6 +172,8 @@ stanno accanto alla chat.}
 
 **Righe, messaggi e +:** una chat con messaggi non letti brilla piano nella lista. Con gli **Effetti di movimento** attivi, una che archivi con uno scorrimento svanisce, e un messaggio che tieni premuto si solleva dalla chat: la chat dietro si scurisce (e si sfoca in un browser), le reazioni arrivano sopra e quello che puoi fare sotto, su vetro. Anche il pannello sotto **+** è di vetro, e mentre una foto o un file si prepara, la riga sopra la barra conta quanto è crittografato.
 
+**Ricerca con filtri:** tocca la ricerca in cima alla schermata iniziale e sotto compaiono dei pulsanti: **Foto**, **Link**, **Messaggi vocali** e **File**, **In quale chat**, **Da chi**, e fin dove (**Oggi**, **Ultimi 7 giorni**, **Ultimi 30 giorni**, **Ultimo anno**). Scelto un tipo, non serve scrivere: si trovano tutti i messaggi di quel tipo. Le parole cercate sono illuminate in ogni messaggio trovato, le foto trovate appaiono in una griglia e un tocco apre la chat a quel messaggio. La ricerca avviene solo su questo dispositivo: niente va a un server.
+
 **Fissate e archiviate:** tieni premuta una chat qualsiasi nella schermata principale, di un contatto o di un gruppo{~,
 |}{+su Matrix, XMPP, Nostr o SMS}{-{~o una conversazione SMS}}, per **Fissa in alto**, **Archivia** e, su Android, **Silenzia questa chat**. Al massimo
 10 chat restano fissate. Una chat archiviata lascia l’elenco finché non ne arriva un nuovo messaggio; tocca

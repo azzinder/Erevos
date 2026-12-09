@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Search with filters** (#145, part Κ): under the home screen's search, chips narrow it to **Photos**, **Links**,
+  **Voice messages** or **Files**, to one chat, to who wrote, and to today, the last 7 or 30 days or the last year. With
+  a kind chosen, every message of that kind is found without typing. The words found are lit, with the words around
+  them, and photos found show as a grid. All of it on this device only.
 - **Swipe to read, and lifted messages** (#145, part Θ1-Θ3): on the home screen, swipe a chat with unread messages to
   the right to mark it read, as opening it would, once its **Undo** has gone (from the screen's left edge the swipe
   still changes the tab); such a chat glows softly in

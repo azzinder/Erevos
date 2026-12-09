@@ -136,3 +136,34 @@ test('a chat swiped read waits for its Undo before it is read; a long greeting i
   const top = readFileSync(new URL('../components/home-top.tsx', import.meta.url), 'utf8');
   assert.match(top, /const fit = room > 0 && natural > room \?/);
 });
+
+test('the search narrowed: by kind, words or none, how far back, chat and who; the words lit as written', async () => {
+  const { findMessages, markOf, findKind } = await import('../lib/message-search');
+  const now = Date.UTC(2026, 11, 9, 12);
+  const day = 24 * 60 * 60 * 1000;
+  const photo = { kind: 'photo' as const, name: 'a.jpg', id: 'f1', mime: 'image/jpeg', size: 1, key: '', chunk: 1, count: 1 };
+  const messages = [
+    { peer: 'contact:anna', tag: 't1', at: now - 1000, mine: false, text: 'Καλημέρα, δες https://erevos.app' },
+    { peer: 'contact:anna', tag: 't2', at: now - 2 * day, mine: true, text: '', file: photo },
+    { peer: 'group:g1', tag: 't3', at: now - 40 * day, mine: false, from: 'nikos', text: 'Η καλημέρα αργεί' },
+    { peer: 'group:g1', tag: 't4', at: now - 3000, mine: false, from: 'nikos', text: '', voice: { ms: 2000 } },
+  ];
+  assert.equal(findKind(messages[0]), 'link');
+  assert.equal(findKind(messages[3]), 'voice');
+  // Words or none: with no kind, nothing; with one, all of that kind.
+  assert.deepEqual(findMessages(messages, '', {}, now), []);
+  const photos = findMessages(messages, '', { kind: 'photo' }, now);
+  assert.deepEqual(photos.map((f) => f.tag), ['t2']);
+  assert.equal(photos[0].photo?.id, 'f1');
+  // Accents and case ignored; narrowed by time, chat and who.
+  assert.deepEqual(findMessages(messages, 'καλημερα', {}, now).map((f) => f.tag), ['t1', 't3']);
+  assert.deepEqual(findMessages(messages, 'καλημερα', { when: 'month' }, now).map((f) => f.tag), ['t1']);
+  assert.deepEqual(findMessages(messages, 'καλημερα', { peer: 'group:g1' }, now).map((f) => f.tag), ['t3']);
+  assert.deepEqual(findMessages(messages, 'καλημερα', { by: 'nikos' }, now).map((f) => f.tag), ['t3']);
+  assert.deepEqual(findMessages(messages, '', { kind: 'photo', by: '' }, now).map((f) => f.tag), ['t2']);
+  // Lit as written: the accent kept, the words before cut short.
+  assert.deepEqual(markOf('Η Καλημέρα αργεί', 'καλημερα'), { before: 'Η ', hit: 'Καλημέρα', after: ' αργεί' });
+  const long = markOf(`${'λέξη '.repeat(20)}στόχος`, 'στοχος');
+  assert.ok(long && long.before.startsWith('…') && long.before.length <= 30 && long.hit === 'στόχος');
+  assert.equal(markOf('τίποτα', 'άλλο'), null);
+});

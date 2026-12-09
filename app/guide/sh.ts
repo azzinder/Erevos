@@ -167,6 +167,8 @@ razgovora.}
 
 **Redovi, poruke i +:** razgovor s nepročitanim porukama blago svijetli na listi. S uključenim **Efektima kretanja**, onaj koji arhiviraš prevlačenjem polako nestaje, a poruka koju držiš pritisnutu izdiže se iz razgovora: razgovor iza potamni (i zamuti se u pregledaču), reakcije dođu iznad nje, a ono što možeš uraditi ispod, na staklu. I ploča ispod **+** je od stakla, a dok se fotografija ili datoteka priprema, red iznad trake broji koliko je šifrirano.
 
+**Pretraga s filterima:** dodirni pretragu na vrhu početnog ekrana i ispod se pojave dugmad: **Fotografije**, **Linkovi**, **Glasovne poruke** i **Fajlovi**, **U kojem razgovoru**, **Od koga**, i koliko unazad (**Danas**, **Posljednjih 7 dana**, **Posljednjih 30 dana**, **Posljednja godina**). Kad izabereš vrstu, ne moraš ništa kucati: pronađu se sve poruke te vrste. Riječi koje tražiš svijetle u svakoj pronađenoj poruci, pronađene fotografije prikazuju se u mreži, a dodir otvara razgovor na toj poruci. Pretraga se radi samo na ovom uređaju: ništa od nje ne ide na server.
+
 **Prikvačeni i arhivirani:** na početnom ekranu zadržite bilo koji razgovor, s kontaktom ili grupom{+, na Matrixu,
 XMPP-u, Nostru ili u SMS-u}{-{~, pa i SMS razgovor}}, za **Prikvači na vrh**, **Arhiviraj** i, na Androidu, **Utišaj ovaj razgovor**. Najviše 10
 razgovora ostaje prikvačeno. Arhivirani razgovor napušta popis dok iz njega ne stigne nova poruka; dodirnite

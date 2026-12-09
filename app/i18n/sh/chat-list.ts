@@ -17,4 +17,13 @@ export const chatList: Record<string, string> = {
   'Only on this device: nobody is told. Empty, its usual name shows again.': 'Samo na ovom uređaju: nitko nije obaviješten. Prazno, ponovno se prikazuje uobičajeno ime.',
   'Kept in your contacts on your XMPP server, so your other XMPP apps show it too. They are not told. Empty, their address shows again.': 'Čuva se u Vašim kontaktima na Vašem XMPP serveru, pa ga prikazuju i Vaše druge XMPP aplikacije. Oni to ne saznaju. Prazno, ponovno se prikazuje njihova adresa.',
   'They are not in your XMPP contacts.': 'Nisu u Vašim XMPP kontaktima.',
+  'Last 7 days': 'Posljednjih 7 dana',
+  'Last 30 days': 'Posljednjih 30 dana',
+  'Last year': 'Posljednja godina',
+  'In which chat': 'U kojem razgovoru',
+  'From whom': 'Od koga',
+  'Clear filters': 'Očisti filtere',
+  'All chats': 'Svi razgovori',
+  'Anyone': 'Bilo ko',
+  'Nothing found with these filters.': 'Ništa nije pronađeno s ovim filterima.',
 };

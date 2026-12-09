@@ -173,6 +173,8 @@ contato ficam ao lado da conversa.}
 
 **Linhas, mensagens e +:** uma conversa com mensagens não lidas brilha suavemente na lista. Com os **Efeitos de movimento** ligados, uma que você arquiva deslizando se desfaz, e uma mensagem que você mantém pressionada se ergue da conversa: a conversa atrás escurece (e desfoca num navegador), as reações vêm por cima e o que você pode fazer por baixo, em vidro. O painel sob **+** também é de vidro, e enquanto uma foto ou um arquivo é preparado, a linha acima da barra conta quanto já está criptografado.
 
+**Pesquisa com filtros:** toque na pesquisa no topo da tela inicial e aparecem botões por baixo: **Fotos**, **Links**, **Mensagens de voz** e **Arquivos**, **Em qual conversa**, **De quem**, e até quando (**Hoje**, **Últimos 7 dias**, **Últimos 30 dias**, **Último ano**). Com um tipo escolhido não é preciso digitar: todas as mensagens desse tipo são encontradas. As palavras procuradas ficam destacadas em cada mensagem encontrada, as fotos encontradas aparecem em grade, e um toque abre a conversa nessa mensagem. A pesquisa é feita só neste dispositivo: nada dela vai para um servidor.
+
 **Fixadas e arquivadas:** segure qualquer conversa na tela inicial, de um contato{+ ou}{-{~,| ou}} de um grupo{-{~ ou de uma conversa de SMS}}{+, no Matrix, XMPP,
 Nostr ou SMS}, para **Fixar no topo**, **Arquivar** e, no Android, **Silenciar esta conversa**. No máximo 10 conversas
 ficam fixadas. Uma conversa arquivada sai da lista até chegar uma mensagem nova dela; toque em **Arquivadas** no topo

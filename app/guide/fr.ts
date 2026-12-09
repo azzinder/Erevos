@@ -179,6 +179,8 @@ message vocal bougent pendant la lecture, une lumière lente tourne autour du mi
 
 **Lignes, messages et + :** une discussion avec des messages non lus brille doucement dans la liste. Avec les **Effets de mouvement** activés, celle que tu archives d’un balayage s’efface, et un message que tu maintiens appuyé se soulève de la discussion : la discussion derrière s’assombrit (et se floute dans un navigateur), les réactions viennent au-dessus et ce que tu peux faire en dessous, sur du verre. Le panneau sous **+** est en verre lui aussi, et pendant qu’une photo ou un fichier se prépare, la ligne au-dessus de la barre compte la part chiffrée.
 
+**Recherche avec filtres :** touche la recherche en haut de l’écran d’accueil et des puces apparaissent dessous : **Photos**, **Liens**, **Messages vocaux** et **Fichiers**, **Dans quelle discussion**, **De qui**, et jusqu’à quand (**Aujourd’hui**, **7 derniers jours**, **30 derniers jours**, **Dernière année**). Avec un type choisi, inutile de taper : tous les messages de ce type sont trouvés. Les mots cherchés sont mis en lumière dans chaque message trouvé, les photos trouvées s’affichent en grille, et un toucher ouvre la discussion à ce message. La recherche se fait sur cet appareil seulement : rien n’en part vers un serveur.
+
 **Épinglées et archivées :** garde le doigt sur n’importe quelle discussion de l’écran d’accueil, d’un contact ou d’un
 groupe{~, |}{+sur Matrix, XMPP, Nostr ou en SMS}{-{~ou d’une conversation SMS}}, pour **Épingler en haut**, **Archiver** et, sur Android, **Mettre cette
 discussion en sourdine**. Au plus 10 discussions restent épinglées. Une discussion archivée quitte la liste jusqu’à ce

@@ -8,13 +8,14 @@ import { rowTime } from '../lib/inbox';
 import { radius, space } from '../theme/colors';
 import { useColors } from '../theme/context';
 
+import { LitLine } from './search-filters';
 import { Text } from './ui';
 
 /**
  * A message found again, starred (app/starred.tsx) or by the home screen's search: whose chat, its
  * line, and when. A tap opens the chat at it.
  */
-export function FoundRow({ name, line, at, now, starred = false, onPress }: { name: string; line: string; at: number; now: number; starred?: boolean; onPress: () => void }) {
+export function FoundRow({ name, line, at, now, starred = false, query = '', onPress }: { name: string; line: string; at: number; now: number; starred?: boolean; /** The search's words, lit in the line (#145 Κ). */ query?: string; onPress: () => void }) {
   const colors = useColors();
   return (
     <Pressable
@@ -35,7 +36,7 @@ export function FoundRow({ name, line, at, now, starred = false, onPress }: { na
           {rowTime(at, now)}
         </Text>
       </View>
-      <Text numberOfLines={3}>{starred ? `★ ${line}` : line}</Text>
+      <LitLine line={line} query={query} starred={starred} />
     </Pressable>
   );
 }

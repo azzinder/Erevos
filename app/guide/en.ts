@@ -166,6 +166,8 @@ and a contact's chat opens beside the list instead of over it; from 1280 points 
 
 **Rows, messages and +:** a chat with unread messages glows softly in the list. With **Motion effects** on, one archived with a swipe fades away, and a message you hold down lifts out of the chat: the chat behind dims (and blurs in a browser), the reactions come above it and what you can do below, on glass. The panel under **+** is glass too, and while a photo or a file is made ready, the line above the bar counts how much is encrypted.
 
+**Search with filters:** tap the search at the top of the home screen and chips show under it: **Photos**, **Links**, **Voice messages** and **Files**, **In which chat**, **From whom**, and how far back (**Today**, **Last 7 days**, **Last 30 days**, **Last year**). With a kind chosen you need not type: every message of that kind is found. The words you look for are lit in each message found, photos found show as a grid, and a tap opens the chat at that message. The search runs on this device only: nothing of it goes to a server.
+
 **Pinned and archived:** hold any chat down on the home screen, a contact's or a group's{~, |}{+on Matrix, XMPP, Nostr or
 SMS}{-{~or an SMS conversation}}, for **Pin to the top**, **Archive** and, on Android, **Mute this chat**. At most 10 chats stay pinned. An
 archived chat leaves the list until a new message comes from it; tap **Archived** at the top to see what you archived,{~

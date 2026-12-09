@@ -181,6 +181,8 @@ Kontakts neben dem Chat.}
 
 **Zeilen, Nachrichten und +:** Ein Chat mit ungelesenen Nachrichten leuchtet sanft in der Liste. Mit eingeschalteten **Bewegungseffekten** verblasst einer, den du mit einem Wischen archivierst, und eine Nachricht, die du gedrückt hältst, hebt sich aus dem Chat: Der Chat dahinter wird dunkler (und im Browser unscharf), die Reaktionen kommen darüber und was du tun kannst darunter, auf Glas. Auch das Feld unter **+** ist aus Glas, und während ein Foto oder eine Datei vorbereitet wird, zählt die Zeile über der Leiste, wie viel verschlüsselt ist.
 
+**Suche mit Filtern:** Tippe oben auf dem Startbildschirm auf die Suche, und darunter erscheinen Chips: **Fotos**, **Links**, **Sprachnachrichten** und **Dateien**, **In welchem Chat**, **Von wem** und wie weit zurück (**Heute**, **Letzte 7 Tage**, **Letzte 30 Tage**, **Letztes Jahr**). Mit einer gewählten Art musst du nichts tippen: Jede Nachricht dieser Art wird gefunden. Die gesuchten Wörter leuchten in jeder gefundenen Nachricht, gefundene Fotos erscheinen als Raster, und ein Tippen öffnet den Chat bei dieser Nachricht. Die Suche läuft nur auf diesem Gerät: Nichts davon geht an einen Server.
+
 **Angeheftet und archiviert:** Halte auf dem Startbildschirm einen beliebigen Chat gedrückt, den eines Kontakts oder
 einer Gruppe{~, |}{+bei Matrix, XMPP, Nostr oder SMS}{-{~auch eine SMS-Unterhaltung}}, für **Oben anheften**, **Archivieren** und, auf Android, **Diesen Chat
 stummschalten**. Höchstens 10 Chats bleiben angeheftet. Ein archivierter Chat verlässt die Liste, bis eine neue
