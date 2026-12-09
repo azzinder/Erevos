@@ -1245,6 +1245,11 @@ function Home() {
               <Text tone="muted" style={styles.emptyText}>
                 {t('Nothing found with these filters.')}
               </Text>
+            ) : finding ? (
+              // A chat, a person or a time alone finds nothing yet: it narrows words or a kind.
+              <Text tone="muted" style={styles.emptyText}>
+                {t('Type what to find, or choose Photos, Links, Voice messages or Files.')}
+              </Text>
             ) : undefined
           }
         />

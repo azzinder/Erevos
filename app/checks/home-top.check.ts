@@ -167,3 +167,11 @@ test('the search narrowed: by kind, words or none, how far back, chat and who; t
   assert.ok(long && long.before.startsWith('…') && long.before.length <= 30 && long.hit === 'στόχος');
   assert.equal(markOf('τίποτα', 'άλλο'), null);
 });
+
+test('photos found are read a few at a time, never one to see once; a chat, person or time alone says what to do', () => {
+  const grid = readFileSync(new URL('../components/search-filters.tsx', import.meta.url), 'utf8');
+  assert.match(grid, /useState\(SHOWN_PHOTOS\)/);
+  assert.match(grid, /shown\.flatMap\(\(hit\) => \(hit\.photo && !hit\.photo\.once && !hit\.photo\.from/);
+  const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
+  assert.match(home, /t\('Type what to find, or choose Photos, Links, Voice messages or Files\.'\)/);
+});

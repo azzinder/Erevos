@@ -26,4 +26,5 @@ export const chatList: Record<string, string> = {
   'All chats': 'Όλες οι συνομιλίες',
   'Anyone': 'Οποιοσδήποτε',
   'Nothing found with these filters.': 'Δεν βρέθηκε τίποτα με αυτά τα φίλτρα.',
+  "Type what to find, or choose Photos, Links, Voice messages or Files.": "Γράψε τι ψάχνεις, ή διάλεξε Φωτογραφίες, Σύνδεσμοι, Φωνητικά ή Αρχεία.",
 };

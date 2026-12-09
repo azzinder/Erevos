@@ -26,4 +26,5 @@ export const chatList: Record<string, string> = {
   'All chats': 'Svi razgovori',
   'Anyone': 'Bilo ko',
   'Nothing found with these filters.': 'Ništa nije pronađeno s ovim filterima.',
+  "Type what to find, or choose Photos, Links, Voice messages or Files.": "Upišite šta tražite, ili izaberite Fotografije, Linkove, Glasovne poruke ili Datoteke.",
 };

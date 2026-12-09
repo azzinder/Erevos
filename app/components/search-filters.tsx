@@ -11,7 +11,7 @@ import { FIND_KINDS, FIND_WHENS, markOf, type FindFilter, type FindKind, type Fi
 import { radius, space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
 
-import { useShownPhotos } from './attachment';
+import { SHOWN_PHOTOS, useShownPhotos } from './attachment';
 import { ChevronIcon } from './icons';
 import { Chip, Sheet, Text } from './ui';
 
@@ -128,15 +128,20 @@ export function LitLine({ line, query, starred = false }: { line: string; query:
 export function FoundPhotos({ hits, now, nameOf, onOpen }: { hits: Found[]; now: number; nameOf: (hit: Found) => string; onOpen: (hit: Found) => void }) {
   const colors = useColors();
   const window = useWindowDimensions();
-  const files = hits.flatMap((hit) => (hit.photo ? [hit.photo] : []));
+  // A few at a time, newest first, as a chat reads only SHOWN_PHOTOS (components/attachment.tsx):
+  // each is a whole photo read into memory. More shows a few more.
+  const [most, setMost] = useState(SHOWN_PHOTOS);
+  const shown = hits.slice(0, most);
+  // A photo to see once is read only when opened (lib/see-once.ts): here a plain tile.
+  const files = shown.flatMap((hit) => (hit.photo && !hit.photo.once && !hit.photo.from ? [hit.photo] : []));
   const photos = useShownPhotos(files, () => undefined);
   const width = Math.min(window.width, 760) - space.lg * 2;
   const columns = width >= 560 ? 4 : 3;
   const side = Math.floor((width - (columns - 1) * GAP) / columns);
   return (
     <View style={styles.grid}>
-      {hits.map((hit) => {
-        const uri = hit.photo ? photos[hit.photo.id] : undefined;
+      {shown.map((hit) => {
+        const uri = hit.photo && !hit.photo.once ? photos[hit.photo.id] : undefined;
         return (
           <Pressable
             key={`${hit.peer}|${hit.tag}`}
@@ -145,7 +150,7 @@ export function FoundPhotos({ hits, now, nameOf, onOpen }: { hits: Found[]; now:
             accessibilityLabel={`${t('Photo')}, ${nameOf(hit)}, ${rowTime(hit.at, now)}`}
             style={({ pressed }) => [{ width: side, height: side, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.surfaceAlt, opacity: pressed ? 0.8 : 1 }]}
           >
-            {uri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="cover" resizeMethod="resize" blurRadius={hit.photo?.hidden || hit.photo?.once ? 40 : undefined} /> : null}
+            {uri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="cover" resizeMethod="resize" blurRadius={hit.photo?.hidden ? 40 : undefined} /> : null}
             <View style={[styles.photoFoot, { backgroundColor: withAlpha('#000000', 0.45) }]}>
               <Text variant="caption" numberOfLines={1} color="#FFFFFF" style={{ fontSize: 11 }}>
                 {nameOf(hit)}
@@ -154,6 +159,17 @@ export function FoundPhotos({ hits, now, nameOf, onOpen }: { hits: Found[]; now:
           </Pressable>
         );
       })}
+      {hits.length > most ? (
+        <Pressable
+          onPress={() => setMost((n) => n + SHOWN_PHOTOS)}
+          accessibilityRole="button"
+          style={({ pressed }) => [{ width: side, height: side, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceAlt, opacity: pressed ? 0.8 : 1 }]}
+        >
+          <Text variant="label" color={colors.accentText}>
+            {t('More')}
+          </Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }

@@ -26,4 +26,5 @@ export const chatList: Record<string, string> = {
   'All chats': 'Alle Chats',
   'Anyone': 'Alle',
   'Nothing found with these filters.': 'Mit diesen Filtern wurde nichts gefunden.',
+  "Type what to find, or choose Photos, Links, Voice messages or Files.": "Gib ein, was du suchst, oder wähle Fotos, Links, Sprachnachrichten oder Dateien.",
 };
