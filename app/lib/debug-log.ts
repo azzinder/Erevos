@@ -284,11 +284,37 @@ export function note(area: string, what: string, more?: LogMore, noted = chatsNo
     if (!state.on) return;
     state.entries.push(entry);
     if (state.entries.length > MOST + 200) state.entries = fresh(state.entries);
+    if (area !== 'app' || what !== 'slow') last = { area, at: entry[0] };
     later(state);
     told();
   } catch {
     // The log never stands in the way of what it notes.
   }
+}
+
+// The area that noted last, and when: said beside a stall, as a hint of what was running.
+let last: { area: string; at: number } | null = null;
+
+/** How often the stall watcher looks (lib/debug-log-run.ts), and from how late a look is a stall (#146). */
+export const STALL_EVERY_MS = 250;
+export const STALL_MS = 500;
+
+/**
+ * How long Erevos's own work held everything up, as a look that should have come `every` ms after
+ * the one before came at `now`: the lateness, when it is STALL_MS or more; else 0.
+ */
+export function stallOf(before: number, now: number, every = STALL_EVERY_MS): number {
+  const late = now - before - every;
+  return late >= STALL_MS ? Math.round(late) : 0;
+}
+
+/**
+ * Notes a stall of `ms` (#146), `front` ms after Erevos came to the front, with the area that noted
+ * last and how long before; that area only while no hidden chats are open (chatsNoted).
+ */
+export function noteStall(ms: number, front: number | null, now = Date.now()): void {
+  const near = last && chatsNoted() ? { after: last.area, ago: Math.max(0, now - ms - last.at) } : {};
+  note('app', 'slow', { ms, front: front === null ? null : Math.max(0, Math.round(front)), ...near }, true);
 }
 
 /** Notes an error met in `area` (cleanError), as note does. */
@@ -322,6 +348,7 @@ export async function setDebugLog(on: boolean): Promise<void> {
   if (!now) throw new Error('No space is open');
   const state = opened()!;
   state.on = on;
+  last = null;
   state.entries = on ? [[Date.now(), 'log', 'on']] : [];
   state.early = [];
   state.ready = true;
@@ -357,5 +384,6 @@ export function openDebugLog(): () => void {
     const state = open;
     if (state?.ready) void write(state);
     open = null;
+    last = null;
   };
 }

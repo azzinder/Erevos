@@ -4921,7 +4921,7 @@ Dva ekrana pod **Postavke** → **Za testiranje** služe za testiranje veza, kor
 ono što piše u poruci ili datoteci, ni imena, brojeve, adrese ili ključeve. Ostaje samo na ovom telefonu, šifriran u
 prostoru u kojem ste ga uključili, 24 sata, i bilježi samo dok je taj prostor otvoren, ništa dok su otvoreni skriveni
 razgovori; kad ga isključite, sve se briše. **Podijeli** ga šalje, kao tekst, u aplikaciju koju odaberete, na primjer u
-razgovor s onim tko traži kvar.
+razgovor s onim tko traži kvar. Bilježi i svaki put kad Erevos, u prvom planu, zastane pola sekunde ili duže, i nakon čega, da se nađe spor ekran.
 
 ## Šta je danas zaštićeno {#privacy}
 

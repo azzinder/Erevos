@@ -95,6 +95,9 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **Log for testing notes stalls** (#146): while Erevos is in front with the log on, a look every quarter second that comes
+  half a second late or more is noted as `app slow`, with how long it held, how long after Erevos came to the front, and
+  the area that noted last and how long before (left out while hidden chats are open), so a slow start can be traced.
 - Near me's pairing has one more frame, `name`: once the two phones have agreed on a key, each tells the other the
   name its owner gave themselves, encrypted with that key (lib/near-pair.ts). Any Erevos beside you with the page open
   can agree on a key, so it reads the name; a phone that only listens reads nothing. The contact link still goes only

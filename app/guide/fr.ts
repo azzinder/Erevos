@@ -5432,7 +5432,7 @@ Deux écrans sous **Réglages** → **Pour les tests** servent à tester les con
 puisse trouver une panne : jamais ce que dit un message ou un fichier, ni noms, numéros, adresses ou clés. Il reste
 seulement sur ce téléphone, chiffré dans l’espace où tu l’as activé, pendant 24 heures, et il note seulement pendant que
 cet espace est ouvert, rien pendant que des discussions cachées sont ouvertes ; désactivé, tout est supprimé.
-**Partager** l’envoie, en texte, à l’app que tu choisis, par exemple dans une discussion avec qui cherche la panne.
+**Partager** l’envoie, en texte, à l’app que tu choisis, par exemple dans une discussion avec qui cherche la panne. Il note aussi chaque fois qu’Erevos, au premier plan, reste bloqué une demi-seconde ou plus, et après quoi, pour trouver un écran lent.
 
 ## Ce qui est protégé aujourd’hui {#privacy}
 

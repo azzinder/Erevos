@@ -7,7 +7,7 @@ import { test } from 'node:test';
 
 import { linkKind } from '../lib/link-kind';
 import { randomBytes } from '../lib/crypto';
-import { chatsNoted, cleanError, debugLogEntries, debugLogHidden, debugLogOn, debugLogText, FILE, moreText, note, noteError, openDebugLog, setDebugLog } from '../lib/debug-log';
+import { chatsNoted, cleanError, debugLogEntries, debugLogHidden, debugLogOn, debugLogText, FILE, moreText, note, noteError, noteStall, openDebugLog, setDebugLog, stallOf, STALL_EVERY_MS } from '../lib/debug-log';
 import { readFile } from '../lib/files';
 import { setCurrentSpace } from '../lock/keys';
 
@@ -169,4 +169,36 @@ test('a picked file is told by the kind of place it came from, never by its link
   assert.equal(linkKind('content://com.example.files/x'), 'other-app');
   assert.equal(linkKind('file:///sdcard/x.jpg'), 'file');
   assert.equal(linkKind('nonsense'), 'other');
+});
+
+test('a stall of half a second or more is noted, with the area that noted last unless hidden chats are open (#146)', async () => {
+  // A look that comes on time, or a little late, is no stall; half a second late or more is.
+  assert.equal(stallOf(1000, 1000 + STALL_EVERY_MS), 0);
+  assert.equal(stallOf(1000, 1000 + STALL_EVERY_MS + 499), 0);
+  assert.equal(stallOf(1000, 1000 + STALL_EVERY_MS + 500), 500);
+  assert.equal(stallOf(1000, 1000 + STALL_EVERY_MS + 1234.4), 1234);
+  const close = await openSpace(0, randomBytes(32));
+  try {
+    await setDebugLog(true);
+    note('lora', 'reconnect', { status: 147 });
+    const at = debugLogEntries()[1][0];
+    noteStall(800, 1200, at + 1000);
+    const [, area, what, more] = debugLogEntries()[2];
+    assert.deepEqual([area, what], ['app', 'slow']);
+    assert.equal(more, 'ms=800 front=1200 after=lora ago=200');
+    // A stall is not the area that ran before the next one.
+    noteStall(600, null, at + 2000);
+    assert.equal(debugLogEntries()[3][3], 'ms=600 front=- after=lora ago=1400');
+    // While hidden chats are open, the stall is noted without what ran.
+    debugLogHidden(true);
+    try {
+      noteStall(700, 50, at + 3000);
+      assert.equal(debugLogEntries()[4][3], 'ms=700 front=50');
+    } finally {
+      debugLogHidden(false);
+    }
+    await setDebugLog(false);
+  } finally {
+    close();
+  }
 });

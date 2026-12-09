@@ -4757,7 +4757,7 @@ Two screens under **Settings** → **For testing** are there to test the connect
 never what a message or a file says, nor names, numbers, addresses or keys. It stays only on this phone, encrypted in
 the space where you turned it on, for 24 hours, and it notes only while that space is open, nothing while hidden chats
 are open; turned off, all of it is deleted. **Share** sends it, as text, to the app you pick, such as a chat with
-whoever looks into the fault.
+whoever looks into the fault. It also notes each time Erevos, in front, is held up for half a second or more, and after what, so a slow screen can be found.
 
 ## What is protected today {#privacy}
 

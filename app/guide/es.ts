@@ -5157,7 +5157,7 @@ Dos pantallas en **Ajustes** → **Para pruebas** sirven para probar las conexio
 fallo: nunca lo que dice un mensaje o un archivo, ni nombres, números, direcciones o claves. Se queda solo en este
 teléfono, cifrado en el espacio donde lo activaste, durante 24 horas, y solo anota mientras ese espacio está abierto,
 nada mientras hay chats ocultos abiertos; al desactivarlo se borra todo. **Compartir** lo envía, como texto, a la app
-que elijas, por ejemplo a un chat con quien busca el fallo.
+que elijas, por ejemplo a un chat con quien busca el fallo. También anota cada vez que Erevos, en primer plano, se queda parado medio segundo o más, y después de qué, para encontrar una pantalla lenta.
 
 ## Qué está protegido hoy {#privacy}
 

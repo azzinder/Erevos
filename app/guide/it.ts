@@ -5174,7 +5174,7 @@ Due schermate in **Impostazioni** → **Per i test** servono a provare i collega
 mai cosa dice un messaggio o un file, né nomi, numeri, indirizzi o chiavi. Resta solo su questo telefono, cifrato nello
 spazio dove l’hai attivato, per 24 ore, e annota solo mentre quello spazio è aperto, niente mentre sono aperte chat
 nascoste; disattivato, viene eliminato tutto. **Condividi** lo invia, come testo, all’app che scegli, per esempio in una
-chat con chi cerca il guasto.
+chat con chi cerca il guasto. Annota anche ogni volta che Erevos, in primo piano, resta bloccato per mezzo secondo o più, e dopo che cosa, così si trova una schermata lenta.
 
 ## Che cosa è protetto oggi {#privacy}
 

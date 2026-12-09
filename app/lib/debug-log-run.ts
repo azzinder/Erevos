@@ -5,10 +5,12 @@
 import Constants from 'expo-constants';
 import { AppState } from 'react-native';
 
-import { note, noteError, openDebugLog, writeDebugLogNow } from './debug-log';
+import { debugLogOn, note, noteError, noteStall, openDebugLog, stallOf, STALL_EVERY_MS, writeDebugLogNow } from './debug-log';
 
 // The log for testing (lib/debug-log.ts) while a space is open (app/_layout.tsx): its log read,
-// the errors nobody caught noted, and Erevos coming to the front or going behind.
+// the errors nobody caught noted, Erevos coming to the front or going behind, and, while it is in
+// front with the log on, each time its own work held everything up for half a second or more (#146):
+// a look every quarter second that comes that late means nothing else could run, taps included.
 
 let installed = false;
 
@@ -31,15 +33,40 @@ export function startDebugLog(): () => void {
       });
     }
   }
+  let looks: ReturnType<typeof setInterval> | null = null;
+  let front: number | null = null;
+  const stopLooking = () => {
+    if (looks) clearInterval(looks);
+    looks = null;
+  };
+  const look = () => {
+    stopLooking();
+    let before = Date.now();
+    looks = setInterval(() => {
+      const now = Date.now();
+      const ms = stallOf(before, now);
+      before = now;
+      if (ms && debugLogOn()) noteStall(ms, front === null ? null : now - ms - front, now);
+    }, STALL_EVERY_MS);
+  };
+  if (AppState.currentState === 'active') look();
   const watch = AppState.addEventListener('change', (state) => {
-    if (state === 'active') note('app', 'front', undefined, true);
-    else if (state === 'background') {
-      note('app', 'behind', undefined, true);
-      writeDebugLogNow();
+    if (state === 'active') {
+      front = Date.now();
+      note('app', 'front', undefined, true);
+      look();
+    } else {
+      // Behind, the looks would come late only because Erevos sleeps.
+      stopLooking();
+      if (state === 'background') {
+        note('app', 'behind', undefined, true);
+        writeDebugLogNow();
+      }
     }
   });
   return () => {
     watch.remove();
+    stopLooking();
     close();
   };
 }

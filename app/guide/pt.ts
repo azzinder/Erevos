@@ -5108,7 +5108,7 @@ Duas telas em **Configurações** → **Para testes** servem para testar as cone
 possa ser achada: nunca o que diz uma mensagem ou um arquivo, nem nomes, números, endereços ou chaves. Fica só neste
 telefone, criptografado no espaço onde você o ativou, por 24 horas, e só anota enquanto esse espaço está aberto, nada
 enquanto houver conversas ocultas abertas; desativado, tudo é apagado. **Compartilhar** o envia, como texto, para o app
-que você escolher, por exemplo para uma conversa com quem procura a falha.
+que você escolher, por exemplo para uma conversa com quem procura a falha. Também anota cada vez que o Erevos, em primeiro plano, fica travado meio segundo ou mais, e depois de quê, para encontrar uma tela lenta.
 
 ## O que está protegido hoje {#privacy}
 
