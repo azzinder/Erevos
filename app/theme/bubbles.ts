@@ -4,7 +4,7 @@
 
 import type { TextStyle, ViewStyle } from 'react-native';
 
-import { radius, shape, withAlpha, type Colors } from './colors';
+import { contrast, mixHex, radius, shape, withAlpha, type Colors } from './colors';
 import { TEXT_SCALE, type BubbleShape, type TextSize } from './look';
 
 // How a chat draws its messages (the look's `bubbles`): round bubbles, square ones, or no bubble
@@ -20,6 +20,22 @@ export interface Bubbles {
   theirsTail: ViewStyle;
   mineText: TextStyle;
   theirsText: TextStyle;
+  /** A message's time and delivery word: softer than its text, but at 4.5:1 on the bubble still (#145 Ζ). */
+  mineTime: TextStyle;
+  theirsTime: TextStyle;
+}
+
+/**
+ * The time's ink on a bubble: the text's, softened toward the bubble by up to 30% while it reads
+ * there at 4.5:1. On a see-through bubble (glass) the muted ink, made to read on its hardest point.
+ */
+export function timeInk(ink: string, bubble: string, muted: string): string {
+  if (!/^#[0-9a-fA-F]{6}$/.test(ink) || !/^#[0-9a-fA-F]{6}$/.test(bubble)) return muted;
+  for (const t of [0.3, 0.25, 0.2, 0.15, 0.1, 0.05]) {
+    const c = mixHex(ink, bubble, t);
+    if (contrast(c, bubble) >= 4.5) return c;
+  }
+  return ink;
 }
 
 /**
@@ -45,6 +61,8 @@ export function bubbleStyles(kind: BubbleShape, colors: Colors, size: TextSize =
       theirsTail: {},
       mineText: { color: colors.text, textAlign: 'right', ...sized },
       theirsText: { color: colors.text, ...sized },
+      mineTime: { color: colors.textMuted },
+      theirsTime: { color: colors.textMuted },
     };
   }
   // Square bubbles keep a little rounding unless the style has none (Modernist, Matrix).
@@ -60,6 +78,8 @@ export function bubbleStyles(kind: BubbleShape, colors: Colors, size: TextSize =
     theirsTail: { borderBottomLeftRadius: tail },
     mineText: { color: shape.glow ? colors.text : colors.onPrimary, ...sized },
     theirsText: { color: colors.text, ...sized },
+    mineTime: { color: shape.glow ? colors.textMuted : timeInk(colors.onPrimary, colors.primary, colors.textMuted) },
+    theirsTime: { color: timeInk(colors.text, colors.surfaceAlt, colors.textMuted) },
   };
 }
 

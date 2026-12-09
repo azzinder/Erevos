@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Easier to read** (#145): the paler words, the time and the delivery word under a message, labels and hints, now
+  read clearly on every style and look, light or dark, on glass too. At night the glass is a dark grey instead of
+  near-black, which is gentler on the eyes.
 - **Add a contact, in place of New chat** (#134): one question, **How do you want to connect with someone?**, and two
   answers. **They are beside me** finds the phones beside you and now shows each by the name its owner gave themselves,
   with a list to pick from when there are several, then the six pictures and **The same · Connect**. **They are far

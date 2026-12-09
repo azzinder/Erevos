@@ -553,9 +553,23 @@ export function readableOn(ink: string, ground: string, min = TEXT_CONTRAST): st
   return c;
 }
 
-/** The derived tokens (see Colors). */
+/**
+ * An ink stepped until it reads as small text on each of a few grounds of one kind (all light or all
+ * dark): on the one where it reads least, so the others follow.
+ */
+function readableOnAll(ink: string, grounds: string[], min = TEXT_CONTRAST): string {
+  const hardest = grounds.reduce((a, b) => (contrast(ink, b) < contrast(ink, a) ? b : a));
+  return readableOn(ink, hardest, min);
+}
+
+/**
+ * The derived tokens (see Colors). The muted and faint inks (times, delivery words, labels, hints)
+ * read at 4.5:1 on the ground, the cards and the others' bubbles alike (#145 Ζ).
+ */
 const done = (c: BaseColors): Colors => ({
   ...c,
+  textMuted: readableOnAll(c.textMuted, [c.background, c.surface, c.surfaceAlt]),
+  textFaint: readableOnAll(c.textFaint, [c.background, c.surface, c.surfaceAlt]),
   success: readableOn(c.success, c.background),
   ground: c.background,
   sheet: c.surface,

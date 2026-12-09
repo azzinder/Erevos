@@ -410,7 +410,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
               </Text>
             )}
             {message.preview && !message.voice && !message.file && !stranger ? <PreviewCard preview={message.preview} ink={ink} /> : null}
-            <CaptionLine message={message} waits={waits} style={[ink, styles.time, stuck && { color: colors.textMuted }]} />
+            <CaptionLine message={message} waits={waits} style={[ink, styles.time, message.mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]} />
           </Pressable>
           <Reactions
             signs={[message.theirReaction, message.myReaction].filter((sign): sign is string => !!sign)}
@@ -473,7 +473,7 @@ export const SmsLine = memo(function SmsLine({ sms: m, earlier, newDay, tail, li
         ) : null}
         <SmsExtras m={m} ink={ink} />
         {/* Marked plain: what the SMS screen says of every SMS, and its marks. */}
-        <Text style={[ink, styles.time]}>
+        <Text style={[ink, styles.time, m.mine ? b.mineTime : b.theirsTime]}>
           {[m.kind === 'mms' ? t('MMS (not encrypted)') : t('SMS (not encrypted)'), clock(m.at), m.mine ? smsMark(m.state, liveWhere) : ''].filter(Boolean).join('  ·  ')}
         </Text>
         {smsFailed(m) ? <Text style={[styles.time, { color: colors.danger }]}>{t('Tap to send it again.')}</Text> : null}
@@ -546,7 +546,7 @@ export const ImportedLine = memo(
             </Text>
           ) : null}
           {missing ? <Text style={[ink, styles.files]}>{t('{files}, not imported', { files: missing })}</Text> : null}
-          {message.at ? <Text style={[ink, styles.time, stuck && { color: colors.textMuted }]}>{clock(message.at)}</Text> : null}
+          {message.at ? <Text style={[ink, styles.time, message.mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]}>{clock(message.at)}</Text> : null}
         </Pressable>
       </View>
     );
@@ -788,7 +788,6 @@ export const makeStyles = (colors: Colors) =>
     },
     time: {
       fontSize: 11,
-      opacity: 0.7,
       alignSelf: 'flex-end',
     },
     mineText: {

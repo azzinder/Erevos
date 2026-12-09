@@ -7,7 +7,7 @@
 // kinds: panes (the screens lie on a wallpaper under a light haze and their cards are panes of
 // glass over it) or one pane (the screens lie on one frosted pane over the wallpaper and their
 // cards are lighter wells in it). Fields are wells, bars and sheets denser glass. Every fill stays
-// the palette's; an ink that would read under 4.5:1 (3:1 the faint one) somewhere on its ground
+// the palette's; an ink that would read under 4.5:1 somewhere on its ground
 // takes a deeper step, a lighter one at dusk (see withLook). Nocturne draws behind the screens
 // too: its glow.
 //
@@ -65,17 +65,18 @@ const GLASS = {
     haze: 'rgba(255, 255, 255, 0.4)',
   },
   dusk: {
-    glass: 'rgba(10, 16, 18, 0.74)',
-    pane: 'rgba(10, 16, 18, 0.8)',
-    strong: 'rgba(10, 16, 18, 0.84)',
+    // Smoked in a dark grey (#131118, #145 Ζ), not near-black: easier on the eyes than black at night.
+    glass: 'rgba(19, 17, 24, 0.74)',
+    pane: 'rgba(19, 17, 24, 0.8)',
+    strong: 'rgba(19, 17, 24, 0.84)',
     well: 'rgba(255, 255, 255, 0.07)',
     wellStrong: 'rgba(255, 255, 255, 0.13)',
     edge: 'rgba(255, 255, 255, 0.16)',
     hi: 'rgba(255, 255, 255, 0.1)',
     shadow: '0px 14px 36px rgba(0, 0, 0, 0.3)',
-    bar: '#0A1013',
-    solid: 'rgba(12, 18, 21, 0.97)',
-    haze: 'rgba(10, 16, 18, 0.45)',
+    bar: '#131118',
+    solid: 'rgba(19, 17, 24, 0.97)',
+    haze: 'rgba(19, 17, 24, 0.45)',
   },
 } as const;
 
@@ -188,7 +189,7 @@ function material(kind: GlassKind, side: GlassSide, ink: string): { card: string
  * lies on the hazed wallpaper or on the pane straight (titles, a list's
  * labels, a form's fields), so each ink that would read under 4.5:1 on its
  * hardest point (inkGround: in a field for the inks fields hold, the text and
- * the muted and faint ones; 3:1 for the faint one, hints and placeholders;
+ * the muted and faint ones, hints and placeholders too (#145 Ζ);
  * on its tint too for a danger button's label and the chosen chip's) moves
  * toward the text, 2% at a time, until it reads: the muted and the colored
  * inks get deeper at noon, lighter at dusk.
@@ -217,7 +218,7 @@ export function withLook(c: Colors, ctx: LookContext): Colors {
     popover: (ctx.blur ?? CAN_BLUR) ? g.strong : g.solid,
     text,
     textMuted: ink(c.textMuted, 4.5, fieldGround),
-    textFaint: ink(c.textFaint, 3, fieldGround),
+    textFaint: ink(c.textFaint, 4.5, fieldGround),
     success: ink(c.success),
     warning: ink(c.warning),
     // Errors, and a danger button's label on its own tint (0.12 at rest).
@@ -311,12 +312,12 @@ function wall(side: GlassSide, accent: string, frost = false): Wall {
   const [shore, sea] = frost ? [55, 65] : [58, 62];
   return {
     sky: [
-      [hex('#0A0E18'), 0],
-      [hex('#151B2B'), 34],
-      [hex(mixHex('#1D2130', accent, 0.18)), shore],
-      [hex('#0E1B20'), sea],
-      [hex('#081114'), 80],
-      [hex('#050A0C'), 100],
+      [hex('#131118'), 0],
+      [hex('#1A1B29'), 34],
+      [hex(mixHex('#212232', accent, 0.18)), shore],
+      [hex('#152024'), sea],
+      [hex('#12181C'), 80],
+      [hex('#101418'), 100],
     ],
     glows: [
       { rx: 30, ry: 26, x: 84, y: 14, rgb: f([120, 150, 210]), alpha: 0.22, fade: 70 },

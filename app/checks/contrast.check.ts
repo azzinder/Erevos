@@ -1,0 +1,73 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// Contrast (#145 Ζ): every theme's and every look's small inks, the muted and the faint ones too
+// (times, delivery words, labels, hints), read at 4.5:1 where they lie; the dark side is a dark
+// grey, not near-black, and its text is not pure white.
+// Run with: npm run check
+/// <reference types="node" />
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { timeInk } from '../theme/bubbles';
+import { buildColors, contrast, CUSTOM_GROUNDS, PALETTE_CHOICES, rawAccent, STYLES, takesGlass, type FrameText } from '../theme/colors';
+import { barColor, GLASS_KINDS, glassSide, inkGround, wallLayers, withLook } from '../theme/glass';
+import { DEFAULT_LOOK } from '../theme/look';
+
+const SCHEMES = ['light', 'dark'] as const;
+const FRAMES: FrameText[] = ['palette', 'white'];
+const ACCENTS = ['#0EA5E9', '#D9A441', '#94A3B8'];
+
+test('flat: the muted and faint inks read at 4.5:1 on the ground, the cards and their bubbles', () => {
+  for (const style of STYLES) {
+    for (const scheme of SCHEMES) {
+      for (const palette of PALETTE_CHOICES) {
+        for (const frameText of FRAMES) {
+          for (const customAccent of ACCENTS) {
+            const grounds = style === 'custom' ? CUSTOM_GROUNDS : [undefined];
+            for (const customGround of grounds) {
+              const c = buildColors(style, scheme, palette, { customAccent, frameText, customGround });
+              const where = `${style} ${scheme} ${palette} ${frameText} ${customAccent} ${customGround ?? ''}`;
+              for (const ground of [c.background, c.surface, c.surfaceAlt]) {
+                assert.ok(contrast(c.text, ground) >= 4.5, `${where}: text on ${ground}`);
+                assert.ok(contrast(c.textMuted, ground) >= 4.5, `${where}: muted on ${ground}`);
+                assert.ok(contrast(c.textFaint, ground) >= 4.5, `${where}: faint on ${ground}`);
+              }
+              // A message's time on our bubble and on theirs.
+              assert.ok(contrast(timeInk(c.onPrimary, c.primary, c.textMuted), c.primary) >= 4.5 || contrast(c.onPrimary, c.primary) < 4.5, `${where}: our time`);
+              assert.ok(contrast(timeInk(c.text, c.surfaceAlt, c.textMuted), c.surfaceAlt) >= 4.5, `${where}: their time`);
+            }
+          }
+        }
+      }
+    }
+  }
+});
+
+test('glass: the text, muted and faint inks read at 4.5:1 on their hardest point, at noon and at dusk', () => {
+  for (const style of STYLES.filter(takesGlass)) {
+    for (const scheme of SCHEMES) {
+      for (const palette of PALETTE_CHOICES) {
+        for (const glassKind of GLASS_KINDS) {
+          const customAccent = '#0EA5E9';
+          const c = buildColors(style, scheme, palette, { customAccent, frameText: 'palette' });
+          const g = withLook(c, { look: 'glass', style, scheme, palette, customAccent, glassKind, blur: false });
+          const ground = inkGround(glassSide(scheme), rawAccent(style, scheme, palette, customAccent), true, glassKind);
+          const where = `${style} ${scheme} ${palette} ${glassKind}`;
+          for (const key of ['text', 'textMuted', 'textFaint'] as const) assert.ok(contrast(g[key], ground) >= 4.5, `${where}: ${key} on ${ground}`);
+        }
+      }
+    }
+  }
+});
+
+test('the dark side is a dark grey (#131118), not near-black, and its text is not pure white', () => {
+  for (const accent of ACCENTS) assert.equal(wallLayers('dusk', accent).base, '#131118');
+  assert.equal(barColor('dusk'), '#131118');
+  // Near-black reads under 1.1:1 against black; #131118 at 1.13.
+  assert.ok(contrast(barColor('dusk'), '#000000') >= 1.12);
+  const c = buildColors(DEFAULT_LOOK.style, 'dark', DEFAULT_LOOK.palette, DEFAULT_LOOK);
+  const g = withLook(c, { look: 'glass', style: DEFAULT_LOOK.style, scheme: 'dark', palette: DEFAULT_LOOK.palette, customAccent: DEFAULT_LOOK.customAccent, glassKind: DEFAULT_LOOK.glassKind, blur: false });
+  for (const ink of [c.text, g.text]) assert.notEqual(ink.toUpperCase(), '#FFFFFF');
+});

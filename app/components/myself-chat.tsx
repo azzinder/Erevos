@@ -623,7 +623,7 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
                       </Text>
                     </View>
                   ) : null}
-                  <Text style={[ink, styles.time]}>{folder === null && note.folder ? `${note.folder} · ${clock(note.at)}` : clock(note.at)}</Text>
+                  <Text style={[ink, styles.time, b.mineTime]}>{folder === null && note.folder ? `${note.folder} · ${clock(note.at)}` : clock(note.at)}</Text>
                 </Pressable>
               </View>
             );
@@ -825,7 +825,6 @@ const makeStyles = (colors: Colors) =>
     },
     time: {
       fontSize: 11,
-      opacity: 0.7,
       alignSelf: 'flex-end',
     },
     said: {

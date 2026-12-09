@@ -664,7 +664,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
                           </Text>
                         )}
                       {parts.preview(m, ink)}
-                      <Text style={[ink, styles.time, stuck && { color: colors.textMuted }]}>{caption ? `${clock(m.at)}  ·  ${caption}` : clock(m.at)}</Text>
+                      <Text style={[ink, styles.time, mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]}>{caption ? `${clock(m.at)}  ·  ${caption}` : clock(m.at)}</Text>
                     </Pressable>
                     {parts.reactions(m)}
                     {parts.threadCount(m)}
@@ -1326,7 +1326,6 @@ const makeStyles = (colors: Colors) =>
     },
     time: {
       fontSize: 11,
-      opacity: 0.7,
       alignSelf: 'flex-end',
     },
     noteLine: {

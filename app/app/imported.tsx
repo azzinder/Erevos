@@ -403,6 +403,5 @@ const makeStyles = (colors: Colors) =>
     },
     time: {
       fontSize: 11,
-      opacity: 0.7,
     },
   });
