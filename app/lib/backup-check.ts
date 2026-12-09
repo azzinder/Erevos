@@ -115,6 +115,32 @@ export async function saveCheck(
   return checks;
 }
 
+// The last Restore test (#143): when, and whether the newest backup opened whole everywhere it
+// goes, kept so that the card at the top of Backups still says it after the screen closes.
+const RESTORE_TESTED = "erevos.backup-restore-tested";
+
+export type RestoreTest = { at: number; whole: boolean };
+
+export async function loadRestoreTest(): Promise<RestoreTest | null> {
+  try {
+    const v = JSON.parse((await secureGet(RESTORE_TESTED)) ?? "null") as Partial<RestoreTest> | null;
+    return v && typeof v.at === "number" && Number.isFinite(v.at) && v.at > 0 ? { at: v.at, whole: v.whole === true } : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveRestoreTest(test: RestoreTest): Promise<void> {
+  await secureSet(RESTORE_TESTED, JSON.stringify(test));
+}
+
+/**
+ * Whether the newest backup was read back since it was made (#143): a backup that is there is not
+ * yet one known to open. `last` is when the place took it, `checked` its last check.
+ */
+export const readBackSince = (last: number, checked: Checked | null): boolean =>
+  !!checked && last > 0 && checked.at >= last && checkedWhole(checked);
+
 /** A place's backup files: their sizes (-1 where not said) and each one's bytes, read as asked. */
 export type BackupFiles = {
   sizes: Map<string, number>;

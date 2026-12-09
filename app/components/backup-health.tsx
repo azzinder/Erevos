@@ -15,11 +15,13 @@ import { Button, Card, Text } from './ui';
 // known to be there, when and where (lib/backup-health.ts), what a backup holds, what went wrong
 // last, and Restore test. The test asks for automatic backups' password, as a restore would, then
 // reads the newest backup back from each place and opens it; nothing Erevos keeps changes. What it
-// found (`tested`) is said until the screen closes.
+// found (`tested`) is kept. A backup that is there is not yet one known to open: whether it was
+// read back since it was made, and whether the password was tried on it, are said apart (#143),
+// with one button that makes a backup and reads it back.
 
 const hint = { fontSize: 14, lineHeight: 20 };
 
-export function BackupHealthCard({ health, when, place, holds, tested, testing, onTest }: {
+export function BackupHealthCard({ health, when, place, holds, tested, readBack, testing, busy, onBackUpAndCheck, onTest }: {
   health: BackupHealth;
   /** When the confirmed backup was made, as the screen writes times. */
   when: string;
@@ -28,7 +30,12 @@ export function BackupHealthCard({ health, when, place, holds, tested, testing, 
   holds: string;
   /** What the last Restore test here found, and when: null before one. */
   tested: { when: string; whole: boolean } | null;
+  /** Whether that backup was read back whole since it was made (#143); null when there is none. */
+  readBack: boolean | null;
   testing: boolean;
+  busy: boolean;
+  /** A backup now, then read back: null with automatic backups off. */
+  onBackUpAndCheck: (() => void) | null;
   /** Null where there is nothing to test: no automatic backups, or none made yet. */
   onTest: (() => void) | null;
 }) {
@@ -61,9 +68,19 @@ export function BackupHealthCard({ health, when, place, holds, tested, testing, 
           ) : null}
         </>
       )}
+      {health.kind !== 'off' && health.at && readBack !== null ? (
+        <Text variant="caption" color={readBack ? undefined : colors.warning} tone={readBack ? 'muted' : undefined} style={hint}>
+          {readBack ? t('Read back since it was made: it opens, and its parts are there.') : t('Not read back since it was made, so not yet known to open. Back up and check now reads it back.')}
+        </Text>
+      ) : null}
       <Text variant="caption" tone="muted" style={hint}>
         {holds}
       </Text>
+      {!tested && onTest ? (
+        <Text variant="caption" tone="muted" style={hint}>
+          {t('Its password has not been tried on it here yet: Restore test does that, as a restore would.')}
+        </Text>
+      ) : null}
       {tested ? (
         <Text variant="caption" color={tested.whole ? undefined : colors.danger} tone={tested.whole ? 'muted' : undefined} style={hint}>
           {tested.whole
@@ -71,8 +88,11 @@ export function BackupHealthCard({ health, when, place, holds, tested, testing, 
             : t('Restore test, {when}: the password is right, but a backup has a problem. See Check the backups, below.', { when: tested.when })}
         </Text>
       ) : null}
+      {onBackUpAndCheck ? (
+        <Button title={busy || testing ? t('One moment…') : t('Back up and check now')} loading={busy || testing} disabled={busy || testing} onPress={onBackUpAndCheck} />
+      ) : null}
       {onTest ? (
-        <Button title={testing ? t('Checking…') : t('Restore test')} kind="secondary" compact loading={testing} disabled={testing} onPress={onTest} style={{ alignSelf: 'flex-start' }} />
+        <Button title={testing ? t('Checking…') : t('Restore test')} kind="secondary" compact loading={testing} disabled={testing || busy} onPress={onTest} style={{ alignSelf: 'flex-start' }} />
       ) : null}
     </Card>
   );

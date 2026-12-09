@@ -29,6 +29,7 @@ import {
   SectionTitle,
   Sheet,
   Text,
+  TextButton,
 } from "../components/ui";
 import { ask, choose as chooseOne, confirm } from "../lib/alert";
 import { locale, mark, plural, t } from "../lib/i18n";
@@ -110,7 +111,10 @@ import {
 import {
   checkedWhole,
   loadChecks,
+  loadRestoreTest,
+  readBackSince,
   saveCheck,
+  saveRestoreTest,
   type Checked,
   type Checks,
 } from "../lib/backup-check";
@@ -301,9 +305,11 @@ export default function Backups() {
   // The server automatic backups go to as well, and what is typed to add one or to restore from one.
   const [cloud, setCloud] = useState<CloudBackup | null>(null);
   const [checks, setChecks] = useState<Checks>({ folder: null, server: null, drive: null });
-  // What the restore test found, said in the card at the top until the screen closes.
+  // What the last restore test found, said in the card at the top (kept, #143).
   const [tested, setTested] = useState<{ at: number; whole: boolean } | null>(null);
   const [checking, setChecking] = useState(false);
+  // The Details shown: where backups go besides the folder, and what takes room (#143).
+  const [details, setDetails] = useState(false);
   const [fully, setFully] = useState("");
   const stopFull = useRef(false);
   // A server's fields shown: to add one, under To a server too (add) or Make a backup (make), or to restore from one;
@@ -359,6 +365,7 @@ export default function Backups() {
       if (loaded?.tor) setServerTor(true);
     });
     void loadChecks().then(setChecks);
+    void loadRestoreTest().then((test) => test && setTested((now) => now ?? test));
     if (CAN_DRIVE) void loadDriveBackup().then(setDrive);
     else if (FDROID) void driveLeftBehind().then(setDriveLeft);
     void backsUpSms().then(setSmsToo);
@@ -525,6 +532,17 @@ export default function Backups() {
       setFully("");
       setChecking(false);
     }
+  }
+
+  // The card's one button (#143): a backup now, then read back as Check now does.
+  async function backUpAndCheck() {
+    try {
+      await backUpNow();
+    } catch (error) {
+      say(errorText(error), true);
+      return;
+    }
+    await checkNow();
   }
 
   async function backUpNow() {
@@ -1237,7 +1255,9 @@ export default function Backups() {
         const made = [auto?.folder ? found.folder : null, cloud ? found.server : null, drive ? found.drive : null].filter(
           (checked): checked is Checked => !!checked,
         );
-        setTested({ at: Date.now(), whole: made.some((checked) => checked.at >= start) && made.every(checkedWhole) });
+        const test = { at: Date.now(), whole: made.some((checked) => checked.at >= start) && made.every(checkedWhole) };
+        setTested(test);
+        await saveRestoreTest(test).catch(() => undefined);
       } catch (error) {
         say(errorText(error), true);
       } finally {
@@ -1622,6 +1642,11 @@ export default function Backups() {
       ]
     : [];
   const health = backupHealth(auto && { every: auto.every, error: auto.error }, places);
+  // Whether that backup was also read back whole since it was made: there is not yet known to open.
+  const newest = health.kind !== "off" ? places.find((place) => place.where === health.where) : undefined;
+  const readBack = newest ? readBackSince(newest.last, newest.checked) : null;
+  // Those are under Details, unless in use now (#143).
+  const showDetails = details || form === "add" || form === "make" || form === "restore" || !!cloud?.error || !!drive?.error;
   // A server's fields, with Connect and Cancel, where a server is added.
   const addForm = (
     <>
@@ -1669,8 +1694,11 @@ export default function Backups() {
                   : "Google Drive"
           }
           holds={coverageLine(canBackUpSms() && smsToo, canBackUpCalls() && callsToo)}
-          tested={tested ? { when: clockText(tested.at), whole: tested.whole } : null}
+          tested={tested ? { when: whenText(tested.at), whole: tested.whole } : null}
+          readBack={readBack}
           testing={checking}
+          busy={busy}
+          onBackUpAndCheck={autoOn && health.kind !== "off" ? () => void backUpAndCheck() : null}
           onTest={auto?.hard && health.kind !== "off" && health.at ? () => setAsking({ kind: "test" }) : null}
         />
       ) : null}
@@ -1989,7 +2017,12 @@ export default function Backups() {
         </>
       ) : null}
 
-      {CAN_CLOUD_BACKUP ? (
+      <TextButton
+        title={showDetails ? t("Fewer choices") : t("More choices: other places, room taken")}
+        onPress={() => setDetails(!showDetails)}
+      />
+
+      {CAN_CLOUD_BACKUP && showDetails ? (
         <>
           <SectionTitle title={t("To a server too")} />
           <Card>
@@ -2091,7 +2124,7 @@ export default function Backups() {
         </>
       ) : null}
 
-      {CAN_DRIVE && CAN_AUTO_BACKUP ? (
+      {CAN_DRIVE && CAN_AUTO_BACKUP && showDetails ? (
         <>
           <SectionTitle title={t("To Google Drive too")} />
           <Card>
@@ -2270,7 +2303,7 @@ export default function Backups() {
         </>
       ) : null}
 
-      {phoneDevice?.appSpace ? (
+      {phoneDevice?.appSpace && showDetails ? (
         <>
           <SectionTitle title={t("What takes room")} />
           <Card>

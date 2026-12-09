@@ -459,4 +459,11 @@ export const cloudBackup: Record<string, string> = {
     "Τι ξεκινά ή συνδέεται ξανά",
   "What does not come back":
     "Τι δεν επανέρχεται",
+  // The card at the top of Backups (#143).
+  "Fewer choices": "Λιγότερες επιλογές",
+  "More choices: other places, room taken": "Περισσότερες επιλογές: άλλα μέρη, χώρος που πιάνει",
+  "Read back since it was made: it opens, and its parts are there.": "Διαβάστηκε πίσω αφού φτιάχτηκε: ανοίγει, και τα κομμάτια του είναι εκεί.",
+  "Not read back since it was made, so not yet known to open. Back up and check now reads it back.": "Δεν διαβάστηκε πίσω αφού φτιάχτηκε, οπότε δεν είναι ακόμα γνωστό ότι ανοίγει. Το «Αντίγραφο και έλεγχος τώρα» το διαβάζει πίσω.",
+  "Its password has not been tried on it here yet: Restore test does that, as a restore would.": "Ο κωδικός του δεν έχει δοκιμαστεί ακόμα εδώ: αυτό κάνει η Δοκιμή επαναφοράς, όπως θα έκανε μια επαναφορά.",
+  "Back up and check now": "Αντίγραφο και έλεγχος τώρα",
 };

@@ -124,3 +124,21 @@ test('a word on the home screen after two weeks with no backup (#132)', async ()
   // Only on the phone that owns the space, never on a linked device.
   assert.match(read('../app/index.tsx'), /linkedRole\(\) !== 'linked' \? <BackupBanner \/>/);
 });
+
+test('#143: a backup that is there is not yet one read back; the test is kept; the rest under More choices', async () => {
+  const { readBackSince } = await import('../lib/backup-check');
+  const whole: Checked = { at: 200, parts: 3, read: 2, missing: 0, damaged: 0, opened: true, error: '' };
+  assert.equal(readBackSince(100, whole), true);
+  assert.equal(readBackSince(300, whole), false, 'made after the last check: not read back since');
+  assert.equal(readBackSince(100, { ...whole, missing: 1 }), false);
+  assert.equal(readBackSince(100, null), false);
+  assert.equal(readBackSince(0, whole), false);
+  const screen = read('../app/backup.tsx');
+  assert.match(screen, /await saveRestoreTest\(test\)/);
+  assert.match(screen, /void loadRestoreTest\(\)\.then/);
+  assert.match(screen, /\{CAN_CLOUD_BACKUP && showDetails \? \(/);
+  assert.match(screen, /\{CAN_DRIVE && CAN_AUTO_BACKUP && showDetails \? \(/);
+  assert.match(screen, /const showDetails = details \|\| form === "add"/);
+  const card = read('../components/backup-health.tsx');
+  assert.match(card, /t\('Back up and check now'\)/);
+});

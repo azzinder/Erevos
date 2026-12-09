@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **A clearer Backups card** (#143): it says apart whether the newest backup was read back since it was made and
+  whether its password was tried (the last **Restore test** is kept), with **Back up and check now**; other places and
+  the room taken are under **More choices**.
 - **Reading, and not read** (#144): **Linked devices** and the privacy and security settings show a small wheel while
   they are read, and if they cannot be, say so with **Try again**, never the error's own words, in place of a blank screen.
 - **Check with a safety code** (#140): linking a computer with the small QR code, the phone can ask for the code to be

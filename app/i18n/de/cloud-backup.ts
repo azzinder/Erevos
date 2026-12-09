@@ -457,4 +457,11 @@ export const cloudBackup: Record<string, string> = {
     "Was neu beginnt oder sich neu verbindet",
   "What does not come back":
     "Was nicht zurückkommt",
+  // The card at the top of Backups (#143).
+  "Fewer choices": "Weniger Optionen",
+  "More choices: other places, room taken": "Mehr Optionen: andere Orte, belegter Platz",
+  "Read back since it was made: it opens, and its parts are there.": "Seit es gemacht wurde, zurückgelesen: Es öffnet sich, und seine Teile sind da.",
+  "Not read back since it was made, so not yet known to open. Back up and check now reads it back.": "Seit es gemacht wurde, nicht zurückgelesen, also noch nicht sicher, dass es sich öffnet. „Jetzt sichern und prüfen“ liest es zurück.",
+  "Its password has not been tried on it here yet: Restore test does that, as a restore would.": "Sein Passwort wurde hier noch nicht daran ausprobiert: Das macht der Wiederherstellungstest, wie eine Wiederherstellung.",
+  "Back up and check now": "Jetzt sichern und prüfen",
 };

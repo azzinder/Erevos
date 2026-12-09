@@ -457,4 +457,11 @@ export const cloudBackup: Record<string, string> = {
     "Šta počinje ili se povezuje iznova",
   "What does not come back":
     "Šta se ne vraća",
+  // The card at the top of Backups (#143).
+  "Fewer choices": "Manje izbora",
+  "More choices: other places, room taken": "Više izbora: druga mjesta, zauzet prostor",
+  "Read back since it was made: it opens, and its parts are there.": "Pročitana nazad otkad je napravljena: otvara se, i njeni dijelovi su tu.",
+  "Not read back since it was made, so not yet known to open. Back up and check now reads it back.": "Nije pročitana nazad otkad je napravljena, pa se još ne zna da se otvara. „Napravi i provjeri sada“ je čita nazad.",
+  "Its password has not been tried on it here yet: Restore test does that, as a restore would.": "Njena lozinka ovdje još nije isprobana na njoj: to radi proba vraćanja, kao što bi vraćanje.",
+  "Back up and check now": "Napravi i provjeri sada",
 };
