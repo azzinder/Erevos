@@ -152,3 +152,15 @@ t('kept open (#146): read once while its sealed text and key stay the same; writ
   assert.notEqual(fourth, third);
   assert.deepEqual(fourth, third);
 });
+
+t('kept open only where keepIf allows as the load ends (#146): a hidden place closed meanwhile keeps nothing', async () => {
+  let open = false;
+  const store = sealedFile({ name: NAME, empty: EMPTY, checked, block: BLOCK, keep: true, keepIf: () => open });
+  const key = randomBytes(32);
+  await store.save('space', 0, key, many(5));
+  const a = await store.load('space', 0, key);
+  assert.notEqual(await store.load('space', 0, key), a);
+  open = true;
+  const b = await store.load('space', 0, key);
+  assert.equal(await store.load('space', 0, key), b);
+});

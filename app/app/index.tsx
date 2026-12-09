@@ -1264,7 +1264,7 @@ function Home() {
                     {t('Photos')}
                   </Text>
                 ) : null}
-                {foundPhotos.length > 0 ? <FoundPhotos hits={foundPhotos} now={now} nameOf={hitName} onOpen={(hit) => router.push(foundAt(hit))} /> : null}
+                {foundPhotos.length > 0 ? <FoundPhotos key={`${query.trim()}|${JSON.stringify(findFilter)}`} hits={foundPhotos} now={now} nameOf={hitName} onOpen={(hit) => router.push(foundAt(hit))} /> : null}
               </View>
             ) : finding && (!!findFilter.kind || query.trim().length >= 2) ? (
               <Text tone="muted" style={styles.emptyText}>

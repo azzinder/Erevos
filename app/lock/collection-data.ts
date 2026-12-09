@@ -361,7 +361,15 @@ function channelOf(id: string, name: string, url: string, mime: unknown, group: 
 // the index anew for each job after unlocking (copies to the server, to Immich, to the gallery) held
 // the screen up for seconds. Forgotten as the space locks (forgetOpenedCollections) and as a hidden
 // place closes; what is loaded is shared, so nothing here changes a Collection in place.
-const store = sealedFile({ name: FILE, empty: EMPTY, checked, block: BLOCK, keep: true });
+// A hidden place's is kept only while it is open: a load that ends after it closed keeps nothing.
+const store = sealedFile({
+  name: FILE,
+  empty: EMPTY,
+  checked,
+  block: BLOCK,
+  keep: true,
+  keepIf: (holder, space) => holder === 'space' || openHidden.has(placeName({ holder, space })),
+});
 
 /** Forgets the Collections kept open in memory: as the space locks. */
 export function forgetOpenedCollections(): void {

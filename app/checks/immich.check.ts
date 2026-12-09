@@ -308,6 +308,8 @@ test('what Erevos\'s camera takes is copied out, and to Immich the photos and vi
   const layout = read('app/_layout.tsx');
   assert.equal(layout.match(/collectionJobsAfterOpen\(\);/g)?.length, 2);
   assert.match(layout, /const jobs = \[galleryOpened, collectionServerOpened, immichOpened\];/);
+  // Locked again before they ran, the next unlock runs them soon.
+  assert.match(layout, /const after = collectionJobsLeft > 0 \? COLLECTION_JOBS_OWED_MS : COLLECTION_JOBS_AFTER_MS;/);
   assert.match(copies, /onDropsTaken\(\(place, _came, items\) => \{\s*void cameraCopies\(place, items\)/);
   // Who copies out: the camera, and what it took with Erevos locked (above); and, to Immich only,
   // the photos and videos brought in from the gallery or the phone's files (#116), with their own switch.

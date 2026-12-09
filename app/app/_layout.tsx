@@ -1313,13 +1313,24 @@ function closeSpace(): void {
 // and what goes to Immich, one after another and a while after the space opened, so reading a large
 // Collection does not hold the screen up as it comes back. Each looks at what is open when its time
 // comes: with the space locked again, it does nothing.
+// Should the space lock again before they ran, the next unlock runs them soon, so someone who opens
+// Erevos only for a few seconds at a time still gets them done.
 const COLLECTION_JOBS_AFTER_MS = [20_000, 25_000, 32_000];
+const COLLECTION_JOBS_OWED_MS = [2_000, 4_000, 7_000];
 let collectionJobs: ReturnType<typeof setTimeout>[] = [];
+let collectionJobsLeft = 0;
 
 function collectionJobsAfterOpen(): void {
   collectionJobs.forEach(clearTimeout);
+  const after = collectionJobsLeft > 0 ? COLLECTION_JOBS_OWED_MS : COLLECTION_JOBS_AFTER_MS;
   const jobs = [galleryOpened, collectionServerOpened, immichOpened];
-  collectionJobs = jobs.map((job, i) => setTimeout(job, COLLECTION_JOBS_AFTER_MS[i]));
+  collectionJobsLeft = jobs.length;
+  collectionJobs = jobs.map((job, i) =>
+    setTimeout(() => {
+      collectionJobsLeft = Math.max(0, collectionJobsLeft - 1);
+      job();
+    }, after[i]),
+  );
 }
 
 function openKey(): Uint8Array | null {

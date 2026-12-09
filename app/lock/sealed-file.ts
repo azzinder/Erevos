@@ -115,7 +115,7 @@ export function sealedSize(data: unknown): number {
   return utf8Encode(JSON.stringify(data)).length;
 }
 
-export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep = false }: {
+export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep = false, keepIf }: {
   name: string;
   empty: T;
   /** What was stored, with anything of the wrong shape left out. */
@@ -129,6 +129,8 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
    * must not change it in place. Forgotten as it is written, and by `forget` as the space locks.
    */
   keep?: boolean;
+  /** With `keep`: whether a slot may be kept now, as a load ends (a hidden place still open). */
+  keepIf?: (holder: Holder, space: number) => boolean;
 }): SealedFile<T> {
   function sealText(key: Uint8Array, json: string): string {
     const bytes = utf8Encode(json).length;
@@ -250,7 +252,7 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
       const opened = await open(holder, space, key, sealed);
       const value = checked(opened ? opened.value : empty);
       // Kept only when this key opens it: what another key would see is the empty value.
-      if (keep && opened) kept.set(slot, { sealed, key: key.slice(), value });
+      if (keep && opened && (keepIf?.(holder, space) ?? true)) kept.set(slot, { sealed, key: key.slice(), value });
       return value;
     },
     forget(holder, space) {
