@@ -27,11 +27,21 @@ const LATER_FINE = new Set([
   'components/collection-immich.tsx',
   'components/collection-tv.tsx',
   'components/sms-message.tsx',
+  // Erevos's start itself, and screens that write out, as Erevos goes behind, only what was done on them.
+  'app/_layout.tsx',
+  'app/phone.tsx',
+  'app/sms.tsx',
 ]);
 
 function files(dir: string): string[] {
   return readdirSync(new URL(dir, root), { withFileTypes: true }).flatMap((entry) =>
-    entry.isDirectory() ? files(`${dir}/${entry.name}`) : /\.tsx?$/.test(entry.name) && !/\.(web|check|d)\.tsx?$/.test(entry.name) ? [`${dir}/${entry.name}`] : [],
+    entry.isDirectory()
+      ? entry.name === 'node_modules' || entry.name === 'android' || entry.name === 'ios'
+        ? []
+        : files(`${dir}/${entry.name}`)
+      : /\.tsx?$/.test(entry.name) && !/\.(check|d)\.tsx?$/.test(entry.name)
+        ? [`${dir}/${entry.name}`]
+        : [],
   );
 }
 
@@ -44,9 +54,10 @@ test('inline requires are on, with the startup hooks run as Erevos starts', () =
 test('every module that hooks in as it loads runs as Erevos starts', () => {
   const hooks = src('lib/startup-hooks.ts');
   const listed = new Set([...hooks.matchAll(/^import '(\.{1,2}\/[^']+)';$/gm)].map(([, path]) => new URL(path, new URL('lib/', root)).pathname));
-  const missing = ['lib', 'lock', 'components', 'theme']
+  // A platform's own file (x.web.ts, x.native.ts) is run by the same import as x.
+  const missing = ['lib', 'lock', 'components', 'theme', 'modules', 'app', 'guide']
     .flatMap(files)
     .filter((file) => LOADS.test(src(file)) && !LATER_FINE.has(file))
-    .filter((file) => !listed.has(new URL(file.replace(/\.tsx?$/, ''), root).pathname));
+    .filter((file) => !listed.has(new URL(file.replace(/(\.(web|native|android|ios))?\.tsx?$/, ''), root).pathname));
   assert.deepEqual(missing, []);
 });

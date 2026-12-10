@@ -2,16 +2,19 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { currentCall } from './call';
-import { onCallChange as onCallCalls } from './calls';
+import { loadCurrentSpaceData, type SpaceData } from '../lock/space-data';
+import { type CallPlace, onCallChange as onCallCalls, shownCall } from './calls';
 import { note, noteError } from './debug-log';
 import { onLinked } from './devices';
 import { matrixNow, onMatrixChange } from './matrix-store';
+import { matrixVoip } from './matrix-voip';
 import { onNetworkChange } from './network-change';
 import { nostrDmNow, onNostrDmChange } from './nostr-dm-store';
-import { onRelayHeard, onTorReady, onTorWay, relaysHeard, throughTor } from './relay';
+import { onRelayHeard, onTorReady, onTorWay, relayHome, relaysHeard, throughTor } from './relay';
+import { spaceCalls } from './space-calls';
 import { onSpaceGatedChange, spaceGated } from './space-running';
 import { autoState, onAutoState } from './tor';
+import { xmppCalls } from './xmpp-calls';
 import { onXmppChange, xmppNow } from './xmpp-store';
 
 // Every event of the app the log for testing (lib/debug-log.ts) notes, besides what each part
@@ -21,6 +24,25 @@ import { onXmppChange, xmppNow } from './xmpp-store';
 // meeting a problem, linked devices changing, and the promises that failed with nobody to catch
 // them. Each as a kind of thing and an outcome, a count or a number only: never who, what, or
 // where (a server is its number in the order it was first heard this run, never its address).
+
+const OWN_SERVERS_MS = 60_000;
+
+/** The home addresses of the servers the space itself uses: never a hidden place's. */
+export function spaceRelayHomes(data: Pick<SpaceData, 'url' | 'via' | 'spare'>): Set<string> {
+  const urls = [data.url, data.via, data.spare.url, ...(data.spare.more ?? []).map((spare) => spare.url)];
+  return new Set(urls.filter(Boolean).map(relayHome));
+}
+
+const addedCallPlaces = new Set<CallPlace>();
+
+/** A network's calls that are the space's own (Erevos+'s), noted as Erevos's are. */
+export function spaceCallsNoted(place: CallPlace): void {
+  addedCallPlaces.add(place);
+}
+
+function ownCallPlaces(): Set<CallPlace> {
+  return new Set([spaceCalls, xmppCalls, matrixVoip, ...addedCallPlaces]);
+}
 
 /** Notes the app's events while a space is open (lib/debug-log-run.ts). Returns how to stop. */
 export function watchAppEvents(): () => void {
@@ -42,31 +64,49 @@ export function watchAppEvents(): () => void {
     }),
   );
 
-  // Servers: each by its number, noted only as it is reached again or no longer.
+  // Servers: each by its number, noted only as it is reached again or no longer. Only the space's
+  // own (its home relay, the one it goes through, its spares): a hidden place's server, or a
+  // contact's, is never counted (FABLE! σ1). The list is read again at most once a minute.
   const numbers = new Map<string, number>();
   const reached = new Map<string, boolean>();
-  watch(
-    onRelayHeard(() => {
-      for (const [home, ok] of relaysHeard()) {
-        if (!numbers.has(home)) numbers.set(home, numbers.size + 1);
-        if (reached.get(home) === ok) continue;
-        const first = !reached.has(home);
-        reached.set(home, ok);
-        if (first && ok) continue;
-        note('server', ok ? 'reached' : 'not-reached', { n: numbers.get(home) }, true);
-      }
-    }),
-  );
+  let own = new Set<string>();
+  let ownAt = 0;
+  const readOwn = () => {
+    ownAt = Date.now();
+    void loadCurrentSpaceData()
+      .then((data) => {
+        own = spaceRelayHomes(data);
+        heard();
+      })
+      .catch(() => undefined);
+  };
+  const heard = () => {
+    if (Date.now() - ownAt > OWN_SERVERS_MS) readOwn();
+    for (const [home, ok] of relaysHeard()) {
+      if (!own.has(home)) continue;
+      if (!numbers.has(home)) numbers.set(home, numbers.size + 1);
+      if (reached.get(home) === ok) continue;
+      const first = !reached.has(home);
+      reached.set(home, ok);
+      if (first && ok) continue;
+      note('server', ok ? 'reached' : 'not-reached', { n: numbers.get(home) }, true);
+    }
+  };
+  readOwn();
+  watch(onRelayHeard(heard));
 
-  // Calls: each change of state, with whether it is video and, as it ends, how.
+  // Calls: each change of state, with whether it is video and, as it ends, how. Only the space's
+  // own calls (its contacts, its XMPP and Matrix accounts, and those added by spaceCallsNoted): a
+  // hidden contact's call, rung with the hidden chats open or closed, is never noted (FABLE! κ1).
   let callWas = '';
   watch(
     onCallCalls(() => {
-      const call = currentCall();
-      const now = call ? `${call.id} ${call.state}` : '';
+      const shown = shownCall();
+      if (!shown || !ownCallPlaces().has(shown.place)) return;
+      const { call } = shown;
+      const now = `${call.id} ${call.state}`;
       if (now === callWas) return;
       callWas = now;
-      if (!call) return;
       note('call', call.state, { video: call.video, out: call.outgoing, end: call.ended?.reason ?? null, us: call.ended ? call.ended.byUs : null });
     }),
   );

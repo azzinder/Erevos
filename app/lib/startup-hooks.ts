@@ -25,6 +25,7 @@ import './myself';
 import './nostr';
 import './nostr-dm-store';
 import './open-place';
+import './permissions';
 import './place-groups';
 import './place-receiver';
 import './queue-move';
@@ -41,3 +42,6 @@ import './xmpp-calls';
 import './xmpp-store';
 import '../lock/space-data';
 import '../components/keyboard';
+// The browser's and the computer's: the offer to install (permissions.web.ts) and the ring's sound
+// readied by the first touch (page-ring.web.ts) are only there if listened for from the start.
+import '../modules/erevos-call/page-ring';
