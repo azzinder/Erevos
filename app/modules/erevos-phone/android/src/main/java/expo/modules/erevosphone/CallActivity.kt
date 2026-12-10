@@ -115,9 +115,10 @@ class CallActivity : Activity() {
     super.onCreate(savedInstanceState)
     overLock()
     look = CallLook.read(this)
-    bars()
     video = CallVideo(this, main, ::dp) { call, profile -> askedVideo(call, profile) }
     setContentView(build())
+    // After the window has its decor: its insets controller does not exist before (FABLE! ω1).
+    bars()
     stop = Calls.listen { render() }
     act(intent)
     render()
@@ -383,7 +384,9 @@ class CallActivity : Activity() {
    * and large again once the large one fits, so nothing above the pane draws over it.
    */
   private fun fit() {
-    if (isFinishing || keypad) return
+    // Once small, it stays small until what the screen shows changes (render resets it): going
+    // large also makes the name larger, so a step back on room alone could swing for ever (FABLE! ψ1).
+    if (isFinishing || keypad || cramped) return
     val room = column.height
     if (room <= 0) return
     // What the column's own lines take: the column itself is stretched to at least the room.
@@ -394,11 +397,9 @@ class CallActivity : Activity() {
       val place = child.layoutParams as LinearLayout.LayoutParams
       wanted += child.height + place.topMargin + place.bottomMargin
     }
-    val grow = dp(FACE_LARGE - FACE_SMALL + 12)
-    val next = if (faceSmall == true) wanted + grow > room else wanted > room
-    if (next != cramped) {
-      cramped = next
-      faceSize(cramped)
+    if (wanted > room) {
+      cramped = true
+      faceSize(true)
     }
   }
 
@@ -651,6 +652,11 @@ class CallActivity : Activity() {
     ).joinToString("|")
     if (key != built) {
       built = key
+      // What shows changed: the large face is tried again, and fit() makes it small if it does not fit.
+      if (cramped) {
+        cramped = false
+        faceSize(keypad)
+      }
       buttons.removeAllViews()
       when (layout) {
         "ringing" -> {
