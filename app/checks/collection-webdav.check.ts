@@ -21,8 +21,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { bytesSource } from '../lib/attachments';
-import { setCloudHttp } from '../lib/backup-cloud';
-import { bringBackAll, checkCollectionServer, checkedCollectionSkips, connectCollectionServer, copyToServer, fillItem, forgetCollectionServer, serverFolder, serverStatus, SERVER_SAMPLE, setServerRetry, testCollectionServer, turnCollectionServer } from '../lib/collection-webdav';
+import { listed, setCloudHttp } from '../lib/backup-cloud';
+import { bringBackAll, checkCollectionServer, checkedCollectionSkips, connectCollectionServer, copyToServer, fillItem, forgetCollectionServer, serverFolder, serverStatus, SERVER_SAMPLE, TRUSTED_MS, setServerRetry, testCollectionServer, turnCollectionServer } from '../lib/collection-webdav';
 import { randomBytes } from '../lib/crypto';
 import { PREFIX } from '../lock/attachment-files';
 import {
@@ -790,4 +790,43 @@ t('backups by hand and automatic ones ask the server first, and a move to anothe
   assert.match(read('lib/backup-folder.ts'), /const skip = await checkedCollectionSkips\(\);/);
   assert.equal((read('app/backup.tsx').match(/const skip = await checkedCollectionSkips\(\);\n\s*const out = await openCollectionsLeftOut\(\);/g) ?? []).length, 2);
   for (const file of ['lib/edition-move.ts', 'lib/backup-folder.ts', 'app/backup.tsx']) assert.doesNotMatch(read(file), /openCollectionSkips/);
+});
+
+const readSource = (file: string) => readFileSync(join(import.meta.dirname, '..', file), 'utf8');
+
+t('a copy of its own, whole within a day, lists nothing; one asked for, or a day later, lists the folder (#146)', async () => {
+  const dav = davServer();
+  const p = place();
+  await connectCollectionServer(p, ROOT, 'me', 'app-pass');
+  await addToCollection(p, bytesSource(randomBytes(1000)), photo);
+  assert.equal((await copyToServer(p)).error, '');
+  dav.asked.length = 0;
+  const trusted = await copyToServer(p, undefined, Date.now, { trust: true });
+  assert.equal(trusted.error, '');
+  assert.equal(trusted.done, trusted.total);
+  assert.deepEqual(dav.asked, []);
+  await copyToServer(p);
+  assert.ok(dav.asked.some((a) => a.startsWith('PROPFIND')));
+  dav.asked.length = 0;
+  await copyToServer(p, undefined, () => Date.now() + TRUSTED_MS + 1, { trust: true });
+  assert.ok(dav.asked.some((a) => a.startsWith('PROPFIND')));
+  assert.ok(readSource('app/collection-settings.tsx').includes('scheduleServerCopy(place, 0, true)'));
+});
+
+test('a listing is read tag by tag: any prefix, empty and commented fields, the first of each', () => {
+  const xml =
+    '<?xml version="1.0"?><D:multistatus xmlns:D="DAV:">' +
+    '<D:response><D:href>/f/a%20b</D:href><D:propstat><D:prop><D:getcontentlength> 12 </D:getcontentlength><D:getlastmodified>Wed, 09 Dec 2026 10:00:00 GMT</D:getlastmodified></D:prop></D:propstat></D:response>' +
+    '<lp1:response><lp1:href>/f/c</lp1:href><!-- <lp1:href>/f/no</lp1:href> --><lp1:getcontentlength/></lp1:response>' +
+    '<response><propstat/></response>' +
+    '<d:Response><d:href>/f/dir/</d:href><d:href>/f/second</d:href></d:Response></D:multistatus>';
+  assert.deepEqual(listed(xml, () => true), [
+    { name: 'a b', size: 12, when: Date.parse('Wed, 09 Dec 2026 10:00:00 GMT') },
+    { name: 'c', size: 0, when: 0 },
+    { name: 'dir', size: 0, when: 0 },
+  ]);
+  const lib = readSource('lib/backup-cloud.ts');
+  assert.doesNotMatch(lib, /new RegExp\(`<\(\?:\[\\\\w\.-\]\+:\)\?\$\{name\}/);
+  assert.match(lib, /if \(!isSftp\(server\.url\)\) return listedInTurns\(await listing\(server\), kind\);/);
+  assert.match(lib, /return decodedInTurns\(answer\.bytes\);/);
 });

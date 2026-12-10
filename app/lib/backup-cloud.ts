@@ -755,7 +755,7 @@ export async function listFolder(server: CloudServer, kind: (name: string) => bo
 // The files in the server's folder whose names are of `kind`, newest first: from WebDAV's listing,
 // or a folder over SFTP's own. Throws CloudError with why not.
 async function filesIn(server: CloudServer, kind: (name: string) => boolean): Promise<CloudFile[]> {
-  if (!isSftp(server.url)) return listed(await listing(server), kind);
+  if (!isSftp(server.url)) return listedInTurns(await listing(server), kind);
   // Whether the folder is there first: a listing of one that is not says so less plainly.
   const there = await reach(server, 'PROPFIND', '');
   const why = said(server, there.status);
@@ -782,7 +782,30 @@ async function listing(server: CloudServer): Promise<string> {
   );
   const said = cloudStatusText(answer.status);
   if (said) throw answer.status === 404 || answer.status === 409 ? new Missing(said) : new CloudError(said);
-  return utf8Decode(answer.bytes);
+  return decodedInTurns(answer.bytes);
+}
+
+/** How many bytes of a listing are read into text before the screen has its turn. */
+const DECODED_TURN = 256 * 1024;
+
+// A listing's bytes as text, a piece at a time, letting the screen have its turn between pieces: a
+// listing of thousands of pieces is megabytes, read on the phone without its own UTF-8 (#146). Each
+// piece ends just after a '>', which is never inside a character of more than one byte.
+async function decodedInTurns(bytes: Uint8Array): Promise<string> {
+  if (bytes.length <= DECODED_TURN) return utf8Decode(bytes);
+  let out = '';
+  let from = 0;
+  while (from < bytes.length) {
+    let to = Math.min(bytes.length, from + DECODED_TURN);
+    if (to < bytes.length) {
+      const cut = bytes.lastIndexOf(0x3e, to - 1);
+      to = cut >= from ? cut + 1 : bytes.length;
+    }
+    out += utf8Decode(bytes.subarray(from, to));
+    from = to;
+    if (from < bytes.length) await new Promise((go) => setTimeout(go, 0));
+  }
+  return out;
 }
 
 /**
@@ -825,10 +848,81 @@ export async function cloudFiles(server: CloudServer): Promise<{ sizes: Map<stri
   };
 }
 
-// One element's text in a piece of WebDAV's XML, whatever prefix its namespace has.
-function element(xml: string, name: string): string | null {
-  const found = new RegExp(`<(?:[\\w.-]+:)?${name}\\b[^>]*>([\\s\\S]*?)</(?:[\\w.-]+:)?${name}\\s*>`, 'i').exec(xml);
-  return found ? found[1].trim() : null;
+// The fields of each <response> in a WebDAV listing, whatever prefix its namespace has: read with
+// indexOf, tag by tag, never a pattern over the whole listing, which on the phone took seconds of its
+// screen for a folder of thousands (#146). Each field is the first of its name in its response, as
+// it says it (trimmed); a response with no href is passed over.
+type ListedResponse = { href: string; length: string | null; modified: string | null };
+const FIELDS = ['href', 'getcontentlength', 'getlastmodified'] as const;
+
+function* responsesOf(xml: string): Generator<ListedResponse> {
+  let at = 0;
+  let inside = false;
+  let found: Record<string, string> = {};
+  // The field being read: its name and where its text began.
+  let open: { name: string; from: number } | null = null;
+  for (;;) {
+    const lt = xml.indexOf('<', at);
+    if (lt < 0) return;
+    if (xml.startsWith('<!--', lt)) {
+      const end = xml.indexOf('-->', lt + 4);
+      if (end < 0) return;
+      at = end + 3;
+      continue;
+    }
+    if (xml.startsWith('<![CDATA[', lt)) {
+      const end = xml.indexOf(']]>', lt + 9);
+      if (end < 0) return;
+      at = end + 3;
+      continue;
+    }
+    const gt = xml.indexOf('>', lt + 1);
+    if (gt < 0) return;
+    at = gt + 1;
+    const closing = xml.charCodeAt(lt + 1) === 47; /* / */
+    const first = lt + (closing ? 2 : 1);
+    const c = xml.charCodeAt(first);
+    if (c === 63 || c === 33) continue; /* ? ! */
+    let end = first;
+    while (end < gt) {
+      const k = xml.charCodeAt(end);
+      if (k === 32 || k === 9 || k === 10 || k === 13 || k === 47) break;
+      end++;
+    }
+    const qualified = xml.slice(first, end).toLowerCase();
+    const name = qualified.slice(qualified.indexOf(':') + 1);
+    const empty = !closing && xml.charCodeAt(gt - 1) === 47;
+    if (name === 'response') {
+      if (closing) {
+        if (inside && found.href) yield { href: found.href, length: found.getcontentlength ?? null, modified: found.getlastmodified ?? null };
+        inside = false;
+        open = null;
+      } else if (!empty) {
+        inside = true;
+        found = {};
+        open = null;
+      }
+      continue;
+    }
+    if (!inside || !(FIELDS as readonly string[]).includes(name)) continue;
+    if (!closing) {
+      if (!empty && !open && found[name] === undefined) open = { name, from: gt + 1 };
+    } else if (open?.name === name) {
+      found[name] = xml.slice(open.from, lt).trim();
+      open = null;
+    }
+  }
+}
+
+function listedFile(response: ListedResponse, kind: (name: string) => boolean): CloudFile | null {
+  let name: string;
+  try {
+    name = decodeURIComponent(response.href.replace(/\/+$/, '').split('/').pop() ?? '');
+  } catch {
+    return null;
+  }
+  if (!kind(name)) return null;
+  return { name, size: Number(response.length) || 0, when: Date.parse(response.modified ?? '') || 0 };
 }
 
 /** The backups a WebDAV listing (a PROPFIND's multistatus) names, newest first: only names Erevos
@@ -843,23 +937,27 @@ export function backupsAmong(files: CloudFile[]): CloudFile[] {
 }
 
 // The files a WebDAV listing names whose names are of `kind`, newest first.
-function listed(xml: string, kind: (name: string) => boolean): CloudFile[] {
+export function listed(xml: string, kind: (name: string) => boolean): CloudFile[] {
   const files: CloudFile[] = [];
-  for (const [response] of xml.matchAll(/<(?:[\w.-]+:)?response\b[\s\S]*?<\/(?:[\w.-]+:)?response\s*>/gi)) {
-    const href = element(response, 'href');
-    if (!href) continue;
-    let name: string;
-    try {
-      name = decodeURIComponent(href.replace(/\/+$/, '').split('/').pop() ?? '');
-    } catch {
-      continue;
-    }
-    if (!kind(name)) continue;
-    files.push({
-      name,
-      size: Number(element(response, 'getcontentlength')) || 0,
-      when: Date.parse(element(response, 'getlastmodified') ?? '') || 0,
-    });
+  for (const response of responsesOf(xml)) {
+    const file = listedFile(response, kind);
+    if (file) files.push(file);
+  }
+  return files.sort((a, b) => b.when - a.when);
+}
+
+/** How many responses a listing reads before it lets the screen have its turn. */
+const LISTED_TURN = 400;
+
+// As listed, letting the screen have its turn every LISTED_TURN responses: a folder of thousands of
+// pieces (a Collection's) is read without a stall.
+async function listedInTurns(xml: string, kind: (name: string) => boolean): Promise<CloudFile[]> {
+  const files: CloudFile[] = [];
+  let n = 0;
+  for (const response of responsesOf(xml)) {
+    const file = listedFile(response, kind);
+    if (file) files.push(file);
+    if (++n % LISTED_TURN === 0) await new Promise((go) => setTimeout(go, 0));
   }
   return files.sort((a, b) => b.when - a.when);
 }

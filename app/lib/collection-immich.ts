@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { note } from './debug-log';
 import { immichWaiting, loadCollection, openItem, openPlaces, placeIsOpen, setCollectionImmich, watchCollections, type CollectionImmich, type CollectionItem, type CollectionPlace } from '../lock/collection-data';
 import { Platform } from 'react-native';
 
@@ -190,6 +191,12 @@ async function sendItem(immich: CollectionImmich, tor: boolean, item: Collection
     if (size > TOR_MOST) throw new ImmichTooLargeError('tor');
     return sendWhole(immich, tor, item);
   }
+  // Straight, where the phone reads a file as it is sent: every one so, small too, never decrypted
+  // and copied whole on the app's own thread, which held its screen for seconds a photo (#146).
+  if (CAN_STREAM && !throughTorNow(tor)) {
+    if (size > STREAMED_MOST) throw new ImmichTooLargeError('most');
+    return sendStreamed(immich, item);
+  }
   if (size <= (throughTorNow(tor) ? TOR_MOST : IN_MEMORY_MOST)) return sendWhole(immich, tor, item);
   if (!CAN_STREAM) throw new ImmichTooLargeError('phone');
   if (size > STREAMED_MOST) throw new ImmichTooLargeError('most');
@@ -348,6 +355,7 @@ function onMetered(): boolean {
 // server's sake (no network, the server down, the key refused) ends the run.
 async function sendWaiting(slot: Slot, now: boolean): Promise<boolean> {
   const { place } = slot;
+  note('collection', 'immich-send');
   let sent = 0;
   // Why the last one that will not go did not (it left the list), and why one passed over was.
   let dropped = '';

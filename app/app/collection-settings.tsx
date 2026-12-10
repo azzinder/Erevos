@@ -527,7 +527,7 @@ function ServerCard({ place, tor, torReady, onTor }: { place: CollectionPlace; t
             </Text>
           ) : null}
           <Row wrap>
-            {server.on ? <Button title={t('Copy now')} kind="secondary" compact onPress={() => scheduleServerCopy(place, 0)} disabled={status?.running === true || busy} /> : null}
+            {server.on ? <Button title={t('Copy now')} kind="secondary" compact onPress={() => scheduleServerCopy(place, 0, true)} disabled={status?.running === true || busy} /> : null}
             <Button title={busy && !bringing ? t('One moment…') : t('Check')} kind="secondary" compact onPress={() => void check()} disabled={busy} />
             {bringing ? (
               <Button title={t('Cancel')} kind="secondary" compact onPress={() => stopBringing?.abort()} />

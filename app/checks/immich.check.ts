@@ -563,3 +563,9 @@ test('what a space keeps besides its data leaves the same entries, of the same l
   assert.ok(!/secure(Get|Set|Delete)/.test(run2));
   assert.ok(!/secure(Get|Set|Delete)/.test(read('lib/immich-kept.ts')));
 });
+
+test('straight, every file goes as it is read where the phone can, never whole on the app thread (#146)', () => {
+  const sending = read('lib/collection-immich.ts');
+  assert.match(sending, /if \(CAN_STREAM && !throughTorNow\(tor\)\) \{\s*if \(size > STREAMED_MOST\) throw new ImmichTooLargeError\('most'\);\s*return sendStreamed\(immich, item\);\s*\}/);
+  assert.ok(sending.indexOf('if (tor || throughTor()) {') < sending.indexOf('if (CAN_STREAM && !throughTorNow(tor)) {'));
+});

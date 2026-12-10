@@ -29,6 +29,7 @@ import {
 
 import { openChunk } from './attachments';
 import { CAN_CLOUD_BACKUP } from './backup-place';
+import { note } from './debug-log';
 import { askServer, cloudFolder, CloudError, cloudStatusText, listFolder, Missing, type CloudAnswer, type CloudServer } from './backup-cloud';
 import { fromHex, randomBytes, toHex } from './crypto';
 import { plural } from './i18n';
@@ -76,6 +77,8 @@ const CHUNK_FILE = /^erevos-file-[0-9a-f]{32}-\d+$/;
 // How long after a change a copy starts, and after the place opens, milliseconds.
 const AFTER_CHANGE_MS = 10_000;
 const AFTER_OPEN_MS = 5_000;
+// How long a whole copy is trusted without listing the folder again (copyToServer's `trust`).
+export const TRUSTED_MS = 24 * 60 * 60_000;
 // How long a request that failed waits before it is tried again, each time.
 let retryMs = [2_000, 10_000, 30_000];
 
@@ -305,7 +308,7 @@ export async function checkedCollectionSkips({ move = false }: { move?: boolean 
  * deletes there those of the files deleted here. Returns how it went; one that failed says why in
  * `error`, and the next one goes on from there. Stops with `signal`.
  */
-export async function copyToServer(place: CollectionPlace, signal?: AbortSignal, now: () => number = Date.now): Promise<ServerStatus> {
+export async function copyToServer(place: CollectionPlace, signal?: AbortSignal, now: () => number = Date.now, { trust = false }: { trust?: boolean } = {}): Promise<ServerStatus> {
   const generation = collectionGeneration(place);
   const collection = await loadCollection(place);
   const server = collection.server;
@@ -318,12 +321,26 @@ export async function copyToServer(place: CollectionPlace, signal?: AbortSignal,
   const wanted = chunkFiles(collection);
   let total = 0;
   for (const size of wanted.values()) total += size;
+  // A copy of its own (`trust`: after an unlock or a change), when the copies there were whole, as
+  // the catalogue is now, within a day, and nothing is to be deleted there: nothing to send, and no
+  // listing of the whole folder, megabytes for a large Collection, on each unlock (#146). Once a day,
+  // and each copy asked for, it is listed, so a piece lost there goes again.
+  if (trust && serverHoldsAll(place, collection) && (server.drop ?? []).length === 0 && now() - server.last < TRUSTED_MS) {
+    serverWhole(place, generation);
+    const whole = { running: false, done: total, total, began: 0, last: server.last, error: '' };
+    setStatus(place, whole);
+    note('collection', 'server-whole', { files: collection.items.length });
+    return whole;
+  }
   let status: ServerStatus = { running: true, done: 0, total, began: now(), last: server.last, error: '' };
   setStatus(place, status);
+  note('collection', 'server-copy', { files: collection.items.length, pieces: wanted.size });
   try {
     await ensureFolder(server, tor, signal);
     const folder = serverFolder(server, tor);
+    const listedAt = Date.now();
     const there = new Map((await retried(() => listFolder(folder, (name) => CHUNK_FILE.test(name)), signal)).map((file) => [file.name, file.size]));
+    note('collection', 'server-listed', { pieces: there.size, ms: Date.now() - listedAt });
     let done = 0;
     const missing: [string, number][] = [];
     for (const [name, size] of wanted) {
@@ -384,6 +401,7 @@ export async function copyToServer(place: CollectionPlace, signal?: AbortSignal,
   } catch (error) {
     status = { ...status, running: false, error: error instanceof Stopped ? '' : errorText(error) };
   }
+  note('collection', 'server-copied', { ok: !status.error, ms: now() - status.began });
   setStatus(place, status);
   return status;
 }
@@ -552,16 +570,18 @@ setMissingFiller(async (item, options) => {
 });
 
 // The copy waiting to start, or running, of each place.
-type Slot = { place: CollectionPlace; timer: ReturnType<typeof setTimeout> | null; stop: AbortController | null; again: boolean };
+// `asked`: the owner asked for it (Copy now), so the folder is listed whatever was whole.
+type Slot = { place: CollectionPlace; timer: ReturnType<typeof setTimeout> | null; stop: AbortController | null; again: boolean; asked: boolean };
 const slots = new Map<string, Slot>();
 
-/** Copies the place's Collection to its server `after` milliseconds from now, while it is open; one running now goes again once it ends. Never where backups cannot go to a server (Sailfish OS, lib/backup-place.web.ts). */
-export function scheduleServerCopy(place: CollectionPlace, after = AFTER_CHANGE_MS): void {
+/** Copies the place's Collection to its server `after` milliseconds from now, while it is open; one running now goes again once it ends. `asked`: the owner asked (Copy now), so the folder is listed. Never where backups cannot go to a server (Sailfish OS, lib/backup-place.web.ts). */
+export function scheduleServerCopy(place: CollectionPlace, after = AFTER_CHANGE_MS, asked = false): void {
   if (!CAN_CLOUD_BACKUP || !placeIsOpen(place)) return;
   const name = nameOf(place);
-  const slot: Slot = slots.get(name) ?? { place, timer: null, stop: null, again: false };
+  const slot: Slot = slots.get(name) ?? { place, timer: null, stop: null, again: false, asked: false };
   slots.set(name, slot);
   slot.place = place;
+  if (asked) slot.asked = true;
   if (slot.stop) {
     slot.again = true;
     return;
@@ -577,7 +597,9 @@ async function start(name: string, slot: Slot): Promise<void> {
   const stop = new AbortController();
   slot.stop = stop;
   try {
-    await copyToServer(slot.place, stop.signal);
+    const asked = slot.asked;
+    slot.asked = false;
+    await copyToServer(slot.place, stop.signal, Date.now, { trust: !asked });
   } catch {
     // Its status says why.
   }

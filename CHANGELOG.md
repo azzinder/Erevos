@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **No stall after unlocking with a large Collection** (#146): a copy to its server that was whole within a day lists
+  the server's folder no more on each unlock (**Copy now** and once a day still do), a listing is read in small steps,
+  and photos go to Immich as they are read, never whole in the app's memory.
 - **One card for a person** (#141, Erevos+): on a contact, **Join a chat of theirs** joins their XMPP, Nostr or Matrix chat to
   the card, by hand only, never by a name, photo or number that looks the same; the card lists them under **On other
   networks** with **Message**, each on its own network with its own keys.
