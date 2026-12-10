@@ -7,6 +7,7 @@ package expo.modules.erevoscore
 import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import expo.modules.kotlin.modules.ModuleDefinitionBuilder
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -15,9 +16,19 @@ import kotlinx.coroutines.withContext
 // off the JavaScript thread, as the post-quantum key exchange takes a moment on a phone. A
 // failing call rejects its promise with the core's message.
 class ErevosCoreModule : Module() {
+  // Each group of functions is a method of its own: ModuleDefinition is inline, and all of them
+  // in one method went over the JVM's 64 KB for a method (MethodTooLargeException).
   override fun definition() = ModuleDefinition {
     Name("ErevosCore")
+    accountFunctions()
+    cryptoFunctions()
+    groupFunctions()
+    torFunctions()
+    chatNetworkFunctions()
+  }
 
+  // Accounts, conversations, pairing, coupons, voice, speech and translation.
+  private fun ModuleDefinitionBuilder.accountFunctions() {
     AsyncFunction("accountNew") { ErevosCoreNative.accountNew() }
     AsyncFunction("accountBundle") { account: ByteArray -> ErevosCoreNative.accountBundle(account) }
     AsyncFunction("accountIdentity") { account: ByteArray -> ErevosCoreNative.accountIdentity(account) }
@@ -86,6 +97,10 @@ class ErevosCoreModule : Module() {
       withContext(speechThread) { ErevosCoreNative.translateText(path, from, to, text) }
     }
     AsyncFunction("translateLetGo") Coroutine { nothing: ByteArray -> withContext(speechThread) { ErevosCoreNative.translateLetGo(nothing) } }
+  }
+
+  // Sealing, keys from passwords, AES-GCM and SHA-256.
+  private fun ModuleDefinitionBuilder.cryptoFunctions() {
     AsyncFunction("sealOpen") { secret: ByteArray, sealed: ByteArray -> ErevosCoreNative.sealOpen(secret, sealed) }
     AsyncFunction("relayChannelKeys") { relayKey: ByteArray, secret: ByteArray, answer: ByteArray ->
       ErevosCoreNative.relayChannelKeys(relayKey, secret, answer)
@@ -102,6 +117,10 @@ class ErevosCoreModule : Module() {
     Function("sha256End") { id: Int -> Sha256Pieces.end(id) }
     AsyncFunction("pbkdf2Sha256") { password: ByteArray, salt: ByteArray, cost: ByteArray -> ErevosCoreNative.pbkdf2Sha256(password, salt, cost) }
     AsyncFunction("signatureVerify") { key: ByteArray, message: ByteArray, signature: ByteArray -> ErevosCoreNative.signatureVerify(key, message, signature) }
+  }
+
+  // Groups, private and public.
+  private fun ModuleDefinitionBuilder.groupFunctions() {
     // Group chats (crates/erevos-group).
     AsyncFunction("groupNew") { about: ByteArray -> ErevosCoreNative.groupNew(about) }
     AsyncFunction("groupKeyPackage") { state: ByteArray -> ErevosCoreNative.groupKeyPackage(state) }
@@ -136,7 +155,10 @@ class ErevosCoreModule : Module() {
     AsyncFunction("groupSelfUpdate") { state: ByteArray, id: ByteArray -> ErevosCoreNative.groupSelfUpdate(state, id) }
     AsyncFunction("groupSelfUpdateAs") { state: ByteArray, id: ByteArray, about: ByteArray -> ErevosCoreNative.groupSelfUpdateAs(state, id, about) }
     AsyncFunction("groupRejoin") { state: ByteArray, id: ByteArray, welcome: ByteArray -> ErevosCoreNative.groupRejoin(state, id, welcome) }
+  }
 
+  // Tor, SFTP and the XMPP servers' connections.
+  private fun ModuleDefinitionBuilder.torFunctions() {
     // Relay requests through Tor (crates/erevos-tor), through the bridges given one per line, if
     // any. Tor keeps its state in the app's own folders. The pluggable transports for bridges
     // (lyrebird, transports/inproc) run inside the app, started only for bridges that need one;
@@ -178,7 +200,10 @@ class ErevosCoreModule : Module() {
     AsyncFunction("netWrite") Coroutine { id: ByteArray, bytes: ByteArray -> torIo { ErevosCoreNative.netWrite(id, bytes) } }
     AsyncFunction("netRead") Coroutine { id: ByteArray, wait: ByteArray -> torIo { ErevosCoreNative.netRead(id, wait) } }
     AsyncFunction("netClose") Coroutine { id: ByteArray -> torIo { ErevosCoreNative.netClose(id) } }
+  }
 
+  // Nostr, Matrix, XMPP's OMEMO and chats with other Nostr apps.
+  private fun ModuleDefinitionBuilder.chatNetworkFunctions() {
     // Nostr for message text (crates/erevos-nostr).
     AsyncFunction("nostrSecret") { ErevosCoreNative.nostrSecret() }
     AsyncFunction("nostrPublic") { secret: ByteArray -> ErevosCoreNative.nostrPublic(secret) }
