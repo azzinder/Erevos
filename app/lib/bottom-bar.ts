@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { mixHex } from '../theme/colors';
 import { mark } from './i18n';
 
 // The bar at the foot of the main screens (#139): Messages · Calls · Contacts · Collection · Devices,
@@ -32,6 +33,16 @@ export function barTabs(on: { phone: boolean; collection: boolean; web: boolean 
   return (['messages', 'calls', 'contacts', 'collection', 'devices'] as BarTab[]).filter(
     (tab) => (tab !== 'calls' || (on.phone && !on.web)) && (tab !== 'collection' || on.collection),
   );
+}
+
+/**
+ * The bar's lit edge (#157, «Lit glass»): a line of light around it that runs from a warm tint of the
+ * accent through the accent to a cool one, so the bar stands out from the list passing under it.
+ * Only for an accent written as #rrggbb; another is drawn in the accent alone.
+ */
+export function barEdge(accent: string): string {
+  if (!/^#[0-9a-fA-F]{6}/.test(accent)) return `linear-gradient(120deg, ${accent} 0%, ${accent} 100%)`;
+  return `linear-gradient(120deg, ${mixHex(accent, '#FFB54D', 0.55)} 0%, ${accent} 45%, ${mixHex(accent, '#4FB3FF', 0.6)} 100%)`;
 }
 
 /** The room the bar takes at the foot of a screen, so the last of it is never under the bar. */

@@ -48,6 +48,7 @@ export const screens: Record<string, string> = {
   'Lock now': 'Blocca ora',
   Menu: 'Menu',
   'Search chats': 'Cerca nelle chat',
+  'Close the search': 'Chiudi la ricerca',
   'No chat has “{query}” in it.': 'Nessuna chat contiene «{query}».',
   'No chats yet': 'Ancora nessuna chat',
   "No account and no phone number. Share your contact link or QR code, or add someone else's, to start a chat.": 'Nessun account e nessun numero di telefono. Condividi il tuo link di contatto o il tuo codice QR, o aggiungi quello di qualcun altro, per iniziare una chat.',

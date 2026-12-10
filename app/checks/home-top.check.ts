@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { barTabs, listWidth, PANEL_WIDTH } from '../lib/bottom-bar';
+import { barEdge, barTabs, listWidth, PANEL_WIDTH } from '../lib/bottom-bar';
 import { greeting, shownReminder, splitPinned, unreadSummary } from '../lib/home-summary';
 import { moves, riseDelay } from '../lib/motion';
 import { checkedLook, DEFAULT_LOOK } from '../theme/look';
@@ -401,4 +401,22 @@ test('the chat over a 1:1 video call: its latest lines with words, kept on the s
   assert.match(screen, /const canChat = call\.video && call\.peer\.startsWith\(CONTACT_PREFIX\) && !nameless && state === 'connected';/);
   const group = readFileSync(new URL('../components/group-call-screen.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(group, /CallChatPanel/);
+});
+
+test('#157: the bar is lit glass with an edge from the accent, a plain one for odd colours', () => {
+  const edge = barEdge('#2E9BFF');
+  assert.match(edge, /^linear-gradient\(120deg, #[0-9a-f]{6} 0%, #2E9BFF 45%, #[0-9a-f]{6} 100%\)$/i);
+  assert.equal(barEdge('tomato'), 'linear-gradient(120deg, tomato 0%, tomato 100%)');
+  const bar = readFileSync(new URL('../components/bottom-bar.tsx', import.meta.url), 'utf8');
+  assert.match(bar, /barEdge\(/);
+  assert.match(bar, /BAR_ROOM/);
+});
+
+test('#157: search behind a magnifier, Invite beside Add a contact, the server line only when not ready', () => {
+  const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
+  assert.match(home, /searchShown = messagesOn && \(searchOpen \|\| !!query \|\| finding\)/);
+  assert.match(home, /BackHandler\.addEventListener\('hardwareBackPress'/);
+  assert.match(home, /styles\.searchFrame/);
+  assert.match(home, /styles\.inviteFab/);
+  assert.match(home, /!\(relay === 'ready' && waysInTiles\)/);
 });

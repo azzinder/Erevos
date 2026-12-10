@@ -179,7 +179,7 @@ message vocal bougent pendant la lecture, une lumière lente tourne autour du mi
 
 **Lignes, messages et + :** une discussion avec des messages non lus brille doucement dans la liste. Avec les **Effets de mouvement** activés, celle que tu archives d’un balayage s’efface, et un message que tu maintiens appuyé se soulève de la discussion : la discussion derrière s’assombrit (et se floute dans un navigateur), les réactions viennent au-dessus et ce que tu peux faire en dessous, sur du verre. Le panneau sous **+** est en verre lui aussi, et pendant qu’une photo ou un fichier se prépare, la ligne au-dessus de la barre compte la part chiffrée. **+** retourne la barre de message comme une carte, autour de son milieu horizontal, en s’effaçant pendant qu’elle tourne : son autre face a **✕** et, champ vide, des boutons ronds, **Envoyer plus tard** au-dessus de **✕**, l’appareil photo, une photo (ou une vidéo) et un fichier, **Message éphémère** au-dessus du micro, et dessous le lieu, un sticker et un rappel ; garde-en un appuyé pour voir ce que c’est. **✕** la retourne ; un appui sur le champ, ou à côté des boutons, ramène aussitôt le champ, avec le clavier. Tout reste aussi dans le panneau dessous.
 
-**Recherche avec filtres :** touche la recherche en haut de l’écran d’accueil et des puces apparaissent dessous : **Photos**, **Liens**, **Messages vocaux** et **Fichiers**, **Dans quelle discussion**, **De qui**, et jusqu’à quand (**Aujourd’hui**, **7 derniers jours**, **30 derniers jours**, **Dernière année**). Avec un type choisi, inutile de taper : tous les messages de ce type sont trouvés. Les mots cherchés sont mis en lumière dans chaque message trouvé, les photos trouvées s’affichent en grille, et un toucher ouvre la discussion à ce message. La recherche se fait sur cet appareil seulement : rien n’en part vers un serveur.
+**Recherche avec filtres :** touche la loupe en haut de l’écran d’accueil : la recherche s’ouvre dans un cadre et des puces apparaissent dessous : **Photos**, **Liens**, **Messages vocaux** et **Fichiers**, **Dans quelle discussion**, **De qui**, et jusqu’à quand (**Aujourd’hui**, **7 derniers jours**, **30 derniers jours**, **Dernière année**). Avec un type choisi, inutile de taper : tous les messages de ce type sont trouvés. Les mots cherchés sont mis en lumière dans chaque message trouvé, les photos trouvées s’affichent en grille, et un toucher ouvre la discussion à ce message. La recherche se fait sur cet appareil seulement : rien n’en part vers un serveur.
 
 **Fils et réponses :** sous un message auquel on a répondu, une pastille dit combien de réponses a son fil, avec les visages de ceux qui les ont écrites ; touche-la pour ouvrir le fil. Dans un fil, **Au message ↑** ramène à son premier message dans toute la discussion, et le champ dit **Répondre dans le fil…**. Dans un message qui répond à un autre, la ↑ près de la citation remonte à celui-ci et l’éclaire un instant. Remonté pendant que des messages arrivent, la flèche vers le bas les compte : **↓ 3 nouveaux messages**. Dans un groupe, deux personnes qui écrivent sont nommées toutes deux, avec leurs visages.
 
@@ -208,9 +208,9 @@ masquées le demandent aussi depuis la liste. Une discussion verrouillée par un
 - **L’image** est dessinée à partir de la clé du contact : la même clé donne toujours les mêmes couleurs et la même lune{+
   (en verts sous Matrix)}, si bien que tu reconnais une discussion d’un coup d’œil sans aucune photo. Ce n’est pas une
   vérification de la clé ; le [numéro de sécurité](#relay) en est une.
-- **La ligne sous la recherche** dit si un serveur est configuré et si ta file d’attente est prête. Appuie dessus pour en
+- **La ligne du serveur**, sous la barre du haut, dit si un serveur est configuré et si ta file d’attente est prête. Appuie dessus pour en
   configurer un.
-- **La recherche et cette ligne restent** sous la barre du haut{~, avec le bouton des services,|} pendant que la liste défile.
+- **La loupe** est en haut{~, à côté du bouton des services,|} et reste pendant que la liste défile. Elle ouvre la recherche dans un cadre avec ses filtres ; **✕** ou Retour la ferme et efface ce que tu as tapé.
 - **Discussion avec moi-même**, toujours la première des discussions, avec une épingle, contient tes notes pour
   toi-même : voir Discussion avec moi-même et rappels ci-dessous.
 - [+] **Les discussions Matrix**, une fois que tu t’es connecté à Matrix, sont dans la liste avec les autres, les plus
@@ -1005,7 +1005,7 @@ personne d’autre.
 Un code QR ou un lien fait entrer quelqu’un de nouveau : son téléphone rejoint Erevos sur ton serveur, avec un accès à
 lui, sans rien taper, et vous êtes aussitôt contacts l’un de l’autre, sans demande de message.
 
-- **Pour inviter :** sur l’écran d’accueil, appuie sur **Inviter** à côté de la ligne du serveur ou, dans **Ajouter
+- **Pour inviter :** sur l’écran d’accueil, appuie sur le bouton rond **Inviter** en bas, à côté de **Ajouter un contact**, ou, dans **Ajouter
   un contact**, appuie sur **La personne est loin**. L’invitation est créée tout de suite et s’affiche dans un message prêt à
   envoyer : appuie sur **Envoyer l’invitation** et choisis l’application, ou appuie sur **Le code QR de l’invitation** et
   laisse la personne le scanner avec l’appareil photo de son téléphone. **Pour qui est-elle ?**, en dessous, ouvre

@@ -174,7 +174,7 @@ contacto quedan junto al chat.}
 
 **Filas, mensajes y +:** un chat con mensajes sin leer brilla suavemente en la lista. Con los **Efectos de movimiento** activados, uno que archivas deslizando se desvanece, y un mensaje que mantienes pulsado se eleva del chat: el chat de detrás se oscurece (y se difumina en un navegador), las reacciones aparecen encima y lo que puedes hacer debajo, sobre cristal. El panel bajo **+** también es de cristal, y mientras se prepara una foto o un archivo, la línea sobre la barra cuenta cuánto está cifrado. **+** da la vuelta a la barra de mensaje como una carta, sobre su línea media horizontal, desvaneciéndose al girar: su otra cara tiene **✕** y, con el campo vacío, botones redondos, **Enviar más tarde** sobre **✕**, la cámara, una foto (o un vídeo) y un archivo, **Mensaje temporal** sobre el micrófono, y debajo el lugar, un sticker y un recordatorio; mantén uno pulsado para ver qué es. **✕** la vuelve a girar; un toque en el campo, o junto a los botones, trae el campo enseguida, con el teclado. Todo sigue en el panel de abajo.
 
-**Búsqueda con filtros:** toca la búsqueda arriba en la pantalla de inicio y debajo aparecen botones: **Fotos**, **Enlaces**, **Mensajes de voz** y **Archivos**, **En qué chat**, **De quién** y hasta cuándo (**Hoy**, **Últimos 7 días**, **Últimos 30 días**, **Último año**). Con un tipo elegido no hace falta escribir: se encuentran todos los mensajes de ese tipo. Las palabras que buscas se resaltan en cada mensaje encontrado, las fotos encontradas se ven en cuadrícula y un toque abre el chat en ese mensaje. La búsqueda se hace solo en este dispositivo: nada de ella va a un servidor.
+**Búsqueda con filtros:** toca la lupa arriba en la pantalla de inicio: la búsqueda se abre en un marco y debajo aparecen botones: **Fotos**, **Enlaces**, **Mensajes de voz** y **Archivos**, **En qué chat**, **De quién** y hasta cuándo (**Hoy**, **Últimos 7 días**, **Últimos 30 días**, **Último año**). Con un tipo elegido no hace falta escribir: se encuentran todos los mensajes de ese tipo. Las palabras que buscas se resaltan en cada mensaje encontrado, las fotos encontradas se ven en cuadrícula y un toque abre el chat en ese mensaje. La búsqueda se hace solo en este dispositivo: nada de ella va a un servidor.
 
 **Hilos y respuestas:** bajo un mensaje respondido, una etiqueta dice cuántas respuestas tiene su hilo, con las caras de quienes las escribieron; tócala para abrir el hilo. En un hilo, **Al mensaje ↑** vuelve a su primer mensaje en todo el chat, y el campo dice **Responder en el hilo…**. En un mensaje que responde a otro, la ↑ junto a la cita sube a ese y lo ilumina un momento. Si subiste mientras llegan mensajes, la flecha hacia abajo los cuenta: **↓ 3 mensajes nuevos**. En un grupo, si escriben dos, se nombran ambos, con sus caras.
 
@@ -203,8 +203,8 @@ lista. Un chat bloqueado con un PIN lo muestra solo cuando está abierto.
 - **La imagen** se dibuja a partir de la clave del contacto: la misma clave da siempre los mismos colores y la misma luna{+
   (en verdes con Matrix)}, así que reconoces un chat de un vistazo sin ninguna foto. No es una comprobación de la clave;
   el [número de seguridad](#relay) sí lo es.
-- **La línea bajo la búsqueda** dice si hay un servidor configurado y si tu cola está lista. Tócala para configurar uno.
-- **La búsqueda y esa línea se quedan** bajo la barra superior{~, con el botón de servicios,|} mientras la lista se desplaza.
+- **La línea del servidor**, bajo la barra superior, dice si hay un servidor configurado y si tu cola está lista. Tócala para configurar uno.
+- **La lupa** está arriba{~, junto al botón de servicios,|} y se queda mientras la lista se desplaza. Abre la búsqueda en un marco con sus filtros; **✕** o Atrás la cierra y borra lo que escribiste.
 - **Chat conmigo**, siempre el primero de los chats, con una chincheta, guarda tus notas para ti: ver Chat conmigo y
   recordatorios más abajo.
 - [+] **Los chats de Matrix**, una vez que inicias sesión en Matrix, están en la lista con los demás, los más recientes
@@ -955,7 +955,7 @@ que no da acceso a nadie no puede traer a otros.
 Un código QR o un enlace trae a alguien nuevo: su teléfono se une a Erevos en tu servidor, con acceso propio, sin escribir
 nada, y sois contactos el uno del otro al instante, sin solicitud de mensaje.
 
-- **Para invitar:** en la pantalla de inicio, toca **Invitar** junto a la línea del servidor o, en **Añadir un contacto**, toca
+- **Para invitar:** en la pantalla de inicio, toca el botón redondo **Invitar** abajo, junto a **Añadir un contacto**, o, en **Añadir un contacto**, toca
   **Está lejos**. La invitación se crea al instante y aparece dentro de un mensaje listo para enviar: toca **Enviar invitación**
   y elige la app, o toca **El código QR de la invitación** y deja que lo escanee con la cámara de su teléfono. **¿Para
   quién es?**, debajo, abre dos campos, su nombre en tus chats y **Tu nombre, para esa persona**: rellénalos, o deja

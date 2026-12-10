@@ -4,7 +4,7 @@
 
 import { router, useFocusEffect, useLocalSearchParams, useNavigation, type Href } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, FlatList, Image, PermissionsAndroid, Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, Vibration, View } from 'react-native';
+import { Animated, BackHandler, FlatList, Image, Keyboard, PermissionsAndroid, Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { archiveSwiped, ChatActions, muteRow, useArrangedChats } from '../components/chat-actions';
@@ -18,7 +18,7 @@ import { FirstHome, NoPlaceCard } from '../components/first-home';
 import { firstServer, onFirstServer } from '../lib/open-place';
 import { FoundRow } from '../components/found-row';
 import { gradientStyle } from '../components/glass';
-import { BellIcon, ChatsIcon, ChevronIcon, GearIcon, MoreIcon, PencilIcon, PinIcon, PlusIcon, SearchIcon } from '../components/icons';
+import { BellIcon, ChatsIcon, ChevronIcon, CloseIcon, GearIcon, MailIcon, MoreIcon, PencilIcon, PinIcon, PlusIcon, SearchIcon } from '../components/icons';
 import { LaterPicker } from '../components/later-picker';
 import { KeyboardPaddedView } from '../components/keyboard';
 import { ReceiveReadyLine } from '../components/receive-ready';
@@ -205,6 +205,8 @@ function Home() {
   // The search narrowed by its chips (#145 Κ), and whether its field has the keyboard, to show them.
   const [findFilter, setFindFilter] = useState<FindFilter>({});
   const [searchFocus, setSearchFocus] = useState(false);
+  // The search is a button beside the services (#157): tapped, its frame floats open under it.
+  const [searchOpen, setSearchOpen] = useState(false);
   const params = useLocalSearchParams<{ show?: string; opened?: string; from?: string }>();
   // Erevos's launcher icon (from=launcher) and a start with no link open on the part the owner
   // chose (lib/service-order.ts startPart), All messages when none; any other link on its own part.
@@ -822,6 +824,36 @@ function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searched]);
   const filtersShown = messagesOn && !archiveOn && show !== 'public' && (searchFocus || !!query || finding);
+  // The frame stays while something is typed or chosen in it; ✕ or Back closes it and clears it.
+  const searchShown = messagesOn && (searchOpen || !!query || finding);
+  const closeSearch = () => {
+    Keyboard.dismiss();
+    setQuery('');
+    setFindFilter({});
+    setSearchOpen(false);
+  };
+  useEffect(() => {
+    if (!searchShown) return;
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      closeSearch();
+      return true;
+    });
+    return () => back.remove();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchShown]);
+  // The search's button: a tap opens its frame; a dot when hidden chats elsewhere have news.
+  const searchButton = messagesOn ? (
+    <Pressable
+      onPress={() => (searchShown ? closeSearch() : setSearchOpen(true))}
+      accessibilityRole="button"
+      accessibilityLabel={searchShown ? t('Close the search') : t('Search chats')}
+      accessibilityState={{ expanded: searchShown }}
+      style={({ pressed }) => [styles.searchButton, searchShown && { borderColor: withAlpha(colors.primary, 0.7) }, pressed && styles.pressed]}
+    >
+      <SearchIcon color={searchShown ? colors.primary : colors.text} size={20} />
+      {signs.hidden ? <View accessible accessibilityLabel={t('Unread messages elsewhere')} style={[styles.searchDot, styles.searchButtonDot, { backgroundColor: colors.primary, borderColor: colors.surfaceAlt }]} /> : null}
+    </Pressable>
+  ) : null;
 
   const relayText = relay === 'no-queue' ? t('Server set · no queue yet') : t('No server yet · tap to set one');
   // The ways out of the space, for the line under the top bar (lib/ways-read.ts); Tor covers others and has no dot.
@@ -837,6 +869,7 @@ function Home() {
   // In a word after it, whether messages go, wait or have no way (lib/ways.ts), once read.
   const waysLabel = waysRead ? `${t('Ways')}, ${waysShown.word}, ${waysShown.lead} ${waysShown.waiting}` : t('Ways');
 
+  const servicesShown = mixed || arranged.hidden.length > 0;
   // The bar at the top, with the name and its buttons, stays where it is while the list scrolls (#12).
   const topBar = (
     <>
@@ -853,6 +886,8 @@ function Home() {
         </View>
       </View>
       <View style={styles.tools}>
+        {/* With no services button to stand beside, the search's button is here (#157). */}
+        {servicesShown ? null : searchButton}
         <ShortcutTile
           label={lock.passwordLock ? t('Lock now') : t('Lock and second password')}
           tint="orange"
@@ -875,7 +910,7 @@ function Home() {
   // The services: one button, which opens them all in a window (components/services.tsx), so
   // however many there are, the list starts at once under it. It stays under the top bar while the
   // list scrolls, so another part is a tap away from anywhere in it.
-  const servicesBar = mixed || arranged.hidden.length > 0 ? (
+  const servicesBar = servicesShown ? (
     <Services
       services={services}
       hidden={arranged.hidden.map((key) => ({ key, label: SHOW_LABELS[key]() }))}
@@ -931,13 +966,14 @@ function Home() {
 
   const pinned = messagesOn || erevosOn ? (
     <View style={styles.pinned}>
-      {messagesOn ? (
+      {/* The search's frame (#157), floating open under its button: the field, the filters, and the
+          list below shows what is found, as before. */}
+      {searchShown ? (
+        <View style={styles.searchFrame}>
         <View style={styles.search}>
-          <View>
-            <SearchIcon color={colors.textFaint} />
-            {signs.hidden ? <View accessible accessibilityLabel={t('Unread messages elsewhere')} style={[styles.searchDot, { backgroundColor: colors.primary, borderColor: colors.surfaceAlt }]} /> : null}
-          </View>
+          <SearchIcon color={colors.textFaint} />
           <TextInput
+            autoFocus
             value={query}
             onChangeText={setQuery}
             onSubmitEditing={() => {
@@ -953,11 +989,16 @@ function Home() {
             // A moment later, so a tap on a chip lands before they go.
             onBlur={() => setTimeout(() => setSearchFocus(false), 300)}
           />
+          <Pressable onPress={closeSearch} accessibilityRole="button" accessibilityLabel={t('Close the search')} hitSlop={10} style={({ pressed }) => pressed && styles.pressed}>
+            <CloseIcon color={colors.textMuted} size={16} />
+          </Pressable>
+        </View>
+        {filtersShown ? <SearchFilters filter={findFilter} onChange={setFindFilter} chats={findChats} people={findPeople} /> : null}
         </View>
       ) : null}
-      {filtersShown ? <SearchFilters filter={findFilter} onChange={setFindFilter} chats={findChats} people={findPeople} /> : null}
       {/* The relay is Erevos's own (lib/modules.ts). */}
-      {erevosOn ? (
+      {/* Invite went down beside Remind me and Add a contact (#157): with the Ways in the tiles, no line. */}
+      {erevosOn && !(relay === 'ready' && waysInTiles) ? (
         <View style={styles.statusRow}>
           {/* With a relay, the line is the Ways (app/ways.tsx): a dot for each way out, full when it
               works, faint when it is on but reaches no one, a ring when it is off; in a word, whether
@@ -1025,20 +1066,6 @@ function Home() {
               </Text>
             </Pressable>
           )}
-          {/* Invite someone at a tap: its QR code shows at once (components/welcome-invite.tsx). A linked device invites from the phone. */}
-          {relay === 'ready' && linkedRole() !== 'linked' ? (
-            <Pressable
-              onPress={() => router.push('/chat?setup=invite')}
-              accessibilityRole="button"
-              accessibilityLabel={t('Invite someone')}
-              style={({ pressed }) => [styles.status, { backgroundColor: colors.primary }, pressed && styles.pressed]}
-            >
-              <PlusIcon color={colors.onPrimary} size={14} />
-              <Text variant="caption" style={[styles.statusText, { color: colors.onPrimary }]}>
-                {t('Invite')}
-              </Text>
-            </Pressable>
-          ) : null}
         </View>
       ) : null}
       {/* What goes out now, once the server has been out of reach a while, and when it is back (#89). */}
@@ -1117,7 +1144,12 @@ function Home() {
           an SMS conversation is archived or deleted by holding it down. */}
       <View style={[styles.list, styles.fixedBar]}>
         {topBar}
-        {servicesBar ? <View style={styles.fixedServices}>{servicesBar}</View> : null}
+        {servicesBar ? (
+          <View style={[styles.fixedServices, styles.servicesRow]}>
+            <View style={{ flex: 1, minWidth: 0 }}>{servicesBar}</View>
+            {searchButton}
+          </View>
+        ) : null}
         {pinned}
         {/* The outings going on and the invites, always in sight above the chats while they last (#125). */}
         {erevosOn && !query.trim() && !archiveOn ? <OutingRows {...outingsShown} /> : null}
@@ -1310,6 +1342,19 @@ function Home() {
                   {t('Remind me')}
                 </Text>
               ) : null}
+            </Pressable>
+          ) : null}
+          {/* Invite someone at a tap: its QR code shows at once (components/welcome-invite.tsx). A linked
+              device invites from the phone. Beside Remind me and Add a contact (#157), quieter than Add. */}
+          {erevosOn && !newPost && relay === 'ready' && linkedRole() !== 'linked' ? (
+            <Pressable
+              onPress={() => router.push('/chat?setup=invite')}
+              accessibilityRole="button"
+              accessibilityLabel={t('Invite someone')}
+              style={({ pressed }) => [styles.inviteFab, !wide && styles.remindRound, pressed && styles.fabPressedLight]}
+            >
+              <MailIcon color={colors.text} size={20} />
+              {wide ? <Text variant="label">{t('Invite')}</Text> : null}
             </Pressable>
           ) : null}
           {newPost ? (
@@ -1616,6 +1661,35 @@ const makeStyles = (colors: Colors) =>
       borderWidth: 1,
       borderColor: withAlpha(colors.border, 0.6),
     },
+    servicesRow: {
+      flexDirection: 'row',
+      alignItems: 'stretch',
+      gap: space.sm,
+    },
+    searchButton: {
+      width: 54,
+      minHeight: 46,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: radius.lg,
+      backgroundColor: colors.surfaceAlt,
+      borderWidth: 1,
+      borderColor: withAlpha(colors.border, 0.6),
+    },
+    searchButtonDot: {
+      top: 10,
+      right: 10,
+    },
+    // Floating open under its button (#157): lifted from the list, edged in the accent.
+    searchFrame: {
+      gap: space.sm,
+      padding: space.sm,
+      borderRadius: radius.xl,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: withAlpha(colors.primary, 0.45),
+      boxShadow: `0px 16px 40px ${withAlpha('#000000', 0.45)}, 0px 0px 0px 3px ${withAlpha(colors.primary, 0.12)}`,
+    },
     searchDot: {
       position: 'absolute',
       top: -3,
@@ -1781,6 +1855,19 @@ const makeStyles = (colors: Colors) =>
       width: 56,
       paddingHorizontal: 0,
       justifyContent: 'center',
+    },
+    // Invite (#157): beside Add a contact, quieter: the ground's colour, a light edge.
+    inviteFab: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space.sm,
+      height: 56,
+      paddingHorizontal: space.lg,
+      borderRadius: 28,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: withAlpha(colors.text, 0.16),
+      boxShadow: `0px 8px 24px ${withAlpha('#000000', 0.35)}`,
     },
     fabPressedLight: {
       opacity: 0.85,

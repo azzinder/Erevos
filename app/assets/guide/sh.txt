@@ -162,7 +162,7 @@ razgovora.}
 
 **Redovi, poruke i +:** razgovor s nepročitanim porukama blago svijetli na listi. S uključenim **Efektima kretanja**, onaj koji arhiviraš prevlačenjem polako nestaje, a poruka koju držiš pritisnutu izdiže se iz razgovora: razgovor iza potamni (i zamuti se u pregledaču), reakcije dođu iznad nje, a ono što možeš uraditi ispod, na staklu. I ploča ispod **+** je od stakla, a dok se fotografija ili datoteka priprema, red iznad trake broji koliko je šifrirano. **+** okrene traku za poruku kao kartu oko njene vodoravne sredine, blijedeći dok se okreće: druga strana ima **✕** i, kad je polje prazno, okruglu dugmad, **Pošalji kasnije** iznad **✕**, kameru, fotografiju (ili video) i datoteku, **Poruka koja nestaje** iznad mikrofona, a ispod mjesto, stiker i podsjetnik; drži jedno pritisnuto da vidiš šta je. **✕** je vrati; dodir na polje, ili pored dugmadi, odmah vraća polje, s tastaturom. Sve je i dalje u panelu ispod.
 
-**Pretraga s filterima:** dodirni pretragu na vrhu početnog ekrana i ispod se pojave dugmad: **Fotografije**, **Linkovi**, **Glasovne poruke** i **Fajlovi**, **U kojem razgovoru**, **Od koga**, i koliko unazad (**Danas**, **Posljednjih 7 dana**, **Posljednjih 30 dana**, **Posljednja godina**). Kad izabereš vrstu, ne moraš ništa kucati: pronađu se sve poruke te vrste. Riječi koje tražiš svijetle u svakoj pronađenoj poruci, pronađene fotografije prikazuju se u mreži, a dodir otvara razgovor na toj poruci. Pretraga se radi samo na ovom uređaju: ništa od nje ne ide na server.
+**Pretraga s filterima:** dodirni lupu na vrhu početnog ekrana: pretraga se otvori u okviru i ispod se pojave dugmad: **Fotografije**, **Linkovi**, **Glasovne poruke** i **Fajlovi**, **U kojem razgovoru**, **Od koga**, i koliko unazad (**Danas**, **Posljednjih 7 dana**, **Posljednjih 30 dana**, **Posljednja godina**). Kad izabereš vrstu, ne moraš ništa kucati: pronađu se sve poruke te vrste. Riječi koje tražiš svijetle u svakoj pronađenoj poruci, pronađene fotografije prikazuju se u mreži, a dodir otvara razgovor na toj poruci. Pretraga se radi samo na ovom uređaju: ništa od nje ne ide na server.
 
 **Niti i odgovori:** ispod poruke na koju je odgovoreno, oznaka kaže koliko odgovora ima njena nit, s licima onih koji su ih napisali; dodirni je da otvoriš nit. U niti, **Na poruku ↑** vraća na njenu prvu poruku u cijelom razgovoru, a polje kaže **Odgovori u niti…**. U poruci koja odgovara na drugu, ↑ pored citata ide do te poruke i nakratko je osvijetli. Kad si gore dok poruke stižu, strelica nadolje ih broji: **↓ 3 nove poruke**. U grupi, kad pišu dvoje, imenovani su oboje, s licima.
 
@@ -190,8 +190,8 @@ telefona**; skriveni razgovori to pitaju i s popisa. Razgovor zaključan PIN-om 
 - **Slika** se iscrtava iz ključa kontakta: isti ključ uvijek daje iste boje i isti mjesec{+ (u zelenim tonovima pod
   Matrixom)}, pa razgovor prepoznajete na prvi pogled, bez ikakve fotografije. To nije provjera ključa; to je
   [sigurnosni broj](#relay).
-- **Linija ispod pretrage** kaže je li postavljen server i je li vaš red spreman. Dodirnite je da ga postavite.
-- **Pretraga i ta linija ostaju** ispod gornje trake{~, s dugmetom usluga,|} dok se lista pomiče.
+- **Linija servera**, ispod gornje trake, kaže je li postavljen server i je li vaš red spreman. Dodirnite je da ga postavite.
+- **Lupa** stoji na vrhu{~, pored dugmeta usluga,|} i ostaje dok se lista pomiče. Otvara pretragu u okviru s njenim filterima; **✕** ili Nazad je zatvara i briše ono što ste upisali.
 - **Razgovor sa sobom**, uvijek prvi među razgovorima, prikvačen, čuva vaše bilješke za sebe: pogledajte Razgovor sa
   sobom i podsjetnici ispod.
 - [+] **Matrix razgovori**, kad se prijavite na Matrix, nalaze se na listi s ostalima, najnoviji prvi, svaki označen
@@ -913,7 +913,7 @@ koje ne daje pristup ne može dovesti druge.
 Jedan QR kod ili link dovodi nekoga novog: njegov telefon ulazi u Erevos na vašem serveru, s vlastitim pristupom, bez
 ikakvog upisivanja, a vi ste odmah kontakti jedno drugom, bez zahtjeva za razgovor.
 
-- **Da pozovete:** na početnom ekranu dodirnite **Pozovi** pored retka servera ili, u **Novom razgovoru**, dodirnite
+- **Da pozovete:** na početnom ekranu dodirnite okruglo dugme **Pozovi** dolje, pored dugmeta **Dodaj kontakt**, ili, u **Novom razgovoru**, dodirnite
   **Daleko je**. Pozivnica se napravi odmah i prikaže unutar poruke spremne za slanje: dodirnite **Pošalji pozivnicu** i
   izaberite aplikaciju, ili dodirnite **QR kod pozivnice** i pustite je da ga skenira kamerom svog telefona. **Za koga
   je?**, ispod, otvara dva polja, ime te osobe u vašim razgovorima i **Vaše ime, za tu osobu**: popunite ih, ili oba

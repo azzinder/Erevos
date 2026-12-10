@@ -4,6 +4,7 @@
 
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
+import Svg, { Path, Rect } from 'react-native-svg';
 
 // Small line icons drawn with views, in one colour, so they follow every look without an icon font.
 
@@ -16,6 +17,17 @@ export function PlusIcon({ color, size = 22 }: Props) {
       <View style={{ position: 'absolute', width: size * 0.8, height: bar, borderRadius: bar, backgroundColor: color }} />
       <View style={{ position: 'absolute', width: bar, height: size * 0.8, borderRadius: bar, backgroundColor: color }} />
     </View>
+  );
+}
+
+/** An envelope: an invitation (#157). Drawn as a picture: its slanted flap does not fit views. */
+export function MailIcon({ color, size = 20 }: Props) {
+  const line = Math.max(1.6, size / 11);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Rect x={2.5} y={5} width={19} height={14} rx={2.5} stroke={color} strokeWidth={(line * 24) / size} fill="none" />
+      <Path d="M3.5 6.5 L12 13 L20.5 6.5" stroke={color} strokeWidth={(line * 24) / size} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
   );
 }
 

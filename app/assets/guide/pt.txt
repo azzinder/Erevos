@@ -168,7 +168,7 @@ contato ficam ao lado da conversa.}
 
 **Linhas, mensagens e +:** uma conversa com mensagens não lidas brilha suavemente na lista. Com os **Efeitos de movimento** ligados, uma que você arquiva deslizando se desfaz, e uma mensagem que você mantém pressionada se ergue da conversa: a conversa atrás escurece (e desfoca num navegador), as reações vêm por cima e o que você pode fazer por baixo, em vidro. O painel sob **+** também é de vidro, e enquanto uma foto ou um arquivo é preparado, a linha acima da barra conta quanto já está criptografado. **+** vira a barra de mensagem como uma carta, em torno da linha do meio horizontal, esmaecendo enquanto gira: o outro lado tem **✕** e, com o campo vazio, botões redondos, **Enviar mais tarde** acima de **✕**, a câmera, uma foto (ou um vídeo) e um arquivo, **Mensagem temporária** acima do microfone, e embaixo o local, uma figurinha e um lembrete; segure um para ver o que é. **✕** vira de volta; um toque no campo, ou ao lado dos botões, traz o campo na hora, com o teclado. Tudo continua também no painel abaixo.
 
-**Pesquisa com filtros:** toque na pesquisa no topo da tela inicial e aparecem botões por baixo: **Fotos**, **Links**, **Mensagens de voz** e **Arquivos**, **Em qual conversa**, **De quem**, e até quando (**Hoje**, **Últimos 7 dias**, **Últimos 30 dias**, **Último ano**). Com um tipo escolhido não é preciso digitar: todas as mensagens desse tipo são encontradas. As palavras procuradas ficam destacadas em cada mensagem encontrada, as fotos encontradas aparecem em grade, e um toque abre a conversa nessa mensagem. A pesquisa é feita só neste dispositivo: nada dela vai para um servidor.
+**Pesquisa com filtros:** toque na lupa no topo da tela inicial: a pesquisa abre num quadro e aparecem botões por baixo: **Fotos**, **Links**, **Mensagens de voz** e **Arquivos**, **Em qual conversa**, **De quem**, e até quando (**Hoje**, **Últimos 7 dias**, **Últimos 30 dias**, **Último ano**). Com um tipo escolhido não é preciso digitar: todas as mensagens desse tipo são encontradas. As palavras procuradas ficam destacadas em cada mensagem encontrada, as fotos encontradas aparecem em grade, e um toque abre a conversa nessa mensagem. A pesquisa é feita só neste dispositivo: nada dela vai para um servidor.
 
 **Tópicos e respostas:** sob uma mensagem respondida, uma etiqueta diz quantas respostas tem o seu tópico, com os rostos de quem as escreveu; toque nela para abrir o tópico. Num tópico, **Para a mensagem ↑** volta à sua primeira mensagem na conversa inteira, e o campo diz **Responder no tópico…**. Numa mensagem que responde a outra, a ↑ ao lado da citação sobe até ela e a ilumina por um momento. Se você subiu enquanto chegam mensagens, a seta para baixo as conta: **↓ 3 mensagens novas**. Num grupo, duas pessoas digitando aparecem ambas, com seus rostos.
 
@@ -197,8 +197,8 @@ com um PIN só mostra isso quando está aberta.
 - **A imagem** é desenhada a partir da chave do contato: a mesma chave dá sempre as mesmas cores e a mesma lua{+ (em tons
   de verde no Matrix)}, para você reconhecer uma conversa de relance sem nenhuma foto. Não é uma verificação da chave; o
   [número de segurança](#relay) é.
-- **A linha abaixo da busca** diz se há um servidor definido e se a sua fila está pronta. Toque nela para configurar um.
-- **A busca e essa linha ficam** sob a barra superior{~, com o botão de serviços,|} enquanto a lista rola.
+- **A linha do servidor**, sob a barra superior, diz se há um servidor definido e se a sua fila está pronta. Toque nela para configurar um.
+- **A lupa** fica no topo{~, ao lado do botão de serviços,|} e permanece enquanto a lista rola. Ela abre a busca num quadro com seus filtros; **✕** ou Voltar a fecha e apaga o que você digitou.
 - **Conversa comigo**, sempre a primeira nas conversas, com um alfinete, guarda as suas notas para você mesmo: veja
   Conversa comigo e lembretes abaixo.
 - [+] **As conversas do Matrix**, depois que você entra no Matrix, ficam na lista com as outras, as mais recentes
@@ -949,7 +949,7 @@ ninguém possa pegar todos, e um que não dá acesso a ninguém não pode trazer
 Um código QR ou link traz alguém novo: o celular da pessoa entra no Erevos no seu servidor, com acesso próprio, sem digitar
 nada, e vocês viram contatos um do outro na hora, sem pedido de mensagem.
 
-- **Para convidar:** na tela inicial, toque em **Convidar** ao lado da linha do servidor ou, em **Adicionar um contato**, toque
+- **Para convidar:** na tela inicial, toque no botão redondo **Convidar** embaixo, ao lado de **Adicionar um contato**, ou, em **Adicionar um contato**, toque
   em **Está longe**. O convite é criado na hora e aparece dentro de uma mensagem pronta para enviar: toque em **Enviar
   convite** e escolha o app, ou toque em **O código QR do convite** e deixe a pessoa escaneá-lo com a câmera do celular
   dela. **Para quem é?**, abaixo, abre dois campos, o nome dela nas suas conversas e **Seu nome, para essa pessoa**:

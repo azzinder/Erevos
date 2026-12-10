@@ -48,6 +48,7 @@ export const screens: Record<string, string> = {
   'Lock now': 'Κλείδωμα τώρα',
   Menu: 'Μενού',
   'Search chats': 'Αναζήτηση συνομιλιών',
+  'Close the search': 'Κλείσιμο αναζήτησης',
   'No chat has “{query}” in it.': 'Καμία συνομιλία δεν περιέχει «{query}».',
   'No chats yet': 'Καμία συνομιλία ακόμα',
   "No account and no phone number. Share your contact link or QR code, or add someone else's, to start a chat.": 'Χωρίς λογαριασμό και χωρίς αριθμό τηλεφώνου. Μοιράσου τον σύνδεσμο ή τον κωδικό QR επαφής σου, ή πρόσθεσε κάποιου άλλου, για να ξεκινήσεις μια συνομιλία.',

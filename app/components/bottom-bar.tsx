@@ -7,16 +7,19 @@ import type { ReactNode } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BAR_HREFS, BAR_LABELS, barTabs, type BarTab } from '../lib/bottom-bar';
+import { BAR_HREFS, BAR_LABELS, BAR_ROOM, barEdge, barTabs, type BarTab } from '../lib/bottom-bar';
 import { t } from '../lib/i18n';
 import { useModules } from '../lib/modules';
 import { radius, withAlpha } from '../theme/colors';
 import { useTheme } from '../theme/context';
+import { gradientStyle } from './glass';
 import { ChatsIcon, DevicesIcon, GearIcon, PersonIcon, PhoneIcon, PhotoIcon } from './icons';
 import { Text } from './ui';
 
 // The bar at the foot of the main screens (#139, lib/bottom-bar.ts): a floating pill, glass under the
-// glass look, with the unread messages on Messages. Not inside a chat.
+// glass look, with the unread messages on Messages. Not inside a chat. «Lit glass» (#157): a lit edge
+// in the accent's colours and a glow around it, and, where it floats over a list, the list darkens
+// under it, so the bar never reads as one more row passing by.
 
 function Sign({ tab, color }: { tab: BarTab; color: string }) {
   if (tab === 'messages') return <ChatsIcon color={color} size={22} />;
@@ -39,24 +42,41 @@ export function BottomBar({ current, unread = 0, flow = false }: { current: BarT
     if (tab === 'messages') router.dismissTo('/' as Href);
     else router.navigate(BAR_HREFS[tab] as Href);
   };
+  const ground = glass ? withAlpha(colors.background, 0.96) : colors.surface;
   return (
     <View pointerEvents="box-none" style={{ ...(flow ? { paddingTop: 6 } : { position: 'absolute' as const, left: 0, right: 0, bottom: 0 }), paddingBottom: Math.max(insets.bottom, 10), paddingHorizontal: 14, alignItems: 'center' }}>
+      {/* Over a list, it darkens toward the foot under the bar. */}
+      {flow ? null : (
+        <View
+          pointerEvents="none"
+          style={[
+            { position: 'absolute', left: 0, right: 0, bottom: 0, height: BAR_ROOM + Math.max(insets.bottom, 10) + 36 },
+            gradientStyle(`linear-gradient(180deg, ${withAlpha(colors.background, 0)} 0%, ${withAlpha(colors.background, 0.88)} 62%, ${withAlpha(colors.background, 0.94)} 100%)`),
+          ]}
+        />
+      )}
+      {/* The lit edge: the bar lies on it, a line and a half inside. */}
+      <View
+        style={[
+          {
+            width: '100%',
+            maxWidth: 520,
+            padding: 1.5,
+            borderRadius: radius.lg + 8,
+            backgroundColor: colors.primary,
+            boxShadow: `0px 10px 28px ${withAlpha(colors.primary, 0.42)}, 0px 0px 36px ${withAlpha(colors.primary, 0.2)}`,
+          },
+          gradientStyle(barEdge(colors.primary)),
+        ]}
+      >
       <View
         accessibilityRole="tablist"
         style={{
           flexDirection: 'row',
-          width: '100%',
-          maxWidth: 520,
           padding: 5,
-          borderRadius: radius.lg + 8,
-          backgroundColor: glass ? withAlpha(colors.background, 0.96) : colors.surface,
-          borderWidth: 1,
-          borderColor: glass ? withAlpha(colors.text, 0.12) : colors.border,
-          shadowColor: '#000',
-          shadowOpacity: 0.18,
-          shadowRadius: 16,
-          shadowOffset: { width: 0, height: 6 },
-          elevation: 8,
+          borderRadius: radius.lg + 6.5,
+          backgroundColor: ground,
+          boxShadow: 'inset 0px 1px 0px rgba(255, 255, 255, 0.10)',
         }}
       >
         {tabs.map((tab) => {
@@ -87,6 +107,7 @@ export function BottomBar({ current, unread = 0, flow = false }: { current: BarT
             </Pressable>
           );
         })}
+      </View>
       </View>
     </View>
   );

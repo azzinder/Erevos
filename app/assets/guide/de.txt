@@ -176,7 +176,7 @@ Kontakts neben dem Chat.}
 
 **Zeilen, Nachrichten und +:** Ein Chat mit ungelesenen Nachrichten leuchtet sanft in der Liste. Mit eingeschalteten **Bewegungseffekten** verblasst einer, den du mit einem Wischen archivierst, und eine Nachricht, die du gedrückt hältst, hebt sich aus dem Chat: Der Chat dahinter wird dunkler (und im Browser unscharf), die Reaktionen kommen darüber und was du tun kannst darunter, auf Glas. Auch das Feld unter **+** ist aus Glas, und während ein Foto oder eine Datei vorbereitet wird, zählt die Zeile über der Leiste, wie viel verschlüsselt ist. **+** dreht die Nachrichtenleiste wie eine Karte um ihre waagrechte Mitte und blendet sie dabei aus: Ihre andere Seite hat **✕** und, bei leerem Feld, runde Knöpfe, **Später senden** über **✕**, die Kamera, ein Foto (oder ein Video) und eine Datei, **Verschwindende Nachricht** über dem Mikrofon, darunter der Ort, ein Sticker und eine Erinnerung; halte einen gedrückt, um zu sehen, was er ist. **✕** dreht sie zurück; ein Tippen auf das Feld oder neben die Knöpfe bringt das Feld sofort, mit der Tastatur. Alles ist weiter im Bereich darunter.
 
-**Suche mit Filtern:** Tippe oben auf dem Startbildschirm auf die Suche, und darunter erscheinen Chips: **Fotos**, **Links**, **Sprachnachrichten** und **Dateien**, **In welchem Chat**, **Von wem** und wie weit zurück (**Heute**, **Letzte 7 Tage**, **Letzte 30 Tage**, **Letztes Jahr**). Mit einer gewählten Art musst du nichts tippen: Jede Nachricht dieser Art wird gefunden. Die gesuchten Wörter leuchten in jeder gefundenen Nachricht, gefundene Fotos erscheinen als Raster, und ein Tippen öffnet den Chat bei dieser Nachricht. Die Suche läuft nur auf diesem Gerät: Nichts davon geht an einen Server.
+**Suche mit Filtern:** Tippe oben auf dem Startbildschirm auf die Lupe: Die Suche öffnet sich in einem Rahmen, und darunter erscheinen Chips: **Fotos**, **Links**, **Sprachnachrichten** und **Dateien**, **In welchem Chat**, **Von wem** und wie weit zurück (**Heute**, **Letzte 7 Tage**, **Letzte 30 Tage**, **Letztes Jahr**). Mit einer gewählten Art musst du nichts tippen: Jede Nachricht dieser Art wird gefunden. Die gesuchten Wörter leuchten in jeder gefundenen Nachricht, gefundene Fotos erscheinen als Raster, und ein Tippen öffnet den Chat bei dieser Nachricht. Die Suche läuft nur auf diesem Gerät: Nichts davon geht an einen Server.
 
 **Threads und Antworten:** Unter einer beantworteten Nachricht sagt eine Pille, wie viele Antworten ihr Thread hat, mit den Gesichtern derer, die sie schrieben; tippe darauf, um den Thread zu öffnen. In einem Thread führt **Zur Nachricht ↑** zurück zu seiner ersten Nachricht im ganzen Chat, und das Feld sagt **Im Thread antworten…**. In einer Nachricht, die auf eine andere antwortet, geht der ↑ neben dem Zitat zu jener und lässt sie kurz leuchten. Bist du nach oben gescrollt, während Nachrichten kommen, zählt sie der Pfeil nach unten: **↓ 3 neue Nachrichten**. In einer Gruppe werden zwei, die schreiben, beide genannt, mit ihren Gesichtern.
 
@@ -205,9 +205,9 @@ fragen das auch aus der Liste. Ein Chat mit PIN zeigt es erst, wenn er offen ist
 - **Das Bild** wird aus dem Schlüssel des Kontakts gezeichnet: Derselbe Schlüssel ergibt immer dieselben Farben und
   denselben Mond{+ (in Grüntönen unter Matrix)}, sodass du einen Chat auf einen Blick erkennst, ohne Foto. Es ist keine
   Prüfung des Schlüssels; das ist die [Sicherheitsnummer](#relay).
-- **Die Zeile unter der Suche** sagt, ob ein Server eingestellt und deine Warteschlange bereit ist. Tippe darauf, um
+- **Die Zeile des Servers**, unter der oberen Leiste, sagt, ob ein Server eingestellt und deine Warteschlange bereit ist. Tippe darauf, um
   einen einzurichten.
-- **Die Suche und diese Zeile bleiben** unter der oberen Leiste,{~ mit der Dienste-Schaltfläche,|} während die Liste scrollt.
+- **Die Lupe** sitzt oben{~ neben der Dienste-Schaltfläche|} und bleibt, während die Liste scrollt. Sie öffnet die Suche in einem Rahmen mit ihren Filtern; **✕** oder Zurück schließt sie und löscht, was du getippt hast.
 - **Chat mit mir selbst**, immer als erster in den Chats, mit einer Nadel, enthält deine Notizen an dich selbst: siehe
   „Chat mit mir selbst und Erinnerungen“ weiter unten.
 - [+] **Matrix-Chats** stehen, sobald du dich bei Matrix anmeldest, mit den anderen in der Liste, die neuesten zuerst,
@@ -1006,7 +1006,7 @@ damit niemand alle nehmen kann, und einer, der keinen Zugang vergibt, kann keine
 Ein QR-Code oder Link holt jemand Neues herein: Das Telefon dieser Person tritt Erevos auf deinem Server bei, mit
 eigenem Zugang, ohne etwas einzutippen, und ihr seid sofort gegenseitig Kontakte, ohne Nachrichtenanfrage.
 
-- **Einladen:** Tippe auf dem Startbildschirm auf **Einladen** neben der Zeile des Servers oder tippe in **Kontakt hinzufügen**
+- **Einladen:** Tippe auf dem Startbildschirm unten auf die runde Taste **Einladen** neben **Kontakt hinzufügen** oder tippe in **Kontakt hinzufügen**
   auf **Die Person ist weit weg**. Die Einladung wird sofort gemacht und steht in einer Nachricht, die fertig zum Senden ist: Tippe
   auf **Einladung senden** und wähle die App, oder tippe auf **QR-Code der Einladung** und lass die Person ihn mit der
   Kamera ihres Telefons scannen. **Für wen ist sie?**, darunter, öffnet zwei Felder, den Namen der Person in deinen

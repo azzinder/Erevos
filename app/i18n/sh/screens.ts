@@ -48,6 +48,7 @@ export const screens: Record<string, string> = {
   'Lock now': 'Zaključaj sada',
   Menu: 'Meni',
   'Search chats': 'Traži razgovore',
+  'Close the search': 'Zatvori pretragu',
   'No chat has “{query}” in it.': 'Nijedan razgovor ne sadrži „{query}“.',
   'No chats yet': 'Još nema razgovora',
   "No account and no phone number. Share your contact link or QR code, or add someone else's, to start a chat.": 'Bez računa i bez broja telefona. Podijelite svoj link za kontakt ili QR kod ili dodajte tuđi da započnete razgovor.',
