@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { joined, parted } from './person-links';
 import { deletePhoto, savePhoto, type PhotoRef } from '../lock/avatar-photos';
 import { loadContactsData, MAX_LINKS, MAX_SEALED, saveContactsData, type ContactsData, type SealedContact } from '../lock/contacts-data';
 import { currentSpace } from '../lock/keys';
@@ -156,17 +157,14 @@ export async function linkedContact(place: Place, identity: string): Promise<{ p
   return { phones: [], lookup: data.links.find((l) => l.identity === identity)?.lookup ?? '' };
 }
 
-/** Joins, by hand, the chat `row` on another network to the card `owner` (#141); `on` false parts them. One chat belongs to one card at most. */
-export async function linkOther(place: Place, owner: string, row: string, on: boolean): Promise<void> {
-  await changePlace(place, (data) => ({
-    ...data,
-    others: [...data.others.filter((o) => o.row !== row), ...(on ? [{ owner, row }] : [])].slice(-MAX_LINKS),
-  }));
+/** Joins, by hand, the chat `other` to the chat or card `keys` (#141, lib/person-links.ts joined). */
+export async function joinPerson(place: Place, keys: readonly string[], other: string): Promise<void> {
+  await changePlace(place, (data) => ({ ...data, others: joined(data.others, keys, other).slice(-MAX_LINKS) }));
 }
 
-/** The chats on other networks joined to the card `owner`. */
-export async function othersOf(place: Place, owner: string): Promise<string[]> {
-  return (await loadPlace(place)).others.filter((o) => o.owner === owner).map((o) => o.row);
+/** Parts the chat `key` from the person it was joined to (lib/person-links.ts parted). */
+export async function partPerson(place: Place, key: string): Promise<void> {
+  await changePlace(place, (data) => ({ ...data, others: parted(data.others, key).slice(-MAX_LINKS) }));
 }
 
 /** Makes a sealed contact the Erevos contact `identity`, or no Erevos contact with ''. */

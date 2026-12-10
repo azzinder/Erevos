@@ -13,6 +13,8 @@ import { shownName, type InboxRow } from '../lib/inbox';
 import { matrixNow, matrixSetNotify, matrixTag } from '../lib/matrix-store';
 import { showWhere, type NetworkWhere } from '../lib/network-place';
 import { nostrDmNow, nostrDmSetNotify } from '../lib/nostr-dm-store';
+import { EDITION } from '../lib/edition';
+import { chatKey } from '../lib/person-links';
 import { placeChats } from '../lib/place-chats';
 import { placeGroupsAt } from '../lib/place-groups';
 import { kindOf } from '../lib/read-all';
@@ -181,8 +183,10 @@ export function muteRow(row: InboxRow, place: ChatListPlace, where: NetworkWhere
  * `onDeleteContact`: in hidden chats, asks to delete the messages of a contact's chat (by identity),
  * as its Details do; without it, home's own way (lib/chat-delete.ts).
  */
-export function ChatActions({ target, place, where, undo = false, onClose, onChanged, onDeleteContact, readMark = null }: {
+export function ChatActions({ target, place, where, undo = false, onClose, onChanged, onDeleteContact, readMark = null, onSamePerson }: {
   target: InboxRow | null;
+  /** Opens the same person's chats on other networks (#141, app/person.tsx), by the chat's name for joins. */
+  onSamePerson?: (key: string, name: string) => void;
   /** Mark as read, or as not read, as a swipe to the right does on home (#148): null where neither is. */
   readMark?: { label: string; run: () => void } | null;
   place: ChatListPlace | null;
@@ -254,7 +258,19 @@ export function ChatActions({ target, place, where, undo = false, onClose, onCha
     { label: pinned ? t('Unpin') : t('Pin to the top'), run: pin, ...(matrixRoom ? { note: t('As your favourite on Matrix: your other Matrix apps show it so too.') } : {}) },
     { label: archived ? t('Unarchive') : t('Archive'), run: archive },
   ];
-  if (readMark) {
+  // The same person's chats on other networks (#141, app/person.tsx), in Erevos+, which has them: any chat but a group's or an SMS conversation's.
+  const key = chatKey(row);
+  if (key && onSamePerson && EDITION === 'plus' && place.pocket === undefined && !row.locked) {
+    const open = onSamePerson;
+    rows.push({
+      label: t('Same person elsewhere'),
+      run: () => {
+        onClose();
+        open(key, shownName(row));
+      },
+    });
+  }
+    if (readMark) {
     const mark = readMark;
     rows.push({
       label: mark.label,

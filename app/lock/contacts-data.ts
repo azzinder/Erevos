@@ -29,10 +29,11 @@ export type SealedContact = Fields & {
 export type ContactLink = { lookup: string; identity: string };
 
 /**
- * A chat on another network that is the same person as a card (#141, lib/person-links.ts), joined
- * by hand only, never by a name, a photo or a number: `owner` is the card (`erevos:` and the Erevos
- * contact's key, `sealed:` and a contact kept in Erevos, `phone:` and Android's lookup key), `row`
- * the chat as the home list names it (`xmpp:`, `nostr:` or `matrix:` and who).
+ * Two chats that are the same person (#141, lib/person-links.ts), joined by hand only, never by a
+ * name, a photo or a number: each end is a card (`erevos:` and the Erevos contact's key, `sealed:`
+ * and a contact kept in Erevos, `phone:` and Android's lookup key) or a chat as the home list names
+ * it (`xmpp:`, `nostr:`, `matrix:` and who, and in Erevos+ its own networks'). A person is every
+ * chat joined to another, however; the names `owner` and `row` stay as first kept.
  */
 export type OtherLink = { owner: string; row: string };
 
@@ -50,11 +51,12 @@ const isText = (v: unknown): v is string => typeof v === 'string';
 const isIdentity = (v: unknown): v is string => isText(v) && /^[0-9a-f]{64}$/.test(v);
 const isId = (v: unknown): v is string => isText(v) && /^[A-Za-z0-9_-]{8,32}$/.test(v);
 
-/** A card's name for OtherLink.owner. */
+/** One end of an OtherLink: a card's name, or a chat's on a network. */
 export const isOwner = (v: unknown): v is string =>
-  isText(v) && v.length <= 1000 && (/^erevos:[0-9a-f]{64}$/.test(v) || /^sealed:[A-Za-z0-9_-]{8,32}$/.test(v) || /^phone:.{1,990}$/s.test(v));
-/** A chat on another network as the home list names it. */
-export const isOtherRow = (v: unknown): v is string => isText(v) && v.length <= 600 && /^(xmpp|nostr|matrix):\S{1,590}$/.test(v);
+  isText(v) && v.length <= 1000 && (/^erevos:[0-9a-f]{64}$/.test(v) || /^sealed:[A-Za-z0-9_-]{8,32}$/.test(v) || /^phone:.{1,990}$/s.test(v) || isOtherRow(v));
+/** A chat on a network as the home list names it: its network, a colon and who. */
+export const isOtherRow = (v: unknown): v is string =>
+  isText(v) && v.length <= 600 && /^[a-z][a-z0-9]{1,15}:\S{1,590}$/.test(v) && !/^(sealed|phone|group|contact):/.test(v);
 
 function checkedEntries(v: unknown): Entry[] {
   return (Array.isArray(v) ? v : []).slice(0, MAX_ENTRIES).flatMap((item) => {
@@ -99,7 +101,7 @@ function checked(value: unknown): ContactsData {
   });
   const others = (Array.isArray(v.others) ? v.others : []).flatMap((item) => {
     const o = (item ?? {}) as Partial<Record<keyof OtherLink, unknown>>;
-    return isOwner(o.owner) && isOtherRow(o.row) ? [{ owner: o.owner, row: o.row }] : [];
+    return isOwner(o.owner) && isOwner(o.row) && o.owner !== o.row ? [{ owner: o.owner, row: o.row }] : [];
   });
   return { contacts: contacts.slice(0, MAX_SEALED), links: links.slice(-MAX_LINKS), others: others.slice(-MAX_LINKS) };
 }

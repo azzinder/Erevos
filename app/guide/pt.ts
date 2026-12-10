@@ -3545,11 +3545,13 @@ Erevos: com uma senha, depois de você digitá-la.
 - **Um contato:** toque num para ver tudo dele. Toque num número para ligar{~, ou em **SMS** ao lado dele para escrever
   para ele no Erevos}; toque num e-mail ou num endereço para abri-lo. **Adicionar aos favoritos** no topo dá a ele uma
   estrela, nos contatos do Android, para que o app de telefone também o liste entre os favoritos.
-- [+] **Em outras redes:** em um contato, **Juntar uma conversa dela** mostra suas conversas de XMPP, Nostr e Matrix;
-  toque em **É essa pessoa** na dela, e o cartão a mostra em **Em outras redes**, com **Mensagem** para escrever lá.
-  Só você as junta: o Erevos nunca faz isso porque um nome, uma foto ou um número parecem iguais. Cada conversa
-  mantém a sua rede e as suas chaves, então confira-as nessa conversa; nada é enviado por uma rede para outra.
-  **Não é** desfaz.
+- [+] **Em outras redes:** em um contato, ou em qualquer conversa mantida pressionada no início, em **A mesma pessoa
+  em outro lugar**, **Juntar uma conversa dela** mostra suas outras conversas, as do Erevos e as de XMPP, Nostr,
+  Matrix, Telegram, Signal, Session e Messenger; toque em **É essa pessoa** na dela, e ela aparece em **Em outras
+  redes**, com **Mensagem** para escrever lá. Qualquer conversa se junta a qualquer outra, e juntada a uma das
+  conversas de uma pessoa, fica juntada a todas. Só você as junta: o Erevos nunca faz isso porque um nome, uma foto
+  ou um número parecem iguais. Cada conversa mantém a sua rede e as suas chaves, então confira-as nessa conversa;
+  nada é enviado por uma rede para outra. **Não é** desfaz.
 - **Novo contato** e **Editar:** nome e sobrenome, empresa e cargo, quantos números, e-mails e endereços você
   precisar, cada um com o seu tipo (**Celular**, **Casa**, **Trabalho**, **Outro**), um aniversário (dia/mês/ano, ou
   dia/mês) e uma nota. Um contato novo fica guardado **Só neste celular**, ou numa conta com a qual o celular

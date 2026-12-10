@@ -285,7 +285,9 @@ export const contacts: Record<string, string> = {
   // The same person on other networks (#141, components/other-networks.tsx).
   "On other networks": "Σε άλλα δίκτυα",
   "Each writes on its own network, with its own keys: check them in each chat. Nothing goes on one network for another.": "Το καθένα γράφει στο δικό του δίκτυο, με τα δικά του κλειδιά: έλεγξέ τα σε κάθε συνομιλία. Τίποτα δεν πάει από ένα δίκτυο για άλλο.",
-  "No other chat to join: each is joined to a card already.": "Καμία άλλη συνομιλία για ένωση: η καθεμία ανήκει ήδη σε μια κάρτα.",
+  "No other chat to join.": "Καμία άλλη συνομιλία για ένωση.",
+  "Same person elsewhere": "Το ίδιο άτομο αλλού",
+  "This chat cannot be joined to another.": "Αυτή η συνομιλία δεν ενώνεται με άλλη.",
   "This is them": "Αυτός είναι",
   "Join a chat of theirs": "Ένωσε μια συνομιλία του",
   "Not them: {name}": "Δεν είναι αυτός: {name}",

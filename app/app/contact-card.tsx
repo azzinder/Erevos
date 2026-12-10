@@ -575,7 +575,7 @@ export default function ContactCardScreen() {
       ) : null}
 
       {/* The same person on other networks, joined by hand only (#141); the space's own. */}
-      {!hidden && !contactsOnly && cardOwner(card) ? <OtherNetworksCard owners={cardOwners(card)} /> : null}
+      {!hidden && !contactsOnly && cardOwner(card) ? <OtherNetworksCard keys={cardOwners(card)} /> : null}
 
       {card.phones.length > 0 ? (
         <Card>

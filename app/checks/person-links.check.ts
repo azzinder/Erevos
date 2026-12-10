@@ -2,61 +2,83 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-// One card for a person on every network (#141, lib/person-links.ts, components/other-networks.tsx):
-// chats on XMPP, Nostr or Matrix join a card only by hand, one card per chat, and the card opens each
-// on its own network.
+// One person on every network (#141, lib/person-links.ts, components/other-networks.tsx): any chat
+// joins any other, by hand only; joined to one of a person's chats, a chat is joined to all; parted,
+// the chats it held together stay together.
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
+import { addedPersonChats, addPersonChats } from '../lib/person-chats';
+import { accountOf, cardOwner, cardOwners, chatKey, joined, joinedTo, networkOf, parted, personOf } from '../lib/person-links';
 import { isOtherRow, isOwner } from '../lock/contacts-data';
-import { accountOf, cardOwner, cardOwners, joinable, joinedTo, networkOf } from '../lib/person-links';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const E = 'a'.repeat(64);
 
-test('the card owner: kept in Erevos first, then the phone, then the Erevos contact alone', () => {
-  assert.equal(cardOwner({ sealed: { id: 'a1' }, phone: { lookup: 'L' }, erevos: 'ff' }), 'sealed:a1');
-  assert.equal(cardOwner({ sealed: null, phone: { lookup: 'L' }, erevos: 'ff' }), 'phone:L');
-  assert.equal(cardOwner({ sealed: null, phone: null, erevos: 'ff' }), 'erevos:ff');
+test("a card's names, its Erevos contact's first; a chat's own name", () => {
+  assert.deepEqual(cardOwners({ sealed: { id: 'a1b2c3d4' }, phone: { lookup: 'L' }, erevos: E }), [`erevos:${E}`, 'sealed:a1b2c3d4', 'phone:L']);
+  assert.equal(cardOwner({ sealed: null, phone: { lookup: 'L' }, erevos: '' }), 'phone:L');
   assert.equal(cardOwner({ sealed: null, phone: null, erevos: '' }), '');
-  // Moved between the phone and Erevos: its joins are still found, under any of its names.
-  assert.deepEqual(cardOwners({ sealed: { id: 'a1' }, phone: { lookup: 'L' }, erevos: 'ff' }), ['sealed:a1', 'phone:L', 'erevos:ff']);
-  assert.deepEqual(joinedTo(['sealed:a1', 'phone:L'], [{ owner: 'phone:L', row: 'xmpp:a@b' }, { owner: 'phone:M', row: 'xmpp:c@d' }]), ['xmpp:a@b']);
+  assert.equal(chatKey({ identity: E }), `erevos:${E}`);
+  assert.equal(chatKey({ identity: 'xmpp:a@b' }), 'xmpp:a@b');
+  assert.equal(chatKey({ identity: 'telegram:123' }), 'telegram:123');
+  assert.equal(chatKey({ identity: 'group:x' }), '');
+  assert.equal(chatKey({ identity: E, sms: '+30' }), '');
+  assert.equal(chatKey({ identity: 'matrix:!r:s', invited: true }), '');
+  assert.equal(networkOf('signal:+30'), 'signal');
+  assert.equal(networkOf('sealed:a1b2c3d4'), '');
   assert.equal(accountOf('xmpp:a@b'), 'a@b');
+  assert.equal(accountOf(`erevos:${E}`), '');
 });
 
-test('only chats on another network, not invitations, not joined already', () => {
-  assert.equal(networkOf('xmpp:a@b'), 'xmpp');
-  assert.equal(networkOf('nostr:npub1x'), 'nostr');
-  assert.equal(networkOf('matrix:!r:s'), 'matrix');
-  assert.equal(networkOf('ab12'), null);
-  const rows = [
-    { identity: 'xmpp:a@b', network: 'xmpp' },
-    { identity: 'nostr:n1', network: 'nostr', invited: true },
-    { identity: 'matrix:!r:s', network: 'matrix' },
-    { identity: 'ab12' },
+test('any chat joins any other; joined to one of a person, it is joined to all, whichever way round', () => {
+  let links = joined([], ['telegram:1'], 'xmpp:a@b');
+  links = joined(links, ['signal:+30'], `erevos:${E}`);
+  // From the contact card (its Erevos contact first): the Signal chat comes along.
+  links = joined(links, [`erevos:${E}`, 'sealed:a1b2c3d4'], 'xmpp:a@b');
+  assert.deepEqual([...personOf(['telegram:1'], links)].sort(), [`erevos:${E}`, 'signal:+30', 'telegram:1', 'xmpp:a@b']);
+  assert.deepEqual(joinedTo(['xmpp:a@b'], links).sort(), [`erevos:${E}`, 'signal:+30', 'telegram:1']);
+  // Once only, and never to itself.
+  assert.equal(joined(links, ['telegram:1'], 'signal:+30').length, links.length);
+  assert.equal(joined(links, ['telegram:1'], 'telegram:1').length, links.length);
+  // A card's other names find it too.
+  assert.deepEqual(joinedTo(['sealed:a1b2c3d4'], joined([], ['sealed:a1b2c3d4'], 'matrix:!r:s')), ['matrix:!r:s']);
+});
+
+test('parted, a chat takes none of the others with it, and those it held together stay together', () => {
+  // xmpp is the middle: telegram — xmpp — erevos, xmpp — signal.
+  const links = [
+    { owner: 'telegram:1', row: 'xmpp:a@b' },
+    { owner: 'xmpp:a@b', row: `erevos:${E}` },
+    { owner: 'xmpp:a@b', row: 'signal:+30' },
   ];
-  const others = [{ owner: 'sealed:z', row: 'matrix:!r:s' }];
-  assert.deepEqual(joinable(rows, others).map((r) => r.identity), ['xmpp:a@b']);
-  assert.deepEqual(joinedTo('sealed:z', others), ['matrix:!r:s']);
-  assert.deepEqual(joinedTo('sealed:y', others), []);
+  const left = parted(links, 'xmpp:a@b');
+  assert.deepEqual(joinedTo(['xmpp:a@b'], left), []);
+  assert.deepEqual([...personOf(['telegram:1'], left)].sort(), [`erevos:${E}`, 'signal:+30', 'telegram:1']);
+  assert.deepEqual(parted([{ owner: 'telegram:1', row: 'xmpp:a@b' }], 'xmpp:a@b'), []);
 });
 
-test('the kept joins are read strictly', () => {
-  assert.ok(isOwner('sealed:a1b2c3d4') && isOwner('phone:L') && isOwner(`erevos:${'a'.repeat(64)}`));
-  assert.ok(!isOwner('') && !isOwner('other:x') && !isOwner(5));
-  assert.ok(isOtherRow('xmpp:a@b') && isOtherRow('nostr:n1') && isOtherRow('matrix:!r:s'));
-  assert.ok(!isOtherRow('telegram:1') && !isOtherRow('xmpp:') && !isOtherRow('xmpp:a b'));
+test('the kept joins are read strictly, any network', () => {
+  for (const key of ['sealed:a1b2c3d4', 'phone:L', `erevos:${E}`, 'xmpp:a@b', 'telegram:123', 'messenger:9']) assert.ok(isOwner(key), key);
+  for (const key of ['', 'other', 'xmpp:', 'xmpp:a b', 'group:x', 'sealed:x', 5]) assert.ok(!isOwner(key), String(key));
+  assert.ok(isOtherRow('session:05ab') && !isOtherRow('phone:L'));
 });
 
-test('one card per chat, joined by hand, shown on the contact card', () => {
-  const store = read('../lib/sealed-contacts.ts');
-  assert.match(store, /others: \[\.\.\.data\.others\.filter\(\(o\) => o\.row !== row\)/);
-  const card = read('../app/contact-card.tsx');
-  assert.match(card, /<OtherNetworksCard owners=\{cardOwners\(card\)\} \/>/);
+test("an edition's own networks add their chats; the card and the hold menu show them", () => {
+  const stop = addPersonChats(() => [{ key: 'telegram:1', row: { identity: 'telegram:1', name: 'A', last: '', mine: false, mark: 0, at: 0, unread: 0, timer: 0, imported: false, avatar: null, sms: '', lastSms: false }, network: 'Telegram' }]);
+  assert.deepEqual(addedPersonChats().map((c) => c.key), ['telegram:1']);
+  stop();
+  assert.deepEqual(addedPersonChats(), []);
+  assert.match(read('../app/contact-card.tsx'), /<OtherNetworksCard keys=\{cardOwners\(card\)\} \/>/);
+  const actions = read('../components/chat-actions.tsx');
+  assert.match(actions, /const key = chatKey\(row\);\n\s+if \(key && onSamePerson && EDITION === 'plus' && place\.pocket === undefined && !row\.locked\)/);
+  assert.match(read('../app/index.tsx'), /onSamePerson=\{\(key, name\) => router\.push\(`\/person\?key=\$\{encodeURIComponent\(key\)\}/);
   const view = read('../components/other-networks.tsx');
-  assert.match(view, /rowHref\(row\)/);
-  assert.doesNotMatch(view, /linkOther\([^)]*\)\s*;?\s*\}\s*,\s*\[/, 'never joins on its own in an effect');
+  assert.match(view, /const added = addedPersonChats\(\);/);
+  assert.match(view, /rows\.length === 0 && added\.length === 0 && joinedTo\(keys, others\)\.length === 0\)\) return null;/);
+  assert.match(view, /joinPerson\(spacePlace\(\), keys, key\)/);
+  assert.match(read('../lib/sealed-contacts.ts'), /others: joined\(data\.others, keys, other\)\.slice\(-MAX_LINKS\)/);
 });

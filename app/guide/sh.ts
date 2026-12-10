@@ -3395,11 +3395,13 @@ upišete.
 - **Kontakt:** dodirnite jedan da vidite sve o njemu. Dodirnite broj da ga pozovete{~, ili **SMS** pored njega da mu
   pišete u Erevosu}; dodirnite e-mail ili adresu da je otvorite. **Dodaj u favorite** na vrhu daje mu zvjezdicu, u
   Androidovim kontaktima, pa ga i aplikacija za telefon navodi među favoritima.
-- [+] **Na drugim mrežama:** na kontaktu, **Spoji njihov razgovor** pokazuje tvoje XMPP, Nostr i Matrix razgovore;
-  dodirni **To je ta osoba** na njihovom, i kartica ga pokazuje pod **Na drugim mrežama**, s **Poruka** da pišeš
-  tamo. Samo ti ih spajaš: Erevos to nikad ne radi zato što ime, fotografija ili broj izgledaju isto. Svaki razgovor
-  zadržava svoju mrežu i svoje ključeve, pa ih provjeri u tom razgovoru; ništa se ne šalje jednom mrežom za drugu.
-  **Nije** to poništava.
+- [+] **Na drugim mrežama:** na kontaktu, ili na bilo kojem razgovoru dugo pritisnutom na početnoj, pod **Ista
+  osoba drugdje**, **Spoji njihov razgovor** pokazuje tvoje druge razgovore, Erevosove i one na XMPP, Nostr, Matrix,
+  Telegram, Signal, Session i Messenger; dodirni **To je ta osoba** na njihovom, i pojavi se pod **Na drugim
+  mrežama**, s **Poruka** da pišeš tamo. Svaki razgovor se spaja sa svakim drugim, i spojen s jednim razgovorom
+  osobe, spojen je sa svima. Samo ti ih spajaš: Erevos to nikad ne radi zato što ime, fotografija ili broj izgledaju
+  isto. Svaki razgovor zadržava svoju mrežu i svoje ključeve, pa ih provjeri u tom razgovoru; ništa se ne šalje
+  jednom mrežom za drugu. **Nije** to poništava.
 - **Novi kontakt** i **Uredi:** ime i prezime, firma i radno mjesto, onoliko brojeva, e-mail adresa i adresa koliko
   vam treba, svaki sa svojom vrstom (**Mobilni**, **Kuća**, **Posao**, **Ostalo**), rođendan (dan/mjesec/godina, ili
   dan/mjesec) i bilješka. Novi kontakt čuva se **Samo na ovom telefonu** ili na nalogu s kojim telefon sinhronizuje
