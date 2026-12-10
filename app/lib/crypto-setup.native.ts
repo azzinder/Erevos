@@ -5,14 +5,15 @@
 import { nativeCore } from '../modules/erevos-core';
 
 import { setCore } from './core';
-import { nodeStyleGcm, setBase64, setGcm, setPbkdf2, setRandomSource, setSha256 } from './crypto';
+import { setupCoreCrypto } from './core-crypto';
+import { setBase64, setRandomSource } from './crypto';
 
-// Native randomness (expo-crypto), and PBKDF2 and AES-GCM (OpenSSL, through
-// react-native-quick-crypto) on Android and iOS, as in LPHL FASOULI. They are loaded here rather
-// than imported, so a build made before they were added still starts: it then checks passwords
-// and seals files in JavaScript, which is slow, and cannot make keys until it is rebuilt. The
-// Erevos core (lib/core.ts) is plugged in here too, and native base64 (react-native-quick-base64),
-// for messages, files and pictures, kept only if it writes and reads as the JavaScript one does.
+// Native randomness (expo-crypto) on Android and iOS, and AES-GCM, SHA-256 and PBKDF2 from the
+// Erevos core (crates/erevos-ffi, Rust), which the app carries anyway. Each is kept only if it seals
+// and hashes as the JavaScript one does (setGcm, setSha256, setCheckedPbkdf2 check), else the JavaScript
+// one stays: slower, the same result. A build made before they were added still starts. Native
+// base64 (react-native-quick-base64), for messages, files and pictures, is kept only if it writes
+// and reads as the JavaScript one does.
 export function setupCrypto(): void {
   setCore(nativeCore);
   try {
@@ -27,26 +28,7 @@ export function setupCrypto(): void {
   } catch {
     // Base64 in JavaScript, slower.
   }
-  let quick: typeof import('react-native-quick-crypto');
-  try {
-    quick = require('react-native-quick-crypto') as typeof import('react-native-quick-crypto');
-  } catch {
-    return;
-  }
-  const { pbkdf2 } = quick;
-  // Kept only if it seals exactly as the JavaScript one does (setGcm checks).
-  setGcm(nodeStyleGcm(quick));
-  // Kept only if it hashes as the JavaScript one does (setSha256 checks).
-  setSha256((data) => quick.createHash('sha256').update(data).digest());
-  setPbkdf2(
-    (password, salt, iterations, length) =>
-      new Promise((resolve, reject) => {
-        pbkdf2(password, salt, iterations, length, 'sha256', (err, key) => {
-          if (err || !key) reject(err ?? new Error('pbkdf2'));
-          else resolve(new Uint8Array(key));
-        });
-      }),
-  );
+  setupCoreCrypto(nativeCore);
 }
 
 /** The core is in the app itself, ready at once. */

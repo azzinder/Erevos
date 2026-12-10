@@ -1872,6 +1872,7 @@ dependencies = [
 name = "erevos-ffi"
 version = "0.0.1"
 dependencies = [
+ "aes-gcm 0.10.3",
  "argon2 0.5.3",
  "erevos-core",
  "erevos-group",
@@ -1883,8 +1884,10 @@ dependencies = [
  "erevos-xmpp",
  "getrandom 0.2.17",
  "getrandom 0.4.3",
+ "hmac 0.12.1",
  "jni",
  "serde_json",
+ "sha2 0.10.9",
  "wasm-bindgen",
 ]
 

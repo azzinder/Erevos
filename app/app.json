@@ -70,7 +70,6 @@
           "asyncRoutes": { "web": false }
         }
       ],
-      "react-native-quick-crypto",
       [
         "expo-audio",
         {

@@ -91,6 +91,16 @@ class ErevosCoreModule : Module() {
       ErevosCoreNative.relayChannelKeys(relayKey, secret, answer)
     }
     AsyncFunction("hardKey") { input: ByteArray, salt: ByteArray, cost: ByteArray -> ErevosCoreNative.hardKey(input, salt, cost) }
+    // AES-256-GCM and SHA-256 for files and pictures, at once on the JavaScript thread as the
+    // JavaScript ones were (app/lib/crypto-setup.native.ts checks them before it uses them).
+    Function("gcmSeal") { key: ByteArray, nonce: ByteArray, data: ByteArray -> ErevosCoreNative.gcmSeal(key, nonce, data) }
+    Function("gcmOpen") { key: ByteArray, nonce: ByteArray, sealed: ByteArray -> ErevosCoreNative.gcmOpen(key, nonce, sealed) }
+    Function("sha256") { data: ByteArray -> ErevosCoreNative.sha256(data) }
+    // SHA-256 of a large file taken piece by piece (an update's package, a map): Android's own.
+    Function("sha256Start") { -> Sha256Pieces.start() }
+    Function("sha256Add") { id: Int, data: ByteArray -> Sha256Pieces.add(id, data) }
+    Function("sha256End") { id: Int -> Sha256Pieces.end(id) }
+    AsyncFunction("pbkdf2Sha256") { password: ByteArray, salt: ByteArray, cost: ByteArray -> ErevosCoreNative.pbkdf2Sha256(password, salt, cost) }
     AsyncFunction("signatureVerify") { key: ByteArray, message: ByteArray, signature: ByteArray -> ErevosCoreNative.signatureVerify(key, message, signature) }
     // Group chats (crates/erevos-group).
     AsyncFunction("groupNew") { about: ByteArray -> ErevosCoreNative.groupNew(about) }
@@ -211,6 +221,24 @@ private val speechThread = Dispatchers.Default.limitedParallelism(1)
 
 // The JNI functions in crates/erevos-ffi/src/android.rs. The library is built into the app by
 // this module's build.gradle.
+/** SHA-256s being taken piece by piece, by a number JavaScript keeps. */
+internal object Sha256Pieces {
+  private val next = java.util.concurrent.atomic.AtomicInteger(1)
+  private val open = java.util.concurrent.ConcurrentHashMap<Int, java.security.MessageDigest>()
+
+  fun start(): Int {
+    val id = next.getAndIncrement()
+    open[id] = java.security.MessageDigest.getInstance("SHA-256")
+    return id
+  }
+
+  fun add(id: Int, data: ByteArray) {
+    (open[id] ?: throw IllegalArgumentException("no such hash")).update(data)
+  }
+
+  fun end(id: Int): ByteArray = (open.remove(id) ?: throw IllegalArgumentException("no such hash")).digest()
+}
+
 internal object ErevosCoreNative {
   init {
     System.loadLibrary("erevos_ffi")
@@ -255,6 +283,10 @@ internal object ErevosCoreNative {
   @JvmStatic external fun sealOpen(secret: ByteArray, sealed: ByteArray): ByteArray
   @JvmStatic external fun relayChannelKeys(relayKey: ByteArray, secret: ByteArray, answer: ByteArray): ByteArray
   @JvmStatic external fun hardKey(input: ByteArray, salt: ByteArray, cost: ByteArray): ByteArray
+  @JvmStatic external fun gcmSeal(key: ByteArray, nonce: ByteArray, data: ByteArray): ByteArray
+  @JvmStatic external fun gcmOpen(key: ByteArray, nonce: ByteArray, sealed: ByteArray): ByteArray
+  @JvmStatic external fun sha256(data: ByteArray): ByteArray
+  @JvmStatic external fun pbkdf2Sha256(password: ByteArray, salt: ByteArray, cost: ByteArray): ByteArray
   @JvmStatic external fun signatureVerify(key: ByteArray, message: ByteArray, signature: ByteArray): ByteArray
   @JvmStatic external fun groupNew(about: ByteArray): ByteArray
   @JvmStatic external fun groupKeyPackage(state: ByteArray): ByteArray

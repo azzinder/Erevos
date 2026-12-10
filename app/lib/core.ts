@@ -56,6 +56,19 @@ export interface Core {
   /** Argon2id for keys from passwords (lib/crypto.ts hardKey); `cost` is the memory in KiB and the
    *  passes, 4 bytes each, big-endian. Missing in a build made before it. */
   hardKey?(input: Uint8Array, salt: Uint8Array, cost: Uint8Array): Promise<Uint8Array>;
+  /** AES-256-GCM, at once (not a promise): what was sealed, then the 16-byte tag. Android only,
+   *  for lib/crypto-setup.native.ts; missing in a build made before it. */
+  gcmSeal?(key: Uint8Array, nonce: Uint8Array, data: Uint8Array): Uint8Array;
+  /** Opens what gcmSeal sealed, at once; throws when anything was changed. */
+  gcmOpen?(key: Uint8Array, nonce: Uint8Array, sealed: Uint8Array): Uint8Array;
+  /** SHA-256, at once. */
+  sha256?(data: Uint8Array): Uint8Array;
+  /** SHA-256 of a large file piece by piece: a number to add pieces to, then the hash. */
+  sha256Start?(): number;
+  sha256Add?(id: number, data: Uint8Array): void;
+  sha256End?(id: number): Uint8Array;
+  /** PBKDF2-HMAC-SHA256; `cost` is the rounds and the bytes wanted, 4 bytes each, big-endian. */
+  pbkdf2Sha256?(password: Uint8Array, salt: Uint8Array, cost: Uint8Array): Promise<Uint8Array>;
   /** One byte, 1 when `signature` is the Ed25519 signature of `message` by `key`. Missing in a build made before it. */
   signatureVerify?(key: Uint8Array, message: Uint8Array, signature: Uint8Array): Promise<Uint8Array>;
   /** Fresh prekeys signed by the account (their secret, then their bundle), and accepting a first

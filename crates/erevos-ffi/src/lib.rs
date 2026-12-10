@@ -484,6 +484,76 @@ pub fn hard_key(input: &[u8], salt: &[u8], cost: &[u8]) -> Result<Vec<u8>> {
     Ok(out)
 }
 
+/// AES-256-GCM of `data` with a 32-byte `key` and a 12-byte `nonce`: what was
+/// sealed, then the 16-byte tag, as app/lib/crypto.ts seals on every platform.
+pub fn gcm_seal(key: &[u8], nonce: &[u8], data: &[u8]) -> Result<Vec<u8>> {
+    use aes_gcm::aead::Aead;
+    let (cipher, nonce) = gcm_parts(key, nonce)?;
+    cipher.encrypt(nonce, data).map_err(|_| "not sealed".to_string())
+}
+
+/// Opens what `gcm_seal` sealed; anything changed, or a wrong key, fails.
+pub fn gcm_open(key: &[u8], nonce: &[u8], sealed: &[u8]) -> Result<Vec<u8>> {
+    use aes_gcm::aead::Aead;
+    let (cipher, nonce) = gcm_parts(key, nonce)?;
+    cipher.decrypt(nonce, sealed).map_err(|_| "not opened".to_string())
+}
+
+fn gcm_parts<'a>(key: &[u8], nonce: &'a [u8]) -> Result<(aes_gcm::Aes256Gcm, &'a aes_gcm::Nonce<aes_gcm::aead::consts::U12>)> {
+    use aes_gcm::aead::KeyInit;
+    if nonce.len() != 12 {
+        return Err("a nonce is 12 bytes".to_string());
+    }
+    let cipher = aes_gcm::Aes256Gcm::new_from_slice(key).map_err(|_| "a key is 32 bytes".to_string())?;
+    Ok((cipher, aes_gcm::Nonce::from_slice(nonce)))
+}
+
+/// SHA-256 of `data`.
+pub fn sha256(data: &[u8]) -> Result<Vec<u8>> {
+    use sha2::Digest;
+    Ok(sha2::Sha256::digest(data).to_vec())
+}
+
+/// The most rounds and bytes `pbkdf2_sha256` takes.
+const PBKDF2_MOST_ROUNDS: u32 = 10_000_000;
+const PBKDF2_MOST_BYTES: u32 = 64;
+
+/// PBKDF2-HMAC-SHA256 of `password` with `salt`, for the keys app/lib/crypto.ts
+/// derives from passwords: `cost` is the rounds and the bytes wanted, each 4
+/// bytes big-endian.
+pub fn pbkdf2_sha256(password: &[u8], salt: &[u8], cost: &[u8]) -> Result<Vec<u8>> {
+    use hmac::Mac;
+    type HmacSha256 = hmac::Hmac<sha2::Sha256>;
+    let cost = <[u8; 8]>::try_from(cost).map_err(|_| "a cost is 8 bytes".to_string())?;
+    let rounds = u32::from_be_bytes([cost[0], cost[1], cost[2], cost[3]]);
+    let length = u32::from_be_bytes([cost[4], cost[5], cost[6], cost[7]]);
+    if rounds == 0 || length == 0 || rounds > PBKDF2_MOST_ROUNDS || length > PBKDF2_MOST_BYTES {
+        return Err("that cost is not one Erevos takes".to_string());
+    }
+    let prf = HmacSha256::new_from_slice(password).map_err(|e| e.to_string())?;
+    let mut out = Vec::with_capacity(length as usize);
+    let mut block: u32 = 1;
+    while out.len() < length as usize {
+        let mut mac = prf.clone();
+        mac.update(salt);
+        mac.update(&block.to_be_bytes());
+        let mut u = mac.finalize().into_bytes();
+        let mut t = u;
+        for _ in 1..rounds {
+            let mut mac = prf.clone();
+            mac.update(&u);
+            u = mac.finalize().into_bytes();
+            for (a, b) in t.iter_mut().zip(u.iter()) {
+                *a ^= b;
+            }
+        }
+        out.extend_from_slice(&t);
+        block += 1;
+    }
+    out.truncate(length as usize);
+    Ok(out)
+}
+
 /// Relay requests through Tor (erevos_tor), with byte arrays in and out as
 /// the JNI calls take them: paths and addresses are UTF-8, a connection's
 /// handle is 8 bytes, big-endian. Bridges come one per line, and the
@@ -1030,6 +1100,53 @@ mod tests {
         coupon::verify(issuer.public_spki(), &signature, randomizer.try_into().unwrap(), &nonce).unwrap();
         assert!(coupon_finalize(issuer.public_spki(), &signed, secret, randomizer, &[1u8; 32]).is_err());
         assert!(coupon_blind(issuer.public_spki(), &[0u8; 31]).is_err());
+    }
+
+    fn hex_of(bytes: &[u8]) -> String {
+        bytes.iter().map(|b| format!("{b:02x}")).collect()
+    }
+
+    #[test]
+    fn gcm_seals_as_aes_256_gcm() {
+        // AES-256-GCM, key and nonce of zeros (McGrew and Viega, test cases 13 and 14).
+        let (key, nonce) = ([0u8; 32], [0u8; 12]);
+        assert_eq!(hex_of(&gcm_seal(&key, &nonce, &[]).unwrap()), "530f8afbc74536b9a963b4f1c4cb738b");
+        let sealed = gcm_seal(&key, &nonce, &[0u8; 16]).unwrap();
+        assert_eq!(hex_of(&sealed), "cea7403d4d606b6e074ec5d3baf39d18d0d1c8a799996bf0265b98b5d48ab919");
+        assert_eq!(gcm_open(&key, &nonce, &sealed).unwrap(), vec![0u8; 16]);
+        for at in [0, 15, 16, 31] {
+            let mut changed = sealed.clone();
+            changed[at] ^= 1;
+            assert!(gcm_open(&key, &nonce, &changed).is_err());
+        }
+        assert!(gcm_open(&[1u8; 32], &nonce, &sealed).is_err());
+        assert!(gcm_open(&key, &nonce, &sealed[..15]).is_err());
+        assert!(gcm_seal(&[0u8; 16], &nonce, &[]).is_err());
+        assert!(gcm_seal(&key, &[0u8; 16], &[]).is_err());
+    }
+
+    #[test]
+    fn sha256_is_sha256() {
+        assert_eq!(hex_of(&sha256(b"abc").unwrap()), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+        assert_eq!(hex_of(&sha256(&[]).unwrap()), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+    }
+
+    #[test]
+    fn pbkdf2_is_pbkdf2_hmac_sha256() {
+        let cost = |rounds: u32, length: u32| [rounds.to_be_bytes(), length.to_be_bytes()].concat();
+        // RFC 7914, section 11.
+        assert_eq!(
+            hex_of(&pbkdf2_sha256(b"passwd", b"salt", &cost(1, 64)).unwrap()),
+            "55ac046e56e3089fec1691c22544b605f94185216dde0465e68b9d57c20dacbc49ca9cccf179b645991664b39d77ef317c71b845b1e30bd509112041d3a19783"
+        );
+        assert_eq!(
+            hex_of(&pbkdf2_sha256(b"Password", b"NaCl", &cost(80000, 64)).unwrap()),
+            "4ddcd8f60b98be21830cee5ef22701f9641a4418d04c0414aeff08876b34ab56a1d425a1225833549adb841b51c9b3176a272bdebba1d078478f62b397f33c8d"
+        );
+        assert_eq!(pbkdf2_sha256(b"passwd", b"salt", &cost(1, 20)).unwrap(), pbkdf2_sha256(b"passwd", b"salt", &cost(1, 64)).unwrap()[..20]);
+        assert!(pbkdf2_sha256(b"p", b"s", &cost(0, 32)).is_err());
+        assert!(pbkdf2_sha256(b"p", b"s", &cost(1, 65)).is_err());
+        assert!(pbkdf2_sha256(b"p", b"s", &[0; 7]).is_err());
     }
 
     #[test]

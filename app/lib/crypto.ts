@@ -176,13 +176,42 @@ export function fromBase64(text: string): Uint8Array {
 
 export type Pbkdf2 = (password: Uint8Array, salt: Uint8Array, iterations: number, length: number) => Promise<Uint8Array>;
 
-let pbkdf2: Pbkdf2 = (password, salt, iterations, length) =>
+const jsPbkdf2: Pbkdf2 = (password, salt, iterations, length) =>
   pbkdf2Async(sha256, password, salt, { c: iterations, dkLen: length, asyncTick: 20 });
+
+let pbkdf2: Pbkdf2 = jsPbkdf2;
 
 // PBKDF2 in JavaScript is fine in browsers and checks but far too slow on phones, so the app
 // plugs in a native one at startup.
 export function setPbkdf2(fn: Pbkdf2): void {
   pbkdf2 = fn;
+}
+
+/** Whether `next` derives as PBKDF2-HMAC-SHA256 does: RFC 7914's answer, and the JavaScript one's
+ *  for a password that is not ASCII. */
+export async function samePbkdf2(next: Pbkdf2): Promise<boolean> {
+  try {
+    const rfc = await next(utf8Encode('passwd'), utf8Encode('salt'), 1, 64);
+    if (toHex(rfc) !== PBKDF2_RFC) return false;
+    const password = utf8Encode('κωδικός με ελληνικά 🔑');
+    const salt = Uint8Array.from({ length: 16 }, (_, i) => (i * 13) & 255);
+    const [got, want] = await Promise.all([next(password, salt, 1000, 32), jsPbkdf2(password, salt, 1000, 32)]);
+    return got instanceof Uint8Array && sameBytes(got, want);
+  } catch {
+    return false;
+  }
+}
+
+const PBKDF2_RFC =
+  '55ac046e56e3089fec1691c22544b605f94185216dde0465e68b9d57c20dacbc49ca9cccf179b645991664b39d77ef317c71b845b1e30bd509112041d3a19783';
+
+/** A native PBKDF2, used from its first call on once samePbkdf2 found it right; else the JavaScript one. */
+export function setCheckedPbkdf2(native: Pbkdf2): void {
+  let same: Promise<boolean> | null = null;
+  pbkdf2 = async (password, salt, iterations, length) => {
+    same ??= samePbkdf2(native);
+    return (await same) ? native(password, salt, iterations, length) : jsPbkdf2(password, salt, iterations, length);
+  };
 }
 
 // PBKDF2 through Web Crypto: native in browsers, and it runs several derivations at once. Null
@@ -316,7 +345,7 @@ const BIG = {
 
 type CipherLike = { update(data: Uint8Array): Uint8Array; final(): Uint8Array };
 
-/** What Node's crypto and react-native-quick-crypto give for AES-256-GCM. */
+/** What Node's crypto gives for AES-256-GCM (the checks). */
 export type NodeStyleCiphers = {
   createCipheriv(algorithm: 'aes-256-gcm', key: Uint8Array, iv: Uint8Array): CipherLike & { getAuthTag(): Uint8Array };
   createDecipheriv(algorithm: 'aes-256-gcm', key: Uint8Array, iv: Uint8Array): CipherLike & { setAuthTag(tag: Uint8Array): unknown };
