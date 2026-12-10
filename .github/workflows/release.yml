@@ -340,10 +340,11 @@ jobs:
           # It carries the Rust core.
           unzip -l "$APK" 'lib/arm64-v8a/*' | grep -q 'erevos' \
             || { echo "::error::The Erevos core is missing from the APK"; unzip -l "$APK" 'lib/*'; exit 1; }
-          # And lyrebird for Tor bridges, a library run inside the app (transports/inproc), stored
-          # as it is like every native library, so Android loads them from the APK, unpacking none.
-          unzip -v "$APK" 'lib/arm64-v8a/liblyrebird.so' | grep -q 'Stored.*liblyrebird' \
-            || { echo "::error::lyrebird (Tor bridges) is missing from the APK, or the APK makes Android unpack its libraries"; unzip -v "$APK" 'lib/*'; exit 1; }
+          # And lyrebird for Tor bridges, a library run inside the app (transports/inproc),
+          # compressed like every native library, as Android unpacks them on install (legacy
+          # packaging, plugins/with-native-programs.js): the download stays small.
+          unzip -v "$APK" 'lib/arm64-v8a/liblyrebird.so' | grep -q 'Defl.*liblyrebird' \
+            || { echo "::error::lyrebird (Tor bridges) is missing from the APK, or not compressed in it"; unzip -v "$APK" 'lib/*'; exit 1; }
           # Signed by the release key, never by the public debug key (SHA-1 5E:8F:16:06:2E:A3:…).
           apksigner="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner"
           "$apksigner" verify --print-certs "$APK" | tee signature
@@ -456,11 +457,11 @@ jobs:
 
       - name: Check the APK
         run: |
-          # It carries the Rust core, and lyrebird for Tor bridges, stored, not unpacked (as the apk job checks).
+          # It carries the Rust core, and lyrebird for Tor bridges, compressed (as the apk job checks).
           unzip -l "$APK" 'lib/arm64-v8a/*' | grep -q 'erevos' \
             || { echo "::error::The Erevos core is missing from the APK"; unzip -l "$APK" 'lib/*'; exit 1; }
-          unzip -v "$APK" 'lib/arm64-v8a/liblyrebird.so' | grep -q 'Stored.*liblyrebird' \
-            || { echo "::error::lyrebird (Tor bridges) is missing from the APK, or the APK makes Android unpack its libraries"; unzip -v "$APK" 'lib/*'; exit 1; }
+          unzip -v "$APK" 'lib/arm64-v8a/liblyrebird.so' | grep -q 'Defl.*liblyrebird' \
+            || { echo "::error::lyrebird (Tor bridges) is missing from the APK, or not compressed in it"; unzip -v "$APK" 'lib/*'; exit 1; }
           tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
           "$tools/apksigner" verify --print-certs "$APK" | tee signature
           grep -i 'certificate SHA-256 digest' signature | tr -d ':' | tr 'A-F' 'a-f' | grep -q "$(cat release-fingerprint)" \

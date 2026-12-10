@@ -199,10 +199,8 @@ and 0.1.15 never came out.
   messages stay at full speed; the computer app carries Chromium's words only in Erevos's languages.
 - **A smaller Android app that starts sooner**: the code of the libraries Erevos carries but never runs is left out of
   the APK (R8, which renames and rewrites nothing, keeping whole everything reached by name).
-- **Much less room taken on the phone**: Tor's bridges (obfs4, Snowflake, WebTunnel, meek) now run inside Erevos as
-  a library, not as a program Tor starts. Android ran such a program only from native libraries it had unpacked, so it
-  unpacked them all on install: now they stay packed in the app and are read from there, about 80 MB less for Erevos
-  and 190 MB less for Erevos+ on the phone. Bridges work as before.
+- **Tor's bridges inside Erevos**: obfs4, Snowflake, WebTunnel and meek now run inside Erevos as a library, not as a
+  separate program that Tor starts. Bridges work as before; the download and the room on the phone stay as they were.
 - **Two native libraries fewer on Android**: files and pictures are encrypted and hashed by Android itself, with the
   phone's own instructions for it, and keys from passwords made by Erevos's core, which the app carries anyway, not by
   OpenSSL in a library of its own (react-native-quick-crypto and Nitro): about 3.6 MB less to download and 10 MB less

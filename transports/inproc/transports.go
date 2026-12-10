@@ -4,8 +4,7 @@
 
 // Tor's pluggable transports (lyrebird: obfs4, Snowflake, WebTunnel, meek) inside the Android app,
 // as a library (liblyrebird.so, modules/erevos-core/android/build.gradle), not a program Tor
-// starts: Android runs programs only from native libraries it unpacked, which made it unpack all of
-// them (about 190 MB on the phone). Each transport listens on a SOCKS port of 127.0.0.1 here, as
+// starts. Each transport listens on a SOCKS port of 127.0.0.1 here, as
 // lyrebird's own client does (its cmd/lyrebird clientAcceptLoop and clientHandler, which this
 // follows), and Tor (crates/erevos-tor) reaches it there as a transport it did not start.
 package main

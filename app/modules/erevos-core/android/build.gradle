@@ -23,8 +23,7 @@ def cargo = new File(cargoHome, 'bin/cargo').canExecute() ? "${cargoHome}/bin/ca
 // Tor bridges hide Tor with a pluggable transport: lyrebird, Tor's own (obfs4, Snowflake,
 // WebTunnel, meek), in Go, pinned in transports/go.mod at the top of the repository. It runs
 // inside the app as a library, liblyrebird.so (transports/inproc), each transport listening on
-// 127.0.0.1 for Tor: a program would need Android to unpack every native library to run it. It is
-// built for each ABI with the NDK's compiler, so that it looks names up the phone's own way. Go is
+// 127.0.0.1 for Tor, with no program started. It is built for each ABI with the NDK's compiler, so that it looks names up the phone's own way. Go is
 // needed once (README.md).
 def ptLibs = layout.buildDirectory.dir('ptJniLibs').get().asFile
 def goAbis = [

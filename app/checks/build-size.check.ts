@@ -95,10 +95,10 @@ test('the computer app carries Chromium\'s words only in Erevos\'s languages', (
   for (const lang of ['en-US', 'el', 'de', 'es', 'fr', 'it', 'pt-BR', 'hr', 'sr']) assert.ok(langs.includes(lang), lang);
 });
 
-test('lyrebird runs inside the app, so Android unpacks no native library', () => {
+test('lyrebird runs inside the app; the native libraries stay compressed in the APK', () => {
   const app = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
   const repo = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
-  assert.match(app('plugins/with-native-programs.js'), /'expo\.useLegacyPackaging': 'false'/);
+  assert.match(app('plugins/with-native-programs.js'), /'expo\.useLegacyPackaging': 'true'/);
   const gradle = app('modules/erevos-core/android/build.gradle');
   assert.match(gradle, /'-buildmode=c-shared'/);
   assert.match(gradle, /'\.\/inproc'/);
@@ -110,8 +110,9 @@ test('lyrebird runs inside the app, so Android unpacks no native library', () =>
   assert.match(repo('crates/erevos-tor/src/lib.rs'), /\.proxy_addr\(\*at\)/);
   for (const workflow of ['release.yml', 'release-lite.yml', 'release-android.yml']) {
     const text = repo(`.github/workflows/${workflow}`);
-    assert.doesNotMatch(text, /Defl\.\*liblyrebird/, workflow);
-    assert.match(text, /Stored\.\*liblyrebird/, workflow);
+    // Compressed, so the download stays small (the owner's choice, 2026-12-10).
+    assert.doesNotMatch(text, /Stored\.\*liblyrebird/, workflow);
+    assert.match(text, /Defl\.\*liblyrebird/, workflow);
   }
 });
 

@@ -3,13 +3,14 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 // Tor bridges' lyrebird runs inside the app as a library, liblyrebird.so (transports/inproc,
-// modules/erevos-core/android/build.gradle), so Android needs to unpack no native library: they
-// stay in the APK, stored as they are, and are loaded from there (no legacy packaging, about 190 MB
-// less on the phone for Erevos+). lyrebird is kept as Go built it, not stripped again.
+// modules/erevos-core/android/build.gradle). The native libraries stay compressed in the APK and
+// Android unpacks them on install (legacy packaging), the owner's choice (2026-12-10): stored
+// uncompressed they would save some room on the phone but make the download much larger.
+// lyrebird is kept as Go built it, not stripped again.
 const { withGradleProperties } = require('expo/config-plugins');
 
 const PROPERTIES = {
-  'expo.useLegacyPackaging': 'false',
+  'expo.useLegacyPackaging': 'true',
   'android.packagingOptions.doNotStrip': '**/liblyrebird.so',
 };
 
