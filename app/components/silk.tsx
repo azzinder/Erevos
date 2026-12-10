@@ -81,7 +81,9 @@ export function grainXml(dark: boolean): string {
   return `<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="g" width="${GRAIN_TILE}" height="${GRAIN_TILE}" patternUnits="userSpaceOnUse">${specks.join('')}</pattern></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`;
 }
 
-// The same specks as grainXml, made once into a picture of GRAIN_TILE points (checks/silk-light).
+// The same specks as grainXml, made once into a picture of GRAIN_TILE points (checks/silk-light),
+// at 1x to 4x: Android repeats a picture at its own pixels, never scaled, so each phone takes the
+// one for its density, and a speck is a point on each, as in the SVG.
 const GRAIN_DARK = require('../assets/silk/grain-dark.png');
 const GRAIN_LIGHT = require('../assets/silk/grain-light.png');
 
@@ -95,12 +97,19 @@ function ribbonXml(d: string, [from, to]: [string, string], i: number, strength:
 </svg>`;
 }
 
-function Ribbon({ xml, to, ms, moving }: { xml: string; to: (typeof RIBBONS)[number]['to']; ms: number; moving: boolean }) {
+function Ribbon({ xml, to, ms, moving, front }: { xml: string; to: (typeof RIBBONS)[number]['to']; ms: number; moving: boolean; front: boolean }) {
   const t = useRef(new Animated.Value(0)).current;
   useEffect(() => {
+    // Motion off: at rest where they start.
     if (!moving) {
       t.stopAnimation();
       t.setValue(0);
+      return;
+    }
+    // Another screen in front: they stop where they are, still seen under the screen coming in,
+    // and go on from there as this one is in front again.
+    if (!front) {
+      t.stopAnimation();
       return;
     }
     const loop = Animated.loop(
@@ -111,7 +120,7 @@ function Ribbon({ xml, to, ms, moving }: { xml: string; to: (typeof RIBBONS)[num
     );
     loop.start();
     return () => loop.stop();
-  }, [moving, ms, t]);
+  }, [moving, front, ms, t]);
   const transform = [
     { translateX: t.interpolate({ inputRange: [0, 1], outputRange: [0, to.x] }) },
     { translateY: t.interpolate({ inputRange: [0, 1], outputRange: [0, to.y] }) },
@@ -141,12 +150,12 @@ export function Silk({ ground, accent, dark, moving }: { ground: string; accent:
       {/* A little larger than the screen, so a drift never shows an edge. */}
       <View style={{ position: 'absolute', top: -40, left: -40, right: -40, bottom: -40 }}>
         {RIBBONS.map((r, i) => (
-          <Ribbon key={i} xml={xmls[i]} to={r.to} ms={r.ms} moving={moving && front} />
+          <Ribbon key={i} xml={xmls[i]} to={r.to} ms={r.ms} moving={moving} front={front} />
         ))}
       </View>
       {/* A veil of the ground, so the screens' text reads over the ribbons. */}
       <View style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(ground, dark ? 0.28 : 0.22) }]} />
-      <Image source={dark ? GRAIN_DARK : GRAIN_LIGHT} resizeMode="repeat" style={StyleSheet.absoluteFill} />
+      <Image source={dark ? GRAIN_DARK : GRAIN_LIGHT} resizeMode="repeat" fadeDuration={0} style={StyleSheet.absoluteFill} />
     </View>
   );
 }

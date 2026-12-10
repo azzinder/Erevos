@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { forgetSealedPhotos, keepSealedPhoto, OPENED_MOST, sealedPhotosKept } from '../components/sealed-photo';
+import { forgetSealedPhotos, keepSealedPhoto, OPENED_MOST, sealedPhotosKept, sealedPhotoTurn } from '../components/sealed-photo';
 import { dotsXml, gridXml, starsXml } from '../lib/wallpaper-svg';
 
 const src = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -23,7 +23,9 @@ function pngSize(path: string): { width: number; height: number } {
 }
 
 test('the grain is a small picture repeated, one per light and dark', () => {
-  for (const name of ['grain-dark', 'grain-light']) assert.deepEqual(pngSize(`assets/silk/${name}.png`), { width: 80, height: 80 });
+  // At each density: Android repeats a picture at its own pixels.
+  for (const name of ['grain-dark', 'grain-light'])
+    for (const scale of [1, 2, 3, 4]) assert.deepEqual(pngSize(`assets/silk/${name}${scale > 1 ? `@${scale}x` : ''}.png`), { width: 80 * scale, height: 80 * scale });
   const silk = src('components/silk.tsx');
   assert.match(silk, /resizeMode="repeat"/);
   assert.doesNotMatch(silk, /<SvgXml xml=\{grainOf/);
@@ -33,7 +35,7 @@ test('ribbons are kept as a layer and move only on the screen in front', () => {
   const silk = src('components/silk.tsx');
   assert.match(silk, /renderToHardwareTextureAndroid/);
   assert.match(silk, /useScreenInFront\(\)/);
-  assert.match(silk, /moving && front/);
+  assert.match(silk, /if \(!front\) \{\n\s+t\.stopAnimation\(\);\n\s+return;/, 'behind, they stop where they are, not back at the start');
 });
 
 test('dots, grid and stars are one picture each', () => {
@@ -55,6 +57,17 @@ test('opened sealed photos are kept to a limit, the least shown going first', ()
   assert.equal(sealedPhotosKept(), OPENED_MOST);
   forgetSealedPhotos();
   assert.equal(sealedPhotosKept(), 0);
+});
+
+test('a photo still being read as all go is not kept after', () => {
+  forgetSealedPhotos();
+  const since = sealedPhotoTurn();
+  forgetSealedPhotos();
+  keepSealedPhoto('late', 'data:late', since);
+  assert.equal(sealedPhotosKept(), 0);
+  keepSealedPhoto('now', 'data:now');
+  assert.equal(sealedPhotosKept(), 1);
+  forgetSealedPhotos();
 });
 
 test('opened sealed photos go on lock, on close and when hidden chats close', () => {

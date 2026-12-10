@@ -14,6 +14,8 @@ import { loadPhoto, type PhotoRef } from '../lock/avatar-photos';
 // chats close (forgetSealedPhotos), so none stays in memory past what it was opened for.
 export const OPENED_MOST = 200;
 const opened = new Map<string, string>();
+// Raised as all go (forgetSealedPhotos): a photo whose reading began before is not kept after.
+let turn = 0;
 
 function shownAgain(id: string): string | undefined {
   const address = opened.get(id);
@@ -36,6 +38,7 @@ function keep(id: string, address: string): void {
 
 /** Every opened photo goes from memory: the space locked or closed, or hidden chats closed. */
 export function forgetSealedPhotos(): void {
+  turn++;
   opened.clear();
 }
 
@@ -44,9 +47,14 @@ export function sealedPhotosKept(): number {
   return opened.size;
 }
 
-/** Kept as useSealedPhoto keeps it (for the checks). */
-export function keepSealedPhoto(id: string, address: string): void {
-  keep(id, address);
+/** Kept as useSealedPhoto keeps it, unless all went since `since` (sealedPhotoTurn) (for the checks). */
+export function keepSealedPhoto(id: string, address: string, since = turn): void {
+  if (since === turn) keep(id, address);
+}
+
+/** The turn now: what began reading now is kept only if no forgetSealedPhotos came since. */
+export function sealedPhotoTurn(): number {
+  return turn;
 }
 
 /** The photo as an image address, or null until it is open, or if its file is gone. */
@@ -65,9 +73,11 @@ export function useSealedPhoto(ref: PhotoRef | null): string | null {
       return;
     }
     let active = true;
+    const since = turn;
     loadPhoto({ id, key })
       .then((bytes) => {
-        if (!bytes) return;
+        // All went while it was read (the space locked, hidden chats closed): not kept, not shown.
+        if (!bytes || since !== turn) return;
         const address = `data:image/jpeg;base64,${toBase64(bytes)}`;
         keep(id, address);
         if (active) setUri(address);

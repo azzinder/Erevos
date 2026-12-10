@@ -179,7 +179,7 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
-- **A lighter Silk and lighter wallpapers**: Silk's grain is one small picture repeated, not some 900 marks drawn
+- **A lighter Silk and lighter wallpapers**: Silk's grain is one small picture repeated, not 240 marks drawn
   each time; its ribbons are drawn once and moved as a kept picture, and move only on the screen in front (the
   screens under it stay still); Dots, Grid and Stars are each one picture, not a few hundred small parts. They look
   the same.
