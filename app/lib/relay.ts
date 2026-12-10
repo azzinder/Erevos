@@ -1026,6 +1026,11 @@ export function relayHeard(url: string): RelayHeard {
   return heardAt.get(relayHome(url)) ?? { answered: 0, failed: 0 };
 }
 
+/** Each relay heard this run, answered last (true) or not reached last (false), by its home address: for the log for testing, which says only a number for each (lib/debug-log-events.ts). */
+export function relaysHeard(): Map<string, boolean> {
+  return new Map([...heardAt].map(([home, { answered, failed }]) => [home, answered >= failed]));
+}
+
 /** Has `listener` called each time a relay answered or could not be reached. Returns how to stop. */
 export function onRelayHeard(listener: () => void): () => void {
   heardListeners.add(listener);

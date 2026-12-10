@@ -350,6 +350,22 @@ export function noteStall(ms: number, front: number | null, now = Date.now()): v
   note('app', 'slow', { ms, front: front === null ? null : Math.max(0, Math.round(front)), ...near }, true);
 }
 
+/**
+ * A job that takes a while (a sync round, a copy, an engine starting): notes `job` starting in
+ * `area` now, and the function it gives notes it ending, with how long it took and its outcome
+ * (a short word: ok, failed, stopped). `noted` as note.
+ */
+export function noteJob(area: string, job: string, noted = chatsNoted()): (outcome?: string) => void {
+  const started = Date.now();
+  note(area, `${job}-start`.slice(0, 40), undefined, noted);
+  let ended = false;
+  return (outcome = 'ok') => {
+    if (ended) return;
+    ended = true;
+    note(area, `${job}-end`.slice(0, 40), { ms: Date.now() - started, outcome }, noted);
+  };
+}
+
 /** Notes an error met in `area` (cleanError), as note does. */
 export function noteError(area: string, error: unknown, noted = chatsNoted()): void {
   try {

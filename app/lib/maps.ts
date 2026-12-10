@@ -6,6 +6,7 @@ import { Platform } from 'react-native';
 
 import { currentSpace } from '../lock/keys';
 import type { Source } from './attachments';
+import { noteError, noteJob } from './debug-log';
 import { utf8Decode } from './crypto';
 import { openHiddenPlace } from './hidden-contacts';
 import { lang } from './i18n';
@@ -204,10 +205,18 @@ export function fetchedOf(id: string): number {
  * `outing`. `stopped` stops it between pieces. Throws MapCheckError when it is not that map.
  */
 export async function fetchMap(offer: MapOffer, tor: boolean, progress?: MapProgress, stopped?: () => boolean, http: Http = httpFor(tor), how: { picked: boolean; outing?: number } = { picked: true }): Promise<boolean> {
-  // A map fetched anew is read from its new file.
-  const done = await store.fetch(offer, http, how, progress, stopped);
-  if (done) opened.delete(offer.id);
-  return done;
+  // A map fetched anew is read from its new file. How long it took, and how it ended, in the log for testing.
+  const end = noteJob('maps', 'fetch', true);
+  try {
+    const done = await store.fetch(offer, http, how, progress, stopped);
+    end(done ? 'ok' : 'stopped');
+    if (done) opened.delete(offer.id);
+    return done;
+  } catch (e) {
+    end('failed');
+    noteError('maps', e, true);
+    throw e;
+  }
 }
 
 /** The server's map, read a piece at a time as asked: to choose an area of it (#128). */
@@ -257,9 +266,17 @@ export async function fetchMapArea(offer: MapOffer, plan: AreaPlan, at: { lat: n
   const id = areaId(offer, at.lat, at.lon, at.km);
   const source = remoteSource(offer, http);
   const names = name.trim() ? { [lang()]: name.trim(), en: name.trim() } : offer.names;
-  const done = await store.keepMade({ id, names, bounds: plan.bounds, maxZoom: plan.maxZoom, contours: offer.contours }, plan.size, areaBytes(plan, (from, length) => source.read(from, length), stopped), progress, stopped);
-  if (done) opened.delete(id);
-  return done;
+  const end = noteJob('maps', 'area', true);
+  try {
+    const done = await store.keepMade({ id, names, bounds: plan.bounds, maxZoom: plan.maxZoom, contours: offer.contours }, plan.size, areaBytes(plan, (from, length) => source.read(from, length), stopped), progress, stopped);
+    end(done ? 'ok' : 'stopped');
+    if (done) opened.delete(id);
+    return done;
+  } catch (e) {
+    end('failed');
+    noteError('maps', e, true);
+    throw e;
+  }
 }
 
 export { AreaError, AREA_KM } from './map-area';

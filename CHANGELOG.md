@@ -12,6 +12,12 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Log for testing notes every event of the app**: besides what it noted (Erevos in front or behind, stalls, the
+  Collection's jobs, backups, the radio), the lock and unlock, unlocking with a fingerprint or face and its outcome,
+  the network changing, Tor's way and readiness, each server reached again or no longer (by a number, never its
+  address), calls set up and ended, the XMPP, Matrix and Nostr accounts going on or off line or meeting a problem,
+  linked devices changing, maps fetched with how long they took, and errors nobody caught. As before, never what a
+  message says, nor names, numbers, addresses or keys.
 - **Fingerprint or face stays on when only the phone missed an answer** (#151): when what the fingerprint opened
   could not be checked because the phone did not answer that once, unlocking with a fingerprint or face stays on and
   the password is asked this time, instead of turning itself off. Each try and, when it does turn itself off, why
