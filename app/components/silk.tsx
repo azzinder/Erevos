@@ -3,9 +3,10 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useEffect, useMemo, useRef } from 'react';
-import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Image, Platform, StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
+import { useScreenInFront } from '../lib/screen-front';
 import { mixHex, withAlpha } from '../theme/colors';
 import { gradientStyle } from './glass';
 
@@ -14,7 +15,9 @@ import { gradientStyle } from './glass';
 // its own time (11, 13 and 9 seconds, there and back); off, they stay where they start. Soft edges
 // come from a wide faint stroke of the same colours rather than a blur filter, which phones draw slowly.
 // Behind them lie the northern lights (#145 Η): soft clouds of the same colours; over all, a fine
-// film grain, drawn once as a tile of specks.
+// film grain, a small picture of specks repeated (FABLE! lightness A1: it was an SVG of 240 squares
+// built anew on every screen). Each ribbon is drawn once and its picture moved (A2), and only on the
+// screen in front: one left open under another rests (A3).
 
 const BLUE = '#6E9EE6';
 
@@ -78,8 +81,9 @@ export function grainXml(dark: boolean): string {
   return `<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="g" width="${GRAIN_TILE}" height="${GRAIN_TILE}" patternUnits="userSpaceOnUse">${specks.join('')}</pattern></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`;
 }
 
-const GRAIN: { dark?: string; light?: string } = {};
-const grainOf = (dark: boolean): string => (dark ? (GRAIN.dark ??= grainXml(true)) : (GRAIN.light ??= grainXml(false)));
+// The same specks as grainXml, made once into a picture of GRAIN_TILE points (checks/silk-light).
+const GRAIN_DARK = require('../assets/silk/grain-dark.png');
+const GRAIN_LIGHT = require('../assets/silk/grain-light.png');
 
 function ribbonXml(d: string, [from, to]: [string, string], i: number, strength: number): string {
   const id = `s${i}`;
@@ -115,7 +119,9 @@ function Ribbon({ xml, to, ms, moving }: { xml: string; to: (typeof RIBBONS)[num
     { scale: t.interpolate({ inputRange: [0, 1], outputRange: [1, to.grow] }) },
   ];
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, { transform }]}>
+    // Drawn once into a picture of its own, which then only moves, turns and grows: its paths are
+    // not drawn again on each frame.
+    <Animated.View style={[StyleSheet.absoluteFill, { transform }]} renderToHardwareTextureAndroid shouldRasterizeIOS>
       <SvgXml xml={xml} width="100%" height="100%" />
     </Animated.View>
   );
@@ -125,6 +131,8 @@ export function Silk({ ground, accent, dark, moving }: { ground: string; accent:
   const colors = useMemo(() => silkColors(accent, dark), [accent, dark]);
   const strength = dark ? 0.9 : 0.75;
   const aurora = useMemo(() => auroraLayers(accent, dark), [accent, dark]);
+  const xmls = useMemo(() => RIBBONS.map((r, i) => ribbonXml(r.d, colors[i], i, strength)), [colors, strength]);
+  const front = useScreenInFront();
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: ground, overflow: 'hidden' }]}>
       {aurora.map((layer, i) => (
@@ -133,14 +141,12 @@ export function Silk({ ground, accent, dark, moving }: { ground: string; accent:
       {/* A little larger than the screen, so a drift never shows an edge. */}
       <View style={{ position: 'absolute', top: -40, left: -40, right: -40, bottom: -40 }}>
         {RIBBONS.map((r, i) => (
-          <Ribbon key={i} xml={ribbonXml(r.d, colors[i], i, strength)} to={r.to} ms={r.ms} moving={moving} />
+          <Ribbon key={i} xml={xmls[i]} to={r.to} ms={r.ms} moving={moving && front} />
         ))}
       </View>
       {/* A veil of the ground, so the screens' text reads over the ribbons. */}
       <View style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(ground, dark ? 0.28 : 0.22) }]} />
-      <View style={StyleSheet.absoluteFill}>
-        <SvgXml xml={grainOf(dark)} width="100%" height="100%" />
-      </View>
+      <Image source={dark ? GRAIN_DARK : GRAIN_LIGHT} resizeMode="repeat" style={StyleSheet.absoluteFill} />
     </View>
   );
 }

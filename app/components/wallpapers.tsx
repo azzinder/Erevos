@@ -4,10 +4,13 @@
 
 import { useMemo } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
+import { SvgXml } from 'react-native-svg';
 
 import { withAlpha } from '../theme/colors';
 import type { PhotoRef } from '../lock/avatar-photos';
 import type { Wallpaper } from '../theme/look';
+
+import { dotsXml, gridXml, seeded, starsXml } from '../lib/wallpaper-svg';
 
 import { gradientStyle } from './glass';
 import { useSealedPhoto } from './sealed-photo';
@@ -17,9 +20,10 @@ import { useMotion } from '../theme/context';
 // The wallpapers chosen in Appearance, drawn behind the screens of any style (components/backdrop.tsx):
 // dots, a grid, slanted stripes, stars, soft circles of light, a gradient, or silk (components/silk.tsx). Each lies on the
 // style's own ground and is drawn in its accent, faintly, so the screens' text reads over it as it
-// does on the plain ground. They are drawn with views, not repeating gradients, which phones lack;
-// the stars and circles are placed by a fixed seed, so they stay where they are from one screen to
-// the next.
+// does on the plain ground. The dots, the grid and the stars are each one picture (lib/wallpaper-svg.ts),
+// the stripes and the circles a few views; the stars and circles are placed by a fixed seed, so they
+// stay where they are from one screen to the next. A wallpaper that does not move is drawn once into
+// a picture of its own, so a screen sliding in moves the picture, not its marks.
 
 export type Pattern = Exclude<Wallpaper, 'auto' | 'plain'>;
 
@@ -34,47 +38,11 @@ interface Props {
   photo?: PhotoRef | null;
 }
 
-/** Numbers from a seed, the same every time (mulberry32). */
-function seeded(seed: number): () => number {
-  let a = seed;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-const DOT = 28;
-const CELL = 32;
 const STRIPE = 22;
 
-function Dots({ width, height, ink }: { width: number; height: number; ink: string }) {
-  const cols = Math.ceil(width / DOT);
-  const rows = Math.ceil(height / DOT);
-  return (
-    <>
-      {Array.from({ length: rows * cols }, (_, i) => {
-        const r = Math.floor(i / cols);
-        // Every other row moves half a step, as on dotted paper.
-        const left = (i % cols) * DOT + (r % 2 ? DOT / 2 : 0) + DOT / 4;
-        return <View key={i} style={{ position: 'absolute', left, top: r * DOT + DOT / 2, width: 3, height: 3, borderRadius: 1.5, backgroundColor: ink }} />;
-      })}
-    </>
-  );
-}
-
-function Grid({ width, height, ink }: { width: number; height: number; ink: string }) {
-  return (
-    <>
-      {Array.from({ length: Math.ceil(height / CELL) }, (_, i) => (
-        <View key={`r${i}`} style={{ position: 'absolute', left: 0, right: 0, top: (i + 1) * CELL, height: 1, backgroundColor: ink }} />
-      ))}
-      {Array.from({ length: Math.ceil(width / CELL) }, (_, i) => (
-        <View key={`c${i}`} style={{ position: 'absolute', top: 0, bottom: 0, left: (i + 1) * CELL, width: 1, backgroundColor: ink }} />
-      ))}
-    </>
-  );
+/** One picture of a wallpaper's many marks (lib/wallpaper-svg.ts), made once for its size and colours. */
+function Marks({ xml }: { xml: string }) {
+  return <SvgXml xml={xml} width="100%" height="100%" style={StyleSheet.absoluteFill} />;
 }
 
 function Stripes({ width, height, ink }: { width: number; height: number; ink: string }) {
@@ -95,42 +63,6 @@ function Stripes({ width, height, ink }: { width: number; height: number; ink: s
         <View key={i} style={{ position: 'absolute', left: 0, right: 0, top: i * STRIPE, height: 6, backgroundColor: ink }} />
       ))}
     </View>
-  );
-}
-
-function Stars({ width, height, accent, dark }: { width: number; height: number; accent: string; dark: boolean }) {
-  const stars = useMemo(() => {
-    const next = seeded(7);
-    return Array.from({ length: Math.round((width * height) / 3600) }, () => ({
-      x: next() * width,
-      y: next() * height,
-      size: 1 + next() * next() * 2.5,
-      alpha: 0.25 + next() * 0.5,
-      tinted: next() < 0.3,
-    }));
-  }, [width, height]);
-  const white = dark ? '#FFFFFF' : '#000000';
-  return (
-    <>
-      {stars.map((s, i) => {
-        const color = withAlpha(s.tinted ? accent : white, s.alpha * (dark ? 1 : 0.6));
-        return (
-          <View
-            key={i}
-            style={{
-              position: 'absolute',
-              left: s.x,
-              top: s.y,
-              width: s.size,
-              height: s.size,
-              borderRadius: s.size / 2,
-              backgroundColor: color,
-              boxShadow: s.size > 2.4 && dark ? `0px 0px 6px ${color}` : undefined,
-            }}
-          />
-        );
-      })}
-    </>
   );
 }
 
@@ -180,11 +112,11 @@ export function WallpaperView({ pattern, width, height, ground, accent, dark, ph
   if (pattern === 'silk') return <Silk ground={ground} accent={accent} dark={dark} moving={moving} />;
   const ink = withAlpha(accent, pattern === 'grid' ? (dark ? 0.14 : 0.12) : pattern === 'stripes' ? (dark ? 0.07 : 0.06) : dark ? 0.32 : 0.28);
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: ground, overflow: 'hidden' }]}>
-      {pattern === 'dots' ? <Dots width={width} height={height} ink={ink} /> : null}
-      {pattern === 'grid' ? <Grid width={width} height={height} ink={ink} /> : null}
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: ground, overflow: 'hidden' }]} renderToHardwareTextureAndroid shouldRasterizeIOS>
+      {pattern === 'dots' ? <Marks xml={dotsXml(ink)} /> : null}
+      {pattern === 'grid' ? <Marks xml={gridXml(ink)} /> : null}
       {pattern === 'stripes' ? <Stripes width={width} height={height} ink={ink} /> : null}
-      {pattern === 'stars' ? <Stars width={width} height={height} accent={accent} dark={dark} /> : null}
+      {pattern === 'stars' ? <Marks xml={starsXml(width, height, accent, dark)} /> : null}
       {pattern === 'bokeh' ? <Bokeh width={width} height={height} accent={accent} dark={dark} /> : null}
       {pattern === 'photo' ? <Photo photo={photo} ground={ground} dark={dark} /> : null}
       {pattern === 'gradient' ? (

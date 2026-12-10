@@ -179,6 +179,12 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **A lighter Silk and lighter wallpapers**: Silk's grain is one small picture repeated, not some 900 marks drawn
+  each time; its ribbons are drawn once and moved as a kept picture, and move only on the screen in front (the
+  screens under it stay still); Dots, Grid and Stars are each one picture, not a few hundred small parts. They look
+  the same.
+- **Contact photos leave memory**: photos opened to show (contacts, wallpapers) are kept for at most 200 at a time, and
+  all go as the space locks or closes and as hidden chats close.
 - **Lighter unlocking with a large Collection** (#146): the Collection's index is read once and kept in
   memory while the space is open (forgotten as it locks), not again by each job; the copies to the gallery, the server
   and Immich start one after another, 20 to 40 seconds after unlocking; the gallery's waiting copies are read once a

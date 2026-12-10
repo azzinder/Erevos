@@ -9,8 +9,45 @@ import { loadPhoto, type PhotoRef } from '../lock/avatar-photos';
 
 // A photo kept sealed (lock/avatar-photos.ts), opened to show: a contact's picture, a wallpaper.
 // Photos opened this time the app is open are kept by file id, so a list of chats, or each screen
-// over a wallpaper, does not open the same file again.
+// over a wallpaper, does not open the same file again. At most OPENED_MOST are kept, the ones
+// not shown for longest going first, and all go when the space locks or closes and when hidden
+// chats close (forgetSealedPhotos), so none stays in memory past what it was opened for.
+export const OPENED_MOST = 200;
 const opened = new Map<string, string>();
+
+function shownAgain(id: string): string | undefined {
+  const address = opened.get(id);
+  if (address === undefined) return undefined;
+  // Last in the map = shown last.
+  opened.delete(id);
+  opened.set(id, address);
+  return address;
+}
+
+function keep(id: string, address: string): void {
+  opened.delete(id);
+  opened.set(id, address);
+  while (opened.size > OPENED_MOST) {
+    const oldest = opened.keys().next().value;
+    if (oldest === undefined) break;
+    opened.delete(oldest);
+  }
+}
+
+/** Every opened photo goes from memory: the space locked or closed, or hidden chats closed. */
+export function forgetSealedPhotos(): void {
+  opened.clear();
+}
+
+/** How many opened photos are kept now (for the checks). */
+export function sealedPhotosKept(): number {
+  return opened.size;
+}
+
+/** Kept as useSealedPhoto keeps it (for the checks). */
+export function keepSealedPhoto(id: string, address: string): void {
+  keep(id, address);
+}
 
 /** The photo as an image address, or null until it is open, or if its file is gone. */
 export function useSealedPhoto(ref: PhotoRef | null): string | null {
@@ -22,7 +59,7 @@ export function useSealedPhoto(ref: PhotoRef | null): string | null {
       setUri(null);
       return;
     }
-    const known = opened.get(id);
+    const known = shownAgain(id);
     if (known) {
       setUri(known);
       return;
@@ -32,7 +69,7 @@ export function useSealedPhoto(ref: PhotoRef | null): string | null {
       .then((bytes) => {
         if (!bytes) return;
         const address = `data:image/jpeg;base64,${toBase64(bytes)}`;
-        opened.set(id, address);
+        keep(id, address);
         if (active) setUri(address);
       })
       .catch(() => undefined);

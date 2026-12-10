@@ -118,6 +118,7 @@ import { loadSettingsShared, lookFrom, lookToShare, onSettingCame, onSettingNow,
 import { DEFAULT_LOOK, loadLockScreenLook, saveLockScreenLook, type Look } from '../theme/look';
 import { keepPrivate, loadScreenPrivacy } from '../lib/screen-privacy';
 import { collectionLockAfter, collectionLocked } from '../lib/collection-play';
+import { forgetSealedPhotos } from '../components/sealed-photo';
 import { immichOpened, stopImmich } from '../lib/collection-immich';
 import { galleryOpened } from '../lib/camera-copies';
 import { collectionServerOpened, stopCollectionServers } from '../lib/collection-webdav';
@@ -430,6 +431,7 @@ export default function RootLayout() {
       }, GATE_STUCK_MS);
       setSpaceGated(true);
       clearKnownNames();
+      forgetSealedPhotos();
       collectionLocked();
       stopCollectionServers();
       stopImmich();
@@ -1278,6 +1280,7 @@ function followAppShown(): () => void {
 // Nothing of the space that was open stays in memory: what goes on for it stops, and its key and
 // what was read of it go.
 function closeSpace(): void {
+  forgetSealedPhotos();
   collectionLocked();
   stopCollectionServers();
   stopImmich();

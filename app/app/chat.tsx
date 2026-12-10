@@ -292,6 +292,7 @@ import {
   useTyped,
 } from '../lib/chat-screen';
 import { shownAnew } from '../lib/shown-anew';
+import { forgetSealedPhotos } from '../components/sealed-photo';
 import { QuickAction, DetailRow, SearchStep, dayOf, dayText, clock, dayLabel, type RowActs, steadyActs, MessageLine, SmsLine, ImportedLine, makeStyles } from '../components/chat-thread-lines';
 
 // Chat with contacts, end-to-end encrypted (lib/e2e.ts), through the relay and, while their phone
@@ -419,6 +420,8 @@ function ChatScreenBody({ params }: { params: ChatParams }) {
     return () => {
       live = false;
       if (kept) keepPrivate('hidden', false);
+      // However they close, the photos opened while they were open go (components/sealed-photo.ts).
+      forgetSealedPhotos();
     };
   }, [hiddenKey]);
   // Hidden chats opened from the search close back to the home screen, with their contacts
