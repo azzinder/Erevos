@@ -184,6 +184,11 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **Chats open quicker**: a chat (Erevos's, an SMS conversation, XMPP, Nostr, Matrix) draws its latest 30 messages
+  first and the rest of what it shows two frames later, above them, out of sight.
+- **Unlocking starts less at once**: what the home screen and calls need starts at once as a space opens; the rest
+  (linked accounts, nearby links, the SMS sent for later, live places, Matrix, XMPP, Nostr) starts one after another,
+  0.4 seconds apart.
 - **A lighter Silk and lighter wallpapers**: Silk's grain is one small picture repeated, not 240 marks drawn
   each time; its ribbons are drawn once and moved as a kept picture, and move only on the screen in front (the
   screens under it stay still); Dots, Grid and Stars are each one picture, not a few hundred small parts. They look

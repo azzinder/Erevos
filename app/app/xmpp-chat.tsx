@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { latestOf, useFirstPaint } from '../lib/first-paint';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -328,6 +329,8 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   const count = chat?.messages.length ?? 0;
   // What is gone by the chat's rules leaves the screen at its time (lib/xmpp-rules.ts).
   const shownList = shownIn(chat);
+  // The latest messages first, the rest two frames later (lib/first-paint.ts).
+  const drawnList = latestOf(shownList, useFirstPaint(jid ?? ''));
   useGoneAt(nextGoesIn(chat));
   // The thread opens at its last message, with the arrows to its start, to where it was left and to its
   // end (components/network-thread.tsx).
@@ -851,12 +854,12 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
           ) : null}
 
           <View style={THREAD_GROWS} {...threadProps}>
-            {shownList.map((message, i) => {
+            {drawnList.map((message, i) => {
               // While messages are chosen, a tap or a hold on one adds it or takes it out.
               const choose = selection.on && menuable(message) ? () => selection.toggle(message.id) : undefined;
               return (
                 <Fragment key={message.id}>
-                  {newDayAt(shownList[i - 1]?.at, message.at) ? <DayMark at={message.at} /> : null}
+                  {newDayAt(drawnList[i - 1]?.at, message.at) ? <DayMark at={message.at} /> : null}
                   <Bubble
                     message={message}
                     group={!!room}

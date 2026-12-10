@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { latestOf, useFirstPaint } from '../lib/first-paint';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -241,6 +242,8 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   const count = chat?.messages.length ?? 0;
   // What is gone by the chat's rules leaves the screen at its time (lib/nostr-rules.ts).
   const shownList = chat ? shownIn(chat) : [];
+  // The latest messages first, the rest two frames later (lib/first-paint.ts).
+  const drawnList = latestOf(shownList, useFirstPaint(key ?? ''));
   useGoneAt(chat ? nextGoesIn(chat) : 0);
   // The thread opens at its last message, with the arrows to its start, to where it was left and to its
   // end (components/network-thread.tsx).
@@ -548,9 +551,9 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
       ) : null}
 
       <View style={THREAD_GROWS} {...threadProps}>
-        {shownList.map((message, i) => (
+        {drawnList.map((message, i) => (
           <Fragment key={message.id}>
-            {newDayAt(shownList[i - 1]?.at, message.at) ? <DayMark at={message.at} /> : null}
+            {newDayAt(drawnList[i - 1]?.at, message.at) ? <DayMark at={message.at} /> : null}
             <Bubble
               state={state}
               message={message}

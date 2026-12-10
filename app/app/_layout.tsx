@@ -64,7 +64,7 @@ import { forgetSpaceChats, shareLastSeen } from '../lib/space-chats';
 import { forgetPlaceChats } from '../lib/place-chats';
 import { startPlaceReceiver } from '../lib/place-receiver';
 import { startShellWatch } from '../lib/shell-watch';
-import { keepSpaceRunning, onSpaceGatedChange, restartSpaceRunning, setSpaceGated, spaceGated, stopSpaceRunning } from '../lib/space-running';
+import { keepSpaceRunning, onSpaceGatedChange, restartSpaceRunning, setSpaceGated, spaceGated, startLater, stopSpaceRunning } from '../lib/space-running';
 import { watchStoppedPlaces } from '../lib/forget-me';
 import { relayStopped, setRelayStopped } from '../lib/relay';
 import { forgetRelayLine } from '../lib/relay-line';
@@ -1204,11 +1204,11 @@ function Receiver({ space }: { space: number }) {
       const chats = erevos || moduleOn('nostr') || moduleOn('matrix') || moduleOn('xmpp');
       // A stopped space (lib/forget-me.ts) waits at no relay: its queues there are gone.
       const relays = !erevos ? [] : relayStopped() ? [watchStoppedPlaces()] : [startReceiver(), startPlaceReceiver(), startPublicDoors(), startShellWatch()];
+      // At once what the home screen and calls need: the space's servers, the calls, Erevos shown
+      // or not, the log; the rest one after another, LATER_STEP_MS apart (startLater), so that
+      // unlocking is not every network starting in the same moment.
       return [
         ...relays,
-        ...(erevos ? [startNearbyLinks(), startSmsWay(), startLiveRun(), startLinkedAccounts(), startChunkChannel(), watchPlaceNetworks()] : []),
-        ...(moduleOn('sms') ? [startSmsLater(), startSmsNotices()] : []),
-        ...(moduleOn('phone') ? [watchKnownNames()] : []),
         // Receiving and ringing in the background, for what brings messages and calls; the phone's
         // calls and the SMS come through Android itself.
         ...(chats ? [startBackground()] : []),
@@ -1216,11 +1216,14 @@ function Receiver({ space }: { space: number }) {
         // The log for testing, when the space keeps one (lib/debug-log.ts).
         startDebugLog(),
         ...(erevos || moduleOn('matrix') || moduleOn('xmpp') ? [watchCalls()] : []),
-        ...(moduleOn('matrix') ? [startMatrix()] : []),
-        ...(moduleOn('xmpp') ? [startXmpp()] : []),
-        ...(moduleOn('nostr') ? [startNostrChats()] : []),
+        ...(moduleOn('phone') ? [watchKnownNames()] : []),
+        ...(erevos ? [startLater(1, startLinkedAccounts), startLater(1, startChunkChannel), startLater(2, startNearbyLinks), startLater(2, startSmsWay), startLater(3, startLiveRun), startLater(3, watchPlaceNetworks)] : []),
+        ...(moduleOn('sms') ? [startLater(2, startSmsLater), startLater(2, startSmsNotices)] : []),
+        ...(moduleOn('matrix') ? [startLater(4, startMatrix)] : []),
+        ...(moduleOn('xmpp') ? [startLater(5, startXmpp)] : []),
+        ...(moduleOn('nostr') ? [startLater(6, startNostrChats)] : []),
         // What the Matrix, XMPP and Nostr chats hold to send later goes at its time (lib/chat-later.ts).
-        ...(moduleOn('matrix') || moduleOn('xmpp') || moduleOn('nostr') ? [startChatLater()] : []),
+        ...(moduleOn('matrix') || moduleOn('xmpp') || moduleOn('nostr') ? [startLater(7, startChatLater)] : []),
       ];
     });
     // A module turned on or off: what runs follows it.

@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { latestOf, useFirstPaint } from '../lib/first-paint';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -320,6 +321,8 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   });
   // The room's thread holds what is not in a thread; a thread's own screen, its first message and what is in it.
   const shownMessages = room ? shownIn(room).filter((m) => (thread ? m.id === thread || m.thread === thread : !m.thread)) : [];
+  // The latest messages first, the rest two frames later (lib/first-paint.ts).
+  const drawnMessages = latestOf(shownMessages, useFirstPaint(`${roomId ?? ''} ${thread ?? ''}`));
   // What is gone by the room's rules leaves the screen at its time (lib/matrix-rules.ts).
   useGoneAt(room ? nextGoesIn(room) : 0);
   const count = shownMessages.length;
@@ -810,14 +813,14 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
         />
       ) : null}
       <View style={THREAD_GROWS} {...threadProps}>
-        {room.before && !room.start ? (
+        {room.before && !room.start && drawnMessages.length === shownMessages.length ? (
           <Row style={{ justifyContent: 'center' }}>
             <Button title={earlier ? t('Fetching…') : t('Load earlier messages')} kind="secondary" compact disabled={earlier} onPress={() => void loadEarlier()} />
           </Row>
         ) : null}
-        {shownMessages.map((message, i) => (
+        {drawnMessages.map((message, i) => (
           <Fragment key={message.id}>
-            {newDayAt(shownMessages[i - 1]?.ts, message.ts) ? <DayMark at={message.ts} /> : null}
+            {newDayAt(drawnMessages[i - 1]?.ts, message.ts) ? <DayMark at={message.ts} /> : null}
             <MatrixBubble
               message={message}
               me={me}

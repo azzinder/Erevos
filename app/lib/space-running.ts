@@ -60,3 +60,24 @@ export function onSpaceGatedChange(listener: () => void): () => void {
     gateListeners.delete(listener);
   };
 }
+
+/** How long apart what keepSpaceRunning starts later (startLater) starts, one after another. */
+export const LATER_STEP_MS = 400;
+
+/**
+ * What `start` starts, started `step` LATER_STEP_MS steps after now instead of at once, so that
+ * what the home screen needs first (the space's own servers, calls) is not kept waiting by every
+ * network starting in the same moment. Stopped before it started, it never starts.
+ */
+export function startLater(step: number, start: () => () => void): () => void {
+  let stop: (() => void) | null = null;
+  let stopped = false;
+  const timer = setTimeout(() => {
+    if (!stopped) stop = start();
+  }, step * LATER_STEP_MS);
+  return () => {
+    stopped = true;
+    clearTimeout(timer);
+    stop?.();
+  };
+}
