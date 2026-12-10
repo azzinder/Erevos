@@ -91,11 +91,11 @@ class ErevosCoreModule : Module() {
       ErevosCoreNative.relayChannelKeys(relayKey, secret, answer)
     }
     AsyncFunction("hardKey") { input: ByteArray, salt: ByteArray, cost: ByteArray -> ErevosCoreNative.hardKey(input, salt, cost) }
-    // AES-256-GCM and SHA-256 for files and pictures, at once on the JavaScript thread as the
-    // JavaScript ones were (app/lib/crypto-setup.native.ts checks them before it uses them).
-    Function("gcmSeal") { key: ByteArray, nonce: ByteArray, data: ByteArray -> ErevosCoreNative.gcmSeal(key, nonce, data) }
-    Function("gcmOpen") { key: ByteArray, nonce: ByteArray, sealed: ByteArray -> ErevosCoreNative.gcmOpen(key, nonce, sealed) }
-    Function("sha256") { data: ByteArray -> ErevosCoreNative.sha256(data) }
+    // AES-256-GCM for files and pictures, at once on the JavaScript thread as the JavaScript one was:
+    // Android's own (BoringSSL, with the CPU's AES), checked by app/lib/core-crypto.ts before it is used.
+    Function("gcmSeal") { key: ByteArray, nonce: ByteArray, data: ByteArray -> Gcm.seal(key, nonce, data) }
+    Function("gcmOpen") { key: ByteArray, nonce: ByteArray, sealed: ByteArray -> Gcm.open(key, nonce, sealed) }
+    Function("sha256") { data: ByteArray -> java.security.MessageDigest.getInstance("SHA-256").digest(data) }
     // SHA-256 of a large file taken piece by piece (an update's package, a map): Android's own.
     Function("sha256Start") { -> Sha256Pieces.start() }
     Function("sha256Add") { id: Int, data: ByteArray -> Sha256Pieces.add(id, data) }
@@ -221,14 +221,40 @@ private val speechThread = Dispatchers.Default.limitedParallelism(1)
 
 // The JNI functions in crates/erevos-ffi/src/android.rs. The library is built into the app by
 // this module's build.gradle.
-/** SHA-256s being taken piece by piece, by a number JavaScript keeps. */
+/** AES-256-GCM: what was sealed, then the 16-byte tag, as app/lib/crypto.ts seals everywhere. */
+internal object Gcm {
+  private fun cipher(mode: Int, key: ByteArray, nonce: ByteArray): javax.crypto.Cipher {
+    require(key.size == 32) { "a key is 32 bytes" }
+    require(nonce.size == 12) { "a nonce is 12 bytes" }
+    return javax.crypto.Cipher.getInstance("AES/GCM/NoPadding").apply {
+      init(mode, javax.crypto.spec.SecretKeySpec(key, "AES"), javax.crypto.spec.GCMParameterSpec(128, nonce))
+    }
+  }
+
+  fun seal(key: ByteArray, nonce: ByteArray, data: ByteArray): ByteArray =
+    cipher(javax.crypto.Cipher.ENCRYPT_MODE, key, nonce).doFinal(data)
+
+  fun open(key: ByteArray, nonce: ByteArray, sealed: ByteArray): ByteArray {
+    require(sealed.size >= 16) { "not opened" }
+    return try {
+      cipher(javax.crypto.Cipher.DECRYPT_MODE, key, nonce).doFinal(sealed)
+    } catch (e: java.security.GeneralSecurityException) {
+      throw IllegalArgumentException("not opened")
+    }
+  }
+}
+
+/** SHA-256s being taken piece by piece, by a number JavaScript keeps; one never ended is let go
+ *  once OPEN_MOST newer ones are open. */
 internal object Sha256Pieces {
+  private const val OPEN_MOST = 16
   private val next = java.util.concurrent.atomic.AtomicInteger(1)
   private val open = java.util.concurrent.ConcurrentHashMap<Int, java.security.MessageDigest>()
 
   fun start(): Int {
     val id = next.getAndIncrement()
     open[id] = java.security.MessageDigest.getInstance("SHA-256")
+    open.keys.filter { it <= id - OPEN_MOST }.forEach { open.remove(it) }
     return id
   }
 
@@ -283,9 +309,6 @@ internal object ErevosCoreNative {
   @JvmStatic external fun sealOpen(secret: ByteArray, sealed: ByteArray): ByteArray
   @JvmStatic external fun relayChannelKeys(relayKey: ByteArray, secret: ByteArray, answer: ByteArray): ByteArray
   @JvmStatic external fun hardKey(input: ByteArray, salt: ByteArray, cost: ByteArray): ByteArray
-  @JvmStatic external fun gcmSeal(key: ByteArray, nonce: ByteArray, data: ByteArray): ByteArray
-  @JvmStatic external fun gcmOpen(key: ByteArray, nonce: ByteArray, sealed: ByteArray): ByteArray
-  @JvmStatic external fun sha256(data: ByteArray): ByteArray
   @JvmStatic external fun pbkdf2Sha256(password: ByteArray, salt: ByteArray, cost: ByteArray): ByteArray
   @JvmStatic external fun signatureVerify(key: ByteArray, message: ByteArray, signature: ByteArray): ByteArray
   @JvmStatic external fun groupNew(about: ByteArray): ByteArray

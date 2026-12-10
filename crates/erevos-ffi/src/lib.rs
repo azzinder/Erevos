@@ -484,42 +484,12 @@ pub fn hard_key(input: &[u8], salt: &[u8], cost: &[u8]) -> Result<Vec<u8>> {
     Ok(out)
 }
 
-/// AES-256-GCM of `data` with a 32-byte `key` and a 12-byte `nonce`: what was
-/// sealed, then the 16-byte tag, as app/lib/crypto.ts seals on every platform.
-pub fn gcm_seal(key: &[u8], nonce: &[u8], data: &[u8]) -> Result<Vec<u8>> {
-    use aes_gcm::aead::Aead;
-    let (cipher, nonce) = gcm_parts(key, nonce)?;
-    cipher.encrypt(nonce, data).map_err(|_| "not sealed".to_string())
-}
-
-/// Opens what `gcm_seal` sealed; anything changed, or a wrong key, fails.
-pub fn gcm_open(key: &[u8], nonce: &[u8], sealed: &[u8]) -> Result<Vec<u8>> {
-    use aes_gcm::aead::Aead;
-    let (cipher, nonce) = gcm_parts(key, nonce)?;
-    cipher.decrypt(nonce, sealed).map_err(|_| "not opened".to_string())
-}
-
-fn gcm_parts<'a>(key: &[u8], nonce: &'a [u8]) -> Result<(aes_gcm::Aes256Gcm, &'a aes_gcm::Nonce<aes_gcm::aead::consts::U12>)> {
-    use aes_gcm::aead::KeyInit;
-    if nonce.len() != 12 {
-        return Err("a nonce is 12 bytes".to_string());
-    }
-    let cipher = aes_gcm::Aes256Gcm::new_from_slice(key).map_err(|_| "a key is 32 bytes".to_string())?;
-    Ok((cipher, aes_gcm::Nonce::from_slice(nonce)))
-}
-
-/// SHA-256 of `data`.
-pub fn sha256(data: &[u8]) -> Result<Vec<u8>> {
-    use sha2::Digest;
-    Ok(sha2::Sha256::digest(data).to_vec())
-}
-
 /// The most rounds and bytes `pbkdf2_sha256` takes.
 const PBKDF2_MOST_ROUNDS: u32 = 10_000_000;
 const PBKDF2_MOST_BYTES: u32 = 64;
 
 /// PBKDF2-HMAC-SHA256 of `password` with `salt`, for the keys app/lib/crypto.ts
-/// derives from passwords: `cost` is the rounds and the bytes wanted, each 4
+/// derives from passwords (sha2 uses the CPU's SHA-256 where it has it): `cost` is the rounds and the bytes wanted, each 4
 /// bytes big-endian.
 pub fn pbkdf2_sha256(password: &[u8], salt: &[u8], cost: &[u8]) -> Result<Vec<u8>> {
     use hmac::Mac;
@@ -1104,31 +1074,6 @@ mod tests {
 
     fn hex_of(bytes: &[u8]) -> String {
         bytes.iter().map(|b| format!("{b:02x}")).collect()
-    }
-
-    #[test]
-    fn gcm_seals_as_aes_256_gcm() {
-        // AES-256-GCM, key and nonce of zeros (McGrew and Viega, test cases 13 and 14).
-        let (key, nonce) = ([0u8; 32], [0u8; 12]);
-        assert_eq!(hex_of(&gcm_seal(&key, &nonce, &[]).unwrap()), "530f8afbc74536b9a963b4f1c4cb738b");
-        let sealed = gcm_seal(&key, &nonce, &[0u8; 16]).unwrap();
-        assert_eq!(hex_of(&sealed), "cea7403d4d606b6e074ec5d3baf39d18d0d1c8a799996bf0265b98b5d48ab919");
-        assert_eq!(gcm_open(&key, &nonce, &sealed).unwrap(), vec![0u8; 16]);
-        for at in [0, 15, 16, 31] {
-            let mut changed = sealed.clone();
-            changed[at] ^= 1;
-            assert!(gcm_open(&key, &nonce, &changed).is_err());
-        }
-        assert!(gcm_open(&[1u8; 32], &nonce, &sealed).is_err());
-        assert!(gcm_open(&key, &nonce, &sealed[..15]).is_err());
-        assert!(gcm_seal(&[0u8; 16], &nonce, &[]).is_err());
-        assert!(gcm_seal(&key, &[0u8; 16], &[]).is_err());
-    }
-
-    #[test]
-    fn sha256_is_sha256() {
-        assert_eq!(hex_of(&sha256(b"abc").unwrap()), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
-        assert_eq!(hex_of(&sha256(&[]).unwrap()), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
     }
 
     #[test]

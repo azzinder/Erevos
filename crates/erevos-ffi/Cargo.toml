@@ -35,9 +35,8 @@ erevos-speech = { path = "../erevos-speech", optional = true }
 serde_json = "1"
 # Keys from passwords and PINs.
 argon2 = { version = "0.5", default-features = false, features = ["alloc"] }
-# AES-256-GCM, SHA-256 and PBKDF2 for the Android app's files and passwords (app/lib/crypto.ts),
-# the same crates the core uses already.
-aes-gcm = "0.10"
+# PBKDF2 for the Android app's passwords (app/lib/crypto.ts), with crates the core uses already;
+# AES-GCM and SHA-256 are Android's own (ErevosCoreModule.kt), with the CPU's instructions.
 hmac = "0.12"
 sha2 = "0.10"
 jni = { version = "0.21", default-features = false, optional = true }

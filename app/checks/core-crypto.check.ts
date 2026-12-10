@@ -4,7 +4,7 @@
 
 // On the phone AES-256-GCM, SHA-256 and PBKDF2 come from the Erevos core (lib/core-crypto.ts), in
 // place of react-native-quick-crypto: used only once they give what the JavaScript ones give, and
-// a wrong one is never used. The core's own answers are checked in crates/erevos-ffi (cargo test).
+// a wrong one is never used. PBKDF2 is checked in crates/erevos-ffi (cargo test); AES-GCM and SHA-256 are Android's own.
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
@@ -141,5 +141,9 @@ test('react-native-quick-crypto and Nitro are gone from the app', () => {
     assert.match(kotlin, new RegExp(`Function\\("${call}"\\)`), call);
   }
   const jni = readFileSync(new URL('../../crates/erevos-ffi/src/android.rs', import.meta.url), 'utf8');
-  for (const call of ['gcmSeal', 'gcmOpen', 'sha256', 'pbkdf2Sha256']) assert.match(jni, new RegExp(`ErevosCoreNative_${call} =>`), call);
+  assert.match(jni, /ErevosCoreNative_pbkdf2Sha256 =>/);
+  // AES-GCM is Android's own, with the CPU's AES: aes 0.8 in Rust would be software on the phone (FABLE! α1).
+  assert.match(kotlin, /Cipher\.getInstance\("AES\/GCM\/NoPadding"\)/);
+  assert.doesNotMatch(jni, /gcmSeal|gcmOpen|_sha256 =>/);
+  assert.match(kotlin, /MessageDigest\.getInstance\("SHA-256"\)\.digest\(data\)/);
 });

@@ -197,10 +197,11 @@ and 0.1.15 never came out.
   (and English), not in some thirty others; Erevos's core library keeps no names of its own insides and builds the
   code of others that is not cryptography for size, while encrypting, signing, unlocking and writing out voice
   messages stay at full speed; the computer app carries Chromium's words only in Erevos's languages.
-- **Two native libraries fewer on Android**: files, pictures and passwords are encrypted and hashed by Erevos's own
-  core, which the app carries anyway, not by OpenSSL in a library of its own (react-native-quick-crypto and Nitro):
-  about 3.6 MB less to download and 10 MB less on the phone. Each is used only once it gave exactly what the
-  JavaScript one gives, so nothing encrypted before changes.
+- **Two native libraries fewer on Android**: files and pictures are encrypted and hashed by Android itself, with the
+  phone's own instructions for it, and keys from passwords made by Erevos's core, which the app carries anyway, not by
+  OpenSSL in a library of its own (react-native-quick-crypto and Nitro): about 3.6 MB less to download and 10 MB less
+  on the phone. Each is used only once it gave exactly what the JavaScript one gives, so nothing encrypted before
+  changes.
 - **Erevos starts with less**: each part of its code now runs the first time it is needed, not all of it as Erevos
   starts: screens, maps, networks and the guide never opened are never run. What hooks into the rest as it loads (Tor,
   the networks' chats, the servers' receiving) still runs at the start, and a check finds any such part left out.

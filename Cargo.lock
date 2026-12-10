@@ -1872,7 +1872,6 @@ dependencies = [
 name = "erevos-ffi"
 version = "0.0.1"
 dependencies = [
- "aes-gcm 0.10.3",
  "argon2 0.5.3",
  "erevos-core",
  "erevos-group",

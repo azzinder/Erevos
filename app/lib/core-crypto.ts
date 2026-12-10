@@ -6,7 +6,8 @@ import type { Core } from './core';
 import { DecryptError, type Pbkdf2, setCheckedPbkdf2, setGcm, setSha256 } from './crypto';
 import { setSha256Pieces } from './sha256-stream';
 
-// AES-256-GCM, SHA-256 and PBKDF2 on the phone from the Erevos core (crates/erevos-ffi), in place
+// AES-256-GCM and SHA-256 (Android's own, with the CPU's instructions) and PBKDF2 (the Erevos core,
+// crates/erevos-ffi) on the phone, in place
 // of OpenSSL through react-native-quick-crypto: one native library less. Each is used only once it
 // gave what the JavaScript one gives (setGcm, setSha256, setSha256Pieces, setCheckedPbkdf2).
 
