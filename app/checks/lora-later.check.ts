@@ -6,11 +6,13 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { randomBytes } from '../lib/crypto';
 import { forgetLoraLater, LORA_FIRST, LORA_GIVE_UP, LORA_HOUR_MOST, LORA_SECOND, loraLaterOf, loraStep, sendLoraLater } from '../lib/lora-later';
-import { FILE, History, newTag } from '../lock/history';
+import { FILE, History, isLoraLater, newTag } from '../lock/history';
+import { linkWhy } from '../lib/lora';
 import { blobs, files } from './files-memory';
 
 const t = (name: string, fn: () => Promise<void>) =>
@@ -130,4 +132,33 @@ t('only ours keeps it, and only as it should be', async () => {
   await history.add({ peer: 'contact:aa', text: 'bad', mine: true, at: 2, tag: newTag(), loraLater: { p: ['!!'], n: 0 } });
   await history.add({ peer: 'contact:aa', text: 'three', mine: true, at: 3, tag: newTag(), loraLater: { n: 3, f: 1 } });
   assert.deepEqual((await History.open('space', 0, key)).loraLater(), []);
+});
+
+test('to a contact set Over LoRa too, a text goes as soon as a radio is linked, the second time as before (#147)', () => {
+  const p = [randomBytes(40)];
+  const soon = loraLaterOf(p, 1000, true)!;
+  assert.equal(soon.s, 1);
+  assert.ok(isLoraLater(soon));
+  assert.ok(!isLoraLater({ ...soon, s: 2 }));
+  assert.equal(loraLaterOf(p, 1000)!.s, undefined);
+  const at = 1_000_000;
+  assert.equal(loraStep({ at, later: soon }, at + 1), 'go');
+  assert.equal(loraStep({ at, later: loraLaterOf(p, 1000)! }, at + 1), 'wait');
+  const once = { ...soon, n: 1, f: at + 1 };
+  assert.equal(loraStep({ at, later: once }, at + LORA_SECOND - 1), 'wait');
+  assert.equal(loraStep({ at, later: once }, at + LORA_SECOND + 1), 'go');
+  // Came: no more.
+  assert.equal(loraStep({ at, mark: 1, later: soon }, at + 1), 'drop');
+  const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
+  assert.match(chat, /loraLaterOf\(sealed\.first \? \[sealed\.first, sealed\.packet\] : \[sealed\.packet\], MAX_SLOW, !hiddenKey && nearby\.alsoSlow\(identity\)\)/);
+});
+
+test("the radio's link, up and down, is in the log with why as a word (#147)", () => {
+  assert.equal(linkWhy('The radio is out of reach.', true), 'gone');
+  assert.equal(linkWhy('Could not link to the radio (Bluetooth 133).', true), 'bt-133');
+  assert.equal(linkWhy('Not paired with the radio.', false), 'refused');
+  assert.equal(linkWhy('', true), 'none');
+  const kotlin = readFileSync(new URL('../modules/erevos-radio/android/src/main/java/expo/modules/erevosradio/MeshtasticLink.kt', import.meta.url), 'utf8');
+  assert.match(kotlin, /gatt = device\.connectGatt\(context, again, callback, BluetoothDevice\.TRANSPORT_LE\)/);
+  assert.match(kotlin, /up = true\n\s+linkedBefore = g\.device\.address/);
 });

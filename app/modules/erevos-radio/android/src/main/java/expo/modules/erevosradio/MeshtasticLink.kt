@@ -54,6 +54,10 @@ class MeshtasticLink(
   private var bonding: BroadcastReceiver? = null
   private var scanning = false
   private val found = HashSet<String>()
+  // The radio that was linked before, until Erevos lets it go (disconnect): linked again, Android
+  // waits for it to be in reach (autoConnect) instead of trying for half a minute and giving up,
+  // which in the background left it unlinked for minutes (#147).
+  private var linkedBefore: String? = null
 
   /** Looks for Meshtastic radios for a few seconds, and tells each once (onFound). */
   fun scan() {
@@ -69,6 +73,7 @@ class MeshtasticLink(
   fun disconnect() {
     main.post {
       stopScanOnMain()
+      linkedBefore = null
       close()
     }
   }
@@ -178,8 +183,9 @@ class MeshtasticLink(
   }
 
   private fun open(device: BluetoothDevice) {
-    onLog("Linking to the radio ${device.address}")
-    gatt = device.connectGatt(context, false, callback, BluetoothDevice.TRANSPORT_LE)
+    val again = linkedBefore == device.address
+    onLog(if (again) "Linking again to the radio ${device.address} once it is in reach" else "Linking to the radio ${device.address}")
+    gatt = device.connectGatt(context, again, callback, BluetoothDevice.TRANSPORT_LE)
   }
 
   private fun close() {
@@ -245,6 +251,7 @@ class MeshtasticLink(
           return@post
         }
         up = true
+        linkedBefore = g.device.address
         onState("up", "")
       }
     }

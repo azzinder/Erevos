@@ -11,7 +11,8 @@ import type { History, LoraLater } from '../lock/history';
 // A text of ours that went through the server, or Nostr, and to which no word came from their phone
 // that it reached it: their phone may have no internet. With a radio linked, it goes over LoRa too,
 // by itself, the same packets, so their phone shows it once whichever way it came first: once ten
-// minutes after it went, and once more at thirty, should still no word have come. Then no more: it
+// minutes after it went (at once, as soon as a radio is linked, to a contact set Over LoRa too,
+// #147), and once more at thirty, should still no word have come. Then no more: it
 // waits on the server. Text only, at most LORA_HOUR_MOST messages an hour, the newest first, under the
 // radio's own share of the hour's air for messages (lib/lora.ts CHAT_AIR). What goes when, and that it
 // went, is kept with the message (lock/history.ts LoraLater), so it holds when Erevos opens again; the
@@ -30,11 +31,15 @@ export const LORA_GIVE_UP = 2 * 60 * 60_000;
 export const LORA_HOUR_MOST = 10;
 const HOUR = 60 * 60_000;
 
-/** What to keep with a text that went through the server or Nostr: its packets, if LoRa can take them. */
-export function loraLaterOf(packets: Uint8Array[], most: number): LoraLater | undefined {
+/**
+ * What to keep with a text that went through the server or Nostr: its packets, if LoRa can take them.
+ * `soon`: the contact is set Over LoRa too (or was heard over it lately), and no radio took it as it
+ * went: it goes over LoRa as soon as one is linked, not ten minutes on (#147).
+ */
+export function loraLaterOf(packets: Uint8Array[], most: number, soon = false): LoraLater | undefined {
   if (packets.length === 0 || packets.length > 2) return undefined;
   if (packets.reduce((sum, packet) => sum + packet.length, 0) > most) return undefined;
-  return { p: packets.map(toBase64), n: 0 };
+  return { p: packets.map(toBase64), n: 0, ...(soon ? { s: 1 as const } : {}) };
 }
 
 /**
@@ -45,7 +50,7 @@ export function loraStep({ at, mark = 0, later }: { at: number; mark?: number; l
   const ended = later.f ? 'done' : 'drop';
   if (!later.p) return later.f && now - later.f < HOUR ? 'wait' : 'drop';
   if (mark >= 1 || later.n >= 2 || now - at > LORA_GIVE_UP) return ended;
-  if (later.n === 0) return now >= at + LORA_FIRST ? 'go' : 'wait';
+  if (later.n === 0) return later.s || now >= at + LORA_FIRST ? 'go' : 'wait';
   return now >= Math.max(at + LORA_SECOND, (later.f ?? 0) + LORA_GAP) ? 'go' : 'wait';
 }
 

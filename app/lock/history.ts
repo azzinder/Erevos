@@ -118,7 +118,8 @@ export function isResend(value: unknown): value is Resend {
  * phone (lib/lora-later.ts): its packets `p`, to go over LoRa too, how many times they went `n`, and
  * when they first did `f` (this phone's clock), counted for the hour's most after `p` is let go.
  */
-export type LoraLater = { p?: string[]; n: number; f?: number };
+/** `s`: the contact is set Over LoRa too (#147), so it goes as soon as a radio is linked, not ten minutes on. */
+export type LoraLater = { p?: string[]; n: number; f?: number; s?: 1 };
 
 /** Whether `value`, as kept, is a LoraLater: at most two packets, each LoRa's size at most. */
 export function isLoraLater(value: unknown): value is LoraLater {
@@ -130,6 +131,7 @@ export function isLoraLater(value: unknown): value is LoraLater {
     v.n >= 0 &&
     v.n <= 2 &&
     (v.f === undefined || (typeof v.f === 'number' && Number.isFinite(v.f) && v.f > 0)) &&
+    (v.s === undefined || v.s === 1) &&
     (v.p === undefined || (Array.isArray(v.p) && v.p.length > 0 && v.p.length <= 2 && v.p.every((p) => typeof p === 'string' && p.length <= 4200 && B64.test(p)))) &&
     (v.p !== undefined || v.f !== undefined)
   );

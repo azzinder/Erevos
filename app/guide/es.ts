@@ -599,7 +599,7 @@ desactivado salvo que configures una radio, y solo en Android.
   **✓✓** dice que llegó a su teléfono.
 - **También por LoRa:** en los detalles de un chat, mientras tu radio esté conectada, tus mensajes para ese contacto
   van por LoRa además del servidor, para alguien que a menudo está sin internet. Cada uno ocupa unos segundos de
-  emisión.
+  emisión. Si tu radio no está enlazada cuando sale uno, va por LoRa en cuanto vuelva a enlazarse.
 - **Cuando no llega confirmación:** un texto tuyo que fue por el servidor, y del que no llegó **✓✓** en diez minutos,
   va solo también por LoRa mientras tu radio está conectada, y una vez más a los treinta minutos, a cualquier
   contacto; de los chats ocultos solo mientras están abiertos. Como mucho diez textos por hora, primero los más

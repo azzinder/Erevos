@@ -598,7 +598,7 @@ mezzo. È disattivato finché non imposti una radio, e solo su Android.
   tentativi, o non è stato possibile inviarlo in tempo. Solo **✓✓** dice che è arrivato sul suo telefono.
 - **Anche tramite LoRa:** nei dettagli di una chat, finché la tua radio è collegata, i tuoi messaggi a quel contatto
   vanno via LoRa oltre che tramite il server, per chi spesso è senza internet. Ognuno occupa qualche secondo di
-  trasmissione.
+  trasmissione. Se la tua radio non è collegata quando uno parte, va via LoRa appena è collegata di nuovo.
 - **Quando non arriva conferma:** un tuo testo andato tramite il server, per cui non è arrivato **✓✓** entro dieci
   minuti, va da solo anche tramite LoRa finché la tua radio è collegata, e un’altra volta a trenta minuti, a qualsiasi
   contatto; dalle chat nascoste solo finché sono aperte. Al massimo dieci testi l’ora, prima i più recenti; il suo

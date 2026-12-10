@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { note } from './debug-log';
 import { isSmall } from './small-packet';
 import { channelWithoutPlace, CONFIG_ONLY, GPS_NOT_PRESENT, loraWith, MAX_PAYLOAD, noChannel, outingChannel, POSITION_APP, positionBytes, PRIVATE_APP, quieted, readFromRadio, readPosition, restored, TEXT_APP, toRadioAdmin, toRadioPacket, toRadioTo, wantConfig, type Admin, type LoraChange } from './meshtastic';
 import { framesOf, SLOW_PREFIX } from './nearby';
@@ -728,6 +729,8 @@ export class Lora {
    */
   meshState(state: 'connecting' | 'up' | 'down', detail = '', again = true): void {
     if (!this.address) return;
+    // In the log for testing (lib/debug-log.ts): the link's ups and downs, and why, as a word (#147).
+    note('lora', `link-${state}`, { why: state === 'down' ? linkWhy(detail, again) : undefined });
     if (state === 'connecting') {
       this.status = 'connecting';
     } else if (state === 'up') {
@@ -773,6 +776,7 @@ export class Lora {
       this.gpsMode = said.gpsMode;
     } else if (said.kind === 'configComplete') {
       if (this.status !== 'starting' || said.id !== CONFIG_ONLY) return;
+      note('lora', 'link-ready');
       this.status = 'up';
       this.detail = '';
       this.restarting = false;
@@ -1041,4 +1045,14 @@ export async function keepRadio(lora: Lora, store: RadioStore, gps = false, extr
   }
   if (!radio.kept) await store.set({ ...radio, kept: { device: toBase64(own.device), position: toBase64(own.position) } });
   return lora.applyChanges(quiet, extra);
+}
+
+// Why the radio's link went down, as a short word for the log: out of reach after it was up, a
+// Bluetooth failure linking (with its number), or refused (not paired, no Meshtastic radio).
+export function linkWhy(detail: string, again: boolean): string {
+  if (!again) return 'refused';
+  if (/out of reach/i.test(detail)) return 'gone';
+  const status = /Bluetooth (\d+)/.exec(detail);
+  if (status) return `bt-${status[1]}`;
+  return detail ? 'other' : 'none';
 }

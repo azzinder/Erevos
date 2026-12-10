@@ -3887,7 +3887,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     if (text || extra.react || acts(extra.more ?? {})) setContacts(e2e.contacts());
     // Words that went through the server or Nostr go over LoRa too, later, while no word comes that
     // they reached their phone (lib/lora-later.ts): their packets are kept with them for that.
-    const later = text && !extra.call && (way === 'relay' || way === 'nostr') ? loraLaterOf(sealed.first ? [sealed.first, sealed.packet] : [sealed.packet], MAX_SLOW) : undefined;
+    // To a contact set Over LoRa too, with no radio linked as it went: as soon as one is (#147).
+    // Hidden chats' wait their ten minutes, as before.
+    const later = text && !extra.call && (way === 'relay' || way === 'nostr') ? loraLaterOf(sealed.first ? [sealed.first, sealed.packet] : [sealed.packet], MAX_SLOW, !hiddenKey && nearby.alsoSlow(identity)) : undefined;
     return { tag: sealed.tag, timer: sealed.timer, way, ...(later ? { loraLater: later } : {}) };
   }
 

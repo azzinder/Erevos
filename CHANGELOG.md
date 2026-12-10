@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Over LoRa too, at once** (#147): to a contact set **Over LoRa too**, a text that went while the radio was not
+  linked goes over LoRa as soon as it is linked again, not ten minutes on; a radio linked before is linked again by
+  Android as soon as it is in reach, and its link's ups and downs are in the log for testing.
 - **Swipe to the right on home** (#148): a chat swiped to the right away from the left edge is marked read, or not read,
   again (every such swipe went to the tabs); held down, a chat offers **Mark as read** or **Mark as not read** too.
 - **No stall after unlocking with a large Collection** (#146): a copy to its server that was whole within a day lists

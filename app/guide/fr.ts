@@ -628,7 +628,7 @@ tant que tu ne configures pas de radio, et sur Android seulement.
   ou il n’a pas pu partir à temps. Seul **✓✓** dit qu’il est arrivé sur son téléphone.
 - **Aussi par LoRa :** dans les détails d’une discussion, tant que ta radio est connectée, tes messages pour ce
   contact passent par LoRa en plus du serveur, pour quelqu’un souvent sans internet. Chacun prend quelques secondes
-  d’émission.
+  d’émission. Si votre radio n’est pas liée quand l’un part, il passe par LoRa dès qu’elle est liée à nouveau.
 - **Quand aucune confirmation ne vient :** un texte à toi passé par le serveur, pour lequel aucun **✓✓** n’est venu
   en dix minutes, part tout seul aussi par LoRa tant que ta radio est reliée, et une fois de plus à trente minutes,
   vers n’importe quel contact ; ceux des discussions cachées seulement tant qu’elles sont ouvertes. Au plus dix textes
