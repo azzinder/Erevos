@@ -3734,7 +3734,7 @@ também pode abrir com eles. Fica desativado a menos que você o ative.
   desative este desbloqueio e ative-o de novo uma vez, para ter uma chave nova. Adicionar ou remover uma impressão
   digital ou um rosto faz o Android descartar essa chave: ela fica então desativada, e você a ativa de novo. Uma chave
   que para de funcionar de outro jeito também leva à desativação, depois de três tentativas seguidas em que não pôde
-  ser usada. Nada sai do celular.
+  ser usada. Se só o celular não respondeu daquela vez, ele continua ativado e a senha é pedida desta vez. O motivo de ter desativado fica no **Registro para testes**. Nada sai do celular.
 - **Que rosto:** um rosto só conta onde o Android classifica o desbloqueio facial dele como forte, como no Pixel 8 e
   posteriores; nos outros, é a impressão digital.
 - **As senhas erradas** são contadas como antes: uma impressão digital não muda a contagem.

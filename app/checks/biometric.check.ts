@@ -27,6 +27,7 @@ import {
 } from '../lock/biometric';
 import { loadLockConfig, removePasswordLock, setLockPassword, unlock } from '../lock/config';
 import { EMPTY_SPACE, prepareSpaces, saveSpaceData } from '../lock/space-data';
+import { LOCKED_MOST, lockedNotesWaiting, noteWhileLocked } from '../lib/debug-log';
 import { store } from './secure-memory';
 import { useWasmCore } from './wasm-core';
 
@@ -380,4 +381,29 @@ test("the phone's key is made in its secure area, for a strong check before each
   }
   // Each use waits for the prompt: the cipher goes to Android with it, and is used only after.
   assert.match(code, /BiometricPrompt\.CryptoObject\(cipher\)/);
+});
+
+test("the first space's entry not read this once (the store did not answer) leaves it on, and asks the password (#151)", async () => {
+  await locked();
+  const phone = new FakePhone();
+  await turnOnBiometric(phone, 0, 'real-1111', PROMPT);
+  const kept = store.get('erevos.space.0')!;
+  store.delete('erevos.space.0');
+  await assert.rejects(unlockWithBiometric(phone, PROMPT), (e: unknown) => e instanceof BiometricError && e.reason === 'failed');
+  assert.ok(store.get(ENTRY));
+  store.set('erevos.space.0', kept);
+  assert.deepEqual(opened(await unlockWithBiometric(phone, PROMPT)), { space: 0, key: toHex(real) });
+});
+
+test('each outcome waits, with no space open, to be noted in the log of the next space opened (#151)', async () => {
+  await locked();
+  const phone = new FakePhone();
+  await turnOnBiometric(phone, 0, 'real-1111', PROMPT);
+  const before = lockedNotesWaiting();
+  await unlockWithBiometric(phone, PROMPT);
+  phone.dropped = true;
+  await unlockWithBiometric(phone, PROMPT);
+  assert.equal(lockedNotesWaiting(), Math.min(LOCKED_MOST, before + 2));
+  for (let i = 0; i < LOCKED_MOST + 5; i++) noteWhileLocked('lock', 'biometric-ok');
+  assert.equal(lockedNotesWaiting(), LOCKED_MOST);
 });

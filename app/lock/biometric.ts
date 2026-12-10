@@ -3,10 +3,12 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { fromBase64, randomBytes, toBase64 } from '../lib/crypto';
+import { noteWhileLocked } from '../lib/debug-log';
+import { t } from '../lib/i18n';
 import { secureDelete, secureGet, secureSet } from '../lib/secure';
 
 import { isPasswordLocked, loadLockConfig, ownSpaceKey, type LockConfig, type Unlocked } from './config';
-import { opensSpace } from './space-data';
+import { opensSpace, spaceEntryRead } from './space-data';
 
 // Unlocking with a fingerprint or face, on Android 11 and later (modules/erevos-biometric). Off
 // unless turned on in Lock, and turning it on asks for the password of the space it is turned on
@@ -175,28 +177,59 @@ export async function turnOnBiometric(
 // The first space and its key, opened with a fingerprint or face. Null when that no longer works:
 // it is then off. Throws BiometricError when the prompt was closed, Android said no, or the key
 // could not be used this time (UNUSABLE_MOST times in a row is "no longer works").
+//
+// Each outcome is noted in the log for testing (noteWhileLocked: kept until a space opens, as none
+// is open here), and why it turned itself off (#151): `invalidated` (Android dropped the key, it
+// is gone, or it opened nothing: `no-key`, `bad-tag`), `unusable` the UNUSABLE_MOST'th time in a
+// row, `wrong-key` (what it opened is not the first space's key), or `no-entry` (nothing sealed is
+// kept). Android's own words go only as cleanError keeps them.
 export async function unlockWithBiometric(sealer: BiometricSealer, prompt: BiometricPrompt): Promise<Unlocked | null> {
   const sealed = parse(await secureGet(ENTRY));
-  if (!sealed) return null;
+  if (!sealed) {
+    noteWhileLocked('lock', 'biometric-off', { why: 'no-entry' });
+    return null;
+  }
   let key: Uint8Array | null = null;
+  let why = 'wrong-key';
   try {
     key = fromBase64(await sealer.open(sealed, prompt));
     await usable();
   } catch (e) {
-    if (!(e instanceof BiometricError)) throw e;
+    if (!(e instanceof BiometricError)) {
+      noteWhileLocked('lock', 'biometric-error');
+      throw e;
+    }
     if (e.reason === 'unusable') {
       const times = (await unusableSoFar()) + 1;
+      noteWhileLocked('lock', 'biometric-unusable', { n: times, most: UNUSABLE_MOST });
       if (times < UNUSABLE_MOST) {
         await secureSet(UNUSABLE, String(times));
         throw e;
       }
+      why = 'unusable';
     } else {
       // The prompt showed, so the key was ready; the phone locked, or the prompt saying no, says nothing of it.
       if (e.reason === 'cancelled') await usable();
-      if (e.reason !== 'invalidated') throw e;
+      if (e.reason !== 'invalidated') {
+        noteWhileLocked('lock', 'biometric-no', { why: e.reason });
+        throw e;
+      }
+      why = e.message === 'No key' ? 'no-key' : /tag/i.test(e.name + e.message) ? 'bad-tag' : 'invalidated';
     }
   }
-  if (key && key.length === 32 && (await opensSpace(0, key))) return { space: 0, key };
+  if (key && key.length === 32) {
+    if (await opensSpace(0, key)) {
+      noteWhileLocked('lock', 'biometric-ok');
+      return { space: 0, key };
+    }
+    // The first space's entry not read at all: the store did not answer this time, which says
+    // nothing of the key, so it stays on and the password is asked this once (#151).
+    if (!(await spaceEntryRead(0).catch(() => false))) {
+      noteWhileLocked('lock', 'biometric-no', { why: 'store' });
+      throw new BiometricError('failed', t('The phone did not answer this time. Type your password; unlocking with a fingerprint or face stays on.'));
+    }
+  }
+  noteWhileLocked('lock', 'biometric-off', { why });
   await turnOffBiometric(sealer);
   return null;
 }

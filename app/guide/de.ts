@@ -3982,7 +3982,7 @@ sich Erevos auch damit öffnen. Es ist aus, solange du es nicht einschaltest.
   einmal aus und wieder ein, dann wird ein neuer erstellt. Einen Fingerabdruck oder ein Gesicht hinzuzufügen oder zu
   entfernen, lässt Android diesen Schlüssel verwerfen: Es ist dann aus, und du schaltest es wieder ein. Ein Schlüssel,
   der auf andere Weise nicht mehr funktioniert, schaltet es ebenfalls aus, nach drei Versuchen in Folge, bei denen er
-  sich nicht benutzen ließ. Nichts verlässt das Telefon.
+  sich nicht benutzen ließ. Hat nur das Telefon dieses eine Mal nicht geantwortet, bleibt es an, und diesmal wird das Passwort gefragt. Warum es sich ausgeschaltet hat, steht im **Protokoll zum Testen**. Nichts verlässt das Telefon.
 - **Welches Gesicht:** Ein Gesicht zählt nur, wo Android seine Gesichtsentsperrung als stark einstuft, etwa auf dem
   Pixel 8 und neuer; anderswo ist es der Fingerabdruck.
 - **Falsche Passwörter** werden wie bisher gezählt: Ein Fingerabdruck ändert die Zählung nicht.

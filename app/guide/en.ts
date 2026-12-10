@@ -3481,7 +3481,7 @@ is off unless you turn it on.
   once: the chip starts each use a moment late, and the finger or face is checked in the secure area either way. A key
   an older Erevos made may still be in the chip: turn it off and on once for a new one. Adding or removing a
   fingerprint or face makes Android drop that key: it is then off, and you turn it on again. A key that stops working
-  in some other way turns it off too, after three tries in a row in which the key could not be used. Nothing leaves
+  in some other way turns it off too, after three tries in a row in which the key could not be used. When the phone only did not answer that once, it stays on and the password is asked this time. Why it turned off is in the **Log for testing**. Nothing leaves
   the phone.
 - **Which face:** a face counts only where Android rates its face unlock as strong, as on the Pixel 8 and later;
   elsewhere it is the fingerprint.

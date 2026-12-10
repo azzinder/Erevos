@@ -69,4 +69,6 @@ export const more: Record<string, string> = {
   'Use password': 'Usa la password',
   'Unlocking with a fingerprint or face stopped working, so it is off now. Type your password, and turn it on again in Lock.':
     'Lo sblocco con impronta o volto ha smesso di funzionare, quindi ora è disattivato. Inserisci la password, e riattivalo in «Blocco».',
+  'The phone did not answer this time. Type your password; unlocking with a fingerprint or face stays on.':
+    'Il telefono non ha risposto questa volta. Inserisci la password; lo sblocco con impronta o volto resta attivo.',
 };

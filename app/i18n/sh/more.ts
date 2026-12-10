@@ -69,4 +69,6 @@ export const more: Record<string, string> = {
   'Use password': 'Koristi lozinku',
   'Unlocking with a fingerprint or face stopped working, so it is off now. Type your password, and turn it on again in Lock.':
     'Otključavanje otiskom prsta ili licem prestalo je raditi, pa je sada isključeno. Upišite lozinku i ponovo ga uključite u „Zaključavanje“.',
+  'The phone did not answer this time. Type your password; unlocking with a fingerprint or face stays on.':
+    'Telefon ovaj put nije odgovorio. Upišite lozinku; otključavanje otiskom prsta ili licem ostaje uključeno.',
 };

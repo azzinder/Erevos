@@ -69,4 +69,6 @@ export const more: Record<string, string> = {
   'Use password': 'Usar senha',
   'Unlocking with a fingerprint or face stopped working, so it is off now. Type your password, and turn it on again in Lock.':
     'O desbloqueio por impressão digital ou rosto parou de funcionar, então agora está desativado. Digite a sua senha e ative de novo em “Bloqueio”.',
+  'The phone did not answer this time. Type your password; unlocking with a fingerprint or face stays on.':
+    'O celular não respondeu desta vez. Digite a sua senha; o desbloqueio por impressão digital ou rosto continua ativado.',
 };

@@ -3585,7 +3585,7 @@ Isključeno je dok to ne uključite.
   području. Ključ koji je napravio stariji Erevos možda je još u čipu: jednom isključite ovo i ponovo uključite, za
   novi ključ. Dodavanje ili uklanjanje otiska prsta ili lica tjera Android da odbaci taj ključ: tada se ovo
   isključuje, i ponovo ga uključujete. Ključ koji prestane raditi na neki drugi način također ovo isključuje, nakon
-  tri pokušaja zaredom u kojima se nije mogao upotrijebiti. Ništa ne napušta telefon.
+  tri pokušaja zaredom u kojima se nije mogao upotrijebiti. Ako samo telefon tada nije odgovorio, ostaje uključeno i ovaj put se traži lozinka. Zašto se isključilo piše u **Zapisu za testiranje**. Ništa ne napušta telefon.
 - **Koje lice:** lice se računa samo tamo gdje Android ocjenjuje svoje otključavanje licem kao jako, kao na Pixelu 8 i
   novijim; drugdje je to otisak prsta.
 - **Pogrešne lozinke** se broje kao i prije: otisak prsta ne mijenja broj.

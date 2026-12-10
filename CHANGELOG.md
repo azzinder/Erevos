@@ -12,6 +12,11 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Fingerprint or face stays on when only the phone missed an answer** (#151): when what the fingerprint opened
+  could not be checked because the phone did not answer that once, unlocking with a fingerprint or face stays on and
+  the password is asked this time, instead of turning itself off. Each try and, when it does turn itself off, why
+  (Android dropped its key, the key broke, or it opened the wrong thing) are noted in **Log for testing** once a space
+  opens.
 - **«+» turns the bar over** (#150): **+** turns the message bar over like a card, fading as it turns, to its other
   side: **✕** and, on an empty field, round buttons, **Send later** over **✕**, the camera, a photo (or a video) and a
   file, **Disappearing message** over the microphone, the place, a sticker and a reminder below; held, a button says

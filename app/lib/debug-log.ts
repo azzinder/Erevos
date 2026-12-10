@@ -210,7 +210,8 @@ function opened(): typeof open {
   if (open?.of === now) return open;
   const was = open;
   if (was && timer) void write(was);
-  const state: NonNullable<typeof open> = { of: now, space: now.space, key: now.key, on: false, entries: [], ready: false, early: [] };
+  const state: NonNullable<typeof open> = { of: now, space: now.space, key: now.key, on: false, entries: [], ready: false, early: lockedNotes };
+  lockedNotes = [];
   open = state;
   void (async () => {
     let data: LogData = { ...EMPTY };
@@ -290,6 +291,37 @@ export function note(area: string, what: string, more?: LogMore, noted = chatsNo
   } catch {
     // The log never stands in the way of what it notes.
   }
+}
+
+// Notes made on the password screen, with no space open (noteWhileLocked), for the next space opened.
+let lockedNotes: LogEntry[] = [];
+/** How many notes made with no space open wait for the next one at most. */
+export const LOCKED_MOST = 20;
+
+/**
+ * Notes, as note does, what happened on the password screen with no space open (only the lock's
+ * own outcomes, which every space shows the same, as unlocking with a fingerprint or face): kept in
+ * memory, at most LOCKED_MOST, and noted in the next space opened if it keeps a log. With a space
+ * open, it is note.
+ */
+export function noteWhileLocked(area: string, what: string, more?: LogMore): void {
+  try {
+    if (!WORD.test(area) || !WORD.test(what)) return;
+    if (current()) {
+      note(area, what, more, true);
+      return;
+    }
+    const said = moreText(more);
+    lockedNotes.push(said ? [Date.now(), area, what, said] : [Date.now(), area, what]);
+    if (lockedNotes.length > LOCKED_MOST) lockedNotes = lockedNotes.slice(-LOCKED_MOST);
+  } catch {
+    // As note.
+  }
+}
+
+/** Notes made with no space open, waiting (for the checks). */
+export function lockedNotesWaiting(): number {
+  return lockedNotes.length;
 }
 
 // The area that noted last, and when: said beside a stall, as a hint of what was running.

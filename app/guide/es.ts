@@ -3759,7 +3759,7 @@ abrirse con ella. Está desactivado salvo que lo actives.
   comprueba en el área segura de todos modos. Una clave que hizo un Erevos anterior puede seguir en el chip:
   desactívalo y actívalo una vez para tener una nueva. Añadir o quitar una huella o una cara hace que Android descarte
   esa clave: entonces queda desactivado, y lo vuelves a activar. Una clave que deja de funcionar de otro modo también
-  lo desactiva, tras tres intentos seguidos en los que no se pudo usar. Nada sale del teléfono.
+  lo desactiva, tras tres intentos seguidos en los que no se pudo usar. Si solo el teléfono no respondió esa vez, sigue activado y esta vez se pide la contraseña. Por qué se desactivó queda en el **Registro para pruebas**. Nada sale del teléfono.
 - **Qué cara:** una cara solo cuenta donde Android califica su desbloqueo facial como fuerte, como en el Pixel 8 y
   posteriores; en los demás, es la huella.
 - **Las contraseñas incorrectas** se cuentan como antes: una huella no cambia el contador.

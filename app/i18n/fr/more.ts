@@ -69,4 +69,6 @@ export const more: Record<string, string> = {
   'Use password': 'Utiliser le mot de passe',
   'Unlocking with a fingerprint or face stopped working, so it is off now. Type your password, and turn it on again in Lock.':
     'Le déverrouillage par empreinte digitale ou visage ne fonctionne plus, il est donc désactivé. Saisis ton mot de passe, et réactive-le dans « Verrou ».',
+  'The phone did not answer this time. Type your password; unlocking with a fingerprint or face stays on.':
+    "Le téléphone n'a pas répondu cette fois. Saisis ton mot de passe ; le déverrouillage par empreinte digitale ou visage reste activé.",
 };

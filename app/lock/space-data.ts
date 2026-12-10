@@ -489,6 +489,11 @@ async function opens(name: string, key: Uint8Array): Promise<boolean> {
 /** Whether `key` is the one a space's entry is sealed with (sealing is authenticated, so another key fails). */
 export const opensSpace = (space: number, key: Uint8Array) => opens(entry(space), key);
 
+/** Whether a space's entry could be read at all: every space has one, used or not, so none read says the store did not answer. */
+export async function spaceEntryRead(space: number): Promise<boolean> {
+  return !!(await secureGet(entry(space)));
+}
+
 /** Whether `key` is the one the hidden chats in a space's `pocket` are sealed with, as opensSpace. */
 export const opensHidden = (space: number, pocket: number, key: Uint8Array) => opens(hiddenEntry(space, pocket), key);
 

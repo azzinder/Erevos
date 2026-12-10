@@ -3772,7 +3772,7 @@ anche così. È disattivato finché non lo attivi.
   viene controllato comunque nell’area sicura. Una chiave creata da un Erevos più vecchio può essere ancora nel chip:
   disattiva e riattiva una volta questo sblocco, per una chiave nuova. Aggiungere o rimuovere un’impronta o un volto
   fa scartare ad Android quella chiave: allora è disattivata, e la riattivi. Anche una chiave che smette di funzionare
-  in altro modo porta alla disattivazione, dopo tre tentativi di fila in cui non si è potuta usare. Niente lascia il
+  in altro modo porta alla disattivazione, dopo tre tentativi di fila in cui non si è potuta usare. Se solo il telefono non ha risposto quella volta, resta attivo e questa volta viene chiesta la password. Perché si è disattivato è scritto nel **Registro per i test**. Niente lascia il
   telefono.
 - **Quale volto:** un volto conta solo dove Android considera forte il suo sblocco con il volto, come sul Pixel 8 e
   successivi; altrove vale l’impronta.

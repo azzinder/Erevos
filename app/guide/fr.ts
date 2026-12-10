@@ -3946,7 +3946,7 @@ peut aussi s’ouvrir avec. C’est désactivé tant que tu ne l’actives pas.
   faite par un Erevos plus ancien peut encore être dans la puce : désactive-le puis réactive-le une fois pour en avoir
   une nouvelle. Ajouter ou retirer une empreinte ou un visage fait abandonner cette clé par Android : c’est alors
   désactivé, et tu l’actives de nouveau. Une clé qui cesse de fonctionner d’une autre façon le désactive aussi, après
-  trois essais de suite où elle n’a pas pu servir. Rien ne quitte le téléphone.
+  trois essais de suite où elle n’a pas pu servir. Si seul le téléphone n’a pas répondu cette fois-là, il reste activé et le mot de passe est demandé cette fois. Pourquoi il s’est désactivé figure dans le **Journal pour les tests**. Rien ne quitte le téléphone.
 - **Quel visage :** un visage ne compte que là où Android classe son déverrouillage par le visage comme fort, comme sur
   le Pixel 8 et plus récent ; ailleurs, c’est l’empreinte.
 - **Les mots de passe erronés** sont comptés comme avant : une empreinte ne change pas le compte.
