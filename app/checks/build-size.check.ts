@@ -114,3 +114,37 @@ test('lyrebird runs inside the app, so Android unpacks no native library', () =>
     assert.match(text, /Stored\.\*liblyrebird/, workflow);
   }
 });
+
+test('R8 leaves out unused code only: nothing renamed or rewritten, every module kept', () => {
+  const plugin = createRequire(import.meta.url)('../plugins/with-shrunk-release.js') as { RULES: string; PROPERTIES: Record<string, string> };
+  assert.equal(plugin.PROPERTIES['android.enableMinifyInReleaseBuilds'], 'true');
+  assert.equal(plugin.PROPERTIES['android.enableShrinkResourcesInReleaseBuilds'], 'false');
+  for (const rule of ['-dontobfuscate', '-dontoptimize', 'native <methods>', 'com.facebook.**', 'expo.modules.**', 'app.erevos.**', 'org.webrtc.**', 'com.google.i18n.phonenumbers.**']) {
+    assert.ok(plugin.RULES.includes(rule), rule);
+  }
+  // Every React Native library's own Java/Kotlin package is kept whole.
+  const modules = new URL('../node_modules/', import.meta.url);
+  const packages = new Set<string>();
+  const walk = (dir: URL) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) walk(new URL(`${entry.name}/`, dir));
+      else if (/\.(java|kt)$/.test(entry.name)) {
+        const name = /^package ([\w.]+)/m.exec(readFileSync(new URL(entry.name, dir), 'utf8'))?.[1];
+        if (name) packages.add(name);
+      }
+    }
+  };
+  // The packages the app is built with (package-lock.json, not the ones only for development).
+  const lock = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8')) as { packages: Record<string, { dev?: boolean }> };
+  for (const [key, entry] of Object.entries(lock.packages)) {
+    if (!/^node_modules\/(@[^/]+\/)?[^/]+$/.test(key) || entry.dev) continue;
+    try {
+      walk(new URL(`${key.slice('node_modules/'.length)}/android/src/`, modules));
+    } catch {
+      // No Android code.
+    }
+  }
+  const kept = [...plugin.RULES.matchAll(/^-keep class ([\w.]+)\.\*\* /gm)].map((m) => m[1]);
+  const loose = [...packages].filter((name) => !kept.some((k) => name === k || name.startsWith(`${k}.`)));
+  assert.deepEqual(loose, []);
+});
