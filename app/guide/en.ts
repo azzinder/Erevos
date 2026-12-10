@@ -236,14 +236,14 @@ phones**; hidden chats ask that from the list too. A chat locked with a PIN show
   **All messages** while none is chosen. Chats and groups on **Muted** are left out of the numbers, as they are of the number on Erevos's icon, and
   what is typed in the search changes nothing in them. Under the button, with no search, the chats with messages not
   read come first, under **Unread**, with **Mark all as read** beside it, then the others under **Recent**.
-- **The widget**, on Android: add Erevos from your home screen's widgets. {~Its four buttons open **Phone**, the
-  **SMS**, the Erevos **Messages** and **Contacts**, after the password like any link (the Phone without it, if you
+- **The widget**, on Android: add Erevos from your home screen's widgets. {~Its five buttons open **Phone**, the
+  **SMS**, the Erevos **Messages**, **Contacts** and the **Camera**, after the password like any link (the Phone without it, if you
   let it). Over the first three it shows how many missed calls, unread SMS and new messages there are, never who or
-  what; with missed calls, **Phone** opens on **Recents**.|Its two buttons open the Erevos **Messages** and
+  what; with missed calls, **Phone** opens on **Recents**; the **Camera** shows while the Collection is on.|Its two buttons open the Erevos **Messages** and
   **Contacts**, after the password like any link. Over **Messages** it shows how many new messages there are, never
   who or what.} A button tapped again shows its screen again, also after
   you chose another tab there. Its words follow Erevos's language. **Settings** → **Appearance** → **Widget** sets the
-  order of its buttons.
+  order of its buttons, and its icon set, colours and layout.
 - **The orange lock** at the top locks Erevos at once when a password is set, or opens the lock settings when not.
 - **The three dots** open the rest:
 
@@ -4312,8 +4312,16 @@ always reads well, on glass too.
   the calculator then opens Erevos, as new, and Erevos's own icon comes back in its place.
 
   **Why:** whoever glances at the phone sees a calculator, not a messenger; the password still guards what is inside.
-- **Widget** (Android): the order of the widget's {~four|two} buttons, from left to right, with the widget drawn as it will
-  look. Tap ↑ or ↓ to move a button; **First order** puts them back.
+- **Widget** (Android): how the widget looks, drawn as it will look. **Icon set**: the icons' shape (**Filled**, as
+  before, **Circles**, **Tiles**, **Rounded squares**, **Bubbles**, **Rings**, **Glass**, **Neon**, **Two-tone** or
+  **Outline**). **Icon colours**: a palette that gives each button its own colour (**Rainbow**, **Pastel**, **Neon**,
+  **Sunset**, **Sea**, **Forest**, **Autumn**, **Candy**, **Lavender**, **Fire**, **Ice** or **Retro 80s**), or **In
+  the widget's colour**. **Colour**: the widget's ground, **As the app** (its light or dark and your colour), or dark,
+  light, glass, no background, one of ten colours or one of four gradients. **Layout**: **Row of buttons**, **Large**
+  (the app's name and how many are new, never who or what), **Grid**, **Icons only**, **Floating** (no ground) or
+  **Capsule**; for **Large** and **Grid**, make the widget two rows tall on the home screen. **First look** puts it
+  back as it was. Under **Order of the buttons**, the order of its {~five|two} buttons, from left to right: tap ↑ or ↓
+  to move a button; **First order** puts them back. It is the phone's, the same in every space.
 - **Vibrate on touch** (Android): a short buzz when you tap a key of the keypad, Send, Enter or a switch, and when a menu opens; never while you scroll. On unless turned off here. It is the phone's, the same in every space.
 
 ## On a computer {#desktop}

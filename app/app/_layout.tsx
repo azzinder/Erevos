@@ -765,7 +765,7 @@ export default function RootLayout() {
   return (
     <WebSafeArea>
       <KeyboardProvider>
-        <ThemeProvider look={look} onChange={keepLook}>
+        <ThemeProvider look={look} onChange={keepLook} phone>
           {/* A touch anywhere says the owner is there, for safety messages (lib/safety.ts). */}
           <View style={{ flex: 1 }} onTouchStart={() => ownerTouched()}>
             <Shell lang={lang} phase={phase} error={error} lockState={lockState} onUnlock={unlocked} onRetry={retry} onMoveLater={moveLater} onSetup={(choice) => setupDone(choice).catch(fail)} />

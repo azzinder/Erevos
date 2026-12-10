@@ -244,14 +244,14 @@ com um PIN só mostra isso quando está aberta.
   em **Em silêncio** não contam, como no número no ícone do Erevos, e o que se digita na busca não muda os números.
   Abaixo do botão, sem busca, vêm primeiro as conversas com mensagens não lidas, em **Não lidas**, com **Marcar tudo
   como lido** ao lado, e depois as outras em **Recentes**.
-- **O widget**, no Android: adicione o Erevos pelos widgets da tela inicial. {~Os quatro botões dele abrem **Telefone**,
-  os **SMS**, as **Mensagens** do Erevos e **Contatos**, depois da senha como qualquer link (o Telefone sem ela, se você
+- **O widget**, no Android: adicione o Erevos pelos widgets da tela inicial. {~Os cinco botões dele abrem **Telefone**,
+  os **SMS**, as **Mensagens** do Erevos, **Contatos** e a **Câmera**, depois da senha como qualquer link (o Telefone sem ela, se você
   permitir). Sobre os três primeiros ele mostra quantas chamadas perdidas, SMS não lidos e mensagens novas há, nunca de
-  quem nem o quê; com chamadas perdidas, **Telefone** abre em **Recentes**.|Os dois botões dele abrem as **Mensagens** do Erevos e
+  quem nem o quê; com chamadas perdidas, **Telefone** abre em **Recentes**; a **Câmera** aparece enquanto a Coleção está ativada.|Os dois botões dele abrem as **Mensagens** do Erevos e
   **Contatos**, depois da senha como qualquer link. Sobre **Mensagens** ele mostra quantas mensagens novas há, nunca de
   quem nem o quê.} Um botão tocado de novo mostra a tela dele
   de novo, também depois de você ter escolhido outra aba ali. As palavras dele seguem o idioma do Erevos.
-  **Configurações** → **Aparência** → **Widget** define a ordem dos botões dele.
+  **Configurações** → **Aparência** → **Widget** define a ordem dos botões dele, e o conjunto de ícones, as cores e a disposição.
 - **O cadeado laranja** no topo bloqueia o Erevos na hora quando há uma senha definida, ou abre as configurações de
   bloqueio quando não há.
 - **Os três pontos** abrem o resto:
@@ -4630,8 +4630,17 @@ texto seja sempre bem legível, também sobre o vidro.
 
   **Por quê:** quem der uma olhada no celular vê uma calculadora, não um mensageiro; a senha continua guardando o que
   há dentro.
-- **Widget** (Android): a ordem dos {~quatro|dois} botões do widget, da esquerda para a direita, com o widget desenhado como
-  vai ficar. Toque em ↑ ou ↓ para mover um botão; **Ordem inicial** os põe de volta.
+- **Widget** (Android): a aparência do widget, desenhado como vai ficar. **Conjunto de ícones**: a forma dos ícones
+  (**Preenchidos**, como antes, **Círculos**, **Blocos**, **Quadrados arredondados**, **Bolhas**, **Anéis**,
+  **Vidro**, **Neon**, **Bicolores** ou **Contorno**). **Cores dos ícones**: uma paleta que dá a cada botão a própria
+  cor (**Arco-íris**, **Pastel**, **Neon**, **Pôr do sol**, **Mar**, **Floresta**, **Outono**, **Doce**, **Lavanda**,
+  **Fogo**, **Gelo** ou **Retrô anos 80**), ou **Na cor do widget**. **Cor**: o fundo do widget, **Como o app** (o
+  claro ou escuro dele e a sua cor), ou escuro, claro, vidro, sem fundo, uma de dez cores ou um de quatro degradês.
+  **Disposição**: **Barra**, **Grande** (o nome do app e quantos são novos, nunca de quem nem o quê), **Grade**, **Só
+  ícones**, **Flutuantes** (sem fundo) ou **Cápsula**; para **Grande** e **Grade**, deixe o widget com duas linhas de
+  altura na tela inicial. **Aparência inicial** o deixa como era. Em **Ordem dos botões**, a ordem dos {~cinco|dois}
+  botões dele, da esquerda para a direita: toque em ↑ ou ↓ para mover um botão; **Ordem inicial** os põe de volta. É
+  do telefone, igual em cada espaço.
 - **Vibrar ao tocar** (Android): uma vibração curta ao tocar numa tecla do teclado, em Enviar, Enter ou num interruptor, e quando se abre um menu; nunca ao deslizar. Ligada, a menos que você a desligue aqui. É do telefone, igual em cada espaço.
 
 ## Num computador {#desktop}

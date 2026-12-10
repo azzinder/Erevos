@@ -8,5 +8,5 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 <resources>
   <string name="erevos_widget_name">Erevos</string>
-  <string name="erevos_widget_description">Telefone, SMS, mensagens e contatos, com quantos são novos</string>
+  <string name="erevos_widget_description">Telefone, SMS, mensagens, contatos e câmera, com quantos são novos, nas suas cores</string>
 </resources>

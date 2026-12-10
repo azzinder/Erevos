@@ -249,14 +249,14 @@ Una chat bloccata con un PIN lo mostra solo quando è aperta.
   in **In silenzio** non contano, come nel numero sull’icona di Erevos, e ciò che scrivi nella ricerca non cambia i
   numeri. Sotto il pulsante, senza ricerca, vengono prima le chat con messaggi non letti, sotto **Non letti**, con
   **Segna tutto come letto** accanto, poi le altre sotto **Recenti**.
-- **Il widget**, su Android: aggiungi Erevos dai widget della schermata Home. {~I suoi quattro pulsanti aprono
-  **Telefono**, gli **SMS**, i **Messaggi** di Erevos e **Contatti**, dopo la password come qualsiasi link (il Telefono
+- **Il widget**, su Android: aggiungi Erevos dai widget della schermata Home. {~I suoi cinque pulsanti aprono
+  **Telefono**, gli **SMS**, i **Messaggi** di Erevos, **Contatti** e la **Fotocamera**, dopo la password come qualsiasi link (il Telefono
   senza, se lo permetti). Sopra i primi tre mostra quante chiamate perse, SMS non letti e nuovi messaggi ci sono, mai
-  chi o cosa; con chiamate perse, **Telefono** si apre su **Recenti**.|I suoi due pulsanti aprono i **Messaggi** di Erevos e
+  chi o cosa; con chiamate perse, **Telefono** si apre su **Recenti**; la **Fotocamera** si vede finché la Raccolta è attiva.|I suoi due pulsanti aprono i **Messaggi** di Erevos e
   **Contatti**, dopo la password come qualsiasi link. Sopra **Messaggi** mostra quanti nuovi messaggi ci sono, mai
   chi o cosa.} Un pulsante toccato di nuovo mostra di nuovo la
   sua schermata, anche dopo che lì hai scelto un’altra scheda. Le sue parole seguono la lingua di Erevos.
-  **Impostazioni** → **Aspetto** → **Widget** imposta l’ordine dei suoi pulsanti.
+  **Impostazioni** → **Aspetto** → **Widget** imposta l’ordine dei suoi pulsanti, il set di icone, i colori e la disposizione.
 - **Il lucchetto arancione** in alto blocca subito Erevos quando è impostata una password, o apre le impostazioni del
   blocco se non lo è.
 - **I tre puntini** aprono il resto:
@@ -4682,8 +4682,17 @@ perché il testo si legga sempre bene, anche sul vetro.
 
   **Perché:** chi dà un’occhiata al telefono vede una calcolatrice, non un messenger; la password protegge comunque
   ciò che c’è dentro.
-- **Widget** (Android): l’ordine dei {~quattro|due} pulsanti del widget, da sinistra a destra, con il widget disegnato come
-  apparirà. Tocca ↑ o ↓ per spostare un pulsante; **Ordine iniziale** li rimette a posto.
+- **Widget** (Android): l’aspetto del widget, disegnato come apparirà. **Set di icone**: la forma delle icone
+  (**Pieni**, come prima, **Cerchi**, **Riquadri**, **Quadrati arrotondati**, **Bolle**, **Anelli**, **Vetro**,
+  **Neon**, **Bicolore** o **Contorno**). **Colori delle icone**: una tavolozza che dà a ogni pulsante il suo colore
+  (**Arcobaleno**, **Pastello**, **Neon**, **Tramonto**, **Mare**, **Foresta**, **Autunno**, **Caramella**,
+  **Lavanda**, **Fuoco**, **Ghiaccio** o **Retrò anni '80**), oppure **Nel colore del widget**. **Colore**: lo sfondo
+  del widget, **Come l’app** (il suo chiaro o scuro e il tuo colore), oppure scuro, chiaro, vetro, senza sfondo, uno
+  di dieci colori o una di quattro sfumature. **Disposizione**: **Barra**, **Grande** (il nome dell’app e quanti sono
+  nuovi, mai chi o cosa), **Griglia**, **Solo icone**, **Fluttuanti** (senza sfondo) o **Capsula**; per **Grande** e
+  **Griglia**, rendi il widget alto due righe nella schermata Home. **Aspetto iniziale** lo rimette com’era. In
+  **Ordine dei pulsanti**, l’ordine dei suoi {~cinque|due} pulsanti, da sinistra a destra: tocca ↑ o ↓ per spostare un
+  pulsante; **Ordine iniziale** li rimette a posto. È del telefono, uguale in ogni spazio.
 - **Vibrazione al tocco** (Android): una breve vibrazione quando tocchi un tasto della tastiera, Invia, Invio o un interruttore, e quando si apre un menu; mai mentre scorri. Attiva, a meno che tu non la spenga qui. È del telefono, uguale in ogni spazio.
 
 ## Su un computer {#desktop}

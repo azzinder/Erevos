@@ -9,6 +9,7 @@ import { moves } from '../lib/motion';
 import { useReduceMotion } from '../lib/reduce-motion';
 import { phoneTones } from '../modules/erevos-look';
 import { setCallLook } from '../modules/erevos-phone';
+import { refreshWidget } from '../modules/erevos-widget';
 
 import { applyStyle, buildColors, resolveScheme, setSystemTones, type Colors, type SystemTones } from './colors';
 import { ensureStyleFonts, styleFonts } from './fonts';
@@ -44,10 +45,12 @@ function usePhoneTones(): SystemTones | null {
 // layout saves it in the open space). The shape tokens and the phone's colours are module-level
 // (theme/colors.ts), set here before anything renders, and every component that reads them takes
 // the theme too, so it renders again when they change.
-export function ThemeProvider({ look, onChange, children }: {
+export function ThemeProvider({ look, onChange, children, phone = false }: {
   look: Look;
   onChange: (look: Look) => Promise<void> | void;
   children: ReactNode;
+  /** The app's own look (app/_layout.tsx), which the phone's call screen and widget follow; never a chat's own. */
+  phone?: boolean;
 }) {
   const system = useColorScheme();
   const current = useRef(look);
@@ -91,13 +94,16 @@ export function ThemeProvider({ look, onChange, children }: {
   }, [look, system, onChange, tones]);
 
   // The phone's call screen follows the look (#152): light or dark as the look would be by day and
-  // by night (the phone's own when they differ), the accent, and the motion effects.
+  // by night (the phone's own when they differ), the accent, and the motion effects; and so does the
+  // widget in "As the app" (#153). The app's own look only: a chat with a look of its own leaves them.
   const accent = theme.colors.primary;
   const callScheme = callLookScheme(look);
   const callMotion = moves(look.motion, reduce);
   useEffect(() => {
+    if (!phone) return;
     setCallLook(callScheme, accent, callMotion);
-  }, [callScheme, accent, callMotion]);
+    refreshWidget();
+  }, [phone, callScheme, accent, callMotion]);
 
   return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
 }

@@ -4,8 +4,11 @@
 
 import { requireOptionalNativeModule } from 'expo-modules-core';
 
+import { fitLook, isOrder, type WidgetButton, type WidgetLook } from '../../lib/widget-look';
+
 // Erevos's widget on the phone's home screen, for Android (the module's manifest): Phone, SMS,
-// Messages and Contacts, each with how many are new, never who or what. It counts again as calls,
+// Messages, Contacts and Camera, each with how many are new, never who or what, in the look the
+// owner chose (#153, lib/widget-look.ts). It counts again as calls,
 // SMS and messages come, and as Erevos goes to the background (app/_layout.tsx), when what was
 // read there is no longer new. On other platforms, and in an app built before this module, there
 // is none, and refreshWidget does nothing.
@@ -13,11 +16,16 @@ import { requireOptionalNativeModule } from 'expo-modules-core';
 // (IconNumbers.kt: Huawei's and Honor's), counted again with the widget, with or without one on the
 // home screen; Number on the icon (lib/icon-number.ts) turns it on or off (setIconNumbers).
 
-type Native = { refresh(): void; order(): string[] | null; setOrder(order: string[]): boolean; setIconNumbers?(on: boolean): void };
+type Native = {
+  refresh(): void;
+  order(): string[] | null;
+  setOrder(order: string[]): boolean;
+  setIconNumbers?(on: boolean): void;
+  look?(): string[] | null;
+  setLook?(shape: string, palette: string, colour: string, layout: string): boolean;
+};
 
-export type WidgetButton = 'phone' | 'sms' | 'messages' | 'contacts';
-/** The buttons in the order Erevos first shows them. */
-export const WIDGET_BUTTONS: WidgetButton[] = ['phone', 'sms', 'messages', 'contacts'];
+export { WIDGET_BUTTONS, isOrder, type WidgetButton } from '../../lib/widget-look';
 
 const native = requireOptionalNativeModule<Native>('ErevosWidget');
 
@@ -49,6 +57,27 @@ export function setWidgetOrder(order: WidgetButton[]): boolean {
   }
 }
 
+/** The widget's look (Appearance → Widget), or null where there is no widget, or a build from before #153. */
+export function widgetLook(): WidgetLook | null {
+  try {
+    const kept = native?.look?.() ?? null;
+    if (!kept) return null;
+    const [shape, palette, colour, layout] = kept;
+    return fitLook({ shape, palette, colour, layout });
+  } catch {
+    return null;
+  }
+}
+
+/** Keeps a new look and has the widget draw itself with it; false if it could not. */
+export function setWidgetLook(look: WidgetLook): boolean {
+  try {
+    return native?.setLook?.(look.shape, look.palette, look.colour, look.layout) ?? false;
+  } catch {
+    return false;
+  }
+}
+
 /** Number on the icon turned on or off, for the launchers that show a number on each icon apart. */
 export function setIconNumbers(on: boolean): void {
   try {
@@ -56,9 +85,4 @@ export function setIconNumbers(on: boolean): void {
   } catch {
     // A build from before them: no icon has a number of its own.
   }
-}
-
-/** All four buttons, once each. */
-export function isOrder(order: string[]): order is WidgetButton[] {
-  return order.length === WIDGET_BUTTONS.length && WIDGET_BUTTONS.every((button) => order.includes(button));
 }

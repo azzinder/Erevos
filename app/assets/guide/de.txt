@@ -255,15 +255,15 @@ fragen das auch aus der Liste. Ein Chat mit PIN zeigt es erst, wenn er offen ist
   der Zahl auf dem Erevos-Symbol, und was in die Suche getippt ist, ändert die Zahlen nicht. Unter der Schaltfläche
   kommen ohne Suche zuerst die Chats mit ungelesenen Nachrichten, unter **Ungelesen**, mit **Alle als gelesen
   markieren** daneben, dann die übrigen unter **Zuletzt**.
-- **Das Widget**, auf Android: Füge Erevos aus den Widgets deines Startbildschirms hinzu. {~Seine vier Tasten öffnen
-  **Telefon**, die **SMS**, die Erevos-**Nachrichten** und **Kontakte**, nach dem Passwort wie jeder Link (das Telefon
+- **Das Widget**, auf Android: Füge Erevos aus den Widgets deines Startbildschirms hinzu. {~Seine fünf Tasten öffnen
+  **Telefon**, die **SMS**, die Erevos-**Nachrichten**, **Kontakte** und die **Kamera**, nach dem Passwort wie jeder Link (das Telefon
   ohne, wenn du es erlaubst). Über den ersten drei zeigt es, wie viele verpasste Anrufe, ungelesene SMS und neue
-  Nachrichten es gibt, nie wer oder was; bei verpassten Anrufen öffnet sich **Telefon** in der **Anrufliste**.|Seine zwei Tasten öffnen die Erevos-**Nachrichten** und
+  Nachrichten es gibt, nie wer oder was; bei verpassten Anrufen öffnet sich **Telefon** in der **Anrufliste**; die **Kamera** zeigt sich, solange die Sammlung an ist.|Seine zwei Tasten öffnen die Erevos-**Nachrichten** und
   **Kontakte**, nach dem Passwort wie jeder Link. Über **Nachrichten** zeigt es, wie viele neue Nachrichten es gibt,
   nie wer oder was.} Eine
   erneut angetippte Taste zeigt ihren Bildschirm wieder, auch nachdem du dort einen anderen Tab gewählt hast. Seine
   Wörter folgen der Sprache von Erevos. **Einstellungen** → **Darstellung** → **Widget** legt die Reihenfolge seiner
-  Tasten fest.
+  Tasten fest, dazu seinen Symbolsatz, seine Farben und seine Anordnung.
 - **Das orange Schloss** oben sperrt Erevos sofort, wenn ein Passwort festgelegt ist, oder öffnet sonst die
   Sperreinstellungen.
 - **Die drei Punkte** öffnen den Rest:
@@ -4933,9 +4933,18 @@ Text immer gut lesbar ist, auch auf Glas.
 
   **Warum:** Wer einen Blick auf das Telefon wirft, sieht einen Taschenrechner, keinen Messenger; das Passwort schützt
   weiterhin, was darin ist.
-- **Widget** (Android): die Reihenfolge der {~vier|zwei} Tasten des Widgets, von links nach rechts, mit dem Widget so
-  gezeichnet, wie es aussehen wird. Tippe auf ↑ oder ↓, um eine Taste zu verschieben; **Ursprüngliche Reihenfolge**
-  stellt sie zurück.
+- **Widget** (Android): wie das Widget aussieht, so gezeichnet, wie es aussehen wird. **Symbolsatz**: die Form der
+  Symbole (**Gefüllt**, wie bisher, **Kreise**, **Kacheln**, **Abgerundete Quadrate**, **Blasen**, **Ringe**,
+  **Glas**, **Neon**, **Zweifarbig** oder **Umriss**). **Symbolfarben**: eine Palette, die jeder Taste ihre eigene
+  Farbe gibt (**Regenbogen**, **Pastell**, **Neon**, **Sonnenuntergang**, **Meer**, **Wald**, **Herbst**, **Bonbon**,
+  **Lavendel**, **Feuer**, **Eis** oder **Retro 80er**), oder **In der Farbe des Widgets**. **Farbe**: der Grund des
+  Widgets, **Wie die App** (ihr Hell oder Dunkel und deine Farbe), oder dunkel, hell, Glas, ohne Hintergrund, eine von
+  zehn Farben oder einer von vier Verläufen. **Anordnung**: **Leiste**, **Groß** (der Name der App und wie viel neu
+  ist, nie wer oder was), **Raster**, **Nur Symbole**, **Schwebend** (ohne Grund) oder **Kapsel**; für **Groß** und
+  **Raster** mach das Widget auf dem Startbildschirm zwei Reihen hoch. **Ursprüngliches Aussehen** stellt es zurück.
+  Unter **Reihenfolge der Tasten** die Reihenfolge seiner {~fünf|zwei} Tasten, von links nach rechts: Tippe auf ↑ oder
+  ↓, um eine Taste zu verschieben; **Ursprüngliche Reihenfolge** stellt sie zurück. Es gehört dem Telefon, gleich in
+  jedem Bereich.
 - **Vibration bei Berührung** (Android): ein kurzes Vibrieren, wenn du eine Taste des Wähltastenfelds, Senden, Enter oder einen Schalter antippst und wenn sich ein Menü öffnet; nie beim Scrollen. Eingeschaltet, solange du es hier nicht ausschaltest. Sie gilt für das Telefon, in jedem Bereich gleich.
 
 ## Auf einem Computer {#desktop}

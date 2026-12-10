@@ -236,14 +236,14 @@ telefona**; skriveni razgovori to pitaju i s popisa. Razgovor zaključan PIN-om 
   Razgovori i grupe na **Utišano** se ne broje, kao ni u broju na ikoni Erevosa, a ono što se upiše u pretragu ne
   mijenja brojeve. Ispod dugmeta, bez pretrage, prvo dolaze razgovori s nepročitanim porukama, pod **Nepročitano**, s
   **Označi sve kao pročitano** pored, pa ostali pod **Nedavno**.
-- **Widget**, na Androidu: dodajte Erevos iz widgeta svog početnog ekrana. {~Njegova četiri dugmeta otvaraju ekrane
-  **Telefon**, **SMS**, Erevos **Poruke** i **Kontakti**, nakon lozinke kao i svaki link (Telefon i bez nje, ako to
+- **Widget**, na Androidu: dodajte Erevos iz widgeta svog početnog ekrana. {~Njegovih pet dugmadi otvara ekrane
+  **Telefon**, **SMS**, Erevos **Poruke**, **Kontakti** i **Kamera**, nakon lozinke kao i svaki link (Telefon i bez nje, ako to
   dozvolite). Iznad prva tri prikazuje koliko ima propuštenih poziva, nepročitanih SMS poruka i novih poruka, nikad od
-  koga ni šta; s propuštenim pozivima **Telefon** se otvara na kartici **Nedavni**.|Njegova dva dugmeta otvaraju ekrane Erevos
+  koga ni šta; s propuštenim pozivima **Telefon** se otvara na kartici **Nedavni**; **Kamera** se vidi dok je Kolekcija uključena.|Njegova dva dugmeta otvaraju ekrane Erevos
   **Poruke** i **Kontakti**, nakon lozinke kao i svaki link. Iznad **Poruka** prikazuje koliko ima novih poruka, nikad od
   koga ni šta.} Ponovo dodirnuto dugme ponovo
   prikazuje svoj ekran, i nakon što ste tamo izabrali drugu karticu. Njegove riječi prate jezik Erevosa. **Postavke**
-  → **Izgled** → **Widget** određuje redoslijed njegovih dugmadi.
+  → **Izgled** → **Widget** određuje redoslijed njegovih dugmadi, i njegov skup ikona, boje i raspored.
 - **Narandžasti lokot** na vrhu odmah zaključava Erevos kad je postavljena lozinka, a kad nije, otvara postavke
   zaključavanja.
 - **Tri tačke** otvaraju ostalo:
@@ -4455,8 +4455,17 @@ tekst uvijek bio dobro čitljiv, i na staklu.
 
   **Zašto:** ko god baci pogled na telefon vidi kalkulator, a ne aplikaciju za poruke; lozinka i dalje čuva ono što je
   unutra.
-- **Widget** (Android): redoslijed {~četiri|dva} dugmeta widgeta, slijeva nadesno, s widgetom iscrtanim onako kako će
-  izgledati. Dodirnite ↑ ili ↓ da pomjerite dugme; **Početni redoslijed** ih vraća.
+- **Widget** (Android): kako widget izgleda, iscrtan onako kako će izgledati. **Skup ikona**: oblik ikona (**Puni**,
+  kao prije, **Krugovi**, **Pločice**, **Zaobljeni kvadrati**, **Mjehurići**, **Prstenovi**, **Staklo**, **Neon**,
+  **Dvobojni** ili **Obris**). **Boje ikona**: paleta koja svakom dugmetu daje njegovu boju (**Duga**, **Pastelno**,
+  **Neon**, **Zalazak sunca**, **More**, **Šuma**, **Jesen**, **Bombon**, **Lavanda**, **Vatra**, **Led** ili **Retro
+  80-e**), ili **U boji widgeta**. **Boja**: pozadina widgeta, **Kao aplikacija** (njena svijetla ili tamna i vaša
+  boja), ili tamna, svijetla, staklo, bez pozadine, jedna od deset boja ili jedan od četiri prelaza. **Raspored**:
+  **Traka**, **Veliki** (ime aplikacije i koliko je novih, nikad od koga ni šta), **Mreža**, **Samo ikone**,
+  **Lebdeće** (bez pozadine) ili **Kapsula**; za **Veliki** i **Mrežu** napravite widget visok dva reda na početnom
+  ekranu. **Početni izgled** ga vraća kakav je bio. Pod **Redoslijed tipki**, redoslijed {~pet|dva} dugmeta, slijeva
+  nadesno: dodirnite ↑ ili ↓ da pomjerite dugme; **Početni redoslijed** ih vraća. Pripada telefonu, isti je u svakom
+  prostoru.
 - **Vibracija na dodir** (Android): kratka vibracija kad dodirneš tipku na tastaturi, Pošalji, Enter ili prekidač, i kad se otvori meni; nikad dok skroluješ. Uključena je, osim ako je ovdje ne isključiš. Pripada telefonu, ista u svakom prostoru.
 
 ## Na računaru {#desktop}

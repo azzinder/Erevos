@@ -3,15 +3,16 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { setCameraAllowed, setLauncherShown } from '../modules/erevos-icons';
+import { refreshWidget } from '../modules/erevos-widget';
 
 import { inEdition } from './edition';
 import { moduleOn, onModulesChange } from './modules';
 
 // The Phone's and the SMS's icons among the phone's apps (modules/erevos-icons) follow their
 // modules (lib/modules.ts): off, the icon goes, its colour kept; on again, it is back in that
-// colour. So do the Camera's icon, when the owner put it there, and the Camera shortcut on
-// Erevos's icon, with the Collection. Erevos's own icon and the Contacts' always stay. Elsewhere
-// there is nothing to follow.
+// colour. So do the Camera's icon, when the owner put it there, the Camera shortcut on Erevos's
+// icon and the widget's Camera, with the Collection. Erevos's own icon and the Contacts' always
+// stay. Elsewhere there is nothing to follow.
 
 let following = false;
 
@@ -28,6 +29,8 @@ export function followModuleIcons(): void {
     setLauncherShown('phone', moduleOn('phone'));
     setLauncherShown('sms', moduleOn('sms'));
     setCameraAllowed(moduleOn('collection'));
+    // The widget's Camera follows the Collection too (#153).
+    refreshWidget();
   };
   apply();
   if (following) return;

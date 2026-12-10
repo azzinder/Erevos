@@ -259,14 +259,14 @@ masquées le demandent aussi depuis la liste. Une discussion verrouillée par un
   sourdine** ne comptent pas, comme pour le nombre sur l’icône d’Erevos, et ce qui est tapé dans la recherche ne
   change pas les nombres. Sous le bouton, sans recherche, viennent d’abord les conversations avec des messages non
   lus, sous **Non lus**, avec **Tout marquer comme lu** à côté, puis les autres sous **Récents**.
-- **Le widget**, sur Android : ajoute Erevos depuis les widgets de ton écran d’accueil. {~Ses quatre boutons ouvrent
-  **Téléphone**, les **SMS**, les **Messages** d’Erevos et **Contacts**, après le mot de passe comme tout lien (le
+- **Le widget**, sur Android : ajoute Erevos depuis les widgets de ton écran d’accueil. {~Ses cinq boutons ouvrent
+  **Téléphone**, les **SMS**, les **Messages** d’Erevos, **Contacts** et la **Caméra**, après le mot de passe comme tout lien (le
   Téléphone sans lui, si tu le permets). Au-dessus des trois premiers, il montre combien il y a d’appels manqués, de SMS
   non lus et de nouveaux messages, jamais de qui ni quoi ; avec des appels manqués, **Téléphone** s’ouvre sur
-  **Récents**.|Ses deux boutons ouvrent les **Messages** d’Erevos et
+  **Récents** ; la **Caméra** se montre tant que la Collection est activée.|Ses deux boutons ouvrent les **Messages** d’Erevos et
   **Contacts**, après le mot de passe comme tout lien. Au-dessus de **Messages**, il montre combien il y a de nouveaux
   messages, jamais de qui ni quoi.} Un bouton touché de nouveau montre de nouveau son écran, même après que tu as choisi un autre onglet
-  là-bas. Ses mots suivent la langue d’Erevos. **Réglages** → **Apparence** → **Widget** définit l’ordre de ses boutons.
+  là-bas. Ses mots suivent la langue d’Erevos. **Réglages** → **Apparence** → **Widget** définit l’ordre de ses boutons, ainsi que son jeu d’icônes, ses couleurs et sa disposition.
 - **Le cadenas orange** en haut verrouille Erevos aussitôt quand un mot de passe est défini, ou ouvre les réglages du
   verrou sinon.
 - **Les trois points** ouvrent le reste :
@@ -4923,8 +4923,17 @@ pour que le texte se lise toujours bien, sur le verre aussi.
 
   **Pourquoi :** celui qui jette un œil au téléphone voit une calculatrice, pas une messagerie ; le mot de passe garde
   toujours ce qu’il y a dedans.
-- **Widget** (Android) : l’ordre des {~quatre|deux} boutons du widget, de gauche à droite, avec le widget dessiné tel qu’il
-  sera. Appuie sur ↑ ou ↓ pour déplacer un bouton ; **Ordre initial** les remet en place.
+- **Widget** (Android) : l’apparence du widget, dessiné tel qu’il sera. **Jeu d’icônes** : la forme des icônes
+  (**Pleins**, comme avant, **Cercles**, **Tuiles**, **Carrés arrondis**, **Bulles**, **Anneaux**, **Verre**,
+  **Néon**, **Bicolores** ou **Contour**). **Couleurs des icônes** : une palette qui donne à chaque bouton sa propre
+  couleur (**Arc-en-ciel**, **Pastel**, **Néon**, **Coucher de soleil**, **Mer**, **Forêt**, **Automne**, **Bonbon**,
+  **Lavande**, **Feu**, **Glace** ou **Rétro 80s**), ou **Dans la couleur du widget**. **Couleur** : le fond du
+  widget, **Comme l’app** (son clair ou sombre et ta couleur), ou sombre, clair, verre, sans fond, une de dix couleurs
+  ou un de quatre dégradés. **Disposition** : **Barre**, **Grand** (le nom de l’app et combien sont nouveaux, jamais
+  de qui ni quoi), **Grille**, **Icônes seules**, **Flottantes** (sans fond) ou **Capsule** ; pour **Grand** et
+  **Grille**, rends le widget haut de deux rangées sur l’écran d’accueil. **Apparence initiale** le remet comme avant.
+  Sous **Ordre des boutons**, l’ordre de ses {~cinq|deux} boutons, de gauche à droite : appuie sur ↑ ou ↓ pour
+  déplacer un bouton ; **Ordre initial** les remet en place. Il est au téléphone, le même dans chaque espace.
 - **Vibrer au toucher** (Android) : une brève vibration quand tu touches une touche du clavier, Envoyer, Entrée ou un interrupteur, et quand un menu s’ouvre ; jamais pendant le défilement. Activée, sauf si tu l’éteins ici. Elle est celle du téléphone, la même dans chaque espace.
 
 ## Sur un ordinateur {#desktop}
