@@ -74,6 +74,6 @@ module.exports = ({ config }) => {
         : {}),
     },
     extra: { ...config.extra, ...(build > 0 ? { build } : {}), ...(fdroid ? { distribution } : {}), ...(edition !== 'plus' ? { edition } : {}), ...(webOrigin ? { webOrigin } : {}), ...(startRelay ? { startRelay } : {}) },
-    plugins: [...(config.plugins || []), './plugins/with-release-signing', './plugins/with-native-programs', './plugins/with-unshrunk-release', './plugins/with-no-gms-entry', './plugins/with-launcher-icons', './plugins/with-movable-views', './plugins/with-latest-intent', './plugins/with-notices', ['./plugins/with-edition-modules', { edition }]],
+    plugins: [...(config.plugins || []), './plugins/with-release-signing', './plugins/with-native-programs', './plugins/with-unshrunk-release', './plugins/with-no-gms-entry', './plugins/with-launcher-icons', './plugins/with-movable-views', './plugins/with-latest-intent', './plugins/with-notices', './plugins/with-geocoder-languages', ['./plugins/with-edition-modules', { edition }]],
   };
 };

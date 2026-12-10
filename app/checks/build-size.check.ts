@@ -1,0 +1,96 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// The Phone's geocoder keeps its place names only in Erevos's own languages
+// (plugins/with-geocoder-languages.js): what it leaves out must never take a language Erevos speaks,
+// and must take the others. Run with: npm run check
+/// <reference types="node" />
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { test } from 'node:test';
+
+const plugin = createRequire(import.meta.url)('../plugins/with-geocoder-languages.js') as {
+  KEPT: string[];
+  LEFT_OUT: string[];
+  GRADLE: string;
+};
+
+// The geocoder's data as the 3.43 jar holds them: one file per prefix and language, and config.
+const DATA = 'com/google/i18n/phonenumbers/geocoding/data/';
+const FILES = [
+  'config', '1201_en', '30_el', '49_de', '34_es', '33_fr', '39_it', '55_pt', '385_hr', '86_zh', '86_zh_Hant',
+  '7_ru', '381_sr', '387_bs', '7_kk', '82_ko', '81_ja', '98_fa', '90_tr', '380_uk', '972_iw', '1_en',
+].map((name) => DATA + name);
+
+/** Gradle's (Ant's) pattern: `*` is anything but `/`, `**` anything. */
+function matches(pattern: string, path: string): boolean {
+  const re = pattern
+    .split('**')
+    .map((part) => part.split('*').map((s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*'))
+    .join('.*');
+  return new RegExp(`^${re}$`).test(path);
+}
+
+const patterns = [...plugin.GRADLE.matchAll(/'(com\/[^']+)'/g)].map((m) => m[1]);
+const leftOut = (path: string) => patterns.some((p) => matches(p, path));
+
+test('every language Erevos speaks stays, with English and the config', () => {
+  const app = readdirSync(new URL('../i18n/', import.meta.url), { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => (d.name === 'sh' ? 'hr' : d.name));
+  for (const lang of ['en', ...app]) assert.ok(plugin.KEPT.includes(lang), lang);
+  // NumberInfo.kt asks Serbo-Croatian as Croatian.
+  assert.match(readFileSync(new URL('../modules/erevos-phone/android/src/main/java/expo/modules/erevosphone/NumberInfo.kt', import.meta.url), 'utf8'), /"hr"/);
+  for (const path of FILES) {
+    const lang = path.slice(DATA.length).replace(/^\d+_/, '');
+    if (path.endsWith('config') || plugin.KEPT.includes(lang)) assert.ok(!leftOut(path), path);
+  }
+});
+
+test('every other language is left out, each by its own name only', () => {
+  assert.equal(patterns.length, plugin.LEFT_OUT.length);
+  for (const lang of plugin.LEFT_OUT) assert.ok(!plugin.KEPT.includes(lang), lang);
+  for (const path of FILES) {
+    const lang = path.slice(DATA.length).replace(/^\d+_/, '');
+    if (!path.endsWith('config') && !plugin.KEPT.includes(lang)) assert.ok(leftOut(path), path);
+  }
+  // zh leaves zh_Hant to its own pattern, and no pattern reaches past the data folder.
+  assert.ok(!matches(`${DATA}*_zh`, `${DATA}86_zh_Hant`));
+  for (const p of patterns) assert.ok(p.startsWith(DATA) && !p.includes('**'), p);
+});
+
+// The core library: size over speed for others' code, full speed for cryptography (Cargo.toml).
+const cargo = readFileSync(new URL('../../Cargo.toml', import.meta.url), 'utf8');
+const lock = readFileSync(new URL('../../Cargo.lock', import.meta.url), 'utf8');
+const crates = new Set([...lock.matchAll(/^name = "([^"]+)"$/gm)].map((m) => m[1]));
+const profiles = [...cargo.matchAll(/^\[profile\.release\.package\.("?)([^"\]]+)\1\]\nopt-level = ([^\n]+)$/gm)].map((m) => ({
+  name: m[2],
+  level: m[3],
+}));
+const CRYPTO = /aes|gcm|chacha|poly1305|polyval|ghash|sha[0-9-]|^sha|blake|keccak|shake|curve25519|ed25519|x25519|ecdsa|^p(256|384|521)$|primeorder|bigint|crypto-primes|fiat-crypto|rsa|hkdf|hmac|pbkdf|argon|ml-kem|ml-dsa|^kem$|libcrux-(?!macros|platform|secrets|traits)|hpke|^openmls$|^openmls_rust_crypto$|vodozemac|^cipher$|salsa|^md5$|subtle|tor-llcrypto|tor-hscrypto|generic-array/;
+
+test('the core library leaves out its symbols and takes size over speed for others\' code', () => {
+  assert.match(cargo, /^\[profile\.release\]\n(?:[^[]*\n)?strip = "symbols"$/m);
+  const all = profiles.find((p) => p.name === '*');
+  assert.equal(all?.level, '"s"');
+});
+
+test('every crate of cryptography in the core stays at full speed', () => {
+  for (const p of profiles) if (p.name !== '*') assert.ok(crates.has(p.name), `${p.name} is not in Cargo.lock`);
+  const full = new Set(profiles.filter((p) => p.level === '3').map((p) => p.name));
+  for (const name of crates) {
+    if (CRYPTO.test(name) && !/derive|macros|^opaque-debug$|cryptovec|^ssh-cipher|^crypto-common$/.test(name)) {
+      assert.ok(full.has(name), `${name} is cryptography: opt-level 3 in Cargo.toml`);
+    }
+  }
+});
+
+test('the computer app carries Chromium\'s words only in Erevos\'s languages', () => {
+  const desktop = JSON.parse(readFileSync(new URL('../../desktop/package.json', import.meta.url), 'utf8')) as {
+    build: { electronLanguages?: string[] };
+  };
+  const langs = desktop.build.electronLanguages ?? [];
+  for (const lang of ['en-US', 'el', 'de', 'es', 'fr', 'it', 'pt-BR', 'hr', 'sr']) assert.ok(langs.includes(lang), lang);
+});

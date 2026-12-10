@@ -193,6 +193,10 @@ and 0.1.15 never came out.
 - **A smaller Android app, and only one language in memory**: the guide is no longer in the Android app's code but in
   files beside it, which the APK keeps compressed, read the first time the guide (or a **Why?**) is opened; and only
   the language Erevos is in, of its words and of the guide, is ever read into memory.
+- **Smaller still, on the phone and the computer**: the Phone keeps where a number is from only in Erevos's languages
+  (and English), not in some thirty others; Erevos's core library keeps no names of its own insides and builds the
+  code of others that is not cryptography for size, while encrypting, signing, unlocking and writing out voice
+  messages stay at full speed; the computer app carries Chromium's words only in Erevos's languages.
 - **Erevos starts with less**: each part of its code now runs the first time it is needed, not all of it as Erevos
   starts: screens, maps, networks and the guide never opened are never run. What hooks into the rest as it loads (Tor,
   the networks' chats, the servers' receiving) still runs at the start, and a check finds any such part left out.

@@ -39,6 +39,17 @@
     "directories": {
       "output": "dist"
     },
+    "electronLanguages": [
+      "en-US",
+      "el",
+      "de",
+      "es",
+      "fr",
+      "it",
+      "pt-BR",
+      "hr",
+      "sr"
+    ],
     "linux": {
       "target": [
         "pacman",
