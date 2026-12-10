@@ -184,6 +184,9 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **Erevos starts with less**: each part of its code now runs the first time it is needed, not all of it as Erevos
+  starts: screens, maps, networks and the guide never opened are never run. What hooks into the rest as it loads (Tor,
+  the networks' chats, the servers' receiving) still runs at the start, and a check finds any such part left out.
 - **Chats open quicker**: a chat (Erevos's, an SMS conversation, XMPP, Nostr, Matrix) draws its latest 30 messages
   first and the rest of what it shows two frames later, above them, out of sight.
 - **Unlocking starts less at once**: what the home screen and calls need starts at once as a space opens; the rest

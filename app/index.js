@@ -9,5 +9,9 @@ import { AppRegistry, Platform } from 'react-native';
 import 'expo-router/entry';
 
 if (Platform.OS === 'android') {
-  AppRegistry.registerHeadlessTask('ErevosBoot', () => () => require('./lib/background').startBootNotices());
+  // What hooks into the rest as it loads runs first, as when Erevos starts with its screens (lib/startup-hooks.ts).
+  AppRegistry.registerHeadlessTask('ErevosBoot', () => () => {
+    require('./lib/startup-hooks');
+    return require('./lib/background').startBootNotices();
+  });
 }

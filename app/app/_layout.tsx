@@ -84,6 +84,8 @@ import { runNostrDm, stopNostrDm } from '../lib/nostr-dm-store';
 import { startLinkedAccounts } from '../lib/linked-accounts';
 // Gives the phone's SMS to the space's linked devices, once turned on (lib/sms-share.ts sets its hand in lib/devices.ts).
 import '../lib/sms-share';
+// What hooks into the rest as it loads, run as Erevos starts: each other module runs when first used (metro.config.js).
+import '../lib/startup-hooks';
 import { startChunkChannel } from '../lib/chunk-channel';
 import { followModuleIcons } from '../lib/module-icons';
 import { loadModules, moduleOn, modulesChosen, modulesHere, onModulesChange, screenModule, setModules, useModules } from '../lib/modules';
