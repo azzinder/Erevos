@@ -247,6 +247,26 @@ test('a radio that does not link is tried later each time, and soon again once i
   assert.match(lora, /state === 'up'\) \{\n\s+this\.failedTries = 0;/);
 });
 
+test('a radio waiting to be tried again is tried at once as Erevos comes to the front (#156)', async () => {
+  const air: Radio[] = [];
+  const slow: LoraTiming = { ...FAST, reconnectAfter: 60_000 };
+  const a = phone(air, 0x0a0b0c0e, slow);
+  a.lora.turnOn('AA:BC');
+  await until('the link', () => a.links.length === 1);
+  a.radio.up = false;
+  a.lora.meshState('down', 'Out of reach');
+  const before = a.radio.connects;
+  a.lora.tryNow();
+  assert.equal(a.radio.connects, before + 1, 'linked again at once, not in a minute');
+  assert.equal(a.lora.state().status, 'connecting');
+  // Not waiting: nothing to do.
+  a.lora.tryNow();
+  assert.equal(a.radio.connects, before + 1);
+  a.lora.turnOff();
+  const radio = readFileSync('lib/radio.ts', 'utf8');
+  assert.match(radio, /AppState\.addEventListener\('change', \(state\) => \{\n\s+if \(state === 'active'\) lora\.tryNow\(\);/);
+});
+
 test('a radio turned on links, tells its name and region, and is one slow link', async () => {
   const air: Radio[] = [];
   const a = phone(air, 0x0a0b0c0d);

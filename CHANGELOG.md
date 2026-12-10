@@ -14,7 +14,8 @@ and 0.1.15 never came out.
 
 - **A LoRa radio that is off is looked for less often**: Erevos tried to link to it every 30 seconds
   all the time. Now it waits longer after each try, up to 5 minutes, and again 30 seconds once the
-  radio has linked and dropped.
+  radio has linked and dropped. As Erevos comes to the front, or its LoRa screen opens, it tries at
+  once, so a radio just turned on links straight away.
 - **Smooth slides with Silk again (#156)**: with the Silk wallpaper, going from one screen to another
   stuttered since the lighter Silk. Each ribbon had a picture of its own larger than the screen, made
   anew on each screen as it slid in, and the ribbons stopped and started just as the slide began. Now

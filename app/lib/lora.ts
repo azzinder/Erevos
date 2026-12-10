@@ -303,6 +303,17 @@ export class Lora {
     this.connect();
   }
 
+  /**
+   * Tries to link now, should it be waiting to try again (reconnectWait): as Erevos comes to the
+   * front, or its LoRa screen opens, a radio just turned on is linked at once, not minutes later.
+   * Not counted anew: should it fail, the next wait is as long as before.
+   */
+  tryNow(): void {
+    if (!this.address || this.status !== 'down' || !this.reconnect) return;
+    clearTimeout(this.reconnect);
+    this.connect();
+  }
+
   turnOff(): void {
     this.stop();
     this.address = '';

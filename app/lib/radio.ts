@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { PermissionsAndroid, Platform } from 'react-native';
+import { AppState, PermissionsAndroid, Platform } from 'react-native';
 
 import {
   hasDirect,
@@ -174,12 +174,18 @@ export async function setRepeater(on: boolean): Promise<void> {
   await keepRadio(lora, store, gpsWanted);
 }
 
-/** Links to the radio set, if any, and not linked yet: LoRa stays on from then on while Erevos runs. */
+// As Erevos comes to the front, a radio waiting to be tried again is tried at once (#156).
+AppState.addEventListener('change', (state) => {
+  if (state === 'active') lora.tryNow();
+});
+
+/** Links to the radio set, if any, and not linked yet, or now if it waits to try again. LoRa stays on from then on while Erevos runs. */
 export function resumeLora(): void {
   if (!canLora()) return;
   savedRadio()
     .then((radio) => {
       if (radio && lora.state().status === 'off') lora.turnOn(radio.address);
+      else lora.tryNow();
     })
     .catch(() => {
       // As if none was set.
