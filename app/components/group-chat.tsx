@@ -480,6 +480,13 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
     </View>
   );
 
+  // Before any early return: a hook below «if (!info)» runs only once the group is known, so a
+  // group that opens before its record is read (a locked chat after its PIN) crashed (#154).
+  // The messages shown: those of the thread shown alone, or all.
+  const lines = parts.thread ? shown.filter(parts.inThread) : shown;
+  // Members' messages that came while the thread was up from its end, for «↓ N new» (#145 Ι).
+  const freshAway = useFreshAway(away.end, lines.reduce((n, m) => (m.from ? n + 1 : n), 0), `${id}|${parts.thread ?? ''}`);
+
   if (!info) {
     return (
       <View style={styles.screen}>
@@ -492,10 +499,6 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   }
 
   const out = info.status !== 'in';
-  // The messages shown: those of the thread shown alone, or all.
-  const lines = parts.thread ? shown.filter(parts.inThread) : shown;
-  // Members' messages that came while the thread was up from its end, for «↓ N new» (#145 Ι).
-  const freshAway = useFreshAway(away.end, lines.reduce((n, m) => (m.from ? n + 1 : n), 0), `${id}|${parts.thread ?? ''}`);
   const going = out ? null : groupCallGoingOn(id);
   // Who asks for this phone's contact link, but a contact here already: the first, the rest wait
   // in the members sheet.

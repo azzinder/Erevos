@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Groups open again (#154)**: opening a group, a locked one too, stopped the app at once; the group
+  screen asked React for one more thing once the group was read than before it, and React stops on that. An
+  SMS conversation could do the same. A check now reads every screen for it.
 - **The widget gets the Camera, icon sets, colours and layouts (#153)**: a fifth button opens Erevos's camera, as
   its icon does (only while the Collection is on, and not in Erevos Lite); an order kept before gets it last.
   **Settings** → **Appearance** → **Widget** now chooses, freely together, an icon set (ten shapes: filled as before,

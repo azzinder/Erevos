@@ -522,6 +522,12 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
       .catch(() => undefined);
   }, [timedOut.length, load]);
 
+  // Hooks stay above the early return below, so they run on every draw (#154).
+  // The latest messages first, the rest two frames later (lib/first-paint.ts).
+  const firstDrawn = useFirstPaint(String(to));
+  // The one-time code of each SMS that came with one, found once for the conversation as read.
+  const codes = useMemo(() => new Map(messages.filter((m) => !m.mine && m.text).map((m) => [smsLineId(m), oneTimeCode(m.text)] as const)), [messages]);
+
   if (!to) {
     return (
       <Page>
@@ -533,12 +539,8 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
   const trashed = order ? trashOf(to, order) : null;
   const hidden = new Set(going.filter((g) => sameConversation(g.item.to, to)).map((g) => g.item.id));
   // A reaction an iPhone or Google Messages sent as words shows as its mark on the message it names (lib/sms-reactions.ts).
-  // The latest messages first, the rest two frames later (lib/first-paint.ts).
-  const firstDrawn = useFirstPaint(String(to));
   const { lines: shown, marks: reactions } = withReactions(shownMessages(messages, trashed).filter((m) => !hidden.has(smsLineId(m)) && !timedOut.includes(m)));
   spot.current = () => (left.current && shown.some((m) => smsLineId(m) === left.current) ? (placed.current.get(left.current) ?? null) : undefined);
-  // The one-time code of each SMS that came with one, found once for the conversation as read.
-  const codes = useMemo(() => new Map(messages.filter((m) => !m.mine && m.text).map((m) => [smsLineId(m), oneTimeCode(m.text)] as const)), [messages]);
   const title = group ? smsTitle(order, to) || groupName(numbers, names) : names[to] || to;
   // Where the conversation is, by its latest message: in the list, archived, in Spam, or in the
   // Trash with nothing after.
