@@ -70,6 +70,13 @@ export type LoraTiming = { reconnectAfter: number; answerWithin: number; retryAf
 
 const TIMING: LoraTiming = { reconnectAfter: 30_000, answerWithin: 5_000, retryAfter: 30_000, dropAfter: 15 * 60_000, restartWithin: 20_000 };
 
+// How long before linking again after `tries` tries in a row that did not link (#156): the first
+// at `base`, then twice as long each time, at most ten times `base` (5 minutes). A radio turned off
+// was tried every 30 s for ever, each a Bluetooth link of half a minute. Once linked, it starts anew.
+export function reconnectWait(base: number, tries: number): number {
+  return Math.min(base * 2 ** Math.max(0, tries - 1), base * 10);
+}
+
 // A piece: 'E' '1', the packet's id (4 bytes), its number and how many there are (4 bits each),
 // then its bytes.
 const MAGIC = [0x45, 0x31];
@@ -267,6 +274,8 @@ export class Lora {
   private settle: (() => Promise<boolean>) | null = null;
   private notQuiet = false;
   private reconnect: Timer | null = null;
+  // Tries in a row that did not link (reconnectWait).
+  private failedTries = 0;
   private readonly gathering = new Map<string, Gathering>();
   private readonly done: string[] = [];
   private kept: { text: string; at: number }[] = [];
@@ -306,6 +315,7 @@ export class Lora {
     if (this.address) this.mesh.disconnect();
     if (this.reconnect) clearTimeout(this.reconnect);
     this.reconnect = null;
+    this.failedTries = 0;
     this.idle();
     this.queue = [];
     for (const track of this.tracks.values()) track.queued = 0;
@@ -734,6 +744,7 @@ export class Lora {
     if (state === 'connecting') {
       this.status = 'connecting';
     } else if (state === 'up') {
+      this.failedTries = 0;
       // Linked: it tells its settings first, then what it hears.
       this.status = 'starting';
       this.mesh.write(wantConfig(CONFIG_ONLY));
@@ -742,7 +753,10 @@ export class Lora {
       this.detail = this.restarting ? t(RESTARTING) : detail;
       this.restarting = false;
       this.idle();
-      if (again && !this.reconnect) this.reconnect = setTimeout(() => this.connect(), this.timing.reconnectAfter);
+      // A link that came up and dropped tries again soon (counted anew once up); one that never
+      // comes up, later each time.
+      this.failedTries += 1;
+      if (again && !this.reconnect) this.reconnect = setTimeout(() => this.connect(), reconnectWait(this.timing.reconnectAfter, this.failedTries));
     }
     this.changed();
   }

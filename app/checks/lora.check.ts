@@ -9,14 +9,14 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 
 import { setCore, type Core } from '../lib/core';
 import { randomBytes } from '../lib/crypto';
 import { E2E, toBase64Url, type Received } from '../lib/e2e';
-import { atMostPower, keepRadio, Lora, packetKey, piecesOf, type LoraSent, type LoraTiming, type RadioStore, type SavedRadio } from '../lib/lora';
+import { atMostPower, keepRadio, Lora, packetKey, piecesOf, reconnectWait, type LoraSent, type LoraTiming, type RadioStore, type SavedRadio } from '../lib/lora';
 import { phoneCountry, regionFor, suggestion, zoneCountry } from '../lib/lora-region';
 import { loraSent, loraSentFrom, loraSentState } from '../lib/lora-sent';
 import { ADMIN_APP, CONFIG_ONLY, fromRadio, loraWith, PRIVATE_APP, quieted, readFromRadio, TEXT_APP, toRadioPacket, type FromRadio } from '../lib/meshtastic';
@@ -238,6 +238,13 @@ test('pieces lost on the air are made up from the spares, and more lost than spa
   assert.equal(b.came.length, 2);
   a.lora.turnOff();
   b.lora.turnOff();
+});
+
+test('a radio that does not link is tried later each time, and soon again once it linked (#156)', () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 9].map((n) => reconnectWait(30_000, n)), [30_000, 60_000, 120_000, 240_000, 300_000, 300_000, 300_000]);
+  const lora = readFileSync('lib/lora.ts', 'utf8');
+  assert.match(lora, /setTimeout\(\(\) => this\.connect\(\), reconnectWait\(this\.timing\.reconnectAfter, this\.failedTries\)\)/);
+  assert.match(lora, /state === 'up'\) \{\n\s+this\.failedTries = 0;/);
 });
 
 test('a radio turned on links, tells its name and region, and is one slow link', async () => {
