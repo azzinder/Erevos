@@ -172,8 +172,8 @@ jobs:
           rm -f app/android/app/release.keystore
           unzip -l erevos-android.apk 'lib/arm64-v8a/*' | grep -q 'erevos' \
             || { echo "::error::The Erevos core is missing from the APK"; unzip -l erevos-android.apk 'lib/*'; exit 1; }
-          unzip -v erevos-android.apk 'lib/arm64-v8a/liblyrebird.so' | grep -q 'Defl.*liblyrebird' \
-            || { echo "::error::lyrebird (Tor bridges) is missing from the APK, or Android would not unpack it"; unzip -v erevos-android.apk 'lib/*'; exit 1; }
+          unzip -v erevos-android.apk 'lib/arm64-v8a/liblyrebird.so' | grep -q 'Stored.*liblyrebird' \
+            || { echo "::error::lyrebird (Tor bridges) is missing from the APK, or the APK makes Android unpack its libraries"; unzip -v erevos-android.apk 'lib/*'; exit 1; }
           apksigner="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner"
           "$apksigner" verify --print-certs erevos-android.apk | tee signature
           if grep -i 'certificate SHA-1 digest' signature | tr -d ':' | grep -qi 5e8f16062ea3cd2c4a0d547876baa6f38cabf625; then

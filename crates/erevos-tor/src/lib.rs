@@ -26,20 +26,22 @@
 //!
 //! Where Tor is blocked it can go through bridges instead ([`Bridges`]): plain
 //! ones, or ones a pluggable transport hides (obfs4, Snowflake, WebTunnel,
-//! meek), which the lyrebird program the app carries speaks. With bridges, Tor
+//! meek), which lyrebird speaks, running inside the app and listening on 127.0.0.1 for Tor
+//! (app/../transports/inproc). With bridges, Tor
 //! never connects to its relays straight: when no bridge answers, nothing goes.
 //!
 //! Not audited.
 
 use std::collections::HashMap;
-use std::path::{Path, PathBuf};
+use std::net::SocketAddr;
+use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
 use arti_client::config::pt::TransportConfigBuilder;
 use arti_client::config::{
-    BoolOrAuto, BridgeConfigBuilder, CfgPath, PtTransportName, Reconfigure, TorClientConfig, TorClientConfigBuilder,
+    BoolOrAuto, BridgeConfigBuilder, PtTransportName, Reconfigure, TorClientConfig, TorClientConfigBuilder,
 };
 use arti_client::{DormantMode, IsolationToken, StreamPrefs, TorClient};
 use futures_util::{SinkExt, StreamExt};
@@ -149,8 +151,9 @@ pub struct Bridges {
     /// Bridge lines, as bridges.torproject.org gives them, such as
     /// `obfs4 192.0.2.1:443 <fingerprint> cert=… iat-mode=0`. None: no bridges.
     pub lines: Vec<String>,
-    /// The lyrebird program, for the lines that name a pluggable transport.
-    pub transports: Option<PathBuf>,
+    /// Where each pluggable transport listens (lyrebird inside the app), by its name, for the lines
+    /// that name one. Empty: none in this build.
+    pub transports: Vec<(String, SocketAddr)>,
 }
 
 /// The pluggable transports lyrebird speaks, as bridge lines name them.
@@ -161,6 +164,18 @@ fn transport_of(line: &str) -> Option<&str> {
     let first = line.split_whitespace().next()?;
     let address = first.contains(':') || first.parse::<std::net::IpAddr>().is_ok();
     (!address).then_some(first)
+}
+
+/// Where the transports listen, from lyrebird's lines `<transport> <address>`; a line that is not
+/// one is left out.
+pub fn listening(lines: &str) -> Vec<(String, SocketAddr)> {
+    lines
+        .lines()
+        .filter_map(|line| {
+            let (name, at) = line.trim().split_once(' ')?;
+            Some((name.to_string(), at.trim().parse().ok()?))
+        })
+        .collect()
 }
 
 /// Arti's configuration: its folders, and the bridges if there are any.
@@ -182,21 +197,21 @@ fn configure(state_dir: &Path, cache_dir: &Path, bridges: &Bridges) -> Result<To
             if !TRANSPORTS.contains(&name) {
                 return Err(format!("Erevos has no {name} for its bridges"));
             }
-            if bridges.transports.is_none() {
+            if !bridges.transports.iter().any(|(listening, _)| listening == name) {
                 return Err("This build of Erevos has no obfs4, Snowflake, WebTunnel or meek: only plain bridges work in it".to_string());
             }
         }
         let bridge: BridgeConfigBuilder = line.parse().map_err(|e| format!("not a bridge line: {e}"))?;
         config.bridges().bridges().push(bridge);
     }
-    if let Some(path) = &bridges.transports {
-        let protocols = TRANSPORTS.iter().map(|name| name.parse::<PtTransportName>()).collect::<std::result::Result<Vec<_>, _>>();
+    // Each transport already listening (a transport Tor did not start, «unmanaged» in Arti's words).
+    for (name, at) in &bridges.transports {
+        if !TRANSPORTS.contains(&name.as_str()) {
+            continue;
+        }
+        let protocol = name.parse::<PtTransportName>().map_err(|e| e.to_string())?;
         let mut transport = TransportConfigBuilder::default();
-        transport
-            .protocols(protocols.map_err(|e| e.to_string())?)
-            .path(CfgPath::new_literal(path.clone()))
-            // Started only when a bridge needs it.
-            .run_on_startup(false);
+        transport.protocols(vec![protocol]).proxy_addr(*at);
         config.bridges().transports().push(transport);
     }
     config.build().map_err(|e| e.to_string())
@@ -992,7 +1007,7 @@ mod tests {
         let dir = std::env::temp_dir().join("erevos-tor-check");
         let bridges = Bridges {
             lines: lines.iter().map(|line| line.to_string()).collect(),
-            transports: transports.map(PathBuf::from),
+            transports: transports.map(listening).unwrap_or_default(),
         };
         configure(&dir.join("state"), &dir.join("cache"), &bridges)
     }
@@ -1014,13 +1029,18 @@ mod tests {
     fn goes_through_bridges_only_when_given() {
         assert!(configured(&[], None).is_ok());
         assert!(configured(&[PLAIN], None).is_ok());
-        assert!(configured(&[OBFS4, PLAIN], Some("/data/app/lib/arm64/liblyrebird.so")).is_ok());
+        let all = "obfs4 127.0.0.1:41001\nsnowflake 127.0.0.1:41002\nwebtunnel 127.0.0.1:41003\nmeek_lite 127.0.0.1:41004";
+        assert!(configured(&[OBFS4, PLAIN], Some(all)).is_ok());
+        // Only the transports listening: obfs4 without its listener is refused.
+        let err = configured(&[OBFS4], Some("snowflake 127.0.0.1:41002")).unwrap_err();
+        assert!(err.contains("no obfs4"), "{err}");
         // A transport the app does not carry is never left to Tor to go around.
         let err = configured(&[OBFS4], None).unwrap_err();
         assert!(err.contains("no obfs4"), "{err}");
-        let err = configured(&["conjure 192.0.2.30:443 0123456789ABCDEF0123456789ABCDEF01234567"], Some("/x")).unwrap_err();
+        let err = configured(&["conjure 192.0.2.30:443 0123456789ABCDEF0123456789ABCDEF01234567"], Some(all)).unwrap_err();
         assert!(err.contains("no conjure"), "{err}");
-        assert!(configured(&["obfs4 not-a-bridge"], Some("/x")).is_err());
+        assert!(configured(&["obfs4 not-a-bridge"], Some(all)).is_err());
+        assert_eq!(listening("obfs4 127.0.0.1:1\n\nbad\nmeek_lite 127.0.0.1:2"), vec![("obfs4".to_string(), "127.0.0.1:1".parse().unwrap()), ("meek_lite".to_string(), "127.0.0.1:2".parse().unwrap())]);
         assert_eq!(transport_of(OBFS4), Some("obfs4"));
         assert_eq!(transport_of(PLAIN), None);
         assert_eq!(transport_of("[2001:db8::1]:443 0123456789ABCDEF0123456789ABCDEF01234567"), None);
@@ -1039,7 +1059,7 @@ mod tests {
             .collect();
         assert_eq!(lines.len(), 9);
         let lines: Vec<&str> = lines.iter().map(String::as_str).collect();
-        assert!(configured(&lines, Some("/x")).is_ok());
+        assert!(configured(&lines, Some("obfs4 127.0.0.1:41001\nsnowflake 127.0.0.1:41002")).is_ok());
         for line in lines {
             assert!(line.parse::<BridgeConfigBuilder>().is_ok(), "{line}");
         }

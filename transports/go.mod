@@ -1,12 +1,18 @@
 // Tor's pluggable transports for the Android app's Tor bridges: lyrebird (obfs4, Snowflake,
 // WebTunnel, meek), pinned here at its release 0.9.0 with everything it is built from (go.sum).
-// app/modules/erevos-core/android/build.gradle builds it for each Android ABI with the NDK, as
-// liblyrebird.so. To move to a newer release: go get -tool <lyrebird>/cmd/lyrebird@<version>.
+// app/modules/erevos-core/android/build.gradle builds inproc/ (lyrebird's transports run inside the
+// app) for each Android ABI with the NDK, as the library liblyrebird.so. To move to a newer
+// release: go get -tool <lyrebird>/cmd/lyrebird@<version>.
 module erevos/transports
 
 go 1.26.0
 
 tool gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/lyrebird/cmd/lyrebird
+
+require (
+	gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/lyrebird v0.0.0-20261006105937-89d54872b176
+	golang.org/x/net v0.59.0
+)
 
 require (
 	filippo.io/edwards25519 v1.2.0 // indirect
@@ -62,13 +68,11 @@ require (
 	github.com/xtaci/smux v1.5.56 // indirect
 	gitlab.com/yawning/edwards25519-extra v0.0.0-20231005122941-2149dcafc266 // indirect
 	gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/goptlib v1.6.0 // indirect
-	gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/lyrebird v0.0.0-20261006105937-89d54872b176 // indirect
 	gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/ptutil v0.0.0-20250815012447-418f76dcf315 // indirect
 	gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/snowflake/v2 v2.14.1 // indirect
 	gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/webtunnel v0.0.7 // indirect
 	golang.org/x/crypto v0.57.0 // indirect
 	golang.org/x/mod v0.41.0 // indirect
-	golang.org/x/net v0.59.0 // indirect
 	golang.org/x/sync v0.23.0 // indirect
 	golang.org/x/sys v0.48.0 // indirect
 	golang.org/x/text v0.42.0 // indirect

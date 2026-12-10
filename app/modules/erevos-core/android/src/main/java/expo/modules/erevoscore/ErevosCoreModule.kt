@@ -139,15 +139,13 @@ class ErevosCoreModule : Module() {
 
     // Relay requests through Tor (crates/erevos-tor), through the bridges given one per line, if
     // any. Tor keeps its state in the app's own folders. The pluggable transports for bridges
-    // (lyrebird) come as a program named like a native library, as Android runs a program only
-    // from where it unpacks those (this module's build.gradle); a build without it has only
-    // plain bridges, and Tor says so rather than going without them.
+    // (lyrebird, transports/inproc) run inside the app, started only for bridges that need one;
+    // a build without them has only plain bridges, and Tor says so rather than going without them.
     AsyncFunction("torStart") { bridges: String ->
       val context = appContext.reactContext ?: throw IllegalStateException("No app context")
       val state = File(context.filesDir, "tor").apply { mkdirs() }
       val cache = File(context.cacheDir, "tor").apply { mkdirs() }
-      val lyrebird = File(context.applicationInfo.nativeLibraryDir, "liblyrebird.so")
-      val transports = if (lyrebird.canExecute()) lyrebird.path else ""
+      val transports = if (ErevosTransports.needed(bridges)) ErevosTransports.listening(File(context.filesDir, "pt")) else ""
       tor {
         ErevosCoreNative.torStart(state.path.toByteArray(), cache.path.toByteArray(), bridges.toByteArray(), transports.toByteArray())
       }
@@ -221,6 +219,35 @@ private val speechThread = Dispatchers.Default.limitedParallelism(1)
 
 // The JNI functions in crates/erevos-ffi/src/android.rs. The library is built into the app by
 // this module's build.gradle.
+/** Tor's pluggable transports (lyrebird) inside the app: where each listens, one per line. */
+internal object ErevosTransports {
+  private val loaded: Boolean by lazy {
+    try {
+      System.loadLibrary("lyrebird")
+      true
+    } catch (e: UnsatisfiedLinkError) {
+      false
+    }
+  }
+
+  @JvmStatic private external fun start(stateDir: ByteArray): ByteArray
+
+  /** Whether a bridge line names a transport: its first word, unless that is the address. */
+  fun needed(bridges: String): Boolean = bridges.lines().any { line ->
+    val first = line.trim().split(Regex("\\s+")).firstOrNull().orEmpty()
+    first.isNotEmpty() && !first.contains(':') && !first.first().isDigit()
+  }
+
+  /** Started once for the life of the app; empty when this build has none or they could not start. */
+  @Synchronized
+  fun listening(state: File): String {
+    if (!loaded) return ""
+    state.mkdirs()
+    val said = String(start(state.path.toByteArray()))
+    return if (said.startsWith("error ")) "" else said
+  }
+}
+
 /** AES-256-GCM: what was sealed, then the 16-byte tag, as app/lib/crypto.ts seals everywhere. */
 internal object Gcm {
   private fun cipher(mode: Int, key: ByteArray, nonce: ByteArray): javax.crypto.Cipher {

@@ -1,0 +1,50 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+//go:build android
+
+package main
+
+/*
+#include <jni.h>
+#include <stdlib.h>
+
+static char *erevos_bytes(JNIEnv *env, jbyteArray array) {
+	jsize n = (*env)->GetArrayLength(env, array);
+	char *out = malloc(n + 1);
+	if (!out) return NULL;
+	(*env)->GetByteArrayRegion(env, array, 0, n, (jbyte *)out);
+	out[n] = 0;
+	return out;
+}
+
+static jbyteArray erevos_array(JNIEnv *env, const char *bytes, jsize n) {
+	jbyteArray array = (*env)->NewByteArray(env, n);
+	if (array) (*env)->SetByteArrayRegion(env, array, 0, n, (const jbyte *)bytes);
+	return array;
+}
+*/
+import "C"
+
+import "unsafe"
+
+// ErevosTransports.start (ErevosCoreModule.kt): the transports' SOCKS ports, one line each, or
+// "error <what>" when they could not start.
+//
+//export Java_expo_modules_erevoscore_ErevosTransports_start
+func Java_expo_modules_erevoscore_ErevosTransports_start(env *C.JNIEnv, _ C.jclass, stateDir C.jbyteArray) C.jbyteArray {
+	dir := C.erevos_bytes(env, stateDir)
+	if dir == nil {
+		// cgo takes JNI's references for numbers (uintptr): 0 is null.
+		return 0
+	}
+	defer C.free(unsafe.Pointer(dir))
+	out, err := start(C.GoString(dir))
+	if err != nil {
+		out = "error " + err.Error()
+	}
+	text := C.CString(out)
+	defer C.free(unsafe.Pointer(text))
+	return C.erevos_array(env, text, C.jsize(len(out)))
+}

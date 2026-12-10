@@ -197,6 +197,10 @@ and 0.1.15 never came out.
   (and English), not in some thirty others; Erevos's core library keeps no names of its own insides and builds the
   code of others that is not cryptography for size, while encrypting, signing, unlocking and writing out voice
   messages stay at full speed; the computer app carries Chromium's words only in Erevos's languages.
+- **Much less room taken on the phone**: Tor's bridges (obfs4, Snowflake, WebTunnel, meek) now run inside Erevos as
+  a library, not as a program Tor starts. Android ran such a program only from native libraries it had unpacked, so it
+  unpacked them all on install: now they stay packed in the app and are read from there, about 80 MB less for Erevos
+  and 190 MB less for Erevos+ on the phone. Bridges work as before.
 - **Two native libraries fewer on Android**: files and pictures are encrypted and hashed by Android itself, with the
   phone's own instructions for it, and keys from passwords made by Erevos's core, which the app carries anyway, not by
   OpenSSL in a library of its own (react-native-quick-crypto and Nitro): about 3.6 MB less to download and 10 MB less

@@ -31,8 +31,9 @@ existed has no core: the chat then says it cannot encrypt, and leaves the relay 
 Tor bridges also need Go, 1.26 or later, once (`sudo pacman -S go`, or go.dev/dl). The build then
 builds lyrebird, Tor's pluggable transports (obfs4, Snowflake, WebTunnel, meek), from
 `transports/go.mod` at the top of the repository, with the NDK's compiler for each ABI, and the
-app carries it as `liblyrebird.so`. It is a program Tor starts, so Android must unpack the native
-libraries on install (`plugins/with-native-programs.js`). Go fetches what lyrebird is built from
+app carries it as `liblyrebird.so`, a library that runs inside the app (`transports/inproc`): each
+transport listens on 127.0.0.1 and Tor reaches it there, so Android unpacks no native library
+(`plugins/with-native-programs.js`). Go fetches what lyrebird is built from
 through proxy.golang.org, checked against `transports/go.sum`.
 
 ## Not done

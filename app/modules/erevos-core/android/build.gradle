@@ -21,11 +21,11 @@ def cargoHome = System.getenv('CARGO_HOME') ?: "${System.getProperty('user.home'
 def cargo = new File(cargoHome, 'bin/cargo').canExecute() ? "${cargoHome}/bin/cargo" : 'cargo'
 
 // Tor bridges hide Tor with a pluggable transport: lyrebird, Tor's own (obfs4, Snowflake,
-// WebTunnel, meek), in Go, pinned in transports/go.mod at the top of the repository. It is a
-// program that Tor starts, and Android runs programs only from where it unpacks the native
-// libraries, so it is built for each ABI with the NDK's compiler and carried as liblyrebird.so
-// (plugins/with-native-programs.js has Android unpack it). It goes through the NDK, not plain
-// Go, so that it looks names up the phone's own way. Go is needed once (README.md).
+// WebTunnel, meek), in Go, pinned in transports/go.mod at the top of the repository. It runs
+// inside the app as a library, liblyrebird.so (transports/inproc), each transport listening on
+// 127.0.0.1 for Tor: a program would need Android to unpack every native library to run it. It is
+// built for each ABI with the NDK's compiler, so that it looks names up the phone's own way. Go is
+// needed once (README.md).
 def ptLibs = layout.buildDirectory.dir('ptJniLibs').get().asFile
 def goAbis = [
   'arm64-v8a': [arch: 'arm64', clang: 'aarch64-linux-android'],
@@ -35,8 +35,6 @@ def goAbis = [
 ]
 def goRoot = System.getenv('GOROOT')
 def go = goRoot && new File(goRoot, 'bin/go').canExecute() ? "${goRoot}/bin/go" : 'go'
-def lyrebird = 'gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/lyrebird/cmd/lyrebird'
-def lyrebirdVersion = '0.9.0'
 
 android {
   namespace 'expo.modules.erevoscore'
@@ -106,17 +104,17 @@ def buildRustCore = tasks.register('buildRustCore', Exec) {
 
 def buildTransports = abis.findAll { goAbis[it] }.collect { abi ->
   tasks.register("buildTransports-${abi}", Exec) {
-    description = "Builds lyrebird (transports/go.mod) for ${abi}, as liblyrebird.so."
+    description = "Builds lyrebird (transports/inproc) for ${abi}, as the library liblyrebird.so."
     def module = new File(repoRoot, 'transports')
     def program = new File(ptLibs, "${abi}/liblyrebird.so")
     workingDir module
-    inputs.files(new File(module, 'go.mod'), new File(module, 'go.sum'))
+    inputs.files(new File(module, 'go.mod'), new File(module, 'go.sum'), fileTree(new File(module, 'inproc')))
     outputs.file(program)
-    commandLine go, 'build', '-trimpath', '-buildvcs=false',
+    commandLine go, 'build', '-trimpath', '-buildvcs=false', '-buildmode=c-shared',
       // anet, which Snowflake's WebRTC uses to list the phone's networks, reaches into Go's own
       // net package, as Tor's builds of it allow.
-      "-ldflags=-s -w -buildid= -checklinkname=0 -X main.lyrebirdVersion=${lyrebirdVersion}",
-      '-o', program.path, lyrebird
+      '-ldflags=-s -w -buildid= -checklinkname=0',
+      '-o', program.path, './inproc'
 
     doFirst {
       def ready = false

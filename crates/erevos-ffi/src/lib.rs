@@ -526,8 +526,8 @@ pub fn pbkdf2_sha256(password: &[u8], salt: &[u8], cost: &[u8]) -> Result<Vec<u8
 
 /// Relay requests through Tor (erevos_tor), with byte arrays in and out as
 /// the JNI calls take them: paths and addresses are UTF-8, a connection's
-/// handle is 8 bytes, big-endian. Bridges come one per line, and the
-/// pluggable transports program as its path, empty when there is none.
+/// handle is 8 bytes, big-endian. Bridges come one per line, and where the
+/// pluggable transports listen one per line too, `<transport> <address>`.
 #[cfg(feature = "tor")]
 pub mod tor {
     use super::Result;
@@ -543,7 +543,7 @@ pub mod tor {
     pub fn start(state_dir: &[u8], cache_dir: &[u8], bridges: &[u8], transports: &[u8]) -> Result<Vec<u8>> {
         let bridges = erevos_tor::Bridges {
             lines: text(bridges)?.lines().map(str::trim).filter(|line| !line.is_empty()).map(String::from).collect(),
-            transports: Some(text(transports)?).filter(|path| !path.is_empty()).map(std::path::PathBuf::from),
+            transports: erevos_tor::listening(text(transports)?),
         };
         erevos_tor::start(text(state_dir)?.as_ref(), text(cache_dir)?.as_ref(), bridges)?;
         Ok(Vec::new())

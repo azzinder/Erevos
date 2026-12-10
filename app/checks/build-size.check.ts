@@ -94,3 +94,23 @@ test('the computer app carries Chromium\'s words only in Erevos\'s languages', (
   const langs = desktop.build.electronLanguages ?? [];
   for (const lang of ['en-US', 'el', 'de', 'es', 'fr', 'it', 'pt-BR', 'hr', 'sr']) assert.ok(langs.includes(lang), lang);
 });
+
+test('lyrebird runs inside the app, so Android unpacks no native library', () => {
+  const app = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+  const repo = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+  assert.match(app('plugins/with-native-programs.js'), /'expo\.useLegacyPackaging': 'false'/);
+  const gradle = app('modules/erevos-core/android/build.gradle');
+  assert.match(gradle, /'-buildmode=c-shared'/);
+  assert.match(gradle, /'\.\/inproc'/);
+  const kotlin = app('modules/erevos-core/android/src/main/java/expo/modules/erevoscore/ErevosCoreModule.kt');
+  assert.match(kotlin, /System\.loadLibrary\("lyrebird"\)/);
+  assert.doesNotMatch(kotlin, /nativeLibraryDir|canExecute/);
+  assert.match(repo('transports/inproc/jni_android.go'), /\/\/export Java_expo_modules_erevoscore_ErevosTransports_start/);
+  // Tor takes them as transports already listening, never as a program it starts.
+  assert.match(repo('crates/erevos-tor/src/lib.rs'), /\.proxy_addr\(\*at\)/);
+  for (const workflow of ['release.yml', 'release-lite.yml', 'release-android.yml']) {
+    const text = repo(`.github/workflows/${workflow}`);
+    assert.doesNotMatch(text, /Defl\.\*liblyrebird/, workflow);
+    assert.match(text, /Stored\.\*liblyrebird/, workflow);
+  }
+});
