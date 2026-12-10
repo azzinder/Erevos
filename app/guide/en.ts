@@ -3313,6 +3313,8 @@ password, once you type it.
   Any chat joins any other, and joined to one of a person's chats, it is joined to all of them. Only you join them:
   Erevos never does it because a name, a photo or a number looks the same. Each chat keeps its own network and its
   own keys, so check them in that chat; nothing is sent on one network for another. **Not them** undoes it.
+  A chat already joined to someone else shows what comes with it before you choose; **Not them** on it gives back both
+  people as they were. With no other network on, turn one on in **Modules**.
 - **New contact** and **Edit:** first and last name, company and job title, as many numbers, emails and addresses
   as you need, each with its kind (**Mobile**, **Home**, **Work**, **Other**), a birthday (day/month/year, or
   day/month) and a note. A new contact is kept **On this phone only**, or in an account the phone syncs contacts

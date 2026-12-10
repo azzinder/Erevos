@@ -23,7 +23,8 @@ and 0.1.15 never came out.
 - **One person on every network** (#141, Erevos+): any chat joins any other, Erevos's and those on XMPP, Nostr, Matrix,
   Telegram, Signal, Session and Messenger, from a contact or from any chat held down under **Same person elsewhere**;
   joined to one of a person's chats, a chat is joined to all. By hand only, never by a name, photo or number that
-  looks the same; each opens on its own network with its own keys.
+  looks the same; each opens on its own network with its own keys. A chat already joined to someone else shows what
+  comes with it before you choose, and **Not them** gives back both people as they were.
 - **Ready to go?** (#142): an outing shows one list on each phone, the maps, where you are, the radio, who is in, the
   last heard, I'm fine on a timer and the batteries, under **Ready to go** or **Not ready yet**; never ready with a map
   missing.

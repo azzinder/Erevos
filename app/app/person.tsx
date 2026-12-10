@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, type Href } from 'expo-router';
 
 import { OtherNetworksCard } from '../components/other-networks';
-import { Page, Text } from '../components/ui';
+import { Button, Card, Page, Text } from '../components/ui';
 import { t } from '../lib/i18n';
 import { isOwner } from '../lock/contacts-data';
 
@@ -20,7 +20,16 @@ export default function Person() {
   return (
     <Page>
       <Text variant="title">{name || t('Same person elsewhere')}</Text>
-      {key ? <OtherNetworksCard keys={[key]} /> : <Text tone="muted">{t('This chat cannot be joined to another.')}</Text>}
+      {key ? (
+        <OtherNetworksCard keys={[key]} alone={
+            <Card>
+              <Text tone="muted">{t('Turn on another network in Modules to join this chat to the same person there.')}</Text>
+              <Button title={t('Open Modules')} kind="secondary" compact onPress={() => router.push('/modules' as Href)} />
+            </Card>
+          } />
+      ) : (
+        <Text tone="muted">{t('This chat cannot be joined to another.')}</Text>
+      )}
     </Page>
   );
 }

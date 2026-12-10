@@ -270,7 +270,7 @@ export function ChatActions({ target, place, where, undo = false, onClose, onCha
       },
     });
   }
-    if (readMark) {
+  if (readMark) {
     const mark = readMark;
     rows.push({
       label: mark.label,

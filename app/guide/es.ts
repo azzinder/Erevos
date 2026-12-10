@@ -3577,6 +3577,8 @@ los abre tras el bloqueo de Erevos: con contraseña, en cuanto la escribes.
   queda unido a todos. Solo tú los unes: Erevos nunca lo hace porque un nombre, una foto o un número parezcan iguales.
   Cada chat conserva su red y sus claves, así que compruébalas en ese chat; nada se envía por una red para otra. **No
   es** lo deshace.
+  Un chat ya unido a otra persona muestra, antes de elegir, lo que viene con él; **No es** devuelve a ambas personas
+  como estaban. Sin otra red activa, activa una en **Módulos**.
 - **Contacto nuevo** y **Editar:** nombre y apellidos, empresa y cargo, tantos números, emails y direcciones como
   necesites, cada uno con su tipo (**Móvil**, **Casa**, **Trabajo**, **Otro**), un cumpleaños (día/mes/año, o
   día/mes) y una nota. Un contacto nuevo se guarda **Solo en este teléfono**, o en una cuenta con la que el teléfono

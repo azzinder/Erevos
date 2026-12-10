@@ -4,7 +4,7 @@
 
 // One person on every network (#141, lib/person-links.ts, components/other-networks.tsx): any chat
 // joins any other, by hand only; joined to one of a person's chats, a chat is joined to all; parted,
-// the chats it held together stay together.
+// it takes along only what came with it, so a join undone gives back what was before.
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
@@ -48,17 +48,53 @@ test('any chat joins any other; joined to one of a person, it is joined to all, 
   assert.deepEqual(joinedTo(['sealed:a1b2c3d4'], joined([], ['sealed:a1b2c3d4'], 'matrix:!r:s')), ['matrix:!r:s']);
 });
 
-test('parted, a chat takes none of the others with it, and those it held together stay together', () => {
-  // xmpp is the middle: telegram — xmpp — erevos, xmpp — signal.
+test("parted from a person, a chat takes along only what came with it; this side's joins stay", () => {
+  // From telegram's screen: xmpp joined to it; from xmpp's own: erevos and signal.
   const links = [
     { owner: 'telegram:1', row: 'xmpp:a@b' },
     { owner: 'xmpp:a@b', row: `erevos:${E}` },
     { owner: 'xmpp:a@b', row: 'signal:+30' },
   ];
-  const left = parted(links, 'xmpp:a@b');
-  assert.deepEqual(joinedTo(['xmpp:a@b'], left), []);
-  assert.deepEqual([...personOf(['telegram:1'], left)].sort(), [`erevos:${E}`, 'signal:+30', 'telegram:1']);
-  assert.deepEqual(parted([{ owner: 'telegram:1', row: 'xmpp:a@b' }], 'xmpp:a@b'), []);
+  const left = parted(links, ['telegram:1'], 'xmpp:a@b');
+  assert.deepEqual(joinedTo(['telegram:1'], left), []);
+  assert.deepEqual(joinedTo(['xmpp:a@b'], left).sort(), [`erevos:${E}`, 'signal:+30']);
+  // Joined from telegram's own screen, they stay with telegram when xmpp goes.
+  const own = [
+    { owner: 'telegram:1', row: 'xmpp:a@b' },
+    { owner: 'telegram:1', row: `erevos:${E}` },
+    { owner: 'xmpp:a@b', row: 'signal:+30' },
+  ];
+  const kept = parted(own, ['telegram:1'], 'xmpp:a@b');
+  assert.deepEqual(joinedTo(['telegram:1'], kept), [`erevos:${E}`]);
+  assert.deepEqual(joinedTo(['xmpp:a@b'], kept), ['signal:+30']);
+  // Reached through another of this side, it goes on its own.
+  const through = parted(own, ['telegram:1'], 'signal:+30');
+  assert.deepEqual(joinedTo(['telegram:1'], through).sort(), [`erevos:${E}`, 'xmpp:a@b']);
+  assert.deepEqual(parted([{ owner: 'telegram:1', row: 'xmpp:a@b' }], ['xmpp:a@b'], 'telegram:1'), []);
+  assert.equal(parted(own, ['telegram:1'], 'telegram:1').length, own.length);
+});
+
+test("joining a chat already in another person, then undoing it, gives back both people as they were, from either side", () => {
+  // Person B: telegram — signal. Person A: xmpp alone. Telegram joined to A from xmpp's screen.
+  const before = joined([], ['telegram:1'], 'signal:+30');
+  const fused = joined(before, ['xmpp:a@b'], 'telegram:1');
+  assert.deepEqual([...personOf(['xmpp:a@b'], fused)].sort(), ['signal:+30', 'telegram:1', 'xmpp:a@b']);
+  for (const [keys, key] of [
+    [['xmpp:a@b'], 'telegram:1'],
+    [['signal:+30'], 'xmpp:a@b'],
+    [['telegram:1'], 'xmpp:a@b'],
+  ] as const) {
+    const back = parted(fused, keys, key);
+    assert.deepEqual(back, before, `${keys[0]} parts ${key}`);
+    assert.deepEqual(joinedTo(['xmpp:a@b'], back), []);
+    assert.deepEqual(joinedTo(['telegram:1'], back), ['signal:+30']);
+  }
+  // The chooser says what comes along, and the page has something to say with nothing to join.
+  const view = read('../components/other-networks.tsx');
+  assert.match(view, /t\('Comes with: \{names\}'/);
+  assert.match(view, /partPerson\(spacePlace\(\), keys, key\)/);
+  assert.match(view, /return alone;/);
+  assert.match(read('../app/person.tsx'), /alone=\{/);
 });
 
 test('the kept joins are read strictly, any network', () => {
@@ -78,7 +114,7 @@ test("an edition's own networks add their chats; the card and the hold menu show
   assert.match(read('../app/index.tsx'), /onSamePerson=\{\(key, name\) => router\.push\(`\/person\?key=\$\{encodeURIComponent\(key\)\}/);
   const view = read('../components/other-networks.tsx');
   assert.match(view, /const added = addedPersonChats\(\);/);
-  assert.match(view, /rows\.length === 0 && added\.length === 0 && joinedTo\(keys, others\)\.length === 0\)\) return null;/);
+  assert.match(view, /rows\.length === 0 && added\.length === 0 && joinedTo\(keys, others\)\.length === 0\) return alone;/);
   assert.match(view, /joinPerson\(spacePlace\(\), keys, key\)/);
   assert.match(read('../lib/sealed-contacts.ts'), /others: joined\(data\.others, keys, other\)\.slice\(-MAX_LINKS\)/);
 });

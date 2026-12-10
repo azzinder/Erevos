@@ -3586,6 +3586,8 @@ blocco di Erevos: con una password, appena l’hai inserita.
   è unita a tutte. Solo tu le unisci: Erevos non lo fa mai perché un nome, una foto o un numero sembrano uguali. Ogni
   chat tiene la sua rete e le sue chiavi, quindi controllale in quella chat; nulla è inviato su una rete per
   un’altra. **Non è** lo annulla.
+  Una chat già unita a qualcun altro mostra, prima di scegliere, cosa arriva con lei; **Non è** restituisce le due
+  persone com’erano. Senza un’altra rete attiva, attivane una in **Moduli**.
 - **Nuovo contatto** e **Modifica:** nome e cognome, azienda e qualifica, tutti i numeri, le email e gli indirizzi che
   ti servono, ognuno con il suo tipo (**Cellulare**, **Casa**, **Lavoro**, **Altro**), un compleanno (giorno/mese/anno,
   o giorno/mese) e una nota. Un nuovo contatto viene salvato **Solo su questo telefono**, o in un account con cui il

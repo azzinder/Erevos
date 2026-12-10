@@ -3780,6 +3780,8 @@ Sperre von Erevos öffnet: mit Passwort, sobald du es eingibst.
   anderen verbinden, und mit einem Chat einer Person verbunden, ist er mit allen verbunden. Nur du verbindest sie:
   Erevos tut es nie, weil ein Name, ein Foto oder eine Nummer gleich aussieht. Jeder Chat behält sein Netz und seine
   Schlüssel, prüfe sie also in diesem Chat; nichts geht über ein Netz für ein anderes. **Nicht sie** hebt es auf.
+  Ein Chat, der schon mit jemand anderem verbunden ist, zeigt vor der Wahl, was mitkommt; **Nicht sie** gibt beide
+  Personen zurück, wie sie waren. Ist kein anderes Netzwerk an, schalte eins unter **Module** ein.
 - **Neuer Kontakt** und **Bearbeiten:** Vor- und Nachname, Firma und Position, so viele Nummern, E-Mail-Adressen und
   Adressen, wie du brauchst, jede mit ihrer Art (**Mobil**, **Privat**, **Geschäftlich**, **Andere**), ein Geburtstag
   (Tag/Monat/Jahr oder Tag/Monat) und eine Notiz. Ein neuer Kontakt wird **Nur auf diesem Telefon** gespeichert oder in

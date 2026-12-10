@@ -162,9 +162,9 @@ export async function joinPerson(place: Place, keys: readonly string[], other: s
   await changePlace(place, (data) => ({ ...data, others: joined(data.others, keys, other).slice(-MAX_LINKS) }));
 }
 
-/** Parts the chat `key` from the person it was joined to (lib/person-links.ts parted). */
-export async function partPerson(place: Place, key: string): Promise<void> {
-  await changePlace(place, (data) => ({ ...data, others: parted(data.others, key).slice(-MAX_LINKS) }));
+/** Parts the chat `key` from the person of `keys` (lib/person-links.ts parted). */
+export async function partPerson(place: Place, keys: readonly string[], key: string): Promise<void> {
+  await changePlace(place, (data) => ({ ...data, others: parted(data.others, keys, key).slice(-MAX_LINKS) }));
 }
 
 /** Makes a sealed contact the Erevos contact `identity`, or no Erevos contact with ''. */

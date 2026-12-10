@@ -76,17 +76,14 @@ export function joined(links: readonly OtherLink[], keys: readonly string[], oth
 }
 
 /**
- * The links with `key` parted from its person: none of its own joins stay, and the chats it held
- * together stay together, each joined to the first of them.
+ * The links with `key` parted from the person of `keys` (the card's or the chat's whose screen it
+ * is): only its joins to that side go, so what came along with it when it was joined leaves with it,
+ * and a join just made, undone, gives back the two people as they were. The chats joined on this
+ * side, to this screen's chat or through another of its own, stay.
  */
-export function parted(links: readonly OtherLink[], key: string): OtherLink[] {
-  const near: string[] = [];
-  for (const { owner, row } of links) {
-    if (owner === key && !near.includes(row)) near.push(row);
-    if (row === key && !near.includes(owner)) near.push(owner);
-  }
-  const kept = links.filter((link) => link.owner !== key && link.row !== key);
-  const [first, ...rest] = near;
-  for (const other of rest) if (!personOf([first], kept).has(other)) kept.push({ owner: first, row: other });
-  return kept;
+export function parted(links: readonly OtherLink[], keys: readonly string[], key: string): OtherLink[] {
+  if (!key || keys.includes(key)) return [...links];
+  const without = links.filter((link) => link.owner !== key && link.row !== key);
+  const side = personOf(keys, without);
+  return links.filter((link) => !((link.owner === key && side.has(link.row)) || (link.row === key && side.has(link.owner))));
 }

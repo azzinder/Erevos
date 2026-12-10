@@ -3748,6 +3748,8 @@ derrière le verrou d’Erevos : avec un mot de passe, une fois que tu l’as ta
   fait jamais parce qu’un nom, une photo ou un numéro se ressemblent. Chaque discussion garde son réseau et ses
   clés, vérifiez-les donc dans cette discussion ; rien n’est envoyé sur un réseau pour un autre. **Pas elle**
   l’annule.
+  Une discussion déjà jointe à quelqu’un d’autre montre, avant le choix, ce qui vient avec ; **Pas elle** rend les
+  deux personnes comme elles étaient. Sans autre réseau actif, active-en un dans **Modules**.
 - **Nouveau contact** et **Modifier** : prénom et nom, entreprise et poste, autant de numéros, d’e-mails et d’adresses
   qu’il te faut, chacun avec son type (**Mobile**, **Domicile**, **Travail**, **Autre**), un anniversaire
   (jour/mois/année, ou jour/mois) et une note. Un nouveau contact est gardé **Seulement sur ce téléphone**, ou dans un

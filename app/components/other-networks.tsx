@@ -13,7 +13,7 @@ import { matrixNow, onMatrixChange } from '../lib/matrix-store';
 import { useModules } from '../lib/modules';
 import { nostrDmNow, onNostrDmChange } from '../lib/nostr-dm-store';
 import { addedPersonChats, type PersonChat } from '../lib/person-chats';
-import { accountOf, chatKey, joinedTo, personOf } from '../lib/person-links';
+import { accountOf, chatKey, joinedTo, networkOf, personOf } from '../lib/person-links';
 import { joinPerson, loadPlace, partPerson, spacePlace } from '../lib/sealed-contacts';
 import { onXmppChange, xmppNow } from '../lib/xmpp-store';
 import type { OtherLink } from '../lock/contacts-data';
@@ -32,10 +32,13 @@ function erevosRow(identity: string, name: string): InboxRow {
   return { identity, name, last: '', mine: false, mark: 0, at: 0, unread: 0, timer: 0, imported: false, avatar: null, sms: '', lastSms: false };
 }
 
-type Shown = { key: string; name: string; note: string; row: InboxRow | null; open: () => void };
+type Shown = { key: string; name: string; note: string; row: InboxRow | null; open: (() => void) | null; comes?: string };
 
-/** `keys`: the card's names for its joins (lib/person-links.ts cardOwners), or the chat's own (chatKey); the first is the one joined to. */
-export function OtherNetworksCard({ keys }: { keys: string[] }) {
+/**
+ * `keys`: the card's names for its joins (lib/person-links.ts cardOwners), or the chat's own (chatKey); the first is the one joined to.
+ * `alone`: what shows when there is nothing to join to, no other network being on; nothing without it.
+ */
+export function OtherNetworksCard({ keys, alone = null }: { keys: string[]; alone?: ReactElement | null }) {
   const modules = useModules();
   const [others, setOthers] = useState<OtherLink[] | null>(null);
   const [people, setPeople] = useState<PersonChat[]>([]);
@@ -77,7 +80,8 @@ export function OtherNetworksCard({ keys }: { keys: string[] }) {
   for (const chat of [...people, ...rows.map((row) => ({ key: chatKey(row), row, network: NETWORK[row.network ?? ''] ?? '' })), ...added])
     if (chat.key && !chats.has(chat.key)) chats.set(chat.key, chat);
   // Only with another network on: Erevos's chats alone are one network, with nothing to join across.
-  if (others === null || (rows.length === 0 && added.length === 0 && joinedTo(keys, others).length === 0)) return null;
+  if (others === null) return null;
+  if (rows.length === 0 && added.length === 0 && joinedTo(keys, others).length === 0) return alone;
 
   const cardOf = (key: string): ContactCard | undefined =>
     key.startsWith('sealed:') ? cards.find((c) => c.sealed?.id === key.slice(7)) : key.startsWith('phone:') ? cards.find((c) => c.phone?.lookup === key.slice(6)) : undefined;
@@ -88,11 +92,19 @@ export function OtherNetworksCard({ keys }: { keys: string[] }) {
       return { key, name: shownName(chat.row), note: account ? `${chat.network} · ${account}` : chat.network, row: chat.row, open: () => router.push(rowHref(chat.row) as Href) };
     }
     const card = cardOf(key);
-    return card ? { key, name: card.name, note: t('Contact card'), row: null, open: () => router.push(cardHref(card) as Href) } : null;
+    if (card) return { key, name: card.name, note: t('Contact card'), row: null, open: () => router.push(cardHref(card) as Href) };
+    // A chat no longer here (its network off, the chat gone, or a card not read yet): still shown, to part it.
+    if (/^(sealed|phone):/.test(key) && !cardsWanted) return null;
+    return { key, name: accountOf(key) || key, note: [NETWORK[networkOf(key)] ?? networkOf(key), t('Not here now')].filter(Boolean).join(' · '), row: null, open: null };
   };
   const mine = joinedTo(keys, others)
     .map(shown)
     .filter((item): item is Shown => !!item);
+  // What a chat already joined to another person brings along when it is joined here.
+  const along = (key: string): string => {
+    const names = [...personOf([key], others)].filter((other) => other !== key).map((other) => shown(other)?.name ?? '').filter(Boolean);
+    return names.length > 0 ? t('Comes with: {names}', { names: names.join(', ') }) : '';
+  };
   const person = personOf(keys, others);
   const free = [...chats.values()].filter((chat) => !person.has(chat.key) && !chat.row.invited);
 
@@ -102,11 +114,11 @@ export function OtherNetworksCard({ keys }: { keys: string[] }) {
     read();
   };
   const part = async (key: string) => {
-    await partPerson(spacePlace(), key).catch(() => undefined);
+    await partPerson(spacePlace(), keys, key).catch(() => undefined);
     read();
   };
 
-  const line = (item: Shown, action: ReactElement) => (
+  const line = (item: Shown, action: ReactElement | null) => (
     <Row key={item.key}>
       {item.row ? <RowFace row={item.row} size={32} /> : null}
       <View style={{ flex: 1 }}>
@@ -114,6 +126,11 @@ export function OtherNetworksCard({ keys }: { keys: string[] }) {
         <Text variant="caption" tone="muted" numberOfLines={1} ellipsizeMode="middle">
           {item.note}
         </Text>
+        {item.comes ? (
+          <Text variant="caption">
+            {item.comes}
+          </Text>
+        ) : null}
       </View>
       {action}
     </Row>
@@ -124,7 +141,7 @@ export function OtherNetworksCard({ keys }: { keys: string[] }) {
       <Text variant="label" tone="muted">
         {t('On other networks')}
       </Text>
-      {mine.map((item) => line(item, <Button title={t('Message')} kind="secondary" compact onPress={item.open} />))}
+      {mine.map((item) => line(item, item.open ? <Button title={t('Message')} kind="secondary" compact onPress={item.open} /> : null))}
       {mine.length > 0 ? (
         <Text variant="caption" tone="muted">
           {t('Each writes on its own network, with its own keys: check them in each chat. Nothing goes on one network for another.')}
@@ -133,7 +150,11 @@ export function OtherNetworksCard({ keys }: { keys: string[] }) {
       {choosing ? (
         <>
           {free.length === 0 ? <Text tone="muted">{t('No other chat to join.')}</Text> : null}
-          {free.map((chat) => line(shown(chat.key)!, <Button title={t('This is them')} compact onPress={() => void join(chat.key)} />))}
+          {free.map((chat) => {
+            const item = shown(chat.key)!;
+            const comes = along(chat.key);
+            return line({ ...item, comes }, <Button title={t('This is them')} compact onPress={() => void join(chat.key)} />);
+          })}
           <TextButton title={t('Cancel')} onPress={() => setChoosing(false)} />
         </>
       ) : (

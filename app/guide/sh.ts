@@ -3402,6 +3402,8 @@ upišete.
   osobe, spojen je sa svima. Samo ti ih spajaš: Erevos to nikad ne radi zato što ime, fotografija ili broj izgledaju
   isto. Svaki razgovor zadržava svoju mrežu i svoje ključeve, pa ih provjeri u tom razgovoru; ništa se ne šalje
   jednom mrežom za drugu. **Nije** to poništava.
+  Razgovor već spojen s nekim drugim pokazuje, pre izbora, šta dolazi s njim; **Nije** vraća obe osobe kakve su bile.
+  Bez druge uključene mreže, uključi jednu u **Moduli**.
 - **Novi kontakt** i **Uredi:** ime i prezime, firma i radno mjesto, onoliko brojeva, e-mail adresa i adresa koliko
   vam treba, svaki sa svojom vrstom (**Mobilni**, **Kuća**, **Posao**, **Ostalo**), rođendan (dan/mjesec/godina, ili
   dan/mjesec) i bilješka. Novi kontakt čuva se **Samo na ovom telefonu** ili na nalogu s kojim telefon sinhronizuje
