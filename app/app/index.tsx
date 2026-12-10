@@ -900,6 +900,15 @@ function Home() {
   // is what opening it does (the other side may be told, timed messages start), so it can be taken
   // back until then. One swiped again while it waits is left as it is.
   const readLater = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  // Held down, what a swipe to the right does (#148): read, or not read, or nothing.
+  function readMarkOf(item: InboxRow): { label: string; run: () => void } | null {
+    if (!listPlace || item.invited) return null;
+    if (toRead([item]).length > 0) return { label: t('Mark as read'), run: () => swipeRead(item) };
+    if (item.marked) return { label: t('Mark as read'), run: () => void markUnread(listPlace, item.identity, false).catch(() => undefined) };
+    if (item.sms || item.locked) return null;
+    return { label: t('Mark as not read'), run: () => void markUnread(listPlace, item.identity, true, item.at).catch(() => undefined) };
+  }
+
   function swipeRead(item: InboxRow) {
     const key = item.identity;
     if (readLater.current.has(key)) return;
@@ -1358,6 +1367,7 @@ function Home() {
         undo
         onClose={() => setChatTarget(null)}
         onChanged={() => reload.current()}
+        readMark={chatTarget ? readMarkOf(chatTarget) : null}
       />
       {feed.sheet}
       <Sheet visible={door} onClose={closeDoor}>

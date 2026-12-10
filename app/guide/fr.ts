@@ -399,7 +399,7 @@ appareils, chiffrées de bout en bout entre eux comme tes discussions : le serve
   ou se supprime par un appui long.}
 - **Lu d’un balayage :** sur l’écran d’accueil, balaie vers la droite une discussion avec des messages non lus, loin du
   bord gauche de l’écran, et elle est marquée comme lue une fois **Annuler** parti, comme en l’ouvrant : l’autre côté
-  peut apprendre que tu l’as lue, et les messages minutés démarrent. Depuis le bord gauche, le balayage change toujours d’onglet. Une discussion sans rien à lire, avec le même glissement, est marquée **non lue**, avec un point, sur cet appareil seulement : l’autre côté n’en sait rien. L’ouvrir depuis la liste, ou un nouveau message, enlève le point ; un nouveau glissement aussi.
+  peut apprendre que tu l’as lue, et les messages minutés démarrent. Depuis le bord gauche, le balayage change toujours d’onglet. Une discussion sans rien à lire, avec le même glissement, est marquée **non lue**, avec un point, sur cet appareil seulement : l’autre côté n’en sait rien. L’ouvrir depuis la liste, ou un nouveau message, enlève le point ; un nouveau glissement aussi. Maintenue appuyée, une discussion offre la même chose avec **Marquer comme lu** ou **Marquer comme non lu**.
 
 ### Réglages
 

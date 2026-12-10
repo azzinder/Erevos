@@ -382,7 +382,7 @@ extremo entre ellos como tus chats: el servidor solo las lleva cifradas.
   elimina manteniéndola pulsada.}
 - **Leído deslizando:** en la pantalla de inicio, desliza hacia la derecha un chat con mensajes sin leer, lejos del borde
   izquierdo de la pantalla, y queda marcado como leído cuando se va **Deshacer**, como al abrirlo: la otra parte puede
-  saber que lo leíste, y los mensajes temporales empiezan. Desde el borde izquierdo, deslizar sigue cambiando la pestaña. Un chat sin nada por leer, con el mismo deslizamiento, queda marcado **como no leído**, con un punto, solo en este dispositivo: el otro lado no se entera. Abrirlo desde la lista, o un mensaje nuevo, quita el punto; deslizarlo otra vez también.
+  saber que lo leíste, y los mensajes temporales empiezan. Desde el borde izquierdo, deslizar sigue cambiando la pestaña. Un chat sin nada por leer, con el mismo deslizamiento, queda marcado **como no leído**, con un punto, solo en este dispositivo: el otro lado no se entera. Abrirlo desde la lista, o un mensaje nuevo, quita el punto; deslizarlo otra vez también. Mantenido pulsado, un chat ofrece lo mismo como **Marcar como leído** o **Marcar como no leído**.
 
 ### Ajustes
 

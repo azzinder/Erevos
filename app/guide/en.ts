@@ -360,7 +360,7 @@ carries them only sealed.
   down.}
 - **Read with a swipe:** on the home screen, swipe a chat with unread messages to the right, away from the screen's left
   edge, and it is marked read once **Undo** goes, as opening it would: the other side may be told
-  you read it, and timed messages start. From the left edge the swipe still changes the tab. A chat with nothing to read swiped the same way is marked **not read**, with a dot, on this device only: the other side is not told. Opening it from the list, or a new message, takes the dot away; swiping it again does too.
+  you read it, and timed messages start. From the left edge the swipe still changes the tab. A chat with nothing to read swiped the same way is marked **not read**, with a dot, on this device only: the other side is not told. Opening it from the list, or a new message, takes the dot away; swiping it again does too. Held down, a chat offers the same as **Mark as read** or **Mark as not read**.
 
 ### Settings
 

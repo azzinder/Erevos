@@ -12,6 +12,8 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Swipe to the right on home** (#148): a chat swiped to the right away from the left edge is marked read, or not read,
+  again (every such swipe went to the tabs); held down, a chat offers **Mark as read** or **Mark as not read** too.
 - **No stall after unlocking with a large Collection** (#146): a copy to its server that was whole within a day lists
   the server's folder no more on each unlock (**Copy now** and once a day still do), a listing is read in small steps,
   and photos go to Immich as they are read, never whole in the app's memory.

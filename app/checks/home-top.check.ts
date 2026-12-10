@@ -117,7 +117,13 @@ test('a row swiped to the right marks its chat read past READ_SWIPE, or by a fli
   assert.equal(tabsSwipe(TABS_EDGE + 1), false);
   const row = readFileSync(new URL('../components/swipe-row.tsx', import.meta.url), 'utf8');
   // A shut row takes a swipe to the right only with something to do (read, or mark not read) and away from the edge.
-  assert.match(row, /!!now\.current\.onRight && !tabsSwipe\(g\.x0\)/);
+  // Where it started, from where the finger is: `x0` is 0 until a row has the swipe (#148).
+  assert.match(row, /!!now\.current\.onRight && !tabsSwipe\(g\.moveX - g\.dx\)/);
+  assert.doesNotMatch(row, /tabsSwipe\(g\.x0\)/);
+  // Held down, the same: Mark as read, or Mark as not read (#148).
+  const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
+  assert.match(home, /readMark=\{chatTarget \? readMarkOf\(chatTarget\) : null\}/);
+  assert.match(readFileSync(new URL('../components/chat-actions.tsx', import.meta.url), 'utf8'), /if \(readMark\) \{/);
   const chatRow = readFileSync(new URL('../components/chat-row.tsx', import.meta.url), 'utf8');
   assert.match(chatRow, /const lit = \(row\.unread > 0 \|\| !!row\.marked\) && !row\.muted;/);
 });

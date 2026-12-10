@@ -181,8 +181,10 @@ export function muteRow(row: InboxRow, place: ChatListPlace, where: NetworkWhere
  * `onDeleteContact`: in hidden chats, asks to delete the messages of a contact's chat (by identity),
  * as its Details do; without it, home's own way (lib/chat-delete.ts).
  */
-export function ChatActions({ target, place, where, undo = false, onClose, onChanged, onDeleteContact }: {
+export function ChatActions({ target, place, where, undo = false, onClose, onChanged, onDeleteContact, readMark = null }: {
   target: InboxRow | null;
+  /** Mark as read, or as not read, as a swipe to the right does on home (#148): null where neither is. */
+  readMark?: { label: string; run: () => void } | null;
   place: ChatListPlace | null;
   where: NetworkWhere;
   undo?: boolean;
@@ -252,6 +254,16 @@ export function ChatActions({ target, place, where, undo = false, onClose, onCha
     { label: pinned ? t('Unpin') : t('Pin to the top'), run: pin, ...(matrixRoom ? { note: t('As your favourite on Matrix: your other Matrix apps show it so too.') } : {}) },
     { label: archived ? t('Unarchive') : t('Archive'), run: archive },
   ];
+  if (readMark) {
+    const mark = readMark;
+    rows.push({
+      label: mark.label,
+      run: () => {
+        onClose();
+        mark.run();
+      },
+    });
+  }
   if (canNotifyChats) rows.push({ label: row.muted ? t('Unmute this chat') : t('Mute this chat'), run: mute });
   const kind = kindOf(row).kind;
   if (!row.locked && ((kind === 'contact' && (onDeleteContact || place.pocket === undefined)) || kind === 'group')) rows.push({ label: t('Delete messages'), run: deleteMessages, danger: true });

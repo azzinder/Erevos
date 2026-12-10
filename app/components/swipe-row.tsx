@@ -79,11 +79,13 @@ export function SwipeRow({ muted, onMute, onArchive, onRead, onUnread, archived 
     () =>
       PanResponder.create({
         // Only to the side: to the left, or to the right on an open row, or on a shut one with
-        // something to read when it starts away from the edge (from the edge it is the tabs').
+        // something to read when it starts away from the edge (from the edge it is the tabs'). Where
+        // it started is where the finger is less how far it went: `x0` is set only once a row has
+        // the swipe, 0 until then, which left every swipe to the right to the tabs (#148).
         onMoveShouldSetPanResponder: (_, g) =>
           Math.abs(g.dx) > SWIPE_START &&
           Math.abs(g.dx) > Math.abs(g.dy) * 2 &&
-          (g.dx < 0 || open.current || (!!now.current.onRight && !tabsSwipe(g.x0))),
+          (g.dx < 0 || open.current || (!!now.current.onRight && !tabsSwipe(g.moveX - g.dx))),
         onPanResponderGrant: (_, g) => {
           if (shutOpen && shutOpen !== shutThis) shutOpen();
           reading.current = !open.current && g.dx > 0;

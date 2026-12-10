@@ -400,7 +400,7 @@ Der Server trägt sie nur verschlüsselt.
   archiviert oder gelöscht, indem du sie gedrückt hältst.}
 - **Mit einem Wischen gelesen:** Wische auf dem Startbildschirm einen Chat mit ungelesenen Nachrichten nach rechts, nicht
   vom linken Rand aus, und er wird als gelesen markiert, sobald **Rückgängig** verschwindet, wie beim Öffnen: Die
-  andere Seite erfährt vielleicht, dass du ihn gelesen hast, und Nachrichten mit Timer beginnen. Vom linken Rand aus wechselt das Wischen weiter den Tab. Ein Chat ohne Ungelesenes wird mit derselben Wischgeste **als ungelesen** markiert, mit einem Punkt, nur auf diesem Gerät: die andere Seite erfährt nichts. Öffnest du ihn aus der Liste oder kommt eine neue Nachricht, verschwindet der Punkt; ebenso bei erneutem Wischen.
+  andere Seite erfährt vielleicht, dass du ihn gelesen hast, und Nachrichten mit Timer beginnen. Vom linken Rand aus wechselt das Wischen weiter den Tab. Ein Chat ohne Ungelesenes wird mit derselben Wischgeste **als ungelesen** markiert, mit einem Punkt, nur auf diesem Gerät: die andere Seite erfährt nichts. Öffnest du ihn aus der Liste oder kommt eine neue Nachricht, verschwindet der Punkt; ebenso bei erneutem Wischen. Lange gedrückt bietet ein Chat dasselbe als **Als gelesen markieren** oder **Als ungelesen markieren**.
 
 ### Einstellungen
 

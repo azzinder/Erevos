@@ -383,7 +383,7 @@ criptografadas de ponta a ponta entre eles como as suas conversas: o servidor s�
   última aba não faz nada: volte dali com a seta de voltar.{~ Uma conversa de SMS é arquivada ou apagada segurando-a.}
 - **Lida com um deslize:** na tela inicial, deslize para a direita uma conversa com mensagens não lidas, longe da borda
   esquerda da tela, e ela fica marcada como lida quando **Desfazer** some, como ao abri-la: o outro lado pode saber
-  que você leu, e as mensagens temporárias começam. A partir da borda esquerda, o deslize continua mudando a aba. Uma conversa sem nada para ler, com o mesmo deslize, fica marcada **como não lida**, com um ponto, só neste dispositivo: o outro lado não sabe. Abrir pela lista, ou uma mensagem nova, tira o ponto; deslizar de novo também.
+  que você leu, e as mensagens temporárias começam. A partir da borda esquerda, o deslize continua mudando a aba. Uma conversa sem nada para ler, com o mesmo deslize, fica marcada **como não lida**, com um ponto, só neste dispositivo: o outro lado não sabe. Abrir pela lista, ou uma mensagem nova, tira o ponto; deslizar de novo também. Mantida pressionada, uma conversa oferece o mesmo como **Marcar como lida** ou **Marcar como não lido**.
 
 ### Configurações
 

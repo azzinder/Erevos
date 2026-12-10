@@ -371,7 +371,7 @@ kraj među njima kao vaši razgovori: server ih prenosi samo šifrirane.
   njemu.}
 - **Pročitano prevlačenjem:** na početnom ekranu prevuci udesno razgovor s nepročitanim porukama, dalje od lijeve ivice
   ekrana, i označen je kao pročitan kad nestane **Poništi**, kao da ga otvaraš: druga strana može saznati da je
-  pročitan, a poruke s tajmerom počinju. Od lijeve ivice prevlačenje i dalje mijenja karticu. Razgovor bez nepročitanog, istim prevlačenjem, označava se **kao nepročitan**, tačkom, samo na ovom uređaju: druga strana ništa ne saznaje. Otvaranje s liste ili nova poruka uklanja tačku; isto i ponovno prevlačenje.
+  pročitan, a poruke s tajmerom počinju. Od lijeve ivice prevlačenje i dalje mijenja karticu. Razgovor bez nepročitanog, istim prevlačenjem, označava se **kao nepročitan**, tačkom, samo na ovom uređaju: druga strana ništa ne saznaje. Otvaranje s liste ili nova poruka uklanja tačku; isto i ponovno prevlačenje. Dugo pritisnut, razgovor nudi isto kao **Označi kao pročitano** ili **Označi kao nepročitano**.
 
 ### Postavke
 

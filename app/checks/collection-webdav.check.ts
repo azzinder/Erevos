@@ -806,10 +806,10 @@ t('a copy of its own, whole within a day, lists nothing; one asked for, or a day
   assert.equal(trusted.done, trusted.total);
   assert.deepEqual(dav.asked, []);
   await copyToServer(p);
-  assert.ok(dav.asked.some((a) => a.startsWith('PROPFIND')));
+  assert.ok((dav.asked as string[]).some((a: string) => a.startsWith('PROPFIND')));
   dav.asked.length = 0;
   await copyToServer(p, undefined, () => Date.now() + TRUSTED_MS + 1, { trust: true });
-  assert.ok(dav.asked.some((a) => a.startsWith('PROPFIND')));
+  assert.ok((dav.asked as string[]).some((a: string) => a.startsWith('PROPFIND')));
   assert.ok(readSource('app/collection-settings.tsx').includes('scheduleServerCopy(place, 0, true)'));
 });
 
