@@ -9,17 +9,36 @@ import { useContext, useEffect, useState } from 'react';
 // left open under another keeps its place, but what moves on it can rest. Outside a screen of
 // a navigator (the password screen, a sheet of its own), it counts as in front.
 
+// It changes only once a screen's slide or fade has ended (#156): told at once on focus and blur,
+// both screens drew again and stopped or started their ribbons as the slide began, and the slide
+// stuttered. Where no transition ends (a tab, motion off), it changes a little after.
+export const FRONT_SETTLES_MS = 450;
+
 export function useScreenInFront(): boolean {
   const navigation = useContext(NavigationContext);
   const [front, setFront] = useState(() => navigation?.isFocused() ?? true);
   useEffect(() => {
     if (!navigation) return;
-    setFront(navigation.isFocused());
-    const shown = navigation.addListener('focus', () => setFront(true));
-    const hidden = navigation.addListener('blur', () => setFront(false));
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const settle = () => {
+      if (timer) clearTimeout(timer);
+      timer = null;
+      setFront(navigation.isFocused());
+    };
+    const later = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(settle, FRONT_SETTLES_MS);
+    };
+    settle();
+    const shown = navigation.addListener('focus', later);
+    const hidden = navigation.addListener('blur', later);
+    // Native stack screens say when their slide ended (not in every navigator's event types).
+    const ended = (navigation.addListener as (name: string, run: () => void) => () => void)('transitionEnd', settle);
     return () => {
+      if (timer) clearTimeout(timer);
       shown();
       hidden();
+      ended();
     };
   }, [navigation]);
   return front;

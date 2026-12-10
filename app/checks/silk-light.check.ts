@@ -33,9 +33,18 @@ test('the grain is a small picture repeated, one per light and dark', () => {
 
 test('ribbons are kept as a layer and move only on the screen in front', () => {
   const silk = src('components/silk.tsx');
-  assert.match(silk, /renderToHardwareTextureAndroid/);
+  // No Android layer of its own (#156): a texture larger than the screen for each, on each screen.
+  assert.doesNotMatch(silk, /renderToHardwareTextureAndroid/);
   assert.match(silk, /useScreenInFront\(\)/);
   assert.match(silk, /if \(!front\) \{\n\s+t\.stopAnimation\(\);\n\s+return;/, 'behind, they stop where they are, not back at the start');
+});
+
+test('the screen in front changes only once the slide has ended, not as it starts (#156)', () => {
+  const front = src('lib/screen-front.ts');
+  assert.match(front, /'transitionEnd', settle/);
+  assert.match(front, /addListener\('focus', later\)/);
+  assert.match(front, /addListener\('blur', later\)/);
+  assert.doesNotMatch(front, /addListener\('(focus|blur)', \(\) => setFront/);
 });
 
 test('dots, grid and stars are one picture each', () => {
@@ -48,7 +57,7 @@ test('dots, grid and stars are one picture each', () => {
   assert.equal(starsXml(400, 800, '#abcdef', true), stars, 'the same stars each time');
   const walls = src('components/wallpapers.tsx');
   assert.doesNotMatch(walls, /function Dots\(|function Stars\(|function Grid\(/);
-  assert.match(walls, /renderToHardwareTextureAndroid/);
+  assert.doesNotMatch(walls, /renderToHardwareTextureAndroid/);
 });
 
 test('opened sealed photos are kept to a limit, the least shown going first', () => {

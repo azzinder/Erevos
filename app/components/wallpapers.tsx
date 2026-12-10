@@ -112,7 +112,7 @@ export function WallpaperView({ pattern, width, height, ground, accent, dark, ph
   if (pattern === 'silk') return <Silk ground={ground} accent={accent} dark={dark} moving={moving} />;
   const ink = withAlpha(accent, pattern === 'grid' ? (dark ? 0.14 : 0.12) : pattern === 'stripes' ? (dark ? 0.07 : 0.06) : dark ? 0.32 : 0.28);
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: ground, overflow: 'hidden' }]} renderToHardwareTextureAndroid shouldRasterizeIOS>
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: ground, overflow: 'hidden' }]} shouldRasterizeIOS>
       {pattern === 'dots' ? <Marks xml={dotsXml(ink)} /> : null}
       {pattern === 'grid' ? <Marks xml={gridXml(ink)} /> : null}
       {pattern === 'stripes' ? <Stripes width={width} height={height} ink={ink} /> : null}

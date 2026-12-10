@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Smooth slides with Silk again (#156)**: with the Silk wallpaper, going from one screen to another
+  stuttered since the lighter Silk. Each ribbon had a picture of its own larger than the screen, made
+  anew on each screen as it slid in, and the ribbons stopped and started just as the slide began. Now
+  the ribbons have no such picture, and rest or move only once the slide has ended.
 - **Groups open again (#154)**: opening a group, a locked one too, stopped the app at once; the group
   screen asked React for one more thing once the group was read than before it, and React stops on that. An
   SMS conversation could do the same. A check now reads every screen for it.

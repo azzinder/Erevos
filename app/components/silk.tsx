@@ -16,7 +16,7 @@ import { gradientStyle } from './glass';
 // come from a wide faint stroke of the same colours rather than a blur filter, which phones draw slowly.
 // Behind them lie the northern lights (#145 Η): soft clouds of the same colours; over all, a fine
 // film grain, a small picture of specks repeated (FABLE! lightness A1: it was an SVG of 240 squares
-// built anew on every screen). Each ribbon is drawn once and its picture moved (A2), and only on the
+// built anew on every screen). Each ribbon is moved by the native driver, without an Android layer of its own (A2, #156), and only on the
 // screen in front: one left open under another rests (A3).
 
 const BLUE = '#6E9EE6';
@@ -128,9 +128,10 @@ function Ribbon({ xml, to, ms, moving, front }: { xml: string; to: (typeof RIBBO
     { scale: t.interpolate({ inputRange: [0, 1], outputRange: [1, to.grow] }) },
   ];
   return (
-    // Drawn once into a picture of its own, which then only moves, turns and grows: its paths are
-    // not drawn again on each frame.
-    <Animated.View style={[StyleSheet.absoluteFill, { transform }]} renderToHardwareTextureAndroid shouldRasterizeIOS>
+    // Moved, turned and grown by the native driver, which changes only how its drawing is placed:
+    // its paths are not drawn again on each frame. No layer of its own on Android (#156): three
+    // textures larger than the screen, made anew on every screen as it slid in, made the slides stutter.
+    <Animated.View style={[StyleSheet.absoluteFill, { transform }]} shouldRasterizeIOS>
       <SvgXml xml={xml} width="100%" height="100%" />
     </Animated.View>
   );
