@@ -6,7 +6,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, type StyleProp, type ViewStyle } from 'react-native';
 
-import { GUIDE_WHY, guideFor, guideLang } from '../guide';
+import { GUIDE_WHY, guideLang, useGuide } from '../guide';
 import { whyOf } from '../lib/guide';
 import { t } from '../lib/i18n';
 import { useColors } from '../theme/context';
@@ -26,7 +26,9 @@ export function WhyLink({ id, style }: { id: WhyId; style?: StyleProp<ViewStyle>
   const colors = useColors();
   const [open, setOpen] = useState(false);
   const lang = guideLang();
-  const why = whyOf(guideFor(lang), id, GUIDE_WHY[lang]);
+  // Null for the moment the guide's file is read (guide/sources.native.ts).
+  const sections = useGuide(lang);
+  const why = sections ? whyOf(sections, id, GUIDE_WHY[lang]) : null;
   if (!why) return null;
   return (
     <>

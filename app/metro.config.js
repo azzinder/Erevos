@@ -11,6 +11,9 @@ const { getDefaultConfig } = require('expo/metro-config');
 
 const config = getDefaultConfig(__dirname);
 
+// The guide's texts, read as files in the Android and iOS apps (guide/sources.native.ts).
+config.resolver.assetExts.push('txt');
+
 config.transformer.getTransformOptions = async () => ({
   transform: {
     experimentalImportSupport: true,

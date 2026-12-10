@@ -8,7 +8,7 @@ import { Pressable, View } from 'react-native';
 
 import { GuideBlockView } from '../../components/guide';
 import { Card, Page, Row, Text } from '../../components/ui';
-import { GUIDE_UI, guideFor, guideLang } from '../../guide';
+import { GUIDE_UI, guideLang, useGuide } from '../../guide';
 import { sectionAt } from '../../lib/guide';
 import { guideShown } from '../../lib/guide-shown';
 import { space } from '../../theme/colors';
@@ -21,7 +21,9 @@ export default function GuideSectionScreen() {
   useEffect(() => guideShown(), []);
   const lang = guideLang();
   const ui = GUIDE_UI[lang];
-  const sections = guideFor(lang);
+  // Null for the moment the guide's file is read (guide/sources.native.ts): the title alone shows.
+  const read = useGuide(lang);
+  const sections = read ?? [];
   // A link to a heading inside a section ("### … {#id}") opens that section.
   const at = sectionAt(sections, id);
   const section = sections[at];
@@ -34,7 +36,7 @@ export default function GuideSectionScreen() {
     return (
       <Page>
         <Text variant="title">{ui.title}</Text>
-        <Text tone="muted">{ui.missing}</Text>
+        {read ? <Text tone="muted">{ui.missing}</Text> : null}
       </Page>
     );
   }

@@ -190,6 +190,9 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **A smaller Android app, and only one language in memory**: the guide is no longer in the Android app's code but in
+  files beside it, which the APK keeps compressed, read the first time the guide (or a **Why?**) is opened; and only
+  the language Erevos is in, of its words and of the guide, is ever read into memory.
 - **Erevos starts with less**: each part of its code now runs the first time it is needed, not all of it as Erevos
   starts: screens, maps, networks and the guide never opened are never run. What hooks into the rest as it loads (Tor,
   the networks' chats, the servers' receiving) still runs at the start, and a check finds any such part left out.

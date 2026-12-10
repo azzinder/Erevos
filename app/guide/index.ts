@@ -4,16 +4,11 @@
 
 import { EDITION, guideNamed, ownNames, type Edition } from '../lib/edition';
 import { editionSource, parseGuide, type GuideSection } from '../lib/guide';
+import { useEffect, useState } from 'react';
+
 import { lang, type Lang } from '../lib/i18n';
 
-import { guide as de } from './de';
-import { guide as el } from './el';
-import { guide as en } from './en';
-import { guide as es } from './es';
-import { guide as fr } from './fr';
-import { guide as it } from './it';
-import { guide as pt } from './pt';
-import { guide as sh } from './sh';
+import { guideSourceNow, loadGuideSource } from './sources';
 
 /**
  * The user guide (Home → User guide), as in LPHL FASOULI: the same for everyone, in every language
@@ -24,7 +19,6 @@ export type GuideLang = Lang;
 
 export const GUIDE_LANGS: GuideLang[] = ['el', 'en', 'de', 'es', 'fr', 'it', 'pt', 'sh'];
 
-export const GUIDE_SOURCES: Record<GuideLang, string> = { de, el, en, es, fr, it, pt, sh };
 
 /** How each language's guide starts the paragraph that says why ("**Why:** …"). */
 export const GUIDE_WHY: Record<GuideLang, string> = {
@@ -148,16 +142,46 @@ export const PLUS_SECTIONS: readonly string[] = ['matrix', 'xmpp', 'nostr-chats'
 /** The sections of what only the plain Erevos and Erevos+ have, besides: Erevos Lite leaves them out too. */
 export const EREVOS_SECTIONS: readonly string[] = ['modules', 'sms', 'phone', 'collection'];
 
-export function guideFor(lang: GuideLang, edition: Edition = EDITION): GuideSection[] {
+/**
+ * The guide's sections in `lang`, or null while its text is not read yet: in the web and desktop
+ * apps it is in their code and always there; in the Android and iOS apps it is a file read as the
+ * guide is first asked for (guide/sources.native.ts, loadGuide, useGuide).
+ */
+export function guideFor(lang: GuideLang, edition: Edition = EDITION): GuideSection[] | null {
   const key = `${lang} ${edition}`;
   let sections = parsed.get(key);
   if (!sections) {
-    const source = editionSource(GUIDE_SOURCES[lang], edition);
+    const text = guideSourceNow(lang);
+    if (text === null) return null;
+    const source = editionSource(text, edition);
     sections = parseGuide(ownNames() ? guideNamed(source, edition) : source);
     parsed.set(key, sections);
   }
   if (edition === 'plus') return sections;
   return sections.filter((section) => !PLUS_SECTIONS.includes(section.id) && (edition !== 'lite' || !EREVOS_SECTIONS.includes(section.id)));
+}
+
+/** The guide's sections in `lang`, read first where it is a file. */
+export async function loadGuide(lang: GuideLang, edition: Edition = EDITION): Promise<GuideSection[]> {
+  await loadGuideSource(lang);
+  return guideFor(lang, edition) ?? [];
+}
+
+/** The guide's sections in `lang` for a screen: null for the moment its file is read, then drawn again. */
+export function useGuide(lang: GuideLang): GuideSection[] | null {
+  const now = guideFor(lang);
+  const [, setRead] = useState(0);
+  useEffect(() => {
+    if (now) return;
+    let live = true;
+    loadGuide(lang)
+      .then(() => live && setRead((n) => n + 1))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [lang, now]);
+  return now;
 }
 
 /** The guide shows in the app's language (lib/i18n.ts). */

@@ -10,7 +10,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { GUIDE_LANGS, GUIDE_SOURCES, GUIDE_WHY, guideFor } from '../guide/index';
+import { GUIDE_LANGS, GUIDE_WHY, guideFor } from '../guide/index';
+import { GUIDE_SOURCES } from '../guide/sources';
 import { parseGuide, sectionAt, whyOf } from '../lib/guide';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -37,7 +38,7 @@ test('every language has its label, and as many such paragraphs as English', () 
 test('each Why? has its paragraph in every language and edition, and its link opens that part', () => {
   for (const lang of GUIDE_LANGS) {
     for (const edition of ['plus', 'erevos', 'lite'] as const) {
-      const sections = guideFor(lang, edition);
+      const sections = guideFor(lang, edition)!;
       for (const id of IDS) {
         const why = whyOf(sections, id, GUIDE_WHY[lang]);
         assert.ok(why && why.title && why.text.length > 80, `${lang} ${edition} ${id}`);
@@ -46,14 +47,14 @@ test('each Why? has its paragraph in every language and edition, and its link op
       }
     }
   }
-  const el = guideFor('el', 'erevos');
+  const el = guideFor('el', 'erevos')!;
   assert.equal(whyOf(el, 'safety', GUIDE_WHY.el)?.title, 'Ο αριθμός ασφαλείας');
   assert.match(whyOf(el, 'backup', GUIDE_WHY.el)?.text ?? '', /^Ένα τηλέφωνο χάνεται/);
 });
 
 test('the link: the guide’s words in the app’s language, nothing where there are none, and on the four screens', () => {
   const link = read('../components/why-link.tsx');
-  assert.match(link, /const why = whyOf\(guideFor\(lang\), id, GUIDE_WHY\[lang\]\);\s*if \(!why\) return null;/);
+  assert.match(link, /const sections = useGuide\(lang\);\s*const why = sections \? whyOf\(sections, id, GUIDE_WHY\[lang\]\) : null;\s*if \(!why\) return null;/);
   assert.match(link, /<GuideText text=\{why\.text\} \/>/);
   assert.match(link, /router\.push\(\{ pathname: '\/guide\/\[id\]', params: \{ id \} \}\);/);
   assert.match(link, new RegExp(`export type WhyId = ${IDS.map((id) => `'${id}'`).join(' \\| ')};`));

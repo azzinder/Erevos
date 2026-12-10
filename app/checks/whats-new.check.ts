@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { GUIDE_SOURCES } from '../guide/index';
+import { GUIDE_SOURCES } from '../guide/sources';
 import { parseGuide, parseInline } from '../lib/guide';
 import { laterThan, VERSION_NAME } from '../lib/version-name';
 import { asPlus as asPlusForCheck, NEXT, VERSIONS, whatsNewFor, whatsNewOf, type Changes } from '../lib/whats-new';

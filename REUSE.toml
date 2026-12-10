@@ -7,7 +7,7 @@ version = 1
 path = [
   "**/*.json", "**/*.md", "**/*.png", "**/*.svg", "**/*.sig", "**/*.pem", "**/*.pub",
   "**/*.lock", "**/*.sum", "**/*.mod", "**/.gitignore", "**/*.desktop", "**/*.service",
-  "**/*.html", "sailfish/watch/data/*.conf",
+  "**/*.html", "sailfish/watch/data/*.conf", "app/assets/guide/*.txt",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 azzinder"

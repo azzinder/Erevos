@@ -42,7 +42,31 @@ export const LANG_LABELS: Record<Lang, string> = {
   sh: 'Srpskohrvatski',
 };
 
-const WORDS: Record<Exclude<Lang, 'en'>, Record<string, string>> = { el: EL, de: DE, es: ES, fr: FR, it: IT, pt: PT, sh: SH };
+// Each language's words are read only as it is asked for: with each module run as first used
+// (metro.config.js), only the language in use is ever run and held in memory (B3).
+const WORDS: Record<Exclude<Lang, 'en'>, Record<string, string>> = {
+  get el() {
+    return EL;
+  },
+  get de() {
+    return DE;
+  },
+  get es() {
+    return ES;
+  },
+  get fr() {
+    return FR;
+  },
+  get it() {
+    return IT;
+  },
+  get pt() {
+    return PT;
+  },
+  get sh() {
+    return SH;
+  },
+};
 
 // How each writes dates and times, when the phone's own is another language. Portuguese is
 // Brazilian, as its words are. Serbo-Croatian writes them as Bosnian does: in Latin letters,

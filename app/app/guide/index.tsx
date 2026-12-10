@@ -10,18 +10,21 @@ import { Pressable, View } from 'react-native';
 import { Divider } from '../../components/guide';
 import { named } from '../../lib/edition';
 import { Card, Input, Page, SectionTitle, Text } from '../../components/ui';
-import { GUIDE_UI, guideFor, guideLang } from '../../guide';
+import { GUIDE_UI, guideLang, useGuide } from '../../guide';
 import { searchGuide, type GuideSection } from '../../lib/guide';
 import { guideShown } from '../../lib/guide-shown';
 import { space, withAlpha } from '../../theme/colors';
 import { useColors } from '../../theme/context';
+
+const NONE: GuideSection[] = [];
 
 /** The user guide, as in LPHL FASOULI: its sections, and a search through all of them. */
 export default function GuideScreen() {
   const colors = useColors();
   const lang = guideLang();
   const ui = GUIDE_UI[lang];
-  const sections = guideFor(lang);
+  // Empty for the moment the guide's file is read (guide/sources.native.ts).
+  const sections = useGuide(lang) ?? NONE;
   const [query, setQuery] = useState('');
   useEffect(() => guideShown(), []);
   const hits = useMemo(() => searchGuide(sections, query), [sections, query]);

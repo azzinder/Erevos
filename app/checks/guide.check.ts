@@ -8,7 +8,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { GUIDE_LANGS, GUIDE_SOURCES, guideFor } from '../guide/index';
+import { GUIDE_LANGS, guideFor } from '../guide/index';
+import { GUIDE_SOURCES } from '../guide/sources';
 import { DE } from '../i18n/de/index';
 import { EL } from '../i18n/el/index';
 import { ES } from '../i18n/es/index';
@@ -90,7 +91,7 @@ test('a heading with an id of its own shows without it, and a link to it opens i
   assert.deepEqual<GuideBlock>(sections[1].blocks[0], { kind: 'heading', text: 'Inside', id: 'inside' });
   assert.deepEqual(['first', 'second', 'inside', 'nowhere'].map((id) => sectionAt(sections, id)), [0, 1, 1, -1]);
   for (const lang of GUIDE_LANGS) {
-    for (const section of guideFor(lang, 'plus')) {
+    for (const section of guideFor(lang, 'plus')!) {
       for (const text of section.blocks.flatMap(blockTexts)) assert.doesNotMatch(text, /\{#/, `${lang} ${section.id}`);
     }
   }
@@ -125,10 +126,10 @@ function inlineTexts(block: GuideBlock): string[] {
   }
 }
 
-const el = guideFor('el');
-const en = guideFor('en');
+const el = guideFor('el')!;
+const en = guideFor('en')!;
 /** The guide in every language it is written in: all of the app's. */
-const all = GUIDE_LANGS.map((lang) => [lang, guideFor(lang)] as const);
+const all = GUIDE_LANGS.map((lang) => [lang, guideFor(lang)!] as const);
 
 test('the guide is in every language of the app', () => {
   assert.deepEqual([...GUIDE_LANGS].sort(), [...LANGS].sort());
@@ -150,9 +151,9 @@ test('the guide has the same sections, in the same order and shape, in every lan
 });
 
 test("the plain Erevos's guide leaves out what only Erevos+ has, the same in every language", () => {
-  const liteEn = guideFor('en', 'erevos');
+  const liteEn = guideFor('en', 'erevos')!;
   for (const lang of GUIDE_LANGS) {
-    const lite = guideFor(lang, 'erevos');
+    const lite = guideFor(lang, 'erevos')!;
     assert.deepEqual(
       lite.map((s) => ({ id: s.id, blocks: s.blocks.map(shape) })),
       liteEn.map((s) => ({ id: s.id, blocks: s.blocks.map(shape) })),
@@ -165,7 +166,7 @@ test("the plain Erevos's guide leaves out what only Erevos+ has, the same in eve
       .flatMap((s) => s.blocks.flatMap(blockTexts).filter((t) => /(?<!Data )Matrix|XMPP/.test(t)).map((t) => `${lang} ${s.id}: ${t.slice(0, 120)}`));
     assert.deepEqual(said, [], lang);
     for (const edition of ['plus', 'erevos', 'lite'] as const) {
-      const left = guideFor(lang, edition).flatMap((s) => s.blocks.flatMap(blockTexts)).filter((t) => /\{[+-]|\[\+\]/.test(t));
+      const left = guideFor(lang, edition)!.flatMap((s) => s.blocks.flatMap(blockTexts)).filter((t) => /\{[+-]|\[\+\]/.test(t));
       assert.deepEqual(left, [], `${lang} ${edition}`);
     }
   }
@@ -264,7 +265,7 @@ test('no list marker is left inside a step, an item or a note', () => {
 
 test("Erevos Lite's guide says nothing of what it has not: no link to a section it leaves out, no SMS, no Collection, no Fasouli's payment requests", () => {
   for (const lang of GUIDE_LANGS) {
-    const sections = guideFor(lang, 'lite');
+    const sections = guideFor(lang, 'lite')!;
     // Sections, and the headings inside them that have an id of their own ("### … {#id}").
     const ids = new Set([...sections.map((s) => s.id), ...sections.flatMap((s) => s.blocks.flatMap((b) => (b.kind === 'heading' && b.id ? [b.id] : [])))]);
     for (const gone of ['sms', 'phone', 'collection', 'modules']) assert.ok(!ids.has(gone), `${lang} ${gone}`);
@@ -283,7 +284,7 @@ test("Erevos Lite's guide says nothing of what it has not: no link to a section 
       assert.ok(section.blocks.length > 0, `${lang} ${section.id}`);
     }
     // The payment requests are in the plain Erevos's, unmarked.
-    const plain = guideFor(lang, 'erevos').flatMap((s) => s.blocks.flatMap(inlineTexts)).join(' ');
+    const plain = guideFor(lang, 'erevos')!.flatMap((s) => s.blocks.flatMap(inlineTexts)).join(' ');
     assert.match(plain, /Fasouli\)/, lang);
     assert.doesNotMatch(plain, /\[~\]|\{~/, lang);
     assert.doesNotMatch(sections.flatMap((s) => s.blocks.flatMap(inlineTexts)).join(' '), /Fasouli\)/, lang);
@@ -292,9 +293,9 @@ test("Erevos Lite's guide says nothing of what it has not: no link to a section 
 
 test("Erevos Lite's guide keeps what it has: in every language the same parts as in English, and these in English", () => {
   const shape = (lang: (typeof GUIDE_LANGS)[number]) =>
-    guideFor(lang, 'lite').map((s) => `${s.id}: ${s.blocks.map((b) => (b.kind === 'bullets' ? `b${b.items.map((i) => i.sub.length).join('')}` : b.kind === 'steps' ? `s${b.items.length}` : b.kind === 'table' ? `t${b.rows.length}` : b.kind[0])).join(' ')}`);
+    guideFor(lang, 'lite')!.map((s) => `${s.id}: ${s.blocks.map((b) => (b.kind === 'bullets' ? `b${b.items.map((i) => i.sub.length).join('')}` : b.kind === 'steps' ? `s${b.items.length}` : b.kind === 'table' ? `t${b.rows.length}` : b.kind[0])).join(' ')}`);
   for (const lang of GUIDE_LANGS) assert.deepEqual(shape(lang), shape('en'), lang);
-  const text = (id: string) => guideFor('en', 'lite').find((s) => s.id === id)!.blocks.flatMap(inlineTexts).join(' ');
+  const text = (id: string) => guideFor('en', 'lite')!.find((s) => s.id === id)!.blocks.flatMap(inlineTexts).join(' ');
   const kept: [string, RegExp][] = [
     ['start', /The home screen is the list of your chats/],
     ['start', /\*\*Pinned and archived:\*\*/],
