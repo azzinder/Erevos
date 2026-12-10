@@ -3,10 +3,11 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useIsFocused } from 'expo-router';
-import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
-import { ActivityIndicator, BackHandler, Keyboard, Modal, Platform, Pressable, ScrollView, TextInput, View, useWindowDimensions, type AccessibilityActionEvent, type GestureResponderEvent, type NativeSyntheticEvent, type TextInputKeyPressEvent, type TextStyle, type HostInstance, type TextInputInstance } from 'react-native';
+import { createContext, useContext, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { ActivityIndicator, Animated, BackHandler, Easing, Keyboard, Modal, Platform, Pressable, ScrollView, TextInput, View, useWindowDimensions, type AccessibilityActionEvent, type GestureResponderEvent, type NativeSyntheticEvent, type TextInputKeyPressEvent, type TextStyle, type HostInstance, type TextInputInstance } from 'react-native';
 
 import { MicGlow } from './mic-glow';
+import { FLIP_AWAY_MS, FLIP_BACK_MS, NAME_SHOWN_MS, quickTiles } from '../lib/composer-quick';
 import { withDictated } from '../lib/dictate';
 import { press, tap } from '../lib/haptics';
 import { t } from '../lib/i18n';
@@ -48,6 +49,7 @@ import {
   SmsIcon,
   StopwatchIcon,
   TalkieIcon,
+  VideoIcon,
 } from './icons';
 import { dismissKeyboard } from './keyboard';
 import { buttonColors, Chip, fontStyle, Text, Toggle } from './ui';
@@ -90,10 +92,11 @@ const LOCK_SLIDE = 72;
 const BAR_ROUND = 26;
 
 /** The icons the panel's tiles and rows, and the send arrow's menu, are drawn with. */
-export type ComposerIcon = 'photo' | 'camera' | 'file' | 'sticker' | 'place' | 'poll' | 'timer' | 'talkie' | 'later' | 'sms' | 'quiet' | 'collection' | 'contact';
+export type ComposerIcon = 'photo' | 'video' | 'camera' | 'file' | 'sticker' | 'place' | 'poll' | 'timer' | 'talkie' | 'later' | 'sms' | 'quiet' | 'collection' | 'contact';
 
 const ICONS: Record<ComposerIcon, ComponentType<{ color: string; size?: number }>> = {
   photo: PhotoIcon,
+  video: VideoIcon,
   camera: CameraIcon,
   file: FileIcon,
   sticker: SmileIcon,
@@ -107,6 +110,12 @@ const ICONS: Record<ComposerIcon, ComponentType<{ color: string; size?: number }
   collection: LockIcon,
   contact: PersonIcon,
 };
+
+type QuickPlaces = ReturnType<typeof quickTiles<ComposerTile>>;
+const NO_QUICK: QuickPlaces = { top: [], bottom: [], overClose: null, overMic: null };
+
+/** The open panel tells the bar its tiles, for the round buttons that rise in the empty field's place (#150). */
+const QuickTiles = createContext<((tiles: ComposerTile[], ways: ComposerTile[]) => void) | null>(null);
 
 /** Something to send, a tile of the panel's grid. */
 export interface ComposerTile {
@@ -430,6 +439,99 @@ export function Composer({
   const [choosing, setChoosing] = useState(false);
   // The field's height on the web, where it does not grow by itself.
   const [fieldHeight, setFieldHeight] = useState(44);
+  // "+" (#150, his words 12-10): the bar turns over like a card with two faces, about the level line
+  // through its middle, speeding up and fading, then slowing and coming back: "+" and the field on
+  // one face; "✕" and, on an empty field, the panel's quickest tiles as round buttons on the other
+  // (lib/composer-quick.ts), each saying what it is when held. It turns one way to open and back the
+  // other way to close; the face changes while only its edge shows. Closed by the field taking the
+  // finger, it does not turn.
+  // With the motion effects off it is at once where it ends. What is typed always stays in view.
+  const moving = useMotion();
+  const quick = useRef<QuickPlaces>(NO_QUICK);
+  const [quickKeys, setQuickKeys] = useState('');
+  const tellQuick = useRef((tiles: ComposerTile[], ways: ComposerTile[]) => {
+    quick.current = quickTiles(tiles, ways);
+    const { top, bottom, overClose, overMic } = quick.current;
+    setQuickKeys([...top, ...bottom, overClose, overMic].map((tile) => tile?.key ?? '-').join(' '));
+  }).current;
+  // The quick button held down, its name shown over it for a moment.
+  const [named, setNamed] = useState<string | null>(null);
+  useEffect(() => {
+    if (!named) return;
+    const done = setTimeout(() => setNamed(null), NAME_SHOWN_MS);
+    return () => clearTimeout(done);
+  }, [named]);
+  const [face, setFace] = useState(panelOpen);
+  const faceNow = useRef(panelOpen);
+  const showFace = (open: boolean) => {
+    faceNow.current = open;
+    setFace(open);
+  };
+  const swapping = face && !value && quickKeys !== '';
+  // Closed because the field took the finger: the field is there at once, under it (FABLE! ψ1).
+  const closedByField = useRef(false);
+  const flip = useRef(new Animated.Value(0)).current;
+  const native = Platform.OS !== 'web';
+  useEffect(() => {
+    if (faceNow.current === panelOpen) return;
+    const quiet = !panelOpen && closedByField.current;
+    closedByField.current = false;
+    if (!moving || quiet) {
+      flip.setValue(0);
+      showFace(panelOpen);
+      return;
+    }
+    const way = panelOpen ? 1 : -1;
+    let back: Animated.CompositeAnimation | null = null;
+    const away = Animated.timing(flip, { toValue: way, duration: FLIP_AWAY_MS, easing: Easing.in(Easing.cubic), useNativeDriver: native });
+    away.start(({ finished }) => {
+      if (!finished) return;
+      showFace(panelOpen);
+      flip.setValue(-way);
+      back = Animated.timing(flip, { toValue: 0, duration: FLIP_BACK_MS, easing: Easing.out(Easing.cubic), useNativeDriver: native });
+      back.start();
+    });
+    return () => {
+      away.stop();
+      back?.stop();
+      // Opened and closed again before it turned: it stays on the face it shows.
+      flip.setValue(0);
+    };
+    // Only as it opens or closes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [panelOpen]);
+  const turn = flip.interpolate({ inputRange: [-1, 1], outputRange: ['-90deg', '90deg'] });
+  // Fading as it turns edge on, coming back as it turns to face again (his word 12-10).
+  const fade = flip.interpolate({ inputRange: [-1, 0, 1], outputRange: [0.15, 1, 0.15] });
+  const quickButton = (tile: ComposerTile, at: 'row' | 'left' | 'right') => {
+    const Icon = ICONS[tile.icon];
+    return (
+      <View key={tile.key} style={at === 'row' ? { flex: 1, height: 46, alignItems: 'center', justifyContent: 'center' } : { width: 44, height: 46, alignItems: 'center', justifyContent: 'center' }}>
+        {/* Held, its name over it; at the sides reaching inwards, so the screen's edge never cuts it. */}
+        {named === tile.key ? (
+          <View pointerEvents="none" style={{ position: 'absolute', bottom: 44, ...(at === 'left' ? { left: 0 } : at === 'right' ? { right: 0 } : { alignSelf: 'center' }), paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10, backgroundColor: colors.popover, borderWidth: 1, borderColor: colors.border, boxShadow: lift }}>
+            <Text variant="caption" numberOfLines={1} style={{ color: colors.text }}>
+              {tile.title}
+            </Text>
+          </View>
+        ) : null}
+        <Pressable
+          onPress={tile.onPress}
+          onLongPress={() => {
+            tap();
+            setNamed(tile.key);
+          }}
+          delayLongPress={350}
+          accessibilityRole="button"
+          accessibilityLabel={tile.title}
+          style={({ pressed }) => ({ width: 38, height: 38, borderRadius: radius.pill > 100 ? 19 : radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? tint(colors, 0.4) : tint(colors, 0.22) })}
+        >
+          {/* Send later: an arrow, not the reminder's clock beside it. */}
+          {tile.key === 'later' ? <SendIcon color={colors.accentText} cut={tint(colors, 0.22)} size={20} /> : <Icon color={colors.accentText} size={20} />}
+        </Pressable>
+      </View>
+    );
+  };
 
   useEffect(() => {
     if (sent.current && !canSend) restUntil.current = Date.now() + MIC_REST_MS;
@@ -866,6 +968,7 @@ export function Composer({
   const elapsed = voice.recording ? now - since : 0;
   return (
     <View>
+      <Animated.View style={{ transform: [{ perspective: 900 }, { rotateX: turn }], opacity: fade, zIndex: 2 }}>
       <View
         ref={bar}
         style={[
@@ -885,6 +988,14 @@ export function Composer({
         ]}
       >
         {strips}
+        {swapping && !holding ? (
+          // The other face's top row: one over "✕", the middle three, one over the microphone.
+          <Pressable onPress={() => input.current?.focus()} accessible={false} style={{ flexDirection: 'row', alignItems: 'center' }}>
+            {quick.current.overClose ? quickButton(quick.current.overClose, 'left') : <View style={{ width: 44 }} />}
+            <View style={{ flex: 1, flexDirection: 'row' }}>{quick.current.top.map((tile) => quickButton(tile, 'row'))}</View>
+            <View style={{ marginLeft: 2 }}>{quick.current.overMic ? quickButton(quick.current.overMic, 'right') : <View style={{ width: 44 }} />}</View>
+          </Pressable>
+        ) : null}
         <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
           {holding ? (
             <View style={{ flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingLeft: space.md }} accessibilityLiveRegion="polite">
@@ -928,9 +1039,20 @@ export function Composer({
           ) : (
             <>
               <IconButton label={panelOpen ? t('Close') : t('Attach and more')} onPress={() => openPanel(!panelOpen)} state={{ expanded: panelOpen }}>
-                {panelOpen ? <CloseIcon color={colors.text} size={20} /> : <PlusIcon color={colors.text} size={20} />}
+                {face ? <CloseIcon color={colors.text} size={20} /> : <PlusIcon color={colors.text} size={20} />}
               </IconButton>
               <View style={{ flex: 1, minWidth: 0 }}>
+                {swapping ? (
+                  // A tap beside the round buttons is a tap on the field it stands for: the panel closes and the keyboard comes (FABLE! φ1).
+                  <Pressable
+                    onPress={() => input.current?.focus()}
+                    accessible={false}
+                    style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, flexDirection: 'row', alignItems: 'center' }}
+                  >
+                    {quick.current.bottom.map((tile) => quickButton(tile, 'row'))}
+                  </Pressable>
+                ) : null}
+                <View pointerEvents={swapping ? 'none' : 'auto'} style={{ opacity: swapping ? 0 : 1 }} importantForAccessibility={swapping ? 'no-hide-descendants' : 'auto'}>
                 <TextInput
                   ref={input}
                   value={value}
@@ -939,7 +1061,9 @@ export function Composer({
                   maxLength={maxLength}
                   multiline
                   onFocus={() => {
-                    if (panelOpen) onPanel(false);
+                    if (!panelOpen) return;
+                    closedByField.current = true;
+                    onPanel(false);
                   }}
                   submitBehavior={enterSends ? 'submit' : undefined}
                   returnKeyType={enterSends ? 'send' : 'default'}
@@ -983,8 +1107,9 @@ export function Composer({
                     </Text>
                   </View>
                 )}
+                </View>
               </View>
-              {onSticker ? (
+              {onSticker && !swapping ? (
                 <IconButton
                   label={t('Send a sticker')}
                   onPress={() => {
@@ -996,7 +1121,7 @@ export function Composer({
                   <SmileIcon color={colors.textMuted} size={22} />
                 </IconButton>
               ) : null}
-              {vanish ? (
+              {vanish && !swapping ? (
                 <IconButton label={t('Disappearing message')} onPress={vanish.onToggle} role="switch" state={{ checked: vanish.on }}>
                   {vanish.on ? (
                     <View style={{ width: 36, height: 36, borderRadius: radius.pill > 100 ? 18 : radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: tint(colors, 0.34) }}>
@@ -1085,7 +1210,8 @@ export function Composer({
           )}
         </View>
       </View>
-      {panelOpen && panel ? panel : null}
+      </Animated.View>
+      {panelOpen && panel ? <QuickTiles.Provider value={tellQuick}>{panel}</QuickTiles.Provider> : null}
       {/* Mounted only while open, so a bar holds no second recorder for it. */}
       {dictating ? <DictateSheet open onWords={dictated} onClose={() => setDictating(false)} /> : null}
       <Modal visible={menuAt !== null} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setMenuAt(null)}>
@@ -1277,6 +1403,11 @@ export function ComposerPanel({ tiles, quality, ways = [], foot, page, encrypted
   const { colors } = useTheme();
   const window = useWindowDimensions();
   const [qualities, setQualities] = useState(false);
+  // The bar's round buttons in the empty field's place are these tiles' quickest (#150).
+  const tellQuick = useContext(QuickTiles);
+  useEffect(() => {
+    tellQuick?.(tiles, ways.map(({ key, title, icon, onPress }) => ({ key, title, icon, onPress })));
+  });
   // #145 Θ3: a panel of glass (what lies behind blurred where the engine can, its edge lit), the
   // tiles' faces lit in the accent's gloss with a soft glow, rising one after another as it opens
   // with the motion effects on. Modernist's rules keep their flat faces.

@@ -12,6 +12,11 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **«+» turns the bar over** (#150): **+** turns the message bar over like a card, fading as it turns, to its other
+  side: **✕** and, on an empty field, round buttons, **Send later** over **✕**, the camera, a photo (or a video) and a
+  file, **Disappearing message** over the microphone, the place, a sticker and a reminder below; held, a button says
+  what it is. A tap on the field brings it back at once, with the keyboard. Everything stays in the panel under **+**
+  too; with **Motion effects** off it is all at once.
 - **Over LoRa too, at once** (#147): to a contact set **Over LoRa too**, a text that went while the radio was not
   linked goes over LoRa as soon as it is linked again, not ten minutes on; a radio linked before is linked again by
   Android as soon as it is in reach, and its link's ups and downs are in the log for testing.

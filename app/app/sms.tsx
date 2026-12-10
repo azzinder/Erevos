@@ -1157,7 +1157,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
           { key: 'quick', title: t('Quick texts'), icon: 'sms', onPress: () => setQuicking(true) },
           canPart && { key: 'photo', title: t('Photo'), icon: 'photo', onPress: () => void addPhoto() },
           canPart && { key: 'record', title: t('Record a video'), icon: 'camera', onPress: () => void addVideo(true) },
-          canPart && { key: 'video', title: t('Video from the phone'), icon: 'photo', onPress: () => void addVideo(false) },
+          canPart && { key: 'video', title: t('Video from the phone'), icon: 'video', onPress: () => void addVideo(false) },
           CAN_PLACE && { key: 'place', title: t('Location'), icon: 'place', onPress: () => setPlacing(true) },
           canPart && { key: 'card', title: t('Contact card'), icon: 'contact', onPress: () => setChoosingCard(true) },
           canPart && {
