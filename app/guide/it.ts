@@ -3436,7 +3436,7 @@ telefono piccolo mostra solo quel titolo, e toccarlo apre le **Impostazioni** de
   **Speaker**, **Hold**, **Add call** ed **End**. Quando lo avvicini all’orecchio lo schermo si spegne. Somiglia a
   Erevos: dietro la Seta nel tuo colore d’accento, la foto con onde che partono da lei, e i pulsanti su un pannello di
   vetro in basso, con un **End** largo; chiara o scura come Erevos. Con gli **Effetti di movimento** spenti, nulla si
-  muove. Le chiamate di Erevos stesso appaiono uguali.
+  muove. Le chiamate di Erevos stesso con una persona appaiono uguali.
 - **Dove va il suono:** con un dispositivo Bluetooth o delle cuffie, il pulsante accanto a **Keypad** dice dove va il
   suono, e un tocco ti lascia scegliere: il telefono, l’altoparlante, le cuffie o il dispositivo Bluetooth.
 - **Una seconda chiamata:** una che arriva durante una chiamata mostra **Hold and answer**, **End and answer** e

@@ -38,11 +38,13 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 
 /**
@@ -87,6 +89,11 @@ class CallActivity : Activity() {
   private var resumed = false
   // The size the face was last given: large, or small over the keypad.
   private var faceSmall: Boolean? = null
+  // Whether the column above the pane has too little room for the large face (a second call, a
+  // short phone, a large font): the face is then small, as over the keypad, and the rest scrolls.
+  private var cramped = false
+  private lateinit var column: ScrollView
+  private lateinit var top: LinearLayout
   private var closing = false
   private var proximity: PowerManager.WakeLock? = null
   // What the buttons were built for: they are built again only when that changes.
@@ -108,6 +115,7 @@ class CallActivity : Activity() {
     super.onCreate(savedInstanceState)
     overLock()
     look = CallLook.read(this)
+    bars()
     video = CallVideo(this, main, ::dp) { call, profile -> askedVideo(call, profile) }
     setContentView(build())
     stop = Calls.listen { render() }
@@ -240,7 +248,7 @@ class CallActivity : Activity() {
       compoundDrawablePadding = dp(7)
     }
     root.addView(badge, wrap(12))
-    val top = LinearLayout(this).apply {
+    top = LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL
       gravity = Gravity.CENTER_HORIZONTAL
       clipChildren = false
@@ -317,7 +325,17 @@ class CallActivity : Activity() {
       visibility = View.GONE
     }
     top.addView(people, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(16) })
-    root.addView(top, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+    // In a column that scrolls when even the small face leaves too little room, never drawn over the pane.
+    column = ScrollView(this).apply {
+      isFillViewport = true
+      isVerticalScrollBarEnabled = false
+      overScrollMode = View.OVER_SCROLL_NEVER
+      clipChildren = false
+      clipToPadding = false
+    }
+    column.addView(top, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    column.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> main.post { fit() } }
+    root.addView(column, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
     // The pane of glass at the bottom: a small grip, the keys typed (with the keypad), the buttons.
     val tray = LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL
@@ -360,7 +378,50 @@ class CallActivity : Activity() {
       topMargin = dp(above)
     }
 
-  /** The face large, or small over the keypad, with the name to match. */
+  /**
+   * After each layout: the face goes small when the column holds more than its room (FABLE! σ1),
+   * and large again once the large one fits, so nothing above the pane draws over it.
+   */
+  private fun fit() {
+    if (isFinishing || keypad) return
+    val room = column.height
+    if (room <= 0) return
+    // What the column's own lines take: the column itself is stretched to at least the room.
+    var wanted = top.paddingTop + top.paddingBottom
+    for (i in 0 until top.childCount) {
+      val child = top.getChildAt(i)
+      if (child.visibility == View.GONE) continue
+      val place = child.layoutParams as LinearLayout.LayoutParams
+      wanted += child.height + place.topMargin + place.bottomMargin
+    }
+    val grow = dp(FACE_LARGE - FACE_SMALL + 12)
+    val next = if (faceSmall == true) wanted + grow > room else wanted > room
+    if (next != cramped) {
+      cramped = next
+      faceSize(cramped)
+    }
+  }
+
+  // The phone's bars over the call screen's own ground: their icons dark on the light look,
+  // light on the dark one (FABLE! φ1), and drawn over the silk rather than on a black strip.
+  @Suppress("DEPRECATION")
+  private fun bars() {
+    window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+    window.statusBarColor = Color.TRANSPARENT
+    window.navigationBarColor = Color.TRANSPARENT
+    if (Build.VERSION.SDK_INT >= 30) {
+      window.setDecorFitsSystemWindows(false)
+      val both = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+      window.insetsController?.setSystemBarsAppearance(if (look.dark) 0 else both, both)
+    } else {
+      var flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+      if (!look.dark && Build.VERSION.SDK_INT >= 23) flags = flags or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+      if (!look.dark && Build.VERSION.SDK_INT >= 26) flags = flags or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+      window.decorView.systemUiVisibility = flags
+    }
+  }
+
+  /** The face large, or small over the keypad or where room is short, with the name to match. */
   private fun faceSize(small: Boolean) {
     if (faceSmall == small) return
     faceSmall = small
@@ -507,7 +568,7 @@ class CallActivity : Activity() {
     video.follow(if (ringing == null) shown else null, videoNow)
     // Over the keypad the face stays, small (#152).
     faceBox.visibility = if (members.isNotEmpty() || videoNow) View.GONE else View.VISIBLE
-    faceSize(keypad)
+    faceSize(keypad || cramped)
     // Their picture covers the silk: it rests under it.
     silk.visibility = if (videoNow) View.INVISIBLE else View.VISIBLE
     showPeople(members)
@@ -528,7 +589,7 @@ class CallActivity : Activity() {
       when {
         conference -> say("Conference call", "Κλήση συνδιάσκεψης")
         video.isVideo(shown) -> say("Video call", "Βιντεοκλήση")
-        else -> say("Phone call", "Κλήση κινητού")
+        else -> say("Phone call", "Τηλεφωνική κλήση")
       },
     )
     if (shown.details.hasProperty(Call.Details.PROPERTY_WIFI)) kind.add("Wi-Fi")
@@ -543,7 +604,7 @@ class CallActivity : Activity() {
     }
     badge.setCompoundDrawablesRelativeWithIntrinsicBounds(light?.let { dot(it, 7) }, null, null, null)
     badge.contentDescription = listOfNotNull(
-      say("Phone call", "Κλήση κινητού").takeIf { !conference && !video.isVideo(shown) },
+      say("Phone call", "Τηλεφωνική κλήση").takeIf { !conference && !video.isVideo(shown) },
       say("Video call", "Βιντεοκλήση").takeIf { video.isVideo(shown) && !conference },
       say("Conference call", "Κλήση συνδιάσκεψης").takeIf { conference },
       say("Wi-Fi calling", "Κλήση μέσω Wi-Fi").takeIf { shown.details.hasProperty(Call.Details.PROPERTY_WIFI) },

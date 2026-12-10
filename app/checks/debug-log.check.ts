@@ -86,16 +86,17 @@ test('kept with the space, read again as it opens, and nothing of it is readable
   const key = randomBytes(32);
   let close = await openSpace(1, key);
   await setDebugLog(true);
-  note('send', 'went', { way: 'relay' });
+  // Long words, so random ciphertext can never hold them by chance (four letters could).
+  note('send', 'went-plainly-here', { way: 'relay-plainly-here' });
   close();
   await settle();
   const raw = await readFile(FILE);
   assert.ok(raw);
-  assert.ok(!raw.includes('went') && !raw.includes('relay'));
+  assert.ok(!raw.includes('went-plainly-here') && !raw.includes('relay-plainly-here'));
   close = await openSpace(1, key);
   try {
     assert.equal(debugLogOn(), true);
-    assert.ok(debugLogEntries().some(([, area, what]) => area === 'send' && what === 'went'));
+    assert.ok(debugLogEntries().some(([, area, what]) => area === 'send' && what === 'went-plainly-here'));
   } finally {
     await setDebugLog(false);
     close();

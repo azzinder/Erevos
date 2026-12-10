@@ -3405,7 +3405,7 @@ de você digitá-la, a menos que o Telefone abra sem ela (veja A senha do Erevos
   **Mute**, **Keypad** para os tons que um menu pede, **Speaker**, **Hold**, **Add call** e
   **End**. No ouvido, a tela se apaga. Ela se parece com o Erevos: atrás, a Seda na sua cor de destaque, a foto com
   ondas saindo dela, e os botões num painel de vidro embaixo, com um **End** largo; clara ou escura como o Erevos. Com
-  os **Efeitos de movimento** desligados, nada se move. As chamadas do próprio Erevos ficam iguais.
+  os **Efeitos de movimento** desligados, nada se move. As chamadas do próprio Erevos com uma pessoa ficam iguais.
 - **Para onde vai o som:** com um dispositivo Bluetooth ou um fone de ouvido, o botão ao lado de **Keypad** diz para
   onde vai o som, e um toque deixa você escolher: o celular, o alto-falante, o fone de ouvido ou o dispositivo
   Bluetooth.

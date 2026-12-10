@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -22,6 +22,7 @@ import { CameraIcon, ChatsIcon, MicIcon, PersonIcon, PhoneIcon, SpeakerIcon, Vid
 import { Halo } from './halo';
 import { Silk } from './silk';
 import { useMotion, useTheme } from '../theme/context';
+import { withAlpha } from '../theme/colors';
 import { KeyFace } from './key-face';
 import { Button, Sheet, Text } from './ui';
 
@@ -102,6 +103,8 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
   const { colors } = useTheme();
   const motion = useMotion();
   const [now, setNow] = useState(Date.now());
+  // How high the pane of buttons is, so the chat over a video call stays above it (FABLE! χ1).
+  const [trayHigh, setTrayHigh] = useState(200);
   const { state } = call;
   // How the call connects (lib/call-quality.ts), shown while the screen was held down; and of the
   // readings so far, how many had a gap in their sound.
@@ -177,6 +180,7 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
 
   const secured = state === 'connected' || state === 'connecting';
   return (
+    <Ring.Provider value={withAlpha(colors.primary, 0.4)}>
     <View style={styles.screen}>
       {/* The Silk behind a voice call; a video call's picture lies over it. */}
       {theirs ? null : <Silk ground={GROUND} accent={colors.primary} dark moving={motion && state !== 'ended'} />}
@@ -234,9 +238,10 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
         ) : null}
       </View>
       {details ? <CallDetails call={call} quality={quality} gaps={gaps} top={insets.top + 16} onClose={() => setDetails(false)} /> : null}
-      {chatting && canChat ? <CallChatPanel peer={call.peer} top={insets.top} bottom={insets.bottom + 120} onClose={() => setChatting(false)} /> : null}
+      {chatting && canChat ? <CallChatPanel peer={call.peer} top={insets.top} bottom={insets.bottom + 16 + trayHigh + 8} onClose={() => setChatting(false)} /> : null}
       {state === 'ended' && !call.askingVideo ? null : (
-        <View style={[styles.tray, theirs ? styles.trayOverVideo : null, { marginBottom: insets.bottom + 16 }]}>
+        <View style={[styles.trayPlace, { paddingBottom: insets.bottom + 16 }]} pointerEvents="box-none">
+        <View style={[styles.tray, theirs ? styles.trayOverVideo : null]} onLayout={(e) => setTrayHigh(e.nativeEvent.layout.height)}>
           {call.askingVideo ? (
             <View style={styles.asking}>
               <Text variant="body" color="#FFFFFF" style={[styles.shadow, { textAlign: 'center' }]}>
@@ -275,10 +280,15 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
             </>
           )}
         </View>
+        </View>
       )}
     </View>
+    </Ring.Provider>
   );
 }
+
+// The ring of a button that is on: the accent's, from the call screen; a violet elsewhere.
+const Ring = createContext('rgba(139,124,246,0.4)');
 
 // The face's size, and the colours of Answer and End (#152, as the phone's call screen).
 const FACE = 148;
@@ -400,10 +410,11 @@ export function Round({ title, onPress, on = false, color, icon, size = 62 }: {
   size?: number;
 }) {
   const ink = !color && on ? '#111111' : '#FFFFFF';
+  const ring = useContext(Ring);
   const circle = ({ pressed }: { pressed: boolean }) => [
     icon ? { width: size, height: size, borderRadius: size / 2 } : styles.round,
     { alignItems: 'center' as const, justifyContent: 'center' as const, opacity: pressed ? 0.7 : 1 },
-    color ? { backgroundColor: color } : on ? styles.roundOn : icon ? styles.roundGlass : { backgroundColor: 'rgba(255,255,255,0.16)' },
+    color ? { backgroundColor: color } : on ? (icon ? [styles.roundOn, { borderColor: ring }] : { backgroundColor: '#FFFFFF' }) : icon ? styles.roundGlass : { backgroundColor: 'rgba(255,255,255,0.16)' },
   ];
   const tap = () => {
     press();
@@ -449,11 +460,11 @@ const styles = StyleSheet.create({
   face: { marginTop: 36, marginBottom: 18 },
   name: { fontSize: 32, lineHeight: 40 },
   time: { fontVariant: ['tabular-nums'] },
+  // The pane in the middle at the bottom, at most 520 wide on a wide computer window (FABLE! ν2).
+  trayPlace: { position: 'absolute', left: 14, right: 14, bottom: 0, alignItems: 'center' },
   tray: {
-    position: 'absolute',
-    left: 14,
-    right: 14,
-    bottom: 0,
+    width: '100%',
+    maxWidth: 520,
     paddingTop: 14,
     paddingBottom: 18,
     paddingHorizontal: 10,
@@ -469,7 +480,7 @@ const styles = StyleSheet.create({
   cell: { width: '33.33%', alignItems: 'center', gap: 7 },
   cellLabel: { textAlign: 'center', paddingHorizontal: 4 },
   roundGlass: { backgroundColor: 'rgba(255,255,255,0.10)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' },
-  roundOn: { backgroundColor: '#FFFFFF', borderWidth: 4, borderColor: 'rgba(139,124,246,0.4)' },
+  roundOn: { backgroundColor: '#FFFFFF', borderWidth: 4 },
   end: {
     marginTop: 18,
     width: 200,

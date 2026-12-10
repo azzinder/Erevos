@@ -3591,8 +3591,8 @@ montre que ce titre, et appuyer dessus ouvre les **Réglages** du Téléphone.
   Pendant un appel : **Mute**, **Keypad** pour les tonalités qu’un menu demande, **Speaker**, **Hold**,
   **Add call** et **End**. À ton oreille, l’écran s’éteint. Il ressemble à Erevos : derrière, la Soie dans ta couleur
   d’accent, la photo d’où partent des ondes, et les boutons sur un panneau de verre en bas, avec un large **End** ;
-  clair ou sombre comme Erevos. Avec les **Effets de mouvement** coupés, rien n’y bouge. Les appels d’Erevos même se
-  présentent pareil.
+  clair ou sombre comme Erevos. Avec les **Effets de mouvement** coupés, rien n’y bouge. Les appels d’Erevos même avec une
+  personne se présentent pareil.
 - **Où va le son :** avec un appareil Bluetooth ou un casque, le bouton à côté de **Keypad** nomme où va le son, et un
   appui te laisse choisir : le téléphone, le haut-parleur, le casque ou l’appareil Bluetooth.
 - **Un second appel :** un appel qui arrive pendant un appel affiche **Hold and answer**, **End and

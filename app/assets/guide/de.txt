@@ -3620,7 +3620,7 @@ auf einem kleinen Telefon zeigt sie nur diesen Titel, und ein Tippen darauf öff
   fragt, **Speaker**, **Hold**, **Add call** und **End**. Am Ohr geht der Bildschirm aus. Er sieht aus wie Erevos:
   dahinter die Seide in deiner Akzentfarbe, das Foto mit Wellen, die von ihm ausgehen, und die Tasten auf einer
   Glasfläche unten, mit einem breiten **End**; hell oder dunkel wie Erevos. Mit ausgeschalteten **Bewegungseffekte**n
-  bewegt sich nichts. Die Anrufe von Erevos selbst sehen genauso aus.
+  bewegt sich nichts. Die Einzelanrufe von Erevos selbst sehen genauso aus.
 - **Wohin der Ton geht:** Mit einem Bluetooth-Gerät oder einem Headset nennt die Taste neben **Keypad**, wohin der Ton
   geht, und ein Tippen lässt dich wählen: das Telefon, der Lautsprecher, das Headset oder das Bluetooth-Gerät.
 - **Ein zweiter Anruf:** Einer, der während eines Anrufs kommt, zeigt **Hold and answer**, **End and answer** und

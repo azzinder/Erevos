@@ -18,8 +18,10 @@ and 0.1.15 never came out.
   which SIM), with a green light once it is on. Every button lies on a pane of glass at the bottom, three to a line,
   with a wide red **End** under them; the keypad opens on that pane, with rounded keys and the photo kept small above.
   Light or dark and the accent follow Erevos, also while it is locked; with **Motion effects** off nothing moves.
-  Erevos's own calls get the same look: the Silk, the large face, the encryption in a pill at the top, and the
-  buttons with pictures on glass.
+  On a short screen, with a second call or a large font, the photo goes small so nothing covers the buttons, and the
+  phone's clock and bars stay readable on the light look. Erevos's own calls with one person get the same look (a
+  group call keeps its own): the Silk, the large face, the encryption in a pill at the top, and the buttons with
+  pictures on glass.
 - **Log for testing notes every event of the app**: besides what it noted (Erevos in front or behind, stalls, the
   Collection's jobs, backups, the radio), the lock and unlock, unlocking with a fingerprint or face and its outcome,
   the network changing, Tor's way and readiness, each server reached again or no longer (by a number, never its
