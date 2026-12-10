@@ -41,7 +41,7 @@ export function barTabs(on: { phone: boolean; collection: boolean; web: boolean 
  * Only for an accent written as #rrggbb; another is drawn in the accent alone.
  */
 export function barEdge(accent: string): string {
-  if (!/^#[0-9a-fA-F]{6}/.test(accent)) return `linear-gradient(120deg, ${accent} 0%, ${accent} 100%)`;
+  if (!/^#[0-9a-fA-F]{6}$/.test(accent)) return `linear-gradient(120deg, ${accent} 0%, ${accent} 100%)`;
   return `linear-gradient(120deg, ${mixHex(accent, '#FFB54D', 0.55)} 0%, ${accent} 45%, ${mixHex(accent, '#4FB3FF', 0.6)} 100%)`;
 }
 

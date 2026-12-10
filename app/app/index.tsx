@@ -4,7 +4,7 @@
 
 import { router, useFocusEffect, useLocalSearchParams, useNavigation, type Href } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, BackHandler, FlatList, Image, Keyboard, PermissionsAndroid, Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, Vibration, View } from 'react-native';
+import { Animated, FlatList, Image, Keyboard, PermissionsAndroid, Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { archiveSwiped, ChatActions, muteRow, useArrangedChats } from '../components/chat-actions';
@@ -21,6 +21,7 @@ import { gradientStyle } from '../components/glass';
 import { BellIcon, ChatsIcon, ChevronIcon, CloseIcon, GearIcon, MailIcon, MoreIcon, PencilIcon, PinIcon, PlusIcon, SearchIcon } from '../components/icons';
 import { LaterPicker } from '../components/later-picker';
 import { KeyboardPaddedView } from '../components/keyboard';
+import { usePanelBack } from '../components/panel-close';
 import { ReceiveReadyLine } from '../components/receive-ready';
 import { usePublicFeed } from '../components/public-feed';
 import { useBackdropSpec } from '../components/backdrop';
@@ -832,15 +833,9 @@ function Home() {
     setFindFilter({});
     setSearchOpen(false);
   };
-  useEffect(() => {
-    if (!searchShown) return;
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      closeSearch();
-      return true;
-    });
-    return () => back.remove();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchShown]);
+  // Android's back closes the search first, only while the home screen is in view: a chat opened
+  // from a found row goes back as usual, and the search is still there behind it (FABLE! π1).
+  usePanelBack(searchShown, closeSearch);
   // The search's button: a tap opens its frame; a dot when hidden chats elsewhere have news.
   const searchButton = messagesOn ? (
     <Pressable

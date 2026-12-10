@@ -453,10 +453,14 @@ export function Composer({
   const moving = useMotion();
   const quick = useRef<QuickPlaces>(NO_QUICK);
   const [quickKeys, setQuickKeys] = useState('');
+  const [quickRest, setQuickRest] = useState(false);
   const tellQuick = useRef((tiles: ComposerTile[], ways: ComposerTile[]) => {
     quick.current = quickTiles(tiles, ways);
     const { top, bottom, overClose, overMic } = quick.current;
-    setQuickKeys([...top, ...bottom, overClose, overMic].map((tile) => tile?.key ?? '-').join(' '));
+    const keys = [...top, ...bottom, overClose, overMic].map((tile) => tile?.key ?? '-');
+    setQuickKeys(keys.join(' '));
+    // Whether «⋯» has anything left to open (FABLE! ν1): no «⋯» for a panel the bar holds whole.
+    setQuickRest([...tiles, ...ways].some((tile) => !keys.includes(tile.key)));
   }).current;
   // The quick button held down, its name shown over it for a moment.
   const [named, setNamed] = useState<string | null>(null);
@@ -1220,7 +1224,7 @@ export function Composer({
           )}
         </View>
       </View>
-      {onBar ? (
+      {onBar && quickRest ? (
         // «⋯» on the bar's top edge: the rest of what can be sent opens under the bar, and «˅» closes it.
         <View pointerEvents="box-none" style={{ position: 'absolute', top: space.xs - 12, left: 0, right: 0, alignItems: 'center' }}>
           <Pressable

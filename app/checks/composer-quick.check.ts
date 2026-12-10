@@ -72,6 +72,8 @@ test('#150 v9: «+» shows the turned bar alone; «⋯» opens the rest under it
   assert.match(src, /const onBar = swapping && !holding \?/);
   assert.match(src, /if \(!panelOpen\) setMore\(false\)/);
   assert.match(src, /setMore\(\(was\) => !was\)/);
+  assert.match(src, /\{onBar && quickRest \? \(/);
+  assert.match(src, /setQuickRest\(\[\.\.\.tiles, \.\.\.ways\]\.some\(\(tile\) => !keys\.includes\(tile\.key\)\)\)/);
   assert.match(src, /const onBar = page \? null : \(quickBar\?\.onBar \?\? null\)/);
   assert.match(src, /const hidden = !!onBar && !quickBar\?\.more/);
   assert.match(src, /hidden \? \{ display: 'none' as const \}/);
