@@ -3433,7 +3433,10 @@ telefono piccolo mostra solo quel titolo, e toccarlo apre le **Impostazioni** de
   schermata di blocco e non richiede password, perché a una chiamata si deve poter rispondere con Erevos bloccato. Una
   chiamata in arrivo mostra **Answer**, **Decline** e **Message**, e Android squilla con la suoneria propria del
   contatto; i tasti del volume la silenziano. Durante una chiamata: **Mute**, **Keypad** per i toni che chiede un menu,
-  **Speaker**, **Hold**, **Add call** ed **End**. Quando lo avvicini all’orecchio lo schermo si spegne.
+  **Speaker**, **Hold**, **Add call** ed **End**. Quando lo avvicini all’orecchio lo schermo si spegne. Somiglia a
+  Erevos: dietro la Seta nel tuo colore d’accento, la foto con onde che partono da lei, e i pulsanti su un pannello di
+  vetro in basso, con un **End** largo; chiara o scura come Erevos. Con gli **Effetti di movimento** spenti, nulla si
+  muove. Le chiamate di Erevos stesso appaiono uguali.
 - **Dove va il suono:** con un dispositivo Bluetooth o delle cuffie, il pulsante accanto a **Keypad** dice dove va il
   suono, e un tocco ti lascia scegliere: il telefono, l’altoparlante, le cuffie o il dispositivo Bluetooth.
 - **Una seconda chiamata:** una che arriva durante una chiamata mostra **Hold and answer**, **End and answer** e

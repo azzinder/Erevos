@@ -3398,7 +3398,9 @@ de você digitá-la, a menos que o Telefone abra sem ela (veja A senha do Erevos
   chamada tem de ser atendida com o Erevos bloqueado. Uma chamada que chega mostra **Answer**, **Decline** e
   **Message**, e o Android toca com o toque próprio do contato; as teclas de volume o silenciam. Numa chamada:
   **Mute**, **Keypad** para os tons que um menu pede, **Speaker**, **Hold**, **Add call** e
-  **End**. No ouvido, a tela se apaga.
+  **End**. No ouvido, a tela se apaga. Ela se parece com o Erevos: atrás, a Seda na sua cor de destaque, a foto com
+  ondas saindo dela, e os botões num painel de vidro embaixo, com um **End** largo; clara ou escura como o Erevos. Com
+  os **Efeitos de movimento** desligados, nada se move. As chamadas do próprio Erevos ficam iguais.
 - **Para onde vai o som:** com um dispositivo Bluetooth ou um fone de ouvido, o botão ao lado de **Keypad** diz para
   onde vai o som, e um toque deixa você escolher: o celular, o alto-falante, o fone de ouvido ou o dispositivo
   Bluetooth.

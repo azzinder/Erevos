@@ -814,3 +814,21 @@ export function DevicesIcon({ color, size = 24 }: Props) {
     </Grid>
   );
 }
+
+/** A loudspeaker with two waves: the call's sound out loud (#152). */
+export function SpeakerIcon({ color, size = 24 }: Props) {
+  const k = size / 24;
+  return (
+    <Grid size={size}>
+      <Bar k={k} color={color} x={2.5} y={9} w={4.5} h={6} r={1} />
+      <View
+        style={[
+          box(k, { x: 6.5, y: 4, w: 0, h: 0 }),
+          { borderTopWidth: 8 * k, borderBottomWidth: 8 * k, borderRightWidth: 6.5 * k, borderTopColor: 'transparent', borderBottomColor: 'transparent', borderRightColor: color },
+        ]}
+      />
+      <View style={[box(k, { x: 10.5, y: 8, w: 5.5, h: 8 }), { borderWidth: 2 * k, borderColor: 'transparent', borderRightColor: color, borderRadius: 8 * k }]} />
+      <View style={[box(k, { x: 10.5, y: 4.5, w: 10.5, h: 15 }), { borderWidth: 2 * k, borderColor: 'transparent', borderRightColor: color, borderRadius: 15 * k }]} />
+    </Grid>
+  );
+}

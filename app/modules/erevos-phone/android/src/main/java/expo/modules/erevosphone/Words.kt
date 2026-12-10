@@ -83,6 +83,7 @@ internal object Words {
     "Payphone" to t("Münztelefon", "Teléfono público", "Cabine téléphonique", "Telefono pubblico", "Telefone público", "Javna govornica"),
     "Phone" to t("Telefon", "Teléfono", "Téléphone", "Telefono", "Telefone", "Telefon"),
     "Private number" to t("Unterdrückte Nummer", "Número privado", "Numéro masqué", "Numero privato", "Número privado", "Skriveni broj"),
+    "Phone call" to t("Telefonanruf", "Llamada telefónica", "Appel téléphonique", "Chiamata telefonica", "Chamada telefônica", "Telefonski poziv"),
     "Resume" to t("Fortsetzen", "Reanudar", "Reprendre", "Riprendi", "Retomar", "Nastavi"),
     "Separate" to t("Einzeln", "Separar", "Séparer", "Separa", "Separar", "Odvoji"),
     "Send" to t("Senden", "Enviar", "Envoyer", "Invia", "Enviar", "Pošalji"),

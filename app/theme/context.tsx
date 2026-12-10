@@ -8,6 +8,7 @@ import { AppState, useColorScheme } from 'react-native';
 import { moves } from '../lib/motion';
 import { useReduceMotion } from '../lib/reduce-motion';
 import { phoneTones } from '../modules/erevos-look';
+import { setCallLook } from '../modules/erevos-phone';
 
 import { applyStyle, buildColors, resolveScheme, setSystemTones, type Colors, type SystemTones } from './colors';
 import { ensureStyleFonts, styleFonts } from './fonts';
@@ -55,6 +56,7 @@ export function ThemeProvider({ look, onChange, children }: {
   const asked = useRef(0);
   const tones = usePhoneTones();
   setSystemTones(tones);
+  const reduce = useReduceMotion();
   applyStyle(look.style, styleFonts(look.style), look.look, look.font);
 
   const theme = useMemo<Theme>(() => {
@@ -88,7 +90,23 @@ export function ThemeProvider({ look, onChange, children }: {
     };
   }, [look, system, onChange, tones]);
 
+  // The phone's call screen follows the look (#152): light or dark as the look would be by day and
+  // by night (the phone's own when they differ), the accent, and the motion effects.
+  const accent = theme.colors.primary;
+  const callScheme = callLookScheme(look);
+  const callMotion = moves(look.motion, reduce);
+  useEffect(() => {
+    setCallLook(callScheme, accent, callMotion);
+  }, [callScheme, accent, callMotion]);
+
   return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
+}
+
+/** The look's light or dark for the phone's call screen: 'system' where it follows the phone. */
+export function callLookScheme(look: Look): 'light' | 'dark' | 'system' {
+  const day = resolveScheme(look.style, look.theme, 'light', look.customGround);
+  const night = resolveScheme(look.style, look.theme, 'dark', look.customGround);
+  return day === night ? day : 'system';
 }
 
 export function useTheme(): Theme {

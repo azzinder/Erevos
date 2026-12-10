@@ -57,12 +57,20 @@ import android.widget.TextView
  */
 class CallActivity : Activity() {
   private val main = Handler(Looper.getMainLooper())
+  private lateinit var look: CallLook
+  private lateinit var silk: CallSilk
+  private lateinit var halo: CallHalo
+  private lateinit var faceBox: FrameLayout
   private lateinit var face: FrameLayout
   private lateinit var photo: ImageView
   private lateinit var initial: TextView
   private lateinit var title: TextView
   private lateinit var status: TextView
+  // At the top, in a small pill: what kind of call, Wi-Fi, HD, which SIM; its dot green once it is on.
+  private lateinit var badge: TextView
+  // Under the time: the number, what the number says of itself, how many in a conference.
   private lateinit var marks: TextView
+  private lateinit var wave: CallWave
   // The spam list's warning, for a number on it.
   private lateinit var warning: TextView
   private lateinit var other: TextView
@@ -75,6 +83,10 @@ class CallActivity : Activity() {
   private var afterCamera: ((Boolean) -> Unit)? = null
   private var stop: (() -> Unit)? = null
   private var keypad = false
+  // Whether the screen is in front: nothing moves while it is not.
+  private var resumed = false
+  // The size the face was last given: large, or small over the keypad.
+  private var faceSmall: Boolean? = null
   private var closing = false
   private var proximity: PowerManager.WakeLock? = null
   // What the buttons were built for: they are built again only when that changes.
@@ -95,6 +107,7 @@ class CallActivity : Activity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     overLock()
+    look = CallLook.read(this)
     video = CallVideo(this, main, ::dp) { call, profile -> askedVideo(call, profile) }
     setContentView(build())
     stop = Calls.listen { render() }
@@ -113,12 +126,18 @@ class CallActivity : Activity() {
   override fun onResume() {
     super.onResume()
     accounts = Sims.accounts(this)
+    resumed = true
+    silk.move(true)
     main.removeCallbacks(tick)
     main.post(tick)
   }
 
   override fun onPause() {
     main.removeCallbacks(tick)
+    resumed = false
+    silk.move(false)
+    halo.move(false)
+    wave.move(false)
     super.onPause()
   }
 
@@ -126,6 +145,9 @@ class CallActivity : Activity() {
     stop?.invoke()
     stop = null
     video.stop()
+    silk.stop()
+    halo.move(false)
+    wave.move(false)
     main.removeCallbacksAndMessages(null)
     atEar(false)
     super.onDestroy()
@@ -161,7 +183,7 @@ class CallActivity : Activity() {
 
   private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
-  private fun text(size: Float, color: Int, bold: Boolean = false): TextView =
+  private fun text(size: Float, color: Int = look.ink, bold: Boolean = false): TextView =
     TextView(this).apply {
       textSize = size
       setTextColor(color)
@@ -169,9 +191,35 @@ class CallActivity : Activity() {
       if (bold) typeface = Typeface.DEFAULT_BOLD
     }
 
+  /** A rounded pane of glass: a pale fill and a brighter edge over the silk. */
+  private fun glassPane(radius: Int, fill: Int = look.glass): GradientDrawable =
+    GradientDrawable().apply {
+      cornerRadius = dp(radius).toFloat()
+      setColor(fill)
+      setStroke(dp(1).coerceAtLeast(1), look.edge)
+    }
+
+  /** A small round dot, `size` across, of `color`: the badge's light. */
+  private fun dot(color: Int, size: Int): GradientDrawable =
+    GradientDrawable().apply {
+      shape = GradientDrawable.OVAL
+      setColor(color)
+      setSize(dp(size), dp(size))
+    }
+
+  // The new look of the call screen (#152, mock-up erevos-ui-preview/call-152): the silk behind,
+  // the face with waves going out from it, the name large, the time, and every button on a pane
+  // of glass at the bottom, with End wide under them. Light or dark and the accent as the app's.
   private fun build(): View {
+    val stage = FrameLayout(this)
+    silk = CallSilk(this, look)
+    stage.addView(silk, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+    // The video, when there is one, over the silk and under the rest.
+    stage.addView(video.layer, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     val root = LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL
+      clipChildren = false
+      clipToPadding = false
     }
     // Drawn under the phone's bars, kept clear of them.
     root.setOnApplyWindowInsetsListener { view, insets ->
@@ -184,77 +232,124 @@ class CallActivity : Activity() {
       }
       insets
     }
+    badge = text(12.5f, look.muted).apply {
+      maxLines = 1
+      ellipsize = TextUtils.TruncateAt.END
+      background = glassPane(999)
+      setPadding(dp(12), dp(7), dp(12), dp(7))
+      compoundDrawablePadding = dp(7)
+    }
+    root.addView(badge, wrap(12))
     val top = LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL
       gravity = Gravity.CENTER_HORIZONTAL
-      setPadding(dp(24), dp(48), dp(24), 0)
+      clipChildren = false
+      clipToPadding = false
+      setPadding(dp(24), dp(36), dp(24), 0)
     }
+    // The face, in the middle of its waves. They reach past it, so nothing around clips them.
+    faceBox = FrameLayout(this).apply { clipChildren = false }
+    halo = CallHalo(this, look, dp(2))
+    faceBox.addView(halo, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     face = FrameLayout(this).apply {
       background = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
-        setColor(FACE)
+        gradientType = GradientDrawable.SWEEP_GRADIENT
+        colors = intArrayOf(look.accent, look.light, CallLook.BLUE, look.accent)
       }
       outlineProvider = object : ViewOutlineProvider() {
         override fun getOutline(view: View, outline: Outline) = outline.setOval(0, 0, view.width, view.height)
       }
       clipToOutline = true
+      elevation = dp(10).toFloat()
     }
-    initial = text(44f, INK, true)
+    // A soft light on the face's upper left, as on glass.
+    val shine = View(this).apply {
+      background = GradientDrawable().apply {
+        gradientType = GradientDrawable.RADIAL_GRADIENT
+        setGradientCenter(0.35f, 0.25f)
+        colors = intArrayOf(0x59FFFFFF, 0x00FFFFFF)
+      }
+    }
+    initial = text(56f, Color.WHITE, true)
     photo = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
+    face.addView(shine, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     face.addView(initial, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     face.addView(photo, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-    top.addView(face, LinearLayout.LayoutParams(dp(112), dp(112)).apply { bottomMargin = dp(16) })
-    title = text(28f, INK, true).apply {
+    faceBox.addView(face, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+    top.addView(faceBox, LinearLayout.LayoutParams(dp(FACE_LARGE), dp(FACE_LARGE)).apply { bottomMargin = dp(26) })
+    title = text(32f, look.ink, true).apply {
       maxLines = 2
       ellipsize = TextUtils.TruncateAt.END
+      letterSpacing = -0.02f
     }
-    status = text(16f, MUTED)
-    marks = text(13f, FAINT)
-    other = text(14f, INK).apply {
-      background = GradientDrawable().apply {
-        cornerRadius = dp(20).toFloat()
-        setColor(SOFT)
-      }
+    status = text(17f, look.muted).apply { fontFeatureSettings = "tnum" }
+    marks = text(12.5f, look.faint).apply {
+      background = glassPane(999)
+      setPadding(dp(10), dp(4), dp(10), dp(4))
+    }
+    other = text(14f, look.ink).apply {
+      background = glassPane(20)
       setPadding(dp(16), dp(10), dp(16), dp(10))
     }
-    tones = text(28f, INK).apply {
-      maxLines = 1
-      ellipsize = TextUtils.TruncateAt.START
-    }
     top.addView(title, wrap())
-    top.addView(status, wrap(6))
-    top.addView(marks, wrap(4))
-    warning = text(14f, WARN_INK, true).apply {
+    top.addView(status, wrap(8))
+    top.addView(marks, wrap(10))
+    warning = text(14f, look.warnInk, true).apply {
       background = GradientDrawable().apply {
         cornerRadius = dp(12).toFloat()
-        setColor(WARN_FILL)
+        setColor(look.warnFill)
       }
       setPadding(dp(14), dp(8), dp(14), dp(8))
       visibility = View.GONE
     }
     top.addView(warning, wrap(12))
-    top.addView(other, wrap(20))
-    top.addView(tones, wrap(16))
+    top.addView(other, wrap(16))
+    wave = CallWave(this, look, ::dp)
+    top.addView(wave, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34)).apply {
+      gravity = Gravity.CENTER_HORIZONTAL
+      topMargin = dp(20)
+    })
     people = LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL
-      background = GradientDrawable().apply {
-        cornerRadius = dp(16).toFloat()
-        setColor(SOFT)
-      }
+      background = glassPane(16)
       setPadding(dp(12), dp(4), dp(12), dp(4))
       visibility = View.GONE
     }
     top.addView(people, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(16) })
     root.addView(top, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+    // The pane of glass at the bottom: a small grip, the keys typed (with the keypad), the buttons.
+    val tray = LinearLayout(this).apply {
+      orientation = LinearLayout.VERTICAL
+      gravity = Gravity.CENTER_HORIZONTAL
+      background = glassPane(34)
+      setPadding(dp(14), dp(12), dp(14), dp(18))
+    }
+    tray.addView(
+      View(this).apply { background = GradientDrawable().apply { cornerRadius = dp(3).toFloat(); setColor(look.edge) } },
+      LinearLayout.LayoutParams(dp(40), dp(5)).apply {
+        gravity = Gravity.CENTER_HORIZONTAL
+        bottomMargin = dp(6)
+      },
+    )
+    tones = text(26f, look.ink).apply {
+      maxLines = 1
+      ellipsize = TextUtils.TruncateAt.START
+      letterSpacing = 0.12f
+      fontFeatureSettings = "tnum"
+    }
+    tray.addView(tones, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(8) })
     buttons = LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL
       gravity = Gravity.CENTER_HORIZONTAL
-      setPadding(dp(8), 0, dp(8), dp(28))
     }
-    root.addView(buttons, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-    // The video, when there is one, under it all.
-    val stage = FrameLayout(this).apply { setBackgroundColor(GROUND) }
-    stage.addView(video.layer, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+    tray.addView(buttons, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    root.addView(tray, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+      marginStart = dp(14)
+      marginEnd = dp(14)
+      topMargin = dp(12)
+      bottomMargin = dp(16)
+    })
     stage.addView(root, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     return stage
   }
@@ -265,8 +360,26 @@ class CallActivity : Activity() {
       topMargin = dp(above)
     }
 
-  /** A round button with its picture and, below it, what it does. `on`: a setting that is on. */
-  private fun round(label: String, glyph: String?, onClick: () -> Unit, fill: Int = SOFT, on: Boolean = false, turn: Float = 0f, sign: String? = null): View {
+  /** The face large, or small over the keypad, with the name to match. */
+  private fun faceSize(small: Boolean) {
+    if (faceSmall == small) return
+    faceSmall = small
+    val size = dp(if (small) FACE_SMALL else FACE_LARGE)
+    faceBox.layoutParams = (faceBox.layoutParams as LinearLayout.LayoutParams).apply {
+      width = size
+      height = size
+      bottomMargin = dp(if (small) 14 else 26)
+    }
+    initial.textSize = if (small) 32f else 56f
+    title.textSize = if (small) 24f else 32f
+  }
+
+  /**
+   * A round button with its picture and, below it, what it does. `on`: a setting that is on, the
+   * button then filled with the ink and ringed with the accent. `fill`: a button of its own colour
+   * (Answer, Decline), its picture white.
+   */
+  private fun round(label: String, glyph: String?, onClick: () -> Unit, fill: Int? = null, on: Boolean = false, turn: Float = 0f, size: Int = 62): View {
     val cell = LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL
       gravity = Gravity.CENTER_HORIZONTAL
@@ -275,42 +388,92 @@ class CallActivity : Activity() {
     val circle = FrameLayout(this).apply {
       background = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
-        setColor(if (on) INK else fill)
+        when {
+          on -> {
+            setColor(look.ink)
+            setStroke(dp(4), CallLook.withAlpha(look.accent, 0.4f))
+          }
+          fill != null -> setColor(fill)
+          else -> {
+            setColor(look.button)
+            setStroke(dp(1).coerceAtLeast(1), look.edge)
+          }
+        }
       }
-      foreground = RippleDrawable(ColorStateList.valueOf(0x40FFFFFF), null, GradientDrawable().apply {
+      foreground = RippleDrawable(ColorStateList.valueOf(look.pressed), null, GradientDrawable().apply {
         shape = GradientDrawable.OVAL
         setColor(Color.WHITE)
       })
+      if (fill != null) elevation = dp(6).toFloat()
       contentDescription = label
       isClickable = true
       setOnClickListener { onClick() }
     }
-    val ink = if (on) GROUND else INK
-    if (glyph != null) {
-      circle.addView(ImageView(this).apply { setImageDrawable(Glyph(glyph, ink, turn)) }, FrameLayout.LayoutParams(dp(28), dp(28), Gravity.CENTER))
-    } else if (sign != null) {
-      circle.addView(text(26f, ink).apply { this.text = sign }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+    val ink = when {
+      on -> look.ground
+      fill != null -> Color.WHITE
+      else -> look.ink
     }
-    cell.addView(circle, LinearLayout.LayoutParams(dp(68), dp(68)))
+    if (glyph != null) {
+      circle.addView(ImageView(this).apply { setImageDrawable(Glyph(glyph, ink, turn)) }, FrameLayout.LayoutParams(dp(26), dp(26), Gravity.CENTER))
+    }
+    cell.addView(circle, LinearLayout.LayoutParams(dp(size), dp(size)))
     if (label.isNotEmpty()) {
       cell.addView(
-        text(12f, MUTED).apply {
+        text(12.5f, look.muted).apply {
           this.text = label
           maxLines = 2
         },
-        LinearLayout.LayoutParams(dp(104), ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) },
+        LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(7) },
       )
     }
     return cell
   }
 
+  /** A line of buttons, each a third of the pane, together in the middle. */
   private fun row(vararg cells: View?) {
     val line = LinearLayout(this).apply {
       orientation = LinearLayout.HORIZONTAL
       gravity = Gravity.CENTER_HORIZONTAL
+      weightSum = 3f
     }
-    for (cell in cells) if (cell != null) line.addView(cell, LinearLayout.LayoutParams(dp(112), ViewGroup.LayoutParams.WRAP_CONTENT))
-    buttons.addView(line, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    for (cell in cells) if (cell != null) line.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+    if (line.childCount > 0) buttons.addView(line, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) })
+  }
+
+  /** The buttons three to a line, as in a grid. */
+  private fun grid(cells: List<View?>) {
+    cells.filterNotNull().chunked(3).forEach { row(*it.toTypedArray()) }
+  }
+
+  /** The wide red End under the buttons, and `beside` it on its left, when given (the keypad's Hide). */
+  private fun endLine(beside: View? = null) {
+    val line = LinearLayout(this).apply {
+      orientation = LinearLayout.HORIZONTAL
+      gravity = Gravity.CENTER
+    }
+    if (beside != null) line.addView(beside, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(16) })
+    val label = say("End", "Τέλος")
+    val end = LinearLayout(this).apply {
+      orientation = LinearLayout.HORIZONTAL
+      gravity = Gravity.CENTER
+      background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(CallLook.END_TOP, CallLook.END)).apply { cornerRadius = dp(31).toFloat() }
+      foreground = RippleDrawable(ColorStateList.valueOf(0x40FFFFFF), null, GradientDrawable().apply {
+        cornerRadius = dp(31).toFloat()
+        setColor(Color.WHITE)
+      })
+      elevation = dp(8).toFloat()
+      contentDescription = label
+      isClickable = true
+      setOnClickListener { (Calls.front() ?: Calls.ringing())?.disconnect() }
+    }
+    end.addView(ImageView(this).apply { setImageDrawable(Glyph(Glyph.CALL, Color.WHITE, 135f)) }, LinearLayout.LayoutParams(dp(24), dp(24)).apply { marginEnd = dp(10) })
+    end.addView(text(16f, Color.WHITE, true).apply {
+      this.text = label
+      importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    })
+    line.addView(end, LinearLayout.LayoutParams(dp(if (beside != null) 168 else 200), dp(62)))
+    buttons.addView(line, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(18) })
   }
 
   private fun render() {
@@ -342,23 +505,51 @@ class CallActivity : Activity() {
     // A video call shows the other side's picture instead of the face.
     val videoNow = ringing == null && !keypad && state == Call.STATE_ACTIVE && video.isVideo(shown)
     video.follow(if (ringing == null) shown else null, videoNow)
-    face.visibility = if (keypad || members.isNotEmpty() || videoNow) View.GONE else View.VISIBLE
+    // Over the keypad the face stays, small (#152).
+    faceBox.visibility = if (members.isNotEmpty() || videoNow) View.GONE else View.VISIBLE
+    faceSize(keypad)
+    // Their picture covers the silk: it rests under it.
+    silk.visibility = if (videoNow) View.INVISIBLE else View.VISIBLE
     showPeople(members)
     status.text = statusOf(shown, state)
+    // Under the time: the number, for a contact, and what the number says of itself, for one that is none of them.
     val parts = ArrayList<String>()
     if (caller.name != null && caller.number.isNotEmpty() && !conference) parts.add(Callers.shown(this, caller.number))
-    // What the number says of itself, for one that is none of the contacts.
     if (!conference) caller.info?.let { parts.add(it) }
     val spam = if (conference) null else caller.spam
     warning.text = if (spam.isNullOrBlank()) say("Possible spam: on your spam list", "Πιθανό spam: στη λίστα spam") else say("Possible spam: {0}", "Πιθανό spam: {0}", spam)
     warning.visibility = if (spam != null && !keypad) View.VISIBLE else View.GONE
     if (conference) shown.children.size.takeIf { it > 0 }?.let { parts.add(say("{0} people", "{0} άτομα", "$it")) }
-    if (video.isVideo(shown)) parts.add(say("Video call", "Βιντεοκλήση"))
-    if (shown.details.hasProperty(Call.Details.PROPERTY_WIFI)) parts.add(say("Wi-Fi calling", "Κλήση μέσω Wi-Fi"))
-    if (shown.details.hasProperty(Call.Details.PROPERTY_HIGH_DEF_AUDIO)) parts.add(say("HD voice", "Φωνή HD"))
-    simLabel(shown)?.let { parts.add(it) }
     marks.text = parts.joinToString(" · ")
-    marks.visibility = if (parts.isEmpty()) View.GONE else View.VISIBLE
+    marks.visibility = if (parts.isEmpty() || keypad) View.GONE else View.VISIBLE
+    // At the top: what kind of call, and how it goes.
+    val kind = ArrayList<String>()
+    kind.add(
+      when {
+        conference -> say("Conference call", "Κλήση συνδιάσκεψης")
+        video.isVideo(shown) -> say("Video call", "Βιντεοκλήση")
+        else -> say("Phone call", "Κλήση κινητού")
+      },
+    )
+    if (shown.details.hasProperty(Call.Details.PROPERTY_WIFI)) kind.add("Wi-Fi")
+    if (shown.details.hasProperty(Call.Details.PROPERTY_HIGH_DEF_AUDIO)) kind.add("HD")
+    simLabel(shown)?.let { kind.add(it) }
+    badge.text = kind.joinToString(" · ")
+    // Its light: green once the call is on, amber while it rings or calls, none on hold.
+    val light = when (state) {
+      Call.STATE_ACTIVE -> 0xFF3DD68C.toInt()
+      Call.STATE_HOLDING -> null
+      else -> 0xFFF5B83D.toInt()
+    }
+    badge.setCompoundDrawablesRelativeWithIntrinsicBounds(light?.let { dot(it, 7) }, null, null, null)
+    badge.contentDescription = listOfNotNull(
+      say("Phone call", "Κλήση κινητού").takeIf { !conference && !video.isVideo(shown) },
+      say("Video call", "Βιντεοκλήση").takeIf { video.isVideo(shown) && !conference },
+      say("Conference call", "Κλήση συνδιάσκεψης").takeIf { conference },
+      say("Wi-Fi calling", "Κλήση μέσω Wi-Fi").takeIf { shown.details.hasProperty(Call.Details.PROPERTY_WIFI) },
+      say("HD voice", "Φωνή HD").takeIf { shown.details.hasProperty(Call.Details.PROPERTY_HIGH_DEF_AUDIO) },
+      simLabel(shown),
+    ).joinToString(", ")
 
     // The other call: the one on while this rings, or the one on hold, which a tap brings back.
     val second = if (ringing != null) front else Calls.other(shown)
@@ -376,6 +567,13 @@ class CallActivity : Activity() {
       other.visibility = View.GONE
     }
     tones.visibility = if (keypad) View.VISIBLE else View.GONE
+    // The waves go out from the face while it rings or calls and while the call is on, the bars
+    // move while the microphone is open; only with the screen in front, and with motion.
+    val faceShown = faceBox.visibility == View.VISIBLE
+    halo.move(resumed && faceShown && !keypad && state != Call.STATE_HOLDING && state != Call.STATE_DISCONNECTING)
+    val live = ringing == null && state == Call.STATE_ACTIVE && !keypad && members.isEmpty() && !videoNow
+    wave.visibility = if (live && !Calls.muted) View.VISIBLE else View.GONE
+    wave.move(resumed && live && !Calls.muted)
 
     val route = Calls.route
     val layout = when {
@@ -396,7 +594,7 @@ class CallActivity : Activity() {
       when (layout) {
         "ringing" -> {
           if (video.isVideo(shown)) {
-            row(declineButton(), answerButton(say("Audio only", "Μόνο ήχος")), round(say("Answer with video", "Απάντηση με βίντεο"), Glyph.VIDEO, { answerWithVideo() }, fill = ANSWER_FILL))
+            row(declineButton(), answerButton(say("Audio only", "Μόνο ήχος")), round(say("Answer with video", "Απάντηση με βίντεο"), Glyph.VIDEO, { answerWithVideo() }, fill = CallLook.ANSWER, size = 72))
           } else {
             row(declineButton(), answerButton(say("Answer", "Απάντηση")))
           }
@@ -406,7 +604,7 @@ class CallActivity : Activity() {
           row(declineButton(), answerButton(say("Hold and answer", "Αναμονή και απάντηση")))
           row(messageButton(shown), round(say("End and answer", "Τέλος και απάντηση"), Glyph.CALL, { Calls.ringing()?.let { Calls.endAndAnswer(it) } }))
         }
-        "sim" -> row(endButton())
+        "sim" -> endLine()
         "keypad" -> keys()
         else -> controls(shown, second)
       }
@@ -438,7 +636,7 @@ class CallActivity : Activity() {
         gravity = Gravity.CENTER_VERTICAL
         setPadding(0, dp(8), 0, dp(8))
       }
-      val name = text(16f, INK).apply {
+      val name = text(16f, look.ink).apply {
         this.text = nameOf(member)
         gravity = Gravity.START or Gravity.CENTER_VERTICAL
         maxLines = 1
@@ -446,10 +644,10 @@ class CallActivity : Activity() {
       }
       line.addView(name, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
       if (member.details.can(Call.Details.CAPABILITY_SEPARATE_FROM_CONFERENCE)) {
-        line.addView(pill(say("Separate", "Χωριστά"), SOFT) { member.splitFromConference() }, pillPlace())
+        line.addView(pill(say("Separate", "Χωριστά"), look.button, look.ink) { member.splitFromConference() }, pillPlace())
       }
       if (member.details.can(Call.Details.CAPABILITY_DISCONNECT_FROM_CONFERENCE)) {
-        line.addView(pill(say("End", "Τέλος"), END_FILL) { member.disconnect() }, pillPlace())
+        line.addView(pill(say("End", "Τέλος"), CallLook.END, Color.WHITE) { member.disconnect() }, pillPlace())
       }
       people.addView(line, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
@@ -459,14 +657,14 @@ class CallActivity : Activity() {
     LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(8) }
 
   /** A small rounded button with words, for a line of the conference's people. */
-  private fun pill(label: String, fill: Int, onClick: () -> Unit): View =
-    text(14f, INK, true).apply {
+  private fun pill(label: String, fill: Int, ink: Int, onClick: () -> Unit): View =
+    text(14f, ink, true).apply {
       this.text = label
       background = GradientDrawable().apply {
         cornerRadius = dp(14).toFloat()
         setColor(fill)
       }
-      foreground = RippleDrawable(ColorStateList.valueOf(0x40FFFFFF), null, null)
+      foreground = RippleDrawable(ColorStateList.valueOf(look.pressed), null, null)
       setPadding(dp(12), dp(6), dp(12), dp(6))
       contentDescription = label
       isClickable = true
@@ -539,13 +737,10 @@ class CallActivity : Activity() {
   }
 
   private fun answerButton(label: String) =
-    round(label, Glyph.CALL, { Calls.ringing()?.let { Calls.answer(it) } }, fill = ANSWER_FILL)
+    round(label, Glyph.CALL, { Calls.ringing()?.let { Calls.answer(it) } }, fill = CallLook.ANSWER, size = 72)
 
   private fun declineButton() =
-    round(say("Decline", "Απόρριψη"), Glyph.CALL, { Calls.ringing()?.reject(false, null) }, fill = END_FILL, turn = 135f)
-
-  private fun endButton() =
-    round(say("End", "Τέλος"), Glyph.CALL, { (Calls.front() ?: Calls.ringing())?.disconnect() }, fill = END_FILL, turn = 135f)
+    round(say("Decline", "Απόρριψη"), Glyph.CALL, { Calls.ringing()?.reject(false, null) }, fill = CallLook.END, turn = 135f, size = 72)
 
   // Declines with an SMS to the caller, when Telecom can send one: it sends it itself, from the
   // phone's SMS, so it shows among the SMS too.
@@ -594,72 +789,91 @@ class CallActivity : Activity() {
     val soundOn = route != null && route.kind != Calls.EARPIECE
     val many = Calls.routes.any { it.kind == Calls.BLUETOOTH || it.kind == Calls.WIRED || it.kind == Calls.STREAMING }
     val soundLabel = if (many && route != null) routeName(route) else say("Speaker", "Ηχείο")
-    row(
-      round(if (Calls.muted) say("Unmute", "Ήχος") else say("Mute", "Σίγαση"), Glyph.MIC, { Calls.mute(!Calls.muted) }, on = Calls.muted),
-      round(say("Keypad", "Πληκτρολόγιο"), Glyph.KEYPAD, {
-        keypad = true
-        built = ""
-        render()
-      }),
-      round(soundLabel, soundGlyph, { sound() }, on = soundOn),
-    )
-    if (video.isVideo(call)) {
-      row(
-        round(say("Camera off", "Κλείσιμο κάμερας"), Glyph.VIDEO, { video.ask(call, false) }, on = true),
-        round(say("Switch camera", "Αλλαγή κάμερας"), Glyph.FLIP, { video.switchCamera() }),
-      )
-    } else if (video.canVideo(call) && Calls.state(call) == Call.STATE_ACTIVE) {
-      row(round(say("Video", "Βίντεο"), Glyph.VIDEO, { withCamera { yes -> if (yes) video.ask(call, true) } }))
-    }
     val merge = Calls.canMerge(call)
     val swap = second != null && Calls.state(second) == Call.STATE_HOLDING
-    row(
-      if (Calls.canHold(call) || held) round(if (held) say("Resume", "Συνέχεια") else say("Hold", "Αναμονή"), Glyph.PAUSE, { if (held) call.unhold() else call.hold() }, on = held) else null,
-      if (Calls.canAdd) round(say("Add call", "Νέα κλήση"), Glyph.ADD, { addCall() }) else null,
-      when {
-        merge -> round(say("Merge", "Συγχώνευση"), Glyph.MERGE, { Calls.merge(call) })
-        swap -> round(say("Swap", "Εναλλαγή"), Glyph.SWAP, { Calls.swap(call) })
-        else -> null
-      },
+    // Three to a line on the pane (#152): Mute, the keypad, the sound; video; Hold, another call, Merge or Swap.
+    grid(
+      listOf(
+        round(if (Calls.muted) say("Unmute", "Ήχος") else say("Mute", "Σίγαση"), Glyph.MIC, { Calls.mute(!Calls.muted) }, on = Calls.muted),
+        round(say("Keypad", "Πληκτρολόγιο"), Glyph.KEYPAD, {
+          keypad = true
+          built = ""
+          render()
+        }),
+        round(soundLabel, soundGlyph, { sound() }, on = soundOn),
+        if (video.isVideo(call)) round(say("Camera off", "Κλείσιμο κάμερας"), Glyph.VIDEO, { video.ask(call, false) }, on = true) else null,
+        if (video.isVideo(call)) round(say("Switch camera", "Αλλαγή κάμερας"), Glyph.FLIP, { video.switchCamera() }) else null,
+        if (!video.isVideo(call) && video.canVideo(call) && Calls.state(call) == Call.STATE_ACTIVE) {
+          round(say("Video", "Βίντεο"), Glyph.VIDEO, { withCamera { yes -> if (yes) video.ask(call, true) } })
+        } else {
+          null
+        },
+        if (Calls.canHold(call) || held) round(if (held) say("Resume", "Συνέχεια") else say("Hold", "Αναμονή"), Glyph.PAUSE, { if (held) call.unhold() else call.hold() }, on = held) else null,
+        if (Calls.canAdd) round(say("Add call", "Νέα κλήση"), Glyph.ADD, { addCall() }) else null,
+        when {
+          merge -> round(say("Merge", "Συγχώνευση"), Glyph.MERGE, { Calls.merge(call) })
+          swap -> round(say("Swap", "Εναλλαγή"), Glyph.SWAP, { Calls.swap(call) })
+          else -> null
+        },
+      ),
     )
-    row(endButton())
+    endLine()
   }
 
   // The keypad, for the tones a menu on the line asks for: each key sounds while it is held.
+  // Keys with rounded corners, the letters under each digit, as in the mock-up (#152).
   @SuppressLint("ClickableViewAccessibility")
   private fun keys() {
+    val letters = mapOf('2' to "ABC", '3' to "DEF", '4' to "GHI", '5' to "JKL", '6' to "MNO", '7' to "PQRS", '8' to "TUV", '9' to "WXYZ", '0' to "+")
     val rows = listOf("123", "456", "789", "*0#")
     for (keys in rows) {
-      val cells = keys.map { key ->
-        round("", null, {}, sign = key.toString()).also { cell ->
-          val circle = (cell as LinearLayout).getChildAt(0)
-          circle.setOnTouchListener { view, event ->
-            val call = Calls.front()
-            when (event.action) {
-              MotionEvent.ACTION_DOWN -> {
-                call?.playDtmfTone(key)
-                tones.append(key.toString())
-                view.isPressed = true
-              }
-              MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                call?.stopDtmfTone()
-                view.isPressed = false
-              }
-            }
-            true
-          }
+      val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+      for (key in keys) {
+        val cell = LinearLayout(this).apply {
+          orientation = LinearLayout.VERTICAL
+          gravity = Gravity.CENTER
+          background = glassPane(20, look.button)
+          foreground = RippleDrawable(ColorStateList.valueOf(look.pressed), null, GradientDrawable().apply {
+            cornerRadius = dp(20).toFloat()
+            setColor(Color.WHITE)
+          })
+          contentDescription = key.toString()
+          isClickable = true
         }
+        cell.addView(text(26f, look.ink).apply { text = key.toString(); includeFontPadding = false })
+        cell.addView(text(9.5f, look.faint).apply {
+          text = letters[key] ?: " "
+          letterSpacing = 0.15f
+          includeFontPadding = false
+        })
+        cell.setOnTouchListener { view, event ->
+          val call = Calls.front()
+          when (event.action) {
+            MotionEvent.ACTION_DOWN -> {
+              call?.playDtmfTone(key)
+              tones.append(key.toString())
+              view.isPressed = true
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+              call?.stopDtmfTone()
+              view.isPressed = false
+            }
+          }
+          true
+        }
+        line.addView(cell, LinearLayout.LayoutParams(0, dp(58), 1f).apply {
+          marginStart = dp(6)
+          marginEnd = dp(6)
+        })
       }
-      row(*cells.toTypedArray())
+      buttons.addView(line, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
     }
-    row(
-      round(say("Hide", "Απόκρυψη"), Glyph.KEYPAD, {
-        keypad = false
-        built = ""
-        render()
-      }),
-      endButton(),
-    )
+    val hide = round(say("Hide", "Απόκρυψη"), Glyph.KEYPAD, {
+      keypad = false
+      built = ""
+      render()
+    }, size = 52)
+    endLine(hide)
   }
 
   private fun routeName(route: Route): String =
@@ -735,6 +949,10 @@ class CallActivity : Activity() {
     other.visibility = View.GONE
     tones.visibility = View.GONE
     people.visibility = View.GONE
+    halo.move(false)
+    wave.move(false)
+    wave.visibility = View.GONE
+    badge.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, null, null)
     peopleBuilt = ""
     video.follow(null, false)
     buttons.removeAllViews()
@@ -771,17 +989,9 @@ class CallActivity : Activity() {
     const val ANSWER = "expo.modules.erevosphone.ANSWER"
     const val CALL = "call"
     private const val CAMERA_ASK = 4245
-    // Erevos's own call screen's colours (components/call-screen.tsx).
-    private const val GROUND = 0xFF0B0B0D.toInt()
-    private const val INK = Color.WHITE
-    private const val MUTED = 0xCCFFFFFF.toInt()
-    private const val FAINT = 0x99FFFFFF.toInt()
-    private const val SOFT = 0x29FFFFFF
-    private const val FACE = 0xFF2A2520.toInt()
-    private const val ANSWER_FILL = 0xFF2E7D32.toInt()
-    private const val END_FILL = 0xFFC62828.toInt()
-    private const val WARN_FILL = 0xFF3A2E12.toInt()
-    private const val WARN_INK = 0xFFFBBF24.toInt()
+    // How large the face is, dp: as the call goes, and small over the keypad. Its colours are the look's (CallLook.kt).
+    private const val FACE_LARGE = 148
+    private const val FACE_SMALL = 84
 
     fun intent(context: Context): Intent =
       Intent(context, CallActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)

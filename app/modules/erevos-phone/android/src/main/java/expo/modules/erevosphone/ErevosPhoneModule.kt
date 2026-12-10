@@ -82,6 +82,11 @@ class ErevosPhoneModule : Module() {
       Rules.save(context(), json)
     }
 
+    // The app's light or dark, accent and motion, for the call screen, which shows while Erevos is locked (#152).
+    Function("setCallLook") { scheme: String, accent: String, motion: Boolean ->
+      CallLook.set(context(), scheme, accent, motion)
+    }
+
     // Shows Android's question whether Erevos should be the phone app. The answer shows in status().
     Function("requestDefault") {
       val context = context()

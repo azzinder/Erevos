@@ -3425,7 +3425,9 @@ teléfono**; en un teléfono pequeño solo muestra ese título, y al tocarla se 
   llamada tiene que poder responderse con Erevos bloqueado. Una llamada que entra muestra **Answer**, **Decline** y
   **Message**, y Android suena con el tono propio del contacto; las teclas de volumen lo silencian. En una llamada:
   **Mute**, **Keypad** para los tonos que pide un menú, **Speaker**, **Hold**, **Add call** y **End**.
-  Junto a tu oreja la pantalla se apaga.
+  Junto a tu oreja la pantalla se apaga. Se parece a Erevos: detrás, la Seda en tu color de acento; la foto con ondas
+  que salen de ella, y los botones en un panel de cristal abajo, con un **End** ancho; clara u oscura como Erevos. Con
+  los **Efectos de movimiento** desactivados, nada se mueve. Las llamadas del propio Erevos se ven igual.
 - **Por dónde va el sonido:** con un dispositivo Bluetooth o unos auriculares, el botón junto a **Keypad** dice por
   dónde va el sonido, y un toque te deja elegir: el teléfono, el altavoz, los auriculares o el dispositivo Bluetooth.
 - **Una segunda llamada:** una que entra durante una llamada muestra **Hold and answer**, **End and answer** y

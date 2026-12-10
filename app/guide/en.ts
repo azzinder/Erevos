@@ -3176,7 +3176,9 @@ that title, and tapping it opens the Phone's **Settings**.
   lock screen and needs no password, as a call has to be answered with Erevos locked. A call that comes shows
   **Answer**, **Decline** and **Message**, and Android rings with the contact's own ringtone; the volume keys quiet
   it. In a call: **Mute**, **Keypad** for the tones a menu asks for, **Speaker**, **Hold**, **Add call** and **End**.
-  At your ear the screen goes off.
+  At your ear the screen goes off. It looks like Erevos: the Silk in your accent behind, the photo with waves going out
+  from it, and the buttons on a pane of glass at the bottom, with a wide **End**; light or dark as Erevos is. With
+  **Motion effects** off, nothing on it moves. Erevos's own calls look the same.
 - **Where the sound goes:** with a Bluetooth device or a headset, the button beside **Keypad** names where the sound
   goes, and a tap lets you choose: the phone, the speaker, the headset or the Bluetooth device.
 - **A second call:** one that comes during a call shows **Hold and answer**, **End and answer** and **Decline**.

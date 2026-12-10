@@ -124,6 +124,7 @@ type NativePhone = {
   groups(): Promise<{ allowed: boolean; groups: ContactGroup[] }>;
   quickReplies(): { replies: string[]; own: boolean };
   setQuickReplies(replies: string[]): void;
+  setCallLook?(scheme: string, accent: string, motion: boolean): void;
   showCall(): void;
   setKnownNames(names: Record<string, string>): void;
   clearKnownNames(): void;
@@ -165,6 +166,19 @@ export function blockingRules(): string {
 
 export function setBlockingRules(json: string): void {
   native?.setRules(json);
+}
+
+/**
+ * How the phone's call screen looks (#152): light, dark or as the phone ('system'), the accent
+ * ('#RRGGBB') and whether things move. Kept by the module, as the screen shows while Erevos is
+ * locked; nothing more than the password screen's copy of the look holds (theme/look.ts).
+ */
+export function setCallLook(scheme: 'light' | 'dark' | 'system', accent: string, motion: boolean): void {
+  try {
+    native?.setCallLook?.(scheme, accent, motion);
+  } catch {
+    // A build before #152: its call screen keeps its own look.
+  }
 }
 
 /** The phone's SIMs, once Erevos may read the phone's state; else none. */

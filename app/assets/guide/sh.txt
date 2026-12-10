@@ -3254,7 +3254,10 @@ upišete, osim ako se Telefon otvara bez nje (pogledajte Lozinka Erevosa, ispod)
   se preko zaključanog ekrana i ne treba mu lozinka, jer se na poziv mora moći odgovoriti dok je Erevos zaključan.
   Dolazni poziv prikazuje **Answer**, **Decline** i **Message**, a Android zvoni
   vlastitom melodijom kontakta; tipke za jačinu zvuka ga utišavaju. U pozivu: **Mute**, **Keypad** za tonove koje
-  traži neki meni, **Speaker**, **Hold**, **Add call** i **End**. Kad je telefon na uhu, ekran se gasi.
+  traži neki meni, **Speaker**, **Hold**, **Add call** i **End**. Kad je telefon na uhu, ekran se gasi. Izgleda kao
+  Erevos: iza je Svila u vašoj boji, fotografija s talasima koji se šire oko nje, a dugmad na staklenoj ploči dolje,
+  sa širokim **End**; svijetao ili taman kao Erevos. Kad su **Efekti kretanja** isključeni, ništa se ne pomjera.
+  Pozivi samog Erevosa izgledaju isto.
 - **Kuda ide zvuk:** s Bluetooth uređajem ili slušalicama, dugme pored **Keypad** kaže kuda ide zvuk, a dodir vam
   omogućava da izaberete: telefon, zvučnik, slušalice ili Bluetooth uređaj.
 - **Drugi poziv:** poziv koji stigne tokom poziva prikazuje **Hold and answer**, **End and answer** i **Decline**. Kad
