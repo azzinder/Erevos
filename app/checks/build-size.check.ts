@@ -120,7 +120,7 @@ test('R8 leaves out unused code only: nothing renamed or rewritten, every module
   const plugin = createRequire(import.meta.url)('../plugins/with-shrunk-release.js') as { RULES: string; PROPERTIES: Record<string, string> };
   assert.equal(plugin.PROPERTIES['android.enableMinifyInReleaseBuilds'], 'true');
   assert.equal(plugin.PROPERTIES['android.enableShrinkResourcesInReleaseBuilds'], 'false');
-  for (const rule of ['-dontobfuscate', '-dontoptimize', 'native <methods>', 'com.facebook.**', 'expo.modules.**', 'app.erevos.**', 'org.webrtc.**', 'com.google.i18n.phonenumbers.**']) {
+  for (const rule of ['-dontobfuscate', '-dontoptimize', 'native <methods>', 'com.facebook.**', 'expo.modules.**', 'app.erevos.**', 'org.webrtc.**', 'com.google.i18n.phonenumbers.**', '-dontwarn org.webrtc.Dav1dDecoder$Natives']) {
     assert.ok(plugin.RULES.includes(rule), rule);
   }
   // Every React Native library's own Java/Kotlin package is kept whole.

@@ -57,6 +57,9 @@ const RULES = `${MARK}: only unused code left out, nothing renamed or rewritten.
 -dontwarn org.conscrypt.**
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
+# WebRTC's AV1 decoder (react-native-webrtc's org.jitsi:webrtc) names a class its build leaves out;
+# it is reached only if that decoder is asked for, and org.webrtc is kept whole above.
+-dontwarn org.webrtc.Dav1dDecoder$Natives
 `;
 
 module.exports = function withShrunkRelease(config) {
