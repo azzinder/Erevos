@@ -16,10 +16,10 @@ and 0.1.15 never came out.
   its icon does (only while the Collection is on, and not in Erevos Lite); an order kept before gets it last.
   **Settings** → **Appearance** → **Widget** now chooses, freely together, an icon set (ten shapes: filled as before,
   circles, tiles, rounded squares, bubbles, rings, glass, neon, two-tone and outline, each in twelve palettes that
-  give every button its own colour, or all in the widget's colour), the widget's colour (as the app by default,
-  following your light or dark and accent, or dark, light, glass, no background, ten colours and four gradients)
+  give every button its own colour, or all in the widget's colour), the widget's colour (dark as before, as the app,
+  following your light or dark and accent, or light, glass, no background, ten colours and four gradients)
   and its layout (a row of buttons, Large with how many are new, a grid, icons only, floating, a capsule), with the
-  widget drawn as it will look. The phone's call screen and the widget follow the app's own look only, never a chat's
+  widget drawn as it will look; a widget stays as it is until you choose. The phone's call screen and the widget follow the app's own look only, never a chat's
   look of its own.
 - **A new call screen (#152)**: the phone's calls (SIM) now look like the rest of Erevos. The Silk in your accent lies
   behind, the photo or letter sits large with waves going out from it while the call rings and while it is on, and

@@ -16,8 +16,8 @@ Expo native module for Erevos's widget on the phone's home screen. Android only.
   `setLook()`, kept as `look` in the `erevos-widget` preferences; names and colours as lib/widget-look.ts, which
   checks/widget-look.check.ts holds to these). Icon set: a shape (Filled, Circles, Tiles, Rounded squares, Bubbles,
   Rings, Glass, Neon, Two-tone, Outline) and a palette (one colour for each button, in twelve palettes, or all in the
-  widget's own icon colour). Colour: as the app (its light or dark and accent, from the `erevos-look` preferences
-  the app's own look keeps, never a chat's), dark, light, glass, none, ten colours and four gradients. Layout: a row
+  widget's own icon colour). Colour: dark (the first, as before), as the app (its light or dark and accent, from the `erevos-look` preferences
+  the app's own look keeps, never a chat's), light, glass, none, ten colours and four gradients. Layout: a row
   of buttons, Large (the app's name and how many are new), a 3 × 2 grid, icons only, floating (no ground), capsule.
   The icons and the ground are drawn as pictures (the ground at the widget's size, at most twice its dp), as a
   widget's views take no gradients, glows or rings.

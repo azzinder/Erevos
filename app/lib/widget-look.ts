@@ -23,8 +23,8 @@ export type WidgetLayout = 'bar' | 'big' | 'grid' | 'icons' | 'float' | 'dock';
 
 export type WidgetLook = { shape: WidgetShape; palette: string; colour: string; layout: WidgetLayout };
 
-/** As the widget was before #153: today's icons, dark, a bar; and in the app's colour. */
-export const FIRST_LOOK: WidgetLook = { shape: 'filled', palette: 'mono', colour: 'app', layout: 'bar' };
+/** As the widget was before #153: today's icons, dark, a bar. A widget changes only when its owner asks. */
+export const FIRST_LOOK: WidgetLook = { shape: 'filled', palette: 'mono', colour: 'dark', layout: 'bar' };
 
 export const SHAPES: { id: WidgetShape; name: string }[] = [
   { id: 'filled', name: mark('Filled') },

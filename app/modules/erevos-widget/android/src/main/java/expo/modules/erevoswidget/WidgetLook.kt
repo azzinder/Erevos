@@ -71,7 +71,7 @@ internal class WidgetLook(val shape: String, val palette: String, val colour: St
     /** Colours the widget works out itself: the app's own, and none at all. */
     private val OWN_COLOURS = setOf("app", "none")
 
-    val FIRST = WidgetLook("filled", "mono", "app", "bar")
+    val FIRST = WidgetLook("filled", "mono", "dark", "bar")
 
     /** The owner's look; the first one for anything unknown (a name from a newer or older app). */
     fun read(context: Context): WidgetLook {
@@ -187,7 +187,9 @@ internal class WidgetLook(val shape: String, val palette: String, val colour: St
         val glowLayer = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         d.draw(Canvas(glowLayer))
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { maskFilter = BlurMaskFilter(4 * dp, BlurMaskFilter.Blur.NORMAL) }
-        canvas.drawBitmap(glowLayer.extractAlpha(), 0f, 0f, p.apply { this.color = color })
+        val shade = glowLayer.extractAlpha()
+        canvas.drawBitmap(shade, 0f, 0f, p.apply { this.color = color })
+        shade.recycle()
         glowLayer.recycle()
       }
       d.draw(canvas)

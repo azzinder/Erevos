@@ -62,14 +62,17 @@ test('each colour of the widget has the same ground, words and icons on both sid
   assert.equal(kt.size, COLOURS.length - 2);
 });
 
-test('the first look is the widget as it was, in the app\'s colour, on both sides', () => {
-  assert.deepEqual(FIRST_LOOK, { shape: 'filled', palette: 'mono', colour: 'app', layout: 'bar' });
-  assert.match(look, /val FIRST = WidgetLook\("filled", "mono", "app", "bar"\)/);
+test('the first look is the widget as it was, dark, on both sides', () => {
+  assert.deepEqual(FIRST_LOOK, { shape: 'filled', palette: 'mono', colour: 'dark', layout: 'bar' });
+  assert.match(look, /val FIRST = WidgetLook\("filled", "mono", "dark", "bar"\)/);
 });
 
 test('a look from another app is put back to the first look, part by part', () => {
   assert.deepEqual(fitLook(null), FIRST_LOOK);
   assert.deepEqual(fitLook({ shape: 'circle', palette: 'nope', colour: 'pink', layout: 'stack' }), { shape: 'circle', palette: 'mono', colour: 'pink', layout: 'bar' });
+  assert.deepEqual(fitLook({ shape: 'tile', palette: 'sea', colour: 'beige', layout: 'grid' }), { shape: 'tile', palette: 'sea', colour: 'dark', layout: 'grid' });
+  // A widget resized on the home screen draws its ground again for its new size.
+  assert.match(widget, /override fun onAppWidgetOptionsChanged\([^)]*\) \{\n    draw\(context, manager, intArrayOf\(id\)\)/);
   assert.deepEqual(fitLook({ shape: 'neon', palette: 'retro', colour: 'none', layout: 'dock' }), { shape: 'neon', palette: 'retro', colour: 'none', layout: 'dock' });
 });
 

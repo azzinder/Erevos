@@ -32,6 +32,11 @@ class ErevosWidget : AppWidgetProvider() {
     draw(context, manager, ids)
   }
 
+  // Resized on the home screen: its ground is drawn again for the new size (#153), not stretched.
+  override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
+    draw(context, manager, intArrayOf(id))
+  }
+
   override fun onReceive(context: Context, intent: Intent) {
     super.onReceive(context, intent)
     if (intent.action == REFRESH) refreshAll(context)
