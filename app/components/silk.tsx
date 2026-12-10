@@ -156,7 +156,9 @@ export function Silk({ ground, accent, dark, moving }: { ground: string; accent:
       </View>
       {/* A veil of the ground, so the screens' text reads over the ribbons. */}
       <View style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(ground, dark ? 0.28 : 0.22) }]} />
-      <Image source={dark ? GRAIN_DARK : GRAIN_LIGHT} resizeMode="repeat" fadeDuration={0} style={StyleSheet.absoluteFill} />
+      {/* Not on Android (#156): its «repeat» draws a picture of the whole screen in software for each
+          screen, kept for none, and sent to the GPU as the screen slides in. */}
+      {Platform.OS === 'android' ? null : <Image source={dark ? GRAIN_DARK : GRAIN_LIGHT} resizeMode="repeat" fadeDuration={0} style={StyleSheet.absoluteFill} />}
     </View>
   );
 }

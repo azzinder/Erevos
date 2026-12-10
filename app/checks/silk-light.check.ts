@@ -28,6 +28,8 @@ test('the grain is a small picture repeated, one per light and dark', () => {
     for (const scale of [1, 2, 3, 4]) assert.deepEqual(pngSize(`assets/silk/${name}${scale > 1 ? `@${scale}x` : ''}.png`), { width: 80 * scale, height: 80 * scale });
   const silk = src('components/silk.tsx');
   assert.match(silk, /resizeMode="repeat"/);
+  // Not on Android, where «repeat» paints a whole-screen picture in software for each screen (#156).
+  assert.match(silk, /Platform\.OS === 'android' \? null : <Image source=\{dark \? GRAIN_DARK/);
   assert.doesNotMatch(silk, /<SvgXml xml=\{grainOf/);
 });
 
