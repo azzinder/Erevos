@@ -345,6 +345,7 @@ export const chat: Record<string, string> = {
   'Stop, to listen first': 'Zaustavi, da preslušam prvo',
   'Listen': 'Preslušaj',
   'Attach and more': 'Prilozi i ostalo',
+  'Fewer ways to send': 'Manje načina slanja',
   'Hold for more ways to send': 'Držite za druge načine slanja',
   'More ways to send': 'Drugi načini slanja',
   'Stop and send': 'Zaustavi i pošalji',

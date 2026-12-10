@@ -344,6 +344,7 @@ export const chat: Record<string, string> = {
   'Stop, to listen first': 'Ferma per ascoltare prima',
   'Listen': 'Ascolta',
   'Attach and more': 'Allegati e altro',
+  'Fewer ways to send': 'Meno modi di inviare',
   'Hold for more ways to send': 'Tieni premuto per altri modi di inviare',
   'More ways to send': 'Altri modi di inviare',
   'Stop and send': 'Ferma e invia',

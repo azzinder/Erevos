@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **«+» shows the turned bar alone (#150)**: on an empty field the panel with everything no longer
+  opens under the turned bar at the same time. The rest waits behind a small **⋯** on the bar's top
+  edge, which opens the panel with only what the bar does not have; **˅** closes it. With something
+  typed, **+** opens the whole panel as before.
 - **More room on the home screen (#157)**: the search is now a magnifier at the top, beside the
   services button, and opens in a frame with its filters; ✕ or Back closes it. **Invite** is a round
   button at the bottom, beside **Add a contact**, and the server's line shows only while something is

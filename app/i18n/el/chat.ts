@@ -345,6 +345,7 @@ export const chat: Record<string, string> = {
   'Stop, to listen first': 'Διακοπή, για να το ακούσω πρώτα',
   'Listen': 'Άκουσέ το',
   'Attach and more': 'Συνημμένα και άλλα',
+  'Fewer ways to send': 'Λιγότερα για αποστολή',
   'Hold for more ways to send': 'Κράτα πατημένο για άλλους τρόπους αποστολής',
   'More ways to send': 'Άλλοι τρόποι αποστολής',
   'Stop and send': 'Σταμάτα και στείλε',

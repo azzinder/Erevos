@@ -114,8 +114,12 @@ const ICONS: Record<ComposerIcon, ComponentType<{ color: string; size?: number }
 type QuickPlaces = ReturnType<typeof quickTiles<ComposerTile>>;
 const NO_QUICK: QuickPlaces = { top: [], bottom: [], overClose: null, overMic: null };
 
-/** The open panel tells the bar its tiles, for the round buttons that rise in the empty field's place (#150). */
-const QuickTiles = createContext<((tiles: ComposerTile[], ways: ComposerTile[]) => void) | null>(null);
+/**
+ * The open panel tells the bar its tiles, for the round buttons that rise in the empty field's place (#150).
+ * While those buttons show (`onBar`, their keys), the panel stays out of view until «⋯» asks for the rest
+ * (`more`, his word 12-10 on APK 127), and then shows only what is not on the bar.
+ */
+const QuickTiles = createContext<{ tell: (tiles: ComposerTile[], ways: ComposerTile[]) => void; onBar: string[] | null; more: boolean } | null>(null);
 
 /** Something to send, a tile of the panel's grid. */
 export interface ComposerTile {
@@ -468,6 +472,12 @@ export function Composer({
     setFace(open);
   };
   const swapping = face && !value && quickKeys !== '';
+  // «⋯» on the turned bar: the rest of the panel under it (#150 v9). Closed again with the panel.
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    if (!panelOpen) setMore(false);
+  }, [panelOpen]);
+  const onBar = swapping && !holding ? quickKeys.split(' ').filter((key) => key !== '-') : null;
   // Closed because the field took the finger: the field is there at once, under it (FABLE! ψ1).
   const closedByField = useRef(false);
   const flip = useRef(new Animated.Value(0)).current;
@@ -1210,8 +1220,23 @@ export function Composer({
           )}
         </View>
       </View>
+      {onBar ? (
+        // «⋯» on the bar's top edge: the rest of what can be sent opens under the bar, and «˅» closes it.
+        <View pointerEvents="box-none" style={{ position: 'absolute', top: space.xs - 12, left: 0, right: 0, alignItems: 'center' }}>
+          <Pressable
+            onPress={() => setMore((was) => !was)}
+            accessibilityRole="button"
+            accessibilityLabel={more ? t('Fewer ways to send') : t('More ways to send')}
+            accessibilityState={{ expanded: more }}
+            hitSlop={{ top: 10, bottom: 6, left: 12, right: 12 }}
+            style={({ pressed }) => ({ width: 46, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? colors.surfacePressed : colors.popover, borderWidth: 1, borderColor: colors.border, boxShadow: lift })}
+          >
+            {more ? <ChevronIcon color={colors.accentText} size={14} down /> : <Text variant="label" color={colors.accentText} style={{ fontSize: 16, lineHeight: 18, letterSpacing: 1 }}>⋯</Text>}
+          </Pressable>
+        </View>
+      ) : null}
       </Animated.View>
-      {panelOpen && panel ? <QuickTiles.Provider value={tellQuick}>{panel}</QuickTiles.Provider> : null}
+      {panelOpen && panel ? <QuickTiles.Provider value={{ tell: tellQuick, onBar, more }}>{panel}</QuickTiles.Provider> : null}
       {/* Mounted only while open, so a bar holds no second recorder for it. */}
       {dictating ? <DictateSheet open onWords={dictated} onClose={() => setDictating(false)} /> : null}
       <Modal visible={menuAt !== null} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setMenuAt(null)}>
@@ -1404,10 +1429,16 @@ export function ComposerPanel({ tiles, quality, ways = [], foot, page, encrypted
   const window = useWindowDimensions();
   const [qualities, setQualities] = useState(false);
   // The bar's round buttons in the empty field's place are these tiles' quickest (#150).
-  const tellQuick = useContext(QuickTiles);
+  const quickBar = useContext(QuickTiles);
   useEffect(() => {
-    tellQuick?.(tiles, ways.map(({ key, title, icon, onPress }) => ({ key, title, icon, onPress })));
+    quickBar?.tell(tiles, ways.map(({ key, title, icon, onPress }) => ({ key, title, icon, onPress })));
   });
+  // With the round buttons on the bar, the panel waits for «⋯» and then leaves out what the bar has;
+  // a page opened from a button (a sticker, a reminder) always shows.
+  const onBar = page ? null : (quickBar?.onBar ?? null);
+  const hidden = !!onBar && !quickBar?.more;
+  const shownTiles = onBar ? tiles.filter((tile) => !onBar.includes(tile.key)) : tiles;
+  const shownWays = onBar ? ways.filter((way) => !onBar.includes(way.key)) : ways;
   // #145 Θ3: a panel of glass (what lies behind blurred where the engine can, its edge lit), the
   // tiles' faces lit in the accent's gloss with a soft glow, rising one after another as it opens
   // with the motion effects on. Modernist's rules keep their flat faces.
@@ -1417,7 +1448,7 @@ export function ComposerPanel({ tiles, quality, ways = [], foot, page, encrypted
   const lit = !shape.lines;
   const face = lit ? { backgroundColor: colors.primary, ...glossOf(colors.primary, colors.onPrimary), boxShadow: `0px 6px 18px ${withAlpha(colors.primary, 0.35)}, inset 0px 1px 0px ${withAlpha('#FFFFFF', 0.35)}` } : { backgroundColor: tint(colors, 0.22) };
   const rows: ComposerTile[][] = [];
-  for (let i = 0; i < tiles.length; i += 3) rows.push(tiles.slice(i, i + 3));
+  for (let i = 0; i < shownTiles.length; i += 3) rows.push(shownTiles.slice(i, i + 3));
   const square = Math.min(16, radius.lg);
   const shown = QUALITIES.find((q) => q.value === quality?.value);
   return (
@@ -1427,6 +1458,8 @@ export function ComposerPanel({ tiles, quality, ways = [], foot, page, encrypted
         borderTopLeftRadius: radius.xl,
         borderTopRightRadius: radius.xl,
         overflow: 'hidden',
+        // Kept mounted out of view, so the bar still hears its tiles.
+        ...(hidden ? { display: 'none' as const } : null),
       }}
     >
       <ScrollView
@@ -1539,8 +1572,8 @@ export function ComposerPanel({ tiles, quality, ways = [], foot, page, encrypted
                 ) : null}
               </View>
             ) : null}
-            {ways.length > 0 ? <Kicker title={t('How it goes')} /> : null}
-            {ways.map((way) => {
+            {shownWays.length > 0 ? <Kicker title={t('How it goes')} /> : null}
+            {shownWays.map((way) => {
               const Icon = ICONS[way.icon];
               const switched = way.on !== undefined;
               return (
