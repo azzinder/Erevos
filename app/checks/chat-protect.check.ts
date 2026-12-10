@@ -94,7 +94,7 @@ test('an SMS conversation keeps its PIN, screenshots, look and notifications sea
   try {
     const key = randomBytes(32);
     const link = await SmsLink.open(0, key);
-    const pin = await makeChatPin('9753');
+    const pin = await makeChatPin('97531864');
     await link.setOwn('+306911111111', { pin, shots: true });
     await link.setOwn('+306922222222,+306933333333', { look: { ...DEFAULT_LOOK, theme: 'light' }, notify: { until: ALWAYS } });
     const again = await SmsLink.open(0, key);
@@ -104,7 +104,7 @@ test('an SMS conversation keeps its PIN, screenshots, look and notifications sea
     assert.equal(again.own('+306933333333,+306922222222')?.look?.theme, 'light');
     assert.equal(again.own('+306944444444'), null);
     // Nothing of it shows in the phone's files, and another space's key opens none of it.
-    assert.doesNotMatch([...files.values()].join('\n'), /6911111111|9753/);
+    assert.doesNotMatch([...files.values()].join('\n'), /6911111111|97531864/);
     assert.equal((await SmsLink.open(0, randomBytes(32)).catch(() => null))?.own('+306911111111') ?? null, null);
 
     // The list: its row says that it moved and how many came; a contact with that number shows nothing of it either.
