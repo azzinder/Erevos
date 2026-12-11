@@ -212,6 +212,8 @@ export default function Contacts() {
   const indexed = letters.length > LETTERS_FROM;
   const [headerHeight, setHeaderHeight] = useState(0);
   const [pastHeader, setPastHeader] = useState(false);
+  // A finger on the letters keeps them there, even back at the top (FABLE! φ3).
+  const [holdingLetters, setHoldingLetters] = useState(false);
   const withErevosCount = useMemo(() => (cards ?? []).filter((c) => c.erevos).length, [cards]);
 
   // A notice on the morning of each birthday: Android 13 and later ask first whether Erevos may show notices.
@@ -384,7 +386,8 @@ export default function Contacts() {
           // The letters show down the side once the list's own top has scrolled away, so they never
           // lie over the title, the search or the filters (FABLE! φ1).
           onScroll={(event) => {
-            const past = event.nativeEvent.contentOffset.y > headerHeight;
+            // The first letter's own place counts as past (FABLE! φ3).
+            const past = event.nativeEvent.contentOffset.y >= headerHeight - space.md;
             if (past !== pastHeader) setPastHeader(past);
           }}
           scrollEventThrottle={64}
@@ -458,11 +461,12 @@ export default function Contacts() {
           }
         />
       </SwipeTabs>
-      {indexed && pastHeader ? (
+      {indexed && (pastHeader || holdingLetters) ? (
         <LetterColumn
           letters={letters}
           bottom={insets.bottom + (hidden ? 0 : BAR_ROOM) + space.xl + 64}
           onLetter={(index) => list.current?.scrollToIndex({ index, animated: false })}
+          onHold={setHoldingLetters}
         />
       ) : null}
       <Pressable
@@ -574,7 +578,7 @@ const LETTER_STEP = 15;
  * (or third…) shown where all would not be read (FABLE! φ1). Any point of the column reaches a
  * letter, shown or not.
  */
-function LetterColumn({ letters, bottom, onLetter }: { letters: readonly { letter: string; index: number }[]; bottom: number; onLetter: (index: number) => void }) {
+function LetterColumn({ letters, bottom, onLetter, onHold }: { letters: readonly { letter: string; index: number }[]; bottom: number; onLetter: (index: number) => void; onHold: (held: boolean) => void }) {
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
   const glass = useGlassPane();
@@ -600,11 +604,17 @@ function LetterColumn({ letters, bottom, onLetter }: { letters: readonly { lette
       onResponderTerminationRequest={() => false}
       onResponderGrant={(event) => {
         last.current = -1;
+        onHold(true);
         pick(event.nativeEvent.locationY - 6);
       }}
       onResponderMove={(event) => pick(event.nativeEvent.locationY - 6)}
       onResponderRelease={() => {
         last.current = -1;
+        onHold(false);
+      }}
+      onResponderTerminate={() => {
+        last.current = -1;
+        onHold(false);
       }}
       accessible
       accessibilityRole="adjustable"

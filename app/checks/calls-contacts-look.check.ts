@@ -65,5 +65,7 @@ test('the screens wear it: title, parts, tiles, panes, letters', () => {
   assert.match(contacts, /first=\{each\.first\}\n\s+last=\{each\.last\}/);
   assert.match(contacts, /Math\.ceil\(\(LETTER_STEP \* letters\.length\) \/ height\)/);
   assert.match(contacts, /onResponderMove=\{\(event\) => pick\(event\.nativeEvent\.locationY - 6\)\}/);
-  assert.match(contacts, /\{indexed && pastHeader \? \(/);
+  assert.match(contacts, /\{indexed && \(pastHeader \|\| holdingLetters\) \? \(/);
+  assert.match(contacts, /contentOffset\.y >= headerHeight - space\.md/);
+  assert.match(contacts, /onResponderTerminate=\{\(\) => \{\n\s+last\.current = -1;\n\s+onHold\(false\);/);
 });
