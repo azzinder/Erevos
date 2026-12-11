@@ -18,7 +18,7 @@ import { canWriteOut } from '../lib/speech';
 import { MAX_VOICE_MS } from '../lib/voice';
 import { slashMatches, slashTyped, type SlashCommand } from '../lib/slash-commands';
 import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
-import { CLEAR_TARGET } from '../theme/clear';
+import { CLEAR_TARGET, CLEAR_WORD } from '../theme/clear';
 import { useMotion, useTheme } from '../theme/context';
 import { glossOf } from '../theme/bubbles';
 import { glassLift, glassSide } from '../theme/glass';
@@ -231,7 +231,7 @@ export function IconButton({ label, onPress, onLongPress, children, state, role 
       accessibilityLabel={label}
       accessibilityState={state}
       style={({ pressed }) => ({
-        ...(clear ? { minWidth: Math.max(width, CLEAR_TARGET), maxWidth: 104, minHeight: CLEAR_TARGET, paddingHorizontal: 4, paddingVertical: 4, gap: 2, borderRadius: radius.md } : { width, height: 44, borderRadius: radius.pill > 100 ? 22 : radius.pill }),
+        ...(clear ? { minWidth: Math.max(width, CLEAR_TARGET), maxWidth: 112, minHeight: CLEAR_TARGET, paddingHorizontal: 4, paddingVertical: 4, gap: 2, borderRadius: radius.md } : { width, height: 44, borderRadius: radius.pill > 100 ? 22 : radius.pill }),
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: pressed ? colors.surfacePressed : 'transparent',
@@ -240,7 +240,7 @@ export function IconButton({ label, onPress, onLongPress, children, state, role 
     >
       {children}
       {clear ? (
-        <Text variant="caption" numberOfLines={2} color={colors.text} style={{ textAlign: 'center', fontSize: 11 }} importantForAccessibility="no">
+        <Text variant="caption" numberOfLines={2} color={colors.text} style={{ textAlign: 'center', fontSize: CLEAR_WORD }} importantForAccessibility="no">
           {label}
         </Text>
       ) : null}

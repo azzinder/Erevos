@@ -116,6 +116,9 @@ test('Κ2: four tabs, «Others», every target 56 dp, words beside signs, names 
   const { barTabs, shownTab, moreItems, clearTabSize, CLEAR_BAR_ROOM, BAR_ROOM, BAR_HREFS } = await import('../lib/bottom-bar');
   const { CLEAR_TARGET } = await import('../theme/clear');
   assert.equal(CLEAR_TARGET, 56);
+  // The word under a sign reads about as large as the bar's (FABLE! ν1).
+  assert.ok((await import('../theme/clear')).CLEAR_WORD >= 13);
+  for (const f of ['components/composer.tsx', 'components/shortcut-tile.tsx']) assert.match(read(f), /fontSize: CLEAR_WORD/, f);
   assert.deepEqual(barTabs({ phone: true, collection: true, web: false, clear: true }), ['messages', 'calls', 'contacts', 'more']);
   assert.deepEqual(barTabs({ phone: false, collection: true, web: false, clear: true }), ['messages', 'contacts', 'more']);
   assert.deepEqual(barTabs({ phone: true, collection: true, web: false }), ['messages', 'calls', 'contacts', 'collection', 'devices']);

@@ -5,7 +5,7 @@
 import type { ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
-import { CLEAR_TARGET } from '../theme/clear';
+import { CLEAR_TARGET, CLEAR_WORD } from '../theme/clear';
 import { withAlpha } from '../theme/colors';
 import { useTheme } from '../theme/context';
 import { gradientStyle } from './glass';
@@ -226,11 +226,11 @@ const styles = StyleSheet.create({
     height: undefined,
     minWidth: CLEAR_TARGET,
     minHeight: CLEAR_TARGET,
-    maxWidth: 104,
+    maxWidth: 112,
     gap: 2,
     paddingVertical: 2,
   },
-  word: { fontSize: 11, textAlign: 'center' },
+  word: { fontSize: CLEAR_WORD, textAlign: 'center' },
   pressed: {
     opacity: 0.85,
     transform: [{ scale: 0.92 }],
