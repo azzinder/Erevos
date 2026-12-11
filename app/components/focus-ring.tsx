@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
 import { FOCUS_STYLE_ID, focusCss } from '../lib/focus-ring';
-import { useColors } from '../theme/context';
+import { useTheme } from '../theme/context';
 
 // In the browser and the computer app (#138): what the keyboard is on shows a ring in the look's
 // colour, as Tab moves through buttons, links and fields. The fields keep no outline of their own
@@ -15,7 +15,8 @@ import { useColors } from '../theme/context';
 
 /** Puts the rules in the page, and changes them as the look does; nothing off the web. */
 export function FocusRing() {
-  const colors = useColors();
+  const { colors, look } = useTheme();
+  const clear = look.clear;
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
     let style = document.getElementById(FOCUS_STYLE_ID) as HTMLStyleElement | null;
@@ -24,7 +25,7 @@ export function FocusRing() {
       style.id = FOCUS_STYLE_ID;
       document.head.appendChild(style);
     }
-    style.textContent = focusCss(colors.primary);
-  }, [colors.primary]);
+    style.textContent = focusCss(colors.primary, clear);
+  }, [colors.primary, clear]);
   return null;
 }

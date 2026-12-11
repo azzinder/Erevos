@@ -92,8 +92,7 @@ import { contactsStatus } from '../modules/erevos-contacts';
 import { blockedNumbers, blockNumber, canBlockNumbers, unblockNumber } from '../modules/erevos-sms';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { useStyles, useTheme } from '../theme/context';
-import { BottomBar } from '../components/bottom-bar';
-import { BAR_ROOM } from '../lib/bottom-bar';
+import { BottomBar, useBarRoom } from '../components/bottom-bar';
 
 // The phone, with Erevos as Android's phone app (modules/erevos-phone): the keypad to call a
 // number, the calls (Android's call history, with filters) and the favourites (the phone's starred
@@ -175,6 +174,8 @@ export type LockedPhone = { onOpen: () => void; onCalled: () => void };
  *  (`opened` changes, app/_layout.tsx), as its icon or the widget's button tapped again, shows its
  *  tab again: the keypad, unless it names another. */
 export function PhoneView({ params, locked }: { params: { number?: string; tab?: string; opened?: string }; locked?: LockedPhone }) {
+  // The bar's room at the foot: taller in Clear view (Κ2).
+  const barRoom = useBarRoom();
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
   // The glass of the home's tiles on the search, the gear and the keys (#174).
@@ -884,7 +885,7 @@ export function PhoneView({ params, locked }: { params: { number?: string; tab?:
         ) : null}
       </Sheet>
 
-      <UndoBar bottom={insets.bottom + space.md + (locked ? 0 : BAR_ROOM)} />
+      <UndoBar bottom={insets.bottom + space.md + (locked ? 0 : barRoom)} />
       {/* The bar at the foot (#139), under the phone's own keys; not over the password screen. */}
       {locked ? null : <BottomBar current="calls" flow />}
     </View>

@@ -26,11 +26,11 @@ import { usePanelBack } from '../components/panel-close';
 import { ReceiveReadyLine } from '../components/receive-ready';
 import { usePublicFeed } from '../components/public-feed';
 import { useBackdropSpec } from '../components/backdrop';
-import { BottomBar, SideRail } from '../components/bottom-bar';
+import { BottomBar, useBarRoom, SideRail } from '../components/bottom-bar';
 import { ChatView } from './chat';
 import { GradientWords, LiveIsland, PinnedFaces, SummaryCards } from '../components/home-top';
 import { LockSign, ShortcutTile } from '../components/shortcut-tile';
-import { BAR_ROOM, FABS_NAMED_WIDTH, SPLIT_WIDTH, listWidth } from '../lib/bottom-bar';
+import { FABS_NAMED_WIDTH, SPLIT_WIDTH, listWidth } from '../lib/bottom-bar';
 import { greeting, splitPinned } from '../lib/home-summary';
 import { ListSection, Services, type Service } from '../components/services';
 import { SmsActions, type SmsTarget } from '../components/sms-actions';
@@ -176,6 +176,8 @@ export default function HomeScreen() {
 }
 
 function Home() {
+  // The bar's room at the foot: taller in Clear view (Κ2).
+  const barRoom = useBarRoom();
   const styles = useStyles(makeStyles);
   const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
@@ -1185,7 +1187,7 @@ function Home() {
           keyExtractor={(item) => (isSection(item) ? `section:${item.section}` : isPublicItem(item) ? item.id : item.identity)}
           ListHeaderComponent={header}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + BAR_ROOM + 120 }]}
+          contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + barRoom + 120 }]}
           onScrollBeginDrag={shutSwipedRow}
           onScroll={moving && walled ? onListScroll : undefined}
           scrollEventThrottle={32}
@@ -1350,7 +1352,7 @@ function Home() {
       {/* Remind me, named where there is room for it beside New chat: Remind me only with Erevos, as it
           goes in Chat with myself, and New chat with any part that has chats (lib/modules.ts). */}
       {newChat || newPost ? (
-        <View style={[styles.fabs, !split && styles.fabsCentred, { bottom: insets.bottom + BAR_ROOM + space.sm }]}>
+        <View style={[styles.fabs, !split && styles.fabsCentred, { bottom: insets.bottom + barRoom + space.sm }]}>
           {erevosOn ? (
             <Pressable
               onPress={() => setReminding(true)}
@@ -1425,7 +1427,7 @@ function Home() {
         </View>
       ) : null}
       <NewSmsSheet visible={writingSms} onClose={() => setWritingSms(false)} />
-      <UndoBar bottom={insets.bottom + BAR_ROOM + space.xl + 56 + space.md} />
+      <UndoBar bottom={insets.bottom + barRoom + space.xl + 56 + space.md} />
       {/* Messages · Calls · Contacts · Collection · Devices (#139), not while a search is typed. */}
       {query || split ? null : <BottomBar current="messages" unread={tabUnread(allRows ?? [], 'all')} />}
       <SmsActions target={target} onClose={() => setTarget(null)} />

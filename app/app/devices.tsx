@@ -36,8 +36,7 @@ import { loadCollection, setCollectionOption } from '../lock/collection-data';
 import { currentSpace } from '../lock/keys';
 import { loadCurrentSpaceData, loadHiddenData, updateCurrentSpaceData, updateHiddenData } from '../lock/space-data';
 import { space } from '../theme/colors';
-import { BottomBar } from '../components/bottom-bar';
-import { BAR_ROOM } from '../lib/bottom-bar';
+import { BottomBar, useBarRoom } from '../components/bottom-bar';
 
 // Settings → Data and devices → Linked devices (lib/devices.ts, docs/linked-devices.md). On a computer or in a browser:
 // Link to my phone shows a code for the phone to read, then the code both show, to compare. On the
@@ -102,6 +101,8 @@ export default function Devices() {
 
 /** Linked devices of the open space, or of the open hidden chats (`hidden`). */
 export function LinkedDevices({ hidden }: { hidden: boolean }) {
+  // The bar's room at the foot: taller in Clear view (Κ2).
+  const barRoom = useBarRoom();
   const router = useRouter();
   const params = useLocalSearchParams<{ key?: string; id?: string; relay?: string; rk?: string; s?: string; name?: string; n?: string }>();
   const hiddenOpen = useOpenHiddenPlace();
@@ -896,7 +897,7 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
         {fromPhone}
         {sharing}
         {note ? <Text tone="muted">{note}</Text> : null}
-        {place ? null : <View style={{ height: BAR_ROOM }} />}
+        {place ? null : <View style={{ height: barRoom }} />}
         </Page>
         {/* The bar at the foot (#139); not in hidden chats. */}
         {place ? null : <BottomBar current="devices" />}
@@ -1049,7 +1050,7 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
       {quick ? null : ON_COMPUTER ? fromComputer : toPhone}
 
       {note ? <Text tone="muted">{note}</Text> : null}
-      {place ? null : <View style={{ height: BAR_ROOM }} />}
+      {place ? null : <View style={{ height: barRoom }} />}
       </Page>
       {/* The bar at the foot (#139); not in hidden chats. */}
       {place ? null : <BottomBar current="devices" />}

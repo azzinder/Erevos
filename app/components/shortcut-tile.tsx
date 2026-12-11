@@ -5,8 +5,11 @@
 import type { ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
+import { CLEAR_TARGET } from '../theme/clear';
 import { withAlpha } from '../theme/colors';
+import { useTheme } from '../theme/context';
 import { gradientStyle } from './glass';
+import { Text } from './ui';
 
 // The home screen's shortcuts (Phone, Contacts, Lock), and the calls at the top of a chat and a
 // group: a coloured tile each, in the colours of the launcher icons (Phone green, Contacts violet,
@@ -30,8 +33,10 @@ const WHITE = '#ffffff';
 /** A small dot on a tile's corner, in `color` with a `ring` of what is behind it, said as `label`. */
 export type TileDot = { color: string; ring: string; label: string };
 
-export function ShortcutTile({ label, tint, onPress, onLongPress, hint, dot, children }: {
+export function ShortcutTile({ label, spoken, tint, onPress, onLongPress, hint, dot, children }: {
   label: string;
+  /** What a screen reader says, when more than the label: «Voice call to Anna» (Clear view, Κ2). */
+  spoken?: string;
   tint: TileTint;
   onPress: () => void;
   /** What holding it down does, said by `hint` to a screen reader. */
@@ -40,6 +45,10 @@ export function ShortcutTile({ label, tint, onPress, onLongPress, hint, dot, chi
   dot?: TileDot | null;
   children: ReactNode;
 }) {
+  // Clear view (Κ2): no sign alone; its word under it, and 56 dp at least.
+  const { colors, look } = useTheme();
+  const clear = look.clear;
+  const said = spoken ?? label;
   return (
     <Pressable
       onPress={onPress}
@@ -48,11 +57,16 @@ export function ShortcutTile({ label, tint, onPress, onLongPress, hint, dot, chi
       accessibilityActions={onLongPress ? [{ name: 'longpress', label: hint }] : undefined}
       onAccessibilityAction={onLongPress ? (event) => event.nativeEvent.actionName === 'longpress' && onLongPress() : undefined}
       accessibilityRole="button"
-      accessibilityLabel={dot ? `${label}. ${dot.label}` : label}
+      accessibilityLabel={dot ? `${said}. ${dot.label}` : said}
       hitSlop={6}
-      style={({ pressed }) => [styles.hit, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.hit, clear && styles.clearHit, pressed && styles.pressed]}
     >
       <Tile tint={tint}>{children}</Tile>
+      {clear ? (
+        <Text variant="caption" numberOfLines={2} color={colors.text} style={styles.word} importantForAccessibility="no">
+          {label}
+        </Text>
+      ) : null}
       {dot ? <View style={[styles.dot, { backgroundColor: dot.color, borderColor: dot.ring }]} /> : null}
     </Pressable>
   );
@@ -207,6 +221,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  clearHit: {
+    width: undefined,
+    height: undefined,
+    minWidth: CLEAR_TARGET,
+    minHeight: CLEAR_TARGET,
+    maxWidth: 104,
+    gap: 2,
+    paddingVertical: 2,
+  },
+  word: { fontSize: 11, textAlign: 'center' },
   pressed: {
     opacity: 0.85,
     transform: [{ scale: 0.92 }],

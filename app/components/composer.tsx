@@ -18,6 +18,7 @@ import { canWriteOut } from '../lib/speech';
 import { MAX_VOICE_MS } from '../lib/voice';
 import { slashMatches, slashTyped, type SlashCommand } from '../lib/slash-commands';
 import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
+import { CLEAR_TARGET } from '../theme/clear';
 import { useMotion, useTheme } from '../theme/context';
 import { glossOf } from '../theme/bubbles';
 import { glassLift, glassSide } from '../theme/glass';
@@ -218,7 +219,9 @@ export function IconButton({ label, onPress, onLongPress, children, state, role 
   width?: number;
   disabled?: boolean;
 }) {
-  const { colors } = useTheme();
+  const { colors, look } = useTheme();
+  // Clear view (Κ2): no button is a sign alone; its word under it, and 56 dp at least.
+  const clear = look.clear;
   return (
     <Pressable
       onPress={onPress}
@@ -228,9 +231,7 @@ export function IconButton({ label, onPress, onLongPress, children, state, role 
       accessibilityLabel={label}
       accessibilityState={state}
       style={({ pressed }) => ({
-        width,
-        height: 44,
-        borderRadius: radius.pill > 100 ? 22 : radius.pill,
+        ...(clear ? { minWidth: Math.max(width, CLEAR_TARGET), maxWidth: 104, minHeight: CLEAR_TARGET, paddingHorizontal: 4, paddingVertical: 4, gap: 2, borderRadius: radius.md } : { width, height: 44, borderRadius: radius.pill > 100 ? 22 : radius.pill }),
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: pressed ? colors.surfacePressed : 'transparent',
@@ -238,6 +239,11 @@ export function IconButton({ label, onPress, onLongPress, children, state, role 
       })}
     >
       {children}
+      {clear ? (
+        <Text variant="caption" numberOfLines={2} color={colors.text} style={{ textAlign: 'center', fontSize: 11 }} importantForAccessibility="no">
+          {label}
+        </Text>
+      ) : null}
     </Pressable>
   );
 }
@@ -350,6 +356,8 @@ export interface ComposerProps {
   value: string;
   onChangeText: (text: string) => void;
   placeholder: string;
+  /** Who it goes to, in a contact's chat: a screen reader says «Send to Anna» (Clear view, Κ2). */
+  to?: string;
   maxLength: number;
   /** Enter sends what is typed (a contact's chat), or starts a new line (a group). */
   enterSends?: boolean;
@@ -384,6 +392,7 @@ export function Composer({
   value,
   onChangeText,
   placeholder,
+  to,
   maxLength,
   enterSends = false,
   onSend,
@@ -1199,7 +1208,7 @@ export function Composer({
               onLongPress={sendWays.length > 0 ? () => openMenu() : undefined}
               delayLongPress={350}
               accessibilityRole="button"
-              accessibilityLabel={t('Send')}
+              accessibilityLabel={to ? t('Send to {name}', { name: to }) : t('Send')}
               accessibilityHint={sendWays.length > 0 ? t('Hold for more ways to send') : undefined}
               accessibilityActions={sendWays.length > 0 ? [{ name: 'longpress', label: t('More ways to send') }, ...sendWays.map((way) => ({ name: way.key, label: way.title }))] : undefined}
               onAccessibilityAction={onSendAction}
@@ -1243,7 +1252,7 @@ export function Composer({
               {...mic}
               accessible
               accessibilityRole="button"
-              accessibilityLabel={locked ? t('Send now') : holding ? t('Stop and send') : talkieOn ? t('Talk with Talkie') : micWrites ? t('Speak to write') : t('Record a voice message')}
+              accessibilityLabel={locked ? t('Send now') : holding ? t('Stop and send') : talkieOn ? t('Talk with Talkie') : micWrites ? t('Speak to write') : to ? t('Record a voice message for {name}', { name: to }) : t('Record a voice message')}
               accessibilityHint={holding ? undefined : talkieOn ? t('Hold while you talk; it plays on their phone as it comes.') : micWrites ? t('Hold to speak, and the words go into the field. Tap to choose a voice message instead.') : micChooses ? t('Hold to record, and let go to send. Tap to choose speaking to write instead.') : t('Hold to record, and let go to send.')}
               accessibilityState={{ busy: holding }}
               accessibilityActions={[

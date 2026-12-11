@@ -16,8 +16,10 @@ import { fontStyle, Text } from './ui';
 // slide replies, as on any message. The speed beside it, while it plays, goes 1× → 1.5× → 2× → 1×. The bars are its look, the same each time for the
 // same message, not its sound's loudness, which is never read for this.
 
-export function VoiceWave({ seed, ms, played, rate, ink, onSeek, onSpeed }: {
+export function VoiceWave({ seed, ms, played, rate, ink, onSeek, onSpeed, from }: {
   seed: string;
+  /** Whose it is, said to a screen reader: «Voice message from Anna, 18 seconds» (Clear view, Κ2). */
+  from?: string;
   ms: number;
   /** How far it played, ms, while it plays; null when it does not. */
   played: number | null;
@@ -60,7 +62,7 @@ export function VoiceWave({ seed, ms, played, rate, ink, onSeek, onSpeed }: {
         }}
         accessible
         accessibilityRole="adjustable"
-        accessibilityLabel={played !== null ? t('Playing, {time}', { time: voiceDuration(left) }) : t('Voice message, {time}', { time: voiceDuration(ms) })}
+        accessibilityLabel={played !== null ? t('Playing, {time}', { time: voiceDuration(left) }) : from ? t('Voice message from {name}, {time}', { name: from, time: voiceDuration(ms) }) : t('Voice message, {time}', { time: voiceDuration(ms) })}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={(e) => onSeek(Math.max(0, Math.min(1, part + (e.nativeEvent.actionName === 'increment' ? 0.1 : -0.1))))}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 2, height: 28, width: WAVE_BARS * 5 }}

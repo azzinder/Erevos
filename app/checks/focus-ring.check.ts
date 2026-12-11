@@ -29,5 +29,11 @@ test('the app puts it in the page inside the look, once', () => {
   const ring = readFileSync(new URL('../components/focus-ring.tsx', import.meta.url), 'utf8');
   assert.match(ring, /if \(Platform\.OS !== 'web' \|\| typeof document === 'undefined'\) return;/);
   assert.match(ring, /document\.getElementById\(FOCUS_STYLE_ID\)/);
-  assert.match(ring, /style\.textContent = focusCss\(colors\.primary\);/);
+  assert.match(ring, /style\.textContent = focusCss\(colors\.primary, clear\);/);
+});
+
+test('Clear view: a double ring, dark inside and yellow around (Κ2)', () => {
+  const css = focusCss('#EC3013', true);
+  assert.match(css, /:focus-visible \{ outline: 3px solid #0D1B2E !important; outline-offset: 0 !important; box-shadow: 0 0 0 7px #FFD23F !important; \}/);
+  assert.doesNotMatch(css, /#EC3013/);
 });

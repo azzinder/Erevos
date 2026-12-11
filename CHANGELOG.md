@@ -12,6 +12,12 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Clear view: buttons and the bar (Κ2)**: in Clear view the bar at the foot has four buttons,
+  Messages, Calls, Contacts and Others, with larger words; «Others» holds the Collection, Devices,
+  Settings and the guide, each with a line saying what it is for. Every button is 56 dp at least, and
+  no button is a sign alone: its word shows under it. On the computer and in the browser, what the
+  keyboard is on has a double ring, dark and yellow. A screen reader says whom things are for: «Voice
+  call to Anna», «Send to Anna», «Voice message from Anna».
 - **Clear view: letters, sizes and contrast (Κ1)**: Clear view now has its own easy-to-read letters
   (Commissioner), three letter sizes, «Stronger contrast» for pure black or white words, and «No moving
   effects or blur», on from the start. Every text grows with it, also where a screen set its own size,

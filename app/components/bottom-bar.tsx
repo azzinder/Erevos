@@ -4,17 +4,18 @@
 
 import { router, type Href } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { Platform, Pressable, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BAR_EDGE, BAR_HREFS, BAR_LABELS, BAR_ROOM, barEdge, barTabs, type BarTab } from '../lib/bottom-bar';
+import { BAR_EDGE, BAR_HREFS, BAR_LABELS, BAR_ROOM, CLEAR_BAR_ROOM, barEdge, barTabs, clearTabSize, shownTab, type BarTab } from '../lib/bottom-bar';
 import { t } from '../lib/i18n';
 import { useModules } from '../lib/modules';
+import { CLEAR_TEXT_SCALE } from '../theme/clear';
 import { radius, withAlpha } from '../theme/colors';
 import { useTheme } from '../theme/context';
 import { gradientStyle } from './glass';
 import { GlassFloat, GlassUnder, useGlassBlurs } from './glass-blur';
-import { ChatsIcon, DevicesIcon, GearIcon, PersonIcon, PhoneIcon, PhotoIcon } from './icons';
+import { ChatsIcon, DevicesIcon, GearIcon, MoreIcon, PersonIcon, PhoneIcon, PhotoIcon } from './icons';
 import { Text } from './ui';
 
 // The bar at the foot of the main screens (#139, lib/bottom-bar.ts): a floating pill, glass under the
@@ -27,7 +28,13 @@ function Sign({ tab, color }: { tab: BarTab; color: string }) {
   if (tab === 'calls') return <PhoneIcon color={color} size={20} />;
   if (tab === 'contacts') return <PersonIcon color={color} size={20} />;
   if (tab === 'collection') return <PhotoIcon color={color} size={22} />;
+  if (tab === 'more') return <MoreIcon color={color} size={22} />;
   return <DevicesIcon color={color} size={22} />;
+}
+
+/** The room the bar takes at the foot of a screen: more in Clear view, where its tabs are taller. */
+export function useBarRoom(): number {
+  return useTheme().look.clear ? CLEAR_BAR_ROOM : BAR_ROOM;
 }
 
 /** `flow`: in the screen's own column, at its foot, where the screen has bars of its own above it. */
@@ -40,12 +47,17 @@ export function BottomBar(props: { current: BarTab; unread?: number; flow?: bool
   );
 }
 
-function BarBody({ current, unread = 0, flow = false }: { current: BarTab; unread?: number; flow?: boolean }) {
+function BarBody({ current: screen, unread = 0, flow = false }: { current: BarTab; unread?: number; flow?: boolean }) {
   const { colors, look } = useTheme();
   const blurs = useGlassBlurs();
   const insets = useSafeAreaInsets();
   const modules = useModules();
-  const tabs = barTabs({ phone: modules.has('phone'), collection: modules.has('collection'), web: Platform.OS === 'web' });
+  const { width } = useWindowDimensions();
+  const room = useBarRoom();
+  // Clear view (Κ2): four tabs at least 56 dp high, their words 17 sp (16 on a narrow phone), a plain frame.
+  const clear = look.clear;
+  const current = shownTab(screen, clear);
+  const tabs = barTabs({ phone: modules.has('phone'), collection: modules.has('collection'), web: Platform.OS === 'web', clear });
   const glass = look.look === 'glass';
   const go = (tab: BarTab) => {
     if (tab === current) return;
@@ -62,7 +74,7 @@ function BarBody({ current, unread = 0, flow = false }: { current: BarTab; unrea
         <View
           pointerEvents="none"
           style={[
-            { position: 'absolute', left: 0, right: 0, bottom: 0, height: BAR_ROOM + Math.max(insets.bottom, 10) + 36 },
+            { position: 'absolute', left: 0, right: 0, bottom: 0, height: room + Math.max(insets.bottom, 10) + 36 },
             gradientStyle(`linear-gradient(180deg, ${withAlpha(colors.background, 0)} 0%, ${withAlpha(colors.background, blurs ? 0.15 : 0.88)} 62%, ${withAlpha(colors.background, blurs ? 0.25 : 0.94)} 100%)`),
           ]}
         />
@@ -74,12 +86,12 @@ function BarBody({ current, unread = 0, flow = false }: { current: BarTab; unrea
             width: '100%',
             maxWidth: 520,
             // A thin coloured frame (#177, his word on APK 132): one line, the glow softer.
-            padding: BAR_EDGE,
+            padding: clear ? 2 : BAR_EDGE,
             borderRadius: radius.lg + 6.5 + BAR_EDGE,
-            backgroundColor: colors.primary,
-            boxShadow: `0px 10px 28px ${withAlpha(colors.primary, 0.3)}, 0px 0px 30px ${withAlpha(colors.primary, 0.14)}`,
+            backgroundColor: clear ? colors.border : colors.primary,
+            boxShadow: clear ? undefined : `0px 10px 28px ${withAlpha(colors.primary, 0.3)}, 0px 0px 30px ${withAlpha(colors.primary, 0.14)}`,
           },
-          gradientStyle(barEdge(colors.primary)),
+          clear ? null : gradientStyle(barEdge(colors.primary)),
         ]}
       >
       <View
@@ -104,9 +116,19 @@ function BarBody({ current, unread = 0, flow = false }: { current: BarTab; unrea
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
               accessibilityLabel={tab === 'messages' && unread > 0 ? `${t(BAR_LABELS[tab])}, ${unread}` : t(BAR_LABELS[tab])}
-              style={({ pressed }) => ({ flex: 1, alignItems: 'center', gap: 3, paddingVertical: 6, borderRadius: radius.lg, opacity: pressed ? 0.7 : 1 })}
+              style={({ pressed }) => ({
+                flex: 1,
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 3,
+                paddingVertical: 6,
+                borderRadius: radius.lg,
+                opacity: pressed ? 0.7 : 1,
+                // Clear view: the chosen tab framed, not by colour alone.
+                ...(clear ? { minHeight: 56, borderWidth: 2, borderColor: on ? colors.primary : 'transparent', backgroundColor: pressed ? colors.surfacePressed : on ? colors.surfaceAlt : 'transparent' } : null),
+              })}
             >
-              <View style={[{ paddingHorizontal: 14, paddingVertical: 4, borderRadius: radius.chip, backgroundColor: on ? withAlpha(colors.primary, 0.16) : 'transparent' }, on ? litPill(colors.primary) : null]}>
+              <View style={[{ paddingHorizontal: 14, paddingVertical: 4, borderRadius: radius.chip, backgroundColor: on && !clear ? withAlpha(colors.primary, 0.16) : 'transparent' }, on && !clear ? litPill(colors.primary) : null]}>
                 <Sign tab={tab} color={color} />
                 {tab === 'messages' && unread > 0 ? (
                   <View style={{ position: 'absolute', top: -2, right: 4, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
@@ -116,7 +138,14 @@ function BarBody({ current, unread = 0, flow = false }: { current: BarTab; unrea
                   </View>
                 ) : null}
               </View>
-              <Text variant="caption" numberOfLines={1} color={on ? colors.text : colors.textMuted} style={{ fontSize: 11, fontWeight: on ? '700' : '500' }}>
+              <Text
+                variant="caption"
+                numberOfLines={1}
+                adjustsFontSizeToFit={clear}
+                color={on || clear ? colors.text : colors.textMuted}
+                // Clear view scales every text by its size (theme/clear.ts): 17 sp at «Large».
+                style={{ fontSize: clear ? clearTabSize(width) / CLEAR_TEXT_SCALE : 11, fontWeight: on ? '700' : clear ? '600' : '500' }}
+              >
                 {t(BAR_LABELS[tab])}
               </Text>
             </Pressable>
@@ -137,10 +166,11 @@ function litPill(accent: string) {
   return { boxShadow: `inset 0px 1px 0px rgba(255, 255, 255, 0.18), 0px 0px 16px ${withAlpha(accent, 0.4)}` };
 }
 
-export function SideRail({ current, unread = 0 }: { current: BarTab; unread?: number }) {
+export function SideRail({ current: screen, unread = 0 }: { current: BarTab; unread?: number }) {
   const { colors, look } = useTheme();
   const modules = useModules();
-  const tabs = barTabs({ phone: modules.has('phone'), collection: modules.has('collection'), web: Platform.OS === 'web' });
+  const current = shownTab(screen, look.clear);
+  const tabs = barTabs({ phone: modules.has('phone'), collection: modules.has('collection'), web: Platform.OS === 'web', clear: look.clear });
   const glass = look.look === 'glass';
   const go = (tab: BarTab) => {
     if (tab === current) return;

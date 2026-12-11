@@ -63,8 +63,7 @@ import { cameraOpensLocked } from '../lock/camera-drop';
 import { isPasswordLocked, loadLockConfig } from '../lock/config';
 import { space, radius, withAlpha, type Colors } from '../theme/colors';
 import { useColors, useStyles } from '../theme/context';
-import { BottomBar } from '../components/bottom-bar';
-import { BAR_ROOM } from '../lib/bottom-bar';
+import { BottomBar, useBarRoom } from '../components/bottom-bar';
 
 // The Collection: the open space's own photos, files and folders, or a hidden place's own (`hidden`),
 // kept encrypted apart from the chats (lock/collection-data.ts). Tabs across the top: Photos as a
@@ -250,6 +249,8 @@ function CameraFirst({ onClose }: { onClose: () => void }) {
 }
 
 function OpenCollection() {
+  // The bar's room at the foot: taller in Clear view (Κ2).
+  const barRoom = useBarRoom();
   const colors = useColors();
   const styles = useStyles(makeStyles);
   const insets = useSafeAreaInsets();
@@ -946,7 +947,7 @@ function OpenCollection() {
           onPress={() => (tab === 'radio' ? setAddingStation(true) : tab === 'tv' ? setAddingChannels(true) : tab === 'cards' ? setMaker({ item: null, card: null }) : setAdding(true))}
           accessibilityRole="button"
           accessibilityLabel={tab === 'radio' ? t('Add a station') : tab === 'tv' ? t('Add channels') : tab === 'cards' ? t('New card') : t('Add to the Collection')}
-          style={({ pressed }) => [styles.fab, { bottom: Math.max(space.lg, insets.bottom + space.sm) + (musicBar ? 72 : 0) + (barShown ? BAR_ROOM : 0) }, pressed && { opacity: 0.85 }]}
+          style={({ pressed }) => [styles.fab, { bottom: Math.max(space.lg, insets.bottom + space.sm) + (musicBar ? 72 : 0) + (barShown ? barRoom : 0) }, pressed && { opacity: 0.85 }]}
         >
           <PlusIcon color={colors.onPrimary} size={26} />
         </Pressable>

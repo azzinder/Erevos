@@ -111,3 +111,45 @@ test('offered once on the home screen when the phone shows large letters', () =>
   assert.match(offer, /setLook\(\{ clearOffered: true \}\)/);
   assert.match(read('app/index.tsx'), /<ClearOffer \/>/);
 });
+
+test('Κ2: four tabs, «Others», every target 56 dp, words beside signs, names said', async () => {
+  const { barTabs, shownTab, moreItems, clearTabSize, CLEAR_BAR_ROOM, BAR_ROOM, BAR_HREFS } = await import('../lib/bottom-bar');
+  const { CLEAR_TARGET } = await import('../theme/clear');
+  assert.equal(CLEAR_TARGET, 56);
+  assert.deepEqual(barTabs({ phone: true, collection: true, web: false, clear: true }), ['messages', 'calls', 'contacts', 'more']);
+  assert.deepEqual(barTabs({ phone: false, collection: true, web: false, clear: true }), ['messages', 'contacts', 'more']);
+  assert.deepEqual(barTabs({ phone: true, collection: true, web: false }), ['messages', 'calls', 'contacts', 'collection', 'devices']);
+  assert.equal(shownTab('collection', true), 'more');
+  assert.equal(shownTab('devices', true), 'more');
+  assert.equal(shownTab('devices', false), 'devices');
+  assert.equal(BAR_HREFS.more, '/more');
+  assert.ok(CLEAR_BAR_ROOM > BAR_ROOM);
+  assert.equal(clearTabSize(360), 16);
+  assert.equal(clearTabSize(412), 17);
+  assert.deepEqual(moreItems({ collection: true }).map((i) => i.href), ['/collection', '/devices', '/settings', '/guide']);
+  assert.deepEqual(moreItems({ collection: false }).map((i) => i.href), ['/devices', '/settings', '/guide']);
+  for (const i of moreItems({ collection: true })) assert.ok(i.detail.length > 10, i.title);
+  const bar = read('components/bottom-bar.tsx');
+  assert.match(bar, /clear \? \{ minHeight: 56, borderWidth: 2/);
+  assert.match(bar, /fontSize: clear \? clearTabSize\(width\) \/ CLEAR_TEXT_SCALE : 11/);
+  // Every screen with the bar keeps the bar's room as Clear view makes it.
+  for (const file of ['app/index.tsx', 'app/contacts.tsx', 'app/phone.tsx', 'app/devices.tsx', 'app/collection.tsx', 'app/more.tsx']) {
+    const src = read(file);
+    assert.ok(!/\bBAR_ROOM\b/.test(src), file);
+    assert.match(src, /const barRoom = useBarRoom\(\);/, file);
+  }
+  const ui = read('components/ui.tsx');
+  assert.match(ui, /minHeight: clear \? CLEAR_TARGET : compact \? 44 : 52,/);
+  assert.match(ui, /minHeight: clear \? CLEAR_TARGET : 38,/);
+  assert.match(read('components/composer.tsx'), /minHeight: CLEAR_TARGET, paddingHorizontal: 4[\s\S]*?\{clear \? \(\s*<Text[^>]*importantForAccessibility="no">\s*\{label\}/);
+  assert.match(read('components/shortcut-tile.tsx'), /\{clear \? \(\s*<Text[^>]*importantForAccessibility="no">\s*\{label\}/);
+  // Names said: the calls, Send, the microphone and a voice message.
+  const chat = read('app/chat.tsx');
+  assert.match(chat, /spoken=\{t\('Voice call to \{name\}', \{ name: selectedName \}\)\}/);
+  assert.match(chat, /spoken=\{t\('Video call to \{name\}', \{ name: selectedName \}\)\}/);
+  assert.match(chat, /to=\{selectedName\}/);
+  const composer = read('components/composer.tsx');
+  assert.match(composer, /accessibilityLabel=\{to \? t\('Send to \{name\}', \{ name: to \}\) : t\('Send'\)\}/);
+  assert.match(composer, /to \? t\('Record a voice message for \{name\}', \{ name: to \}\)/);
+  assert.match(read('components/chat-thread-lines.tsx'), /from=\{message\.mine \? undefined : name\}/);
+});

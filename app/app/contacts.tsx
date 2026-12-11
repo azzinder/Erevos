@@ -29,8 +29,7 @@ import { useLock } from '../lock/context';
 import { contactsReady, contactsStatus, onContactsEvent, phoneGroups, setBirthdayReminders, watchContacts, type PhoneGroup } from '../modules/erevos-contacts';
 import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
 import { useStyles, useTheme } from '../theme/context';
-import { BottomBar } from '../components/bottom-bar';
-import { BAR_ROOM } from '../lib/bottom-bar';
+import { BottomBar, useBarRoom } from '../components/bottom-bar';
 import { useGlassPane } from '../components/glass-blur';
 import { GradientWords } from '../components/home-top';
 import { letterIndex, withLetters, type LetterItem } from '../lib/contact-letters';
@@ -61,6 +60,8 @@ let lastPhone: ContactCard[] | null = null;
 type Filter = 'all' | 'starred' | 'erevos' | 'sealed' | 'birthdays' | number;
 
 export default function Contacts() {
+  // The bar's room at the foot: taller in Clear view (Κ2).
+  const barRoom = useBarRoom();
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -398,7 +399,7 @@ export default function Contacts() {
           }}
           ListHeaderComponent={header}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + (hidden ? 0 : BAR_ROOM) + 120 }]}
+          contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + (hidden ? 0 : barRoom) + 120 }]}
           renderItem={({ item: each }) => {
             if (each.kind === 'letter') {
               return (
@@ -464,7 +465,7 @@ export default function Contacts() {
       {indexed && (pastHeader || holdingLetters) ? (
         <LetterColumn
           letters={letters}
-          bottom={insets.bottom + (hidden ? 0 : BAR_ROOM) + space.xl + 64}
+          bottom={insets.bottom + (hidden ? 0 : barRoom) + space.xl + 64}
           onLetter={(index) => list.current?.scrollToIndex({ index, animated: false })}
           onHold={setHoldingLetters}
         />
@@ -475,7 +476,7 @@ export default function Contacts() {
         accessibilityLabel={t('New contact')}
         style={({ pressed }) => [
           styles.fab,
-          { bottom: insets.bottom + (hidden ? 0 : BAR_ROOM) + space.xl },
+          { bottom: insets.bottom + (hidden ? 0 : barRoom) + space.xl },
           shape.glow && { boxShadow: `0px 0px 18px ${withAlpha(colors.primary, 0.6)}` },
           pressed && styles.fabPressed,
         ]}

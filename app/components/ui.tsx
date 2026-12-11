@@ -25,7 +25,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
-import { CLEAR_TEXT_SCALES, type ClearSize } from '../theme/clear';
+import { CLEAR_TARGET, CLEAR_TEXT_SCALES, type ClearSize } from '../theme/clear';
 import { useColors, useMotion, useTheme } from '../theme/context';
 import { press, tap } from '../lib/haptics';
 import { plural, t } from '../lib/i18n';
@@ -212,6 +212,8 @@ export function Button({ title, onPress, onLongPress, kind = 'primary', disabled
   style?: StyleProp<ViewStyle>;
 }) {
   const colors = useColors();
+  // Clear view (Κ2): every button 56 dp high at least.
+  const clear = useTheme().look.clear;
   const c = buttonColors(kind, colors);
   if (useContext(ButtonsAs) === 'rows' && !loading) return <OptionRow title={title} onPress={onPress} onLongPress={onLongPress} disabled={disabled} danger={kind === 'danger'} />;
   return (
@@ -236,7 +238,7 @@ export function Button({ title, onPress, onLongPress, kind = 'primary', disabled
       disabled={(disabled && !onLongPress) || loading}
       style={({ pressed }) => [
         {
-          minHeight: compact ? 44 : 52,
+          minHeight: clear ? CLEAR_TARGET : compact ? 44 : 52,
           paddingHorizontal: compact ? space.lg : space.xl,
           borderRadius: radius.button,
           backgroundColor: pressed ? c.pressed : c.bg,
@@ -344,7 +346,7 @@ export function Chip({ label, selected, onPress, onLongPress, disabled, mono, fi
         flexDirection: 'row',
         alignItems: 'center',
         paddingHorizontal: fit ? 8 : 14,
-        minHeight: 38,
+        minHeight: clear ? CLEAR_TARGET : 38,
         ...(fit ? { flexGrow: 1, flexShrink: 1, justifyContent: 'center' as const } : null),
         borderRadius: radius.chip,
         // Clear view: the chosen one framed twice as thick and marked ✓, not by colour alone.

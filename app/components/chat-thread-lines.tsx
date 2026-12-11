@@ -414,6 +414,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
               <View style={{ gap: 4 }}>
                 <VoiceWave
                   seed={message.tag || String(message.id)}
+                  from={message.mine ? undefined : name}
                   ms={message.voice.ms}
                   played={played}
                   rate={rate}

@@ -9,7 +9,7 @@ import { mark } from './i18n';
 // each only where the edition and the modules have it (Lite: no Calls, no Collection), and Settings
 // stay behind the gear of the home screen.
 
-export type BarTab = 'messages' | 'calls' | 'contacts' | 'collection' | 'devices';
+export type BarTab = 'messages' | 'calls' | 'contacts' | 'collection' | 'devices' | 'more';
 
 export const BAR_LABELS: Record<BarTab, string> = {
   messages: mark('Messages'),
@@ -17,6 +17,8 @@ export const BAR_LABELS: Record<BarTab, string> = {
   contacts: mark('Contacts'),
   collection: mark('Collection'),
   devices: mark('Devices'),
+  // Clear view's fourth tab (Κ2): the Collection, Devices, Settings and the guide, each with a line.
+  more: mark('Others'),
 };
 
 export const BAR_HREFS: Record<BarTab, string> = {
@@ -25,12 +27,15 @@ export const BAR_HREFS: Record<BarTab, string> = {
   contacts: '/contacts',
   collection: '/collection',
   devices: '/devices',
+  more: '/more',
 };
 
 /** The tabs shown: the phone's calls where the Phone module is on and the phone can call (not a
  *  browser or a computer), the Collection where it is on; Messages, Contacts and Devices always. */
-export function barTabs(on: { phone: boolean; collection: boolean; web: boolean }): BarTab[] {
-  return (['messages', 'calls', 'contacts', 'collection', 'devices'] as BarTab[]).filter(
+export function barTabs(on: { phone: boolean; collection: boolean; web: boolean; clear?: boolean }): BarTab[] {
+  // Clear view (Κ2): four at most, the rest behind «Others».
+  const all: BarTab[] = on.clear ? ['messages', 'calls', 'contacts', 'more'] : ['messages', 'calls', 'contacts', 'collection', 'devices'];
+  return all.filter(
     (tab) => (tab !== 'calls' || (on.phone && !on.web)) && (tab !== 'collection' || on.collection),
   );
 }
@@ -54,6 +59,18 @@ export const FABS_NAMED_WIDTH = 600;
 
 /** The room the bar takes at the foot of a screen, so the last of it is never under the bar. */
 export const BAR_ROOM = 84;
+/** The same in Clear view (Κ2): taller tabs (56 dp at least) and larger words. */
+export const CLEAR_BAR_ROOM = 112;
+
+/** Clear view's tab under which a screen that has no tab of its own there stands (the Collection, Devices). */
+export function shownTab(tab: BarTab, clear: boolean): BarTab {
+  return clear && (tab === 'collection' || tab === 'devices') ? 'more' : tab;
+}
+
+/** Clear view's tab words: 17 sp, 16 on a narrow phone (under 380 dp). */
+export function clearTabSize(width: number): number {
+  return width < 380 ? 16 : 17;
+}
 
 /** From how wide a screen the computer and the browser show the bar at the left and a chat beside the list (#139 Δ3). */
 export const SPLIT_WIDTH = 1000;
@@ -64,4 +81,14 @@ export const PANEL_WIDTH = 1280;
 /** How wide the list stands beside the chat: narrower below 1440 points, so the chat keeps its room beside the details. */
 export function listWidth(windowWidth: number): number {
   return windowWidth >= 1440 ? 400 : 320;
+}
+
+/** What «Others» (app/more.tsx) holds in Clear view: the Collection where it is on, then always Devices, Settings and the guide. */
+export function moreItems(on: { collection: boolean }): { title: string; detail: string; href: string }[] {
+  return [
+    ...(on.collection ? [{ title: mark('Collection'), detail: mark('Your photos and files, kept encrypted'), href: '/collection' }] : []),
+    { title: mark('Devices'), detail: mark('Your computer and other phones linked to this one'), href: '/devices' },
+    { title: mark('Settings'), detail: mark('Language, privacy, notifications, appearance'), href: '/settings' },
+    { title: mark('User guide'), detail: mark('How the app works, step by step'), href: '/guide' },
+  ];
 }
