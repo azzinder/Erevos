@@ -4593,7 +4593,7 @@ abaixo, com a **Prévia**), **Papel de parede**, **Mensagens**, e no Android **�
 | **Texto em áreas coloridas** | **Branco**, **Como a paleta**, ou **Minha cor**. |
 | **Tipo de letra** | As letras de todo texto: **A do estilo**, **A do telefone**, **Com serifa** (pequenos traços nas pontas das letras, como nos livros) ou **Monoespaçada** (cada letra com a mesma largura, como numa máquina de escrever). |
 | **Papel de parede** | O que fica atrás de cada tela: **Como o estilo** (a cena ou o brilho próprio do estilo), **Liso**, ou um padrão desenhado de leve na cor de destaque: **Pontos**, **Grade**, **Listras**, **Estrelas**, **Luzes** (círculos suaves de luz) ou **Degradê**; ou **Foto**, uma foto sua, reduzida, redesenhada e selada, sob um véu para o texto ser legível (**Trocar foto** escolhe outra). A tela da senha mostra a do próprio estilo no lugar. |
-| **Mensagens** | Como uma conversa desenha as mensagens: balões em formato **Arredondado** ou **Quadrado**, ou **Linha**, sem balão mas com uma linha ao lado do texto, como um registro. |
+| **Mensagens** | Como uma conversa desenha as mensagens: balões em formato **Arredondado** ou **Quadrado**, ou **Linha**, sem balão mas com uma linha ao lado do texto, como um registro. Em balões, as mensagens do outro lado são blocos como os seus, numa cor própria que se lê sobre qualquer fundo. |
 | **Tamanho do texto** | Qual o tamanho do texto das mensagens: **Pequeno**, **Normal**, **Grande** ou **Maior**. O resto da tela continua como está. |
 
 O Erevos recém-instalado começa com **Glass** (**Painéis**), **Modernist**, **Sistema**, **Minha cor** em azul-céu, texto **Como a paleta**, letra **A do telefone** e mensagens **Quadrado**. Uma aparência escolhida antes fica como estava.

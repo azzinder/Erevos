@@ -4268,7 +4268,7 @@ open alone: **Style and colours** (the look, glass, style, theme, colours and te
 | **Text on colored areas** | **White**, **As in the palette**, or **My color**. |
 | **Letters** | The letters of every text: **The style's own**, **The phone's**, **Serif** (small strokes at the letters' ends, as in books) or **Monospace** (every letter as wide, as on a typewriter). |
 | **Wallpaper** | What lies behind every screen: **Style default** (the style's own scene or glow), **Plain**, or a pattern drawn faintly in the accent: **Dots**, **Grid**, **Stripes**, **Stars**, **Lights** (soft circles of light) or **Gradient**; or **Photo**, a photo of your own, made smaller, drawn anew and sealed, under a veil so the text reads (**Change photo** picks another). The password screen shows the style's own instead. |
-| **Messages** | How a chat draws messages: **Round** bubbles, **Square** ones, or **Line**, no bubble but a line beside the text, as a log. |
+| **Messages** | How a chat draws messages: **Round** bubbles, **Square** ones, or **Line**, no bubble but a line beside the text, as a log. In bubbles, the other side's messages are tiles like yours, in a colour of their own that reads on any wallpaper. |
 | **Text size** | How large the messages' text is: **Small**, **Normal**, **Large** or **Larger**. The rest of the screen stays as it is. |
 
 Erevos, newly installed, starts in **Glass** (**Panes**), **Modernist**, **System**, **My color** in sky blue, text **As in the palette**, **The phone's** letters and **Square** messages. A look chosen before stays as it was.

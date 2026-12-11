@@ -4624,7 +4624,7 @@ lanzador** y **Widget**.
 | **Texto sobre zonas de color** | **Blanco**, **Como la paleta**, o **Mi color**. |
 | **Tipo de letra** | Las letras de todo texto: **La del estilo**, **La del teléfono**, **Con serifa** (trazos pequeños en los extremos de las letras, como en los libros) o **Monoespaciada** (cada letra igual de ancha, como en una máquina de escribir). |
 | **Fondo de pantalla** | Lo que hay detrás de cada pantalla: **Según el estilo** (la escena o el brillo propios del estilo), **Liso**, o un motivo dibujado suavemente en el color de acento: **Puntos**, **Cuadrícula**, **Rayas**, **Estrellas**, **Luces** (círculos suaves de luz) o **Degradado**; o **Foto**, una foto tuya, reducida, redibujada y sellada, bajo un velo para que el texto se lea (**Cambiar foto** elige otra). La pantalla de la contraseña muestra en su lugar el del estilo. |
-| **Mensajes** | Cómo dibuja un chat los mensajes: burbujas de tipo **Redondeado**, de tipo **Cuadrado**, o **Línea**, sin burbuja sino una línea junto al texto, como un registro. |
+| **Mensajes** | Cómo dibuja un chat los mensajes: burbujas de tipo **Redondeado**, de tipo **Cuadrado**, o **Línea**, sin burbuja sino una línea junto al texto, como un registro. En burbujas, los mensajes del otro lado son baldosas como las tuyas, en un color propio que se lee sobre cualquier fondo. |
 | **Tamaño del texto** | Cómo de grande es el texto de los mensajes: **Pequeño**, **Normal**, **Grande** o **Más grande**. El resto de la pantalla sigue igual. |
 
 Erevos recién instalado empieza con **Glass** (**Paneles**), **Modernist**, **Sistema**, **Mi color** en azul cielo, texto **Como la paleta**, letra **La del teléfono** y mensajes **Cuadrado**. Un aspecto elegido antes se queda como estaba.

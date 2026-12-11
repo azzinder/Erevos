@@ -40,6 +40,9 @@ export function barTabs(on: { phone: boolean; collection: boolean; web: boolean 
  * accent through the accent to a cool one, so the bar stands out from the list passing under it.
  * Only for an accent written as #rrggbb; another is drawn in the accent alone.
  */
+/** How thick the bar's coloured frame is, dp (#177: thinner than the 1.5 of APK 132). */
+export const BAR_EDGE = 0.75;
+
 export function barEdge(accent: string): string {
   if (!/^#[0-9a-fA-F]{6}$/.test(accent)) return `linear-gradient(120deg, ${accent} 0%, ${accent} 100%)`;
   return `linear-gradient(120deg, ${mixHex(accent, '#FFB54D', 0.55)} 0%, ${accent} 45%, ${mixHex(accent, '#4FB3FF', 0.6)} 100%)`;

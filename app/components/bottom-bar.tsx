@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BAR_HREFS, BAR_LABELS, BAR_ROOM, barEdge, barTabs, type BarTab } from '../lib/bottom-bar';
+import { BAR_EDGE, BAR_HREFS, BAR_LABELS, BAR_ROOM, barEdge, barTabs, type BarTab } from '../lib/bottom-bar';
 import { t } from '../lib/i18n';
 import { useModules } from '../lib/modules';
 import { radius, withAlpha } from '../theme/colors';
@@ -73,10 +73,11 @@ function BarBody({ current, unread = 0, flow = false }: { current: BarTab; unrea
           {
             width: '100%',
             maxWidth: 520,
-            padding: 1.5,
-            borderRadius: radius.lg + 8,
+            // A thin coloured frame (#177, his word on APK 132): one line, the glow softer.
+            padding: BAR_EDGE,
+            borderRadius: radius.lg + 6.5 + BAR_EDGE,
             backgroundColor: colors.primary,
-            boxShadow: `0px 10px 28px ${withAlpha(colors.primary, 0.42)}, 0px 0px 36px ${withAlpha(colors.primary, 0.2)}`,
+            boxShadow: `0px 10px 28px ${withAlpha(colors.primary, 0.3)}, 0px 0px 30px ${withAlpha(colors.primary, 0.14)}`,
           },
           gradientStyle(barEdge(colors.primary)),
         ]}

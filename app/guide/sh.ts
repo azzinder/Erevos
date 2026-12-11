@@ -4420,7 +4420,7 @@ otvara zasebno: **Stil i boje** (površina, staklo, stil, tema, boje i tekst na 
 | **Tekst na obojenim površinama** | **Bijela**, **Kao u paleti** ili **Moja boja**. |
 | **Font** | Slova svakog teksta: **Kao u stilu**, **Kao na telefonu**, **Serifni** (sitne crtice na krajevima slova, kao u knjigama) ili **Jednake širine** (svako slovo jednako široko, kao na pisaćoj mašini). |
 | **Pozadina** | Ono što je iza svakog ekrana: **Zadano za stil** (vlastita scena ili sjaj stila), **Jednobojno**, ili uzorak blago iscrtan u boji naglaska: **Kružići**, **Mreža**, **Pruge**, **Zvijezde**, **Svjetla** (meki krugovi svjetla) ili **Gradijent**; ili **Fotografija**, vaša vlastita fotografija, smanjena, ponovo iscrtana i zapečaćena, ispod vela kako bi tekst bio čitljiv (**Promijeni fotografiju** bira drugu). Ekran za lozinku umjesto toga prikazuje vlastitu pozadinu stila. |
-| **Poruke** | Kako razgovor iscrtava poruke: oblačići **Zaobljeno** ili **Uglato**, ili **Linija**, bez oblačića, s linijom pored teksta, kao u zapisniku. |
+| **Poruke** | Kako razgovor iscrtava poruke: oblačići **Zaobljeno** ili **Uglato**, ili **Linija**, bez oblačića, s linijom pored teksta, kao u zapisniku. U oblačićima su poruke druge strane pločice kao tvoje, u svojoj boji koja se čita na svakoj pozadini. |
 | **Veličina teksta** | Koliko je velik tekst poruka: **Mali**, **Normalni**, **Veliki** ili **Veći**. Ostatak ekrana ostaje kakav jest. |
 
 Tek instaliran Erevos počinje s **Glass** (**Ploče**), **Modernist**, **Prema uređaju**, **Moja boja** u nebeskoplavoj, tekstom **Kao u paleti**, fontom **Kao na telefonu** i porukama **Uglato**. Izgled izabran ranije ostaje kakav je bio.
