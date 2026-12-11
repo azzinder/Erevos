@@ -60,6 +60,6 @@ test('the blur mounts only once its glass is placed, and the log says whether th
   const blur = read('components/glass-blur.tsx');
   assert.match(blur, /if \(!target \|\| !placed\) return null;/);
   assert.match(blur, /noteOnce\(blurs \? 'glass-blur-on' : 'glass-blur-off'/);
-  assert.match(blur, /noteOnce\('glass-no-target'\)/);
+  assert.match(blur, /noteOnce\(target\.current \? 'glass-blur-placed' : 'glass-no-target'\)/);
   assert.match(blur, /noteWhileLocked\('look', what, more\)/);
 });

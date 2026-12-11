@@ -129,7 +129,7 @@ export function GlassUnder({ radius = 0, strong = false }: { radius?: number; st
   useEffect(() => {
     if (!target) return;
     setPlaced(true);
-    if (!target.current) noteOnce('glass-no-target');
+    noteOnce(target.current ? 'glass-blur-placed' : 'glass-no-target');
   }, [target]);
   if (!target || !placed) return null;
   return (

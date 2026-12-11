@@ -54,6 +54,10 @@ export function GradientWords({ words, size = 40 }: { words: string; size?: numb
     );
   }
   const fit = room > 0 && natural > room ? Math.max(12, Math.floor((size * room) / natural)) : size;
+  // The words drawn may come out wider than measured (the drawing's bold is not the text's, #170 on
+  // APK 130: the name ran under the lock button): so they are held to the measured width, never
+  // more than the room.
+  const drawnWidth = Math.min(room, Math.ceil((natural * fit) / size));
   const height = Math.round(size * 1.2);
   return (
     <View accessible accessibilityRole="header" accessibilityLabel={words} style={{ height, alignSelf: 'stretch' }} onLayout={(e) => setRoom(e.nativeEvent.layout.width)}>
@@ -72,7 +76,7 @@ export function GradientWords({ words, size = 40 }: { words: string; size?: numb
               <Stop offset="1" stopColor={colors.accentText} />
             </LinearGradient>
           </Defs>
-          <SvgText x="0" y={Math.round(fit * 0.92 + (size - fit) * 0.6)} fill="url(#words)" fontSize={fit} fontWeight="800" fontFamily={font.fontFamily} letterSpacing={-fit * 0.033}>
+          <SvgText x="0" y={Math.round(fit * 0.92 + (size - fit) * 0.6)} fill="url(#words)" fontSize={fit} fontWeight="800" fontFamily={font.fontFamily} letterSpacing={-fit * 0.033} textLength={drawnWidth} lengthAdjust="spacingAndGlyphs">
             {words}
           </SvgText>
         </Svg>

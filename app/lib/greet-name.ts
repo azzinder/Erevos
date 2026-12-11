@@ -23,8 +23,9 @@ const SOUNDS = /(αι|αί|ει|εί|οι|οί|ου|ού|αυ|αύ|ευ|εύ|ι(
 /** The Greek vocative of a first name, as said to the person: Νεκτάριος → Νεκτάριε, Γιώργος → Γιώργο, Κώστας → Κώστα. */
 export function greekCalled(name: string): string {
   if (!GREEK.test(name) || name.length < 3) return name;
-  // All in capitals carries no accent, so the stress cannot be told: the name stays as written.
-  if (name === name.toUpperCase()) return name;
+  // All in capitals (his choice on APK 130: «ΝΕΚΤΑΡΙΕ»): called in capitals where the ending alone
+  // says how; -ος, whose ending hangs on the stress capitals do not show, stays as written.
+  if (name === name.toUpperCase()) return capitalsCalled(name);
   const low = name.toLowerCase();
   if (CALLED[low]) return CALLED[low];
   // -ιος, -ειος (Νεκτάριος, Δημήτριος, Βασίλειος): -ιε.
@@ -39,6 +40,18 @@ export function greekCalled(name: string): string {
   }
   // -ης, -ας, -ής, -άς (Γιάννης, Κώστας, Θωμάς): the ς goes.
   if (/(ης|ής|ας|άς)$/.test(low)) return name.slice(0, -1);
+  return name;
+}
+
+/** A name in capitals, called: ΝΕΚΤΑΡΙΟΣ → ΝΕΚΤΑΡΙΕ, ΓΙΑΝΝΗΣ → ΓΙΑΝΝΗ, ΚΩΣΤΑΣ → ΚΩΣΤΑ; ΓΙΩΡΓΟΣ stays. */
+function capitalsCalled(name: string): string {
+  const plain = (word: string) => word.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const low = plain(name);
+  const known = Object.keys(CALLED).find((key) => plain(key) === low);
+  if (known) return plain(CALLED[known]).toUpperCase();
+  if (/ιος$/.test(low)) return name.slice(0, -2) + 'Ε';
+  if (/ος$/.test(low)) return name;
+  if (/(ης|ας)$/.test(low)) return name.slice(0, -1);
   return name;
 }
 
