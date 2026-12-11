@@ -72,29 +72,60 @@ export function theirsEdge(colors: Colors): ViewStyle {
 /**
  * Their bubble as a tile like ours (#176, his word on APK 132: «τα πλακίδια της δικής μου είναι
  * τέλεια, έτσι να γίνουν και της άλλης»): a solid colour of its own, slate with a touch of the accent
- * in dark, near-white with a touch of it in light, stepped until the words read as small text (4.5:1).
+ * in dark, near-white with a touch of it in light, with its own gentle gloss. The tile, its lighter top
+ * and its foot are each stepped until every ink drawn in their bubbles (THEIRS_INKS: the words, the
+ * time, the sender's name, the red and green notes) reads as small text, 4.5:1, or as well as that ink
+ * can read at all.
  */
 export const THEIRS_TILE_DARK = '#2B2F3B';
 export const THEIRS_TILE_LIGHT = '#FFFFFF';
+export const THEIRS_INKS = ['text', 'textMuted', 'accentText', 'danger', 'success'] as const;
+type TheirsInks = Pick<Colors, (typeof THEIRS_INKS)[number] | 'primary'>;
+export type TheirsTile = { tile: string; top: string; foot: string; css: string; shadow: string };
 const HEX = /^#[0-9a-fA-F]{6}$/;
-export function theirsTile(colors: Pick<Colors, 'text' | 'primary' | 'surfaceAlt'>): string | null {
+/** How far each ink must read on their tile: 4.5:1, or what it reaches on black (dark) or white (light). */
+export function theirsNeed(ink: string, dark: boolean): number {
+  return Math.min(4.5, contrast(ink, dark ? '#000000' : '#FFFFFF') - 0.05);
+}
+export function theirsTile(colors: TheirsInks): TheirsTile | null {
   if (!HEX.test(colors.text) || !HEX.test(colors.primary)) return null;
   const dark = contrast(colors.text, '#000000') > contrast(colors.text, '#FFFFFF');
-  let tile = mixHex(dark ? THEIRS_TILE_DARK : THEIRS_TILE_LIGHT, colors.primary, dark ? 0.16 : 0.07);
+  const inks = THEIRS_INKS.map((k) => colors[k]).filter((c) => HEX.test(c));
+  const reads = (ground: string) => inks.every((ink) => contrast(ink, ground) >= theirsNeed(ink, dark));
   const away = dark ? '#000000' : '#FFFFFF';
-  for (let i = 1; i <= 10 && contrast(colors.text, tile) < 4.5; i++) tile = mixHex(tile, away, 0.1);
-  return tile;
+  const start = mixHex(dark ? THEIRS_TILE_DARK : THEIRS_TILE_LIGHT, colors.primary, dark ? 0.16 : 0.07);
+  let tile = start;
+  for (let i = 1; i <= 20 && !reads(tile); i++) tile = mixHex(start, away, i * 0.05);
+  // The top is lifted toward white only as far as every ink still reads there; the foot goes away from the inks.
+  let top = tile;
+  for (const t of dark ? [0.08, 0.06, 0.04, 0.02] : [0.6, 0.4, 0.2]) {
+    const c = mixHex(tile, '#FFFFFF', t);
+    if (reads(c)) {
+      top = c;
+      break;
+    }
+  }
+  const foot = mixHex(tile, dark ? '#000000' : '#E6E8EE', dark ? 0.18 : 0.3);
+  const finalFoot = reads(foot) ? foot : tile;
+  return {
+    tile,
+    top,
+    foot: finalFoot,
+    css: `linear-gradient(160deg, ${top} 0%, ${tile} 55%, ${finalFoot} 100%)`,
+    shadow: `inset 0px 1px 0px rgba(255, 255, 255, ${dark ? 0.14 : 0.9}), 0px 8px 20px -8px ${withAlpha('#000000', dark ? 0.6 : 0.28)}`,
+  };
 }
 
-/** The tile's gloss: our gradient, with a dark shadow under it (a pale tile's own colour would not show). */
-export function theirsGloss(tile: string, ink: string, colors: Pick<Colors, 'border'>): ViewStyle {
-  const dark = contrast(tile, '#000000') < contrast(tile, '#FFFFFF');
-  const edge: ViewStyle = dark ? {} : { borderWidth: 1, borderColor: colors.border };
-  return {
-    ...glossOf(tile, ink),
-    ...edge,
-    boxShadow: `inset 0px 1px 0px rgba(255, 255, 255, ${dark ? 0.16 : 0.9}), 0px 8px 20px -8px ${withAlpha('#000000', dark ? 0.6 : 0.28)}`,
-  };
+/** Where small light words read least on the tile (its lifted top in dark), or dark ones (its foot in light). */
+export function theirsHardest(t: TheirsTile): string {
+  return contrast(t.top, '#000000') < contrast(t.top, '#FFFFFF') ? t.top : t.foot;
+}
+
+/** The tile as a style: its gradient, light top line and dark shadow, and a thin line round a pale tile. */
+export function theirsGloss(t: TheirsTile, colors: Pick<Colors, 'border'>): ViewStyle {
+  const dark = contrast(t.tile, '#000000') < contrast(t.tile, '#FFFFFF');
+  const gradient = WEB ? ({ backgroundImage: t.css } as unknown as ViewStyle) : { experimental_backgroundImage: t.css };
+  return { ...gradient, ...(dark ? {} : { borderWidth: 1, borderColor: colors.border }), boxShadow: t.shadow };
 }
 
 export function bubbleStyles(kind: BubbleShape, colors: Colors, size: TextSize = 'normal'): Bubbles {
@@ -127,14 +158,14 @@ export function bubbleStyles(kind: BubbleShape, colors: Colors, size: TextSize =
     // step, nearly solid glass with a thin edge.
     theirs:
       tile && !shape.glow
-        ? { alignSelf: 'flex-start', backgroundColor: tile, borderRadius: corner, ...theirsGloss(tile, colors.text, colors), ...outline }
+        ? { alignSelf: 'flex-start', backgroundColor: tile.tile, borderRadius: corner, ...theirsGloss(tile, colors), ...outline }
         : { alignSelf: 'flex-start', backgroundColor: theirsGround(colors.surfaceAlt), borderRadius: corner, ...theirsEdge(colors), ...outline },
     mineTail: { borderBottomRightRadius: tail },
     theirsTail: { borderBottomLeftRadius: tail },
     mineText: { color: shape.glow ? colors.text : colors.onPrimary, ...sized },
     theirsText: { color: colors.text, ...sized },
     mineTime: { color: shape.glow ? colors.textMuted : timeInk(colors.onPrimary, colors.primary, colors.textMuted) },
-    theirsTime: { color: timeInk(colors.text, tile && !shape.glow ? tile : theirsGround(colors.surfaceAlt), colors.textMuted) },
+    theirsTime: { color: timeInk(colors.text, tile && !shape.glow ? theirsHardest(tile) : theirsGround(colors.surfaceAlt), colors.textMuted) },
   };
 }
 
