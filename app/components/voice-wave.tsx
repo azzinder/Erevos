@@ -8,6 +8,7 @@ import { PanResponder, Pressable, View, type LayoutChangeEvent } from 'react-nat
 import { t } from '../lib/i18n';
 import { WAVE_BARS, waveAt, waveOf } from '../lib/voice-wave';
 import { voiceDuration } from '../lib/voice';
+import { useTheme } from '../theme/context';
 import { fontStyle, Text } from './ui';
 
 // A voice message's wave in its bubble (#145 Ν): bars drawn from the message itself, the part
@@ -53,9 +54,18 @@ export function VoiceWave({ seed, ms, played, rate, ink, onSeek, onSpeed, from }
   );
   const part = sliding ?? (played !== null && ms > 0 ? Math.min(1, played / ms) : 0);
   const left = played !== null ? Math.max(0, ms - (sliding !== null ? sliding * ms : played)) : ms;
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      <Text style={{ color: ink, fontSize: 15 }}>{played !== null ? '■' : '▶'}</Text>
+  // Clear view (Κ4): the sign says itself in words, «▶ Listen» / «■ Stop», framed like a button
+  // (a tap on the message plays or stops it, as before), and a line under it says what it is.
+  const clear = useTheme().look.clear;
+  const row = (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: clear ? 'wrap' : 'nowrap' }}>
+      {clear ? (
+        <View style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, borderWidth: 2, borderColor: ink }}>
+          <Text style={[{ color: ink }, fontStyle('700')]}>{played !== null ? `■ ${t('Stop')}` : `▶ ${t('Listen')}`}</Text>
+        </View>
+      ) : (
+        <Text style={{ color: ink, fontSize: 15 }}>{played !== null ? '■' : '▶'}</Text>
+      )}
       <View
         onLayout={(e: LayoutChangeEvent) => {
           width.current = e.nativeEvent.layout.width;
@@ -82,6 +92,13 @@ export function VoiceWave({ seed, ms, played, rate, ink, onSeek, onSpeed, from }
           <Text style={[{ color: ink, fontSize: 12 }, fontStyle('700')]}>{`${rate}×`}</Text>
         </Pressable>
       ) : null}
+    </View>
+  );
+  if (!clear) return row;
+  return (
+    <View style={{ gap: 6 }}>
+      {row}
+      <Text style={{ color: ink }}>{t('Voice message, {time}', { time: voiceDuration(ms) })}</Text>
     </View>
   );
 }

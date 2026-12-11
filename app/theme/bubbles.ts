@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { CLEAR_MINE_LINE, isClearColors } from './clear';
 import type { TextStyle, ViewStyle } from 'react-native';
 
 import { contrast, glossColors, mixHex, radius, readableOn, shape, timeInk, withAlpha, type Colors } from './colors';
@@ -170,6 +171,20 @@ export function theirsGloss(t: TheirsTile, colors: Pick<Colors, 'border'>): View
 export function bubbleStyles(kind: BubbleShape, colors: Colors, size: TextSize = 'normal'): Bubbles {
   // The text of the messages, in the look's size (over Chat's 15).
   const sized = textSized(size, 15);
+  // Clear view (Κ4): flat, every message at the left; theirs in a framed box, ours with a thick line at
+  // its left, the words and the time in the page's own inks, all at 7:1 (theme/clear.ts).
+  if (isClearColors(colors)) {
+    return {
+      mine: clearBubble(colors, true),
+      theirs: clearBubble(colors, false),
+      mineTail: {},
+      theirsTail: {},
+      mineText: { color: colors.text, ...sized },
+      theirsText: { color: colors.text, ...sized },
+      mineTime: { color: colors.textMuted },
+      theirsTime: { color: colors.textMuted },
+    };
+  }
   const glow: ViewStyle | null = shape.glow ? { boxShadow: `0px 0px 12px ${withAlpha(colors.primary, 0.45)}` } : null;
   const outline: ViewStyle | null = shape.lines ? { borderWidth: 1, borderColor: shape.ink?.fieldLine ?? colors.border } : null;
   if (kind === 'line') {
@@ -214,6 +229,7 @@ export function bubbleStyles(kind: BubbleShape, colors: Colors, size: TextSize =
  * round or square, or no fill but a line beside the text, so the words keep the colours they have.
  */
 export function softBubble(kind: BubbleShape, colors: Colors, mine: boolean): ViewStyle {
+  if (isClearColors(colors)) return clearBubble(colors, mine);
   if (kind === 'line') {
     return mine
       ? { borderRightWidth: 3, borderColor: colors.primary, borderRadius: 0, paddingRight: 10 }
@@ -251,11 +267,21 @@ function onTile(t: TheirsTile, ink: string): string {
  * stepped on it the same way.
  */
 export function oursInks(colors: Colors): Colors {
+  // Clear view's bubbles are the page's own grounds, so its inks hold there as they are.
+  if (isClearColors(colors)) return colors;
   const t = shape.glow ? null : tilesOf(colors).ours;
   if (!t) return { ...colors, accentText: colors.text };
   return { ...colors, accentText: colors.text, textMuted: onTile(t, colors.textMuted), textFaint: onTile(t, colors.textFaint), danger: onTile(t, colors.danger), success: onTile(t, colors.success) };
 }
 export function theirsInks(colors: Colors): Colors {
+  if (isClearColors(colors)) return colors;
   const t = shape.glow ? null : tilesOf(colors).theirs;
   return t ? { ...colors, textFaint: onTile(t, colors.textFaint) } : colors;
+}
+
+/** A bubble in Clear view (Κ4): theirs a box framed in the edge colour, ours a thick line at its left; both at the left, flat. */
+export function clearBubble(colors: Colors, mine: boolean): ViewStyle {
+  return mine
+    ? { alignSelf: 'flex-start', backgroundColor: 'transparent', borderLeftWidth: CLEAR_MINE_LINE, borderColor: colors.primary, borderRadius: 0, paddingLeft: 12 }
+    : { alignSelf: 'flex-start', backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.border, borderRadius: radius.md };
 }

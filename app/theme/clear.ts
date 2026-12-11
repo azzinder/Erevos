@@ -70,6 +70,8 @@ export const CLEAR_TARGET = 56;
 export const CLEAR_WORD = 13.5;
 /** The bar at the left of a chat with something new on Clear view's home, dp (Κ3). */
 export const CLEAR_NEW_BAR = 6;
+/** The line at the left of our own messages in Clear view (Κ4), dp. */
+export const CLEAR_MINE_LINE = 5;
 /** How many lines of a new message Clear view's home shows (FABLE! ν2): enough for most, never screens of it. */
 export const CLEAR_NEW_LINES = 8;
 /** The phone's own letter scale from which the home screen offers Clear view once (components/clear-offer.tsx). */
@@ -83,7 +85,18 @@ export function clearColors(scheme: 'light' | 'dark', strong = false): Colors {
   const c = CLEAR[scheme];
   // «Stronger contrast»: the words black or white, and the second ink as strong as the words.
   const s = strong ? { text: scheme === 'dark' ? '#FFFFFF' : '#000000', textMuted: c.text, textFaint: c.text } : null;
-  return { ...c, ...s, ground: c.background, sheet: c.surface, popover: c.surface };
+  const colors: Colors = { ...c, ...s, ground: c.background, sheet: c.surface, popover: c.surface };
+  CLEAR_COLORS.add(colors);
+  return colors;
+}
+
+// The colours clearColors made: what draws from colours alone (the bubbles, theme/bubbles.ts) knows
+// by them that Clear view is on, wherever it is drawn.
+const CLEAR_COLORS = new WeakSet<Colors>();
+
+/** Whether `colors` are Clear view's (made by clearColors). */
+export function isClearColors(colors: Colors): boolean {
+  return CLEAR_COLORS.has(colors);
 }
 
 /** The look as Clear view draws it: flat, plain, still, in plain letters; the rest as chosen. */

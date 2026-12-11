@@ -29,6 +29,7 @@ import { onceLine } from '../lib/see-once';
 import { isImportedSticker, isSound, isVoice } from '../lib/chat-media';
 import { type LinkedMessage } from '../lock/archive';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
+import { isClearColors } from '../theme/clear';
 import { bubbleStyles, NO_GLOSS } from '../theme/bubbles';
 import { useColors, useMotion, useTheme } from '../theme/context';
 import { VoiceWave } from './voice-wave';
@@ -38,7 +39,7 @@ const NO_PEOPLE: { identity: string }[] = [];
 import { type SmsMessage } from '../modules/erevos-sms';
 import { press, tap } from '../lib/haptics';
 import { t, locale, plural, useLang } from '../lib/i18n';
-import { caption, pad, type Message } from '../lib/chat-screen';
+import { caption, clearWhere, pad, type Message } from '../lib/chat-screen';
 import { dayLabel } from '../lib/day-mark';
 
 // A round button under the picture in a chat's details, with its name under it.
@@ -257,11 +258,29 @@ function CaptionLine({ message, waits, style }: { message: Message; waits: boole
     shown.setValue(0.15);
     Animated.timing(shown, { toValue: 1, duration: 420, useNativeDriver: Platform.OS !== 'web' }).start();
   }, [message.mark, moving, look.liveWhere, shown]);
-  const line = [message.forwarded ? t('Forwarded') : '', message.at && !waits ? clock(message.at) : '', message.edited ? t('Edited') : '', caption(message, look.liveWhere)].filter(Boolean).join('  ·  ');
+  // Clear view: the time and where it is are in the line above it (ClearWho), so only the rest here.
+  const clear = look.clear;
+  const line = [message.forwarded ? t('Forwarded') : '', message.at && !waits && !clear ? clock(message.at) : '', message.edited ? t('Edited') : '', caption(message, look.liveWhere, clear)].filter(Boolean).join('  ·  ');
+  if (clear && !line) return null;
   return (
     <Animated.View style={{ opacity: shown }}>
       <Text style={style}>{line}</Text>
     </Animated.View>
+  );
+}
+
+/**
+ * Clear view's line above a message (Κ4): who wrote it and when, and for ours where it is, in words:
+ * «Anna, 15:10», «You, 15:12. Read by them.».
+ */
+function ClearWho({ message, name, colors }: { message: Message; name: string; colors: Colors }) {
+  const where = clearWhere(message);
+  const who = message.mine ? t('You') : name;
+  const words = [who, message.at ? clock(message.at) : ''].filter(Boolean).join(', ');
+  return (
+    <Text variant="label" color={colors.textMuted} style={{ paddingHorizontal: space.xs }}>
+      {where ? `${words}. ${where}.` : words}
+    </Text>
   );
 }
 
@@ -350,6 +369,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
         style={chosen ? chosenStyle(colors) : undefined}
       >
         <View pointerEvents={choosing ? 'none' : 'auto'}>
+          {isClearColors(colors) && !stuck ? <ClearWho message={message} name={name} colors={colors} /> : null}
           <Pressable
             onPress={message.voice ? () => acts.play(message) : message.file ? () => acts.open(message) : undefined}
             onLongPress={() => {

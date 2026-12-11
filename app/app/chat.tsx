@@ -103,6 +103,7 @@ import { LiveCard } from '../components/live-card';
 import { PlaceSheet } from '../components/place-sheet';
 import { CardSheet, saveCard } from '../components/card-share';
 import { ProtectionLabel } from '../components/protection-label';
+import { ClearOffline } from '../components/clear-offline';
 import { SelectBar, selectAction, useSelection } from '../components/select-bar';
 import { PollSheet } from '../components/poll';
 import { SpeechSheet } from '../components/speech-sheet';
@@ -249,7 +250,8 @@ import { answerPlaceGroupCalls, placeGroupsAt } from '../lib/place-groups';
 import { holdPlace, takePlaceCalls } from '../lib/place-receiver';
 import { nostrOnlyWay, nostrReaderOf, onNostrWent, orNostr, sendNostrAgain, sendNostrBackups, type ForNostr } from '../lib/nostr-chats';
 import { forgetSpare, hiddenSpare, homeRelays, lookAtSpare, readySpare, setSpareRelay, spaceSpare, spareBackup, spareCode } from '../lib/spare';
-import { space } from '../theme/colors';
+import { radius, space } from '../theme/colors';
+import { CLEAR_TARGET } from '../theme/clear';
 import { bubbleStyles } from '../theme/bubbles';
 import { useColors, useStyles, useTheme } from '../theme/context';
 import { PANEL_WIDTH } from '../lib/bottom-bar';
@@ -538,7 +540,22 @@ function ChatScreenBody({ params }: { params: ChatParams }) {
 /** Back to the screen before, or home when the chat was opened first; or `onPress`. */
 function BackButton({ onPress }: { onPress?: () => void }) {
   const leave = useLeaveChat();
-  const colors = useColors();
+  const { colors, look } = useTheme();
+  // Clear view (Κ4): «‹ Back» in words, framed, 56 dp high.
+  if (look.clear) {
+    return (
+      <Pressable
+        onPress={onPress ?? leave}
+        accessibilityRole="button"
+        accessibilityLabel={t('Back')}
+        hitSlop={8}
+        style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: CLEAR_TARGET, paddingHorizontal: 10, borderRadius: radius.md, borderWidth: 2, borderColor: colors.border }, pressed && { backgroundColor: colors.surfaceAlt }]}
+      >
+        <BackIcon color={colors.text} size={24} />
+        <Text variant="bodyStrong">{t('Back')}</Text>
+      </Pressable>
+    );
+  }
   return (
     <Pressable
       onPress={onPress ?? leave}
@@ -3984,6 +4001,19 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     );
   }
 
+  function askToCall(name: string, video: boolean): Promise<boolean> {
+    return new Promise((resolve) =>
+      ask(
+        video ? t('Video call to {name}?', { name }) : t('Call {name}?', { name }),
+        '',
+        [
+          { text: t('Cancel'), style: 'cancel', onPress: () => resolve(false) },
+          { text: t('Call'), onPress: () => resolve(true) },
+        ],
+      ),
+    );
+  }
+
   async function startCall(video: boolean) {
     // INVISIBLE (lib/modes.ts): no calls, and it is said before anything is asked.
     if (callsOff()) {
@@ -4004,6 +4034,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       setNote(t('There is a call already.'));
       return;
     }
+    // Clear view (Κ4): a call starts only after «Call Anna?» is answered, so a wrong touch rings no one.
+    if (look.clear && look.clearAskCall && !(await askToCall(label(peer, shownContacts), video))) return;
     // On the same Wi-Fi or a hotspot, with no internet, a call is set up over the link nearby and
     // goes straight between the two: to the contact's link when heard on one, else to every link.
     const near = nearby.isNear(identity) || nearby.count() > 0;
@@ -8294,7 +8326,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 >
                   <KeyFace identity={selectedIdentity} name={contactName(selected, shownContacts) ?? ''} size={narrow ? 36 : 40} avatar={selectedAvatar} />
                   <View style={styles.grow}>
-                    <Text variant="heading" numberOfLines={1} style={[styles.name, !contactName(selected, shownContacts) && styles.monoName]}>
+                    <Text variant="heading" numberOfLines={look.clear ? 2 : 1} style={[styles.name, !contactName(selected, shownContacts) && styles.monoName]}>
                       {threadRoot ? t('Thread · {name}', { name: selectedName }) : selectedName}
                     </Text>
                     {selectedContact ? (
@@ -8337,10 +8369,13 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               {selectedContact ? (
                 <>
                   {dialTo ? <DialTile number={dialTo} onFailed={setNote} /> : null}
-                  <ShortcutTile label={t('Video call')} spoken={t('Video call to {name}', { name: selectedName })} tint="blue" onPress={() => void startCall(true)}>
-                    <VideoSign />
-                  </ShortcutTile>
-                  <ShortcutTile label={t('Voice call')} spoken={t('Voice call to {name}', { name: selectedName })} tint="green" onPress={() => void startCall(false)}>
+                  {/* Clear view (Κ4): one call button, «Call»; video calls stay in the chat's details. */}
+                  {!look.clear ? (
+                    <ShortcutTile label={t('Video call')} spoken={t('Video call to {name}', { name: selectedName })} tint="blue" onPress={() => void startCall(true)}>
+                      <VideoSign />
+                    </ShortcutTile>
+                  ) : null}
+                  <ShortcutTile label={look.clear ? t('Call') : t('Voice call')} spoken={t('Voice call to {name}', { name: selectedName })} tint="green" onPress={() => void startCall(false)}>
                     <PhoneSign />
                   </ShortcutTile>
                 </>
@@ -9205,12 +9240,13 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         {selectedContact && !isTorChat(selectedContact) && !throughTor() && !(directConnections && !quietLineShows(!!hiddenKey)) ? (
           <IpQuiet fix={canTor() ? { label: t('Through Tor for this chat'), run: () => changeTor(selectedContact, true) } : undefined} />
         ) : null}
+        {selectedContact && look.clear ? <ClearOffline /> : null}
         {selectedContact ? (
           <View style={styles.dock}>
             <DraftComposer
               draft={draft}
               onChangeText={typed}
-              placeholder={threadRoot ? t('Answer in the thread…') : t('Message {name}', { name: selectedName })}
+              placeholder={threadRoot ? t('Answer in the thread…') : look.clear ? t('Write a message') : t('Message {name}', { name: selectedName })}
               to={selectedName}
               maxLength={4000}
               enterSends

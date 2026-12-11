@@ -116,15 +116,30 @@ export const scheduled = (message: Message) => message.mine && (message.mark ===
 // How long a voice message is: 0:07.
 // Under a message to or from a contact: its mark if it is ours, and when it disappears.
 /** `live`: with «Where the message is, live» on (#139), where it is in words beside its marks. */
-export function caption(message: Message, live = false): string {
-  const parts: string[] = message.starred ? ['★'] : [];
-  if (message.sending) parts.push(t('Sending…'));
-  else if (scheduled(message) && message.safety) parts.push(t('Safety message · goes {when} unless you open Erevos', { when: laterLabel(message.at) }));
+export function caption(message: Message, live = false, clear = false): string {
+  const parts: string[] = message.starred ? [clear ? t('Starred') : '★'] : [];
+  // Clear view says where ours is in words above it (clearWhere), so not again here; when it goes, it says.
+  if (message.sending) {
+    if (!clear) parts.push(t('Sending…'));
+  } else if (scheduled(message) && message.safety) parts.push(t('Safety message · goes {when} unless you open Erevos', { when: laterLabel(message.at) }));
   else if (scheduled(message)) parts.push(t('Scheduled · {when}', { when: laterLabel(message.at) }));
-  else if (message.mine && message.tag && !isCallLine(message.text)) parts.push(live ? liveMark(message) : message.mark === WAITING ? t('Waiting') : MARKS[message.mark]);
+  else if (!clear && message.mine && message.tag && !isCallLine(message.text)) parts.push(live ? liveMark(message) : message.mark === WAITING ? t('Waiting') : MARKS[message.mark]);
   if (message.until) parts.push(t('Disappears {when}', { when: disappearsAt(message.until) }));
   else if (message.lasts) parts.push(t('Disappears {time} after it is read', { time: timerLabel(message.lasts) }));
   return parts.join('  ·  ');
+}
+
+/**
+ * Where one of ours is, in words alone, for Clear view's line above it (Κ4): «Sending», «Waits here»,
+ * «Sent», «Arrived», «Read». Nothing for theirs, a call's line or one scheduled.
+ */
+export function clearWhere(message: Message): string {
+  if (!message.mine || !message.tag || isCallLine(message.text) || scheduled(message)) return '';
+  if (message.sending) return t('Sending…');
+  if (message.mark === WAITING) return t('Waits here');
+  if (message.mark === 2) return t('Read by them');
+  if (message.mark === 1) return t('Arrived');
+  return t('Sent');
 }
 
 /** A message's marks with where it is in words: «✓✓ reached their device»; waiting, the words alone. */

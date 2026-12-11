@@ -50,6 +50,8 @@ export interface Look {
   clearStrong: boolean;
   /** Clear view: «No moving effects or blur» (on by default). */
   clearStill: boolean;
+  /** Clear view: «Ask before calling», a call starts only after «Call Anna?» is answered (on by default). */
+  clearAskCall: boolean;
   /** Clear view was offered once on the home screen, for the phone's large letters (components/clear-offer.tsx). */
   clearOffered: boolean;
   /** Motion effects (#139, lib/motion.ts): cards that rise, sheets that slide, the wallpaper that moves; off
@@ -99,6 +101,7 @@ export const DEFAULT_LOOK: Look = {
   clearSize: 'large',
   clearStrong: false,
   clearStill: true,
+  clearAskCall: true,
   clearOffered: false,
 };
 
@@ -162,6 +165,7 @@ export function checkedLook(value: unknown): Look {
     clearSize: pick(CLEAR_SIZES, o.clearSize, 'large'),
     clearStrong: o.clearStrong === true,
     clearStill: o.clearStill !== false,
+    clearAskCall: o.clearAskCall !== false,
     clearOffered: o.clearOffered === true,
   };
 }

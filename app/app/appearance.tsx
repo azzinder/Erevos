@@ -224,6 +224,12 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
                 on={look.clearStill}
                 onPress={() => void setLook({ clearStill: !look.clearStill })}
               />
+              <LookSwitch
+                title={t('Ask before calling')}
+                text={t('Before a call starts, you are asked whom you are calling. A slip of the finger rings no one.')}
+                on={look.clearAskCall}
+                onPress={() => void setLook({ clearAskCall: !look.clearAskCall })}
+              />
             </>
           ) : null}
         </Card>
