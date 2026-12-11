@@ -24,6 +24,7 @@ export const phone: Record<string, string> = {
     'Το Erevos κρατά αυτή τη SIM για τον αριθμό, κρυπτογραφημένη σε αυτόν τον χώρο, και την επόμενη φορά τον καλεί από την ίδια SIM.',
   Keypad: 'Πληκτρολόγιο',
   Recents: 'Πρόσφατα',
+  'Missed today': 'Αναπάντητες σήμερα',
   Favourites: 'Αγαπημένα',
 
   // The calls (Android's call history) and the favourites, on the Phone screen (lib/phone-log.ts).
@@ -133,6 +134,8 @@ export const phone: Record<string, string> = {
   Lift: 'Άρση',
   '{n} contact': '{n} επαφή',
   '{n} contacts': '{n} επαφές',
+  '{n} with Erevos': '{n} με Erevos',
+  'Go to {letter}': 'Στο {letter}',
   'For an hour': 'Για μία ώρα',
   'Until tomorrow morning': 'Μέχρι αύριο το πρωί',
   'Until I lift it': 'Μέχρι να τον άρω',

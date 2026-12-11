@@ -3560,6 +3560,13 @@ par le téléphone, chiffrés de bout en bout comme le reste, et l’opérateur 
 
 ## Téléphone {#phone}
 
+**À quoi ça ressemble :** **Appels** a son titre aux couleurs de l’édition, **Récents**, **Clavier** et **Favoris**
+côte à côte dans une vitre, deux tuiles au-dessus des appels (**Manqués aujourd’hui** : un appui ne montre que les
+appels manqués ; les visages de vos favoris : un appui appelle) et les appels de chaque jour dans une vitre.
+L’engrenage en haut ouvre les **Réglages** du téléphone ; **Contacts** est dans la barre du bas. Dans **Contacts**,
+les contacts de chaque lettre forment une vitre sous la lettre, les lettres sur le côté y mènent, et vos favoris
+s’affichent en haut comme des visages.
+
 Sur Android, Erevos peut être l’app de téléphone du téléphone : sous **Téléphone** dans le menu, appuie sur **Réglages**
 → **Faire d’Erevos l’app Téléphone**. Chaque appel s’affiche alors sur l’écran d’appel propre d’Erevos, et les liens
 tel: et le bouton d’appel du téléphone ouvrent le clavier d’Erevos. **Téléphone** s’ouvre aussi depuis le combiné en

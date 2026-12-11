@@ -3405,6 +3405,12 @@ tramite il telefono, con crittografia end-to-end come il resto, e l’operatore 
 
 ## Telefono {#phone}
 
+**Come appare:** **Chiamate** ha il titolo nei colori dell’edizione, **Recenti**, **Tastierino** e **Preferiti**
+affiancati in un vetro, due riquadri sopra le chiamate (**Perse oggi**: un tocco mostra solo le perse; i volti dei
+tuoi preferiti: un tocco chiama) e le chiamate di ogni giorno in un vetro. L’ingranaggio in alto apre le
+**Impostazioni** del telefono; **Contatti** è nella barra in basso. In **Contatti**, i contatti di ogni lettera sono
+un vetro sotto la lettera, le lettere sul lato ti portano a loro e i tuoi preferiti appaiono in alto come volti.
+
 Su Android, Erevos può essere l’app Telefono del telefono: in **Telefono** nel menu, tocca **Impostazioni** → **Rendi
 Erevos l’app Telefono**. Ogni chiamata appare allora sulla schermata di chiamata di Erevos, e i link tel: e il
 pulsante di chiamata del telefono aprono il tastierino di Erevos. **Telefono** si apre anche dalla cornetta in cima

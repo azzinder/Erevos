@@ -172,3 +172,19 @@ export function callClock(at: number): string {
   const d = new Date(at);
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
+
+/** How many calls were missed since the start of today: the Calls' first tile (#174). */
+export function missedToday(calls: readonly { at: number; type: number }[], now: number): number {
+  const today = dayKey(now);
+  return calls.filter((call) => callKind(call.type) === 'missed' && dayKey(call.at) === today).length;
+}
+
+/**
+ * Where a call's row is in its day (#174): each day's calls are one pane of glass, rounded at its
+ * top and bottom, a thin line between the rows.
+ */
+export function placeInDay(items: readonly HistoryItem[], index: number): { first: boolean; last: boolean } {
+  const before = items[index - 1];
+  const after = items[index + 1];
+  return { first: !before || before.kind === 'day', last: !after || after.kind === 'day' };
+}

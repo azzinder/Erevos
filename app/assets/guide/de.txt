@@ -3589,6 +3589,13 @@ Telefon, Ende-zu-Ende-verschlüsselt wie der Rest, und der Mobilfunkanbieter sie
 
 ## Telefon {#phone}
 
+**So sieht es aus:** **Anrufe** hat den Titel in den Farben der Ausgabe, **Anrufliste**, **Wähltasten** und **Favoriten**
+nebeneinander in einer Scheibe, zwei Kacheln über den Anrufen (**Heute verpasst**: ein Tippen zeigt nur die
+verpassten; die Gesichter deiner Favoriten: ein Tippen ruft an) und die Anrufe jedes Tages in einer Scheibe. Das
+Zahnrad oben öffnet die **Einstellungen** des Telefons; **Kontakte** ist in der Leiste unten. In **Kontakte** sind die
+Kontakte jedes Buchstabens eine Scheibe unter dem Buchstaben, die Buchstaben an der Seite führen zu ihnen, und deine
+Favoriten zeigen sich oben als Gesichter.
+
 Auf Android kann Erevos die Telefon-App des Telefons sein: Tippe unter **Telefon** im Menü auf **Einstellungen** →
 **Erevos zur Telefon-App machen**. Jeder Anruf erscheint dann auf dem eigenen Anrufbildschirm von Erevos, und tel:-Links
 und die Anruftaste des Telefons öffnen die Wähltasten von Erevos. **Telefon** öffnet sich auch über den Hörer oben auf

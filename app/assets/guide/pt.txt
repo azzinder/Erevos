@@ -3370,6 +3370,12 @@ com criptografia de ponta a ponta como o resto, e a operadora não vê nada alé
 
 ## Telefone {#phone}
 
+**Como fica:** **Chamadas** tem o título nas cores da edição, **Recentes**, **Teclado** e **Favoritos** lado a lado
+num vidro, dois mosaicos sobre as chamadas (**Perdidas hoje**: um toque mostra só as perdidas; os rostos dos teus
+favoritos: um toque liga) e as chamadas de cada dia num vidro. A engrenagem no topo abre as **Configurações** do
+telefone; **Contatos** está na barra em baixo. Em **Contatos**, os contatos de cada letra são um vidro sob a letra, as
+letras ao lado levam até eles e os teus favoritos aparecem no topo como rostos.
+
 No Android, o Erevos pode ser o app de telefone do celular: em **Telefone** no menu, toque em **Configurações** →
 **Tornar o Erevos o app de telefone**. Toda chamada passa então a aparecer na tela de chamada do próprio Erevos, e os
 links tel: e o botão de chamada do celular abrem o teclado do Erevos. **Telefone** também abre pelo fone no topo da

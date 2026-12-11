@@ -3150,6 +3150,12 @@ end-to-end encrypted like the rest, and the phone company sees nothing more than
 
 ## Phone {#phone}
 
+**How it looks:** **Calls** has its title in the edition's colours, **Recents**, **Keypad** and **Favourites** side by
+side in one pane, two tiles over the calls (**Missed today**: a tap shows only the missed calls; your favourites'
+faces: a tap calls), and each day's calls in one pane. The gear at the top opens the phone's **Settings**;
+**Contacts** is in the bar at the foot. In **Contacts**, each letter's contacts are one pane under the letter, the
+letters down the side take you to them, and your favourites show as faces at the top.
+
 On Android, Erevos can be the phone's phone app: under **Phone** in the menu, tap **Settings** → **Make Erevos the
 phone app**. Every call then shows on Erevos's own call screen, and tel: links and the phone's call button open
 Erevos's keypad. **Phone** opens from the handset at the top of the home screen too, and has an icon of its own in

@@ -7,7 +7,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, FlatList, Image, PermissionsAndroid, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View, type LayoutChangeEvent, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { SearchIcon } from '../components/icons';
+import { GearIcon, PhoneIcon, SearchIcon } from '../components/icons';
+import { useGlassPane } from '../components/glass-blur';
+import { GradientWords } from '../components/home-top';
+import { Segments } from '../components/segments';
 import { SpeedDialPick } from '../components/speed-dial';
 import { SwipeTabs } from '../components/swipe-tabs';
 import { Button, Card, Chip, fontStyle, Page, Row, Sheet, Text, TextButton } from '../components/ui';
@@ -39,6 +42,8 @@ import {
   KIND_LABELS,
   withDays,
   withoutCalls,
+  missedToday,
+  placeInDay,
   type CallFilter,
   type CallHistory,
   type CallRow,
@@ -104,9 +109,10 @@ import { BAR_ROOM } from '../lib/bottom-bar';
 
 type Tab = 'keypad' | 'recents' | 'favourites' | 'voicemail';
 
+// In the order of the mock-up he chose (#174): the calls first, the keypad beside them.
 const TABS: { tab: Tab; label: string }[] = [
-  { tab: 'keypad', label: mark('Keypad') },
   { tab: 'recents', label: mark('Recents') },
+  { tab: 'keypad', label: mark('Keypad') },
   { tab: 'favourites', label: mark('Favourites') },
 ];
 
@@ -171,6 +177,8 @@ export type LockedPhone = { onOpen: () => void; onCalled: () => void };
 export function PhoneView({ params, locked }: { params: { number?: string; tab?: string; opened?: string }; locked?: LockedPhone }) {
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
+  // The glass of the home's tiles on the search, the gear and the keys (#174).
+  const glass = useGlassPane();
   const insets = useSafeAreaInsets();
   const [status, setStatus] = useState<PhoneStatus | null>(phoneStatus());
   const [tab, setTab] = useState<Tab>(typeof params.number === 'string' ? 'keypad' : tabOf(params.tab));
@@ -198,9 +206,6 @@ export function PhoneView({ params, locked }: { params: { number?: string; tab?:
   // stay where they are: its title alone, which opens the settings that say the rest. A tablet on
   // its side is short too, but has the room.
   const brief = screenSize.height < BRIEF_BELOW && screenSize.width < WIDE;
-  // A narrow one, or one with large text, has no room for the tabs side by side as they are: they
-  // share the row.
-  const narrow = screenSize.width / Math.max(1, screenSize.fontScale) < NARROW_BELOW;
   // The search for a contact to call: in the phone's contacts, and the open space's own.
   const [query, setQuery] = useState('');
   const [dialable, setDialable] = useState<ContactCard[] | null>(null);
@@ -453,20 +458,27 @@ export function PhoneView({ params, locked }: { params: { number?: string; tab?:
   return (
     <View style={[styles.screen, { paddingBottom: locked ? insets.bottom + space.md : 0 }]}>
       <View style={styles.top}>
+        {/* The title large and in the edition's colours, as the home's greeting (#174); Contacts
+            are in the bar at the foot, the phone's settings behind the gear. */}
         <Row style={styles.titleRow}>
-          <Text variant="title" style={styles.title} numberOfLines={1} adjustsFontSizeToFit>
-            {t('Phone')}
-          </Text>
+          <View style={styles.title}>
+            <GradientWords words={t('Calls')} size={34} />
+          </View>
           {locked ? (
             <Button title={t('Open Erevos')} kind="secondary" compact onPress={locked.onOpen} />
           ) : (
-            <>
-              <Button title={t('Contacts')} kind="secondary" compact onPress={() => router.push('/contacts')} />
-              <Button title={t('Settings')} kind="secondary" compact onPress={() => router.push('/phone-settings')} />
-            </>
+            <Pressable
+              onPress={() => router.push('/phone-settings')}
+              accessibilityRole="button"
+              accessibilityLabel={t('Settings')}
+              hitSlop={6}
+              style={({ pressed }) => [styles.toolButton, glass, pressed && styles.pressed]}
+            >
+              <GearIcon color={colors.text} size={22} />
+            </Pressable>
           )}
         </Row>
-        <View style={styles.search}>
+        <View style={[styles.search, glass]}>
           <SearchIcon color={colors.textFaint} />
           <TextInput
             value={query}
@@ -516,11 +528,7 @@ export function PhoneView({ params, locked }: { params: { number?: string; tab?:
         ) : null}
         {locked ? null : <GroupBlocks />}
         {searching ? null : (
-          <Row style={narrow ? styles.tabsNarrow : styles.tabs}>
-            {tabs.map((each) => (
-              <Chip key={each.tab} label={t(each.label)} selected={tab === each.tab} onPress={() => setTab(each.tab)} fit={narrow} />
-            ))}
-          </Row>
+          <Segments items={tabs.map((each) => ({ key: each.tab, label: t(each.label) }))} current={tab} onPick={setTab} />
         )}
         {note && (searching || tab !== 'keypad') ? <Text tone="muted">{note}</Text> : null}
       </View>
@@ -600,6 +608,7 @@ export function PhoneView({ params, locked }: { params: { number?: string; tab?:
                 setNumber(dialNumber(to));
                 setTab('keypad');
               }}
+              onFavourites={() => setTab('favourites')}
             />
           ) : tab === 'favourites' ? (
             <Favourites locked={!!locked} onCall={(to) => void call(to)} />
@@ -715,7 +724,7 @@ export function PhoneView({ params, locked }: { params: { number?: string; tab?:
                         }
                         accessibilityRole="button"
                         accessibilityLabel={key}
-                        style={({ pressed }) => [styles.key, sized.key, pressed && styles.keyPressed]}
+                        style={({ pressed }) => [styles.key, sized.key, glass && styles.keyGlass, glass, pressed && styles.keyPressed]}
                       >
                         <Text style={sized.keyText}>{key}</Text>
                         {keyLetters(key, lang) ? (
@@ -948,13 +957,22 @@ function GroupBlocks() {
 // Android's call history, read again whenever it changes, with filters; a row opens its calls,
 // which can be deleted from there, with Undo for a few seconds, and its number added to the
 // contacts when it is none. With Erevos locked, calls are only looked at and made.
-function Recents({ accounts, locked, onCall, onEdit }: {
+function Recents({ accounts, locked, onCall, onEdit, onFavourites }: {
   accounts: PhoneAccount[];
   locked: boolean;
   onCall: (number: string, account?: string) => void;
   onEdit: (number: string) => void;
+  /** Opens the Favourites, from their tile. */
+  onFavourites: () => void;
 }) {
   const styles = useStyles(makeStyles);
+  const { colors } = useTheme();
+  const glass = useGlassPane();
+  // The favourites' faces on their tile over the calls (#174): read as the Favourites read them.
+  const [favourites, setFavourites] = useState<Favourite[]>([]);
+  useEffect(() => {
+    void phoneFavourites().then((found) => setFavourites(found.allowed ? found.favourites : []), () => setFavourites([]));
+  }, []);
   // The calls last read show at once, while they are read again.
   const [history, setHistory] = useState<CallHistory | null>(() => keptHistory(spaceKey()));
   const [filter, setFilter] = useState<CallFilter>('all');
@@ -995,6 +1013,7 @@ function Recents({ accounts, locked, onCall, onEdit }: {
   const calls = useMemo(() => withoutCalls(history?.calls ?? [], hidden), [history, hidden]);
   const items = useMemo(() => withDays(groupCalls(filterCalls(calls, filter, account)), Date.now()), [calls, filter, account]);
   const twoSims = accounts.length >= 2;
+  const missed = useMemo(() => missedToday(calls, Date.now()), [calls]);
   // The open row as it is now: without the calls deleted since, gone once they all are.
   const row = useMemo<CallRow | null>(() => {
     const shown = open ? calls.filter((c) => open.includes(c.id)) : [];
@@ -1104,6 +1123,47 @@ function Recents({ accounts, locked, onCall, onEdit }: {
         contentContainerStyle={styles.list}
         ListHeaderComponent={
           <View>
+            {/* Two tiles, as the home's (#174): the calls missed today, a tap shows only the
+                missed; the favourites, a face calls, the tile opens them. */}
+            <View style={styles.tiles}>
+              <Pressable
+                onPress={() => setFilter(filter === 'missed' ? 'all' : 'missed')}
+                accessibilityRole="button"
+                accessibilityState={{ selected: filter === 'missed' }}
+                accessibilityLabel={`${t('Missed today')}: ${missed}`}
+                style={({ pressed }) => [styles.tile, glass, filter === 'missed' && styles.tileOn, pressed && { opacity: 0.75 }]}
+              >
+                <Text variant="overline" tone="faint" numberOfLines={1}>
+                  {t('Missed today')}
+                </Text>
+                <Text variant="display" color={missed > 0 ? colors.danger : colors.textMuted} style={styles.tileNumber}>
+                  {String(missed)}
+                </Text>
+              </Pressable>
+              {favourites.length > 0 ? (
+                <Pressable onPress={onFavourites} accessibilityRole="button" accessibilityLabel={t('Favourites')} style={({ pressed }) => [styles.tile, styles.tileWide, glass, pressed && { opacity: 0.75 }]}>
+                  <Text variant="overline" tone="faint" numberOfLines={1}>
+                    {t('Favourites')}
+                  </Text>
+                  <View style={styles.tileFaces}>
+                    {favourites.slice(0, FAVOURITE_FACES).map((favourite) => {
+                      const only = favourite.primary || (favourite.numbers.length === 1 ? favourite.numbers[0].number : '');
+                      return (
+                        <Pressable
+                          key={favourite.id}
+                          onPress={only ? () => onCall(only) : onFavourites}
+                          accessibilityRole="button"
+                          accessibilityLabel={t('Call {name}', { name: favourite.name })}
+                          hitSlop={4}
+                        >
+                          <Face name={favourite.name} photo={favourite.photo} size={40} />
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                </Pressable>
+              ) : null}
+            </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
               {CALL_FILTERS.filter((f) => f.filter !== 'blocked' || calls.some((c) => callKind(c.type) === 'blocked')).map((f) => (
                 <Chip key={f.filter} label={t(f.label)} selected={filter === f.filter} onPress={() => setFilter(f.filter)} />
@@ -1122,15 +1182,16 @@ function Recents({ accounts, locked, onCall, onEdit }: {
             </Text>
           ) : undefined
         }
-        renderItem={({ item }) =>
+        renderItem={({ item, index }) =>
           item.kind === 'day' ? (
-            <Text variant="caption" tone="faint" style={styles.day}>
+            <Text variant="overline" tone="faint" style={styles.day}>
               {item.label}
             </Text>
           ) : (
             <CallLine
               row={item.row}
               accounts={twoSims ? accounts : []}
+              place={placeInDay(items, index)}
               onOpen={() => setOpen(item.row.calls.map((c) => c.id))}
               onCall={() => onCall(item.row.calls[0].number)}
             />
@@ -1298,9 +1359,10 @@ function callDetail(call: LoggedCall, accounts: PhoneAccount[]): string {
     .join(' · ');
 }
 
-function CallLine({ row, accounts, onOpen, onCall }: { row: CallRow; accounts: PhoneAccount[]; onOpen: () => void; onCall: () => void }) {
+function CallLine({ row, accounts, place, onOpen, onCall }: { row: CallRow; accounts: PhoneAccount[]; place: { first: boolean; last: boolean }; onOpen: () => void; onCall: () => void }) {
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
+  const glass = useGlassPane();
   const first = row.calls[0];
   const who = callWho(first);
   const detail = callDetail(first, accounts);
@@ -1310,7 +1372,8 @@ function CallLine({ row, accounts, onOpen, onCall }: { row: CallRow; accounts: P
       onPress={onOpen}
       accessibilityRole="button"
       accessibilityLabel={`${who}, ${detail}, ${callClock(first.at)}`}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      // Each day's calls are one pane, as the mock-up (#174).
+      style={({ pressed }) => [styles.row, styles.dayRow, glass, place.first ? styles.dayFirst : styles.dayInside, place.last && styles.dayLast, pressed && styles.pressed]}
     >
       <Face name={first.name} photo={first.photo} size={44} />
       <View style={styles.rowBody}>
@@ -1330,11 +1393,9 @@ function CallLine({ row, accounts, onOpen, onCall }: { row: CallRow; accounts: P
           accessibilityRole="button"
           accessibilityLabel={t('Call {name}', { name: who })}
           hitSlop={6}
-          style={({ pressed }) => [styles.callBack, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.callBack, styles.callBackRound, glass, pressed && styles.pressed]}
         >
-          <Text variant="heading" color={colors.success}>
-            ☏
-          </Text>
+          <PhoneIcon color={colors.success} size={18} />
         </Pressable>
       )}
     </Pressable>
@@ -1646,9 +1707,10 @@ function Favourites({ locked, onCall }: { locked: boolean; onCall: (number: stri
 
 // Below this window height (dp) the card above the keypad shows its title alone; below this width,
 // the tabs share the row.
+// How many favourites show their faces on their tile over the calls (#174).
+const FAVOURITE_FACES = 4;
 const BRIEF_BELOW = 860;
 const WIDE = 600;
-const NARROW_BELOW = 400;
 
 // The keypad's height (styles.keypad): what shrinks, the number line, four rows of keys and Call;
 // what does not, the SIM chips if any (`sims` high), the note under Call (`note` high), the gaps
@@ -1752,18 +1814,23 @@ const makeStyles = (colors: Colors) =>
     },
     titleRow: {
       gap: space.sm,
+      alignItems: 'center',
+    },
+    toolButton: {
+      width: 46,
+      height: 46,
+      borderRadius: radius.lg,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.surfaceAlt,
+      borderWidth: 1,
+      borderColor: withAlpha(colors.border, 0.6),
     },
     title: {
       flex: 1,
     },
     cardTitle: {
       flex: 1,
-    },
-    tabs: {
-      gap: space.sm,
-    },
-    tabsNarrow: {
-      gap: 6,
     },
     search: {
       flexDirection: 'row',
@@ -1838,6 +1905,66 @@ const makeStyles = (colors: Colors) =>
       borderRadius: 20,
       alignItems: 'center',
       justifyContent: 'center',
+    },
+    callBackRound: {
+      backgroundColor: withAlpha(colors.success, 0.12),
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    // The tiles over the calls, as the home's (#174).
+    tiles: {
+      flexDirection: 'row',
+      gap: space.sm,
+      paddingTop: space.md,
+    },
+    tile: {
+      flex: 1,
+      minWidth: 0,
+      gap: 2,
+      padding: space.md,
+      borderRadius: radius.xl,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    tileWide: {
+      flex: 1.6,
+    },
+    tileOn: {
+      borderColor: withAlpha(colors.danger, 0.6),
+    },
+    tileNumber: {
+      fontSize: 30,
+      lineHeight: 36,
+    },
+    tileFaces: {
+      flexDirection: 'row',
+      gap: space.sm,
+      paddingTop: 4,
+    },
+    // A day's calls as one pane: rounded at its top and bottom, a thin line between rows.
+    dayRow: {
+      marginHorizontal: 0,
+      paddingHorizontal: space.md,
+      borderRadius: 0,
+      backgroundColor: colors.surface,
+      borderLeftWidth: 1,
+      borderRightWidth: 1,
+      borderColor: colors.border,
+    },
+    dayFirst: {
+      borderTopWidth: 1,
+      borderTopLeftRadius: radius.xl,
+      borderTopRightRadius: radius.xl,
+    },
+    dayInside: {
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.border,
+    },
+    dayLast: {
+      borderBottomWidth: 1,
+      borderBottomLeftRadius: radius.xl,
+      borderBottomRightRadius: radius.xl,
     },
     favourites: {
       flexDirection: 'row',
@@ -1932,6 +2059,11 @@ const makeStyles = (colors: Colors) =>
     keyPressed: {
       backgroundColor: colors.surfacePressed,
     },
+    // On glass, a key is a pane like the home's tiles, with the light on its upper edge (#174).
+    keyGlass: {
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
     keyPlus: {
       position: 'absolute',
       bottom: 4,
@@ -1944,6 +2076,8 @@ const makeStyles = (colors: Colors) =>
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: '#2E7D32',
+      // Lit from under, as in the mock-up (#174).
+      boxShadow: `0px 8px 22px ${withAlpha('#2E7D32', 0.45)}`,
     },
     callText: {
       fontSize: 14,

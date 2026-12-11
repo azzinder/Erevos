@@ -3232,6 +3232,12 @@ end-to-end šifrirano kao ostalo, a telefonski operater ne vidi ništa više neg
 
 ## Telefon {#phone}
 
+**Kako izgleda:** **Pozivi** imaju naslov u bojama izdanja, **Nedavni**, **Tastatura** i **Favoriti** jedno pored
+drugog u jednom staklu, dvije pločice iznad poziva (**Propušteni danas**: dodir pokazuje samo propuštene; lica tvojih
+favorita: dodir zove) i pozivi svakog dana u jednom staklu. Zupčanik gore otvara **Postavke** telefona; **Kontakti**
+su u traci dolje. U **Kontaktima** su kontakti svakog slova jedno staklo ispod slova, slova sa strane vode do njih, a
+tvoji favoriti se vide gore kao lica.
+
 Na Androidu Erevos može biti aplikacija za telefon: pod **Telefon** u meniju dodirnite **Postavke** → **Postavi Erevos
 kao aplikaciju za telefon**. Svaki poziv se tada prikazuje na Erevosovom vlastitom ekranu za pozive, a tel: linkovi i
 dugme za poziv na telefonu otvaraju Erevosovu tastaturu. **Telefon** se otvara i sa slušalice na vrhu početnog

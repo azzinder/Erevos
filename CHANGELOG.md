@@ -12,6 +12,12 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Calls and Contacts in the new look (#174)**: as the mock-up you chose. **Calls** has its title in
+  the edition's colours, Recents, Keypad and Favourites side by side in one pane, a tile with the calls
+  missed today and one with your favourites over the calls, each day's calls in one pane, glass keys,
+  and the phone's settings behind a gear. **Contacts** shows how many you have and how many are on
+  Erevos, your favourites as faces, each letter's contacts in one pane, and the letters down the side.
+
 - **The greeting always fits, glass everywhere, and a smooth «+» (#172, #173, #175)**: the phone itself
   now makes the greeting smaller until it fits on one line, so a long name is never cut under the lock
   button. The chats' rows, cards, the services button and the search button take the look of the

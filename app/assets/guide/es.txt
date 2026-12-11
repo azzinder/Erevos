@@ -3392,6 +3392,12 @@ través del teléfono, cifrados de extremo a extremo como el resto, y la compañ
 
 ## Teléfono {#phone}
 
+**Cómo se ve:** **Llamadas** tiene su título en los colores de la edición, **Recientes**, **Teclado** y **Favoritos**
+uno al lado del otro en un cristal, dos mosaicos sobre las llamadas (**Perdidas hoy**: un toque muestra solo las
+perdidas; las caras de tus favoritos: un toque llama) y las llamadas de cada día en un cristal. El engranaje de arriba
+abre los **Ajustes** del teléfono; **Contactos** está en la barra de abajo. En **Contactos**, los contactos de cada
+letra son un cristal bajo la letra, las letras del lado te llevan a ellos y tus favoritos se ven arriba como caras.
+
 En Android, Erevos puede ser la app de teléfono del teléfono: en **Teléfono** en el menú, toca **Ajustes** → **Hacer que
 Erevos sea la app de teléfono**. Cada llamada aparece entonces en la pantalla de llamada propia de Erevos, y los enlaces
 tel: y el botón de llamada del teléfono abren el teclado de Erevos. **Teléfono** también se abre desde el auricular de
