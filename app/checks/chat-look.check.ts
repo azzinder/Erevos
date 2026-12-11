@@ -18,7 +18,7 @@ import { randomBytes } from '../lib/crypto';
 import { hearing, onPlaceNetworkMessage } from '../lib/network-notices';
 import { ALWAYS, type ChatNotify } from '../lock/chat-notify';
 import { addNote, loadNotes, loadNotesLook, mergeNotes, newNoteId, saveNotesLook, type NotesPlace } from '../lock/myself-data';
-import { softBubble, textSized, bubbleStyles } from '../theme/bubbles';
+import { oursSoftTile, softBubble, textSized, theirsTile, bubbleStyles } from '../theme/bubbles';
 import { applyStyle, buildColors, shape } from '../theme/colors';
 import { checkedLook, DEFAULT_LOOK, TEXT_SIZES } from '../theme/look';
 
@@ -66,9 +66,10 @@ test('the letters chosen win over the style’s while its look shows, and go wit
 
 test("a Matrix, XMPP or Nostr bubble takes the look's shape and keeps its colours", () => {
   const round = softBubble('round', colors, true);
-  assert.equal(round.backgroundColor, colors.primarySoft);
+  // Tiles, both sides (his card «Ναι, παντού ίδια»; checks/bubbles-bar-177.check.ts).
+  assert.equal(round.backgroundColor, oursSoftTile(colors)?.tile ?? colors.primarySoft);
   assert.ok(Number(softBubble('square', colors, false).borderRadius) <= 4);
-  assert.equal(softBubble('square', colors, false).backgroundColor, colors.surfaceAlt);
+  assert.equal(softBubble('square', colors, false).backgroundColor, theirsTile(colors)?.tile ?? colors.surfaceAlt);
   // A line beside the text, and no fill.
   const line = softBubble('line', colors, true);
   assert.equal(line.backgroundColor, undefined);

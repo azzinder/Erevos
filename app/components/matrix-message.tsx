@@ -16,8 +16,8 @@ import { matrixFile, matrixFileKept } from '../lib/matrix-store';
 import { CAN_OPEN_FILE, openFileWith } from '../lib/open-with';
 import { saveBytes } from '../lib/save-file';
 import { radius, space, withAlpha } from '../theme/colors';
-import { softBubble, textSized } from '../theme/bubbles';
-import { useColors, useTheme } from '../theme/context';
+import { NO_GLOSS, softBubble, textSized } from '../theme/bubbles';
+import { OursInks, useColors, useTheme } from '../theme/context';
 
 import { OpenPhoto } from './attachment';
 import { LinkedText } from './linked-text';
@@ -107,72 +107,74 @@ export function MatrixBubble({ message, me, sender, answered, names, onVote, onT
           accessible={!message.file}
           accessibilityHint={onMenu && !onChoose ? t('Hold for more') : undefined}
           accessibilityState={onChoose ? { selected: !!chosen } : undefined}
-          style={[{ alignSelf: side, padding: space.sm + 2, gap: 2 }, message.sticker && !message.deleted ? null : softBubble(look.bubbles, colors, mine), lit && { backgroundColor: withAlpha(colors.primary, 0.3) }]}
+          style={[{ alignSelf: side, padding: space.sm + 2, gap: 2 }, message.sticker && !message.deleted ? null : softBubble(look.bubbles, colors, mine), lit && [NO_GLOSS, { backgroundColor: withAlpha(colors.primary, 0.3) }]]}
         >
-          {!mine ? (
-            <Text variant="caption" tone="muted" numberOfLines={1}>
-              {sender}
-            </Text>
-          ) : null}
-          {message.forwarded && !message.deleted ? (
-            <Text variant="caption" tone="muted" style={{ fontStyle: 'italic' }}>
-              {t('Forwarded')}
-            </Text>
-          ) : null}
-          {message.replyTo ? answered ? <Quote name={answered.name} line={answered.line} onPress={answered.onPress} /> : <Missing /> : null}
-          {message.deleted ? (
-            <Text tone="muted" style={{ fontStyle: 'italic' }}>
-              {t('Message deleted')}
-            </Text>
-          ) : message.locked ? (
-            <Text tone="muted">{t('Locked: the key for this message has not come to this device.')}</Text>
-          ) : message.file ? (
-            message.sticker ? (
-              <StickerPart file={message.file} />
-            ) : message.file.voice ? (
-              <VoicePart file={message.file} />
-            ) : isCardFile(message.file.name, message.file.mime) ? (
-              <ContactFile name={message.file.name} fetch={() => matrixFile(message.file!)} />
+          <OursInks mine={mine}>
+            {!mine ? (
+              <Text variant="caption" tone="muted" numberOfLines={1}>
+                {sender}
+              </Text>
+            ) : null}
+            {message.forwarded && !message.deleted ? (
+              <Text variant="caption" tone="muted" style={{ fontStyle: 'italic' }}>
+                {t('Forwarded')}
+              </Text>
+            ) : null}
+            {message.replyTo ? answered ? <Quote name={answered.name} line={answered.line} onPress={answered.onPress} /> : <Missing /> : null}
+            {message.deleted ? (
+              <Text tone="muted" style={{ fontStyle: 'italic' }}>
+                {t('Message deleted')}
+              </Text>
+            ) : message.locked ? (
+              <Text tone="muted">{t('Locked: the key for this message has not come to this device.')}</Text>
+            ) : message.file ? (
+              message.sticker ? (
+                <StickerPart file={message.file} />
+              ) : message.file.voice ? (
+                <VoicePart file={message.file} />
+              ) : isCardFile(message.file.name, message.file.mime) ? (
+                <ContactFile name={message.file.name} fetch={() => matrixFile(message.file!)} />
+              ) : (
+                <FilePart file={message.file} onMenu={hold} />
+              )
+            ) : message.call ? (
+              <Text>{shownLine(message.text)}</Text>
+            ) : shownPoll ? (
+              <View style={{ gap: space.xs }}>
+                <PollCard
+                  poll={shownPoll.poll}
+                  voters={shownPoll.votes.map((vote) => ({ name: names ? names(vote.who) : vote.who, chose: vote.chose }))}
+                  mine={shownPoll.votes.find((vote) => vote.who === me)?.chose ?? []}
+                  onChoose={ended || message.state ? undefined : onVote}
+                />
+                {ended ? (
+                  <Text variant="caption" tone="muted">
+                    {t('Poll ended')}
+                  </Text>
+                ) : null}
+              </View>
+            ) : message.place ? (
+              <PlaceCard place={message.place} />
             ) : (
-              <FilePart file={message.file} onMenu={hold} />
-            )
-          ) : message.call ? (
-            <Text>{shownLine(message.text)}</Text>
-          ) : shownPoll ? (
-            <View style={{ gap: space.xs }}>
-              <PollCard
-                poll={shownPoll.poll}
-                voters={shownPoll.votes.map((vote) => ({ name: names ? names(vote.who) : vote.who, chose: vote.chose }))}
-                mine={shownPoll.votes.find((vote) => vote.who === me)?.chose ?? []}
-                onChoose={ended || message.state ? undefined : onVote}
-              />
-              {ended ? (
-                <Text variant="caption" tone="muted">
-                  {t('Poll ended')}
+              // Not selectable: holding the words opens the menu, which can copy them.
+              <>
+                <Text style={words}>
+                  <LinkedText text={message.text} parts={message.styled} />
                 </Text>
-              ) : null}
-            </View>
-          ) : message.place ? (
-            <PlaceCard place={message.place} />
-          ) : (
-            // Not selectable: holding the words opens the menu, which can copy them.
-            <>
-              <Text style={words}>
-                <LinkedText text={message.text} parts={message.styled} />
-              </Text>
-              {message.preview ? <PreviewCard preview={message.preview} /> : null}
-            </>
-          )}
-          {onThread && message.threadCount ? (
-            <Pressable onPress={onThread} accessibilityRole="button" hitSlop={6}>
-              <Text variant="caption" color={colors.accentText}>
-                {plural(message.threadCount, '{n} answer in the thread', '{n} answers in the thread')}
-              </Text>
-            </Pressable>
-          ) : null}
-          <Text variant="caption" tone="faint">
-            {status}
-          </Text>
+                {message.preview ? <PreviewCard preview={message.preview} /> : null}
+              </>
+            )}
+            {onThread && message.threadCount ? (
+              <Pressable onPress={onThread} accessibilityRole="button" hitSlop={6}>
+                <Text variant="caption" color={mine ? colors.text : colors.accentText}>
+                  {plural(message.threadCount, '{n} answer in the thread', '{n} answers in the thread')}
+                </Text>
+              </Pressable>
+            ) : null}
+            <Text variant="caption" tone="faint">
+              {status}
+            </Text>
+          </OursInks>
         </Pressable>
         {message.reactions ? <ReactionChips reactions={message.reactions} me={me} mine={mine} onReact={onReact} /> : null}
       </View>

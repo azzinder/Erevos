@@ -13,6 +13,7 @@ import { refreshWidget } from '../modules/erevos-widget';
 
 import { applyStyle, buildColors, resolveScheme, setSystemTones, type Colors, type SystemTones } from './colors';
 import { ensureStyleFonts, styleFonts } from './fonts';
+import { oursInks } from './bubbles';
 import { withLook } from './glass';
 import { changeLook, type Look } from './look';
 
@@ -138,4 +139,14 @@ export function useColors(): Colors {
 export function useStyles<T>(make: (colors: Colors) => T): T {
   const { colors } = useTheme();
   return useMemo(() => make(colors), [colors, make]);
+}
+
+/**
+ * Our bubble's inks on other networks (theme/bubbles.ts oursInks): every part drawn inside takes the
+ * words' colour for the accent's ink, as the bubble itself is of the accent.
+ */
+export function OursInks({ mine, children }: { mine: boolean; children: ReactNode }) {
+  const theme = useTheme();
+  const value = useMemo(() => (mine ? { ...theme, colors: oursInks(theme.colors) } : theme), [mine, theme]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

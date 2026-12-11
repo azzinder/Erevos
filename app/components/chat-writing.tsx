@@ -20,7 +20,7 @@ import { restoredAt } from '../lock/restored';
 import { hiddenHolder } from '../lock/sealed-file';
 import { space } from '../theme/colors';
 import { softBubble, textSized } from '../theme/bubbles';
-import { useTheme } from '../theme/context';
+import { OursInks, useTheme } from '../theme/context';
 import { LaterPicker } from './later-picker';
 import { Sheet, Text } from './ui';
 
@@ -202,21 +202,23 @@ export function HeldBubbles({ held, account, say }: { held: HeldText[]; account:
             softBubble(look.bubbles, colors, true),
           ]}
         >
-          <Text style={textSized(look.textSize, 16)}>{one.text}</Text>
-          {waitsForOwner(one, restored) ? (
-            <Text variant="caption" color={colors.danger}>
-              {t('Not sent · was to go {when}. Tap to send it or delete it.', { when: laterLabel(one.at) })}
-            </Text>
-          ) : (
-            <Text variant="caption" tone="faint">
-              {t('Scheduled · {when}', { when: laterLabel(one.at) })}
-            </Text>
-          )}
-          {one.problem ? (
-            <Text variant="caption" tone="faint">
-              {one.problem}
-            </Text>
-          ) : null}
+          <OursInks mine={true}>
+            <Text style={textSized(look.textSize, 16)}>{one.text}</Text>
+            {waitsForOwner(one, restored) ? (
+              <Text variant="caption" color={colors.danger}>
+                {t('Not sent · was to go {when}. Tap to send it or delete it.', { when: laterLabel(one.at) })}
+              </Text>
+            ) : (
+              <Text variant="caption" tone="faint">
+                {t('Scheduled · {when}', { when: laterLabel(one.at) })}
+              </Text>
+            )}
+            {one.problem ? (
+              <Text variant="caption" tone="faint">
+                {one.problem}
+              </Text>
+            ) : null}
+          </OursInks>
         </Pressable>
       ))}
     </View>

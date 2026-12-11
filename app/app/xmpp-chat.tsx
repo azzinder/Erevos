@@ -124,7 +124,7 @@ import { openOwnSticker, type OwnSticker } from '../lock/sticker-data';
 import { radius, space } from '../theme/colors';
 import { softBubble, textSized } from '../theme/bubbles';
 import type { ChatLook } from '../theme/chat-theme';
-import { useColors, useTheme } from '../theme/context';
+import { OursInks, useColors, useTheme } from '../theme/context';
 import { checkedLook } from '../theme/look';
 
 // One XMPP chat (lib/xmpp-store.ts): its messages, oldest first, and a field to write in. It is
@@ -1496,44 +1496,46 @@ function Bubble({ message, group, me, answered, chosen, onPress, onReact, onMenu
           accessibilityHint={onMenu && !onPress ? t('Hold for more') : undefined}
           style={[{ alignSelf: mine ? 'flex-end' : 'flex-start', padding: space.sm + 2, gap: 2 }, softBubble(look.bubbles, colors, mine)]}
         >
-          {group && !mine && message.by ? (
-            <Text variant="caption" tone="muted" numberOfLines={1}>
-              {message.by}
+          <OursInks mine={mine}>
+            {group && !mine && message.by ? (
+              <Text variant="caption" tone="muted" numberOfLines={1}>
+                {message.by}
+              </Text>
+            ) : null}
+            {message.forwarded && !message.deleted ? (
+              <Text variant="caption" tone="muted" style={{ fontStyle: 'italic' }}>
+                {t('Forwarded')}
+              </Text>
+            ) : null}
+            {message.replyTo ? answered ? <Quote name={answered.name} line={answered.line} onPress={onPress ? undefined : answered.onPress} /> : <Missing /> : null}
+            {message.deleted ? (
+              <Text tone="muted" style={{ fontStyle: 'italic' }}>
+                {t('Message deleted')}
+              </Text>
+            ) : message.locked ? (
+              <Text tone="muted">{t('Locked: this message could not be opened on this device.')}</Text>
+            ) : file ? (
+              // A sound shows as a voice message, as the other apps send one.
+              <NetworkFile name={file.name} type={shownType(file)} size={file.size} duration={file.duration} fetch={() => xmppFile(file)} onMenu={onMenu} onDuration={onDuration} />
+            ) : (
+              // Not selectable when it has a menu: holding the words opens it, which can copy them.
+              <>
+                {placeIn(message) ? (
+                  <PlaceCard place={placeIn(message)!} />
+                ) : (
+                  // As XEP-0393 styles them (lib/text-style.ts), its web addresses tappable.
+                  <Text selectable={!onMenu} style={textSized(look.textSize, 16)}>
+                    <LinkedText text={message.text} />
+                  </Text>
+                )}
+                {message.preview ? <PreviewCard preview={message.preview} /> : null}
+              </>
+            )}
+            <Text variant="caption" tone="faint">
+              {status}
+              {!message.encrypted && !message.locked && !message.deleted ? ` · ${t('not encrypted')}` : ''}
             </Text>
-          ) : null}
-          {message.forwarded && !message.deleted ? (
-            <Text variant="caption" tone="muted" style={{ fontStyle: 'italic' }}>
-              {t('Forwarded')}
-            </Text>
-          ) : null}
-          {message.replyTo ? answered ? <Quote name={answered.name} line={answered.line} onPress={onPress ? undefined : answered.onPress} /> : <Missing /> : null}
-          {message.deleted ? (
-            <Text tone="muted" style={{ fontStyle: 'italic' }}>
-              {t('Message deleted')}
-            </Text>
-          ) : message.locked ? (
-            <Text tone="muted">{t('Locked: this message could not be opened on this device.')}</Text>
-          ) : file ? (
-            // A sound shows as a voice message, as the other apps send one.
-            <NetworkFile name={file.name} type={shownType(file)} size={file.size} duration={file.duration} fetch={() => xmppFile(file)} onMenu={onMenu} onDuration={onDuration} />
-          ) : (
-            // Not selectable when it has a menu: holding the words opens it, which can copy them.
-            <>
-              {placeIn(message) ? (
-                <PlaceCard place={placeIn(message)!} />
-              ) : (
-                // As XEP-0393 styles them (lib/text-style.ts), its web addresses tappable.
-                <Text selectable={!onMenu} style={textSized(look.textSize, 16)}>
-                  <LinkedText text={message.text} />
-                </Text>
-              )}
-              {message.preview ? <PreviewCard preview={message.preview} /> : null}
-            </>
-          )}
-          <Text variant="caption" tone="faint">
-            {status}
-            {!message.encrypted && !message.locked && !message.deleted ? ` · ${t('not encrypted')}` : ''}
-          </Text>
+          </OursInks>
         </Pressable>
         {reactions ? <ReactionChips reactions={reactions} me={me} mine={mine} onReact={(emoji) => onReact?.(emoji)} /> : null}
       </View>

@@ -91,7 +91,7 @@ import { checkedChatNotify } from '../lock/chat-notify';
 import { space } from '../theme/colors';
 import { softBubble, textSized } from '../theme/bubbles';
 import type { ChatLook } from '../theme/chat-theme';
-import { useColors, useTheme } from '../theme/context';
+import { OursInks, useColors, useTheme } from '../theme/context';
 import { checkedLook } from '../theme/look';
 
 // One chat with someone on another Nostr app, or a group of them (lib/nostr-dm-store.ts): its
@@ -850,42 +850,44 @@ function Bubble({ state, message, group, people, answered, onRetry, onMenu, onSi
         accessibilityHint={onChoose ? undefined : t('Hold for more')}
         style={[{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', padding: space.sm + 2, gap: 2 }, softBubble(look.bubbles, colors, mine)]}
       >
-        {group && !mine && message.from ? (
-          <Text variant="caption" tone="muted" numberOfLines={1}>
-            {personName(state, message.from)}
-          </Text>
-        ) : null}
-        {message.forwarded ? (
-          <Text variant="caption" tone="muted" style={{ fontStyle: 'italic' }}>
-            {t('Forwarded')}
-          </Text>
-        ) : null}
-        {message.replyTo ? answered ? <Quote name={answered.name} line={answered.line} onPress={answered.onPress} /> : <Missing /> : null}
-        {file ? (
-          isVoice(file) ? (
-            <VoiceClip type={file.type} duration={file.duration} fetch={() => nostrDmFile(file)} />
-          ) : (
-            <NetworkFile name={file.name ?? (file.type.startsWith('image/') ? t('Photo') : t('File'))} type={file.type} size={file.size} dim={file.dim} fetch={() => nostrDmFile(file)} onMenu={onChoose ?? onMenu} />
-          )
-        ) : message.file ? (
-          <Text tone="muted">{t('A file: Erevos cannot open files sent this way yet.')}</Text>
-        ) : place ? (
-          <PlaceCard place={place} />
-        ) : (
-          // Not selectable: holding the words opens the menu, which can copy them. In the chat's text size (theme/look.ts).
-          <>
-            <Text style={textSized(look.textSize, 16)}>
-              <LinkedText text={words} />
+        <OursInks mine={mine}>
+          {group && !mine && message.from ? (
+            <Text variant="caption" tone="muted" numberOfLines={1}>
+              {personName(state, message.from)}
             </Text>
-            {places.map((one, i) => (
-              <PlaceCard key={i} place={one} />
-            ))}
-          </>
-        )}
-        <Text variant="caption" tone="faint">
-          {status}
-        </Text>
-        {message.state === 'failed' ? <Button title={t('Try again')} kind="secondary" compact onPress={onRetry} /> : null}
+          ) : null}
+          {message.forwarded ? (
+            <Text variant="caption" tone="muted" style={{ fontStyle: 'italic' }}>
+              {t('Forwarded')}
+            </Text>
+          ) : null}
+          {message.replyTo ? answered ? <Quote name={answered.name} line={answered.line} onPress={answered.onPress} /> : <Missing /> : null}
+          {file ? (
+            isVoice(file) ? (
+              <VoiceClip type={file.type} duration={file.duration} fetch={() => nostrDmFile(file)} />
+            ) : (
+              <NetworkFile name={file.name ?? (file.type.startsWith('image/') ? t('Photo') : t('File'))} type={file.type} size={file.size} dim={file.dim} fetch={() => nostrDmFile(file)} onMenu={onChoose ?? onMenu} />
+            )
+          ) : message.file ? (
+            <Text tone="muted">{t('A file: Erevos cannot open files sent this way yet.')}</Text>
+          ) : place ? (
+            <PlaceCard place={place} />
+          ) : (
+            // Not selectable: holding the words opens the menu, which can copy them. In the chat's text size (theme/look.ts).
+            <>
+              <Text style={textSized(look.textSize, 16)}>
+                <LinkedText text={words} />
+              </Text>
+              {places.map((one, i) => (
+                <PlaceCard key={i} place={one} />
+              ))}
+            </>
+          )}
+          <Text variant="caption" tone="faint">
+            {status}
+          </Text>
+          {message.state === 'failed' ? <Button title={t('Try again')} kind="secondary" compact onPress={onRetry} /> : null}
+        </OursInks>
       </Pressable>
       {/* Each reaction once, with how many chose it; ours stands out. A custom emoji (NIP-30) shows as its :shortcode:. */}
       <Reactions signs={Object.values(message.reactions ?? {})} mine={message.reactions?.[state.public]} mineSide={mine} onSign={onChoose ? undefined : onSign} onPress={onChoose} />

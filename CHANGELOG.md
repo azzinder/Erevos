@@ -16,7 +16,9 @@ and 0.1.15 never came out.
   square bubbles, the messages you receive are now tiles like yours, with the same gloss and shadow, in
   a solid colour of their own (slate in dark, near-white in light, with a touch of your accent), so they
   read on any wallpaper in light and in dark. The coloured frame of the bar at the foot of the home
-  screen is thinner.
+  screen is thinner. The chats on Matrix, XMPP and Nostr (and in Erevos+ on Telegram, Signal,
+  Session and Messenger) now draw both sides as tiles too: yours in your accent's colour, theirs in
+  their own.
 
 - **Calls and Contacts in the new look (#174)**: as the mock-up you chose. **Calls** has its title in
   the edition's colours, Recents, Keypad and Favourites side by side in one pane, a tile with the calls

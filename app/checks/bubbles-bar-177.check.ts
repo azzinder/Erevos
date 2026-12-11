@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { theirsGround, theirsHardest, theirsNeed, theirsTile, THEIRS_GROUND_ALPHA, THEIRS_INKS } from '../theme/bubbles';
+import { oursInks, oursSoftTile, OURS_INKS, softBubble, theirsGround, theirsHardest, theirsNeed, theirsTile, THEIRS_GROUND_ALPHA, THEIRS_INKS } from '../theme/bubbles';
 import { buildColors, contrast, CUSTOM_GROUNDS, PALETTE_CHOICES, STYLES, takesGlass, timeInk, type Colors, type FrameText } from '../theme/colors';
 import { GLASS_KINDS, withLook } from '../theme/glass';
 
@@ -37,6 +37,16 @@ test('their bubbles are tiles like ours, and every ink in them reads on the tile
     tiles++;
     const dark = contrast(c.text, '#000000') > contrast(c.text, '#FFFFFF');
     assert.notEqual(t.tile, c.primary, where);
+    // Ours on other networks: a tile of the accent, every ink but the accent's own reads on it, and inside
+    // it the accent's ink is the words'.
+    const o = oursSoftTile(c);
+    assert.ok(o, where);
+    const inside = oursInks(c);
+    assert.equal(inside.accentText, c.text);
+    for (const ground of [o.tile, o.top, o.foot]) {
+      for (const key of OURS_INKS) assert.ok(contrast(c[key], ground) >= 4.5, `${where}: ours ${key} ${c[key]} on ${ground}`);
+      for (const key of THEIRS_INKS) assert.ok(contrast(inside[key], ground) >= theirsNeed(inside[key], dark), `${where}: inside ours ${key} ${inside[key]} on ${ground}`);
+    }
     for (const ground of [t.tile, t.top, t.foot]) {
       for (const key of THEIRS_INKS) {
         assert.ok(contrast(c[key], ground) >= theirsNeed(c[key], dark), `${where}: ${key} ${c[key]} on ${ground}`);
@@ -66,10 +76,21 @@ test('their bubbles are tiles like ours, and every ink in them reads on the tile
   }
   assert.ok(tiles > 300);
   // A colour we cannot step leaves the glass ground.
-  assert.equal(theirsTile({ text: 'rgba(0, 0, 0, 0.9)', primary: '#7C5CFF', textMuted: '#666666', accentText: '#7C5CFF', danger: '#C00000', success: '#008000' }), null);
+  assert.equal(theirsTile({ text: 'rgba(0, 0, 0, 0.9)', primary: '#7C5CFF', textMuted: '#666666', textFaint: '#777777', accentText: '#7C5CFF', danger: '#C00000', success: '#008000' }), null);
   const bubbles = readFileSync(new URL('../theme/bubbles.ts', import.meta.url), 'utf8');
   assert.match(bubbles, /backgroundColor: tile\.tile, borderRadius: corner, \.\.\.theirsGloss\(tile, colors\)/);
   assert.match(bubbles, /timeInk\(colors\.text, tile && !shape\.glow \? theirsHardest\(tile\)/);
+});
+
+test('the chats on other networks draw both sides as tiles too, and ours with the words\' ink inside (his card «Ναι, παντού ίδια»)', () => {
+  const c = buildColors('classic', 'dark', 'auto', { customAccent: '#0EA5E9', frameText: 'palette' });
+  assert.equal(softBubble('round', c, true).backgroundColor, oursSoftTile(c)!.tile);
+  assert.equal(softBubble('round', c, false).backgroundColor, theirsTile(c)!.tile);
+  assert.equal(softBubble('line', c, false).borderLeftWidth, 3);
+  for (const file of ['../app/xmpp-chat.tsx', '../app/nostr-chat.tsx', '../components/matrix-message.tsx', '../components/chat-writing.tsx']) {
+    const code = readFileSync(new URL(file, import.meta.url), 'utf8');
+    assert.match(code, /<OursInks mine=/, file);
+  }
 });
 
 test('the bar at the foot has a thin coloured frame (#177)', () => {
