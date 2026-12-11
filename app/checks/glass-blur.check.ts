@@ -26,7 +26,11 @@ test('the phone blurs only on Android 12 and later, under the glass look', () =>
 });
 
 test('the blur strengths and the glass ground stay in range', () => {
-  assert.ok(PHONE_BLUR_REDUCTION >= 1 && PHONE_BLUR_REDUCTION <= 4);
+  // The radius the phone blurs at: intensity / reduction × Dimezis' scale 4, about 20-30 px (#171).
+  for (const n of Object.values(PHONE_BLUR_INTENSITY)) {
+    const px = (n / PHONE_BLUR_REDUCTION) * 4;
+    assert.ok(px >= 15 && px <= 30, String(px));
+  }
   for (const n of Object.values(PHONE_BLUR_INTENSITY)) assert.ok(n >= 1 && n <= 100);
   for (const c of Object.values(PHONE_BLUR_GROUND)) {
     const alpha = Number(/,\s*([\d.]+)\)$/.exec(c)?.[1]);
