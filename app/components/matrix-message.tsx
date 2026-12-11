@@ -17,7 +17,7 @@ import { CAN_OPEN_FILE, openFileWith } from '../lib/open-with';
 import { saveBytes } from '../lib/save-file';
 import { radius, space, withAlpha } from '../theme/colors';
 import { NO_GLOSS, softBubble, textSized } from '../theme/bubbles';
-import { OursInks, useColors, useTheme } from '../theme/context';
+import { BubbleInks, useColors, useTheme } from '../theme/context';
 
 import { OpenPhoto } from './attachment';
 import { LinkedText } from './linked-text';
@@ -109,7 +109,7 @@ export function MatrixBubble({ message, me, sender, answered, names, onVote, onT
           accessibilityState={onChoose ? { selected: !!chosen } : undefined}
           style={[{ alignSelf: side, padding: space.sm + 2, gap: 2 }, message.sticker && !message.deleted ? null : softBubble(look.bubbles, colors, mine), lit && [NO_GLOSS, { backgroundColor: withAlpha(colors.primary, 0.3) }]]}
         >
-          <OursInks mine={mine}>
+          <BubbleInks mine={mine}>
             {!mine ? (
               <Text variant="caption" tone="muted" numberOfLines={1}>
                 {sender}
@@ -174,7 +174,7 @@ export function MatrixBubble({ message, me, sender, answered, names, onVote, onT
             <Text variant="caption" tone="faint">
               {status}
             </Text>
-          </OursInks>
+          </BubbleInks>
         </Pressable>
         {message.reactions ? <ReactionChips reactions={message.reactions} me={me} mine={mine} onReact={onReact} /> : null}
       </View>

@@ -124,7 +124,7 @@ import { openOwnSticker, type OwnSticker } from '../lock/sticker-data';
 import { radius, space } from '../theme/colors';
 import { softBubble, textSized } from '../theme/bubbles';
 import type { ChatLook } from '../theme/chat-theme';
-import { OursInks, useColors, useTheme } from '../theme/context';
+import { BubbleInks, useColors, useTheme } from '../theme/context';
 import { checkedLook } from '../theme/look';
 
 // One XMPP chat (lib/xmpp-store.ts): its messages, oldest first, and a field to write in. It is
@@ -1496,7 +1496,7 @@ function Bubble({ message, group, me, answered, chosen, onPress, onReact, onMenu
           accessibilityHint={onMenu && !onPress ? t('Hold for more') : undefined}
           style={[{ alignSelf: mine ? 'flex-end' : 'flex-start', padding: space.sm + 2, gap: 2 }, softBubble(look.bubbles, colors, mine)]}
         >
-          <OursInks mine={mine}>
+          <BubbleInks mine={mine}>
             {group && !mine && message.by ? (
               <Text variant="caption" tone="muted" numberOfLines={1}>
                 {message.by}
@@ -1535,7 +1535,7 @@ function Bubble({ message, group, me, answered, chosen, onPress, onReact, onMenu
               {status}
               {!message.encrypted && !message.locked && !message.deleted ? ` · ${t('not encrypted')}` : ''}
             </Text>
-          </OursInks>
+          </BubbleInks>
         </Pressable>
         {reactions ? <ReactionChips reactions={reactions} me={me} mine={mine} onReact={(emoji) => onReact?.(emoji)} /> : null}
       </View>

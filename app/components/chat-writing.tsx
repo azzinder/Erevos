@@ -20,7 +20,7 @@ import { restoredAt } from '../lock/restored';
 import { hiddenHolder } from '../lock/sealed-file';
 import { space } from '../theme/colors';
 import { softBubble, textSized } from '../theme/bubbles';
-import { OursInks, useTheme } from '../theme/context';
+import { BubbleInks, useTheme } from '../theme/context';
 import { LaterPicker } from './later-picker';
 import { Sheet, Text } from './ui';
 
@@ -202,7 +202,7 @@ export function HeldBubbles({ held, account, say }: { held: HeldText[]; account:
             softBubble(look.bubbles, colors, true),
           ]}
         >
-          <OursInks mine={true}>
+          <BubbleInks mine={true}>
             <Text style={textSized(look.textSize, 16)}>{one.text}</Text>
             {waitsForOwner(one, restored) ? (
               <Text variant="caption" color={colors.danger}>
@@ -218,7 +218,7 @@ export function HeldBubbles({ held, account, say }: { held: HeldText[]; account:
                 {one.problem}
               </Text>
             ) : null}
-          </OursInks>
+          </BubbleInks>
         </Pressable>
       ))}
     </View>

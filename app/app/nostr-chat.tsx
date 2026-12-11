@@ -91,7 +91,7 @@ import { checkedChatNotify } from '../lock/chat-notify';
 import { space } from '../theme/colors';
 import { softBubble, textSized } from '../theme/bubbles';
 import type { ChatLook } from '../theme/chat-theme';
-import { OursInks, useColors, useTheme } from '../theme/context';
+import { BubbleInks, useColors, useTheme } from '../theme/context';
 import { checkedLook } from '../theme/look';
 
 // One chat with someone on another Nostr app, or a group of them (lib/nostr-dm-store.ts): its
@@ -850,7 +850,7 @@ function Bubble({ state, message, group, people, answered, onRetry, onMenu, onSi
         accessibilityHint={onChoose ? undefined : t('Hold for more')}
         style={[{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', padding: space.sm + 2, gap: 2 }, softBubble(look.bubbles, colors, mine)]}
       >
-        <OursInks mine={mine}>
+        <BubbleInks mine={mine}>
           {group && !mine && message.from ? (
             <Text variant="caption" tone="muted" numberOfLines={1}>
               {personName(state, message.from)}
@@ -887,7 +887,7 @@ function Bubble({ state, message, group, people, answered, onRetry, onMenu, onSi
             {status}
           </Text>
           {message.state === 'failed' ? <Button title={t('Try again')} kind="secondary" compact onPress={onRetry} /> : null}
-        </OursInks>
+        </BubbleInks>
       </Pressable>
       {/* Each reaction once, with how many chose it; ours stands out. A custom emoji (NIP-30) shows as its :shortcode:. */}
       <Reactions signs={Object.values(message.reactions ?? {})} mine={message.reactions?.[state.public]} mineSide={mine} onSign={onChoose ? undefined : onSign} onPress={onChoose} />

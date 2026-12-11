@@ -79,10 +79,11 @@ export function theirsEdge(colors: Colors): ViewStyle {
  */
 export const THEIRS_TILE_DARK = '#2B2F3B';
 export const THEIRS_TILE_LIGHT = '#FFFFFF';
-export const THEIRS_INKS = ['text', 'textMuted', 'textFaint', 'accentText', 'danger', 'success'] as const;
+export const THEIRS_INKS = ['text', 'textMuted', 'accentText', 'danger', 'success'] as const;
 /** Inside ours on other networks every other ink is made from the words' or stepped on the tile (oursInks), so only the words are asked of it. */
 export const OURS_INKS = ['text'] as const;
 type TheirsInks = Pick<Colors, (typeof THEIRS_INKS)[number] | 'primary'>;
+type TileInk = (typeof THEIRS_INKS)[number];
 export type TheirsTile = { tile: string; top: string; foot: string; css: string; shadow: string };
 const HEX = /^#[0-9a-fA-F]{6}$/;
 /** How far each ink must read on their tile: 4.5:1, or what it reaches on black (dark) or white (light). */
@@ -92,7 +93,7 @@ export function theirsNeed(ink: string, dark: boolean): number {
 export function theirsTile(colors: TheirsInks): TheirsTile | null {
   if (!HEX.test(colors.text) || !HEX.test(colors.primary)) return null;
   const dark = contrast(colors.text, '#000000') > contrast(colors.text, '#FFFFFF');
-  return inkTile(colors, THEIRS_INKS, mixHex(dark ? THEIRS_TILE_DARK : THEIRS_TILE_LIGHT, colors.primary, dark ? 0.16 : 0.07));
+  return inkTile(colors, THEIRS_INKS, 'mix', mixHex(dark ? THEIRS_TILE_DARK : THEIRS_TILE_LIGHT, colors.primary, dark ? 0.16 : 0.07));
 }
 
 /**
@@ -104,7 +105,7 @@ export const OURS_SOFT_DARK = '#161A26';
 export function oursSoftTile(colors: TheirsInks): TheirsTile | null {
   if (!HEX.test(colors.text) || !HEX.test(colors.primary)) return null;
   const dark = contrast(colors.text, '#000000') > contrast(colors.text, '#FFFFFF');
-  return inkTile(colors, OURS_INKS, mixHex(dark ? OURS_SOFT_DARK : '#FFFFFF', colors.primary, dark ? 0.42 : 0.3));
+  return inkTile(colors, OURS_INKS, 'lightness', mixHex(dark ? OURS_SOFT_DARK : '#FFFFFF', colors.primary, dark ? 0.42 : 0.3));
 }
 
 /** A #rrggbb colour with its lightness moved by `by` (−1…1), its hue and saturation kept. */
@@ -126,13 +127,14 @@ export function withLightness(hex: string, by: number): string {
   return `#${[r1, g1, b1].map((v) => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
 }
 
-function inkTile(colors: TheirsInks, keys: readonly (typeof THEIRS_INKS)[number][], start: string): TheirsTile {
+function inkTile(colors: TheirsInks, keys: readonly TileInk[], step: 'mix' | 'lightness', start: string): TheirsTile {
   const dark = contrast(colors.text, '#000000') > contrast(colors.text, '#FFFFFF');
   const inks = keys.map((k) => colors[k]).filter((c) => HEX.test(c));
   const reads = (ground: string) => inks.every((ink) => contrast(ink, ground) >= theirsNeed(ink, dark));
   let tile = start;
-  // Darker in dark, lighter in light, its hue and colourfulness kept, so ours stays the accent's.
-  for (let i = 1; i <= 30 && !reads(tile); i++) tile = withLightness(start, dark ? -0.03 * i : 0.03 * i);
+  // Theirs toward black or white (as pushed for #176); ours by its lightness alone, its hue and
+  // colourfulness kept, so it stays the accent's.
+  for (let i = 1; i <= 30 && !reads(tile); i++) tile = step === 'mix' ? mixHex(start, dark ? '#000000' : '#FFFFFF', Math.min(1, i * 0.05)) : withLightness(start, dark ? -0.03 * i : 0.03 * i);
   // The top is lifted toward white only as far as every ink still reads there; the foot goes away from the inks.
   let top = tile;
   for (const t of dark ? [0.08, 0.06, 0.04, 0.02] : [0.6, 0.4, 0.2]) {
@@ -220,20 +222,40 @@ export function softBubble(kind: BubbleShape, colors: Colors, mine: boolean): Vi
   const round = kind === 'square' ? (radius.sm === 0 ? 0 : 4) : radius.md;
   // Both sides tiles, as in Erevos's own chats (his card «Ναι, παντού ίδια»): ours of the accent, theirs
   // their own colour; under Neon and Matrix, or colours we cannot step, as before.
-  const tile = shape.glow ? null : mine ? oursSoftTile(colors) : theirsTile(colors);
+  const tile = shape.glow ? null : mine ? tilesOf(colors).ours : tilesOf(colors).theirs;
   if (tile) return { backgroundColor: tile.tile, borderRadius: round, ...theirsGloss(tile, colors) };
   return mine ? { backgroundColor: colors.primarySoft, borderRadius: round } : { backgroundColor: theirsGround(colors.surfaceAlt), borderRadius: round, ...theirsEdge(colors) };
 }
 
+// Both tiles of a look, kept per colours object: softBubble runs for every row drawn (FABLE! ν2).
+const TILES = new WeakMap<Colors, { ours: TheirsTile | null; theirs: TheirsTile | null }>();
+function tilesOf(colors: Colors): { ours: TheirsTile | null; theirs: TheirsTile | null } {
+  let t = TILES.get(colors);
+  if (!t) {
+    t = { ours: oursSoftTile(colors), theirs: theirsTile(colors) };
+    TILES.set(colors, t);
+  }
+  return t;
+}
+
+/** An ink stepped on each of a tile's grounds in turn: each step only takes it further from all three. */
+function onTile(t: TheirsTile, ink: string): string {
+  return HEX.test(ink) ? [t.top, t.tile, t.foot].reduce((c, ground) => readableOn(c, ground), ink) : ink;
+}
+
 /**
- * The inks inside our bubble on other networks: the bubble is of the accent, so the accent's ink
- * (names in quotes, notes) is the words', and the muted, faint, red and green ones are stepped until
- * they read on all of the tile, 4.5:1 or as far as they can.
+ * The inks inside a bubble on other networks (BubbleInks in theme/context.tsx). Ours is of the accent,
+ * so the accent's ink (names in quotes, notes) is the words', and the muted, faint, red and green ones
+ * are stepped until they read on all of the tile, 4.5:1 or as far as they can. Theirs keep the page's,
+ * but the faint one (the status line under each message), which their tile is not darkened for, is
+ * stepped on it the same way.
  */
 export function oursInks(colors: Colors): Colors {
-  const t = shape.glow ? null : oursSoftTile(colors);
+  const t = shape.glow ? null : tilesOf(colors).ours;
   if (!t) return { ...colors, accentText: colors.text };
-  // Stepped on each of the tile's grounds in turn: each step only takes it further from all three.
-  const on = (ink: string) => (HEX.test(ink) ? [t.top, t.tile, t.foot].reduce((c, ground) => readableOn(c, ground), ink) : ink);
-  return { ...colors, accentText: colors.text, textMuted: on(colors.textMuted), textFaint: on(colors.textFaint), danger: on(colors.danger), success: on(colors.success) };
+  return { ...colors, accentText: colors.text, textMuted: onTile(t, colors.textMuted), textFaint: onTile(t, colors.textFaint), danger: onTile(t, colors.danger), success: onTile(t, colors.success) };
+}
+export function theirsInks(colors: Colors): Colors {
+  const t = shape.glow ? null : tilesOf(colors).theirs;
+  return t ? { ...colors, textFaint: onTile(t, colors.textFaint) } : colors;
 }
