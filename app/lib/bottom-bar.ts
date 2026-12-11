@@ -45,6 +45,10 @@ export function barEdge(accent: string): string {
   return `linear-gradient(120deg, ${mixHex(accent, '#FFB54D', 0.55)} 0%, ${accent} 45%, ${mixHex(accent, '#4FB3FF', 0.6)} 100%)`;
 }
 
+/** From how wide a window Remind me and Invite are named beside Add a contact, not round (#163): the
+ *  three named need about 560 dp in the longest language, so a phone never has them run off. */
+export const FABS_NAMED_WIDTH = 600;
+
 /** The room the bar takes at the foot of a screen, so the last of it is never under the bar. */
 export const BAR_ROOM = 84;
 

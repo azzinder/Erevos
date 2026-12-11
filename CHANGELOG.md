@@ -18,6 +18,8 @@ and 0.1.15 never came out.
 - **More room at the top of the home (#159, #160, #161)**: the **Reminder** card is gone, as the bell at
   the foot writes one; **Unread** stands beside **Ways** at the same height, with a small ring; and
   **Invite** has a frame in your accent, so it is seen beside **Add a contact**.
+- **The buttons over the bar fit the screen (#163)**: on a phone **Remind me** and **Invite** are
+  round, and the row stands in the middle, so none runs off the edge; named where there is room.
 - **«+» shows the turned bar alone (#150)**: on an empty field the panel with everything no longer
   opens under the turned bar at the same time. The rest waits behind a small **⋯** on the bar's top
   edge, which opens the panel with only what the bar does not have; **˅** closes it. With something

@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { barEdge, barTabs, listWidth, PANEL_WIDTH } from '../lib/bottom-bar';
+import { barEdge, barTabs, FABS_NAMED_WIDTH, listWidth, PANEL_WIDTH } from '../lib/bottom-bar';
 import { greeting, shownReminder, splitPinned, unreadSummary } from '../lib/home-summary';
 import { moves, riseDelay } from '../lib/motion';
 import { checkedLook, DEFAULT_LOOK } from '../theme/look';
@@ -432,4 +432,15 @@ test('#159-#161: no Reminder card on the home; Unread as low as the Ways; Invite
   const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(home, /onRemind=/);
   assert.match(home, /inviteFab: \{[^}]*borderColor: colors\.primary/);
+});
+
+test('#163: on a phone Remind me and Invite are round and the row stands in the middle, so none runs off', () => {
+  const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
+  assert.equal(FABS_NAMED_WIDTH, 600);
+  assert.match(home, /const fabsNamed = windowWidth >= FABS_NAMED_WIDTH;/);
+  assert.match(home, /styles\.remindFab, !fabsNamed && styles\.remindRound/);
+  assert.match(home, /styles\.inviteFab, !fabsNamed && styles\.remindRound/);
+  assert.match(home, /styles\.fabs, !split && styles\.fabsCentred/);
+  // Round 56 + 56, Add a contact (about 170 dp named, as on his phone) and two gaps fit in 360 less the sides.
+  assert.ok(56 + 56 + 170 + 2 * 8 <= 360 - 2 * 12);
 });

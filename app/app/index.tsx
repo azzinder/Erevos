@@ -29,7 +29,7 @@ import { BottomBar, SideRail } from '../components/bottom-bar';
 import { ChatView } from './chat';
 import { GradientWords, LiveIsland, PinnedFaces, SummaryCards } from '../components/home-top';
 import { LockSign, ShortcutTile } from '../components/shortcut-tile';
-import { BAR_ROOM, SPLIT_WIDTH, listWidth } from '../lib/bottom-bar';
+import { BAR_ROOM, FABS_NAMED_WIDTH, SPLIT_WIDTH, listWidth } from '../lib/bottom-bar';
 import { greeting, splitPinned } from '../lib/home-summary';
 import { ListSection, Services, type Service } from '../components/services';
 import { SmsActions, type SmsTarget } from '../components/sms-actions';
@@ -311,6 +311,9 @@ function Home() {
   const [reminderSaid, setReminderSaid] = useState('');
   const windowWidth = useWindowDimensions().width;
   const wide = windowWidth >= 400;
+  // Remind me and Invite say their names only where the row of three still fits, named, beside Add
+  // a contact; on a phone they are round, so the row never runs off the screen (#163).
+  const fabsNamed = windowWidth >= FABS_NAMED_WIDTH;
   // A wide screen, the computer's or a browser's (#139 Δ3): the bar stands at the left, the list
   // beside it, and a chat opens in the pane beside the list instead of a screen of its own.
   const split = Platform.OS === 'web' && windowWidth >= SPLIT_WIDTH;
@@ -1320,16 +1323,16 @@ function Home() {
       {/* Remind me, named where there is room for it beside New chat: Remind me only with Erevos, as it
           goes in Chat with myself, and New chat with any part that has chats (lib/modules.ts). */}
       {newChat || newPost ? (
-        <View style={[styles.fabs, { bottom: insets.bottom + BAR_ROOM + space.sm }]}>
+        <View style={[styles.fabs, !split && styles.fabsCentred, { bottom: insets.bottom + BAR_ROOM + space.sm }]}>
           {erevosOn ? (
             <Pressable
               onPress={() => setReminding(true)}
               accessibilityRole="button"
               accessibilityLabel={t('Remind me')}
-              style={({ pressed }) => [styles.remindFab, !wide && styles.remindRound, pressed && styles.fabPressedLight]}
+              style={({ pressed }) => [styles.remindFab, !fabsNamed && styles.remindRound, pressed && styles.fabPressedLight]}
             >
               <BellIcon color="#ffffff" size={22} />
-              {wide ? (
+              {fabsNamed ? (
                 <Text variant="label" color="#ffffff">
                   {t('Remind me')}
                 </Text>
@@ -1343,10 +1346,10 @@ function Home() {
               onPress={() => router.push('/chat?setup=invite')}
               accessibilityRole="button"
               accessibilityLabel={t('Invite someone')}
-              style={({ pressed }) => [styles.inviteFab, !wide && styles.remindRound, pressed && styles.fabPressedLight]}
+              style={({ pressed }) => [styles.inviteFab, !fabsNamed && styles.remindRound, pressed && styles.fabPressedLight]}
             >
               <MailIcon color={colors.accentText} size={20} />
-              {wide ? <Text variant="label" color={colors.accentText}>{t('Invite')}</Text> : null}
+              {fabsNamed ? <Text variant="label" color={colors.accentText}>{t('Invite')}</Text> : null}
             </Pressable>
           ) : null}
           {newPost ? (
@@ -1817,6 +1820,12 @@ const makeStyles = (colors: Colors) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: space.sm,
+    },
+    // On a phone, the row stands in the middle over the bar, with room on both sides (#163).
+    fabsCentred: {
+      left: space.md,
+      right: space.md,
+      justifyContent: 'center',
     },
     fab: {
       flexDirection: 'row',
