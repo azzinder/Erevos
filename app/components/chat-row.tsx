@@ -19,7 +19,7 @@ import { BellIcon, LockIcon, PinIcon, QuietIcon, TimerIcon } from './icons';
 import { KeyFace } from './key-face';
 import { MyselfFace } from './myself-face';
 import { NetworkPicture } from './network-picture';
-import { font, Text } from './ui';
+import { font, heaviestFont, Text } from './ui';
 import { useGlassPane } from './glass-blur';
 
 const MARKS = ['✓', '✓✓', '✓✓✓'];
@@ -374,9 +374,10 @@ const makeStyles = (colors: Colors) =>
       flex: 1,
       fontSize: 14,
     },
-    // Not read: its text in bold, a step above the name's weight in other rows (#181).
+    // Not read: its text in the style's heaviest letters (#181); in Nocturne, whose «bold» is
+    // medium, that stays its semibold (FABLE! φ1).
     previewUnread: {
-      ...font('700'),
+      ...heaviestFont(),
     },
     italic: {
       fontStyle: 'italic',

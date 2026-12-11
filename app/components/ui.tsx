@@ -22,6 +22,7 @@ import {
   type ViewProps,
   type ViewStyle,
 } from 'react-native';
+import { heaviestWeight } from '../lib/font-weight';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
@@ -57,6 +58,13 @@ export function fontStyle(weight: TextStyle['fontWeight'] | undefined): TextStyl
   const family = fonts[w >= 700 ? 'bold' : w >= 600 ? 'semibold' : 'regular'];
   // Browsers need a generic fallback, or missing glyphs render in a serif font.
   return { fontFamily: Platform.OS === 'web' ? `${family}, system-ui, sans-serif` : family, fontWeight: 'normal' };
+}
+
+/** The heaviest letters of the style in use (lib/font-weight.ts): its bold, or its semibold where that is heavier. */
+export function heaviestFont(): TextStyle {
+  const letters = shape.face ?? shape.family;
+  const own = letters !== 'mono' && letters !== 'serif' && letters !== 'sans' ? shape.fonts : null;
+  return font(heaviestWeight(own));
 }
 
 /** fontStyle for a style sheet entry. */
