@@ -3732,6 +3732,10 @@ também pode abrir com eles. Fica desativado a menos que você o ative.
   digital ou um rosto faz o Android descartar essa chave: ela fica então desativada, e você a ativa de novo. Uma chave
   que para de funcionar de outro jeito também leva à desativação, depois de três tentativas seguidas em que não pôde
   ser usada. Se só o celular não respondeu daquela vez, ele continua ativado e a senha é pedida desta vez. O motivo de ter desativado fica no **Registro para testes**. Nada sai do celular.
+- **Quando o telefone recusa a chave:** a chave já não pede também que o telefone esteja
+  desbloqueado: em alguns telefones o Keystore achava o telefone bloqueado enquanto estava aberto, e recusava logo até
+  uma chave nova. Se o Erevos continuar a dizer que o telefone não o deixou usar a chave, abra com a sua senha e
+  desligue e volte a ligar uma vez o desbloqueio com impressão digital ou rosto: a chave nova é feita sem essa regra.
 - **Que rosto:** um rosto só conta onde o Android classifica o desbloqueio facial dele como forte, como no Pixel 8 e
   posteriores; nos outros, é a impressão digital.
 - **As senhas erradas** são contadas como antes: uma impressão digital não muda a contagem.

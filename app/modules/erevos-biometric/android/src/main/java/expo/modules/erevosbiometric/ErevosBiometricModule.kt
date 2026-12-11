@@ -259,9 +259,12 @@ class ErevosBiometricModule : Module() {
     return store.getKey(ALIAS, null) as? SecretKey
   }
 
-  // A 256-bit AES key that only a strong fingerprint or face check opens, for each single use,
-  // only while the phone itself is unlocked, and that Android drops when fingerprints or faces
-  // change. In the phone's secure area (TEE), not in its separate security chip (StrongBox) where
+  // A 256-bit AES key that only a strong fingerprint or face check opens, for each single use, and
+  // that Android drops when fingerprints or faces change. Not also «only while the phone is
+  // unlocked» (#167): with that, the Keystore can count the phone locked while it shows unlocked,
+  // and then refuses even a new key at once, before any prompt (GrapheneOS, build 130); the check
+  // for each use already needs the finger or face, and Android's prompt does not show on a locked
+  // phone. Keys made before keep that rule until unlocking is turned off and on. In the phone's secure area (TEE), not in its separate security chip (StrongBox) where
   // it has one: the chip took a moment or more to start each use, and Android's prompt waited for
   // it (#76). The fingerprint or face check that lets the key be used is made in the secure area
   // all the same, and the chip takes the secure area's word for it, so the chip kept this key no
@@ -274,7 +277,6 @@ class ErevosBiometricModule : Module() {
       .setUserAuthenticationRequired(true)
       .setUserAuthenticationParameters(0, KeyProperties.AUTH_BIOMETRIC_STRONG)
       .setInvalidatedByBiometricEnrollment(true)
-      .setUnlockedDeviceRequired(true)
       .build()
     val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE)
     generator.init(spec)

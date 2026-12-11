@@ -69,8 +69,8 @@ export const more: Record<string, string> = {
   'Use password': 'Με κωδικό',
   'Unlocking with a fingerprint or face stopped working, so it is off now. Type your password, and turn it on again in Lock.':
     'Το ξεκλείδωμα με δακτυλικό αποτύπωμα ή πρόσωπο σταμάτησε να δουλεύει, οπότε τώρα είναι ανενεργό. Γράψε τον κωδικό σου, και ενεργοποίησέ το ξανά στο Κλείδωμα.',
-  'The phone took your fingerprint or face but did not let Erevos use it. Try again; if it keeps happening, restart the phone.':
-    'Το τηλέφωνο δέχτηκε το δακτυλικό ή το πρόσωπό σου, αλλά δεν άφησε το Erevos να το χρησιμοποιήσει. Δοκίμασε ξανά· αν συνεχίζει, κάνε επανεκκίνηση στο τηλέφωνο.',
+  'The phone did not let Erevos use the fingerprint or face key. Try again; if it keeps happening, open with your password and turn fingerprint or face unlock off and on once, under Settings → Privacy and security → Lock and second password.':
+    'Το τηλέφωνο δεν άφησε το Erevos να χρησιμοποιήσει το κλειδί του δακτυλικού ή του προσώπου. Δοκίμασε ξανά· αν συνεχίζει, άνοιξε με τον κωδικό σου και κλείσε και ξανάνοιξε μία φορά το ξεκλείδωμα με δακτυλικό ή πρόσωπο, στις Ρυθμίσεις → Απόρρητο και ασφάλεια → Κλείδωμα και δεύτερος κωδικός.',
   'The phone could not use the fingerprint or face key this time. Try again; if it keeps happening, restart the phone.':
     'Το τηλέφωνο δεν μπόρεσε αυτή τη φορά να χρησιμοποιήσει το κλειδί του δακτυλικού ή του προσώπου. Δοκίμασε ξανά· αν συνεχίζει, κάνε επανεκκίνηση στο τηλέφωνο.',
   'The phone did not answer this time. Type your password; unlocking with a fingerprint or face stays on.':

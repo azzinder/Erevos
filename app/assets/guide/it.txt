@@ -3772,6 +3772,10 @@ anche così. È disattivato finché non lo attivi.
   fa scartare ad Android quella chiave: allora è disattivata, e la riattivi. Anche una chiave che smette di funzionare
   in altro modo porta alla disattivazione, dopo tre tentativi di fila in cui non si è potuta usare. Se solo il telefono non ha risposto quella volta, resta attivo e questa volta viene chiesta la password. Perché si è disattivato è scritto nel **Registro per i test**. Niente lascia il
   telefono.
+- **Quando il telefono rifiuta la chiave:** la chiave non chiede più anche che il telefono sia
+  sbloccato: su alcuni telefoni il Keystore credeva il telefono bloccato mentre era aperto, e rifiutava subito perfino
+  una chiave nuova. Se Erevos continua a dire che il telefono non gli ha lasciato usare la chiave, apri con la tua
+  password e spegni e riaccendi una volta lo sblocco con impronta o volto: la nuova chiave nasce senza quella regola.
 - **Quale volto:** un volto conta solo dove Android considera forte il suo sblocco con il volto, come sul Pixel 8 e
   successivi; altrove vale l’impronta.
 - **Le password sbagliate** vengono contate come prima: un’impronta non cambia il conteggio.

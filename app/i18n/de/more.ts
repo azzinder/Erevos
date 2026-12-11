@@ -69,8 +69,8 @@ export const more: Record<string, string> = {
   'Use password': 'Passwort verwenden',
   'Unlocking with a fingerprint or face stopped working, so it is off now. Type your password, and turn it on again in Lock.':
     'Das Entsperren mit Fingerabdruck oder Gesicht funktioniert nicht mehr, deshalb ist es jetzt aus. Gib dein Passwort ein und schalte es unter „Sperre“ wieder ein.',
-  'The phone took your fingerprint or face but did not let Erevos use it. Try again; if it keeps happening, restart the phone.':
-    'Das Telefon hat deinen Fingerabdruck oder dein Gesicht erkannt, Erevos aber nicht damit arbeiten lassen. Versuch es noch einmal; wenn es so bleibt, starte das Telefon neu.',
+  'The phone did not let Erevos use the fingerprint or face key. Try again; if it keeps happening, open with your password and turn fingerprint or face unlock off and on once, under Settings → Privacy and security → Lock and second password.':
+    'Das Telefon hat Erevos den Schlüssel für Fingerabdruck oder Gesicht nicht nutzen lassen. Versuch es noch einmal; wenn es so bleibt, öffne mit deinem Passwort und schalte das Entsperren mit Fingerabdruck oder Gesicht einmal aus und wieder ein, unter Einstellungen → Datenschutz und Sicherheit → Sperre und zweites Passwort.',
   'The phone could not use the fingerprint or face key this time. Try again; if it keeps happening, restart the phone.':
     'Das Telefon konnte den Schlüssel für Fingerabdruck oder Gesicht diesmal nicht verwenden. Versuch es noch einmal; wenn es so bleibt, starte das Telefon neu.',
   'The phone did not answer this time. Type your password; unlocking with a fingerprint or face stays on.':

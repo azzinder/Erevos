@@ -97,7 +97,7 @@ export class BiometricError extends Error {
 // user's language in place of Android's English («User not authenticated»).
 export function biometricWords(reason: 'unconfirmed' | 'unusable'): string {
   return reason === 'unconfirmed'
-    ? t('The phone took your fingerprint or face but did not let Erevos use it. Try again; if it keeps happening, restart the phone.')
+    ? t('The phone did not let Erevos use the fingerprint or face key. Try again; if it keeps happening, open with your password and turn fingerprint or face unlock off and on once, under Settings → Privacy and security → Lock and second password.')
     : t('The phone could not use the fingerprint or face key this time. Try again; if it keeps happening, restart the phone.');
 }
 

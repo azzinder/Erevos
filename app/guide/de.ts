@@ -3986,6 +3986,11 @@ sich Erevos auch damit öffnen. Es ist aus, solange du es nicht einschaltest.
   entfernen, lässt Android diesen Schlüssel verwerfen: Es ist dann aus, und du schaltest es wieder ein. Ein Schlüssel,
   der auf andere Weise nicht mehr funktioniert, schaltet es ebenfalls aus, nach drei Versuchen in Folge, bei denen er
   sich nicht benutzen ließ. Hat nur das Telefon dieses eine Mal nicht geantwortet, bleibt es an, und diesmal wird das Passwort gefragt. Warum es sich ausgeschaltet hat, steht im **Protokoll zum Testen**. Nichts verlässt das Telefon.
+- **Wenn das Telefon den Schlüssel verweigert:** Der Schlüssel verlangt nicht mehr zusätzlich ein
+  entsperrtes Telefon: Auf manchen Telefonen hielt der Keystore das Telefon für gesperrt, während es offen war, und
+  verweigerte sofort sogar einen neuen Schlüssel. Sagt Erevos immer wieder, das Telefon habe den Schlüssel nicht
+  nutzen lassen, öffne mit deinem Passwort und schalte das Entsperren mit Fingerabdruck oder Gesicht einmal aus und
+  wieder ein: Der neue Schlüssel entsteht ohne diese Regel.
 - **Welches Gesicht:** Ein Gesicht zählt nur, wo Android seine Gesichtsentsperrung als stark einstuft, etwa auf dem
   Pixel 8 und neuer; anderswo ist es der Fingerabdruck.
 - **Falsche Passwörter** werden wie bisher gezählt: Ein Fingerabdruck ändert die Zählung nicht.

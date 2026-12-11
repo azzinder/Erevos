@@ -428,10 +428,11 @@ test("the phone's key is made in its secure area, for a strong check before each
     /setUserAuthenticationRequired\(true\)/,
     /setUserAuthenticationParameters\(0, KeyProperties\.AUTH_BIOMETRIC_STRONG\)/,
     /setInvalidatedByBiometricEnrollment\(true\)/,
-    /setUnlockedDeviceRequired\(true\)/,
   ]) {
     assert.match(made, rule);
   }
+  // Not «only on an unlocked phone»: the Keystore then refused even a new key at once (#167).
+  assert.doesNotMatch(code, /setUnlockedDeviceRequired/);
   // Each use waits for the prompt: the cipher goes to Android with it, and is used only after.
   assert.match(code, /BiometricPrompt\.CryptoObject\(cipher\)/);
 });
