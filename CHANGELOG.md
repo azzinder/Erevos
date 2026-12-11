@@ -12,6 +12,11 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Clear view: letters, sizes and contrast (Κ1)**: Clear view now has its own easy-to-read letters
+  (Commissioner), three letter sizes, «Stronger contrast» for pure black or white words, and «No moving
+  effects or blur», on from the start. Every text grows with it, also where a screen set its own size,
+  and a chosen button carries a ✓ and a thicker frame, not only a colour. When the phone shows large
+  letters, the home screen offers Clear view once.
 - **Clear view, first part (Κ1)**: first in Appearance, for when the screen is hard to see. Larger
   letters and its own colours, dark blue and yellow, in which every text reads at 7:1 or more and every
   edge stands out, in light and in dark; no glass, wallpaper, blur or motion, and every chat drawn

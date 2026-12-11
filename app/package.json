@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@element-hq/element-call-embedded": "0.29.0",
+    "@expo-google-fonts/commissioner": "^0.4.1",
     "@expo-google-fonts/inter": "^0.4.2",
     "@expo-google-fonts/inter-tight": "^0.4.2",
     "@noble/ciphers": "^2.4.0",

@@ -34,6 +34,7 @@ import {
   type ThemePref,
 } from '../theme/colors';
 import { bubbleStyles } from '../theme/bubbles';
+import { CLEAR_SIZES, type ClearSize } from '../theme/clear';
 import { useStyles, useTheme } from '../theme/context';
 import { GLASS_KINDS, LOOK_NAMES, type GlassKind, type LookName } from '../theme/glass';
 import { mark, t } from '../lib/i18n';
@@ -64,6 +65,7 @@ const STYLE_LABELS: Record<StyleName, string> = { classic: 'Classic', modernist:
 };
 const BUBBLE_LABELS: Record<BubbleShape, string> = { round: mark('Round'), square: mark('Square'), line: mark('Line') };
 const FONT_LABELS: Record<FontChoice, string> = { style: mark("The style's own"), sans: mark("The phone's"), serif: mark('Serif'), mono: mark('Monospace') };
+const CLEAR_SIZE_LABELS: Record<ClearSize, string> = { large: mark('Large'), larger: mark('Larger'), largest: mark('Very large') };
 const TEXT_SIZE_LABELS: Record<TextSize, string> = { small: mark('Small'), normal: mark('Normal'), large: mark('Large'), larger: mark('Larger') };
 const WALLPAPER_LABELS: Record<Wallpaper, string> = {
   auto: mark('Style default'),
@@ -202,6 +204,28 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
             on={look.clear}
             onPress={() => void setLook({ clear: !look.clear })}
           />
+          {look.clear ? (
+            <>
+              <Text variant="bodyStrong">{t('Text size')}</Text>
+              <Row wrap>
+                {CLEAR_SIZES.map((size) => (
+                  <Chip key={size} label={t(CLEAR_SIZE_LABELS[size])} selected={look.clearSize === size} onPress={() => setLook({ clearSize: size })} />
+                ))}
+              </Row>
+              <LookSwitch
+                title={t('Stronger contrast')}
+                text={t('The words in pure black or white.')}
+                on={look.clearStrong}
+                onPress={() => void setLook({ clearStrong: !look.clearStrong })}
+              />
+              <LookSwitch
+                title={t('No moving effects or blur')}
+                text={t('Nothing slides, rises or moves on the screen.')}
+                on={look.clearStill}
+                onPress={() => void setLook({ clearStill: !look.clearStill })}
+              />
+            </>
+          ) : null}
         </Card>
       ) : null}
 

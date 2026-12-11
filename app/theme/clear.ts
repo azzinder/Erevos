@@ -58,20 +58,30 @@ export const CLEAR: Record<'light' | 'dark', Clear> = {
   },
 };
 
-/** How much larger every text is in Clear view (the plan's «Large»). */
-export const CLEAR_TEXT_SCALE = 1.2;
+/** How much larger every text is in Clear view: Large, Larger, Largest (about 1, 1.15 and 1.32 over Large). */
+export type ClearSize = 'large' | 'larger' | 'largest';
+export const CLEAR_SIZES: ClearSize[] = ['large', 'larger', 'largest'];
+export const CLEAR_TEXT_SCALES: Record<ClearSize, number> = { large: 1.2, larger: 1.38, largest: 1.58 };
+/** The plan's «Large», the smallest of the three. */
+export const CLEAR_TEXT_SCALE = CLEAR_TEXT_SCALES.large;
+/** The phone's own letter scale from which the home screen offers Clear view once (components/clear-offer.tsx). */
+export const CLEAR_OFFER_SCALE = 1.3;
 
 /** The edition's badge in Clear view, with white letters. */
 export const CLEAR_EDITION = { erevos: '#A8240F', plus: '#4A30C4' } as const;
 
 /** Clear view's colours for light or dark. */
-export function clearColors(scheme: 'light' | 'dark'): Colors {
+export function clearColors(scheme: 'light' | 'dark', strong = false): Colors {
   const c = CLEAR[scheme];
-  return { ...c, ground: c.background, sheet: c.surface, popover: c.surface };
+  // «Stronger contrast»: the words black or white, and the second ink as strong as the words.
+  const s = strong ? { text: scheme === 'dark' ? '#FFFFFF' : '#000000', textMuted: c.text, textFaint: c.text } : null;
+  return { ...c, ...s, ground: c.background, sheet: c.surface, popover: c.surface };
 }
 
 /** The look as Clear view draws it: flat, plain, still, in plain letters; the rest as chosen. */
 export function clearLook(look: Look): Look {
   if (!look.clear) return look;
-  return { ...look, style: 'classic', look: 'flat', wallpaper: 'plain', motion: false, font: 'sans' };
+  // Commissioner as the letters (theme/fonts.ts, given by ThemeProvider); motion only if «No moving
+  // effects or blur» is turned off.
+  return { ...look, style: 'classic', look: 'flat', wallpaper: 'plain', motion: look.clearStill ? false : look.motion, font: 'style' };
 }

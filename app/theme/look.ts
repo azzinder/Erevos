@@ -7,6 +7,7 @@ import { isPhotoRef, type PhotoRef } from '../lock/avatar-photos';
 
 import { DEFAULT_CUSTOM_GROUND, FRAME_TEXTS, isFixed, PALETTE_CHOICES, STYLES, THEMES, type FrameText, type PaletteChoice, type PaletteStyle, type StyleName, type ThemePref } from './colors';
 import { GLASS_KINDS, LOOK_NAMES, type GlassKind, type LookName } from './glass';
+import { CLEAR_SIZES, type ClearSize } from './clear';
 
 // How the app looks: what the Appearance screen sets. Each space keeps its own, sealed with its
 // data (lock/space-data.ts), and a second space starts with the look of the space it was set in,
@@ -43,6 +44,14 @@ export interface Look {
   textSize: TextSize;
   /** Clear view (Καθαρή όψη, theme/clear.ts): for people who see little; over every other choice here. */
   clear: boolean;
+  /** Clear view's letter size (theme/clear.ts CLEAR_TEXT_SCALES). */
+  clearSize: ClearSize;
+  /** Clear view: «Stronger contrast», the words black or white. */
+  clearStrong: boolean;
+  /** Clear view: «No moving effects or blur» (on by default). */
+  clearStill: boolean;
+  /** Clear view was offered once on the home screen, for the phone's large letters (components/clear-offer.tsx). */
+  clearOffered: boolean;
   /** Motion effects (#139, lib/motion.ts): cards that rise, sheets that slide, the wallpaper that moves; off
    *  all the same while the phone asks for reduced motion. */
   motion: boolean;
@@ -87,6 +96,10 @@ export const DEFAULT_LOOK: Look = {
   motion: true,
   liveWhere: true,
   clear: false,
+  clearSize: 'large',
+  clearStrong: false,
+  clearStill: true,
+  clearOffered: false,
 };
 
 /** What a field missing from a kept look meant when it was kept: the defaults before 7.0.1, so a
@@ -146,6 +159,10 @@ export function checkedLook(value: unknown): Look {
     motion: o.motion !== false,
     liveWhere: o.liveWhere !== false,
     clear: o.clear === true,
+    clearSize: pick(CLEAR_SIZES, o.clearSize, 'large'),
+    clearStrong: o.clearStrong === true,
+    clearStill: o.clearStill !== false,
+    clearOffered: o.clearOffered === true,
   };
 }
 

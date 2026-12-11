@@ -25,7 +25,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
-import { CLEAR_TEXT_SCALE } from '../theme/clear';
+import { CLEAR_TEXT_SCALES, type ClearSize } from '../theme/clear';
 import { useColors, useMotion, useTheme } from '../theme/context';
 import { press, tap } from '../lib/haptics';
 import { plural, t } from '../lib/i18n';
@@ -92,8 +92,9 @@ const NOCTURNE_VARIANTS: Record<Variant, TextStyle> = {
   overline: { ...VARIANTS.overline, fontWeight: '400', letterSpacing: 1.56 },
 };
 
-function clearSized(v: TextStyle): TextStyle {
-  return { fontSize: (v.fontSize ?? 15) * CLEAR_TEXT_SCALE, lineHeight: v.lineHeight ? v.lineHeight * CLEAR_TEXT_SCALE : undefined };
+function clearSized(v: TextStyle, size: ClearSize): TextStyle {
+  const k = CLEAR_TEXT_SCALES[size];
+  return v.lineHeight ? { fontSize: (v.fontSize ?? 15) * k, lineHeight: v.lineHeight * k } : { fontSize: (v.fontSize ?? 15) * k };
 }
 
 export function Text({ variant = 'body', color, tone, style, children, ...props }: TextProps & {
@@ -102,7 +103,7 @@ export function Text({ variant = 'body', color, tone, style, children, ...props 
   tone?: 'muted' | 'faint';
 }) {
   const colors = useColors();
-  const clear = useTheme().look.clear;
+  const { clear, clearSize } = useTheme().look;
   const night = shape.type === 'nocturne';
   // The line styles' kickers are in their own ink (Nocturne's accent's pale end).
   const c =
@@ -116,11 +117,11 @@ export function Text({ variant = 'body', color, tone, style, children, ...props 
       {...props}
       style={[
         variants[variant],
-        // Clear view: every text larger (theme/clear.ts).
-        clear ? clearSized(variants[variant]) : null,
         { color: c },
         lit,
         style,
+        // Clear view: every text larger (theme/clear.ts), also where a screen set its own size.
+        clear ? clearSized({ ...variants[variant], ...StyleSheet.flatten(style) }, clearSize) : null,
         variant === 'mono' ? null : fontStyle((StyleSheet.flatten(style)?.fontWeight as TextStyle['fontWeight']) ?? variants[variant].fontWeight),
       ]}
     >
@@ -320,6 +321,7 @@ export function Chip({ label, selected, onPress, onLongPress, disabled, mono, fi
   count?: number;
 }) {
   const colors = useColors();
+  const clear = useTheme().look.clear;
   // The chosen chip's label: the accent's small-text step, or, under Nocturne, its palest step on the wash.
   const ink = shape.ink?.chosen ?? colors.accentText;
   const on = !!selected && !disabled;
@@ -336,7 +338,7 @@ export function Chip({ label, selected, onPress, onLongPress, disabled, mono, fi
       onLongPress={onLongPress}
       disabled={disabled}
       accessibilityRole="radio"
-      accessibilityLabel={count ? `${label}, ${plural(count, '{n} unread message', '{n} unread messages')}` : undefined}
+      accessibilityLabel={count ? `${label}, ${plural(count, '{n} unread message', '{n} unread messages')}` : clear && on ? label : undefined}
       accessibilityState={{ selected: on, disabled }}
       style={({ pressed }) => ({
         flexDirection: 'row',
@@ -345,7 +347,8 @@ export function Chip({ label, selected, onPress, onLongPress, disabled, mono, fi
         minHeight: 38,
         ...(fit ? { flexGrow: 1, flexShrink: 1, justifyContent: 'center' as const } : null),
         borderRadius: radius.chip,
-        borderWidth: 1,
+        // Clear view: the chosen one framed twice as thick and marked ✓, not by colour alone.
+        borderWidth: clear && on ? 2 : 1,
         borderColor: on ? colors.primary : colors.border,
         backgroundColor: on ? (shape.lines ? colors.surfacePressed : withAlpha(colors.primary, 0.14)) : pressed ? colors.surfaceAlt : colors.surface,
         opacity: disabled ? 0.45 : 1,
@@ -359,7 +362,7 @@ export function Chip({ label, selected, onPress, onLongPress, disabled, mono, fi
         numberOfLines={fit ? 1 : undefined}
         adjustsFontSizeToFit={fit}
       >
-        {label}
+        {clear && on ? `✓ ${label}` : label}
       </Text>
       {count ? (
         <View style={{ minWidth: 20, height: 20, paddingHorizontal: 6, marginLeft: 6, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary }}>

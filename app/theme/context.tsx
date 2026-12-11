@@ -11,8 +11,8 @@ import { phoneTones } from '../modules/erevos-look';
 import { setCallLook } from '../modules/erevos-phone';
 import { refreshWidget } from '../modules/erevos-widget';
 
-import { applyStyle, buildColors, resolveScheme, setSystemTones, type Colors, type SystemTones } from './colors';
-import { ensureStyleFonts, styleFonts } from './fonts';
+import { applyStyle, buildColors, resolveScheme, setSystemTones, shape, type Colors, type SystemTones } from './colors';
+import { clearFonts, ensureClearFonts, ensureStyleFonts, styleFonts } from './fonts';
 import { oursInks, theirsInks } from './bubbles';
 import { clearColors, clearLook } from './clear';
 import { withLook } from './glass';
@@ -65,13 +65,19 @@ export function ThemeProvider({ look: kept, onChange, children, phone = false }:
   setSystemTones(tones);
   const reduce = useReduceMotion();
   applyStyle(look.style, styleFonts(look.style), look.look, look.font);
+  // Clear view's own letters (Commissioner), once loaded; until then the system's.
+  const [clearTick, clearLoaded] = useState(0);
+  if (look.clear) shape.fonts = clearFonts();
+  useEffect(() => {
+    if (look.clear && !clearFonts()) void ensureClearFonts().then(() => clearLoaded((n) => n + 1));
+  }, [look.clear]);
 
   const theme = useMemo<Theme>(() => {
     const scheme = resolveScheme(look.style, look.theme, system, look.customGround);
     return {
       look,
       scheme,
-      colors: look.clear ? clearColors(scheme) : withLook(buildColors(look.style, scheme, look.palette, look), {
+      colors: look.clear ? clearColors(scheme, look.clearStrong) : withLook(buildColors(look.style, scheme, look.palette, look), {
         look: look.look,
         glassKind: look.glassKind,
         style: look.style,
@@ -90,12 +96,15 @@ export function ThemeProvider({ look: kept, onChange, children, phone = false }:
             patch = rest;
           }
         }
+        if (patch.clear) await ensureClearFonts();
         const next = changeLook(current.current, patch);
         current.current = next;
         await onChange(next);
       },
     };
-  }, [look, system, onChange, tones]);
+    // clearTick: Clear view's letters came, so every screen takes them.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [look, system, onChange, tones, clearTick]);
 
   // The phone's call screen follows the look (#152): light or dark as the look would be by day and
   // by night (the phone's own when they differ), the accent, and the motion effects; and so does the

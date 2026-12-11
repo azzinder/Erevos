@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, FlatList, Image, Keyboard, PermissionsAndroid, Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ClearOffer } from '../components/clear-offer';
 import { archiveSwiped, ChatActions, muteRow, useArrangedChats } from '../components/chat-actions';
 import { canNotifyChats } from '../components/chat-notify-sheet';
 import { Rise } from '../components/rise';
@@ -927,6 +928,7 @@ function Home() {
         </IconButton>
       </View>
     </View>
+    <ClearOffer />
     </>
   );
 

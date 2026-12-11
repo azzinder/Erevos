@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { CLEAR, CLEAR_EDITION, CLEAR_TEXT_SCALE, clearColors, clearLook } from '../theme/clear';
+import { CLEAR, CLEAR_EDITION, CLEAR_OFFER_SCALE, CLEAR_SIZES, CLEAR_TEXT_SCALE, CLEAR_TEXT_SCALES, clearColors, clearLook } from '../theme/clear';
 import { contrast } from '../theme/colors';
 import { checkedLook, DEFAULT_LOOK } from '../theme/look';
 
@@ -51,9 +51,58 @@ test('it draws over the rest of the look, which stays kept as chosen', () => {
   assert.ok(CLEAR_TEXT_SCALE >= 1.2);
   const context = read('theme/context.tsx');
   assert.match(context, /const look = useMemo\(\(\) => clearLook\(kept\), \[kept\]\);/);
-  assert.match(context, /colors: look\.clear \? clearColors\(scheme\) :/);
+  assert.match(context, /colors: look\.clear \? clearColors\(scheme, look\.clearStrong\) :/);
   // A chat's own look gives way to Clear view.
   assert.match(read('theme/chat-theme.tsx'), /look && !outer\.clear \?/);
-  assert.match(read('components/ui.tsx'), /clear \? clearSized\(variants\[variant\]\) : null/);
+  assert.match(read('components/ui.tsx'), /clear \? clearSized\(\{ \.\.\.variants\[variant\], \.\.\.StyleSheet\.flatten\(style\) \}, clearSize\) : null,/);
+  // After the screen's own style, so a size set there grows too.
+  assert.match(read('components/ui.tsx'), /        style,\n        \/\/ Clear view[^\n]*\n        clear \? clearSized/);
   assert.match(read('app/appearance.tsx'), /title=\{t\('Clear view'\)\}[\s\S]*?onPress=\{\(\) => void setLook\(\{ clear: !look\.clear \}\)\}/);
+});
+
+test('its own choices: three letter sizes, stronger contrast, still screens', () => {
+  assert.deepEqual(CLEAR_SIZES, ['large', 'larger', 'largest']);
+  // About 1 / 1.15 / 1.32 over «Large».
+  assert.ok(Math.abs(CLEAR_TEXT_SCALES.larger / CLEAR_TEXT_SCALES.large - 1.15) < 0.01);
+  assert.ok(Math.abs(CLEAR_TEXT_SCALES.largest / CLEAR_TEXT_SCALES.large - 1.32) < 0.01);
+  assert.equal(DEFAULT_LOOK.clearSize, 'large');
+  assert.equal(checkedLook({ clearSize: 'largest' }).clearSize, 'largest');
+  assert.equal(checkedLook({ clearSize: 'huge' }).clearSize, 'large');
+  assert.equal(DEFAULT_LOOK.clearStrong, false);
+  assert.equal(DEFAULT_LOOK.clearStill, true);
+  assert.equal(checkedLook({}).clearStill, true);
+  assert.equal(checkedLook({ clearStill: false }).clearStill, false);
+  // Still by default; moving again only if asked, and then only as the look itself says.
+  const moving = { ...DEFAULT_LOOK, clear: true, motion: true };
+  assert.equal(clearLook(moving).motion, false);
+  assert.equal(clearLook({ ...moving, clearStill: false }).motion, true);
+  // Stronger contrast: pure black or white words, the second inks as strong.
+  for (const scheme of ['light', 'dark'] as const) {
+    const s = clearColors(scheme, true);
+    assert.equal(s.text, scheme === 'dark' ? '#FFFFFF' : '#000000');
+    assert.equal(s.textMuted, CLEAR[scheme].text);
+    for (const ground of ['background', 'surface', 'surfaceAlt'] as const) assert.ok(contrast(s.text, CLEAR[scheme][ground]) >= 7);
+  }
+  // Commissioner, only in Clear view, once loaded.
+  const context = read('theme/context.tsx');
+  assert.match(context, /if \(look\.clear\) shape\.fonts = clearFonts\(\);/);
+  assert.match(context, /if \(patch\.clear\) await ensureClearFonts\(\);/);
+  // The chosen chip says so by mark and frame, not colour alone.
+  const ui = read('components/ui.tsx');
+  assert.match(ui, /\{clear && on \? `✓ \$\{label\}` : label\}/);
+  assert.match(ui, /borderWidth: clear && on \? 2 : 1/);
+  const appearance = read('app/appearance.tsx');
+  for (const k of ['clearSize: size', 'clearStrong: !look.clearStrong', 'clearStill: !look.clearStill']) assert.ok(appearance.includes(k), k);
+});
+
+test('offered once on the home screen when the phone shows large letters', () => {
+  assert.equal(CLEAR_OFFER_SCALE, 1.3);
+  assert.equal(DEFAULT_LOOK.clearOffered, false);
+  assert.equal(checkedLook({ clearOffered: true }).clearOffered, true);
+  const offer = read('components/clear-offer.tsx');
+  assert.match(offer, /if \(look\.clear \|\| look\.clearOffered \|\| fontScale < CLEAR_OFFER_SCALE\) return null;/);
+  // Either answer is kept, so it never asks again.
+  assert.match(offer, /setLook\(\{ clear: true, clearOffered: true \}\)/);
+  assert.match(offer, /setLook\(\{ clearOffered: true \}\)/);
+  assert.match(read('app/index.tsx'), /<ClearOffer \/>/);
 });
