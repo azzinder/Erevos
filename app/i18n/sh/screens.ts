@@ -399,6 +399,8 @@ export const screens: Record<string, string> = {
   "{n} more person": "još {n} osoba",
   "{n} more people": "još {n} osoba | još {n} osobe | još {n} osoba",
   "Marked as not read": "Označeno kao nepročitano",
+  "Call {name} back": "Uzvrati poziv: {name}",
+  "If you miss it, you will see «Call back».": "Ako ne stigneš, vidjećeš «Uzvrati poziv».",
   "Starred": "Sa zvjezdicom",
   "Waits here": "Čeka ovdje",
   "Read by them": "Pročitano",

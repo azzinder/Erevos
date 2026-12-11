@@ -100,7 +100,7 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
   onClose: () => void;
 }) {
   const insets = useSafeAreaInsets();
-  const { colors } = useTheme();
+  const { colors, look } = useTheme();
   const motion = useMotion();
   const [now, setNow] = useState(Date.now());
   // How high the pane of buttons is, so the chat over a video call stays above it (FABLE! χ1).
@@ -253,7 +253,9 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
               </View>
             </View>
           ) : null}
-          {state === 'incoming' ? (
+          {state === 'incoming' && look.clear ? (
+            <ClearAnswer onAnswer={() => onAnswer(false)} onVideo={call.canAnswerWithVideo ? () => onAnswer(true) : undefined} onDecline={() => call.decline()} />
+          ) : state === 'incoming' ? (
             <View style={styles.grid}>
               <Round title={t('Decline')} color={END} icon={(c) => <Hangup color={c} />} size={72} onPress={() => call.decline()} />
               <Round title={t('Answer')} color={ANSWER} icon={(c) => <PhoneIcon color={c} size={24} />} size={72} onPress={() => onAnswer(false)} />
@@ -294,6 +296,49 @@ const Ring = createContext('rgba(139,124,246,0.4)');
 const FACE = 148;
 const ANSWER = '#22A559';
 const END = '#E5484D';
+// Clear view's Answer: a deeper green, so its white word reads at 7:1 (checks/clear-view.check.ts).
+export const CLEAR_ANSWER = '#0B6631';
+// Clear view (Κ5): Answer filled and large, Decline only framed and smaller, far apart, one tap each.
+export const CLEAR_ANSWER_HIGH = 120;
+export const CLEAR_DECLINE_HIGH = 84;
+export const CLEAR_ANSWER_GAP = 40;
+
+/** Clear view's incoming call (Κ5): «Answer» filled, 120 dp; 40 dp below, «Decline» framed, 84 dp; words, never signs alone. */
+function ClearAnswer({ onAnswer, onVideo, onDecline }: { onAnswer: () => void; onVideo?: () => void; onDecline: () => void }) {
+  const bar = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 18, paddingHorizontal: 28, borderRadius: 30, alignSelf: 'stretch' as const };
+  const tapped = (run: () => void) => () => {
+    press();
+    run();
+  };
+  return (
+    <View style={{ alignSelf: 'stretch', paddingHorizontal: 8 }}>
+      <Pressable onPress={tapped(onAnswer)} accessibilityRole="button" accessibilityLabel={t('Answer')} style={({ pressed }) => [bar, { minHeight: CLEAR_ANSWER_HIGH, backgroundColor: CLEAR_ANSWER, opacity: pressed ? 0.8 : 1 }]}>
+        <PhoneIcon color="#FFFFFF" size={36} />
+        <Text color="#FFFFFF" style={{ fontSize: 30, fontWeight: '900', flexShrink: 1 }}>
+          {t('Answer')}
+        </Text>
+      </Pressable>
+      {onVideo ? (
+        <Pressable onPress={tapped(onVideo)} accessibilityRole="button" accessibilityLabel={t('Answer with video')} style={({ pressed }) => [bar, { marginTop: 12, minHeight: 64, borderWidth: 3, borderColor: '#FFFFFF', opacity: pressed ? 0.7 : 1 }]}>
+          <VideoIcon color="#FFFFFF" />
+          <Text color="#FFFFFF" style={{ fontSize: 22, fontWeight: '800', flexShrink: 1 }}>
+            {t('Answer with video')}
+          </Text>
+        </Pressable>
+      ) : null}
+      <View style={{ height: CLEAR_ANSWER_GAP }} />
+      <Pressable onPress={tapped(onDecline)} accessibilityRole="button" accessibilityLabel={t('Decline')} style={({ pressed }) => [bar, { minHeight: CLEAR_DECLINE_HIGH, borderWidth: 4, borderColor: END, opacity: pressed ? 0.7 : 1 }]}>
+        <Hangup color="#FFFFFF" />
+        <Text color="#FFFFFF" style={{ fontSize: 26, fontWeight: '900', flexShrink: 1 }}>
+          {t('Decline')}
+        </Text>
+      </Pressable>
+      <Text color="#FFFFFF" style={{ fontSize: 18, fontWeight: '700', marginTop: 8, textAlign: 'center' }}>
+        {t('If you miss it, you will see «Call back».')}
+      </Text>
+    </View>
+  );
+}
 
 /** The handset hung up: the phone's picture turned. */
 function Hangup({ color }: { color: string }) {

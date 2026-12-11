@@ -92,6 +92,7 @@ import { contactsStatus } from '../modules/erevos-contacts';
 import { blockedNumbers, blockNumber, canBlockNumbers, unblockNumber } from '../modules/erevos-sms';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { useStyles, useTheme } from '../theme/context';
+import { CLEAR_TARGET } from '../theme/clear';
 import { BottomBar, useBarRoom } from '../components/bottom-bar';
 
 // The phone, with Erevos as Android's phone app (modules/erevos-phone): the keypad to call a
@@ -967,7 +968,7 @@ function Recents({ accounts, locked, onCall, onEdit, onFavourites }: {
   onFavourites: () => void;
 }) {
   const styles = useStyles(makeStyles);
-  const { colors } = useTheme();
+  const { colors, look } = useTheme();
   const glass = useGlassPane();
   // The favourites' faces on their tile over the calls (#174): read as the Favourites read them.
   const [favourites, setFavourites] = useState<Favourite[]>([]);
@@ -1015,6 +1016,9 @@ function Recents({ accounts, locked, onCall, onEdit, onFavourites }: {
   const items = useMemo(() => withDays(groupCalls(filterCalls(calls, filter, account)), Date.now()), [calls, filter, account]);
   const twoSims = accounts.length >= 2;
   const missed = useMemo(() => missedToday(calls, Date.now()), [calls]);
+  // Clear view (Κ5): today's missed calls apart, each with a large «Call Anna back».
+  const clear = look.clear;
+  const missedRows = useMemo(() => (clear ? clearMissed(calls, Date.now()) : []), [clear, calls]);
   // The open row as it is now: without the calls deleted since, gone once they all are.
   const row = useMemo<CallRow | null>(() => {
     const shown = open ? calls.filter((c) => open.includes(c.id)) : [];
@@ -1126,6 +1130,9 @@ function Recents({ accounts, locked, onCall, onEdit, onFavourites }: {
           <View>
             {/* Two tiles, as the home's (#174): the calls missed today, a tap shows only the
                 missed; the favourites, a face calls, the tile opens them. */}
+            {clear ? (
+              <ClearMissedCalls rows={missedRows} onCall={onCall} />
+            ) : (
             <View style={styles.tiles}>
               <Pressable
                 onPress={() => setFilter(filter === 'missed' ? 'all' : 'missed')}
@@ -1165,6 +1172,7 @@ function Recents({ accounts, locked, onCall, onEdit, onFavourites }: {
                 </Pressable>
               ) : null}
             </View>
+            )}
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
               {CALL_FILTERS.filter((f) => f.filter !== 'blocked' || calls.some((c) => callKind(c.type) === 'blocked')).map((f) => (
                 <Chip key={f.filter} label={t(f.label)} selected={filter === f.filter} onPress={() => setFilter(f.filter)} />
@@ -1362,12 +1370,13 @@ function callDetail(call: LoggedCall, accounts: PhoneAccount[]): string {
 
 function CallLine({ row, accounts, place, onOpen, onCall }: { row: CallRow; accounts: PhoneAccount[]; place: { first: boolean; last: boolean }; onOpen: () => void; onCall: () => void }) {
   const styles = useStyles(makeStyles);
-  const { colors } = useTheme();
+  const { colors, look } = useTheme();
   const glass = useGlassPane();
   const first = row.calls[0];
   const who = callWho(first);
   const detail = callDetail(first, accounts);
   const missed = row.kind === 'missed';
+  if (look.clear) return <ClearCallLine row={row} who={who} detail={detail} onOpen={onOpen} onCall={onCall} />;
   return (
     <Pressable
       onPress={onOpen}
@@ -1397,6 +1406,81 @@ function CallLine({ row, accounts, place, onOpen, onCall }: { row: CallRow; acco
           style={({ pressed }) => [styles.callBack, glass, styles.callBackRound, pressed && styles.pressed]}
         >
           <PhoneIcon color={colors.success} size={18} />
+        </Pressable>
+      )}
+    </Pressable>
+  );
+}
+
+// Clear view (Κ5): the sign of each kind of call beside its word, so neither stands alone.
+const CLEAR_CALL_SIGNS: Record<CallRow['kind'], string> = { incoming: '↙', outgoing: '↗', missed: '↙', declined: '✕', blocked: '⦸' };
+// How many of today's missed calls Clear view shows apart, above the rest.
+const CLEAR_MISSED_SHOWN = 3;
+
+/** Today's missed calls, one row a person, the latest first: what Clear view shows apart (Κ5). */
+function clearMissed(calls: LoggedCall[], now: number): CallRow[] {
+  const today = new Date(now).toDateString();
+  return groupCalls(calls.filter((call) => callKind(call.type) === 'missed' && new Date(call.at).toDateString() === today && !hiddenNumber(call))).slice(0, CLEAR_MISSED_SHOWN);
+}
+
+/** Clear view (Κ5): today's missed calls, framed, each with a large «Call Anna back». */
+function ClearMissedCalls({ rows, onCall }: { rows: CallRow[]; onCall: (number: string) => void }) {
+  const { colors } = useTheme();
+  if (rows.length === 0) return null;
+  return (
+    <View style={{ gap: space.md, marginBottom: space.md }}>
+      <Text variant="title">{t('Missed')}</Text>
+      {rows.map((row) => {
+        const first = row.calls[0];
+        const who = callWho(first);
+        return (
+          <View key={row.key} style={{ gap: space.sm, padding: space.lg, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.border, backgroundColor: colors.surface }}>
+            <Text variant="title" numberOfLines={2}>
+              {row.calls.length > 1 ? `${who} (${row.calls.length})` : who}
+            </Text>
+            <Text variant="bodyStrong" color={colors.danger}>{`${CLEAR_CALL_SIGNS.missed} ${t(KIND_LABELS.missed)}`}</Text>
+            <Text tone="muted">{callClock(first.at)}</Text>
+            <Button title={t('Call {name} back', { name: who })} onPress={() => onCall(first.number)} />
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+/** A row of the calls in Clear view (Κ5): the name, the kind with its sign and word, when, and «Call» in words. */
+function ClearCallLine({ row, who, detail, onOpen, onCall }: { row: CallRow; who: string; detail: string; onOpen: () => void; onCall: () => void }) {
+  const { colors } = useTheme();
+  const first = row.calls[0];
+  return (
+    <Pressable
+      onPress={onOpen}
+      accessibilityRole="button"
+      accessibilityLabel={`${who}, ${detail}, ${callClock(first.at)}`}
+      style={({ pressed }) => [
+        { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, marginBottom: space.sm, borderRadius: radius.md, borderWidth: 2, borderColor: colors.border, backgroundColor: colors.surface },
+        pressed && { backgroundColor: colors.surfaceAlt },
+      ]}
+    >
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text variant="bodyStrong" numberOfLines={2}>
+          {row.calls.length > 1 ? `${who} (${row.calls.length})` : who}
+        </Text>
+        <Text variant="bodyStrong" color={row.kind === 'missed' ? colors.danger : undefined}>{`${CLEAR_CALL_SIGNS[row.kind]} ${detail}`}</Text>
+        <Text tone="muted">{callClock(first.at)}</Text>
+      </View>
+      {hiddenNumber(first) ? null : (
+        <Pressable
+          onPress={onCall}
+          accessibilityRole="button"
+          accessibilityLabel={t('Call {name}', { name: who })}
+          style={({ pressed }) => [
+            { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: CLEAR_TARGET, paddingHorizontal: space.md, borderRadius: radius.md, backgroundColor: colors.primary },
+            pressed && { opacity: 0.8 },
+          ]}
+        >
+          <PhoneIcon color={colors.onPrimary} size={20} />
+          <Text variant="bodyStrong" color={colors.onPrimary}>{t('Call')}</Text>
         </Pressable>
       )}
     </Pressable>

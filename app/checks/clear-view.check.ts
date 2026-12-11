@@ -243,3 +243,27 @@ test('Κ4: the chat in Clear view, flat at the left, who and where in words, ask
   assert.equal(checkedLook({ clearAskCall: false }).clearAskCall, false);
   assert.equal(checkedLook({}).clearAskCall, true);
 });
+
+test('Κ5: calls in Clear view, missed apart with «Call back», kinds in words, Answer far from Decline', async () => {
+  const phone = read('app/phone.tsx');
+  assert.match(phone, /\{clear \? \(\n\s+<ClearMissedCalls rows=\{missedRows\} onCall=\{onCall\} \/>/);
+  assert.match(phone, /callKind\(call\.type\) === 'missed' && new Date\(call\.at\)\.toDateString\(\) === today && !hiddenNumber\(call\)/);
+  assert.match(phone, /<Button title=\{t\('Call \{name\} back', \{ name: who \}\)\}/);
+  assert.match(phone, /if \(look\.clear\) return <ClearCallLine /);
+  assert.match(phone, /\{`\$\{CLEAR_CALL_SIGNS\[row\.kind\]\} \$\{detail\}`\}/);
+  assert.match(phone, /minHeight: CLEAR_TARGET[^\n]*backgroundColor: colors\.primary/);
+  assert.match(phone, /\{t\('Call'\)\}<\/Text>/);
+  const screen = read('components/call-screen.tsx');
+  assert.match(screen, /state === 'incoming' && look\.clear \? \(\n\s+<ClearAnswer /);
+  const { CLEAR_ANSWER, CLEAR_ANSWER_HIGH, CLEAR_DECLINE_HIGH, CLEAR_ANSWER_GAP } = { CLEAR_ANSWER: screen.match(/CLEAR_ANSWER = '(#[0-9A-F]{6})'/)![1], CLEAR_ANSWER_HIGH: Number(screen.match(/CLEAR_ANSWER_HIGH = (\d+)/)![1]), CLEAR_DECLINE_HIGH: Number(screen.match(/CLEAR_DECLINE_HIGH = (\d+)/)![1]), CLEAR_ANSWER_GAP: Number(screen.match(/CLEAR_ANSWER_GAP = (\d+)/)![1]) };
+  assert.deepEqual([CLEAR_ANSWER_HIGH, CLEAR_ANSWER_GAP, CLEAR_DECLINE_HIGH], [120, 40, 84]);
+  assert.ok(contrast('#FFFFFF', CLEAR_ANSWER) >= 7, 'Answer word at 7:1');
+  // The Call button's word, and a missed call's red word, at 7:1 in every Clear palette.
+  for (const scheme of ['light', 'dark'] as const) {
+    for (const strong of [false, true]) {
+      const colors = clearColors(scheme, strong);
+      assert.ok(contrast(colors.onPrimary, colors.primary) >= 7, `${scheme} call word`);
+      assert.ok(contrast(colors.danger, colors.surface) >= 7, `${scheme} missed word`);
+    }
+  }
+});
