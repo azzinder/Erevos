@@ -12,7 +12,7 @@ import { rowTime, shownName, type InboxRow } from '../lib/inbox';
 import { laterLabel } from '../lib/later';
 import { notesSummary, type Note } from '../lib/myself';
 import { radius, space, takesGlass, withAlpha, type Colors } from '../theme/colors';
-import { CLEAR_NEW_BAR } from '../theme/clear';
+import { CLEAR_NEW_BAR, CLEAR_NEW_LINES } from '../theme/clear';
 import { useStyles, useTheme } from '../theme/context';
 
 import { BellIcon, LockIcon, PinIcon, QuietIcon, TimerIcon } from './icons';
@@ -209,8 +209,14 @@ function ClearChatRow({ row, now, name, preview, lit, online, hidden, onLong, on
   onOpen?: () => void;
 }) {
   const { colors } = useTheme();
-  const news = row.muted ? 0 : row.unread;
-  const said = news ? plural(news, '{n} new message', '{n} new messages') : '';
+  // In words what the plain row says by signs (FABLE! ν1, ν3): new messages also when muted, muted, marked.
+  const said = [
+    row.unread ? plural(row.unread, '{n} new message', '{n} new messages') : row.marked ? t('Marked as not read') : '',
+    row.muted ? t('Muted') : '',
+    row.pinned ? t('Pinned') : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
   return (
     <Pressable
       onLongPress={
@@ -223,7 +229,7 @@ function ClearChatRow({ row, now, name, preview, lit, online, hidden, onLong, on
       }
       onPress={onOpen ?? (() => router.push(rowHref(row, hidden) as Href))}
       accessibilityRole="button"
-      accessibilityLabel={`${name}${online ? t(', online') : ''}${said ? `, ${said}` : row.marked ? t(', marked as not read') : ''}, ${rowTime(row.at, now)}, ${preview}`}
+      accessibilityLabel={`${name}${online ? t(', online') : ''}${said ? `, ${said}` : ''}, ${rowTime(row.at, now)}, ${preview}`}
       style={({ pressed }) => [
         { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingVertical: space.md, paddingHorizontal: space.md, minHeight: 72, borderRadius: radius.md },
         lit ? { borderWidth: 2, borderColor: colors.border, borderLeftWidth: CLEAR_NEW_BAR, borderLeftColor: colors.primary, backgroundColor: colors.surface, marginVertical: space.xs } : null,
@@ -240,8 +246,8 @@ function ClearChatRow({ row, now, name, preview, lit, online, hidden, onLong, on
         </View>
         {said ? <Text variant="bodyStrong">{said}</Text> : null}
         {row.draft && !row.locked ? <Text variant="caption" color={colors.danger}>{t('Draft')}</Text> : null}
-        {/* The whole of what came when it is new; two lines of an old one. */}
-        <Text numberOfLines={lit ? undefined : 2} tone={lit ? undefined : 'muted'}>
+        {/* What came when it is new, up to CLEAR_NEW_LINES lines (the chat shows the rest); two of an old one. */}
+        <Text numberOfLines={lit ? CLEAR_NEW_LINES : 2} tone={lit ? undefined : 'muted'}>
           {preview}
         </Text>
       </View>

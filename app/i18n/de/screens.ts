@@ -397,6 +397,7 @@ export const screens: Record<string, string> = {
   " and ": " und ",
   "{n} more person": "{n} weitere Person",
   "{n} more people": "{n} weitere Personen",
+  "Marked as not read": "Als ungelesen markiert",
   "Cards that rise, sheets that slide, a wallpaper that moves. They stay still while your phone asks for reduced motion.": "Karten, die aufsteigen, Blätter, die gleiten, ein Hintergrund, der sich bewegt. Sie bleiben still, solange dein Telefon weniger Bewegung wünscht.",
   "Where the message is, live": "Wo die Nachricht ist, live",
   "Under each message of yours, where it is now, in words that change as it goes. Off, the ticks alone.": "Unter jeder deiner Nachrichten, wo sie jetzt ist, in Worten, die sich unterwegs ändern. Aus: nur die Haken.",

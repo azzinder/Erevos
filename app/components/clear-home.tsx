@@ -10,7 +10,7 @@ import { plural, t } from '../lib/i18n';
 import { CLEAR_EDITION, CLEAR_TARGET, newsLine } from '../theme/clear';
 import { radius, space } from '../theme/colors';
 import { PencilIcon, SearchIcon } from './icons';
-import { Text } from './ui';
+import { Button, Text } from './ui';
 
 const WHITE = '#FFFFFF';
 
@@ -19,12 +19,17 @@ const WHITE = '#FFFFFF';
  * name, «Messages», what is new and from whom, and two buttons with words, Write and Search. The
  * lock and the menu stay beside it, as `tools`.
  */
-export function ClearHomeTop({ news, from, onWrite, onSearch, searching, tools }: {
+export function ClearHomeTop({ news, from, onWrite, onWriteLong, writeHold, onSearch, searching, tools, more }: {
   /** Messages not read. */
   news: number;
   /** Who they came from, newest first. */
   from: readonly string[];
   onWrite: (() => void) | null;
+  /** Held down, Write does what holding New chat did: the PIN of hidden chats, felt only. */
+  onWriteLong?: () => void;
+  writeHold?: number;
+  /** What else the home's floating buttons held, here as worded buttons under the plate. */
+  more: readonly { key: string; label: string; onPress: () => void }[];
   onSearch: (() => void) | null;
   searching: boolean;
   tools: ReactNode;
@@ -37,9 +42,11 @@ export function ClearHomeTop({ news, from, onWrite, onSearch, searching, tools }
     and: t(' and '),
     more: (n) => plural(n, '{n} more person', '{n} more people'),
   });
-  const button = (label: string, sign: ReactNode, onPress: () => void, filled: boolean, state?: { expanded: boolean }) => (
+  const button = (label: string, sign: ReactNode, onPress: () => void, filled: boolean, state?: { expanded: boolean }, onLongPress?: () => void) => (
     <Pressable
       onPress={onPress}
+      onLongPress={onLongPress}
+      delayLongPress={onLongPress ? writeHold : undefined}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={state}
@@ -75,10 +82,17 @@ export function ClearHomeTop({ news, from, onWrite, onSearch, searching, tools }
         </Text>
         <Text color={WHITE}>{line}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.xs }}>
-          {onWrite ? button(t('Write'), <PencilIcon color={ground} size={20} />, onWrite, true) : null}
+          {onWrite ? button(t('Write'), <PencilIcon color={ground} size={20} />, onWrite, true, undefined, onWriteLong) : null}
           {onSearch ? button(searching ? t('Close the search') : t('Search'), <SearchIcon color={WHITE} size={20} />, onSearch, false, { expanded: searching }) : null}
         </View>
       </View>
+      {more.length > 0 ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+          {more.map((item) => (
+            <Button key={item.key} title={item.label} kind="secondary" onPress={item.onPress} style={{ flexGrow: 1 }} />
+          ))}
+        </View>
+      ) : null}
     </View>
   );
 }

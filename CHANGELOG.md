@@ -16,8 +16,9 @@ and 0.1.15 never came out.
   in the app's colour: what is new and from whom («3 new messages, from Anna and Nikos»), and the
   buttons «Write» and «Search» with their words. Your pinned chats show as «Favourite people» with
   large faces. A chat with something new is framed, with a thick bar at its left, «2 new messages» in
-  words and its whole last message; the read ones follow with no frame. No tiles and no floating
-  buttons there.
+  words and up to eight lines of its last message, and says in words when it is muted, pinned or
+  marked as not read; the read ones follow with no frame. No tiles and no floating buttons there:
+  «Remind me» and «Invite someone» are buttons with words under the plate.
 - **Clear view: buttons and the bar (Κ2)**: in Clear view the bar at the foot has four buttons,
   Messages, Calls, Contacts and Others, with larger words; «Others» holds the Collection, Devices,
   Settings and the guide, each with a line saying what it is for. Every button is 56 dp at least, and

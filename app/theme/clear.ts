@@ -70,6 +70,8 @@ export const CLEAR_TARGET = 56;
 export const CLEAR_WORD = 13.5;
 /** The bar at the left of a chat with something new on Clear view's home, dp (Κ3). */
 export const CLEAR_NEW_BAR = 6;
+/** How many lines of a new message Clear view's home shows (FABLE! ν2): enough for most, never screens of it. */
+export const CLEAR_NEW_LINES = 8;
 /** The phone's own letter scale from which the home screen offers Clear view once (components/clear-offer.tsx). */
 export const CLEAR_OFFER_SCALE = 1.3;
 

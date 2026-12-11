@@ -918,6 +918,17 @@ function Home() {
       <MoreIcon color={colors.text} />
     </IconButton>
   );
+  // Held down, New chat (or Clear view's Write) asks for the PIN of hidden chats, which are Erevos's
+  // own: only a buzz, nothing seen, so nothing tells that there are any.
+  const askDoor = () => {
+    if (!moduleOn('erevos')) return;
+    try {
+      Vibration.vibrate(DOOR_BUZZ);
+    } catch {
+      // A phone without a vibrator: nothing to feel.
+    }
+    setDoor(true);
+  };
   // Who what is not read came from, newest first, for Clear view's line (Κ3).
   const newsFrom = useMemo(
     () => (allRows ?? []).filter((row) => row.unread > 0 && !row.muted).sort((a, b) => b.at - a.at).map((row) => shownName(row)),
@@ -930,6 +941,13 @@ function Home() {
       news={tabUnread(allRows ?? [], 'all')}
       from={newsFrom}
       onWrite={newChat ? () => (newChat === 'sms' ? setWritingSms(true) : router.push(newChat)) : null}
+      onWriteLong={newChat ? askDoor : undefined}
+      writeHold={DOOR_HOLD}
+      // What the floating buttons held, with words (FABLE! φ1): Remind me and Invite.
+      more={[
+        ...(erevosOn ? [{ key: 'remind', label: t('Remind me'), onPress: () => setReminding(true) }] : []),
+        ...(erevosOn && relay === 'ready' && linkedRole() !== 'linked' ? [{ key: 'invite', label: t('Invite someone'), onPress: () => router.push('/chat?setup=invite') }] : []),
+      ]}
       onSearch={messagesOn ? () => (searchShown ? closeSearch() : setSearchOpen(true)) : null}
       searching={searchShown}
       tools={
@@ -1428,16 +1446,7 @@ function Home() {
           ) : (
             <Pressable
               onPress={() => (newChat === 'sms' ? setWritingSms(true) : newChat && router.push(newChat))}
-              onLongPress={() => {
-                // The PIN of hidden chats, which are Erevos's own.
-                if (!moduleOn('erevos')) return;
-                try {
-                  Vibration.vibrate(DOOR_BUZZ);
-                } catch {
-                  // A phone without a vibrator: nothing to feel.
-                }
-                setDoor(true);
-              }}
+              onLongPress={askDoor}
               delayLongPress={DOOR_HOLD}
               accessibilityRole="button"
               accessibilityLabel={t('Add a contact')}

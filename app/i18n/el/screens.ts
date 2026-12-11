@@ -397,6 +397,7 @@ export const screens: Record<string, string> = {
   " and ": " και ",
   "{n} more person": "{n} ακόμα",
   "{n} more people": "{n} ακόμα",
+  "Marked as not read": "Σημειωμένη ως μη διαβασμένη",
   "Cards that rise, sheets that slide, a wallpaper that moves. They stay still while your phone asks for reduced motion.": "Κάρτες που ανεβαίνουν, φύλλα που γλιστρούν, φόντο που κινείται. Μένουν ακίνητα όσο το κινητό σου ζητά μείωση κίνησης.",
   "Where the message is, live": "Πού είναι το μήνυμα, ζωντανά",
   "Under each message of yours, where it is now, in words that change as it goes. Off, the ticks alone.": "Κάτω από κάθε μήνυμά σου, πού είναι τώρα, με λέξεις που αλλάζουν καθώς προχωρά. Κλειστό, μόνο τα σημάδια.",

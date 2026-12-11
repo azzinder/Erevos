@@ -187,6 +187,17 @@ test('Κ3: the home in Clear view, its line, its rows, its favourites', async ()
   assert.match(row, /if \(look\.clear\) return <ClearChatRow /);
   // A new one framed with the bar at its left and its whole text; a read one plain, two lines.
   assert.match(row, /lit \? \{ borderWidth: 2, borderColor: colors\.border, borderLeftWidth: CLEAR_NEW_BAR, borderLeftColor: colors\.primary/);
-  assert.match(row, /<Text numberOfLines=\{lit \? undefined : 2\}/);
+  assert.match(row, /<Text numberOfLines=\{lit \? CLEAR_NEW_LINES : 2\}/);
+  // In words: new also when muted, muted, marked, pinned (FABLE! ν1, ν3).
+  assert.match(row, /row\.unread \? plural\(row\.unread, '\{n\} new message', '\{n\} new messages'\) : row\.marked \? t\('Marked as not read'\) : ''/);
+  assert.match(row, /row\.muted \? t\('Muted'\) : ''/);
+  // What the floating buttons held stays reachable in Clear view (FABLE! φ1): the door of hidden
+  // chats on holding Write, as on holding New chat; Remind me and Invite as worded buttons.
+  assert.match(home, /onWriteLong=\{newChat \? askDoor : undefined\}/);
+  assert.match(home, /onLongPress=\{askDoor\}/);
+  assert.match(home, /key: 'remind', label: t\('Remind me'\), onPress: \(\) => setReminding\(true\)/);
+  assert.match(home, /key: 'invite', label: t\('Invite someone'\), onPress: \(\) => router\.push\('\/chat\?setup=invite'\)/);
+  assert.match(top, /onLongPress=\{onLongPress\}\n\s+delayLongPress=\{onLongPress \? writeHold : undefined\}/);
+  assert.match(top, /button\(t\('Write'\), [^\n]*onWrite, true, undefined, onWriteLong\)/);
   assert.match(read('components/home-top.tsx'), /if \(!clear\) return list;[\s\S]*?t\('Favourite people'\)/);
 });
