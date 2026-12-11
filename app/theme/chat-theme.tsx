@@ -4,9 +4,8 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import { applyStyle } from './colors';
 import { useTheme, ThemeProvider } from './context';
-import { ensureStyleFonts, styleFonts } from './fonts';
+import { applyLookShape, ensureStyleFonts } from './fonts';
 import type { Look } from './look';
 
 /** A chat's own look, as the chat showing tells it to the screen that draws it, and how to keep a new one (null: the space's again). */
@@ -37,7 +36,8 @@ export function ChatTheme({ look, onChange, children }: {
       active = false;
     };
   }, [shown.style]);
-  useEffect(() => () => applyStyle(outer.style, styleFonts(outer.style), outer.look, outer.font), [outer]);
+  // Leaving the chat sets the space's shape again, wholly (Clear view's letters too).
+  useEffect(() => () => applyLookShape(outer), [outer]);
   return (
     <ThemeProvider look={shown} onChange={onChange}>
       {children}

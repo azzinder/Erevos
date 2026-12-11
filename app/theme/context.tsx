@@ -11,8 +11,8 @@ import { phoneTones } from '../modules/erevos-look';
 import { setCallLook } from '../modules/erevos-phone';
 import { refreshWidget } from '../modules/erevos-widget';
 
-import { applyStyle, buildColors, resolveScheme, setSystemTones, shape, type Colors, type SystemTones } from './colors';
-import { clearFonts, ensureClearFonts, ensureStyleFonts, styleFonts } from './fonts';
+import { buildColors, resolveScheme, setSystemTones, type Colors, type SystemTones } from './colors';
+import { applyLookShape, clearFonts, ensureClearFonts, ensureStyleFonts } from './fonts';
 import { oursInks, theirsInks } from './bubbles';
 import { clearColors, clearLook } from './clear';
 import { withLook } from './glass';
@@ -64,10 +64,9 @@ export function ThemeProvider({ look: kept, onChange, children, phone = false }:
   const tones = usePhoneTones();
   setSystemTones(tones);
   const reduce = useReduceMotion();
-  applyStyle(look.style, styleFonts(look.style), look.look, look.font);
-  // Clear view's own letters (Commissioner), once loaded; until then the system's.
+  // The style's shapes and fonts, and Clear view's own letters (Commissioner) once loaded.
   const [clearTick, clearLoaded] = useState(0);
-  if (look.clear) shape.fonts = clearFonts();
+  applyLookShape(look);
   useEffect(() => {
     if (look.clear && !clearFonts()) void ensureClearFonts().then(() => clearLoaded((n) => n + 1));
   }, [look.clear]);
