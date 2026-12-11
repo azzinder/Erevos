@@ -41,6 +41,8 @@ export interface Look {
   font: FontChoice;
   /** How large the text of the messages is in a chat (TEXT_SCALE). */
   textSize: TextSize;
+  /** Clear view (Καθαρή όψη, theme/clear.ts): for people who see little; over every other choice here. */
+  clear: boolean;
   /** Motion effects (#139, lib/motion.ts): cards that rise, sheets that slide, the wallpaper that moves; off
    *  all the same while the phone asks for reduced motion. */
   motion: boolean;
@@ -84,6 +86,7 @@ export const DEFAULT_LOOK: Look = {
   textSize: 'normal',
   motion: true,
   liveWhere: true,
+  clear: false,
 };
 
 /** What a field missing from a kept look meant when it was kept: the defaults before 7.0.1, so a
@@ -142,6 +145,7 @@ export function checkedLook(value: unknown): Look {
     textSize: pick(TEXT_SIZES, o.textSize, KEPT_LOOK.textSize),
     motion: o.motion !== false,
     liveWhere: o.liveWhere !== false,
+    clear: o.clear === true,
   };
 }
 

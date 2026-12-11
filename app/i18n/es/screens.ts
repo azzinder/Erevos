@@ -368,6 +368,8 @@ export const screens: Record<string, string> = {
   // The home screen and Appearance of the new structure (#139).
   "Motion": "Movimiento",
   "Motion effects": "Efectos de movimiento",
+  "Clear view": "Vista clara",
+  "Large letters, strong colours, no glass, blur or motion: for when the screen is hard to see. It stands over the choices below while it is on.": "Letras grandes, colores intensos, sin cristal, desenfoque ni movimiento: para cuando cuesta ver la pantalla. Mientras está activa, manda sobre las opciones de abajo.",
   "Cards that rise, sheets that slide, a wallpaper that moves. They stay still while your phone asks for reduced motion.": "Tarjetas que suben, hojas que se deslizan, un fondo que se mueve. Se quedan quietos mientras tu teléfono pida reducir el movimiento.",
   "Where the message is, live": "Dónde está el mensaje, en directo",
   "Under each message of yours, where it is now, in words that change as it goes. Off, the ticks alone.": "Bajo cada mensaje tuyo, dónde está ahora, con palabras que cambian a medida que avanza. Apagado, solo las marcas.",

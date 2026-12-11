@@ -14,6 +14,7 @@ import { refreshWidget } from '../modules/erevos-widget';
 import { applyStyle, buildColors, resolveScheme, setSystemTones, type Colors, type SystemTones } from './colors';
 import { ensureStyleFonts, styleFonts } from './fonts';
 import { oursInks, theirsInks } from './bubbles';
+import { clearColors, clearLook } from './clear';
 import { withLook } from './glass';
 import { changeLook, type Look } from './look';
 
@@ -46,7 +47,7 @@ function usePhoneTones(): SystemTones | null {
 // layout saves it in the open space). The shape tokens and the phone's colours are module-level
 // (theme/colors.ts), set here before anything renders, and every component that reads them takes
 // the theme too, so it renders again when they change.
-export function ThemeProvider({ look, onChange, children, phone = false }: {
+export function ThemeProvider({ look: kept, onChange, children, phone = false }: {
   look: Look;
   onChange: (look: Look) => Promise<void> | void;
   children: ReactNode;
@@ -54,8 +55,10 @@ export function ThemeProvider({ look, onChange, children, phone = false }: {
   phone?: boolean;
 }) {
   const system = useColorScheme();
-  const current = useRef(look);
-  current.current = look;
+  // Clear view (theme/clear.ts) draws over every other choice; what is kept stays as chosen.
+  const look = useMemo(() => clearLook(kept), [kept]);
+  const current = useRef(kept);
+  current.current = kept;
   // The last style asked for: one asked for while the fonts of another load wins.
   const asked = useRef(0);
   const tones = usePhoneTones();
@@ -68,7 +71,7 @@ export function ThemeProvider({ look, onChange, children, phone = false }: {
     return {
       look,
       scheme,
-      colors: withLook(buildColors(look.style, scheme, look.palette, look), {
+      colors: look.clear ? clearColors(scheme) : withLook(buildColors(look.style, scheme, look.palette, look), {
         look: look.look,
         glassKind: look.glassKind,
         style: look.style,

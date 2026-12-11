@@ -368,6 +368,8 @@ export const screens: Record<string, string> = {
   // The home screen and Appearance of the new structure (#139).
   "Motion": "Κίνηση",
   "Motion effects": "Εφέ κίνησης",
+  "Clear view": "Καθαρή όψη",
+  "Large letters, strong colours, no glass, blur or motion: for when the screen is hard to see. It stands over the choices below while it is on.": "Μεγάλα γράμματα, έντονα χρώματα, χωρίς γυαλί, θόλωμα ή κίνηση: για όταν η οθόνη δύσκολα διαβάζεται. Όσο είναι ανοιχτή, μετρά πάνω από τις επιλογές από κάτω.",
   "Cards that rise, sheets that slide, a wallpaper that moves. They stay still while your phone asks for reduced motion.": "Κάρτες που ανεβαίνουν, φύλλα που γλιστρούν, φόντο που κινείται. Μένουν ακίνητα όσο το κινητό σου ζητά μείωση κίνησης.",
   "Where the message is, live": "Πού είναι το μήνυμα, ζωντανά",
   "Under each message of yours, where it is now, in words that change as it goes. Off, the ticks alone.": "Κάτω από κάθε μήνυμά σου, πού είναι τώρα, με λέξεις που αλλάζουν καθώς προχωρά. Κλειστό, μόνο τα σημάδια.",

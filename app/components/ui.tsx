@@ -25,7 +25,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
-import { useColors, useMotion } from '../theme/context';
+import { CLEAR_TEXT_SCALE } from '../theme/clear';
+import { useColors, useMotion, useTheme } from '../theme/context';
 import { press, tap } from '../lib/haptics';
 import { plural, t } from '../lib/i18n';
 
@@ -91,12 +92,17 @@ const NOCTURNE_VARIANTS: Record<Variant, TextStyle> = {
   overline: { ...VARIANTS.overline, fontWeight: '400', letterSpacing: 1.56 },
 };
 
+function clearSized(v: TextStyle): TextStyle {
+  return { fontSize: (v.fontSize ?? 15) * CLEAR_TEXT_SCALE, lineHeight: v.lineHeight ? v.lineHeight * CLEAR_TEXT_SCALE : undefined };
+}
+
 export function Text({ variant = 'body', color, tone, style, children, ...props }: TextProps & {
   variant?: Variant;
   color?: string;
   tone?: 'muted' | 'faint';
 }) {
   const colors = useColors();
+  const clear = useTheme().look.clear;
   const night = shape.type === 'nocturne';
   // The line styles' kickers are in their own ink (Nocturne's accent's pale end).
   const c =
@@ -110,6 +116,8 @@ export function Text({ variant = 'body', color, tone, style, children, ...props 
       {...props}
       style={[
         variants[variant],
+        // Clear view: every text larger (theme/clear.ts).
+        clear ? clearSized(variants[variant]) : null,
         { color: c },
         lit,
         style,

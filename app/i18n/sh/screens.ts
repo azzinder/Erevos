@@ -369,6 +369,8 @@ export const screens: Record<string, string> = {
   // The home screen and Appearance of the new structure (#139).
   "Motion": "Kretanje",
   "Motion effects": "Efekti kretanja",
+  "Clear view": "Jasan prikaz",
+  "Large letters, strong colours, no glass, blur or motion: for when the screen is hard to see. It stands over the choices below while it is on.": "Velika slova, jake boje, bez stakla, zamućenja i pokreta: kad se ekran teško vidi. Dok je uključen, vrijedi iznad izbora ispod.",
   "Cards that rise, sheets that slide, a wallpaper that moves. They stay still while your phone asks for reduced motion.": "Kartice koje se dižu, listovi koji klize, pozadina koja se kreće. Miruju dok telefon traži manje kretanja.",
   "Where the message is, live": "Gdje je poruka, uživo",
   "Under each message of yours, where it is now, in words that change as it goes. Off, the ticks alone.": "Ispod svake tvoje poruke, gdje je sada, riječima koje se mijenjaju dok ide. Isključeno, samo kvačice.",

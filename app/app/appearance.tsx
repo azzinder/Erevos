@@ -193,6 +193,18 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
       <Text variant="title">{title ?? (part ? t(PARTS[part]) : t('Appearance'))}</Text>
       {top}
 
+      {/* Clear view first (theme/clear.ts): for people who see little, over every other choice below. */}
+      {shows('style') && title === undefined ? (
+        <Card>
+          <LookSwitch
+            title={t('Clear view')}
+            text={t('Large letters, strong colours, no glass, blur or motion: for when the screen is hard to see. It stands over the choices below while it is on.')}
+            on={look.clear}
+            onPress={() => void setLook({ clear: !look.clear })}
+          />
+        </Card>
+      ) : null}
+
       {shows('style') ? (
         <>
           <SectionTitle title={t('Look')} />

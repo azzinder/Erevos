@@ -12,6 +12,12 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Clear view, first part (Κ1)**: first in Appearance, for when the screen is hard to see. Larger
+  letters and its own colours, dark blue and yellow, in which every text reads at 7:1 or more and every
+  edge stands out, in light and in dark; no glass, wallpaper, blur or motion, and every chat drawn
+  clear too. Your other choices are kept for when you turn it off. Its own letters, sizes and buttons
+  come next.
+
 - **A large greeting on two lines, and frames that stand out (#179, #180)**: the greeting by the hour
   is on one line and your name on the next, both large, beside the lock and the menu. The chats'
   rows, the cards and the tiles are now frosted glass, about half see-through, with a light edge, so they stand off the wallpaper in light and in dark. With a photo wallpaper,
