@@ -3760,7 +3760,7 @@ abrirse con ella. Está desactivado salvo que lo actives.
 - **Cuando el teléfono rechaza la clave:** la clave ya no pide además que el teléfono esté
   desbloqueado: en algunos teléfonos el Keystore daba el teléfono por bloqueado mientras estaba abierto, y rechazaba
   al instante incluso una clave nueva. Si Erevos sigue diciendo que el teléfono no le dejó usar la clave, abre con tu
-  contraseña y apaga y vuelve a encender una vez el desbloqueo con huella o cara: la clave nueva se crea sin esa regla.
+  contraseña y apaga y vuelve a encender una vez el desbloqueo con huella o cara: la clave nueva se crea sin esa regla. Hasta entonces, reiniciar el teléfono lo arregla por un tiempo.
 - **Qué cara:** una cara solo cuenta donde Android califica su desbloqueo facial como fuerte, como en el Pixel 8 y
   posteriores; en los demás, es la huella.
 - **Las contraseñas incorrectas** se cuentan como antes: una huella no cambia el contador.

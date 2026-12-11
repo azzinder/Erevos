@@ -3488,7 +3488,7 @@ is off unless you turn it on.
 - **When the phone refuses the key:** the key no longer also asks that the phone be
   unlocked: on some phones the Keystore took the phone for locked while it was open, and refused even a new key at
   once. If Erevos keeps saying the phone did not let it use the key, open with your password and turn fingerprint
-  or face unlock off and on once: the new key is made without that rule.
+  or face unlock off and on once: the new key is made without that rule. Until then, restarting the phone clears it for a while.
 - **Which face:** a face counts only where Android rates its face unlock as strong, as on the Pixel 8 and later;
   elsewhere it is the fingerprint.
 - **Wrong passwords** are counted as before: a fingerprint does not change the count.

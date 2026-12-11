@@ -69,8 +69,8 @@ export const more: Record<string, string> = {
   'Use password': 'Koristi lozinku',
   'Unlocking with a fingerprint or face stopped working, so it is off now. Type your password, and turn it on again in Lock.':
     'Otključavanje otiskom prsta ili licem prestalo je raditi, pa je sada isključeno. Upišite lozinku i ponovo ga uključite u „Zaključavanje“.',
-  'The phone did not let Erevos use the fingerprint or face key. Try again; if it keeps happening, open with your password and turn fingerprint or face unlock off and on once, under Settings → Privacy and security → Lock and second password.':
-    'Telefon nije dao Erevosu da koristi ključ za otisak ili lice. Pokušaj ponovo; ako se nastavi, otvori lozinkom i jednom isključi i ponovo uključi otključavanje otiskom ili licem, u Postavke → Privatnost i sigurnost → Zaključavanje i druga lozinka.',
+  'The phone did not let Erevos use the fingerprint or face key. Try again; if it keeps happening, restart the phone, or open with your password and turn fingerprint or face unlock off and on once, under Settings → Privacy and security → Lock and second password.':
+    'Telefon nije dao Erevosu da koristi ključ za otisak ili lice. Pokušaj ponovo; ako se nastavi, ponovo pokreni telefon ili otvori lozinkom i jednom isključi i ponovo uključi otključavanje otiskom ili licem, u Postavke → Privatnost i sigurnost → Zaključavanje i druga lozinka.',
   'The phone could not use the fingerprint or face key this time. Try again; if it keeps happening, restart the phone.':
     'Telefon ovaj put nije mogao da koristi ključ za otisak ili lice. Pokušaj ponovo; ako se nastavi, ponovo pokreni telefon.',
   'The phone did not answer this time. Type your password; unlocking with a fingerprint or face stays on.':

@@ -69,8 +69,8 @@ export const more: Record<string, string> = {
   'Use password': 'Usar contraseña',
   'Unlocking with a fingerprint or face stopped working, so it is off now. Type your password, and turn it on again in Lock.':
     'El desbloqueo con huella o cara ha dejado de funcionar, así que ahora está desactivado. Escribe tu contraseña y vuelve a activarlo en «Bloqueo».',
-  'The phone did not let Erevos use the fingerprint or face key. Try again; if it keeps happening, open with your password and turn fingerprint or face unlock off and on once, under Settings → Privacy and security → Lock and second password.':
-    'El teléfono no dejó que Erevos usara la llave de la huella o la cara. Inténtalo de nuevo; si sigue pasando, abre con tu contraseña y apaga y vuelve a encender una vez el desbloqueo con huella o cara, en Ajustes → Privacidad y seguridad → Bloqueo y segunda contraseña.',
+  'The phone did not let Erevos use the fingerprint or face key. Try again; if it keeps happening, restart the phone, or open with your password and turn fingerprint or face unlock off and on once, under Settings → Privacy and security → Lock and second password.':
+    'El teléfono no dejó que Erevos usara la llave de la huella o la cara. Inténtalo de nuevo; si sigue pasando, reinicia el teléfono, o abre con tu contraseña y apaga y vuelve a encender una vez el desbloqueo con huella o cara, en Ajustes → Privacidad y seguridad → Bloqueo y segunda contraseña.',
   'The phone could not use the fingerprint or face key this time. Try again; if it keeps happening, restart the phone.':
     'El teléfono no pudo usar esta vez la llave de la huella o la cara. Inténtalo de nuevo; si sigue pasando, reinicia el teléfono.',
   'The phone did not answer this time. Type your password; unlocking with a fingerprint or face stays on.':

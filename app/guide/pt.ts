@@ -3740,7 +3740,7 @@ também pode abrir com eles. Fica desativado a menos que você o ative.
 - **Quando o telefone recusa a chave:** a chave já não pede também que o telefone esteja
   desbloqueado: em alguns telefones o Keystore achava o telefone bloqueado enquanto estava aberto, e recusava logo até
   uma chave nova. Se o Erevos continuar a dizer que o telefone não o deixou usar a chave, abra com a sua senha e
-  desligue e volte a ligar uma vez o desbloqueio com impressão digital ou rosto: a chave nova é feita sem essa regra.
+  desligue e volte a ligar uma vez o desbloqueio com impressão digital ou rosto: a chave nova é feita sem essa regra. Até lá, reiniciar o telefone resolve por algum tempo.
 - **Que rosto:** um rosto só conta onde o Android classifica o desbloqueio facial dele como forte, como no Pixel 8 e
   posteriores; nos outros, é a impressão digital.
 - **As senhas erradas** são contadas como antes: uma impressão digital não muda a contagem.

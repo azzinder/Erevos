@@ -3949,7 +3949,7 @@ peut aussi s’ouvrir avec. C’est désactivé tant que tu ne l’actives pas.
   déverrouillé : sur certains téléphones, le Keystore croyait le téléphone verrouillé alors qu’il était ouvert, et
   refusait aussitôt même une clé neuve. Si Erevos répète que le téléphone ne l’a pas laissé se servir de la clé, ouvre
   avec ton mot de passe et désactive puis réactive une fois le déverrouillage par empreinte ou visage : la nouvelle clé
-  est faite sans cette règle.
+  est faite sans cette règle. D’ici là, redémarrer le téléphone règle cela pour un temps.
 - **Quel visage :** un visage ne compte que là où Android classe son déverrouillage par le visage comme fort, comme sur
   le Pixel 8 et plus récent ; ailleurs, c’est l’empreinte.
 - **Les mots de passe erronés** sont comptés comme avant : une empreinte ne change pas le compte.

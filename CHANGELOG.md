@@ -15,7 +15,8 @@ and 0.1.15 never came out.
 - **Fingerprint or face unlock that the phone refused (#167)**: its key no longer also asks that the
   phone be unlocked. On some phones the Keystore took the phone for locked while it was open and
   refused even a new key at once. Where it keeps refusing, open with your password and turn fingerprint
-  or face unlock off and on once; the screen now says so. The debug log names the kind of error.
+  or face unlock off and on once (a restart of the phone also clears it for a while); the screen now
+  says so. The debug log names the kind of error.
 - **Real glass on the phone (#165)**: under the glass look, on Android 12 or later, what lies behind
   the bottom bar, the message bar, a chat's top bar, the home's cards and a sheet is now blurred, not
   only seen through a colour (as a browser already did). Older Android keeps the glass as it was.
