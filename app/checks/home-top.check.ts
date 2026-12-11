@@ -422,3 +422,14 @@ test('#157: search behind a magnifier, Invite beside Add a contact, the server l
   assert.match(home, /styles\.inviteFab/);
   assert.match(home, /!\(relay === 'ready' && waysInTiles\)/);
 });
+
+test('#159-#161: no Reminder card on the home; Unread as low as the Ways; Invite framed in the accent', () => {
+  const top = readFileSync(new URL('../components/home-top.tsx', import.meta.url), 'utf8');
+  const cards = top.slice(top.indexOf('export function SummaryCards('), top.indexOf('export function PinnedFaces('));
+  assert.doesNotMatch(cards, /t\('Reminder'\)/);
+  assert.doesNotMatch(cards, /minHeight: 176/);
+  assert.match(cards, /<LitRing n=\{unread\.messages\} size=\{UNREAD_RING\} \/>/);
+  const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(home, /onRemind=/);
+  assert.match(home, /inviteFab: \{[^}]*borderColor: colors\.primary/);
+});

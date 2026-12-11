@@ -83,7 +83,7 @@ export function GradientWords({ words, size = 40 }: { words: string; size?: numb
 /** A ring lit in the edition's colours around a large number: the unread on the home's first tile. */
 function LitRing({ n, size = 92 }: { n: number; size?: number }) {
   const { colors } = useTheme();
-  const stroke = 8;
+  const stroke = size < 70 ? 6 : 8;
   const r = (size - stroke) / 2;
   const around = 2 * Math.PI * r;
   const hi = mixHex(colors.primary, '#FFFFFF', 0.45);
@@ -112,30 +112,27 @@ function LitRing({ n, size = 92 }: { n: number; size?: number }) {
           />
         ) : null}
       </Svg>
-      <Text variant="display" style={{ fontSize: 32, lineHeight: 38 }}>
+      <Text variant="display" style={{ fontSize: Math.round(size * 0.35), lineHeight: Math.round(size * 0.35) + 6 }}>
         {String(n)}
       </Text>
     </View>
   );
 }
 
-export function SummaryCards({ rows, notes, now, unreadOnly, onUnread, onRemind, ways, waiting }: {
+export function SummaryCards({ rows, unreadOnly, onUnread, ways, waiting }: {
   rows: readonly InboxRow[];
-  notes: readonly Note[] | null;
-  now: number;
   unreadOnly: boolean;
   /** Shows only the chats with messages not read, or all again. */
   onUnread: () => void;
-  /** With no reminder: write one (Remind me). */
-  onRemind: () => void;
   /** The ways out, as the Ways tell them (lib/ways.ts), without Tor; none: no Ways tile. */
   ways: readonly Way[];
   /** How many of the space's own messages wait to go. */
   waiting: number;
 }) {
+  // One row of two (#159, #160, his words on APK 128): no Reminder card (the bell at the foot
+  // writes one), and Unread as low as the Ways beside it, so the chats start higher.
   const { colors, scheme } = useTheme();
   const unread = unreadSummary(rows);
-  const reminder = notes ? shownReminder(notes, now) : null;
   const card = (on: boolean) => ({
     minWidth: 0,
     gap: 2,
@@ -150,7 +147,6 @@ export function SummaryCards({ rows, notes, now, unreadOnly, onUnread, onRemind,
       {words}
     </Text>
   );
-  const line = (note: Note) => note.text.split('\n')[0] || (note.voice ? t('Voice message') : (note.file?.name ?? ''));
   return (
     <View style={{ flexDirection: 'row', gap: space.sm }}>
       <Pressable
@@ -159,70 +155,55 @@ export function SummaryCards({ rows, notes, now, unreadOnly, onUnread, onRemind,
         accessibilityState={{ selected: unreadOnly }}
         accessibilityLabel={`${t('Unread')}: ${unread.messages}, ${unread.chats === 0 ? t('All read') : plural(unread.chats, 'in {n} chat', 'in {n} chats')}`}
         accessibilityHint={unreadOnly ? t('Shows every chat again') : t('Shows only the chats with messages not read')}
-        style={({ pressed }) => [card(unreadOnly), { flex: 1.15, justifyContent: 'space-between', minHeight: 176 }, pressed && { opacity: 0.75 }]}
+        style={({ pressed }) => [card(unreadOnly), { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm }, pressed && { opacity: 0.75 }]}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <SmsIcon color={colors.accentText} size={15} />
-          {label(t('Unread'))}
-        </View>
-        <View style={{ alignSelf: 'flex-end' }}>
-          <LitRing n={unread.messages} />
-        </View>
-        <Text variant="caption" tone="muted" numberOfLines={1}>
-          {unread.chats === 0 ? t('All read') : plural(unread.chats, 'in {n} chat', 'in {n} chats')}
-        </Text>
-      </Pressable>
-      <View style={{ flex: 1, minWidth: 0, gap: space.sm }}>
-        <Pressable
-          onPress={() => (reminder ? router.push('/myself' as Href) : onRemind())}
-          accessibilityRole="button"
-          style={({ pressed }) => [card(!!reminder?.due), { flex: 1 }, pressed && { opacity: 0.75 }]}
-        >
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <BellIcon color={reminder?.due ? colors.warning : colors.accentText} size={15} />
-            {label(t('Reminder'))}
+            <SmsIcon color={colors.accentText} size={15} />
+            {label(t('Unread'))}
           </View>
-          <Text variant="heading" numberOfLines={1}>
-            {reminder ? rowTime(reminder.note.due!, now) : '—'}
+          <Text variant="caption" tone="muted" numberOfLines={2}>
+            {unread.chats === 0 ? t('All read') : plural(unread.chats, 'in {n} chat', 'in {n} chats')}
           </Text>
-          <Text variant="caption" tone="muted" numberOfLines={1}>
-            {reminder ? line(reminder.note) : t('Tap to add one')}
-          </Text>
+        </View>
+        <LitRing n={unread.messages} size={UNREAD_RING} />
+      </Pressable>
+      {ways.length > 0 ? (
+        <Pressable onPress={() => router.push('/ways')} accessibilityRole="button" accessibilityLabel={`${t('Ways')}: ${ways.map((w) => w.title).join(', ')}`} style={({ pressed }) => [card(false), { flex: 1, gap: 6 }, pressed && { opacity: 0.75 }]}>
+          {label(t('Ways'))}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {ways.map((way) => {
+              const hue = HUES[way.id][scheme === 'dark' ? 1 : 0];
+              const lit = way.look === 'up';
+              return (
+                <View key={way.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 3, paddingHorizontal: 8, borderRadius: radius.pill, backgroundColor: withAlpha(colors.text, 0.06) }}>
+                  <View
+                    style={[
+                      { width: 7, height: 7, borderRadius: 4 },
+                      way.look === 'off' ? { borderWidth: 1.5, borderColor: colors.textFaint } : { backgroundColor: lit ? hue : withAlpha(hue, 0.4) },
+                      lit ? { boxShadow: `0px 0px 8px ${hue}` } : null,
+                    ]}
+                  />
+                  <Text variant="caption" style={{ fontSize: 11, fontWeight: '700' }} numberOfLines={1}>
+                    {way.title}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+          {waiting > 0 ? (
+            <Text variant="caption" color={colors.warning} numberOfLines={1}>
+              {plural(waiting, '· {n} waits to go', '· {n} wait to go')}
+            </Text>
+          ) : null}
         </Pressable>
-        {ways.length > 0 ? (
-          <Pressable onPress={() => router.push('/ways')} accessibilityRole="button" accessibilityLabel={`${t('Ways')}: ${ways.map((w) => w.title).join(', ')}`} style={({ pressed }) => [card(false), { flex: 1, gap: 6 }, pressed && { opacity: 0.75 }]}>
-            {label(t('Ways'))}
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-              {ways.map((way) => {
-                const hue = HUES[way.id][scheme === 'dark' ? 1 : 0];
-                const lit = way.look === 'up';
-                return (
-                  <View key={way.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 3, paddingHorizontal: 8, borderRadius: radius.pill, backgroundColor: withAlpha(colors.text, 0.06) }}>
-                    <View
-                      style={[
-                        { width: 7, height: 7, borderRadius: 4 },
-                        way.look === 'off' ? { borderWidth: 1.5, borderColor: colors.textFaint } : { backgroundColor: lit ? hue : withAlpha(hue, 0.4) },
-                        lit ? { boxShadow: `0px 0px 8px ${hue}` } : null,
-                      ]}
-                    />
-                    <Text variant="caption" style={{ fontSize: 11, fontWeight: '700' }} numberOfLines={1}>
-                      {way.title}
-                    </Text>
-                  </View>
-                );
-              })}
-            </View>
-            {waiting > 0 ? (
-              <Text variant="caption" color={colors.warning} numberOfLines={1}>
-                {plural(waiting, '· {n} waits to go', '· {n} wait to go')}
-              </Text>
-            ) : null}
-          </Pressable>
-        ) : null}
-      </View>
+      ) : null}
     </View>
   );
 }
+
+/** The Unread card's ring beside its words (#160): as low as the Ways card's chips. */
+export const UNREAD_RING = 56;
 
 export function PinnedFaces({ rows, online, myself, onLong }: {
   rows: readonly InboxRow[];

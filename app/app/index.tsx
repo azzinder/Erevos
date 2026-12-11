@@ -1072,17 +1072,14 @@ function Home() {
 
   const header = (
     <View style={styles.headerBlock}>
-      {/* What is not read and the reminder, then the pinned chats as faces (#139). */}
+      {/* What is not read and the Ways, then the pinned chats as faces (#139, #159). */}
       {/* Not before the first chat: the first home says what to do then. */}
       {tilesOn ? (
         <Rise index={0} on={rise}>
           <SummaryCards
             rows={shown}
-            notes={erevosOn ? notes : []}
-            now={now}
             unreadOnly={unreadOnly}
             onUnread={() => setUnreadOnly(!unreadOnly)}
-            onRemind={() => setReminding(true)}
             ways={relay === 'ready' ? shownWays : []}
             waiting={waysWaiting}
           />
@@ -1348,8 +1345,8 @@ function Home() {
               accessibilityLabel={t('Invite someone')}
               style={({ pressed }) => [styles.inviteFab, !wide && styles.remindRound, pressed && styles.fabPressedLight]}
             >
-              <MailIcon color={colors.text} size={20} />
-              {wide ? <Text variant="label">{t('Invite')}</Text> : null}
+              <MailIcon color={colors.accentText} size={20} />
+              {wide ? <Text variant="label" color={colors.accentText}>{t('Invite')}</Text> : null}
             </Pressable>
           ) : null}
           {newPost ? (
@@ -1860,9 +1857,10 @@ const makeStyles = (colors: Colors) =>
       paddingHorizontal: space.lg,
       borderRadius: 28,
       backgroundColor: colors.surface,
-      borderWidth: 1,
-      borderColor: withAlpha(colors.text, 0.16),
-      boxShadow: `0px 8px 24px ${withAlpha('#000000', 0.35)}`,
+      // A coloured frame in the accent with a soft glow, so it is seen beside Add a contact (#161).
+      borderWidth: 2,
+      borderColor: colors.primary,
+      boxShadow: `0px 8px 24px ${withAlpha('#000000', 0.35)}, 0px 0px 14px ${withAlpha(colors.primary, 0.45)}`,
     },
     fabPressedLight: {
       opacity: 0.85,

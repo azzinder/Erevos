@@ -376,7 +376,6 @@ export const screens: Record<string, string> = {
   "Shows only the chats with messages not read": "Δείχνει μόνο τις συνομιλίες με αδιάβαστα μηνύματα",
   "Unread": "Αδιάβαστα",
   "All read": "Όλα διαβασμένα",
-  "Tap to add one": "Πάτα για να προσθέσεις",
   "in {n} chat": "σε {n} συνομιλία",
   "in {n} chats": "σε {n} συνομιλίες",
   "Good afternoon": "Καλησπέρα",

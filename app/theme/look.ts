@@ -45,8 +45,8 @@ export interface Look {
   liveWhere: boolean;
 }
 
-export type Wallpaper = 'auto' | 'plain' | 'dots' | 'grid' | 'stripes' | 'stars' | 'bokeh' | 'gradient' | 'silk' | 'photo';
-export const WALLPAPERS: Wallpaper[] = ['auto', 'plain', 'dots', 'grid', 'stripes', 'stars', 'bokeh', 'gradient', 'silk', 'photo'];
+export type Wallpaper = 'auto' | 'plain' | 'dots' | 'grid' | 'stripes' | 'stars' | 'bokeh' | 'gradient' | 'photo';
+export const WALLPAPERS: Wallpaper[] = ['auto', 'plain', 'dots', 'grid', 'stripes', 'stars', 'bokeh', 'gradient', 'photo'];
 
 export type BubbleShape = 'round' | 'square' | 'line';
 export const BUBBLE_SHAPES: BubbleShape[] = ['round', 'square', 'line'];
@@ -72,8 +72,9 @@ export const DEFAULT_LOOK: Look = {
   glassKind: 'cards',
   bubbles: 'square',
   customGround: DEFAULT_CUSTOM_GROUND,
-  // A new install starts on the Silk wallpaper (#139); a kept look keeps its own (KEPT_LOOK).
-  wallpaper: 'silk',
+  // A new install starts on the style's own wallpaper. The Silk is gone (#158, his word on APK 128:
+  // screen changes stuttered with it); a look kept with it takes the style's own (checkedLook).
+  wallpaper: 'auto',
   wallpaperPhoto: null,
   font: 'sans',
   textSize: 'normal',

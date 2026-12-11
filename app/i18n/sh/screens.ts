@@ -377,7 +377,6 @@ export const screens: Record<string, string> = {
   "Shows only the chats with messages not read": "Prikazuje samo razgovore s nepročitanim porukama",
   "Unread": "Nepročitano",
   "All read": "Sve pročitano",
-  "Tap to add one": "Dodirni da dodaš",
   "in {n} chat": "u {n} razgovoru",
   "in {n} chats": "u {n} razgovoru | u {n} razgovora | u {n} razgovora",
   "Good afternoon": "Dobar dan",

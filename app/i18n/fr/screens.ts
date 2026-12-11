@@ -377,7 +377,6 @@ export const screens: Record<string, string> = {
   "Shows only the chats with messages not read": "Montre seulement les discussions avec des messages non lus",
   "Unread": "Non lus",
   "All read": "Tout est lu",
-  "Tap to add one": "Touche pour en ajouter un",
   "in {n} chat": "dans {n} discussion",
   "in {n} chats": "dans {n} discussions",
   "Good afternoon": "Bon après-midi",

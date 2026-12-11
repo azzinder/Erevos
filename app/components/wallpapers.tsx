@@ -14,11 +14,10 @@ import { dotsXml, gridXml, seeded, starsXml } from '../lib/wallpaper-svg';
 
 import { gradientStyle } from './glass';
 import { useSealedPhoto } from './sealed-photo';
-import { Silk } from './silk';
 import { useMotion } from '../theme/context';
 
 // The wallpapers chosen in Appearance, drawn behind the screens of any style (components/backdrop.tsx):
-// dots, a grid, slanted stripes, stars, soft circles of light, a gradient, or silk (components/silk.tsx). Each lies on the
+// dots, a grid, slanted stripes, stars, soft circles of light, or a gradient (the Silk went, #158). Each lies on the
 // style's own ground and is drawn in its accent, faintly, so the screens' text reads over it as it
 // does on the plain ground. The dots, the grid and the stars are each one picture (lib/wallpaper-svg.ts),
 // the stripes and the circles a few views; the stars and circles are placed by a fixed seed, so they
@@ -109,7 +108,6 @@ function Photo({ photo, ground, dark }: { photo: PhotoRef | null; ground: string
 
 export function WallpaperView({ pattern, width, height, ground, accent, dark, photo = null }: Props) {
   const moving = useMotion();
-  if (pattern === 'silk') return <Silk ground={ground} accent={accent} dark={dark} moving={moving} />;
   const ink = withAlpha(accent, pattern === 'grid' ? (dark ? 0.14 : 0.12) : pattern === 'stripes' ? (dark ? 0.07 : 0.06) : dark ? 0.32 : 0.28);
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: ground, overflow: 'hidden' }]} shouldRasterizeIOS>

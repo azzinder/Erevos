@@ -33,7 +33,7 @@ import {
 } from '../theme/colors';
 import { rawAccent, withAlpha } from '../theme/colors';
 import { backdropKind, GLASS_KINDS, glassSide, inkGround, paneFrame, withLook } from '../theme/glass';
-import { changeLook, checkedLook, DEFAULT_LOOK, KEPT_LOOK, loadLockScreenLook, saveLockScreenLook } from '../theme/look';
+import { changeLook, checkedLook, DEFAULT_LOOK, KEPT_LOOK, WALLPAPERS, loadLockScreenLook, saveLockScreenLook } from '../theme/look';
 import { LPHL_PALETTES } from '../theme/lphl-palettes';
 import { store } from './secure-memory';
 
@@ -324,13 +324,13 @@ test('a wallpaper lies behind the screens of any style', () => {
   assert.equal(checkedLook({ ...DEFAULT_LOOK, wallpaper: 'bokeh' }).wallpaper, 'bokeh');
   assert.equal(checkedLook({ ...DEFAULT_LOOK, wallpaper: 'photo' }).wallpaper, 'auto');
   assert.equal(checkedLook({}).wallpaper, 'auto');
-  // Silk (#139): a new install starts on it, under glass; a kept look never moves to it by itself.
-  assert.equal(DEFAULT_LOOK.wallpaper, 'silk');
+  // No Silk (#158): a new install starts on the style's own, under glass; a look kept with the Silk takes the style's own.
+  assert.equal(DEFAULT_LOOK.wallpaper, 'auto');
   assert.equal(DEFAULT_LOOK.look, 'glass');
-  assert.equal(checkedLook(null).wallpaper, 'silk');
-  assert.equal(checkedLook({ ...DEFAULT_LOOK, wallpaper: 'silk' }).wallpaper, 'silk');
+  assert.equal(checkedLook(null).wallpaper, 'auto');
+  assert.equal(checkedLook({ ...DEFAULT_LOOK, wallpaper: 'silk' }).wallpaper, 'auto');
+  assert.ok(!(WALLPAPERS as string[]).includes('silk'));
   assert.equal(checkedLook({ look: 'glass' }).wallpaper, 'auto');
-  assert.equal(backdropKind('modernist', 'glass', 'silk'), 'pattern');
 });
 
 test('a photo wallpaper keeps its photo in the space, and the password screen\'s copy leaves it out', async () => {

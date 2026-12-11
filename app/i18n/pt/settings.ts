@@ -114,7 +114,6 @@ export const settings: Record<string, string> = {
   'Stars': 'Estrelas',
   'Lights': 'Luzes',
   'Gradient': 'Degradê',
-  'Silk': 'Seda',
   'System': 'Sistema',
   'Light': 'Claro',
   'Dark': 'Escuro',
