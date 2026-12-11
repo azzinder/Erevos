@@ -164,7 +164,6 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
         style,
       ]}
     >
-      {glass ? <GlassUnder radius={radius.lg} /> : null}
       {children}
     </View>
   );

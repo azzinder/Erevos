@@ -75,9 +75,8 @@ test('the blur shows through: default tint in light, its own radius, thin ground
   assert.match(blur, /blurReductionFactor=\{PHONE_BLUR_REDUCTION\}/);
   assert.match(blur, /tint=\{scheme === 'dark' \? 'dark' : 'default'\}/);
   assert.match(read('components/bottom-bar.tsx'), /withAlpha\(colors\.background, blurs \? 0\.22 : 0\.96\)/);
-  assert.match(read('components/glass-blur.tsx'), /backgroundColor: withAlpha\(colors\.surface, GLASS_PANE_ALPHA\)/);
-  assert.match(read('components/glass-blur.tsx'), /export const GLASS_PANE_ALPHA = 0\.25;/);
-  assert.match(read('components/home-top.tsx'), /: \(glass\?\.backgroundColor \?\? colors\.surface\)/);
+  assert.match(read('components/home-top.tsx'), /glass \? withAlpha\(colors\.surface, GLASS_PANE_ALPHA\)/);
+  assert.match(read('theme/glass.ts'), /export const GLASS_PANE_ALPHA = 0\.25;/);
 });
 
 test('glass cards catch light on their upper edge, with no shadow (his «glow?» on 131)', () => {
@@ -85,13 +84,19 @@ test('glass cards catch light on their upper edge, with no shadow (his «glow?»
   assert.match(read('components/home-top.tsx'), /borderTopColor: on \? withAlpha\(colors\.primary, 0\.7\) : \(glass\?\.borderTopColor \?\? colors\.border\)/);
 });
 
-test('glass everywhere as on the Unread and Ways tiles: rows, cards, services and search (#173)', () => {
+test('glass everywhere as on the Unread and Ways tiles, with no blur of their own (#173, FABLE! φ1 φ2)', async () => {
+  const { paneColor } = await import('../theme/glass');
+  // Light: white tint 0.22, a white pane at 0.25 over it: white at 0.415.
+  assert.equal(paneColor('light', '#FFFFFF'), 'rgba(255, 255, 255, 0.415)');
+  // Dark: a see-through surface counts its own alpha.
+  assert.equal(paneColor('dark', 'rgba(25, 25, 25, 1)'), 'rgba(25, 25, 25, 0.509)');
   const row = read('components/chat-row.tsx');
   assert.match(row, /pane && glass,/);
-  assert.match(row, /\{pane && glass \? <GlassUnder radius=\{24\} \/> : null\}/);
+  assert.doesNotMatch(row, /GlassUnder/);
   const ui = read('components/ui.tsx');
   assert.match(ui, /glass && \{ \.\.\.glass, borderWidth: Math\.max\(1, shape\.cardBorder\) \}/);
-  assert.match(ui, /\{glass \? <GlassUnder radius=\{radius\.lg\} \/> : null\}/);
+  assert.doesNotMatch(ui.slice(ui.indexOf('export function Card('), ui.indexOf('type ButtonKind')), /GlassUnder/);
   assert.match(read('components/services.tsx'), /\[styles\.button, glass, pressed && styles\.pressed\]/);
   assert.match(read('app/index.tsx'), /\[styles\.searchButton, glassPane,/);
+  assert.doesNotMatch(read('components/glass-blur.tsx').slice(read('components/glass-blur.tsx').indexOf('export function useGlassPane')), /overflow: 'hidden', backgroundColor: paneColor/);
 });

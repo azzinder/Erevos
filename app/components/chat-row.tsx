@@ -19,7 +19,7 @@ import { KeyFace } from './key-face';
 import { MyselfFace } from './myself-face';
 import { NetworkPicture } from './network-picture';
 import { font, Text } from './ui';
-import { GlassUnder, useGlassPane } from './glass-blur';
+import { useGlassPane } from './glass-blur';
 
 const MARKS = ['✓', '✓✓', '✓✓✓'];
 
@@ -124,7 +124,6 @@ export function ChatRow({
       accessibilityLabel={`${name}${online ? t(', online') : ''}${row.unread ? t(', {n} not read', { n: row.unread }) : row.marked ? t(', marked as not read') : ''}`}
       style={({ pressed }) => [styles.row, lit && styles.lit, pane && styles.pane, pane && glass, pane && lit && styles.paneLit, pressed && styles.pressed]}
     >
-      {pane && glass ? <GlassUnder radius={24} /> : null}
       <RowFace row={row} size={52} online={online} hidden={hidden} />
       <View style={styles.rowBody}>
         <View style={styles.rowLine}>

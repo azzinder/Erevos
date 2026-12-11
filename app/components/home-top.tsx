@@ -21,7 +21,7 @@ import { RowFace, rowHref } from './chat-row';
 import { BellIcon, SmsIcon } from './icons';
 import { MyselfFace } from './myself-face';
 import { fontStyle, Text } from './ui';
-import { GlassUnder, useGlassPane } from './glass-blur';
+import { GLASS_PANE_ALPHA, GlassUnder, useGlassPane } from './glass-blur';
 
 // The top of the home screen (#139, lib/home-summary.ts): the greeting, large, in the edition's
 // colours; tiles (#145 Η, bento): what is not read, large, in a lit ring, the reminder and the ways
@@ -125,7 +125,7 @@ export function SummaryCards({ rows, unreadOnly, onUnread, ways, waiting }: {
     gap: 2,
     padding: space.md,
     borderRadius: radius.xl,
-    backgroundColor: on ? withAlpha(colors.primary, 0.14) : (glass?.backgroundColor ?? colors.surface),
+    backgroundColor: on ? withAlpha(colors.primary, 0.14) : glass ? withAlpha(colors.surface, GLASS_PANE_ALPHA) : colors.surface,
     borderWidth: 1,
     borderColor: on ? withAlpha(colors.primary, 0.5) : colors.border,
     // Light caught on the glass's upper edge (his «glow?» on APK 131): a thin line, no shadow, so
