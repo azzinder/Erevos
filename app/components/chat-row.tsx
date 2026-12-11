@@ -19,6 +19,7 @@ import { KeyFace } from './key-face';
 import { MyselfFace } from './myself-face';
 import { NetworkPicture } from './network-picture';
 import { font, Text } from './ui';
+import { GlassUnder, useGlassPane } from './glass-blur';
 
 const MARKS = ['✓', '✓✓', '✓✓✓'];
 
@@ -101,6 +102,8 @@ export function ChatRow({
   const { colors, look } = useTheme();
   // Under the glass in panes, each row is a pane of its own over the wallpaper (#139).
   const pane = look.look === 'glass' && look.glassKind === 'cards' && takesGlass(look.style);
+  // And on the phone, real glass, as the tiles above them (#173).
+  const glass = useGlassPane();
   const name = shownName(row);
   // A chat with something new glows softly, so it stands out before its number is read (#145 Θ1).
   // A muted one stays plain, as its number does.
@@ -119,8 +122,9 @@ export function ChatRow({
       onPress={onOpen ?? (() => router.push(rowHref(row, hidden) as Href))}
       accessibilityRole="button"
       accessibilityLabel={`${name}${online ? t(', online') : ''}${row.unread ? t(', {n} not read', { n: row.unread }) : row.marked ? t(', marked as not read') : ''}`}
-      style={({ pressed }) => [styles.row, lit && styles.lit, pane && styles.pane, pane && lit && styles.paneLit, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, lit && styles.lit, pane && styles.pane, pane && glass, pane && lit && styles.paneLit, pressed && styles.pressed]}
     >
+      {pane && glass ? <GlassUnder radius={24} /> : null}
       <RowFace row={row} size={52} online={online} hidden={hidden} />
       <View style={styles.rowBody}>
         <View style={styles.rowLine}>

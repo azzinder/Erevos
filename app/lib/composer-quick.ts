@@ -69,6 +69,8 @@ export function quickTiles<T extends { key: string; icon: string }>(
 export const FLIP_AWAY_MS = 420;
 /** How long it takes to turn the rest of the way to its other face, slowing down and coming back into view, ms. */
 export const FLIP_BACK_MS = 520;
+/** How long the bar takes to grow to its tiles or back, and the chat above it to make room, ms (#175): as long as it takes to come round. */
+export const GLIDE_MS = FLIP_BACK_MS;
 
 /** How many coloured tiles stand in a row of the turned bar (#169). */
 export const TILE_COLUMNS = 4;

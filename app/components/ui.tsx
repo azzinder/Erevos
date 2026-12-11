@@ -30,7 +30,7 @@ import { press, tap } from '../lib/haptics';
 import { plural, t } from '../lib/i18n';
 
 import { useGlassBlur, useGlassLift } from './glass';
-import { GlassBeside, GlassUnder, useScreenBlurs } from './glass-blur';
+import { GlassBeside, GlassUnder, useGlassPane, useScreenBlurs } from './glass-blur';
 import { EyeIcon } from './icons';
 import { Rise } from './rise';
 import { KeyboardAvoidingView, KeyboardAwareScrollView } from './keyboard';
@@ -146,6 +146,8 @@ export function Page({ children, style }: { children: ReactNode; style?: StylePr
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const colors = useColors();
   const lift = useGlassLift();
+  // Real glass on the phone, as the home's tiles (#173).
+  const glass = useGlassPane();
   return (
     <View
       style={[
@@ -158,9 +160,11 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
           borderColor: colors.border,
         },
         lift,
+        glass && { ...glass, borderWidth: Math.max(1, shape.cardBorder) },
         style,
       ]}
     >
+      {glass ? <GlassUnder radius={radius.lg} /> : null}
       {children}
     </View>
   );

@@ -12,6 +12,11 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **The greeting always fits, glass everywhere, and a smooth «+» (#172, #173, #175)**: the phone itself
+  now makes the greeting smaller until it fits on one line, so a long name is never cut under the lock
+  button. The chats' rows, cards, the services button and the search button are glass like the Unread
+  and Ways tiles. When «+» turns the bar into tiles, or «More» opens, the chat above makes room
+  smoothly instead of jumping.
 - **The greeting fits, and the glass shows its blur (#170, #171)**: the greeting is drawn at the weight
   it is measured at, so it no longer runs under the lock button; a name in capitals is called in
   capitals («ΝΕΚΤΑΡΙΕ»). On the phone the glass blurs more softly, so what lies behind it shows

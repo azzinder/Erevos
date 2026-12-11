@@ -137,18 +137,22 @@ test('a message held down lifts with the motion effects on, and is the sheet wit
   assert.match(menu, /<Sheet visible=\{visible\} onClose=\{onClose\}>/);
 });
 
-test('a chat swiped read waits for its Undo before it is read; a long greeting is fitted on phones', () => {
+test('a chat swiped read waits for its Undo before it is read; a long greeting is fitted on phones', async () => {
   const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
   assert.match(home, /toRead\(\[item\]\)\.length > 0\n\s+\? \(\) => swipeRead\(item\)/);
   assert.match(home, /onUnread=\{listPlace && !item\.sms && !item\.marked/);
   assert.match(home, /offerUndo\(\{\s*text: t\('Marked read in a moment, as if you opened it\.'\)/);
   assert.match(home, /\}, UNDO_SHOWS \* 1000\);/);
   const top = readFileSync(new URL('../components/home-top.tsx', import.meta.url), 'utf8');
-  assert.match(top, /const fit = room > 0 && natural > fits \?/);
-  // Drawn at the weight it was measured at, held to the measured width, with room to spare (#170).
-  assert.match(top, /fontWeight=\{font\.fontWeight === 'normal' \? 'normal' : '800'\}/);
-  assert.match(top, /textLength=\{drawnWidth\} lengthAdjust="spacingAndGlyphs"/);
-  assert.match(top, /const fits = room \* 0\.96;/);
+  // On a phone the phone's own text layout fits the greeting to its room on one line, letter by
+  // letter in the gradient's colours: no hand measure, no SVG text, which cut the name (#172).
+  assert.match(top, /numberOfLines=\{1\} adjustsFontSizeToFit minimumFontScale=\{GREETING_SMALLEST\}/);
+  assert.doesNotMatch(top, /SvgText|textLength/);
+  const { gradientAt, GREETING_SMALLEST } = await import('../lib/home-summary');
+  assert.equal(gradientAt('#000000', '#808080', '#FFFFFF', 0), '#000000');
+  assert.equal(gradientAt('#000000', '#808080', '#FFFFFF', 0.6), '#808080');
+  assert.equal(gradientAt('#000000', '#808080', '#FFFFFF', 1), '#FFFFFF');
+  assert.ok(GREETING_SMALLEST <= 0.5);
 });
 
 test('the search narrowed: by kind, words or none, how far back, chat and who; the words lit as written', async () => {

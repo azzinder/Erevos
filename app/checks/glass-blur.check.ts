@@ -75,9 +75,23 @@ test('the blur shows through: default tint in light, its own radius, thin ground
   assert.match(blur, /blurReductionFactor=\{PHONE_BLUR_REDUCTION\}/);
   assert.match(blur, /tint=\{scheme === 'dark' \? 'dark' : 'default'\}/);
   assert.match(read('components/bottom-bar.tsx'), /withAlpha\(colors\.background, blurs \? 0\.22 : 0\.96\)/);
-  assert.match(read('components/home-top.tsx'), /blurs \? withAlpha\(colors\.surface, 0\.25\)/);
+  assert.match(read('components/glass-blur.tsx'), /backgroundColor: withAlpha\(colors\.surface, GLASS_PANE_ALPHA\)/);
+  assert.match(read('components/glass-blur.tsx'), /export const GLASS_PANE_ALPHA = 0\.25;/);
+  assert.match(read('components/home-top.tsx'), /: \(glass\?\.backgroundColor \?\? colors\.surface\)/);
 });
 
 test('glass cards catch light on their upper edge, with no shadow (his «glow?» on 131)', () => {
-  assert.match(read('components/home-top.tsx'), /borderTopColor: on \? withAlpha\(colors\.primary, 0\.7\) : blurs \? withAlpha\('#FFFFFF'/);
+  assert.match(read('components/glass-blur.tsx'), /borderTopColor: withAlpha\('#FFFFFF', scheme === 'dark' \? 0\.28 : 0\.9\)/);
+  assert.match(read('components/home-top.tsx'), /borderTopColor: on \? withAlpha\(colors\.primary, 0\.7\) : \(glass\?\.borderTopColor \?\? colors\.border\)/);
+});
+
+test('glass everywhere as on the Unread and Ways tiles: rows, cards, services and search (#173)', () => {
+  const row = read('components/chat-row.tsx');
+  assert.match(row, /pane && glass,/);
+  assert.match(row, /\{pane && glass \? <GlassUnder radius=\{24\} \/> : null\}/);
+  const ui = read('components/ui.tsx');
+  assert.match(ui, /glass && \{ \.\.\.glass, borderWidth: Math\.max\(1, shape\.cardBorder\) \}/);
+  assert.match(ui, /\{glass \? <GlassUnder radius=\{radius\.lg\} \/> : null\}/);
+  assert.match(read('components/services.tsx'), /\[styles\.button, glass, pressed && styles\.pressed\]/);
+  assert.match(read('app/index.tsx'), /\[styles\.searchButton, glassPane,/);
 });

@@ -7,6 +7,7 @@ import { createContext, useContext, useEffect, useId, useMemo, useRef, useState,
 import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { noteWhileLocked } from '../lib/debug-log';
+import { withAlpha } from '../theme/colors';
 import { useTheme } from '../theme/context';
 import { glassSide, PHONE_BLUR_GROUND, PHONE_BLUR_INTENSITY, PHONE_BLUR_REDUCTION, phoneBlurs } from '../theme/glass';
 
@@ -189,6 +190,24 @@ export function WallTarget({ layers, children }: { layers: ReactNode; children: 
 export function useScreenBlurs(): boolean {
   return useContext(ScreenGlass) !== null;
 }
+
+/**
+ * A pane of glass in the screen's flow (a card, a chat's row, a button), as the Unread and Ways
+ * tiles are (#173, his word on APK 132: «όλα τα υπόλοιπα πρέπει να γίνουν έτσι»): where the phone
+ * blurs, the pane's colour thin over the blurred wallpaper and light caught on its upper edge; put
+ * <GlassUnder> first inside it. Null where the phone does not blur: the pane keeps its own look.
+ */
+export function useGlassPane(): ViewStyle | null {
+  const blurs = useGlassBlurs();
+  const { colors, scheme } = useTheme();
+  return useMemo(
+    () => (blurs ? { overflow: 'hidden', backgroundColor: withAlpha(colors.surface, GLASS_PANE_ALPHA), borderTopColor: withAlpha('#FFFFFF', scheme === 'dark' ? 0.28 : 0.9) } : null),
+    [blurs, colors.surface, scheme],
+  );
+}
+
+/** How much of a pane's own colour lies over the blur: as on the Unread and Ways tiles (#171, #173). */
+export const GLASS_PANE_ALPHA = 0.25;
 
 /** A glass bar's own colour where the phone blurs under it (lighter, to show the blur), or null to keep its own. */
 export function useGlassGround(): ViewStyle | null {

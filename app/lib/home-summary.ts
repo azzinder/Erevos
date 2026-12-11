@@ -5,6 +5,7 @@
 import { mark } from './i18n';
 import type { InboxRow } from './inbox';
 import { isDue, isWaiting, type Note } from '../lock/myself-data';
+import { mixHex } from '../theme/colors';
 
 // The top of the home screen (#139): a greeting by the hour, what is not read yet and the next
 // reminder, in two cards; the pinned chats in a row of faces.
@@ -35,4 +36,14 @@ export function shownReminder(notes: readonly Note[], now: number): { note: Note
 export function splitPinned<R extends { pinned?: boolean; invited?: boolean }>(rows: readonly R[], on: boolean): { faces: R[]; rest: R[] } {
   if (!on) return { faces: [], rest: [...rows] };
   return { faces: rows.filter((row) => row.pinned && !row.invited), rest: rows.filter((row) => !(row.pinned && !row.invited)) };
+}
+
+/** How small the greeting may get to stay on one line: a long name in capitals still fits (#172). */
+export const GREETING_SMALLEST = 0.5;
+
+/** The colour at a place (0 to 1) along the greeting's gradient: the text's colour until 0.1, the middle at 0.6, the accent at the end. */
+export function gradientAt(from: string, mid: string, to: string, at: number): string {
+  if (at <= 0.1) return from;
+  if (at <= 0.6) return mixHex(from, mid, (at - 0.1) / 0.5);
+  return mixHex(mid, to, Math.min(1, (at - 0.6) / 0.4));
 }

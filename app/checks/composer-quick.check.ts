@@ -49,7 +49,7 @@ test('the bar turns over like a card: its face changes only edge on, the field g
   assert.match(bar, /const swapping = face && !value && quickKeys !== '';/);
   assert.match(bar, /if \(!moving \|\| quiet\) \{\n\s+flip\.setValue\(0\);\n\s+showFace\(panelOpen\);/);
   // The other face shows once the bar is edge on, then it comes back round.
-  assert.match(bar, /away\.start\(\(\{ finished \}\) => \{\n\s+if \(!finished\) return;\n\s+showFace\(panelOpen\);/);
+  assert.match(bar, /away\.start\(\(\{ finished \}\) => \{\n\s+if \(!finished\) return;\n(\s+\/\/.*\n)*\s+glide\(\);\n\s+showFace\(panelOpen\);/);
   assert.match(bar, /flip\.setValue\(-way\);/);
   // A card about the level line through its middle, fading edge on.
   assert.match(bar, /transform: \[\{ perspective: 900 \}, \{ rotateX: turn \}\], opacity: fade/);
@@ -102,4 +102,14 @@ test('#169: the tiles in their grid order, each in its own colour', () => {
   for (const [key, ground] of Object.entries(TILE_COLORS)) assert.ok(contrast('#ffffff', ground) >= 3, `${key} ${ground} ${contrast('#ffffff', ground).toFixed(2)}`);
   // Names on two lines, centred, all the same height.
   assert.match(read('../components/composer.tsx'), /numberOfLines=\{2\} style=\{\{ color: colors\.text, fontSize: 11\.5, lineHeight: 14, height: 28, textAlign: 'center'/);
+});
+
+test('the chat makes room for the tiles smoothly, not in one jump (#175)', async () => {
+  const { GLIDE_MS, FLIP_BACK_MS } = await import('../lib/composer-quick');
+  assert.equal(GLIDE_MS, FLIP_BACK_MS);
+  const composer = read('../components/composer.tsx');
+  assert.match(composer, /if \(moving && native\) LayoutAnimation\.configureNext\(\{ duration: GLIDE_MS, update: \{ type: LayoutAnimation\.Types\.easeInEaseOut \} \}\);/);
+  // As the bar comes round, and as «More» opens or closes.
+  assert.match(composer, /glide\(\);\n\s+showFace\(panelOpen\);/);
+  assert.match(composer, /glide\(\);\n\s+setMore\(\(was\) => !was\);/);
 });

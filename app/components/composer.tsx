@@ -4,10 +4,10 @@
 
 import { useIsFocused } from 'expo-router';
 import { createContext, useContext, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
-import { ActivityIndicator, Animated, BackHandler, Easing, Keyboard, Modal, Platform, Pressable, ScrollView, TextInput, View, useWindowDimensions, type AccessibilityActionEvent, type GestureResponderEvent, type NativeSyntheticEvent, type TextInputKeyPressEvent, type TextStyle, type HostInstance, type TextInputInstance } from 'react-native';
+import { ActivityIndicator, Animated, BackHandler, Easing, Keyboard, LayoutAnimation, Modal, Platform, Pressable, ScrollView, TextInput, View, useWindowDimensions, type AccessibilityActionEvent, type GestureResponderEvent, type NativeSyntheticEvent, type TextInputKeyPressEvent, type TextStyle, type HostInstance, type TextInputInstance } from 'react-native';
 
 import { MicGlow } from './mic-glow';
-import { FLIP_AWAY_MS, FLIP_BACK_MS, quickOrder, tileColor, TILE_COLUMNS, quickTiles } from '../lib/composer-quick';
+import { FLIP_AWAY_MS, FLIP_BACK_MS, GLIDE_MS, quickOrder, tileColor, TILE_COLUMNS, quickTiles } from '../lib/composer-quick';
 import { withDictated } from '../lib/dictate';
 import { press, tap } from '../lib/haptics';
 import { t } from '../lib/i18n';
@@ -501,6 +501,9 @@ export function Composer({
     const away = Animated.timing(flip, { toValue: way, duration: FLIP_AWAY_MS, easing: Easing.in(Easing.cubic), useNativeDriver: native });
     away.start(({ finished }) => {
       if (!finished) return;
+      // The bar grows to its tiles, or back to the field, as it comes round, and the chat above it
+      // makes room as smoothly, not in one jump (#175, his word on APK 132).
+      glide();
       showFace(panelOpen);
       flip.setValue(-way);
       back = Animated.timing(flip, { toValue: 0, duration: FLIP_BACK_MS, easing: Easing.out(Easing.cubic), useNativeDriver: native });
@@ -515,6 +518,12 @@ export function Composer({
     // Only as it opens or closes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [panelOpen]);
+  // The next change of size eases in, over the time the bar takes to come round, and moves what
+  // is around it with it (the chat's messages above the bar, #175); with the motion effects off,
+  // or in a browser, it is simply there.
+  const glide = () => {
+    if (moving && native) LayoutAnimation.configureNext({ duration: GLIDE_MS, update: { type: LayoutAnimation.Types.easeInEaseOut } });
+  };
   const turn = flip.interpolate({ inputRange: [-1, 1], outputRange: ['-90deg', '90deg'] });
   // Fading as it turns edge on, coming back as it turns to face again (his word 12-10).
   const fade = flip.interpolate({ inputRange: [-1, 0, 1], outputRange: [0.15, 1, 0.15] });
@@ -1033,7 +1042,10 @@ export function Composer({
             {quickRest ? (
               <View style={{ alignItems: 'center', paddingTop: space.sm }}>
                 <Pressable
-                  onPress={() => setMore((was) => !was)}
+                  onPress={() => {
+                    glide();
+                    setMore((was) => !was);
+                  }}
                   accessibilityRole="button"
                   accessibilityLabel={more ? t('Fewer ways to send') : t('More ways to send')}
                   accessibilityState={{ expanded: more }}

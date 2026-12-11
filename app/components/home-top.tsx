@@ -5,10 +5,10 @@
 import { router, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, View, type TextStyle } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, Stop, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 import { press } from '../lib/haptics';
-import { shownReminder, unreadSummary } from '../lib/home-summary';
+import { gradientAt, GREETING_SMALLEST, shownReminder, unreadSummary } from '../lib/home-summary';
 import { t, plural } from '../lib/i18n';
 import { rowTime, shownName, type InboxRow } from '../lib/inbox';
 import { live } from '../lib/live-place';
@@ -21,7 +21,7 @@ import { RowFace, rowHref } from './chat-row';
 import { BellIcon, SmsIcon } from './icons';
 import { MyselfFace } from './myself-face';
 import { fontStyle, Text } from './ui';
-import { GlassUnder, useGlassBlurs } from './glass-blur';
+import { GlassUnder, useGlassPane } from './glass-blur';
 
 // The top of the home screen (#139, lib/home-summary.ts): the greeting, large, in the edition's
 // colours; tiles (#145 Η, bento): what is not read, large, in a lit ring, the reminder and the ways
@@ -29,17 +29,16 @@ import { GlassUnder, useGlassBlurs } from './glass-blur';
 
 /**
  * Words large and in a gradient, from the text's colour through the accent: the greeting. In a
- * browser the text itself is clipped to the gradient; on a phone it is drawn as SVG, as wide as the
- * room it has, and a greeting longer than that is drawn smaller to fit (an SVG text never shrinks or
- * ends in «…» by itself): its own width is read from an unseen Text first.
+ * browser the text itself is clipped to the gradient. On a phone each letter takes its own step of
+ * the gradient, and the phone's own text layout shrinks the words to the room they have, on one
+ * line (#172): measuring them by hand and drawing them as SVG cut the name on APK 130, 131 and 132,
+ * since the SVG drawing came out wider than the measure, whatever it was held to.
  */
 export function GradientWords({ words, size = 40 }: { words: string; size?: number }) {
   const { colors } = useTheme();
   const mid = greetingMid(colors);
   const font = fontStyle('800') ?? {};
   const look: TextStyle = { fontSize: size, lineHeight: Math.round(size * 1.12), fontWeight: '800', letterSpacing: -size * 0.033 };
-  const [room, setRoom] = useState(0);
-  const [natural, setNatural] = useState(0);
   if (Platform.OS === 'web') {
     const clip = {
       backgroundImage: `linear-gradient(100deg, ${colors.text} 10%, ${mid} 60%, ${colors.accentText})`,
@@ -53,39 +52,15 @@ export function GradientWords({ words, size = 40 }: { words: string; size?: numb
       </Text>
     );
   }
-  // A little room to spare: the drawing and the measure need not agree to the pixel (#170). The
-  // drawing takes the weight the measure does: a style's own bold face comes with weight «normal»
-  // (fontStyle), and drawn at 800 on top of it, Android made it bolder still, and wider (#170).
-  const fits = room * 0.96;
-  const fit = room > 0 && natural > fits ? Math.max(12, Math.floor((size * fits) / natural)) : size;
-  // The words drawn may come out wider than measured (the drawing's bold is not the text's, #170 on
-  // APK 130: the name ran under the lock button): so they are held to the measured width, never
-  // more than the room.
-  const drawnWidth = Math.min(fits, Math.ceil((natural * fit) / size));
-  const height = Math.round(size * 1.2);
+  const letters = Array.from(words);
   return (
-    <View accessible accessibilityRole="header" accessibilityLabel={words} style={{ height, alignSelf: 'stretch' }} onLayout={(e) => setRoom(e.nativeEvent.layout.width)}>
-      {/* Unseen and with room to spare, to read how wide the words are at their full size. */}
-      <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', left: 0, top: 0, width: 4000, opacity: 0 }}>
-        <Text style={[look, font, { alignSelf: 'flex-start' }]} numberOfLines={1} onLayout={(e) => setNatural(Math.ceil(e.nativeEvent.layout.width))}>
-          {words}
+    <Text accessibilityRole="header" accessibilityLabel={words} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={GREETING_SMALLEST} style={[look, font, { color: colors.text }]}>
+      {letters.map((letter, i) => (
+        <Text key={i} style={{ color: gradientAt(colors.text, mid, colors.accentText, letters.length < 2 ? 0 : i / (letters.length - 1)) }}>
+          {letter}
         </Text>
-      </View>
-      {room > 0 && natural > 0 ? (
-        <Svg width="100%" height={height}>
-          <Defs>
-            <LinearGradient id="words" x1="0" y1="0" x2="1" y2="0.2">
-              <Stop offset="0.1" stopColor={colors.text} />
-              <Stop offset="0.6" stopColor={mid} />
-              <Stop offset="1" stopColor={colors.accentText} />
-            </LinearGradient>
-          </Defs>
-          <SvgText x="0" y={Math.round(fit * 0.92 + (size - fit) * 0.6)} fill="url(#words)" fontSize={fit} fontWeight={font.fontWeight === 'normal' ? 'normal' : '800'} fontFamily={font.fontFamily} letterSpacing={-fit * 0.033} textLength={drawnWidth} lengthAdjust="spacingAndGlyphs">
-            {words}
-          </SvgText>
-        </Svg>
-      ) : null}
-    </View>
+      ))}
+    </Text>
   );
 }
 
@@ -143,19 +118,19 @@ export function SummaryCards({ rows, unreadOnly, onUnread, ways, waiting }: {
   const { colors, scheme } = useTheme();
   const unread = unreadSummary(rows);
   // Real glass on the phone (#165): the wallpaper blurred under each card, its colour lighter over it.
-  const blurs = useGlassBlurs();
+  const glass = useGlassPane();
   const card = (on: boolean) => ({
-    overflow: blurs ? ('hidden' as const) : undefined,
+    overflow: glass ? ('hidden' as const) : undefined,
     minWidth: 0,
     gap: 2,
     padding: space.md,
     borderRadius: radius.xl,
-    backgroundColor: on ? withAlpha(colors.primary, 0.14) : blurs ? withAlpha(colors.surface, 0.25) : colors.surface,
+    backgroundColor: on ? withAlpha(colors.primary, 0.14) : (glass?.backgroundColor ?? colors.surface),
     borderWidth: 1,
     borderColor: on ? withAlpha(colors.primary, 0.5) : colors.border,
     // Light caught on the glass's upper edge (his «glow?» on APK 131): a thin line, no shadow, so
     // it costs no frames.
-    borderTopColor: on ? withAlpha(colors.primary, 0.7) : blurs ? withAlpha('#FFFFFF', scheme === 'dark' ? 0.28 : 0.9) : colors.border,
+    borderTopColor: on ? withAlpha(colors.primary, 0.7) : (glass?.borderTopColor ?? colors.border),
   });
   const label = (words: string) => (
     <Text variant="overline" tone="faint" numberOfLines={1}>
