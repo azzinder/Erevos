@@ -102,7 +102,8 @@ test('what is not an invite by SMS is not taken for one', () => {
     return `${TEXT_INVITE_PAGE}#${Buffer.from(copy).toString('base64url')}`;
   };
   assert.equal(parseTextInvite(changed(0, 2)), null);
-  assert.equal(parseTextInvite(changed(1, 4)), null);
+  // Flags past the three it knows (byte 1 over 7): 4 alone is a card invite, which random bytes after it may make whole.
+  assert.equal(parseTextInvite(changed(1, 8)), null);
   assert.equal(parseTextInvite(`${TEXT_INVITE_PAGE}#${Buffer.from(bytes.subarray(0, 94)).toString('base64url')}`), null);
   // A name longer than the rest of the link says.
   assert.equal(parseTextInvite(changed(126, 120)), null);
