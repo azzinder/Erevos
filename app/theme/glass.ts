@@ -523,16 +523,10 @@ export function barColor(side: GlassSide): string {
 export const GLASS_PANE_ALPHA = 0.25;
 
 /**
- * The colour a tile shows over the wallpaper, as one colour: expo-blur's tint (dark: 25,25,25 at
- * 0.69 × intensity 50%; «default»: white at 0.44 × 50%), then the pane's own colour at
- * GLASS_PANE_ALPHA over it.
+ * The colour a tile shows over the wallpaper, as one colour: expo-blur's tint alone (dark: 25,25,25
+ * at 0.69 × intensity 50%; «default»: white at 0.44 × 50%). The tile's own ground lies under its
+ * opaque blur and is not seen (FABLE! σ1, ν1), so a pane in this colour matches the tile.
  */
-export function paneColor(scheme: 'light' | 'dark', surface: string): string {
-  const tint = scheme === 'dark' ? { rgb: [25, 25, 25], a: 0.345 } : { rgb: [255, 255, 255], a: 0.22 };
-  const m = /^rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\s*\)$/.exec(surface);
-  const hex = surface.replace('#', '');
-  const top = m ? { rgb: [Number(m[1]), Number(m[2]), Number(m[3])], a: (m[4] === undefined ? 1 : Number(m[4])) * GLASS_PANE_ALPHA } : { rgb: [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16)), a: GLASS_PANE_ALPHA };
-  const a = top.a + tint.a * (1 - top.a);
-  const rgb = top.rgb.map((c, i) => Math.round((c * top.a + tint.rgb[i] * tint.a * (1 - top.a)) / a));
-  return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${Math.round(a * 1000) / 1000})`;
+export function paneColor(scheme: 'light' | 'dark'): string {
+  return scheme === 'dark' ? 'rgba(25, 25, 25, 0.345)' : 'rgba(255, 255, 255, 0.22)';
 }

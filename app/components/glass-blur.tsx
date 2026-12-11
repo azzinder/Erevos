@@ -195,7 +195,7 @@ export function useScreenBlurs(): boolean {
 /**
  * A pane of glass in the screen's flow (a card, a chat's row, a button), looking as the Unread and
  * Ways tiles do (#173, his word on APK 132: «όλα τα υπόλοιπα πρέπει να γίνουν έτσι»), where the
- * phone blurs: the colour those tiles show (the blur's own tint, then the pane's colour over it) and
+ * phone blurs: the colour those tiles show (the blur's own tint) and
  * light caught on the upper edge. With NO blur of its own (FABLE! φ2): a blur holds a layer the size
  * of the whole screen, one per row or card would cost hundreds of MB and re-blur at each scroll,
  * and the smooth wallpaper under a pane looks the same blurred or not. Pressed and lit colours show
@@ -204,10 +204,10 @@ export function useScreenBlurs(): boolean {
  */
 export function useGlassPane(): ViewStyle | null {
   const blurs = useGlassBlurs();
-  const { colors, scheme } = useTheme();
+  const { scheme } = useTheme();
   return useMemo(
-    () => (blurs ? { backgroundColor: paneColor(scheme, colors.surface), borderTopColor: withAlpha('#FFFFFF', scheme === 'dark' ? 0.28 : 0.9) } : null),
-    [blurs, colors.surface, scheme],
+    () => (blurs ? { backgroundColor: paneColor(scheme), borderTopColor: withAlpha('#FFFFFF', scheme === 'dark' ? 0.28 : 0.9) } : null),
+    [blurs, scheme],
   );
 }
 
