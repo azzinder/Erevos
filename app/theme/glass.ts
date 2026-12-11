@@ -533,7 +533,3 @@ export function paneColor(scheme: 'light' | 'dark'): string {
 }
 /** What lies over a tile's blur so it matches paneColor: 1 − (1 − 0.22) × (1 − 0.3) ≈ 0.45, 1 − 0.655 × 0.76 ≈ 0.5. */
 export const PANE_VEIL = { light: 'rgba(255, 255, 255, 0.3)', dark: 'rgba(22, 24, 30, 0.24)' } as const;
-/** A pane's soft shadow, so it stands off the wallpaper (#180). */
-export function paneShadow(scheme: 'light' | 'dark'): string {
-  return scheme === 'dark' ? '0px 4px 14px -8px rgba(0, 0, 0, 0.5)' : '0px 4px 14px -8px rgba(0, 0, 0, 0.18)';
-}

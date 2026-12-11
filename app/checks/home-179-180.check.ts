@@ -34,7 +34,8 @@ test('panes frosted about half, and the tiles\' blur veiled to match (#180)', ()
   assert.ok(Math.abs(1 - (1 - 0.22) * (1 - alphaOf(PANE_VEIL.light)) - 0.45) < 0.01);
   assert.ok(Math.abs(1 - (1 - 0.345) * (1 - alphaOf(PANE_VEIL.dark)) - 0.5) < 0.01);
   assert.match(read('components/glass-blur.tsx'), /\{strong \? null : <View pointerEvents="none" style=\{\[StyleSheet\.absoluteFill, \{ borderRadius: radius, backgroundColor: PANE_VEIL\[scheme\] \}\]\} \/>\}/);
-  assert.match(read('components/glass-blur.tsx'), /boxShadow: paneShadow\(scheme\)/);
+  // No shadow on the panes: it hid a lit row's glow and fell on the next row of a joined pane (FABLE! φ1 φ2).
+  assert.doesNotMatch(read('components/glass-blur.tsx'), /boxShadow: paneShadow/);
 });
 
 test('the photo wallpaper\'s blur: kept as a step from 0 to 100, drawn once by the photo (#180)', () => {

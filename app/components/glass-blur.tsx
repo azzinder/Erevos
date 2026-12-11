@@ -9,7 +9,7 @@ import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 import { noteWhileLocked } from '../lib/debug-log';
 import { withAlpha } from '../theme/colors';
 import { useTheme } from '../theme/context';
-import { glassSide, paneColor, paneShadow, PANE_VEIL, PHONE_BLUR_GROUND, PHONE_BLUR_INTENSITY, PHONE_BLUR_REDUCTION, phoneBlurs } from '../theme/glass';
+import { glassSide, paneColor, PANE_VEIL, PHONE_BLUR_GROUND, PHONE_BLUR_INTENSITY, PHONE_BLUR_REDUCTION, phoneBlurs } from '../theme/glass';
 export { GLASS_PANE_ALPHA } from '../theme/glass';
 
 // Real glass on the phone (#165, his card 12-11 «Παντού μαζί»): what lies behind a bar or a sheet is
@@ -210,7 +210,7 @@ export function useGlassPane(): ViewStyle | null {
   const blurs = useGlassBlurs();
   const { scheme } = useTheme();
   return useMemo(
-    () => (blurs ? { backgroundColor: paneColor(scheme), borderTopColor: withAlpha('#FFFFFF', scheme === 'dark' ? 0.28 : 0.9), boxShadow: paneShadow(scheme) } : null),
+    () => (blurs ? { backgroundColor: paneColor(scheme), borderTopColor: withAlpha('#FFFFFF', scheme === 'dark' ? 0.28 : 0.9) } : null),
     [blurs, scheme],
   );
 }
