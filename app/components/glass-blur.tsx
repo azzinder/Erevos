@@ -6,6 +6,7 @@ import { BlurTargetView, BlurView } from 'expo-blur';
 import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 
+import { noteWhileLocked } from '../lib/debug-log';
 import { useTheme } from '../theme/context';
 import { glassSide, PHONE_BLUR_GROUND, PHONE_BLUR_INTENSITY, phoneBlurs } from '../theme/glass';
 
@@ -33,6 +34,15 @@ const WallGlass = createContext<RefObject<Under | null> | null>(null);
 // Inside what is drawn beside the target (GlassFloat, a sheet's own window): only there may a blur look at it.
 const Beside = createContext(false);
 
+const noted = new Set<string>();
+// Notes `what` in the log for testing once a run, kept for the next space opened when none is yet
+// (lib/debug-log.ts noteWhileLocked): it says nothing of a space, only how the phone draws glass.
+function noteOnce(what: string, more?: Record<string, string | number>) {
+  if (noted.has(what)) return;
+  noted.add(what);
+  noteWhileLocked('look', what, more);
+}
+
 /** Whether this screen's glass blurs on the phone: the glass look, on Android 12 or later. */
 export function useBlurs(): boolean {
   const { look } = useTheme();
@@ -45,6 +55,11 @@ export function useBlurs(): boolean {
  */
 export function BlurScreen({ children }: { children: ReactNode }) {
   const blurs = useBlurs();
+  const { look } = useTheme();
+  // Once a run, in the log for testing: whether the phone blurs, and on what (#165).
+  useEffect(() => {
+    noteOnce(blurs ? 'glass-blur-on' : 'glass-blur-off', { api: Number(Platform.Version) || 0, look: look.look, os: Platform.OS });
+  }, [blurs, look.look]);
   const target = useRef<Under | null>(null);
   const [floats, setFloats] = useState<Record<string, ReactNode>>({});
   const screen = useMemo<Screen>(
@@ -108,7 +123,15 @@ export function GlassFloat({ children }: { children: ReactNode }) {
 export function GlassUnder({ radius = 0, strong = false }: { radius?: number; strong?: boolean }) {
   const target = useUnderTarget();
   const { scheme } = useTheme();
-  if (!target) return null;
+  // expo-blur reads which view it blurs once, as it mounts, and never again: so it mounts only once
+  // this glass is on the screen, when the target it looks at surely is too (#165: no blur on 130).
+  const [placed, setPlaced] = useState(false);
+  useEffect(() => {
+    if (!target) return;
+    setPlaced(true);
+    if (!target.current) noteOnce('glass-no-target');
+  }, [target]);
+  if (!target || !placed) return null;
   return (
     <BlurView
       pointerEvents="none"
