@@ -69,6 +69,10 @@ export const more: Record<string, string> = {
   'Use password': 'Usa la password',
   'Unlocking with a fingerprint or face stopped working, so it is off now. Type your password, and turn it on again in Lock.':
     'Lo sblocco con impronta o volto ha smesso di funzionare, quindi ora è disattivato. Inserisci la password, e riattivalo in «Blocco».',
+  'The phone took your fingerprint or face but did not let Erevos use it. Try again; if it keeps happening, restart the phone.':
+    'Il telefono ha accettato la tua impronta o il tuo volto, ma non ha lasciato che Erevos li usasse. Riprova; se continua, riavvia il telefono.',
+  'The phone could not use the fingerprint or face key this time. Try again; if it keeps happening, restart the phone.':
+    'Il telefono questa volta non ha potuto usare la chiave dell\'impronta o del volto. Riprova; se continua, riavvia il telefono.',
   'The phone did not answer this time. Type your password; unlocking with a fingerprint or face stays on.':
     'Il telefono non ha risposto questa volta. Inserisci la password; lo sblocco con impronta o volto resta attivo.',
 };

@@ -4,7 +4,7 @@
 
 import { requireOptionalNativeModule } from 'expo-modules-core';
 
-import { BiometricError, type BiometricSealer, type KeyState, type Sealed } from '../../lock/biometric';
+import { BiometricError, biometricWords, type BiometricSealer, type KeyState, type Sealed } from '../../lock/biometric';
 
 // Unlocking with a fingerprint or face (lock/biometric.ts), through Android's Keystore and its
 // own prompt, on Android 11 and later. Not offered on older Android, on a computer, on the web,
@@ -20,11 +20,20 @@ type Native = {
 
 const native = requireOptionalNativeModule<Native>('ErevosBiometric');
 
-// The module's rejections carry "cancelled", "invalidated", "unusable" or "failed" as their code.
+// The module's rejections carry "cancelled", "invalidated", "unusable", "unconfirmed" or "failed"
+// as their code. "unusable" and "unconfirmed" carry only the kind of Android's error, kept for the
+// debug log; what the screens show is said here in the user's language, never Android's English
+// («User not authenticated», #167).
 function reason(e: unknown): BiometricError {
   const code = (e as { code?: unknown } | null)?.code;
   const message = e instanceof Error ? e.message : String(e);
-  return new BiometricError(code === 'cancelled' || code === 'invalidated' || code === 'unusable' ? code : 'failed', message);
+  if (code === 'unconfirmed') {
+    return new BiometricError('unconfirmed', biometricWords('unconfirmed'), message);
+  }
+  if (code === 'unusable') {
+    return new BiometricError('unusable', biometricWords('unusable'), message);
+  }
+  return new BiometricError(code === 'cancelled' || code === 'invalidated' ? code : 'failed', message);
 }
 
 export const biometricSealer: BiometricSealer = {

@@ -16,6 +16,7 @@ import { decryptText, encryptText, fromBase64, randomBytes, setHardCost, setPbkd
 import {
   BiometricError,
   biometricOffered,
+  biometricWords,
   biometricOfferedBefore,
   biometricOn,
   turnOffBiometric,
@@ -55,6 +56,8 @@ class FakePhone implements BiometricSealer {
   // The key broken otherwise than dropped, or the Keystore not answering: its state cannot be
   // told, and each use on an unlocked phone says only that the key could not be used.
   broken = false;
+  // The prompt says yes and the Keystore does not take it (#167): «User not authenticated».
+  unconfirmed = false;
   // Everything ever given to seal, to see what was sealed.
   sealed: string[] = [];
   // No strong fingerprint or face set up on the phone.
@@ -78,6 +81,7 @@ class FakePhone implements BiometricSealer {
     if (!this.key || this.dropped) throw new BiometricError('invalidated');
     if (this.phoneLocked) throw new BiometricError('failed', 'Unlock the phone');
     if (this.broken) throw new BiometricError('unusable', 'Failed to obtain information about key');
+    if (this.unconfirmed) throw new BiometricError('unconfirmed', biometricWords('unconfirmed'), 'UserNotAuthenticatedException');
     if (this.closePrompt) throw new BiometricError('cancelled');
     try {
       return decryptText(this.key, data);
@@ -213,6 +217,35 @@ test('a key broken otherwise than dropped turns it off after a few tries in a ro
   assert.equal(phone.key, null);
   assert.equal(await biometricOn(phone), false);
   assert.ok(await unlock(await loadLockConfig(), 'real-1111'));
+});
+
+test('a yes the Keystore did not take never turns it off, however often, and says so in words, not Android\'s English (#167)', async () => {
+  await locked();
+  const phone = new FakePhone();
+  await turnOnBiometric(phone, 0, 'real-1111', PROMPT);
+  phone.unconfirmed = true;
+  for (let i = 0; i < UNUSABLE_MOST + 2; i++) {
+    const e = await unlockWithBiometric(phone, PROMPT).then(() => null, (error: unknown) => error);
+    assert.ok(e instanceof BiometricError && e.reason === 'unconfirmed');
+    assert.doesNotMatch(e.message, /User not authenticated/);
+  }
+  assert.notEqual(store.get(ENTRY), undefined);
+  assert.equal(store.has(UNUSABLE), false);
+  assert.equal(await biometricOn(phone), true);
+  phone.unconfirmed = false;
+  assert.ok(await unlockWithBiometric(phone, PROMPT));
+});
+
+test('the native side never sends Android\'s English words for a key it could not use (#167)', () => {
+  const kt = readFileSync(join(import.meta.dirname, '../modules/erevos-biometric/android/src/main/java/expo/modules/erevosbiometric/ErevosBiometricModule.kt'), 'utf8');
+  // Straight, or wrapped as doFinal wraps the Keystore's answer.
+  assert.match(kt, /if \(cause is UserNotAuthenticatedException\) return "unconfirmed"/);
+  assert.match(kt, /contains\("not authenticated", ignoreCase = true\)/);
+  assert.equal((kt.match(/promise\.reject\(notUsable\(e\), kindOf\(e\), e\)/g) ?? []).length, 3);
+  assert.doesNotMatch(kt, /"unusable", e\.message/);
+  const index = readFileSync(join(import.meta.dirname, '../modules/erevos-biometric/index.ts'), 'utf8');
+  assert.match(index, /biometricWords\('unconfirmed'\)/);
+  assert.match(index, /biometricWords\('unusable'\)/);
 });
 
 test('a Keystore that only misses an answer now and then does not turn it off: the count starts again each time the key is ready', async () => {

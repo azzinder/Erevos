@@ -69,6 +69,10 @@ export const more: Record<string, string> = {
   'Use password': 'Usar senha',
   'Unlocking with a fingerprint or face stopped working, so it is off now. Type your password, and turn it on again in Lock.':
     'O desbloqueio por impressão digital ou rosto parou de funcionar, então agora está desativado. Digite a sua senha e ative de novo em “Bloqueio”.',
+  'The phone took your fingerprint or face but did not let Erevos use it. Try again; if it keeps happening, restart the phone.':
+    'O telefone aceitou a tua impressão digital ou o teu rosto, mas não deixou o Erevos usá-los. Tenta de novo; se continuar, reinicia o telefone.',
+  'The phone could not use the fingerprint or face key this time. Try again; if it keeps happening, restart the phone.':
+    'O telefone não conseguiu desta vez usar a chave da impressão digital ou do rosto. Tenta de novo; se continuar, reinicia o telefone.',
   'The phone did not answer this time. Type your password; unlocking with a fingerprint or face stays on.':
     'O celular não respondeu desta vez. Digite a sua senha; o desbloqueio por impressão digital ou rosto continua ativado.',
 };

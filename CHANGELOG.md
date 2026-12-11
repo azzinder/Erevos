@@ -12,6 +12,12 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Fingerprint or face unlocking no longer turns itself off by mistake (#167)**: sometimes the
+  phone took the fingerprint and its key store still said no. Erevos counted that as a broken key and
+  after three times turned unlocking off; turning it back on then failed with Android's English «User
+  not authenticated». Now that answer never turns anything off: just try again, and if it keeps
+  happening, restart the phone. The message is in your language, and the debug log notes which kind
+  of error it was.
 - **No Silk wallpaper any more (#158)**: screen changes with it did not run smoothly on phones, so it
   is gone from **Appearance**. A look that had it shows the style's own wallpaper, and a new install
   starts on that. The call screen keeps its own Silk behind a voice call.

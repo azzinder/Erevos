@@ -77,15 +77,28 @@ export interface BiometricSealer {
 // Why a fingerprint did not open anything: the prompt was closed, the key is gone or opens
 // nothing, the key could not be used though the phone is unlocked, or Android said no (too many
 // tries, say, or the phone itself locked), in its own words.
-export type BiometricReason = 'cancelled' | 'invalidated' | 'unusable' | 'failed';
+// 'unconfirmed': the prompt said yes and the phone's Keystore did not take it (#167), which says
+// nothing of the key, so it never counts towards turning unlocking off.
+export type BiometricReason = 'cancelled' | 'invalidated' | 'unusable' | 'unconfirmed' | 'failed';
 
 export class BiometricError extends Error {
   reason: BiometricReason;
+  /** The kind of Android's error, for the debug log only (no words of the user's). */
+  kind?: string;
 
-  constructor(reason: BiometricReason, message?: string) {
+  constructor(reason: BiometricReason, message?: string, kind?: string) {
     super(message ?? reason);
     this.reason = reason;
+    this.kind = kind;
   }
+}
+
+// What the screens say when the phone's Keystore would not take the fingerprint (#167), in the
+// user's language in place of Android's English («User not authenticated»).
+export function biometricWords(reason: 'unconfirmed' | 'unusable'): string {
+  return reason === 'unconfirmed'
+    ? t('The phone took your fingerprint or face but did not let Erevos use it. Try again; if it keeps happening, restart the phone.')
+    : t('The phone could not use the fingerprint or face key this time. Try again; if it keeps happening, restart the phone.');
 }
 
 const ENTRY = 'erevos.biometric';
@@ -201,7 +214,7 @@ export async function unlockWithBiometric(sealer: BiometricSealer, prompt: Biome
     }
     if (e.reason === 'unusable') {
       const times = (await unusableSoFar()) + 1;
-      noteWhileLocked('lock', 'biometric-unusable', { n: times, most: UNUSABLE_MOST });
+      noteWhileLocked('lock', 'biometric-unusable', { n: times, most: UNUSABLE_MOST, kind: e.kind ?? '' });
       if (times < UNUSABLE_MOST) {
         await secureSet(UNUSABLE, String(times));
         throw e;
@@ -211,7 +224,7 @@ export async function unlockWithBiometric(sealer: BiometricSealer, prompt: Biome
       // The prompt showed, so the key was ready; the phone locked, or the prompt saying no, says nothing of it.
       if (e.reason === 'cancelled') await usable();
       if (e.reason !== 'invalidated') {
-        noteWhileLocked('lock', 'biometric-no', { why: e.reason });
+        noteWhileLocked('lock', 'biometric-no', { why: e.reason, kind: e.kind ?? '' });
         throw e;
       }
       why = e.message === 'No key' ? 'no-key' : /tag/i.test(e.name + e.message) ? 'bad-tag' : 'invalidated';

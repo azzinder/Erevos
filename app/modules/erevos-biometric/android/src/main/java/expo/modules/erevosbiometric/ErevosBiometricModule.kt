@@ -15,6 +15,7 @@ import android.os.Looper
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
+import android.security.keystore.UserNotAuthenticatedException
 import android.util.Base64
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.modules.Module
@@ -84,7 +85,7 @@ class ErevosBiometricModule : Module() {
         val cipher = try {
           Cipher.getInstance(TRANSFORMATION).apply { init(Cipher.ENCRYPT_MODE, newKey()) }
         } catch (e: Exception) {
-          promise.reject("failed", e.message, e)
+          promise.reject(notUsable(e), kindOf(e), e)
           letGo()
           return@execute
         }
@@ -120,7 +121,7 @@ class ErevosBiometricModule : Module() {
         } catch (e: Exception) {
           // The phone is locked: the key works only on an unlocked phone, so this says nothing of it.
           // Unlocked: the Keystore did not answer, or the key is broken.
-          promise.reject(if (phoneLocked()) "failed" else "unusable", e.message, e)
+          promise.reject(notUsable(e), kindOf(e), e)
           letGo()
           return@execute
         }
@@ -179,7 +180,7 @@ class ErevosBiometricModule : Module() {
               promise.reject("invalidated", e.message, e)
             } catch (e: Exception) {
               // The check passed and the key still did not do its work.
-              promise.reject(if (phoneLocked()) "failed" else "unusable", e.message, e)
+              promise.reject(notUsable(e), kindOf(e), e)
             }
           }
         }
@@ -279,6 +280,28 @@ class ErevosBiometricModule : Module() {
     generator.init(spec)
     return generator.generateKey()
   }
+
+  // Why the key did not do its work. "failed" while the phone itself is locked (the key works only
+  // on an unlocked phone, so this says nothing of it). "unconfirmed" when the Keystore said it never
+  // heard of a fingerprint or face check («User not authenticated», #167), straight or wrapped in
+  // another error as doFinal does: the key itself is fine, so this is never counted against it and
+  // another try may well work. "unusable" for the rest: the Keystore did not answer, or the key is
+  // broken.
+  private fun notUsable(e: Exception): String {
+    if (phoneLocked()) return "failed"
+    var cause: Throwable? = e
+    while (cause != null) {
+      if (cause is UserNotAuthenticatedException) return "unconfirmed"
+      if (cause.message?.contains("not authenticated", ignoreCase = true) == true) return "unconfirmed"
+      cause = cause.cause.takeIf { it !== cause }
+    }
+    return "unusable"
+  }
+
+  // What went wrong, by the name of its kind only, for the debug log: never Android's English
+  // words, which the screens replace with their own (modules/erevos-biometric/index.ts, #167).
+  private fun kindOf(e: Exception): String =
+    generateSequence<Throwable>(e) { it.cause.takeIf { cause -> cause !== it } }.take(3).joinToString("<") { it.javaClass.simpleName }
 
   private fun encode(bytes: ByteArray): String = Base64.encodeToString(bytes, Base64.NO_WRAP)
 
