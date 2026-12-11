@@ -25,6 +25,7 @@ import {
   UNUSABLE_MOST,
   type BiometricSealer,
   type KeyState,
+  logKind,
 } from '../lock/biometric';
 import { loadLockConfig, removePasswordLock, setLockPassword, unlock } from '../lock/config';
 import { EMPTY_SPACE, prepareSpaces, saveSpaceData } from '../lock/space-data';
@@ -241,11 +242,30 @@ test('the native side never sends Android\'s English words for a key it could no
   // Straight, or wrapped as doFinal wraps the Keystore's answer.
   assert.match(kt, /if \(cause is UserNotAuthenticatedException\) return "unconfirmed"/);
   assert.match(kt, /contains\("not authenticated", ignoreCase = true\)/);
-  assert.equal((kt.match(/promise\.reject\(notUsable\(e\), kindOf\(e\), e\)/g) ?? []).length, 3);
+  for (const step of ['new', 'start', 'use']) assert.match(kt, new RegExp(`promise\\.reject\\(notUsable\\(e\\), kindOf\\("${step}", e\\), e\\)`));
   assert.doesNotMatch(kt, /"unusable", e\.message/);
   const index = readFileSync(join(import.meta.dirname, '../modules/erevos-biometric/index.ts'), 'utf8');
   assert.match(index, /biometricWords\('unconfirmed'\)/);
   assert.match(index, /biometricWords\('unusable'\)/);
+});
+
+test('the kind of a Keystore error reaches the debug log, not «?» (#167, build 130)', () => {
+  const kept = /^[a-z0-9][a-z0-9-]{0,39}$/; // lib/debug-log.ts WORD
+  for (const said of [
+    'start-usernotauthenticated',
+    'start-keystore-6',
+    'UserNotAuthenticatedException<KeyStoreException',
+    'IllegalBlockSizeException<KeyStoreException<KeyStoreException',
+    '',
+  ]) {
+    const kind = logKind(said);
+    if (kind) assert.match(kind, kept, said);
+  }
+  assert.equal(logKind('UserNotAuthenticatedException<KeyStoreException'), 'usernotauthenticated-keystore');
+  assert.equal(logKind('start-keystore-6'), 'start-keystore-6');
+  const kt = readFileSync(join(import.meta.dirname, '../modules/erevos-biometric/android/src/main/java/expo/modules/erevosbiometric/ErevosBiometricModule.kt'), 'utf8');
+  assert.match(kt, /removeSuffix\("Exception"\)\.lowercase\(\)/);
+  assert.match(kt, /numericErrorCode/);
 });
 
 test('a Keystore that only misses an answer now and then does not turn it off: the count starts again each time the key is ready', async () => {

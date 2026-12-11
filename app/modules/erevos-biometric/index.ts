@@ -4,7 +4,7 @@
 
 import { requireOptionalNativeModule } from 'expo-modules-core';
 
-import { BiometricError, biometricWords, type BiometricSealer, type KeyState, type Sealed } from '../../lock/biometric';
+import { BiometricError, biometricWords, logKind, type BiometricSealer, type KeyState, type Sealed } from '../../lock/biometric';
 
 // Unlocking with a fingerprint or face (lock/biometric.ts), through Android's Keystore and its
 // own prompt, on Android 11 and later. Not offered on older Android, on a computer, on the web,
@@ -26,7 +26,7 @@ const native = requireOptionalNativeModule<Native>('ErevosBiometric');
 // («User not authenticated», #167).
 function reason(e: unknown): BiometricError {
   const code = (e as { code?: unknown } | null)?.code;
-  const message = e instanceof Error ? e.message : String(e);
+  const message = logKind(e instanceof Error ? e.message : String(e));
   if (code === 'unconfirmed') {
     return new BiometricError('unconfirmed', biometricWords('unconfirmed'), message);
   }

@@ -85,7 +85,7 @@ class ErevosBiometricModule : Module() {
         val cipher = try {
           Cipher.getInstance(TRANSFORMATION).apply { init(Cipher.ENCRYPT_MODE, newKey()) }
         } catch (e: Exception) {
-          promise.reject(notUsable(e), kindOf(e), e)
+          promise.reject(notUsable(e), kindOf("new", e), e)
           letGo()
           return@execute
         }
@@ -121,7 +121,7 @@ class ErevosBiometricModule : Module() {
         } catch (e: Exception) {
           // The phone is locked: the key works only on an unlocked phone, so this says nothing of it.
           // Unlocked: the Keystore did not answer, or the key is broken.
-          promise.reject(notUsable(e), kindOf(e), e)
+          promise.reject(notUsable(e), kindOf("start", e), e)
           letGo()
           return@execute
         }
@@ -180,7 +180,7 @@ class ErevosBiometricModule : Module() {
               promise.reject("invalidated", e.message, e)
             } catch (e: Exception) {
               // The check passed and the key still did not do its work.
-              promise.reject(notUsable(e), kindOf(e), e)
+              promise.reject(notUsable(e), kindOf("use", e), e)
             }
           }
         }
@@ -298,10 +298,19 @@ class ErevosBiometricModule : Module() {
     return "unusable"
   }
 
-  // What went wrong, by the name of its kind only, for the debug log: never Android's English
-  // words, which the screens replace with their own (modules/erevos-biometric/index.ts, #167).
-  private fun kindOf(e: Exception): String =
-    generateSequence<Throwable>(e) { it.cause.takeIf { cause -> cause !== it } }.take(3).joinToString("<") { it.javaClass.simpleName }
+  // What went wrong, for the debug log: the step ("new" key, "start" of the cipher before any prompt,
+  // "use" after the check passed), then the kinds of error by name, small letters and no
+  // "Exception", with the Keystore's own number where it gives one: never Android's English words,
+  // which the screens replace with their own (modules/erevos-biometric/index.ts, #167). Only small
+  // letters, digits and dashes, which is all the debug log keeps (lib/debug-log.ts).
+  private fun kindOf(step: String, e: Exception): String {
+    val kinds = generateSequence<Throwable>(e) { it.cause.takeIf { cause -> cause !== it } }.take(3).map { kind ->
+      val name = kind.javaClass.simpleName.removeSuffix("Exception").lowercase().filter { it in 'a'..'z' || it in '0'..'9' }
+      val code = if (Build.VERSION.SDK_INT >= 33 && kind is android.security.KeyStoreException) "${kind.numericErrorCode}" else ""
+      listOf(name, code).filter { it.isNotEmpty() }.joinToString("-")
+    }
+    return (sequenceOf(step) + kinds).filter { it.isNotEmpty() }.joinToString("-").take(40).trimEnd('-')
+  }
 
   private fun encode(bytes: ByteArray): String = Base64.encodeToString(bytes, Base64.NO_WRAP)
 

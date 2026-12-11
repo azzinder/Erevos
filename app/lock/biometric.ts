@@ -101,6 +101,20 @@ export function biometricWords(reason: 'unconfirmed' | 'unusable'): string {
     : t('The phone could not use the fingerprint or face key this time. Try again; if it keeps happening, restart the phone.');
 }
 
+/**
+ * The kind as the debug log keeps it: small letters, digits and dashes, at most 40 (lib/debug-log.ts
+ * turns anything else into «?», which hid the kind on build 130, #167).
+ */
+export function logKind(said: string): string {
+  return said
+    .replace(/Exception/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+/, '')
+    .slice(0, 40)
+    .replace(/-+$/, '');
+}
+
 const ENTRY = 'erevos.biometric';
 // How many times in a row the key was unusable: a number only, the same whichever space is open.
 const UNUSABLE = 'erevos.biometric-unusable';
