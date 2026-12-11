@@ -1382,13 +1382,15 @@ function Home() {
               accessibilityLabel={t('Add a contact')}
               style={({ pressed }) => [
                 styles.fab,
+                // A long name in a narrow window gives way, cut short, so the row never runs off (#163, FABLE! ν1).
+                { flexShrink: 1, minWidth: 0 },
                 // Neon and Matrix: lit, so it glows.
                 shape.glow && { boxShadow: `0px 0px 18px ${withAlpha(colors.primary, 0.6)}` },
                 pressed && styles.fabPressed,
               ]}
             >
               <PlusIcon color={colors.onPrimary} size={20} />
-              <Text variant="label" color={colors.onPrimary}>
+              <Text variant="label" color={colors.onPrimary} numberOfLines={1} style={{ flexShrink: 1 }}>
                 {newChat === 'sms' ? t('New SMS') : t('Add a contact')}
               </Text>
             </Pressable>

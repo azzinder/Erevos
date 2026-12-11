@@ -441,6 +441,9 @@ test('#163: on a phone Remind me and Invite are round and the row stands in the 
   assert.match(home, /styles\.remindFab, !fabsNamed && styles\.remindRound/);
   assert.match(home, /styles\.inviteFab, !fabsNamed && styles\.remindRound/);
   assert.match(home, /styles\.fabs, !split && styles\.fabsCentred/);
+  // A long «Add a contact» (de/es/fr/it/pt) gives way, cut short, rather than push the row off (FABLE! ν1).
+  assert.match(home, /\{ flexShrink: 1, minWidth: 0 \},\n\s+\/\/ Neon and Matrix/);
+  assert.match(home, /numberOfLines=\{1\} style=\{\{ flexShrink: 1 \}\}>\n\s+\{newChat === 'sms' \? t\('New SMS'\) : t\('Add a contact'\)\}/);
   // Round 56 + 56, Add a contact (about 170 dp named, as on his phone) and two gaps fit in 360 less the sides.
   assert.ok(56 + 56 + 170 + 2 * 8 <= 360 - 2 * 12);
 });
