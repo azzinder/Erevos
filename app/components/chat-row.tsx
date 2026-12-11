@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { faceCorners, type FaceShape } from '../lib/face-shape';
+import type { Look } from '../theme/look';
 import { router, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
@@ -50,10 +52,17 @@ export function rowHref(row: InboxRow, hidden = false): string {
 }
 
 /** A row's picture: the phone's contact photo of an SMS number, a Matrix or XMPP one, a sign of the network, or the key's face. */
+/** The shape a row's picture is drawn in (#182): a group's, a Matrix or XMPP picture round, else a person's. */
+export function rowShape(row: InboxRow, look: Pick<Look, 'personShape' | 'groupShape'>): FaceShape {
+  if (row.identity.startsWith('group:')) return look.groupShape;
+  if (row.network === 'matrix' || row.network === 'xmpp') return 'circle';
+  return look.personShape;
+}
+
 export function RowFace({ row, size, online = false, hidden = false }: { row: InboxRow; size: number; online?: boolean; hidden?: boolean }) {
-  const { colors } = useTheme();
+  const { colors, look } = useTheme();
   const [photoFailed, setPhotoFailed] = useState(false);
-  const round = { width: size, height: size, borderRadius: size / 2, alignItems: 'center' as const, justifyContent: 'center' as const, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: withAlpha(colors.border, 0.6) };
+  const round = { width: size, height: size, ...faceCorners(size, rowShape(row, look)), alignItems: 'center' as const, justifyContent: 'center' as const, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: withAlpha(colors.border, 0.6) };
   const dot = Math.round(size * 0.27);
   if (row.sms && row.photo && !photoFailed)
     // The picture the phone's contacts have for the number, read from them as it shows.
@@ -125,8 +134,11 @@ export function ChatRow({
       onPress={onOpen ?? (() => router.push(rowHref(row, hidden) as Href))}
       accessibilityRole="button"
       accessibilityLabel={`${name}${online ? t(', online') : ''}${row.unread ? t(', {n} not read', { n: row.unread }) : row.marked ? t(', marked as not read') : ''}`}
-      style={({ pressed }) => [styles.row, lit && styles.lit, pane && styles.pane, pane && glass, pane && lit && styles.paneLit, lit && styles.litBar, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, lit && styles.lit, pane && styles.pane, pane && glass, pane && lit && styles.paneLit, pressed && styles.pressed]}
     >
+      {/* A thin straight bar of the accent at the left of an unread chat (#182): drawn over the row,
+          so it neither bends with its corners nor moves what is in it (FABLE! ν1). */}
+      {lit ? <View pointerEvents="none" style={[styles.litBar, { backgroundColor: colors.primary }]} /> : null}
       <RowFace row={row} size={52} online={online} hidden={hidden} />
       <View style={styles.rowBody}>
         <View style={styles.rowLine}>
@@ -387,8 +399,12 @@ const makeStyles = (colors: Colors) =>
     },
     // A chat with something unread: a thin bar of the accent at its left (#182).
     litBar: {
-      borderLeftWidth: UNREAD_BAR,
-      borderLeftColor: colors.primary,
+      position: 'absolute',
+      left: 0,
+      top: 10,
+      bottom: 10,
+      width: UNREAD_BAR,
+      borderRadius: UNREAD_BAR / 2,
     },
     previewUnread: {
       ...heaviestFont(),

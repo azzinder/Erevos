@@ -34,6 +34,12 @@ test('faces: people and groups each in their own shape, four shapes', () => {
   assert.match(face, /const corner = faceCorners\(size, group \? look\.groupShape : look\.personShape\);/);
   assert.match(read('components/chat-row.tsx'), /group=\{row\.identity\.startsWith\('group:'\)\}/);
   assert.match(read('components/contact-face.tsx'), /faceCorners\(size, look\.personShape\)/);
+  // What is drawn around a face takes its shape; a group is the same shape everywhere (FABLE! φ1).
+  const top = read('components/home-top.tsx');
+  assert.match(top, /\.\.\.faceCorners\(big \+ 2 \* \(2 \+ ringEdge\), shape\)/);
+  assert.match(top, /\(\) => onLong\(row\), rowShape\(row, look\)\)\)\}/);
+  assert.match(read('components/group-call-screen.tsx'), /<KeyFace identity=\{call\.group\} name=\{groupName\} size=\{96\} group \/>/);
+  assert.match(read('components/group-chat.tsx'), /<KeyFace identity=\{id\} name=\{info\.name\} size=\{narrow \? 36 : 40\} group \/>/);
 });
 
 test('one accent: the lock takes the tile colour nearest the accent', () => {
@@ -50,7 +56,9 @@ test('one accent: the lock takes the tile colour nearest the accent', () => {
 test('rows: typewriter times, a thin accent bar when unread; section titles spaced capitals', () => {
   const row = read('components/chat-row.tsx');
   assert.match(row, /<Text variant="mono" color=\{row\.unread \? colors\.accentText : colors\.textFaint\} style=\{styles\.time\}>/);
-  assert.match(row, /lit && styles\.litBar/);
+  // A straight bar drawn over the row, moving nothing in it (FABLE! ν1).
+  assert.match(row, /\{lit \? <View pointerEvents="none" style=\{\[styles\.litBar, \{ backgroundColor: colors\.primary \}\]\} \/> : null\}/);
+  assert.match(row, /litBar: \{\n\s+position: 'absolute',/);
   assert.match(row, /export const UNREAD_BAR = 3;/);
   const services = read('components/services.tsx');
   assert.match(services, /<Text variant="mono" tone="muted" accessibilityRole="header" style=\{SECTION_LETTERS\}>\n\s+\{greekUpper\(title\)\}/);

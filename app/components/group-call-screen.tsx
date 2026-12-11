@@ -106,7 +106,7 @@ export function GroupCallScreen({ call, groupName, name, speaker, onSpeaker, onA
           {/* Each member's sound plays through these in a browser. */}
           {peers.map((peer) => (peer.remote ? <CallVideo key={peer.identity} stream={peer.remote} style={styles.unseen} /> : null))}
           <View style={[styles.top, { paddingTop: insets.top + 56 }]}>
-            <KeyFace identity={call.group} name={groupName} size={96} />
+            <KeyFace identity={call.group} name={groupName} size={96} group />
             <Text variant="title" color="#FFFFFF" numberOfLines={1}>
               {groupName}
             </Text>
