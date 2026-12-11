@@ -304,7 +304,7 @@ export const CLEAR_DECLINE_HIGH = 84;
 export const CLEAR_ANSWER_GAP = 40;
 
 /** Clear view's incoming call (Κ5): «Answer» filled, 120 dp; 40 dp below, «Decline» framed, 84 dp; words, never signs alone. */
-function ClearAnswer({ onAnswer, onVideo, onDecline }: { onAnswer: () => void; onVideo?: () => void; onDecline: () => void }) {
+export function ClearAnswer({ onAnswer, onVideo, onDecline }: { onAnswer: () => void; onVideo?: () => void; onDecline: () => void }) {
   const bar = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 18, paddingHorizontal: 28, borderRadius: 30, alignSelf: 'stretch' as const };
   const tapped = (run: () => void) => () => {
     press();

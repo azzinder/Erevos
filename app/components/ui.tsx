@@ -71,7 +71,7 @@ export function heaviestFont(): TextStyle {
 export const font = (weight: TextStyle['fontWeight']): TextStyle => fontStyle(weight) ?? { fontWeight: weight };
 
 /** Greek capitals drop the stress accent (tonos): "Ρυθμίσεις" → "ΡΥΘΜΙΣΕΙΣ". */
-function greekUpper(text: string): string {
+export function greekUpper(text: string): string {
   if (!/[Ͱ-Ͽἀ-῿]/.test(text)) return text;
   return text.normalize('NFD').replace(/́/g, '').normalize('NFC').toUpperCase();
 }

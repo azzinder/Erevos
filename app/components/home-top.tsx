@@ -8,7 +8,7 @@ import { Platform, Pressable, ScrollView, View, type TextStyle } from 'react-nat
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 import { press } from '../lib/haptics';
-import { gradientAt, GREETING_SMALLEST, shownReminder, unreadSummary } from '../lib/home-summary';
+import { gradientAt, GREETING_SMALLEST, shownReminder, unreadSummary, webGreetingSize } from '../lib/home-summary';
 import { t, plural } from '../lib/i18n';
 import { rowTime, shownName, type InboxRow } from '../lib/inbox';
 import { live } from '../lib/live-place';
@@ -38,7 +38,11 @@ export function GradientWords({ words, size = 40, lines = 1 }: { words: string; 
   const { colors } = useTheme();
   const mid = greetingMid(colors);
   const font = fontStyle('800') ?? {};
-  const look: TextStyle = { fontSize: size, lineHeight: Math.round(size * 1.12), fontWeight: '800', letterSpacing: -size * 0.033 };
+  // The browser has no adjustsFontSizeToFit: there the letters shrink to the room the column has,
+  // so a word never breaks in two («Καλησπέρ / α» on the computer, #183).
+  const [room, setRoom] = useState(0);
+  const shown = Platform.OS === 'web' ? webGreetingSize(words, size, room) : size;
+  const look: TextStyle = { fontSize: shown, lineHeight: Math.round(shown * 1.12), fontWeight: '800', letterSpacing: -shown * 0.033 };
   if (Platform.OS === 'web') {
     const clip = {
       backgroundImage: `linear-gradient(100deg, ${colors.text} 10%, ${mid} 60%, ${colors.accentText})`,
@@ -47,9 +51,11 @@ export function GradientWords({ words, size = 40, lines = 1 }: { words: string; 
       color: 'transparent',
     } as unknown as TextStyle;
     return (
-      <Text accessibilityRole="header" numberOfLines={lines} style={[look, font, clip]}>
-        {words}
-      </Text>
+      <View onLayout={(e) => setRoom(e.nativeEvent.layout.width)} style={{ alignSelf: 'stretch' }}>
+        <Text accessibilityRole="header" numberOfLines={lines} style={[look, font, clip]}>
+          {words}
+        </Text>
+      </View>
     );
   }
   const letters = Array.from(words);

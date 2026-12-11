@@ -47,3 +47,17 @@ export function gradientAt(from: string, mid: string, to: string, at: number): s
   if (at <= 0.6) return mixHex(from, mid, (at - 0.1) / 0.5);
   return mixHex(mid, to, Math.min(1, (at - 0.6) / 0.4));
 }
+
+// How wide a letter of the greeting is at most, as a share of its size (Inter Tight ExtraBold's
+// widest Greek capitals and «ώ»; a little over, so nothing is cut).
+const GREETING_LETTER = 0.66;
+
+/**
+ * The greeting's size in the browser (#183): `size`, or less so its longest line fits `room`
+ * pixels; never under GREETING_SMALLEST of it. Unmeasured (`room` 0), `size`.
+ */
+export function webGreetingSize(words: string, size: number, room: number): number {
+  if (room <= 0) return size;
+  const longest = Math.max(1, ...words.split('\n').map((line) => Array.from(line).length));
+  return Math.max(Math.round(size * GREETING_SMALLEST), Math.min(size, Math.floor(room / (longest * GREETING_LETTER))));
+}

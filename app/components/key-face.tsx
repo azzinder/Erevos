@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { faceCorners } from '../lib/face-shape';
 import { Image, View } from 'react-native';
 
 import type { PhotoRef } from '../lock/avatar-photos';
@@ -44,15 +45,17 @@ export function faceOf(identity: string): { hue: number; turn: number; x: number
 
 const hsl = (hue: number, s: number, l: number) => `hsl(${Math.round(hue % 360)}, ${s}%, ${l}%)`;
 
-export function KeyFace({ identity, name, size = 48, avatar = null }: { identity: string; name?: string; size?: number; avatar?: Avatar | null }) {
-  useTheme(); // drawn again when the look changes
-  if (avatar?.kind === 'photo') return <PhotoFace photo={avatar} identity={identity} name={name} size={size} />;
+export function KeyFace({ identity, name, size = 48, avatar = null, group = false }: { identity: string; name?: string; size?: number; avatar?: Avatar | null; /** A group's: drawn in the groups' shape (#182). */ group?: boolean }) {
+  // Drawn again when the look changes; in the shape the look gives people or groups (Appearance).
+  const { look } = useTheme();
+  const corner = faceCorners(size, group ? look.groupShape : look.personShape);
+  if (avatar?.kind === 'photo') return <PhotoFace photo={avatar} identity={identity} name={name} size={size} corner={corner} group={group} />;
   if (avatar) {
     return (
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: avatar.color, alignItems: 'center', justifyContent: 'center' }}
+        style={{ width: size, height: size, ...corner, backgroundColor: avatar.color, alignItems: 'center', justifyContent: 'center' }}
       >
         <Text color={readableOn('#FFFFFF', avatar.color)} style={{ fontSize: size * 0.5, lineHeight: size * 0.62 }}>
           {avatar.emoji}
@@ -73,7 +76,7 @@ export function KeyFace({ identity, name, size = 48, avatar = null }: { identity
       style={{
         width: size,
         height: size,
-        borderRadius: size / 2,
+        ...corner,
         overflow: 'hidden',
         backgroundColor: ground,
         alignItems: 'center',
@@ -111,15 +114,15 @@ export function KeyFace({ identity, name, size = 48, avatar = null }: { identity
 }
 
 /** A contact's photo, opened from its sealed file; the picture from their key until it is, or if it is gone. */
-function PhotoFace({ photo, identity, name, size }: { photo: PhotoRef; identity: string; name?: string; size: number }) {
+function PhotoFace({ photo, identity, name, size, corner, group }: { photo: PhotoRef; identity: string; name?: string; size: number; corner: ReturnType<typeof faceCorners>; group: boolean }) {
   const uri = useSealedPhoto(photo);
-  if (!uri) return <KeyFace identity={identity} name={name} size={size} />;
+  if (!uri) return <KeyFace identity={identity} name={name} size={size} group={group} />;
   return (
     <Image
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       source={{ uri }}
-      style={{ width: size, height: size, borderRadius: size / 2 }}
+      style={{ width: size, height: size, ...corner }}
     />
   );
 }

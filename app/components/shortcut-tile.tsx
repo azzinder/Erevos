@@ -16,7 +16,8 @@ import { Text } from './ui';
 // SMS blue for a video call; a plain call on the mobile network orange, components/dial-tile.tsx),
 // with a solid white sign on it.
 
-export type TileTint = 'green' | 'violet' | 'orange' | 'blue';
+import type { TileTint } from '../lib/tile-tint';
+export type { TileTint };
 
 /** Each tint's top and bottom, as the launcher icons' backgrounds start, and its deep shade. */
 const TINTS: Record<TileTint, { top: string; bottom: string; deep: string }> = {

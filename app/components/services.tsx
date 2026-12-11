@@ -13,7 +13,7 @@ import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
 import { useStyles, useTheme } from '../theme/context';
 import { useGlassPane } from './glass-blur';
 import { PlusIcon } from './icons';
-import { font, Text } from './ui';
+import { font, greekUpper, Text } from './ui';
 
 // The services on home (app/index.tsx): one button under the search says which part of the list
 // shows, with the services' signs, their messages not read and any that is not connected; it opens
@@ -375,15 +375,25 @@ function Chevron({ color }: { color: string }) {
   );
 }
 
+// A section's title in the list: small typewriter capitals, spaced (#182).
+export const SECTION_LETTERS = { fontSize: 11, fontWeight: '700' as const, letterSpacing: 2.2 };
+
 /** A section's title in the list (Unread, Recent), with a word to tap on its right. */
 export function ListSection({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   const styles = useStyles(makeStyles);
-  const { colors } = useTheme();
+  const { colors, look } = useTheme();
   return (
     <View style={styles.section}>
-      <Text variant="overline" tone="muted" accessibilityRole="header">
-        {title}
-      </Text>
+      {/* Typewriter letters, spaced, capitals without accents (#182, from Offset); Clear view keeps its own. */}
+      {look.clear ? (
+        <Text variant="overline" tone="muted" accessibilityRole="header">
+          {title}
+        </Text>
+      ) : (
+        <Text variant="mono" tone="muted" accessibilityRole="header" style={SECTION_LETTERS}>
+          {greekUpper(title)}
+        </Text>
+      )}
       {action && onAction ? (
         <Pressable onPress={onAction} accessibilityRole="button" hitSlop={8}>
           <Text variant="caption" color={colors.accentText} style={font('600')}>

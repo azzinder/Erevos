@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { DEFAULT_GROUP_SHAPE, DEFAULT_PERSON_SHAPE, FACE_SHAPES, type FaceShape } from '../lib/face-shape';
 import { secureGet, secureSet } from '../lib/secure';
 import { isPhotoRef, type PhotoRef } from '../lock/avatar-photos';
 
@@ -52,6 +53,9 @@ export interface Look {
   clearStill: boolean;
   /** Clear view: «Ask before calling», a call starts only after «Call Anna?» is answered (on by default). */
   clearAskCall: boolean;
+  /** The shape of people's faces and of groups' (#182, lib/face-shape.ts). */
+  personShape: FaceShape;
+  groupShape: FaceShape;
   /** Clear view was offered once on the home screen, for the phone's large letters (components/clear-offer.tsx). */
   clearOffered: boolean;
   /** Motion effects (#139, lib/motion.ts): cards that rise, sheets that slide, the wallpaper that moves; off
@@ -102,6 +106,8 @@ export const DEFAULT_LOOK: Look = {
   clearStrong: false,
   clearStill: true,
   clearAskCall: true,
+  personShape: DEFAULT_PERSON_SHAPE,
+  groupShape: DEFAULT_GROUP_SHAPE,
   clearOffered: false,
 };
 
@@ -166,6 +172,8 @@ export function checkedLook(value: unknown): Look {
     clearStrong: o.clearStrong === true,
     clearStill: o.clearStill !== false,
     clearAskCall: o.clearAskCall !== false,
+    personShape: pick(FACE_SHAPES, o.personShape, DEFAULT_PERSON_SHAPE),
+    groupShape: pick(FACE_SHAPES, o.groupShape, DEFAULT_GROUP_SHAPE),
     clearOffered: o.clearOffered === true,
   };
 }

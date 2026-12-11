@@ -48,6 +48,7 @@ import { handOverHidden } from '../lib/hidden-handoff';
 import { press } from '../lib/haptics';
 import { markUnread, type ChatListPlace } from '../lib/chat-list';
 import { lang, mark, plural, t, tFor } from '../lib/i18n';
+import { accentTint } from '../lib/tile-tint';
 import { greetedName } from '../lib/greet-name';
 import { myNameAt } from '../lib/my-name';
 import { spaceGroupsAt } from '../lib/space-groups';
@@ -900,17 +901,19 @@ function Home() {
   const calledName = greetedName(myName, lang());
   const greetingLine = calledName ? t('{greeting},\n{name}', { greeting: t(greeting(new Date(now).getHours())), name: calledName }) : t(greeting(new Date(now).getHours()));
   // The bar at the top, with the name and its buttons, stays where it is while the list scrolls (#12).
+  // One accent only (#182): the lock in the tile colour nearest the accent, not a second one.
+  const lockTint = accentTint(colors.primary);
   const lockTile = (
     <ShortcutTile
       label={lock.passwordLock ? t('Lock now') : t('Lock and second password')}
-      tint="orange"
+      tint={lockTint}
       onPress={() => (lock.passwordLock ? lock.lockNow() : router.push('/security'))}
       // Held down, the panic button at once (#10): found fast in an emergency, never pressed by a tap.
       onLongPress={() => router.push('/panic')}
       hint={t('Hold down for the panic button')}
       dot={lock.passwordLock && signs.spaces ? { color: colors.primary, ring: colors.background, label: t('Unread messages elsewhere') } : null}
     >
-      <LockSign tint="orange" />
+      <LockSign tint={lockTint} />
     </ShortcutTile>
   );
   const menuButton = (

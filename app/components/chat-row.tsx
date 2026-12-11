@@ -78,7 +78,8 @@ export function RowFace({ row, size, online = false, hidden = false }: { row: In
     );
   return (
     <View>
-      <KeyFace identity={row.identity.startsWith('group:') ? row.identity.slice(6) : row.identity} name={row.name} size={size} avatar={row.avatar} />
+      {/* Groups and people each in the shape chosen for them (#182). */}
+      <KeyFace identity={row.identity.startsWith('group:') ? row.identity.slice(6) : row.identity} name={row.name} size={size} avatar={row.avatar} group={row.identity.startsWith('group:')} />
       {online ? <View style={{ position: 'absolute', right: 0, bottom: 0, width: dot, height: dot, borderRadius: dot / 2, borderWidth: 2, backgroundColor: colors.success, borderColor: colors.background }} /> : null}
     </View>
   );
@@ -124,7 +125,7 @@ export function ChatRow({
       onPress={onOpen ?? (() => router.push(rowHref(row, hidden) as Href))}
       accessibilityRole="button"
       accessibilityLabel={`${name}${online ? t(', online') : ''}${row.unread ? t(', {n} not read', { n: row.unread }) : row.marked ? t(', marked as not read') : ''}`}
-      style={({ pressed }) => [styles.row, lit && styles.lit, pane && styles.pane, pane && glass, pane && lit && styles.paneLit, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, lit && styles.lit, pane && styles.pane, pane && glass, pane && lit && styles.paneLit, lit && styles.litBar, pressed && styles.pressed]}
     >
       <RowFace row={row} size={52} online={online} hidden={hidden} />
       <View style={styles.rowBody}>
@@ -133,7 +134,7 @@ export function ChatRow({
             {name}
           </Text>
           {row.pinned ? <PinIcon color={colors.textFaint} size={13} /> : null}
-          <Text variant="caption" color={row.unread ? colors.accentText : colors.textFaint}>
+          <Text variant="mono" color={row.unread ? colors.accentText : colors.textFaint} style={styles.time}>
             {rowTime(row.at, now)}
           </Text>
         </View>
@@ -317,6 +318,9 @@ export function MyselfRow({ notes, onOpen }: { notes: Note[]; onOpen?: () => voi
   );
 }
 
+// How thick the accent's bar at an unread chat's left is (#182).
+export const UNREAD_BAR = 3;
+
 const makeStyles = (colors: Colors) =>
   StyleSheet.create({
     row: {
@@ -376,6 +380,16 @@ const makeStyles = (colors: Colors) =>
     },
     // Not read: its text in the style's heaviest letters (#181); in Nocturne, whose «bold» is
     // medium, that stays its semibold (FABLE! φ1).
+    // The row's time in typewriter letters, spaced (#182).
+    time: {
+      fontSize: 12,
+      letterSpacing: 0.4,
+    },
+    // A chat with something unread: a thin bar of the accent at its left (#182).
+    litBar: {
+      borderLeftWidth: UNREAD_BAR,
+      borderLeftColor: colors.primary,
+    },
     previewUnread: {
       ...heaviestFont(),
     },

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { FACE_SHAPES, type FaceShape } from '../lib/face-shape';
 import { useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, useColorScheme, View } from 'react-native';
@@ -18,6 +19,8 @@ import {
   frameTextChoices,
   CUSTOM_GROUNDS,
   followsTheme,
+  isWarmPaper,
+  WARM_PAPER,
   isFixed,
   isScene,
   takesGlass,
@@ -63,6 +66,7 @@ const STYLE_LABELS: Record<StyleName, string> = { classic: 'Classic', modernist:
   material: 'Material You',
   custom: mark('Custom'),
 };
+const FACE_SHAPE_LABELS: Record<FaceShape, string> = { circle: mark('Circle'), soft: mark('Rounded square'), square: mark('Square'), leaf: mark('Leaf') };
 const BUBBLE_LABELS: Record<BubbleShape, string> = { round: mark('Round'), square: mark('Square'), line: mark('Line') };
 const FONT_LABELS: Record<FontChoice, string> = { style: mark("The style's own"), sans: mark("The phone's"), serif: mark('Serif'), mono: mark('Monospace') };
 const CLEAR_SIZE_LABELS: Record<ClearSize, string> = { large: mark('Large'), larger: mark('Larger'), largest: mark('Very large') };
@@ -178,7 +182,9 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
   // them for the style chosen before. Custom's colours are its background and accent, chosen here.
   // Material You's are the phone's, and only the text on coloured areas waits.
   const nocturne = isFixed(look.style);
-  const ownScheme = !followsTheme(look.style);
+  // «Warm paper» is a Custom that follows the Theme setting (theme/colors.ts WARM_PAPER).
+  const ownScheme = !followsTheme(look.style) && !(look.style === 'custom' && isWarmPaper(look.customGround));
+  const warmPaper = look.style === 'custom' && isWarmPaper(look.customGround) && look.customAccent.toUpperCase() === WARM_PAPER.accent && look.look === 'flat' && look.bubbles === 'round';
   const custom = look.style === 'custom';
   const material = look.style === 'material';
   const scene = !takesGlass(look.style);
@@ -265,6 +271,43 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
               </Text>
         </>
       ) : null}
+
+      {/* The faces' shapes, for people and for groups apart (#182). */}
+      <SectionTitle title={t('Faces of people')} />
+      <Row wrap>
+        {FACE_SHAPES.map((sh) => (
+          <Chip key={sh} label={t(FACE_SHAPE_LABELS[sh])} selected={look.personShape === sh} onPress={() => setLook({ personShape: sh })} />
+        ))}
+      </Row>
+      <SectionTitle title={t('Faces of groups')} />
+      <Row wrap>
+        {FACE_SHAPES.map((sh) => (
+          <Chip key={sh} label={t(FACE_SHAPE_LABELS[sh])} selected={look.groupShape === sh} onPress={() => setLook({ groupShape: sh })} />
+        ))}
+      </Row>
+
+      {/* Ready-made (#182, from Offset): one tap sets the look, the style, its colours and the bubbles. */}
+      <SectionTitle title={t('Ready-made')} />
+      <Pressable
+        onPress={() => setLook({ style: 'custom', look: 'flat', bubbles: 'round', customGround: WARM_PAPER.light, customAccent: WARM_PAPER.accent })}
+        accessibilityRole="radio"
+        accessibilityState={{ checked: warmPaper, selected: warmPaper }}
+        accessibilityLabel={t('Warm paper')}
+        accessibilityHint={t('Flat, warm paper and an orange accent, round bubbles; light or dark as the Theme says.')}
+        style={({ pressed }) => [styles.ready, { borderColor: warmPaper ? colors.primary : colors.border, borderWidth: warmPaper ? 3 : 1 }, pressed && { opacity: 0.8 }]}
+      >
+        <View style={styles.readyDots}>
+          {[WARM_PAPER.light, WARM_PAPER.dark, WARM_PAPER.accent].map((hex) => (
+            <View key={hex} style={[styles.readyDot, { backgroundColor: hex, borderColor: colors.border }]} />
+          ))}
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text variant="bodyStrong">{warmPaper ? `✓ ${t('Warm paper')}` : t('Warm paper')}</Text>
+          <Text variant="caption" tone="muted">
+            {t('Flat, warm paper and an orange accent, round bubbles; light or dark as the Theme says.')}
+          </Text>
+        </View>
+      </Pressable>
 
       <SectionTitle title={t('Style')} />
       <Row wrap>
@@ -566,6 +609,23 @@ const makeStyles = (colors: Colors) =>
       flexDirection: 'row',
       flexWrap: 'wrap',
       gap: 12,
+    },
+    ready: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space.md,
+      padding: space.md,
+      borderRadius: radius.md,
+    },
+    readyDots: {
+      flexDirection: 'row',
+      gap: 4,
+    },
+    readyDot: {
+      width: 22,
+      height: 22,
+      borderRadius: 11,
+      borderWidth: 1,
     },
     dot: {
       width: 44,

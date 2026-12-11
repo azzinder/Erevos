@@ -334,7 +334,14 @@ export const THEMES: ThemePref[] = ['system', 'light', 'dark'];
  * Light or dark: Nocturne, Neon and Matrix are always dark, Paper and Aurora always light, Custom
  * as its background (`ground`) is; otherwise the setting, or the system's.
  */
+// «Warm paper» (Χαρτί, #182 from Offset), a ready Custom: warm paper and an orange accent. Its
+// ground is the only Custom one that follows the Theme setting: its own dark paper at night.
+export const WARM_PAPER = { light: '#F4F3EF', dark: '#22231F', accent: '#E2542F' } as const;
+/** Whether a Custom ground is «Warm paper»'s, which follows the Theme setting. */
+export const isWarmPaper = (ground: string | undefined): boolean => (ground ?? '').toUpperCase() === WARM_PAPER.light;
+
 export function resolveScheme(style: StyleName, theme: ThemePref, system: string | null | undefined, ground = DEFAULT_CUSTOM_GROUND): 'light' | 'dark' {
+  if (style === 'custom' && isWarmPaper(ground)) return theme === 'system' ? (system === 'light' ? 'light' : 'dark') : theme;
   if (style === 'custom') return isDarkGround(ground) ? 'dark' : 'light';
   if (style === 'paper' || style === 'aurora') return 'light';
   if (!followsTheme(style)) return 'dark';
@@ -588,7 +595,10 @@ export function buildColors(
   palette: PaletteChoice,
   opts: ColorOptions = DEFAULT_COLOR_OPTIONS,
 ): Colors {
-  if (style === 'custom') return done(customColors(opts.customGround ?? DEFAULT_CUSTOM_GROUND, opts.customAccent));
+  if (style === 'custom') {
+    const ground = opts.customGround ?? DEFAULT_CUSTOM_GROUND;
+    return done(customColors(isWarmPaper(ground) && scheme === 'dark' ? WARM_PAPER.dark : ground, opts.customAccent));
+  }
   if (style === 'material') return done(systemTones ? materialColors(systemTones, scheme) : { ...palettes.classic[scheme] });
   if (isFixed(style)) return done({ ...palettes[style].dark });
   const c = paletteColors(style, scheme, palette, opts.customAccent);

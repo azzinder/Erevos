@@ -12,6 +12,14 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Ready-made «Warm paper», face shapes, quieter details (#182, #183)**: Appearance has
+  **Ready-made** above the styles: **Warm paper** sets in one tap a Flat look, Custom with warm
+  paper (#F4F3EF) and an orange accent (#E2542F) and round bubbles, and follows the Theme with its
+  own dark paper (#22231F) at night. **Faces of people** and **Faces of groups** each take a shape:
+  Circle, Rounded square, Square or Leaf (people round, groups rounded squares at first). In the list
+  of chats the times and the section titles are in small spaced typewriter letters, an unread chat
+  has a thin accent bar at its left, and the home screen's lock takes the accent's colour instead of
+  a second one. On the computer the greeting shrinks to its column instead of breaking a word.
 - **Unread chats stand out more (#181)**: in the list of chats, the last message of a chat with
   unread messages is now in bold, a step heavier than before.
 - **Clear view: calls (Κ5)**: in Clear view, Calls shows today's missed calls apart at the top, each

@@ -537,7 +537,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
             accessibilityHint={t('Members and settings')}
             style={({ pressed }) => [styles.top, pressed && styles.pressed]}
           >
-            <KeyFace identity={id} name={info.name} size={narrow ? 36 : 40} />
+            <KeyFace identity={id} name={info.name} size={narrow ? 36 : 40} group />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text variant="heading" numberOfLines={1} style={styles.name}>
                 {parts.thread ? t('Thread · {name}', { name: info.name }) : info.name}

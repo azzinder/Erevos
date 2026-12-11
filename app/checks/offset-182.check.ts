@@ -1,0 +1,81 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// #182 (from Offset): typewriter times and section titles, faces in the shapes chosen for people and
+// for groups, a thin accent bar at unread chats, one accent only, the ready-made «Warm paper»; #183
+// the greeting fits the computer's column.
+// Run with: npm run check
+/// <reference types="node" />
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+import { DEFAULT_GROUP_SHAPE, DEFAULT_PERSON_SHAPE, FACE_SHAPES, faceCorners } from '../lib/face-shape';
+import { webGreetingSize } from '../lib/home-summary';
+import { accentTint } from '../lib/tile-tint';
+import { buildColors, contrast, isWarmPaper, resolveScheme, WARM_PAPER } from '../theme/colors';
+import { checkedLook, DEFAULT_LOOK } from '../theme/look';
+
+const read = (file: string) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+
+test('faces: people and groups each in their own shape, four shapes', () => {
+  assert.deepEqual(FACE_SHAPES, ['circle', 'soft', 'square', 'leaf']);
+  assert.equal(DEFAULT_LOOK.personShape, 'circle');
+  assert.equal(DEFAULT_LOOK.groupShape, 'soft');
+  assert.equal(checkedLook({}).personShape, DEFAULT_PERSON_SHAPE);
+  assert.equal(checkedLook({ groupShape: 'leaf' }).groupShape, 'leaf');
+  assert.equal(checkedLook({ groupShape: 'star' }).groupShape, DEFAULT_GROUP_SHAPE);
+  assert.equal(faceCorners(40, 'circle').borderTopLeftRadius, 20);
+  assert.equal(faceCorners(40, 'soft').borderBottomRightRadius, 12);
+  const leaf = faceCorners(40, 'leaf');
+  assert.ok(leaf.borderTopLeftRadius > leaf.borderTopRightRadius && leaf.borderBottomRightRadius === leaf.borderTopLeftRadius);
+  const face = read('components/key-face.tsx');
+  assert.match(face, /const corner = faceCorners\(size, group \? look\.groupShape : look\.personShape\);/);
+  assert.match(read('components/chat-row.tsx'), /group=\{row\.identity\.startsWith\('group:'\)\}/);
+  assert.match(read('components/contact-face.tsx'), /faceCorners\(size, look\.personShape\)/);
+});
+
+test('one accent: the lock takes the tile colour nearest the accent', () => {
+  assert.equal(accentTint('#0EA5E9'), 'blue');
+  assert.equal(accentTint(WARM_PAPER.accent), 'orange');
+  assert.equal(accentTint('#22A559'), 'green');
+  assert.equal(accentTint('#8B3FE6'), 'violet');
+  assert.equal(accentTint('#777777'), 'blue');
+  const home = read('app/index.tsx');
+  assert.match(home, /const lockTint = accentTint\(colors\.primary\);/);
+  assert.match(home, /<LockSign tint=\{lockTint\} \/>/);
+});
+
+test('rows: typewriter times, a thin accent bar when unread; section titles spaced capitals', () => {
+  const row = read('components/chat-row.tsx');
+  assert.match(row, /<Text variant="mono" color=\{row\.unread \? colors\.accentText : colors\.textFaint\} style=\{styles\.time\}>/);
+  assert.match(row, /lit && styles\.litBar/);
+  assert.match(row, /export const UNREAD_BAR = 3;/);
+  const services = read('components/services.tsx');
+  assert.match(services, /<Text variant="mono" tone="muted" accessibilityRole="header" style=\{SECTION_LETTERS\}>\n\s+\{greekUpper\(title\)\}/);
+});
+
+test('«Warm paper»: one tap, follows the Theme, its dark paper at night, words at 4.5:1', () => {
+  assert.ok(isWarmPaper('#f4f3ef'));
+  assert.equal(resolveScheme('custom', 'system', 'dark', WARM_PAPER.light), 'dark');
+  assert.equal(resolveScheme('custom', 'system', 'light', WARM_PAPER.light), 'light');
+  assert.equal(resolveScheme('custom', 'light', 'dark', WARM_PAPER.light), 'light');
+  // Any other Custom ground still decides by itself.
+  assert.equal(resolveScheme('custom', 'system', 'dark', '#FFFFFF'), 'light');
+  for (const scheme of ['light', 'dark'] as const) {
+    const c = buildColors('custom', scheme, DEFAULT_LOOK.palette, { ...DEFAULT_LOOK, customGround: WARM_PAPER.light, customAccent: WARM_PAPER.accent });
+    assert.equal(c.background.toUpperCase(), WARM_PAPER[scheme].toUpperCase());
+    assert.ok(contrast(c.text, c.background) >= 7);
+    assert.ok(contrast(c.accentText, c.background) >= 4.5, `${scheme} accent text`);
+  }
+  assert.match(read('app/appearance.tsx'), /setLook\(\{ style: 'custom', look: 'flat', bubbles: 'round', customGround: WARM_PAPER\.light, customAccent: WARM_PAPER\.accent \}\)/);
+});
+
+test('#183: the greeting shrinks to the computer\'s column instead of breaking a word', () => {
+  assert.equal(webGreetingSize('Καλησπέρα', 52, 0), 52);
+  assert.equal(webGreetingSize('Καλησπέρα', 52, 2000), 52);
+  const narrow = webGreetingSize('Καλησπέρα,\nΝεκτάριε', 52, 240);
+  assert.ok(narrow < 52 && narrow * 0.66 * 9 <= 240);
+  assert.match(read('components/home-top.tsx'), /const shown = Platform\.OS === 'web' \? webGreetingSize\(words, size, room\) : size;/);
+});

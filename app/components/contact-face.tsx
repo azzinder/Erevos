@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
 
 import type { Card } from '../lib/contact-book';
+import { faceCorners } from '../lib/face-shape';
 import { initials } from '../lib/contacts';
 import { phoneContactPhoto } from '../modules/erevos-contacts';
 import { useTheme } from '../theme/context';
@@ -73,13 +74,15 @@ export function useCardPhoto(card: Card | null, large = false): string | null {
 
 /** The picture: `uri` when there is a photo, else the name's initials. */
 export function ContactFace({ name, uri, size = 44 }: { name: string; uri: string | null; size?: number }) {
-  const { scheme } = useTheme();
+  const { scheme, look } = useTheme();
+  // In the shape chosen for people's faces (#182).
+  const corner = faceCorners(size, look.personShape);
   const hue = hueOf(name);
   const ground = `hsl(${hue}, ${scheme === 'dark' ? '32%, 30%' : '45%, 82%'})`;
   const ink = `hsl(${hue}, ${scheme === 'dark' ? '60%, 86%' : '50%, 26%'})`;
-  if (uri) return <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size / 2 }} accessibilityIgnoresInvertColors />;
+  if (uri) return <Image source={{ uri }} style={{ width: size, height: size, ...corner }} accessibilityIgnoresInvertColors />;
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: ground, borderWidth: 1, borderColor: `hsla(${hue}, 50%, 50%, 0.18)` }}>
+    <View style={{ width: size, height: size, ...corner, alignItems: 'center', justifyContent: 'center', backgroundColor: ground, borderWidth: 1, borderColor: `hsla(${hue}, 50%, 50%, 0.18)` }}>
       <Text variant="label" color={ink} style={{ fontSize: Math.round(size * 0.38) }}>
         {initials(name) || '#'}
       </Text>
