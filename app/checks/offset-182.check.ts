@@ -57,7 +57,10 @@ test('rows: typewriter times, a thin accent bar when unread; section titles spac
   const row = read('components/chat-row.tsx');
   assert.match(row, /<Text variant="mono" color=\{row\.unread \? colors\.accentText : colors\.textFaint\} style=\{styles\.time\}>/);
   // A straight bar drawn over the row, moving nothing in it (FABLE! ν1).
-  assert.match(row, /\{lit \? <View pointerEvents="none" style=\{\[styles\.litBar, \{ backgroundColor: colors\.primary \}\]\} \/> : null\}/);
+  assert.match(row, /\{lit \? <View pointerEvents="none" style=\{\[styles\.litBar, \{ backgroundColor: colors\.primary, \.\.\.barEnds\(pane \? PANE_RADIUS : radius\.lg\) \}\]\} \/> : null\}/);
+  // It starts and ends where the side is straight, below and above the corners (FABLE! φ2).
+  assert.match(row, /export const barEnds = \(corner: number\) => \(\{ top: Math\.max\(10, corner\), bottom: Math\.max\(10, corner\) \}\);/);
+  assert.match(row, /borderRadius: PANE_RADIUS,/);
   assert.match(row, /litBar: \{\n\s+position: 'absolute',/);
   assert.match(row, /export const UNREAD_BAR = 3;/);
   const services = read('components/services.tsx');

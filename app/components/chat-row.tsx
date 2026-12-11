@@ -138,7 +138,7 @@ export function ChatRow({
     >
       {/* A thin straight bar of the accent at the left of an unread chat (#182): drawn over the row,
           so it neither bends with its corners nor moves what is in it (FABLE! ν1). */}
-      {lit ? <View pointerEvents="none" style={[styles.litBar, { backgroundColor: colors.primary }]} /> : null}
+      {lit ? <View pointerEvents="none" style={[styles.litBar, { backgroundColor: colors.primary, ...barEnds(pane ? PANE_RADIUS : radius.lg) }]} /> : null}
       <RowFace row={row} size={52} online={online} hidden={hidden} />
       <View style={styles.rowBody}>
         <View style={styles.rowLine}>
@@ -332,6 +332,11 @@ export function MyselfRow({ notes, onOpen }: { notes: Note[]; onOpen?: () => voi
 
 // How thick the accent's bar at an unread chat's left is (#182).
 export const UNREAD_BAR = 3;
+// The corners of a chat on its own pane of glass.
+export const PANE_RADIUS = 24;
+/** Where the unread bar starts and ends: where the row's side is straight, below and above its
+ *  corners of `corner` dp, and 10 dp in at least (FABLE! φ2). */
+export const barEnds = (corner: number) => ({ top: Math.max(10, corner), bottom: Math.max(10, corner) });
 
 const makeStyles = (colors: Colors) =>
   StyleSheet.create({
@@ -358,7 +363,7 @@ const makeStyles = (colors: Colors) =>
       marginHorizontal: 0,
       marginVertical: 3,
       paddingHorizontal: space.md,
-      borderRadius: 24,
+      borderRadius: PANE_RADIUS,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.surface,
@@ -401,8 +406,6 @@ const makeStyles = (colors: Colors) =>
     litBar: {
       position: 'absolute',
       left: 0,
-      top: 10,
-      bottom: 10,
       width: UNREAD_BAR,
       borderRadius: UNREAD_BAR / 2,
     },
