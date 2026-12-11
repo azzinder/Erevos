@@ -379,6 +379,7 @@ export const screens: Record<string, string> = {
   "in {n} chat": "in {n} chat",
   "in {n} chats": "in {n} chat",
   "Good afternoon": "Buon pomeriggio",
+  "{greeting}, {name}": "{greeting}, {name}",
   "Choose a chat to read it here.": "Scegli una chat per leggerla qui.",
   "All read. Tap Unread again to see every chat.": "Tutto letto. Tocca di nuovo Non letti per vedere tutte le chat.",
   "All your chats are pinned, above.": "Tutte le tue chat sono fissate, più in alto.",

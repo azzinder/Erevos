@@ -10,6 +10,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
+import { greekCalled, greetedName } from '../lib/greet-name';
+
 import { barEdge, barTabs, FABS_NAMED_WIDTH, listWidth, PANEL_WIDTH } from '../lib/bottom-bar';
 import { greeting, shownReminder, splitPinned, unreadSummary } from '../lib/home-summary';
 import { moves, riseDelay } from '../lib/motion';
@@ -66,7 +68,8 @@ test('the home screen: greeting, cards, faces, the bar; hidden chats never there
   const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
   assert.match(home, /t\(greeting\(/);
   assert.match(home, /<SummaryCards\s/);
-  assert.match(home, /<GradientWords words=\{t\(greeting\(/);
+  assert.match(home, /<GradientWords words=\{greetingLine\}/);
+  assert.match(home, /t\(greeting\(new Date\(now\)\.getHours\(\)\)\)/);
   assert.match(home, /<LiveIsland \/>/);
   assert.match(home, /<PinnedFaces/);
   assert.match(home, /<BottomBar current="messages"/);
@@ -446,4 +449,28 @@ test('#163: on a phone Remind me and Invite are round and the row stands in the 
   assert.match(home, /numberOfLines=\{1\} style=\{\{ flexShrink: 1 \}\}>\n\s+\{newChat === 'sms' \? t\('New SMS'\) : t\('Add a contact'\)\}/);
   // Round 56 + 56, Add a contact (about 170 dp named, as on his phone) and two gaps fit in 360 less the sides.
   assert.ok(56 + 56 + 170 + 2 * 8 <= 360 - 2 * 12);
+});
+
+test('the greeting says your first name, in Greek as one calls a person (#166)', () => {
+  assert.equal(greetedName('', 'el'), '');
+  assert.equal(greetedName('Anna Smith', 'en'), 'Anna');
+  assert.equal(greetedName('Νεκτάριος Παπαδόπουλος', 'el'), 'Νεκτάριε');
+  assert.equal(greetedName('Νεκτάριος', 'en'), 'Νεκτάριος');
+  for (const [name, called] of [
+    ['Γιώργος', 'Γιώργο'],
+    ['Νικόλαος', 'Νικόλαε'],
+    ['Κώστας', 'Κώστα'],
+    ['Γιάννης', 'Γιάννη'],
+    ['Μαρία', 'Μαρία'],
+    ['Anna', 'Anna'],
+    ['ΝΕΚΤΑΡΙΟΣ', 'ΝΕΚΤΑΡΙΟΣ'],
+    ['Κωνσταντίνος', 'Κωνσταντίνε'],
+    ['Στέλιος', 'Στέλιο'],
+  ]) {
+    assert.equal(greekCalled(name), called, name);
+  }
+  const index = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
+  assert.match(index, /greetedName\(myName, lang\(\)\)/);
+  assert.match(index, /t\('\{greeting\}, \{name\}'/);
+  assert.match(index, /<GradientWords words=\{greetingLine\}/);
 });

@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **The greeting says your name (#166)**: once you have given your name, the home screen says
+  «Good morning, Anna» and so on; in Greek as one calls a person («Καλημέρα, Νεκτάριε»). A long
+  name is drawn smaller to fit.
 - **Fingerprint or face unlocking no longer turns itself off by mistake (#167)**: sometimes the
   phone took the fingerprint and its key store still said no. Erevos counted that as a broken key and
   after three times turned unlocking off; turning it back on then failed with Android's English «User

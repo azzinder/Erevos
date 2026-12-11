@@ -380,6 +380,7 @@ export const screens: Record<string, string> = {
   "in {n} chat": "u {n} razgovoru",
   "in {n} chats": "u {n} razgovoru | u {n} razgovora | u {n} razgovora",
   "Good afternoon": "Dobar dan",
+  "{greeting}, {name}": "{greeting}, {name}",
   "Choose a chat to read it here.": "Izaberite razgovor da ga čitate ovdje.",
   "All read. Tap Unread again to see every chat.": "Sve je pročitano. Dodirnite ponovo Nepročitano da vidite sve razgovore.",
   "All your chats are pinned, above.": "Svi vaši razgovori su prikačeni, gore.",

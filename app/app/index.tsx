@@ -46,6 +46,9 @@ import { handOverHidden } from '../lib/hidden-handoff';
 import { press } from '../lib/haptics';
 import { markUnread, type ChatListPlace } from '../lib/chat-list';
 import { lang, mark, plural, t, tFor } from '../lib/i18n';
+import { greetedName } from '../lib/greet-name';
+import { myNameAt } from '../lib/my-name';
+import { spaceGroupsAt } from '../lib/space-groups';
 import { armReminders, myNotes, onNotesChanged, writeNote, type Note } from '../lib/myself';
 import { CURRENT_BUILD } from '../lib/release-look';
 import { loadNotice, onNotice, shownRelease, type Told } from '../lib/release-notice';
@@ -420,6 +423,21 @@ function Home() {
       return () => {
         active = false;
         stop();
+      };
+    }, []),
+  );
+  // My name (Settings), for the greeting (#166): read again each time the home is in view, as it may have changed.
+  const [myName, setMyName] = useState('');
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      void myNameAt(spaceGroupsAt)
+        .then((name) => {
+          if (active) setMyName(name);
+        })
+        .catch(() => undefined);
+      return () => {
+        active = false;
       };
     }, []),
   );
@@ -868,6 +886,9 @@ function Home() {
   const waysLabel = waysRead ? `${t('Ways')}, ${waysShown.word}, ${waysShown.lead} ${waysShown.waiting}` : t('Ways');
 
   const servicesShown = mixed || arranged.hidden.length > 0;
+  // «Καλημέρα, Νεκτάριε» (#166): the greeting by the hour with the first word of My name, called.
+  const calledName = greetedName(myName, lang());
+  const greetingLine = calledName ? t('{greeting}, {name}', { greeting: t(greeting(new Date(now).getHours())), name: calledName }) : t(greeting(new Date(now).getHours()));
   // The bar at the top, with the name and its buttons, stays where it is while the list scrolls (#12).
   const topBar = (
     <>
@@ -877,7 +898,7 @@ function Home() {
       <View style={[styles.brand, { flex: 1, minWidth: 0 }]}>
         {/* As wide as the bar leaves it, so a long greeting is fitted to that room (#145 Η). */}
         <View style={{ flex: 1, minWidth: 0 }}>
-          <GradientWords words={t(greeting(new Date(now).getHours()))} size={wide ? 40 : 34} />
+          <GradientWords words={greetingLine} size={wide ? 40 : 34} />
           <Text variant="caption" tone="muted" numberOfLines={1}>
             {t('Your summary for today')}
           </Text>
