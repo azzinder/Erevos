@@ -26,12 +26,12 @@ const native = requireOptionalNativeModule<Native>('ErevosBiometric');
 // («User not authenticated», #167).
 function reason(e: unknown): BiometricError {
   const code = (e as { code?: unknown } | null)?.code;
-  const message = logKind(e instanceof Error ? e.message : String(e));
+  const message = e instanceof Error ? e.message : String(e);
   if (code === 'unconfirmed') {
-    return new BiometricError('unconfirmed', biometricWords('unconfirmed'), message);
+    return new BiometricError('unconfirmed', biometricWords('unconfirmed'), logKind(message));
   }
   if (code === 'unusable') {
-    return new BiometricError('unusable', biometricWords('unusable'), message);
+    return new BiometricError('unusable', biometricWords('unusable'), logKind(message));
   }
   return new BiometricError(code === 'cancelled' || code === 'invalidated' ? code : 'failed', message);
 }

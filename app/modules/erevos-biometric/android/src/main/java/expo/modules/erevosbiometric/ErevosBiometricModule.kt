@@ -64,7 +64,7 @@ class ErevosBiometricModule : Module() {
 
     // "none" with no key, "invalidated" once Android has dropped it, "valid" while it works, and
     // "unknown" when that cannot be told now: while the phone itself is locked (an Erevos call
-    // shows over the lock screen, and the key works only on an unlocked phone), or when the
+    // shows over the lock screen, and keys made before #167 work only on an unlocked phone), or when the
     // Keystore did not answer. Only "none" and "invalidated" turn unlocking off here; a key that
     // stays "unknown" because it is broken is found out when it is used (open, below).
     // Starting a cipher needs no fingerprint, and tells whether the key still works; it is let go
@@ -119,7 +119,7 @@ class ErevosBiometricModule : Module() {
           letGo()
           return@execute
         } catch (e: Exception) {
-          // The phone is locked: the key works only on an unlocked phone, so this says nothing of it.
+          // The phone is locked: keys made before #167 work only on an unlocked phone, so this says nothing of it.
           // Unlocked: the Keystore did not answer, or the key is broken.
           promise.reject(notUsable(e), kindOf("start", e), e)
           letGo()
@@ -250,7 +250,7 @@ class ErevosBiometricModule : Module() {
     }, LET_GO_AFTER_MS)
   }
 
-  // Whether the phone itself is locked now: the key works only on an unlocked phone.
+  // Whether the phone itself is locked now: keys made before #167 work only on an unlocked phone.
   private fun phoneLocked(): Boolean =
     appContext.reactContext?.getSystemService(KeyguardManager::class.java)?.isDeviceLocked == true
 
@@ -283,7 +283,7 @@ class ErevosBiometricModule : Module() {
     return generator.generateKey()
   }
 
-  // Why the key did not do its work. "failed" while the phone itself is locked (the key works only
+  // Why the key did not do its work. "failed" while the phone itself is locked (keys made before #167 work only
   // on an unlocked phone, so this says nothing of it). "unconfirmed" when the Keystore said it never
   // heard of a fingerprint or face check («User not authenticated», #167), straight or wrapped in
   // another error as doFinal does: the key itself is fine, so this is never counted against it and

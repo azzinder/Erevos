@@ -247,6 +247,11 @@ test('the native side never sends Android\'s English words for a key it could no
   const index = readFileSync(join(import.meta.dirname, '../modules/erevos-biometric/index.ts'), 'utf8');
   assert.match(index, /biometricWords\('unconfirmed'\)/);
   assert.match(index, /biometricWords\('unusable'\)/);
+  // Only the kind is made fit for the log: the others keep Android's words, which the screens show
+  // (Greek lockout words, «Erevos is not showing»), and «No key» stays «No key».
+  assert.equal((index.match(/logKind\(message\)/g) ?? []).length, 2);
+  assert.match(index, /const message = e instanceof Error \? e\.message : String\(e\);/);
+  assert.match(index, /code === 'cancelled' \|\| code === 'invalidated' \? code : 'failed', message\)/);
 });
 
 test('the kind of a Keystore error reaches the debug log, not «?» (#167, build 130)', () => {
