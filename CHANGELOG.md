@@ -14,8 +14,8 @@ and 0.1.15 never came out.
 
 - **The greeting fits, and the glass shows its blur (#170, #171)**: the greeting is drawn at the weight
   it is measured at, so it no longer runs under the lock button; a name in capitals is called in
-  capitals («ΝΕΚΤΑΡΙΕ»). On the phone the glass lays less white over its blur and blurs more, and
-  the home's glass cards catch a thin line of light on their upper edge.
+  capitals («ΝΕΚΤΑΡΙΕ»). On the phone the glass blurs more softly, so what lies behind it shows
+  through as soft shapes instead of one even colour, and the home's glass cards catch a thin line of light on their upper edge.
 - **Fingerprint or face unlock that the phone refused (#167)**: its key no longer also asks that the
   phone be unlocked. On some phones the Keystore took the phone for locked while it was open and
   refused even a new key at once. Where it keeps refusing, open with your password and turn fingerprint
