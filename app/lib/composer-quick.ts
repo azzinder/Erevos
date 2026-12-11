@@ -69,5 +69,36 @@ export function quickTiles<T extends { key: string; icon: string }>(
 export const FLIP_AWAY_MS = 420;
 /** How long it takes to turn the rest of the way to its other face, slowing down and coming back into view, ms. */
 export const FLIP_BACK_MS = 520;
-/** How long a quick button held down shows its name over it, ms. */
-export const NAME_SHOWN_MS = 1600;
+
+/** How many coloured tiles stand in a row of the turned bar (#169). */
+export const TILE_COLUMNS = 4;
+
+/** The tiles in the order the grid shows them: the one that went over «✕», the top row, the one over the microphone, the bottom row. */
+export function quickOrder<T>(places: { top: T[]; bottom: T[]; overClose: T | null; overMic: T | null }): T[] {
+  return [places.overClose, ...places.top, places.overMic, ...places.bottom].filter((tile): tile is T => tile !== null);
+}
+
+// Each kind of tile its own colour (#169, his card 12-11 «Χρωματιστά πλακίδια»), the same in light and
+// dark, deep enough for a white sign on it (3:1 at least, checks/composer-quick.check.ts).
+export const TILE_COLORS: Readonly<Record<string, string>> = {
+  later: '#5b4cff',
+  camera: '#f2551f',
+  video: '#e0457b',
+  photo: '#1a8cf0',
+  file: '#5f6b8a',
+  timer: '#8a3df0',
+  place: '#0f9159',
+  sticker: '#b87400',
+  reminder: '#e83e6b',
+  poll: '#0e9a9a',
+  collection: '#4b5563',
+  contact: '#b45309',
+  talkie: '#2563eb',
+  sms: '#64748b',
+  quiet: '#6d28d9',
+};
+
+/** A tile's colour by its key, else by its sign, else the accent. */
+export function tileColor(key: string, icon: string, accent: string): string {
+  return TILE_COLORS[key] ?? TILE_COLORS[icon] ?? accent;
+}

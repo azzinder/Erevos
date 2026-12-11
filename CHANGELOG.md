@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **The «+» bar, new look (#169)**: with an empty field, «+» turns the bar over as before, and its
+  other side now shows coloured tiles, four to a row, each with its name under it, rising in one
+  after another (all at once with the motion effects off). The field stays in view under them, and
+  **More** under the tiles opens the rest. The round light-blue buttons and the small «⋯» tab are gone.
 - **The greeting says your name (#166)**: once you have given your name, the home screen says
   «Good morning, Anna» and so on; in Greek as one calls a person («Καλημέρα, Νεκτάριε»). A long
   name is drawn smaller to fit.

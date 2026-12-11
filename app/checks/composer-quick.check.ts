@@ -11,7 +11,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { QUICK_COUNT, QUICK_ROW, quickTiles } from '../lib/composer-quick';
+import { QUICK_COUNT, QUICK_ROW, quickTiles, quickOrder, tileColor, TILE_COLORS, TILE_COLUMNS } from '../lib/composer-quick';
+import { contrast } from '../theme/colors';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const tile = (key: string, icon: string) => ({ key, icon });
@@ -52,15 +53,18 @@ test('the bar turns over like a card: its face changes only edge on, the field g
   assert.match(bar, /flip\.setValue\(-way\);/);
   // A card about the level line through its middle, fading edge on.
   assert.match(bar, /transform: \[\{ perspective: 900 \}, \{ rotateX: turn \}\], opacity: fade/);
-  // Held, a button says what it is.
-  assert.match(bar, /onLongPress=\{\(\) => \{\n\s+tap\(\);\n\s+setNamed\(tile\.key\);/);
-  assert.match(bar, /<View pointerEvents=\{swapping \? 'none' : 'auto'\} style=\{\{ opacity: swapping \? 0 : 1 \}\}/);
+  // #169: coloured tiles with their names under them, four to a row, rising in one after another;
+  // the field stays in view under them.
+  assert.match(bar, /quickOrder\(quick\.current\)\.map\(quickTile\)/);
+  assert.match(bar, /backgroundColor: ground,/);
+  assert.match(bar, /<Rise index=\{index\} on=\{moving\}>/);
+  assert.doesNotMatch(bar, /pointerEvents=\{swapping \? 'none'/);
   // Closed by the field taking the finger, it does not turn: the field is there at once.
   assert.match(bar, /const quiet = !panelOpen && closedByField\.current;/);
   assert.match(bar, /if \(!moving \|\| quiet\) \{/);
   assert.match(bar, /closedByField\.current = true;\n\s+onPanel\(false\);/);
   // A tap beside the buttons goes to the field, which closes the panel.
-  assert.match(bar, /<Pressable\n\s+onPress=\{\(\) => input\.current\?\.focus\(\)\}\n\s+accessible=\{false\}/);
+  assert.match(bar, /<Pressable onPress=\{\(\) => input\.current\?\.focus\(\)\} accessible=\{false\}/);
   assert.match(bar, /<QuickTiles\.Provider value=\{\{ tell: tellQuick, onBar, more, hide: hidePanel \}\}>\{panel\}<\/QuickTiles\.Provider>/);
   assert.match(bar, /quickBar\?\.tell\(tiles, ways\.map/);
   // Video tiles draw a video.
@@ -72,7 +76,7 @@ test('#150 v9: «+» shows the turned bar alone; «⋯» opens the rest under it
   assert.match(src, /const onBar = swapping && !holding \?/);
   assert.match(src, /if \(!panelOpen\) setMore\(false\)/);
   assert.match(src, /setMore\(\(was\) => !was\)/);
-  assert.match(src, /\{onBar && quickRest \? \(/);
+  assert.match(src, /\{quickRest \? \(/);
   assert.match(src, /setQuickRest\(\[\.\.\.tiles, \.\.\.ways\]\.some\(\(tile\) => !keys\.includes\(tile\.key\)\)\)/);
   assert.match(src, /const onBar = page \? null : \(quickBar\?\.onBar \?\? null\)/);
   // Out of view from the press of «+», not only once turned (#164).
@@ -80,4 +84,22 @@ test('#150 v9: «+» shows the turned bar alone; «⋯» opens the rest under it
   assert.match(src, /const hidden = !page && !!quickBar\?\.hide;/);
   assert.match(src, /hidden \? \{ display: 'none' as const \}/);
   assert.match(src, /tiles\.filter\(\(tile\) => !onBar\.includes\(tile\.key\)\)/);
+});
+
+test('#169: the tiles in their grid order, each in its own colour', () => {
+  const one = (key: string) => ({ key, icon: key });
+  assert.deepEqual(
+    quickOrder({ top: [one('camera'), one('photo'), one('file')], bottom: [one('place'), one('sticker'), one('reminder')], overClose: one('later'), overMic: one('timer') }).map((tile) => tile.key),
+    ['later', 'camera', 'photo', 'file', 'timer', 'place', 'sticker', 'reminder'],
+  );
+  assert.deepEqual(quickOrder({ top: [one('photo')], bottom: [], overClose: null, overMic: null }).map((tile) => tile.key), ['photo']);
+  assert.equal(TILE_COLUMNS, 4);
+  const colours = ['later', 'camera', 'photo', 'file', 'timer', 'place', 'sticker', 'reminder'].map((key) => tileColor(key, key, '#000000'));
+  assert.equal(new Set(colours).size, colours.length);
+  assert.equal(tileColor('odd', 'photo', '#000000'), tileColor('photo', 'photo', '#000000'));
+  assert.equal(tileColor('odd', 'odd', '#123456'), '#123456');
+  // A white sign on each reads (3:1 at least, FABLE! ν2).
+  for (const [key, ground] of Object.entries(TILE_COLORS)) assert.ok(contrast('#ffffff', ground) >= 3, `${key} ${ground} ${contrast('#ffffff', ground).toFixed(2)}`);
+  // Names on two lines, centred, all the same height.
+  assert.match(read('../components/composer.tsx'), /numberOfLines=\{2\} style=\{\{ color: colors\.text, fontSize: 11\.5, lineHeight: 14, height: 28, textAlign: 'center'/);
 });

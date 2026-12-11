@@ -7,7 +7,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ComponentT
 import { ActivityIndicator, Animated, BackHandler, Easing, Keyboard, Modal, Platform, Pressable, ScrollView, TextInput, View, useWindowDimensions, type AccessibilityActionEvent, type GestureResponderEvent, type NativeSyntheticEvent, type TextInputKeyPressEvent, type TextStyle, type HostInstance, type TextInputInstance } from 'react-native';
 
 import { MicGlow } from './mic-glow';
-import { FLIP_AWAY_MS, FLIP_BACK_MS, NAME_SHOWN_MS, quickTiles } from '../lib/composer-quick';
+import { FLIP_AWAY_MS, FLIP_BACK_MS, quickOrder, tileColor, TILE_COLUMNS, quickTiles } from '../lib/composer-quick';
 import { withDictated } from '../lib/dictate';
 import { press, tap } from '../lib/haptics';
 import { t } from '../lib/i18n';
@@ -90,6 +90,8 @@ const SLASH_ENGLISH: Record<string, string> = { place: 'location', reminder: 're
 const LOCK_SLIDE = 72;
 /** The bar's corners where the style rounds them; square styles keep theirs. */
 const BAR_ROUND = 26;
+const TILE_SIDE = 52;
+const TILE_ROUND = 17;
 
 /** The icons the panel's tiles and rows, and the send arrow's menu, are drawn with. */
 export type ComposerIcon = 'photo' | 'video' | 'camera' | 'file' | 'sticker' | 'place' | 'poll' | 'timer' | 'talkie' | 'later' | 'sms' | 'quiet' | 'collection' | 'contact';
@@ -462,13 +464,6 @@ export function Composer({
     // Whether «⋯» has anything left to open (FABLE! ν1): no «⋯» for a panel the bar holds whole.
     setQuickRest([...tiles, ...ways].some((tile) => !keys.includes(tile.key)));
   }).current;
-  // The quick button held down, its name shown over it for a moment.
-  const [named, setNamed] = useState<string | null>(null);
-  useEffect(() => {
-    if (!named) return;
-    const done = setTimeout(() => setNamed(null), NAME_SHOWN_MS);
-    return () => clearTimeout(done);
-  }, [named]);
   const [face, setFace] = useState(panelOpen);
   const faceNow = useRef(panelOpen);
   const showFace = (open: boolean) => {
@@ -521,32 +516,51 @@ export function Composer({
   const turn = flip.interpolate({ inputRange: [-1, 1], outputRange: ['-90deg', '90deg'] });
   // Fading as it turns edge on, coming back as it turns to face again (his word 12-10).
   const fade = flip.interpolate({ inputRange: [-1, 0, 1], outputRange: [0.15, 1, 0.15] });
-  const quickButton = (tile: ComposerTile, at: 'row' | 'left' | 'right') => {
+  // One tile of the turned bar's grid (#169, his card 12-11: «Χρωματιστά πλακίδια»): a rounded square in
+  // its own colour, so it is found by colour, with its name under it.
+  // As the bar comes round, the tiles rise in one after another, left to right (his question 12-11);
+  // with the motion effects off they are simply there.
+  const quickTile = (tile: ComposerTile, index: number) => {
     const Icon = ICONS[tile.icon];
+    const ground = tileColor(tile.key, tile.icon, colors.primary);
     return (
-      <View key={tile.key} style={at === 'row' ? { flex: 1, height: 46, alignItems: 'center', justifyContent: 'center' } : { width: 44, height: 46, alignItems: 'center', justifyContent: 'center' }}>
-        {/* Held, its name over it; at the sides reaching inwards, so the screen's edge never cuts it. */}
-        {named === tile.key ? (
-          <View pointerEvents="none" style={{ position: 'absolute', bottom: 44, ...(at === 'left' ? { left: 0 } : at === 'right' ? { right: 0 } : { alignSelf: 'center' }), paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10, backgroundColor: colors.popover, borderWidth: 1, borderColor: colors.border, boxShadow: lift }}>
-            <Text variant="caption" numberOfLines={1} style={{ color: colors.text }}>
+      <View key={tile.key} style={{ width: `${100 / TILE_COLUMNS}%` }}>
+      <Rise index={index} on={moving}>
+      <Pressable
+        onPress={tile.onPress}
+        accessibilityRole="button"
+        accessibilityLabel={tile.title}
+        style={{ alignItems: 'center', gap: 5, paddingVertical: 4 }}
+      >
+        {({ pressed }) => (
+          <>
+            <View
+              style={{
+                width: TILE_SIDE,
+                height: TILE_SIDE,
+                borderRadius: TILE_ROUND,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: ground,
+                borderTopWidth: 1,
+                borderColor: withAlpha('#ffffff', 0.45),
+                boxShadow: `0px 5px 12px ${withAlpha(ground, 0.32)}`,
+                opacity: pressed ? 0.8 : 1,
+                transform: [{ scale: pressed ? 0.94 : 1 }],
+              }}
+            >
+              {/* Send later: an arrow, not the reminder's clock beside it. */}
+              {tile.key === 'later' ? <SendIcon color="#ffffff" cut={ground} size={22} /> : <Icon color="#ffffff" size={22} />}
+            </View>
+            {/* Two lines, centred, so a long name («Εξαφανιζόμενο μήνυμα») is read whole; the same height
+                for all, so the rows stay level (FABLE! ν1). */}
+            <Text variant="caption" numberOfLines={2} style={{ color: colors.text, fontSize: 11.5, lineHeight: 14, height: 28, textAlign: 'center', maxWidth: '96%' }}>
               {tile.title}
             </Text>
-          </View>
-        ) : null}
-        <Pressable
-          onPress={tile.onPress}
-          onLongPress={() => {
-            tap();
-            setNamed(tile.key);
-          }}
-          delayLongPress={350}
-          accessibilityRole="button"
-          accessibilityLabel={tile.title}
-          style={({ pressed }) => ({ width: 38, height: 38, borderRadius: radius.pill > 100 ? 19 : radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? tint(colors, 0.4) : tint(colors, 0.22) })}
-        >
-          {/* Send later: an arrow, not the reminder's clock beside it. */}
-          {tile.key === 'later' ? <SendIcon color={colors.accentText} cut={tint(colors, 0.22)} size={20} /> : <Icon color={colors.accentText} size={20} />}
-        </Pressable>
+          </>
+        )}
+      </Pressable>
+      </Rise>
       </View>
     );
   };
@@ -1007,11 +1021,27 @@ export function Composer({
       >
         {strips}
         {swapping && !holding ? (
-          // The other face's top row: one over "✕", the middle three, one over the microphone.
-          <Pressable onPress={() => input.current?.focus()} accessible={false} style={{ flexDirection: 'row', alignItems: 'center' }}>
-            {quick.current.overClose ? quickButton(quick.current.overClose, 'left') : <View style={{ width: 44 }} />}
-            <View style={{ flex: 1, flexDirection: 'row' }}>{quick.current.top.map((tile) => quickButton(tile, 'row'))}</View>
-            <View style={{ marginLeft: 2 }}>{quick.current.overMic ? quickButton(quick.current.overMic, 'right') : <View style={{ width: 44 }} />}</View>
+          // The other face: the panel's quickest tiles as a grid of coloured tiles, four to a row (#169),
+          // and «More» under them for the rest. A tap beside them is a tap on the field (FABLE! φ1).
+          <Pressable onPress={() => input.current?.focus()} accessible={false} style={{ paddingTop: space.sm, paddingHorizontal: 2 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: space.sm }}>{quickOrder(quick.current).map(quickTile)}</View>
+            {quickRest ? (
+              <View style={{ alignItems: 'center', paddingTop: space.sm }}>
+                <Pressable
+                  onPress={() => setMore((was) => !was)}
+                  accessibilityRole="button"
+                  accessibilityLabel={more ? t('Fewer ways to send') : t('More ways to send')}
+                  accessibilityState={{ expanded: more }}
+                  hitSlop={{ top: 8, bottom: 8, left: 12, right: 12 }}
+                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 32, paddingHorizontal: 14, borderRadius: 16, backgroundColor: pressed ? tint(colors, 0.3) : tint(colors, 0.16) })}
+                >
+                  <Text variant="label" color={colors.accentText}>
+                    {more ? t('Fewer') : t('More')}
+                  </Text>
+                  <ChevronIcon color={colors.accentText} size={12} down={!more} />
+                </Pressable>
+              </View>
+            ) : null}
           </Pressable>
         ) : null}
         <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
@@ -1060,17 +1090,7 @@ export function Composer({
                 {face ? <CloseIcon color={colors.text} size={20} /> : <PlusIcon color={colors.text} size={20} />}
               </IconButton>
               <View style={{ flex: 1, minWidth: 0 }}>
-                {swapping ? (
-                  // A tap beside the round buttons is a tap on the field it stands for: the panel closes and the keyboard comes (FABLE! φ1).
-                  <Pressable
-                    onPress={() => input.current?.focus()}
-                    accessible={false}
-                    style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, flexDirection: 'row', alignItems: 'center' }}
-                  >
-                    {quick.current.bottom.map((tile) => quickButton(tile, 'row'))}
-                  </Pressable>
-                ) : null}
-                <View pointerEvents={swapping ? 'none' : 'auto'} style={{ opacity: swapping ? 0 : 1 }} importantForAccessibility={swapping ? 'no-hide-descendants' : 'auto'}>
+                <View>
                 <TextInput
                   ref={input}
                   value={value}
@@ -1228,21 +1248,6 @@ export function Composer({
           )}
         </View>
       </View>
-      {onBar && quickRest ? (
-        // «⋯» on the bar's top edge: the rest of what can be sent opens under the bar, and «˅» closes it.
-        <View pointerEvents="box-none" style={{ position: 'absolute', top: space.xs - 12, left: 0, right: 0, alignItems: 'center' }}>
-          <Pressable
-            onPress={() => setMore((was) => !was)}
-            accessibilityRole="button"
-            accessibilityLabel={more ? t('Fewer ways to send') : t('More ways to send')}
-            accessibilityState={{ expanded: more }}
-            hitSlop={{ top: 10, bottom: 6, left: 12, right: 12 }}
-            style={({ pressed }) => ({ width: 46, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? colors.surfacePressed : colors.popover, borderWidth: 1, borderColor: colors.border, boxShadow: lift })}
-          >
-            {more ? <ChevronIcon color={colors.accentText} size={14} down /> : <Text variant="label" color={colors.accentText} style={{ fontSize: 16, lineHeight: 18, letterSpacing: 1 }}>⋯</Text>}
-          </Pressable>
-        </View>
-      ) : null}
       </Animated.View>
       {panelOpen && panel ? <QuickTiles.Provider value={{ tell: tellQuick, onBar, more, hide: hidePanel }}>{panel}</QuickTiles.Provider> : null}
       {/* Mounted only while open, so a bar holds no second recorder for it. */}
