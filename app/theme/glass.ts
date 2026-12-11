@@ -523,10 +523,17 @@ export function barColor(side: GlassSide): string {
 export const GLASS_PANE_ALPHA = 0.25;
 
 /**
- * The colour a tile shows over the wallpaper, as one colour: expo-blur's tint alone (dark: 25,25,25
- * at 0.69 × intensity 50%; «default»: white at 0.44 × 50%). The tile's own ground lies under its
- * opaque blur and is not seen (FABLE! σ1, ν1), so a pane in this colour matches the tile.
+ * The colour of a pane over the wallpaper (#180, his word on APK 133: the tiles and frames were
+ * almost the wallpaper's colour; his choice of the milder mock-up): frosted, about half white in
+ * light and half a deep grey in dark, where before it was expo-blur's tint alone (22% and 35%).
+ * The tiles with a real blur get PANE_VEIL over their blur's tint, so they come out the same.
  */
 export function paneColor(scheme: 'light' | 'dark'): string {
-  return scheme === 'dark' ? 'rgba(25, 25, 25, 0.345)' : 'rgba(255, 255, 255, 0.22)';
+  return scheme === 'dark' ? 'rgba(22, 24, 30, 0.5)' : 'rgba(255, 255, 255, 0.45)';
+}
+/** What lies over a tile's blur so it matches paneColor: 1 − (1 − 0.22) × (1 − 0.3) ≈ 0.45, 1 − 0.655 × 0.76 ≈ 0.5. */
+export const PANE_VEIL = { light: 'rgba(255, 255, 255, 0.3)', dark: 'rgba(22, 24, 30, 0.24)' } as const;
+/** A pane's soft shadow, so it stands off the wallpaper (#180). */
+export function paneShadow(scheme: 'light' | 'dark'): string {
+  return scheme === 'dark' ? '0px 4px 14px -8px rgba(0, 0, 0, 0.5)' : '0px 4px 14px -8px rgba(0, 0, 0, 0.18)';
 }

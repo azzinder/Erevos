@@ -149,6 +149,8 @@ export const settings: Record<string, string> = {
   '{style} keeps its own colors here.': '{style} ovdje zadržava vlastite boje.',
   'Wallpaper': 'Pozadina',
   'Change photo': 'Promijeni fotografiju',
+  'Photo blur': 'Zamućenje fotografije',
+  'How blurred the photo behind the screens is: blurred, the tiles and frames stand out better.': 'Koliko je zamućena fotografija iza ekrana: zamućena, pločice i okviri se bolje ističu.',
   'Your photo, made smaller and drawn anew so nothing it said besides its picture is kept, then sealed. A veil over it keeps the text readable.': 'Vaša fotografija, smanjena i iscrtana iznova tako da se ne zadrži ništa osim same slike, a zatim zapečaćena. Veo preko nje čuva čitljivost teksta.',
   'Drawn faintly in the accent, behind every screen. Style default keeps {style}\'s own.': 'Blijedo iscrtano u boji naglaska, iza svakog ekrana. „Zadano za stil“ zadržava pozadinu stila {style}.',
   'Messages': 'Poruke',

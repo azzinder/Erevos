@@ -148,6 +148,8 @@ export const settings: Record<string, string> = {
   '{style} keeps its own colors here.': 'Το {style} κρατά εδώ τα δικά του χρώματα.',
   'Wallpaper': 'Ταπετσαρία',
   'Change photo': 'Αλλαγή φωτογραφίας',
+  'Photo blur': 'Θόλωμα φωτογραφίας',
+  'How blurred the photo behind the screens is: blurred, the tiles and frames stand out better.': 'Πόσο θολή είναι η φωτογραφία πίσω από τις οθόνες: θολή, τα πλακίδια και τα πλαίσια ξεχωρίζουν καλύτερα.',
   'Your photo, made smaller and drawn anew so nothing it said besides its picture is kept, then sealed. A veil over it keeps the text readable.': 'Η φωτογραφία σου, μικραμένη και ξαναζωγραφισμένη ώστε να μη μείνει τίποτα άλλο από την εικόνα της, και μετά κρυπτογραφημένη. Ένα πέπλο από πάνω κρατά τα γράμματα ευανάγνωστα.',
   'Drawn faintly in the accent, behind every screen. Style default keeps {style}\'s own.': 'Αχνά στο χρώμα έμφασης, πίσω από κάθε οθόνη. Το «Του στυλ» κρατά την ταπετσαρία του {style}.',
   'Messages': 'Μηνύματα',

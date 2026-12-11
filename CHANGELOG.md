@@ -12,6 +12,12 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **A large greeting on two lines, and frames that stand out (#179, #180)**: the greeting by the hour
+  is on one line and your name on the next, both large, beside the lock and the menu. The chats'
+  rows, the cards and the tiles are now frosted glass, about half see-through, with a light edge and
+  a soft shadow, so they stand off the wallpaper in light and in dark. With a photo wallpaper,
+  **Photo blur** in Appearance is a bar from sharp to fully blurred.
+
 - **The other side's messages stand out, and a thinner frame on the bar (#176, #177)**: in round and
   square bubbles, the messages you receive are now tiles like yours, with the same gloss and shadow, in
   a solid colour of their own (slate in dark, near-white in light, with a touch of your accent), so they

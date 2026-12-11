@@ -8,7 +8,7 @@ import { SvgXml } from 'react-native-svg';
 
 import { withAlpha } from '../theme/colors';
 import type { PhotoRef } from '../lock/avatar-photos';
-import type { Wallpaper } from '../theme/look';
+import { wallpaperBlurRadius, type Wallpaper } from '../theme/look';
 
 import { dotsXml, gridXml, seeded, starsXml } from '../lib/wallpaper-svg';
 
@@ -35,6 +35,8 @@ interface Props {
   dark: boolean;
   /** The owner's photo, for the 'photo' wallpaper. */
   photo?: PhotoRef | null;
+  /** How blurred the photo is, 0 to 100 (Look.wallpaperBlur). */
+  blur?: number;
 }
 
 const STRIPE = 22;
@@ -95,18 +97,19 @@ function Bokeh({ width, height, accent, dark }: { width: number; height: number;
  * The owner's photo, filling the screen, under a veil of the ground (dark or light as the look is)
  * so the screens' text reads over it. The plain ground until it is open, or if it is gone.
  */
-function Photo({ photo, ground, dark }: { photo: PhotoRef | null; ground: string; dark: boolean }) {
+function Photo({ photo, ground, dark, blur }: { photo: PhotoRef | null; ground: string; dark: boolean; blur: number }) {
   const uri = useSealedPhoto(photo);
   if (!uri) return null;
   return (
     <>
-      <Image source={{ uri }} resizeMode="cover" style={StyleSheet.absoluteFill} />
+      {/* Blurred once, as it opens, as much as chosen in Appearance (#180): no cost while screens move. */}
+      <Image source={{ uri }} resizeMode="cover" style={StyleSheet.absoluteFill} blurRadius={wallpaperBlurRadius(blur) || undefined} />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(ground, dark ? 0.7 : 0.72) }]} />
     </>
   );
 }
 
-export function WallpaperView({ pattern, width, height, ground, accent, dark, photo = null }: Props) {
+export function WallpaperView({ pattern, width, height, ground, accent, dark, photo = null, blur = 0 }: Props) {
   const moving = useMotion();
   const ink = withAlpha(accent, pattern === 'grid' ? (dark ? 0.14 : 0.12) : pattern === 'stripes' ? (dark ? 0.07 : 0.06) : dark ? 0.32 : 0.28);
   return (
@@ -116,7 +119,7 @@ export function WallpaperView({ pattern, width, height, ground, accent, dark, ph
       {pattern === 'stripes' ? <Stripes width={width} height={height} ink={ink} /> : null}
       {pattern === 'stars' ? <Marks xml={starsXml(width, height, accent, dark)} /> : null}
       {pattern === 'bokeh' ? <Bokeh width={width} height={height} accent={accent} dark={dark} /> : null}
-      {pattern === 'photo' ? <Photo photo={photo} ground={ground} dark={dark} /> : null}
+      {pattern === 'photo' ? <Photo photo={photo} ground={ground} dark={dark} blur={blur} /> : null}
       {pattern === 'gradient' ? (
         <View
           style={[

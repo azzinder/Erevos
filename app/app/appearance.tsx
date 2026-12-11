@@ -9,6 +9,7 @@ import { Platform, Pressable, StyleSheet, useColorScheme, View } from 'react-nat
 import { LauncherIcons } from '../components/launcher-icons';
 import { TouchChoice } from '../components/touch-choice';
 import { WidgetOrder } from '../components/widget-order';
+import { Slider } from '../components/slider';
 import { Button, Card, Chip, Page, Row, SectionTitle, Sheet, Text, TextButton, Toggle } from '../components/ui';
 import {
   buildColors,
@@ -39,7 +40,7 @@ import { mark, t } from '../lib/i18n';
 import { pickWallpaper } from '../lib/pick-avatar';
 import { savePhoto } from '../lock/avatar-photos';
 import { phoneTones } from '../modules/erevos-look';
-import { BUBBLE_SHAPES, FONT_CHOICES, TEXT_SIZES, WALLPAPERS, type BubbleShape, type FontChoice, type TextSize, type Wallpaper } from '../theme/look';
+import { BUBBLE_SHAPES, FONT_CHOICES, TEXT_SIZES, WALLPAPER_BLUR_STEP, WALLPAPERS, type BubbleShape, type FontChoice, type TextSize, type Wallpaper } from '../theme/look';
 
 // Appearance, as in LPHL FASOULI's settings: flat or glass (as on lphl.nekten.eu), the style,
 // light or dark, the colours (the style's own, one of the twelve LPHL palettes, or a colour of
@@ -381,9 +382,17 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
             ))}
           </Row>
           {look.wallpaper === 'photo' ? (
-            <Row wrap>
-              <TextButton title={t('Change photo')} onPress={() => void choosePhoto()} />
-            </Row>
+            <>
+              <Row wrap>
+                <TextButton title={t('Change photo')} onPress={() => void choosePhoto()} />
+              </Row>
+              {/* How blurred the photo is, on a bar (#180, his word on APK 133). */}
+              <Text variant="label">{t('Photo blur')}</Text>
+              <Slider value={look.wallpaperBlur} step={WALLPAPER_BLUR_STEP} label={t('Photo blur')} words={(v) => `${v}%`} onDone={(v) => void setLook({ wallpaperBlur: v })} />
+              <Text variant="caption" tone="faint">
+                {t('How blurred the photo behind the screens is: blurred, the tiles and frames stand out better.')}
+              </Text>
+            </>
           ) : null}
           <Text variant="caption" tone="faint">
             {look.wallpaper === 'photo'

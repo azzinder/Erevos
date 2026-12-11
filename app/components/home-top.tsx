@@ -31,10 +31,10 @@ import { GLASS_PANE_ALPHA, GlassUnder, useGlassPane } from './glass-blur';
  * Words large and in a gradient, from the text's colour through the accent: the greeting. In a
  * browser the text itself is clipped to the gradient. On a phone each letter takes its own step of
  * the gradient, and the phone's own text layout shrinks the words to the room they have, on one
- * line (#172): measuring them by hand and drawing them as SVG cut the name on APK 130, 131 and 132,
+ * line, or on `lines` of them (#172, #179): measuring them by hand and drawing them as SVG cut the name on APK 130, 131 and 132,
  * since the SVG drawing came out wider than the measure, whatever it was held to.
  */
-export function GradientWords({ words, size = 40 }: { words: string; size?: number }) {
+export function GradientWords({ words, size = 40, lines = 1 }: { words: string; size?: number; lines?: number }) {
   const { colors } = useTheme();
   const mid = greetingMid(colors);
   const font = fontStyle('800') ?? {};
@@ -47,14 +47,14 @@ export function GradientWords({ words, size = 40 }: { words: string; size?: numb
       color: 'transparent',
     } as unknown as TextStyle;
     return (
-      <Text accessibilityRole="header" numberOfLines={1} style={[look, font, clip]}>
+      <Text accessibilityRole="header" numberOfLines={lines} style={[look, font, clip]}>
         {words}
       </Text>
     );
   }
   const letters = Array.from(words);
   return (
-    <Text accessibilityRole="header" accessibilityLabel={words} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={GREETING_SMALLEST} style={[look, font, { color: colors.text }]}>
+    <Text accessibilityRole="header" accessibilityLabel={words.replace(/\n/g, ' ')} numberOfLines={lines} adjustsFontSizeToFit minimumFontScale={GREETING_SMALLEST} style={[look, font, { color: colors.text }]}>
       {letters.map((letter, i) => (
         <Text key={i} style={{ color: gradientAt(colors.text, mid, colors.accentText, letters.length < 2 ? 0 : i / (letters.length - 1)) }}>
           {letter}

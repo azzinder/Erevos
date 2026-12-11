@@ -889,9 +889,10 @@ function Home() {
   const waysLabel = waysRead ? `${t('Ways')}, ${waysShown.word}, ${waysShown.lead} ${waysShown.waiting}` : t('Ways');
 
   const servicesShown = mixed || arranged.hidden.length > 0;
-  // «Καλημέρα, Νεκτάριε» (#166): the greeting by the hour with the first word of My name, called.
+  // «Καλημέρα, Νεκτάριε» (#166): the greeting by the hour with the first word of My name, called; the
+  // name on a line of its own, so both stay large (#179, his word on APK 133).
   const calledName = greetedName(myName, lang());
-  const greetingLine = calledName ? t('{greeting}, {name}', { greeting: t(greeting(new Date(now).getHours())), name: calledName }) : t(greeting(new Date(now).getHours()));
+  const greetingLine = calledName ? t('{greeting},\n{name}', { greeting: t(greeting(new Date(now).getHours())), name: calledName }) : t(greeting(new Date(now).getHours()));
   // The bar at the top, with the name and its buttons, stays where it is while the list scrolls (#12).
   const topBar = (
     <>
@@ -901,7 +902,7 @@ function Home() {
       <View style={[styles.brand, { flex: 1, minWidth: 0 }]}>
         {/* As wide as the bar leaves it, so a long greeting is fitted to that room (#145 Η). */}
         <View style={{ flex: 1, minWidth: 0 }}>
-          <GradientWords words={greetingLine} size={wide ? 40 : 34} />
+          <GradientWords words={greetingLine} size={wide ? 40 : 30} lines={2} />
           <Text variant="caption" tone="muted" numberOfLines={1}>
             {t('Your summary for today')}
           </Text>

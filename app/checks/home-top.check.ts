@@ -146,7 +146,7 @@ test('a chat swiped read waits for its Undo before it is read; a long greeting i
   const top = readFileSync(new URL('../components/home-top.tsx', import.meta.url), 'utf8');
   // On a phone the phone's own text layout fits the greeting to its room on one line, letter by
   // letter in the gradient's colours: no hand measure, no SVG text, which cut the name (#172).
-  assert.match(top, /numberOfLines=\{1\} adjustsFontSizeToFit minimumFontScale=\{GREETING_SMALLEST\}/);
+  assert.match(top, /numberOfLines=\{lines\} adjustsFontSizeToFit minimumFontScale=\{GREETING_SMALLEST\}/);
   assert.doesNotMatch(top, /SvgText|textLength/);
   const { gradientAt, GREETING_SMALLEST } = await import('../lib/home-summary');
   assert.equal(gradientAt('#000000', '#808080', '#FFFFFF', 0), '#000000');
@@ -486,6 +486,6 @@ test('the greeting says your first name, in Greek as one calls a person (#166)',
   }
   const index = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
   assert.match(index, /greetedName\(myName, lang\(\)\)/);
-  assert.match(index, /t\('\{greeting\}, \{name\}'/);
+  assert.match(index, /t\('\{greeting\},\\n\{name\}'/);
   assert.match(index, /<GradientWords words=\{greetingLine\}/);
 });

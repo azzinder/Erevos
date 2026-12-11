@@ -86,9 +86,9 @@ test('glass cards catch light on their upper edge, with no shadow (his «glow?»
 
 test('glass everywhere as on the Unread and Ways tiles, with no blur of their own (#173, FABLE! φ1 φ2)', async () => {
   const { paneColor } = await import('../theme/glass');
-  // The blur's tint alone, as a tile shows it (FABLE! ν1).
-  assert.equal(paneColor('light'), 'rgba(255, 255, 255, 0.22)');
-  assert.equal(paneColor('dark'), 'rgba(25, 25, 25, 0.345)');
+  // Frosted, about half (#180); the tiles' blur gets the veil that makes them the same.
+  assert.equal(paneColor('light'), 'rgba(255, 255, 255, 0.45)');
+  assert.equal(paneColor('dark'), 'rgba(22, 24, 30, 0.5)');
   const row = read('components/chat-row.tsx');
   assert.match(row, /pane && glass,/);
   assert.doesNotMatch(row, /GlassUnder/);

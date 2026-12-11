@@ -9,7 +9,7 @@ import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 import { noteWhileLocked } from '../lib/debug-log';
 import { withAlpha } from '../theme/colors';
 import { useTheme } from '../theme/context';
-import { glassSide, paneColor, PHONE_BLUR_GROUND, PHONE_BLUR_INTENSITY, PHONE_BLUR_REDUCTION, phoneBlurs } from '../theme/glass';
+import { glassSide, paneColor, paneShadow, PANE_VEIL, PHONE_BLUR_GROUND, PHONE_BLUR_INTENSITY, PHONE_BLUR_REDUCTION, phoneBlurs } from '../theme/glass';
 export { GLASS_PANE_ALPHA } from '../theme/glass';
 
 // Real glass on the phone (#165, his card 12-11 «Παντού μαζί»): what lies behind a bar or a sheet is
@@ -135,17 +135,21 @@ export function GlassUnder({ radius = 0, strong = false }: { radius?: number; st
   }, [target]);
   if (!target || !placed) return null;
   return (
-    <BlurView
-      pointerEvents="none"
-      blurTarget={target}
-      blurMethod="dimezisBlurViewSdk31Plus"
-      intensity={strong ? PHONE_BLUR_INTENSITY.strong : PHONE_BLUR_INTENSITY.bar}
-      blurReductionFactor={PHONE_BLUR_REDUCTION}
-      // «default» lays 0.44 of the intensity in white over the blur, «light» 0.78: with the glass's
-      // own ground over it, «light» hid the blur (#171).
-      tint={scheme === 'dark' ? 'dark' : 'default'}
-      style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: 'hidden' }]}
-    />
+    <>
+      <BlurView
+        pointerEvents="none"
+        blurTarget={target}
+        blurMethod="dimezisBlurViewSdk31Plus"
+        intensity={strong ? PHONE_BLUR_INTENSITY.strong : PHONE_BLUR_INTENSITY.bar}
+        blurReductionFactor={PHONE_BLUR_REDUCTION}
+        // «default» lays 0.44 of the intensity in white over the blur, «light» 0.78: with the glass's
+        // own ground over it, «light» hid the blur (#171).
+        tint={scheme === 'dark' ? 'dark' : 'default'}
+        style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: 'hidden' }]}
+      />
+      {/* Frosted as the panes are (#180); a sheet's strong blur keeps its own. */}
+      {strong ? null : <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, backgroundColor: PANE_VEIL[scheme] }]} />}
+    </>
   );
 }
 
@@ -206,7 +210,7 @@ export function useGlassPane(): ViewStyle | null {
   const blurs = useGlassBlurs();
   const { scheme } = useTheme();
   return useMemo(
-    () => (blurs ? { backgroundColor: paneColor(scheme), borderTopColor: withAlpha('#FFFFFF', scheme === 'dark' ? 0.28 : 0.9) } : null),
+    () => (blurs ? { backgroundColor: paneColor(scheme), borderTopColor: withAlpha('#FFFFFF', scheme === 'dark' ? 0.28 : 0.9), boxShadow: paneShadow(scheme) } : null),
     [blurs, scheme],
   );
 }

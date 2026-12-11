@@ -149,6 +149,8 @@ export const settings: Record<string, string> = {
   '{style} keeps its own colors here.': '{style} mantiene aquí sus propios colores.',
   'Wallpaper': 'Fondo de pantalla',
   'Change photo': 'Cambiar foto',
+  'Photo blur': 'Desenfoque de la foto',
+  'How blurred the photo behind the screens is: blurred, the tiles and frames stand out better.': 'Cuánto se desenfoca la foto detrás de las pantallas: desenfocada, los mosaicos y marcos destacan mejor.',
   'Your photo, made smaller and drawn anew so nothing it said besides its picture is kept, then sealed. A veil over it keeps the text readable.': 'Tu foto, reducida y redibujada para que no quede nada más que su imagen, y luego sellada. Un velo encima mantiene el texto legible.',
   'Drawn faintly in the accent, behind every screen. Style default keeps {style}\'s own.': 'Dibujado suavemente en el color de acento, detrás de cada pantalla. «Según el estilo» mantiene el de {style}.',
   'Messages': 'Mensajes',
