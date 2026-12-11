@@ -102,10 +102,16 @@ export function phoneBlurs(os: string, api: number, look: string): boolean {
 }
 
 /** How strong the phone's blur is: under a bar, and over the screen behind a sheet (expo-blur intensity, 1-100). */
-export const PHONE_BLUR_INTENSITY = { bar: 60, strong: 40 } as const;
+export const PHONE_BLUR_INTENSITY = { bar: 50, strong: 40 } as const;
+
+/**
+ * How much expo-blur divides its intensity by for the blur's radius: at its own 4, 50 gave a 12 px
+ * blur that his smooth wallpaper hid (#171 on APK 131, log said the blur was on); at 2, 25 px.
+ */
+export const PHONE_BLUR_REDUCTION = 2;
 
 /** The glass's own colour over the phone's blur: see-through enough to show it, still enough for its words. */
-export const PHONE_BLUR_GROUND = { noon: 'rgba(255, 255, 255, 0.5)', dusk: 'rgba(19, 17, 24, 0.5)' } as const;
+export const PHONE_BLUR_GROUND = { noon: 'rgba(255, 255, 255, 0.25)', dusk: 'rgba(19, 17, 24, 0.3)' } as const;
 
 /** What the look depends on. */
 export interface LookContext {

@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { phoneBlurs, PHONE_BLUR_GROUND, PHONE_BLUR_INTENSITY } from '../theme/glass';
+import { phoneBlurs, PHONE_BLUR_GROUND, PHONE_BLUR_INTENSITY, PHONE_BLUR_REDUCTION } from '../theme/glass';
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
@@ -26,10 +26,12 @@ test('the phone blurs only on Android 12 and later, under the glass look', () =>
 });
 
 test('the blur strengths and the glass ground stay in range', () => {
+  assert.ok(PHONE_BLUR_REDUCTION >= 1 && PHONE_BLUR_REDUCTION <= 4);
   for (const n of Object.values(PHONE_BLUR_INTENSITY)) assert.ok(n >= 1 && n <= 100);
   for (const c of Object.values(PHONE_BLUR_GROUND)) {
     const alpha = Number(/,\s*([\d.]+)\)$/.exec(c)?.[1]);
-    assert.ok(alpha > 0.3 && alpha < 0.8, c);
+    // See-through enough that the blur shows (#171: at 0.5, over the blur's own tint, it did not).
+    assert.ok(alpha >= 0.15 && alpha <= 0.35, c);
   }
 });
 
@@ -62,4 +64,16 @@ test('the blur mounts only once its glass is placed, and the log says whether th
   assert.match(blur, /noteOnce\(blurs \? 'glass-blur-on' : 'glass-blur-off'/);
   assert.match(blur, /noteOnce\(target\.current \? 'glass-blur-placed' : 'glass-no-target'\)/);
   assert.match(blur, /noteWhileLocked\('look', what, more\)/);
+});
+
+test('the blur shows through: default tint in light, its own radius, thin grounds over it (#171)', () => {
+  const blur = read('components/glass-blur.tsx');
+  assert.match(blur, /blurReductionFactor=\{PHONE_BLUR_REDUCTION\}/);
+  assert.match(blur, /tint=\{scheme === 'dark' \? 'dark' : 'default'\}/);
+  assert.match(read('components/bottom-bar.tsx'), /withAlpha\(colors\.background, blurs \? 0\.22 : 0\.96\)/);
+  assert.match(read('components/home-top.tsx'), /blurs \? withAlpha\(colors\.surface, 0\.25\)/);
+});
+
+test('glass cards catch light on their upper edge, with no shadow (his «glow?» on 131)', () => {
+  assert.match(read('components/home-top.tsx'), /borderTopColor: on \? withAlpha\(colors\.primary, 0\.7\) : blurs \? withAlpha\('#FFFFFF'/);
 });

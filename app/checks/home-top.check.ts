@@ -144,7 +144,11 @@ test('a chat swiped read waits for its Undo before it is read; a long greeting i
   assert.match(home, /offerUndo\(\{\s*text: t\('Marked read in a moment, as if you opened it\.'\)/);
   assert.match(home, /\}, UNDO_SHOWS \* 1000\);/);
   const top = readFileSync(new URL('../components/home-top.tsx', import.meta.url), 'utf8');
-  assert.match(top, /const fit = room > 0 && natural > room \?/);
+  assert.match(top, /const fit = room > 0 && natural > fits \?/);
+  // Drawn at the weight it was measured at, held to the measured width, with room to spare (#170).
+  assert.match(top, /fontWeight=\{font\.fontWeight === 'normal' \? 'normal' : '800'\}/);
+  assert.match(top, /textLength=\{drawnWidth\} lengthAdjust="spacingAndGlyphs"/);
+  assert.match(top, /const fits = room \* 0\.96;/);
 });
 
 test('the search narrowed: by kind, words or none, how far back, chat and who; the words lit as written', async () => {

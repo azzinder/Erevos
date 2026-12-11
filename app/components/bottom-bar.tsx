@@ -54,7 +54,7 @@ function BarBody({ current, unread = 0, flow = false }: { current: BarTab; unrea
     else router.navigate(BAR_HREFS[tab] as Href);
   };
   // Blurred under it, the glass is see-through enough to show it; else nearly opaque over the list.
-  const ground = glass ? withAlpha(colors.background, blurs ? 0.5 : 0.96) : colors.surface;
+  const ground = glass ? withAlpha(colors.background, blurs ? 0.22 : 0.96) : colors.surface;
   return (
     <View pointerEvents="box-none" style={{ ...(flow ? { paddingTop: 6 } : { position: 'absolute' as const, left: 0, right: 0, bottom: 0 }), paddingBottom: Math.max(insets.bottom, 10), paddingHorizontal: 14, alignItems: 'center' }}>
       {/* Over a list, it darkens toward the foot under the bar. */}
@@ -63,7 +63,7 @@ function BarBody({ current, unread = 0, flow = false }: { current: BarTab; unrea
           pointerEvents="none"
           style={[
             { position: 'absolute', left: 0, right: 0, bottom: 0, height: BAR_ROOM + Math.max(insets.bottom, 10) + 36 },
-            gradientStyle(`linear-gradient(180deg, ${withAlpha(colors.background, 0)} 0%, ${withAlpha(colors.background, blurs ? 0.35 : 0.88)} 62%, ${withAlpha(colors.background, blurs ? 0.5 : 0.94)} 100%)`),
+            gradientStyle(`linear-gradient(180deg, ${withAlpha(colors.background, 0)} 0%, ${withAlpha(colors.background, blurs ? 0.15 : 0.88)} 62%, ${withAlpha(colors.background, blurs ? 0.25 : 0.94)} 100%)`),
           ]}
         />
       )}

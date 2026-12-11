@@ -8,7 +8,7 @@ import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { noteWhileLocked } from '../lib/debug-log';
 import { useTheme } from '../theme/context';
-import { glassSide, PHONE_BLUR_GROUND, PHONE_BLUR_INTENSITY, phoneBlurs } from '../theme/glass';
+import { glassSide, PHONE_BLUR_GROUND, PHONE_BLUR_INTENSITY, PHONE_BLUR_REDUCTION, phoneBlurs } from '../theme/glass';
 
 // Real glass on the phone (#165, his card 12-11 «Παντού μαζί»): what lies behind a bar or a sheet is
 // blurred, not only seen through a colour. A browser blurs by itself (backdrop-filter, theme/glass.ts
@@ -138,7 +138,10 @@ export function GlassUnder({ radius = 0, strong = false }: { radius?: number; st
       blurTarget={target}
       blurMethod="dimezisBlurViewSdk31Plus"
       intensity={strong ? PHONE_BLUR_INTENSITY.strong : PHONE_BLUR_INTENSITY.bar}
-      tint={scheme === 'dark' ? 'dark' : 'light'}
+      blurReductionFactor={PHONE_BLUR_REDUCTION}
+      // «default» lays 0.44 of the intensity in white over the blur, «light» 0.78: with the glass's
+      // own ground over it, «light» hid the blur (#171).
+      tint={scheme === 'dark' ? 'dark' : 'default'}
       style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: 'hidden' }]}
     />
   );

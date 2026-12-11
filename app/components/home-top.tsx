@@ -53,11 +53,15 @@ export function GradientWords({ words, size = 40 }: { words: string; size?: numb
       </Text>
     );
   }
-  const fit = room > 0 && natural > room ? Math.max(12, Math.floor((size * room) / natural)) : size;
+  // A little room to spare: the drawing and the measure need not agree to the pixel (#170). The
+  // drawing takes the weight the measure does: a style's own bold face comes with weight «normal»
+  // (fontStyle), and drawn at 800 on top of it, Android made it bolder still, and wider (#170).
+  const fits = room * 0.96;
+  const fit = room > 0 && natural > fits ? Math.max(12, Math.floor((size * fits) / natural)) : size;
   // The words drawn may come out wider than measured (the drawing's bold is not the text's, #170 on
   // APK 130: the name ran under the lock button): so they are held to the measured width, never
   // more than the room.
-  const drawnWidth = Math.min(room, Math.ceil((natural * fit) / size));
+  const drawnWidth = Math.min(fits, Math.ceil((natural * fit) / size));
   const height = Math.round(size * 1.2);
   return (
     <View accessible accessibilityRole="header" accessibilityLabel={words} style={{ height, alignSelf: 'stretch' }} onLayout={(e) => setRoom(e.nativeEvent.layout.width)}>
@@ -76,7 +80,7 @@ export function GradientWords({ words, size = 40 }: { words: string; size?: numb
               <Stop offset="1" stopColor={colors.accentText} />
             </LinearGradient>
           </Defs>
-          <SvgText x="0" y={Math.round(fit * 0.92 + (size - fit) * 0.6)} fill="url(#words)" fontSize={fit} fontWeight="800" fontFamily={font.fontFamily} letterSpacing={-fit * 0.033} textLength={drawnWidth} lengthAdjust="spacingAndGlyphs">
+          <SvgText x="0" y={Math.round(fit * 0.92 + (size - fit) * 0.6)} fill="url(#words)" fontSize={fit} fontWeight={font.fontWeight === 'normal' ? 'normal' : '800'} fontFamily={font.fontFamily} letterSpacing={-fit * 0.033} textLength={drawnWidth} lengthAdjust="spacingAndGlyphs">
             {words}
           </SvgText>
         </Svg>
@@ -146,9 +150,12 @@ export function SummaryCards({ rows, unreadOnly, onUnread, ways, waiting }: {
     gap: 2,
     padding: space.md,
     borderRadius: radius.xl,
-    backgroundColor: on ? withAlpha(colors.primary, 0.14) : blurs ? withAlpha(colors.surface, 0.45) : colors.surface,
+    backgroundColor: on ? withAlpha(colors.primary, 0.14) : blurs ? withAlpha(colors.surface, 0.25) : colors.surface,
     borderWidth: 1,
     borderColor: on ? withAlpha(colors.primary, 0.5) : colors.border,
+    // Light caught on the glass's upper edge (his «glow?» on APK 131): a thin line, no shadow, so
+    // it costs no frames.
+    borderTopColor: on ? withAlpha(colors.primary, 0.7) : blurs ? withAlpha('#FFFFFF', scheme === 'dark' ? 0.28 : 0.9) : colors.border,
   });
   const label = (words: string) => (
     <Text variant="overline" tone="faint" numberOfLines={1}>
