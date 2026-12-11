@@ -61,7 +61,7 @@ test('the bar turns over like a card: its face changes only edge on, the field g
   assert.match(bar, /closedByField\.current = true;\n\s+onPanel\(false\);/);
   // A tap beside the buttons goes to the field, which closes the panel.
   assert.match(bar, /<Pressable\n\s+onPress=\{\(\) => input\.current\?\.focus\(\)\}\n\s+accessible=\{false\}/);
-  assert.match(bar, /<QuickTiles\.Provider value=\{\{ tell: tellQuick, onBar, more \}\}>\{panel\}<\/QuickTiles\.Provider>/);
+  assert.match(bar, /<QuickTiles\.Provider value=\{\{ tell: tellQuick, onBar, more, hide: hidePanel \}\}>\{panel\}<\/QuickTiles\.Provider>/);
   assert.match(bar, /quickBar\?\.tell\(tiles, ways\.map/);
   // Video tiles draw a video.
   for (const chat of ['xmpp-chat', 'nostr-chat', 'matrix-chat', 'sms']) assert.match(read(`../app/${chat}.tsx`), /key: 'video', title: t\('Video[^']*'\), icon: 'video'/, chat);
@@ -75,7 +75,9 @@ test('#150 v9: «+» shows the turned bar alone; «⋯» opens the rest under it
   assert.match(src, /\{onBar && quickRest \? \(/);
   assert.match(src, /setQuickRest\(\[\.\.\.tiles, \.\.\.ways\]\.some\(\(tile\) => !keys\.includes\(tile\.key\)\)\)/);
   assert.match(src, /const onBar = page \? null : \(quickBar\?\.onBar \?\? null\)/);
-  assert.match(src, /const hidden = !!onBar && !quickBar\?\.more/);
+  // Out of view from the press of «+», not only once turned (#164).
+  assert.match(src, /const hidePanel = !value && !holding && !more && /);
+  assert.match(src, /const hidden = !page && !!quickBar\?\.hide;/);
   assert.match(src, /hidden \? \{ display: 'none' as const \}/);
   assert.match(src, /tiles\.filter\(\(tile\) => !onBar\.includes\(tile\.key\)\)/);
 });

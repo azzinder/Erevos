@@ -119,7 +119,7 @@ const NO_QUICK: QuickPlaces = { top: [], bottom: [], overClose: null, overMic: n
  * While those buttons show (`onBar`, their keys), the panel stays out of view until «⋯» asks for the rest
  * (`more`, his word 12-10 on APK 127), and then shows only what is not on the bar.
  */
-const QuickTiles = createContext<{ tell: (tiles: ComposerTile[], ways: ComposerTile[]) => void; onBar: string[] | null; more: boolean } | null>(null);
+const QuickTiles = createContext<{ tell: (tiles: ComposerTile[], ways: ComposerTile[]) => void; onBar: string[] | null; more: boolean; hide: boolean } | null>(null);
 
 /** Something to send, a tile of the panel's grid. */
 export interface ComposerTile {
@@ -482,6 +482,10 @@ export function Composer({
     if (!panelOpen) setMore(false);
   }, [panelOpen]);
   const onBar = swapping && !holding ? quickKeys.split(' ').filter((key) => key !== '-') : null;
+  // The panel is out of view from the moment «+» is pressed on an empty field, not only once the bar
+  // has turned, or it shows for the first half of the turn (#164, his word on APK 128); a panel whose
+  // tiles have none for the bar shows as before.
+  const hidePanel = !value && !holding && !more && (quickKeys === '' || quickKeys.split(' ').some((key) => key !== '-'));
   // Closed because the field took the finger: the field is there at once, under it (FABLE! ψ1).
   const closedByField = useRef(false);
   const flip = useRef(new Animated.Value(0)).current;
@@ -1240,7 +1244,7 @@ export function Composer({
         </View>
       ) : null}
       </Animated.View>
-      {panelOpen && panel ? <QuickTiles.Provider value={{ tell: tellQuick, onBar, more }}>{panel}</QuickTiles.Provider> : null}
+      {panelOpen && panel ? <QuickTiles.Provider value={{ tell: tellQuick, onBar, more, hide: hidePanel }}>{panel}</QuickTiles.Provider> : null}
       {/* Mounted only while open, so a bar holds no second recorder for it. */}
       {dictating ? <DictateSheet open onWords={dictated} onClose={() => setDictating(false)} /> : null}
       <Modal visible={menuAt !== null} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setMenuAt(null)}>
@@ -1440,7 +1444,7 @@ export function ComposerPanel({ tiles, quality, ways = [], foot, page, encrypted
   // With the round buttons on the bar, the panel waits for «⋯» and then leaves out what the bar has;
   // a page opened from a button (a sticker, a reminder) always shows.
   const onBar = page ? null : (quickBar?.onBar ?? null);
-  const hidden = !!onBar && !quickBar?.more;
+  const hidden = !page && !!quickBar?.hide;
   const shownTiles = onBar ? tiles.filter((tile) => !onBar.includes(tile.key)) : tiles;
   const shownWays = onBar ? ways.filter((way) => !onBar.includes(way.key)) : ways;
   // #145 Θ3: a panel of glass (what lies behind blurred where the engine can, its edge lit), the
