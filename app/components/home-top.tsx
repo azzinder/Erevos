@@ -21,6 +21,7 @@ import { RowFace, rowHref } from './chat-row';
 import { BellIcon, SmsIcon } from './icons';
 import { MyselfFace } from './myself-face';
 import { fontStyle, Text } from './ui';
+import { GlassUnder, useGlassBlurs } from './glass-blur';
 
 // The top of the home screen (#139, lib/home-summary.ts): the greeting, large, in the edition's
 // colours; tiles (#145 Η, bento): what is not read, large, in a lit ring, the reminder and the ways
@@ -133,12 +134,15 @@ export function SummaryCards({ rows, unreadOnly, onUnread, ways, waiting }: {
   // writes one), and Unread as low as the Ways beside it, so the chats start higher.
   const { colors, scheme } = useTheme();
   const unread = unreadSummary(rows);
+  // Real glass on the phone (#165): the wallpaper blurred under each card, its colour lighter over it.
+  const blurs = useGlassBlurs();
   const card = (on: boolean) => ({
+    overflow: blurs ? ('hidden' as const) : undefined,
     minWidth: 0,
     gap: 2,
     padding: space.md,
     borderRadius: radius.xl,
-    backgroundColor: on ? withAlpha(colors.primary, 0.14) : colors.surface,
+    backgroundColor: on ? withAlpha(colors.primary, 0.14) : blurs ? withAlpha(colors.surface, 0.45) : colors.surface,
     borderWidth: 1,
     borderColor: on ? withAlpha(colors.primary, 0.5) : colors.border,
   });
@@ -157,6 +161,7 @@ export function SummaryCards({ rows, unreadOnly, onUnread, ways, waiting }: {
         accessibilityHint={unreadOnly ? t('Shows every chat again') : t('Shows only the chats with messages not read')}
         style={({ pressed }) => [card(unreadOnly), { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm }, pressed && { opacity: 0.75 }]}
       >
+        <GlassUnder radius={radius.xl} />
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <SmsIcon color={colors.accentText} size={15} />
@@ -170,6 +175,7 @@ export function SummaryCards({ rows, unreadOnly, onUnread, ways, waiting }: {
       </Pressable>
       {ways.length > 0 ? (
         <Pressable onPress={() => router.push('/ways')} accessibilityRole="button" accessibilityLabel={`${t('Ways')}: ${ways.map((w) => w.title).join(', ')}`} style={({ pressed }) => [card(false), { flex: 1, gap: 6 }, pressed && { opacity: 0.75 }]}>
+          <GlassUnder radius={radius.xl} />
           {label(t('Ways'))}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {ways.map((way) => {

@@ -15,6 +15,7 @@ import { ChatPinGate } from './chat-pin-gate';
 import { DayMark } from './chat-thread-lines';
 import { DraftComposer, IconButton, useDraft } from './composer';
 import { useGlassBlur } from './glass';
+import { GlassUnder, useGlassGround } from './glass-blur';
 import { GroupLiveCard } from './group-live-card';
 import { useGroupMedia } from './group-media';
 import { useGroupMessages } from './group-messages';
@@ -122,6 +123,8 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   const styles = useStyles(makeStyles);
   const { colors, look } = useTheme();
   const barBlur = useGlassBlur();
+  // The phone's own blur under the bar (#165), and its lighter glass over it.
+  const barGround = useGlassGround();
   const b = useMemo(() => bubbleStyles(look.bubbles, colors, look.textSize), [look.bubbles, colors, look.textSize]);
   const insets = useSafeAreaInsets();
   // A narrow phone (360 wide): the top bar's picture is smaller, and what it is goes without its
@@ -468,7 +471,8 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   // The bar at the top, on the bars' glass from the top of the screen, behind the status bar: while
   // messages are chosen, what can be done to them. Back leaves a thread shown alone, then the group.
   const bar = (children: ReactNode) => (
-    <View style={[styles.topBar, { marginTop: -insets.top, paddingTop: insets.top + 2 }, barBlur]}>
+    <View style={[styles.topBar, { marginTop: -insets.top, paddingTop: insets.top + 2 }, barBlur, barGround]}>
+      <GlassUnder />
       {parts.selectBar ?? (
         <View style={styles.header}>
           <IconButton label={t('Back')} onPress={parts.thread ? parts.closeThread : onBack}>

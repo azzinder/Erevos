@@ -171,7 +171,7 @@ Other works copied into Erevos (from CREDITS.md)
 - **Models downloaded when asked for.** Not in the app: each is downloaded from Erevos's own server only when its owner asks, and checked against its SHA-256 (`crates/erevos-speech`). The speech model is OpenAI's [Whisper small](https://github.com/openai/whisper) (MIT, by OpenAI), its weights made 8-bit by `examples/make_model.rs`. The translation models are [OPUS-MT](https://github.com/Helsinki-NLP/Opus-MT) by Jörg Tiedemann and the Language Technology Research Group at the University of Helsinki (CC-BY 4.0): `opus-mt-grk-en`, `opus-mt-en-el`, `opus-mt-de-en`, `opus-mt-en-de`, `opus-mt-es-en`, `opus-mt-en-es`, `opus-mt-fr-en`, `opus-mt-en-fr`, `opus-mt-it-en` and `opus-mt-en-it`, as Hugging Face keeps them, their weights made 8-bit by `examples/make_translation.rs`, otherwise unchanged; trained on the [OPUS](https://opus.nlpl.eu) corpora.
 
 ==============================================================================
-The app's JavaScript packages (565)
+The app's JavaScript packages (566)
 ==============================================================================
 
 @babel/code-frame 7.29.7
@@ -1514,6 +1514,11 @@ expo-asset 58.0.21
   Text: LICENSE [11]
 
 expo-audio 58.0.12
+  Licence: MIT
+  Source: https://github.com/expo/expo
+  Text: LICENSE [11]
+
+expo-blur 58.0.6
   Licence: MIT
   Source: https://github.com/expo/expo
   Text: LICENSE [11]

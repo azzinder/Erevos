@@ -30,6 +30,7 @@ import { press, tap } from '../lib/haptics';
 import { plural, t } from '../lib/i18n';
 
 import { useGlassBlur, useGlassLift } from './glass';
+import { GlassBeside, GlassUnder, useScreenBlurs } from './glass-blur';
 import { EyeIcon } from './icons';
 import { Rise } from './rise';
 import { KeyboardAvoidingView, KeyboardAwareScrollView } from './keyboard';
@@ -553,6 +554,8 @@ export function Sheet({ visible, onClose, title, children }: {
 }) {
   const colors = useColors();
   const blur = useGlassBlur();
+  // On a phone that blurs (#165), the whole screen behind the sheet is blurred, under a lighter dim.
+  const screenBlurs = useScreenBlurs();
   const insets = useSafeAreaInsets();
   // With the motion effects on (#139 Ε10), the screen behind fades and blurs while the sheet springs
   // up from below and what it holds rises a part at a time; off, it slides up as it always did.
@@ -571,10 +574,16 @@ export function Sheet({ visible, onClose, title, children }: {
       <KeyboardAvoidingView
         behavior="padding"
         style={[
-          { flex: 1, justifyContent: 'flex-end', paddingTop: insets.top + space.sm, backgroundColor: colors.overlay },
+          { flex: 1, justifyContent: 'flex-end', paddingTop: insets.top + space.sm, backgroundColor: screenBlurs ? 'transparent' : colors.overlay },
           moving && Platform.OS === 'web' ? ({ backdropFilter: 'blur(6px)' } as ViewStyle) : null,
         ]}
       >
+        {screenBlurs ? (
+          <GlassBeside>
+            <GlassUnder strong />
+            <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay, opacity: 0.55 }]} />
+          </GlassBeside>
+        ) : null}
         <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel={t('Close')} />
         <Animated.View
           style={[

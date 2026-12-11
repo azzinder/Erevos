@@ -13,6 +13,7 @@ import { useModules } from '../lib/modules';
 import { radius, withAlpha } from '../theme/colors';
 import { useTheme } from '../theme/context';
 import { gradientStyle } from './glass';
+import { GlassFloat, GlassUnder, useGlassBlurs } from './glass-blur';
 import { ChatsIcon, DevicesIcon, GearIcon, PersonIcon, PhoneIcon, PhotoIcon } from './icons';
 import { Text } from './ui';
 
@@ -30,8 +31,18 @@ function Sign({ tab, color }: { tab: BarTab; color: string }) {
 }
 
 /** `flow`: in the screen's own column, at its foot, where the screen has bars of its own above it. */
-export function BottomBar({ current, unread = 0, flow = false }: { current: BarTab; unread?: number; flow?: boolean }) {
+export function BottomBar(props: { current: BarTab; unread?: number; flow?: boolean }) {
+  // Over the list it floats, with the screen blurred under its glass where the phone blurs (#165).
+  return props.flow ? <BarBody {...props} /> : (
+    <GlassFloat>
+      <BarBody {...props} />
+    </GlassFloat>
+  );
+}
+
+function BarBody({ current, unread = 0, flow = false }: { current: BarTab; unread?: number; flow?: boolean }) {
   const { colors, look } = useTheme();
+  const blurs = useGlassBlurs();
   const insets = useSafeAreaInsets();
   const modules = useModules();
   const tabs = barTabs({ phone: modules.has('phone'), collection: modules.has('collection'), web: Platform.OS === 'web' });
@@ -42,7 +53,8 @@ export function BottomBar({ current, unread = 0, flow = false }: { current: BarT
     if (tab === 'messages') router.dismissTo('/' as Href);
     else router.navigate(BAR_HREFS[tab] as Href);
   };
-  const ground = glass ? withAlpha(colors.background, 0.96) : colors.surface;
+  // Blurred under it, the glass is see-through enough to show it; else nearly opaque over the list.
+  const ground = glass ? withAlpha(colors.background, blurs ? 0.5 : 0.96) : colors.surface;
   return (
     <View pointerEvents="box-none" style={{ ...(flow ? { paddingTop: 6 } : { position: 'absolute' as const, left: 0, right: 0, bottom: 0 }), paddingBottom: Math.max(insets.bottom, 10), paddingHorizontal: 14, alignItems: 'center' }}>
       {/* Over a list, it darkens toward the foot under the bar. */}
@@ -51,7 +63,7 @@ export function BottomBar({ current, unread = 0, flow = false }: { current: BarT
           pointerEvents="none"
           style={[
             { position: 'absolute', left: 0, right: 0, bottom: 0, height: BAR_ROOM + Math.max(insets.bottom, 10) + 36 },
-            gradientStyle(`linear-gradient(180deg, ${withAlpha(colors.background, 0)} 0%, ${withAlpha(colors.background, 0.88)} 62%, ${withAlpha(colors.background, 0.94)} 100%)`),
+            gradientStyle(`linear-gradient(180deg, ${withAlpha(colors.background, 0)} 0%, ${withAlpha(colors.background, blurs ? 0.35 : 0.88)} 62%, ${withAlpha(colors.background, blurs ? 0.5 : 0.94)} 100%)`),
           ]}
         />
       )}
@@ -77,8 +89,10 @@ export function BottomBar({ current, unread = 0, flow = false }: { current: BarT
           borderRadius: radius.lg + 6.5,
           backgroundColor: ground,
           boxShadow: 'inset 0px 1px 0px rgba(255, 255, 255, 0.10)',
+          overflow: blurs ? 'hidden' : undefined,
         }}
       >
+        <GlassUnder radius={radius.lg + 6.5} />
         {tabs.map((tab) => {
           const on = tab === current;
           const color = on ? colors.primary : colors.textMuted;

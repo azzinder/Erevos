@@ -35,6 +35,7 @@ import { DayMark } from './chat-thread-lines';
 import { Attachment, FileViewer, openRefWith, shownOf, useShownPhotos } from './attachment';
 import { ComposerPanel, DraftComposer, IconButton, useDraft, type ComposerTile, type SendWay, type VoiceControl } from './composer';
 import { useGlassBlur } from './glass';
+import { GlassUnder, useGlassGround } from './glass-blur';
 import { BackIcon, BellIcon, ContrastIcon, FolderIcon } from './icons';
 import { KeyboardPaddedView } from './keyboard';
 import { LaterPicker } from './later-picker';
@@ -87,6 +88,8 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
   const { colors, look } = useTheme();
   const b = useMemo(() => bubbleStyles(look.bubbles, colors, look.textSize), [look.bubbles, colors, look.textSize]);
   const barBlur = useGlassBlur();
+  // The phone's own blur under the bar (#165), and its lighter glass over it.
+  const barGround = useGlassGround();
   const insets = useSafeAreaInsets();
   const focused = useIsFocused();
   const [notes, setNotes] = useState<Note[] | null>(null);
@@ -521,7 +524,8 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
   const list = folder === null ? (notes ?? []) : (notes ?? []).filter((note) => note.folder === folder);
   return (
     <Screen padded={!onBack} bottom={insets.bottom} style={styles.screen}>
-      <View style={[styles.topBar, { marginTop: -insets.top, paddingTop: insets.top + 2 }, barBlur]}>
+      <View style={[styles.topBar, { marginTop: -insets.top, paddingTop: insets.top + 2 }, barBlur, barGround]}>
+        <GlassUnder />
         <View style={styles.header}>
           <IconButton label={t('Back')} onPress={onBack ?? goBack}>
             <BackIcon color={colors.text} size={24} />

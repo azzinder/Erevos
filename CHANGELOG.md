@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Real glass on the phone (#165)**: under the glass look, on Android 12 or later, what lies behind
+  the bottom bar, the message bar, a chat's top bar, the home's cards and a sheet is now blurred, not
+  only seen through a colour (as a browser already did). Older Android keeps the glass as it was.
 - **The «+» bar, new look (#169)**: with an empty field, «+» turns the bar over as before, and its
   other side now shows coloured tiles, four to a row, each with its name under it, rising in one
   after another (all at once with the motion effects off). The field stays in view under them, and

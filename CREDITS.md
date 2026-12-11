@@ -64,7 +64,7 @@ Every package the lockfiles hold, by part of Erevos, with its version, its licen
 
 ### The app's JavaScript packages
 
-Everything in `app/package-lock.json` that is not only for development: the packages the app is made of, and the tools Expo builds it with. 565 packages.
+Everything in `app/package-lock.json` that is not only for development: the packages the app is made of, and the tools Expo builds it with. 566 packages.
 
 | Package | Version | Licence |
 | --- | --- | --- |
@@ -339,6 +339,7 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [expo](https://github.com/expo/expo) | 58.1.0 | MIT |
 | [expo-asset](https://github.com/expo/expo) | 58.0.21 | MIT |
 | [expo-audio](https://github.com/expo/expo) | 58.0.12 | MIT |
+| [expo-blur](https://github.com/expo/expo) | 58.0.6 | MIT |
 | [expo-constants](https://github.com/expo/expo) | 58.0.16 | MIT |
 | [expo-crypto](https://github.com/expo/expo) | 58.0.9 | MIT |
 | [expo-file-system](https://github.com/expo/expo) | 58.0.15 | MIT |

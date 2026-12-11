@@ -1,0 +1,57 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// Real glass on the phone (#165, components/glass-blur.tsx, theme/glass.ts): from Android 12 on,
+// under the glass look, the bottom bar, the message bar, the chat headers, the home cards and the
+// sheets blur what is behind them; elsewhere the glass stays a colour as before.
+// Run with: npm run check
+/// <reference types="node" />
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+import { phoneBlurs, PHONE_BLUR_GROUND, PHONE_BLUR_INTENSITY } from '../theme/glass';
+
+const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+
+test('the phone blurs only on Android 12 and later, under the glass look', () => {
+  assert.equal(phoneBlurs('android', 31, 'glass'), true);
+  assert.equal(phoneBlurs('android', 35, 'glass'), true);
+  assert.equal(phoneBlurs('android', 30, 'glass'), false);
+  assert.equal(phoneBlurs('android', 34, 'flat'), false);
+  assert.equal(phoneBlurs('ios', 18, 'glass'), false);
+  assert.equal(phoneBlurs('web', 0, 'glass'), false);
+  assert.equal(phoneBlurs('android', Number.NaN, 'glass'), false);
+});
+
+test('the blur strengths and the glass ground stay in range', () => {
+  for (const n of Object.values(PHONE_BLUR_INTENSITY)) assert.ok(n >= 1 && n <= 100);
+  for (const c of Object.values(PHONE_BLUR_GROUND)) {
+    const alpha = Number(/,\s*([\d.]+)\)$/.exec(c)?.[1]);
+    assert.ok(alpha > 0.3 && alpha < 0.8, c);
+  }
+});
+
+test('every glass surface is wired to the blur', () => {
+  const blur = read('components/glass-blur.tsx');
+  assert.match(blur, /from 'expo-blur'/);
+  assert.match(blur, /blurMethod="dimezisBlurViewSdk31Plus"/);
+  assert.match(read('components/backdrop.tsx'), /<BlurScreen>/);
+  assert.match(read('components/backdrop.tsx'), /<WallTarget layers=/);
+  assert.match(read('components/bottom-bar.tsx'), /<GlassFloat>/);
+  assert.match(read('components/bottom-bar.tsx'), /<GlassUnder /);
+  assert.match(read('components/composer.tsx'), /<GlassUnder radius=\{barRadius\} \/>/);
+  assert.match(read('components/ui.tsx'), /<GlassBeside>\s*<GlassUnder strong \/>/);
+  for (const screen of ['app/chat.tsx', 'components/group-chat.tsx', 'components/myself-chat.tsx']) {
+    assert.match(read(screen), /<GlassUnder \/>/, screen);
+    assert.match(read(screen), /useGlassGround\(\)/, screen);
+  }
+  assert.equal(read('components/home-top.tsx').match(/<GlassUnder radius=\{radius\.xl\} \/>/g)?.length, 2);
+});
+
+test('the blurred screen keeps one tree, so turning the look on or off never remounts what is on it', () => {
+  const blur = read('components/glass-blur.tsx');
+  assert.match(blur, /<BlurTargetView ref=\{target\}/);
+  assert.doesNotMatch(blur, /blurs \? <BlurTargetView/);
+});

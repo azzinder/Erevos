@@ -24,6 +24,7 @@ import { glassLift, glassSide } from '../theme/glass';
 
 import { DictateSheet } from './dictate-sheet';
 import { useGlassBlur, useGlassLift } from './glass';
+import { GlassUnder, useGlassGround } from './glass-blur';
 import { Rise } from './rise';
 import {
   BackIcon,
@@ -404,6 +405,7 @@ export function Composer({
 }: ComposerProps) {
   const { colors, look, scheme } = useTheme();
   const blur = useGlassBlur();
+  const barGround = useGlassGround();
   const window = useWindowDimensions();
   const input = useRef<TextInputInstance>(null);
   const bar = useRef<HostInstance>(null);
@@ -1017,8 +1019,11 @@ export function Composer({
             boxShadow: lift,
           },
           blur,
+          barGround,
         ]}
       >
+        {/* The phone's own blur of the wallpaper under the bar (#165). */}
+        <GlassUnder radius={barRadius} />
         {strips}
         {swapping && !holding ? (
           // The other face: the panel's quickest tiles as a grid of coloured tiles, four to a row (#169),

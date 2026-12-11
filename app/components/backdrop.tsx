@@ -12,6 +12,7 @@ import { useTheme } from '../theme/context';
 import { backdropKind, frostedWall, glassHaze, glassPane, glassSide, glowLayer, paneFrame, wallLayers, type GlassSide } from '../theme/glass';
 
 import { gradientStyle } from './glass';
+import { BlurScreen, WallTarget } from './glass-blur';
 import { AuroraLight, MatrixRain, NeonGrid, RuledPaper } from './scenes';
 import type { PhotoRef } from '../lock/avatar-photos';
 import { WallpaperView, type Pattern } from './wallpapers';
@@ -109,10 +110,12 @@ export function Backdrop({ spec, paneTop = 0, contentTop = 0, children }: {
   }
   return (
     <View style={{ flex: 1, backgroundColor: ground }} onLayout={measure}>
-      {layers}
-      <View key="screen" style={{ flex: 1, paddingTop: spec ? contentTop : 0 }}>
-        {children}
-      </View>
+      {/* On a phone that blurs, the wallpaper is what the screen's glass blurs (#165). */}
+      <WallTarget layers={layers}>
+        <View key="screen" style={{ flex: 1, paddingTop: spec ? contentTop : 0 }}>
+          {children}
+        </View>
+      </WallTarget>
     </View>
   );
 }
@@ -194,9 +197,12 @@ export function ScreenBackdrop({ children }: { children: ReactNode }) {
   const headerHeight = useContext(HeaderHeightContext) ?? 0;
   const insets = useSafeAreaInsets();
   const top = headerHeight > 0 ? 0 : insets.top;
+  // The screen and its backdrop are what the glass floating over it blurs on the phone (#165).
   return (
-    <Backdrop spec={spec} paneTop={headerHeight > 0 ? headerHeight : insets.top} contentTop={headerHeight}>
-      <View style={{ flex: 1, paddingTop: top, backgroundColor: colors.ground }}>{children}</View>
-    </Backdrop>
+    <BlurScreen>
+      <Backdrop spec={spec} paneTop={headerHeight > 0 ? headerHeight : insets.top} contentTop={headerHeight}>
+        <View style={{ flex: 1, paddingTop: top, backgroundColor: colors.ground }}>{children}</View>
+      </Backdrop>
+    </BlurScreen>
   );
 }

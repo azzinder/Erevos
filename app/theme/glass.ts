@@ -92,6 +92,21 @@ export const CAN_BLUR =
   typeof CSS.supports === 'function' &&
   (CSS.supports('backdrop-filter', 'blur(1px)') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)'));
 
+/**
+ * Whether a phone draws the glass's blur itself (#165): Android 12 (API 31) and later, under the
+ * glass look. Before Android 12 the blur would be drawn slowly on the phone's own thread, so the glass
+ * stays a colour there, as everywhere but in a browser.
+ */
+export function phoneBlurs(os: string, api: number, look: string): boolean {
+  return os === 'android' && api >= 31 && look === 'glass';
+}
+
+/** How strong the phone's blur is: under a bar, and over the screen behind a sheet (expo-blur intensity, 1-100). */
+export const PHONE_BLUR_INTENSITY = { bar: 60, strong: 40 } as const;
+
+/** The glass's own colour over the phone's blur: see-through enough to show it, still enough for its words. */
+export const PHONE_BLUR_GROUND = { noon: 'rgba(255, 255, 255, 0.5)', dusk: 'rgba(19, 17, 24, 0.5)' } as const;
+
 /** What the look depends on. */
 export interface LookContext {
   look: LookName;
