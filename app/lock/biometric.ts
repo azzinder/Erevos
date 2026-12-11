@@ -195,7 +195,15 @@ export async function turnOnBiometric(
   await secureDelete(ENTRY);
   await secureDelete(UNUSABLE);
   offeredLast = false;
-  const sealed = await sealer.seal(toBase64(space === 0 ? key : randomBytes(32)), prompt);
+  let sealed: Sealed;
+  try {
+    sealed = await sealer.seal(toBase64(space === 0 ? key : randomBytes(32)), prompt);
+  } catch (e) {
+    // Why turning it on did not work, as the unlocking notes say it: the reason and the kind of
+    // Android's error only, never its words (#167: the phone refused even a new key).
+    if (e instanceof BiometricError) noteWhileLocked('lock', 'biometric-on-no', { why: e.reason, kind: e.kind ?? '' });
+    throw e;
+  }
   await secureSet(ENTRY, JSON.stringify(sealed));
   offeredLast = true;
   return true;

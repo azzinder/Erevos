@@ -61,6 +61,8 @@ class FakePhone implements BiometricSealer {
   unconfirmed = false;
   // Everything ever given to seal, to see what was sealed.
   sealed: string[] = [];
+  // The Keystore refuses even a new key at once (#167, his phone on build 130).
+  refuseNew = false;
   // No strong fingerprint or face set up on the phone.
   bare = false;
   // How many times the Keystore was asked whether the key still works: each one is a use of the key started.
@@ -75,6 +77,7 @@ class FakePhone implements BiometricSealer {
     this.key = randomBytes(32);
     this.dropped = false;
     if (this.closePrompt) throw new BiometricError('cancelled');
+    if (this.refuseNew) throw new BiometricError('unconfirmed', 'words', 'new-usernotauthenticated');
     this.sealed.push(data);
     return { iv: toBase64(randomBytes(12)), data: encryptText(this.key, data) };
   }
@@ -271,6 +274,16 @@ test('the kind of a Keystore error reaches the debug log, not «?» (#167, build
   const kt = readFileSync(join(import.meta.dirname, '../modules/erevos-biometric/android/src/main/java/expo/modules/erevosbiometric/ErevosBiometricModule.kt'), 'utf8');
   assert.match(kt, /removeSuffix\("Exception"\)\.lowercase\(\)/);
   assert.match(kt, /numericErrorCode/);
+});
+
+test('a new key the phone refuses while turning it on is noted, by kind only (#167)', async () => {
+  await locked();
+  const phone = new FakePhone();
+  phone.refuseNew = true;
+  const before = lockedNotesWaiting();
+  await assert.rejects(turnOnBiometric(phone, 0, 'real-1111', PROMPT), (e: unknown) => e instanceof BiometricError && e.reason === 'unconfirmed');
+  assert.equal(lockedNotesWaiting(), Math.min(LOCKED_MOST, before + 1));
+  assert.equal(await biometricOn(phone), false);
 });
 
 test('a Keystore that only misses an answer now and then does not turn it off: the count starts again each time the key is ready', async () => {
