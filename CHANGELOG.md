@@ -12,6 +12,8 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Unread chats stand out more (#181)**: in the list of chats, the last message of a chat with
+  unread messages is now in bold, a step heavier than before.
 - **Clear view: calls (Κ5)**: in Clear view, Calls shows today's missed calls apart at the top, each
   framed with a large «Call Anna back»; every other call says its kind in words beside its arrow, with
   a «Call» button in words. A call that rings here shows «Answer» filled and large (120 dp) and, 40 dp

@@ -374,8 +374,9 @@ const makeStyles = (colors: Colors) =>
       flex: 1,
       fontSize: 14,
     },
+    // Not read: its text in bold, a step above the name's weight in other rows (#181).
     previewUnread: {
-      ...font('600'),
+      ...font('700'),
     },
     italic: {
       fontStyle: 'italic',
