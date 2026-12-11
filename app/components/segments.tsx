@@ -52,7 +52,7 @@ export function Segments<K extends string>({ items, current, onPick }: {
               boxShadow: on ? `0px 4px 14px ${withAlpha(colors.primary, 0.35)}` : undefined,
             })}
           >
-            <Text variant="label" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} color={on ? colors.onPrimary : colors.textMuted}>
+            <Text variant="label" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} color={on ? colors.onPrimary : colors.textMuted}>
               {item.label}
             </Text>
           </Pressable>

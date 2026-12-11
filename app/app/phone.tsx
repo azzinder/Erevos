@@ -1393,7 +1393,7 @@ function CallLine({ row, accounts, place, onOpen, onCall }: { row: CallRow; acco
           accessibilityRole="button"
           accessibilityLabel={t('Call {name}', { name: who })}
           hitSlop={6}
-          style={({ pressed }) => [styles.callBack, styles.callBackRound, glass, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.callBack, glass, styles.callBackRound, pressed && styles.pressed]}
         >
           <PhoneIcon color={colors.success} size={18} />
         </Pressable>

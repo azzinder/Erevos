@@ -19,6 +19,7 @@ import { saveVCards, vcfName } from '../lib/contact-files';
 import { askedFields, birthdayComing, daysToBirthday, fillText, fieldsName, findable, found, mergeByName, mergeFields, parseBirthday, searchWords, type ErevosPerson, type Findable } from '../lib/contacts';
 import { enterHiddenScreen, useOpenHiddenPlace } from '../lib/hidden-contacts';
 import { plural, t } from '../lib/i18n';
+import { tap } from '../lib/haptics';
 import { CAN_TAKE_PHOTOS } from '../lib/pick-photo';
 import { readQrPhoto } from '../lib/read-qr';
 import { parseInvite } from '../lib/relay-invite';
@@ -208,6 +209,9 @@ export default function Contacts() {
   const items = useMemo(() => withLetters(shown, byLetter), [shown, byLetter]);
   const letters = useMemo(() => (byLetter ? letterIndex(items) : []), [items, byLetter]);
   const favourites = useMemo(() => (byLetter ? (cards ?? []).filter((c) => c.starred).slice(0, FAVOURITE_FACES) : []), [cards, byLetter]);
+  const indexed = letters.length > LETTERS_FROM;
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const [pastHeader, setPastHeader] = useState(false);
   const withErevosCount = useMemo(() => (cards ?? []).filter((c) => c.erevos).length, [cards]);
 
   // A notice on the morning of each birthday: Android 13 and later ask first whether Erevos may show notices.
@@ -277,7 +281,7 @@ export default function Contacts() {
   }
 
   const header = (
-    <View style={styles.headerBlock}>
+    <View style={styles.headerBlock} onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}>
       <View style={styles.topBar}>
         {/* The title large and in the edition's colours, as the home's greeting, and how many (#174). */}
         <View style={styles.titleBlock}>
@@ -377,6 +381,13 @@ export default function Contacts() {
           // Android's clipping of rows off the screen closed Erevos on Fabric (a row added twice).
           removeClippedSubviews={false}
           keyExtractor={(item) => item.key}
+          // The letters show down the side once the list's own top has scrolled away, so they never
+          // lie over the title, the search or the filters (FABLE! φ1).
+          onScroll={(event) => {
+            const past = event.nativeEvent.contentOffset.y > headerHeight;
+            if (past !== pastHeader) setPastHeader(past);
+          }}
+          scrollEventThrottle={64}
           // A letter far down, not yet laid out: near it first, then on it.
           onScrollToIndexFailed={(info) => {
             list.current?.scrollToOffset({ offset: info.averageItemLength * info.index, animated: false });
@@ -397,7 +408,9 @@ export default function Contacts() {
             return (
             <ContactRow
               card={item}
-              place={each}
+              first={each.first}
+              last={each.last}
+              indexed={indexed}
               birthday={filter === 'birthdays'}
               hidden={hidden}
               onPress={
@@ -445,24 +458,12 @@ export default function Contacts() {
           }
         />
       </SwipeTabs>
-      {letters.length > LETTERS_FROM ? (
-        // The letters down the side: a tap goes to that letter's contacts (#174).
-        <View style={[styles.letters, glass, { bottom: insets.bottom + (hidden ? 0 : BAR_ROOM) + space.xl + 64 }]}>
-          {letters.map((each) => (
-            <Pressable
-              key={each.letter}
-              onPress={() => list.current?.scrollToIndex({ index: each.index, animated: true })}
-              accessibilityRole="button"
-              accessibilityLabel={t('Go to {letter}', { letter: each.letter })}
-              hitSlop={{ left: 10, right: 6 }}
-              style={styles.letterButton}
-            >
-              <Text variant="caption" color={colors.accentText} style={styles.letterText}>
-                {each.letter}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
+      {indexed && pastHeader ? (
+        <LetterColumn
+          letters={letters}
+          bottom={insets.bottom + (hidden ? 0 : BAR_ROOM) + space.xl + 64}
+          onLetter={(index) => list.current?.scrollToIndex({ index, animated: false })}
+        />
       ) : null}
       <Pressable
         onPress={() => router.push(hidden ? '/contact-edit?hidden=1' : '/contact-edit')}
@@ -564,8 +565,75 @@ function FavouriteFace({ card, hidden }: { card: ContactCard; hidden: boolean })
   );
 }
 
+/** How far apart the letters down the side must be to be read, dp; closer, every second (or third…) shows. */
+const LETTER_STEP = 15;
+
+/**
+ * The letters down the side (#174): a finger put on the column and moved along it goes to the
+ * letter under it, the letters as far apart as the column's height lets them be, every second one
+ * (or third…) shown where all would not be read (FABLE! φ1). Any point of the column reaches a
+ * letter, shown or not.
+ */
+function LetterColumn({ letters, bottom, onLetter }: { letters: readonly { letter: string; index: number }[]; bottom: number; onLetter: (index: number) => void }) {
+  const styles = useStyles(makeStyles);
+  const { colors } = useTheme();
+  const glass = useGlassPane();
+  const [height, setHeight] = useState(0);
+  const [at, setAt] = useState(0);
+  const last = useRef(-1);
+  const go = (i: number) => {
+    const n = Math.max(0, Math.min(letters.length - 1, i));
+    setAt(n);
+    if (n === last.current) return;
+    last.current = n;
+    tap();
+    onLetter(letters[n].index);
+  };
+  const pick = (y: number) => height > 0 && go(Math.floor((y / height) * letters.length));
+  const every = height > 0 ? Math.max(1, Math.ceil((LETTER_STEP * letters.length) / height)) : 1;
+  return (
+    <View
+      style={[styles.letters, glass, { bottom }]}
+      onLayout={(event) => setHeight(event.nativeEvent.layout.height - 12)}
+      onStartShouldSetResponder={() => true}
+      onMoveShouldSetResponder={() => true}
+      onResponderTerminationRequest={() => false}
+      onResponderGrant={(event) => {
+        last.current = -1;
+        pick(event.nativeEvent.locationY - 6);
+      }}
+      onResponderMove={(event) => pick(event.nativeEvent.locationY - 6)}
+      onResponderRelease={() => {
+        last.current = -1;
+      }}
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={t('Go to {letter}', { letter: letters[at]?.letter ?? '' })}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }, { name: 'activate' }]}
+      onAccessibilityAction={(event) => {
+        if (event.nativeEvent.actionName === 'increment') go(at + 1);
+        else if (event.nativeEvent.actionName === 'decrement') go(at - 1);
+        else onLetter(letters[at].index);
+      }}
+    >
+      {/* The letters take no touch of their own: where the finger is on the column says the letter. */}
+      <View style={styles.letterStack} pointerEvents="none">
+        {letters
+          .filter((_, i) => i % every === 0)
+          .map((each) => (
+            <Text key={each.letter} variant="caption" color={colors.accentText} style={styles.letterText}>
+              {each.letter}
+            </Text>
+          ))}
+      </View>
+    </View>
+  );
+}
+
 // Drawn again only when what it shows changes, not at every letter of a search.
-const ContactRow = memo(function ContactRow({ card, place, birthday, hidden, onPress }: { card: ContactCard; place: { first: boolean; last: boolean }; birthday?: boolean; hidden: boolean; onPress?: () => void }) {
+// `first`, `last`: where it is in its letter's pane, as plain values so the row is not drawn again
+// at each letter of a search (FABLE! φ2); `indexed`: the letters show down the side, room for them.
+const ContactRow = memo(function ContactRow({ card, first, last, indexed, birthday, hidden, onPress }: { card: ContactCard; first: boolean; last: boolean; indexed: boolean; birthday?: boolean; hidden: boolean; onPress?: () => void }) {
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
   const glass = useGlassPane();
@@ -581,7 +649,7 @@ const ContactRow = memo(function ContactRow({ card, place, birthday, hidden, onP
       accessibilityRole="button"
       accessibilityLabel={label}
       // Each letter's contacts are one pane (#174).
-      style={({ pressed }) => [styles.row, styles.paneRow, glass, place.first ? styles.paneFirst : styles.paneInside, place.last && styles.paneLast, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, styles.paneRow, indexed && styles.paneBeside, glass, first ? styles.paneFirst : styles.paneInside, last && styles.paneLast, pressed && styles.pressed]}
     >
       <ContactFace name={card.name} uri={photo} size={44} />
       <View style={styles.rowBody}>
@@ -665,13 +733,15 @@ const makeStyles = (colors: Colors) =>
     // Each letter's contacts as one pane: rounded at its top and bottom, a thin line between rows.
     paneRow: {
       marginHorizontal: 0,
-      marginRight: space.lg,
       paddingHorizontal: space.md,
       borderRadius: 0,
       backgroundColor: colors.surface,
       borderLeftWidth: 1,
       borderRightWidth: 1,
       borderColor: colors.border,
+    },
+    paneBeside: {
+      marginRight: space.lg,
     },
     paneFirst: {
       borderTopWidth: 1,
@@ -691,16 +761,18 @@ const makeStyles = (colors: Colors) =>
     letters: {
       position: 'absolute',
       right: 2,
-      top: 260,
+      top: space.md,
+      width: 22,
       paddingVertical: 6,
-      paddingHorizontal: 2,
       borderRadius: radius.md,
       backgroundColor: withAlpha(colors.surface, 0.6),
-      justifyContent: 'space-evenly',
+      borderWidth: 1,
+      borderColor: colors.border,
     },
-    letterButton: {
-      minWidth: 18,
+    letterStack: {
+      flex: 1,
       alignItems: 'center',
+      justifyContent: 'space-between',
     },
     letterText: {
       fontSize: 10,

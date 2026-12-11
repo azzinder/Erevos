@@ -60,4 +60,10 @@ test('the screens wear it: title, parts, tiles, panes, letters', () => {
   assert.match(contacts, /withLetters\(shown, byLetter\)/);
   assert.match(contacts, /onScrollToIndexFailed/);
   assert.match(contacts, /<FavouriteFace key=\{card\.key\}/);
+  // The rows get plain values (FABLE! φ2); the letters fit their column, a finger runs along it,
+  // and they show only once the list's top has scrolled away (FABLE! φ1).
+  assert.match(contacts, /first=\{each\.first\}\n\s+last=\{each\.last\}/);
+  assert.match(contacts, /Math\.ceil\(\(LETTER_STEP \* letters\.length\) \/ height\)/);
+  assert.match(contacts, /onResponderMove=\{\(event\) => pick\(event\.nativeEvent\.locationY - 6\)\}/);
+  assert.match(contacts, /\{indexed && pastHeader \? \(/);
 });
