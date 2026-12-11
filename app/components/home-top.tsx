@@ -204,7 +204,10 @@ export function PinnedFaces({ rows, online, myself, onLong }: {
   myself: boolean;
   onLong: (row: InboxRow) => void;
 }) {
-  const { colors } = useTheme();
+  const { colors, look } = useTheme();
+  // Clear view (Κ3): «Favourites» named above them, larger faces and names, framed when new.
+  const clear = look.clear;
+  const big = clear ? 64 : 50;
   if (rows.length === 0 && !myself) return null;
   const face = (key: string, label: string, unread: number, picture: React.ReactNode, onPress: () => void, onLongPress?: () => void) => (
     <Pressable
@@ -220,19 +223,35 @@ export function PinnedFaces({ rows, online, myself, onLong }: {
       }
       accessibilityRole="button"
       accessibilityLabel={unread ? `${label}${t(', {n} not read', { n: unread })}` : label}
-      style={({ pressed }) => ({ width: 64, alignItems: 'center', gap: 4, opacity: pressed ? 0.7 : 1 })}
+      style={({ pressed }) => ({ width: clear ? 88 : 64, alignItems: 'center', gap: 4, opacity: pressed ? 0.7 : 1 })}
     >
-      <View style={[{ padding: 2, borderRadius: 32, borderWidth: 2.5, borderColor: unread ? colors.primary : withAlpha(colors.primary, 0.3) }, unread ? { boxShadow: `0px 0px 12px ${withAlpha(colors.primary, 0.6)}` } : null]}>{picture}</View>
-      <Text variant="caption" numberOfLines={1} style={{ fontSize: 12 }}>
+      <View
+        style={[
+          { padding: 2, borderRadius: big / 2 + 6, borderWidth: clear ? 3 : 2.5, borderColor: unread ? colors.primary : clear ? colors.border : withAlpha(colors.primary, 0.3) },
+          unread && !clear ? { boxShadow: `0px 0px 12px ${withAlpha(colors.primary, 0.6)}` } : null,
+        ]}
+      >
+        {picture}
+      </View>
+      <Text variant="caption" numberOfLines={clear ? 2 : 1} style={clear ? { textAlign: 'center' } : { fontSize: 12 }}>
         {label}
       </Text>
     </Pressable>
   );
-  return (
+  const list = (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, paddingVertical: 2 }}>
-      {myself ? face('myself', t('Me'), 0, <MyselfFace size={50} />, () => router.push('/myself' as Href)) : null}
-      {rows.map((row) => face(row.identity, shownName(row), row.muted ? 0 : row.unread, <RowFace row={row} size={50} online={online.has(row.identity)} />, () => router.push(rowHref(row) as Href), () => onLong(row)))}
+      {myself ? face('myself', t('Me'), 0, <MyselfFace size={big} />, () => router.push('/myself' as Href)) : null}
+      {rows.map((row) => face(row.identity, shownName(row), row.muted ? 0 : row.unread, <RowFace row={row} size={big} online={online.has(row.identity)} />, () => router.push(rowHref(row) as Href), () => onLong(row)))}
     </ScrollView>
+  );
+  if (!clear) return list;
+  return (
+    <View style={{ gap: space.xs }}>
+      <Text variant="heading" accessibilityRole="header">
+        {t('Favourite people')}
+      </Text>
+      {list}
+    </View>
   );
 }
 

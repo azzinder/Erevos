@@ -68,6 +68,8 @@ export const CLEAR_TEXT_SCALE = CLEAR_TEXT_SCALES.large;
 export const CLEAR_TARGET = 56;
 /** The word under a sign in Clear view (Κ2), before its scale: about 16 sp at «Large», as the bar's. */
 export const CLEAR_WORD = 13.5;
+/** The bar at the left of a chat with something new on Clear view's home, dp (Κ3). */
+export const CLEAR_NEW_BAR = 6;
 /** The phone's own letter scale from which the home screen offers Clear view once (components/clear-offer.tsx). */
 export const CLEAR_OFFER_SCALE = 1.3;
 
@@ -88,4 +90,24 @@ export function clearLook(look: Look): Look {
   // Commissioner as the letters (theme/fonts.ts, given by ThemeProvider); motion only if «No moving
   // effects or blur» is turned off.
   return { ...look, style: 'classic', look: 'flat', wallpaper: 'plain', motion: look.clearStill ? false : look.motion, font: 'style' };
+}
+
+/**
+ * Clear view's home line (Κ3): «3 new, from Anna and Nikos», «5 new, from Anna, Nikos and 2 more»,
+ * or «Nothing new». Names as given, newest first, each once; at most two named.
+ */
+export function newsLine(news: number, from: readonly string[], words: {
+  none: string;
+  count: (n: number) => string;
+  joined: (count: string, names: string) => string;
+  and: string;
+  more: (n: number) => string;
+}): string {
+  if (news <= 0) return words.none;
+  const names = [...new Set(from.filter(Boolean))];
+  if (names.length === 0) return words.count(news);
+  const named = names.slice(0, 2);
+  const rest = names.length - named.length;
+  const list = rest > 0 ? `${named.join(', ')}${words.and}${words.more(rest)}` : named.join(words.and);
+  return words.joined(words.count(news), list);
 }

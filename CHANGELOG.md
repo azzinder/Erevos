@@ -12,6 +12,12 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Clear view: the home screen (Κ3)**: in Clear view the home screen starts with a «Messages» plate
+  in the app's colour: what is new and from whom («3 new messages, from Anna and Nikos»), and the
+  buttons «Write» and «Search» with their words. Your pinned chats show as «Favourite people» with
+  large faces. A chat with something new is framed, with a thick bar at its left, «2 new messages» in
+  words and its whole last message; the read ones follow with no frame. No tiles and no floating
+  buttons there.
 - **Clear view: buttons and the bar (Κ2)**: in Clear view the bar at the foot has four buttons,
   Messages, Calls, Contacts and Others, with larger words; «Others» holds the Collection, Devices,
   Settings and the guide, each with a line saying what it is for. Every button is 56 dp at least, and

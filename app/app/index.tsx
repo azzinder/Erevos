@@ -28,6 +28,7 @@ import { usePublicFeed } from '../components/public-feed';
 import { useBackdropSpec } from '../components/backdrop';
 import { BottomBar, useBarRoom, SideRail } from '../components/bottom-bar';
 import { ChatView } from './chat';
+import { ClearHomeTop } from '../components/clear-home';
 import { GradientWords, LiveIsland, PinnedFaces, SummaryCards } from '../components/home-top';
 import { LockSign, ShortcutTile } from '../components/shortcut-tile';
 import { FABS_NAMED_WIDTH, SPLIT_WIDTH, listWidth } from '../lib/bottom-bar';
@@ -179,7 +180,9 @@ function Home() {
   // The bar's room at the foot: taller in Clear view (Κ2).
   const barRoom = useBarRoom();
   const styles = useStyles(makeStyles);
-  const { colors, scheme } = useTheme();
+  const { colors, scheme, look } = useTheme();
+  // Clear view (Κ3): its own top, its own rows, no tiles and no floating buttons.
+  const clear = look.clear;
   const insets = useSafeAreaInsets();
   // LPHL's server for this space, as lib/open-place.ts knows it, followed without reading it again:
   // a free place it let go and cannot give again now shows above the chats.
@@ -885,7 +888,7 @@ function Home() {
   // Until the ways were read once, no dot: one drawn from nothing would say the relay is off.
   const shownWays = waysRead ? waysShown.ways.filter((way) => way.id !== 'tor') : [];
   // The tiles at the top (#139, #145 Η): not before the first chat, nor while searching or in the archive.
-  const tilesOn = messagesOn && (everyRow?.length ?? 0) > 0 && !query.trim() && !finding && !archiveOn && show !== 'public';
+  const tilesOn = !clear && messagesOn && (everyRow?.length ?? 0) > 0 && !query.trim() && !finding && !archiveOn && show !== 'public';
   // With the tiles there, the Ways are one of them, and the line under the greeting gives way.
   const waysInTiles = tilesOn && relay === 'ready' && shownWays.length > 0;
   // In a word after it, whether messages go, wait or have no way (lib/ways.ts), once read.
@@ -897,7 +900,47 @@ function Home() {
   const calledName = greetedName(myName, lang());
   const greetingLine = calledName ? t('{greeting},\n{name}', { greeting: t(greeting(new Date(now).getHours())), name: calledName }) : t(greeting(new Date(now).getHours()));
   // The bar at the top, with the name and its buttons, stays where it is while the list scrolls (#12).
-  const topBar = (
+  const lockTile = (
+    <ShortcutTile
+      label={lock.passwordLock ? t('Lock now') : t('Lock and second password')}
+      tint="orange"
+      onPress={() => (lock.passwordLock ? lock.lockNow() : router.push('/security'))}
+      // Held down, the panic button at once (#10): found fast in an emergency, never pressed by a tap.
+      onLongPress={() => router.push('/panic')}
+      hint={t('Hold down for the panic button')}
+      dot={lock.passwordLock && signs.spaces ? { color: colors.primary, ring: colors.background, label: t('Unread messages elsewhere') } : null}
+    >
+      <LockSign tint="orange" />
+    </ShortcutTile>
+  );
+  const menuButton = (
+    <IconButton label={t('Menu')} onPress={() => setMenu(true)}>
+      <MoreIcon color={colors.text} />
+    </IconButton>
+  );
+  // Who what is not read came from, newest first, for Clear view's line (Κ3).
+  const newsFrom = useMemo(
+    () => (allRows ?? []).filter((row) => row.unread > 0 && !row.muted).sort((a, b) => b.at - a.at).map((row) => shownName(row)),
+    [allRows],
+  );
+  const topBar = clear ? (
+    <>
+    {erevosOn ? <LiveIsland /> : null}
+    <ClearHomeTop
+      news={tabUnread(allRows ?? [], 'all')}
+      from={newsFrom}
+      onWrite={newChat ? () => (newChat === 'sms' ? setWritingSms(true) : router.push(newChat)) : null}
+      onSearch={messagesOn ? () => (searchShown ? closeSearch() : setSearchOpen(true)) : null}
+      searching={searchShown}
+      tools={
+        <>
+          {lockTile}
+          {menuButton}
+        </>
+      }
+    />
+    </>
+  ) : (
     <>
     {erevosOn ? <LiveIsland /> : null}
     <View style={styles.topBar}>
@@ -914,20 +957,8 @@ function Home() {
       <View style={styles.tools}>
         {/* With no services button to stand beside, the search's button is here (#157). */}
         {servicesShown ? null : searchButton}
-        <ShortcutTile
-          label={lock.passwordLock ? t('Lock now') : t('Lock and second password')}
-          tint="orange"
-          onPress={() => (lock.passwordLock ? lock.lockNow() : router.push('/security'))}
-          // Held down, the panic button at once (#10): found fast in an emergency, never pressed by a tap.
-          onLongPress={() => router.push('/panic')}
-          hint={t('Hold down for the panic button')}
-          dot={lock.passwordLock && signs.spaces ? { color: colors.primary, ring: colors.background, label: t('Unread messages elsewhere') } : null}
-        >
-          <LockSign tint="orange" />
-        </ShortcutTile>
-        <IconButton label={t('Menu')} onPress={() => setMenu(true)}>
-          <MoreIcon color={colors.text} />
-        </IconButton>
+        {lockTile}
+        {menuButton}
       </View>
     </View>
     <ClearOffer />
@@ -1171,7 +1202,7 @@ function Home() {
         {servicesBar ? (
           <View style={[styles.fixedServices, styles.servicesRow]}>
             <View style={{ flex: 1, minWidth: 0 }}>{servicesBar}</View>
-            {searchButton}
+            {clear ? null : searchButton}
           </View>
         ) : null}
         {pinned}
@@ -1194,9 +1225,9 @@ function Home() {
           renderItem={({ item, index }) =>
             isSection(item) ? (
               item.section === 'unread' ? (
-                <ListSection title={t('Unread · {n}', { n: tabUnread(unpinned, 'all') })} action={readAll ? t('Mark all as read') : undefined} onAction={readAll} />
+                <ListSection title={clear ? t('New') : t('Unread · {n}', { n: tabUnread(unpinned, 'all') })} action={readAll ? t('Mark all as read') : undefined} onAction={readAll} />
               ) : (
-                <ListSection title={t('Recent')} />
+                <ListSection title={clear ? t('Already read') : t('Recent')} />
               )
             ) : isPublicItem(item) ? (
               feed.render(item)
@@ -1351,7 +1382,8 @@ function Home() {
       </SwipeTabs>
       {/* Remind me, named where there is room for it beside New chat: Remind me only with Erevos, as it
           goes in Chat with myself, and New chat with any part that has chats (lib/modules.ts). */}
-      {newChat || newPost ? (
+      {/* Clear view has Write at its top instead (Κ3). */}
+      {(newChat && !clear) || newPost ? (
         <View style={[styles.fabs, !split && styles.fabsCentred, { bottom: insets.bottom + barRoom + space.sm }]}>
           {erevosOn ? (
             <Pressable
