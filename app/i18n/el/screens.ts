@@ -399,7 +399,6 @@ export const screens: Record<string, string> = {
   "{n} more people": "{n} ακόμα",
   "Marked as not read": "Σημειωμένη ως μη διαβασμένη",
   "Call {name} back": "Κάλεσε πίσω: {name}",
-  "If you miss it, you will see «Call back».": "Αν δεν προλάβεις, θα δεις «Κάλεσε πίσω».",
   "Starred": "Με αστέρι",
   "Waits here": "Περιμένει εδώ",
   "Read by them": "Διαβάστηκε",

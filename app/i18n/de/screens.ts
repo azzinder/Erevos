@@ -399,7 +399,6 @@ export const screens: Record<string, string> = {
   "{n} more people": "{n} weitere Personen",
   "Marked as not read": "Als ungelesen markiert",
   "Call {name} back": "{name} zurückrufen",
-  "If you miss it, you will see «Call back».": "Verpasst du ihn, siehst du «Zurückrufen».",
   "Starred": "Mit Stern",
   "Waits here": "Wartet hier",
   "Read by them": "Gelesen",

@@ -15,7 +15,7 @@ and 0.1.15 never came out.
 - **Clear view: calls (Κ5)**: in Clear view, Calls shows today's missed calls apart at the top, each
   framed with a large «Call Anna back»; every other call says its kind in words beside its arrow, with
   a «Call» button in words. A call that rings here shows «Answer» filled and large (120 dp) and, 40 dp
-  under it, «Decline» only framed (84 dp), one tap each, and says that a missed one offers «Call back».
+  under it, «Decline» only framed (84 dp), one tap each.
 - **Clear view: the chat (Κ4)**: in Clear view every message starts at the left, flat: theirs in a
   framed box, yours with a thick line at their left, the words and times at 7:1. Above each one it says
   who wrote it and when («Anna, 15:10»), and for yours where it is in words: «Waits here», «Sent»,

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { t } from '../lib/i18n';
@@ -13,6 +14,9 @@ import { Text } from './ui';
 
 // How often a chat in Clear view looks at the ways, as home does.
 const CLEAR_WAYS_EVERY = 10_000;
+// How long nothing must take messages before the line shows, so a short reconnect paints and says
+// nothing (FABLE! ν1).
+export const CLEAR_OFFLINE_AFTER = 8_000;
 
 /**
  * Clear view (Κ4), over the field of a chat: while nothing takes messages, one plain line says so
@@ -21,9 +25,17 @@ const CLEAR_WAYS_EVERY = 10_000;
 export function ClearOffline() {
   const colors = useColors();
   const read = useWays(CLEAR_WAYS_EVERY);
-  if (!read) return null;
-  const { state } = waysNow(read.input, read.waiting);
-  if (state !== 'waits' && state !== 'none') return null;
+  const off = !!read && ['waits', 'none'].includes(waysNow(read.input, read.waiting).state);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (!off) {
+      setShown(false);
+      return;
+    }
+    const later = setTimeout(() => setShown(true), CLEAR_OFFLINE_AFTER);
+    return () => clearTimeout(later);
+  }, [off]);
+  if (!off || !shown) return null;
   return (
     <View
       accessibilityLiveRegion="polite"

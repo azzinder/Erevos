@@ -230,7 +230,8 @@ test('Κ4: the chat in Clear view, flat at the left, who and where in words, ask
   assert.match(screen, /if \(message\.mark === WAITING\) return t\('Waits here'\);\n\s+if \(message\.mark === 2\) return t\('Read by them'\);\n\s+if \(message\.mark === 1\) return t\('Arrived'\);\n\s+return t\('Sent'\);/);
   assert.match(screen, /message\.starred \? \[clear \? t\('Starred'\) : '★'\]/);
   const lines = read('components/chat-thread-lines.tsx');
-  assert.match(lines, /\{isClearColors\(colors\) && !stuck \? <ClearWho /);
+  assert.match(lines, /\{isClearColors\(colors\) \? <ClearWho /);
+  assert.doesNotMatch(read('components/call-screen.tsx'), /If you miss it/);
   const wave = read('components/voice-wave.tsx');
   assert.match(wave, /played !== null \? `■ \$\{t\('Stop'\)\}` : `▶ \$\{t\('Listen'\)\}`/);
   assert.match(wave, /t\('Voice message, \{time\}', \{ time: voiceDuration\(ms\) \}\)/);

@@ -369,7 +369,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
         style={chosen ? chosenStyle(colors) : undefined}
       >
         <View pointerEvents={choosing ? 'none' : 'auto'}>
-          {isClearColors(colors) && !stuck ? <ClearWho message={message} name={name} colors={colors} /> : null}
+          {isClearColors(colors) ? <ClearWho message={message} name={name} colors={colors} /> : null}
           <Pressable
             onPress={message.voice ? () => acts.play(message) : message.file ? () => acts.open(message) : undefined}
             onLongPress={() => {

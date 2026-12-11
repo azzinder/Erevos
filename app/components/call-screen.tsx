@@ -333,9 +333,6 @@ function ClearAnswer({ onAnswer, onVideo, onDecline }: { onAnswer: () => void; o
           {t('Decline')}
         </Text>
       </Pressable>
-      <Text color="#FFFFFF" style={{ fontSize: 18, fontWeight: '700', marginTop: 8, textAlign: 'center' }}>
-        {t('If you miss it, you will see «Call back».')}
-      </Text>
     </View>
   );
 }
