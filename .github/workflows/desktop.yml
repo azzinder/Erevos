@@ -142,17 +142,20 @@ jobs:
       - name: Package for Windows (the installer)
         working-directory: desktop
         run: npx electron-builder --win nsis --x64 --publish never
-      # The portable app: the same app as the installer's, unpacked, in a folder Erevos with an empty
-      # folder data beside Erevos.exe, which makes it keep everything there (desktop/main.js PORTABLE).
+      # The portable app: the same app as the installer's, unpacked, in a folder Erevos with the file
+      # PORTABLE.txt and an empty folder data beside Erevos.exe, which make it keep everything in data
+      # (desktop/main.js PORTABLE); the file stays even where a copy drops empty folders.
       - name: Pack the portable app
         run: |
           set -euo pipefail
           rm -rf portable && mkdir -p portable/Erevos/data
           cp -r desktop/dist/win-unpacked/. portable/Erevos/
+          cp desktop/PORTABLE.txt portable/Erevos/
           (cd portable && 7z a -tzip -mx=9 ../desktop/dist/erevos-windows-x64-portable.zip Erevos > /dev/null)
           7z l desktop/dist/erevos-windows-x64-portable.zip | tr -d '\r' > portable.txt
           grep -E 'D\.\.\.\. .*Erevos.data$' portable.txt
           grep -q 'Erevos.Erevos\.exe$' portable.txt
+          grep -q 'Erevos.PORTABLE\.txt$' portable.txt
       # Started from its folder, it opens with everything in data and writes nothing of its own
       # elsewhere: not in %APPDATA%, %LOCALAPPDATA% or the temporary folder. Before the installed
       # app's check below, which makes %APPDATA%\Erevos.
@@ -160,6 +163,8 @@ jobs:
         run: |
           set -euo pipefail
           touch "$RUNNER_TEMP/before-portable"
+          # As a copy that dropped the empty folder data: PORTABLE.txt alone keeps it portable.
+          rmdir portable/Erevos/data
           portable/Erevos/Erevos.exe --smoke | tee smoke-portable.log
           grep -q "SMOKE OK core=true secrets=passphrase" smoke-portable.log
           test -n "$(ls -A portable/Erevos/data)"

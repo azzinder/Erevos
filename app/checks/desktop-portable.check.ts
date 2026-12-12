@@ -82,6 +82,7 @@ test('a sealed value opens only under its key and its own name, and not once cha
 test('vault.json that asks too much, or too little, is not opened', async () => {
   const good = { v: 1, kdf: 'scrypt', N: 2 ** 17, r: 8, p: 1, salt: Buffer.alloc(16, 1).toString('base64'), check: 'x' };
   assert.ok(vault.readable(good));
+  assert.ok(vault.readable({ ...good, N: 2 ** 20, r: 8 }), '1 GB is the most');
   for (const bad of [
     null,
     'text',
@@ -91,6 +92,8 @@ test('vault.json that asks too much, or too little, is not opened', async () => 
     { ...good, N: 2 ** 10 },
     { ...good, N: 3 * 2 ** 15 },
     { ...good, r: 64 },
+    // 2 GB of memory: N and r each in bounds, but together too much.
+    { ...good, N: 2 ** 20, r: 16 },
     { ...good, p: 0 },
     { ...good, salt: Buffer.alloc(8).toString('base64') },
     { ...good, check: 1 },
@@ -146,6 +149,15 @@ test('the portable app is portable only with its data folder, and never asks Win
   // No window of the app before the passphrase: showWindow and the start both go to the lock.
   assert.match(main, /if \(PORTABLE && !vaultKey\) return showUnlock\(\);/);
   assert.match(main, /if \(PORTABLE && !vaultKey\) \{\s*showUnlock\(\);\s*return;/);
+  // PORTABLE.txt beside Erevos.exe keeps it portable where a copy dropped the empty folder data.
+  assert.match(main, /isFile\(path\.join\(path\.dirname\(process\.execPath\), 'PORTABLE\.txt'\)\) \|\| isFolder\(PORTABLE_DATA\)/);
+  assert.match(setup, /mkdirSync\(PORTABLE_DATA/);
+  assert.ok(readFileSync(join(desktop, 'PORTABLE.txt'), 'utf8').includes('data'));
+  // Values not sealed by the passphrase are taken in only as the vault is made, never at a later start.
+  assert.match(main, /if \(fresh\) await sealAgain\(key\);/);
+  assert.equal((main.match(/sealAgain\(/g) ?? []).length, 2);
+  // One passphrase at a time.
+  assert.match(main, /if \(unlocking\) return new Response\('', \{ status: 409 \}\);/);
   // The smoke check's own key only where no vault is.
   assert.match(main, /PORTABLE && SMOKE && vaultHead\(\) === 'new'/);
   // The lock's page is served only its own files, with its token.

@@ -125,6 +125,15 @@ const SMOKE = process.argv.includes('--smoke');
 // with this: see secretStore.
 const PLAIN_SECRETS = process.argv.includes('--plain-secrets');
 
+/** Whether `where` is a file (not a folder, nor a link). */
+function isFile(where) {
+  try {
+    return fs.lstatSync(where).isFile();
+  } catch {
+    return false;
+  }
+}
+
 /** Whether `where` is a folder (not a file, nor a link to one elsewhere). */
 function isFolder(where) {
   try {
@@ -137,14 +146,17 @@ function isFolder(where) {
 // Its data folder, its Keychain item ("Erevos Safe Storage") and its menu are named after it; the
 // name may never change, or it would start from an empty folder.
 app.setName('Erevos');
-// The portable Windows app (erevos-windows-x64-portable.zip) is portable only while a folder named
-// data is beside Erevos.exe, as the zip comes: everything it keeps is then there and nowhere else,
-// so it goes from computer to computer on a USB stick and leaves nothing on any of them. Its
-// keystore is then sealed with a passphrase (vault.js), not with Windows' key of the account.
-// Without that folder it is as the installed app, in %APPDATA%\Erevos.
+// The portable Windows app (erevos-windows-x64-portable.zip) is portable while the file PORTABLE.txt
+// is beside Erevos.exe, as the zip comes, or a folder named data is: everything it keeps is then in
+// data and nowhere else, so it goes from computer to computer on a USB stick and leaves nothing on
+// any of them. Its keystore is then sealed with a passphrase (vault.js), not with Windows' key of
+// the account. The file, not only the empty folder: a copy that drops empty folders must not make it
+// an installed app on a stranger's computer. Without either, it is as the installed app, in
+// %APPDATA%\Erevos.
 const PORTABLE_DATA = WINDOWS ? path.join(path.dirname(process.execPath), 'data') : null;
-const PORTABLE = !!PORTABLE_DATA && isFolder(PORTABLE_DATA);
+const PORTABLE = !!PORTABLE_DATA && (isFile(path.join(path.dirname(process.execPath), 'PORTABLE.txt')) || isFolder(PORTABLE_DATA));
 if (PORTABLE) {
+  fs.mkdirSync(PORTABLE_DATA, { recursive: true });
   // Set before anything reads them: Chromium's storage and caches (sessionData), its crash reports,
   // the logs and the temporary files all go into data too.
   const temp = path.join(PORTABLE_DATA, 'temp');
@@ -373,6 +385,8 @@ let unlockWindow = null;
 // Wrong passphrases in a row, and until when the next try waits (vault.pause).
 let wrongTries = 0;
 let triesFrom = 0;
+// A passphrase being tried or a vault being made (unlockWith).
+let unlocking = false;
 
 /** vault.json: 'new' when there is none yet, 'broken' when it cannot be read, else its head. */
 function vaultHead() {
@@ -382,13 +396,15 @@ function vaultHead() {
 }
 
 /**
- * Every value of the keystore sealed with the passphrase's key. What was sealed otherwise is sealed
- * again: a value kept as it is, and one sealed with Windows' key of the account, as when the owner
- * moved the installed app's folder (%APPDATA%\Erevos) into data, on the computer it came from. One
- * that Windows' key cannot open here stays as it is, and is refused when asked for. With `fresh`
- * (a new passphrase) what an earlier passphrase sealed goes: with its vault.json gone nothing opens it.
+ * Only as a new vault is made: every value of the keystore sealed with the passphrase's key. What
+ * was sealed otherwise is sealed again: a value kept as it is, and one sealed with Windows' key of
+ * the account, as when the owner moved the installed app's folder (%APPDATA%\Erevos) into data, on
+ * the computer it came from. One that Windows' key cannot open here stays as it is, and is refused
+ * when asked for. What an earlier passphrase sealed goes: with its vault.json gone nothing opens it.
+ * Never at a later start: whoever held the stick for a minute could put a value of their own in
+ * secrets.json, as it is, and have the next start seal it as the owner's.
  */
-function sealAgain(key, fresh) {
+function sealAgain(key) {
   const file = dataPath('secrets.json');
   return inTurn(file, async () => {
     const all = readJson(file, {});
@@ -397,10 +413,8 @@ function sealAgain(key, fresh) {
     for (const [name, stored] of Object.entries(all)) {
       if (!stored || typeof stored.value !== 'string') continue;
       if (stored.sealed === 'passphrase') {
-        if (fresh) {
-          delete all[name];
-          changed = true;
-        }
+        delete all[name];
+        changed = true;
         continue;
       }
       let value = null;
@@ -427,7 +441,7 @@ function unlockLang() {
 async function opened(key, fresh) {
   vaultKey = key;
   wrongTries = 0;
-  await sealAgain(key, fresh);
+  if (fresh) await sealAgain(key);
   createWindow();
   followTray();
   const lock = unlockWindow;
@@ -444,38 +458,50 @@ async function unlockRequest(request, url) {
       return Response.json({ mode, least: vault.PASSPHRASE_LEAST, wait: Math.max(0, triesFrom - Date.now()), folder: PORTABLE_DATA, words: unlockWords(unlockLang()) });
     }
     if (request.method !== 'POST' || vaultKey) return new Response('', { status: 405 });
-    let passphrase = '';
+    // One passphrase at a time: two at once would open two windows, or make two vaults.
+    if (unlocking) return new Response('', { status: 409 });
+    unlocking = true;
     try {
-      passphrase = String((await request.json()).passphrase ?? '');
-    } catch {
-      return new Response('', { status: 400 });
+      return await unlockWith(request, url, head);
+    } finally {
+      unlocking = false;
     }
-    if (url.pathname === '/__create') {
-      if (head !== 'new') return new Response('', { status: 409 });
-      const why = vault.refusal(passphrase);
-      if (why) return Response.json({ why }, { status: 400 });
-      const { head: made, key } = await vault.create(passphrase);
-      writeWhole(vaultFile(), JSON.stringify(made));
-      await opened(key, true);
-      return new Response(null, { status: 204 });
-    }
-    if (url.pathname === '/__unlock') {
-      if (typeof head === 'string') return new Response('', { status: 409 });
-      const wait = triesFrom - Date.now();
-      if (wait > 0) return Response.json({ wait }, { status: 429 });
-      const key = await vault.unlock(head, passphrase);
-      if (!key) {
-        wrongTries += 1;
-        triesFrom = Date.now() + vault.pause(wrongTries);
-        return Response.json({ wait: vault.pause(wrongTries) }, { status: 403 });
-      }
-      await opened(key, false);
-      return new Response(null, { status: 204 });
-    }
-    return new Response('', { status: 404 });
   }
   const name = UNLOCK_FILES[url.pathname];
   return name ? sendFile(path.join(__dirname, name), UNLOCK_CSP) : new Response('', { status: 404 });
+}
+
+/** /__create or /__unlock, one at a time (unlockRequest). */
+async function unlockWith(request, url, head) {
+  let passphrase = '';
+  try {
+    passphrase = String((await request.json()).passphrase ?? '');
+  } catch {
+    return new Response('', { status: 400 });
+  }
+  if (url.pathname === '/__create') {
+    if (head !== 'new') return new Response('', { status: 409 });
+    const why = vault.refusal(passphrase);
+    if (why) return Response.json({ why }, { status: 400 });
+    const { head: made, key } = await vault.create(passphrase);
+    writeWhole(vaultFile(), JSON.stringify(made));
+    await opened(key, true);
+    return new Response(null, { status: 204 });
+  }
+  if (url.pathname === '/__unlock') {
+    if (typeof head === 'string') return new Response('', { status: 409 });
+    const wait = triesFrom - Date.now();
+    if (wait > 0) return Response.json({ wait }, { status: 429 });
+    const key = await vault.unlock(head, passphrase);
+    if (!key) {
+      wrongTries += 1;
+      triesFrom = Date.now() + vault.pause(wrongTries);
+      return Response.json({ wait: vault.pause(wrongTries) }, { status: 403 });
+    }
+    await opened(key, false);
+    return new Response(null, { status: 204 });
+  }
+  return new Response('', { status: 404 });
 }
 
 /** The lock's window: the passphrase, or a new one the first time. */

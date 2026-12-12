@@ -457,14 +457,16 @@ and 0.1.15 never came out.
 ### Under the hood
 
 - **Portable Windows app**: the self-extracting `portable` .exe is gone; release.yml packs the
-  installer's own unpacked app into a folder Erevos with an empty `data` folder. Erevos is portable
-  only while `data` is beside `Erevos.exe` (desktop/main.js PORTABLE): its data, Chromium's storage
+  installer's own unpacked app into a folder Erevos with `PORTABLE.txt` and an empty `data` folder.
+  Erevos is portable while either is beside `Erevos.exe` (desktop/main.js PORTABLE; the file stays
+  where a copy drops empty folders, and data is made again): its data, Chromium's storage
   and caches, crash reports, logs and temporary files are all set there before anything reads them.
   Its keystore never uses Windows' DPAPI (safeStorage) then: each value of secrets.json is sealed with
   AES-256-GCM, bound to its name, under a key made with scrypt (N 2^17, r 8, p 1) from a passphrase
   asked at each start in a lock window of its own (desktop/vault.js, unlock.html); vault.json keeps
   only the salt, the cost and a sealed check, the key stays in memory. Values another store sealed
-  (a folder moved in from %APPDATA%\Erevos on the same computer) are sealed again as it opens. Wrong
+  (a folder moved in from %APPDATA%\Erevos on the same computer) are sealed again only as the
+  passphrase is first chosen; after that a value not sealed by it is refused. Wrong
   passphrases wait longer after the third. CI starts the portable app and fails if it wrote anything
   of Erevos or Chromium in %APPDATA%, %LOCALAPPDATA% or the temporary folder. Check for updates names
   the zip for it. Still unsigned (code signing costs money every year).

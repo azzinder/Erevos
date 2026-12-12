@@ -1,0 +1,11 @@
+Erevos, portable
+
+This file makes Erevos.exe keep everything in the folder data beside it, and nothing on the
+computer, locked with a passphrase it asks for each time it opens. Carry the whole folder Erevos
+on a USB stick. Keep this file here: without it and without the folder data, Erevos works as the
+installed app. See the User guide, "On a computer".
+
+Αυτό το αρχείο κάνει το Erevos.exe να κρατά τα πάντα στον φάκελο data δίπλα του και τίποτα στον
+υπολογιστή, κλειδωμένα με μια φράση πρόσβασης που ζητά κάθε φορά που ανοίγει. Πάρε όλο τον φάκελο
+Erevos σε ένα USB stick. Άφησε αυτό το αρχείο εδώ: χωρίς αυτό και χωρίς τον φάκελο data, το
+Erevos δουλεύει όπως το εγκατεστημένο.

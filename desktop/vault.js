@@ -24,6 +24,7 @@ const COST = { N: 2 ** 17, r: 8, p: 1 };
 // The most any vault.json may ask for: a file that asks for more is not Erevos's (or is broken),
 // and could stall the computer.
 const COST_MOST = { N: 2 ** 20, r: 16, p: 4 };
+const MEMORY_MOST = 2 ** 30;
 const CHECK_TEXT = 'erevos-portable-vault';
 const CHECK_NAME = 'vault-check';
 /** The shortest passphrase taken: a lost stick is guessed at offline, at the speed scrypt allows. */
@@ -65,6 +66,8 @@ function readable(head) {
   const { N, r, p } = head;
   const whole = (n, most) => Number.isInteger(n) && n >= 1 && n <= most;
   if (!whole(N, COST_MOST.N) || (N & (N - 1)) !== 0 || N < 2 ** 14 || !whole(r, COST_MOST.r) || !whole(p, COST_MOST.p)) return false;
+  // scrypt takes 128 · N · r bytes of memory: 1 GB at most, whatever N and r ask each.
+  if (128 * N * r > MEMORY_MOST) return false;
   return typeof head.salt === 'string' && Buffer.from(head.salt, 'base64').length >= 16 && typeof head.check === 'string';
 }
 
