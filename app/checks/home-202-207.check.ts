@@ -82,7 +82,17 @@ test('#209: a chat\'s Appearance has This chat, Bubbles or Thread for that chat 
   assert.match(theme, /<AppLook\.Provider value=\{app\}>/);
   assert.match(theme, /const own = look\?\.chatViewHere && look\.chatViewHere !== 'app' \? look\.chatViewHere : outer\.chatView;/);
   assert.match(theme, /chatView: own \}/);
+  // FABLE! φ1: choosing only the view in a chat that follows the app keeps only that; its colours go on following the app.
+  assert.match(theme, /look\?\.viewOnly \? \{ \.\.\.outer, chatViewHere: look\.chatViewHere, viewOnly: true \} : look/);
+  assert.match(theme, /if \(sameButView\(next, shown\)\) return onChange\(next\.chatViewHere === 'app' \? null : \{ \.\.\.outer, chatViewHere: next\.chatViewHere, viewOnly: true \}\);/);
+  assert.match(theme, /return onChange\(\{ \.\.\.next, viewOnly: false \}\);/);
+  assert.match(theme, /<ThemeProvider look=\{shown\} onChange=\{change\}>/);
+  assert.match(read('components/chat-look.tsx'), /const own = !!chat\?\.look && !chat\.look\.viewOnly;/);
+  // FABLE! φ2: three cards on a 360 dp phone: each line of the words split between words and made smaller to fit.
+  assert.match(choices, /\{wordLines\(label\)\.map\(\(line, at\) => \(\s*<Text key=\{at\} variant="bodyStrong" numberOfLines=\{1\} adjustsFontSizeToFit minimumFontScale=\{0\.7\}/);
+  assert.match(choices, /numberOfLines=\{1\} adjustsFontSizeToFit minimumFontScale=\{0\.7\} style=\{\{ textAlign: 'center' \}\}>\s*\{`✓ \$\{t\('Chosen'\)\}`\}/);
   const lookTs = read('theme/look.ts');
+  assert.match(lookTs, /viewOnly: o\.viewOnly === true,/);
   assert.match(lookTs, /export const CHAT_VIEWS_HERE: ChatViewHere\[\] = \['app', 'bubbles', 'thread'\];/);
   assert.match(lookTs, /chatViewHere: pick\(CHAT_VIEWS_HERE, o\.chatViewHere, 'app'\)/);
   for (const lang of ['de', 'el', 'es', 'fr', 'it', 'pt', 'sh']) {

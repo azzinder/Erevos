@@ -53,7 +53,7 @@ test('it draws over the rest of the look, which stays kept as chosen', () => {
   assert.match(context, /const look = useMemo\(\(\) => clearLook\(kept\), \[kept\]\);/);
   assert.match(context, /colors: look\.clear \? clearColors\(scheme, look\.clearStrong\) :/);
   // A chat's own look gives way to Clear view.
-  assert.match(read('theme/chat-theme.tsx'), /look && !outer\.clear \?/);
+  assert.match(read('theme/chat-theme.tsx'), /base && !outer\.clear \?/);
   assert.match(read('components/ui.tsx'), /clear \? clearSized\(\{ \.\.\.variants\[variant\], \.\.\.StyleSheet\.flatten\(style\) \}, clearSize\) : null,/);
   // After the screen's own style, so a size set there grows too.
   assert.match(read('components/ui.tsx'), /        style,\n        \/\/ Clear view[^\n]*\n        clear \? clearSized/);

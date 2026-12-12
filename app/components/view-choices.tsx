@@ -11,6 +11,7 @@
 
 import { Pressable, View } from 'react-native';
 
+import { wordLines } from '../lib/clear-word';
 import { tap } from '../lib/haptics';
 import { t } from '../lib/i18n';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
@@ -109,11 +110,18 @@ function ViewCard({ kind, label, on, onPress }: { kind: Mini; label: string; on:
       <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
         <MiniPicture kind={kind} colors={colors} />
       </View>
-      <Text variant="bodyStrong" style={{ textAlign: 'center' }}>
-        {label}
-      </Text>
+      {/* Three cards to a row on a 360 dp phone leave about 80 px for the words (FABLE! φ2, #209):
+          each line is drawn on its own, split between words, and made smaller until it fits, so
+          «Όπως όλη η εφαρμογή» or «✓ Επιλεγμένο» is never cut in the middle of a word. */}
+      <View>
+        {wordLines(label).map((line, at) => (
+          <Text key={at} variant="bodyStrong" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ textAlign: 'center' }}>
+            {line}
+          </Text>
+        ))}
+      </View>
       {on ? (
-        <Text variant="caption" color={colors.accentText} style={{ textAlign: 'center' }}>
+        <Text variant="caption" color={colors.accentText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ textAlign: 'center' }}>
           {`✓ ${t('Chosen')}`}
         </Text>
       ) : null}

@@ -13,7 +13,8 @@ and 0.1.15 never came out.
 ### For you
 
 - **A chat's own view**: a chat's Appearance now has **This chat**, with **As the whole app**, **Bubbles** or
-  **Thread**, for that chat alone: one chat can read as a Thread while the others keep their bubbles. The choices
+  **Thread**, for that chat alone: one chat can read as a Thread while the others keep their bubbles, and its
+  colours go on following the app's unless something else is changed in its Appearance. The choices
   that changed the whole app from inside a chat (Easy-read view, the home and chat views, Motion) are back only in
   the app's own Appearance.
 

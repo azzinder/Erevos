@@ -85,6 +85,10 @@ export interface Look {
   /** In a chat's own look: Bubbles or Thread for that chat alone, or 'app' to read as the whole app
    *  does (#209). The app's own look keeps 'app'. */
   chatViewHere: ChatViewHere;
+  /** A chat's own look that holds only its Bubbles or Thread (chatViewHere): the rest is the app's as
+   *  it is now, not a copy kept from when it was chosen (#209, FABLE! φ1). Any other change in the
+   *  chat's Appearance makes it a whole look of its own. */
+  viewOnly: boolean;
 }
 
 export type HomeView = 'list' | 'map';
@@ -144,6 +148,7 @@ export const DEFAULT_LOOK: Look = {
   homeView: 'list',
   chatView: 'bubbles',
   chatViewHere: 'app',
+  viewOnly: false,
   clear: false,
   clearSize: 'large',
   clearStrong: false,
@@ -246,6 +251,7 @@ export function checkedLook(value: unknown): Look {
     homeView: pick(HOME_VIEWS, o.homeView, 'list'),
     chatView: pick(CHAT_VIEWS, o.chatView, 'bubbles'),
     chatViewHere: pick(CHAT_VIEWS_HERE, o.chatViewHere, 'app'),
+    viewOnly: o.viewOnly === true,
     clear: o.clear === true,
     clearSize: pick(CLEAR_SIZES, o.clearSize, 'large'),
     clearStrong: o.clearStrong === true,

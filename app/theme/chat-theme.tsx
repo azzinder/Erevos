@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { useTheme, ThemeProvider, type Theme } from './context';
 import { applyLookShape, ensureStyleFonts } from './fonts';
@@ -27,9 +27,16 @@ export function useAppLook(): Theme | null {
   return useContext(AppLook);
 }
 
+/** Whether two looks differ only in the chat's own Bubbles or Thread. */
+function sameButView(a: Look, b: Look): boolean {
+  const rest = (look: Look) => JSON.stringify({ ...look, chatViewHere: null, viewOnly: null, chatView: null });
+  return rest(a) === rest(b);
+}
+
 export function ChatTheme({ look, onChange, children }: {
   look: Look | null;
-  onChange: (look: Look) => Promise<void> | void;
+  /** Keeps the chat's new look; null: it follows the app's again. */
+  onChange: (look: Look | null) => Promise<void> | void;
   children: ReactNode;
 }) {
   const app = useTheme();
@@ -37,8 +44,23 @@ export function ChatTheme({ look, onChange, children }: {
   // The motion effects and the live line are the space's, whatever look the chat has (#139). Bubbles
   // or Thread is the chat's own when it chose one (#209: one chat as a Thread, the rest in Bubbles),
   // else the app's. In Easy-read view every chat is drawn clear, whatever look of its own it has.
+  // A chat that chose only its view (viewOnly) is the app's look as it is now, with that view.
   const own = look?.chatViewHere && look.chatViewHere !== 'app' ? look.chatViewHere : outer.chatView;
-  const shown = useMemo(() => (look && !outer.clear ? { ...look, motion: outer.motion, liveWhere: outer.liveWhere, homeView: outer.homeView, chatView: own } : outer), [look, outer, own]);
+  const base = useMemo(() => (look?.viewOnly ? { ...outer, chatViewHere: look.chatViewHere, viewOnly: true } : look), [look, outer]);
+  const shown = useMemo(() => (base && !outer.clear ? { ...base, motion: outer.motion, liveWhere: outer.liveWhere, homeView: outer.homeView, chatView: own } : outer), [base, outer, own]);
+  // Bubbles or Thread chosen in a chat that follows the app keeps only that (#209, FABLE! φ1): the
+  // chat's colours go on following the app's, and As the whole app makes it follow wholly again.
+  // Anything else changed there makes a look of its own, as before.
+  const change = useCallback(
+    (next: Look) => {
+      if (!look || look.viewOnly) {
+        if (sameButView(next, shown)) return onChange(next.chatViewHere === 'app' ? null : { ...outer, chatViewHere: next.chatViewHere, viewOnly: true });
+        return onChange({ ...next, viewOnly: false });
+      }
+      return onChange(next);
+    },
+    [look, shown, outer, onChange],
+  );
   // A style whose fonts are not loaded yet draws in the phone's own until they are.
   const [, loaded] = useState(0);
   useEffect(() => {
@@ -52,7 +74,7 @@ export function ChatTheme({ look, onChange, children }: {
   useEffect(() => () => applyLookShape(outer), [outer]);
   return (
     <AppLook.Provider value={app}>
-      <ThemeProvider look={shown} onChange={onChange}>
+      <ThemeProvider look={shown} onChange={change}>
         {children}
       </ThemeProvider>
     </AppLook.Provider>

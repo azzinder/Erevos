@@ -69,7 +69,8 @@ export function ChatScreen({ chat, header = false, onBack, children }: { chat: C
  */
 export function ChatLookSheet({ visible, onClose, name, chat }: { visible: boolean; onClose: () => void; name: string; chat: ChatLook | null }) {
   const { colors } = useTheme();
-  const own = !!chat?.look;
+  // Only its Bubbles or Thread chosen (viewOnly): it still follows the app's look.
+  const own = !!chat?.look && !chat.look.viewOnly;
   return (
     <Modal visible={visible} animationType="slide" statusBarTranslucent onRequestClose={onClose}>
       <ScreenBackdrop>
