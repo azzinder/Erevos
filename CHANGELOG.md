@@ -21,7 +21,9 @@ and 0.1.15 never came out.
 - **Fingerprint or face that the phone refused** (#208): a key for unlocking with a fingerprint or face made before
   2026-12-11 also asked that the phone be counted as unlocked by a strong way, so after Smart Lock, say, the phone
   refused it. When that happens, after your password Erevos offers **Renew the key**: one tap, the
-  phone asks for your fingerprint or face twice, and the new key works every time; what it opens stays the same.
+  phone asks for your fingerprint or face once or twice, and the new key works every time; what it opens stays the
+  same. If no new key is made, as when its prompt is closed, the screen says that unlocking this way is off now
+  and where to turn it on again, before Erevos opens.
   The log for testing says which kind of key was used.
 - **LoRa with no radio near** (#208): a message waiting to go over LoRa is no longer tried, and noted, every minute
   while no radio is linked; the log says once that it waits for the radio. A radio that has not linked for an hour

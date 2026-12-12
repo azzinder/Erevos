@@ -40,6 +40,8 @@ export function PasswordGate({ config, onUnlock }: { config: LockConfig; onUnloc
   const [asking, setAsking] = useState(false);
   // The space the password opened, held while the screen offers to renew the fingerprint key (#208).
   const [renewing, setRenewing] = useState<Unlocked | null>(null);
+  // No new key was made, so fingerprint or face unlock went off: said before Erevos opens.
+  const [renewOff, setRenewOff] = useState(false);
   const colors = useColors();
 
   useEffect(() => {
@@ -114,13 +116,23 @@ export function PasswordGate({ config, onUnlock }: { config: LockConfig; onUnloc
     setBusy(true);
     setError(null);
     try {
-      const done = await renewBiometric(biometricSealer, open, { title: named(t('Renew fingerprint or face unlock')), cancel: t('Not now') });
-      if (done === 'off') setBiometric(false);
+      const done = await renewBiometric(biometricSealer, open, { title: named(t('Renew fingerprint or face unlock')), cancel: t('Cancel') });
+      if (done === 'off') {
+        setBiometric(false);
+        setRenewOff(true);
+        return;
+      }
     } catch {
       // Closed: nothing changed, and Erevos opens as it would have.
     } finally {
       setBusy(false);
     }
+    setRenewing(null);
+    await onUnlock(open);
+  }
+
+  async function openAfterOff(open: Unlocked) {
+    setRenewOff(false);
     setRenewing(null);
     await onUnlock(open);
   }
@@ -140,11 +152,22 @@ export function PasswordGate({ config, onUnlock }: { config: LockConfig; onUnloc
             <Logo />
           </Orb>
           <Text variant="title">{t('Renew fingerprint or face unlock')}</Text>
-          <Text tone="muted" style={styles.body}>
-            {t('The phone did not take your fingerprint or face, as its key in Erevos is of an older kind that the phone refuses after some ways of unlocking it, such as Smart Lock. A new key works every time. The phone asks for your fingerprint or face twice.')}
-          </Text>
-          <Button title={t('Renew the key')} onPress={() => void renew(renewing)} loading={busy} style={styles.stretch} />
-          <TextButton title={t('Not now')} onPress={() => void notNow(renewing)} />
+          {renewOff ? (
+            <>
+              <Text tone="muted" style={styles.body}>
+                {t('No new key was made, so fingerprint or face unlock is off now. You can turn it on again under Settings → Privacy and security → Lock and second password.')}
+              </Text>
+              <Button title={t('Open Erevos')} onPress={() => void openAfterOff(renewing)} style={styles.stretch} />
+            </>
+          ) : (
+            <>
+              <Text tone="muted" style={styles.body}>
+                {t('The phone did not take your fingerprint or face, as its key in Erevos is of an older kind that the phone refuses after some ways of unlocking it, such as Smart Lock. A new key works every time. The phone asks for your fingerprint or face once or twice.')}
+              </Text>
+              <Button title={t('Renew the key')} onPress={() => void renew(renewing)} loading={busy} style={styles.stretch} />
+              <TextButton title={t('Not now')} onPress={() => void notNow(renewing)} />
+            </>
+          )}
         </View>
       </View>
     );

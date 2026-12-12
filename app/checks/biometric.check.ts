@@ -566,4 +566,10 @@ test('the password screen offers the renewal after the password, before Erevos o
   assert.match(gate, /<TextButton title=\{t\('Not now'\)\} onPress=\{\(\) => void notNow\(renewing\)\} \/>/);
   // Whatever renewing did, Erevos then opens the space the password opened.
   assert.match(gate, /setRenewing\(null\);\s*await onUnlock\(open\);\s*\}\s*async function notNow/);
+  // No new key, so it went off: the screen says so, and where to turn it on, before Erevos opens.
+  // The prompt of the new key is not closed with «Not now», which would read as nothing changing.
+  assert.match(gate, /if \(done === 'off'\) \{\s*setBiometric\(false\);\s*setRenewOff\(true\);\s*return;/);
+  assert.match(gate, /renewBiometric\(biometricSealer, open, \{ title: named\(t\('Renew fingerprint or face unlock'\)\), cancel: t\('Cancel'\) \}\)/);
+  assert.match(gate, /renewOff \? \(\s*<>\s*<Text tone="muted" style=\{styles\.body\}>\s*\{t\('No new key was made, so fingerprint or face unlock is off now\./);
+  assert.match(gate, /<Button title=\{t\('Open Erevos'\)\} onPress=\{\(\) => void openAfterOff\(renewing\)\}/);
 });

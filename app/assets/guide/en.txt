@@ -582,7 +582,7 @@ radio, and on Android only.
   name, so give it a name that says nothing of you, in the Meshtastic app. **Said to all in reach** puts its role and
   GPS back, after a warning; a fixed position is set again in the Meshtastic app. If the radio does not keep the
   settings, the LoRa screen says so.
-- **It stays linked** while Erevos runs, and links again by itself when the radio comes back in reach. **Turn LoRa
+- **It stays linked** while Erevos runs, and links again by itself when the radio comes back in reach. A radio that has not linked for an hour is looked for only when Erevos comes to the front or its LoRa screen opens: one turned on while Erevos is in the background links, and its LoRa messages come, once you open Erevos. **Turn LoRa
   off** gives the radio back its role and GPS, if it is linked, then unlinks it and forgets it. Hidden chats never go
   over LoRa.
 - **The radio's settings:** besides the region, **Hops** (how many times a message may be passed on by the radios, 3
@@ -3503,7 +3503,7 @@ is off unless you turn it on.
 - **When the phone refuses the key:** the key no longer also asks that the phone be
   unlocked: on some phones the Keystore took the phone for locked while it was open, and refused even a new key at
   once. If Erevos keeps saying the phone did not let it use the key, open with your password and turn fingerprint
-  or face unlock off and on once: the new key is made without that rule. Until then, restarting the phone clears it for a while. When the phone refuses a key made before, as after Smart Lock, Erevos offers **Renew the key** after your password: one tap, the phone asks for your fingerprint or face twice, and the new key works every time; what it opens stays the same.
+  or face unlock off and on once: the new key is made without that rule. Until then, restarting the phone clears it for a while. When the phone refuses a key made before, as after Smart Lock, Erevos offers **Renew the key** after your password: one tap, the phone asks for your fingerprint or face once or twice, and the new key works every time; what it opens stays the same.
 - **Which face:** a face counts only where Android rates its face unlock as strong, as on the Pixel 8 and later;
   elsewhere it is the fingerprint.
 - **Wrong passwords** are counted as before: a fingerprint does not change the count.

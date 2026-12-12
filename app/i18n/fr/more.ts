@@ -77,6 +77,8 @@ export const more: Record<string, string> = {
     "Le téléphone n'a pas répondu cette fois. Saisis ton mot de passe ; le déverrouillage par empreinte digitale ou visage reste activé.",
   'Renew fingerprint or face unlock': 'Renouveler le déverrouillage par empreinte ou visage',
   'Renew the key': 'Renouveler la clé',
-  'The phone did not take your fingerprint or face, as its key in Erevos is of an older kind that the phone refuses after some ways of unlocking it, such as Smart Lock. A new key works every time. The phone asks for your fingerprint or face twice.':
-    'Le téléphone n’a pas accepté ton empreinte ou ton visage, car sa clé dans Erevos est d’un type plus ancien que le téléphone refuse après certaines façons de le déverrouiller, comme Smart Lock. Une nouvelle clé fonctionne à chaque fois. Le téléphone demandera ton empreinte ou ton visage deux fois.',
+  'The phone did not take your fingerprint or face, as its key in Erevos is of an older kind that the phone refuses after some ways of unlocking it, such as Smart Lock. A new key works every time. The phone asks for your fingerprint or face once or twice.':
+    'Le téléphone n’a pas accepté ton empreinte ou ton visage, car sa clé dans Erevos est d’un type plus ancien que le téléphone refuse après certaines façons de le déverrouiller, comme Smart Lock. Une nouvelle clé fonctionne à chaque fois. Le téléphone demandera ton empreinte ou ton visage une ou deux fois.',
+  'No new key was made, so fingerprint or face unlock is off now. You can turn it on again under Settings → Privacy and security → Lock and second password.':
+    'Aucune nouvelle clé n’a été créée, donc le déverrouillage par empreinte ou visage est désactivé maintenant. Tu peux le réactiver dans Réglages → Confidentialité et sécurité → Verrou et second mot de passe.',
 };

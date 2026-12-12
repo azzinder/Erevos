@@ -77,6 +77,8 @@ export const more: Record<string, string> = {
     'Το τηλέφωνο δεν απάντησε αυτή τη φορά. Γράψε τον κωδικό σου· το ξεκλείδωμα με δακτυλικό αποτύπωμα ή πρόσωπο μένει ενεργό.',
   'Renew fingerprint or face unlock': 'Ανανέωση ξεκλειδώματος με δακτυλικό ή πρόσωπο',
   'Renew the key': 'Ανανέωση του κλειδιού',
-  'The phone did not take your fingerprint or face, as its key in Erevos is of an older kind that the phone refuses after some ways of unlocking it, such as Smart Lock. A new key works every time. The phone asks for your fingerprint or face twice.':
-    'Το τηλέφωνο δεν δέχτηκε το δακτυλικό ή το πρόσωπό σου, γιατί το κλειδί του στο Erevos είναι παλαιότερου είδους, που το τηλέφωνο το αρνείται μετά από κάποιους τρόπους ξεκλειδώματος, όπως το Smart Lock. Ένα νέο κλειδί δουλεύει κάθε φορά. Το τηλέφωνο θα ζητήσει το δακτυλικό ή το πρόσωπό σου δύο φορές.',
+  'The phone did not take your fingerprint or face, as its key in Erevos is of an older kind that the phone refuses after some ways of unlocking it, such as Smart Lock. A new key works every time. The phone asks for your fingerprint or face once or twice.':
+    'Το τηλέφωνο δεν δέχτηκε το δακτυλικό ή το πρόσωπό σου, γιατί το κλειδί του στο Erevos είναι παλαιότερου είδους, που το τηλέφωνο το αρνείται μετά από κάποιους τρόπους ξεκλειδώματος, όπως το Smart Lock. Ένα νέο κλειδί δουλεύει κάθε φορά. Το τηλέφωνο θα ζητήσει το δακτυλικό ή το πρόσωπό σου μία ή δύο φορές.',
+  'No new key was made, so fingerprint or face unlock is off now. You can turn it on again under Settings → Privacy and security → Lock and second password.':
+    'Δεν φτιάχτηκε νέο κλειδί, οπότε το ξεκλείδωμα με δακτυλικό ή πρόσωπο είναι τώρα ανενεργό. Μπορείς να το ενεργοποιήσεις ξανά στις Ρυθμίσεις → Απόρρητο και ασφάλεια → Κλείδωμα και δεύτερος κωδικός.',
 };

@@ -656,7 +656,7 @@ dazwischen. Es ist aus, solange du kein Funkgerät einstellst, und nur auf Andro
   her; eine feste Position wird in der Meshtastic-App neu gesetzt. Wenn das Funkgerät die Einstellungen nicht behält,
   sagt der LoRa-Bildschirm es.
 - **Es bleibt verbunden**, solange Erevos läuft, und verbindet sich von selbst wieder, wenn das Funkgerät wieder in
-  Reichweite kommt. **LoRa ausschalten** gibt dem Funkgerät seine Rolle und sein GPS zurück, wenn es verbunden ist,
+  Reichweite kommt. Ein Funkgerät, das eine Stunde lang nicht verbunden war, sucht Erevos nur, wenn es in den Vordergrund kommt oder sein LoRa-Bildschirm aufgeht: Schaltest du es ein, während Erevos im Hintergrund ist, verbindet es sich, und seine LoRa-Nachrichten kommen, erst wenn du Erevos öffnest. **LoRa ausschalten** gibt dem Funkgerät seine Rolle und sein GPS zurück, wenn es verbunden ist,
   trennt es dann und vergisst es. Versteckte Chats gehen nie über LoRa.
 - **Einstellungen des Funkgeräts:** neben der Region **Weiterleitungen** (wie oft eine Nachricht von den Funkgeräten
   weitergegeben werden darf, üblich 3), **Leistung** (**Höchste erlaubte**, oder **Geringer**, was den Akku des
@@ -4006,7 +4006,7 @@ sich Erevos auch damit öffnen. Es ist aus, solange du es nicht einschaltest.
   entsperrtes Telefon: Auf manchen Telefonen hielt der Keystore das Telefon für gesperrt, während es offen war, und
   verweigerte sofort sogar einen neuen Schlüssel. Sagt Erevos immer wieder, das Telefon habe den Schlüssel nicht
   nutzen lassen, öffne mit deinem Passwort und schalte das Entsperren mit Fingerabdruck oder Gesicht einmal aus und
-  wieder ein: Der neue Schlüssel entsteht ohne diese Regel. Bis dahin hilft ein Neustart des Telefons für eine Weile. Lehnt das Telefon einen früher gemachten Schlüssel ab, etwa nach Smart Lock, bietet Erevos nach deinem Passwort **Schlüssel erneuern** an: ein Tippen, das Telefon fragt zweimal nach Fingerabdruck oder Gesicht, und der neue Schlüssel funktioniert jedes Mal; was er öffnet, bleibt gleich.
+  wieder ein: Der neue Schlüssel entsteht ohne diese Regel. Bis dahin hilft ein Neustart des Telefons für eine Weile. Lehnt das Telefon einen früher gemachten Schlüssel ab, etwa nach Smart Lock, bietet Erevos nach deinem Passwort **Schlüssel erneuern** an: ein Tippen, das Telefon fragt ein- oder zweimal nach Fingerabdruck oder Gesicht, und der neue Schlüssel funktioniert jedes Mal; was er öffnet, bleibt gleich.
 - **Welches Gesicht:** Ein Gesicht zählt nur, wo Android seine Gesichtsentsperrung als stark einstuft, etwa auf dem
   Pixel 8 und neuer; anderswo ist es der Fingerabdruck.
 - **Falsche Passwörter** werden wie bisher gezählt: Ein Fingerabdruck ändert die Zählung nicht.

@@ -77,6 +77,8 @@ export const more: Record<string, string> = {
     'El teléfono no respondió esta vez. Escribe tu contraseña; el desbloqueo con huella o cara sigue activado.',
   'Renew fingerprint or face unlock': 'Renovar el desbloqueo con huella o rostro',
   'Renew the key': 'Renovar la clave',
-  'The phone did not take your fingerprint or face, as its key in Erevos is of an older kind that the phone refuses after some ways of unlocking it, such as Smart Lock. A new key works every time. The phone asks for your fingerprint or face twice.':
-    'El teléfono no aceptó tu huella o tu rostro, porque su clave en Erevos es de un tipo antiguo que el teléfono rechaza tras algunas formas de desbloquearlo, como Smart Lock. Una clave nueva funciona siempre. El teléfono pedirá tu huella o tu rostro dos veces.',
+  'The phone did not take your fingerprint or face, as its key in Erevos is of an older kind that the phone refuses after some ways of unlocking it, such as Smart Lock. A new key works every time. The phone asks for your fingerprint or face once or twice.':
+    'El teléfono no aceptó tu huella o tu rostro, porque su clave en Erevos es de un tipo antiguo que el teléfono rechaza tras algunas formas de desbloquearlo, como Smart Lock. Una clave nueva funciona siempre. El teléfono pedirá tu huella o tu rostro una o dos veces.',
+  'No new key was made, so fingerprint or face unlock is off now. You can turn it on again under Settings → Privacy and security → Lock and second password.':
+    'No se creó una clave nueva, así que el desbloqueo con huella o cara está desactivado ahora. Puedes activarlo otra vez en Ajustes → Privacidad y seguridad → Bloqueo y segunda contraseña.',
 };

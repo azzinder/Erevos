@@ -626,7 +626,7 @@ desactivado salvo que configures una radio, y solo en Android.
   así que dale un nombre que no diga nada de ti, en la app Meshtastic. **Anunciados a todos al alcance** devuelve su rol
   y su GPS, tras una advertencia; una posición fija se vuelve a poner en la app Meshtastic. Si la radio no conserva los
   ajustes, la pantalla de LoRa lo dice.
-- **Sigue conectada** mientras Erevos funciona, y se vuelve a conectar sola cuando la radio vuelve a estar al alcance.
+- **Sigue conectada** mientras Erevos funciona, y se vuelve a conectar sola cuando la radio vuelve a estar al alcance. Una radio que no se ha conectado en una hora solo se busca cuando Erevos pasa al frente o se abre su pantalla LoRa: si la enciendes con Erevos en segundo plano, se conecta, y llegan sus mensajes LoRa, solo cuando abres Erevos.
   **Desactivar LoRa** devuelve a la radio su rol y su GPS, si está conectada, y luego la desconecta y la olvida. Los
   chats ocultos nunca van por LoRa.
 - **Ajustes de la radio:** además de la región, **Saltos** (cuántas veces pueden pasarse un mensaje las radios, 3 lo
@@ -3784,7 +3784,7 @@ abrirse con ella. Está desactivado salvo que lo actives.
 - **Cuando el teléfono rechaza la clave:** la clave ya no pide además que el teléfono esté
   desbloqueado: en algunos teléfonos el Keystore daba el teléfono por bloqueado mientras estaba abierto, y rechazaba
   al instante incluso una clave nueva. Si Erevos sigue diciendo que el teléfono no le dejó usar la clave, abre con tu
-  contraseña y apaga y vuelve a encender una vez el desbloqueo con huella o cara: la clave nueva se crea sin esa regla. Hasta entonces, reiniciar el teléfono lo arregla por un tiempo. Cuando el teléfono rechaza una clave hecha antes, como tras Smart Lock, Erevos ofrece **Renovar la clave** después de tu contraseña: un toque, el teléfono pide tu huella o tu cara dos veces, y la clave nueva funciona siempre; lo que abre sigue igual.
+  contraseña y apaga y vuelve a encender una vez el desbloqueo con huella o cara: la clave nueva se crea sin esa regla. Hasta entonces, reiniciar el teléfono lo arregla por un tiempo. Cuando el teléfono rechaza una clave hecha antes, como tras Smart Lock, Erevos ofrece **Renovar la clave** después de tu contraseña: un toque, el teléfono pide tu huella o tu cara una o dos veces, y la clave nueva funciona siempre; lo que abre sigue igual.
 - **Qué cara:** una cara solo cuenta donde Android califica su desbloqueo facial como fuerte, como en el Pixel 8 y
   posteriores; en los demás, es la huella.
 - **Las contraseñas incorrectas** se cuentan como antes: una huella no cambia el contador.

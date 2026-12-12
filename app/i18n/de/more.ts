@@ -77,6 +77,8 @@ export const more: Record<string, string> = {
     'Das Telefon hat diesmal nicht geantwortet. Gib dein Passwort ein; das Entsperren mit Fingerabdruck oder Gesicht bleibt an.',
   'Renew fingerprint or face unlock': 'Entsperren mit Fingerabdruck oder Gesicht erneuern',
   'Renew the key': 'Schlüssel erneuern',
-  'The phone did not take your fingerprint or face, as its key in Erevos is of an older kind that the phone refuses after some ways of unlocking it, such as Smart Lock. A new key works every time. The phone asks for your fingerprint or face twice.':
-    'Das Telefon hat deinen Fingerabdruck oder dein Gesicht nicht angenommen, da sein Schlüssel in Erevos von einer älteren Art ist, die das Telefon nach manchen Arten des Entsperrens ablehnt, etwa mit Smart Lock. Ein neuer Schlüssel funktioniert jedes Mal. Das Telefon fragt zweimal nach deinem Fingerabdruck oder Gesicht.',
+  'The phone did not take your fingerprint or face, as its key in Erevos is of an older kind that the phone refuses after some ways of unlocking it, such as Smart Lock. A new key works every time. The phone asks for your fingerprint or face once or twice.':
+    'Das Telefon hat deinen Fingerabdruck oder dein Gesicht nicht angenommen, da sein Schlüssel in Erevos von einer älteren Art ist, die das Telefon nach manchen Arten des Entsperrens ablehnt, etwa mit Smart Lock. Ein neuer Schlüssel funktioniert jedes Mal. Das Telefon fragt ein- oder zweimal nach deinem Fingerabdruck oder Gesicht.',
+  'No new key was made, so fingerprint or face unlock is off now. You can turn it on again under Settings → Privacy and security → Lock and second password.':
+    'Es wurde kein neuer Schlüssel erstellt, daher ist das Entsperren mit Fingerabdruck oder Gesicht jetzt aus. Du kannst es wieder einschalten unter Einstellungen → Datenschutz und Sicherheit → Sperre und zweites Passwort.',
 };

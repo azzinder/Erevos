@@ -624,7 +624,7 @@ que você configure um rádio, e só no Android.
   rádio que pergunta o nome dele, então dê a ele um nome que não diga nada sobre você, no app Meshtastic. **Anunciados
   a todos ao alcance** devolve a função e o GPS dele, depois de um aviso; uma posição fixa volta a ser definida no app
   Meshtastic. Se o rádio não mantiver as configurações, a tela do LoRa diz isso.
-- **Ele continua conectado** enquanto o Erevos roda, e se conecta de novo sozinho quando o rádio volta ao alcance.
+- **Ele continua conectado** enquanto o Erevos roda, e se conecta de novo sozinho quando o rádio volta ao alcance. Um rádio que não se conectou por uma hora só é procurado quando o Erevos vem para a frente ou a tela LoRa abre: ligado com o Erevos em segundo plano, ele se conecta, e as mensagens LoRa chegam, só quando o Erevos abrir.
   **Desativar o LoRa** devolve ao rádio a função e o GPS dele, se estiver conectado, e depois o desconecta e o
   esquece. As conversas ocultas nunca vão por LoRa.
 - **Configurações do rádio:** além da região, **Saltos** (quantas vezes os rádios podem repassar uma mensagem, 3 o
@@ -3761,7 +3761,7 @@ também pode abrir com eles. Fica desativado a menos que você o ative.
 - **Quando o telefone recusa a chave:** a chave já não pede também que o telefone esteja
   desbloqueado: em alguns telefones o Keystore achava o telefone bloqueado enquanto estava aberto, e recusava logo até
   uma chave nova. Se o Erevos continuar a dizer que o telefone não o deixou usar a chave, abra com a sua senha e
-  desligue e volte a ligar uma vez o desbloqueio com impressão digital ou rosto: a chave nova é feita sem essa regra. Até lá, reiniciar o telefone resolve por algum tempo. Quando o telefone recusa uma chave feita antes, como depois do Smart Lock, o Erevos propõe **Renovar a chave** depois da tua palavra-passe: um toque, o telefone pede a impressão digital ou o rosto duas vezes, e a chave nova funciona sempre; o que ela abre fica igual.
+  desligue e volte a ligar uma vez o desbloqueio com impressão digital ou rosto: a chave nova é feita sem essa regra. Até lá, reiniciar o telefone resolve por algum tempo. Quando o telefone recusa uma chave feita antes, como depois do Smart Lock, o Erevos propõe **Renovar a chave** depois da tua palavra-passe: um toque, o telefone pede a impressão digital ou o rosto uma ou duas vezes, e a chave nova funciona sempre; o que ela abre fica igual.
 - **Que rosto:** um rosto só conta onde o Android classifica o desbloqueio facial dele como forte, como no Pixel 8 e
   posteriores; nos outros, é a impressão digital.
 - **As senhas erradas** são contadas como antes: uma impressão digital não muda a contagem.

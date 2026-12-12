@@ -77,6 +77,8 @@ export const more: Record<string, string> = {
     'Il telefono non ha risposto questa volta. Inserisci la password; lo sblocco con impronta o volto resta attivo.',
   'Renew fingerprint or face unlock': 'Rinnova lo sblocco con impronta o volto',
   'Renew the key': 'Rinnova la chiave',
-  'The phone did not take your fingerprint or face, as its key in Erevos is of an older kind that the phone refuses after some ways of unlocking it, such as Smart Lock. A new key works every time. The phone asks for your fingerprint or face twice.':
-    'Il telefono non ha accettato la tua impronta o il tuo volto, perché la sua chiave in Erevos è di un tipo più vecchio che il telefono rifiuta dopo alcuni modi di sbloccarlo, come Smart Lock. Una chiave nuova funziona ogni volta. Il telefono chiederà la tua impronta o il tuo volto due volte.',
+  'The phone did not take your fingerprint or face, as its key in Erevos is of an older kind that the phone refuses after some ways of unlocking it, such as Smart Lock. A new key works every time. The phone asks for your fingerprint or face once or twice.':
+    'Il telefono non ha accettato la tua impronta o il tuo volto, perché la sua chiave in Erevos è di un tipo più vecchio che il telefono rifiuta dopo alcuni modi di sbloccarlo, come Smart Lock. Una chiave nuova funziona ogni volta. Il telefono chiederà la tua impronta o il tuo volto una o due volte.',
+  'No new key was made, so fingerprint or face unlock is off now. You can turn it on again under Settings → Privacy and security → Lock and second password.':
+    'Non è stata creata una nuova chiave, quindi lo sblocco con impronta o volto ora è disattivato. Puoi riattivarlo in Impostazioni → Privacy e sicurezza → Blocco e seconda password.',
 };

@@ -77,6 +77,8 @@ export const more: Record<string, string> = {
     'O celular não respondeu desta vez. Digite a sua senha; o desbloqueio por impressão digital ou rosto continua ativado.',
   'Renew fingerprint or face unlock': 'Renovar o desbloqueio por impressão digital ou rosto',
   'Renew the key': 'Renovar a chave',
-  'The phone did not take your fingerprint or face, as its key in Erevos is of an older kind that the phone refuses after some ways of unlocking it, such as Smart Lock. A new key works every time. The phone asks for your fingerprint or face twice.':
-    'O telefone não aceitou a tua impressão digital ou o teu rosto, porque a sua chave no Erevos é de um tipo mais antigo que o telefone recusa depois de algumas formas de o desbloquear, como o Smart Lock. Uma chave nova funciona sempre. O telefone vai pedir a tua impressão digital ou o teu rosto duas vezes.',
+  'The phone did not take your fingerprint or face, as its key in Erevos is of an older kind that the phone refuses after some ways of unlocking it, such as Smart Lock. A new key works every time. The phone asks for your fingerprint or face once or twice.':
+    'O telefone não aceitou a tua impressão digital ou o teu rosto, porque a sua chave no Erevos é de um tipo mais antigo que o telefone recusa depois de algumas formas de o desbloquear, como o Smart Lock. Uma chave nova funciona sempre. O telefone vai pedir a tua impressão digital ou o teu rosto uma ou duas vezes.',
+  'No new key was made, so fingerprint or face unlock is off now. You can turn it on again under Settings → Privacy and security → Lock and second password.':
+    'Nenhuma chave nova foi criada, então o desbloqueio por impressão digital ou rosto está desativado agora. Você pode ativá-lo de novo em Configurações → Privacidade e segurança → Bloqueio e segunda senha.',
 };
