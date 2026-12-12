@@ -296,7 +296,7 @@ jobs:
                    "- **Portable, Windows and Linux** (x64), to carry on a USB stick: unzip erevos-portable-x64.zip and run, in the folder Erevos, Erevos.exe on Windows or Erevos.AppImage on Linux. Both open the same Erevos from the folder data beside them, locked with a passphrase it asks for at each start, and keep nothing on the computer. It replaces the portable .exe of earlier releases, which kept its things on the computer: see User guide → Updates."]
           commit, tagged = os.environ['COMMIT'], os.environ['TAGGED']
           if commit != tagged:
-              lines.append(f"  (Linux, Windows and the portable app are built from commit {commit[:7]}, which after {tagged[:7]} changes only the check that they start.)")
+              lines.append(f"  (Linux, Windows and the portable app are built from commit {commit[:7]}, whose changes after {tagged[:7]} are only for the computer app: see the CHANGELOG.)")
           rows = open(sys.argv[1]).read().split('\n')
           if not any(r.startswith('- **Windows**') for r in rows):
               packages = [i for i, r in enumerate(rows) if r.startswith('- **')]

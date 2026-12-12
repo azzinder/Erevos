@@ -174,9 +174,23 @@ if (PORTABLE) {
   process.env.TMP = temp;
   process.env.TMPDIR = temp;
   if (!WINDOWS) {
-    // What the graphics driver and the fonts keep on Linux (~/.cache: mesa's shaders, fontconfig).
-    process.env.XDG_CACHE_HOME = path.join(PORTABLE_DATA, 'cache');
-    process.env.MESA_SHADER_CACHE_DIR = path.join(PORTABLE_DATA, 'cache', 'mesa');
+    // What the graphics driver, the fonts and Chromium's certificate store keep on Linux (~/.cache:
+    // mesa's shaders, fontconfig; ~/.local/share/pki). Chromium reads these as it starts, before this
+    // file runs, so the AppImage starts itself again once with them set, and waits for that start.
+    const env = {
+      XDG_CACHE_HOME: path.join(PORTABLE_DATA, 'cache'),
+      XDG_DATA_HOME: path.join(PORTABLE_DATA, 'share'),
+      MESA_SHADER_CACHE_DIR: path.join(PORTABLE_DATA, 'cache', 'mesa'),
+      TMPDIR: temp,
+    };
+    if (process.env.EREVOS_PORTABLE_ENV !== PORTABLE_DATA) {
+      const again = require('node:child_process').spawnSync(process.env.APPIMAGE, process.argv.slice(1), {
+        env: { ...process.env, ...env, EREVOS_PORTABLE_ENV: PORTABLE_DATA },
+        stdio: 'inherit',
+      });
+      process.exit(again.status ?? 1);
+    }
+    Object.assign(process.env, env);
   }
   app.setPath('appData', PORTABLE_DATA);
   app.setPath('userData', PORTABLE_DATA);

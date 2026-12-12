@@ -8,6 +8,16 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
+## Unreleased
+
+### Under the hood
+
+- **The computer app of 3.0.0-rc.13**: Linux, Windows and the portable app were not in the release at first, as
+  the check that they start still waited for «Get started», which the first start had become «Start from the
+  beginning»; they were added to it afterwards, built from a later commit. The portable app on Linux now keeps
+  what the fonts and Chromium's certificate store write in its folder data too, not in the computer's home
+  folder: it starts itself again once with those places set.
+
 ## 3.2.0-rc.13 (2026-12-12)
 
 The thirteenth release candidate of Erevos Lite: Erevos 3.0.0-rc.13 for Erevos's own chats and calls, with what is below.
