@@ -9,7 +9,9 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.media.MediaActionSound
+import android.graphics.Rect
 import android.net.Uri
+import android.util.Rational
 import android.view.OrientationEventListener
 import android.view.Surface
 import android.view.ViewGroup
@@ -23,6 +25,7 @@ import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.core.UseCaseGroup
+import androidx.camera.core.ViewPort
 import androidx.camera.core.resolutionselector.AspectRatioStrategy
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
@@ -70,9 +73,14 @@ class CameraPreview(context: Context, appContext: AppContext) : ExpoView(context
   private val owner: LifecycleOwner?
     get() = appContext.currentActivity as? LifecycleOwner
 
+  // The picture fills the whole screen, with no black bands, and a photo or a video keeps exactly
+  // what it shows (his card 12-12): the use cases are bound with the screen's ViewPort (bind), so
+  // nothing is taken that was not seen. The sensor's 4:3 (16:9 for videos) is cut to the screen's
+  // shape: on a 20:9 phone a photo keeps 60% of the sensor's width, a video 80%. The preview's own
+  // metering points follow the fill, so a tap still focuses where it lands.
   private val preview = PreviewView(context).apply {
     implementationMode = PreviewView.ImplementationMode.COMPATIBLE
-    scaleType = PreviewView.ScaleType.FIT_CENTER
+    scaleType = PreviewView.ScaleType.FILL_CENTER
   }
 
   private val onReady by EventDispatcher()
@@ -231,6 +239,8 @@ class CameraPreview(context: Context, appContext: AppContext) : ExpoView(context
       .build()
     shown.surfaceProvider = preview.surfaceProvider
     val cases = UseCaseGroup.Builder().addUseCase(shown)
+    // What shows is what is kept: the photo and the video are cut to the screen's shape.
+    viewPortOf()?.let { cases.setViewPort(it) }
 
     var hdrSupported = false
     if (photo) {
@@ -283,6 +293,25 @@ class CameraPreview(context: Context, appContext: AppContext) : ExpoView(context
           fail("stopped", "The camera stopped. Another app may be using it.")
         }
       }
+    }
+  }
+
+  // The screen's ViewPort: PreviewView's own once it is laid out, else one of this view's size; null
+  // before it has a size (onSizeChanged binds again then).
+  private fun viewPortOf(): ViewPort? {
+    preview.viewPort?.let { return it }
+    if (width <= 0 || height <= 0) return null
+    return ViewPort.Builder(Rational(width, height), display?.rotation ?: Surface.ROTATION_0)
+      .setScaleType(ViewPort.FILL_CENTER)
+      .build()
+  }
+
+  // A new size is a new shape to cut to: bound again (update() waits while it records).
+  override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+    super.onSizeChanged(w, h, oldw, oldh)
+    if (w > 0 && h > 0 && (w != oldw || h != oldh)) {
+      dirty = true
+      post { update() }
     }
   }
 
@@ -383,6 +412,10 @@ class CameraPreview(context: Context, appContext: AppContext) : ExpoView(context
 
         override fun onCaptureSuccess(image: ImageProxy) {
           val rotation = image.imageInfo.rotationDegrees
+          // The part of the picture the screen showed (the ViewPort's cut): CameraX names it but
+          // leaves the JPEG whole when a photo is taken into memory, so it is cut when drawn anew.
+          val crop = Rect(image.cropRect)
+          val full = Rect(0, 0, image.width, image.height)
           val jpeg = try {
             val buffer = image.planes[0].buffer
             buffer.rewind()
@@ -395,7 +428,7 @@ class CameraPreview(context: Context, appContext: AppContext) : ExpoView(context
           }
           Thread({
             try {
-              val clean = CleanPhoto.of(jpeg, rotation)
+              val clean = CleanPhoto.of(jpeg, rotation, crop = crop.takeIf { it != full }, cropOf = full)
               val photo = mutableMapOf<String, Any>("data" to clean.bytes, "width" to clean.width, "height" to clean.height)
               clean.thumb?.let { photo["thumb"] = it }
               promise.resolve(photo)

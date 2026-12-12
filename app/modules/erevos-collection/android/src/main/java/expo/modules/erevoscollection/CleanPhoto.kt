@@ -7,6 +7,7 @@ package expo.modules.erevoscollection
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
+import android.graphics.Rect
 import android.media.ExifInterface
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -27,13 +28,22 @@ object CleanPhoto {
 
   private const val THUMB_SIDE = 256
 
-  fun of(jpeg: ByteArray, rotation: Int, quality: Int = 95): Clean {
+  /**
+   * `crop`, when given, is the part of the picture to keep (what the screen showed), in the
+   * coordinates of a picture `cropOf` large (the camera's, before any turning); it is scaled to the
+   * JPEG as decoded, and cut before the picture is turned upright.
+   */
+  fun of(jpeg: ByteArray, rotation: Int, quality: Int = 95, crop: Rect? = null, cropOf: Rect? = null): Clean {
     val orientation = runCatching {
       ExifInterface(ByteArrayInputStream(jpeg)).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_UNDEFINED)
     }.getOrDefault(ExifInterface.ORIENTATION_UNDEFINED)
     val decoded = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size) ?: throw IOException("The photo could not be read")
     val matrix = matrixFor(orientation, rotation)
-    val upright = if (matrix == null) decoded else Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
+    val part = cutOf(crop, cropOf, decoded.width, decoded.height)
+    val upright =
+      if (matrix == null && part == null) decoded
+      else if (part == null) Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
+      else Bitmap.createBitmap(decoded, part.left, part.top, part.width(), part.height(), matrix, true)
     if (upright !== decoded) decoded.recycle()
     try {
       val out = ByteArrayOutputStream(jpeg.size)
@@ -82,6 +92,19 @@ object CleanPhoto {
       if (small !== photo) small.recycle()
     }
   }.getOrNull()
+
+  // `crop` (in a picture `of` large) in a picture `width` × `height`, within it; null for the whole.
+  internal fun cutOf(crop: Rect?, of: Rect?, width: Int, height: Int): Rect? {
+    if (crop == null || crop.isEmpty) return null
+    val sx = if (of != null && of.width() > 0) width.toFloat() / of.width() else 1f
+    val sy = if (of != null && of.height() > 0) height.toFloat() / of.height() else 1f
+    val left = (crop.left * sx).toInt().coerceIn(0, width - 1)
+    val top = (crop.top * sy).toInt().coerceIn(0, height - 1)
+    val right = (crop.right * sx).toInt().coerceIn(left + 1, width)
+    val bottom = (crop.bottom * sy).toInt().coerceIn(top + 1, height)
+    if (left == 0 && top == 0 && right == width && bottom == height) return null
+    return Rect(left, top, right, bottom)
+  }
 
   // How to turn the picture upright: by the EXIF orientation when there is one, else by `rotation`
   // (CameraX's rotationDegrees). Null when it is upright already.

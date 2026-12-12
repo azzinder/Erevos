@@ -2,18 +2,39 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Modal, PanResponder, PermissionsAndroid, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Animated, AppState, Modal, PanResponder, PermissionsAndroid, Pressable, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { cameraCopies } from '../lib/camera-copies';
-import { effectFor, pinchedZoom, troubleOf, zoomName, zoomStops, type CameraMode as Mode, type CameraTrouble } from '../lib/camera-controls';
+import {
+  cameraInks,
+  clockOf,
+  effectFor,
+  evName,
+  exposureAt,
+  exposureFraction,
+  nextFlash,
+  nextTimer,
+  pinchedZoom,
+  swipedMode,
+  troubleOf,
+  zoomName,
+  zoomStops,
+  type CameraMode as Mode,
+  type CameraTrouble,
+} from '../lib/camera-controls';
 import { dropPicture, dropRecording, keepPicture, keepRecording, type TakenPhoto } from '../lib/collection-camera';
 import { t } from '../lib/i18n';
 import { isPicking, whilePicking } from '../lib/picking';
 import { type CollectionItem, type CollectionPlace } from '../lock/collection-data';
+import { EDITION } from '../lib/edition';
 import { cameraView, type CameraHandle, type CameraProps, type CameraReady } from '../modules/erevos-collection';
 import { space } from '../theme/colors';
+import { useMotion, useTheme } from '../theme/context';
+import { CameraGlyph, type CameraIconName } from './camera-icons';
+import { gradientStyle } from './glass';
 import { Button, Text } from './ui';
 
 // Erevos's own camera, for the Collection (CameraPreview.kt, lib/collection-camera.ts): no other
@@ -105,6 +126,7 @@ export function ErevosCamera({
   handOver?: { note: string; onPhoto: (photo: TakenPhoto) => Promise<void> };
 }) {
   const insets = useSafeAreaInsets();
+  const { width: screenWidth } = useWindowDimensions();
   const Camera = cameraView();
   const camera = useRef<CameraHandle>(null);
   const [allowed, setAllowed] = useState<Allowed>('asking');
@@ -134,13 +156,27 @@ export function ErevosCamera({
   const [closing, setClosing] = useState(false);
   const countdown = useRef<ReturnType<typeof setInterval> | null>(null);
   const focusGone = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [hint, setHint] = useState('');
+  const [lockOpen, setLockOpen] = useState(false);
+  const [fresh, setFresh] = useState(false);
+  const hintGone = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lockGone = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const bump = useRef(new Animated.Value(1)).current;
+  const { scheme } = useTheme();
+  const motion = useMotion();
+  // The camera's glass follows the look: dark or light, with the edition's accent.
+  const ink = useMemo(() => cameraInks(scheme, EDITION === 'plus'), [scheme]);
+  const light = scheme === 'light';
   Object.assign(chosen, { quality, silent, grid, timer, hdr, hdrVideo });
 
   // A tap focuses there; two fingers zoom: apart, in; together, out.
   const pinch = useRef<{ distance: number; zoom: number } | null>(null);
   const moved = useRef(false);
-  const now = useRef({ zoom, can });
-  now.current = { zoom, can };
+  const now = useRef({ zoom, can, exposure });
+  now.current = { zoom, can, exposure };
+  // What the gestures, made once, call: set anew each time it is drawn.
+  const exposing = useRef<(step: number) => void>(() => undefined);
+  const swiping = useRef<(dx: number, dy: number) => void>(() => undefined);
   const fingers = useMemo(
     () =>
       PanResponder.create({
@@ -160,7 +196,9 @@ export function ErevosCamera({
           if (!pinch.current) pinch.current = { distance, zoom: z };
           else setZoom(pinchedZoom(pinch.current.zoom, pinch.current.distance, distance, c.minZoom, c.maxZoom));
         },
-        onPanResponderRelease: (event) => {
+        onPanResponderRelease: (event, gesture) => {
+          // One finger along the picture: the next mode.
+          if (moved.current && !pinch.current) swiping.current(gesture.dx, gesture.dy);
           if (!moved.current && !pinch.current) {
             const x = event.nativeEvent.locationX;
             const y = event.nativeEvent.locationY;
@@ -169,8 +207,7 @@ export function ErevosCamera({
               .then((done) => {
                 if (!done) return;
                 setFocus({ x, y });
-                if (focusGone.current) clearTimeout(focusGone.current);
-                focusGone.current = setTimeout(() => setFocus(null), 1500);
+                keepFocus();
               })
               .catch(() => undefined);
           }
@@ -178,6 +215,34 @@ export function ErevosCamera({
         },
         onPanResponderTerminate: () => {
           pinch.current = null;
+        },
+      }),
+    [],
+  );
+
+  // The focus square stays 3 seconds after the tap, or after its sun was last moved.
+  function keepFocus() {
+    if (focusGone.current) clearTimeout(focusGone.current);
+    focusGone.current = setTimeout(() => setFocus(null), 3000);
+  }
+  const focusing = useRef(keepFocus);
+  focusing.current = keepFocus;
+
+  // The sun beside the focus square: up brighter, down darker, a step every 14 points.
+  const sunFrom = useRef(0);
+  const sun = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: () => true,
+        onPanResponderTerminationRequest: () => false,
+        onPanResponderGrant: () => {
+          sunFrom.current = now.current.exposure;
+          focusing.current();
+        },
+        onPanResponderMove: (_event, gesture) => {
+          exposing.current(sunFrom.current - gesture.dy / 14);
+          focusing.current();
         },
       }),
     [],
@@ -197,6 +262,9 @@ export function ErevosCamera({
     setExposure(0);
     setTorch(false);
     setMore(false);
+    setHint('');
+    setLockOpen(false);
+    setFresh(false);
     setProcessing(-1);
     setClosing(false);
     void PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.CAMERA)
@@ -273,10 +341,23 @@ export function ErevosCamera({
   useEffect(
     () => () => {
       stopCounting();
-      if (focusGone.current) clearTimeout(focusGone.current);
+      for (const timeout of [focusGone, hintGone, lockGone]) if (timeout.current) clearTimeout(timeout.current);
     },
     [],
   );
+
+  // One more taken: said for 2.5 seconds above the zoom, and the Collection's count springs, with
+  // the motion effects on (not with the phone's reduce motion).
+  useEffect(() => {
+    if (taken === 0) return;
+    setFresh(true);
+    const gone = setTimeout(() => setFresh(false), 2500);
+    if (motion) {
+      bump.setValue(1.18);
+      Animated.spring(bump, { toValue: 1, friction: 4, tension: 160, useNativeDriver: true }).start();
+    }
+    return () => clearTimeout(gone);
+  }, [taken, motion, bump]);
 
   // The camera is bound again when what it is bound with changes: it says when it is ready.
   function rebinding(change: () => void) {
@@ -381,34 +462,139 @@ export function ErevosCamera({
   }
 
   function brighter(step: number) {
-    const next = Math.min(can.exposureMax, Math.max(can.exposureMin, exposure + step));
-    setExposure(next);
-    void camera.current?.setExposure(next).catch(() => undefined);
+    exposeAt(exposure + step);
   }
 
-  const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  // The exposure step `next`, kept within the camera's: the slider in More, the sun beside the focus.
+  function exposeAt(next: number) {
+    const kept = Math.min(can.exposureMax, Math.max(can.exposureMin, Math.round(next)));
+    if (kept === now.current.exposure) return;
+    now.current.exposure = kept;
+    setExposure(kept);
+    void camera.current?.setExposure(kept).catch(() => undefined);
+  }
+  exposing.current = exposeAt;
+
+  // A long press on a sign says its name, for a moment, under the top row.
+  function hintOf(label: string) {
+    setHint(label);
+    if (hintGone.current) clearTimeout(hintGone.current);
+    hintGone.current = setTimeout(() => setHint(''), 1500);
+  }
+
+  // The lock's word opens to the whole sentence for 3 seconds.
+  function openLock() {
+    setLockOpen(true);
+    if (lockGone.current) clearTimeout(lockGone.current);
+    lockGone.current = setTimeout(() => setLockOpen(false), 3000);
+  }
+
   const effect = effectFor(mode, hdr, can.effects);
   const stops = zoomStops(can.minZoom, can.maxZoom);
   const modes: Mode[] = handOver ? ['photo'] : [...(can.effects.includes('night') ? (['night'] as const) : []), ...(can.effects.includes('bokeh') ? (['portrait'] as const) : []), 'photo', 'video'];
   const modeNames: Record<Mode, string> = { night: t('Night'), portrait: t('Portrait'), photo: t('Photo'), video: t('Video') };
   const ev = exposure * can.exposureStep;
-  const status = recording
-    ? `● ${time}`
-    : processing >= 0
+
+  // A sideways swipe over the picture goes to the next mode (lib/camera-controls.ts swipedMode).
+  swiping.current = (dx: number, dy: number) => {
+    if (recording || busy || modes.length < 2) return;
+    const next = swipedMode(modes, mode, dx, dy);
+    if (next !== mode) rebinding(() => setMode(next));
+  };
+  // What the lock's word opens to.
+  const lockSentence = handOver
+    ? handOver.note
+    : sealTo
+      ? t('Encrypted as it is taken. Shown after the password.')
+      : t('Straight into the Collection, encrypted');
+  // What shows for a moment above the zoom.
+  const toast =
+    processing >= 0
       ? processing > 0
         ? t('Hold still… {n}%', { n: processing })
         : t('Hold still…')
       : closing
         ? t('Keeping what was just taken, then closing…')
-        : handOver
-          ? handOver.note
-          : sealTo
-          ? taken > 0
+        : fresh && taken > 0
+          ? sealTo
             ? t('Taken: {n}. Shown after the password.', { n: taken })
-            : t('Encrypted as it is taken. Shown after the password.')
-          : taken > 0
-            ? t('{n} in the Collection', { n: taken })
-            : t('Straight into the Collection, encrypted');
+            : t('{n} in the Collection', { n: taken })
+          : '';
+  const flashLabel = flash === 'off' ? t('Flash off') : flash === 'on' ? t('Flash on') : t('Flash auto');
+  const flashIcon: CameraIconName = flash === 'off' ? 'flashOff' : flash === 'on' ? 'flashOn' : 'flashAuto';
+  const lightLabel = torch ? t('Light on') : t('Light off');
+  const moreLabel = more ? t('Fewer') : t('More');
+  const sideways = (n: number) => `${n}″`;
+
+  // The round glass buttons of the top row and the sides.
+  const glassButton = (
+    key: string,
+    icon: CameraIconName,
+    label: string,
+    onPress: () => void,
+    options: { on?: boolean; disabled?: boolean; size?: number; selected?: boolean } = {},
+  ): ReactNode => {
+    const size = options.size ?? 46;
+    return (
+      <Pressable
+        key={key}
+        onPress={onPress}
+        onLongPress={() => hintOf(label)}
+        disabled={options.disabled}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityState={options.selected === undefined ? { disabled: !!options.disabled } : { disabled: !!options.disabled, selected: options.selected }}
+        hitSlop={4}
+        style={({ pressed }) => [
+          styles.round,
+          { width: size, height: size, borderRadius: size / 2, backgroundColor: options.on ? ink.sign : ink.glass, borderColor: ink.edge },
+          options.disabled && styles.dim,
+          pressed && styles.pressed,
+        ]}
+      >
+        <CameraGlyph name={icon} color={options.on ? ink.onSign : ink.sign} size={size >= 56 ? 24 : 22} />
+      </Pressable>
+    );
+  };
+
+  // A tile of More: its sign, its name, filled with the edition's deeper accent while on.
+  const tile = (key: string, icon: CameraIconName, name: string, label: string, on: boolean, onPress: () => void, disabled = false, value = ''): ReactNode => (
+    <Pressable
+      key={key}
+      onPress={onPress}
+      onLongPress={() => hintOf(label)}
+      disabled={disabled}
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: on, disabled }}
+      style={({ pressed }) => [styles.tile, { backgroundColor: on ? ink.accentDeep : ink.tile }, disabled && styles.dim, pressed && styles.pressed]}
+    >
+      <CameraGlyph name={icon} color={on ? '#FFFFFF' : ink.sign} size={24} />
+      <Text color={on ? '#FFFFFF' : ink.sign} variant="caption" numberOfLines={2} style={styles.tileName}>
+        {name}
+      </Text>
+      {value ? (
+        <Text color={on ? '#FFFFFF' : ink.sign} variant="caption" numberOfLines={1} style={styles.tileName}>
+          {value}
+        </Text>
+      ) : null}
+    </Pressable>
+  );
+
+  const tiles: ReactNode[] = [tile('grid', 'grid', t('Grid'), grid ? t('Grid on') : t('Grid off'), grid, () => setGrid((on) => !on))];
+  if (mode === 'photo' && can.effects.includes('hdr')) tiles.push(tile('hdr', 'hdr', 'HDR', hdr ? t('HDR on') : t('HDR off'), hdr, () => rebinding(() => setHdr((on) => !on)), busy));
+  if (mode === 'video' && can.hdrVideo) tiles.push(tile('hdrVideo', 'hdrVideo', t('HDR video'), hdrVideo ? t('HDR video on') : t('HDR video off'), hdrVideo, () => rebinding(() => setHdrVideo((on) => !on))));
+  tiles.push(tile('timer', 'timer', t('Timer'), timer === 0 ? t('Timer off') : t('Timer {n} s', { n: timer }), timer > 0, () => setTimer(nextTimer), false, timer === 0 ? '' : sideways(timer)));
+  tiles.push(tile('sound', silent ? 'silent' : 'sound', t('Sound of the shutter'), silent ? t('Shutter silent') : t('Shutter sound'), !silent, () => setSilent((on) => !on)));
+  if (mode === 'video')
+    tiles.push(
+      tile('quality', 'quality', QUALITY_NAMES[quality], QUALITY_NAMES[quality], quality !== '1080p', () =>
+        rebinding(() => setQuality((q) => QUALITIES[(QUALITIES.indexOf(q) + 1) % QUALITIES.length])),
+      ),
+    );
+
+  const showModes = modes.length > 1 && !recording;
+  const showCollection = !handOver && !recording;
 
   return (
     <Modal
@@ -416,6 +602,7 @@ export function ErevosCamera({
       animationType="slide"
       onRequestClose={close}
       statusBarTranslucent
+      navigationBarTranslucent
     >
       <View style={styles.screen}>
         {allowed === 'yes' && Camera ? (
@@ -435,38 +622,55 @@ export function ErevosCamera({
               setCan(told);
               setReady(true);
               setExposure(0);
+              now.current.exposure = 0;
               setZoom((z) => Math.min(told.maxZoom, Math.max(told.minZoom, z)));
             }}
             onFail={(event) => setNote(cameraTrouble(event.nativeEvent.kind === 'stopped' ? 'stopped' : 'open'))}
             onProcessing={(event) => setProcessing(event.nativeEvent.progress)}
           />
-        ) : (
-          <View style={styles.center}>
-            {allowed !== 'asking' ? (
-              <Text color="#FFFFFF" style={styles.centered}>
-                {t('Erevos may not use the camera. Allow it in the phone settings to take photos.')}
-              </Text>
-            ) : null}
-            {allowed === 'no' ? <Button title={t('Allow the camera')} compact onPress={() => void ask()} /> : null}
-          </View>
-        )}
+        ) : null}
+
+        {/* Soft shade above and below, so the signs read on any picture. */}
+        <View pointerEvents="none" style={[styles.shadeTop, gradientStyle('linear-gradient(180deg, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0) 100%)'), light && styles.shadeLight]} />
+        <View pointerEvents="none" style={[styles.shadeBottom, gradientStyle('linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.5) 100%)'), light && styles.shadeLight]} />
 
         {allowed === 'yes' ? (
           <View style={StyleSheet.absoluteFill} {...fingers.panHandlers}>
             {grid ? (
               <View pointerEvents="none" style={StyleSheet.absoluteFill}>
                 {[1, 2].map((i) => (
-                  <View key={`v${i}`} style={[styles.gridLine, { left: `${(i * 100) / 3}%`, top: 0, bottom: 0, width: StyleSheet.hairlineWidth }]} />
+                  <View key={`v${i}`} style={[styles.gridLine, { left: `${(i * 100) / 3}%`, top: 0, bottom: 0, width: 1 }]} />
                 ))}
                 {[1, 2].map((i) => (
-                  <View key={`h${i}`} style={[styles.gridLine, { top: `${(i * 100) / 3}%`, left: 0, right: 0, height: StyleSheet.hairlineWidth }]} />
+                  <View key={`h${i}`} style={[styles.gridLine, { top: `${(i * 100) / 3}%`, left: 0, right: 0, height: 1 }]} />
                 ))}
               </View>
             ) : null}
-            {focus ? <View pointerEvents="none" style={[styles.focus, { left: focus.x - 32, top: focus.y - 32 }]} /> : null}
+            {focus ? (
+              <>
+                <View pointerEvents="none" style={[styles.focus, { left: focus.x - FOCUS / 2, top: focus.y - FOCUS / 2 }]} />
+                {can.exposure ? (
+                  <View
+                    {...sun.panHandlers}
+                    accessibilityRole="adjustable"
+                    accessibilityLabel={t('Brightness')}
+                    accessibilityValue={{ text: evName(ev) }}
+                    accessibilityActions={[
+                      { name: 'increment', label: t('Brighter') },
+                      { name: 'decrement', label: t('Darker') },
+                    ]}
+                    onAccessibilityAction={(event) => brighter(event.nativeEvent.actionName === 'increment' ? 1 : -1)}
+                    hitSlop={14}
+                    style={[styles.sun, { left: focus.x + FOCUS / 2 + 28 <= screenWidth ? focus.x + FOCUS / 2 + 4 : focus.x - FOCUS / 2 - 28, top: focus.y - 12 }]}
+                  >
+                    <CameraGlyph name="sun" color={FOCUS_INK} size={20} />
+                  </View>
+                ) : null}
+              </>
+            ) : null}
             {counting > 0 ? (
               <View pointerEvents="none" style={styles.center}>
-                <Text color="#FFFFFF" style={styles.count}>
+                <Text color="#FFFFFF" style={[styles.count, styles.shadow]}>
                   {counting}
                 </Text>
               </View>
@@ -474,132 +678,205 @@ export function ErevosCamera({
           </View>
         ) : null}
 
+        {/* The top row: Close, the lock (or the clock while it records), the flash (the light for videos), More. */}
         <View style={[styles.top, { paddingTop: insets.top + space.sm }]}>
-          <Pressable onPress={close} disabled={recording || closing} accessibilityRole="button" accessibilityLabel={t('Close')} style={styles.pill}>
-            <Text color="#FFFFFF">{t('Close')}</Text>
+          <Pressable onPress={close} disabled={recording || closing} accessibilityRole="button" accessibilityLabel={t('Close')} onLongPress={() => hintOf(t('Close'))} hitSlop={4} style={({ pressed }) => [styles.round, styles.round46, { backgroundColor: ink.glass, borderColor: ink.edge }, (recording || closing) && styles.dim, pressed && styles.pressed]}>
+            <CameraGlyph name="close" color={ink.sign} />
           </Pressable>
-          <Text color="#FFFFFF" variant="caption" style={styles.middle}>
-            {status}
-          </Text>
-          {mode !== 'video' && can.flash ? (
-            <Pressable onPress={() => setFlash((f) => (f === 'off' ? 'on' : f === 'on' ? 'auto' : 'off'))} accessibilityRole="button" style={styles.pill}>
-              <Text color="#FFFFFF">{flash === 'off' ? t('Flash off') : flash === 'on' ? t('Flash on') : t('Flash auto')}</Text>
-            </Pressable>
-          ) : mode === 'video' && can.flash ? (
-            <Pressable onPress={() => setTorch((on) => !on)} accessibilityRole="button" style={styles.pill}>
-              <Text color="#FFFFFF">{torch ? t('Light on') : t('Light off')}</Text>
-            </Pressable>
-          ) : (
-            <View style={styles.pillRoom} />
-          )}
-        </View>
-        <View style={[styles.tools, { top: insets.top + space.sm + 44 }]}>
-          {mode === 'photo' && can.effects.includes('hdr') ? (
-            <Pressable onPress={() => rebinding(() => setHdr((on) => !on))} disabled={busy} accessibilityRole="button" style={styles.pill}>
-              <Text color="#FFFFFF">{hdr ? t('HDR on') : t('HDR off')}</Text>
-            </Pressable>
-          ) : null}
-          <Pressable onPress={() => setMore((m) => !m)} disabled={recording} accessibilityRole="button" style={styles.pill}>
-            <Text color="#FFFFFF">{more ? t('Fewer') : t('More')}</Text>
-          </Pressable>
-          {more ? (
-            <>
-              <Pressable onPress={() => setTimer((s) => (s === 0 ? 3 : s === 3 ? 10 : 0))} accessibilityRole="button" style={styles.pill}>
-                <Text color="#FFFFFF">{timer === 0 ? t('Timer off') : t('Timer {n} s', { n: timer })}</Text>
+          <View style={styles.middle}>
+            {recording ? (
+              <View accessibilityRole="timer" accessibilityLabel={clockOf(seconds)} style={[styles.pill, styles.clock, { backgroundColor: ink.glass, borderColor: ink.edge }]}>
+                <View style={styles.redDot} />
+                <Text color={ink.sign} style={styles.clockText}>
+                  {clockOf(seconds)}
+                </Text>
+              </View>
+            ) : handOver ? null : (
+              <Pressable
+                onPress={openLock}
+                accessibilityRole="button"
+                accessibilityLabel={lockSentence}
+                style={({ pressed }) => [styles.pill, styles.lock, { backgroundColor: ink.glass, borderColor: ink.edge }, pressed && styles.pressed]}
+              >
+                <CameraGlyph name="lock" color={ink.accent} size={16} />
+                <Text color={ink.sign} variant="caption" numberOfLines={1} style={styles.lockText}>
+                  {t('All encrypted')}
+                </Text>
               </Pressable>
-              <Pressable onPress={() => setGrid((on) => !on)} accessibilityRole="button" style={styles.pill}>
-                <Text color="#FFFFFF">{grid ? t('Grid on') : t('Grid off')}</Text>
-              </Pressable>
-              <Pressable onPress={() => setSilent((on) => !on)} accessibilityRole="button" style={styles.pill}>
-                <Text color="#FFFFFF">{silent ? t('Shutter silent') : t('Shutter sound')}</Text>
-              </Pressable>
-              {can.exposure ? (
-                <View style={styles.row}>
-                  <Pressable onPress={() => brighter(-1)} disabled={exposure <= can.exposureMin} accessibilityRole="button" style={styles.pill}>
-                    <Text color="#FFFFFF">{t('Darker')}</Text>
-                  </Pressable>
-                  <Pressable onPress={() => brighter(1)} disabled={exposure >= can.exposureMax} accessibilityRole="button" style={styles.pill}>
-                    <Text color="#FFFFFF">{t('Brighter')}</Text>
-                  </Pressable>
-                </View>
-              ) : null}
-              {exposure !== 0 ? (
-                <Pressable onPress={() => brighter(-exposure)} accessibilityRole="button" style={styles.pill}>
-                  <Text color="#FFFFFF">{`☀ ${ev > 0 ? '+' : ''}${ev.toFixed(1)}`}</Text>
-                </Pressable>
-              ) : null}
-              {mode === 'video' ? (
-                <Pressable onPress={() => rebinding(() => setQuality((q) => QUALITIES[(QUALITIES.indexOf(q) + 1) % QUALITIES.length]))} accessibilityRole="button" style={styles.pill}>
-                  <Text color="#FFFFFF">{QUALITY_NAMES[quality]}</Text>
-                </Pressable>
-              ) : null}
-              {mode === 'video' && can.hdrVideo ? (
-                <Pressable onPress={() => rebinding(() => setHdrVideo((on) => !on))} accessibilityRole="button" style={styles.pill}>
-                  <Text color="#FFFFFF">{hdrVideo ? t('HDR video on') : t('HDR video off')}</Text>
-                </Pressable>
-              ) : null}
-            </>
-          ) : null}
+            )}
+          </View>
+          {can.flash
+            ? mode === 'video'
+              ? glassButton('light', 'light', lightLabel, () => setTorch((on) => !on), { on: torch, selected: torch })
+              : glassButton('flash', flashIcon, flashLabel, () => setFlash(nextFlash))
+            : null}
+          {recording ? null : glassButton('more', 'more', moreLabel, () => setMore((m) => !m), { on: more, selected: more })}
         </View>
 
-        <View style={[styles.bottom, { paddingBottom: insets.bottom + space.lg }]}>
-          {note ? (
-            <Text color="#FFFFFF" style={[styles.centered, styles.note]}>
-              {note}
-            </Text>
+        {/* More: the tiles, and Brightness below them. */}
+        {more && !recording ? (
+          <View style={[styles.sheet, { top: insets.top + space.sm + 46 + space.sm, backgroundColor: ink.sheet, borderColor: ink.edge }]}>
+            <View style={styles.tiles}>{tiles}</View>
+            {can.exposure ? (
+              <View style={styles.slideRow}>
+                <CameraGlyph name="sun" color={ink.sign} size={20} />
+                <Text color={ink.sign} variant="caption" style={styles.bold}>
+                  {t('Brightness')}
+                </Text>
+                <Slide fraction={exposureFraction(exposure, can.exposureMin, can.exposureMax)} ink={ink} onSlide={(f) => exposeAt(exposureAt(f, can.exposureMin, can.exposureMax))} onStep={brighter} value={evName(ev)} />
+                <Pressable onPress={() => exposeAt(0)} disabled={exposure === 0} accessibilityRole="button" accessibilityLabel={`${t('Brightness')} ${evName(ev)}`} hitSlop={8}>
+                  <Text color={ink.sign} variant="caption" style={styles.ev}>
+                    {evName(ev)}
+                  </Text>
+                </Pressable>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
+
+        {/* The lock's whole sentence (and what a card's photo becomes), in a pill of its own under the row. */}
+        {(lockOpen || handOver) && !recording && !more ? (
+          <View pointerEvents="none" style={[styles.hint, { top: insets.top + space.sm + 46 + space.sm }]}>
+            <View style={[styles.pill, styles.toast, styles.sentence, { backgroundColor: ink.sheet, borderColor: ink.edge }]}>
+              <CameraGlyph name="lock" color={ink.accent} size={16} />
+              <Text color={ink.sign} variant="caption" style={[styles.bold, styles.sentenceText]}>
+                {lockSentence}
+              </Text>
+            </View>
+          </View>
+        ) : null}
+
+        {hint ? (
+          <View pointerEvents="none" style={[styles.hint, { top: insets.top + space.sm + 46 + space.sm + ((lockOpen || handOver) && !recording && !more ? 56 : 0) }]}>
+            <View style={[styles.pill, styles.toast, { backgroundColor: ink.sheet, borderColor: ink.edge }]}>
+              <Text color={ink.sign} variant="caption">
+                {hint}
+              </Text>
+            </View>
+          </View>
+        ) : null}
+
+        {/* Without the camera, or when something went wrong: a card in the middle that says why. */}
+        {allowed !== 'yes' && allowed !== 'asking' ? (
+          <View style={styles.cardRoom} pointerEvents="box-none">
+            <View style={[styles.card, { backgroundColor: ink.sheet, borderColor: ink.edge }]}>
+              <Text color={ink.sign} style={styles.centered}>
+                {t('Erevos may not use the camera. Allow it in the phone settings to take photos.')}
+              </Text>
+              {allowed === 'no' ? <Button title={t('Allow the camera')} compact onPress={() => void ask()} /> : null}
+            </View>
+          </View>
+        ) : note ? (
+          <View style={styles.cardRoom} pointerEvents="box-none">
+            <View style={[styles.card, { backgroundColor: ink.sheet, borderColor: ink.edge }]}>
+              <Text color={ink.sign} style={styles.centered}>
+                {note}
+              </Text>
+              <Button title={t('OK')} compact onPress={() => setNote('')} />
+            </View>
+          </View>
+        ) : null}
+
+        <View style={[styles.bottom, { paddingBottom: insets.bottom + space.lg }]} pointerEvents="box-none">
+          {toast ? (
+            <View accessibilityLiveRegion="polite" style={[styles.pill, styles.toast, { backgroundColor: ink.glass, borderColor: ink.edge }]}>
+              <CameraGlyph name={processing >= 0 ? 'moon' : 'lock'} color={ink.accent} size={18} />
+              <Text color={ink.sign} variant="caption" style={styles.bold}>
+                {toast}
+              </Text>
+            </View>
           ) : null}
           {stops.length > 1 ? (
-            <View style={styles.zooms}>
+            <View style={[styles.zooms, { backgroundColor: ink.glass, borderColor: ink.edge }]}>
               {stops.map((stop, i) => {
                 const next = stops[i + 1] ?? Infinity;
                 const on = zoom >= stop - 0.05 && zoom < next - 0.05;
                 return (
-                  <Pressable key={stop} onPress={() => setZoom(stop)} accessibilityRole="button" accessibilityLabel={t('Zoom {n}', { n: zoomName(stop) })} style={[styles.zoom, on && styles.zoomOn]}>
-                    <Text color="#FFFFFF" variant="caption">
-                      {on ? zoomName(Math.round(zoom * 10) / 10) : zoomName(stop)}
+                  <Pressable
+                    key={stop}
+                    onPress={() => setZoom(stop)}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('Zoom {n}', { n: zoomName(stop) })}
+                    accessibilityState={{ selected: on }}
+                    hitSlop={4}
+                    style={[styles.zoom, on && [styles.zoomOn, { backgroundColor: ink.sign }]]}
+                  >
+                    <Text color={on ? ink.onSign : ink.sign} variant="caption" style={on ? styles.zoomOnText : styles.bold}>
+                      {on ? zoomName(Math.round(zoom * 10) / 10) : zoomName(stop).replace('×', '')}
                     </Text>
                   </Pressable>
                 );
               })}
             </View>
           ) : null}
-          {modes.length > 1 ? (
+          {showModes ? (
             <View style={styles.modes}>
               {modes.map((m) => (
-                <Pressable key={m} disabled={recording || busy} onPress={() => m !== mode && rebinding(() => setMode(m))} accessibilityRole="button" style={[styles.mode, mode === m && styles.modeOn]}>
-                  <Text color="#FFFFFF" variant="bodyStrong">
+                <Pressable
+                  key={m}
+                  disabled={recording || busy}
+                  onPress={() => m !== mode && rebinding(() => setMode(m))}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: mode === m }}
+                  hitSlop={{ top: 12, bottom: 12, left: 6, right: 6 }}
+                  style={styles.mode}
+                >
+                  <Text color="#FFFFFF" variant="body" style={[styles.shadow, mode === m ? styles.modeOn : styles.modeOff]}>
                     {modeNames[m]}
                   </Text>
+                  <View style={[styles.modeDot, { backgroundColor: mode === m ? ink.accent : 'transparent' }]} />
                 </Pressable>
               ))}
             </View>
           ) : null}
           <View style={styles.controls}>
-            <View style={styles.side} />
+            {showCollection ? (
+              <View style={styles.sideColumn}>
+                <Animated.View
+                  accessible
+                  accessibilityLabel={t('{n} in the Collection', { n: taken })}
+                  style={[styles.collection, { backgroundColor: ink.glass, borderColor: ink.edge, transform: [{ scale: bump }] }]}
+                >
+                  <CameraGlyph name="lock" color={ink.accent} size={15} />
+                  <Text color={ink.sign} style={styles.collectionCount}>
+                    {taken}
+                  </Text>
+                </Animated.View>
+                <Text color="#FFFFFF" style={[styles.collectionWord, styles.shadow]} numberOfLines={1} importantForAccessibility="no">
+                  {t('in the Collection')}
+                </Text>
+              </View>
+            ) : (
+              <View style={styles.side} />
+            )}
             <Pressable
               onPress={press}
               disabled={allowed !== 'yes' || !ready || (busy && !recording) || closing}
               accessibilityRole="button"
               accessibilityLabel={mode !== 'video' ? t('Take a photo') : recording ? t('Stop') : t('Record a video')}
-              style={({ pressed }) => [styles.shutter, (busy || !ready) && { opacity: 0.5 }, pressed && { opacity: 0.7 }]}
+              style={({ pressed }) => [styles.shutter, (busy || !ready) && !recording && processing < 0 && { opacity: 0.5 }, pressed && { opacity: 0.7 }]}
             >
-              <View style={[styles.shutterInside, mode === 'video' && styles.shutterVideo, recording && styles.shutterStop]} />
+              <View style={[styles.shutterInside, mode === 'video' && styles.shutterVideo, recording && styles.shutterStop, processing >= 0 && styles.shutterWaiting]} />
+              {processing >= 0 ? (
+                <Svg width={RING} height={RING} style={styles.ring} pointerEvents="none">
+                  <Circle cx={RING / 2} cy={RING / 2} r={RING / 2 - 3} stroke="rgba(255,255,255,0.3)" strokeWidth={4} fill="none" />
+                  <Circle
+                    cx={RING / 2}
+                    cy={RING / 2}
+                    r={RING / 2 - 3}
+                    stroke={ink.accent}
+                    strokeWidth={4}
+                    fill="none"
+                    strokeLinecap="round"
+                    strokeDasharray={`${(2 * Math.PI * (RING / 2 - 3) * Math.min(100, Math.max(1, processing))) / 100} 999`}
+                    transform={`rotate(-90 ${RING / 2} ${RING / 2})`}
+                  />
+                </Svg>
+              ) : null}
             </Pressable>
-            {can.front ? (
-              <Pressable
-                onPress={() => rebinding(() => setFacing((f) => (f === 'back' ? 'front' : 'back')))}
-                disabled={recording || busy}
-                accessibilityRole="button"
-                accessibilityLabel={t('Turn the camera')}
-                style={styles.side}
-              >
-                <Text color="#FFFFFF" variant="heading">
-                  ⟲
-                </Text>
-              </Pressable>
-            ) : (
-              <View style={styles.side} />
-            )}
+            {can.front
+              ? glassButton('flip', 'flip', t('Turn the camera'), () => rebinding(() => setFacing((f) => (f === 'back' ? 'front' : 'back'))), { disabled: recording || busy, size: 56 })
+              : <View style={styles.side} />}
           </View>
         </View>
       </View>
@@ -607,31 +884,116 @@ export function ErevosCamera({
   );
 }
 
+// The Brightness slider in More: a drag along it, or TalkBack's up and down, sets the exposure.
+function Slide({ fraction, ink, onSlide, onStep, value }: { fraction: number; ink: ReturnType<typeof cameraInks>; onSlide: (fraction: number) => void; onStep: (step: number) => void; value: string }) {
+  const width = useRef(1);
+  const start = useRef(0);
+  const slide = useRef(onSlide);
+  slide.current = onSlide;
+  const fingers = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: () => true,
+        onPanResponderTerminationRequest: () => false,
+        onPanResponderGrant: (event) => {
+          start.current = event.nativeEvent.locationX;
+          slide.current(start.current / width.current);
+        },
+        onPanResponderMove: (_event, gesture) => slide.current((start.current + gesture.dx) / width.current),
+      }),
+    [],
+  );
+  const at = `${Math.min(1, Math.max(0, fraction)) * 100}%` as const;
+  return (
+    <View
+      {...fingers.panHandlers}
+      onLayout={(event: LayoutChangeEvent) => (width.current = Math.max(1, event.nativeEvent.layout.width))}
+      accessibilityRole="adjustable"
+      accessibilityLabel={t('Brightness')}
+      accessibilityValue={{ text: value }}
+      accessibilityActions={[
+        { name: 'increment', label: t('Brighter') },
+        { name: 'decrement', label: t('Darker') },
+      ]}
+      onAccessibilityAction={(event) => onStep(event.nativeEvent.actionName === 'increment' ? 1 : -1)}
+      style={styles.slide}
+    >
+      <View pointerEvents="none" style={[styles.track, { backgroundColor: ink.track }]}>
+        <View style={[styles.trackFill, { width: at, backgroundColor: ink.accent }]} />
+      </View>
+      <View pointerEvents="none" style={[styles.thumb, { left: at }]} />
+    </View>
+  );
+}
+
+const FOCUS = 72;
+const FOCUS_INK = '#FDE68A';
+const RING = 98;
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#000000' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md, padding: space.xl },
+  center: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   centered: { textAlign: 'center' },
-  top: { position: 'absolute', left: 0, right: 0, top: 0, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md },
-  middle: { flex: 1, textAlign: 'center' },
-  pill: { paddingHorizontal: space.md, paddingVertical: 6, borderRadius: 16, backgroundColor: 'rgba(0,0,0,0.45)' },
-  pillRoom: { width: 64 },
-  row: { flexDirection: 'row', gap: space.sm },
-  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, gap: space.md, paddingTop: space.md, backgroundColor: 'rgba(0,0,0,0.35)' },
-  note: { paddingHorizontal: space.lg },
-  zooms: { flexDirection: 'row', justifyContent: 'center', gap: space.sm },
-  zoom: { minWidth: 44, height: 32, paddingHorizontal: space.sm, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.45)' },
-  zoomOn: { backgroundColor: 'rgba(255,255,255,0.3)' },
-  modes: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: space.sm },
-  mode: { paddingHorizontal: space.md, paddingVertical: 4, borderRadius: 14 },
-  modeOn: { backgroundColor: 'rgba(255,255,255,0.22)' },
-  controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' },
-  side: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center' },
-  shutter: { width: 76, height: 76, borderRadius: 38, borderWidth: 4, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
-  shutterInside: { width: 60, height: 60, borderRadius: 30, backgroundColor: '#FFFFFF' },
-  shutterVideo: { backgroundColor: '#E53935' },
-  shutterStop: { width: 28, height: 28, borderRadius: 6 },
-  tools: { position: 'absolute', right: space.md, alignItems: 'flex-end', gap: space.sm },
-  gridLine: { position: 'absolute', backgroundColor: 'rgba(255,255,255,0.6)' },
-  focus: { position: 'absolute', width: 64, height: 64, borderRadius: 32, borderWidth: 2, borderColor: '#FFD54F' },
+  shadow: { textShadowColor: 'rgba(0,0,0,0.55)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
+  shadeTop: { position: 'absolute', left: 0, right: 0, top: 0, height: 170 },
+  shadeBottom: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 300 },
+  shadeLight: { opacity: 0.45 },
+  top: { position: 'absolute', left: 0, right: 0, top: 0, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14 },
+  middle: { flex: 1, alignItems: 'center' },
+  round: { alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+  round46: { width: 46, height: 46, borderRadius: 23 },
+  dim: { opacity: 0.45 },
+  pressed: { opacity: 0.7 },
+  pill: { flexDirection: 'row', alignItems: 'center', borderWidth: 1 },
+  lock: { minHeight: 34, borderRadius: 17, gap: 7, paddingLeft: 10, paddingRight: 13, paddingVertical: 6, maxWidth: '100%' },
+  lockText: { fontWeight: '600', flexShrink: 1 },
+  clock: { height: 36, borderRadius: 18, gap: 8, paddingHorizontal: 14 },
+  clockText: { fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  redDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#EF4444', boxShadow: '0 0 10px #EF4444' },
+  hint: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  sheet: { position: 'absolute', left: 12, right: 12, borderRadius: 26, padding: 14, borderWidth: 1 },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  // At least 80 points, so a long name («Χρονόμετρο», «Temporizador») keeps whole on a line; more
+  // than fit in a row go on to the next.
+  tile: { flexGrow: 1, flexBasis: 80, minWidth: 80, minHeight: 72, borderRadius: 18, paddingTop: 12, paddingBottom: 10, paddingHorizontal: 3, alignItems: 'center', gap: 4 },
+  tileName: { fontWeight: '600', textAlign: 'center', fontSize: 12, lineHeight: 15 },
+  sentence: { marginHorizontal: 14 },
+  sentenceText: { flexShrink: 1 },
+  slideRow: { marginTop: 14, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  bold: { fontWeight: '600' },
+  ev: { fontWeight: '600', minWidth: 36, textAlign: 'right', fontVariant: ['tabular-nums'] },
+  slide: { flex: 1, height: 44, justifyContent: 'center' },
+  track: { height: 6, borderRadius: 3, overflow: 'hidden' },
+  trackFill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 3 },
+  thumb: { position: 'absolute', top: 11, width: 22, height: 22, marginLeft: -11, borderRadius: 11, backgroundColor: '#FFFFFF', boxShadow: '0 1px 6px rgba(0,0,0,0.35)' },
+  cardRoom: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', padding: space.xl },
+  card: { borderRadius: 26, borderWidth: 1, padding: space.lg, gap: space.md, alignItems: 'center', maxWidth: 360 },
+  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', gap: 14 },
+  toast: { borderRadius: 18, paddingHorizontal: 16, paddingVertical: 10, gap: 10, maxWidth: '92%' },
+  zooms: { flexDirection: 'row', alignItems: 'center', height: 44, borderRadius: 22, padding: 4, gap: 2, borderWidth: 1 },
+  zoom: { minWidth: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  zoomOn: { minWidth: 44 },
+  zoomOnText: { fontWeight: '700' },
+  modes: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', columnGap: 20 },
+  mode: { alignItems: 'center', gap: 4, minHeight: 32, justifyContent: 'center' },
+  modeOn: { fontWeight: '800' },
+  modeOff: { fontWeight: '600', opacity: 0.75 },
+  modeDot: { width: 6, height: 6, borderRadius: 3 },
+  controls: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24 },
+  side: { width: 56, height: 56 },
+  sideColumn: { width: 56, alignItems: 'center', gap: 4 },
+  collection: { width: 56, height: 56, borderRadius: 18, borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: 1 },
+  collectionCount: { fontSize: 16, lineHeight: 20, fontWeight: '800' },
+  collectionWord: { fontSize: 11, fontWeight: '600', width: 84, textAlign: 'center' },
+  shutter: { width: 82, height: 82, borderRadius: 41, borderWidth: 4, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 24px rgba(0,0,0,0.35)' },
+  shutterInside: { width: 66, height: 66, borderRadius: 33, backgroundColor: '#FFFFFF' },
+  shutterVideo: { backgroundColor: '#EF4444' },
+  shutterStop: { width: 30, height: 30, borderRadius: 8 },
+  shutterWaiting: { opacity: 0.85 },
+  ring: { position: 'absolute', left: (82 - 8 - RING) / 2, top: (82 - 8 - RING) / 2 },
+  gridLine: { position: 'absolute', backgroundColor: 'rgba(255,255,255,0.38)' },
+  focus: { position: 'absolute', width: FOCUS, height: FOCUS, borderRadius: 20, borderWidth: 1.5, borderColor: FOCUS_INK },
+  sun: { position: 'absolute', width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
   count: { fontSize: 96, lineHeight: 110, fontWeight: '700' },
 });
