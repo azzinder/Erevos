@@ -470,4 +470,10 @@ export const chat: Record<string, string> = {
   'Quick commands': 'Γρήγορες εντολές',
   'Opens what it names; nothing is sent.': 'Ανοίγει αυτό που λέει, δεν στέλνεται τίποτα.',
   'A voice message is a minute at most. It waits above the bar: listen to it, or send it.': 'Ένα φωνητικό είναι το πολύ ένα λεπτό. Περιμένει πάνω από τη γραμμή: άκουσέ το ή στείλ’ το.',
+  "Verify first": "Επαλήθευσε πρώτα",
+  "Verify again": "Επαλήθευσε ξανά",
+  "It was them": "Ήταν ο ίδιος",
+  "New device": "Νέα συσκευή",
+  "Encrypted · New device": "Κρυπτογραφημένο · Νέα συσκευή",
+  "{name} linked or unlinked a device at {time}. If it was not them, whoever has it reads what you send.": "{name}: συνδέθηκε ή αφαιρέθηκε μια συσκευή στις {time}. Αν δεν το έκανε ο ίδιος, όποιος την έχει διαβάζει ό,τι στέλνεις.",
 };

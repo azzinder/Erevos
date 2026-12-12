@@ -91,6 +91,19 @@ export function bodyOf(list: Pick<DeviceList, 'b'>): Body | null {
   return readBody(fromBase64Url(list.b));
 }
 
+/**
+ * Whether a contact's newer list replaced an endpoint of the one held before (#187): they linked a
+ * device, unlinked one, or one said a new endpoint. The list is padded (PAD_LIST), so which of these
+ * it was is not known, only that one happened. No list held before (a first one, or after a
+ * backup) is no change: there is nothing to compare with.
+ */
+export function devicesChanged(held: Pick<DeviceList, 'b'> | undefined, next: Body): boolean {
+  const before = held ? bodyOf(held) : null;
+  if (!before) return false;
+  const was = new Set(before.d.map((e) => e.i));
+  return next.d.some((e) => !was.has(e.i)) || before.d.length !== next.d.length;
+}
+
 /** The `n` of the list after one whose `n` was `held`: later than it, and than any signed before now. */
 export function nextN(held: number, now = Date.now()): number {
   return Math.max(held + 1, now);

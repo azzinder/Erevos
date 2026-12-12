@@ -470,4 +470,10 @@ export const chat: Record<string, string> = {
   'Quick commands': 'Brze naredbe',
   'Opens what it names; nothing is sent.': 'Otvara ono što imenuje, ništa se ne šalje.',
   'A voice message is a minute at most. It waits above the bar: listen to it, or send it.': 'Glasovna poruka traje najviše minutu. Čeka iznad trake: preslušajte je ili pošaljite.',
+  "Verify first": "Prvo provjeri",
+  "Verify again": "Provjeri ponovo",
+  "It was them": "To je bila ta osoba",
+  "New device": "Novi uređaj",
+  "Encrypted · New device": "Šifrirano · Novi uređaj",
+  "{name} linked or unlinked a device at {time}. If it was not them, whoever has it reads what you send.": "{name} je povezao ili uklonio uređaj u {time}. Ako to nije bila ta osoba, ko god ga ima čita šta šaljete.",
 };

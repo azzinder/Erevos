@@ -94,6 +94,13 @@ Canonical JSON, keys in this order:
   takes a place, so linking a device and unlinking one both show as one entry replaced. They cost
   contacts one copy of each message per empty place. That hides how many devices there are from a
   contact reading the list, not from one who watches, nor from the primary's relay: see Costs.
+- **A contact's chat says that their devices changed** (#187, the owner's choice 2026-12-12): a
+  newer list that replaces an entry of the one held (lib/device-list.ts `devicesChanged`) sets
+  `Contact.devicesAt`; the chat's label says **Encrypted · New device**, a line over the messages
+  says when, and the next message or call asks **Are you sure?** once (`E2E.devicesNew`,
+  `seeDevices`). It says a device was linked or unlinked, not which, nor how many there are. Only
+  the account's own identity signs a list, so no server adds a device; it is for a phone in other
+  hands. A first list, or one after a backup, says nothing: there is none to compare with.
 - `r` holds where each endpoint reads and the key contacts seal for it with
   (`{id: {s, relay, rk, pk}}`), deliberately unsigned: a device's queue, a filler's queue on the
   primary's relay. The key is each contact's own: the primary keeps one for each entry (`OwnList.r`:

@@ -3,7 +3,8 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 // #184 a colour for each person in a group, #185 the message gone to lights up in it, #186 a Matrix
-// message whose key has not come shows calm (his card «Ναι, όλα όπως είναι»).
+// message whose key has not come shows calm (his card «Ναι, όλα όπως είναι»); #187 a chat says when
+// their devices changed (his card «Και στο Erevos»).
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -80,4 +81,27 @@ test('#186: a Matrix message whose key has not come is calm, dashed, and says wh
   assert.match(m, /t\('This message did not open here'\)/);
   assert.match(m, /accessibilityState=\{\{ expanded: why \}\}/);
   assert.doesNotMatch(m, /Locked: the key for this message/);
+});
+
+test('#187: a newer list that replaces an entry is a change of devices; a first one is not', async () => {
+  const { devicesChanged } = await import('../lib/device-list');
+  const { toBase64Url, utf8Encode } = await import('../lib/crypto');
+  const listOf = (ids: string[]) => ({ b: toBase64Url(utf8Encode(JSON.stringify({ t: 'erevos devices', v: 1, a: 'a'.repeat(64), n: 1, d: ids.map((i) => ({ i, b: 'QQ', f: 1 })) }))) });
+  const body = (ids: string[], n = 2) => ({ a: 'a'.repeat(64), n, d: ids.map((i) => ({ i, b: 'QQ', f: 1 })) });
+  const ids = ['1', '2', '3', '4'].map((c) => c.repeat(64));
+  assert.equal(devicesChanged(undefined, body(ids)), false);
+  assert.equal(devicesChanged(listOf(ids), body(ids)), false);
+  assert.equal(devicesChanged(listOf(ids), body([...ids.slice(0, 3), '5'.repeat(64)])), true);
+});
+
+test('#187: the chat says it, asks once before a send or a call, and taking it in stops both', () => {
+  const chat = read('app/chat.tsx');
+  assert.equal(chat.match(/if \(!\(await devicesBeforeSend\((to|peer)\)\)\) return;/g)?.length, 4);
+  assert.match(chat, /devicesAt=\{selectedDevicesAt\}/);
+  assert.match(chat, /text: t\('Send anyway'\),\s*onPress: \(\) => \{\s*void e2e\.seeDevices\(identity\)/);
+  const e2e = read('lib/e2e.ts');
+  assert.match(e2e, /if \(devicesChanged\(contact\.list, body\)\) learned\.devicesAt = Date\.now\(\);/);
+  assert.match(e2e, /return contact\.devicesAt > Math\.max\(contact\.devicesSeen \?\? 0, contact\.verified \?\? 0\) \? contact\.devicesAt : 0;/);
+  const data = read('lock/e2e-data.ts');
+  assert.match(data, /isTime\(v\.devicesAt\) && v\.devicesAt > 0 \? \{ devicesAt: v\.devicesAt \}/);
 });

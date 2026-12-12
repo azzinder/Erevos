@@ -12,6 +12,11 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **A new device shows (#187)**: when a contact links a device to their account or unlinks one,
+  their chat says so: the label turns amber, «Encrypted · New device», a line over the messages says
+  when, and the next message or call asks «Are you sure?» once, with Verify first or Send anyway.
+  Your contacts see the same of yours; they still cannot tell how many devices you have.
+
 - **A colour for each person in a group (#184)**: each member's name, a thin edge at the left of
   their messages and the ring around their picture in the members list take a colour of their own,
   drawn from their key, so you tell who wrote what at a glance. Also in Matrix and XMPP groups.

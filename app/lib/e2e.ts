@@ -17,7 +17,7 @@ import { decodeGroup, encodeGroup, type GroupSignal } from './group-signal';
 import { isVoicePart, splitVoice, voiceIdOf, type VoicePart } from './voice';
 import { type Healing } from './chat-heal';
 import { entryKey, isSealedPacket, keysPacket, openPacket, ownPacketKey, packetKeys, readKeysPacket, SEALED_OVERHEAD, sealedWith, sealPacket, type PacketKeys } from './sealed-packet';
-import { bodyOf, checkedList, checkedPass, PASS_MARGIN, readPass, verifyList, verifyPass, type DeviceList, type Pass } from './device-list';
+import { bodyOf, checkedList, devicesChanged, checkedPass, PASS_MARGIN, readPass, verifyList, verifyPass, type DeviceList, type Pass } from './device-list';
 import { blankWay, copiedAs, waysFor, withEarlyFirst, withRoutes, withUnverified } from './endpoints';
 import { keyName, newSmallKey, randomNumber, sealSmall, type Small } from './small-packet';
 import { fromBase64, fromBase64Url, fromHex, randomBytes, sha256Bytes, toBase64, toBase64Url, toHex, utf8Decode, utf8Encode } from './crypto';
@@ -2948,6 +2948,24 @@ export class E2E {
     });
   }
 
+  /**
+   * When their account's devices changed and this phone has not taken it in yet (#187), ms, or 0:
+   * a later check of their key, or sending anyway past «Are you sure?», takes it in.
+   */
+  devicesNew(identity: string): number {
+    const contact = this.find(identity);
+    if (!contact?.devicesAt) return 0;
+    return contact.devicesAt > Math.max(contact.devicesSeen ?? 0, contact.verified ?? 0) ? contact.devicesAt : 0;
+  }
+
+  /** Takes in that their devices changed (#187): the chat stops saying so, and asks no more, until they change again. */
+  seeDevices(identity: string, now = Date.now()): Promise<void> {
+    return this.run(async () => {
+      const contact = this.find(identity);
+      if (contact?.devicesAt) await this.save(this.withContact({ ...contact, devicesSeen: Math.max(now, contact.devicesAt) }));
+    });
+  }
+
   /** Whether the chat with them asks, over its messages, if they are surely who the name says
    *  (Contact.toCheck): one added since the question was, not checked yet, and no request. */
   asksCheck(identity: string): boolean {
@@ -4680,6 +4698,8 @@ export class E2E {
       if (body === 'same') learned.endpoints = withRoutes(contact.endpoints, message.dl.r);
       else {
         learned.list = { b: message.dl.b, s: message.dl.s, n: body.n };
+        // An endpoint replaced: they linked or unlinked a device (#187). Their chat says so until seen.
+        if (devicesChanged(contact.list, body)) learned.devicesAt = Date.now();
         // An entry that names an account, this one or a contact's, is none of their endpoints.
         learned.endpoints = waysFor(contact.endpoints, body.d, message.dl.r, (id) => this.isAccount(id));
       }

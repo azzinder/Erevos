@@ -469,4 +469,10 @@ export const chat: Record<string, string> = {
   'Quick commands': 'Quick commands',
   'Opens what it names; nothing is sent.': 'Öffnet, was es nennt, nichts wird gesendet.',
   'A voice message is a minute at most. It waits above the bar: listen to it, or send it.': 'Eine Sprachnachricht ist höchstens eine Minute lang. Sie wartet über der Leiste: anhören oder senden.',
+  "Verify first": "Erst prüfen",
+  "Verify again": "Erneut prüfen",
+  "It was them": "Das war die Person",
+  "New device": "Neues Gerät",
+  "Encrypted · New device": "Verschlüsselt · Neues Gerät",
+  "{name} linked or unlinked a device at {time}. If it was not them, whoever has it reads what you send.": "{name} hat um {time} ein Gerät verknüpft oder entfernt. Wenn nicht sie selbst, liest es, wer es hat, was du sendest.",
 };

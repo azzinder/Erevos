@@ -1224,6 +1224,8 @@ Avec **Où est le message, en direct** activé (**Apparence** → **Mouvement**)
 en mots à mesure qu’il avance : **attend ici**, **arrivé au serveur**, **arrivé sur l’appareil**, **lu** ; dans un
 groupe, **arrivé sur tous leurs appareils** et **lu par tous**{~ ; un SMS, **envoyé**}.
 
+**Un nouvel appareil :** quand un contact lie un appareil à son compte, ou en délie un, sa discussion le dit : l’étiquette passe à l’ambre, **Chiffré · Nouvel appareil**, et une ligne au-dessus des messages dit quand, avec **Vérifier à nouveau** et **C’était bien la personne**. Avant le prochain message, la prochaine photo, le prochain message vocal ou appel, on vous demande une fois **Êtes-vous sûr ?** : **Vérifier d’abord** ouvre le numéro de sécurité, **Envoyer quand même** envoie et ne demande plus jusqu’à ce que ses appareils changent de nouveau. La liste d’appareils de chaque compte est complétée pour ne pas dire combien il y en a, mais elle montre qu’un a changé, lié ou délié ; vos contacts voient la même chose des vôtres. Seul son propre compte peut lier un appareil, jamais le serveur : cela compte si quelqu’un d’autre a eu son téléphone.
+
 ### Présenter deux contacts
 
 Dans les détails de la discussion d’un contact, **Présenter à un contact** vous laisse choisir un autre de vos contacts

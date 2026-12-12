@@ -1117,6 +1117,8 @@ Kad je **Gdje je poruka, uživo** uključeno (**Izgled** → **Kretanje**), red 
 dok ide: **čeka ovdje**, **stiglo na server**, **stiglo na uređaj**, **pročitano**; u grupi **stiglo na sve njihove
 uređaje** i **svi su pročitali**{~; SMS, **poslano**}.
 
+**Novi uređaj:** kada kontakt poveže uređaj sa svojim nalogom ili ukloni jedan, njegov razgovor to kaže: oznaka postaje narandžasta, **Šifrirano · Novi uređaj**, a red iznad poruka kaže kada, s **Provjeri ponovo** i **To je bila ta osoba**. Prije sljedeće poruke, fotografije, glasovne poruke ili poziva pita vas jednom **Jesi li siguran/na?**: **Prvo provjeri** otvara sigurnosni broj, **Ipak pošalji** šalje i ne pita više dok se njegovi uređaji opet ne promijene. Lista uređaja svakog naloga je popunjena da ne kaže koliko ih ima, ali pokazuje da se jedan promijenio, povezan ili uklonjen; vaši kontakti vide isto za vaše. Samo njegov nalog može povezati uređaj, nikad server, pa je to važno ako je neko drugi imao njegov telefon.
+
 ### Upoznavanje dva kontakta
 
 U detaljima razgovora s kontaktom, **Upoznajte s kontaktom** vam daje da izaberete još jedan svoj kontakt i **Pitajte

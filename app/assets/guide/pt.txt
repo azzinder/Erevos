@@ -1151,6 +1151,8 @@ Com **Onde está a mensagem, ao vivo** ligado (**Aparência** → **Movimento**)
 palavras conforme avança: **espera aqui**, **chegou ao servidor**, **chegou ao aparelho**, **lida**; num grupo,
 **chegou a todos os aparelhos** e **lida por todos**{~; um SMS, **enviada**}.
 
+**Um novo dispositivo:** quando um contato vincula um dispositivo à conta dele, ou desvincula um, a conversa diz: a etiqueta fica âmbar, **Criptografada · Novo dispositivo**, e uma linha acima das mensagens diz quando, com **Verificar de novo** e **Foi a própria pessoa**. Antes da próxima mensagem, foto, mensagem de voz ou chamada, você é perguntado uma vez **Tem certeza?**: **Verificar primeiro** abre o número de segurança, **Enviar mesmo assim** envia e não pergunta mais até os dispositivos dele mudarem de novo. A lista de dispositivos de cada conta é preenchida para não dizer quantos há, mas mostra que um mudou, vinculado ou desvinculado; seus contatos veem o mesmo dos seus. Só a própria conta pode vincular um dispositivo, nunca o servidor, então importa se outra pessoa esteve com o telefone dele.
+
 ### Apresentar dois contatos
 
 Nos detalhes da conversa de um contato, **Apresentar a um contato** deixa você escolher outro dos seus contatos e

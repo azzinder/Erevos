@@ -1157,6 +1157,8 @@ Con **Dónde está el mensaje, en directo** activo (**Apariencia** → **Movimie
 con palabras a medida que avanza: **espera aquí**, **llegó al servidor**, **llegó al dispositivo**, **leído**; en un
 grupo, **llegó a todos sus dispositivos** y **leído por todos**{~; un SMS, **enviado**}.
 
+**Un dispositivo nuevo:** cuando un contacto vincula un dispositivo a su cuenta, o desvincula uno, su chat lo dice: la etiqueta se vuelve ámbar, **Cifrado · Dispositivo nuevo**, y una línea sobre los mensajes dice cuándo, con **Verificar de nuevo** y **Fue esa persona**. Antes del siguiente mensaje, foto, mensaje de voz o llamada se te pregunta una vez **¿Seguro?**: **Verificar primero** abre el número de seguridad, **Enviar igualmente** envía y deja de preguntar hasta que sus dispositivos cambien otra vez. La lista de dispositivos de cada cuenta va rellenada para no decir cuántos hay, pero sí muestra que uno cambió, vinculado o desvinculado; tus contactos ven lo mismo de los tuyos. Solo su propia cuenta puede vincular un dispositivo, nunca el servidor, así que importa si otra persona tuvo su teléfono.
+
 ### Presentar a dos contactos
 
 En los detalles del chat de un contacto, **Presentar a un contacto** te deja elegir a otro de tus contactos y **Preguntar

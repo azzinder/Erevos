@@ -1160,6 +1160,8 @@ Con **Dov’è il messaggio, dal vivo** attivo (**Aspetto** → **Movimento**), 
 parole mentre va avanti: **aspetta qui**, **arrivato al server**, **arrivato al dispositivo**, **letto**; in un gruppo,
 **arrivato a tutti i loro dispositivi** e **letto da tutti**{~; un SMS, **inviato**}.
 
+**Un nuovo dispositivo:** quando un contatto collega un dispositivo al suo account, o ne scollega uno, la sua chat lo dice: l’etichetta diventa ambra, **Crittografato · Nuovo dispositivo**, e una riga sopra i messaggi dice quando, con **Verifica di nuovo** ed **Era proprio la persona**. Prima del prossimo messaggio, foto, messaggio vocale o chiamata ti viene chiesto una volta **Sei sicuro?**: **Prima verifica** apre il numero di sicurezza, **Invia comunque** invia e non chiede più finché i suoi dispositivi non cambiano di nuovo. L’elenco dei dispositivi di ogni account è riempito per non dire quanti ce ne sono, ma mostra che uno è cambiato, collegato o scollegato; i tuoi contatti vedono lo stesso dei tuoi. Solo il suo account può collegare un dispositivo, mai il server, quindi conta se qualcun altro ha avuto il suo telefono.
+
 ### Presentare due contatti
 
 Nei dettagli della chat di un contatto, **Presenta a un contatto** ti fa scegliere un altro dei tuoi contatti e

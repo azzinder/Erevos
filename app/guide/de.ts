@@ -1232,6 +1232,8 @@ Mit **Wo die Nachricht ist, live** (**Darstellung** → **Bewegung**) sagt die Z
 Worten, während sie unterwegs ist: **wartet hier**, **auf dem Server angekommen**, **auf dem Gerät angekommen**,
 **gelesen**; in einer Gruppe **auf allen Geräten angekommen** und **von allen gelesen**{~; eine SMS **gesendet**}.
 
+**Ein neues Gerät:** Verknüpft ein Kontakt ein Gerät mit seinem Konto oder entfernt eines, sagt sein Chat es: Das Etikett wird gelb, **Verschlüsselt · Neues Gerät**, und eine Zeile über den Nachrichten sagt wann, mit **Erneut prüfen** und **Das war die Person**. Vor der nächsten Nachricht, dem nächsten Foto, der nächsten Sprachnachricht oder dem nächsten Anruf wirst du einmal gefragt **Bist du sicher?**: **Erst prüfen** öffnet die Sicherheitsnummer, **Trotzdem senden** sendet und fragt nicht mehr, bis sich ihre Geräte wieder ändern. Die Geräteliste jedes Kontos ist aufgefüllt, damit sie nicht sagt, wie viele Geräte es gibt, aber sie zeigt, dass sich eines geändert hat, verknüpft oder entfernt; deine Kontakte sehen dasselbe von deinen. Nur ihr eigenes Konto kann ein Gerät verknüpfen, nie der Server; das zählt also, wenn jemand anderes ihr Telefon hatte.
+
 ### Zwei Kontakte einander vorstellen
 
 In den Chatdetails eines Kontakts kannst du mit **Einem Kontakt vorstellen** einen anderen deiner Kontakte wählen und
