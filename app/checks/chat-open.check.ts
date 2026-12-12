@@ -18,3 +18,12 @@ test('#195: the message wrapper is fixed when put up; the empty chat waits for t
   const chat = read('app/chat.tsx');
   assert.match(chat, /\{selected && loaded && visible\.length === 0 && imported\.length === 0 && chatSms\.messages\.length === 0 \? \(/);
 });
+
+test('a chat of the space shows its name and messages with its first picture, from the chats the home screen has open (#211)', () => {
+  const chat = read('app/chat.tsx');
+  assert.match(chat, /useLayoutEffect\(\(\) => \{\n\s+if \(hiddenKey\) return;\n\s+const open = spaceChatsNow\(\);\n\s+if \(!open\) return;/);
+  // The contacts before the messages, so a chat locked with its PIN asks first.
+  assert.match(chat, /setEarlyE2E\(open\.e2e\);\n\s+\/\/ The contacts first[^\n]*\n\s+setContacts\(open\.e2e\.contacts\(\)\);\n\s+setMessages\(\(list\) => \[\.\.\.firsts, \.\.\.list\]\);/);
+  // Not shown twice: the held opening takes what was seeded.
+  assert.match(chat, /if \(seeded\.current\) \{\n\s+\/\/ Shown already as the chat opened \(#211\)\.\n\s+early = \{ kept: seeded\.current\.kept, ids: seeded\.current\.ids \};\n\s+\} else if \(held \|\| placeHeld\) \{/);
+});

@@ -30,6 +30,10 @@ and 0.1.15 never came out.
 - **How many are new, on a pinned face** (#210): a face in the row of pinned chats with something new shows how
   many on its corner, as the Trash does, besides its ring; a muted chat shows none.
 
+- **No flicker as a chat opens** (#211): a chat of yours showed for a moment as «contact» and a number over an
+  empty screen, then its name and messages. Now they show with its first picture, from the chats the home screen
+  already has open.
+
 ### Under the hood
 
 - **The computer app of 3.0.0-rc.13**: Linux, Windows and the portable app were not in the release at first, as
