@@ -470,4 +470,9 @@ export const chat: Record<string, string> = {
   'Quick commands': 'Brze naredbe',
   'Opens what it names; nothing is sent.': 'Otvara ono što imenuje, ništa se ne šalje.',
   'A voice message is a minute at most. It waits above the bar: listen to it, or send it.': 'Glasovna poruka traje najviše minutu. Čeka iznad trake: preslušajte je ili pošaljite.',
+  "Verified contact": "Provjeren kontakt",
+  "Voice message, {n} sec.": "Glasovna poruka, {n} sek.",
+  "Disappears in {n} second": "Nestaje za {n} sekundu",
+  "Disappears in {n} seconds": "Nestaje za {n} sekundu | Nestaje za {n} sekunde | Nestaje za {n} sekundi",
+  "Disappears in {time}": "Nestaje za {time}",
 };

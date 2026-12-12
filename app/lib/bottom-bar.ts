@@ -83,12 +83,31 @@ export function listWidth(windowWidth: number): number {
   return windowWidth >= 1440 ? 400 : 320;
 }
 
-/** What «Others» (app/more.tsx) holds in Clear view: the Collection where it is on, then always Devices, Settings and the guide. */
-export function moreItems(on: { collection: boolean }): { title: string; detail: string; href: string }[] {
+/**
+ * What «Others» (app/more.tsx) holds in Clear view. First what the home screen no longer has buttons
+ * for (Κ6 2): Remind me and Invite someone; then the Collection where it is on, Devices and Settings;
+ * then what the home's «⋯» held, which Clear view's home no longer shows: the panic button, groups,
+ * an outing, starred messages, nearby phones; and the guide last.
+ */
+export function moreItems(on: { collection: boolean; erevos?: boolean; invite?: boolean; groups?: boolean; publicGroups?: boolean; messages?: boolean; nearby?: 'on' | 'off' | null; radio?: boolean }): { title: string; detail: string; href: string; danger?: true }[] {
   return [
+    ...(on.erevos ? [{ title: mark('Reminder'), detail: mark('Remind me of something later'), href: '/?remind=1' }] : []),
+    ...(on.erevos && on.invite ? [{ title: mark('Invite someone'), detail: mark('Send a friend the way to find you'), href: '/chat?setup=invite' }] : []),
     ...(on.collection ? [{ title: mark('Collection'), detail: mark('Your photos and files, kept encrypted'), href: '/collection' }] : []),
     { title: mark('Devices'), detail: mark('Your computer and other phones linked to this one'), href: '/devices' },
     { title: mark('Settings'), detail: mark('Language, privacy, notifications, appearance'), href: '/settings' },
+    { title: mark('Panic button'), detail: mark('Wipe Erevos at once'), href: '/panic', danger: true as const },
+    ...(on.erevos && on.groups ? [{ title: mark('New group'), detail: mark('A group chat with your contacts, end-to-end encrypted'), href: '/new-group' }] : []),
+    ...(on.erevos ? [{ title: mark('New outing'), detail: mark('Out with no internet: where each is, SOS, short texts'), href: '/outing?new=1' }] : []),
+    ...(on.erevos && on.publicGroups ? [{ title: mark('Public groups'), detail: mark('Make a group anyone with its link can join, or join one by a link'), href: '/public-groups' }] : []),
+    ...(on.messages ? [{ title: mark('Starred messages'), detail: mark('The messages you starred, in all your chats'), href: '/starred' }] : []),
+    ...(on.erevos && on.nearby
+      ? [
+          on.nearby === 'off'
+            ? { title: mark('Nearby phones'), detail: mark('Off on this phone. Tap to turn on Look for phones nearby.'), href: '/chat?setup=nearby' }
+            : { title: mark('Nearby phones'), detail: on.radio ? mark('Your contacts over Bluetooth and Wi-Fi, without internet') : mark('Your contacts on the same Wi-Fi, without internet'), href: '/chat' },
+        ]
+      : []),
     { title: mark('User guide'), detail: mark('How the app works, step by step'), href: '/guide' },
   ];
 }

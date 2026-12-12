@@ -23,12 +23,13 @@ import { BellIcon, ChatsIcon, ChevronIcon, CloseIcon, GearIcon, MailIcon, MoreIc
 import { LaterPicker } from '../components/later-picker';
 import { KeyboardPaddedView } from '../components/keyboard';
 import { usePanelBack } from '../components/panel-close';
-import { ReceiveReadyLine } from '../components/receive-ready';
+import { ReceiveReadyLine, useReceiveReady } from '../components/receive-ready';
 import { usePublicFeed } from '../components/public-feed';
 import { useBackdropSpec } from '../components/backdrop';
 import { BottomBar, useBarRoom, SideRail } from '../components/bottom-bar';
 import { ChatView } from './chat';
-import { ClearHomeTop } from '../components/clear-home';
+import { ClearHomeTop, ClearProblemCard, ClearRowButton } from '../components/clear-home';
+import { clearProblem, inTimeBands, type TimeBand } from '../lib/clear-home';
 import { GradientWords, LiveIsland, PinnedFaces, SummaryCards } from '../components/home-top';
 import { LockSign, ShortcutTile } from '../components/shortcut-tile';
 import { FABS_NAMED_WIDTH, SPLIT_WIDTH, listWidth } from '../lib/bottom-bar';
@@ -160,7 +161,7 @@ const showOf = (show: unknown): InboxShow => (show === 'sms' || show === 'erevos
 const SHOW_LABELS: Record<InboxShow, () => string> = { all: () => t('All messages'), sms: () => t('SMS'), erevos: () => editionName(), matrix: () => 'Matrix', xmpp: () => 'XMPP', nostr: () => 'Nostr', public: () => t('Public') };
 
 // A section's title in the list of chats: Unread, then Recent (components/services.tsx ListSection).
-type Section = { section: 'unread' | 'recent' };
+type Section = { section: 'unread' | 'recent' | TimeBand };
 const isSection = (item: object): item is Section => 'section' in item;
 
 // How long New chat is held down before it asks for a PIN of hidden chats, in milliseconds: a little
@@ -219,7 +220,7 @@ function Home() {
   const [searchFocus, setSearchFocus] = useState(false);
   // The search is a button beside the services (#157): tapped, its frame floats open under it.
   const [searchOpen, setSearchOpen] = useState(false);
-  const params = useLocalSearchParams<{ show?: string; opened?: string; from?: string }>();
+  const params = useLocalSearchParams<{ show?: string; opened?: string; from?: string; remind?: string }>();
   // Erevos's launcher icon (from=launcher) and a start with no link open on the part the owner
   // chose (lib/service-order.ts startPart), All messages when none; any other link on its own part.
   const start = startPart(useServiceOrder());
@@ -318,6 +319,13 @@ function Home() {
   // Chat with myself, always at the top of the chats, and Remind me beside New chat (lib/myself.ts).
   const [notes, setNotes] = useState<Note[] | null>(null);
   const [reminding, setReminding] = useState(false);
+  // From «Others» in Clear view (Κ6 2), which has Remind me in place of the home's button: asked
+  // once, and the word taken off the address, so coming back to home does not ask again.
+  useEffect(() => {
+    if (params.remind !== '1') return;
+    setReminding(true);
+    router.setParams({ remind: undefined });
+  }, [params.remind]);
   const [reminder, setReminder] = useState('');
   const [reminderSaid, setReminderSaid] = useState('');
   const windowWidth = useWindowDimensions().width;
@@ -748,10 +756,12 @@ function Home() {
     const notRead = (row: InboxRow) => (row.unread > 0 || !!row.marked) && !row.muted;
     const waiting = unpinned.filter(notRead);
     if (unreadOnly) return waiting;
-    if (waiting.length === 0) return unpinned;
     const rest = unpinned.filter((row) => !notRead(row));
+    // Clear view (Κ7 1): New, then what is read under Today, This week and Older; no empty heading.
+    if (clear) return [...(waiting.length ? [{ section: 'unread' } as Section, ...waiting] : []), ...inTimeBands(rest, now)];
+    if (waiting.length === 0) return unpinned;
     return [{ section: 'unread' }, ...waiting, ...(rest.length ? [{ section: 'recent' } as Section, ...rest] : [])];
-  }, [shown, unpinned, unreadOnly, query, archiveOn, findFilter.kind]);
+  }, [shown, unpinned, unreadOnly, query, archiveOn, findFilter.kind, clear, now]);
   // The chats of the part shown with messages not read, whatever the search says, for Mark all as
   // read in the menu (lib/read-all.ts): none in the public feed.
   const unreadShown = useMemo(() => toReadIn((show === 'all' ? allRows : everyRow) ?? [], show), [everyRow, allRows, show]);
@@ -886,6 +896,9 @@ function Home() {
   const waysRead = useWays(WAYS_EVERY);
   const waysWaiting = waysRead?.waiting ?? 0;
   const waysShown = waysNow(waysRead?.input ?? NO_INPUT, waysWaiting);
+  // Clear view's one card (Κ6 4, lib/clear-home.ts): what is wrong, or nothing when all is well.
+  const receive = useReceiveReady(clear && receivesAway);
+  const problem = clear ? clearProblem({ erevos: erevosOn, relay, ways: waysRead ? waysShown.state : null, waiting: waysWaiting, receive }) : null;
   // Until the ways were read once, no dot: one drawn from nothing would say the relay is off.
   const shownWays = waysRead ? waysShown.ways.filter((way) => way.id !== 'tor') : [];
   // The tiles at the top (#139, #145 Η): not before the first chat, nor while searching or in the archive.
@@ -946,19 +959,16 @@ function Home() {
       onWrite={newChat ? () => (newChat === 'sms' ? setWritingSms(true) : router.push(newChat)) : null}
       onWriteLong={newChat ? askDoor : undefined}
       writeHold={DOOR_HOLD}
-      // What the floating buttons held, with words (FABLE! φ1): Remind me and Invite.
-      more={[
-        ...(erevosOn ? [{ key: 'remind', label: t('Remind me'), onPress: () => setReminding(true) }] : []),
-        ...(erevosOn && relay === 'ready' && linkedRole() !== 'linked' ? [{ key: 'invite', label: t('Invite someone'), onPress: () => router.push('/chat?setup=invite') }] : []),
-      ]}
       onSearch={messagesOn ? () => (searchShown ? closeSearch() : setSearchOpen(true)) : null}
       searching={searchShown}
-      tools={
-        <>
-          {lockTile}
-          {menuButton}
-        </>
-      }
+      // In the plate, on the name's line (Κ6 1); Remind me, Invite and what ⋯ held are in «Others».
+      lock={{
+        label: lock.passwordLock ? t('Lock now') : t('Lock and second password'),
+        hint: t('Hold down for the panic button'),
+        onPress: () => (lock.passwordLock ? lock.lockNow() : router.push('/security')),
+        onLongPress: () => router.push('/panic'),
+        dot: lock.passwordLock && signs.spaces ? t('Unread messages elsewhere') : null,
+      }}
     />
     </>
   ) : (
@@ -993,6 +1003,7 @@ function Home() {
     <Services
       services={services}
       hidden={arranged.hidden.map((key) => ({ key, label: SHOW_LABELS[key]() }))}
+      plain={clear}
       current={show}
       onPick={(key) => setShow(key as InboxShow)}
       onAdd={() => router.push('/modules')}
@@ -1077,7 +1088,7 @@ function Home() {
       ) : null}
       {/* The relay is Erevos's own (lib/modules.ts). */}
       {/* Invite went down beside Remind me and Add a contact (#157): with the Ways in the tiles, no line. */}
-      {erevosOn && !(relay === 'ready' && waysInTiles) ? (
+      {erevosOn && !clear && !(relay === 'ready' && waysInTiles) ? (
         <View style={styles.statusRow}>
           {/* With a relay, the line is the Ways (app/ways.tsx): a dot for each way out, full when it
               works, faint when it is on but reaches no one, a ring when it is off; in a word, whether
@@ -1192,7 +1203,7 @@ function Home() {
           {t('Chats you archived. One comes back to the list when a new message comes from them. Hold one down for more.')}
         </Text>
       ) : null}
-      {archivedRows.length + folders.spam + folders.trash > 0 || archiveOn ? (
+      {!clear && (archivedRows.length + folders.spam + folders.trash > 0 || archiveOn) ? (
         <Row wrap>
           {/* What is archived, every chat's of the part shown, in place of the list until tapped again. */}
           {archivedRows.length || archiveOn ? <Chip label={t('Archived · {n}', { n: archivedRows.length })} selected={archiveOn} onPress={() => setArchiveShown(!archiveOn)} /> : null}
@@ -1202,7 +1213,7 @@ function Home() {
       ) : null}
       {/* Whether this phone is ready to receive with Erevos closed (components/receive-ready.tsx), where a module on receives in
           the background, above the chats: the first home, with none yet, names what is missing itself. */}
-      {receivesAway && listed.length > 0 && !query.trim() && !archiveOn && (show === 'all' || show === 'erevos') ? <ReceiveReadyLine served={!erevosOn || relay === 'ready'} /> : null}
+      {receivesAway && !clear && listed.length > 0 && !query.trim() && !archiveOn && (show === 'all' || show === 'erevos') ? <ReceiveReadyLine served={!erevosOn || relay === 'ready'} /> : null}
       {/* A new Erevos, then Chat with myself, stay first, whatever comes in, but for one network alone and a search. */}
       {release && !query.trim() && !archiveOn && (show === 'all' || show === 'erevos') ? <ReleaseRow release={release} /> : null}
       {erevosOn && notes !== null && !query.trim() && !archiveOn && (show === 'erevos' || (show === 'all' && (everyRow?.length ?? 0) === 0)) ? <MyselfRow notes={notes} /> : null}
@@ -1220,10 +1231,27 @@ function Home() {
           an SMS conversation is archived or deleted by holding it down. */}
       <View style={[styles.list, styles.fixedBar]}>
         {topBar}
-        {servicesBar ? (
+        {clear ? (
+          <>
+            {/* Clear view (Κ6 3, 4): one card only when something is wrong, then one row: Services and Trash. */}
+            {problem && !query.trim() && !archiveOn ? (
+              <View style={styles.fixedServices}>
+                <ClearProblemCard problem={problem} />
+              </View>
+            ) : null}
+            {servicesBar || archivedRows.length + folders.spam + folders.trash > 0 || archiveOn ? (
+              <View style={[styles.fixedServices, styles.clearRow]}>
+                {servicesBar ? <View style={{ flexGrow: 1, flexShrink: 1, minWidth: 0 }}>{servicesBar}</View> : null}
+                {archivedRows.length || archiveOn ? <ClearRowButton label={t('Archived · {n}', { n: archivedRows.length })} selected={archiveOn} onPress={() => setArchiveShown(!archiveOn)} /> : null}
+                {folders.spam ? <ClearRowButton label={t('Spam · {n}', { n: folders.spam })} onPress={() => router.push('/sms-folder?folder=spam')} /> : null}
+                {folders.trash ? <ClearRowButton bin label={t('Trash · {n}', { n: folders.trash })} onPress={() => router.push('/sms-folder?folder=trash')} /> : null}
+              </View>
+            ) : null}
+          </>
+        ) : servicesBar ? (
           <View style={[styles.fixedServices, styles.servicesRow]}>
             <View style={{ flex: 1, minWidth: 0 }}>{servicesBar}</View>
-            {clear ? null : searchButton}
+            {searchButton}
           </View>
         ) : null}
         {pinned}
@@ -1247,8 +1275,14 @@ function Home() {
             isSection(item) ? (
               item.section === 'unread' ? (
                 <ListSection title={clear ? t('New') : t('Unread · {n}', { n: tabUnread(unpinned, 'all') })} action={readAll ? t('Mark all as read') : undefined} onAction={readAll} />
+              ) : item.section === 'today' ? (
+                <ListSection title={t('Today')} />
+              ) : item.section === 'week' ? (
+                <ListSection title={t('This week')} />
+              ) : item.section === 'older' ? (
+                <ListSection title={t('Older')} />
               ) : (
-                <ListSection title={clear ? t('Already read') : t('Recent')} />
+                <ListSection title={t('Recent')} />
               )
             ) : isPublicItem(item) ? (
               feed.render(item)
@@ -1731,6 +1765,11 @@ const makeStyles = (colors: Colors) =>
       backgroundColor: colors.surfaceAlt,
       borderWidth: 1,
       borderColor: withAlpha(colors.border, 0.6),
+    },
+    clearRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: space.sm,
     },
     servicesRow: {
       flexDirection: 'row',

@@ -8345,6 +8345,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                         ) : null}
                       </View>
                     ) : null}
+                    {/* Clear view (Κ7 3): checked in person, said in words under the name. */}
+                    {selectedContact && look.clear && selectedProtection === 'verified' ? (
+                      <Text variant="label" color={colors.success}>
+                        {`✓ ${t('Verified contact')}`}
+                      </Text>
+                    ) : null}
                   </View>
                 </Pressable>
               ) : (
@@ -9247,7 +9253,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
             <DraftComposer
               draft={draft}
               onChangeText={typed}
-              placeholder={threadRoot ? t('Answer in the thread…') : look.clear ? t('Write a message') : t('Message {name}', { name: selectedName })}
+              placeholder={threadRoot ? t('Answer in the thread…') : t('Message {name}', { name: selectedName })}
               to={selectedName}
               maxLength={4000}
               enterSends
