@@ -40,62 +40,100 @@ export function keyAngle(key: string): number {
   return ((keyHash(key) % 3600) / 3600) * Math.PI * 2;
 }
 
-/** The ring's word sits at its top: faces keep this far (radians) either side of it. */
-const LABEL_GAP = 0.34;
-const TOP = -Math.PI / 2;
-/** How far a face is moved round each try when it would sit on another, and how many tries. */
-const STEP = 0.29;
-const TRIES = 21;
+/** What a face takes on the map: its face, and its name under it, as wide as a short name. */
+export const NAME_ROOM = { width: 58, height: 16 };
+/** What a ring's word takes at its top. */
+const WORD_ROOM = { width: 128, height: 24 };
+/** How far a name may reach past the map's side, into the screen's margin. */
+const EDGE = 10;
+/** How tall the map is: its side, and room for the names under the lowest faces. */
+export function mapHeight(side: number): number {
+  return side + NAME_ROOM.height;
+}
+/** The places a face may take on a ring: every 5°, the same on every map; and how far in or out of
+ *  its ring's line a face may stand, dp, nearest the line first, so a busy ring holds more. */
+const PLACES = 72;
+const OFF_LINE = [0, 10, -10, 20, -20, 30, -30];
+/** «You» in the middle, which no face covers. */
+const YOU_ROOM = { width: 44, top: 14, bottom: 34 };
 
 export type MapFace = { key: string; band: TimeBand; x: number; y: number; size: number };
 
 export type MapRow = { identity: string; at: number };
 
-/** The rows the map shows: the MAP_MOST latest, and how many more there are. */
+/** The rows the map may show: the MAP_MOST latest, and how many more there are. */
 export function mapRows<R extends MapRow>(rows: readonly R[]): { shown: R[]; more: number } {
   const latest = [...rows].sort((a, b) => b.at - a.at);
   return { shown: latest.slice(0, MAP_MOST), more: Math.max(0, latest.length - MAP_MOST) };
 }
 
-function nearTop(angle: number): boolean {
-  const d = Math.atan2(Math.sin(angle - TOP), Math.cos(angle - TOP));
-  return Math.abs(d) < LABEL_GAP;
+type Box = { left: number; top: number; right: number; bottom: number };
+
+/** The room a face and its name take, its middle at (x, y). */
+export function faceBox(x: number, y: number, size: number): Box {
+  const width = Math.max(size, NAME_ROOM.width);
+  return { left: x - width / 2, right: x + width / 2, top: y - size / 2, bottom: y + size / 2 + NAME_ROOM.height };
+}
+
+export function boxesMeet(a: Box, b: Box, gap = 2): boolean {
+  return a.left < b.right + gap && b.left < a.right + gap && a.top < b.bottom + gap && b.top < a.bottom + gap;
 }
 
 /**
- * Where each face is on a map `side` dp wide, its middle (x, y) from the map's corner. The latest
- * are placed first, each at its own angle on its ring; one that would sit on a face already there,
- * or on a ring's word, is moved round a little, the least that frees it (or the freest place found).
+ * Where each face is on a map `side` dp wide, its middle (x, y) from the map's corner, and which
+ * rows found no room (`left`, for «+N more»). The latest are placed first, each on its own ring: at
+ * the place nearest its own angle (from its key) where its face and name meet no other's, no ring's
+ * word and no edge (a name may reach EDGE into the screen's margin). A ring that has no such place left sends it to the next ring out; past the last
+ * ring it is left out. So a face keeps its place while those round it keep theirs, and only moves
+ * when another already stands where it would be.
  */
-export function placeFaces(rows: readonly MapRow[], now: number, side: number): MapFace[] {
+export function placeFaces(rows: readonly MapRow[], now: number, side: number): { faces: MapFace[]; left: string[] } {
   const narrow = side < 400 - 24;
   const middle = side / 2;
+  const words = MAP_RINGS.map((ring) => {
+    const y = middle - ring.radius * side;
+    return { left: middle - WORD_ROOM.width / 2, right: middle + WORD_ROOM.width / 2, top: y - WORD_ROOM.height / 2, bottom: y + WORD_ROOM.height / 2 };
+  });
+  const you = { left: middle - YOU_ROOM.width / 2, right: middle + YOU_ROOM.width / 2, top: middle - YOU_ROOM.top, bottom: middle + YOU_ROOM.bottom };
+  // Each ring's band: from halfway to the ring inside it to halfway to the ring outside it.
+  const bands = MAP_RINGS.map((ring, r) => ({
+    inner: r === 0 ? 0 : ((MAP_RINGS[r - 1].radius + ring.radius) / 2) * side,
+    outer: r === MAP_RINGS.length - 1 ? side : ((ring.radius + MAP_RINGS[r + 1].radius) / 2) * side,
+  }));
   const placed: MapFace[] = [];
-  for (const row of [...rows].sort((a, b) => b.at - a.at)) {
-    const band = timeBand(row.at, now);
-    const size = faceSize(band, narrow);
-    const r = MAP_RINGS.find((ring) => ring.band === band)!.radius * side;
+  const boxes: Box[] = [you];
+  const left: string[] = [];
+  for (const row of [...rows].sort((a, b) => b.at - a.at || (a.identity < b.identity ? -1 : 1))) {
     const own = keyAngle(row.identity);
-    let best: { x: number; y: number; room: number } | null = null;
-    for (let i = 0; i < TRIES; i++) {
-      // 0, +1, −1, +2, −2 … steps from its own angle.
-      const step = i === 0 ? 0 : Math.ceil(i / 2) * (i % 2 ? 1 : -1);
-      const angle = own + step * STEP;
-      const x = middle + r * Math.cos(angle);
-      const y = middle + r * Math.sin(angle);
-      // The room left to the nearest face, less what the two need (their halves and a name under).
-      let room = Infinity;
-      for (const other of placed) {
-        const need = (size + other.size) / 2 + 22;
-        room = Math.min(room, Math.hypot(other.x - x, other.y - y) - need);
+    const first = MAP_RINGS.findIndex((ring) => ring.band === timeBand(row.at, now));
+    let found: MapFace | null = null;
+    for (let r = first; r < MAP_RINGS.length && !found; r++) {
+      const ring = MAP_RINGS[r];
+      const size = faceSize(ring.band, narrow);
+      const radius = ring.radius * side;
+      // The places of this ring nearest its own angle first.
+      const start = Math.round((own / (Math.PI * 2)) * PLACES);
+      for (const off of OFF_LINE) {
+        const at = radius + off;
+        if (at <= bands[r].inner || at >= bands[r].outer) continue;
+        for (let i = 0; i < PLACES && !found; i++) {
+          const step = i === 0 ? 0 : Math.ceil(i / 2) * (i % 2 ? 1 : -1);
+          const angle = ((((start + step) % PLACES) + PLACES) % PLACES) * ((Math.PI * 2) / PLACES);
+          const x = middle + at * Math.cos(angle);
+          const y = middle + at * Math.sin(angle);
+          const box = faceBox(x, y, size);
+          if (box.left < -EDGE || box.right > side + EDGE || box.top < 0 || box.bottom > mapHeight(side)) continue;
+          if (words.some((word) => boxesMeet(box, word)) || boxes.some((other) => boxesMeet(box, other))) continue;
+          found = { key: row.identity, band: ring.band, x, y, size };
+          boxes.push(box);
+        }
+        if (found) break;
       }
-      if (nearTop(angle)) room = Math.min(room, -1);
-      if (!best || room > best.room) best = { x, y, room };
-      if (room >= 0) break;
     }
-    placed.push({ key: row.identity, band, x: best!.x, y: best!.y, size });
+    if (found) placed.push(found);
+    else left.push(row.identity);
   }
-  return placed;
+  return { faces: placed, left };
 }
 
 /** The map's faces ring by ring, for a screen reader: each ring that has any, with its faces in order. */

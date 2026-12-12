@@ -20,7 +20,7 @@ import { handOverCall } from '../lib/call-handoff';
 import { press, tap } from '../lib/haptics';
 import { plural, t } from '../lib/i18n';
 import { rowTime, shownName, type InboxRow } from '../lib/inbox';
-import { byRing, MAP_RINGS, mapRows, placeFaces, type MapFace } from '../lib/people-map';
+import { MAP_RINGS, mapHeight, mapRows, NAME_ROOM, placeFaces, type MapFace } from '../lib/people-map';
 import { type TimeBand } from '../lib/clear-home';
 import { radius, space, withAlpha } from '../theme/colors';
 import { useMotion, useTheme } from '../theme/context';
@@ -47,7 +47,13 @@ function useScreenReader(): boolean {
   return on;
 }
 
-export function PeopleMap({ rows, now, online, onOpen, onLong, onList }: {
+/** Opens a row's chat as the list does: `own` where the list gives one (a wide screen's pane), else its screen. */
+function openRow(row: InboxRow, own: (() => void) | undefined): void {
+  if (own) own();
+  else router.push(rowHref(row) as Href);
+}
+
+export function PeopleMap({ rows, now, online, picked, onPick, onOpen, onLong, onList }: {
   /** The chats the list would show, hidden chats never among them. */
   rows: InboxRow[];
   now: number;
@@ -58,17 +64,19 @@ export function PeopleMap({ rows, now, online, onOpen, onLong, onList }: {
   onLong: (row: InboxRow) => void;
   /** «+N more»: the List. */
   onList: () => void;
+  /** The face picked, whose card the home shows above the bar (PickedCard), and picking one. */
+  picked: string | null;
+  onPick: (key: string | null) => void;
 }) {
   const { colors, look } = useTheme();
   const moving = useMotion();
   const reader = useScreenReader();
   const [side, setSide] = useState(0);
-  const [picked, setPicked] = useState<string | null>(null);
-  const { shown, more } = useMemo(() => mapRows(rows.filter((row) => !row.invited)), [rows]);
-  const faces = useMemo(() => (side > 0 ? placeFaces(shown, now, side) : []), [shown, now, side]);
+  const { shown, more: beyond } = useMemo(() => mapRows(rows.filter((row) => !row.invited)), [rows]);
+  // Those a ring had no room for go to the next ring out, or past the last into «+N more».
+  const { faces, left } = useMemo(() => (side > 0 ? placeFaces(shown, now, side) : { faces: [], left: [] }), [shown, now, side]);
+  const more = beyond + left.length;
   const byKey = useMemo(() => new Map(shown.map((row) => [row.identity, row])), [shown]);
-  const rings = useMemo(() => byRing(shown, now), [shown, now]);
-  const pickedRow = picked ? byKey.get(picked) : undefined;
   const pickedFace = picked ? faces.find((face) => face.key === picked) : undefined;
   // The faces come out of the middle as the map opens, with the motion effects on.
   const out = useRef(new Animated.Value(moving ? 0 : 1)).current;
@@ -78,14 +86,10 @@ export function PeopleMap({ rows, now, online, onOpen, onLong, onList }: {
   }, [moving, side, out]);
   // A face picked that is no longer on the map (read elsewhere, archived) lets go.
   useEffect(() => {
-    if (picked && !byKey.has(picked)) setPicked(null);
-  }, [picked, byKey]);
+    if (picked && side > 0 && !faces.some((face) => face.key === picked)) onPick(null);
+  }, [picked, faces, side, onPick]);
 
-  const open = (row: InboxRow) => {
-    const own = onOpen(row);
-    if (own) own();
-    else router.push(rowHref(row) as Href);
-  };
+  const open = (row: InboxRow) => openRow(row, onOpen(row));
   const middle = side / 2;
   const faceOf = new Map(faces.map((face) => [face.key, face]));
 
@@ -115,7 +119,7 @@ export function PeopleMap({ rows, now, online, onOpen, onLong, onList }: {
             // With a screen reader the face opens its chat at once; else the first tap picks it.
             if (reader || on) return open(row);
             tap();
-            setPicked(row.identity);
+            onPick(row.identity);
           }}
           onLongPress={() => {
             press();
@@ -138,13 +142,13 @@ export function PeopleMap({ rows, now, online, onOpen, onLong, onList }: {
             <RowFace row={row} size={face.size} online={online.has(row.identity)} />
           </View>
           {row.unread ? (
-            <View style={{ position: 'absolute', top: -4, right: 14, minWidth: 22, height: 22, paddingHorizontal: 5, borderRadius: 11, backgroundColor: colors.primary, borderWidth: 2, borderColor: colors.background, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ position: 'absolute', top: -4, right: 14, minWidth: 22, height: 22, paddingHorizontal: 5, borderRadius: 11, backgroundColor: row.muted ? colors.textMuted : colors.primary, borderWidth: 2, borderColor: colors.background, alignItems: 'center', justifyContent: 'center' }}>
               <Text variant="caption" color={colors.onPrimary} style={{ fontWeight: '700', fontSize: 11, lineHeight: 14 }}>
                 {row.unread > 99 ? '99+' : row.unread}
               </Text>
             </View>
           ) : null}
-          <Text variant="caption" numberOfLines={1} color={face.band === 'older' ? colors.textMuted : colors.text} style={{ maxWidth: 88, marginTop: 2, fontWeight: lit ? '700' : '500' }}>
+          <Text variant="caption" numberOfLines={1} color={face.band === 'older' ? colors.textMuted : colors.text} style={{ maxWidth: NAME_ROOM.width, marginTop: 1, fontSize: 12, lineHeight: 15, fontWeight: lit ? '700' : '500' }}>
             {name}
           </Text>
         </Pressable>
@@ -156,7 +160,7 @@ export function PeopleMap({ rows, now, online, onOpen, onLong, onList }: {
     <View style={{ gap: space.md }}>
       <View
         onLayout={(event: LayoutChangeEvent) => setSide(Math.round(event.nativeEvent.layout.width))}
-        style={{ alignSelf: 'stretch', height: side || undefined, aspectRatio: side ? undefined : 1 }}
+        style={{ alignSelf: 'stretch', height: side ? mapHeight(side) : undefined, aspectRatio: side ? undefined : 1 }}
       >
         {side > 0 ? (
           <>
@@ -181,7 +185,8 @@ export function PeopleMap({ rows, now, online, onOpen, onLong, onList }: {
             </Text>
             {/* Ring by ring: its word (a heading for a screen reader), then its faces. */}
             {MAP_RINGS.map((ring) => {
-              const these = rings.find((one) => one.band === ring.band)?.rows ?? [];
+              // In the order of time, on the ring each was placed on.
+              const these = faces.filter((face) => face.band === ring.band).map((face) => byKey.get(face.key)!).sort((a, b) => b.at - a.at);
               return [
                 <View
                   key={`word-${ring.band}`}
@@ -208,20 +213,23 @@ export function PeopleMap({ rows, now, online, onOpen, onLong, onList }: {
       {more > 0 ? (
         <Button title={plural(more, '+{n} more chat', '+{n} more chats')} kind="secondary" compact onPress={onList} />
       ) : null}
-      {pickedRow ? <PickedCard row={pickedRow} now={now} onOpen={() => open(pickedRow)} onClose={() => setPicked(null)} /> : null}
     </View>
   );
 }
 
-/** The card of the face picked: its face, name, when, its last message, and what to do. */
-function PickedCard({ row, now, onOpen, onClose }: { row: InboxRow; now: number; onOpen: () => void; onClose: () => void }) {
+/**
+ * The card of the face picked, which the home shows over the list, above the bar, so it is in sight
+ * wherever the map is scrolled: its face, name, «Verified contact» and when, its last message, «Open
+ * the chat» and, for an Erevos contact, «Call».
+ */
+export function PickedCard({ row, now, onOpen, onClose }: { row: InboxRow; now: number; onOpen: (() => void) | undefined; onClose: () => void }) {
   const { colors } = useTheme();
   const name = shownName(row);
   const first = name.split(/\s+/)[0] ?? name;
   const last = row.locked ? t('Locked with a PIN') : row.last ? `${row.mine ? t('You') : first}: ${row.last}` : row.imported ? t('Imported chat, goes on here') : t('No messages yet');
   const kind = row.sms ? 'SMS' : row.network === 'matrix' ? 'Matrix' : row.network === 'xmpp' ? 'XMPP' : row.network === 'nostr' ? 'Nostr' : row.identity.startsWith('group:') ? t('Group') : '';
   return (
-    <View style={{ gap: space.sm, padding: space.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
+    <View style={{ gap: space.sm, padding: space.md, borderRadius: radius.lg, backgroundColor: colors.popover, borderWidth: 1, borderColor: colors.border, boxShadow: '0px 6px 24px rgba(0, 0, 0, 0.28)' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
         <RowFace row={row} size={48} />
         <View style={{ flex: 1, minWidth: 0 }}>
@@ -229,7 +237,7 @@ function PickedCard({ row, now, onOpen, onClose }: { row: InboxRow; now: number;
             {name}
           </Text>
           <Text variant="caption" tone="muted" numberOfLines={1}>
-            {[kind, rowTime(row.at, now)].filter(Boolean).join(' · ')}
+            {[row.verified ? `✓ ${t('Verified contact')}` : '', kind, rowTime(row.at, now)].filter(Boolean).join(' · ')}
           </Text>
         </View>
         <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={t('Close')} hitSlop={8} style={{ padding: 6 }}>
@@ -243,7 +251,7 @@ function PickedCard({ row, now, onOpen, onClose }: { row: InboxRow; now: number;
       </Text>
       <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
         <View style={{ flexGrow: 1 }}>
-          <Button title={t('Open the chat')} onPress={onOpen} />
+          <Button title={t('Open the chat')} onPress={() => openRow(row, onOpen)} />
         </View>
         {callable(row) ? (
           <View style={{ flexGrow: 1 }}>
@@ -253,7 +261,7 @@ function PickedCard({ row, now, onOpen, onClose }: { row: InboxRow; now: number;
               onPress={() => {
                 // As a contact card's Call: held in memory for the chat to take (lib/call-handoff.ts).
                 handOverCall(row.identity, 'voice');
-                router.push(rowHref(row) as Href);
+                openRow(row, onOpen);
               }}
             />
           </View>

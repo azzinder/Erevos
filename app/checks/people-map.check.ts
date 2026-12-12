@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { byRing, faceSize, keyAngle, MAP_MOST, MAP_RINGS, mapRows, placeFaces } from '../lib/people-map';
+import { boxesMeet, byRing, faceBox, faceSize, keyAngle, MAP_MOST, MAP_RINGS, mapHeight, mapRows, placeFaces } from '../lib/people-map';
 import { greekTo } from '../lib/greet-name';
 import { bubbleStyles, softBubble, THREAD_FLAT } from '../theme/bubbles';
 import { buildColors, contrast, PALETTE_CHOICES, STYLES } from '../theme/colors';
@@ -54,35 +54,69 @@ test('a face keeps its angle: from its key, the same every time; only its ring m
   assert.equal(keyAngle('abc'), keyAngle('abc'));
   assert.notEqual(keyAngle('abc'), keyAngle('abd'));
   const one = { identity: key(1), at: NOW - HOUR };
-  const today = placeFaces([one], NOW, 388)[0];
-  const week = placeFaces([{ ...one, at: NOW - 3 * DAY }], NOW, 388)[0];
+  const today = placeFaces([one], NOW, 388).faces[0];
+  const week = placeFaces([{ ...one, at: NOW - 3 * DAY }], NOW, 388).faces[0];
   assert.equal(today.band, 'today');
   assert.equal(week.band, 'week');
   const angle = (f: { x: number; y: number }) => Math.atan2(f.y - 194, f.x - 194);
   assert.ok(Math.abs(Math.sin(angle(today) - angle(week))) < 1e-9, 'the same angle on another ring');
-  // A message coming changes nothing for the others: the same rows give the same places.
+  // The same rows give the same places, in whatever order they come.
   const rows = Array.from({ length: 9 }, (_, i) => ({ identity: key(i), at: NOW - i * 5 * HOUR }));
   assert.deepEqual(placeFaces(rows, NOW, 388), placeFaces([...rows].reverse(), NOW, 388));
+  // One more, older than all, moves none of those there.
+  const before = placeFaces(rows, NOW, 388).faces;
+  const after = placeFaces([...rows, { identity: key(99), at: NOW - 40 * DAY }], NOW, 388).faces;
+  for (const face of before) assert.deepEqual(after.find((f) => f.key === face.key), face);
 });
 
-test('faces never sit on each other or on a ring’s word, on a narrow phone and a wide one', () => {
-  for (const side of [336, 388, 420]) {
-    for (let seed = 0; seed < 40; seed++) {
-      // Five on each ring, as a busy day has it.
-      const rows = Array.from({ length: 15 }, (_, i) => ({ identity: key(seed * 31 + i), at: NOW - (i < 5 ? i * HOUR : i < 10 ? 2 * DAY + i * HOUR : 20 * DAY + i * DAY) }));
-      const faces = placeFaces(rows, NOW, side);
-      assert.equal(faces.length, 15);
-      for (let a = 0; a < faces.length; a++) {
-        const f = faces[a];
-        assert.equal(f.size, faceSize(f.band, side < 376));
-        for (let b = a + 1; b < faces.length; b++) {
-          const g = faces[b];
-          const apart = Math.hypot(f.x - g.x, f.y - g.y);
-          assert.ok(apart >= (f.size + g.size) / 2, `side ${side} seed ${seed}: ${a} and ${b} overlap (${apart.toFixed(1)})`);
+// A random number from a seed, the same on every run (mulberry32).
+function random(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let x = Math.imul(a ^ (a >>> 15), 1 | a);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const RING_OF = (at: number) => (at >= new Date(2026, 11, 12).getTime() ? 0 : at >= new Date(2026, 11, 6).getTime() ? 1 : 2);
+
+test('no face or name sits on another, or on a ring’s word, for any spread of 15, on a narrow phone, a wide one and a computer', () => {
+  const spreads: Record<string, (r: () => number, i: number) => number> = {
+    'all today': (r) => NOW - r() * 11 * HOUR,
+    'all this week': (r) => NOW - (1 + r() * 4) * DAY,
+    'all older': (r) => NOW - (8 + r() * 300) * DAY,
+    'five each': (r, i) => (i < 5 ? NOW - r() * 11 * HOUR : i < 10 ? NOW - (1 + r() * 4) * DAY : NOW - (8 + r() * 300) * DAY),
+    'any': (r) => NOW - r() * 30 * DAY,
+  };
+  for (const side of [336, 388, 480]) {
+    for (const [name, at] of Object.entries(spreads)) {
+      let least = 15;
+      for (let seed = 0; seed < 200; seed++) {
+        const r = random(seed * 7919 + side);
+        const rows = Array.from({ length: 15 }, (_, i) => ({ identity: Math.floor(r() * 2 ** 52).toString(16) + i, at: at(r, i) }));
+        const { faces, left } = placeFaces(rows, NOW, side);
+        assert.equal(faces.length + left.length, 15);
+        least = Math.min(least, faces.length);
+        const boxes = faces.map((f) => faceBox(f.x, f.y, f.size));
+        for (let a = 0; a < faces.length; a++) {
+          const f = faces[a];
+          assert.equal(f.size, faceSize(f.band, side < 376));
+          for (let b = a + 1; b < faces.length; b++) assert.ok(!boxesMeet(boxes[a], boxes[b], 0), `${side} ${name} ${seed}: ${a} and ${b} meet`);
+          assert.ok(boxes[a].left >= -10 && boxes[a].right <= side + 10 && boxes[a].top >= 0 && boxes[a].bottom <= mapHeight(side), `${side} ${name} ${seed}: ${a} off the map`);
+          for (const ring of MAP_RINGS) {
+            const y = side / 2 - ring.radius * side;
+            const word = { left: side / 2 - 64, right: side / 2 + 64, top: y - 12, bottom: y + 12 };
+            assert.ok(!boxesMeet(boxes[a], word, 0), `${side} ${name} ${seed}: ${a} on the word of ${ring.band}`);
+          }
+          // Never on a ring nearer the middle than its time says.
+          const row = rows.find((one) => one.identity === f.key)!;
+          assert.ok(MAP_RINGS.findIndex((ring) => ring.band === f.band) >= RING_OF(row.at), `${f.key} nearer than its time`);
         }
-        // Inside the map.
-        assert.ok(f.x - f.size / 2 >= 0 && f.x + f.size / 2 <= side, `side ${side}: ${a} out at the side`);
       }
+      // Room for most of them even when all are on one ring: the rest are «+N more».
+      assert.ok(least >= 9, `${side} ${name}: only ${least} of 15 found room`);
     }
   }
 });
@@ -154,6 +188,9 @@ test('the screens: Clear view keeps its own; the map only on the home, from what
   assert.match(home, /const mapChosen = !clear && look\.homeView === 'map'/);
   assert.match(home, /mapShown = mapChosen && !query\.trim\(\) && !archiveOn/);
   assert.match(home, /<PeopleMap rows=\{mapPeople\}/);
+  // The card of the face picked stands above the bar, over the list, wherever the map is scrolled.
+  assert.match(home, /mapPickedRow \? \(\s*<View style=\{\[styles\.mapCard, \{ bottom: insets\.bottom \+ barRoom/);
+  assert.match(read('components/people-map.tsx'), /row\.verified \? `✓ \$\{t\('Verified contact'\)\}`/);
   assert.match(read('app/appearance.tsx'), /!look\.clear \? <ViewChoices/);
   assert.match(read('components/thread-row.tsx'), /look\.chatView === 'thread' && !look\.clear/);
   // One Svg for the rings and the line, no blur per face (#173).

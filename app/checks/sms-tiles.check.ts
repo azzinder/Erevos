@@ -12,7 +12,8 @@ import { test } from 'node:test';
 const sms = readFileSync(new URL('../app/sms.tsx', import.meta.url), 'utf8');
 
 test('#194: SMS messages are tiles like the other chats, with their inks', () => {
-  assert.match(sms, /style=\{\[styles\.bubble, m\.mine \? styles\.mine : styles\.theirs, softBubble\(look\.bubbles, colors, m\.mine\)\]\}/);
+  // In a Thread (12-12) softBubble gives no tile: the words lie on the page beside the line.
+  assert.match(sms, /style=\{\[styles\.bubble, m\.mine \? styles\.mine : styles\.theirs, softBubble\(look\.bubbles, colors, m\.mine, look\.chatView\)\]\}/);
   assert.match(sms, /<BubbleInks mine=\{m\.mine\}>/);
   assert.equal((sms.match(/<BubbleInks /g) ?? []).length, (sms.match(/<\/BubbleInks>/g) ?? []).length);
   // What waits at the carrier, and what is scheduled or about to go, are tiles too.
