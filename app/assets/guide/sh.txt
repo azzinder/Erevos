@@ -162,6 +162,8 @@ razgovora.}
 
 **Redovi, poruke i +:** razgovor s nepročitanim porukama blago svijetli na listi, a njegova zadnja poruka je podebljana. S uključenim **Efektima kretanja**, onaj koji arhiviraš prevlačenjem polako nestaje, a poruka koju držiš pritisnutu izdiže se iz razgovora: razgovor iza potamni (i zamuti se u pregledaču), reakcije dođu iznad nje, a ono što možeš uraditi ispod, na staklu. I ploča ispod **+** je od stakla, a dok se fotografija ili datoteka priprema, red iznad trake broji koliko je šifrirano. **+** okrene traku za poruku kao kartu oko njene vodoravne sredine, blijedeći dok se okreće: druga strana ima **✕** i, kad je polje prazno, samo polje i iznad njega obojene pločice, četiri u redu, svaka sa svojim imenom: **Pošalji kasnije**, kameru, fotografiju (ili video), datoteku, **Poruka koja nestaje**, mjesto, stiker i podsjetnik, koje ulaze jedna za drugom. **✕** je vrati; dodir na polje, ili pored pločica, odmah donosi tastaturu. Ostalo čeka iza **Više** ispod pločica: otvara ispod trake panel s onim što traka nema, a **Manje** ga zatvara. Kad je nešto upisano, **+** otvara cijeli panel.
 
+**Boja za svaku osobu:** u grupi svaki član ima svoju boju, izvučenu iz njegovog ključa, uvijek istu: nose je njegovo ime i tanka ivica lijevo na njegovim porukama, a i prsten oko njegove slike u listi članova. **Jasan prikaz** zadržava jednu jasnu boju. Poruka do koje vas dovede odgovor, pretraga ili spominjanje zasvijetli u boji onoga ko ju je napisao (vaše u boji naglaska), s blagim sjajem dok su **Efekti kretanja** uključeni.
+
 **Pretraga s filterima:** dodirni lupu na vrhu početnog ekrana: pretraga se otvori u okviru i ispod se pojave dugmad: **Fotografije**, **Linkovi**, **Glasovne poruke** i **Fajlovi**, **U kojem razgovoru**, **Od koga**, i koliko unazad (**Danas**, **Posljednjih 7 dana**, **Posljednjih 30 dana**, **Posljednja godina**). Kad izabereš vrstu, ne moraš ništa kucati: pronađu se sve poruke te vrste. Riječi koje tražiš svijetle u svakoj pronađenoj poruci, pronađene fotografije prikazuju se u mreži, a dodir otvara razgovor na toj poruci. Pretraga se radi samo na ovom uređaju: ništa od nje ne ide na server.
 
 **Niti i odgovori:** ispod poruke na koju je odgovoreno, oznaka kaže koliko odgovora ima njena nit, s licima onih koji su ih napisali; dodirni je da otvoriš nit. U niti, **Na poruku ↑** vraća na njenu prvu poruku u cijelom razgovoru, a polje kaže **Odgovori u niti…**. U poruci koja odgovara na drugu, ↑ pored citata ide do te poruke i nakratko je osvijetli. Kad si gore dok poruke stižu, strelica nadolje ih broji: **↓ 3 nove poruke**. U grupi, kad pišu dvoje, imenovani su oboje, s licima.
@@ -2469,7 +2471,7 @@ između.
   **Poruke** sve, i fotografije, ide preko Tora čim je Tor spreman, a direktno dok se Tor pokreće ili kad ne uspije;
   sa **Sve** samo preko Tora; s **Ništa** direktno. Matrix ekran kaže kojim putem ide sada.
 - **Poruke od prije:** poruka poslana prije nego što se Erevos prijavio, ili ona čiji ključ još nije stigao, prikazuje
-  se zaključana.
+  se zaključana. Prikazuje se mirno, s isprekidanom ivicom, kao **Ova poruka se ovdje nije otvorila**, i otvara se sama čim ključ stigne; **Zašto?** kaže više.
 - **Fotografije i datoteke:** **Fotografija** i **Datoteka** ih šalju, do 50 MB, šifrovane na telefonu prije nego što
   odu na Matrix server, koji tako čuva samo ono što ne može pročitati. Primljena fotografija preuzima se tek kad
   dodirnete **Prikaži fotografiju**; **Sačuvaj** čuva bilo koju datoteku na telefonu.

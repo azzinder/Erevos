@@ -1,0 +1,83 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// #184 a colour for each person in a group, #185 the message gone to lights up in it, #186 a Matrix
+// message whose key has not come shows calm (his card «Ναι, όλα όπως είναι»).
+
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+import { litGlow, personHue, personIndex, personInk, PERSON_DARK, PERSON_LIGHT } from '../lib/person-colour';
+import { theirsTile } from '../theme/bubbles';
+import { CLEAR } from '../theme/clear';
+import { buildColors, contrast, PALETTE_CHOICES, STYLES, takesGlass } from '../theme/colors';
+import { GLASS_KINDS, withLook } from '../theme/glass';
+
+const read = (file: string) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+const KEYS = Array.from({ length: 60 }, (_, i) => (i * 2654435761).toString(16).padStart(64, String(i % 10)));
+
+test('#184: a person always has the same one of six colours, and the six are spread', () => {
+  assert.equal(PERSON_LIGHT.length, 6);
+  assert.equal(PERSON_DARK.length, 6);
+  const seen = new Set<number>();
+  for (const key of KEYS) {
+    const i = personIndex(key);
+    assert.ok(i >= 0 && i < 6);
+    assert.equal(personIndex(key), i);
+    seen.add(i);
+  }
+  assert.equal(seen.size, 6);
+  assert.equal(personHue(KEYS[0], { text: '#111111' }), PERSON_LIGHT[personIndex(KEYS[0])]);
+  assert.equal(personHue(KEYS[0], { text: '#F5F5F5' }), PERSON_DARK[personIndex(KEYS[0])]);
+});
+
+test('#184: their name in their colour reads on their tile in every look; Clear view keeps its own ink', () => {
+  let looks = 0;
+  const tryLook = (c: ReturnType<typeof buildColors>, where: string) => {
+    const t = theirsTile(c);
+    if (!t) return;
+    looks++;
+    for (const key of KEYS.slice(0, 12)) {
+      const ink = personInk(key, c);
+      for (const ground of [t.tile, t.top, t.foot]) assert.ok(contrast(ink, ground) >= 4.5, `${where}: ${ink} on ${ground}`);
+    }
+  };
+  for (const style of STYLES) {
+    for (const scheme of ['light', 'dark'] as const) {
+      for (const palette of PALETTE_CHOICES) {
+        const c = buildColors(style, scheme, palette, { customAccent: '#0EA5E9', frameText: 'palette' });
+        tryLook(c, `${style} ${scheme} ${palette}`);
+        if (takesGlass(style)) for (const glassKind of GLASS_KINDS) tryLook(withLook(c, { look: 'glass', style, scheme, palette, customAccent: '#0EA5E9', glassKind, blur: false }), `${style} ${scheme} ${palette} glass ${glassKind}`);
+      }
+    }
+  }
+  assert.ok(looks > 100);
+  assert.ok(CLEAR.light);
+});
+
+test('#185: the lit message takes the writer\'s colour, with a glow only while motion is on', () => {
+  assert.deepEqual(litGlow('#2B8A3E', false), { borderWidth: 2, borderColor: '#2B8A3E' });
+  assert.match(String(litGlow('#2B8A3E', true).boxShadow), /0px 0px 22px 4px rgba\(43, 138, 62, 0\.55\)/);
+  assert.match(read('components/group-messages.tsx'), /litGlow\(m\.from \? personInk\(m\.from, colors\) : colors\.primary, moving\)/);
+  assert.match(read('components/chat-thread-lines.tsx'), /litGlow\(message\.mine \? colors\.primary : personInk\(message\.peer, colors\), moving\)/);
+  assert.match(read('components/matrix-message.tsx'), /litGlow\(mine \? colors\.primary : personInk\(message\.sender, colors\), moving\)/);
+});
+
+test('#184: groups colour the name, the edge and the face ring; Matrix and XMPP the name', () => {
+  const group = read('components/group-chat.tsx');
+  assert.match(group, /borderLeftWidth: PERSON_EDGE, borderLeftColor: inkOf\(m\.from\)/);
+  assert.match(group, /borderColor: m\.me \|\| !m\.about \|\| isClearColors\(colors\) \? 'transparent' : personHue\(m\.about\.id, colors\)/);
+  assert.match(read('components/matrix-message.tsx'), /color=\{personInk\(message\.sender, colors\)\}/);
+  assert.match(read('app/xmpp-chat.tsx'), /color=\{personInk\(message\.by, colors\)\}/);
+});
+
+test('#186: a Matrix message whose key has not come is calm, dashed, and says why on a tap', () => {
+  const m = read('components/matrix-message.tsx');
+  assert.match(m, /message\.locked \? \(\s*<LockedPart \/>/);
+  assert.match(m, /borderStyle: 'dashed' as const/);
+  assert.match(m, /t\('This message did not open here'\)/);
+  assert.match(m, /accessibilityState=\{\{ expanded: why \}\}/);
+  assert.doesNotMatch(m, /Locked: the key for this message/);
+});

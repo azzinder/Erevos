@@ -12,6 +12,18 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **A colour for each person in a group (#184)**: each member's name, a thin edge at the left of
+  their messages and the ring around their picture in the members list take a colour of their own,
+  drawn from their key, so you tell who wrote what at a glance. Also in Matrix and XMPP groups.
+  Clear view keeps its one clear colour.
+
+- **The message you are taken to lights up (#185)**: from a reply, a search or a mention, the
+  message lights up in the colour of whoever wrote it, with a soft glow while motion is on.
+
+- **A Matrix message that did not open is calm (#186)**: instead of a grey «Locked» line it shows
+  «This message did not open here» with a dashed edge, says it opens by itself once the key comes,
+  and **Why?** explains.
+
 - **No flash as a chat opens (#195)**: the last messages still rise in as a chat opens, but at the
   end of it they were drawn anew: a flash, pictures blank for a moment and the thread jumping. That
   is gone; and a chat with messages no longer shows «No messages yet» for a moment first.

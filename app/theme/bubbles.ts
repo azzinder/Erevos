@@ -254,6 +254,15 @@ function tilesOf(colors: Colors): { ours: TheirsTile | null; theirs: TheirsTile 
   return t;
 }
 
+/**
+ * An ink as words in their bubble, whatever it is in this look (#184): stepped on their tile's grounds,
+ * or on their plain glass ground under Neon and Matrix and colours we cannot step.
+ */
+export function onTheirs(colors: Colors, ink: string): string {
+  const tile = shape.glow ? null : tilesOf(colors).theirs;
+  return tile ? onTile(tile, ink) : HEX.test(ink) ? readableOn(ink, theirsGround(colors.surfaceAlt)) : ink;
+}
+
 /** An ink stepped on each of a tile's grounds in turn: each step only takes it further from all three. */
 function onTile(t: TheirsTile, ink: string): string {
   return HEX.test(ink) ? [t.top, t.tile, t.foot].reduce((c, ground) => readableOn(c, ground), ink) : ink;

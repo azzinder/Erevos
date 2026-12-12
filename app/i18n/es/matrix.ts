@@ -35,7 +35,6 @@ export const matrix: Record<string, string> = {
   "Matrix · encrypted, not anonymous": "Matrix · cifrado, no anónimo",
   "Leave this Matrix chat?": "¿Salir de este chat de Matrix?",
   "You no longer get its messages, and it leaves your list. Someone in it can invite you again.": "Ya no recibes sus mensajes y sale de tu lista. Alguien en él puede invitarte de nuevo.",
-  "Locked: the key for this message has not come to this device.": "Bloqueado: la clave de este mensaje no ha llegado a este dispositivo.",
   "The Matrix server says the name or the password is wrong.": "El servidor de Matrix dice que el nombre o la contraseña no son correctos.",
   "The Matrix server signed this device out. Sign in again.": "El servidor de Matrix cerró la sesión de este dispositivo. Vuelve a iniciar sesión.",
   "A backup was restored here: sign in to Matrix again, as a new device. Your Security Key opens the messages from before.": "Aquí se restauró una copia de seguridad: vuelve a iniciar sesión en Matrix, como un dispositivo nuevo. Tu clave de seguridad abre los mensajes de antes.",
@@ -121,4 +120,7 @@ export const matrix: Record<string, string> = {
   "This sign-in is not the one Erevos started, or it took too long. Start it again.": "Este inicio de sesión no es el que empezó Erevos, o tardó demasiado. Empieza de nuevo.",
   "This space is signed in to Matrix already.": "Este espacio ya tiene sesión iniciada en Matrix.",
   "Not verified": "No verificado",
+  "This message did not open here": "Este mensaje no se abrió aquí",
+  "It came encrypted with a key this device does not have yet. If the key comes, it opens by itself.": "Llegó cifrado con una clave que este dispositivo aún no tiene. Si llega la clave, se abre solo.",
+  "Each device gets the key from the sender's devices. This happens when this device was added after the message, or the sender's device was offline. Nothing is wrong with the chat, and nobody else can read it.": "Cada dispositivo recibe la clave de los dispositivos del remitente. Pasa cuando este dispositivo se añadió después del mensaje o el dispositivo del remitente estaba desconectado. El chat está bien y nadie más puede leerlo.",
 };

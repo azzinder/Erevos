@@ -35,7 +35,6 @@ export const matrix: Record<string, string> = {
   "Matrix · encrypted, not anonymous": "Matrix · chiffré, pas anonyme",
   "Leave this Matrix chat?": "Quitter cette discussion Matrix ?",
   "You no longer get its messages, and it leaves your list. Someone in it can invite you again.": "Tu ne reçois plus ses messages, et elle quitte ta liste. Quelqu’un dedans peut t’inviter à nouveau.",
-  "Locked: the key for this message has not come to this device.": "Verrouillé : la clé de ce message n’est pas arrivée sur cet appareil.",
   "The Matrix server says the name or the password is wrong.": "Le serveur Matrix dit que le nom ou le mot de passe est faux.",
   "The Matrix server signed this device out. Sign in again.": "Le serveur Matrix a déconnecté cet appareil. Reconnecte-toi.",
   "A backup was restored here: sign in to Matrix again, as a new device. Your Security Key opens the messages from before.": "Une sauvegarde a été restaurée ici : reconnecte-toi à Matrix, comme un nouvel appareil. Ta clé de sécurité ouvre les messages d’avant.",
@@ -121,4 +120,7 @@ export const matrix: Record<string, string> = {
   "This sign-in is not the one Erevos started, or it took too long. Start it again.": "Cette connexion n’est pas celle qu’Erevos a lancée, ou elle a pris trop de temps. Recommence.",
   "This space is signed in to Matrix already.": "Cet espace est déjà connecté à Matrix.",
   "Not verified": "Non vérifié",
+  "This message did not open here": "Ce message ne s’est pas ouvert ici",
+  "It came encrypted with a key this device does not have yet. If the key comes, it opens by itself.": "Il est arrivé chiffré avec une clé que cet appareil n’a pas encore. Si la clé arrive, il s’ouvre tout seul.",
+  "Each device gets the key from the sender's devices. This happens when this device was added after the message, or the sender's device was offline. Nothing is wrong with the chat, and nobody else can read it.": "Chaque appareil reçoit la clé des appareils de l’expéditeur. Cela arrive quand cet appareil a été ajouté après le message, ou que l’appareil de l’expéditeur était hors ligne. La discussion va bien, et personne d’autre ne peut le lire.",
 };
