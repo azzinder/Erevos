@@ -621,7 +621,7 @@ desactivado salvo que configures una radio, y solo en Android.
   así que dale un nombre que no diga nada de ti, en la app Meshtastic. **Anunciados a todos al alcance** devuelve su rol
   y su GPS, tras una advertencia; una posición fija se vuelve a poner en la app Meshtastic. Si la radio no conserva los
   ajustes, la pantalla de LoRa lo dice.
-- **Sigue conectada** mientras Erevos funciona, y se vuelve a conectar sola cuando la radio vuelve a estar al alcance. Una radio que no se ha conectado en una hora solo se busca cuando Erevos pasa al frente o se abre su pantalla LoRa: si la enciendes con Erevos en segundo plano, se conecta, y llegan sus mensajes LoRa, solo cuando abres Erevos.
+- **Sigue conectada** mientras Erevos funciona, y se vuelve a conectar sola cuando la radio vuelve a estar al alcance. Una radio que no se ha conectado en una hora se busca luego cada diez minutos, también en segundo plano, y en seguida cuando Erevos pasa al frente o se abre su pantalla LoRa.
   **Desactivar LoRa** devuelve a la radio su rol y su GPS, si está conectada, y luego la desconecta y la olvida. Los
   chats ocultos nunca van por LoRa.
 - **Ajustes de la radio:** además de la región, **Saltos** (cuántas veces pueden pasarse un mensaje las radios, 3 lo

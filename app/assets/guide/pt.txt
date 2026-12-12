@@ -619,7 +619,7 @@ que você configure um rádio, e só no Android.
   rádio que pergunta o nome dele, então dê a ele um nome que não diga nada sobre você, no app Meshtastic. **Anunciados
   a todos ao alcance** devolve a função e o GPS dele, depois de um aviso; uma posição fixa volta a ser definida no app
   Meshtastic. Se o rádio não mantiver as configurações, a tela do LoRa diz isso.
-- **Ele continua conectado** enquanto o Erevos roda, e se conecta de novo sozinho quando o rádio volta ao alcance. Um rádio que não se conectou por uma hora só é procurado quando o Erevos vem para a frente ou a tela LoRa abre: ligado com o Erevos em segundo plano, ele se conecta, e as mensagens LoRa chegam, só quando o Erevos abrir.
+- **Ele continua conectado** enquanto o Erevos roda, e se conecta de novo sozinho quando o rádio volta ao alcance. Um rádio que não se conectou por uma hora passa a ser procurado a cada dez minutos, também em segundo plano, e na hora quando o Erevos vem para a frente ou a tela LoRa abre.
   **Desativar o LoRa** devolve ao rádio a função e o GPS dele, se estiver conectado, e depois o desconecta e o
   esquece. As conversas ocultas nunca vão por LoRa.
 - **Configurações do rádio:** além da região, **Saltos** (quantas vezes os rádios podem repassar uma mensagem, 3 o

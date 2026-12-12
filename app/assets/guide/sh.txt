@@ -600,7 +600,7 @@ postavite radio, i samo na Androidu.
   mu u aplikaciji Meshtastic dajte ime koje ništa ne govori o vama. **Javlja se svima u dometu** vraća ulogu i GPS,
   nakon upozorenja; fiksna pozicija ponovo se postavlja u aplikaciji Meshtastic. Ako radio ne zadrži postavke, LoRa
   ekran to kaže.
-- **Ostaje povezan** dok Erevos radi, i sam se ponovo povezuje kad se radio vrati u domet. Radio koji se nije povezao sat vremena traži se samo kad Erevos dođe naprijed ili se otvori njegov LoRa ekran: upaljen dok je Erevos u pozadini, povezuje se, i njegove LoRa poruke stižu, tek kad otvoriš Erevos. **Isključi LoRa** vraća
+- **Ostaje povezan** dok Erevos radi, i sam se ponovo povezuje kad se radio vrati u domet. Radio koji se nije povezao sat vremena traži se zatim svakih deset minuta, i u pozadini, a odmah kad Erevos dođe naprijed ili se otvori njegov LoRa ekran. **Isključi LoRa** vraća
   radiju ulogu i GPS, ako je povezan, a zatim prekida vezu s njim i zaboravlja ga. Skriveni razgovori nikad ne idu
   preko LoRa veze.
 - **Postavke radija:** osim regije, **Skokovi** (koliko puta radiji smiju prenijeti poruku dalje, obično 3),

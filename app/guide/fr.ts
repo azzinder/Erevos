@@ -655,7 +655,7 @@ tant que tu ne configures pas de radio, et sur Android seulement.
   une radio qui demande son nom, alors donne-lui un nom qui ne dit rien de toi, dans l’app Meshtastic. **Annoncés à tous
   à portée** remet son rôle et son GPS, après un avertissement ; une position fixe se redéfinit dans l’app Meshtastic.
   Si la radio ne garde pas les réglages, l’écran LoRa le dit.
-- **Elle reste connectée** tant qu’Erevos tourne, et se reconnecte toute seule quand la radio revient à portée. Une radio qui ne s’est pas connectée depuis une heure n’est cherchée que quand Erevos revient au premier plan ou que son écran LoRa s’ouvre : allumée pendant qu’Erevos est en arrière-plan, elle se connecte, et ses messages LoRa arrivent, seulement quand tu ouvres Erevos.
+- **Elle reste connectée** tant qu’Erevos tourne, et se reconnecte toute seule quand la radio revient à portée. Une radio qui ne s’est pas connectée depuis une heure est ensuite cherchée toutes les dix minutes, en arrière-plan aussi, et tout de suite quand Erevos revient au premier plan ou que son écran LoRa s’ouvre.
   **Désactiver LoRa** rend à la radio son rôle et son GPS, si elle est connectée, puis la déconnecte et l’oublie. Les
   discussions masquées ne passent jamais par LoRa.
 - **Réglages de la radio :** en plus de la région, **Relais** (combien de fois un message peut être retransmis par les

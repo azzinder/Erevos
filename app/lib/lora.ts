@@ -66,7 +66,7 @@ export type LoraState = {
  * How long things take, milliseconds; shorter in the checks. `restartWithin`: how long a radio given
  * new settings may take to go down and restart, after which it is taken to need none.
  */
-export type LoraTiming = { reconnectAfter: number; answerWithin: number; retryAfter: number; dropAfter: number; restartWithin?: number; quietAfter?: number };
+export type LoraTiming = { reconnectAfter: number; answerWithin: number; retryAfter: number; dropAfter: number; restartWithin?: number; quietAfter?: number; slowEvery?: number };
 
 const TIMING: LoraTiming = { reconnectAfter: 30_000, answerWithin: 5_000, retryAfter: 30_000, dropAfter: 15 * 60_000, restartWithin: 20_000 };
 
@@ -74,11 +74,13 @@ const TIMING: LoraTiming = { reconnectAfter: 30_000, answerWithin: 5_000, retryA
 // at `base`, then twice as long each time, at most ten times `base` (5 minutes). A radio turned off
 // was tried every 30 s for ever, each a Bluetooth link of half a minute. Once linked, it starts anew.
 /**
- * After this long (ms) with no link to the radio, it is no longer tried by itself in the background,
- * only as Erevos comes to the front or its LoRa screen opens (tryNow), #208: a radio turned off or
- * left at home is not looked for every five minutes all day.
+ * After this long (ms) with no link to the radio, it is tried by itself only every LINK_SLOW_EVERY,
+ * in the background too, and at once as Erevos comes to the front or its LoRa screen opens (tryNow),
+ * #208: a radio turned off or left at home is not looked for every few minutes all day, and one
+ * turned on again links within ten minutes, Erevos open or not.
  */
 export const LINK_QUIET_AFTER = 60 * 60_000;
+export const LINK_SLOW_EVERY = 10 * 60_000;
 
 export function reconnectWait(base: number, tries: number): number {
   return Math.min(base * 2 ** Math.max(0, tries - 1), base * 10);
@@ -283,10 +285,10 @@ export class Lora {
   private reconnect: Timer | null = null;
   // Tries in a row that did not link (reconnectWait).
   private failedTries = 0;
-  // Since when no try linked (0 while linked), and whether it waits for Erevos to come to the front
-  // to try again, as it stopped trying by itself (LINK_QUIET_AFTER).
+  // Since when no try linked (0 while linked), and whether it is tried only every ten minutes now
+  // (LINK_QUIET_AFTER, LINK_SLOW_EVERY).
   private downSince = 0;
-  private waitsFront = false;
+  private slow = false;
   private readonly gathering = new Map<string, Gathering>();
   private readonly done: string[] = [];
   private kept: { text: string; at: number }[] = [];
@@ -320,9 +322,9 @@ export class Lora {
    * Not counted anew: should it fail, the next wait is as long as before.
    */
   tryNow(): void {
-    if (!this.address || this.status !== 'down' || (!this.reconnect && !this.waitsFront)) return;
-    if (this.reconnect) clearTimeout(this.reconnect);
-    this.waitsFront = false;
+    if (!this.address || this.status !== 'down' || !this.reconnect) return;
+    clearTimeout(this.reconnect);
+    this.reconnect = null;
     this.connect();
   }
 
@@ -340,7 +342,7 @@ export class Lora {
     this.reconnect = null;
     this.failedTries = 0;
     this.downSince = 0;
-    this.waitsFront = false;
+    this.slow = false;
     this.idle();
     this.queue = [];
     for (const track of this.tracks.values()) track.queued = 0;
@@ -771,7 +773,7 @@ export class Lora {
     } else if (state === 'up') {
       this.failedTries = 0;
       this.downSince = 0;
-      this.waitsFront = false;
+      this.slow = false;
       // Linked: it tells its settings first, then what it hears.
       this.status = 'starting';
       this.mesh.write(wantConfig(CONFIG_ONLY));
@@ -785,14 +787,15 @@ export class Lora {
       this.failedTries += 1;
       const now = Date.now();
       if (!this.downSince) this.downSince = now;
-      if (again && !this.reconnect && !this.waitsFront) {
-        if (now - this.downSince < (this.timing.quietAfter ?? LINK_QUIET_AFTER)) {
-          this.reconnect = setTimeout(() => this.connect(), reconnectWait(this.timing.reconnectAfter, this.failedTries));
-        } else {
-          // Not tried by itself any more: as Erevos comes to the front it is (tryNow).
-          this.waitsFront = true;
-          note('lora', 'link-waits-front');
+      if (again && !this.reconnect) {
+        const quiet = now - this.downSince >= (this.timing.quietAfter ?? LINK_QUIET_AFTER);
+        if (quiet && !this.slow) {
+          // From now on every ten minutes, in the background too; at once as Erevos comes to the front (tryNow).
+          this.slow = true;
+          note('lora', 'link-slow');
         }
+        const wait = quiet ? (this.timing.slowEvery ?? LINK_SLOW_EVERY) : reconnectWait(this.timing.reconnectAfter, this.failedTries);
+        this.reconnect = setTimeout(() => this.connect(), wait);
       }
     }
     this.changed();

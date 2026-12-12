@@ -27,7 +27,8 @@ and 0.1.15 never came out.
   The log for testing says which kind of key was used.
 - **LoRa with no radio near** (#208): a message waiting to go over LoRa is no longer tried, and noted, every minute
   while no radio is linked; the log says once that it waits for the radio. A radio that has not linked for an hour
-  is no longer looked for in the background, only each time Erevos comes to the front or its LoRa screen opens.
+  is then looked for every ten minutes, in the background too, and at once each time Erevos comes to the front or
+  its LoRa screen opens.
 
 - **How many are new, on a pinned face** (#210): a face in the row of pinned chats with something new shows how
   many on its corner, as the Trash does, besides its ring; a muted chat shows none.

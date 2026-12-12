@@ -587,7 +587,7 @@ radio, and on Android only.
   name, so give it a name that says nothing of you, in the Meshtastic app. **Said to all in reach** puts its role and
   GPS back, after a warning; a fixed position is set again in the Meshtastic app. If the radio does not keep the
   settings, the LoRa screen says so.
-- **It stays linked** while Erevos runs, and links again by itself when the radio comes back in reach. A radio that has not linked for an hour is looked for only when Erevos comes to the front or its LoRa screen opens: one turned on while Erevos is in the background links, and its LoRa messages come, once you open Erevos. **Turn LoRa
+- **It stays linked** while Erevos runs, and links again by itself when the radio comes back in reach. A radio that has not linked for an hour is then looked for every ten minutes, in the background too, and at once when Erevos comes to the front or its LoRa screen opens. **Turn LoRa
   off** gives the radio back its role and GPS, if it is linked, then unlinks it and forgets it. Hidden chats never go
   over LoRa.
 - **The radio's settings:** besides the region, **Hops** (how many times a message may be passed on by the radios, 3

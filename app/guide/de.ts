@@ -661,7 +661,7 @@ dazwischen. Es ist aus, solange du kein Funkgerät einstellst, und nur auf Andro
   her; eine feste Position wird in der Meshtastic-App neu gesetzt. Wenn das Funkgerät die Einstellungen nicht behält,
   sagt der LoRa-Bildschirm es.
 - **Es bleibt verbunden**, solange Erevos läuft, und verbindet sich von selbst wieder, wenn das Funkgerät wieder in
-  Reichweite kommt. Ein Funkgerät, das eine Stunde lang nicht verbunden war, sucht Erevos nur, wenn es in den Vordergrund kommt oder sein LoRa-Bildschirm aufgeht: Schaltest du es ein, während Erevos im Hintergrund ist, verbindet es sich, und seine LoRa-Nachrichten kommen, erst wenn du Erevos öffnest. **LoRa ausschalten** gibt dem Funkgerät seine Rolle und sein GPS zurück, wenn es verbunden ist,
+  Reichweite kommt. Ein Funkgerät, das eine Stunde lang nicht verbunden war, sucht Erevos danach alle zehn Minuten, auch im Hintergrund, und sofort, wenn es in den Vordergrund kommt oder sein LoRa-Bildschirm aufgeht. **LoRa ausschalten** gibt dem Funkgerät seine Rolle und sein GPS zurück, wenn es verbunden ist,
   trennt es dann und vergisst es. Versteckte Chats gehen nie über LoRa.
 - **Einstellungen des Funkgeräts:** neben der Region **Weiterleitungen** (wie oft eine Nachricht von den Funkgeräten
   weitergegeben werden darf, üblich 3), **Leistung** (**Höchste erlaubte**, oder **Geringer**, was den Akku des

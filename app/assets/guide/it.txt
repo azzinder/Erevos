@@ -619,7 +619,7 @@ mezzo. È disattivato finché non imposti una radio, e solo su Android.
   a una radio che chiede il suo nome, quindi dalle un nome che non dica niente di te, nell’app Meshtastic.
   **Annunciati a tutti quelli a portata** rimette il suo ruolo e il GPS, dopo un avviso; una posizione fissa si
   reimposta nell’app Meshtastic. Se la radio non mantiene le impostazioni, la schermata LoRa lo dice.
-- **Resta collegata** mentre Erevos è in funzione, e si ricollega da sola quando la radio torna a portata. Una radio che non si è collegata per un’ora viene cercata solo quando Erevos torna in primo piano o si apre la sua schermata LoRa: accesa mentre Erevos è in background, si collega, e i messaggi LoRa arrivano, solo quando apri Erevos. **Disattiva
+- **Resta collegata** mentre Erevos è in funzione, e si ricollega da sola quando la radio torna a portata. Una radio che non si è collegata per un’ora viene poi cercata ogni dieci minuti, anche in background, e subito quando Erevos torna in primo piano o si apre la sua schermata LoRa. **Disattiva
   LoRa** restituisce alla radio il suo ruolo e il GPS, se è collegata, poi la scollega e la dimentica. Le chat nascoste
   non passano mai via LoRa.
 - **Impostazioni della radio:** oltre alla regione, **Salti** (quante volte le radio possono passarsi un messaggio, di

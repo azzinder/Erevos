@@ -243,7 +243,7 @@ test('pieces lost on the air are made up from the spares, and more lost than spa
 test('a radio that does not link is tried later each time, and soon again once it linked (#156)', () => {
   assert.deepEqual([1, 2, 3, 4, 5, 6, 9].map((n) => reconnectWait(30_000, n)), [30_000, 60_000, 120_000, 240_000, 300_000, 300_000, 300_000]);
   const lora = readFileSync('lib/lora.ts', 'utf8');
-  assert.match(lora, /setTimeout\(\(\) => this\.connect\(\), reconnectWait\(this\.timing\.reconnectAfter, this\.failedTries\)\)/);
+  assert.match(lora, /: reconnectWait\(this\.timing\.reconnectAfter, this\.failedTries\);\s*this\.reconnect = setTimeout\(\(\) => this\.connect\(\), wait\);/);
   assert.match(lora, /state === 'up'\) \{\n\s+this\.failedTries = 0;/);
 });
 
@@ -267,10 +267,10 @@ test('a radio waiting to be tried again is tried at once as Erevos comes to the 
   assert.match(radio, /AppState\.addEventListener\('change', \(state\) => \{\n\s+if \(state === 'active'\) lora\.tryNow\(\);/);
 });
 
-test('a radio away for an hour is no longer tried by itself, only as Erevos comes to the front (#208)', async () => {
+test('a radio away for an hour is tried every ten minutes only, in the background too (#208)', async () => {
   const air: Radio[] = [];
-  // Tried every 5 ms; «an hour» here is 60 ms.
-  const quick: LoraTiming = { ...FAST, reconnectAfter: 5, quietAfter: 60 };
+  // Tried every 5 ms; «an hour» here is 60 ms, «ten minutes» 80 ms.
+  const quick: LoraTiming = { ...FAST, reconnectAfter: 5, quietAfter: 60, slowEvery: 80 };
   const a = phone(air, 0x0a0b0c0f, quick);
   a.lora.turnOn('AA:BD');
   await until('the link', () => a.links.length === 1);
@@ -283,22 +283,23 @@ test('a radio away for an hour is no longer tried by itself, only as Erevos come
   a.radio.up = false;
   a.lora.meshState('down', 'Out of reach');
   await until('tried a few times', () => a.radio.connects >= 4);
+  await new Promise((r) => setTimeout(r, 150));
+  // Slow now: in 200 ms, two or three tries, not forty.
+  const slowFrom = a.radio.connects;
   await new Promise((r) => setTimeout(r, 200));
-  const stopped = a.radio.connects;
-  await new Promise((r) => setTimeout(r, 100));
-  assert.equal(a.radio.connects, stopped, 'no more tries by itself');
+  const slowTries = a.radio.connects - slowFrom;
+  assert.ok(slowTries >= 1 && slowTries <= 3, `tries while slow: ${slowTries}`);
   assert.equal(a.lora.state().status, 'down');
-  // Erevos comes to the front: tried once, and not again by itself if still away.
+  // Erevos comes to the front: tried at once.
+  const before = a.radio.connects;
   a.lora.tryNow();
-  assert.equal(a.radio.connects, stopped + 1);
-  await new Promise((r) => setTimeout(r, 60));
-  assert.equal(a.radio.connects, stopped + 1);
-  // Back in reach: the next time at the front links it, and the hour counts anew.
+  assert.equal(a.radio.connects, before + 1);
+  // Turned on again, Erevos in the background: the next slow try links it, and the hour counts anew.
   a.radio.connect = Radio.prototype.connect.bind(a.radio);
-  a.lora.tryNow();
-  await until('linked again', () => a.lora.state().status !== 'down' && a.lora.state().status !== 'connecting');
+  await until('linked again by itself', () => a.lora.state().status !== 'down' && a.lora.state().status !== 'connecting');
   a.lora.turnOff();
-  assert.match(readFileSync('lib/lora.ts', 'utf8'), /export const LINK_QUIET_AFTER = 60 \* 60_000;/);
+  const lora = readFileSync('lib/lora.ts', 'utf8');
+  assert.match(lora, /export const LINK_QUIET_AFTER = 60 \* 60_000;\nexport const LINK_SLOW_EVERY = 10 \* 60_000;/);
 });
 
 test('a radio turned on links, tells its name and region, and is one slow link', async () => {
