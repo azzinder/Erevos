@@ -41,6 +41,10 @@ export interface Look {
   wallpaperBlur: number;
   /** The letters of every text: the style's own, or the phone's, a serif or a monospace instead (theme/colors.ts applyStyle). */
   font: FontChoice;
+  /** How heavy names, titles and the text are drawn, each by itself (#198; theme/fonts.ts applyLookShape). */
+  nameWeight: WeightChoice;
+  titleWeight: WeightChoice;
+  bodyWeight: WeightChoice;
   /** How large the text of the messages is in a chat (TEXT_SCALE). */
   textSize: TextSize;
   /** Clear view (Καθαρή όψη, theme/clear.ts): for people who see little; over every other choice here. */
@@ -71,8 +75,15 @@ export const WALLPAPERS: Wallpaper[] = ['auto', 'plain', 'dots', 'grid', 'stripe
 export type BubbleShape = 'round' | 'square' | 'line';
 export const BUBBLE_SHAPES: BubbleShape[] = ['round', 'square', 'line'];
 
-export type FontChoice = 'style' | 'sans' | 'serif' | 'mono';
-export const FONT_CHOICES: FontChoice[] = ['style', 'sans', 'serif', 'mono'];
+export type FontChoice = 'style' | 'sans' | 'tight' | 'round' | 'serif' | 'mono';
+export const FONT_CHOICES: FontChoice[] = ['style', 'sans', 'tight', 'round', 'serif', 'mono'];
+
+/** How heavy a kind of text is drawn (#198): as the style or the ready-made look has it, or a weight chosen over it. */
+export type WeightChoice = 'style' | '300' | '400' | '500' | '700' | '800';
+/** For names (the strong lines of a list) and for titles: plain, bold or very bold. */
+export const STRONG_WEIGHTS: WeightChoice[] = ['style', '500', '700', '800'];
+/** For the text itself, of messages and of the line under a name: light to bold. */
+export const BODY_WEIGHTS: WeightChoice[] = ['style', '300', '400', '500', '700'];
 
 export type TextSize = 'small' | 'normal' | 'large' | 'larger';
 export const TEXT_SIZES: TextSize[] = ['small', 'normal', 'large', 'larger'];
@@ -98,6 +109,9 @@ export const DEFAULT_LOOK: Look = {
   wallpaperPhoto: null,
   wallpaperBlur: 25,
   font: 'sans',
+  nameWeight: 'style',
+  titleWeight: 'style',
+  bodyWeight: 'style',
   textSize: 'normal',
   motion: true,
   liveWhere: true,
@@ -164,6 +178,9 @@ export function checkedLook(value: unknown): Look {
     wallpaperPhoto: isPhotoRef(o.wallpaperPhoto) ? { id: o.wallpaperPhoto.id, key: o.wallpaperPhoto.key } : null,
     wallpaperBlur: checkedBlur(o.wallpaperBlur),
     font: pick(FONT_CHOICES, o.font, KEPT_LOOK.font),
+    nameWeight: pick(STRONG_WEIGHTS, o.nameWeight, 'style'),
+    titleWeight: pick(STRONG_WEIGHTS, o.titleWeight, 'style'),
+    bodyWeight: pick(BODY_WEIGHTS, o.bodyWeight, 'style'),
     textSize: pick(TEXT_SIZES, o.textSize, KEPT_LOOK.textSize),
     motion: o.motion !== false,
     liveWhere: o.liveWhere !== false,

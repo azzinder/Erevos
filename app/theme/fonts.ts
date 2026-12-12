@@ -9,6 +9,9 @@ import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
 import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
+import { Comfortaa_400Regular } from '@expo-google-fonts/comfortaa/400Regular';
+import { Comfortaa_600SemiBold } from '@expo-google-fonts/comfortaa/600SemiBold';
+import { Comfortaa_700Bold } from '@expo-google-fonts/comfortaa/700Bold';
 import { Commissioner_400Regular } from '@expo-google-fonts/commissioner/400Regular';
 import { Commissioner_600SemiBold } from '@expo-google-fonts/commissioner/600SemiBold';
 import { Commissioner_700Bold } from '@expo-google-fonts/commissioner/700Bold';
@@ -48,6 +51,57 @@ const FACES: Record<Own, { fonts: Fonts; sources: Record<string, FontSource> }> 
     sources: { Inter_400Regular, Inter_500Medium, Inter_600SemiBold },
   },
 };
+
+// «Narrow» letters over any style (#198): Inter Tight, which Modernist and Neon are set in.
+let tightReady = false;
+let tightLoading: Promise<void> | null = null;
+
+/** Loads the narrow letters (once); never rejects. If they fail, the text shows in the system font. */
+export function ensureTightFonts(): Promise<void> {
+  tightLoading ??= loadAsync(TIGHT.sources).then(
+    () => {
+      tightReady = true;
+    },
+    () => undefined,
+  );
+  return tightLoading;
+}
+
+/** The narrow letters for the shape tokens: null until loaded. */
+export function tightFonts(): Fonts | null {
+  return tightReady ? TIGHT.fonts : null;
+}
+
+// «Rounded» letters over any style (#198): Comfortaa, which has Greek letters and the accented
+// ones of every language of the app. Loaded only when chosen.
+const ROUND: { fonts: Fonts; sources: Record<string, FontSource> } = {
+  fonts: { regular: 'Comfortaa_400Regular', semibold: 'Comfortaa_600SemiBold', bold: 'Comfortaa_700Bold' },
+  sources: { Comfortaa_400Regular, Comfortaa_600SemiBold, Comfortaa_700Bold },
+};
+let roundReady = false;
+let roundLoading: Promise<void> | null = null;
+
+/** Loads the rounded letters (once); never rejects. If they fail, the text shows in the system font. */
+export function ensureRoundFonts(): Promise<void> {
+  roundLoading ??= loadAsync(ROUND.sources).then(
+    () => {
+      roundReady = true;
+    },
+    () => undefined,
+  );
+  return roundLoading;
+}
+
+/** The rounded letters for the shape tokens: null until loaded. */
+export function roundFonts(): Fonts | null {
+  return roundReady ? ROUND.fonts : null;
+}
+
+/** The letters a font choice brings with it, loaded: the narrow or the rounded ones; undefined for a choice that has none of its own. */
+export const ensureChosenFonts = (font: string | undefined): Promise<void> | undefined =>
+  font === 'tight' ? ensureTightFonts() : font === 'round' ? ensureRoundFonts() : undefined;
+/** Whether the letters of a font choice are still to load. */
+export const chosenFontsMissing = (font: string): boolean => (font === 'tight' && !tightReady) || (font === 'round' && !roundReady);
 
 const ready = new Set<StyleName>();
 const loading = new Map<StyleName, Promise<void>>();
@@ -105,5 +159,14 @@ export function clearFonts(): Fonts | null {
  */
 export function applyLookShape(look: Look): void {
   applyStyle(look.style, styleFonts(look.style), look.look, look.font);
-  if (look.clear) shape.fonts = clearFonts();
+  // Narrow or rounded letters chosen over the style's: its three faces, in place of the style's own.
+  if (look.font === 'tight') shape.fonts = tightFonts();
+  if (look.font === 'round') shape.fonts = roundFonts();
+  const chosen = <T extends string>(w: string): T | null => (w === 'style' ? null : (w as T));
+  shape.weights = { name: chosen(look.nameWeight), title: chosen(look.titleWeight), body: chosen(look.bodyWeight) };
+  if (look.clear) {
+    // Clear view keeps its own letters and weights, over every other choice.
+    shape.fonts = clearFonts();
+    shape.weights = { name: null, title: null, body: null };
+  }
 }

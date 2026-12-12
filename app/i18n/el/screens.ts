@@ -403,8 +403,6 @@ export const screens: Record<string, string> = {
   "Faces of people": "Πρόσωπα ατόμων",
   "Faces of groups": "Πρόσωπα ομάδων",
   "Ready-made": "Έτοιμα",
-  "Warm paper": "Χαρτί",
-  "Flat, warm paper and an orange accent, round bubbles; light or dark as the Theme says.": "Επίπεδη όψη, ζεστό χαρτί και πορτοκαλί χρώμα, στρογγυλά μπαλόνια· ανοιχτό ή σκούρο όπως λέει το Θέμα.",
   "Call {name} back": "Κάλεσε πίσω: {name}",
   "Starred": "Με αστέρι",
   "Waits here": "Περιμένει εδώ",

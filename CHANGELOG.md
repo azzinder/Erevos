@@ -12,6 +12,14 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Ready-made looks, narrow letters and three weights (#198)**: under Appearance the styles are now
+  cards like the ready-made one, each with its colours beside it and a line that says what it is.
+  «Warm paper» is now called «Offset», so «Paper» is there once. Eight more are new: Riso, Kraft,
+  Newsprint and Blueprint in the spirit of Offset, and Amber, Frost, E-ink and Red room, each a
+  terminal in one colour as Matrix is. The four papers follow the Theme, each with a dark paper of
+  its own at night. Under Font there are «Narrow» and «Rounded» letters, and «The style's own» says which letters it means
+  now. Names, titles and the text each have a weight of their own: names and titles from normal
+  to very bold, the text from thin to bold.
 - **Chats on other networks have real faces (#200)**: a chat on Matrix, XMPP, Nostr or SMS without a
   picture was a grey tile that said «[m]» or «SMS», and Matrix and XMPP pictures were always round.
   They now have the same face as an Erevos chat, in its colours and in the shape you chose for

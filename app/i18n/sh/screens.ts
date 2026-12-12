@@ -404,8 +404,6 @@ export const screens: Record<string, string> = {
   "Faces of people": "Lica osoba",
   "Faces of groups": "Lica grupa",
   "Ready-made": "Gotovo",
-  "Warm paper": "Topli papir",
-  "Flat, warm paper and an orange accent, round bubbles; light or dark as the Theme says.": "Ravno, topli papir i narandžasti naglasak, okrugli oblačići; svijetlo ili tamno kako kaže Tema.",
   "Call {name} back": "Uzvrati poziv: {name}",
   "Starred": "Sa zvjezdicom",
   "Waits here": "Čeka ovdje",
