@@ -57,7 +57,7 @@ test('it draws over the rest of the look, which stays kept as chosen', () => {
   assert.match(read('components/ui.tsx'), /clear \? clearSized\(\{ \.\.\.variants\[variant\], \.\.\.StyleSheet\.flatten\(style\) \}, clearSize\) : null,/);
   // After the screen's own style, so a size set there grows too.
   assert.match(read('components/ui.tsx'), /        style,\n        \/\/ Clear view[^\n]*\n        clear \? clearSized/);
-  assert.match(read('app/appearance.tsx'), /title=\{t\('Clear view'\)\}[\s\S]*?onPress=\{\(\) => void setLook\(\{ clear: !look\.clear \}\)\}/);
+  assert.match(read('app/appearance.tsx'), /title=\{t\('Easy-read view'\)\}[\s\S]*?onPress=\{\(\) => void setLook\(\{ clear: !look\.clear \}\)\}/);
 });
 
 test('its own choices: three letter sizes, stronger contrast, still screens', () => {

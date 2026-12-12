@@ -435,7 +435,7 @@ export const settings: Record<string, string> = {
   'Normal': 'Normal',
   "Bottom bar": "Untere Leiste",
   "Its icons, their colours, its design and its words": "Ihre Symbole, deren Farben, ihre Form und ihre Wörter",
-  "Clear view keeps its own bar, with large buttons and their words. What you choose here shows once Clear view is off.": "Die Klare Ansicht behält ihre eigene Leiste, mit großen Tasten und ihren Wörtern. Was du hier wählst, zeigt sich, sobald die Klare Ansicht aus ist.",
+  "Easy-read view keeps its own bar, with large buttons and their words. What you choose here shows once Easy-read view is off.": "Die Gut lesbare Ansicht behält ihre eigene Leiste, mit großen Tasten und ihren Wörtern. Was du hier wählst, zeigt sich, sobald die Gut lesbare Ansicht aus ist.",
   "Design of the bar": "Form der Leiste",
   "Words under the icons": "Wörter unter den Symbolen",
   "The chosen tab always stands out by more than its colour, and a screen reader is told every tab by its name, with or without the words.": "Der gewählte Reiter hebt sich immer durch mehr als seine Farbe ab, und ein Screenreader nennt jeden Reiter beim Namen, mit oder ohne Wörter.",

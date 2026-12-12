@@ -41,7 +41,7 @@ Makers and licences are as the projects' own packages and files state them.
 | [react-native-svg](https://github.com/react-native-community/react-native-svg) | Horcrux and the React Native community | MIT | Drawing the stickers |
 | [Electron](https://github.com/electron/electron) | The Electron contributors (a project of the OpenJS Foundation) | MIT; it carries Chromium (BSD-3-Clause, The Chromium Authors) and Node.js (MIT) | The computer app |
 | [Inter and Inter Tight](https://github.com/rsms/inter) | The Inter Project Authors (Rasmus Andersson) | SIL OFL 1.1 | The fonts of the Modernist and Nocturne looks |
-| [Commissioner](https://github.com/kosbarts/Commissioner) | The Commissioner Project Authors (Kostas Bartsokas) | SIL OFL 1.1 | The letters of Clear view |
+| [Commissioner](https://github.com/kosbarts/Commissioner) | The Commissioner Project Authors (Kostas Bartsokas) | SIL OFL 1.1 | The letters of Easy-read view |
 <!-- main:end -->
 
 ## Other works
@@ -50,7 +50,7 @@ Copied into Erevos or used by it, but not installed as packages.
 
 <!-- other:start -->
 - **Fonts: Inter and Inter Tight.** Copyright The Inter Project Authors ([Inter](https://github.com/rsms/inter) and [Inter Tight](https://github.com/rsms/inter-tight), by Rasmus Andersson), under the SIL Open Font License 1.1. The app carries the font files that Expo packages as `@expo-google-fonts/inter` and `@expo-google-fonts/inter-tight` (MIT for the packaging, OFL for the fonts; the licence text is in each package as `LICENSE_FONT`) and loads them in `app/theme/fonts.ts`.
-- **Font: Commissioner.** Copyright The Commissioner Project Authors ([Commissioner](https://github.com/kosbarts/Commissioner), by Kostas Bartsokas), under the SIL Open Font License 1.1. The app carries the font files that Expo packages as `@expo-google-fonts/commissioner` (MIT for the packaging, OFL for the fonts) and loads them in `app/theme/fonts.ts`, only while Clear view is on.
+- **Font: Commissioner.** Copyright The Commissioner Project Authors ([Commissioner](https://github.com/kosbarts/Commissioner), by Kostas Bartsokas), under the SIL Open Font License 1.1. The app carries the font files that Expo packages as `@expo-google-fonts/commissioner` (MIT for the packaging, OFL for the fonts) and loads them in `app/theme/fonts.ts`, only while Easy-read view is on.
 - **Font: Comfortaa.** Copyright 2011 The Comfortaa Project Authors ([Comfortaa](https://github.com/alexeiva/comfortaa), by Johan Aakerlund), under the SIL Open Font License 1.1. The app carries the font files that Expo packages as `@expo-google-fonts/comfortaa` (MIT for the packaging, OFL for the fonts) and loads them in `app/theme/fonts.ts`, only while «Rounded» letters are chosen.
 - **Stickers: Tux.** Tux, the Linux penguin, was drawn by Larry Ewing with The GIMP, who allows the image to be used and modified provided that he and The GIMP are acknowledged. Erevos's Tux stickers (`app/lib/sticker-tux.ts`) are cut from the vector drawing in the [logos collection](https://github.com/gilbarbara/logos) by Gil Barbara and its contributors, which the comment at the top of that file records as CC0 1.0. Nothing is downloaded: each phone draws the stickers itself.
 - **Matrix emoji for checking a chat.** The 64 pictures and their names (`app/lib/sas-emoji.ts`) are the table in the [Matrix specification](https://github.com/matrix-org/matrix-spec) (`data-definitions/sas-emoji.json`, Apache-2.0, by The Matrix.org Foundation); the Greek names are added here.

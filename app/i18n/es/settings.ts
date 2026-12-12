@@ -435,7 +435,7 @@ export const settings: Record<string, string> = {
   'Normal': 'Normal',
   "Bottom bar": "Barra inferior",
   "Its icons, their colours, its design and its words": "Sus iconos, sus colores, su diseño y sus palabras",
-  "Clear view keeps its own bar, with large buttons and their words. What you choose here shows once Clear view is off.": "La Vista clara mantiene su propia barra, con botones grandes y sus palabras. Lo que elijas aquí se verá cuando la Vista clara esté desactivada.",
+  "Easy-read view keeps its own bar, with large buttons and their words. What you choose here shows once Easy-read view is off.": "La Vista de lectura fácil mantiene su propia barra, con botones grandes y sus palabras. Lo que elijas aquí se verá cuando la Vista de lectura fácil esté desactivada.",
   "Design of the bar": "Diseño de la barra",
   "Words under the icons": "Palabras bajo los iconos",
   "The chosen tab always stands out by more than its colour, and a screen reader is told every tab by its name, with or without the words.": "La pestaña elegida siempre destaca por algo más que su color, y un lector de pantalla dice cada pestaña por su nombre, con o sin palabras.",
