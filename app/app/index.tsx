@@ -969,7 +969,7 @@ function Home() {
       <View style={[styles.brand, { flex: 1, minWidth: 0 }]}>
         {/* As wide as the bar leaves it, so a long greeting is fitted to that room (#145 Η). */}
         <View style={{ flex: 1, minWidth: 0 }}>
-          <GradientWords words={greetingLine} size={wide ? 40 : 30} lines={2} />
+          <GradientWords words={greetingLine} size={wide ? 46 : 38} lines={2} />
           <Text variant="caption" tone="muted" numberOfLines={1}>
             {t('Your summary for today')}
           </Text>

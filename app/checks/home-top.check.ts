@@ -144,9 +144,10 @@ test('a chat swiped read waits for its Undo before it is read; a long greeting i
   assert.match(home, /offerUndo\(\{\s*text: t\('Marked read in a moment, as if you opened it\.'\)/);
   assert.match(home, /\}, UNDO_SHOWS \* 1000\);/);
   const top = readFileSync(new URL('../components/home-top.tsx', import.meta.url), 'utf8');
-  // On a phone the phone's own text layout fits the greeting to its room on one line, letter by
-  // letter in the gradient's colours: no hand measure, no SVG text, which cut the name (#172).
-  assert.match(top, /numberOfLines=\{lines\} adjustsFontSizeToFit minimumFontScale=\{GREETING_SMALLEST\}/);
+  // On a phone the laid-out lines tell whether the greeting fitted, letter by letter in the
+  // gradient's colours: no SVG text, which cut the name (#172), no adjustsFontSizeToFit, which
+  // shrank it to half (#193).
+  assert.match(top, /onTextLayout=\{\(e\) => \{\n\s+if \(greetingTooWide\(e\.nativeEvent\.lines\.length, wanted, shown, least\)\) setFit/);
   assert.doesNotMatch(top, /SvgText|textLength/);
   const { gradientAt, GREETING_SMALLEST } = await import('../lib/home-summary');
   assert.equal(gradientAt('#000000', '#808080', '#FFFFFF', 0), '#000000');

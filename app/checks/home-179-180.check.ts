@@ -20,10 +20,10 @@ const alphaOf = (rgba: string) => Number(/,\s*([\d.]+)\)$/.exec(rgba)![1]);
 test('the greeting: the greeting by the hour on one line, the name on the next, both large (#179)', () => {
   const index = read('app/index.tsx');
   assert.match(index, /t\('\{greeting\},\\n\{name\}'/);
-  assert.match(index, /<GradientWords words=\{greetingLine\} size=\{wide \? 40 : 30\} lines=\{2\} \/>/);
+  assert.match(index, /<GradientWords words=\{greetingLine\} size=\{wide \? 46 : 38\} lines=\{2\} \/>/);
   for (const lang of ['de', 'el', 'es', 'fr', 'it', 'pt', 'sh']) assert.match(read(`i18n/${lang}/screens.ts`), /"\{greeting\},\\n\{name\}": "\{greeting\},\\n\{name\}"/, lang);
   const top = read('components/home-top.tsx');
-  assert.match(top, /numberOfLines=\{lines\} adjustsFontSizeToFit/);
+  assert.doesNotMatch(top, /adjustsFontSizeToFit/);
   assert.match(top, /accessibilityLabel=\{words\.replace\(\/\\n\/g, ' '\)\}/);
 });
 

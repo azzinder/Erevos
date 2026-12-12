@@ -52,8 +52,16 @@ export function gradientAt(from: string, mid: string, to: string, at: number): s
 // widest Greek capitals and «ώ»; a little over, so nothing is cut).
 const GREETING_LETTER = 0.66;
 
+/** How much smaller the greeting gets each time its laid-out lines show a word broke (#193). */
+export const GREETING_STEP = 0.92;
+
+/** Whether the greeting, laid out on `laid` lines, broke a word onto a line of its own and may still get smaller (#193). */
+export function greetingTooWide(laid: number, wanted: number, shown: number, least: number): boolean {
+  return laid > wanted && shown > least;
+}
+
 /**
- * The greeting's size in the browser (#183): `size`, or less so its longest line fits `room`
+ * The greeting's first size (#183, on phones too since #193): `size`, or less so its longest line fits `room`
  * pixels; never under GREETING_SMALLEST of it. Unmeasured (`room` 0), `size`.
  */
 export function webGreetingSize(words: string, size: number, room: number): number {

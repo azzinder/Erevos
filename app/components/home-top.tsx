@@ -9,7 +9,7 @@ import { Platform, Pressable, ScrollView, View, type TextStyle } from 'react-nat
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 import { press } from '../lib/haptics';
-import { gradientAt, GREETING_SMALLEST, shownReminder, unreadSummary, webGreetingSize } from '../lib/home-summary';
+import { gradientAt, GREETING_SMALLEST, GREETING_STEP, greetingTooWide, shownReminder, unreadSummary, webGreetingSize } from '../lib/home-summary';
 import { t, plural } from '../lib/i18n';
 import { rowTime, shownName, type InboxRow } from '../lib/inbox';
 import { live } from '../lib/live-place';
@@ -39,11 +39,19 @@ export function GradientWords({ words, size = 40, lines = 1 }: { words: string; 
   const { colors } = useTheme();
   const mid = greetingMid(colors);
   const font = fontStyle('800') ?? {};
-  // The browser has no adjustsFontSizeToFit: there the letters shrink to the room the column has,
-  // so a word never breaks in two («Καλησπέρ / α» on the computer, #183).
+  // First guess from the room the column has, so a word never breaks in two («Καλησπέρ / α» on the
+  // computer, #183). On a phone the laid-out lines then tell whether it fitted: while a word still
+  // breaks onto a line of its own, a step smaller (#193). The phone's own shrink-to-fit is not
+  // used: with every letter in its own colour it shrank the letters to its least, half, and kept
+  // the full line spacing (APK 134: a tiny «Καλημέρα, / ΝΕΚΤΑΡΙΕ» far apart).
   const [room, setRoom] = useState(0);
-  const shown = Platform.OS === 'web' ? webGreetingSize(words, size, room) : size;
+  const [fit, setFit] = useState(1);
+  useEffect(() => setFit(1), [words, room, size]);
+  const wanted = Math.min(lines, words.split('\n').length);
+  const least = Math.round(size * GREETING_SMALLEST);
+  const shown = Math.max(least, Math.round(webGreetingSize(words, size, room) * fit));
   const look: TextStyle = { fontSize: shown, lineHeight: Math.round(shown * 1.12), fontWeight: '800', letterSpacing: -shown * 0.033 };
+  const measure = (e: { nativeEvent: { layout: { width: number } } }) => setRoom(Math.floor(e.nativeEvent.layout.width));
   if (Platform.OS === 'web') {
     const clip = {
       backgroundImage: `linear-gradient(100deg, ${colors.text} 10%, ${mid} 60%, ${colors.accentText})`,
@@ -52,7 +60,7 @@ export function GradientWords({ words, size = 40, lines = 1 }: { words: string; 
       color: 'transparent',
     } as unknown as TextStyle;
     return (
-      <View onLayout={(e) => setRoom(e.nativeEvent.layout.width)} style={{ alignSelf: 'stretch' }}>
+      <View onLayout={measure} style={{ alignSelf: 'stretch' }}>
         <Text accessibilityRole="header" numberOfLines={lines} style={[look, font, clip]}>
           {words}
         </Text>
@@ -61,13 +69,23 @@ export function GradientWords({ words, size = 40, lines = 1 }: { words: string; 
   }
   const letters = Array.from(words);
   return (
-    <Text accessibilityRole="header" accessibilityLabel={words.replace(/\n/g, ' ')} numberOfLines={lines} adjustsFontSizeToFit minimumFontScale={GREETING_SMALLEST} style={[look, font, { color: colors.text }]}>
-      {letters.map((letter, i) => (
-        <Text key={i} style={{ color: gradientAt(colors.text, mid, colors.accentText, letters.length < 2 ? 0 : i / (letters.length - 1)) }}>
-          {letter}
-        </Text>
-      ))}
-    </Text>
+    <View onLayout={measure} style={{ alignSelf: 'stretch' }}>
+      <Text
+        accessibilityRole="header"
+        accessibilityLabel={words.replace(/\n/g, ' ')}
+        numberOfLines={shown <= least ? lines : undefined}
+        onTextLayout={(e) => {
+          if (greetingTooWide(e.nativeEvent.lines.length, wanted, shown, least)) setFit((was) => was * GREETING_STEP);
+        }}
+        style={[look, font, { color: colors.text }]}
+      >
+        {letters.map((letter, i) => (
+          <Text key={i} style={{ color: gradientAt(colors.text, mid, colors.accentText, letters.length < 2 ? 0 : i / (letters.length - 1)) }}>
+            {letter}
+          </Text>
+        ))}
+      </Text>
+    </View>
   );
 }
 

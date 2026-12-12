@@ -88,5 +88,20 @@ test('#183: the greeting shrinks to the computer\'s column instead of breaking a
   assert.equal(webGreetingSize('Καλησπέρα', 52, 2000), 52);
   const narrow = webGreetingSize('Καλησπέρα,\nΝεκτάριε', 52, 240);
   assert.ok(narrow < 52 && narrow * 0.66 * 9 <= 240);
-  assert.match(read('components/home-top.tsx'), /const shown = Platform\.OS === 'web' \? webGreetingSize\(words, size, room\) : size;/);
+  assert.match(read('components/home-top.tsx'), /const shown = Math\.max\(least, Math\.round\(webGreetingSize\(words, size, room\) \* fit\)\);/);
+});
+
+test('#193: on a phone the greeting gets a step smaller only while a word breaks, never under half', async () => {
+  const { greetingTooWide, GREETING_STEP, GREETING_SMALLEST } = await import('../lib/home-summary');
+  assert.equal(greetingTooWide(2, 2, 38, 19), false);
+  assert.equal(greetingTooWide(3, 2, 38, 19), true);
+  assert.equal(greetingTooWide(3, 2, 19, 19), false);
+  assert.ok(GREETING_STEP < 1 && GREETING_STEP > 0.8);
+  assert.ok(GREETING_SMALLEST <= 0.5);
+  const top = read('components/home-top.tsx');
+  assert.doesNotMatch(top, /adjustsFontSizeToFit/);
+  assert.match(top, /numberOfLines=\{shown <= least \? lines : undefined\}/);
+  // Big enough to be the page's title: on a phone 38, and the name «ΝΕΚΤΑΡΙΕ» fits 250 dp at it.
+  assert.match(read('app/index.tsx'), /<GradientWords words=\{greetingLine\} size=\{wide \? 46 : 38\} lines=\{2\} \/>/);
+  assert.equal(webGreetingSize('Καλημέρα,\nΝΕΚΤΑΡΙΕ', 38, 250), 38);
 });
