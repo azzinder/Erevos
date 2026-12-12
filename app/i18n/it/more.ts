@@ -75,4 +75,8 @@ export const more: Record<string, string> = {
     'Il telefono questa volta non ha potuto usare la chiave dell\'impronta o del volto. Riprova; se continua, riavvia il telefono.',
   'The phone did not answer this time. Type your password; unlocking with a fingerprint or face stays on.':
     'Il telefono non ha risposto questa volta. Inserisci la password; lo sblocco con impronta o volto resta attivo.',
+  'Renew fingerprint or face unlock': 'Rinnova lo sblocco con impronta o volto',
+  'Renew the key': 'Rinnova la chiave',
+  'The phone did not take your fingerprint or face, as its key in Erevos is of an older kind that the phone refuses after some ways of unlocking it, such as Smart Lock. A new key works every time. The phone asks for your fingerprint or face twice.':
+    'Il telefono non ha accettato la tua impronta o il tuo volto, perché la sua chiave in Erevos è di un tipo più vecchio che il telefono rifiuta dopo alcuni modi di sbloccarlo, come Smart Lock. Una chiave nuova funziona ogni volta. Il telefono chiederà la tua impronta o il tuo volto due volte.',
 };

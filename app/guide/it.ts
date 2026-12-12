@@ -3799,7 +3799,7 @@ anche così. È disattivato finché non lo attivi.
 - **Quando il telefono rifiuta la chiave:** la chiave non chiede più anche che il telefono sia
   sbloccato: su alcuni telefoni il Keystore credeva il telefono bloccato mentre era aperto, e rifiutava subito perfino
   una chiave nuova. Se Erevos continua a dire che il telefono non gli ha lasciato usare la chiave, apri con la tua
-  password e spegni e riaccendi una volta lo sblocco con impronta o volto: la nuova chiave nasce senza quella regola. Fino ad allora, riavviare il telefono lo risolve per un po’.
+  password e spegni e riaccendi una volta lo sblocco con impronta o volto: la nuova chiave nasce senza quella regola. Fino ad allora, riavviare il telefono lo risolve per un po’. Quando il telefono rifiuta una chiave fatta prima, come dopo Smart Lock, Erevos propone **Rinnova la chiave** dopo la tua password: un tocco, il telefono chiede due volte l’impronta o il volto, e la nuova chiave funziona ogni volta; ciò che apre resta uguale.
 - **Quale volto:** un volto conta solo dove Android considera forte il suo sblocco con il volto, come sul Pixel 8 e
   successivi; altrove vale l’impronta.
 - **Le password sbagliate** vengono contate come prima: un’impronta non cambia il conteggio.

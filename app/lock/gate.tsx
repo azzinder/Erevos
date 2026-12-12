@@ -11,7 +11,7 @@ import { Button, Input, Text, TextButton } from '../components/ui';
 import { mixHex, withAlpha } from '../theme/colors';
 import { useColors, useTheme } from '../theme/context';
 
-import { BiometricError, biometricOffered, biometricOfferedBefore, unlockWithBiometric } from './biometric';
+import { BiometricError, biometricOffered, biometricOfferedBefore, biometricRenewWanted, renewBiometric, skipBiometricRenew, unlockWithBiometric } from './biometric';
 import { PanicPasswordError, unlock, type LockConfig, type Unlocked } from './config';
 import { LockedOutError, lockedOutMessage } from './tries';
 import { editionName, named } from '../lib/edition';
@@ -29,6 +29,8 @@ import { openEmergencyDial, phoneStatus } from '../modules/erevos-phone';
 // the phone's Keystore until it is pressed. The panic password, when
 // one is set (config.ts), wipes Erevos as the panic button does; until Erevos stops, the screen
 // looks as after a wrong password.
+// After the password, where an older fingerprint key was refused (#208), it offers a new one
+// before Erevos opens: one tap, two prompts, or «Not now».
 export function PasswordGate({ config, onUnlock }: { config: LockConfig; onUnlock: (space: Unlocked) => Promise<void> }) {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -36,6 +38,8 @@ export function PasswordGate({ config, onUnlock }: { config: LockConfig; onUnloc
   const [biometric, setBiometric] = useState(biometricOfferedBefore);
   // The fingerprint was asked for, and Android's prompt has not shown yet: the button says so.
   const [asking, setAsking] = useState(false);
+  // The space the password opened, held while the screen offers to renew the fingerprint key (#208).
+  const [renewing, setRenewing] = useState<Unlocked | null>(null);
   const colors = useColors();
 
   useEffect(() => {
@@ -82,6 +86,10 @@ export function PasswordGate({ config, onUnlock }: { config: LockConfig; onUnloc
       const space = await unlock(config, password);
       if (space) {
         setPassword('');
+        if (await biometricRenewWanted(biometricSealer).catch(() => false)) {
+          setRenewing(space);
+          return;
+        }
         await onUnlock(space);
         return;
       }
@@ -99,6 +107,47 @@ export function PasswordGate({ config, onUnlock }: { config: LockConfig; onUnloc
     } finally {
       setBusy(false);
     }
+  }
+
+  async function renew(open: Unlocked) {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const done = await renewBiometric(biometricSealer, open, { title: named(t('Renew fingerprint or face unlock')), cancel: t('Not now') });
+      if (done === 'off') setBiometric(false);
+    } catch {
+      // Closed: nothing changed, and Erevos opens as it would have.
+    } finally {
+      setBusy(false);
+    }
+    setRenewing(null);
+    await onUnlock(open);
+  }
+
+  async function notNow(open: Unlocked) {
+    if (busy) return;
+    await skipBiometricRenew();
+    setRenewing(null);
+    await onUnlock(open);
+  }
+
+  if (renewing) {
+    return (
+      <View style={[styles.container, { backgroundColor: colors.ground }]}>
+        <View style={styles.column}>
+          <Orb>
+            <Logo />
+          </Orb>
+          <Text variant="title">{t('Renew fingerprint or face unlock')}</Text>
+          <Text tone="muted" style={styles.body}>
+            {t('The phone did not take your fingerprint or face, as its key in Erevos is of an older kind that the phone refuses after some ways of unlocking it, such as Smart Lock. A new key works every time. The phone asks for your fingerprint or face twice.')}
+          </Text>
+          <Button title={t('Renew the key')} onPress={() => void renew(renewing)} loading={busy} style={styles.stretch} />
+          <TextButton title={t('Not now')} onPress={() => void notNow(renewing)} />
+        </View>
+      </View>
+    );
   }
 
   return (

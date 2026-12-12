@@ -116,6 +116,13 @@ export function logKind(said: string): string {
 }
 
 const ENTRY = 'erevos.biometric';
+// Kept with what is sealed: which kind of Keystore key sealed it (#208). 2: made since #167 (3.1.0
+// test build 131, 2026-12-11), which needs only the fingerprint or face. None: made before, which
+// also needs the phone counted as unlocked by a strong way, and is refused when it was unlocked by
+// Smart Lock, say, as «user not authenticated» at the start (start-usernotauthenticated).
+export const KEY_VERSION = 2;
+// Set when an older key was refused so: after the password, the screen offers to renew it.
+const RENEW = 'erevos.biometric-renew';
 // How many times in a row the key was unusable: a number only, the same whichever space is open.
 const UNUSABLE = 'erevos.biometric-unusable';
 
@@ -129,14 +136,29 @@ async function usable(): Promise<void> {
   if ((await secureGet(UNUSABLE).catch(() => null)) !== null) await secureDelete(UNUSABLE);
 }
 
-function parse(raw: string | null): Sealed | null {
+/** What is kept: the sealed key, and the kind of the Keystore key that sealed it (none: an older one). */
+interface Kept extends Sealed {
+  v?: number;
+}
+
+function parse(raw: string | null): Kept | null {
   if (!raw) return null;
   try {
-    const v = JSON.parse(raw) as Partial<Sealed> | null;
-    return v && typeof v.iv === 'string' && typeof v.data === 'string' ? { iv: v.iv, data: v.data } : null;
+    const v = JSON.parse(raw) as Partial<Kept> | null;
+    if (!v || typeof v.iv !== 'string' || typeof v.data !== 'string') return null;
+    return typeof v.v === 'number' ? { iv: v.iv, data: v.data, v: v.v } : { iv: v.iv, data: v.data };
   } catch {
     return null;
   }
+}
+
+/** For the log: whether the Keystore key is of the kind made since #167 ('new') or older ('old'). */
+function keyKind(kept: Kept): 'new' | 'old' {
+  return kept.v === KEY_VERSION ? 'new' : 'old';
+}
+
+async function keep(sealed: Sealed): Promise<void> {
+  await secureSet(ENTRY, JSON.stringify({ iv: sealed.iv, data: sealed.data, v: KEY_VERSION }));
 }
 
 // Whether the button showed the last time it was asked for, while Erevos runs: the password screen
@@ -194,6 +216,7 @@ export async function turnOnBiometric(
   if (!key) return false;
   await secureDelete(ENTRY);
   await secureDelete(UNUSABLE);
+  await secureDelete(RENEW);
   offeredLast = false;
   let sealed: Sealed;
   try {
@@ -204,7 +227,7 @@ export async function turnOnBiometric(
     if (e instanceof BiometricError) noteWhileLocked('lock', 'biometric-on-no', { why: e.reason, kind: e.kind ?? '' });
     throw e;
   }
-  await secureSet(ENTRY, JSON.stringify(sealed));
+  await keep(sealed);
   offeredLast = true;
   return true;
 }
@@ -224,6 +247,7 @@ export async function unlockWithBiometric(sealer: BiometricSealer, prompt: Biome
     noteWhileLocked('lock', 'biometric-off', { why: 'no-entry' });
     return null;
   }
+  const kind = keyKind(sealed);
   let key: Uint8Array | null = null;
   let why = 'wrong-key';
   try {
@@ -236,7 +260,7 @@ export async function unlockWithBiometric(sealer: BiometricSealer, prompt: Biome
     }
     if (e.reason === 'unusable') {
       const times = (await unusableSoFar()) + 1;
-      noteWhileLocked('lock', 'biometric-unusable', { n: times, most: UNUSABLE_MOST, kind: e.kind ?? '' });
+      noteWhileLocked('lock', 'biometric-unusable', { n: times, most: UNUSABLE_MOST, kind: e.kind ?? '', key: kind });
       if (times < UNUSABLE_MOST) {
         await secureSet(UNUSABLE, String(times));
         throw e;
@@ -246,7 +270,9 @@ export async function unlockWithBiometric(sealer: BiometricSealer, prompt: Biome
       // The prompt showed, so the key was ready; the phone locked, or the prompt saying no, says nothing of it.
       if (e.reason === 'cancelled') await usable();
       if (e.reason !== 'invalidated') {
-        noteWhileLocked('lock', 'biometric-no', { why: e.reason, kind: e.kind ?? '' });
+        noteWhileLocked('lock', 'biometric-no', { why: e.reason, kind: e.kind ?? '', key: kind });
+        // An older key the phone would not take: after the password, the screen offers a new one (#208).
+        if (e.reason === 'unconfirmed' && kind === 'old') await secureSet(RENEW, '1').catch(() => undefined);
         throw e;
       }
       why = e.message === 'No key' ? 'no-key' : /tag/i.test(e.name + e.message) ? 'bad-tag' : 'invalidated';
@@ -254,7 +280,7 @@ export async function unlockWithBiometric(sealer: BiometricSealer, prompt: Biome
   }
   if (key && key.length === 32) {
     if (await opensSpace(0, key)) {
-      noteWhileLocked('lock', 'biometric-ok');
+      noteWhileLocked('lock', 'biometric-ok', { key: kind });
       return { space: 0, key };
     }
     // The first space's entry not read at all: the store did not answer this time, which says
@@ -264,9 +290,68 @@ export async function unlockWithBiometric(sealer: BiometricSealer, prompt: Biome
       throw new BiometricError('failed', t('The phone did not answer this time. Type your password; unlocking with a fingerprint or face stays on.'));
     }
   }
-  noteWhileLocked('lock', 'biometric-off', { why });
+  noteWhileLocked('lock', 'biometric-off', { why, key: kind });
   await turnOffBiometric(sealer);
   return null;
+}
+
+/**
+ * Whether the password screen, the password just typed, offers to renew the Keystore key (#208):
+ * an older one was refused as the phone did not count itself unlocked by a strong way. The same in
+ * every space: what is asked of the phone does not say which space opened.
+ */
+export async function biometricRenewWanted(sealer: BiometricSealer): Promise<boolean> {
+  if (!sealer.available() || (await secureGet(RENEW).catch(() => null)) === null) return false;
+  const kept = parse(await secureGet(ENTRY).catch(() => null));
+  if (kept && keyKind(kept) === 'old') return true;
+  await secureDelete(RENEW).catch(() => undefined);
+  return false;
+}
+
+/** «Not now»: not offered again until an older key is refused again. */
+export async function skipBiometricRenew(): Promise<void> {
+  await secureDelete(RENEW).catch(() => undefined);
+}
+
+/**
+ * Seals what the older key sealed again with a new Keystore key (#208), the space `open` just
+ * opened with its password. The older key opens it first (one prompt), now the phone is in use;
+ * should it still refuse and the first space be the one open, its key is what is sealed. Then a new
+ * key seals it (a second prompt). Nothing else changes: what a fingerprint opens stays as it was.
+ * 'renewed'; 'kept' when the older key would not open and this space cannot tell what it held
+ * (it stays as it was, and turning it off and on in Lock makes a new one); 'off' when the new key
+ * could not seal (the older one is gone then, so it is turned off). Throws BiometricError
+ * 'cancelled' when the first prompt is closed, with nothing changed.
+ */
+export async function renewBiometric(sealer: BiometricSealer, open: Unlocked, prompt: BiometricPrompt): Promise<'renewed' | 'kept' | 'off'> {
+  const kept = parse(await secureGet(ENTRY));
+  await secureDelete(RENEW).catch(() => undefined);
+  if (!kept) return 'kept';
+  let data: string | null = null;
+  try {
+    data = await sealer.open(kept, prompt);
+  } catch (e) {
+    if (e instanceof BiometricError && e.reason === 'cancelled') throw e;
+    noteWhileLocked('lock', 'biometric-renew-open-no', { why: e instanceof BiometricError ? e.reason : 'error', kind: e instanceof BiometricError ? (e.kind ?? '') : '' });
+  }
+  if (data === null && open.space === 0) data = toBase64(open.key);
+  if (data === null) {
+    noteWhileLocked('lock', 'biometric-renew-kept');
+    return 'kept';
+  }
+  let sealed: Sealed;
+  try {
+    // A new Keystore key takes the older one's place as the prompt shows.
+    sealed = await sealer.seal(data, prompt);
+  } catch (e) {
+    noteWhileLocked('lock', 'biometric-renew-off', { why: e instanceof BiometricError ? e.reason : 'error' });
+    await turnOffBiometric(sealer);
+    return 'off';
+  }
+  await keep(sealed);
+  await usable();
+  noteWhileLocked('lock', 'biometric-renewed');
+  return 'renewed';
 }
 
 /** Turns it off: the sealed key and the Keystore key are removed. */
@@ -274,6 +359,7 @@ export async function turnOffBiometric(sealer: BiometricSealer): Promise<void> {
   offeredLast = false;
   await secureDelete(ENTRY);
   await secureDelete(UNUSABLE);
+  await secureDelete(RENEW);
   sealer.forget();
 }
 

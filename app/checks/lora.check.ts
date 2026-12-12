@@ -267,6 +267,40 @@ test('a radio waiting to be tried again is tried at once as Erevos comes to the 
   assert.match(radio, /AppState\.addEventListener\('change', \(state\) => \{\n\s+if \(state === 'active'\) lora\.tryNow\(\);/);
 });
 
+test('a radio away for an hour is no longer tried by itself, only as Erevos comes to the front (#208)', async () => {
+  const air: Radio[] = [];
+  // Tried every 5 ms; «an hour» here is 60 ms.
+  const quick: LoraTiming = { ...FAST, reconnectAfter: 5, quietAfter: 60 };
+  const a = phone(air, 0x0a0b0c0f, quick);
+  a.lora.turnOn('AA:BD');
+  await until('the link', () => a.links.length === 1);
+  // Turned off, or left at home: each try ends out of reach.
+  const away = () => {
+    a.radio.connects++;
+    setTimeout(() => a.lora.meshState('down', 'Out of reach'), 1);
+  };
+  a.radio.connect = away;
+  a.radio.up = false;
+  a.lora.meshState('down', 'Out of reach');
+  await until('tried a few times', () => a.radio.connects >= 4);
+  await new Promise((r) => setTimeout(r, 200));
+  const stopped = a.radio.connects;
+  await new Promise((r) => setTimeout(r, 100));
+  assert.equal(a.radio.connects, stopped, 'no more tries by itself');
+  assert.equal(a.lora.state().status, 'down');
+  // Erevos comes to the front: tried once, and not again by itself if still away.
+  a.lora.tryNow();
+  assert.equal(a.radio.connects, stopped + 1);
+  await new Promise((r) => setTimeout(r, 60));
+  assert.equal(a.radio.connects, stopped + 1);
+  // Back in reach: the next time at the front links it, and the hour counts anew.
+  a.radio.connect = Radio.prototype.connect.bind(a.radio);
+  a.lora.tryNow();
+  await until('linked again', () => a.lora.state().status !== 'down' && a.lora.state().status !== 'connecting');
+  a.lora.turnOff();
+  assert.match(readFileSync('lib/lora.ts', 'utf8'), /export const LINK_QUIET_AFTER = 60 \* 60_000;/);
+});
+
 test('a radio turned on links, tells its name and region, and is one slow link', async () => {
   const air: Radio[] = [];
   const a = phone(air, 0x0a0b0c0d);

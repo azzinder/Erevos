@@ -10,7 +10,8 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { randomBytes } from '../lib/crypto';
-import { forgetLoraLater, LORA_FIRST, LORA_GIVE_UP, LORA_HOUR_MOST, LORA_SECOND, loraLaterOf, loraStep, sendLoraLater } from '../lib/lora-later';
+import { forgetLoraLater, LORA_FIRST, LORA_GIVE_UP, LORA_HOUR_MOST, LORA_SECOND, loraLaterOf, loraLaterSend, loraStep, sendLoraLater } from '../lib/lora-later';
+import { nearby } from '../lib/nearby';
 import { FILE, History, isLoraLater, newTag } from '../lock/history';
 import { linkWhy } from '../lib/lora';
 import { blobs, files } from './files-memory';
@@ -161,4 +162,12 @@ test("the radio's link, up and down, is in the log with why as a word (#147)", (
   const kotlin = readFileSync(new URL('../modules/erevos-radio/android/src/main/java/expo/modules/erevosradio/MeshtasticLink.kt', import.meta.url), 'utf8');
   assert.match(kotlin, /gatt = device\.connectGatt\(context, again, callback, BluetoothDevice\.TRANSPORT_LE\)/);
   assert.match(kotlin, /up = true\n\s+linkedBefore = g\.device\.address/);
+});
+
+test('with no radio linked nothing is tried, and «waits for a radio» is noted once, not twice a minute (#208)', () => {
+  assert.equal(nearby.hasSlow(), false);
+  assert.equal(loraLaterSend('aa', [new Uint8Array(10)], 'tag-208'), false);
+  assert.equal(loraLaterSend('aa', [new Uint8Array(10)], 'tag-208'), false);
+  const source = readFileSync('lib/lora-later.ts', 'utf8');
+  assert.match(source, /if \(!nearby\.hasSlow\(\)\) \{\n\s+if \(!waitNoted\) note\('lora', 'later-waits-radio'\);\n\s+waitNoted = true;\n\s+return false;\n\s+\}\n\s+waitNoted = false;\n\s+if \(!nearby\.overSlow\(identity, packets\)\) \{/);
 });

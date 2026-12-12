@@ -19,6 +19,10 @@ import {
   biometricWords,
   biometricOfferedBefore,
   biometricOn,
+  biometricRenewWanted,
+  KEY_VERSION,
+  renewBiometric,
+  skipBiometricRenew,
   turnOffBiometric,
   turnOnBiometric,
   unlockWithBiometric,
@@ -478,4 +482,88 @@ test('each outcome waits, with no space open, to be noted in the log of the next
   assert.equal(lockedNotesWaiting(), Math.min(LOCKED_MOST, before + 2));
   for (let i = 0; i < LOCKED_MOST + 5; i++) noteWhileLocked('lock', 'biometric-ok');
   assert.equal(lockedNotesWaiting(), LOCKED_MOST);
+});
+
+// #208: his phone, a key made before #167 (with the unlocked-device rule), refused as «user not
+// authenticated» at the start after the phone was unlocked by Smart Lock, say.
+async function withOldKey(phone: FakePhone) {
+  await locked();
+  await turnOnBiometric(phone, 0, 'real-1111', PROMPT);
+  const kept = JSON.parse(store.get(ENTRY)!) as { iv: string; data: string; v?: number };
+  assert.equal(kept.v, KEY_VERSION, 'a key made now says it is of the new kind');
+  store.set(ENTRY, JSON.stringify({ iv: kept.iv, data: kept.data }));
+}
+
+test('an older key the phone refuses as unconfirmed is offered for renewal after the password; a new one never is (#208)', async () => {
+  const phone = new FakePhone();
+  await withOldKey(phone);
+  assert.equal(await biometricRenewWanted(phone), false, 'nothing refused yet');
+  phone.unconfirmed = true;
+  await unlockWithBiometric(phone, PROMPT).catch(() => undefined);
+  assert.equal(await biometricRenewWanted(phone), true);
+  await skipBiometricRenew();
+  assert.equal(await biometricRenewWanted(phone), false, 'Not now: not again until it is refused again');
+  // A new key refused so (the Keystore only missing it) is not offered: renewing would change nothing.
+  await locked();
+  await turnOnBiometric(phone, 0, 'real-1111', PROMPT);
+  await unlockWithBiometric(phone, PROMPT).catch(() => undefined);
+  assert.equal(await biometricRenewWanted(phone), false);
+});
+
+test('renewing seals what the older key held with a new key, in any space, and it opens the first space as before (#208)', async () => {
+  const phone = new FakePhone();
+  await withOldKey(phone);
+  phone.unconfirmed = true;
+  await unlockWithBiometric(phone, PROMPT).catch(() => undefined);
+  // Now the phone is in use the older key opens: what it held is sealed again, whichever space opened.
+  phone.unconfirmed = false;
+  const second = await unlock(await loadLockConfig(), 'decoy-2222');
+  assert.equal(second?.space, 1);
+  assert.equal(await renewBiometric(phone, second!, PROMPT), 'renewed');
+  assert.equal(phone.sealed.at(-1), toBase64(real), 'the first space\'s key, not the open space\'s');
+  assert.equal((JSON.parse(store.get(ENTRY)!) as { v?: number }).v, KEY_VERSION);
+  assert.equal(await biometricRenewWanted(phone), false);
+  assert.deepEqual(opened(await unlockWithBiometric(phone, PROMPT)), { space: 0, key: toHex(real) });
+});
+
+test('an older key still refused: the first space seals its own key, another keeps things as they were (#208)', async () => {
+  const phone = new FakePhone();
+  await withOldKey(phone);
+  const before = store.get(ENTRY);
+  phone.unconfirmed = true;
+  const second = await unlock(await loadLockConfig(), 'decoy-2222');
+  assert.equal(await renewBiometric(phone, second!, PROMPT), 'kept');
+  assert.equal(store.get(ENTRY), before);
+  const first = await unlock(await loadLockConfig(), 'real-1111');
+  const sealedBefore = phone.sealed.length;
+  assert.equal(await renewBiometric(phone, first!, PROMPT), 'renewed');
+  assert.equal(phone.sealed.length, sealedBefore + 1);
+  assert.equal(phone.sealed.at(-1), toBase64(real));
+  phone.unconfirmed = false;
+  assert.deepEqual(opened(await unlockWithBiometric(phone, PROMPT)), { space: 0, key: toHex(real) });
+});
+
+test('renewing: the first prompt closed changes nothing; the new key refused turns it off (#208)', async () => {
+  const phone = new FakePhone();
+  await withOldKey(phone);
+  const before = store.get(ENTRY);
+  const first = await unlock(await loadLockConfig(), 'real-1111');
+  phone.closePrompt = true;
+  const e = await renewBiometric(phone, first!, PROMPT).then(() => null, (error: unknown) => error);
+  assert.ok(e instanceof BiometricError && e.reason === 'cancelled');
+  assert.equal(store.get(ENTRY), before);
+  phone.closePrompt = false;
+  phone.refuseNew = true;
+  assert.equal(await renewBiometric(phone, first!, PROMPT), 'off');
+  assert.equal(store.get(ENTRY), undefined);
+  assert.equal(await biometricOn(phone), false);
+});
+
+test('the password screen offers the renewal after the password, before Erevos opens (#208)', () => {
+  const gate = readFileSync(join(import.meta.dirname, '../lock/gate.tsx'), 'utf8');
+  assert.match(gate, /if \(await biometricRenewWanted\(biometricSealer\)\.catch\(\(\) => false\)\) \{\s*setRenewing\(space\);\s*return;/);
+  assert.match(gate, /<Button title=\{t\('Renew the key'\)\} onPress=\{\(\) => void renew\(renewing\)\}/);
+  assert.match(gate, /<TextButton title=\{t\('Not now'\)\} onPress=\{\(\) => void notNow\(renewing\)\} \/>/);
+  // Whatever renewing did, Erevos then opens the space the password opened.
+  assert.match(gate, /setRenewing\(null\);\s*await onUnlock\(open\);\s*\}\s*async function notNow/);
 });

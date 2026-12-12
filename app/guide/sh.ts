@@ -3611,7 +3611,7 @@ Isključeno je dok to ne uključite.
 - **Kad telefon odbije ključ:** ključ više ne traži i da telefon bude otključan: na nekim telefonima
   Keystore je smatrao telefon zaključanim dok je bio otvoren, i odmah odbijao čak i novi ključ. Ako Erevos stalno
   kaže da mu telefon nije dao da koristi ključ, otvori lozinkom i jednom isključi i ponovo uključi otključavanje
-  otiskom ili licem: novi ključ nastaje bez tog pravila. Do tada, ponovno pokretanje telefona to riješi na neko vrijeme.
+  otiskom ili licem: novi ključ nastaje bez tog pravila. Do tada, ponovno pokretanje telefona to riješi na neko vrijeme. Kad telefon odbije ključ napravljen ranije, kao nakon Smart Locka, Erevos nakon lozinke nudi **Obnovi ključ**: jedan dodir, telefon dvaput traži otisak ili lice, a novi ključ radi svaki put; ono što otvara ostaje isto.
 - **Koje lice:** lice se računa samo tamo gdje Android ocjenjuje svoje otključavanje licem kao jako, kao na Pixelu 8 i
   novijim; drugdje je to otisak prsta.
 - **Pogrešne lozinke** se broje kao i prije: otisak prsta ne mijenja broj.

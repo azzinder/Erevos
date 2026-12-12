@@ -75,4 +75,8 @@ export const more: Record<string, string> = {
     'Το τηλέφωνο δεν μπόρεσε αυτή τη φορά να χρησιμοποιήσει το κλειδί του δακτυλικού ή του προσώπου. Δοκίμασε ξανά· αν συνεχίζει, κάνε επανεκκίνηση στο τηλέφωνο.',
   'The phone did not answer this time. Type your password; unlocking with a fingerprint or face stays on.':
     'Το τηλέφωνο δεν απάντησε αυτή τη φορά. Γράψε τον κωδικό σου· το ξεκλείδωμα με δακτυλικό αποτύπωμα ή πρόσωπο μένει ενεργό.',
+  'Renew fingerprint or face unlock': 'Ανανέωση ξεκλειδώματος με δακτυλικό ή πρόσωπο',
+  'Renew the key': 'Ανανέωση του κλειδιού',
+  'The phone did not take your fingerprint or face, as its key in Erevos is of an older kind that the phone refuses after some ways of unlocking it, such as Smart Lock. A new key works every time. The phone asks for your fingerprint or face twice.':
+    'Το τηλέφωνο δεν δέχτηκε το δακτυλικό ή το πρόσωπό σου, γιατί το κλειδί του στο Erevos είναι παλαιότερου είδους, που το τηλέφωνο το αρνείται μετά από κάποιους τρόπους ξεκλειδώματος, όπως το Smart Lock. Ένα νέο κλειδί δουλεύει κάθε φορά. Το τηλέφωνο θα ζητήσει το δακτυλικό ή το πρόσωπό σου δύο φορές.',
 };

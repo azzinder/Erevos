@@ -75,4 +75,8 @@ export const more: Record<string, string> = {
     'Telefon ovaj put nije mogao da koristi ključ za otisak ili lice. Pokušaj ponovo; ako se nastavi, ponovo pokreni telefon.',
   'The phone did not answer this time. Type your password; unlocking with a fingerprint or face stays on.':
     'Telefon ovaj put nije odgovorio. Upišite lozinku; otključavanje otiskom prsta ili licem ostaje uključeno.',
+  'Renew fingerprint or face unlock': 'Obnovi otključavanje otiskom ili licem',
+  'Renew the key': 'Obnovi ključ',
+  'The phone did not take your fingerprint or face, as its key in Erevos is of an older kind that the phone refuses after some ways of unlocking it, such as Smart Lock. A new key works every time. The phone asks for your fingerprint or face twice.':
+    'Telefon nije prihvatio tvoj otisak ili lice, jer je njegov ključ u Erevosu starije vrste, koju telefon odbija nakon nekih načina otključavanja, poput Smart Locka. Novi ključ radi svaki put. Telefon će dvaput tražiti tvoj otisak ili lice.',
 };

@@ -111,7 +111,17 @@ async function sendDue(history: Pick<History, 'loraLater' | 'setLoraLater'>, sen
 }
 
 /** Sends a contact's packets over the radio linked now (lib/nearby.ts overSlow), followed as LoRa's (lib/lora-sent.ts). */
+// Whether «waits for a radio» was noted since a radio was last linked: once, not at each run (#208).
+let waitNoted = false;
+
 export function loraLaterSend(identity: string, packets: Uint8Array[], tag: string): boolean {
+  // No radio linked: nothing is tried, and the log says so once, not twice a minute (#208).
+  if (!nearby.hasSlow()) {
+    if (!waitNoted) note('lora', 'later-waits-radio');
+    waitNoted = true;
+    return false;
+  }
+  waitNoted = false;
   if (!nearby.overSlow(identity, packets)) {
     note('lora', 'later-refused');
     return false;
