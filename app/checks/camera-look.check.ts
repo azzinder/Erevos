@@ -53,6 +53,11 @@ test('what is on in More reads in white on the edition’s deeper accent (4.5:1 
 test('the picture fills the screen; the camera shows how many were taken, never what', () => {
   const preview = read('modules/erevos-collection/android/src/main/java/expo/modules/erevoscollection/CameraPreview.kt');
   assert.match(preview, /scaleType = PreviewView\.ScaleType\.FILL_CENTER/);
+  // Exactly what shows is kept (his card 12-12): bound with the screen's ViewPort, and a photo taken
+  // into memory cut to it when drawn anew.
+  assert.match(preview, /viewPortOf\(\)\?\.let \{ cases\.setViewPort\(it\) \}/);
+  assert.match(preview, /CleanPhoto\.of\(jpeg, rotation, crop = crop\.takeIf \{ it != full \}, cropOf = full\)/);
+  assert.match(read('modules/erevos-collection/android/src/main/java/expo/modules/erevoscollection/CleanPhoto.kt'), /Bitmap\.createBitmap\(decoded, part\.left, part\.top, part\.width\(\), part\.height\(\), matrix, true\)/);
   const camera = read('components/erevos-camera.tsx');
   assert.doesNotMatch(camera, /<Image\b|Thumb|thumbOf/);
   assert.match(camera, /accessibilityLabel=\{t\('\{n\} in the Collection', \{ n: taken \}\)\}/);

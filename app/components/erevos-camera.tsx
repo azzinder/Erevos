@@ -747,7 +747,7 @@ export function ErevosCamera({
         ) : null}
 
         {hint ? (
-          <View pointerEvents="none" style={[styles.hint, { top: insets.top + space.sm + 46 + space.sm }]}>
+          <View pointerEvents="none" style={[styles.hint, { top: insets.top + space.sm + 46 + space.sm + ((lockOpen || handOver) && !recording && !more ? 56 : 0) }]}>
             <View style={[styles.pill, styles.toast, { backgroundColor: ink.sheet, borderColor: ink.edge }]}>
               <Text color={ink.sign} variant="caption">
                 {hint}
