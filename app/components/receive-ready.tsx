@@ -29,12 +29,16 @@ import { Button, fontStyle, Text } from './ui';
 /** Whether this phone has the line: Android, where Erevos keeps running to receive. */
 export const RECEIVE_LINE = HAS_CHECKS && canRingInBackground;
 
-export function ReceiveReadyLine({ served }: { served: boolean }) {
-  const colors = useColors();
+/**
+ * Whether this phone is ready to receive with Erevos closed, read again each time the screen shows
+ * and back from Android's settings; null until read, where the phone has no such line, or while `on`
+ * is false (Clear view reads it for its one card, Κ6; the line below reads it for itself).
+ */
+export function useReceiveReady(on = true): ReceiveReady | null {
   const [ready, setReady] = useState<ReceiveReady | null>(null);
   useFocusEffect(
     useCallback(() => {
-      if (!RECEIVE_LINE) return;
+      if (!RECEIVE_LINE || !on) return;
       let active = true;
       const read = () => {
         void Promise.all([loadRingInBackground(), readChecks()])
@@ -52,8 +56,14 @@ export function ReceiveReadyLine({ served }: { served: boolean }) {
         active = false;
         subscription.remove();
       };
-    }, []),
+    }, [on]),
   );
+  return RECEIVE_LINE && on ? ready : null;
+}
+
+export function ReceiveReadyLine({ served }: { served: boolean }) {
+  const colors = useColors();
+  const ready = useReceiveReady();
   if (!RECEIVE_LINE || !ready) return null;
   // With no server yet, the line above says so: ready would say little, while what is missing, or off, still holds.
   if (ready.kind === 'ready' && !served) return null;
