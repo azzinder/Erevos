@@ -20,3 +20,9 @@ export function nudgeContent(): { text: string; sticker: string; ping: true } {
 
 /** Whether a nudge may go, or vibrate, now in a chat whose last was at `last` (0 for none). */
 export const nudgeFree = (last: number, now: number): boolean => !last || now - last >= NUDGE_EVERY || now < last;
+
+/** How long after it was sent a nudge still vibrates as it comes. */
+export const NUDGE_FRESH = 2 * 60_000;
+
+/** Whether a nudge sent at `sent` (the sender's clock, ms; 0 when it said none) is fresh `now`: one that waited on the server only shows. */
+export const nudgeFresh = (sent: number, now: number): boolean => sent > 0 && Math.abs(now - sent) <= NUDGE_FRESH;

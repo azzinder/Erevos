@@ -14,7 +14,7 @@ import { test } from 'node:test';
 
 import { carriedOf, contentOf, PING_STICKER, toCarry } from '../lib/chat-parts';
 import { messageLine } from '../lib/message-line';
-import { nudgeContent, nudgeFree, NUDGE_EVERY } from '../lib/nudge-rules';
+import { nudgeContent, nudgeFree, nudgeFresh, NUDGE_EVERY, NUDGE_FRESH } from '../lib/nudge-rules';
 import { lockKeeps, screenPrivacyOf } from '../lib/screen-privacy';
 import { stickerOf } from '../lib/stickers';
 import { builtAs, onOpen, toldOf } from '../lib/whats-new-told';
@@ -54,6 +54,10 @@ test('#190 every activity takes the flag as it is made and comes to the front, a
   assert.match(secure, /FLAG_SECURE/);
   const module = read(`${dir}ErevosDeviceModule.kt`);
   assert.match(module, /SecureScreens\.register\(/);
+  // The app's own activity takes it as it is made, before the app's code runs (FABLE! ν3).
+  assert.match(secure, /class ErevosDevicePackage : Package \{[\s\S]*createReactActivityLifecycleListeners[\s\S]*listOf\(FirstScreen\)/);
+  assert.match(secure, /override fun onCreate\(activity: Activity\?, savedInstanceState: Bundle\?\) \{\s*activity\?\.let \{ SecureScreens\.made\(it\) \}/);
+  assert.match(secure, /fun made\(activity: Activity\) \{\s*register\(activity\.application\)\s*live\[activity\] = true\s*apply\(activity\)/);
   assert.match(module, /Function\("setSecure"\)[\s\S]{0,200}SecureScreens\.ask\(on, activity\)/);
   assert.match(module, /Function\("setSecureAlways"\)/);
   // The phone's call screen may start before the app's code: it reads Always itself, by the same names.
@@ -107,5 +111,11 @@ test('#192 its line says it is a nudge, and the chat offers it only with a conta
   assert.notEqual(messageLine({ text: '🔔', sticker: 'bell', ping: true }), messageLine({ text: '🔔', sticker: 'bell' }));
   const chat = read('app/chat.tsx');
   assert.match(chat, /if \(selectedContact\) tiles\.push\(\{ key: 'nudge'/);
-  assert.match(chat, /received\.more\.ping && !received\.request && appShown\(\)\) nudgeCame\(peer, received\.quiet \|\| mutedNow\(/);
+  // Only for a message that is kept, with its words, sent just now (FABLE! ν1, ν2): inside the news branch.
+  assert.match(chat, /if \(!twice && isNews\(received\)\) \{\n(?:\s*\/\/[^\n]*\n)+\s*if \(received\.more\.ping && received\.text && !received\.request && appShown\(\) && nudgeFresh\(received\.sent, Date\.now\(\)\)\) nudgeCame\(peer, received\.quiet \|\| mutedNow\(/);
+  assert.equal(nudgeFresh(0, 1_000_000), false);
+  assert.equal(nudgeFresh(1_000_000, 1_000_000 + NUDGE_FRESH), true);
+  assert.equal(nudgeFresh(1_000_000, 1_000_000 + NUDGE_FRESH + 1), false);
+  // A clock far ahead is not fresh either.
+  assert.equal(nudgeFresh(1_000_000 + NUDGE_FRESH + 1, 1_000_000), false);
 });

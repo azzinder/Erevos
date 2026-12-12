@@ -14,7 +14,7 @@ export const wireText: Record<string, string> = {
   'After an update': 'Μετά από ενημέρωση',
   'Say it above the chats': 'Πες το πάνω από τις συνομιλίες',
   'Say nothing': 'Μην πεις τίποτα',
-  'You nudged {name}': 'Σκούντηξες {name}',
-  '{name} nudged you': '{name} σε σκούντηξε',
+  'You nudged {name}': 'Σκούντημα προς {name}',
+  '{name} nudged you': 'Σκούντημα από {name}',
   'Nudge 🔔': 'Σκούντημα 🔔',
 };

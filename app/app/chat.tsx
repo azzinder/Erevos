@@ -181,7 +181,7 @@ import { openOwnSticker, type OwnSticker, type StickerPlace } from '../lock/stic
 import { makeChatPin, opensChat, RELOCK_MS } from '../lock/chat-pin';
 import { MAX_SMS_WAY } from '../lock/sms-data';
 import { mutedNow, type ChatNotify } from '../lock/chat-notify';
-import { mayNudge, nudgeCame, nudgeContent } from '../lib/nudge';
+import { mayNudge, nudgeCame, nudgeContent, nudgeFresh } from '../lib/nudge';
 import { checkMove, moveChat } from '../lock/move-chat';
 import { ownSpaceKey, SamePasswordError } from '../lock/config';
 import { useLock } from '../lock/context';
@@ -2841,9 +2841,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     // message that came already, as it goes again whole after only some of it went.
     const twice =
       received.twice || (!!received.tag && !!history.current?.has(peer, received.tag)) || (!!received.voice && voiceParts.current.has(peer, received.voice));
-    // A nudge (#192): the phone vibrates while Erevos shows, unless the chat is muted.
-    if (!twice && received.more.ping && !received.request && appShown()) nudgeCame(peer, received.quiet || mutedNow(e2e.notifyOf(received.identity)));
     if (!twice && isNews(received)) {
+      // A nudge (#192): the phone vibrates while Erevos shows, unless the chat is muted. Only for one
+      // that is kept as a message, with its words, and sent just now: not one that waited on the
+      // server and comes as Erevos catches up (lib/nudge-rules.ts nudgeFresh).
+      if (received.more.ping && received.text && !received.request && appShown() && nudgeFresh(received.sent, Date.now())) nudgeCame(peer, received.quiet || mutedNow(e2e.notifyOf(received.identity)));
       if (!hiddenKey) messageCameAt(shows, received.quiet, screenOfChat(received.identity), undefined, received.tag);
       // Open hidden chats sound as the others do while Erevos shows; in the background they say it
       // only if their place says so while closed (Say when a message comes).

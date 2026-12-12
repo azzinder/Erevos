@@ -11,7 +11,24 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.WindowManager
+import expo.modules.core.interfaces.Package
+import expo.modules.core.interfaces.ReactActivityLifecycleListener
 import java.util.WeakHashMap
+
+// The app's own activity as it is made, before the app's code runs and before anything is drawn
+// (FABLE! ν3): with Screenshots set to Always, the password screen is kept out from its first
+// moment at a cold start, not only once the app's code has read the setting.
+class ErevosDevicePackage : Package {
+  override fun createReactActivityLifecycleListeners(activityContext: Context?): List<ReactActivityLifecycleListener> {
+    return listOf(FirstScreen)
+  }
+}
+
+private object FirstScreen : ReactActivityLifecycleListener {
+  override fun onCreate(activity: Activity?, savedInstanceState: Bundle?) {
+    activity?.let { SecureScreens.made(it) }
+  }
+}
 
 // Screens kept out of screenshots, screen recordings and the recent apps preview (FLAG_SECURE,
 // lib/screen-privacy.ts), in every window of Erevos, not only the one the app's screens show in.
@@ -47,6 +64,13 @@ internal object SecureScreens : Application.ActivityLifecycleCallbacks {
     registered = true
     always = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(ALWAYS, false)
     app.registerActivityLifecycleCallbacks(this)
+  }
+
+  /** The app's own activity was made: it is known from now on, with the others after it, and takes the flag if Always is kept. */
+  fun made(activity: Activity) {
+    register(activity.application)
+    live[activity] = true
+    apply(activity)
   }
 
   /** What the app asks now. False when there is nothing to keep it on yet (no activity was made). */
