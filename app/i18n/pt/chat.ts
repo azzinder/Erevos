@@ -484,4 +484,12 @@ export const chat: Record<string, string> = {
   "At most {n} folders.": "No máximo {n} pastas.",
   "Folders show as chips at the top of home. They stay on this device only.": "As pastas aparecem como botões no topo do início. Ficam só neste dispositivo.",
   "Folders for {name}": "Pastas para {name}",
+  "Sketch": "Esboço",
+  "Draw here with your finger": "Desenha aqui com o dedo",
+  "Ink {n}": "Tinta {n}",
+  "Fine pen": "Traço fino",
+  "Middle pen": "Traço médio",
+  "Broad pen": "Traço grosso",
+  "The sketch could not be made into a picture. Try again.": "Não foi possível transformar o esboço numa imagem. Tenta de novo.",
+  "Erase all": "Apagar tudo",
 };

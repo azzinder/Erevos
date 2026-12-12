@@ -485,4 +485,12 @@ export const chat: Record<string, string> = {
   "At most {n} folders.": "Najviše {n} foldera.",
   "Folders show as chips at the top of home. They stay on this device only.": "Folderi se prikazuju kao dugmići na vrhu početnog ekrana. Ostaju samo na ovom uređaju.",
   "Folders for {name}": "Folderi za {name}",
+  "Sketch": "Skica",
+  "Draw here with your finger": "Crtaj ovdje prstom",
+  "Ink {n}": "Boja {n}",
+  "Fine pen": "Tanko pero",
+  "Middle pen": "Srednje pero",
+  "Broad pen": "Debelo pero",
+  "The sketch could not be made into a picture. Try again.": "Skica nije mogla postati slika. Pokušaj ponovo.",
+  "Erase all": "Obriši sve",
 };

@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Sketch (#189)**: under **+** in a chat or a group, **Sketch** opens a white square to draw on
+  with your finger, in six inks and three widths, with Undo and Erase all. Send makes it a picture
+  on the phone and sends it as a photo goes, encrypted.
 - **Folders for chats (#188)**: hold a chat on home, tap **Folders…**, and put it in a folder of
   your own or make a new one. Folders show as chips under the services with their unread counts; a
   tap shows only that folder's chats, and holding a chip renames or deletes it. On this device only.

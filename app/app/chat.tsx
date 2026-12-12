@@ -106,6 +106,8 @@ import { ProtectionLabel } from '../components/protection-label';
 import { ClearOffline } from '../components/clear-offline';
 import { SelectBar, selectAction, useSelection } from '../components/select-bar';
 import { PollSheet } from '../components/poll';
+import { SketchSheet } from '../components/sketch-sheet';
+import { SKETCH_PICTURE, sketchName } from '../lib/sketch';
 import { SpeechSheet } from '../components/speech-sheet';
 import { nextRate } from '../lib/voice-wave';
 import { TranslateSheet } from '../components/translate-sheet';
@@ -1173,6 +1175,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // Where the phone was found, to send once it is looked at.
   const [placing, setPlacing] = useState(false);
   const [polling, setPolling] = useState(false);
+  const [sketching, setSketching] = useState(false);
   // A contact's card being chosen to send (components/card-share.tsx).
   const [sharingCard, setSharingCard] = useState(false);
   // Until when each contact shows typing, and when this phone last said it is typing to each.
@@ -3826,6 +3829,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         : null,
     [placeGroups, hiddenKey, pocket, stickerPlace],
   );
+
+  // A sketch drawn with a finger (#189): a picture, sent as a photo goes.
+  function sendSketch(png: Uint8Array) {
+    setSketching(false);
+    void sendAttachment('photo', async () => ({ name: sketchName(new Date()), mime: 'image/png', source: bytesSource(png), w: SKETCH_PICTURE, h: SKETCH_PICTURE }));
+  }
 
   // Sends a sticker made from a photo: as a photo goes, marked as a sticker (lib/own-stickers.ts).
   function sendOwnSticker(sticker: OwnSticker) {
@@ -7164,6 +7173,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   }
   tiles.push(
     { key: 'sticker', title: t('Sticker'), icon: 'sticker', onPress: () => afterSheet(() => setStickering(true)) },
+    { key: 'sketch', title: t('Sketch'), icon: 'sketch', onPress: () => afterSheet(() => setSketching(true)) },
   );
   if (CAN_PLACE) tiles.push({ key: 'place', title: t('Location'), icon: 'place', onPress: () => afterSheet(() => setPlacing(true)) });
   tiles.push({ key: 'poll', title: t('Poll'), icon: 'poll', onPress: () => afterSheet(() => setPolling(true)) });
@@ -9473,6 +9483,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         <ReminderForSheet visible={remindingThem && shown} onClose={() => setRemindingThem(false)} onSend={sendReminderFor} />
         <IcsSheet events={shown ? icsEvents : null} at={remindPlace(hiddenKey ? 'place' : 'space')} onClose={() => setIcsEvents(null)} say={setNote} />
         <PollSheet visible={polling && shown} onClose={() => setPolling(false)} onSend={sendPoll} />
+        <SketchSheet visible={sketching && shown} onClose={() => setSketching(false)} onSend={sendSketch} />
         <CardSheet visible={sharingCard && shown} onClose={() => setSharingCard(false)} onSend={sendCard} among={among} />
         <PlaceSheet
           visible={placing && shown}

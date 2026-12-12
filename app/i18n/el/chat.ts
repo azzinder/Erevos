@@ -485,4 +485,12 @@ export const chat: Record<string, string> = {
   "At most {n} folders.": "Το πολύ {n} φάκελοι.",
   "Folders show as chips at the top of home. They stay on this device only.": "Οι φάκελοι φαίνονται σαν κουμπάκια στην κορυφή της αρχικής. Μένουν μόνο σε αυτή τη συσκευή.",
   "Folders for {name}": "Φάκελοι για {name}",
+  "Sketch": "Σκίτσο",
+  "Draw here with your finger": "Ζωγράφισε εδώ με το δάχτυλο",
+  "Ink {n}": "Μελάνι {n}",
+  "Fine pen": "Λεπτή μύτη",
+  "Middle pen": "Μεσαία μύτη",
+  "Broad pen": "Χοντρή μύτη",
+  "The sketch could not be made into a picture. Try again.": "Το σκίτσο δεν έγινε εικόνα. Δοκίμασε ξανά.",
+  "Erase all": "Σβήσε όλα",
 };
