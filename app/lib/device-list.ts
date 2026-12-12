@@ -129,6 +129,23 @@ export function knownSince(contact: { dv?: number; dvAt?: number; list?: unknown
   return contact.dv === undefined || (contact.dvAt === undefined && !contact.list) ? now : contact.dvAt;
 }
 
+/**
+ * The contacts with those from before this was kept measured from `now` on: each that speaks of
+ * devices and holds neither a time nor a list is given `now`. Done once when the chats open after
+ * the update and kept, not at their next message: one who is quiet, links a device and then writes
+ * brings the list in that first message, and it must find the time already there (FABLE! φ1b).
+ * Null when none needed it.
+ */
+export function stampKnown<T extends { dv?: number; dvAt?: number; list?: unknown }>(contacts: T[], now: number): T[] | null {
+  let any = false;
+  const next = contacts.map((c) => {
+    if (c.dv === undefined || c.dvAt !== undefined || c.list) return c;
+    any = true;
+    return { ...c, dvAt: now };
+  });
+  return any ? next : null;
+}
+
 /** The `n` of the list after one whose `n` was `held`: later than it, and than any signed before now. */
 export function nextN(held: number, now = Date.now()): number {
   return Math.max(held + 1, now);

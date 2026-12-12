@@ -136,3 +136,27 @@ test('#187: a contact from before the update is measured from the update on: the
   const e2e = read('lib/e2e.ts');
   assert.match(e2e, /learned\.dvAt = knownSince\(contact, Date\.now\(\)\);/);
 });
+
+test('#187: contacts from before the update are stamped when the chats open, not at their next message, so a quiet one who links a device and then writes is seen (FABLE! φ1b)', async () => {
+  const { firstListIsNew, stampKnown } = await import('../lib/device-list');
+  const open = 1_800_000_000_000;
+  const before = [
+    { id: 'quiet', dv: 0 },
+    { id: 'timed', dv: 2, dvAt: open - 9 },
+    { id: 'listed', dv: 3, list: { n: 5 } },
+    { id: 'old', dv: undefined },
+  ];
+  const after = stampKnown(before, open)!;
+  // Only the one that speaks of devices with no time and no list is given the time; the rest are the same objects.
+  assert.deepEqual(after.map((c) => (c as { dvAt?: number }).dvAt), [open, open - 9, undefined, undefined]);
+  assert.ok(after[1] === before[1] && after[2] === before[2] && after[3] === before[3]);
+  // Opened again: nothing to stamp, so nothing is written.
+  assert.equal(stampKnown(after, open + 1), null);
+  // The quiet contact's first message days later carries a list signed then: raised, measured against the kept time.
+  assert.equal(firstListIsNew((after[0] as { dvAt?: number }).dvAt, open + 4 * 86_400_000), true);
+  // A device they had before the update: signed before the stamp, no alarm.
+  assert.equal(firstListIsNew((after[0] as { dvAt?: number }).dvAt, open - 86_400_000), false);
+  const e2e = read('lib/e2e.ts');
+  // In open(), before anything is taken in, and kept.
+  assert.match(e2e, /const stamped = stampKnown\(data\.contacts, Date\.now\(\)\);\s+if \(stamped\) \{\s+data = \{ \.\.\.data, contacts: stamped \};\s+await store\(data\);/);
+});

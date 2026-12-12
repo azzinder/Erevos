@@ -17,7 +17,7 @@ import { decodeGroup, encodeGroup, type GroupSignal } from './group-signal';
 import { isVoicePart, splitVoice, voiceIdOf, type VoicePart } from './voice';
 import { type Healing } from './chat-heal';
 import { entryKey, isSealedPacket, keysPacket, openPacket, ownPacketKey, packetKeys, readKeysPacket, SEALED_OVERHEAD, sealedWith, sealPacket, type PacketKeys } from './sealed-packet';
-import { bodyOf, checkedList, devicesChanged, firstListIsNew, knownSince, checkedPass, PASS_MARGIN, readPass, verifyList, verifyPass, type DeviceList, type Pass } from './device-list';
+import { bodyOf, checkedList, devicesChanged, firstListIsNew, knownSince, stampKnown, checkedPass, PASS_MARGIN, readPass, verifyList, verifyPass, type DeviceList, type Pass } from './device-list';
 import { blankWay, copiedAs, waysFor, withEarlyFirst, withRoutes, withUnverified } from './endpoints';
 import { keyName, newSmallKey, randomNumber, sealSmall, type Small } from './small-packet';
 import { fromBase64, fromBase64Url, fromHex, randomBytes, sha256Bytes, toBase64, toBase64Url, toHex, utf8Decode, utf8Encode } from './crypto';
@@ -1230,6 +1230,13 @@ export class E2E {
     const made = !data.account;
     if (made) {
       data = { ...data, account: toBase64(await core.newAccount()) };
+      await store(data);
+    }
+    // #187: contacts from before the time they were first known to speak of devices was kept are
+    // measured from this opening on, and that is kept (lib/device-list.ts stampKnown).
+    const stamped = stampKnown(data.contacts, Date.now());
+    if (stamped) {
+      data = { ...data, contacts: stamped };
       await store(data);
     }
     const restore = await lastRestore();
