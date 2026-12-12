@@ -598,7 +598,16 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
             return (
               <View key={note.id}>
                 {newDay ? <DayMark at={note.at} /> : null}
-                <InThread on={thread} at={note.at} mine who={t('You')}>
+                <InThread
+                  on={thread}
+                  at={note.at}
+                  mine
+                  who={t('You')}
+                  onLongPress={() => {
+                    setMenuTurn((n) => n + 1);
+                    setMenuFor(note);
+                  }}
+                >
                 <Pressable
                   onLongPress={() => {
                     setMenuTurn((n) => n + 1);

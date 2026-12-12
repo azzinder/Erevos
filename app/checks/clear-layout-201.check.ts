@@ -30,8 +30,8 @@ test('a word is put on two lines only between its words, the halves as alike as 
 
 test('each line of a word is drawn on its own, on one line, and grows smaller to fit', () => {
   const word = read('components/clear-word.tsx');
-  assert.match(word, /wordLines\(word\)\.map\(\(line\) => \(/);
-  assert.match(word, /numberOfLines=\{1\}\n\s+adjustsFontSizeToFit\n\s+minimumFontScale=\{0\.55\}/);
+  assert.match(word, /wordLines\(word\)\.map\(\(line, at\) => \(\n\s+<Text\n\s+key=\{at\}/);
+  assert.match(word, /numberOfLines=\{1\}\n\s+adjustsFontSizeToFit\n[^\n]*\n\s+minimumFontScale=\{0\.7\}/);
   // The tiles and the round buttons both take it, and give way in a row that is full.
   for (const file of ['components/shortcut-tile.tsx', 'components/composer.tsx']) {
     const s = read(file);

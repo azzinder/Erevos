@@ -19,7 +19,7 @@ import type { Note } from '../lib/myself';
 import { greetingMid, mixHex, radius, space, withAlpha } from '../theme/colors';
 import { useTheme } from '../theme/context';
 import { RowFace, rowHref, rowShape } from './chat-row';
-import { BellIcon, SmsIcon } from './icons';
+import { BellIcon, FolderIcon, ShieldIcon, SmsIcon, TrashIcon } from './icons';
 import { MyselfFace } from './myself-face';
 import { fontStyle, Text, titleWeight } from './ui';
 import { GLASS_PANE_ALPHA, GlassUnder, useGlassPane } from './glass-blur';
@@ -93,6 +93,11 @@ export function GradientWords({ words, size = 40, lines = 1 }: { words: string; 
   );
 }
 
+/** What the Unread ring says: the number, or «99+» in a small ring past 99. */
+export function ringCount(n: number, size: number): string {
+  return size < 70 && n > 99 ? '99+' : String(n);
+}
+
 /** A ring lit in the edition's colours around a large number: the unread on the home's first tile. */
 function LitRing({ n, size = 92 }: { n: number; size?: number }) {
   const { colors } = useTheme();
@@ -100,6 +105,8 @@ function LitRing({ n, size = 92 }: { n: number; size?: number }) {
   const r = (size - stroke) / 2;
   const around = 2 * Math.PI * r;
   const hi = mixHex(colors.primary, '#FFFFFF', 0.45);
+  // In the strip's small ring (#202, FABLE! ν1) more than 99 is «99+», smaller, inside the ring.
+  const shown = ringCount(n, size);
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center', boxShadow: n > 0 ? `0px 0px 22px ${withAlpha(colors.primary, 0.45)}` : undefined, borderRadius: size / 2 }}>
       <Svg width={size} height={size} style={{ position: 'absolute' }}>
@@ -125,8 +132,8 @@ function LitRing({ n, size = 92 }: { n: number; size?: number }) {
           />
         ) : null}
       </Svg>
-      <Text variant="display" style={{ fontSize: Math.round(size * 0.35), lineHeight: Math.round(size * 0.35) + 6 }}>
-        {String(n)}
+      <Text variant="display" style={{ fontSize: Math.round(size * 0.35 * (shown.length > 2 ? 0.8 : 1)), lineHeight: Math.round(size * 0.35) + 6 }}>
+        {shown}
       </Text>
     </View>
   );
@@ -142,18 +149,23 @@ export function SummaryCards({ rows, unreadOnly, onUnread, ways, waiting }: {
   /** How many of the space's own messages wait to go. */
   waiting: number;
 }) {
-  // One row of two (#159, #160, his words on APK 128): no Reminder card (the bell at the foot
-  // writes one), and Unread as low as the Ways beside it, so the chats start higher.
+  // Two thin strips across the whole width (#202, his notes on APK 136), Unread over the Ways, so the
+  // chats start higher than with the row of two cards (#159, #160). No Reminder card: the bell at the
+  // foot writes one.
   const { colors, scheme } = useTheme();
   const unread = unreadSummary(rows);
-  // Real glass on the phone (#165): the wallpaper blurred under each card, its colour lighter over it.
+  // Real glass on the phone (#165): the wallpaper blurred under each strip, its colour lighter over it.
   const glass = useGlassPane();
-  const card = (on: boolean) => ({
+  const strip = (on: boolean) => ({
     overflow: glass ? ('hidden' as const) : undefined,
     minWidth: 0,
-    gap: 2,
-    padding: space.md,
-    borderRadius: radius.xl,
+    minHeight: STRIP_HEIGHT,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: space.sm,
+    paddingVertical: space.xs,
+    paddingHorizontal: space.md,
+    borderRadius: radius.lg,
     backgroundColor: on ? withAlpha(colors.primary, 0.14) : glass ? withAlpha(colors.surface, GLASS_PANE_ALPHA) : colors.surface,
     borderWidth: 1,
     borderColor: on ? withAlpha(colors.primary, 0.5) : colors.border,
@@ -167,37 +179,34 @@ export function SummaryCards({ rows, unreadOnly, onUnread, ways, waiting }: {
     </Text>
   );
   return (
-    <View style={{ flexDirection: 'row', gap: space.sm }}>
+    <View style={{ gap: space.xs }}>
       <Pressable
         onPress={onUnread}
         accessibilityRole="button"
         accessibilityState={{ selected: unreadOnly }}
         accessibilityLabel={`${t('Unread')}: ${unread.messages}, ${unread.chats === 0 ? t('All read') : plural(unread.chats, 'in {n} chat', 'in {n} chats')}`}
         accessibilityHint={unreadOnly ? t('Shows every chat again') : t('Shows only the chats with messages not read')}
-        style={({ pressed }) => [card(unreadOnly), { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm }, pressed && { opacity: 0.75 }]}
+        style={({ pressed }) => [strip(unreadOnly), pressed && { opacity: 0.75 }]}
       >
-        <GlassUnder radius={radius.xl} />
-        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <SmsIcon color={colors.accentText} size={15} />
-            {label(t('Unread'))}
-          </View>
-          <Text variant="caption" tone="muted" numberOfLines={2}>
-            {unread.chats === 0 ? t('All read') : plural(unread.chats, 'in {n} chat', 'in {n} chats')}
-          </Text>
-        </View>
+        <GlassUnder radius={radius.lg} />
+        <SmsIcon color={colors.accentText} size={15} />
+        {label(t('Unread'))}
+        <Text variant="caption" tone="muted" numberOfLines={1} style={{ flex: 1, minWidth: 0 }}>
+          {unread.chats === 0 ? t('All read') : plural(unread.chats, 'in {n} chat', 'in {n} chats')}
+        </Text>
         <LitRing n={unread.messages} size={UNREAD_RING} />
       </Pressable>
       {ways.length > 0 ? (
-        <Pressable onPress={() => router.push('/ways')} accessibilityRole="button" accessibilityLabel={`${t('Ways')}: ${ways.map((w) => w.title).join(', ')}`} style={({ pressed }) => [card(false), { flex: 1, gap: 6 }, pressed && { opacity: 0.75 }]}>
-          <GlassUnder radius={radius.xl} />
+        <Pressable onPress={() => router.push('/ways')} accessibilityRole="button" accessibilityLabel={`${t('Ways')}: ${ways.map((w) => w.title).join(', ')}`} style={({ pressed }) => [strip(false), pressed && { opacity: 0.75 }]}>
+          <GlassUnder radius={radius.lg} />
           {label(t('Ways'))}
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          {/* The ways in one line where they fit, two on a narrow phone. */}
+          <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.sm + 2, rowGap: 2 }}>
             {ways.map((way) => {
               const hue = HUES[way.id][scheme === 'dark' ? 1 : 0];
               const lit = way.look === 'up';
               return (
-                <View key={way.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 3, paddingHorizontal: 8, borderRadius: radius.pill, backgroundColor: withAlpha(colors.text, 0.06) }}>
+                <View key={way.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
                   <View
                     style={[
                       { width: 7, height: 7, borderRadius: 4 },
@@ -205,39 +214,60 @@ export function SummaryCards({ rows, unreadOnly, onUnread, ways, waiting }: {
                       lit ? { boxShadow: `0px 0px 8px ${hue}` } : null,
                     ]}
                   />
-                  <Text variant="caption" style={{ fontSize: 11, fontWeight: '700' }} numberOfLines={1}>
+                  <Text variant="caption" style={{ fontSize: 12, fontWeight: '700' }} numberOfLines={1}>
                     {way.title}
                   </Text>
                 </View>
               );
             })}
+            {waiting > 0 ? (
+              <Text variant="caption" color={colors.warning} numberOfLines={1}>
+                {plural(waiting, '· {n} waits to go', '· {n} wait to go')}
+              </Text>
+            ) : null}
           </View>
-          {waiting > 0 ? (
-            <Text variant="caption" color={colors.warning} numberOfLines={1}>
-              {plural(waiting, '· {n} waits to go', '· {n} wait to go')}
-            </Text>
-          ) : null}
         </Pressable>
       ) : null}
     </View>
   );
 }
 
-/** The Unread card's ring beside its words (#160): as low as the Ways card's chips. */
-export const UNREAD_RING = 56;
+/** How high each strip is at least (#202): a touch's height, no more. */
+export const STRIP_HEIGHT = 44;
 
-export function PinnedFaces({ rows, online, myself, onLong }: {
+/** The Unread strip's ring at its right end (#160, #202): inside the strip's height. */
+export const UNREAD_RING = 34;
+
+/** A folder at the end of the faces (#205): Archived, Spam or Trash, with how many it holds. */
+export interface FacesEnd {
+  kind: 'archived' | 'spam' | 'trash';
+  /** What a screen reader says, «Trash · 3». */
+  label: string;
+  /** The folder's name under it, «Trash». */
+  name: string;
+  /** How many it holds, on its corner. */
+  count: number;
+  selected?: boolean;
+  onPress: () => void;
+}
+
+/** How wide a folder at the end of the faces is: its longest name («Αρχειοθετημένες», 95 at 12) fits on its line. */
+export const FACES_END_WIDTH = 100;
+
+export function PinnedFaces({ rows, online, myself, onLong, ends = [] }: {
   rows: readonly InboxRow[];
   online: ReadonlySet<string>;
   /** Chat with myself first (Erevos on). */
   myself: boolean;
   onLong: (row: InboxRow) => void;
+  /** The folders after the last face (#205, his notes on APK 136): the Trash at the end of the strip, which a swipe scrolls. */
+  ends?: readonly FacesEnd[];
 }) {
   const { colors, look } = useTheme();
   // Clear view (Κ3): «Favourites» named above them, larger faces and names, framed when new.
   const clear = look.clear;
   const big = clear ? 64 : 50;
-  if (rows.length === 0 && !myself) return null;
+  if (rows.length === 0 && !myself && ends.length === 0) return null;
   // The ring around a face takes the face's own shape (#182, FABLE! φ1), its padding and edge around it.
   const ringEdge = clear ? 3 : 2.5;
   const face = (key: string, label: string, unread: number, picture: React.ReactNode, onPress: () => void, onLongPress?: () => void, shape: FaceShape = 'circle') => (
@@ -273,6 +303,44 @@ export function PinnedFaces({ rows, online, myself, onLong }: {
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, paddingVertical: 2 }}>
       {myself ? face('myself', t('Me'), 0, <MyselfFace size={big} />, () => router.push('/myself' as Href)) : null}
       {rows.map((row) => face(row.identity, shownName(row), row.muted ? 0 : row.unread, <RowFace row={row} size={big} online={online.has(row.identity)} />, () => router.push(rowHref(row) as Href), () => onLong(row), rowShape(row, look)))}
+      {ends.map((end) => {
+        const Sign = end.kind === 'trash' ? TrashIcon : end.kind === 'spam' ? ShieldIcon : FolderIcon;
+        const box = big + 2 * (2 + ringEdge);
+        return (
+          <Pressable
+            key={end.kind}
+            onPress={end.onPress}
+            accessibilityRole="button"
+            accessibilityLabel={end.label}
+            accessibilityState={end.selected ? { selected: true } : undefined}
+            style={({ pressed }) => ({ width: FACES_END_WIDTH, alignItems: 'center', gap: 4, opacity: pressed ? 0.7 : 1 })}
+          >
+            <View
+              style={{
+                width: box,
+                height: box,
+                borderRadius: radius.lg,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderWidth: ringEdge,
+                borderColor: end.selected ? colors.primary : colors.border,
+                backgroundColor: end.selected ? withAlpha(colors.primary, 0.14) : withAlpha(colors.text, 0.05),
+              }}
+            >
+              <Sign color={end.selected ? colors.accentText : colors.textMuted} size={Math.round(big * 0.44)} />
+              {/* How many it holds, on its corner (FABLE! φ1), so the name under it has the whole width. */}
+              <View style={{ position: 'absolute', top: -6, right: -6, minWidth: 22, height: 22, paddingHorizontal: 5, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary, borderWidth: 2, borderColor: colors.background }}>
+                <Text variant="caption" color={colors.onPrimary} numberOfLines={1} style={{ fontSize: 11, fontWeight: '700' }}>
+                  {end.count > 99 ? '99+' : String(end.count)}
+                </Text>
+              </View>
+            </View>
+            <Text variant="caption" numberOfLines={2} style={clear ? { textAlign: 'center' } : { fontSize: 12, textAlign: 'center' }}>
+              {end.name}
+            </Text>
+          </Pressable>
+        );
+      })}
     </ScrollView>
   );
   if (!clear) return list;

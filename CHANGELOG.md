@@ -12,6 +12,17 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **A home with more room for the chats (#202-#205)**: Unread and the Ways are now two thin strips
+  across the whole width, one over the other, so the chats start higher. «Your summary for today»
+  stands under the services, just over the strips it names. Remind me and Invite at the foot look
+  alike now, quiet beside Add a contact. Archived, Spam and the Trash are at the end of your
+  favourite people's faces, in the same strip, which a swipe scrolls; with no faces shown they keep
+  a row of their own.
+- **A chat's Appearance has the app's choices too (#206)**: Bubbles or Thread, Easy-read view and
+  Motion are there, under «For the whole app»: they change every chat and the whole app, as they do
+  in Settings. The choices under «Only this chat» stay the chat's own.
+- **Thread: hold anywhere on a message (#207)**: in a Thread a message has no bubble around it, so
+  holding its time or its name now opens its menu too, not only its words.
 - **Easy-read view: a chat that fits (#201)**: at the top of a chat the name and how the chat is
   protected now have the whole width, and the calls and Details are on a row of their own under
   them, so nothing runs into anything; at the foot the field has the whole width, with Attach,

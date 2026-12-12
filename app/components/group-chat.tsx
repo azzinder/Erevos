@@ -696,7 +696,21 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
                   accessibilityLabel={parts.choosing ? `${mine ? t('You') : name(m.from)}: ${m.text}` : undefined}
                   style={chosen ? chosenStyle(colors) : undefined}
                 >
-                  <InThread on={thread} at={m.at} mine={mine} who={mine ? t('You') : name(m.from)} whoColor={!mine && coloured ? inkOf(m.from) : undefined}>
+                  <InThread
+                    on={thread}
+                    at={m.at}
+                    mine={mine}
+                    who={mine ? t('You') : name(m.from)}
+                    whoColor={!mine && coloured ? inkOf(m.from) : undefined}
+                    onLongPress={
+                      parts.choosing
+                        ? undefined
+                        : () => {
+                            press();
+                            parts.hold(m);
+                          }
+                    }
+                  >
                   <View pointerEvents={parts.choosing ? 'none' : 'auto'}>
                     <Pressable
                       onLongPress={() => {

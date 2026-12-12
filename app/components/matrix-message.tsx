@@ -106,7 +106,7 @@ export function MatrixBubble({ message, me, sender, answered, names, onVote, onT
   return (
     // Across the thread, to wash it over when chosen.
     <View onLayout={onLayout} style={chosen ? chosenStyle(colors) : undefined}>
-      <InThread on={thread} at={message.ts} mine={mine} who={mine ? t('You') : sender}>
+      <InThread on={thread} at={message.ts} mine={mine} who={mine ? t('You') : sender} onLongPress={hold}>
       <View style={thread ? { gap: 4 } : { alignSelf: side, maxWidth: '85%', gap: 4 }}>
         <Pressable
           onPress={onChoose}

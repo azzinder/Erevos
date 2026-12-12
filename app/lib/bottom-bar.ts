@@ -57,6 +57,9 @@ export function barEdge(accent: string): string {
  *  three named need about 560 dp in the longest language, so a phone never has them run off. */
 export const FABS_NAMED_WIDTH = 600;
 
+/** The bell of Remind me and the envelope of Invite, one size, as the two buttons are alike (#203). */
+export const SIDE_FAB_ICON = 21;
+
 /** The room the bar takes at the foot of a screen, so the last of it is never under the bar. */
 export const BAR_ROOM = 84;
 /** The same in Clear view (Κ2): taller tabs (56 dp at least) and larger words. */

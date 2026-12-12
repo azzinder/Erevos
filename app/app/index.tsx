@@ -21,7 +21,6 @@ import { NewSmsSheet } from '../components/new-sms-sheet';
 import { FirstHome, NoPlaceCard } from '../components/first-home';
 import { firstServer, onFirstServer } from '../lib/open-place';
 import { FoundRow } from '../components/found-row';
-import { gradientStyle } from '../components/glass';
 import { BellIcon, ChatsIcon, ChevronIcon, CloseIcon, GearIcon, MailIcon, MoreIcon, PencilIcon, PinIcon, PlusIcon, SearchIcon } from '../components/icons';
 import { LaterPicker } from '../components/later-picker';
 import { KeyboardPaddedView } from '../components/keyboard';
@@ -33,9 +32,9 @@ import { BottomBar, useBarRoom, SideRail } from '../components/bottom-bar';
 import { ChatView } from './chat';
 import { ClearHomeTop, ClearProblemCard, ClearRowButton } from '../components/clear-home';
 import { clearProblem, inTimeBands, type TimeBand } from '../lib/clear-home';
-import { GradientWords, LiveIsland, PinnedFaces, SummaryCards } from '../components/home-top';
+import { GradientWords, LiveIsland, PinnedFaces, SummaryCards, type FacesEnd } from '../components/home-top';
 import { LockSign, ShortcutTile } from '../components/shortcut-tile';
-import { FABS_NAMED_WIDTH, SPLIT_WIDTH, listWidth } from '../lib/bottom-bar';
+import { FABS_NAMED_WIDTH, SIDE_FAB_ICON, SPLIT_WIDTH, listWidth } from '../lib/bottom-bar';
 import { greeting, splitPinned } from '../lib/home-summary';
 import { ListSection, Services, type Service } from '../components/services';
 import { SmsActions, type SmsTarget } from '../components/sms-actions';
@@ -1027,9 +1026,6 @@ function Home() {
         {/* As wide as the bar leaves it, so a long greeting is fitted to that room (#145 Η). */}
         <View style={{ flex: 1, minWidth: 0 }}>
           <GradientWords words={greetingLine} size={wide ? 46 : 38} lines={2} />
-          <Text variant="caption" tone="muted" numberOfLines={mapShown ? 2 : 1}>
-            {mapShown ? t('The nearer someone is, the more lately you spoke') : t('Your summary for today')}
-          </Text>
         </View>
       </View>
       <View style={styles.tools}>
@@ -1054,6 +1050,30 @@ function Home() {
     ) : null}
     <ClearOffer />
     </>
+  );
+
+  // Archived, Spam and Trash at the end of the faces' strip (#205), where the faces show; else in their own row.
+  const facesShown = facesOn && (everyRow?.length ?? 0) > 0;
+  // The folder's name is its line «Trash · {n}» without the number: one text, said the same way in every language.
+  const folderEnd = (kind: FacesEnd['kind'], label: (n: number) => string, count: number, onPress: () => void): FacesEnd => ({
+    kind,
+    label: label(count),
+    name: label(count).replace(` · ${count}`, ''),
+    count,
+    onPress,
+  });
+  const folderEnds: FacesEnd[] = [
+    ...(archivedRows.length ? [folderEnd('archived', (n) => t('Archived · {n}', { n }), archivedRows.length, () => setArchiveShown(true))] : []),
+    ...(folders.spam ? [folderEnd('spam', (n) => t('Spam · {n}', { n }), folders.spam, () => router.push('/sms-folder?folder=spam'))] : []),
+    ...(folders.trash ? [folderEnd('trash', (n) => t('Trash · {n}', { n }), folders.trash, () => router.push('/sms-folder?folder=trash'))] : []),
+  ];
+
+  // What the strips under it are (#204, his notes on APK 136): under the services, just over the
+  // strips it names (FABLE! ν2), no longer under the greeting.
+  const summaryLine = (
+    <Text variant="caption" tone="muted" numberOfLines={mapShown ? 2 : 1} style={{ marginBottom: -space.xs }}>
+      {mapShown ? t('The nearer someone is, the more lately you spoke') : t('Your summary for today')}
+    </Text>
   );
 
   // The services: one button, which opens them all in a window (components/services.tsx), so
@@ -1227,6 +1247,7 @@ function Home() {
 
   const header = (
     <View style={styles.headerBlock}>
+      {clear ? null : summaryLine}
       {/* What is not read and the Ways, then the pinned chats as faces (#139, #159). */}
       {/* Not before the first chat: the first home says what to do then. */}
       {tilesOn ? (
@@ -1240,13 +1261,14 @@ function Home() {
           />
         </Rise>
       ) : null}
-      {facesOn && (everyRow?.length ?? 0) > 0 ? (
+      {facesShown ? (
         <Rise index={1} on={rise}>
           <PinnedFaces
             rows={faces}
             online={allOnline}
             myself={erevosOn && notes !== null}
             onLong={(row) => (row.sms ? setTarget({ address: row.sms, name: shownName(row), at: row.at, folder: 'list' }) : setChatTarget(row))}
+            ends={clear ? [] : folderEnds}
           />
         </Rise>
       ) : null}
@@ -1263,7 +1285,7 @@ function Home() {
           {t('Chats you archived. One comes back to the list when a new message comes from them. Hold one down for more.')}
         </Text>
       ) : null}
-      {!clear && (archivedRows.length + folders.spam + folders.trash > 0 || archiveOn) ? (
+      {!clear && !facesShown && (archivedRows.length + folders.spam + folders.trash > 0 || archiveOn) ? (
         <Row wrap>
           {/* What is archived, every chat's of the part shown, in place of the list until tapped again. */}
           {archivedRows.length || archiveOn ? <Chip label={t('Archived · {n}', { n: archivedRows.length })} selected={archiveOn} onPress={() => setArchiveShown(!archiveOn)} /> : null}
@@ -1516,11 +1538,12 @@ function Home() {
               onPress={() => setReminding(true)}
               accessibilityRole="button"
               accessibilityLabel={t('Remind me')}
-              style={({ pressed }) => [styles.remindFab, !fabsNamed && styles.remindRound, pressed && styles.fabPressedLight]}
+              // The same as Invite beside it (#203, his notes on APK 136): one look for the two quieter buttons.
+              style={({ pressed }) => [styles.sideFab, !fabsNamed && styles.remindRound, pressed && styles.fabPressedLight]}
             >
-              <BellIcon color="#ffffff" size={22} />
+              <BellIcon color={colors.accentText} size={SIDE_FAB_ICON} />
               {fabsNamed ? (
-                <Text variant="label" color="#ffffff">
+                <Text variant="label" color={colors.accentText}>
                   {t('Remind me')}
                 </Text>
               ) : null}
@@ -1533,9 +1556,9 @@ function Home() {
               onPress={() => router.push('/chat?setup=invite')}
               accessibilityRole="button"
               accessibilityLabel={t('Invite someone')}
-              style={({ pressed }) => [styles.inviteFab, !fabsNamed && styles.remindRound, pressed && styles.fabPressedLight]}
+              style={({ pressed }) => [styles.sideFab, !fabsNamed && styles.remindRound, pressed && styles.fabPressedLight]}
             >
-              <MailIcon color={colors.accentText} size={20} />
+              <MailIcon color={colors.accentText} size={SIDE_FAB_ICON} />
               {fabsNamed ? <Text variant="label" color={colors.accentText}>{t('Invite')}</Text> : null}
             </Pressable>
           ) : null}
@@ -2072,25 +2095,13 @@ const makeStyles = (colors: Colors) =>
     fabPressed: {
       backgroundColor: colors.primaryPressed,
     },
-    // Remind me: amber, as a reminder is, on every look.
-    remindFab: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: space.sm,
-      height: 56,
-      paddingHorizontal: space.lg,
-      borderRadius: 28,
-      backgroundColor: '#f28a12',
-      ...gradientStyle('linear-gradient(160deg, #ffc061 0%, #f28a12 100%)'),
-      boxShadow: `0px 8px 24px ${withAlpha('#000000', 0.35)}`,
-    },
     remindRound: {
       width: 56,
       paddingHorizontal: 0,
       justifyContent: 'center',
     },
-    // Invite (#157): beside Add a contact, quieter: the ground's colour, a light edge.
-    inviteFab: {
+    // Remind me and Invite (#157, #203): beside Add a contact, quieter, both alike: the ground's colour, a light edge.
+    sideFab: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: space.sm,

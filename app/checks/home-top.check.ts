@@ -431,7 +431,7 @@ test('#157: search behind a magnifier, Invite beside Add a contact, the server l
   // Back closes the search only while home is in view, not from a chat opened over it (FABLE! π1).
   assert.match(home, /usePanelBack\(searchShown, closeSearch\)/);
   assert.match(home, /styles\.searchFrame/);
-  assert.match(home, /styles\.inviteFab/);
+  assert.match(home, /styles\.sideFab/);
   assert.match(home, /!\(relay === 'ready' && waysInTiles\)/);
 });
 
@@ -443,15 +443,14 @@ test('#159-#161: no Reminder card on the home; Unread as low as the Ways; Invite
   assert.match(cards, /<LitRing n=\{unread\.messages\} size=\{UNREAD_RING\} \/>/);
   const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(home, /onRemind=/);
-  assert.match(home, /inviteFab: \{[^}]*borderColor: colors\.primary/);
+  assert.match(home, /sideFab: \{[^}]*borderColor: colors\.primary/);
 });
 
 test('#163: on a phone Remind me and Invite are round and the row stands in the middle, so none runs off', () => {
   const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
   assert.equal(FABS_NAMED_WIDTH, 600);
   assert.match(home, /const fabsNamed = windowWidth >= FABS_NAMED_WIDTH;/);
-  assert.match(home, /styles\.remindFab, !fabsNamed && styles\.remindRound/);
-  assert.match(home, /styles\.inviteFab, !fabsNamed && styles\.remindRound/);
+  assert.equal(home.match(/styles\.sideFab, !fabsNamed && styles\.remindRound/g)?.length, 2);
   assert.match(home, /styles\.fabs, !split && styles\.fabsCentred/);
   // A long «Add a contact» (de/es/fr/it/pt) gives way, cut short, rather than push the row off (FABLE! ν1).
   assert.match(home, /\{ flexShrink: 1, minWidth: 0 \},\n\s+\/\/ Neon and Matrix/);

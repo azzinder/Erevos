@@ -373,7 +373,7 @@ function ClearVanish({ until, lasts, colors }: { until: number; lasts?: number; 
 const CLEAR_FLAT = { backgroundColor: 'transparent', borderWidth: 0, borderLeftWidth: 0, borderRadius: 0, paddingHorizontal: 0, paddingLeft: 0, paddingTop: 0, paddingBottom: 0, maxWidth: '100%', alignSelf: 'stretch' } as const;
 
 /** The message in its place in the thread in Clear view (ClearThread), else as it is. */
-function Threaded({ clear, thread = false, name = '', message, colors, children }: { clear: boolean; thread?: boolean; name?: string; message: Message; colors: Colors; children: ReactNode }) {
+function Threaded({ clear, thread = false, name = '', message, colors, onLongPress, children }: { clear: boolean; thread?: boolean; name?: string; message: Message; colors: Colors; onLongPress?: () => void; children: ReactNode }) {
   if (clear) {
     return (
       <ClearThread message={message} colors={colors}>
@@ -384,7 +384,7 @@ function Threaded({ clear, thread = false, name = '', message, colors, children 
   // A Thread (12-12): the same, in the ordinary look (components/thread-row.tsx).
   if (thread) {
     return (
-      <ThreadRow at={message.at} mine={message.mine} who={message.mine ? t('You') : name}>
+      <ThreadRow at={message.at} mine={message.mine} who={message.mine ? t('You') : name} onLongPress={onLongPress}>
         {children}
       </ThreadRow>
     );
@@ -393,10 +393,10 @@ function Threaded({ clear, thread = false, name = '', message, colors, children 
 }
 
 /** A line in its place in a Thread (components/thread-row.tsx) when `on`, else as it is. */
-export function InThread({ on, at, mine, who, whoColor, children }: { on: boolean; at: number; mine: boolean; who: string; whoColor?: string; children: ReactNode }) {
+export function InThread({ on, at, mine, who, whoColor, onLongPress, children }: { on: boolean; at: number; mine: boolean; who: string; whoColor?: string; onLongPress?: () => void; children: ReactNode }) {
   if (!on) return <>{children}</>;
   return (
-    <ThreadRow at={at} mine={mine} who={who} whoColor={whoColor}>
+    <ThreadRow at={at} mine={mine} who={who} whoColor={whoColor} onLongPress={onLongPress}>
       {children}
     </ThreadRow>
   );
@@ -490,7 +490,21 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
         accessibilityLabel={choosing ? messageLine(message) : undefined}
         style={chosen ? chosenStyle(colors) : undefined}
       >
-        <Threaded clear={clear} thread={thread} name={name} message={message} colors={colors}>
+        <Threaded
+          clear={clear}
+          thread={thread}
+          name={name}
+          message={message}
+          colors={colors}
+          onLongPress={
+            choosing
+              ? undefined
+              : () => {
+                  press();
+                  acts.menu(message);
+                }
+          }
+        >
         <View pointerEvents={choosing ? 'none' : 'auto'}>
           {clear ? <ClearWho message={message} name={name} colors={colors} /> : null}
           <Pressable
@@ -654,7 +668,7 @@ export const SmsLine = memo(function SmsLine({ sms: m, earlier, newDay, tail, li
     <View onLayout={(event) => acts.smsPlaced(id, event.nativeEvent.layout.y)}>
       {earlier ? <TextButton title={t('Show earlier SMS')} onPress={acts.smsEarlier} /> : null}
       {newDay ? <DayMark at={m.at} /> : null}
-      <InThread on={thread} at={m.at} mine={m.mine} who={m.mine ? t('You') : name}>
+      <InThread on={thread} at={m.at} mine={m.mine} who={m.mine ? t('You') : name} onLongPress={() => acts.smsMenu(m)}>
       <Pressable
         onPress={smsFailed(m) ? () => acts.smsAgain(m) : undefined}
         onLongPress={() => acts.smsMenu(m)}
@@ -721,7 +735,7 @@ export const ImportedLine = memo(
     return (
       <View onLayout={(event) => acts.importedPlaced(index, message, event.nativeEvent.layout.y)}>
         {newDay ? <DayMark at={message.at} /> : null}
-        <InThread on={thread} at={message.at} mine={message.mine} who={message.mine ? t('You') : sender || name}>
+        <InThread on={thread} at={message.at} mine={message.mine} who={message.mine ? t('You') : sender || name} onLongPress={menu}>
         <Pressable
           onLongPress={menu}
           accessibilityHint={t('Hold for more')}

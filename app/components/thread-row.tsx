@@ -9,7 +9,7 @@
 // view keeps its own, larger thread (chat-thread-lines.tsx ClearThread).
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 
 import { partLeft, secondsLeft, timeColumn, vanishTick } from '../lib/clear-chat';
 import { plural, t } from '../lib/i18n';
@@ -53,13 +53,16 @@ function useTimeColumn(): number {
  * One message in the Thread: its time at the left, the line with its dot, and beside them who wrote
  * it and the message. `who` is «You» or the sender's name; `whoColor` a group member's own colour.
  * For a screen reader the time is said with who wrote it; the dot and the line are for the eye.
+ * `onLongPress`: holding anywhere on the line, its time and who wrote it too, opens the message's
+ * menu (#207): with no bubble around it, the words alone were a narrow place to hold.
  */
-export function ThreadRow({ at, mine, who, whoColor, children }: { at: number; mine: boolean; who: string; whoColor?: string; children: ReactNode }) {
+export function ThreadRow({ at, mine, who, whoColor, onLongPress, children }: { at: number; mine: boolean; who: string; whoColor?: string; onLongPress?: () => void; children: ReactNode }) {
   const { colors } = useTheme();
   const column = useTimeColumn();
   const time = at ? clockOf(at) : '';
   return (
-    <View style={{ flexDirection: 'row', gap: space.sm }}>
+    // Never a stop of its own for Tab on a computer (FABLE! φ2): the message's own Pressable is.
+    <Pressable onLongPress={onLongPress} disabled={!onLongPress} accessible={false} focusable={false} style={{ flexDirection: 'row', gap: space.sm, cursor: 'auto' }}>
       <Text
         variant="caption"
         color={colors.textFaint}
@@ -93,7 +96,7 @@ export function ThreadRow({ at, mine, who, whoColor, children }: { at: number; m
         </Text>
         {children}
       </View>
-    </View>
+    </Pressable>
   );
 }
 

@@ -985,7 +985,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
                 }}
                 style={isChosen ? [styles.chosenRow, chosenStyle(colors)] : undefined}
               >
-                <InThread on={threadView} at={m.at} mine={m.mine} who={m.mine ? t('You') : group && m.from ? whose(m.from) : title}>
+                <InThread on={threadView} at={m.at} mine={m.mine} who={m.mine ? t('You') : group && m.from ? whose(m.from) : title} onLongPress={() => (selection.on ? selection.toggle(id) : setChosen(m))}>
                 <Pressable
                   // While messages are chosen, a tap adds this one or takes it out.
                   onPress={selection.on ? () => selection.toggle(id) : smsFailed(m) ? () => sendAgain(m) : undefined}

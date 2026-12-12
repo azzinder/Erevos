@@ -53,7 +53,7 @@ test('every glass surface is wired to the blur', () => {
     assert.match(read(screen), /<GlassUnder \/>/, screen);
     assert.match(read(screen), /useGlassGround\(\)/, screen);
   }
-  assert.equal(read('components/home-top.tsx').match(/<GlassUnder radius=\{radius\.xl\} \/>/g)?.length, 2);
+  assert.equal(read('components/home-top.tsx').match(/<GlassUnder radius=\{radius\.lg\} \/>/g)?.length, 2);
 });
 
 test('the blurred screen keeps one tree, so turning the look on or off never remounts what is on it', () => {

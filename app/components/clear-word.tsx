@@ -19,13 +19,14 @@ export function ClearWord({ word, color }: { word: string; color?: string }) {
   const { colors } = useTheme();
   return (
     <View style={{ alignSelf: 'stretch', alignItems: 'center' }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-      {wordLines(word).map((line) => (
+      {wordLines(word).map((line, at) => (
         <Text
-          key={line}
+          key={at}
           variant="caption"
           numberOfLines={1}
           adjustsFontSizeToFit
-          minimumFontScale={0.55}
+          // Never under about 9.5 sp in a view for weak eyes; past that the line ends in «…».
+          minimumFontScale={0.7}
           color={color ?? colors.text}
           style={{ textAlign: 'center', fontSize: CLEAR_WORD }}
         >
