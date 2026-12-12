@@ -435,7 +435,7 @@ export const settings: Record<string, string> = {
   'Normal': 'Κανονικό',
   "Bottom bar": "Κάτω μπάρα",
   "Its icons, their colours, its design and its words": "Τα εικονίδια, τα χρώματά τους, το σχέδιο και οι λέξεις της",
-  "Clear view keeps its own bar, with large buttons and their words. What you choose here shows once Clear view is off.": "Η Καθαρή όψη κρατά τη δική της μπάρα, με μεγάλα κουμπιά και τις λέξεις τους. Ό,τι διαλέξεις εδώ φαίνεται όταν κλείσεις την Καθαρή όψη.",
+  "Easy-read view keeps its own bar, with large buttons and their words. What you choose here shows once Easy-read view is off.": "Η Ευανάγνωστη προβολή κρατά τη δική της μπάρα, με μεγάλα κουμπιά και τις λέξεις τους. Ό,τι διαλέξεις εδώ φαίνεται όταν κλείσεις την Ευανάγνωστη προβολή.",
   "Design of the bar": "Σχέδιο μπάρας",
   "Words under the icons": "Λέξεις κάτω από τα εικονίδια",
   "The chosen tab always stands out by more than its colour, and a screen reader is told every tab by its name, with or without the words.": "Η επιλεγμένη καρτέλα ξεχωρίζει πάντα και με κάτι παραπάνω από το χρώμα της, και ο αναγνώστης οθόνης λέει κάθε καρτέλα με το όνομά της, με ή χωρίς τις λέξεις.",

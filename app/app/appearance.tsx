@@ -268,11 +268,11 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
       <Text variant="title">{title ?? (part ? t(PARTS[part]) : t('Appearance'))}</Text>
       {top}
 
-      {/* Clear view first (theme/clear.ts): for people who see little, over every other choice below. */}
+      {/* Easy-read view first (theme/clear.ts): for people who see little, over every other choice below. */}
       {shows('style') && title === undefined ? (
         <Card>
           <LookSwitch
-            title={t('Clear view')}
+            title={t('Easy-read view')}
             text={t('Large letters, strong colours, no glass, blur or motion: for when the screen is hard to see. It stands over the choices below while it is on.')}
             on={look.clear}
             onPress={() => void setLook({ clear: !look.clear })}
@@ -308,7 +308,7 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
         </Card>
       ) : null}
 
-      {/* The home as a List or a People map, the chats in Bubbles or as a Thread (his card 12-12); Clear view keeps its own. */}
+      {/* The home as a List or a People map, the chats in Bubbles or as a Thread (his card 12-12); Easy-read view keeps its own. */}
       {shows('style') && title === undefined && !look.clear ? <ViewChoices look={look} setLook={(patch) => void setLook(patch)} /> : null}
 
       {shows('style') ? (

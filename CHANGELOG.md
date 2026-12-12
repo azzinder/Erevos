@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **«Clear view» is now called «Easy-read view»**: the name says what it is for. In Greek it is
+  «Ευανάγνωστη προβολή». Nothing else about it changes: it is still first in Appearance, and whoever
+  had it on keeps it on.
 - **Screenshots: Off, With a password lock or Always (#190)**: under Privacy and security →
   Screenshots there are now three choices. **Always** keeps every screen of Erevos out of
   screenshots, screen recordings and the recent apps, in every space, the password screen and calls
@@ -33,7 +36,7 @@ and 0.1.15 never came out.
   Its design: the capsule with the lit frame (as before), floating buttons, fixed at the foot, or a
   small capsule. And its words: under every icon, only under the chosen one, or none. The bar is
   drawn above the choices as it will look, and «First look» puts it back. Nothing changes by itself
-  with the update, and Clear view keeps its own bar. The widget has the «Erevos tiles» set and the
+  with the update, and Easy-read view keeps its own bar. The widget has the «Erevos tiles» set and the
   «Erevos» colours too.
 - **Choose a theme at the first start (#197)**: the second step of the first start is now **Choose
   a theme**: System, Light or Dark, each with a small picture of the chats, the screen changing as
@@ -57,7 +60,7 @@ and 0.1.15 never came out.
   Thread reads every chat (Erevos, groups, notes, SMS, Matrix, XMPP, Nostr) on a line of time: the
   time at the left, a dot for each message, full for yours and empty for theirs, who wrote it above,
   and where yours is in words under it, in place of the ticks. In Greek the field of a chat says
-  «Γράψε στην Άννα». List and Bubbles stay as they were until you choose; Clear view keeps its own.
+  «Γράψε στην Άννα». List and Bubbles stay as they were until you choose; Easy-read view keeps its own.
 - **Sketch (#189)**: under **+** in a chat or a group, **Sketch** opens a white square to draw on
   with your finger, in six inks and three widths, with Undo and Erase all. Send makes it a picture
   on the phone and sends it as a photo goes, encrypted.
@@ -73,7 +76,7 @@ and 0.1.15 never came out.
 - **A colour for each person in a group (#184)**: each member's name, a thin edge at the left of
   their messages and the ring around their picture in the members list take a colour of their own,
   drawn from their key, so you tell who wrote what at a glance. Also in Matrix and XMPP groups.
-  Clear view keeps its one clear colour.
+  Easy-read view keeps its one clear colour.
 
 - **The message you are taken to lights up (#185)**: from a reply, a search or a mention, the
   message lights up in the colour of whoever wrote it, with a soft glow while motion is on.
@@ -90,14 +93,14 @@ and 0.1.15 never came out.
 - **Names are bold again with the phone's own letters (#198)**: with «The phone's» chosen under
   Appearance → Font, the names in the chat list and other strong lines came out as plain text on
   Android, because the phone's own semibold is too light to tell apart. They are now drawn bold.
-- **Clear view: the first chat in sight, and the chat as a thread**: on the home screen the lock is
+- **Easy-read view: the first chat in sight, and the chat as a thread**: on the home screen the lock is
   inside the plate, «Reminder» and «Invite someone» are under «Others» with what the home's ⋯ held,
   one row holds «Services» and «Trash», and the Ways and the line about receiving show only when
   something is wrong, as one card with «Fix it». What is read stands under «Today», «This week» and
   «Older». A chat with a contact reads as a thread: the time at the left, a line with a dot for each
   message, who wrote it above it; a voice message says «Listen» and how long it is; a message that
   disappears shows a bar that empties and «Disappears in 58 seconds»; a contact checked in person
-  says «Verified contact» under the name. Only in Clear view: the ordinary look is as it was.
+  says «Verified contact» under the name. Only in Easy-read view: the ordinary look is as it was.
 - **The greeting is large and bold on phones (#196)**: each letter of «Good morning, NAME» was drawn
   at the size and weight of plain text, in lines as tall as the large greeting, so it came out small,
   thin and far apart. Every letter now has the greeting's own size and weight, and the lock and ⋯
@@ -107,7 +110,7 @@ and 0.1.15 never came out.
   is gone; and a chat with messages no longer shows «No messages yet» for a moment first.
 
 - **SMS chats look like the others (#194)**: messages in an SMS chat are now the same tiles as in
-  every other chat, on both sides, with words that read on them, and flat boxes in Clear view; so
+  every other chat, on both sides, with words that read on them, and flat boxes in Easy-read view; so
   are an MMS waiting at the carrier and scheduled messages.
 
 - **The greeting is large again on phones (#193)**: on the phone the greeting and your name came
@@ -125,36 +128,36 @@ and 0.1.15 never came out.
   a second one. On the computer the greeting shrinks to its column instead of breaking a word.
 - **Unread chats stand out more (#181)**: in the list of chats, the last message of a chat with
   unread messages is now in bold, a step heavier than before.
-- **Clear view: calls (Κ5)**: in Clear view, Calls shows today's missed calls apart at the top, each
+- **Easy-read view: calls (Κ5)**: in Easy-read view, Calls shows today's missed calls apart at the top, each
   framed with a large «Call Anna back»; every other call says its kind in words beside its arrow, with
   a «Call» button in words. A call that rings here shows «Answer» filled and large (120 dp) and, 40 dp
   under it, «Decline» only framed (84 dp), one tap each.
-- **Clear view: the chat (Κ4)**: in Clear view every message starts at the left, flat: theirs in a
+- **Easy-read view: the chat (Κ4)**: in Easy-read view every message starts at the left, flat: theirs in a
   framed box, yours with a thick line at their left, the words and times at 7:1. Above each one it says
   who wrote it and when («Anna, 15:10»), and for yours where it is in words: «Waits here», «Sent»,
   «Arrived», «Read by them». A voice message says «▶ Listen» and how long it is. The top of the chat
   says «Back» and «Call» in words, with the name on up to two lines; video calls are in the chat's
   details. «Ask before calling», on from the start, asks «Call Anna?» before a call rings. When nothing
   takes messages, a line over the field says so, and that you write as always.
-- **Clear view: the home screen (Κ3)**: in Clear view the home screen starts with a «Messages» plate
+- **Easy-read view: the home screen (Κ3)**: in Easy-read view the home screen starts with a «Messages» plate
   in the app's colour: what is new and from whom («3 new messages, from Anna and Nikos»), and the
   buttons «Write» and «Search» with their words. Your pinned chats show as «Favourite people» with
   large faces. A chat with something new is framed, with a thick bar at its left, «2 new messages» in
   words and up to eight lines of its last message, and says in words when it is muted, pinned or
   marked as not read; the read ones follow with no frame. No tiles and no floating buttons there:
   «Remind me» and «Invite someone» are buttons with words under the plate.
-- **Clear view: buttons and the bar (Κ2)**: in Clear view the bar at the foot has four buttons,
+- **Easy-read view: buttons and the bar (Κ2)**: in Easy-read view the bar at the foot has four buttons,
   Messages, Calls, Contacts and Others, with larger words; «Others» holds the Collection, Devices,
   Settings and the guide, each with a line saying what it is for. Every button is 56 dp at least, and
   no button is a sign alone: its word shows under it. On the computer and in the browser, what the
   keyboard is on has a double ring, dark and yellow. A screen reader says whom things are for: «Voice
   call to Anna», «Send to Anna», «Voice message from Anna».
-- **Clear view: letters, sizes and contrast (Κ1)**: Clear view now has its own easy-to-read letters
+- **Easy-read view: letters, sizes and contrast (Κ1)**: Easy-read view now has its own easy-to-read letters
   (Commissioner), three letter sizes, «Stronger contrast» for pure black or white words, and «No moving
   effects or blur», on from the start. Every text grows with it, also where a screen set its own size,
   and a chosen button carries a ✓ and a thicker frame, not only a colour. When the phone shows large
-  letters, the home screen offers Clear view once.
-- **Clear view, first part (Κ1)**: first in Appearance, for when the screen is hard to see. Larger
+  letters, the home screen offers Easy-read view once.
+- **Easy-read view, first part (Κ1)**: first in Appearance, for when the screen is hard to see. Larger
   letters and its own colours, dark blue and yellow, in which every text reads at 7:1 or more and every
   edge stands out, in light and in dark; no glass, wallpaper, blur or motion, and every chat drawn
   clear too. Your other choices are kept for when you turn it off. Its own letters, sizes and buttons

@@ -435,7 +435,7 @@ export const settings: Record<string, string> = {
   'Normal': 'Normalni',
   "Bottom bar": "Donja traka",
   "Its icons, their colours, its design and its words": "Njene ikone, njihove boje, njen oblik i njene riječi",
-  "Clear view keeps its own bar, with large buttons and their words. What you choose here shows once Clear view is off.": "Jasan prikaz zadržava svoju traku, s velikim dugmadima i njihovim riječima. Ono što ovdje odabereš vidi se kad se Jasan prikaz isključi.",
+  "Easy-read view keeps its own bar, with large buttons and their words. What you choose here shows once Easy-read view is off.": "Lako čitljiv prikaz zadržava svoju traku, s velikim dugmadima i njihovim riječima. Ono što ovdje odabereš vidi se kad se Lako čitljiv prikaz isključi.",
   "Design of the bar": "Oblik trake",
   "Words under the icons": "Riječi ispod ikona",
   "The chosen tab always stands out by more than its colour, and a screen reader is told every tab by its name, with or without the words.": "Odabrana kartica se uvijek ističe nečim više od boje, a čitač ekrana izgovara svaku karticu po imenu, s riječima ili bez njih.",

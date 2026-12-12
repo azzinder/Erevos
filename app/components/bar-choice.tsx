@@ -26,7 +26,7 @@ export function BarChoice({ titled = true }: { titled?: boolean }) {
     <>
       {titled ? <SectionTitle title={t('Bottom bar')} /> : null}
       <Text variant="caption" tone="muted">
-        {look.clear ? t('Clear view keeps its own bar, with large buttons and their words. What you choose here shows once Clear view is off.') : t('This is how it will look:')}
+        {look.clear ? t('Easy-read view keeps its own bar, with large buttons and their words. What you choose here shows once Easy-read view is off.') : t('This is how it will look:')}
       </Text>
       {/* The tabs as the bar will draw them, the first as the chosen one. Not the bar itself: nothing here is pressed. */}
       <View

@@ -11,8 +11,8 @@ import { t } from '../lib/i18n';
 import { Button, Card, Row, Text } from './ui';
 
 /**
- * Clear view offered once (Κ1): when the phone's own letters are set large (font scale 1.3 or more),
- * the home screen asks «Would you like Clear view?». Either answer is kept, so it never asks again.
+ * Easy-read view offered once (Κ1): when the phone's own letters are set large (font scale 1.3 or more),
+ * the home screen asks «Would you like Easy-read view?». Either answer is kept, so it never asks again.
  */
 export function ClearOffer() {
   const { look, setLook } = useTheme();
@@ -21,8 +21,8 @@ export function ClearOffer() {
   return (
     <Card>
       <View style={{ gap: space.sm }}>
-        <Text variant="bodyStrong">{t('Would you like Clear view?')}</Text>
-        <Text tone="muted">{t('Your phone shows large letters. Clear view makes everything here larger and clearer. You can change it in Appearance.')}</Text>
+        <Text variant="bodyStrong">{t('Would you like Easy-read view?')}</Text>
+        <Text tone="muted">{t('Your phone shows large letters. Easy-read view makes everything here larger and clearer. You can change it in Appearance.')}</Text>
         <Row wrap>
           <Button title={t('Yes, turn it on')} onPress={() => void setLook({ clear: true, clearOffered: true })} />
           <Button title={t('No, thanks')} kind="secondary" onPress={() => void setLook({ clearOffered: true })} />
