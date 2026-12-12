@@ -149,7 +149,7 @@ export function StartScreen({ children, footer }: { children: ReactNode; footer?
 export const noOutline = (Platform.OS === 'web' ? { outlineStyle: 'none' } : {}) as unknown as TextStyle;
 
 /** Text in the first start's colours: `tone` is one of its text colours, or any colour. */
-export function L({ children, size = 14, weight = '400', tone = 'text', line, align, style, numberOfLines }: {
+export function L({ children, size = 14, weight = '400', tone = 'text', line, align, style, numberOfLines, fit }: {
   children: ReactNode;
   size?: number;
   weight?: TextStyle['fontWeight'];
@@ -158,11 +158,13 @@ export function L({ children, size = 14, weight = '400', tone = 'text', line, al
   align?: TextStyle['textAlign'];
   style?: StyleProp<TextStyle>;
   numberOfLines?: number;
+  /** Made smaller, down to three quarters, where the words would not fit their lines. */
+  fit?: boolean;
 }) {
   const look = useStartLook();
   const color = tone === 'text' ? look.text : tone === 'muted' ? look.muted : tone === 'faint' ? look.faint : tone === 'ok' ? look.ok : tone === 'warn' ? look.warn : tone === 'primary' ? look.primary : tone === 'highlight' ? look.highlight : tone;
   return (
-    <Text color={color} numberOfLines={numberOfLines} style={[{ fontSize: size, fontWeight: weight, lineHeight: line ?? Math.round(size * 1.4), textAlign: align }, style]}>
+    <Text color={color} numberOfLines={numberOfLines} adjustsFontSizeToFit={fit} minimumFontScale={fit ? 0.75 : undefined} style={[{ fontSize: size, fontWeight: weight, lineHeight: line ?? Math.round(size * 1.4), textAlign: align }, style]}>
       {children}
     </Text>
   );

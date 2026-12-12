@@ -358,10 +358,10 @@ export default function FirstSteps() {
   }
 
 
-  // The steps as the dots count them, the same list components/setup.tsx counts from: the welcome
-  // and the modules came before the space opened; those left are here.
+  // The steps as the dots count them, the same list components/setup.tsx counts from: the welcome,
+  // the theme and the modules came before the space opened; those left are here.
   const full = startSteps({ choice: modulesHere().length > 1 && !after.restore, restored: after.restore === 'done', checks: HAS_CHECKS });
-  const steps = full.filter((s): s is Exclude<StartStep, 'welcome' | 'modules'> => s !== 'welcome' && s !== 'modules');
+  const steps = full.filter((s): s is Exclude<StartStep, 'welcome' | 'theme' | 'modules'> => s !== 'welcome' && s !== 'theme' && s !== 'modules');
   const step = chosen ? 'keep' : steps[Math.min(at, steps.length - 1)];
   const dots = stepAt(full, step);
   const next = () => setAt(Math.min(at + 1, steps.length - 1));

@@ -90,7 +90,7 @@ Neues einladen“ unter [Chat über einen Server](#relay)).
 Beim allerersten Start richtet Erevos sich in ein paar kurzen Schritten ein, mit einem Punkt für jeden, alle, bevor sein
 erster Bereich öffnet: **Willkommen bei Erevos**, mit dem, was du nicht hergibst (keine Telefonnummer, E-Mail, kein
 Benutzername und kein Konto: du fügst Leute per QR-Code oder Link hinzu), und einem Namen für deine Kontakte, wenn du
-einen möchtest, mit der Sprache oben{~; dann **Was wirst du nutzen?**, die Module (siehe [Module](#modules)): Was du
+einen möchtest, mit der Sprache oben; dann **Wähle ein Design**: **System**, **Hell** oder **Dunkel**, der Bildschirm ändert sich beim Tippen, und darunter die fertigen Looks der [Darstellung](#appearance) oder das von Erevos{~; dann **Was wirst du nutzen?**, die Module (siehe [Module](#modules)): Was du
 ausschaltest, läuft gar nicht. Die Chats von Erevos, das Telefon, die SMS und die Sammlung sind zuerst an}{+, die
 anderen Netzwerke, unter **Andere Netzwerke**, aus}. Dann:
 

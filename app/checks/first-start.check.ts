@@ -318,3 +318,33 @@ test('a lock on before Keep it safe shows as on, and the fingerprint is set wher
   // After the whole setup, the fingerprint that did not take leaves the lock as it is, with the error.
   inOrder(between(steps, 'if (!(e instanceof BiometricError', "setGoing('keep');\n          return;"), ['setLocked(true);', 'setWarning(true);', 'setError(errorText(e));']);
 });
+
+test('Theme, the second step (#197): System, Light, Dark and the ready-made looks; kept for the first space', () => {
+  assert.ok(setup.includes("if (step === 'theme') return <ThemeStep dots={dots} onBack={back} onContinue={next} />;"));
+  const theme = read('components/start-theme.tsx');
+  assert.match(theme, /THEMES\.map\(\(theme\) =>/);
+  assert.match(theme, /onPress=\{\(\) => void setLook\(\{ theme \}\)\}/);
+  // A ready-made look is chosen as Appearance chooses it, and Erevos's own goes back to the first style.
+  assert.match(theme, /setLook\(\{ style: 'custom', customGround: READIES\[name\]\.ground, customAccent: READIES\[name\]\.accent \}\)/);
+  assert.match(theme, /setLook\(\{ style: DEFAULT_LOOK\.style \}\)/);
+  // One that is always light or always dark takes the choice of the theme with it.
+  assert.match(theme, /disabled=\{own\}/);
+  // The three small pictures are drawn in the chosen ready-made look's colours, by day and at night
+  // (FABLE! φ1), and stay clear when the look takes the choice with it.
+  assert.match(theme, /const small = \(night: boolean\): Small => \(ready \? smallOf\(READIES\[ready\], night\)/);
+  assert.match(theme, /const ground = night && ready\.dark \? ready\.dark : ready\.ground;/);
+  assert.match(theme, /<Chats small=\{small\(false\)\} \/>\s*<Chats small=\{small\(true\)\} \/>/);
+  assert.ok(!theme.includes('opacity: own ? 0.45 : pressed'));
+  // A theme's name is on one line under its mark, made smaller where a narrow phone needs it (φ2).
+  assert.match(theme, /<Radio on=\{on\} \/>\s*<L size=\{14\} weight="700" align="center" numberOfLines=\{1\} fit /);
+  // Erevos's own in a row of its own, so the nine ready-made looks stand three to a row (ν1).
+  assert.match(theme, /width: name === null \? '100%' : '31\.5%'/);
+  // The letters of a ready-made look are there before it is kept, as in Appearance: the same setLook (ν2).
+  assert.match(read('theme/context.tsx'), /await ensureChosenFonts\(shownFont\(changeLook\(current\.current, patch\)\)\);/);
+  // No space is open yet: the look is kept for the password screen, where the first space finds it.
+  const layout = read('app/_layout.tsx');
+  assert.match(layout, /if \(phaseRef\.current\.kind === 'setup'\) \{\n\s+await saveLockScreenLook\(next\);\n\s+return;\n\s+\}/);
+  assert.match(layout, /const kept = data\.look \?\? \(await loadLockScreenLook\(\)\);/);
+  // The steps after the space opens leave it out, as they do the welcome and the modules.
+  assert.ok(steps.includes("s !== 'welcome' && s !== 'theme' && s !== 'modules'"));
+});
