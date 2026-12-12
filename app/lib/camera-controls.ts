@@ -50,3 +50,63 @@ export function troubleOf(error: unknown, taking: 'photo' | 'video'): CameraTrou
   if (code === 'ERR_VIDEO') return 'video';
   return taking === 'photo' ? 'keep-photo' : 'keep-video';
 }
+
+/**
+ * The mode a sideways swipe over the picture goes to: a swipe to the left goes to the mode on the
+ * right, as the row of modes moves with the finger; a short or mostly upright one, nowhere.
+ */
+export function swipedMode<M extends string>(modes: readonly M[], mode: M, dx: number, dy: number): M {
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return mode;
+  const at = modes.indexOf(mode);
+  const next = at + (dx < 0 ? 1 : -1);
+  return at < 0 || next < 0 || next >= modes.length ? mode : modes[next];
+}
+
+/** The exposure step at `fraction` (0 to 1) along the Brightness slider of a camera that goes from `least` to `most`. */
+export const exposureAt = (fraction: number, least: number, most: number) =>
+  Math.round(least + Math.min(1, Math.max(0, fraction)) * (most - least));
+
+/** Where exposure step `step` sits along the Brightness slider, 0 to 1 (the middle for a camera without a range). */
+export const exposureFraction = (step: number, least: number, most: number) => (most > least ? (step - least) / (most - least) : 0.5);
+
+/** How a brightness shows: +0.3, 0, −0.7 (EV). */
+export function evName(ev: number): string {
+  const rounded = Math.round(ev * 10) / 10;
+  if (rounded === 0) return '0';
+  return `${rounded > 0 ? '+' : '−'}${Math.abs(rounded).toFixed(1)}`;
+}
+
+/** How long a video has been recording: 00:12, 01:05, 1:02:03. */
+export function clockOf(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds));
+  const two = (n: number) => String(n).padStart(2, '0');
+  const hours = Math.floor(s / 3600);
+  return hours > 0 ? `${hours}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : `${two(Math.floor(s / 60))}:${two(s % 60)}`;
+}
+
+/** The next flash: off → auto → on → off. */
+export const nextFlash = (flash: 'off' | 'auto' | 'on'): 'off' | 'auto' | 'on' => (flash === 'off' ? 'auto' : flash === 'auto' ? 'on' : 'off');
+
+/** The next timer: off → 3 s → 10 s → off. */
+export const nextTimer = (timer: 0 | 3 | 10): 0 | 3 | 10 => (timer === 0 ? 3 : timer === 3 ? 10 : 0);
+
+/**
+ * The camera's glass and inks: dark glass with white signs under a dark look, light glass
+ * with dark signs under a light one; the edition's accent for the dot under the mode, the night
+ * ring and the lock, and its deeper shade, under white words, for what is on in More.
+ */
+export function cameraInks(scheme: 'light' | 'dark', plus: boolean) {
+  const dark = scheme === 'dark';
+  return {
+    glass: dark ? 'rgba(12,14,20,0.46)' : 'rgba(255,255,255,0.62)',
+    sheet: dark ? 'rgba(12,14,20,0.72)' : 'rgba(255,255,255,0.86)',
+    edge: dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.7)',
+    sign: dark ? '#FFFFFF' : '#0E1726',
+    /** What a filled button's sign is drawn in. */
+    onSign: dark ? '#0E1726' : '#FFFFFF',
+    tile: dark ? 'rgba(127,127,127,0.18)' : 'rgba(14,23,38,0.07)',
+    track: dark ? 'rgba(255,255,255,0.28)' : 'rgba(14,23,38,0.2)',
+    accent: plus ? (dark ? '#A78BFA' : '#6D28D9') : dark ? '#38BDF8' : '#0369A1',
+    accentDeep: plus ? '#7C3AED' : '#0369A1',
+  };
+}

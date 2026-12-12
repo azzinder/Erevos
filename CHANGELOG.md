@@ -12,6 +12,15 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **A new look for the camera**: the picture fills the whole screen, with no black bands, and the
+  buttons sit on it as round glass, dark or light with the look: Close, the flash and More at the
+  top, each saying its name when held, and a small «All encrypted» that says, when tapped, what
+  becomes of what you take. More opens tiles (grid, HDR, timer, the sound of the shutter, and the
+  video's quality) and a Brightness slider; a sun beside the focus square sets the brightness too.
+  The zoom is a pill, the modes change with a tap or a swipe along the picture, and the shutter is
+  larger. Bottom left, a lock counts what is in the Collection now, never a picture of it. A video
+  shows a red clock at the top while it records, a night photo a ring around the shutter, and
+  each one taken a short «Taken» above the zoom. Everything the camera did, it still does.
 - **The bottom bar, your way (#199)**: under Appearance → Bottom bar you now choose how the bar at
   the foot of the main screens looks, as you already could for the widget. Its icon set: Outline
   (as before), Filled, Circles, Rings, Glass, Neon, and the new «Erevos tiles», a coloured tile

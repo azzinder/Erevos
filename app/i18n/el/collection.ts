@@ -338,4 +338,10 @@ export const collectionText: Record<string, string> = {
   "The photo could not be kept.": "Η φωτογραφία δεν μπόρεσε να αποθηκευτεί.",
   "Give the card a number, or a photo of it.": "Δώσε στην κάρτα έναν αριθμό ή μια φωτογραφία της.",
   "A newer Erevos made this card. Update Erevos to open it.": "Αυτή την κάρτα τη δημιούργησε νεότερο Erevos. Ενημέρωσε το Erevos για να την ανοίξεις.",
+  "All encrypted": "Κρυπτογραφημένα",
+  "in the Collection": "στη Συλλογή",
+  "HDR video": "Βίντεο HDR",
+  "Timer": "Χρονόμετρο",
+  "Brightness": "Φωτεινότητα",
+  "Sound of the shutter": "Ήχος κλείστρου",
 };

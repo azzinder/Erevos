@@ -70,9 +70,12 @@ class CameraPreview(context: Context, appContext: AppContext) : ExpoView(context
   private val owner: LifecycleOwner?
     get() = appContext.currentActivity as? LifecycleOwner
 
+  // The picture fills the whole screen, with no black bands: the photo itself is as before (4:3,
+  // 16:9 for videos), so it holds a little more at the sides than shows. The preview's own metering
+  // points follow the fill, so a tap still focuses where it lands.
   private val preview = PreviewView(context).apply {
     implementationMode = PreviewView.ImplementationMode.COMPATIBLE
-    scaleType = PreviewView.ScaleType.FIT_CENTER
+    scaleType = PreviewView.ScaleType.FILL_CENTER
   }
 
   private val onReady by EventDispatcher()
