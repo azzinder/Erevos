@@ -83,7 +83,7 @@ alguien nuevo, en [Chatear a través de un servidor](#relay)).
 La primera vez que se inicia, Erevos se configura en unos pocos pasos cortos, con un punto para cada uno, todos antes de
 que se abra su primer espacio: **Te damos la bienvenida a Erevos**, con lo que no entregas (ni número de teléfono, ni
 correo, ni nombre de usuario, ni cuenta: añades gente con un código QR o un enlace) y un nombre para tus contactos si
-quieres uno, con el idioma arriba{~; luego **¿Qué vas a usar?**, los módulos (ver [Módulos](#modules)): lo que
+quieres uno, con el idioma arriba; luego **Elige un tema**: **Sistema**, **Claro** u **Oscuro**, con la pantalla cambiando al tocar, y debajo los looks listos de [Apariencia](#appearance), o el de Erevos{~; luego **¿Qué vas a usar?**, los módulos (ver [Módulos](#modules)): lo que
 desactivas no funciona en absoluto. Los chats de Erevos, el Teléfono, los SMS y la Colección están activados al
 principio}{+, las otras redes, en **Otras redes**, desactivadas}. Después:
 

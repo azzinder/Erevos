@@ -114,7 +114,8 @@ test('Appearance: one list of cards, each with its colours and a line; no second
   const screen = read('app/appearance.tsx');
   assert.match(screen, /setLook\(\{ style: 'custom', customGround: r\.ground, customAccent: r\.accent \}\)/);
   assert.doesNotMatch(screen, /Warm paper/);
-  assert.match(screen, /offset: 'Offset'/);
+  // Their names are shared with the first start's Theme (#197).
+  assert.match(read('lib/ready-labels.ts'), /offset: 'Offset'/);
   for (const row of ['nameWeight', 'titleWeight', 'bodyWeight']) assert.match(screen, new RegExp(`setLook\\(\\{ ${row}: w \\}\\)`));
   // «The style's own» says which letters it means now.
   assert.match(screen, /letters: t\(ready && READIES\[ready\]\.font !== 'style' \? FONT_LABELS\[READIES\[ready\]\.font\] : STYLE_LETTERS\[look\.style\]\)/);

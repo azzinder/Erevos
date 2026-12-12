@@ -695,6 +695,12 @@ export default function RootLayout() {
   // A look changed on the Appearance screen: kept in the open space, and copied for the password screen.
   const keepLook = useCallback(async (next: Look) => {
     setLook(next);
+    // Chosen in the first start's Theme (#197, components/start-theme.tsx): kept for the password
+    // screen, where the first space finds it as it opens with no look of its own.
+    if (phaseRef.current.kind === 'setup') {
+      await saveLockScreenLook(next);
+      return;
+    }
     if (phaseRef.current.kind !== 'open') return;
     // To the account's other devices too, as they share the settings (lib/sync/settings.ts).
     settingChanged('look', lookToShare(next));

@@ -86,7 +86,7 @@ cette personne comme contact (voir Inviter quelqu’un de nouveau, sous [Discute
 Au tout premier démarrage, Erevos se configure en quelques courtes étapes, avec un point pour chacune, toutes avant
 l’ouverture de son premier espace : **Bienvenue sur Erevos**, avec ce que tu ne donnes pas (ni numéro de téléphone, ni
 e-mail, ni nom d’utilisateur, ni compte : tu ajoutes des gens avec un code QR ou un lien) et un nom pour tes contacts si
-tu en veux un, avec la langue en haut{~ ; puis **Que vas-tu utiliser ?**, les modules (voir [Modules](#modules)) : ce
+tu en veux un, avec la langue en haut ; puis **Choisis un thème** : **Système**, **Clair** ou **Sombre**, l’écran changeant dès que tu touches, et dessous les looks tout prêts de l’[Apparence](#appearance), ou celui d’Erevos{~ ; puis **Que vas-tu utiliser ?**, les modules (voir [Modules](#modules)) : ce
 que tu désactives ne tourne pas du tout. Les discussions d’Erevos, le Téléphone, les SMS et la Collection sont d’abord
 activés}{+, les autres réseaux, sous **Autres réseaux**, désactivés}. Ensuite :
 

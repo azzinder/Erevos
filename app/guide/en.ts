@@ -84,7 +84,7 @@ link, brings you in with them as a contact at once (see Inviting someone new, un
 
 The very first time Erevos starts, it sets itself up in a few short steps, with a dot for each, all of them before its
 first space opens: **Welcome to Erevos**, with what you do not give (no phone number, email, user name or account: you
-add people with a QR code or a link) and a name for your contacts if you want one, with the language at the top{~; then
+add people with a QR code or a link) and a name for your contacts if you want one, with the language at the top; then **Choose a theme**: **System**, **Light** or **Dark**, the screen changing as you tap, and under them the ready-made looks of [Appearance](#appearance), or Erevos's own{~; then
 **What will you use?**, the modules (see [Modules](#modules)): what you turn off does not run at all. Erevos's chats,
 the Phone, the SMS and the Collection are on at first}{+, the other networks, under **Other networks**, off}. Then:
 

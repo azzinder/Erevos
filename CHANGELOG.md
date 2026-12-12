@@ -22,6 +22,10 @@ and 0.1.15 never came out.
   drawn above the choices as it will look, and «First look» puts it back. Nothing changes by itself
   with the update, and Clear view keeps its own bar. The widget has the «Erevos tiles» set and the
   «Erevos» colours too.
+- **Choose a theme at the first start (#197)**: the second step of the first start is now **Choose
+  a theme**: System, Light or Dark, each with a small picture of the chats, the screen changing as
+  you tap, and under them the ready-made looks of Appearance, or Erevos's own. Moving from another
+  phone skips it, as the look comes with the backup.
 - **Ready-made looks, narrow letters and three weights (#198)**: under Appearance the styles are now
   cards like the ready-made one, each with its colours beside it and a line that says what it is.
   «Warm paper» is now called «Offset», so «Paper» is there once. Eight more are new: Riso, Kraft,

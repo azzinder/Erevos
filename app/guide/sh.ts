@@ -86,7 +86,7 @@ servera](#relay)).
 
 Pri sasvim prvom pokretanju Erevos se postavlja u nekoliko kratkih koraka, s tačkom za svaki, i svi su prije nego se
 otvori njegov prvi prostor: **Dobro došli u Erevos**, s onim što ne dajete (ni broj telefona, ni e-poštu, ni korisničko
-ime, ni račun: ljude dodajete QR kodom ili linkom) i imenom za vaše kontakte ako ga želite, s jezikom na vrhu{~; zatim
+ime, ni račun: ljude dodajete QR kodom ili linkom) i imenom za vaše kontakte ako ga želite, s jezikom na vrhu; zatim **Izaberi temu**: **Prema uređaju**, **Svijetla** ili **Tamna**, ekran se mijenja čim dodirnete, a ispod gotovi izgledi iz [Izgleda](#appearance), ili Erevosov{~; zatim
 **Što ćete koristiti?**, moduli (pogledajte [Moduli](#modules)): ono što isključite uopće ne radi. Razgovori Erevosa,
 Telefon, SMS i Zbirka isprva su uključeni}{+, druge mreže, pod **Druge mreže**, isključene}. Zatim:
 

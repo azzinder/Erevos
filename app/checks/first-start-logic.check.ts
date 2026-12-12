@@ -30,18 +30,19 @@ const DRAFT = 'erevos.setup-draft';
 const HERE: Module[] = ['erevos', 'phone', 'sms', 'collection'];
 const later = (ms = 0) => new Promise((done) => setTimeout(done, ms));
 
-test('five steps, four without modules to choose, the mode left out after a restore, the permissions where they are looked at', () => {
-  assert.deepEqual(startSteps({ choice: true, checks: true }), ['welcome', 'modules', 'mode', 'permissions', 'keep']);
+test('six steps, the theme second (#197), five without modules to choose, the mode and the theme left out after a restore, the permissions where they are looked at', () => {
+  assert.deepEqual(startSteps({ choice: true, checks: true }), ['welcome', 'theme', 'modules', 'mode', 'permissions', 'keep']);
   // Erevos Lite, or a device with Erevos's own chats alone.
-  assert.deepEqual(startSteps({ choice: false, checks: true }), ['welcome', 'mode', 'permissions', 'keep']);
-  // Moving from another phone: the backup brought the mode.
+  assert.deepEqual(startSteps({ choice: false, checks: true }), ['welcome', 'theme', 'mode', 'permissions', 'keep']);
+  // Moving from another phone: the backup brought the mode and the look.
   assert.deepEqual(startSteps({ choice: true, restored: true, checks: true }), ['welcome', 'modules', 'permissions', 'keep']);
   // The computer app has no permissions to look at.
-  assert.deepEqual(startSteps({ choice: true, checks: false }), ['welcome', 'modules', 'mode', 'keep']);
+  assert.deepEqual(startSteps({ choice: true, checks: false }), ['welcome', 'theme', 'modules', 'mode', 'keep']);
   const steps = startSteps({ choice: false, checks: true });
-  assert.deepEqual(stepAt(steps, 'welcome'), { n: 1, of: 4 });
-  assert.deepEqual(stepAt(steps, 'mode'), { n: 2, of: 4 });
-  assert.deepEqual(stepAt(steps, 'keep'), { n: 4, of: 4 });
+  assert.deepEqual(stepAt(steps, 'welcome'), { n: 1, of: 5 });
+  assert.deepEqual(stepAt(steps, 'theme'), { n: 2, of: 5 });
+  assert.deepEqual(stepAt(steps, 'mode'), { n: 3, of: 5 });
+  assert.deepEqual(stepAt(steps, 'keep'), { n: 5, of: 5 });
 });
 
 test('the whole setup is kept as it is chosen, each step as it was left, and read back with only what there is', async () => {

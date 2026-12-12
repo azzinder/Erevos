@@ -26,6 +26,7 @@ import { moduleAbout, moduleName } from './module-texts';
 import { MIN_PASSWORD } from './PasswordSheet';
 import { LanguageSheet, languageTitle } from './settings-list';
 import { KeepStep, ModeStep, PermissionsStep } from './start-steps';
+import { ThemeStep } from './start-theme';
 import type { Tile as TileColour } from '../lib/first-start';
 
 // Erevos's very first start (app/_layout.tsx), all of it before its first space opens, in the
@@ -201,6 +202,8 @@ export function Setup({ onDone }: { onDone: (choice: SetupChoice) => Promise<voi
       setBusy(false);
     }
   }
+
+  if (step === 'theme') return <ThemeStep dots={dots} onBack={back} onContinue={next} />;
 
   if (step === 'mode') {
     return (
