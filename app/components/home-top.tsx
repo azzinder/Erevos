@@ -328,8 +328,8 @@ export function PinnedFaces({ rows, online, myself, onLong, ends = [] }: {
               }}
             >
               <Sign color={end.selected ? colors.accentText : colors.textMuted} size={Math.round(big * 0.44)} />
-              {/* How many it holds, on its corner (FABLE! φ1), so the name under it has the whole width. */}
-              <View style={{ position: 'absolute', top: -6, right: -6, minWidth: 22, height: 22, paddingHorizontal: 5, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary, borderWidth: 2, borderColor: colors.background }}>
+              {/* How many it holds, on its corner inside the box (FABLE! φ1, φ3: a strip that scrolls cuts what pokes out). */}
+              <View style={{ position: 'absolute', top: 2, right: 2, minWidth: 22, height: 22, paddingHorizontal: 5, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary, borderWidth: 2, borderColor: colors.background }}>
                 <Text variant="caption" color={colors.onPrimary} numberOfLines={1} style={{ fontSize: 11, fontWeight: '700' }}>
                   {end.count > 99 ? '99+' : String(end.count)}
                 </Text>

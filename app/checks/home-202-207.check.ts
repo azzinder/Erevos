@@ -80,7 +80,7 @@ test('#206: a chat\'s Appearance has Easy-read view, Bubbles or Thread and Motio
 test('#207: in a Thread the whole line is held for the message\'s menu, in every chat that has one', () => {
   const row = read('components/thread-row.tsx');
   // Not a stop for Tab on a computer (FABLE! φ2).
-  assert.match(row, /<Pressable onLongPress=\{onLongPress\} disabled=\{!onLongPress\} accessible=\{false\} focusable=\{false\}/);
+  assert.match(row, /<Pressable onLongPress=\{onLongPress\} disabled=\{!onLongPress\} accessible=\{false\} focusable=\{false\} tabIndex=\{-1\}/);
   for (const file of ['components/chat-thread-lines.tsx', 'components/group-chat.tsx', 'components/myself-chat.tsx', 'components/matrix-message.tsx', 'app/sms.tsx', 'app/xmpp-chat.tsx', 'app/nostr-chat.tsx']) {
     const text = read(file);
     const plain = text.match(/<InThread[^>]*>/g) ?? [];

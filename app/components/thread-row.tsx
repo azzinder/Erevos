@@ -62,7 +62,8 @@ export function ThreadRow({ at, mine, who, whoColor, onLongPress, children }: { 
   const time = at ? clockOf(at) : '';
   return (
     // Never a stop of its own for Tab on a computer (FABLE! φ2): the message's own Pressable is.
-    <Pressable onLongPress={onLongPress} disabled={!onLongPress} accessible={false} focusable={false} style={{ flexDirection: 'row', gap: space.sm, cursor: 'auto' }}>
+    // react-native-web reads tabIndex before focusable, so both are said.
+    <Pressable onLongPress={onLongPress} disabled={!onLongPress} accessible={false} focusable={false} tabIndex={-1} style={{ flexDirection: 'row', gap: space.sm, cursor: 'auto' }}>
       <Text
         variant="caption"
         color={colors.textFaint}
