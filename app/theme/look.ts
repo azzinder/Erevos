@@ -71,6 +71,9 @@ export interface Look {
   barWords: BarWords;
   /** Clear view was offered once on the home screen, for the phone's large letters (components/clear-offer.tsx). */
   clearOffered: boolean;
+  /** The colour of our bubbles and of theirs, chosen in Appearance (#178); '' is as the look makes them. */
+  mineColour: string;
+  theirsColour: string;
   /** Motion effects (#139, lib/motion.ts): cards that rise, sheets that slide, the wallpaper that moves; off
    *  all the same while the phone asks for reduced motion. */
   motion: boolean;
@@ -160,6 +163,8 @@ export const DEFAULT_LOOK: Look = {
   barColours: 'accent',
   barDesign: 'pill',
   barWords: 'all',
+  mineColour: '',
+  theirsColour: '',
   clearOffered: false,
 };
 
@@ -264,6 +269,8 @@ export function checkedLook(value: unknown): Look {
     barDesign: pick(BAR_DESIGN_IDS, o.barDesign, 'pill'),
     barWords: pick(BAR_WORD_IDS, o.barWords, 'all'),
     clearOffered: o.clearOffered === true,
+    mineColour: hex(o.mineColour, ''),
+    theirsColour: hex(o.theirsColour, ''),
   };
 }
 

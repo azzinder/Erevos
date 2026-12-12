@@ -91,11 +91,38 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
 export function theirsNeed(ink: string, dark: boolean): number {
   return Math.min(4.5, contrast(ink, dark ? '#000000' : '#FFFFFF') - 0.05);
 }
-export function theirsTile(colors: TheirsInks): TheirsTile | null {
+export function theirsTile(colors: TheirsInks & Pick<Colors, 'bubbleTheirs'>): TheirsTile | null {
   if (!HEX.test(colors.text) || !HEX.test(colors.primary)) return null;
   const dark = contrast(colors.text, '#000000') > contrast(colors.text, '#FFFFFF');
+  // A colour chosen for theirs (#178) is the tile's start, stepped by its lightness alone until the words read.
+  if (colors.bubbleTheirs && HEX.test(colors.bubbleTheirs)) return inkTile(colors, THEIRS_INKS, 'lightness', colors.bubbleTheirs.toUpperCase());
   return inkTile(colors, THEIRS_INKS, 'mix', mixHex(dark ? THEIRS_TILE_DARK : THEIRS_TILE_LIGHT, colors.primary, dark ? 0.16 : 0.07));
 }
+
+/**
+ * The colours of our bubbles and of theirs that were chosen in Appearance (#178), in the look's colours;
+ * none chosen, the colours as they are. Clear view keeps its own.
+ */
+export function withOwnBubbles(colors: Colors, look: { mineColour: string; theirsColour: string }): Colors {
+  if (!look.mineColour && !look.theirsColour) return colors;
+  return { ...colors, bubbleMine: look.mineColour || undefined, bubbleTheirs: look.theirsColour || undefined };
+}
+
+/** Our bubble's colour and the ink of its words: the one chosen (#178) with white or near-black words, whichever reads more, or the accent's. */
+export function mineOf(colors: Pick<Colors, 'primary' | 'onPrimary' | 'bubbleMine'>): { fill: string; ink: string } {
+  const own = colors.bubbleMine;
+  if (!own || !HEX.test(own)) return { fill: colors.primary, ink: colors.onPrimary };
+  const cached = MINE.get(own);
+  if (cached) return cached;
+  const ink = contrast('#FFFFFF', own) >= contrast('#111318', own) ? '#FFFFFF' : '#111318';
+  // Darker under white words, lighter under dark ones, only as far as they read at 4.5:1.
+  let fill = own.toUpperCase();
+  for (let i = 1; i <= 30 && contrast(ink, fill) < 4.5; i++) fill = withLightness(own, ink === '#FFFFFF' ? -0.02 * i : 0.02 * i);
+  const made = { fill, ink };
+  MINE.set(own, made);
+  return made;
+}
+const MINE = new Map<string, { fill: string; ink: string }>();
 
 /**
  * Ours as a tile in the chats on other networks (his card «Ναι, παντού ίδια»): there the words in our
@@ -103,9 +130,10 @@ export function theirsTile(colors: TheirsInks): TheirsTile | null {
  * stepped like theirs until every ink reads, with the same gloss.
  */
 export const OURS_SOFT_DARK = '#161A26';
-export function oursSoftTile(colors: TheirsInks): TheirsTile | null {
+export function oursSoftTile(colors: TheirsInks & Pick<Colors, 'bubbleMine'>): TheirsTile | null {
   if (!HEX.test(colors.text) || !HEX.test(colors.primary)) return null;
   const dark = contrast(colors.text, '#000000') > contrast(colors.text, '#FFFFFF');
+  if (colors.bubbleMine && HEX.test(colors.bubbleMine)) return inkTile(colors, OURS_INKS, 'lightness', colors.bubbleMine.toUpperCase());
   return inkTile(colors, OURS_INKS, 'lightness', mixHex(dark ? OURS_SOFT_DARK : '#FFFFFF', colors.primary, dark ? 0.42 : 0.3));
 }
 
@@ -213,12 +241,14 @@ export function bubbleStyles(kind: BubbleShape, colors: Colors, size: TextSize =
       theirsTime: { color: colors.textMuted },
     };
   }
-  const glow: ViewStyle | null = shape.glow ? { boxShadow: `0px 0px 12px ${withAlpha(colors.primary, 0.45)}` } : null;
+  // Ours in the colour chosen for it (#178), or the accent.
+  const own = mineOf(colors);
+  const glow: ViewStyle | null = shape.glow ? { boxShadow: `0px 0px 12px ${withAlpha(own.fill, 0.45)}` } : null;
   const outline: ViewStyle | null = shape.lines ? { borderWidth: 1, borderColor: shape.ink?.fieldLine ?? colors.border } : null;
   if (kind === 'line') {
     return {
-      mine: { alignSelf: 'flex-end', borderRightWidth: 3, borderColor: colors.primary, borderRadius: 0, paddingRight: 10 },
-      theirs: { alignSelf: 'flex-start', borderLeftWidth: 3, borderColor: shape.ink?.kicker ?? colors.textFaint, borderRadius: 0, paddingLeft: 10 },
+      mine: { alignSelf: 'flex-end', borderRightWidth: 3, borderColor: own.fill, borderRadius: 0, paddingRight: 10 },
+      theirs: { alignSelf: 'flex-start', borderLeftWidth: 3, borderColor: colors.bubbleTheirs ?? shape.ink?.kicker ?? colors.textFaint, borderRadius: 0, paddingLeft: 10 },
       mineTail: {},
       theirsTail: {},
       mineText: { color: colors.text, textAlign: 'right', ...sized },
@@ -234,8 +264,8 @@ export function bubbleStyles(kind: BubbleShape, colors: Colors, size: TextSize =
   return {
     // Under Neon and Matrix ours are lit glass: the accent as a line and a glow around a tinted fill.
     mine: shape.glow
-      ? { alignSelf: 'flex-end', backgroundColor: withAlpha(colors.primary, 0.14), borderWidth: 1, borderColor: colors.primary, borderRadius: corner, ...glow }
-      : { alignSelf: 'flex-end', backgroundColor: colors.primary, borderRadius: corner, ...glossOf(colors.primary, colors.onPrimary) },
+      ? { alignSelf: 'flex-end', backgroundColor: withAlpha(own.fill, 0.14), borderWidth: 1, borderColor: own.fill, borderRadius: corner, ...glow }
+      : { alignSelf: 'flex-end', backgroundColor: own.fill, borderRadius: corner, ...glossOf(own.fill, own.ink) },
     // Theirs: a tile like ours in its own colour (#176); under Neon and Matrix, or a colour we cannot
     // step, nearly solid glass with a thin edge.
     theirs:
@@ -244,9 +274,9 @@ export function bubbleStyles(kind: BubbleShape, colors: Colors, size: TextSize =
         : { alignSelf: 'flex-start', backgroundColor: theirsGround(colors.surfaceAlt), borderRadius: corner, ...theirsEdge(colors), ...outline },
     mineTail: { borderBottomRightRadius: tail },
     theirsTail: { borderBottomLeftRadius: tail },
-    mineText: { color: shape.glow ? colors.text : colors.onPrimary, ...sized },
+    mineText: { color: shape.glow ? colors.text : own.ink, ...sized },
     theirsText: { color: colors.text, ...sized },
-    mineTime: { color: shape.glow ? colors.textMuted : timeInk(colors.onPrimary, colors.primary, colors.textMuted) },
+    mineTime: { color: shape.glow ? colors.textMuted : timeInk(own.ink, own.fill, colors.textMuted) },
     theirsTime: { color: timeInk(colors.text, tile && !shape.glow ? theirsHardest(tile) : theirsGround(colors.surfaceAlt), colors.textMuted) },
   };
 }
@@ -262,8 +292,8 @@ export function softBubble(kind: BubbleShape, colors: Colors, mine: boolean, vie
   if (view === 'thread') return THREAD_FLAT;
   if (kind === 'line') {
     return mine
-      ? { borderRightWidth: 3, borderColor: colors.primary, borderRadius: 0, paddingRight: 10 }
-      : { borderLeftWidth: 3, borderColor: shape.ink?.kicker ?? colors.textFaint, borderRadius: 0, paddingLeft: 10 };
+      ? { borderRightWidth: 3, borderColor: colors.bubbleMine ?? colors.primary, borderRadius: 0, paddingRight: 10 }
+      : { borderLeftWidth: 3, borderColor: colors.bubbleTheirs ?? shape.ink?.kicker ?? colors.textFaint, borderRadius: 0, paddingLeft: 10 };
   }
   const round = kind === 'square' ? (radius.sm === 0 ? 0 : 4) : radius.md;
   // Both sides tiles, as in Erevos's own chats (his card «Ναι, παντού ίδια»): ours of the accent, theirs

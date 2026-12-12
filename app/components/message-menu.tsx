@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MORE_REACTIONS, REACTIONS } from '../lib/chat-parts';
 import { t } from '../lib/i18n';
-import { glossOf } from '../theme/bubbles';
+import { glossOf, mineOf } from '../theme/bubbles';
 import { radius, space, withAlpha } from '../theme/colors';
 import { useColors, useMotion } from '../theme/context';
 
@@ -135,8 +135,10 @@ export function MessageMenu({ visible, onClose, line, way, mine, reaction, onRea
     const grow = up.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1.04] });
     const rise = up.interpolate({ inputRange: [0, 1], outputRange: [14, -4] });
     const comeIn = up.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 0.2, 1] });
+    // Ours in the colour chosen for it (#178), or the accent.
+    const own = mineOf(colors);
     const bubble: ViewStyle = mine
-      ? { backgroundColor: colors.primary, ...glossOf(colors.primary, colors.onPrimary), boxShadow: `0px 18px 40px ${withAlpha('#000000', 0.38)}, 0px 0px 0px 1px ${withAlpha(colors.onPrimary, 0.12)}` }
+      ? { backgroundColor: own.fill, ...glossOf(own.fill, own.ink), boxShadow: `0px 18px 40px ${withAlpha('#000000', 0.38)}, 0px 0px 0px 1px ${withAlpha(own.ink, 0.12)}` }
       : { backgroundColor: colors.surfaceAlt, boxShadow: `inset 0px 1px 0px ${withAlpha('#FFFFFF', 0.14)}, 0px 18px 40px ${withAlpha('#000000', 0.34)}` };
     const card: ViewStyle = { backgroundColor: colors.popover, borderRadius: 26, borderWidth: 1, borderColor: colors.border, boxShadow: `0px 14px 34px ${withAlpha('#000000', 0.3)}` };
     return (
@@ -170,12 +172,12 @@ export function MessageMenu({ visible, onClose, line, way, mine, reaction, onRea
                   ]}
                 >
                   {line ? (
-                    <Text numberOfLines={6} color={mine ? colors.onPrimary : colors.text}>
+                    <Text numberOfLines={6} color={mine ? own.ink : colors.text}>
                       {line}
                     </Text>
                   ) : null}
                   {way ? (
-                    <Text variant="caption" color={mine ? withAlpha(colors.onPrimary, 0.85) : colors.textMuted}>
+                    <Text variant="caption" color={mine ? withAlpha(own.ink, 0.85) : colors.textMuted}>
                       {way}
                     </Text>
                   ) : null}

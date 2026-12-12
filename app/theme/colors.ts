@@ -326,7 +326,7 @@ type BaseColors = typeof classic.light;
  * behind the screens), `sheet` (bars), `popover` (sheets and dialogs) and the surfaces.
  * `accentText` is the accent as small text, deepened where the accent itself would not read.
  */
-export type Colors = BaseColors & { ground: string; sheet: string; popover: string; accentText: string };
+export type Colors = BaseColors & { ground: string; sheet: string; popover: string; accentText: string; bubbleMine?: string; bubbleTheirs?: string };
 
 export type ThemePref = 'system' | 'light' | 'dark';
 export const THEMES: ThemePref[] = ['system', 'light', 'dark'];

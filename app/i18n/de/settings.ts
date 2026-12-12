@@ -489,6 +489,10 @@ export const settings: Record<string, string> = {
   'Letters': 'Schrift',
   'Serif letters have small strokes at their ends, as in books; in monospace every letter is as wide, as on a typewriter.': 'Serifenschrift hat kleine Striche an den Enden der Buchstaben, wie in Büchern; bei fester Breite ist jeder Buchstabe gleich breit, wie bei einer Schreibmaschine.',
   'Text size': 'Textgröße',
+  'Colour of your messages': 'Farbe deiner Nachrichten',
+  'Colour of their messages': 'Farbe der Nachrichten an dich',
+  'Automatic follows the look. A colour you choose is made lighter or darker only as far as the words need to read on it.':
+    'Automatisch folgt dem Aussehen. Eine Farbe, die du wählst, wird nur so weit heller oder dunkler, wie die Worte darauf lesbar sein müssen.',
   "These are your phone's SMS. They come here through the phone, and what you write here goes from the phone as soon as it gets it. Older SMS and photos stay on the phone. To stop them, turn off On my linked devices too on the phone, under Settings → Phone and SMS → SMS.":
     'Das sind die SMS deines Telefons. Sie kommen über das Telefon hierher, und was du hier schreibst, geht vom Telefon, sobald es es bekommt. Ältere SMS und Fotos bleiben auf dem Telefon. Um das zu beenden, schalte auf dem Telefon „Auch auf meinen verknüpften Geräten“ aus, unter Einstellungen → Telefon und SMS → SMS.',
   "Your SMS go to this space's linked devices too: a computer, a browser, a tablet. There you read them and answer, and the answer goes from this phone as soon as it gets it, while this space is open here. The latest 50 conversations go, each with its latest 50 messages, end-to-end encrypted like all the devices share; older ones and photos stay on this phone, and so do those in the Trash and in Spam. Off unless you turn it on.":

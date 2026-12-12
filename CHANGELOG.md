@@ -30,6 +30,10 @@ and 0.1.15 never came out.
   is then looked for every ten minutes, in the background too, and at once each time Erevos comes to the front or
   its LoRa screen opens.
 
+- **The colour of your messages and of theirs** (#178): Appearance → Messages has **Colour of your messages** and
+  **Colour of their messages**: Automatic, as the look makes them, or a colour of your own, made lighter or darker
+  only as far as the words need to read on it. A chat with its own look keeps its own.
+
 - **How many are new, on a pinned face** (#210): a face in the row of pinned chats with something new shows how
   many on its corner, as the Trash does, besides its ring; a muted chat shows none.
 

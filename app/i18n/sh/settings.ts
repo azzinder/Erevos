@@ -489,6 +489,10 @@ export const settings: Record<string, string> = {
   'Letters': 'Font',
   'Serif letters have small strokes at their ends, as in books; in monospace every letter is as wide, as on a typewriter.': 'Serifna slova imaju male crtice na krajevima, kao u knjigama; kod jednake širine svako slovo je jednako široko, kao na pisaćoj mašini.',
   'Text size': 'Veličina teksta',
+  'Colour of your messages': 'Boja tvojih poruka',
+  'Colour of their messages': 'Boja primljenih poruka',
+  'Automatic follows the look. A colour you choose is made lighter or darker only as far as the words need to read on it.':
+    'Automatski prati izgled. Boja koju izabereš posvijetli se ili potamni samo koliko treba da se riječi čitaju na njoj.',
   "These are your phone's SMS. They come here through the phone, and what you write here goes from the phone as soon as it gets it. Older SMS and photos stay on the phone. To stop them, turn off On my linked devices too on the phone, under Settings → Phone and SMS → SMS.":
     'Ovo su SMS poruke vašeg telefona. Ovdje stižu preko telefona, a ono što ovdje napišete odlazi s telefona čim ga primi. Starije SMS poruke i fotografije ostaju na telefonu. Da ih zaustavite, isključite i I na mojim povezanim uređajima na telefonu, pod Postavke → Telefon i SMS → SMS.',
   "Your SMS go to this space's linked devices too: a computer, a browser, a tablet. There you read them and answer, and the answer goes from this phone as soon as it gets it, while this space is open here. The latest 50 conversations go, each with its latest 50 messages, end-to-end encrypted like all the devices share; older ones and photos stay on this phone, and so do those in the Trash and in Spam. Off unless you turn it on.":

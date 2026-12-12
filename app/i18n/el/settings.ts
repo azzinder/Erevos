@@ -489,6 +489,10 @@ export const settings: Record<string, string> = {
   'Letters': 'Γραμματοσειρά',
   'Serif letters have small strokes at their ends, as in books; in monospace every letter is as wide, as on a typewriter.': 'Τα γράμματα με πατούρες έχουν μικρές γραμμές στις άκρες τους, όπως στα βιβλία· στα σταθερού πλάτους κάθε γράμμα πιάνει τον ίδιο χώρο, όπως στη γραφομηχανή.',
   'Text size': 'Μέγεθος κειμένου',
+  'Colour of your messages': 'Χρώμα των μηνυμάτων σου',
+  'Colour of their messages': 'Χρώμα των μηνυμάτων που έρχονται',
+  'Automatic follows the look. A colour you choose is made lighter or darker only as far as the words need to read on it.':
+    'Το Αυτόματα ακολουθεί την εμφάνιση. Ένα χρώμα που διαλέγεις γίνεται πιο ανοιχτό ή πιο σκούρο μόνο όσο χρειάζεται για να διαβάζονται τα λόγια πάνω του.',
   "These are your phone's SMS. They come here through the phone, and what you write here goes from the phone as soon as it gets it. Older SMS and photos stay on the phone. To stop them, turn off On my linked devices too on the phone, under Settings → Phone and SMS → SMS.":
     'Αυτά είναι τα SMS του τηλεφώνου σου. Έρχονται εδώ μέσω του τηλεφώνου, και ό,τι γράψεις εδώ φεύγει από το τηλέφωνο μόλις το πάρει. Τα παλαιότερα SMS και οι φωτογραφίες μένουν στο τηλέφωνο. Για να τα σταματήσεις, κλείσε το «Και στις συνδεδεμένες συσκευές μου» στο τηλέφωνο, στις Ρυθμίσεις → Τηλέφωνο και SMS → SMS.',
   "Your SMS go to this space's linked devices too: a computer, a browser, a tablet. There you read them and answer, and the answer goes from this phone as soon as it gets it, while this space is open here. The latest 50 conversations go, each with its latest 50 messages, end-to-end encrypted like all the devices share; older ones and photos stay on this phone, and so do those in the Trash and in Spam. Off unless you turn it on.":

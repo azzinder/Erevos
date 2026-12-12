@@ -31,6 +31,7 @@ import {
   resolveScheme,
   space,
   STYLES,
+  SWATCHES,
   THEMES,
   type Colors,
   type FrameText,
@@ -626,6 +627,15 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
               <Chip key={b} label={t(BUBBLE_LABELS[b])} selected={look.bubbles === b} onPress={() => setLook({ bubbles: b })} />
             ))}
           </Row>
+          {look.clear ? null : (
+            <>
+              <BubbleColour title={t('Colour of your messages')} chosen={look.mineColour} choose={(mineColour) => void setLook({ mineColour })} />
+              <BubbleColour title={t('Colour of their messages')} chosen={look.theirsColour} choose={(theirsColour) => void setLook({ theirsColour })} />
+              <Text variant="caption" tone="faint">
+                {t('Automatic follows the look. A colour you choose is made lighter or darker only as far as the words need to read on it.')}
+              </Text>
+            </>
+          )}
           <SectionTitle title={t('Text size')} />
           <Row wrap>
             {TEXT_SIZES.map((size) => (
@@ -714,6 +724,37 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
         </View>
       </Sheet>
     </Page>
+  );
+}
+
+
+/** A colour for our bubbles or for theirs (#178): Automatic, as the look makes it, or one of the swatches. */
+function BubbleColour({ title, chosen, choose }: { title: string; chosen: string; choose: (hex: string) => void }) {
+  const { colors } = useTheme();
+  const styles = useStyles(makeStyles);
+  return (
+    <>
+      <SectionTitle title={title} />
+      <Row wrap>
+        <Chip label={t('Automatic')} selected={!chosen} onPress={() => choose('')} />
+      </Row>
+      <View style={styles.dots}>
+        {SWATCHES.map((raw) => {
+          const hex = raw.toUpperCase();
+          const selected = chosen.toUpperCase() === hex;
+          return (
+            <Pressable
+              key={hex}
+              onPress={() => choose(hex)}
+              accessibilityRole="radio"
+              accessibilityLabel={hex}
+              accessibilityState={{ selected, checked: selected }}
+              style={[styles.dot, { backgroundColor: hex, borderWidth: selected ? 3 : 0, borderColor: colors.text }]}
+            />
+          );
+        })}
+      </View>
+    </>
   );
 }
 
