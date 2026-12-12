@@ -496,4 +496,9 @@ export const chat: Record<string, string> = {
   "Throw the sketch away?": "Baciti skicu?",
   "Throw it away": "Baci je",
   "Keep drawing": "Nastavi crtati",
+  "Verified contact": "Provjeren kontakt",
+  "Voice message, {n} sec.": "Glasovna poruka, {n} sek.",
+  "Disappears in {n} second": "Nestaje za {n} sekundu",
+  "Disappears in {n} seconds": "Nestaje za {n} sekundu | Nestaje za {n} sekunde | Nestaje za {n} sekundi",
+  "Disappears in {time}": "Nestaje za {time}",
 };

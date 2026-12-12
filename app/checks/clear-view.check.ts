@@ -129,9 +129,17 @@ test('Κ2: four tabs, «Others», every target 56 dp, words beside signs, names 
   assert.ok(CLEAR_BAR_ROOM > BAR_ROOM);
   assert.equal(clearTabSize(360), 16);
   assert.equal(clearTabSize(412), 17);
-  assert.deepEqual(moreItems({ collection: true }).map((i) => i.href), ['/collection', '/devices', '/settings', '/guide']);
-  assert.deepEqual(moreItems({ collection: false }).map((i) => i.href), ['/devices', '/settings', '/guide']);
-  for (const i of moreItems({ collection: true })) assert.ok(i.detail.length > 10, i.title);
+  // With nothing else on: the Collection, Devices, Settings, the panic button and the guide.
+  assert.deepEqual(moreItems({ collection: true }).map((i) => i.href), ['/collection', '/devices', '/settings', '/panic', '/guide']);
+  assert.deepEqual(moreItems({ collection: false }).map((i) => i.href), ['/devices', '/settings', '/panic', '/guide']);
+  // Κ6 2: Remind me and Invite first, then those three, then what the home's «⋯» held.
+  const all = moreItems({ collection: true, erevos: true, invite: true, groups: true, publicGroups: true, messages: true, nearby: 'on', radio: true });
+  assert.deepEqual(all.map((i) => i.href), ['/?remind=1', '/chat?setup=invite', '/collection', '/devices', '/settings', '/panic', '/new-group', '/outing?new=1', '/public-groups', '/starred', '/chat', '/guide']);
+  assert.equal(new Set(all.map((i) => i.href)).size, all.length);
+  // No invitation from a linked device or with no server; nearby off opens its switch.
+  assert.ok(!moreItems({ collection: true, erevos: true, invite: false }).some((i) => i.href === '/chat?setup=invite'));
+  assert.ok(moreItems({ collection: true, erevos: true, nearby: 'off' }).some((i) => i.href === '/chat?setup=nearby'));
+  for (const i of all) assert.ok(i.detail.length > 10, i.title);
   const bar = read('components/bottom-bar.tsx');
   assert.match(bar, /clear \? \{ minHeight: 56, borderWidth: 2/);
   assert.match(bar, /fontSize: clear \? clearTabSize\(width\) \/ CLEAR_TEXT_SCALE : 11/);
@@ -178,7 +186,8 @@ test('Κ3: the home in Clear view, its line, its rows, its favourites', async ()
   assert.match(home, /const tilesOn = !clear && /);
   assert.match(home, /\{\(newChat && !clear\) \|\| newPost \? \(/);
   assert.match(home, /title=\{clear \? t\('New'\) :/);
-  assert.match(home, /title=\{clear \? t\('Already read'\) : t\('Recent'\)\}/);
+  // Κ7 1: what is read stands under Today, This week and Older.
+  assert.match(home, /if \(clear\) return \[\.\.\.\(waiting\.length \? \[\{ section: 'unread' \} as Section, \.\.\.waiting\] : \[\]\), \.\.\.inTimeBands\(rest, now\)\];/);
   // The plate's words are white on the edition's colour, at 7:1 (checked above for CLEAR_EDITION).
   const top = read('components/clear-home.tsx');
   assert.match(top, /const ground = EDITION === 'plus' \? CLEAR_EDITION\.plus : CLEAR_EDITION\.erevos;/);
@@ -195,8 +204,8 @@ test('Κ3: the home in Clear view, its line, its rows, its favourites', async ()
   // chats on holding Write, as on holding New chat; Remind me and Invite as worded buttons.
   assert.match(home, /onWriteLong=\{newChat \? askDoor : undefined\}/);
   assert.match(home, /onLongPress=\{askDoor\}/);
-  assert.match(home, /key: 'remind', label: t\('Remind me'\), onPress: \(\) => setReminding\(true\)/);
-  assert.match(home, /key: 'invite', label: t\('Invite someone'\), onPress: \(\) => router\.push\('\/chat\?setup=invite'\)/);
+  // Remind me and Invite are in «Others» since Κ6, and home opens the reminder when asked from there.
+  assert.match(home, /if \(params\.remind !== '1'\) return;\n\s+setReminding\(true\);\n\s+router\.setParams\(\{ remind: undefined \}\);/);
   assert.match(top, /onLongPress=\{onLongPress\}\n\s+delayLongPress=\{onLongPress \? writeHold : undefined\}/);
   assert.match(top, /button\(t\('Write'\), [^\n]*onWrite, true, undefined, onWriteLong\)/);
   assert.match(read('components/home-top.tsx'), /if \(!clear\) return list;[\s\S]*?t\('Favourite people'\)/);
@@ -230,7 +239,7 @@ test('Κ4: the chat in Clear view, flat at the left, who and where in words, ask
   assert.match(screen, /if \(message\.mark === WAITING\) return t\('Waits here'\);\n\s+if \(message\.mark === 2\) return t\('Read by them'\);\n\s+if \(message\.mark === 1\) return t\('Arrived'\);\n\s+return t\('Sent'\);/);
   assert.match(screen, /message\.starred \? \[clear \? t\('Starred'\) : '★'\]/);
   const lines = read('components/chat-thread-lines.tsx');
-  assert.match(lines, /\{isClearColors\(colors\) \? <ClearWho /);
+  assert.match(lines, /\{clear \? <ClearWho /);
   assert.doesNotMatch(read('components/call-screen.tsx'), /If you miss it/);
   const wave = read('components/voice-wave.tsx');
   assert.match(wave, /played !== null \? `■ \$\{t\('Stop'\)\}` : `▶ \$\{t\('Listen'\)\}`/);
@@ -267,4 +276,90 @@ test('Κ5: calls in Clear view, missed apart with «Call back», kinds in words,
       assert.ok(contrast(colors.danger, colors.surface) >= 7, `${scheme} missed word`);
     }
   }
+});
+
+test('Κ6: the lock in the plate, one row of Services and Trash, one card only when something is wrong', async () => {
+  const { clearProblem } = await import('../lib/clear-home');
+  const fine = { erevos: true, relay: 'ready', ways: 'sends' as const, waiting: 0, receive: { kind: 'ready' as const } };
+  assert.equal(clearProblem(fine), null);
+  // Still being read, or starting: nothing is said.
+  assert.equal(clearProblem({ ...fine, relay: 'unknown', ways: null, receive: null }), null);
+  assert.equal(clearProblem({ ...fine, ways: 'starts' }), null);
+  assert.equal(clearProblem({ ...fine, ways: 'waits' }), null);
+  // Turned off on purpose is a choice.
+  assert.equal(clearProblem({ ...fine, receive: { kind: 'off' } }), null);
+  assert.deepEqual(clearProblem({ ...fine, relay: 'none' }), { kind: 'no-server' });
+  assert.deepEqual(clearProblem({ ...fine, relay: 'no-queue' }), { kind: 'no-server' });
+  assert.deepEqual(clearProblem({ ...fine, ways: 'none' }), { kind: 'no-way', waiting: 0 });
+  assert.deepEqual(clearProblem({ ...fine, ways: 'waits', waiting: 2 }), { kind: 'no-way', waiting: 2 });
+  assert.deepEqual(clearProblem({ ...fine, receive: { kind: 'needs', missing: ['notices'] } }), { kind: 'no-receive', missing: ['notices'] });
+  // One card: what goes out comes before what comes in.
+  assert.equal(clearProblem({ ...fine, ways: 'none', receive: { kind: 'needs', missing: ['notices'] } })?.kind, 'no-way');
+  // Without Erevos's own chats, only receiving counts.
+  assert.equal(clearProblem({ ...fine, erevos: false, relay: 'none', ways: 'none' }), null);
+
+  const top = read('components/clear-home.tsx');
+  const { CLEAR_LOCK } = await import('../components/clear-home').catch(() => ({ CLEAR_LOCK: Number(/export const CLEAR_LOCK = (\d+);/.exec(top)?.[1]) }));
+  assert.ok(CLEAR_LOCK >= 52);
+  // The lock is inside the plate, with its word; no tools row and no buttons under the plate.
+  assert.match(top, /minHeight: CLEAR_LOCK,/);
+  assert.match(top, /\{t\('Lock'\)\}/);
+  assert.doesNotMatch(top, /\{tools\}|more\.map/);
+  assert.match(top, /accessibilityRole="alert"/);
+  assert.match(top, /<Button title=\{t\('Fix it'\)\} onPress=\{\(\) => router\.push\(problemHref\(problem\)\)\}/);
+  const home = read('app/index.tsx');
+  // The Ways' line and the line about receiving do not show in Clear view; the card does when needed.
+  assert.match(home, /\{erevosOn && !clear && !\(relay === 'ready' && waysInTiles\) \? \(/);
+  assert.match(home, /\{receivesAway && !clear && listed\.length > 0/);
+  assert.match(home, /<ClearProblemCard problem=\{problem\} \/>/);
+  assert.match(home, /plain=\{clear\}/);
+  assert.match(home, /<ClearRowButton bin label=\{t\('Trash · \{n\}'/);
+  assert.match(read('components/services.tsx'), /plain: \{[^}]*minHeight: 56,/);
+});
+
+test('Κ7 1: what is read stands under Today, This week and Older, no empty heading', async () => {
+  const { inTimeBands, timeBand } = await import('../lib/clear-home');
+  const now = new Date(2026, 11, 12, 9, 0).getTime();
+  const at = (y: number, m: number, d: number, h = 12) => new Date(y, m, d, h).getTime();
+  assert.equal(timeBand(at(2026, 11, 12, 0), now), 'today');
+  assert.equal(timeBand(at(2026, 11, 11, 23), now), 'week');
+  assert.equal(timeBand(at(2026, 11, 6, 0), now), 'week');
+  assert.equal(timeBand(at(2026, 11, 5, 23), now), 'older');
+  const rows = [{ at: at(2026, 11, 12, 8) }, { at: at(2026, 10, 1) }];
+  assert.deepEqual(inTimeBands(rows, now), [{ section: 'today' }, rows[0], { section: 'older' }, rows[1]]);
+  assert.deepEqual(inTimeBands([], now), []);
+});
+
+test('Κ7 2, 3: the chat as a thread, one thing for a screen reader, and what disappears in words', async () => {
+  const { timeColumn, THREAD_DOT, THREAD_LINE, secondsLeft, partLeft, vanishTick } = await import('../lib/clear-chat');
+  assert.deepEqual([timeColumn(360), timeColumn(412)], [58, 66]);
+  // The column follows the letters: Clear view's size times the phone's font scale, up to a most.
+  assert.deepEqual([timeColumn(360, 1.58), timeColumn(360, 1.58 * 1.3), timeColumn(360, 1.58 * 2)], [60, 78, 84]);
+  assert.deepEqual([timeColumn(412, 1.2), timeColumn(412, 1.58 * 1.3), timeColumn(412, 4)], [66, 78, 104]);
+  const thread = read('components/chat-thread-lines.tsx');
+  assert.match(thread, /timeColumn\(width, CLEAR_TEXT_SCALES\[look\.clearSize\] \* fontScale\)/);
+  // One line always; past the widest column the time shrinks instead of breaking.
+  assert.match(thread, /numberOfLines=\{1\} adjustsFontSizeToFit minimumFontScale=\{0\.6\}[^>]*style=\{\{ width: column/);
+  assert.deepEqual([THREAD_DOT, THREAD_LINE], [19, 2]);
+  const now = 1_800_000_000_000;
+  assert.equal(secondsLeft(now + 57_400, now, false), 58);
+  // Less motion asked: tens only, so the words change every ten seconds.
+  assert.equal(secondsLeft(now + 57_400, now, true), 60);
+  assert.equal(secondsLeft(now - 5, now, false), 0);
+  assert.equal(partLeft(now + 30_000, 60, now), 0.5);
+  assert.equal(partLeft(now + 30_000, 0, now), null);
+  assert.deepEqual([vanishTick(58, false), vanishTick(58, true), vanishTick(600, false)], [1000, 10_000, 10_000]);
+  const lines = read('components/chat-thread-lines.tsx');
+  // The time at the left, the who line and the dot are for the eye; the bubble says it all at once.
+  assert.match(lines, /accessibilityLabel=\{clear \? clearSpoken\(message, name\) : undefined\}/);
+  assert.match(lines, /<ClearThread message=\{message\} colors=\{colors\}>/);
+  assert.match(lines, /borderColor: message\.mine \? colors\.primary : colors\.text,\n\s+backgroundColor: message\.mine \? colors\.primary : colors\.background,/);
+  assert.match(lines, /\{clear && message\.until \? <ClearVanish /);
+  assert.match(lines, /const part = still \? null : partLeft\(until, lasts, now\);/);
+  assert.match(lines, /t\('Voice message, \{n\} sec\.'/);
+  const chat = read('app/chat.tsx');
+  assert.match(chat, /look\.clear && selectedProtection === 'verified' \? \(/);
+  assert.doesNotMatch(chat, /look\.clear \? t\('Write a message'\)/);
+  // The small orbit in the plate is faint and hidden from a screen reader.
+  assert.match(read('components/clear-home.tsx'), /importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style=\{\{ width: 36, height: 36, opacity: 0\.45/);
 });
