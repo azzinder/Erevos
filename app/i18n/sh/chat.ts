@@ -476,4 +476,13 @@ export const chat: Record<string, string> = {
   "New device": "Novi uređaj",
   "Encrypted · New device": "Šifrirano · Novi uređaj",
   "{name} linked or unlinked a device; this phone learned it at {time}. If it was not them, whoever has it reads what you send.": "{name} je povezao ili uklonio uređaj; ovaj telefon je to saznao u {time}. Ako to nije bila ta osoba, ko god ga ima čita šta šaljete.",
+  "Delete folder": "Obriši folder",
+  "Make": "Napravi",
+  "Folders…": "Folderi…",
+  "Give it a name no other folder has.": "Dajte mu ime koje nema nijedan drugi folder.",
+  "Could not change the folder.": "Folder se nije mogao promijeniti.",
+  "Deleting a folder leaves its chats as they are.": "Brisanje foldera ostavlja njegove razgovore kakvi jesu.",
+  "At most {n} folders.": "Najviše {n} foldera.",
+  "Folders show as chips at the top of home. They stay on this device only.": "Folderi se prikazuju kao dugmići na vrhu početnog ekrana. Ostaju samo na ovom uređaju.",
+  "Folders for {name}": "Folderi za {name}",
 };

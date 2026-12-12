@@ -475,4 +475,13 @@ export const chat: Record<string, string> = {
   "New device": "Neues Gerät",
   "Encrypted · New device": "Verschlüsselt · Neues Gerät",
   "{name} linked or unlinked a device; this phone learned it at {time}. If it was not them, whoever has it reads what you send.": "{name} hat ein Gerät verknüpft oder entfernt; dieses Telefon hat es um {time} erfahren. Wenn nicht sie selbst, liest es, wer es hat, was du sendest.",
+  "Delete folder": "Ordner löschen",
+  "Make": "Anlegen",
+  "Folders…": "Ordner…",
+  "Give it a name no other folder has.": "Gib ihm einen Namen, den kein anderer Ordner hat.",
+  "Could not change the folder.": "Der Ordner ließ sich nicht ändern.",
+  "Deleting a folder leaves its chats as they are.": "Wird ein Ordner gelöscht, bleiben seine Chats, wie sie sind.",
+  "At most {n} folders.": "Höchstens {n} Ordner.",
+  "Folders show as chips at the top of home. They stay on this device only.": "Ordner erscheinen als Chips oben auf der Startseite. Sie bleiben nur auf diesem Gerät.",
+  "Folders for {name}": "Ordner für {name}",
 };

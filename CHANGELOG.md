@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Folders for chats (#188)**: hold a chat on home, tap **Folders…**, and put it in a folder of
+  your own or make a new one. Folders show as chips under the services with their unread counts; a
+  tap shows only that folder's chats, and holding a chip renames or deletes it. On this device only.
+
 - **A new device shows (#187)**: when a contact links a device to their account or unlinks one,
   their chat says so: the label turns amber, «Encrypted · New device», a line over the messages says
   when, and the next message or call asks «Are you sure?» once, with Verify first or Send anyway.

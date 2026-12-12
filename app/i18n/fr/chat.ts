@@ -475,4 +475,13 @@ export const chat: Record<string, string> = {
   "New device": "Nouvel appareil",
   "Encrypted · New device": "Chiffré · Nouvel appareil",
   "{name} linked or unlinked a device; this phone learned it at {time}. If it was not them, whoever has it reads what you send.": "{name} a lié ou délié un appareil ; ce téléphone l’a appris à {time}. Si ce n’était pas la personne, celui qui l’a lit ce que vous envoyez.",
+  "Delete folder": "Supprimer le dossier",
+  "Make": "Créer",
+  "Folders…": "Dossiers…",
+  "Give it a name no other folder has.": "Donnez-lui un nom qu’aucun autre dossier n’a.",
+  "Could not change the folder.": "Le dossier n’a pas pu être modifié.",
+  "Deleting a folder leaves its chats as they are.": "Supprimer un dossier laisse ses discussions telles quelles.",
+  "At most {n} folders.": "Au plus {n} dossiers.",
+  "Folders show as chips at the top of home. They stay on this device only.": "Les dossiers s’affichent en puces en haut de l’accueil. Ils restent sur cet appareil seulement.",
+  "Folders for {name}": "Dossiers pour {name}",
 };

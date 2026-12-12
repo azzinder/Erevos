@@ -476,4 +476,13 @@ export const chat: Record<string, string> = {
   "New device": "Νέα συσκευή",
   "Encrypted · New device": "Κρυπτογραφημένο · Νέα συσκευή",
   "{name} linked or unlinked a device; this phone learned it at {time}. If it was not them, whoever has it reads what you send.": "{name}: συνδέθηκε ή αφαιρέθηκε μια συσκευή· αυτό το τηλέφωνο το έμαθε στις {time}. Αν δεν το έκανε η επαφή σου, όποιος έχει τη συσκευή διαβάζει ό,τι στέλνεις.",
+  "Delete folder": "Διαγραφή φακέλου",
+  "Make": "Δημιουργία",
+  "Folders…": "Φάκελοι…",
+  "Give it a name no other folder has.": "Δώσε του όνομα που δεν έχει άλλος φάκελος.",
+  "Could not change the folder.": "Ο φάκελος δεν άλλαξε.",
+  "Deleting a folder leaves its chats as they are.": "Αν διαγράψεις έναν φάκελο, οι συνομιλίες του μένουν όπως είναι.",
+  "At most {n} folders.": "Το πολύ {n} φάκελοι.",
+  "Folders show as chips at the top of home. They stay on this device only.": "Οι φάκελοι φαίνονται σαν κουμπάκια στην κορυφή της αρχικής. Μένουν μόνο σε αυτή τη συσκευή.",
+  "Folders for {name}": "Φάκελοι για {name}",
 };

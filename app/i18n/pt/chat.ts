@@ -475,4 +475,13 @@ export const chat: Record<string, string> = {
   "New device": "Novo dispositivo",
   "Encrypted · New device": "Criptografada · Novo dispositivo",
   "{name} linked or unlinked a device; this phone learned it at {time}. If it was not them, whoever has it reads what you send.": "{name} vinculou ou desvinculou um dispositivo; este telefone soube às {time}. Se não foi a própria pessoa, quem estiver com ele lê o que você envia.",
+  "Delete folder": "Apagar pasta",
+  "Make": "Criar",
+  "Folders…": "Pastas…",
+  "Give it a name no other folder has.": "Dê um nome que nenhuma outra pasta tenha.",
+  "Could not change the folder.": "Não foi possível mudar a pasta.",
+  "Deleting a folder leaves its chats as they are.": "Apagar uma pasta deixa as conversas dela como estão.",
+  "At most {n} folders.": "No máximo {n} pastas.",
+  "Folders show as chips at the top of home. They stay on this device only.": "As pastas aparecem como botões no topo do início. Ficam só neste dispositivo.",
+  "Folders for {name}": "Pastas para {name}",
 };
