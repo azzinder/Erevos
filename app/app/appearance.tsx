@@ -44,6 +44,7 @@ import { CLEAR_SIZES, type ClearSize } from '../theme/clear';
 import { useStyles, useTheme } from '../theme/context';
 import { GLASS_KINDS, LOOK_NAMES, type GlassKind, type LookName } from '../theme/glass';
 import { mark, t } from '../lib/i18n';
+import { READY_LABELS } from '../lib/ready-labels';
 import { pickWallpaper } from '../lib/pick-avatar';
 import { savePhoto } from '../lock/avatar-photos';
 import { phoneTones } from '../modules/erevos-look';
@@ -89,8 +90,6 @@ const STYLE_LINES: Record<StyleName, string> = {
   material: mark("Your phone's own colors, made from its wallpaper."),
   custom: mark('A background and an accent of your own choosing.'),
 };
-// Proper names stay as they are; the rest is translated where it is shown.
-const READY_LABELS: Record<ReadyName, string> = { offset: 'Offset', riso: 'Riso', kraft: 'Kraft', newsprint: mark('Newsprint'), blueprint: mark('Blueprint'), amber: 'Amber', frost: 'Frost', eink: 'E-ink', redroom: mark('Red room') };
 const READY_LINES: Record<ReadyName, string> = {
   offset: mark('Flat warm paper with orange and round bubbles.'),
   riso: mark('As a risograph print: white paper, blue ink, fine dots.'),

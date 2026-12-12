@@ -15,7 +15,7 @@ import { EDITION, type Edition } from './edition';
 // the checks run it under Node.
 
 /** A step of the first start. */
-export type StartStep = 'welcome' | 'modules' | 'mode' | 'permissions' | 'keep';
+export type StartStep = 'welcome' | 'theme' | 'modules' | 'mode' | 'permissions' | 'keep';
 
 /**
  * The steps, in order. `choice`: there are modules to choose from (not in Erevos Lite, nor on a
@@ -24,6 +24,8 @@ export type StartStep = 'welcome' | 'modules' | 'mode' | 'permissions' | 'keep';
  */
 export function startSteps({ choice, restored = false, checks }: { choice: boolean; restored?: boolean; checks: boolean }): StartStep[] {
   const steps: StartStep[] = ['welcome'];
+  // Theme (#197): light or dark, or a ready-made look; a backup brings the look with it.
+  if (!restored) steps.push('theme');
   if (choice) steps.push('modules');
   if (!restored) steps.push('mode');
   if (checks) steps.push('permissions');

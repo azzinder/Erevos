@@ -27,32 +27,7 @@ import { DictateSheet } from './dictate-sheet';
 import { useGlassBlur, useGlassLift } from './glass';
 import { GlassUnder, useGlassGround } from './glass-blur';
 import { Rise } from './rise';
-import {
-  BackIcon,
-  CameraIcon,
-  ChevronIcon,
-  CheckIcon,
-  CloseIcon,
-  DictateIcon,
-  FileIcon,
-  LaterIcon,
-  LockIcon,
-  MicIcon,
-  PencilIcon,
-  PersonIcon,
-  PhotoIcon,
-  PlaceIcon,
-  PlusIcon,
-  PollIcon,
-  QuietIcon,
-  SendIcon,
-  ShieldIcon,
-  SmileIcon,
-  SmsIcon,
-  StopwatchIcon,
-  TalkieIcon,
-  VideoIcon,
-} from './icons';
+import { BackIcon, BellIcon, CameraIcon, CheckIcon, ChevronIcon, CloseIcon, DictateIcon, FileIcon, LaterIcon, LockIcon, MicIcon, PencilIcon, PersonIcon, PhotoIcon, PlaceIcon, PlusIcon, PollIcon, QuietIcon, SendIcon, ShieldIcon, SmileIcon, SmsIcon, StopwatchIcon, TalkieIcon, VideoIcon } from './icons';
 import { dismissKeyboard } from './keyboard';
 import { buttonColors, Chip, fontStyle, Text, Toggle } from './ui';
 
@@ -96,7 +71,7 @@ const TILE_SIDE = 52;
 const TILE_ROUND = 17;
 
 /** The icons the panel's tiles and rows, and the send arrow's menu, are drawn with. */
-export type ComposerIcon = 'photo' | 'video' | 'camera' | 'file' | 'sticker' | 'place' | 'poll' | 'timer' | 'talkie' | 'later' | 'sms' | 'quiet' | 'collection' | 'contact' | 'sketch';
+export type ComposerIcon = 'photo' | 'video' | 'camera' | 'file' | 'sticker' | 'place' | 'poll' | 'timer' | 'talkie' | 'later' | 'sms' | 'quiet' | 'collection' | 'contact' | 'sketch' | 'nudge';
 
 const ICONS: Record<ComposerIcon, ComponentType<{ color: string; size?: number }>> = {
   photo: PhotoIcon,
@@ -114,6 +89,7 @@ const ICONS: Record<ComposerIcon, ComponentType<{ color: string; size?: number }
   collection: LockIcon,
   contact: PersonIcon,
   sketch: PencilIcon,
+  nudge: BellIcon,
 };
 
 type QuickPlaces = ReturnType<typeof quickTiles<ComposerTile>>;

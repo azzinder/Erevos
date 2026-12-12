@@ -119,7 +119,7 @@ import { ensureChosenFonts, ensureStyleFonts } from '../theme/fonts';
 import { shownFont } from '../theme/readies';
 import { loadSettingsShared, lookFrom, lookToShare, onSettingCame, onSettingNow, settingChanged, shareLanguage } from '../lib/sync/settings';
 import { DEFAULT_LOOK, loadLockScreenLook, saveLockScreenLook, type Look } from '../theme/look';
-import { keepPrivate, loadScreenPrivacy } from '../lib/screen-privacy';
+import { keepPrivate, lockKeeps, sayScreenPrivacy } from '../lib/screen-privacy';
 import { collectionLockAfter, collectionLocked } from '../lib/collection-play';
 import { forgetSealedPhotos } from '../components/sealed-photo';
 import { immichOpened, stopImmich } from '../lib/collection-immich';
@@ -225,16 +225,19 @@ export default function RootLayout() {
     lookRef.current = look;
   }, [look]);
   // A space with a password lock keeps its screens out of screenshots and the recent apps
-  // preview, unless turned off in Lock (lib/screen-privacy.ts).
-  const privateLock = phase.kind === 'open' && phase.passwordLock;
+  // preview, unless Screenshots is off; set to Always, every screen does, before a space opens
+  // too (lib/screen-privacy.ts). Read again as a space opens or closes.
+  const shotsOpen = phase.kind === 'open';
+  const privateLock = shotsOpen && phase.passwordLock;
   useEffect(() => {
     let live = true;
-    if (!privateLock) keepPrivate('lock', false);
-    else void loadScreenPrivacy().then((on) => live && keepPrivate('lock', on)).catch(() => undefined);
+    void sayScreenPrivacy()
+      .then((mode) => live && keepPrivate('lock', lockKeeps(mode, shotsOpen, privateLock)))
+      .catch(() => live && keepPrivate('lock', privateLock));
     return () => {
       live = false;
     };
-  }, [privateLock]);
+  }, [shotsOpen, privateLock]);
 
   const fail = useCallback((e: unknown) => {
     stopSpaceRunning();
@@ -695,6 +698,12 @@ export default function RootLayout() {
   // A look changed on the Appearance screen: kept in the open space, and copied for the password screen.
   const keepLook = useCallback(async (next: Look) => {
     setLook(next);
+    // Chosen in the first start's Theme (#197, components/start-theme.tsx): kept for the password
+    // screen, where the first space finds it as it opens with no look of its own.
+    if (phaseRef.current.kind === 'setup') {
+      await saveLockScreenLook(next);
+      return;
+    }
     if (phaseRef.current.kind !== 'open') return;
     // To the account's other devices too, as they share the settings (lib/sync/settings.ts).
     settingChanged('look', lookToShare(next));

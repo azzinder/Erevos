@@ -114,6 +114,12 @@ class CallActivity : Activity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     overLock()
+    // Screenshots set to Always keeps this screen out of them and of the recent apps too, even for
+    // a call that rings with Erevos closed, before the app's code runs (erevos-device SecureScreens.kt,
+    // whose names these are; with the app running, it says so to this screen itself).
+    if (getSharedPreferences("erevos-secure-screens", Context.MODE_PRIVATE).getBoolean("always", false)) {
+      window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
     look = CallLook.read(this)
     video = CallVideo(this, main, ::dp) { call, profile -> askedVideo(call, profile) }
     setContentView(build())

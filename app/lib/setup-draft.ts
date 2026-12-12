@@ -28,7 +28,7 @@ export type SetupDraft = SetupChosen & {
 };
 
 const KEY = 'erevos.setup-draft';
-const STEPS: readonly StartStep[] = ['welcome', 'modules', 'mode', 'permissions', 'keep'];
+const STEPS: readonly StartStep[] = ['welcome', 'theme', 'modules', 'mode', 'permissions', 'keep'];
 
 /** A new setup: on the welcome, with the modules `on`, SPEED, LPHL's server, no lock yet (the
  *  fingerprint or face ready to go with one), and no automatic backups. */

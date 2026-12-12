@@ -12,6 +12,19 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Screenshots: Off, With a password lock or Always (#190)**: under Privacy and security →
+  Screenshots there are now three choices. **Always** keeps every screen of Erevos out of
+  screenshots, screen recordings and the recent apps, in every space, the password screen and calls
+  too; **With a password lock** is as it was. And now every window of Erevos follows it: the screen of
+  a call over Matrix and the phone's own call screen showed in screenshots while the chat under them
+  did not.
+- **What's new after an update (#191)**: the first time Erevos opens after an update, a line from
+  Erevos at the top of the chats says so; a tap opens What's new, ✕ closes it. It can be turned off
+  in What's new. A new install says nothing.
+- **Nudge (#192)**: under + in a chat with a contact, **Nudge** sends the bell as a nudge, encrypted
+  as any message: the chat says who nudged whom, and their phone vibrates twice as it comes while
+  Erevos shows, unless the chat is muted. One at most every 10 seconds. An Erevos from before shows
+  the bell.
 - **The bottom bar, your way (#199)**: under Appearance → Bottom bar you now choose how the bar at
   the foot of the main screens looks, as you already could for the widget. Its icon set: Outline
   (as before), Filled, Circles, Rings, Glass, Neon, and the new «Erevos tiles», a coloured tile
@@ -22,6 +35,10 @@ and 0.1.15 never came out.
   drawn above the choices as it will look, and «First look» puts it back. Nothing changes by itself
   with the update, and Clear view keeps its own bar. The widget has the «Erevos tiles» set and the
   «Erevos» colours too.
+- **Choose a theme at the first start (#197)**: the second step of the first start is now **Choose
+  a theme**: System, Light or Dark, each with a small picture of the chats, the screen changing as
+  you tap, and under them the ready-made looks of Appearance, or Erevos's own. Moving from another
+  phone skips it, as the look comes with the backup.
 - **Ready-made looks, narrow letters and three weights (#198)**: under Appearance the styles are now
   cards like the ready-made one, each with its colours beside it and a line that says what it is.
   «Warm paper» is now called «Offset», so «Paper» is there once. Eight more are new: Riso, Kraft,
