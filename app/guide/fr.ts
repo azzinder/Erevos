@@ -4978,8 +4978,7 @@ Au clavier, **Tab** passe de bouton en bouton et de champ en champ, ici et dans 
    pacman -U\`) ou l’AppImage. Sur un Mac : ouvre l’image disque et fais glisser Erevos dans Applications. Il n’a pas de
    signature Apple payante, alors la première fois, autorise-le sous **Réglages Système → Confidentialité et sécurité →
    Ouvrir quand même**. Sous Windows 10 ou 11 : lance \`erevos-windows-x64-setup.exe\`, qui installe Erevos pour toi
-   seul, sans administrateur, et le met dans le menu Démarrer ; ou garde \`erevos-windows-x64-portable.exe\` où tu veux
-   et lance-le, sans rien installer. Aucun des deux n’a de signature payante, alors la première fois Windows dit qu’il a
+   seul, sans administrateur, et le met dans le menu Démarrer ; ou, pour l’emporter sur une clé USB, décompresse \`erevos-windows-x64-portable.zip\` et lance \`Erevos.exe\` dans son dossier Erevos, sans rien installer (voir l’appli portable plus bas). Aucun des deux n’a de signature payante, alors la première fois Windows dit qu’il a
    protégé ton ordinateur : clique sur **Informations complémentaires**, puis sur **Exécuter quand même**.
 2. Configure le serveur et ajoute des contacts comme sur le téléphone, voir [Discuter par un serveur](#relay). **Copier
    mon lien de contact** copie ton lien, à coller là où il doit aller.
@@ -4994,8 +4993,8 @@ Au clavier, **Tab** passe de bouton en bouton et de champ en champ, ici et dans 
   Windows). Sur un système Linux sans trousseau (KWallet ou GNOME Keyring), ou avec un trousseau qu’Erevos ne trouve
   pas, Erevos s’ouvre avec une note et ne garde rien : démarre le trousseau, ou donne à Erevos
   \`--password-store=gnome-libsecret\`. Lancé avec \`--plain-secrets\`, il y garde son magasin de clés tel quel, lisible
-  par ton utilisateur : configure alors un verrou par mot de passe. L’appli Windows portable garde ses choses dans le
-  même dossier que l’appli installée, et la désinstaller les y laisse.
+  par ton utilisateur : configure alors un verrou par mot de passe.
+- **L’appli Windows portable** garde tout dans le dossier \`data\` à côté de \`Erevos.exe\`, et rien sur l’ordinateur : emporte tout le dossier Erevos sur une clé USB. Elle ne scelle pas son magasin de clés avec la clé de ton compte Windows, qui n’ouvre que sur un ordinateur, mais avec une phrase secrète que tu choisis la première fois et tapes à chaque ouverture. Personne ne peut la réinitialiser, pas même les créateurs d’Erevos : sans elle, seule une sauvegarde ramène tes discussions. Pour reprendre tes discussions d’un Erevos installé, fais-y une sauvegarde et restaure-la dans l’appli portable. Sans le dossier \`data\`, elle marche comme l’appli installée. Windows lui-même peut noter qu’un programme a tourné, comme pour tout programme, et garde la règle du pare-feu si tu l’as autorisée ; rien de tes discussions ni de tes clés.
 
 **Pourquoi :** sans trousseau, le magasin de clés resterait sur le disque tel quel, lisible par ton utilisateur, alors
 Erevos n’y garde rien à moins que tu ne le choisisses avec \`--plain-secrets\` : aucun emplacement de mot de passe n’y
@@ -5475,7 +5474,7 @@ voir [Sauvegardes](#backup). Une mise à jour garde tout, mais une sauvegarde co
 | **Linux, AppImage** | Remplace l’ancien \`erevos-linux-x86_64.AppImage\` par le nouveau et rends-le exécutable. |
 | **macOS** | Ouvre \`erevos-macos.dmg\` et fais glisser Erevos dans Applications, **Remplacer**. Ensuite, autorise-le de nouveau sous **Réglages Système → Confidentialité et sécurité → Ouvrir quand même**. |
 | **Windows, installé** | Ferme Erevos et lance le nouveau \`erevos-windows-x64-setup.exe\` : il s’installe par-dessus celui que tu as. Windows peut de nouveau avertir : **Informations complémentaires**, puis **Exécuter quand même**. |
-| **Windows, portable** | Ferme Erevos et mets le nouveau \`erevos-windows-x64-portable.exe\` à la place de l’ancien. |
+| **Windows, portable** | Ferme Erevos, décompresse le nouveau \`erevos-windows-x64-portable.zip\` et déplace le dossier \`data\` de l’ancien dossier Erevos vers le nouveau. Le \`.exe\` portable des versions précédentes gardait ses choses sur l’ordinateur, dans \`%APPDATA%\\Erevos\` : lance plutôt \`erevos-windows-x64-setup.exe\`, qui les y retrouve, ou fais une sauvegarde et restaure-la dans la nouvelle appli portable. |
 | **Sailfish OS** | Appuie sur \`erevos-sailfish-aarch64.rpm\` dans **Fichiers**, puis sur **Installer**, ou \`pkcon install-local erevos-sailfish-aarch64.rpm\`. |
 | **iPhone, navigateur** | Rien à faire : l’app web prend d’elle-même une nouvelle version signée quand elle s’ouvre, voir [Sur un iPhone](#iphone). |
 

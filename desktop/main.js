@@ -73,7 +73,11 @@
  *                              Erevos starts again as if just installed. The Keychain or keyring
  *                              item stays: its key alone opens nothing, as what it sealed is gone.
  * The app's data is in the folder Electron gives it (~/.config/Erevos, on a Mac
- * ~/Library/Application Support/Erevos, on Windows %APPDATA%\Erevos). The page is also told, in its
+ * ~/Library/Application Support/Erevos, on Windows %APPDATA%\Erevos), or, for the portable Windows
+ * app, in the folder data beside Erevos.exe (PORTABLE). The portable app's keystore is then sealed
+ * with a passphrase (vault.js), asked first in a window of its own, on an origin of its own,
+ * app://unlock (unlock.html), which serves only its page and, with its own token, /__state,
+ * /__create and /__unlock: no window of the app opens before. The page is also told, in its
  * address, which package it runs from (#erevos-system=…), so Check for updates names the file to take.
  *
  * Matrix calls show Element Call (web/element-call/, made by pwa/element-call.mjs) in a frame from
@@ -107,6 +111,8 @@ const { ChunkServer, ChunkTaker, addresses: chunkAddresses } = require('./chunks
 const { Lan } = require('./lan');
 const { Plays } = require('./play');
 const { AGENT, Streams } = require('./stream');
+const vault = require('./vault');
+const { unlockWords } = require('./unlock-words');
 
 const ORIGIN = 'app://erevos';
 const CALL_ORIGIN = 'app://element-call';
@@ -119,10 +125,41 @@ const SMOKE = process.argv.includes('--smoke');
 // with this: see secretStore.
 const PLAIN_SECRETS = process.argv.includes('--plain-secrets');
 
+/** Whether `where` is a folder (not a file, nor a link to one elsewhere). */
+function isFolder(where) {
+  try {
+    return fs.lstatSync(where).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
 // Its data folder, its Keychain item ("Erevos Safe Storage") and its menu are named after it; the
 // name may never change, or it would start from an empty folder.
 app.setName('Erevos');
-app.setPath('userData', path.join(app.getPath('appData'), 'Erevos'));
+// The portable Windows app (erevos-windows-x64-portable.zip) is portable only while a folder named
+// data is beside Erevos.exe, as the zip comes: everything it keeps is then there and nowhere else,
+// so it goes from computer to computer on a USB stick and leaves nothing on any of them. Its
+// keystore is then sealed with a passphrase (vault.js), not with Windows' key of the account.
+// Without that folder it is as the installed app, in %APPDATA%\Erevos.
+const PORTABLE_DATA = WINDOWS ? path.join(path.dirname(process.execPath), 'data') : null;
+const PORTABLE = !!PORTABLE_DATA && isFolder(PORTABLE_DATA);
+if (PORTABLE) {
+  // Set before anything reads them: Chromium's storage and caches (sessionData), its crash reports,
+  // the logs and the temporary files all go into data too.
+  const temp = path.join(PORTABLE_DATA, 'temp');
+  fs.mkdirSync(temp, { recursive: true });
+  process.env.TEMP = temp;
+  process.env.TMP = temp;
+  app.setPath('appData', PORTABLE_DATA);
+  app.setPath('userData', PORTABLE_DATA);
+  app.setPath('sessionData', PORTABLE_DATA);
+  app.setPath('temp', temp);
+  app.setPath('crashDumps', path.join(PORTABLE_DATA, 'crashes'));
+  app.setAppLogsPath(path.join(PORTABLE_DATA, 'logs'));
+} else {
+  app.setPath('userData', path.join(app.getPath('appData'), 'Erevos'));
+}
 // On Windows the task bar keeps the window with the installer's shortcut by this id, the build's
 // appId (package.json); without it a pinned Erevos and the running one show as two.
 if (WINDOWS) app.setAppUserModelId('app.erevos');
@@ -132,11 +169,11 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 /**
  * Which package this is, as app/lib/updates.ts packageFile names its file: the Windows installer or
- * the portable .exe (which says so in its environment), the Mac's, the AppImage (likewise) or the
- * Arch package.
+ * the portable zip (with its data folder, PORTABLE), the Mac's, the AppImage (which says so in its
+ * environment) or the Arch package.
  */
 function system() {
-  if (WINDOWS) return process.env.PORTABLE_EXECUTABLE_FILE ? 'windows-portable' : 'windows';
+  if (WINDOWS) return PORTABLE ? 'windows-portable' : 'windows';
   if (MAC) return 'macos';
   return process.env.APPIMAGE ? 'linux-appimage' : 'linux';
 }
@@ -270,6 +307,8 @@ function inTurn(name, run) {
  * --plain-secrets it keeps them as they are, readable by this user, which the app's guide says.
  */
 function secretStore() {
+  // The portable app never asks Windows' key of the account: it would open on this computer only.
+  if (PORTABLE) return vaultKey ? 'passphrase' : 'locked';
   const linuxPlain = process.platform === 'linux' && safeStorage.getSelectedStorageBackend?.() === 'basic_text';
   if (safeStorage.isEncryptionAvailable() && !linuxPlain) return 'encrypted';
   if (MAC) return 'refused';
@@ -283,12 +322,19 @@ function secret(request, key) {
   if (store === 'refused') return new Response('The Keychain refused. Open Erevos again and allow it.', { status: 503, headers });
   // The app says this in its own words (lib/shell.ts).
   if (store === 'no-keyring') return new Response('No keyring to seal the secrets with.', { status: 503, headers });
+  // Never so in a window: the page opens only once the passphrase is given (showWindow).
+  if (store === 'locked') return new Response('Erevos is locked.', { status: 503, headers });
   const file = dataPath('secrets.json');
   if (request.method === 'GET') {
     const all = readJson(file, {});
     if (!all || typeof all !== 'object') return new Response('secrets.json cannot be read', { status: 500, headers });
     const stored = all[key];
     if (!stored || typeof stored.value !== 'string') return new Response(null, { status: 204, headers });
+    if (store === 'passphrase') {
+      // Only what the passphrase sealed: what Windows' key sealed was sealed again as the vault opened (sealAgain).
+      if (stored.sealed !== 'passphrase') return new Response('This value was sealed on another computer.', { status: 500, headers });
+      return new Response(vault.open(vaultKey, `secret:${key}`, stored.value), { headers });
+    }
     const bytes = Buffer.from(stored.value, 'base64');
     return new Response(stored.encrypted ? safeStorage.decryptString(bytes) : bytes.toString('utf8'), { headers });
   }
@@ -297,8 +343,12 @@ function secret(request, key) {
     if (!all || typeof all !== 'object') return new Response('secrets.json cannot be read', { status: 500, headers });
     if (request.method === 'PUT') {
       const value = await request.text();
-      const encrypted = store === 'encrypted';
-      all[key] = { encrypted, value: (encrypted ? safeStorage.encryptString(value) : Buffer.from(value, 'utf8')).toString('base64') };
+      if (store === 'passphrase') {
+        all[key] = { sealed: 'passphrase', value: vault.seal(vaultKey, `secret:${key}`, value) };
+      } else {
+        const encrypted = store === 'encrypted';
+        all[key] = { encrypted, value: (encrypted ? safeStorage.encryptString(value) : Buffer.from(value, 'utf8')).toString('base64') };
+      }
     } else if (request.method === 'DELETE') {
       delete all[key];
     } else {
@@ -306,6 +356,155 @@ function secret(request, key) {
     }
     writeWhole(file, JSON.stringify(all));
     return new Response(null, { status: 204, headers });
+  });
+}
+
+// The portable app's lock (vault.js): the key made from the passphrase, in this process's memory
+// only, once the owner has given it; until then no window of the app opens, only the lock's.
+let vaultKey = null;
+const vaultFile = () => dataPath('vault.json');
+const UNLOCK_ORIGIN = 'app://unlock';
+/** Only the lock's own page knows this; its paths (/__…) are refused without it. */
+const UNLOCK_TOKEN = crypto.randomBytes(16).toString('hex');
+const UNLOCK_CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+// The lock's page and nothing else of this folder.
+const UNLOCK_FILES = { '/': 'unlock.html', '/unlock.html': 'unlock.html', '/unlock.js': 'unlock.js', '/unlock.css': 'unlock.css', '/icon.png': 'icon.png' };
+let unlockWindow = null;
+// Wrong passphrases in a row, and until when the next try waits (vault.pause).
+let wrongTries = 0;
+let triesFrom = 0;
+
+/** vault.json: 'new' when there is none yet, 'broken' when it cannot be read, else its head. */
+function vaultHead() {
+  const head = readJson(vaultFile(), 'new');
+  if (head === 'new') return 'new';
+  return vault.readable(head) ? head : 'broken';
+}
+
+/**
+ * Every value of the keystore sealed with the passphrase's key. What was sealed otherwise is sealed
+ * again: a value kept as it is, and one sealed with Windows' key of the account, as when the owner
+ * moved the installed app's folder (%APPDATA%\Erevos) into data, on the computer it came from. One
+ * that Windows' key cannot open here stays as it is, and is refused when asked for. With `fresh`
+ * (a new passphrase) what an earlier passphrase sealed goes: with its vault.json gone nothing opens it.
+ */
+function sealAgain(key, fresh) {
+  const file = dataPath('secrets.json');
+  return inTurn(file, async () => {
+    const all = readJson(file, {});
+    if (!all || typeof all !== 'object') return;
+    let changed = false;
+    for (const [name, stored] of Object.entries(all)) {
+      if (!stored || typeof stored.value !== 'string') continue;
+      if (stored.sealed === 'passphrase') {
+        if (fresh) {
+          delete all[name];
+          changed = true;
+        }
+        continue;
+      }
+      let value = null;
+      try {
+        const bytes = Buffer.from(stored.value, 'base64');
+        value = stored.encrypted ? (safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(bytes) : null) : bytes.toString('utf8');
+      } catch {
+        // Sealed on another computer, or by another Windows user.
+      }
+      if (value === null) continue;
+      all[name] = { sealed: 'passphrase', value: vault.seal(key, `secret:${name}`, value) };
+      changed = true;
+    }
+    if (changed) writeWhole(file, JSON.stringify(all));
+  });
+}
+
+/** The app's language, as the page last gave it (window.json), else the computer's, for the lock's words. */
+function unlockLang() {
+  return windowChoice().lang ?? app.getLocale();
+}
+
+/** The vault is open: the lock's window goes and the app's opens. */
+async function opened(key, fresh) {
+  vaultKey = key;
+  wrongTries = 0;
+  await sealAgain(key, fresh);
+  createWindow();
+  followTray();
+  const lock = unlockWindow;
+  unlockWindow = null;
+  lock?.destroy();
+}
+
+async function unlockRequest(request, url) {
+  if (url.pathname.startsWith('/__')) {
+    if (request.headers.get('x-erevos-token') !== UNLOCK_TOKEN) return new Response('', { status: 403 });
+    const head = vaultHead();
+    if (url.pathname === '/__state' && request.method === 'GET') {
+      const mode = vaultKey ? 'open' : typeof head === 'string' ? head : 'unlock';
+      return Response.json({ mode, least: vault.PASSPHRASE_LEAST, wait: Math.max(0, triesFrom - Date.now()), folder: PORTABLE_DATA, words: unlockWords(unlockLang()) });
+    }
+    if (request.method !== 'POST' || vaultKey) return new Response('', { status: 405 });
+    let passphrase = '';
+    try {
+      passphrase = String((await request.json()).passphrase ?? '');
+    } catch {
+      return new Response('', { status: 400 });
+    }
+    if (url.pathname === '/__create') {
+      if (head !== 'new') return new Response('', { status: 409 });
+      const why = vault.refusal(passphrase);
+      if (why) return Response.json({ why }, { status: 400 });
+      const { head: made, key } = await vault.create(passphrase);
+      writeWhole(vaultFile(), JSON.stringify(made));
+      await opened(key, true);
+      return new Response(null, { status: 204 });
+    }
+    if (url.pathname === '/__unlock') {
+      if (typeof head === 'string') return new Response('', { status: 409 });
+      const wait = triesFrom - Date.now();
+      if (wait > 0) return Response.json({ wait }, { status: 429 });
+      const key = await vault.unlock(head, passphrase);
+      if (!key) {
+        wrongTries += 1;
+        triesFrom = Date.now() + vault.pause(wrongTries);
+        return Response.json({ wait: vault.pause(wrongTries) }, { status: 403 });
+      }
+      await opened(key, false);
+      return new Response(null, { status: 204 });
+    }
+    return new Response('', { status: 404 });
+  }
+  const name = UNLOCK_FILES[url.pathname];
+  return name ? sendFile(path.join(__dirname, name), UNLOCK_CSP) : new Response('', { status: 404 });
+}
+
+/** The lock's window: the passphrase, or a new one the first time. */
+function showUnlock() {
+  if (unlockWindow) {
+    if (unlockWindow.isMinimized()) unlockWindow.restore();
+    unlockWindow.show();
+    unlockWindow.focus();
+    return;
+  }
+  unlockWindow = new BrowserWindow({
+    width: 480,
+    height: 720,
+    minWidth: 360,
+    minHeight: 480,
+    title: 'Erevos',
+    autoHideMenuBar: true,
+    backgroundColor: '#0D0B09',
+    icon: path.join(__dirname, 'icon.png'),
+    webPreferences: { contextIsolation: true, sandbox: true },
+  });
+  unlockWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  unlockWindow.webContents.on('will-navigate', (event) => event.preventDefault());
+  unlockWindow.webContents.on('will-frame-navigate', (event) => {
+    if (!event.isMainFrame) event.preventDefault();
+  });
+  unlockWindow.loadURL(`${UNLOCK_ORIGIN}/#erevos-token=${UNLOCK_TOKEN}`);
+  unlockWindow.on('closed', () => {
+    unlockWindow = null;
   });
 }
 
@@ -654,7 +853,8 @@ async function webdav(request, url) {
 const windowFile = () => dataPath('window.json');
 function windowChoice() {
   const kept = readJson(windowFile(), {});
-  return { keep: kept?.keep !== false, told: kept?.told === true };
+  const lang = typeof kept?.lang === 'string' && /^[a-z]{2}$/.test(kept.lang) ? kept.lang : undefined;
+  return { keep: kept?.keep !== false, told: kept?.told === true, lang };
 }
 function saveWindowChoice(change) {
   return inTurn(windowFile(), async () => writeWhole(windowFile(), JSON.stringify({ ...windowChoice(), ...change })));
@@ -671,6 +871,7 @@ let tray = null;
 function showWindow() {
   // Before it is ready, the window it opens with is on its way.
   if (!app.isReady()) return;
+  if (PORTABLE && !vaultKey) return showUnlock();
   if (!window) return createWindow();
   if (window.isMinimized()) window.restore();
   window.show();
@@ -729,6 +930,8 @@ async function windowRequest(request, url) {
     for (const key of Object.keys(words)) {
       if (typeof given?.[key] === 'string' && given[key] && given[key].length <= WORD_MOST) words[key] = given[key];
     }
+    // Kept for the portable app's lock, which shows before the page can say it.
+    if (typeof given?.lang === 'string' && /^[a-z]{2}$/.test(given.lang) && given.lang !== windowChoice().lang) await saveWindowChoice({ lang: given.lang });
     followTray();
     return new Response(null, { status: 204 });
   }
@@ -748,6 +951,9 @@ async function wipe(request, url) {
   streams?.clear();
   picked.clear();
   dropSaving();
+  // The portable app's vault.json goes with the rest: it starts again with a new passphrase.
+  vaultKey?.fill(0);
+  vaultKey = null;
   const where = url.searchParams.get('folder');
   let left = 0;
   if (url.searchParams.get('backups') === '1' && where && chosenFolders().includes(where)) {
@@ -816,6 +1022,7 @@ const streamsNow = () => (streams ??= new Streams(ORIGIN));
 function handle(request) {
   const url = new URL(request.url);
   if (url.host === 'element-call') return serveCall(url.pathname);
+  if (url.host === 'unlock') return PORTABLE ? unlockRequest(request, url) : new Response('', { status: 404 });
   if (url.host !== 'erevos') return new Response('', { status: 404 });
   if (url.pathname.startsWith('/__')) {
     // A media element asks with no header: the random token in the address is the file's alone (play.js).
@@ -945,7 +1152,10 @@ if (!app.requestSingleInstanceLock()) {
   app.on('before-quit', () => {
     quitting = true;
   });
-  app.on('will-quit', dropSaving);
+  app.on('will-quit', () => {
+    dropSaving();
+    vaultKey?.fill(0);
+  });
   app.whenReady().then(() => {
     // The microphone, for voice messages, while Voice is held, and the notice that messages came
     // (app/lib/desktop.ts); the camera for Erevos's own video calls (app/lib/webrtc.web.ts) and
@@ -990,6 +1200,12 @@ if (!app.requestSingleInstanceLock()) {
       if (item.getURL().startsWith('blob:')) event.preventDefault();
     });
     protocol.handle('app', answer);
+    // The smoke check types no passphrase: a key of its own, for this run only, where no vault is yet.
+    if (PORTABLE && SMOKE && vaultHead() === 'new') vaultKey = crypto.randomBytes(32);
+    if (PORTABLE && !vaultKey) {
+      showUnlock();
+      return;
+    }
     createWindow();
     followTray();
   });

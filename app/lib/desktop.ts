@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { plural, t } from './i18n';
+import { lang, plural, t } from './i18n';
 import { onNetworkMessage } from './network-notices';
 import { onReceived } from './receiver';
 import { SHELL, shellFetch, shellSystem, showWindow } from './shell';
@@ -47,6 +47,8 @@ export function desktopWords(): void {
       shellSystem() === 'macos'
         ? t('Erevos keeps running with its window closed: messages come and calls ring. Quit it from its menu.')
         : t('Erevos keeps running with its window closed: messages come and calls ring. Quit it from its icon in the system tray.'),
+    // For the portable Windows app's lock, which shows before this page, in this language next time.
+    lang: lang(),
   };
   void shellFetch('/__window', { method: 'POST', body: JSON.stringify(words) }).catch(() => undefined);
 }

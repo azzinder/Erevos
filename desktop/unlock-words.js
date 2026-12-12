@@ -1,0 +1,208 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+/**
+ * The words of the portable Windows app's lock (unlock.html), in each of the app's languages
+ * (app/lib/i18n.ts LANGS). They are here, not in the app's t(), because the lock shows before the
+ * app's page has started, and before anything of it can be read: the page only tells the shell its
+ * language (window.json), so the next start's lock speaks it. The first start follows Windows'.
+ */
+const WORDS = {
+  en: {
+    titleNew: 'Choose a passphrase',
+    introNew:
+      'This Erevos keeps everything in its data folder, beside it, so you can carry it to another computer on a USB stick. It asks for this passphrase each time it opens: without it, nobody can open your chats, on any computer.',
+    titleUnlock: 'Open Erevos',
+    introUnlock: 'Type the passphrase of this portable Erevos.',
+    passphrase: 'Passphrase',
+    again: 'The same passphrase again',
+    show: 'Show',
+    hide: 'Hide',
+    hint: 'At least {least} characters. A few words only you know are best.',
+    create: 'Save and open Erevos',
+    unlock: 'Open',
+    warn: 'Keep it safe: nobody can reset it, not even the makers of Erevos. Without it, only a backup brings your chats back.',
+    forgot: 'Forgot it? Nobody can reset it. Empty the data folder and restore a backup.',
+    wrong: 'That is not the passphrase.',
+    wait: 'Try again in {seconds} s.',
+    short: 'Use at least {least} characters.',
+    differ: 'The two passphrases are not the same.',
+    working: 'Opening…',
+    failed: 'Something went wrong. Close Erevos and open it again.',
+    broken: 'Erevos cannot read vault.json in {folder}. Put back a copy of that folder, or empty it and restore a backup.',
+  },
+  el: {
+    titleNew: 'Διάλεξε φράση πρόσβασης',
+    introNew:
+      'Αυτό το Erevos κρατά τα πάντα στον φάκελο data, δίπλα του, για να το πας σε άλλο υπολογιστή με ένα USB stick. Ζητά αυτή τη φράση κάθε φορά που ανοίγει: χωρίς αυτήν κανείς δεν ανοίγει τις συνομιλίες σου, σε κανέναν υπολογιστή.',
+    titleUnlock: 'Άνοιξε το Erevos',
+    introUnlock: 'Γράψε τη φράση πρόσβασης αυτού του φορητού Erevos.',
+    passphrase: 'Φράση πρόσβασης',
+    again: 'Η ίδια φράση ξανά',
+    show: 'Δείξε',
+    hide: 'Κρύψε',
+    hint: 'Τουλάχιστον {least} χαρακτήρες. Καλύτερα λίγες λέξεις που ξέρεις μόνο εσύ.',
+    create: 'Αποθήκευση και άνοιγμα',
+    unlock: 'Άνοιγμα',
+    warn: 'Φύλαξέ τη καλά: κανείς δεν μπορεί να την αλλάξει για σένα, ούτε οι δημιουργοί του Erevos. Χωρίς αυτήν, μόνο ένα αντίγραφο ασφαλείας φέρνει πίσω τις συνομιλίες σου.',
+    forgot: 'Την ξέχασες; Κανείς δεν μπορεί να την αλλάξει. Άδειασε τον φάκελο data και κάνε επαναφορά από αντίγραφο ασφαλείας.',
+    wrong: 'Δεν είναι αυτή η φράση.',
+    wait: 'Ξαναδοκίμασε σε {seconds} δ.',
+    short: 'Βάλε τουλάχιστον {least} χαρακτήρες.',
+    differ: 'Οι δύο φράσεις δεν είναι ίδιες.',
+    working: 'Ανοίγει…',
+    failed: 'Κάτι πήγε στραβά. Κλείσε το Erevos και άνοιξέ το ξανά.',
+    broken: 'Το Erevos δεν μπορεί να διαβάσει το vault.json στο {folder}. Βάλε πίσω ένα αντίγραφο αυτού του φακέλου, ή άδειασέ τον και κάνε επαναφορά από αντίγραφο ασφαλείας.',
+  },
+  de: {
+    titleNew: 'Wähle eine Passphrase',
+    introNew:
+      'Dieses Erevos bewahrt alles in seinem Ordner data daneben auf, damit du es auf einem USB-Stick an einen anderen Computer mitnehmen kannst. Es fragt bei jedem Öffnen nach dieser Passphrase: Ohne sie kann niemand deine Chats öffnen, auf keinem Computer.',
+    titleUnlock: 'Erevos öffnen',
+    introUnlock: 'Gib die Passphrase dieses portablen Erevos ein.',
+    passphrase: 'Passphrase',
+    again: 'Dieselbe Passphrase noch einmal',
+    show: 'Zeigen',
+    hide: 'Verbergen',
+    hint: 'Mindestens {least} Zeichen. Am besten ein paar Wörter, die nur du kennst.',
+    create: 'Speichern und Erevos öffnen',
+    unlock: 'Öffnen',
+    warn: 'Bewahre sie gut auf: Niemand kann sie zurücksetzen, auch nicht die Macher von Erevos. Ohne sie bringt nur eine Sicherung deine Chats zurück.',
+    forgot: 'Vergessen? Niemand kann sie zurücksetzen. Leere den Ordner data und stelle eine Sicherung wieder her.',
+    wrong: 'Das ist nicht die Passphrase.',
+    wait: 'Versuche es in {seconds} s wieder.',
+    short: 'Nimm mindestens {least} Zeichen.',
+    differ: 'Die beiden Passphrasen sind nicht gleich.',
+    working: 'Wird geöffnet…',
+    failed: 'Etwas ist schiefgegangen. Schließe Erevos und öffne es wieder.',
+    broken: 'Erevos kann vault.json in {folder} nicht lesen. Lege eine Kopie dieses Ordners zurück, oder leere ihn und stelle eine Sicherung wieder her.',
+  },
+  es: {
+    titleNew: 'Elige una frase de acceso',
+    introNew:
+      'Este Erevos guarda todo en su carpeta data, a su lado, para que lo lleves a otro ordenador en una memoria USB. Pide esta frase cada vez que se abre: sin ella nadie puede abrir tus chats, en ningún ordenador.',
+    titleUnlock: 'Abrir Erevos',
+    introUnlock: 'Escribe la frase de acceso de este Erevos portátil.',
+    passphrase: 'Frase de acceso',
+    again: 'La misma frase otra vez',
+    show: 'Mostrar',
+    hide: 'Ocultar',
+    hint: 'Al menos {least} caracteres. Lo mejor son unas palabras que solo tú conoces.',
+    create: 'Guardar y abrir Erevos',
+    unlock: 'Abrir',
+    warn: 'Guárdala bien: nadie puede restablecerla, ni siquiera quienes hacen Erevos. Sin ella, solo una copia de seguridad recupera tus chats.',
+    forgot: '¿La olvidaste? Nadie puede restablecerla. Vacía la carpeta data y restaura una copia de seguridad.',
+    wrong: 'Esa no es la frase de acceso.',
+    wait: 'Vuelve a intentarlo en {seconds} s.',
+    short: 'Usa al menos {least} caracteres.',
+    differ: 'Las dos frases no son iguales.',
+    working: 'Abriendo…',
+    failed: 'Algo salió mal. Cierra Erevos y vuelve a abrirlo.',
+    broken: 'Erevos no puede leer vault.json en {folder}. Vuelve a poner una copia de esa carpeta, o vacíala y restaura una copia de seguridad.',
+  },
+  fr: {
+    titleNew: 'Choisis une phrase secrète',
+    introNew:
+      'Cet Erevos garde tout dans son dossier data, à côté de lui, pour que tu l’emportes sur un autre ordinateur avec une clé USB. Il demande cette phrase à chaque ouverture : sans elle, personne ne peut ouvrir tes discussions, sur aucun ordinateur.',
+    titleUnlock: 'Ouvrir Erevos',
+    introUnlock: 'Tape la phrase secrète de cet Erevos portable.',
+    passphrase: 'Phrase secrète',
+    again: 'La même phrase encore une fois',
+    show: 'Afficher',
+    hide: 'Masquer',
+    hint: 'Au moins {least} caractères. Le mieux : quelques mots que toi seul connais.',
+    create: 'Enregistrer et ouvrir Erevos',
+    unlock: 'Ouvrir',
+    warn: 'Garde-la bien : personne ne peut la réinitialiser, pas même les créateurs d’Erevos. Sans elle, seule une sauvegarde ramène tes discussions.',
+    forgot: 'Oubliée ? Personne ne peut la réinitialiser. Vide le dossier data et restaure une sauvegarde.',
+    wrong: 'Ce n’est pas la phrase secrète.',
+    wait: 'Réessaie dans {seconds} s.',
+    short: 'Mets au moins {least} caractères.',
+    differ: 'Les deux phrases ne sont pas identiques.',
+    working: 'Ouverture…',
+    failed: 'Quelque chose s’est mal passé. Ferme Erevos et ouvre-le à nouveau.',
+    broken: 'Erevos ne peut pas lire vault.json dans {folder}. Remets une copie de ce dossier, ou vide-le et restaure une sauvegarde.',
+  },
+  it: {
+    titleNew: 'Scegli una frase d’accesso',
+    introNew:
+      'Questo Erevos tiene tutto nella sua cartella data, accanto a sé, così puoi portarlo su un altro computer con una chiavetta USB. Chiede questa frase ogni volta che si apre: senza di essa nessuno può aprire le tue chat, su nessun computer.',
+    titleUnlock: 'Apri Erevos',
+    introUnlock: 'Scrivi la frase d’accesso di questo Erevos portatile.',
+    passphrase: 'Frase d’accesso',
+    again: 'La stessa frase di nuovo',
+    show: 'Mostra',
+    hide: 'Nascondi',
+    hint: 'Almeno {least} caratteri. Meglio qualche parola che conosci solo tu.',
+    create: 'Salva e apri Erevos',
+    unlock: 'Apri',
+    warn: 'Custodiscila bene: nessuno può reimpostarla, nemmeno chi fa Erevos. Senza di essa, solo un backup riporta le tue chat.',
+    forgot: 'L’hai dimenticata? Nessuno può reimpostarla. Svuota la cartella data e ripristina un backup.',
+    wrong: 'Non è la frase d’accesso.',
+    wait: 'Riprova tra {seconds} s.',
+    short: 'Usa almeno {least} caratteri.',
+    differ: 'Le due frasi non sono uguali.',
+    working: 'Apertura…',
+    failed: 'Qualcosa è andato storto. Chiudi Erevos e riaprilo.',
+    broken: 'Erevos non riesce a leggere vault.json in {folder}. Rimetti una copia di quella cartella, oppure svuotala e ripristina un backup.',
+  },
+  pt: {
+    titleNew: 'Escolha uma frase de acesso',
+    introNew:
+      'Este Erevos guarda tudo na pasta data, ao lado dele, para você levá-lo a outro computador num pendrive. Ele pede esta frase toda vez que abre: sem ela, ninguém abre suas conversas, em nenhum computador.',
+    titleUnlock: 'Abrir o Erevos',
+    introUnlock: 'Digite a frase de acesso deste Erevos portátil.',
+    passphrase: 'Frase de acesso',
+    again: 'A mesma frase de novo',
+    show: 'Mostrar',
+    hide: 'Ocultar',
+    hint: 'Pelo menos {least} caracteres. O melhor são algumas palavras que só você conhece.',
+    create: 'Salvar e abrir o Erevos',
+    unlock: 'Abrir',
+    warn: 'Guarde-a bem: ninguém pode redefini-la, nem quem faz o Erevos. Sem ela, só um backup traz suas conversas de volta.',
+    forgot: 'Esqueceu? Ninguém pode redefini-la. Esvazie a pasta data e restaure um backup.',
+    wrong: 'Essa não é a frase de acesso.',
+    wait: 'Tente de novo em {seconds} s.',
+    short: 'Use pelo menos {least} caracteres.',
+    differ: 'As duas frases não são iguais.',
+    working: 'Abrindo…',
+    failed: 'Algo deu errado. Feche o Erevos e abra-o de novo.',
+    broken: 'O Erevos não consegue ler o vault.json em {folder}. Coloque de volta uma cópia dessa pasta, ou esvazie-a e restaure um backup.',
+  },
+  sh: {
+    titleNew: 'Izaberite pristupnu frazu',
+    introNew:
+      'Ovaj Erevos čuva sve u folderu data, pored sebe, da biste ga na USB sticku odnijeli na drugi računar. Traži ovu frazu svaki put kad se otvori: bez nje niko ne može otvoriti vaše razgovore, ni na jednom računaru.',
+    titleUnlock: 'Otvorite Erevos',
+    introUnlock: 'Upišite pristupnu frazu ovog prenosivog Erevosa.',
+    passphrase: 'Pristupna fraza',
+    again: 'Ista fraza još jednom',
+    show: 'Prikaži',
+    hide: 'Sakrij',
+    hint: 'Najmanje {least} znakova. Najbolje je nekoliko riječi koje znate samo vi.',
+    create: 'Spremi i otvori Erevos',
+    unlock: 'Otvori',
+    warn: 'Dobro je čuvajte: niko je ne može poništiti, ni oni koji prave Erevos. Bez nje samo rezervna kopija vraća vaše razgovore.',
+    forgot: 'Zaboravili ste je? Niko je ne može poništiti. Ispraznite folder data i vratite rezervnu kopiju.',
+    wrong: 'To nije pristupna fraza.',
+    wait: 'Pokušajte ponovo za {seconds} s.',
+    short: 'Upišite najmanje {least} znakova.',
+    differ: 'Dvije fraze nisu iste.',
+    working: 'Otvara se…',
+    failed: 'Nešto nije u redu. Zatvorite Erevos i ponovo ga otvorite.',
+    broken: 'Erevos ne može pročitati vault.json u {folder}. Vratite kopiju tog foldera, ili ga ispraznite i vratite rezervnu kopiju.',
+  },
+};
+
+// As app/lib/i18n.ts SAME_LANG: Croatian, Serbian and Bosnian read the same words.
+const SAME = { hr: 'sh', sr: 'sh', bs: 'sh', cnr: 'sh' };
+
+/** The lock's words in `locale`'s language ('el', 'de-AT', 'pt-BR'), if Erevos has it, else English. */
+function unlockWords(locale) {
+  const code = String(locale ?? '').toLowerCase().split(/[-_]/)[0];
+  const lang = WORDS[SAME[code] ?? code] ? (SAME[code] ?? code) : 'en';
+  return { lang, ...WORDS[lang] };
+}
+
+module.exports = { WORDS, unlockWords };

@@ -168,7 +168,7 @@ export async function fetchLatestRelease(fetchImpl: typeof fetch = fetch): Promi
 // release workflow names them.
 export const PACKAGE_FILES = new Map([
   ['windows', 'erevos-windows-x64-setup.exe'],
-  ['windows-portable', 'erevos-windows-x64-portable.exe'],
+  ['windows-portable', 'erevos-windows-x64-portable.zip'],
   ['macos', 'erevos-macos.dmg'],
   ['linux', 'erevos-linux-x86_64.pacman'],
   ['linux-appimage', 'erevos-linux-x86_64.AppImage'],

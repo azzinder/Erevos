@@ -12,6 +12,16 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **A truly portable Windows app**: the portable Windows download is now a zip,
+  `erevos-windows-x64-portable.zip`. Unzip it and run `Erevos.exe` in its folder Erevos: it keeps
+  everything in the folder `data` beside it and nothing of yours on the computer, so the whole folder goes
+  from computer to computer on a USB stick. It asks the first time for a passphrase of your own, and
+  for it each time it opens; without it nobody can open your chats, on any computer, and nobody can
+  reset it, so keep a backup. It starts faster too: nothing is unpacked at each start. The portable
+  `.exe` of earlier releases kept its things on the computer, in `%APPDATA%\Erevos`: run the
+  installer instead, which finds them there, or make a backup and restore it in the new one (User
+  guide → Updates).
+
 - **A new look for the camera**: the picture fills the whole screen, with no black bands, and a
   photo or a video keeps exactly what shows, in the screen's shape; and the buttons sit on it as round glass, dark or light with the look: Close, the flash and More at the
   top, each saying its name when held, and a small «All encrypted» that says, when tapped, what
@@ -445,6 +455,19 @@ and 0.1.15 never came out.
   my phone** says what still works without the phone and what to do. The account's keys are not changed.
 
 ### Under the hood
+
+- **Portable Windows app**: the self-extracting `portable` .exe is gone; release.yml packs the
+  installer's own unpacked app into a folder Erevos with an empty `data` folder. Erevos is portable
+  only while `data` is beside `Erevos.exe` (desktop/main.js PORTABLE): its data, Chromium's storage
+  and caches, crash reports, logs and temporary files are all set there before anything reads them.
+  Its keystore never uses Windows' DPAPI (safeStorage) then: each value of secrets.json is sealed with
+  AES-256-GCM, bound to its name, under a key made with scrypt (N 2^17, r 8, p 1) from a passphrase
+  asked at each start in a lock window of its own (desktop/vault.js, unlock.html); vault.json keeps
+  only the salt, the cost and a sealed check, the key stays in memory. Values another store sealed
+  (a folder moved in from %APPDATA%\Erevos on the same computer) are sealed again as it opens. Wrong
+  passphrases wait longer after the third. CI starts the portable app and fails if it wrote anything
+  of Erevos or Chromium in %APPDATA%, %LOCALAPPDATA% or the temporary folder. Check for updates names
+  the zip for it. Still unsigned (code signing costs money every year).
 
 - **A smaller Android app, and only one language in memory**: the guide is no longer in the Android app's code but in
   files beside it, which the APK keeps compressed, read the first time the guide (or a **Why?**) is opened; and only

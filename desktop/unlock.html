@@ -1,0 +1,40 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 azzinder
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+The portable Windows app's lock (main.js showUnlock): the passphrase at each start, or a new one
+the first time. Its words come from the shell (unlock-words.js), in the app's language.
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Erevos</title>
+    <link rel="stylesheet" href="unlock.css" />
+  </head>
+  <body>
+    <main>
+      <img src="icon.png" alt="" width="72" height="72" />
+      <h1 id="title"></h1>
+      <p id="intro"></p>
+      <form id="form" autocomplete="off" novalidate>
+        <label for="passphrase" id="passphrase-label"></label>
+        <div class="row">
+          <input id="passphrase" type="password" autocomplete="off" spellcheck="false" required />
+          <button type="button" id="show" class="quiet"></button>
+        </div>
+        <div id="again-box" hidden>
+          <label for="again" id="again-label"></label>
+          <input id="again" type="password" autocomplete="off" spellcheck="false" />
+        </div>
+        <p id="hint" class="muted"></p>
+        <p id="note" role="alert"></p>
+        <button type="submit" id="go"></button>
+      </form>
+      <p id="warn" class="muted"></p>
+    </main>
+    <script src="unlock.js"></script>
+  </body>
+</html>

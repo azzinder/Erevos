@@ -7,7 +7,7 @@ name: release
 # Builds every Erevos package and publishes them together as a GitHub release, v<version>:
 # the Android APK (signed with the release key, see scripts/make-release-keystore.sh) and the
 # F-Droid one (built as F-Droid builds it and signed with the same key, docs/reproducible-builds.md),
-# Linux (Arch package and AppImage), the macOS disk image, Windows (installer and portable .exe),
+# Linux (Arch package and AppImage), the macOS disk image, Windows (installer and portable zip),
 # the Sailfish OS RPM and the web app (to be signed on the release computer, deploy/web/publish.sh).
 # Each release lists every file's SHA-256 in SHA256SUMS. A package whose job fails is left out;
 # the others still go out.
@@ -642,7 +642,9 @@ jobs:
           gh release upload "build-$EREVOS_BUILD" up/erevos-macos.dmg --clobber
 
   # Windows 10 and 11 (x64): an installer, which installs for this user without asking for an
-  # administrator, and a portable .exe that runs without installing. Neither is signed: that needs a
+  # administrator, and a portable zip, the same app unpacked with a folder data beside it, which
+  # runs without installing and keeps everything in that folder, sealed with a passphrase it asks
+  # at each start (desktop/vault.js), to carry on a USB stick. Neither is signed: that needs a
   # code signing certificate, which costs money every year, so Windows' SmartScreen warns before
   # the first start. A Windows minute counts as two, so none while the repository variable
   # EREVOS_WINDOWS is "off".
@@ -676,22 +678,51 @@ jobs:
           test -f desktop/web/core/erevos_ffi_bg.wasm
       - run: npm ci
         working-directory: desktop
-      - name: Build the installer and the portable app
+      - name: Build the installer
         working-directory: desktop
-        run: npx electron-builder --win nsis portable --x64 --publish never -c.extraMetadata.version=$EREVOS_VERSION
-      # The app both of them hold, as it is before it is packed.
+        run: npx electron-builder --win nsis --x64 --publish never -c.extraMetadata.version=$EREVOS_VERSION
+      # The portable app: the same app as the installer's, unpacked, in a folder Erevos with an empty
+      # folder data beside Erevos.exe, which makes it keep everything there (desktop/main.js PORTABLE).
+      - name: Pack the portable app
+        run: |
+          set -euo pipefail
+          rm -rf portable && mkdir -p portable/Erevos/data
+          cp -r desktop/dist/win-unpacked/. portable/Erevos/
+          (cd portable && 7z a -tzip -mx=9 ../desktop/dist/erevos-windows-x64-portable.zip Erevos > /dev/null)
+          7z l desktop/dist/erevos-windows-x64-portable.zip | tr -d '\r' > portable.txt
+          grep -E 'D\.\.\.\. .*Erevos.data$' portable.txt
+          grep -q 'Erevos.Erevos\.exe$' portable.txt
+      # Started from its folder, it opens with everything in data and writes nothing of its own
+      # elsewhere: not in %APPDATA%, %LOCALAPPDATA% or the temporary folder. Before the installed
+      # app's check below, which makes %APPDATA%\Erevos.
+      - name: Start the portable app and check where it wrote
+        run: |
+          set -euo pipefail
+          touch "$RUNNER_TEMP/before-portable"
+          portable/Erevos/Erevos.exe --smoke | tee smoke-portable.log
+          grep -q "SMOKE OK core=true secrets=passphrase" smoke-portable.log
+          test -n "$(ls -A portable/Erevos/data)"
+          found=""
+          for where in "$APPDATA" "$LOCALAPPDATA" "$TEMP"; do
+            new=$(find "$(cygpath -u "$where")" -newer "$RUNNER_TEMP/before-portable" 2>/dev/null || true)
+            if [ -n "$new" ]; then echo "Written in $where since it started (the runner's own files too):"; echo "$new" | head -50; fi
+            if echo "$new" | grep -i -E 'erevos|electron|crashpad|chromium'; then found=1; fi
+          done
+          if [ -n "$found" ]; then echo "::error::The portable app wrote outside its data folder"; exit 1; fi
+          echo "Its data folder:"; ls -A portable/Erevos/data
+      # The app both of them hold, as the installer installs it.
       - name: Start the app and wait for its first screen
         run: |
           set -euo pipefail
           desktop/dist/win-unpacked/Erevos.exe --smoke | tee smoke.log
           grep -q "SMOKE OK core=true secrets=encrypted" smoke.log
-      - name: Hand the installer and the portable app to the publish job
+      - name: Hand the installer and the portable zip to the publish job
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           mkdir up
-          cp desktop/dist/erevos-windows-x64-setup.exe desktop/dist/erevos-windows-x64-portable.exe up/
+          cp desktop/dist/erevos-windows-x64-setup.exe desktop/dist/erevos-windows-x64-portable.zip up/
           gh release upload "build-$EREVOS_BUILD" up/* --clobber
 
   sailfish:
@@ -795,7 +826,8 @@ jobs:
           package erevos-linux-x86_64.pacman "**Arch Linux / CachyOS** (x86_64): \`sudo pacman -U erevos-linux-x86_64.pacman\`"
           package erevos-linux-x86_64.AppImage "**Other Linux** (x86_64): make erevos-linux-x86_64.AppImage executable and run it (needs FUSE 2)."
           package erevos-macos.dmg "**macOS** 13 or newer (Apple silicon and Intel): open erevos-macos.dmg and drag Erevos to Applications. It has no paid Apple signature: the first time, and after each update, allow it under System Settings → Privacy & Security → Open Anyway."
-          package erevos-windows-x64-setup.exe "**Windows** 10 or 11 (x64): run erevos-windows-x64-setup.exe, or erevos-windows-x64-portable.exe to use Erevos without installing it. It has no paid signature: the first time, Windows says it protected your PC; tap More info, then Run anyway."
+          package erevos-windows-x64-setup.exe "**Windows** 10 or 11 (x64): run erevos-windows-x64-setup.exe. It has no paid signature: the first time, Windows says it protected your PC; tap More info, then Run anyway."
+          package erevos-windows-x64-portable.zip "**Windows, portable** (x64), to carry on a USB stick: unzip erevos-windows-x64-portable.zip and run Erevos.exe in the folder Erevos. It keeps everything in the folder data beside it, locked with a passphrase it asks for at each start, and nothing on the computer. It replaces the portable .exe of earlier releases, which kept its things on the computer: see User guide → Updates."
           package erevos-sailfish-aarch64.rpm "**Sailfish OS** 5 (aarch64): install erevos-sailfish-aarch64.rpm."
           package erevos-web.tar.gz "**Web app** (iPhone and any browser): erevos-web.tar.gz is not signed yet. It is served once signed on the release computer: \`deploy/web/publish.sh $EREVOS_VERSION <user@server> <address>\`."
           missing=""

@@ -139,9 +139,38 @@ jobs:
           path: desktop/web
       - run: npm ci
         working-directory: desktop
-      - name: Package for Windows (installer and portable)
+      - name: Package for Windows (the installer)
         working-directory: desktop
-        run: npx electron-builder --win nsis portable --x64 --publish never
+        run: npx electron-builder --win nsis --x64 --publish never
+      # The portable app: the same app as the installer's, unpacked, in a folder Erevos with an empty
+      # folder data beside Erevos.exe, which makes it keep everything there (desktop/main.js PORTABLE).
+      - name: Pack the portable app
+        run: |
+          set -euo pipefail
+          rm -rf portable && mkdir -p portable/Erevos/data
+          cp -r desktop/dist/win-unpacked/. portable/Erevos/
+          (cd portable && 7z a -tzip -mx=9 ../desktop/dist/erevos-windows-x64-portable.zip Erevos > /dev/null)
+          7z l desktop/dist/erevos-windows-x64-portable.zip | tr -d '\r' > portable.txt
+          grep -E 'D\.\.\.\. .*Erevos.data$' portable.txt
+          grep -q 'Erevos.Erevos\.exe$' portable.txt
+      # Started from its folder, it opens with everything in data and writes nothing of its own
+      # elsewhere: not in %APPDATA%, %LOCALAPPDATA% or the temporary folder. Before the installed
+      # app's check below, which makes %APPDATA%\Erevos.
+      - name: Start the portable app and check where it wrote
+        run: |
+          set -euo pipefail
+          touch "$RUNNER_TEMP/before-portable"
+          portable/Erevos/Erevos.exe --smoke | tee smoke-portable.log
+          grep -q "SMOKE OK core=true secrets=passphrase" smoke-portable.log
+          test -n "$(ls -A portable/Erevos/data)"
+          found=""
+          for where in "$APPDATA" "$LOCALAPPDATA" "$TEMP"; do
+            new=$(find "$(cygpath -u "$where")" -newer "$RUNNER_TEMP/before-portable" 2>/dev/null || true)
+            if [ -n "$new" ]; then echo "Written in $where since it started (the runner's own files too):"; echo "$new" | head -50; fi
+            if echo "$new" | grep -i -E 'erevos|electron|crashpad|chromium'; then found=1; fi
+          done
+          if [ -n "$found" ]; then echo "::error::The portable app wrote outside its data folder"; exit 1; fi
+          echo "Its data folder:"; ls -A portable/Erevos/data
       - name: Start the app and wait for its first screen
         run: |
           set -euo pipefail
@@ -150,4 +179,6 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: erevos-windows
-          path: desktop/dist/*.exe
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/erevos-windows-x64-portable.zip

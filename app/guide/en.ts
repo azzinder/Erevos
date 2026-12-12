@@ -4362,7 +4362,7 @@ With the keyboard, **Tab** moves from button to button and field to field, here 
    AppImage. On a Mac: open the disk image and drag Erevos to Applications. It has no paid Apple signature, so the
    first time allow it under **System Settings → Privacy & Security → Open Anyway**. On Windows 10 or 11: run
    \`erevos-windows-x64-setup.exe\`, which installs Erevos for you alone, with no administrator, and puts it in the
-   Start menu; or keep \`erevos-windows-x64-portable.exe\` where you like and run it, with nothing installed. Neither
+   Start menu; or, to carry it on a USB stick, unzip \`erevos-windows-x64-portable.zip\` and run \`Erevos.exe\` in its folder Erevos, with nothing installed (see the portable app below). Neither
    has a paid signature, so the first time Windows says it protected your PC: tap **More info**, then **Run anyway**.
 2. Set the server and add contacts as on the phone, see [Chat through a server](#relay). **Copy my contact link** copies
    your link, to paste where it should go.
@@ -4375,8 +4375,8 @@ With the keyboard, **Tab** moves from button to button and field to field, here 
   sealed with the system's keyring (on a Mac the Keychain, on Windows the key of your Windows account). On a Linux
   system without a keyring (KWallet or GNOME Keyring), or one Erevos does not find, Erevos opens with a note and keeps
   nothing: start the keyring, or give Erevos \`--password-store=gnome-libsecret\`. Started with \`--plain-secrets\`, it
-  keeps its keystore there as it is, readable by your user: then set a password lock. The portable Windows app keeps its things in the
-  same folder as the installed one, and uninstalling leaves them there.
+  keeps its keystore there as it is, readable by your user: then set a password lock.
+- **The portable Windows app** keeps everything in the folder \`data\` beside \`Erevos.exe\`, and nothing on the computer: carry the whole folder Erevos on a USB stick. It does not seal its keystore with the key of your Windows account, which opens on one computer only, but with a passphrase you choose the first time and type each time it opens. Nobody can reset it, not even the makers of Erevos: without it, only a backup brings your chats back. To bring your chats from an installed Erevos, make a backup there and restore it in the portable one. Without the folder \`data\`, it works as the installed app. Windows itself may still note that a program ran, as for any program, and keeps the firewall rule if you allowed one; nothing of your chats or keys.
 
 **Why:** without a keyring, the keystore would lie on the disk as it is, readable by your user, so Erevos keeps nothing
 there unless you choose it with \`--plain-secrets\`: no password slot lies there unsealed by surprise.
@@ -4798,7 +4798,7 @@ files \`sha256sum -c --ignore-missing SHA256SUMS\` must say **OK** for each.
 | **Linux, AppImage** | Replace the old \`erevos-linux-x86_64.AppImage\` with the new one and make it executable. |
 | **macOS** | Open \`erevos-macos.dmg\` and drag Erevos to Applications, **Replace**. Then allow it again under **System Settings → Privacy & Security → Open Anyway**. |
 | **Windows, installed** | Close Erevos and run the new \`erevos-windows-x64-setup.exe\`: it installs over the one you have. Windows may warn again: **More info**, then **Run anyway**. |
-| **Windows, portable** | Close Erevos and put the new \`erevos-windows-x64-portable.exe\` in the place of the old one. |
+| **Windows, portable** | Close Erevos, unzip the new \`erevos-windows-x64-portable.zip\`, and move the folder \`data\` from the old folder Erevos into the new one. The portable \`.exe\` of earlier releases kept its things on the computer, in \`%APPDATA%\\Erevos\`: run \`erevos-windows-x64-setup.exe\` instead, which finds them there, or make a backup and restore it in the new portable one. |
 | **Sailfish OS** | Tap \`erevos-sailfish-aarch64.rpm\` in **Files**, then **Install**, or \`pkcon install-local erevos-sailfish-aarch64.rpm\`. |
 | **iPhone, browser** | Nothing to do: the web app takes a new signed version by itself when it opens, see [On an iPhone](#iphone). |
 

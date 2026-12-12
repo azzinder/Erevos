@@ -4733,7 +4733,7 @@ Con la tastiera, **Tab** passa da pulsante a pulsante e da campo a campo, qui e 
    firma Apple a pagamento, quindi la prima volta consentilo in
    **Impostazioni di Sistema → Privacy e sicurezza → Apri comunque**. Su Windows 10 o 11: esegui
    \`erevos-windows-x64-setup.exe\`, che installa Erevos solo per te, senza amministratore, e lo mette nel menu
-   Start; oppure tieni \`erevos-windows-x64-portable.exe\` dove vuoi ed eseguilo, senza installare nulla. Nessuno dei
+   Start; oppure, per portarlo su una chiavetta USB, estrai \`erevos-windows-x64-portable.zip\` ed esegui \`Erevos.exe\` nella sua cartella Erevos, senza installare nulla (vedi l’app portatile più sotto). Nessuno dei
    due ha una firma a pagamento, quindi la prima volta Windows dice di aver protetto il tuo PC: tocca
    **Ulteriori informazioni**, poi **Esegui comunque**.
 2. Imposta il server e aggiungi i contatti come sul telefono, vedi [Chat tramite un server](#relay). **Copia il mio link
@@ -4748,8 +4748,8 @@ Con la tastiera, **Tab** passa da pulsante a pulsante e da campo a campo, qui e 
   account Windows). Su un sistema Linux senza portachiavi (KWallet o GNOME Keyring), o con uno che Erevos non trova,
   Erevos si apre con un avviso e non conserva nulla: avvia il portachiavi, o dai a Erevos
   \`--password-store=gnome-libsecret\`. Avviato con \`--plain-secrets\`, conserva lì il suo archivio di chiavi così
-  com’è, leggibile dal tuo utente: allora imposta un blocco con password. L’app portatile per Windows conserva le sue
-  cose nella stessa cartella di quella installata, e disinstallarla le lascia lì.
+  com’è, leggibile dal tuo utente: allora imposta un blocco con password.
+- **L’app portatile per Windows** conserva tutto nella cartella \`data\` accanto a \`Erevos.exe\`, e nulla sul computer: porta l’intera cartella Erevos su una chiavetta USB. Non sigilla il suo archivio di chiavi con la chiave del tuo account Windows, che apre su un solo computer, ma con una frase d’accesso che scegli la prima volta e scrivi ogni volta che si apre. Nessuno può reimpostarla, nemmeno chi fa Erevos: senza di essa, solo un backup riporta le tue chat. Per portare le tue chat da un Erevos installato, fai lì un backup e ripristinalo in quella portatile. Senza la cartella \`data\`, funziona come l’app installata. Windows stesso può annotare che un programma è stato eseguito, come per qualsiasi programma, e tiene la regola del firewall se l’hai permessa; nulla delle tue chat o delle tue chiavi.
 
 **Perché:** senza un portachiavi, l’archivio di chiavi starebbe sul disco così com’è, leggibile dal tuo utente, quindi
 Erevos non conserva nulla lì a meno che tu non lo scelga con \`--plain-secrets\`: nessuno spazio per password resta lì
@@ -5216,7 +5216,7 @@ file per ogni sistema. Lì restano le cinque più recenti.
 | **Linux, AppImage** | Sostituisci il vecchio \`erevos-linux-x86_64.AppImage\` con quello nuovo e rendilo eseguibile. |
 | **macOS** | Apri \`erevos-macos.dmg\` e trascina Erevos in Applicazioni, **Sostituisci**. Poi consentilo di nuovo in **Impostazioni di Sistema → Privacy e sicurezza → Apri comunque**. |
 | **Windows, installato** | Chiudi Erevos ed esegui il nuovo \`erevos-windows-x64-setup.exe\`: si installa sopra quello che hai. Windows potrebbe avvisare di nuovo: **Ulteriori informazioni**, poi **Esegui comunque**. |
-| **Windows, portatile** | Chiudi Erevos e metti il nuovo \`erevos-windows-x64-portable.exe\` al posto di quello vecchio. |
+| **Windows, portatile** | Chiudi Erevos, estrai il nuovo \`erevos-windows-x64-portable.zip\` e sposta la cartella \`data\` dalla vecchia cartella Erevos alla nuova. Il \`.exe\` portatile delle versioni precedenti conservava le sue cose sul computer, in \`%APPDATA%\\Erevos\`: esegui invece \`erevos-windows-x64-setup.exe\`, che le trova lì, oppure fai un backup e ripristinalo nella nuova app portatile. |
 | **Sailfish OS** | Tocca \`erevos-sailfish-aarch64.rpm\` in **File**, poi **Installa**, o \`pkcon install-local erevos-sailfish-aarch64.rpm\`. |
 | **iPhone, browser** | Niente da fare: la web app prende da sola una nuova versione firmata quando si apre, vedi [Su iPhone](#iphone). |
 
