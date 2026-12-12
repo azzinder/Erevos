@@ -478,8 +478,11 @@ and 0.1.15 never came out.
   in the SHA256SUMS the release key signed for that version (SHA256SUMS.sig, as Android's updates);
   it downloads beside the app on the stick, is unpacked by desktop/unzip.js (stored or deflated
   only, no links, no paths out of the folder, each CRC-32 checked) and put in place of the old files,
-  `data` untouched: at once on Linux, by a cmd.exe script once Erevos has quit on Windows, every old
-  file back if one will not move. CI starts the portable app on Windows, then the AppImage on the
+  `data` untouched: at once on Linux, by a cmd.exe script once Erevos has quit on Windows (the
+  folder given in the environment, never in the script, so a name such as C:\Users\Νίκος stays
+  whole; at most two minutes of waiting; Erevos opens again whatever happens), every old file back
+  if one will not move, and said at the next start. For Linux the guide asks for an exFAT or NTFS
+  stick (none runs from FAT32) and FUSE 2, or `--appimage-extract-and-run`. CI starts the portable app on Windows, then the AppImage on the
   folder it left, and fails if either wrote anything of Erevos or Chromium outside it, or if an older
   version opened a newer folder. Still unsigned (code signing costs money every year).
 

@@ -1,11 +1,25 @@
 Erevos, portable
 
-This file makes Erevos.exe keep everything in the folder data beside it, and nothing on the
-computer, locked with a passphrase it asks for each time it opens. Carry the whole folder Erevos
-on a USB stick. Keep this file here: without it and without the folder data, Erevos works as the
-installed app. See the User guide, "On a computer".
+This file makes Erevos.exe (Windows) and Erevos.AppImage (Linux) keep everything in the folder
+data beside them, and nothing on the computer, locked with a passphrase asked for each time it
+opens. Both use the same data: the same chats on either system. Carry the whole folder Erevos on a
+USB stick. Keep this file here: without it, Erevos works as the installed app.
 
-Αυτό το αρχείο κάνει το Erevos.exe να κρατά τα πάντα στον φάκελο data δίπλα του και τίποτα στον
-υπολογιστή, κλειδωμένα με μια φράση πρόσβασης που ζητά κάθε φορά που ανοίγει. Πάρε όλο τον φάκελο
-Erevos σε ένα USB stick. Άφησε αυτό το αρχείο εδώ: χωρίς αυτό και χωρίς τον φάκελο data, το
-Erevos δουλεύει όπως το εγκατεστημένο.
+Linux: format the stick as exFAT or NTFS (Windows reads them too); from FAT32, which most sticks
+come with, Linux runs no program. Formatting erases the stick: copy this folder off it first. An
+AppImage also needs FUSE 2 (package libfuse2); without it, run in a terminal:
+  ./Erevos.AppImage --appimage-extract-and-run
+See the User guide, "On a computer".
+
+Αυτό το αρχείο κάνει το Erevos.exe (Windows) και το Erevos.AppImage (Linux) να κρατούν τα πάντα
+στον φάκελο data δίπλα τους και τίποτα στον υπολογιστή, κλειδωμένα με μια φράση πρόσβασης που
+ζητείται κάθε φορά που ανοίγει. Και τα δύο χρησιμοποιούν τα ίδια data: τις ίδιες συνομιλίες σε
+όποιο σύστημα. Πάρε όλο τον φάκελο Erevos σε ένα USB stick. Άφησε αυτό το αρχείο εδώ: χωρίς αυτό,
+το Erevos δουλεύει όπως το εγκατεστημένο.
+
+Linux: διαμόρφωσε το stick σε exFAT ή NTFS (τα διαβάζουν και τα Windows)· από FAT32, όπως έρχονται
+τα περισσότερα stick, το Linux δεν τρέχει κανένα πρόγραμμα. Η διαμόρφωση σβήνει το stick: αντίγραψε
+πρώτα αυτόν τον φάκελο αλλού. Ένα AppImage θέλει και FUSE 2 (πακέτο libfuse2)· χωρίς αυτό, τρέξε
+σε τερματικό:
+  ./Erevos.AppImage --appimage-extract-and-run
+Δες τον Οδηγό, «Σε υπολογιστή».

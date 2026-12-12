@@ -183,13 +183,14 @@ type State = { step: string; received: number; total: number; error: string };
 type Update = {
   state: State;
   start: (version: string) => Promise<{ started?: boolean; why?: string }>;
-  apply: (pid: number) => { script?: string; start?: string };
+  apply: (pid: number) => { script?: string; start?: string; env?: Record<string, string> };
   clean: () => void;
+  leftBehind: () => boolean;
 };
 const stick = require('../../desktop/portable-update.js') as {
   PortableUpdate: new (options: Record<string, unknown>) => Update;
   signedHash: (sums: string, sig: string, version: string, key?: unknown) => Signed;
-  cmdScript: (home: string, pid: number) => string;
+  cmdScript: (pid: number) => string;
   plainForCmd: (home: string) => boolean;
   FILE: string;
 };
@@ -439,6 +440,29 @@ test('on Windows the stick changes by a script once Erevos quits, every old file
     assert.match(script, /start "" "%ROOT%\\Erevos\.exe"/);
     // Not HOME: Erevos starts from this script, with its surroundings.
     assert.doesNotMatch(script, /set "HOME=/);
+    // The folder reaches cmd.exe in the environment, never in the script's text (read in the old
+    // code page, it would spoil C:\Users\Νίκος): the script is all ASCII.
+    assert.deepEqual(how.env, { EREVOS_STICK: home });
+    assert.ok(!script.includes(home));
+    assert.match(script, /set "ROOT=%EREVOS_STICK%"/);
+    assert.ok(/^[\x00-\x7f]*$/.test(script));
+    // A PID taken again by another program does not keep it waiting for ever.
+    assert.match(script, /if %WAITED% geq 120 goto gone/);
+    // Erevos opens again whatever happens: with no new Erevos.exe nothing moves, and with none in place the old ones go back.
+    assert.match(script, /if not exist "%NEW%\\Erevos\.exe" goto start/);
+    assert.match(script, /if not exist "%ROOT%\\Erevos\.exe" set FAIL=1/);
+    assert.equal(stick.cmdScript(4321), script);
+    // Windows could not put it in place: at the next start the leftovers go, and Erevos says so.
+    mkdirSync(join(home, 'update-new', 'Erevos'), { recursive: true });
+    writeFileSync(join(home, 'update-new', 'Erevos', 'Erevos.exe'), 'new exe');
+    mkdirSync(join(home, 'update-old'), { recursive: true });
+    assert.equal(update.leftBehind(), true);
+    assert.equal(update.state.error, 'left');
+    for (const name of ['update-new', 'update-old']) assert.equal(existsSync(join(home, name)), false, name);
+    assert.equal(update.leftBehind(), false);
+    assert.equal(readFileSync(join(home, 'data/secrets.json'), 'utf8'), 'kept');
+    assert.match(main, /tellLeftBehind\(\);\n\}/);
+    assert.match(main, /env: \{ \.\.\.process\.env, \.\.\.how\.env \}/);
     // A folder cmd.exe would read otherwise is refused before anything is downloaded.
     for (const bad of ['E:\\100% Erevos', 'E:\\a&b', 'E:\\a^b', 'E:\\a!b']) assert.equal(stick.plainForCmd(bad), false, bad);
     assert.equal(stick.plainForCmd('E:\\Erevos (stick)'), true);

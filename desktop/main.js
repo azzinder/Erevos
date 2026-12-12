@@ -500,6 +500,20 @@ async function opened(key, fresh) {
   const lock = unlockWindow;
   unlockWindow = null;
   lock?.destroy();
+  tellLeftBehind();
+}
+
+/** An update of the stick that Windows could not put in place: its leftovers go, and Erevos says so. */
+function tellLeftBehind() {
+  let left = false;
+  try {
+    left = portableUpdateNow().leftBehind();
+  } catch {
+    // Tried again at the next start.
+  }
+  if (!left) return;
+  const words = unlockWords(unlockLang());
+  void dialog.showMessageBox(window, { type: 'warning', message: words.updateLeft.replace('{version}', app.getVersion()) }).catch(() => undefined);
 }
 
 async function unlockRequest(request, url) {
@@ -1121,7 +1135,7 @@ async function portableRequest(request, url) {
       quitting = true;
       if (how.script) {
         // Waits for this Erevos to quit, then puts the new files in place and starts it.
-        require('node:child_process').spawn('cmd.exe', ['/d', '/c', how.script], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+        require('node:child_process').spawn('cmd.exe', ['/d', '/c', how.script], { detached: true, stdio: 'ignore', windowsHide: true, env: { ...process.env, ...how.env } }).unref();
       } else {
         app.relaunch({ execPath: how.start, args: [] });
       }

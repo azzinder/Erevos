@@ -12,6 +12,7 @@ const WORDS = {
   en: {
     titleNewer: 'This Erevos is older than its data',
     newer: 'This data folder was last opened by Erevos {version}, newer than this one. Open it with that Erevos, or put the new release on the stick (User guide → Updates): an older Erevos could spoil what is there.',
+    updateLeft: 'The last update of the stick could not be put in place: a file would not move. Erevos {version} is still here, unchanged, and nothing of the update is left on the stick. Try Update the stick again, with nothing else open from the stick.',
     titleNew: 'Choose a passphrase',
     introNew:
       'This Erevos keeps everything in its data folder, beside it, so you can carry it to another computer on a USB stick. It asks for this passphrase each time it opens: without it, nobody can open your chats, on any computer.',
@@ -37,6 +38,7 @@ const WORDS = {
   el: {
     titleNewer: 'Αυτό το Erevos είναι παλιότερο από τα δεδομένα του',
     newer: 'Αυτόν τον φάκελο data τον άνοιξε τελευταία φορά το Erevos {version}, νεότερο από αυτό. Άνοιξέ τον με εκείνο το Erevos, ή βάλε τη νέα έκδοση στο stick (Οδηγός → Ενημερώσεις): ένα παλιότερο Erevos θα μπορούσε να χαλάσει ό,τι έχει μέσα.',
+    updateLeft: 'Η τελευταία ενημέρωση του stick δεν μπήκε στη θέση της: ένα αρχείο δεν μετακινήθηκε. Το Erevos {version} είναι ακόμη εδώ, όπως ήταν, και δεν έμεινε τίποτα από την ενημέρωση στο stick. Δοκίμασε ξανά την Ενημέρωση του stick, χωρίς τίποτε άλλο ανοιχτό από το stick.',
     titleNew: 'Διάλεξε φράση πρόσβασης',
     introNew:
       'Αυτό το Erevos κρατά τα πάντα στον φάκελο data, δίπλα του, για να το πας σε άλλο υπολογιστή με ένα USB stick. Ζητά αυτή τη φράση κάθε φορά που ανοίγει: χωρίς αυτήν κανείς δεν ανοίγει τις συνομιλίες σου, σε κανέναν υπολογιστή.',
@@ -62,6 +64,7 @@ const WORDS = {
   de: {
     titleNewer: 'Dieses Erevos ist älter als seine Daten',
     newer: 'Dieser Ordner data wurde zuletzt von Erevos {version} geöffnet, neuer als dieses. Öffne ihn mit jenem Erevos, oder lege die neue Version auf den Stick (Anleitung → Updates): Ein älteres Erevos könnte beschädigen, was darin ist.',
+    updateLeft: 'Die letzte Aktualisierung des Sticks konnte nicht eingesetzt werden: Eine Datei ließ sich nicht verschieben. Erevos {version} ist noch da, unverändert, und nichts von der Aktualisierung bleibt auf dem Stick. Versuche Stick aktualisieren noch einmal, ohne dass sonst etwas vom Stick geöffnet ist.',
     titleNew: 'Wähle eine Passphrase',
     introNew:
       'Dieses Erevos bewahrt alles in seinem Ordner data daneben auf, damit du es auf einem USB-Stick an einen anderen Computer mitnehmen kannst. Es fragt bei jedem Öffnen nach dieser Passphrase: Ohne sie kann niemand deine Chats öffnen, auf keinem Computer.',
@@ -87,6 +90,7 @@ const WORDS = {
   es: {
     titleNewer: 'Este Erevos es más antiguo que sus datos',
     newer: 'Esta carpeta data la abrió por última vez Erevos {version}, más nuevo que este. Ábrela con ese Erevos, o pon la nueva versión en la memoria USB (Guía → Actualizaciones): un Erevos más antiguo podría estropear lo que hay dentro.',
+    updateLeft: 'La última actualización de la memoria USB no se pudo colocar: un archivo no se dejó mover. Erevos {version} sigue aquí, sin cambios, y no queda nada de la actualización en la memoria. Vuelve a probar Actualizar la memoria USB, sin nada más abierto desde la memoria.',
     titleNew: 'Elige una frase de acceso',
     introNew:
       'Este Erevos guarda todo en su carpeta data, a su lado, para que lo lleves a otro ordenador en una memoria USB. Pide esta frase cada vez que se abre: sin ella nadie puede abrir tus chats, en ningún ordenador.',
@@ -112,6 +116,7 @@ const WORDS = {
   fr: {
     titleNewer: 'Cet Erevos est plus ancien que ses données',
     newer: 'Ce dossier data a été ouvert la dernière fois par Erevos {version}, plus récent que celui-ci. Ouvre-le avec cet Erevos, ou mets la nouvelle version sur la clé (Guide → Mises à jour) : un Erevos plus ancien pourrait abîmer ce qu’il contient.',
+    updateLeft: 'La dernière mise à jour de la clé n’a pas pu être mise en place : un fichier n’a pas voulu bouger. Erevos {version} est toujours là, inchangé, et rien de la mise à jour ne reste sur la clé. Réessaie Mettre la clé à jour, sans rien d’autre ouvert depuis la clé.',
     titleNew: 'Choisis une phrase secrète',
     introNew:
       'Cet Erevos garde tout dans son dossier data, à côté de lui, pour que tu l’emportes sur un autre ordinateur avec une clé USB. Il demande cette phrase à chaque ouverture : sans elle, personne ne peut ouvrir tes discussions, sur aucun ordinateur.',
@@ -137,6 +142,7 @@ const WORDS = {
   it: {
     titleNewer: 'Questo Erevos è più vecchio dei suoi dati',
     newer: 'Questa cartella data è stata aperta l’ultima volta da Erevos {version}, più recente di questo. Aprila con quell’Erevos, oppure metti la nuova versione sulla chiavetta (Guida → Aggiornamenti): un Erevos più vecchio potrebbe rovinare quello che contiene.',
+    updateLeft: 'L’ultimo aggiornamento della chiavetta non è stato messo al suo posto: un file non si è spostato. Erevos {version} è ancora qui, invariato, e sulla chiavetta non resta nulla dell’aggiornamento. Riprova Aggiorna la chiavetta, senza nient’altro aperto dalla chiavetta.',
     titleNew: 'Scegli una frase d’accesso',
     introNew:
       'Questo Erevos tiene tutto nella sua cartella data, accanto a sé, così puoi portarlo su un altro computer con una chiavetta USB. Chiede questa frase ogni volta che si apre: senza di essa nessuno può aprire le tue chat, su nessun computer.',
@@ -162,6 +168,7 @@ const WORDS = {
   pt: {
     titleNewer: 'Este Erevos é mais antigo que os dados dele',
     newer: 'Esta pasta data foi aberta pela última vez pelo Erevos {version}, mais novo que este. Abra-a com aquele Erevos, ou coloque a nova versão no pendrive (Guia → Atualizações): um Erevos mais antigo poderia estragar o que há nela.',
+    updateLeft: 'A última atualização do pendrive não pôde ser colocada no lugar: um arquivo não quis se mover. O Erevos {version} continua aqui, sem mudanças, e nada da atualização ficou no pendrive. Tente Atualizar o pendrive de novo, sem mais nada aberto a partir do pendrive.',
     titleNew: 'Escolha uma frase de acesso',
     introNew:
       'Este Erevos guarda tudo na pasta data, ao lado dele, para você levá-lo a outro computador num pendrive. Ele pede esta frase toda vez que abre: sem ela, ninguém abre suas conversas, em nenhum computador.',
@@ -187,6 +194,7 @@ const WORDS = {
   sh: {
     titleNewer: 'Ovaj Erevos je stariji od svojih podataka',
     newer: 'Ovaj folder data posljednji je otvorio Erevos {version}, noviji od ovog. Otvorite ga tim Erevosom, ili stavite novo izdanje na stick (Vodič → Ažuriranja): stariji Erevos bi mogao pokvariti ono što je u njemu.',
+    updateLeft: 'Posljednje ažuriranje sticka nije moglo biti postavljeno: jedna datoteka se nije dala premjestiti. Erevos {version} je i dalje tu, nepromijenjen, i ništa od ažuriranja nije ostalo na sticku. Pokušajte ponovo Ažuriraj stick, bez ičeg drugog otvorenog sa sticka.',
     titleNew: 'Izaberite pristupnu frazu',
     introNew:
       'Ovaj Erevos čuva sve u folderu data, pored sebe, da biste ga na USB sticku odnijeli na drugi računar. Traži ovu frazu svaki put kad se otvori: bez nje niko ne može otvoriti vaše razgovore, ni na jednom računaru.',

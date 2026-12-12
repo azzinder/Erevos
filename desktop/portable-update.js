@@ -68,30 +68,46 @@ function signedHash(sumsText, sigText, version, key = publicKey()) {
   return { why: 'none' };
 }
 
-/** Whether `home` can be named in the cmd.exe script as it is: none of the letters cmd reads otherwise. */
+/** Whether `home` can be put in the cmd.exe script's place for it: none of the letters cmd reads otherwise. */
 const plainForCmd = (home) => !/[%^&!"<>|\r\n]/.test(home);
 
-/** The script that puts the new files in place once Erevos (`pid`) has quit, then starts it. */
-function cmdScript(home, pid) {
+/**
+ * The script that puts the new files in place once Erevos (`pid`) has quit, then starts it. The
+ * Erevos folder comes in EREVOS_STICK, never in the script's text: cmd.exe reads a script in the
+ * computer's old code page, which would spoil a name such as C:\Users\Νίκος, but an environment
+ * variable reaches it whole. Erevos opens again whatever happens, the new one or the old one.
+ */
+function cmdScript(pid) {
+  pid = Number(pid) | 0;
   return [
     '@echo off',
     'setlocal EnableExtensions DisableDelayedExpansion',
-    `set "ROOT=${home}"`,
-    `set "NEW=${home}\\${NEW}\\Erevos"`,
-    `set "OLD=${home}\\${OLD}"`,
+    'set "ROOT=%EREVOS_STICK%"',
+    'if not defined ROOT exit /b',
+    `set "NEW=%ROOT%\\${NEW}\\Erevos"`,
+    `set "OLD=%ROOT%\\${OLD}"`,
     'set FAIL=',
-    // Erevos quits, and Chromium's helpers after it.
+    'set WAITED=0',
+    // Erevos quits, and Chromium's helpers after it; two minutes at most (a PID can be taken again).
     ':wait',
-    `tasklist /FI "PID eq ${pid}" 2>nul | find "${pid}" >nul && (ping -n 2 127.0.0.1 >nul & goto wait)`,
+    `tasklist /FI "PID eq ${pid}" 2>nul | find "${pid}" >nul || goto gone`,
+    'set /a WAITED+=1',
+    'if %WAITED% geq 120 goto gone',
+    'ping -n 2 127.0.0.1 >nul',
+    'goto wait',
+    ':gone',
     'ping -n 3 127.0.0.1 >nul',
+    'if not exist "%NEW%\\Erevos.exe" goto start',
     'rmdir /s /q "%OLD%" 2>nul',
     'mkdir "%OLD%"',
     'for /d %%D in ("%NEW%\\*") do call :swap "%%~nxD"',
     'for %%F in ("%NEW%\\*") do call :swap "%%~nxF"',
+    'if not exist "%ROOT%\\Erevos.exe" set FAIL=1',
     // One file that would not move: every old one goes back, so it is never half one version.
     'if defined FAIL for /d %%D in ("%OLD%\\*") do call :undo "%%~nxD"',
     'if defined FAIL for %%F in ("%OLD%\\*") do call :undo "%%~nxF"',
-    'if not defined FAIL (rmdir /s /q "%OLD%" 2>nul & rmdir /s /q "%ROOT%\\update-new" 2>nul)',
+    `if not defined FAIL (rmdir /s /q "%OLD%" 2>nul & rmdir /s /q "%ROOT%\\${NEW}" 2>nul)`,
+    ':start',
     'start "" "%ROOT%\\Erevos.exe"',
     '(goto) 2>nul & del "%~f0"',
     'exit /b',
@@ -224,8 +240,8 @@ class PortableUpdate {
     if (this.windows) {
       const script = path.join(this.home, 'data', 'temp', 'erevos-update.cmd');
       fs.mkdirSync(path.dirname(script), { recursive: true });
-      fs.writeFileSync(script, cmdScript(this.home, pid));
-      return { script };
+      fs.writeFileSync(script, cmdScript(pid));
+      return { script, env: { EREVOS_STICK: this.home } };
     }
     try {
       swapNow(this.home);
@@ -235,6 +251,22 @@ class PortableUpdate {
       throw error;
     }
     return { start: path.join(this.home, 'Erevos.AppImage') };
+  }
+
+  /**
+   * At the start: what an update left on the stick goes. True when it was one Windows could not put
+   * in place (its new files still waiting, the old ones moved back): then Erevos says so.
+   */
+  leftBehind() {
+    let failed = false;
+    try {
+      failed = fs.readdirSync(path.join(this.home, NEW, 'Erevos')).length > 0;
+    } catch {
+      // Nothing waiting.
+    }
+    this.clean();
+    if (failed) this.state = { step: 'failed', received: 0, total: 0, error: 'left' };
+    return failed;
   }
 
   /** Stops a download, and leaves nothing of the update behind. */

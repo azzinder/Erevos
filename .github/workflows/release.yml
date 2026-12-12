@@ -758,6 +758,8 @@ jobs:
           scripts/portable-zip.sh parts/part-portable-windows.zip parts/erevos-linux-x86_64.AppImage erevos-portable-x64.zip
           scripts/portable-zip.sh --smoke erevos-portable-x64.zip parts/part-portable-data.zip
           gh release upload "build-$EREVOS_BUILD" erevos-portable-x64.zip --clobber
+          # The Windows start's data folder (a runner's Chromium profile) was only for this start.
+          gh release delete-asset "build-$EREVOS_BUILD" part-portable-data.zip --yes
 
   sailfish:
     needs: version
