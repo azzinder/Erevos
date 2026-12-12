@@ -147,7 +147,7 @@ dok ih njihov PIN drži otvorenima.
 **Gore i dole:** početni ekran te pozdravlja prema dobu dana, a dvije kartice kažu šta čeka: **Nepročitano**,
 koliko poruka u koliko razgovora (dodirni da vidiš samo njih, i ponovo za sve), i sljedeći **Podsjetnik** (dodirni da
 otvoriš Razgovor sa sobom, ili, ako ga nema, da napišeš jedan). Ispod, u Sve, tvoji zakačeni razgovori su red lica,
-prvo **Ja** (Razgovor sa sobom); drži lice pritisnuto za iste izbore kao red. Na dnu, traka vodi na **Poruke**{~,
+prvo **Ja** (Razgovor sa sobom); drži lice pritisnuto za iste izbore kao red. Lice s nečim novim ima prsten boje naglaska i u uglu koliko. Na dnu, traka vodi na **Poruke**{~,
 **Pozivi**}, **Kontakti**{~, **Zbirka**} i **Uređaji**; Podešavanja ostaju u meniju gore. **Podešavanja** → **Izgled**
 → **Stil i boje** → **Kretanje** gasi **Efekte kretanja**, koji ionako miruju dok telefon traži manje kretanja.
 Povucite red razgovora ulijevo za **Utišaj** i **Arhiviraj**. S efektima kretanja kartice i redovi se podižu jedan za

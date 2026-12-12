@@ -158,7 +158,7 @@ que tant que leur code PIN les tient ouvertes.
 combien de messages dans combien de discussions (touche-la pour ne voir que celles-là, et encore pour toutes), et le
 prochain **Rappel** (touche-le pour ouvrir la Discussion avec moi-même, ou, s’il n’y en a pas, pour en écrire un).
 Dessous, dans Tout, tes discussions épinglées forment une rangée de visages, **Moi** (Discussion avec moi-même)
-d’abord ; maintiens un visage appuyé pour les mêmes choix qu’une ligne. En bas, une barre mène à **Messages**{~,
+d’abord ; maintiens un visage appuyé pour les mêmes choix qu’une ligne. Un visage avec du nouveau a l’anneau de la couleur d’accent et, à son coin, combien. En bas, une barre mène à **Messages**{~,
 **Appels**}, **Contacts**{~, **Collection**} et **Appareils** ; les Réglages restent dans le menu en haut. **Réglages**
 → **Apparence** → **Style et couleurs** → **Mouvement** coupe les **Effets de mouvement**, qui restent de toute façon
 immobiles tant que le téléphone demande moins de mouvement.

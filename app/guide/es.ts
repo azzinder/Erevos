@@ -158,7 +158,7 @@ tiene abiertos.
 **Arriba y abajo:** la pantalla de inicio te saluda según la hora, y dos tarjetas dicen qué espera: **Sin leer**,
 cuántos mensajes en cuántos chats (tócala para ver solo esos, y otra vez para todos), y el próximo **Recordatorio**
 (tócalo para abrir el Chat conmigo, o, si no hay, para escribir uno). Debajo, en Todos, tus chats fijados son una fila
-de caras, primero **Yo** (Chat conmigo); mantén pulsada una cara para las mismas opciones que una fila. Abajo, una barra
+de caras, primero **Yo** (Chat conmigo); mantén pulsada una cara para las mismas opciones que una fila. Una cara con algo nuevo tiene el aro del color de acento y en su esquina cuántos. Abajo, una barra
 lleva a **Mensajes**{~, **Llamadas**}, **Contactos**{~, **Colección**} y **Dispositivos**; los Ajustes quedan en el menú
 de arriba. **Ajustes** → **Apariencia** → **Estilo y colores** → **Movimiento** apaga los **Efectos de movimiento**, que
 de todos modos se quedan quietos mientras el teléfono pida reducir el movimiento.

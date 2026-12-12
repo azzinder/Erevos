@@ -27,6 +27,9 @@ and 0.1.15 never came out.
   while no radio is linked; the log says once that it waits for the radio. A radio that has not linked for an hour
   is no longer looked for in the background, only each time Erevos comes to the front or its LoRa screen opens.
 
+- **How many are new, on a pinned face** (#210): a face in the row of pinned chats with something new shows how
+  many on its corner, as the Trash does, besides its ring; a muted chat shows none.
+
 ### Under the hood
 
 - **The computer app of 3.0.0-rc.13**: Linux, Windows and the portable app were not in the release at first, as

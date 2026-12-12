@@ -293,6 +293,15 @@ export function PinnedFaces({ rows, online, myself, onLong, ends = [] }: {
         ]}
       >
         {picture}
+        {/* How many are new, on its corner inside the ring, as on the Trash (#210, his card): the ring
+            alone was easy to miss. Inside, as a strip that scrolls cuts what pokes out. */}
+        {unread > 0 ? (
+          <View style={{ position: 'absolute', top: 0, right: 0, minWidth: clear ? 26 : 22, height: clear ? 26 : 22, paddingHorizontal: 5, borderRadius: clear ? 13 : 11, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary, borderWidth: 2, borderColor: colors.background }}>
+            <Text variant="caption" color={colors.onPrimary} numberOfLines={1} style={{ fontSize: clear ? 13 : 11, fontWeight: '700' }}>
+              {unread > 99 ? '99+' : String(unread)}
+            </Text>
+          </View>
+        ) : null}
       </View>
       <Text variant="caption" numberOfLines={clear ? 2 : 1} style={clear ? { textAlign: 'center' } : { fontSize: 12 }}>
         {label}

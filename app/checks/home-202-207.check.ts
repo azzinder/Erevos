@@ -129,3 +129,11 @@ test('#207: in a Thread the whole line is held for the message\'s menu, in every
   }
   assert.match(read('components/chat-thread-lines.tsx'), /<Threaded\s+clear=\{clear\}[\s\S]*?onLongPress=\{\s*choosing\s*\? undefined/);
 });
+
+test('#210: a pinned face with something new shows how many on its corner, inside its ring', () => {
+  const top = read('components/home-top.tsx');
+  assert.match(top, /\{picture\}\s*\{\/\*[\s\S]*?#210[\s\S]*?\*\/\}\s*\{unread > 0 \? \(\s*<View style=\{\{ position: 'absolute', top: 0, right: 0,/);
+  assert.match(top, /\{unread > 99 \? '99\+' : String\(unread\)\}/);
+  // A muted chat counts none, so it shows none.
+  assert.match(top, /face\(row\.identity, shownName\(row\), row\.muted \? 0 : row\.unread,/);
+});

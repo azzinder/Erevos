@@ -165,7 +165,7 @@ sich nur lesen, solange ihre PIN sie geöffnet hat.
 **Ungelesen**, wie viele Nachrichten in wie vielen Chats (tippe, um nur diese zu sehen, und noch einmal für alle), und
 die nächste **Erinnerung** (tippe, um den Chat mit mir selbst zu öffnen, oder ohne eine, um eine zu schreiben).
 Darunter, unter Alle, sind deine angehefteten Chats eine Reihe von Gesichtern, **Ich** (Chat mit mir selbst) zuerst;
-halte ein Gesicht gedrückt für dieselben Möglichkeiten wie bei einer Zeile. Unten führt eine Leiste zu
+halte ein Gesicht gedrückt für dieselben Möglichkeiten wie bei einer Zeile. Ein Gesicht mit Neuem hat den Ring der Akzentfarbe und an seiner Ecke, wie viel. Unten führt eine Leiste zu
 **Nachrichten**{~, **Anrufe**}, **Kontakte**{~, **Sammlung**} und **Geräte**; die Einstellungen bleiben im Menü oben.
 **Einstellungen** → **Darstellung** → **Stil und Farben** → **Bewegung** schaltet die **Bewegungseffekte** aus, und sie
 bleiben ohnehin still, solange das Telefon weniger Bewegung wünscht.

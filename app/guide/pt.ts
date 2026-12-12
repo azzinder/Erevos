@@ -157,7 +157,7 @@ abertas.
 lidas**, quantas mensagens em quantas conversas (toque para ver só essas, e de novo para todas), e o próximo
 **Lembrete** (toque para abrir a Conversa comigo, ou, se não houver, para escrever um). Embaixo deles, em Todas, suas
 conversas fixadas são uma fileira de rostos, primeiro **Eu** (Conversa comigo); segure um rosto para as mesmas opções de
-uma linha. No pé da tela, uma barra leva a **Mensagens**{~, **Chamadas**}, **Contatos**{~, **Coleção**} e
+uma linha. Um rosto com algo novo tem o anel da cor de destaque e, no canto, quantos. No pé da tela, uma barra leva a **Mensagens**{~, **Chamadas**}, **Contatos**{~, **Coleção**} e
 **Dispositivos**; as Configurações ficam no menu em cima. **Configurações** → **Aparência** → **Estilo e cores** →
 **Movimento** desliga os **Efeitos de movimento**, que de qualquer forma ficam parados enquanto o celular pedir menos
 movimento.

@@ -150,7 +150,7 @@ same whether a space has any or not: their messages can be read only while their
 **At the top and the foot:** the home screen greets you by the hour, and two cards say what waits: **Unread**, how many
 messages in how many chats (tap it to see only those, and again for all), and **Reminder**, the next one (tap it to open
 Chat with myself, or, with none, to write one). Under them, on All, your pinned chats are a row of faces, **Me** (Chat
-with myself) first; hold a face down for the same choices as a row. At the foot, a bar goes to **Messages**{~,
+with myself) first; hold a face down for the same choices as a row. A face with something new has the accent's ring and how many on its corner. At the foot, a bar goes to **Messages**{~,
 **Calls**}, **Contacts**{~, **Collection**} and **Devices**; Settings stay under the menu at the top. **Settings** →
 **Appearance** → **Style and colours** → **Motion** turns the **Motion effects** off, and they stay still anyway while
 the phone asks for reduced motion.
