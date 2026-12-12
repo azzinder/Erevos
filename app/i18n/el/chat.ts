@@ -173,7 +173,7 @@ export const chat: Record<string, string> = {
   'End-to-end encrypted': 'Κρυπτογραφημένο από άκρη σε άκρη',
   'Look of {name}': 'Εμφάνιση: {name}',
   'Look of this chat': 'Εμφάνιση αυτής της συνομιλίας',
-  'As the whole app': "Όπως όλη η εφαρμογή",
+  'As the whole app': "Όπως παντού",
   'Bubbles or a Thread for this chat alone; the other chats read as the whole app does.': "Φούσκες ή Νήμα μόνο για αυτή τη συνομιλία· οι άλλες συνομιλίες μένουν όπως όλη η εφαρμογή.",
   'This chat has its own look, kept only on this phone. The rest of the app keeps its own.': 'Αυτή η συνομιλία έχει δική της εμφάνιση, μόνο σε αυτό το τηλέφωνο. Η υπόλοιπη εφαρμογή κρατά τη δική της.',
   'This chat follows the app\'s look. Change anything below to give it its own.': 'Αυτή η συνομιλία ακολουθεί την εμφάνιση της εφαρμογής. Άλλαξε οτιδήποτε παρακάτω για να της δώσεις δική της.',

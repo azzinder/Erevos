@@ -9,7 +9,7 @@
 // In a chat's own Appearance, ChatViewHere: Bubbles or Thread for that chat alone, or as the whole
 // app (#209: one chat as a Thread, the rest in Bubbles).
 
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
 import { wordLines } from '../lib/clear-word';
 import { tap } from '../lib/haptics';
@@ -83,6 +83,12 @@ function MiniPicture({ kind, colors }: { kind: Mini; colors: Colors }) {
   );
 }
 
+// The web has no adjustsFontSizeToFit (react-native-web cuts the line with «…»): there the card's
+// words are drawn smaller from the start, so the widest line of any language fits a 360 px phone's
+// third of a row (FABLE! φ2, #209). Each line is at most CARD_LINE_MOST letters (checks).
+const WEB = Platform.OS === 'web';
+export const CARD_LINE_MOST = 11;
+
 function ViewCard({ kind, label, on, onPress }: { kind: Mini; label: string; on: boolean; onPress: () => void }) {
   const { colors } = useTheme();
   return (
@@ -115,13 +121,13 @@ function ViewCard({ kind, label, on, onPress }: { kind: Mini; label: string; on:
           «Όπως όλη η εφαρμογή» or «✓ Επιλεγμένο» is never cut in the middle of a word. */}
       <View>
         {wordLines(label).map((line, at) => (
-          <Text key={at} variant="bodyStrong" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ textAlign: 'center' }}>
+          <Text key={at} variant="bodyStrong" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={WEB ? { textAlign: 'center', fontSize: 13 } : { textAlign: 'center' }}>
             {line}
           </Text>
         ))}
       </View>
       {on ? (
-        <Text variant="caption" color={colors.accentText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ textAlign: 'center' }}>
+        <Text variant="caption" color={colors.accentText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={WEB ? { textAlign: 'center', fontSize: 11 } : { textAlign: 'center' }}>
           {`✓ ${t('Chosen')}`}
         </Text>
       ) : null}

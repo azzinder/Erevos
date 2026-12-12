@@ -7,8 +7,11 @@
 // chat's Appearance, and a Thread's whole line held for a message's menu.
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
+
+import { wordLines } from '../lib/clear-word';
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
@@ -90,7 +93,20 @@ test('#209: a chat\'s Appearance has This chat, Bubbles or Thread for that chat 
   assert.match(read('components/chat-look.tsx'), /const own = !!chat\?\.look && !chat\.look\.viewOnly;/);
   // FABLE! φ2: three cards on a 360 dp phone: each line of the words split between words and made smaller to fit.
   assert.match(choices, /\{wordLines\(label\)\.map\(\(line, at\) => \(\s*<Text key=\{at\} variant="bodyStrong" numberOfLines=\{1\} adjustsFontSizeToFit minimumFontScale=\{0\.7\}/);
-  assert.match(choices, /numberOfLines=\{1\} adjustsFontSizeToFit minimumFontScale=\{0\.7\} style=\{\{ textAlign: 'center' \}\}>\s*\{`✓ \$\{t\('Chosen'\)\}`\}/);
+  assert.match(choices, /numberOfLines=\{1\} adjustsFontSizeToFit minimumFontScale=\{0\.7\} style=\{WEB \? \{ textAlign: 'center', fontSize: 11 \} : \{ textAlign: 'center' \}\}>\s*\{`✓ \$\{t\('Chosen'\)\}`\}/);
+  // FABLE! φ2 on the web (no adjustsFontSizeToFit there): smaller from the start, and short lines in every language.
+  assert.match(choices, /style=\{WEB \? \{ textAlign: 'center', fontSize: 13 \} : \{ textAlign: 'center' \}\}/);
+  assert.match(choices, /style=\{WEB \? \{ textAlign: 'center', fontSize: 11 \} : \{ textAlign: 'center' \}\}/);
+  assert.match(choices, /export const CARD_LINE_MOST = 11;/);
+  const CARD_LINE_MOST = 11;
+  for (const lang of ['de', 'el', 'es', 'fr', 'it', 'pt', 'sh']) {
+    const words = [...readdirSync(join(import.meta.dirname, `../i18n/${lang}`))].map((f) => read(`i18n/${lang}/${f}`)).join('\n');
+    for (const key of ['As the whole app', 'Bubbles', 'Thread', 'Chosen']) {
+      const said = words.match(new RegExp(`['"]${key}['"]: ['"]([^'"]+)['"]`))?.[1];
+      assert.ok(said, `${lang} ${key}`);
+      for (const line of wordLines(said)) assert.ok([...line].length <= CARD_LINE_MOST, `${lang} ${key}: «${line}»`);
+    }
+  }
   const lookTs = read('theme/look.ts');
   assert.match(lookTs, /viewOnly: o\.viewOnly === true,/);
   assert.match(lookTs, /export const CHAT_VIEWS_HERE: ChatViewHere\[\] = \['app', 'bubbles', 'thread'\];/);
