@@ -267,6 +267,7 @@ import { ScreenBackdrop } from '../components/backdrop';
 import { WhyLink } from '../components/why-link';
 import { AppearanceEditor } from './appearance';
 import { t, plural, locale, mark } from '../lib/i18n';
+import { messageTo } from '../lib/greet-name';
 import { SCAM_LOOKED, SCAM_SAYS, scamSigns } from '../lib/scam-shield';
 import { lastSeenText, onShownEnded } from '../lib/last-seen';
 import {
@@ -1210,7 +1211,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // The phone's own blur under the bar (#165), and its lighter glass over it.
   const barGround = useGlassGround();
   // How messages are drawn: the look's bubbles (theme/bubbles.ts).
-  const b = useMemo(() => bubbleStyles(look.bubbles, colors, look.textSize), [look.bubbles, colors, look.textSize]);
+  const b = useMemo(() => bubbleStyles(look.bubbles, colors, look.textSize, look.chatView), [look.bubbles, colors, look.textSize, look.chatView]);
   // Where this chat's home relay is kept (lib/spare.ts): the space's, or this hidden place's own.
   const spareStore = useMemo(() => (hiddenKey ? hiddenSpare(currentSpace().space, pocket, hiddenKey) : spaceSpare()), [hiddenKey, pocket]);
   // This hidden place's groups (lib/place-groups.ts), the same its receiver has; the space's otherwise (lib/space-groups.ts).
@@ -9210,6 +9211,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                       message={message}
                       index={i}
                       sender={sender}
+                      name={selectedName}
                       newDay={newDay}
                       tail={tail}
                       lit={lit === importedTag(i)}
@@ -9265,7 +9267,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               if (line.kind === 'sms') {
                 const id = smsLineId(line.sms);
                 return (
-                  <SmsLine key={`sms-${id}`} sms={line.sms} earlier={!!line.earlier} newDay={newDay} tail={tail} lit={lit === id} styles={styles} b={b} colors={colors} acts={rowActs} />
+                  <SmsLine key={`sms-${id}`} sms={line.sms} earlier={!!line.earlier} newDay={newDay} tail={tail} lit={lit === id} name={selectedName} styles={styles} b={b} colors={colors} acts={rowActs} />
                 );
               }
               const message = line.message;
@@ -9334,7 +9336,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
             <DraftComposer
               draft={draft}
               onChangeText={typed}
-              placeholder={threadRoot ? t('Answer in the thread…') : t('Message {name}', { name: selectedName })}
+              placeholder={threadRoot ? t('Answer in the thread…') : messageTo(selectedName)}
               to={selectedName}
               maxLength={4000}
               enterSends

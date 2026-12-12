@@ -441,4 +441,18 @@ export const screens: Record<string, string> = {
   "Older": "Παλαιότερα",
   "Remind me of something later": "Θύμισέ μου κάτι αργότερα",
   "Send a friend the way to find you": "Στείλε σε έναν φίλο τον τρόπο να σε βρει",
+  // People map and Thread (12-12).
+  "The nearer someone is, the more lately you spoke": "Όσο πιο κοντά κάποιος, τόσο πιο πρόσφατα μιλήσατε",
+  "List": "Λίστα",
+  "Chosen": "Επιλεγμένο",
+  "People map": "Χάρτης προσώπων",
+  "Thread": "Νήμα",
+  "The People map shows those you spoke with lately nearer the middle. The list is always a tap away, at the top of the home screen.": "Ο Χάρτης δείχνει όσους μίλησες πρόσφατα πιο κοντά στο κέντρο. Η λίστα μένει πάντα ένα πάτημα μακριά, πάνω στην αρχική.",
+  "The Thread puts the messages on a line of time: the time at the left, a full dot for yours, an empty one for theirs.": "Το Νήμα βάζει τα μηνύματα σε μια γραμμή χρόνου: η ώρα αριστερά, γεμάτη τελεία για τα δικά σου, άδεια για του άλλου.",
+  "Tap again to open the chat": "Πάτησε ξανά για να ανοίξει η συνομιλία",
+  "Tap to see the last message": "Πάτησε για να δεις το τελευταίο μήνυμα",
+  "+{n} more chat": "+{n} ακόμα συνομιλία",
+  "+{n} more chats": "+{n} ακόμα συνομιλίες",
+  "Write {to}": "Γράψε {to}",
+  "Home screen": "Αρχική",
 };

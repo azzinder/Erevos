@@ -56,6 +56,17 @@ and 0.1.15 never came out.
   its own at night. Under Font there are «Narrow» and «Rounded» letters, and «The style's own» says which letters it means
   now. Names, titles and the text each have a weight of their own: names and titles from normal
   to very bold, the text from thin to bold.
+
+- **People map and Thread, a choice in Appearance**: under **Home screen**, **List** or **People
+  map**, and under **Chats**, **Bubbles** or **Thread**. The People map shows the latest 15 chats as
+  faces round «You», nearer the middle the more lately you spoke, on three rings, Today, This week
+  and Older; each face keeps its place, something new has a ring and its number, a tap shows the last
+  message with «Open the chat» and «Call», a second tap opens it, and «+N more» opens the list. «List |
+  Map» under the greeting switches at once. A screen reader reads it as a list, ring by ring. The
+  Thread reads every chat (Erevos, groups, notes, SMS, Matrix, XMPP, Nostr) on a line of time: the
+  time at the left, a dot for each message, full for yours and empty for theirs, who wrote it above,
+  and where yours is in words under it, in place of the ticks. In Greek the field of a chat says
+  «Γράψε στην Άννα». List and Bubbles stay as they were until you choose; Clear view keeps its own.
 - **Sketch (#189)**: under **+** in a chat or a group, **Sketch** opens a white square to draw on
   with your finger, in six inks and three widths, with Undo and Erase all. Send makes it a picture
   on the phone and sends it as a photo goes, encrypted.

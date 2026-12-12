@@ -29,7 +29,7 @@ import { t, mark } from './i18n';
 
 /** A contact as the list has it: `locked`, with a PIN of its own (lock/chat-pin.ts), and its own
  *  notifications (lock/chat-notify.ts). */
-export type InboxContact = { identity: string; name: string; timer: number; avatar?: Avatar | null; phone?: string; locked?: boolean; notify?: ChatNotify };
+export type InboxContact = { identity: string; name: string; timer: number; avatar?: Avatar | null; phone?: string; locked?: boolean; notify?: ChatNotify; verified?: boolean };
 
 /** The latest SMS of a conversation with one number. `name`: what the phone's contacts call the
  *  number, when the owner lets Erevos show it, and `photo` the picture they have for it. `replied`:
@@ -97,6 +97,8 @@ export type InboxRow = {
   invited?: boolean;
   /** A Matrix room's picture, or its person's in a chat with one: an mxc:// address (lib/matrix.ts roomAvatar). */
   picture?: string;
+  /** An Erevos contact this phone checked in person (lib/e2e.ts verifiedAt), for the People map's card. */
+  verified?: true;
 };
 
 const PREFIX = 'contact:';
@@ -146,6 +148,7 @@ export function buildInbox(
       sms: '',
       lastSms: false,
       fades: !!(last?.until || last?.lasts),
+      ...(contact.verified ? { verified: true as const } : {}),
     };
     if (text && text.at > row.at) Object.assign(row, { last: text.text, mine: text.mine, mark: 0, at: text.at, lastSms: true, fades: false });
     row.unread += texts.reduce((n, t) => n + t.unread, 0);

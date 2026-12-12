@@ -1,0 +1,153 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// Appearance's two choices of how things read (his card 12-12 «Ναι, και τα δύο»): the home as a List
+// or as the People map (lib/people-map.ts), and the chats in Bubbles or as a Thread
+// (components/thread-row.tsx). Each is a pair of cards with a small picture of it; one line under
+// each pair says what the other one is. Not shown in Clear view, which keeps its own list and thread.
+
+import { Pressable, View } from 'react-native';
+
+import { tap } from '../lib/haptics';
+import { t } from '../lib/i18n';
+import { radius, space, withAlpha, type Colors } from '../theme/colors';
+import { useTheme } from '../theme/context';
+import { type ChatView, type HomeView, type Look } from '../theme/look';
+import { SectionTitle, Text } from './ui';
+
+type Mini = 'list' | 'map' | 'bubbles' | 'thread';
+
+/** The small picture on a card: drawn of plain shapes in the look's colours, for the eye only. */
+function MiniPicture({ kind, colors }: { kind: Mini; colors: Colors }) {
+  const faint = withAlpha(colors.text, 0.18);
+  const box = { height: 72, alignSelf: 'stretch' as const, borderRadius: radius.md, backgroundColor: colors.background, overflow: 'hidden' as const, padding: 8 };
+  if (kind === 'list') {
+    return (
+      <View style={[box, { gap: 7 }]}>
+        {[0, 1, 2].map((i) => (
+          <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: i === 0 ? colors.primary : faint }} />
+            <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: faint }} />
+          </View>
+        ))}
+      </View>
+    );
+  }
+  if (kind === 'map') {
+    const ring = (size: number, dashed: boolean) => (
+      <View style={{ position: 'absolute', width: size, height: size, borderRadius: size / 2, borderWidth: 1, borderStyle: dashed ? 'dashed' : 'solid', borderColor: withAlpha(colors.text, 0.3) }} />
+    );
+    const dot = (x: number, y: number, on = false) => <View style={{ position: 'absolute', left: x, top: y, width: 10, height: 10, borderRadius: 5, backgroundColor: on ? colors.primary : withAlpha(colors.text, 0.45) }} />;
+    return (
+      <View style={[box, { alignItems: 'center', justifyContent: 'center', padding: 0 }]}>
+        {ring(66, true)}
+        {ring(44, true)}
+        {ring(24, false)}
+        <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary }} />
+        <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}>
+          <View style={{ position: 'absolute', left: '50%', top: '50%' }}>
+            {dot(-17, -14, true)}
+            {dot(8, -26)}
+            {dot(14, 6)}
+            {dot(-30, 8)}
+          </View>
+        </View>
+      </View>
+    );
+  }
+  if (kind === 'bubbles') {
+    return (
+      <View style={[box, { gap: 6, justifyContent: 'center' }]}>
+        <View style={{ width: '62%', height: 14, borderRadius: 7, backgroundColor: withAlpha(colors.text, 0.22) }} />
+        <View style={{ width: '55%', height: 14, borderRadius: 7, alignSelf: 'flex-end', backgroundColor: colors.primary }} />
+        <View style={{ width: '40%', height: 14, borderRadius: 7, backgroundColor: withAlpha(colors.text, 0.22) }} />
+      </View>
+    );
+  }
+  return (
+    <View style={[box, { flexDirection: 'row', gap: 6 }]}>
+      <View style={{ width: 2, marginLeft: 4, backgroundColor: withAlpha(colors.primary, 0.45) }} />
+      <View style={{ flex: 1, gap: 9, justifyContent: 'center', marginLeft: -10 }}>
+        {[false, true, false].map((mine, i) => (
+          <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View style={{ width: 8, height: 8, borderRadius: 4, borderWidth: 1.5, borderColor: mine ? colors.primary : colors.textMuted, backgroundColor: mine ? colors.primary : colors.background }} />
+            <View style={{ width: i === 1 ? '70%' : '55%', height: 5, borderRadius: 3, backgroundColor: faint }} />
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function ViewCard({ kind, label, on, onPress }: { kind: Mini; label: string; on: boolean; onPress: () => void }) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      onPress={() => {
+        if (on) return;
+        tap();
+        onPress();
+      }}
+      accessibilityRole="radio"
+      accessibilityState={{ checked: on, selected: on }}
+      accessibilityLabel={label}
+      style={({ pressed }) => ({
+        flex: 1,
+        minWidth: 0,
+        gap: space.sm,
+        padding: space.sm,
+        borderRadius: radius.lg,
+        borderWidth: on ? 3 : 1,
+        borderColor: on ? colors.primary : colors.border,
+        backgroundColor: colors.surface,
+        opacity: pressed ? 0.8 : 1,
+      })}
+    >
+      <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <MiniPicture kind={kind} colors={colors} />
+      </View>
+      <Text variant="bodyStrong" style={{ textAlign: 'center' }}>
+        {label}
+      </Text>
+      {on ? (
+        <Text variant="caption" color={colors.accentText} style={{ textAlign: 'center' }}>
+          {`✓ ${t('Chosen')}`}
+        </Text>
+      ) : null}
+    </Pressable>
+  );
+}
+
+export function ViewChoices({ look, setLook }: { look: Look; setLook: (patch: Partial<Look>) => void }) {
+  const home: { key: HomeView; label: string }[] = [
+    { key: 'list', label: t('List') },
+    { key: 'map', label: t('People map') },
+  ];
+  const chats: { key: ChatView; label: string }[] = [
+    { key: 'bubbles', label: t('Bubbles') },
+    { key: 'thread', label: t('Thread') },
+  ];
+  return (
+    <>
+      <SectionTitle title={t('Home screen')} />
+      <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: space.sm }}>
+        {home.map((one) => (
+          <ViewCard key={one.key} kind={one.key} label={one.label} on={look.homeView === one.key} onPress={() => setLook({ homeView: one.key })} />
+        ))}
+      </View>
+      <Text variant="caption" tone="faint">
+        {t('The People map shows those you spoke with lately nearer the middle. The list is always a tap away, at the top of the home screen.')}
+      </Text>
+      <SectionTitle title={t('Chats')} />
+      <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: space.sm }}>
+        {chats.map((one) => (
+          <ViewCard key={one.key} kind={one.key} label={one.label} on={look.chatView === one.key} onPress={() => setLook({ chatView: one.key })} />
+        ))}
+      </View>
+      <Text variant="caption" tone="faint">
+        {t('The Thread puts the messages on a line of time: the time at the left, a full dot for yours, an empty one for theirs.')}
+      </Text>
+    </>
+  );
+}

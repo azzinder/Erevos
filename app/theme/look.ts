@@ -76,7 +76,18 @@ export interface Look {
   motion: boolean;
   /** Under each message of ours, where it is now, in words, changing as it goes (#139); off, the ticks alone. */
   liveWhere: boolean;
+  /** The home's chats as a List, or as the People map (lib/people-map.ts), round «You» by how lately
+   *  you spoke (his card 12-12). Clear view keeps its list. */
+  homeView: HomeView;
+  /** A chat's messages in Bubbles, or as a Thread: the time at the left, a line down with a dot for
+   *  each message (his card 12-12). Clear view keeps its own thread. */
+  chatView: ChatView;
 }
+
+export type HomeView = 'list' | 'map';
+export const HOME_VIEWS: HomeView[] = ['list', 'map'];
+export type ChatView = 'bubbles' | 'thread';
+export const CHAT_VIEWS: ChatView[] = ['bubbles', 'thread'];
 
 export type Wallpaper = 'auto' | 'plain' | 'dots' | 'grid' | 'stripes' | 'stars' | 'bokeh' | 'gradient' | 'photo';
 export const WALLPAPERS: Wallpaper[] = ['auto', 'plain', 'dots', 'grid', 'stripes', 'stars', 'bokeh', 'gradient', 'photo'];
@@ -125,6 +136,8 @@ export const DEFAULT_LOOK: Look = {
   textSize: 'normal',
   motion: true,
   liveWhere: true,
+  homeView: 'list',
+  chatView: 'bubbles',
   clear: false,
   clearSize: 'large',
   clearStrong: false,
@@ -224,6 +237,8 @@ export function checkedLook(value: unknown): Look {
     textSize: pick(TEXT_SIZES, o.textSize, KEPT_LOOK.textSize),
     motion: o.motion !== false,
     liveWhere: o.liveWhere !== false,
+    homeView: pick(HOME_VIEWS, o.homeView, 'list'),
+    chatView: pick(CHAT_VIEWS, o.chatView, 'bubbles'),
     clear: o.clear === true,
     clearSize: pick(CLEAR_SIZES, o.clearSize, 'large'),
     clearStrong: o.clearStrong === true,

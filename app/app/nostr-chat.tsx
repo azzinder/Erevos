@@ -9,7 +9,10 @@ import { BackHandler, Pressable, ScrollView, View, type LayoutChangeEvent } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ProtectionLabel } from '../components/protection-label';
-import { DayMark } from '../components/chat-thread-lines';
+import { DayMark, InThread } from '../components/chat-thread-lines';
+import { threadOn } from '../components/thread-row';
+import { firstUp } from '../lib/chat-screen';
+import { whereWord } from '../lib/protection';
 import { KeyboardPaddedView } from '../components/keyboard';
 import { LinkedText } from '../components/linked-text';
 import { keptName, StarredHere, useKeep } from '../components/keep-actions';
@@ -559,6 +562,7 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
               message={message}
               group={group}
               people={people}
+              name={name}
               answered={answeredBy(message)}
               onRetry={() => nostrDmRetry(key, message.id).catch(fail)}
               onMenu={() => setMenuFor(message.id)}
@@ -809,10 +813,12 @@ function checkSaid(found: NostrCheck): string {
   return t('That QR code is not a code to check a contact by.');
 }
 
-function Bubble({ state, message, group, people, answered, onRetry, onMenu, onSign, chosen, onChoose, onLayout, starred }: {
+function Bubble({ state, message, group, people, name = '', answered, onRetry, onMenu, onSign, chosen, onChoose, onLayout, starred }: {
   state: NostrDmState;
   message: NostrDmMessage;
   group: boolean;
+  /** The chat's name, over theirs in a Thread. */
+  name?: string;
   /** Who its words may name (nostr:npub1…), shown by their names. */
   people: Nameable[];
   /** The message it answers, or null when that is not on this phone. */
@@ -831,9 +837,18 @@ function Bubble({ state, message, group, people, answered, onRetry, onMenu, onSi
 }) {
   const { colors, look } = useTheme();
   const mine = message.mine;
+  // A Thread (12-12): the time in the column at the left, the tick in words.
+  const thread = threadOn(look);
   const when = new Date(message.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   // NIP-17 says nothing back: one tick once a relay of theirs took it, no more.
-  const status = message.state === 'sending' ? t('Sending…') : message.state === 'failed' ? t('Not sent.') : `${when}${mine ? ' ✓' : ''}${starred ? '  ·  ★' : ''}`;
+  const status =
+    message.state === 'sending'
+      ? t('Sending…')
+      : message.state === 'failed'
+        ? t('Not sent.')
+        : thread
+          ? [mine ? firstUp(whereWord({ mark: 0, nostr: true })) : '', starred ? '★' : ''].filter(Boolean).join('  ·  ')
+          : `${when}${mine ? ' ✓' : ''}${starred ? '  ·  ★' : ''}`;
   const file = typeof message.file === 'object' ? message.file : undefined;
   // Its words as they show: those named by their names, a place as a place (lib/message-carry.ts).
   const words = useMemo(() => (message.file ? '' : namesShown(message.text, people)), [message.file, message.text, people]);
@@ -841,6 +856,7 @@ function Bubble({ state, message, group, people, answered, onRetry, onMenu, onSi
   const places = useMemo(() => (message.file ? [] : placesIn(message.text)), [message.file, message.text]);
   return (
     <View onLayout={onLayout} style={chosen ? [{ padding: 2 }, chosenStyle(colors)] : undefined}>
+      <InThread on={thread} at={message.at} mine={mine} who={mine ? t('You') : message.from ? personName(state, message.from) : name}>
       <Pressable
         onPress={onChoose}
         onLongPress={onChoose ?? onMenu}
@@ -848,10 +864,10 @@ function Bubble({ state, message, group, people, answered, onRetry, onMenu, onSi
         accessible={!file}
         accessibilityState={onChoose ? { selected: chosen } : undefined}
         accessibilityHint={onChoose ? undefined : t('Hold for more')}
-        style={[{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', padding: space.sm + 2, gap: 2 }, softBubble(look.bubbles, colors, mine)]}
+        style={[{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', padding: space.sm + 2, gap: 2 }, softBubble(look.bubbles, colors, mine, look.chatView)]}
       >
         <BubbleInks mine={mine}>
-          {group && !mine && message.from ? (
+          {group && !mine && message.from && !thread ? (
             <Text variant="caption" tone="muted" numberOfLines={1}>
               {personName(state, message.from)}
             </Text>
@@ -883,14 +899,17 @@ function Bubble({ state, message, group, people, answered, onRetry, onMenu, onSi
               ))}
             </>
           )}
-          <Text variant="caption" tone="faint">
-            {status}
-          </Text>
+          {status ? (
+            <Text variant="caption" tone="faint">
+              {status}
+            </Text>
+          ) : null}
           {message.state === 'failed' ? <Button title={t('Try again')} kind="secondary" compact onPress={onRetry} /> : null}
         </BubbleInks>
       </Pressable>
+      </InThread>
       {/* Each reaction once, with how many chose it; ours stands out. A custom emoji (NIP-30) shows as its :shortcode:. */}
-      <Reactions signs={Object.values(message.reactions ?? {})} mine={message.reactions?.[state.public]} mineSide={mine} onSign={onChoose ? undefined : onSign} onPress={onChoose} />
+      <Reactions signs={Object.values(message.reactions ?? {})} mine={message.reactions?.[state.public]} mineSide={mine && !thread} onSign={onChoose ? undefined : onSign} onPress={onChoose} />
     </View>
   );
 }

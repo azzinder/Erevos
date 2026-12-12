@@ -442,4 +442,18 @@ export const screens: Record<string, string> = {
   "Older": "Starije",
   "Remind me of something later": "Podsjeti me na nešto kasnije",
   "Send a friend the way to find you": "Pošaljite prijatelju način da vas nađe",
+  // People map and Thread (12-12).
+  "The nearer someone is, the more lately you spoke": "Što je neko bliže, to ste skorije razgovarali",
+  "List": "Lista",
+  "Chosen": "Izabrano",
+  "People map": "Mapa ljudi",
+  "Thread": "Nit",
+  "The People map shows those you spoke with lately nearer the middle. The list is always a tap away, at the top of the home screen.": "Mapa ljudi prikazuje bliže sredini one s kojima si skoro razgovarao. Lista je uvijek na jedan dodir, gore na početnom ekranu.",
+  "The Thread puts the messages on a line of time: the time at the left, a full dot for yours, an empty one for theirs.": "Nit stavlja poruke na liniju vremena: vrijeme lijevo, puna tačka za tvoje, prazna za tuđe.",
+  "Tap again to open the chat": "Dodirni opet da otvoriš razgovor",
+  "Tap to see the last message": "Dodirni da vidiš posljednju poruku",
+  "+{n} more chat": "još {n} razgovor",
+  "+{n} more chats": "još {n} razgovor | još {n} razgovora | još {n} razgovora",
+  "Write {to}": "Piši {to}",
+  "Home screen": "Početni ekran",
 };

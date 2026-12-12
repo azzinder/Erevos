@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { InThread } from './chat-thread-lines';
+import { threadOn } from './thread-row';
 import { useMemo, useState } from 'react';
 import { Image, Pressable, View, type LayoutChangeEvent } from 'react-native';
 
@@ -93,7 +95,9 @@ export function MatrixBubble({ message, me, sender, answered, names, onVote, onT
   // The words in the chat's text size (theme/look.ts).
   const words = textSized(look.textSize, 16);
   const when = new Date(message.ts).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  const status = message.state === 'sending' ? t('Sending…') : message.state === 'failed' ? t('Not sent.') : [when, message.edited ? t('Edited') : '', message.unverified ? t('Not verified') : '', mark ?? '', starred ? '★' : ''].filter(Boolean).join('  ·  ');
+  // A Thread (12-12): the time in the column at the left, not under the words.
+  const thread = threadOn(look);
+  const status = message.state === 'sending' ? t('Sending…') : message.state === 'failed' ? t('Not sent.') : [thread ? '' : when, message.edited ? t('Edited') : '', message.unverified ? t('Not verified') : '', mark ?? '', starred ? '★' : ''].filter(Boolean).join('  ·  ');
   const side = mine ? 'flex-end' : 'flex-start';
   const shownPoll = message.poll && !message.deleted ? pollShown(message.poll) : null;
   const ended = message.poll ? pollOver(message.poll) : false;
@@ -102,7 +106,8 @@ export function MatrixBubble({ message, me, sender, answered, names, onVote, onT
   return (
     // Across the thread, to wash it over when chosen.
     <View onLayout={onLayout} style={chosen ? chosenStyle(colors) : undefined}>
-      <View style={{ alignSelf: side, maxWidth: '85%', gap: 4 }}>
+      <InThread on={thread} at={message.ts} mine={mine} who={mine ? t('You') : sender}>
+      <View style={thread ? { gap: 4 } : { alignSelf: side, maxWidth: '85%', gap: 4 }}>
         <Pressable
           onPress={onChoose}
           onLongPress={hold}
@@ -111,10 +116,10 @@ export function MatrixBubble({ message, me, sender, answered, names, onVote, onT
           accessible={!message.file}
           accessibilityHint={onMenu && !onChoose ? t('Hold for more') : undefined}
           accessibilityState={onChoose ? { selected: !!chosen } : undefined}
-          style={[{ alignSelf: side, padding: space.sm + 2, gap: 2 }, message.sticker && !message.deleted ? null : softBubble(look.bubbles, colors, mine), message.locked && !message.deleted ? lockedFrame(colors) : null, lit && litGlow(mine ? colors.primary : personInk(message.sender, colors), moving)]}
+          style={[{ alignSelf: side, padding: space.sm + 2, gap: 2 }, message.sticker && !message.deleted ? null : softBubble(look.bubbles, colors, mine, look.chatView), message.locked && !message.deleted ? lockedFrame(colors) : null, lit && litGlow(mine ? colors.primary : personInk(message.sender, colors), moving)]}
         >
           <BubbleInks mine={mine}>
-            {!mine ? (
+            {!mine && !thread ? (
               // In their colour (#184), as in Erevos's groups.
               <Text variant="caption" color={personInk(message.sender, colors)} numberOfLines={1} style={{ fontWeight: '700' }}>
                 {sender}
@@ -181,8 +186,9 @@ export function MatrixBubble({ message, me, sender, answered, names, onVote, onT
             </Text>
           </BubbleInks>
         </Pressable>
-        {message.reactions ? <ReactionChips reactions={message.reactions} me={me} mine={mine} onReact={onReact} /> : null}
+        {message.reactions ? <ReactionChips reactions={message.reactions} me={me} mine={mine && !thread} onReact={onReact} /> : null}
       </View>
+      </InThread>
     </View>
   );
 }

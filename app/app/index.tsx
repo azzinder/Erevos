@@ -8,6 +8,8 @@ import { Animated, FlatList, Image, Keyboard, PermissionsAndroid, Platform, Pres
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ClearOffer } from '../components/clear-offer';
+import { PeopleMap, PickedCard } from '../components/people-map';
+import { Segments } from '../components/segments';
 import { archiveSwiped, ChatActions, muteRow, useArrangedChats, useChatList } from '../components/chat-actions';
 import { FolderChips, FolderEdit } from '../components/chat-folders';
 import { canNotifyChats } from '../components/chat-notify-sheet';
@@ -186,7 +188,7 @@ function Home() {
   // The bar's room at the foot: taller in Clear view (Κ2).
   const barRoom = useBarRoom();
   const styles = useStyles(makeStyles);
-  const { colors, scheme, look } = useTheme();
+  const { colors, scheme, look, setLook } = useTheme();
   // Clear view (Κ3): its own top, its own rows, no tiles and no floating buttons.
   const clear = look.clear;
   const insets = useSafeAreaInsets();
@@ -496,13 +498,15 @@ function Home() {
       const quiet = <T,>(promise: Promise<T>, fallback: T) => promise.catch(() => fallback);
       // The chats as the chat screen and the receiver have them (lib/space-chats.ts), or, in a
       // build that cannot encrypt, as kept on the phone.
-      const chats = (): Promise<[{ identity: string; name: string; timer: number; phone?: string; locked?: boolean; notify?: ChatNotify }[], Message[]]> =>
+      const chats = (): Promise<[{ identity: string; name: string; timer: number; phone?: string; locked?: boolean; notify?: ChatNotify; verified?: boolean }[], Message[]]> =>
         hasCore()
           ? spaceChats().then(({ e2e, history }) => {
               const phones = new Map(e2e.phones().map((p) => [p.identity, p.phone]));
-              return [e2e.contacts().map((c) => ({ ...c, phone: phones.get(c.identity) })), history.messages()];
+              // Checked in person, as the chat's label says it: never on a linked device, which is not told the phone's checks.
+              const linked = e2e.onLinkedDevice();
+              return [e2e.contacts().map((c) => ({ ...c, phone: phones.get(c.identity), verified: !linked && e2e.verifiedAt(c.identity) > 0 })), history.messages()];
             })
-          : Promise.all([loadE2EData('space', current, key).then((d) => d.contacts.map((c) => ({ ...c, locked: !!c.pin }))), History.open('space', current, key).then((h) => h.messages())]);
+          : Promise.all([loadE2EData('space', current, key).then((d) => d.contacts.map((c) => ({ ...c, locked: !!c.pin, verified: !!c.verified }))), History.open('space', current, key).then((h) => h.messages())]);
       // The chats show as soon as they are read; the phone's SMS, slower to read (a hundred
       // conversations), join them when they are.
       const load = () => {
@@ -792,6 +796,19 @@ function Home() {
     if (waiting.length === 0) return unpinned;
     return [{ section: 'unread' }, ...waiting, ...(rest.length ? [{ section: 'recent' } as Section, ...rest] : [])];
   }, [shown, unpinned, unreadOnly, query, archiveOn, findFilter.kind, clear, now]);
+  // The People map (his card 12-12, components/people-map.tsx): chosen in Appearance or by the switch
+  // under the greeting, never in Clear view. It takes the chats the list would show, all of them
+  // (the pinned too), as the search, the part and Unread leave them; with a search, the archive or a
+  // kind of message looked for, the list shows instead.
+  const mapChosen = !clear && look.homeView === 'map' && messagesOn;
+  const mapShown = mapChosen && !query.trim() && !archiveOn && !findFilter.kind && show !== 'public';
+  // The face picked on the map: its card stands above the bar, in sight wherever the map is scrolled.
+  const [mapPicked, setMapPicked] = useState<string | null>(null);
+  const mapPickedRow = mapShown && mapPicked ? (shown.find((row) => row.identity === mapPicked) ?? null) : null;
+  const mapPeople = useMemo(
+    () => (mapShown ? (unreadOnly ? shown.filter((row) => (row.unread > 0 || !!row.marked) && !row.muted) : shown) : []),
+    [mapShown, unreadOnly, shown],
+  );
   // The chats of the part shown with messages not read, whatever the search says, for Mark all as
   // read in the menu (lib/read-all.ts): none in the public feed.
   const unreadShown = useMemo(() => toReadIn((show === 'all' ? allRows : everyRow) ?? [], show), [everyRow, allRows, show]);
@@ -1010,8 +1027,8 @@ function Home() {
         {/* As wide as the bar leaves it, so a long greeting is fitted to that room (#145 Η). */}
         <View style={{ flex: 1, minWidth: 0 }}>
           <GradientWords words={greetingLine} size={wide ? 46 : 38} lines={2} />
-          <Text variant="caption" tone="muted" numberOfLines={1}>
-            {t('Your summary for today')}
+          <Text variant="caption" tone="muted" numberOfLines={mapShown ? 2 : 1}>
+            {mapShown ? t('The nearer someone is, the more lately you spoke') : t('Your summary for today')}
           </Text>
         </View>
       </View>
@@ -1022,6 +1039,19 @@ function Home() {
         {menuButton}
       </View>
     </View>
+    {/* List or People map (his card 12-12): starts as Appearance says, and a change here is kept there. */}
+    {messagesOn ? (
+      <View style={styles.homeView}>
+        <Segments
+          items={[
+            { key: 'list' as const, label: t('List') },
+            { key: 'map' as const, label: t('Map') },
+          ]}
+          current={look.homeView}
+          onPick={(homeView) => void setLook({ homeView })}
+        />
+      </View>
+    ) : null}
     <ClearOffer />
     </>
   );
@@ -1293,11 +1323,20 @@ function Home() {
       <SwipeTabs tabs={mixed ? tabs : []} current={show} onChange={setShow}>
         <FlatList<InboxRow | PublicItem | Section>
           // The Public tab's posts are rows of the same list, so the search above them stays as it is.
-          data={feedShown ? feed.items : listed}
+          data={feedShown ? feed.items : mapShown && mapPeople.length > 0 ? [] : listed}
           // Android's clipping of rows off the screen closed Erevos on Fabric (a row added twice).
           removeClippedSubviews={false}
           keyExtractor={(item) => (isSection(item) ? `section:${item.section}` : isPublicItem(item) ? item.id : item.identity)}
-          ListHeaderComponent={header}
+          ListHeaderComponent={
+            mapShown && mapPeople.length > 0 ? (
+              <>
+                {header}
+                <PeopleMap rows={mapPeople} now={now} online={allOnline} picked={mapPicked} onPick={setMapPicked} onOpen={openMarked} onLong={(row) => (row.sms ? setTarget({ address: row.sms, name: shownName(row), at: row.at, folder: 'list' }) : setChatTarget(row))} onList={() => void setLook({ homeView: 'list' })} />
+              </>
+            ) : (
+              header
+            )
+          }
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + barRoom + 120 }]}
           onScrollBeginDrag={shutSwipedRow}
@@ -1350,7 +1389,7 @@ function Home() {
           onEndReached={feed.more}
           onEndReachedThreshold={0.5}
           ListEmptyComponent={
-            feedShown ? (feed.empty ?? undefined) : everyRow === null || hits.length > 0 || (findFilter.kind && !query.trim()) ? undefined : archiveOn && !query ? (
+            feedShown ? (feed.empty ?? undefined) : mapShown && mapPeople.length > 0 ? undefined : everyRow === null || hits.length > 0 || (findFilter.kind && !query.trim()) ? undefined : archiveOn && !query ? (
               <Text tone="muted" style={styles.emptyText}>
                 {t('Nothing archived.')}
               </Text>
@@ -1537,6 +1576,11 @@ function Home() {
         </View>
       ) : null}
       <NewSmsSheet visible={writingSms} onClose={() => setWritingSms(false)} />
+      {mapPickedRow ? (
+        <View style={[styles.mapCard, { bottom: insets.bottom + barRoom + space.sm }]}>
+          <PickedCard row={mapPickedRow} now={now} onOpen={openMarked(mapPickedRow)} onClose={() => setMapPicked(null)} />
+        </View>
+      ) : null}
       <UndoBar bottom={insets.bottom + barRoom + space.xl + 56 + space.md} />
       {/* Messages · Calls · Contacts · Collection · Devices (#139), not while a search is typed. */}
       {query || split ? null : <BottomBar current="messages" unread={tabUnread(allRows ?? [], 'all')} />}
@@ -1793,6 +1837,17 @@ const makeStyles = (colors: Colors) =>
       paddingTop: space.md,
     },
     // The lock and ⋯ at the top, by the greeting's first line, not halfway down by the name (#196).
+    // The card of the face picked on the People map, over the list and its buttons, above the bar.
+    mapCard: {
+      position: 'absolute',
+      left: space.md,
+      right: space.md,
+      zIndex: 5,
+    },
+    // The List | Map switch under the greeting (his card 12-12).
+    homeView: {
+      marginTop: space.sm,
+    },
     topBar: {
       flexDirection: 'row',
       alignItems: 'flex-start',

@@ -442,4 +442,18 @@ export const screens: Record<string, string> = {
   "Older": "Plus anciens",
   "Remind me of something later": "Rappelle-moi quelque chose plus tard",
   "Send a friend the way to find you": "Envoyez à un ami le moyen de vous trouver",
+  // People map and Thread (12-12).
+  "The nearer someone is, the more lately you spoke": "Plus une personne est proche, plus votre dernier échange est récent",
+  "List": "Liste",
+  "Chosen": "Choisi",
+  "People map": "Carte des personnes",
+  "Thread": "Fil",
+  "The People map shows those you spoke with lately nearer the middle. The list is always a tap away, at the top of the home screen.": "La carte des personnes place plus près du centre ceux à qui tu as parlé récemment. La liste reste à un toucher, en haut de l’écran d’accueil.",
+  "The Thread puts the messages on a line of time: the time at the left, a full dot for yours, an empty one for theirs.": "Le fil place les messages sur une ligne de temps : l’heure à gauche, un point plein pour les tiens, un point vide pour ceux de l’autre.",
+  "Tap again to open the chat": "Touche encore pour ouvrir la discussion",
+  "Tap to see the last message": "Touche pour voir le dernier message",
+  "+{n} more chat": "+{n} discussion de plus",
+  "+{n} more chats": "+{n} discussions de plus",
+  "Write {to}": "Écris {to}",
+  "Home screen": "Écran d’accueil",
 };

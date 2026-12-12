@@ -130,6 +130,26 @@ export function caption(message: Message, live = false, clear = false): string {
 }
 
 /**
+ * The line under a message in a Thread (12-12): where ours is in words, in place of the ticks
+ * («Waits here», «Reached the server», «Was read»), and the rest the bubbles' line says, but the time
+ * (it stands in the column at the left) and a set time to disappear (its own bar says it, ThreadVanish).
+ */
+export function threadCaption(message: Message): string {
+  const parts: string[] = message.starred ? ['★'] : [];
+  if (message.sending) parts.push(t('Sending…'));
+  else if (scheduled(message) && message.safety) parts.push(t('Safety message · goes {when} unless you open Erevos', { when: laterLabel(message.at) }));
+  else if (scheduled(message)) parts.push(t('Scheduled · {when}', { when: laterLabel(message.at) }));
+  else if (message.mine && message.tag && !isCallLine(message.text)) parts.push(firstUp(whereWord(message)));
+  if (!message.until && message.lasts) parts.push(t('Disappears {time} after it is read', { time: timerLabel(message.lasts) }));
+  return parts.join('  ·  ');
+}
+
+/** A word with its first letter large, as a line of its own starts: «was read» → «Was read». */
+export function firstUp(word: string): string {
+  return word ? word.charAt(0).toLocaleUpperCase() + word.slice(1) : word;
+}
+
+/**
  * Where one of ours is, in words alone, for Clear view's line above it (Κ4): «Sending», «Waits here»,
  * «Sent», «Arrived», «Read». Nothing for theirs, a call's line or one scheduled.
  */
