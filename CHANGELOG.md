@@ -12,6 +12,19 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Screenshots: Off, With a password lock or Always (#190)**: under Privacy and security →
+  Screenshots there are now three choices. **Always** keeps every screen of Erevos out of
+  screenshots, screen recordings and the recent apps, in every space, the password screen and calls
+  too; **With a password lock** is as it was. And now every window of Erevos follows it: the screen of
+  a call over Matrix and the phone's own call screen showed in screenshots while the chat under them
+  did not.
+- **What's new after an update (#191)**: the first time Erevos opens after an update, a line from
+  Erevos at the top of the chats says so; a tap opens What's new, ✕ closes it. It can be turned off
+  in What's new. A new install says nothing.
+- **Nudge (#192)**: under + in a chat with a contact, **Nudge** sends the bell as a nudge, encrypted
+  as any message: the chat says who nudged whom, and their phone vibrates twice as it comes while
+  Erevos shows, unless the chat is muted. One at most every 10 seconds. An Erevos from before shows
+  the bell.
 - **Chats on other networks have real faces (#200)**: a chat on Matrix, XMPP, Nostr or SMS without a
   picture was a grey tile that said «[m]» or «SMS», and Matrix and XMPP pictures were always round.
   They now have the same face as an Erevos chat, in its colours and in the shape you chose for

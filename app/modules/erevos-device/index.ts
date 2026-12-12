@@ -69,8 +69,10 @@ type Device = {
   outingAlarm?(id: number, title: string, text: string, hidden: string, loud: boolean): void;
   /** Takes the outings' notices away. */
   outingAlarmsGone?(): void;
-  /** Keeps the app out of screenshots and the recent apps preview while on. False with no screen showing. Missing in a build before it. */
+  /** Keeps the app's screens, every activity's, out of screenshots and the recent apps preview while on. False with no screen showing. Missing in a build before it. */
   setSecure?(on: boolean): boolean;
+  /** Screenshots set to Always, kept on the phone so screens that open before the app's code runs (a call's) are kept out too (SecureScreens.kt). Missing in a build before it. */
+  setSecureAlways?(on: boolean): boolean;
   /** The curtain over a space with a password lock (Curtain.kt, lib/curtain.ts): from now on the phone covers the screens as they go out of sight, in the colour `ground` (Android's own number for it), and keeps them covered when they come back after more than `after` ms; under 0, no longer. Missing in a build before it, as the four below. */
   curtainArm?(after: number, ground: number): void;
   /** Covers the screens now, until curtainLift. */

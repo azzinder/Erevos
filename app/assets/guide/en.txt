@@ -1563,6 +1563,9 @@ stickers too):
   downloaded. An Erevos from before this shows its emoji instead. All but the words and the treats move a little for a
   few seconds as they come and when tapped, then rest; with the phone's reduce motion setting on, they stay still. The
   words show in the app's language.
+- **Nudge:** sends the bell sticker as a nudge, end-to-end encrypted as any message. The chat says **You nudged
+  NAME** or **NAME nudged you** under it, and their phone vibrates twice as it comes while Erevos shows, unless the chat
+  is muted. One at most every 10 seconds. An Erevos from before this shows the bell.
 - **As a picture:** in a chat on another network that takes only pictures, a built-in sticker goes as its picture
   instead: 512 by 512 with a clear background, drawn on your phone or computer from the same shapes, at rest, its words
   in the app's language. Nothing is downloaded to make it.
@@ -3452,15 +3455,18 @@ the wait is measured where moving the clock cannot shorten it.
 
 ### Screenshots
 
-With the password lock on, Android keeps Erevos out of screenshots, screen recordings and the recent apps: there the
-last screen of Erevos shows blank, so whoever holds the unlocked phone a moment does not see your chats in it. Under
-**Settings** → **Privacy and security** → **Screenshots**, **Turn off** lets screenshots work again (to send one, say),
-and **Turn on** brings it back. While it is on, hidden
-chats stay out of them too, even in a space without the password lock; turned off, screenshots work in them as well. The setting is the phone's, the same in
-every space. On a computer and in the web app it does not exist.
+Under **Settings** → **Privacy and security** → **Screenshots** (Android) you choose when Erevos keeps out of
+screenshots, screen recordings and the recent apps, where its last screen then shows blank:
+
+- **Off:** screenshots work everywhere.
+- **With a password lock** (as before): in a space with the password lock on, and in hidden chats in every space.
+- **Always:** every screen of Erevos, in every space, from the password screen on, calls too.
+
+Whatever you choose, a chat set to **Block screenshots** and a photo to see once stay out of them. The phone's own call screen follows the setting too{+, and so does the screen of a call over Matrix}. The setting is the phone's, the same in every space.
+On a computer and in the web app it does not exist.
 
 **Why:** without it, the last screen of Erevos stays as a picture among the recent apps until Erevos opens again, so
-hidden chats always keep out, never to show there without their PIN. The setting is the same in every space so that it
+whoever holds the unlocked phone a moment sees your chats in it. The setting is the same in every space so that it
 tells nothing of which space opened.
 
 ### Fingerprint or face
@@ -4730,6 +4736,10 @@ changed, the newest first, by its number alone; the version you have says **This
 The CHANGELOG of the source code tells every change in full.
 Each version, there as here, says first what changes **For you**, what you see and use, then what changed
 **Under the hood**: fixes, speed, battery and security inside.
+
+After an update, the first time Erevos opens, a line from Erevos at the top of the chats says so: a tap opens
+**What's new**, **✕** closes it. **After an update** → **Say nothing** in **What's new** turns it off. A new install
+says nothing.
 
 ### Told when a new version is out {#release-notice}
 

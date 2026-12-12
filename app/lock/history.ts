@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { checkedCard, checkedChoices, checkedPlace, checkedPoll, checkedPreview, editableWords, isStickerName, previewAfterEdit, type Place, type Poll, type Preview } from '../lib/chat-parts';
+import { checkedCard, checkedChoices, checkedPlace, checkedPoll, checkedPreview, editableWords, isStickerName, PING_STICKER, previewAfterEdit, type Place, type Poll, type Preview } from '../lib/chat-parts';
 import { decryptBytes, encryptBytes, randomBytes, toHex, utf8Decode, utf8Encode } from '../lib/crypto';
 import { readBytes, writeBytes } from '../lib/files';
 import { checkedPay, type Pay } from '../lib/pay';
@@ -82,9 +82,9 @@ export type Kept = [
  * last edited (this phone's clock); `v`, the way it went or came, where that was not Nostr; `m`, the
  * payment request it is (lib/pay.ts; its text says it), with `u`, when it was marked paid; `x`,
  * when its sender ended the poll it is (this phone's clock); `j`, the contact card it is (a vCard,
- * lib/card-share.ts; its text says it).
+ * lib/card-share.ts; its text says it); `P` 1 when its sticker, the bell, came or went as a nudge (#192).
  */
-type More = { h?: string; r?: string; g?: string; q?: 1; p?: string; y?: string; o?: string; n?: number; f?: 1; s?: string; l?: Place; k?: Poll; a?: number[]; b?: number[]; w?: Preview; d?: 1; t?: 1; e?: number; v?: Route; z?: number; c?: Resend; m?: Pay; u?: number; x?: number; j?: string; i?: number; L?: LoraLater };
+type More = { h?: string; r?: string; g?: string; q?: 1; p?: string; y?: string; o?: string; n?: number; f?: 1; s?: string; l?: Place; k?: Poll; a?: number[]; b?: number[]; w?: Preview; d?: 1; t?: 1; e?: number; v?: Route; z?: number; c?: Resend; m?: Pay; u?: number; x?: number; j?: string; i?: number; L?: LoraLater; P?: 1 };
 
 /**
  * A safety message as sealed once (lib/safety.ts): the packets and where they go (the contact's
@@ -181,6 +181,8 @@ export type Parts = {
   starred?: boolean;
   /** The sticker it is, by name (lib/stickers.ts). */
   sticker?: string;
+  /** The bell sticker, sent as a nudge (#192, lib/chat-parts.ts PING_STICKER). */
+  ping?: boolean;
   /** The place it is, sent once (lib/chat-parts.ts). */
   place?: Place;
   /** The poll it is, and the options we chose on it, and they did; and when its sender ended it (milliseconds, this phone's clock). */
@@ -223,7 +225,7 @@ function letGoOnce<M extends Fields>(m: M, now: number): M {
 }
 
 // A message's Parts as kept in More, and back.
-function moreOf({ re, myReaction, theirReaction, pinned, starred, sticker, place, poll, myVote, theirVote, closed, card, preview, forwarded, nostr, route, edited, safety, resend, pay, paid, seenOnce, loraLater }: Parts): More {
+function moreOf({ re, myReaction, theirReaction, pinned, starred, sticker, ping, place, poll, myVote, theirVote, closed, card, preview, forwarded, nostr, route, edited, safety, resend, pay, paid, seenOnce, loraLater }: Parts): More {
   return {
     ...(re ? { p: re } : {}),
     ...(myReaction ? { y: myReaction } : {}),
@@ -231,6 +233,7 @@ function moreOf({ re, myReaction, theirReaction, pinned, starred, sticker, place
     ...(pinned ? { n: pinned } : {}),
     ...(starred ? { f: 1 as const } : {}),
     ...(sticker ? { s: sticker } : {}),
+    ...(sticker === PING_STICKER && ping ? { P: 1 as const } : {}),
     ...(place ? { l: place } : {}),
     ...(poll ? { k: poll } : {}),
     ...(poll && myVote?.length ? { a: myVote } : {}),
@@ -259,6 +262,7 @@ function partsOf(more: More | undefined): Parts {
     ...(more?.n ? { pinned: more.n } : {}),
     ...(more?.f ? { starred: true } : {}),
     ...(more?.s ? { sticker: more.s } : {}),
+    ...(more?.s === PING_STICKER && more.P ? { ping: true } : {}),
     ...(more?.l ? { place: more.l } : {}),
     ...(more?.k ? { poll: more.k } : {}),
     ...(more?.a ? { myVote: more.a } : {}),
@@ -312,7 +316,7 @@ const QUEUE_ID = /^[0-9a-f]{48}$/;
 
 // What is said of ours only is kept of ours only.
 function checkedMore(value: unknown, mine: boolean): More | undefined {
-  const v = value as { h?: unknown; r?: unknown; g?: unknown; q?: unknown; p?: unknown; y?: unknown; o?: unknown; n?: unknown; f?: unknown; s?: unknown; l?: unknown; k?: unknown; a?: unknown; b?: unknown; w?: unknown; d?: unknown; t?: unknown; e?: unknown; v?: unknown; z?: unknown; c?: unknown ; m?: unknown; u?: unknown; x?: unknown; j?: unknown; i?: unknown; L?: unknown } | null;
+  const v = value as { h?: unknown; r?: unknown; g?: unknown; q?: unknown; p?: unknown; y?: unknown; o?: unknown; n?: unknown; f?: unknown; s?: unknown; l?: unknown; k?: unknown; a?: unknown; b?: unknown; w?: unknown; d?: unknown; t?: unknown; e?: unknown; v?: unknown; z?: unknown; c?: unknown ; m?: unknown; u?: unknown; x?: unknown; j?: unknown; i?: unknown; L?: unknown; P?: unknown } | null;
   if (!v || typeof v !== 'object') return undefined;
   const place = checkedPlace(v.l);
   const poll = checkedPoll(v.k);
@@ -331,6 +335,7 @@ function checkedMore(value: unknown, mine: boolean): More | undefined {
     ...(count(v.n) ? { n: count(v.n) } : {}),
     ...(v.f === 1 ? { f: 1 as const } : {}),
     ...(isStickerName(v.s) ? { s: v.s } : {}),
+    ...(v.s === PING_STICKER && v.P === 1 ? { P: 1 as const } : {}),
     ...(place ? { l: place } : {}),
     ...(poll ? { k: poll } : {}),
     ...(ours?.length ? { a: ours } : {}),

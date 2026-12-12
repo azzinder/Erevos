@@ -1801,6 +1801,10 @@ Sticker):
   den Leckereien bewegen sich ein paar Sekunden lang ein wenig, wenn sie ankommen und wenn man auf sie tippt, dann
   ruhen sie; mit eingeschalteter Bewegungsreduzierung des Telefons bleiben sie still. Die Worte erscheinen in der
   Sprache der App.
+- **Anstupsen:** schickt den Glocken-Sticker als Anstupser, Ende-zu-Ende-verschlüsselt wie jede Nachricht. Darunter
+  steht **Du hast NAME angestupst** oder **NAME hat dich angestupst**, und das andere Telefon vibriert zweimal, wenn er
+  ankommt, während Erevos zu sehen ist, außer der Chat ist stumm. Höchstens einer alle 10 Sekunden. Ein älteres Erevos
+  zeigt die Glocke.
 - **Als Bild:** In einem Chat eines anderen Netzes, der nur Bilder nimmt, geht ein eingebauter Sticker stattdessen als
   sein Bild: 512 mal 512 mit durchsichtigem Hintergrund, auf deinem Telefon oder Computer aus denselben Formen
   gezeichnet, in Ruhe, seine Worte in der Sprache der App. Dafür wird nichts heruntergeladen.
@@ -3954,17 +3958,19 @@ der Uhr es nicht verkürzen kann.
 
 ### Bildschirmfotos
 
-Mit eingeschalteter Passwortsperre hält Android Erevos aus Screenshots, Bildschirmaufnahmen und den letzten Apps
-heraus: Dort erscheint der letzte Bildschirm von Erevos leer, sodass, wer das entsperrte Telefon einen Moment in der
-Hand hat, deine Chats darin nicht sieht. Unter **Einstellungen** → **Datenschutz und Sicherheit** →
-**Bildschirmfotos** lässt **Ausschalten** Screenshots wieder funktionieren (etwa um einen zu verschicken), und
-**Einschalten** stellt den Schutz wieder her. Solange sie eingeschaltet ist, bleiben auch versteckte
-Chats draußen, selbst in einem Bereich ohne Passwortsperre; ausgeschaltet funktionieren Screenshots auch in ihnen. Die
-Einstellung gehört dem Telefon und ist in jedem Bereich gleich. Auf einem Computer und in der Web-App gibt es sie nicht.
+Unter **Einstellungen** → **Datenschutz und Sicherheit** → **Bildschirmfotos** (Android) wählst du, wann Erevos aus
+Bildschirmfotos, Bildschirmaufnahmen und den letzten Apps herausbleibt, wo sein letzter Bildschirm dann leer erscheint:
 
-**Warum:** Ohne sie bleibt der letzte Bildschirm von Erevos als Bild unter den letzten Apps, bis Erevos wieder öffnet,
-deshalb bleiben versteckte Chats immer draußen, damit sie dort nie ohne ihre PIN erscheinen. Die Einstellung ist in
-jedem Bereich gleich, damit sie nichts darüber verrät, welcher Bereich sich geöffnet hat.
+- **Aus:** Bildschirmfotos gehen überall.
+- **Mit Passwortsperre** (wie bisher): in einem Bereich mit Passwortsperre und in versteckten Chats in jedem Bereich.
+- **Immer:** jeder Bildschirm von Erevos, in jedem Bereich, ab dem Passwortbildschirm, auch Anrufe.
+
+Was du auch wählst: Ein Chat mit **Bildschirmfotos blockieren** und ein Foto zum einmaligen Ansehen bleiben draußen. Der eigene Anrufbildschirm des Telefons folgt der Einstellung auch{+, ebenso der Bildschirm eines Anrufs über Matrix}. Die
+Einstellung gehört dem Telefon und gilt in jedem Bereich gleich. Am Computer und in der Web-App gibt es sie nicht.
+
+**Warum:** Ohne sie bleibt der letzte Bildschirm von Erevos als Bild in den letzten Apps, bis Erevos wieder öffnet, und
+wer das entsperrte Telefon kurz hält, sieht dort deine Chats. Die Einstellung ist in jedem Bereich gleich, damit sie
+nichts darüber verrät, welcher Bereich geöffnet wurde.
 
 ### Fingerabdruck oder Gesicht
 
@@ -5424,6 +5430,10 @@ geändert hat, die neueste zuerst, nur nach ihrer Nummer; die Version, die du ha
 Release fügt seines hinzu. Das CHANGELOG des Quellcodes nennt jede Änderung vollständig.
 Jede Version sagt, dort wie hier, zuerst, was sich **Für dich** ändert, was du siehst und nutzt, dann, was sich
 **Unter der Haube** geändert hat: Korrekturen, Tempo, Akku und Sicherheit im Inneren.
+
+Nach einem Update sagt beim ersten Öffnen eine Zeile von Erevos über den Chats Bescheid: Ein Tippen öffnet **Was ist
+neu**, **✕** schließt sie. **Nach einem Update** → **Nichts anzeigen** in **Was ist neu** schaltet sie aus. Eine neue
+Installation sagt nichts.
 
 ### Benachrichtigt, wenn eine neue Version da ist {#release-notice}
 

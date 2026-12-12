@@ -485,7 +485,15 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
               />
             ) : null}
             {message.sticker ? (
-              <StickerView name={message.sticker} fallback={message.text} play={plays} tap onLongPress={() => acts.menu(message)} />
+              <>
+                <StickerView name={message.sticker} fallback={message.text} play={plays} tap onLongPress={() => acts.menu(message)} />
+                {/* The bell sent as a nudge (#192): said under it, who nudged whom. */}
+                {message.ping ? (
+                  <Text variant="caption" tone="muted" style={{ textAlign: message.mine ? 'right' : 'left' }}>
+                    {message.mine ? t('You nudged {name}', { name }) : t('{name} nudged you', { name })}
+                  </Text>
+                ) : null}
+              </>
             ) : message.file?.sticker ? (
               <PhotoSticker uri={photo} status={comingText(message.file, taking)} />
             ) : message.place ? (

@@ -56,6 +56,9 @@ import { spaceGroupsAt } from '../lib/space-groups';
 import { armReminders, myNotes, onNotesChanged, writeNote, type Note } from '../lib/myself';
 import { CURRENT_BUILD } from '../lib/release-look';
 import { loadNotice, onNotice, shownRelease, type Told } from '../lib/release-notice';
+import Constants from 'expo-constants';
+import { whatsNewFor } from '../lib/whats-new';
+import { toldNow, toldSeen } from '../lib/whats-new-told';
 import { setNoticeRows } from '../lib/in-app-notice';
 import { buildInbox, filterInbox, groupRows, inboxParts, matrixInboxRows, mergeRows, nostrInboxRows, rowOn, showsIn, shownName, tabUnread, xmppInboxRows, type InboxGroup, type InboxRow, type InboxShow, type InboxSms } from '../lib/inbox';
 import { askReadAll, readAll as readRows, toRead, toReadIn } from '../lib/read-all';
@@ -370,6 +373,21 @@ function Home() {
       off();
     };
   }, []);
+  // Erevos was updated (#191): said once at the top of the chats, until opened or closed (lib/whats-new-told.ts).
+  const [updated, setUpdated] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    const running = whatsNewFor(APP_VERSION).find((v) => v.version === APP_VERSION);
+    void toldNow(APP_VERSION, CURRENT_BUILD, (running?.forYou.length ?? 0) > 0).then((v) => live && setUpdated(v), () => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
+  const updatedSeen = (open: boolean) => {
+    setUpdated(null);
+    void toldSeen(APP_VERSION, CURRENT_BUILD).catch(() => undefined);
+    if (open) router.push('/whats-new');
+  };
   // The notes, read again whenever they change; reminders still to come are asked of the phone
   // again, as after a backup was put back.
   useEffect(() => {
@@ -1216,6 +1234,7 @@ function Home() {
       {receivesAway && !clear && listed.length > 0 && !query.trim() && !archiveOn && (show === 'all' || show === 'erevos') ? <ReceiveReadyLine served={!erevosOn || relay === 'ready'} /> : null}
       {/* A new Erevos, then Chat with myself, stay first, whatever comes in, but for one network alone and a search. */}
       {release && !query.trim() && !archiveOn && (show === 'all' || show === 'erevos') ? <ReleaseRow release={release} /> : null}
+      {updated && !release && !query.trim() && !archiveOn && (show === 'all' || show === 'erevos') ? <UpdatedRow version={updated} onOpen={() => updatedSeen(true)} onClose={() => updatedSeen(false)} /> : null}
       {erevosOn && notes !== null && !query.trim() && !archiveOn && (show === 'erevos' || (show === 'all' && (everyRow?.length ?? 0) === 0)) ? <MyselfRow notes={notes} /> : null}
     </View>
   );
@@ -1654,6 +1673,7 @@ function IconButton({ label, onPress, children }: { label: string; onPress: () =
 }
 
 const EREVOS_FACE = require('../assets/icon/favicon.png');
+const APP_VERSION = Constants.expoConfig?.version ?? '0.0.0';
 
 // A new Erevos, as a message from Erevos itself at the top of the chats: in amber with a mark until
 // Updates was opened, then plainly, until it is installed.
@@ -1695,6 +1715,32 @@ function ReleaseRow({ release }: { release: Told & { seen: boolean } }) {
         </View>
       </View>
     </Pressable>
+  );
+}
+
+// Erevos was updated (#191), as a message from Erevos itself at the top of the chats: a tap opens
+// What's new, its × closes it; either way it goes until the next update.
+function UpdatedRow({ version, onOpen, onClose }: { version: string; onOpen: () => void; onClose: () => void }) {
+  const styles = useStyles(makeStyles);
+  const { colors } = useTheme();
+  const said = t('Erevos was updated to {version}. Tap to see what is new.', { version });
+  return (
+    <View style={styles.row}>
+      <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${editionName(EDITION)}, ${said}`} style={({ pressed }) => [{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md }, pressed && styles.pressed]}>
+        <Image source={EREVOS_FACE} style={{ width: 52, height: 52, borderRadius: 26 }} accessibilityIgnoresInvertColors />
+        <View style={styles.rowBody}>
+          <Text variant="bodyStrong" numberOfLines={1} style={styles.rowName}>
+            {editionName(EDITION)}
+          </Text>
+          <Text numberOfLines={2} variant="caption" color={colors.accentText} style={styles.preview}>
+            {said}
+          </Text>
+        </View>
+      </Pressable>
+      <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('Close')} style={({ pressed }) => [{ padding: space.xs }, pressed && styles.pressed]}>
+        <CloseIcon color={colors.textFaint} size={18} />
+      </Pressable>
+    </View>
   );
 }
 

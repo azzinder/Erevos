@@ -1780,6 +1780,10 @@ stickers) :
   gourmandises bougent un peu pendant quelques secondes quand ils arrivent et quand on appuie dessus, puis se reposent ;
   avec le réglage de réduction des animations du téléphone activé, ils restent immobiles. Les mots s’affichent dans la
   langue de l’app.
+- **Petit coup :** envoie l’autocollant de la cloche comme un petit coup, chiffré de bout en bout comme tout message.
+  Dessous, la discussion dit **Tu as donné un petit coup à NOM** ou **NOM t’a donné un petit coup**, et son téléphone
+  vibre deux fois à l’arrivée pendant qu’Erevos s’affiche, sauf si la discussion est en sourdine. Un au plus toutes les
+  10 secondes. Un Erevos d’avant montre la cloche.
 - **En image :** dans une discussion d’un autre réseau qui ne prend que des images, un sticker intégré part à la place
   comme son image : 512 sur 512 sur fond transparent, dessinée sur ton téléphone ou ton ordinateur à partir des mêmes
   formes, au repos, ses mots dans la langue de l’app. Rien n’est téléchargé pour la faire.
@@ -3918,17 +3922,20 @@ où changer l’horloge ne peut pas la raccourcir.
 
 ### Captures d’écran
 
-Avec le verrou par mot de passe activé, Android tient Erevos à l’écart des captures d’écran, des enregistrements d’écran
-et des applis récentes : là, le dernier écran d’Erevos apparaît vide, si bien que celui qui tient un moment le téléphone
-déverrouillé n’y voit pas tes discussions. Sous **Réglages** → **Confidentialité et sécurité** → **Captures d’écran**,
-**Désactiver** permet de nouveau les captures d’écran (pour en envoyer une, par exemple), et **Activer** rétablit la
-protection. Tant qu’il est activé, les discussions masquées en restent aussi à l’écart, même dans un espace sans verrou par mot de
-passe ; désactivé, les captures fonctionnent aussi dans ces discussions. Le réglage est celui du téléphone, le même dans chaque espace. Sur un ordinateur et dans l’app web, il n’existe
-pas.
+Dans **Réglages** → **Confidentialité et sécurité** → **Captures d’écran** (Android), tu choisis quand Erevos reste
+hors des captures d’écran, des enregistrements d’écran et des applis récentes, où son dernier écran apparaît alors vide :
 
-**Pourquoi :** sans cela, le dernier écran d’Erevos reste comme une image parmi les applis récentes jusqu’à ce qu’Erevos
-s’ouvre de nouveau, donc les discussions masquées en restent toujours à l’écart, pour ne jamais s’y montrer sans leur
-code PIN. Le réglage est le même dans chaque espace pour qu’il ne dise rien de l’espace qui s’est ouvert.
+- **Désactivé :** les captures marchent partout.
+- **Avec un verrou par mot de passe** (comme avant) : dans un espace avec le verrou par mot de passe, et dans les discussions cachées de chaque espace.
+- **Toujours :** chaque écran d’Erevos, dans chaque espace, dès l’écran du mot de passe, les appels aussi.
+
+Quoi que tu choisisses, une discussion réglée sur **Bloquer les captures d’écran** et une photo à voir une fois restent
+hors des captures. L’écran d’appel du téléphone lui-même suit aussi ce réglage{+, comme l’écran d’un appel par Matrix}. Le
+réglage est celui du téléphone, le même dans chaque espace. Sur un ordinateur et dans l’appli web, il n’existe pas.
+
+**Pourquoi :** sans lui, le dernier écran d’Erevos reste comme une image dans les applis récentes jusqu’à ce qu’Erevos
+s’ouvre à nouveau, et qui tient un instant le téléphone déverrouillé y voit tes discussions. Le réglage est le même
+dans chaque espace pour ne rien dire de l’espace qui s’est ouvert.
 
 ### Empreinte digitale ou visage
 
@@ -5407,6 +5414,10 @@ version a changé, la plus récente d’abord, sous son seul numéro ; la versio
 version ajoute la sienne. Le CHANGELOG du code source raconte chaque changement en entier.
 Chaque version, là-bas comme ici, dit d’abord ce qui change **Pour toi**, ce que tu vois et utilises, puis ce qui a
 changé **Sous le capot** : corrections, vitesse, batterie et sécurité à l’intérieur.
+
+Après une mise à jour, la première fois qu’Erevos s’ouvre, une ligne d’Erevos au-dessus des discussions le dit : un
+toucher ouvre **Nouveautés**, **✕** la ferme. **Après une mise à jour** → **Ne rien dire** dans **Nouveautés** la coupe.
+Une nouvelle installation ne dit rien.
 
 ### Prévenu quand une nouvelle version sort {#release-notice}
 

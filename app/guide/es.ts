@@ -1687,6 +1687,9 @@ los stickers):
   nada. Un Erevos anterior a esto muestra su emoji en su lugar. Todos menos las frases y los antojos se mueven un poco
   durante unos segundos al llegar y al tocarlos, y luego se quedan quietos; con el ajuste de reducir el movimiento del
   teléfono activado, se quedan quietos. Las frases aparecen en el idioma de la app.
+- **Toque:** envía el sticker de la campana como un toque, cifrado de extremo a extremo como cualquier mensaje. Debajo
+  el chat dice **Diste un toque a NOMBRE** o **NOMBRE te dio un toque**, y su teléfono vibra dos veces al llegar mientras
+  Erevos se ve, salvo que el chat esté silenciado. Uno como mucho cada 10 segundos. Un Erevos anterior muestra la campana.
 - **Como imagen:** en un chat de otra red que solo acepta imágenes, un sticker de los que trae Erevos va en su lugar
   como su imagen: 512 por 512 con fondo transparente, dibujada en tu teléfono o tu ordenador con las mismas formas,
   quieta, con sus palabras en el idioma de la app. No se descarga nada para hacerla.
@@ -3733,17 +3736,19 @@ contraseña va antes de que se abra ningún espacio, y la espera se mide donde m
 
 ### Capturas de pantalla
 
-Con el bloqueo con contraseña activado, Android deja Erevos fuera de las capturas de pantalla, las grabaciones de
-pantalla y las apps recientes: ahí la última pantalla de Erevos aparece en blanco, así que quien tenga un momento el
-teléfono desbloqueado no ve tus chats en ella. En **Ajustes** → **Privacidad y seguridad** → **Capturas de pantalla**,
-**Desactivar** deja que las capturas vuelvan a funcionar (para enviar una, por ejemplo), y **Activar** lo restablece.
-Mientras está activado, los chats ocultos también se quedan fuera, incluso en un espacio sin bloqueo con contraseña;
-desactivado, las capturas funcionan en ellos también. El ajuste es del
+En **Ajustes** → **Privacidad y seguridad** → **Capturas de pantalla** (Android) eliges cuándo Erevos queda fuera de
+las capturas, las grabaciones de pantalla y las apps recientes, donde su última pantalla aparece entonces en blanco:
+
+- **Desactivado:** las capturas funcionan en todas partes.
+- **Con bloqueo por contraseña** (como antes): en un espacio con el bloqueo por contraseña activo, y en los chats ocultos de cualquier espacio.
+- **Siempre:** todas las pantallas de Erevos, en todos los espacios, desde la pantalla de la contraseña, también las llamadas.
+
+Elijas lo que elijas, un chat con **Bloquear capturas de pantalla** y una foto para ver una vez quedan fuera. La pantalla de llamadas del propio teléfono sigue también el ajuste{+, y lo mismo la de una llamada por Matrix}. El ajuste es del
 teléfono, el mismo en todos los espacios. En un ordenador y en la app web no existe.
 
-**Por qué:** sin esto, la última pantalla de Erevos se queda como imagen entre las apps recientes hasta que Erevos se
-vuelve a abrir, así que los chats ocultos siempre se quedan fuera, para no aparecer nunca ahí sin su PIN. El ajuste es
-el mismo en todos los espacios para que no diga nada de qué espacio se abrió.
+**Por qué:** sin él, la última pantalla de Erevos queda como imagen en las apps recientes hasta que Erevos vuelve a
+abrirse, así que quien sostenga un momento el teléfono desbloqueado ve allí tus chats. El ajuste es el mismo en todos
+los espacios para que no diga nada de qué espacio se abrió.
 
 ### Huella o cara
 
@@ -5132,6 +5137,10 @@ versión, la más nueva primero, solo por su número; la versión que tienes dic
 suyo. El CHANGELOG del código fuente cuenta cada cambio en detalle.
 Cada versión, allí como aquí, dice primero qué cambia **Para ti**, lo que ves y usas, y luego qué cambió
 **Bajo el capó**: arreglos, velocidad, batería y seguridad por dentro.
+
+Tras una actualización, la primera vez que se abre Erevos, una línea de Erevos encima de los chats lo dice: un toque
+abre **Novedades** y **✕** la cierra. **Tras una actualización** → **No decir nada** en **Novedades** la desactiva. Una
+instalación nueva no dice nada.
 
 ### Aviso cuando sale una versión nueva {#release-notice}
 

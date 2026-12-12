@@ -1614,6 +1614,9 @@ Pod **+** ima više za slanje od fotografija i datoteka (smajli na kraju polja z
   ne preuzima. Erevos od prije ovoga umjesto nje prikazuje njen emoji. Sve osim riječi i poslastica malo se pomjeraju
   nekoliko sekundi kad stignu i kad ih dodirnete, a zatim miruju; s uključenom postavkom telefona za smanjenje pokreta
   ostaju mirne. Riječi se prikazuju na jeziku aplikacije.
+- **Bocni:** šalje stiker zvona kao bocanje, šifrovano s kraja na kraj kao svaka poruka. Ispod razgovor kaže
+  **Bocnuo si IME** ili **IME te bocnuo**, a njegov telefon dvaput zavibrira kad stigne dok se Erevos vidi, osim ako je
+  razgovor utišan. Najviše jedno svakih 10 sekundi. Erevos od prije prikazuje zvono.
 - **Kao slika:** u razgovoru na drugoj mreži koja prima samo slike, ugrađena naljepnica ide umjesto toga kao njena
   slika: 512 sa 512 s prozirnom pozadinom, iscrtana na vašem telefonu ili računaru iz istih oblika, mirna, s riječima na
   jeziku aplikacije. Ništa se ne preuzima da bi se napravila.
@@ -3555,17 +3558,19 @@ dolazi prije nego što se otvori bilo koji prostor, a čekanje se mjeri tamo gdj
 
 ### Snimci ekrana
 
-S uključenim zaključavanjem lozinkom, Android drži Erevos izvan snimaka ekrana, snimanja ekrana i nedavnih aplikacija:
-tamo je posljednji ekran Erevosa prazan, pa onaj ko na trenutak drži otključan telefon u njemu ne vidi vaše razgovore.
-Pod **Postavke** → **Privatnost i sigurnost** → **Snimci ekrana**, **Isključi** ponovo omogućava snimke ekrana (da
-pošaljete neki, na primjer), a **Uključi** vraća zaštitu. Dok je uključena, i skriveni
-razgovori ostaju izvan njih, čak i u prostoru bez zaključavanja lozinkom; isključena, snimci ekrana rade i u njima.
-Postavka pripada telefonu i ista je u
-svakom prostoru. Na računaru i u web-aplikaciji ne postoji.
+U **Podešavanja** → **Privatnost i sigurnost** → **Snimci ekrana** (Android) biraš kada Erevos ostaje izvan snimaka
+ekrana, snimanja ekrana i nedavnih aplikacija, gdje se njegov posljednji ekran tada vidi prazan:
 
-**Zašto:** bez nje, posljednji ekran Erevosa ostaje kao slika među nedavnim aplikacijama dok se Erevos ponovo ne
-otvori, pa skriveni razgovori uvijek ostaju izvan, da se nikad tamo ne prikažu bez svog PIN-a. Postavka je ista u
-svakom prostoru kako ne bi ništa govorila o tome koji se prostor otvorio.
+- **Isključeno:** snimci ekrana rade svuda.
+- **Sa zaključavanjem lozinkom** (kao prije): u prostoru sa uključenim zaključavanjem lozinkom, i u skrivenim razgovorima u svakom prostoru.
+- **Uvijek:** svaki ekran Erevosa, u svakom prostoru, od ekrana lozinke nadalje, i pozivi.
+
+Šta god izabereš, razgovor sa **Blokiraj snimke ekrana** i fotografija za jedno gledanje ostaju izvan njih. Ekran poziva samog telefona takođe prati ovo podešavanje{+, kao i ekran poziva preko Matrixa}. Podešavanje je telefonovo, isto u svakom
+prostoru. Na računaru i u web aplikaciji ne postoji.
+
+**Zašto:** bez njega posljednji ekran Erevosa ostaje kao slika u nedavnim aplikacijama dok se Erevos ponovo ne otvori,
+pa ko na trenutak drži otključan telefon tamo vidi tvoje razgovore. Podešavanje je isto u svakom prostoru da ne bi
+odalo koji se prostor otvorio.
 
 ### Otisak prsta ili lice
 
@@ -4892,6 +4897,10 @@ promijenila, najnovija prva, samo po svom broju; verzija koju imate kaže **Ova 
 CHANGELOG izvornog koda opisuje svaku promjenu u cijelosti.
 Svaka verzija, tamo kao i ovdje, prvo kaže šta se mijenja **Za vas**, ono što vidite i koristite, a zatim šta se
 promijenilo **Ispod haube**: ispravke, brzina, baterija i sigurnost iznutra.
+
+Nakon ažuriranja, kad se Erevos prvi put otvori, red od Erevosa iznad razgovora to kaže: dodir otvara **Šta je
+novo**, **✕** ga zatvara. **Nakon ažuriranja** → **Ne reci ništa** u **Šta je novo** ga isključuje. Nova instalacija ne
+kaže ništa.
 
 ### Obavijest kad izađe nova verzija {#release-notice}
 

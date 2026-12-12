@@ -21,7 +21,7 @@ import { DESKTOP } from '../lib/desktop';
 import { iconNumberOn, setIconNumberOn } from '../lib/icon-number';
 import { mark, t } from '../lib/i18n';
 import { myNameAt, setMyNameAt } from '../lib/my-name';
-import { CAN_KEEP_PRIVATE, keepPrivate, loadScreenPrivacy, saveScreenPrivacy } from '../lib/screen-privacy';
+import { CAN_KEEP_PRIVATE, keepPrivate, loadScreenPrivacyMode, lockKeeps, saveScreenPrivacyMode, type ScreenPrivacy } from '../lib/screen-privacy';
 import { PUSH_AVAILABLE } from '../lib/web-push';
 import { setLastSeen, setTellOpen } from '../lib/space-chats';
 import { spaceGroupsAt } from '../lib/space-groups';
@@ -90,8 +90,8 @@ export default function Security() {
   // Whether a fingerprint or face opens Erevos: null where the phone cannot.
   const [biometric, setBiometric] = useState<boolean | null>(null);
 
-  // Whether this phone keeps a locked space out of screenshots (lib/screen-privacy.ts).
-  const [screenPrivate, setScreenPrivate] = useState<boolean | null>(null);
+  // When this phone keeps Erevos out of screenshots: never, with a password lock, always (lib/screen-privacy.ts, #190).
+  const [screenPrivate, setScreenPrivate] = useState<ScreenPrivacy | null>(null);
   // Whether the space's contacts see when it was last open, and it sees theirs (lib/last-seen.ts).
   const [lastSeen, setLastSeenShown] = useState<boolean | null>(null);
   const [tellOpen, setTellOpenShown] = useState(true);
@@ -103,7 +103,7 @@ export default function Security() {
   const reload = async () => {
     setConfig(await loadLockConfig());
     setBiometric(biometricSealer.available() ? await biometricOn(biometricSealer) : null);
-    setScreenPrivate(await loadScreenPrivacy());
+    setScreenPrivate(await loadScreenPrivacyMode());
     const data = await loadCurrentSpaceData().catch(() => null);
     setLastSeenShown(data?.lastSeen ?? null);
     setTellOpenShown(data?.tellOpen ?? true);
@@ -130,10 +130,10 @@ export default function Security() {
     setTellOpenShown(on);
   }
 
-  async function setScreenPrivacy(on: boolean) {
-    await saveScreenPrivacy(on);
-    keepPrivate('lock', on);
-    setScreenPrivate(on);
+  async function setScreenPrivacy(mode: ScreenPrivacy) {
+    await saveScreenPrivacyMode(mode);
+    keepPrivate('lock', lockKeeps(mode, true, locked));
+    setScreenPrivate(mode);
   }
   const firstRead = () => {
     setReadError(null);
@@ -327,16 +327,21 @@ export default function Security() {
         <>
           {part ? null : <SectionTitle title={t('Screenshots')} />}
           <Card>
-            <Text variant="caption" tone="muted" style={hint}>
-              {screenPrivate
-                ? t('On: Erevos stays out of screenshots, screen recordings and the recent apps, so no one sees its last screen there.')
-                : t('Off: screenshots work, and the recent apps show the last screen of Erevos.')}{' '}
-              {locked ? '' : `${t('It counts in a space with a password lock: this one has none, so screenshots of it work.')} `}
-              {t('While it is on, hidden chats stay out of them too.')}
-            </Text>
             <Row wrap>
-              <Button title={screenPrivate ? t('Turn off') : t('Turn on')} kind="secondary" compact onPress={() => void setScreenPrivacy(!screenPrivate)} />
+              <Chip label={t('Off')} selected={screenPrivate === 'off'} onPress={() => void setScreenPrivacy('off')} />
+              <Chip label={t('With a password lock')} selected={screenPrivate === 'locked'} onPress={() => void setScreenPrivacy('locked')} />
+              <Chip label={t('Always')} selected={screenPrivate === 'always'} onPress={() => void setScreenPrivacy('always')} />
             </Row>
+            <Text variant="caption" tone="muted" style={hint}>
+              {screenPrivate === 'off'
+                ? t('Off: screenshots work, and the recent apps show the last screen of Erevos.')
+                : screenPrivate === 'always'
+                  ? t('Always: every screen of Erevos stays out of screenshots, screen recordings and the recent apps, the password screen and calls too, in every space.')
+                  : t('On: Erevos stays out of screenshots, screen recordings and the recent apps, so no one sees its last screen there.')}{' '}
+              {screenPrivate === 'locked' && !locked ? `${t('It counts in a space with a password lock: this one has none, so screenshots of it work.')} ` : ''}
+              {screenPrivate === 'off' ? '' : t('While it is on, hidden chats stay out of them too.')}{' '}
+              {t('A chat set to keep screenshots out, and a photo seen once, stay out of them whatever this says.')}
+            </Text>
           </Card>
         </>
       ) : null}

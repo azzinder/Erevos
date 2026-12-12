@@ -1690,6 +1690,10 @@ sticker):
   niente. Un Erevos di prima di questa funzione mostra invece la sua emoji. Tutti tranne le parole e le golosità si
   muovono un po’ per qualche secondo quando arrivano e quando li tocchi, poi stanno fermi; con l’impostazione del
   telefono che riduce le animazioni attiva, restano fermi. Le parole appaiono nella lingua dell’app.
+- **Colpetto:** invia lo sticker della campanella come colpetto, cifrato end-to-end come ogni messaggio. Sotto, la chat
+  dice **Hai dato un colpetto a NOME** o **NOME ti ha dato un colpetto**, e il suo telefono vibra due volte all’arrivo
+  mentre Erevos è in vista, a meno che la chat sia silenziata. Al massimo uno ogni 10 secondi. Un Erevos di prima mostra
+  la campanella.
 - **Come immagine:** in una chat di un’altra rete che accetta solo immagini, uno sticker integrato parte invece come la
   sua immagine: 512 per 512 con sfondo trasparente, disegnata sul tuo telefono o computer dalle stesse forme, ferma, con
   le parole nella lingua dell’app. Non viene scaricato niente per farla.
@@ -3746,18 +3750,19 @@ può accorciarla.
 
 ### Screenshot
 
-Con il blocco con password attivo, Android tiene Erevos fuori dagli screenshot, dalle registrazioni dello schermo e
-dalle app recenti: lì l’ultima schermata di Erevos appare vuota, così chi ha in mano per un momento il telefono
-sbloccato non vi vede le tue chat. In
-**Impostazioni** → **Privacy e sicurezza** → **Screenshot**, **Disattiva** fa funzionare di nuovo gli screenshot (per
-inviarne uno, per esempio), e **Attiva** ripristina la protezione. Finché è attiva, anche le chat
-nascoste restano fuori da essi, pure in uno spazio senza blocco con password; disattivata, gli screenshot funzionano
-anche in quelle. L’impostazione è del telefono,
-la stessa in ogni spazio. Su un computer e nella web app non esiste.
+In **Impostazioni** → **Privacy e sicurezza** → **Screenshot** (Android) scegli quando Erevos resta fuori da
+screenshot, registrazioni dello schermo e app recenti, dove la sua ultima schermata appare allora vuota:
 
-**Perché:** senza, l’ultima schermata di Erevos resta come immagine tra le app recenti finché Erevos non si riapre,
-quindi le chat nascoste restano sempre fuori, per non apparire mai lì senza il loro PIN. L’impostazione è la stessa in
-ogni spazio così che non dica nulla di quale spazio si è aperto.
+- **Disattivato:** gli screenshot funzionano ovunque.
+- **Con blocco a password** (come prima): in uno spazio con il blocco a password attivo, e nelle chat nascoste di ogni spazio.
+- **Sempre:** ogni schermata di Erevos, in ogni spazio, dalla schermata della password in poi, anche le chiamate.
+
+Qualunque cosa scegli, una chat con **Blocca gli screenshot** e una foto da vedere una volta restano fuori. Anche la schermata di chiamata del telefono stesso segue l’impostazione{+, come quella di una chiamata via Matrix}.
+L’impostazione è del telefono, uguale in ogni spazio. Su un computer e nella web app non esiste.
+
+**Perché:** senza, l’ultima schermata di Erevos resta come immagine nelle app recenti finché Erevos non si riapre, e chi
+tiene un attimo il telefono sbloccato ci vede le tue chat. L’impostazione è uguale in ogni spazio perché non dica nulla
+di quale spazio si è aperto.
 
 ### Impronta o volto
 
@@ -5150,6 +5155,10 @@ cambiato ogni versione, dalla più recente, con il solo numero; la versione che 
 versione aggiunge la sua. Il CHANGELOG del codice sorgente racconta ogni modifica per intero.
 Ogni versione, lì come qui, dice prima cosa cambia **Per te**, ciò che vedi e usi, poi cosa è cambiato **Sotto il
 cofano**: correzioni, velocità, batteria e sicurezza all’interno.
+
+Dopo un aggiornamento, la prima volta che Erevos si apre, una riga di Erevos sopra le chat lo dice: un tocco apre
+**Novità**, **✕** la chiude. **Dopo un aggiornamento** → **Non dire niente** in **Novità** la spegne. Una nuova
+installazione non dice niente.
 
 ### Avvisato quando esce una nuova versione {#release-notice}
 

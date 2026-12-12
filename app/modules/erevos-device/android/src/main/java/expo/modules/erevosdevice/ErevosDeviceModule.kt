@@ -67,15 +67,18 @@ class ErevosDeviceModule : Module() {
       true
     }
 
-    // Keeps the app's window out of screenshots, screen recordings and the recent apps preview
-    // while `on` (FLAG_SECURE), on the main thread. False when no activity is showing; a new one,
-    // as when Erevos comes back after being swiped away, gets it when the app says again.
+    // Keeps Erevos's windows out of screenshots, screen recordings and the recent apps preview
+    // while `on` (FLAG_SECURE): the one showing now and every activity made or brought to the
+    // front after it, a call's screen too (SecureScreens.kt). False when no activity is showing.
     Function("setSecure") { on: Boolean ->
       val activity = appContext.currentActivity ?: return@Function false
-      activity.runOnUiThread {
-        if (on) activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        else activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-      }
+      SecureScreens.ask(on, activity)
+    }
+
+    // Screenshots set to Always (lib/screen-privacy.ts): kept on the phone, so a screen that opens
+    // before the app's code runs, as the phone's call screen does, is kept out too.
+    Function("setSecureAlways") { on: Boolean ->
+      SecureScreens.setAlways(context, on)
       true
     }
 
@@ -85,6 +88,7 @@ class ErevosDeviceModule : Module() {
     // `after` in ms, under 0 for no longer; `ground` the look's ground colour, as Android has colours.
     OnCreate {
       Curtain.register(context?.applicationContext as? Application)
+      SecureScreens.register(context?.applicationContext as? Application)
       LivePlace.listener = { what -> sendEvent("onLivePlace", what) }
     }
 

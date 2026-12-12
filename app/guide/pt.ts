@@ -1682,6 +1682,10 @@ figurinhas):
   nada é baixado nunca. Um Erevos de antes disso mostra o emoji dela no lugar. Todas, menos as frases e as gostosuras,
   se mexem um pouco por alguns segundos quando chegam e quando são tocadas, e depois param; com a configuração de
   reduzir movimento do celular ativada, ficam paradas. As frases aparecem no idioma do app.
+- **Cutucar:** envia a figurinha do sino como uma cutucada, criptografada de ponta a ponta como qualquer mensagem.
+  Embaixo, a conversa diz **Você cutucou NOME** ou **NOME cutucou você**, e o telefone da outra pessoa vibra duas vezes
+  ao chegar enquanto o Erevos aparece, a não ser que a conversa esteja silenciada. No máximo uma a cada 10 segundos. Um
+  Erevos de antes mostra o sino.
 - **Como imagem:** numa conversa de outra rede que só aceita imagens, uma figurinha embutida vai no lugar como a imagem
   dela: 512 por 512 com fundo transparente, desenhada no seu celular ou computador a partir das mesmas formas, parada,
   com as palavras dela no idioma do app. Nada é baixado para fazê-la.
@@ -3708,16 +3712,19 @@ de qualquer espaço abrir, e a espera é medida onde mexer no relógio não pode
 
 ### Capturas de tela
 
-Com o bloqueio com senha ativado, o Android mantém o Erevos fora das capturas de tela, das gravações de tela e dos
-apps recentes: ali a última tela do Erevos aparece em branco, para que quem segura o celular desbloqueado por um
-momento não veja as suas conversas nela. Em **Configurações** → **Privacidade e segurança** → **Capturas de tela**,
-**Desativar** deixa as capturas de tela funcionarem de novo (para enviar uma, por exemplo), e **Ativar** traz a
-proteção de volta. Enquanto está ativada, as conversas ocultas também ficam fora delas, mesmo num espaço sem bloqueio com senha;
-desativada, as capturas de tela funcionam nelas também. A configuração é do celular, a mesma em todos os espaços. Num computador e no app web ela não existe.
+Em **Ajustes** → **Privacidade e segurança** → **Capturas de tela** (Android) você escolhe quando o Erevos fica fora
+de capturas de tela, gravações de tela e dos apps recentes, onde sua última tela aparece então em branco:
 
-**Por quê:** sem ela, a última tela do Erevos fica como uma imagem entre os apps recentes até o Erevos abrir de novo,
-por isso as conversas ocultas sempre ficam de fora, para nunca aparecerem ali sem o PIN delas. A configuração é a
-mesma em todos os espaços para não dizer nada sobre qual espaço abriu.
+- **Desativado:** as capturas funcionam em todo lugar.
+- **Com bloqueio por senha** (como antes): num espaço com o bloqueio por senha ativo, e nas conversas ocultas de qualquer espaço.
+- **Sempre:** todas as telas do Erevos, em todos os espaços, a partir da tela da senha, as chamadas também.
+
+Seja qual for a escolha, uma conversa com **Bloquear capturas de tela** e uma foto para ver uma vez ficam de fora. A tela de chamadas do próprio telefone também segue o ajuste{+, assim como a de uma chamada pelo Matrix}. O ajuste é do telefone, o
+mesmo em todos os espaços. No computador e no app web ele não existe.
+
+**Por quê:** sem ele, a última tela do Erevos fica como imagem nos apps recentes até o Erevos abrir de novo, e quem
+segurar por um momento o telefone desbloqueado vê ali suas conversas. O ajuste é o mesmo em todos os espaços para não
+dizer nada sobre qual espaço abriu.
 
 ### Impressão digital ou rosto
 
@@ -5090,6 +5097,10 @@ cada versão mudou, a mais nova primeiro, só pelo número dela; a versão que v
 acrescenta a sua. O CHANGELOG do código-fonte conta cada mudança por inteiro.
 Cada versão, lá como aqui, diz primeiro o que muda **Para você**, o que você vê e usa, e depois o que mudou
 **Nos bastidores**: correções, velocidade, bateria e segurança por dentro.
+
+Depois de uma atualização, na primeira vez que o Erevos abre, uma linha do Erevos acima das conversas avisa: um toque
+abre **Novidades**, **✕** fecha. **Depois de uma atualização** → **Não dizer nada** em **Novidades** desliga. Uma
+instalação nova não diz nada.
 
 ### Aviso quando sai uma versão nova {#release-notice}
 

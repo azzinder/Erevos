@@ -146,13 +146,20 @@ export function checkedRounds(value: unknown): Rounds | null {
  */
 export type Taking = { tag: string; f?: true };
 
-export type Carried = { sticker?: string; place?: Place; poll?: Poll; preview?: Preview; forwarded?: true; pin?: Pin; vote?: Vote; edit?: Edit; typing?: true; ri?: RelayOffer; intro?: IntroSignal; piece?: string; pay?: Pay; settled?: Paid; card?: string; close?: Close; rounds?: Rounds; taking?: Taking; live?: Live; outing?: OutingSignal; tl?: LinkSignal };
+export type Carried = { ping?: true; sticker?: string; place?: Place; poll?: Poll; preview?: Preview; forwarded?: true; pin?: Pin; vote?: Vote; edit?: Edit; typing?: true; ri?: RelayOffer; intro?: IntroSignal; piece?: string; pay?: Pay; settled?: Paid; card?: string; close?: Close; rounds?: Rounds; taking?: Taking; live?: Live; outing?: OutingSignal; tl?: LinkSignal };
+
+/**
+ * A nudge (#192, an idea from Wire's ping): the bell sticker, with `ping` beside its name. An Erevos
+ * from before shows the bell, as any sticker; this one shows it as a nudge, and the phone it comes
+ * to vibrates as it comes, while Erevos shows (lib/nudge.ts).
+ */
+export const PING_STICKER = 'bell';
 
 /** A backup piece's text (lib/backup-pieces.ts), as it is carried. */
 export const isPieceText = (v: unknown): v is string => typeof v === 'string' && /^erevos-piece:[A-Za-z0-9_-]{447}$/.test(v);
 
 /** What of a message's parts is carried with its words, as lock/history.ts keeps them, to seal it again (lib/waiting.ts). */
-export type Content = Pick<Carried, 'sticker' | 'place' | 'poll' | 'preview' | 'pay' | 'card'> & { forwarded?: boolean };
+export type Content = Pick<Carried, 'sticker' | 'place' | 'poll' | 'preview' | 'pay' | 'card'> & { forwarded?: boolean; ping?: boolean };
 
 export const MAX_QUESTION = 300;
 export const MAX_OPTION = 100;
@@ -203,6 +210,8 @@ export function carriedOf(value: Record<string, unknown>): Carried {
     ...(live ? { live } : {}),
     ...(outing ? { outing } : {}),
     ...(isStickerName(value.sticker) ? { sticker: value.sticker } : {}),
+    // A nudge (#192) is the bell sticker, sent so: a lone flag is none.
+    ...(value.ping === true && value.sticker === PING_STICKER ? { ping: true as const } : {}),
     ...(place ? { place } : {}),
     ...(poll ? { poll } : {}),
     ...(preview ? { preview } : {}),
@@ -224,15 +233,15 @@ export function carriedOf(value: Record<string, unknown>): Carried {
 }
 
 /** What a kept message carries with its words, as it goes again. */
-export function contentOf({ sticker, place, poll, preview, pay, forwarded, card }: Content): Carried {
-  return carriedOf({ sticker, place, poll, preview, pay, forwarded, card });
+export function contentOf({ sticker, place, poll, preview, pay, forwarded, card, ping }: Content): Carried {
+  return carriedOf({ sticker, place, poll, preview, pay, forwarded, card, ping });
 }
 
 /** What a message may carry, as sealed: with words (`words`), what goes with them; with none, a signal only. */
 export function toCarry(carried: Carried, words: boolean): Carried {
-  const { sticker, place, poll, preview, forwarded, pin, vote, edit, typing, ri, intro, piece, pay, settled, card, close, rounds, taking, live, outing, tl } = carriedOf(carried);
+  const { ping, sticker, place, poll, preview, forwarded, pin, vote, edit, typing, ri, intro, piece, pay, settled, card, close, rounds, taking, live, outing, tl } = carriedOf(carried);
   const asks = intro?.s === 'ask';
-  if (words) return { ...(sticker ? { sticker } : {}), ...(place ? { place } : {}), ...(poll ? { poll } : {}), ...(pay ? { pay } : {}), ...(card ? { card } : {}), ...(preview ? { preview } : {}), ...(forwarded ? { forwarded } : {}), ...(asks ? { intro } : {}), ...(piece ? { piece } : {}) };
+  if (words) return { ...(ping ? { ping } : {}), ...(sticker ? { sticker } : {}), ...(place ? { place } : {}), ...(poll ? { poll } : {}), ...(pay ? { pay } : {}), ...(card ? { card } : {}), ...(preview ? { preview } : {}), ...(forwarded ? { forwarded } : {}), ...(asks ? { intro } : {}), ...(piece ? { piece } : {}) };
   return { ...(pin ? { pin } : {}), ...(vote ? { vote } : {}), ...(close ? { close } : {}), ...(settled ? { settled } : {}), ...(edit ? { edit } : {}), ...(typing ? { typing } : {}), ...(ri ? { ri } : {}), ...(intro && !asks ? { intro } : {}), ...(rounds ? { rounds } : {}), ...(taking ? { taking } : {}), ...(live ? { live } : {}), ...(outing ? { outing } : {}), ...(tl ? { tl } : {}) };
 }
 

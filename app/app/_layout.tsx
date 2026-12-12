@@ -118,7 +118,7 @@ import { screenAnimation } from '../lib/motion';
 import { ensureStyleFonts } from '../theme/fonts';
 import { loadSettingsShared, lookFrom, lookToShare, onSettingCame, onSettingNow, settingChanged, shareLanguage } from '../lib/sync/settings';
 import { DEFAULT_LOOK, loadLockScreenLook, saveLockScreenLook, type Look } from '../theme/look';
-import { keepPrivate, loadScreenPrivacy } from '../lib/screen-privacy';
+import { keepPrivate, lockKeeps, sayScreenPrivacy } from '../lib/screen-privacy';
 import { collectionLockAfter, collectionLocked } from '../lib/collection-play';
 import { forgetSealedPhotos } from '../components/sealed-photo';
 import { immichOpened, stopImmich } from '../lib/collection-immich';
@@ -224,16 +224,19 @@ export default function RootLayout() {
     lookRef.current = look;
   }, [look]);
   // A space with a password lock keeps its screens out of screenshots and the recent apps
-  // preview, unless turned off in Lock (lib/screen-privacy.ts).
-  const privateLock = phase.kind === 'open' && phase.passwordLock;
+  // preview, unless Screenshots is off; set to Always, every screen does, before a space opens
+  // too (lib/screen-privacy.ts). Read again as a space opens or closes.
+  const shotsOpen = phase.kind === 'open';
+  const privateLock = shotsOpen && phase.passwordLock;
   useEffect(() => {
     let live = true;
-    if (!privateLock) keepPrivate('lock', false);
-    else void loadScreenPrivacy().then((on) => live && keepPrivate('lock', on)).catch(() => undefined);
+    void sayScreenPrivacy()
+      .then((mode) => live && keepPrivate('lock', lockKeeps(mode, shotsOpen, privateLock)))
+      .catch(() => live && keepPrivate('lock', privateLock));
     return () => {
       live = false;
     };
-  }, [privateLock]);
+  }, [shotsOpen, privateLock]);
 
   const fail = useCallback((e: unknown) => {
     stopSpaceRunning();
