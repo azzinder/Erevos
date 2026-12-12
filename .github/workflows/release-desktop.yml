@@ -1,0 +1,330 @@
+# SPDX-FileCopyrightText: 2026 azzinder
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+name: release-desktop
+
+# Adds the computer's packages, Linux (pacman and AppImage), Windows (the installer) and the portable
+# app for a USB stick, to a release that went out without them, as its linux and windows jobs failed
+# (3.0.0-rc.13: their check that the app starts looked for "Get started", which the first start had
+# changed to "Start from the beginning"): on this repository and on the public download repository,
+# with the release's SHA256SUMS and notes made to list them. Built with the release's version and
+# build number the way release.yml's linux, windows and portable jobs build them, from the release's
+# own commit, or from the commit given, when the release's cannot build them (then a commit after
+# it on main whose change is only that: the notes then name it).
+# Only by hand: Actions, release-desktop, Run workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The release that has no computer packages, e.g. 3.0.0-rc.13.
+        required: true
+      commit:
+        description: Empty for the release's own commit; else the commit on main to build from, one whose only change after the release's is what let the packages fail.
+        required: false
+        default: ''
+
+permissions: {}
+
+concurrency:
+  group: release-linux
+  cancel-in-progress: false
+
+env:
+  EXPO_NO_TELEMETRY: "1"
+  # The plain Erevos, as release.yml builds it (docs/editions.md).
+  EREVOS_EDITION: erevos
+
+jobs:
+  # The release's build number, and the commit to build from.
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      build: ${{ steps.check.outputs.build }}
+      commit: ${{ steps.check.outputs.commit }}
+      tagged: ${{ steps.check.outputs.tagged }}
+    steps:
+      - name: Check the release is there and has none of them
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          WANTED: ${{ inputs.version }}
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          set -euo pipefail
+          version=${WANTED#v}
+          if [[ ! "$version" =~ ^[1-9][0-9]*\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(alpha|beta|rc)\.[1-9][0-9]*)?$ ]]; then
+            echo "::error::Not a version: $version. It looks like 3.0.0, or 4.0.0-rc.1."; exit 1
+          fi
+          gh release view "v$version" --json assets --jq '.assets[].name' > /dev/null || {
+            echo "::error::There is no release v$version"; exit 1; }
+          sums=$(gh release download "v$version" -p SHA256SUMS -O - 2>/dev/null || true)
+          for file in erevos-linux-x86_64.pacman erevos-linux-x86_64.AppImage erevos-windows-x64-setup.exe erevos-portable-x64.zip; do
+            if grep -q "  $file\$" <<< "$sums"; then echo "::error::v$version already has $file"; exit 1; fi
+          done
+          build=$(gh release download "v$version" -p version.json -O - | jq -er .build)
+          tagged=$(gh api "repos/$GH_REPO/commits/v$version" --jq .sha)
+          commit=$tagged
+          if [ -n "$COMMIT" ]; then
+            commit=$(gh api "repos/$GH_REPO/commits/$COMMIT" --jq .sha)
+            # Only a commit on main that comes after the release's.
+            [ "$(gh api "repos/$GH_REPO/compare/$tagged...$commit" --jq .status)" = ahead ] || {
+              echo "::error::${commit::7} does not come after the release's commit ${tagged::7}"; exit 1; }
+            [ "$(gh api "repos/$GH_REPO/compare/$commit...main" --jq .status)" != diverged ] &&
+              [ "$(gh api "repos/$GH_REPO/compare/$commit...main" --jq .status)" != behind ] || {
+              echo "::error::${commit::7} is not on main"; exit 1; }
+            echo "Changed since the release's commit:"
+            gh api "repos/$GH_REPO/compare/$tagged...$commit" --jq '.files[].filename'
+          fi
+          echo "v$version: build $build, built from ${commit::7} (the release's ${tagged::7})."
+          { echo "version=$version"; echo "build=$build"; echo "commit=$commit"; echo "tagged=$tagged"; } >> "$GITHUB_OUTPUT"
+
+  # As release.yml's linux job, with the desktop web build handed to the windows job as an artifact.
+  linux:
+    needs: release
+    env:
+      EREVOS_VERSION: ${{ needs.release.outputs.version }}
+      EREVOS_BUILD: ${{ needs.release.outputs.build }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ needs.release.outputs.commit }}
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            app/package-lock.json
+            desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable, 2026-10-21
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+      - run: cargo install wasm-bindgen-cli --version 0.2.129 --locked
+      - name: Build the web app with its core
+        working-directory: app
+        env:
+          EXPO_PUBLIC_SHELL: electron
+        run: |
+          npm ci
+          node scripts/build-web-core.mjs
+          npx expo export --clear --platform web --output-dir ../desktop/web
+          test -f ../desktop/web/core/erevos_ffi_bg.wasm
+      - run: tar -czf desktop-web.tar.gz -C desktop web
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: desktop-web
+          path: desktop-web.tar.gz
+          retention-days: 1
+      - run: npm ci
+        working-directory: desktop
+      - name: Start it and wait for its first screen
+        working-directory: desktop
+        run: xvfb-run -a npx electron . --smoke --no-sandbox --plain-secrets
+      # Ubuntu's mirror cannot always be reached from the runner: tried four times.
+      - name: Install what the pacman package needs
+        run: |
+          for wait in 15 30 60 0; do
+            sudo apt-get update -q && sudo apt-get install -y -q libarchive-tools && exit 0
+            [ "$wait" = 0 ] && break; echo "::warning::apt-get failed; again in $wait s"; sleep "$wait"
+          done
+          exit 1
+      - name: Build the Arch Linux package and AppImage
+        working-directory: desktop
+        run: |
+          # Since 7.x the numbers start again at 3: pacman takes every major from 3 on, but 7, as newer
+          # by its epoch, 1 (1:3.0.0 after 7.2.0).
+          if [ "${EREVOS_VERSION%%.*}" -ge 3 ] && [ "${EREVOS_VERSION%%.*}" != 7 ]; then
+            node -e 'const fs = require("fs"); const p = JSON.parse(fs.readFileSync("package.json", "utf8")); p.build.pacman = { ...p.build.pacman, fpm: ["--epoch", "1"] }; fs.writeFileSync("package.json", JSON.stringify(p, null, 2) + "\n")'
+          fi
+          npx electron-builder --linux pacman AppImage --x64 --publish never -c.extraMetadata.version=$EREVOS_VERSION
+      - name: Name the packages as the release does
+        run: |
+          mkdir up
+          cp desktop/dist/*.pacman up/erevos-linux-x86_64.pacman
+          cp desktop/dist/*.AppImage up/erevos-linux-x86_64.AppImage
+          ls -l up
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: erevos-linux
+          path: up/*
+          retention-days: 1
+
+  # As release.yml's windows job.
+  windows:
+    needs: [release, linux]
+    env:
+      EREVOS_VERSION: ${{ needs.release.outputs.version }}
+      EREVOS_BUILD: ${{ needs.release.outputs.build }}
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ needs.release.outputs.commit }}
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: desktop-web
+      - name: Take the desktop web build from the Linux job
+        run: |
+          tar -xzf desktop-web.tar.gz -C desktop
+          test -f desktop/web/core/erevos_ffi_bg.wasm
+      - run: npm ci
+        working-directory: desktop
+      - name: Build the installer
+        working-directory: desktop
+        run: npx electron-builder --win nsis --x64 --publish never -c.extraMetadata.version=$EREVOS_VERSION
+      - name: Pack the portable app's part for Windows
+        run: |
+          set -euo pipefail
+          rm -rf portable && mkdir -p portable/Erevos/data
+          cp -r desktop/dist/win-unpacked/. portable/Erevos/
+          cp desktop/PORTABLE.txt portable/Erevos/
+          (cd portable && 7z a -tzip -mx=9 ../desktop/dist/part-portable-windows.zip Erevos > /dev/null)
+          7z l desktop/dist/part-portable-windows.zip | tr -d '\r' > portable.txt
+          grep -E 'D\.\.\.\. .*Erevos.data$' portable.txt
+          grep -q 'Erevos.Erevos\.exe$' portable.txt
+          grep -q 'Erevos.PORTABLE\.txt$' portable.txt
+      - name: Start the portable app and check where it wrote
+        run: |
+          set -euo pipefail
+          touch "$RUNNER_TEMP/before-portable"
+          # As a copy that dropped the empty folder data: PORTABLE.txt alone keeps it portable.
+          rmdir portable/Erevos/data
+          portable/Erevos/Erevos.exe --smoke | tee smoke-portable.log
+          grep -q "SMOKE OK core=true secrets=passphrase" smoke-portable.log
+          test -f portable/Erevos/data/erevos-version.json
+          found=""
+          for where in "$APPDATA" "$LOCALAPPDATA" "$TEMP"; do
+            new=$(find "$(cygpath -u "$where")" -newer "$RUNNER_TEMP/before-portable" 2>/dev/null || true)
+            if [ -n "$new" ]; then echo "Written in $where since it started (the runner's own files too):"; echo "$new" | head -50; fi
+            if echo "$new" | grep -i -E 'erevos|electron|crashpad|chromium'; then found=1; fi
+          done
+          if [ -n "$found" ]; then echo "::error::The portable app wrote outside its data folder"; exit 1; fi
+          echo "Its data folder:"; ls -A portable/Erevos/data
+          (cd portable/Erevos && 7z a -tzip ../../desktop/dist/part-portable-data.zip data > /dev/null)
+      - name: Start the app and wait for its first screen
+        run: |
+          set -euo pipefail
+          desktop/dist/win-unpacked/Erevos.exe --smoke | tee smoke.log
+          grep -q "SMOKE OK core=true secrets=encrypted" smoke.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: erevos-windows
+          path: |
+            desktop/dist/erevos-windows-x64-setup.exe
+            desktop/dist/part-portable-windows.zip
+            desktop/dist/part-portable-data.zip
+          retention-days: 1
+
+  # As release.yml's portable job, then everything added to the release.
+  add:
+    needs: [release, linux, windows]
+    runs-on: ubuntu-latest
+    # Not at the same time as release-macos's or release-android's run, which rewrite the same files.
+    concurrency:
+      group: release-macos
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    env:
+      EREVOS_VERSION: ${{ needs.release.outputs.version }}
+      COMMIT: ${{ needs.release.outputs.commit }}
+      TAGGED: ${{ needs.release.outputs.tagged }}
+      RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+      RELEASES_REPO: azzinder/erevos-releases
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ needs.release.outputs.commit }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: erevos-linux
+          path: files
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: erevos-windows
+          path: parts
+      - name: Make the portable zip and start it
+        run: |
+          set -euo pipefail
+          scripts/portable-zip.sh parts/part-portable-windows.zip files/erevos-linux-x86_64.AppImage files/erevos-portable-x64.zip
+          scripts/portable-zip.sh --smoke files/erevos-portable-x64.zip parts/part-portable-data.zip
+          cp parts/erevos-windows-x64-setup.exe files/
+          ls -l files
+
+      - name: Add the packages to the release, its SHA256SUMS and notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          again() { for wait in 15 30 60; do "$@" && return; echo "::warning::$* failed; again in $wait s"; sleep "$wait"; done; "$@"; }
+          added="erevos-linux-x86_64.pacman erevos-linux-x86_64.AppImage erevos-windows-x64-setup.exe erevos-portable-x64.zip"
+          again gh release download "v$EREVOS_VERSION" -D files -p SHA256SUMS --clobber ||
+            again gh release download "v$EREVOS_VERSION" --repo "$RELEASES_REPO" -D files -p SHA256SUMS --clobber
+          (cd files && { grep -v -E '  erevos-(linux-x86_64\.(pacman|AppImage)|windows-x64-setup\.exe|portable-x64\.zip)$' SHA256SUMS || true; } > sums &&
+            sha256sum $added >> sums && sort -k2,2 sums > SHA256SUMS && rm sums && cat SHA256SUMS)
+          gh release view "v$EREVOS_VERSION" --json body --jq .body > notes-before.md
+          # The lines release.yml's publish job writes for them, after Android's and before Sailfish's;
+          # Linux, Windows and the portable app out of "Not in this release", or that line out when
+          # nothing else is missing; and the commit they were built from, when not the release's.
+          python3 - notes-before.md notes.md <<'PY'
+          import os, re, sys
+          lines = ["- **Arch Linux / CachyOS** (x86_64): `sudo pacman -U erevos-linux-x86_64.pacman`",
+                   "- **Other Linux** (x86_64): make erevos-linux-x86_64.AppImage executable and run it (needs FUSE 2).",
+                   "- **Windows** 10 or 11 (x64): run erevos-windows-x64-setup.exe. It has no paid signature: the first time, Windows says it protected your PC; tap More info, then Run anyway.",
+                   "- **Portable, Windows and Linux** (x64), to carry on a USB stick: unzip erevos-portable-x64.zip and run, in the folder Erevos, Erevos.exe on Windows or Erevos.AppImage on Linux. Both open the same Erevos from the folder data beside them, locked with a passphrase it asks for at each start, and keep nothing on the computer. It replaces the portable .exe of earlier releases, which kept its things on the computer: see User guide → Updates."]
+          commit, tagged = os.environ['COMMIT'], os.environ['TAGGED']
+          if commit != tagged:
+              lines.append(f"  (Linux, Windows and the portable app are built from commit {commit[:7]}, which after {tagged[:7]} changes only the check that they start.)")
+          rows = open(sys.argv[1]).read().split('\n')
+          if not any(r.startswith('- **Windows**') for r in rows):
+              packages = [i for i, r in enumerate(rows) if r.startswith('- **')]
+              after = [i for i, r in enumerate(rows) if r.startswith('- **Android')]
+              at = after[-1] + 1 if after else (packages[0] if packages else 2)
+              rows[at:at] = lines
+          out = []
+          for r in rows:
+              m = re.match(r'Not in this release: (.*?) \((.*)$', r)
+              if m:
+                  rest = [p.strip() for p in m.group(1).split(',') if p.strip() not in ('Linux', 'Windows', 'the portable app')]
+                  if not rest:
+                      continue
+                  r = f"Not in this release: {', '.join(rest)} ({m.group(2)}"
+              out.append(r)
+          open(sys.argv[2], 'w').write('\n'.join(out))
+          PY
+          diff notes-before.md notes.md || true
+          (cd files && again gh release upload "v$EREVOS_VERSION" $added SHA256SUMS --clobber)
+          again gh release edit "v$EREVOS_VERSION" --notes-file notes.md
+
+      - name: Add them to the public download repository
+        if: ${{ env.RELEASES_TOKEN != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          set -euo pipefail
+          again() { for wait in 15 30 60; do "$@" && return; echo "::warning::$* failed; again in $wait s"; sleep "$wait"; done; "$@"; }
+          added="erevos-linux-x86_64.pacman erevos-linux-x86_64.AppImage erevos-windows-x64-setup.exe erevos-portable-x64.zip"
+          (cd files && again gh release upload "v$EREVOS_VERSION" $added SHA256SUMS --repo "$RELEASES_REPO" --clobber)
+          again gh release edit "v$EREVOS_VERSION" --repo "$RELEASES_REPO" --notes-file notes.md
