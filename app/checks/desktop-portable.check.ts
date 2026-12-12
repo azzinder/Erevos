@@ -8,9 +8,12 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { createHash, generateKeyPairSync, sign } from 'node:crypto';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { crc32, deflateRawSync } from 'node:zlib';
 import { test } from 'node:test';
 
 import { LANGS } from '../lib/i18n';
@@ -137,7 +140,9 @@ test("the lock speaks each of the app's languages, every word in each", () => {
 });
 
 test('the portable app is portable only with its data folder, and never asks Windows for its key', () => {
-  assert.match(main, /PORTABLE_DATA = WINDOWS \? path\.join\(path\.dirname\(process\.execPath\), 'data'\) : null/);
+  // Windows: beside Erevos.exe; Linux: beside the AppImage, the same folder (one stick for both).
+  assert.match(main, /PORTABLE_HOME = WINDOWS \? path\.dirname\(process\.execPath\) : !MAC && process\.env\.APPIMAGE \? path\.dirname\(process\.env\.APPIMAGE\) : null/);
+  assert.match(main, /PORTABLE_DATA = PORTABLE_HOME \? path\.join\(PORTABLE_HOME, 'data'\) : null/);
   // Its folders are set before the app is ready, Chromium's own included.
   const setup = main.slice(main.indexOf('if (PORTABLE) {'), main.indexOf('} else {', main.indexOf('if (PORTABLE) {')));
   for (const name of ['appData', 'userData', 'sessionData', 'temp', 'crashDumps']) assert.match(setup, new RegExp(`setPath\\('${name}'`));
@@ -149,24 +154,328 @@ test('the portable app is portable only with its data folder, and never asks Win
   // No window of the app before the passphrase: showWindow and the start both go to the lock.
   assert.match(main, /if \(PORTABLE && !vaultKey\) return showUnlock\(\);/);
   assert.match(main, /if \(PORTABLE && !vaultKey\) \{\s*showUnlock\(\);\s*return;/);
-  // PORTABLE.txt beside Erevos.exe keeps it portable where a copy dropped the empty folder data.
-  assert.match(main, /isFile\(path\.join\(path\.dirname\(process\.execPath\), 'PORTABLE\.txt'\)\) \|\| isFolder\(PORTABLE_DATA\)/);
+  // PORTABLE.txt keeps it portable where a copy dropped the empty folder data; on Linux it alone does.
+  assert.match(main, /isFile\(path\.join\(PORTABLE_HOME, 'PORTABLE\.txt'\)\) \|\| \(WINDOWS && isFolder\(PORTABLE_DATA\)\)/);
   assert.match(setup, /mkdirSync\(PORTABLE_DATA/);
   assert.ok(readFileSync(join(desktop, 'PORTABLE.txt'), 'utf8').includes('data'));
   // Values not sealed by the passphrase are taken in only as the vault is made, never at a later start.
   assert.match(main, /if \(fresh\) await sealAgain\(key\);/);
-  assert.equal((main.match(/sealAgain\(/g) ?? []).length, 2);
+  // (and by the smoke check, on the folder it made itself.)
+  assert.equal((main.match(/sealAgain\(/g) ?? []).length, 3);
   // One passphrase at a time.
   assert.match(main, /if \(unlocking\) return new Response\('', \{ status: 409 \}\);/);
   // The smoke check's own key only where no vault is.
-  assert.match(main, /PORTABLE && SMOKE && vaultHead\(\) === 'new'/);
+  assert.match(main, /if \(PORTABLE && SMOKE\) \{[^]*?if \(vaultHead\(\) === 'new'\) \{\s*\/\/[^\n]*\n\s*vaultKey = crypto\.randomBytes\(32\);/);
   // The lock's page is served only its own files, with its token.
   assert.match(main, /x-erevos-token'\) !== UNLOCK_TOKEN/);
   const files = JSON.parse(readFileSync(join(desktop, 'package.json'), 'utf8')).build.files as string[];
-  for (const name of ['vault.js', 'unlock-words.js', 'unlock.html', 'unlock.js', 'unlock.css']) assert.ok(files.includes(name), name);
+  for (const name of ['vault.js', 'unlock-words.js', 'unlock.html', 'unlock.js', 'unlock.css', 'unzip.js', 'portable-update.js']) assert.ok(files.includes(name), name);
 });
 
 test('Check for updates names the portable zip', () => {
-  assert.equal(packageFile('electron', 'windows-portable'), 'erevos-windows-x64-portable.zip');
+  assert.equal(packageFile('electron', 'portable'), 'erevos-portable-x64.zip');
   assert.equal(packageFile('electron', 'windows'), 'erevos-windows-x64-setup.exe');
+});
+
+// «Update the stick» (desktop/portable-update.js, desktop/unzip.js) and the version guard.
+type Signed = { sha256?: string; why?: string };
+type State = { step: string; received: number; total: number; error: string };
+type Update = {
+  state: State;
+  start: (version: string) => Promise<{ started?: boolean; why?: string }>;
+  apply: (pid: number) => { script?: string; start?: string; env?: Record<string, string> };
+  clean: () => void;
+  leftBehind: () => boolean;
+};
+const stick = require('../../desktop/portable-update.js') as {
+  PortableUpdate: new (options: Record<string, unknown>) => Update;
+  signedHash: (sums: string, sig: string, version: string, key?: unknown) => Signed;
+  cmdScript: (pid: number) => string;
+  plainForCmd: (home: string) => boolean;
+  FILE: string;
+};
+const { unzip, placeOf } = require('../../desktop/unzip.js') as {
+  unzip: (file: string, folder: string, onEntry?: (done: number, all: number) => void) => Promise<void>;
+  placeOf: (folder: string, name: string) => string | null;
+};
+
+// main.js's compareVersions as it is there (main.js needs Electron to load).
+const compareVersions = (() => {
+  const from = main.indexOf('const VERSION_FORM');
+  const to = main.indexOf('/** The version that last opened the data folder');
+  return new Function(`${main.slice(from, to)}; return compareVersions;`)() as (a: string, b: string) => number;
+})();
+
+type Entry = { name: string; data?: string | Buffer; exec?: boolean; deflate?: boolean };
+/** A small zip, as zip(1) makes them: stored or deflated, folders, a Unix file's mode. */
+function zipOf(entries: Entry[]): Buffer {
+  const locals: Buffer[] = [];
+  const centrals: Buffer[] = [];
+  let at = 0;
+  for (const entry of entries) {
+    const name = Buffer.from(entry.name);
+    const folder = entry.name.endsWith('/');
+    const data = Buffer.from(entry.data ?? '');
+    const packed = entry.deflate ? deflateRawSync(data) : data;
+    const crc = crc32(data);
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(20, 4);
+    local.writeUInt16LE(entry.deflate ? 8 : 0, 8);
+    local.writeUInt32LE(crc, 14);
+    local.writeUInt32LE(packed.length, 18);
+    local.writeUInt32LE(data.length, 22);
+    local.writeUInt16LE(name.length, 26);
+    const central = Buffer.alloc(46);
+    central.writeUInt32LE(0x02014b50, 0);
+    central.writeUInt16LE(0x031e, 4);
+    central.writeUInt16LE(20, 6);
+    central.writeUInt16LE(entry.deflate ? 8 : 0, 10);
+    central.writeUInt32LE(crc, 16);
+    central.writeUInt32LE(packed.length, 20);
+    central.writeUInt32LE(data.length, 24);
+    central.writeUInt16LE(name.length, 28);
+    central.writeUInt32LE((((folder ? 0o40755 : entry.exec ? 0o100755 : 0o100644) << 16) | (folder ? 0x10 : 0)) >>> 0, 38);
+    central.writeUInt32LE(at, 42);
+    locals.push(local, name, packed);
+    centrals.push(central, name);
+    at += 30 + name.length + packed.length;
+  }
+  const dir = Buffer.concat(centrals);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(entries.length, 8);
+  end.writeUInt16LE(entries.length, 10);
+  end.writeUInt32LE(dir.length, 12);
+  end.writeUInt32LE(at, 16);
+  return Buffer.concat([...locals, dir, end]);
+}
+
+const scratch = () => mkdtempSync(join(tmpdir(), 'erevos-stick-'));
+const sha = (data: string | Buffer) => createHash('sha256').update(data).digest('hex');
+const keys = generateKeyPairSync('ed25519');
+/** SHA256SUMS.sig as the release computer writes it (pwa/release.mjs), with the checks' own key. */
+const signSums = (sums: string, version: string, key = keys.privateKey) => {
+  const statement = `erevos release sums v1\nname ${version}\nsha256 ${sha(sums)}\n`;
+  return JSON.stringify({ statement, signature: sign(null, Buffer.from(statement), key).toString('base64') });
+};
+
+test('a version comes after its own release candidates, and the data folder knows the newest', () => {
+  assert.ok(compareVersions('3.0.0', '3.0.0-rc.13') > 0);
+  assert.ok(compareVersions('3.0.0-rc.13', '3.0.0-rc.9') > 0);
+  assert.ok(compareVersions('3.0.0-rc.1', '3.0.0-beta.2') > 0);
+  assert.ok(compareVersions('3.0.0-beta.1', '3.0.0-alpha.9') > 0);
+  assert.ok(compareVersions('3.0.1-alpha.1', '3.0.0') > 0);
+  assert.ok(compareVersions('3.1.0-rc.1', '3.0.9') > 0);
+  assert.equal(compareVersions('3.0.0-rc.12', '3.0.0-rc.12'), 0);
+  assert.equal(compareVersions('nonsense', '3.0.0'), 0);
+  // An older Erevos opens nothing of a folder a newer one wrote: the lock says so, the smoke check fails.
+  assert.match(main, /function newerData\(\)/);
+  assert.match(main, /newer \? 'newer'/);
+  assert.ok((main.match(/noteVersion\(\)/g) ?? []).length >= 3);
+});
+
+test('the stick takes only the list the release key signed for that very version', () => {
+  const zipHash = 'a'.repeat(64);
+  const sums = `${'b'.repeat(64)}  erevos-x.apk\n${zipHash}  ${stick.FILE}\n`;
+  const sig = signSums(sums, '3.0.0-rc.14');
+  assert.deepEqual(stick.signedHash(sums, sig, '3.0.0-rc.14', keys.publicKey), { sha256: zipHash });
+  // Signed for another version: not this one's yet.
+  assert.deepEqual(stick.signedHash(sums, sig, '3.0.0-rc.15', keys.publicKey), { why: 'not yet' });
+  // A list changed after it was signed, or signed by another key.
+  assert.deepEqual(stick.signedHash(sums.replace('a', 'c'), sig, '3.0.0-rc.14', keys.publicKey), { why: 'refused' });
+  assert.deepEqual(stick.signedHash(sums, signSums(sums, '3.0.0-rc.14', generateKeyPairSync('ed25519').privateKey), '3.0.0-rc.14', keys.publicKey), { why: 'refused' });
+  // And by default, the real release key, which never signed this.
+  assert.deepEqual(stick.signedHash(sums, sig, '3.0.0-rc.14'), { why: 'refused' });
+  assert.deepEqual(stick.signedHash('x', 'not json', '3.0.0-rc.14', keys.publicKey), { why: 'not yet' });
+  const without = `${'b'.repeat(64)}  erevos-x.apk\n`;
+  assert.deepEqual(stick.signedHash(without, signSums(without, '3.0.0-rc.14'), '3.0.0-rc.14', keys.publicKey), { why: 'none' });
+});
+
+test('the stick unpacks only plain files under its folder, each as the zip says', async () => {
+  const home = scratch();
+  try {
+    const big = 'Erevos '.repeat(50_000);
+    const file = join(home, 'a.zip');
+    writeFileSync(
+      file,
+      zipOf([
+        { name: 'Erevos/' },
+        { name: 'Erevos/Erevos.AppImage', data: '#!/bin/sh\n', exec: true },
+        { name: 'Erevos/resources/app.asar', data: big, deflate: true },
+        { name: 'Erevos/empty.txt' },
+      ]),
+    );
+    let last = [0, 0];
+    await unzip(file, join(home, 'out'), (done, all) => (last = [done, all]));
+    assert.equal(readFileSync(join(home, 'out/Erevos/resources/app.asar'), 'utf8'), big);
+    assert.equal(statSync(join(home, 'out/Erevos/Erevos.AppImage')).mode & 0o111, 0o111);
+    assert.equal(statSync(join(home, 'out/Erevos/empty.txt')).size, 0);
+    assert.deepEqual(last, [big.length + 10, big.length + 10]);
+    // A byte changed in a file: its CRC-32 is not the zip's.
+    const bad = zipOf([{ name: 'Erevos/x.txt', data: 'hello world' }]);
+    bad[30 + 'Erevos/x.txt'.length] ^= 1;
+    writeFileSync(file, bad);
+    await assert.rejects(unzip(file, join(home, 'out')));
+    // A name out of its folder.
+    writeFileSync(file, zipOf([{ name: '../escape.txt', data: 'x' }]));
+    await assert.rejects(unzip(file, join(home, 'out')), /not a plain path/);
+    assert.equal(existsSync(join(home, 'escape.txt')), false);
+    for (const name of ['/etc/x', 'C:/x', 'a\\b', 'a/../../b', './a', '']) assert.equal(placeOf(join(home, 'out'), name), null, name);
+    assert.equal(placeOf(join(home, 'out'), 'Erevos/data.txt'), join(home, 'out', 'Erevos', 'data.txt'));
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+/** A release on a fake web: SHA256SUMS, its signature, and the zip on «GitHub». */
+function fakeRelease(version: string, zip: Buffer, { signedZip = zip } = {}) {
+  const sums = `${sha(signedZip)}  ${stick.FILE}\n`;
+  const asked: string[] = [];
+  const fetch = async (url: string) => {
+    asked.push(url);
+    if (url.endsWith('/SHA256SUMS')) return new Response(sums);
+    if (url.endsWith('/SHA256SUMS.sig')) return new Response(signSums(sums, version));
+    if (url.endsWith(`/v${version}/${stick.FILE}`)) return new Response(new Uint8Array(zip), { headers: { 'content-length': String(zip.length) } });
+    return new Response('', { status: 404 });
+  };
+  return { fetch, asked };
+}
+
+const NEW_STICK = zipOf([
+  { name: 'Erevos/' },
+  { name: 'Erevos/Erevos.exe', data: 'new exe' },
+  { name: 'Erevos/Erevos.AppImage', data: 'new appimage', exec: true },
+  { name: 'Erevos/PORTABLE.txt', data: 'data' },
+  { name: 'Erevos/resources/app.asar', data: 'new app', deflate: true },
+]);
+
+const oldStick = () => {
+  const home = scratch();
+  for (const [name, text] of [
+    ['Erevos.exe', 'old exe'],
+    ['Erevos.AppImage', 'old appimage'],
+    ['PORTABLE.txt', 'data'],
+    ['resources/app.asar', 'old app'],
+    ['old-only.dll', 'not in the new one'],
+    ['data/secrets.json', 'kept'],
+  ]) {
+    mkdirSync(join(home, name, '..'), { recursive: true });
+    writeFileSync(join(home, name), text);
+  }
+  return home;
+};
+
+const settled = async (update: Update) => {
+  for (let i = 0; i < 200 && !['ready', 'failed'].includes(update.state.step); i++) await new Promise((done) => setTimeout(done, 10));
+  return update.state;
+};
+
+test('«Update the stick» puts the signed new version in place of the old, its data untouched (Linux)', async () => {
+  const home = oldStick();
+  try {
+    const { fetch, asked } = fakeRelease('3.0.0-rc.14', NEW_STICK);
+    const make = (current: string) => new stick.PortableUpdate({ home, current, compare: compareVersions, fetch, windows: false, key: keys.publicKey });
+    // Never the same version, nor an older one: nothing is asked of the web.
+    assert.deepEqual(await make('3.0.0-rc.14').start('3.0.0-rc.14'), { why: 'not newer' });
+    assert.deepEqual(await make('3.0.0').start('3.0.0-rc.14'), { why: 'not newer' });
+    assert.equal(asked.length, 0);
+    const update = make('3.0.0-rc.13');
+    assert.deepEqual(await update.start('3.0.0-rc.14'), { started: true });
+    assert.equal((await settled(update)).step, 'ready');
+    const how = update.apply(1234);
+    assert.equal(how.start, join(home, 'Erevos.AppImage'));
+    assert.equal(readFileSync(join(home, 'Erevos.AppImage'), 'utf8'), 'new appimage');
+    assert.equal(statSync(join(home, 'Erevos.AppImage')).mode & 0o111, 0o111);
+    assert.equal(readFileSync(join(home, 'resources/app.asar'), 'utf8'), 'new app');
+    assert.equal(readFileSync(join(home, 'data/secrets.json'), 'utf8'), 'kept');
+    // What else is in the folder stays (it may be the person's); nothing of the update is left.
+    assert.equal(readFileSync(join(home, 'old-only.dll'), 'utf8'), 'not in the new one');
+    for (const name of ['update-new', 'update-old', 'update-new.zip', 'update-new.zip.part']) assert.equal(existsSync(join(home, name)), false, name);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test('«Update the stick» takes no zip but the signed one, and no zip without both apps', async () => {
+  const home = oldStick();
+  try {
+    const other = zipOf([{ name: 'Erevos/Erevos.exe', data: 'not signed' }]);
+    const make = (fetch: unknown) => new stick.PortableUpdate({ home, current: '3.0.0-rc.13', compare: compareVersions, fetch, windows: false, key: keys.publicKey });
+    let update = make(fakeRelease('3.0.0-rc.14', other, { signedZip: NEW_STICK }).fetch);
+    await update.start('3.0.0-rc.14');
+    assert.equal((await settled(update)).step, 'failed');
+    assert.match(update.state.error, /not the one the release key signed/);
+    update = make(fakeRelease('3.0.0-rc.14', other).fetch);
+    await update.start('3.0.0-rc.14');
+    assert.equal((await settled(update)).step, 'failed');
+    assert.match(update.state.error, /no Erevos.AppImage/);
+    // Nothing changed, nothing left.
+    assert.equal(readFileSync(join(home, 'Erevos.exe'), 'utf8'), 'old exe');
+    for (const name of ['update-new', 'update-new.zip', 'update-new.zip.part']) assert.equal(existsSync(join(home, name)), false, name);
+    // A release not yet signed: nothing downloaded.
+    const { fetch, asked } = fakeRelease('3.0.0-rc.15', NEW_STICK);
+    assert.deepEqual(await make(fetch).start('3.0.0-rc.16'), { why: 'not yet' });
+    assert.ok(!asked.some((url) => url.endsWith('.zip')));
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test('on Windows the stick changes by a script once Erevos quits, every old file back if one fails', async () => {
+  const home = oldStick();
+  try {
+    const update = new stick.PortableUpdate({ home, current: '3.0.0-rc.13', compare: compareVersions, fetch: fakeRelease('3.0.0-rc.14', NEW_STICK).fetch, windows: true, key: keys.publicKey });
+    await update.start('3.0.0-rc.14');
+    assert.equal((await settled(update)).step, 'ready');
+    const how = update.apply(4321);
+    assert.equal(how.script, join(home, 'data', 'temp', 'erevos-update.cmd'));
+    // Nothing moves before Erevos has quit.
+    assert.equal(readFileSync(join(home, 'Erevos.exe'), 'utf8'), 'old exe');
+    const script = readFileSync(how.script!, 'utf8');
+    assert.ok(script.includes('\r\n'));
+    assert.match(script, /PID eq 4321/);
+    assert.match(script, /if \/i "%N%"=="data" exit \/b/);
+    assert.match(script, /:undo/);
+    assert.match(script, /start "" "%ROOT%\\Erevos\.exe"/);
+    // Not HOME: Erevos starts from this script, with its surroundings.
+    assert.doesNotMatch(script, /set "HOME=/);
+    // The folder reaches cmd.exe in the environment, never in the script's text (read in the old
+    // code page, it would spoil C:\Users\Νίκος): the script is all ASCII.
+    assert.deepEqual(how.env, { EREVOS_STICK: home });
+    assert.ok(!script.includes(home));
+    assert.match(script, /set "ROOT=%EREVOS_STICK%"/);
+    assert.ok(/^[\x00-\x7f]*$/.test(script));
+    // A PID taken again by another program does not keep it waiting for ever.
+    assert.match(script, /if %WAITED% geq 120 goto gone/);
+    // Erevos opens again whatever happens: with no new Erevos.exe nothing moves, and with none in place the old ones go back.
+    assert.match(script, /if not exist "%NEW%\\Erevos\.exe" goto start/);
+    assert.match(script, /if not exist "%ROOT%\\Erevos\.exe" set FAIL=1/);
+    assert.equal(stick.cmdScript(4321), script);
+    // Windows could not put it in place: at the next start the leftovers go, and Erevos says so.
+    mkdirSync(join(home, 'update-new', 'Erevos'), { recursive: true });
+    writeFileSync(join(home, 'update-new', 'Erevos', 'Erevos.exe'), 'new exe');
+    mkdirSync(join(home, 'update-old'), { recursive: true });
+    assert.equal(update.leftBehind(), true);
+    assert.equal(update.state.error, 'left');
+    for (const name of ['update-new', 'update-old']) assert.equal(existsSync(join(home, name)), false, name);
+    assert.equal(update.leftBehind(), false);
+    // An old file the script did not put back is put back, not deleted: it may be its only copy.
+    rmSync(join(home, 'Erevos.exe'));
+    mkdirSync(join(home, 'update-old'), { recursive: true });
+    writeFileSync(join(home, 'update-old', 'Erevos.exe'), 'old exe');
+    assert.equal(update.leftBehind(), true);
+    assert.equal(readFileSync(join(home, 'Erevos.exe'), 'utf8'), 'old exe');
+    assert.equal(existsSync(join(home, 'update-old')), false);
+    // The script is started by its bare name from its own folder: cmd /c would cut D:\a (1)\… at its space.
+    assert.match(main, /spawn\('cmd\.exe', \['\/d', '\/c', path\.basename\(how\.script\)\], \{ cwd: path\.dirname\(how\.script\)/);
+    assert.equal(readFileSync(join(home, 'data/secrets.json'), 'utf8'), 'kept');
+    assert.match(main, /tellLeftBehind\(\);\n\}/);
+    assert.match(main, /env: \{ \.\.\.process\.env, \.\.\.how\.env \}/);
+    // A folder cmd.exe would read otherwise is refused before anything is downloaded.
+    for (const bad of ['E:\\100% Erevos', 'E:\\a&b', 'E:\\a^b', 'E:\\a!b']) assert.equal(stick.plainForCmd(bad), false, bad);
+    assert.equal(stick.plainForCmd('E:\\Erevos (stick)'), true);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
 });

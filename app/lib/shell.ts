@@ -82,7 +82,7 @@ function openThroughShell(): void {
   };
 }
 
-/** Which package of the computer's shell this is ('windows', 'windows-portable', 'macos', 'linux', 'linux-appimage'), or '' when it does not say. */
+/** Which package of the computer's shell this is ('windows', 'portable', 'macos', 'linux', 'linux-appimage'), or '' when it does not say. */
 export function shellSystem(): string {
   return system;
 }

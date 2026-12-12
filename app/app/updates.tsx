@@ -17,6 +17,7 @@ import { FDROID } from '../lib/distribution';
 import { CAN_GIVE, CAN_TAKE, takeFromNearby } from '../lib/give-app';
 import { canInstall, clearDownloads, downloadAndInstall } from '../lib/install-update';
 import { readNearbyLink } from '../lib/nearby-link';
+import { applyStick, dropStick, isPortable, prepareStick } from '../lib/portable-update';
 import { readQrPhoto } from '../lib/read-qr';
 import { throughTor } from '../lib/relay';
 import { SHELL, shellFetch, shellSystem } from '../lib/shell';
@@ -57,7 +58,7 @@ export default function UpdatesScreen() {
   const colors = useColors();
   const [checking, setChecking] = useState(false);
   const [note, setNote] = useState('');
-  const [progress, setProgress] = useState<{ received: number; total: number } | null>(null);
+  const [progress, setProgress] = useState<{ received: number; total: number; unpacking?: boolean } | null>(null);
   // A move to another edition being made (lib/edition-move.ts): how far, in percent; null when none.
   const [moving, setMoving] = useState<number | null>(null);
   const abort = useRef<AbortController | null>(null);
@@ -129,6 +130,31 @@ export default function UpdatesScreen() {
       abort.current = null;
       setProgress(null);
     }
+  }
+
+  // The portable app (lib/portable-update.ts): downloaded and checked onto the stick, then, when the
+  // owner says so, put in place for Windows and Linux together, and Erevos opens again.
+  async function updateStick(release: Release) {
+    const controller = new AbortController();
+    abort.current = controller;
+    setProgress({ received: 0, total: 0 });
+    try {
+      await prepareStick(release.version, (shown) => setProgress(shown), controller.signal);
+    } catch (error) {
+      setNote(error instanceof Error ? error.message : String(error));
+      return;
+    } finally {
+      abort.current = null;
+      setProgress(null);
+    }
+    ask(
+      t('Update the stick'),
+      t('Erevos {version} is downloaded and checked against the release key. Erevos now closes, puts it in place for Windows and Linux together and opens again: the data folder, with your chats, is not touched.', { version: release.version }),
+      [
+        { text: t('Not now'), style: 'cancel', onPress: () => void dropStick() },
+        { text: t('Restart now'), onPress: () => void applyStick().catch((error: unknown) => setNote(error instanceof Error ? error.message : String(error))) },
+      ],
+    );
   }
 
   // Another edition (lib/edition-move.ts): everything is handed over here first, then its app is
@@ -314,6 +340,7 @@ export default function UpdatesScreen() {
       return;
     }
     const file = packageFile(SHELL, shellSystem());
+    const stick = isPortable();
     ask(
       tFor(releaseEdition(channel), 'Erevos {version} is out', { version: found.version }),
       [
@@ -321,7 +348,9 @@ export default function UpdatesScreen() {
         t('Updating keeps your contacts, chats and settings. A backup first (Settings → Data and devices → Backups → Make a backup) covers any surprise.'),
         installable
           ? t('It downloads ({size}), is checked against the release and installs over this one.', { size: formatSize(found.apk!.size) })
-          : file
+          : stick
+            ? t('It downloads onto the stick, only once the release key has signed it, for Windows and Linux together; then Erevos opens again as the new version.')
+            : file
             ? t('The download page opens: take {file}, see User guide → Updates.', { file })
             : t('The download page opens: take the file for this system, see User guide → Updates.'),
       ]
@@ -331,9 +360,10 @@ export default function UpdatesScreen() {
         { text: t('Not now'), style: 'cancel' },
         { text: t('Backups'), onPress: () => router.push('/backup') },
         {
-          text: installable ? t('Install') : t('Open download page'),
+          text: installable ? t('Install') : stick ? t('Update the stick') : t('Open download page'),
           onPress: () => {
             if (installable) void install(found);
+            else if (stick) void updateStick(found);
             else {
               const page = isChannelRelease(found) ? channelPage(found.channel) : RELEASES_PAGE;
               void Linking.openURL(page).catch(() => setNote(t('Open {url} in a browser.', { url: page })));
@@ -452,7 +482,7 @@ export default function UpdatesScreen() {
             </View>
           ) : progress ? (
             <View style={{ gap: space.sm }}>
-              <Text variant="bodyStrong">{t('Downloading…')}</Text>
+              <Text variant="bodyStrong">{progress.unpacking ? t('Unpacking onto the stick…') : t('Downloading…')}</Text>
               <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: 'hidden' }}>
                 <View style={{ width: `${Math.round(share * 100)}%`, height: 8, backgroundColor: colors.primary }} />
               </View>

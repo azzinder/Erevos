@@ -20,4 +20,14 @@ export const desktop: Record<string, string> = {
     'Kad zatvorite njegov prozor, Erevos radi i dalje u Docku: čeka na serveru, poziv zvoni i vraća prozor, a obavijest kaže koliko poruka nije pročitano, nikad od koga ni šta. Kliknite njegovu ikonu u Docku da ga ponovo otvorite, a izađite iz njega preko njegovog menija.',
   'Closing its window quits Erevos: messages wait at the server until you open it again, and a call that came meanwhile shows as missed.':
     'Zatvaranje prozora zatvara Erevos: poruke čekaju na serveru dok ga ponovo ne otvorite, a poziv koji je stigao u međuvremenu prikazuje se kao propušten.',
+  "Erevos {version} has no zip for the stick. Take the files by hand: User guide → Updates.": "Erevos {version} nema zip za stick. Uzmite datoteke ručno: Vodič → Ažuriranja.",
+  "The name of the folder on the stick holds a sign (% ^ & ! \" < > |) that stops Windows from putting the update in place. Rename the folder, or take the zip by hand: User guide → Updates.": "Naziv foldera na sticku sadrži znak (% ^ & ! \" < > |) koji Windowsu ne da da postavi ažuriranje. Preimenujte folder ili uzmite zip ručno: Vodič → Ažuriranja.",
+  "The stick could not be updated. Try again later.": "Stick nije mogao biti ažuriran. Pokušajte ponovo kasnije.",
+  "The update of the stick was stopped. Nothing was changed.": "Ažuriranje sticka je zaustavljeno. Ništa nije promijenjeno.",
+  "The update of the stick stopped: {error}. Nothing was changed: try again.": "Ažuriranje sticka je stalo: {error}. Ništa nije promijenjeno: pokušajte ponovo.",
+  "Update the stick": "Ažuriraj stick",
+  "Erevos {version} is downloaded and checked against the release key. Erevos now closes, puts it in place for Windows and Linux together and opens again: the data folder, with your chats, is not touched.": "Erevos {version} je preuzet i provjeren ključem izdanja. Erevos se sada zatvara, postavlja ga za Windows i Linux zajedno i ponovo se otvara: folder data, s vašim razgovorima, ostaje netaknut.",
+  "Restart now": "Ponovo pokreni sada",
+  "It downloads onto the stick, only once the release key has signed it, for Windows and Linux together; then Erevos opens again as the new version.": "Preuzima se na stick tek kad ga ključ izdanja potpiše, za Windows i Linux zajedno; zatim se Erevos otvara kao nova verzija.",
+  "Unpacking onto the stick…": "Raspakivanje na stick…",
 };

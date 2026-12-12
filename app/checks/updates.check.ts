@@ -182,7 +182,7 @@ test('only a newer build of a release is offered, never to a build from a comput
 
 test('a computer is told the file of its own package, as the release names it', () => {
   assert.equal(packageFile('electron', 'windows'), 'erevos-windows-x64-setup.exe');
-  assert.equal(packageFile('electron', 'windows-portable'), 'erevos-windows-x64-portable.zip');
+  assert.equal(packageFile('electron', 'portable'), 'erevos-portable-x64.zip');
   assert.equal(packageFile('electron', 'linux-appimage'), 'erevos-linux-x86_64.AppImage');
   assert.equal(packageFile('sailfish', ''), 'erevos-sailfish-aarch64.rpm');
   // A shell that does not say, or says something else, gets the general note.
