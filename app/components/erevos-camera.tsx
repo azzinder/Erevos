@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Animated, AppState, Modal, PanResponder, PermissionsAndroid, Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { Animated, AppState, Modal, PanResponder, PermissionsAndroid, Pressable, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -126,6 +126,7 @@ export function ErevosCamera({
   handOver?: { note: string; onPhoto: (photo: TakenPhoto) => Promise<void> };
 }) {
   const insets = useSafeAreaInsets();
+  const { width: screenWidth } = useWindowDimensions();
   const Camera = cameraView();
   const camera = useRef<CameraHandle>(null);
   const [allowed, setAllowed] = useState<Allowed>('asking');
@@ -557,7 +558,7 @@ export function ErevosCamera({
   };
 
   // A tile of More: its sign, its name, filled with the edition's deeper accent while on.
-  const tile = (key: string, icon: CameraIconName, name: string, label: string, on: boolean, onPress: () => void, disabled = false): ReactNode => (
+  const tile = (key: string, icon: CameraIconName, name: string, label: string, on: boolean, onPress: () => void, disabled = false, value = ''): ReactNode => (
     <Pressable
       key={key}
       onPress={onPress}
@@ -572,13 +573,18 @@ export function ErevosCamera({
       <Text color={on ? '#FFFFFF' : ink.sign} variant="caption" numberOfLines={2} style={styles.tileName}>
         {name}
       </Text>
+      {value ? (
+        <Text color={on ? '#FFFFFF' : ink.sign} variant="caption" numberOfLines={1} style={styles.tileName}>
+          {value}
+        </Text>
+      ) : null}
     </Pressable>
   );
 
   const tiles: ReactNode[] = [tile('grid', 'grid', t('Grid'), grid ? t('Grid on') : t('Grid off'), grid, () => setGrid((on) => !on))];
   if (mode === 'photo' && can.effects.includes('hdr')) tiles.push(tile('hdr', 'hdr', 'HDR', hdr ? t('HDR on') : t('HDR off'), hdr, () => rebinding(() => setHdr((on) => !on)), busy));
   if (mode === 'video' && can.hdrVideo) tiles.push(tile('hdrVideo', 'hdrVideo', t('HDR video'), hdrVideo ? t('HDR video on') : t('HDR video off'), hdrVideo, () => rebinding(() => setHdrVideo((on) => !on))));
-  tiles.push(tile('timer', 'timer', timer === 0 ? t('Timer') : `${t('Timer')} ${sideways(timer)}`, timer === 0 ? t('Timer off') : t('Timer {n} s', { n: timer }), timer > 0, () => setTimer(nextTimer)));
+  tiles.push(tile('timer', 'timer', t('Timer'), timer === 0 ? t('Timer off') : t('Timer {n} s', { n: timer }), timer > 0, () => setTimer(nextTimer), false, timer === 0 ? '' : sideways(timer)));
   tiles.push(tile('sound', silent ? 'silent' : 'sound', t('Sound of the shutter'), silent ? t('Shutter silent') : t('Shutter sound'), !silent, () => setSilent((on) => !on)));
   if (mode === 'video')
     tiles.push(
@@ -596,6 +602,7 @@ export function ErevosCamera({
       animationType="slide"
       onRequestClose={close}
       statusBarTranslucent
+      navigationBarTranslucent
     >
       <View style={styles.screen}>
         {allowed === 'yes' && Camera ? (
@@ -654,7 +661,7 @@ export function ErevosCamera({
                     ]}
                     onAccessibilityAction={(event) => brighter(event.nativeEvent.actionName === 'increment' ? 1 : -1)}
                     hitSlop={14}
-                    style={[styles.sun, { left: focus.x + FOCUS / 2 + 4, top: focus.y - 12 }]}
+                    style={[styles.sun, { left: focus.x + FOCUS / 2 + 28 <= screenWidth ? focus.x + FOCUS / 2 + 4 : focus.x - FOCUS / 2 - 28, top: focus.y - 12 }]}
                   >
                     <CameraGlyph name="sun" color={FOCUS_INK} size={20} />
                   </View>
@@ -684,7 +691,7 @@ export function ErevosCamera({
                   {clockOf(seconds)}
                 </Text>
               </View>
-            ) : (
+            ) : handOver ? null : (
               <Pressable
                 onPress={openLock}
                 accessibilityRole="button"
@@ -692,8 +699,8 @@ export function ErevosCamera({
                 style={({ pressed }) => [styles.pill, styles.lock, { backgroundColor: ink.glass, borderColor: ink.edge }, pressed && styles.pressed]}
               >
                 <CameraGlyph name="lock" color={ink.accent} size={16} />
-                <Text color={ink.sign} variant="caption" numberOfLines={lockOpen || handOver ? 3 : 1} style={styles.lockText}>
-                  {lockOpen || handOver ? lockSentence : t('All encrypted')}
+                <Text color={ink.sign} variant="caption" numberOfLines={1} style={styles.lockText}>
+                  {t('All encrypted')}
                 </Text>
               </Pressable>
             )}
@@ -705,16 +712,6 @@ export function ErevosCamera({
             : null}
           {recording ? null : glassButton('more', 'more', moreLabel, () => setMore((m) => !m), { on: more, selected: more })}
         </View>
-
-        {hint ? (
-          <View pointerEvents="none" style={[styles.hint, { top: insets.top + space.sm + 46 + space.sm }]}>
-            <View style={[styles.pill, styles.toast, { backgroundColor: ink.sheet, borderColor: ink.edge }]}>
-              <Text color={ink.sign} variant="caption">
-                {hint}
-              </Text>
-            </View>
-          </View>
-        ) : null}
 
         {/* More: the tiles, and Brightness below them. */}
         {more && !recording ? (
@@ -734,6 +731,28 @@ export function ErevosCamera({
                 </Pressable>
               </View>
             ) : null}
+          </View>
+        ) : null}
+
+        {/* The lock's whole sentence (and what a card's photo becomes), in a pill of its own under the row. */}
+        {(lockOpen || handOver) && !recording && !more ? (
+          <View pointerEvents="none" style={[styles.hint, { top: insets.top + space.sm + 46 + space.sm }]}>
+            <View style={[styles.pill, styles.toast, styles.sentence, { backgroundColor: ink.sheet, borderColor: ink.edge }]}>
+              <CameraGlyph name="lock" color={ink.accent} size={16} />
+              <Text color={ink.sign} variant="caption" style={[styles.bold, styles.sentenceText]}>
+                {lockSentence}
+              </Text>
+            </View>
+          </View>
+        ) : null}
+
+        {hint ? (
+          <View pointerEvents="none" style={[styles.hint, { top: insets.top + space.sm + 46 + space.sm }]}>
+            <View style={[styles.pill, styles.toast, { backgroundColor: ink.sheet, borderColor: ink.edge }]}>
+              <Text color={ink.sign} variant="caption">
+                {hint}
+              </Text>
+            </View>
           </View>
         ) : null}
 
@@ -934,9 +953,13 @@ const styles = StyleSheet.create({
   redDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#EF4444', boxShadow: '0 0 10px #EF4444' },
   hint: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   sheet: { position: 'absolute', left: 12, right: 12, borderRadius: 26, padding: 14, borderWidth: 1 },
-  tiles: { flexDirection: 'row', gap: 8 },
-  tile: { flex: 1, minHeight: 72, borderRadius: 18, paddingTop: 12, paddingBottom: 10, paddingHorizontal: 4, alignItems: 'center', gap: 6 },
-  tileName: { fontWeight: '600', textAlign: 'center' },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  // At least 80 points, so a long name («Χρονόμετρο», «Temporizador») keeps whole on a line; more
+  // than fit in a row go on to the next.
+  tile: { flexGrow: 1, flexBasis: 80, minWidth: 80, minHeight: 72, borderRadius: 18, paddingTop: 12, paddingBottom: 10, paddingHorizontal: 3, alignItems: 'center', gap: 4 },
+  tileName: { fontWeight: '600', textAlign: 'center', fontSize: 12, lineHeight: 15 },
+  sentence: { marginHorizontal: 14 },
+  sentenceText: { flexShrink: 1 },
   slideRow: { marginTop: 14, flexDirection: 'row', alignItems: 'center', gap: 10 },
   bold: { fontWeight: '600' },
   ev: { fontWeight: '600', minWidth: 36, textAlign: 'right', fontVariant: ['tabular-nums'] },

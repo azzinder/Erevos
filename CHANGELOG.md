@@ -12,7 +12,8 @@ and 0.1.15 never came out.
 
 ### For you
 
-- **A new look for the camera**: the picture fills the whole screen, with no black bands, and the
+- **A new look for the camera**: the picture fills the whole screen, with no black bands (a photo
+  holds more at the sides than shows: on a tall phone, about a fifth of its width on each side), and the
   buttons sit on it as round glass, dark or light with the look: Close, the flash and More at the
   top, each saying its name when held, and a small «All encrypted» that says, when tapped, what
   becomes of what you take. More opens tiles (grid, HDR, timer, the sound of the shutter, and the
