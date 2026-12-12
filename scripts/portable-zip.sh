@@ -25,6 +25,10 @@ if [ "${1:-}" = --smoke ]; then
   rm -rf "$test/Erevos/data"
   # As a copy that dropped the empty folder data: PORTABLE.txt alone keeps it portable.
   if [ -n "$data" ]; then unzip -q "$data" -d "$test/Erevos"; fi
+  # The system's own list of its fonts (~/.cache/fontconfig), which every program with a window
+  # writes once on an empty home like the runner's, before Erevos's code runs: made here first, as on
+  # a computer in use, so that the check below still finds anything else written outside data.
+  if command -v fc-cache > /dev/null; then fc-cache > /dev/null 2>&1 || true; fi
   marker=$(mktemp)
   # No FUSE on the runner: the AppImage unpacks itself to run, and still says where it is.
   export APPIMAGE_EXTRACT_AND_RUN=1
