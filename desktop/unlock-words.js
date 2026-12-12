@@ -10,6 +10,8 @@
  */
 const WORDS = {
   en: {
+    titleNewer: 'This Erevos is older than its data',
+    newer: 'This data folder was last opened by Erevos {version}, newer than this one. Open it with that Erevos, or put the new release on the stick (User guide → Updates): an older Erevos could spoil what is there.',
     titleNew: 'Choose a passphrase',
     introNew:
       'This Erevos keeps everything in its data folder, beside it, so you can carry it to another computer on a USB stick. It asks for this passphrase each time it opens: without it, nobody can open your chats, on any computer.',
@@ -33,6 +35,8 @@ const WORDS = {
     broken: 'Erevos cannot read vault.json in {folder}. Put back a copy of that folder, or empty it and restore a backup.',
   },
   el: {
+    titleNewer: 'Αυτό το Erevos είναι παλιότερο από τα δεδομένα του',
+    newer: 'Αυτόν τον φάκελο data τον άνοιξε τελευταία φορά το Erevos {version}, νεότερο από αυτό. Άνοιξέ τον με εκείνο το Erevos, ή βάλε τη νέα έκδοση στο stick (Οδηγός → Ενημερώσεις): ένα παλιότερο Erevos θα μπορούσε να χαλάσει ό,τι έχει μέσα.',
     titleNew: 'Διάλεξε φράση πρόσβασης',
     introNew:
       'Αυτό το Erevos κρατά τα πάντα στον φάκελο data, δίπλα του, για να το πας σε άλλο υπολογιστή με ένα USB stick. Ζητά αυτή τη φράση κάθε φορά που ανοίγει: χωρίς αυτήν κανείς δεν ανοίγει τις συνομιλίες σου, σε κανέναν υπολογιστή.',
@@ -56,6 +60,8 @@ const WORDS = {
     broken: 'Το Erevos δεν μπορεί να διαβάσει το vault.json στο {folder}. Βάλε πίσω ένα αντίγραφο αυτού του φακέλου, ή άδειασέ τον και κάνε επαναφορά από αντίγραφο ασφαλείας.',
   },
   de: {
+    titleNewer: 'Dieses Erevos ist älter als seine Daten',
+    newer: 'Dieser Ordner data wurde zuletzt von Erevos {version} geöffnet, neuer als dieses. Öffne ihn mit jenem Erevos, oder lege die neue Version auf den Stick (Anleitung → Updates): Ein älteres Erevos könnte beschädigen, was darin ist.',
     titleNew: 'Wähle eine Passphrase',
     introNew:
       'Dieses Erevos bewahrt alles in seinem Ordner data daneben auf, damit du es auf einem USB-Stick an einen anderen Computer mitnehmen kannst. Es fragt bei jedem Öffnen nach dieser Passphrase: Ohne sie kann niemand deine Chats öffnen, auf keinem Computer.',
@@ -79,6 +85,8 @@ const WORDS = {
     broken: 'Erevos kann vault.json in {folder} nicht lesen. Lege eine Kopie dieses Ordners zurück, oder leere ihn und stelle eine Sicherung wieder her.',
   },
   es: {
+    titleNewer: 'Este Erevos es más antiguo que sus datos',
+    newer: 'Esta carpeta data la abrió por última vez Erevos {version}, más nuevo que este. Ábrela con ese Erevos, o pon la nueva versión en la memoria USB (Guía → Actualizaciones): un Erevos más antiguo podría estropear lo que hay dentro.',
     titleNew: 'Elige una frase de acceso',
     introNew:
       'Este Erevos guarda todo en su carpeta data, a su lado, para que lo lleves a otro ordenador en una memoria USB. Pide esta frase cada vez que se abre: sin ella nadie puede abrir tus chats, en ningún ordenador.',
@@ -102,6 +110,8 @@ const WORDS = {
     broken: 'Erevos no puede leer vault.json en {folder}. Vuelve a poner una copia de esa carpeta, o vacíala y restaura una copia de seguridad.',
   },
   fr: {
+    titleNewer: 'Cet Erevos est plus ancien que ses données',
+    newer: 'Ce dossier data a été ouvert la dernière fois par Erevos {version}, plus récent que celui-ci. Ouvre-le avec cet Erevos, ou mets la nouvelle version sur la clé (Guide → Mises à jour) : un Erevos plus ancien pourrait abîmer ce qu’il contient.',
     titleNew: 'Choisis une phrase secrète',
     introNew:
       'Cet Erevos garde tout dans son dossier data, à côté de lui, pour que tu l’emportes sur un autre ordinateur avec une clé USB. Il demande cette phrase à chaque ouverture : sans elle, personne ne peut ouvrir tes discussions, sur aucun ordinateur.',
@@ -125,6 +135,8 @@ const WORDS = {
     broken: 'Erevos ne peut pas lire vault.json dans {folder}. Remets une copie de ce dossier, ou vide-le et restaure une sauvegarde.',
   },
   it: {
+    titleNewer: 'Questo Erevos è più vecchio dei suoi dati',
+    newer: 'Questa cartella data è stata aperta l’ultima volta da Erevos {version}, più recente di questo. Aprila con quell’Erevos, oppure metti la nuova versione sulla chiavetta (Guida → Aggiornamenti): un Erevos più vecchio potrebbe rovinare quello che contiene.',
     titleNew: 'Scegli una frase d’accesso',
     introNew:
       'Questo Erevos tiene tutto nella sua cartella data, accanto a sé, così puoi portarlo su un altro computer con una chiavetta USB. Chiede questa frase ogni volta che si apre: senza di essa nessuno può aprire le tue chat, su nessun computer.',
@@ -148,6 +160,8 @@ const WORDS = {
     broken: 'Erevos non riesce a leggere vault.json in {folder}. Rimetti una copia di quella cartella, oppure svuotala e ripristina un backup.',
   },
   pt: {
+    titleNewer: 'Este Erevos é mais antigo que os dados dele',
+    newer: 'Esta pasta data foi aberta pela última vez pelo Erevos {version}, mais novo que este. Abra-a com aquele Erevos, ou coloque a nova versão no pendrive (Guia → Atualizações): um Erevos mais antigo poderia estragar o que há nela.',
     titleNew: 'Escolha uma frase de acesso',
     introNew:
       'Este Erevos guarda tudo na pasta data, ao lado dele, para você levá-lo a outro computador num pendrive. Ele pede esta frase toda vez que abre: sem ela, ninguém abre suas conversas, em nenhum computador.',
@@ -171,6 +185,8 @@ const WORDS = {
     broken: 'O Erevos não consegue ler o vault.json em {folder}. Coloque de volta uma cópia dessa pasta, ou esvazie-a e restaure um backup.',
   },
   sh: {
+    titleNewer: 'Ovaj Erevos je stariji od svojih podataka',
+    newer: 'Ovaj folder data posljednji je otvorio Erevos {version}, noviji od ovog. Otvorite ga tim Erevosom, ili stavite novo izdanje na stick (Vodič → Ažuriranja): stariji Erevos bi mogao pokvariti ono što je u njemu.',
     titleNew: 'Izaberite pristupnu frazu',
     introNew:
       'Ovaj Erevos čuva sve u folderu data, pored sebe, da biste ga na USB sticku odnijeli na drugi računar. Traži ovu frazu svaki put kad se otvori: bez nje niko ne može otvoriti vaše razgovore, ni na jednom računaru.',

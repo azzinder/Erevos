@@ -41,8 +41,15 @@ function show() {
   const w = state.words;
   const fresh = state.mode === 'new';
   document.documentElement.lang = w.lang;
-  $('title').textContent = fresh ? w.titleNew : w.titleUnlock;
-  $('intro').textContent = state.mode === 'broken' ? w.broken.replace('{folder}', state.folder) : fresh ? w.introNew : w.introUnlock;
+  const newer = state.mode === 'newer';
+  $('title').textContent = newer ? w.titleNewer : fresh ? w.titleNew : w.titleUnlock;
+  $('intro').textContent = newer
+    ? w.newer.replace('{version}', state.version)
+    : state.mode === 'broken'
+      ? w.broken.replace('{folder}', state.folder)
+      : fresh
+        ? w.introNew
+        : w.introUnlock;
   $('passphrase-label').textContent = w.passphrase;
   $('again-label').textContent = w.again;
   $('show').textContent = w.show;
@@ -50,7 +57,8 @@ function show() {
   $('hint').textContent = fresh ? w.hint.replace('{least}', String(state.least)) : '';
   $('warn').textContent = fresh ? w.warn : w.forgot;
   $('again-box').hidden = !fresh;
-  $('form').hidden = state.mode === 'broken';
+  $('form').hidden = state.mode === 'broken' || newer;
+  if (newer) $('warn').textContent = '';
   if (state.wait > 0) waitFor(state.wait);
   $('passphrase').focus();
 }

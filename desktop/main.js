@@ -66,6 +66,12 @@
  *                              GET /__stream/<token>/<n> answers the stream's link or one its
  *                              playlists name, with the playlist's links made such addresses too,
  *                              without the page's token, which hls.js does not send
+ *   /__portable                the portable app's «Update the stick» (portable-update.js): POST with
+ *                              {version} checks the release key's signature of its SHA256SUMS and
+ *                              downloads and unpacks it into the Erevos folder (answering why not:
+ *                              'not yet', 'refused', 'none', 'not newer', 'folder', 'unreachable');
+ *                              GET says how far; POST ?apply=1 puts it in place and starts Erevos
+ *                              again; DELETE drops it
  *   /__wipe?backups=&folder=   the panic button (app/lib/panic.ts): POST deletes everything the
  *                              app keeps (secrets.json, files/, the page's own storage, the rest
  *                              of its data folder), with backups=1 the backups Erevos named in
@@ -74,7 +80,7 @@
  *                              item stays: its key alone opens nothing, as what it sealed is gone.
  * The app's data is in the folder Electron gives it (~/.config/Erevos, on a Mac
  * ~/Library/Application Support/Erevos, on Windows %APPDATA%\Erevos), or, for the portable Windows
- * app, in the folder data beside Erevos.exe (PORTABLE). The portable app's keystore is then sealed
+ * app, in the folder data beside Erevos.exe and Erevos.AppImage (PORTABLE). Its keystore is then sealed
  * with a passphrase (vault.js), asked first in a window of its own, on an origin of its own,
  * app://unlock (unlock.html), which serves only its page and, with its own token, /__state,
  * /__create and /__unlock: no window of the app opens before. The page is also told, in its
@@ -111,6 +117,7 @@ const { ChunkServer, ChunkTaker, addresses: chunkAddresses } = require('./chunks
 const { Lan } = require('./lan');
 const { Plays } = require('./play');
 const { AGENT, Streams } = require('./stream');
+const { PortableUpdate } = require('./portable-update');
 const vault = require('./vault');
 const { unlockWords } = require('./unlock-words');
 
@@ -146,15 +153,17 @@ function isFolder(where) {
 // Its data folder, its Keychain item ("Erevos Safe Storage") and its menu are named after it; the
 // name may never change, or it would start from an empty folder.
 app.setName('Erevos');
-// The portable Windows app (erevos-windows-x64-portable.zip) is portable while the file PORTABLE.txt
-// is beside Erevos.exe, as the zip comes, or a folder named data is: everything it keeps is then in
-// data and nowhere else, so it goes from computer to computer on a USB stick and leaves nothing on
-// any of them. Its keystore is then sealed with a passphrase (vault.js), not with Windows' key of
-// the account. The file, not only the empty folder: a copy that drops empty folders must not make it
-// an installed app on a stranger's computer. Without either, it is as the installed app, in
-// %APPDATA%\Erevos.
-const PORTABLE_DATA = WINDOWS ? path.join(path.dirname(process.execPath), 'data') : null;
-const PORTABLE = !!PORTABLE_DATA && (isFile(path.join(path.dirname(process.execPath), 'PORTABLE.txt')) || isFolder(PORTABLE_DATA));
+// The portable app (erevos-portable-x64.zip): one folder Erevos for a USB stick, with Erevos.exe
+// for Windows and Erevos.AppImage for Linux beside one folder data, and the file PORTABLE.txt.
+// Either opens the same Erevos, in data and nowhere else, so it goes from computer to computer and
+// leaves nothing on any of them; its keystore is sealed with a passphrase (vault.js), not with the
+// system's keyring, which opens on one computer only. On Windows it is portable while PORTABLE.txt
+// or the folder data is beside Erevos.exe (a copy may drop the empty folder, never the file); on
+// Linux only while PORTABLE.txt is beside the AppImage, whose own folder (Downloads) may well hold a
+// folder named data of something else. Without, it is as the installed app.
+const PORTABLE_HOME = WINDOWS ? path.dirname(process.execPath) : !MAC && process.env.APPIMAGE ? path.dirname(process.env.APPIMAGE) : null;
+const PORTABLE_DATA = PORTABLE_HOME ? path.join(PORTABLE_HOME, 'data') : null;
+const PORTABLE = !!PORTABLE_HOME && (isFile(path.join(PORTABLE_HOME, 'PORTABLE.txt')) || (WINDOWS && isFolder(PORTABLE_DATA)));
 if (PORTABLE) {
   fs.mkdirSync(PORTABLE_DATA, { recursive: true });
   // Set before anything reads them: Chromium's storage and caches (sessionData), its crash reports,
@@ -163,6 +172,12 @@ if (PORTABLE) {
   fs.mkdirSync(temp, { recursive: true });
   process.env.TEMP = temp;
   process.env.TMP = temp;
+  process.env.TMPDIR = temp;
+  if (!WINDOWS) {
+    // What the graphics driver and the fonts keep on Linux (~/.cache: mesa's shaders, fontconfig).
+    process.env.XDG_CACHE_HOME = path.join(PORTABLE_DATA, 'cache');
+    process.env.MESA_SHADER_CACHE_DIR = path.join(PORTABLE_DATA, 'cache', 'mesa');
+  }
   app.setPath('appData', PORTABLE_DATA);
   app.setPath('userData', PORTABLE_DATA);
   app.setPath('sessionData', PORTABLE_DATA);
@@ -180,12 +195,13 @@ if (WINDOWS) app.setAppUserModelId('app.erevos');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 /**
- * Which package this is, as app/lib/updates.ts packageFile names its file: the Windows installer or
- * the portable zip (with its data folder, PORTABLE), the Mac's, the AppImage (which says so in its
- * environment) or the Arch package.
+ * Which package this is, as app/lib/updates.ts packageFile names its file: the portable zip
+ * (PORTABLE), the Windows installer, the Mac's, the AppImage (which says so in its environment) or
+ * the Arch package.
  */
 function system() {
-  if (WINDOWS) return PORTABLE ? 'windows-portable' : 'windows';
+  if (PORTABLE) return 'portable';
+  if (WINDOWS) return 'windows';
   if (MAC) return 'macos';
   return process.env.APPIMAGE ? 'linux-appimage' : 'linux';
 }
@@ -388,6 +404,42 @@ let triesFrom = 0;
 // A passphrase being tried or a vault being made (unlockWith).
 let unlocking = false;
 
+// The portable app's data folder goes from computer to computer, and from Windows to Linux: what
+// one Erevos wrote there, its own and Chromium's, an older one may not read, or may spoil. So the
+// folder keeps the version that last opened it, and an older Erevos opens nothing of it.
+const versionFile = () => dataPath('erevos-version.json');
+const VERSION_FORM = /^(\d+)\.(\d+)\.(\d+)(?:-(alpha|beta|rc)\.(\d+))?$/;
+const STAGES = { alpha: 0, beta: 1, rc: 2 };
+
+/** Negative when version `a` comes before `b`, positive when after, 0 when the same or not comparable. */
+function compareVersions(a, b) {
+  const one = VERSION_FORM.exec(String(a));
+  const two = VERSION_FORM.exec(String(b));
+  if (!one || !two) return 0;
+  for (let i = 1; i <= 3; i++) if (Number(one[i]) !== Number(two[i])) return Number(one[i]) - Number(two[i]);
+  // A release comes after its own release candidates, betas and alphas.
+  const stage = (m) => (m[4] ? STAGES[m[4]] : 3);
+  if (stage(one) !== stage(two)) return stage(one) - stage(two);
+  return Number(one[5] ?? 0) - Number(two[5] ?? 0);
+}
+
+/** The version that last opened the data folder, when it is newer than this one; else null. */
+function newerData() {
+  const kept = readJson(versionFile(), null);
+  const version = typeof kept?.version === 'string' ? kept.version : null;
+  return version && compareVersions(version, app.getVersion()) > 0 ? version : null;
+}
+
+/** This version opened the data folder (never one newer than it: newerData came first). */
+function noteVersion() {
+  if (newerData()) return;
+  try {
+    writeWhole(versionFile(), JSON.stringify({ version: app.getVersion() }));
+  } catch {
+    // Read only: the next start asks again.
+  }
+}
+
 /** vault.json: 'new' when there is none yet, 'broken' when it cannot be read, else its head. */
 function vaultHead() {
   const head = readJson(vaultFile(), 'new');
@@ -441,6 +493,7 @@ function unlockLang() {
 async function opened(key, fresh) {
   vaultKey = key;
   wrongTries = 0;
+  noteVersion();
   if (fresh) await sealAgain(key);
   createWindow();
   followTray();
@@ -453,11 +506,13 @@ async function unlockRequest(request, url) {
   if (url.pathname.startsWith('/__')) {
     if (request.headers.get('x-erevos-token') !== UNLOCK_TOKEN) return new Response('', { status: 403 });
     const head = vaultHead();
+    const newer = newerData();
     if (url.pathname === '/__state' && request.method === 'GET') {
-      const mode = vaultKey ? 'open' : typeof head === 'string' ? head : 'unlock';
-      return Response.json({ mode, least: vault.PASSPHRASE_LEAST, wait: Math.max(0, triesFrom - Date.now()), folder: PORTABLE_DATA, words: unlockWords(unlockLang()) });
+      const mode = vaultKey ? 'open' : newer ? 'newer' : typeof head === 'string' ? head : 'unlock';
+      return Response.json({ mode, least: vault.PASSPHRASE_LEAST, wait: Math.max(0, triesFrom - Date.now()), folder: PORTABLE_DATA, version: newer ?? app.getVersion(), words: unlockWords(unlockLang()) });
     }
     if (request.method !== 'POST' || vaultKey) return new Response('', { status: 405 });
+    if (newer) return new Response('', { status: 409 });
     // One passphrase at a time: two at once would open two windows, or make two vaults.
     if (unlocking) return new Response('', { status: 409 });
     unlocking = true;
@@ -1032,10 +1087,59 @@ async function wipe(request, url) {
   setTimeout(() => {
     quitting = true;
     app.once('will-quit', everything);
-    app.relaunch();
+    // An AppImage starts again from its file: the folder it runs from goes as it quits.
+    app.relaunch(process.env.APPIMAGE ? { execPath: process.env.APPIMAGE, args: [] } : undefined);
     app.quit();
   }, 300);
   return left ? new Response("Some of Erevos's files could not be deleted.", { status: 500 }) : new Response(null, { status: 204 });
+}
+
+// «Update the stick» (portable-update.js): only the portable app, only a newer version, only as the
+// release key signed it.
+let portableUpdate = null;
+const portableUpdateNow = () =>
+  (portableUpdate ??= new PortableUpdate({ home: PORTABLE_HOME, current: app.getVersion(), compare: compareVersions, fetch: (url, init) => net.fetch(url, init), windows: WINDOWS }));
+
+async function portableRequest(request, url) {
+  if (!PORTABLE) return new Response('', { status: 404 });
+  const update = portableUpdateNow();
+  if (request.method === 'GET') return Response.json(update.state);
+  if (request.method === 'DELETE') {
+    update.clean();
+    update.state = { step: 'idle', received: 0, total: 0, error: '' };
+    return new Response(null, { status: 204 });
+  }
+  if (request.method !== 'POST') return new Response('', { status: 405 });
+  if (url.searchParams.get('apply') === '1') {
+    let how;
+    try {
+      how = update.apply(process.pid);
+    } catch (error) {
+      return new Response(String(error?.message ?? error), { status: 409 });
+    }
+    setTimeout(() => {
+      quitting = true;
+      if (how.script) {
+        // Waits for this Erevos to quit, then puts the new files in place and starts it.
+        require('node:child_process').spawn('cmd.exe', ['/d', '/c', how.script], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+      } else {
+        app.relaunch({ execPath: how.start, args: [] });
+      }
+      app.quit();
+    }, 300);
+    return new Response(null, { status: 204 });
+  }
+  let version = '';
+  try {
+    version = String((await request.json()).version ?? '');
+  } catch {
+    return new Response('', { status: 400 });
+  }
+  try {
+    return Response.json(await update.start(version));
+  } catch (error) {
+    return Response.json({ why: 'unreachable', error: String(error?.message ?? error).slice(0, 200) });
+  }
 }
 
 // The Collection's files playing (play.js), with their keys: in this process's memory only.
@@ -1073,6 +1177,7 @@ function handle(request) {
     if (url.pathname === '/__webdav') return webdav(request, url);
     if (url.pathname === '/__window') return windowRequest(request, url);
     if (url.pathname === '/__wipe') return wipe(request, url);
+    if (url.pathname === '/__portable') return portableRequest(request, url);
     return new Response('', { status: 404 });
   }
   return serveFile(url.pathname);
@@ -1180,9 +1285,11 @@ if (!app.requestSingleInstanceLock()) {
   });
   app.on('will-quit', () => {
     dropSaving();
+    // A download not put in place is not kept on the stick.
+    if (portableUpdate && portableUpdate.state.step !== 'applying') portableUpdate.clean();
     vaultKey?.fill(0);
   });
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
     // The microphone, for voice messages, while Voice is held, and the notice that messages came
     // (app/lib/desktop.ts); the camera for Erevos's own video calls (app/lib/webrtc.web.ts) and
     // Element Call's frame, for a Matrix video call; nothing else (location) is asked for, and
@@ -1227,7 +1334,16 @@ if (!app.requestSingleInstanceLock()) {
     });
     protocol.handle('app', answer);
     // The smoke check types no passphrase: a key of its own, for this run only, where no vault is yet.
-    if (PORTABLE && SMOKE && vaultHead() === 'new') vaultKey = crypto.randomBytes(32);
+    if (PORTABLE && SMOKE) {
+      const newer = newerData();
+      if (newer) return smokeDone(`SMOKE FAILED: the data folder was opened by Erevos ${newer}, newer than ${app.getVersion()}`, 1);
+      if (vaultHead() === 'new') {
+        // What an earlier run sealed with a key of its own goes, as it would with a new passphrase.
+        vaultKey = crypto.randomBytes(32);
+        noteVersion();
+        await sealAgain(vaultKey);
+      }
+    }
     if (PORTABLE && !vaultKey) {
       showUnlock();
       return;

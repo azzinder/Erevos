@@ -20,4 +20,14 @@ export const desktop: Record<string, string> = {
     'Όταν κλείνεις το παράθυρό του, το Erevos συνεχίζει να τρέχει στο Dock: περιμένει στον server, μια κλήση χτυπά και φέρνει πίσω το παράθυρο, και μια ειδοποίηση λέει πόσα μηνύματα δεν έχουν διαβαστεί, ποτέ ποιος ή τι. Πάτα το εικονίδιό του στο Dock για να το ανοίξεις ξανά, και βγες από το μενού του.',
   'Closing its window quits Erevos: messages wait at the server until you open it again, and a call that came meanwhile shows as missed.':
     'Όταν κλείνεις το παράθυρό του, το Erevos τερματίζεται: τα μηνύματα περιμένουν στον server ώσπου να το ανοίξεις ξανά, και μια κλήση που ήρθε στο μεταξύ φαίνεται ως αναπάντητη.',
+  "Erevos {version} has no zip for the stick. Take the files by hand: User guide → Updates.": "Το Erevos {version} δεν έχει zip για το stick. Πάρε τα αρχεία με το χέρι: Οδηγός → Ενημερώσεις.",
+  "The name of the folder on the stick holds a sign (% ^ & ! \" < > |) that stops Windows from putting the update in place. Rename the folder, or take the zip by hand: User guide → Updates.": "Το όνομα του φακέλου στο stick έχει ένα σύμβολο (% ^ & ! \" < > |) που εμποδίζει τα Windows να βάλουν την ενημέρωση στη θέση της. Μετονόμασε τον φάκελο ή πάρε το zip με το χέρι: Οδηγός → Ενημερώσεις.",
+  "The stick could not be updated. Try again later.": "Το stick δεν ενημερώθηκε. Δοκίμασε ξανά αργότερα.",
+  "The update of the stick was stopped. Nothing was changed.": "Η ενημέρωση του stick σταμάτησε. Δεν άλλαξε τίποτα.",
+  "The update of the stick stopped: {error}. Nothing was changed: try again.": "Η ενημέρωση του stick σταμάτησε: {error}. Δεν άλλαξε τίποτα: δοκίμασε ξανά.",
+  "Update the stick": "Ενημέρωση του stick",
+  "Erevos {version} is downloaded and checked against the release key. Erevos now closes, puts it in place for Windows and Linux together and opens again: the data folder, with your chats, is not touched.": "Το Erevos {version} κατέβηκε και ελέγχθηκε με το κλειδί της έκδοσης. Το Erevos τώρα κλείνει, το βάζει στη θέση του για Windows και Linux μαζί και ξανανοίγει: ο φάκελος data, με τις συνομιλίες σου, δεν αγγίζεται.",
+  "Restart now": "Επανεκκίνηση τώρα",
+  "It downloads onto the stick, only once the release key has signed it, for Windows and Linux together; then Erevos opens again as the new version.": "Κατεβαίνει στο stick, μόνο αφού το υπογράψει το κλειδί της έκδοσης, για Windows και Linux μαζί· μετά το Erevos ξανανοίγει ως η νέα έκδοση.",
+  "Unpacking onto the stick…": "Αποσυμπίεση στο stick…",
 };

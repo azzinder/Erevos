@@ -20,4 +20,14 @@ export const desktop: Record<string, string> = {
     'Quando você fecha a janela dele, o Erevos continua rodando no Dock: espera no servidor, uma chamada toca e traz a janela de volta, e uma notificação diz quantas mensagens não foram lidas, nunca de quem nem o quê. Clique no ícone dele no Dock para abri-lo de novo, e saia pelo menu dele.',
   'Closing its window quits Erevos: messages wait at the server until you open it again, and a call that came meanwhile shows as missed.':
     'Fechar a janela dele encerra o Erevos: as mensagens esperam no servidor até você abri-lo de novo, e uma chamada que chegou nesse meio-tempo aparece como perdida.',
+  "Erevos {version} has no zip for the stick. Take the files by hand: User guide → Updates.": "O Erevos {version} não tem zip para o pendrive. Pegue os arquivos à mão: Guia → Atualizações.",
+  "The name of the folder on the stick holds a sign (% ^ & ! \" < > |) that stops Windows from putting the update in place. Rename the folder, or take the zip by hand: User guide → Updates.": "O nome da pasta no pendrive tem um sinal (% ^ & ! \" < > |) que impede o Windows de pôr a atualização no lugar. Renomeie a pasta, ou pegue o zip à mão: Guia → Atualizações.",
+  "The stick could not be updated. Try again later.": "Não foi possível atualizar o pendrive. Tente de novo mais tarde.",
+  "The update of the stick was stopped. Nothing was changed.": "A atualização do pendrive foi parada. Nada foi alterado.",
+  "The update of the stick stopped: {error}. Nothing was changed: try again.": "A atualização do pendrive parou: {error}. Nada foi alterado: tente de novo.",
+  "Update the stick": "Atualizar o pendrive",
+  "Erevos {version} is downloaded and checked against the release key. Erevos now closes, puts it in place for Windows and Linux together and opens again: the data folder, with your chats, is not touched.": "O Erevos {version} foi baixado e verificado com a chave das versões. Agora o Erevos fecha, põe-no no lugar para Windows e Linux juntos e abre de novo: a pasta data, com suas conversas, não é tocada.",
+  "Restart now": "Reiniciar agora",
+  "It downloads onto the stick, only once the release key has signed it, for Windows and Linux together; then Erevos opens again as the new version.": "Ele é baixado para o pendrive, só depois que a chave das versões o assinou, para Windows e Linux juntos; depois o Erevos abre como a nova versão.",
+  "Unpacking onto the stick…": "Descompactando no pendrive…",
 };

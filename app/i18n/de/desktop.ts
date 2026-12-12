@@ -20,4 +20,14 @@ export const desktop: Record<string, string> = {
     'Wenn du sein Fenster schließt, läuft Erevos im Dock weiter: Es wartet am Server, ein Anruf klingelt und holt das Fenster zurück, und eine Benachrichtigung sagt, wie viele Nachrichten ungelesen sind, nie von wem oder was. Klicke sein Symbol im Dock an, um es wieder zu öffnen, und beende es über sein Menü.',
   'Closing its window quits Erevos: messages wait at the server until you open it again, and a call that came meanwhile shows as missed.':
     'Das Schließen des Fensters beendet Erevos: Nachrichten warten am Server, bis du es wieder öffnest, und ein Anruf in der Zwischenzeit erscheint als verpasst.',
+  "Erevos {version} has no zip for the stick. Take the files by hand: User guide → Updates.": "Erevos {version} hat kein Zip für den Stick. Nimm die Dateien von Hand: Anleitung → Updates.",
+  "The name of the folder on the stick holds a sign (% ^ & ! \" < > |) that stops Windows from putting the update in place. Rename the folder, or take the zip by hand: User guide → Updates.": "Der Name des Ordners auf dem Stick enthält ein Zeichen (% ^ & ! \" < > |), das Windows daran hindert, das Update einzusetzen. Benenne den Ordner um, oder nimm das Zip von Hand: Anleitung → Updates.",
+  "The stick could not be updated. Try again later.": "Der Stick konnte nicht aktualisiert werden. Versuche es später wieder.",
+  "The update of the stick was stopped. Nothing was changed.": "Das Update des Sticks wurde gestoppt. Nichts wurde geändert.",
+  "The update of the stick stopped: {error}. Nothing was changed: try again.": "Das Update des Sticks hat angehalten: {error}. Nichts wurde geändert: Versuche es wieder.",
+  "Update the stick": "Stick aktualisieren",
+  "Erevos {version} is downloaded and checked against the release key. Erevos now closes, puts it in place for Windows and Linux together and opens again: the data folder, with your chats, is not touched.": "Erevos {version} ist heruntergeladen und mit dem Release-Schlüssel geprüft. Erevos schließt sich jetzt, setzt es für Windows und Linux zusammen ein und öffnet sich wieder: Der Ordner data mit deinen Chats wird nicht angerührt.",
+  "Restart now": "Jetzt neu starten",
+  "It downloads onto the stick, only once the release key has signed it, for Windows and Linux together; then Erevos opens again as the new version.": "Es lädt auf den Stick, erst wenn der Release-Schlüssel es signiert hat, für Windows und Linux zusammen; dann öffnet sich Erevos als neue Version.",
+  "Unpacking onto the stick…": "Wird auf den Stick entpackt…",
 };

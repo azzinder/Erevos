@@ -142,23 +142,25 @@ jobs:
       - name: Package for Windows (the installer)
         working-directory: desktop
         run: npx electron-builder --win nsis --x64 --publish never
-      # The portable app: the same app as the installer's, unpacked, in a folder Erevos with the file
-      # PORTABLE.txt and an empty folder data beside Erevos.exe, which make it keep everything in data
-      # (desktop/main.js PORTABLE); the file stays even where a copy drops empty folders.
-      - name: Pack the portable app
+      # The portable app's part for Windows (scripts/portable-zip.sh puts the AppImage beside it): the
+      # same app as the installer's, unpacked, in a folder Erevos with the file PORTABLE.txt and an
+      # empty folder data, which make it keep everything in data (desktop/main.js PORTABLE); the file
+      # stays even where a copy drops empty folders.
+      - name: Pack the portable app's part for Windows
         run: |
           set -euo pipefail
           rm -rf portable && mkdir -p portable/Erevos/data
           cp -r desktop/dist/win-unpacked/. portable/Erevos/
           cp desktop/PORTABLE.txt portable/Erevos/
-          (cd portable && 7z a -tzip -mx=9 ../desktop/dist/erevos-windows-x64-portable.zip Erevos > /dev/null)
-          7z l desktop/dist/erevos-windows-x64-portable.zip | tr -d '\r' > portable.txt
+          (cd portable && 7z a -tzip -mx=9 ../desktop/dist/part-portable-windows.zip Erevos > /dev/null)
+          7z l desktop/dist/part-portable-windows.zip | tr -d '\r' > portable.txt
           grep -E 'D\.\.\.\. .*Erevos.data$' portable.txt
           grep -q 'Erevos.Erevos\.exe$' portable.txt
           grep -q 'Erevos.PORTABLE\.txt$' portable.txt
       # Started from its folder, it opens with everything in data and writes nothing of its own
       # elsewhere: not in %APPDATA%, %LOCALAPPDATA% or the temporary folder. Before the installed
-      # app's check below, which makes %APPDATA%\Erevos.
+      # app's check below, which makes %APPDATA%\Erevos. The data folder it leaves is opened by the
+      # AppImage next (scripts/portable-zip.sh --smoke): one folder for both.
       - name: Start the portable app and check where it wrote
         run: |
           set -euo pipefail
@@ -167,7 +169,7 @@ jobs:
           rmdir portable/Erevos/data
           portable/Erevos/Erevos.exe --smoke | tee smoke-portable.log
           grep -q "SMOKE OK core=true secrets=passphrase" smoke-portable.log
-          test -n "$(ls -A portable/Erevos/data)"
+          test -f portable/Erevos/data/erevos-version.json
           found=""
           for where in "$APPDATA" "$LOCALAPPDATA" "$TEMP"; do
             new=$(find "$(cygpath -u "$where")" -newer "$RUNNER_TEMP/before-portable" 2>/dev/null || true)
@@ -176,6 +178,7 @@ jobs:
           done
           if [ -n "$found" ]; then echo "::error::The portable app wrote outside its data folder"; exit 1; fi
           echo "Its data folder:"; ls -A portable/Erevos/data
+          (cd portable/Erevos && 7z a -tzip ../../desktop/dist/part-portable-data.zip data > /dev/null)
       - name: Start the app and wait for its first screen
         run: |
           set -euo pipefail
@@ -186,4 +189,29 @@ jobs:
           name: erevos-windows
           path: |
             desktop/dist/*.exe
-            desktop/dist/erevos-windows-x64-portable.zip
+            desktop/dist/part-portable-*.zip
+
+  # The portable Erevos for a USB stick, for Windows and Linux (scripts/portable-zip.sh), started on
+  # the data folder the Windows job's start left.
+  portable:
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: erevos-windows
+          path: parts
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: erevos-linux
+          path: parts
+      - name: Make the portable zip and start it
+        run: |
+          set -euo pipefail
+          scripts/portable-zip.sh parts/part-portable-windows.zip parts/*.AppImage erevos-portable-x64.zip
+          scripts/portable-zip.sh --smoke erevos-portable-x64.zip parts/part-portable-data.zip
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: erevos-portable
+          path: erevos-portable-x64.zip
