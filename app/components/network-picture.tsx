@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 
 import { toBase64 } from '../lib/crypto';
+import type { faceCorners } from '../lib/face-shape';
 import { t } from '../lib/i18n';
 import { matrixPicture } from '../lib/matrix-store';
 import { onXmppChange, xmppAvatar } from '../lib/xmpp-store';
@@ -28,7 +29,25 @@ function mimeOf(bytes: Uint8Array): string {
 }
 
 /** `of` says whose: a Matrix `mxc://` address, or an XMPP address. */
-export function NetworkPicture({ network, of, size, fallback, where = 'space' }: { network: 'matrix' | 'xmpp'; of: string | undefined; size: number; fallback: string; where?: NetworkWhere }) {
+export function NetworkPicture({
+  network,
+  of,
+  size,
+  fallback,
+  where = 'space',
+  corner,
+  empty,
+}: {
+  network: 'matrix' | 'xmpp';
+  of: string | undefined;
+  size: number;
+  fallback: string;
+  where?: NetworkWhere;
+  /** The face's corners in the look's shape (lib/face-shape.ts); round without it. */
+  corner?: ReturnType<typeof faceCorners>;
+  /** What stands in the picture's place until it comes or where there is none, instead of the network's mark. */
+  empty?: ReactNode;
+}) {
   const { colors } = useTheme();
   const [uri, setUri] = useState<string | null>(null);
   const [round, setRound] = useState(0);
@@ -46,7 +65,8 @@ export function NetworkPicture({ network, of, size, fallback, where = 'space' }:
       alive = false;
     };
   }, [network, of, where, round]);
-  if (uri) return <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size / 2 }} accessibilityIgnoresInvertColors />;
+  if (uri) return <Image source={{ uri }} style={[{ width: size, height: size }, corner ?? { borderRadius: size / 2 }]} accessibilityIgnoresInvertColors />;
+  if (empty !== undefined) return <>{empty}</>;
   return (
     <View style={[styles.face, { width: size, height: size, borderRadius: size / 2, borderColor: colors.border }]}>
       <Text variant="label" tone="muted">
