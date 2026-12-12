@@ -44,6 +44,11 @@ import { KeyboardAvoidingView, KeyboardAwareScrollView } from './keyboard';
 const webNoOutline = (Platform.OS === 'web' ? { outlineStyle: 'none' } : {}) as unknown as TextStyle;
 
 /** With a style's own font each weight is its own font file: picks it from the weight. */
+/** Android's «sans-serif» in the weights it has: a semibold (600) is asked as bold (700). */
+export function androidWeight(weight: TextStyle['fontWeight'] | undefined): TextStyle['fontWeight'] | undefined {
+  return weight === '600' || weight === 600 ? '700' : weight;
+}
+
 export function fontStyle(weight: TextStyle['fontWeight'] | undefined): TextStyle | null {
   // The letters chosen in the look win over the style's (theme/look.ts font).
   const letters = shape.face ?? shape.family;
@@ -51,7 +56,9 @@ export function fontStyle(weight: TextStyle['fontWeight'] | undefined): TextStyl
   if (letters === 'mono') return { fontFamily: Platform.OS === 'web' ? 'ui-monospace, Menlo, Consolas, monospace' : 'monospace', fontWeight: weight };
   if (letters === 'serif') return { fontFamily: Platform.OS === 'web' ? 'Georgia, "Noto Serif", serif' : 'serif', fontWeight: weight };
   // The phone's own letters, over a style that has its own.
-  if (letters === 'sans') return { fontFamily: Platform.OS === 'web' ? 'system-ui, sans-serif' : Platform.OS === 'ios' ? 'System' : 'sans-serif', fontWeight: weight };
+  // Android's own family draws a semibold (600) so lightly that it reads as plain (#198: names in
+  // the chat list did not look bold), so there a semibold is asked as bold.
+  if (letters === 'sans') return { fontFamily: Platform.OS === 'web' ? 'system-ui, sans-serif' : Platform.OS === 'ios' ? 'System' : 'sans-serif', fontWeight: Platform.OS === 'android' ? androidWeight(weight) : weight };
   const fonts = shape.fonts;
   if (!fonts) return null;
   const w = Number(weight === 'bold' ? 700 : weight === 'normal' || weight === undefined ? 400 : weight);

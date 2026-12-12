@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Names are bold again with the phone's own letters (#198)**: with «The phone's» chosen under
+  Appearance → Font, the names in the chat list and other strong lines came out as plain text on
+  Android, because the phone's own semibold is too light to tell apart. They are now drawn bold.
 - **The greeting is large and bold on phones (#196)**: each letter of «Good morning, NAME» was drawn
   at the size and weight of plain text, in lines as tall as the large greeting, so it came out small,
   thin and far apart. Every letter now has the greeting's own size and weight, and the lock and ⋯
