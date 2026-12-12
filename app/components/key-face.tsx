@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { faceOf } from '../lib/face-of';
 import { faceCorners } from '../lib/face-shape';
 import { Image, View } from 'react-native';
 
@@ -30,18 +31,7 @@ export const AVATAR_SIGNS = [
 /** The colours offered under a contact's sign. */
 export const AVATAR_COLORS = ['#E5484D', '#F76B15', '#FFC53D', '#46A758', '#12A594', '#0090FF', '#3E63DD', '#8E4EC6', '#D6409F', '#8D8D86', '#2B2B2B', '#F2EFE8'];
 
-/** The numbers a picture is drawn from: the key's first bytes, from its hex. */
-export function faceOf(identity: string): { hue: number; turn: number; x: number; y: number; size: number } {
-  const byte = (i: number) => parseInt(identity.slice(i * 2, i * 2 + 2), 16) || 0;
-  return {
-    hue: Math.round(((byte(0) << 8) | byte(1)) / 65535 * 360),
-    // The second colour is turned at least a little round the wheel, so the two always differ.
-    turn: 40 + Math.round(byte(2) / 255 * 140),
-    x: byte(3) / 255,
-    y: byte(4) / 255,
-    size: 0.55 + byte(5) / 255 * 0.35,
-  };
-}
+export { faceOf };
 
 const hsl = (hue: number, s: number, l: number) => `hsl(${Math.round(hue % 360)}, ${s}%, ${l}%)`;
 

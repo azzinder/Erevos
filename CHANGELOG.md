@@ -37,6 +37,13 @@ and 0.1.15 never came out.
   and **Why?** explains. **Ask for it again** asks your other devices and the sender's for its key;
   only the sender's device, or one of your own you verified, is listened to.
 
+- **Chats on other networks have real faces (#200)**: a chat on Matrix, XMPP, Nostr or SMS without a
+  picture was a grey tile that said «[m]» or «SMS», and Matrix and XMPP pictures were always round.
+  They now have the same face as an Erevos chat, in its colours and in the shape you chose for
+  people, with the first letter of the name and a small sign of the network at the corner.
+- **Names are bold again with the phone's own letters (#198)**: with «The phone's» chosen under
+  Appearance → Font, the names in the chat list and other strong lines came out as plain text on
+  Android, because the phone's own semibold is too light to tell apart. They are now drawn bold.
 - **Clear view: the first chat in sight, and the chat as a thread**: on the home screen the lock is
   inside the plate, «Reminder» and «Invite someone» are under «Others» with what the home's ⋯ held,
   one row holds «Services» and «Trash», and the Ways and the line about receiving show only when

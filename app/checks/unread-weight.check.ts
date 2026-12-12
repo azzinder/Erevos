@@ -27,3 +27,9 @@ test('the unread text takes a face never lighter than the semibold, in every sty
   }
   assert.match(read('components/chat-row.tsx'), /previewUnread: \{\n\s+\.\.\.heaviestFont\(\),/);
 });
+
+test("#198: with the phone's own letters on Android a semibold is asked as bold, since its semibold reads as plain", () => {
+  const ui = readFileSync(new URL('../components/ui.tsx', import.meta.url), 'utf8');
+  assert.match(ui, /return weight === '600' \|\| weight === 600 \? '700' : weight;/);
+  assert.match(ui, /letters === 'sans'\) return \{[^}]*fontWeight: Platform\.OS === 'android' \? androidWeight\(weight\) : weight \}/);
+});
