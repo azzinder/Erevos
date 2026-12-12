@@ -3,16 +3,19 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import Constants from 'expo-constants';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { GuideText } from '../components/guide';
-import { Card, Page, Text } from '../components/ui';
+import { Card, Chip, Page, Row, Text } from '../components/ui';
 import { t } from '../lib/i18n';
+import { CURRENT_BUILD } from '../lib/release-look';
 import { whatsNewFor } from '../lib/whats-new';
+import { setToldOn, toldOn } from '../lib/whats-new-told';
 import { radius, space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
 
-// What's new (Settings → General → What's new, and Updates): what each version changed, newest
+// What's new (Settings → General → What's new, Updates, and the line above the chats after an update, #191): what each version changed, newest
 // first, by its number alone, what changes for you first, then what changed under the hood
 // (lib/whats-new.ts).
 
@@ -20,10 +23,30 @@ const VERSION = Constants.expoConfig?.version ?? '0.0.0';
 
 export default function WhatsNewScreen() {
   const colors = useColors();
+  // Whether Erevos says at the top of the chats that it was updated (#191, lib/whats-new-told.ts).
+  const [told, setTold] = useState<boolean | null>(null);
+  useEffect(() => {
+    void toldOn().then(setTold, () => undefined);
+  }, []);
+  const chooseTold = (on: boolean) => {
+    setTold(on);
+    void setToldOn(VERSION, CURRENT_BUILD, on).catch(() => undefined);
+  };
   return (
     <Page>
       <Text variant="title">{t("What's new")}</Text>
       <Text tone="muted">{t('What each version of Erevos changed, the newest first.')}</Text>
+      {told === null ? null : (
+        <Card>
+          <Text variant="label" tone="muted">
+            {t('After an update')}
+          </Text>
+          <Row wrap>
+            <Chip label={t('Say it above the chats')} selected={told} onPress={() => chooseTold(true)} />
+            <Chip label={t('Say nothing')} selected={!told} onPress={() => chooseTold(false)} />
+          </Row>
+        </Card>
+      )}
       {whatsNewFor(VERSION).map(({ version, forYou, underTheHood }) => (
         <Card key={version ?? 'next'}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' }}>

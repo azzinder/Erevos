@@ -13,8 +13,7 @@ and 0.1.15 never came out.
 ### For you
 
 - **A new look for the camera**: the picture fills the whole screen, with no black bands, and a
-  photo or a video keeps exactly what shows, in the screen's shape; and the
-  buttons sit on it as round glass, dark or light with the look: Close, the flash and More at the
+  photo or a video keeps exactly what shows, in the screen's shape; and the buttons sit on it as round glass, dark or light with the look: Close, the flash and More at the
   top, each saying its name when held, and a small «All encrypted» that says, when tapped, what
   becomes of what you take. More opens tiles (grid, HDR, timer, the sound of the shutter, and the
   video's quality) and a Brightness slider; a sun beside the focus square sets the brightness too.
@@ -22,6 +21,19 @@ and 0.1.15 never came out.
   larger. Bottom left, a lock counts what is in the Collection now, never a picture of it. A video
   shows a red clock at the top while it records, a night photo a ring around the shutter, and
   each one taken a short «Taken» above the zoom. Everything the camera did, it still does.
+- **Screenshots: Off, With a password lock or Always (#190)**: under Privacy and security →
+  Screenshots there are now three choices. **Always** keeps every screen of Erevos out of
+  screenshots, screen recordings and the recent apps, in every space, the password screen and calls
+  too; **With a password lock** is as it was. And now every window of Erevos follows it: the screen of
+  a call over Matrix and the phone's own call screen showed in screenshots while the chat under them
+  did not.
+- **What's new after an update (#191)**: the first time Erevos opens after an update, a line from
+  Erevos at the top of the chats says so; a tap opens What's new, ✕ closes it. It can be turned off
+  in What's new. A new install says nothing.
+- **Nudge (#192)**: under + in a chat with a contact, **Nudge** sends the bell as a nudge, encrypted
+  as any message: the chat says who nudged whom, and their phone vibrates twice as it comes while
+  Erevos shows, unless the chat is muted. One at most every 10 seconds. An Erevos from before shows
+  the bell.
 - **The bottom bar, your way (#199)**: under Appearance → Bottom bar you now choose how the bar at
   the foot of the main screens looks, as you already could for the widget. Its icon set: Outline
   (as before), Filled, Circles, Rings, Glass, Neon, and the new «Erevos tiles», a coloured tile
