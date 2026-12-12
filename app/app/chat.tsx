@@ -1144,8 +1144,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const fromHistory = useRef<Set<number>>(new Set());
   const showWhole = (whole: Message[]) => {
     const was = fromHistory.current;
-    fromHistory.current = new Set(whole.map((m) => m.id));
-    setMessages((list) => shownAnew(whole, list, was));
+    setMessages((list) => {
+      const shown = shownAnew(whole, list, was);
+      fromHistory.current = new Set(shown.slice(0, whole.length).map((m) => m.id));
+      return shown;
+    });
   };
   // A message held while the chat opens only to read: its menu opens once the chats are in hand.
   const menuWaiting = useRef<Pick<Message, 'peer' | 'tag' | 'at' | 'mine'> | null>(null);

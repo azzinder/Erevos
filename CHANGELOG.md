@@ -31,8 +31,9 @@ and 0.1.15 never came out.
   many on its corner, as the Trash does, besides its ring; a muted chat shows none.
 
 - **No flicker as a chat opens** (#211): a chat of yours showed for a moment as «contact» and a number over an
-  empty screen, then its name and messages. Now they show with its first picture, from the chats the home screen
-  already has open.
+  empty screen, then its name and messages, and then all its messages blinked at once as a look at the server ended.
+  Now they show with its first picture, from the chats the home screen already has open, and stay in place when
+  that look ends.
 
 ### Under the hood
 

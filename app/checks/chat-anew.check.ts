@@ -17,9 +17,21 @@ test('a chat opened while a look took messages shows them once that look ends, e
   // The history read whole again: the two from before, the one the look under way took, and the chat's own.
   const whole = [message(11, 'a'), message(12, 'b', 'b, read'), message(13, 'took'), message(14, 'own')];
   const shown = shownAnew(whole, list, new Set([1, 2]));
-  assert.deepEqual(shown.map((m) => m.id), [11, 12, 13, 14, 3]);
+  // Those already shown keep their ids, so the list does not draw them again (#211).
+  assert.deepEqual(shown.map((m) => m.id), [1, 2, 13, 4, 3]);
   assert.equal(shown[1].text, 'b, read');
   // A message with no tag stays as it was shown, unless the history held it.
   const untagged = { ...message(5, ''), tag: '' };
   assert.deepEqual(shownAnew(whole, [untagged], new Set()).map((m) => m.id), [11, 12, 13, 14, 5]);
+});
+
+test('#211: read whole again, the messages shown keep their ids, each id once', () => {
+  const list = [message(1, 'a'), message(2, 'b')];
+  const whole = [message(11, 'a'), message(12, 'a'), message(13, 'b'), { ...message(14, ''), tag: '' }];
+  const shown = shownAnew(whole, list, new Set([1, 2]));
+  assert.deepEqual(shown.map((m) => m.id), [1, 12, 2, 14]);
+  assert.equal(new Set(shown.map((m) => m.id)).size, shown.length);
+  // Read whole a second time: the same ids again, nothing drawn anew.
+  const again = shownAnew(whole, shown, new Set(shown.map((m) => m.id)));
+  assert.deepEqual(again.map((m) => m.id), [1, 12, 2, 14]);
 });
