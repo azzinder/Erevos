@@ -20,3 +20,30 @@ export function faceName(name: string | undefined): string | undefined {
   const first = [...(name ?? '').trim()][0] ?? '';
   return /[\p{L}\p{N}]/u.test(first) ? name : undefined;
 }
+
+/** The smallest face that carries a sign: under it the letters could not be read, and the row says the network in words. */
+export const SIGN_FROM = 40;
+
+/**
+ * What a face on another network is drawn from. A face is drawn from the first bytes of a key's hex
+ * (components/key-face.tsx faceOf); «sms:+30…», «matrix:!room:host» or «xmpp:user@host» are no hex,
+ * so each would read as zeros and all would come out alike. Such a name is hashed whole (FNV-1a,
+ * twice with different starts) into six bytes of hex: the same on every device, and spread over
+ * the colours. An Erevos identity, already hex, is left exactly as it is.
+ */
+export function faceKey(identity: string): string {
+  if (/^[0-9a-f]{12,}$/i.test(identity)) return identity;
+  const fnv = (start: number): number => {
+    let h = start >>> 0;
+    for (const ch of identity) {
+      h ^= ch.codePointAt(0)!;
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    // A last stir, so names that differ only at the end spread over the high bytes too.
+    h ^= h >>> 15;
+    h = Math.imul(h, 0x2c1b3c6d) >>> 0;
+    h ^= h >>> 12;
+    return h >>> 0;
+  };
+  return fnv(0x811c9dc5).toString(16).padStart(8, '0') + fnv(0x9747b28c).toString(16).padStart(8, '0').slice(0, 4);
+}

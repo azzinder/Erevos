@@ -5,7 +5,7 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { netSignSize } from '../lib/net-face';
+import { faceKey, netSignSize, SIGN_FROM } from '../lib/net-face';
 import { useColors } from '../theme/context';
 
 import { KeyFace } from './key-face';
@@ -19,6 +19,8 @@ import { Text } from './ui';
 export function FaceSign({ sign, size }: { sign: string; size: number }) {
   const colors = useColors();
   const s = netSignSize(size, sign);
+  // A face too small for letters that read carries none.
+  if (size < SIGN_FROM) return null;
   return (
     <View
       accessibilityElementsHidden
@@ -62,7 +64,7 @@ export function SignedFace({ sign, size, children }: { sign: string; size: numbe
 export function NetFace({ identity, name, size, sign, group = false }: { identity: string; name?: string; size: number; sign: string; group?: boolean }) {
   return (
     <SignedFace sign={sign} size={size}>
-      <KeyFace identity={identity} name={name} size={size} group={group} />
+      <KeyFace identity={faceKey(identity)} name={name} size={size} group={group} />
     </SignedFace>
   );
 }

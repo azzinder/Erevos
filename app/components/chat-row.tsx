@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { faceCorners, type FaceShape } from '../lib/face-shape';
-import { faceName } from '../lib/net-face';
+import { faceKey, faceName } from '../lib/net-face';
 import type { Look } from '../theme/look';
 import { router, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -76,7 +76,8 @@ export function RowFace({ row, size, online = false, hidden = false }: { row: In
   const dot = Math.round(size * 0.27);
   const sign = rowSign(row);
   if (sign) {
-    const drawn = <KeyFace identity={row.identity} name={faceName(row.name)} size={size} />;
+    // Drawn from the whole of what names the chat (lib/net-face.ts faceKey): these are no hex keys.
+    const drawn = <KeyFace identity={faceKey(row.identity)} name={faceName(row.name)} size={size} />;
     return (
       <SignedFace sign={sign} size={size}>
         {row.sms && row.photo && !photoFailed ? (
