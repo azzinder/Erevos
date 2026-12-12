@@ -181,6 +181,7 @@ import { openOwnSticker, type OwnSticker, type StickerPlace } from '../lock/stic
 import { makeChatPin, opensChat, RELOCK_MS } from '../lock/chat-pin';
 import { MAX_SMS_WAY } from '../lock/sms-data';
 import { mutedNow, type ChatNotify } from '../lock/chat-notify';
+import { mayNudge, nudgeCame, nudgeContent, nudgeFresh } from '../lib/nudge';
 import { checkMove, moveChat } from '../lock/move-chat';
 import { ownSpaceKey, SamePasswordError } from '../lock/config';
 import { useLock } from '../lock/context';
@@ -2841,6 +2842,10 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const twice =
       received.twice || (!!received.tag && !!history.current?.has(peer, received.tag)) || (!!received.voice && voiceParts.current.has(peer, received.voice));
     if (!twice && isNews(received)) {
+      // A nudge (#192): the phone vibrates while Erevos shows, unless the chat is muted. Only for one
+      // that is kept as a message, with its words, and sent just now: not one that waited on the
+      // server and comes as Erevos catches up (lib/nudge-rules.ts nudgeFresh).
+      if (received.more.ping && received.text && !received.request && appShown() && nudgeFresh(received.sent, Date.now())) nudgeCame(peer, received.quiet || mutedNow(e2e.notifyOf(received.identity)));
       if (!hiddenKey) messageCameAt(shows, received.quiet, screenOfChat(received.identity), undefined, received.tag);
       // Open hidden chats sound as the others do while Erevos shows; in the background they say it
       // only if their place says so while closed (Say when a message comes).
@@ -3792,6 +3797,15 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     setStickering(false);
     const sticker = stickerOf(name);
     if (sticker) void send(undefined, false, { text: sticker.emoji, sticker: name });
+  }
+
+  // Sends a nudge (#192, lib/nudge.ts): the bell, sent so; one at most every few seconds.
+  function sendNudge() {
+    if (!selected || !mayNudge(selected)) {
+      setNote(t('Nudged already. Wait a few seconds.'));
+      return;
+    }
+    void send(0, false, nudgeContent());
   }
 
   // Whose stickers made from photos these are: the space's, or these hidden chats' only.
@@ -7175,6 +7189,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     { key: 'sticker', title: t('Sticker'), icon: 'sticker', onPress: () => afterSheet(() => setStickering(true)) },
     { key: 'sketch', title: t('Sketch'), icon: 'sketch', onPress: () => afterSheet(() => setSketching(true)) },
   );
+  if (selectedContact) tiles.push({ key: 'nudge', title: t('Nudge'), icon: 'nudge', onPress: () => afterSheet(sendNudge) });
   if (CAN_PLACE) tiles.push({ key: 'place', title: t('Location'), icon: 'place', onPress: () => afterSheet(() => setPlacing(true)) });
   tiles.push({ key: 'poll', title: t('Poll'), icon: 'poll', onPress: () => afterSheet(() => setPolling(true)) });
   tiles.push({ key: 'card', title: t('Contact card'), icon: 'contact', onPress: () => afterSheet(() => setSharingCard(true)) });
