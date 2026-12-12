@@ -4,6 +4,32 @@
 
 // The Greek of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/el/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**A new home screen**: a large greeting with your name; Unread and the Ways as two thin strips; your favourite people as faces, with Archived, Spam and the Trash at their end; and a bottom bar you shape in Appearance.":
+    "**Νέα αρχική οθόνη**: μεγάλος χαιρετισμός με το όνομά σου· τα Αδιάβαστα και οι Δρόμοι σε δύο λεπτές λωρίδες· τα αγαπημένα σου πρόσωπα, με τις Αρχειοθετημένες, τα Ανεπιθύμητα και τον Κάδο στο τέλος τους· και μια κάτω μπάρα που τη διαμορφώνεις στην Εμφάνιση.",
+  "**A new look everywhere**: glass that blurs what is behind it, ready-made looks with narrow or round letters and three weights, a theme to choose at the first start, and shapes for the faces of people and groups.":
+    "**Νέα εμφάνιση παντού**: γυαλί που θολώνει ό,τι είναι πίσω του, έτοιμες εμφανίσεις με στενά ή στρογγυλά γράμματα και τρία πάχη, θέμα για διάλεξη στο πρώτο άνοιγμα, και σχήματα για τα πρόσωπα ανθρώπων και ομάδων.",
+  "**People map and Thread**: the home as a map of those you spoke with lately, and the chats as a line of time, chosen in Appearance and in each chat's Appearance too.":
+    "**Χάρτης προσώπων και Νήμα**: η αρχική ως χάρτης όσων μίλησες πρόσφατα, και οι συνομιλίες ως γραμμή του χρόνου, στην Εμφάνιση και στην Εμφάνιση κάθε συνομιλίας.",
+  "**Easy-read view**: large letters, strong colours and no motion, for when the screen is hard to see, on the home, in the chats, in calls and on the bar, made to fit a narrow phone.":
+    "**Ευανάγνωστη προβολή**: μεγάλα γράμματα, έντονα χρώματα και καμία κίνηση, για όταν η οθόνη διαβάζεται δύσκολα, στην αρχική, στις συνομιλίες, στις κλήσεις και στη μπάρα, φτιαγμένη να χωρά σε στενό κινητό.",
+  "**Chats that say more**: a colour for each person in a group, folders for chats, sketches, a nudge, who reacted, threads and answers, voice messages locked as you speak, and a strip for another chat over this one.":
+    "**Συνομιλίες που λένε περισσότερα**: ένα χρώμα για κάθε άτομο σε ομάδα, φάκελοι συνομιλιών, σκίτσα, σκούντημα, ποιος αντέδρασε, νήματα και απαντήσεις, φωνητικά κλειδωμένα όσο μιλάς, και μια λωρίδα άλλης συνομιλίας πάνω από αυτή.",
+  "**Safer at a glance**: every chat says how it is protected, a contact's new device shows, a safety code checks a contact, and screenshots are Off, With a password lock or Always.":
+    "**Ασφάλεια με μια ματιά**: κάθε συνομιλία λέει πώς προστατεύεται, μια νέα συσκευή μιας επαφής φαίνεται, ένας κωδικός ασφαλείας ελέγχει μια επαφή, και τα στιγμιότυπα είναι Κλειστά, Με κλείδωμα κωδικού ή Πάντα.",
+  "**Add a contact** in place of New chat, in one place: beside you, far away or with their code. The phone and the computer are one Erevos.":
+    "**Προσθήκη επαφής** στη θέση της Νέας συνομιλίας, σε ένα σημείο: δίπλα σου, μακριά ή με τον κωδικό της. Το κινητό και ο υπολογιστής είναι ένα Erevos.",
+  "**A new call screen and a new camera**: what the camera shows is what the photo keeps; Calls and Contacts have the new look too.":
+    "**Νέα οθόνη κλήσης και νέα κάμερα**: ό,τι δείχνει η κάμερα κρατά η φωτογραφία· οι Κλήσεις και οι Επαφές έχουν κι αυτές τη νέα εμφάνιση.",
+  "**A truly portable app for Windows and Linux**: one folder on a USB stick, locked with a passphrase of your own, which updates itself from the stick.":
+    "**Αληθινά φορητή εφαρμογή για Windows και Linux**: ένας φάκελος σε USB stick, κλειδωμένος με δική σου φράση, που ενημερώνεται μόνος του από το stick.",
+  "**SMS chats look like the others**, and chats on other networks have real faces.":
+    "**Οι συνομιλίες SMS μοιάζουν με τις άλλες**, και οι συνομιλίες άλλων δικτύων έχουν αληθινά πρόσωπα.",
+  "**Lighter and quicker**: a smaller app that starts sooner, no stall after unlocking with a large Collection, and LoRa messages that go as soon as the radio is back.":
+    "**Πιο ελαφρύ και πιο γρήγορο**: μικρότερη εφαρμογή που ανοίγει νωρίτερα, κανένα κόλλημα μετά το ξεκλείδωμα με μεγάλη Συλλογή, και μηνύματα LoRa που φεύγουν μόλις ο ασύρματος ξαναβρεθεί.",
+  "**Fingerprint or face unlock** no longer turns itself off by mistake.":
+    "**Το ξεκλείδωμα με δαχτυλικό αποτύπωμα ή πρόσωπο** δεν κλείνει πια μόνο του κατά λάθος.",
+  "**What's new after an update**: Erevos says once what changed.":
+    "**Τι νέο μετά από ενημέρωση**: το Erevos λέει μία φορά τι άλλαξε.",
   "**Release candidate 12**: Erevos Lite with what Erevos 3.0.0-rc.12 brought to its chats: New outing in the home menu, pinned at the top while it lasts; only an area of a map; maps from phone to phone in an outing; I'm fine on a timer; the route of an outing; a reminder to back up; and reminders from outside, from a message, a calendar file or words shared in.":
     "**Υποψήφια έκδοση 12**: το Erevos Lite με ό,τι έφερε το Erevos 3.0.0-rc.12 στις συνομιλίες του: «Νέα εκδρομή» στο μενού της αρχικής, καρφιτσωμένη πάνω όσο κρατά· μόνο μια περιοχή ενός χάρτη· χάρτες από κινητό σε κινητό στην εκδρομή· «Είμαι καλά» με χρονόμετρο· η διαδρομή της εκδρομής· υπενθύμιση για αντίγραφο ασφαλείας· και υπενθυμίσεις από έξω, από ένα μήνυμα, ένα αρχείο ημερολογίου ή λόγια που μοιράστηκες.",
   "**Release candidate 11**: Erevos Lite with what Erevos 3.0.0-rc.11 brought to its chats: maps without internet drawn on the phone, with roads, paths and peaks; “typing…” in groups, and straight between phones in SPEED, where hidden chats call straight too; changing the app for notifications while closed; and the log for testing.":

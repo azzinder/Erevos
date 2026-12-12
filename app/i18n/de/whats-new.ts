@@ -4,6 +4,32 @@
 
 // The German of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/de/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**A new home screen**: a large greeting with your name; Unread and the Ways as two thin strips; your favourite people as faces, with Archived, Spam and the Trash at their end; and a bottom bar you shape in Appearance.":
+    "**Ein neuer Startbildschirm**: ein großer Gruß mit deinem Namen; Ungelesen und die Wege als zwei schmale Streifen; deine Lieblingsmenschen als Gesichter, mit Archiviert, Spam und dem Papierkorb an ihrem Ende; und eine untere Leiste, die du im Aussehen gestaltest.",
+  "**A new look everywhere**: glass that blurs what is behind it, ready-made looks with narrow or round letters and three weights, a theme to choose at the first start, and shapes for the faces of people and groups.":
+    "**Ein neues Aussehen überall**: Glas, das verschwimmen lässt, was dahinter liegt, fertige Looks mit schmalen oder runden Buchstaben und drei Stärken, ein Thema zur Wahl beim ersten Start und Formen für die Gesichter von Menschen und Gruppen.",
+  "**People map and Thread**: the home as a map of those you spoke with lately, and the chats as a line of time, chosen in Appearance and in each chat's Appearance too.":
+    "**Personenkarte und Verlauf**: der Start als Karte derer, mit denen du zuletzt gesprochen hast, und die Chats als Zeitlinie, gewählt im Aussehen und auch im Aussehen jedes Chats.",
+  "**Easy-read view**: large letters, strong colours and no motion, for when the screen is hard to see, on the home, in the chats, in calls and on the bar, made to fit a narrow phone.":
+    "**Gut lesbare Ansicht**: große Buchstaben, kräftige Farben und keine Bewegung, wenn der Bildschirm schwer zu sehen ist, auf dem Start, in Chats, bei Anrufen und auf der Leiste, passend für ein schmales Handy.",
+  "**Chats that say more**: a colour for each person in a group, folders for chats, sketches, a nudge, who reacted, threads and answers, voice messages locked as you speak, and a strip for another chat over this one.":
+    "**Chats, die mehr sagen**: eine Farbe für jede Person in einer Gruppe, Ordner für Chats, Skizzen, ein Anstupsen, wer reagiert hat, Threads und Antworten, Sprachnachrichten gesperrt beim Sprechen und ein Streifen für einen anderen Chat über diesem.",
+  "**Safer at a glance**: every chat says how it is protected, a contact's new device shows, a safety code checks a contact, and screenshots are Off, With a password lock or Always.":
+    "**Sicherer auf einen Blick**: jeder Chat sagt, wie er geschützt ist, ein neues Gerät eines Kontakts wird gezeigt, ein Sicherheitscode prüft einen Kontakt, und Bildschirmfotos sind Aus, Mit Passwortsperre oder Immer.",
+  "**Add a contact** in place of New chat, in one place: beside you, far away or with their code. The phone and the computer are one Erevos.":
+    "**Kontakt hinzufügen** statt Neuer Chat, an einem Ort: neben dir, weit weg oder mit seinem Code. Handy und Computer sind ein Erevos.",
+  "**A new call screen and a new camera**: what the camera shows is what the photo keeps; Calls and Contacts have the new look too.":
+    "**Ein neuer Anrufbildschirm und eine neue Kamera**: was die Kamera zeigt, behält das Foto; Anrufe und Kontakte haben auch das neue Aussehen.",
+  "**A truly portable app for Windows and Linux**: one folder on a USB stick, locked with a passphrase of your own, which updates itself from the stick.":
+    "**Eine wirklich portable App für Windows und Linux**: ein Ordner auf einem USB-Stick, gesperrt mit deiner eigenen Passphrase, der sich vom Stick aus selbst aktualisiert.",
+  "**SMS chats look like the others**, and chats on other networks have real faces.":
+    "**SMS-Chats sehen aus wie die anderen**, und Chats in anderen Netzen haben echte Gesichter.",
+  "**Lighter and quicker**: a smaller app that starts sooner, no stall after unlocking with a large Collection, and LoRa messages that go as soon as the radio is back.":
+    "**Leichter und schneller**: eine kleinere App, die früher startet, kein Hänger nach dem Entsperren mit einer großen Sammlung, und LoRa-Nachrichten, die gehen, sobald das Funkgerät wieder da ist.",
+  "**Fingerprint or face unlock** no longer turns itself off by mistake.":
+    "**Entsperren mit Fingerabdruck oder Gesicht** schaltet sich nicht mehr versehentlich aus.",
+  "**What's new after an update**: Erevos says once what changed.":
+    "**Neuigkeiten nach einem Update**: Erevos sagt einmal, was sich geändert hat.",
   "**Release candidate 12**: Erevos Lite with what Erevos 3.0.0-rc.12 brought to its chats: New outing in the home menu, pinned at the top while it lasts; only an area of a map; maps from phone to phone in an outing; I'm fine on a timer; the route of an outing; a reminder to back up; and reminders from outside, from a message, a calendar file or words shared in.":
     "**Release Candidate 12**: Erevos Lite mit dem, was Erevos 3.0.0-rc.12 seinen Chats brachte: Neuer Ausflug im Menü des Startbildschirms, oben angeheftet, solange er dauert; nur ein Ausschnitt einer Karte; Karten von Telefon zu Telefon auf einem Ausflug; „Mir geht's gut“ mit Timer; die Route eines Ausflugs; eine Erinnerung an die Sicherung; und Erinnerungen von außen, aus einer Nachricht, einer Kalenderdatei oder geteilten Worten.",
   "**Release candidate 11**: Erevos Lite with what Erevos 3.0.0-rc.11 brought to its chats: maps without internet drawn on the phone, with roads, paths and peaks; “typing…” in groups, and straight between phones in SPEED, where hidden chats call straight too; changing the app for notifications while closed; and the log for testing.":

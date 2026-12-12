@@ -4,6 +4,32 @@
 
 // The Serbo-Croatian of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/sh/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**A new home screen**: a large greeting with your name; Unread and the Ways as two thin strips; your favourite people as faces, with Archived, Spam and the Trash at their end; and a bottom bar you shape in Appearance.":
+    "**Novi početni ekran**: veliki pozdrav s tvojim imenom; Nepročitano i Putevi kao dvije tanke trake; tvoji omiljeni ljudi kao lica, s Arhivirano, Spam i Otpad na kraju; i donja traka koju oblikuješ u Izgledu.",
+  "**A new look everywhere**: glass that blurs what is behind it, ready-made looks with narrow or round letters and three weights, a theme to choose at the first start, and shapes for the faces of people and groups.":
+    "**Novi izgled svuda**: staklo koje zamućuje ono iza njega, gotovi izgledi s uskim ili okruglim slovima i tri debljine, tema za izbor pri prvom pokretanju i oblici za lica ljudi i grupa.",
+  "**People map and Thread**: the home as a map of those you spoke with lately, and the chats as a line of time, chosen in Appearance and in each chat's Appearance too.":
+    "**Mapa ljudi i Nit**: početna kao mapa onih s kojima si nedavno pričao, i razgovori kao linija vremena, birano u Izgledu i u Izgledu svakog razgovora.",
+  "**Easy-read view**: large letters, strong colours and no motion, for when the screen is hard to see, on the home, in the chats, in calls and on the bar, made to fit a narrow phone.":
+    "**Lako čitljiv prikaz**: velika slova, jake boje i bez pokreta, za kad se ekran teško vidi, na početnoj, u razgovorima, u pozivima i na traci, napravljen da stane na uzak telefon.",
+  "**Chats that say more**: a colour for each person in a group, folders for chats, sketches, a nudge, who reacted, threads and answers, voice messages locked as you speak, and a strip for another chat over this one.":
+    "**Razgovori koji kažu više**: boja za svaku osobu u grupi, mape za razgovore, skice, bockanje, ko je reagovao, niti i odgovori, glasovne poruke zaključane dok pričaš i traka drugog razgovora iznad ovog.",
+  "**Safer at a glance**: every chat says how it is protected, a contact's new device shows, a safety code checks a contact, and screenshots are Off, With a password lock or Always.":
+    "**Sigurnije na prvi pogled**: svaki razgovor kaže kako je zaštićen, novi uređaj kontakta se vidi, sigurnosni kod provjerava kontakt, a snimci ekrana su Isključeni, Uz zaključavanje lozinkom ili Uvijek.",
+  "**Add a contact** in place of New chat, in one place: beside you, far away or with their code. The phone and the computer are one Erevos.":
+    "**Dodaj kontakt** umjesto Novog razgovora, na jednom mjestu: pored tebe, daleko ili s njegovim kodom. Telefon i računar su jedan Erevos.",
+  "**A new call screen and a new camera**: what the camera shows is what the photo keeps; Calls and Contacts have the new look too.":
+    "**Novi ekran poziva i nova kamera**: ono što kamera pokaže, to fotografija čuva; Pozivi i Kontakti imaju i novi izgled.",
+  "**A truly portable app for Windows and Linux**: one folder on a USB stick, locked with a passphrase of your own, which updates itself from the stick.":
+    "**Zaista prenosiva aplikacija za Windows i Linux**: jedna mapa na USB sticku, zaključana tvojom lozinkom-frazom, koja se sama ažurira sa sticka.",
+  "**SMS chats look like the others**, and chats on other networks have real faces.":
+    "**SMS razgovori izgledaju kao ostali**, a razgovori na drugim mrežama imaju prava lica.",
+  "**Lighter and quicker**: a smaller app that starts sooner, no stall after unlocking with a large Collection, and LoRa messages that go as soon as the radio is back.":
+    "**Lakša i brža**: manja aplikacija koja se ranije pokreće, bez zastoja nakon otključavanja s velikom Kolekcijom, i LoRa poruke koje odu čim se radio vrati.",
+  "**Fingerprint or face unlock** no longer turns itself off by mistake.":
+    "**Otključavanje otiskom prsta ili licem** se više ne isključuje samo greškom.",
+  "**What's new after an update**: Erevos says once what changed.":
+    "**Šta je novo nakon ažuriranja**: Erevos jednom kaže šta se promijenilo.",
   "**Release candidate 12**: Erevos Lite with what Erevos 3.0.0-rc.12 brought to its chats: New outing in the home menu, pinned at the top while it lasts; only an area of a map; maps from phone to phone in an outing; I'm fine on a timer; the route of an outing; a reminder to back up; and reminders from outside, from a message, a calendar file or words shared in.":
     "**Kandidat za izdanje 12**: Erevos Lite sa onim što je Erevos 3.0.0-rc.12 donio njegovim razgovorima: Novi izlet u meniju početnog ekrana, prikačen na vrhu dok traje; samo područje karte; karte od telefona do telefona na izletu; „Dobro sam“ s tajmerom; ruta izleta; podsjetnik na sigurnosnu kopiju; i podsjetnici spolja, iz poruke, kalendarske datoteke ili podijeljenih riječi.",
   "**Release candidate 11**: Erevos Lite with what Erevos 3.0.0-rc.11 brought to its chats: maps without internet drawn on the phone, with roads, paths and peaks; “typing…” in groups, and straight between phones in SPEED, where hidden chats call straight too; changing the app for notifications while closed; and the log for testing.":
