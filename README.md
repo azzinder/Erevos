@@ -113,7 +113,7 @@ Moving from one to another is done in **Settings → General → Updates**, and 
 
 The three apps share one core. Lite has only the chats and calls; Erevos adds the Phone, SMS, the Collection and its camera; Erevos+ adds the other networks. Open a group to see it line by line.
 
-Of 164 features: Erevos Lite 118, Erevos 148, Erevos+ 162.
+Of 177 features: Erevos Lite 129, Erevos 161, Erevos+ 175.
 
 <details><summary><b>Getting started and contacts</b></summary>
 
@@ -123,6 +123,8 @@ Of 164 features: Erevos Lite 118, Erevos 148, Erevos+ 162.
 | A first start with Back and Next <sub>Nothing is used before the end</sub> | ✓ | ✓ | ✓ |
 | LPHL's server by itself, with nothing to type <sub>Open places</sub> | ✓ | ✓ | ✓ |
 | Add people with a QR code, a link or an 8-digit code <sub>Or two phones side by side</sub> | ✓ | ✓ | ✓ |
+| Add a contact in one place: beside you, far away or with their code <sub>In place of New chat</sub> | ✓ | ✓ | ✓ |
+| A contact's new device shows, before your next message | ✓ | ✓ | ✓ |
 | Invite with one QR code or link <sub>A place on the server and a contact at once</sub> | ✓ | ✓ | ✓ |
 | Invite someone without Erevos by SMS <sub>Lite has no SMS</sub> |  | ✓ | ✓ |
 | A link for a web page that does not expire | ✓ | ✓ | ✓ |
@@ -143,6 +145,10 @@ Of 164 features: Erevos Lite 118, Erevos 148, Erevos+ 162.
 | «Typing…», «online», and offline to whoever you choose | ✓ | ✓ | ✓ |
 | Last seen <sub>Off at first</sub> | ✓ | ✓ | ✓ |
 | Reactions, replies and threads | ✓ | ✓ | ✓ |
+| Sketches and a nudge | ✓ | ✓ | ✓ |
+| Folders for chats | ✓ | ✓ | ✓ |
+| A strip for another chat over the one you are in | ✓ | ✓ | ✓ |
+| Each chat says in one line how it is protected <sub>Erevos+: the other networks too</sub> | ✓ | ✓ | ✓ |
 | Edit for up to a day, delete from both phones | ✓ | ✓ | ✓ |
 | Forward, select many, star, pin | ✓ | ✓ | ✓ |
 | Bold, italics, code and hidden words | ✓ | ✓ | ✓ |
@@ -177,6 +183,7 @@ Of 164 features: Erevos Lite 118, Erevos 148, Erevos+ 162.
 | Feature | Lite | Erevos | Erevos+ |
 |---|:-:|:-:|:-:|
 | Private groups encrypted with MLS, with @mentions and a description <sub>Inside a hidden place too</sub> | ✓ | ✓ | ✓ |
+| A colour for each person in a group | ✓ | ✓ | ✓ |
 | Public groups up to 100 members, with admins <sub>A different «face» in each public group</sub> | ✓ | ✓ | ✓ |
 | One-off groups that end at a set time | ✓ | ✓ | ✓ |
 | «Typing…» in groups too <sub>Not in public groups or over 30 members</sub> | ✓ | ✓ | ✓ |
@@ -243,6 +250,7 @@ Of 164 features: Erevos Lite 118, Erevos 148, Erevos+ 162.
 | Hidden chats: 4 hidden places, opened with a PIN in search | ✓ | ✓ | ✓ |
 | Hidden chats call and say «typing…» straight from phone to phone in SPEED | ✓ | ✓ | ✓ |
 | Lock a chat or group with a PIN | ✓ | ✓ | ✓ |
+| Screenshots: Off, With a password lock or Always | ✓ | ✓ | ✓ |
 | Locked, yet receiving | ✓ | ✓ | ✓ |
 | Panic button, panic password, panic apps such as Ripple | ✓ | ✓ | ✓ |
 | A calculator in place of the icon | ✓ | ✓ | ✓ |
@@ -264,6 +272,7 @@ Of 164 features: Erevos Lite 118, Erevos 148, Erevos+ 162.
 | Radio and TV, through Tor too <sub>Radio Browser, iptv-org</sub> |  | ✓ | ✓ |
 | Cards: loyalty cards with barcodes, both sides of an ID card, boarding passes and tickets (.pkpass) |  | ✓ | ✓ |
 | Erevos's own camera: Night, Portrait, HDR, 4K, zoom 0.5× to 5× <sub>Straight into the Collection, never the gallery</sub> |  | ✓ | ✓ |
+| The photo keeps exactly what the camera showed |  | ✓ | ✓ |
 | Import from the gallery, delete the original, says what became of it |  | ✓ | ✓ |
 | Rotate and crop a photo |  | ✓ | ✓ |
 | Sync with WebDAV or Nextcloud and with linked devices |  | ✓ | ✓ |
@@ -358,6 +367,7 @@ Of 164 features: Erevos Lite 118, Erevos 148, Erevos+ 162.
 |---|:-:|:-:|:-:|
 | Android | ✓ | ✓ | ✓ |
 | Linux and Windows <sub>Erevos+: no Telegram, Signal, Session calls</sub> |  | ✓ | ✓ |
+| A portable app on a USB stick for Windows and Linux together <sub>Locked with your own passphrase, updates itself from the stick</sub> |  | ✓ | ✓ |
 | macOS |  | ✓ |  |
 | Sailfish OS |  | ✓ |  |
 | iPhone and any browser (web app) |  | ✓ | ✓ |
@@ -365,6 +375,9 @@ Of 164 features: Erevos Lite 118, Erevos 148, Erevos+ 162.
 | Updates inside the app, signed only | ✓ | ✓ | ✓ |
 | 8 languages, and the guide in all of them | ✓ | ✓ | ✓ |
 | Three looks, 12 palettes, glass, Material You, a look of its own for each space | ✓ | ✓ | ✓ |
+| Ready-made looks, narrow or round letters in three weights, a bottom bar you shape, shapes for faces | ✓ | ✓ | ✓ |
+| People map and Thread: the home as a map of people, the chats as a line of time | ✓ | ✓ | ✓ |
+| Easy-read view: large letters, strong colours, no motion | ✓ | ✓ | ✓ |
 | Widget and unread count on the icon | ✓ | ✓ | ✓ |
 | Starts as soon as the phone does, with battery options | ✓ | ✓ | ✓ |
 
