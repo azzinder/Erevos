@@ -11,6 +11,7 @@
 
 import type { BarTab } from './bottom-bar';
 import { mark } from './i18n';
+import { readableOn } from '../theme/colors';
 import { PALETTES } from './widget-look';
 
 export type BarIcons = 'line' | 'filled' | 'erevos' | 'circle' | 'ring' | 'glass' | 'neon';
@@ -99,6 +100,27 @@ export function paleStop(hex: string): boolean {
   if (!HEX.test(hex)) return false;
   const [r, g, b] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
   return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.7;
+}
+
+/** The sign on a ground of its own. On the accent the look's own ink for it; on an Erevos tile always white, as the Lock on home is; on another palette white, or dark where the colour is pale. */
+export function signOn(colours: BarColours, top: string, onAccent: string): string {
+  if (colours === 'accent') return onAccent;
+  if (colours === 'erevos') return '#FFFFFF';
+  return paleStop(top) ? '#2A2533' : '#FFFFFF';
+}
+
+/** A sign needs this against what it stands on: it is a shape, not small text. */
+export const SIGN_CONTRAST = 3;
+
+/**
+ * A palette's colour for a sign drawn bare on the bar (outline, filled, ring, glass, neon): stepped
+ * toward black on a light bar, or white on a dark one, until it reads there. A tab that is not
+ * chosen stands back by leaning toward the bar's ground first, and is stepped all the same, so it
+ * never fades into a pale bar.
+ */
+export function bareInk(colour: string, ground: string, back: boolean): string {
+  if (!HEX.test(colour) || !HEX.test(ground)) return colour;
+  return readableOn(back ? mix(colour, ground, 0.35) : colour, ground, SIGN_CONTRAST);
 }
 
 /** Whether a tab's word shows. */

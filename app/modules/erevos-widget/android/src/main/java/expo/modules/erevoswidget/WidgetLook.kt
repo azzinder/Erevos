@@ -195,7 +195,8 @@ internal class WidgetLook(val shape: String, val palette: String, val colour: St
       }
       d.draw(canvas)
     }
-    val onGround = if (veil) Color.WHITE else if (pale(a)) 0xFF2A2533.toInt() else Color.WHITE
+    // On an Erevos tile the sign is always white, as the Lock on home is (#199); on another palette dark where the colour is pale.
+    val onGround = if (veil || palette == "erevos") Color.WHITE else if (pale(a)) 0xFF2A2533.toInt() else Color.WHITE
     when (shape) {
       "line" -> drawGlyph(outline, a, 30 * dp)
       "duo" -> {

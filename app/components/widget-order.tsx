@@ -269,7 +269,7 @@ function WidgetIcon({ look, place, glyph, icon }: { look: WidgetLook; place: num
   const mono = look.palette === MONO.id;
   const veil = mono && pale(icon);
   const id = `b${place}`;
-  const onGround = veil ? '#FFFFFF' : pale(buttonColours(look.palette, place, icon)[0]) ? '#2A2533' : '#FFFFFF';
+  const onGround = veil || look.palette === 'erevos' ? '#FFFFFF' : pale(buttonColours(look.palette, place, icon)[0]) ? '#2A2533' : '#FFFFFF';
   // The glyph (24 units) at `side` points, in the middle of the 44-point icon.
   const glyphAt = (side: number, fill: string, stroke?: boolean) => (
     <G transform={`translate(${22 - side / 2} ${22 - side / 2}) scale(${side / 24})`}>

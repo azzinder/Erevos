@@ -10,9 +10,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { BAR_COLOURS, BAR_DESIGNS, BAR_GROUNDED, BAR_ICONS, BAR_WORDS, EREVOS_TINTS, FIRST_BAR, barStops, oneColour, paleStop, wordShown } from '../lib/bar-look';
+import { BAR_COLOURS, BAR_DESIGNS, BAR_GROUNDED, BAR_ICONS, BAR_WORDS, EREVOS_TINTS, FIRST_BAR, SIGN_CONTRAST, bareInk, barStops, oneColour, paleStop, signOn, wordShown } from '../lib/bar-look';
 import type { BarTab } from '../lib/bottom-bar';
 import { GROUNDED, PALETTES, SHAPES } from '../lib/widget-look';
+import { buildColors, contrast, CUSTOM_GROUNDS, PALETTE_CHOICES, STYLES, takesGlass, type Colors } from '../theme/colors';
+import { GLASS_KINDS, withLook } from '../theme/glass';
 import { changeLook, checkedLook, DEFAULT_LOOK } from '../theme/look';
 
 const read = (file: string) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
@@ -70,18 +72,77 @@ test('each tab has a colour in every palette, and the look\'s colour is the acce
   assert.equal(barStops('sea', 'devices', '#000000').bottom, sea.colours[4][1]);
 });
 
-test('a white sign reads on every Erevos tile, and a pale ground is told apart', () => {
-  const lum = (hex: string) => {
-    const [r, g, b] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  };
+test('the sign on an Erevos tile is white on every tab, as the Lock on home is; on another palette dark where it is pale', () => {
+  for (const tab of TABS) {
+    const s = barStops('erevos', tab, '#000000');
+    assert.equal(signOn('erevos', s.top, '#123456'), '#FFFFFF', tab);
+  }
+  // The tops of the green, the orange and the rose are pale by the rule the other palettes go by: not here.
+  assert.ok(paleStop(EREVOS_TINTS.green.top) && paleStop(EREVOS_TINTS.orange.top) && paleStop(EREVOS_TINTS.rose.top));
+  assert.equal(signOn('pastel', '#FFE9A8', '#123456'), '#2A2533');
+  assert.equal(signOn('sea', '#2463EB', '#123456'), '#FFFFFF');
+  assert.equal(signOn('accent', '#FFE9A8', '#123456'), '#123456');
+  assert.equal(paleStop('rgba(0,0,0,1)'), false);
+  // What is drawn: the bar's tile and circle ask signOn, and the widget draws white in «Erevos» on both sides.
+  assert.match(read('components/bar-sign.tsx'), /const onGround = signOn\(colours, stops\.top, colors\.onPrimary\);/);
+  assert.match(read('components/widget-order.tsx'), /const onGround = veil \|\| look\.palette === 'erevos' \? '#FFFFFF' : pale\(/);
+  assert.match(read('modules/erevos-widget/android/src/main/java/expo/modules/erevoswidget/WidgetLook.kt'), /val onGround = if \(veil \|\| palette == "erevos"\) Color\.WHITE else if \(pale\(a\)\)/);
   // The colours are those of the tiles on the home screen, kept as they are. A white sign has 3:1
   // on the lower half of each but the orange, which has 2.4:1 there as its tile on home has; none
   // may fall under that.
-  for (const [name, s] of Object.entries(EREVOS_TINTS)) assert.ok(1.05 / (lum(s.bottom) + 0.05) >= (name === 'orange' ? 2.3 : 3), name);
-  assert.equal(paleStop('#FFE9A8'), true);
-  assert.equal(paleStop('#2463EB'), false);
-  assert.equal(paleStop('rgba(0,0,0,1)'), false);
+  for (const [name, s] of Object.entries(EREVOS_TINTS)) assert.ok(contrast('#FFFFFF', s.bottom.toUpperCase()) >= (name === 'orange' ? 2.3 : 3), name);
+});
+
+test('a sign drawn bare reads on the bar in every look and every palette, chosen or not', () => {
+  const hex = /^#[0-9a-fA-F]{6}$/;
+  let looks = 0;
+  const tryLook = (c: Colors, glass: boolean, where: string) => {
+    looks++;
+    // The ground the bar's signs are stepped against (components/bar-sign.tsx).
+    const ground = glass ? c.background : c.surface;
+    assert.match(ground, hex, `${where}: the bar's ground`);
+    for (const { id } of BAR_COLOURS) {
+      if (id === 'accent') continue;
+      for (const tab of TABS) {
+        const top = barStops(id, tab, c.primary).top;
+        for (const back of [false, true]) {
+          const ink = bareInk(top, ground, back);
+          assert.ok(contrast(ink, ground) >= SIGN_CONTRAST, `${where}: ${id} ${tab} ${back ? 'not chosen' : 'chosen'} ${ink} on ${ground}`);
+        }
+      }
+    }
+  };
+  for (const style of STYLES) {
+    for (const scheme of ['light', 'dark'] as const) {
+      for (const palette of PALETTE_CHOICES) {
+        for (const customGround of style === 'custom' ? CUSTOM_GROUNDS : [undefined]) {
+          tryLook(buildColors(style, scheme, palette, { customAccent: '#0EA5E9', frameText: 'palette', customGround }), false, `${style} ${scheme} ${palette} ${customGround ?? ''}`);
+        }
+        if (!takesGlass(style)) continue;
+        const c = buildColors(style, scheme, palette, { customAccent: '#0EA5E9', frameText: 'palette' });
+        for (const glassKind of GLASS_KINDS) tryLook(withLook(c, { look: 'glass', style, scheme, palette, customAccent: '#0EA5E9', glassKind, blur: false }), true, `${style} ${scheme} ${palette} glass ${glassKind}`);
+      }
+    }
+  }
+  assert.ok(looks > 100);
+  // A colour that already reads is left as it is, and one that is not a plain colour is passed on.
+  assert.equal(bareInk('#2463EB', '#FFFFFF', false), '#2463EB');
+  assert.equal(bareInk('rgba(1,2,3,0.5)', '#FFFFFF', false), 'rgba(1,2,3,0.5)');
+  // Only a sign on a ground of its own fades when it is not chosen; a bare one is never dimmed.
+  const sign = read('components/bar-sign.tsx');
+  assert.match(sign, /const back = !on && grounded;/);
+  assert.match(sign, /bareInk\(stops\.top, ground, !on\)/);
+});
+
+test('floating buttons are never see-through, a small capsule gives way, and the unread count has a ring', () => {
+  const bar = read('components/bottom-bar.tsx');
+  assert.match(bar, /const buttonGround = glass \? withAlpha\(colors\.background, 0\.96\) : colors\.surface;/);
+  assert.match(bar, /float \? \{ backgroundColor: buttonGround,/);
+  assert.match(bar, /flexShrink: dock \? 1 : undefined,/);
+  assert.match(bar, /maxWidth: flat \? undefined : dock \? '100%' : 520,/);
+  assert.match(bar, /backgroundColor: colors\.primary, borderWidth: 1\.5, borderColor: glass \? colors\.background : colors\.surface,/);
+  // A sign in a box of its own takes no room above and below, so the bar is as high as it was.
+  assert.match(bar, /paddingVertical: boxed \? 0 : 4,/);
 });
 
 test('the words show under every icon, only under the chosen one, or not at all', () => {

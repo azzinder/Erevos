@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { BAR_GROUNDED, barStops, oneColour, paleStop, type BarColours, type BarIcons } from '../lib/bar-look';
+import { BAR_GROUNDED, bareInk, barStops, oneColour, signOn, type BarColours, type BarIcons } from '../lib/bar-look';
 import type { BarTab } from '../lib/bottom-bar';
 import { withAlpha } from '../theme/colors';
 import { useTheme } from '../theme/context';
@@ -45,14 +45,19 @@ const BOX = 30;
 export const takesWash = (icons: BarIcons): boolean => icons === 'line' || icons === 'filled' || icons === 'neon';
 
 export function BarSign({ tab, on, icons, colours }: { tab: BarTab; on: boolean; icons: BarIcons; colours: BarColours }) {
-  const { colors, scheme } = useTheme();
+  const { colors, scheme, look } = useTheme();
   const mono = oneColour(colours);
   const grounded = BAR_GROUNDED.includes(icons);
   const stops = barStops(colours, tab, colors.primary);
   // One colour for all: the chosen tab in the accent and the rest muted, as the bar always was.
   // A sign on a ground of its own keeps its colour, and what is not chosen stands back instead.
-  const ink = mono && !grounded && !on ? colors.textMuted : stops.top;
-  const back = !on && (grounded || !mono);
+  // A palette's colour drawn bare is stepped until it reads on the bar, chosen or not (lib/bar-look.ts).
+  const ground = look.look === 'glass' ? colors.background : colors.surface;
+  const ink = mono ? (!grounded && !on ? colors.textMuted : stops.top) : grounded ? stops.top : bareInk(stops.top, ground, !on);
+  // Only a sign on a ground of its own stands back by fading: its sign and its tile fade together.
+  const back = !on && grounded;
+  // In a palette every bare sign has its colour, so the chosen ring and glass are marked in it.
+  const marked = on && !mono;
   const glyph = (side: number, fill: string, stroke = false) => (
     <Svg width={side} height={side} viewBox="0 0 24 24">
       <Path d={GLYPHS[tab]} fill={stroke ? 'none' : fill} stroke={stroke ? fill : undefined} strokeWidth={stroke ? 1.6 : undefined} strokeLinejoin="round" />
@@ -61,8 +66,7 @@ export function BarSign({ tab, on, icons, colours }: { tab: BarTab; on: boolean;
   const boxed = (style: object, inner: ReactNode) => (
     <View style={[{ width: BOX, height: BOX, alignItems: 'center', justifyContent: 'center' }, style]}>{inner}</View>
   );
-  // On the accent the look's own ink for it; on a palette's colour white, or dark where the colour is pale.
-  const onGround = mono ? colors.onPrimary : paleStop(stops.top) ? '#2A2533' : '#FFFFFF';
+  const onGround = signOn(colours, stops.top, colors.onPrimary);
   let sign: ReactNode;
   if (icons === 'line') sign = <OutlineSign tab={tab} color={ink} />;
   else if (icons === 'filled') sign = glyph(BARE, ink);
@@ -84,11 +88,11 @@ export function BarSign({ tab, on, icons, colours }: { tab: BarTab; on: boolean;
   } else if (icons === 'circle') {
     sign = boxed([{ borderRadius: BOX / 2, backgroundColor: stops.bottom }, gradientStyle(`linear-gradient(180deg, ${stops.top} 0%, ${stops.bottom} 100%)`)], glyph(18, onGround));
   } else if (icons === 'ring') {
-    sign = boxed({ borderRadius: BOX / 2, borderWidth: 1.8, borderColor: ink }, glyph(16, ink));
+    sign = boxed({ borderRadius: BOX / 2, borderWidth: 1.8, borderColor: ink, backgroundColor: marked ? withAlpha(ink, 0.16) : 'transparent' }, glyph(16, ink));
   } else {
     // Glass: a see-through tile with a light edge, in what reads on the look's ground.
     const veil = scheme === 'dark' ? '#FFFFFF' : colors.text;
-    sign = boxed({ borderRadius: BOX * 0.32, backgroundColor: withAlpha(veil, 0.1), borderWidth: 1, borderColor: withAlpha(veil, 0.22) }, glyph(18, ink));
+    sign = boxed({ borderRadius: BOX * 0.32, backgroundColor: withAlpha(veil, 0.1), borderWidth: 1, borderColor: marked ? withAlpha(ink, 0.7) : withAlpha(veil, 0.22) }, glyph(18, ink));
   }
   return <View style={back ? { opacity: 0.6 } : null}>{sign}</View>;
 }

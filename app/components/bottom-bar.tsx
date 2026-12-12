@@ -69,6 +69,10 @@ function BarBody({ current: screen, unread = 0, flow = false }: { current: BarTa
   const dock = design === 'dock';
   const foot = Math.max(insets.bottom, 10);
   const wash = clear ? false : takesWash(look.barIcons);
+  // A sign in a box of its own (30 dp against 22) takes no room above and below, so the bar keeps its height.
+  const boxed = !clear && !takesWash(look.barIcons);
+  // A floating button has no blur under it, so it is never see-through: the list would show through its sign and word.
+  const buttonGround = glass ? withAlpha(colors.background, 0.96) : colors.surface;
   return (
     <View pointerEvents="box-none" style={{ ...(flow ? { paddingTop: 6 } : { position: 'absolute' as const, left: 0, right: 0, bottom: 0 }), paddingBottom: flat ? 0 : foot, paddingHorizontal: flat ? 0 : 14, alignItems: 'center' }}>
       {/* Over a list, it darkens toward the foot under the bar. */}
@@ -86,7 +90,7 @@ function BarBody({ current: screen, unread = 0, flow = false }: { current: BarTa
         style={[
           {
             width: dock ? undefined : '100%',
-            maxWidth: flat ? undefined : 520,
+            maxWidth: flat ? undefined : dock ? '100%' : 520,
             // A thin coloured frame (#177, his word on APK 132): one line, the glow softer.
             padding: clear ? 2 : pill ? BAR_EDGE : dock ? 1 : 0,
             borderRadius: flat ? 0 : radius.lg + 6.5 + BAR_EDGE,
@@ -123,6 +127,8 @@ function BarBody({ current: screen, unread = 0, flow = false }: { current: BarTa
               accessibilityLabel={tab === 'messages' && unread > 0 ? `${t(BAR_LABELS[tab])}, ${unread}` : t(BAR_LABELS[tab])}
               style={({ pressed }) => ({
                 flex: dock ? undefined : 1,
+                // A small capsule gives way before it is wider than the screen: its words are cut, never its last tab.
+                flexShrink: dock ? 1 : undefined,
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: 3,
@@ -130,17 +136,17 @@ function BarBody({ current: screen, unread = 0, flow = false }: { current: BarTa
                 // A small capsule: as narrow as its signs, but never under a finger's width.
                 ...(dock ? { minWidth: 48, paddingHorizontal: 4 } : null),
                 // Floating: each tab a button of its own on the look's surface.
-                ...(float ? { backgroundColor: ground, borderWidth: 1, borderColor: colors.border, boxShadow: '0px 6px 16px rgba(0, 0, 0, 0.22)' } : null),
+                ...(float ? { backgroundColor: buttonGround, borderWidth: 1, borderColor: colors.border, boxShadow: '0px 6px 16px rgba(0, 0, 0, 0.22)' } : null),
                 borderRadius: radius.lg,
                 opacity: pressed ? 0.7 : 1,
                 // Clear view: the chosen tab framed, not by colour alone.
                 ...(clear ? { minHeight: 56, borderWidth: 2, borderColor: on ? colors.primary : 'transparent', backgroundColor: pressed ? colors.surfacePressed : on ? colors.surfaceAlt : 'transparent' } : null),
               })}
             >
-              <View style={[{ paddingHorizontal: dock ? 8 : 14, paddingVertical: 4, borderRadius: radius.chip, backgroundColor: on && wash ? withAlpha(colors.primary, 0.16) : 'transparent' }, on && wash ? litPill(colors.primary) : null]}>
+              <View style={[{ paddingHorizontal: dock ? 8 : 14, paddingVertical: boxed ? 0 : 4, borderRadius: radius.chip, backgroundColor: on && wash ? withAlpha(colors.primary, 0.16) : 'transparent' }, on && wash ? litPill(colors.primary) : null]}>
                 {clear ? <OutlineSign tab={tab} color={color} /> : <BarSign tab={tab} on={on} icons={look.barIcons} colours={look.barColours} />}
                 {tab === 'messages' && unread > 0 ? (
-                  <View style={{ position: 'absolute', top: -2, right: 4, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ position: 'absolute', top: -3, right: 3, minWidth: 20, height: 20, paddingHorizontal: 4, borderRadius: 10, backgroundColor: colors.primary, borderWidth: 1.5, borderColor: glass ? colors.background : colors.surface, alignItems: 'center', justifyContent: 'center' }}>
                     <Text variant="caption" color={colors.onPrimary} style={{ fontSize: 11, fontWeight: '700' }}>
                       {unread > 99 ? '99+' : String(unread)}
                     </Text>
