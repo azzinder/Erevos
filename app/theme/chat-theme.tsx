@@ -24,9 +24,10 @@ export function ChatTheme({ look, onChange, children }: {
   children: ReactNode;
 }) {
   const outer = useTheme().look;
-  // The motion effects and the live line are the space's, whatever look the chat has (#139).
+  // The motion effects and the live line are the space's, whatever look the chat has (#139), and so
+  // is Bubbles or Thread (12-12): the chats all read one way.
   // In Clear view every chat is drawn clear, whatever look of its own it has.
-  const shown = useMemo(() => (look && !outer.clear ? { ...look, motion: outer.motion, liveWhere: outer.liveWhere } : outer), [look, outer]);
+  const shown = useMemo(() => (look && !outer.clear ? { ...look, motion: outer.motion, liveWhere: outer.liveWhere, chatView: outer.chatView, homeView: outer.homeView } : outer), [look, outer]);
   // A style whose fonts are not loaded yet draws in the phone's own until they are.
   const [, loaded] = useState(0);
   useEffect(() => {

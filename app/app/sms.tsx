@@ -102,6 +102,8 @@ import {
 import { radius, space, type Colors } from '../theme/colors';
 import { softBubble } from '../theme/bubbles';
 import { BubbleInks, useStyles, useTheme } from '../theme/context';
+import { InThread } from '../components/chat-thread-lines';
+import { threadOn } from '../components/thread-row';
 
 // One SMS conversation, with a number. A number linked to an Erevos contact opens that contact's
 // chat instead, where its SMS show among the chat's messages (lib/sms-chat.ts), unless `plain`
@@ -237,6 +239,8 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
   const group = numbers.length > 1;
   const styles = useStyles(makeStyles);
   const { colors, look } = useTheme();
+  // A Thread (12-12): no bubbles; the time, a line and a dot at the left (components/thread-row.tsx).
+  const threadView = threadOn(look);
   const insets = useSafeAreaInsets();
   const [messages, setMessages] = useState<SmsMessage[]>([]);
   // How many of the latest SMS show: more once an older one is gone to. Search in this chat, its
@@ -971,6 +975,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
                 }}
                 style={isChosen ? [styles.chosenRow, chosenStyle(colors)] : undefined}
               >
+                <InThread on={threadView} at={m.at} mine={m.mine} who={m.mine ? t('You') : group && m.from ? whose(m.from) : title}>
                 <Pressable
                   // While messages are chosen, a tap adds this one or takes it out.
                   onPress={selection.on ? () => selection.toggle(id) : smsFailed(m) ? () => sendAgain(m) : undefined}
@@ -978,13 +983,13 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
                   accessibilityRole={selection.on || smsFailed(m) ? 'button' : undefined}
                   accessibilityState={selection.on ? { selected: isChosen } : undefined}
                   // The same tiles as every other chat (#176), and Clear view's flat boxes (#194).
-                  style={[styles.bubble, m.mine ? styles.mine : styles.theirs, softBubble(look.bubbles, colors, m.mine)]}
+                  style={[styles.bubble, m.mine ? styles.mine : styles.theirs, softBubble(look.bubbles, colors, m.mine, look.chatView)]}
                 >
                   <BubbleInks mine={m.mine}>
                   {(m.pictures ?? []).map((p) => (
                     <Image key={p.uri} source={{ uri: p.uri }} style={styles.picture} resizeMode="cover" accessibilityLabel={t('Picture')} />
                   ))}
-                  {group && !m.mine && m.from ? (
+                  {group && !m.mine && m.from && !threadView ? (
                     <Text variant="caption" tone="muted">
                       {whose(m.from)}
                     </Text>
@@ -1001,9 +1006,10 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
                     <Text accessibilityLabel={t('Reactions: {marks}', { marks: reactions.get(id)!.join(' ') })}>{reactions.get(id)!.join(' ')}</Text>
                   ) : null}
                   <Text variant="caption" tone="faint">
-                    {new Date(m.at).toLocaleString(locale())}
+                    {/* In a Thread the time is in the column at the left: the day stays here, as no heading says it. */}
+                    {threadView ? new Date(m.at).toLocaleDateString(locale()) : new Date(m.at).toLocaleString(locale())}
                     {sims.length > 1 && simLabel(sims, m.sim) ? ` · ${simLabel(sims, m.sim)}` : ''}
-                    {m.mine && smsMark(m.state) ? ` · ${smsMark(m.state, look.liveWhere)}` : ''}
+                    {m.mine && smsMark(m.state) ? ` · ${smsMark(m.state, look.liveWhere || threadView)}` : ''}
                     {isPinned(pins, m) ? ` · ${t('Pinned')}` : ''}
                     {keep.starred.has(id) ? ' · ★' : ''}
                   </Text>
@@ -1022,6 +1028,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
                   ) : null}
                   </BubbleInks>
                 </Pressable>
+                </InThread>
               </View>
             );
           })}

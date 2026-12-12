@@ -12,7 +12,8 @@ import { canNotifyChats, ChatNotifySheet } from './chat-notify-sheet';
 import { notifyLevel, withNotifyLevel, type NotifyLevel } from '../lock/chat-notify';
 import { lastSeenText } from '../lib/last-seen';
 import { ChatPinGate } from './chat-pin-gate';
-import { DayMark } from './chat-thread-lines';
+import { DayMark, InThread } from './chat-thread-lines';
+import { useThreadView } from './thread-row';
 import { DraftComposer, IconButton, useDraft } from './composer';
 import { useGlassBlur } from './glass';
 import { GlassUnder, useGlassGround } from './glass-blur';
@@ -62,7 +63,7 @@ import { currentSpace } from '../lock/keys';
 import { MAX_NAME } from '../lock/e2e-data';
 import type { GroupMessage } from '../lock/group-data';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
-import { bubbleStyles, NO_GLOSS } from '../theme/bubbles';
+import { bubbleStyles, NO_GLOSS, THREAD_FLAT } from '../theme/bubbles';
 import { useStyles, useTheme } from '../theme/context';
 import type { ChatLook } from '../theme/chat-theme';
 import { ContactPicker, groupableContacts } from './contact-picker';
@@ -125,7 +126,9 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   const barBlur = useGlassBlur();
   // The phone's own blur under the bar (#165), and its lighter glass over it.
   const barGround = useGlassGround();
-  const b = useMemo(() => bubbleStyles(look.bubbles, colors, look.textSize), [look.bubbles, colors, look.textSize]);
+  const b = useMemo(() => bubbleStyles(look.bubbles, colors, look.textSize, look.chatView), [look.bubbles, colors, look.textSize, look.chatView]);
+  // A Thread (12-12): no bubbles; the time, a line and a dot at the left (components/thread-row.tsx).
+  const thread = useThreadView();
   const insets = useSafeAreaInsets();
   // A narrow phone (360 wide): the top bar's picture is smaller, and what it is goes without its
   // shield, so the words fit beside the buttons, as in a contact's chat.
@@ -672,6 +675,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
                   accessibilityLabel={parts.choosing ? `${mine ? t('You') : name(m.from)}: ${m.text}` : undefined}
                   style={chosen ? chosenStyle(colors) : undefined}
                 >
+                  <InThread on={thread} at={m.at} mine={mine} who={mine ? t('You') : name(m.from)}>
                   <View pointerEvents={parts.choosing ? 'none' : 'auto'}>
                     <Pressable
                       onLongPress={() => {
@@ -679,9 +683,9 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
                         parts.hold(m);
                       }}
                       accessibilityHint={t('Hold for more')}
-                      style={[styles.bubble, mine ? b.mine : b.theirs, m.file?.kind === 'photo' && !stuck && (mine || !first) && styles.photoBubble, stuck && styles.stickerBubble, parts.litStyle(m)]}
+                      style={[styles.bubble, mine ? b.mine : b.theirs, m.file?.kind === 'photo' && !stuck && (mine || !first) && styles.photoBubble, stuck && styles.stickerBubble, thread && THREAD_FLAT, parts.litStyle(m)]}
                     >
-                      {!mine && first ? (
+                      {!mine && first && !thread ? (
                         <Text variant="label" color={colors.accentText}>
                           {name(m.from)}
                         </Text>
@@ -694,11 +698,16 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
                           </Text>
                         )}
                       {parts.preview(m, ink)}
-                      <Text style={[ink, styles.time, mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]}>{caption ? `${clock(m.at)}  ·  ${caption}` : clock(m.at)}</Text>
+                      {thread ? (
+                        caption ? <Text style={[ink, styles.time, mine ? b.mineTime : b.theirsTime]}>{caption}</Text> : null
+                      ) : (
+                        <Text style={[ink, styles.time, mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]}>{caption ? `${clock(m.at)}  ·  ${caption}` : clock(m.at)}</Text>
+                      )}
                     </Pressable>
                     {parts.reactions(m)}
                     {parts.threadCount(m)}
                   </View>
+                  </InThread>
                 </Pressable>
               </View>
             );

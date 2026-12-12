@@ -6,7 +6,7 @@ import { CLEAR_MINE_LINE, isClearColors } from './clear';
 import type { TextStyle, ViewStyle } from 'react-native';
 
 import { contrast, glossColors, mixHex, radius, readableOn, shape, timeInk, withAlpha, type Colors } from './colors';
-import { TEXT_SCALE, type BubbleShape, type TextSize } from './look';
+import { TEXT_SCALE, type BubbleShape, type ChatView, type TextSize } from './look';
 
 // How a chat draws its messages (the look's `bubbles`): round bubbles, square ones, or no bubble
 // at all but a line of the accent beside the text, as a log. Ours are filled with the accent and
@@ -168,9 +168,37 @@ export function theirsGloss(t: TheirsTile, colors: Pick<Colors, 'border'>): View
   return { ...gradient, ...(dark ? {} : { borderWidth: 1, borderColor: colors.border }), boxShadow: t.shadow };
 }
 
-export function bubbleStyles(kind: BubbleShape, colors: Colors, size: TextSize = 'normal'): Bubbles {
+/** A message in a Thread: no box, no edge, no gloss, across the text's column. */
+export const THREAD_FLAT: ViewStyle = {
+  alignSelf: 'stretch',
+  backgroundColor: 'transparent',
+  borderWidth: 0,
+  borderRadius: 0,
+  paddingHorizontal: 0,
+  paddingTop: 0,
+  paddingBottom: 0,
+  maxWidth: '100%',
+  ...NO_GLOSS,
+};
+
+export function bubbleStyles(kind: BubbleShape, colors: Colors, size: TextSize = 'normal', view: ChatView = 'bubbles'): Bubbles {
   // The text of the messages, in the look's size (over Chat's 15).
   const sized = textSized(size, 15);
+  // A Thread (12-12, components/chat-thread-lines.tsx ThreadRow): no bubble, every message at the
+  // left beside the thread's line, its words in the page's own inks (4.5:1 on the ground, as the
+  // contrast checks hold), its time in the column at the left.
+  if (view === 'thread' && !isClearColors(colors)) {
+    return {
+      mine: THREAD_FLAT,
+      theirs: THREAD_FLAT,
+      mineTail: {},
+      theirsTail: {},
+      mineText: { color: colors.text, ...sized },
+      theirsText: { color: colors.text, ...sized },
+      mineTime: { color: colors.textMuted },
+      theirsTime: { color: colors.textMuted },
+    };
+  }
   // Clear view (Κ4): flat, every message at the left; theirs in a framed box, ours with a thick line at
   // its left, the words and the time in the page's own inks, all at 7:1 (theme/clear.ts).
   if (isClearColors(colors)) {
@@ -228,8 +256,10 @@ export function bubbleStyles(kind: BubbleShape, colors: Colors, size: TextSize =
  * ours a tile of the accent and theirs a tile of their own, both glossy (oursSoftTile, theirsTile),
  * round or square, or no fill but a line beside the text, so the words keep the colours they have.
  */
-export function softBubble(kind: BubbleShape, colors: Colors, mine: boolean): ViewStyle {
+export function softBubble(kind: BubbleShape, colors: Colors, mine: boolean, view: ChatView = 'bubbles'): ViewStyle {
   if (isClearColors(colors)) return clearBubble(colors, mine);
+  // A Thread (12-12): no tile, across the text's column (components/thread-row.tsx).
+  if (view === 'thread') return THREAD_FLAT;
   if (kind === 'line') {
     return mine
       ? { borderRightWidth: 3, borderColor: colors.primary, borderRadius: 0, paddingRight: 10 }

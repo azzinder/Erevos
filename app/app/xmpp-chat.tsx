@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { threadOn } from '../components/thread-row';
+import { firstUp } from '../lib/chat-screen';
+import { whereWord } from '../lib/protection';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { latestOf, useFirstPaint } from '../lib/first-paint';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
@@ -9,7 +12,7 @@ import { BackHandler, Pressable, ScrollView, View, type LayoutChangeEvent } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ProtectionLabel } from '../components/protection-label';
-import { DayMark } from '../components/chat-thread-lines';
+import { DayMark, InThread } from '../components/chat-thread-lines';
 import { KeyboardPaddedView } from '../components/keyboard';
 import { LinkedText } from '../components/linked-text';
 import { StarredHere, useKeep } from '../components/keep-actions';
@@ -864,6 +867,7 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
                     message={message}
                     group={!!room}
                     me={me}
+                    name={name}
                     answered={answeredBy(message)}
                     chosen={selection.chosen.has(message.id)}
                     onPress={choose}
@@ -1438,9 +1442,11 @@ function Members({ state, jid, room, fail }: { state: XmppState; jid: string; ro
 /** The message an answer is to, as the answer quotes it, and going to it. */
 type Answer = { name: string; line: string; onPress: () => void };
 
-function Bubble({ message, group, me, answered, chosen, onPress, onReact, onMenu, onDuration, onLayout, starred }: {
+function Bubble({ message, group, me, name = '', answered, chosen, onPress, onReact, onMenu, onDuration, onLayout, starred }: {
   message: XmppMessage;
   group: boolean;
+  /** The person's name, over theirs in a Thread. */
+  name?: string;
   /** The account's address, to see which reactions are ours. */
   me: string;
   /** The message it answers, or null when that is not here. */
@@ -1462,6 +1468,8 @@ function Bubble({ message, group, me, answered, chosen, onPress, onReact, onMenu
 }) {
   const { colors, look } = useTheme();
   const mine = message.mine;
+  // A Thread (12-12): the time in the column at the left, the marks in words.
+  const thread = threadOn(look);
   const when = new Date(message.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   // A call's line: kept in English, shown in the app's language, with no marks.
   if (message.call) {
@@ -1479,13 +1487,14 @@ function Bubble({ message, group, me, answered, chosen, onPress, onReact, onMenu
       ? t('Sending…')
       : message.state === 'failed'
         ? t('Not sent.')
-        : [`${when}${!group && mine && message.state ? ` ${MARKS[message.state]}` : ''}`, message.edited ? t('Edited') : '', starred ? '★' : ''].filter(Boolean).join('  ·  ');
+        : [thread ? (!group && mine && message.state ? firstUp(whereWord({ mark: message.state === 'read' ? 2 : message.state === 'received' ? 1 : 0 })) : '') : `${when}${!group && mine && message.state ? ` ${MARKS[message.state]}` : ''}`, message.edited ? t('Edited') : '', starred ? '★' : ''].filter(Boolean).join('  ·  ');
   const reactions = reactionsShown(message);
   const file = message.file;
   return (
     // Chosen, it is washed across the thread (components/select-bar.tsx).
     <View onLayout={onLayout} style={chosen ? chosenStyle(colors) : undefined}>
-      <View style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', gap: 4 }}>
+      <InThread on={thread} at={message.at} mine={mine} who={mine ? t('You') : group ? message.by || name : name}>
+      <View style={thread ? { gap: 4 } : { alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', gap: 4 }}>
         <Pressable
           onPress={onPress}
           onLongPress={onMenu}
@@ -1494,10 +1503,10 @@ function Bubble({ message, group, me, answered, chosen, onPress, onReact, onMenu
           accessible={!file}
           accessibilityState={onPress ? { selected: !!chosen } : undefined}
           accessibilityHint={onMenu && !onPress ? t('Hold for more') : undefined}
-          style={[{ alignSelf: mine ? 'flex-end' : 'flex-start', padding: space.sm + 2, gap: 2 }, softBubble(look.bubbles, colors, mine)]}
+          style={[{ alignSelf: mine ? 'flex-end' : 'flex-start', padding: space.sm + 2, gap: 2 }, softBubble(look.bubbles, colors, mine, look.chatView)]}
         >
           <BubbleInks mine={mine}>
-            {group && !mine && message.by ? (
+            {group && !mine && message.by && !thread ? (
               <Text variant="caption" tone="muted" numberOfLines={1}>
                 {message.by}
               </Text>
@@ -1537,8 +1546,9 @@ function Bubble({ message, group, me, answered, chosen, onPress, onReact, onMenu
             </Text>
           </BubbleInks>
         </Pressable>
-        {reactions ? <ReactionChips reactions={reactions} me={me} mine={mine} onReact={(emoji) => onReact?.(emoji)} /> : null}
+        {reactions ? <ReactionChips reactions={reactions} me={me} mine={mine && !thread} onReact={(emoji) => onReact?.(emoji)} /> : null}
       </View>
+      </InThread>
     </View>
   );
 }

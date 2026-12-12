@@ -25,13 +25,14 @@ import { cleanFileName, cleanMime, mimeOf, type FileKind, type FileMeta, type Fi
 import { folderName, MAX_FOLDER_NAME, MAX_NOTE_TEXT } from '../lock/myself-data';
 import { loadClip, saveClip } from '../lock/voice-clips';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
-import { bubbleStyles } from '../theme/bubbles';
+import { bubbleStyles, THREAD_FLAT } from '../theme/bubbles';
 import { useStyles, useTheme } from '../theme/context';
 import type { ChatLook } from '../theme/chat-theme';
 import type { Look } from '../theme/look';
 
 import { ChatLookSheet } from './chat-look';
-import { DayMark } from './chat-thread-lines';
+import { DayMark, InThread } from './chat-thread-lines';
+import { useThreadView } from './thread-row';
 import { Attachment, FileViewer, openRefWith, shownOf, useShownPhotos } from './attachment';
 import { ComposerPanel, DraftComposer, IconButton, useDraft, type ComposerTile, type SendWay, type VoiceControl } from './composer';
 import { useGlassBlur } from './glass';
@@ -86,7 +87,9 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
   const where = useRef(at);
   where.current = at;
   const { colors, look } = useTheme();
-  const b = useMemo(() => bubbleStyles(look.bubbles, colors, look.textSize), [look.bubbles, colors, look.textSize]);
+  const b = useMemo(() => bubbleStyles(look.bubbles, colors, look.textSize, look.chatView), [look.bubbles, colors, look.textSize, look.chatView]);
+  // A Thread (12-12): no bubbles; the time, a line and a dot at the left (components/thread-row.tsx).
+  const thread = useThreadView();
   const barBlur = useGlassBlur();
   // The phone's own blur under the bar (#165), and its lighter glass over it.
   const barGround = useGlassGround();
@@ -595,6 +598,7 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
             return (
               <View key={note.id}>
                 {newDay ? <DayMark at={note.at} /> : null}
+                <InThread on={thread} at={note.at} mine who={t('You')}>
                 <Pressable
                   onLongPress={() => {
                     setMenuTurn((n) => n + 1);
@@ -602,7 +606,7 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
                   }}
                   onPress={() => (note.voice ? void play(note) : note.file && !note.file.from ? setViewing(note.file) : undefined)}
                   accessibilityHint={t('Hold for more')}
-                  style={[styles.bubble, b.mine, photo && styles.photoBubble, isDue(note, now) && styles.lit]}
+                  style={[styles.bubble, b.mine, photo && styles.photoBubble, thread && THREAD_FLAT, isDue(note, now) && styles.lit]}
                 >
                   {/* A photo or file from another of the account's devices, while it comes from the relay (lib/devices.ts). */}
                   {note.file ? <Attachment file={note.file} uri={photos[note.file.id]} state={note.file.from ? '…' : undefined} ink={ink} /> : null}
@@ -627,8 +631,11 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
                       </Text>
                     </View>
                   ) : null}
-                  <Text style={[ink, styles.time, b.mineTime]}>{folder === null && note.folder ? `${note.folder} · ${clock(note.at)}` : clock(note.at)}</Text>
+                  {thread && !(folder === null && note.folder) ? null : (
+                    <Text style={[ink, styles.time, b.mineTime]}>{folder === null && note.folder ? (thread ? note.folder : `${note.folder} · ${clock(note.at)}`) : clock(note.at)}</Text>
+                  )}
                 </Pressable>
+                </InThread>
               </View>
             );
           })}

@@ -12,6 +12,7 @@ import { TouchChoice } from '../components/touch-choice';
 import { WidgetOrder } from '../components/widget-order';
 import { Slider } from '../components/slider';
 import { Button, Card, Chip, Page, Row, SectionTitle, Sheet, Text, TextButton, Toggle } from '../components/ui';
+import { ViewChoices } from '../components/view-choices';
 import {
   buildColors,
   customAccentChoices,
@@ -240,6 +241,9 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
           ) : null}
         </Card>
       ) : null}
+
+      {/* The home as a List or a People map, the chats in Bubbles or as a Thread (his card 12-12); Clear view keeps its own. */}
+      {shows('style') && title === undefined && !look.clear ? <ViewChoices look={look} setLook={(patch) => void setLook(patch)} /> : null}
 
       {shows('style') ? (
         <>

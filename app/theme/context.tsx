@@ -158,6 +158,8 @@ export function useStyles<T>(make: (colors: Colors) => T): T {
  */
 export function BubbleInks({ mine, children }: { mine: boolean; children: ReactNode }) {
   const theme = useTheme();
-  const value = useMemo(() => ({ ...theme, colors: mine ? oursInks(theme.colors) : theirsInks(theme.colors) }), [mine, theme]);
+  // In a Thread (12-12) there is no tile: the words lie on the page, in its own inks.
+  const flat = theme.look.chatView === 'thread' && !theme.look.clear;
+  const value = useMemo(() => (flat ? theme : { ...theme, colors: mine ? oursInks(theme.colors) : theirsInks(theme.colors) }), [mine, theme, flat]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

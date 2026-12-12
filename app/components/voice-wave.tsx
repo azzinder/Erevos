@@ -17,7 +17,7 @@ import { fontStyle, Text } from './ui';
 // slide replies, as on any message. The speed beside it, while it plays, goes 1× → 1.5× → 2× → 1×. The bars are its look, the same each time for the
 // same message, not its sound's loudness, which is never read for this.
 
-export function VoiceWave({ seed, ms, played, rate, ink, onSeek, onSpeed, from }: {
+export function VoiceWave({ seed, ms, played, rate, ink, onSeek, onSpeed, from, round }: {
   seed: string;
   /** Whose it is, said to a screen reader: «Voice message from Anna, 18 seconds» (Clear view, Κ2). */
   from?: string;
@@ -29,6 +29,8 @@ export function VoiceWave({ seed, ms, played, rate, ink, onSeek, onSpeed, from }
   /** Goes to this part of it, 0 to 1, playing from there. */
   onSeek: (part: number) => void;
   onSpeed: () => void;
+  /** In a Thread (12-12): the sign in a round button of this colour, `sign` its own ink. */
+  round?: { ground: string; sign: string };
 }) {
   const bars = useMemo(() => waveOf(seed), [seed]);
   const width = useRef(0);
@@ -62,6 +64,10 @@ export function VoiceWave({ seed, ms, played, rate, ink, onSeek, onSpeed, from }
       {clear ? (
         <View style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, borderWidth: 2, borderColor: ink }}>
           <Text style={[{ color: ink }, fontStyle('700')]}>{played !== null ? `■ ${t('Stop')}` : `▶ ${t('Listen')}`}</Text>
+        </View>
+      ) : round ? (
+        <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: round.ground, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ color: round.sign, fontSize: 16 }}>{played !== null ? '■' : '▶'}</Text>
         </View>
       ) : (
         <Text style={{ color: ink, fontSize: 15 }}>{played !== null ? '■' : '▶'}</Text>

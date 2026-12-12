@@ -6,6 +6,8 @@
 // the first word of My name (Settings), in Greek called as one calls a person (the vocative) where
 // the ending says how; none when no name is set.
 
+import { lang, t } from './i18n';
+
 const GREEK = /^[Ͱ-Ͽἀ-῿]+$/;
 const ACCENTED = /[άέήίΐόύΰώ]/;
 // A vowel or a pair said as one (αι, ει, οι, ου, αυ, ευ), each one syllable's heart.
@@ -60,4 +62,31 @@ export function greetedName(myName: string, lang: string): string {
   const first = myName.trim().split(/\s+/)[0] ?? '';
   if (!first) return '';
   return lang === 'el' ? greekCalled(first) : first;
+}
+
+/**
+ * To whom a message is written, in Greek, with the article as one says it (12-12, the field of a chat:
+ * «Γράψε στην Άννα», «Γράψε στον Γιώργο»): a name in Greek letters whose first word's ending tells
+ * a man's (-ος, -ης, -ας: στον, each word in the accusative) or a woman's (-α, -η, -ω: στην); null
+ * when the ending does not tell, or the name is not in Greek letters, for the plain words instead.
+ */
+export function greekTo(name: string): string | null {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (!words.length || !words.every((word) => GREEK.test(word))) return null;
+  const low = words[0].toLowerCase();
+  if (low.length < 2 || /(ες|ές)$/.test(low)) return null;
+  if (/(ος|ός|ης|ής|ας|άς)$/.test(low)) {
+    // A man's name: the ς of each word goes (Γιώργος Παππάς → Γιώργο Παππά).
+    const shown = words.map((word) => (/(ος|ός|ης|ής|ας|άς|ΟΣ|ΗΣ|ΑΣ)$/.test(word) ? word.slice(0, -1) : word));
+    return `στον ${shown.join(' ')}`;
+  }
+  // στην before a vowel and κ, π, τ, ξ, ψ, μπ, ντ, γκ, τσ, τζ (Άννα, Κατερίνα); στη before the rest (Μαρία).
+  if (/[αάηήωώ]$/.test(low)) return `${/^([αάεέηήιίοόυύωώκπτξψ]|μπ|ντ|γκ|τσ|τζ)/.test(low) ? 'στην' : 'στη'} ${words.join(' ')}`;
+  return null;
+}
+
+/** The field of a chat with a person: «Γράψε στην Άννα» in Greek where the name tells how, else «Message Anna». */
+export function messageTo(name: string): string {
+  const to = lang() === 'el' ? greekTo(name) : null;
+  return to ? t('Write {to}', { to }) : t('Message {name}', { name });
 }

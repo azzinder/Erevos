@@ -30,16 +30,17 @@ import { isImportedSticker, isSound, isVoice } from '../lib/chat-media';
 import { type LinkedMessage } from '../lock/archive';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { CLEAR_TEXT_SCALES, isClearColors } from '../theme/clear';
-import { bubbleStyles, NO_GLOSS } from '../theme/bubbles';
+import { bubbleStyles, NO_GLOSS, THREAD_FLAT } from '../theme/bubbles';
 import { useColors, useMotion, useTheme } from '../theme/context';
 import { VoiceWave } from './voice-wave';
 import { AnswersPill } from './face-stack';
+import { ThreadDay, ThreadRow, ThreadVanish, useThreadView } from './thread-row';
 
 const NO_PEOPLE: { identity: string }[] = [];
 import { type SmsMessage } from '../modules/erevos-sms';
 import { press, tap } from '../lib/haptics';
 import { t, locale, plural, useLang } from '../lib/i18n';
-import { caption, clearWhere, pad, timerLabel, type Message } from '../lib/chat-screen';
+import { caption, clearWhere, pad, threadCaption, timerLabel, type Message } from '../lib/chat-screen';
 import { partLeft, secondsLeft, THREAD_DOT, THREAD_LINE, timeColumn, vanishTick } from '../lib/clear-chat';
 import { dayLabel } from '../lib/day-mark';
 
@@ -156,7 +157,10 @@ export { dayLabel };
 export function DayMark({ at }: { at: number }) {
   useLang();
   const colors = useColors();
+  const thread = useThreadView();
   const label = dayLabel(at);
+  // In a Thread, beside the line, where the messages' words are.
+  if (thread) return <ThreadDay label={label} />;
   return (
     <View style={dayStyles.row} accessible accessibilityRole="header" accessibilityLabel={label}>
       <View style={[dayStyles.rule, { backgroundColor: colors.border }]} />
@@ -261,6 +265,16 @@ function CaptionLine({ message, waits, style }: { message: Message; waits: boole
   }, [message.mark, moving, look.liveWhere, shown]);
   // Clear view: the time and where it is are in the line above it (ClearWho), so only the rest here.
   const clear = look.clear;
+  // A Thread: the time in the column at the left, where it is in words (threadCaption).
+  if (look.chatView === 'thread' && !clear) {
+    const said = [message.forwarded ? t('Forwarded') : '', message.edited ? t('Edited') : '', threadCaption(message)].filter(Boolean).join('  ·  ');
+    if (!said) return null;
+    return (
+      <Animated.View style={{ opacity: shown }}>
+        <Text style={style}>{said}</Text>
+      </Animated.View>
+    );
+  }
   // What disappears at a set time says so in its own line there, with its bar (ClearVanish, Κ7 3).
   const line = [message.forwarded ? t('Forwarded') : '', message.at && !waits && !clear ? clock(message.at) : '', message.edited ? t('Edited') : '', caption(clear && message.until ? { ...message, until: 0, lasts: 0 } : message, look.liveWhere, clear)].filter(Boolean).join('  ·  ');
   if (clear && !line) return null;
@@ -358,13 +372,32 @@ function ClearVanish({ until, lasts, colors }: { until: number; lasts?: number; 
 const CLEAR_FLAT = { backgroundColor: 'transparent', borderWidth: 0, borderLeftWidth: 0, borderRadius: 0, paddingHorizontal: 0, paddingLeft: 0, paddingTop: 0, paddingBottom: 0, maxWidth: '100%', alignSelf: 'stretch' } as const;
 
 /** The message in its place in the thread in Clear view (ClearThread), else as it is. */
-function Threaded({ clear, message, colors, children }: { clear: boolean; message: Message; colors: Colors; children: ReactNode }) {
-  return clear ? (
-    <ClearThread message={message} colors={colors}>
+function Threaded({ clear, thread = false, name = '', message, colors, children }: { clear: boolean; thread?: boolean; name?: string; message: Message; colors: Colors; children: ReactNode }) {
+  if (clear) {
+    return (
+      <ClearThread message={message} colors={colors}>
+        {children}
+      </ClearThread>
+    );
+  }
+  // A Thread (12-12): the same, in the ordinary look (components/thread-row.tsx).
+  if (thread) {
+    return (
+      <ThreadRow at={message.at} mine={message.mine} who={message.mine ? t('You') : name}>
+        {children}
+      </ThreadRow>
+    );
+  }
+  return <>{children}</>;
+}
+
+/** A line in its place in a Thread (components/thread-row.tsx) when `on`, else as it is. */
+export function InThread({ on, at, mine, who, whoColor, children }: { on: boolean; at: number; mine: boolean; who: string; whoColor?: string; children: ReactNode }) {
+  if (!on) return <>{children}</>;
+  return (
+    <ThreadRow at={at} mine={mine} who={who} whoColor={whoColor}>
       {children}
-    </ClearThread>
-  ) : (
-    <>{children}</>
+    </ThreadRow>
   );
 }
 
@@ -412,6 +445,8 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
   useLang();
   const ink = message.mine ? [styles.mineText, b.mineText] : [styles.theirsText, b.theirsText];
   const clear = isClearColors(colors);
+  // A Thread (12-12): no bubble; the time, a line and a dot at the left, who wrote it above.
+  const thread = useThreadView();
   // A sticker, built in or made from a photo, shows on its own, with no bubble.
   const stuck = !!message.sticker || !!message.file?.sticker;
   // Imported chats shared (lib/chat-share.ts): a line where they went or came, and how far they
@@ -453,7 +488,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
         accessibilityLabel={choosing ? messageLine(message) : undefined}
         style={chosen ? chosenStyle(colors) : undefined}
       >
-        <Threaded clear={clear} message={message} colors={colors}>
+        <Threaded clear={clear} thread={thread} name={name} message={message} colors={colors}>
         <View pointerEvents={choosing ? 'none' : 'auto'}>
           {clear ? <ClearWho message={message} name={name} colors={colors} /> : null}
           <Pressable
@@ -473,6 +508,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
               stuck && styles.stickerBubble,
               (message.myReaction || message.theirReaction) && styles.reacted,
               clear && CLEAR_FLAT,
+              thread && THREAD_FLAT,
               lit && styles.lit,
             ]}
           >
@@ -549,6 +585,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
                   ink={String((StyleSheet.flatten(ink) as TextStyle).color ?? colors.text)}
                   onSeek={(part) => acts.seek(message, part)}
                   onSpeed={acts.speed}
+                  round={thread ? { ground: colors.primary, sign: colors.onPrimary } : undefined}
                 />
                 {words ? (
                   <Text style={[ink, { fontStyle: 'italic', fontSize: 14 }]} selectable>
@@ -564,18 +601,19 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
             {message.preview && !message.voice && !message.file && !stranger ? <PreviewCard preview={message.preview} ink={ink} /> : null}
             <CaptionLine message={message} waits={waits} style={[ink, styles.time, message.mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]} />
             {clear && message.until ? <ClearVanish until={message.until} lasts={message.lasts} colors={colors} /> : null}
+            {thread && message.until ? <ThreadVanish until={message.until} lasts={message.lasts} /> : null}
           </Pressable>
           <Reactions
             signs={[message.theirReaction, message.myReaction].filter((sign): sign is string => !!sign)}
             mine={message.myReaction}
-            mineSide={message.mine}
+            mineSide={message.mine && !thread}
             onPress={() => acts.menu(message)}
           />
         </View>
         </Threaded>
       </Pressable>
       {answers > 0 && !choosing ? (
-        <AnswersPill count={answers} people={answerPeople ?? NO_PEOPLE} mine={message.mine} onPress={() => acts.thread(message.tag)} />
+        <AnswersPill count={answers} people={answerPeople ?? NO_PEOPLE} mine={message.mine && !thread} onPress={() => acts.thread(message.tag)} />
       ) : null}
       {holds && !choosing ? (
         <View style={{ alignSelf: message.mine ? 'flex-end' : 'flex-start', paddingHorizontal: space.sm }}>
@@ -587,8 +625,10 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
 });
 
 // An SMS or MMS with their number among the thread's messages, drawn again only when it changes.
-export const SmsLine = memo(function SmsLine({ sms: m, earlier, newDay, tail, lit, styles, b, colors, acts }: LineLook & {
+export const SmsLine = memo(function SmsLine({ sms: m, earlier, newDay, tail, lit, name = '', styles, b, colors, acts }: LineLook & {
   sms: SmsMessage;
+  /** The contact's name, over theirs in a Thread. */
+  name?: string;
   /** The first SMS read, with a way to ask for earlier ones above it. */
   earlier: boolean;
   newDay: boolean;
@@ -597,12 +637,14 @@ export const SmsLine = memo(function SmsLine({ sms: m, earlier, newDay, tail, li
 }) {
   useLang();
   const liveWhere = useTheme().look.liveWhere;
+  const thread = useThreadView();
   const id = smsLineId(m);
   const ink = m.mine ? [styles.mineText, b.mineText] : [styles.theirsText, b.theirsText];
   return (
     <View onLayout={(event) => acts.smsPlaced(id, event.nativeEvent.layout.y)}>
       {earlier ? <TextButton title={t('Show earlier SMS')} onPress={acts.smsEarlier} /> : null}
       {newDay ? <DayMark at={m.at} /> : null}
+      <InThread on={thread} at={m.at} mine={m.mine} who={m.mine ? t('You') : name}>
       <Pressable
         onPress={smsFailed(m) ? () => acts.smsAgain(m) : undefined}
         onLongPress={() => acts.smsMenu(m)}
@@ -612,6 +654,7 @@ export const SmsLine = memo(function SmsLine({ sms: m, earlier, newDay, tail, li
           m.mine ? b.mine : b.theirs,
           tail && (m.mine ? [b.mineTail, styles.mineTail] : [b.theirsTail, styles.theirsTail]),
           styles.sms,
+          thread && THREAD_FLAT,
           lit && styles.lit,
         ]}
       >
@@ -626,10 +669,11 @@ export const SmsLine = memo(function SmsLine({ sms: m, earlier, newDay, tail, li
         <SmsExtras m={m} ink={ink} />
         {/* Marked plain: what the SMS screen says of every SMS, and its marks. */}
         <Text style={[ink, styles.time, m.mine ? b.mineTime : b.theirsTime]}>
-          {[m.kind === 'mms' ? t('MMS (not encrypted)') : t('SMS (not encrypted)'), clock(m.at), m.mine ? smsMark(m.state, liveWhere) : ''].filter(Boolean).join('  ·  ')}
+          {[m.kind === 'mms' ? t('MMS (not encrypted)') : t('SMS (not encrypted)'), thread ? '' : clock(m.at), m.mine ? smsMark(m.state, liveWhere || thread) : ''].filter(Boolean).join('  ·  ')}
         </Text>
         {smsFailed(m) ? <Text style={[styles.time, { color: colors.danger }]}>{t('Tap to send it again.')}</Text> : null}
       </Pressable>
+      </InThread>
     </View>
   );
 });
@@ -639,8 +683,10 @@ export const SmsLine = memo(function SmsLine({ sms: m, earlier, newDay, tail, li
 // to read: held, it is copied or its file opened. It draws again only when what it shows changes:
 // of the photos read, only its own are looked at.
 export const ImportedLine = memo(
-  function ImportedLine({ message, index, sender, newDay, tail, lit, photos, playing, played, styles, b, colors, acts }: LineLook & {
+  function ImportedLine({ message, index, sender, name = '', newDay, tail, lit, photos, playing, played, styles, b, colors, acts }: LineLook & {
     message: LinkedMessage;
+    /** The contact's name, over theirs in a Thread when no sender is given. */
+    name?: string;
     /** Its place in what was imported. */
     index: number;
     /** Who wrote it, over the first of their run in an imported group; or nothing. */
@@ -655,6 +701,7 @@ export const ImportedLine = memo(
     played: number;
   }) {
     useLang();
+    const thread = useThreadView();
     const ink = message.mine ? [styles.mineText, b.mineText] : [styles.theirsText, b.theirsText];
     const missing = mediaText(message.media);
     // A sticker shows on its own, with no bubble, as the thread's do.
@@ -664,6 +711,7 @@ export const ImportedLine = memo(
     return (
       <View onLayout={(event) => acts.importedPlaced(index, message, event.nativeEvent.layout.y)}>
         {newDay ? <DayMark at={message.at} /> : null}
+        <InThread on={thread} at={message.at} mine={message.mine} who={message.mine ? t('You') : sender || name}>
         <Pressable
           onLongPress={menu}
           accessibilityHint={t('Hold for more')}
@@ -673,10 +721,11 @@ export const ImportedLine = memo(
             pictures && styles.photoBubble,
             tail && !stuck && (message.mine ? [b.mineTail, styles.mineTail] : [b.theirsTail, styles.theirsTail]),
             stuck && styles.stickerBubble,
+            thread && THREAD_FLAT,
             lit && styles.lit,
           ]}
         >
-          {sender ? <Text style={[ink, styles.sender]}>{sender}</Text> : null}
+          {sender && !thread ? <Text style={[ink, styles.sender]}>{sender}</Text> : null}
           {message.files.map((file, n) =>
             isSound(file) ? (
               <Pressable key={`${file.id}-${n}`} onPress={() => acts.importedPlay(file)} onLongPress={menu} accessibilityRole="button" accessibilityHint={t('Tap to play, hold for more')}>
@@ -698,8 +747,9 @@ export const ImportedLine = memo(
             </Text>
           ) : null}
           {missing ? <Text style={[ink, styles.files]}>{t('{files}, not imported', { files: missing })}</Text> : null}
-          {message.at ? <Text style={[ink, styles.time, message.mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]}>{clock(message.at)}</Text> : null}
+          {message.at && !thread ? <Text style={[ink, styles.time, message.mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]}>{clock(message.at)}</Text> : null}
         </Pressable>
+        </InThread>
       </View>
     );
   },

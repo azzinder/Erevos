@@ -12,6 +12,16 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **People map and Thread, a choice in Appearance**: under **Home screen**, **List** or **People
+  map**, and under **Chats**, **Bubbles** or **Thread**. The People map shows the latest 15 chats as
+  faces round «You», nearer the middle the more lately you spoke, on three rings, Today, This week
+  and Older; each face keeps its place, something new has a ring and its number, a tap shows the last
+  message with «Open the chat» and «Call», a second tap opens it, and «+N more» opens the list. «List |
+  Map» under the greeting switches at once. A screen reader reads it as a list, ring by ring. The
+  Thread reads every chat (Erevos, groups, notes, SMS, Matrix, XMPP, Nostr) on a line of time: the
+  time at the left, a dot for each message, full for yours and empty for theirs, who wrote it above,
+  and where yours is in words under it, in place of the ticks. In Greek the field of a chat says
+  «Γράψε στην Άννα». List and Bubbles stay as they were until you choose; Clear view keeps its own.
 - **Chats on other networks have real faces (#200)**: a chat on Matrix, XMPP, Nostr or SMS without a
   picture was a grey tile that said «[m]» or «SMS», and Matrix and XMPP pictures were always round.
   They now have the same face as an Erevos chat, in its colours and in the shape you chose for

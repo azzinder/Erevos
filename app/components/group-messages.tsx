@@ -41,6 +41,8 @@ import { openOwnSticker, type OwnSticker } from '../lock/sticker-data';
 import { space } from '../theme/colors';
 import { useColors, useTheme } from '../theme/context';
 import { groupWord } from '../lib/protection';
+import { firstUp } from '../lib/chat-screen';
+import { threadOn } from './thread-row';
 
 import { CardBubble, CardSheet, saveCard } from './card-share';
 import type { Answering, ComposerTile, DraftBox, Editing } from './composer';
@@ -113,7 +115,9 @@ export function useGroupMessages({ id, info, messages, name, onNote, scroll, at,
   canLive?: boolean;
 }) {
   const colors = useColors();
-  const liveWhere = useTheme().look.liveWhere;
+  const { liveWhere, chatView, clear } = useTheme().look;
+  // A Thread (12-12): where it is in words alone, in place of the ticks.
+  const threadView = threadOn({ chatView, clear });
   const where = useGroupsWhere();
   const { at: groupsAt } = where;
   const [menuFor, setMenuForNow] = useState<GroupMessage | null>(null);
@@ -201,6 +205,7 @@ export function useGroupMessages({ id, info, messages, name, onNote, scroll, at,
   const markOf = (m: GroupMessage) => {
     if (m.from || !m.tag || m.unsent || others === null) return '';
     const seen = seenMark(m, meantFor(m));
+    if (threadView) return firstUp(groupWord(seen));
     return liveWhere ? `${MARKS[seen]} ${groupWord(seen)}` : MARKS[seen];
   };
 
@@ -639,7 +644,7 @@ export function useGroupMessages({ id, info, messages, name, onNote, scroll, at,
     threadCount: (m: GroupMessage): ReactNode => {
       const n = thread || m.note ? 0 : (sizes.get(m.tag) ?? 0);
       if (!n) return null;
-      return <AnswersPill count={n} people={answerers.get(m.tag) ?? []} mine={!m.from} onPress={() => openThread(m.tag)} />;
+      return <AnswersPill count={n} people={answerers.get(m.tag) ?? []} mine={!m.from && !threadView} onPress={() => openThread(m.tag)} />;
     },
     /** The thread shown alone, by the tag of its first message, or null. */
     thread,
@@ -672,7 +677,7 @@ export function useGroupMessages({ id, info, messages, name, onNote, scroll, at,
     caption: (m: GroupMessage): string => [m.forwarded ? t('Forwarded') : '', m.edited ? t('Edited') : '', m.starred ? '★' : '', m.unsent ? t('Not sent by the phone') : '', markOf(m)].filter(Boolean).join('  ·  '),
     /** The reactions under a bubble. */
     reactions: (m: GroupMessage): ReactNode => (
-      <Reactions signs={Object.values(m.reactions ?? {})} mine={m.reactions?.['']} mineSide={!m.from} onPress={() => setReactionsFor(m)} />
+      <Reactions signs={Object.values(m.reactions ?? {})} mine={m.reactions?.['']} mineSide={!m.from && !threadView} onPress={() => setReactionsFor(m)} />
     ),
     /** The messages pinned, over the thread. */
     pinned: pinnedNow ? (
