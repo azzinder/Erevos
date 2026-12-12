@@ -25,10 +25,6 @@ if [ "${1:-}" = --smoke ]; then
   rm -rf "$test/Erevos/data"
   # As a copy that dropped the empty folder data: PORTABLE.txt alone keeps it portable.
   if [ -n "$data" ]; then unzip -q "$data" -d "$test/Erevos"; fi
-  # The system's own list of its fonts (~/.cache/fontconfig), which every program with a window
-  # writes once on an empty home like the runner's, before Erevos's code runs: made here first, as on
-  # a computer in use, so that the check below still finds anything else written outside data.
-  if command -v fc-cache > /dev/null; then fc-cache > /dev/null 2>&1 || true; fi
   marker=$(mktemp)
   # No FUSE on the runner: the AppImage unpacks itself to run, and still says where it is.
   export APPIMAGE_EXTRACT_AND_RUN=1
@@ -37,7 +33,10 @@ if [ "${1:-}" = --smoke ]; then
   test -f "$test/Erevos/data/erevos-version.json"
   new=$(find "$HOME" -newer "$marker" 2>/dev/null || true)
   if [ -n "$new" ]; then echo "Written in $HOME since it started (the runner's own files too):"; echo "$new" | head -50; fi
-  if echo "$new" | grep -i -E 'erevos|electron|chromium|crashpad|pki|mesa|fontconfig'; then
+  # Not ~/.cache/fontconfig: the system's list of its own fonts, nothing of Erevos in it, which
+  # Chromium's own fontconfig writes as it starts, before Erevos's code runs, on a computer where no
+  # program with the same engine (Chrome, another Electron app) made it yet, as on the runner.
+  if echo "$new" | grep -v '/\.cache/fontconfig\(/\|$\)' | grep -i -E 'erevos|electron|chromium|crashpad|pki|mesa|fontconfig'; then
     echo "::error::The portable app wrote outside its data folder"; exit 1
   fi
   echo "Its data folder:"; ls -A "$test/Erevos/data"
