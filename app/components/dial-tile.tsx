@@ -43,6 +43,8 @@ export function DialTile({ number, onFailed }: { number: string; onFailed: (why:
   return (
     <ShortcutTile
       label={t('Mobile call, not encrypted')}
+      // Easy-read view (#201): two short words; orange and the chat's own line say it is not encrypted.
+      word={t('Mobile call')}
       tint="orange"
       onPress={() => void dial(number).then((done) => done || onFailed(t('This phone has no app to call {number}.', { number })))}
     >

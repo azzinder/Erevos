@@ -18,7 +18,8 @@ import { canWriteOut } from '../lib/speech';
 import { MAX_VOICE_MS } from '../lib/voice';
 import { slashMatches, slashTyped, type SlashCommand } from '../lib/slash-commands';
 import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
-import { CLEAR_TARGET, CLEAR_WORD } from '../theme/clear';
+import { CLEAR_TARGET } from '../theme/clear';
+import { ClearWord } from './clear-word';
 import { useMotion, useTheme } from '../theme/context';
 import { glossOf } from '../theme/bubbles';
 import { glassLift, glassSide } from '../theme/glass';
@@ -186,8 +187,10 @@ function tint(colors: Colors, alpha: number): string {
 }
 
 /** A round button the size of a finger: 44 across at least. */
-export function IconButton({ label, onPress, onLongPress, children, state, role = 'button', width = 44, disabled }: {
+export function IconButton({ label, word, onPress, onLongPress, children, state, role = 'button', width = 44, disabled }: {
   label: string;
+  /** The word under it in Easy-read view, when shorter than the label (#201). */
+  word?: string;
   onPress: () => void;
   onLongPress?: () => void;
   children: ReactNode;
@@ -208,7 +211,7 @@ export function IconButton({ label, onPress, onLongPress, children, state, role 
       accessibilityLabel={label}
       accessibilityState={state}
       style={({ pressed }) => ({
-        ...(clear ? { minWidth: Math.max(width, CLEAR_TARGET), maxWidth: 112, minHeight: CLEAR_TARGET, paddingHorizontal: 4, paddingVertical: 4, gap: 2, borderRadius: radius.md } : { width, height: 44, borderRadius: radius.pill > 100 ? 22 : radius.pill }),
+        ...(clear ? { minWidth: Math.max(width, CLEAR_TARGET), maxWidth: 112, flexShrink: 1, minHeight: CLEAR_TARGET, paddingHorizontal: 4, paddingVertical: 4, gap: 2, borderRadius: radius.md } : { width, height: 44, borderRadius: radius.pill > 100 ? 22 : radius.pill }),
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: pressed ? colors.surfacePressed : 'transparent',
@@ -216,11 +219,7 @@ export function IconButton({ label, onPress, onLongPress, children, state, role 
       })}
     >
       {children}
-      {clear ? (
-        <Text variant="caption" numberOfLines={2} color={colors.text} style={{ textAlign: 'center', fontSize: CLEAR_WORD }} importantForAccessibility="no">
-          {label}
-        </Text>
-      ) : null}
+      {clear ? <ClearWord word={word ?? label} color={colors.text} /> : null}
     </Pressable>
   );
 }
@@ -995,6 +994,69 @@ export function Composer({
 
   const talkieOn = !!talkie?.on;
   const elapsed = voice.recording ? now - since : 0;
+  // Easy-read view (#201): the field has the screen's width on a line of its own, and the buttons,
+  // each with its word, go on the line under it, so neither the field nor a word is squeezed.
+  const clear = look.clear;
+  const field = (
+    <View style={clear ? { flexBasis: '100%', minWidth: 0 } : { flex: 1, minWidth: 0 }}>
+      <View>
+      <TextInput
+        ref={input}
+        value={value}
+        onChangeText={onChangeText}
+        accessibilityLabel={placeholder}
+        maxLength={maxLength}
+        multiline
+        onFocus={() => {
+          if (!panelOpen) return;
+          closedByField.current = true;
+          onPanel(false);
+        }}
+        submitBehavior={enterSends ? 'submit' : undefined}
+        returnKeyType={enterSends ? 'send' : 'default'}
+        onSubmitEditing={
+          enterSends
+            ? () => {
+                press();
+                onSend();
+              }
+            : undefined
+        }
+        onKeyPress={enterSends && Platform.OS === 'web' ? onKeyPress : undefined}
+        onContentSizeChange={(event) => setFieldHeight(Math.min(140, Math.max(44, Math.ceil(event.nativeEvent.contentSize.height))))}
+        style={[
+          {
+            minHeight: 44,
+            maxHeight: 140,
+            paddingTop: 11,
+            paddingBottom: 11,
+            paddingHorizontal: 4,
+            color: colors.text,
+            fontSize: 16,
+            lineHeight: 22,
+            textAlignVertical: 'center',
+          },
+          Platform.OS === 'web' ? ({ height: fieldHeight, outlineStyle: 'none', resize: 'none' } as unknown as TextStyle) : null,
+          fontStyle('400'),
+        ]}
+      />
+      {/* What the field is for, on one line and cut short where the name is long: a
+          placeholder of the field's own would wrap, and make the empty bar two lines tall. */}
+      {value ? null : (
+        <View
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{ position: 'absolute', left: 4, right: 4, top: 0, height: 44, justifyContent: 'center' }}
+        >
+          <Text numberOfLines={1} color={colors.textFaint} style={{ fontSize: 16, lineHeight: 22, fontWeight: '400' }}>
+            {talkieOn ? t('Hold to talk') : placeholder}
+          </Text>
+        </View>
+      )}
+      </View>
+    </View>
+  );
   return (
     <View>
       <Animated.View style={{ transform: [{ perspective: 900 }, { rotateX: turn }], opacity: fade, zIndex: 2 }}>
@@ -1047,7 +1109,8 @@ export function Composer({
             ) : null}
           </Pressable>
         ) : null}
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
+        <View style={[{ flexDirection: 'row', alignItems: 'flex-end' }, clear && !holding ? { flexWrap: 'wrap', justifyContent: 'space-between', rowGap: space.xs } : null]}>
+          {clear && !holding ? field : null}
           {holding ? (
             <View style={{ flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingLeft: space.md }} accessibilityLiveRegion="polite">
               <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.danger }} />
@@ -1089,70 +1152,14 @@ export function Composer({
             </View>
           ) : (
             <>
-              <IconButton label={panelOpen ? t('Close') : t('Attach and more')} onPress={() => openPanel(!panelOpen)} state={{ expanded: panelOpen }}>
+              <IconButton label={panelOpen ? t('Close') : t('Attach and more')} word={panelOpen ? t('Close') : t('Attach')} onPress={() => openPanel(!panelOpen)} state={{ expanded: panelOpen }}>
                 {face ? <CloseIcon color={colors.text} size={20} /> : <PlusIcon color={colors.text} size={20} />}
               </IconButton>
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <View>
-                <TextInput
-                  ref={input}
-                  value={value}
-                  onChangeText={onChangeText}
-                  accessibilityLabel={placeholder}
-                  maxLength={maxLength}
-                  multiline
-                  onFocus={() => {
-                    if (!panelOpen) return;
-                    closedByField.current = true;
-                    onPanel(false);
-                  }}
-                  submitBehavior={enterSends ? 'submit' : undefined}
-                  returnKeyType={enterSends ? 'send' : 'default'}
-                  onSubmitEditing={
-                    enterSends
-                      ? () => {
-                          press();
-                          onSend();
-                        }
-                      : undefined
-                  }
-                  onKeyPress={enterSends && Platform.OS === 'web' ? onKeyPress : undefined}
-                  onContentSizeChange={(event) => setFieldHeight(Math.min(140, Math.max(44, Math.ceil(event.nativeEvent.contentSize.height))))}
-                  style={[
-                    {
-                      minHeight: 44,
-                      maxHeight: 140,
-                      paddingTop: 11,
-                      paddingBottom: 11,
-                      paddingHorizontal: 4,
-                      color: colors.text,
-                      fontSize: 16,
-                      lineHeight: 22,
-                      textAlignVertical: 'center',
-                    },
-                    Platform.OS === 'web' ? ({ height: fieldHeight, outlineStyle: 'none', resize: 'none' } as unknown as TextStyle) : null,
-                    fontStyle('400'),
-                  ]}
-                />
-                {/* What the field is for, on one line and cut short where the name is long: a
-                    placeholder of the field's own would wrap, and make the empty bar two lines tall. */}
-                {value ? null : (
-                  <View
-                    pointerEvents="none"
-                    accessibilityElementsHidden
-                    importantForAccessibility="no-hide-descendants"
-                    style={{ position: 'absolute', left: 4, right: 4, top: 0, height: 44, justifyContent: 'center' }}
-                  >
-                    <Text numberOfLines={1} color={colors.textFaint} style={{ fontSize: 16, lineHeight: 22, fontWeight: '400' }}>
-                      {talkieOn ? t('Hold to talk') : placeholder}
-                    </Text>
-                  </View>
-                )}
-                </View>
-              </View>
+              {clear ? null : field}
               {onSticker && !swapping ? (
                 <IconButton
                   label={t('Send a sticker')}
+                  word={t('Sticker')}
                   onPress={() => {
                     // The stickers open over the thread, with the panel closed, in a group as in a contact's chat.
                     if (panelOpen) onPanel(false);
@@ -1163,7 +1170,7 @@ export function Composer({
                 </IconButton>
               ) : null}
               {vanish && !swapping ? (
-                <IconButton label={t('Disappearing message')} onPress={vanish.onToggle} role="switch" state={{ checked: vanish.on }}>
+                <IconButton label={t('Disappearing message')} word={t('Disappear')} onPress={vanish.onToggle} role="switch" state={{ checked: vanish.on }}>
                   {vanish.on ? (
                     <View style={{ width: 36, height: 36, borderRadius: radius.pill > 100 ? 18 : radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: tint(colors, 0.34) }}>
                       <StopwatchIcon color={colors.accentText} size={22} />

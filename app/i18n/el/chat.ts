@@ -320,6 +320,8 @@ export const chat: Record<string, string> = {
   'Message {name}': 'Μήνυμα προς {name}',
   'Message': 'Μήνυμα',
   'Disappear': 'Εξαφάνιση',
+  'Mobile call': 'Κλήση κινητής',
+  'Attach': 'Συνημμένα',
   'Hold to talk': 'Κράτα και μίλα',
   'Talkie': 'Talkie',
   'Now pick a photo or file under +, or hold the microphone: it goes on {when}.': 'Τώρα διάλεξε φωτογραφία ή αρχείο από το +, ή κράτα πατημένο το μικρόφωνο: θα σταλεί στις {when}.',

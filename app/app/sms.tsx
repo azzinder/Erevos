@@ -13,6 +13,7 @@ import { ChatHistory, historyRows, useHistoryTools } from '../components/chat-hi
 import { RemindSheet, remindPlace, type RemindOf } from '../components/chat-writing';
 import { ChatTimer, useGoneAt } from '../components/chat-rules';
 import { canDial, DialTile } from '../components/dial-tile';
+import { CLEAR_BAR_WRAP, ClearActions } from '../components/clear-word';
 import { IconButton, SendDisc } from '../components/composer';
 import { keptName, ownStickerPart, useKeep } from '../components/keep-actions';
 import { CloseIcon, MoreIcon, OptionsIcon, PlusIcon } from '../components/icons';
@@ -876,7 +877,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
         say={setNote}
       />
       {/* Who the chat is with: fixed over the thread, it stays while the thread scrolls (#12). */}
-      <View style={styles.head}>
+      <View style={[styles.head, look.clear && CLEAR_BAR_WRAP]}>
         {face ? <Image source={{ uri: face }} style={styles.face} onError={() => setFace('')} accessibilityIgnoresInvertColors /> : null}
         <View style={styles.headText}>
           <Text variant="title">{title}</Text>
@@ -897,16 +898,25 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
             </Text>
           ) : null}
         </View>
+        {/* Easy-read view (#201): the call and More on a row of their own under the name, More with its word. */}
+        <ClearActions>
         {!group && numbers.length === 1 && canDial(numbers[0]) ? <DialTile number={numbers[0]} onFailed={setNote} /> : null}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('More')}
-          hitSlop={8}
-          onPress={() => setMenu({ address: to, name: title, at: last?.at ?? Date.now(), folder })}
-          style={({ pressed }) => [styles.more, pressed && styles.pressed]}
-        >
-          <MoreIcon color={colors.text} />
-        </Pressable>
+        {look.clear ? (
+          <IconButton label={t('More')} onPress={() => setMenu({ address: to, name: title, at: last?.at ?? Date.now(), folder })}>
+            <MoreIcon color={colors.text} />
+          </IconButton>
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('More')}
+            hitSlop={8}
+            onPress={() => setMenu({ address: to, name: title, at: last?.at ?? Date.now(), folder })}
+            style={({ pressed }) => [styles.more, pressed && styles.pressed]}
+          >
+            <MoreIcon color={colors.text} />
+          </Pressable>
+        )}
+        </ClearActions>
       </View>
       {!selection.on && pinnedNow.length > 0 ? (
         <View style={styles.pinned}>

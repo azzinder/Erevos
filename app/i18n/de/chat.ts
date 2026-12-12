@@ -319,6 +319,8 @@ export const chat: Record<string, string> = {
   'Message {name}': 'Nachricht an {name}',
   'Message': 'Nachricht',
   'Disappear': 'Verschwinden',
+  'Mobile call': 'Mobilanruf',
+  'Attach': 'Anhängen',
   'Hold to talk': 'Halten zum Sprechen',
   'Talkie': 'Talkie',
   'Now pick a photo or file under +, or hold the microphone: it goes on {when}.': 'Wähle jetzt unter + ein Foto oder eine Datei, oder halte das Mikrofon gedrückt: Es wird am {when} gesendet.',
