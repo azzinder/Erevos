@@ -4,6 +4,8 @@
 
 // The Greek of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/el/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Release candidate 13**: Erevos Lite with what Erevos 3.0.0-rc.13 brought to its chats: a new home screen and a new look, People map and Thread, Easy-read view, a colour for each person in a group, folders and sketches, Add a contact in one place, and a new call screen.":
+    "**Υποψήφια έκδοση 13**: το Erevos Lite με ό,τι έφερε το Erevos 3.0.0-rc.13 στις συνομιλίες του: νέα αρχική οθόνη και νέα εμφάνιση, Χάρτης προσώπων και Νήμα, Ευανάγνωστη προβολή, ένα χρώμα για κάθε άτομο σε ομάδα, φάκελοι και σκίτσα, Προσθήκη επαφής σε ένα σημείο, και νέα οθόνη κλήσης.",
   "**A new home screen**: a large greeting with your name; Unread and the Ways as two thin strips; your favourite people as faces, with Archived, Spam and the Trash at their end; and a bottom bar you shape in Appearance.":
     "**Νέα αρχική οθόνη**: μεγάλος χαιρετισμός με το όνομά σου· τα Αδιάβαστα και οι Δρόμοι σε δύο λεπτές λωρίδες· τα αγαπημένα σου πρόσωπα, με τις Αρχειοθετημένες, τα Ανεπιθύμητα και τον Κάδο στο τέλος τους· και μια κάτω μπάρα που τη διαμορφώνεις στην Εμφάνιση.",
   "**A new look everywhere**: glass that blurs what is behind it, ready-made looks with narrow or round letters and three weights, a theme to choose at the first start, and shapes for the faces of people and groups.":

@@ -8,6 +8,19 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
+## 3.2.0-rc.13 (2026-12-12)
+
+The thirteenth release candidate of Erevos Lite: Erevos 3.0.0-rc.13 for Erevos's own chats and calls, with what is below.
+
+### For you
+
+- **A new home screen and a new look**: a large greeting, Unread and the Ways as two thin strips, glass, ready-made looks
+  and a bottom bar you shape.
+- **People map and Thread**, and **Easy-read view** for when the screen is hard to see.
+- **A colour for each person in a group**, folders for chats, sketches and a nudge.
+- **Add a contact** in one place, a contact's new device shows, and screenshots Off, With a password lock or Always.
+- **A new call screen**, and What's new once after an update.
+
 ## 3.0.0-rc.13 (2026-12-12)
 
 ### For you
