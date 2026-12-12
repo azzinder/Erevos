@@ -474,5 +474,5 @@ export const chat: Record<string, string> = {
   "It was them": "C’était bien la personne",
   "New device": "Nouvel appareil",
   "Encrypted · New device": "Chiffré · Nouvel appareil",
-  "{name} linked or unlinked a device at {time}. If it was not them, whoever has it reads what you send.": "{name} a lié ou délié un appareil à {time}. Si ce n’était pas la personne, celui qui l’a lit ce que vous envoyez.",
+  "{name} linked or unlinked a device; this phone learned it at {time}. If it was not them, whoever has it reads what you send.": "{name} a lié ou délié un appareil ; ce téléphone l’a appris à {time}. Si ce n’était pas la personne, celui qui l’a lit ce que vous envoyez.",
 };

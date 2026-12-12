@@ -2343,6 +2343,10 @@ test('a contact on this version is given the list and writes to every endpoint: 
   await write(carol, account, 'hello');
   await take(pixel);
   await pixel.chats.e2e.acceptRequest(carolId);
+  // The account answers her before any device is linked: she knows it speaks of devices (#187).
+  await write(pixel, carolId, 'hi carol');
+  await take(carol);
+  assert.equal(carol.chats.e2e.record(account)?.dv !== undefined, true);
   // A computer on an Erevos from before, then one on this version, which the list names.
   await asOld(() => linkUp(pixel, mac));
   await linkUp(pixel, dell);
@@ -2368,6 +2372,11 @@ test('a contact on this version is given the list and writes to every endpoint: 
   const learned = carol.chats.e2e.record(account)!;
   assert.equal(learned.list?.n, first.n);
   assert.deepEqual(learned.endpoints!.map((w) => w.id).sort(), named);
+  // #187: her chat with the account says its devices changed, as she knew it spoke of devices before
+  // and a first device was linked; taken in, it says so no more, until the list changes again.
+  assert.ok(carol.chats.e2e.devicesNew(account) > 0);
+  await carol.chats.e2e.seeDevices(account);
+  assert.equal(carol.chats.e2e.devicesNew(account), 0);
   assert.ok(learned.endpoints!.every((w) => w.sender && w.relay === url && w.conversations.length === 0));
   assert.equal(pixel.chats.e2e.keysDue().includes(carolId), false);
 
@@ -2512,6 +2521,8 @@ test('a contact on this version is given the list and writes to every endpoint: 
   await take(carol);
   const after = carol.chats.e2e.record(account)!;
   assert.deepEqual([after.list?.n, after.endpoints!.length, after.endpoints!.some((w) => w.id === dells.id)], [second.n, 4, false]);
+  // #187: unlinking replaced an entry too: her chat says so again.
+  assert.ok(carol.chats.e2e.devicesNew(account) > 0);
   assert.equal((await carol.chats.e2e.receive(captured.packet)).kind, 'refused');
   const opening = utf8Encode(JSON.stringify({ from: dell.queue.senderHex, text: '', dv: 0, acct: account, to: carolId }));
   const forged = await startConversation(fromBase64(secret), carol.chats.e2e.bundle, opening);

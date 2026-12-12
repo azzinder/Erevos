@@ -4699,7 +4699,9 @@ export class E2E {
       else {
         learned.list = { b: message.dl.b, s: message.dl.s, n: body.n };
         // An endpoint replaced: they linked or unlinked a device (#187). Their chat says so until seen.
-        if (devicesChanged(contact.list, body)) learned.devicesAt = Date.now();
+        // A first list from one whose Erevos already spoke of devices (`dv`) is their first device
+        // linked: a change too. A new contact's first list, or one after `dv` went, is none.
+        if (contact.list ? devicesChanged(contact.list, body) : contact.dv !== undefined) learned.devicesAt = Date.now();
         // An entry that names an account, this one or a contact's, is none of their endpoints.
         learned.endpoints = waysFor(contact.endpoints, body.d, message.dl.r, (id) => this.isAccount(id));
       }

@@ -76,7 +76,7 @@ export function devicesWhen(at: number, now = Date.now()): string {
 
 /** What the chat says when their devices changed (#187): what happened, and what it would mean if it was not them. */
 export function devicesTold(name: string, at: number, now = Date.now()): string {
-  return t('{name} linked or unlinked a device at {time}. If it was not them, whoever has it reads what you send.', { name, time: devicesWhen(at, now) });
+  return t('{name} linked or unlinked a device; this phone learned it at {time}. If it was not them, whoever has it reads what you send.', { name, time: devicesWhen(at, now) });
 }
 
 /** Where a message of ours is now, by its mark, in the words every chat uses: only what this phone

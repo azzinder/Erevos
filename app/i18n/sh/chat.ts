@@ -475,5 +475,5 @@ export const chat: Record<string, string> = {
   "It was them": "To je bila ta osoba",
   "New device": "Novi uređaj",
   "Encrypted · New device": "Šifrirano · Novi uređaj",
-  "{name} linked or unlinked a device at {time}. If it was not them, whoever has it reads what you send.": "{name} je povezao ili uklonio uređaj u {time}. Ako to nije bila ta osoba, ko god ga ima čita šta šaljete.",
+  "{name} linked or unlinked a device; this phone learned it at {time}. If it was not them, whoever has it reads what you send.": "{name} je povezao ili uklonio uređaj; ovaj telefon je to saznao u {time}. Ako to nije bila ta osoba, ko god ga ima čita šta šaljete.",
 };

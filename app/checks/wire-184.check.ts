@@ -100,7 +100,7 @@ test('#187: the chat says it, asks once before a send or a call, and taking it i
   assert.match(chat, /devicesAt=\{selectedDevicesAt\}/);
   assert.match(chat, /text: t\('Send anyway'\),\s*onPress: \(\) => \{\s*void e2e\.seeDevices\(identity\)/);
   const e2e = read('lib/e2e.ts');
-  assert.match(e2e, /if \(devicesChanged\(contact\.list, body\)\) learned\.devicesAt = Date\.now\(\);/);
+  assert.match(e2e, /if \(contact\.list \? devicesChanged\(contact\.list, body\) : contact\.dv !== undefined\) learned\.devicesAt = Date\.now\(\);/);
   assert.match(e2e, /return contact\.devicesAt > Math\.max\(contact\.devicesSeen \?\? 0, contact\.verified \?\? 0\) \? contact\.devicesAt : 0;/);
   const data = read('lock/e2e-data.ts');
   assert.match(data, /isTime\(v\.devicesAt\) && v\.devicesAt > 0 \? \{ devicesAt: v\.devicesAt \}/);
