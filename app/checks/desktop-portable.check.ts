@@ -479,3 +479,15 @@ test('on Windows the stick changes by a script once Erevos quits, every old file
     rmSync(home, { recursive: true, force: true });
   }
 });
+
+test('the portable app on Linux starts itself again with the fonts\' and certificates\' places in data, not the AppImage', () => {
+  const block = main.slice(main.indexOf('if (process.env.EREVOS_PORTABLE_ENV !== PORTABLE_DATA)'), main.indexOf('Object.assign(process.env, env);'));
+  assert.match(block, /spawnSync\(process\.execPath, process\.argv\.slice\(1\)/);
+  // The AppImage's runtime would run again, need FUSE 2 where --appimage-extract-and-run was used, or unpack on the stick.
+  assert.doesNotMatch(block, /APPIMAGE/);
+  assert.match(block, /EREVOS_PORTABLE_ENV: PORTABLE_DATA/);
+  assert.match(block, /process\.exit\(again\.status \?\? 1\)/);
+  for (const name of ['XDG_CACHE_HOME', 'XDG_DATA_HOME', 'MESA_SHADER_CACHE_DIR']) assert.match(main, new RegExp(`${name}: path\\.join\\(PORTABLE_DATA`));
+  // Before Erevos asks to be the one running: else the second start would find the first holding it.
+  assert.ok(main.indexOf('spawnSync(process.execPath') < main.indexOf('requestSingleInstanceLock()'));
+});

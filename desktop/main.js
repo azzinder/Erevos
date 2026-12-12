@@ -176,15 +176,17 @@ if (PORTABLE) {
   if (!WINDOWS) {
     // What the graphics driver, the fonts and Chromium's certificate store keep on Linux (~/.cache:
     // mesa's shaders, fontconfig; ~/.local/share/pki). Chromium reads these as it starts, before this
-    // file runs, so the AppImage starts itself again once with them set, and waits for that start.
+    // file runs, so Erevos starts itself again once with them set, and waits for that start. Itself,
+    // the program inside the AppImage, not the AppImage: this one keeps the AppImage mounted (or
+    // unpacked, with --appimage-extract-and-run, where there is no FUSE 2) for it, and the AppImage's
+    // runtime never runs twice, nor on the stick (TMPDIR is in data by now).
     const env = {
       XDG_CACHE_HOME: path.join(PORTABLE_DATA, 'cache'),
       XDG_DATA_HOME: path.join(PORTABLE_DATA, 'share'),
       MESA_SHADER_CACHE_DIR: path.join(PORTABLE_DATA, 'cache', 'mesa'),
-      TMPDIR: temp,
     };
     if (process.env.EREVOS_PORTABLE_ENV !== PORTABLE_DATA) {
-      const again = require('node:child_process').spawnSync(process.env.APPIMAGE, process.argv.slice(1), {
+      const again = require('node:child_process').spawnSync(process.execPath, process.argv.slice(1), {
         env: { ...process.env, ...env, EREVOS_PORTABLE_ENV: PORTABLE_DATA },
         stdio: 'inherit',
       });
