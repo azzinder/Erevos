@@ -17,6 +17,7 @@ import { oursInks, theirsInks } from './bubbles';
 import { clearColors, clearLook } from './clear';
 import { withLook } from './glass';
 import { changeLook, type Look } from './look';
+import { shownFont, shownWallpaper } from './readies';
 
 export interface Theme {
   look: Look;
@@ -72,8 +73,9 @@ export function ThemeProvider({ look: kept, onChange, children, phone = false }:
   }, [look.clear]);
   useEffect(() => {
     // The narrow or rounded letters of a kept look come after the first screen; every screen takes them then.
-    if (chosenFontsMissing(look.font)) void ensureChosenFonts(look.font)?.then(() => clearLoaded((n) => n + 1));
-  }, [look.font]);
+    const letters = shownFont(look);
+    if (chosenFontsMissing(letters)) void ensureChosenFonts(letters)?.then(() => clearLoaded((n) => n + 1));
+  }, [look.font, look.style, look.customGround, look.customAccent]);
 
   const theme = useMemo<Theme>(() => {
     const scheme = resolveScheme(look.style, look.theme, system, look.customGround);
@@ -87,7 +89,7 @@ export function ThemeProvider({ look: kept, onChange, children, phone = false }:
         scheme,
         palette: look.palette,
         customAccent: look.customAccent,
-        wallpaper: look.wallpaper,
+        wallpaper: shownWallpaper(look),
       }),
       setLook: async (patch) => {
         if (patch.style) {
@@ -100,7 +102,8 @@ export function ThemeProvider({ look: kept, onChange, children, phone = false }:
           }
         }
         if (patch.clear) await ensureClearFonts();
-        await ensureChosenFonts(patch.font);
+        // The letters the look will be shown in (its own, or a ready-made look's) are there before it is kept.
+        await ensureChosenFonts(shownFont(changeLook(current.current, patch)));
         const next = changeLook(current.current, patch);
         current.current = next;
         await onChange(next);

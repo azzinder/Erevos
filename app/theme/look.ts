@@ -9,6 +9,7 @@ import { isPhotoRef, type PhotoRef } from '../lock/avatar-photos';
 import { DEFAULT_CUSTOM_GROUND, FRAME_TEXTS, isFixed, PALETTE_CHOICES, STYLES, THEMES, type FrameText, type PaletteChoice, type PaletteStyle, type StyleName, type ThemePref } from './colors';
 import { GLASS_KINDS, LOOK_NAMES, type GlassKind, type LookName } from './glass';
 import { CLEAR_SIZES, type ClearSize } from './clear';
+import { READIES, readyOf, shownFont, shownWallpaper } from './readies';
 
 // How the app looks: what the Appearance screen sets. Each space keeps its own, sealed with its
 // data (lock/space-data.ts), and a second space starts with the look of the space it was set in,
@@ -45,6 +46,8 @@ export interface Look {
   nameWeight: WeightChoice;
   titleWeight: WeightChoice;
   bodyWeight: WeightChoice;
+  /** What a ready-made look took the place of when it was chosen (changeLook): put back when a style is chosen after it. */
+  before: LookBefore | null;
   /** How large the text of the messages is in a chat (TEXT_SCALE). */
   textSize: TextSize;
   /** Clear view (Καθαρή όψη, theme/clear.ts): for people who see little; over every other choice here. */
@@ -112,6 +115,7 @@ export const DEFAULT_LOOK: Look = {
   nameWeight: 'style',
   titleWeight: 'style',
   bodyWeight: 'style',
+  before: null,
   textSize: 'normal',
   motion: true,
   liveWhere: true,
@@ -155,6 +159,26 @@ export function wallpaperBlurRadius(blur: number): number {
 }
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
+/** The four choices a ready-made look sets for itself, as they were before it. */
+export type LookBefore = Partial<Pick<Look, 'font' | 'wallpaper' | 'bubbles' | 'look'>>;
+const BEFORE_KEYS = ['font', 'wallpaper', 'bubbles', 'look'] as const;
+
+function checkedBefore(value: unknown): LookBefore | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const o = value as Record<string, unknown>;
+  const known = <T extends string>(list: readonly T[], v: unknown): T | undefined => list.find((x) => x === v);
+  const before: LookBefore = {};
+  const font = known(FONT_CHOICES, o.font);
+  const wallpaper = known(WALLPAPERS, o.wallpaper);
+  const bubbles = known(BUBBLE_SHAPES, o.bubbles);
+  const look = known(LOOK_NAMES, o.look);
+  if (font) before.font = font;
+  if (wallpaper) before.wallpaper = wallpaper;
+  if (bubbles) before.bubbles = bubbles;
+  if (look) before.look = look;
+  return Object.keys(before).length ? before : null;
+}
+
 /** A kept look, checked: anything this version does not know (written by a newer one, or damaged) takes the default. */
 export function checkedLook(value: unknown): Look {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return { ...DEFAULT_LOOK };
@@ -181,6 +205,7 @@ export function checkedLook(value: unknown): Look {
     nameWeight: pick(STRONG_WEIGHTS, o.nameWeight, 'style'),
     titleWeight: pick(STRONG_WEIGHTS, o.titleWeight, 'style'),
     bodyWeight: pick(BODY_WEIGHTS, o.bodyWeight, 'style'),
+    before: checkedBefore(o.before),
     textSize: pick(TEXT_SIZES, o.textSize, KEPT_LOOK.textSize),
     motion: o.motion !== false,
     liveWhere: o.liveWhere !== false,
@@ -213,9 +238,46 @@ export async function loadLockScreenLook(): Promise<Look> {
 /**
  * A change to the look as the Appearance screen asks for it: choosing a style with its own colours (Nocturne, Neon, Matrix) remembers the
  * style it was chosen over, and leaving it for a palette goes back to that style.
+ *
+ * A ready-made look (theme/readies.ts, #198) keeps what is its own to itself: choosing one leaves
+ * «The style's own» letters and wallpaper in the look, flat, with its bubbles, and remembers what
+ * stood there (`before`); a style chosen after it finds its letters, wallpaper, bubbles and glass
+ * as they were. A choice made while the look stands is the owner's and is not put back; a ground or
+ * an accent changed makes the look the owner's Custom, which then keeps the look's letters and wallpaper.
  */
 export function changeLook(look: Look, patch: Partial<Look>): Look {
-  const next = { ...look, ...patch };
+  const next: Look = { ...look, ...patch };
   if (patch.style && isFixed(patch.style) && !isFixed(look.style) && !patch.prevStyle) next.prevStyle = look.style as PaletteStyle;
+  if ('before' in patch) return next;
+  const was = readyOf(look.style, look.customGround, look.customAccent);
+  const now = readyOf(next.style, next.customGround, next.customAccent);
+  const asked = (key: (typeof BEFORE_KEYS)[number]) => key in patch;
+  if (now && now !== was) {
+    // From one ready-made look to another, what stood before the first still does.
+    next.before = was ? look.before : { font: look.font, wallpaper: look.wallpaper, bubbles: look.bubbles, look: look.look };
+    if (!asked('font')) next.font = 'style';
+    if (!asked('wallpaper')) next.wallpaper = 'auto';
+    if (!asked('bubbles')) next.bubbles = READIES[now].bubbles;
+    if (!asked('look')) next.look = 'flat';
+  } else if (was && !now) {
+    if (next.style === 'custom') {
+      // Made the owner's own by a colour: it stays as it looked.
+      if (!asked('font')) next.font = shownFont(look);
+      if (!asked('wallpaper')) next.wallpaper = shownWallpaper(look);
+    } else if (look.before) {
+      const before = look.before;
+      if (!asked('font') && before.font) next.font = before.font;
+      // A photo is put back only while it is still there.
+      if (!asked('wallpaper') && before.wallpaper) next.wallpaper = before.wallpaper === 'photo' && !next.wallpaperPhoto ? 'auto' : before.wallpaper;
+      if (!asked('bubbles') && before.bubbles) next.bubbles = before.bubbles;
+      if (!asked('look') && before.look) next.look = before.look;
+    }
+    next.before = null;
+  } else if (was && look.before) {
+    // A choice made while the look stands is kept after it.
+    const kept: LookBefore = { ...look.before };
+    for (const key of BEFORE_KEYS) if (asked(key)) delete kept[key];
+    next.before = Object.keys(kept).length ? kept : null;
+  }
   return next;
 }

@@ -19,6 +19,7 @@ import { loadAsync, type FontSource } from 'expo-font';
 
 import { applyStyle, shape, type Fonts, type StyleName } from './colors';
 import type { Look } from './look';
+import { shownFont, shownTitleWeight } from './readies';
 
 // The styles' own fonts, as in LPHL FASOULI (src/lib/style-fonts.ts there). Modernist is set in
 // Inter Tight, which has Greek letters (FASOULI uses Archivo for English, which has none, and
@@ -158,12 +159,14 @@ export function clearFonts(): Fonts | null {
  * by ChatTheme when a chat closes, so leaving a chat never drops Clear view's letters.
  */
 export function applyLookShape(look: Look): void {
-  applyStyle(look.style, styleFonts(look.style), look.look, look.font);
+  // The letters chosen, or a ready-made look's own (theme/readies.ts).
+  const letters = shownFont(look);
+  applyStyle(look.style, styleFonts(look.style), look.look, letters);
   // Narrow or rounded letters chosen over the style's: its three faces, in place of the style's own.
-  if (look.font === 'tight') shape.fonts = tightFonts();
-  if (look.font === 'round') shape.fonts = roundFonts();
+  if (letters === 'tight') shape.fonts = tightFonts();
+  if (letters === 'round') shape.fonts = roundFonts();
   const chosen = <T extends string>(w: string): T | null => (w === 'style' ? null : (w as T));
-  shape.weights = { name: chosen(look.nameWeight), title: chosen(look.titleWeight), body: chosen(look.bodyWeight) };
+  shape.weights = { name: chosen(look.nameWeight), title: chosen(shownTitleWeight(look)), body: chosen(look.bodyWeight) };
   if (look.clear) {
     // Clear view keeps its own letters and weights, over every other choice.
     shape.fonts = clearFonts();

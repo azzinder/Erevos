@@ -22,7 +22,7 @@ import {
   type ViewProps,
   type ViewStyle,
 } from 'react-native';
-import { heaviestWeight } from '../lib/font-weight';
+import { heaviestWeight, heavyAsked } from '../lib/font-weight';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
@@ -70,14 +70,22 @@ export function fontStyle(weight: TextStyle['fontWeight'] | undefined): TextStyl
 /** The weight the look gives a kind of text (#198), over the variant's own: titles, names (the strong line of a row), the text itself. */
 export function lookWeight(variant: string): TextStyle['fontWeight'] | undefined {
   const w = shape.weights;
-  if (variant === 'display' || variant === 'title' || variant === 'heading') return w.title ?? undefined;
-  if (variant === 'bodyStrong') return w.name ?? undefined;
-  if (variant === 'body' || variant === 'caption') return w.body ?? undefined;
+  if (variant === 'display' || variant === 'title' || variant === 'heading') return heavy(w.title);
+  if (variant === 'bodyStrong') return heavy(w.name);
+  if (variant === 'body' || variant === 'caption') return heavy(w.body);
   return undefined;
 }
 
+/** A weight the look chose, as the faces in use draw it heaviest (lib/font-weight.ts heavyAsked). */
+function heavy(weight: TextStyle['fontWeight'] | null): TextStyle['fontWeight'] | undefined {
+  if (weight == null) return undefined;
+  const letters = shape.face ?? shape.family;
+  const own = letters !== 'mono' && letters !== 'serif' && letters !== 'sans' ? shape.fonts : null;
+  return heavyAsked(weight, own);
+}
+
 /** A title's weight where a screen draws one by itself (the greeting): the look's, or `own`. */
-export const titleWeight = (own: TextStyle['fontWeight']): TextStyle['fontWeight'] => shape.weights.title ?? own;
+export const titleWeight = (own: TextStyle['fontWeight']): TextStyle['fontWeight'] => heavy(shape.weights.title) ?? own;
 
 /** The heaviest letters of the style in use (lib/font-weight.ts): its bold, or its semibold where that is heavier. */
 export function heaviestFont(): TextStyle {

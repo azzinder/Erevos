@@ -600,7 +600,10 @@ export function buildColors(
   if (style === 'custom') {
     const ground = opts.customGround ?? DEFAULT_CUSTOM_GROUND;
     const ready = readyOf('custom', ground, opts.customAccent);
-    return done(customColors((scheme === 'dark' && twinGround(ground)) || ground, opts.customAccent, ready ? READIES[ready].ink : undefined));
+    const night = scheme === 'dark' ? twinGround(ground) : undefined;
+    // On its dark paper a ready-made look takes its night accent, where it has one.
+    const accent = (night && ready && READIES[ready].darkAccent) || opts.customAccent;
+    return done(customColors(night || ground, accent, ready ? READIES[ready].ink : undefined));
   }
   if (style === 'material') return done(systemTones ? materialColors(systemTones, scheme) : { ...palettes.classic[scheme] });
   if (isFixed(style)) return done({ ...palettes[style].dark });

@@ -80,7 +80,7 @@ test('«Warm paper»: one tap, follows the Theme, its dark paper at night, words
     assert.ok(contrast(c.text, c.background) >= 7);
     assert.ok(contrast(c.accentText, c.background) >= 4.5, `${scheme} accent text`);
   }
-  assert.match(read('app/appearance.tsx'), /setLook\(\{ style: 'custom', look: 'flat', customGround: r\.ground, customAccent: r\.accent, font: r\.font, bubbles: r\.bubbles, wallpaper: r\.wallpaper \}\)/);
+  assert.match(read('app/appearance.tsx'), /setLook\(\{ style: 'custom', customGround: r\.ground, customAccent: r\.accent \}\)/);
 });
 
 test('#183: the greeting shrinks to the computer\'s column instead of breaking a word', () => {

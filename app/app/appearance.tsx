@@ -45,7 +45,7 @@ import { mark, t } from '../lib/i18n';
 import { pickWallpaper } from '../lib/pick-avatar';
 import { savePhoto } from '../lock/avatar-photos';
 import { phoneTones } from '../modules/erevos-look';
-import { BODY_WEIGHTS, BUBBLE_SHAPES, FONT_CHOICES, STRONG_WEIGHTS, TEXT_SIZES, WALLPAPER_BLUR_STEP, WALLPAPERS, type BubbleShape, type FontChoice, type TextSize, type Wallpaper, type WeightChoice } from '../theme/look';
+import { BODY_WEIGHTS, BUBBLE_SHAPES, DEFAULT_LOOK, FONT_CHOICES, STRONG_WEIGHTS, TEXT_SIZES, WALLPAPER_BLUR_STEP, WALLPAPERS, type BubbleShape, type FontChoice, type TextSize, type Wallpaper, type WeightChoice } from '../theme/look';
 
 // Appearance, as in LPHL FASOULI's settings: flat or glass (as on lphl.nekten.eu), the style,
 // light or dark, the colours (the style's own, one of the twelve LPHL palettes, or a colour of
@@ -97,8 +97,8 @@ const READY_LINES: Record<ReadyName, string> = {
   blueprint: mark("An engineer's drawing: deep blue, white lines, a grid."),
   amber: mark('A terminal in amber, as on an old screen.'),
   frost: mark('A terminal in icy blue on deep blue.'),
-  eink: mark('As electronic paper: black on grey, no color.'),
-  redroom: mark('Only red on black: easy on the eyes at night.'),
+  eink: mark('As electronic paper: black on grey.'),
+  redroom: mark('Red on black: easy on the eyes at night.'),
 };
 const CLEAR_SIZE_LABELS: Record<ClearSize, string> = { large: mark('Large'), larger: mark('Larger'), largest: mark('Very large') };
 const TEXT_SIZE_LABELS: Record<TextSize, string> = { small: mark('Small'), normal: mark('Normal'), large: mark('Large'), larger: mark('Larger') };
@@ -173,6 +173,12 @@ function PaletteTile({ choice, style, scheme, selected, onPress }: {
 }
 
 // The parts of the Appearance screen that open alone from Settings (lib/settings.ts), by their titles.
+/** A Custom's colours as its card shows them: its ground, a tile on it, its accent and its text. */
+function readySwatch(ground: string, accent: string): string[] {
+  const c = buildColors('custom', isDarkGround(ground) ? 'dark' : 'light', DEFAULT_LOOK.palette, { ...DEFAULT_LOOK, customGround: ground, customAccent: accent });
+  return [c.background, c.surfaceAlt, c.primary, c.text];
+}
+
 /** A style or a ready-made look as a card (#198): its colours, its name, a line on it, and whether it follows the Theme. */
 function ReadyCard({ name, line, tag, swatch, chosen, onPress, colors, styles }: { name: string; line: string; tag: string; swatch: string[]; chosen: boolean; onPress: () => void; colors: Colors; styles: ReturnType<typeof makeStyles> }) {
   return (
@@ -374,9 +380,10 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
               name={t(READY_LABELS[name])}
               line={t(READY_LINES[name])}
               tag={r.dark ? t('Follows the Theme') : isDarkGround(r.ground) ? t('Always dark') : t('Always light')}
-              swatch={r.dark ? [r.ground, r.dark, r.accent] : [r.ground, r.ground, r.accent]}
+              swatch={r.dark ? [r.ground, r.dark, r.accent, r.darkAccent ?? r.accent] : readySwatch(r.ground, r.accent)}
               chosen={ready === name}
-              onPress={() => setLook({ style: 'custom', look: 'flat', customGround: r.ground, customAccent: r.accent, font: r.font, bubbles: r.bubbles, wallpaper: r.wallpaper })}
+              // Its letters, bubbles and wallpaper come with it and leave with it (theme/look.ts changeLook).
+              onPress={() => setLook({ style: 'custom', customGround: r.ground, customAccent: r.accent })}
               colors={colors}
               styles={styles}
             />
@@ -384,9 +391,10 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
         })}
         <ReadyCard
           name={t(STYLE_LABELS.custom)}
-          line={t(STYLE_LINES.custom)}
+          // While a ready-made look stands, Custom is one colour away: said here, as the card alone changes nothing then.
+          line={ready ? t('Change the background or the accent below and it is yours.') : t(STYLE_LINES.custom)}
           tag={isDarkGround(look.customGround) ? t('Always dark') : t('Always light')}
-          swatch={[look.customGround, look.customGround, look.customAccent]}
+          swatch={ready ? [colors.background, colors.surface] : readySwatch(look.customGround, look.customAccent)}
           chosen={custom && !ready}
           onPress={() => (look.style !== 'custom' ? setLook({ style: 'custom' }) : undefined)}
           colors={colors}
@@ -505,7 +513,7 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
         ))}
       </Row>
       <Text variant="caption" tone="faint">
-        {t("«The style's own» is now: {letters}. Choosing the same letters again changes nothing.", { letters: t(STYLE_LETTERS[look.style]) })}
+        {t("«The style's own» is now: {letters}. Choosing the same letters again changes nothing.", { letters: t(ready && READIES[ready].font !== 'style' ? FONT_LABELS[READIES[ready].font] : STYLE_LETTERS[look.style]) })}
       </Text>
       <Text variant="caption" tone="faint">
         {t("Serif letters have small strokes at their ends, as in books; in monospace every letter is as wide, as on a typewriter.")}
