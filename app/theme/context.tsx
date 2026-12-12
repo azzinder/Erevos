@@ -12,11 +12,12 @@ import { setCallLook } from '../modules/erevos-phone';
 import { refreshWidget } from '../modules/erevos-widget';
 
 import { buildColors, resolveScheme, setSystemTones, type Colors, type SystemTones } from './colors';
-import { applyLookShape, clearFonts, ensureClearFonts, ensureStyleFonts } from './fonts';
+import { applyLookShape, clearFonts, ensureClearFonts, ensureStyleFonts, chosenFontsMissing, ensureChosenFonts } from './fonts';
 import { oursInks, theirsInks } from './bubbles';
 import { clearColors, clearLook } from './clear';
 import { withLook } from './glass';
 import { changeLook, type Look } from './look';
+import { shownFont, shownWallpaper } from './readies';
 
 export interface Theme {
   look: Look;
@@ -70,6 +71,11 @@ export function ThemeProvider({ look: kept, onChange, children, phone = false }:
   useEffect(() => {
     if (look.clear && !clearFonts()) void ensureClearFonts().then(() => clearLoaded((n) => n + 1));
   }, [look.clear]);
+  useEffect(() => {
+    // The narrow or rounded letters of a kept look come after the first screen; every screen takes them then.
+    const letters = shownFont(look);
+    if (chosenFontsMissing(letters)) void ensureChosenFonts(letters)?.then(() => clearLoaded((n) => n + 1));
+  }, [look.font, look.style, look.customGround, look.customAccent]);
 
   const theme = useMemo<Theme>(() => {
     const scheme = resolveScheme(look.style, look.theme, system, look.customGround);
@@ -83,7 +89,7 @@ export function ThemeProvider({ look: kept, onChange, children, phone = false }:
         scheme,
         palette: look.palette,
         customAccent: look.customAccent,
-        wallpaper: look.wallpaper,
+        wallpaper: shownWallpaper(look),
       }),
       setLook: async (patch) => {
         if (patch.style) {
@@ -96,6 +102,8 @@ export function ThemeProvider({ look: kept, onChange, children, phone = false }:
           }
         }
         if (patch.clear) await ensureClearFonts();
+        // The letters the look will be shown in (its own, or a ready-made look's) are there before it is kept.
+        await ensureChosenFonts(shownFont(changeLook(current.current, patch)));
         const next = changeLook(current.current, patch);
         current.current = next;
         await onChange(next);

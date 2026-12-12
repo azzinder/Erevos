@@ -12,6 +12,25 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **The bottom bar, your way (#199)**: under Appearance → Bottom bar you now choose how the bar at
+  the foot of the main screens looks, as you already could for the widget. Its icon set: Outline
+  (as before), Filled, Circles, Rings, Glass, Neon, and the new «Erevos tiles», a coloured tile
+  with a white sign, drawn as the Lock, the call and the video call on the home screen are. Its
+  colours: the look's own, «Erevos» (the tiles' colours), or a palette that gives each tab its own.
+  Its design: the capsule with the lit frame (as before), floating buttons, fixed at the foot, or a
+  small capsule. And its words: under every icon, only under the chosen one, or none. The bar is
+  drawn above the choices as it will look, and «First look» puts it back. Nothing changes by itself
+  with the update, and Clear view keeps its own bar. The widget has the «Erevos tiles» set and the
+  «Erevos» colours too.
+- **Ready-made looks, narrow letters and three weights (#198)**: under Appearance the styles are now
+  cards like the ready-made one, each with its colours beside it and a line that says what it is.
+  «Warm paper» is now called «Offset», so «Paper» is there once. Eight more are new: Riso, Kraft,
+  Newsprint and Blueprint in the spirit of Offset, and Amber, Frost, E-ink and Red room, each a
+  terminal in one colour as Matrix is. The four papers follow the Theme, each with a dark paper of
+  its own at night. Under Font there are «Narrow» and «Rounded» letters, and «The style's own» says which letters it means
+  now. Names, titles and the text each have a weight of their own: names and titles from normal
+  to very bold, the text from thin to bold.
+
 - **People map and Thread, a choice in Appearance**: under **Home screen**, **List** or **People
   map**, and under **Chats**, **Bubbles** or **Thread**. The People map shows the latest 15 chats as
   faces round «You», nearer the middle the more lately you spoke, on three rings, Today, This week

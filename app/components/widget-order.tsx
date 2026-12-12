@@ -269,7 +269,7 @@ function WidgetIcon({ look, place, glyph, icon }: { look: WidgetLook; place: num
   const mono = look.palette === MONO.id;
   const veil = mono && pale(icon);
   const id = `b${place}`;
-  const onGround = veil ? '#FFFFFF' : pale(buttonColours(look.palette, place, icon)[0]) ? '#2A2533' : '#FFFFFF';
+  const onGround = veil || look.palette === 'erevos' ? '#FFFFFF' : pale(buttonColours(look.palette, place, icon)[0]) ? '#2A2533' : '#FFFFFF';
   // The glyph (24 units) at `side` points, in the middle of the 44-point icon.
   const glyphAt = (side: number, fill: string, stroke?: boolean) => (
     <G transform={`translate(${22 - side / 2} ${22 - side / 2}) scale(${side / 24})`}>
@@ -317,12 +317,13 @@ function WidgetIcon({ look, place, glyph, icon }: { look: WidgetLook; place: num
           ) : look.shape === 'blob' ? (
             <Path d="M0,22 C0,6 10,0 24,0 C38,0 44,10 44,24 C44,38 34,44 20,44 C6,44 0,36 0,22 Z" fill={groundFill} />
           ) : (
-            <Rect {...box} rx={look.shape === 'tile' ? 12 : look.shape === 'glass' ? 14 : half * 0.8} fill={groundFill} opacity={look.shape === 'glass' ? 0.7 : 1} />
+            <Rect {...box} rx={look.shape === 'tile' ? 12 : look.shape === 'glass' ? 14 : look.shape === 'erevos' ? half * 0.64 : half * 0.8} fill={groundFill} opacity={look.shape === 'glass' ? 0.7 : 1} />
           );
         body = (
           <>
             {shapeOf}
             {look.shape === 'glass' ? <Rect {...box} rx={14} fill="none" stroke="rgba(255, 255, 255, 0.45)" strokeWidth={1} /> : null}
+            {look.shape === 'erevos' ? <Rect x={box.x + 0.5} y={box.y + 0.5} width={box.width - 1} height={box.height - 1} rx={half * 0.64} fill="none" stroke="rgba(255, 255, 255, 0.22)" strokeWidth={1} /> : null}
             {glyphAt(22, look.shape === 'glass' ? '#FFFFFF' : onGround)}
           </>
         );

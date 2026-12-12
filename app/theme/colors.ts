@@ -4,6 +4,7 @@
 
 import { LPHL_PALETTE_ORDER, LPHL_PALETTES, type LphlModeColors, type LphlPaletteName } from './lphl-palettes';
 import type { FontChoice } from './look';
+import { READIES, readyOf, twinGround } from './readies';
 
 // The app's colours and shapes, ported from LPHL FASOULI (src/theme/colors.ts there): three
 // styles, the twelve LPHL palettes or a colour of your own, and the text on coloured areas. What
@@ -243,14 +244,14 @@ export const isDarkGround = (ground: string): boolean => contrast(ground, '#FFFF
 /**
  * The Custom style's colours, from a background and an accent of the owner's choosing: the text
  * and the surfaces are made from the background, light or dark as it is, and every ink is stepped
- * until it reads on it.
+ * until it reads on it. A ready-made look may bring the colour of its text (`ink`), stepped as well.
  */
-function customColors(groundIn: string, accentIn: string): BaseColors {
+function customColors(groundIn: string, accentIn: string, ink?: string): BaseColors {
   const hex = (v: string | undefined, fallback: string) => (v && /^#[0-9a-fA-F]{6}$/.test(v) ? v.toUpperCase() : fallback);
   const ground = hex(groundIn, DEFAULT_CUSTOM_GROUND);
   const accent = hex(accentIn, DEFAULT_COLOR_OPTIONS.customAccent);
   const dark = isDarkGround(ground);
-  const text = readableOn(dark ? '#F4F2EE' : '#1A1714', ground, 7);
+  const text = readableOn(ink ?? (dark ? '#F4F2EE' : '#1A1714'), ground, 7);
   const onPrimary = contrast(accent, '#FFFFFF') >= contrast(accent, '#000000') ? '#FFFFFF' : '#000000';
   return {
     background: ground,
@@ -341,7 +342,8 @@ export const WARM_PAPER = { light: '#F4F3EF', dark: '#22231F', accent: '#E2542F'
 export const isWarmPaper = (ground: string | undefined): boolean => (ground ?? '').toUpperCase() === WARM_PAPER.light;
 
 export function resolveScheme(style: StyleName, theme: ThemePref, system: string | null | undefined, ground = DEFAULT_CUSTOM_GROUND): 'light' | 'dark' {
-  if (style === 'custom' && isWarmPaper(ground)) return theme === 'system' ? (system === 'light' ? 'light' : 'dark') : theme;
+  // A ready-made look with a dark paper of its own follows the Theme (theme/readies.ts).
+  if (style === 'custom' && twinGround(ground)) return theme === 'system' ? (system === 'light' ? 'light' : 'dark') : theme;
   if (style === 'custom') return isDarkGround(ground) ? 'dark' : 'light';
   if (style === 'paper' || style === 'aurora') return 'light';
   if (!followsTheme(style)) return 'dark';
@@ -597,7 +599,11 @@ export function buildColors(
 ): Colors {
   if (style === 'custom') {
     const ground = opts.customGround ?? DEFAULT_CUSTOM_GROUND;
-    return done(customColors(isWarmPaper(ground) && scheme === 'dark' ? WARM_PAPER.dark : ground, opts.customAccent));
+    const ready = readyOf('custom', ground, opts.customAccent);
+    const night = scheme === 'dark' ? twinGround(ground) : undefined;
+    // On its dark paper a ready-made look takes its night accent, where it has one.
+    const accent = (night && ready && READIES[ready].darkAccent) || opts.customAccent;
+    return done(customColors(night || ground, accent, ready ? READIES[ready].ink : undefined));
   }
   if (style === 'material') return done(systemTones ? materialColors(systemTones, scheme) : { ...palettes.classic[scheme] });
   if (isFixed(style)) return done({ ...palettes[style].dark });
@@ -792,7 +798,9 @@ const SHAPES: Record<StyleName, Shape> = {
  */
 export const radius = { ...SHAPES.classic.radius };
 /** The open style's shape, and `face`: the letters chosen instead of the style's own (the look's font), or null for the style's. */
-export const shape: Shape['shape'] & { face: 'sans' | 'serif' | 'mono' | null } = { ...SHAPES.classic.shape, face: null };
+/** A weight chosen over the style's for a kind of text (#198), or null for the style's own. */
+export type LookWeights = { name: '500' | '700' | '800' | null; title: '500' | '700' | '800' | null; body: '300' | '400' | '500' | '700' | null };
+export const shape: Shape['shape'] & { face: 'sans' | 'tight' | 'round' | 'serif' | 'mono' | null; weights: LookWeights } = { ...SHAPES.classic.shape, face: null, weights: { name: null, title: null, body: null } };
 
 /**
  * Glass's corners (the panel's: fields 10, buttons 12, cards 20, sheets 24, chips round) win over
@@ -806,6 +814,8 @@ export function applyStyle(style: StyleName, fonts: Fonts | null = null, look: '
   Object.assign(shape, SHAPES[style].shape);
   shape.fonts = style === 'classic' ? null : fonts;
   shape.face = font === 'style' ? null : font;
+  // The look's own weights are set after, by the one who knows the look (theme/fonts.ts applyLookShape).
+  shape.weights = { name: null, title: null, body: null };
   if (look === 'glass' && takesGlass(style)) {
     Object.assign(radius, GLASS_RADIUS);
     shape.cardBorder = 1;

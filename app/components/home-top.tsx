@@ -21,7 +21,7 @@ import { useTheme } from '../theme/context';
 import { RowFace, rowHref, rowShape } from './chat-row';
 import { BellIcon, SmsIcon } from './icons';
 import { MyselfFace } from './myself-face';
-import { fontStyle, Text } from './ui';
+import { fontStyle, Text, titleWeight } from './ui';
 import { GLASS_PANE_ALPHA, GlassUnder, useGlassPane } from './glass-blur';
 
 // The top of the home screen (#139, lib/home-summary.ts): the greeting, large, in the edition's
@@ -38,7 +38,8 @@ import { GLASS_PANE_ALPHA, GlassUnder, useGlassPane } from './glass-blur';
 export function GradientWords({ words, size = 40, lines = 1 }: { words: string; size?: number; lines?: number }) {
   const { colors } = useTheme();
   const mid = greetingMid(colors);
-  const font = fontStyle('800') ?? {};
+  // The look's weight for titles where one is chosen (#198), else the greeting's own.
+  const font = fontStyle(titleWeight('800')) ?? { fontWeight: titleWeight('800') };
   // First guess from the room the column has, so a word never breaks in two («Καλησπέρ / α» on the
   // computer, #183). On a phone the laid-out lines then tell whether it fitted: while a word still
   // breaks onto a line of its own, a step smaller (#193). The phone's own shrink-to-fit is not

@@ -22,7 +22,7 @@ import {
   type ViewProps,
   type ViewStyle,
 } from 'react-native';
-import { heaviestWeight } from '../lib/font-weight';
+import { heaviestWeight, heavyAsked } from '../lib/font-weight';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
@@ -67,11 +67,36 @@ export function fontStyle(weight: TextStyle['fontWeight'] | undefined): TextStyl
   return { fontFamily: Platform.OS === 'web' ? `${family}, system-ui, sans-serif` : family, fontWeight: 'normal' };
 }
 
+/** The weight the look gives a kind of text (#198), over the variant's own: titles, names (the strong line of a row), the text itself. */
+export function lookWeight(variant: string): TextStyle['fontWeight'] | undefined {
+  const w = shape.weights;
+  if (variant === 'display' || variant === 'title' || variant === 'heading') return heavy(w.title);
+  if (variant === 'bodyStrong') return heavy(w.name);
+  if (variant === 'body' || variant === 'caption') return heavy(w.body);
+  return undefined;
+}
+
+/** A weight the look chose, as the faces in use draw it heaviest (lib/font-weight.ts heavyAsked). */
+function heavy(weight: TextStyle['fontWeight'] | null): TextStyle['fontWeight'] | undefined {
+  if (weight == null) return undefined;
+  const letters = shape.face ?? shape.family;
+  const own = letters !== 'mono' && letters !== 'serif' && letters !== 'sans' ? shape.fonts : null;
+  return heavyAsked(weight, own);
+}
+
+/** A title's weight where a screen draws one by itself (the greeting): the look's, or `own`. */
+export const titleWeight = (own: TextStyle['fontWeight']): TextStyle['fontWeight'] => heavy(shape.weights.title) ?? own;
+
 /** The heaviest letters of the style in use (lib/font-weight.ts): its bold, or its semibold where that is heavier. */
 export function heaviestFont(): TextStyle {
   const letters = shape.face ?? shape.family;
   const own = letters !== 'mono' && letters !== 'serif' && letters !== 'sans' ? shape.fonts : null;
   return font(heaviestWeight(own));
+}
+
+/** A text's letters and weight together: the family's face for the weight, or the weight alone where the phone's own letters draw it. */
+function weighed(weight: TextStyle['fontWeight']): TextStyle {
+  return fontStyle(weight) ?? { fontWeight: weight };
 }
 
 /** fontStyle for a style sheet entry. */
@@ -125,6 +150,8 @@ export function Text({ variant = 'body', color, tone, style, children, ...props 
     color ??
     (shape.ink && variant === 'overline' ? shape.ink.kicker : tone === 'muted' ? colors.textMuted : tone === 'faint' ? colors.textFaint : colors.text);
   const variants = night ? NOCTURNE_VARIANTS : VARIANTS;
+  // A weight the screen sets wins; then the look's for this kind of text (#198); then the variant's.
+  const weight = (StyleSheet.flatten(style)?.fontWeight as TextStyle['fontWeight']) ?? lookWeight(variant) ?? variants[variant].fontWeight;
   // Neon and Matrix: titles glow in the accent, as lit signs.
   const lit = shape.glow && (variant === 'display' || variant === 'title') ? { textShadowColor: withAlpha(colors.primary, 0.75), textShadowRadius: 12 } : null;
   return (
@@ -137,7 +164,7 @@ export function Text({ variant = 'body', color, tone, style, children, ...props 
         style,
         // Clear view: every text larger (theme/clear.ts), also where a screen set its own size.
         clear ? clearSized({ ...variants[variant], ...StyleSheet.flatten(style) }, clearSize) : null,
-        variant === 'mono' ? null : fontStyle((StyleSheet.flatten(style)?.fontWeight as TextStyle['fontWeight']) ?? variants[variant].fontWeight),
+        variant === 'mono' ? null : weighed(weight),
       ]}
     >
       {variant === 'overline' && typeof children === 'string' ? greekUpper(children) : children}

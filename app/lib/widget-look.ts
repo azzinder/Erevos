@@ -18,7 +18,7 @@ export function isOrder(order: string[]): order is WidgetButton[] {
   return order.length === WIDGET_BUTTONS.length && WIDGET_BUTTONS.every((button) => order.includes(button));
 }
 
-export type WidgetShape = 'filled' | 'line' | 'duo' | 'circle' | 'tile' | 'squircle' | 'blob' | 'ring' | 'glass' | 'neon';
+export type WidgetShape = 'filled' | 'erevos' | 'line' | 'duo' | 'circle' | 'tile' | 'squircle' | 'blob' | 'ring' | 'glass' | 'neon';
 export type WidgetLayout = 'bar' | 'big' | 'grid' | 'icons' | 'float' | 'dock';
 
 export type WidgetLook = { shape: WidgetShape; palette: string; colour: string; layout: WidgetLayout };
@@ -28,6 +28,8 @@ export const FIRST_LOOK: WidgetLook = { shape: 'filled', palette: 'mono', colour
 
 export const SHAPES: { id: WidgetShape; name: string }[] = [
   { id: 'filled', name: mark('Filled') },
+  // As the Lock, the call and the video call are drawn on home (#199): a coloured tile, a white sign.
+  { id: 'erevos', name: mark('Erevos tiles') },
   { id: 'circle', name: mark('Circles') },
   { id: 'tile', name: mark('Tiles') },
   { id: 'squircle', name: mark('Rounded squares') },
@@ -40,10 +42,12 @@ export const SHAPES: { id: WidgetShape; name: string }[] = [
 ];
 
 /** Shapes drawn on a coloured ground of their own, with a white (or, on a pale one, dark) icon. */
-export const GROUNDED: WidgetShape[] = ['circle', 'tile', 'squircle', 'blob', 'glass'];
+export const GROUNDED: WidgetShape[] = ['erevos', 'circle', 'tile', 'squircle', 'blob', 'glass'];
 
 /** One colour for each button, as two stops (top, bottom): Phone, SMS, Messages, Contacts, Camera. */
 export const PALETTES: { id: string; name: string; colours: [string, string][] }[] = [
+  // The tiles' own colours (components/shortcut-tile.tsx): Phone green, SMS blue, Contacts violet, the Camera orange, and a rose for Messages.
+  { id: 'erevos', name: 'Erevos', colours: [['#5EE08A', '#19A34F'], ['#6AA8FF', '#2463EB'], ['#FF9FC0', '#E5487A'], ['#C99BFF', '#8B3FE6'], ['#FFC061', '#F28A12']] },
   { id: 'rainbow', name: mark('Rainbow'), colours: [['#3DDC84', '#1F9D6B'], ['#5AA9FF', '#2F6FE0'], ['#A28BFF', '#6D5BD0'], ['#FFB35A', '#F28C28'], ['#FF7AA8', '#E5487A']] },
   { id: 'pastel', name: mark('Pastel'), colours: [['#BDF2D5', '#8FE0B8'], ['#BFDDFF', '#94C2FF'], ['#DCD2FF', '#BBA9FF'], ['#FFE0B8', '#FFC98F'], ['#FFD1E3', '#FFAACB']] },
   { id: 'neon', name: mark('Neon'), colours: [['#39FF88', '#39FF88'], ['#2DE2FF', '#2DE2FF'], ['#C04BFF', '#C04BFF'], ['#FFE53B', '#FFE53B'], ['#FF3BA7', '#FF3BA7']] },
