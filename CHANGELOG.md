@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **The greeting is large and bold on phones (#196)**: each letter of «Good morning, NAME» was drawn
+  at the size and weight of plain text, in lines as tall as the large greeting, so it came out small,
+  thin and far apart. Every letter now has the greeting's own size and weight, and the lock and ⋯
+  stand at the top beside its first line.
 - **No flash as a chat opens (#195)**: the last messages still rise in as a chat opens, but at the
   end of it they were drawn anew: a flash, pictures blank for a moment and the thread jumping. That
   is gone; and a chat with messages no longer shows «No messages yet» for a moment first.

@@ -490,3 +490,13 @@ test('the greeting says your first name, in Greek as one calls a person (#166)',
   assert.match(index, /t\('\{greeting\},\\n\{name\}'/);
   assert.match(index, /<GradientWords words=\{greetingLine\}/);
 });
+
+test('#196: each letter of the greeting has the greeting\'s size and weight, and the lock and ⋯ stand at the top', () => {
+  const top = readFileSync(new URL('../components/home-top.tsx', import.meta.url), 'utf8');
+  const words = top.slice(top.indexOf('export function GradientWords'), top.indexOf('function LitRing'));
+  // The app's Text puts the body's size and weight on what it draws, so a letter drawn with it is small and thin.
+  assert.doesNotMatch(words, /<Text key=\{i\}/);
+  assert.match(words, /<RNText key=\{i\} style=\{\[look, font,/);
+  const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
+  assert.match(home, /topBar: \{\s*flexDirection: 'row',\s*alignItems: 'flex-start'/);
+});

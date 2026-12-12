@@ -5,7 +5,7 @@
 import { faceCorners, type FaceShape } from '../lib/face-shape';
 import { router, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, ScrollView, View, type TextStyle } from 'react-native';
+import { Platform, Pressable, Text as RNText, ScrollView, View, type TextStyle } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 import { press } from '../lib/haptics';
@@ -79,10 +79,13 @@ export function GradientWords({ words, size = 40, lines = 1 }: { words: string; 
         }}
         style={[look, font, { color: colors.text }]}
       >
+        {/* Each letter a plain span with the greeting's own size and weight (#196): the app's Text
+            gave every letter the body's size and weight, so on APK 133-135 the letters were small and
+            thin in lines as tall as the 38 dp greeting, with a wide gap between them. */}
         {letters.map((letter, i) => (
-          <Text key={i} style={{ color: gradientAt(colors.text, mid, colors.accentText, letters.length < 2 ? 0 : i / (letters.length - 1)) }}>
+          <RNText key={i} style={[look, font, { color: gradientAt(colors.text, mid, colors.accentText, letters.length < 2 ? 0 : i / (letters.length - 1)) }]}>
             {letter}
-          </Text>
+          </RNText>
         ))}
       </Text>
     </View>

@@ -1696,9 +1696,10 @@ const makeStyles = (colors: Colors) =>
       gap: space.md,
       paddingTop: space.md,
     },
+    // The lock and ⋯ at the top, by the greeting's first line, not halfway down by the name (#196).
     topBar: {
       flexDirection: 'row',
-      alignItems: 'center',
+      alignItems: 'flex-start',
       justifyContent: 'space-between',
     },
     brand: {
