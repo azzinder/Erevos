@@ -8,7 +8,8 @@ import { Animated, FlatList, Image, Keyboard, PermissionsAndroid, Platform, Pres
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ClearOffer } from '../components/clear-offer';
-import { archiveSwiped, ChatActions, muteRow, useArrangedChats } from '../components/chat-actions';
+import { archiveSwiped, ChatActions, muteRow, useArrangedChats, useChatList } from '../components/chat-actions';
+import { FolderChips, FolderEdit } from '../components/chat-folders';
 import { canNotifyChats } from '../components/chat-notify-sheet';
 import { Rise } from '../components/rise';
 import { shutSwipedRow, SwipeRow } from '../components/swipe-row';
@@ -47,7 +48,7 @@ import { againNote, copyNote, linkedRole } from '../lib/devices';
 import { memberName, noteText } from '../lib/groups';
 import { handOverHidden } from '../lib/hidden-handoff';
 import { press } from '../lib/haptics';
-import { markUnread, type ChatListPlace } from '../lib/chat-list';
+import { inFolder, markUnread, type ChatListPlace } from '../lib/chat-list';
 import { lang, mark, plural, t, tFor } from '../lib/i18n';
 import { accentTint } from '../lib/tile-tint';
 import { greetedName } from '../lib/greet-name';
@@ -712,12 +713,21 @@ function Home() {
   const here = openSpace();
   const listPlace = useMemo((): ChatListPlace | null => (here ? { holder: 'space', space: here.space, key: here.key } : null), [here?.space, here?.key]);
   const ordered = useArrangedChats(mergedRows, listPlace);
+  // The owner's folders (#188): a chip under the services shows one folder's chats only.
+  const listData = useChatList(listPlace);
+  const [folder, setFolder] = useState<number | null>(null);
+  const [folderEdit, setFolderEdit] = useState<number | null>(null);
   const everyRow = ordered?.list ?? null;
   const archivedRows = useMemo(
     () => (ordered ? mergeRows(ordered.archived, buildInbox([], [], [], now, smsArchived)).filter((row) => showsIn(row, show)) : []),
     [ordered, smsArchived, now, show],
   );
   const archiveOn = archiveShown && show !== 'public';
+  // The folders' chips show on the ordinary home, out of the archive: a folder filters the list only
+  // while they do, so turning Clear view on, or opening the archive, never leaves a folder's few chats
+  // with no chip to go back by (FABLE! φ2).
+  const chipsOn = !archiveOn && !clear;
+  const folderOn = chipsOn && folder !== null && !!listData?.folders?.[folder] ? folder : null;
   // Who shows online: Erevos contacts (lookOnline), and Matrix and XMPP ones as their servers say.
   const xmppConnected = modules.has('xmpp') && xmppNow().online;
   const allOnline = useMemo(() => {
@@ -741,8 +751,10 @@ function Home() {
   const shown = useMemo(() => {
     if (archiveOn) return filterInbox(archivedRows, query);
     const found = filterInbox((show === 'all' && !query.trim() ? allRows : everyRow) ?? [], query);
-    return found.filter((row) => showsIn(row, show));
-  }, [everyRow, allRows, query, show, archiveOn, archivedRows]);
+    return inFolder(found.filter((row) => showsIn(row, show)), listData, folderOn);
+  }, [everyRow, allRows, query, show, archiveOn, archivedRows, listData, folderOn]);
+  // A folder's number: its chats' messages not read, muted ones left out, as a service's.
+  const folderUnread = (index: number) => inFolder(allRows ?? [], listData, index).reduce((sum, row) => sum + (row.muted ? 0 : row.unread), 0);
   // With no search, the chats with messages not read come first, under Unread, and the rest under
   // Recent, each in the order they had (an SMS conversation pinned stays first of its own). A muted
   // chat's messages wait under Recent, as its number is left out of the service's.
@@ -1273,6 +1285,7 @@ function Home() {
             {searchButton}
           </View>
         ) : null}
+        {chipsOn ? <FolderChips data={listData} current={folderOn} unreadIn={folderUnread} onPick={setFolder} onEdit={setFolderEdit} /> : null}
         {pinned}
         {/* The outings going on and the invites, always in sight above the chats while they last (#125). */}
         {erevosOn && !query.trim() && !archiveOn ? <OutingRows {...outingsShown} /> : null}
@@ -1528,6 +1541,9 @@ function Home() {
       {/* Messages · Calls · Contacts · Collection · Devices (#139), not while a search is typed. */}
       {query || split ? null : <BottomBar current="messages" unread={tabUnread(allRows ?? [], 'all')} />}
       <SmsActions target={target} onClose={() => setTarget(null)} />
+      {folderEdit !== null && listPlace && listData ? (
+        <FolderEdit place={listPlace} data={listData} index={folderEdit} onClose={() => setFolderEdit(null)} onDeleted={() => setFolder(null)} />
+      ) : null}
       <ChatActions
         target={chatTarget}
         place={listPlace}

@@ -35,7 +35,6 @@ export const matrix: Record<string, string> = {
   "Matrix · encrypted, not anonymous": "Matrix · criptografada, não anônima",
   "Leave this Matrix chat?": "Sair desta conversa Matrix?",
   "You no longer get its messages, and it leaves your list. Someone in it can invite you again.": "Você não recebe mais as mensagens dela, e ela sai da sua lista. Alguém nela pode convidar você de novo.",
-  "Locked: the key for this message has not come to this device.": "Bloqueada: a chave desta mensagem não chegou a este dispositivo.",
   "The Matrix server says the name or the password is wrong.": "O servidor Matrix diz que o nome ou a senha estão errados.",
   "The Matrix server signed this device out. Sign in again.": "O servidor Matrix desconectou este dispositivo. Entre de novo.",
   "A backup was restored here: sign in to Matrix again, as a new device. Your Security Key opens the messages from before.": "Um backup foi restaurado aqui: entre de novo no Matrix, como um dispositivo novo. Sua chave de segurança abre as mensagens de antes.",
@@ -121,4 +120,10 @@ export const matrix: Record<string, string> = {
   "This sign-in is not the one Erevos started, or it took too long. Start it again.": "Este login não é o que o Erevos começou, ou demorou demais. Comece de novo.",
   "This space is signed in to Matrix already.": "Este espaço já está conectado ao Matrix.",
   "Not verified": "Não verificado",
+  "This message did not open here": "Esta mensagem não abriu aqui",
+  "It came encrypted with a key this device does not have yet. If the key comes, it opens by itself.": "Chegou cifrada com uma chave que este dispositivo ainda não tem. Se a chave chegar, abre sozinha.",
+  "Each device gets the key from the sender's devices. This happens when this device was added after the message, or the sender's device was offline. Nothing is wrong with the chat, and nobody else can read it.": "Cada dispositivo recebe a chave dos dispositivos de quem envia. Acontece quando este dispositivo foi adicionado depois da mensagem, ou o dispositivo de quem enviou estava offline. A conversa está bem, e ninguém mais pode lê-la.",
+  "Ask for it again": "Pedir de novo",
+  "Asked your other devices and the sender's. It opens by itself if one of them answers.": "Seus outros dispositivos e os de quem enviou foram consultados. Abre sozinha se algum responder.",
+  "Could not ask now. Try again when you are online.": "Não foi possível pedir agora. Tente de novo quando estiver online.",
 };

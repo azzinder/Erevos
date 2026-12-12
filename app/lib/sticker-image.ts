@@ -52,6 +52,11 @@ export function stickerImage(name: string, size = 512): Promise<StickerPng | nul
   return stickerPng(name, size, rasterize);
 }
 
+/** Any SVG drawn `size` across as PNG bytes, as the stickers are: a sketch (#189, lib/sketch.ts); null while no StickerImageHost is mounted, or when it could not be drawn. */
+export function svgImage(svg: string, size: number): Promise<Uint8Array | null> {
+  return rasterize(svg, size);
+}
+
 /** Makes the stickers' pictures on the phone: mounted once, at the root of the open space's screens. */
 export function StickerImageHost(): ReactElement | null {
   const [current, setCurrent] = useState<{ id: number; job: Job } | null>(null);

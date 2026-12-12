@@ -63,6 +63,9 @@ import { MAX_NAME } from '../lock/e2e-data';
 import type { GroupMessage } from '../lock/group-data';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { bubbleStyles, NO_GLOSS } from '../theme/bubbles';
+import { isClearColors } from '../theme/clear';
+import { PERSON_EDGE, personHue, personInk } from '../lib/person-colour';
+import { faceCorners } from '../lib/face-shape';
 import { useStyles, useTheme } from '../theme/context';
 import type { ChatLook } from '../theme/chat-theme';
 import { ContactPicker, groupableContacts } from './contact-picker';
@@ -126,6 +129,20 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   // The phone's own blur under the bar (#165), and its lighter glass over it.
   const barGround = useGlassGround();
   const b = useMemo(() => bubbleStyles(look.bubbles, colors, look.textSize), [look.bubbles, colors, look.textSize]);
+  // Each person's colour (#184): on their name and at the edge of their messages; not in Clear view,
+  // which keeps its own strong inks. Kept per look, as each is stepped to their bubble.
+  const inkOf = useMemo(() => {
+    const kept = new Map<string, string>();
+    return (key: string) => {
+      let ink = kept.get(key);
+      if (ink === undefined) {
+        ink = personInk(key, colors);
+        kept.set(key, ink);
+      }
+      return ink;
+    };
+  }, [colors]);
+  const coloured = !isClearColors(colors);
   const insets = useSafeAreaInsets();
   // A narrow phone (360 wide): the top bar's picture is smaller, and what it is goes without its
   // shield, so the words fit beside the buttons, as in a contact's chat.
@@ -679,10 +696,17 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
                         parts.hold(m);
                       }}
                       accessibilityHint={t('Hold for more')}
-                      style={[styles.bubble, mine ? b.mine : b.theirs, m.file?.kind === 'photo' && !stuck && (mine || !first) && styles.photoBubble, stuck && styles.stickerBubble, parts.litStyle(m)]}
+                      style={[
+                        styles.bubble,
+                        mine ? b.mine : b.theirs,
+                        !mine && coloured && !stuck && { borderLeftWidth: PERSON_EDGE, borderLeftColor: inkOf(m.from) },
+                        m.file?.kind === 'photo' && !stuck && (mine || !first) && styles.photoBubble,
+                        stuck && styles.stickerBubble,
+                        parts.litStyle(m),
+                      ]}
                     >
                       {!mine && first ? (
-                        <Text variant="label" color={colors.accentText}>
+                        <Text variant="label" color={coloured ? inkOf(m.from) : colors.accentText}>
                           {name(m.from)}
                         </Text>
                       ) : null}
@@ -908,7 +932,7 @@ function MembersSheet({ visible, onClose, onOpen, info, name, faceName, contacts
   /** Leaves its chat, once it is deleted here. */
   onGone: () => void;
 }) {
-  const { colors } = useTheme();
+  const { colors, look } = useTheme();
   const { at: groupsAt, linked: groupsLinked } = useGroupsWhere();
   const [members, setMembers] = useState<GroupMember[]>([]);
   // Members who are contacts and share when they were last open (lib/last-seen.ts): online, or when
@@ -1110,7 +1134,10 @@ function MembersSheet({ visible, onClose, onOpen, info, name, faceName, contacts
             {members.map((m) => (
               <View key={m.leaf} style={{ gap: space.sm }}>
                 <Row>
-                  <KeyFace identity={m.about?.id ?? ''} name={m.me ? t('You') : faceName(m.about?.id ?? '')} size={36} />
+                  {/* Round their face, their colour, as on their name in the chat (#184). */}
+                  <View style={{ padding: 2, borderWidth: 2, borderColor: m.me || !m.about || isClearColors(colors) ? 'transparent' : personHue(m.about.id, colors), ...faceCorners(44, look.personShape) }}>
+                    <KeyFace identity={m.about?.id ?? ''} name={m.me ? t('You') : faceName(m.about?.id ?? '')} size={36} />
+                  </View>
                   <View style={{ flex: 1, minWidth: 0, alignItems: 'flex-start', gap: 2 }}>
                     <Text numberOfLines={1} style={{ alignSelf: 'stretch' }}>
                       {m.me ? t('You') : name(m.about?.id ?? '')}

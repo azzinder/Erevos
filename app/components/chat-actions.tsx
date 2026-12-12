@@ -12,6 +12,7 @@ import { t } from '../lib/i18n';
 import { shownName, type InboxRow } from '../lib/inbox';
 import { matrixNow, matrixSetNotify, matrixTag } from '../lib/matrix-store';
 import { showWhere, type NetworkWhere } from '../lib/network-place';
+import { FolderPick } from './chat-folders';
 import { nostrDmNow, nostrDmSetNotify } from '../lib/nostr-dm-store';
 import { EDITION } from '../lib/edition';
 import { chatKey } from '../lib/person-links';
@@ -199,6 +200,9 @@ export function ChatActions({ target, place, where, undo = false, onClose, onCha
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
   const [data, setData] = useState<ChatListData | null>(null);
+  // The chat's folders (#188), from its menu: read live, as each tap changes them.
+  const [folderOf, setFolderOf] = useState<InboxRow | null>(null);
+  const live = useChatList(folderOf ? place : null);
 
   useEffect(() => {
     setData(null);
@@ -213,6 +217,7 @@ export function ChatActions({ target, place, where, undo = false, onClose, onCha
     };
   }, [target?.identity, place]);
 
+  if (folderOf && place && live) return <FolderPick place={place} data={live} id={folderOf.identity} title={t('Folders for {name}', { name: shownName(folderOf) })} onClose={() => { setFolderOf(null); onClose(); }} />;
   if (!target || !place) return null;
   const row = target;
   const id = row.identity;
@@ -270,6 +275,9 @@ export function ChatActions({ target, place, where, undo = false, onClose, onCha
       },
     });
   }
+  // Folders (#188): any chat of the list but an SMS conversation, whose order is the SMS's own.
+  // Home's alone: the hidden chats' list has no chips to show them.
+  if (!row.sms && !row.locked && place.pocket === undefined) rows.push({ label: t('Folders…'), run: () => setFolderOf(row) });
   if (readMark) {
     const mark = readMark;
     rows.push({

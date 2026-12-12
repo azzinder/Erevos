@@ -250,6 +250,17 @@ export type Contact = {
    *  (lib/verify-code.ts), ms. Missing while it has not. Only this phone knows it: theirs marks
    *  this one on its own, by the code this one shows. */
   verified?: number;
+  /** When their account's device list last changed here (ms): an endpoint in it was replaced, so
+   *  they linked a device or unlinked one (#187, his card «Και στο Erevos»). The list is padded, so
+   *  which of the two is not known. Only this phone knows it. Missing while none changed. */
+  devicesAt?: number;
+  /** When this phone first heard their account speak of devices (`dv`), ms: a first list signed well
+   *  after it is a device linked since (lib/device-list.ts firstListIsNew), one signed before is what
+   *  they already had. Missing for a contact from before it was kept, and while `dv` is. */
+  dvAt?: number;
+  /** When this phone last took that change in (ms): sent anyway past «Are you sure?», or checked
+   *  their key since. While it is before `devicesAt` the chat shows «Changed devices». */
+  devicesSeen?: number;
   /** The chat with them asks once, over its messages, whether they are surely who the name says
    *  (#134): set as they are added, by a link, an invite or their first message; taken off when
    *  their key is checked, or the question is put off. Only this phone knows it. Missing for those
@@ -875,6 +886,9 @@ function checkedContact(value: unknown): Contact | null {
     ...(checkedMine(v.mine) ? { mine: checkedMine(v.mine)! } : {}),
     ...(isTime(v.knows) ? { knows: v.knows } : {}),
     ...(isTime(v.verified) && v.verified > 0 ? { verified: v.verified } : {}),
+    ...(isTime(v.devicesAt) && v.devicesAt > 0 ? { devicesAt: v.devicesAt } : {}),
+    ...(isTime(v.devicesSeen) && v.devicesSeen > 0 ? { devicesSeen: v.devicesSeen } : {}),
+    ...(isTime(v.dvAt) && v.dvAt > 0 ? { dvAt: v.dvAt } : {}),
     ...(v.toCheck === true && !(isTime(v.verified) && v.verified > 0) ? { toCheck: true as const } : {}),
     ...(isText(v.said) && cleanName(v.said) ? { said: cleanName(v.said) } : {}),
     ...(isText(v.nameSaid) ? { nameSaid: cleanName(v.nameSaid) } : {}),

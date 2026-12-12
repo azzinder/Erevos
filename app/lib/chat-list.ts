@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { ALWAYS, type ChatNotify } from '../lock/chat-notify';
-import { loadChatList, MAX_ARCHIVED_CHATS, MAX_CHAT_PINS, MAX_UNREAD_MARKS, saveChatList, type ChatListData, type ChatMark } from '../lock/chat-list-data';
+import { loadChatList, MAX_ARCHIVED_CHATS, MAX_CHAT_PINS, MAX_FOLDER_CHATS, MAX_FOLDER_NAME, MAX_FOLDERS, MAX_UNREAD_MARKS, saveChatList, type ChatFolder, type ChatListData, type ChatMark } from '../lock/chat-list-data';
 import type { Holder } from '../lock/sealed-file';
 import type { InboxRow } from './inbox';
 
@@ -130,8 +130,8 @@ export async function forgetArchived(place: ChatListPlace, ids: readonly string[
 /** Forgets all a list knows of a chat: one moved to another place leaves nothing of itself here. */
 export async function dropChat(place: ChatListPlace, id: string): Promise<void> {
   await change(place, (data) =>
-    [data.pinned, data.archived, data.unread ?? []].some((list) => list.some((mark) => mark.id === id))
-      ? withUnread({ pinned: without(data.pinned, id), archived: without(data.archived, id) }, without(data.unread ?? [], id))
+    [data.pinned, data.archived, data.unread ?? []].some((list) => list.some((mark) => mark.id === id)) || (data.folders ?? []).some((f) => f.ids.includes(id))
+      ? withFolders(withUnread({ ...data, pinned: without(data.pinned, id), archived: without(data.archived, id) }, without(data.unread ?? [], id)), (data.folders ?? []).map((f) => ({ ...f, ids: f.ids.filter((x) => x !== id) })))
       : null,
   );
 }
@@ -155,5 +155,65 @@ export async function markUnread(place: ChatListPlace, id: string, on: boolean, 
     const was = data.unread ?? [];
     if (!on && !was.some((mark) => mark.id === id)) return null;
     return withUnread(data, [...without(was, id), ...(on ? [{ id, at }] : [])]);
+  });
+}
+
+// A list with these folders, left out when there are none.
+const withFolders = (data: ChatListData, folders: ChatFolder[]): ChatListData => {
+  const { folders: _was, ...rest } = data;
+  return folders.length > 0 ? { ...rest, folders } : rest;
+};
+
+/** A folder's name as kept: trimmed, at most MAX_FOLDER_NAME letters; empty when there is none. */
+export const folderName = (name: string): string => name.trim().replace(/\s+/g, ' ').slice(0, MAX_FOLDER_NAME);
+
+/** The chats of folder `index` that show in `rows`, or every row when there is no such folder. */
+export function inFolder<R extends { identity: string }>(rows: R[], data: ChatListData | null, index: number | null): R[] {
+  const folder = index === null ? undefined : data?.folders?.[index];
+  if (!folder) return rows;
+  const ids = new Set(folder.ids);
+  return rows.filter((row) => ids.has(row.identity));
+}
+
+/**
+ * Makes a folder of chats (#188), with `first` in it when given. False, and nothing changed, with no
+ * name, a name another folder has, or MAX_FOLDERS already.
+ */
+export function makeFolder(place: ChatListPlace, name: string, first?: string): Promise<boolean> {
+  const shown = folderName(name);
+  return change(place, (data) => {
+    const now = data.folders ?? [];
+    if (!shown || now.length >= MAX_FOLDERS || now.some((f) => f.name.toLowerCase() === shown.toLowerCase())) return null;
+    return withFolders(data, [...now, { name: shown, ids: first ? [first] : [] }]);
+  });
+}
+
+/** Names folder `index` anew. False with no name, or a name another folder has. */
+export function renameFolder(place: ChatListPlace, index: number, name: string): Promise<boolean> {
+  const shown = folderName(name);
+  return change(place, (data) => {
+    const now = data.folders ?? [];
+    if (!shown || !now[index] || now.some((f, i) => i !== index && f.name.toLowerCase() === shown.toLowerCase())) return null;
+    return withFolders(data, now.map((f, i) => (i === index ? { ...f, name: shown } : f)));
+  });
+}
+
+/** Deletes folder `index`: its chats stay as they were, only out of it. */
+export function deleteFolder(place: ChatListPlace, index: number): Promise<boolean> {
+  return change(place, (data) => {
+    const now = data.folders ?? [];
+    if (!now[index]) return null;
+    return withFolders(data, now.filter((_f, i) => i !== index));
+  });
+}
+
+/** Puts a chat in folder `index` (`on`), or takes it out. */
+export function putInFolder(place: ChatListPlace, index: number, id: string, on: boolean): Promise<boolean> {
+  return change(place, (data) => {
+    const now = data.folders ?? [];
+    const folder = now[index];
+    if (!folder || folder.ids.includes(id) === on) return null;
+    const ids = on ? [...folder.ids, id].slice(-MAX_FOLDER_CHATS) : folder.ids.filter((x) => x !== id);
+    return withFolders(data, now.map((f, i) => (i === index ? { ...f, ids } : f)));
   });
 }

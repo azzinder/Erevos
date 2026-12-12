@@ -17,7 +17,8 @@ import { CAN_OPEN_FILE, openFileWith } from '../lib/open-with';
 import { saveBytes } from '../lib/save-file';
 import { radius, space, withAlpha } from '../theme/colors';
 import { NO_GLOSS, softBubble, textSized } from '../theme/bubbles';
-import { BubbleInks, useColors, useTheme } from '../theme/context';
+import { BubbleInks, useColors, useMotion, useTheme } from '../theme/context';
+import { litGlow, personInk } from '../lib/person-colour';
 
 import { OpenPhoto } from './attachment';
 import { LinkedText } from './linked-text';
@@ -54,7 +55,7 @@ export function lineOf(message: MatrixMessage): string {
 /** The message an answer is to, as the answer quotes it. */
 export type Answered = { name: string; line: string; onPress: () => void };
 
-export function MatrixBubble({ message, me, sender, answered, names, onVote, onThread, lit, onReact, onMenu, onLayout, mark, starred, chosen, onChoose }: {
+export function MatrixBubble({ message, me, sender, answered, names, onVote, onThread, lit, onReact, onMenu, onLayout, mark, starred, chosen, onChoose, onAskKey }: {
   message: MatrixMessage;
   /** Our Matrix ID, to see which reactions are ours. */
   me: string;
@@ -83,8 +84,11 @@ export function MatrixBubble({ message, me, sender, answered, names, onVote, onT
   chosen?: boolean;
   /** While messages are chosen: tapped or held, chooses it or takes it out. */
   onChoose?: () => void;
+  /** A locked one: asks for its key again (#186); false when asked a moment ago. */
+  onAskKey?: () => Promise<boolean>;
 }) {
   const { colors, look } = useTheme();
+  const moving = useMotion();
   const mine = message.sender === me;
   // The words in the chat's text size (theme/look.ts).
   const words = textSized(look.textSize, 16);
@@ -107,11 +111,12 @@ export function MatrixBubble({ message, me, sender, answered, names, onVote, onT
           accessible={!message.file}
           accessibilityHint={onMenu && !onChoose ? t('Hold for more') : undefined}
           accessibilityState={onChoose ? { selected: !!chosen } : undefined}
-          style={[{ alignSelf: side, padding: space.sm + 2, gap: 2 }, message.sticker && !message.deleted ? null : softBubble(look.bubbles, colors, mine), lit && [NO_GLOSS, { backgroundColor: withAlpha(colors.primary, 0.3) }]]}
+          style={[{ alignSelf: side, padding: space.sm + 2, gap: 2 }, message.sticker && !message.deleted ? null : softBubble(look.bubbles, colors, mine), message.locked && !message.deleted ? lockedFrame(colors) : null, lit && litGlow(mine ? colors.primary : personInk(message.sender, colors), moving)]}
         >
           <BubbleInks mine={mine}>
             {!mine ? (
-              <Text variant="caption" tone="muted" numberOfLines={1}>
+              // In their colour (#184), as in Erevos's groups.
+              <Text variant="caption" color={personInk(message.sender, colors)} numberOfLines={1} style={{ fontWeight: '700' }}>
                 {sender}
               </Text>
             ) : null}
@@ -126,7 +131,7 @@ export function MatrixBubble({ message, me, sender, answered, names, onVote, onT
                 {t('Message deleted')}
               </Text>
             ) : message.locked ? (
-              <Text tone="muted">{t('Locked: the key for this message has not come to this device.')}</Text>
+              <LockedPart onAsk={onAskKey} />
             ) : message.file ? (
               message.sticker ? (
                 <StickerPart file={message.file} />
@@ -358,4 +363,60 @@ function StickerPart({ file }: { file: MatrixFile }) {
 // A voice message: played by components/matrix-voice.tsx, its sound fetched when played.
 function VoicePart({ file }: { file: MatrixFile }) {
   return <VoiceClip type={file.mime} duration={file.duration} waveform={file.waveform} fetch={() => matrixFile(file)} />;
+}
+
+// A message whose key has not come to this device (#186): calm, with a dashed edge, not an
+// error. It says what happened and that it opens by itself once the key comes; «Why?» tells more.
+function lockedFrame(colors: ReturnType<typeof useColors>) {
+  return { borderWidth: 1.5, borderStyle: 'dashed' as const, borderColor: colors.textFaint };
+}
+
+function LockedPart({ onAsk }: { onAsk?: () => Promise<boolean> }) {
+  const colors = useColors();
+  const [why, setWhy] = useState(false);
+  // Asked: «Asked. It opens by itself if a device answers.»; or why it could not be.
+  const [asked, setAsked] = useState<'' | 'asking' | 'asked' | 'failed'>('');
+  const ask = () => {
+    if (!onAsk || asked === 'asking') return;
+    setAsked('asking');
+    const before = asked;
+    // False: nothing went (asked a moment ago, or the message names no key): «Asked» only if it was (FABLE! ν4).
+    onAsk().then((went) => setAsked(went || before === 'asked' ? 'asked' : 'failed'), () => setAsked('failed'));
+  };
+  return (
+    <View style={{ gap: 4 }}>
+      <Text style={{ fontWeight: '600' }}>{'🔒 ' + t('This message did not open here')}</Text>
+      <Text variant="caption" tone="muted">
+        {t('It came encrypted with a key this device does not have yet. If the key comes, it opens by itself.')}
+      </Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
+        {onAsk ? (
+          <Pressable onPress={ask} disabled={asked === 'asking'} accessibilityRole="button" hitSlop={8}>
+            <Text variant="caption" color={colors.accentText} style={{ fontWeight: '600' }}>
+              {t('Ask for it again')}
+            </Text>
+          </Pressable>
+        ) : null}
+        <Pressable onPress={() => setWhy((was) => !was)} accessibilityRole="button" accessibilityState={{ expanded: why }} hitSlop={8}>
+          <Text variant="caption" color={colors.accentText} style={{ fontWeight: '600' }}>
+            {why ? t('Hide') : t('Why?')}
+          </Text>
+        </Pressable>
+      </View>
+      {asked === 'asked' ? (
+        <Text variant="caption" tone="muted">
+          {t('Asked your other devices and the sender\'s. It opens by itself if one of them answers.')}
+        </Text>
+      ) : asked === 'failed' ? (
+        <Text variant="caption" tone="muted">
+          {t('Could not ask now. Try again when you are online.')}
+        </Text>
+      ) : null}
+      {why ? (
+        <Text variant="caption" tone="muted">
+          {t('Each device gets the key from the sender\'s devices. This happens when this device was added after the message, or the sender\'s device was offline. Nothing is wrong with the chat, and nobody else can read it.')}
+        </Text>
+      ) : null}
+    </View>
+  );
 }

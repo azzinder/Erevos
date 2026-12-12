@@ -25,6 +25,31 @@ and 0.1.15 never came out.
   as any message: the chat says who nudged whom, and their phone vibrates twice as it comes while
   Erevos shows, unless the chat is muted. One at most every 10 seconds. An Erevos from before shows
   the bell.
+- **Sketch (#189)**: under **+** in a chat or a group, **Sketch** opens a white square to draw on
+  with your finger, in six inks and three widths, with Undo and Erase all. Send makes it a picture
+  on the phone and sends it as a photo goes, encrypted.
+- **Folders for chats (#188)**: hold a chat on home, tap **Folders…**, and put it in a folder of
+  your own or make a new one. Folders show as chips under the services with their unread counts; a
+  tap shows only that folder's chats, and holding a chip renames or deletes it. On this device only.
+
+- **A new device shows (#187)**: when a contact links a device to their account or unlinks one,
+  their chat says so: the label turns amber, «Encrypted · New device», a line over the messages says
+  when, and the next message or call asks «Are you sure?» once, with Verify first or Send anyway.
+  Your contacts see the same of yours; they still cannot tell how many devices you have.
+
+- **A colour for each person in a group (#184)**: each member's name, a thin edge at the left of
+  their messages and the ring around their picture in the members list take a colour of their own,
+  drawn from their key, so you tell who wrote what at a glance. Also in Matrix and XMPP groups.
+  Clear view keeps its one clear colour.
+
+- **The message you are taken to lights up (#185)**: from a reply, a search or a mention, the
+  message lights up in the colour of whoever wrote it, with a soft glow while motion is on.
+
+- **A Matrix message that did not open is calm (#186)**: instead of a grey «Locked» line it shows
+  «This message did not open here» with a dashed edge, says it opens by itself once the key comes,
+  and **Why?** explains. **Ask for it again** asks your other devices and the sender's for its key;
+  only the sender's device, or one of your own you verified, is listened to.
+
 - **Chats on other networks have real faces (#200)**: a chat on Matrix, XMPP, Nostr or SMS without a
   picture was a grey tile that said «[m]» or «SMS», and Matrix and XMPP pictures were always round.
   They now have the same face as an Erevos chat, in its colours and in the shape you chose for

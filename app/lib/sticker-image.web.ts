@@ -42,6 +42,11 @@ export function stickerImage(name: string, size = 512): Promise<StickerPng | nul
   return stickerPng(name, size, rasterizeSvg);
 }
 
+/** Any SVG drawn `size` across as PNG bytes: a sketch (#189, lib/sketch.ts); null when the browser could not draw it. */
+export function svgImage(svg: string, size: number): Promise<Uint8Array | null> {
+  return rasterizeSvg(svg, size);
+}
+
 /** What the phone mounts to draw its stickers (lib/sticker-image.ts); a browser draws without it. */
 export function StickerImageHost(): null {
   return null;
