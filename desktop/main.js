@@ -1135,7 +1135,10 @@ async function portableRequest(request, url) {
       quitting = true;
       if (how.script) {
         // Waits for this Erevos to quit, then puts the new files in place and starts it.
-        require('node:child_process').spawn('cmd.exe', ['/d', '/c', how.script], { detached: true, stdio: 'ignore', windowsHide: true, env: { ...process.env, ...how.env } }).unref();
+        // By its bare name, from its own folder: cmd /c drops the quotes around a path such as
+        // D:\erevos-portable-x64 (1)\…, and cuts it at the first space; the folder, like the
+        // environment, reaches it whole.
+        require('node:child_process').spawn('cmd.exe', ['/d', '/c', path.basename(how.script)], { cwd: path.dirname(how.script), detached: true, stdio: 'ignore', windowsHide: true, env: { ...process.env, ...how.env } }).unref();
       } else {
         app.relaunch({ execPath: how.start, args: [] });
       }

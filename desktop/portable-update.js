@@ -264,6 +264,25 @@ class PortableUpdate {
     } catch {
       // Nothing waiting.
     }
+    // An old file that did not go back to its place goes back now: it may be its only copy.
+    let kept = [];
+    try {
+      kept = fs.readdirSync(path.join(this.home, OLD));
+    } catch {
+      // No old files aside.
+    }
+    for (const name of kept) {
+      const here = path.join(this.home, name);
+      if (KEPT.has(name) || fs.existsSync(here)) continue;
+      try {
+        fs.renameSync(path.join(this.home, OLD, name), here);
+        failed = true;
+      } catch {
+        // Left in update-old, not deleted: tried again at the next start.
+        this.state = { step: 'failed', received: 0, total: 0, error: 'left' };
+        return true;
+      }
+    }
     this.clean();
     if (failed) this.state = { step: 'failed', received: 0, total: 0, error: 'left' };
     return failed;

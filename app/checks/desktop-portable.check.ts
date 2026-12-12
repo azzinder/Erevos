@@ -460,6 +460,15 @@ test('on Windows the stick changes by a script once Erevos quits, every old file
     assert.equal(update.state.error, 'left');
     for (const name of ['update-new', 'update-old']) assert.equal(existsSync(join(home, name)), false, name);
     assert.equal(update.leftBehind(), false);
+    // An old file the script did not put back is put back, not deleted: it may be its only copy.
+    rmSync(join(home, 'Erevos.exe'));
+    mkdirSync(join(home, 'update-old'), { recursive: true });
+    writeFileSync(join(home, 'update-old', 'Erevos.exe'), 'old exe');
+    assert.equal(update.leftBehind(), true);
+    assert.equal(readFileSync(join(home, 'Erevos.exe'), 'utf8'), 'old exe');
+    assert.equal(existsSync(join(home, 'update-old')), false);
+    // The script is started by its bare name from its own folder: cmd /c would cut D:\a (1)\… at its space.
+    assert.match(main, /spawn\('cmd\.exe', \['\/d', '\/c', path\.basename\(how\.script\)\], \{ cwd: path\.dirname\(how\.script\)/);
     assert.equal(readFileSync(join(home, 'data/secrets.json'), 'utf8'), 'kept');
     assert.match(main, /tellLeftBehind\(\);\n\}/);
     assert.match(main, /env: \{ \.\.\.process\.env, \.\.\.how\.env \}/);
