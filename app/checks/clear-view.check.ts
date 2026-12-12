@@ -333,6 +333,13 @@ test('Κ7 1: what is read stands under Today, This week and Older, no empty head
 test('Κ7 2, 3: the chat as a thread, one thing for a screen reader, and what disappears in words', async () => {
   const { timeColumn, THREAD_DOT, THREAD_LINE, secondsLeft, partLeft, vanishTick } = await import('../lib/clear-chat');
   assert.deepEqual([timeColumn(360), timeColumn(412)], [58, 66]);
+  // The column follows the letters: Clear view's size times the phone's font scale, up to a most.
+  assert.deepEqual([timeColumn(360, 1.58), timeColumn(360, 1.58 * 1.3), timeColumn(360, 1.58 * 2)], [60, 78, 84]);
+  assert.deepEqual([timeColumn(412, 1.2), timeColumn(412, 1.58 * 1.3), timeColumn(412, 4)], [66, 78, 104]);
+  const thread = read('components/chat-thread-lines.tsx');
+  assert.match(thread, /timeColumn\(width, CLEAR_TEXT_SCALES\[look\.clearSize\] \* fontScale\)/);
+  // One line always; past the widest column the time shrinks instead of breaking.
+  assert.match(thread, /numberOfLines=\{1\} adjustsFontSizeToFit minimumFontScale=\{0\.6\}[^>]*style=\{\{ width: column/);
   assert.deepEqual([THREAD_DOT, THREAD_LINE], [19, 2]);
   const now = 1_800_000_000_000;
   assert.equal(secondsLeft(now + 57_400, now, false), 58);

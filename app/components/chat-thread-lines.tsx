@@ -29,7 +29,7 @@ import { onceLine } from '../lib/see-once';
 import { isImportedSticker, isSound, isVoice } from '../lib/chat-media';
 import { type LinkedMessage } from '../lock/archive';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
-import { isClearColors } from '../theme/clear';
+import { CLEAR_TEXT_SCALES, isClearColors } from '../theme/clear';
 import { bubbleStyles, NO_GLOSS } from '../theme/bubbles';
 import { useColors, useMotion, useTheme } from '../theme/context';
 import { VoiceWave } from './voice-wave';
@@ -297,10 +297,13 @@ export function clearSpoken(message: Message, name: string): string {
  * down the thread with a dot, full for ours and empty for theirs; and the message beside it.
  */
 function ClearThread({ message, colors, children }: { message: Message; colors: Colors; children: ReactNode }) {
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
+  const { look } = useTheme();
+  // The column is as wide as the time's letters at this size (Clear view's size times the phone's).
+  const column = timeColumn(width, CLEAR_TEXT_SCALES[look.clearSize] * fontScale);
   return (
     <View style={{ flexDirection: 'row', gap: space.sm }}>
-      <Text variant="label" color={colors.textMuted} importantForAccessibility="no" accessibilityElementsHidden style={{ width: timeColumn(width), textAlign: 'right', fontVariant: ['tabular-nums'] }}>
+      <Text variant="label" color={colors.textMuted} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} importantForAccessibility="no" accessibilityElementsHidden style={{ width: column, textAlign: 'right', fontVariant: ['tabular-nums'] }}>
         {message.at ? clock(message.at) : ''}
       </Text>
       <View style={{ width: THREAD_DOT, alignItems: 'center' }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>

@@ -67,10 +67,12 @@ test('the line: read on each showing and back from Android, Fix opens Permission
   assert.match(line, /missingLine\(ready\.missing\.map\(checkTitle\)\)/);
 });
 
-test('home shows it above the chats, with a module that receives in the background on, never in a search, the archive or one network', () => {
+test('home shows it above the chats, with a module that receives in the background on, never in a search, the archive or one network, nor in Clear view (its card says it)', () => {
   const home = read('../app/index.tsx');
   assert.match(home, /const receivesAway = erevosOn \|\| modules\.has\('nostr'\) \|\| modules\.has\('matrix'\) \|\| modules\.has\('xmpp'\);/);
-  assert.match(home, /\{receivesAway && listed\.length > 0 && !query\.trim\(\) && !archiveOn && \(show === 'all' \|\| show === 'erevos'\) \? <ReceiveReadyLine served=\{!erevosOn \|\| relay === 'ready'\} \/> : null\}/);
+  assert.match(home, /\{receivesAway && !clear && listed\.length > 0 && !query\.trim\(\) && !archiveOn && \(show === 'all' \|\| show === 'erevos'\) \? <ReceiveReadyLine served=\{!erevosOn \|\| relay === 'ready'\} \/> : null\}/);
+  // Clear view says the same in its own card, from the same reading.
+  assert.match(home, /const receive = useReceiveReady\(clear && receivesAway\);/);
   // Above the new Erevos and Chat with myself.
   assert.ok(home.indexOf('<ReceiveReadyLine served') > 0 && home.indexOf('<ReceiveReadyLine served') < home.indexOf('<ReleaseRow release={release} />'));
   // Ready is not said while Erevos has no server yet: what is missing, and off, still are.

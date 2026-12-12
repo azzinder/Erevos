@@ -6,9 +6,23 @@
 // thread with a dot for each message, full for ours and empty for theirs, and for a message that
 // disappears, how long it still has, in words and as a bar that empties.
 
-/** How wide the column of times is: 66 dp, 58 on a narrow phone. */
-export function timeColumn(windowWidth: number): number {
-  return windowWidth <= 360 ? 58 : 66;
+/** The least the column of times is: 66 dp, 58 on a narrow phone. */
+const TIME_LEAST = { narrow: 58, wide: 66 };
+/** The most it grows to, so the words keep their room: 84 dp on a narrow phone, 104 on a wide one. */
+const TIME_MOST = { narrow: 84, wide: 104 };
+/** The time's letters before any scale (the label's 14), and how many of them wide «15:12» is in tabular figures. */
+const TIME_LETTER = 14;
+const TIME_LETTERS = 2.7;
+
+/**
+ * How wide the column of times is. `scale` is how much the letters grow: Clear view's own text size
+ * times the phone's font scale. The column follows the letters, so «15:12» stays on one line, from
+ * its least width to its most; past the most the time shrinks to fit (one line, in the screen).
+ */
+export function timeColumn(windowWidth: number, scale = 1): number {
+  const side = windowWidth <= 360 ? 'narrow' : 'wide';
+  const letters = Math.ceil(TIME_LETTER * TIME_LETTERS * Math.max(1, scale));
+  return Math.min(TIME_MOST[side], Math.max(TIME_LEAST[side], letters));
 }
 
 /** How wide the thread's dot is, and how thick its line. */
