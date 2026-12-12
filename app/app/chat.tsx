@@ -106,6 +106,8 @@ import { ProtectionLabel } from '../components/protection-label';
 import { ClearOffline } from '../components/clear-offline';
 import { SelectBar, selectAction, useSelection } from '../components/select-bar';
 import { PollSheet } from '../components/poll';
+import { SketchSheet } from '../components/sketch-sheet';
+import { SKETCH_PICTURE, sketchName } from '../lib/sketch';
 import { SpeechSheet } from '../components/speech-sheet';
 import { nextRate } from '../lib/voice-wave';
 import { TranslateSheet } from '../components/translate-sheet';
@@ -129,7 +131,7 @@ import { isSharedPhoto, readShared, takeShared } from '../lib/share-in';
 import { messageLine } from '../lib/message-line';
 import { cameAt, canPick, laterLabel, showsAt } from '../lib/later';
 import { inTurn, SAFETY_HOURS, safetyDue, stopSafety } from '../lib/safety';
-import { whereNow, whereSaysWay, type Protection } from '../lib/protection';
+import { devicesTold, whereNow, whereSaysWay, type Protection } from '../lib/protection';
 import { ask, choose, confirm } from '../lib/alert';
 import { fasouliPaidLink, payAmount, takePay, type Pay } from '../lib/pay';
 import { contactLink, contactLinkName, offerFor, onContactOffered, parseContact, type ContactCode, type NostrCode, type Offer } from '../lib/contact-code';
@@ -1173,6 +1175,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // Where the phone was found, to send once it is looked at.
   const [placing, setPlacing] = useState(false);
   const [polling, setPolling] = useState(false);
+  const [sketching, setSketching] = useState(false);
   // A contact's card being chosen to send (components/card-share.tsx).
   const [sharingCard, setSharingCard] = useState(false);
   // Until when each contact shows typing, and when this phone last said it is typing to each.
@@ -3827,6 +3830,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     [placeGroups, hiddenKey, pocket, stickerPlace],
   );
 
+  // A sketch drawn with a finger (#189): a picture, sent as a photo goes.
+  function sendSketch(png: Uint8Array) {
+    setSketching(false);
+    void sendAttachment('photo', async () => ({ name: sketchName(new Date()), mime: 'image/png', source: bytesSource(png), w: SKETCH_PICTURE, h: SKETCH_PICTURE }));
+  }
+
   // Sends a sticker made from a photo: as a photo goes, marked as a sticker (lib/own-stickers.ts).
   function sendOwnSticker(sticker: OwnSticker) {
     setStickering(false);
@@ -4036,6 +4045,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     }
     // Clear view (Κ4): a call starts only after «Call Anna?» is answered, so a wrong touch rings no one.
     if (look.clear && look.clearAskCall && !(await askToCall(label(peer, shownContacts), video))) return;
+    // Their devices changed and this phone has not taken it in (#187): asked before the call too.
+    if (!(await devicesBeforeSend(peer))) return;
     // On the same Wi-Fi or a hotspot, with no internet, a call is set up over the link nearby and
     // goes straight between the two: to the contact's link when heard on one, else to every link.
     const near = nearby.isNear(identity) || nearby.count() > 0;
@@ -4178,6 +4189,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     }
     const text = content ? content.text : draft.text().trim();
     if (!text || !to?.startsWith(CONTACT_PREFIX) || previewing.current) return;
+    if (!(await devicesBeforeSend(to))) return;
     if (!(await ipBeforeSend(to))) return;
     setProblem(null);
     setVanishing(false);
@@ -4867,6 +4879,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   async function sendVoice(audio: Uint8Array, ms: number, talk: boolean, to = selectedContact, forwarded = false, lasts = 0) {
     const peer = to;
     if (!peer) return;
+    if (!(await devicesBeforeSend(peer))) return;
     if (!(await ipBeforeSend(peer))) return;
     if (!e2e) {
       // Held while the chats open, then sent as it was recorded.
@@ -5232,6 +5245,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       setNote(t('Photos and files go to contacts through the server. Type its address in Server, and pick a contact.'));
       return;
     }
+    if (!(await devicesBeforeSend(peer))) return;
     if (!(await ipBeforeSend(peer))) return;
     if (!e2e) {
       setNote(notOpen());
@@ -5613,6 +5627,35 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // Our relay as a chat's files go through it: on that chat's own circuits through Tor when it goes only through Tor.
   function torOwn(own: Relay, peer: string): Relay {
     return isTorChat(peer) ? { ...own, torChat: circuitOf(peer.slice(CONTACT_PREFIX.length)) } : own;
+  }
+
+  // Their account linked or unlinked a device since this phone last took it in (#187, his card «Και
+  // στο Erevos»): asked once, before what is sent or a call. Send anyway takes it in, so it is not
+  // asked again until their devices change again; Verify first opens the chat's safety number.
+  function devicesBeforeSend(peer: string): Promise<boolean> {
+    const at = e2e && peer.startsWith(CONTACT_PREFIX) ? e2e.devicesNew(peer.slice(CONTACT_PREFIX.length)) : 0;
+    if (!at || !e2e) return Promise.resolve(true);
+    const identity = peer.slice(CONTACT_PREFIX.length);
+    const name = label(peer, shownContacts);
+    return new Promise<boolean>((resolve) => {
+      ask(t('Are you sure?'), devicesTold(name, at), [
+        { text: t('Cancel'), style: 'cancel', onPress: () => resolve(false) },
+        {
+          text: t('Verify first'),
+          onPress: () => {
+            resolve(false);
+            if (selectedContact === peer) verifySelected();
+          },
+        },
+        {
+          text: t('Send anyway'),
+          onPress: () => {
+            void e2e.seeDevices(identity).then(() => setContacts(e2e.contacts()), () => undefined);
+            resolve(true);
+          },
+        },
+      ]);
+    });
   }
 
   // Before the first of what is sent to a chat that can go without Tor, it is said once, for that
@@ -7102,6 +7145,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const selectedProtection: Protection =
     selectedIdentity && e2e?.verifiedAt(selectedIdentity) ? 'verified' : e2e?.onLinkedDevice() ? 'e2e' : 'unverified';
 
+  // Their devices changed and this phone has not taken it in (#187): the label and a line say so.
+  const selectedDevicesAt = selectedIdentity && e2e ? e2e.devicesNew(selectedIdentity) : 0;
+
   // Verify contact: the chat's details, at its safety number and the code to photograph.
   function verifySelected() {
     if (!selectedContact) return;
@@ -7127,6 +7173,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   }
   tiles.push(
     { key: 'sticker', title: t('Sticker'), icon: 'sticker', onPress: () => afterSheet(() => setStickering(true)) },
+    { key: 'sketch', title: t('Sketch'), icon: 'sketch', onPress: () => afterSheet(() => setSketching(true)) },
   );
   if (CAN_PLACE) tiles.push({ key: 'place', title: t('Location'), icon: 'place', onPress: () => afterSheet(() => setPlacing(true)) });
   tiles.push({ key: 'poll', title: t('Poll'), icon: 'poll', onPress: () => afterSheet(() => setPolling(true)) });
@@ -8333,7 +8380,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                       <View style={styles.subtitle}>
                         {/* How the chat is protected, as every chat says it (#136); tapped, what that means. */}
                         {!selectedTyping ? (
-                          <ProtectionLabel level={selectedProtection} name={selectedName} short={!!headerSays} onVerify={() => verifySelected()} />
+                          <ProtectionLabel level={selectedProtection} name={selectedName} short={!!headerSays} onVerify={() => verifySelected()} devicesAt={selectedDevicesAt} />
                         ) : null}
                         {selectedOnline ? <View style={[styles.onlineDot, { backgroundColor: colors.success }]} /> : null}
                         {selectedTimer ? <TimerIcon color={colors.textMuted} size={11} /> : null}
@@ -8958,6 +9005,25 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
             }}
           />
         ) : null}
+        {/* Their devices changed (#187): said over the messages until taken in. */}
+        {selectedContact && e2e && !threadRoot && selectedDevicesAt > 0 ? (
+          <View style={[styles.panel, { borderLeftWidth: 4, borderLeftColor: colors.warning }]}>
+            <Text style={{ fontWeight: '700' }} color={colors.warning}>{'⛨ ' + t('New device')}</Text>
+            <Text variant="caption" tone="muted">
+              {devicesTold(selectedName, selectedDevicesAt)}
+            </Text>
+            <Row wrap>
+              <TextButton title={t('Verify again')} onPress={verifySelected} />
+              <TextButton
+                title={t('It was them')}
+                onPress={() => {
+                  const identity = selectedContact.slice(CONTACT_PREFIX.length);
+                  void e2e.seeDevices(identity).then(() => setContacts(e2e.contacts()), () => undefined);
+                }}
+              />
+            </Row>
+          </View>
+        ) : null}
         {/* Asked once of someone added by a link or an invite (#134): the name alone proves nothing. */}
         {selectedContact && e2e && !threadRoot && e2e.asksCheck(selectedContact.slice(CONTACT_PREFIX.length)) ? (
           <View style={styles.panel}>
@@ -9423,6 +9489,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         <ReminderForSheet visible={remindingThem && shown} onClose={() => setRemindingThem(false)} onSend={sendReminderFor} />
         <IcsSheet events={shown ? icsEvents : null} at={remindPlace(hiddenKey ? 'place' : 'space')} onClose={() => setIcsEvents(null)} say={setNote} />
         <PollSheet visible={polling && shown} onClose={() => setPolling(false)} onSend={sendPoll} />
+        <SketchSheet visible={sketching && shown} onClose={() => setSketching(false)} onSend={sendSketch} />
         <CardSheet visible={sharingCard && shown} onClose={() => setSharingCard(false)} onSend={sendCard} among={among} />
         <PlaceSheet
           visible={placing && shown}

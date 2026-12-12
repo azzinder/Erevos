@@ -78,6 +78,7 @@ import {
   matrixLoadEarlier,
   matrixLocation,
   matrixNow,
+  matrixAskKey,
   matrixPin,
   matrixPoll,
   matrixRead,
@@ -837,6 +838,7 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
               onLayout={place(message.id)}
               mark={message.sender === me && !message.state && !message.call && !message.deleted ? (readByAll(room, message, me) ? '✓✓✓' : '✓') : undefined}
               starred={keep.starred.has(message.id)}
+              onAskKey={message.locked ? () => matrixAskKey(roomId, message) : undefined}
             />
           </Fragment>
         ))}

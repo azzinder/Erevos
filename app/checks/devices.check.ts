@@ -51,7 +51,7 @@ import { acceptConversation, accountBundle, accountIdentity, accountSign, newAcc
 import { fromBase64, randomBytes, utf8Decode, utf8Encode } from '../lib/crypto';
 import { bytesSource, dropFile, FileGoneError, keepFile, offerRef, readFile, sendFile, takeFile, watchTakenFiles, type FileOffer } from '../lib/attachments';
 import { addToCollection, deleteItems, loadCollection, setCollectionOption } from '../lock/collection-data';
-import { bodyOf, nextList, readPass, signList, signPass, verifyList, type Body } from '../lib/device-list';
+import { bodyOf, FIRST_LIST_AFTER, nextList, readPass, signList, signPass, verifyList, type Body } from '../lib/device-list';
 import { forgetLinks, GroupsHeldError, handAccounts, handChunks, handSms, Links, type AccountsWho, type HistoryChoice } from '../lib/devices';
 import { BlockedContactError, E2E, fromBase64Url, toBase64Url, type Received, type Where } from '../lib/e2e';
 import { sendCopies } from '../lib/fanout';
@@ -2331,7 +2331,7 @@ async function giveKeys(relay: Relay, where: Where, { chats, queue: own }: Phone
   return given;
 }
 
-test('a contact on this version is given the list and writes to every endpoint: a device takes it with the phone off and answers itself, each message is kept once, what came and was read shows on all, and the places that fill the list are written to alike', { skip: !coreReady || !relayReady, timeout: 120_000 }, async () => {
+test('a contact on this version is given the list and writes to every endpoint: a device takes it with the phone off and answers itself, each message is kept once, what came and was read shows on all, and the places that fill the list are written to alike', { skip: !coreReady || !relayReady, timeout: 120_000 }, async (t) => {
   const { relay, url, where, phone, take, write, linkUp, reopen } = await setup();
   const pixel = await phone(0);
   const dell = await phone(1);
@@ -2343,6 +2343,18 @@ test('a contact on this version is given the list and writes to every endpoint: 
   await write(carol, account, 'hello');
   await take(pixel);
   await pixel.chats.e2e.acceptRequest(carolId);
+  // The account answers her before any device is linked: she knows it speaks of devices (#187).
+  await write(pixel, carolId, 'hi carol');
+  await take(carol);
+  assert.equal(carol.chats.e2e.record(account)?.dv !== undefined, true);
+  assert.ok(carol.chats.e2e.record(account)?.dvAt);
+  // The device is linked well after she first heard the account speak of devices: the list is signed
+  // later than that by more than the margin, so it is a first device linked since (FABLE! φ1).
+  const realNow = Date.now.bind(Date);
+  t.after(() => {
+    Date.now = realNow;
+  });
+  Date.now = () => realNow() + FIRST_LIST_AFTER + 60_000;
   // A computer on an Erevos from before, then one on this version, which the list names.
   await asOld(() => linkUp(pixel, mac));
   await linkUp(pixel, dell);
@@ -2368,6 +2380,11 @@ test('a contact on this version is given the list and writes to every endpoint: 
   const learned = carol.chats.e2e.record(account)!;
   assert.equal(learned.list?.n, first.n);
   assert.deepEqual(learned.endpoints!.map((w) => w.id).sort(), named);
+  // #187: her chat with the account says its devices changed, as she knew it spoke of devices before
+  // and a first device was linked; taken in, it says so no more, until the list changes again.
+  assert.ok(carol.chats.e2e.devicesNew(account) > 0);
+  await carol.chats.e2e.seeDevices(account);
+  assert.equal(carol.chats.e2e.devicesNew(account), 0);
   assert.ok(learned.endpoints!.every((w) => w.sender && w.relay === url && w.conversations.length === 0));
   assert.equal(pixel.chats.e2e.keysDue().includes(carolId), false);
 
@@ -2512,6 +2529,8 @@ test('a contact on this version is given the list and writes to every endpoint: 
   await take(carol);
   const after = carol.chats.e2e.record(account)!;
   assert.deepEqual([after.list?.n, after.endpoints!.length, after.endpoints!.some((w) => w.id === dells.id)], [second.n, 4, false]);
+  // #187: unlinking replaced an entry too: her chat says so again.
+  assert.ok(carol.chats.e2e.devicesNew(account) > 0);
   assert.equal((await carol.chats.e2e.receive(captured.packet)).kind, 'refused');
   const opening = utf8Encode(JSON.stringify({ from: dell.queue.senderHex, text: '', dv: 0, acct: account, to: carolId }));
   const forged = await startConversation(fromBase64(secret), carol.chats.e2e.bundle, opening);
@@ -3166,6 +3185,10 @@ test('two accounts each with a linked device: each device takes what the other a
     return [dell.chats.e2e.record(carolId)?.list?.n, asus.chats.e2e.record(account)?.list?.n].join() === [carol.chats.e2e.signedList()!.n, pixel.chats.e2e.signedList()!.n].join();
   });
   assert.equal(pixel.chats.e2e.record(carolId)?.list?.n, carol.chats.e2e.signedList()!.n);
+  // #187 (FABLE! φ1): each account had its device as the chat began, and its first list came in a
+  // message after the first: nothing changed, so neither chat says «New device».
+  assert.equal(pixel.chats.e2e.devicesNew(carolId), 0);
+  assert.equal(carol.chats.e2e.devicesNew(account), 0);
   // The phone keeps what it told its computer of her devices in short, no more than tells it changed.
   const told = (await loadDevicesData(pixel.space, pixel.key)).devices.flatMap((d) => Object.values(d.ways ?? {}));
   assert.ok(told.length > 0 && told.every((short) => /^[0-9a-f]{16}$/.test(short)));

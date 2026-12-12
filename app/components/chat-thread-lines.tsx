@@ -32,6 +32,7 @@ import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { CLEAR_TEXT_SCALES, isClearColors } from '../theme/clear';
 import { bubbleStyles, NO_GLOSS } from '../theme/bubbles';
 import { useColors, useMotion, useTheme } from '../theme/context';
+import { litGlow, personInk } from '../lib/person-colour';
 import { VoiceWave } from './voice-wave';
 import { AnswersPill } from './face-stack';
 
@@ -410,6 +411,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
   holds?: boolean;
 }) {
   useLang();
+  const moving = useMotion();
   const ink = message.mine ? [styles.mineText, b.mineText] : [styles.theirsText, b.theirsText];
   const clear = isClearColors(colors);
   // A sticker, built in or made from a photo, shows on its own, with no bubble.
@@ -473,7 +475,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
               stuck && styles.stickerBubble,
               (message.myReaction || message.theirReaction) && styles.reacted,
               clear && CLEAR_FLAT,
-              lit && styles.lit,
+              lit && litGlow(message.mine ? colors.primary : personInk(message.peer, colors), moving),
             ]}
           >
             {message.re ? (

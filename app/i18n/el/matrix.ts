@@ -35,7 +35,6 @@ export const matrix: Record<string, string> = {
   "Matrix · encrypted, not anonymous": "Matrix · κρυπτογραφημένη, όχι ανώνυμη",
   "Leave this Matrix chat?": "Αποχώρηση από αυτή τη συνομιλία Matrix;",
   "You no longer get its messages, and it leaves your list. Someone in it can invite you again.": "Δεν θα παίρνεις πια τα μηνύματά της, και φεύγει από τη λίστα σου. Κάποιος μέσα σε αυτή μπορεί να σε καλέσει ξανά.",
-  "Locked: the key for this message has not come to this device.": "Κλειδωμένο: το κλειδί για αυτό το μήνυμα δεν έχει έρθει σε αυτή τη συσκευή.",
   "The Matrix server says the name or the password is wrong.": "Ο server του Matrix λέει ότι το όνομα ή ο κωδικός είναι λάθος.",
   "The Matrix server signed this device out. Sign in again.": "Ο server του Matrix αποσύνδεσε αυτή τη συσκευή. Συνδέσου ξανά.",
   "A backup was restored here: sign in to Matrix again, as a new device. Your Security Key opens the messages from before.": "Έγινε επαναφορά ενός αντιγράφου ασφαλείας εδώ: συνδέσου ξανά στο Matrix, ως νέα συσκευή. Το Κλειδί Ασφαλείας σου ανοίγει τα μηνύματα από πριν.",
@@ -121,4 +120,10 @@ export const matrix: Record<string, string> = {
   "This sign-in is not the one Erevos started, or it took too long. Start it again.": "Αυτή η σύνδεση δεν είναι αυτή που ξεκίνησε το Erevos, ή κράτησε πολύ. Ξεκίνα την ξανά.",
   "This space is signed in to Matrix already.": "Αυτός ο χώρος είναι ήδη συνδεδεμένος στο Matrix.",
   "Not verified": "Μη επιβεβαιωμένο",
+  "This message did not open here": "Αυτό το μήνυμα δεν άνοιξε εδώ",
+  "It came encrypted with a key this device does not have yet. If the key comes, it opens by itself.": "Ήρθε κρυπτογραφημένο με ένα κλειδί που αυτή η συσκευή δεν έχει ακόμα. Αν έρθει το κλειδί, ανοίγει μόνο του.",
+  "Each device gets the key from the sender's devices. This happens when this device was added after the message, or the sender's device was offline. Nothing is wrong with the chat, and nobody else can read it.": "Κάθε συσκευή παίρνει το κλειδί από τις συσκευές του αποστολέα. Συμβαίνει όταν αυτή η συσκευή μπήκε μετά το μήνυμα ή όταν η συσκευή του αποστολέα ήταν εκτός σύνδεσης. Η συνομιλία είναι εντάξει και κανείς άλλος δεν μπορεί να το διαβάσει.",
+  "Ask for it again": "Ζήτα να ξανασταλεί",
+  "Asked your other devices and the sender's. It opens by itself if one of them answers.": "Ρωτήθηκαν οι άλλες συσκευές σου και του αποστολέα. Ανοίγει μόνο του αν απαντήσει κάποια.",
+  "Could not ask now. Try again when you are online.": "Δεν έγινε τώρα. Δοκίμασε ξανά όταν είσαι συνδεδεμένος/η.",
 };

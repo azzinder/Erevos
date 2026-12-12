@@ -125,6 +125,7 @@ import { radius, space } from '../theme/colors';
 import { softBubble, textSized } from '../theme/bubbles';
 import type { ChatLook } from '../theme/chat-theme';
 import { BubbleInks, useColors, useTheme } from '../theme/context';
+import { personInk } from '../lib/person-colour';
 import { checkedLook } from '../theme/look';
 
 // One XMPP chat (lib/xmpp-store.ts): its messages, oldest first, and a field to write in. It is
@@ -1498,7 +1499,8 @@ function Bubble({ message, group, me, answered, chosen, onPress, onReact, onMenu
         >
           <BubbleInks mine={mine}>
             {group && !mine && message.by ? (
-              <Text variant="caption" tone="muted" numberOfLines={1}>
+              // In their colour (#184), as in Erevos's groups.
+              <Text variant="caption" color={personInk(message.by, colors)} numberOfLines={1} style={{ fontWeight: '700' }}>
                 {message.by}
               </Text>
             ) : null}
