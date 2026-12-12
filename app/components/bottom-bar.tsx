@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 import { Platform, Pressable, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { wordShown } from '../lib/bar-look';
 import { BAR_EDGE, BAR_HREFS, BAR_LABELS, BAR_ROOM, CLEAR_BAR_ROOM, barEdge, barTabs, clearTabSize, shownTab, type BarTab } from '../lib/bottom-bar';
 import { t } from '../lib/i18n';
 import { useModules } from '../lib/modules';
@@ -15,7 +16,8 @@ import { radius, withAlpha } from '../theme/colors';
 import { useTheme } from '../theme/context';
 import { gradientStyle } from './glass';
 import { GlassFloat, GlassUnder, useGlassBlurs } from './glass-blur';
-import { ChatsIcon, DevicesIcon, GearIcon, MoreIcon, PersonIcon, PhoneIcon, PhotoIcon } from './icons';
+import { BarSign, OutlineSign, takesWash } from './bar-sign';
+import { GearIcon } from './icons';
 import { Text } from './ui';
 
 // The bar at the foot of the main screens (#139, lib/bottom-bar.ts): a floating pill, glass under the
@@ -23,14 +25,6 @@ import { Text } from './ui';
 // in the accent's colours and a glow around it, and, where it floats over a list, the list darkens
 // under it, so the bar never reads as one more row passing by.
 
-function Sign({ tab, color }: { tab: BarTab; color: string }) {
-  if (tab === 'messages') return <ChatsIcon color={color} size={22} />;
-  if (tab === 'calls') return <PhoneIcon color={color} size={20} />;
-  if (tab === 'contacts') return <PersonIcon color={color} size={20} />;
-  if (tab === 'collection') return <PhotoIcon color={color} size={22} />;
-  if (tab === 'more') return <MoreIcon color={color} size={22} />;
-  return <DevicesIcon color={color} size={22} />;
-}
 
 /** The room the bar takes at the foot of a screen: more in Clear view, where its tabs are taller. */
 export function useBarRoom(): number {
@@ -67,8 +61,20 @@ function BarBody({ current: screen, unread = 0, flow = false }: { current: BarTa
   };
   // Blurred under it, the glass is see-through enough to show it; else nearly opaque over the list.
   const ground = glass ? withAlpha(colors.background, blurs ? 0.22 : 0.96) : colors.surface;
+  // The design chosen under Appearance → Bottom bar (#199); Clear view keeps its own.
+  const design = clear ? 'pill' : look.barDesign;
+  const pill = design === 'pill';
+  const float = design === 'float';
+  const flat = design === 'flat';
+  const dock = design === 'dock';
+  const foot = Math.max(insets.bottom, 10);
+  const wash = clear ? false : takesWash(look.barIcons);
+  // A sign in a box of its own (30 dp against 22) takes no room above and below, so the bar keeps its height.
+  const boxed = !clear && !takesWash(look.barIcons);
+  // A floating button has no blur under it, so it is never see-through: the list would show through its sign and word.
+  const buttonGround = glass ? withAlpha(colors.background, 0.96) : colors.surface;
   return (
-    <View pointerEvents="box-none" style={{ ...(flow ? { paddingTop: 6 } : { position: 'absolute' as const, left: 0, right: 0, bottom: 0 }), paddingBottom: Math.max(insets.bottom, 10), paddingHorizontal: 14, alignItems: 'center' }}>
+    <View pointerEvents="box-none" style={{ ...(flow ? { paddingTop: 6 } : { position: 'absolute' as const, left: 0, right: 0, bottom: 0 }), paddingBottom: flat ? 0 : foot, paddingHorizontal: flat ? 0 : 14, alignItems: 'center' }}>
       {/* Over a list, it darkens toward the foot under the bar. */}
       {flow ? null : (
         <View
@@ -83,29 +89,32 @@ function BarBody({ current: screen, unread = 0, flow = false }: { current: BarTa
       <View
         style={[
           {
-            width: '100%',
-            maxWidth: 520,
+            width: dock ? undefined : '100%',
+            maxWidth: flat ? undefined : dock ? '100%' : 520,
             // A thin coloured frame (#177, his word on APK 132): one line, the glow softer.
-            padding: clear ? 2 : BAR_EDGE,
-            borderRadius: radius.lg + 6.5 + BAR_EDGE,
-            backgroundColor: clear ? colors.border : colors.primary,
-            boxShadow: clear ? undefined : `0px 10px 28px ${withAlpha(colors.primary, 0.3)}, 0px 0px 30px ${withAlpha(colors.primary, 0.14)}`,
+            padding: clear ? 2 : pill ? BAR_EDGE : dock ? 1 : 0,
+            borderRadius: flat ? 0 : radius.lg + 6.5 + BAR_EDGE,
+            backgroundColor: clear || dock ? colors.border : pill ? colors.primary : 'transparent',
+            boxShadow: clear || float || flat ? undefined : dock ? '0px 10px 26px rgba(0, 0, 0, 0.35)' : `0px 10px 28px ${withAlpha(colors.primary, 0.3)}, 0px 0px 30px ${withAlpha(colors.primary, 0.14)}`,
           },
-          clear ? null : gradientStyle(barEdge(colors.primary)),
+          flat ? { borderTopWidth: 1, borderTopColor: colors.border } : null,
+          clear || !pill ? null : gradientStyle(barEdge(colors.primary)),
         ]}
       >
       <View
         accessibilityRole="tablist"
         style={{
           flexDirection: 'row',
-          padding: 5,
-          borderRadius: radius.lg + 6.5,
-          backgroundColor: ground,
-          boxShadow: 'inset 0px 1px 0px rgba(255, 255, 255, 0.10)',
-          overflow: blurs ? 'hidden' : undefined,
+          padding: float ? 0 : 5,
+          gap: float ? 6 : dock ? 2 : 0,
+          paddingBottom: flat ? foot : float ? 0 : 5,
+          borderRadius: flat ? 0 : radius.lg + 6.5,
+          backgroundColor: float ? 'transparent' : ground,
+          boxShadow: float ? undefined : 'inset 0px 1px 0px rgba(255, 255, 255, 0.10)',
+          overflow: blurs && !float ? 'hidden' : undefined,
         }}
       >
-        <GlassUnder radius={radius.lg + 6.5} />
+        {float ? null : <GlassUnder radius={flat ? 0 : radius.lg + 6.5} />}
         {tabs.map((tab) => {
           const on = tab === current;
           const color = on ? colors.primary : colors.textMuted;
@@ -117,37 +126,46 @@ function BarBody({ current: screen, unread = 0, flow = false }: { current: BarTa
               accessibilityState={{ selected: on }}
               accessibilityLabel={tab === 'messages' && unread > 0 ? `${t(BAR_LABELS[tab])}, ${unread}` : t(BAR_LABELS[tab])}
               style={({ pressed }) => ({
-                flex: 1,
+                flex: dock ? undefined : 1,
+                // A small capsule gives way before it is wider than the screen: its words are cut, never its last tab.
+                flexShrink: dock ? 1 : undefined,
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: 3,
-                paddingVertical: 6,
+                paddingVertical: float ? 9 : 6,
+                // A small capsule: as narrow as its signs, but never under a finger's width.
+                ...(dock ? { minWidth: 48, paddingHorizontal: 4 } : null),
+                // Floating: each tab a button of its own on the look's surface.
+                ...(float ? { backgroundColor: buttonGround, borderWidth: 1, borderColor: colors.border, boxShadow: '0px 6px 16px rgba(0, 0, 0, 0.22)' } : null),
                 borderRadius: radius.lg,
                 opacity: pressed ? 0.7 : 1,
                 // Clear view: the chosen tab framed, not by colour alone.
                 ...(clear ? { minHeight: 56, borderWidth: 2, borderColor: on ? colors.primary : 'transparent', backgroundColor: pressed ? colors.surfacePressed : on ? colors.surfaceAlt : 'transparent' } : null),
               })}
             >
-              <View style={[{ paddingHorizontal: 14, paddingVertical: 4, borderRadius: radius.chip, backgroundColor: on && !clear ? withAlpha(colors.primary, 0.16) : 'transparent' }, on && !clear ? litPill(colors.primary) : null]}>
-                <Sign tab={tab} color={color} />
+              <View style={[{ paddingHorizontal: dock ? 8 : 14, paddingVertical: boxed ? 0 : 4, borderRadius: radius.chip, backgroundColor: on && wash ? withAlpha(colors.primary, 0.16) : 'transparent' }, on && wash ? litPill(colors.primary) : null]}>
+                {clear ? <OutlineSign tab={tab} color={color} /> : <BarSign tab={tab} on={on} icons={look.barIcons} colours={look.barColours} />}
                 {tab === 'messages' && unread > 0 ? (
-                  <View style={{ position: 'absolute', top: -2, right: 4, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ position: 'absolute', top: -3, right: 3, minWidth: 20, height: 20, paddingHorizontal: 4, borderRadius: 10, backgroundColor: colors.primary, borderWidth: 1.5, borderColor: glass ? colors.background : colors.surface, alignItems: 'center', justifyContent: 'center' }}>
                     <Text variant="caption" color={colors.onPrimary} style={{ fontSize: 11, fontWeight: '700' }}>
                       {unread > 99 ? '99+' : String(unread)}
                     </Text>
                   </View>
                 ) : null}
               </View>
-              <Text
-                variant="caption"
-                numberOfLines={1}
-                adjustsFontSizeToFit={clear}
-                color={on || clear ? colors.text : colors.textMuted}
-                // Clear view scales every text by its size (theme/clear.ts): 17 sp at «Large».
-                style={{ fontSize: clear ? clearTabSize(width) / CLEAR_TEXT_SCALE : 11, fontWeight: on ? '700' : clear ? '600' : '500' }}
-              >
-                {t(BAR_LABELS[tab])}
-              </Text>
+              {/* The words as chosen (#199); a screen reader is told the tab's name either way. Clear view always shows them. */}
+              {clear || wordShown(look.barWords, on) ? (
+                <Text
+                  variant="caption"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit={clear}
+                  color={on || clear ? colors.text : colors.textMuted}
+                  // Clear view scales every text by its size (theme/clear.ts): 17 sp at «Large».
+                  style={{ fontSize: clear ? clearTabSize(width) / CLEAR_TEXT_SCALE : 11, fontWeight: on ? '700' : clear ? '600' : '500' }}
+                >
+                  {t(BAR_LABELS[tab])}
+                </Text>
+              ) : null}
             </Pressable>
           );
         })}
@@ -177,6 +195,8 @@ export function SideRail({ current: screen, unread = 0 }: { current: BarTab; unr
     if (tab === 'messages') router.dismissTo('/' as Href);
     else router.navigate(BAR_HREFS[tab] as Href);
   };
+  // The icon set and colours chosen for the bar (#199) are the rail's too; its design and words stay.
+  const wash = look.clear || takesWash(look.barIcons);
   const item = (key: string, label: string, on: boolean, sign: ReactNode, onPress: () => void, badge = 0) => (
     <Pressable
       key={key}
@@ -186,7 +206,7 @@ export function SideRail({ current: screen, unread = 0 }: { current: BarTab; unr
       accessibilityLabel={badge > 0 ? `${label}, ${badge}` : label}
       style={({ pressed }) => ({ alignItems: 'center', gap: 3, paddingVertical: 8, width: '100%', opacity: pressed ? 0.7 : 1 })}
     >
-      <View style={[{ paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.chip, backgroundColor: on ? withAlpha(colors.primary, 0.16) : 'transparent' }, on ? litPill(colors.primary) : null]}>
+      <View style={[{ paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.chip, backgroundColor: on && wash ? withAlpha(colors.primary, 0.16) : 'transparent' }, on && wash ? litPill(colors.primary) : null]}>
         {sign}
         {badge > 0 ? (
           <View style={{ position: 'absolute', top: -2, right: 2, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
@@ -214,7 +234,7 @@ export function SideRail({ current: screen, unread = 0 }: { current: BarTab; unr
         borderRightColor: colors.border,
       }}
     >
-      {tabs.map((tab) => item(tab, t(BAR_LABELS[tab]), tab === current, <Sign tab={tab} color={tab === current ? colors.primary : colors.textMuted} />, () => go(tab), tab === 'messages' ? unread : 0))}
+      {tabs.map((tab) => item(tab, t(BAR_LABELS[tab]), tab === current, look.clear ? <OutlineSign tab={tab} color={tab === current ? colors.primary : colors.textMuted} /> : <BarSign tab={tab} on={tab === current} icons={look.barIcons} colours={look.barColours} />, () => go(tab), tab === 'messages' ? unread : 0))}
       <View style={{ flex: 1 }} />
       {item('settings', t('Settings'), false, <GearIcon color={colors.textMuted} size={22} />, () => router.push('/settings' as Href))}
     </View>

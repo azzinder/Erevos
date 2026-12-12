@@ -85,7 +85,7 @@ test('its own choices: three letter sizes, stronger contrast, still screens', ()
   }
   // Commissioner, only in Clear view, once loaded.
   const context = read('theme/context.tsx');
-  assert.match(read('theme/fonts.ts'), /applyStyle\(look\.style, styleFonts\(look\.style\), look\.look, look\.font\);\n  if \(look\.clear\) shape\.fonts = clearFonts\(\);/);
+  assert.match(read('theme/fonts.ts'), /applyStyle\(look\.style, styleFonts\(look\.style\), look\.look, letters\);[\s\S]*?if \(look\.clear\) \{\n[^\n]*\n\s+shape\.fonts = clearFonts\(\);\n\s+shape\.weights = \{ name: null, title: null, body: null \};/);
   assert.match(context, /applyLookShape\(look\);/);
   // Leaving a chat sets the space's shape wholly again, so Clear view's letters stay (FABLE! φ1).
   const chat = read('theme/chat-theme.tsx');

@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { isDarkGround, rawAccent, takesGlass } from '../theme/colors';
 import { useTheme } from '../theme/context';
+import { shownWallpaper } from '../theme/readies';
 import { backdropKind, frostedWall, glassHaze, glassPane, glassSide, glowLayer, paneFrame, wallLayers, type GlassSide } from '../theme/glass';
 
 import { gradientStyle } from './glass';
@@ -170,7 +171,9 @@ function Pane({ spec, top, width, height }: { spec: BackdropSpec; top: number; w
 /** The backdrop the open look asks for, or null (flat, not Nocturne). */
 export function useBackdropSpec(): BackdropSpec | null {
   const { look, scheme, colors } = useTheme();
-  const kind = backdropKind(look.style, look.look, look.wallpaper);
+  // The wallpaper chosen, or a ready-made look's own (theme/readies.ts).
+  const wallpaper = shownWallpaper(look);
+  const kind = backdropKind(look.style, look.look, wallpaper);
   if (!kind) return null;
   const side = glassSide(scheme);
   const accent = rawAccent(look.style, scheme, look.palette, look.customAccent);
@@ -179,7 +182,7 @@ export function useBackdropSpec(): BackdropSpec | null {
     // Under glass the pattern lies where the glass's wallpaper would, on its ground; else on the style's.
     const glass = look.look === 'glass' && takesGlass(look.style);
     const ground = glass ? wallLayers(side, accent).base : colors.background;
-    pattern = { name: look.wallpaper as Pattern, ground, dark: isDarkGround(ground), glass, photo: look.wallpaperPhoto, blur: look.wallpaperBlur };
+    pattern = { name: wallpaper as Pattern, ground, dark: isDarkGround(ground), glass, photo: look.wallpaperPhoto, blur: look.wallpaperBlur };
   }
   return { kind, side, accent, sheet: kind === 'wall' && look.glassKind === 'sheet', pattern };
 }

@@ -115,7 +115,8 @@ import type { UpdateEdition } from '../lib/update-channel';
 import { space as gap } from '../theme/colors';
 import { ThemeProvider, useMotion, useTheme } from '../theme/context';
 import { screenAnimation } from '../lib/motion';
-import { ensureStyleFonts } from '../theme/fonts';
+import { ensureChosenFonts, ensureStyleFonts } from '../theme/fonts';
+import { shownFont } from '../theme/readies';
 import { loadSettingsShared, lookFrom, lookToShare, onSettingCame, onSettingNow, settingChanged, shareLanguage } from '../lib/sync/settings';
 import { DEFAULT_LOOK, loadLockScreenLook, saveLockScreenLook, type Look } from '../theme/look';
 import { keepPrivate, lockKeeps, sayScreenPrivacy } from '../lib/screen-privacy';
@@ -245,7 +246,8 @@ export default function RootLayout() {
 
   // A look is shown once its style's fonts are ready, so no screen shows without them.
   const show = useCallback(async (next: Look) => {
-    await ensureStyleFonts(next.style);
+    // And the narrow or rounded letters, where the look is set in them (FABLE! ν3): no flash of the phone's own at a start.
+    await Promise.all([ensureStyleFonts(next.style), ensureChosenFonts(shownFont(next))]);
     setLook(next);
   }, []);
 

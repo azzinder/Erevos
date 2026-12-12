@@ -7,6 +7,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, useColorScheme, View } from 'react-native';
 
+import { BarChoice } from '../components/bar-choice';
 import { LauncherIcons } from '../components/launcher-icons';
 import { TouchChoice } from '../components/touch-choice';
 import { WidgetOrder } from '../components/widget-order';
@@ -18,9 +19,9 @@ import {
   FRAME_TEXTS,
   frameTextChoices,
   CUSTOM_GROUNDS,
+  isDarkGround,
   followsTheme,
-  isWarmPaper,
-  WARM_PAPER,
+  palettes,
   isFixed,
   isScene,
   takesGlass,
@@ -37,6 +38,7 @@ import {
   type ThemePref,
 } from '../theme/colors';
 import { bubbleStyles } from '../theme/bubbles';
+import { READIES, READY_NAMES, readyOf, twinGround, type ReadyName } from '../theme/readies';
 import { CLEAR_SIZES, type ClearSize } from '../theme/clear';
 import { useStyles, useTheme } from '../theme/context';
 import { GLASS_KINDS, LOOK_NAMES, type GlassKind, type LookName } from '../theme/glass';
@@ -44,7 +46,7 @@ import { mark, t } from '../lib/i18n';
 import { pickWallpaper } from '../lib/pick-avatar';
 import { savePhoto } from '../lock/avatar-photos';
 import { phoneTones } from '../modules/erevos-look';
-import { BUBBLE_SHAPES, FONT_CHOICES, TEXT_SIZES, WALLPAPER_BLUR_STEP, WALLPAPERS, type BubbleShape, type FontChoice, type TextSize, type Wallpaper } from '../theme/look';
+import { BODY_WEIGHTS, BUBBLE_SHAPES, DEFAULT_LOOK, FONT_CHOICES, STRONG_WEIGHTS, TEXT_SIZES, WALLPAPER_BLUR_STEP, WALLPAPERS, type BubbleShape, type FontChoice, type TextSize, type Wallpaper, type WeightChoice } from '../theme/look';
 
 // Appearance, as in LPHL FASOULI's settings: flat or glass (as on lphl.nekten.eu), the style,
 // light or dark, the colours (the style's own, one of the twelve LPHL palettes, or a colour of
@@ -68,7 +70,37 @@ const STYLE_LABELS: Record<StyleName, string> = { classic: 'Classic', modernist:
 };
 const FACE_SHAPE_LABELS: Record<FaceShape, string> = { circle: mark('Circle'), soft: mark('Rounded square'), square: mark('Square'), leaf: mark('Leaf') };
 const BUBBLE_LABELS: Record<BubbleShape, string> = { round: mark('Round'), square: mark('Square'), line: mark('Line') };
-const FONT_LABELS: Record<FontChoice, string> = { style: mark("The style's own"), sans: mark("The phone's"), serif: mark('Serif'), mono: mark('Monospace') };
+const FONT_LABELS: Record<FontChoice, string> = { style: mark("The style's own"), sans: mark("The phone's"), tight: mark('Narrow'), round: mark('Rounded'), serif: mark('Serif'), mono: mark('Monospace') };
+/** The letters each style is set in, said beside «The style's own» so the choice does not look as if it did nothing (#198). */
+const STYLE_LETTERS: Record<StyleName, string> = { classic: mark("The phone's"), modernist: mark('Narrow'), nocturne: 'Inter', neon: mark('Narrow'), matrix: mark('Monospace'), paper: mark('Serif'), aurora: 'Inter', material: mark("The phone's"), custom: mark("The phone's") };
+/** The weights by name: for names and titles 500 is the plain one, for the text 400 is. */
+const STRONG_WEIGHT_LABELS: Record<WeightChoice, string> = { style: mark("The style's own"), '300': mark('Thin'), '400': mark('Normal'), '500': mark('Normal'), '700': mark('Bold'), '800': mark('Very bold') };
+const BODY_WEIGHT_LABELS: Record<WeightChoice, string> = { ...STRONG_WEIGHT_LABELS, '500': mark('Medium') };
+/** One line on each style and each ready-made look, beside its colours (#198). */
+const STYLE_LINES: Record<StyleName, string> = {
+  classic: mark('Warm and calm, with gold. The first look of Erevos.'),
+  modernist: mark('Strict, with square corners and a red mark. Narrow, heavy letters.'),
+  nocturne: mark('Night blue with violet. Thin, quiet letters.'),
+  neon: mark('Lit signs in a dark city. The titles glow.'),
+  matrix: mark('A green terminal. Everything in typewriter letters.'),
+  paper: mark('Old paper with blue ink and the letters of a book.'),
+  aurora: mark('Light, with a soft aurora behind and violet.'),
+  material: mark("Your phone's own colors, made from its wallpaper."),
+  custom: mark('A background and an accent of your own choosing.'),
+};
+// Proper names stay as they are; the rest is translated where it is shown.
+const READY_LABELS: Record<ReadyName, string> = { offset: 'Offset', riso: 'Riso', kraft: 'Kraft', newsprint: mark('Newsprint'), blueprint: mark('Blueprint'), amber: 'Amber', frost: 'Frost', eink: 'E-ink', redroom: mark('Red room') };
+const READY_LINES: Record<ReadyName, string> = {
+  offset: mark('Flat warm paper with orange and round bubbles.'),
+  riso: mark('As a risograph print: white paper, blue ink, fine dots.'),
+  kraft: mark('Brown wrapping paper, dark ink, a teal mark.'),
+  newsprint: mark('Grey newsprint, black ink, a red headline. The letters of a book.'),
+  blueprint: mark("An engineer's drawing: deep blue, white lines, a grid."),
+  amber: mark('A terminal in amber, as on an old screen.'),
+  frost: mark('A terminal in icy blue on deep blue.'),
+  eink: mark('As electronic paper: black on grey.'),
+  redroom: mark('Red on black: easy on the eyes at night.'),
+};
 const CLEAR_SIZE_LABELS: Record<ClearSize, string> = { large: mark('Large'), larger: mark('Larger'), largest: mark('Very large') };
 const TEXT_SIZE_LABELS: Record<TextSize, string> = { small: mark('Small'), normal: mark('Normal'), large: mark('Large'), larger: mark('Larger') };
 const WALLPAPER_LABELS: Record<Wallpaper, string> = {
@@ -142,7 +174,42 @@ function PaletteTile({ choice, style, scheme, selected, onPress }: {
 }
 
 // The parts of the Appearance screen that open alone from Settings (lib/settings.ts), by their titles.
-const PARTS = { style: mark('Style and colours'), wallpaper: mark('Wallpaper'), messages: mark('Messages'), icons: mark('Launcher icons'), widget: mark('Widget'), touch: mark('Vibrate on touch') };
+/** A Custom's colours as its card shows them: its ground, a tile on it, its accent and its text. */
+function readySwatch(ground: string, accent: string): string[] {
+  const c = buildColors('custom', isDarkGround(ground) ? 'dark' : 'light', DEFAULT_LOOK.palette, { ...DEFAULT_LOOK, customGround: ground, customAccent: accent });
+  return [c.background, c.surfaceAlt, c.primary, c.text];
+}
+
+/** A style or a ready-made look as a card (#198): its colours, its name, a line on it, and whether it follows the Theme. */
+function ReadyCard({ name, line, tag, swatch, chosen, onPress, colors, styles }: { name: string; line: string; tag: string; swatch: string[]; chosen: boolean; onPress: () => void; colors: Colors; styles: ReturnType<typeof makeStyles> }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="radio"
+      accessibilityState={{ checked: chosen, selected: chosen }}
+      accessibilityLabel={name}
+      accessibilityHint={`${line} ${tag}`}
+      style={({ pressed }) => [styles.ready, { borderColor: chosen ? colors.primary : colors.border, borderWidth: chosen ? 3 : 1 }, pressed && { opacity: 0.8 }]}
+    >
+      <View style={styles.readyDots}>
+        {swatch.map((hex, i) => (
+          <View key={i} style={[styles.readyDot, { backgroundColor: hex, borderColor: colors.border }]} />
+        ))}
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text variant="bodyStrong">{chosen ? `✓ ${name}` : name}</Text>
+        <Text variant="caption" tone="muted">
+          {line}
+        </Text>
+        <Text variant="caption" tone="faint" style={styles.readyTag}>
+          {tag}
+        </Text>
+      </View>
+    </Pressable>
+  );
+}
+
+const PARTS = { style: mark('Style and colours'), wallpaper: mark('Wallpaper'), messages: mark('Messages'), bar: mark('Bottom bar'), icons: mark('Launcher icons'), widget: mark('Widget'), touch: mark('Vibrate on touch') };
 type Part = keyof typeof PARTS;
 const partOf = (part: unknown): Part | null => (typeof part === 'string' && part in PARTS ? (part as Part) : null);
 
@@ -182,9 +249,9 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
   // them for the style chosen before. Custom's colours are its background and accent, chosen here.
   // Material You's are the phone's, and only the text on coloured areas waits.
   const nocturne = isFixed(look.style);
-  // «Warm paper» is a Custom that follows the Theme setting (theme/colors.ts WARM_PAPER).
-  const ownScheme = !followsTheme(look.style) && !(look.style === 'custom' && isWarmPaper(look.customGround));
-  const warmPaper = look.style === 'custom' && isWarmPaper(look.customGround) && look.customAccent.toUpperCase() === WARM_PAPER.accent && look.look === 'flat' && look.bubbles === 'round';
+  // A ready-made look with a dark paper of its own is a Custom that follows the Theme setting (theme/readies.ts).
+  const ownScheme = !followsTheme(look.style) && !(look.style === 'custom' && twinGround(look.customGround));
+  const ready = readyOf(look.style, look.customGround, look.customAccent);
   const custom = look.style === 'custom';
   const material = look.style === 'material';
   const scene = !takesGlass(look.style);
@@ -286,35 +353,55 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
         ))}
       </Row>
 
-      {/* Ready-made (#182, from Offset): one tap sets the look, the style, its colours and the bubbles. */}
+      {/* Ready-made (#198): every style and every ready-made look as a card, with its colours and a line on it. */}
       <SectionTitle title={t('Ready-made')} />
-      <Pressable
-        onPress={() => setLook({ style: 'custom', look: 'flat', bubbles: 'round', customGround: WARM_PAPER.light, customAccent: WARM_PAPER.accent })}
-        accessibilityRole="radio"
-        accessibilityState={{ checked: warmPaper, selected: warmPaper }}
-        accessibilityLabel={t('Warm paper')}
-        accessibilityHint={t('Flat, warm paper and an orange accent, round bubbles; light or dark as the Theme says.')}
-        style={({ pressed }) => [styles.ready, { borderColor: warmPaper ? colors.primary : colors.border, borderWidth: warmPaper ? 3 : 1 }, pressed && { opacity: 0.8 }]}
-      >
-        <View style={styles.readyDots}>
-          {[WARM_PAPER.light, WARM_PAPER.dark, WARM_PAPER.accent].map((hex) => (
-            <View key={hex} style={[styles.readyDot, { backgroundColor: hex, borderColor: colors.border }]} />
-          ))}
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text variant="bodyStrong">{warmPaper ? `✓ ${t('Warm paper')}` : t('Warm paper')}</Text>
-          <Text variant="caption" tone="muted">
-            {t('Flat, warm paper and an orange accent, round bubbles; light or dark as the Theme says.')}
-          </Text>
-        </View>
-      </Pressable>
-
-      <SectionTitle title={t('Style')} />
-      <Row wrap>
-        {STYLES.filter((st) => st !== 'material' || phoneColors || material).map((st) => (
-          <Chip key={st} label={t(STYLE_LABELS[st])} selected={look.style === st} onPress={() => (st !== look.style ? setLook({ style: st }) : undefined)} />
-        ))}
-      </Row>
+      <View accessibilityRole="radiogroup" style={{ gap: space.sm }}>
+        {STYLES.filter((st) => st !== 'custom' && (st !== 'material' || phoneColors || material)).map((st) => {
+          const p = palettes[st];
+          const here = st === 'material' ? [colors.background, colors.surface, colors.primary] : null;
+          return (
+            <ReadyCard
+              key={st}
+              name={t(STYLE_LABELS[st])}
+              line={t(STYLE_LINES[st])}
+              tag={followsTheme(st) ? t('Follows the Theme') : st === 'paper' || st === 'aurora' ? t('Always light') : t('Always dark')}
+              swatch={here ?? (followsTheme(st) ? [p.light.background, p.dark.background, p.light.primary] : [p.dark.background, p.dark.surface, p.dark.primary])}
+              chosen={look.style === st}
+              onPress={() => (st !== look.style ? setLook({ style: st }) : undefined)}
+              colors={colors}
+              styles={styles}
+            />
+          );
+        })}
+        {READY_NAMES.map((name) => {
+          const r = READIES[name];
+          return (
+            <ReadyCard
+              key={name}
+              name={t(READY_LABELS[name])}
+              line={t(READY_LINES[name])}
+              tag={r.dark ? t('Follows the Theme') : isDarkGround(r.ground) ? t('Always dark') : t('Always light')}
+              swatch={r.dark ? [r.ground, r.dark, r.accent, r.darkAccent ?? r.accent] : readySwatch(r.ground, r.accent)}
+              chosen={ready === name}
+              // Its letters, bubbles and wallpaper come with it and leave with it (theme/look.ts changeLook).
+              onPress={() => setLook({ style: 'custom', customGround: r.ground, customAccent: r.accent })}
+              colors={colors}
+              styles={styles}
+            />
+          );
+        })}
+        <ReadyCard
+          name={t(STYLE_LABELS.custom)}
+          // While a ready-made look stands, Custom is one colour away: said here, as the card alone changes nothing then.
+          line={ready ? t('Change the background or the accent below and it is yours.') : t(STYLE_LINES.custom)}
+          tag={isDarkGround(look.customGround) ? t('Always dark') : t('Always light')}
+          swatch={ready ? [colors.background, colors.surface] : readySwatch(look.customGround, look.customAccent)}
+          chosen={custom && !ready}
+          onPress={() => (look.style !== 'custom' ? setLook({ style: 'custom' }) : undefined)}
+          colors={colors}
+          styles={styles}
+        />
+      </View>
       {material ? (
         <Text variant="caption" tone="faint">
           {phoneColors
@@ -427,7 +514,33 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
         ))}
       </Row>
       <Text variant="caption" tone="faint">
+        {t("«The style's own» is now: {letters}. Choosing the same letters again changes nothing.", { letters: t(ready && READIES[ready].font !== 'style' ? FONT_LABELS[READIES[ready].font] : STYLE_LETTERS[look.style]) })}
+      </Text>
+      <Text variant="caption" tone="faint">
         {t("Serif letters have small strokes at their ends, as in books; in monospace every letter is as wide, as on a typewriter.")}
+      </Text>
+
+      {/* How heavy names, titles and the text are, each by itself (#198). */}
+      <SectionTitle title={t('Weight of names')} />
+      <Row wrap>
+        {STRONG_WEIGHTS.map((w) => (
+          <Chip key={w} label={t(STRONG_WEIGHT_LABELS[w])} selected={look.nameWeight === w} onPress={() => setLook({ nameWeight: w })} />
+        ))}
+      </Row>
+      <SectionTitle title={t('Weight of titles')} />
+      <Row wrap>
+        {STRONG_WEIGHTS.map((w) => (
+          <Chip key={w} label={t(STRONG_WEIGHT_LABELS[w])} selected={look.titleWeight === w} onPress={() => setLook({ titleWeight: w })} />
+        ))}
+      </Row>
+      <SectionTitle title={t('Weight of the text')} />
+      <Row wrap>
+        {BODY_WEIGHTS.map((w) => (
+          <Chip key={w} label={t(BODY_WEIGHT_LABELS[w])} selected={look.bodyWeight === w} onPress={() => setLook({ bodyWeight: w })} />
+        ))}
+      </Row>
+      <Text variant="caption" tone="faint">
+        {t('Names are the strong line of each row, titles the greeting and the headings, the text the messages and the line under a name. A style with letters of its own has three weights, so two choices can look alike there.')}
       </Text>
         </>
       ) : null}
@@ -534,6 +647,8 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
         </Text>
       )}
 
+      {/* The bar at the foot of the main screens (#199): the space's, not a chat's. */}
+      {top || !shows('bar') ? null : <BarChoice titled={!part} />}
       {/* The phone's launcher icons and widget: not a chat's look (Android only). */}
       {top || !shows('icons') ? null : <LauncherIcons titled={!part} />}
       {top || !shows('widget') ? null : <WidgetOrder titled={!part} />}
@@ -616,6 +731,9 @@ const makeStyles = (colors: Colors) =>
       gap: space.md,
       padding: space.md,
       borderRadius: radius.md,
+    },
+    readyTag: {
+      marginTop: 2,
     },
     readyDots: {
       flexDirection: 'row',

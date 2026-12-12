@@ -101,6 +101,7 @@ test('the chats on other networks draw both sides as tiles too, and ours with th
 test('the bar at the foot has a thin coloured frame (#177)', () => {
   assert.ok(BAR_EDGE < 1.5 && BAR_EDGE > 0);
   const bar = readFileSync(new URL('../components/bottom-bar.tsx', import.meta.url), 'utf8');
-  // Clear view draws a plain frame of 2 dp instead (Κ2).
-  assert.match(bar, /padding: clear \? 2 : BAR_EDGE,\n\s+borderRadius: radius\.lg \+ 6\.5 \+ BAR_EDGE,/);
+  // Clear view draws a plain frame of 2 dp instead (Κ2); the other designs of #199 have their own.
+  assert.match(bar, /padding: clear \? 2 : pill \? BAR_EDGE : dock \? 1 : 0,\n\s+borderRadius: flat \? 0 : radius\.lg \+ 6\.5 \+ BAR_EDGE,/);
+  assert.match(bar, /clear \|\| !pill \? null : gradientStyle\(barEdge\(colors\.primary\)\)/);
 });

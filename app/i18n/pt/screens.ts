@@ -403,8 +403,6 @@ export const screens: Record<string, string> = {
   "Faces of people": "Rostos das pessoas",
   "Faces of groups": "Rostos dos grupos",
   "Ready-made": "Prontos",
-  "Warm paper": "Papel quente",
-  "Flat, warm paper and an orange accent, round bubbles; light or dark as the Theme says.": "Plano, papel quente e um destaque laranja, balões redondos; claro ou escuro conforme o Tema.",
   "Call {name} back": "Ligar de volta a {name}",
   "Starred": "Com estrela",
   "Waits here": "Aguarda aqui",

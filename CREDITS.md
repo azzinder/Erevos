@@ -51,6 +51,7 @@ Copied into Erevos or used by it, but not installed as packages.
 <!-- other:start -->
 - **Fonts: Inter and Inter Tight.** Copyright The Inter Project Authors ([Inter](https://github.com/rsms/inter) and [Inter Tight](https://github.com/rsms/inter-tight), by Rasmus Andersson), under the SIL Open Font License 1.1. The app carries the font files that Expo packages as `@expo-google-fonts/inter` and `@expo-google-fonts/inter-tight` (MIT for the packaging, OFL for the fonts; the licence text is in each package as `LICENSE_FONT`) and loads them in `app/theme/fonts.ts`.
 - **Font: Commissioner.** Copyright The Commissioner Project Authors ([Commissioner](https://github.com/kosbarts/Commissioner), by Kostas Bartsokas), under the SIL Open Font License 1.1. The app carries the font files that Expo packages as `@expo-google-fonts/commissioner` (MIT for the packaging, OFL for the fonts) and loads them in `app/theme/fonts.ts`, only while Clear view is on.
+- **Font: Comfortaa.** Copyright 2011 The Comfortaa Project Authors ([Comfortaa](https://github.com/alexeiva/comfortaa), by Johan Aakerlund), under the SIL Open Font License 1.1. The app carries the font files that Expo packages as `@expo-google-fonts/comfortaa` (MIT for the packaging, OFL for the fonts) and loads them in `app/theme/fonts.ts`, only while «Rounded» letters are chosen.
 - **Stickers: Tux.** Tux, the Linux penguin, was drawn by Larry Ewing with The GIMP, who allows the image to be used and modified provided that he and The GIMP are acknowledged. Erevos's Tux stickers (`app/lib/sticker-tux.ts`) are cut from the vector drawing in the [logos collection](https://github.com/gilbarbara/logos) by Gil Barbara and its contributors, which the comment at the top of that file records as CC0 1.0. Nothing is downloaded: each phone draws the stickers itself.
 - **Matrix emoji for checking a chat.** The 64 pictures and their names (`app/lib/sas-emoji.ts`) are the table in the [Matrix specification](https://github.com/matrix-org/matrix-spec) (`data-definitions/sas-emoji.json`, Apache-2.0, by The Matrix.org Foundation); the Greek names are added here.
 - **Installed on a relay, not shipped.** `deploy/relay/install.sh` installs [coturn](https://github.com/coturn/coturn) (the TURN server for calls, BSD-3-Clause, by the Coturn project) and [Caddy](https://github.com/caddyserver/caddy) (TLS certificates and the web front, Apache-2.0, by the Caddy authors) from the server's own package sources.
@@ -66,7 +67,7 @@ Every package the lockfiles hold, by part of Erevos, with its version, its licen
 
 ### The app's JavaScript packages
 
-Everything in `app/package-lock.json` that is not only for development: the packages the app is made of, and the tools Expo builds it with. 567 packages.
+Everything in `app/package-lock.json` that is not only for development: the packages the app is made of, and the tools Expo builds it with. 568 packages.
 
 | Package | Version | Licence |
 | --- | --- | --- |
@@ -144,6 +145,7 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [@babel/traverse](https://github.com/babel/babel) | 7.29.14 | MIT |
 | [@babel/types](https://github.com/babel/babel) | 7.29.14 | MIT |
 | [@element-hq/element-call-embedded](https://github.com/element-hq/element-call) | 0.29.0 | AGPL-3.0-only OR LicenseRef-Element-Commercial |
+| [@expo-google-fonts/comfortaa](https://github.com/expo/google-fonts) | 0.4.1 | MIT AND OFL-1.1 |
 | [@expo-google-fonts/commissioner](https://github.com/expo/google-fonts) | 0.4.1 | MIT AND OFL-1.1 |
 | [@expo-google-fonts/inter](https://github.com/expo/google-fonts) | 0.4.2 | MIT AND OFL-1.1 |
 | [@expo-google-fonts/inter-tight](https://github.com/expo/google-fonts) | 0.4.2 | MIT AND OFL-1.1 |
