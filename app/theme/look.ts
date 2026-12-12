@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import type { BarColours, BarDesign, BarIcons, BarWords } from '../lib/bar-look';
 import { DEFAULT_GROUP_SHAPE, DEFAULT_PERSON_SHAPE, FACE_SHAPES, type FaceShape } from '../lib/face-shape';
 import { secureGet, secureSet } from '../lib/secure';
 import { isPhotoRef, type PhotoRef } from '../lock/avatar-photos';
@@ -63,6 +64,11 @@ export interface Look {
   /** The shape of people's faces and of groups' (#182, lib/face-shape.ts). */
   personShape: FaceShape;
   groupShape: FaceShape;
+  /** The bar at the foot of the main screens (#199, lib/bar-look.ts): its icon set, colours, design and words. */
+  barIcons: BarIcons;
+  barColours: BarColours;
+  barDesign: BarDesign;
+  barWords: BarWords;
   /** Clear view was offered once on the home screen, for the phone's large letters (components/clear-offer.tsx). */
   clearOffered: boolean;
   /** Motion effects (#139, lib/motion.ts): cards that rise, sheets that slide, the wallpaper that moves; off
@@ -126,6 +132,10 @@ export const DEFAULT_LOOK: Look = {
   clearAskCall: true,
   personShape: DEFAULT_PERSON_SHAPE,
   groupShape: DEFAULT_GROUP_SHAPE,
+  barIcons: 'line',
+  barColours: 'accent',
+  barDesign: 'pill',
+  barWords: 'all',
   clearOffered: false,
 };
 
@@ -158,6 +168,11 @@ export function wallpaperBlurRadius(blur: number): number {
   return Math.round((checkedBlur(blur) / 100) * WALLPAPER_BLUR_MOST);
 }
 const HEX = /^#[0-9a-fA-F]{6}$/;
+// The bar's choices by name (lib/bar-look.ts lists them with their words; kept apart so this file reads no texts).
+const BAR_ICON_IDS: readonly BarIcons[] = ['line', 'filled', 'erevos', 'circle', 'ring', 'glass', 'neon'];
+const BAR_COLOUR_IDS: readonly BarColours[] = ['accent', 'erevos', 'rainbow', 'pastel', 'neon', 'sunset', 'sea'];
+const BAR_DESIGN_IDS: readonly BarDesign[] = ['pill', 'float', 'flat', 'dock'];
+const BAR_WORD_IDS: readonly BarWords[] = ['all', 'chosen', 'none'];
 
 /** The four choices a ready-made look sets for itself, as they were before it. */
 export type LookBefore = Partial<Pick<Look, 'font' | 'wallpaper' | 'bubbles' | 'look'>>;
@@ -216,6 +231,10 @@ export function checkedLook(value: unknown): Look {
     clearAskCall: o.clearAskCall !== false,
     personShape: pick(FACE_SHAPES, o.personShape, DEFAULT_PERSON_SHAPE),
     groupShape: pick(FACE_SHAPES, o.groupShape, DEFAULT_GROUP_SHAPE),
+    barIcons: pick(BAR_ICON_IDS, o.barIcons, 'line'),
+    barColours: pick(BAR_COLOUR_IDS, o.barColours, 'accent'),
+    barDesign: pick(BAR_DESIGN_IDS, o.barDesign, 'pill'),
+    barWords: pick(BAR_WORD_IDS, o.barWords, 'all'),
     clearOffered: o.clearOffered === true,
   };
 }

@@ -7,6 +7,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, useColorScheme, View } from 'react-native';
 
+import { BarChoice } from '../components/bar-choice';
 import { LauncherIcons } from '../components/launcher-icons';
 import { TouchChoice } from '../components/touch-choice';
 import { WidgetOrder } from '../components/widget-order';
@@ -208,7 +209,7 @@ function ReadyCard({ name, line, tag, swatch, chosen, onPress, colors, styles }:
   );
 }
 
-const PARTS = { style: mark('Style and colours'), wallpaper: mark('Wallpaper'), messages: mark('Messages'), icons: mark('Launcher icons'), widget: mark('Widget'), touch: mark('Vibrate on touch') };
+const PARTS = { style: mark('Style and colours'), wallpaper: mark('Wallpaper'), messages: mark('Messages'), bar: mark('Bottom bar'), icons: mark('Launcher icons'), widget: mark('Widget'), touch: mark('Vibrate on touch') };
 type Part = keyof typeof PARTS;
 const partOf = (part: unknown): Part | null => (typeof part === 'string' && part in PARTS ? (part as Part) : null);
 
@@ -646,6 +647,8 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
         </Text>
       )}
 
+      {/* The bar at the foot of the main screens (#199): the space's, not a chat's. */}
+      {top || !shows('bar') ? null : <BarChoice titled={!part} />}
       {/* The phone's launcher icons and widget: not a chat's look (Android only). */}
       {top || !shows('icons') ? null : <LauncherIcons titled={!part} />}
       {top || !shows('widget') ? null : <WidgetOrder titled={!part} />}

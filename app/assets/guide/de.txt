@@ -4946,6 +4946,7 @@ Text immer gut lesbar ist, auch auf Glas.
 
   **Warum:** Wer einen Blick auf das Telefon wirft, sieht einen Taschenrechner, keinen Messenger; das Passwort schützt
   weiterhin, was darin ist.
+- **Untere Leiste**: wie die Leiste am unteren Rand der Hauptbildschirme aussieht, gezeichnet, wie sie aussehen wird. **Symbolsatz**: **Umriss**, wie bisher, **Gefüllt**, **Erevos-Kacheln** (eine farbige Kachel mit weißem Zeichen, wie das Schloss auf dem Startbildschirm), **Kreise**, **Ringe**, **Glas** oder **Neon**. **Symbolfarben**: **In der Farbe des Aussehens**, **Erevos** (die Farben der Kacheln) oder eine Palette, die jedem Reiter seine eigene Farbe gibt. **Form der Leiste**: **Kapsel mit leuchtendem Rahmen**, wie bisher, **Schwebende Tasten**, **Fest am unteren Rand** oder **Kleine Kapsel**. **Wörter unter den Symbolen**: **Unter jedem Symbol**, **Nur unter dem gewählten** oder **Keine Wörter**. **Ursprüngliches Aussehen** stellt sie zurück, wie sie war. Die Leiste ändert sich nur, wenn du es hier wählst, die Klare Ansicht behält ihre eigene Leiste, und auch das Widget hat den Satz **Erevos-Kacheln** und die Farben **Erevos**.
 - **Widget** (Android): wie das Widget aussieht, so gezeichnet, wie es aussehen wird. **Symbolsatz**: die Form der
   Symbole (**Gefüllt**, wie bisher, **Kreise**, **Kacheln**, **Abgerundete Quadrate**, **Blasen**, **Ringe**,
   **Glas**, **Neon**, **Zweifarbig** oder **Umriss**). **Symbolfarben**: eine Palette, die jeder Taste ihre eigene

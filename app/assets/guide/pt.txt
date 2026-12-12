@@ -4641,6 +4641,7 @@ texto seja sempre bem legível, também sobre o vidro.
 
   **Por quê:** quem der uma olhada no celular vê uma calculadora, não um mensageiro; a senha continua guardando o que
   há dentro.
+- **Barra inferior**: como aparece a barra ao fundo dos ecrãs principais, desenhada como vai ficar. **Conjunto de ícones**: **Contorno**, como antes, **Preenchidos**, **Mosaicos Erevos** (um mosaico de cor com um sinal branco, como o Cadeado do ecrã inicial), **Círculos**, **Anéis**, **Vidro** ou **Neon**. **Cores dos ícones**: **Na cor do aspeto**, **Erevos** (as cores dos mosaicos) ou uma paleta que dá a cada separador a sua cor. **Desenho da barra**: **Cápsula com moldura luminosa**, como antes, **Botões flutuantes**, **Fixa em baixo** ou **Cápsula pequena**. **Palavras sob os ícones**: **Sob cada ícone**, **Só sob o escolhido** ou **Sem palavras**. **Aparência inicial** repõe-na como estava. A barra só muda quando o escolhes aqui, a Vista clara mantém a sua própria barra, e o widget também tem o conjunto **Mosaicos Erevos** e as cores **Erevos**.
 - **Widget** (Android): a aparência do widget, desenhado como vai ficar. **Conjunto de ícones**: a forma dos ícones
   (**Preenchidos**, como antes, **Círculos**, **Blocos**, **Quadrados arredondados**, **Bolhas**, **Anéis**,
   **Vidro**, **Neon**, **Bicolores** ou **Contorno**). **Cores dos ícones**: uma paleta que dá a cada botão a própria

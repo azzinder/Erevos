@@ -4471,6 +4471,7 @@ tekst uvijek bio dobro čitljiv, i na staklu.
 
   **Zašto:** ko god baci pogled na telefon vidi kalkulator, a ne aplikaciju za poruke; lozinka i dalje čuva ono što je
   unutra.
+- **Donja traka**: kako izgleda traka u dnu glavnih ekrana, nacrtana kako će izgledati. **Skup ikona**: **Obris**, kao prije, **Puni**, **Erevos pločice** (obojena pločica s bijelim znakom, kao Katanac na početnom ekranu), **Krugovi**, **Prstenovi**, **Staklo** ili **Neon**. **Boje ikona**: **U boji izgleda**, **Erevos** (boje pločica) ili paleta koja svakoj kartici daje njenu boju. **Oblik trake**: **Kapsula sa svijetlim okvirom**, kao prije, **Lebdeća dugmad**, **Pričvršćena dolje** ili **Mala kapsula**. **Riječi ispod ikona**: **Ispod svake ikone**, **Samo ispod odabrane** ili **Bez riječi**. **Početni izgled** je vraća kakva je bila. Traka se mijenja samo kad to ovdje odabereš, Jasan prikaz zadržava svoju traku, a i widget ima skup **Erevos pločice** i boje **Erevos**.
 - **Widget** (Android): kako widget izgleda, iscrtan onako kako će izgledati. **Skup ikona**: oblik ikona (**Puni**,
   kao prije, **Krugovi**, **Pločice**, **Zaobljeni kvadrati**, **Mjehurići**, **Prstenovi**, **Staklo**, **Neon**,
   **Dvobojni** ili **Obris**). **Boje ikona**: paleta koja svakom dugmetu daje njegovu boju (**Duga**, **Pastelno**,

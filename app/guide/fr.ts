@@ -4936,6 +4936,7 @@ pour que le texte se lise toujours bien, sur le verre aussi.
 
   **Pourquoi :** celui qui jette un œil au téléphone voit une calculatrice, pas une messagerie ; le mot de passe garde
   toujours ce qu’il y a dedans.
+- **Barre du bas** : l’apparence de la barre au pied des écrans principaux, dessinée telle qu’elle sera. **Jeu d’icônes** : **Contour**, comme avant, **Pleins**, **Tuiles Erevos** (une tuile de couleur avec un signe blanc, comme le Verrou de l’écran d’accueil), **Cercles**, **Anneaux**, **Verre** ou **Néon**. **Couleurs des icônes** : **Dans la couleur de l’apparence**, **Erevos** (les couleurs des tuiles) ou une palette qui donne à chaque onglet sa propre couleur. **Forme de la barre** : **Capsule au cadre lumineux**, comme avant, **Boutons flottants**, **Fixée en bas** ou **Petite capsule**. **Mots sous les icônes** : **Sous chaque icône**, **Seulement sous l’onglet choisi** ou **Aucun mot**. **Apparence initiale** la remet comme elle était. La barre ne change que si tu le choisis ici, la Vue claire garde sa propre barre, et le widget a lui aussi le jeu **Tuiles Erevos** et les couleurs **Erevos**.
 - **Widget** (Android) : l’apparence du widget, dessiné tel qu’il sera. **Jeu d’icônes** : la forme des icônes
   (**Pleins**, comme avant, **Cercles**, **Tuiles**, **Carrés arrondis**, **Bulles**, **Anneaux**, **Verre**,
   **Néon**, **Bicolores** ou **Contour**). **Couleurs des icônes** : une palette qui donne à chaque bouton sa propre

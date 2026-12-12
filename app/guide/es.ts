@@ -4678,6 +4678,7 @@ para que el texto siempre se lea bien, también sobre cristal.
 
   **Por qué:** quien eche un vistazo al teléfono ve una calculadora, no un mensajero; la contraseña sigue guardando lo
   que hay dentro.
+- **Barra inferior**: cómo se ve la barra al pie de las pantallas principales, dibujada como se verá. **Conjunto de iconos**: **Contorno**, como antes, **Rellenos**, **Baldosas Erevos** (una baldosa de color con un signo blanco, como el Candado de la pantalla de inicio), **Círculos**, **Anillos**, **Cristal** o **Neón**. **Colores de los iconos**: **En el color del aspecto**, **Erevos** (los colores de las baldosas) o una paleta que da a cada pestaña su propio color. **Diseño de la barra**: **Cápsula con marco luminoso**, como antes, **Botones flotantes**, **Fija abajo** o **Cápsula pequeña**. **Palabras bajo los iconos**: **Bajo cada icono**, **Solo bajo la elegida** o **Sin palabras**. **Aspecto inicial** la deja como estaba. La barra solo cambia cuando lo eliges aquí, la Vista clara mantiene su propia barra, y el widget también tiene el conjunto **Baldosas Erevos** y los colores **Erevos**.
 - **Widget** (Android): cómo se ve el widget, dibujado como se verá. **Conjunto de iconos**: la forma de los iconos
   (**Rellenos**, como antes, **Círculos**, **Baldosas**, **Cuadrados redondeados**, **Burbujas**, **Anillos**,
   **Cristal**, **Neón**, **Bicolor** o **Contorno**). **Colores de los iconos**: una paleta que da a cada botón su

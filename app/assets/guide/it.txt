@@ -4688,6 +4688,7 @@ perché il testo si legga sempre bene, anche sul vetro.
 
   **Perché:** chi dà un’occhiata al telefono vede una calcolatrice, non un messenger; la password protegge comunque
   ciò che c’è dentro.
+- **Barra in basso**: come appare la barra ai piedi delle schermate principali, disegnata come apparirà. **Set di icone**: **Contorno**, come prima, **Pieni**, **Tessere Erevos** (una tessera colorata con un segno bianco, come il Lucchetto della schermata iniziale), **Cerchi**, **Anelli**, **Vetro** o **Neon**. **Colori delle icone**: **Nel colore dell'aspetto**, **Erevos** (i colori delle tessere) o una tavolozza che dà a ogni scheda il suo colore. **Forma della barra**: **Capsula con cornice luminosa**, come prima, **Pulsanti sospesi**, **Fissa in basso** o **Capsula piccola**. **Parole sotto le icone**: **Sotto ogni icona**, **Solo sotto quella scelta** o **Nessuna parola**. **Aspetto iniziale** la riporta com'era. La barra cambia solo quando lo scegli qui, la Vista chiara mantiene la propria barra, e anche il widget ha il set **Tessere Erevos** e i colori **Erevos**.
 - **Widget** (Android): l’aspetto del widget, disegnato come apparirà. **Set di icone**: la forma delle icone
   (**Pieni**, come prima, **Cerchi**, **Riquadri**, **Quadrati arrotondati**, **Bolle**, **Anelli**, **Vetro**,
   **Neon**, **Bicolore** o **Contorno**). **Colori delle icone**: una tavolozza che dà a ogni pulsante il suo colore

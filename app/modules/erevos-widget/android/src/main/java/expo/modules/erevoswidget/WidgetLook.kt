@@ -27,13 +27,14 @@ internal class WidgetLook(val shape: String, val palette: String, val colour: St
     private const val PREFS = "erevos-widget"
     private const val LOOK = "look"
 
-    val SHAPES = listOf("filled", "circle", "tile", "squircle", "blob", "ring", "glass", "neon", "duo", "line")
+    val SHAPES = listOf("filled", "erevos", "circle", "tile", "squircle", "blob", "ring", "glass", "neon", "duo", "line")
     val LAYOUTS = listOf("bar", "big", "grid", "icons", "float", "dock")
     /** Shapes drawn on a coloured ground of their own. */
-    private val GROUNDED = setOf("circle", "tile", "squircle", "blob", "glass")
+    private val GROUNDED = setOf("erevos", "circle", "tile", "squircle", "blob", "glass")
 
     /** One colour for each button (Phone, SMS, Messages, Contacts, Camera), as two stops. */
     val PALETTES: Map<String, List<String>> = mapOf(
+      "erevos" to listOf("#5EE08A", "#19A34F", "#6AA8FF", "#2463EB", "#FF9FC0", "#E5487A", "#C99BFF", "#8B3FE6", "#FFC061", "#F28A12"),
       "rainbow" to listOf("#3DDC84", "#1F9D6B", "#5AA9FF", "#2F6FE0", "#A28BFF", "#6D5BD0", "#FFB35A", "#F28C28", "#FF7AA8", "#E5487A"),
       "pastel" to listOf("#BDF2D5", "#8FE0B8", "#BFDDFF", "#94C2FF", "#DCD2FF", "#BBA9FF", "#FFE0B8", "#FFC98F", "#FFD1E3", "#FFAACB"),
       "neon" to listOf("#39FF88", "#39FF88", "#2DE2FF", "#2DE2FF", "#C04BFF", "#C04BFF", "#FFE53B", "#FFE53B", "#FF3BA7", "#FF3BA7"),
@@ -222,13 +223,15 @@ internal class WidgetLook(val shape: String, val palette: String, val colour: St
         // A light shadow under the shape, as on the mock-up.
         if (shape != "glass") {
           val under = RectF(box).apply { offset(0f, 2 * dp) }
-          val shade = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x33000000; maskFilter = BlurMaskFilter(3 * dp, BlurMaskFilter.Blur.NORMAL) }
+          // «Erevos tiles» (#199): the shadow in the tile's own deep shade, as the tiles on home cast it.
+          val under0 = if (shape == "erevos" && !veil) withAlpha(mix(z, Color.BLACK, 0.5f), 0.45f) else 0x33000000
+          val shade = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = under0; maskFilter = BlurMaskFilter(3 * dp, BlurMaskFilter.Blur.NORMAL) }
           canvas.drawPath(outlineOf(under, dp), shade)
         }
         if (shape == "glass") paint.alpha = 0xB0
         canvas.drawPath(outlineOf(box, dp), paint)
-        if (shape == "glass" || shape == "tile") {
-          val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dp; color = if (shape == "glass") 0x73FFFFFF else 0x30FFFFFF }
+        if (shape == "glass" || shape == "tile" || shape == "erevos") {
+          val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dp; color = if (shape == "glass") 0x73FFFFFF else if (shape == "erevos") 0x38FFFFFF else 0x30FFFFFF }
           canvas.drawPath(outlineOf(RectF(box).apply { inset(dp / 2, dp / 2) }, dp), line)
         }
         drawGlyph(glyph, if (shape == "glass") Color.WHITE else onGround, 22 * dp)
@@ -244,6 +247,8 @@ internal class WidgetLook(val shape: String, val palette: String, val colour: St
     when (shape) {
       "circle" -> addOval(box, Path.Direction.CW)
       "tile" -> addRoundRect(box, 12 * dp, 12 * dp, Path.Direction.CW)
+      // A third of its side, as the tiles on home are rounded (components/shortcut-tile.tsx).
+      "erevos" -> addRoundRect(box, w * 0.32f, w * 0.32f, Path.Direction.CW)
       "glass" -> addRoundRect(box, 14 * dp, 14 * dp, Path.Direction.CW)
       "squircle" -> addRoundRect(box, w * 0.38f, w * 0.42f, Path.Direction.CW)
       // A bubble: each corner rounded its own way.

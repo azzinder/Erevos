@@ -4323,6 +4323,7 @@ always reads well, on glass too.
   the calculator then opens Erevos, as new, and Erevos's own icon comes back in its place.
 
   **Why:** whoever glances at the phone sees a calculator, not a messenger; the password still guards what is inside.
+- **Bottom bar**: how the bar at the foot of the main screens looks, drawn as it will look. **Icon set**: **Outline**, as before, **Filled**, **Erevos tiles** (a coloured tile with a white sign, as the Lock on the home screen), **Circles**, **Rings**, **Glass** or **Neon**. **Icon colours**: **In the look's colour**, **Erevos** (the tiles' own colours) or a palette that gives each tab its own colour. **Design of the bar**: **Capsule with a lit frame**, as before, **Floating buttons**, **Fixed at the foot** or **Small capsule**. **Words under the icons**: **Under every icon**, **Only under the chosen one** or **No words**. **First look** puts it back as it was. The bar changes only when you choose so here, Clear view keeps its own bar, and the widget has the **Erevos tiles** set and the **Erevos** colours too.
 - **Widget** (Android): how the widget looks, drawn as it will look. **Icon set**: the icons' shape (**Filled**, as
   before, **Circles**, **Tiles**, **Rounded squares**, **Bubbles**, **Rings**, **Glass**, **Neon**, **Two-tone** or
   **Outline**). **Icon colours**: a palette that gives each button its own colour (**Rainbow**, **Pastel**, **Neon**,
