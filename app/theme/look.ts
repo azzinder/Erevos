@@ -82,12 +82,17 @@ export interface Look {
   /** A chat's messages in Bubbles, or as a Thread: the time at the left, a line down with a dot for
    *  each message (his card 12-12). Clear view keeps its own thread. */
   chatView: ChatView;
+  /** In a chat's own look: Bubbles or Thread for that chat alone, or 'app' to read as the whole app
+   *  does (#209). The app's own look keeps 'app'. */
+  chatViewHere: ChatViewHere;
 }
 
 export type HomeView = 'list' | 'map';
 export const HOME_VIEWS: HomeView[] = ['list', 'map'];
 export type ChatView = 'bubbles' | 'thread';
 export const CHAT_VIEWS: ChatView[] = ['bubbles', 'thread'];
+export type ChatViewHere = 'app' | ChatView;
+export const CHAT_VIEWS_HERE: ChatViewHere[] = ['app', 'bubbles', 'thread'];
 
 export type Wallpaper = 'auto' | 'plain' | 'dots' | 'grid' | 'stripes' | 'stars' | 'bokeh' | 'gradient' | 'photo';
 export const WALLPAPERS: Wallpaper[] = ['auto', 'plain', 'dots', 'grid', 'stripes', 'stars', 'bokeh', 'gradient', 'photo'];
@@ -138,6 +143,7 @@ export const DEFAULT_LOOK: Look = {
   liveWhere: true,
   homeView: 'list',
   chatView: 'bubbles',
+  chatViewHere: 'app',
   clear: false,
   clearSize: 'large',
   clearStrong: false,
@@ -239,6 +245,7 @@ export function checkedLook(value: unknown): Look {
     liveWhere: o.liveWhere !== false,
     homeView: pick(HOME_VIEWS, o.homeView, 'list'),
     chatView: pick(CHAT_VIEWS, o.chatView, 'bubbles'),
+    chatViewHere: pick(CHAT_VIEWS_HERE, o.chatViewHere, 'app'),
     clear: o.clear === true,
     clearSize: pick(CLEAR_SIZES, o.clearSize, 'large'),
     clearStrong: o.clearStrong === true,

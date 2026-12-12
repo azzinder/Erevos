@@ -18,11 +18,11 @@ export interface ChatLook {
 // from its details) instead of the space's. Without one, the chat takes the space's look. The
 // shape tokens are module-level (theme/colors.ts): a chat's style sets them while it shows, and
 // leaving it sets the space's again for the screens under it.
-// The whole app's look, seen from inside a chat (#206): Easy-read view, Bubbles or Thread and the
-// motion are the app's, never a chat's own, so a chat's Appearance changes them here. Null outside a chat.
+// The whole app's look, seen from inside a chat: Bubbles or Thread as the app has it, for a chat that
+// reads as the app does (#209). Null outside a chat.
 const AppLook = createContext<Theme | null>(null);
 
-/** The whole app's look and how to change it, inside a chat with a look of its own or not; null outside one. */
+/** The whole app's look, inside a chat with a look of its own or not; null outside one. */
 export function useAppLook(): Theme | null {
   return useContext(AppLook);
 }
@@ -34,10 +34,11 @@ export function ChatTheme({ look, onChange, children }: {
 }) {
   const app = useTheme();
   const outer = app.look;
-  // The motion effects and the live line are the space's, whatever look the chat has (#139), and so
-  // is Bubbles or Thread (12-12): the chats all read one way.
-  // In Clear view every chat is drawn clear, whatever look of its own it has.
-  const shown = useMemo(() => (look && !outer.clear ? { ...look, motion: outer.motion, liveWhere: outer.liveWhere, chatView: outer.chatView, homeView: outer.homeView } : outer), [look, outer]);
+  // The motion effects and the live line are the space's, whatever look the chat has (#139). Bubbles
+  // or Thread is the chat's own when it chose one (#209: one chat as a Thread, the rest in Bubbles),
+  // else the app's. In Easy-read view every chat is drawn clear, whatever look of its own it has.
+  const own = look?.chatViewHere && look.chatViewHere !== 'app' ? look.chatViewHere : outer.chatView;
+  const shown = useMemo(() => (look && !outer.clear ? { ...look, motion: outer.motion, liveWhere: outer.liveWhere, homeView: outer.homeView, chatView: own } : outer), [look, outer, own]);
   // A style whose fonts are not loaded yet draws in the phone's own until they are.
   const [, loaded] = useState(0);
   useEffect(() => {

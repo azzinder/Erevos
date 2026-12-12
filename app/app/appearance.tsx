@@ -13,7 +13,7 @@ import { TouchChoice } from '../components/touch-choice';
 import { WidgetOrder } from '../components/widget-order';
 import { Slider } from '../components/slider';
 import { Button, Card, Chip, Page, Row, SectionTitle, Sheet, Text, TextButton, Toggle } from '../components/ui';
-import { ViewChoices } from '../components/view-choices';
+import { ChatViewHere, ViewChoices } from '../components/view-choices';
 import {
   buildColors,
   customAccentChoices,
@@ -263,30 +263,11 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
   // The coloured areas as the palette fills them, to preview each text colour on.
   const fill = buildColors(look.style, scheme, look.palette, { ...look, frameText: 'palette' }).hero;
   const shows = (one: Part) => !part || part === one;
-  // Inside a chat (#206, his notes on APK 136): the app's own choices too, Easy-read view, Bubbles or
-  // Thread and the motion, which change every chat and the whole app (theme/chat-theme.tsx).
+  // Inside a chat everything here is that chat's alone (#209, his word on #206): Bubbles or Thread
+  // too, for this chat (theme/chat-theme.tsx); Easy-read view, the home and the motion stay where
+  // the whole app's Appearance has them.
   const inChat = useAppLook();
-  const app = inChat ?? { look, setLook };
-  const appWide = shows('style') && (title === undefined || inChat !== null);
-  const appMotion = (
-    <>
-      <SectionTitle title={t('Motion')} />
-      <Card>
-        <LookSwitch
-          title={t('Motion effects')}
-          text={t('Cards that rise, sheets that slide, a wallpaper that moves. They stay still while your phone asks for reduced motion.')}
-          on={app.look.motion}
-          onPress={() => void app.setLook({ motion: !app.look.motion })}
-        />
-        <LookSwitch
-          title={t('Where the message is, live')}
-          text={t('Under each message of yours, where it is now, in words that change as it goes. Off, the ticks alone.')}
-          on={app.look.liveWhere}
-          onPress={() => void app.setLook({ liveWhere: !app.look.liveWhere })}
-        />
-      </Card>
-    </>
-  );
+  const appWide = shows('style') && title === undefined && inChat === null;
 
   return (
     <Page>
@@ -295,58 +276,50 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
 
       {/* Easy-read view first (theme/clear.ts): for people who see little, over every other choice below. */}
       {appWide ? (
-        <>
-        {inChat ? (
-          <>
-            <SectionTitle title={t('For the whole app')} />
-            <Text variant="caption" tone="muted">
-              {t('These change every chat and the whole app, not only this one.')}
-            </Text>
-          </>
-        ) : null}
         <Card>
           <LookSwitch
             title={t('Easy-read view')}
             text={t('Large letters, strong colours, no glass, blur or motion: for when the screen is hard to see. It stands over the choices below while it is on.')}
-            on={app.look.clear}
-            onPress={() => void app.setLook({ clear: !app.look.clear })}
+            on={look.clear}
+            onPress={() => void setLook({ clear: !look.clear })}
           />
-          {app.look.clear ? (
+          {look.clear ? (
             <>
               <Text variant="bodyStrong">{t('Text size')}</Text>
               <Row wrap>
                 {CLEAR_SIZES.map((size) => (
-                  <Chip key={size} label={t(CLEAR_SIZE_LABELS[size])} selected={app.look.clearSize === size} onPress={() => app.setLook({ clearSize: size })} />
+                  <Chip key={size} label={t(CLEAR_SIZE_LABELS[size])} selected={look.clearSize === size} onPress={() => setLook({ clearSize: size })} />
                 ))}
               </Row>
               <LookSwitch
                 title={t('Stronger contrast')}
                 text={t('The words in pure black or white.')}
-                on={app.look.clearStrong}
-                onPress={() => void app.setLook({ clearStrong: !app.look.clearStrong })}
+                on={look.clearStrong}
+                onPress={() => void setLook({ clearStrong: !look.clearStrong })}
               />
               <LookSwitch
                 title={t('No moving effects or blur')}
                 text={t('Nothing slides, rises or moves on the screen.')}
-                on={app.look.clearStill}
-                onPress={() => void app.setLook({ clearStill: !app.look.clearStill })}
+                on={look.clearStill}
+                onPress={() => void setLook({ clearStill: !look.clearStill })}
               />
               <LookSwitch
                 title={t('Ask before calling')}
                 text={t('Before a call starts, you are asked whom you are calling. A slip of the finger rings no one.')}
-                on={app.look.clearAskCall}
-                onPress={() => void app.setLook({ clearAskCall: !app.look.clearAskCall })}
+                on={look.clearAskCall}
+                onPress={() => void setLook({ clearAskCall: !look.clearAskCall })}
               />
             </>
           ) : null}
         </Card>
-        </>
       ) : null}
 
       {/* The home as a List or a People map, the chats in Bubbles or as a Thread (his card 12-12); Easy-read view keeps its own. */}
-      {appWide && !app.look.clear ? <ViewChoices look={app.look} setLook={(patch) => void app.setLook(patch)} /> : null}
-      {inChat && appWide ? appMotion : null}
-      {inChat && appWide ? <SectionTitle title={t('Only this chat')} /> : null}
+      {appWide && !look.clear ? <ViewChoices look={look} setLook={(patch) => void setLook(patch)} /> : null}
+      {/* In a chat: Bubbles or Thread for this chat alone, or as the whole app (#209). */}
+      {inChat && shows('style') && !inChat.look.clear ? (
+        <ChatViewHere here={look.chatViewHere} app={inChat.look.chatView} setHere={(chatViewHere) => void setLook({ chatViewHere })} />
+      ) : null}
 
       {shows('style') ? (
         <>
@@ -586,7 +559,25 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
       ) : null}
 
       {/* Motion (#139): the effects, and the live line under each message of ours; the space's, never a chat's own. */}
-      {shows('style') && title === undefined ? appMotion : null}
+      {shows('style') && title === undefined ? (
+        <>
+          <SectionTitle title={t('Motion')} />
+          <Card>
+            <LookSwitch
+              title={t('Motion effects')}
+              text={t('Cards that rise, sheets that slide, a wallpaper that moves. They stay still while your phone asks for reduced motion.')}
+              on={look.motion}
+              onPress={() => void setLook({ motion: !look.motion })}
+            />
+            <LookSwitch
+              title={t('Where the message is, live')}
+              text={t('Under each message of yours, where it is now, in words that change as it goes. Off, the ticks alone.')}
+              on={look.liveWhere}
+              onPress={() => void setLook({ liveWhere: !look.liveWhere })}
+            />
+          </Card>
+        </>
+      ) : null}
 
       {shows('wallpaper') ? (
         <>

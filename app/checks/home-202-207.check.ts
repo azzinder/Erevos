@@ -66,15 +66,30 @@ test('#205: Archived, Spam and Trash at the end of the faces, a row of their own
   }
 });
 
-test('#206: a chat\'s Appearance has Easy-read view, Bubbles or Thread and Motion, for the whole app', () => {
+test('#209: a chat\'s Appearance has This chat, Bubbles or Thread for that chat alone; app-wide choices stay in the app\'s Appearance', () => {
   const look = read('app/appearance.tsx');
   assert.match(look, /const inChat = useAppLook\(\);/);
-  assert.match(look, /const appWide = shows\('style'\) && \(title === undefined \|\| inChat !== null\);/);
-  assert.match(look, /<ViewChoices look=\{app\.look\} setLook=\{\(patch\) => void app\.setLook\(patch\)\} \/>/);
-  assert.match(look, /onPress=\{\(\) => void app\.setLook\(\{ clear: !app\.look\.clear \}\)\}/);
-  assert.match(look, /onPress=\{\(\) => void app\.setLook\(\{ motion: !app\.look\.motion \}\)\}/);
+  // Easy-read view, the home and chat views and Motion change the whole app: only in the app's own Appearance.
+  assert.match(look, /const appWide = shows\('style'\) && title === undefined && inChat === null;/);
+  assert.match(look, /\{appWide && !look\.clear \? <ViewChoices look=\{look\} setLook=\{\(patch\) => void setLook\(patch\)\} \/> : null\}/);
+  assert.doesNotMatch(look, /app\.setLook|For the whole app|Only this chat/);
+  assert.match(look, /<ChatViewHere here=\{look\.chatViewHere\} app=\{inChat\.look\.chatView\} setHere=\{\(chatViewHere\) => void setLook\(\{ chatViewHere \}\)\} \/>/);
+  const choices = read('components/view-choices.tsx');
+  assert.match(choices, /export function ChatViewHere\(/);
+  assert.match(choices, /t\('As the whole app'\)/);
+  // The chat's own choice wins over the app's; 'app' (the default) follows the app.
   const theme = read('theme/chat-theme.tsx');
   assert.match(theme, /<AppLook\.Provider value=\{app\}>/);
+  assert.match(theme, /const own = look\?\.chatViewHere && look\.chatViewHere !== 'app' \? look\.chatViewHere : outer\.chatView;/);
+  assert.match(theme, /chatView: own \}/);
+  const lookTs = read('theme/look.ts');
+  assert.match(lookTs, /export const CHAT_VIEWS_HERE: ChatViewHere\[\] = \['app', 'bubbles', 'thread'\];/);
+  assert.match(lookTs, /chatViewHere: pick\(CHAT_VIEWS_HERE, o\.chatViewHere, 'app'\)/);
+  for (const lang of ['de', 'el', 'es', 'fr', 'it', 'pt', 'sh']) {
+    const words = read(`i18n/${lang}/chat.ts`);
+    assert.match(words, /'As the whole app': /, lang);
+    assert.match(words, /'Bubbles or a Thread for this chat alone; the other chats read as the whole app does\.': /, lang);
+  }
 });
 
 test('#207: in a Thread the whole line is held for the message\'s menu, in every chat that has one', () => {
