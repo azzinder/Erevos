@@ -9143,8 +9143,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 ) : null}
               </>
             )}
-            {selected && visible.length === 0 && imported.length === 0 && chatSms.messages.length === 0 ? (
-              // An empty chat (#145 Θ6): a soft halo, what it keeps, and a first word one tap away.
+            {selected && loaded && visible.length === 0 && imported.length === 0 && chatSms.messages.length === 0 ? (
+              // An empty chat (#145 Θ6): a soft halo, what it keeps, and a first word one tap away. Only once
+              // the chats are read, so a chat with messages never shows «No messages yet» first (#195).
               <View style={styles.hello}>
                 <Halo size={64}>
                   <ShieldIcon color={colors.accentText} size={30} />

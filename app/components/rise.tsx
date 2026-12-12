@@ -39,7 +39,10 @@ export function Rise({ index, on, children }: { index: number; on: boolean; chil
  */
 export function Arrive({ order, opening, fresh, children }: { order: number; opening: boolean; fresh: boolean; children: ReactNode }) {
   const moving = useMotion();
-  const kind = !moving ? null : fresh ? 'sent' : opening && order < 8 ? 'open' : null;
+  // Fixed as it is put up: were it to change when the opening's 1.5 s end (or a sent one's 2.5 s), the
+  // wrapper would go and all in it be drawn anew, a flash at the end of the opening, pictures blank
+  // and the thread jumping (#195, APK 134).
+  const kind = useRef(!moving ? null : fresh ? 'sent' : opening && order < 8 ? 'open' : null).current;
   const shown = useRef(new Animated.Value(kind ? 0 : 1)).current;
   useEffect(() => {
     if (!kind) return;

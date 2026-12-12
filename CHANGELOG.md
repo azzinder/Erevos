@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **No flash as a chat opens (#195)**: the last messages still rise in as a chat opens, but at the
+  end of it they were drawn anew: a flash, pictures blank for a moment and the thread jumping. That
+  is gone; and a chat with messages no longer shows «No messages yet» for a moment first.
+
 - **SMS chats look like the others (#194)**: messages in an SMS chat are now the same tiles as in
   every other chat, on both sides, with words that read on them, and flat boxes in Clear view; so
   are an MMS waiting at the carrier and scheduled messages.
