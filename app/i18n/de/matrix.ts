@@ -123,4 +123,7 @@ export const matrix: Record<string, string> = {
   "This message did not open here": "Diese Nachricht hat sich hier nicht geöffnet",
   "It came encrypted with a key this device does not have yet. If the key comes, it opens by itself.": "Sie kam verschlüsselt mit einem Schlüssel, den dieses Gerät noch nicht hat. Kommt der Schlüssel, öffnet sie sich von selbst.",
   "Each device gets the key from the sender's devices. This happens when this device was added after the message, or the sender's device was offline. Nothing is wrong with the chat, and nobody else can read it.": "Jedes Gerät bekommt den Schlüssel von den Geräten des Absenders. Das passiert, wenn dieses Gerät nach der Nachricht hinzukam oder das Gerät des Absenders offline war. Mit dem Chat ist alles in Ordnung, und niemand sonst kann sie lesen.",
+  "Ask for it again": "Erneut anfragen",
+  "Asked your other devices and the sender's. It opens by itself if one of them answers.": "Deine anderen Geräte und die des Absenders wurden gefragt. Sie öffnet sich von selbst, wenn eines antwortet.",
+  "Could not ask now. Try again when you are online.": "Gerade nicht möglich. Versuche es wieder, wenn du online bist.",
 };

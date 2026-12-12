@@ -55,7 +55,7 @@ export function lineOf(message: MatrixMessage): string {
 /** The message an answer is to, as the answer quotes it. */
 export type Answered = { name: string; line: string; onPress: () => void };
 
-export function MatrixBubble({ message, me, sender, answered, names, onVote, onThread, lit, onReact, onMenu, onLayout, mark, starred, chosen, onChoose }: {
+export function MatrixBubble({ message, me, sender, answered, names, onVote, onThread, lit, onReact, onMenu, onLayout, mark, starred, chosen, onChoose, onAskKey }: {
   message: MatrixMessage;
   /** Our Matrix ID, to see which reactions are ours. */
   me: string;
@@ -84,6 +84,8 @@ export function MatrixBubble({ message, me, sender, answered, names, onVote, onT
   chosen?: boolean;
   /** While messages are chosen: tapped or held, chooses it or takes it out. */
   onChoose?: () => void;
+  /** A locked one: asks for its key again (#186); false when asked a moment ago. */
+  onAskKey?: () => Promise<boolean>;
 }) {
   const { colors, look } = useTheme();
   const moving = useMotion();
@@ -129,7 +131,7 @@ export function MatrixBubble({ message, me, sender, answered, names, onVote, onT
                 {t('Message deleted')}
               </Text>
             ) : message.locked ? (
-              <LockedPart />
+              <LockedPart onAsk={onAskKey} />
             ) : message.file ? (
               message.sticker ? (
                 <StickerPart file={message.file} />
@@ -366,23 +368,48 @@ function VoicePart({ file }: { file: MatrixFile }) {
 // A message whose key has not come to this device (#186): calm, with a dashed edge, not an
 // error. It says what happened and that it opens by itself once the key comes; «Why?» tells more.
 function lockedFrame(colors: ReturnType<typeof useColors>) {
-  return { borderWidth: 1.5, borderStyle: 'dashed' as const, borderColor: colors.textFaint, backgroundColor: withAlpha(colors.surfaceAlt, 0.6) };
+  return { borderWidth: 1.5, borderStyle: 'dashed' as const, borderColor: colors.textFaint };
 }
 
-function LockedPart() {
+function LockedPart({ onAsk }: { onAsk?: () => Promise<boolean> }) {
   const colors = useColors();
   const [why, setWhy] = useState(false);
+  // Asked: «Asked. It opens by itself if a device answers.»; or why it could not be.
+  const [asked, setAsked] = useState<'' | 'asking' | 'asked' | 'failed'>('');
+  const ask = () => {
+    if (!onAsk || asked === 'asking') return;
+    setAsked('asking');
+    onAsk().then(() => setAsked('asked'), () => setAsked('failed'));
+  };
   return (
     <View style={{ gap: 4 }}>
       <Text style={{ fontWeight: '600' }}>{'🔒 ' + t('This message did not open here')}</Text>
       <Text variant="caption" tone="muted">
         {t('It came encrypted with a key this device does not have yet. If the key comes, it opens by itself.')}
       </Text>
-      <Pressable onPress={() => setWhy((was) => !was)} accessibilityRole="button" accessibilityState={{ expanded: why }} hitSlop={8}>
-        <Text variant="caption" color={colors.accentText} style={{ fontWeight: '600' }}>
-          {why ? t('Hide') : t('Why?')}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
+        {onAsk ? (
+          <Pressable onPress={ask} disabled={asked === 'asking'} accessibilityRole="button" hitSlop={8}>
+            <Text variant="caption" color={colors.accentText} style={{ fontWeight: '600' }}>
+              {t('Ask for it again')}
+            </Text>
+          </Pressable>
+        ) : null}
+        <Pressable onPress={() => setWhy((was) => !was)} accessibilityRole="button" accessibilityState={{ expanded: why }} hitSlop={8}>
+          <Text variant="caption" color={colors.accentText} style={{ fontWeight: '600' }}>
+            {why ? t('Hide') : t('Why?')}
+          </Text>
+        </Pressable>
+      </View>
+      {asked === 'asked' ? (
+        <Text variant="caption" tone="muted">
+          {t('Asked your other devices and the sender\'s. It opens by itself if one of them answers.')}
         </Text>
-      </Pressable>
+      ) : asked === 'failed' ? (
+        <Text variant="caption" tone="muted">
+          {t('Could not ask now. Try again when you are online.')}
+        </Text>
+      ) : null}
       {why ? (
         <Text variant="caption" tone="muted">
           {t('Each device gets the key from the sender\'s devices. This happens when this device was added after the message, or the sender\'s device was offline. Nothing is wrong with the chat, and nobody else can read it.')}

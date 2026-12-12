@@ -2416,7 +2416,7 @@ between.
   **Tor**. With **Messages**, all of it, photos too, goes through Tor once Tor is ready, and straight while Tor starts
   or when it fails; with **Everything**, only through Tor; with **Nothing**, straight. The Matrix screen says which
   way it goes now.
-- **Messages from before:** a message sent before Erevos signed in, or one whose key has not come yet, shows as locked. It shows calmly, with a dashed edge, as **This message did not open here**, and opens by itself once the key comes; **Why?** says more.
+- **Messages from before:** a message sent before Erevos signed in, or one whose key has not come yet, shows as locked. It shows calmly, with a dashed edge, as **This message did not open here**, and opens by itself once the key comes; **Why?** says more. **Ask for it again** asks your other devices and the sender's for the key; only an answer from the sender's device, or from one of your own devices you verified, is taken.
 - **Photos and files:** **Photo** and **File** send them, up to 50 MB, encrypted on the phone before they go to the
   Matrix server, so it keeps only what it cannot read. A photo you get is fetched only when you tap **Show photo**;
   **Save** keeps any file on the phone.

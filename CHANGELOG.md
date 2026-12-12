@@ -31,7 +31,8 @@ and 0.1.15 never came out.
 
 - **A Matrix message that did not open is calm (#186)**: instead of a grey «Locked» line it shows
   «This message did not open here» with a dashed edge, says it opens by itself once the key comes,
-  and **Why?** explains.
+  and **Why?** explains. **Ask for it again** asks your other devices and the sender's for its key;
+  only the sender's device, or one of your own you verified, is listened to.
 
 - **No flash as a chat opens (#195)**: the last messages still rise in as a chat opens, but at the
   end of it they were drawn anew: a flash, pictures blank for a moment and the thread jumping. That

@@ -123,4 +123,7 @@ export const matrix: Record<string, string> = {
   "This message did not open here": "Ova poruka se ovdje nije otvorila",
   "It came encrypted with a key this device does not have yet. If the key comes, it opens by itself.": "Stigla je šifrovana ključem koji ovaj uređaj još nema. Ako ključ stigne, otvoriće se sama.",
   "Each device gets the key from the sender's devices. This happens when this device was added after the message, or the sender's device was offline. Nothing is wrong with the chat, and nobody else can read it.": "Svaki uređaj dobija ključ od uređaja pošiljaoca. To se desi kad je ovaj uređaj dodan poslije poruke, ili je uređaj pošiljaoca bio van mreže. Sa razgovorom je sve u redu i niko drugi je ne može pročitati.",
+  "Ask for it again": "Zatraži ponovo",
+  "Asked your other devices and the sender's. It opens by itself if one of them answers.": "Pitani su vaši drugi uređaji i uređaji pošiljaoca. Otvoriće se sama ako neki odgovori.",
+  "Could not ask now. Try again when you are online.": "Sada nije moguće pitati. Pokušajte ponovo kad budete na mreži.",
 };

@@ -2480,7 +2480,7 @@ između.
   **Poruke** sve, i fotografije, ide preko Tora čim je Tor spreman, a direktno dok se Tor pokreće ili kad ne uspije;
   sa **Sve** samo preko Tora; s **Ništa** direktno. Matrix ekran kaže kojim putem ide sada.
 - **Poruke od prije:** poruka poslana prije nego što se Erevos prijavio, ili ona čiji ključ još nije stigao, prikazuje
-  se zaključana. Prikazuje se mirno, s isprekidanom ivicom, kao **Ova poruka se ovdje nije otvorila**, i otvara se sama čim ključ stigne; **Zašto?** kaže više.
+  se zaključana. Prikazuje se mirno, s isprekidanom ivicom, kao **Ova poruka se ovdje nije otvorila**, i otvara se sama čim ključ stigne; **Zašto?** kaže više. **Zatraži ponovo** traži ključ od vaših drugih uređaja i uređaja pošiljaoca; prihvata se samo odgovor uređaja pošiljaoca ili vašeg uređaja koji ste provjerili.
 - **Fotografije i datoteke:** **Fotografija** i **Datoteka** ih šalju, do 50 MB, šifrovane na telefonu prije nego što
   odu na Matrix server, koji tako čuva samo ono što ne može pročitati. Primljena fotografija preuzima se tek kad
   dodirnete **Prikaži fotografiju**; **Sačuvaj** čuva bilo koju datoteku na telefonu.

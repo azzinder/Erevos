@@ -2609,7 +2609,7 @@ sta nel mezzo.
   quando fallisce; con **Tutto**, solo da Tor; con **Niente**, direttamente. La schermata di Matrix dice da dove passa
   ora.
 - **Messaggi di prima:** un messaggio inviato prima che Erevos accedesse, o uno la cui chiave non è ancora arrivata,
-  appare bloccato. Appare tranquillo, con un bordo tratteggiato, come **Questo messaggio non si è aperto qui**, e si apre da solo appena arriva la chiave; **Perché?** dice di più.
+  appare bloccato. Appare tranquillo, con un bordo tratteggiato, come **Questo messaggio non si è aperto qui**, e si apre da solo appena arriva la chiave; **Perché?** dice di più. **Richiedilo** chiede la chiave ai tuoi altri dispositivi e a quelli del mittente; si accetta solo la risposta del dispositivo del mittente o di un tuo dispositivo verificato.
 - **Foto e file:** **Foto** e **File** li inviano, fino a 50 MB, cifrati sul telefono prima di andare al server
   Matrix, che così tiene solo ciò che non può leggere. Una foto ricevuta si scarica solo toccando **Mostra foto**;
   **Salva** tiene qualsiasi file sul telefono.

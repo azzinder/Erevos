@@ -2748,7 +2748,7 @@ Element: Keine Brücke sitzt dazwischen.
   startet oder wenn es scheitert; mit **Alles** nur über Tor; mit **Nichts** direkt. Der Matrix-Bildschirm sagt,
   welchen Weg es gerade nimmt.
 - **Nachrichten von vorher:** Eine Nachricht von bevor Erevos sich anmeldete, oder eine, deren Schlüssel noch nicht
-  kam, erscheint gesperrt. Sie erscheint ruhig, mit gestricheltem Rand, als **Diese Nachricht hat sich hier nicht geöffnet** und öffnet sich von selbst, sobald der Schlüssel kommt; **Warum?** sagt mehr.
+  kam, erscheint gesperrt. Sie erscheint ruhig, mit gestricheltem Rand, als **Diese Nachricht hat sich hier nicht geöffnet** und öffnet sich von selbst, sobald der Schlüssel kommt; **Warum?** sagt mehr. **Erneut anfragen** fragt deine anderen Geräte und die des Absenders nach dem Schlüssel; angenommen wird nur eine Antwort vom Gerät des Absenders oder von einem eigenen, von dir verifizierten Gerät.
 - **Fotos und Dateien:** **Foto** und **Datei** senden sie, bis 50 MB, auf dem Telefon verschlüsselt, bevor sie zum
   Matrix-Server gehen, der so nur behält, was er nicht lesen kann. Ein erhaltenes Foto wird erst geladen, wenn du
   **Foto anzeigen** tippst; **Speichern** legt jede Datei auf dem Telefon ab.

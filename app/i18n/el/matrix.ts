@@ -123,4 +123,7 @@ export const matrix: Record<string, string> = {
   "This message did not open here": "Αυτό το μήνυμα δεν άνοιξε εδώ",
   "It came encrypted with a key this device does not have yet. If the key comes, it opens by itself.": "Ήρθε κρυπτογραφημένο με ένα κλειδί που αυτή η συσκευή δεν έχει ακόμα. Αν έρθει το κλειδί, ανοίγει μόνο του.",
   "Each device gets the key from the sender's devices. This happens when this device was added after the message, or the sender's device was offline. Nothing is wrong with the chat, and nobody else can read it.": "Κάθε συσκευή παίρνει το κλειδί από τις συσκευές του αποστολέα. Συμβαίνει όταν αυτή η συσκευή μπήκε μετά το μήνυμα ή όταν η συσκευή του αποστολέα ήταν εκτός σύνδεσης. Η συνομιλία είναι εντάξει και κανείς άλλος δεν μπορεί να το διαβάσει.",
+  "Ask for it again": "Ζήτα να ξανασταλεί",
+  "Asked your other devices and the sender's. It opens by itself if one of them answers.": "Ρωτήθηκαν οι άλλες συσκευές σου και του αποστολέα. Ανοίγει μόνο του αν απαντήσει κάποια.",
+  "Could not ask now. Try again when you are online.": "Δεν έγινε τώρα. Δοκίμασε ξανά όταν είσαι συνδεδεμένος/η.",
 };

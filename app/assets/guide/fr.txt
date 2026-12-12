@@ -2716,7 +2716,7 @@ Element : aucun pont ne se met entre les deux.
   quand il échoue ; avec **Tout**, seulement par Tor ; avec **Rien**, en direct. L’écran Matrix dit par où il passe en
   ce moment.
 - **Messages d’avant :** un message envoyé avant qu’Erevos se connecte, ou dont la clé n’est pas encore arrivée,
-  s’affiche verrouillé. Il s’affiche calmement, avec un bord en tirets, comme **Ce message ne s’est pas ouvert ici**, et s’ouvre tout seul dès que la clé arrive ; **Pourquoi ?** en dit plus.
+  s’affiche verrouillé. Il s’affiche calmement, avec un bord en tirets, comme **Ce message ne s’est pas ouvert ici**, et s’ouvre tout seul dès que la clé arrive ; **Pourquoi ?** en dit plus. **Le redemander** demande la clé à vos autres appareils et à ceux de l’expéditeur ; seule la réponse de l’appareil de l’expéditeur, ou d’un de vos appareils vérifiés, est acceptée.
 - **Photos et fichiers :** **Photo** et **Fichier** les envoient, jusqu’à 50 Mo, chiffrés sur le téléphone avant
   d’aller au serveur Matrix, qui ne garde ainsi que ce qu’il ne peut pas lire. Une photo reçue n’est téléchargée que si
   vous touchez **Afficher la photo** ; **Enregistrer** garde n’importe quel fichier sur le téléphone.

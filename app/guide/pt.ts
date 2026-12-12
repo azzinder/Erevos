@@ -2577,7 +2577,7 @@ fica no meio.
   Com **Mensagens**, tudo, as fotos também, passa pelo Tor assim que o Tor está pronto, e direto enquanto o Tor inicia
   ou quando falha; com **Tudo**, só pelo Tor; com **Nada**, direto. A tela do Matrix diz por onde vai agora.
 - **Mensagens de antes:** uma mensagem enviada antes de o Erevos entrar, ou cuja chave ainda não chegou, aparece
-  bloqueada. Aparece calma, com uma borda tracejada, como **Esta mensagem não abriu aqui**, e abre sozinha assim que a chave chega; **Por quê?** diz mais.
+  bloqueada. Aparece calma, com uma borda tracejada, como **Esta mensagem não abriu aqui**, e abre sozinha assim que a chave chega; **Por quê?** diz mais. **Pedir de novo** pede a chave aos seus outros dispositivos e aos de quem enviou; só se aceita a resposta do dispositivo de quem enviou ou de um dispositivo seu que você verificou.
 - **Fotos e arquivos:** **Foto** e **Arquivo** os enviam, até 50 MB, criptografados no celular antes de irem ao
   servidor Matrix, que assim guarda só o que não consegue ler. Uma foto recebida só é baixada ao tocar em
   **Mostrar foto**; **Salvar** guarda qualquer arquivo no celular.

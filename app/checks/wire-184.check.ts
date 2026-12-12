@@ -76,7 +76,8 @@ test('#184: groups colour the name, the edge and the face ring; Matrix and XMPP 
 
 test('#186: a Matrix message whose key has not come is calm, dashed, and says why on a tap', () => {
   const m = read('components/matrix-message.tsx');
-  assert.match(m, /message\.locked \? \(\s*<LockedPart \/>/);
+  assert.match(m, /message\.locked \? \(\s*<LockedPart onAsk=\{onAskKey\} \/>/);
+  assert.match(m, /t\('Ask for it again'\)/);
   assert.match(m, /borderStyle: 'dashed' as const/);
   assert.match(m, /t\('This message did not open here'\)/);
   assert.match(m, /accessibilityState=\{\{ expanded: why \}\}/);
