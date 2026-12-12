@@ -61,6 +61,7 @@ import { chatText, exportAsked, exportName, importedWritten } from '../lib/chat-
 import { note as noteLog } from '../lib/debug-log';
 import { FileViewer, openRefWith, shownOf, useShownPhotos } from '../components/attachment';
 import { useGoesShown } from '../components/goes-banner';
+import { CLEAR_BAR_WRAP, ClearActions } from '../components/clear-word';
 import { ComposerPanel, DraftComposer, IconButton, useDraft, type ComposerTile, type ComposerWay, type SendWay } from '../components/composer';
 import { ConnectPicker, useCanConnect } from '../components/connect-picker';
 import { KeyboardAwareScrollView, KeyboardPaddedView } from '../components/keyboard';
@@ -8377,7 +8378,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               onDelete={chosenMessages.length > 0 ? () => deleteChosen(chosenMessages) : undefined}
             />
           ) : (
-            <View style={styles.header}>
+            <View style={[styles.header, look.clear && CLEAR_BAR_WRAP]}>
               <BackButton onPress={threadRoot ? () => setThreadRoot(null) : goBack} />
               {selected ? (
                 <Pressable
@@ -8435,6 +8436,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                                 : t('Add a contact')}
                 </Text>
               )}
+              {/* Easy-read view (#201): the calls and ⋯ on a row of their own under the name. */}
+              <ClearActions>
               {selectedContact ? (
                 <>
                   {dialTo ? <DialTile number={dialTo} onFailed={setNote} /> : null}
@@ -8451,8 +8454,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               ) : null}
               {selected ? (
                 // Apart from the calls, so a slip calls no one; upright on Android, as its apps have it.
-                <View style={styles.moreGap}>
-                  <IconButton label={t('Chat details')} onPress={() => setDetails(true)}>
+                <View style={look.clear ? null : styles.moreGap}>
+                  <IconButton label={t('Chat details')} word={t('Details')} onPress={() => setDetails(true)}>
                     <MoreIcon color={colors.text} size={Platform.OS === 'web' ? 20 : 18} upright={Platform.OS !== 'web'} />
                   </IconButton>
                 </View>
@@ -8467,6 +8470,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   <TextButton title={t('Change PIN')} onPress={onChangePassword} />
                 </View>
               ) : null}
+              </ClearActions>
             </View>
           )}
         </View>

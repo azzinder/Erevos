@@ -118,7 +118,9 @@ test('Κ2: four tabs, «Others», every target 56 dp, words beside signs, names 
   assert.equal(CLEAR_TARGET, 56);
   // The word under a sign reads about as large as the bar's (FABLE! ν1).
   assert.ok((await import('../theme/clear')).CLEAR_WORD >= 13);
-  for (const f of ['components/composer.tsx', 'components/shortcut-tile.tsx']) assert.match(read(f), /fontSize: CLEAR_WORD/, f);
+  // The word is drawn by ClearWord (#201), which both take.
+  assert.match(read('components/clear-word.tsx'), /fontSize: CLEAR_WORD/);
+  for (const f of ['components/composer.tsx', 'components/shortcut-tile.tsx']) assert.match(read(f), /<ClearWord word=/, f);
   assert.deepEqual(barTabs({ phone: true, collection: true, web: false, clear: true }), ['messages', 'calls', 'contacts', 'more']);
   assert.deepEqual(barTabs({ phone: false, collection: true, web: false, clear: true }), ['messages', 'contacts', 'more']);
   assert.deepEqual(barTabs({ phone: true, collection: true, web: false }), ['messages', 'calls', 'contacts', 'collection', 'devices']);
@@ -152,8 +154,10 @@ test('Κ2: four tabs, «Others», every target 56 dp, words beside signs, names 
   const ui = read('components/ui.tsx');
   assert.match(ui, /minHeight: clear \? CLEAR_TARGET : compact \? 44 : 52,/);
   assert.match(ui, /minHeight: clear \? CLEAR_TARGET : 38,/);
-  assert.match(read('components/composer.tsx'), /minHeight: CLEAR_TARGET, paddingHorizontal: 4[\s\S]*?\{clear \? \(\s*<Text[^>]*importantForAccessibility="no">\s*\{label\}/);
-  assert.match(read('components/shortcut-tile.tsx'), /\{clear \? \(\s*<Text[^>]*importantForAccessibility="no">\s*\{label\}/);
+  // The word is hidden from a screen reader, which says the whole label instead (#201: components/clear-word.tsx).
+  assert.match(read('components/composer.tsx'), /minHeight: CLEAR_TARGET, paddingHorizontal: 4[\s\S]*?\{clear \? <ClearWord word=\{word \?\? label\}/);
+  assert.match(read('components/shortcut-tile.tsx'), /\{clear \? <ClearWord word=\{word \?\? label\}/);
+  assert.match(read('components/clear-word.tsx'), /importantForAccessibility="no-hide-descendants" accessibilityElementsHidden/);
   // Names said: the calls, Send, the microphone and a voice message.
   const chat = read('app/chat.tsx');
   assert.match(chat, /spoken=\{t\('Voice call to \{name\}', \{ name: selectedName \}\)\}/);

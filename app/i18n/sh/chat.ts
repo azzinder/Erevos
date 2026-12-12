@@ -320,6 +320,8 @@ export const chat: Record<string, string> = {
   'Message {name}': 'Poruka · {name}',
   'Message': 'Poruka',
   'Disappear': 'Nestajanje',
+  'Mobile call': 'Mobilni poziv',
+  'Attach': 'Priloži',
   'Hold to talk': 'Držite za govor',
   'Talkie': 'Walkie-talkie',
   'Now pick a photo or file under +, or hold the microphone: it goes on {when}.': 'Sada izaberite fotografiju ili datoteku pod + ili držite mikrofon: šalje se {when}.',

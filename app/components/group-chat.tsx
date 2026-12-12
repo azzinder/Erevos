@@ -14,6 +14,7 @@ import { lastSeenText } from '../lib/last-seen';
 import { ChatPinGate } from './chat-pin-gate';
 import { DayMark, InThread } from './chat-thread-lines';
 import { useThreadView } from './thread-row';
+import { CLEAR_BAR_WRAP, ClearActions } from './clear-word';
 import { DraftComposer, IconButton, useDraft } from './composer';
 import { useGlassBlur } from './glass';
 import { GlassUnder, useGlassGround } from './glass-blur';
@@ -494,7 +495,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
     <View style={[styles.topBar, { marginTop: -insets.top, paddingTop: insets.top + 2 }, barBlur, barGround]}>
       <GlassUnder />
       {parts.selectBar ?? (
-        <View style={styles.header}>
+        <View style={[styles.header, look.clear && CLEAR_BAR_WRAP]}>
           <IconButton label={t('Back')} onPress={parts.thread ? parts.closeThread : onBack}>
             <BackIcon color={colors.text} size={24} />
           </IconButton>
@@ -559,7 +560,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
           >
             <KeyFace identity={id} name={info.name} size={narrow ? 36 : 40} group />
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text variant="heading" numberOfLines={1} style={styles.name}>
+              <Text variant="heading" numberOfLines={look.clear ? 2 : 1} style={styles.name}>
                 {parts.thread ? t('Thread · {name}', { name: info.name }) : info.name}
               </Text>
               <View style={styles.subtitle}>
@@ -576,26 +577,29 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
             </View>
           </Pressable>
           {/* A video call and a voice call, as in a contact's chat; one going on is joined as it is, by its own tile alone. */}
+          {/* Easy-read view (#201): on a row of their own under the name. */}
+          <ClearActions>
           {out || going ? null : (
             <ShortcutTile label={t('Video call')} tint="blue" onPress={() => void call(true)}>
               <VideoSign />
             </ShortcutTile>
           )}
           {out ? null : going?.video ? (
-            <ShortcutTile label={t('A group video call is going on · Join')} tint="blue" onPress={() => void call(true)}>
+            <ShortcutTile label={t('A group video call is going on · Join')} word={t('Join')} tint="blue" onPress={() => void call(true)}>
               <VideoSign />
             </ShortcutTile>
           ) : (
-            <ShortcutTile label={going ? t('A group call is going on · Join') : t('Voice call')} tint="green" onPress={() => void call(false)}>
+            <ShortcutTile label={going ? t('A group call is going on · Join') : t('Voice call')} word={going ? t('Join') : undefined} tint="green" onPress={() => void call(false)}>
               <PhoneSign />
             </ShortcutTile>
           )}
           {/* Apart from the call, so a slip on it calls no one; upright on Android, as its apps have it. */}
-          <View style={styles.moreGap}>
-            <IconButton label={t('Members and settings')} onPress={() => (pub.isPublic && !out ? setPublicMenu(true) : openMembers())}>
+          <View style={look.clear ? null : styles.moreGap}>
+            <IconButton label={t('Members and settings')} word={t('Members')} onPress={() => (pub.isPublic && !out ? setPublicMenu(true) : openMembers())}>
               <MoreIcon color={colors.text} size={Platform.OS === 'web' ? 20 : 18} upright={Platform.OS !== 'web'} />
             </IconButton>
           </View>
+          </ClearActions>
         </>,
       )}
       {/* In a thread shown alone, back to it in the whole group (#145 Ι). */}

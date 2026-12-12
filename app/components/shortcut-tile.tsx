@@ -5,7 +5,8 @@
 import type { ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
-import { CLEAR_TARGET, CLEAR_WORD } from '../theme/clear';
+import { CLEAR_TARGET } from '../theme/clear';
+import { ClearWord } from './clear-word';
 import { withAlpha } from '../theme/colors';
 import { useTheme } from '../theme/context';
 import { gradientStyle } from './glass';
@@ -34,8 +35,10 @@ const WHITE = '#ffffff';
 /** A small dot on a tile's corner, in `color` with a `ring` of what is behind it, said as `label`. */
 export type TileDot = { color: string; ring: string; label: string };
 
-export function ShortcutTile({ label, spoken, tint, onPress, onLongPress, hint, dot, children }: {
+export function ShortcutTile({ label, word, spoken, tint, onPress, onLongPress, hint, dot, children }: {
   label: string;
+  /** The word under it in Easy-read view, when shorter than the label (#201). */
+  word?: string;
   /** What a screen reader says, when more than the label: «Voice call to Anna» (Clear view, Κ2). */
   spoken?: string;
   tint: TileTint;
@@ -63,11 +66,7 @@ export function ShortcutTile({ label, spoken, tint, onPress, onLongPress, hint, 
       style={({ pressed }) => [styles.hit, clear && styles.clearHit, pressed && styles.pressed]}
     >
       <Tile tint={tint}>{children}</Tile>
-      {clear ? (
-        <Text variant="caption" numberOfLines={2} color={colors.text} style={styles.word} importantForAccessibility="no">
-          {label}
-        </Text>
-      ) : null}
+      {clear ? <ClearWord word={word ?? label} color={colors.text} /> : null}
       {dot ? <View style={[styles.dot, { backgroundColor: dot.color, borderColor: dot.ring }]} /> : null}
     </Pressable>
   );
@@ -228,10 +227,11 @@ const styles = StyleSheet.create({
     minWidth: CLEAR_TARGET,
     minHeight: CLEAR_TARGET,
     maxWidth: 112,
+    // In a row of its own (components/clear-word.tsx) it gives way, and its word grows smaller.
+    flexShrink: 1,
     gap: 2,
     paddingVertical: 2,
   },
-  word: { fontSize: CLEAR_WORD, textAlign: 'center' },
   pressed: {
     opacity: 0.85,
     transform: [{ scale: 0.92 }],

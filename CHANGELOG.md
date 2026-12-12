@@ -12,6 +12,12 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Easy-read view: a chat that fits (#201)**: at the top of a chat the name and how the chat is
+  protected now have the whole width, and the calls and Details are on a row of their own under
+  them, so nothing runs into anything; at the foot the field has the whole width, with Attach,
+  Sticker, Disappear and the microphone under it. A word under a button is never cut in the middle
+  any more: it is put on two lines between its words, and grows smaller until it fits, on a phone
+  360 dp wide and with the largest letters too.
 - **A truly portable app, for Windows and Linux**: the portable download is now a zip,
   `erevos-portable-x64.zip`. Unzip it onto a USB stick: its folder Erevos holds `Erevos.exe` for
   Windows and `Erevos.AppImage` for Linux, over one folder `data` beside them, so on either system
