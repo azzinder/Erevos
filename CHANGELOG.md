@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **SMS chats look like the others (#194)**: messages in an SMS chat are now the same tiles as in
+  every other chat, on both sides, with words that read on them, and flat boxes in Clear view; so
+  are an MMS waiting at the carrier and scheduled messages.
+
 - **The greeting is large again on phones (#193)**: on the phone the greeting and your name came
   out at half size with wide gaps between the lines, since the phone's own shrink-to-fit got
   confused by the letters in the gradient's colours. It now starts from the room the top has, at a

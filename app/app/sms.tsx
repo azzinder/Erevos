@@ -100,7 +100,8 @@ import {
   type WaitingMms,
 } from '../modules/erevos-sms';
 import { radius, space, type Colors } from '../theme/colors';
-import { useStyles, useTheme } from '../theme/context';
+import { softBubble } from '../theme/bubbles';
+import { BubbleInks, useStyles, useTheme } from '../theme/context';
 
 // One SMS conversation, with a number. A number linked to an Erevos contact opens that contact's
 // chat instead, where its SMS show among the chat's messages (lib/sms-chat.ts), unless `plain`
@@ -976,8 +977,10 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
                   onLongPress={() => (selection.on ? selection.toggle(id) : setChosen(m))}
                   accessibilityRole={selection.on || smsFailed(m) ? 'button' : undefined}
                   accessibilityState={selection.on ? { selected: isChosen } : undefined}
-                  style={[styles.bubble, m.mine ? styles.mine : styles.theirs]}
+                  // The same tiles as every other chat (#176), and Clear view's flat boxes (#194).
+                  style={[styles.bubble, m.mine ? styles.mine : styles.theirs, softBubble(look.bubbles, colors, m.mine)]}
                 >
+                  <BubbleInks mine={m.mine}>
                   {(m.pictures ?? []).map((p) => (
                     <Image key={p.uri} source={{ uri: p.uri }} style={styles.picture} resizeMode="cover" accessibilityLabel={t('Picture')} />
                   ))}
@@ -1019,12 +1022,13 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
                       />
                     </Row>
                   ) : null}
+                  </BubbleInks>
                 </Pressable>
               </View>
             );
           })}
           {atCarrier.map((w) => (
-            <View key={w.location} style={[styles.bubble, styles.theirs]}>
+            <View key={w.location} style={[styles.bubble, styles.theirs, softBubble(look.bubbles, colors, false)]}>
               <Text variant="caption" tone="muted">
                 {t('MMS · {size} KB', { size: String(Math.max(1, Math.round(w.size / 1024))) })}
               </Text>
@@ -1050,7 +1054,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
               key={l.id}
               onPress={() => (waitsForOwner(l, restored) ? heldLater(l) : cancelLater(l))}
               accessibilityRole="button"
-              style={[styles.bubble, styles.mine, styles.later]}
+              style={[styles.bubble, styles.mine, softBubble(look.bubbles, colors, true), styles.later]}
             >
               <Text>{l.text}</Text>
               {waitsForOwner(l, restored) ? (
@@ -1066,7 +1070,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
             </Pressable>
           ))}
           {waiting.map(({ item, at }) => (
-            <Pressable key={item.id} onPress={() => takeBack(item.id)} accessibilityRole="button" style={[styles.bubble, styles.mine, styles.later]}>
+            <Pressable key={item.id} onPress={() => takeBack(item.id)} accessibilityRole="button" style={[styles.bubble, styles.mine, softBubble(look.bubbles, colors, true), styles.later]}>
               {item.part ? <Text variant="caption">{partWord(item.part.mime)}</Text> : null}
               {item.text ? <Text>{item.text}</Text> : null}
               <Text variant="caption" color={colors.accentText}>
