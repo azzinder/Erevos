@@ -5,8 +5,8 @@
 // The lines of a chat's thread, the rows of its details, and the chat screen's styles
 // (app/chat.tsx).
 
-import { memo, useEffect, useRef, type ReactNode, type RefObject } from 'react';
-import { Animated, Image, Platform, Pressable, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
+import { memo, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Animated, Image, Platform, Pressable, StyleSheet, useWindowDimensions, View, type StyleProp, type TextStyle } from 'react-native';
 import { shownLine } from '../lib/call-lines';
 import { voiceDuration } from '../lib/voice';
 import { type FileRef } from '../lock/attachment-files';
@@ -39,7 +39,8 @@ const NO_PEOPLE: { identity: string }[] = [];
 import { type SmsMessage } from '../modules/erevos-sms';
 import { press, tap } from '../lib/haptics';
 import { t, locale, plural, useLang } from '../lib/i18n';
-import { caption, clearWhere, pad, type Message } from '../lib/chat-screen';
+import { caption, clearWhere, pad, timerLabel, type Message } from '../lib/chat-screen';
+import { partLeft, secondsLeft, THREAD_DOT, THREAD_LINE, timeColumn, vanishTick } from '../lib/clear-chat';
 import { dayLabel } from '../lib/day-mark';
 
 // A round button under the picture in a chat's details, with its name under it.
@@ -260,7 +261,8 @@ function CaptionLine({ message, waits, style }: { message: Message; waits: boole
   }, [message.mark, moving, look.liveWhere, shown]);
   // Clear view: the time and where it is are in the line above it (ClearWho), so only the rest here.
   const clear = look.clear;
-  const line = [message.forwarded ? t('Forwarded') : '', message.at && !waits && !clear ? clock(message.at) : '', message.edited ? t('Edited') : '', caption(message, look.liveWhere, clear)].filter(Boolean).join('  ·  ');
+  // What disappears at a set time says so in its own line there, with its bar (ClearVanish, Κ7 3).
+  const line = [message.forwarded ? t('Forwarded') : '', message.at && !waits && !clear ? clock(message.at) : '', message.edited ? t('Edited') : '', caption(clear && message.until ? { ...message, until: 0, lasts: 0 } : message, look.liveWhere, clear)].filter(Boolean).join('  ·  ');
   if (clear && !line) return null;
   return (
     <Animated.View style={{ opacity: shown }}>
@@ -270,17 +272,96 @@ function CaptionLine({ message, waits, style }: { message: Message; waits: boole
 }
 
 /**
- * Clear view's line above a message (Κ4): who wrote it and when, and for ours where it is, in words:
- * «Anna, 15:10», «You, 15:12. Read by them.».
+ * Clear view's line above a message (Κ4, Κ7 2): who wrote it, and for ours where it is, in words:
+ * «Anna», «You. Read by them.». The time stands in its own column at the left (ClearThread).
  */
 function ClearWho({ message, name, colors }: { message: Message; name: string; colors: Colors }) {
   const where = clearWhere(message);
   const who = message.mine ? t('You') : name;
-  const words = [who, message.at ? clock(message.at) : ''].filter(Boolean).join(', ');
   return (
-    <Text variant="label" color={colors.textMuted} style={{ paddingHorizontal: space.xs }}>
-      {where ? `${words}. ${where}.` : words}
+    <Text variant="label" color={message.mine ? colors.text : colors.textMuted} style={message.mine ? { fontWeight: '700' } : undefined} importantForAccessibility="no" accessibilityElementsHidden>
+      {where ? `${who}. ${where}.` : who}
     </Text>
+  );
+}
+
+/** What a screen reader says of a message in Clear view, as one thing (Κ7 2): «You, 15:12, read by them: …». */
+export function clearSpoken(message: Message, name: string): string {
+  const where = clearWhere(message);
+  const head = [message.mine ? t('You') : name, message.at ? clock(message.at) : '', where].filter(Boolean).join(', ');
+  return `${head}: ${message.voice ? t('Voice message, {n} sec.', { n: Math.round(message.voice.ms / 1000) }) : messageLine(message)}`;
+}
+
+/**
+ * A message in Clear view as a part of a thread (Κ7 2): its time at the left, in a column; a line
+ * down the thread with a dot, full for ours and empty for theirs; and the message beside it.
+ */
+function ClearThread({ message, colors, children }: { message: Message; colors: Colors; children: ReactNode }) {
+  const { width } = useWindowDimensions();
+  return (
+    <View style={{ flexDirection: 'row', gap: space.sm }}>
+      <Text variant="label" color={colors.textMuted} importantForAccessibility="no" accessibilityElementsHidden style={{ width: timeColumn(width), textAlign: 'right', fontVariant: ['tabular-nums'] }}>
+        {message.at ? clock(message.at) : ''}
+      </Text>
+      <View style={{ width: THREAD_DOT, alignItems: 'center' }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <View style={{ position: 'absolute', top: 0, bottom: -space.sm, width: THREAD_LINE, backgroundColor: colors.border }} />
+        <View
+          style={{
+            width: THREAD_DOT,
+            height: THREAD_DOT,
+            borderRadius: THREAD_DOT / 2,
+            borderWidth: 3,
+            borderColor: message.mine ? colors.primary : colors.text,
+            backgroundColor: message.mine ? colors.primary : colors.background,
+          }}
+        />
+      </View>
+      <View style={{ flex: 1, minWidth: 0, gap: 2, paddingBottom: space.sm }}>{children}</View>
+    </View>
+  );
+}
+
+/**
+ * Under a message that disappears at a set time, in Clear view (Κ7 3): a bar that empties and
+ * «Disappears in 58 seconds». With less motion asked, the bar does not move and the words change
+ * every ten seconds.
+ */
+function ClearVanish({ until, lasts, colors }: { until: number; lasts?: number; colors: Colors }) {
+  const still = !useMotion();
+  const [now, setNow] = useState(() => Date.now());
+  const left = secondsLeft(until, now, still);
+  useEffect(() => {
+    if (left <= 0) return;
+    const timer = setTimeout(() => setNow(Date.now()), vanishTick(left, still));
+    return () => clearTimeout(timer);
+  }, [now, left, still]);
+  const part = still ? null : partLeft(until, lasts, now);
+  const words = left < 60 ? plural(left, 'Disappears in {n} second', 'Disappears in {n} seconds') : t('Disappears in {time}', { time: timerLabel(left) });
+  return (
+    <View style={{ gap: 4, alignSelf: 'stretch' }}>
+      {part !== null ? (
+        <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: 'hidden' }} importantForAccessibility="no" accessibilityElementsHidden>
+          <View style={{ width: `${Math.round(part * 100)}%`, height: 8, backgroundColor: colors.text }} />
+        </View>
+      ) : null}
+      <Text variant="label" color={colors.text} style={{ fontWeight: '700' }}>
+        {words}
+      </Text>
+    </View>
+  );
+}
+
+/** A bubble in the thread of Clear view: no box and no line of its own, the thread's dot says whose it is. */
+const CLEAR_FLAT = { backgroundColor: 'transparent', borderWidth: 0, borderLeftWidth: 0, borderRadius: 0, paddingHorizontal: 0, paddingLeft: 0, paddingTop: 0, paddingBottom: 0, maxWidth: '100%', alignSelf: 'stretch' } as const;
+
+/** The message in its place in the thread in Clear view (ClearThread), else as it is. */
+function Threaded({ clear, message, colors, children }: { clear: boolean; message: Message; colors: Colors; children: ReactNode }) {
+  return clear ? (
+    <ClearThread message={message} colors={colors}>
+      {children}
+    </ClearThread>
+  ) : (
+    <>{children}</>
   );
 }
 
@@ -327,6 +408,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
 }) {
   useLang();
   const ink = message.mine ? [styles.mineText, b.mineText] : [styles.theirsText, b.theirsText];
+  const clear = isClearColors(colors);
   // A sticker, built in or made from a photo, shows on its own, with no bubble.
   const stuck = !!message.sticker || !!message.file?.sticker;
   // Imported chats shared (lib/chat-share.ts): a line where they went or came, and how far they
@@ -368,14 +450,17 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
         accessibilityLabel={choosing ? messageLine(message) : undefined}
         style={chosen ? chosenStyle(colors) : undefined}
       >
+        <Threaded clear={clear} message={message} colors={colors}>
         <View pointerEvents={choosing ? 'none' : 'auto'}>
-          {isClearColors(colors) ? <ClearWho message={message} name={name} colors={colors} /> : null}
+          {clear ? <ClearWho message={message} name={name} colors={colors} /> : null}
           <Pressable
             onPress={message.voice ? () => acts.play(message) : message.file ? () => acts.open(message) : undefined}
             onLongPress={() => {
               press();
               acts.menu(message);
             }}
+            // Clear view: one thing for a screen reader, who, when, where it is, and what it says (Κ7 2).
+            accessibilityLabel={clear ? clearSpoken(message, name) : undefined}
             accessibilityHint={message.voice ? t('Tap to play, hold for more') : message.file ? t('Tap to open, hold for more') : t('Hold for more')}
             style={[
               styles.bubble,
@@ -384,6 +469,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
               tail && !stuck && (message.mine ? [b.mineTail, styles.mineTail] : [b.theirsTail, styles.theirsTail]),
               stuck && styles.stickerBubble,
               (message.myReaction || message.theirReaction) && styles.reacted,
+              clear && CLEAR_FLAT,
               lit && styles.lit,
             ]}
           >
@@ -430,6 +516,25 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
               <Text style={[ink, { fontStyle: 'italic' }]}>{onceLine(message.mine, true)}</Text>
             ) : message.file ? (
               <Attachment file={message.file} uri={photo} state={stranger && message.file.from && !taking ? 'stranger' : taking} ink={ink} mine={message.mine} />
+            ) : message.voice && clear ? (
+              // Clear view (Κ7 2): a button with its word and how long it is, in words; no wave to read.
+              <View style={{ gap: 4 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, flexWrap: 'wrap' }}>
+                  <View style={{ minHeight: 52, paddingHorizontal: space.lg, borderRadius: radius.pill, backgroundColor: colors.text, alignItems: 'center', justifyContent: 'center' }}>
+                    <Text variant="bodyStrong" color={colors.background}>
+                      {played !== null ? `❚❚ ${t('Pause')}` : `▶ ${t('Listen')}`}
+                    </Text>
+                  </View>
+                  <Text variant="bodyStrong" style={{ flexShrink: 1 }}>
+                    {t('Voice message, {n} sec.', { n: Math.round(message.voice.ms / 1000) })}
+                  </Text>
+                </View>
+                {words ? (
+                  <Text style={[ink, { fontStyle: 'italic' }]} selectable>
+                    {words}
+                  </Text>
+                ) : null}
+              </View>
             ) : message.voice ? (
               <View style={{ gap: 4 }}>
                 <VoiceWave
@@ -455,6 +560,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
             )}
             {message.preview && !message.voice && !message.file && !stranger ? <PreviewCard preview={message.preview} ink={ink} /> : null}
             <CaptionLine message={message} waits={waits} style={[ink, styles.time, message.mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]} />
+            {clear && message.until ? <ClearVanish until={message.until} lasts={message.lasts} colors={colors} /> : null}
           </Pressable>
           <Reactions
             signs={[message.theirReaction, message.myReaction].filter((sign): sign is string => !!sign)}
@@ -463,6 +569,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
             onPress={() => acts.menu(message)}
           />
         </View>
+        </Threaded>
       </Pressable>
       {answers > 0 && !choosing ? (
         <AnswersPill count={answers} people={answerPeople ?? NO_PEOPLE} mine={message.mine} onPress={() => acts.thread(message.tag)} />

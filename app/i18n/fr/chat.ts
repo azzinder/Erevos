@@ -469,4 +469,9 @@ export const chat: Record<string, string> = {
   'Quick commands': 'Commandes rapides',
   'Opens what it names; nothing is sent.': 'Ouvre ce qu’il nomme, rien n’est envoyé.',
   'A voice message is a minute at most. It waits above the bar: listen to it, or send it.': 'Un message vocal dure une minute au plus. Il attend au-dessus de la barre : écoutez-le ou envoyez-le.',
+  "Verified contact": "Contact vérifié",
+  "Voice message, {n} sec.": "Message vocal, {n} s",
+  "Disappears in {n} second": "Disparaît dans {n} seconde",
+  "Disappears in {n} seconds": "Disparaît dans {n} secondes",
+  "Disappears in {time}": "Disparaît dans {time}",
 };

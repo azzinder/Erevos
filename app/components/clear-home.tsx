@@ -112,9 +112,17 @@ export function ClearHomeTop({ news, from, onWrite, onWriteLong, writeHold, onSe
             {lock.dot ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: WHITE }} /> : null}
           </Pressable>
         </View>
-        <Text variant="title" color={WHITE}>
-          {t('Messages')}
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm }}>
+          <Text variant="title" color={WHITE} style={{ flexShrink: 1 }}>
+            {t('Messages')}
+          </Text>
+          {/* A small orbit, for the eye only (Κ7 3): faint, and nothing a screen reader stops at. */}
+          <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ width: 36, height: 36, opacity: 0.45, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ position: 'absolute', width: 36, height: 36, borderRadius: 18, borderWidth: 2, borderColor: WHITE }} />
+            <View style={{ position: 'absolute', width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: WHITE }} />
+            <View style={{ position: 'absolute', top: 1, right: 5, width: 8, height: 8, borderRadius: 4, backgroundColor: WHITE }} />
+          </View>
+        </View>
         <Text color={WHITE}>{line}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.xs }}>
           {onWrite ? button(t('Write'), <PencilIcon color={ground} size={20} />, onWrite, true, undefined, onWriteLong) : null}

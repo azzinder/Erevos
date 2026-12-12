@@ -239,7 +239,7 @@ test('Κ4: the chat in Clear view, flat at the left, who and where in words, ask
   assert.match(screen, /if \(message\.mark === WAITING\) return t\('Waits here'\);\n\s+if \(message\.mark === 2\) return t\('Read by them'\);\n\s+if \(message\.mark === 1\) return t\('Arrived'\);\n\s+return t\('Sent'\);/);
   assert.match(screen, /message\.starred \? \[clear \? t\('Starred'\) : '★'\]/);
   const lines = read('components/chat-thread-lines.tsx');
-  assert.match(lines, /\{isClearColors\(colors\) \? <ClearWho /);
+  assert.match(lines, /\{clear \? <ClearWho /);
   assert.doesNotMatch(read('components/call-screen.tsx'), /If you miss it/);
   const wave = read('components/voice-wave.tsx');
   assert.match(wave, /played !== null \? `■ \$\{t\('Stop'\)\}` : `▶ \$\{t\('Listen'\)\}`/);
@@ -328,4 +328,31 @@ test('Κ7 1: what is read stands under Today, This week and Older, no empty head
   const rows = [{ at: at(2026, 11, 12, 8) }, { at: at(2026, 10, 1) }];
   assert.deepEqual(inTimeBands(rows, now), [{ section: 'today' }, rows[0], { section: 'older' }, rows[1]]);
   assert.deepEqual(inTimeBands([], now), []);
+});
+
+test('Κ7 2, 3: the chat as a thread, one thing for a screen reader, and what disappears in words', async () => {
+  const { timeColumn, THREAD_DOT, THREAD_LINE, secondsLeft, partLeft, vanishTick } = await import('../lib/clear-chat');
+  assert.deepEqual([timeColumn(360), timeColumn(412)], [58, 66]);
+  assert.deepEqual([THREAD_DOT, THREAD_LINE], [19, 2]);
+  const now = 1_800_000_000_000;
+  assert.equal(secondsLeft(now + 57_400, now, false), 58);
+  // Less motion asked: tens only, so the words change every ten seconds.
+  assert.equal(secondsLeft(now + 57_400, now, true), 60);
+  assert.equal(secondsLeft(now - 5, now, false), 0);
+  assert.equal(partLeft(now + 30_000, 60, now), 0.5);
+  assert.equal(partLeft(now + 30_000, 0, now), null);
+  assert.deepEqual([vanishTick(58, false), vanishTick(58, true), vanishTick(600, false)], [1000, 10_000, 10_000]);
+  const lines = read('components/chat-thread-lines.tsx');
+  // The time at the left, the who line and the dot are for the eye; the bubble says it all at once.
+  assert.match(lines, /accessibilityLabel=\{clear \? clearSpoken\(message, name\) : undefined\}/);
+  assert.match(lines, /<ClearThread message=\{message\} colors=\{colors\}>/);
+  assert.match(lines, /borderColor: message\.mine \? colors\.primary : colors\.text,\n\s+backgroundColor: message\.mine \? colors\.primary : colors\.background,/);
+  assert.match(lines, /\{clear && message\.until \? <ClearVanish /);
+  assert.match(lines, /const part = still \? null : partLeft\(until, lasts, now\);/);
+  assert.match(lines, /t\('Voice message, \{n\} sec\.'/);
+  const chat = read('app/chat.tsx');
+  assert.match(chat, /look\.clear && selectedProtection === 'verified' \? \(/);
+  assert.doesNotMatch(chat, /look\.clear \? t\('Write a message'\)/);
+  // The small orbit in the plate is faint and hidden from a screen reader.
+  assert.match(read('components/clear-home.tsx'), /importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style=\{\{ width: 36, height: 36, opacity: 0\.45/);
 });

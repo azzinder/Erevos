@@ -470,4 +470,9 @@ export const chat: Record<string, string> = {
   'Quick commands': 'Γρήγορες εντολές',
   'Opens what it names; nothing is sent.': 'Ανοίγει αυτό που λέει, δεν στέλνεται τίποτα.',
   'A voice message is a minute at most. It waits above the bar: listen to it, or send it.': 'Ένα φωνητικό είναι το πολύ ένα λεπτό. Περιμένει πάνω από τη γραμμή: άκουσέ το ή στείλ’ το.',
+  "Verified contact": "Επαληθευμένη επαφή",
+  "Voice message, {n} sec.": "Φωνητικό, {n} δευτ.",
+  "Disappears in {n} second": "Σβήνει σε {n} δευτερόλεπτο",
+  "Disappears in {n} seconds": "Σβήνει σε {n} δευτερόλεπτα",
+  "Disappears in {time}": "Σβήνει σε {time}",
 };

@@ -12,6 +12,14 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Clear view: the first chat in sight, and the chat as a thread**: on the home screen the lock is
+  inside the plate, «Reminder» and «Invite someone» are under «Others» with what the home's ⋯ held,
+  one row holds «Services» and «Trash», and the Ways and the line about receiving show only when
+  something is wrong, as one card with «Fix it». What is read stands under «Today», «This week» and
+  «Older». A chat with a contact reads as a thread: the time at the left, a line with a dot for each
+  message, who wrote it above it; a voice message says «Listen» and how long it is; a message that
+  disappears shows a bar that empties and «Disappears in 58 seconds»; a contact checked in person
+  says «Verified contact» under the name. Only in Clear view: the ordinary look is as it was.
 - **The greeting is large and bold on phones (#196)**: each letter of «Good morning, NAME» was drawn
   at the size and weight of plain text, in lines as tall as the large greeting, so it came out small,
   thin and far apart. Every letter now has the greeting's own size and weight, and the lock and ⋯
