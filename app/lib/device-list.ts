@@ -104,6 +104,21 @@ export function devicesChanged(held: Pick<DeviceList, 'b'> | undefined, next: Bo
   return next.d.some((e) => !was.has(e.i)) || before.d.length !== next.d.length;
 }
 
+/** How much later than this phone first heard a contact speak of devices their first list must be signed to count as a device linked since (#187): room for clocks that differ. */
+export const FIRST_LIST_AFTER = 5 * 60_000;
+
+/**
+ * Whether a contact's first list here is a first device linked since this phone knew them (#187),
+ * and not the list they already had when the chat began: a contact who has devices gives the list
+ * in a message of its own, after their first one, so «no list held» alone does not tell. A list's
+ * `n` is at least the clock it was signed at (nextN), so one signed well after `knownAt`, when this
+ * phone first heard them speak of devices, was made since; one signed before, or with no `knownAt`
+ * (a contact from before this was kept), is no change.
+ */
+export function firstListIsNew(knownAt: number | undefined, n: number): boolean {
+  return knownAt !== undefined && n > knownAt + FIRST_LIST_AFTER;
+}
+
 /** The `n` of the list after one whose `n` was `held`: later than it, and than any signed before now. */
 export function nextN(held: number, now = Date.now()): number {
   return Math.max(held + 1, now);

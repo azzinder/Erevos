@@ -101,8 +101,20 @@ test('#187: the chat says it, asks once before a send or a call, and taking it i
   assert.match(chat, /devicesAt=\{selectedDevicesAt\}/);
   assert.match(chat, /text: t\('Send anyway'\),\s*onPress: \(\) => \{\s*void e2e\.seeDevices\(identity\)/);
   const e2e = read('lib/e2e.ts');
-  assert.match(e2e, /if \(contact\.list \? devicesChanged\(contact\.list, body\) : contact\.dv !== undefined\) learned\.devicesAt = Date\.now\(\);/);
+  assert.match(e2e, /if \(contact\.list \? devicesChanged\(contact\.list, body\) : firstListIsNew\(contact\.dvAt, body\.n\)\) learned\.devicesAt = Date\.now\(\);/);
   assert.match(e2e, /return contact\.devicesAt > Math\.max\(contact\.devicesSeen \?\? 0, contact\.verified \?\? 0\) \? contact\.devicesAt : 0;/);
   const data = read('lock/e2e-data.ts');
   assert.match(data, /isTime\(v\.devicesAt\) && v\.devicesAt > 0 \? \{ devicesAt: v\.devicesAt \}/);
+});
+
+test('#187: a first list counts as a device linked only when signed well after the contact was first known to speak of devices (FABLE! φ1)', async () => {
+  const { FIRST_LIST_AFTER, firstListIsNew } = await import('../lib/device-list');
+  const known = 1_800_000_000_000;
+  // The list they already had when the chat began, or one signed moments after: no change.
+  assert.equal(firstListIsNew(known, known - 86_400_000), false);
+  assert.equal(firstListIsNew(known, known + FIRST_LIST_AFTER), false);
+  // Signed later than the margin: a device linked since.
+  assert.equal(firstListIsNew(known, known + FIRST_LIST_AFTER + 1), true);
+  // A contact from before the time was kept: nothing to measure against.
+  assert.equal(firstListIsNew(undefined, known), false);
 });

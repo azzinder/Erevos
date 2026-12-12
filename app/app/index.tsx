@@ -691,13 +691,17 @@ function Home() {
   const listData = useChatList(listPlace);
   const [folder, setFolder] = useState<number | null>(null);
   const [folderEdit, setFolderEdit] = useState<number | null>(null);
-  const folderOn = folder !== null && !!listData?.folders?.[folder] ? folder : null;
   const everyRow = ordered?.list ?? null;
   const archivedRows = useMemo(
     () => (ordered ? mergeRows(ordered.archived, buildInbox([], [], [], now, smsArchived)).filter((row) => showsIn(row, show)) : []),
     [ordered, smsArchived, now, show],
   );
   const archiveOn = archiveShown && show !== 'public';
+  // The folders' chips show on the ordinary home, out of the archive: a folder filters the list only
+  // while they do, so turning Clear view on, or opening the archive, never leaves a folder's few chats
+  // with no chip to go back by (FABLE! φ2).
+  const chipsOn = !archiveOn && !clear;
+  const folderOn = chipsOn && folder !== null && !!listData?.folders?.[folder] ? folder : null;
   // Who shows online: Erevos contacts (lookOnline), and Matrix and XMPP ones as their servers say.
   const xmppConnected = modules.has('xmpp') && xmppNow().online;
   const allOnline = useMemo(() => {
@@ -1234,7 +1238,7 @@ function Home() {
             {clear ? null : searchButton}
           </View>
         ) : null}
-        {!archiveOn && !clear ? <FolderChips data={listData} current={folderOn} unreadIn={folderUnread} onPick={setFolder} onEdit={setFolderEdit} /> : null}
+        {chipsOn ? <FolderChips data={listData} current={folderOn} unreadIn={folderUnread} onPick={setFolder} onEdit={setFolderEdit} /> : null}
         {pinned}
         {/* The outings going on and the invites, always in sight above the chats while they last (#125). */}
         {erevosOn && !query.trim() && !archiveOn ? <OutingRows {...outingsShown} /> : null}

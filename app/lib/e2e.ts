@@ -17,7 +17,7 @@ import { decodeGroup, encodeGroup, type GroupSignal } from './group-signal';
 import { isVoicePart, splitVoice, voiceIdOf, type VoicePart } from './voice';
 import { type Healing } from './chat-heal';
 import { entryKey, isSealedPacket, keysPacket, openPacket, ownPacketKey, packetKeys, readKeysPacket, SEALED_OVERHEAD, sealedWith, sealPacket, type PacketKeys } from './sealed-packet';
-import { bodyOf, checkedList, devicesChanged, checkedPass, PASS_MARGIN, readPass, verifyList, verifyPass, type DeviceList, type Pass } from './device-list';
+import { bodyOf, checkedList, devicesChanged, firstListIsNew, checkedPass, PASS_MARGIN, readPass, verifyList, verifyPass, type DeviceList, type Pass } from './device-list';
 import { blankWay, copiedAs, waysFor, withEarlyFirst, withRoutes, withUnverified } from './endpoints';
 import { keyName, newSmallKey, randomNumber, sealSmall, type Small } from './small-packet';
 import { fromBase64, fromBase64Url, fromHex, randomBytes, sha256Bytes, toBase64, toBase64Url, toHex, utf8Decode, utf8Encode } from './crypto';
@@ -4686,8 +4686,10 @@ export class E2E {
   // that knows nothing of them (an Erevos before, or theirs moved into or out of hidden chats): what
   // was kept of their devices goes, and nothing more goes to those.
   private async heardOf(contact: Contact, message: Message): Promise<Partial<Contact>> {
-    if (message.dv === undefined) return { dv: undefined, list: undefined, endpoints: undefined, direct: undefined, listSent: undefined, listGiven: undefined, calls: undefined };
+    if (message.dv === undefined) return { dv: undefined, dvAt: undefined, list: undefined, endpoints: undefined, direct: undefined, listSent: undefined, listGiven: undefined, calls: undefined };
     const learned: Partial<Contact> = { dv: message.dv, calls: message.cl === 1 ? true : undefined };
+    // The first time they speak of devices here: a first list is measured against it (#187).
+    if (contact.dv === undefined) learned.dvAt = Date.now();
     // They hold an older list than they said: given it again.
     if (contact.dv !== undefined && message.dv < contact.dv) Object.assign(learned, { listSent: 0, listGiven: undefined });
     if (!message.dl) return learned;
@@ -4699,9 +4701,10 @@ export class E2E {
       else {
         learned.list = { b: message.dl.b, s: message.dl.s, n: body.n };
         // An endpoint replaced: they linked or unlinked a device (#187). Their chat says so until seen.
-        // A first list from one whose Erevos already spoke of devices (`dv`) is their first device
-        // linked: a change too. A new contact's first list, or one after `dv` went, is none.
-        if (contact.list ? devicesChanged(contact.list, body) : contact.dv !== undefined) learned.devicesAt = Date.now();
+        // A first list is a change only when signed well after this phone first heard them speak of
+        // devices: their first device linked since. One they already had when the chat began, which
+        // comes in a message after their first, is none (FABLE! φ1); nor one after `dv` went.
+        if (contact.list ? devicesChanged(contact.list, body) : firstListIsNew(contact.dvAt, body.n)) learned.devicesAt = Date.now();
         // An entry that names an account, this one or a contact's, is none of their endpoints.
         learned.endpoints = waysFor(contact.endpoints, body.d, message.dl.r, (id) => this.isAccount(id));
       }

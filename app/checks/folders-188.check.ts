@@ -40,3 +40,10 @@ test('#188: home shows the chips and filters by them; a chat\'s menu fills them,
   const list = read('lib/chat-list.ts');
   assert.match(list, /\(data\.folders \?\? \[\]\)\.map\(\(f\) => \(\{ \.\.\.f, ids: f\.ids\.filter\(\(x\) => x !== id\) \}\)\)/);
 });
+
+test('a folder filters the list only while its chips show (FABLE! φ2)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
+  assert.match(home, /const chipsOn = !archiveOn && !clear;\n\s+const folderOn = chipsOn && folder !== null/);
+  assert.match(home, /\{chipsOn \? <FolderChips /);
+});

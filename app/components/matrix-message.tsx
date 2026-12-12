@@ -379,7 +379,9 @@ function LockedPart({ onAsk }: { onAsk?: () => Promise<boolean> }) {
   const ask = () => {
     if (!onAsk || asked === 'asking') return;
     setAsked('asking');
-    onAsk().then(() => setAsked('asked'), () => setAsked('failed'));
+    const before = asked;
+    // False: nothing went (asked a moment ago, or the message names no key): «Asked» only if it was (FABLE! ν4).
+    onAsk().then((went) => setAsked(went || before === 'asked' ? 'asked' : 'failed'), () => setAsked('failed'));
   };
   return (
     <View style={{ gap: 4 }}>

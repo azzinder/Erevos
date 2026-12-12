@@ -254,6 +254,10 @@ export type Contact = {
    *  they linked a device or unlinked one (#187, his card «Και στο Erevos»). The list is padded, so
    *  which of the two is not known. Only this phone knows it. Missing while none changed. */
   devicesAt?: number;
+  /** When this phone first heard their account speak of devices (`dv`), ms: a first list signed well
+   *  after it is a device linked since (lib/device-list.ts firstListIsNew), one signed before is what
+   *  they already had. Missing for a contact from before it was kept, and while `dv` is. */
+  dvAt?: number;
   /** When this phone last took that change in (ms): sent anyway past «Are you sure?», or checked
    *  their key since. While it is before `devicesAt` the chat shows «Changed devices». */
   devicesSeen?: number;
@@ -884,6 +888,7 @@ function checkedContact(value: unknown): Contact | null {
     ...(isTime(v.verified) && v.verified > 0 ? { verified: v.verified } : {}),
     ...(isTime(v.devicesAt) && v.devicesAt > 0 ? { devicesAt: v.devicesAt } : {}),
     ...(isTime(v.devicesSeen) && v.devicesSeen > 0 ? { devicesSeen: v.devicesSeen } : {}),
+    ...(isTime(v.dvAt) && v.dvAt > 0 ? { dvAt: v.dvAt } : {}),
     ...(v.toCheck === true && !(isTime(v.verified) && v.verified > 0) ? { toCheck: true as const } : {}),
     ...(isText(v.said) && cleanName(v.said) ? { said: cleanName(v.said) } : {}),
     ...(isText(v.nameSaid) ? { nameSaid: cleanName(v.nameSaid) } : {}),
