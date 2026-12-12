@@ -1494,6 +1494,7 @@ async function takeToDevice(state: MatrixState, event: Json): Promise<boolean> {
     const device = typeof payload.sender_device === 'string' ? payload.sender_device : known ? Object.entries(state.devices[String(event.sender)] ?? {}).find(([, d]) => d.curve25519 === senderKey)?.[0] : undefined;
     return passCall(state, { type: payload.type, content: (payload.content as Json) ?? {}, sender: String(event.sender), ts: Date.now(), encrypted: true, ...(device ? { senderDevice: device } : {}) });
   }
+  if (payload.type === 'm.forwarded_room_key') return takeForwardedKey(state, String(event.sender), senderKey, (payload.content as Json) ?? {});
   if (payload.type !== 'm.room_key') return false;
   const key = (payload.content as Json) ?? {};
   if (key.algorithm !== MEGOLM || typeof key.room_id !== 'string' || typeof key.session_key !== 'string') return false;
@@ -1513,6 +1514,76 @@ async function takeToDevice(state: MatrixState, event: Json): Promise<boolean> {
   if (holder && holder.user !== sender) return false;
   if (typeof claimed !== 'string') return false;
   if (!state.inbound[`${roomId} ${made.session_id}`]) state.inbound[`${roomId} ${made.session_id}`] = { session: made.session, senderKey, sender, ed25519: claimed, ...(known ? {} : { untied: true as const }) };
+  return retryLocked(state, roomId, made.session_id);
+}
+
+// A locked message's key asked for again (#186, his card «Ναι, να γίνει»): by room and session, who
+// sent the message, and when it was asked. Held in memory only: an answer after Erevos closed is let
+// go, and the message can be asked for again. Only a key asked for here is ever taken.
+const keyAsks = new Map<string, { sender: string; senderKey: string; at: number }>();
+/** How long one ask stands, and how soon the same message may be asked for again. */
+export const KEY_ASK_HOLDS = 10 * 60_000;
+export const KEY_ASK_AGAIN = 30_000;
+
+/**
+ * Asks for a locked message's key again (m.room_key_request, unencrypted as Matrix has it): of our
+ * own other devices, which may hold it, and of the sender's, which made it. False when asked for
+ * within KEY_ASK_AGAIN already, or the message is not locked.
+ */
+export async function askRoomKey(state: MatrixState, roomId: string, message: Pick<MatrixMessage, 'sender' | 'locked'>, now = Date.now()): Promise<boolean> {
+  const locked = message.locked;
+  if (!locked?.sessionId || !locked.senderKey) return false;
+  const at = `${state.userId} ${roomId} ${locked.sessionId}`;
+  const was = keyAsks.get(at);
+  if (was && now - was.at < KEY_ASK_AGAIN) return false;
+  keyAsks.set(at, { sender: message.sender, senderKey: locked.senderKey, at: now });
+  const content = {
+    action: 'request',
+    body: { algorithm: MEGOLM, room_id: roomId, sender_key: locked.senderKey, session_id: locked.sessionId },
+    request_id: txn(),
+    requesting_device_id: state.deviceId,
+  };
+  const to: Record<string, Record<string, Json>> = { [state.userId]: { '*': content } };
+  if (message.sender !== state.userId) to[message.sender] = { '*': content };
+  await sendToDevicePlain(state, 'm.room_key_request', to);
+  return true;
+}
+
+/**
+ * A key sent on (m.forwarded_room_key) in answer to askRoomKey. Taken only when asked for here and
+ * not held yet, through Olm from a device known: the device that made it (the message's sender's,
+ * its curve key the key's own), which counts as the key itself coming; or one of our own devices
+ * verified here, whose key opens messages as one from a backup does, marked not verified
+ * (ownerCheck). Any other is let go of. Answers whether a locked message opened.
+ */
+async function takeForwardedKey(state: MatrixState, from: string, fromKey: string, key: Json): Promise<boolean> {
+  if (key.algorithm !== MEGOLM || typeof key.room_id !== 'string' || typeof key.session_id !== 'string' || typeof key.session_key !== 'string') return false;
+  const roomId = key.room_id;
+  const at = `${state.userId} ${roomId} ${key.session_id}`;
+  const asked = keyAsks.get(at);
+  if (!asked || Date.now() - asked.at > KEY_ASK_HOLDS || key.sender_key !== asked.senderKey) return false;
+  if (state.inbound[`${roomId} ${key.session_id}`]) return false;
+  const deviceOf = () => Object.entries(state.devices[from] ?? {}).find(([, d]) => d.curve25519 === fromKey);
+  // Its device may not be known yet: its list is asked for once.
+  if (!deviceOf()) await queryDevices(state, [from]).catch(() => undefined);
+  const device = deviceOf();
+  if (!device) return false;
+  const [deviceId, known] = device;
+  const maker = from === asked.sender && fromKey === asked.senderKey;
+  // Ours only when checked here by emoji, its key the one the check proved (lib/matrix-verify.ts).
+  const ours = from === state.userId && deviceId !== state.deviceId && state.verified?.[state.userId]?.devices[deviceId] === known.ed25519;
+  if (!maker && !ours) return false;
+  let made: { session: Json; session_id: string };
+  try {
+    made = await core('megolm_inbound', { exported_key: key.session_key });
+  } catch {
+    return false;
+  }
+  if (made.session_id !== key.session_id) return false;
+  state.inbound[`${roomId} ${made.session_id}`] = maker
+    ? { session: made.session, senderKey: asked.senderKey, sender: asked.sender, ed25519: known.ed25519 }
+    : { session: made.session, senderKey: asked.senderKey, backup: true };
+  keyAsks.delete(at);
   return retryLocked(state, roomId, made.session_id);
 }
 

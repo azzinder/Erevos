@@ -65,6 +65,20 @@ export function protectionTold(level: Protection, name: string): { good: string[
   return { good: [], bad: [t('Not encrypted: the phone company can read these messages.')] };
 }
 
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** When their devices changed (#187), as the chat says it: the time today, else the day and time. */
+export function devicesWhen(at: number, now = Date.now()): string {
+  const d = new Date(at);
+  const clock = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return d.toDateString() === new Date(now).toDateString() ? clock : `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${clock}`;
+}
+
+/** What the chat says when their devices changed (#187): what happened, and what it would mean if it was not them. */
+export function devicesTold(name: string, at: number, now = Date.now()): string {
+  return t('{name} linked or unlinked a device; this phone learned it at {time}. If it was not them, whoever has it reads what you send.', { name, time: devicesWhen(at, now) });
+}
+
 /** Where a message of ours is now, by its mark, in the words every chat uses: only what this phone
  *  was told. `mark`: -1 waits here (lock/history.ts WAITING), 0 sent, 1 reached their phone, 2 read. */
 export function whereNow(m: { mark?: number; nostr?: boolean; route?: string }): string {

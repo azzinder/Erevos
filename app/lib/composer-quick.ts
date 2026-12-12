@@ -98,6 +98,7 @@ export const TILE_COLORS: Readonly<Record<string, string>> = {
   talkie: '#2563eb',
   sms: '#64748b',
   quiet: '#6d28d9',
+  sketch: '#c026d3',
 };
 
 /** A tile's colour by its key, else by its sign, else the accent. */

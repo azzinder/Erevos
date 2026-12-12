@@ -35,7 +35,6 @@ export const matrix: Record<string, string> = {
   "Matrix · encrypted, not anonymous": "Matrix · verschlüsselt, nicht anonym",
   "Leave this Matrix chat?": "Diesen Matrix-Chat verlassen?",
   "You no longer get its messages, and it leaves your list. Someone in it can invite you again.": "Du bekommst seine Nachrichten nicht mehr, und er verschwindet aus deiner Liste. Jemand darin kann dich wieder einladen.",
-  "Locked: the key for this message has not come to this device.": "Gesperrt: Der Schlüssel für diese Nachricht ist auf diesem Gerät nicht angekommen.",
   "The Matrix server says the name or the password is wrong.": "Der Matrix-Server sagt, der Name oder das Passwort ist falsch.",
   "The Matrix server signed this device out. Sign in again.": "Der Matrix-Server hat dieses Gerät abgemeldet. Melde dich wieder an.",
   "A backup was restored here: sign in to Matrix again, as a new device. Your Security Key opens the messages from before.": "Hier wurde ein Backup wiederhergestellt: Melde dich wieder bei Matrix an, als neues Gerät. Dein Sicherheitsschlüssel öffnet die Nachrichten von früher.",
@@ -121,4 +120,10 @@ export const matrix: Record<string, string> = {
   "This sign-in is not the one Erevos started, or it took too long. Start it again.": "Diese Anmeldung ist nicht die, die Erevos gestartet hat, oder sie hat zu lange gedauert. Starte sie noch einmal.",
   "This space is signed in to Matrix already.": "Dieser Bereich ist schon bei Matrix angemeldet.",
   "Not verified": "Nicht bestätigt",
+  "This message did not open here": "Diese Nachricht hat sich hier nicht geöffnet",
+  "It came encrypted with a key this device does not have yet. If the key comes, it opens by itself.": "Sie kam verschlüsselt mit einem Schlüssel, den dieses Gerät noch nicht hat. Kommt der Schlüssel, öffnet sie sich von selbst.",
+  "Each device gets the key from the sender's devices. This happens when this device was added after the message, or the sender's device was offline. Nothing is wrong with the chat, and nobody else can read it.": "Jedes Gerät bekommt den Schlüssel von den Geräten des Absenders. Das passiert, wenn dieses Gerät nach der Nachricht hinzukam oder das Gerät des Absenders offline war. Mit dem Chat ist alles in Ordnung, und niemand sonst kann sie lesen.",
+  "Ask for it again": "Erneut anfragen",
+  "Asked your other devices and the sender's. It opens by itself if one of them answers.": "Deine anderen Geräte und die des Absenders wurden gefragt. Sie öffnet sich von selbst, wenn eines antwortet.",
+  "Could not ask now. Try again when you are online.": "Gerade nicht möglich. Versuche es wieder, wenn du online bist.",
 };

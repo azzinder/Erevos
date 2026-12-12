@@ -27,7 +27,9 @@ import { setCore, type Core } from '../lib/core';
 import { randomBytes } from '../lib/crypto';
 import { setThroughTor } from '../lib/relay';
 import {
+  askRoomKey,
   core,
+  MEGOLM,
   syncApply,
   createGroup,
   defaultMatrixHttp,
@@ -184,6 +186,50 @@ test('two people chat encrypted, and a device that comes later reads only from t
   // Bob's first device reads it too, with the key it already had.
   await sync(bob, 0);
   assert.equal(bob.rooms[room.id].messages.at(-1)!.text, 'και στη νέα σου συσκευή');
+});
+
+test('#186: a locked message asked for again opens with the key its sender\'s device sends on; one not asked for, or from a stranger, is let go', { skip: !coreReady }, async () => {
+  let kim = kept(await signIn(HS, 'kio', PASSWORD));
+  let lia = kept(await signIn(HS, 'lio', PASSWORD));
+  let max = kept(await signIn(HS, 'mio', PASSWORD));
+  const room = (await startChat(kim, lia.userId)).id;
+  kim = kept(kim);
+  await sync(lia, 0);
+  await joinRoom(lia, room);
+  await sync(lia, 0);
+  await sync(kim, 0);
+  await sendText(kim, room, 'πρώτο');
+  kim = kept(kim);
+  let lia2 = kept(await signIn(HS, 'lio', PASSWORD));
+  await sync(lia2, 0);
+  lia2 = kept(lia2);
+  const locked = lia2.rooms[room].messages.find((m) => m.locked)!;
+  assert.ok(locked);
+  const at = `${room} ${locked.locked!.sessionId}`;
+  const inbound = (kim as unknown as { inbound: Record<string, { session: Json }> }).inbound[at];
+  const exported = await core<{ exported_key: string }>('megolm_export', { session: inbound.session });
+  const forward = { algorithm: MEGOLM, room_id: room, sender_key: locked.locked!.senderKey, session_id: locked.locked!.sessionId, session_key: exported.exported_key, sender_claimed_ed25519_key: '', forwarding_curve25519_key_chain: [] };
+  await sync(kim, 0);
+  await sync(max, 0);
+  kim = kept(kim);
+  max = kept(max);
+  const stillLocked = () => !!lia2.rooms[room].messages.find((m) => m.id === locked.id)?.locked;
+  // Not asked for: let go.
+  await sendToDeviceSealed(kim, 'm.forwarded_room_key', { [lia.userId]: { [lia2.deviceId]: forward } });
+  kim = kept(kim);
+  await sync(lia2, 0);
+  assert.ok(stillLocked());
+  // Asked for, once a while; a stranger's answer is let go, the sender's device's opens it.
+  assert.equal(await askRoomKey(lia2, room, locked), true);
+  assert.equal(await askRoomKey(lia2, room, locked), false);
+  await sendToDeviceSealed(max, 'm.forwarded_room_key', { [lia.userId]: { [lia2.deviceId]: forward } });
+  max = kept(max);
+  await sync(lia2, 0);
+  assert.ok(stillLocked());
+  await sendToDeviceSealed(kim, 'm.forwarded_room_key', { [lia.userId]: { [lia2.deviceId]: forward } });
+  await sync(lia2, 0);
+  const opened = lia2.rooms[room].messages.find((m) => m.id === locked.id)!;
+  assert.deepEqual([opened.locked, opened.text, opened.unverified], [undefined, 'πρώτο', undefined]);
 });
 
 test('reactions, answers, changes and messages taken back go both ways; older messages come when asked', { skip: !coreReady }, async () => {

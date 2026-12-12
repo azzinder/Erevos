@@ -25,7 +25,14 @@ export type ChatListData = {
    *  mark lasts until the chat is opened from the list or a message comes after. Only here: the
    *  other side is never told. Left out while empty, so what older Erevos kept reads the same. */
   unread?: ChatMark[];
+  /** Folders the owner made for chats (#188, an idea seen in Wire): each a name and the chats in it,
+   *  in the order they were put in. A chat may be in more than one. Only here, never sent. Left out
+   *  while there are none. */
+  folders?: ChatFolder[];
 };
+
+/** A folder of chats: its name, as typed, and its chats by their row's identity. */
+export type ChatFolder = { name: string; ids: string[] };
 
 export const EMPTY_CHAT_LIST: ChatListData = { pinned: [], archived: [] };
 
@@ -36,6 +43,10 @@ export const MAX_CHAT_PINS = 10;
 export const MAX_ARCHIVED_CHATS = 500;
 /** The chats kept marked not read by hand at once, the oldest marks going first. */
 export const MAX_UNREAD_MARKS = 100;
+/** The folders a list keeps, the chats each holds, and how long a folder's name may be. */
+export const MAX_FOLDERS = 12;
+export const MAX_FOLDER_CHATS = 500;
+export const MAX_FOLDER_NAME = 32;
 
 const isId = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length <= 600;
 const isTime = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
@@ -52,11 +63,24 @@ function marks(value: unknown, max: number): ChatMark[] {
   return list.slice(-max);
 }
 
+function folders(value: unknown): ChatFolder[] {
+  const list: ChatFolder[] = [];
+  for (const item of Array.isArray(value) ? value : []) {
+    const f = (item ?? {}) as Record<string, unknown>;
+    const name = typeof f.name === 'string' ? f.name.trim().slice(0, MAX_FOLDER_NAME) : '';
+    if (!name) continue;
+    const ids = [...new Set((Array.isArray(f.ids) ? f.ids : []).filter(isId))].slice(-MAX_FOLDER_CHATS);
+    list.push({ name, ids });
+  }
+  return list.slice(0, MAX_FOLDERS);
+}
+
 /** What was kept, anything of the wrong shape left out. */
 export function checkedChatList(value: unknown): ChatListData {
   const v = (value ?? {}) as Partial<Record<keyof ChatListData, unknown>>;
   const unread = marks(v.unread, MAX_UNREAD_MARKS);
-  return { pinned: marks(v.pinned, MAX_CHAT_PINS), archived: marks(v.archived, MAX_ARCHIVED_CHATS), ...(unread.length > 0 ? { unread } : {}) };
+  const kept = folders(v.folders);
+  return { pinned: marks(v.pinned, MAX_CHAT_PINS), archived: marks(v.archived, MAX_ARCHIVED_CHATS), ...(unread.length > 0 ? { unread } : {}), ...(kept.length > 0 ? { folders: kept } : {}) };
 }
 
 const store = sealedFile({ name: FILE, empty: EMPTY_CHAT_LIST, checked: checkedChatList, block: BLOCK });

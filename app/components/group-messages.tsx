@@ -39,7 +39,8 @@ import type { FileRef } from '../lock/attachment-files';
 import type { GroupMessage, GroupParts } from '../lock/group-data';
 import { openOwnSticker, type OwnSticker } from '../lock/sticker-data';
 import { space } from '../theme/colors';
-import { useColors, useTheme } from '../theme/context';
+import { useColors, useMotion, useTheme } from '../theme/context';
+import { litGlow, personInk } from '../lib/person-colour';
 import { groupWord } from '../lib/protection';
 import { firstUp } from '../lib/chat-screen';
 import { threadOn } from './thread-row';
@@ -115,6 +116,7 @@ export function useGroupMessages({ id, info, messages, name, onNote, scroll, at,
   canLive?: boolean;
 }) {
   const colors = useColors();
+  const moving = useMotion();
   const { liveWhere, chatView, clear } = useTheme().look;
   // A Thread (12-12): where it is in words alone, in place of the ticks.
   const threadView = threadOn({ chatView, clear });
@@ -622,7 +624,8 @@ export function useGroupMessages({ id, info, messages, name, onNote, scroll, at,
       stays.current = on;
     },
     /** A bubble's look while it is the one gone to. */
-    litStyle: (m: GroupMessage): StyleProp<ViewStyle> => (lit && m.tag === lit ? { borderWidth: 2, borderColor: colors.primary } : null),
+    // Gone to from an answer: lit for a moment in the colour of who wrote it (#185).
+    litStyle: (m: GroupMessage): StyleProp<ViewStyle> => (lit && m.tag === lit ? litGlow(m.from ? personInk(m.from, colors) : colors.primary, moving) : null),
     /** What a message answers, at the top of its bubble. */
     quote: (m: GroupMessage, ink: StyleProp<TextStyle>): ReactNode => {
       if (!m.re) return null;

@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { t } from '../lib/i18n';
-import { PROTECTION_TONE, protectionLabel, protectionTold, type Protection } from '../lib/protection';
+import { devicesTold, PROTECTION_TONE, protectionLabel, protectionTold, type Protection } from '../lib/protection';
 import { radius, space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
 import { LockIcon, ShieldIcon } from './icons';
@@ -16,7 +16,7 @@ import { Button, Sheet, Text } from './ui';
 // a colour; tapped, what it keeps from whom and what it does not, with Verify contact where a chat
 // can be checked.
 
-export function ProtectionLabel({ level, name, short = false, onVerify }: {
+export function ProtectionLabel({ level, name, short = false, onVerify, devicesAt = 0 }: {
   level: Protection;
   /** Fewer words, beside a status; the sheet says it all. */
   short?: boolean;
@@ -24,20 +24,25 @@ export function ProtectionLabel({ level, name, short = false, onVerify }: {
   name: string;
   /** Where the chat can be checked: opens that. */
   onVerify?: () => void;
+  /** When their devices changed and this phone has not taken it in (#187), ms; 0 for none. The
+   *  label then says so, in the warning colour, whatever it said before. */
+  devicesAt?: number;
 }) {
   const colors = useColors();
   const [open, setOpen] = useState(false);
-  const tone = PROTECTION_TONE[level];
+  const changed = devicesAt > 0;
+  const tone = changed ? 'warning' : PROTECTION_TONE[level];
   const color = tone === 'muted' ? colors.textMuted : colors[tone];
   const told = protectionTold(level, name);
-  const label = protectionLabel(level, short);
+  if (changed) told.bad.unshift(devicesTold(name, devicesAt));
+  const label = changed ? (short ? t('New device') : t('Encrypted · New device')) : protectionLabel(level, short);
   return (
     <>
       <Pressable
         onPress={() => setOpen(true)}
         hitSlop={6}
         accessibilityRole="button"
-        accessibilityLabel={protectionLabel(level)}
+        accessibilityLabel={changed ? t('Encrypted · New device') : protectionLabel(level)}
         accessibilityHint={t('How this chat is protected')}
         style={({ pressed }) => ({
           flexDirection: 'row',
@@ -64,7 +69,7 @@ export function ProtectionLabel({ level, name, short = false, onVerify }: {
           {told.bad.map((line) => (
             <Text key={line} color={level === 'none' ? colors.danger : colors.warning}>{`!  ${line}`}</Text>
           ))}
-          {onVerify && level === 'unverified' ? (
+          {onVerify && (level === 'unverified' || changed) ? (
             <Button
               title={t('Verify contact')}
               onPress={() => {

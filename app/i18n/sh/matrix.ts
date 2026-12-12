@@ -35,7 +35,6 @@ export const matrix: Record<string, string> = {
   "Matrix · encrypted, not anonymous": "Matrix · šifrovano, nije anonimno",
   "Leave this Matrix chat?": "Napustiti ovaj Matrix razgovor?",
   "You no longer get its messages, and it leaves your list. Someone in it can invite you again.": "Više ne dobijate njegove poruke, i nestaje s vaše liste. Neko u njemu vas može ponovo pozvati.",
-  "Locked: the key for this message has not come to this device.": "Zaključano: ključ za ovu poruku nije stigao na ovaj uređaj.",
   "The Matrix server says the name or the password is wrong.": "Matrix server kaže da je ime ili lozinka pogrešna.",
   "The Matrix server signed this device out. Sign in again.": "Matrix server je odjavio ovaj uređaj. Prijavite se ponovo.",
   "A backup was restored here: sign in to Matrix again, as a new device. Your Security Key opens the messages from before.": "Ovdje je vraćena rezervna kopija: prijavite se ponovo na Matrix, kao novi uređaj. Vaš sigurnosni ključ otvara ranije poruke.",
@@ -121,4 +120,10 @@ export const matrix: Record<string, string> = {
   "This sign-in is not the one Erevos started, or it took too long. Start it again.": "Ovo nije prijava koju je Erevos započeo, ili je trajala predugo. Počnite ponovo.",
   "This space is signed in to Matrix already.": "Ovaj prostor je već prijavljen na Matrix.",
   "Not verified": "Nije provjereno",
+  "This message did not open here": "Ova poruka se ovdje nije otvorila",
+  "It came encrypted with a key this device does not have yet. If the key comes, it opens by itself.": "Stigla je šifrovana ključem koji ovaj uređaj još nema. Ako ključ stigne, otvoriće se sama.",
+  "Each device gets the key from the sender's devices. This happens when this device was added after the message, or the sender's device was offline. Nothing is wrong with the chat, and nobody else can read it.": "Svaki uređaj dobija ključ od uređaja pošiljaoca. To se desi kad je ovaj uređaj dodan poslije poruke, ili je uređaj pošiljaoca bio van mreže. Sa razgovorom je sve u redu i niko drugi je ne može pročitati.",
+  "Ask for it again": "Zatraži ponovo",
+  "Asked your other devices and the sender's. It opens by itself if one of them answers.": "Pitani su vaši drugi uređaji i uređaji pošiljaoca. Otvoriće se sama ako neki odgovori.",
+  "Could not ask now. Try again when you are online.": "Sada nije moguće pitati. Pokušajte ponovo kad budete na mreži.",
 };

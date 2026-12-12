@@ -24,8 +24,10 @@ import { Attachment, comingText, FileViewer, openRefWith, shownOf, useShownPhoto
 import { ComposerPanel, type ComposerTile, type VoiceControl } from './composer';
 import { useGroupsWhere } from './groups-at';
 import { groupIpGate } from './ip-warning';
+import { SketchSheet } from './sketch-sheet';
 import { PhotoSticker } from './stickers';
 import { Text } from './ui';
+import { SKETCH_PICTURE, sketchName } from '../lib/sketch';
 
 // Photos, files and voice messages in a group's thread (components/group-chat.tsx, lib/group-media.ts): the
 // panel "+" opens under its message bar (components/composer.tsx), the bar's microphone, each
@@ -53,6 +55,7 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
   const { at: groupsAt } = useGroupsWhere();
   const [own, setOwn] = useState<Relay | null>(null);
   const [quality, setQuality] = useState<PhotoQuality>('original');
+  const [sketching, setSketching] = useState(false);
   const [attaching, setAttaching] = useState(false);
   const [viewing, setViewing] = useState<FileRef | null>(null);
   // The tag of a member's photo to see once that shows: let go of as it closes (lib/see-once.ts).
@@ -214,6 +217,12 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
     );
   }
 
+  // A sketch drawn with a finger (#189), sent as a photo goes.
+  function sendSketch(png: Uint8Array) {
+    setSketching(false);
+    void sendPicked('photo', async () => ({ name: sketchName(new Date()), mime: 'image/png', source: bytesSource(png), w: SKETCH_PICTURE, h: SKETCH_PICTURE }));
+  }
+
   function sendPickedFile() {
     afterSheet(() =>
       void sendPicked('file', async () => {
@@ -366,6 +375,7 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
     { key: 'once-photo', title: t('Photo to see once'), icon: 'photo', onPress: () => sendPhoto('photos', true, true) },
     ...(CAN_TAKE_PHOTOS ? [{ key: 'once-camera', title: t('Camera, to see once'), icon: 'camera' as const, onPress: () => sendPhoto('camera', true, true) }] : []),
     { key: 'file', title: t('File'), icon: 'file', onPress: sendPickedFile },
+    { key: 'sketch', title: t('Sketch'), icon: 'sketch', onPress: () => afterSheet(() => setSketching(true)) },
     ...(more?.(afterSheet) ?? []),
   );
   const panel: ReactNode = (
@@ -379,6 +389,7 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
   const sheets: ReactNode = (
     <>
       <FileViewer file={viewing} uri={viewing ? photos[viewing.id] : undefined} onSave={(choose) => void saveViewed(choose)} onOpen={viewing ? () => openRefWith(viewing) : undefined} onClose={closeViewing} once={!!viewing?.once} />
+      <SketchSheet visible={sketching} onClose={() => setSketching(false)} onSend={sendSketch} />
     </>
   );
 

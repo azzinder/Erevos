@@ -91,6 +91,61 @@ export function bodyOf(list: Pick<DeviceList, 'b'>): Body | null {
   return readBody(fromBase64Url(list.b));
 }
 
+/**
+ * Whether a contact's newer list replaced an endpoint of the one held before (#187): they linked a
+ * device, unlinked one, or one said a new endpoint. The list is padded (PAD_LIST), so which of these
+ * it was is not known, only that one happened. No list held before (a first one, or after a
+ * backup) is no change: there is nothing to compare with.
+ */
+export function devicesChanged(held: Pick<DeviceList, 'b'> | undefined, next: Body): boolean {
+  const before = held ? bodyOf(held) : null;
+  if (!before) return false;
+  const was = new Set(before.d.map((e) => e.i));
+  return next.d.some((e) => !was.has(e.i)) || before.d.length !== next.d.length;
+}
+
+/** How much later than this phone first heard a contact speak of devices their first list must be signed to count as a device linked since (#187): room for clocks that differ. */
+export const FIRST_LIST_AFTER = 5 * 60_000;
+
+/**
+ * Whether a contact's first list here is a first device linked since this phone knew them (#187),
+ * and not the list they already had when the chat began: a contact who has devices gives the list
+ * in a message of its own, after their first one, so «no list held» alone does not tell. A list's
+ * `n` is at least the clock it was signed at (nextN), so one signed well after `knownAt`, when this
+ * phone first heard them speak of devices, was made since; one signed before, or with no `knownAt`
+ * (a contact from before this was kept), is no change.
+ */
+export function firstListIsNew(knownAt: number | undefined, n: number): boolean {
+  return knownAt !== undefined && n > knownAt + FIRST_LIST_AFTER;
+}
+
+/**
+ * When this phone first heard a contact speak of devices, for firstListIsNew: `now` the first time
+ * they do, and also for a contact from before this was kept (they speak of devices, hold no time
+ * and no list yet), so that the first device they link after the update is still seen (FABLE! φ1).
+ * A device they had already then is signed before `now`, and is no change. Kept as it is otherwise.
+ */
+export function knownSince(contact: { dv?: number; dvAt?: number; list?: unknown }, now: number): number | undefined {
+  return contact.dv === undefined || (contact.dvAt === undefined && !contact.list) ? now : contact.dvAt;
+}
+
+/**
+ * The contacts with those from before this was kept measured from `now` on: each that speaks of
+ * devices and holds neither a time nor a list is given `now`. Done once when the chats open after
+ * the update and kept, not at their next message: one who is quiet, links a device and then writes
+ * brings the list in that first message, and it must find the time already there (FABLE! φ1b).
+ * Null when none needed it.
+ */
+export function stampKnown<T extends { dv?: number; dvAt?: number; list?: unknown }>(contacts: T[], now: number): T[] | null {
+  let any = false;
+  const next = contacts.map((c) => {
+    if (c.dv === undefined || c.dvAt !== undefined || c.list) return c;
+    any = true;
+    return { ...c, dvAt: now };
+  });
+  return any ? next : null;
+}
+
 /** The `n` of the list after one whose `n` was `held`: later than it, and than any signed before now. */
 export function nextN(held: number, now = Date.now()): number {
   return Math.max(held + 1, now);

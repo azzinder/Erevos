@@ -167,6 +167,12 @@ stanno accanto alla chat.}
 
 **Righe, messaggi e +:** una chat con messaggi non letti brilla piano nella lista, con l’ultimo messaggio in grassetto. Con gli **Effetti di movimento** attivi, una che archivi con uno scorrimento svanisce, e un messaggio che tieni premuto si solleva dalla chat: la chat dietro si scurisce (e si sfoca in un browser), le reazioni arrivano sopra e quello che puoi fare sotto, su vetro. Anche il pannello sotto **+** è di vetro, e mentre una foto o un file si prepara, la riga sopra la barra conta quanto è crittografato. **+** gira la barra del messaggio come una carta, attorno alla sua linea mediana orizzontale, sfumando mentre gira: l’altra faccia ha **✕** e, con il campo vuoto, il campo stesso e sopra riquadri colorati, quattro per riga, ognuno con il suo nome: **Invia più tardi**, la fotocamera, una foto (o un video), un file, **Messaggio effimero**, il luogo, uno sticker e un promemoria, che entrano uno dopo l’altro. **✕** la rigira; un tocco sul campo, o accanto ai riquadri, porta subito la tastiera. Il resto aspetta dietro **Altro** sotto i riquadri: apre sotto la barra il pannello con ciò che la barra non ha, e **Meno** lo chiude. Con qualcosa di scritto, **+** apre tutto il pannello.
 
+**Un colore per ogni persona:** in un gruppo, ogni membro ha un colore suo, tratto dalla sua chiave, sempre lo stesso: lo prendono il suo nome e un bordo sottile a sinistra dei suoi messaggi, e anche l’anello intorno alla sua foto nell’elenco dei membri. **Vista chiara** tiene l’unico colore chiaro. Un messaggio a cui ti porta una risposta, una ricerca o una menzione si illumina nel colore di chi l’ha scritto (i tuoi nel colore d’accento), con un bagliore tenue finché gli **Effetti di movimento** sono attivi.
+
+**Cartelle:** tieni premuta una chat nella home e tocca **Cartelle…** per metterla in una tua cartella, o crearne una nuova con dentro la chat; una chat può stare in più di una. Quando c’è una cartella, sotto i servizi compaiono pulsanti: **Tutte** e ogni cartella con i suoi non letti; un tocco mostra solo le sue chat. Tieni premuto il pulsante di una cartella per rinominarla o eliminarla; le sue chat restano come sono. Le cartelle restano solo su questo dispositivo, con gli altri dati dello spazio{~, e gli SMS hanno le loro cartelle}.
+
+**Schizzo:** sotto **+** in una chat o in un gruppo, **Schizzo** apre un quadrato bianco su cui disegnare con il dito, con alcuni inchiostri e tre spessori, con **Annulla** e **Cancella tutto** (Annulla riporta ciò che Cancella tutto ha tolto; uscendo con un disegno fatto, prima chiede). **Invia** lo trasforma in immagine e lo invia come una foto, cifrato.
+
 **Ricerca con filtri:** tocca la lente in cima alla schermata iniziale: la ricerca si apre in una cornice e sotto compaiono dei pulsanti: **Foto**, **Link**, **Messaggi vocali** e **File**, **In quale chat**, **Da chi**, e fin dove (**Oggi**, **Ultimi 7 giorni**, **Ultimi 30 giorni**, **Ultimo anno**). Scelto un tipo, non serve scrivere: si trovano tutti i messaggi di quel tipo. Le parole cercate sono illuminate in ogni messaggio trovato, le foto trovate appaiono in una griglia e un tocco apre la chat a quel messaggio. La ricerca avviene solo su questo dispositivo: niente va a un server.
 
 **Thread e risposte:** sotto un messaggio a cui si è risposto, una pillola dice quante risposte ha il suo thread, con i volti di chi le ha scritte; toccala per aprire il thread. In un thread, **Al messaggio ↑** torna al suo primo messaggio nell’intera chat, e il campo dice **Rispondi nel thread…**. In un messaggio che risponde a un altro, la ↑ accanto alla citazione sale a quello e lo illumina per un attimo. Se sei salito mentre arrivano messaggi, la freccia in basso li conta: **↓ 3 nuovi messaggi**. In un gruppo, due che scrivono sono nominati entrambi, con i loro volti.
@@ -1152,6 +1158,8 @@ radio dice anche se la radio lo ha inviato e se è stato sentito.
 Con **Dov’è il messaggio, dal vivo** attivo (**Aspetto** → **Movimento**), la riga sotto ogni tuo messaggio lo dice a
 parole mentre va avanti: **aspetta qui**, **arrivato al server**, **arrivato al dispositivo**, **letto**; in un gruppo,
 **arrivato a tutti i loro dispositivi** e **letto da tutti**{~; un SMS, **inviato**}.
+
+**Un nuovo dispositivo:** quando un contatto collega un dispositivo al suo account, o ne scollega uno, la sua chat lo dice: l’etichetta diventa ambra, **Crittografato · Nuovo dispositivo**, e una riga sopra i messaggi dice quando, con **Verifica di nuovo** ed **Era proprio la persona**. Prima del prossimo messaggio, foto, messaggio vocale o chiamata ti viene chiesto una volta **Sei sicuro?**: **Prima verifica** apre il numero di sicurezza, **Invia comunque** invia e non chiede più finché i suoi dispositivi non cambiano di nuovo. L’elenco dei dispositivi di ogni account è riempito per non dire quanti ce ne sono, ma mostra che uno è cambiato, collegato o scollegato; i tuoi contatti vedono lo stesso dei tuoi. Solo il suo account può collegare un dispositivo, mai il server, quindi conta se qualcun altro ha avuto il suo telefono.
 
 ### Presentare due contatti
 
@@ -2598,7 +2606,7 @@ sta nel mezzo.
   quando fallisce; con **Tutto**, solo da Tor; con **Niente**, direttamente. La schermata di Matrix dice da dove passa
   ora.
 - **Messaggi di prima:** un messaggio inviato prima che Erevos accedesse, o uno la cui chiave non è ancora arrivata,
-  appare bloccato.
+  appare bloccato. Appare tranquillo, con un bordo tratteggiato, come **Questo messaggio non si è aperto qui**, e si apre da solo appena arriva la chiave; **Perché?** dice di più. **Richiedilo** chiede la chiave ai tuoi altri dispositivi e a quelli del mittente; si accetta solo la risposta del dispositivo del mittente o di un tuo dispositivo verificato.
 - **Foto e file:** **Foto** e **File** li inviano, fino a 50 MB, cifrati sul telefono prima di andare al server
   Matrix, che così tiene solo ciò che non può leggere. Una foto ricevuta si scarica solo toccando **Mostra foto**;
   **Salva** tiene qualsiasi file sul telefono.

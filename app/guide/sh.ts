@@ -167,6 +167,12 @@ razgovora.}
 
 **Redovi, poruke i +:** razgovor s nepročitanim porukama blago svijetli na listi, a njegova zadnja poruka je podebljana. S uključenim **Efektima kretanja**, onaj koji arhiviraš prevlačenjem polako nestaje, a poruka koju držiš pritisnutu izdiže se iz razgovora: razgovor iza potamni (i zamuti se u pregledaču), reakcije dođu iznad nje, a ono što možeš uraditi ispod, na staklu. I ploča ispod **+** je od stakla, a dok se fotografija ili datoteka priprema, red iznad trake broji koliko je šifrirano. **+** okrene traku za poruku kao kartu oko njene vodoravne sredine, blijedeći dok se okreće: druga strana ima **✕** i, kad je polje prazno, samo polje i iznad njega obojene pločice, četiri u redu, svaka sa svojim imenom: **Pošalji kasnije**, kameru, fotografiju (ili video), datoteku, **Poruka koja nestaje**, mjesto, stiker i podsjetnik, koje ulaze jedna za drugom. **✕** je vrati; dodir na polje, ili pored pločica, odmah donosi tastaturu. Ostalo čeka iza **Više** ispod pločica: otvara ispod trake panel s onim što traka nema, a **Manje** ga zatvara. Kad je nešto upisano, **+** otvara cijeli panel.
 
+**Boja za svaku osobu:** u grupi svaki član ima svoju boju, izvučenu iz njegovog ključa, uvijek istu: nose je njegovo ime i tanka ivica lijevo na njegovim porukama, a i prsten oko njegove slike u listi članova. **Jasan prikaz** zadržava jednu jasnu boju. Poruka do koje vas dovede odgovor, pretraga ili spominjanje zasvijetli u boji onoga ko ju je napisao (vaše u boji naglaska), s blagim sjajem dok su **Efekti kretanja** uključeni.
+
+**Folderi:** držite razgovor na početnom ekranu i dodirnite **Folderi…** da ga stavite u svoj folder ili napravite novi s njim; razgovor može biti u više foldera. Kad postoji folder, ispod usluga se prikazuju dugmići: **Sve** i svaki folder s nepročitanima; dodir prikazuje samo njegove razgovore. Držite dugmić foldera da ga preimenujete ili obrišete; njegovi razgovori ostaju kakvi jesu. Folderi ostaju samo na ovom uređaju, s ostalim podacima prostora{~, a SMS imaju svoje foldere}.
+
+**Skica:** pod **+** u razgovoru ili grupi, **Skica** otvara bijeli kvadrat za crtanje prstom, u nekoliko boja i tri debljine, s **Poništi** i **Obriši sve** (Poništi vraća ono što je Obriši sve uklonilo; pri izlasku s crtežom prvo pita). **Pošalji** od nje pravi sliku i šalje je kao fotografiju, šifrovano.
+
 **Pretraga s filterima:** dodirni lupu na vrhu početnog ekrana: pretraga se otvori u okviru i ispod se pojave dugmad: **Fotografije**, **Linkovi**, **Glasovne poruke** i **Fajlovi**, **U kojem razgovoru**, **Od koga**, i koliko unazad (**Danas**, **Posljednjih 7 dana**, **Posljednjih 30 dana**, **Posljednja godina**). Kad izabereš vrstu, ne moraš ništa kucati: pronađu se sve poruke te vrste. Riječi koje tražiš svijetle u svakoj pronađenoj poruci, pronađene fotografije prikazuju se u mreži, a dodir otvara razgovor na toj poruci. Pretraga se radi samo na ovom uređaju: ništa od nje ne ide na server.
 
 **Niti i odgovori:** ispod poruke na koju je odgovoreno, oznaka kaže koliko odgovora ima njena nit, s licima onih koji su ih napisali; dodirni je da otvoriš nit. U niti, **Na poruku ↑** vraća na njenu prvu poruku u cijelom razgovoru, a polje kaže **Odgovori u niti…**. U poruci koja odgovara na drugu, ↑ pored citata ide do te poruke i nakratko je osvijetli. Kad si gore dok poruke stižu, strelica nadolje ih broji: **↓ 3 nove poruke**. U grupi, kad pišu dvoje, imenovani su oboje, s licima.
@@ -1114,6 +1120,8 @@ li ju je radio poslao i da li je čuta.
 Kad je **Gdje je poruka, uživo** uključeno (**Izgled** → **Kretanje**), red ispod svake vaše poruke to kaže riječima
 dok ide: **čeka ovdje**, **stiglo na server**, **stiglo na uređaj**, **pročitano**; u grupi **stiglo na sve njihove
 uređaje** i **svi su pročitali**{~; SMS, **poslano**}.
+
+**Novi uređaj:** kada kontakt poveže uređaj sa svojim nalogom ili ukloni jedan, njegov razgovor to kaže: oznaka postaje narandžasta, **Šifrirano · Novi uređaj**, a red iznad poruka kaže kada, s **Provjeri ponovo** i **To je bila ta osoba**. Prije sljedeće poruke, fotografije, glasovne poruke ili poziva pita vas jednom **Jesi li siguran/na?**: **Prvo provjeri** otvara sigurnosni broj, **Ipak pošalji** šalje i ne pita više dok se njegovi uređaji opet ne promijene. Lista uređaja svakog naloga je popunjena da ne kaže koliko ih ima, ali pokazuje da se jedan promijenio, povezan ili uklonjen; vaši kontakti vide isto za vaše. Samo njegov nalog može povezati uređaj, nikad server, pa je to važno ako je neko drugi imao njegov telefon.
 
 ### Upoznavanje dva kontakta
 
@@ -2474,7 +2482,7 @@ između.
   **Poruke** sve, i fotografije, ide preko Tora čim je Tor spreman, a direktno dok se Tor pokreće ili kad ne uspije;
   sa **Sve** samo preko Tora; s **Ništa** direktno. Matrix ekran kaže kojim putem ide sada.
 - **Poruke od prije:** poruka poslana prije nego što se Erevos prijavio, ili ona čiji ključ još nije stigao, prikazuje
-  se zaključana.
+  se zaključana. Prikazuje se mirno, s isprekidanom ivicom, kao **Ova poruka se ovdje nije otvorila**, i otvara se sama čim ključ stigne; **Zašto?** kaže više. **Zatraži ponovo** traži ključ od vaših drugih uređaja i uređaja pošiljaoca; prihvata se samo odgovor uređaja pošiljaoca ili vašeg uređaja koji ste provjerili.
 - **Fotografije i datoteke:** **Fotografija** i **Datoteka** ih šalju, do 50 MB, šifrovane na telefonu prije nego što
   odu na Matrix server, koji tako čuva samo ono što ne može pročitati. Primljena fotografija preuzima se tek kad
   dodirnete **Prikaži fotografiju**; **Sačuvaj** čuva bilo koju datoteku na telefonu.

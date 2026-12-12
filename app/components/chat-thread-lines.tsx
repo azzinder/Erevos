@@ -32,6 +32,7 @@ import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { CLEAR_TEXT_SCALES, isClearColors } from '../theme/clear';
 import { bubbleStyles, NO_GLOSS, THREAD_FLAT } from '../theme/bubbles';
 import { useColors, useMotion, useTheme } from '../theme/context';
+import { litGlow, personInk } from '../lib/person-colour';
 import { VoiceWave } from './voice-wave';
 import { AnswersPill } from './face-stack';
 import { ThreadDay, ThreadRow, ThreadVanish, useThreadView } from './thread-row';
@@ -443,6 +444,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
   holds?: boolean;
 }) {
   useLang();
+  const moving = useMotion();
   const ink = message.mine ? [styles.mineText, b.mineText] : [styles.theirsText, b.theirsText];
   const clear = isClearColors(colors);
   // A Thread (12-12): no bubble; the time, a line and a dot at the left, who wrote it above.
@@ -509,7 +511,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
               (message.myReaction || message.theirReaction) && styles.reacted,
               clear && CLEAR_FLAT,
               thread && THREAD_FLAT,
-              lit && styles.lit,
+              lit && litGlow(message.mine ? colors.primary : personInk(message.peer, colors), moving),
             ]}
           >
             {message.re ? (

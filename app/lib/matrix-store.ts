@@ -27,6 +27,7 @@ import {
   leaveRoom,
   loadEarlier,
   markRead,
+  askRoomKey,
   MatrixError,
   OWN_ROOM_NAME,
   sendChange,
@@ -738,6 +739,15 @@ export function matrixLocation(roomId: string, place: Place, thread?: string): P
   return changeAccount(it, async () => {
     await sendLocation(it.state, roomId, place, thread);
   });
+}
+
+/** Asks for a locked message's key again (#186, lib/matrix.ts askRoomKey): false when asked a moment ago. */
+export function matrixAskKey(roomId: string, message: MatrixMessage): Promise<boolean> {
+  const it = need();
+  let asked = false;
+  return changeAccount(it, async () => {
+    asked = await askRoomKey(it.state, roomId, message);
+  }).then(() => asked);
 }
 
 /** Pins a message to the room's top, or takes it down. */
