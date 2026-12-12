@@ -17,7 +17,7 @@ import { decodeGroup, encodeGroup, type GroupSignal } from './group-signal';
 import { isVoicePart, splitVoice, voiceIdOf, type VoicePart } from './voice';
 import { type Healing } from './chat-heal';
 import { entryKey, isSealedPacket, keysPacket, openPacket, ownPacketKey, packetKeys, readKeysPacket, SEALED_OVERHEAD, sealedWith, sealPacket, type PacketKeys } from './sealed-packet';
-import { bodyOf, checkedList, devicesChanged, firstListIsNew, checkedPass, PASS_MARGIN, readPass, verifyList, verifyPass, type DeviceList, type Pass } from './device-list';
+import { bodyOf, checkedList, devicesChanged, firstListIsNew, knownSince, checkedPass, PASS_MARGIN, readPass, verifyList, verifyPass, type DeviceList, type Pass } from './device-list';
 import { blankWay, copiedAs, waysFor, withEarlyFirst, withRoutes, withUnverified } from './endpoints';
 import { keyName, newSmallKey, randomNumber, sealSmall, type Small } from './small-packet';
 import { fromBase64, fromBase64Url, fromHex, randomBytes, sha256Bytes, toBase64, toBase64Url, toHex, utf8Decode, utf8Encode } from './crypto';
@@ -4688,8 +4688,9 @@ export class E2E {
   private async heardOf(contact: Contact, message: Message): Promise<Partial<Contact>> {
     if (message.dv === undefined) return { dv: undefined, dvAt: undefined, list: undefined, endpoints: undefined, direct: undefined, listSent: undefined, listGiven: undefined, calls: undefined };
     const learned: Partial<Contact> = { dv: message.dv, calls: message.cl === 1 ? true : undefined };
-    // The first time they speak of devices here: a first list is measured against it (#187).
-    if (contact.dv === undefined) learned.dvAt = Date.now();
+    // The first time they speak of devices here, or the first time since this is kept: a first list
+    // is measured against it (#187, lib/device-list.ts knownSince).
+    learned.dvAt = knownSince(contact, Date.now());
     // They hold an older list than they said: given it again.
     if (contact.dv !== undefined && message.dv < contact.dv) Object.assign(learned, { listSent: 0, listGiven: undefined });
     if (!message.dl) return learned;

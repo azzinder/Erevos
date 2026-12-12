@@ -170,7 +170,7 @@ and a contact's chat opens beside the list instead of over it; from 1280 points 
 
 **Folders:** hold a chat down on home and tap **Folders…** to put it in a folder of your own, or to make a new one with it in; a chat can be in more than one. Once there is a folder, chips under the services show **All** and each folder with its unread count: a tap shows only its chats. Hold a folder's chip down to rename it or delete it; its chats stay as they are. Folders stay on this device only, with the space's other data{~, and the SMS keep their own folders}.
 
-**Sketch:** under **+** in a chat or a group, **Sketch** opens a white square to draw on with your finger, in a few inks and three widths, with **Undo** and **Erase all**. **Send** makes it a picture and sends it as a photo goes, encrypted.
+**Sketch:** under **+** in a chat or a group, **Sketch** opens a white square to draw on with your finger, in a few inks and three widths, with **Undo** and **Erase all** (Undo brings back what Erase all took; leaving with a drawing made asks first). **Send** makes it a picture and sends it as a photo goes, encrypted.
 
 **Search with filters:** tap the magnifier at the top of the home screen: the search opens in a frame, and chips show under it: **Photos**, **Links**, **Voice messages** and **Files**, **In which chat**, **From whom**, and how far back (**Today**, **Last 7 days**, **Last 30 days**, **Last year**). With a kind chosen you need not type: every message of that kind is found. The words you look for are lit in each message found, photos found show as a grid, and a tap opens the chat at that message. The search runs on this device only: nothing of it goes to a server.
 

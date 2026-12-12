@@ -177,7 +177,7 @@ contato ficam ao lado da conversa.}
 
 **Pastas:** segure uma conversa no início e toque em **Pastas…** para colocá-la numa pasta sua, ou criar uma nova com ela; uma conversa pode estar em mais de uma. Quando há uma pasta, aparecem botões sob os serviços: **Todas** e cada pasta com suas não lidas; um toque mostra só as conversas dela. Segure o botão de uma pasta para renomeá-la ou apagá-la; as conversas dela ficam como estão. As pastas ficam só neste dispositivo, com os outros dados do espaço{~, e os SMS têm suas próprias pastas}.
 
-**Esboço:** em **+** numa conversa ou grupo, **Esboço** abre um quadrado branco para desenhar com o dedo, com algumas tintas e três espessuras, com **Desfazer** e **Apagar tudo**. **Enviar** transforma-o numa imagem e envia-o como uma foto, criptografado.
+**Esboço:** em **+** numa conversa ou grupo, **Esboço** abre um quadrado branco para desenhar com o dedo, com algumas tintas e três espessuras, com **Desfazer** e **Apagar tudo** (Desfazer traz de volta o que Apagar tudo tirou; ao sair com um desenho feito, pergunta primeiro). **Enviar** transforma-o numa imagem e envia-o como uma foto, criptografado.
 
 **Pesquisa com filtros:** toque na lupa no topo da tela inicial: a pesquisa abre num quadro e aparecem botões por baixo: **Fotos**, **Links**, **Mensagens de voz** e **Arquivos**, **Em qual conversa**, **De quem**, e até quando (**Hoje**, **Últimos 7 dias**, **Últimos 30 dias**, **Último ano**). Com um tipo escolhido não é preciso digitar: todas as mensagens desse tipo são encontradas. As palavras procuradas ficam destacadas em cada mensagem encontrada, as fotos encontradas aparecem em grade, e um toque abre a conversa nessa mensagem. A pesquisa é feita só neste dispositivo: nada dela vai para um servidor.
 

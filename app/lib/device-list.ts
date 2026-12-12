@@ -119,6 +119,16 @@ export function firstListIsNew(knownAt: number | undefined, n: number): boolean 
   return knownAt !== undefined && n > knownAt + FIRST_LIST_AFTER;
 }
 
+/**
+ * When this phone first heard a contact speak of devices, for firstListIsNew: `now` the first time
+ * they do, and also for a contact from before this was kept (they speak of devices, hold no time
+ * and no list yet), so that the first device they link after the update is still seen (FABLE! φ1).
+ * A device they had already then is signed before `now`, and is no change. Kept as it is otherwise.
+ */
+export function knownSince(contact: { dv?: number; dvAt?: number; list?: unknown }, now: number): number | undefined {
+  return contact.dv === undefined || (contact.dvAt === undefined && !contact.list) ? now : contact.dvAt;
+}
+
 /** The `n` of the list after one whose `n` was `held`: later than it, and than any signed before now. */
 export function nextN(held: number, now = Date.now()): number {
   return Math.max(held + 1, now);

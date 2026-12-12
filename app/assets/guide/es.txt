@@ -173,7 +173,7 @@ contacto quedan junto al chat.}
 
 **Carpetas:** mantén pulsado un chat en el inicio y toca **Carpetas…** para ponerlo en una carpeta tuya, o crear una nueva con él dentro; un chat puede estar en más de una. Cuando hay una carpeta, bajo los servicios salen botones: **Todas** y cada carpeta con sus no leídos; un toque muestra solo sus chats. Mantén pulsado el botón de una carpeta para renombrarla o borrarla; sus chats quedan como están. Las carpetas se quedan solo en este dispositivo, con los otros datos del espacio{~, y los SMS tienen sus propias carpetas}.
 
-**Boceto:** en **+** de un chat o un grupo, **Boceto** abre un cuadro blanco para dibujar con el dedo, con algunas tintas y tres grosores, con **Deshacer** y **Borrar todo**. **Enviar** lo convierte en imagen y lo envía como una foto, cifrado.
+**Boceto:** en **+** de un chat o un grupo, **Boceto** abre un cuadro blanco para dibujar con el dedo, con algunas tintas y tres grosores, con **Deshacer** y **Borrar todo** (Deshacer devuelve lo que Borrar todo quitó; al salir con un dibujo hecho, pregunta antes). **Enviar** lo convierte en imagen y lo envía como una foto, cifrado.
 
 **Búsqueda con filtros:** toca la lupa arriba en la pantalla de inicio: la búsqueda se abre en un marco y debajo aparecen botones: **Fotos**, **Enlaces**, **Mensajes de voz** y **Archivos**, **En qué chat**, **De quién** y hasta cuándo (**Hoy**, **Últimos 7 días**, **Últimos 30 días**, **Último año**). Con un tipo elegido no hace falta escribir: se encuentran todos los mensajes de ese tipo. Las palabras que buscas se resaltan en cada mensaje encontrado, las fotos encontradas se ven en cuadrícula y un toque abre el chat en ese mensaje. La búsqueda se hace solo en este dispositivo: nada de ella va a un servidor.
 

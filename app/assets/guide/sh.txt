@@ -166,7 +166,7 @@ razgovora.}
 
 **Folderi:** držite razgovor na početnom ekranu i dodirnite **Folderi…** da ga stavite u svoj folder ili napravite novi s njim; razgovor može biti u više foldera. Kad postoji folder, ispod usluga se prikazuju dugmići: **Sve** i svaki folder s nepročitanima; dodir prikazuje samo njegove razgovore. Držite dugmić foldera da ga preimenujete ili obrišete; njegovi razgovori ostaju kakvi jesu. Folderi ostaju samo na ovom uređaju, s ostalim podacima prostora{~, a SMS imaju svoje foldere}.
 
-**Skica:** pod **+** u razgovoru ili grupi, **Skica** otvara bijeli kvadrat za crtanje prstom, u nekoliko boja i tri debljine, s **Poništi** i **Obriši sve**. **Pošalji** od nje pravi sliku i šalje je kao fotografiju, šifrovano.
+**Skica:** pod **+** u razgovoru ili grupi, **Skica** otvara bijeli kvadrat za crtanje prstom, u nekoliko boja i tri debljine, s **Poništi** i **Obriši sve** (Poništi vraća ono što je Obriši sve uklonilo; pri izlasku s crtežom prvo pita). **Pošalji** od nje pravi sliku i šalje je kao fotografiju, šifrovano.
 
 **Pretraga s filterima:** dodirni lupu na vrhu početnog ekrana: pretraga se otvori u okviru i ispod se pojave dugmad: **Fotografije**, **Linkovi**, **Glasovne poruke** i **Fajlovi**, **U kojem razgovoru**, **Od koga**, i koliko unazad (**Danas**, **Posljednjih 7 dana**, **Posljednjih 30 dana**, **Posljednja godina**). Kad izabereš vrstu, ne moraš ništa kucati: pronađu se sve poruke te vrste. Riječi koje tražiš svijetle u svakoj pronađenoj poruci, pronađene fotografije prikazuju se u mreži, a dodir otvara razgovor na toj poruci. Pretraga se radi samo na ovom uređaju: ništa od nje ne ide na server.
 

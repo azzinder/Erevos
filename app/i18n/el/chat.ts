@@ -493,4 +493,7 @@ export const chat: Record<string, string> = {
   "Broad pen": "Χοντρή μύτη",
   "The sketch could not be made into a picture. Try again.": "Το σκίτσο δεν έγινε εικόνα. Δοκίμασε ξανά.",
   "Erase all": "Σβήσε όλα",
+  "Throw the sketch away?": "Να πεταχτεί το σκίτσο;",
+  "Throw it away": "Πέταξέ το",
+  "Keep drawing": "Συνέχισε το σκίτσο",
 };

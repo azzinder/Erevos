@@ -492,4 +492,7 @@ export const chat: Record<string, string> = {
   "Broad pen": "Traço grosso",
   "The sketch could not be made into a picture. Try again.": "Não foi possível transformar o esboço numa imagem. Tenta de novo.",
   "Erase all": "Apagar tudo",
+  "Throw the sketch away?": "Deitar fora o esboço?",
+  "Throw it away": "Deitar fora",
+  "Keep drawing": "Continuar a desenhar",
 };

@@ -118,3 +118,21 @@ test('#187: a first list counts as a device linked only when signed well after t
   // A contact from before the time was kept: nothing to measure against.
   assert.equal(firstListIsNew(undefined, known), false);
 });
+
+test('#187: a contact from before the update is measured from the update on: the first device they link then is seen, one they had already is not (FABLE! φ1)', async () => {
+  const { FIRST_LIST_AFTER, firstListIsNew, knownSince } = await import('../lib/device-list');
+  const now = 1_800_000_000_000;
+  // New to devices: from now. Known and timed: kept. With a list held: nothing to set.
+  assert.equal(knownSince({}, now), now);
+  assert.equal(knownSince({ dv: 0, dvAt: now - 5 }, now), now - 5);
+  assert.equal(knownSince({ dv: 3, list: {} }, now), undefined);
+  // From before the time was kept: they speak of devices, no time, no list yet.
+  const since = knownSince({ dv: 0 }, now)!;
+  assert.equal(since, now);
+  // A device they link days after the update: raised. One they had before it: not raised.
+  assert.equal(firstListIsNew(since, now + 3 * 86_400_000), true);
+  assert.equal(firstListIsNew(since, now - 30 * 86_400_000), false);
+  assert.equal(firstListIsNew(since, now + FIRST_LIST_AFTER), false);
+  const e2e = read('lib/e2e.ts');
+  assert.match(e2e, /learned\.dvAt = knownSince\(contact, Date\.now\(\)\);/);
+});

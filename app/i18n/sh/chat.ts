@@ -493,4 +493,7 @@ export const chat: Record<string, string> = {
   "Broad pen": "Debelo pero",
   "The sketch could not be made into a picture. Try again.": "Skica nije mogla postati slika. Pokušaj ponovo.",
   "Erase all": "Obriši sve",
+  "Throw the sketch away?": "Baciti skicu?",
+  "Throw it away": "Baci je",
+  "Keep drawing": "Nastavi crtati",
 };
