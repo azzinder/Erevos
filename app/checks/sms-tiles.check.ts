@@ -19,3 +19,17 @@ test('#194: SMS messages are tiles like the other chats, with their inks', () =>
   assert.match(sms, /styles\.theirs, softBubble\(look\.bubbles, colors, false\)\]\}/);
   assert.equal((sms.match(/styles\.mine, softBubble\(look\.bubbles, colors, true\), styles\.later\]/g) ?? []).length, 2);
 });
+
+test('#194: inside a tile no ink is taken from the screen: every bubble is in BubbleInks, danger and accent from it', () => {
+  // The bubbles' part of the screen: from the messages' map to the note under them.
+  const from = sms.indexOf('style={[styles.bubble, m.mine ? styles.mine : styles.theirs');
+  const to = sms.indexOf('{note ? <Text tone="muted">{note}</Text> : null}');
+  assert.ok(from > 0 && to > from);
+  const tiles = sms.slice(from, to);
+  assert.doesNotMatch(tiles, /color=\{colors\./);
+  assert.equal((tiles.match(/<BubbleInks /g) ?? []).length, 4);
+  assert.equal((tiles.match(/<\/BubbleInks>/g) ?? []).length, 4);
+  assert.match(tiles, /<InkLine ink="danger">\{t\('Tap to send it again\.'\)\}<\/InkLine>/);
+  assert.match(tiles, /<InkLine ink="accentText">/);
+  assert.match(sms, /function InkLine\(\{ ink, children \}[^)]*\) \{\n\s+const \{ colors \} = useTheme\(\);/);
+});

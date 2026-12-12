@@ -1008,9 +1008,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
                     {keep.starred.has(id) ? ' · ★' : ''}
                   </Text>
                   {smsFailed(m) ? (
-                    <Text variant="caption" color={colors.danger}>
-                      {t('Tap to send it again.')}
-                    </Text>
+                    <InkLine ink="danger">{t('Tap to send it again.')}</InkLine>
                   ) : null}
                   {CAN_COPY && codes.get(smsLineId(m)) ? (
                     <Row>
@@ -1029,6 +1027,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
           })}
           {atCarrier.map((w) => (
             <View key={w.location} style={[styles.bubble, styles.theirs, softBubble(look.bubbles, colors, false)]}>
+              <BubbleInks mine={false}>
               <Text variant="caption" tone="muted">
                 {t('MMS · {size} KB', { size: String(Math.max(1, Math.round(w.size / 1024))) })}
               </Text>
@@ -1047,6 +1046,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
               <Text variant="caption" tone="faint">
                 {new Date(w.at).toLocaleString(locale())}
               </Text>
+              </BubbleInks>
             </View>
           ))}
           {later.map((l) => (
@@ -1056,26 +1056,26 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
               accessibilityRole="button"
               style={[styles.bubble, styles.mine, softBubble(look.bubbles, colors, true), styles.later]}
             >
+              <BubbleInks mine>
               <Text>{l.text}</Text>
               {waitsForOwner(l, restored) ? (
-                <Text variant="caption" color={colors.danger}>
-                  {t('Not sent · was to go {when}. Tap to send it or delete it.', { when: laterLabel(l.at) })}
-                </Text>
+                <InkLine ink="danger">{t('Not sent · was to go {when}. Tap to send it or delete it.', { when: laterLabel(l.at) })}</InkLine>
               ) : (
                 <Text variant="caption" tone="faint">
                   {t('Scheduled · {when}', { when: laterLabel(l.at) })}
                   {sims.length > 1 && simLabel(sims, l.sim) ? ` · ${simLabel(sims, l.sim)}` : ''}
                 </Text>
               )}
+              </BubbleInks>
             </Pressable>
           ))}
           {waiting.map(({ item, at }) => (
             <Pressable key={item.id} onPress={() => takeBack(item.id)} accessibilityRole="button" style={[styles.bubble, styles.mine, softBubble(look.bubbles, colors, true), styles.later]}>
+              <BubbleInks mine>
               {item.part ? <Text variant="caption">{partWord(item.part.mime)}</Text> : null}
               {item.text ? <Text>{item.text}</Text> : null}
-              <Text variant="caption" color={colors.accentText}>
-                {t('Goes in {n} s · tap to take it back', { n: Math.max(1, Math.ceil((at - now) / 1000)) })}
-              </Text>
+              <InkLine ink="accentText">{t('Goes in {n} s · tap to take it back', { n: Math.max(1, Math.ceil((at - now) / 1000)) })}</InkLine>
+              </BubbleInks>
             </Pressable>
           ))}
           {note ? <Text tone="muted">{note}</Text> : null}
@@ -1377,6 +1377,19 @@ const makeStyles = (colors: Colors) =>
     menuRow: { paddingVertical: space.md, paddingHorizontal: space.sm, borderRadius: radius.md },
     chosenText: { flexGrow: 0, maxHeight: 220, padding: space.md, borderRadius: radius.md, backgroundColor: colors.surfaceAlt },
   });
+
+/**
+ * A caption in an ink of the tile it is in (#194): danger or accent as BubbleInks stepped them for
+ * that tile, not the screen's, which can be under 3:1 on it.
+ */
+function InkLine({ ink, children }: { ink: 'danger' | 'accentText'; children: ReactNode }) {
+  const { colors } = useTheme();
+  return (
+    <Text variant="caption" color={colors[ink]}>
+      {children}
+    </Text>
+  );
+}
 
 // How many SMS what is typed costs, shown once it nears or passes one SMS: 160 letters in the GSM
 // alphabet, 70 with Greek small letters, accents or an emoji (lib/sms-count.ts).
