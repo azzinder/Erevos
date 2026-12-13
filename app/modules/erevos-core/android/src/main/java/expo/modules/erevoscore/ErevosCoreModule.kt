@@ -188,6 +188,7 @@ class ErevosCoreModule : Module() {
     AsyncFunction("vpnAgain") { tor { ErevosCoreNative.vpnAgain() } }
     AsyncFunction("vpnSocks") { tor { ErevosVpn.socks() } }
     AsyncFunction("vpnSeen") Coroutine { ask: String -> torIo { String(ErevosCoreNative.vpnSeen(ask.toByteArray())) } }
+    AsyncFunction("vpnForward") Coroutine { ask: String -> torIo { String(ErevosCoreNative.vpnForward(ask.toByteArray())) } }
     AsyncFunction("torStatus") { tor { ErevosCoreNative.torStatus() } }
     AsyncFunction("torStop") { tor { ErevosCoreNative.torStop() } }
     // What waits on the network goes off the queue every module's calls share (torIo).
@@ -342,6 +343,7 @@ internal object ErevosCoreNative {
   @JvmStatic external fun vpnAgain()
   @JvmStatic external fun vpnStop()
   @JvmStatic external fun vpnSeen(ask: ByteArray): ByteArray
+  @JvmStatic external fun vpnForward(ask: ByteArray): ByteArray
   @JvmStatic external fun accountNew(): ByteArray
   @JvmStatic external fun accountBundle(account: ByteArray): ByteArray
   @JvmStatic external fun accountIdentity(account: ByteArray): ByteArray

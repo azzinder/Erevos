@@ -2305,10 +2305,15 @@ la configures.
   de WireGuard no responde, Erevos pasa por ese proxy, y vuelve solo a WireGuard en cuanto responde; mientras
   tanto la pantalla lo dice. Con **Nunca sin la VPN** encendido, nada sale directo aunque caigan los dos. No se
   prueba antes de hacer falta. Solo en el teléfono.
-- **Qué pasa por ella:** mensajes, fotos y archivos, mapas, copias de seguridad a un servidor y actualizaciones.
-- **Las llamadas aún no pasan por ella.** Para que una llamada nunca muestre tu dirección de internet, no hay
-  llamadas mientras la VPN está encendida: una llamada que llega se anota como perdida, con el motivo. Para llamar,
-  apaga primero la VPN.
+- **Qué pasa por ella:** mensajes, fotos y archivos, mapas, copias de seguridad a un servidor y actualizaciones. Las
+  notificaciones con Erevos cerrado, donde las trae una aplicación UnifiedPush, son cosa de esa aplicación: se
+  conecta a su servidor por sí misma, fuera de esta VPN.
+- **Las llamadas también pasan por ella,** en un teléfono: solo a través del servidor de llamadas, alcanzado a
+  través de la VPN, y nunca directo entre los dos teléfonos, así que la otra parte y el servidor de llamadas ven
+  la dirección de la VPN. Una llamada puede tardar un momento más en conectar. Si no se llega así al servidor de
+  llamadas, la llamada no se hace, y una que llega se anota como perdida, con el motivo. En un ordenador no hay
+  llamadas mientras la VPN está encendida. {+En los chats de Matrix solo pasa la llamada antigua; Element Call no,
+  así que entonces no se ofrece.}
 - **Tor aún no pasa por ella:** en un espacio donde [Tor](#tor) está activado, Tor llega a su propia red
   directamente, como antes. Los teléfonos cercanos, tus propios dispositivos en la misma Wi-Fi y LoRa no
   usan internet en absoluto.

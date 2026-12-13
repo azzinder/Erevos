@@ -28,7 +28,7 @@ import { currentCall, soon } from '../lib/call';
 import { currentGroupCall } from '../lib/group-call';
 import { inMatrixCall, onMatrixCallChange } from '../lib/matrix-calls';
 import { callPermissions } from '../lib/call-permissions';
-import { callsOff, callsOffNote } from '../lib/modes';
+import { callsOffHere, callsOffNote } from '../lib/modes';
 import { callLineMessage, callSignal, endCallsOf, keptLineMessage, onCallChange, startCall as beginCall, type CallPlace } from '../lib/calls';
 import { inviteLine, isInviteCame, shownLine } from '../lib/call-lines';
 import { onSpaceCallLine, spaceCalls } from '../lib/space-calls';
@@ -4091,7 +4091,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
 
   async function startCall(video: boolean) {
     // INVISIBLE (lib/modes.ts): no calls, and it is said before anything is asked.
-    if (callsOff()) {
+    if (callsOffHere(true)) {
       setNote(callsOffNote());
       return;
     }

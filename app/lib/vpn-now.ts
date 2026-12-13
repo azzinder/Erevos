@@ -26,6 +26,35 @@ export const vpnOn = (): boolean => now.state !== 'off';
 /** Whether what is sent now waits for the VPN: it is on, not up, and nothing may go without it. */
 export const vpnHolds = (): boolean => now.never && (now.state === 'down' || now.state === 'starting');
 
+// Whether this build can take a call through the VPN (lib/vpn.ts vpnForward): the Android app, with
+// its core. Where it cannot, a call would go around the VPN, and there is none while the VPN is on.
+let calls = false;
+
+/** Whether a call can go through the app's VPN here. */
+export const vpnCallsCan = (): boolean => calls;
+
+export function setVpnCalls(can: boolean): void {
+  calls = can;
+}
+
+// Each time the VPN is started or stopped every way lent to a call ends (lib/vpn.ts), and a call
+// made before goes the wrong way: a call keeps the count it began at, and ends when it moved.
+let run = 0;
+
+export const vpnRun = (): number => run;
+
+export function vpnRan(): void {
+  run += 1;
+}
+
+/** How a call server lent through the VPN is written for WebRTC (lib/vpn.ts vpnForward): over TCP, on this device. */
+const LENT = /^turn:127\.0\.0\.1:\d{1,5}\?transport=tcp$/;
+
+/** Whether every address of `urls` is a call server lent through the VPN, and there is one. */
+export function lentOnly(urls: readonly string[]): boolean {
+  return urls.length > 0 && urls.every((url) => LENT.test(url));
+}
+
 export function setVpnNow(next: VpnNow): void {
   if (next.state === now.state && next.never === now.never) return;
   now = next;

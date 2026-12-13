@@ -313,7 +313,8 @@ async function onCallEvent(state: MatrixState, event: CallEvent): Promise<boolea
       }
       return false;
     }
-    // INVISIBLE (lib/modes.ts): no call rings, as a call would show this phone's internet address.
+    // INVISIBLE (lib/modes.ts): no call rings, as a call would show this phone's internet address. Nor
+    // with the app's VPN on: Element Call's window makes its own connections, which go around it.
     if (callsOff()) return rangOff(rung, ring.until, state);
     if (busy()) {
       rung.state = 'ended';

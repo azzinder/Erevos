@@ -62,6 +62,17 @@ pub struct Conf {
 
 impl Conf {
     /// Whether `ip` goes through the tunnel.
+    /// Whether `ip` is of a kind of address this file leaves no way for: the file sends every
+    /// address of the other kind through the tunnel and names none of this kind (as most
+    /// providers' files do, with `0.0.0.0/0` alone). Such an address is not "the rest, which goes
+    /// as the phone goes": going there straight would show the phone's own address of that kind,
+    /// which a file that hides everything means to hide. It is not reached at all.
+    pub fn shuts(&self, ip: IpAddr) -> bool {
+        let all_of = |v4: bool| self.allowed.iter().any(|net| net.bits == 0 && net.addr.is_ipv4() == v4);
+        let any_of = |v4: bool| self.allowed.iter().any(|net| net.addr.is_ipv4() == v4);
+        all_of(!ip.is_ipv4()) && !any_of(ip.is_ipv4())
+    }
+
     pub fn carries(&self, ip: IpAddr) -> bool {
         self.allowed.iter().any(|net| net.holds(ip))
     }
@@ -291,6 +302,26 @@ mod tests {
         assert!(conf.preshared.is_none());
         assert!(conf.carries("93.184.216.34".parse().unwrap()));
         assert!(conf.carries("2606:4700::1".parse().unwrap()));
+    }
+
+    #[test]
+    fn a_kind_of_address_the_file_leaves_no_way_for() {
+        let v6: IpAddr = "2606:4700::1".parse().unwrap();
+        let v4: IpAddr = "93.184.216.34".parse().unwrap();
+        // Everything, both kinds: nothing is shut.
+        let both = parse(&usual()).unwrap();
+        assert!(!both.shuts(v6) && !both.shuts(v4));
+        // All of IPv4 and no word of IPv6, as most providers write it: IPv6 is shut, not left to go straight.
+        let only_v4 = parse(&usual().replace("0.0.0.0/0, ::/0", "0.0.0.0/0")).unwrap();
+        assert!(only_v4.shuts(v6) && !only_v4.shuts(v4) && !only_v4.carries(v6));
+        let only_v6 = parse(&usual().replace("0.0.0.0/0, ::/0", "::/0")).unwrap();
+        assert!(only_v6.shuts(v4) && !only_v6.shuts(v6));
+        // Some networks only: the rest goes as the phone goes, either kind.
+        let some = parse(&usual().replace("0.0.0.0/0, ::/0", "10.0.0.0/8")).unwrap();
+        assert!(!some.shuts(v6) && !some.shuts(v4));
+        // All of IPv4 and a network of IPv6 named: the file spoke of IPv6, the rest of it goes straight.
+        let named = parse(&usual().replace("0.0.0.0/0, ::/0", "0.0.0.0/0, fd00::/8")).unwrap();
+        assert!(!named.shuts(v6));
     }
 
     #[test]

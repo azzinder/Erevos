@@ -62,21 +62,30 @@ fn target(kind: io::ErrorKind, text: &str) -> Fail {
     Fail::Target(io::Error::new(kind, text.to_string()))
 }
 
-/// A connection to `host:port` through `via`.
+/// A connection to `host:port` through `via`. A proxy that does not take the connection, or its
+/// greeting, in time is a proxy that is down; one that took them and then does not open the place
+/// in time has a place that does not answer.
 pub async fn through(via: &Proxy, host: &str, port: u16) -> Result<Line, Fail> {
-    let tcp = TcpStream::connect((via.host.as_str(), via.port)).await.map_err(Fail::Proxy)?;
+    let quiet = || proxy(io::ErrorKind::TimedOut, "the proxy does not answer");
+    let tcp = tokio::time::timeout(crate::ANSWER, TcpStream::connect((via.host.as_str(), via.port))).await.map_err(|_| quiet())?.map_err(Fail::Proxy)?;
     let _ = tcp.set_nodelay(true);
-    match via.kind {
-        Kind::Socks5 => socks5(tcp, via, host, port).await,
-        Kind::Http => connect(tcp, via, host, port).await,
-        Kind::Https => {
-            let mut roots = RootCertStore::empty();
-            roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-            let config = ClientConfig::builder().with_root_certificates(roots).with_no_client_auth();
-            let name = ServerName::try_from(via.host.clone()).map_err(|_| proxy(io::ErrorKind::InvalidInput, "the proxy's name is not a name"))?;
-            let tls = TlsConnector::from(Arc::new(config)).connect(name, tcp).await.map_err(Fail::Proxy)?;
-            connect(tls, via, host, port).await
+    let asked = async {
+        match via.kind {
+            Kind::Socks5 => socks5(tcp, via, host, port).await,
+            Kind::Http => connect(tcp, via, host, port).await,
+            Kind::Https => {
+                let mut roots = RootCertStore::empty();
+                roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
+                let config = ClientConfig::builder().with_root_certificates(roots).with_no_client_auth();
+                let name = ServerName::try_from(via.host.clone()).map_err(|_| proxy(io::ErrorKind::InvalidInput, "the proxy's name is not a name"))?;
+                let tls = tokio::time::timeout(crate::ANSWER, TlsConnector::from(Arc::new(config)).connect(name, tcp)).await.map_err(|_| quiet())?.map_err(Fail::Proxy)?;
+                connect(tls, via, host, port).await
+            }
         }
+    };
+    match tokio::time::timeout(crate::ANSWER * 2, asked).await {
+        Ok(done) => done,
+        Err(_) => Err(target(io::ErrorKind::TimedOut, "no answer")),
     }
 }
 

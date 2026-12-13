@@ -44,7 +44,7 @@ import { ask } from '../lib/alert';
 import { newDayAt } from '../lib/day-mark';
 import { vanishTimer } from '../lib/chat-rules';
 import { callPermissions } from '../lib/call-permissions';
-import { callsOff, callsOffNote } from '../lib/modes';
+import { callsOff, callsOffHere, callsOffNote } from '../lib/modes';
 import { matrixHistory } from '../lib/chat-history-adapters';
 import { choose as chooseOption, type Place, type Poll } from '../lib/chat-parts';
 import { heldIn } from '../lib/chat-writing';
@@ -528,7 +528,7 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
     if (!roomId || !state) return;
     setNote('');
     // INVISIBLE (lib/modes.ts): no calls, and it is said before anything is asked.
-    if (callsOff()) {
+    if (callsOffHere(true)) {
       setNote(callsOffNote());
       return;
     }
@@ -545,6 +545,13 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
         fail(error);
       }
     };
+    // With the app's VPN on only the older call can be made: it goes through the call server,
+    // reached through the VPN, while Element Call's window makes connections of its own, around it.
+    if (callsOff()) {
+      if (canMatrixVoip(state, roomId)) return void older();
+      setNote(callsOffNote());
+      return;
+    }
     // A chat of two can also be called as FluffyChat, Nheko and Element on a computer call: one of them may not have Element Call.
     if (!canMatrixVoip(state, roomId)) return newer();
     if (!canElementCall()) return void older();

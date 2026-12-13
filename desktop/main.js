@@ -1199,10 +1199,13 @@ const VPN_HOME = '10.0.0.0/8;172.16.0.0/12;192.168.0.0/16;169.254.0.0/16;fc00::/
 const VPN_HOST = /^(?:[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*|[0-9a-fA-F:]+)$/;
 // How many times in a row a proxy may ask for its name and password before it is taken as a refusal.
 const VPN_ASKS = 3;
+// Asks further apart than this are not the same refusal.
+const VPN_ASKS_WITHIN = 30_000;
 let vpnOn = false;
 // The proxy's place, name and password while it is on: in this process's memory only.
 let vpnProxy = null;
 let vpnAsked = 0;
+let vpnAskedAt = 0;
 
 const vpnIs = () => vpnOn;
 
@@ -1282,6 +1285,11 @@ app.on('login', (event, _contents, _details, authInfo, callback) => {
   if (!authInfo?.isProxy || !vpnOn || !vpnProxy || !vpnProxy.user) return;
   if (String(authInfo.host).toLowerCase() !== vpnProxy.host || authInfo.port !== vpnProxy.port) return;
   // The same answer refused again and again is a wrong password: the request fails, nothing goes around.
+  // Counted within a while only: a proxy asks anew now and then for good reasons too (a new
+  // connection, its own restart), and those must not add up to a refusal for good.
+  const now = Date.now();
+  if (now - vpnAskedAt > VPN_ASKS_WITHIN) vpnAsked = 0;
+  vpnAskedAt = now;
   if (++vpnAsked > VPN_ASKS) return;
   event.preventDefault();
   callback(vpnProxy.user, vpnProxy.pass);

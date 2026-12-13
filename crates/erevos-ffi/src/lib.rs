@@ -781,6 +781,18 @@ pub mod vpn {
         Ok(ip.to_string().into_bytes())
     }
 
+    /// A port on this device that leads to one call server through the VPN (`{"host", "port",
+    /// "tls": true when the VPN is to speak TLS to it itself}`): answers `{"port"}`, or fails
+    /// with `off` when no VPN runs.
+    pub fn forward(ask: &[u8]) -> Result<Vec<u8>> {
+        let ask = asked(ask)?;
+        let tls = ask.get("tls").and_then(Value::as_bool).unwrap_or(false);
+        match erevos_vpn::forward(word(&ask, "host").trim(), port(&ask)?, tls).map_err(|e| e.to_string())? {
+            Some(lent) => Ok(json!({ "port": lent }).to_string().into_bytes()),
+            None => Err("off".to_string()),
+        }
+    }
+
     /// Try the server again now.
     pub fn again() {
         erevos_vpn::again();

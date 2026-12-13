@@ -39,6 +39,11 @@ const NAME_LASTS: Duration = Duration::from_secs(60);
 /// After something was sent, the server must be heard within this long (WireGuard's own
 /// keepalive, 10 s, and one handshake retry, 5 s): past it the tunnel counts as down.
 const HEARD_WITHIN: Duration = Duration::from_secs(15);
+/// With nothing open through it, a tunnel sends nothing, and so would not notice its server gone:
+/// this often it asks its name server a name, which is something sent that must be answered.
+const PROBE_EVERY: Duration = Duration::from_secs(75);
+/// The name asked then, when the server's own address in the file is not a name.
+const PROBE_NAME: &str = "example.com";
 /// One piece of a stream.
 const PIECE: usize = 16 * 1024;
 /// The name servers when the file names none: Quad9's, asked through the tunnel like any other.
@@ -100,6 +105,13 @@ impl Tunnel {
 
     pub fn live(&self) -> Live {
         self.live.lock().map(|live| live.clone()).unwrap_or_default()
+    }
+
+    /// Whether the tunnel's name server is itself reached through the tunnel. A file that sends
+    /// only some networks through it (a company's, say) and names a server outside them, or none,
+    /// leaves the names to the phone, as it leaves everything else.
+    pub fn names_inside(&self) -> bool {
+        name_servers(&self.conf).first().is_some_and(|ip| self.conf.carries(*ip))
     }
 
     pub fn up(&self) -> bool {
@@ -269,6 +281,18 @@ async fn find(endpoint: &(String, u16)) -> Option<SocketAddr> {
     found.into_iter().next()
 }
 
+/// The name servers a tunnel asks: the file's, of the kinds of address the tunnel has, or Quad9's.
+pub(crate) fn name_servers(conf: &Conf) -> Vec<IpAddr> {
+    let has_v4 = conf.addresses.iter().any(|net| net.addr.is_ipv4());
+    let has_v6 = conf.addresses.iter().any(|net| net.addr.is_ipv6());
+    let mut asked: Vec<IpAddr> = conf.dns.iter().copied().filter(|ip| if ip.is_ipv4() { has_v4 } else { has_v6 }).collect();
+    if asked.is_empty() {
+        asked.push(if has_v4 { NAMES_V4 } else { NAMES_V6 });
+    }
+    asked.truncate(2);
+    asked
+}
+
 async fn run(conf: Arc<Conf>, mut orders: mpsc::UnboundedReceiver<Cmd>, wake: Arc<Notify>, live: Arc<Mutex<Live>>) {
     let secret = StaticSecret::from(conf.private_key);
     let peer = PublicKey::from(conf.public_key);
@@ -276,14 +300,7 @@ async fn run(conf: Arc<Conf>, mut orders: mpsc::UnboundedReceiver<Cmd>, wake: Ar
 
     let has_v4 = conf.addresses.iter().any(|net| net.addr.is_ipv4());
     let has_v6 = conf.addresses.iter().any(|net| net.addr.is_ipv6());
-    let names: Vec<IpAddr> = {
-        let mut asked: Vec<IpAddr> = conf.dns.iter().copied().filter(|ip| if ip.is_ipv4() { has_v4 } else { has_v6 }).collect();
-        if asked.is_empty() {
-            asked.push(if has_v4 { NAMES_V4 } else { NAMES_V6 });
-        }
-        asked.truncate(2);
-        asked
-    };
+    let names = name_servers(&conf);
 
     let mut card = Queue { rx: VecDeque::new(), tx: VecDeque::new(), mtu: usize::from(conf.mtu) };
     let mut config = Config::new(HardwareAddress::Ip);
@@ -325,6 +342,11 @@ async fn run(conf: Arc<Conf>, mut orders: mpsc::UnboundedReceiver<Cmd>, wake: Ar
     let mut unheard: Option<Instant> = None;
     let mut found_at = Instant::now();
     let mut shake = true;
+    // The quiet tunnel's question (PROBE_EVERY), its answer awaited here so that it is not dropped.
+    let probes = names.first().is_some_and(|ip| conf.carries(*ip));
+    let probe_name = if conf.endpoint.0.parse::<IpAddr>().is_ok() || conf.endpoint.0.starts_with('[') { PROBE_NAME.to_string() } else { conf.endpoint.0.trim_end_matches('.').to_ascii_lowercase() };
+    let mut probed = Instant::now();
+    let mut _probe: Option<oneshot::Receiver<io::Result<Vec<IpAddr>>>> = None;
 
     loop {
         let mut busy = false;
@@ -596,6 +618,20 @@ async fn run(conf: Arc<Conf>, mut orders: mpsc::UnboundedReceiver<Cmd>, wake: Ar
             if let TunnResult::WriteToNetwork(sealed) = tunn.encapsulate(&packet, &mut out) {
                 outbox.push(sealed.to_vec());
                 unheard.get_or_insert_with(Instant::now);
+            }
+        }
+
+        // Something is sent through a tunnel that has been quiet, to hear whether its server is there.
+        if !lines.is_empty() || !asking.is_empty() {
+            probed = Instant::now();
+        } else if probes && probed.elapsed() >= PROBE_EVERY && tunn.stats().0.is_some() {
+            probed = Instant::now();
+            let kind = if has_v4 { DnsQueryType::A } else { DnsQueryType::Aaaa };
+            if let Ok(query) = sockets.get_mut::<dns::Socket>(names_handle).start_query(iface.context(), &probe_name, kind) {
+                let (reply, answer) = oneshot::channel();
+                _probe = Some(answer);
+                asking.push(Asking { query, name: probe_name.clone(), born: Instant::now(), then_v6: false, reply });
+                busy = true;
             }
         }
 

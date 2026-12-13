@@ -2504,7 +2504,13 @@ export async function deleteChunk(session: RelaySession, id: Uint8Array, via?: s
 }
 
 /** A call relay (TURN server) and credentials for it, as WebRTC takes them. */
-export type CallRelay = { urls: string[]; username: string; credential: string };
+export type CallRelay = {
+  urls: string[];
+  username: string;
+  credential: string;
+  /** Its addresses are ports on this device that lead to it through the app's VPN (lib/vpn.ts callRelayThroughVpn). */
+  vpn?: true;
+};
 
 // The call relay as last asked, for each relay and token: its credentials last hours (the relay's
 // LIFETIME, crates/erevos-relay/src/turn.rs, their username being when they end), so a call does

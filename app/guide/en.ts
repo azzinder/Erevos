@@ -2146,9 +2146,14 @@ whole app: every space, and its hidden chats, go the same way. It is off unless 
   does not answer, Erevos goes through that proxy instead, and back to WireGuard by itself once it answers; the
   screen says so meanwhile. With **Never without the VPN** on, nothing goes straight even when both are down. It is
   not tried before it is needed. On a phone only.
-- **What goes through it:** messages, photos and files, maps, backups to a server and updates.
-- **Calls do not go through it yet.** So that a call never shows your internet address, there are no calls while
-  the VPN is on: a call that comes is told as missed, with the reason. To call, turn the VPN off first.
+- **What goes through it:** messages, photos and files, maps, backups to a server and updates. Notifications while
+  Erevos is closed, where a UnifiedPush app brings them, are that app's own: it connects to its server by itself,
+  outside this VPN.
+- **Calls go through it too,** on a phone: only through the call server, reached through the VPN, and never straight
+  between the two phones, so the other side and the call server see the address of the VPN. A call may take a
+  moment longer to connect. If the call server cannot be reached that way the call is not made, and one that comes
+  is told as missed, with the reason. On a computer there are no calls while the VPN is on. {+In Matrix chats only
+  the older call goes through it; Element Call does not, so it is not offered then.}
 - **Tor does not go through it yet:** in a space where [Tor](#tor) is on, Tor reaches its own network straight, as
   before. Phones nearby, your own devices on the same Wi-Fi and LoRa do not use the internet at all.
 - **Home devices outside the VPN**, off unless you turn it on, reaches the addresses of your home network

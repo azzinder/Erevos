@@ -18,12 +18,14 @@ import { afterEach, test } from 'node:test';
 
 import './secure-memory';
 import { directNow, linksNow, setDirect } from '../lib/direct';
-import { callsOff, callsOffLine, callsOffNote } from '../lib/modes';
+import { connectionConfig, relayToAnswer } from '../lib/call';
+import { setCore } from '../lib/core';
+import { callsOff, callsOffHere, callsOffLine, callsOffNote, callsVpnNote, callsVpnShut } from '../lib/modes';
 import { setNostr } from '../lib/nostr';
-import { setThroughTor } from '../lib/relay';
-import { bytesSaid, checkedSpare, checkedVpn, hostFine, NO_VPN, seenAddress, stunPlace, usable, vpnSocks, wireOf } from '../lib/vpn';
+import { setThroughTor, type CallRelay } from '../lib/relay';
+import { bytesSaid, callRelayThroughVpn, checkedSpare, checkedVpn, hostFine, NO_VPN, seenAddress, stunPlace, turnPlace, usable, vpnForward, vpnSocks, wireOf } from '../lib/vpn';
 import { CONF_ERRORS, confName, isIp, readConf } from '../lib/vpn-conf';
-import { onVpnNow, setVpnNow, vpnHolds, vpnNow, vpnOn } from '../lib/vpn-now';
+import { lentOnly, onVpnNow, setVpnCalls, setVpnNow, vpnHolds, vpnNow, vpnOn } from '../lib/vpn-now';
 
 import { ROOT } from './words';
 
@@ -138,27 +140,138 @@ test('"Never without the VPN" holds what is sent while the VPN starts or is down
   off();
 });
 
-test('while the VPN is on there is no call, and no link from phone to phone, whatever its state', () => {
+test('while the VPN is on a call that cannot go through it is off, and so is a link from phone to phone, whatever its state', () => {
   setNostr(null, false);
   setDirect(true);
+  setVpnCalls(false);
   assert.equal(callsOff(), false);
   assert.equal(linksNow(), true);
   for (const state of ['starting', 'up', 'down'] as const) {
     setVpnNow({ state, never: state !== 'down' });
     assert.equal(callsOff(), true, state);
+    // Where the build cannot take a call through the VPN (the computer app), Erevos's own are off too.
+    assert.equal(callsOffHere(true), true, state);
     assert.equal(directNow(), true, state);
     assert.equal(linksNow(), false, state);
     assert.equal(callsOffLine(), ', with the VPN on');
     assert.match(callsOffNote(), /VPN/);
   }
-  // In INVISIBLE the reason said is Tor's, as before.
+  // Where it can: a call that goes through the VPN is on, one that does not stays off.
+  setVpnCalls(true);
+  assert.equal(callsOffHere(true), false);
+  assert.equal(callsOffHere(false), true);
+  assert.equal(callsOff(), true);
+  assert.equal(linksNow(), false);
+  // In INVISIBLE no call at all, and the reason said is Tor's, as before.
   setThroughTor('all');
+  assert.equal(callsOffHere(true), true);
   assert.equal(callsOffLine(), ', in INVISIBLE');
   setVpnNow({ state: 'off', never: false });
   setThroughTor('off');
+  setVpnCalls(false);
   assert.equal(callsOff(), false);
-  // The last gate, in the call's own connection: nothing gathers an address while the VPN is on.
-  for (const file of ['webrtc.ts', 'webrtc.web.ts']) assert.match(source('lib', file), /if \(vpnOn\(\)\) throw new Error\(t\('Not while the VPN of the app is on\.'\)\)/, file);
+  assert.equal(callsOffHere(true), false);
+  // Every call of Erevos's own asks the second, so none is left behind a gate that the VPN opens for no one.
+  for (const file of ['lib/calls.ts', 'lib/group-calls.ts', 'lib/xmpp-calls.ts', 'lib/place-receiver.ts', 'lib/hidden-ring-notices.ts', 'app/chat.tsx', 'app/xmpp-chat.tsx', 'components/group-chat.tsx']) {
+    const text = source(...file.split('/'));
+    assert.ok(text.includes('callsOffHere(true)') && !/callsOff\(\)/.test(text), file);
+  }
+  // Element Call (Matrix) makes its connections in a window of its own, which the VPN does not
+  // carry: it stays off while the VPN is on, ringing or called, and a Matrix chat calls the older
+  // way, which goes through the call server, or says why there is no call.
+  const element = source('lib', 'matrix-calls.ts');
+  assert.ok(!element.includes('callsOffHere') && (element.match(/callsOff\(\)/g) ?? []).length >= 6);
+  const chat = source('app', 'matrix-chat.tsx');
+  assert.ok(chat.includes('callsOffHere(true)'));
+  const gate = chat.indexOf('if (callsOff()) {\n      if (canMatrixVoip(state, roomId)) return void older();\n      setNote(callsOffNote());');
+  assert.ok(gate > 0 && gate < chat.indexOf('if (!canMatrixVoip(state, roomId)) return newer();'));
+});
+
+test('with the VPN on a call is set up through call servers the VPN lent and nothing else, or not at all', () => {
+  const lent: CallRelay = { urls: ['turn:127.0.0.1:40123?transport=tcp'], username: 'u', credential: 'c', vpn: true };
+  const plain: CallRelay = { urls: ['turn:turn.example.org:3480', 'turns:turn.example.org:443?transport=tcp'], username: 'u', credential: 'c' };
+  const helpers = ['stun:stun.example.org:3478'];
+  // Off: as it always was.
+  assert.equal(connectionConfig(plain, helpers).iceTransportPolicy, 'all');
+  assert.equal(connectionConfig(null).iceTransportPolicy, 'all');
+  assert.equal(relayToAnswer('a=candidate:1 1 udp 1 192.168.1.5 5000 typ host', plain), null);
+  setVpnNow({ state: 'up', never: true });
+  // On: the lent call server alone, whatever else was asked; helpers are not even named.
+  assert.deepEqual(connectionConfig(lent, helpers), { iceServers: [{ urls: lent.urls, username: 'u', credential: 'c' }], iceTransportPolicy: 'relay' });
+  // A call server as the server gave it, or none: no call, in words a person reads.
+  assert.throws(() => connectionConfig(plain, helpers), /VPN/);
+  assert.throws(() => connectionConfig(null, helpers), /VPN/);
+  assert.throws(() => connectionConfig(null), { message: callsVpnNote() });
+  assert.equal(callsVpnShut(plain), true);
+  assert.equal(callsVpnShut(null), true);
+  assert.equal(callsVpnShut(lent), false);
+  // An offer from the same Wi-Fi is answered through the call server all the same: there is no other way.
+  assert.equal(relayToAnswer('a=candidate:1 1 udp 1 192.168.1.5 5000 typ host', lent), lent);
+  setVpnNow({ state: 'off', never: false });
+  assert.equal(callsVpnShut(null), false);
+  // Nobody is asked what this phone's address is while the VPN is on.
+  assert.match(source('lib', 'call.ts'), /if \(helpers\.length === 0 \|\| vpnOn\(\)\) return resolve\(null\);/);
+  // The last gate, in the call's own connection: on the phone only a connection through lent call
+  // servers alone is made while the VPN is on; in the browser and the computer app, none.
+  const phone = source('lib', 'webrtc.ts');
+  assert.match(phone, /const through = config\.iceTransportPolicy === 'relay' && config\.iceServers\.length > 0 && config\.iceServers\.every\(\(server\) => lentOnly\(server\.urls\)\);\n\s*if \(vpnOn\(\) && !\(vpnCallsCan\(\) && through\)\) throw new Error\(t\('Not while the VPN of the app is on\.'\)\)/);
+  assert.match(source('lib', 'webrtc.web.ts'), /if \(vpnOn\(\)\) throw new Error\(t\('Not while the VPN of the app is on\.'\)\)/);
+  assert.ok(lentOnly(lent.urls));
+  for (const not of [[], plain.urls, ['turn:127.0.0.1:40123'], ['turn:127.0.0.1:40123?transport=udp'], ['turns:127.0.0.1:40123?transport=tcp'], ['turn:127.0.0.2:40123?transport=tcp'], [...lent.urls, 'stun:stun.example.org']]) assert.ok(!lentOnly(not), not.join(' '));
+  // A call ends when the VPN starts, stops or starts anew: its way is gone.
+  for (const file of ['calls.ts', 'group-calls.ts']) assert.match(source('lib', file), /if \(shown && \(callsOffHere\(true\) \|\| shown\.vpn !== vpnRun\(\)\)\) shown\.call\.hangUp\(\);/, file);
+  assert.match(source('lib', 'vpn.ts'), /vpnRan\(\);\n\s*wayOutChanged\(\);/);
+});
+
+test('a call server is taken through the VPN by its addresses that TCP reaches, TLS first, and UDP is left out', async () => {
+  assert.deepEqual(turnPlace('turns:turn.example.org:443?transport=tcp'), { secure: true, host: 'turn.example.org', port: 443, udp: false });
+  assert.deepEqual(turnPlace('turns:turn.example.org'), { secure: true, host: 'turn.example.org', port: 5349, udp: false });
+  assert.deepEqual(turnPlace('turn:turn.example.org'), { secure: false, host: 'turn.example.org', port: 3478, udp: true });
+  assert.deepEqual(turnPlace('TURN:[2001:db8::1]:3480?transport=TCP'), { secure: false, host: '2001:db8::1', port: 3480, udp: false });
+  for (const not of ['stun:turn.example.org', 'turn:', 'turn:a b', 'turn:turn.example.org:0', 'turn:turn.example.org:70000', 'turn:turn.example.org?transport=sctp', 'turn:x@y:1']) assert.equal(turnPlace(not), null, not);
+
+  const relay: CallRelay = { urls: ['turn:turn.example.org:3480?transport=udp', 'turn:turn.example.org:3480', 'turn:turn.example.org:3480?transport=tcp', 'turns:turn.example.org:443?transport=tcp'], username: 'u', credential: 'c' };
+  // No VPN on: the call server as it is.
+  assert.equal(await callRelayThroughVpn(relay), relay);
+  assert.equal(await callRelayThroughVpn(null), null);
+  // On, in a build that cannot lend a way (this one has no core): none, so no call, never the server as it is.
+  setVpnNow({ state: 'up', never: true });
+  assert.equal(await callRelayThroughVpn(relay), null);
+  assert.equal(await callRelayThroughVpn(null), null);
+  await assert.rejects(vpnForward('turn.example.org', 443, true), /no-forward/);
+  // With a core that lends: each address TCP reaches becomes a port here, TLS first; the one said for UDP is not asked.
+  const asked: string[] = [];
+  const fake = { vpnStart: async () => undefined, vpnStop: async () => undefined, vpnStatus: async () => '{"on":true,"up":true}', vpnAgain: async () => undefined, vpnSeen: async () => '', vpnForward: async (ask: string) => (asked.push(ask), JSON.stringify({ port: 40000 + asked.length })) };
+  setCore(fake as unknown as Parameters<typeof setCore>[0]);
+  try {
+    const through = await callRelayThroughVpn(relay);
+    assert.deepEqual(through, { urls: ['turn:127.0.0.1:40001?transport=tcp', 'turn:127.0.0.1:40002?transport=tcp', 'turn:127.0.0.1:40003?transport=tcp'], username: 'u', credential: 'c', vpn: true });
+    assert.deepEqual(asked.map((ask) => JSON.parse(ask)), [
+      { host: 'turn.example.org', port: 443, tls: true },
+      { host: 'turn.example.org', port: 3480, tls: false },
+      { host: 'turn.example.org', port: 3480, tls: false },
+    ]);
+    assert.ok(lentOnly(through!.urls));
+    // Taken through already: as it is.
+    assert.equal(await callRelayThroughVpn(through), through);
+    // Only UDP, in so many words: nothing to take through.
+    assert.equal(await callRelayThroughVpn({ ...relay, urls: ['turn:turn.example.org:3480?transport=udp'] }), null);
+    // A place that is not one is not asked of the core.
+    await assert.rejects(vpnForward('a b', 443, true), /bad-host/);
+    await assert.rejects(vpnForward('turn.example.org', 0, true), /bad-host/);
+  } finally {
+    setCore(null);
+    setVpnNow({ state: 'off', never: false });
+  }
+  // Each place that gives a call its call server takes it through the VPN.
+  for (const file of ['space-calls.ts', 'space-groups.ts', 'matrix-voip.ts', 'xmpp-calls.ts']) assert.match(source('lib', file), /callRelayThroughVpn\(/, file);
+  // The core's side, read: the port asks for no secret and leads to one place; TLS is the core's, checked.
+  const forward = source('..', 'crates', 'erevos-vpn', 'src', 'forward.rs');
+  assert.match(forward, /let line = core\.dial\(&host, port\)\.await\?;/);
+  assert.match(forward, /TlsConnector::from\(config\)\.connect\(name, line\)/);
+  assert.match(forward, /roots\.extend\(webpki_roots::TLS_SERVER_ROOTS\.iter\(\)\.cloned\(\)\);/);
+  assert.match(source('modules', 'erevos-core', 'android', 'src', 'main', 'java', 'expo', 'modules', 'erevoscore', 'ErevosCoreModule.kt'), /AsyncFunction\("vpnForward"\) Coroutine \{ ask: String -> torIo \{ String\(ErevosCoreNative\.vpnForward\(ask\.toByteArray\(\)\)\) \} \}/);
+  assert.match(source('..', 'crates', 'erevos-ffi', 'src', 'android.rs'), /ErevosCoreNative_vpnForward => crate::vpn::forward, ask\);/);
 });
 
 test('where a call server answers which address it sees: its plain TCP place, never the one behind TLS', () => {

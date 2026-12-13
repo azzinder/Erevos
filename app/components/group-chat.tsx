@@ -42,7 +42,7 @@ import { sameDay } from '../lib/day-mark';
 import { shownLine } from '../lib/call-lines';
 import { callPermissions } from '../lib/call-permissions';
 import { hiddenLive, live } from '../lib/live-place';
-import { callsOff, callsOffNote } from '../lib/modes';
+import { callsOffHere, callsOffNote } from '../lib/modes';
 import { currentGroupCall } from '../lib/group-call';
 import { groupCallGoingOn, joinGroupCall, onGroupCallChange, startGroupCall } from '../lib/group-calls';
 import { MAX_GROUP_NAME } from '../lib/group-signal';
@@ -462,7 +462,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
       return;
     }
     // INVISIBLE (lib/modes.ts): no calls, and it is said before anything is asked.
-    if (callsOff()) {
+    if (callsOffHere(true)) {
       setNote(callsOffNote());
       return;
     }

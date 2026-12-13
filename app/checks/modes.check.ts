@@ -164,7 +164,7 @@ test('in INVISIBLE no call starts, and a call says why before anything is asked'
   assert.throws(() => startMatrixCall('!room:example.org', false), { message: callsOffNote() });
   assert.equal(connections.length, 0);
   // Each call button says it first: before the microphone, the camera or a question.
-  const guard = /if \(callsOff\(\)\) \{\s+setNote\(callsOffNote\(\)\);\s+return;\s+\}/;
+  const guard = /if \(callsOffHere\(true\)\) \{\s+setNote\(callsOffNote\(\)\);\s+return;\s+\}/;
   for (const [file, start] of [
     ['app/chat.tsx', 'async function startCall(video: boolean) {'],
     ['components/group-chat.tsx', 'async function call(asked: boolean) {'],
@@ -257,7 +257,7 @@ test("in INVISIBLE a closed hidden place's call rings not even with no name: kep
   // Erevos's own (lib/place-receiver.ts), read here: in INVISIBLE its relay is read only through Tor.
   const receiver = read('lib/place-receiver.ts');
   const offer = receiver.slice(receiver.indexOf("if (call.kind === 'offer') {"));
-  const off = offer.indexOf('} else if (callsOff()) {');
+  const off = offer.indexOf('} else if (callsOffHere(true)) {');
   assert.ok(off > 0 && off < offer.indexOf('ringListeners.forEach('), 'asked before it rings');
   assert.match(offer.slice(off, off + 300), /missed\(received, callsOffLine\(\)\);/);
   // Matrix's alike (lib/matrix-calls.ts), before the place rings.
@@ -267,7 +267,7 @@ test("in INVISIBLE a closed hidden place's call rings not even with no name: kep
   assert.ok(at > 0 && at < closed.indexOf('placeNetworkRang('), 'Matrix: before it rings');
   // A place's ring queue (lib/hidden-ring-notices.ts) is drained, not rung: its offer, read as the
   // place opens, is kept as missed there.
-  assert.match(read('lib/hidden-ring-notices.ts'), /if \(mayRing\(pocket\) && !receivesPocket\(space, pocket\) && !callsOff\(\)\) ring\(space, pocket, cameAt\);/);
+  assert.match(read('lib/hidden-ring-notices.ts'), /if \(mayRing\(pocket\) && !receivesPocket\(space, pocket\) && !callsOffHere\(true\)\) ring\(space, pocket, cameAt\);/);
 });
 
 test('a hidden call that rings with no name stops as INVISIBLE is chosen, whatever brought it', () => {

@@ -6,6 +6,8 @@ import { MAX_SDP, type CallEnd, type CallSignal } from './call-signal';
 import { randomBytes, toHex } from './crypto';
 import { forgetCallRelays, type CallRelay } from './relay';
 import { t } from './i18n';
+import { callsVpnNote } from './modes';
+import { vpnOn } from './vpn-now';
 
 // One voice or video call with a contact, over WebRTC (lib/webrtc.ts on the phone). It is set up
 // with call signals sent in the chat's end-to-end encrypted messages (lib/call-signal.ts), and the
@@ -300,9 +302,15 @@ export function theirStream(shown: Stream | null, came: Stream, track?: Track): 
  * The connection set-up for a call: through the call relay only; or, with `open` (CallOptions.open),
  * every way, over the internet too, asking its helper servers for this phone's address there, and
  * through the call relay where there is one, the way WebRTC keeps only when no other works; or,
- * with neither, direct on the same network.
+ * with neither, direct on the same network. While the app's own VPN is on (lib/vpn.ts): through
+ * the call relay only, whatever else was asked, and only one reached through the VPN
+ * (callRelayThroughVpn); with none, there is no call, as any other way would go around the VPN.
  */
 export function connectionConfig(relay: CallRelay | null, open: string[] | null = null): ConnectionConfig {
+  if (vpnOn()) {
+    if (!relay?.vpn) throw new Error(callsVpnNote());
+    return { iceServers: [{ urls: relay.urls, username: relay.username, credential: relay.credential }], iceTransportPolicy: 'relay' };
+  }
   const helpers = open?.length ? [{ urls: open }] : [];
   if (!relay) return { iceServers: helpers, iceTransportPolicy: 'all' };
   const turn = { urls: relay.urls, username: relay.username, credential: relay.credential };
@@ -428,7 +436,8 @@ export const HELPER_WAIT_MS = 1_200;
  */
 export function askHelpers(rtc: Rtc, helpers: string[], wait = HELPER_WAIT_MS): Promise<number | null | 'cannot'> {
   return new Promise((resolve) => {
-    if (helpers.length === 0) return resolve(null);
+    // With the app's VPN on nobody is asked: the question would go around it.
+    if (helpers.length === 0 || vpnOn()) return resolve(null);
     const began = Date.now();
     let connection: Connection | null = null;
     let over = false;
@@ -493,7 +502,8 @@ export function offersBeyond(offer: string): boolean {
  *  answered through ours all the same: a direct connection would show each side's address, which
  *  only Direct connections let it do, straight too (lib/calls.ts callSignal). */
 export function relayToAnswer(offer: string, relay: CallRelay | null): CallRelay | null {
-  return offersBeyond(offer) ? relay : null;
+  // With the app's VPN on there is no other way than the call relay, reached through it.
+  return offersBeyond(offer) || vpnOn() ? relay : null;
 }
 
 /** How many cameras `rtc` says there are; 0 when it cannot say. */

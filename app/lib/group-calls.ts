@@ -8,7 +8,8 @@ import { GroupCall, currentGroupCall, HERE_EVERY } from './group-call';
 import type { GroupCallSignal } from './group-call-signal';
 import { onTorWay, type CallRelay } from './relay';
 import { t } from './i18n';
-import { callsOff, callsOffLine, callsOffNote } from './modes';
+import { CALLS_VPN_LINE, callsOffHere, callsOffLine, callsOffNote, callsVpnNote, callsVpnShut } from './modes';
+import { vpnRun } from './vpn-now';
 
 // The group call on this phone, whatever screen shows (as lib/calls.ts is for a contact's call),
 // and the calls going on in this phone's groups, as their members say, so a group's screen can
@@ -41,7 +42,7 @@ export type GoingOn = { id: string; startedBy: string; video: boolean; people: M
 // A member whose phone said nothing for this long is taken as gone, milliseconds.
 const GONE_AFTER = HERE_EVERY * 2.5;
 
-let shown: { call: GroupCall; place: GroupCallPlace } | null = null;
+let shown: { call: GroupCall; place: GroupCallPlace; vpn: number } | null = null;
 const goingOn = new Map<string, GoingOn>();
 const listeners = new Set<() => void>();
 // The calls that did not ring here as calls were off (lib/modes.ts), by group and call id, the last
@@ -102,7 +103,7 @@ export function groupCallLine(call: GroupCall, now = Date.now()): string {
 }
 
 function show(call: GroupCall, place: GroupCallPlace) {
-  shown = { call, place };
+  shown = { call, place, vpn: vpnRun() };
   changed();
 }
 
@@ -118,7 +119,8 @@ function events(place: GroupCallPlace, group: string) {
 
 /** Starts a call in a group. Throws if a call is already in progress, calls are off (INVISIBLE), or it could not start. */
 export async function startGroupCall(place: GroupCallPlace, group: string, video: boolean, relay: CallRelay | null, rtc: Rtc): Promise<GroupCall> {
-  if (callsOff()) throw new Error(callsOffNote());
+  if (callsOffHere(true)) throw new Error(callsOffNote());
+  if (callsVpnShut(relay)) throw new Error(callsVpnNote());
   const me = await place.me(group);
   const call = await GroupCall.start({ group, video, me, relay, rtc, relayAlways: place.relayAlways, bothWays: place.bothWays, events: events(place, group) });
   show(call, place);
@@ -127,7 +129,8 @@ export async function startGroupCall(place: GroupCallPlace, group: string, video
 
 /** Joins the call going on in a group. Throws if it ended, or calls are off (INVISIBLE). */
 export async function joinGroupCall(place: GroupCallPlace, group: string, relay: CallRelay | null, rtc: Rtc): Promise<GroupCall> {
-  if (callsOff()) throw new Error(callsOffNote());
+  if (callsOffHere(true)) throw new Error(callsOffNote());
+  if (callsVpnShut(relay)) throw new Error(callsVpnNote());
   const going = groupCallGoingOn(group);
   if (!going) throw new Error(t('The call has ended.'));
   const me = await place.me(group);
@@ -182,7 +185,7 @@ export async function groupCallSignal(place: GroupCallPlace, group: string, from
     if (quietBefore.size > QUIET_KEPT) quietBefore.delete(quietBefore.values().next().value as string);
     place.line(group, `${CALL_LINE}Missed ${kind}${callsOffLine()}`);
   };
-  if (callsOff()) return invisible();
+  if (callsOffHere(true)) return invisible();
   // Two started a call in the group at once: the one with the lower id goes on, and the other's
   // phone joins it, if no one is in its own yet.
   if (ours && ours.group === group && ours.state === 'in' && ours.peers().length === 0 && signal.id < ours.id) {
@@ -191,8 +194,9 @@ export async function groupCallSignal(place: GroupCallPlace, group: string, from
     ours.hangUp();
     const relay = await place.callRelay().catch(() => null);
     const me = await place.me(group);
-    // INVISIBLE chosen meanwhile.
-    if (callsOff()) return invisible();
+    // INVISIBLE chosen meanwhile; or, with the app's VPN on, no call server through it: joining would fail.
+    if (callsOffHere(true)) return invisible();
+    if (callsVpnShut(relay)) return;
     show(await GroupCall.join(signal.id, from, { group, video: signal.video, me, relay, rtc, relayAlways: place.relayAlways, bothWays: place.bothWays, events: events(place, group) }), place);
     return;
   }
@@ -208,15 +212,26 @@ export async function groupCallSignal(place: GroupCallPlace, group: string, from
     return;
   }
   // INVISIBLE chosen while the call relay was asked.
-  if (callsOff()) return invisible();
+  if (callsOffHere(true)) return invisible();
+  // The app's VPN is on and the call server cannot be reached through it: it does not ring, and
+  // the group's screen still shows the call going on; joining it says why it cannot be.
+  if (callsVpnShut(relay)) {
+    const key = `${group} ${signal.id}`;
+    if (quietBefore.has(key)) return;
+    quietBefore.add(key);
+    if (quietBefore.size > QUIET_KEPT) quietBefore.delete(quietBefore.values().next().value as string);
+    place.line(group, `${CALL_LINE}Missed ${kind}${CALLS_VPN_LINE}`);
+    return;
+  }
   const ringing = GroupCall.incoming(signal.id, from, { group, video: signal.video, me, relay, rtc, relayAlways: place.relayAlways, bothWays: place.bothWays, events: events(place, group) });
   if (ringing) show(ringing, place);
 }
 
 // INVISIBLE chosen, or everything of the space sent through Tor on its screen: a group call on ends,
 // as no call goes through Tor (lib/modes.ts).
+// Or the app's VPN started, stopped or started anew: the way the call took is gone (lib/vpn.ts).
 onTorWay(() => {
-  if (callsOff()) shown?.call.hangUp();
+  if (shown && (callsOffHere(true) || shown.vpn !== vpnRun())) shown.call.hangUp();
 });
 
 /** Ends the group call, as when the space closes, and forgets the calls going on. */

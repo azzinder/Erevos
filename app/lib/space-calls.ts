@@ -6,6 +6,7 @@ import { loadCurrentSpaceData } from '../lock/space-data';
 import { soon } from './call';
 import { callLineMessage, CONTACT_PREFIX, type CallPlace } from './calls';
 import { callRelay, relayKey } from './relay';
+import { callRelayThroughVpn } from './vpn';
 import { canRelaySeal } from './core';
 import { callHelpers, linksNow } from './direct';
 import { toBase64Url, type E2E } from './e2e';
@@ -89,7 +90,7 @@ export const spaceCalls: CallPlace = {
   },
   async callRelay() {
     const { own } = await settings();
-    return soon(callRelay(own), RELAY_WAIT, null);
+    return callRelayThroughVpn(await soon(callRelay(own), RELAY_WAIT, null));
   },
   async direct(identity) {
     const { e2e } = await spaceChats();

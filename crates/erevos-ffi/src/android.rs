@@ -181,6 +181,8 @@ pub extern "system" fn Java_expo_modules_erevoscore_ErevosCoreNative_torStatus<'
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vpnStart => crate::vpn::start, settings);
 #[cfg(feature = "tor")]
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vpnSeen => crate::vpn::seen, ask);
+#[cfg(feature = "tor")]
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vpnForward => crate::vpn::forward, ask);
 
 #[cfg(feature = "tor")]
 #[no_mangle]

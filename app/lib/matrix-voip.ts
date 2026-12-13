@@ -10,6 +10,7 @@ import { t } from './i18n';
 import { addMatrixCallLine, call as ask, sendEvent, setLegacyCallHandler, shownRoomName, type CallEvent, type Json, type MatrixState } from './matrix';
 import type { MatrixCallsAccount } from './matrix-calls';
 import type { CallRelay } from './relay';
+import { callRelayThroughVpn } from './vpn';
 import { spaceCalls } from './space-calls';
 
 // One-to-one calls with people on Matrix as FluffyChat, Nheko and Element on a computer make them
@@ -159,7 +160,7 @@ function callsOf(place: boolean): CallPlace {
       const ours = await spaceCalls.callRelay().catch(() => null);
       if (ours) return ours;
       const account = accountOf(place);
-      return account ? account.read((state) => homeserverTurn(state)).catch(() => null) : null;
+      return callRelayThroughVpn(account ? await account.read((state) => homeserverTurn(state)).catch(() => null) : null);
     },
 
     line(peer, mine, text, id) {

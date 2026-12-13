@@ -5,7 +5,7 @@
 import { directNow, directOf } from './direct';
 import { t } from './i18n';
 import { throughTor, type TorWay } from './relay';
-import { vpnOn } from './vpn-now';
+import { vpnCallsCan, vpnOn } from './vpn-now';
 
 // How much of this phone's internet address (its IP address) a space shows: one of three, chosen at
 // the top of Settings (components/mode-picker.tsx), each space its own.
@@ -47,11 +47,27 @@ export function modeNow(): Mode {
 }
 
 /**
- * Whether calls are off now: INVISIBLE, as a call never goes through Tor; or the app's own VPN is
- * on (lib/vpn.ts), as a call does not go through it yet and would go around it.
+ * Whether calls that cannot go through the app's own VPN are off now: INVISIBLE, as a call never
+ * goes through Tor; or the app's VPN is on (lib/vpn.ts), which such a call would go around. What
+ * a call that knows the way through the VPN asks is callsOffHere.
  */
 export function callsOff(): boolean {
   return throughTor() || vpnOn();
+}
+
+/**
+ * Whether calls are off now for a call that, with `throughVpn`, goes through the app's VPN while
+ * it is on: Erevos's own calls do, through the call server alone, reached through the VPN
+ * (lib/vpn.ts callRelayThroughVpn, lib/call.ts connectionConfig). Off in INVISIBLE all the same;
+ * and with the VPN on where the build cannot take a call through it, as in the desktop app.
+ */
+export function callsOffHere(throughVpn: boolean): boolean {
+  return throughTor() || (vpnOn() && !(throughVpn && vpnCallsCan()));
+}
+
+/** What a call that could not be made says, when the VPN is on and no call server can be reached through it. */
+export function callsVpnNote(): string {
+  return t('No call now: while the VPN of the app is on a call goes only through a call server, reached through the VPN, and there is none it can reach that way.');
 }
 
 /** What a call tried while calls are off says: why there is none, and how to have them again. */
@@ -60,6 +76,16 @@ export function callsOffNote(): string {
     return t('No calls while the VPN of the app is on: a call does not go through it yet, and would show your internet address. To call, turn the VPN off in Settings, Server and networks.');
   }
   return t('No calls in INVISIBLE: a call would show your internet address. To call, choose ANONYMOUS or SPEED at the top of Settings.');
+}
+
+/** Whether, with the app's VPN on, `relay` is not a call server reached through it: no call can be made with it, or with none. */
+export function callsVpnShut(relay: { vpn?: true } | null): boolean {
+  return vpnOn() && !relay?.vpn;
+}
+
+/** What is said when a contact tried to call and it could not ring for that. */
+export function callsVpnMissed(name: string): string {
+  return t('{name} tried to call. While the VPN of the app is on a call goes only through a call server, reached through the VPN, and there is none it can reach that way.', { name });
 }
 
 /** What is said when a contact tried to call while calls are off: it did not ring, and why. */

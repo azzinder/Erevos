@@ -23,6 +23,7 @@ import { CloseIcon, PhoneIcon } from './icons';
 import { SeesMark, seesColor } from './sees-mark';
 import { Card, Text, TextButton } from './ui';
 import { useVpnNow } from './vpn-banner';
+import { vpnCallsCan } from '../lib/vpn-now';
 
 // The three modes (lib/modes.ts): how much of this phone's internet address the open space shows,
 // as Settings shows them at its top and their screen (app/direct.tsx) does, in the words of the
@@ -200,7 +201,9 @@ export function ModePicker({ more }: { more?: () => void }) {
       </Text>
       {vpn.state !== 'off' ? (
         <Text variant="caption" tone="muted">
-          {t('The VPN of the app is on: whatever goes straight to a server goes through the VPN first, so the server sees the address of the VPN, not yours. While it is on there are no calls.')}
+          {vpnCallsCan()
+            ? t('The VPN of the app is on: whatever goes straight to a server goes through the VPN first, so the server sees the address of the VPN, not yours. Calls go through it too, through the call server alone.')
+            : t('The VPN of the app is on: whatever goes straight to a server goes through the VPN first, so the server sees the address of the VPN, not yours. While it is on there are no calls.')}
         </Text>
       ) : null}
       {note ? (

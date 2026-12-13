@@ -13,16 +13,17 @@
 // (lib/secure.ts), encrypted, on this device only: no backup carries it.
 //
 // "Never without the VPN" (on unless turned off): while the VPN is not up nothing goes out the
-// direct way; what is sent waits (lib/vpn-now.ts vpnHolds). Calls do not go through the VPN yet,
-// so while it is on there are none (lib/modes.ts callsOff).
+// direct way; what is sent waits (lib/vpn-now.ts vpnHolds). A call goes through the VPN by a port
+// lent to its call server (vpnForward, callRelayThroughVpn) and by no other way; where none can be
+// lent, as in the desktop app, there are no calls while the VPN is on (lib/modes.ts callsOffHere).
 
 import { vpnCore } from './core';
 import { networkChanged, onNetworkChange } from './network-change';
-import { torOff, wayOutChanged } from './relay';
+import { torOff, wayOutChanged, type CallRelay } from './relay';
 import { secureDelete, secureGet, secureSet } from './secure';
 import { SHELL, shellFetch } from './shell';
 import { isIp, readConf } from './vpn-conf';
-import { setVpnNow, vpnNow, type VpnState } from './vpn-now';
+import { lentOnly, setVpnCalls, setVpnNow, vpnNow, vpnOn, vpnRan, type VpnState } from './vpn-now';
 
 export type VpnKind = 'wire' | 'socks5' | 'https';
 
@@ -255,6 +256,7 @@ export async function applyVpn(setting: VpnSetting): Promise<void> {
     throw e;
   } finally {
     if (run === watch && (was || setting.on)) {
+      vpnRan();
       wayOutChanged();
       networkChanged();
     }
@@ -294,6 +296,8 @@ let started: Promise<void> | null = null;
  */
 export function startVpn(): Promise<void> {
   return (started ??= (async () => {
+    // Whether a call can go through the VPN here, said before anything asks whether calls are off.
+    setVpnCalls(!!vpnCore()?.vpnForward);
     if (vpnCan() === 'none') return;
     let kept: VpnSetting;
     try {
@@ -366,6 +370,76 @@ export async function vpnSocks(name: string): Promise<VpnDoor | null> {
     return doorOf(running.kind === 'socks5' ? 'socks5' : 'https', running.host, running.port, running.user, running.pass, false);
   }
   return null;
+}
+
+/**
+ * A way through the VPN for a call, which can use no door: a port on this device that leads to the
+ * call server at `host:port` alone, by the door's own rules ("Never without the VPN", the backup
+ * proxy). With `tls` the VPN speaks TLS to the server itself, checking its certificate for `host`,
+ * and the caller speaks to the port in the clear: for `turns:host:port`, WebRTC is given
+ * `turn:127.0.0.1:<port>?transport=tcp`. TCP only. null while the app has no VPN on: the server
+ * is then reached as it always was. With the VPN on and no way to lend one (the desktop app, a
+ * build before it, the VPN not started) it throws, and the call is not made: never straight.
+ * The port changes each time the VPN starts: asked at the start of each call.
+ */
+export async function vpnForward(host: string, port: number, tls: boolean): Promise<{ host: '127.0.0.1'; port: number } | null> {
+  // Not before the kept VPN has run again: until then nobody knows whether one is wanted.
+  await startVpn();
+  const core = vpnCore();
+  const wanted = running.on || vpnOn() || (core ? (await vpnLive().catch(() => NOT_LIVE)).held : SHELL === 'electron' && (await vpnLive().catch(() => NOT_LIVE)).on);
+  if (!wanted) return null;
+  if (!core?.vpnForward) throw new Error('no-forward');
+  if (!(isIp(host) || hostFine(host)) || !Number.isInteger(port) || port < 1 || port > 65535) throw new Error('bad-host');
+  const said = JSON.parse(await core.vpnForward(JSON.stringify({ host, port, tls }))) as { port?: unknown };
+  if (typeof said.port !== 'number' || !Number.isInteger(said.port) || said.port < 1 || said.port > 65535) throw new Error('no-forward');
+  return { host: '127.0.0.1', port: said.port };
+}
+
+/** One address of a call server, read: `turn:` or `turns:`, the place, and how it is reached. */
+export function turnPlace(url: string): { secure: boolean; host: string; port: number; udp: boolean } | null {
+  const m = /^(turns?):(\[[0-9a-fA-F:]+\]|[^:?\[\]\s]+)(?::(\d{1,5}))?(?:\?transport=(udp|tcp))?$/i.exec(url.trim());
+  if (!m) return null;
+  const secure = m[1].toLowerCase() === 'turns';
+  const port = m[3] ? Number(m[3]) : secure ? 5349 : 3478;
+  const host = m[2].replace(/^\[|\]$/g, '');
+  if (port < 1 || port > 65535 || !(isIp(host) || hostFine(host))) return null;
+  return { secure, host, port, udp: !secure && (m[4] ?? 'udp').toLowerCase() === 'udp' };
+}
+
+/** The most addresses of a call server taken through the VPN: each is a port kept open. */
+const MOST_LENT = 3;
+
+/**
+ * The call server for a call made now: `relay` as it is while the app has no VPN on. With the VPN
+ * on, the same server reached through the VPN only: each of its addresses that TCP reaches
+ * (`turns:`, over TLS, first; then `turn:` over TCP; then `turn:` with no word of how, which most
+ * call servers answer over TCP too) becomes a port on this device (vpnForward), and those said
+ * for UDP alone are left out, as the VPN carries none. null when it has none, or no way could be
+ * lent: with the VPN on the call is then not made (lib/call.ts connectionConfig).
+ */
+export async function callRelayThroughVpn(relay: CallRelay | null): Promise<CallRelay | null> {
+  await startVpn();
+  if (!vpnOn()) return relay;
+  if (!relay) return null;
+  if (relay.vpn && lentOnly(relay.urls)) return relay;
+  const places = relay.urls.map((url) => ({ url, at: turnPlace(url) })).filter((one): one is { url: string; at: NonNullable<ReturnType<typeof turnPlace>> } => !!one.at);
+  // Said for UDP in so many words: not through the VPN.
+  const tcp = places.filter(({ url, at }) => at.secure || !/\?transport=udp$/i.test(url));
+  const rank = ({ url, at }: (typeof tcp)[number]) => (at.secure ? 0 : /\?transport=tcp$/i.test(url) ? 1 : 2);
+  tcp.sort((a, b) => rank(a) - rank(b));
+  const urls: string[] = [];
+  for (const { at } of tcp) {
+    if (urls.length >= MOST_LENT) break;
+    try {
+      const lent = await vpnForward(at.host, at.port, at.secure);
+      if (!lent) return vpnOn() ? null : relay;
+      const url = `turn:127.0.0.1:${lent.port}?transport=tcp`;
+      if (!urls.includes(url)) urls.push(url);
+    } catch {
+      // This address has no way through: the next.
+    }
+  }
+  return urls.length > 0 ? { urls, username: relay.username, credential: relay.credential, vpn: true } : null;
 }
 
 /** Try the server again now: asked by hand, or as the network changed. */

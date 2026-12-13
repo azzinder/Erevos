@@ -6,7 +6,7 @@ import { mediaDevices, RTCPeerConnection } from 'react-native-webrtc';
 
 import type { Connection, Rtc, Stream } from './call';
 import { t } from './i18n';
-import { vpnOn } from './vpn-now';
+import { lentOnly, vpnCallsCan, vpnOn } from './vpn-now';
 
 // WebRTC on the phone (react-native-webrtc, Google's WebRTC built by Jitsi, with no Google
 // services in it). lib/webrtc.web.ts is the browser's own. The camera turns front to back, and
@@ -18,8 +18,11 @@ const VIDEO = { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720
 export const rtc: Rtc = {
   connect: (config) => {
     // The last gate: a WebRTC connection goes around the app's own VPN, so while that is on none
-    // is made, whoever asks (lib/vpn.ts; calls and direct links are refused before this, with their own words).
-    if (vpnOn()) throw new Error(t('Not while the VPN of the app is on.'));
+    // is made, whoever asks, but the one that can only go through it: through call servers alone,
+    // each of them a port the VPN lent (lib/vpn.ts vpnForward; calls and direct links are refused
+    // before this, with their own words).
+    const through = config.iceTransportPolicy === 'relay' && config.iceServers.length > 0 && config.iceServers.every((server) => lentOnly(server.urls));
+    if (vpnOn() && !(vpnCallsCan() && through)) throw new Error(t('Not while the VPN of the app is on.'));
     return new RTCPeerConnection(config) as unknown as Connection;
   },
   media: async ({ audio, video }) => (await mediaDevices.getUserMedia({ audio, video: video ? VIDEO : false })) as unknown as Stream,

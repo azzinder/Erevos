@@ -16,7 +16,7 @@ import { toBase64Url, type Received } from './e2e';
 import { sendCopies } from './fanout';
 import { isGroupPacket } from './groups';
 import { hiddenRinging, setHiddenRinging } from './hidden-ring';
-import { callsOff, callsOffLine } from './modes';
+import { callsOffHere, callsOffLine } from './modes';
 import { nostrKeysChanged, nostrReady, readNostr } from './nostr';
 import { nostrReaderOf, sendNostrAgain } from './nostr-chats';
 import { forgetPlaceChats, placeChats } from './place-chats';
@@ -197,7 +197,7 @@ export function takePlaceCalls(space: number, pocket: number): Extract<Received,
 // INVISIBLE chosen (lib/modes.ts): the calls that ring with no name stop, as none could be answered,
 // each kept as missed at once, its line says why.
 onTorWay(() => {
-  if (!callsOff()) return;
+  if (!callsOffHere(true)) return;
   for (const [pocket, held] of calls) {
     for (const h of held) {
       if (h.timer) clearTimeout(h.timer);
@@ -610,7 +610,7 @@ async function heard(run: Run, chats: SpaceChats, received: Extract<Received, { 
       // Made while the place was closed and no look took it: it has stopped ringing on their side.
       if (received.request || offerMissed(call.at)) {
         if (!received.request) missed(received);
-      } else if (callsOff()) {
+      } else if (callsOffHere(true)) {
         // INVISIBLE (lib/modes.ts): it rings not even with no name, as it could not be answered.
         // Kept as missed at once, its line says why.
         missed(received, callsOffLine());

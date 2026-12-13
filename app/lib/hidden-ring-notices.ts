@@ -8,7 +8,7 @@ import { POCKETS } from '../lock/sealed-file';
 import { loadCurrentSpaceData } from '../lock/space-data';
 import { openHiddenPlace, onHiddenPlaceChange } from './hidden-contacts';
 import { hiddenRinging, onHiddenRingingChange, setHiddenRinging } from './hidden-ring';
-import { callsOff } from './modes';
+import { callsOffHere } from './modes';
 import { onNetworkChange } from './network-change';
 import { receivesPocket } from './place-receiver';
 import { canWaitAt, fromHex, isQueueNotFound, onTorWay, receiveMessage, waitForMessage, type Relay } from './relay';
@@ -118,7 +118,7 @@ export function startHiddenRinging(ring: (space: number, pocket: number, at?: nu
           // In INVISIBLE (lib/modes.ts) no call rings: the offer, read as the place opens, is kept
           // as missed there (lib/calls.ts).
           await drain(relay, kept.recipientHex);
-          if (mayRing(pocket) && !receivesPocket(space, pocket) && !callsOff()) ring(space, pocket, cameAt);
+          if (mayRing(pocket) && !receivesPocket(space, pocket) && !callsOffHere(true)) ring(space, pocket, cameAt);
         }
       } catch (error) {
         // A queue the relay no longer has is not asked again until the slot names another: the
@@ -152,7 +152,7 @@ export function startHiddenRinging(ring: (space: number, pocket: number, at?: nu
   // rings then; what held its call keeps it as missed (lib/place-receiver.ts, lib/xmpp-calls.ts,
   // lib/matrix-calls.ts), or, as here, its offer as its place opens.
   const way = onTorWay(() => {
-    if (callsOff() && hiddenRinging()?.space === space) setHiddenRinging(null);
+    if (callsOffHere(true) && hiddenRinging()?.space === space) setHiddenRinging(null);
   });
   return () => {
     stopped = true;

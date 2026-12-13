@@ -2422,10 +2422,14 @@ chemin. Il est désactivé tant que tu ne le règles pas.
   répond ; l’écran le dit pendant ce temps. Avec **Jamais sans le VPN** activé, rien ne passe directement même si
   les deux tombent. Il n’est pas essayé avant d’être nécessaire. Sur un téléphone seulement.
 - **Ce qui passe par lui :** les messages, les photos et fichiers, les cartes, les sauvegardes vers un serveur et
-  les mises à jour.
-- **Les appels ne passent pas encore par lui.** Pour qu’un appel ne montre jamais ton adresse internet, il n’y a pas
-  d’appels tant que le VPN est activé : un appel qui arrive est noté comme manqué, avec la raison. Pour appeler,
-  désactive d’abord le VPN.
+  les mises à jour. Les notifications quand Erevos est fermé, là où une application UnifiedPush les apporte, sont
+  l’affaire de cette application : elle se connecte seule à son serveur, hors de ce VPN.
+- **Les appels passent aussi par lui,** sur un téléphone : uniquement par le serveur d’appels, joint à travers le
+  VPN, et jamais directement entre les deux téléphones, donc l’autre côté et le serveur d’appels voient l’adresse
+  du VPN. Un appel peut mettre un instant de plus à se connecter. Si le serveur d’appels n’est pas joignable
+  ainsi, l’appel ne se fait pas, et un appel qui arrive est noté comme manqué, avec la raison. Sur un ordinateur,
+  il n’y a pas d’appels tant que le VPN est activé. {+Dans les discussions Matrix, seul l’appel plus ancien y passe ;
+  Element Call non, il n’est donc pas proposé alors.}
 - **Tor ne passe pas encore par lui :** dans un espace où [Tor](#tor) est activé, Tor joint son propre réseau
   directement, comme avant. Les téléphones à proximité, tes propres appareils sur le même Wi-Fi et LoRa
   n’utilisent pas du tout internet.

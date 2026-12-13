@@ -2453,9 +2453,14 @@ ist aus, solange du es nicht einrichtest.
   antwortet; der Bildschirm sagt es solange. Ist **Nie ohne VPN** an, geht nichts direkt, auch wenn beide
   ausfallen. Er wird nicht ausprobiert, bevor er gebraucht wird. Nur auf dem Telefon.
 - **Was hindurchgeht:** Nachrichten, Fotos und Dateien, Karten, Backups auf einen Server und Updates.
-- **Anrufe gehen noch nicht hindurch.** Damit ein Anruf nie deine Internetadresse zeigt, gibt es keine Anrufe,
-  solange das VPN an ist: Ein eingehender Anruf wird als verpasst vermerkt, mit dem Grund. Schalte zum Anrufen
-  zuerst das VPN aus.
+  Benachrichtigungen, während Erevos geschlossen ist, sind dort, wo eine UnifiedPush-App sie bringt, Sache dieser
+  App: Sie verbindet sich selbst mit ihrem Server, außerhalb dieses VPN.
+- **Auch Anrufe gehen hindurch,** auf einem Telefon: nur über den Anrufserver, der durch das VPN erreicht wird, und
+  nie direkt zwischen den beiden Telefonen, also sehen die andere Seite und der Anrufserver die Adresse des VPN.
+  Ein Anruf braucht vielleicht einen Moment länger, bis er verbunden ist. Ist der Anrufserver so nicht erreichbar,
+  kommt der Anruf nicht zustande, und ein eingehender wird als verpasst vermerkt, mit dem Grund. Auf einem
+  Computer gibt es keine Anrufe, solange das VPN an ist. {+In Matrix-Chats geht nur der ältere Anruf hindurch;
+  Element Call nicht, deshalb wird es dann nicht angeboten.}
 - **Tor geht noch nicht hindurch:** In einem Bereich, in dem [Tor](#tor) an ist, erreicht Tor sein eigenes Netz
   direkt, wie bisher. Telefone in der Nähe, deine eigenen Geräte im selben WLAN und LoRa nutzen das Internet
   gar nicht.

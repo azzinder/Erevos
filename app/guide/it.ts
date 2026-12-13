@@ -2319,10 +2319,15 @@ imposti.
   WireGuard non risponde, Erevos passa da quel proxy, e torna da solo a WireGuard appena risponde; intanto lo
   schermo lo dice. Con **Mai senza la VPN** acceso, niente esce diretto anche se cadono entrambi. Non viene
   provato prima che serva. Solo sul telefono.
-- **Cosa ci passa:** messaggi, foto e file, mappe, backup su un server e aggiornamenti.
-- **Le chiamate non ci passano ancora.** Perché una chiamata non mostri mai il tuo indirizzo internet, non ci sono
-  chiamate finché la VPN è accesa: una chiamata che arriva viene segnata come persa, con il motivo. Per chiamare,
-  spegni prima la VPN.
+- **Cosa ci passa:** messaggi, foto e file, mappe, backup su un server e aggiornamenti. Le notifiche a Erevos
+  chiuso, dove le porta un’app UnifiedPush, sono affare di quell’app: si collega al suo server da sola, fuori da
+  questa VPN.
+- **Anche le chiamate ci passano,** su un telefono: solo attraverso il server delle chiamate, raggiunto attraverso
+  la VPN, e mai dirette tra i due telefoni, quindi l’altra parte e il server delle chiamate vedono l’indirizzo
+  della VPN. Una chiamata può metterci un momento in più a collegarsi. Se il server delle chiamate non si
+  raggiunge così, la chiamata non parte, e una che arriva viene segnata come persa, con il motivo. Su un computer
+  non ci sono chiamate finché la VPN è accesa. {+Nelle chat Matrix ci passa solo la chiamata più vecchia; Element
+  Call no, quindi allora non viene offerta.}
 - **Tor non ci passa ancora:** in uno spazio dove [Tor](#tor) è acceso, Tor raggiunge la propria rete direttamente,
   come prima. I telefoni vicini, i tuoi dispositivi sulla stessa rete Wi-Fi e LoRa non usano affatto
   internet.

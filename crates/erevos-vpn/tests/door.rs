@@ -753,3 +753,167 @@ async fn a_spare_proxy_carries_while_wireguard_is_quiet_and_never_leaks() {
     assert_eq!(code, 503);
     assert!(!vpn.status().spare);
 }
+
+// A certificate for "echo.test" that nobody but these tests trusts, and its key: made for here,
+// guarding nothing.
+const TEST_CERT: &str = "MIIBkTCCATigAwIBAgIUFgpKufRS9D0tHh+YMYkZRUMmbPEwCgYIKoZIzj0EAwIwFDESMBAGA1UEAwwJZWNoby50ZXN0MCAXDTI2MTIxMzE5NTQzMVoYDzIxMjYxMTE5MTk1NDMxWjAUMRIwEAYDVQQDDAllY2hvLnRlc3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAATL1N+aZnMGQf+PcxVWBzW6UduBqAgYiqZP5AndCq7rOiFZc8StncxsE6zdJXbAts3LbLPcMJy1comotNdnbzkho2YwZDAdBgNVHQ4EFgQUC2XFsv5tQdbjgu/dnaye2BOEaF8wHwYDVR0jBBgwFoAUC2XFsv5tQdbjgu/dnaye2BOEaF8wFAYDVR0RBA0wC4IJZWNoby50ZXN0MAwGA1UdEwEB/wQCMAAwCgYIKoZIzj0EAwIDRwAwRAIgGelshs6aDIrn+Q7uqYkuZhvMAbfrrfROyka0kib0UJcCIAZm5AQ0pkerGxuJRCAitcDye7mm+U8WJx/P3qs71vJT";
+const TEST_KEY: &str = "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgJ5M4BJ5h5MOI4s0xg2I+YHz8nMaOGnNK0rsPE7GAKoWhRANCAATL1N+aZnMGQf+PcxVWBzW6UduBqAgYiqZP5AndCq7rOiFZc8StncxsE6zdJXbAts3LbLPcMJy1comotNdnbzkh";
+
+fn der(text: &str) -> Vec<u8> {
+    base64::engine::general_purpose::STANDARD.decode(text).unwrap()
+}
+
+/// An echo service that speaks TLS as "echo.test". It counts who got through the greeting.
+async fn tls_echo() -> (SocketAddr, Arc<AtomicUsize>) {
+    use tokio_rustls::rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
+    let config = tokio_rustls::rustls::ServerConfig::builder()
+        .with_no_client_auth()
+        .with_single_cert(vec![CertificateDer::from(der(TEST_CERT))], PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(der(TEST_KEY))))
+        .unwrap();
+    let acceptor = tokio_rustls::TlsAcceptor::from(Arc::new(config));
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let at = listener.local_addr().unwrap();
+    let greeted = Arc::new(AtomicUsize::new(0));
+    let count = greeted.clone();
+    tokio::spawn(async move {
+        while let Ok((stream, _)) = listener.accept().await {
+            let acceptor = acceptor.clone();
+            let count = count.clone();
+            tokio::spawn(async move {
+                let Ok(mut stream) = acceptor.accept(stream).await else { return };
+                count.fetch_add(1, Ordering::SeqCst);
+                let mut piece = [0u8; 4096];
+                while let Ok(n) = stream.read(&mut piece).await {
+                    if n == 0 || stream.write_all(&piece[..n]).await.is_err() {
+                        break;
+                    }
+                }
+            });
+        }
+    });
+    (at, greeted)
+}
+
+/// Whether the connection was closed with nothing said.
+async fn closed(stream: &mut TcpStream) -> bool {
+    let _ = stream.write_all(b"anyone?").await;
+    let mut piece = [0u8; 16];
+    matches!(tokio::time::timeout(Duration::from_secs(30), stream.read(&mut piece)).await, Ok(Ok(0)) | Ok(Err(_)))
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_call_gets_a_port_that_leads_to_its_server_alone_and_never_leaks() {
+    let echo = local_echo().await;
+    let at = socks(echo).await;
+    let vpn = Vpn::open(Settings { way: proxy(Kind::Socks5, at, "secret"), never_without: true, home_direct: false, spare: None }).await.unwrap();
+    // In the clear: what is written to the port comes back from the server, with no word to any door.
+    let lent = vpn.forward("echo.test", 7, false).await.unwrap();
+    let mut stream = TcpStream::connect(("127.0.0.1", lent)).await.unwrap();
+    assert!(echoes(&mut stream, b"a call, through the VPN").await);
+    // Asked again, the same port; another place, another.
+    assert_eq!(vpn.forward("ECHO.test", 7, false).await.unwrap(), lent);
+    assert_ne!(vpn.forward("echo.test", 8, false).await.unwrap(), lent);
+    // A place the proxy cannot reach: the connection closes, and that is all.
+    let nowhere = vpn.forward("elsewhere.test", 7, false).await.unwrap();
+    assert!(closed(&mut TcpStream::connect(("127.0.0.1", nowhere)).await.unwrap()).await);
+    // Not a place at all.
+    assert!(vpn.forward("echo.test/../x", 7, false).await.is_err());
+    assert!(vpn.forward("echo.test", 0, false).await.is_err());
+    // Never this device itself: a call server named so by an account's server would lead past the VPN.
+    for here in ["localhost", "LOCALHOST", "127.0.0.1", "127.9.9.9", "[::1]", "::1"] {
+        assert!(vpn.forward(here, 3478, false).await.is_err(), "{here}");
+    }
+    // It ends with the VPN.
+    drop(vpn);
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    assert!(TcpStream::connect(("127.0.0.1", lent)).await.is_err(), "the port outlived the VPN");
+
+    // The VPN down, and nothing may go without it: the port opens nothing, the direct way least of all.
+    let gone = TcpListener::bind("127.0.0.1:0").await.unwrap().local_addr().unwrap();
+    if let Some(outside) = outside().await {
+        let vpn = Vpn::open(Settings { way: proxy(Kind::Socks5, gone, ""), never_without: true, home_direct: false, spare: None }).await.unwrap();
+        let lent = vpn.forward(&outside.at.ip().to_string(), outside.at.port(), false).await.unwrap();
+        assert!(closed(&mut TcpStream::connect(("127.0.0.1", lent)).await.unwrap()).await);
+        assert_eq!(outside.came.load(Ordering::SeqCst), 0, "it leaked");
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_call_server_over_tls_is_greeted_by_the_vpn_and_checked() {
+    use tokio_rustls::rustls::pki_types::CertificateDer;
+    use tokio_rustls::rustls::{ClientConfig, RootCertStore};
+    let (echo, greeted) = tls_echo().await;
+    let at = socks(echo).await;
+    let vpn = Vpn::open(Settings { way: proxy(Kind::Socks5, at, "secret"), never_without: true, home_direct: false, spare: None }).await.unwrap();
+    // Trusting the tests' certificate: the caller speaks in the clear, the server hears TLS.
+    let mut roots = RootCertStore::empty();
+    roots.add(CertificateDer::from(der(TEST_CERT))).unwrap();
+    let trust = Arc::new(ClientConfig::builder().with_root_certificates(roots).with_no_client_auth());
+    let lent = vpn.forward_trusting("echo.test", 7, trust).await.unwrap();
+    let mut stream = TcpStream::connect(("127.0.0.1", lent)).await.unwrap();
+    assert!(echoes(&mut stream, b"in the clear here, sealed from there on").await);
+    assert_eq!(greeted.load(Ordering::SeqCst), 1);
+    // The same server by a port in the clear is another way lent, and says nothing a call understands.
+    assert_ne!(vpn.forward("echo.test", 7, false).await.unwrap(), lent);
+    drop(vpn);
+
+    // As the app asks it, the world's authorities alone are trusted: a certificate none of them
+    // signed is not the call server's, and nothing is passed on.
+    let vpn = Vpn::open(Settings { way: proxy(Kind::Socks5, at, "secret"), never_without: true, home_direct: false, spare: None }).await.unwrap();
+    let lent = vpn.forward("echo.test", 7, true).await.unwrap();
+    assert!(closed(&mut TcpStream::connect(("127.0.0.1", lent)).await.unwrap()).await);
+    assert_eq!(greeted.load(Ordering::SeqCst), 1, "a server with a certificate nobody signed was believed");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_kind_of_address_the_file_does_not_name_is_not_reached_and_names_follow_the_file() {
+    let (near_secret, near_public) = near_keys();
+    let far = far(near_public).await;
+    // The file sends all of IPv4 and has no word of IPv6: an IPv6 address is not reached at all,
+    // where straight would have shown the phone's own.
+    let vpn = Vpn::open(Settings { way: Way::Wire(conf(near_secret, far.public, far.at)), never_without: true, home_direct: false, spare: None }).await.unwrap();
+    let (code, head, _) = connect(&vpn, "[2001:db8::7]:7").await;
+    assert_eq!(code, 502, "{head}");
+    // This device itself is no such address.
+    let echo = local_echo().await;
+    let (code, _, mut stream) = connect(&vpn, &format!("[::1]:{}", echo.port())).await;
+    if code == 200 {
+        // Only where this machine has no IPv6 at all does the echo, on 127.0.0.1, not answer there.
+        let _ = echoes(&mut stream, b"here").await;
+    }
+    drop(vpn);
+
+    // A file for some networks only, its name server not among them: names are the phone's to
+    // look up, as the rest is the phone's to reach, and what the file names still goes inside.
+    let mut some = conf(near_secret, far.public, far.at);
+    some.allowed = vec![Net { addr: IpAddr::V4(Ipv4Addr::new(10, 9, 0, 0)), bits: 24 }];
+    some.dns = vec![IpAddr::V4(Ipv4Addr::new(9, 9, 9, 9))];
+    let vpn = Vpn::open(Settings { way: Way::Wire(some), never_without: true, home_direct: false, spare: None }).await.unwrap();
+    let before = far.went.lock().unwrap().len();
+    // A name for this machine that is not the word "localhost", which never leaves the device anyway.
+    let mut here = None;
+    for name in ["localhost.".to_string(), "localhost.localdomain".to_string(), std::env::var("HOSTNAME").unwrap_or_default(), std::fs::read_to_string("/etc/hostname").unwrap_or_default().trim().to_string()] {
+        if name.is_empty() {
+            continue;
+        }
+        if let Ok(mut found) = tokio::net::lookup_host((name.as_str(), echo.port())).await {
+            if found.next().is_some_and(|at| at.ip() == IpAddr::V4(Ipv4Addr::LOCALHOST)) {
+                here = Some(name.clone());
+                break;
+            }
+        }
+    }
+    if let Some(here) = here {
+        let (code, head, mut stream) = connect(&vpn, &format!("{here}:{}", echo.port())).await;
+        assert_eq!(code, 200, "{here} {head}");
+        assert!(echoes(&mut stream, b"looked up by the phone").await);
+    }
+    // And a name nobody knows is asked of the phone's name server, not inside the tunnel.
+    let (code, _, _) = connect(&vpn, "echo.test:7").await;
+    assert_ne!(code, 200, "a name only the tunnel's name server knows was found");
+    assert!(far.went.lock().unwrap()[before..].iter().all(|ip| *ip != Ipv4Addr::new(9, 9, 9, 9)), "the name was asked inside a tunnel that does not carry its name server");
+    let (code, head, mut stream) = connect(&vpn, "10.9.0.1:7").await;
+    assert_eq!(code, 200, "{head}");
+    assert!(echoes(&mut stream, b"what the file names, inside").await);
+    far.task.abort();
+}

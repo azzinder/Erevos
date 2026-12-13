@@ -2290,10 +2290,15 @@ enquanto você não a definir.
   servidor WireGuard não responde, o Erevos passa por esse proxy, e volta sozinho ao WireGuard assim que ele
   responder; enquanto isso a tela diz. Com **Nunca sem a VPN** ligado, nada sai direto mesmo que os dois caiam.
   Ele não é testado antes de ser necessário. Só no celular.
-- **O que passa por ela:** mensagens, fotos e arquivos, mapas, backups para um servidor e atualizações.
-- **As chamadas ainda não passam por ela.** Para que uma chamada nunca mostre seu endereço de internet, não há
-  chamadas enquanto a VPN está ligada: uma chamada que chega é anotada como perdida, com o motivo. Para ligar,
-  desligue a VPN primeiro.
+- **O que passa por ela:** mensagens, fotos e arquivos, mapas, backups para um servidor e atualizações. As
+  notificações com o Erevos fechado, onde um app UnifiedPush as traz, são desse app: ele se conecta ao servidor
+  dele por conta própria, fora desta VPN.
+- **As chamadas também passam por ela,** num celular: só pelo servidor de chamadas, alcançado pela VPN, e nunca
+  direto entre os dois telefones, então o outro lado e o servidor de chamadas veem o endereço da VPN. Uma chamada
+  pode levar um momento a mais para conectar. Se o servidor de chamadas não for alcançado assim, a chamada não é
+  feita, e uma que chega é anotada como perdida, com o motivo. Num computador não há chamadas enquanto a VPN está
+  ligada. {+Nas conversas Matrix só a chamada mais antiga passa por ela; o Element Call não, por isso não é
+  oferecido então.}
 - **O Tor ainda não passa por ela:** num espaço em que o [Tor](#tor) está ligado, o Tor alcança a própria rede
   direto, como antes. Celulares por perto, seus próprios aparelhos na mesma rede Wi-Fi e LoRa não usam a
   internet de jeito nenhum.

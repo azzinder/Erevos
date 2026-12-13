@@ -20,6 +20,7 @@ import { relayDoors } from './public-doors';
 import { PublicGroups } from './public-groups';
 import { groupSenders, useForMoves } from './queue-move';
 import { callRelay, fromHex, relayKey, sendMessage, toHex, type Relay } from './relay';
+import { callRelayThroughVpn } from './vpn';
 import { contactTarget, relayFor, sendSealed, spaceChats, type SpaceChats } from './space-chats';
 import { groupTypingHeard } from './space-typing';
 import { t } from './i18n';
@@ -278,7 +279,7 @@ export function groupCalls(groups: () => Promise<PublicGroups>, transport: Group
     },
     async callRelay() {
       const { own } = await settings();
-      return soon(callRelay(own), 4000, null);
+      return callRelayThroughVpn(await soon(callRelay(own), 4000, null));
     },
     async me(group) {
       // In a public group each member goes by the key made for it (lib/public-groups.ts aboutAs), and

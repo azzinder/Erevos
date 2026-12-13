@@ -127,6 +127,8 @@ export interface Core {
   vpnSeen?(ask: string): Promise<string>;
   /** The VPN's door for what speaks SOCKS5: JSON {port, password}, '' while no VPN is wanted; not in a build made before it. */
   vpnSocks?(): Promise<string>;
+  /** A port on this device that leads to one call server through the VPN: `{host, port, tls}` as JSON gives `{port}`; fails with `off` when no VPN runs. Not in a build made before it. */
+  vpnForward?(ask: string): Promise<string>;
   torRequest?(url: string, token: string, message: Uint8Array): Promise<Uint8Array>;
   torOpen?(url: string, token: string): Promise<Uint8Array>;
   torCall?(id: Uint8Array, message: Uint8Array): Promise<Uint8Array>;
@@ -269,10 +271,10 @@ export function canTor(): boolean {
 }
 
 /** The core's VPN calls (lib/vpn.ts), or null in a build that has none: any but the Android app. */
-export function vpnCore(): (Required<Pick<Core, 'vpnStart' | 'vpnStop' | 'vpnStatus' | 'vpnAgain' | 'vpnSeen'>> & Pick<Core, 'vpnSocks'>) | null {
+export function vpnCore(): (Required<Pick<Core, 'vpnStart' | 'vpnStop' | 'vpnStatus' | 'vpnAgain' | 'vpnSeen'>> & Pick<Core, 'vpnSocks' | 'vpnForward'>) | null {
   const it = core;
   if (!it?.vpnStart || !it.vpnStop || !it.vpnStatus || !it.vpnAgain || !it.vpnSeen) return null;
-  return { vpnStart: it.vpnStart.bind(it), vpnStop: it.vpnStop.bind(it), vpnStatus: it.vpnStatus.bind(it), vpnAgain: it.vpnAgain.bind(it), vpnSeen: it.vpnSeen.bind(it), vpnSocks: it.vpnSocks?.bind(it) };
+  return { vpnStart: it.vpnStart.bind(it), vpnStop: it.vpnStop.bind(it), vpnStatus: it.vpnStatus.bind(it), vpnAgain: it.vpnAgain.bind(it), vpnSeen: it.vpnSeen.bind(it), vpnSocks: it.vpnSocks?.bind(it), vpnForward: it.vpnForward?.bind(it) };
 }
 
 /** The core's Tor calls, or an error saying this build has none. */

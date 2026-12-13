@@ -12,6 +12,12 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Calls through the VPN of the app**: on a phone, with the VPN on, a call now goes through it too, where before
+  there were no calls at all: only through the call server, reached through the VPN, and never straight between
+  the two phones, so the other side and the call server see the address of the VPN. A call may take a moment
+  longer to connect. Where the call server cannot be reached that way the call is not made, and says why. A call
+  that is on ends when the VPN is turned on, off, or set anew. In Matrix chats only the older call goes through it,
+  not Element Call. On a computer there are still no calls while the VPN is on.
 - **A backup proxy for the VPN of the app**: beside the WireGuard file you can add a SOCKS5 or HTTPS proxy. When
   the WireGuard server does not answer, Erevos goes through the proxy by itself, and back to WireGuard once it
   answers again; the VPN screen says so meanwhile. With Never without the VPN on, nothing goes straight even when
@@ -25,8 +31,8 @@ and 0.1.15 never came out.
   provider, and the rest of the phone goes on as it was: a WireGuard file or QR code from your provider (Proton VPN,
   Mullvad, your own server), or a SOCKS5 or HTTPS proxy. The servers then see the address of the VPN, not yours.
   **Never without the VPN** is on unless you turn it off: when the VPN is down nothing goes out, what you send
-  waits, and a banner says so. Calls do not go through it yet, so there are none while it is on; Tor does not go
-  through it yet either, and in a space where Tor is on it reaches its own network straight even while the VPN is down. The desktop app takes a proxy, not a WireGuard file yet; in a browser, use your VPN
+  waits, and a banner says so. Tor does not go
+  through it yet, and in a space where Tor is on it reaches its own network straight even while the VPN is down. The desktop app takes a proxy, not a WireGuard file yet; in a browser, use your VPN
   provider's extension.
 - **Home's top lines go up after unlocking too** (#219): just after the app was unlocked, Unread, the Ways and the
   pinned faces stayed in view until the home was switched between List and Map. They now move up a moment after
@@ -99,6 +105,16 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- The VPN of the app lends a call a port on the phone itself that leads to its call server alone, by the same
+  rules as everything else it carries; to a call server reached over TLS the VPN speaks the TLS itself, checking
+  the server's certificate. Erevos+ can use the same for its other networks' calls.
+- The VPN of the app, closer to what a WireGuard file means: a file that sends all of IPv4 through the VPN and
+  says nothing of IPv6 no longer lets an IPv6 address be reached straight, it is not reached at all; a file that
+  sends only some networks through the VPN, its name server not among them, leaves names to the phone, as it
+  leaves the rest; a tunnel with nothing open through it asks its name server a name every minute or so, so that a
+  server that went away is noticed before something is sent; a place or a proxy that takes a connection and then
+  says nothing is given up after 20 seconds. In the computer app, a proxy that asks for its password again after
+  a while is answered again.
 - The VPN's door on the phone speaks SOCKS5 too, with its password, on the port it speaks HTTP: for what opens its
   own connections and knows no HTTP proxy. Nothing in Erevos uses it yet; Erevos+ will, for its other networks.
 - **The computer app of 3.0.0-rc.13**: Linux, Windows and the portable app were not in the release at first, as

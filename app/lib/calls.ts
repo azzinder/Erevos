@@ -9,7 +9,8 @@ import { onTorWay, type CallRelay } from './relay';
 import { newTag, type Message } from '../lock/history';
 import { t } from './i18n';
 import type { IpKeep } from './ip-warning';
-import { callsOff, callsOffLine, callsOffMissed, callsOffNote } from './modes';
+import { CALLS_VPN_LINE, callsOffHere, callsOffLine, callsOffMissed, callsOffNote, callsVpnMissed, callsVpnNote, callsVpnShut } from './modes';
+import { vpnRun } from './vpn-now';
 
 // The call on this phone, whatever screen shows: the chat starts it, and a contact's call rings
 // from the chat or from the receiver beside the other screens (lib/receiver.ts), so it rings
@@ -63,7 +64,7 @@ export type CallPlace = {
 /** A peer's identity: what comes after `contact:`, or after `xmpp:` for an XMPP address. */
 const identityOf = (peer: string) => peer.slice(peer.indexOf(':') + 1);
 
-let shown: { call: Call; place: CallPlace } | null = null;
+let shown: { call: Call; place: CallPlace; vpn: number } | null = null;
 const listeners = new Set<() => void>();
 // A contact's hang-up of a call that has no Call here yet, by peer and call id, with when it came: the
 // offer and the `end` came in one look, and the offer still waits for the call relay (callSignal) when
@@ -149,10 +150,11 @@ function events(place: CallPlace, identity: string) {
 
 /** Calls a contact. `open`: straight over the internet, with these helper servers (CallPlace.direct), through the call relay too where it cannot go straight. Throws if a call is already in progress, or calls are off (INVISIBLE). */
 export function startCall(place: CallPlace, peer: string, video: boolean, relay: CallRelay | null, rtc: Rtc, open: string[][] | null = null): Call {
-  if (callsOff()) throw new Error(callsOffNote());
+  if (callsOffHere(true)) throw new Error(callsOffNote());
+  if (callsVpnShut(relay)) throw new Error(callsVpnNote());
   if (currentGroupCall() || elsewhere() || otherCallOn()) throw new Error(t('There is a call already.'));
   const call = Call.start({ peer, video, relay, open, rtc, events: events(place, identityOf(peer)) });
-  shown = { call, place };
+  shown = { call, place, vpn: vpnRun() };
   changed();
   return call;
 }
@@ -206,7 +208,7 @@ export async function callSignal(place: CallPlace, peer: string, signal: CallSig
     place.line(peer, false, `Missed ${kind}${callsOffLine()}`, signal.id);
     return callsOffMissed(place.name(peer));
   };
-  if (callsOff()) return invisible();
+  if (callsOffHere(true)) return invisible();
   const busy = () => {
     place.send(identity, { id: signal.id, kind: 'end', reason: 'busy' }).catch(() => undefined);
     place.line(peer, false, `Missed ${kind}, while in another call`, signal.id);
@@ -232,7 +234,17 @@ export async function callSignal(place: CallPlace, peer: string, signal: CallSig
     return null;
   }
   // INVISIBLE chosen while the call relay was asked.
-  if (callsOff()) return invisible();
+  if (callsOffHere(true)) return invisible();
+  // The app's VPN is on and the call server cannot be reached through it: no other way may be
+  // taken, so it does not ring, and says why.
+  if (callsVpnShut(callRelay)) {
+    const key = callKey(peer, signal.id);
+    if (quietBefore.has(key)) return null;
+    quietBefore.add(key);
+    if (quietBefore.size > QUIET_KEPT) quietBefore.delete(quietBefore.values().next().value as string);
+    place.line(peer, false, `Missed ${kind}${CALLS_VPN_LINE}`, signal.id);
+    return callsVpnMissed(place.name(peer));
+  }
   // Another call came, or started, while the call relay was asked (offers of one look are read
   // together). The same offer again, through another way, says nothing: a busy with its id would
   // end the call it rings for.
@@ -241,15 +253,16 @@ export async function callSignal(place: CallPlace, peer: string, signal: CallSig
   if (now || currentGroupCall() || elsewhere(signal.id) || otherCallOn()) return busy();
   const ringing = Call.incoming(signal, { peer, relay, open, rtc, events: events(place, identity) });
   if (!ringing) return null;
-  shown = { call: ringing, place };
+  shown = { call: ringing, place, vpn: vpnRun() };
   changed();
   return null;
 }
 
 // INVISIBLE chosen, or everything of the space sent through Tor on its screen: a call on ends, as no
 // call goes through Tor (lib/modes.ts).
+// Or the app's VPN started, stopped or started anew: the way the call took is gone (lib/vpn.ts).
 onTorWay(() => {
-  if (callsOff()) shown?.call.hangUp();
+  if (shown && (callsOffHere(true) || shown.vpn !== vpnRun())) shown.call.hangUp();
 });
 
 /** Ends the call if it belongs to `place`, as when hidden chats close. */

@@ -14,7 +14,7 @@ import { readQrPhoto } from '../lib/read-qr';
 import { callRelay, onTorWay, torOff } from '../lib/relay';
 import { bytesSaid, hostFine, keepVpn, loadVpn, NO_VPN, seenAddress, setVpn, stunPlace, usable, vpnAgain, vpnCan, vpnLive, type VpnKind, type VpnLive, type VpnSetting } from '../lib/vpn';
 import { CONF_ERRORS, confName, readConf } from '../lib/vpn-conf';
-import { onVpnNow, vpnNow, type VpnState } from '../lib/vpn-now';
+import { onVpnNow, vpnCallsCan, vpnNow, type VpnState } from '../lib/vpn-now';
 import { loadCurrentSpaceData } from '../lock/space-data';
 import { space } from '../theme/colors';
 
@@ -483,10 +483,12 @@ export default function VpnScreen() {
             {CARRIED.map((label) => (
               <Chip key={label} label={t(label)} selected={state === 'up'} />
             ))}
-            <Chip label={t('Calls')} disabled />
+            {vpnCallsCan() ? <Chip label={t('Calls')} selected={state === 'up'} /> : <Chip label={t('Calls')} disabled />}
           </Row>
           <Text variant="caption" tone="muted">
-            {t('Calls do not go through the VPN yet. So that a call never shows your internet address, there are no calls while the VPN is on: to call, turn it off first.')}
+            {vpnCallsCan()
+              ? t('Calls go through the VPN too: only through the call server, never straight between the two phones, so the other side and the call server see the address of the VPN. A call may take a moment longer to connect.')
+              : t('Calls do not go through the VPN yet. So that a call never shows your internet address, there are no calls while the VPN is on: to call, turn it off first.')}
           </Text>
           {canTor() ? (
             <Text variant="caption" tone="muted">

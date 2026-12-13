@@ -18,12 +18,18 @@
 //! - to this device itself (`localhost`, `127.0.0.1`): straight, it never leaves the device;
 //! - WireGuard: what the file's `AllowedIPs` holds goes through the tunnel and the rest straight,
 //!   as the file asks; names are looked up by the tunnel's name server, through the tunnel;
+//!   an address of a kind the file leaves no way for (IPv6, with a file that sends all of IPv4
+//!   and names no IPv6) is not reached at all, as straight would show the phone's own;
 //! - with "home devices outside the VPN" on, an address of the home network (192.168.x.x and the
 //!   like) goes straight, unless the file names that network on purpose;
 //! - a proxy: everything else through it, by name.
+//!
+//! A call can use no door: [`forward`] lends it a port on `127.0.0.1` that leads to its call
+//! server alone, by the same rules.
 
 pub mod conf;
 pub mod door;
+pub mod forward;
 pub mod stun;
 pub mod tunnel;
 pub mod upstream;
@@ -121,13 +127,24 @@ fn literal(host: &str) -> Option<IpAddr> {
     host.trim_start_matches('[').trim_end_matches(']').parse().ok()
 }
 
-fn is_self(host: &str) -> bool {
+pub(crate) fn is_self(host: &str) -> bool {
     host.eq_ignore_ascii_case("localhost") || literal(host).is_some_and(|ip| ip.is_loopback())
+}
+
+/// How long a place may take to answer a connection, or a proxy its greeting.
+pub(crate) const ANSWER: Duration = Duration::from_secs(20);
+
+fn no_way() -> io::Error {
+    io::Error::new(io::ErrorKind::AddrNotAvailable, "the VPN has no way to that kind of address")
+}
+
+fn slow() -> io::Error {
+    io::Error::new(io::ErrorKind::TimedOut, "no answer")
 }
 
 async fn straight(host: &str, port: u16) -> io::Result<Line> {
     let host = host.trim_start_matches('[').trim_end_matches(']');
-    let stream = TcpStream::connect((host, port)).await?;
+    let stream = tokio::time::timeout(ANSWER, TcpStream::connect((host, port))).await.map_err(|_| slow())??;
     let _ = stream.set_nodelay(true);
     Ok(Box::new(stream))
 }
@@ -150,6 +167,9 @@ impl Core {
             Running::Wire(tunnel) => {
                 let conf = tunnel.conf();
                 if let Some(ip) = literal(host) {
+                    if !ip.is_loopback() && conf.shuts(ip) && !(self.home_direct && is_home(ip)) {
+                        return Err(no_way());
+                    }
                     if !self.carried(conf, ip) {
                         return straight(host, port).await;
                     }
@@ -200,9 +220,17 @@ impl Core {
                 self.on_spare.store(false, Ordering::Relaxed);
                 let addrs = match literal(host) {
                     Some(ip) => vec![ip],
+                    // A file that sends only some networks through the tunnel, its name server not
+                    // among them, leaves the names to the phone as it leaves the rest.
+                    None if !tunnel.names_inside() => {
+                        let found = tokio::time::timeout(ANSWER, tokio::net::lookup_host((host, port))).await.map_err(|_| slow())??;
+                        found.map(|at| at.ip()).collect()
+                    }
                     None => tunnel.resolve(host).await?,
                 };
-                let mut last = io::Error::new(io::ErrorKind::NotFound, "no such name");
+                // An address of a kind the file leaves no way for is passed over, not reached straight.
+                let addrs: Vec<IpAddr> = addrs.into_iter().filter(|ip| !conf.shuts(*ip) || (self.home_direct && is_home(*ip))).collect();
+                let mut last = if addrs.is_empty() { no_way() } else { io::Error::new(io::ErrorKind::NotFound, "no such name") };
                 for ip in addrs.into_iter().take(2) {
                     let line: io::Result<Line> = if self.carried(conf, ip) {
                         tunnel.connect((ip, port).into()).await.map(|stream| Box::new(stream) as Line)
@@ -249,6 +277,7 @@ pub struct Vpn {
     port: u16,
     token: String,
     door: tokio::task::JoinHandle<()>,
+    forwards: forward::Forwards,
 }
 
 impl Vpn {
@@ -265,7 +294,7 @@ impl Vpn {
         let secret: [u8; 24] = rand::random();
         let token: String = secret.iter().map(|b| format!("{b:02x}")).collect();
         let door = tokio::spawn(door::serve(listener, core.clone(), token.clone()));
-        Ok(Vpn { core, port, token, door })
+        Ok(Vpn { core, port, token, door, forwards: forward::Forwards::default() })
     }
 
     /// The door's port on 127.0.0.1.
@@ -281,6 +310,20 @@ impl Vpn {
 
     pub async fn dial(&self, host: &str, port: u16) -> io::Result<Line> {
         self.core.dial(host, port).await
+    }
+
+    /// A port on 127.0.0.1 that leads to `host:port` the VPN's way, for a call ([`forward`]). With
+    /// `tls` the VPN speaks TLS to the server itself, checking its certificate for `host`, and the
+    /// caller speaks to the port in the clear. Asked again for the same place, the same port.
+    pub async fn forward(&self, host: &str, port: u16, tls: bool) -> io::Result<u16> {
+        self.forwards.lend(&self.core, host, port, tls.then(forward::trusted)).await
+    }
+
+    /// As [`Vpn::forward`] with TLS, checking the certificate against `trust`: for the tests, which
+    /// have no certificate the world trusts.
+    #[doc(hidden)]
+    pub async fn forward_trusting(&self, host: &str, port: u16, trust: Arc<tokio_rustls::rustls::ClientConfig>) -> io::Result<u16> {
+        self.forwards.lend(&self.core, host, port, Some(trust)).await
     }
 
     pub fn status(&self) -> Status {
@@ -367,6 +410,13 @@ pub fn again() {
     if let Some(vpn) = current() {
         vpn.again();
     }
+}
+
+/// A port on 127.0.0.1 that leads to `host:port` through the VPN ([`Vpn::forward`]); `None` when
+/// no VPN runs.
+pub fn forward(host: &str, port: u16, tls: bool) -> io::Result<Option<u16>> {
+    let Some(vpn) = current() else { return Ok(None) };
+    runtime()?.block_on(vpn.forward(host, port, tls)).map(Some)
 }
 
 /// A connection for Rust code in the app: through the VPN when one runs, straight when none does.

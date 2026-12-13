@@ -2202,8 +2202,13 @@ svaki prostor, i njegovi skriveni razgovori, idu istim putem. Isključen je dok 
   Uz uključeno **Nikad bez VPN-a**, ništa ne izlazi direktno čak ni ako oba padnu. Ne isprobava se prije nego
   što zatreba. Samo na telefonu.
 - **Šta ide kroz njega:** poruke, fotografije i datoteke, karte, sigurnosne kopije na server i ažuriranja.
-- **Pozivi još ne idu kroz njega.** Da poziv nikad ne pokaže vašu internet adresu, nema poziva dok je VPN uključen:
-  poziv koji stigne bilježi se kao propušten, s razlogom. Da biste zvali, prvo isključite VPN.
+  Obavještenja dok je Erevos zatvoren, tamo gdje ih donosi UnifiedPush aplikacija, stvar su te aplikacije: ona se
+  sama povezuje na svoj server, izvan ovog VPN-a.
+- **I pozivi idu kroz njega,** na telefonu: samo preko servera za pozive, do kojeg se dolazi kroz VPN, i nikad
+  direktno između dva telefona, pa druga strana i server za pozive vide adresu VPN-a. Pozivu može trebati trenutak
+  duže da se poveže. Ako se do servera za pozive tako ne može doći, poziv se ne uspostavlja, a onaj koji stigne
+  bilježi se kao propušten, s razlogom. Na računaru nema poziva dok je VPN uključen. {+U Matrix razgovorima kroz
+  njega ide samo stariji poziv; Element Call ne, pa se tada ne nudi.}
 - **Tor još ne ide kroz njega:** u prostoru gdje je [Tor](#tor) uključen, Tor do svoje mreže dolazi direktno, kao i
   prije. Telefoni u blizini, vaši vlastiti uređaji na istoj Wi-Fi mreži i LoRa uopće ne koriste internet.
 - **Kućni uređaji izvan VPN-a**, isključeno dok ga ne uključite, direktno dolazi do adresa vaše kućne mreže:
