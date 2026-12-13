@@ -57,7 +57,7 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 | | |
 |---|---|
 | **Talk** | Messages, voice and video calls and groups, end-to-end encrypted (PQXDH with ML-KEM-768, the double ratchet, MLS for groups), with no phone number, email or user name. You add people with a QR code, a link, a code, or by touching two phones together (NFC), and a green shield shows who you verified in person. «Typing…» in chats and groups, polls, sketches, a nudge, voice messages you can read as words, reminders from any message or calendar file, and any chat exported as a text file. |
-| **Choose how you are seen** | **SPEED**, where typing and calls go straight from phone to phone; **ANONYMOUS**, where only the server sees your address; or **INVISIBLE**, everything through Tor. Hidden chats, a second password for a hidden space, a PIN for each chat, screenshots blocked when you want, and a panic button. |
+| **Choose how you are seen** | **SPEED**, where typing and calls go straight from phone to phone; **ANONYMOUS**, where only the server sees your address; or **INVISIBLE**, everything through Tor. Or a **VPN for Erevos alone**: WireGuard from your provider's .conf or QR code, or a SOCKS5 or HTTPS proxy, with «Never without the VPN», that leaves the phone's own VPN free and hides your address from the servers (your VPN provider still sees it), with no calls while it is on. Hidden chats, a second password for a hidden space, a PIN for each chat, screenshots blocked when you want, and a panic button. |
 | **With or without internet** | Through a server that reads nothing, through Nostr, or with no internet at all: Bluetooth, Wi-Fi, other Erevos phones that carry the message, encrypted SMS, and LoRa radios (Meshtastic, by Bluetooth or a USB-C cable). Notifications while Erevos is closed come through a UnifiedPush app of your choice. |
 | **Outdoors** | Outings: live location, a map of the members, SOS to everyone, «I'm fine» on a timer and a base phone that bridges LoRa and the internet. Offline maps of roads, paths and peaks from our server, kept encrypted on the phone, a whole country or just an area, and passed from phone to phone on an outing. |
 | **Keep** | The Collection: photos, videos, music and files up to 16 GB, each encrypted with its own key, with players, radio and TV. Erevos's own camera puts what it takes straight into it, never into the phone's gallery. **Cards** keep loyalty cards with their barcodes, both sides of an ID card, boarding passes and tickets (.pkpass). Your own Immich server inside the Collection, with its albums, folders and locked photos. Contacts only Erevos sees. |
@@ -121,7 +121,7 @@ Moving from one to another is done in **Settings → General → Updates**, and 
 
 The three apps share one core. Lite has only the chats and calls; Erevos adds the Phone, SMS, the Collection and its camera; Erevos+ adds the other networks. Open a group to see it line by line.
 
-Of 183 features: Erevos Lite 134, Erevos 167, Erevos+ 181.
+Of 184 features: Erevos Lite 135, Erevos 168, Erevos+ 182.
 
 <details><summary><b>Getting started and contacts</b></summary>
 
@@ -248,6 +248,7 @@ Of 183 features: Erevos Lite 134, Erevos 167, Erevos+ 181.
 | «My network is watched» and «Check my connection» | ✓ | ✓ | ✓ |
 | In SPEED, «typing…» goes straight from phone to phone <sub>The server never sees when you write</sub> | ✓ | ✓ | ✓ |
 | One chat through Tor only | ✓ | ✓ | ✓ |
+| A VPN for Erevos alone: WireGuard from your provider's .conf or QR code, or a SOCKS5 or HTTPS proxy, with «Never without the VPN» <sub>Leaves the phone's own VPN free; calls stay off while it is on; on a computer the proxy; Erevos+: Erevos's own chats; not in the web app</sub> | ✓ | ✓ | ✓ |
 | A warning before your address shows | ✓ | ✓ | ✓ |
 | INVISIBLE for Telegram, Signal, Messenger, Session, Matrix, XMPP too |  |  | ✓ |
 
