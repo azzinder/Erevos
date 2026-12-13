@@ -4563,12 +4563,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         result === 'match'
           ? t('It matches: no one is in between. Both phones are marked checked.')
           : result === 'own'
-            ? t('That is the code this phone shows. Take a photo of the code on their phone.')
+            ? t('That is the code this phone shows. Touch their phone.')
             : result === 'other'
               ? t('It does not match. Someone may be in between, or the other phone shows another chat. Compare the safety numbers, and ask them.')
               : result === 'newer'
                 ? t('That code is from a newer Erevos. Update Erevos, then touch again.')
-                : t('That QR code is not a code to check a contact by.'),
+                : t('What came is not a code to check a contact by.'),
       );
     } catch (error) {
       say(errorText(error));
@@ -8092,8 +8092,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                     want={['v']}
                     onDone={(touched) => void verifyFromTouch(selectedContact, touched.what)}
                     other={t('On the other phone: this chat → Safety number → Touch phones.')}
-                    mine={() => t('You verified them')}
-                    theirs={() => t('They are verifying you…')}
+                    mine={() => t('Their code came')}
+                    theirs={() => t('The other phone is taking yours…')}
                     onQr={() => setTouchCheck(false)}
                     qrLine={t('Compare QR codes instead.')}
                   />
@@ -8762,8 +8762,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 want={['c']}
                 onDone={(touched) => addNear(touched.what, touched.name)}
                 other={t('On the other phone: Erevos → Add a contact → Touch phones. Hold them together for 2-3 seconds.')}
-                mine={(name) => (name ? t('You verified {name}', { name }) : t('You verified them'))}
-                theirs={(name) => (name ? t('{name} is verifying you…', { name }) : t('They are verifying you…'))}
+                mine={(name) => (name ? t('The link of {name} came', { name }) : t('Their link came'))}
+                theirs={() => t('The other phone is taking yours…')}
                 onQr={() => void addFromQr(CAN_TAKE_PHOTOS ? 'camera' : 'photos')}
               />
             ) : door === 'near' ? (

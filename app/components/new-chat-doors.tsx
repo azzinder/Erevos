@@ -108,6 +108,11 @@ export function Doors({ invites, touch = false, onOpen }: { invites: boolean; to
       <Text variant="heading" accessibilityRole="header" style={styles.question}>
         {t('How do you want to connect with someone?')}
       </Text>
+      {touch ? (
+        <Text variant="body" tone="muted">
+          {t('If you are together, touching is the quickest and safest way.')}
+        </Text>
+      ) : null}
       {/* #216: on an Android phone with NFC, touching comes first: the quickest, and checked in person. */}
       {touch ? (
         <DoorCard

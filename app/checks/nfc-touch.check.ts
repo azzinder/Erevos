@@ -87,3 +87,15 @@ test('the screens take only the kind each asks for', () => {
   const lib = read('lib/nfc-touch.ts');
   assert.match(lib, /wanted\.current\.includes\(/);
 });
+
+test('what came is told as come, not as verified, until it is checked; and ten minutes end with a way to start again', () => {
+  const chat = read('app/chat.tsx');
+  assert.doesNotMatch(chat, /You verified|is verifying you/);
+  assert.match(chat, /mine=\{\(\) => t\('Their code came'\)\}/);
+  const flow = read('components/touch-phones.tsx');
+  assert.match(flow, /state === 'ended' && !half/);
+  assert.match(flow, /t\('Touch again'\)/);
+  const lib = read('lib/nfc-touch.ts');
+  assert.match(lib, /TOUCH_LASTS_MS = 10 \* 60_000/);
+  assert.match(read('modules/erevos-device/android/src/main/java/expo/modules/erevosdevice/NfcTouch.kt'), /LASTS_MS = 10 \* 60_000L/);
+});

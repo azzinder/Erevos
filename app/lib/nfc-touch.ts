@@ -11,14 +11,17 @@ import { readTouched, type TouchKind, type Touched } from './nfc-touch-text';
 
 export { MAX_TOUCH, readTouched, touchText, type TouchKind, type Touched } from './nfc-touch-text';
 
-export type TouchState = 'on' | 'off' | 'none';
+export type TouchState = 'on' | 'off' | 'none' | 'ended';
+
+/** As long as NfcTouch.kt holds what it gives: then the page says so, and offers to start again. */
+export const TOUCH_LASTS_MS = 10 * 60_000;
 
 /**
  * Touch phones while `text` is given and Erevos is in front (Android with NFC only): `state`, 'on',
- * 'off' (NFC off in Android's settings) or 'none'; `got`, the first that came of a kind in `want`;
+ * 'off' (NFC off in Android's settings), 'none', or 'ended' after TOUCH_LASTS_MS (a new `round` starts again); `got`, the first that came of a kind in `want`;
  * `gave`, that the other phone took this one's. A new `text` starts again.
  */
-export function useNfcTouch(text: string | null, want: TouchKind[]): { state: TouchState; got: Touched | null; gave: boolean } {
+export function useNfcTouch(text: string | null, want: TouchKind[], round = 0): { state: TouchState; got: Touched | null; gave: boolean } {
   const [state, setState] = useState<TouchState>('none');
   const [got, setGot] = useState<Touched | null>(null);
   const [gave, setGave] = useState(false);
@@ -47,12 +50,19 @@ export function useNfcTouch(text: string | null, want: TouchKind[]): { state: To
     give();
     // NFC turned on in Android's settings meanwhile counts on coming back; away, nothing is answered.
     const appState = AppState.addEventListener('change', give);
+    // Ten minutes at most, as NfcTouch.kt holds it: then nothing more, until the page starts again.
+    const over = setTimeout(() => {
+      appState.remove();
+      device?.nfcTouchStop?.();
+      setState('ended');
+    }, TOUCH_LASTS_MS);
     return () => {
+      clearTimeout(over);
       appState.remove();
       subscription.remove();
       device?.nfcTouchStop?.();
     };
-  }, [text]);
+  }, [text, round]);
   return { state, got, gave };
 }
 

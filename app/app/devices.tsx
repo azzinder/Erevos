@@ -1014,9 +1014,7 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
           </>
         ) : (
           <>
-            <LinkStep n={1} done={codeRead} now={!codeRead}>
-              <Text>{place ? t('On the computer, open the same hidden chats, then Link to my phone in them.') : t('On the computer, open Erevos and tap Link to my phone.')}</Text>
-            </LinkStep>
+            {/* #216: an Android tablet or another phone, by touch first; a computer keeps the QR code. */}
             {canTouch() && !codeRead ? (
               touching ? (
                 <TouchFlow
@@ -1040,6 +1038,9 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
                 </Card>
               )
             ) : null}
+            <LinkStep n={1} done={codeRead} now={!codeRead}>
+              <Text>{place ? t('On the computer, open the same hidden chats, then Link to my phone in them.') : t('On the computer, open Erevos and tap Link to my phone.')}</Text>
+            </LinkStep>
             <LinkStep n={2} done={codeRead} now={!codeRead}>
               <Text>{t('Scan its code with this phone, or copy it there and paste it here.')}</Text>
               {fromComputer}

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { useEffect, useRef } from 'react';
-import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, Vibration, View } from 'react-native';
 
 import { CameraIcon, CheckIcon } from './icons';
 import { Button, Text } from './ui';
@@ -107,7 +107,7 @@ function Step({ done, label }: { done: boolean; label: string }) {
  * The page while two phones touch. `other`: what the other phone taps, in words; `got`/`gave`:
  * which way went already; `mine`/`theirs`: the words for each way; `onQr`: the QR code instead.
  */
-export function TouchPhones({ state, got, gave, other, mine, theirs, onQr, qrLine }: {
+export function TouchPhones({ state, got, gave, other, mine, theirs, onQr, qrLine, onAgain }: {
   state: TouchState;
   got: boolean;
   gave: boolean;
@@ -116,6 +116,8 @@ export function TouchPhones({ state, got, gave, other, mine, theirs, onQr, qrLin
   theirs: string;
   onQr?: () => void;
   qrLine?: string;
+  /** After ten minutes: start again. */
+  onAgain?: () => void;
 }) {
   const colors = useColors();
   const half = got || gave;
@@ -139,6 +141,18 @@ export function TouchPhones({ state, got, gave, other, mine, theirs, onQr, qrLin
       </View>
     </Pressable>
   ) : null;
+  if (state === 'ended' && !half) {
+    return (
+      <View style={styles.page}>
+        <Phones close={false} />
+        <Text variant="body" tone="muted" style={styles.center}>
+          {t('Ten minutes went by and touching stopped.')}
+        </Text>
+        {onAgain ? <Button title={t('Touch again')} onPress={onAgain} /> : null}
+        {qr}
+      </View>
+    );
+  }
   if (state === 'off') {
     return (
       <View style={styles.page}>
@@ -201,13 +215,21 @@ export function TouchFlow({ text, want, onDone, mine, theirs, ...words }: {
   onQr?: () => void;
   qrLine?: string;
 }) {
-  const { state, got, gave } = useNfcTouch(text, want);
+  const [round, setRound] = useState(0);
+  const { state, got, gave } = useNfcTouch(text, want, round);
+  // A short buzz at each way that went, as the phones are held where neither screen shows.
+  useEffect(() => {
+    if (got) Vibration.vibrate(40);
+  }, [got]);
+  useEffect(() => {
+    if (gave) Vibration.vibrate(40);
+  }, [gave]);
   const done = useRef(onDone);
   done.current = onDone;
   const ended = useRef(false);
   useEffect(() => {
     ended.current = false;
-  }, [text]);
+  }, [text, round]);
   useEffect(() => {
     if (!got || ended.current) return;
     const end = (both: boolean) => {
@@ -223,7 +245,7 @@ export function TouchFlow({ text, want, onDone, mine, theirs, ...words }: {
     return () => clearTimeout(timer);
   }, [got, gave]);
   const name = got?.name ?? '';
-  return <TouchPhones state={state} got={!!got} gave={gave} mine={mine(name)} theirs={theirs(name)} {...words} />;
+  return <TouchPhones state={state} got={!!got} gave={gave} mine={mine(name)} theirs={theirs(name)} onAgain={() => setRound((n) => n + 1)} {...words} />;
 }
 
 const styles = StyleSheet.create({
