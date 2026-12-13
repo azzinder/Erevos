@@ -431,6 +431,8 @@ export const screens: Record<string, string> = {
   "Show the bar as icons only": "Traka samo s ikonama",
   "Hide the bar": "Sakrij traku",
   "Show the bar": "Prikaži traku",
+  "Show the details": "Prikaži detalje",
+  "Hide the details": "Sakrij detalje",
   "Width of the list": "Širina liste",
   "Width of the details": "Širina detalja",
   "Drag it, or use the arrow keys. A double click puts it back.": "Povuci ga ili koristi strelice. Dvostruki klik ga vraća.",

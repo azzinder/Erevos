@@ -430,6 +430,8 @@ export const screens: Record<string, string> = {
   "Show the bar as icons only": "Leiste nur mit Symbolen",
   "Hide the bar": "Leiste ausblenden",
   "Show the bar": "Leiste zeigen",
+  "Show the details": "Details zeigen",
+  "Hide the details": "Details ausblenden",
   "Width of the list": "Breite der Liste",
   "Width of the details": "Breite der Details",
   "Drag it, or use the arrow keys. A double click puts it back.": "Zieh daran oder nutze die Pfeiltasten. Ein Doppelklick setzt sie zurück.",

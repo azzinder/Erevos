@@ -260,7 +260,7 @@ import { CLEAR_TARGET } from '../theme/clear';
 import { bubbleStyles } from '../theme/bubbles';
 import { useColors, useStyles, useTheme } from '../theme/context';
 import { PANEL_WIDTH, listWidth } from '../lib/bottom-bar';
-import { DETAILS_MOST, DETAILS_WIDTH, paneWidth, RAIL_WIDTHS, setPaneWidth, usePaneWidth, useRailShape } from '../lib/pane-widths';
+import { DETAILS_HIDDEN_WIDTH, DETAILS_MOST, DETAILS_WIDTH, detailsRoomOf, paneWidth, RAIL_WIDTHS, setDetailsHidden, setPaneWidth, useDetailsHidden, usePaneWidth, useRailShape } from '../lib/pane-widths';
 import { PaneEdge } from '../components/pane-edge';
 import { TypingDots } from '../components/typing-dots';
 import { Arrive, useOpening } from '../components/rise';
@@ -786,7 +786,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const keptDetails = usePaneWidth('details');
   const keptList = usePaneWidth('list');
   const railRoom = RAIL_WIDTHS[useRailShape()];
-  const listRoomNow = paneWidth(keptList ?? listWidth(windowWidth), windowWidth, keptDetails ?? DETAILS_WIDTH, railRoom);
+  const detailsHidden = useDetailsHidden();
+  const listRoomNow = paneWidth(keptList ?? listWidth(windowWidth), windowWidth, detailsRoomOf(detailsHidden, keptDetails), railRoom);
   const shownDetailsWidth = paneWidth(keptDetails ?? DETAILS_WIDTH, windowWidth, listRoomNow, railRoom, DETAILS_MOST);
   const [relayUrl, setRelayUrl] = useState('');
   const [relayToken, setRelayToken] = useState('');
@@ -6715,9 +6716,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const panel = inPane && windowWide && !!selected?.startsWith(CONTACT_PREFIX) && shown && !gated;
   // With the details beside the chat, the ones over it are not asked for: a tap on the name or on
   // Verify while they stand there must not open them later by itself, when the window narrows.
+  // Hidden at its edge (his word 12-13), a tap on the name or on Details brings them back there.
   useEffect(() => {
-    if (panel && details) setDetails(false);
-  }, [panel, details]);
+    if (!panel || !details) return;
+    setDetails(false);
+    if (detailsHidden) setDetailsHidden(false);
+  }, [panel, details, detailsHidden]);
   const mediaWanted = details || mediaOpen || panel;
   const [mediaFound, setMediaFound] = useState<{ of: string; items: MediaItem[] } | null>(null);
   useEffect(() => {
@@ -9658,13 +9662,27 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           <ChatPinGate name={selectedName} active={focused && appActive} open={openWithPin} forgot={lock.passwordLock ? forgotPin : undefined} onBack={goBack} />
         ) : null}
       </View>
-      {panel ? (
+      {panel && detailsHidden ? (
+        // Hidden but for a thin edge, with the button that brings them back (his word 12-13).
+        <View style={[styles.sidePanel, { width: DETAILS_HIDDEN_WIDTH, paddingVertical: 14, alignItems: 'center', borderLeftColor: colors.border, backgroundColor: colors.ground }]}>
+          <Pressable onPress={() => setDetailsHidden(false)} accessibilityRole="button" accessibilityLabel={t('Show the details')} hitSlop={6} style={({ pressed }) => ({ alignSelf: 'stretch', alignItems: 'center', paddingVertical: 6, opacity: pressed ? 0.6 : 1 })}>
+            <Text variant="caption" color={colors.textMuted} style={{ fontSize: 16, lineHeight: 18, fontWeight: '700' }}>
+              ‹
+            </Text>
+          </Pressable>
+        </View>
+      ) : panel ? (
         <View style={[styles.sidePanel, { width: shownDetailsWidth, borderLeftColor: colors.border, backgroundColor: colors.ground }]}>
           <PaneEdge side="right" width={shownDetailsWidth} onWidth={(width) => setPaneWidth('details', paneWidth(width, windowWidth, listRoomNow, railRoom, DETAILS_MOST))} onReset={() => setPaneWidth('details', null)} />
           <View style={styles.sheetBar}>
             <Text variant="heading" style={styles.grow}>
               {t('Details')}
             </Text>
+            <Pressable onPress={() => setDetailsHidden(true)} accessibilityRole="button" accessibilityLabel={t('Hide the details')} hitSlop={8} style={({ pressed }) => ({ paddingVertical: 4, paddingHorizontal: 10, borderRadius: radius.chip, opacity: pressed ? 0.6 : 1 })}>
+              <Text variant="caption" color={colors.textMuted} style={{ fontSize: 16, lineHeight: 18, fontWeight: '700' }}>
+                ›
+              </Text>
+            </Pressable>
           </View>
           {detailsBody}
         </View>

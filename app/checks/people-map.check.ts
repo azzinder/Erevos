@@ -294,6 +294,23 @@ test('the bar at the left on a computer: whole, icons only, hidden, whole again 
   assert.match(read('app/chat.tsx'), /const railRoom = RAIL_WIDTHS\[useRailShape\(\)\];/);
 });
 
+test('the details beside a chat on a computer hide too, but for a thin edge that brings them back (his word 12-13)', async () => {
+  const { detailsRoomOf, DETAILS_HIDDEN_WIDTH, DETAILS_WIDTH, RAIL_WIDTHS } = await import('../lib/pane-widths');
+  assert.equal(DETAILS_HIDDEN_WIDTH, RAIL_WIDTHS.hidden);
+  assert.equal(detailsRoomOf(true, 500), DETAILS_HIDDEN_WIDTH);
+  assert.equal(detailsRoomOf(false, 500), 500);
+  assert.equal(detailsRoomOf(false, undefined), DETAILS_WIDTH);
+  const chat = read('app/chat.tsx');
+  assert.match(chat, /\{panel && detailsHidden \? \(/);
+  assert.match(chat, /onPress=\{\(\) => setDetailsHidden\(false\)\} accessibilityRole="button" accessibilityLabel=\{t\('Show the details'\)\}/);
+  assert.match(chat, /onPress=\{\(\) => setDetailsHidden\(true\)\} accessibilityRole="button" accessibilityLabel=\{t\('Hide the details'\)\}/);
+  // A tap on the name or on Details brings them back, never the sheet over the chat.
+  assert.match(chat, /setDetails\(false\);\s*if \(detailsHidden\) setDetailsHidden\(false\);/);
+  // The list leaves only the thin edge for them while hidden.
+  assert.match(read('app/index.tsx'), /detailsRoomOf\(detailsHidden, keptDetails\)/);
+  assert.match(read('lib/pane-widths.ts'), /const DETAILS_KEY = 'erevos\.pane\.detailsHidden';/);
+});
+
 test('#215: on a computer every chat opens in the pane beside the list, and back closes it there', async () => {
   const { paneRouteOf } = await import('../lib/pane-paths');
   assert.deepEqual(paneRouteOf('/matrix-chat?room=%21a%3Ab.c&hidden=1'), { path: '/matrix-chat', params: { room: '!a:b.c', hidden: '1' } });

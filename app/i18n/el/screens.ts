@@ -430,6 +430,8 @@ export const screens: Record<string, string> = {
   "Show the bar as icons only": "Η στήλη μόνο με εικονίδια",
   "Hide the bar": "Κρύψε τη στήλη",
   "Show the bar": "Δείξε τη στήλη",
+  "Show the details": "Δείξε τις λεπτομέρειες",
+  "Hide the details": "Κρύψε τις λεπτομέρειες",
   "Width of the list": "Πλάτος της λίστας",
   "Width of the details": "Πλάτος των λεπτομερειών",
   "Drag it, or use the arrow keys. A double click puts it back.": "Σύρε το ή χρησιμοποίησε τα βελάκια. Με διπλό κλικ επιστρέφει.",

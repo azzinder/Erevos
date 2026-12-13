@@ -108,3 +108,44 @@ export function setRailShape(shape: RailShape): void {
 export function useRailShape(): RailShape {
   return useSyncExternalStore(subscribe, readRail, () => 'whole' as RailShape);
 }
+
+// The details beside a chat (his word 12-13, «και για τη δεξιά»): shown, or hidden but for a thin
+// edge with a button to bring them back; kept on this computer like the bar's shape.
+const DETAILS_KEY = 'erevos.pane.detailsHidden';
+/** The thin edge left of the details while they are hidden, as of the bar. */
+export const DETAILS_HIDDEN_WIDTH = RAIL_WIDTHS.hidden;
+let detailsKept: boolean | undefined;
+
+function readDetailsHidden(): boolean {
+  if (detailsKept !== undefined) return detailsKept;
+  let hidden = false;
+  try {
+    hidden = globalThis.localStorage?.getItem(DETAILS_KEY) === '1';
+  } catch {
+    hidden = false;
+  }
+  detailsKept = hidden;
+  return hidden;
+}
+
+/** Hides the details beside the chats, or shows them again, on this computer. */
+export function setDetailsHidden(hidden: boolean): void {
+  detailsKept = hidden;
+  try {
+    if (hidden) globalThis.localStorage?.setItem(DETAILS_KEY, '1');
+    else globalThis.localStorage?.removeItem(DETAILS_KEY);
+  } catch {
+    // Kept only while Erevos is open.
+  }
+  for (const listener of listeners) listener();
+}
+
+/** Whether the details beside the chats are hidden now. */
+export function useDetailsHidden(): boolean {
+  return useSyncExternalStore(subscribe, readDetailsHidden, () => false);
+}
+
+/** The room the details take beside a chat: their width, or the thin edge while hidden. */
+export function detailsRoomOf(hidden: boolean, kept: number | undefined): number {
+  return hidden ? DETAILS_HIDDEN_WIDTH : (kept ?? DETAILS_WIDTH);
+}

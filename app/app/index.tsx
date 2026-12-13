@@ -42,7 +42,7 @@ import { clearProblem, inTimeBands, type TimeBand } from '../lib/clear-home';
 import { GradientWords, LiveIsland, PinnedFaces, SummaryCards, type FacesEnd } from '../components/home-top';
 import { LockSign, ShortcutTile } from '../components/shortcut-tile';
 import { FABS_NAMED_WIDTH, PANEL_WIDTH, SIDE_FAB_ICON, SPLIT_WIDTH, listWidth } from '../lib/bottom-bar';
-import { DETAILS_WIDTH, paneWidth, RAIL_WIDTHS, setPaneWidth, usePaneWidth, useRailShape } from '../lib/pane-widths';
+import { detailsRoomOf, paneWidth, RAIL_WIDTHS, setPaneWidth, useDetailsHidden, usePaneWidth, useRailShape } from '../lib/pane-widths';
 import { PaneEdge } from '../components/pane-edge';
 import { greeting, splitPinned } from '../lib/home-summary';
 import { ListSection, Services, type Service } from '../components/services';
@@ -353,7 +353,8 @@ function Home() {
   // The list's width beside the chat, moved by its edge and kept on this computer (lib/pane-widths.ts).
   const keptList = usePaneWidth('list');
   const keptDetails = usePaneWidth('details');
-  const detailsRoom = windowWidth >= PANEL_WIDTH ? (keptDetails ?? DETAILS_WIDTH) : 0;
+  const detailsHidden = useDetailsHidden();
+  const detailsRoom = windowWidth >= PANEL_WIDTH ? detailsRoomOf(detailsHidden, keptDetails) : 0;
   const railRoom = RAIL_WIDTHS[useRailShape()];
   const shownListWidth = paneWidth(keptList ?? listWidth(windowWidth), windowWidth, detailsRoom, railRoom);
   const [paneContact, setPaneContact] = useState<string | null>(null);
