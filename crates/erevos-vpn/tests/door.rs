@@ -737,13 +737,18 @@ async fn a_spare_proxy_carries_while_wireguard_is_quiet_and_never_leaks() {
     // Both gone, and nothing may go without the VPN: nothing goes.
     let gone = TcpListener::bind("127.0.0.1:0").await.unwrap().local_addr().unwrap();
     let vpn = Vpn::open(Settings { way: quiet(), never_without: true, home_direct: false, spare: spare_of(Kind::Socks5, gone) }).await.unwrap();
-    let to = outside.as_ref().map(|outside| outside.at.to_string()).unwrap_or("echo.test:7".to_string());
-    let (code, head, _) = connect(&vpn, &to).await;
+    // Asked by name, the way the spare is tried: an address of a home network (where a CI runner's
+    // own address may be) is refused before the spare is, so it says nothing of the spare.
+    let (code, head, _) = connect(&vpn, "echo.test:7").await;
     assert_eq!(code, 503, "{head}");
     let now = vpn.status();
     assert!(!now.up && now.spare, "{now:?}");
     if let Some(outside) = &outside {
-        assert_eq!(outside.came.load(Ordering::SeqCst), 0, "it leaked");
+        // It already came once, straight as asked, above.
+        let before = outside.came.load(Ordering::SeqCst);
+        let (code, head, _) = connect(&vpn, &outside.at.to_string()).await;
+        assert_eq!(code, 503, "{head}");
+        assert_eq!(outside.came.load(Ordering::SeqCst), before, "it leaked");
     }
     drop(vpn);
 
