@@ -2421,7 +2421,7 @@ chemin. Il est désactivé tant que tu ne le règles pas.
 
 - **Jamais sans le VPN** est activé tant que tu ne le désactives pas : quand le VPN tombe, rien ne sort, ce que
   tu envoies attend sur le téléphone, chiffré, et une bannière le dit, avec **Reconnecter**. Désactivé, Erevos
-  passe directement tant que le VPN est tombé, et les serveurs voient ton adresse internet. Deux choses qu’il ne retient pas : dans un espace où [Tor](#tor) est activé, Tor joint quand même son propre réseau directement, et avec un fichier WireGuard qui n’envoie que certaines adresses par le VPN, les autres passent directement, comme le fichier le demande.
+  passe directement tant que le VPN est tombé, et les serveurs voient ton adresse internet. Une chose qu’il ne retient pas : avec un fichier WireGuard qui n’envoie que certaines adresses par le VPN, les autres passent directement, comme le fichier le demande.
 - **Proxy de secours :** sous WireGuard, tu peux ajouter, à côté du fichier, un proxy SOCKS5 ou HTTPS. Quand le
   serveur WireGuard ne répond pas, Erevos passe par ce proxy à la place, et revient tout seul à WireGuard dès qu’il
   répond ; l’écran le dit pendant ce temps. Avec **Jamais sans le VPN** activé, rien ne passe directement même si
@@ -2435,8 +2435,7 @@ chemin. Il est désactivé tant que tu ne le règles pas.
   ainsi, l’appel ne se fait pas, et un appel qui arrive est noté comme manqué, avec la raison. Sur un ordinateur,
   il n’y a pas d’appels tant que le VPN est activé. {+Dans les discussions Matrix, seul l’appel plus ancien y passe ;
   Element Call non, il n’est donc pas proposé alors.}
-- **Tor ne passe pas encore par lui :** dans un espace où [Tor](#tor) est activé, Tor joint son propre réseau
-  directement, comme avant. Les téléphones à proximité, tes propres appareils sur le même Wi-Fi et LoRa
+- **Tor passe aussi par lui,** sur un téléphone : dans un espace où [Tor](#tor) est activé, Tor joint son propre réseau et ses ponts par le VPN, si bien que le serveur du VPN voit seulement que tu utilises Tor. Les ponts Snowflake joignent les leurs en UDP, que ce VPN ne transporte pas, ils ne sont donc pas utilisés tant qu’il est activé, et les ponts automatiques essaient les autres chemins. Avec **Jamais sans le VPN** activé, Tor aussi attend tant que le VPN est tombé. Les téléphones à proximité, tes propres appareils sur le même Wi-Fi et LoRa
   n’utilisent pas du tout internet.
 - **Appareils de la maison hors du VPN**, désactivé tant que tu ne l’actives pas, joint directement les adresses de ton
   réseau domestique : un serveur ou un disque à la maison, qu’un VPN ne peut en général pas joindre.

@@ -14,6 +14,7 @@ import { autoRoutes, bridgeLines, NO_BRIDGES, routeLines, type Bridges, type Net
 import { canTor, tor } from './core';
 import { onNetworkChange } from './network-change';
 import { setThroughTor, setTorReady, setTorStarter, type TorWay } from './relay';
+import { onVpnRan } from './vpn-now';
 
 export type TorStatus = { text: string; ready: boolean };
 
@@ -189,6 +190,18 @@ setTorStarter(ensureTor);
 // On another network, Automatic looks again for the way that works there, from the one it learned.
 onNetworkChange(() => {
   if (bridgesNow.use !== 'auto' || !canTor() || (wayNow === 'off' && !started)) return;
+  started = false;
+  starting = startTor(bridgesNow).finally(() => {
+    starting = null;
+  });
+  starting.catch(() => undefined);
+});
+
+// The VPN of the app turned on, off or set anew: Tor starts again, so that it reaches its relays and
+// bridges through the VPN's door, or straight once there is no VPN (ErevosVpn.via, crates/erevos-tor
+// Bridges.via). Its circuits made the other way are dropped.
+onVpnRan(() => {
+  if (!canTor() || (wayNow === 'off' && !started)) return;
   started = false;
   starting = startTor(bridgesNow).finally(() => {
     starting = null;

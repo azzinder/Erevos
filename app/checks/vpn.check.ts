@@ -360,15 +360,29 @@ test('a proxy that fails its test puts back the VPN there was, running if it ran
   assert.ok(tried.includes("t('The proxy did not answer, or refused the name and password. Nothing was changed: the VPN you had is on again.')"));
 });
 
-test('Never without the VPN names what it does not hold back: Tor, on the switch and in the guide', () => {
+test('Tor goes through the VPN, and Never without the VPN holds it back too, said on the switch and in the guide', () => {
   const screen = source('app', 'vpn.tsx');
-  assert.ok(screen.includes("${canTor() ? ` ${t('Tor is the exception: in a space where Tor is on, Tor still reaches its own network straight.')}` : ''}"));
+  assert.ok(!screen.includes('Tor is the exception') && !screen.includes('Tor does not go through the VPN yet'));
+  assert.ok(screen.includes("t('Tor goes through the VPN too: in a space where Tor is on, Tor reaches its own network and its bridges through it."));
   for (const lang of ['en', 'el', 'de', 'es', 'fr', 'it', 'pt', 'sh']) {
     const guide = source('guide', `${lang}.ts`);
     const part = guide.slice(guide.indexOf('{#vpn}'), guide.indexOf('{#tor}'));
     const bullets = part.split('\n- ');
-    assert.ok(bullets[1].includes('[Tor](#tor)') && bullets[1].includes('WireGuard'), lang);
+    // What Never without the VPN does not hold back is the WireGuard file's own choice alone.
+    assert.ok(!bullets[1].includes('[Tor](#tor)') && bullets[1].includes('WireGuard'), lang);
+    // Tor's own bullet says it goes through, and that Snowflake does not.
+    assert.ok(bullets.some((bullet) => bullet.includes('[Tor](#tor)') && bullet.includes('Snowflake') && bullet.includes('UDP')), lang);
   }
+  // Tor starts again each time the VPN turned on, off or anew, and takes the door from Android then.
+  const tor = source('lib', 'tor.ts');
+  assert.match(tor, /onVpnRan\(\(\) => \{\s*if \(!canTor\(\) \|\| \(wayNow === 'off' && !started\)\) return;\s*started = false;\s*starting = startTor\(bridgesNow\)/);
+  const now = source('lib', 'vpn-now.ts');
+  assert.match(now, /export function vpnRan\(\): void \{\s*run \+= 1;\s*ran\.forEach\(\(listener\) => listener\(\)\);/);
+  const module = source('modules', 'erevos-core', 'android', 'src', 'main', 'java', 'expo', 'modules', 'erevoscore', 'ErevosCoreModule.kt');
+  assert.match(module, /val via = ErevosVpn\.via\(\)\s*ErevosTransports\.via\(via\)\s*tor \{\s*ErevosCoreNative\.torStart\([^\n]*, via\.toByteArray\(\)\)/);
+  const vpn = source('modules', 'erevos-core', 'android', 'src', 'main', 'java', 'expo', 'modules', 'erevoscore', 'ErevosVpn.kt');
+  // Held back: the shut door, never nothing, so Tor does not go around it.
+  assert.match(vpn, /fun via\(\): String \{\s*val now = door \?: return ""\s*val token = now\.token \?: return "socks5:\/\/127\.0\.0\.1:\$\{now\.port\}"/);
 });
 
 test('what opens its own sockets is given the VPN door, a shut one while the VPN is wanted and not there, and nothing while it is off', async () => {

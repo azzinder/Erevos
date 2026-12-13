@@ -10,11 +10,14 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"net"
+	"net/url"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/lyrebird/common/socks5"
 	"gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/lyrebird/transports"
@@ -24,6 +27,37 @@ import (
 
 // The transports Erevos uses (crates/erevos-tor TRANSPORTS), in that order.
 var names = []string{"obfs4", "snowflake", "webtunnel", "meek_lite"}
+
+// The VPN of the app, while it runs: its door as a SOCKS5 proxy address (socks5://erevos:<secret>@127.0.0.1:<port>),
+// through which every transport reaches its bridge; "" while there is none: straight (setVia).
+var via atomic.Value
+
+// setVia is told the VPN's door each time Tor starts (ErevosTransports.via, ErevosCoreModule.kt).
+func setVia(door string) { via.Store(door) }
+
+func viaNow() string {
+	door, _ := via.Load().(string)
+	return door
+}
+
+// errNoVpnWay: Snowflake reaches its bridges over UDP (WebRTC), which the VPN's door does not carry,
+// so while the VPN runs it is not used, rather than going around the VPN.
+var errNoVpnWay = errors.New("snowflake cannot go through the VPN")
+
+// dialerFor is how the transport `name` reaches its bridge while the VPN's door is `door`.
+func dialerFor(name, door string) (proxy.Dialer, error) {
+	if door == "" {
+		return proxy.Direct, nil
+	}
+	if name == "snowflake" {
+		return nil, errNoVpnWay
+	}
+	at, err := url.Parse(door)
+	if err != nil || at.Scheme != "socks5" {
+		return nil, fmt.Errorf("the VPN's door is not a SOCKS5 address")
+	}
+	return proxy.FromURL(at, proxy.Direct)
+}
 
 var (
 	once    sync.Once
@@ -56,13 +90,13 @@ func listen(stateDir string) (string, error) {
 		if err != nil {
 			return "", fmt.Errorf("%s: %w", name, err)
 		}
-		go acceptLoop(f, ln)
+		go acceptLoop(name, f, ln)
 		lines = append(lines, name+" "+ln.Addr().String())
 	}
 	return strings.Join(lines, "\n"), nil
 }
 
-func acceptLoop(f base.ClientFactory, ln net.Listener) {
+func acceptLoop(name string, f base.ClientFactory, ln net.Listener) {
 	for {
 		conn, err := ln.Accept()
 		if err != nil {
@@ -71,11 +105,11 @@ func acceptLoop(f base.ClientFactory, ln net.Listener) {
 			}
 			return
 		}
-		go handle(f, conn)
+		go handle(name, f, conn)
 	}
 }
 
-func handle(f base.ClientFactory, conn net.Conn) {
+func handle(name string, f base.ClientFactory, conn net.Conn) {
 	defer conn.Close()
 	req, err := socks5.Handshake(conn)
 	if err != nil {
@@ -86,7 +120,12 @@ func handle(f base.ClientFactory, conn net.Conn) {
 		_ = req.Reply(socks5.ReplyGeneralFailure)
 		return
 	}
-	remote, err := f.Dial("tcp", req.Target, proxy.Direct.Dial, args)
+	dialer, err := dialerFor(name, viaNow())
+	if err != nil {
+		_ = req.Reply(socks5.ReplyGeneralFailure)
+		return
+	}
+	remote, err := f.Dial("tcp", req.Target, dialer.Dial, args)
 	if err != nil {
 		_ = req.Reply(socks5.ErrorToReplyCode(err))
 		return

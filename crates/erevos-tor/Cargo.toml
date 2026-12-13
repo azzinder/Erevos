@@ -14,6 +14,8 @@ license.workspace = true
 erevos-vpn = { path = "../erevos-vpn" }
 arti-client = { version = "0.48", default-features = false, features = ["tokio", "rustls", "compression", "onion-service-client", "static-sqlite", "bridge-client", "pt-client"] }
 tor-config = { version = "0.48", default-features = false }
+# Its relays and bridges reached through the VPN's door, as a SOCKS5 proxy (Bridges.via).
+tor-chanmgr = { version = "0.48", default-features = false }
 tor-rtcompat = { version = "0.48", default-features = false, features = ["tokio", "rustls"] }
 tokio = { version = "1", features = ["rt-multi-thread", "time", "sync", "macros", "io-util", "net"] }
 tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect", "handshake"] }

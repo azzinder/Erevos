@@ -2201,7 +2201,7 @@ svaki prostor, i njegovi skriveni razgovori, idu istim putem. Isključen je dok 
 
 - **Nikad bez VPN-a** je uključeno dok ga ne isključite: kad VPN padne ništa ne izlazi, ono što pošaljete
   čeka na telefonu, šifrirano, i traka to kaže, uz **Poveži ponovo**. Isključeno, Erevos ide direktno dok je VPN
-  pao, i serveri vide vašu internet adresu. Dvije stvari ne zadržava: u prostoru gdje je [Tor](#tor) uključen, Tor i tada do svoje mreže dolazi direktno, a uz WireGuard datoteku koja kroz VPN šalje samo neke adrese, ostale idu direktno, kako datoteka traži.
+  pao, i serveri vide vašu internet adresu. Jednu stvar ne zadržava: uz WireGuard datoteku koja kroz VPN šalje samo neke adrese, ostale idu direktno, kako datoteka traži.
 - **Rezervni proxy:** pod WireGuard možete, pored datoteke, dodati SOCKS5 ili HTTPS proxy. Kad WireGuard server ne
   odgovara, Erevos ide kroz taj proxy, i sam se vraća na WireGuard čim on odgovori; ekran to u međuvremenu kaže.
   Uz uključeno **Nikad bez VPN-a**, ništa ne izlazi direktno čak ni ako oba padnu. Ne isprobava se prije nego
@@ -2214,8 +2214,7 @@ svaki prostor, i njegovi skriveni razgovori, idu istim putem. Isključen je dok 
   duže da se poveže. Ako se do servera za pozive tako ne može doći, poziv se ne uspostavlja, a onaj koji stigne
   bilježi se kao propušten, s razlogom. Na računaru nema poziva dok je VPN uključen. {+U Matrix razgovorima kroz
   njega ide samo stariji poziv; Element Call ne, pa se tada ne nudi.}
-- **Tor još ne ide kroz njega:** u prostoru gdje je [Tor](#tor) uključen, Tor do svoje mreže dolazi direktno, kao i
-  prije. Telefoni u blizini, vaši vlastiti uređaji na istoj Wi-Fi mreži i LoRa uopće ne koriste internet.
+- **I Tor ide kroz njega,** na telefonu: u prostoru gdje je [Tor](#tor) uključen, Tor do svoje mreže i svojih mostova dolazi kroz VPN, pa server VPN-a vidi samo da koristite Tor. Snowflake mostovi do svojih dolaze preko UDP-a, koji ovaj VPN ne prenosi, pa se ne koriste dok je uključen, a automatski mostovi probaju druge puteve. Uz uključeno **Nikad bez VPN-a** i Tor čeka dok je VPN pao. Telefoni u blizini, vaši vlastiti uređaji na istoj Wi-Fi mreži i LoRa uopće ne koriste internet.
 - **Kućni uređaji izvan VPN-a**, isključeno dok ga ne uključite, direktno dolazi do adresa vaše kućne mreže:
   servera ili diska kod kuće, do kojih VPN obično ne može doći.
 - **Na računaru** aplikacija prima SOCKS5 ili HTTPS proxy, još ne WireGuard datoteku, i tamo ništa nikad ne

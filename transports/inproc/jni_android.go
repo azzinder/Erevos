@@ -48,3 +48,15 @@ func Java_expo_modules_erevoscore_ErevosTransports_start(env *C.JNIEnv, _ C.jcla
 	defer C.free(unsafe.Pointer(text))
 	return C.erevos_array(env, text, C.jsize(len(out)))
 }
+
+// ErevosTransports.via (ErevosCoreModule.kt): the VPN's door as a SOCKS5 address, or empty.
+//
+//export Java_expo_modules_erevoscore_ErevosTransports_via
+func Java_expo_modules_erevoscore_ErevosTransports_via(env *C.JNIEnv, _ C.jclass, door C.jbyteArray) {
+	text := C.erevos_bytes(env, door)
+	if text == nil {
+		return
+	}
+	defer C.free(unsafe.Pointer(text))
+	setVia(C.GoString(text))
+}

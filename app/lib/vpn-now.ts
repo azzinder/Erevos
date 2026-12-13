@@ -43,8 +43,17 @@ let run = 0;
 
 export const vpnRun = (): number => run;
 
+const ran = new Set<() => void>();
+
 export function vpnRan(): void {
   run += 1;
+  ran.forEach((listener) => listener());
+}
+
+/** Calls `listener` each time the VPN was started, stopped or set anew (lib/tor.ts starts Tor again then). */
+export function onVpnRan(listener: () => void): () => void {
+  ran.add(listener);
+  return () => ran.delete(listener);
 }
 
 /** How a call server lent through the VPN is written for WebRTC (lib/vpn.ts vpnForward): over TCP, on this device. */

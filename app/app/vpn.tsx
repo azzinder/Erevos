@@ -492,7 +492,7 @@ export default function VpnScreen() {
           </Text>
           {canTor() ? (
             <Text variant="caption" tone="muted">
-              {t('Tor does not go through the VPN yet either: in a space where Tor is on, Tor reaches its own network straight, as before, and the server still sees neither address.')}
+              {t('Tor goes through the VPN too: in a space where Tor is on, Tor reaches its own network and its bridges through it. Snowflake bridges are not used while the VPN is on, as they need UDP, which it does not carry.')}
             </Text>
           ) : null}
           <Text variant="caption" tone="muted">
@@ -542,7 +542,7 @@ export default function VpnScreen() {
             title={t('Never without the VPN')}
             text={
               setting?.never !== false
-                ? `${t('When the VPN is down nothing goes out: what you send waits here until it is back.')}${canTor() ? ` ${t('Tor is the exception: in a space where Tor is on, Tor still reaches its own network straight.')}` : ''}`
+                ? t('When the VPN is down nothing goes out: what you send waits here until it is back.')
                 : t('Off: when the VPN is down Erevos goes straight, and servers see your internet address.')
             }
             on={setting?.never !== false}

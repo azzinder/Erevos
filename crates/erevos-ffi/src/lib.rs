@@ -540,10 +540,13 @@ pub mod tor {
         Ok(u64::from_be_bytes(bytes.try_into().map_err(|_| "a handle is 8 bytes".to_string())?))
     }
 
-    pub fn start(state_dir: &[u8], cache_dir: &[u8], bridges: &[u8], transports: &[u8]) -> Result<Vec<u8>> {
+    /// `via`: the VPN's door as a SOCKS5 proxy address while the VPN of the app runs, else empty.
+    pub fn start(state_dir: &[u8], cache_dir: &[u8], bridges: &[u8], transports: &[u8], via: &[u8]) -> Result<Vec<u8>> {
+        let via = text(via)?.trim();
         let bridges = erevos_tor::Bridges {
             lines: text(bridges)?.lines().map(str::trim).filter(|line| !line.is_empty()).map(String::from).collect(),
             transports: erevos_tor::listening(text(transports)?),
+            via: (!via.is_empty()).then(|| via.to_string()),
         };
         erevos_tor::start(text(state_dir)?.as_ref(), text(cache_dir)?.as_ref(), bridges)?;
         Ok(Vec::new())

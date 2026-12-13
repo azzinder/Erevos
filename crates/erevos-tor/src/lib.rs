@@ -154,6 +154,11 @@ pub struct Bridges {
     /// Where each pluggable transport listens (lyrebird inside the app), by its name, for the lines
     /// that name one. Empty: none in this build.
     pub transports: Vec<(String, SocketAddr)>,
+    /// The VPN of the app, while it runs: its door as a SOCKS5 proxy, `socks5://erevos:<token>@127.0.0.1:<port>`,
+    /// through which Tor reaches its relays and plain bridges (lyrebird its own, inside the app).
+    /// While everything is held back the door is one where nothing listens, so Tor reaches nothing.
+    /// None: straight.
+    pub via: Option<String>,
 }
 
 /// The pluggable transports lyrebird speaks, as bridge lines name them.
@@ -186,6 +191,10 @@ fn configure(state_dir: &Path, cache_dir: &Path, bridges: &Bridges) -> Result<To
     // The padding Tor sends between real cells, to hide when it talks, wakes a phone's radio every
     // few seconds: the reduced padding Tor made for phones, with none from the guard to this one.
     config.channel().padding(PaddingLevel::Reduced);
+    if let Some(via) = &bridges.via {
+        let proxy: tor_chanmgr::ProxyProtocol = via.parse().map_err(|_| "the VPN's door is not a proxy address".to_string())?;
+        config.channel().outbound_proxy(proxy);
+    }
     if bridges.lines.is_empty() {
         config.bridges().enabled(BoolOrAuto::Explicit(false));
         return config.build().map_err(|e| e.to_string());
@@ -238,6 +247,11 @@ pub fn start(state_dir: &Path, cache_dir: &Path, bridges: Bridges) -> Result<()>
         }
     }
     let tor = match (client.take(), config) {
+        // Arti takes the proxy as it starts, never later: another way out is another Tor.
+        (Some(running), Ok(config)) if running.bridges.via != bridges.via => {
+            let_go(&running.tor);
+            TorClient::builder().config(config).create_unbootstrapped().map_err(|e| e.to_string())?
+        }
         (Some(running), Ok(config)) => match running.tor.reconfigure(&config, Reconfigure::AllOrNothing) {
             Ok(()) => running.tor,
             Err(e) => {
@@ -1008,8 +1022,36 @@ mod tests {
         let bridges = Bridges {
             lines: lines.iter().map(|line| line.to_string()).collect(),
             transports: transports.map(listening).unwrap_or_default(),
+            via: None,
         };
         configure(&dir.join("state"), &dir.join("cache"), &bridges)
+    }
+
+    #[test]
+    fn through_the_vpn_tor_reaches_its_relays_and_bridges_by_the_door_alone() {
+        let dir = std::env::temp_dir().join("erevos-tor-check");
+        let made = |via: Option<&str>, lines: &[&str]| {
+            let bridges = Bridges { lines: lines.iter().map(|line| line.to_string()).collect(), transports: Vec::new(), via: via.map(String::from) };
+            configure(&dir.join("state"), &dir.join("cache"), &bridges)
+        };
+        // Arti keeps its channel settings to itself: they are read from how it prints them.
+        let proxy_of = |config: TorClientConfig| {
+            let printed = format!("{config:?}");
+            let at = printed.find("outbound_proxy: ").expect("the setting is printed");
+            printed[at..].split(", padding").next().unwrap_or_default().to_string()
+        };
+        // Straight while there is no VPN.
+        assert!(proxy_of(made(None, &[]).unwrap()).starts_with("outbound_proxy: None"));
+        // The door, with its secret, for Tor's relays and for plain bridges alike.
+        let door = "socks5://erevos:00ff00ff@127.0.0.1:41234";
+        let wanted = format!("outbound_proxy: Some({:?})", door.parse::<tor_chanmgr::ProxyProtocol>().unwrap());
+        for lines in [&[][..], &[PLAIN][..]] {
+            assert!(proxy_of(made(Some(door), lines).unwrap()).starts_with(&wanted));
+        }
+        // Held back: a door where nothing listens, and still never straight.
+        assert!(proxy_of(made(Some("socks5://127.0.0.1:1"), &[]).unwrap()).contains("127.0.0.1:1"));
+        // What is not a proxy address stops Tor rather than letting it go straight.
+        assert!(made(Some("not a door"), &[]).is_err());
     }
 
     #[test]

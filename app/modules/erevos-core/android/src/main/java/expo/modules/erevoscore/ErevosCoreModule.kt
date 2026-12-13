@@ -169,8 +169,12 @@ class ErevosCoreModule : Module() {
       val state = File(context.filesDir, "tor").apply { mkdirs() }
       val cache = File(context.cacheDir, "tor").apply { mkdirs() }
       val transports = if (ErevosTransports.needed(bridges)) ErevosTransports.listening(File(context.filesDir, "pt")) else ""
+      // While the VPN of the app runs, Tor and its transports reach their relays and bridges through
+      // its door alone (ErevosVpn.via): Tor starts anew each time that changes (lib/tor.ts).
+      val via = ErevosVpn.via()
+      ErevosTransports.via(via)
       tor {
-        ErevosCoreNative.torStart(state.path.toByteArray(), cache.path.toByteArray(), bridges.toByteArray(), transports.toByteArray())
+        ErevosCoreNative.torStart(state.path.toByteArray(), cache.path.toByteArray(), bridges.toByteArray(), transports.toByteArray(), via.toByteArray())
       }
       Unit
     }
@@ -272,6 +276,13 @@ internal object ErevosTransports {
   }
 
   @JvmStatic private external fun start(stateDir: ByteArray): ByteArray
+  @JvmStatic private external fun via(door: ByteArray)
+
+  /** The VPN's door, or "" for none, for every transport's next connection to its bridge. */
+  @Synchronized
+  fun via(door: String) {
+    if (loaded) via(door.toByteArray())
+  }
 
   /** Whether a bridge line names a transport: its first word, unless that is the address. */
   fun needed(bridges: String): Boolean = bridges.lines().any { line ->
@@ -411,7 +422,7 @@ internal object ErevosCoreNative {
   @JvmStatic external fun groupSelfUpdate(state: ByteArray, id: ByteArray): ByteArray
   @JvmStatic external fun groupSelfUpdateAs(state: ByteArray, id: ByteArray, about: ByteArray): ByteArray
   @JvmStatic external fun groupRejoin(state: ByteArray, id: ByteArray, welcome: ByteArray): ByteArray
-  @JvmStatic external fun torStart(stateDir: ByteArray, cacheDir: ByteArray, bridges: ByteArray, transports: ByteArray): ByteArray
+  @JvmStatic external fun torStart(stateDir: ByteArray, cacheDir: ByteArray, bridges: ByteArray, transports: ByteArray, via: ByteArray): ByteArray
   @JvmStatic external fun torStatus(): String
   @JvmStatic external fun torStop()
   @JvmStatic external fun torRequest(url: ByteArray, token: ByteArray, message: ByteArray): ByteArray

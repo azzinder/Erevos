@@ -2136,7 +2136,7 @@ whole app: every space, and its hidden chats, go the same way. It is off unless 
 
 - **Never without the VPN** is on unless you turn it off: when the VPN is down nothing goes out, what you send
   waits on the phone, encrypted, and a banner says so, with **Connect again**. Off, Erevos goes straight while the
-  VPN is down, and servers see your internet address. Two things it does not hold back: in a space where [Tor](#tor) is on, Tor still reaches its own network straight, and with a WireGuard file that sends only some addresses through the VPN, the rest go straight, as the file asks.
+  VPN is down, and servers see your internet address. One thing it does not hold back: with a WireGuard file that sends only some addresses through the VPN, the rest go straight, as the file asks.
 - **Backup proxy:** under WireGuard you can add a SOCKS5 or HTTPS proxy beside the file. When the WireGuard server
   does not answer, Erevos goes through that proxy instead, and back to WireGuard by itself once it answers; the
   screen says so meanwhile. With **Never without the VPN** on, nothing goes straight even when both are down. It is
@@ -2149,8 +2149,7 @@ whole app: every space, and its hidden chats, go the same way. It is off unless 
   moment longer to connect. If the call server cannot be reached that way the call is not made, and one that comes
   is told as missed, with the reason. On a computer there are no calls while the VPN is on. {+In Matrix chats only
   the older call goes through it; Element Call does not, so it is not offered then.}
-- **Tor does not go through it yet:** in a space where [Tor](#tor) is on, Tor reaches its own network straight, as
-  before. Phones nearby, your own devices on the same Wi-Fi and LoRa do not use the internet at all.
+- **Tor goes through it too,** on a phone: in a space where [Tor](#tor) is on, Tor reaches its own network and its bridges through the VPN, so the VPN's server sees only that you use Tor. Snowflake bridges reach theirs over UDP, which this VPN does not carry, so they are not used while it is on, and the automatic bridges try the other ways. With **Never without the VPN** on, Tor too waits while the VPN is down. Phones nearby, your own devices on the same Wi-Fi and LoRa do not use the internet at all.
 - **Home devices outside the VPN**, off unless you turn it on, reaches the addresses of your home network
   straight: a server or a disk at home, which a VPN usually cannot reach.
 - **On a computer** the desktop app takes a SOCKS5 or HTTPS proxy, not a WireGuard file yet, and there nothing ever

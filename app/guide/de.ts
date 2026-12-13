@@ -2447,7 +2447,7 @@ ist aus, solange du es nicht einrichtest.
 
 - **Nie ohne VPN** ist an, solange du es nicht ausschaltest: Fällt das VPN aus, geht nichts hinaus, was
   du sendest, wartet verschlüsselt auf dem Telefon, und ein Banner sagt es, mit **Neu verbinden**. Ist es aus,
-  geht Erevos direkt, solange das VPN ausgefallen ist, und die Server sehen deine Internetadresse. Zwei Dinge hält es nicht zurück: In einem Bereich, in dem [Tor](#tor) an ist, erreicht Tor sein eigenes Netz auch dann direkt, und bei einer WireGuard-Datei, die nur einige Adressen durch das VPN schickt, gehen die übrigen direkt, wie die Datei es verlangt.
+  geht Erevos direkt, solange das VPN ausgefallen ist, und die Server sehen deine Internetadresse. Eines hält es nicht zurück: Bei einer WireGuard-Datei, die nur einige Adressen durch das VPN schickt, gehen die übrigen direkt, wie die Datei es verlangt.
 - **Ersatz-Proxy:** Unter WireGuard kannst du neben der Datei einen SOCKS5- oder HTTPS-Proxy angeben. Antwortet der
   WireGuard-Server nicht, geht Erevos stattdessen über diesen Proxy und von selbst zurück zu WireGuard, sobald es
   antwortet; der Bildschirm sagt es solange. Ist **Nie ohne VPN** an, geht nichts direkt, auch wenn beide
@@ -2461,8 +2461,7 @@ ist aus, solange du es nicht einrichtest.
   kommt der Anruf nicht zustande, und ein eingehender wird als verpasst vermerkt, mit dem Grund. Auf einem
   Computer gibt es keine Anrufe, solange das VPN an ist. {+In Matrix-Chats geht nur der ältere Anruf hindurch;
   Element Call nicht, deshalb wird es dann nicht angeboten.}
-- **Tor geht noch nicht hindurch:** In einem Bereich, in dem [Tor](#tor) an ist, erreicht Tor sein eigenes Netz
-  direkt, wie bisher. Telefone in der Nähe, deine eigenen Geräte im selben WLAN und LoRa nutzen das Internet
+- **Auch Tor geht hindurch,** auf einem Telefon: In einem Bereich, in dem [Tor](#tor) an ist, erreicht Tor sein eigenes Netz und seine Brücken durch das VPN, sodass der Server des VPN nur sieht, dass du Tor nutzt. Snowflake-Brücken erreichen ihre über UDP, das dieses VPN nicht trägt, daher werden sie nicht genutzt, solange es an ist, und die automatischen Brücken versuchen die anderen Wege. Mit **Nie ohne VPN** an wartet auch Tor, solange das VPN ausgefallen ist. Telefone in der Nähe, deine eigenen Geräte im selben WLAN und LoRa nutzen das Internet
   gar nicht.
 - **Geräte zu Hause außerhalb des VPN**, aus, solange du es nicht einschaltest, erreicht die Adressen deines Heimnetzes
   direkt: einen Server oder eine Festplatte zu Hause, die ein VPN meist nicht erreichen kann.

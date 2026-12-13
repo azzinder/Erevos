@@ -2309,7 +2309,7 @@ imposti.
 
 - **Mai senza la VPN** è acceso finché non lo spegni: quando la VPN cade non esce nulla, ciò che invii aspetta
   sul telefono, cifrato, e un avviso lo dice, con **Riconnetti**. Spento, Erevos va diretto finché la VPN è
-  caduta, e i server vedono il tuo indirizzo internet. Due cose non le trattiene: in uno spazio dove [Tor](#tor) è acceso, Tor raggiunge comunque la propria rete direttamente, e con un file WireGuard che manda nella VPN solo alcuni indirizzi, gli altri vanno diretti, come chiede il file.
+  caduta, e i server vedono il tuo indirizzo internet. Una cosa non la trattiene: con un file WireGuard che manda nella VPN solo alcuni indirizzi, gli altri vanno diretti, come chiede il file.
 - **Proxy di riserva:** sotto WireGuard puoi aggiungere, accanto al file, un proxy SOCKS5 o HTTPS. Quando il server
   WireGuard non risponde, Erevos passa da quel proxy, e torna da solo a WireGuard appena risponde; intanto lo
   schermo lo dice. Con **Mai senza la VPN** acceso, niente esce diretto anche se cadono entrambi. Non viene
@@ -2323,8 +2323,7 @@ imposti.
   raggiunge così, la chiamata non parte, e una che arriva viene segnata come persa, con il motivo. Su un computer
   non ci sono chiamate finché la VPN è accesa. {+Nelle chat Matrix ci passa solo la chiamata più vecchia; Element
   Call no, quindi allora non viene offerta.}
-- **Tor non ci passa ancora:** in uno spazio dove [Tor](#tor) è acceso, Tor raggiunge la propria rete direttamente,
-  come prima. I telefoni vicini, i tuoi dispositivi sulla stessa rete Wi-Fi e LoRa non usano affatto
+- **Anche Tor ci passa,** su un telefono: in uno spazio dove [Tor](#tor) è acceso, Tor raggiunge la propria rete e i propri ponti attraverso la VPN, così il server della VPN vede solo che usi Tor. I ponti Snowflake raggiungono i loro via UDP, che questa VPN non trasporta, quindi non vengono usati mentre è accesa, e i ponti automatici provano le altre vie. Con **Mai senza la VPN** acceso, anche Tor aspetta finché la VPN è caduta. I telefoni vicini, i tuoi dispositivi sulla stessa rete Wi-Fi e LoRa non usano affatto
   internet.
 - **Dispositivi di casa fuori dalla VPN**, spento finché non lo accendi, raggiunge direttamente gli indirizzi della tua
   rete di casa: un server o un disco a casa, che una VPN di solito non riesce a raggiungere.

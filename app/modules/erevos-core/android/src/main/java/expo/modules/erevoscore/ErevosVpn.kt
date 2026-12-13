@@ -173,4 +173,14 @@ internal object ErevosVpn {
     val now = door ?: return ""
     return JSONObject().put("port", now.port).put("password", now.token ?: "").toString()
   }
+
+  /**
+   * The door as Tor takes it (crates/erevos-tor, Bridges.via): `socks5://erevos:<secret>@127.0.0.1:<port>`,
+   * "" while no VPN is wanted. While everything is held back it is the shut port, so Tor reaches nothing.
+   */
+  fun via(): String {
+    val now = door ?: return ""
+    val token = now.token ?: return "socks5://127.0.0.1:${now.port}"
+    return "socks5://erevos:$token@127.0.0.1:${now.port}"
+  }
 }
