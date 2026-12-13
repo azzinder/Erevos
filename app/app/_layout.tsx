@@ -532,13 +532,17 @@ export default function RootLayout() {
         return;
       }
       // Another space, or this one opened anew: its screens behind the password screen go first.
+      // The password screen goes with them, so what then fails is said here, with Try again, and
+      // not by a password screen no longer there.
       if (behind !== undefined) {
         await screensGone();
         closeSpace();
+        await openSpace(space, true, key, only).catch(fail);
+        return;
       }
       await openSpace(space, true, key, only);
     },
-    [openSpace, screensGone],
+    [openSpace, screensGone, fail],
   );
 
   // Back to the space that went on without its screens, as from the background: while the lock
