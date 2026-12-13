@@ -8,7 +8,8 @@ import { Animated, FlatList, Image, Keyboard, PermissionsAndroid, Platform, Pres
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ClearOffer } from '../components/clear-offer';
-import { PeopleMap, PickedCard } from '../components/people-map';
+import { PeopleMap, PickedCard, useScreenReader } from '../components/people-map';
+import { TOP_HIDES_AFTER, topHidesRoom } from '../lib/home-top-hides';
 import { Segments } from '../components/segments';
 import { archiveSwiped, ChatActions, muteRow, useArrangedChats, useChatList } from '../components/chat-actions';
 import { FolderChips, FolderEdit } from '../components/chat-folders';
@@ -177,8 +178,6 @@ const DOOR_BUZZ = 40;
 // With only the SMS or the Contacts open (app/_layout.tsx), the home screen is their list alone.
 // How often home reads the ways out again, for its line under the top bar.
 const WAYS_EVERY = 10_000;
-// How long home shows Unread, the Ways and the pinned faces before they move up out of sight (his word 12-13).
-const TOP_HIDES_AFTER = 1500;
 
 export default function HomeScreen() {
   const only = useLock().only;
@@ -1059,21 +1058,30 @@ function Home() {
   // A moment after home shows, as the map or as the list, the lines at its top (Unread and Ways, the
   // pinned faces) move up out of sight by themselves, so more of the map or the chats fits (his word
   // 12-13): as a scroll of the list, so a pull down brings them back. Once each time home shows them,
-  // and not if the list was touched first. Not in Clear view.
+  // and not if the list was touched first, nor when it is already past them. Not in Clear view, nor
+  // with a screen reader on (the screen would move under its finger).
   const listRef = useRef<FlatList<InboxRow | PublicItem | Section>>(null);
-  const topEnds = useRef(0);
+  const [topEnds, setTopEnds] = useState(0);
+  const [listHigh, setListHigh] = useState(0);
+  const listAt = useRef(0);
   const listTouched = useRef(false);
-  const topHides = !clear && (tilesOn || facesShown);
+  const reader = useScreenReader();
+  const topHides = !clear && !reader && (tilesOn || facesShown);
   const mapHasPeople = mapShown && mapPeople.length > 0;
   useEffect(() => {
     if (!topHides) return;
     listTouched.current = false;
     const settle = setTimeout(() => {
-      if (listTouched.current || topEnds.current <= 0) return;
-      listRef.current?.scrollToOffset({ offset: topEnds.current, animated: moving });
+      if (listTouched.current || topEnds <= 0 || listAt.current >= topEnds - 1) return;
+      listRef.current?.scrollToOffset({ offset: topEnds, animated: moving });
     }, TOP_HIDES_AFTER);
     return () => clearTimeout(settle);
+    // topEnds is read when the time comes, not waited on: a card growing does not start it again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- topEnds is read when the time comes
   }, [topHides, mapHasPeople, show, moving]);
+  // The list always has room to go up that far, however few its chats (topHidesRoom): else it would
+  // stop short, with the faces cut in half.
+  const topRoom = topHides && topEnds > 0 && listHigh > 0 ? topHidesRoom(listHigh, topEnds) : null;
   // The folder's name is its line «Trash · {n}» without the number: one text, said the same way in every language.
   const folderEnd = (kind: FacesEnd['kind'], label: (n: number) => string, count: number, onPress: () => void): FacesEnd => ({
     kind,
@@ -1272,7 +1280,7 @@ function Home() {
       {/* Not before the first chat: the first home says what to do then. */}
       {tilesOn || facesShown ? (
         // Where these end is where the list goes up to a moment after home shows (TOP_HIDES_AFTER).
-        <View style={styles.headerBlockTop} onLayout={(event) => (topEnds.current = event.nativeEvent.layout.y + event.nativeEvent.layout.height)}>
+        <View style={styles.headerBlockTop} onLayout={(event) => setTopEnds(Math.round(event.nativeEvent.layout.y + event.nativeEvent.layout.height))}>
       {tilesOn ? (
         <Rise index={0} on={rise}>
           <SummaryCards
@@ -1386,12 +1394,16 @@ function Home() {
             )
           }
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + barRoom + 120 }]}
+          contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + barRoom + 120 }, topRoom]}
           onScrollBeginDrag={() => {
             listTouched.current = true;
             shutSwipedRow();
           }}
-          onScroll={moving && walled ? onListScroll : undefined}
+          onScroll={(event) => {
+            listAt.current = event.nativeEvent.contentOffset.y;
+            if (moving && walled) onListScroll(event);
+          }}
+          onLayout={(event) => setListHigh(Math.round(event.nativeEvent.layout.height))}
           scrollEventThrottle={32}
           renderItem={({ item, index }) =>
             isSection(item) ? (

@@ -14,7 +14,8 @@ and 0.1.15 never came out.
 
 - **More room at the top of home**: a moment after home shows, as the map or as the list, Unread and Ways and the
   pinned faces move up out of sight by themselves, so more of the map or of the chats fits. A pull down brings
-  them back; touched before that, home stays as it is. Not in Clear view.
+  them back; touched before that, or already scrolled past them, home stays as it is. Not in Clear view, nor
+  with a screen reader on.
 - **A chat's own view**: a chat's Appearance now has **This chat**, with **As the whole app**, **Bubbles** or
   **Thread**, for that chat alone: one chat can read as a Thread while the others keep their bubbles, and its
   colours go on following the app's unless something else is changed in its Appearance. The choices

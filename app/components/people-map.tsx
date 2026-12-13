@@ -33,7 +33,7 @@ const RING_WORDS: Record<TimeBand, string> = { today: 'Today', week: 'This week'
 /** An Erevos contact's own chat (its key in hex), which can be called from the card. */
 const callable = (row: InboxRow) => !row.sms && !row.network && !row.locked && /^[0-9a-f]{64}$/.test(row.identity);
 
-function useScreenReader(): boolean {
+export function useScreenReader(): boolean {
   const [on, setOn] = useState(false);
   useEffect(() => {
     let live = true;

@@ -203,14 +203,29 @@ test('the screens: Clear view keeps its own; the map only on the home, from what
   }
 });
 
-test('home: Unread, the Ways and the pinned faces move up out of sight a moment after they show (his word 12-13)', () => {
+test('home: Unread, the Ways and the pinned faces move up out of sight a moment after they show (his word 12-13)', async () => {
+  const { TOP_HIDES_AFTER, topHidesRoom, reachesTop } = await import('../lib/home-top-hides');
+  assert.equal(TOP_HIDES_AFTER, 1500);
+  // FABLE! φ1: with few chats, or the map on a tall phone, the list could stop short and cut the
+  // faces in half. With the room given, it reaches them whatever the content.
+  for (const high of [560, 690, 760, 900]) {
+    for (const ends of [120, 180, 240, 320]) {
+      for (const content of [0, 300, high, high + ends / 2, high + ends - 1, high + 2 * ends, 3000]) {
+        const room = topHidesRoom(high, ends).minHeight;
+        assert.ok(reachesTop(Math.max(content, room), high, ends), `${high} ${ends} ${content}`);
+      }
+    }
+  }
+  assert.equal(reachesTop(690 + 200, 690, 240), false); // what FABLE! found without it
   const home = read('app/index.tsx');
-  assert.match(home, /const TOP_HIDES_AFTER = 1500;/);
-  // In the map and in the list, never in Clear view; only if the list was not touched first.
-  assert.match(home, /const topHides = !clear && \(tilesOn \|\| facesShown\);/);
-  assert.match(home, /if \(listTouched\.current \|\| topEnds\.current <= 0\) return;\s*listRef\.current\?\.scrollToOffset\(\{ offset: topEnds\.current, animated: moving \}\);/);
+  // In the map and in the list, never in Clear view nor with a screen reader on.
+  assert.match(home, /const topHides = !clear && !reader && \(tilesOn \|\| facesShown\);/);
+  // Not if the list was touched first, nor when it is already at them or past them (FABLE! φ2).
+  assert.match(home, /if \(listTouched\.current \|\| topEnds <= 0 \|\| listAt\.current >= topEnds - 1\) return;\s*listRef\.current\?\.scrollToOffset\(\{ offset: topEnds, animated: moving \}\);/);
   assert.match(home, /onScrollBeginDrag=\{\(\) => \{\s*listTouched\.current = true;/);
-  // As a scroll of the list: a pull down brings them back.
+  assert.match(home, /listAt\.current = event\.nativeEvent\.contentOffset\.y;/);
+  // As a scroll of the list, with room to go up that far: a pull down brings them back.
   assert.match(home, /<FlatList<InboxRow \| PublicItem \| Section>\s*ref=\{listRef\}/);
-  assert.match(home, /onLayout=\{\(event\) => \(topEnds\.current = event\.nativeEvent\.layout\.y \+ event\.nativeEvent\.layout\.height\)\}/);
+  assert.match(home, /paddingBottom: insets\.bottom \+ barRoom \+ 120 \}, topRoom\]/);
+  assert.match(home, /onLayout=\{\(event\) => setTopEnds\(Math\.round\(event\.nativeEvent\.layout\.y \+ event\.nativeEvent\.layout\.height\)\)\}/);
 });
