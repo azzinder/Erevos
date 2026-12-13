@@ -43,6 +43,7 @@ import { GradientWords, LiveIsland, PinnedFaces, SummaryCards, type FacesEnd } f
 import { LockSign, ShortcutTile } from '../components/shortcut-tile';
 import { FABS_NAMED_WIDTH, PANEL_WIDTH, SIDE_FAB_ICON, SPLIT_WIDTH, listWidth } from '../lib/bottom-bar';
 import { detailsRoomOf, paneWidth, RAIL_WIDTHS, setPaneWidth, useDetailsHidden, usePaneWidth, useRailShape } from '../lib/pane-widths';
+import { onSpaceGatedChange, spaceGated } from '../lib/space-running';
 import { PaneEdge } from '../components/pane-edge';
 import { greeting, splitPinned } from '../lib/home-summary';
 import { ListSection, Services, type Service } from '../components/services';
@@ -362,6 +363,18 @@ function Home() {
   const [paneContact, setPaneContact] = useState<{ contact: string; phone?: string } | null>(null);
   // Any other chat in the pane (#215): an SMS conversation, a group, a Matrix room, an XMPP or Nostr chat.
   const [paneRoute, setPaneRoute] = useState<PaneRoute | null>(null);
+  // The home screen stays behind the password screen (app/_layout.tsx, #220): the chat in its pane
+  // closes as it locks, as it did when the screens were made again, so none shows again with the
+  // password alone, a chat locked with a PIN of its own neither.
+  useEffect(
+    () =>
+      onSpaceGatedChange(() => {
+        if (!spaceGated()) return;
+        setPaneContact(null);
+        setPaneRoute(null);
+      }),
+    [],
+  );
   /** On a wide screen, a chat of any kind opens in the pane; an invitation, or anything else, as its own screen. */
   const openOf = (row: InboxRow): (() => void) | undefined => {
     if (!split || row.invited) return undefined;

@@ -192,6 +192,29 @@ export default function RootLayout() {
   const [error, setError] = useState<string | null>(null);
   const phaseRef = useRef(phase);
   const lookRef = useRef(look);
+  // The screens kept behind the password screen (#220) go, their effects stopped, before the space
+  // they belong to closes or another opens: nothing of them then reads the other space's chats. Shell
+  // shows nothing in their place and, drawn there, ScreensGone says so once React has stopped them
+  // (it runs the effects of what went before those of what came). At most a second is waited.
+  const goneWaits = useRef<(() => void)[]>([]);
+  const screensGone = useCallback((): Promise<void> => {
+    const current = phaseRef.current;
+    if (current.kind !== 'locked' || current.behind === undefined) return Promise.resolve();
+    return new Promise((resolve) => {
+      const done = () => {
+        clearTimeout(timer);
+        goneWaits.current = goneWaits.current.filter((wait) => wait !== done);
+        resolve();
+      };
+      const timer = setTimeout(done, 1000);
+      goneWaits.current.push(done);
+      phaseRef.current = { kind: 'loading' };
+      setPhase({ kind: 'loading' });
+    });
+  }, []);
+  const screensWent = useCallback(() => {
+    for (const done of [...goneWaits.current]) done();
+  }, []);
   const backgroundAt = useRef<number | null>(null);
   // The password screen came from only the SMS or the Contacts, for something else: the password opens all.
   const wantsAll = useRef(false);
@@ -304,7 +327,8 @@ export default function RootLayout() {
 
   const start = useCallback(async () => {
     // Nothing of the space that was open stays in memory, nor its screens: they start afresh
-    // once a space opens (after a backup is restored too).
+    // once a space opens (after a backup is restored too). Those behind the password screen go first.
+    await screensGone();
     closeSpace();
     wantsAll.current = false;
     // A link Erevos came back with opens after the password (lib/open-link.ts).
@@ -375,7 +399,7 @@ export default function RootLayout() {
     } else {
       await openSpace(0, false, await firstSpaceKey());
     }
-  }, [openSpace, show]);
+  }, [openSpace, show, screensGone]);
 
   // The first start's setup is done: what it chose is kept for once the first space is open
   // (lib/setup-after.ts), then the space is made with it and opens, and what needs it open goes on
@@ -447,9 +471,11 @@ export default function RootLayout() {
       setSpaceGated(true);
       // Its screens stay behind the password screen, unseen, so that it opens again at once (#220):
       // only the home screen, as the password then opens it, with no chat, camera or recording left
-      // going on under it.
+      // going on under it. Back to the first screen, then to the home screen from it: kept when that
+      // is the home screen (POP_TO finds it), put in its place when Erevos opened on another one.
       try {
         if (router.canDismiss()) router.dismissAll();
+        router.dismissTo('/' as Href);
       } catch {
         // No screens yet to go back from.
       }
@@ -505,10 +531,14 @@ export default function RootLayout() {
         cameraFollows(true);
         return;
       }
-      if (behind !== undefined) closeSpace();
+      // Another space, or this one opened anew: its screens behind the password screen go first.
+      if (behind !== undefined) {
+        await screensGone();
+        closeSpace();
+      }
       await openSpace(space, true, key, only);
     },
-    [openSpace],
+    [openSpace, screensGone],
   );
 
   // Back to the space that went on without its screens, as from the background: while the lock
@@ -795,7 +825,7 @@ export default function RootLayout() {
         <ThemeProvider look={look} onChange={keepLook} phone>
           {/* A touch anywhere says the owner is there, for safety messages (lib/safety.ts). */}
           <View style={{ flex: 1 }} onTouchStart={() => ownerTouched()}>
-            <Shell lang={lang} phase={phase} error={error} lockState={lockState} onUnlock={unlocked} onRetry={retry} onMoveLater={moveLater} onSetup={(choice) => setupDone(choice).catch(fail)} />
+            <Shell lang={lang} phase={phase} error={error} lockState={lockState} onUnlock={unlocked} onGone={screensWent} onRetry={retry} onMoveLater={moveLater} onSetup={(choice) => setupDone(choice).catch(fail)} />
           </View>
           {Platform.OS === 'web' ? <WebStatusStrip /> : null}
           {/* What the keyboard is on, ringed (#138). */}
@@ -825,12 +855,14 @@ function WebStatusStrip() {
   return <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: colors.text }} />;
 }
 
-function Shell({ lang, phase, error, lockState, onUnlock, onRetry, onMoveLater, onSetup }: {
+function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMoveLater, onSetup }: {
   lang: Lang;
   phase: Phase;
   error: string | null;
   lockState: LockState;
   onUnlock: (space: { space: number; key: Uint8Array }) => Promise<void>;
+  /** Called once the screens kept behind the password screen have gone (ScreensGone). */
+  onGone: () => void;
   /** Starts again after Erevos could not open: from the password, as when it starts. */
   onRetry: () => void;
   /** Not now to a move another edition made for this app. */
@@ -893,6 +925,7 @@ function Shell({ lang, phase, error, lockState, onUnlock, onRetry, onMoveLater, 
     return (
       <ScreenBackdrop>
         <View style={{ flex: 1, backgroundColor: colors.ground }} />
+        <ScreensGone onGone={onGone} />
         <CurtainEnd />
         {bar}
       </ScreenBackdrop>
@@ -1029,6 +1062,15 @@ function Shell({ lang, phase, error, lockState, onUnlock, onRetry, onMoveLater, 
       {bar}
     </LockContext.Provider>
   );
+}
+
+// Drawn where the screens kept behind the password screen were: its effect runs after theirs
+// stopped (React stops what went before it starts what came), and says they have gone (#220).
+function ScreensGone({ onGone }: { onGone: () => void }) {
+  useEffect(() => {
+    onGone();
+  }, [onGone]);
+  return null;
 }
 
 // The mark on every screen that is not a space's: once it is drawn, the phone's cover over the

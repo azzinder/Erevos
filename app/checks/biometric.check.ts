@@ -612,3 +612,21 @@ test('the space\'s screens stay behind the password screen, unseen, and show aga
   assert.match(chat, /setAppActive\(appShown\(\)\);\n\s+return onAppShown\(setAppActive\);/);
   assert.match(layout, /const shown = AppState\.currentState === 'active' && !spaceGated\(\);\n\s+setAppShown\(shown\);/);
 });
+
+test('the screens behind the password screen go, stopped, before their space closes, and the pane closes as it locks (#220)', () => {
+  const layout = readFileSync(join(import.meta.dirname, '../app/_layout.tsx'), 'utf8');
+  // Waited for: Shell shows nothing, ScreensGone says when React has stopped them; a second at most.
+  assert.match(layout, /if \(current\.kind !== 'locked' \|\| current\.behind === undefined\) return Promise\.resolve\(\);/);
+  assert.match(layout, /const timer = setTimeout\(done, 1000\);\n\s+goneWaits\.current\.push\(done\);\n\s+phaseRef\.current = \{ kind: 'loading' \};\n\s+setPhase\(\{ kind: 'loading' \}\);/);
+  assert.match(layout, /<View style=\{\{ flex: 1, backgroundColor: colors\.ground \}\} \/>\n\s+<ScreensGone onGone=\{onGone\} \/>/);
+  assert.match(layout, /function ScreensGone\(\{ onGone \}: \{ onGone: \(\) => void \}\) \{\n\s+useEffect\(\(\) => \{\n\s+onGone\(\);/);
+  // Before closeSpace, wherever the space behind may close: another space or this one opened anew, or a start.
+  assert.match(layout, /if \(behind !== undefined\) \{\n\s+await screensGone\(\);\n\s+closeSpace\(\);\n\s+\}\n\s+await openSpace\(space, true, key, only\);/);
+  const start = layout.slice(layout.indexOf('const start = useCallback('), layout.indexOf('const start = useCallback(') + 400);
+  assert.ok(start.indexOf('await screensGone();') > 0 && start.indexOf('await screensGone();') < start.indexOf('closeSpace();'));
+  // Only the home screen stays: back to the first screen, then the home screen kept or put in its place.
+  assert.match(layout, /if \(router\.canDismiss\(\)\) router\.dismissAll\(\);\n\s+router\.dismissTo\('\/' as Href\);/);
+  // On a computer the chat in the home screen's pane closes as it locks.
+  const home = readFileSync(join(import.meta.dirname, '../app/index.tsx'), 'utf8');
+  assert.match(home, /onSpaceGatedChange\(\(\) => \{\n\s+if \(!spaceGated\(\)\) return;\n\s+setPaneContact\(null\);\n\s+setPaneRoute\(null\);/);
+});
