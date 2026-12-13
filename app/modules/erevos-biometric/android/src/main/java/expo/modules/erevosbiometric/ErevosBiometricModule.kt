@@ -162,6 +162,8 @@ class ErevosBiometricModule : Module() {
       val prompt = BiometricPrompt.Builder(activity)
         .setTitle(title)
         .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+        // A face seen opens at once, without a further tap to confirm it (#220).
+        .setConfirmationRequired(false)
         .setNegativeButton(cancel, executor) { _, _ ->
           settle { promise.reject("cancelled", "Cancelled", null) }
           release(cipher)

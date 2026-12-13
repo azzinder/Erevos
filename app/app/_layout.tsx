@@ -22,6 +22,7 @@ import { startBackground, syncBootStart } from '../lib/background';
 import { CHECK_MS as BACKUP_CHECK_MS, checkAutoBackup, runAutoBackup } from '../lib/backup-folder';
 import { forgetBackupMaking } from '../lib/backup-making';
 import { startDebugLog } from '../lib/debug-log-run';
+import { note } from '../lib/debug-log';
 import { currentCall } from '../lib/call';
 import { endCall, onCallChange } from '../lib/calls';
 import { forgetOffered } from '../lib/contact-code';
@@ -254,8 +255,10 @@ export default function RootLayout() {
 
   const openSpace = useCallback(
     async (space: number, passwordLock: boolean, key: Uint8Array, only?: OnlyPart) => {
+      const began = Date.now();
       setCurrentSpace(space, key);
       const data = await loadSpaceData(space, key);
+      const loaded = Date.now();
       // A stopped space reaches no relay, nor Nostr, until it starts again (lib/forget-me.ts).
       setRelayStopped(data.stopped > 0);
       // Tor starts in the background, unless the space's way is Nothing (the default), through
@@ -278,6 +281,8 @@ export default function RootLayout() {
       const kept = data.look ?? (await loadLockScreenLook());
       await show(kept);
       setPhase({ kind: 'open', space, passwordLock, only });
+      // Where opening after the password or the fingerprint waited (#220): reading the space, its look.
+      note('lock', 'space-open', { read: loaded - began, look: Date.now() - loaded });
       saveLockScreenLook(kept).catch(() => undefined);
       setTimeout(() => void runAutoBackup().catch(() => undefined), BACKUP_AFTER_MS);
       // The Collection copied to its server, when it has one (lib/collection-webdav.ts), and what

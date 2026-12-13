@@ -250,9 +250,12 @@ export async function unlockWithBiometric(sealer: BiometricSealer, prompt: Biome
   const kind = keyKind(sealed);
   let key: Uint8Array | null = null;
   let why = 'wrong-key';
+  let heard = 0;
   try {
     key = fromBase64(await sealer.open(sealed, prompt));
-    await usable();
+    heard = Date.now();
+    // Not waited for: the space opens meanwhile (#220).
+    void usable().catch(() => undefined);
   } catch (e) {
     if (!(e instanceof BiometricError)) {
       noteWhileLocked('lock', 'biometric-error');
@@ -280,7 +283,8 @@ export async function unlockWithBiometric(sealer: BiometricSealer, prompt: Biome
   }
   if (key && key.length === 32) {
     if (await opensSpace(0, key)) {
-      noteWhileLocked('lock', 'biometric-ok', { key: kind });
+      // How long the key took to check after the finger was taken: where a slow unlock waits (#220).
+      noteWhileLocked('lock', 'biometric-ok', { key: kind, ms: Date.now() - heard });
       return { space: 0, key };
     }
     // The first space's entry not read at all: the store did not answer this time, which says

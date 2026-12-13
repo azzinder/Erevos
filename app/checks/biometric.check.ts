@@ -573,3 +573,16 @@ test('the password screen offers the renewal after the password, before Erevos o
   assert.match(gate, /renewOff \? \(\s*<>\s*<Text tone="muted" style=\{styles\.body\}>\s*\{t\('No new key was made, so fingerprint or face unlock is off now\./);
   assert.match(gate, /<Button title=\{t\('Open Erevos'\)\} onPress=\{\(\) => void openAfterOff\(renewing\)\}/);
 });
+
+test('the space opens as soon as the fingerprint or face is taken, and the log says where it waited (#220)', () => {
+  const kt = readFileSync(join(import.meta.dirname, '../modules/erevos-biometric/android/src/main/java/expo/modules/erevosbiometric/ErevosBiometricModule.kt'), 'utf8');
+  // A face seen is not asked to be confirmed with a further tap.
+  assert.match(kt, /\.setConfirmationRequired\(false\)/);
+  const bio = readFileSync(join(import.meta.dirname, '../lock/biometric.ts'), 'utf8');
+  // Clearing the count of unusable tries is not waited for before the space opens.
+  assert.match(bio, /void usable\(\)\.catch\(\(\) => undefined\);/);
+  assert.doesNotMatch(bio, /sealer\.open\(sealed, prompt\)\);\s*await usable\(\)/);
+  assert.match(bio, /noteWhileLocked\('lock', 'biometric-ok', \{ key: kind, ms: Date\.now\(\) - heard \}\)/);
+  const layout = readFileSync(join(import.meta.dirname, '../app/_layout.tsx'), 'utf8');
+  assert.match(layout, /note\('lock', 'space-open', \{ read: loaded - began, look: Date\.now\(\) - loaded \}\)/);
+});
