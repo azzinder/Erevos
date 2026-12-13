@@ -17,6 +17,9 @@ import { t } from './i18n';
 export const canInstall = Platform.OS === 'android' && !FDROID;
 
 const FLAG_GRANT_READ_URI_PERMISSION = 1;
+// Android's installer in a task of its own, not inside Erevos's: installing the new Erevos closes
+// Erevos's task, and an installer left in it opened nothing with its last Open (#221).
+const FLAG_ACTIVITY_NEW_TASK = 0x10000000;
 const folder = () => new Directory(Paths.cache, 'updates');
 // The package is read in pieces of this size while its SHA-256 is computed.
 const PIECE = 1 << 20;
@@ -92,6 +95,6 @@ export async function downloadAndInstall(
   await startActivityAsync('android.intent.action.VIEW', {
     data: target.contentUri,
     type: 'application/vnd.android.package-archive',
-    flags: FLAG_GRANT_READ_URI_PERMISSION,
+    flags: FLAG_GRANT_READ_URI_PERMISSION | FLAG_ACTIVITY_NEW_TASK,
   });
 }

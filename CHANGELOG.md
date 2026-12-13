@@ -12,6 +12,8 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Open after an update opens Erevos** (#221): when Android's installer said the new Erevos was installed, its
+  **Open** only closed the window. The installer now runs on its own, outside Erevos, so Open opens the new version.
 - **Tor through the VPN of the app**: on a phone, in a space where Tor is on, Tor now reaches its own network and
   its bridges through the VPN too, so the VPN's server sees only that you use Tor; with Never without the VPN on,
   Tor waits while the VPN is down, as everything else does. Snowflake bridges need UDP, which the VPN does not
