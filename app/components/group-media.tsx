@@ -411,7 +411,7 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
             {coming ? <Text style={[ink, { fontSize: 13, opacity: 0.8 }]}>{coming}</Text> : null}
           </View>
         ) : file.sticker ? (
-          <PhotoSticker uri={photos[file.id]} status={coming} />
+          <PhotoSticker uri={photos[file.id]} status={coming} id={file.id} />
         ) : (
           <Attachment file={file} uri={photos[file.id]} state={taking[file.id]} ink={ink} mine={m.from === ''} />
         )}

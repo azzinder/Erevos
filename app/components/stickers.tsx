@@ -16,7 +16,8 @@ import { ART, type Corners, type Shape } from '../lib/sticker-art';
 import { MOTIONS, motionFor, type Move } from '../lib/sticker-motion';
 import { SETS, stickerOf, stickersIn, wordsSize, type StickerSet } from '../lib/stickers';
 import { addOwnSticker, loadOwnStickers, MAX_OWN_STICKERS, openOwnSticker, removeOwnSticker, type OwnSticker, type StickerPlace } from '../lock/sticker-data';
-import { radius, space } from '../theme/colors';
+import { radius, space, withAlpha } from '../theme/colors';
+import { usePhotoReading } from './attachment';
 import { useColors } from '../theme/context';
 
 import { SwipeTabs } from './swipe-tabs';
@@ -333,9 +334,12 @@ export function StickerView({ name, size = STICKER_SIZE, fallback = '', play = f
 }
 
 /** A sticker made from a photo: its picture (`uri`, once it is read) or, until then, `status`. */
-export function PhotoSticker({ uri, size = STICKER_SIZE, status }: { uri?: string; size?: number; status?: string | null }) {
+export function PhotoSticker({ uri, size = STICKER_SIZE, status, id }: { uri?: string; size?: number; status?: string | null; id?: string }) {
   const colors = useColors();
+  // A sticker of a chat (`id`, its file) being read to show: a quiet box of its size, no words, until it shows (#222).
+  const beingRead = usePhotoReading(!uri ? id : undefined);
   if (uri) return <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size / 8 }} resizeMode="contain" accessibilityLabel={t('Sticker')} />;
+  if (beingRead && !status) return <View accessibilityLabel={t('Sticker')} style={{ width: size, height: size, borderRadius: size / 8, backgroundColor: withAlpha(colors.text, 0.06) }} />;
   return (
     <View
       accessibilityLabel={t('Sticker')}

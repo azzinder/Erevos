@@ -14,7 +14,8 @@ and 0.1.15 never came out.
 
 - **Chats open without a jump** (#222): a chat with a photo near its end no longer jumps down and slides back as
   it opens: the rest of what was read comes above and it stays at its end at once. A photo being opened shows a
-  quiet box of its size, rather than «Photo · tap to see it» and then the bubble's colour, until it shows.
+  quiet box of its size, rather than «Photo · tap to see it» and then the bubble's colour, until it shows; so do a
+  sticker made from a photo and a link preview's picture. The last messages still rise in as the chat opens.
 - **Open after an update opens Erevos** (#221): when Android's installer said the new Erevos was installed, its
   **Open** only closed the window. The installer now runs on its own, outside Erevos, so Open opens the new version.
 - **Tor through the VPN of the app**: on a phone, in a space where Tor is on, Tor now reaches its own network and

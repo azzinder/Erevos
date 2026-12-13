@@ -41,3 +41,14 @@ test('#222: as a chat opens its thread goes to its end at once, and a photo bein
   assert.match(attachment, /if \(!uri && beingRead && !status\) return <View style=\{\{ width, height, borderRadius: radius\.md, backgroundColor: quiet \}\}/);
   assert.match(attachment, /<Image source=\{\{ uri \}\} style=\{\{ width, height, borderRadius: radius\.md, backgroundColor: quiet \}\}/);
 });
+
+test('#222: a sticker of a chat being read and a link preview\'s picture are quiet boxes too', () => {
+  const stickers = read('components/stickers.tsx');
+  assert.match(stickers, /const beingRead = usePhotoReading\(!uri \? id : undefined\);/);
+  assert.match(stickers, /if \(beingRead && !status\) return <View accessibilityLabel=\{t\('Sticker'\)\} style=\{\{ width: size, height: size, borderRadius: size \/ 8, backgroundColor: withAlpha\(colors\.text, 0\.06\) \}\} \/>;/);
+  const lines = read('components/chat-thread-lines.tsx');
+  assert.match(lines, /<PhotoSticker uri=\{photo\} status=\{comingText\(message\.file, taking\)\} id=\{message\.file\.id\} \/>/);
+  assert.match(lines, /<PhotoSticker uri=\{photos\[file\.id\]\} id=\{file\.id\} \/>/);
+  assert.match(read('components/group-media.tsx'), /<PhotoSticker uri=\{photos\[file\.id\]\} status=\{coming\} id=\{file\.id\} \/>/);
+  assert.match(read('components/message-parts.tsx'), /style=\{\{ width: 56, height: 56, borderRadius: radius\.sm, backgroundColor: withAlpha\(colors\.text, 0\.08\) \}\}/);
+});

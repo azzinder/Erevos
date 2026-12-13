@@ -548,7 +548,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
                 ) : null}
               </>
             ) : message.file?.sticker ? (
-              <PhotoSticker uri={photo} status={comingText(message.file, taking)} />
+              <PhotoSticker uri={photo} status={comingText(message.file, taking)} id={message.file.id} />
             ) : message.place ? (
               <PlaceCard place={message.place} ink={ink} />
             ) : message.pay && EDITION !== 'lite' ? (
@@ -763,7 +763,7 @@ export const ImportedLine = memo(
               </Pressable>
             ) : (
               <Pressable key={`${file.id}-${n}`} onPress={() => acts.importedOpen(file)} onLongPress={menu} accessibilityRole="button" accessibilityHint={t('Tap to open, hold for more')}>
-                {stuck ? <PhotoSticker uri={photos[file.id]} /> : <Attachment file={file} uri={photos[file.id]} ink={ink} />}
+                {stuck ? <PhotoSticker uri={photos[file.id]} id={file.id} /> : <Attachment file={file} uri={photos[file.id]} ink={ink} />}
               </Pressable>
             ),
           )}

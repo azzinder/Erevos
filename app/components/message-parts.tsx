@@ -212,7 +212,7 @@ export function PreviewCard({ preview, ink }: { preview: Preview; ink?: StylePro
         backgroundColor: withAlpha(colors.text, pressed ? 0.14 : 0.07),
       })}
     >
-      {preview.image ? <Image source={{ uri: `data:image/jpeg;base64,${preview.image}` }} style={{ width: 56, height: 56, borderRadius: radius.sm }} /> : null}
+      {preview.image ? <Image source={{ uri: `data:image/jpeg;base64,${preview.image}` }} style={{ width: 56, height: 56, borderRadius: radius.sm, backgroundColor: withAlpha(colors.text, 0.08) }} /> : null}
       <View style={{ flex: 1, flexShrink: 1, gap: 2 }}>
         {preview.title ? (
           <Text style={[ink, { fontSize: 14, fontWeight: '700' }]} numberOfLines={2}>
