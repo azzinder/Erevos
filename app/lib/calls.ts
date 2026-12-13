@@ -9,7 +9,7 @@ import { onTorWay, type CallRelay } from './relay';
 import { newTag, type Message } from '../lock/history';
 import { t } from './i18n';
 import type { IpKeep } from './ip-warning';
-import { callsOff, callsOffNote, CALLS_OFF_LINE } from './modes';
+import { callsOff, callsOffLine, callsOffMissed, callsOffNote } from './modes';
 
 // The call on this phone, whatever screen shows: the chat starts it, and a contact's call rings
 // from the chat or from the receiver beside the other screens (lib/receiver.ts), so it rings
@@ -203,8 +203,8 @@ export async function callSignal(place: CallPlace, peer: string, signal: CallSig
     if (quietBefore.has(key)) return null;
     quietBefore.add(key);
     if (quietBefore.size > QUIET_KEPT) quietBefore.delete(quietBefore.values().next().value as string);
-    place.line(peer, false, `Missed ${kind}${CALLS_OFF_LINE}`, signal.id);
-    return t('{name} tried to call. In INVISIBLE no call rings, as a call would show your internet address. To take calls, choose ANONYMOUS or SPEED at the top of Settings.', { name: place.name(peer) });
+    place.line(peer, false, `Missed ${kind}${callsOffLine()}`, signal.id);
+    return callsOffMissed(place.name(peer));
   };
   if (callsOff()) return invisible();
   const busy = () => {

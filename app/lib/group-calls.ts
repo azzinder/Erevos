@@ -8,7 +8,7 @@ import { GroupCall, currentGroupCall, HERE_EVERY } from './group-call';
 import type { GroupCallSignal } from './group-call-signal';
 import { onTorWay, type CallRelay } from './relay';
 import { t } from './i18n';
-import { callsOff, callsOffNote, CALLS_OFF_LINE } from './modes';
+import { callsOff, callsOffLine, callsOffNote } from './modes';
 
 // The group call on this phone, whatever screen shows (as lib/calls.ts is for a contact's call),
 // and the calls going on in this phone's groups, as their members say, so a group's screen can
@@ -180,7 +180,7 @@ export async function groupCallSignal(place: GroupCallPlace, group: string, from
     if (quietBefore.has(key)) return;
     quietBefore.add(key);
     if (quietBefore.size > QUIET_KEPT) quietBefore.delete(quietBefore.values().next().value as string);
-    place.line(group, `${CALL_LINE}Missed ${kind}${CALLS_OFF_LINE}`);
+    place.line(group, `${CALL_LINE}Missed ${kind}${callsOffLine()}`);
   };
   if (callsOff()) return invisible();
   // Two started a call in the group at once: the one with the lower id goes on, and the other's

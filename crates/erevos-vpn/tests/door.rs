@@ -1,0 +1,601 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+//! The VPN end to end, with no network: a WireGuard server made here (boringtun and smoltcp, as
+//! the app's side) with an echo service and a name server inside its tunnel, and small proxies.
+//! What is proven: the door opens only with its secret; bytes and names go through the tunnel;
+//! and with "never without the VPN" a dead tunnel or proxy lets nothing out the direct way.
+
+use std::collections::VecDeque;
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use base64::Engine;
+use boringtun::noise::{Tunn, TunnResult};
+use boringtun::x25519::{PublicKey, StaticSecret};
+use erevos_vpn::conf::{Conf, Net};
+use erevos_vpn::{Kind, Proxy, Settings, Vpn, Way};
+use smoltcp::iface::{Config, Interface, SocketSet};
+use smoltcp::phy::{Device, DeviceCapabilities, Medium, RxToken, TxToken};
+use smoltcp::socket::{tcp, udp};
+use smoltcp::time::Instant as StackInstant;
+use smoltcp::wire::{HardwareAddress, IpAddress, IpCidr};
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::{TcpListener, TcpStream, UdpSocket};
+
+struct Queue {
+    rx: VecDeque<Vec<u8>>,
+    tx: VecDeque<Vec<u8>>,
+}
+struct Rx(Vec<u8>);
+struct Tx<'a>(&'a mut VecDeque<Vec<u8>>);
+impl RxToken for Rx {
+    fn consume<R, F: FnOnce(&[u8]) -> R>(self, f: F) -> R {
+        f(&self.0)
+    }
+}
+impl TxToken for Tx<'_> {
+    fn consume<R, F: FnOnce(&mut [u8]) -> R>(self, len: usize, f: F) -> R {
+        let mut packet = vec![0u8; len];
+        let result = f(&mut packet);
+        self.0.push_back(packet);
+        result
+    }
+}
+impl Device for Queue {
+    type RxToken<'a> = Rx;
+    type TxToken<'a> = Tx<'a>;
+    fn receive(&mut self, _: StackInstant) -> Option<(Rx, Tx<'_>)> {
+        let packet = self.rx.pop_front()?;
+        Some((Rx(packet), Tx(&mut self.tx)))
+    }
+    fn transmit(&mut self, _: StackInstant) -> Option<Tx<'_>> {
+        Some(Tx(&mut self.tx))
+    }
+    fn capabilities(&self) -> DeviceCapabilities {
+        let mut caps = DeviceCapabilities::default();
+        caps.medium = Medium::Ip;
+        caps.max_transmission_unit = 1280;
+        caps
+    }
+}
+
+const FAR: Ipv4Addr = Ipv4Addr::new(10, 9, 0, 1);
+const NEAR: Ipv4Addr = Ipv4Addr::new(10, 9, 0, 2);
+
+/// The provider's server, made here.
+struct Far {
+    at: SocketAddr,
+    public: [u8; 32],
+    /// Where the packets that came out of the tunnel were going.
+    went: Arc<Mutex<Vec<Ipv4Addr>>>,
+    task: tokio::task::JoinHandle<()>,
+}
+
+fn answer(ask: &[u8]) -> Option<Vec<u8>> {
+    let mut at = 12;
+    let mut name = String::new();
+    loop {
+        let len = usize::from(*ask.get(at)?);
+        at += 1;
+        if len == 0 {
+            break;
+        }
+        name.push_str(std::str::from_utf8(ask.get(at..at + len)?).ok()?);
+        name.push('.');
+        at += len;
+    }
+    let kind = u16::from_be_bytes([*ask.get(at)?, *ask.get(at + 1)?]);
+    let question = &ask[12..at + 4];
+    let known = name == "echo.test.";
+    let gives = known && kind == 1;
+    let mut out = vec![ask[0], ask[1], 0x81, if known { 0x80 } else { 0x83 }, 0, 1, 0, u8::from(gives), 0, 0, 0, 0];
+    out.extend_from_slice(question);
+    if gives {
+        out.extend_from_slice(&[0xc0, 0x0c, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4]);
+        out.extend_from_slice(&FAR.octets());
+    }
+    Some(out)
+}
+
+async fn far(near_public: [u8; 32]) -> Far {
+    let secret = StaticSecret::from(rand::random::<[u8; 32]>());
+    let public = PublicKey::from(&secret).to_bytes();
+    let socket = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+    let at = socket.local_addr().unwrap();
+    let went = Arc::new(Mutex::new(Vec::new()));
+    let seen = went.clone();
+    let task = tokio::spawn(async move {
+        let mut tunn = Tunn::new(secret, PublicKey::from(near_public), None, None, 7, None);
+        let mut card = Queue { rx: VecDeque::new(), tx: VecDeque::new() };
+        let mut iface = Interface::new(Config::new(HardwareAddress::Ip), &mut card, StackInstant::now());
+        iface.update_ip_addrs(|addrs| addrs.push(IpCidr::new(IpAddress::Ipv4(FAR), 24)).unwrap());
+        iface.routes_mut().add_default_ipv4_route(Ipv4Addr::new(0, 0, 0, 1)).unwrap();
+        let mut sockets = SocketSet::new(vec![]);
+        let echoes: Vec<_> = (0..4).map(|_| sockets.add(tcp::Socket::new(tcp::SocketBuffer::new(vec![0; 65536]), tcp::SocketBuffer::new(vec![0; 65536])))).collect();
+        let mut names = udp::Socket::new(
+            udp::PacketBuffer::new(vec![udp::PacketMetadata::EMPTY; 8], vec![0; 4096]),
+            udp::PacketBuffer::new(vec![udp::PacketMetadata::EMPTY; 8], vec![0; 4096]),
+        );
+        names.bind(53).unwrap();
+        let names = sockets.add(names);
+        let mut peer: Option<SocketAddr> = None;
+        let (mut datagram, mut out) = (vec![0u8; 65536], vec![0u8; 65536]);
+        let mut timers = Instant::now();
+        loop {
+            let mut outbox: Vec<Vec<u8>> = Vec::new();
+            while let Ok((n, from)) = socket.try_recv_from(&mut datagram) {
+                peer = Some(from);
+                let mut first = true;
+                loop {
+                    let result = if first { tunn.decapsulate(None, &datagram[..n], &mut out) } else { tunn.decapsulate(None, &[], &mut out) };
+                    first = false;
+                    match result {
+                        TunnResult::WriteToNetwork(packet) => {
+                            outbox.push(packet.to_vec());
+                            continue;
+                        }
+                        TunnResult::WriteToTunnelV4(packet, _) => {
+                            seen.lock().unwrap().push(Ipv4Addr::new(packet[16], packet[17], packet[18], packet[19]));
+                            card.rx.push_back(packet.to_vec());
+                        }
+                        _ => {}
+                    }
+                    break;
+                }
+            }
+            iface.poll(StackInstant::now(), &mut card, &mut sockets);
+            for echo in &echoes {
+                let echo = sockets.get_mut::<tcp::Socket>(*echo);
+                if !echo.is_open() {
+                    echo.listen(7).unwrap();
+                }
+                while echo.can_recv() && echo.can_send() {
+                    let room = echo.send_capacity() - echo.send_queue();
+                    let mut piece = vec![0u8; room.min(16384)];
+                    let n = echo.recv_slice(&mut piece).unwrap();
+                    if n == 0 {
+                        break;
+                    }
+                    echo.send_slice(&piece[..n]).unwrap();
+                }
+                if !echo.may_recv() && echo.may_send() && echo.send_queue() == 0 {
+                    echo.close();
+                }
+            }
+            {
+                let names = sockets.get_mut::<udp::Socket>(names);
+                while let Ok((ask, meta)) = names.recv() {
+                    let ask = ask.to_vec();
+                    if let Some(reply) = answer(&ask) {
+                        let _ = names.send_slice(&reply, meta);
+                    }
+                }
+            }
+            iface.poll(StackInstant::now(), &mut card, &mut sockets);
+            while let Some(packet) = card.tx.pop_front() {
+                if let TunnResult::WriteToNetwork(sealed) = tunn.encapsulate(&packet, &mut out) {
+                    outbox.push(sealed.to_vec());
+                }
+            }
+            if timers.elapsed() > Duration::from_millis(100) {
+                timers = Instant::now();
+                if let TunnResult::WriteToNetwork(packet) = tunn.update_timers(&mut out) {
+                    outbox.push(packet.to_vec());
+                }
+            }
+            if let Some(peer) = peer {
+                for packet in outbox {
+                    let _ = socket.send_to(&packet, peer).await;
+                }
+            }
+            tokio::time::sleep(Duration::from_millis(1)).await;
+        }
+    });
+    Far { at, public, went, task }
+}
+
+fn near_keys() -> ([u8; 32], [u8; 32]) {
+    let secret = StaticSecret::from(rand::random::<[u8; 32]>());
+    (secret.to_bytes(), PublicKey::from(&secret).to_bytes())
+}
+
+fn conf(private_key: [u8; 32], far_public: [u8; 32], endpoint: SocketAddr) -> Conf {
+    Conf {
+        private_key,
+        addresses: vec![Net { addr: IpAddr::V4(NEAR), bits: 32 }],
+        dns: vec![IpAddr::V4(FAR)],
+        mtu: 1280,
+        public_key: far_public,
+        preshared: None,
+        endpoint: (endpoint.ip().to_string(), endpoint.port()),
+        allowed: vec![Net { addr: IpAddr::V4(Ipv4Addr::UNSPECIFIED), bits: 0 }],
+        keepalive: 25,
+    }
+}
+
+/// A listener on this machine's own address in its network: a place the direct way reaches, and
+/// the tunnel and the proxies here do not. It counts who came.
+struct Outside {
+    at: SocketAddr,
+    came: Arc<AtomicUsize>,
+}
+
+async fn outside() -> Option<Outside> {
+    let probe = UdpSocket::bind("0.0.0.0:0").await.ok()?;
+    probe.connect("192.0.2.1:9").await.ok()?;
+    let ip = probe.local_addr().ok()?.ip();
+    if ip.is_loopback() || ip.is_unspecified() {
+        return None;
+    }
+    let listener = TcpListener::bind((ip, 0)).await.ok()?;
+    let at = listener.local_addr().ok()?;
+    let came = Arc::new(AtomicUsize::new(0));
+    let count = came.clone();
+    tokio::spawn(async move {
+        while let Ok((mut stream, _)) = listener.accept().await {
+            count.fetch_add(1, Ordering::SeqCst);
+            tokio::spawn(async move {
+                let mut piece = [0u8; 1024];
+                while let Ok(n) = stream.read(&mut piece).await {
+                    if n == 0 || stream.write_all(&piece[..n]).await.is_err() {
+                        break;
+                    }
+                }
+            });
+        }
+    });
+    Some(Outside { at, came })
+}
+
+fn basic(token: &str) -> String {
+    format!("Proxy-Authorization: Basic {}\r\n", base64::engine::general_purpose::STANDARD.encode(format!("erevos:{token}")))
+}
+
+/// Sends `ask` to the door and answers the status line's code, the head, and the stream.
+async fn knock(port: u16, ask: &str) -> (u16, String, TcpStream) {
+    let mut stream = TcpStream::connect(("127.0.0.1", port)).await.unwrap();
+    stream.write_all(ask.as_bytes()).await.unwrap();
+    let mut head = Vec::new();
+    let mut one = [0u8; 1];
+    while !head.ends_with(b"\r\n\r\n") {
+        match stream.read(&mut one).await {
+            Ok(1) => head.push(one[0]),
+            _ => break,
+        }
+    }
+    let head = String::from_utf8_lossy(&head).to_string();
+    let code = head.split(' ').nth(1).and_then(|code| code.parse().ok()).unwrap_or(0);
+    (code, head, stream)
+}
+
+async fn connect(vpn: &Vpn, to: &str) -> (u16, String, TcpStream) {
+    knock(vpn.port(), &format!("CONNECT {to} HTTP/1.1\r\nHost: {to}\r\n{}\r\n", basic(vpn.token()))).await
+}
+
+async fn echoes(stream: &mut TcpStream, bytes: &[u8]) -> bool {
+    let (mut read, mut write) = stream.split();
+    let send = async {
+        write.write_all(bytes).await.unwrap();
+    };
+    let take = async {
+        let mut back = vec![0u8; bytes.len()];
+        read.read_exact(&mut back).await.map(|_| back == bytes).unwrap_or(false)
+    };
+    tokio::time::timeout(Duration::from_secs(20), async { tokio::join!(send, take).1 }).await.unwrap_or(false)
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn wireguard_carries_and_never_leaks() {
+    let (near_secret, near_public) = near_keys();
+    let far = far(near_public).await;
+    let vpn = Vpn::open(Settings { way: Way::Wire(conf(near_secret, far.public, far.at)), never_without: true, home_direct: false }).await.unwrap();
+
+    // The door: closed without its secret.
+    let (code, head, _) = knock(vpn.port(), "CONNECT echo.test:7 HTTP/1.1\r\nHost: echo.test:7\r\n\r\n").await;
+    assert_eq!(code, 407, "{head}");
+    assert!(head.contains("Proxy-Authenticate: Basic"));
+    let (code, _, _) = knock(vpn.port(), &format!("CONNECT echo.test:7 HTTP/1.1\r\n{}\r\n", basic("guess"))).await;
+    assert_eq!(code, 407);
+    let (code, _, _) = knock(vpn.port(), &format!("GET https://echo.test/ HTTP/1.1\r\n{}\r\n", basic(vpn.token()))).await;
+    assert_eq!(code, 400);
+
+    // Through the tunnel: the name is known only to the name server inside it.
+    let (code, head, mut stream) = connect(&vpn, "echo.test:7").await;
+    assert_eq!(code, 200, "{head}");
+    assert!(echoes(&mut stream, b"hello through the tunnel").await);
+    let much: Vec<u8> = (0..300_000u32).map(|i| (i % 251) as u8).collect();
+    assert!(echoes(&mut stream, &much).await, "300 KB there and back");
+    drop(stream);
+    let status = vpn.status();
+    assert!(status.up);
+    assert_eq!(status.kind, "wire");
+    assert_eq!(status.names.as_deref(), Some("10.9.0.1"));
+    assert!(status.handshake.is_some());
+
+    // A request in the clear is passed on as a server expects it, without the door's secret.
+    let ask = format!("GET http://echo.test:7/a?b=1 HTTP/1.1\r\nHost: echo.test:7\r\nProxy-Connection: keep-alive\r\n{}X-Mine: 1\r\n\r\n", basic(vpn.token()));
+    let mut stream = TcpStream::connect(("127.0.0.1", vpn.port())).await.unwrap();
+    stream.write_all(ask.as_bytes()).await.unwrap();
+    let mut back = Vec::new();
+    let mut piece = [0u8; 512];
+    while !back.ends_with(b"\r\n\r\n") {
+        let n = tokio::time::timeout(Duration::from_secs(10), stream.read(&mut piece)).await.unwrap().unwrap();
+        assert!(n > 0);
+        back.extend_from_slice(&piece[..n]);
+    }
+    let back = String::from_utf8(back).unwrap();
+    assert!(back.starts_with("GET /a?b=1 HTTP/1.1\r\n"), "{back}");
+    assert!(back.contains("X-Mine: 1\r\n") && back.contains("Connection: close\r\n"));
+    assert!(!back.to_lowercase().contains("proxy-"), "{back}");
+    drop(stream);
+
+    // No such name inside the tunnel: nothing is asked outside it.
+    let (code, _, _) = connect(&vpn, "nowhere.test:7").await;
+    assert_eq!(code, 502);
+
+    // A place the direct way reaches goes into the tunnel all the same.
+    let outside = outside().await;
+    if let Some(outside) = &outside {
+        let asked = tokio::time::timeout(Duration::from_millis(1500), connect(&vpn, &outside.at.to_string())).await;
+        assert!(asked.is_err() || asked.is_ok_and(|(code, _, _)| code != 200));
+        assert_eq!(outside.came.load(Ordering::SeqCst), 0, "it went straight");
+        let IpAddr::V4(ip) = outside.at.ip() else { panic!() };
+        assert!(far.went.lock().unwrap().contains(&ip), "it did not go into the tunnel");
+    }
+
+    // The server dies. Within WireGuard's own patience the tunnel counts as down, and then the
+    // door answers 503 and nothing goes the direct way.
+    far.task.abort();
+    let _ = tokio::time::timeout(Duration::from_millis(500), connect(&vpn, "echo.test:7")).await;
+    let since = Instant::now();
+    while vpn.status().up {
+        assert!(since.elapsed() < Duration::from_secs(25), "never noticed the dead server");
+        tokio::time::sleep(Duration::from_millis(200)).await;
+    }
+    let to = outside.as_ref().map(|outside| outside.at.to_string()).unwrap_or("192.0.2.7:80".to_string());
+    let (code, head, _) = connect(&vpn, &to).await;
+    assert_eq!(code, 503, "{head}");
+    assert!(head.contains("X-Erevos-Vpn: down"));
+    let (code, _, _) = connect(&vpn, "echo.test:7").await;
+    assert_eq!(code, 503);
+    if let Some(outside) = &outside {
+        assert_eq!(outside.came.load(Ordering::SeqCst), 0, "it leaked");
+    }
+
+    // This device itself is always reached: it never leaves the device.
+    let here = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (code, _, _) = connect(&vpn, &here.local_addr().unwrap().to_string()).await;
+    assert_eq!(code, 200);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn without_the_rule_a_dead_tunnel_goes_straight() {
+    let Some(outside) = outside().await else { return };
+    let (near_secret, _) = near_keys();
+    let dead = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+    let vpn = Vpn::open(Settings { way: Way::Wire(conf(near_secret, near_keys().1, dead.local_addr().unwrap())), never_without: false, home_direct: false }).await.unwrap();
+    let (code, _, mut stream) = connect(&vpn, &outside.at.to_string()).await;
+    assert_eq!(code, 200);
+    assert!(echoes(&mut stream, b"straight").await);
+    assert_eq!(outside.came.load(Ordering::SeqCst), 1);
+    assert!(!vpn.status().up);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn home_devices_stay_outside_when_asked() {
+    let Some(outside) = outside().await else { return };
+    if !erevos_vpn::is_home(outside.at.ip()) {
+        return;
+    }
+    let (near_secret, near_public) = near_keys();
+    let far = far(near_public).await;
+    let mut file = conf(near_secret, far.public, far.at);
+    let vpn = Vpn::open(Settings { way: Way::Wire(file.clone()), never_without: true, home_direct: true }).await.unwrap();
+    let (code, _, mut stream) = connect(&vpn, &outside.at.to_string()).await;
+    assert_eq!(code, 200);
+    assert!(echoes(&mut stream, b"at home").await);
+    assert_eq!(outside.came.load(Ordering::SeqCst), 1);
+    assert!(far.went.lock().unwrap().iter().all(|ip| IpAddr::V4(*ip) != outside.at.ip()));
+    drop(vpn);
+
+    // Unless the file names that network itself: then it is the tunnel's.
+    file.allowed.push(Net { addr: outside.at.ip(), bits: 32 });
+    let vpn = Vpn::open(Settings { way: Way::Wire(file), never_without: true, home_direct: true }).await.unwrap();
+    let asked = tokio::time::timeout(Duration::from_millis(1500), connect(&vpn, &outside.at.to_string())).await;
+    assert!(asked.is_err() || asked.is_ok_and(|(code, _, _)| code != 200));
+    assert_eq!(outside.came.load(Ordering::SeqCst), 1);
+    far.task.abort();
+}
+
+/// A SOCKS5 proxy that wants a name and password and knows one place, `echo.test`.
+async fn socks(echo: SocketAddr) -> SocketAddr {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let at = listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        while let Ok((mut stream, _)) = listener.accept().await {
+            tokio::spawn(async move {
+                let mut two = [0u8; 2];
+                stream.read_exact(&mut two).await.ok()?;
+                let mut methods = vec![0u8; usize::from(two[1])];
+                stream.read_exact(&mut methods).await.ok()?;
+                if !methods.contains(&2) {
+                    stream.write_all(&[5, 0xff]).await.ok()?;
+                    return None;
+                }
+                stream.write_all(&[5, 2]).await.ok()?;
+                stream.read_exact(&mut two).await.ok()?;
+                let mut user = vec![0u8; usize::from(two[1])];
+                stream.read_exact(&mut user).await.ok()?;
+                let mut len = [0u8; 1];
+                stream.read_exact(&mut len).await.ok()?;
+                let mut pass = vec![0u8; usize::from(len[0])];
+                stream.read_exact(&mut pass).await.ok()?;
+                let fine = user == b"me" && pass == b"secret";
+                stream.write_all(&[1, u8::from(!fine)]).await.ok()?;
+                if !fine {
+                    return None;
+                }
+                let mut head = [0u8; 4];
+                stream.read_exact(&mut head).await.ok()?;
+                let name = match head[3] {
+                    3 => {
+                        stream.read_exact(&mut len).await.ok()?;
+                        let mut name = vec![0u8; usize::from(len[0])];
+                        stream.read_exact(&mut name).await.ok()?;
+                        String::from_utf8(name).ok()?
+                    }
+                    1 => {
+                        let mut ip = [0u8; 4];
+                        stream.read_exact(&mut ip).await.ok()?;
+                        Ipv4Addr::from(ip).to_string()
+                    }
+                    _ => return None,
+                };
+                stream.read_exact(&mut two).await.ok()?;
+                if name != "echo.test" {
+                    stream.write_all(&[5, 4, 0, 1, 0, 0, 0, 0, 0, 0]).await.ok()?;
+                    return None;
+                }
+                let mut to = TcpStream::connect(echo).await.ok()?;
+                stream.write_all(&[5, 0, 0, 1, 0, 0, 0, 0, 0, 0]).await.ok()?;
+                tokio::io::copy_bidirectional(&mut stream, &mut to).await.ok()?;
+                Some(())
+            });
+        }
+    });
+    at
+}
+
+/// An HTTP proxy (CONNECT) that wants `me:secret` and knows `echo.test`.
+async fn http_proxy(echo: SocketAddr) -> SocketAddr {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let at = listener.local_addr().unwrap();
+    let want = base64::engine::general_purpose::STANDARD.encode("me:secret");
+    tokio::spawn(async move {
+        while let Ok((mut stream, _)) = listener.accept().await {
+            let want = want.clone();
+            tokio::spawn(async move {
+                let mut head = Vec::new();
+                let mut one = [0u8; 1];
+                while !head.ends_with(b"\r\n\r\n") {
+                    stream.read_exact(&mut one).await.ok()?;
+                    head.push(one[0]);
+                }
+                let head = String::from_utf8(head).ok()?;
+                if !head.contains(&format!("Proxy-Authorization: Basic {want}\r\n")) {
+                    stream.write_all(b"HTTP/1.1 407 Proxy Authentication Required\r\n\r\n").await.ok()?;
+                    return None;
+                }
+                if !head.starts_with("CONNECT echo.test:7 ") {
+                    stream.write_all(b"HTTP/1.1 502 Bad Gateway\r\n\r\n").await.ok()?;
+                    return None;
+                }
+                let mut to = TcpStream::connect(echo).await.ok()?;
+                stream.write_all(b"HTTP/1.1 200 OK\r\n\r\n").await.ok()?;
+                tokio::io::copy_bidirectional(&mut stream, &mut to).await.ok()?;
+                Some(())
+            });
+        }
+    });
+    at
+}
+
+async fn local_echo() -> SocketAddr {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let at = listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        while let Ok((mut stream, _)) = listener.accept().await {
+            tokio::spawn(async move {
+                let mut piece = [0u8; 4096];
+                while let Ok(n) = stream.read(&mut piece).await {
+                    if n == 0 || stream.write_all(&piece[..n]).await.is_err() {
+                        break;
+                    }
+                }
+            });
+        }
+    });
+    at
+}
+
+fn proxy(kind: Kind, at: SocketAddr, pass: &str) -> Way {
+    Way::Proxy(Proxy { kind, host: at.ip().to_string(), port: at.port(), user: "me".to_string(), pass: pass.to_string() })
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_proxy_carries_and_never_leaks() {
+    let echo = local_echo().await;
+    let outside = outside().await;
+    for kind in [Kind::Socks5, Kind::Http] {
+        let at = if kind == Kind::Socks5 { socks(echo).await } else { http_proxy(echo).await };
+        let vpn = Vpn::open(Settings { way: proxy(kind, at, "secret"), never_without: true, home_direct: false }).await.unwrap();
+        // By name: only the proxy knows where echo.test is.
+        let (code, head, mut stream) = connect(&vpn, "echo.test:7").await;
+        assert_eq!(code, 200, "{kind:?} {head}");
+        assert!(echoes(&mut stream, b"hello through the proxy").await);
+        assert!(vpn.status().up);
+        // The proxy cannot reach it: an error, and the proxy still counts as up.
+        let (code, _, _) = connect(&vpn, "elsewhere.test:7").await;
+        assert_eq!(code, 502);
+        assert!(vpn.status().up);
+        // A place the direct way reaches is asked of the proxy, which here does not know it.
+        if let Some(outside) = &outside {
+            let (code, _, _) = connect(&vpn, &outside.at.to_string()).await;
+            assert_eq!(code, 502);
+            assert_eq!(outside.came.load(Ordering::SeqCst), 0, "it went straight");
+        }
+        drop(vpn);
+
+        // The wrong password: the proxy refuses, and nothing goes without it.
+        let vpn = Vpn::open(Settings { way: proxy(kind, at, "wrong"), never_without: true, home_direct: false }).await.unwrap();
+        let to = outside.as_ref().map(|outside| outside.at.to_string()).unwrap_or("echo.test:7".to_string());
+        let (code, head, _) = connect(&vpn, &to).await;
+        assert_eq!(code, 503, "{kind:?} {head}");
+        assert!(!vpn.status().up);
+        if let Some(outside) = &outside {
+            assert_eq!(outside.came.load(Ordering::SeqCst), 0, "it leaked");
+        }
+    }
+
+    // A proxy that is not there.
+    let gone = TcpListener::bind("127.0.0.1:0").await.unwrap().local_addr().unwrap();
+    let Some(outside) = outside else { return };
+    let vpn = Vpn::open(Settings { way: proxy(Kind::Socks5, gone, ""), never_without: true, home_direct: false }).await.unwrap();
+    let (code, _, _) = connect(&vpn, &outside.at.to_string()).await;
+    assert_eq!(code, 503);
+    assert_eq!(outside.came.load(Ordering::SeqCst), 0, "it leaked");
+    drop(vpn);
+    // Without the rule, the same moment goes straight.
+    let vpn = Vpn::open(Settings { way: proxy(Kind::Socks5, gone, ""), never_without: false, home_direct: false }).await.unwrap();
+    let (code, _, mut stream) = connect(&vpn, &outside.at.to_string()).await;
+    assert_eq!(code, 200);
+    assert!(echoes(&mut stream, b"straight").await);
+    assert_eq!(outside.came.load(Ordering::SeqCst), 1);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_address_a_server_sees() {
+    // A STUN server over TCP, answering with the address it saw.
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let at = listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        while let Ok((mut stream, from)) = listener.accept().await {
+            let mut ask = [0u8; 20];
+            if stream.read_exact(&mut ask).await.is_err() {
+                continue;
+            }
+            let IpAddr::V4(ip) = from.ip() else { continue };
+            let mut reply = vec![0x01, 0x01, 0x00, 0x0c];
+            reply.extend_from_slice(&ask[4..20]);
+            reply.extend_from_slice(&[0x00, 0x20, 0x00, 0x08, 0x00, 0x01, 0, 0]);
+            reply.extend(ip.octets().iter().zip(&ask[4..8]).map(|(b, m)| b ^ m));
+            let _ = stream.write_all(&reply).await;
+        }
+    });
+    let mut stream = TcpStream::connect(at).await.unwrap();
+    assert_eq!(erevos_vpn::stun::seen(&mut stream).await.unwrap(), IpAddr::V4(Ipv4Addr::LOCALHOST));
+}

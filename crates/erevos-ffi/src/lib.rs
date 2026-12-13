@@ -695,6 +695,93 @@ pub mod tor {
     }
 }
 
+/// The VPN for the app alone (crates/erevos-vpn), for the Android app. Requests and answers are JSON.
+#[cfg(feature = "tor")]
+pub mod vpn {
+    use super::Result;
+    use serde_json::{json, Value};
+
+    fn asked(bytes: &[u8]) -> Result<Value> {
+        serde_json::from_slice(bytes).map_err(|_| "not JSON".to_string())
+    }
+
+    fn word<'a>(of: &'a Value, name: &str) -> &'a str {
+        of.get(name).and_then(Value::as_str).unwrap_or("")
+    }
+
+    fn port(of: &Value) -> Result<u16> {
+        of.get("port").and_then(Value::as_u64).and_then(|port| u16::try_from(port).ok()).filter(|port| *port != 0).ok_or_else(|| "bad-port".to_string())
+    }
+
+    /// Starts the VPN, in place of the one running. `settings`: `{"kind": "wire", "conf": the
+    /// file's text}` or `{"kind": "socks5" | "https", "host", "port", "user", "pass"}`, with
+    /// `"never"` (never without the VPN) and `"home"` (home devices outside it). Answers the
+    /// door: `{"port", "token"}`. A file that cannot be read fails with its word (`no-peer`, ...).
+    pub fn start(settings: &[u8]) -> Result<Vec<u8>> {
+        let settings = asked(settings)?;
+        let way = match word(&settings, "kind") {
+            "wire" => erevos_vpn::Way::Wire(erevos_vpn::parse_conf(word(&settings, "conf")).map_err(|e| e.word().to_string())?),
+            kind @ ("socks5" | "https") => {
+                let host = word(&settings, "host").trim();
+                if host.is_empty() || host.len() > 253 {
+                    return Err("bad-host".to_string());
+                }
+                erevos_vpn::Way::Proxy(erevos_vpn::Proxy {
+                    kind: if kind == "socks5" { erevos_vpn::Kind::Socks5 } else { erevos_vpn::Kind::Https },
+                    host: host.to_string(),
+                    port: port(&settings)?,
+                    user: word(&settings, "user").to_string(),
+                    pass: word(&settings, "pass").to_string(),
+                })
+            }
+            _ => return Err("bad-kind".to_string()),
+        };
+        let never_without = settings.get("never").and_then(Value::as_bool).unwrap_or(true);
+        let home_direct = settings.get("home").and_then(Value::as_bool).unwrap_or(false);
+        let (port, token) = erevos_vpn::start(erevos_vpn::Settings { way, never_without, home_direct }).map_err(|e| e.to_string())?;
+        Ok(json!({ "port": port, "token": token }).to_string().into_bytes())
+    }
+
+    /// How it is: `{"on": false}`, or `{"on": true, "kind", "up", "handshake" (seconds since),
+    /// "rtt" (ms), "sent", "received", "endpoint", "names", "port"}`.
+    pub fn status() -> String {
+        match erevos_vpn::status() {
+            None => json!({ "on": false }).to_string(),
+            Some(now) => json!({
+                "on": true,
+                "kind": now.kind,
+                "up": now.up,
+                "handshake": now.handshake.map(|since| since.as_secs()),
+                "rtt": now.rtt,
+                "sent": now.sent,
+                "received": now.received,
+                "endpoint": now.endpoint,
+                "names": now.names,
+                "port": now.port,
+            })
+            .to_string(),
+        }
+    }
+
+    /// The address a call server sees (`{"host", "port", "through": true or false}`, STUN over
+    /// TCP): through the VPN, or straight.
+    pub fn seen(ask: &[u8]) -> Result<Vec<u8>> {
+        let ask = asked(ask)?;
+        let through = ask.get("through").and_then(Value::as_bool).unwrap_or(true);
+        let ip = erevos_vpn::seen(word(&ask, "host"), port(&ask)?, through).map_err(|e| e.to_string())?;
+        Ok(ip.to_string().into_bytes())
+    }
+
+    /// Try the server again now.
+    pub fn again() {
+        erevos_vpn::again();
+    }
+
+    pub fn stop() {
+        erevos_vpn::stop();
+    }
+}
+
 /// Nostr for message text (crates/erevos-nostr): the keys each contact gets of its own, and the
 /// events that carry sealed packets to Nostr relays.
 pub mod nostr {

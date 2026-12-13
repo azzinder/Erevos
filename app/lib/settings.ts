@@ -193,6 +193,8 @@ export const SETTINGS: SettingsGroup[] = [
       { id: 'relay', title: mark('Server'), detail: mark('Your server: its address, its token and invites'), href: '/chat?setup=relay', when: uses('erevos') },
       { id: 'home-relay', title: mark('Home server'), detail: mark('A second server contacts write to while yours is down'), href: '/home-relay', when: uses('erevos') },
       { id: 'tor', title: mark('Tor'), detail: mark('Reach the servers through Tor: off, unless changed'), href: '/tor', when: phoneUses('erevos', 'nostr') },
+      // Everywhere: the web app's screen says why a browser has none of its own (app/vpn.tsx).
+      { id: 'vpn', title: mark('VPN of the app'), detail: mark('Only Erevos goes through your VPN: off, unless set'), href: '/vpn' },
       // Also where there is no Tor: Nostr is reached straight there (lib/nostr.ts).
       { id: 'nostr', title: mark('Nostr'), detail: mark('Texts through public Nostr servers: on, unless changed'), href: '/nostr', when: uses('erevos') },
       { id: 'matrix', title: mark('Matrix'), detail: mark('Chats with people on Matrix: encrypted, not anonymous'), href: '/matrix', when: uses('matrix') },

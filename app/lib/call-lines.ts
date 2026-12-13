@@ -82,10 +82,11 @@ export function shownLine(text: string): string {
   if (!text.startsWith(PREFIX)) return text;
   const line = text.slice(PREFIX.length);
   // Missed while in another call, or as calls were off (INVISIBLE, lib/modes.ts CALLS_OFF_LINE).
-  const missed = /^Missed (.+?)(, while in another call|, in INVISIBLE)?$/.exec(line);
+  const missed = /^Missed (.+?)(, while in another call|, in INVISIBLE|, with the VPN on)?$/.exec(line);
   if (missed && MISSED[missed[1]]) {
     const shown = t(MISSED[missed[1]]);
     if (!missed[2]) return PREFIX + shown;
+    if (missed[2] === ', with the VPN on') return PREFIX + t('{missed}, with the VPN on', { missed: shown });
     return PREFIX + (missed[2] === ', in INVISIBLE' ? t('{missed}, in INVISIBLE', { missed: shown }) : t('{missed}, while in another call', { missed: shown }));
   }
   const comma = line.indexOf(', ');

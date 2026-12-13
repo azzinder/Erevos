@@ -5,6 +5,7 @@
 import { directNow, directOf } from './direct';
 import { t } from './i18n';
 import { throughTor, type TorWay } from './relay';
+import { vpnOn } from './vpn-now';
 
 // How much of this phone's internet address (its IP address) a space shows: one of three, chosen at
 // the top of Settings (components/mode-picker.tsx), each space its own.
@@ -45,18 +46,38 @@ export function modeNow(): Mode {
   return directNow() ? 'speed' : 'anonymous';
 }
 
-/** Whether calls are off now: INVISIBLE, as a call never goes through Tor. */
+/**
+ * Whether calls are off now: INVISIBLE, as a call never goes through Tor; or the app's own VPN is
+ * on (lib/vpn.ts), as a call does not go through it yet and would go around it.
+ */
 export function callsOff(): boolean {
-  return throughTor();
+  return throughTor() || vpnOn();
 }
 
 /** What a call tried while calls are off says: why there is none, and how to have them again. */
 export function callsOffNote(): string {
+  if (vpnOn() && !throughTor()) {
+    return t('No calls while the VPN of the app is on: a call does not go through it yet, and would show your internet address. To call, turn the VPN off in Settings, Server and networks.');
+  }
   return t('No calls in INVISIBLE: a call would show your internet address. To call, choose ANONYMOUS or SPEED at the top of Settings.');
+}
+
+/** What is said when a contact tried to call while calls are off: it did not ring, and why. */
+export function callsOffMissed(name: string): string {
+  if (vpnOn() && !throughTor()) {
+    return t('{name} tried to call. While the VPN of the app is on no call rings, as a call does not go through it yet. To take calls, turn the VPN off in Settings, Server and networks.', { name });
+  }
+  return t('{name} tried to call. In INVISIBLE no call rings, as a call would show your internet address. To take calls, choose ANONYMOUS or SPEED at the top of Settings.', { name });
 }
 
 /** How the line of a call that did not ring here, as calls were off, ends (lib/call-lines.ts). */
 export const CALLS_OFF_LINE = ', in INVISIBLE';
+/** The same, when it was the app's VPN that had them off. */
+export const CALLS_VPN_LINE = ', with the VPN on';
+/** The one that is true now. */
+export function callsOffLine(): string {
+  return vpnOn() && !throughTor() ? CALLS_VPN_LINE : CALLS_OFF_LINE;
+}
 
 /** What a screen that changed the mode by the way says, as the Tor and Nostr screens do: the mode now, and what it means. */
 export function modeSaid(mode: Mode): string {

@@ -2425,6 +2425,41 @@ zum Beispiel einer zu Hause und einer bei einem Freund. Kontakte probieren sie i
 holt ab, was bei jedem ankommt. Dein Kontaktlink nennt die weiteren nur, solange er kurz genug für einen QR-Code bleibt;
 der Rest erreicht deine Kontakte mit deiner nächsten Nachricht. Ein Kontakt mit einem älteren Erevos nutzt nur den ersten.
 
+## VPN der App {#vpn}
+
+Unter **Einstellungen** → **Server und Netze** → **VPN der App** schickt Erevos alles, was es sendet, über
+deinen eigenen VPN-Anbieter, während der Rest des Telefons weiterläuft wie bisher: Es braucht kein VPN für das ganze
+Telefon, und eines, das du dort vielleicht schon hast, wird nicht ersetzt. Die Server sehen dann die Adresse des VPN,
+nicht deine. Eine Einstellung für die ganze App: Jeder Bereich und seine versteckten Chats gehen denselben Weg. Es
+ist aus, solange du es nicht einrichtest.
+
+1. Tippe auf **.conf-Datei wählen** oder **QR-Code scannen**: Dein VPN-Anbieter gibt dir eine
+   WireGuard-Konfiguration als kleine Datei oder als QR-Code (Proton VPN, Mullvad und andere; auch dein eigener Server).
+2. Oder gib unter **Proxy** Adresse und Port eines SOCKS5- oder HTTPS-Proxys ein, mit Name und Passwort, falls er
+   sie verlangt, und tippe auf **Testen und speichern**: Ein Proxy, der nicht antwortet, bleibt nicht an.
+3. Schalte den Schalter oben ein. Er zeigt **Verbunden**, sobald das VPN antwortet.
+4. Tippe auf **Jetzt prüfen**, um zu sehen, welche Adresse der Anruf-Server sieht: Das steht dort erst, wenn gefragt wurde. In einem Bereich, in dem Tor an ist, fragt es nicht: Dort sieht der Server keine der beiden Adressen.
+
+- **Nie ohne VPN** ist an, solange du es nicht ausschaltest: Fällt das VPN aus, geht nichts hinaus, was
+  du sendest, wartet verschlüsselt auf dem Telefon, und ein Banner sagt es, mit **Neu verbinden**. Ist es aus,
+  geht Erevos direkt, solange das VPN ausgefallen ist, und die Server sehen deine Internetadresse. Zwei Dinge hält es nicht zurück: In einem Bereich, in dem [Tor](#tor) an ist, erreicht Tor sein eigenes Netz auch dann direkt, und bei einer WireGuard-Datei, die nur einige Adressen durch das VPN schickt, gehen die übrigen direkt, wie die Datei es verlangt.
+- **Was hindurchgeht:** Nachrichten, Fotos und Dateien, Karten, Backups auf einen Server und Updates.
+- **Anrufe gehen noch nicht hindurch.** Damit ein Anruf nie deine Internetadresse zeigt, gibt es keine Anrufe,
+  solange das VPN an ist: Ein eingehender Anruf wird als verpasst vermerkt, mit dem Grund. Schalte zum Anrufen
+  zuerst das VPN aus.
+- **Tor geht noch nicht hindurch:** In einem Bereich, in dem [Tor](#tor) an ist, erreicht Tor sein eigenes Netz
+  direkt, wie bisher. Telefone in der Nähe, deine eigenen Geräte im selben WLAN und LoRa nutzen das Internet
+  gar nicht.
+- **Geräte zu Hause außerhalb des VPN**, aus, solange du es nicht einschaltest, erreicht die Adressen deines Heimnetzes
+  direkt: einen Server oder eine Festplatte zu Hause, die ein VPN meist nicht erreichen kann.
+- **Auf einem Computer** nimmt die Desktop-App einen SOCKS5- oder HTTPS-Proxy, noch keine WireGuard-Datei, und dort
+  geht nie etwas an einem Proxy vorbei, der nicht antwortet. **In einem Browser** kann Erevos kein VPN für sich
+  einrichten: Nutze die Browser-Erweiterung deines VPN-Anbieters, die dasselbe nur für den Browser tut.
+
+**Warum:** Ein VPN für das ganze Telefon schickt jede App hindurch, und Android erlaubt nur eines zur selben Zeit.
+Dieses ist nur für Erevos, also funktioniert es neben jedem anderen oder ohne eines. Die Datei enthält deinen
+Schlüssel: Erevos bewahrt sie verschlüsselt auf, nur auf diesem Gerät, und kein Backup nimmt sie mit.
+
 ## Über Tor {#tor}
 
 Unter **Einstellungen** → **Server und Netze** → **Tor** wählt **Was über Tor geht**, welche Anfragen dieses Bereichs

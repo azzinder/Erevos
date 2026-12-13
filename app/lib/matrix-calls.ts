@@ -10,7 +10,7 @@ import { lang, t } from './i18n';
 import { randomBytes, toHex } from './crypto';
 import { addMatrixCallLine, sendEvent, setCallHandler, setRoomTap, type CallEvent, type Json, type MatrixState } from './matrix';
 import { CALL_MEMBER, hostWidget, type WidgetHost, type WidgetMessage, type WidgetNews } from './matrix-widget';
-import { callsOff, callsOffNote, CALLS_OFF_LINE } from './modes';
+import { callsOff, callsOffLine, callsOffNote } from './modes';
 import { placeNetworkRang } from './network-notices';
 import { onTorWay } from './relay';
 
@@ -229,7 +229,7 @@ export function matrixCallLine(call: MatrixCall, now = Date.now()): string {
   if (call.end === 'elsewhere') return `${kind}, answered on another device`;
   if (call.end === 'declined') return `${kind}, turned down`;
   if (call.end === 'busy') return `Missed ${kind.toLowerCase()}, while in another call`;
-  if (call.end === 'off') return `Missed ${kind.toLowerCase()}${CALLS_OFF_LINE}`;
+  if (call.end === 'off') return `Missed ${kind.toLowerCase()}${callsOffLine()}`;
   if (call.outgoing) return `${kind}, not answered`;
   return `Missed ${kind.toLowerCase()}`;
 }

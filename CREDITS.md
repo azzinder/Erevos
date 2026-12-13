@@ -662,7 +662,7 @@ Electron, which the computer app runs on, and the packages it needs (`desktop/pa
 
 ### Rust crates
 
-The core of the app, the relay and the Tor connection are written in Rust. Every crate in `Cargo.lock` but Erevos's own. 723 crates.
+The core of the app, the relay and the Tor connection are written in Rust. Every crate in `Cargo.lock` but Erevos's own. 735 crates.
 
 | Crate | Version | Licence |
 | --- | --- | --- |
@@ -708,6 +708,7 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [bindgen](https://github.com/rust-lang/rust-bindgen) | 0.72.1 | BSD-3-Clause |
 | [bit-set](https://github.com/contain-rs/bit-set) | 0.8.0 | Apache-2.0 OR MIT |
 | [bit-vec](https://github.com/contain-rs/bit-vec) | 0.8.0 | Apache-2.0 OR MIT |
+| [bitflags](https://github.com/bitflags/bitflags) | 1.3.2 | MIT OR Apache-2.0 |
 | [bitflags](https://github.com/bitflags/bitflags) | 2.13.2 | MIT OR Apache-2.0 |
 | [bitvec](https://github.com/bitvecto-rs/bitvec) | 1.1.1 | MIT |
 | [blake2](https://github.com/RustCrypto/hashes) | 0.10.6 | MIT OR Apache-2.0 |
@@ -718,6 +719,7 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [block-buffer](https://github.com/RustCrypto/utils) | 0.12.1 | MIT OR Apache-2.0 |
 | [block-padding](https://github.com/RustCrypto/utils) | 0.4.2 | MIT OR Apache-2.0 |
 | [blowfish](https://github.com/RustCrypto/block-ciphers) | 0.10.0 | MIT OR Apache-2.0 |
+| [boringtun](https://github.com/cloudflare/boringtun) | 0.7.1 | BSD-3-Clause |
 | [bs58](https://github.com/Nullus157/bs58-rs) | 0.5.1 | MIT OR Apache-2.0 |
 | [bstr](https://github.com/BurntSushi/bstr) | 1.13.1 | MIT OR Apache-2.0 |
 | [bumpalo](https://github.com/fitzgen/bumpalo) | 3.20.4 | MIT OR Apache-2.0 |
@@ -795,6 +797,9 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [dary_heap](https://github.com/hanmertens/dary_heap) | 0.3.9 | MIT OR Apache-2.0 |
 | [dashmap](https://github.com/xacrimon/dashmap) | 6.2.1 | MIT |
 | [data-encoding](https://github.com/ia0/data-encoding) | 2.11.1 | MIT |
+| [defmt](https://github.com/knurling-rs/defmt) | 1.2.0 | MIT OR Apache-2.0 |
+| [defmt-macros](https://github.com/knurling-rs/defmt) | 1.2.0 | MIT OR Apache-2.0 |
+| [defmt-parser](https://github.com/knurling-rs/defmt) | 1.1.0 | MIT OR Apache-2.0 |
 | [delegate](https://github.com/kobzol/rust-delegate) | 0.13.5 | MIT OR Apache-2.0 |
 | [der](https://github.com/RustCrypto/formats/tree/master/der) | 0.7.10 | Apache-2.0 OR MIT |
 | [der](https://github.com/RustCrypto/formats) | 0.8.3 | Apache-2.0 OR MIT |
@@ -893,6 +898,7 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [group](https://github.com/zkcrypto/group) | 0.13.0 | MIT OR Apache-2.0 |
 | [group](https://github.com/zkcrypto/group) | 0.14.0 | MIT OR Apache-2.0 |
 | [half](https://github.com/VoidStarKat/half-rs) | 2.7.1 | MIT OR Apache-2.0 |
+| [hash32](https://github.com/japaric/hash32) | 0.3.1 | MIT OR Apache-2.0 |
 | [hashbrown](https://github.com/rust-lang/hashbrown) | 0.12.3 | MIT OR Apache-2.0 |
 | [hashbrown](https://github.com/rust-lang/hashbrown) | 0.14.5 | MIT OR Apache-2.0 |
 | [hashbrown](https://github.com/rust-lang/hashbrown) | 0.15.5 | MIT OR Apache-2.0 |
@@ -902,6 +908,7 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [hax-lib](https://github.com/hacspec/hax) | 0.3.7 | Apache-2.0 |
 | [hax-lib-macros](https://github.com/hacspec/hax) | 0.3.7 | Apache-2.0 |
 | [hax-lib-macros-types](https://github.com/hacspec/hax) | 0.3.7 | Apache-2.0 |
+| [heapless](https://github.com/rust-embedded/heapless) | 0.9.4 | MIT OR Apache-2.0 |
 | [heck](https://github.com/withoutboats/heck) | 0.5.0 | MIT OR Apache-2.0 |
 | [hermit-abi](https://github.com/hermit-os/hermit-rs) | 0.5.3 | MIT OR Apache-2.0 |
 | [hex](https://github.com/KokaKiwi/rust-hex) | 0.4.3 | MIT OR Apache-2.0 |
@@ -944,6 +951,9 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [inout](https://github.com/RustCrypto/utils) | 0.1.4 | MIT OR Apache-2.0 |
 | [inout](https://github.com/RustCrypto/utils) | 0.2.6 | MIT OR Apache-2.0 |
 | [inventory](https://github.com/dtolnay/inventory) | 0.3.25 | MIT OR Apache-2.0 |
+| [ip_network](https://github.com/JakubOnderka/ip_network) | 0.4.1 | BSD-2-Clause |
+| [ip_network_table](https://github.com/JakubOnderka/ip_network_table) | 0.2.0 | BSD-2-Clause |
+| [ip_network_table-deps-treebitmap](https://github.com/JakubOnderka/treebitmap) | 0.5.0 | MIT |
 | [ipnet](https://github.com/krisprice/ipnet) | 2.12.2 | MIT OR Apache-2.0 |
 | [iprange](https://github.com/sticnarf/iprange-rs) | 0.6.7 | MIT |
 | [itertools](https://github.com/rust-itertools/itertools) | 0.13.0 | MIT OR Apache-2.0 |
@@ -999,6 +1009,7 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [log](https://github.com/rust-lang/log) | 0.4.35 | MIT OR Apache-2.0 |
 | [macro_rules_attribute](https://github.com/danielhenrymantilla/macro_rules_attribute-rs) | 0.2.3 | Apache-2.0 OR MIT OR Zlib |
 | [macro_rules_attribute-proc_macro](https://github.com/danielhenrymantilla/macro_rules_attribute-rs) | 0.2.3 | Apache-2.0 OR MIT OR Zlib |
+| [managed](https://github.com/m-labs/rust-managed) | 0.8.0 | 0BSD |
 | [matrix-pickle](https://github.com/matrix-org/matrix-pickle) | 0.2.3 | Apache-2.0 |
 | [matrix-pickle-derive](https://github.com/matrix-org/matrix-pickle) | 0.2.3 | Apache-2.0 |
 | [md5](https://github.com/stainless-steel/md5) | 0.8.1 | Apache-2.0 OR MIT |
@@ -1194,6 +1205,7 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 | [slotmap](https://github.com/orlp/slotmap) | 1.1.1 | Zlib |
 | [slotmap-careful](https://gitlab.torproject.org/tpo/core/arti) | 0.9.1 | MIT OR Apache-2.0 |
 | [smallvec](https://github.com/servo/rust-smallvec) | 1.16.5 | MIT OR Apache-2.0 |
+| [smoltcp](https://github.com/smoltcp-rs/smoltcp) | 0.14.0 | 0BSD |
 | [socket2](https://github.com/rust-lang/socket2) | 0.6.5 | MIT OR Apache-2.0 |
 | [spin](https://github.com/mvdnes/spin-rs) | 0.9.9 | MIT |
 | [spki](https://github.com/RustCrypto/formats/tree/master/spki) | 0.7.3 | Apache-2.0 OR MIT |

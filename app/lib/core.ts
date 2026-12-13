@@ -119,6 +119,12 @@ export interface Core {
   torStart?(bridges: string): Promise<void>;
   torStatus?(): Promise<string>;
   torStop?(): Promise<void>;
+  /** The VPN for the app alone (crates/erevos-vpn, lib/vpn.ts): only in the Android app, and not in a build made before it. Settings, status and the question are JSON. */
+  vpnStart?(settings: string): Promise<void>;
+  vpnStop?(forget: boolean): Promise<void>;
+  vpnStatus?(): Promise<string>;
+  vpnAgain?(): Promise<void>;
+  vpnSeen?(ask: string): Promise<string>;
   torRequest?(url: string, token: string, message: Uint8Array): Promise<Uint8Array>;
   torOpen?(url: string, token: string): Promise<Uint8Array>;
   torCall?(id: Uint8Array, message: Uint8Array): Promise<Uint8Array>;
@@ -258,6 +264,13 @@ export function relaySeal(relayKey: Uint8Array, senderId: Uint8Array, message: U
 /** Whether this build can reach relays through Tor. */
 export function canTor(): boolean {
   return typeof core?.torRequest === 'function';
+}
+
+/** The core's VPN calls (lib/vpn.ts), or null in a build that has none: any but the Android app. */
+export function vpnCore(): Required<Pick<Core, 'vpnStart' | 'vpnStop' | 'vpnStatus' | 'vpnAgain' | 'vpnSeen'>> | null {
+  const it = core;
+  if (!it?.vpnStart || !it.vpnStop || !it.vpnStatus || !it.vpnAgain || !it.vpnSeen) return null;
+  return { vpnStart: it.vpnStart.bind(it), vpnStop: it.vpnStop.bind(it), vpnStatus: it.vpnStatus.bind(it), vpnAgain: it.vpnAgain.bind(it), vpnSeen: it.vpnSeen.bind(it) };
 }
 
 /** The core's Tor calls, or an error saying this build has none. */

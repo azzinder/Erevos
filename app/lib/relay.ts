@@ -386,6 +386,11 @@ export function setThroughTor(way: TorWay): void {
   if (way !== was) torWayListeners.forEach((listener) => listener());
 }
 
+/** The app's own VPN went on or off (lib/vpn.ts): the same listeners hear it, as every connection open now goes the wrong way. */
+export function wayOutChanged(): void {
+  torWayListeners.forEach((listener) => listener());
+}
+
 /** Calls `listener` each time the way changes, as the connections it chose may now go the wrong way. Returns how to stop. */
 export function onTorWay(listener: () => void): () => void {
   torWayListeners.add(listener);

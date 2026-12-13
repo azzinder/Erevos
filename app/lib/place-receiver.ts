@@ -16,7 +16,7 @@ import { toBase64Url, type Received } from './e2e';
 import { sendCopies } from './fanout';
 import { isGroupPacket } from './groups';
 import { hiddenRinging, setHiddenRinging } from './hidden-ring';
-import { callsOff, CALLS_OFF_LINE } from './modes';
+import { callsOff, callsOffLine } from './modes';
 import { nostrKeysChanged, nostrReady, readNostr } from './nostr';
 import { nostrReaderOf, sendNostrAgain } from './nostr-chats';
 import { forgetPlaceChats, placeChats } from './place-chats';
@@ -201,7 +201,7 @@ onTorWay(() => {
   for (const [pocket, held] of calls) {
     for (const h of held) {
       if (h.timer) clearTimeout(h.timer);
-      h.miss?.(CALLS_OFF_LINE);
+      h.miss?.(callsOffLine());
     }
     const ringing = hiddenRinging();
     if (ringing && ringing.space === openSpace && ringing.pocket === pocket) setHiddenRinging(null);
@@ -613,7 +613,7 @@ async function heard(run: Run, chats: SpaceChats, received: Extract<Received, { 
       } else if (callsOff()) {
         // INVISIBLE (lib/modes.ts): it rings not even with no name, as it could not be answered.
         // Kept as missed at once, its line says why.
-        missed(received, CALLS_OFF_LINE);
+        missed(received, callsOffLine());
       } else {
         const entry: Held = { received, timer: null, miss: (why) => missed(received, why) };
         entry.timer = setTimeout(

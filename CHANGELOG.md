@@ -12,6 +12,13 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **VPN of the app** (#218): under Settings → Server and networks, Erevos alone goes out through your own VPN
+  provider, and the rest of the phone goes on as it was: a WireGuard file or QR code from your provider (Proton VPN,
+  Mullvad, your own server), or a SOCKS5 or HTTPS proxy. The servers then see the address of the VPN, not yours.
+  **Never without the VPN** is on unless you turn it off: when the VPN is down nothing goes out, what you send
+  waits, and a banner says so. Calls do not go through it yet, so there are none while it is on; Tor does not go
+  through it yet either, and in a space where Tor is on it reaches its own network straight even while the VPN is down. The desktop app takes a proxy, not a WireGuard file yet; in a browser, use your VPN
+  provider's extension.
 - **Home's top lines go up after unlocking too** (#219): just after the app was unlocked, Unread, the Ways and the
   pinned faces stayed in view until the home was switched between List and Map. They now move up a moment after
   home shows, as they do every other time.

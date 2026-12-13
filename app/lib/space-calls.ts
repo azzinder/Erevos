@@ -7,7 +7,7 @@ import { soon } from './call';
 import { callLineMessage, CONTACT_PREFIX, type CallPlace } from './calls';
 import { callRelay, relayKey } from './relay';
 import { canRelaySeal } from './core';
-import { callHelpers, directNow } from './direct';
+import { callHelpers, linksNow } from './direct';
 import { toBase64Url, type E2E } from './e2e';
 import { nearby } from './nearby';
 import { nostrReady } from './nostr';
@@ -64,7 +64,7 @@ async function settings() {
 
 // Whether a call with a contact may connect directly: Direct connections on, and their chat not set
 // to go only through Tor, which a call straight between the phones would undo.
-const directWith = (e2e: E2E, identity: string): boolean => directNow() && !e2e.torChat(identity);
+const directWith = (e2e: E2E, identity: string): boolean => linksNow() && !e2e.torChat(identity);
 
 export const spaceCalls: CallPlace = {
   async send(identity, signal) {

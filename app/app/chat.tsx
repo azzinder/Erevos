@@ -61,6 +61,7 @@ import { chatText, exportAsked, exportName, importedWritten } from '../lib/chat-
 import { note as noteLog } from '../lib/debug-log';
 import { FileViewer, openRefWith, shownOf, useShownPhotos } from '../components/attachment';
 import { useGoesShown } from '../components/goes-banner';
+import { useVpnNow } from '../components/vpn-banner';
 import { CLEAR_BAR_WRAP, ClearActions } from '../components/clear-word';
 import { ComposerPanel, DraftComposer, IconButton, useDraft, type ComposerTile, type ComposerWay, type SendWay } from '../components/composer';
 import { ConnectPicker, useCanConnect } from '../components/connect-picker';
@@ -744,6 +745,13 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const waysRead = useWays(WAYS_EVERY);
   const goesRead = !hiddenKey && waysRead ? whatGoes(waysRead.input) : null;
   const goesShown = useGoesShown(goesRead?.goes ?? null);
+  // The VPN of the app is down, and nothing goes without it (#218): the strip above the message bar says so.
+  const vpnShown = useVpnNow();
+  const vpnWaits = vpnShown.state === 'down' && vpnShown.never;
+  const [vpnHidden, setVpnHidden] = useState(false);
+  useEffect(() => {
+    if (!vpnWaits) setVpnHidden(false);
+  }, [vpnWaits]);
   const [goesHidden, setGoesHidden] = useState(0);
   // With no chat open, New chat's pages (components/new-chat-doors.tsx): its first one asks where
   // the other person is, and each answer, and each of the three small buttons under them, is a
@@ -9485,7 +9493,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   : null
               }
               waiting={
-                (goesShown.shown === 'texts' || goesShown.shown === 'none') && goesShown.shownAt !== goesHidden
+                vpnWaits && !vpnHidden
+                  ? {
+                      line: t('Waiting for the VPN. You can write as usual: what you send waits here, encrypted, and goes by itself once the VPN is back.'),
+                      onClose: () => setVpnHidden(true),
+                    }
+                  : (goesShown.shown === 'texts' || goesShown.shown === 'none') && goesShown.shownAt !== goesHidden
                   ? {
                       line:
                         goesShown.shown === 'texts'

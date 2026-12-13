@@ -10,6 +10,8 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+# What goes straight goes the VPN's way when the app's own VPN runs.
+erevos-vpn = { path = "../erevos-vpn" }
 arti-client = { version = "0.48", default-features = false, features = ["tokio", "rustls", "compression", "onion-service-client", "static-sqlite", "bridge-client", "pt-client"] }
 tor-config = { version = "0.48", default-features = false }
 tor-rtcompat = { version = "0.48", default-features = false, features = ["tokio", "rustls"] }

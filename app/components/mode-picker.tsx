@@ -22,6 +22,7 @@ import { useColors } from '../theme/context';
 import { CloseIcon, PhoneIcon } from './icons';
 import { SeesMark, seesColor } from './sees-mark';
 import { Card, Text, TextButton } from './ui';
+import { useVpnNow } from './vpn-banner';
 
 // The three modes (lib/modes.ts): how much of this phone's internet address the open space shows,
 // as Settings shows them at its top and their screen (app/direct.tsx) does, in the words of the
@@ -162,6 +163,7 @@ function ModeRow({ mode, chosen, faint, onPress }: { mode: Mode; chosen: boolean
 export function ModePicker({ more }: { more?: () => void }) {
   const colors = useColors();
   const mode = useMode();
+  const vpn = useVpnNow();
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
 
@@ -196,6 +198,11 @@ export function ModePicker({ more }: { more?: () => void }) {
       <Text variant="caption" tone="muted">
         {t('Messages are always encrypted. Each space has its own choice.')}
       </Text>
+      {vpn.state !== 'off' ? (
+        <Text variant="caption" tone="muted">
+          {t('The VPN of the app is on: whatever goes straight to a server goes through the VPN first, so the server sees the address of the VPN, not yours. While it is on there are no calls.')}
+        </Text>
+      ) : null}
       {note ? (
         <Text variant="caption" color={colors.warning}>
           {note}

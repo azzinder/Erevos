@@ -12,6 +12,9 @@ if (Platform.OS === 'android') {
   // What hooks into the rest as it loads runs first, as when Erevos starts with its screens (lib/startup-hooks.ts).
   AppRegistry.registerHeadlessTask('ErevosBoot', () => () => {
     require('./lib/startup-hooks');
-    return require('./lib/background').startBootNotices();
+    // The VPN of the app first: nothing is asked of a server before it runs again (lib/vpn.ts).
+    return require('./lib/vpn')
+      .startVpn()
+      .then(() => require('./lib/background').startBootNotices());
   });
 }

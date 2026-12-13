@@ -3,6 +3,8 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import type { Connection, Rtc, Stream, Track } from './call';
+import { t } from './i18n';
+import { vpnOn } from './vpn-now';
 
 // WebRTC in the browser, for the web build. lib/webrtc.ts is the phone's. A camera is switched by
 // opening the next one the browser lists, whose track then takes the place of the one before on
@@ -22,7 +24,12 @@ async function open(deviceId: string): Promise<Track | null> {
 }
 
 export const rtc: Rtc = {
-  connect: (config) => new RTCPeerConnection(config) as unknown as Connection,
+  connect: (config) => {
+    // The last gate: a WebRTC connection goes around the app's own VPN, so while that is on none
+    // is made, whoever asks (lib/vpn.ts; calls and direct links are refused before this, with their own words).
+    if (vpnOn()) throw new Error(t('Not while the VPN of the app is on.'));
+    return new RTCPeerConnection(config) as unknown as Connection;
+  },
   media: async ({ audio, video }) =>
     (await navigator.mediaDevices.getUserMedia({ audio, video: video ? { facingMode: 'user', ...SIZE } : false })) as unknown as Stream,
   cameras: async () => (await cameraIds()).length,

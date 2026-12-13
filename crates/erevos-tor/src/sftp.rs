@@ -121,10 +121,10 @@ async fn reach(server: &Server) -> std::result::Result<(Handle<Seen>, String), R
             .map_err(|e| Refused::Unreached(format!("cannot reach {} through Tor: {e}", server.host)))?;
         Box::new(stream)
     } else {
-        let stream = tokio::net::TcpStream::connect((server.host.as_str(), server.port))
+        // Straight, or through the app's own VPN when it runs (erevos-vpn).
+        let stream = erevos_vpn::dial(server.host.as_str(), server.port)
             .await
             .map_err(|e| Refused::Unreached(format!("cannot reach {}: {e}", server.host)))?;
-        let _ = stream.set_nodelay(true);
         Box::new(stream)
     };
     let config = Arc::new(client::Config { inactivity_timeout: Some(IDLE), ..Default::default() });

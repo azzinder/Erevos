@@ -259,7 +259,7 @@ test("in INVISIBLE a closed hidden place's call rings not even with no name: kep
   const offer = receiver.slice(receiver.indexOf("if (call.kind === 'offer') {"));
   const off = offer.indexOf('} else if (callsOff()) {');
   assert.ok(off > 0 && off < offer.indexOf('ringListeners.forEach('), 'asked before it rings');
-  assert.match(offer.slice(off, off + 300), /missed\(received, CALLS_OFF_LINE\);/);
+  assert.match(offer.slice(off, off + 300), /missed\(received, callsOffLine\(\)\);/);
   // Matrix's alike (lib/matrix-calls.ts), before the place rings.
   const matrix = read('lib/matrix-calls.ts');
   const closed = matrix.slice(matrix.indexOf('function onClosedEvent('));

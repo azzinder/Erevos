@@ -1,0 +1,259 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// The VPN of the app (#218, lib/vpn.ts, lib/vpn-conf.ts, lib/vpn-now.ts): a provider's WireGuard
+// file read by the same rules as the core reads it (crates/erevos-vpn/src/conf.rs, the same files
+// and the same words); a kept setting made whole; what "Never without the VPN" holds; no call and
+// no link from phone to phone while it is on; and the places that keep anything from going out
+// before the VPN runs, or around it: read in the source, as nothing here can run them.
+// That nothing leaves the tunnel when the VPN is down is proved where it runs:
+// crates/erevos-vpn/tests/door.rs.
+// Run with: npm run check
+/// <reference types="node" />
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterEach, test } from 'node:test';
+
+import './secure-memory';
+import { directNow, linksNow, setDirect } from '../lib/direct';
+import { callsOff, callsOffLine, callsOffNote } from '../lib/modes';
+import { setNostr } from '../lib/nostr';
+import { setThroughTor } from '../lib/relay';
+import { bytesSaid, checkedVpn, hostFine, NO_VPN, seenAddress, stunPlace, usable, wireOf } from '../lib/vpn';
+import { CONF_ERRORS, confName, isIp, readConf } from '../lib/vpn-conf';
+import { onVpnNow, setVpnNow, vpnHolds, vpnNow, vpnOn } from '../lib/vpn-now';
+
+import { ROOT } from './words';
+
+const KEY_A = 'YEocP0e2o5fEtSW1rqfHh4HrHn6lIMVPTmPNj0lVSkE=';
+const KEY_B = 'xTIBA5rboUvnH4htodjb6e697QjLERt1NAB4mZqp8Dg=';
+// The file of crates/erevos-vpn/src/conf.rs's own checks.
+const USUAL = `[Interface]\n# Bouncing = 3\nPrivateKey = ${KEY_A}\nAddress = 10.2.0.2/32, fd00::2/128\nDNS = 10.2.0.1, vpn.example\nMTU = 1380\n\n[Peer]\nPublicKey = ${KEY_B}\nAllowedIPs = 0.0.0.0/0, ::/0\nEndpoint = nl.example.net:51820\nPersistentKeepalive = 30\n`;
+
+const source = (...path: string[]) => readFileSync(join(ROOT, ...path), 'utf8');
+
+afterEach(() => {
+  setVpnNow({ state: 'off', never: false });
+  setThroughTor('off');
+  setDirect(false);
+});
+
+test("a provider's file reads as the core reads it", () => {
+  const read = readConf(USUAL);
+  assert.ok(typeof read === 'object');
+  assert.deepEqual(read, { host: 'nl.example.net', port: 51820, addresses: ['10.2.0.2/32', 'fd00::2/128'], dns: ['10.2.0.1'], everything: true, allowed: ['0.0.0.0/0', '::/0'] });
+  const other = readConf(`\u{feff}[interface]\r\nprivatekey=${KEY_A}\r\nADDRESS=10.0.0.2\r\n[PEER]\r\npublickey=${KEY_B}\r\nPresharedKey = ${KEY_A}\r\nallowedips=10.0.0.0/24\r\nendpoint=[2001:db8::1]:443\r\n`);
+  assert.ok(typeof other === 'object');
+  assert.equal(other.host, '2001:db8::1');
+  assert.equal(other.port, 443);
+  // Only some networks: said to the person, as the rest goes straight.
+  assert.equal(other.everything, false);
+});
+
+test('a file that is not one says what is wrong, in the words the core says', () => {
+  const without = (line: string) => USUAL.split('\n').filter((l) => !l.startsWith(line)).join('\n');
+  const cases: [string, string][] = [
+    ['', 'no-interface'],
+    ['PrivateKey = x', 'no-interface'],
+    [without('PrivateKey'), 'no-private-key'],
+    [without('Address'), 'no-address'],
+    [without('PublicKey'), 'no-public-key'],
+    [without('Endpoint'), 'no-endpoint'],
+    [without('AllowedIPs'), 'no-allowed'],
+    [USUAL.replace(KEY_A, 'short'), 'bad-private-key'],
+    [USUAL.replace(KEY_B, 'AAAA'), 'bad-public-key'],
+    [USUAL.replace('10.2.0.2/32', '10.2.0.2/33'), 'bad-address'],
+    [USUAL.replace('0.0.0.0/0', 'everything'), 'bad-allowed'],
+    [USUAL.replace(':51820', ''), 'bad-endpoint'],
+    [USUAL.replace(':51820', ':0'), 'bad-endpoint'],
+    [USUAL.replace('1380', '90000'), 'bad-mtu'],
+    [USUAL.replace('10.2.0.1,', '10.2.0.999,'), 'bad-dns'],
+    [USUAL.replace('= 30', '= soon'), 'bad-keepalive'],
+    [`${USUAL}\n[Peer]\nPublicKey = ${KEY_B}\nAllowedIPs = 10.0.0.0/8\nEndpoint = b.example:1\n`, 'many-peers'],
+    [USUAL.split('[Peer]')[0], 'no-peer'],
+  ];
+  for (const [text, word] of cases) assert.equal(readConf(text), word, word);
+  // Every word the core can say has its sentence, and the core says no other.
+  const core = source('..', 'crates', 'erevos-vpn', 'src', 'conf.rs');
+  const said = [...core.matchAll(/=> "([a-z-]+)",/g)].map((m) => m[1]).sort();
+  assert.deepEqual(said, Object.keys(CONF_ERRORS).sort());
+});
+
+test('a file is named by its own name, or by its server', () => {
+  const read = readConf(USUAL);
+  assert.ok(typeof read === 'object');
+  assert.equal(confName('Mullvad NL 3.conf', read), 'Mullvad NL 3');
+  assert.equal(confName('', read), 'nl.example.net');
+  assert.equal(confName('<script>.conf', read), 'script');
+});
+
+test('addresses and proxy places are told from what is not one', () => {
+  for (const ip of ['10.0.0.1', '255.255.255.255', '::1', '2001:db8::1', 'fe80::1']) assert.ok(isIp(ip), ip);
+  for (const not of ['', '10.0.0', '256.1.1.1', '1.2.3.4.5', 'example.org', '1.2.3.4/8', ':::']) assert.ok(!isIp(not), not);
+  for (const host of ['proxy.example.org', '10.0.0.1', 'localhost', 'a-b.example']) assert.ok(hostFine(host), host);
+  for (const not of ['', 'http://proxy', 'a b', '-a.example', 'a..b', 'x'.repeat(254), 'proxy:1080', 'a/b']) assert.ok(!hostFine(not), not);
+});
+
+test('a kept setting is made whole, and one that cannot run is off', () => {
+  assert.deepEqual(checkedVpn(null), NO_VPN);
+  assert.deepEqual(checkedVpn('x'), NO_VPN);
+  // On, with nothing to run: off.
+  assert.equal(checkedVpn({ on: true, kind: 'wire', conf: 'nonsense' }).on, false);
+  assert.equal(checkedVpn({ on: true, kind: 'socks5', host: 'proxy.example.org', port: 0 }).on, false);
+  assert.equal(checkedVpn({ on: true, kind: 'socks5', host: 'proxy.example.org', port: 70000 }).on, false);
+  const wire = checkedVpn({ on: true, kind: 'wire', conf: USUAL, name: 'x' });
+  assert.equal(wire.on, true);
+  assert.ok(usable(wire));
+  // "Never without the VPN" is on unless it was turned off; home devices go through it unless turned on.
+  assert.equal(wire.never, true);
+  assert.equal(wire.home, false);
+  assert.equal(checkedVpn({ kind: 'wire', conf: USUAL, never: false, home: true }).never, false);
+  // An address that is not one is never shown as what a server saw.
+  assert.equal(checkedVpn({ kind: 'wire', conf: USUAL, seen: '<b>', own: '1.2.3.4' }).seen, '');
+  assert.equal(checkedVpn({ kind: 'wire', conf: USUAL, seen: '<b>', own: '1.2.3.4' }).own, '1.2.3.4');
+  const proxy = checkedVpn({ on: true, kind: 'https', host: ' proxy.example.org ', port: 443, user: 'u', pass: 'p' });
+  assert.equal(proxy.host, 'proxy.example.org');
+  assert.deepEqual(wireOf(proxy), { kind: 'https', host: 'proxy.example.org', port: 443, user: 'u', pass: 'p', never: true, home: false });
+  assert.deepEqual(wireOf(wire), { kind: 'wire', conf: USUAL, never: true, home: false });
+});
+
+test('"Never without the VPN" holds what is sent while the VPN starts or is down, never once it is up or off', () => {
+  let told = 0;
+  const off = onVpnNow(() => told++);
+  assert.equal(vpnOn(), false);
+  assert.equal(vpnHolds(), false);
+  setVpnNow({ state: 'starting', never: true });
+  assert.ok(vpnOn() && vpnHolds());
+  setVpnNow({ state: 'down', never: true });
+  assert.ok(vpnOn() && vpnHolds());
+  setVpnNow({ state: 'up', never: true });
+  assert.ok(vpnOn() && !vpnHolds());
+  // Turned off by the person: down, it holds nothing (Erevos goes straight, and says so).
+  setVpnNow({ state: 'down', never: false });
+  assert.ok(vpnOn() && !vpnHolds());
+  assert.equal(vpnNow().state, 'down');
+  assert.ok(told >= 4);
+  off();
+});
+
+test('while the VPN is on there is no call, and no link from phone to phone, whatever its state', () => {
+  setNostr(null, false);
+  setDirect(true);
+  assert.equal(callsOff(), false);
+  assert.equal(linksNow(), true);
+  for (const state of ['starting', 'up', 'down'] as const) {
+    setVpnNow({ state, never: state !== 'down' });
+    assert.equal(callsOff(), true, state);
+    assert.equal(directNow(), true, state);
+    assert.equal(linksNow(), false, state);
+    assert.equal(callsOffLine(), ', with the VPN on');
+    assert.match(callsOffNote(), /VPN/);
+  }
+  // In INVISIBLE the reason said is Tor's, as before.
+  setThroughTor('all');
+  assert.equal(callsOffLine(), ', in INVISIBLE');
+  setVpnNow({ state: 'off', never: false });
+  setThroughTor('off');
+  assert.equal(callsOff(), false);
+  // The last gate, in the call's own connection: nothing gathers an address while the VPN is on.
+  for (const file of ['webrtc.ts', 'webrtc.web.ts']) assert.match(source('lib', file), /if \(vpnOn\(\)\) throw new Error\(t\('Not while the VPN of the app is on\.'\)\)/, file);
+});
+
+test('where a call server answers which address it sees: its plain TCP place, never the one behind TLS', () => {
+  assert.deepEqual(stunPlace(['turn:turn.example.org:3480?transport=udp', 'turn:turn.example.org:3480?transport=tcp', 'turns:turn.example.org:443?transport=tcp']), { host: 'turn.example.org', port: 3480 });
+  assert.deepEqual(stunPlace(['turn:[2001:db8::1]:3478']), { host: '2001:db8::1', port: 3478 });
+  assert.deepEqual(stunPlace(['turn:turn.example.org']), { host: 'turn.example.org', port: 3478 });
+  assert.equal(stunPlace(['turns:turn.example.org:443?transport=tcp']), null);
+  assert.equal(stunPlace(['turn:turn.example.org:3478?transport=udp', 'stun:x', 'nonsense']), null);
+});
+
+test('how much went through reads as a person reads it', () => {
+  assert.equal(bytesSaid(0), '0 B');
+  assert.equal(bytesSaid(1023), '1023 B');
+  assert.equal(bytesSaid(1536), '1.5 KB');
+  assert.equal(bytesSaid(20 * 1024), '20 KB');
+  assert.equal(bytesSaid(3 * 1024 * 1024 + 300 * 1024), '3.3 MB');
+  assert.equal(bytesSaid(5 * 1024 * 1024 * 1024), '5.0 GB');
+});
+
+test('nothing reaches a server before the kept VPN runs again', () => {
+  // With its screens: before the first space can open.
+  const layout = source('app', '_layout.tsx');
+  const started = layout.indexOf('await startVpn();');
+  assert.ok(started > 0);
+  assert.ok(started < layout.indexOf('await loadModules();'));
+  // With no screen, as the phone turns on: before it listens.
+  assert.match(source('index.js'), /require\('\.\/lib\/vpn'\)\s*\.startVpn\(\)\s*\.then\(\(\) => require\('\.\/lib\/background'\)\.startBootNotices\(\)\)/);
+  // Once for each start, whoever asks first.
+  assert.match(source('lib', 'vpn.ts'), /return \(started \?\?= \(async \(\) => \{/);
+  // Android: from the app's own start until then, everything is sent to a door nobody listens at.
+  const kotlin = source('modules', 'erevos-core', 'android', 'src', 'main', 'java', 'expo', 'modules', 'erevoscore', 'ErevosVpn.kt');
+  assert.match(kotlin, /127\.0\.0\.1/);
+  assert.match(kotlin, /fun install\(/);
+  assert.match(source('modules', 'erevos-core', 'android', 'src', 'main', 'java', 'expo', 'modules', 'erevoscore', 'ErevosCorePackage.kt'), /ErevosVpn\.install\(/);
+});
+
+test('the desktop app never goes around its proxy, and holds everything back until the page sets it again', () => {
+  const main = source('..', 'desktop', 'main.js');
+  // The file that says a VPN was on is written before the proxy is set, and read before anything is fetched.
+  const request = main.slice(main.indexOf('async function vpnRequest'), main.indexOf('async function vpnStreamRequest'));
+  assert.ok(request.indexOf('writeFile(VPN_ARMED()') > 0);
+  assert.ok(request.indexOf('writeFile(VPN_ARMED()') < request.indexOf("await vpnApply(`${given.kind}://"));
+  const ready = main.indexOf('app.whenReady().then(async () => {');
+  assert.ok(main.indexOf('await vpnAtStart();', ready) > ready);
+  assert.ok(main.indexOf('await vpnAtStart();', ready) < main.indexOf("protocol.handle('app', answer)", ready));
+  assert.match(main, /const VPN_SHUT = 'http:\/\/127\.0\.0\.1:1';/);
+  // One proxy for everything, with nothing after it to fall back to; off is the system's own way.
+  assert.match(main, /mode: 'fixed_servers', proxyRules: rules/);
+  assert.doesNotMatch(main.slice(main.indexOf('async function vpnApply'), main.indexOf('async function vpnAtStart')), /direct:\/\/|,direct/);
+  // WireGuard, and a SOCKS5 proxy with a password, are refused rather than half done.
+  assert.match(request, /'no-wireguard'/);
+  assert.match(request, /'socks5-auth'/);
+  // Node fetches no stream itself while the VPN is on (stream.js asks straight).
+  assert.match(main, /startsWith\('\/__stream\/'\)\) return vpnIs\(\) \? new Response\('', \{ status: 503 \}\)/);
+  assert.match(main, /=== '\/__stream'\) return vpnIs\(\) \? vpnStreamRequest\(request, url\)/);
+  // The proxy's password goes to that proxy alone.
+  assert.match(main, /authInfo\.host\)\.toLowerCase\(\) !== vpnProxy\.host \|\| authInfo\.port !== vpnProxy\.port\) return;/);
+});
+
+test('a server is never asked for an address in a space where Tor is on, nor straight while a VPN runs', async () => {
+  // The space's server is to see neither address there: not straight, and not through the VPN either.
+  for (const way of ['messages', 'all'] as const) {
+    setThroughTor(way);
+    await assert.rejects(seenAddress({ host: '192.0.2.1', port: 3480 }, false), /tor-space/);
+    await assert.rejects(seenAddress({ host: '192.0.2.1', port: 3480 }, true), /tor-space/);
+  }
+  setThroughTor('off');
+  const lib = source('lib', 'vpn.ts');
+  const asked = lib.slice(lib.indexOf('export async function seenAddress'));
+  // Both refusals come before anything native is reached.
+  assert.ok(asked.indexOf("if (!torOff()) throw new Error('tor-space');") > 0);
+  assert.ok(asked.indexOf("if (!through && running.on) throw new Error('vpn-on');") < asked.indexOf('const core = vpnCore();'));
+  // The same lock below it, whoever calls.
+  assert.match(source('..', 'crates', 'erevos-vpn', 'src', 'lib.rs'), /\(false, Some\(_\)\) => return Err\(io::Error::new\(io::ErrorKind::PermissionDenied, "the VPN is on"\)\),\n\s*\(false, None\) => straight\(host, port\)\.await\?,/);
+  // The screen asks nobody there, and says why in place of an address.
+  const screen = source('app', 'vpn.tsx');
+  assert.ok(screen.includes("if (can !== 'full' || !torOff()) return null;"));
+  assert.match(screen, /\{torSpace \? \(\n\s*<Text tone="muted">\{t\('In this space Tor is on, and the server sees neither address: Erevos does not ask it here\.'\)\}<\/Text>/);
+});
+
+test('a proxy that fails its test puts back the VPN there was, running if it ran', () => {
+  const screen = source('app', 'vpn.tsx');
+  const tried = screen.slice(screen.indexOf('async function tryProxy'), screen.indexOf('async function proxyAnswers'));
+  assert.equal(tried.match(/await keep\(was\)/g)?.length, 2);
+  assert.doesNotMatch(tried, /\.\.\.was, on: false/);
+  assert.ok(tried.includes("t('The proxy did not answer, or refused the name and password. Nothing was changed: the VPN you had is on again.')"));
+});
+
+test('Never without the VPN names what it does not hold back: Tor, on the switch and in the guide', () => {
+  const screen = source('app', 'vpn.tsx');
+  assert.ok(screen.includes("${canTor() ? ` ${t('Tor is the exception: in a space where Tor is on, Tor still reaches its own network straight.')}` : ''}"));
+  for (const lang of ['en', 'el', 'de', 'es', 'fr', 'it', 'pt', 'sh']) {
+    const guide = source('guide', `${lang}.ts`);
+    const part = guide.slice(guide.indexOf('{#vpn}'), guide.indexOf('{#tor}'));
+    const bullets = part.split('\n- ');
+    assert.ok(bullets[1].includes('[Tor](#tor)') && bullets[1].includes('WireGuard'), lang);
+  }
+});

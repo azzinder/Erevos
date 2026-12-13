@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { vpnHolds } from './vpn-now';
 import { mark, t } from './i18n';
 
 // How a chat is protected, said the same way in every chat (#136): in words and a colour, never by a
@@ -101,7 +102,8 @@ export function whereSaysWay(m: { mark?: number; nostr?: boolean; route?: string
  * what is known: a message gone another way (nearby, by radio, carried) says only that it was sent.
  */
 export function whereWord(m: { mark?: number; nostr?: boolean; route?: string }): string {
-  if (m.mark === -1) return t('waits here');
+  // Held back by the VPN of the app, down just now (lib/vpn-now.ts): said, so the wait has a reason.
+  if (m.mark === -1) return vpnHolds() ? t('waits here · VPN') : t('waits here');
   if (m.mark === 2) return t('was read');
   if (m.mark === 1) return t('reached their device');
   if (m.nostr && m.route !== 'relay-lora') return t('reached the Nostr relays');

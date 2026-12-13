@@ -51,11 +51,16 @@ android {
   }
 }
 
+dependencies {
+  // Where React Native's fetch and WebSocket go, for the VPN of the app alone (ErevosVpn.kt).
+  implementation 'com.facebook.react:react-android'
+}
+
 def buildRustCore = tasks.register('buildRustCore', Exec) {
   description = 'Builds the Erevos core (crates/erevos-ffi) for the Android ABIs of this build.'
   workingDir repoRoot
   // Every crate the Android core is built from, so a change in any of them builds it again.
-  def crates = ['erevos-core', 'erevos-ffi', 'erevos-group', 'erevos-import', 'erevos-tor', 'erevos-matrix', 'erevos-xmpp', 'erevos-nostr', 'erevos-speech']
+  def crates = ['erevos-core', 'erevos-ffi', 'erevos-group', 'erevos-import', 'erevos-tor', 'erevos-vpn', 'erevos-matrix', 'erevos-xmpp', 'erevos-nostr', 'erevos-speech']
   inputs.files(
     crates.collect { fileTree(new File(repoRoot, "crates/${it}/src")) },
     crates.collect { new File(repoRoot, "crates/${it}/Cargo.toml") },

@@ -8,7 +8,7 @@ import { CALL_LINE, callSignal, shownCall, startCall, type CallPlace } from './c
 import { hiddenRinging, setHiddenRinging } from './hidden-ring';
 import { t } from './i18n';
 import { candidatesOf, GROUPING, ICE, JINGLE, jingleToSdp, otherSetup, RTP, sdpToJingle, setupOf, type Role } from './jingle-sdp';
-import { callsOff, CALLS_OFF_LINE } from './modes';
+import { callsOff, callsOffLine } from './modes';
 import { placeNetworkRang } from './network-notices';
 import { onTorWay, type CallRelay } from './relay';
 import { spaceCalls } from './space-calls';
@@ -602,7 +602,7 @@ function hold(closed: XmppClosedPlace, state: XmppState, s: Session, at: number,
   if (held.has(s.id)) return;
   const stale = !rtcNow || !live || !mayRing(state, s.jid) || Date.now() - at >= OFFER_FRESH_MS;
   if (stale || callsOff()) {
-    void closed.line(s.jid, false, `${CALL_LINE}Missed ${kindOf(s.video)}${stale ? '' : CALLS_OFF_LINE}`, `call-${s.id}`, at).catch(() => undefined);
+    void closed.line(s.jid, false, `${CALL_LINE}Missed ${kindOf(s.video)}${stale ? '' : callsOffLine()}`, `call-${s.id}`, at).catch(() => undefined);
     return;
   }
   const h: Held = { s, state, closed, at, timer: null };
@@ -625,7 +625,7 @@ function letGo(h: Held, text: string | null, mine = false): void {
 // INVISIBLE chosen (lib/modes.ts): a closed place's call that rings with no name stops, as it could
 // not be answered, kept as missed at once, its line says why.
 onTorWay(() => {
-  if (callsOff()) for (const h of [...held.values()]) letGo(h, `Missed ${kindOf(h.s.video)}${CALLS_OFF_LINE}`);
+  if (callsOff()) for (const h of [...held.values()]) letGo(h, `Missed ${kindOf(h.s.video)}${callsOffLine()}`);
 });
 
 // Its place opened, its account the open one's now: what still rings rings there.

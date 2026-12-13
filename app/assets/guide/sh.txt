@@ -2180,6 +2180,38 @@ kuće i jedan kod prijatelja. Kontakti ih probaju prikazanim redom, a Erevos pre
 za kontakt navodi ostale samo dok ostaje dovoljno kratak za jedan QR kod; ostali stižu do kontakata s vašom sljedećom
 porukom. Kontakt sa starijim Erevosom koristi samo prvi.
 
+## VPN aplikacije {#vpn}
+
+U **Postavke** → **Server i mreže** → **VPN aplikacije** Erevos ono što šalje šalje kroz vašeg vlastitog
+pružatelja VPN-a, dok ostatak telefona nastavlja kao prije: nije potreban VPN za cijeli telefon, a onaj koji tamo
+možda već imate ne zamjenjuje se. Serveri tada vide adresu VPN-a, a ne vašu. Jedna postavka za cijelu aplikaciju:
+svaki prostor, i njegovi skriveni razgovori, idu istim putem. Isključen je dok ga ne postavite.
+
+1. Dodirnite **Izaberi .conf datoteku** ili **Skeniraj QR kod**: vaš pružatelj VPN-a daje WireGuard konfiguraciju
+   kao malu datoteku ili kao QR kod (Proton VPN, Mullvad i drugi; i vaš vlastiti server).
+2. Ili, pod **Proxy**, upišite adresu i port SOCKS5 ili HTTPS proxyja, s imenom i lozinkom ako ih traži, i
+   dodirnite **Isprobaj i sačuvaj**: proxy koji ne odgovara ne ostaje uključen.
+3. Uključite prekidač na vrhu. Piše **Povezano** čim VPN odgovori.
+4. Dodirnite **Provjeri sada** da vidite koju adresu vidi server za pozive: to kaže tek kad je pitao. U prostoru gdje je Tor uključen ne pita: tamo server ne vidi nijednu od dvije adrese.
+
+- **Nikad bez VPN-a** je uključeno dok ga ne isključite: kad VPN padne ništa ne izlazi, ono što pošaljete
+  čeka na telefonu, šifrirano, i traka to kaže, uz **Poveži ponovo**. Isključeno, Erevos ide direktno dok je VPN
+  pao, i serveri vide vašu internet adresu. Dvije stvari ne zadržava: u prostoru gdje je [Tor](#tor) uključen, Tor i tada do svoje mreže dolazi direktno, a uz WireGuard datoteku koja kroz VPN šalje samo neke adrese, ostale idu direktno, kako datoteka traži.
+- **Šta ide kroz njega:** poruke, fotografije i datoteke, karte, sigurnosne kopije na server i ažuriranja.
+- **Pozivi još ne idu kroz njega.** Da poziv nikad ne pokaže vašu internet adresu, nema poziva dok je VPN uključen:
+  poziv koji stigne bilježi se kao propušten, s razlogom. Da biste zvali, prvo isključite VPN.
+- **Tor još ne ide kroz njega:** u prostoru gdje je [Tor](#tor) uključen, Tor do svoje mreže dolazi direktno, kao i
+  prije. Telefoni u blizini, vaši vlastiti uređaji na istoj Wi-Fi mreži i LoRa uopće ne koriste internet.
+- **Kućni uređaji izvan VPN-a**, isključeno dok ga ne uključite, direktno dolazi do adresa vaše kućne mreže:
+  servera ili diska kod kuće, do kojih VPN obično ne može doći.
+- **Na računaru** aplikacija prima SOCKS5 ili HTTPS proxy, još ne WireGuard datoteku, i tamo ništa nikad ne
+  zaobilazi proxy koji ne odgovara. **U pregledniku** Erevos ne može sebi postaviti VPN: koristite proširenje za
+  preglednik svog pružatelja VPN-a, koje radi isto samo za preglednik.
+
+**Zašto:** VPN za cijeli telefon kroz sebe šalje svaku aplikaciju, a Android dopušta samo jedan u isto vrijeme. Ovaj
+je samo za Erevos, pa radi pored bilo kojeg drugog, ili bez ijednog. Datoteka sadrži vaš ključ: Erevos je čuva
+šifriranu, samo na ovom uređaju, i nijedna sigurnosna kopija je ne nosi.
+
 ## Preko Tora {#tor}
 
 Pod **Postavke** → **Server i mreže** → **Tor**, **Što ide preko Tora** određuje koji zahtjevi ovog prostora prema

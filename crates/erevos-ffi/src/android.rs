@@ -178,6 +178,41 @@ pub extern "system" fn Java_expo_modules_erevoscore_ErevosCoreNative_torStatus<'
 }
 
 #[cfg(feature = "tor")]
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vpnStart => crate::vpn::start, settings);
+#[cfg(feature = "tor")]
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_vpnSeen => crate::vpn::seen, ask);
+
+#[cfg(feature = "tor")]
+#[no_mangle]
+pub extern "system" fn Java_expo_modules_erevoscore_ErevosCoreNative_vpnStatus<'a>(mut env: JNIEnv<'a>, _class: JClass<'a>) -> jstring {
+    match guarded(|| Ok(crate::vpn::status())).and_then(|text| env.new_string(text).map_err(|e| e.to_string())) {
+        Ok(text) => text.into_raw(),
+        Err(message) => {
+            throw(&mut env, message);
+            std::ptr::null_mut()
+        }
+    }
+}
+
+#[cfg(feature = "tor")]
+#[no_mangle]
+pub extern "system" fn Java_expo_modules_erevoscore_ErevosCoreNative_vpnAgain<'a>(_env: JNIEnv<'a>, _class: JClass<'a>) {
+    let _ = guarded(|| {
+        crate::vpn::again();
+        Ok(())
+    });
+}
+
+#[cfg(feature = "tor")]
+#[no_mangle]
+pub extern "system" fn Java_expo_modules_erevoscore_ErevosCoreNative_vpnStop<'a>(_env: JNIEnv<'a>, _class: JClass<'a>) {
+    let _ = guarded(|| {
+        crate::vpn::stop();
+        Ok(())
+    });
+}
+
+#[cfg(feature = "tor")]
 #[no_mangle]
 pub extern "system" fn Java_expo_modules_erevoscore_ErevosCoreNative_torStop<'a>(_env: JNIEnv<'a>, _class: JClass<'a>) {
     let _ = guarded(|| {

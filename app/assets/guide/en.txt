@@ -2120,6 +2120,38 @@ home and one at a friend's. Contacts try them in the order shown, and Erevos tak
 link names the others only while it stays short enough for one QR code; the rest reach contacts with your next
 message. A contact with an older Erevos uses only the first.
 
+## VPN of the app {#vpn}
+
+Under **Settings** → **Server and networks** → **VPN of the app**, Erevos sends what it sends through your own
+VPN provider, while the rest of the phone goes on as it was: no VPN for the whole phone is needed, and the one you
+may already have there is not replaced. The servers then see the address of the VPN, not yours. One setting for the
+whole app: every space, and its hidden chats, go the same way. It is off unless you set it.
+
+1. Tap **Choose a .conf file** or **Scan a QR code**: your VPN provider gives a WireGuard configuration as a
+   small file or as a QR code (Proton VPN, Mullvad and others; your own server too).
+2. Or, under **Proxy**, type the address and port of a SOCKS5 or HTTPS proxy, with its name and password if it
+   asks for them, and tap **Test and save**: a proxy that does not answer is not left on.
+3. Turn the switch at the top on. It says **Connected** once the VPN answers.
+4. Tap **Check now** to see which address the call server sees: it says so only once it has asked. In a space where Tor is on it does not ask: the server sees neither address there.
+
+- **Never without the VPN** is on unless you turn it off: when the VPN is down nothing goes out, what you send
+  waits on the phone, encrypted, and a banner says so, with **Connect again**. Off, Erevos goes straight while the
+  VPN is down, and servers see your internet address. Two things it does not hold back: in a space where [Tor](#tor) is on, Tor still reaches its own network straight, and with a WireGuard file that sends only some addresses through the VPN, the rest go straight, as the file asks.
+- **What goes through it:** messages, photos and files, maps, backups to a server and updates.
+- **Calls do not go through it yet.** So that a call never shows your internet address, there are no calls while
+  the VPN is on: a call that comes is told as missed, with the reason. To call, turn the VPN off first.
+- **Tor does not go through it yet:** in a space where [Tor](#tor) is on, Tor reaches its own network straight, as
+  before. Phones nearby, your own devices on the same Wi-Fi and LoRa do not use the internet at all.
+- **Home devices outside the VPN**, off unless you turn it on, reaches the addresses of your home network
+  straight: a server or a disk at home, which a VPN usually cannot reach.
+- **On a computer** the desktop app takes a SOCKS5 or HTTPS proxy, not a WireGuard file yet, and there nothing ever
+  goes around a proxy that does not answer. **In a browser** Erevos cannot set a VPN for itself: use your VPN
+  provider's browser extension, which does the same for the browser alone.
+
+**Why:** a VPN for the whole phone sends every app through it, and Android allows only one at a time. This one is
+for Erevos alone, so it works beside any other, or with none. The file holds your key: Erevos keeps it encrypted,
+on this device only, and no backup carries it.
+
 ## Through Tor {#tor}
 
 Under **Settings** → **Server and networks** → **Tor**, **What goes through Tor** chooses which of this space's

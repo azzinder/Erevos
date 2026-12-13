@@ -2288,6 +2288,41 @@ otro en casa de un amigo. Los contactos los prueban en el orden mostrado, y Erev
 enlace de contacto nombra los demás solo mientras sigue siendo lo bastante corto para un código QR; el resto llega a
 tus contactos con tu próximo mensaje. Un contacto con un Erevos más antiguo usa solo el primero.
 
+## VPN de la aplicación {#vpn}
+
+En **Ajustes** → **Servidor y redes** → **VPN de la aplicación**, Erevos envía lo que envía por tu propio
+proveedor de VPN, mientras el resto del teléfono sigue como estaba: no hace falta una VPN para todo el teléfono, y la
+que quizá ya tengas ahí no se sustituye. Los servidores ven entonces la dirección de la VPN, no la tuya. Un solo
+ajuste para toda la aplicación: cada espacio, y sus chats ocultos, van por el mismo camino. Está apagada mientras no
+la configures.
+
+1. Toca **Elegir un archivo .conf** o **Escanear un código QR**: tu proveedor de VPN da una configuración WireGuard como un
+   archivo pequeño o como un código QR (Proton VPN, Mullvad y otros; también tu propio servidor).
+2. O, en **Proxy**, escribe la dirección y el puerto de un proxy SOCKS5 o HTTPS, con su nombre y contraseña si los
+   pide, y toca **Probar y guardar**: un proxy que no responde no se deja encendido.
+3. Enciende el interruptor de arriba. Dice **Conectada** en cuanto la VPN responde.
+4. Toca **Comprobar ahora** para ver qué dirección ve el servidor de llamadas: solo lo dice una vez que ha preguntado. En un espacio donde Tor está activado no pregunta: allí el servidor no ve ninguna de las dos direcciones.
+
+- **Nunca sin la VPN** está encendido mientras no lo apagues: cuando la VPN se cae no sale nada, lo que envías
+  espera en el teléfono, cifrado, y un aviso lo dice, con **Volver a conectar**. Apagado, Erevos va directo mientras la
+  VPN está caída, y los servidores ven tu dirección de internet. Dos cosas no las retiene: en un espacio donde [Tor](#tor) está activado, Tor llega igualmente a su propia red directamente, y con un archivo de WireGuard que solo envía algunas direcciones por la VPN, las demás van directas, como pide el archivo.
+- **Qué pasa por ella:** mensajes, fotos y archivos, mapas, copias de seguridad a un servidor y actualizaciones.
+- **Las llamadas aún no pasan por ella.** Para que una llamada nunca muestre tu dirección de internet, no hay
+  llamadas mientras la VPN está encendida: una llamada que llega se anota como perdida, con el motivo. Para llamar,
+  apaga primero la VPN.
+- **Tor aún no pasa por ella:** en un espacio donde [Tor](#tor) está activado, Tor llega a su propia red
+  directamente, como antes. Los teléfonos cercanos, tus propios dispositivos en la misma Wi-Fi y LoRa no
+  usan internet en absoluto.
+- **Dispositivos de casa fuera de la VPN**, apagado mientras no lo enciendas, llega directamente a las direcciones de tu
+  red de casa: un servidor o un disco en casa, a los que una VPN normalmente no puede llegar.
+- **En un ordenador** la aplicación de escritorio acepta un proxy SOCKS5 o HTTPS, todavía no un archivo WireGuard, y
+  ahí nada rodea nunca un proxy que no responde. **En un navegador** Erevos no puede ponerse una VPN a sí mismo: usa
+  la extensión de navegador de tu proveedor de VPN, que hace lo mismo solo para el navegador.
+
+**Por qué:** una VPN para todo el teléfono hace pasar por ella todas las aplicaciones, y Android solo permite una a
+la vez. Esta es solo para Erevos, así que funciona junto a cualquier otra, o sin ninguna. El archivo contiene tu
+clave: Erevos lo guarda cifrado, solo en este dispositivo, y ninguna copia de seguridad lo lleva.
+
 ## A través de Tor {#tor}
 
 En **Ajustes** → **Servidor y redes** → **Tor**, **Qué va por Tor** elige cuáles de las peticiones de este espacio a sus

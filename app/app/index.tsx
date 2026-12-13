@@ -115,6 +115,7 @@ import { loadCurrentSpaceData } from '../lock/space-data';
 import { keepRelayLine, knownRelayLine, relayLineOf, type RelayLine } from '../lib/relay-line';
 import { BackupBanner } from '../components/backup-banner';
 import { GoesBanner } from '../components/goes-banner';
+import { VpnBanner } from '../components/vpn-banner';
 import { waysNow } from '../lib/ways';
 import { HUES, NO_INPUT, stateColor, useWays } from '../lib/ways-read';
 import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
@@ -1336,6 +1337,8 @@ function Home() {
           )}
         </View>
       ) : null}
+      {/* The VPN of the app is down (#218): what waits, and the way back. */}
+      <VpnBanner />
       {/* What goes out now, once the server has been out of reach a while, and when it is back (#89). */}
       {erevosOn && relay === 'ready' ? <GoesBanner input={waysRead?.input ?? null} /> : null}
       {/* No backup for two weeks (#132): once, until Not now or a backup. Not on a linked device. */}

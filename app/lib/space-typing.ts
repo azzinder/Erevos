@@ -5,7 +5,7 @@
 import { currentSpace } from '../lock/keys';
 import { loadCurrentSpaceData, updateSpaceData } from '../lock/space-data';
 import type { Rtc } from './call';
-import { callHelpers, directNow, onDirect } from './direct';
+import { callHelpers, linksNow, onDirect } from './direct';
 import type { E2E } from './e2e';
 import type { Groups, GroupTransport } from './groups';
 import { nearby } from './nearby';
@@ -53,7 +53,7 @@ export async function setSayTyping(on: boolean): Promise<void> {
 // A contact's chat may have a link: SPEED, not through Tor, not hidden from the list, not a message
 // request; in the space's chats, «typing» said at all.
 function linkAllowed(e2e: E2E, identity: string, hidden: boolean): boolean {
-  if (!directNow() || (!hidden && !sayTypingNow()) || e2e.torChat(identity)) return false;
+  if (!linksNow() || (!hidden && !sayTypingNow()) || e2e.torChat(identity)) return false;
   const contact = e2e.contacts().find((c) => c.identity === identity);
   return !!contact && !contact.hide && !contact.request;
 }
@@ -152,7 +152,7 @@ export function hiddenLinks(): TypingLinks | null {
 }
 
 onDirect(() => {
-  if (directNow()) return;
+  if (linksNow()) return;
   links?.closeAll();
   hiddenNow?.links.closeAll();
 });
@@ -175,7 +175,7 @@ export async function sayGroupTyping(rtc: Rtc | null, groups: Groups, group: str
   // contacts. The rest learn nothing, and their queues on the server fill with none of it.
   const e2e = hidden ? (hiddenNow?.e2e ?? null) : chatsNow;
   if (!e2e) return;
-  const all = rtc && directNow() ? (hidden ? hiddenLinks() : spaceLinks(rtc)) : null;
+  const all = rtc && linksNow() ? (hidden ? hiddenLinks() : spaceLinks(rtc)) : null;
   const rest = new Set<string>();
   const members = await groups.members(group).catch(() => []);
   for (const m of members) {

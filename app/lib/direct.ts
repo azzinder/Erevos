@@ -6,6 +6,7 @@ import type { IpWarning } from './ip-warning';
 import { nostrOwnTor, onNostrOwnTor } from './nostr';
 import { onTorWay, torOff } from './relay';
 import { LPHL_HELPER, LPHL_RELAY, PUBLIC_HELPERS, START_RELAY } from './servers';
+import { vpnOn } from './vpn-now';
 
 // Direct connections: what SPEED, one of the open space's three modes (lib/modes.ts, chosen at the
 // top of Settings), keeps on (SpaceData.direct); on unless another mode is chosen.
@@ -63,6 +64,16 @@ export function setDirect(on: boolean): void {
 /** Whether direct connections are on now: the space's switch, and nothing of the space through Tor. */
 export function directNow(): boolean {
   return kept && torOff() && !nostrOwnTor();
+}
+
+/**
+ * Whether a phone may connect straight to another phone now («typing…» said straight, a call made
+ * straight): direct connections, and the app's own VPN off, as such a connection does not go
+ * through the VPN yet and would go around it (lib/vpn.ts). The VPN going on or off tells the
+ * listeners too (lib/relay.ts wayOutChanged).
+ */
+export function linksNow(): boolean {
+  return directNow() && !vpnOn();
 }
 
 /** Calls `listener` when what directNow says may have changed: the switch, the space's Tor way, or Nostr's own Tor switch. Returns how to stop. */

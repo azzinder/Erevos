@@ -37,6 +37,7 @@ import './sms-share';
 import './space-groups';
 import './space-typing';
 import './tor';
+import './vpn';
 import './web-push';
 import './xmpp-calls';
 import './xmpp-store';

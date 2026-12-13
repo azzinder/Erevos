@@ -1,0 +1,39 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// How the app's own VPN is right now (lib/vpn.ts keeps it up to date), in a file with nothing of
+// its own to load, so that whatever must ask (calls, the lines under messages, the home screen)
+// can, without loading the VPN itself.
+
+/** off: no VPN. starting: turned on, its server not heard yet. up: traffic goes through it. down: it was asked for and is not there. */
+export type VpnState = 'off' | 'starting' | 'up' | 'down';
+
+export type VpnNow = {
+  state: VpnState;
+  /** "Never without the VPN": while it is not up, nothing goes. */
+  never: boolean;
+};
+
+let now: VpnNow = { state: 'off', never: false };
+const listeners = new Set<() => void>();
+
+export const vpnNow = (): VpnNow => now;
+
+/** Whether the app's VPN is turned on, up or not. */
+export const vpnOn = (): boolean => now.state !== 'off';
+
+/** Whether what is sent now waits for the VPN: it is on, not up, and nothing may go without it. */
+export const vpnHolds = (): boolean => now.never && (now.state === 'down' || now.state === 'starting');
+
+export function setVpnNow(next: VpnNow): void {
+  if (next.state === now.state && next.never === now.never) return;
+  now = next;
+  listeners.forEach((listener) => listener());
+}
+
+/** Calls `listener` each time the VPN's state changes, until the function it gives is called. */
+export function onVpnNow(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}

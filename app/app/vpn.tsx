@@ -1,0 +1,581 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
+
+import { Button, Card, Chip, Field, Input, Page, Row, SectionTitle, Text, Toggle } from '../components/ui';
+import { confirm } from '../lib/alert';
+import { canTor } from '../lib/core';
+import { mark, t } from '../lib/i18n';
+import { pickFile, TooLargeError } from '../lib/pick-file';
+import { readQrPhoto } from '../lib/read-qr';
+import { callRelay, onTorWay, torOff } from '../lib/relay';
+import { bytesSaid, hostFine, keepVpn, loadVpn, NO_VPN, seenAddress, setVpn, stunPlace, usable, vpnAgain, vpnCan, vpnLive, type VpnKind, type VpnLive, type VpnSetting } from '../lib/vpn';
+import { CONF_ERRORS, confName, readConf } from '../lib/vpn-conf';
+import { onVpnNow, vpnNow, type VpnState } from '../lib/vpn-now';
+import { loadCurrentSpaceData } from '../lock/space-data';
+import { space } from '../theme/colors';
+
+// The VPN of the app (lib/vpn.ts, #218): what Erevos sends goes out through the person's own VPN
+// provider (a WireGuard file, or a SOCKS5 or HTTPS proxy), and the rest of the phone goes on as it
+// was. One setting for the whole app: every space goes the same way.
+
+const LOOK_EVERY = 2000;
+const CONF_MOST = 8192;
+// How long the call server may take to say which address it sees.
+const SEEN_WAIT = 8000;
+
+const STATE_TITLES: Record<VpnState, string> = {
+  off: mark('The VPN is off'),
+  starting: mark('Connecting…'),
+  up: mark('Connected'),
+  down: mark('The VPN is down'),
+};
+
+// What goes through it once it is up: said only of what does.
+const CARRIED = [mark('Messages'), mark('Photos and files'), mark('Maps'), mark('Backup'), mark('Updates')];
+
+const soon = <T,>(work: Promise<T>, ms: number): Promise<T> =>
+  Promise.race([work, new Promise<T>((_, no) => setTimeout(() => no(new Error('late')), ms))]);
+
+function Switch({ title, text, on, disabled, onPress }: { title: string; text: string; on: boolean; disabled?: boolean; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="switch" accessibilityState={{ checked: on, disabled: !!disabled }} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.xs, opacity: disabled ? 0.5 : 1 }}>
+      <View style={{ flex: 1 }}>
+        <Text variant="bodyStrong">{title}</Text>
+        {text ? (
+          <Text variant="caption" tone="muted">
+            {text}
+          </Text>
+        ) : null}
+      </View>
+      <Toggle on={on} />
+    </Pressable>
+  );
+}
+
+export default function VpnScreen() {
+  const can = vpnCan();
+  const [setting, setSetting] = useState<VpnSetting | null>(null);
+  const [now, setNow] = useState(vpnNow);
+  const [live, setLive] = useState<VpnLive | null>(null);
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState<'wire' | 'proxy'>(can === 'proxy' ? 'proxy' : 'wire');
+  const [kind, setKind] = useState<'socks5' | 'https'>('socks5');
+  const [host, setHost] = useState('');
+  const [port, setPort] = useState('');
+  const [user, setUser] = useState('');
+  const [pass, setPass] = useState('');
+  const [asking, setAsking] = useState(false);
+  const shown = useRef(true);
+
+  useEffect(() => onVpnNow(() => setNow(vpnNow())), []);
+  // A space that sends anything through Tor: its server sees neither address, so it is never asked for one.
+  const [torSpace, setTorSpace] = useState(() => !torOff());
+  useEffect(() => onTorWay(() => setTorSpace(!torOff())), []);
+  useEffect(
+    () => () => {
+      shown.current = false;
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (can === 'none') return;
+    loadVpn()
+      .then((kept) => {
+        setSetting(kept);
+        if (kept.kind !== 'wire') {
+          setTab('proxy');
+          setKind(kept.kind);
+          setHost(kept.host);
+          setPort(kept.port ? String(kept.port) : '');
+          setUser(kept.user);
+          setPass(kept.pass);
+        }
+      })
+      .catch(() => setSetting(NO_VPN));
+  }, [can]);
+
+  const on = now.state !== 'off';
+  useEffect(() => {
+    if (!on) {
+      setLive(null);
+      return;
+    }
+    let stopped = false;
+    const look = () =>
+      vpnLive()
+        .then((next) => !stopped && setLive(next))
+        .catch(() => undefined);
+    look();
+    const timer = setInterval(look, LOOK_EVERY);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+  }, [on]);
+
+  // Where the call server of this space answers which address it sees; null where it cannot be asked.
+  const place = useCallback(async () => {
+    if (can !== 'full' || !torOff()) return null;
+    const data = await loadCurrentSpaceData();
+    const url = data.url.trim();
+    if (!url) return null;
+    const relay = await soon(callRelay({ url, token: data.token.trim() || undefined }), SEEN_WAIT);
+    return relay ? stunPlace(relay.urls) : null;
+  }, [can]);
+
+  const keep = useCallback(async (next: VpnSetting) => {
+    await setVpn(next);
+    if (shown.current) setSetting(next);
+  }, []);
+
+  function said(error: unknown): string {
+    const word = error instanceof Error ? error.message : String(error);
+    if (word in CONF_ERRORS) return t(CONF_ERRORS[word as keyof typeof CONF_ERRORS]);
+    if (word === 'socks5-auth') return t('On a computer a SOCKS5 proxy with a name and password cannot be used. Choose HTTPS, or a SOCKS5 proxy that asks for none.');
+    if (word === 'no-wireguard') return t('The desktop app has no WireGuard yet: use a proxy here.');
+    return word;
+  }
+
+  /** Asks the call server which address it sees through the VPN, and keeps the answer. */
+  async function askSeen(of: VpnSetting): Promise<string | null> {
+    setAsking(true);
+    try {
+      const where = await place();
+      if (!where) return null;
+      const seen = await soon(seenAddress(where, true), SEEN_WAIT);
+      const next = { ...of, seen, seenAt: Date.now() };
+      await keepQuietly(next);
+      return seen;
+    } catch {
+      return null;
+    } finally {
+      if (shown.current) setAsking(false);
+    }
+  }
+
+  // The answer kept without starting the VPN again.
+  async function keepQuietly(next: VpnSetting) {
+    await keepVpn(next);
+    if (shown.current) setSetting(next);
+  }
+
+  async function turn(next: boolean) {
+    if (!setting || busy) return;
+    setNote('');
+    if (next && !usable(setting)) {
+      setNote(can === 'proxy' ? t('Add a proxy first, below.') : t('Add a WireGuard file or a proxy first, below.'));
+      return;
+    }
+    setBusy(true);
+    try {
+      let own = setting.own;
+      if (next && can === 'full') {
+        // Asked once, straight, before the VPN is on: to tell later that the address seen is not this one.
+        try {
+          const where = await place();
+          if (where) own = await soon(seenAddress(where, false), SEEN_WAIT);
+        } catch {
+          // Not known, then: nothing is claimed of it.
+        }
+      }
+      const kept = { ...setting, on: next, own, seen: '', seenAt: 0 };
+      await keep(kept);
+      if (!next) setNote(t('The VPN is off: Erevos reaches its servers straight again.'));
+    } catch (error) {
+      setNote(said(error));
+    } finally {
+      if (shown.current) setBusy(false);
+    }
+  }
+
+  async function turnNever() {
+    if (!setting || busy) return;
+    if (setting.never) {
+      const ok = await confirm(
+        t('Go without the VPN when it is down?'),
+        t('Then, whenever the VPN is down, Erevos reaches its servers straight, and they see your internet address, with no warning each time.'),
+        t('Turn off'),
+      );
+      if (!ok) return;
+    }
+    setBusy(true);
+    try {
+      await keep({ ...setting, never: !setting.never });
+    } catch (error) {
+      setNote(said(error));
+    } finally {
+      if (shown.current) setBusy(false);
+    }
+  }
+
+  async function turnHome() {
+    if (!setting || busy) return;
+    setBusy(true);
+    try {
+      await keep({ ...setting, home: !setting.home });
+    } catch (error) {
+      setNote(said(error));
+    } finally {
+      if (shown.current) setBusy(false);
+    }
+  }
+
+  async function takeConf(text: string, fileName: string) {
+    if (!setting) return;
+    const read = readConf(text);
+    if (typeof read === 'string') {
+      setNote(t(CONF_ERRORS[read]));
+      return;
+    }
+    if (text.length > CONF_MOST) {
+      setNote(t('The file is too large to be a WireGuard file.'));
+      return;
+    }
+    setBusy(true);
+    try {
+      await keep({ ...setting, kind: 'wire', conf: text, name: confName(fileName, read), host: '', port: 0, user: '', pass: '', seen: '', seenAt: 0 });
+      setNote(
+        read.everything
+          ? t('Saved, encrypted, on this device only. Turn the VPN on above.')
+          : t('Saved. This file sends only some networks through the VPN: the rest goes straight. For everything, ask your provider for a file with AllowedIPs 0.0.0.0/0.'),
+      );
+    } catch (error) {
+      setNote(said(error));
+    } finally {
+      if (shown.current) setBusy(false);
+    }
+  }
+
+  async function chooseFile() {
+    setNote('');
+    try {
+      const picked = await pickFile(CONF_MOST);
+      if (!picked) return;
+      let text = '';
+      try {
+        text = new TextDecoder('utf-8', { fatal: true }).decode(picked.bytes);
+      } catch {
+        setNote(t(CONF_ERRORS['no-interface']));
+        return;
+      }
+      await takeConf(text, picked.name);
+    } catch (error) {
+      setNote(error instanceof TooLargeError ? t('The file is too large to be a WireGuard file.') : said(error));
+    }
+  }
+
+  async function scan() {
+    setNote('');
+    try {
+      const text = await readQrPhoto('camera');
+      if (text !== null) await takeConf(text, '');
+    } catch (error) {
+      setNote(said(error));
+    }
+  }
+
+  const portNumber = /^\d{1,5}$/.test(port.trim()) ? Number(port.trim()) : 0;
+  const proxyFine = hostFine(host.trim()) && portNumber > 0 && portNumber < 65536;
+
+  /** The proxy typed, saved and turned on, then asked for; when it does not answer, what was there before is put back, running if it ran. */
+  async function tryProxy() {
+    if (!setting || busy || !proxyFine) return;
+    setNote('');
+    setBusy(true);
+    const was = setting;
+    const next: VpnSetting = { ...setting, on: true, kind: kind as VpnKind, name: `${host.trim()}:${portNumber}`, conf: '', host: host.trim(), port: portNumber, user, pass, seen: '', seenAt: 0 };
+    try {
+      let own = setting.own;
+      if (can === 'full' && !setting.on) {
+        try {
+          const where = await place();
+          if (where) own = await soon(seenAddress(where, false), SEEN_WAIT);
+        } catch {
+          // Not known, then.
+        }
+      }
+      await keep({ ...next, own });
+      const answered = await proxyAnswers({ ...next, own });
+      if (answered === false) {
+        // A test that failed takes nothing away: the VPN there was runs again, as it was.
+        await keep(was);
+        setNote(
+          was.on
+            ? t('The proxy did not answer, or refused the name and password. Nothing was changed: the VPN you had is on again.')
+            : t('The proxy did not answer, or refused the name and password. Nothing was changed: the VPN is off.'),
+        );
+      } else if (typeof answered === 'string') {
+        setNote(t('The proxy works, and the VPN is on: the call server sees {address}.', { address: answered }));
+      } else {
+        setNote(t('Saved, and the VPN is on.'));
+      }
+    } catch (error) {
+      await keep(was).catch(() => undefined);
+      setNote(said(error));
+    } finally {
+      if (shown.current) setBusy(false);
+    }
+  }
+
+  /** The address seen through the proxy; true where it answers but nobody can be asked; false when it does not. */
+  async function proxyAnswers(of: VpnSetting): Promise<string | boolean> {
+    if (can === 'full') {
+      const where = await place().catch(() => null);
+      if (!where) return true;
+      try {
+        const seen = await soon(seenAddress(where, true), SEEN_WAIT);
+        await keepQuietly({ ...of, seen, seenAt: Date.now() });
+        return seen;
+      } catch {
+        return false;
+      }
+    }
+    // The desktop app: the space's own server, asked for nothing, through the proxy.
+    const data = await loadCurrentSpaceData().catch(() => null);
+    const url = data?.url.trim().replace(/^ws/, 'http');
+    if (!url) return true;
+    try {
+      await soon(fetch(url, { method: 'HEAD', mode: 'no-cors', cache: 'no-store' }), SEEN_WAIT);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async function remove() {
+    if (!setting || busy) return;
+    const ok = await confirm(t('Remove this VPN?'), t('Its file, or its address and password, are deleted from this device, and Erevos reaches its servers straight again.'), t('Remove'));
+    if (!ok) return;
+    setBusy(true);
+    try {
+      await keep(NO_VPN);
+      setHost('');
+      setPort('');
+      setUser('');
+      setPass('');
+      setNote(t('Removed.'));
+    } catch (error) {
+      setNote(said(error));
+    } finally {
+      if (shown.current) setBusy(false);
+    }
+  }
+
+  if (can === 'none') {
+    return (
+      <Page>
+        <Text variant="title">{t('VPN of the app')}</Text>
+        <Card>
+          <Text variant="bodyStrong">{t('In a browser, the VPN is the browser’s')}</Text>
+          <Text tone="muted">
+            {t(
+              'Here Erevos runs inside a browser, which decides how everything goes out: Erevos cannot set a VPN for itself. Use the browser extension of your VPN provider (Proton VPN, Mullvad and others have one): it does the same, for the browser alone. The Android app and the desktop app have this setting of their own.',
+            )}
+          </Text>
+        </Card>
+      </Page>
+    );
+  }
+
+  const have = setting !== null && usable(setting);
+  const read = setting?.kind === 'wire' && setting.conf ? readConf(setting.conf) : null;
+  const state = now.state;
+  const seenIsOwn = !!setting?.seen && !!setting.own && setting.seen === setting.own;
+
+  return (
+    <Page>
+      <Text variant="title">{t('VPN of the app')}</Text>
+      <Card>
+        <Switch
+          title={t(STATE_TITLES[state])}
+          text={
+            have && setting
+              ? state === 'up' && live?.rtt != null
+                ? `${setting.name} · ${live.rtt} ms`
+                : setting.name
+              : t('None set yet.')
+          }
+          on={on}
+          disabled={setting === null || busy}
+          onPress={() => void turn(!on)}
+        />
+        <Text tone="muted">
+          {t(
+            'What Erevos sends goes out through your own VPN provider, and the rest of the phone goes on as it was: no VPN for the whole phone is needed, and none is replaced. The servers then see the address of the VPN, not yours.',
+          )}
+        </Text>
+        {state === 'down' ? (
+          <>
+            <Text>
+              {now.never
+                ? t('The VPN does not answer. Nothing goes out without it: what you send waits here until it is back.')
+                : t('The VPN does not answer. Erevos goes straight meanwhile, and servers see your internet address.')}
+            </Text>
+            <Row wrap>
+              <Button title={t('Connect again')} kind="secondary" compact onPress={() => vpnAgain()} />
+            </Row>
+          </>
+        ) : null}
+        {state === 'up' && live && setting?.kind === 'wire' ? (
+          <Text variant="caption" tone="faint">
+            {[live.endpoint ? t('Server: {where}', { where: live.endpoint }) : '', t('{sent} sent, {received} received', { sent: bytesSaid(live.sent), received: bytesSaid(live.received) })].filter(Boolean).join(' · ')}
+          </Text>
+        ) : null}
+      </Card>
+
+      {on ? (
+        <Card>
+          <Text variant="bodyStrong">{t('What goes through the VPN')}</Text>
+          <Row wrap>
+            {CARRIED.map((label) => (
+              <Chip key={label} label={t(label)} selected={state === 'up'} />
+            ))}
+            <Chip label={t('Calls')} disabled />
+          </Row>
+          <Text variant="caption" tone="muted">
+            {t('Calls do not go through the VPN yet. So that a call never shows your internet address, there are no calls while the VPN is on: to call, turn it off first.')}
+          </Text>
+          {canTor() ? (
+            <Text variant="caption" tone="muted">
+              {t('Tor does not go through the VPN yet either: in a space where Tor is on, Tor reaches its own network straight, as before, and the server still sees neither address.')}
+            </Text>
+          ) : null}
+          <Text variant="caption" tone="muted">
+            {t('Phones nearby, your own devices on the same Wi-Fi, LoRa and SMS do not use the internet, so the VPN has nothing to do with them.')}
+          </Text>
+        </Card>
+      ) : null}
+
+      {can === 'full' && on ? (
+        <Card>
+          <Text variant="bodyStrong">{t('What address the server sees')}</Text>
+          {torSpace ? (
+            <Text tone="muted">{t('In this space Tor is on, and the server sees neither address: Erevos does not ask it here.')}</Text>
+          ) : (
+            <>
+              <Text tone="muted">
+                {setting?.seen
+                  ? seenIsOwn
+                    ? t('The call server sees {address}, which is your own address: this VPN does not hide it.', { address: setting.seen })
+                    : setting.own
+                      ? t('The call server sees {address}. Not yours: checked.', { address: setting.seen })
+                      : t('The call server sees {address}.', { address: setting.seen })
+                  : t('Not asked yet. Erevos asks the call server of this space which address it sees, through the VPN.')}
+              </Text>
+              <Row wrap>
+                <Button
+                  title={asking ? t('Checking…') : t('Check now')}
+                  kind="secondary"
+                  compact
+                  disabled={asking || state !== 'up' || !setting}
+                  onPress={() =>
+                    void (async () => {
+                      setNote('');
+                      if (setting && (await askSeen(setting)) === null) setNote(t('The call server did not answer through the VPN. Is this space connected to a server?'));
+                    })()
+                  }
+                />
+              </Row>
+            </>
+          )}
+        </Card>
+      ) : null}
+
+      <Card>
+        {can === 'full' ? (
+          <Switch
+            title={t('Never without the VPN')}
+            text={
+              setting?.never !== false
+                ? `${t('When the VPN is down nothing goes out: what you send waits here until it is back.')}${canTor() ? ` ${t('Tor is the exception: in a space where Tor is on, Tor still reaches its own network straight.')}` : ''}`
+                : t('Off: when the VPN is down Erevos goes straight, and servers see your internet address.')
+            }
+            on={setting?.never !== false}
+            disabled={setting === null || busy}
+            onPress={() => void turnNever()}
+          />
+        ) : (
+          <>
+            <Text variant="bodyStrong">{t('Never without the VPN')}</Text>
+            <Text variant="caption" tone="muted">
+              {t('Always so on a computer: when the proxy does not answer nothing goes out, and nothing goes around it.')}
+            </Text>
+          </>
+        )}
+        <Switch
+          title={t('Home devices outside the VPN')}
+          text={t('On, addresses of your home network (192.168…, 10…) are reached straight: a server or a disk at home. Off, they too go through the VPN, which usually cannot reach them.')}
+          on={setting?.home === true}
+          disabled={setting === null || busy}
+          onPress={() => void turnHome()}
+        />
+      </Card>
+
+      <SectionTitle title={have ? t('Change it') : t('Add yours')} />
+      {can === 'full' ? (
+        <Row wrap>
+          <Chip label="WireGuard" selected={tab === 'wire'} onPress={() => setTab('wire')} />
+          <Chip label={t('Proxy')} selected={tab === 'proxy'} onPress={() => setTab('proxy')} />
+        </Row>
+      ) : null}
+      {tab === 'wire' && can === 'full' ? (
+        <Card>
+          {read && typeof read === 'object' && setting ? (
+            <Text variant="caption" tone="faint">
+              {t('In use: {name}, server {where}.', { name: setting.name, where: `${read.host}:${read.port}` })}
+            </Text>
+          ) : null}
+          <Row wrap>
+            <Button title={t('Choose a .conf file')} kind="secondary" compact disabled={busy} onPress={() => void chooseFile()} />
+            <Button title={t('Scan a QR code')} kind="secondary" compact disabled={busy} onPress={() => void scan()} />
+          </Row>
+          <Text variant="bodyStrong">{t('Where do I find it?')}</Text>
+          <Text variant="caption" tone="muted">
+            {t(
+              'Your VPN provider gives it as a WireGuard configuration: a small .conf file, or a QR code. Proton VPN: Downloads, WireGuard configuration. Mullvad: WireGuard configuration, in your account. Your own server: the file it made for this phone. The file holds your key, so Erevos keeps it encrypted, on this device only, and no backup carries it.',
+            )}
+          </Text>
+        </Card>
+      ) : (
+        <Card>
+          <Row wrap>
+            <Chip label="SOCKS5" selected={kind === 'socks5'} onPress={() => setKind('socks5')} />
+            <Chip label="HTTPS" selected={kind === 'https'} onPress={() => setKind('https')} />
+          </Row>
+          <Field label={t('Address')}>
+            <Input value={host} onChangeText={setHost} autoCapitalize="none" autoCorrect={false} keyboardType="url" placeholder="proxy.example.org" accessibilityLabel={t('Proxy address')} />
+          </Field>
+          <Field label={t('Port')}>
+            <Input value={port} onChangeText={setPort} keyboardType="number-pad" placeholder={kind === 'socks5' ? '1080' : '443'} accessibilityLabel={t('Proxy port')} />
+          </Field>
+          <Field label={t('Name (if it asks for one)')}>
+            <Input value={user} onChangeText={setUser} autoCapitalize="none" autoCorrect={false} accessibilityLabel={t('Proxy name')} />
+          </Field>
+          <Field label={t('Password (if it asks for one)')}>
+            <Input value={pass} onChangeText={setPass} secureTextEntry autoCapitalize="none" autoCorrect={false} accessibilityLabel={t('Proxy password')} />
+          </Field>
+          <Row wrap>
+            <Button title={busy ? t('Checking…') : t('Test and save')} kind="secondary" compact disabled={busy || !proxyFine} onPress={() => void tryProxy()} />
+          </Row>
+          <Text variant="caption" tone="muted">
+            {kind === 'socks5'
+              ? t('A SOCKS5 proxy sees which servers Erevos reaches, never what is said: that stays encrypted. The way to the proxy itself is not encrypted by SOCKS5.')
+              : t('An HTTPS proxy sees which servers Erevos reaches, never what is said: that stays encrypted. The way to the proxy is encrypted too.')}
+          </Text>
+        </Card>
+      )}
+      {have ? (
+        <Row wrap>
+          <Button title={t('Remove this VPN')} kind="secondary" compact disabled={busy} onPress={() => void remove()} />
+        </Row>
+      ) : null}
+      {note ? <Text tone="muted">{note}</Text> : null}
+    </Page>
+  );
+}

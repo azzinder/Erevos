@@ -66,6 +66,9 @@
  *                              GET /__stream/<token>/<n> answers the stream's link or one its
  *                              playlists name, with the playlist's links made such addresses too,
  *                              without the page's token, which hls.js does not send
+ *   /__vpn                     the VPN of the app (app/lib/vpn.ts): GET says whether it is on, PUT
+ *                              sends everything through the person's SOCKS5 or HTTPS proxy, or
+ *                              turns it off; a proxy that does not answer is never gone around
  *   /__portable                the portable app's «Update the stick» (portable-update.js): POST with
  *                              {version} checks the release key's signature of its SHA256SUMS and
  *                              downloads and unpacks it into the Erevos folder (answering why not:
@@ -108,7 +111,7 @@
  * With --smoke the app opens, waits for its first screen, says so and quits: the check the GitHub
  * runners make of each build (.github/workflows/desktop.yml), where nobody can look.
  */
-const { app, BrowserWindow, Menu, Notification, Tray, dialog, nativeImage, net, protocol, safeStorage, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, Notification, Tray, dialog, nativeImage, net, protocol, safeStorage, session, shell, webContents } = require('electron');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -1175,6 +1178,118 @@ async function portableRequest(request, url) {
   }
 }
 
+// The VPN of the app (app/lib/vpn.ts, #218). The computer has no WireGuard of its own yet: what it
+// can do is send everything Chromium fetches for Erevos (the page, and this process's net.fetch)
+// through the person's SOCKS5 or HTTPS proxy. Chromium never goes around a proxy it was given: one
+// that does not answer leaves the request failed, so here "Never without the VPN" always holds.
+//
+//   GET /__vpn   {on}
+//   PUT /__vpn   JSON {kind: 'off'}, or {kind: 'socks5' | 'https', host, port, user, pass, home}
+//
+// From the moment it is turned on a small file says so (no address in it: the setting itself is in
+// the keystore, which only the page reads). A start that finds the file sends everything to a door
+// nobody listens at until the page has given the proxy again, so nothing goes out before it.
+//
+// Not through the proxy: the links to devices on the same Wi-Fi (lan.js, chunks.js), which never
+// leave the home network; and the HLS streams fetched by Node (stream.js), which are refused while
+// the VPN is on, so the page asks for the stream itself, through the proxy.
+const VPN_ARMED = () => dataPath('vpn-armed');
+const VPN_SHUT = 'http://127.0.0.1:1';
+const VPN_HOME = '10.0.0.0/8;172.16.0.0/12;192.168.0.0/16;169.254.0.0/16;fc00::/7;fe80::/10';
+const VPN_HOST = /^(?:[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*|[0-9a-fA-F:]+)$/;
+// How many times in a row a proxy may ask for its name and password before it is taken as a refusal.
+const VPN_ASKS = 3;
+let vpnOn = false;
+// The proxy's place, name and password while it is on: in this process's memory only.
+let vpnProxy = null;
+let vpnAsked = 0;
+
+const vpnIs = () => vpnOn;
+
+/** WebRTC never sends from the computer's own address while the VPN is on (calls are off then anyway). */
+function vpnWebRtc(contents) {
+  try {
+    contents.setWebRTCIPHandlingPolicy(vpnOn ? 'disable_non_proxied_udp' : 'default');
+  } catch {
+    // A window already gone.
+  }
+}
+
+async function vpnApply(rules, home) {
+  await session.defaultSession.setProxy(rules ? { mode: 'fixed_servers', proxyRules: rules, proxyBypassRules: home ? `<local>;${VPN_HOME}` : '<local>' } : { mode: 'system' });
+  // What is open now came the other way.
+  await session.defaultSession.closeAllConnections();
+  for (const contents of webContents.getAllWebContents()) vpnWebRtc(contents);
+}
+
+/** As Erevos starts: a VPN that was on holds everything back until the page gives its proxy again. */
+async function vpnAtStart() {
+  if (!fs.existsSync(VPN_ARMED())) return;
+  vpnOn = true;
+  await vpnApply(VPN_SHUT, false);
+}
+
+async function vpnRequest(request) {
+  if (request.method === 'GET') return Response.json({ on: vpnOn });
+  if (request.method !== 'PUT') return new Response('', { status: 405 });
+  let given = null;
+  try {
+    given = JSON.parse(await request.text());
+  } catch {
+    // Not a setting.
+  }
+  if (given?.kind === 'off') {
+    vpnOn = false;
+    vpnProxy = null;
+    await fs.promises.rm(VPN_ARMED(), { force: true });
+    await vpnApply('', false);
+    return new Response(null, { status: 204 });
+  }
+  if (given?.kind !== 'socks5' && given?.kind !== 'https') return new Response('no-wireguard', { status: 400 });
+  const host = typeof given.host === 'string' ? given.host : '';
+  const port = given.port;
+  if (!host || host.length > 253 || !VPN_HOST.test(host) || !Number.isInteger(port) || port < 1 || port > 65535) return new Response('bad-proxy', { status: 400 });
+  const user = typeof given.user === 'string' ? given.user.slice(0, 255) : '';
+  const pass = typeof given.pass === 'string' ? given.pass.slice(0, 255) : '';
+  // Chromium asks no SOCKS5 proxy with a name and password.
+  if (given.kind === 'socks5' && (user || pass)) return new Response('socks5-auth', { status: 400 });
+  // On from here, whatever comes next: nothing may go out the direct way meanwhile.
+  await fs.promises.writeFile(VPN_ARMED(), '', { mode: 0o600 });
+  vpnOn = true;
+  vpnProxy = { host: host.toLowerCase(), port, user, pass };
+  vpnAsked = 0;
+  streams?.clear();
+  const place = host.includes(':') ? `[${host}]` : host;
+  await vpnApply(`${given.kind}://${place}:${port}`, given.home === true);
+  return new Response(null, { status: 204 });
+}
+
+/** While the VPN is on Node fetches no stream: an ask with a link is refused, and the page asks itself. */
+async function vpnStreamRequest(request, url) {
+  if (request.method !== 'POST') return streamsNow().request(request, url);
+  let given = null;
+  try {
+    given = JSON.parse(await request.clone().text());
+  } catch {
+    // Streams says what it is.
+  }
+  if (typeof given?.url !== 'string') return streamsNow().request(request, url);
+  return new Response('vpn', { status: 503 });
+}
+
+// The proxy asks who this is: the name and password the person gave, for that proxy alone.
+app.on('login', (event, _contents, _details, authInfo, callback) => {
+  if (!authInfo?.isProxy || !vpnOn || !vpnProxy || !vpnProxy.user) return;
+  if (String(authInfo.host).toLowerCase() !== vpnProxy.host || authInfo.port !== vpnProxy.port) return;
+  // The same answer refused again and again is a wrong password: the request fails, nothing goes around.
+  if (++vpnAsked > VPN_ASKS) return;
+  event.preventDefault();
+  callback(vpnProxy.user, vpnProxy.pass);
+});
+app.on('web-contents-created', (_event, contents) => {
+  if (vpnOn) vpnWebRtc(contents);
+});
+
 // The Collection's files playing (play.js), with their keys: in this process's memory only.
 let plays = null;
 const playsNow = () => (plays ??= new Plays(dataPath('files')));
@@ -1191,10 +1306,10 @@ function handle(request) {
     // A media element asks with no header: the random token in the address is the file's alone (play.js).
     if (url.pathname.startsWith('/__play/')) return playsNow().serve(request, url.pathname.slice('/__play/'.length));
     // hls.js asks with no header either: the random token in the address is the stream's alone (stream.js).
-    if (url.pathname.startsWith('/__stream/')) return streamsNow().serve(request, url.pathname.slice('/__stream/'.length));
+    if (url.pathname.startsWith('/__stream/')) return vpnIs() ? new Response('', { status: 503 }) : streamsNow().serve(request, url.pathname.slice('/__stream/'.length));
     if (request.headers.get('x-erevos-token') !== TOKEN) return new Response('', { status: 403 });
     if (url.pathname === '/__play') return playsNow().request(request, url);
-    if (url.pathname === '/__stream') return streamsNow().request(request, url);
+    if (url.pathname === '/__stream') return vpnIs() ? vpnStreamRequest(request, url) : streamsNow().request(request, url);
     if (url.pathname === '/__secret') return secret(request, url.searchParams.get('key'));
     if (url.pathname === '/__file') return file(request, url.searchParams.get('name'));
     if (url.pathname === '/__files') return files(url.searchParams.get('prefix'), url.searchParams.get('stamps') === '1');
@@ -1209,6 +1324,7 @@ function handle(request) {
     if (url.pathname === '/__latest') return latest();
     if (url.pathname === '/__webdav') return webdav(request, url);
     if (url.pathname === '/__window') return windowRequest(request, url);
+    if (url.pathname === '/__vpn') return vpnRequest(request);
     if (url.pathname === '/__wipe') return wipe(request, url);
     if (url.pathname === '/__portable') return portableRequest(request, url);
     return new Response('', { status: 404 });
@@ -1323,6 +1439,8 @@ if (!app.requestSingleInstanceLock()) {
     vaultKey?.fill(0);
   });
   app.whenReady().then(async () => {
+    // Before anything is fetched: a VPN that was on holds everything back until the page has set it again.
+    await vpnAtStart();
     // The microphone, for voice messages, while Voice is held, and the notice that messages came
     // (app/lib/desktop.ts); the camera for Erevos's own video calls (app/lib/webrtc.web.ts) and
     // Element Call's frame, for a Matrix video call; nothing else (location) is asked for, and

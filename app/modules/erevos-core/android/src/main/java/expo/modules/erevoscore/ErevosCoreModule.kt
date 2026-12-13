@@ -11,6 +11,7 @@ import expo.modules.kotlin.modules.ModuleDefinitionBuilder
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 
 // The Erevos core (Rust, crates/erevos-ffi in the repository) for JavaScript. Every call runs
 // off the JavaScript thread, as the post-quantum key exchange takes a moment on a phone. A
@@ -173,6 +174,19 @@ class ErevosCoreModule : Module() {
       }
       Unit
     }
+    // The VPN for the app alone (crates/erevos-vpn, ErevosVpn.kt). Starting waits on nothing but
+    // the door opening; the tunnel's handshake goes on behind it (vpnStatus says how it is).
+    AsyncFunction("vpnStart") Coroutine { settings: String ->
+      val context = appContext.reactContext?.applicationContext ?: throw IllegalStateException("No app context")
+      torIo { ErevosVpn.start(context, settings) }
+    }
+    AsyncFunction("vpnStop") Coroutine { forget: Boolean ->
+      val context = appContext.reactContext?.applicationContext ?: throw IllegalStateException("No app context")
+      torIo { ErevosVpn.stop(context, forget) }
+    }
+    AsyncFunction("vpnStatus") { tor { JSONObject(ErevosCoreNative.vpnStatus()).put("held", ErevosVpn.held()).toString() } }
+    AsyncFunction("vpnAgain") { tor { ErevosCoreNative.vpnAgain() } }
+    AsyncFunction("vpnSeen") Coroutine { ask: String -> torIo { String(ErevosCoreNative.vpnSeen(ask.toByteArray())) } }
     AsyncFunction("torStatus") { tor { ErevosCoreNative.torStatus() } }
     AsyncFunction("torStop") { tor { ErevosCoreNative.torStop() } }
     // What waits on the network goes off the queue every module's calls share (torIo).
@@ -322,6 +336,11 @@ internal object ErevosCoreNative {
     System.loadLibrary("erevos_ffi")
   }
 
+  @JvmStatic external fun vpnStart(settings: ByteArray): ByteArray
+  @JvmStatic external fun vpnStatus(): String
+  @JvmStatic external fun vpnAgain()
+  @JvmStatic external fun vpnStop()
+  @JvmStatic external fun vpnSeen(ask: ByteArray): ByteArray
   @JvmStatic external fun accountNew(): ByteArray
   @JvmStatic external fun accountBundle(account: ByteArray): ByteArray
   @JvmStatic external fun accountIdentity(account: ByteArray): ByteArray

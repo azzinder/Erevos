@@ -1,0 +1,342 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// The VPN for the app alone (#218): what Erevos sends goes out through the person's own VPN
+// provider, and the rest of the phone goes on as it was. On Android the core runs it (WireGuard
+// inside the app, or a SOCKS5 or HTTPS proxy: crates/erevos-vpn, modules/erevos-core ErevosVpn.kt);
+// on a computer the desktop app sends its traffic through a proxy (desktop/main.js /__vpn); the
+// web app, in a browser, has none.
+//
+// The setting is the app's, not a space's: every space, the hidden ones too, goes the same way,
+// and it starts with the app, before any space opens. It is kept in the system's keystore
+// (lib/secure.ts), encrypted, on this device only: no backup carries it.
+//
+// "Never without the VPN" (on unless turned off): while the VPN is not up nothing goes out the
+// direct way; what is sent waits (lib/vpn-now.ts vpnHolds). Calls do not go through the VPN yet,
+// so while it is on there are none (lib/modes.ts callsOff).
+
+import { vpnCore } from './core';
+import { networkChanged, onNetworkChange } from './network-change';
+import { torOff, wayOutChanged } from './relay';
+import { secureDelete, secureGet, secureSet } from './secure';
+import { SHELL, shellFetch } from './shell';
+import { isIp, readConf } from './vpn-conf';
+import { setVpnNow, vpnNow, type VpnState } from './vpn-now';
+
+export type VpnKind = 'wire' | 'socks5' | 'https';
+
+export type VpnSetting = {
+  on: boolean;
+  kind: VpnKind;
+  /** What the person sees it called: the file's name, or the proxy's address. */
+  name: string;
+  /** WireGuard: the provider's file, whole. */
+  conf: string;
+  /** A proxy: where it is, and the name and password it asks for, if any. */
+  host: string;
+  port: number;
+  user: string;
+  pass: string;
+  /** Never without the VPN. */
+  never: boolean;
+  /** Devices of the home network are reached straight. */
+  home: boolean;
+  /** The address a server saw without the VPN, asked once as the VPN was first turned on. */
+  own: string;
+  /** The address a server saw through the VPN, and when it was asked. */
+  seen: string;
+  seenAt: number;
+};
+
+export const NO_VPN: VpnSetting = { on: false, kind: 'wire', name: '', conf: '', host: '', port: 0, user: '', pass: '', never: true, home: false, own: '', seen: '', seenAt: 0 };
+
+const KEY = 'erevos.vpn';
+
+/** How long a VPN just turned on may take to hear its server before it counts as down. */
+export const STARTING_MS = 12_000;
+const LOOK_MS = 2000;
+const LOOK_UP_MS = 5000;
+
+/** What this build can do: WireGuard and a proxy (Android), a proxy only (the computer), or nothing (a browser, Sailfish OS). */
+export function vpnCan(): 'full' | 'proxy' | 'none' {
+  if (vpnCore()) return 'full';
+  return SHELL === 'electron' ? 'proxy' : 'none';
+}
+
+const text = (v: unknown, most: number): string => (typeof v === 'string' ? v.slice(0, most) : '');
+
+/** A kept setting made whole: anything not as it should be is as in NO_VPN, and one that cannot run is off. */
+export function checkedVpn(value: unknown): VpnSetting {
+  if (!value || typeof value !== 'object') return NO_VPN;
+  const v = value as Record<string, unknown>;
+  const kind: VpnKind = v.kind === 'socks5' || v.kind === 'https' ? v.kind : 'wire';
+  const port = typeof v.port === 'number' && Number.isInteger(v.port) && v.port > 0 && v.port < 65536 ? v.port : 0;
+  const next: VpnSetting = {
+    on: v.on === true,
+    kind,
+    name: text(v.name, 60),
+    conf: text(v.conf, 8192),
+    host: text(v.host, 253).trim(),
+    port,
+    user: text(v.user, 255),
+    pass: text(v.pass, 255),
+    never: v.never !== false,
+    home: v.home === true,
+    own: isIp(text(v.own, 45)) ? text(v.own, 45) : '',
+    seen: isIp(text(v.seen, 45)) ? text(v.seen, 45) : '',
+    seenAt: typeof v.seenAt === 'number' && v.seenAt > 0 ? v.seenAt : 0,
+  };
+  return usable(next) ? next : { ...next, on: false };
+}
+
+/** Whether there is something to turn on: a file that reads, or a proxy's address and port. */
+export function usable(setting: VpnSetting): boolean {
+  if (setting.kind === 'wire') return typeof readConf(setting.conf) === 'object';
+  return hostFine(setting.host) && setting.port > 0;
+}
+
+/** Whether `host` is a name or an address a proxy can be at. */
+export function hostFine(host: string): boolean {
+  return host.length > 0 && host.length <= 253 && (isIp(host) || /^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*$/.test(host));
+}
+
+export async function loadVpn(): Promise<VpnSetting> {
+  try {
+    return checkedVpn(JSON.parse((await secureGet(KEY)) ?? 'null'));
+  } catch {
+    return NO_VPN;
+  }
+}
+
+async function keep(setting: VpnSetting): Promise<void> {
+  if (!setting.conf && !setting.host && !setting.on) await secureDelete(KEY);
+  else await secureSet(KEY, JSON.stringify(setting));
+}
+
+/** What the core and the desktop app are told to run. */
+export function wireOf(setting: VpnSetting): Record<string, unknown> {
+  return setting.kind === 'wire'
+    ? { kind: 'wire', conf: setting.conf, never: setting.never, home: setting.home }
+    : { kind: setting.kind, host: setting.host, port: setting.port, user: setting.user, pass: setting.pass, never: setting.never, home: setting.home };
+}
+
+export type VpnLive = {
+  /** Running in the core, or applied in the desktop app. */
+  on: boolean;
+  up: boolean;
+  /** Everything is held back at the door, as the VPN has not started yet. */
+  held: boolean;
+  /** Seconds since WireGuard's last handshake. */
+  handshake: number | null;
+  /** WireGuard's round trip to the server, in milliseconds. */
+  rtt: number | null;
+  sent: number;
+  received: number;
+  /** Where the server's name led. */
+  endpoint: string;
+  /** The name server in use inside the tunnel. */
+  names: string;
+};
+
+const NOT_LIVE: VpnLive = { on: false, up: false, held: false, handshake: null, rtt: null, sent: 0, received: 0, endpoint: '', names: '' };
+
+/** How the VPN is now, asked of whoever runs it. */
+export async function vpnLive(): Promise<VpnLive> {
+  const core = vpnCore();
+  if (core) {
+    const v = JSON.parse(await core.vpnStatus()) as Record<string, unknown>;
+    const num = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
+    return {
+      on: v.on === true,
+      up: v.up === true,
+      held: v.held === true,
+      handshake: num(v.handshake),
+      rtt: num(v.rtt),
+      sent: num(v.sent) ?? 0,
+      received: num(v.received) ?? 0,
+      endpoint: typeof v.endpoint === 'string' ? v.endpoint : '',
+      names: typeof v.names === 'string' ? v.names : '',
+    };
+  }
+  if (SHELL === 'electron') {
+    const v = (await (await shellFetch('/__vpn')).json()) as { on?: boolean };
+    // A proxy has no handshake to ask about: it counts as up while it is set, and what fails says so itself.
+    return { ...NOT_LIVE, on: v.on === true, up: v.on === true };
+  }
+  return NOT_LIVE;
+}
+
+// The setting running now, and since when; whether its server was ever heard.
+let running: VpnSetting = NO_VPN;
+let since = 0;
+let heard = false;
+let timer: ReturnType<typeof setTimeout> | null = null;
+let watch = 0;
+
+/** The setting running now (NO_VPN while none). */
+export const vpnRunning = (): VpnSetting => running;
+
+function stateOf(live: VpnLive): VpnState {
+  if (!running.on) return 'off';
+  if (live.up) return 'up';
+  return !heard && Date.now() - since < STARTING_MS ? 'starting' : 'down';
+}
+
+function look(run: number): void {
+  if (timer) clearTimeout(timer);
+  timer = null;
+  if (run !== watch || !running.on) return;
+  void vpnLive()
+    .catch(() => NOT_LIVE)
+    .then((live) => {
+      if (run !== watch || !running.on) return;
+      const was = vpnNow().state;
+      if (live.up) heard = true;
+      const state = stateOf(live);
+      setVpnNow({ state, never: running.never });
+      // Back up: what waited goes now, and whoever waits at a server asks again.
+      if (state === 'up' && was !== 'up') networkChanged();
+      timer = setTimeout(() => look(run), state === 'up' ? LOOK_UP_MS : LOOK_MS);
+    });
+}
+
+/**
+ * Runs `setting`, in place of what ran: starts the VPN, or stops it. Every connection open now
+ * goes the wrong way, so those who hold one are told (lib/relay.ts wayOutChanged) and those who
+ * wait at a server ask again. Throws what the core says when it cannot start (a file's word, as
+ * lib/vpn-conf.ts CONF_ERRORS names them); with "Never without the VPN" everything stays held then.
+ */
+export async function applyVpn(setting: VpnSetting): Promise<void> {
+  const run = ++watch;
+  const core = vpnCore();
+  const was = running.on;
+  running = setting.on ? setting : NO_VPN;
+  since = Date.now();
+  heard = false;
+  try {
+    if (core) {
+      if (setting.on) await core.vpnStart(JSON.stringify(wireOf(setting)));
+      else await core.vpnStop(true);
+    } else if (SHELL === 'electron') {
+      await shellFetch('/__vpn', { method: 'PUT', body: JSON.stringify(setting.on ? wireOf(setting) : { kind: 'off' }) });
+    } else if (setting.on) {
+      throw new Error('no-vpn');
+    }
+  } catch (e) {
+    if (run === watch) setVpnNow(setting.on ? { state: 'down', never: setting.never } : { state: 'off', never: false });
+    throw e;
+  } finally {
+    if (run === watch && (was || setting.on)) {
+      wayOutChanged();
+      networkChanged();
+    }
+  }
+  if (run !== watch) return;
+  setVpnNow(setting.on ? { state: 'starting', never: setting.never } : { state: 'off', never: false });
+  look(run);
+}
+
+/** Keeps what was learned of the VPN running (the address a server saw), without starting it again. */
+export async function keepVpn(setting: VpnSetting): Promise<void> {
+  const next = checkedVpn(setting);
+  await keep(next);
+  if (running.on && next.on) running = next;
+}
+
+/** Keeps `setting` and runs it. */
+export async function setVpn(setting: VpnSetting): Promise<void> {
+  const next = checkedVpn(setting);
+  if (!next.on) {
+    // Off first, kept after: a keystore that fails must not leave everything held back.
+    await applyVpn(next);
+    await keep(next);
+    return;
+  }
+  // Kept first, so that what holds everything back at the next start has a setting to start.
+  await keep(next);
+  await applyVpn(next);
+}
+
+let started: Promise<void> | null = null;
+
+/**
+ * As the app starts, before any space opens, and before it listens with no screen as the phone
+ * turns on: the kept VPN runs again. Once for each start; until it has, Android holds everything
+ * back at the door (ErevosVpn.kt, armed), and so does the desktop app.
+ */
+export function startVpn(): Promise<void> {
+  return (started ??= (async () => {
+    if (vpnCan() === 'none') return;
+    let kept: VpnSetting;
+    try {
+      kept = checkedVpn(JSON.parse((await secureGet(KEY)) ?? 'null'));
+    } catch {
+      // The keystore did not answer: whatever is held back stays held, and the banner says the VPN
+      // is down, with the way to its settings, where turning it off lets everything go again.
+      const live = await vpnLive().catch(() => NOT_LIVE);
+      if (live.held || live.on) setVpnNow({ state: 'down', never: true });
+      return;
+    }
+    if (kept.on) {
+      await applyVpn(kept).catch(() => undefined);
+      return;
+    }
+    // Off, by the setting: nothing may stay held from a start that thought otherwise.
+    const live = await vpnLive().catch(() => NOT_LIVE);
+    if (live.held || live.on) await applyVpn(NO_VPN).catch(() => undefined);
+  })());
+}
+
+/** Try the server again now: asked by hand, or as the network changed. */
+export function vpnAgain(): void {
+  if (!running.on) return;
+  void vpnCore()?.vpnAgain().catch(() => undefined);
+  since = Date.now();
+  if (vpnNow().state === 'down') {
+    heard = false;
+    setVpnNow({ state: 'starting', never: running.never });
+  }
+  look(++watch);
+}
+
+onNetworkChange(() => {
+  if (running.on && vpnNow().state !== 'up') void vpnCore()?.vpnAgain().catch(() => undefined);
+});
+
+/** `turn:host:3480?transport=tcp` and the like: where a call server answers STUN over TCP. */
+export function stunPlace(urls: string[]): { host: string; port: number } | null {
+  for (const url of urls) {
+    const m = /^turns?:(\[[0-9a-fA-F:]+\]|[^:?\[\]]+)(?::(\d{1,5}))?(\?.*)?$/.exec(url.trim());
+    if (!m || url.startsWith('turns:')) continue;
+    if (m[3] && !/transport=tcp/i.test(m[3])) continue;
+    const port = m[2] ? Number(m[2]) : 3478;
+    if (port > 0 && port < 65536) return { host: m[1].replace(/^\[|\]$/g, ''), port };
+  }
+  return null;
+}
+
+/**
+ * The address the call server at `place` sees this phone come from: through the VPN, or straight
+ * (`through` false: asked only while the VPN is off). Android only; throws where it cannot be asked,
+ * and in a space where Tor is on, whose server is to see neither address.
+ */
+export async function seenAddress(place: { host: string; port: number }, through: boolean): Promise<string> {
+  // A space that sends anything through Tor shows its server no address at all: it is not asked,
+  // straight or through the VPN. And never straight while a VPN runs, which would undo it.
+  if (!torOff()) throw new Error('tor-space');
+  if (!through && running.on) throw new Error('vpn-on');
+  const core = vpnCore();
+  if (!core) throw new Error('no-vpn');
+  const ip = (await core.vpnSeen(JSON.stringify({ host: place.host, port: place.port, through }))).trim();
+  if (!isIp(ip)) throw new Error('no-answer');
+  return ip;
+}
+
+/** How much went through, in words a person reads: 1.2 MB. */
+export function bytesSaid(n: number): string {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(n < 10 * 1024 ? 1 : 0)} KB`;
+  if (n < 1024 * 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(n < 10 * 1024 * 1024 ? 1 : 0)} MB`;
+  return `${(n / (1024 * 1024 * 1024)).toFixed(1)} GB`;
+}

@@ -823,9 +823,9 @@ pub fn stream_open(host: &str, port: u16, domain: &str, tls: Tls, tor: bool) -> 
                     Box::new(stream)
                 }
                 None => {
-                    let stream = tokio::net::TcpStream::connect((host.as_str(), port)).await.map_err(|e| format!("cannot reach {host}: {e}"))?;
-                    let _ = stream.set_nodelay(true);
-                    Box::new(stream)
+                    // Straight, or through the app's own VPN when it runs (erevos-vpn): with
+                    // "never without the VPN" and the VPN down, this fails and nothing goes.
+                    Box::new(erevos_vpn::dial(host.as_str(), port).await.map_err(|e| format!("cannot reach {host}: {e}"))?)
                 }
             };
             match tls {

@@ -76,6 +76,7 @@ import { refreshWidget, setIconNumbers } from '../modules/erevos-widget';
 import { forgetSpaceGroups } from '../lib/space-groups';
 import { startPublicDoors } from '../lib/space-public-groups';
 import { applyTor, leaveTor, setTorMemory } from '../lib/tor';
+import { startVpn } from '../lib/vpn';
 import { nostrOf, setNostr } from '../lib/nostr';
 import { runMatrix, stopMatrix } from '../lib/matrix-store';
 import { forgetSigns } from '../lib/unread-signs';
@@ -318,6 +319,8 @@ export default function RootLayout() {
     }
     // On a computer the core loads beside the app, and nothing that needs it opens before it.
     await cryptoReady();
+    // The VPN of the app, when one is set, before anything reaches a server (lib/vpn.ts): once per start.
+    await startVpn();
     // Password slots from before Argon2id get it now, while the password screen shows (after a
     // backup is restored too); whatever changes the lock waits for it.
     void hardenLock().catch(() => undefined);
