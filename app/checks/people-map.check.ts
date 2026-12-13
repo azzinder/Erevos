@@ -202,3 +202,15 @@ test('the screens: Clear view keeps its own; the map only on the home, from what
     assert.match(read(file), /InThread|ThreadRow/, file);
   }
 });
+
+test('home: Unread, the Ways and the pinned faces move up out of sight a moment after they show (his word 12-13)', () => {
+  const home = read('app/index.tsx');
+  assert.match(home, /const TOP_HIDES_AFTER = 1500;/);
+  // In the map and in the list, never in Clear view; only if the list was not touched first.
+  assert.match(home, /const topHides = !clear && \(tilesOn \|\| facesShown\);/);
+  assert.match(home, /if \(listTouched\.current \|\| topEnds\.current <= 0\) return;\s*listRef\.current\?\.scrollToOffset\(\{ offset: topEnds\.current, animated: moving \}\);/);
+  assert.match(home, /onScrollBeginDrag=\{\(\) => \{\s*listTouched\.current = true;/);
+  // As a scroll of the list: a pull down brings them back.
+  assert.match(home, /<FlatList<InboxRow \| PublicItem \| Section>\s*ref=\{listRef\}/);
+  assert.match(home, /onLayout=\{\(event\) => \(topEnds\.current = event\.nativeEvent\.layout\.y \+ event\.nativeEvent\.layout\.height\)\}/);
+});
