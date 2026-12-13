@@ -163,4 +163,14 @@ internal object ErevosVpn {
 
   /** Whether everything is being held back until the VPN starts. */
   fun held(): Boolean = door === shut
+
+  /**
+   * The door for what speaks SOCKS5 and not HTTP (lib/vpn.ts vpnSocks): its port and the password
+   * that opens it, as JSON; "" while no VPN is wanted. While everything is held back the port is
+   * the shut one, where nothing listens, so what is given it fails and does not go around.
+   */
+  fun socks(): String {
+    val now = door ?: return ""
+    return JSONObject().put("port", now.port).put("password", now.token ?: "").toString()
+  }
 }

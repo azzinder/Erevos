@@ -599,3 +599,73 @@ async fn the_address_a_server_sees() {
     let mut stream = TcpStream::connect(at).await.unwrap();
     assert_eq!(erevos_vpn::stun::seen(&mut stream).await.unwrap(), IpAddr::V4(Ipv4Addr::LOCALHOST));
 }
+
+/// Signs in to the door over SOCKS5 with `pass` and asks for `host:port` by name. Answers the
+/// reply's code (0: open), or 0xff when the door took none of the ways offered, or 0xfe when the
+/// password was refused.
+async fn socks_knock(door: u16, ways: &[u8], pass: &str, host: &str, port: u16) -> (u8, TcpStream) {
+    let mut stream = TcpStream::connect(("127.0.0.1", door)).await.unwrap();
+    let mut hello = vec![5, ways.len() as u8];
+    hello.extend_from_slice(ways);
+    stream.write_all(&hello).await.unwrap();
+    let mut two = [0u8; 2];
+    stream.read_exact(&mut two).await.unwrap();
+    if two != [5, 2] {
+        return (0xff, stream);
+    }
+    let mut sign = vec![1, 6];
+    sign.extend_from_slice(b"signal");
+    sign.push(pass.len() as u8);
+    sign.extend_from_slice(pass.as_bytes());
+    stream.write_all(&sign).await.unwrap();
+    stream.read_exact(&mut two).await.unwrap();
+    if two != [1, 0] {
+        return (0xfe, stream);
+    }
+    let mut ask = vec![5, 1, 0, 3, host.len() as u8];
+    ask.extend_from_slice(host.as_bytes());
+    ask.extend_from_slice(&port.to_be_bytes());
+    stream.write_all(&ask).await.unwrap();
+    let mut reply = [0u8; 10];
+    if stream.read_exact(&mut reply).await.is_err() {
+        return (0xfd, stream);
+    }
+    (reply[1], stream)
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_door_speaks_socks5_with_its_password_and_never_leaks() {
+    let echo = local_echo().await;
+    let outside = outside().await;
+    let at = socks(echo).await;
+    let vpn = Vpn::open(Settings { way: proxy(Kind::Socks5, at, "secret"), never_without: true, home_direct: false }).await.unwrap();
+    // With the password, by name: it goes the VPN's way.
+    let (code, mut stream) = socks_knock(vpn.port(), &[0, 2], vpn.token(), "echo.test", 7).await;
+    assert_eq!(code, 0);
+    assert!(echoes(&mut stream, b"hello over socks").await);
+    // No password on offer, or the wrong one: nothing opens.
+    let (code, _) = socks_knock(vpn.port(), &[0], vpn.token(), "echo.test", 7).await;
+    assert_eq!(code, 0xff);
+    let (code, _) = socks_knock(vpn.port(), &[2], "not-the-token", "echo.test", 7).await;
+    assert_eq!(code, 0xfe);
+    // What the VPN cannot reach is an error, and never goes straight.
+    if let Some(outside) = &outside {
+        let (code, _) = socks_knock(vpn.port(), &[2], vpn.token(), &outside.at.ip().to_string(), outside.at.port()).await;
+        assert_eq!(code, 4);
+        assert_eq!(outside.came.load(Ordering::SeqCst), 0, "it went straight");
+    }
+    // The HTTP door is still there, on the same port.
+    let (code, head, _) = connect(&vpn, "echo.test:7").await;
+    assert_eq!(code, 200, "{head}");
+    drop(vpn);
+
+    // The VPN down, and nothing may go without it: "not allowed", and nothing leaves.
+    let gone = TcpListener::bind("127.0.0.1:0").await.unwrap().local_addr().unwrap();
+    let vpn = Vpn::open(Settings { way: proxy(Kind::Socks5, gone, ""), never_without: true, home_direct: false }).await.unwrap();
+    let to = outside.as_ref().map(|outside| (outside.at.ip().to_string(), outside.at.port())).unwrap_or(("echo.test".to_string(), 7));
+    let (code, _) = socks_knock(vpn.port(), &[2], vpn.token(), &to.0, to.1).await;
+    assert_eq!(code, 2);
+    if let Some(outside) = &outside {
+        assert_eq!(outside.came.load(Ordering::SeqCst), 0, "it leaked");
+    }
+}

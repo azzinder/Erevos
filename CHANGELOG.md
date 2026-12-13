@@ -95,6 +95,8 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- The VPN's door on the phone speaks SOCKS5 too, with its password, on the port it speaks HTTP: for what opens its
+  own connections and knows no HTTP proxy. Nothing in Erevos uses it yet; Erevos+ will, for its other networks.
 - **The computer app of 3.0.0-rc.13**: Linux, Windows and the portable app were not in the release at first, as
   the check that they start still waited for «Get started», which the first start had become «Start from the
   beginning»; they were added to it afterwards, built from a later commit. The portable app on Linux now keeps

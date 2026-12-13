@@ -288,6 +288,59 @@ export function startVpn(): Promise<void> {
   })());
 }
 
+/** Where what cannot use the app's own connections (an engine with its own sockets) is to connect while the VPN is on. */
+export type VpnDoor = {
+  /** socks5: SOCKS5 with a name and password, names sent as names. https: an HTTPS proxy (the desktop app, when that is the proxy set). */
+  kind: 'socks5' | 'https';
+  host: string;
+  port: number;
+  user: string;
+  password: string;
+  /** The same as one address: socks5h://user:password@host:port, or https://… */
+  url: string;
+  /** Nothing listens there: the VPN is wanted and has not started, so what connects fails and does not go around. */
+  shut: boolean;
+};
+
+const SHUT_PORT = 1;
+
+function doorOf(kind: VpnDoor['kind'], host: string, port: number, user: string, password: string, shut: boolean): VpnDoor {
+  const at = host.includes(':') ? `[${host}]` : host;
+  const who = user || password ? `${encodeURIComponent(user)}:${encodeURIComponent(password)}@` : '';
+  return { kind, host, port, user, password, url: `${kind === 'socks5' ? 'socks5h' : 'https'}://${who}${at}:${port}`, shut };
+}
+
+/**
+ * The way out for what opens its own sockets, as Erevos+'s other networks do: null while the app
+ * has no VPN on, and then such an engine connects as it always did. With the VPN on, on Android,
+ * the VPN's own door on 127.0.0.1, which speaks SOCKS5 on the port it speaks HTTP: `name` is the
+ * caller's label (any), the password opens it. The door keeps "Never without the VPN" itself: with
+ * the VPN down it refuses, and opens nothing straight. In the desktop app, the proxy the person set.
+ * The port and password change each time the VPN starts: ask again after lib/relay.ts onTorWay
+ * says the way out changed. Names must be sent as names (socks5h), or they are looked up outside.
+ */
+export async function vpnSocks(name: string): Promise<VpnDoor | null> {
+  // Not before the kept VPN has run again: until then nobody knows whether one is wanted.
+  await startVpn();
+  const core = vpnCore();
+  if (core) {
+    const held = async () => (await vpnLive().catch(() => NOT_LIVE)).held;
+    if (!core.vpnSocks) return running.on || (await held()) ? doorOf('socks5', '127.0.0.1', SHUT_PORT, name, '', true) : null;
+    const said = await core.vpnSocks();
+    if (!said) return null;
+    const door = JSON.parse(said) as { port?: unknown; password?: unknown };
+    const port = typeof door.port === 'number' && Number.isInteger(door.port) && door.port > 0 && door.port < 65536 ? door.port : SHUT_PORT;
+    const password = typeof door.password === 'string' ? door.password : '';
+    return doorOf('socks5', '127.0.0.1', port, name, password, port === SHUT_PORT || !password);
+  }
+  if (SHELL === 'electron') {
+    if (!running.on) return (await vpnLive().catch(() => NOT_LIVE)).on ? doorOf('socks5', '127.0.0.1', SHUT_PORT, '', '', true) : null;
+    if (running.kind === 'wire') return doorOf('socks5', '127.0.0.1', SHUT_PORT, '', '', true);
+    return doorOf(running.kind === 'socks5' ? 'socks5' : 'https', running.host, running.port, running.user, running.pass, false);
+  }
+  return null;
+}
+
 /** Try the server again now: asked by hand, or as the network changed. */
 export function vpnAgain(): void {
   if (!running.on) return;

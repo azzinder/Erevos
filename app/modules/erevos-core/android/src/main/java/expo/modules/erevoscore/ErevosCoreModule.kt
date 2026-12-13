@@ -186,6 +186,7 @@ class ErevosCoreModule : Module() {
     }
     AsyncFunction("vpnStatus") { tor { JSONObject(ErevosCoreNative.vpnStatus()).put("held", ErevosVpn.held()).toString() } }
     AsyncFunction("vpnAgain") { tor { ErevosCoreNative.vpnAgain() } }
+    AsyncFunction("vpnSocks") { tor { ErevosVpn.socks() } }
     AsyncFunction("vpnSeen") Coroutine { ask: String -> torIo { String(ErevosCoreNative.vpnSeen(ask.toByteArray())) } }
     AsyncFunction("torStatus") { tor { ErevosCoreNative.torStatus() } }
     AsyncFunction("torStop") { tor { ErevosCoreNative.torStop() } }

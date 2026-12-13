@@ -21,7 +21,7 @@ import { directNow, linksNow, setDirect } from '../lib/direct';
 import { callsOff, callsOffLine, callsOffNote } from '../lib/modes';
 import { setNostr } from '../lib/nostr';
 import { setThroughTor } from '../lib/relay';
-import { bytesSaid, checkedVpn, hostFine, NO_VPN, seenAddress, stunPlace, usable, wireOf } from '../lib/vpn';
+import { bytesSaid, checkedVpn, hostFine, NO_VPN, seenAddress, stunPlace, usable, vpnSocks, wireOf } from '../lib/vpn';
 import { CONF_ERRORS, confName, isIp, readConf } from '../lib/vpn-conf';
 import { onVpnNow, setVpnNow, vpnHolds, vpnNow, vpnOn } from '../lib/vpn-now';
 
@@ -256,4 +256,26 @@ test('Never without the VPN names what it does not hold back: Tor, on the switch
     const bullets = part.split('\n- ');
     assert.ok(bullets[1].includes('[Tor](#tor)') && bullets[1].includes('WireGuard'), lang);
   }
+});
+
+test('what opens its own sockets is given the VPN door, a shut one while the VPN is wanted and not there, and nothing while it is off', async () => {
+  // No VPN in this build, and none on: such an engine connects as it always did.
+  assert.equal(await vpnSocks('signal'), null);
+  const lib = source('lib', 'vpn.ts');
+  const asked = lib.slice(lib.indexOf('export async function vpnSocks'), lib.indexOf('/** Try the server again now'));
+  // Never answered before the kept VPN has run again.
+  assert.ok(asked.indexOf('await startVpn();') > 0 && asked.indexOf('await startVpn();') < asked.indexOf('const core = vpnCore();'));
+  // A build whose core has no door for it, with the VPN on: shut, never null.
+  assert.match(asked, /if \(!core\.vpnSocks\) return running\.on \|\| \(await held\(\)\) \? doorOf\('socks5', '127\.0\.0\.1', SHUT_PORT, name, '', true\) : null;/);
+  // Names go as names.
+  assert.match(lib, /kind === 'socks5' \? 'socks5h' : 'https'/);
+  // Android hands out the door it holds: the shut one while everything is held back.
+  const kotlin = source('modules', 'erevos-core', 'android', 'src', 'main', 'java', 'expo', 'modules', 'erevoscore', 'ErevosVpn.kt');
+  assert.match(kotlin, /fun socks\(\): String \{\n\s*val now = door \?: return ""\n\s*return JSONObject\(\)\.put\("port", now\.port\)\.put\("password", now\.token \?: ""\)\.toString\(\)/);
+  assert.match(source('modules', 'erevos-core', 'android', 'src', 'main', 'java', 'expo', 'modules', 'erevoscore', 'ErevosCoreModule.kt'), /AsyncFunction\("vpnSocks"\) \{ tor \{ ErevosVpn\.socks\(\) \} \}/);
+  // The door itself: SOCKS5 only with the password, and "not allowed" while the VPN is down.
+  const door = source('..', 'crates', 'erevos-vpn', 'src', 'door.rs');
+  assert.match(door, /if !held\[2\.\.2 \+ ways\]\.contains\(&2\) \{/);
+  assert.match(door, /same\(&held\[3 \+ name\.\.3 \+ name \+ word\], pass\.token\.as_bytes\(\)\)/);
+  assert.match(door, /Err\(e\) if e\.kind\(\) == DOWN => return socks_say\(&mut stream, 2\)\.await,/);
 });

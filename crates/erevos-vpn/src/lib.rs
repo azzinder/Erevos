@@ -218,7 +218,8 @@ impl Vpn {
         self.port
     }
 
-    /// What opens the door: the password of `Proxy-Authorization: Basic`, with the name `erevos`.
+    /// What opens the door: the password of `Proxy-Authorization: Basic`, with the name `erevos`,
+    /// and of SOCKS5 under any name.
     pub fn token(&self) -> &str {
         &self.token
     }
