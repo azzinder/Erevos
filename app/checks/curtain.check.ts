@@ -145,8 +145,14 @@ test('locking covers first, and every screen that is not a space\'s ends the cov
   // Could not open, loading, moved, a move found, the first setup, locked.
   assert.equal(branches.length, 6);
   for (const branch of branches) assert.match(branch, /<CurtainEnd \/>/);
-  // The space's own screens never carry the mark: the cover would go over them.
-  assert.doesNotMatch(shell.slice(open), /CurtainEnd/);
+  // The space's own screens never carry the mark: the cover would go over them. Only the password
+  // screen in front of them, while they stay behind it unseen (#220), does.
+  const rest = shell.slice(open);
+  const start = rest.indexOf('{locked ? (');
+  const lockedPart = rest.slice(start, rest.indexOf(') : (', start));
+  assert.match(lockedPart, /<ScreenBackdrop>\s+<Locked lang=\{lang\} config=\{locked\.config\} onUnlock=\{onUnlock\} \/>\s+<CurtainEnd \/>/);
+  assert.doesNotMatch(rest.slice(0, start) + rest.slice(start + lockedPart.length), /CurtainEnd/);
+  assert.match(rest.slice(0, start), /style=\{\{ flex: 1, display: locked \? 'none' : 'flex' \}\}/);
   assert.match(layout, /function CurtainEnd\(\) \{\s+return <View nativeID=\{CURTAIN_END\}/);
   // Armed only while a space with a password lock shows, and not during a call.
   assert.match(shell, /const covered = phase\.kind === 'open' && phase\.passwordLock && !error;/);

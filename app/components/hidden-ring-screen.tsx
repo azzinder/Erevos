@@ -34,6 +34,10 @@ import { Button, Input, Text } from './ui';
 export function HiddenRingHost({ locked = false }: { locked?: boolean }) {
   const ringing = useHiddenRinging();
   const [aside, setAside] = useState<HiddenRinging | null>(null);
+  // Set aside only for the password screen: once it opens, the ring shows again (it stays put, #220).
+  useEffect(() => {
+    if (!locked) setAside(null);
+  }, [locked]);
   // Drawn again as a call screen comes and goes: a hidden ring shows once none is left.
   const [, setCalls] = useState(0);
   useEffect(() => {

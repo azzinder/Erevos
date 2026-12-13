@@ -586,3 +586,29 @@ test('the space opens as soon as the fingerprint or face is taken, and the log s
   const layout = readFileSync(join(import.meta.dirname, '../app/_layout.tsx'), 'utf8');
   assert.match(layout, /note\('lock', 'space-open', \{ read: loaded - began, look: Date\.now\(\) - loaded \}\)/);
 });
+
+test('the space\'s screens stay behind the password screen, unseen, and show again at once (#220)', () => {
+  const layout = readFileSync(join(import.meta.dirname, '../app/_layout.tsx'), 'utf8');
+  // Locking leaves only the home screen behind: no chat, camera or recording goes on under it.
+  const gate = layout.slice(layout.indexOf('const gate = useCallback('), layout.indexOf('const relock = useCallback('));
+  assert.ok(gate.indexOf('router.dismissAll()') > gate.indexOf('setSpaceGated(true);'));
+  assert.ok(gate.indexOf('router.dismissAll()') < gate.indexOf('await loadLockConfig()'));
+  const shell = layout.slice(layout.indexOf('function Shell('), layout.indexOf('function CurtainEnd('));
+  // The same Stack, open or locked, with the same key: kept, not made again.
+  assert.match(shell, /if \(phase\.kind === 'locked' && behind === undefined\) \{/);
+  assert.match(shell, /const space = locked \? \(behind as number\) : /);
+  assert.equal(shell.match(/<Stack\n/g)?.length, 1);
+  assert.match(shell, /<Stack\n\s+key=\{`\$\{space\}-\$\{lang\}`\}/);
+  // Not drawn, nor reached by touch, the screen reader or the keyboard while locked.
+  assert.match(shell, /style=\{\{ flex: 1, display: locked \? 'none' : 'flex' \}\}\n\s+pointerEvents=\{locked \? 'none' : 'auto'\}\n\s+importantForAccessibility=\{locked \? 'no-hide-descendants' : 'auto'\}\n\s+accessibilityElementsHidden=\{!!locked\}/);
+  // Links, notices and the receiver only while open; calls over all, the hidden ring set aside only while locked.
+  assert.match(shell, /\) : \(\n\s+<>\n\s+<OpenLink key=\{`link-\$\{space\}-\$\{lang\}`\} \/>\n\s+<Receiver space=\{space\} \/>\n\s+<InAppNoticeHost \/>\n\s+<\/>\n\s+\)\}/);
+  assert.match(shell, /<CallHost key=\{`call-\$\{space\}`\} \/>\n\s+<HiddenRingHost key=\{`ring-\$\{space\}`\} locked=\{!!locked\} \/>/);
+  const ring = readFileSync(join(import.meta.dirname, '../components/hidden-ring-screen.tsx'), 'utf8');
+  assert.match(ring, /useEffect\(\(\) => \{\n\s+if \(!locked\) setAside\(null\);\n\s+\}, \[locked\]\);/);
+  // A chat behind it reads, types and tells nothing: it follows whether Erevos shows, not only the phone's state.
+  const chat = readFileSync(join(import.meta.dirname, '../app/chat.tsx'), 'utf8');
+  assert.match(chat, /const \[appActive, setAppActive\] = useState\(\(\) => appShown\(\)\);/);
+  assert.match(chat, /setAppActive\(appShown\(\)\);\n\s+return onAppShown\(setAppActive\);/);
+  assert.match(layout, /const shown = AppState\.currentState === 'active' && !spaceGated\(\);\n\s+setAppShown\(shown\);/);
+});

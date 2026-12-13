@@ -22,8 +22,10 @@ and 0.1.15 never came out.
   Tor waits while the VPN is down, as everything else does. Snowflake bridges need UDP, which the VPN does not
   carry, so they are not used while it is on, and the automatic bridges try the other ways.
 - **Fingerprint and face open Erevos sooner** (#220): once the fingerprint or face is taken, the space opens without
-  first waiting for a small note to be cleared, and a face no longer asks for a further tap to confirm it. The log
-  for testing now says how long each step of opening took, should it still feel slow.
+  first waiting for a small note to be cleared, and a face no longer asks for a further tap to confirm it. The home
+  screen now waits behind the password screen, unseen and out of reach, rather than being made again each time:
+  once the password or fingerprint opens it, it shows at once, where before it took about a second and a half.
+  The log for testing now says how long each step of opening took, should it still feel slow.
 - **Calls through the VPN of the app**: on a phone, with the VPN on, a call now goes through it too, where before
   there were no calls at all: only through the call server, reached through the VPN, and never straight between
   the two phones, so the other side and the call server see the address of the VPN. A call may take a moment

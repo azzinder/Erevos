@@ -445,6 +445,14 @@ export default function RootLayout() {
         if (gating.current && gateRun.current === run) start().catch(fail);
       }, GATE_STUCK_MS);
       setSpaceGated(true);
+      // Its screens stay behind the password screen, unseen, so that it opens again at once (#220):
+      // only the home screen, as the password then opens it, with no chat, camera or recording left
+      // going on under it.
+      try {
+        if (router.canDismiss()) router.dismissAll();
+      } catch {
+        // No screens yet to go back from.
+      }
       clearKnownNames();
       forgetSealedPhotos();
       collectionLocked();
@@ -920,13 +928,12 @@ function Shell({ lang, phase, error, lockState, onUnlock, onRetry, onMoveLater, 
       </ScreenBackdrop>
     );
   }
-  if (phase.kind === 'locked') {
+  // Behind the password screen, the open space's screens stay, unseen (#220).
+  const behind = phase.kind === 'locked' ? phase.behind : undefined;
+  if (phase.kind === 'locked' && behind === undefined) {
     return (
       <ScreenBackdrop>
         <Locked lang={lang} config={phase.config} onUnlock={onUnlock} />
-        {/* A call to the space behind the password screen shows over it, a hidden one too. */}
-        {phase.behind !== undefined ? <CallHost key={`call-${phase.behind}`} /> : null}
-        {phase.behind !== undefined ? <HiddenRingHost key={`ring-${phase.behind}`} locked /> : null}
         <CurtainEnd />
         <AlertHost />
         {bar}
@@ -938,11 +945,24 @@ function Shell({ lang, phase, error, lockState, onUnlock, onRetry, onMoveLater, 
   // screen, where its menu changes it. Under a backdrop (Nocturne's glow, the glass's wallpaper) every screen lies on
   // it, and the header is drawn over it: the glass's dense pane, or see-through.
   const headerColor = !spec ? colors.sheet : spec.kind === 'wall' ? colors.sheet : 'transparent';
+  // Locked with the space going on behind (#220): its screens stay as they were, not drawn, out of
+  // reach of touch, the screen reader and the keyboard (display none), and the password screen shows
+  // in their place; what opens links, takes messages to tell and shows notices is there only while
+  // it is open, as before. Opened again by the password, the same screens show at once.
+  const locked = phase.kind === 'locked' ? phase : null;
+  const space = locked ? (behind as number) : (phase as Extract<Phase, { kind: 'open' }>).space;
+  const only = locked ? undefined : (phase as Extract<Phase, { kind: 'open' }>).only;
   return (
     <LockContext.Provider value={lockState}>
       <StickerImageHost />
+      <View
+        style={{ flex: 1, display: locked ? 'none' : 'flex' }}
+        pointerEvents={locked ? 'none' : 'auto'}
+        importantForAccessibility={locked ? 'no-hide-descendants' : 'auto'}
+        accessibilityElementsHidden={!!locked}
+      >
       <Stack
-        key={`${phase.space}-${lang}`}
+        key={`${space}-${lang}`}
         // A chat draws its own backdrop, in its own look (theme/chat-theme.tsx), and goes back by a
         // swipe in its own way, as its back arrow does; so do a group, Chat with myself, a chat
         // on Matrix, XMPP or Nostr and an SMS conversation (components/chat-look.tsx). Every other screen goes back by a
@@ -951,7 +971,7 @@ function Shell({ lang, phase, error, lockState, onUnlock, onRetry, onMoveLater, 
         // A screen of a module that is off shows only that it is off (lib/modules.ts).
         screenLayout={({ children, route }) => {
           const part = screenModule(route.name);
-          return phase.only && !ONLY_SCREENS[phase.only].has(route.name) ? (
+          return only && !ONLY_SCREENS[only].has(route.name) ? (
             <AskAgain link={screenLink(route.name, route.params as Record<string, unknown> | undefined)} />
           ) : part && !modules.has(part) ? (
             <ScreenBackdrop>
@@ -989,11 +1009,22 @@ function Shell({ lang, phase, error, lockState, onUnlock, onRetry, onMoveLater, 
         {/* The first start's steps in the space draw their own, with no way back past them but their own. */}
         <Stack.Screen name="first-steps" options={{ headerShown: false, gestureEnabled: false }} />
       </Stack>
-      <OpenLink key={`link-${phase.space}-${lang}`} />
-      <Receiver space={phase.space} />
-      <InAppNoticeHost />
-      <CallHost key={`call-${phase.space}`} />
-      <HiddenRingHost key={`ring-${phase.space}`} />
+      </View>
+      {locked ? (
+        <ScreenBackdrop>
+          <Locked lang={lang} config={locked.config} onUnlock={onUnlock} />
+          <CurtainEnd />
+        </ScreenBackdrop>
+      ) : (
+        <>
+          <OpenLink key={`link-${space}-${lang}`} />
+          <Receiver space={space} />
+          <InAppNoticeHost />
+        </>
+      )}
+      {/* A call to the space shows over all, over the password screen too, a hidden one too. */}
+      <CallHost key={`call-${space}`} />
+      <HiddenRingHost key={`ring-${space}`} locked={!!locked} />
       <AlertHost />
       {bar}
     </LockContext.Provider>

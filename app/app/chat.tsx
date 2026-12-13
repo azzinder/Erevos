@@ -240,7 +240,7 @@ import {
   type Mark as RelayMark,
   type Relay,
 } from '../lib/relay';
-import { announceReceived, answersAsk, appShown, awayPace, awayQueues, holdReceiver, isNews, lookNow, openNearby, shownPace, takeNearby, takeNostr, tellOpenLater, waitWhileAway, type Waited } from '../lib/receiver';
+import { announceReceived, answersAsk, appShown, onAppShown, awayPace, awayQueues, holdReceiver, isNews, lookNow, openNearby, shownPace, takeNearby, takeNostr, tellOpenLater, waitWhileAway, type Waited } from '../lib/receiver';
 import { nostrOwnTor, nostrReady, readNostr } from '../lib/nostr';
 import { netThroughTor } from '../lib/net-http';
 import { callIpWarning, ipGate, IpQuiet, quietLineShows } from '../components/ip-warning';
@@ -1135,7 +1135,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       clearTimeout(timer);
     };
   }, [callOnly]);
-  const [appActive, setAppActive] = useState(AppState.currentState === 'active');
+  // Erevos shows, and not behind the password screen, where the screens stay while the space goes
+  // on (app/_layout.tsx, #220): there nothing is read, typed or told from a chat.
+  const [appActive, setAppActive] = useState(() => appShown());
   const [loaded, setLoaded] = useState(false);
   // The relay settings as kept on the phone, as far as this chat knows: read when it opened, saved
   // by it since, or written by another screen meanwhile (followRelay). Null until read.
@@ -2407,8 +2409,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   }, [loaded, shown, relayUrl, relayToken, ownQueue, e2e]);
 
   useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => setAppActive(state === 'active'));
-    return () => subscription.remove();
+    setAppActive(appShown());
+    return onAppShown(setAppActive);
   }, []);
 
   // A call in hidden chats ends when they close, as they do when Erevos goes to the background.
