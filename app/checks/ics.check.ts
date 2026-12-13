@@ -76,6 +76,18 @@ test('an alarm after the start, a bad time, or what is not a calendar gives no e
   assert.deepEqual(readIcs(new Uint8Array(ICS_BYTES + 1)), []);
 });
 
+test('a day the calendar does not have is refused, not moved to another day (ICS-02)', () => {
+  const start = (value: string) => readIcs(file('BEGIN:VEVENT', `DTSTART:${value}`, 'END:VEVENT'))[0]?.start;
+  assert.equal(start('20280229T090000Z'), Date.UTC(2028, 1, 29, 9));
+  assert.equal(start('20000229'), new Date(2000, 1, 29).getTime());
+  assert.equal(start('20271231T235959Z'), Date.UTC(2027, 11, 31, 23, 59, 59));
+  for (const bad of ['20270230T090000Z', '20270010T090000Z', '20270229T090000Z', '21000229', '20270431T090000', '20271301T090000Z', '20270100T090000Z']) {
+    assert.equal(start(bad), undefined, bad);
+  }
+  // In a named zone too.
+  assert.deepEqual(readIcs(file('BEGIN:VEVENT', 'DTSTART;TZID=Europe/Athens:20270230T090000', 'END:VEVENT')), []);
+});
+
 test('at most so many events are read from one file', () => {
   const lines = ['BEGIN:VCALENDAR'];
   for (let n = 0; n < ICS_MOST + 10; n++) lines.push('BEGIN:VEVENT', `SUMMARY:${n}`, 'DTSTART:20270310T090000Z', 'END:VEVENT');

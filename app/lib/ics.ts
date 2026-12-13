@@ -110,11 +110,18 @@ export function zonedTime(zone: string, y: number, mo: number, d: number, h: num
 }
 
 // A DATE or DATE-TIME: UTC with Z, in its zone with TZID, else the phone's own time.
+/** How many days month `mo` (0 to 11) of year `y` has. */
+function daysIn(y: number, mo: number): number {
+  return new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
+}
+
 function timeOf(value: string, zone?: string): { at: number; allDay: boolean; zoneUnknown?: true } | null {
   const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/.exec(value.trim());
   if (!m) return null;
   const [y, mo, d, h, mi, s, z] = [Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] ?? 0), Number(m[5] ?? 0), Number(m[6] ?? 0), m[7]];
-  if (mo > 11 || d < 1 || d > 31 || h > 23 || mi > 59 || s > 60) return null;
+  // A day the calendar does not have (month 00, 30 February, 29 February in a year not leap) is
+  // refused, not carried by Date into another day (AI-assisted security review 12-13, ICS-02).
+  if (mo < 0 || mo > 11 || d < 1 || d > daysIn(y, mo) || h > 23 || mi > 59 || s > 60) return null;
   const allDay = m[4] === undefined;
   const phone = () => new Date(y, mo, d, h, mi, s).getTime();
   let at: number;

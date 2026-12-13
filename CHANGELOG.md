@@ -12,6 +12,8 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Calendar files with a day that does not exist**: an event in a .ics file on 30 February, in month 00 or on
+  29 February of a year that is not a leap year is now left out, not moved silently to another day.
 - **The map holds still on a computer** (#214): on a computer the People map could flicker for ever, its faces
   drawn anew again and again, as the list's scroll bar came and went with the map's size. It now grows only
   when its room grows by more than a scroll bar.
