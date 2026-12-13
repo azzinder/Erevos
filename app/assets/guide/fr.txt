@@ -5062,6 +5062,8 @@ Pour associer un ordinateur :
 
 Les discussions arrivent alors sur l’ordinateur, et après elles les messages choisis.
 
+**Mes appareils :** **Appareils associés** s’ouvre sur **Mes appareils** : d’abord ce téléphone, puis chaque appareil associé sur sa propre carte, ouvert maintenant ou fermé depuis quand, avec un mot sur ce qui y est pareil. Touchez une carte pour sa page : une ligne pour chaque chose qui lui va (discussions et groupes, contacts, photos et fichiers, réglages{~, SMS, la Collection}{+, comptes des réseaux}), les interrupteurs de ce qui va, et **Sécurité et avancé** pour transférer à nouveau les messages{+, envoyer les comptes} et le dissocier. Une ligne dit **Pareil · 14:05** seulement une fois que l’appareil lui-même a dit qu’il a tout ce que le téléphone lui a envoyé, sans rien d’envoyé depuis ; jusque-là elle dit **Envoyé, pas encore confirmé**, et un appareil fermé le dit dès qu’il est ouvert. Un Erevos plus ancien que celui-ci ne le dit jamais : il montre seulement ce qui est parti. Sur un appareil associé, **Mes appareils** montre la même chose de lui-même, et le téléphone qui détient le compte.
+
 Pendant la lecture de **Appareils associés** ou des réglages de confidentialité et sécurité, une petite roue l’indique ; si la lecture échoue, c’est
 dit, avec **Réessayer**, et jamais les mots de l’erreur elle-même, qui pourraient nommer un fichier ou un réglage.
 

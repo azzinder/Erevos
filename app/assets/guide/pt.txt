@@ -4769,6 +4769,8 @@ Para conectar um computador:
 
 Então as conversas chegam ao computador, e depois delas as mensagens escolhidas.
 
+**Meus dispositivos:** **Dispositivos conectados** abre em **Meus dispositivos**: primeiro este celular, depois cada dispositivo conectado num cartão próprio, aberto agora ou fechado desde quando, com uma palavra sobre o que está igual lá. Toque num cartão para a página dele: uma linha para cada coisa que vai para ele (conversas e grupos, contatos, fotos e arquivos, configurações{~, SMS, a Coleção}{+, contas de redes}), os interruptores do que vai, e **Segurança e avançado** para trazer as mensagens de novo{+, enviar as contas} e desconectá-lo. Uma linha diz **Iguais · 14:05** só depois que o próprio dispositivo disse que tem tudo o que o celular lhe enviou, sem nada enviado desde então; até lá diz **Enviado, ainda sem confirmação**, e um dispositivo fechado diz isso assim que é aberto. Um Erevos mais antigo que este nunca diz, então mostra só o que foi. Num dispositivo conectado, **Meus dispositivos** mostra o mesmo sobre ele, e o celular que tem a conta.
+
 Enquanto **Dispositivos conectados** ou as configurações de privacidade e segurança são lidos, uma pequena roda mostra isso; se não der para ler, ele
 diz, com **Tentar de novo**, e nunca as palavras do próprio erro, que poderiam citar um arquivo ou uma configuração.
 

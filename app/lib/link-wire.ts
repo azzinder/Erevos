@@ -102,7 +102,10 @@ export type Envelope =
   | { k: 'came'; c: string; got: string[] }
   | ({ k: 'accounts' } & GivenAccounts)
   | { k: 'notes'; list: NoteSaid[]; gone: { id: string; v: number }[]; keep?: true }
-  | { k: 'here' }
+  // `p`: the phone asks a device whether it has everything sealed for it before this (`had`, the
+  // same `p` back), so its screen says «the same» only once the device said so (My devices, 12-13).
+  | { k: 'here'; p?: number }
+  | { k: 'had'; p: number }
   // From a linked device, now and then while it is open (lib/devices.ts BEAT_EVERY): the phone
   // knows it is there, and while it is not, keeps the chats for it to catch up on, not each step.
   | { k: 'beat' }
@@ -612,6 +615,9 @@ function checkedEnvelope(v: Json): Envelope | null {
     case 'match':
       return isText(v.code) && /^[0-9 ]{1,40}$/.test(v.code) ? { k: 'match', code: v.code } : null;
     case 'here':
+      return isTime(v.p) && v.p > 0 ? { k: 'here', p: v.p } : { k: 'here' };
+    case 'had':
+      return isTime(v.p) && v.p > 0 ? { k: 'had', p: v.p } : null;
     case 'beat':
     case 'move':
     case 'give':

@@ -5082,6 +5082,8 @@ So verknüpfst du einen Computer:
 
 Die Chats kommen dann auf den Computer, und nach ihnen die gewählten Nachrichten.
 
+**Meine Geräte:** **Verknüpfte Geräte** öffnet mit **Meine Geräte**: zuerst dieses Telefon, dann jedes verknüpfte Gerät auf einer eigenen Karte, jetzt offen oder seit wann geschlossen, mit einem Wort dazu, was dort gleich ist. Tippe auf eine Karte für seine Seite: eine Zeile für alles, was zu ihm geht (Chats und Gruppen, Kontakte, Fotos und Dateien, Einstellungen{~, SMS, die Sammlung}{+, Netzwerkkonten}), die Schalter dafür, was geht, und **Sicherheit und Erweitert**, um die Nachrichten noch einmal zu übertragen{+, die Konten zu senden} und es zu trennen. Eine Zeile sagt **Gleich · 14:05** erst, wenn das Gerät selbst gesagt hat, dass es alles hat, was das Telefon ihm geschickt hat, und seitdem nichts mehr ging; bis dahin sagt sie **Gesendet, noch nicht bestätigt**, und ein geschlossenes Gerät sagt es, sobald es geöffnet wird. Ein Erevos, das älter ist als dieses, sagt es nie, also zeigt es nur, was ging. Auf einem verknüpften Gerät zeigt **Meine Geräte** dasselbe über sich selbst, und das Telefon, das das Konto hält.
+
 Während **Verknüpfte Geräte** oder die Einstellungen zu Datenschutz und Sicherheit gelesen werden, zeigt ein kleines Rad das an; kann es nicht gelesen
 werden, steht das dort, mit **Erneut versuchen**, und nie die Worte des Fehlers selbst, die eine Datei oder Einstellung
 nennen könnten.

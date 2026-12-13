@@ -4592,6 +4592,8 @@ Da povežete računar:
 
 Razgovori tada stižu na računar, a nakon njih i izabrane poruke.
 
+**Moji uređaji:** **Povezani uređaji** se otvaraju na **Moji uređaji**: prvo ovaj telefon, zatim svaki povezani uređaj na svojoj kartici, sada otvoren ili zatvoren od kada, sa jednom reči o tome šta je tamo isto. Dodirni karticu za njegovu stranu: red za svaku stvar koja mu ide (razgovori i grupe, kontakti, fotografije i fajlovi, podešavanja{~, SMS, Zbirka}{+, nalozi mreža}), prekidači za ono što ide, i **Sigurnost i napredno** da ponovo preneseš poruke{+, pošalješ naloge} i da ga odvežeš. Red kaže **Isti · 14:05** tek kada sam uređaj kaže da ima sve što mu je telefon poslao, a da otad ništa nije poslato; do tada kaže **Poslato, još nije potvrđeno**, a zatvoren uređaj to kaže čim se otvori. Erevos stariji od ovog to nikad ne kaže, pa pokazuje samo šta je otišlo. Na povezanom uređaju, **Moji uređaji** pokazuju isto o njemu samom, i telefon koji drži nalog.
+
 Dok se čitaju **Povezani uređaji** ili podešavanja privatnosti i sigurnosti, mali točak to pokazuje; ako se ne mogu pročitati, to piše, sa
 **Pokušajte ponovo**, i nikad riječi same greške, koje bi mogle imenovati datoteku ili podešavanje.
 

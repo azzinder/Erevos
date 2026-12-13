@@ -103,6 +103,13 @@ export type Peer = {
   missed?: Missed;
   /** On the primary: the device says it is there now and then (`beat`): one not heard for AWAY is caught up on once back, not sent each step meanwhile. */
   beats?: true;
+  /** On the primary (My devices, 12-13): the last ask whether it has all (`here` with `p`), the
+   *  last one it answered (`had`) and when, and whether anything was sealed for it after the ask
+   *  (`after`). On a linked device, `hadAt`: when the phone last asked, so all it sent before came. */
+  probe?: number;
+  had?: number;
+  hadAt?: number;
+  after?: true;
 };
 
 /**
@@ -310,6 +317,10 @@ function checkedPeer(value: unknown, unmarked = false): Peer | null {
     ...(isRelayKey(v.relink) ? { relink: v.relink } : {}),
     ...(checkedMissed(v.missed) ? { missed: checkedMissed(v.missed)! } : {}),
     ...(v.beats === true ? { beats: true as const } : {}),
+    ...(isTime(v.probe) && v.probe > 0 ? { probe: v.probe } : {}),
+    ...(isTime(v.had) && v.had > 0 ? { had: v.had } : {}),
+    ...(isTime(v.hadAt) && v.hadAt > 0 ? { hadAt: v.hadAt } : {}),
+    ...(v.after === true ? { after: true as const } : {}),
   };
 }
 

@@ -467,6 +467,31 @@ test('a computer linked to the phone: codes, history, messages both ways, contac
   assert.deepEqual(logged.map((c) => [c.identity, c.name, c.timer]), [[carolId, 'Carol', 3600]]);
   assert.deepEqual(contactsIn((await pixel.links.syncLog())!), logged);
 
+  // My devices (12-13): the computer is the same only on its own word, given to the phone's last ask,
+  // with nothing sealed for it since.
+  const sameNow = async () => {
+    await pixel.links.askSame();
+    await until(async () => {
+      await take(dell);
+      await dell.links.settled();
+      await take(pixel);
+      return pixel.links.devices()[0].same > 0;
+    });
+  };
+  await sameNow();
+  const before = pixel.links.devices()[0].same;
+  assert.ok(before > 0 && before <= Date.now());
+  await pixel.chats.e2e.rename(carolId, 'Carol B.');
+  await pixel.links.settled();
+  assert.equal(pixel.links.devices()[0].same, 0);
+  await sameNow();
+  assert.equal(dell.chats.e2e.contacts()[0].name, 'Carol B.');
+  await dell.chats.e2e.rename(carolId, 'Carol');
+  await dell.links.settled();
+  await take(pixel);
+  await pixel.links.settled();
+  await take(dell);
+
   // What it carries beyond words goes with it: here a sticker, answering the computer's message.
   const sticker = await pixel.chats.e2e.seal(carolId, '🌝', pixel.queue.senderHex, { at: where, re: fromDell, more: { sticker: 'moon-smile' } });
   await sendMessage(relay, fromHex(sticker.sender), sticker.packet);
@@ -1924,6 +1949,12 @@ test('each linked device has an endpoint of its own, named in a list the phone s
   // With the account's word for its bundle, and a pass for this device's endpoint (S5).
   assert.ok(ab && ap && readPass(ap)?.i === endpoint.id);
   assert.ok(await verifyList(pixel.chats.e2e.bundle, account, first));
+  // The phone's answer to its beat asked whether it has all (My devices): it says so once, and
+  // that is all; nothing is asked again until it beats or My devices opens.
+  await dell.links.settled();
+  await take(pixel);
+  await pixel.links.settled();
+  await take(dell);
   await dell.links.settled();
   assert.equal(await receiveMessage(relay, fromHex(pixel.queue.recipientHex)), null);
   // Messages go through the phone as before.

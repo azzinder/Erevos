@@ -4434,6 +4434,8 @@ To link a computer:
 
 The chats then come to the computer, and after them the messages chosen.
 
+**My devices:** **Linked devices** opens on **My devices**: this phone first, then each linked device on a card of its own, open now or closed since when, with one word on what is the same there. Tap a card for its page: a line for each thing that goes to it (chats and groups, contacts, photos and files, settings{~, SMS, the Collection}{+, network accounts}), the switches for what goes, and **Security and advanced** for bringing the messages over again{+, sending the accounts} and unlinking it. A line says **The same · 14:05** only once the device itself said that it has all the phone sent it, with nothing sent since; until then it says **Sent, not confirmed yet**, and a closed device says it once it is opened. An Erevos older than this one never says, so it shows only what went. On a linked device, **My devices** shows the same of itself, and the phone that holds the account.
+
 While **Linked devices** or the privacy and security settings are read, a small wheel says so; should it not be read, it says so, with **Try
 again**, and never the error's own words, which could name a file or a setting.
 

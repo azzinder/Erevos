@@ -339,7 +339,14 @@ export function wayDigest(way: { dv: number; list?: DeviceList }): string {
 export type Role = 'primary' | 'linked' | null;
 
 /** A device as Linked devices shows it: on the primary each one; on a linked device, the phone. */
-export type DeviceInfo = { id: string; name: string; since: number; heard: number; linked: boolean; history: { done: number } | null };
+/**
+ * A linked device as My devices shows it (12-13): besides who and when, `same`: when it last said it
+ * has all this phone sealed for it, with nothing sealed since (0 while not, or for a version from
+ * before, which never says); `waits`: packets for it the server has not taken yet; `behind`: since
+ * when its outbox had no room (0 if it had); `files`: photos and files left for it it has not taken.
+ * On a linked device, for its phone: `same` is when the phone last asked, so all it sent before came.
+ */
+export type DeviceInfo = { id: string; name: string; since: number; heard: number; linked: boolean; history: { done: number } | null; same: number; waits: number; behind: number; files: number };
 
 /** What the links changed in the history: messages deleted, of a chat (`peer`) or one of its messages (`tag`). */
 export type LinkedChange = { gone: { peer: string; tag?: string }[] };
@@ -426,7 +433,7 @@ const isEmpty = (o: object | undefined) => !o || Object.keys(o).length === 0;
 // none or one. Not known, the place's key says none, which may not be so.
 type Here = { own: Relay; sends: Relay; place: Place; where: Where; keyed: boolean };
 // What is sealed for: a link, or another device directly.
-type Sealable = { conversation: string; outbox: string[]; marks?: Record<string, OutMark>; told: string; behind: number; key?: string; sealTo?: string; missed?: Missed; heard?: number; beats?: true };
+type Sealable = { conversation: string; outbox: string[]; marks?: Record<string, OutMark>; told: string; behind: number; key?: string; sealTo?: string; missed?: Missed; heard?: number; beats?: true; probe?: number; after?: true };
 type Taken = Awaited<ReturnType<Link['open']>>;
 // A photo or file told of with an envelope, left on the relay for the devices it goes to; `phone`: this phone is still to take it too.
 type Leaving = { from: FileFrom; phone: boolean };
@@ -835,7 +842,12 @@ export class Links implements Link, TakenFiles {
   }
 
   devices(): DeviceInfo[] {
-    const info = ({ id, name, since, heard, linked, history }: Peer): DeviceInfo => ({ id, name, since, heard, linked, history: history && { done: history.done } });
+    const info = (peer: Peer): DeviceInfo => {
+      const { id, name, since, heard, linked, history } = peer;
+      const same = this.data.primary ? (peer.hadAt ?? 0) : peer.probe && peer.had === peer.probe && !peer.after ? (peer.hadAt ?? 0) : 0;
+      const files = this.data.primary ? 0 : this.data.left.filter((l) => l.devices.includes(id)).length;
+      return { id, name, since, heard, linked, history: history && { done: history.done }, same, waits: peer.outbox.length, behind: peer.behind, files };
+    };
     return this.data.primary ? [info(this.data.primary)] : this.data.devices.map(info);
   }
 
@@ -922,9 +934,10 @@ export class Links implements Link, TakenFiles {
   // the peer, and once the peer said its own, each packet is sealed with it. One that is not quiet
   // (`mark`) goes so with its last packet.
   private async seal<T extends Sealable>(peer: T, envelope: Envelope, mark?: OutMark): Promise<T> {
+    const asked = this.askedOf(peer, envelope);
     if (peer.outbox.length >= MAX_OUTBOX) {
       const missed = this.data.primary ? peer.missed : withMissed(peer.missed, envelope);
-      return { ...peer, behind: peer.behind || Date.now(), ...(missed ? { missed } : {}) };
+      return { ...peer, behind: peer.behind || Date.now(), ...(missed ? { missed } : {}), ...(asked ? { after: true as const } : {}) };
     }
     // A device away (it says it is there, and has not for AWAY): what the chats do is kept for it, from when it was last heard.
     if (!this.data.primary && isAway(peer, envelope, Date.now(), ownQueueReadAt(this.chats.e2e))) {
@@ -940,7 +953,33 @@ export class Links implements Link, TakenFiles {
       outbox.push(toBase64(this.sealedFor(peer, sealed.packet)));
     }
     const marks = mark ? { ...peer.marks, [outbox[outbox.length - 1]]: mark } : peer.marks;
-    return { ...peer, key, conversation: toBase64(conversation), outbox, ...(marks ? { marks } : {}), told: this.at ? JSON.stringify(this.at) : peer.told };
+    const sealed = { ...peer, key, conversation: toBase64(conversation), outbox, ...(marks ? { marks } : {}), told: this.at ? JSON.stringify(this.at) : peer.told };
+    if (!asked) return sealed;
+    // The ask itself: nothing after it yet. Anything else: after the last ask, till the next.
+    if (envelope.k === 'here' && envelope.p) {
+      const { after: _after, ...rest } = sealed;
+      return { ...rest, probe: envelope.p } as T;
+    }
+    return { ...sealed, after: true as const };
+  }
+
+  // On the phone, for a linked device (My devices, 12-13): whether sealing this for it counts for
+  // «the same». A plain `here` answering a beat brings nothing, so it does not.
+  private askedOf(peer: Sealable, envelope: Envelope): boolean {
+    if (this.data.primary || !('linked' in peer)) return false;
+    return envelope.k !== 'here' || !!envelope.p;
+  }
+
+  /**
+   * On the phone (My devices, 12-13): asks the linked devices, or one (`only`), whether they have
+   * all it sealed for them so far; each answers once it opens it, as all before it came. Nothing
+   * is asked of one whose last ask is still unanswered with nothing sealed since.
+   */
+  askSame(only?: string): Promise<void> {
+    if (this.data.primary) return Promise.resolve();
+    const due = this.data.devices.filter((d) => d.linked && (!only || d.id === only) && (d.after || !d.probe || d.had !== d.probe));
+    const open = due.filter((d) => d.after || !d.probe || d.had === d.probe);
+    return Promise.all(open.map((d) => this.say((p) => ({ k: 'here', p: (p.probe ?? 0) + 1 }), d.id))).then(() => undefined);
   }
 
   // A packet as it goes to a peer: sealed with the key it gave, once it gave one.
@@ -1237,8 +1276,17 @@ export class Links implements Link, TakenFiles {
         const now = this.data.devices.find((d) => d.id === peer.id);
         if (now && !now.beats) await this.keepPeer({ ...now, beats: true });
         if (now?.behind) this.act(() => this.flush());
-        // Answered, so the device knows this phone is on (#135: its screen says when it seems off).
-        this.act(() => this.say({ k: 'here' }, peer.id).then(() => undefined));
+        // Answered, so the device knows this phone is on (#135: its screen says when it seems off),
+        // and asked whether it has all (My devices, 12-13), only if not said yet for all sealed so
+        // far: one already the same is not asked again each beat. One before this asks nothing back.
+        this.act(() => this.say((p) => (p.after || !p.probe || p.had !== p.probe ? { k: 'here', p: (p.probe ?? 0) + 1 } : { k: 'here' }), peer.id).then(() => undefined));
+        break;
+      }
+      case 'had': {
+        // It has all sealed for it up to that ask (My devices, 12-13).
+        const now = this.data.devices.find((d) => d.id === peer.id);
+        if (now && said.p === now.probe) await this.keepPeer({ ...now, had: said.p, hadAt: Date.now() });
+        this.announce();
         break;
       }
       case 'can': {
@@ -1475,6 +1523,12 @@ export class Links implements Link, TakenFiles {
         break;
       case 'here':
         // The phone answering a beat, or its place changed: its screen shows it heard now (#135).
+        // Asked whether all came (`p`): all it sealed before this did, so yes, and when.
+        if (said.p) {
+          await this.save({ ...this.data, primary: { ...primary, hadAt: Date.now() } });
+          const p = said.p;
+          this.act(() => this.say({ k: 'had', p }).then(() => undefined));
+        }
         this.announce();
         break;
       case 'bye':

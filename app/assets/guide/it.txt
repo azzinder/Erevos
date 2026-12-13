@@ -4815,6 +4815,8 @@ Per collegare un computer:
 
 Le chat arrivano allora sul computer, e dopo di esse i messaggi scelti.
 
+**I miei dispositivi:** **Dispositivi collegati** si apre su **I miei dispositivi**: prima questo telefono, poi ogni dispositivo collegato su una scheda sua, aperto ora o chiuso da quando, con una parola su ciò che lì è uguale. Tocca una scheda per la sua pagina: una riga per ogni cosa che gli va (chat e gruppi, contatti, foto e file, impostazioni{~, SMS, la Raccolta}{+, account delle reti}), gli interruttori per ciò che va, e **Sicurezza e avanzate** per riportare i messaggi{+, inviare gli account} e scollegarlo. Una riga dice **Uguali · 14:05** solo dopo che il dispositivo stesso ha detto di avere tutto ciò che il telefono gli ha inviato, senza nulla inviato da allora; fino ad allora dice **Inviato, non ancora confermato**, e un dispositivo chiuso lo dice appena viene aperto. Un Erevos più vecchio di questo non lo dice mai, quindi mostra solo ciò che è andato. Su un dispositivo collegato, **I miei dispositivi** mostra lo stesso di sé, e il telefono che tiene l’account.
+
 Mentre **Dispositivi collegati** o le impostazioni di privacy e sicurezza vengono letti, una piccola rotella lo indica; se non si riesce a
 leggerli, lo dice, con **Riprova**, e mai le parole dell’errore stesso, che potrebbero nominare un file o
 un’impostazione.

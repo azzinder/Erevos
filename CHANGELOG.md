@@ -12,6 +12,11 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **My devices**: Linked devices opens on a new page, My devices: this phone and each linked device on its own
+  card, open or closed since when, with one word on what is the same there; a device's page shows each thing that
+  goes to it, with its switches, and Security and advanced for bringing messages over again and unlinking.
+  **The same** shows only once the device itself said it has all the phone sent it, with nothing sent since;
+  until then **Sent, not confirmed yet**. An older Erevos on the device never says, so it shows only what went.
 - **The green shield means verified**: in Contacts a green shield now shows only beside a contact you verified in
   person by the safety number; a contact with just an Erevos chat shows a small chat sign. The contact's card and
   the chat's header say the same, and the card says how to verify someone not verified yet.

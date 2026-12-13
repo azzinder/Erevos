@@ -4803,6 +4803,8 @@ Para vincular un ordenador:
 
 Los chats llegan entonces al ordenador, y tras ellos los mensajes elegidos.
 
+**Mis dispositivos:** **Dispositivos vinculados** abre en **Mis dispositivos**: primero este teléfono, luego cada dispositivo vinculado en una tarjeta propia, abierto ahora o cerrado desde cuándo, con una palabra sobre lo que es igual allí. Toca una tarjeta para su página: una línea por cada cosa que va a él (chats y grupos, contactos, fotos y archivos, ajustes{~, SMS, la Colección}{+, cuentas de redes}), los interruptores de lo que va, y **Seguridad y avanzado** para volver a traer los mensajes{+, enviar las cuentas} y desvincularlo. Una línea dice **Iguales · 14:05** solo cuando el propio dispositivo dijo que tiene todo lo que el teléfono le envió, sin nada enviado desde entonces; hasta entonces dice **Enviado, sin confirmar aún**, y un dispositivo cerrado lo dice al abrirse. Un Erevos más antiguo que este nunca lo dice, así que solo muestra lo que se envió. En un dispositivo vinculado, **Mis dispositivos** muestra lo mismo de sí mismo, y el teléfono que tiene la cuenta.
+
 Mientras se leen **Dispositivos vinculados** o los ajustes de privacidad y seguridad, una pequeña rueda lo indica; si no se pueden leer, lo
 dice, con **Volver a intentarlo**, y nunca las palabras del propio error, que podrían nombrar un archivo o un ajuste.
 

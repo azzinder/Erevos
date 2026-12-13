@@ -341,6 +341,19 @@ inside the packs; photos and files as copies on the relay, which the device take
 them. **Bring over messages again** sends a period again later; what the device has already is not
 kept twice.
 
+### What is the same on a device
+
+**My devices** says, for each linked device, whether what goes to it is the same there, and it says
+so only on the device's own word. The phone counts a probe for each device (`probe` in its entry in
+`lock/devices-data.ts`): when the device beats, and when **My devices** is opened, the phone's
+`here` to it carries the next number, `p`, sealed after everything sealed for it before. The device,
+having opened all of that in order, answers `{k:'had', p}`. The phone keeps `had` and `hadAt`, and
+marks `after` once anything more is sealed for that device after the probe. A line shows **The
+same · time** only while `had === probe` and nothing was sealed since; otherwise **Sent, not
+confirmed yet**, or what the phone knows for sure (history still coming, files not taken, an outbox
+behind). A device from before ignores `p` and never says `had`, so it is never called the same. No
+time on the device's clock is trusted: `hadAt` is the phone's.
+
 ### Disappearing messages
 
 The timer is a contact's setting and goes with every message, as before, so every device takes the
@@ -558,6 +571,8 @@ have it sign a list of places only, or one dated a day later, once (docs/multi-d
   what it opened and sealed (`Link`).
 - `lib/attachments.ts`: a photo or file taken stays on the relay while another device is still to take
   it (`watchTakenFiles`).
+- `lib/device-state.ts`, `components/my-devices.tsx`: what **My devices** says of each device, by
+  kind, from what the phone knows (`sharesOf`, `overallOf`), and its cards and rows.
 - `app/app/devices.tsx`: Settings → Data and devices → Linked devices, and with `hidden=1` an open
   hidden place's own, from **Linked devices** under its list; `app/app/link.tsx` opens it from a
   scanned code, for the hidden place open beneath if there is one.

@@ -66,13 +66,15 @@ test('the computer shows the messages coming and a phone gone quiet', () => {
   assert.match(devices, /brought: undefined, came: undefined,/);
   // The phone answers each beat, and the device's screen hears it (FABLE! φ2); the card waits longer than a beat.
   const beat = devices.slice(devices.indexOf("      case 'beat': {"), devices.indexOf("      case 'can': {"));
-  assert.ok(beat.includes("this.say({ k: 'here' }, peer.id)"));
-  assert.match(devices, /case 'here':\n\s+\/\/[^\n]*\n\s+this\.announce\(\);/);
+  // It is also asked whether it has all (My devices, 12-13): `p`, the next ask's number, only while
+  // not said for all sealed so far; else a plain `here`, which still says the phone is on.
+  assert.ok(beat.includes("this.say((p) => (p.after || !p.probe || p.had !== p.probe ? { k: 'here', p: (p.probe ?? 0) + 1 } : { k: 'here' }), peer.id)"));
+  assert.match(devices, /case 'here':\n\s+\/\/ The phone answering a beat[\s\S]{0,600}?this\.announce\(\);/);
   const every = Number(/const BEAT_EVERY = (\d+) \* 60_000;/.exec(devices)![1]);
   const screen = read('app/devices.tsx');
   const quietMin = Number(/const PHONE_QUIET = (\d+) \* 60_000;/.exec(screen)![1]);
   assert.ok(quietMin > every);
-  assert.match(screen, /const quiet = !!phone && Date\.now\(\) - phone\.heard > PHONE_QUIET;/);
+  assert.match(screen, /const quiet = !!phone && now - phone\.heard > PHONE_QUIET;/);
   assert.match(screen, /t\('Bringing over your messages…'\)/);
-  assert.match(screen, /t\('The same on both'\)/);
+  assert.match(screen, /t\('What is the same on this device'\)/);
 });

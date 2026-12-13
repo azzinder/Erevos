@@ -49,7 +49,8 @@ test('the screen: a lost computer is unlinked at once, groups and all; the compu
   assert.match(screen, /const unlinkLost = [\s\S]*?links\.unlink\(device\.id, true\)/);
   assert.match(screen, /t\('I lost a device'\)/);
   assert.match(screen, /t\('I lost my phone'\)/);
-  assert.match(screen, /<DeviceStatusChip status=\{deviceStatus\(device\)\} \/>/);
+  // Each linked device says how it is as a whole on its card (My devices, 12-13).
+  assert.match(screen, /overall=\{overallOf\(device, shares, now\)\}/);
   const lib = readFileSync(new URL('../lib/devices.ts', import.meta.url), 'utf8');
   // Unlinked from the phone or by the device itself, it is kept a while as gone.
   assert.equal(lib.match(/gone: withGone\(this\.data\.gone, \{ id: peer\.id, name: peer\.name, at: Date\.now\(\) \}\)/g)?.length, 2);

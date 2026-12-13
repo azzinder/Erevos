@@ -3,19 +3,23 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, Share, View } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Platform, Pressable, Share, useWindowDimensions, View } from 'react-native';
 
 import { QrCode } from '../components/QrCode';
 import { QuickFromComputer, QuickToPhone } from '../components/quick-link';
 import { ScreenState } from '../components/screen-state';
 import { DeviceStatusChip, ToldLines } from '../components/device-status';
+import { BackIcon, ChevronIcon, LockIcon, SearchIcon } from '../components/icons';
+import { CodeBoxes, DeviceCard, LinkStep, MoreRow, ShareRow } from '../components/my-devices';
 import { RelaySignIn } from '../components/relay-signin';
-import { Button, Card, Chip, Field, Input, Page, Row, SectionTitle, Text, TextButton, Toggle } from '../components/ui';
+import { Button, Card, Chip, Field, Input, Page, Row, SectionTitle, Text, TextButton } from '../components/ui';
 import { ask } from '../lib/alert';
 import { GroupsHeldError, onLinked, placeLinks, spaceLinks, type AccountsHere, type AgainInfo, type AskedHere, type DeviceInfo, type HistoryChoice, type Links } from '../lib/devices';
+import { clockOf, moodOf, overallOf, SHARE_NAMES, sharesOf, type ShareKind, type ShareState } from '../lib/device-state';
+import { EDITION } from '../lib/edition';
 import { tap } from '../lib/haptics';
-import { deviceStatus, lostDeviceTold, lostPhoneTold, type GoneDevice } from '../lib/lost-device';
+import { lostDeviceTold, lostPhoneTold, type GoneDevice } from '../lib/lost-device';
 import { useModules } from '../lib/modules';
 import { SmsLink } from '../lib/sms-link';
 import { smsDevicesChanged } from '../lib/sms-share';
@@ -36,6 +40,7 @@ import { loadCollection, setCollectionOption } from '../lock/collection-data';
 import { currentSpace } from '../lock/keys';
 import { loadCurrentSpaceData, loadHiddenData, updateCurrentSpaceData, updateHiddenData } from '../lock/space-data';
 import { space } from '../theme/colors';
+import { useColors } from '../theme/context';
 import { BottomBar, useBarRoom } from '../components/bottom-bar';
 
 // Settings → Data and devices → Linked devices (lib/devices.ts, docs/linked-devices.md). On a computer or in a browser:
@@ -160,6 +165,15 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
   const [lost, setLost] = useState<{ step: 'what' | 'which' | 'phone' } | { step: 'device'; id: string } | null>(null);
   const [lostPhone, setLostPhone] = useState(false);
   const [asking, setAsking] = useState<AskedHere | null>(null);
+  // My devices (his card 12-13): the device whose page is open, its Security and advanced page and
+  // what is folded there, and Link a new device with, on the phone, the other way under it.
+  const [open, setOpen] = useState<string | null>(null);
+  const [advanced, setAdvanced] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [linkingView, setLinkingView] = useState(false);
+  const [otherWay, setOtherWay] = useState(false);
+  const windowWidth = useWindowDimensions().width;
+  const colors = useColors();
 
   const refresh = (l: Links) => {
     setDevices(l.devices());
@@ -752,21 +766,14 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
       </Card>
     ) : null;
 
-  // The space's own, never hidden chats': its language, look and last seen, on every device of the account.
-  const sharing =
-    !place && (role === 'linked' || devices.length > 0) ? (
-      <Card>
-        <Pressable onPress={() => void turnShared()} accessibilityRole="switch" accessibilityState={{ checked: shared }} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-          <View style={{ flex: 1 }}>
-            <Text variant="bodyStrong">{t('Same settings on every device')}</Text>
-            <Text variant="caption" tone="muted">
-              {t('The language, the look and Last seen change on the other devices too. A photo behind the screens, passwords, PINs and what is about this device alone stay as they are on each.')}
-            </Text>
-          </View>
-          <Toggle on={shared} />
-        </Pressable>
-      </Card>
-    ) : null;
+  // A code read or pasted, or the camera's: Link a new device stands open on it.
+  const linkingNow = linkingView || !!asked || !!quick;
+
+  // On the phone, as My devices opens (12-13): each linked device is asked whether it has all;
+  // one that is open answers at once, and its card then says «The same».
+  useEffect(() => {
+    if (links && role === 'primary') void links.askSame().catch(() => undefined);
+  }, [links, role]);
 
   if (hidden && !place) {
     return (
@@ -775,6 +782,25 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
       </Page>
     );
   }
+
+  const now = Date.now();
+  const narrow = windowWidth < 400;
+  const shareOpts = {
+    settings: !place && shared,
+    sms: !place && modules.has('sms') ? alsoSms : null,
+    collection: !place && modules.has('collection') ? alsoCollection : null,
+    accounts: EDITION === 'plus',
+  };
+  const lockedHere = (
+    <Card>
+      <Row>
+        <LockIcon color={colors.textMuted} size={16} />
+        <Text variant="caption" tone="muted" style={{ flex: 1 }}>
+          {t('Only on each phone: the PIN, fingerprint, permissions, LoRa and the contacts you verified in person. Never copied.')}
+        </Text>
+      </Row>
+    </Card>
+  );
 
   if (role === 'linked') {
     const phone = devices[0];
@@ -812,11 +838,25 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
       </Card>
     ) : null;
     // Not heard from for a while: what still works here, and what waits for it (#135).
-    const quiet = !!phone && Date.now() - phone.heard > PHONE_QUIET;
+    const quiet = !!phone && now - phone.heard > PHONE_QUIET;
+    // What is the same here (12-13): the same as on the phone when it last asked, all it sent before having come.
+    const sameHere = (kind: ShareKind): ShareState =>
+      coming && !coming.done && kind === 'chats'
+        ? { kind, tone: 'coming', words: t('Coming · {n} so far', { n: coming.n }) }
+        : phone && phone.same > 0
+          ? { kind, tone: 'ok', words: t('The same · {time}', { time: clockOf(phone.same) }) }
+          : { kind, tone: 'waits', words: t('Waiting for the phone to confirm') };
+    const accountsHere: ShareState | null =
+      EDITION !== 'plus' || !here
+        ? null
+        : waiting || notYet
+          ? { kind: 'accounts', tone: 'warn', words: waiting ? t('Matrix needs signing in here') : t('Not brought over yet: {accounts}', { accounts: notYet }) }
+          : { kind: 'accounts', tone: 'ok', words: t('Matrix, XMPP and Nostr from the phone; Telegram, Signal, Messenger and Session sign in here') };
     return (
       <>
         <Page>
-        <Text variant="title">{t('Linked devices')}</Text>
+        <Text variant="title">{t('My devices')}</Text>
+        <Text tone="muted">{t('Your chats, the same on phone and computer. The account stays on the phone {name}.', { name: phone?.name || t('Phone') })}</Text>
         {quiet && phone ? (
           <Card>
             <Text variant="heading">{t('{name} seems to be off', { name: phone.name || t('Phone') })}</Text>
@@ -835,15 +875,28 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
             </Text>
           </Card>
         ) : null}
+        <SectionTitle title={t('What is the same on this device')} />
         <Card>
-          <Text variant="heading">{t('The same on both')}</Text>
-          <Text tone="muted">
-            {t('Chats, contacts, groups, photos, files, read marks and what you delete. Each device keeps its own PIN, fingerprint, permissions, LoRa and the contacts you checked in person on it.')}
-          </Text>
+          <ShareRow share={sameHere('chats')} />
+          <ShareRow share={sameHere('contacts')} />
+          <ShareRow share={sameHere('files')} />
+          {place ? null : <ShareRow share={shared ? sameHere('settings') : { kind: 'settings', tone: 'off', words: t('Not sent to this device') }} note={t('Language, look and Last seen.')} toggle={{ on: shared, onPress: () => void turnShared() }} />}
+          {accountsHere ? (
+            <ShareRow share={accountsHere}>
+              {waiting ? <Button title={t('Sign in to Matrix')} kind="secondary" compact onPress={() => router.push({ pathname: '/matrix', params: { user: waiting.userId, ...(place ? { hidden: '1' } : {}) } })} /> : null}
+            </ShareRow>
+          ) : null}
         </Card>
+        <SectionTitle title={t('The phone')} />
         <Card>
-          <Text variant="heading">{t('Linked to {name}', { name: phone?.name || t('Phone') })}</Text>
-          {phone ? <Text tone="muted">{t('Since {when}. Last heard from {last}.', { when: whenText(phone.since), last: whenText(phone.heard) })}</Text> : null}
+          <DeviceCard
+            phone
+            name={phone?.name || t('Phone')}
+            line={phone ? t('Holds the account · last heard {last}', { last: whenText(phone.heard) }) : t('Holds the account')}
+            mood={quiet ? 'closed' : 'holds'}
+            badge={t('Main')}
+            narrow={narrow}
+          />
           <Text tone="muted">
             {place
               ? t(
@@ -853,20 +906,8 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
                   "This device has the chats and groups of the phone that holds the account. What you write here goes through the phone, which has to be on and reach the server. Calls ring here too. New groups, public groups and group calls stay on the phone for now.",
                 )}
           </Text>
-          {phone ? <Button title={t('Unlink this device')} kind="danger" disabled={busy} onPress={() => unlink(phone)} /> : null}
-          {place ? null : <TextButton title={t('I lost my phone')} onPress={() => setLostPhone(!lostPhone)} />}
         </Card>
-        {lostPhone && !place ? (
-          <Card>
-            <Text variant="heading">{t('I lost my phone')}</Text>
-            <ToldLines good={lostPhoneTold().yes} bad={lostPhoneTold().no} />
-            <Text variant="bodyStrong">{t('What you do')}</Text>
-            {lostPhoneTold().steps.map((step, i) => (
-              <Text key={step}>{`${i + 1}. ${step}`}</Text>
-            ))}
-            <TextButton title={t('Close')} onPress={() => setLostPhone(false)} />
-          </Card>
-        ) : null}
+        {lockedHere}
         {asking ? (
           <Card>
             <Text variant="heading">{t('{name} asks to link again', { name: asking.name })}</Text>
@@ -895,7 +936,21 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
           </Card>
         ) : null}
         {fromPhone}
-        {sharing}
+        <Card>
+          {phone ? <MoreRow title={t('Unlink this device')} danger onPress={() => unlink(phone)} /> : null}
+          {place ? null : <MoreRow title={t('I lost my phone')} onPress={() => setLostPhone(!lostPhone)} />}
+        </Card>
+        {lostPhone && !place ? (
+          <Card>
+            <Text variant="heading">{t('I lost my phone')}</Text>
+            <ToldLines good={lostPhoneTold().yes} bad={lostPhoneTold().no} />
+            <Text variant="bodyStrong">{t('What you do')}</Text>
+            {lostPhoneTold().steps.map((step, i) => (
+              <Text key={step}>{`${i + 1}. ${step}`}</Text>
+            ))}
+            <TextButton title={t('Close')} onPress={() => setLostPhone(false)} />
+          </Card>
+        ) : null}
         {note ? <Text tone="muted">{note}</Text> : null}
         {place ? null : <View style={{ height: barRoom }} />}
         </Page>
@@ -905,115 +960,243 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
     );
   }
 
-  return (
+  const page = (body: ReactNode) => (
     <>
       <Page>
-      <Text variant="title">{t('Linked devices')}</Text>
-      {links ? null : <ScreenState state={linksError ? 'error' : 'loading'} what={t('Reading the linked devices…')} error={linksError} sensitive onRetry={() => setTries((n) => n + 1)} />}
-      <Text tone="muted">
-        {place
-          ? t(
-              'These hidden chats on a computer or in a browser, linked on their own. The phone stays the account: it passes on, end-to-end encrypted, what comes and what the computer writes, so contacts see nothing new. Nothing of it shows in the space, nor goes to its linked devices.',
-            )
-          : t(
-              'The same account on a computer or in a browser. The phone stays the account: it passes on, end-to-end encrypted, what comes and what the computer writes, so contacts see nothing new. Hidden chats and what a second password opens never go with it: each links on its own, from inside it.',
-            )}
+        {body}
+        {note ? <Text tone="muted">{note}</Text> : null}
+        {place ? null : <View style={{ height: barRoom }} />}
+      </Page>
+      {/* The bar at the foot (#139); not in hidden chats. */}
+      {place ? null : <BottomBar current="devices" />}
+    </>
+  );
+  const backTo = (title: string, onPress: () => void) => (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title} hitSlop={8} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', opacity: pressed ? 0.6 : 1 })}>
+      <BackIcon color={colors.textMuted} size={18} />
+      <Text variant="caption" tone="muted">
+        {title}
       </Text>
+    </Pressable>
+  );
 
-      {quick && links && !asked ? (
-        <QuickFromComputer
-          links={links}
-          code={quick}
-          history={() => ({ since: sinceOf(period), files })}
-          choosing={choosing}
-          linked={alsoOn}
-          done={() => {
-            setQuick(null);
-            refresh(links);
-          }}
-          onNote={setNote}
-        />
-      ) : null}
+  // ---- Link a new device (Σ4): on the phone the steps, the code read, compared, and what goes; on a computer, Link to my phone ----
+  if (linkingNow) {
+    const codeRead = !!asked || !!quick;
+    return page(
+      <>
+        {backTo(t('My devices'), () => {
+          setLinkingView(false);
+          setAsked(null);
+          setQuick(null);
+        })}
+        <Text variant="title">{t('Link a new device')}</Text>
+        {ON_COMPUTER ? (
+          <>
+            {toPhone}
+            {fromComputer}
+          </>
+        ) : (
+          <>
+            <LinkStep n={1} done={codeRead} now={!codeRead}>
+              <Text>{place ? t('On the computer, open the same hidden chats, then Link to my phone in them.') : t('On the computer, open Erevos and tap Link to my phone.')}</Text>
+            </LinkStep>
+            <LinkStep n={2} done={codeRead} now={!codeRead}>
+              <Text>{t('Scan its code with this phone, or copy it there and paste it here.')}</Text>
+              {fromComputer}
+            </LinkStep>
+            <LinkStep n={3} done={false} now={codeRead}>
+              <Text>{t('Compare the numbers: link only if the computer shows the same.')}</Text>
+              {quick && links && !asked ? (
+                <QuickFromComputer
+                  links={links}
+                  code={quick}
+                  history={() => ({ since: sinceOf(period), files })}
+                  choosing={choosing}
+                  linked={alsoOn}
+                  done={() => {
+                    setQuick(null);
+                    setLinkingView(false);
+                    refresh(links);
+                  }}
+                  onNote={setNote}
+                />
+              ) : null}
+              {asked ? (
+                <Card>
+                  <Text tone="muted">{t('Once you tap Link, {name} shows this code. Link only if it shows the same:', { name: asked.name || t('Computer') })}</Text>
+                  <CodeBoxes code={asked.code} />
+                  <SectionTitle title={t('What goes to the computer')} />
+                  {choosing}
+                  <Button title={t('Link')} disabled={busy} onPress={() => void link()} />
+                  <TextButton title={t('Cancel')} onPress={() => setAsked(null)} />
+                </Card>
+              ) : null}
+            </LinkStep>
+            {toPhone ? (
+              <>
+                <TextButton title={t('Link another way')} onPress={() => setOtherWay(!otherWay)} />
+                {otherWay ? toPhone : null}
+              </>
+            ) : null}
+          </>
+        )}
+      </>,
+    );
+  }
 
-      {asked ? (
+  // ---- One device (Σ2) and its security and advanced page (Σ5) ----
+  const openDevice = open ? devices.find((d) => d.id === open) : undefined;
+  if (openDevice && advanced) {
+    const device = openDevice;
+    return page(
+      <>
+        {backTo(device.name, () => {
+          setAdvanced(false);
+          setAgain(null);
+        })}
+        <Text variant="title">{t('Security and advanced')}</Text>
+        {lockedHere}
+        {holding}
         <Card>
-          <Text variant="heading">{t('Link {name}', { name: asked.name || t('Computer') })}</Text>
-          <Text tone="muted">{t('Once you tap Link, the computer shows this code. Link only if it shows the same:')}</Text>
-          <Text variant="mono" selectable style={{ fontSize: 20 }}>
-            {asked.code}
-          </Text>
-          {choosing}
-          <Button title={t('Link')} disabled={busy} onPress={() => void link()} />
-          <TextButton title={t('Cancel')} onPress={() => setAsked(null)} />
-        </Card>
-      ) : null}
-
-      {devices.length > 0 || gone.length > 0 ? (
-        <>
-          <SectionTitle title={t('Devices')} />
-          {place ? null : (
-            <Card>
-              <Text variant="heading">{t('This phone')}</Text>
-              <DeviceStatusChip status="holds" />
-            </Card>
-          )}
-          {devices.map((device) => (
-            <Card key={device.id}>
-              <Text variant="heading">{device.name}</Text>
-              <DeviceStatusChip status={deviceStatus(device)} />
-              <Text tone="muted">
-                {device.linked
-                  ? device.heard
-                    ? t('Linked {when}. Last heard from {last}.', { when: whenText(device.since), last: whenText(device.heard) })
-                    : t('Linked {when}.', { when: whenText(device.since) })
-                  : t('Waiting for They match to be tapped on it.')}
-              </Text>
-              {device.history ? <Text variant="caption" tone="faint">{t('Bringing over messages: {n} so far.', { n: device.history.done })}</Text> : null}
+          <Pressable onPress={() => setMoreOpen(!moreOpen)} accessibilityRole="button" accessibilityState={{ expanded: moreOpen }} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm }}>
+            <Text variant="bodyStrong" style={{ flex: 1 }}>
+              {t('Advanced options')}
+            </Text>
+            <ChevronIcon color={colors.textFaint} size={14} down={!moreOpen} />
+          </Pressable>
+          {moreOpen ? (
+            <>
               {again === device.id ? (
                 <>
                   {choosing}
                   <Button title={t('Bring over')} disabled={busy} onPress={() => void bringAgain(device.id)} />
                   <TextButton title={t('Cancel')} onPress={() => setAgain(null)} />
                 </>
-              ) : (
-                <Row wrap>
-                  {device.linked ? <Button title={t('Bring over messages again')} kind="secondary" compact disabled={busy} onPress={() => setAgain(device.id)} /> : null}
-                  {device.linked ? <Button title={t('Send the accounts')} kind="secondary" compact disabled={busy} onPress={() => sendAccounts(device)} /> : null}
-                  <Button title={t('Unlink')} kind="danger" compact disabled={busy} onPress={() => unlink(device)} />
-                </Row>
-              )}
-            </Card>
-          ))}
-          {gone.map((device) => (
-            <Card key={device.id}>
-              <Text variant="heading" tone="muted">
-                {device.name}
-              </Text>
-              <DeviceStatusChip status="unlinked" />
-              <Text variant="caption" tone="muted">
-                {t('Unlinked {when}. It gets nothing new.', { when: whenText(device.at) })}
-              </Text>
-            </Card>
-          ))}
-          {/* What goes to them and what stays on each (#139 Δ8): the Collection and SMS turn on and off here. */}
-          {!place && anyLinked ? (
-            <Card>
-              <Text variant="heading">{t('What goes to them')}</Text>
-              <Text tone="muted">{t('Always: chats, groups, contacts, files and read marks.')}</Text>
-              <Row wrap>
-                {modules.has('collection') ? <Chip label={t('Collection')} selected={alsoCollection} onPress={() => void goesToo('collection', !alsoCollection)} /> : null}
-                {modules.has('sms') ? <Chip label={t('SMS')} selected={alsoSms} onPress={() => void goesToo('sms', !alsoSms)} /> : null}
-              </Row>
-              {modules.has('collection') || modules.has('sms') ? <Text variant="caption" tone="muted">{t('Tap the Collection or SMS to send it to them too, or to stop.')}</Text> : null}
-              <Text variant="caption" tone="muted">
-                {t('Hidden chats link on their own, from inside them, with their own PIN: they do not show here. The PIN, fingerprint, permissions and LoRa stay on each device.')}
-              </Text>
-            </Card>
+              ) : device.linked ? (
+                <MoreRow title={t('Bring over messages again')} onPress={() => setAgain(device.id)} />
+              ) : null}
+              {device.linked && EDITION === 'plus' ? <MoreRow title={t('Send the accounts')} onPress={() => sendAccounts(device)} /> : null}
+            </>
           ) : null}
-          {devices.length > 0 && !lost ? <Button title={t('I lost a device')} kind="secondary" disabled={busy} onPress={() => setLost({ step: 'what' })} /> : null}
-          {lostCard}
+        </Card>
+        <Card>
+          <MoreRow title={t('Unlink this device')} danger onPress={() => unlink(device)} />
+        </Card>
+      </>,
+    );
+  }
+  if (openDevice) {
+    const device = openDevice;
+    const shares = sharesOf(device, shareOpts);
+    const warn = shares.filter((s) => s.tone === 'warn');
+    const mood = moodOf(device, now);
+    const when = device.linked
+      ? mood === 'open'
+        ? t('Linked {when} · open now', { when: whenText(device.since) })
+        : device.heard
+          ? t('Linked {when} · last open {last}', { when: whenText(device.since), last: whenText(device.heard) })
+          : t('Linked {when}.', { when: whenText(device.since) })
+      : t('Waiting for They match to be tapped on it.');
+    return page(
+      <>
+        {backTo(t('My devices'), () => setOpen(null))}
+        <DeviceCard name={device.name} line={when} mood={mood} narrow={narrow} />
+        {warn.length > 0 ? (
+          <Card style={{ borderWidth: 1, borderColor: colors.warning }}>
+            <Text variant="heading">{t('Not everything came')}</Text>
+            <Text tone="muted">
+              {t('{what}. Everything else is the same, and you can use it as usual.', { what: warn.map((s) => `${t(SHARE_NAMES[s.kind])}: ${s.words}`).join('; ') })}
+            </Text>
+          </Card>
+        ) : null}
+        <SectionTitle title={t('What is the same on this device')} />
+        <Card>
+          {shares.map((share) =>
+            share.kind === 'sms' ? (
+              <ShareRow key={share.kind} share={share} toggle={{ on: alsoSms, onPress: () => void goesToo('sms', !alsoSms) }} note={t('For all linked devices.')} />
+            ) : share.kind === 'collection' ? (
+              <ShareRow key={share.kind} share={share} toggle={{ on: alsoCollection, onPress: () => void goesToo('collection', !alsoCollection) }} note={t('For all linked devices.')} />
+            ) : share.kind === 'settings' && !place ? (
+              <ShareRow key={share.kind} share={share} toggle={{ on: shared, onPress: () => void turnShared() }} note={`${t('Language, look and Last seen.')} ${t('For all linked devices.')}`} />
+            ) : (
+              <ShareRow key={share.kind} share={share}>
+                {share.tone === 'warn' ? <Button title={t('Try again')} compact disabled={busy} onPress={() => void run(async () => links?.askSame(device.id))} /> : null}
+              </ShareRow>
+            ),
+          )}
+        </Card>
+        {device.linked && device.same === 0 && !device.history ? (
+          <Text variant="caption" tone="faint">
+            {t('It says what it has once it is open. An Erevos older than this one never says, so it shows only what went.')}
+          </Text>
+        ) : null}
+        <Card>
+          <MoreRow title={t('Security and advanced')} sign={<LockIcon color={colors.textMuted} size={16} />} onPress={() => setAdvanced(true)} />
+          <MoreRow title={t('Unlink this device')} danger onPress={() => unlink(device)} />
+        </Card>
+      </>,
+    );
+  }
+
+  // ---- My devices (Σ1) ----
+  return page(
+    <>
+      <Text variant="title">{t('My devices')}</Text>
+      {links ? null : <ScreenState state={linksError ? 'error' : 'loading'} what={t('Reading the linked devices…')} error={linksError} sensitive onRetry={() => setTries((n) => n + 1)} />}
+      <Text tone="muted">
+        {place
+          ? t('These hidden chats on a computer or in a browser, linked on their own. Nothing of it shows in the space, nor goes to its linked devices.')
+          : ON_COMPUTER
+            ? t('Your chats, the same on phone and computer. The account stays on the phone.')
+            : t('Your chats, the same on phone and computer. The account stays on this phone.')}
+      </Text>
+      <Button title={ON_COMPUTER ? t('Link to my phone') : t('Link a new device')} disabled={!links} onPress={() => setLinkingView(true)} />
+
+      {place ? null : (
+        <>
+          <SectionTitle title={ON_COMPUTER ? t('This device') : t('This phone')} />
+          <Card>
+            <DeviceCard phone={!ON_COMPUTER} name={ON_COMPUTER ? name : t('This phone')} line={role === 'primary' ? t('Holds the account') : t('Not linked yet')} mood="holds" badge={role === 'primary' ? t('Main') : undefined} narrow={narrow} />
+          </Card>
+        </>
+      )}
+
+      {devices.length > 0 ? (
+        <>
+          <SectionTitle title={t('Linked')} />
+          {devices.map((device) => {
+            const shares = sharesOf(device, shareOpts);
+            const mood = moodOf(device, now);
+            const line = !device.linked
+              ? t('Waiting for They match to be tapped on it.')
+              : device.same > 0
+                ? t('Same as here at {time}', { time: clockOf(device.same) })
+                : mood === 'open'
+                  ? t('Open now')
+                  : device.heard
+                    ? t('Closed since {when}', { when: whenText(device.heard) })
+                    : t('Linked {when}.', { when: whenText(device.since) });
+            return (
+              <Card key={device.id}>
+                <DeviceCard name={device.name} line={line} mood={mood} overall={overallOf(device, shares, now)} shares={device.linked ? shares : undefined} narrow={narrow} onPress={() => setOpen(device.id)} />
+              </Card>
+            );
+          })}
         </>
       ) : null}
+
+      {gone.map((device) => (
+        <Card key={device.id}>
+          <Text variant="heading" tone="muted">
+            {device.name}
+          </Text>
+          <DeviceStatusChip status="unlinked" />
+          <Text variant="caption" tone="muted">
+            {t('Unlinked {when}. It gets nothing new.', { when: whenText(device.at) })}
+          </Text>
+        </Card>
+      ))}
 
       {back.length > 0 ? (
         <>
@@ -1034,7 +1217,7 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
                       : t('Not asked yet.')}
               </Text>
               <Row wrap>
-                <Button title={device.asked ? t('Ask again') : t('Ask to link again')} kind="secondary" compact disabled={busy || device.said} onPress={() => void askAgain(device)} />
+                <Button title={device.asked ? t('Ask again') : t('Ask to link again')} kind="secondary" compact disabled={busy} onPress={() => void askAgain(device)} />
                 <Button title={t('Let go')} kind="danger" compact disabled={busy} onPress={() => forgetAgain(device)} />
               </Row>
             </Card>
@@ -1042,18 +1225,17 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
         </>
       ) : null}
 
-      {holding}
-
-      {sharing}
-
-      {quick ? null : ON_COMPUTER ? toPhone : fromComputer}
-      {quick ? null : ON_COMPUTER ? fromComputer : toPhone}
-
-      {note ? <Text tone="muted">{note}</Text> : null}
-      {place ? null : <View style={{ height: barRoom }} />}
-      </Page>
-      {/* The bar at the foot (#139); not in hidden chats. */}
-      {place ? null : <BottomBar current="devices" />}
-    </>
+      {devices.length > 0 && !lost ? (
+        <Card>
+          <MoreRow title={t('I lost a device')} sign={<SearchIcon color={colors.textMuted} size={16} />} onPress={() => setLost({ step: 'what' })} />
+        </Card>
+      ) : null}
+      {lostCard}
+      {place && devices.length > 0 ? (
+        <Text variant="caption" tone="muted">
+          {t('Hidden chats link on their own, from inside them, with their own PIN: they do not show here. The PIN, fingerprint, permissions and LoRa stay on each device.')}
+        </Text>
+      ) : null}
+    </>,
   );
 }
