@@ -164,6 +164,14 @@ export function useStyles<T>(make: (colors: Colors) => T): T {
  * A bubble's inks on other networks (theme/bubbles.ts oursInks, theirsInks): every part drawn inside
  * takes the inks that read on that side's tile.
  */
+/**
+ * Their bubble in an Erevos chat in a colour chosen for it (#178): what is drawn inside takes the inks
+ * stepped on that tile (theirsInks), as on other networks; otherwise as it is.
+ */
+export function TheirsChosenInks({ on, children }: { on: boolean; children: ReactNode }) {
+  return on ? <BubbleInks mine={false}>{children}</BubbleInks> : <>{children}</>;
+}
+
 export function BubbleInks({ mine, children }: { mine: boolean; children: ReactNode }) {
   const theme = useTheme();
   // In a Thread (12-12) there is no tile: the words lie on the page, in its own inks.

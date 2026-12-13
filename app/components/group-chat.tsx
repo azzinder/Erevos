@@ -68,7 +68,7 @@ import { bubbleStyles, NO_GLOSS, THREAD_FLAT } from '../theme/bubbles';
 import { isClearColors } from '../theme/clear';
 import { PERSON_EDGE, personHue, personInk } from '../lib/person-colour';
 import { faceCorners } from '../lib/face-shape';
-import { useStyles, useTheme } from '../theme/context';
+import { TheirsChosenInks, useStyles, useTheme } from '../theme/context';
 import type { ChatLook } from '../theme/chat-theme';
 import { ContactPicker, groupableContacts } from './contact-picker';
 import { useDirectNow } from './mode-picker';
@@ -712,6 +712,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
                     }
                   >
                   <View pointerEvents={parts.choosing ? 'none' : 'auto'}>
+                    <TheirsChosenInks on={!mine && !!colors.bubbleTheirs}>
                     <Pressable
                       onLongPress={() => {
                         press();
@@ -747,6 +748,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
                         <Text style={[ink, styles.time, mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]}>{caption ? `${clock(m.at)}  ·  ${caption}` : clock(m.at)}</Text>
                       )}
                     </Pressable>
+                    </TheirsChosenInks>
                     {parts.reactions(m)}
                     {parts.threadCount(m)}
                   </View>

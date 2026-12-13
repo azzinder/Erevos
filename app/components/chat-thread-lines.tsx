@@ -31,7 +31,7 @@ import { type LinkedMessage } from '../lock/archive';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { CLEAR_TEXT_SCALES, isClearColors } from '../theme/clear';
 import { bubbleStyles, NO_GLOSS, THREAD_FLAT } from '../theme/bubbles';
-import { useColors, useMotion, useTheme } from '../theme/context';
+import { TheirsChosenInks, useColors, useMotion, useTheme } from '../theme/context';
 import { litGlow, personInk } from '../lib/person-colour';
 import { VoiceWave } from './voice-wave';
 import { AnswersPill } from './face-stack';
@@ -507,6 +507,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
         >
         <View pointerEvents={choosing ? 'none' : 'auto'}>
           {clear ? <ClearWho message={message} name={name} colors={colors} /> : null}
+          <TheirsChosenInks on={!message.mine && !!colors.bubbleTheirs && !thread && !clear}>
           <Pressable
             onPress={message.voice ? () => acts.play(message) : message.file ? () => acts.open(message) : undefined}
             onLongPress={() => {
@@ -627,6 +628,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
             {clear && message.until ? <ClearVanish until={message.until} lasts={message.lasts} colors={colors} /> : null}
             {thread && message.until ? <ThreadVanish until={message.until} lasts={message.lasts} /> : null}
           </Pressable>
+          </TheirsChosenInks>
           <Reactions
             signs={[message.theirReaction, message.myReaction].filter((sign): sign is string => !!sign)}
             mine={message.myReaction}

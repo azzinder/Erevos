@@ -94,8 +94,12 @@ export function theirsNeed(ink: string, dark: boolean): number {
 export function theirsTile(colors: TheirsInks & Pick<Colors, 'bubbleTheirs'>): TheirsTile | null {
   if (!HEX.test(colors.text) || !HEX.test(colors.primary)) return null;
   const dark = contrast(colors.text, '#000000') > contrast(colors.text, '#FFFFFF');
-  // A colour chosen for theirs (#178) is the tile's start, stepped by its lightness alone until the words read.
-  if (colors.bubbleTheirs && HEX.test(colors.bubbleTheirs)) return inkTile(colors, THEIRS_INKS, 'lightness', colors.bubbleTheirs.toUpperCase());
+  // A colour chosen for theirs (#178) is the tile's start, stepped by its lightness alone only until the words
+  // read (FABLE! φ1: asked of all five inks it went nearly white); the other inks are stepped on it (theirsInks).
+  if (colors.bubbleTheirs && HEX.test(colors.bubbleTheirs)) {
+    const own = theirsOf(colors);
+    return inkTile({ ...colors, text: own.ink }, OURS_INKS, 'lightness', own.fill);
+  }
   return inkTile(colors, THEIRS_INKS, 'mix', mixHex(dark ? THEIRS_TILE_DARK : THEIRS_TILE_LIGHT, colors.primary, dark ? 0.16 : 0.07));
 }
 
@@ -123,6 +127,16 @@ export function mineOf(colors: Pick<Colors, 'primary' | 'onPrimary' | 'bubbleMin
   return made;
 }
 const MINE = new Map<string, { fill: string; ink: string }>();
+
+/**
+ * Their bubble's chosen colour and the ink of its words (#178), as ours: white or near-black words,
+ * whichever reads more, the colour moved only as far as they read; none chosen, the page's words.
+ */
+export function theirsOf(colors: Pick<Colors, 'text' | 'bubbleTheirs' | 'primary'>): { fill: string; ink: string } {
+  const own = colors.bubbleTheirs;
+  if (!own || !HEX.test(own)) return { fill: '', ink: colors.text };
+  return mineOf({ primary: colors.primary, onPrimary: colors.text, bubbleMine: own });
+}
 
 /**
  * Ours as a tile in the chats on other networks (his card «Ναι, παντού ίδια»): there the words in our
@@ -261,6 +275,8 @@ export function bubbleStyles(kind: BubbleShape, colors: Colors, size: TextSize =
   const corner = kind === 'square' ? (radius.sm === 0 ? 0 : 4) : 20;
   const tail = kind === 'square' ? corner : 6;
   const tile = theirsTile(colors);
+  // Their words: on a colour chosen for theirs (#178) white or near-black, as reads on it (theirsOf).
+  const theirsWords = tile && !shape.glow ? theirsOf(colors).ink : colors.text;
   return {
     // Under Neon and Matrix ours are lit glass: the accent as a line and a glow around a tinted fill.
     mine: shape.glow
@@ -275,9 +291,9 @@ export function bubbleStyles(kind: BubbleShape, colors: Colors, size: TextSize =
     mineTail: { borderBottomRightRadius: tail },
     theirsTail: { borderBottomLeftRadius: tail },
     mineText: { color: shape.glow ? colors.text : own.ink, ...sized },
-    theirsText: { color: colors.text, ...sized },
+    theirsText: { color: theirsWords, ...sized },
     mineTime: { color: shape.glow ? colors.textMuted : timeInk(own.ink, own.fill, colors.textMuted) },
-    theirsTime: { color: timeInk(colors.text, tile && !shape.glow ? theirsHardest(tile) : theirsGround(colors.surfaceAlt), colors.textMuted) },
+    theirsTime: { color: timeInk(theirsWords, tile && !shape.glow ? theirsHardest(tile) : theirsGround(colors.surfaceAlt), colors.textMuted) },
   };
 }
 
@@ -345,7 +361,10 @@ export function oursInks(colors: Colors): Colors {
 export function theirsInks(colors: Colors): Colors {
   if (isClearColors(colors)) return colors;
   const t = shape.glow ? null : tilesOf(colors).theirs;
-  return t ? { ...colors, textFaint: onTile(t, colors.textFaint) } : colors;
+  if (!t) return colors;
+  // On a colour chosen for theirs (#178) only the words were asked of the tile: every other ink is stepped on it.
+  if (colors.bubbleTheirs) return { ...colors, text: theirsOf(colors).ink, textMuted: onTile(t, colors.textMuted), textFaint: onTile(t, colors.textFaint), accentText: onTile(t, colors.accentText), danger: onTile(t, colors.danger), success: onTile(t, colors.success) };
+  return { ...colors, textFaint: onTile(t, colors.textFaint) };
 }
 
 /** A bubble in Clear view (Κ4): theirs a box framed in the edge colour, ours a thick line at its left; both at the left, flat. */
