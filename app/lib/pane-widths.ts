@@ -16,8 +16,15 @@ export const PANE_LEAST = 260;
 export const CHAT_LEAST = 420;
 /** The widest the details may be made. */
 export const DETAILS_MOST = 560;
-/** The bar at the left on a computer (components/bottom-bar.tsx SideRail), and the details' own width. */
-export const RAIL_ROOM = 88;
+/** The bar at the left on a computer (components/bottom-bar.tsx SideRail): whole, its signs alone, or hidden (his card 12-13 «Και τα δύο»). */
+export type RailShape = 'whole' | 'signs' | 'hidden';
+export const RAIL_WIDTHS: Record<RailShape, number> = { whole: 88, signs: 60, hidden: 16 };
+/** The bar whole, for what does not know its shape. */
+export const RAIL_ROOM = RAIL_WIDTHS.whole;
+/** Its button goes round: whole, signs alone, hidden, whole again. */
+export function nextRail(shape: RailShape): RailShape {
+  return shape === 'whole' ? 'signs' : shape === 'signs' ? 'hidden' : 'whole';
+}
 export const DETAILS_WIDTH = 340;
 /** How far an arrow key moves an edge. */
 export const EDGE_STEP = 16;
@@ -68,4 +75,36 @@ export function usePaneWidth(key: PaneKey): number | undefined {
 export function paneWidth(wanted: number, window: number, other: number, rail: number, most = Infinity): number {
   const room = window - rail - other - CHAT_LEAST;
   return Math.round(Math.max(PANE_LEAST, Math.min(wanted, most, room)));
+}
+
+const RAIL_KEY = 'erevos.pane.rail';
+let railKept: RailShape | undefined;
+
+function readRail(): RailShape {
+  if (railKept) return railKept;
+  let shape: RailShape = 'whole';
+  try {
+    const raw = globalThis.localStorage?.getItem(RAIL_KEY);
+    if (raw === 'signs' || raw === 'hidden') shape = raw;
+  } catch {
+    shape = 'whole';
+  }
+  railKept = shape;
+  return shape;
+}
+
+/** Keeps the bar's shape on this computer. */
+export function setRailShape(shape: RailShape): void {
+  railKept = shape;
+  try {
+    globalThis.localStorage?.setItem(RAIL_KEY, shape);
+  } catch {
+    // Kept only while Erevos is open.
+  }
+  for (const listener of listeners) listener();
+}
+
+/** The bar's shape now. */
+export function useRailShape(): RailShape {
+  return useSyncExternalStore(subscribe, readRail, () => 'whole' as RailShape);
 }

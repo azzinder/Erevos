@@ -259,7 +259,7 @@ import { CLEAR_TARGET } from '../theme/clear';
 import { bubbleStyles } from '../theme/bubbles';
 import { useColors, useStyles, useTheme } from '../theme/context';
 import { PANEL_WIDTH, listWidth } from '../lib/bottom-bar';
-import { DETAILS_MOST, DETAILS_WIDTH, paneWidth, RAIL_ROOM, setPaneWidth, usePaneWidth } from '../lib/pane-widths';
+import { DETAILS_MOST, DETAILS_WIDTH, paneWidth, RAIL_WIDTHS, setPaneWidth, usePaneWidth, useRailShape } from '../lib/pane-widths';
 import { PaneEdge } from '../components/pane-edge';
 import { TypingDots } from '../components/typing-dots';
 import { Arrive, useOpening } from '../components/rise';
@@ -784,8 +784,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // The details' width beside a chat in the pane, moved by its edge and kept on this computer (lib/pane-widths.ts).
   const keptDetails = usePaneWidth('details');
   const keptList = usePaneWidth('list');
-  const listRoomNow = paneWidth(keptList ?? listWidth(windowWidth), windowWidth, keptDetails ?? DETAILS_WIDTH, RAIL_ROOM);
-  const shownDetailsWidth = paneWidth(keptDetails ?? DETAILS_WIDTH, windowWidth, listRoomNow, RAIL_ROOM, DETAILS_MOST);
+  const railRoom = RAIL_WIDTHS[useRailShape()];
+  const listRoomNow = paneWidth(keptList ?? listWidth(windowWidth), windowWidth, keptDetails ?? DETAILS_WIDTH, railRoom);
+  const shownDetailsWidth = paneWidth(keptDetails ?? DETAILS_WIDTH, windowWidth, listRoomNow, railRoom, DETAILS_MOST);
   const [relayUrl, setRelayUrl] = useState('');
   const [relayToken, setRelayToken] = useState('');
   // Our relay's key for sealed sends, put in our link so contacts on other relays can reach us.
@@ -9663,7 +9664,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       </View>
       {panel ? (
         <View style={[styles.sidePanel, { width: shownDetailsWidth, borderLeftColor: colors.border, backgroundColor: colors.ground }]}>
-          <PaneEdge side="right" width={shownDetailsWidth} onWidth={(width) => setPaneWidth('details', paneWidth(width, windowWidth, listRoomNow, RAIL_ROOM, DETAILS_MOST))} onReset={() => setPaneWidth('details', null)} />
+          <PaneEdge side="right" width={shownDetailsWidth} onWidth={(width) => setPaneWidth('details', paneWidth(width, windowWidth, listRoomNow, railRoom, DETAILS_MOST))} onReset={() => setPaneWidth('details', null)} />
           <View style={styles.sheetBar}>
             <Text variant="heading" style={styles.grow}>
               {t('Details')}

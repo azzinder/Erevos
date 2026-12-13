@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { wordShown } from '../lib/bar-look';
 import { BAR_EDGE, BAR_HREFS, BAR_LABELS, BAR_ROOM, CLEAR_BAR_ROOM, barEdge, barTabs, clearTabSize, shownTab, type BarTab } from '../lib/bottom-bar';
 import { t } from '../lib/i18n';
+import { nextRail, RAIL_WIDTHS, setRailShape, useRailShape, type RailShape } from '../lib/pane-widths';
 import { useModules } from '../lib/modules';
 import { CLEAR_TEXT_SCALE } from '../theme/clear';
 import { radius, withAlpha } from '../theme/colors';
@@ -197,6 +198,29 @@ export function SideRail({ current: screen, unread = 0 }: { current: BarTab; unr
   };
   // The icon set and colours chosen for the bar (#199) are the rail's too; its design and words stay.
   const wash = look.clear || takesWash(look.barIcons);
+  // Whole, its signs alone, or hidden but for a thin edge (his card 12-13): one button goes round, kept on this computer.
+  const shape = useRailShape();
+  const signsOnly = shape === 'signs';
+  const turn = (
+    <Pressable
+      onPress={() => setRailShape(nextRail(shape))}
+      accessibilityRole="button"
+      accessibilityLabel={railWord(shape)}
+      hitSlop={6}
+      style={({ pressed }) => ({ alignSelf: shape === 'hidden' ? 'stretch' : 'center', alignItems: 'center', paddingVertical: 6, paddingHorizontal: shape === 'hidden' ? 0 : 10, borderRadius: radius.chip, opacity: pressed ? 0.6 : 1 })}
+    >
+      <Text variant="caption" color={colors.textMuted} style={{ fontSize: 16, lineHeight: 18, fontWeight: '700' }}>
+        {shape === 'hidden' ? '›' : '‹'}
+      </Text>
+    </Pressable>
+  );
+  if (shape === 'hidden') {
+    return (
+      <View style={{ width: RAIL_WIDTHS.hidden, paddingVertical: 14, alignItems: 'center', backgroundColor: glass ? withAlpha(colors.background, 0.6) : colors.surface, borderRightWidth: 1, borderRightColor: colors.border }}>
+        {turn}
+      </View>
+    );
+  }
   const item = (key: string, label: string, on: boolean, sign: ReactNode, onPress: () => void, badge = 0) => (
     <Pressable
       key={key}
@@ -216,16 +240,18 @@ export function SideRail({ current: screen, unread = 0 }: { current: BarTab; unr
           </View>
         ) : null}
       </View>
-      <Text variant="caption" numberOfLines={1} color={on ? colors.text : colors.textMuted} style={{ fontSize: 11, fontWeight: on ? '700' : '500' }}>
-        {label}
-      </Text>
+      {signsOnly ? null : (
+        <Text variant="caption" numberOfLines={1} color={on ? colors.text : colors.textMuted} style={{ fontSize: 11, fontWeight: on ? '700' : '500' }}>
+          {label}
+        </Text>
+      )}
     </Pressable>
   );
   return (
     <View
       accessibilityRole="tablist"
       style={{
-        width: 88,
+        width: RAIL_WIDTHS[shape],
         paddingVertical: 14,
         alignItems: 'center',
         gap: 4,
@@ -234,9 +260,15 @@ export function SideRail({ current: screen, unread = 0 }: { current: BarTab; unr
         borderRightColor: colors.border,
       }}
     >
+      {turn}
       {tabs.map((tab) => item(tab, t(BAR_LABELS[tab]), tab === current, look.clear ? <OutlineSign tab={tab} color={tab === current ? colors.primary : colors.textMuted} /> : <BarSign tab={tab} on={tab === current} icons={look.barIcons} colours={look.barColours} />, () => go(tab), tab === 'messages' ? unread : 0))}
       <View style={{ flex: 1 }} />
       {item('settings', t('Settings'), false, <GearIcon color={colors.textMuted} size={22} />, () => router.push('/settings' as Href))}
     </View>
   );
+}
+
+/** What the rail's button says it does next. */
+function railWord(shape: RailShape): string {
+  return shape === 'whole' ? t('Show the bar as icons only') : shape === 'signs' ? t('Hide the bar') : t('Show the bar');
 }

@@ -277,3 +277,19 @@ test('panes on a computer: their edges make them wider or narrower, the chat kee
   assert.match(edge, /if \(Platform\.OS !== 'web'\) return null;/);
   assert.match(read('lib/pane-widths.ts'), /localStorage\?\.setItem\(KEY\[key\], String\(Math\.round\(width\)\)\)/);
 });
+
+test('the bar at the left on a computer: whole, icons only, hidden, whole again (his card 12-13)', async () => {
+  const { nextRail, RAIL_WIDTHS } = await import('../lib/pane-widths');
+  assert.equal(nextRail('whole'), 'signs');
+  assert.equal(nextRail('signs'), 'hidden');
+  assert.equal(nextRail('hidden'), 'whole');
+  assert.ok(RAIL_WIDTHS.whole > RAIL_WIDTHS.signs && RAIL_WIDTHS.signs > RAIL_WIDTHS.hidden && RAIL_WIDTHS.hidden >= 12);
+  const rail = read('components/bottom-bar.tsx');
+  // Hidden, its button stays, to bring it back; with icons only, the names stay for a screen reader.
+  assert.match(rail, /if \(shape === 'hidden'\) \{\s*return \(\s*<View[^>]*>\s*\{turn\}/);
+  assert.match(rail, /\{signsOnly \? null : \(/);
+  assert.match(rail, /accessibilityLabel=\{badge > 0 \? `\$\{label\}, \$\{badge\}` : label\}/);
+  // The panes leave the rail's room as it is now.
+  assert.match(read('app/index.tsx'), /const railRoom = RAIL_WIDTHS\[useRailShape\(\)\];/);
+  assert.match(read('app/chat.tsx'), /const railRoom = RAIL_WIDTHS\[useRailShape\(\)\];/);
+});
