@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Animated, Image, Modal, PanResponder, Platform, Pressable, StyleSheet, View, type ImageStyle, type StyleProp, type TextStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -60,6 +60,22 @@ function hearNotHere(heard: () => void): () => void {
   return () => notHereHeard.delete(heard);
 }
 
+// The photos being read to show right now (useShownPhotos): their place in the bubble is a quiet
+// box, with no words, until they show (#222). Only their ids, in memory.
+const reading = new Set<string>();
+
+function markReading(id: string, now: boolean): void {
+  if (reading.has(id) === now) return;
+  if (now) reading.add(id);
+  else reading.delete(id);
+  for (const heard of notHereHeard) heard();
+}
+
+/** Whether the photo `id` is being read to show (useShownPhotos); false for none. */
+export function usePhotoReading(id: string | undefined): boolean {
+  return useSyncExternalStore(hearNotHere, () => id !== undefined && reading.has(id), () => false);
+}
+
 /** Whether the photo `id`, marked here, was found not here as it was read to show (useShownPhotos); false for none. */
 export function usePhotoNotHere(id: string | undefined): boolean {
   return useSyncExternalStore(hearNotHere, () => id !== undefined && notHere.has(id), () => false);
@@ -86,6 +102,7 @@ export function comingText(file: FileRef, state?: string): string | null {
 export function Attachment({ file, uri, state, ink, mine }: { file: FileRef; uri?: string; state?: string; ink: StyleProp<TextStyle>; mine?: boolean }) {
   const colors = useColors();
   const missing = usePhotoNotHere(file.kind === 'photo' && !file.from && !uri ? file.id : undefined);
+  const beingRead = usePhotoReading(file.kind === 'photo' && !file.from && !uri ? file.id : undefined);
   const status = comingText(file, state);
   if (file.kind === 'photo') {
     const width = 240;
@@ -108,8 +125,12 @@ export function Attachment({ file, uri, state, ink, mine }: { file: FileRef; uri
           </View>
         </View>
       );
+    // The same quiet box while it is read and until it is drawn, so it does not flash through words
+    // and the bubble's colour as a chat opens (#222).
+    const quiet = withAlpha(colors.text, 0.08);
+    if (!uri && beingRead && !status) return <View style={{ width, height, borderRadius: radius.md, backgroundColor: quiet }} accessibilityLabel={t('Photo')} />;
     return uri ? (
-      <Image source={{ uri }} style={{ width, height, borderRadius: radius.md }} resizeMode="cover" resizeMethod="resize" accessibilityLabel={t('Photo')} />
+      <Image source={{ uri }} style={{ width, height, borderRadius: radius.md, backgroundColor: quiet }} resizeMode="cover" resizeMethod="resize" accessibilityLabel={t('Photo')} />
     ) : (
       <View style={{ width, height, borderRadius: radius.md, backgroundColor: withAlpha(colors.text, 0.08), alignItems: 'center', justifyContent: 'center', padding: space.md }}>
         <Text style={[ink, { textAlign: 'center' }]}>{status ?? (missing ? t('Photo · not on this phone') : t('Photo · tap to see it'))}</Text>
@@ -148,18 +169,23 @@ export function useShownPhotos(files: FileRef[], onError: (error: unknown) => vo
   }, []);
   // A file still coming has the id it will have once here: it is read then.
   const shownKey = files.map((file) => (file.from ? `${file.id}~` : file.id)).join(',');
-  useEffect(() => {
+  // Before the screen is drawn, so a photo about to be read never shows its words first (#222).
+  useLayoutEffect(() => {
     const wanted = new Set(files.map((file) => file.id));
     for (const ref of files) {
       if (ref.from || photosRef.current[ref.id] || loading.current.has(ref.id)) continue;
       loading.current.add(ref.id);
+      markReading(ref.id, true);
       readFile(ref)
         .then((bytes) => {
           if (showing > 0) markNotHere(ref.id, !bytes);
           if (bytes) setPhotos((now) => ({ ...now, [ref.id]: photoUri(bytes, ref.mime) }));
         })
         .catch(onError)
-        .finally(() => loading.current.delete(ref.id));
+        .finally(() => {
+          loading.current.delete(ref.id);
+          markReading(ref.id, false);
+        });
     }
     setPhotos((now) => {
       const gone = Object.keys(now).filter((id) => !wanted.has(id));

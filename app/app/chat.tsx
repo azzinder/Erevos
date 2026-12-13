@@ -9290,9 +9290,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               // Read from its start, it stays where it is read. Otherwise at its end: at once when its
               // messages first show (not the empty thread before they are read) and when it grew by a
               // screen or more (the history read in two steps, what was imported), so it never passes
-              // over the top of what shows on the way; animated only for a little more at its end.
+              // over the top of what shows on the way; animated only for a little more at its end, and
+              // never while the chat opens: what is read in its second step comes above, and a slide
+              // back down to the end then shows as the thread jumping (#222).
               else if (!stretch) {
-                toEndBySelf(endShown.current && grew < readAt.current.seen);
+                toEndBySelf(endShown.current && !threadOpening && grew < readAt.current.seen);
                 if (lines.length > 0 || imported.length > 0) endShown.current = true;
               }
             }}
