@@ -81,6 +81,7 @@ import { Doors, Joined, Rest, type Door } from '../components/new-chat-doors';
 import { NearMe } from '../components/near-me';
 import { canPairWithCode, TheirCode } from '../components/their-code';
 import { RelayKeyNote, useRelayCheck } from '../components/relay-key-note';
+import { erevosPeopleOf } from '../lib/contacts';
 import { BackIcon, GlobeIcon, MoreIcon, PlusIcon, ShieldIcon, TimerIcon } from '../components/icons';
 import { canDial, DialTile } from '../components/dial-tile';
 import { useDirectNow } from '../components/mode-picker';
@@ -2204,13 +2205,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       space: currentSpace().space,
       pocket,
       key: hiddenKey,
-      erevos: () => {
-        const phones = e2e.phones();
-        return e2e
-          .contacts()
-          .filter((c) => !c.request)
-          .map((c) => ({ identity: c.identity, name: c.name, phone: phones.find((p) => p.identity === c.identity)?.phone ?? '' }));
-      },
+      erevos: () => erevosPeopleOf(e2e),
       messages: (identity) => (history.current?.messages() ?? []).filter((m) => m.peer === `${CONTACT_PREFIX}${identity}`),
       open: (identity, call) => {
         const peer = `${CONTACT_PREFIX}${identity}`;
@@ -7578,7 +7573,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           {selectedName}
         </Text>
         <View style={styles.subtitle}>
-          {selectedContact ? <ShieldIcon color={colors.success} size={12} /> : null}
+          {/* Green only once checked in person (UI review 12-13), as in Contacts. */}
+          {selectedContact ? <ShieldIcon color={selectedProtection === 'verified' ? colors.success : colors.textFaint} size={12} /> : null}
           {selectedOnline ? <View style={[styles.onlineDot, { backgroundColor: colors.success }]} /> : null}
           <Text variant="caption" tone="muted">
             {subtitle}

@@ -233,6 +233,9 @@ export const contacts: Record<string, string> = {
   'Erevos contacts': 'Erevos-Kontakte',
   'Erevos contact': 'Erevos-Kontakt',
   'with an Erevos chat': 'mit Erevos-Chat',
+  "verified in person": "persönlich verifiziert",
+  "Verified in person, so it is surely them.": "Persönlich verifiziert, also sicher die Person.",
+  "Not verified in person yet: in their chat, open the details, then Safety number.": "Noch nicht persönlich verifiziert: im Chat die Details öffnen, dann Sicherheitsnummer.",
   'No Erevos contacts yet. Add one in Chat, with their link or QR code.':
     'Noch keine Erevos-Kontakte. Füge einen unter „Chat“ hinzu, mit seinem Link oder QR-Code.',
   'A contact of your Erevos chats. Add it to your contacts to give it numbers, an email and more.':

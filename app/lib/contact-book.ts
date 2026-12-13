@@ -4,7 +4,7 @@
 
 import { PermissionsAndroid, Platform } from 'react-native';
 
-import { callNumber, compareNames, EMPTY_FIELDS, erevosFor, fieldsName, keeperFirst, mergeByName, mergeFields, phoneFields, phoneSave, type ErevosPerson, type Fields } from './contacts';
+import { callNumber, compareNames, EMPTY_FIELDS, erevosFor, erevosPeopleOf, fieldsName, keeperFirst, mergeByName, mergeFields, phoneFields, phoneSave, type ErevosPerson, type Fields } from './contacts';
 import type { OpenHiddenPlace } from './hidden-contacts';
 import { t } from './i18n';
 import { spaceChats } from './space-chats';
@@ -49,6 +49,8 @@ export type Card = Fields & {
   sealed: SealedContact | null;
   /** The Erevos contact it is, by identity (hex), or ''. */
   erevos: string;
+  /** That Erevos contact was checked in person on this phone (ErevosPerson.verified). */
+  verified?: true;
   /** Its groups in Android's contacts, by id. */
   groups: number[];
 };
@@ -72,7 +74,7 @@ export function sealedCard(s: SealedContact): Card {
 export function erevosCard(p: ErevosPerson): Card {
   const phones = p.phone ? [{ value: p.phone, kind: 'mobile' as const, label: '' }] : [];
   const name = p.name || t('contact {id}', { id: p.identity.slice(0, 8) });
-  return { ...EMPTY_FIELDS, given: p.name, phones, key: `e${p.identity}`, name, starred: false, phone: null, sealed: null, erevos: p.identity, groups: [] };
+  return { ...EMPTY_FIELDS, given: p.name, phones, key: `e${p.identity}`, name, starred: false, phone: null, sealed: null, erevos: p.identity, groups: [], ...(p.verified ? { verified: true as const } : {}) };
 }
 
 /** Where a card opens: a phone contact by its id, a sealed one by its own, an Erevos one by its identity; among the hidden chats' screens with `hidden`. */
@@ -88,11 +90,7 @@ export async function erevosPeople(hidden: OpenHiddenPlace | null): Promise<Erev
   if (hidden) return hidden.erevos();
   try {
     const { e2e } = await spaceChats();
-    const phones = e2e.phones();
-    return e2e
-      .contacts()
-      .filter((c) => !c.request)
-      .map((c) => ({ identity: c.identity, name: c.name, phone: phones.find((p) => p.identity === c.identity)?.phone ?? '' }));
+    return erevosPeopleOf(e2e);
   } catch {
     return [];
   }
@@ -149,7 +147,12 @@ export function cardErevos(card: Card, links: ContactLink[], people: ErevosPerso
 
 /** Cards with the Erevos contact each is, then a card for each Erevos contact none is. */
 export function withErevos(cards: Card[], links: ContactLink[], people: ErevosPerson[]): Card[] {
-  const linked = cards.map((c) => ({ ...c, erevos: cardErevos(c, links, people) }));
+  const checked = new Set(people.filter((p) => p.verified).map((p) => p.identity));
+  const linked = cards.map((c): Card => {
+    const erevos = cardErevos(c, links, people);
+    const { verified: _was, ...rest } = c;
+    return { ...rest, erevos, ...(erevos && checked.has(erevos) ? { verified: true as const } : {}) };
+  });
   const taken = new Set(linked.map((c) => c.erevos));
   return [...linked, ...people.filter((p) => !taken.has(p.identity)).map(erevosCard)];
 }

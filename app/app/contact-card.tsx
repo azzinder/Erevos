@@ -9,7 +9,7 @@ import { Linking, PermissionsAndroid, Platform, Pressable, StyleSheet, View } fr
 import { ConnectPicker, useCanConnect } from '../components/connect-picker';
 import { ContactFace, forgetPhoneContactPhoto, useCardPhoto } from '../components/contact-face';
 import { ErevosIdInput, erevosIdText, readErevosId } from '../components/erevos-id';
-import { ShieldIcon } from '../components/icons';
+import { ChatsIcon, ShieldIcon } from '../components/icons';
 import { KeyFace } from '../components/key-face';
 import { QrCode } from '../components/QrCode';
 import { Button, Card, Page, Row, Sheet, Text, TextButton } from '../components/ui';
@@ -469,6 +469,7 @@ export default function ContactCardScreen() {
   // Only an Erevos contact, in the chats: no contact of the phone's or kept in Erevos is it.
   const onlyChat = !card.phone && !card.sealed;
   const person = people.find((p) => p.identity === card.erevos);
+  const checked = !!person?.verified;
   const byHand = card.sealed ? card.sealed.erevos !== '' && card.sealed.erevos === card.erevos : links.some((l) => l.lookup === card.phone?.lookup && l.identity === card.erevos);
 
   return (
@@ -513,11 +514,15 @@ export default function ContactCardScreen() {
       {!moduleOn('erevos') ? null : card.erevos ? (
         <Card>
           <Row>
-            <ShieldIcon color={colors.success} size={14} />
+            {checked ? <ShieldIcon color={colors.success} size={14} /> : <ChatsIcon color={colors.textFaint} size={14} />}
             <Text variant="label" tone="muted" style={styles.grow}>
               {t('In Erevos')}
             </Text>
           </Row>
+          {/* The shield only once checked in person (UI review 12-13); else how to check them. */}
+          <Text variant="caption" tone={checked ? 'muted' : 'faint'}>
+            {checked ? t('Verified in person, so it is surely them.') : t('Not verified in person yet: in their chat, open the details, then Safety number.')}
+          </Text>
           {!onlyChat && person?.name && person.name !== card.name ? <Text>{t('The Erevos contact {name}', { name: person.name })}</Text> : null}
           <Text variant="caption" tone="muted" selectable>
             {t('Erevos ID: {id}', { id: erevosIdText(card.erevos) })}

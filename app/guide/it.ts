@@ -3674,8 +3674,8 @@ blocco di Erevos: con una password, appena l’hai inserita.
   Erevos** sulla sua scheda, un collegamento sigillato nello spazio, mai nei contatti di Android (**Non è questo
   contatto Erevos** lo annulla). La scheda ha allora **Messaggio**, **Chiama** e **Video**, crittografati end-to-end
   tramite Erevos invece che tramite l’operatore telefonico. Un contatto delle chat che non è nessun contatto
-  ha una sua scheda, con lo scudo, dove **Aggiungi ai contatti** ne crea uno e **Collega a uno dei miei contatti** lo
-  collega a uno che hai, la cui scheda allora lo mostra; l’etichetta **Contatti Erevos** li elenca tutti. Un contatto
+  ha una sua scheda, dove **Aggiungi ai contatti** ne crea uno e **Collega a uno dei miei contatti** lo
+  collega a uno che hai, la cui scheda allora lo mostra; l’etichetta **Contatti Erevos** li elenca tutti. Nell’elenco, uno scudo verde accanto a un contatto vuol dire che l’hai verificato di persona con il [codice di sicurezza](#safety), quindi è sicuramente quella persona; un contatto con solo una chat Erevos mostra invece un piccolo segno di chat, e la sua scheda dice come verificarlo. Un contatto
   Erevos senza un nome suo prende il nome del contatto collegato a lui, quando vengono collegati o
   quando si apre la scheda di quel contatto; un nome che gli hai dato in Erevos resta, e uno che hai svuotato torna dal
   contatto in quel momento. Nelle chat nascoste, questi sono i contatti delle chat nascoste stesse, e la loro chat si

@@ -3639,8 +3639,8 @@ Erevos: com uma senha, depois de você digitá-la.
   minhas conversas no Erevos** no cartão dele, um vínculo selado no espaço, nunca nos contatos do Android (**Não é
   este contato do Erevos** o desfaz). O cartão tem então **Mensagem**, **Ligar** e **Vídeo**, criptografados de ponta
   a ponta pelo Erevos em vez da operadora. Um contato das conversas que não corresponde a nenhum contato tem um cartão
-  próprio, com o escudo, onde **Adicionar aos contatos** cria um e **Vincular a um dos meus contatos** o vincula a um
-  que você tem, cujo cartão passa então a mostrá-lo; o chip **Contatos do Erevos** lista todos eles. Um contato do
+  próprio, onde **Adicionar aos contatos** cria um e **Vincular a um dos meus contatos** o vincula a um
+  que você tem, cujo cartão passa então a mostrá-lo; o chip **Contatos do Erevos** lista todos eles. Na lista, um escudo verde ao lado de um contato quer dizer que você o verificou pessoalmente pelo [número de segurança](#safety), então é com certeza essa pessoa; um contato só com conversa no Erevos mostra em vez disso um pequeno sinal de conversa, e o cartão dele diz como verificá-lo. Um contato do
   Erevos sem nome próprio recebe o nome do contato vinculado a ele, quando são vinculados ou quando o cartão desse
   contato abre; um nome que você deu a ele no Erevos fica, e um que você esvaziou volta do contato nesse momento. Nas
   conversas ocultas, estes são os próprios contatos das conversas ocultas, e a conversa deles abre ali.

@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ContactFace, useCardPhoto } from '../components/contact-face';
 import { readErevosId } from '../components/erevos-id';
-import { LockIcon, MoreIcon, PlusIcon, SearchIcon, ShieldIcon } from '../components/icons';
+import { ChatsIcon, LockIcon, MoreIcon, PlusIcon, SearchIcon, ShieldIcon } from '../components/icons';
 import { KeyboardPaddedView } from '../components/keyboard';
 import { LockSign, ShortcutTile } from '../components/shortcut-tile';
 import { SwipeTabs } from '../components/swipe-tabs';
@@ -653,7 +653,7 @@ const ContactRow = memo(function ContactRow({ card, first, last, indexed, birthd
   const onlyErevos = !card.phone && !card.sealed;
   const detail = born ? birthdayComing(born, new Date()) : card.phones[0]?.value || card.emails[0]?.value || card.company || (onlyErevos ? t('Erevos contact') : '');
   const sealed = card.sealed !== null && !hidden;
-  const label = [card.name, card.starred ? t('favourite') : '', sealed ? t('only in Erevos') : '', card.erevos ? t('with an Erevos chat') : ''].filter(Boolean).join(', ');
+  const label = [card.name, card.starred ? t('favourite') : '', sealed ? t('only in Erevos') : '', card.verified ? t('verified in person') : card.erevos ? t('with an Erevos chat') : ''].filter(Boolean).join(', ');
   return (
     <Pressable
       onPress={onPress ?? (() => router.push(cardHref(card, hidden)))}
@@ -673,7 +673,9 @@ const ContactRow = memo(function ContactRow({ card, first, last, indexed, birthd
           </Text>
         ) : null}
       </View>
-      {card.erevos ? <ShieldIcon color={colors.success} size={14} /> : null}
+      {/* The green shield means «checked in person, surely them», as in the chat; a plain Erevos
+          chat gets the quiet chat sign (UI review 12-13). */}
+      {card.verified ? <ShieldIcon color={colors.success} size={14} /> : card.erevos ? <ChatsIcon color={colors.textFaint} size={14} /> : null}
       {sealed ? <LockIcon color={colors.textFaint} size={16} /> : null}
       {card.starred ? (
         <Text variant="bodyStrong" color={colors.accentText}>

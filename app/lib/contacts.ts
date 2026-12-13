@@ -608,7 +608,35 @@ export function addToContactHref(number: string): `/contacts?add=${string}` {
 }
 
 /** An Erevos contact as the contacts screens show it: its identity (hex), its name, and the number linked to it in Erevos ('' for none). */
-export type ErevosPerson = { identity: string; name: string; phone: string };
+/** `verified`: this phone checked their key in person (lib/e2e.ts verifiedAt); a linked device is not told. */
+export type ErevosPerson = { identity: string; name: string; phone: string; verified?: true };
+
+/** What erevosPeopleOf reads of a space's chats (lib/e2e.ts E2E). */
+export type PeopleSource = {
+  contacts(): { identity: string; name: string; request?: unknown }[];
+  phones(): { identity: string; phone: string }[];
+  verifiedAt(identity: string): number;
+  onLinkedDevice(): boolean;
+};
+
+/**
+ * The Erevos contacts of a space's chats, asks to talk left out, each with its number and whether
+ * it was checked in person: the contacts list shows its shield only then, as a green shield means
+ * «surely them» everywhere else in Erevos (the UI review of 12-13).
+ */
+export function erevosPeopleOf(chats: PeopleSource): ErevosPerson[] {
+  const phones = chats.phones();
+  const linked = chats.onLinkedDevice();
+  return chats
+    .contacts()
+    .filter((c) => !c.request)
+    .map((c) => ({
+      identity: c.identity,
+      name: c.name,
+      phone: phones.find((p) => p.identity === c.identity)?.phone ?? '',
+      ...(!linked && chats.verifiedAt(c.identity) > 0 ? { verified: true as const } : {}),
+    }));
+}
 
 /** The number to call from a contact's numbers: a mobile one first, '' for none. */
 export function callNumber(phones: Entry[]): string {

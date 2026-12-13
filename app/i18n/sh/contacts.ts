@@ -245,6 +245,9 @@ export const contacts: Record<string, string> = {
   'Erevos contacts': 'Erevos kontakti',
   'Erevos contact': 'Erevos kontakt',
   'with an Erevos chat': 's Erevos razgovorom',
+  "verified in person": "provereno uživo",
+  "Verified in person, so it is surely them.": "Provereno uživo, pa je to sigurno ta osoba.",
+  "Not verified in person yet: in their chat, open the details, then Safety number.": "Još nije provereno uživo: u razgovoru otvori detalje, pa Sigurnosni broj.",
   'No Erevos contacts yet. Add one in Chat, with their link or QR code.':
     'Još nema Erevos kontakata. Dodajte ih u „Razgovor“, putem njihovog linka ili QR koda.',
   'A contact of your Erevos chats. Add it to your contacts to give it numbers, an email and more.':

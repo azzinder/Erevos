@@ -3658,8 +3658,8 @@ los abre tras el bloqueo de Erevos: con contraseña, en cuanto la escribes.
   de Erevos** en su ficha, un vínculo sellado en el espacio, nunca en los contactos de Android (**No es este contacto de
   Erevos** lo deshace). La ficha tiene entonces **Mensaje**, **Llamar** y **Vídeo**, cifrados de extremo a extremo por
   Erevos en lugar de por la compañía telefónica. Un contacto de los chats que no es ningún contacto tiene una ficha
-  propia, con el escudo, donde **Añadir a contactos** crea uno y **Vincular a uno de mis contactos** lo vincula a uno
-  que tienes, cuya ficha lo muestra entonces; el chip **Contactos de Erevos** los lista todos. Un contacto de Erevos sin
+  propia, donde **Añadir a contactos** crea uno y **Vincular a uno de mis contactos** lo vincula a uno
+  que tienes, cuya ficha lo muestra entonces; el chip **Contactos de Erevos** los lista todos. En la lista, un escudo verde junto a un contacto significa que lo verificaste en persona con el [número de seguridad](#safety), así que seguro que es esa persona; un contacto con solo un chat de Erevos muestra en su lugar un pequeño signo de chat, y su ficha dice cómo verificarlo. Un contacto de Erevos sin
   nombre propio toma el nombre del contacto vinculado a él, al vincularse o al abrirse la ficha de ese contacto; un
   nombre que le diste en Erevos se queda, y uno que vaciaste vuelve del contacto entonces. En los chats ocultos, estos
   son los propios contactos de los chats ocultos, y su chat se abre ahí.

@@ -3841,8 +3841,8 @@ derrière le verrou d’Erevos : avec un mot de passe, une fois que tu l’as ta
   mes discussions Erevos** sur sa fiche, une association scellée dans l’espace, jamais dans les contacts d’Android
   (**Pas ce contact Erevos** l’annule). La fiche a alors **Message**, **Appeler** et **Vidéo**, chiffrés de bout en bout
   par Erevos au lieu de passer par l’opérateur téléphonique. Un contact des discussions qui n’est aucun contact a sa
-  propre fiche, avec le bouclier, où **Ajouter aux contacts** en crée un et **Associer à un de mes contacts** l’associe
-  à l’un de ceux que tu as, dont la fiche le montre alors ; la puce **Contacts Erevos** les liste tous. Un contact
+  propre fiche, où **Ajouter aux contacts** en crée un et **Associer à un de mes contacts** l’associe
+  à l’un de ceux que tu as, dont la fiche le montre alors ; la puce **Contacts Erevos** les liste tous. Dans la liste, un bouclier vert à côté d’un contact veut dire que tu l’as vérifié en personne avec le [numéro de sécurité](#safety), c’est donc sûrement cette personne ; un contact avec seulement une discussion Erevos montre à la place un petit signe de discussion, et sa fiche dit comment le vérifier. Un contact
   Erevos sans nom à lui prend le nom du contact qui lui est associé, au moment de l’association ou quand la fiche de ce
   contact s’ouvre ; un nom que tu lui as donné dans Erevos reste, et un nom que tu as vidé revient alors depuis le
   contact. Dans les discussions masquées, ce sont les propres contacts des discussions masquées, et leur discussion

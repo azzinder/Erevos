@@ -7,6 +7,7 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import {
@@ -47,6 +48,7 @@ import {
   whenText,
   type ErevosPerson,
   type Fields,
+  erevosPeopleOf,
 } from '../lib/contacts';
 import { setLang } from '../lib/i18n';
 import type { Message } from '../lock/history';
@@ -473,4 +475,33 @@ test("the Phone's keypad finds contacts by the digits of a number, then by a nam
   assert.deepEqual(toDialKeys(cards, '2', 2).length, 2);
   // Νίκος has no number to call.
   assert.deepEqual(toDialKeys(cards, '6456'), []);
+});
+
+test('the green shield only for a contact verified in person; a plain Erevos chat gets the chat sign (UI review 12-13)', () => {
+  const chats = (linked: boolean) => ({
+    contacts: () => [
+      { identity: 'aa', name: 'Anna' },
+      { identity: 'bb', name: 'Babis' },
+      { identity: 'cc', name: 'Asks', request: { at: 1 } },
+    ],
+    phones: () => [{ identity: 'aa', phone: '+306900000001' }],
+    verifiedAt: (identity: string) => (identity === 'aa' ? 1700000000000 : 0),
+    onLinkedDevice: () => linked,
+  });
+  assert.deepEqual(erevosPeopleOf(chats(false)), [
+    { identity: 'aa', name: 'Anna', phone: '+306900000001', verified: true },
+    { identity: 'bb', name: 'Babis', phone: '' },
+  ]);
+  // A linked device is not told the phone's checks: nobody shows as verified there.
+  assert.ok(erevosPeopleOf(chats(true)).every((p) => !('verified' in p)));
+  const read = (file: string) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+  const list = read('app/contacts.tsx');
+  assert.match(list, /card\.verified \? <ShieldIcon color=\{colors\.success\}[^\n]*: card\.erevos \? <ChatsIcon color=\{colors\.textFaint\}/);
+  assert.doesNotMatch(list, /card\.erevos \? <ShieldIcon/);
+  const card = read('app/contact-card.tsx');
+  assert.match(card, /checked \? <ShieldIcon color=\{colors\.success\} size=\{14\} \/> : <ChatsIcon/);
+  assert.match(read('app/chat.tsx'), /selectedProtection === 'verified' \? colors\.success : colors\.textFaint/);
+  const book = read('lib/contact-book.ts');
+  assert.match(book, /return erevosPeopleOf\(e2e\)/);
+  assert.match(read('app/chat.tsx'), /erevos: \(\) => erevosPeopleOf\(e2e\)/);
 });

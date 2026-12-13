@@ -3489,8 +3489,8 @@ upišete.
   Erevos razgovora** na njegovoj kartici, veza zapečaćena u prostoru, nikad u Androidovim kontaktima (**Nije ovaj
   Erevos kontakt** to poništava). Kartica tada ima **Poruka**, **Pozovi** i **Video**, šifrirano s kraja na kraj
   preko Erevosa umjesto preko telefonske kompanije. Kontakt iz razgovora koji nije nijedan kontakt ima vlastitu
-  karticu, sa štitom, gdje **Dodaj u kontakte** pravi kontakt, a **Poveži s jednim od mojih kontakata** ga povezuje s
-  onim koji imate, čija ga kartica tada prikazuje; dugme **Erevos kontakti** navodi ih sve. Erevos kontakt bez
+  karticu, gdje **Dodaj u kontakte** pravi kontakt, a **Poveži s jednim od mojih kontakata** ga povezuje s
+  onim koji imate, čija ga kartica tada prikazuje; dugme **Erevos kontakti** navodi ih sve. Na popisu, zeleni štit pored kontakta znači da ste ga proverili uživo [sigurnosnim brojem](#safety), pa je to sigurno ta osoba; kontakt samo s Erevos razgovorom umesto toga pokazuje mali znak razgovora, a njegova kartica kaže kako da ga proverite. Erevos kontakt bez
   vlastitog imena preuzima ime kontakta povezanog s njim, kad se povežu ili kad se otvori kartica tog kontakta; ime
   koje ste mu dali u Erevosu ostaje, a ono koje ste ispraznili tada se vraća iz kontakta. U skrivenim razgovorima to
   su vlastiti kontakti skrivenih razgovora, a njihov razgovor se otvara tamo.

@@ -3871,9 +3871,9 @@ Sperre von Erevos öffnet: mit Passwort, sobald du es eingibst.
   **Aus meinen Erevos-Chats wählen** auf seiner Karte, eine im Bereich versiegelte Verknüpfung, nie in den Kontakten
   von Android (**Nicht dieser Erevos-Kontakt** macht sie rückgängig). Die Karte hat dann **Nachricht**, **Anrufen** und
   **Video**, Ende-zu-Ende-verschlüsselt über Erevos statt über die Telefongesellschaft. Ein Kontakt der Chats, der
-  kein Kontakt ist, hat eine eigene Karte, mit dem Schild, wo **Zu Kontakten hinzufügen** einen macht und
+  kein Kontakt ist, hat eine eigene Karte, wo **Zu Kontakten hinzufügen** einen macht und
   **Mit einem meiner Kontakte verknüpfen** ihn mit einem verknüpft, den du hast, dessen Karte ihn dann zeigt; der Chip
-  **Erevos-Kontakte** listet sie alle. Ein Erevos-Kontakt ohne eigenen Namen übernimmt den Namen des mit ihm
+  **Erevos-Kontakte** listet sie alle. In der Liste heißt ein grünes Schild neben einem Kontakt, dass du ihn persönlich mit der [Sicherheitsnummer](#safety) verifiziert hast, also ist es sicher die Person; ein Kontakt nur mit Erevos-Chat zeigt stattdessen ein kleines Chat-Zeichen, und seine Karte sagt, wie du ihn verifizierst. Ein Erevos-Kontakt ohne eigenen Namen übernimmt den Namen des mit ihm
   verknüpften Kontakts, wenn sie verknüpft werden oder wenn sich die Karte dieses Kontakts öffnet; ein Name, den du ihm
   in Erevos gegeben hast, bleibt, und einer, den du geleert hast, kommt dann vom Kontakt zurück. In versteckten Chats
   sind das die eigenen Kontakte der versteckten Chats, und ihr Chat öffnet sich dort.

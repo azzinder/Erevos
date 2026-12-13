@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **The green shield means verified**: in Contacts a green shield now shows only beside a contact you verified in
+  person by the safety number; a contact with just an Erevos chat shows a small chat sign. The contact's card and
+  the chat's header say the same, and the card says how to verify someone not verified yet.
 - **Every chat beside the list on a computer** (#215): an SMS conversation, a group, a Matrix room, an XMPP
   or a Nostr chat now opens in the pane beside the list, as a contact's chat did, instead of covering the bar
   at the left; its back arrow closes it.
