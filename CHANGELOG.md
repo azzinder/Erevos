@@ -12,6 +12,11 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **From one browser to another**: the web app's first screen now has **I am moving from another browser or phone**
+  → **Move it here**, so a backup is restored before anything new is made, with no empty Erevos first. The guide has a
+  new part, **In another browser**, for both cases: a browser linked to your phone, and a web app that is your Erevos
+  itself. The iPhone steps in the guide no longer hold a paragraph about linked computers; it is under **Linked
+  devices**, where it belongs.
 - **VPN of the app** (#218): under Settings → Server and networks, Erevos alone goes out through your own VPN
   provider, and the rest of the phone goes on as it was: a WireGuard file or QR code from your provider (Proton VPN,
   Mullvad, your own server), or a SOCKS5 or HTTPS proxy. The servers then see the address of the VPN, not yours.

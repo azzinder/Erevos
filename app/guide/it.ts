@@ -4434,7 +4434,7 @@ la sua password.
    avvio).{~ Su Android, per gli SMS, fai che Erevos sia anche lì l’app SMS.} Poi sotto **Impostazioni** → **Dati e
    dispositivi** → **Backup** tocca **Ripristina un backup** e scegli il file, oppure **Ripristina da un server** e dai
    l’indirizzo, il nome utente e la password del server; scrivi la password del backup e di’ di sì. Erevos si apre
-   com’era il telefono vecchio, con le stesse password.
+   com’era il telefono vecchio, con le stesse password. Nella web app la riga dice **Vengo da un altro browser o telefono**, vedi [In un altro browser](#another-browser).
 6. **Sul telefono nuovo, reimposta ciò che è del telefono:** **Autorizzazioni** si apre per ciò che Android deve
    consentire. Poi attiva di nuovo l’impronta o il volto (vedi [Blocco con password](#lock)), scegli di nuovo la
    cartella dei backup automatici sotto **Backup**, e la SIM per ogni numero{+, e accedi a Matrix con la sua Chiave di
@@ -4472,6 +4472,43 @@ la sua password.
 
 **Perché:** Erevos non tiene niente di tuo su un server che potrebbe restituirlo, quindi nessun account porta le tue
 chat su un nuovo telefono. Un solo backup, sigillato con la sua password, porta tutto, e solo tu puoi aprirlo.
+
+## In un altro browser {#another-browser}
+
+La web app tiene il tuo Erevos nel solo browser in cui è stata aperta. Un altro browser, o lo stesso su un altro
+dispositivo, parte vuoto, e niente arriva da solo. Come arriva dipende da dove si trova il tuo Erevos.
+
+**Il browser è collegato al tuo telefono.** Il tuo Erevos è sul telefono, e il browser è uno dei suoi dispositivi
+collegati:
+
+1. Nel nuovo browser apri l’indirizzo e tocca **Collega al mio telefono**, accanto a **Ho già Erevos sul mio
+   telefono**. Scansiona il codice con il telefono e, per tutta la cronologia, scegli **Tutti** e **Anche foto e
+   file**.
+2. Sul telefono, sotto **Impostazioni** → **Dati e dispositivi** → **Dispositivi collegati**, tocca **Scollega** sotto
+   il vecchio browser.
+
+**La web app è il tuo Erevos stesso**, come su un iPhone senza un telefono accanto. Lo porta un backup:
+
+1. Nel vecchio browser, sotto **Impostazioni** → **Dati e dispositivi** → **Backup**, tocca **Crea un backup**.
+   Conserva il backup e ogni file il cui nome inizia come il suo. Un backup sul tuo server non va copiato, se quel
+   server lascia che la web app lo raggiunga. Da quel momento non aprire Erevos nel vecchio browser.
+2. Nel nuovo browser apri l’indirizzo. Al primo avvio tocca **Portalo qui**, accanto a **Vengo da un altro browser o
+   telefono**, poi **Apri Backup** e **Ripristina un backup**: scegli il backup e poi tutti i suoi file, oppure tocca
+   **Ripristina da un server**. Scrivi la password del backup e di’ di sì. Erevos si apre com’era, con le stesse
+   password.
+3. Nel vecchio browser, appena il nuovo mostra le tue chat e i nuovi messaggi arrivano lì, tocca **Cancella tutto
+   ora** sotto **Impostazioni** → **Privacy e sicurezza** → **Pulsante di panico**. Non **Cancellami da ovunque**:
+   quello cancella le code del server che il nuovo browser legge.
+
+- **Prima l’impronta:** per confrontare l’impronta della chiave di rilascio prima di scrivere la password del backup,
+  tocca invece **Inizia**, controllala sotto **Impostazioni** → **Privacy e sicurezza** → **Questa web app** (vedi
+  [Su iPhone, dal browser](#iphone)), poi ripristina da **Backup**.
+- **Un posto alla volta:** il vecchio browser e il nuovo leggono le stesse code del server, come due telefoni, vedi
+  [Passare a un nuovo telefono](#new-phone).
+- **Da un telefono:** un backup fatto su un telefono si ripristina nel browser allo stesso modo.
+
+**Perché:** ciò che un browser conserva è solo di quel browser, ed Erevos non tiene niente di tuo su un server che
+potrebbe ridartelo. Quindi o lo dà il telefono al nuovo browser, o lo porta un backup.
 
 ## Pulsante di panico {#panic}
 
@@ -5003,7 +5040,7 @@ un’impostazione.
   che hai in mano.
 - **Cosa arriva a loro:** sotto i dispositivi, il telefono mostra cosa ricevono quelli collegati: chat, gruppi,
   contatti, file e segni di lettura{~, e la **Raccolta** e gli **SMS** quando li tocchi}. Le chat nascoste si
-  collegano a parte, e il PIN, l’impronta, i permessi e LoRa restano su ogni dispositivo.
+  collegano a parte, e il PIN, l’impronta, i permessi e LoRa restano su ogni dispositivo. Mentre arrivano i messaggi, **Dispositivi collegati** sul computer dice **Sto portando i tuoi messaggi…** con quanti sono arrivati finora, e puoi usarlo nel frattempo; lì **Uguale su entrambi** dice che cosa va nei due sensi, e se il telefono non si sente da 45 minuti, una scheda dice che cosa funziona ancora senza.
 
 ## Su iPhone, dal browser {#iphone}
 
@@ -5016,7 +5053,7 @@ messaggi e impostazioni sigillati allo stesso modo, nello spazio di Safari per l
    Home. Richiede iOS 17 o successivi.
 2. In Erevos, apri **Impostazioni** → **Privacy e sicurezza** → **Questa web app** e confronta l’impronta della
    chiave di rilascio con quella che ti è stata data con l’indirizzo, carattere per carattere. Se è diversa, elimina
-   l’app e dillo a chi ti ha dato l’indirizzo. {~**Anche la Raccolta** e **Anche gli SMS** scelgono se vanno anche sul computer.} Il tuo PIN, l’impronta, i permessi del telefono e LoRa restano su ogni dispositivo per conto suo. Mentre arrivano i messaggi, **Dispositivi collegati** sul computer dice **Sto portando i tuoi messaggi…** con quanti sono arrivati finora, e puoi usarlo nel frattempo; lì **Uguale su entrambi** dice che cosa va nei due sensi, e se il telefono non si sente da 45 minuti, una scheda dice che cosa funziona ancora senza.
+   l’app e dillo a chi ti ha dato l’indirizzo.
 3. Imposta un blocco con password (in Erevos, **Impostazioni** → **Privacy e sicurezza** → **Blocco e seconda
    password**). Sul web conta più che mai: vedi più sotto.
 4. Imposta il server e aggiungi i contatti come sul telefono, vedi [Chat tramite un server](#relay).

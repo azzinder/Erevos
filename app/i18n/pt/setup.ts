@@ -26,6 +26,18 @@ export const setupText: Record<string, string> = {
   'Choose at least one for chats: the Collection alone has nothing to open.':
     'Escolha pelo menos um para conversas: a Coleção sozinha não tem nada para abrir.',
   'I already have Erevos on another phone': 'Eu já tenho o Erevos em outro celular',
+  "I am moving from another browser or phone":
+    "Estou vindo de outro navegador ou celular",
+  "Moving from another browser or phone":
+    "Mudar de outro navegador ou celular",
+  "Under Restore, choose the backup and then all its files, or the backup on your server, and type its password. Erevos then opens as it was there, with its passwords, and these steps go on.":
+    "Em “Restaurar”, escolha o backup e depois todos os arquivos dele, ou o backup no seu servidor, e digite a senha dele. O Erevos então abre como estava lá, com as senhas dele, e estes passos continuam.",
+  "One place at a time: after the backup, do not open Erevos where it was, and erase it there once new messages come here.":
+    "Um lugar de cada vez: depois do backup, não abra o Erevos onde ele estava, e apague-o lá assim que novas mensagens chegarem aqui.",
+  "Do not delete files of the Collection there either: they go from its server too, and this device may have them only there.":
+    "Também não apague lá arquivos da Coleção: eles saem do servidor dela também, e este dispositivo pode tê-los só lá.",
+  "Where Erevos is now: Settings → Data and devices → Backups → Make a backup. Bring the backup here with every file whose name starts as its name, then restore it. A backup on your server needs no copying.":
+    "Onde o Erevos está agora: Configurações → Dados e dispositivos → Backups → Fazer um backup. Traga o backup para cá com cada arquivo cujo nome começa como o dele e restaure-o. Um backup no seu servidor não precisa ser copiado.",
   "It could not be brought: {error}. Backups does the same by hand: make one in {edition}, then restore it here.": "Não foi possível trazer: {error}. As cópias de segurança fazem o mesmo à mão: faça uma no {edition} e restaure-a aqui.",
   "From {edition} on this phone": "Do {edition} neste telefone",
   "{edition} made everything ready for this app, here on the phone. Bring it: Erevos then opens as {edition} was, with its passwords, and these steps go on.": "O {edition} preparou tudo para esta app, aqui no telefone. Traga-o: o Erevos abre então como estava o {edition}, com as suas palavras-passe, e estes passos continuam.",

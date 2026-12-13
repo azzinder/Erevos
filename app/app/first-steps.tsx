@@ -4,7 +4,7 @@
 
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, View } from 'react-native';
+import { BackHandler, Platform, View } from 'react-native';
 
 import { FooterLink, Glass, Highlighted, L, MainButton, StartScreen } from '../components/first-start-look';
 import { askInvisible, chooseMode, useMode } from '../components/mode-picker';
@@ -25,6 +25,7 @@ import { waitForTor } from '../lib/relay';
 import { keepSetupAfter, loadSetupAfter, setupAfterDone, type BackupChoice, type SetupAfter, type SetupChosen } from '../lib/setup-after';
 import { dropDraft, forgetPassword, typedPassword } from '../lib/setup-draft';
 import { holdReceiver } from '../lib/receiver';
+import { SHELL } from '../lib/shell';
 import { spaceGroupsAt } from '../lib/space-groups';
 import { updateEditionName } from '../lib/update-channel';
 import { BiometricError, biometricOn, turnOnBiometric } from '../lock/biometric';
@@ -33,6 +34,10 @@ import { useLock } from '../lock/context';
 import { currentSpace } from '../lock/keys';
 import { loadCurrentSpaceData, prepareSpaces } from '../lock/space-data';
 import { biometricSealer } from '../modules/erevos-biometric';
+
+// The web app in a browser, where Erevos may come from another browser as well as from a phone; the
+// Sailfish OS app is the web build too, and a phone.
+const BROWSER = Platform.OS === 'web' && SHELL !== 'sailfish';
 
 // The first start's setup, once the first space is open (components/setup.tsx, lib/setup-after.ts,
 // lib/first-start.ts), in the first start's look (components/first-start-look.tsx). The name typed
@@ -290,7 +295,7 @@ export default function FirstSteps() {
       >
         <View style={{ paddingTop: 10, gap: 8 }}>
           <L size={12} weight="800" tone="muted" style={{ letterSpacing: 0.6, textTransform: 'uppercase' }}>
-            {t('Moving from another phone')}
+            {BROWSER ? t('Moving from another browser or phone') : t('Moving from another phone')}
           </L>
           <Highlighted text={t('Bring your Erevos here')} size={27} align="left" />
           <L size={14.5} tone="muted" line={21}>
@@ -324,19 +329,30 @@ export default function FirstSteps() {
             {t('Restore a backup')}
           </L>
           <L size={12.5} tone="muted" line={17}>
-            {t('Under Restore, choose the backup on this phone or on your server, and type its password. Erevos then opens as the old phone was, with its passwords, and these steps go on.')}
+            {BROWSER
+              ? t('Under Restore, choose the backup and then all its files, or the backup on your server, and type its password. Erevos then opens as it was there, with its passwords, and these steps go on.')
+              : t('Under Restore, choose the backup on this phone or on your server, and type its password. Erevos then opens as the old phone was, with its passwords, and these steps go on.')}
           </L>
           <MainButton title={t('Open Backups')} onPress={() => router.push('/backup')} />
         </Glass>
-        <L size={12.5} tone="muted" line={17} align="center">
-          {t('One phone at a time: after the backup, do not open Erevos on the old phone, and delete it there once new messages come here.')}
-          {/* Erevos Lite has no Collection. */}
-          {EDITION !== 'lite' ? ` ${t('Do not delete files of the Collection on the old phone either: they go from its server too, and this phone may have them only there.')}` : null}
-        </L>
+        {BROWSER ? (
+          <L size={12.5} tone="muted" line={17} align="center">
+            {t('One place at a time: after the backup, do not open Erevos where it was, and erase it there once new messages come here.')}
+            {EDITION !== 'lite' ? ` ${t('Do not delete files of the Collection there either: they go from its server too, and this device may have them only there.')}` : null}
+          </L>
+        ) : (
+          <L size={12.5} tone="muted" line={17} align="center">
+            {t('One phone at a time: after the backup, do not open Erevos on the old phone, and delete it there once new messages come here.')}
+            {/* Erevos Lite has no Collection. */}
+            {EDITION !== 'lite' ? ` ${t('Do not delete files of the Collection on the old phone either: they go from its server too, and this phone may have them only there.')}` : null}
+          </L>
+        )}
         {noBackup ? (
           <Glass style={{ padding: 14, gap: 8 }}>
             <L size={13.5} line={19}>
-              {t('On the old phone: Settings → Data and devices → Backups → Make a backup. Copy it here with every file whose name starts as its name, all in one folder, then restore it. A backup on your server needs no copying.')}
+              {BROWSER
+                ? t('Where Erevos is now: Settings → Data and devices → Backups → Make a backup. Bring the backup here with every file whose name starts as its name, then restore it. A backup on your server needs no copying.')
+                : t('On the old phone: Settings → Data and devices → Backups → Make a backup. Copy it here with every file whose name starts as its name, all in one folder, then restore it. A backup on your server needs no copying.')}
             </L>
             <MainButton
               title={t('Start without a backup')}

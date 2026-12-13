@@ -4672,7 +4672,7 @@ trägt es, versiegelt mit seinem Passwort.
    willst.} Tippe dann unter **Einstellungen** → **Daten und Geräte** → **Backups** auf **Backup wiederherstellen** und
    wähle die Datei, oder auf **Von einem Server wiederherstellen** und gib Adresse, Benutzernamen und Passwort des
    Servers ein; tippe das Passwort des Backups ein und sag Ja. Erevos öffnet sich, wie das alte Telefon war, mit
-   denselben Passwörtern.
+   denselben Passwörtern. In der Web-App heißt die Zeile **Ich ziehe von einem anderen Browser oder Telefon um**, siehe [In einem anderen Browser](#another-browser).
 6. **Auf dem neuen Telefon neu einstellen, was zum Telefon gehört:** **Berechtigungen** öffnet sich für das, was
    Android erlauben soll. Schalte dann Fingerabdruck oder Gesicht wieder ein (siehe [Passwortsperre](#lock)), wähle den
    Ordner der automatischen Backups unter **Backups** neu, dazu die SIM für jede Nummer{+, und melde dich mit seinem
@@ -4710,6 +4710,44 @@ trägt es, versiegelt mit seinem Passwort.
 
 **Warum:** Erevos hält nichts von dir auf einem Server, der es herausgeben könnte, also bringt kein Konto deine Chats
 auf ein neues Telefon. Ein Backup, versiegelt mit seinem Passwort, trägt alles, und nur du kannst es öffnen.
+
+## In einem anderen Browser {#another-browser}
+
+Die Web-App hält dein Erevos in dem einen Browser, in dem sie geöffnet wurde. Ein anderer Browser, oder derselbe auf
+einem anderen Gerät, beginnt leer, und nichts kommt von selbst herüber. Wie es kommt, hängt davon ab, wo dein Erevos ist.
+
+**Der Browser ist mit deinem Telefon verknüpft.** Dein Erevos ist auf dem Telefon, und der Browser ist eines seiner
+verknüpften Geräte:
+
+1. Öffne im neuen Browser die Adresse und tippe auf **Mit meinem Telefon verknüpfen**, neben **Ich habe Erevos schon
+   auf meinem Telefon**. Scanne den Code mit dem Telefon und wähle für den ganzen Verlauf **Alle** und **Auch Fotos
+   und Dateien**.
+2. Tippe auf dem Telefon unter **Einstellungen** → **Daten und Geräte** → **Verknüpfte Geräte** auf **Trennen** unter
+   dem alten Browser.
+
+**Die Web-App ist dein Erevos selbst**, wie auf einem iPhone ohne Telefon daneben. Ein Backup trägt es hinüber:
+
+1. Tippe im alten Browser unter **Einstellungen** → **Daten und Geräte** → **Backups** auf **Backup erstellen**.
+   Behalte das Backup und jede Datei, deren Name wie seiner beginnt. Ein Backup auf deinem Server muss nicht kopiert
+   werden, wenn dieser Server die Web-App zu sich lässt. Öffne Erevos von da an nicht mehr im alten Browser.
+2. Öffne im neuen Browser die Adresse. Tippe beim ersten Start auf **Hierher umziehen**, neben **Ich ziehe von einem
+   anderen Browser oder Telefon um**, dann auf **Backups öffnen** und **Backup wiederherstellen**: Wähle das Backup und
+   dann alle seine Dateien, oder tippe auf **Von einem Server wiederherstellen**. Gib das Passwort des Backups ein und
+   sag Ja. Erevos öffnet sich, wie es war, mit denselben Passwörtern.
+3. Tippe im alten Browser, sobald der neue deine Chats zeigt und neue Nachrichten dort ankommen, auf **Jetzt alles
+   löschen** unter **Einstellungen** → **Datenschutz und Sicherheit** → **Panikknopf**. Nicht **Von überall löschen**:
+   Das löscht die Server-Warteschlangen, die der neue Browser liest.
+
+- **Zuerst der Fingerabdruck:** Um den Fingerabdruck des Release-Schlüssels zu vergleichen, bevor du das Passwort des
+  Backups eingibst, tippe stattdessen auf **Los geht’s**, prüfe ihn unter **Einstellungen** → **Datenschutz und
+  Sicherheit** → **Diese Web-App** (siehe [Auf einem iPhone, im Browser](#iphone)) und stelle dann unter **Backups**
+  wieder her.
+- **Immer nur ein Ort:** Der alte und der neue Browser lesen dieselben Server-Warteschlangen, wie zwei Telefone, siehe
+  [Auf ein neues Telefon umziehen](#new-phone).
+- **Von einem Telefon:** Ein Backup, das auf einem Telefon erstellt wurde, wird im Browser genauso wiederhergestellt.
+
+**Warum:** Was ein Browser aufbewahrt, gehört nur diesem Browser, und Erevos bewahrt nichts von dir auf einem Server
+auf, der es zurückgeben könnte. Also gibt es entweder das Telefon dem neuen Browser, oder ein Backup trägt es hinüber.
 
 ## Panikknopf {#panic}
 
@@ -5265,7 +5303,7 @@ nennen könnten.
   und bitte nur die Geräte um erneutes Verknüpfen, die du in der Hand hast.
 - **Was zu ihnen geht:** unter den Geräten zeigt das Telefon, was die verknüpften Geräte bekommen: Chats, Gruppen,
   Kontakte, Dateien und Lesemarken{~, und die **Sammlung** und **SMS**, wenn du sie antippst}. Versteckte Chats werden
-  einzeln verknüpft, und PIN, Fingerabdruck, Berechtigungen und LoRa bleiben auf jedem Gerät.
+  einzeln verknüpft, und PIN, Fingerabdruck, Berechtigungen und LoRa bleiben auf jedem Gerät. Während die Nachrichten kommen, sagt **Verknüpfte Geräte** auf dem Computer **Deine Nachrichten werden geholt…** mit der Zahl der bisher gekommenen, und du kannst ihn inzwischen benutzen; dort sagt **Auf beiden gleich**, was in beide Richtungen geht, und ist das Telefon 45 Minuten lang nicht zu hören, sagt eine Karte, was ohne es noch geht.
 
 ## Auf einem iPhone, im Browser {#iphone}
 
@@ -5278,7 +5316,7 @@ Kontakte, Nachrichten und Einstellungen auf dieselbe Weise versiegelt auf, im Sp
    Home-Bildschirm aus. Braucht iOS 17 oder neuer.
 2. Öffne in Erevos **Einstellungen** → **Datenschutz und Sicherheit** → **Diese Web-App** und vergleiche den
    Fingerabdruck des Release-Schlüssels Zeichen für Zeichen mit dem, den du mit der Adresse bekommen hast. Wenn er sich
-   unterscheidet, lösche die App und sag es dem, der dir die Adresse gegeben hat. {~**Die Sammlung auch** und **SMS auch** wählen, ob auch diese auf den Computer gehen.} Deine PIN, der Fingerabdruck, die Berechtigungen des Telefons und LoRa bleiben auf jedem Gerät für sich. Während die Nachrichten kommen, sagt **Verknüpfte Geräte** auf dem Computer **Deine Nachrichten werden geholt…** mit der Zahl der bisher gekommenen, und du kannst ihn inzwischen benutzen; dort sagt **Auf beiden gleich**, was in beide Richtungen geht, und ist das Telefon 45 Minuten lang nicht zu hören, sagt eine Karte, was ohne es noch geht.
+   unterscheidet, lösche die App und sag es dem, der dir die Adresse gegeben hat.
 3. Lege eine Passwortsperre fest (in Erevos **Einstellungen** → **Datenschutz und Sicherheit** →
    **Sperre und zweites Passwort**). Im Web ist sie am wichtigsten: siehe unten.
 4. Stelle den Server ein und füge Kontakte hinzu wie auf dem Telefon, siehe [Chat über einen Server](#relay).

@@ -4648,7 +4648,7 @@ porte, scellée avec son mot de passe.
    **Réglages** → **Données et appareils** → **Sauvegardes**, appuie sur **Restaurer une sauvegarde** et choisis le
    fichier, ou sur **Restaurer depuis un serveur** et donne l’adresse, le nom d’utilisateur et le mot de passe du
    serveur ; tape le mot de passe de la sauvegarde et dis oui. Erevos s’ouvre comme l’ancien téléphone était, avec les
-   mêmes mots de passe.
+   mêmes mots de passe. Dans l’app web, la ligne dit **Je viens d’un autre navigateur ou téléphone**, voir [Dans un autre navigateur](#another-browser).
 6. **Sur le nouveau téléphone, remets ce qui est propre au téléphone :** **Autorisations** s’ouvre pour ce qu’Android
    doit permettre. Puis réactive l’empreinte ou le visage (voir [Verrou par mot de passe](#lock)), choisis de nouveau le
    dossier des sauvegardes automatiques sous **Sauvegardes**, et la SIM de chaque numéro{+, et connecte-toi à Matrix avec
@@ -4689,6 +4689,46 @@ porte, scellée avec son mot de passe.
 **Pourquoi :** Erevos ne garde rien de toi sur un serveur qui pourrait le rendre, donc aucun compte ne porte tes
 discussions sur un nouveau téléphone. Une sauvegarde, scellée avec son mot de passe, porte tout, et toi seul peux
 l’ouvrir.
+
+## Dans un autre navigateur {#another-browser}
+
+L’app web garde ton Erevos dans le seul navigateur où elle a été ouverte. Un autre navigateur, ou le même sur un
+autre appareil, commence vide, et rien ne vient tout seul. La façon de le faire venir dépend de l’endroit où est ton
+Erevos.
+
+**Le navigateur est associé à ton téléphone.** Ton Erevos est sur le téléphone, et le navigateur est l’un de ses
+appareils associés :
+
+1. Dans le nouveau navigateur, ouvre l’adresse et appuie sur **Associer à mon téléphone**, à côté de **J’ai déjà
+   Erevos sur mon téléphone**. Scanne le code avec le téléphone et, pour tout l’historique, choisis **Tout** et **Les
+   photos et fichiers aussi**.
+2. Sur le téléphone, sous **Réglages** → **Données et appareils** → **Appareils associés**, appuie sur **Dissocier**
+   sous l’ancien navigateur.
+
+**L’app web est ton Erevos lui-même**, comme sur un iPhone sans téléphone à côté. Une sauvegarde le transporte :
+
+1. Dans l’ancien navigateur, sous **Réglages** → **Données et appareils** → **Sauvegardes**, appuie sur **Créer une
+   sauvegarde**. Garde la sauvegarde et chaque fichier dont le nom commence comme le sien. Une sauvegarde sur ton
+   serveur n’a pas besoin d’être copiée, si ce serveur laisse l’app web l’atteindre. À partir de là, n’ouvre plus
+   Erevos dans l’ancien navigateur.
+2. Dans le nouveau navigateur, ouvre l’adresse. Au premier démarrage, appuie sur **Le ramener ici**, à côté de **Je
+   viens d’un autre navigateur ou téléphone**, puis sur **Ouvrir les sauvegardes** et **Restaurer une sauvegarde** :
+   choisis la sauvegarde puis tous ses fichiers, ou appuie sur **Restaurer depuis un serveur**. Tape le mot de passe
+   de la sauvegarde et dis oui. Erevos s’ouvre comme il était, avec les mêmes mots de passe.
+3. Dans l’ancien navigateur, dès que le nouveau montre tes discussions et que les nouveaux messages y arrivent, appuie
+   sur **Tout effacer maintenant** sous **Réglages** → **Confidentialité et sécurité** → **Bouton de panique**. Pas
+   **Me supprimer partout** : cela supprime les files du serveur que lit le nouveau navigateur.
+
+- **L’empreinte d’abord :** pour comparer l’empreinte de la clé de publication avant de taper le mot de passe de la
+  sauvegarde, appuie plutôt sur **Commencer**, vérifie-la sous **Réglages** → **Confidentialité et sécurité** →
+  **Cette app web** (voir [Sur un iPhone, depuis le navigateur](#iphone)), puis restaure sous **Sauvegardes**.
+- **Un seul endroit à la fois :** l’ancien navigateur et le nouveau lisent les mêmes files du serveur, comme deux
+  téléphones, voir [Passer à un nouveau téléphone](#new-phone).
+- **Depuis un téléphone :** une sauvegarde faite sur un téléphone se restaure dans le navigateur de la même façon.
+
+**Pourquoi :** ce qu’un navigateur garde n’appartient qu’à ce navigateur, et Erevos ne garde rien de toi sur un
+serveur qui pourrait te le rendre. Donc soit le téléphone le donne au nouveau navigateur, soit une sauvegarde le
+transporte.
 
 ## Bouton de panique {#panic}
 
@@ -5249,7 +5289,7 @@ dit, avec **Réessayer**, et jamais les mots de l’erreur elle-même, qui pourr
   nouveau téléphone, et demande de relier seulement les appareils que tu as en main.
 - **Ce qui leur parvient :** sous les appareils, le téléphone montre ce que reçoivent les appareils liés : discussions,
   groupes, contacts, fichiers et marques de lecture{~, et la **Collection** et les **SMS** quand tu les touches}. Les
-  discussions cachées se lient à part, et le PIN, l’empreinte, les autorisations et LoRa restent sur chaque appareil.
+  discussions cachées se lient à part, et le PIN, l’empreinte, les autorisations et LoRa restent sur chaque appareil. Pendant que les messages arrivent, **Appareils associés** sur l’ordinateur dit **Récupération de tes messages…** avec le nombre arrivé jusqu’ici, et tu peux l’utiliser en attendant ; là, **Pareil sur les deux** dit ce qui va dans les deux sens, et si le téléphone n’a pas donné signe de vie depuis 45 minutes, une carte dit ce qui marche encore sans lui.
 
 ## Sur un iPhone, depuis le navigateur {#iphone}
 
@@ -5262,7 +5302,7 @@ contacts, ses messages et ses réglages scellés de la même façon, dans le sto
    d’accueil. Il faut iOS 17 ou plus récent.
 2. Dans Erevos, ouvre **Réglages** → **Confidentialité et sécurité** → **Cette app web** et compare l’empreinte de la
    clé de publication avec celle qu’on t’a donnée avec l’adresse, caractère par caractère. Si elle diffère, supprime
-   l’app et préviens celui qui t’a donné l’adresse. {~**La Collection aussi** et **Les SMS aussi** choisissent s’ils vont aussi sur l’ordinateur.} Ton code PIN, l’empreinte, les autorisations du téléphone et LoRa restent propres à chaque appareil. Pendant que les messages arrivent, **Appareils associés** sur l’ordinateur dit **Récupération de tes messages…** avec le nombre arrivé jusqu’ici, et tu peux l’utiliser en attendant ; là, **Pareil sur les deux** dit ce qui va dans les deux sens, et si le téléphone n’a pas donné signe de vie depuis 45 minutes, une carte dit ce qui marche encore sans lui.
+   l’app et préviens celui qui t’a donné l’adresse.
 3. Configure un verrou par mot de passe (dans Erevos, **Réglages** → **Confidentialité et sécurité** → **Verrou et
    second mot de passe**). Sur le web, c’est ce qui compte le plus : voir plus bas.
 4. Configure le serveur et ajoute des contacts comme sur le téléphone, voir [Discuter par un serveur](#relay).

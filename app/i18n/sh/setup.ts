@@ -26,6 +26,18 @@ export const setupText: Record<string, string> = {
   'Choose at least one for chats: the Collection alone has nothing to open.':
     'Izaberite barem jedan za razgovore: sama Zbirka nema što otvoriti.',
   'I already have Erevos on another phone': 'Već imam Erevos na drugom telefonu',
+  "I am moving from another browser or phone":
+    "Prelazim s drugog preglednika ili telefona",
+  "Moving from another browser or phone":
+    "Prelazak s drugog preglednika ili telefona",
+  "Under Restore, choose the backup and then all its files, or the backup on your server, and type its password. Erevos then opens as it was there, with its passwords, and these steps go on.":
+    "Pod „Vrati“ izaberite kopiju pa sve njezine datoteke, ili kopiju na vašem serveru, i upišite njezinu lozinku. Erevos se tada otvara kakav je bio tamo, sa svojim lozinkama, i ovi koraci se nastavljaju.",
+  "One place at a time: after the backup, do not open Erevos where it was, and erase it there once new messages come here.":
+    "Jedno mjesto u isto vrijeme: nakon rezervne kopije ne otvarajte Erevos tamo gdje je bio, i obrišite ga tamo čim nove poruke počnu stizati ovdje.",
+  "Do not delete files of the Collection there either: they go from its server too, and this device may have them only there.":
+    "Ni datoteke Kolekcije ne brišite tamo: nestaju i s njezinog servera, a ovaj uređaj ih možda ima samo tamo.",
+  "Where Erevos is now: Settings → Data and devices → Backups → Make a backup. Bring the backup here with every file whose name starts as its name, then restore it. A backup on your server needs no copying.":
+    "Tamo gdje je Erevos sada: Postavke → Podaci i uređaji → Rezervne kopije → Napravi rezervnu kopiju. Donesite kopiju ovdje sa svakom datotekom čije ime počinje kao njezino, pa je vratite. Kopiju na vašem serveru ne treba kopirati.",
   "It could not be brought: {error}. Backups does the same by hand: make one in {edition}, then restore it here.": "Nije moglo da se prenese: {error}. Rezervne kopije rade isto ručno: napravi jednu u {edition}, pa je vrati ovde.",
   "From {edition} on this phone": "Iz {edition} na ovom telefonu",
   "{edition} made everything ready for this app, here on the phone. Bring it: Erevos then opens as {edition} was, with its passwords, and these steps go on.": "{edition} je sve pripremio za ovu aplikaciju, ovde na telefonu. Prenesi to: Erevos se onda otvara kakav je bio {edition}, sa njegovim lozinkama, i ovi koraci se nastavljaju.",

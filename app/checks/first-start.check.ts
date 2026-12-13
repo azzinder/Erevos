@@ -348,3 +348,33 @@ test('Theme, the second step (#197): System, Light, Dark and the ready-made look
   // The steps after the space opens leave it out, as they do the welcome and the modules.
   assert.ok(steps.includes("s !== 'welcome' && s !== 'theme' && s !== 'modules'"));
 });
+
+test('in a browser the first start also takes an Erevos that was in another browser or on a phone, and says it in the browser\'s words', () => {
+  // Beside Link to my phone, in the web build alone: Android has its own line, the computer app its two buttons.
+  const web = between(setup, "{Platform.OS === 'android' ? (", "<View style={{ flexDirection: 'row', justifyContent: 'flex-end'");
+  assert.match(web, /link=\{t\('Link to my phone'\)\}[^\n]*linkPhone: true \}\)\} \/>\n\s*<FooterLink text=\{t\('I am moving from another browser or phone'\)\} link=\{t\('Move it here'\)\} onPress=\{moveHere\} \/>/);
+  assert.ok(setup.includes("const moveHere = () => void onDone({ modules: here, name: '', restore: true, linkPhone: false });"));
+  // The Sailfish OS app is the web build and a phone: it keeps the phone's words.
+  assert.ok(steps.includes("const BROWSER = Platform.OS === 'web' && SHELL !== 'sailfish';"));
+  assert.ok(steps.includes("{BROWSER ? t('Moving from another browser or phone') : t('Moving from another phone')}"));
+  assert.match(steps, /\{BROWSER\n\s*\? t\('Under Restore, choose the backup and then all its files, or the backup on your server,/);
+  assert.match(steps, /\{BROWSER \? \(\n\s*<L [^\n]*\n\s*\{t\('One place at a time: after the backup, do not open Erevos where it was, and erase it there once new messages come here\.'\)\}\n\s*\{EDITION !== 'lite' \?/);
+  assert.match(steps, /\{BROWSER\n\s*\? t\('Where Erevos is now: Settings → Data and devices → Backups → Make a backup\./);
+});
+
+test('the guide says how Erevos goes to another browser, in every language, and the iPhone steps hold nothing of linked computers', () => {
+  for (const lang of ['en', 'el', 'de', 'es', 'fr', 'it', 'pt', 'sh']) {
+    const guide = read(`guide/${lang}.ts`);
+    const at = guide.indexOf('{#another-browser}');
+    assert.ok(at > guide.indexOf('{#new-phone}') && at < guide.indexOf('{#panic}'), lang);
+    const section = guide.slice(at, guide.indexOf('{#panic}'));
+    // Two ways, each in numbered steps, and both older sections named.
+    assert.equal(section.match(/^1\. /gm)?.length, 2, lang);
+    assert.ok(section.includes('(#iphone)') && section.includes('(#new-phone)'), lang);
+    assert.ok(between(guide, '{#new-phone}', '{#another-browser}').includes('(#another-browser)'), lang);
+    const iphone = between(guide, '{#iphone}', '\n3. ');
+    assert.ok(!iphone.includes('LoRa') && !iphone.includes('45'), lang);
+    // What the iPhone step held by mistake is said where it belongs.
+    assert.ok(between(guide, '{#devices}', '{#iphone}').includes('45'), lang);
+  }
+});

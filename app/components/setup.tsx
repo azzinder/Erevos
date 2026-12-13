@@ -280,7 +280,12 @@ export function Setup({ onDone }: { onDone: (choice: SetupChoice) => Promise<voi
                     <FooterLink text={t('I already have Erevos on another phone')} link={t('Move it here')} onPress={moveHere} />
                   ) : (
                     // A browser beside the phone: the phone's modules are the ones that count.
-                    <FooterLink text={t('I already have {app} on my phone', { app: editionName() })} link={t('Link to my phone')} onPress={() => void onDone({ modules: here, name: '', restore: false, linkPhone: true })} />
+                    // And one that was Erevos itself, in another browser or on a phone: its backup comes here
+                    // before anything new is made (app/first-steps.tsx).
+                    <>
+                      <FooterLink text={t('I already have {app} on my phone', { app: editionName() })} link={t('Link to my phone')} onPress={() => void onDone({ modules: here, name: '', restore: false, linkPhone: true })} />
+                      <FooterLink text={t('I am moving from another browser or phone')} link={t('Move it here')} onPress={moveHere} />
+                    </>
                   )}
                 </>
               )}

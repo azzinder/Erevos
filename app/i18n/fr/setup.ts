@@ -26,6 +26,18 @@ export const setupText: Record<string, string> = {
   'Choose at least one for chats: the Collection alone has nothing to open.':
     'Choisis-en au moins un pour les discussions : la Collection seule n’a rien à ouvrir.',
   'I already have Erevos on another phone': 'J’ai déjà Erevos sur un autre téléphone',
+  "I am moving from another browser or phone":
+    "Je viens d’un autre navigateur ou téléphone",
+  "Moving from another browser or phone":
+    "Venir d’un autre navigateur ou téléphone",
+  "Under Restore, choose the backup and then all its files, or the backup on your server, and type its password. Erevos then opens as it was there, with its passwords, and these steps go on.":
+    "Sous « Restaurer », choisis la sauvegarde puis tous ses fichiers, ou la sauvegarde sur ton serveur, et tape son mot de passe. Erevos s’ouvre alors comme il était là-bas, avec ses mots de passe, et ces étapes continuent.",
+  "One place at a time: after the backup, do not open Erevos where it was, and erase it there once new messages come here.":
+    "Un seul endroit à la fois : après la sauvegarde, n’ouvre plus Erevos là où il était, et efface-le là-bas dès que de nouveaux messages arrivent ici.",
+  "Do not delete files of the Collection there either: they go from its server too, and this device may have them only there.":
+    "N’y supprime pas non plus de fichiers de la Collection : ils partent aussi de son serveur, et cet appareil ne les a peut-être que là.",
+  "Where Erevos is now: Settings → Data and devices → Backups → Make a backup. Bring the backup here with every file whose name starts as its name, then restore it. A backup on your server needs no copying.":
+    "Là où Erevos est maintenant : Réglages → Données et appareils → Sauvegardes → Créer une sauvegarde. Apporte ici la sauvegarde avec chaque fichier dont le nom commence comme le sien, puis restaure-la. Une sauvegarde sur ton serveur n’a pas besoin d’être copiée.",
   "It could not be brought: {error}. Backups does the same by hand: make one in {edition}, then restore it here.": "Impossible de tout ramener : {error}. Les sauvegardes font la même chose à la main : faites-en une dans {edition}, puis restaurez-la ici.",
   "From {edition} on this phone": "Depuis {edition} sur ce téléphone",
   "{edition} made everything ready for this app, here on the phone. Bring it: Erevos then opens as {edition} was, with its passwords, and these steps go on.": "{edition} a tout préparé pour cette app, ici sur le téléphone. Ramenez-le : Erevos s'ouvre alors comme était {edition}, avec ses mots de passe, et ces étapes continuent.",

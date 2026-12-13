@@ -26,6 +26,18 @@ export const setupText: Record<string, string> = {
   'Choose at least one for chats: the Collection alone has nothing to open.':
     'Διάλεξε τουλάχιστον μία για συνομιλίες: η Συλλογή μόνη της δεν έχει τι να ανοίξει.',
   'I already have Erevos on another phone': 'Έχω ήδη Erevos σε άλλο τηλέφωνο',
+  "I am moving from another browser or phone":
+    "Έρχομαι από άλλον browser ή τηλέφωνο",
+  "Moving from another browser or phone":
+    "Μεταφορά από άλλον browser ή τηλέφωνο",
+  "Under Restore, choose the backup and then all its files, or the backup on your server, and type its password. Erevos then opens as it was there, with its passwords, and these steps go on.":
+    "Στην «Επαναφορά» διάλεξε το αντίγραφο και μετά όλα τα αρχεία του, ή το αντίγραφο στον server σου, και γράψε τον κωδικό του. Μετά το Erevos ανοίγει όπως ήταν εκεί, με τους κωδικούς του, και αυτά τα βήματα συνεχίζονται.",
+  "One place at a time: after the backup, do not open Erevos where it was, and erase it there once new messages come here.":
+    "Ένα μέρος τη φορά: μετά το αντίγραφο, μην ανοίξεις το Erevos εκεί που ήταν, και σβήσ’ το από εκεί μόλις έρχονται εδώ τα νέα μηνύματα.",
+  "Do not delete files of the Collection there either: they go from its server too, and this device may have them only there.":
+    "Ούτε να σβήσεις αρχεία της Συλλογής εκεί: φεύγουν και από τον server της, και αυτή η συσκευή μπορεί να τα έχει μόνο εκεί.",
+  "Where Erevos is now: Settings → Data and devices → Backups → Make a backup. Bring the backup here with every file whose name starts as its name, then restore it. A backup on your server needs no copying.":
+    "Εκεί που είναι τώρα το Erevos: Ρυθμίσεις → Δεδομένα και συσκευές → Αντίγραφα ασφαλείας → Δημιουργία αντιγράφου. Φέρε το αντίγραφο εδώ μαζί με κάθε αρχείο που το όνομά του αρχίζει όπως το δικό του, και κάνε επαναφορά. Ένα αντίγραφο στον server σου δεν θέλει αντιγραφή.",
   "It could not be brought: {error}. Backups does the same by hand: make one in {edition}, then restore it here.": "Δεν μπόρεσαν να έρθουν: {error}. Τα Αντίγραφα ασφαλείας κάνουν το ίδιο με το χέρι: φτιάξε ένα στο {edition} και επανάφερέ το εδώ.",
   "From {edition} on this phone": "Από το {edition} σε αυτό το τηλέφωνο",
   "{edition} made everything ready for this app, here on the phone. Bring it: Erevos then opens as {edition} was, with its passwords, and these steps go on.": "Το {edition} ετοίμασε τα πάντα για αυτή την εφαρμογή, εδώ στο τηλέφωνο. Φέρ' τα: το Erevos ανοίγει μετά όπως ήταν το {edition}, με τους κωδικούς του, και τα βήματα συνεχίζουν.",

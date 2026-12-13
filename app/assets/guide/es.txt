@@ -4411,7 +4411,7 @@ ajustes. Ningún servidor guarda una copia por ti, así que nada pasa solo: lo l
    primer inicio).{~ En Android, para los SMS, deja que Erevos sea también allí la app de SMS.} Luego, en **Ajustes** →
    **Datos y dispositivos** → **Copias de seguridad**, toca **Restaurar una copia de seguridad** y elige el archivo, o
    **Restaurar desde un servidor** y da la dirección, el nombre de usuario y la contraseña del servidor; escribe la
-   contraseña de la copia y di que sí. Erevos se abre como estaba el teléfono viejo, con las mismas contraseñas.
+   contraseña de la copia y di que sí. Erevos se abre como estaba el teléfono viejo, con las mismas contraseñas. En la app web la línea dice **Vengo de otro navegador o teléfono**, mira [En otro navegador](#another-browser).
 6. **En el teléfono nuevo, vuelve a poner lo que es del teléfono:** **Permisos** se abre para lo que Android debe
    permitir. Luego activa de nuevo la huella o el rostro (mira [Bloqueo con contraseña](#lock)), elige otra vez la
    carpeta de las copias automáticas en **Copias de seguridad**, y la SIM de cada número{+, e inicia sesión en Matrix con
@@ -4448,6 +4448,44 @@ ajustes. Ningún servidor guarda una copia por ti, así que nada pasa solo: lo l
 
 **Por qué:** Erevos no guarda nada tuyo en un servidor que pudiera devolverlo, así que ninguna cuenta lleva tus chats a
 un teléfono nuevo. Una copia, sellada con su contraseña, lo lleva todo, y solo tú puedes abrirla.
+
+## En otro navegador {#another-browser}
+
+La app web guarda tu Erevos en el único navegador donde se abrió. Otro navegador, o el mismo en otro dispositivo,
+empieza vacío, y nada pasa por sí solo. Cómo pasa depende de dónde está tu Erevos.
+
+**El navegador está vinculado a tu teléfono.** Tu Erevos está en el teléfono, y el navegador es uno de sus
+dispositivos vinculados:
+
+1. En el navegador nuevo, abre la dirección y toca **Vincular a mi teléfono**, junto a **Ya tengo Erevos en mi
+   teléfono**. Escanea el código con el teléfono y, para todo el historial, elige **Todos** y **También fotos y
+   archivos**.
+2. En el teléfono, en **Ajustes** → **Datos y dispositivos** → **Dispositivos vinculados**, toca **Desvincular** bajo
+   el navegador viejo.
+
+**La app web es tu propio Erevos**, como en un iPhone sin teléfono al lado. Lo lleva una copia de seguridad:
+
+1. En el navegador viejo, en **Ajustes** → **Datos y dispositivos** → **Copias de seguridad**, toca **Hacer una copia
+   de seguridad**. Guarda la copia y cada archivo cuyo nombre empiece como el suyo. Una copia en tu servidor no hace
+   falta copiarla, si ese servidor deja que la app web llegue a él. Desde entonces no abras Erevos en el navegador
+   viejo.
+2. En el navegador nuevo, abre la dirección. En el primer inicio toca **Pasarlo aquí**, junto a **Vengo de otro
+   navegador o teléfono**, luego **Abrir Copias de seguridad** y **Restaurar una copia de seguridad**: elige la copia
+   y luego todos sus archivos, o toca **Restaurar desde un servidor**. Escribe la contraseña de la copia y di que sí.
+   Erevos se abre como estaba, con las mismas contraseñas.
+3. En el navegador viejo, cuando el nuevo muestre tus chats y los mensajes nuevos lleguen allí, toca **Borrarlo todo
+   ahora** en **Ajustes** → **Privacidad y seguridad** → **Botón de pánico**. No **Borrarme de todas partes**: eso
+   borra las colas del servidor que lee el navegador nuevo.
+
+- **Primero la huella:** para comparar la huella de la clave de versión antes de escribir la contraseña de la copia,
+  toca **Empezar**, compruébala en **Ajustes** → **Privacidad y seguridad** → **Esta app web** (mira
+  [En un iPhone, desde el navegador](#iphone)) y luego restaura en **Copias de seguridad**.
+- **Un solo lugar a la vez:** el navegador viejo y el nuevo leen las mismas colas del servidor, como dos teléfonos,
+  mira [Pasar a un teléfono nuevo](#new-phone).
+- **Desde un teléfono:** una copia hecha en un teléfono se restaura en el navegador de la misma manera.
+
+**Por qué:** lo que guarda un navegador es solo de ese navegador, y Erevos no guarda nada tuyo en un servidor que
+pudiera devolvértelo. Así que o el teléfono se lo da al navegador nuevo, o lo lleva una copia de seguridad.
 
 ## Botón de pánico {#panic}
 
@@ -4980,7 +5018,7 @@ dice, con **Volver a intentarlo**, y nunca las palabras del propio error, que po
   dispositivos que tienes en tus manos.
 - **Lo que les llega:** bajo los dispositivos, el teléfono muestra lo que reciben los vinculados: chats, grupos,
   contactos, archivos y marcas de lectura{~, y la **Colección** y los **SMS** cuando los tocas}. Los chats ocultos se
-  vinculan aparte, y el PIN, la huella, los permisos y LoRa se quedan en cada dispositivo.
+  vinculan aparte, y el PIN, la huella, los permisos y LoRa se quedan en cada dispositivo. Mientras llegan los mensajes, **Dispositivos vinculados** en el ordenador dice **Trayendo tus mensajes…** con cuántos llegaron hasta ahora, y puedes usarlo mientras tanto; allí **Igual en los dos** dice qué va en ambos sentidos, y si no se sabe nada del teléfono durante 45 minutos, una tarjeta dice qué sigue funcionando sin él.
 
 ## En un iPhone, desde el navegador {#iphone}
 
@@ -4993,7 +5031,7 @@ contactos, mensajes y ajustes sellados de la misma manera, en el almacenamiento 
    pantalla de inicio. Necesita iOS 17 o posterior.
 2. En Erevos, abre **Ajustes** → **Privacidad y seguridad** → **Esta app web** y compara la huella de la clave de
    versión con la que te dieron con la dirección, carácter a carácter. Si es distinta, elimina la app y avisa a quien
-   te dio la dirección. {~**La Colección también** y **Los SMS también** eligen si esos van también al ordenador.} Tu PIN, la huella, los permisos del teléfono y LoRa se quedan en cada dispositivo por separado. Mientras llegan los mensajes, **Dispositivos vinculados** en el ordenador dice **Trayendo tus mensajes…** con cuántos llegaron hasta ahora, y puedes usarlo mientras tanto; allí **Igual en los dos** dice qué va en ambos sentidos, y si no se sabe nada del teléfono durante 45 minutos, una tarjeta dice qué sigue funcionando sin él.
+   te dio la dirección.
 3. Pon un bloqueo con contraseña (en Erevos, **Ajustes** → **Privacidad y seguridad** → **Bloqueo y segunda
    contraseña**). En la web es lo más importante: ver más abajo.
 4. Configura el servidor y añade contactos como en el teléfono, ver [Chatear a través de un servidor](#relay).

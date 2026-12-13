@@ -4209,7 +4209,7 @@ svojom lozinkom.
    prvo pokretanje).{~ Na Androidu, zbog SMS poruka, neka Erevos i tamo bude SMS aplikacija.} Zatim pod **Postavke** →
    **Podaci i uređaji** → **Rezervne kopije** dodirnite **Vrati rezervnu kopiju** i izaberite datoteku, ili **Vrati sa
    servera** i dajte adresu servera, korisničko ime i lozinku; upišite lozinku rezervne kopije i recite da. Erevos se
-   otvara kakav je bio stari telefon, s istim lozinkama.
+   otvara kakav je bio stari telefon, s istim lozinkama. U web-aplikaciji red glasi **Prelazim s drugog preglednika ili telefona**, pogledajte [U drugom pregledniku](#another-browser).
 6. **Na novom telefonu ponovo podesite ono što pripada telefonu:** **Dozvole** se otvaraju za ono što Android treba
    dozvoliti. Zatim ponovo uključite otisak prsta ili lice (pogledajte [Zaključavanje lozinkom](#lock)), ponovo
    izaberite folder automatskih kopija pod **Rezervne kopije**, i SIM za svaki broj{+, i prijavite se u Matrix njegovim
@@ -4246,6 +4246,42 @@ svojom lozinkom.
 
 **Zašto:** Erevos ne čuva ništa vaše na serveru koji bi to mogao vratiti, pa nijedan račun ne nosi vaše razgovore na
 novi telefon. Jedna rezervna kopija, zapečaćena svojom lozinkom, nosi sve, i samo je vi možete otvoriti.
+
+## U drugom pregledniku {#another-browser}
+
+Web-aplikacija čuva vaš Erevos u onom jednom pregledniku u kojem je otvorena. Drugi preglednik, ili isti na drugom
+uređaju, počinje prazan, i ništa ne prelazi samo od sebe. Kako prelazi zavisi od toga gdje je vaš Erevos.
+
+**Preglednik je povezan s vašim telefonom.** Vaš Erevos je na telefonu, a preglednik je jedan od njegovih povezanih
+uređaja:
+
+1. U novom pregledniku otvorite adresu i dodirnite **Poveži s mojim telefonom**, pored **Već imam Erevos na
+   telefonu**. Skenirajte kôd telefonom i, za cijelu historiju, izaberite **Sve** i **I fotografije i datoteke**.
+2. Na telefonu, pod **Postavke** → **Podaci i uređaji** → **Povezani uređaji**, dodirnite **Odvoji** ispod starog
+   preglednika.
+
+**Web-aplikacija je sam vaš Erevos**, kao na iPhoneu bez telefona pored njega. Prenosi ga rezervna kopija:
+
+1. U starom pregledniku, pod **Postavke** → **Podaci i uređaji** → **Rezervne kopije**, dodirnite **Napravi rezervnu
+   kopiju**. Sačuvajte kopiju i svaku datoteku čije ime počinje kao njezino. Kopiju na vašem serveru ne treba
+   kopirati, ako taj server pušta web-aplikaciju do sebe. Od tada ne otvarajte Erevos u starom pregledniku.
+2. U novom pregledniku otvorite adresu. Pri prvom pokretanju dodirnite **Prenesite ovdje**, pored **Prelazim s drugog
+   preglednika ili telefona**, zatim **Otvori rezervne kopije** i **Vrati rezervnu kopiju**: izaberite kopiju pa sve
+   njezine datoteke, ili dodirnite **Vrati sa servera**. Upišite lozinku rezervne kopije i recite da. Erevos se otvara
+   kakav je bio, s istim lozinkama.
+3. U starom pregledniku, čim novi pokaže vaše razgovore i nove poruke počnu stizati tamo, dodirnite **Obriši sve
+   sada** pod **Postavke** → **Privatnost i sigurnost** → **Gumb za paniku**. Ne **Obriši me odasvud**: to briše
+   redove na serveru koje čita novi preglednik.
+
+- **Prvo otisak:** da uporedite otisak ključa izdanja prije nego što upišete lozinku rezervne kopije, dodirnite
+  **Počnite**, provjerite ga pod **Postavke** → **Privatnost i sigurnost** → **Ova web-aplikacija** (pogledajte
+  [Na iPhoneu, iz preglednika](#iphone)), pa vratite kopiju pod **Rezervne kopije**.
+- **Jedno mjesto u isto vrijeme:** stari i novi preglednik čitaju iste redove na serveru, kao dva telefona,
+  pogledajte [Prelazak na novi telefon](#new-phone).
+- **S telefona:** rezervna kopija napravljena na telefonu vraća se u pregledniku na isti način.
+
+**Zašto:** ono što preglednik čuva pripada samo tom pregledniku, a Erevos ne čuva ništa vaše na serveru koji bi vam
+to mogao vratiti. Dakle, ili ga telefon daje novom pregledniku, ili ga prenosi rezervna kopija.
 
 ## Gumb za paniku {#panic}
 
@@ -4752,7 +4788,7 @@ Dok se čitaju **Povezani uređaji** ili podešavanja privatnosti i sigurnosti, 
   rezervnu kopiju na novi telefon, i traži ponovno povezivanje samo od uređaja koje imaš u rukama.
 - **Šta ide na njih:** ispod uređaja, telefon pokazuje šta povezani uređaji dobijaju: razgovore, grupe, kontakte,
   datoteke i oznake čitanja{~, i **Zbirku** i **SMS** kada ih dodirnete}. Skriveni razgovori se povezuju zasebno, a
-  PIN, otisak prsta, dozvole i LoRa ostaju na svakom uređaju.
+  PIN, otisak prsta, dozvole i LoRa ostaju na svakom uređaju. Dok poruke stižu, **Povezani uređaji** na računaru kažu **Donosim tvoje poruke…** s brojem pristiglih do sada, i možete ga koristiti u međuvremenu; tamo **Isto na oba** kaže šta ide u oba smjera, a ako se telefon ne javi 45 minuta, kartica kaže šta i dalje radi bez njega.
 
 ## Na iPhoneu, iz preglednika {#iphone}
 
@@ -4765,7 +4801,7 @@ postavke zapečaćene na isti način, u Safarijevoj pohrani za aplikaciju.
    ekrana. Potreban je iOS 17 ili noviji.
 2. U Erevosu otvorite **Postavke** → **Privatnost i sigurnost** → **Ova web-aplikacija** i uporedite otisak ključa
    izdanja s onim koji ste dobili uz adresu, znak po znak. Ako se razlikuje, obrišite aplikaciju i javite to onome ko
-   vam je dao adresu. {~**I Kolekcija** i **I SMS** biraju da li i oni idu na računar.} Vaš PIN, otisak prsta, dozvole telefona i LoRa ostaju na svakom uređaju posebno. Dok poruke stižu, **Povezani uređaji** na računaru kažu **Donosim tvoje poruke…** s brojem pristiglih do sada, i možete ga koristiti u međuvremenu; tamo **Isto na oba** kaže šta ide u oba smjera, a ako se telefon ne javi 45 minuta, kartica kaže šta i dalje radi bez njega.
+   vam je dao adresu.
 3. Postavite zaključavanje lozinkom (u Erevosu, **Postavke** → **Privatnost i sigurnost** → **Zaključavanje i druga
    lozinka**). Na webu je to najvažnije: pogledajte ispod.
 4. Postavite server i dodajte kontakte kao na telefonu, pogledajte [Razgovor preko servera](#relay).

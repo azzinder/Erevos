@@ -4382,7 +4382,7 @@ com a própria senha.
    primeira abertura).{~ No Android, para os SMS, deixe o Erevos ser também lá o app de SMS.} Depois, em **Configurações**
    → **Dados e dispositivos** → **Backups**, toque em **Restaurar um backup** e escolha o arquivo, ou em **Restaurar de
    um servidor** e dê o endereço, o nome de usuário e a senha do servidor; digite a senha do backup e diga que sim. O
-   Erevos abre como o celular antigo estava, com as mesmas senhas.
+   Erevos abre como o celular antigo estava, com as mesmas senhas. No app web a linha diz **Estou vindo de outro navegador ou celular**, veja [Em outro navegador](#another-browser).
 6. **No celular novo, configure de novo o que é do celular:** **Permissões** abre para o que o Android deve permitir.
    Depois ative de novo a digital ou o rosto (veja [Bloqueio com senha](#lock)), escolha de novo a pasta dos backups
    automáticos em **Backups**, e o chip de cada número{+, e entre no Matrix com a chave de segurança dele}.
@@ -4418,6 +4418,43 @@ com a própria senha.
 
 **Por quê:** o Erevos não guarda nada seu em um servidor que possa devolvê-lo, então nenhuma conta leva as suas
 conversas para um celular novo. Um só backup, selado com a própria senha, leva tudo, e só você pode abri-lo.
+
+## Em outro navegador {#another-browser}
+
+O app web guarda o seu Erevos no único navegador em que foi aberto. Outro navegador, ou o mesmo em outro
+dispositivo, começa vazio, e nada vem sozinho. Como ele vem depende de onde o seu Erevos está.
+
+**O navegador está conectado ao seu celular.** O seu Erevos está no celular, e o navegador é um dos dispositivos
+conectados a ele:
+
+1. No navegador novo, abra o endereço e toque em **Conectar ao meu celular**, ao lado de **Já tenho Erevos no meu
+   celular**. Escaneie o código com o celular e, para todo o histórico, escolha **Todas** e **Fotos e arquivos
+   também**.
+2. No celular, em **Configurações** → **Dados e dispositivos** → **Dispositivos conectados**, toque em
+   **Desvincular** abaixo do navegador antigo.
+
+**O app web é o seu próprio Erevos**, como num iPhone sem celular ao lado. Um backup o leva:
+
+1. No navegador antigo, em **Configurações** → **Dados e dispositivos** → **Backups**, toque em **Fazer um backup**.
+   Guarde o backup e cada arquivo cujo nome começa como o dele. Um backup no seu servidor não precisa ser copiado, se
+   esse servidor deixar o app web chegar até ele. A partir daí, não abra o Erevos no navegador antigo.
+2. No navegador novo, abra o endereço. Na primeira abertura toque em **Trazer para cá**, ao lado de **Estou vindo de
+   outro navegador ou celular**, depois em **Abrir Backups** e **Restaurar um backup**: escolha o backup e depois
+   todos os arquivos dele, ou toque em **Restaurar de um servidor**. Digite a senha do backup e diga que sim. O
+   Erevos abre como estava, com as mesmas senhas.
+3. No navegador antigo, quando o novo mostrar as suas conversas e as novas mensagens chegarem lá, toque em **Apagar
+   tudo agora** em **Configurações** → **Privacidade e segurança** → **Botão de pânico**. Não em **Apagar-me de todos
+   os lugares**: isso apaga as filas do servidor que o navegador novo lê.
+
+- **Primeiro a impressão digital:** para comparar a impressão digital da chave de publicação antes de digitar a senha
+  do backup, toque em **Começar**, confira-a em **Configurações** → **Privacidade e segurança** → **Este app web**
+  (veja [Num iPhone, pelo navegador](#iphone)) e depois restaure em **Backups**.
+- **Um lugar de cada vez:** o navegador antigo e o novo leem as mesmas filas do servidor, como dois celulares, veja
+  [Mudar para um celular novo](#new-phone).
+- **De um celular:** um backup feito num celular é restaurado no navegador do mesmo jeito.
+
+**Por quê:** o que um navegador guarda é só daquele navegador, e o Erevos não guarda nada seu num servidor que
+pudesse devolvê-lo. Então ou o celular o dá ao navegador novo, ou um backup o leva.
 
 ## Botão de pânico {#panic}
 
@@ -4945,7 +4982,7 @@ diz, com **Tentar de novo**, e nunca as palavras do próprio erro, que poderiam 
   dispositivos que estão nas suas mãos.
 - **O que vai para eles:** abaixo dos aparelhos, o celular mostra o que os vinculados recebem: conversas, grupos,
   contatos, arquivos e marcas de leitura{~, e a **Coleção** e os **SMS** quando você toca neles}. As conversas ocultas se
-  vinculam à parte, e o PIN, a digital, as permissões e o LoRa ficam em cada aparelho.
+  vinculam à parte, e o PIN, a digital, as permissões e o LoRa ficam em cada aparelho. Enquanto as mensagens chegam, **Dispositivos conectados** no computador diz **Trazendo suas mensagens…** com quantas chegaram até agora, e você pode usá-lo enquanto isso; ali **Igual nos dois** diz o que vai nos dois sentidos, e se o celular não dá sinal por 45 minutos, um cartão diz o que ainda funciona sem ele.
 
 ## Num iPhone, pelo navegador {#iphone}
 
@@ -4958,7 +4995,7 @@ mensagens e as configurações dele selados do mesmo jeito, no armazenamento do 
    pela tela de início. Precisa do iOS 17 ou posterior.
 2. No Erevos, abra **Configurações** → **Privacidade e segurança** → **Este app web** e compare a impressão digital da
    chave de publicação com a que você recebeu junto com o endereço, caractere por caractere. Se for diferente, apague
-   o app e avise quem lhe deu o endereço. {~**A Coleção também** e **Os SMS também** escolhem se eles vão também para o computador.} Seu PIN, a digital, as permissões do celular e o LoRa ficam em cada dispositivo separadamente. Enquanto as mensagens chegam, **Dispositivos conectados** no computador diz **Trazendo suas mensagens…** com quantas chegaram até agora, e você pode usá-lo enquanto isso; ali **Igual nos dois** diz o que vai nos dois sentidos, e se o celular não dá sinal por 45 minutos, um cartão diz o que ainda funciona sem ele.
+   o app e avise quem lhe deu o endereço.
 3. Defina um bloqueio com senha (no Erevos, **Configurações** → **Privacidade e segurança** → **Bloqueio e segunda
    senha**). Na web é onde ele mais importa: veja abaixo.
 4. Defina o servidor e adicione contatos como no celular, veja [Conversar por um servidor](#relay).
