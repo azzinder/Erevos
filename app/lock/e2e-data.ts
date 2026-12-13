@@ -250,6 +250,9 @@ export type Contact = {
    *  (lib/verify-code.ts), ms. Missing while it has not. Only this phone knows it: theirs marks
    *  this one on its own, by the code this one shows. */
   verified?: number;
+  /** How `verified` came, when not by their QR code or by the pictures of They are beside me:
+   *  'touch', the two phones touched (#216, lib/nfc-touch.ts). Only this phone knows it. */
+  verifiedBy?: 'touch';
   /** When their account's device list last changed here (ms): an endpoint in it was replaced, so
    *  they linked a device or unlinked one (#187, his card «Και στο Erevos»). The list is padded, so
    *  which of the two is not known. Only this phone knows it. Missing while none changed. */
@@ -886,6 +889,7 @@ function checkedContact(value: unknown): Contact | null {
     ...(checkedMine(v.mine) ? { mine: checkedMine(v.mine)! } : {}),
     ...(isTime(v.knows) ? { knows: v.knows } : {}),
     ...(isTime(v.verified) && v.verified > 0 ? { verified: v.verified } : {}),
+    ...(isTime(v.verified) && v.verified > 0 && v.verifiedBy === 'touch' ? { verifiedBy: 'touch' as const } : {}),
     ...(isTime(v.devicesAt) && v.devicesAt > 0 ? { devicesAt: v.devicesAt } : {}),
     ...(isTime(v.devicesSeen) && v.devicesSeen > 0 ? { devicesSeen: v.devicesSeen } : {}),
     ...(isTime(v.dvAt) && v.dvAt > 0 ? { dvAt: v.dvAt } : {}),

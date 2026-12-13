@@ -7,18 +7,18 @@ import { AppState, Platform } from 'react-native';
 
 import { device } from '../modules/erevos-device';
 
-import { readTouched, type TouchKind, type Touched } from './nfc-touch-text';
+import { fitsTouch, readTouched, type TouchKind, type Touched } from './nfc-touch-text';
 
 export { MAX_TOUCH, readTouched, touchText, type TouchKind, type Touched } from './nfc-touch-text';
 
-export type TouchState = 'on' | 'off' | 'none' | 'ended';
+export type TouchState = 'on' | 'off' | 'none' | 'ended' | 'failed';
 
 /** As long as NfcTouch.kt holds what it gives: then the page says so, and offers to start again. */
 export const TOUCH_LASTS_MS = 10 * 60_000;
 
 /**
  * Touch phones while `text` is given and Erevos is in front (Android with NFC only): `state`, 'on',
- * 'off' (NFC off in Android's settings), 'none', or 'ended' after TOUCH_LASTS_MS (a new `round` starts again); `got`, the first that came of a kind in `want`;
+ * 'off' (NFC off in Android's settings), 'none', or 'ended' after TOUCH_LASTS_MS (a new `round` starts again), 'failed' when it could not start; `got`, the first that came of a kind in `want`;
  * `gave`, that the other phone took this one's. A new `text` starts again.
  */
 export function useNfcTouch(text: string | null, want: TouchKind[], round = 0): { state: TouchState; got: Touched | null; gave: boolean } {
@@ -44,8 +44,12 @@ export function useNfcTouch(text: string | null, want: TouchKind[], round = 0): 
     const give = () => {
       const now = device?.nfcState?.() ?? 'none';
       setState(now);
-      if (now === 'on' && AppState.currentState === 'active') device?.nfcTouchStart?.(text);
-      else device?.nfcTouchStop?.();
+      if (now !== 'on' || AppState.currentState !== 'active') {
+        device?.nfcTouchStop?.();
+        return;
+      }
+      // Too long, or Android would not start it: said, with the QR code instead, not left waiting.
+      if (!fitsTouch(text) || device?.nfcTouchStart?.(text) !== true) setState('failed');
     };
     give();
     // NFC turned on in Android's settings meanwhile counts on coming back; away, nothing is answered.

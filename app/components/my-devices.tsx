@@ -21,7 +21,7 @@ export function toneColor(colors: Colors, tone: ShareTone): string {
   return tone === 'ok' ? colors.success : tone === 'warn' ? colors.warning : tone === 'coming' ? colors.accentText : colors.textFaint;
 }
 
-const TONE_MARK: Record<ShareTone, string> = { ok: '✓', coming: '↻', waits: '…', warn: '!', off: '–' };
+const TONE_MARK: Record<ShareTone, string> = { ok: '✓', coming: '↻', waits: '…', warn: '!', off: '–', info: 'i' };
 
 function KindIcon({ kind, color }: { kind: ShareKind; color: string }) {
   const size = 20;

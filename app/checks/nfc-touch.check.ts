@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { MAX_TOUCH, readTouched, touchText } from '../lib/nfc-touch-text';
+import { MAX_TOUCH, readTouched, touchText, utf8Length } from '../lib/nfc-touch-text';
 
 import { ROOT } from './words';
 
@@ -101,4 +101,25 @@ test('what came is told as come, not as verified, until it is checked; and ten m
   const lib = read('lib/nfc-touch.ts');
   assert.match(lib, /TOUCH_LASTS_MS = 10 \* 60_000/);
   assert.match(read('modules/erevos-device/android/src/main/java/expo/modules/erevosdevice/NfcTouch.kt'), /LASTS_MS = 10 \* 60_000L/);
+});
+
+test('the limit is in UTF-8 bytes, as Android counts them; a start that fails is said, not waited on', () => {
+  assert.equal(utf8Length('aΑ€😀'), 1 + 2 + 3 + 4);
+  const greek = touchText('c', `https://e/${'a'.repeat(3980)}`, 'Α'.repeat(64));
+  assert.ok(greek.length <= MAX_TOUCH);
+  assert.ok(utf8Length(greek) > MAX_TOUCH);
+  assert.equal(readTouched(greek), null);
+  const lib = read('lib/nfc-touch.ts');
+  assert.match(lib, /device\?\.nfcTouchStart\?\.\(text\) !== true\) setState\('failed'\)/);
+  assert.match(read('components/touch-phones.tsx'), /state === 'failed' && !half/);
+});
+
+test('a contact by touch is marked so, its note says touching, and one way only is said', () => {
+  const chat = read('app/chat.tsx');
+  assert.match(chat, /onDone=\{\(touched, both\) => addNear\(touched\.what, touched\.name, 'touch', !both\)\}/);
+  assert.match(chat, /e2e\.markVerified\(identity, Date\.now\(\), by\)/);
+  assert.match(chat, /seen === 'touch'\s+\? t\('Contact added and verified by touching the phones\./);
+  assert.match(chat, /t\('Verified by touch'\)/);
+  assert.match(read('lib/e2e.ts'), /verifiedBy\(identity: string\): 'touch' \| ''/);
+  assert.match(read('lock/e2e-data.ts'), /v\.verifiedBy === 'touch' \? \{ verifiedBy: 'touch' as const \}/);
 });

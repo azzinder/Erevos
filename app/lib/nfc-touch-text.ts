@@ -19,9 +19,29 @@ export type TouchKind = 'c' | 'v' | 'd' | 'p';
 export type Touched = { kind: TouchKind; what: string; name: string };
 
 const PREFIX = 'EREVOST1:';
-/** At most this long, as NfcTouch.kt takes. */
+/** At most this many bytes as UTF-8, as NfcTouch.kt takes. */
 export const MAX_TOUCH = 4096;
 const MAX_NAME = 64;
+
+/** How many bytes `text` takes as UTF-8, as NfcTouch.kt counts it. */
+export function utf8Length(text: string): number {
+  let n = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    if (c < 0x80) n += 1;
+    else if (c < 0x800) n += 2;
+    else if (c >= 0xd800 && c < 0xdc00 && i + 1 < text.length && (text.charCodeAt(i + 1) & 0xfc00) === 0xdc00) {
+      n += 4;
+      i++;
+    } else n += 3;
+  }
+  return n;
+}
+
+/** Whether `text` goes in one touch: at most MAX_TOUCH bytes as UTF-8. */
+export function fitsTouch(text: string): boolean {
+  return utf8Length(text) <= MAX_TOUCH;
+}
 
 /** What this phone holds for the other: `what` a link or code, `name` (contacts only) the name it goes by. */
 export function touchText(kind: TouchKind, what: string, name = ''): string {
@@ -31,7 +51,7 @@ export function touchText(kind: TouchKind, what: string, name = ''): string {
 
 /** What came from the other phone, read; null for anything else, or too long. */
 export function readTouched(text: string): Touched | null {
-  if (text.length > MAX_TOUCH || !text.startsWith(PREFIX) || text.charAt(PREFIX.length + 1) !== ':') return null;
+  if (!fitsTouch(text) || !text.startsWith(PREFIX) || text.charAt(PREFIX.length + 1) !== ':') return null;
   const kind = text.charAt(PREFIX.length);
   const body = text.slice(PREFIX.length + 2);
   if (kind === 'c') {

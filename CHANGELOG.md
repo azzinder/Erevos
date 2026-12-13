@@ -16,6 +16,9 @@ and 0.1.15 never came out.
   to back for 2-3 seconds and each adds the other, already verified. The safety number checks by touch too, in
   place of photographing each other's code, and an Android tablet links to the phone by touching it. Only while
   that page is open, Erevos in front and the screen unlocked; an iPhone or a computer keeps the QR code.
+  A contact added by touch says **Verified by touch**; if only one phone got the other's, it says so.
+- **All the same in Erevos+** (My devices): the line about network accounts no longer keeps a device from
+  showing All the same.
 - **My devices**: Linked devices opens on a new page, My devices: this phone and each linked device on its own
   card, open or closed since when, with one word on what is the same there; a device's page shows each thing that
   goes to it, with its switches, and Security and advanced for bringing messages over again and unlinking.

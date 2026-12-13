@@ -2928,6 +2928,12 @@ export class E2E {
     return this.find(identity)?.verified ?? 0;
   }
 
+  /** How it was checked, when by touching phones (#216): 'touch'; '' otherwise, or while not checked. */
+  verifiedBy(identity: string): 'touch' | '' {
+    const contact = this.find(identity);
+    return contact?.verified && contact.verifiedBy === 'touch' ? 'touch' : '';
+  }
+
   /**
    * Checks the text of a QR code their phone showed (verifyCode on their side) against the keys held
    * here, and marks the contact checked when it matches. Nothing is sent: their phone marks this one
@@ -2938,7 +2944,10 @@ export class E2E {
       const contact = this.find(identity);
       if (!contact) throw new Error(t('No such contact.'));
       const result = checkVerifyCode(text, contact.ownIdentity || this.identityHex(), identity);
-      if (result === 'match') await this.save(this.withContact({ ...checkedOnce(contact), verified: now }));
+      if (result === 'match') {
+        const { verifiedBy: _by, ...rest } = checkedOnce(contact);
+        await this.save(this.withContact({ ...rest, verified: now }));
+      }
       return result;
     });
   }
@@ -2946,12 +2955,14 @@ export class E2E {
   /**
    * Marks a contact checked in person without a code: they were added beside this phone, once both
    * owners saw the same six pictures on both screens (lib/near-pair.ts), which says no phone sat
-   * between the two as the contact link came (#134). One checked already keeps its day.
+   * between the two as the contact link came (#134); or once the two phones touched (#216, `by`
+   * 'touch'), which says the link came from a phone a few centimetres away, and is said so. One
+   * checked already keeps its day and its way.
    */
-  markVerified(identity: string, now = Date.now()): Promise<void> {
+  markVerified(identity: string, now = Date.now(), by?: 'touch'): Promise<void> {
     return this.run(async () => {
       const contact = this.find(identity);
-      if (contact && !contact.verified) await this.save(this.withContact({ ...checkedOnce(contact), verified: now }));
+      if (contact && !contact.verified) await this.save(this.withContact({ ...checkedOnce(contact), verified: now, ...(by ? { verifiedBy: by } : {}) }));
     });
   }
 
@@ -3031,7 +3042,7 @@ export class E2E {
     return this.run(async () => {
       const contact = this.find(identity);
       if (!contact?.verified) return;
-      const { verified: _verified, ...rest } = contact;
+      const { verified: _verified, verifiedBy: _by, ...rest } = contact;
       await this.save(this.withContact(rest));
     });
   }
@@ -4468,6 +4479,7 @@ export class E2E {
       ...(known?.pin ? { pin: known.pin } : {}),
       ...(known?.notify ? { notify: known.notify } : {}),
       ...(known?.verified ? { verified: known.verified } : {}),
+      ...(known?.verified && known.verifiedBy ? { verifiedBy: known.verifiedBy } : {}),
       // Someone new is asked about once, in their chat (Contact.toCheck).
       ...(known ? (known.toCheck && !known.verified ? { toCheck: true as const } : {}) : { toCheck: true as const }),
       // The name they go by stays, unless they say otherwise now. A conversation they start anew

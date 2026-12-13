@@ -13,8 +13,9 @@ import { mark, plural, t } from './i18n';
 export type ShareKind = 'chats' | 'contacts' | 'files' | 'settings' | 'accounts' | 'sms' | 'collection';
 
 /** ok: the same, said by the device; coming: on its way, with how far; waits: sent or waiting, not
- *  said yet; warn: something did not go; off: does not go to this device. */
-export type ShareTone = 'ok' | 'coming' | 'waits' | 'warn' | 'off';
+ *  said yet; warn: something did not go; off: does not go to this device; info: only words, of
+ *  what is not the phone's to send (Erevos+'s accounts), which counts for nothing in the whole. */
+export type ShareTone = 'ok' | 'coming' | 'waits' | 'warn' | 'off' | 'info';
 
 export type ShareState = { kind: ShareKind; tone: ShareTone; words: string };
 
@@ -96,7 +97,7 @@ export function sharesOf(device: DeviceNow, opts: { settings: boolean; sms: bool
       ? { kind: 'files', tone: 'waits', words: plural(device.files, '{n} waits for it to take it', '{n} wait for it to take them') }
       : link('files');
   const list: ShareState[] = [chats, link('contacts'), files, opts.settings ? link('settings') : { kind: 'settings', tone: 'off', words: t('Not sent to this device') }];
-  if (opts.accounts) list.push({ kind: 'accounts', tone: 'waits', words: t('Matrix, XMPP and Nostr go from here; Telegram, Signal, Messenger and Session sign in on the device itself') });
+  if (opts.accounts) list.push({ kind: 'accounts', tone: 'info', words: t('Matrix, XMPP and Nostr go from here; Telegram, Signal, Messenger and Session sign in on the device itself') });
   if (opts.sms !== null) list.push(opts.sms ? { ...link('sms'), kind: 'sms' } : { kind: 'sms', tone: 'off', words: t('Not sent to this device') });
   if (opts.collection !== null) list.push(opts.collection ? { ...link('collection'), kind: 'collection' } : { kind: 'collection', tone: 'off', words: t('Not sent to this device') });
   return list;
@@ -109,7 +110,7 @@ export function overallOf(device: DeviceNow, shares: ShareState[], now: number):
   const warn = shares.filter((s) => s.tone === 'warn');
   if (warn.length > 0) return { tone: 'warn', words: t('Missing: {what}', { what: warn.map((s) => t(SHARE_SHORT[s.kind]).toLowerCase()).join(', ') }) };
   if (shares.some((s) => s.tone === 'coming')) return { tone: 'coming', words: t('Bringing over…') };
-  const going = shares.filter((s) => s.tone !== 'off');
+  const going = shares.filter((s) => s.tone !== 'off' && s.tone !== 'info');
   if (going.length > 0 && going.every((s) => s.tone === 'ok')) return { tone: 'ok', words: t('All the same') };
   if (mood === 'closed' && device.heard > 0) return { tone: 'off', words: t('Closed since {time}', { time: clockOf(device.heard, now) }) };
   return { tone: 'waits', words: t('Not confirmed yet') };

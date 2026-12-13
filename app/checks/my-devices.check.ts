@@ -72,7 +72,15 @@ test('a time from another day says the day (FABLE! ν1)', () => {
 
 test('the device page says the rest is the same only when it is (FABLE! φ2)', () => {
   const src = readFileSync(new URL('../app/devices.tsx', import.meta.url), 'utf8');
-  assert.match(src, /shares\.every\(\(s\) => s\.tone === 'warn' \|\| s\.tone === 'ok' \|\| s\.tone === 'off'\) && shares\.some\(\(s\) => s\.tone === 'ok'\)\s*\? t\('\{what\}\. Everything else is the same/);
+  assert.match(src, /shares\.every\(\(s\) => s\.tone === 'warn' \|\| s\.tone === 'ok' \|\| s\.tone === 'off' \|\| s\.tone === 'info'\) && shares\.some\(\(s\) => s\.tone === 'ok'\)\s*\? t\('\{what\}\. Everything else is the same/);
+});
+
+test("Erevos+'s accounts line is words only: it neither waits nor keeps «All the same» away (SYNC-STATUS-01)", () => {
+  const plus = { ...opts, accounts: true };
+  const shares = sharesOf(base, plus);
+  assert.equal(shares.find((s) => s.kind === 'accounts')?.tone, 'info');
+  const same = { ...base, same: NOW, waits: 0 };
+  assert.equal(overallOf(same, sharesOf(same, plus), NOW).words, overallOf(same, sharesOf(same, opts), NOW).words);
 });
 
 test('open while heard within its beat, closed after', () => {

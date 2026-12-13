@@ -42,4 +42,8 @@ export const nfcTouchText: Record<string, string> = {
   "That is the code this phone shows. Touch their phone.": "Esse é o código que este celular mostra. Encoste no celular da pessoa.",
   "What came is not a code to check a contact by.": "O que chegou não é um código para conferir um contato.",
   "If you are together, touching is the quickest and safest way.": "Se vocês estão juntos, encostar é o jeito mais rápido e mais seguro.",
+  "Contact added and verified by touching the phones. Messages to it are end-to-end encrypted.": "Contato adicionado e verificado ao encostar os celulares. As mensagens para ele têm criptografia de ponta a ponta.",
+  "Added on this phone, but the other phone may not have taken yours. Touch the phones again, or let it scan your QR code.": "Adicionado neste celular, mas o outro celular pode não ter pego o seu. Encoste os celulares de novo, ou deixe-o escanear seu código QR.",
+  "Verified by touch": "Verificado ao encostar",
+  "This phone could not start touching. Use the QR code instead.": "Este celular não conseguiu começar o toque. Use o código QR.",
 };

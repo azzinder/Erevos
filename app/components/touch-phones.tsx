@@ -141,6 +141,18 @@ export function TouchPhones({ state, got, gave, other, mine, theirs, onQr, qrLin
       </View>
     </Pressable>
   ) : null;
+  if (state === 'failed' && !half) {
+    return (
+      <View style={styles.page}>
+        <Phones close={false} />
+        <Text variant="body" tone="muted" style={styles.center}>
+          {t('This phone could not start touching. Use the QR code instead.')}
+        </Text>
+        {onAgain ? <Button title={t('Try again')} kind="secondary" onPress={onAgain} /> : null}
+        {qr}
+      </View>
+    );
+  }
   if (state === 'ended' && !half) {
     return (
       <View style={styles.page}>

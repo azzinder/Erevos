@@ -1147,7 +1147,7 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
             <Text variant="heading">{t('Not everything came')}</Text>
             <Text tone="muted">
               {/* «The same» only where it is (FABLE! φ2): said of the rest only when all the rest is. */}
-              {shares.every((s) => s.tone === 'warn' || s.tone === 'ok' || s.tone === 'off') && shares.some((s) => s.tone === 'ok')
+              {shares.every((s) => s.tone === 'warn' || s.tone === 'ok' || s.tone === 'off' || s.tone === 'info') && shares.some((s) => s.tone === 'ok')
                 ? t('{what}. Everything else is the same, and you can use it as usual.', { what: warn.map((s) => `${t(SHARE_NAMES[s.kind])}: ${s.words}`).join('; ') })
                 : `${warn.map((s) => `${t(SHARE_NAMES[s.kind])}: ${s.words}`).join('; ')}.`}
             </Text>
