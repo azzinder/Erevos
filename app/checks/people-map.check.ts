@@ -328,5 +328,19 @@ test('#215: on a computer every chat opens in the pane beside the list, and back
     assert.match(screen, /useScreenParams</, file);
     assert.doesNotMatch(screen, /router\.back\(\)|useLocalSearchParams/, file);
   }
+  // No bare way out of the home either (FABLE! φ1): neither these screens nor what they are drawn
+  // with replace the screen or go back by the router; a contact's chat opens in the pane instead.
+  for (const file of ['app/sms.tsx', 'app/matrix-chat.tsx', 'app/xmpp-chat.tsx', 'app/nostr-chat.tsx', 'app/group.tsx', 'components/sms-own.tsx', 'components/chat-look.tsx']) {
+    assert.doesNotMatch(read(file), /router\.(back|replace|canGoBack|dismiss)\(/, file);
+  }
+  const { paneChatOf } = await import('../lib/pane-paths');
+  const id = 'a'.repeat(64);
+  assert.deepEqual(paneChatOf(`/chat?contact=${id}`), { contact: id });
+  assert.deepEqual(paneChatOf(`/chat?contact=${id}&phone=%2B30690`), { contact: id, phone: '+30690' });
+  assert.equal(paneChatOf('/chat?contact=nothex'), null);
+  assert.equal(paneChatOf(`/sms?contact=${id}`), null);
+  assert.match(home, /value=\{\{ params: paneRoute\.params, close: \(\) => setPaneRoute\(null\), open: openInPane \}\}/);
+  assert.match(home, /<ChatView key=\{paneContact\.contact\} params=\{paneContact\}/);
+  assert.match(read('lib/pane-route.ts'), /if \(!pane\) router\.replace\(href[^\n]*\n\s+else if \(!pane\.open\(href\)\) router\.push\(href/);
   assert.match(read('components/chat-look.tsx'), /\{header && !paneClose \? <HeaderInLook \/> : null\}/);
 });

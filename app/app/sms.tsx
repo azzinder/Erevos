@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { router, useFocusEffect } from 'expo-router';
-import { useScreenBack, useScreenParams } from '../lib/pane-route';
+import { useScreenBack, useScreenGo, useScreenParams } from '../lib/pane-route';
 import { latestOf, useFirstPaint } from '../lib/first-paint';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, BackHandler, Image, PermissionsAndroid, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
@@ -233,6 +233,8 @@ export default function SmsScreen() {
 function Sms({ tools, said }: { tools: ReactNode; said: string }) {
   const params = useScreenParams<{ to?: string; text?: string; plain?: string; at?: string }>();
   const back = useScreenBack();
+  // Into a contact's chat in its place: the pane's, inside the pane (FABLE! φ1 on #215).
+  const openInstead = useScreenGo();
   // With only the SMS open (app/_layout.tsx), a number of a contact stays a plain SMS conversation,
   // and nothing names the space's contacts.
   const smsOnly = useLock().only === 'sms';
@@ -419,7 +421,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
         if (linked) {
           // What was passed on to the number goes into the contact's chat instead.
           if (forwarded) forwardTo(`contact:${linked.identity}`, { text: forwarded.text, photo: null });
-          router.replace(`/chat?contact=${linked.identity}`);
+          openInstead(`/chat?contact=${linked.identity}`);
         } else if (!smsOnly) setContacts(data.contacts);
       })
       .catch(() => undefined);
@@ -957,7 +959,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
                       <Chip
                         key={c.identity}
                         label={c.name ? cleanName(c.name) : t('contact {id}', { id: c.identity.slice(0, 8) })}
-                        onPress={() => router.replace(`/chat?contact=${c.identity}&phone=${encodeURIComponent(to)}`)}
+                        onPress={() => openInstead(`/chat?contact=${c.identity}&phone=${encodeURIComponent(to)}`)}
                       />
                     ))}
                   </Row>

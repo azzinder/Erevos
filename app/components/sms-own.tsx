@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { pinOf, shotsBlocked, type SmsOwnChange } from '../lib/chat-protect';
@@ -10,6 +9,7 @@ import { t } from '../lib/i18n';
 import { groupName, smsNumbers } from '../lib/sms-group';
 import { SmsLink } from '../lib/sms-link';
 import { currentSpace } from '../lock/keys';
+import { useScreenBack } from '../lib/pane-route';
 import type { SmsOwn } from '../lock/sms-own';
 import { canSmsOwnNotices } from '../modules/erevos-sms';
 import type { ChatLook } from '../theme/chat-theme';
@@ -29,6 +29,8 @@ import { Button, Row, Text } from './ui';
 // draws the conversation, given the buttons for these.
 
 export function SmsOwnScreen({ to, children }: { to: string; children: (tools: ReactNode, said: string) => ReactNode }) {
+  // Back from the PIN's gate: the pane closes inside the pane (FABLE! φ1 on #215).
+  const back = useScreenBack();
   // What it has of its own, as read: undefined until then.
   const [own, setOwn] = useState<SmsOwn | null | undefined>(undefined);
   const [styling, setStyling] = useState(false);
@@ -79,7 +81,7 @@ export function SmsOwnScreen({ to, children }: { to: string; children: (tools: R
     lockable: !!to && own !== undefined,
     save,
     say: setNote,
-    onBack: () => (router.canGoBack() ? router.back() : router.replace('/')),
+    onBack: back,
   });
   const tools = (
     <>

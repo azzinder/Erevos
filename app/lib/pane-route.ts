@@ -10,9 +10,10 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { createContext, useContext } from 'react';
 
-export { PANE_PATHS, paneRouteOf, type PaneRoute } from './pane-paths';
+export { PANE_PATHS, paneChatOf, paneRouteOf, type PaneRoute } from './pane-paths';
 
-const PaneRouteContext = createContext<{ params: Record<string, string>; close: () => void } | null>(null);
+/** In the pane: what it shows, what closes it, and what opens another chat in it (false: not one for the pane). */
+const PaneRouteContext = createContext<{ params: Record<string, string>; close: () => void; open: (href: string) => boolean } | null>(null);
 export const PaneRouteProvider = PaneRouteContext.Provider;
 
 /** What the screen shows: the pane's parameters inside the pane, else its address's. */
@@ -37,4 +38,18 @@ export function useInPane(): boolean {
 /** What closes the pane, inside one; null on a screen of its own. */
 export function usePaneClose(): (() => void) | null {
   return useContext(PaneRouteContext)?.close ?? null;
+}
+
+/**
+ * Goes from the screen to another chat in its place (FABLE! φ1 on #215): inside the pane, the pane
+ * shows it, or, if it is not one for the pane, it opens over the home; on a screen of its own, it
+ * takes the screen's place.
+ */
+export function useScreenGo(): (href: string) => void {
+  const pane = useContext(PaneRouteContext);
+  const router = useRouter();
+  return (href) => {
+    if (!pane) router.replace(href as Parameters<typeof router.replace>[0]);
+    else if (!pane.open(href)) router.push(href as Parameters<typeof router.push>[0]);
+  };
 }

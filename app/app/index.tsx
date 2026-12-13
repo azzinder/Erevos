@@ -36,7 +36,7 @@ import MatrixChatScreen from './matrix-chat';
 import NostrChatScreen from './nostr-chat';
 import SmsScreen from './sms';
 import XmppChatScreen from './xmpp-chat';
-import { paneRouteOf, PaneRouteProvider, type PaneRoute } from '../lib/pane-route';
+import { paneChatOf, paneRouteOf, PaneRouteProvider, type PaneRoute } from '../lib/pane-route';
 import { ClearHomeTop, ClearProblemCard, ClearRowButton } from '../components/clear-home';
 import { clearProblem, inTimeBands, type TimeBand } from '../lib/clear-home';
 import { GradientWords, LiveIsland, PinnedFaces, SummaryCards, type FacesEnd } from '../components/home-top';
@@ -357,7 +357,8 @@ function Home() {
   const detailsRoom = windowWidth >= PANEL_WIDTH ? detailsRoomOf(detailsHidden, keptDetails) : 0;
   const railRoom = RAIL_WIDTHS[useRailShape()];
   const shownListWidth = paneWidth(keptList ?? listWidth(windowWidth), windowWidth, detailsRoom, railRoom);
-  const [paneContact, setPaneContact] = useState<string | null>(null);
+  // A contact's chat in the pane, with a number to link to them when one opened it so (app/sms.tsx).
+  const [paneContact, setPaneContact] = useState<{ contact: string; phone?: string } | null>(null);
   // Any other chat in the pane (#215): an SMS conversation, a group, a Matrix room, an XMPP or Nostr chat.
   const [paneRoute, setPaneRoute] = useState<PaneRoute | null>(null);
   /** On a wide screen, a chat of any kind opens in the pane; an invitation, or anything else, as its own screen. */
@@ -366,7 +367,7 @@ function Home() {
     if (!row.sms && !row.network && /^[0-9a-f]{64}$/.test(row.identity)) {
       return () => {
         setPaneRoute(null);
-        setPaneContact(row.identity);
+        setPaneContact({ contact: row.identity });
       };
     }
     const route = paneRouteOf(rowHref(row));
@@ -375,6 +376,20 @@ function Home() {
       setPaneContact(null);
       setPaneRoute(route);
     };
+  };
+  /** From a chat in the pane, another in its place (FABLE! φ1 on #215): a contact's, or any for the pane; false for one that is not. */
+  const openInPane = (href: string): boolean => {
+    const chat = paneChatOf(href);
+    if (chat) {
+      setPaneRoute(null);
+      setPaneContact(chat);
+      return true;
+    }
+    const route = paneRouteOf(href);
+    if (!route) return false;
+    setPaneContact(null);
+    setPaneRoute(route);
+    return true;
   };
   // A row marked not read by hand (#145) loses its mark as it is opened from the list.
   const openMarked = (row: InboxRow): (() => void) | undefined => {
@@ -1804,9 +1819,9 @@ function Home() {
     {split ? (
       <View style={styles.pane}>
         {paneContact ? (
-          <ChatView key={paneContact} params={{ contact: paneContact }} onClose={() => setPaneContact(null)} />
+          <ChatView key={paneContact.contact} params={paneContact} onClose={() => setPaneContact(null)} />
         ) : paneRoute ? (
-          <PaneRouteProvider key={`${paneRoute.path}?${new URLSearchParams(paneRoute.params).toString()}`} value={{ params: paneRoute.params, close: () => setPaneRoute(null) }}>
+          <PaneRouteProvider key={`${paneRoute.path}?${new URLSearchParams(paneRoute.params).toString()}`} value={{ params: paneRoute.params, close: () => setPaneRoute(null), open: openInPane }}>
             <PaneScreen path={paneRoute.path} />
           </PaneRouteProvider>
         ) : (

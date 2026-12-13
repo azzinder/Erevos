@@ -19,3 +19,14 @@ export function paneRouteOf(href: string): PaneRoute | null {
 }
 
 
+
+/** A contact's chat to open in the pane instead (`/chat?contact=…`, with the number to link to them, `phone`), or null. */
+export function paneChatOf(href: string): { contact: string; phone?: string } | null {
+  const [path, query = ''] = href.split('?');
+  if (path !== '/chat') return null;
+  const params = new URLSearchParams(query);
+  const contact = params.get('contact') ?? '';
+  if (!/^[0-9a-f]{64}$/.test(contact)) return null;
+  const phone = params.get('phone');
+  return phone ? { contact, phone } : { contact };
+}
