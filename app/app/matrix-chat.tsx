@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
+import { useScreenBack, useScreenParams } from '../lib/pane-route';
 import { latestOf, useFirstPaint } from '../lib/first-paint';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, ScrollView, View } from 'react-native';
@@ -206,7 +207,8 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   const router = useRouter();
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { room: roomId, hidden, thread, at } = useLocalSearchParams<{ room?: string; hidden?: string; thread?: string; at?: string }>();
+  const { room: roomId, hidden, thread, at } = useScreenParams<{ room?: string; hidden?: string; thread?: string; at?: string }>();
+  const back = useScreenBack();
   const where = useNetworkWhere(hidden === '1');
   const [now, setNow] = useState(matrixNow(where));
   const [note, setNote] = useState('');
@@ -318,7 +320,7 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
     lockable: where === 'space' && !!room && !room.invitedBy,
     save: (change) => (roomId ? matrixSetGuard(roomId, change) : Promise.resolve()),
     say: setNote,
-    onBack: () => router.back(),
+    onBack: back,
   });
   // The room's thread holds what is not in a thread; a thread's own screen, its first message and what is in it.
   const shownMessages = room ? shownIn(room).filter((m) => (thread ? m.id === thread || m.thread === thread : !m.thread)) : [];
@@ -989,7 +991,7 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
                   style: 'destructive',
                   onPress: () =>
                     void matrixLeave(roomId)
-                      .then(() => router.back())
+                      .then(back)
                       .catch(fail),
                 },
               ])

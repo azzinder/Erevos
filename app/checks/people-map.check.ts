@@ -293,3 +293,23 @@ test('the bar at the left on a computer: whole, icons only, hidden, whole again 
   assert.match(read('app/index.tsx'), /const railRoom = RAIL_WIDTHS\[useRailShape\(\)\];/);
   assert.match(read('app/chat.tsx'), /const railRoom = RAIL_WIDTHS\[useRailShape\(\)\];/);
 });
+
+test('#215: on a computer every chat opens in the pane beside the list, and back closes it there', async () => {
+  const { paneRouteOf } = await import('../lib/pane-paths');
+  assert.deepEqual(paneRouteOf('/matrix-chat?room=%21a%3Ab.c&hidden=1'), { path: '/matrix-chat', params: { room: '!a:b.c', hidden: '1' } });
+  assert.deepEqual(paneRouteOf('/sms?to=%2B30690'), { path: '/sms', params: { to: '+30690' } });
+  assert.deepEqual(paneRouteOf('/group?id=abc'), { path: '/group', params: { id: 'abc' } });
+  assert.equal(paneRouteOf('/matrix'), null); // an invitation keeps its own screen
+  const home = read('app/index.tsx');
+  assert.match(home, /if \(!split \|\| row\.invited\) return undefined;/);
+  assert.match(home, /const route = paneRouteOf\(rowHref\(row\)\);/);
+  assert.match(home, /onOpen=\{openOf\(item\)\} onLong=\{\(\) => setTarget/); // the SMS rows too
+  assert.match(home, /onOpen=\{openMarked\}/); // the pinned faces too
+  // Each screen reads what it shows from the pane, and its back closes the pane.
+  for (const file of ['app/sms.tsx', 'app/matrix-chat.tsx', 'app/xmpp-chat.tsx', 'app/nostr-chat.tsx', 'app/group.tsx']) {
+    const screen = read(file);
+    assert.match(screen, /useScreenParams</, file);
+    assert.doesNotMatch(screen, /router\.back\(\)|useLocalSearchParams/, file);
+  }
+  assert.match(read('components/chat-look.tsx'), /\{header && !paneClose \? <HeaderInLook \/> : null\}/);
+});

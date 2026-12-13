@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Every chat beside the list on a computer** (#215): an SMS conversation, a group, a Matrix room, an XMPP
+  or a Nostr chat now opens in the pane beside the list, as a contact's chat did, instead of covering the bar
+  at the left; its back arrow closes it.
 - **Calendar files with a day that does not exist**: an event in a .ics file on 30 February, in month 00 or on
   29 February of a year that is not a leap year is now left out, not moved silently to another day.
 - **The map holds still on a computer** (#214): on a computer the People map could flicker for ever, its faces

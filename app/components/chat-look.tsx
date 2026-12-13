@@ -5,14 +5,16 @@
 import { useNavigation } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useLayoutEffect, type ReactNode } from 'react';
-import { Modal, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
 
 import { AppearanceEditor } from '../app/appearance';
 import { t } from '../lib/i18n';
+import { usePaneClose } from '../lib/pane-route';
 import { ChatTheme, type ChatLook } from '../theme/chat-theme';
 import { useTheme } from '../theme/context';
 
 import { ScreenBackdrop, useBackdropSpec } from './backdrop';
+import { BackIcon } from './icons';
 import { SwipeBack } from './swipe-back';
 import { Button, Row, Text, TextButton } from './ui';
 
@@ -51,12 +53,16 @@ function HeaderInLook() {
  * or to the screen before.
  */
 export function ChatScreen({ chat, header = false, onBack, children }: { chat: ChatLook | null; header?: boolean; onBack?: () => void; children: ReactNode }) {
+  // In the pane beside the list on a computer (#215): no stack header is there to take the look,
+  // so a bar of its own closes the pane, as the header's back arrow would go back.
+  const paneClose = usePaneClose();
   return (
     <ChatTheme look={chat?.look ?? null} onChange={(look) => chat?.save(look)}>
       <ScreenBackdrop>
-        {header ? <HeaderInLook /> : null}
+        {header && !paneClose ? <HeaderInLook /> : null}
+        {header && paneClose ? <PaneBar onClose={paneClose} /> : null}
         <ChatStatusBar />
-        <SwipeBack onBack={onBack}>{children}</SwipeBack>
+        <SwipeBack onBack={onBack ?? paneClose ?? undefined}>{children}</SwipeBack>
       </ScreenBackdrop>
     </ChatTheme>
   );
@@ -94,5 +100,17 @@ export function ChatLookSheet({ visible, onClose, name, chat }: { visible: boole
         </View>
       </ScreenBackdrop>
     </Modal>
+  );
+}
+
+/** The pane's own bar above a chat that has the stack's header on a screen of its own (#215). */
+function PaneBar({ onClose }: { onClose: () => void }) {
+  const { colors } = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', paddingHorizontal: 8, paddingTop: 6 }}>
+      <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={t('Close the chat')} hitSlop={8} style={({ pressed }) => ({ padding: 6, borderRadius: 999, opacity: pressed ? 0.6 : 1 })}>
+        <BackIcon color={colors.text} size={22} />
+      </Pressable>
+    </View>
   );
 }

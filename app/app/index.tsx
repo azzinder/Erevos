@@ -31,6 +31,12 @@ import { usePublicFeed } from '../components/public-feed';
 import { useBackdropSpec } from '../components/backdrop';
 import { BottomBar, useBarRoom, SideRail } from '../components/bottom-bar';
 import { ChatView } from './chat';
+import GroupScreen from './group';
+import MatrixChatScreen from './matrix-chat';
+import NostrChatScreen from './nostr-chat';
+import SmsScreen from './sms';
+import XmppChatScreen from './xmpp-chat';
+import { paneRouteOf, PaneRouteProvider, type PaneRoute } from '../lib/pane-route';
 import { ClearHomeTop, ClearProblemCard, ClearRowButton } from '../components/clear-home';
 import { clearProblem, inTimeBands, type TimeBand } from '../lib/clear-home';
 import { GradientWords, LiveIsland, PinnedFaces, SummaryCards, type FacesEnd } from '../components/home-top';
@@ -351,10 +357,23 @@ function Home() {
   const railRoom = RAIL_WIDTHS[useRailShape()];
   const shownListWidth = paneWidth(keptList ?? listWidth(windowWidth), windowWidth, detailsRoom, railRoom);
   const [paneContact, setPaneContact] = useState<string | null>(null);
-  /** On a wide screen, a contact's chat opens in the pane; anything else as its own screen. */
+  // Any other chat in the pane (#215): an SMS conversation, a group, a Matrix room, an XMPP or Nostr chat.
+  const [paneRoute, setPaneRoute] = useState<PaneRoute | null>(null);
+  /** On a wide screen, a chat of any kind opens in the pane; an invitation, or anything else, as its own screen. */
   const openOf = (row: InboxRow): (() => void) | undefined => {
-    if (!split || row.sms || row.network || row.identity.startsWith('group:') || !/^[0-9a-f]{64}$/.test(row.identity)) return undefined;
-    return () => setPaneContact(row.identity);
+    if (!split || row.invited) return undefined;
+    if (!row.sms && !row.network && /^[0-9a-f]{64}$/.test(row.identity)) {
+      return () => {
+        setPaneRoute(null);
+        setPaneContact(row.identity);
+      };
+    }
+    const route = paneRouteOf(rowHref(row));
+    if (!route) return undefined;
+    return () => {
+      setPaneContact(null);
+      setPaneRoute(route);
+    };
   };
   // A row marked not read by hand (#145) loses its mark as it is opened from the list.
   const openMarked = (row: InboxRow): (() => void) | undefined => {
@@ -1306,6 +1325,7 @@ function Home() {
             rows={faces}
             online={allOnline}
             myself={erevosOn && notes !== null}
+            onOpen={openMarked}
             onLong={(row) => (row.sms ? setTarget({ address: row.sms, name: shownName(row), at: row.at, folder: 'list' }) : setChatTarget(row))}
             ends={clear ? [] : folderEnds}
           />
@@ -1429,7 +1449,7 @@ function Home() {
             ) : isPublicItem(item) ? (
               feed.render(item)
             ) : item.sms ? (
-              <ChatRow row={item} now={now} onLong={() => setTarget({ address: item.sms, name: shownName(item), at: item.at, folder: archiveOn ? 'archived' : 'list' })} />
+              <ChatRow row={item} now={now} onOpen={openOf(item)} onLong={() => setTarget({ address: item.sms, name: shownName(item), at: item.at, folder: archiveOn ? 'archived' : 'list' })} />
             ) : item.invited || item.locked || !listPlace ? (
               // An invitation is answered on its own screen.
               <ChatRow row={item} now={now} online={allOnline.has(item.identity)} onLong={item.invited ? undefined : () => setChatTarget(item)} onOpen={item.invited ? undefined : openOf(item)} />
@@ -1784,6 +1804,10 @@ function Home() {
       <View style={styles.pane}>
         {paneContact ? (
           <ChatView key={paneContact} params={{ contact: paneContact }} onClose={() => setPaneContact(null)} />
+        ) : paneRoute ? (
+          <PaneRouteProvider key={`${paneRoute.path}?${new URLSearchParams(paneRoute.params).toString()}`} value={{ params: paneRoute.params, close: () => setPaneRoute(null) }}>
+            <PaneScreen path={paneRoute.path} />
+          </PaneRouteProvider>
         ) : (
           <View style={styles.paneEmpty}>
             <ChatsIcon color={colors.textFaint} size={40} />
@@ -1794,6 +1818,16 @@ function Home() {
     ) : null}
     </View>
   );
+}
+
+/** The screen of a chat that is not a contact's, in the pane (#215). */
+function PaneScreen({ path }: { path: string }) {
+  if (path === '/sms') return <SmsScreen />;
+  if (path === '/group') return <GroupScreen />;
+  if (path === '/matrix-chat') return <MatrixChatScreen />;
+  if (path === '/xmpp-chat') return <XmppChatScreen />;
+  if (path === '/nostr-chat') return <NostrChatScreen />;
+  return null;
 }
 
 function IconButton({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {

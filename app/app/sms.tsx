@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { useScreenBack, useScreenParams } from '../lib/pane-route';
 import { latestOf, useFirstPaint } from '../lib/first-paint';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, BackHandler, Image, PermissionsAndroid, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
@@ -225,12 +226,13 @@ function conversationOf(raw: string): string {
 /** An SMS conversation's screen, in its own look or the space's, and locked with its PIN or not
  *  (components/sms-own.tsx): `tools` are the buttons for those, in it. */
 export default function SmsScreen() {
-  const params = useLocalSearchParams<{ to?: string }>();
+  const params = useScreenParams<{ to?: string }>();
   return <SmsOwnScreen to={conversationOf(typeof params.to === 'string' ? params.to : '')}>{(tools, said) => <Sms tools={tools} said={said} />}</SmsOwnScreen>;
 }
 
 function Sms({ tools, said }: { tools: ReactNode; said: string }) {
-  const params = useLocalSearchParams<{ to?: string; text?: string; plain?: string; at?: string }>();
+  const params = useScreenParams<{ to?: string; text?: string; plain?: string; at?: string }>();
+  const back = useScreenBack();
   // With only the SMS open (app/_layout.tsx), a number of a contact stays a plain SMS conversation,
   // and nothing names the space's contacts.
   const smsOnly = useLock().only === 'sms';
@@ -1364,7 +1366,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
       </Sheet>
       <PlaceSheet visible={placing} onClose={() => setPlacing(false)} onSend={sendPlace} said={t('Plain SMS: not encrypted. The phone company can read these messages.')} />
       <ContactsSheet<CardRow> visible={choosingCard} onClose={() => setChoosingCard(false)} rows={contactRows} onPick={(row) => void pickCard(row.card)} phoneOnly />
-      <SmsActions target={menu} onClose={() => setMenu(null)} onTrashed={() => router.canGoBack() && router.back()} more={historyRows(history)} />
+      <SmsActions target={menu} onClose={() => setMenu(null)} onTrashed={back} more={historyRows(history)} />
     </KeyboardPaddedView>
   );
 }

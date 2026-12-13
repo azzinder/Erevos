@@ -254,12 +254,14 @@ export interface FacesEnd {
 /** How wide a folder at the end of the faces is: its longest name («Αρχειοθετημένες», 95 at 12) fits on its line. */
 export const FACES_END_WIDTH = 100;
 
-export function PinnedFaces({ rows, online, myself, onLong, ends = [] }: {
+export function PinnedFaces({ rows, online, myself, onLong, onOpen, ends = [] }: {
   rows: readonly InboxRow[];
   online: ReadonlySet<string>;
   /** Chat with myself first (Erevos on). */
   myself: boolean;
   onLong: (row: InboxRow) => void;
+  /** Where home opens a chat beside the list on a computer (#215): the face's own way there, or its screen. */
+  onOpen?: (row: InboxRow) => (() => void) | undefined;
   /** The folders after the last face (#205, his notes on APK 136): the Trash at the end of the strip, which a swipe scrolls. */
   ends?: readonly FacesEnd[];
 }) {
@@ -311,7 +313,7 @@ export function PinnedFaces({ rows, online, myself, onLong, ends = [] }: {
   const list = (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, paddingVertical: 2 }}>
       {myself ? face('myself', t('Me'), 0, <MyselfFace size={big} />, () => router.push('/myself' as Href)) : null}
-      {rows.map((row) => face(row.identity, shownName(row), row.muted ? 0 : row.unread, <RowFace row={row} size={big} online={online.has(row.identity)} />, () => router.push(rowHref(row) as Href), () => onLong(row), rowShape(row, look)))}
+      {rows.map((row) => face(row.identity, shownName(row), row.muted ? 0 : row.unread, <RowFace row={row} size={big} online={online.has(row.identity)} />, onOpen?.(row) ?? (() => router.push(rowHref(row) as Href)), () => onLong(row), rowShape(row, look)))}
       {ends.map((end) => {
         const Sign = end.kind === 'trash' ? TrashIcon : end.kind === 'spam' ? ShieldIcon : FolderIcon;
         const box = big + 2 * (2 + ringEdge);

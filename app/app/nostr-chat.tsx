@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
+import { useScreenBack, useScreenParams } from '../lib/pane-route';
 import { latestOf, useFirstPaint } from '../lib/first-paint';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, View, type LayoutChangeEvent } from 'react-native';
@@ -167,7 +168,8 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   const router = useRouter();
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { key: given, hidden, at } = useLocalSearchParams<{ key?: string; hidden?: string; at?: string }>();
+  const { key: given, hidden, at } = useScreenParams<{ key?: string; hidden?: string; at?: string }>();
+  const back = useScreenBack();
   const where = useNetworkWhere(hidden === '1');
   const key = given && /^[0-9a-f]{64}$/.test(given) ? given : undefined;
   const [now, setNow] = useState(nostrDmNow(where));
@@ -240,7 +242,7 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
     lockable: where === 'space' && !!chat,
     save: (change) => (key ? nostrDmSetGuard(key, change) : Promise.resolve()),
     say: setNote,
-    onBack: () => router.back(),
+    onBack: back,
   });
   const count = chat?.messages.length ?? 0;
   // What is gone by the chat's rules leaves the screen at its time (lib/nostr-rules.ts).
@@ -703,7 +705,7 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
                         style: 'destructive',
                         onPress: () =>
                           void nostrDmForgetChat(key)
-                            .then(() => router.back())
+                            .then(back)
                             .catch(fail),
                       },
                     ],

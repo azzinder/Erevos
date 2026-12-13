@@ -5,7 +5,7 @@
 import { threadOn } from '../components/thread-row';
 import { firstUp } from '../lib/chat-screen';
 import { whereWord } from '../lib/protection';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useScreenBack, useScreenParams } from '../lib/pane-route';
 import { latestOf, useFirstPaint } from '../lib/first-paint';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, View, type LayoutChangeEvent } from 'react-native';
@@ -216,10 +216,10 @@ export default function XmppChatScreen() {
 }
 
 function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
-  const router = useRouter();
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { jid: given, hidden, at } = useLocalSearchParams<{ jid?: string; hidden?: string; at?: string }>();
+  const { jid: given, hidden, at } = useScreenParams<{ jid?: string; hidden?: string; at?: string }>();
+  const back = useScreenBack();
   const where = useNetworkWhere(hidden === '1');
   const jid = given?.toLowerCase();
   const [now, setNow] = useState(xmppNow(where));
@@ -328,7 +328,7 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
     lockable: where === 'space' && !!state && !!jid && isXmppId(jid),
     save: (change) => (jid ? xmppSetGuard(jid, change) : Promise.resolve()),
     say: setNote,
-    onBack: () => router.back(),
+    onBack: back,
   });
   const count = chat?.messages.length ?? 0;
   // What is gone by the chat's rules leaves the screen at its time (lib/xmpp-rules.ts).
@@ -1142,7 +1142,7 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
                         style: 'destructive',
                         onPress: () =>
                           void xmppLeaveGroup(jid)
-                            .then(() => router.back())
+                            .then(back)
                             .catch(fail),
                       },
                     ])
@@ -1160,7 +1160,7 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
                         style: 'destructive',
                         onPress: () =>
                           void xmppForgetChat(jid)
-                            .then(() => router.back())
+                            .then(back)
                             .catch(fail),
                       },
                     ])
