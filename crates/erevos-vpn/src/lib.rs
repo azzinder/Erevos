@@ -49,6 +49,9 @@ pub type Line = Box<dyn Io>;
 /// How long a connection waits for a tunnel that is still shaking hands.
 const WAIT_UP: Duration = Duration::from_secs(4);
 
+/// How often a server that does not answer is asked again while the spare proxy carries things.
+const ASK_AGAIN: Duration = Duration::from_secs(20);
+
 /// The kind of the error that says "the VPN is down and nothing may go without it".
 pub const DOWN: io::ErrorKind = io::ErrorKind::NotConnected;
 
@@ -67,6 +70,8 @@ pub struct Settings {
     pub never_without: bool,
     /// Devices of the home network are reached straight.
     pub home_direct: bool,
+    /// A proxy to go through while the WireGuard server does not answer; unused with a proxy as the way.
+    pub spare: Option<Proxy>,
 }
 
 enum Running {
@@ -79,6 +84,12 @@ pub(crate) struct Core {
     way: Running,
     never_without: bool,
     home_direct: bool,
+    /// The spare proxy, and whether what was last sent went through it, and whether it answered.
+    spare: Option<Proxy>,
+    on_spare: AtomicBool,
+    spare_up: AtomicBool,
+    /// When the quiet server was last asked again, while the spare carries things.
+    asked_again: Mutex<Option<std::time::Instant>>,
 }
 
 /// How it is, for the app.
@@ -94,6 +105,8 @@ pub struct Status {
     pub endpoint: Option<String>,
     pub names: Option<String>,
     pub port: u16,
+    /// WireGuard does not answer and the spare proxy carries what is sent (then `up` says whether the proxy answers).
+    pub spare: bool,
 }
 
 /// An address of a home or office network, or of the link itself.
@@ -141,9 +154,50 @@ impl Core {
                         return straight(host, port).await;
                     }
                 }
-                if !tunnel.wait_up(WAIT_UP).await {
-                    return if self.never_without { Err(down()) } else { straight(host, port).await };
+                // Already on the spare proxy: each connection does not wait again for a server known to be quiet.
+                let wait = if self.spare.is_some() && self.on_spare.load(Ordering::Relaxed) { Duration::ZERO } else { WAIT_UP };
+                if !tunnel.wait_up(wait).await {
+                    let Some(spare) = &self.spare else {
+                        return if self.never_without { Err(down()) } else { straight(host, port).await };
+                    };
+                    // An address of a home network that came this far is one the file itself sends
+                    // through the tunnel: the person's own home, behind WireGuard. A proxy somewhere
+                    // else does not lead there, and straight would knock at whatever answers to that
+                    // address on the Wi-Fi the phone happens to be on. It waits for the tunnel.
+                    if literal(host).is_some_and(is_home) {
+                        return if self.never_without { Err(down()) } else { straight(host, port).await };
+                    }
+                    // Everything else the tunnel would carry, by name: the proxy looks names up itself.
+                    self.on_spare.store(true, Ordering::Relaxed);
+                    // The way back: a quiet tunnel that nothing is sent through would not notice its
+                    // server answering again, so it is asked, now and then, as the button does.
+                    if let Ok(mut asked) = self.asked_again.lock() {
+                        if asked.is_none_or(|at| at.elapsed() >= ASK_AGAIN) {
+                            *asked = Some(std::time::Instant::now());
+                            tunnel.again();
+                        }
+                    }
+                    return match upstream::through(spare, host, port).await {
+                        Ok(line) => {
+                            self.spare_up.store(true, Ordering::Relaxed);
+                            Ok(line)
+                        }
+                        Err(upstream::Fail::Target(e)) => {
+                            self.spare_up.store(true, Ordering::Relaxed);
+                            Err(e)
+                        }
+                        Err(upstream::Fail::Proxy(_)) => {
+                            self.spare_up.store(false, Ordering::Relaxed);
+                            if self.never_without {
+                                Err(down())
+                            } else {
+                                straight(host, port).await
+                            }
+                        }
+                    };
                 }
+                // The server answers (again): back through the tunnel.
+                self.on_spare.store(false, Ordering::Relaxed);
                 let addrs = match literal(host) {
                     Some(ip) => vec![ip],
                     None => tunnel.resolve(host).await?,
@@ -204,7 +258,8 @@ impl Vpn {
             Way::Wire(conf) => Running::Wire(Tunnel::start(conf)),
             Way::Proxy(proxy) => Running::Proxy(proxy, AtomicBool::new(true)),
         };
-        let core = Arc::new(Core { way, never_without: settings.never_without, home_direct: settings.home_direct });
+        let spare = if matches!(way, Running::Wire(_)) { settings.spare } else { None };
+        let core = Arc::new(Core { way, never_without: settings.never_without, home_direct: settings.home_direct, spare, on_spare: AtomicBool::new(false), spare_up: AtomicBool::new(false), asked_again: Mutex::new(None) });
         let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0)).await?;
         let port = listener.local_addr()?.port();
         let secret: [u8; 24] = rand::random();
@@ -232,9 +287,12 @@ impl Vpn {
         match &self.core.way {
             Running::Wire(tunnel) => {
                 let live = tunnel.live();
+                // The tunnel's own word first: it may be up again before anything is sent through it.
+                let spare = !live.up && self.core.spare.is_some() && self.core.on_spare.load(Ordering::Relaxed);
                 Status {
                     kind: "wire",
-                    up: live.up,
+                    up: live.up || (spare && self.core.spare_up.load(Ordering::Relaxed)),
+                    spare,
                     handshake: live.handshake,
                     rtt: live.rtt,
                     sent: live.sent,

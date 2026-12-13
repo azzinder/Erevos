@@ -70,6 +70,12 @@ export default function VpnScreen() {
   const [user, setUser] = useState('');
   const [pass, setPass] = useState('');
   const [asking, setAsking] = useState(false);
+  // The spare proxy, as typed: kept only with Save.
+  const [spareKind, setSpareKind] = useState<'socks5' | 'https'>('socks5');
+  const [spareHost, setSpareHost] = useState('');
+  const [sparePort, setSparePort] = useState('');
+  const [spareUser, setSpareUser] = useState('');
+  const [sparePass, setSparePass] = useState('');
   const shown = useRef(true);
 
   useEffect(() => onVpnNow(() => setNow(vpnNow())), []);
@@ -88,6 +94,13 @@ export default function VpnScreen() {
     loadVpn()
       .then((kept) => {
         setSetting(kept);
+        if (kept.spare) {
+          setSpareKind(kept.spare.kind);
+          setSpareHost(kept.spare.host);
+          setSparePort(String(kept.spare.port));
+          setSpareUser(kept.spare.user);
+          setSparePass(kept.spare.pass);
+        }
         if (kept.kind !== 'wire') {
           setTab('proxy');
           setKind(kept.kind);
@@ -323,6 +336,30 @@ export default function VpnScreen() {
     }
   }
 
+  const sparePortNumber = /^\d{1,5}$/.test(sparePort.trim()) ? Number(sparePort.trim()) : 0;
+  const spareFine = hostFine(spareHost.trim()) && sparePortNumber > 0 && sparePortNumber < 65536;
+
+  /** The spare proxy kept beside the file, or taken away; a VPN that runs starts again with it. */
+  async function keepSpare(spare: VpnSetting['spare']) {
+    if (!setting || busy) return;
+    setNote('');
+    setBusy(true);
+    try {
+      await keep({ ...setting, spare });
+      if (!spare) {
+        setSpareHost('');
+        setSparePort('');
+        setSpareUser('');
+        setSparePass('');
+      }
+      setNote(spare ? t('Saved. The backup proxy is used only while WireGuard does not answer, and is not tried before then.') : t('The backup proxy was removed.'));
+    } catch (error) {
+      setNote(said(error));
+    } finally {
+      if (shown.current) setBusy(false);
+    }
+  }
+
   /** The address seen through the proxy; true where it answers but nobody can be asked; false when it does not. */
   async function proxyAnswers(of: VpnSetting): Promise<string | boolean> {
     if (can === 'full') {
@@ -396,9 +433,11 @@ export default function VpnScreen() {
           title={t(STATE_TITLES[state])}
           text={
             have && setting
-              ? state === 'up' && live?.rtt != null
-                ? `${setting.name} · ${live.rtt} ms`
-                : setting.name
+              ? state === 'up' && live?.spare
+                ? t('{name} · backup proxy', { name: setting.name })
+                : state === 'up' && live?.rtt != null
+                  ? `${setting.name} · ${live.rtt} ms`
+                  : setting.name
               : t('None set yet.')
           }
           on={on}
@@ -422,7 +461,15 @@ export default function VpnScreen() {
             </Row>
           </>
         ) : null}
-        {state === 'up' && live && setting?.kind === 'wire' ? (
+        {state === 'up' && live?.spare ? (
+          <>
+            <Text>{t('WireGuard does not answer: Erevos goes through the backup proxy, and back by itself once WireGuard answers.')}</Text>
+            <Row wrap>
+              <Button title={t('Connect again')} kind="secondary" compact onPress={() => vpnAgain()} />
+            </Row>
+          </>
+        ) : null}
+        {state === 'up' && live && !live.spare && setting?.kind === 'wire' ? (
           <Text variant="caption" tone="faint">
             {[live.endpoint ? t('Server: {where}', { where: live.endpoint }) : '', t('{sent} sent, {received} received', { sent: bytesSaid(live.sent), received: bytesSaid(live.received) })].filter(Boolean).join(' · ')}
           </Text>
@@ -542,7 +589,47 @@ export default function VpnScreen() {
             )}
           </Text>
         </Card>
-      ) : (
+      ) : null}
+      {tab === 'wire' && can === 'full' && read && typeof read === 'object' && setting ? (
+        <Card>
+          <Text variant="bodyStrong">{t('Backup proxy')}</Text>
+          <Text variant="caption" tone="muted">
+            {t('When the WireGuard server does not answer, Erevos goes through this proxy instead, and back to WireGuard by itself once it answers again. With Never without the VPN on, nothing goes straight even if both are down.')}
+          </Text>
+          {setting.spare ? (
+            <Text variant="caption" tone="faint">
+              {t('Backup proxy set: {where}.', { where: `${setting.spare.host}:${setting.spare.port}` })}
+            </Text>
+          ) : null}
+          <Row wrap>
+            <Chip label="SOCKS5" selected={spareKind === 'socks5'} onPress={() => setSpareKind('socks5')} />
+            <Chip label="HTTPS" selected={spareKind === 'https'} onPress={() => setSpareKind('https')} />
+          </Row>
+          <Field label={t('Address')}>
+            <Input value={spareHost} onChangeText={setSpareHost} autoCapitalize="none" autoCorrect={false} keyboardType="url" placeholder="proxy.example.org" accessibilityLabel={t('Backup proxy address')} />
+          </Field>
+          <Field label={t('Port')}>
+            <Input value={sparePort} onChangeText={setSparePort} keyboardType="number-pad" placeholder={spareKind === 'socks5' ? '1080' : '443'} accessibilityLabel={t('Backup proxy port')} />
+          </Field>
+          <Field label={t('Name (if it asks for one)')}>
+            <Input value={spareUser} onChangeText={setSpareUser} autoCapitalize="none" autoCorrect={false} accessibilityLabel={t('Backup proxy name')} />
+          </Field>
+          <Field label={t('Password (if it asks for one)')}>
+            <Input value={sparePass} onChangeText={setSparePass} secureTextEntry autoCapitalize="none" autoCorrect={false} accessibilityLabel={t('Backup proxy password')} />
+          </Field>
+          <Row wrap>
+            <Button
+              title={t('Save the backup proxy')}
+              kind="secondary"
+              compact
+              disabled={busy || !spareFine}
+              onPress={() => void keepSpare({ kind: spareKind, host: spareHost.trim(), port: sparePortNumber, user: spareUser, pass: sparePass })}
+            />
+            {setting.spare ? <Button title={t('Remove the backup proxy')} kind="secondary" compact disabled={busy} onPress={() => void keepSpare(null)} /> : null}
+          </Row>
+        </Card>
+      ) : null}
+      {tab === 'wire' && can === 'full' ? null : (
         <Card>
           <Row wrap>
             <Chip label="SOCKS5" selected={kind === 'socks5'} onPress={() => setKind('socks5')} />

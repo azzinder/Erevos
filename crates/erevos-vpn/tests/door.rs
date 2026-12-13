@@ -292,7 +292,7 @@ async fn echoes(stream: &mut TcpStream, bytes: &[u8]) -> bool {
 async fn wireguard_carries_and_never_leaks() {
     let (near_secret, near_public) = near_keys();
     let far = far(near_public).await;
-    let vpn = Vpn::open(Settings { way: Way::Wire(conf(near_secret, far.public, far.at)), never_without: true, home_direct: false }).await.unwrap();
+    let vpn = Vpn::open(Settings { way: Way::Wire(conf(near_secret, far.public, far.at)), never_without: true, home_direct: false, spare: None }).await.unwrap();
 
     // The door: closed without its secret.
     let (code, head, _) = knock(vpn.port(), "CONNECT echo.test:7 HTTP/1.1\r\nHost: echo.test:7\r\n\r\n").await;
@@ -377,7 +377,7 @@ async fn without_the_rule_a_dead_tunnel_goes_straight() {
     let Some(outside) = outside().await else { return };
     let (near_secret, _) = near_keys();
     let dead = UdpSocket::bind("127.0.0.1:0").await.unwrap();
-    let vpn = Vpn::open(Settings { way: Way::Wire(conf(near_secret, near_keys().1, dead.local_addr().unwrap())), never_without: false, home_direct: false }).await.unwrap();
+    let vpn = Vpn::open(Settings { way: Way::Wire(conf(near_secret, near_keys().1, dead.local_addr().unwrap())), never_without: false, home_direct: false, spare: None }).await.unwrap();
     let (code, _, mut stream) = connect(&vpn, &outside.at.to_string()).await;
     assert_eq!(code, 200);
     assert!(echoes(&mut stream, b"straight").await);
@@ -394,7 +394,7 @@ async fn home_devices_stay_outside_when_asked() {
     let (near_secret, near_public) = near_keys();
     let far = far(near_public).await;
     let mut file = conf(near_secret, far.public, far.at);
-    let vpn = Vpn::open(Settings { way: Way::Wire(file.clone()), never_without: true, home_direct: true }).await.unwrap();
+    let vpn = Vpn::open(Settings { way: Way::Wire(file.clone()), never_without: true, home_direct: true, spare: None }).await.unwrap();
     let (code, _, mut stream) = connect(&vpn, &outside.at.to_string()).await;
     assert_eq!(code, 200);
     assert!(echoes(&mut stream, b"at home").await);
@@ -404,7 +404,7 @@ async fn home_devices_stay_outside_when_asked() {
 
     // Unless the file names that network itself: then it is the tunnel's.
     file.allowed.push(Net { addr: outside.at.ip(), bits: 32 });
-    let vpn = Vpn::open(Settings { way: Way::Wire(file), never_without: true, home_direct: true }).await.unwrap();
+    let vpn = Vpn::open(Settings { way: Way::Wire(file), never_without: true, home_direct: true, spare: None }).await.unwrap();
     let asked = tokio::time::timeout(Duration::from_millis(1500), connect(&vpn, &outside.at.to_string())).await;
     assert!(asked.is_err() || asked.is_ok_and(|(code, _, _)| code != 200));
     assert_eq!(outside.came.load(Ordering::SeqCst), 1);
@@ -532,7 +532,7 @@ async fn a_proxy_carries_and_never_leaks() {
     let outside = outside().await;
     for kind in [Kind::Socks5, Kind::Http] {
         let at = if kind == Kind::Socks5 { socks(echo).await } else { http_proxy(echo).await };
-        let vpn = Vpn::open(Settings { way: proxy(kind, at, "secret"), never_without: true, home_direct: false }).await.unwrap();
+        let vpn = Vpn::open(Settings { way: proxy(kind, at, "secret"), never_without: true, home_direct: false, spare: None }).await.unwrap();
         // By name: only the proxy knows where echo.test is.
         let (code, head, mut stream) = connect(&vpn, "echo.test:7").await;
         assert_eq!(code, 200, "{kind:?} {head}");
@@ -551,7 +551,7 @@ async fn a_proxy_carries_and_never_leaks() {
         drop(vpn);
 
         // The wrong password: the proxy refuses, and nothing goes without it.
-        let vpn = Vpn::open(Settings { way: proxy(kind, at, "wrong"), never_without: true, home_direct: false }).await.unwrap();
+        let vpn = Vpn::open(Settings { way: proxy(kind, at, "wrong"), never_without: true, home_direct: false, spare: None }).await.unwrap();
         let to = outside.as_ref().map(|outside| outside.at.to_string()).unwrap_or("echo.test:7".to_string());
         let (code, head, _) = connect(&vpn, &to).await;
         assert_eq!(code, 503, "{kind:?} {head}");
@@ -564,13 +564,13 @@ async fn a_proxy_carries_and_never_leaks() {
     // A proxy that is not there.
     let gone = TcpListener::bind("127.0.0.1:0").await.unwrap().local_addr().unwrap();
     let Some(outside) = outside else { return };
-    let vpn = Vpn::open(Settings { way: proxy(Kind::Socks5, gone, ""), never_without: true, home_direct: false }).await.unwrap();
+    let vpn = Vpn::open(Settings { way: proxy(Kind::Socks5, gone, ""), never_without: true, home_direct: false, spare: None }).await.unwrap();
     let (code, _, _) = connect(&vpn, &outside.at.to_string()).await;
     assert_eq!(code, 503);
     assert_eq!(outside.came.load(Ordering::SeqCst), 0, "it leaked");
     drop(vpn);
     // Without the rule, the same moment goes straight.
-    let vpn = Vpn::open(Settings { way: proxy(Kind::Socks5, gone, ""), never_without: false, home_direct: false }).await.unwrap();
+    let vpn = Vpn::open(Settings { way: proxy(Kind::Socks5, gone, ""), never_without: false, home_direct: false, spare: None }).await.unwrap();
     let (code, _, mut stream) = connect(&vpn, &outside.at.to_string()).await;
     assert_eq!(code, 200);
     assert!(echoes(&mut stream, b"straight").await);
@@ -638,7 +638,7 @@ async fn the_door_speaks_socks5_with_its_password_and_never_leaks() {
     let echo = local_echo().await;
     let outside = outside().await;
     let at = socks(echo).await;
-    let vpn = Vpn::open(Settings { way: proxy(Kind::Socks5, at, "secret"), never_without: true, home_direct: false }).await.unwrap();
+    let vpn = Vpn::open(Settings { way: proxy(Kind::Socks5, at, "secret"), never_without: true, home_direct: false, spare: None }).await.unwrap();
     // With the password, by name: it goes the VPN's way.
     let (code, mut stream) = socks_knock(vpn.port(), &[0, 2], vpn.token(), "echo.test", 7).await;
     assert_eq!(code, 0);
@@ -661,11 +661,95 @@ async fn the_door_speaks_socks5_with_its_password_and_never_leaks() {
 
     // The VPN down, and nothing may go without it: "not allowed", and nothing leaves.
     let gone = TcpListener::bind("127.0.0.1:0").await.unwrap().local_addr().unwrap();
-    let vpn = Vpn::open(Settings { way: proxy(Kind::Socks5, gone, ""), never_without: true, home_direct: false }).await.unwrap();
+    let vpn = Vpn::open(Settings { way: proxy(Kind::Socks5, gone, ""), never_without: true, home_direct: false, spare: None }).await.unwrap();
     let to = outside.as_ref().map(|outside| (outside.at.ip().to_string(), outside.at.port())).unwrap_or(("echo.test".to_string(), 7));
     let (code, _) = socks_knock(vpn.port(), &[2], vpn.token(), &to.0, to.1).await;
     assert_eq!(code, 2);
     if let Some(outside) = &outside {
         assert_eq!(outside.came.load(Ordering::SeqCst), 0, "it leaked");
     }
+}
+
+fn spare_of(kind: Kind, at: SocketAddr) -> Option<Proxy> {
+    Some(Proxy { kind, host: at.ip().to_string(), port: at.port(), user: "me".to_string(), pass: "secret".to_string() })
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_spare_proxy_carries_while_wireguard_is_quiet_and_never_leaks() {
+    let echo = local_echo().await;
+    let outside = outside().await;
+    let (near_secret, near_public) = near_keys();
+    let at = socks(echo).await;
+
+    // A server that answers: the tunnel carries, and the spare is not touched.
+    let far = far(near_public).await;
+    let vpn = Vpn::open(Settings { way: Way::Wire(conf(near_secret, far.public, far.at)), never_without: true, home_direct: false, spare: spare_of(Kind::Socks5, at) }).await.unwrap();
+    let (code, head, mut stream) = connect(&vpn, "echo.test:7").await;
+    assert_eq!(code, 200, "{head}");
+    assert!(echoes(&mut stream, b"through the tunnel").await);
+    assert!(vpn.status().up && !vpn.status().spare);
+    drop(vpn);
+
+    // A server that never answers: after the wait, the spare carries, by name, and says so.
+    let dead = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+    let quiet = || Way::Wire(conf(near_secret, near_keys().1, dead.local_addr().unwrap()));
+    let vpn = Vpn::open(Settings { way: quiet(), never_without: true, home_direct: false, spare: spare_of(Kind::Socks5, at) }).await.unwrap();
+    let (code, head, mut stream) = connect(&vpn, "echo.test:7").await;
+    assert_eq!(code, 200, "{head}");
+    assert!(echoes(&mut stream, b"through the spare").await);
+    let now = vpn.status();
+    assert!(now.up && now.spare, "{now:?}");
+    // The next one does not wait for the quiet server again.
+    let began = std::time::Instant::now();
+    let (code, _, _) = connect(&vpn, "echo.test:7").await;
+    assert_eq!(code, 200);
+    assert!(began.elapsed() < Duration::from_secs(2), "{:?}", began.elapsed());
+    // What the spare cannot reach is an error, never straight. An address of a home network is
+    // not even asked of the spare: the file sends it through the tunnel, so it is the person's own
+    // home behind WireGuard, where no proxy leads, and it waits for the tunnel.
+    if let Some(outside) = &outside {
+        let (code, _, _) = connect(&vpn, &outside.at.to_string()).await;
+        assert_eq!(code, if erevos_vpn::is_home(outside.at.ip()) { 503 } else { 502 });
+        assert_eq!(outside.came.load(Ordering::SeqCst), 0, "it went straight");
+    }
+    let (code, _, _) = connect(&vpn, "192.168.77.7:7").await;
+    assert_eq!(code, 503, "a home address behind WireGuard was asked of the spare proxy");
+    drop(vpn);
+
+    // The same with "home devices outside the VPN" on, where the file names that network itself:
+    // it is the tunnel's, and with the tunnel quiet it does not go straight on a Wi-Fi that is not home.
+    if let Some(outside) = outside.as_ref().filter(|outside| erevos_vpn::is_home(outside.at.ip())) {
+        let mut file = conf(near_secret, near_keys().1, dead.local_addr().unwrap());
+        file.allowed.push(Net { addr: outside.at.ip(), bits: 32 });
+        let vpn = Vpn::open(Settings { way: Way::Wire(file.clone()), never_without: true, home_direct: true, spare: spare_of(Kind::Socks5, at) }).await.unwrap();
+        let (code, _, _) = connect(&vpn, &outside.at.to_string()).await;
+        assert_eq!(code, 503);
+        assert_eq!(outside.came.load(Ordering::SeqCst), 0, "a home address behind WireGuard went straight");
+        drop(vpn);
+        // Without "Never without the VPN" it goes straight, as it does with no spare.
+        let vpn = Vpn::open(Settings { way: Way::Wire(file), never_without: false, home_direct: true, spare: spare_of(Kind::Socks5, at) }).await.unwrap();
+        let (code, _, mut stream) = connect(&vpn, &outside.at.to_string()).await;
+        assert_eq!(code, 200);
+        assert!(echoes(&mut stream, b"straight, as asked").await);
+        assert_eq!(outside.came.load(Ordering::SeqCst), 1);
+    }
+
+    // Both gone, and nothing may go without the VPN: nothing goes.
+    let gone = TcpListener::bind("127.0.0.1:0").await.unwrap().local_addr().unwrap();
+    let vpn = Vpn::open(Settings { way: quiet(), never_without: true, home_direct: false, spare: spare_of(Kind::Socks5, gone) }).await.unwrap();
+    let to = outside.as_ref().map(|outside| outside.at.to_string()).unwrap_or("echo.test:7".to_string());
+    let (code, head, _) = connect(&vpn, &to).await;
+    assert_eq!(code, 503, "{head}");
+    let now = vpn.status();
+    assert!(!now.up && now.spare, "{now:?}");
+    if let Some(outside) = &outside {
+        assert_eq!(outside.came.load(Ordering::SeqCst), 0, "it leaked");
+    }
+    drop(vpn);
+
+    // A proxy as the way takes no spare.
+    let vpn = Vpn::open(Settings { way: proxy(Kind::Socks5, gone, ""), never_without: true, home_direct: false, spare: spare_of(Kind::Socks5, at) }).await.unwrap();
+    let (code, _, _) = connect(&vpn, "echo.test:7").await;
+    assert_eq!(code, 503);
+    assert!(!vpn.status().spare);
 }

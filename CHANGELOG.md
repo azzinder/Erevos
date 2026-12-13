@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **A backup proxy for the VPN of the app**: beside the WireGuard file you can add a SOCKS5 or HTTPS proxy. When
+  the WireGuard server does not answer, Erevos goes through the proxy by itself, and back to WireGuard once it
+  answers again; the VPN screen says so meanwhile. With Never without the VPN on, nothing goes straight even when
+  both are down. On a phone.
 - **From one browser to another**: the web app's first screen now has **I am moving from another browser or phone**
   → **Move it here**, so a backup is restored before anything new is made, with no empty Erevos first. The guide has a
   new part, **In another browser**, for both cases: a browser linked to your phone, and a web app that is your Erevos

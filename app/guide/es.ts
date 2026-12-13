@@ -2306,6 +2306,10 @@ la configures.
 - **Nunca sin la VPN** está encendido mientras no lo apagues: cuando la VPN se cae no sale nada, lo que envías
   espera en el teléfono, cifrado, y un aviso lo dice, con **Volver a conectar**. Apagado, Erevos va directo mientras la
   VPN está caída, y los servidores ven tu dirección de internet. Dos cosas no las retiene: en un espacio donde [Tor](#tor) está activado, Tor llega igualmente a su propia red directamente, y con un archivo de WireGuard que solo envía algunas direcciones por la VPN, las demás van directas, como pide el archivo.
+- **Proxy de reserva:** bajo WireGuard puedes añadir, junto al archivo, un proxy SOCKS5 o HTTPS. Cuando el servidor
+  de WireGuard no responde, Erevos pasa por ese proxy, y vuelve solo a WireGuard en cuanto responde; mientras
+  tanto la pantalla lo dice. Con **Nunca sin la VPN** encendido, nada sale directo aunque caigan los dos. No se
+  prueba antes de hacer falta. Solo en el teléfono.
 - **Qué pasa por ella:** mensajes, fotos y archivos, mapas, copias de seguridad a un servidor y actualizaciones.
 - **Las llamadas aún no pasan por ella.** Para que una llamada nunca muestre tu dirección de internet, no hay
   llamadas mientras la VPN está encendida: una llamada que llega se anota como perdida, con el motivo. Para llamar,

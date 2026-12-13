@@ -21,7 +21,7 @@ import { directNow, linksNow, setDirect } from '../lib/direct';
 import { callsOff, callsOffLine, callsOffNote } from '../lib/modes';
 import { setNostr } from '../lib/nostr';
 import { setThroughTor } from '../lib/relay';
-import { bytesSaid, checkedVpn, hostFine, NO_VPN, seenAddress, stunPlace, usable, vpnSocks, wireOf } from '../lib/vpn';
+import { bytesSaid, checkedSpare, checkedVpn, hostFine, NO_VPN, seenAddress, stunPlace, usable, vpnSocks, wireOf } from '../lib/vpn';
 import { CONF_ERRORS, confName, isIp, readConf } from '../lib/vpn-conf';
 import { onVpnNow, setVpnNow, vpnHolds, vpnNow, vpnOn } from '../lib/vpn-now';
 
@@ -278,4 +278,44 @@ test('what opens its own sockets is given the VPN door, a shut one while the VPN
   assert.match(door, /if !held\[2\.\.2 \+ ways\]\.contains\(&2\) \{/);
   assert.match(door, /same\(&held\[3 \+ name\.\.3 \+ name \+ word\], pass\.token\.as_bytes\(\)\)/);
   assert.match(door, /Err\(e\) if e\.kind\(\) == DOWN => return socks_say\(&mut stream, 2\)\.await,/);
+});
+
+test('a backup proxy is kept beside the WireGuard file, given to the core with it, and never with a proxy as the way', () => {
+  assert.equal(checkedSpare(null), null);
+  assert.equal(checkedSpare({ kind: 'socks5', host: 'bad host', port: 1080 }), null);
+  assert.equal(checkedSpare({ kind: 'socks5', host: 'proxy.example.org', port: 0 }), null);
+  assert.deepEqual(checkedSpare({ kind: 'https', host: ' proxy.example.org ', port: 443, user: 'me', pass: 'x', more: 1 }), { kind: 'https', host: 'proxy.example.org', port: 443, user: 'me', pass: 'x' });
+  // Anything that is not HTTPS is SOCKS5: no third kind reaches the core.
+  assert.equal(checkedSpare({ kind: 'wire', host: '10.0.0.1', port: 1080 })?.kind, 'socks5');
+  const spare = { kind: 'socks5' as const, host: 'proxy.example.org', port: 1080, user: '', pass: '' };
+  assert.deepEqual(wireOf({ ...NO_VPN, kind: 'wire', conf: 'x', spare }).spare, spare);
+  assert.equal('spare' in wireOf({ ...NO_VPN, kind: 'wire', conf: 'x' }), false);
+  assert.equal('spare' in wireOf({ ...NO_VPN, kind: 'socks5', host: 'a.example', port: 1, spare }), false);
+  assert.equal(checkedVpn({ kind: 'wire', spare }).spare?.host, 'proxy.example.org');
+  // The core: only beside WireGuard, without a wait for each connection, and the rule holds when both are down.
+  const core = source('..', 'crates', 'erevos-vpn', 'src', 'lib.rs');
+  assert.match(core, /let spare = if matches!\(way, Running::Wire\(_\)\) \{ settings\.spare \} else \{ None \};/);
+  assert.match(core, /Err\(upstream::Fail::Proxy\(_\)\) => \{\n\s*self\.spare_up\.store\(false, Ordering::Relaxed\);\n\s*if self\.never_without \{\n\s*Err\(down\(\)\)/);
+  assert.match(core, /if asked\.is_none_or\(\|at\| at\.elapsed\(\) >= ASK_AGAIN\) \{/);
+  // The screen says when the spare carries things.
+  const screen = source('app', 'vpn.tsx');
+  assert.ok(screen.includes("t('WireGuard does not answer: Erevos goes through the backup proxy, and back by itself once WireGuard answers.')"));
+  assert.ok(screen.includes("{tab === 'wire' && can === 'full' && read && typeof read === 'object' && setting ? ("));
+  for (const lang of ['en', 'el', 'de', 'es', 'fr', 'it', 'pt', 'sh']) {
+    const guide = source('guide', `${lang}.ts`);
+    const bullets = guide.slice(guide.indexOf('{#vpn}'), guide.indexOf('{#tor}')).split('\n- ');
+    assert.ok(bullets[2].includes('SOCKS5') && bullets[2].includes('HTTPS') && bullets[2].includes('WireGuard'), lang);
+  }
+});
+
+test('when WireGuard answers again after the backup proxy, what was opened through the proxy is opened anew, and the screen names the proxy while it carries', () => {
+  const lib = source('lib', 'vpn.ts');
+  assert.match(lib, /if \(onSpare && !live\.spare && live\.up\) wayOutChanged\(\);\n\s*onSpare = live\.spare;/);
+  // A new start forgets it.
+  assert.match(lib, /heard = false;\n\s*onSpare = false;\n\s*try \{/);
+  // The line under the switch: the backup proxy first, as the last handshake's time is still known then.
+  const screen = source('app', 'vpn.tsx');
+  assert.ok(screen.indexOf("state === 'up' && live?.spare") < screen.indexOf("state === 'up' && live?.rtt != null"));
+  // A home address the file sends through WireGuard is never asked of the backup proxy, nor reached straight while nothing may go without the VPN.
+  assert.match(source('..', 'crates', 'erevos-vpn', 'src', 'lib.rs'), /if literal\(host\)\.is_some_and\(is_home\) \{\n\s*return if self\.never_without \{ Err\(down\(\)\) \} else \{ straight\(host, port\)\.await \};/);
 });

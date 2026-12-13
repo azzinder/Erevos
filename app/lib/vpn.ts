@@ -26,6 +26,9 @@ import { setVpnNow, vpnNow, type VpnState } from './vpn-now';
 
 export type VpnKind = 'wire' | 'socks5' | 'https';
 
+/** A proxy kept for while WireGuard does not answer. */
+export type VpnSpare = { kind: 'socks5' | 'https'; host: string; port: number; user: string; pass: string };
+
 export type VpnSetting = {
   on: boolean;
   kind: VpnKind;
@@ -38,6 +41,8 @@ export type VpnSetting = {
   port: number;
   user: string;
   pass: string;
+  /** Beside a WireGuard file: the proxy to go through while its server does not answer, if one is set. */
+  spare: VpnSpare | null;
   /** Never without the VPN. */
   never: boolean;
   /** Devices of the home network are reached straight. */
@@ -49,7 +54,7 @@ export type VpnSetting = {
   seenAt: number;
 };
 
-export const NO_VPN: VpnSetting = { on: false, kind: 'wire', name: '', conf: '', host: '', port: 0, user: '', pass: '', never: true, home: false, own: '', seen: '', seenAt: 0 };
+export const NO_VPN: VpnSetting = { on: false, kind: 'wire', name: '', conf: '', host: '', port: 0, user: '', pass: '', spare: null, never: true, home: false, own: '', seen: '', seenAt: 0 };
 
 const KEY = 'erevos.vpn';
 
@@ -66,6 +71,16 @@ export function vpnCan(): 'full' | 'proxy' | 'none' {
 
 const text = (v: unknown, most: number): string => (typeof v === 'string' ? v.slice(0, most) : '');
 
+/** A spare proxy as kept, or null when there is none or it could not be reached as written. */
+export function checkedSpare(value: unknown): VpnSpare | null {
+  if (!value || typeof value !== 'object') return null;
+  const v = value as Record<string, unknown>;
+  const host = text(v.host, 253).trim();
+  const port = typeof v.port === 'number' && Number.isInteger(v.port) && v.port > 0 && v.port < 65536 ? v.port : 0;
+  if (!hostFine(host) || !port) return null;
+  return { kind: v.kind === 'https' ? 'https' : 'socks5', host, port, user: text(v.user, 255), pass: text(v.pass, 255) };
+}
+
 /** A kept setting made whole: anything not as it should be is as in NO_VPN, and one that cannot run is off. */
 export function checkedVpn(value: unknown): VpnSetting {
   if (!value || typeof value !== 'object') return NO_VPN;
@@ -81,6 +96,7 @@ export function checkedVpn(value: unknown): VpnSetting {
     port,
     user: text(v.user, 255),
     pass: text(v.pass, 255),
+    spare: checkedSpare(v.spare),
     never: v.never !== false,
     home: v.home === true,
     own: isIp(text(v.own, 45)) ? text(v.own, 45) : '',
@@ -117,7 +133,7 @@ async function keep(setting: VpnSetting): Promise<void> {
 /** What the core and the desktop app are told to run. */
 export function wireOf(setting: VpnSetting): Record<string, unknown> {
   return setting.kind === 'wire'
-    ? { kind: 'wire', conf: setting.conf, never: setting.never, home: setting.home }
+    ? { kind: 'wire', conf: setting.conf, never: setting.never, home: setting.home, ...(setting.spare ? { spare: setting.spare } : {}) }
     : { kind: setting.kind, host: setting.host, port: setting.port, user: setting.user, pass: setting.pass, never: setting.never, home: setting.home };
 }
 
@@ -127,6 +143,8 @@ export type VpnLive = {
   up: boolean;
   /** Everything is held back at the door, as the VPN has not started yet. */
   held: boolean;
+  /** WireGuard does not answer, and the spare proxy carries what is sent (then `up` says whether the proxy answers). */
+  spare: boolean;
   /** Seconds since WireGuard's last handshake. */
   handshake: number | null;
   /** WireGuard's round trip to the server, in milliseconds. */
@@ -139,7 +157,7 @@ export type VpnLive = {
   names: string;
 };
 
-const NOT_LIVE: VpnLive = { on: false, up: false, held: false, handshake: null, rtt: null, sent: 0, received: 0, endpoint: '', names: '' };
+const NOT_LIVE: VpnLive = { on: false, up: false, held: false, spare: false, handshake: null, rtt: null, sent: 0, received: 0, endpoint: '', names: '' };
 
 /** How the VPN is now, asked of whoever runs it. */
 export async function vpnLive(): Promise<VpnLive> {
@@ -151,6 +169,7 @@ export async function vpnLive(): Promise<VpnLive> {
       on: v.on === true,
       up: v.up === true,
       held: v.held === true,
+      spare: v.spare === true,
       handshake: num(v.handshake),
       rtt: num(v.rtt),
       sent: num(v.sent) ?? 0,
@@ -183,6 +202,9 @@ function stateOf(live: VpnLive): VpnState {
   return !heard && Date.now() - since < STARTING_MS ? 'starting' : 'down';
 }
 
+// Whether the backup proxy carried things when last looked.
+let onSpare = false;
+
 function look(run: number): void {
   if (timer) clearTimeout(timer);
   timer = null;
@@ -195,6 +217,10 @@ function look(run: number): void {
       if (live.up) heard = true;
       const state = stateOf(live);
       setVpnNow({ state, never: running.never });
+      // WireGuard answers again after the backup proxy carried things: what was opened meanwhile
+      // still goes through the proxy, so those who hold a connection are told, and open it anew.
+      if (onSpare && !live.spare && live.up) wayOutChanged();
+      onSpare = live.spare;
       // Back up: what waited goes now, and whoever waits at a server asks again.
       if (state === 'up' && was !== 'up') networkChanged();
       timer = setTimeout(() => look(run), state === 'up' ? LOOK_UP_MS : LOOK_MS);
@@ -214,6 +240,7 @@ export async function applyVpn(setting: VpnSetting): Promise<void> {
   running = setting.on ? setting : NO_VPN;
   since = Date.now();
   heard = false;
+  onSpare = false;
   try {
     if (core) {
       if (setting.on) await core.vpnStart(JSON.stringify(wireOf(setting)));

@@ -713,37 +713,45 @@ pub mod vpn {
         of.get("port").and_then(Value::as_u64).and_then(|port| u16::try_from(port).ok()).filter(|port| *port != 0).ok_or_else(|| "bad-port".to_string())
     }
 
+    /// `{"kind": "socks5" | "https", "host", "port", "user", "pass"}`.
+    fn proxy(of: &Value) -> Result<erevos_vpn::Proxy> {
+        let kind = match word(of, "kind") {
+            "socks5" => erevos_vpn::Kind::Socks5,
+            "https" => erevos_vpn::Kind::Https,
+            _ => return Err("bad-kind".to_string()),
+        };
+        let host = word(of, "host").trim();
+        if host.is_empty() || host.len() > 253 {
+            return Err("bad-host".to_string());
+        }
+        Ok(erevos_vpn::Proxy { kind, host: host.to_string(), port: port(of)?, user: word(of, "user").to_string(), pass: word(of, "pass").to_string() })
+    }
+
     /// Starts the VPN, in place of the one running. `settings`: `{"kind": "wire", "conf": the
     /// file's text}` or `{"kind": "socks5" | "https", "host", "port", "user", "pass"}`, with
-    /// `"never"` (never without the VPN) and `"home"` (home devices outside it). Answers the
+    /// `"never"` (never without the VPN), `"home"` (home devices outside it) and, with a file,
+    /// `"spare"` (a proxy, as the second form, for while WireGuard's server does not answer). Answers the
     /// door: `{"port", "token"}`. A file that cannot be read fails with its word (`no-peer`, ...).
     pub fn start(settings: &[u8]) -> Result<Vec<u8>> {
         let settings = asked(settings)?;
         let way = match word(&settings, "kind") {
             "wire" => erevos_vpn::Way::Wire(erevos_vpn::parse_conf(word(&settings, "conf")).map_err(|e| e.word().to_string())?),
-            kind @ ("socks5" | "https") => {
-                let host = word(&settings, "host").trim();
-                if host.is_empty() || host.len() > 253 {
-                    return Err("bad-host".to_string());
-                }
-                erevos_vpn::Way::Proxy(erevos_vpn::Proxy {
-                    kind: if kind == "socks5" { erevos_vpn::Kind::Socks5 } else { erevos_vpn::Kind::Https },
-                    host: host.to_string(),
-                    port: port(&settings)?,
-                    user: word(&settings, "user").to_string(),
-                    pass: word(&settings, "pass").to_string(),
-                })
-            }
+            "socks5" | "https" => erevos_vpn::Way::Proxy(proxy(&settings)?),
             _ => return Err("bad-kind".to_string()),
+        };
+        // Beside WireGuard, a proxy for while its server does not answer.
+        let spare = match settings.get("spare") {
+            Some(spare) if spare.is_object() => Some(proxy(spare)?),
+            _ => None,
         };
         let never_without = settings.get("never").and_then(Value::as_bool).unwrap_or(true);
         let home_direct = settings.get("home").and_then(Value::as_bool).unwrap_or(false);
-        let (port, token) = erevos_vpn::start(erevos_vpn::Settings { way, never_without, home_direct }).map_err(|e| e.to_string())?;
+        let (port, token) = erevos_vpn::start(erevos_vpn::Settings { way, never_without, home_direct, spare }).map_err(|e| e.to_string())?;
         Ok(json!({ "port": port, "token": token }).to_string().into_bytes())
     }
 
     /// How it is: `{"on": false}`, or `{"on": true, "kind", "up", "handshake" (seconds since),
-    /// "rtt" (ms), "sent", "received", "endpoint", "names", "port"}`.
+    /// "rtt" (ms), "sent", "received", "endpoint", "names", "port", "spare" (the spare proxy carries it)}`.
     pub fn status() -> String {
         match erevos_vpn::status() {
             None => json!({ "on": false }).to_string(),
@@ -758,6 +766,7 @@ pub mod vpn {
                 "endpoint": now.endpoint,
                 "names": now.names,
                 "port": now.port,
+                "spare": now.spare,
             })
             .to_string(),
         }

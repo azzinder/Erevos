@@ -2422,6 +2422,10 @@ chemin. Il est désactivé tant que tu ne le règles pas.
 - **Jamais sans le VPN** est activé tant que tu ne le désactives pas : quand le VPN tombe, rien ne sort, ce que
   tu envoies attend sur le téléphone, chiffré, et une bannière le dit, avec **Reconnecter**. Désactivé, Erevos
   passe directement tant que le VPN est tombé, et les serveurs voient ton adresse internet. Deux choses qu’il ne retient pas : dans un espace où [Tor](#tor) est activé, Tor joint quand même son propre réseau directement, et avec un fichier WireGuard qui n’envoie que certaines adresses par le VPN, les autres passent directement, comme le fichier le demande.
+- **Proxy de secours :** sous WireGuard, tu peux ajouter, à côté du fichier, un proxy SOCKS5 ou HTTPS. Quand le
+  serveur WireGuard ne répond pas, Erevos passe par ce proxy à la place, et revient tout seul à WireGuard dès qu’il
+  répond ; l’écran le dit pendant ce temps. Avec **Jamais sans le VPN** activé, rien ne passe directement même si
+  les deux tombent. Il n’est pas essayé avant d’être nécessaire. Sur un téléphone seulement.
 - **Ce qui passe par lui :** les messages, les photos et fichiers, les cartes, les sauvegardes vers un serveur et
   les mises à jour.
 - **Les appels ne passent pas encore par lui.** Pour qu’un appel ne montre jamais ton adresse internet, il n’y a pas
