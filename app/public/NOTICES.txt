@@ -3855,7 +3855,7 @@ ecdsa 0.16.9
   Source: https://github.com/RustCrypto/signatures/tree/master/ecdsa
   Text: LICENSE-APACHE [345]; LICENSE-MIT [346]
 
-ecdsa 0.17.0
+ecdsa 0.17.1
   Licence: Apache-2.0 OR MIT
   Source: https://github.com/RustCrypto/signatures
   Text: LICENSE-APACHE [345]; LICENSE-MIT [347]
@@ -4984,7 +4984,7 @@ p521 0.13.3
   Source: https://github.com/RustCrypto/elliptic-curves/tree/master/p521
   Text: LICENSE-APACHE [238]; LICENSE-MIT [352]
 
-p521 0.14.0
+p521 0.14.1
   Licence: Apache-2.0 OR MIT
   Source: https://github.com/RustCrypto/elliptic-curves
   Text: LICENSE-APACHE [238]; LICENSE-MIT [353]

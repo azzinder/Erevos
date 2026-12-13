@@ -8,6 +8,12 @@
 
 use wasm_bindgen::prelude::*;
 
+// A start of its own, which does nothing: wasm-bindgen's reset (`__wbg_reset_state`,
+// app/lib/core-guard.ts) calls the module's start after it sets the core up again, and fails
+// without one, though the core was set up.
+#[wasm_bindgen(start)]
+pub fn start() {}
+
 fn js<T>(result: crate::Result<T>) -> Result<T, JsError> {
     result.map_err(|message| JsError::new(&message))
 }
