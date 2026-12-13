@@ -73,6 +73,9 @@ test('Android answers only Erevos’s own application, unlocked, and only Androi
   assert.match(kt, new RegExp(`MAX = ${MAX_TOUCH}\\b`));
   assert.match(kt, /fun stop\(\) \{\s+held = null/);
   assert.match(kt, /SystemClock\.elapsedRealtime\(\) > until/);
+  // With Erevos, Lite and Erevos+ side by side, the one in front takes the touch, not a chooser.
+  assert.match(kt, /setPreferredService\(from, ComponentName\(from, NfcTouch::class\.java\)\)/);
+  assert.match(kt, /unsetPreferredService\(from\)/);
   // Nothing answered while not held.
   assert.match(kt, /current\(\)/);
 });

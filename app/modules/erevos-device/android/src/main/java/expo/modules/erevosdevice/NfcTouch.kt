@@ -5,10 +5,12 @@
 package expo.modules.erevosdevice
 
 import android.app.Activity
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.nfc.NfcAdapter
 import android.nfc.Tag
+import android.nfc.cardemulation.CardEmulation
 import android.nfc.cardemulation.HostApduService
 import android.nfc.tech.IsoDep
 import android.os.Bundle
@@ -126,14 +128,40 @@ class NfcTouch : HostApduService() {
       activity = WeakReference(from)
       turn += 1
       val mine = turn
-      main.post { asCard(mine) }
+      main.post {
+        prefer(from)
+        asCard(mine)
+      }
       return true
     }
 
     fun stop() {
       held = null
       turn += 1
-      main.post { readerOff() }
+      main.post {
+        readerOff()
+        unprefer()
+      }
+    }
+
+    // Erevos, Erevos Lite and Erevos+ can sit side by side, each with this same application: while
+    // one shows Touch phones, Android sends the touch to it and not to the others, instead of asking
+    // which (CardEmulation.setPreferredService: only for the activity in front, until it is unset or
+    // the activity pauses).
+    private var preferredBy: WeakReference<Activity>? = null
+
+    private fun prefer(from: Activity) {
+      runCatching {
+        val adapter = NfcAdapter.getDefaultAdapter(from) ?: return
+        CardEmulation.getInstance(adapter).setPreferredService(from, ComponentName(from, NfcTouch::class.java))
+        preferredBy = WeakReference(from)
+      }
+    }
+
+    private fun unprefer() {
+      val from = preferredBy?.get() ?: return
+      preferredBy = null
+      runCatching { NfcAdapter.getDefaultAdapter(from)?.let { CardEmulation.getInstance(it).unsetPreferredService(from) } }
     }
 
     // A while as a card, then a while reading, as long as this turn lasts.
