@@ -211,6 +211,12 @@ export const chat: Record<string, string> = {
   'The list of their linked devices last changed on {day}. Your messages go to each place in it too, used by a device or not. If they did not link or unlink one then, ask them.': 'Die Liste der verknüpften Geräte deines Kontakts hat sich zuletzt am {day} geändert. Deine Nachrichten gehen auch an jeden Platz darin, ob ein Gerät ihn hat oder nicht. Hat dein Kontakt damals keines verknüpft oder getrennt, frag nach.',
   'Move to hidden chats': 'In versteckte Chats verschieben',
   'Move back to my chats': 'Zurück in meine Chats verschieben',
+  'It stays the one chat you have with them, with the same key. Add them again among your chats and they write only there: this hidden chat hears nothing more from them. For a hidden chat apart from your other one, add them from inside the hidden chats.':
+    'Es bleibt der eine Chat, den du mit ihnen hast, mit demselben Schlüssel. Fügst du sie wieder bei deinen Chats hinzu, schreiben sie nur noch dorthin: Dieser versteckte Chat hört nichts mehr von ihnen. Für einen versteckten Chat neben deinem anderen füge sie in den versteckten Chats hinzu.',
+  'Make them one chat?': 'Zu einem Chat machen?',
+  'There is a chat with them there already. Moved, the two become one, with the messages of both, and it may take a message each way before they reach you again.':
+    'Dort gibt es schon einen Chat mit ihnen. Verschoben werden die beiden zu einem, mit den Nachrichten beider, und es kann eine Nachricht in jede Richtung dauern, bis ihre wieder ankommen.',
+  'Make one': 'Zu einem machen',
   "The space's chats have no server queue yet: create it under Server there first.":
     'Die Chats des Bereichs haben noch keine Server-Warteschlange: Lege sie dort zuerst unter Server an.',
   'Moved back to your chats.': 'Zurück in deine Chats verschoben.',

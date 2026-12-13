@@ -3687,6 +3687,7 @@ sadrže uklonjena mjesta.
    dodirnite **Vrati u moje razgovore** i **Premjesti**. Ide sa svojim porukama, imenom, slikom, izgledom i uvezenim
    razgovorima, a njegovom telefonu se javlja kamo da piše.
 
+- **Jedan razgovor, gdje god bio:** razgovor premješten u skrivene ostaje jedini razgovor koji imaš s njima, s istim ključem. Ako ih ponovo dodaš u svoje razgovore, pišu samo tamo, i skriveni razgovor više ništa ne prima od njih; ako ga vratiš dok tamo već imaš razgovor s njima, dva postaju jedan, i Erevos prvo pita. Za skriveni razgovor odvojen od drugog, dodaj ih iz skrivenih razgovora: ima vlastiti ključ.
 - **Server, Nostr i telefoni u blizini:** skriveni razgovori imaju vlastiti red na serveru i vlastite ključeve. Dok su
   otvoreni, ili primaju i zatvoreni, stižu i do telefona kontakta u blizini, kao vaši ostali razgovori (pogledajte
   [Razgovor s telefonom u blizini](#nearby)), ali ih drugi telefoni nikad ne nose, i nikad ne idu preko LoRa{~ ni SMS-om}. Bez servera, njihov link za kontakt kaže gdje čitaju na Nostru, s ključem samo tog mjesta, a

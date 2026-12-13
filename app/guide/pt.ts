@@ -3845,6 +3845,7 @@ as posições retiradas guardam.
    dela, toque em **Voltar para minhas conversas** e em **Mover**. Ela vai com as mensagens, o nome, a imagem, a
    aparência e as conversas importadas dela, e o celular da pessoa é avisado de onde escrever.
 
+- **Uma conversa, onde quer que esteja:** uma conversa movida para as conversas ocultas continua sendo a única conversa que você tem com eles, com a mesma chave. Se você os adicionar de novo às suas conversas, eles escrevem só lá, e a conversa oculta não recebe mais nada deles; se você a trouxer de volta enquanto já tem uma conversa com eles lá, as duas viram uma, e o Erevos pergunta antes. Para uma conversa oculta separada da outra, adicione-os de dentro das conversas ocultas: ela tem chave própria.
 - **Servidor, Nostr e celulares por perto:** as conversas ocultas têm a própria fila no servidor e as próprias chaves.
   Enquanto estão abertas, ou recebem fechadas, também chegam ao celular de um contato por perto, como suas outras
   conversas (veja [Conversar com um celular por perto](#nearby)), mas outros celulares nunca as levam, e elas nunca vão

@@ -4104,6 +4104,7 @@ löschen, was die weggenommenen Plätze enthalten.
    **Details**, tippe auf **Zurück in meine Chats verschieben** und **Verschieben**. Er geht mit seinen Nachrichten,
    seinem Namen, Bild, Aussehen und den importierten Chats, und seinem Telefon wird gesagt, wohin es schreiben soll.
 
+- **Ein Chat, wo er auch ist:** Ein in die versteckten Chats verschobener Chat bleibt der eine Chat, den du mit ihnen hast, mit demselben Schlüssel. Fügst du sie wieder bei deinen Chats hinzu, schreiben sie nur noch dorthin, und der versteckte Chat hört nichts mehr von ihnen; verschiebst du ihn zurück, während du dort schon einen Chat mit ihnen hast, werden die beiden zu einem, und Erevos fragt vorher. Für einen versteckten Chat neben deinem anderen füge sie in den versteckten Chats hinzu: Er hat einen eigenen Schlüssel.
 - **Server, Nostr und Telefone in der Nähe:** Versteckte Chats haben ihre eigene Server-Warteschlange und ihre eigenen
   Schlüssel. Solange sie offen sind oder geschlossen empfangen, erreichen sie auch das Telefon eines Kontakts in der
   Nähe, wie deine anderen Chats (siehe [Chat mit einem Telefon in der Nähe](#nearby)), aber andere Telefone tragen sie

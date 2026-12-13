@@ -5844,6 +5844,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       release = await holdPlace(space, pocket);
       const { e2e: hiddenChats, history: hiddenHistory } = await placeChats(space, pocket, key);
       checkMove(identity, e2e, hiddenChats);
+      // #213: the place has this same chat already (it came back, and was added again): the two become one.
+      if (hiddenChats.record(identity) && !(await choose(t('Make them one chat?'), t('There is a chat with them there already. Moved, the two become one, with the messages of both, and it may take a message each way before they reach you again.'), t('Cancel'), t('Make one')))) return;
       // A contact who knows about devices is told first, by the space's chat, as the hidden chats
       // will say it to one who knows them by the space's identity: nothing of devices. Their devices
       // then stop writing to this account's, and to this account themselves, though their phone is
@@ -5906,6 +5908,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       if (!target || !data.ownQueue) throw new Error(t("The space's chats have no server queue yet: create it under Server there first."));
       const space = await spaceChats();
       checkMove(identity, e2e, space.e2e);
+      // #213: the space has this same chat already (added again while it was hidden): the two become one.
+      if (space.e2e.record(identity) && !(await choose(t('Make them one chat?'), t('There is a chat with them there already. Moved, the two become one, with the messages of both, and it may take a message each way before they reach you again.'), t('Cancel'), t('Make one')))) return;
       // A contact who knows about devices is told first, as the move into hidden chats tells them:
       // nothing of devices, as the space's chat will say it to one who knows it by this identity.
       const sends = relayTarget();
@@ -8123,6 +8127,10 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   <View style={styles.rowMore}>
                     <Text variant="caption" tone="muted">
                       {t('The chat leaves this list and goes into the hidden chats, sealed with their PIN. To open them, type the PIN in the search on the home screen and press Enter. Nothing shows that they exist.')}
+                    </Text>
+                    {/* #213: a moved chat is the same link, not a second one. */}
+                    <Text variant="caption" tone="muted">
+                      {t('It stays the one chat you have with them, with the same key. Add them again among your chats and they write only there: this hidden chat hears nothing more from them. For a hidden chat apart from your other one, add them from inside the hidden chats.')}
                     </Text>
                     <Input
                       value={pinDraft}

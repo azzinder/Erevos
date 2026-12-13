@@ -3867,6 +3867,7 @@ lo que contienen los lugares que se quitaran.
    mis chats** y **Mover**. Va con sus mensajes, nombre, imagen, aspecto y chats importados, y a su teléfono se le dice
    dónde escribir.
 
+- **Un chat, esté donde esté:** un chat movido a los chats ocultos sigue siendo el único chat que tienes con ellos, con la misma clave. Si los añades de nuevo a tus chats, escribirán solo allí, y el chat oculto no recibirá nada más de ellos; si lo devuelves mientras tienes un chat con ellos allí, los dos se vuelven uno, y Erevos pregunta antes. Para un chat oculto aparte del otro, añádelos desde dentro de los chats ocultos: tiene su propia clave.
 - **Servidor, Nostr y teléfonos cercanos:** los chats ocultos tienen su propia cola en el servidor y sus propias claves.
   Mientras están abiertos, o reciben cerrados, también llegan al teléfono de un contacto cercano, como tus otros chats
   (ver [Chatear con un teléfono cercano](#nearby)), pero otros teléfonos nunca los llevan, y nunca van por LoRa{~ ni por

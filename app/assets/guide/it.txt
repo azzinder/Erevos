@@ -3880,6 +3880,7 @@ cancellerebbe quello che contengono i posti tolti.
    **Riporta nelle mie chat** e **Sposta**. Va con i suoi messaggi, nome, immagine, aspetto e chat importate, e al suo
    telefono viene detto dove scrivere.
 
+- **Una chat, ovunque sia:** una chat spostata nelle chat nascoste resta l’unica chat che hai con loro, con la stessa chiave. Se li aggiungi di nuovo alle tue chat, scrivono solo lì, e la chat nascosta non riceve più nulla da loro; se la riporti indietro mentre hai già una chat con loro lì, le due diventano una, ed Erevos chiede prima. Per una chat nascosta separata dall’altra, aggiungili dall’interno delle chat nascoste: ha una chiave propria.
 - **Server, Nostr e telefoni vicini:** le chat nascoste hanno una loro coda sul server e le loro chiavi. Mentre sono
   aperte, o ricevono da chiuse, raggiungono anche il telefono di un contatto vicino, come le tue altre chat (vedi [Chat
   con un telefono vicino](#nearby)), ma altri telefoni non le portano mai, e non passano mai via LoRa{~ né via SMS}. Senza server, il loro link di contatto dice dove leggono su Nostr, con una chiave solo di quel

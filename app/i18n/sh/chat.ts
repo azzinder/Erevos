@@ -212,6 +212,12 @@ export const chat: Record<string, string> = {
     'Popis povezanih uređaja te osobe posljednji put se promijenio {day}. Vaše poruke idu i na svako mjesto na tom popisu, bilo da ga zauzima uređaj ili ne. Ako tada nije povezala ni odvojila nijedan uređaj, pitajte je.',
   'Move to hidden chats': 'Premjesti u skrivene razgovore',
   'Move back to my chats': 'Vrati u moje razgovore',
+  'It stays the one chat you have with them, with the same key. Add them again among your chats and they write only there: this hidden chat hears nothing more from them. For a hidden chat apart from your other one, add them from inside the hidden chats.':
+    'Ostaje jedini razgovor koji imaš s njima, s istim ključem. Ako ih ponovo dodaš u svoje razgovore, pisat će samo tamo: ovaj skriveni razgovor više neće ništa primati od njih. Za skriveni razgovor odvojen od drugog, dodaj ih iz skrivenih razgovora.',
+  'Make them one chat?': 'Spojiti u jedan razgovor?',
+  'There is a chat with them there already. Moved, the two become one, with the messages of both, and it may take a message each way before they reach you again.':
+    'Tamo već postoji razgovor s njima. Premješteni, dva postaju jedan, s porukama oba, i možda će trebati po jedna poruka u svakom smjeru dok njihove opet ne stignu.',
+  'Make one': 'Spoji',
   "The space's chats have no server queue yet: create it under Server there first.":
     'Razgovori prostora još nemaju red na serveru: prvo ga tamo napravite pod „Server“.',
   'Moved back to your chats.': 'Vraćeno u vaše razgovore.',

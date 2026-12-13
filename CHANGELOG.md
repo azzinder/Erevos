@@ -30,6 +30,10 @@ and 0.1.15 never came out.
   is then looked for every ten minutes, in the background too, and at once each time Erevos comes to the front or
   its LoRa screen opens.
 
+- **Hidden and visible, one chat** (#213): Move to hidden chats now says that the chat stays the one you have with
+  them, with the same key: added again among your chats, they write only there. Moving a chat between the hidden
+  chats and yours while the other side has a chat with them already asks first, as the two become one.
+
 - **The colour of your messages and of theirs** (#178): Appearance → Messages has **Colour of your messages** and
   **Colour of their messages**: Automatic, as the look makes them, or a colour of your own, made lighter or darker
   only as far as the words need to read on it. A chat with its own look keeps its own.

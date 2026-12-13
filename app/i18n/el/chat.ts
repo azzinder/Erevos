@@ -212,6 +212,12 @@ export const chat: Record<string, string> = {
   'The list of their linked devices last changed on {day}. Your messages go to each place in it too, used by a device or not. If they did not link or unlink one then, ask them.': 'Η λίστα των συνδεδεμένων συσκευών τους άλλαξε τελευταία φορά στις {day}. Τα μηνύματά σου πηγαίνουν και σε κάθε θέση της, είτε την έχει μια συσκευή είτε όχι. Αν δεν σύνδεσαν ή αποσύνδεσαν κάποια τότε, ρώτησέ τους.',
   'Move to hidden chats': 'Μεταφορά στις κρυφές συνομιλίες',
   'Move back to my chats': 'Μεταφορά πίσω στις συνομιλίες μου',
+  'It stays the one chat you have with them, with the same key. Add them again among your chats and they write only there: this hidden chat hears nothing more from them. For a hidden chat apart from your other one, add them from inside the hidden chats.':
+    'Παραμένει η μία συνομιλία που έχεις μαζί τους, με το ίδιο κλειδί. Αν τους προσθέσεις ξανά στις συνομιλίες σου, θα γράφουν μόνο εκεί: αυτή η κρυφή συνομιλία δεν θα παίρνει πια τίποτα από αυτούς. Για κρυφή συνομιλία χωριστή από την άλλη, πρόσθεσέ τους μέσα από τις κρυφές συνομιλίες.',
+  'Make them one chat?': 'Να γίνουν μία συνομιλία;',
+  'There is a chat with them there already. Moved, the two become one, with the messages of both, and it may take a message each way before they reach you again.':
+    'Υπάρχει ήδη εκεί συνομιλία μαζί τους. Με τη μεταφορά οι δύο γίνονται μία, με τα μηνύματα και των δύο, και μπορεί να χρειαστεί ένα μήνυμα από κάθε πλευρά ώσπου να ξαναφτάνουν τα δικά τους.',
+  'Make one': 'Να γίνουν μία',
   "The space's chats have no server queue yet: create it under Server there first.":
     'Οι συνομιλίες του χώρου δεν έχουν ακόμα ουρά στον server: δημιούργησέ την πρώτα στον Server εκεί.',
   'Moved back to your chats.': 'Μεταφέρθηκε πίσω στις συνομιλίες σου.',

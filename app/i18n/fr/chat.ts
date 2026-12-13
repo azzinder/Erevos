@@ -211,6 +211,12 @@ export const chat: Record<string, string> = {
   'The list of their linked devices last changed on {day}. Your messages go to each place in it too, used by a device or not. If they did not link or unlink one then, ask them.': 'La liste des appareils associés de ton contact a changé pour la dernière fois le {day}. Tes messages vont aussi à chaque place de cette liste, qu’un appareil l’occupe ou non. S’il n’en a ni associé ni dissocié à ce moment-là, demande-lui.',
   'Move to hidden chats': 'Déplacer dans les discussions masquées',
   'Move back to my chats': 'Remettre dans mes discussions',
+  'It stays the one chat you have with them, with the same key. Add them again among your chats and they write only there: this hidden chat hears nothing more from them. For a hidden chat apart from your other one, add them from inside the hidden chats.':
+    'Cela reste la seule discussion que tu as avec eux, avec la même clé. Si tu les ajoutes de nouveau à tes discussions, ils n’écriront plus que là : cette discussion cachée ne recevra plus rien d’eux. Pour une discussion cachée à part de l’autre, ajoute-les depuis les discussions cachées.',
+  'Make them one chat?': 'En faire une seule discussion ?',
+  'There is a chat with them there already. Moved, the two become one, with the messages of both, and it may take a message each way before they reach you again.':
+    'Il y a déjà une discussion avec eux là-bas. Déplacées, les deux n’en font plus qu’une, avec les messages des deux, et il faudra peut-être un message dans chaque sens avant que les leurs arrivent de nouveau.',
+  'Make one': 'En faire une',
   "The space's chats have no server queue yet: create it under Server there first.":
     'Les discussions de l’espace n’ont pas encore de file sur le serveur : crée-la d’abord sous Serveur, là-bas.',
   'Moved back to your chats.': 'Remise dans tes discussions.',

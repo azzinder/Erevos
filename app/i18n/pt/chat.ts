@@ -211,6 +211,12 @@ export const chat: Record<string, string> = {
   'The list of their linked devices last changed on {day}. Your messages go to each place in it too, used by a device or not. If they did not link or unlink one then, ask them.': 'A lista de dispositivos conectados do seu contato mudou pela última vez em {day}. Suas mensagens também vão para cada lugar dela, ocupado por um dispositivo ou não. Se ele não conectou nem desconectou nenhum nessa data, pergunte a ele.',
   'Move to hidden chats': 'Mover para conversas ocultas',
   'Move back to my chats': 'Voltar para minhas conversas',
+  'It stays the one chat you have with them, with the same key. Add them again among your chats and they write only there: this hidden chat hears nothing more from them. For a hidden chat apart from your other one, add them from inside the hidden chats.':
+    'Continua sendo a única conversa que você tem com eles, com a mesma chave. Se você os adicionar de novo às suas conversas, eles vão escrever só lá: esta conversa oculta não recebe mais nada deles. Para uma conversa oculta separada da outra, adicione-os de dentro das conversas ocultas.',
+  'Make them one chat?': 'Juntar em uma conversa?',
+  'There is a chat with them there already. Moved, the two become one, with the messages of both, and it may take a message each way before they reach you again.':
+    'Já existe uma conversa com eles lá. Ao mover, as duas viram uma, com as mensagens de ambas, e pode ser preciso uma mensagem de cada lado até as deles chegarem de novo.',
+  'Make one': 'Juntar',
   "The space's chats have no server queue yet: create it under Server there first.":
     'As conversas do espaço ainda não têm fila no servidor: crie-a primeiro em Servidor, lá.',
   'Moved back to your chats.': 'Movida de volta para suas conversas.',

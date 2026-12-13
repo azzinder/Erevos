@@ -43,3 +43,10 @@ test('the hidden place’s files never reach the space’s chats, nor the space�
   const shared = source('app/share.tsx');
   for (const own of ['hiddenCollection', 'openHiddenPlace', 'useOpenHiddenPlace', 'collectionPlaceNow']) assert.ok(!shared.includes(own), `share.tsx uses ${own}`);
 });
+
+test('#213: moving says it stays one chat, and a move onto a chat already there asks first', () => {
+  const chat = readFileSync('app/chat.tsx', 'utf8');
+  assert.match(chat, /\{t\('It stays the one chat you have with them, with the same key\./);
+  assert.match(chat, /checkMove\(identity, e2e, hiddenChats\);\s*\/\/[^\n]*\n\s*if \(hiddenChats\.record\(identity\) && !\(await choose\(t\('Make them one chat\?'\)/);
+  assert.match(chat, /checkMove\(identity, e2e, space\.e2e\);\s*\/\/[^\n]*\n\s*if \(space\.e2e\.record\(identity\) && !\(await choose\(t\('Make them one chat\?'\)/);
+});

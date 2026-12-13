@@ -3581,6 +3581,7 @@ what the places taken away hold.
    my chats** and **Move**. It goes with its messages, name, picture, look and imported chats, and its phone is told
    where to write.
 
+- **One chat, wherever it is:** a chat moved into hidden chats stays the one chat you have with them, with the same key. Added again among your chats, they write only there, and the hidden chat hears nothing more from them; moved back while you have a chat with them there, the two become one, and Erevos asks first. For a hidden chat apart from your other one, add them from inside the hidden chats: it has a key of its own.
 - **Server, Nostr and phones nearby:** hidden chats have their own server queue and their own keys. While they are open,
   or receive while closed, they also reach a contact's phone nearby, as your other chats do (see [Chat with a nearby
   phone](#nearby)), but other phones never carry them, and they never go over LoRa{~ or by SMS}.
