@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Home's top lines go up after unlocking too** (#219): just after the app was unlocked, Unread, the Ways and the
+  pinned faces stayed in view until the home was switched between List and Map. They now move up a moment after
+  home shows, as they do every other time.
 - **Touch phones** (#216): on two Android phones with NFC, Add a contact starts with Touch phones: hold them back
   to back for 2-3 seconds and each adds the other, already verified. The safety number checks by touch too, in
   place of photographing each other's code, and an Android tablet links to the phone by touching it. Only while

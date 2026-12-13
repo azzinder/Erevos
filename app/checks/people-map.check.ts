@@ -221,7 +221,15 @@ test('home: Unread, the Ways and the pinned faces move up out of sight a moment 
   // In the map and in the list, never in Clear view nor with a screen reader on.
   assert.match(home, /const topHides = !clear && !reader && \(tilesOn \|\| facesShown\);/);
   // Not if the list was touched first, nor when it is already at them or past them (FABLE! φ2).
-  assert.match(home, /if \(listTouched\.current \|\| topEnds <= 0 \|\| listAt\.current >= topEnds - 1\) return;\s*listRef\.current\?\.scrollToOffset\(\{ offset: topEnds, animated: moving \}\);/);
+  // Where the lines end is read when the time comes, never as it was when the time began: just
+  // unlocked, they are not measured yet (#219); a time that came too early is owed, and paid once they are.
+  assert.match(home, /topEndsNow\.current = topEnds;/);
+  assert.match(home, /const ends = topEndsNow\.current;\s*if \(listTouched\.current\) return;\s*if \(ends <= 0\) \{\s*hideOwed\.current = true;\s*return;\s*\}\s*if \(listAt\.current >= ends - 1\) return;\s*listRef\.current\?\.scrollToOffset\(\{ offset: ends, animated: moving \}\);/);
+  assert.match(home, /const settle = setTimeout\(hideTop, TOP_HIDES_AFTER\);/);
+  assert.match(home, /if \(!hideOwed\.current \|\| topEnds <= 0 \|\| listHigh <= 0\) return;/);
+  // Owed until its moment has passed: measured again within it, the moment begins again and is not lost (FABLE! φ1).
+  assert.match(home, /const soon = setTimeout\(\(\) => \{\s*hideOwed\.current = false;\s*hideTop\(\);\s*\}, 60\);\s*return \(\) => clearTimeout\(soon\);/);
+  assert.doesNotMatch(home, /listHigh <= 0\) return;\s*hideOwed\.current = false;/);
   assert.match(home, /onScrollBeginDrag=\{\(\) => \{\s*listTouched\.current = true;/);
   assert.match(home, /listAt\.current = event\.nativeEvent\.contentOffset\.y;/);
   // As a scroll of the list, with room to go up that far: a pull down brings them back.

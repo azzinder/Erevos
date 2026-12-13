@@ -1111,17 +1111,44 @@ function Home() {
   const reader = useScreenReader();
   const topHides = !clear && !reader && (tilesOn || facesShown);
   const mapHasPeople = mapShown && mapPeople.length > 0;
+  // Where the top lines end, as last measured: read when the time comes, so that a time that began
+  // before they were measured (home just unlocked, its rows still loading) still knows it (#219).
+  const topEndsNow = useRef(0);
+  topEndsNow.current = topEnds;
+  // The time came before the top lines were measured: they go up as soon as they are.
+  const hideOwed = useRef(false);
+  const hideTop = useCallback(() => {
+    const ends = topEndsNow.current;
+    if (listTouched.current) return;
+    if (ends <= 0) {
+      hideOwed.current = true;
+      return;
+    }
+    if (listAt.current >= ends - 1) return;
+    listRef.current?.scrollToOffset({ offset: ends, animated: moving });
+  }, [moving]);
   useEffect(() => {
     if (!topHides) return;
     listTouched.current = false;
-    const settle = setTimeout(() => {
-      if (listTouched.current || topEnds <= 0 || listAt.current >= topEnds - 1) return;
-      listRef.current?.scrollToOffset({ offset: topEnds, animated: moving });
-    }, TOP_HIDES_AFTER);
-    return () => clearTimeout(settle);
-    // topEnds is read when the time comes, not waited on: a card growing does not start it again.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- topEnds is read when the time comes
-  }, [topHides, mapHasPeople, show, moving]);
+    hideOwed.current = false;
+    const settle = setTimeout(hideTop, TOP_HIDES_AFTER);
+    return () => {
+      clearTimeout(settle);
+      hideOwed.current = false;
+    };
+    // A card growing does not start the time again: where the lines end is read when it comes.
+  }, [topHides, mapHasPeople, show, hideTop]);
+  useEffect(() => {
+    if (!hideOwed.current || topEnds <= 0 || listHigh <= 0) return;
+    // A moment for the list to take its room (topHidesRoom) before it goes up that far. Still owed
+    // until that moment has passed: lines measured again meanwhile (a card, the faces loading) only
+    // begin the moment again, and never lose it.
+    const soon = setTimeout(() => {
+      hideOwed.current = false;
+      hideTop();
+    }, 60);
+    return () => clearTimeout(soon);
+  }, [topEnds, listHigh, hideTop]);
   // The list always has room to go up that far, however few its chats (topHidesRoom): else it would
   // stop short, with the faces cut in half.
   const topRoom = topHides && topEnds > 0 && listHigh > 0 ? topHidesRoom(listHigh, topEnds) : null;
