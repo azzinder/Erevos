@@ -346,7 +346,7 @@ export type Role = 'primary' | 'linked' | null;
  * when its outbox had no room (0 if it had); `files`: photos and files left for it it has not taken.
  * On a linked device, for its phone: `same` is when the phone last asked, so all it sent before came.
  */
-export type DeviceInfo = { id: string; name: string; since: number; heard: number; linked: boolean; history: { done: number } | null; same: number; waits: number; behind: number; files: number };
+export type DeviceInfo = { id: string; name: string; since: number; heard: number; linked: boolean; history: { done: number } | null; same: number; waits: number; behind: number; full: boolean; files: number };
 
 /** What the links changed in the history: messages deleted, of a chat (`peer`) or one of its messages (`tag`). */
 export type LinkedChange = { gone: { peer: string; tag?: string }[] };
@@ -433,7 +433,7 @@ const isEmpty = (o: object | undefined) => !o || Object.keys(o).length === 0;
 // none or one. Not known, the place's key says none, which may not be so.
 type Here = { own: Relay; sends: Relay; place: Place; where: Where; keyed: boolean };
 // What is sealed for: a link, or another device directly.
-type Sealable = { conversation: string; outbox: string[]; marks?: Record<string, OutMark>; told: string; behind: number; key?: string; sealTo?: string; missed?: Missed; heard?: number; beats?: true; probe?: number; after?: true };
+type Sealable = { conversation: string; outbox: string[]; marks?: Record<string, OutMark>; told: string; behind: number; key?: string; sealTo?: string; missed?: Missed; heard?: number; beats?: true; probe?: number; after?: true; full?: true };
 type Taken = Awaited<ReturnType<Link['open']>>;
 // A photo or file told of with an envelope, left on the relay for the devices it goes to; `phone`: this phone is still to take it too.
 type Leaving = { from: FileFrom; phone: boolean };
@@ -844,9 +844,10 @@ export class Links implements Link, TakenFiles {
   devices(): DeviceInfo[] {
     const info = (peer: Peer): DeviceInfo => {
       const { id, name, since, heard, linked, history } = peer;
-      const same = this.data.primary ? (peer.hadAt ?? 0) : peer.probe && peer.had === peer.probe && !peer.after ? (peer.hadAt ?? 0) : 0;
+      // Never the same while behind: away or full, what was kept for it has not gone yet (FABLE! φ1).
+      const same = peer.behind ? 0 : this.data.primary ? (peer.hadAt ?? 0) : peer.probe && peer.had === peer.probe && !peer.after ? (peer.hadAt ?? 0) : 0;
       const files = this.data.primary ? 0 : this.data.left.filter((l) => l.devices.includes(id)).length;
-      return { id, name, since, heard, linked, history: history && { done: history.done }, same, waits: peer.outbox.length, behind: peer.behind, files };
+      return { id, name, since, heard, linked, history: history && { done: history.done }, same, waits: peer.outbox.length, behind: peer.behind, full: !!peer.full, files };
     };
     return this.data.primary ? [info(this.data.primary)] : this.data.devices.map(info);
   }
@@ -937,12 +938,15 @@ export class Links implements Link, TakenFiles {
     const asked = this.askedOf(peer, envelope);
     if (peer.outbox.length >= MAX_OUTBOX) {
       const missed = this.data.primary ? peer.missed : withMissed(peer.missed, envelope);
-      return { ...peer, behind: peer.behind || Date.now(), ...(missed ? { missed } : {}), ...(asked ? { after: true as const } : {}) };
+      // A linked device whose outbox is full is told so (My devices: something did not go); one only away is not.
+      const full = !this.data.primary && 'linked' in peer ? { full: true as const } : {};
+      return { ...peer, behind: peer.behind || Date.now(), ...full, ...(missed ? { missed } : {}), ...(asked ? { after: true as const } : {}) };
     }
     // A device away (it says it is there, and has not for AWAY): what the chats do is kept for it, from when it was last heard.
     if (!this.data.primary && isAway(peer, envelope, Date.now(), ownQueueReadAt(this.chats.e2e))) {
       const missed = withMissed(peer.missed, envelope);
-      return { ...peer, behind: peer.behind || peer.heard!, ...(missed ? { missed } : {}) };
+      // Not the same any more either (My devices, FABLE! φ1): what was sealed after the ask waits for it.
+      return { ...peer, behind: peer.behind || peer.heard!, ...(missed ? { missed } : {}), ...(asked ? { after: true as const } : {}) };
     }
     const key = peer.key || newPacketKey();
     let conversation = fromBase64(peer.conversation);
@@ -3897,7 +3901,7 @@ export class Links implements Link, TakenFiles {
       await this.run(async () => {
         const now = this.data.devices.find((p) => p.id === d.id);
         if (!now) return;
-        const { missed, ...was } = now;
+        const { missed, full: _full, ...was } = now;
         const contacts = await this.seal({ ...was, behind: 0 }, { k: 'contacts', all: true, list: this.contactsNow(), gone: [], link: this.ownLink() });
         // What was erased meanwhile, before the history from then, which says nothing of it.
         const erased = missed ? await this.seal(contacts, { k: 'erased', e: missed.e, a: missed.a }) : contacts;

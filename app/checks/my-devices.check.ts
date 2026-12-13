@@ -11,11 +11,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { type DeviceNow, moodOf, OPEN_FOR, overallOf, sharesOf } from '../lib/device-state';
+import { clockOf, type DeviceNow, moodOf, OPEN_FOR, overallOf, sharesOf } from '../lib/device-state';
 import { encodeOne, Parts } from '../lib/link-wire';
 
 const NOW = 1_800_000_000_000;
-const base: DeviceNow = { linked: true, heard: NOW - 60_000, history: null, same: 0, waits: 0, behind: 0, files: 0 };
+const base: DeviceNow = { linked: true, heard: NOW - 60_000, history: null, same: 0, waits: 0, behind: 0, full: false, files: 0 };
 const opts = { settings: true, sms: null, collection: null, accounts: false };
 
 test('the same only once the device said so; otherwise sent, not confirmed', () => {
@@ -35,7 +35,7 @@ test('what the phone knows for sure wins: history coming, files not taken, an ou
   assert.equal(overallOf({ ...base, history: { done: 40 } }, coming, NOW).words, 'Bringing over…');
   const files = sharesOf({ ...base, same: NOW, files: 2 }, opts);
   assert.equal(files[2].tone, 'waits');
-  const behind = { ...base, same: NOW, behind: NOW - 3_600_000 };
+  const behind = { ...base, same: 0, behind: NOW - 3_600_000, full: true };
   const late = sharesOf(behind, opts);
   assert.ok(late.every((s) => s.tone === 'warn'));
   assert.equal(overallOf(behind, late, NOW).tone, 'warn');
@@ -53,11 +53,33 @@ test('what does not go is said so, and never counts against all the same', () =>
   assert.ok(sharesOf(base, { ...opts, accounts: true }).some((s) => s.kind === 'accounts'));
 });
 
+test('away (closed a while) is not a problem: closed, and it gets what is new once it opens (FABLE! φ1)', () => {
+  const away = { ...base, heard: NOW - 4 * 3_600_000, behind: NOW - 4 * 3_600_000, full: false };
+  assert.equal(moodOf(away, NOW), 'closed');
+  const shares = sharesOf(away, opts);
+  assert.ok(shares.every((s) => s.tone === 'waits' && s.words === 'It gets what is new once it opens'));
+  const overall = overallOf(away, shares, NOW);
+  assert.equal(overall.tone, 'off');
+  assert.match(overall.words, /^Closed since /);
+});
+
+test('a time from another day says the day (FABLE! ν1)', () => {
+  const today = new Date(2026, 11, 13, 15, 0).getTime();
+  assert.doesNotMatch(clockOf(today - 3_600_000, today), /\s.*\s/);
+  assert.notEqual(clockOf(today - 2 * 86_400_000, today), clockOf(today - 2 * 86_400_000 + 2 * 86_400_000, today));
+  assert.ok(clockOf(today - 2 * 86_400_000, today).length > clockOf(today - 3_600_000, today).length);
+});
+
+test('the device page says the rest is the same only when it is (FABLE! φ2)', () => {
+  const src = readFileSync(new URL('../app/devices.tsx', import.meta.url), 'utf8');
+  assert.match(src, /shares\.every\(\(s\) => s\.tone === 'warn' \|\| s\.tone === 'ok' \|\| s\.tone === 'off'\) && shares\.some\(\(s\) => s\.tone === 'ok'\)\s*\? t\('\{what\}\. Everything else is the same/);
+});
+
 test('open while heard within its beat, closed after', () => {
   assert.equal(moodOf(base, NOW), 'open');
   const old = { ...base, heard: NOW - OPEN_FOR - 1 };
   assert.equal(moodOf(old, NOW), 'closed');
-  assert.equal(overallOf(old, sharesOf(old, opts), NOW).words, 'Closed');
+  assert.match(overallOf(old, sharesOf(old, opts), NOW).words, /^Closed since /);
 });
 
 test('the ask and the answer go over the link, and an envelope without a number asks nothing', () => {
@@ -69,6 +91,6 @@ test('the ask and the answer go over the link, and an envelope without a number 
   assert.equal(round({ k: 'had', p: 'x' }), null);
   assert.equal(round({ k: 'had', p: 0 }), null);
   const src = readFileSync(new URL('../lib/devices.ts', import.meta.url), 'utf8');
-  assert.match(src, /peer\.probe && peer\.had === peer\.probe && !peer\.after \? \(peer\.hadAt \?\? 0\) : 0/);
+  assert.match(src, /const same = peer\.behind \? 0 : this\.data\.primary \? \(peer\.hadAt \?\? 0\) : peer\.probe && peer\.had === peer\.probe && !peer\.after \? \(peer\.hadAt \?\? 0\) : 0;/);
   assert.match(src, /case 'had': \{[\s\S]{0,200}said\.p === now\.probe/);
 });

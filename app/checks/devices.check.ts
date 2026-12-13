@@ -41,6 +41,9 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
+import { moodOf } from '../lib/device-state';
+import { AWAY } from '../lib/siblings';
+import { ownQueueRead } from '../lib/own-read';
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { after, afterEach, test } from 'node:test';
@@ -624,6 +627,18 @@ test('a computer linked to the phone: codes, history, messages both ways, contac
   stopLook();
   stopLanguage();
   stopLan();
+
+  // My devices, a computer closed for the night (FABLE! φ1): the same before, then a message kept
+  // for it as it is away. Not the same any more, and not a problem either: closed.
+  await sameNow();
+  await reopenWith(pixel, (d) => ({ ...d, devices: d.devices.map((p) => ({ ...p, beats: true as const, heard: Date.now() - AWAY - 60 * 60_000 })) }));
+  ownQueueRead(pixel.chats.e2e);
+  await write(carol, account, 'while the computer is closed');
+  await take(pixel);
+  await pixel.links.settled();
+  const closed = pixel.links.devices()[0];
+  assert.deepEqual([closed.same, closed.behind > 0, closed.full], [0, true, false]);
+  assert.equal(moodOf(closed, Date.now()), 'closed');
 
   // Unlinked on the phone: the computer is told, and the account's chats leave it.
   assert.equal(await pixel.links.unlink(pixel.links.devices()[0].id), true);

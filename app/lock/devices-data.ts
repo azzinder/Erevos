@@ -110,6 +110,8 @@ export type Peer = {
   had?: number;
   hadAt?: number;
   after?: true;
+  /** On the primary: behind because its outbox was full, not only away; cleared as it is caught up on. */
+  full?: true;
 };
 
 /**
@@ -321,6 +323,7 @@ function checkedPeer(value: unknown, unmarked = false): Peer | null {
     ...(isTime(v.had) && v.had > 0 ? { had: v.had } : {}),
     ...(isTime(v.hadAt) && v.hadAt > 0 ? { hadAt: v.hadAt } : {}),
     ...(v.after === true ? { after: true as const } : {}),
+    ...(v.full === true ? { full: true as const } : {}),
   };
 }
 

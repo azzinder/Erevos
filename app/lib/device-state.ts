@@ -26,6 +26,8 @@ export type DeviceNow = {
   same: number;
   waits: number;
   behind: number;
+  /** Behind because its outbox was full (something did not go), not only away (closed for a while). */
+  full: boolean;
   files: number;
 };
 
@@ -55,21 +57,27 @@ export const SHARE_SHORT: Record<ShareKind, string> = {
   collection: mark('Collection'),
 };
 
-export function clockOf(ms: number): string {
-  return new Date(ms).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+/** The time, with the day before it when not today (FABLE! ν1: «14:05» from two days ago read as today). */
+export function clockOf(ms: number, now = Date.now()): string {
+  const at = new Date(ms);
+  const time = at.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  if (at.toDateString() === new Date(now).toDateString()) return time;
+  return `${at.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} ${time}`;
 }
 
 /** Open (heard lately), closed, still being linked, or behind (its outbox was full). */
 export function moodOf(device: DeviceNow, now: number): DeviceMood {
   if (!device.linked) return 'linking';
-  if (device.behind > 0) return 'problem';
+  // Full is a problem; only away (closed a while) is how a laptop is every night, and it is closed.
+  if (device.behind > 0) return device.full ? 'problem' : 'closed';
   return device.heard > 0 && now - device.heard < OPEN_FOR ? 'open' : 'closed';
 }
 
 /** What went over the link to it, by what the phone knows: the same, on its way, or behind. */
 function linkState(kind: ShareKind, device: DeviceNow): ShareState {
   if (!device.linked) return { kind, tone: 'waits', words: t('Waits for the link') };
-  if (device.behind > 0) return { kind, tone: 'warn', words: t('Behind since {time}: it gets what is new once it is on', { time: clockOf(device.behind) }) };
+  if (device.behind > 0 && device.full) return { kind, tone: 'warn', words: t('Behind since {time}: it gets what is new once it is on', { time: clockOf(device.behind) }) };
+  if (device.behind > 0) return { kind, tone: 'waits', words: t('It gets what is new once it opens') };
   if (device.same > 0) return { kind, tone: 'ok', words: t('The same · {time}', { time: clockOf(device.same) }) };
   if (device.waits > 0) return { kind, tone: 'waits', words: t('Waiting for the server') };
   return { kind, tone: 'waits', words: t('Sent, not confirmed yet') };
@@ -103,6 +111,6 @@ export function overallOf(device: DeviceNow, shares: ShareState[], now: number):
   if (shares.some((s) => s.tone === 'coming')) return { tone: 'coming', words: t('Bringing over…') };
   const going = shares.filter((s) => s.tone !== 'off');
   if (going.length > 0 && going.every((s) => s.tone === 'ok')) return { tone: 'ok', words: t('All the same') };
-  if (mood === 'closed' && device.heard > 0) return { tone: 'off', words: t('Closed') };
+  if (mood === 'closed' && device.heard > 0) return { tone: 'off', words: t('Closed since {time}', { time: clockOf(device.heard, now) }) };
   return { tone: 'waits', words: t('Not confirmed yet') };
 }
