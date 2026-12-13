@@ -12,6 +12,12 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **The map holds still on a computer** (#214): on a computer the People map could flicker for ever, its faces
+  drawn anew again and again, as the list's scroll bar came and went with the map's size. It now grows only
+  when its room grows by more than a scroll bar.
+- **Panes as wide as you want them**: on a computer, drag the edge between the list and the chat, or between the
+  chat and the details, to make either wider or narrower; the computer keeps it, the arrow keys move a focused
+  edge, and a double click puts it back. The chat between them always keeps its room.
 - **More room at the top of home**: a moment after home shows, as the map or as the list, Unread and Ways and the
   pinned faces move up out of sight by themselves, so more of the map or of the chats fits. A pull down brings
   them back; touched before that, or already scrolled past them, home stays as it is. Not in Clear view, nor

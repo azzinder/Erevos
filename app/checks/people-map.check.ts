@@ -229,3 +229,51 @@ test('home: Unread, the Ways and the pinned faces move up out of sight a moment 
   assert.match(home, /paddingBottom: insets\.bottom \+ barRoom \+ 120 \}, topRoom\]/);
   assert.match(home, /onLayout=\{\(event\) => setTopEnds\(Math\.round\(event\.nativeEvent\.layout\.y \+ event\.nativeEvent\.layout\.height\)\)\}/);
 });
+
+test('#214: a scroll bar coming and going on a computer does not make the map flicker', async () => {
+  const { mapSide, mapHeight, GROW_AFTER } = await import('../lib/people-map');
+  // The loop of his video: the list is too tall with the map at full width, so a bar of 15 comes;
+  // without the bar it is short enough, so the bar goes. The map must settle, not swing.
+  const pane = 400;
+  const bar = 15;
+  const view = 900;
+  const above = 380;
+  let side = 0;
+  let width = pane;
+  const sides: number[] = [];
+  for (let i = 0; i < 12; i++) {
+    side = mapSide(side, width);
+    sides.push(side);
+    const tall = above + mapHeight(side) + 120 > view + 8; // taller than the pane by a little, at full width only
+    width = tall ? pane - bar : pane;
+  }
+  assert.equal(new Set(sides.slice(4)).size, 1, sides.join(' '));
+  assert.ok(sides.includes(pane - bar), 'the bar did come once'); // else the case above would prove nothing
+  // A real change of the window still reaches it, both ways.
+  assert.equal(mapSide(380, 380 + GROW_AFTER + 1), 380 + GROW_AFTER + 1);
+  assert.equal(mapSide(380, 300), 300);
+  assert.match(read('components/people-map.tsx'), /setSide\(\(was\) => mapSide\(was, width\)\)/);
+});
+
+test('panes on a computer: their edges make them wider or narrower, the chat keeps its room (his word 12-13)', async () => {
+  const { paneWidth, PANE_LEAST, CHAT_LEAST, RAIL_ROOM, DETAILS_MOST } = await import('../lib/pane-widths');
+  for (const window of [1000, 1280, 1440, 1920, 3840]) {
+    for (const wanted of [0, 200, 320, 500, 900, 5000]) {
+      const list = paneWidth(wanted, window, 0, RAIL_ROOM);
+      assert.ok(list >= PANE_LEAST);
+      if (window - RAIL_ROOM - CHAT_LEAST >= PANE_LEAST) assert.ok(window - RAIL_ROOM - list >= CHAT_LEAST, `${window} ${wanted}`);
+      const details = paneWidth(wanted, window, list, RAIL_ROOM, DETAILS_MOST);
+      assert.ok(details <= Math.max(PANE_LEAST, DETAILS_MOST));
+    }
+  }
+  // Not moved: as before.
+  assert.equal(paneWidth(320, 1000, 0, RAIL_ROOM), 320);
+  assert.equal(paneWidth(340, 1440, 400, RAIL_ROOM, DETAILS_MOST), 340);
+  const home = read('app/index.tsx');
+  assert.match(home, /<PaneEdge side="left" width=\{shownListWidth\}/);
+  assert.match(read('app/chat.tsx'), /<PaneEdge side="right" width=\{shownDetailsWidth\}/);
+  // Only on a computer or a browser; kept as a width alone, never a name.
+  const edge = read('components/pane-edge.tsx');
+  assert.match(edge, /if \(Platform\.OS !== 'web'\) return null;/);
+  assert.match(read('lib/pane-widths.ts'), /localStorage\?\.setItem\(KEY\[key\], String\(Math\.round\(width\)\)\)/);
+});

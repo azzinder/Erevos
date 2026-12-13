@@ -161,7 +161,7 @@ poslana dolazi iz trake, tačkice „piše…“ skakuću, trake glasovne poruke
 mikrofona, a listovi iskaču odozdo.
 {~Na računaru, ili u prozoru preglednika širokom bar 1000 tačaka, traka stoji lijevo s **Podešavanjima** na dnu, a
 razgovor kontakta otvara se pored liste umjesto preko nje; od 1280 tačaka širine, **Detalji** kontakta stoje pored
-razgovora.}
+razgovora. Povuci rub između liste i razgovora, ili između razgovora i detalja, da jedno bude šire ili uže; računar to pamti, a dvostruki klik na rub ga vraća.}
 
 **Izgled:** pozdrav je velik i prelazi u boju naglaska; ako si dao svoje ime, pozdravlja te imenom. Ispod su dvije pločice jedna do druge: **Nepročitano** s malim svijetlim prstenom i **Putevi**, tačka za svaki put prema van, upaljena dok radi (dodirni za Puteve). Dok dijeliš gdje si, tamna pilula na samom vrhu to kaže; dodirni je da vidiš s kim. Sa staklom, kartice su duboko staklo, s ivicama osvijetljenim odozgo slijeva; tvoje poruke sjaje u boji naglaska, a tuđe su od stakla. Slika kontakta u njegovim detaljima i u pozivu ima svjetlosni oreol, koji polako diše tokom poziva dok su **Efekti kretanja** uključeni. Na telefonu s Androidom 12 ili novijim staklo je pravo staklo: ono što je iza donje trake, trake za poruku, gornje trake razgovora, kartica početnog ekrana i lista zamagli se, kao u pregledniku.
 

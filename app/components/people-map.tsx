@@ -20,7 +20,7 @@ import { handOverCall } from '../lib/call-handoff';
 import { press, tap } from '../lib/haptics';
 import { plural, t } from '../lib/i18n';
 import { rowTime, shownName, type InboxRow } from '../lib/inbox';
-import { MAP_RINGS, mapHeight, mapRows, NAME_ROOM, placeFaces, type MapFace } from '../lib/people-map';
+import { MAP_RINGS, mapHeight, mapRows, mapSide, NAME_ROOM, placeFaces, type MapFace } from '../lib/people-map';
 import { type TimeBand } from '../lib/clear-home';
 import { radius, space, withAlpha } from '../theme/colors';
 import { useMotion, useTheme } from '../theme/context';
@@ -72,6 +72,7 @@ export function PeopleMap({ rows, now, online, picked, onPick, onOpen, onLong, o
   const moving = useMotion();
   const reader = useScreenReader();
   const [side, setSide] = useState(0);
+  const [room, setRoom] = useState(0);
   const { shown, more: beyond } = useMemo(() => mapRows(rows.filter((row) => !row.invited)), [rows]);
   // Those a ring had no room for go to the next ring out, or past the last into «+N more».
   const { faces, left } = useMemo(() => (side > 0 ? placeFaces(shown, now, side) : { faces: [], left: [] }), [shown, now, side]);
@@ -159,11 +160,16 @@ export function PeopleMap({ rows, now, online, picked, onPick, onOpen, onLong, o
   return (
     <View style={{ gap: space.md }}>
       <View
-        onLayout={(event: LayoutChangeEvent) => setSide(Math.round(event.nativeEvent.layout.width))}
+        onLayout={(event: LayoutChangeEvent) => {
+          const width = event.nativeEvent.layout.width;
+          setRoom(Math.round(width));
+          setSide((was) => mapSide(was, width));
+        }}
         style={{ alignSelf: 'stretch', height: side ? mapHeight(side) : undefined, aspectRatio: side ? undefined : 1 }}
       >
         {side > 0 ? (
-          <>
+          // In the middle of its room, when the room is a little wider than the map (mapSide).
+          <View style={{ position: 'absolute', top: 0, bottom: 0, width: side, left: Math.max(0, Math.round((room - side) / 2)) }}>
             <Svg width={side} height={side} style={{ position: 'absolute' }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
               {MAP_RINGS.map((ring) => (
                 <Circle
@@ -207,7 +213,7 @@ export function PeopleMap({ rows, now, online, picked, onPick, onOpen, onLong, o
                 }),
               ];
             })}
-          </>
+          </View>
         ) : null}
       </View>
       {more > 0 ? (

@@ -160,7 +160,7 @@ messages rise in, one you send comes up from the bar, the dots of typing… hop,
 a slow light goes round the microphone, and sheets spring up from below.
 {~On a computer, or a browser window at least 1000 points wide, the bar stands at the left with **Settings** at its foot,
 and a contact's chat opens beside the list instead of over it; from 1280 points wide, the contact's
-**Details** stand beside the chat.}
+**Details** stand beside the chat. Drag the edge between the list and the chat, or between the chat and the details, to make either wider or narrower; the computer keeps it, and a double click on the edge puts it back.}
 
 **The look:** the greeting is large and fades into the accent; once you have given your name, it greets you by your first name. Under it, two tiles side by side: **Unread** with a small lit ring, and **Ways**, a dot for each way out, lit while it works (tap it for the Ways). While you share where you are, a dark pill at the very top says so; tap it to see with whom. Under glass the cards are deep glass, their edges lit from the top left; your messages shine in the accent and theirs are glass. A contact's picture in its details and in a call has a halo of light, which breathes slowly during a call while **Motion effects** are on. On a phone with Android 12 or later the glass is real glass too: what lies behind the bottom bar, the message bar, a chat’s top bar, the home’s cards and a sheet is blurred, as in a browser.
 

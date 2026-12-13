@@ -35,7 +35,9 @@ import { ClearHomeTop, ClearProblemCard, ClearRowButton } from '../components/cl
 import { clearProblem, inTimeBands, type TimeBand } from '../lib/clear-home';
 import { GradientWords, LiveIsland, PinnedFaces, SummaryCards, type FacesEnd } from '../components/home-top';
 import { LockSign, ShortcutTile } from '../components/shortcut-tile';
-import { FABS_NAMED_WIDTH, SIDE_FAB_ICON, SPLIT_WIDTH, listWidth } from '../lib/bottom-bar';
+import { FABS_NAMED_WIDTH, PANEL_WIDTH, SIDE_FAB_ICON, SPLIT_WIDTH, listWidth } from '../lib/bottom-bar';
+import { DETAILS_WIDTH, paneWidth, RAIL_ROOM, setPaneWidth, usePaneWidth } from '../lib/pane-widths';
+import { PaneEdge } from '../components/pane-edge';
 import { greeting, splitPinned } from '../lib/home-summary';
 import { ListSection, Services, type Service } from '../components/services';
 import { SmsActions, type SmsTarget } from '../components/sms-actions';
@@ -342,6 +344,11 @@ function Home() {
   // A wide screen, the computer's or a browser's (#139 Δ3): the bar stands at the left, the list
   // beside it, and a chat opens in the pane beside the list instead of a screen of its own.
   const split = Platform.OS === 'web' && windowWidth >= SPLIT_WIDTH;
+  // The list's width beside the chat, moved by its edge and kept on this computer (lib/pane-widths.ts).
+  const keptList = usePaneWidth('list');
+  const keptDetails = usePaneWidth('details');
+  const detailsRoom = windowWidth >= PANEL_WIDTH ? (keptDetails ?? DETAILS_WIDTH) : 0;
+  const shownListWidth = paneWidth(keptList ?? listWidth(windowWidth), windowWidth, detailsRoom, RAIL_ROOM);
   const [paneContact, setPaneContact] = useState<string | null>(null);
   /** On a wide screen, a contact's chat opens in the pane; anything else as its own screen. */
   const openOf = (row: InboxRow): (() => void) | undefined => {
@@ -1340,7 +1347,7 @@ function Home() {
   return (
     <View style={styles.split}>
     {split ? <SideRail current="messages" unread={tabUnread(allRows ?? [], 'all')} /> : null}
-    <View style={split ? [styles.splitList, { width: listWidth(windowWidth) }] : styles.splitWhole}>
+    <View style={split ? [styles.splitList, { width: shownListWidth }] : styles.splitWhole}>
     <KeyboardPaddedView inset={insets.bottom} style={styles.container}>
       {walled && moving ? <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.background, opacity: veil }]} /> : null}
       {/* A swipe to the side goes to the chip beside (All messages, SMS, Erevos, Matrix, XMPP, Public, Nostr), on the rows too:
@@ -1770,6 +1777,7 @@ function Home() {
         </Pressable>
       </Sheet>
     </KeyboardPaddedView>
+    {split ? <PaneEdge side="left" width={shownListWidth} onWidth={(width) => setPaneWidth('list', paneWidth(width, windowWidth, detailsRoom, RAIL_ROOM))} onReset={() => setPaneWidth('list', null)} /> : null}
     </View>
     {split ? (
       <View style={styles.pane}>

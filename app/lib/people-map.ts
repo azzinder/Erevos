@@ -47,6 +47,19 @@ const WORD_ROOM = { width: 128, height: 24 };
 /** How far a name may reach past the map's side, into the screen's margin. */
 const EDGE = 10;
 /** How tall the map is: its side, and room for the names under the lowest faces. */
+/** How much wider the map's room must grow before the map grows with it, dp: more than a scroll bar takes. */
+export const GROW_AFTER = 24;
+/**
+ * The map's side for the width its room has now (#214). Narrower: at once. Wider by only a little:
+ * not, as on a computer a scroll bar coming and going is that much, and the map growing makes the
+ * list taller, which brings the bar, which narrows the room, which shrinks the map, which takes the
+ * bar away: the map flickered for ever, its faces drawn anew each time.
+ */
+export function mapSide(was: number, width: number): number {
+  const now = Math.round(width);
+  if (was <= 0 || now < was || now - was > GROW_AFTER) return now;
+  return was;
+}
 export function mapHeight(side: number): number {
   return side + NAME_ROOM.height;
 }

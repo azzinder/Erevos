@@ -167,7 +167,7 @@ sobem, a que você envia vem da barra, os pontos de “digitando…” saltam, a
 enquanto toca, uma luz lenta gira em volta do microfone e os painéis sobem de baixo.
 {~Num computador, ou numa janela do navegador com pelo menos 1000 pontos de largura, a barra fica à esquerda com
 **Configurações** embaixo, e a conversa de um contato abre ao lado da lista em vez de por cima; a partir de 1280 pontos de largura, os **Detalhes** do
-contato ficam ao lado da conversa.}
+contato ficam ao lado da conversa. Arrasta a borda entre a lista e a conversa, ou entre a conversa e os detalhes, para deixar um mais largo ou mais estreito; o computador guarda-o, e um duplo clique na borda repõe-no.}
 
 **A aparência:** a saudação é grande e se funde na cor de destaque; se você deu seu nome, ela cumprimenta você pelo primeiro nome. Embaixo, dois blocos lado a lado: **Não lidas** com um pequeno anel iluminado e **Caminhos**, um ponto para cada caminho de saída, aceso enquanto funciona (toque para ver os Caminhos). Enquanto você compartilha onde está, uma pílula escura bem no alto diz isso; toque para ver com quem. Com vidro, os cartões são vidro profundo, com as bordas iluminadas de cima à esquerda; suas mensagens brilham no destaque e as dos outros são de vidro. A foto de um contato nos detalhes dele e numa chamada tem um halo de luz, que respira devagar durante a chamada enquanto os **Efeitos de movimento** estão ligados. Num celular com Android 12 ou mais novo o vidro é vidro de verdade: o que fica atrás da barra de baixo, da barra de mensagem, da barra de cima de uma conversa, dos cartões da tela inicial e de uma folha fica desfocado, como num navegador.
 
