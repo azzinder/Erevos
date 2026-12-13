@@ -46,4 +46,5 @@ export const nfcTouchText: Record<string, string> = {
   "Added on this phone, but the other phone may not have taken yours. Touch the phones again, or let it scan your QR code.": "Añadido en este teléfono, pero puede que el otro teléfono no haya tomado el tuyo. Toca los teléfonos de nuevo, o deja que escanee tu código QR.",
   "Verified by touch": "Verificado al tocar",
   "This phone could not start touching. Use the QR code instead.": "Este teléfono no pudo empezar a tocar. Usa el código QR.",
+  "Its link came from the phone you touched. What you write to each other is end-to-end encrypted.": "Su enlace vino del teléfono que tocaste. Lo que os escribís está cifrado de extremo a extremo.",
 };

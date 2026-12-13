@@ -756,6 +756,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   doorNow.current = door;
   // You are connected, where the doors end: who was just added.
   const [joined, setJoined] = useState<string | null>(null);
+  // The contact just added by touch got theirs, but theirs never said it took this one's (#216).
+  const [joinedOneWay, setJoinedOneWay] = useState(false);
   // Near me's own QR code: the contact link's, once an invite could not be made (with no internet, say).
   const [nearPlain, setNearPlain] = useState(false);
   // Under For advanced users: which way in shows what it needs, for a phone with no relay yet, and
@@ -1451,6 +1453,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const page = doorNow.current;
     if (!here && page !== 'root' && page !== 'touch' && page !== 'near' && page !== 'far' && page !== 'code') return false;
     setJoined(identity);
+    setJoinedOneWay(false);
     setDoor('done');
     return true;
   }
@@ -6443,7 +6446,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       if (!identity || !e2e) return;
       await e2e.markVerified(identity, Date.now(), by).catch(() => undefined);
       setContacts(e2e.contacts());
-      if (oneWay) setNote(t('Added on this phone, but the other phone may not have taken yours. Touch the phones again, or let it scan your QR code.'));
+      // Said on You are connected, with what to do (FABLE! φ1), and in the note where that page is not shown.
+      if (oneWay) {
+        setJoinedOneWay(true);
+        setNote(t('Added on this phone, but the other phone may not have taken yours. Touch the phones again, or let it scan your QR code.'));
+      }
     });
   }
 
@@ -8868,6 +8875,16 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   name={contacts.find((c) => c.identity === joined)?.name ?? ''}
                   onName={(name) => void nameJoined(joined, name)}
                   verified={!!e2e?.verifiedAt(joined)}
+                  by={e2e?.verifiedBy(joined) || undefined}
+                  oneWay={joinedOneWay}
+                  onTouchAgain={() => {
+                    setJoinedOneWay(false);
+                    openDoor('touch');
+                  }}
+                  onShowQr={() => {
+                    setJoinedOneWay(false);
+                    openDoor('link');
+                  }}
                   onWrite={() => setSelected(`${CONTACT_PREFIX}${joined}`)}
                   onAnother={leaveDoor}
                 />

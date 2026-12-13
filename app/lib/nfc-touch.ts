@@ -58,7 +58,7 @@ export function useNfcTouch(text: string | null, want: TouchKind[], round = 0): 
     const over = setTimeout(() => {
       appState.remove();
       device?.nfcTouchStop?.();
-      setState('ended');
+      setState((now) => (now === 'failed' ? now : 'ended'));
     }, TOUCH_LASTS_MS);
     return () => {
       clearTimeout(over);

@@ -177,12 +177,18 @@ export function Rest({ rows }: { rows: { title: string; onPress: () => void }[] 
  * here, which the other phone may have said and the owner may change, then writing to them or
  * adding someone else.
  */
-export function Joined({ face, name, verified = false, onName, onWrite, onAnother, children }: {
+export function Joined({ face, name, verified = false, by, oneWay = false, onTouchAgain, onShowQr, onName, onWrite, onAnother, children }: {
   face: ReactNode;
   /** Their name here now: what the field starts with. */
   name: string;
   /** Whether they are checked in person already: added beside this phone by the same pictures (#134). */
   verified?: boolean;
+  /** How: 'touch', the phones touched (#216), said as such and not as «surely them». */
+  by?: 'touch';
+  /** By touch, theirs came but theirs never said it took this one's: said, with touching again or the QR code. */
+  oneWay?: boolean;
+  onTouchAgain?: () => void;
+  onShowQr?: () => void;
   /** The name as typed, kept as the field is left. */
   onName: (name: string) => void;
   onWrite: () => void;
@@ -209,11 +215,22 @@ export function Joined({ face, name, verified = false, onName, onWrite, onAnothe
       </Text>
       <View style={[styles.state, { borderRadius: radius.chip, backgroundColor: verified ? withAlpha(colors.success, 0.16) : colors.surfaceAlt }]}>
         <Text variant="label" color={verified ? colors.success : colors.textMuted}>
-          {verified ? `✓ ${t('Verified')}` : t('Added')}
+          {verified ? `✓ ${by === 'touch' ? t('Verified by touch') : t('Verified')}` : t('Added')}
         </Text>
       </View>
+      {oneWay ? (
+        <View style={[styles.oneWay, { borderRadius: radius.lg, borderColor: colors.warning, backgroundColor: withAlpha(colors.warning, 0.1) }]}>
+          <Text>{t('Added on this phone, but the other phone may not have taken yours. Touch the phones again, or let it scan your QR code.')}</Text>
+          <Row wrap style={styles.buttons}>
+            {onTouchAgain ? <Button title={t('Touch again')} onPress={onTouchAgain} /> : null}
+            {onShowQr ? <Button title={t('Show my QR code')} kind="secondary" onPress={onShowQr} /> : null}
+          </Row>
+        </View>
+      ) : null}
       <Text tone="muted" style={styles.center}>
-        {verified
+        {verified && by === 'touch'
+          ? t('Its link came from the phone you touched. What you write to each other is end-to-end encrypted.')
+          : verified
           ? t('Verified in person, so it is surely them. What you write to each other is end-to-end encrypted.')
           : t('What you write to each other is end-to-end encrypted. To be sure it is them, verify when you meet: in the chat, tap their name, then Safety number.')}
       </Text>
@@ -245,6 +262,12 @@ export function Joined({ face, name, verified = false, onName, onWrite, onAnothe
 }
 
 const styles = StyleSheet.create({
+  oneWay: {
+    alignSelf: 'stretch',
+    borderWidth: 1,
+    padding: space.md,
+    gap: space.sm,
+  },
   state: {
     alignSelf: 'center',
     paddingVertical: space.xs,

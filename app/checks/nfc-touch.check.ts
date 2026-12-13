@@ -123,3 +123,14 @@ test('a contact by touch is marked so, its note says touching, and one way only 
   assert.match(read('lib/e2e.ts'), /verifiedBy\(identity: string\): 'touch' \| ''/);
   assert.match(read('lock/e2e-data.ts'), /v\.verifiedBy === 'touch' \? \{ verifiedBy: 'touch' as const \}/);
 });
+
+test('You are connected says by touch, not «surely them», and one way only on the page itself (FABLE! φ1)', () => {
+  const doors = read('components/new-chat-doors.tsx');
+  assert.match(doors, /by === 'touch' \? t\('Verified by touch'\) : t\('Verified'\)/);
+  assert.match(doors, /verified && by === 'touch'\s+\? t\('Its link came from the phone you touched\./);
+  assert.match(doors, /\{oneWay \? \(/);
+  assert.match(doors, /t\('Touch again'\)/);
+  const chat = read('app/chat.tsx');
+  assert.match(chat, /by=\{e2e\?\.verifiedBy\(joined\) \|\| undefined\}\s+oneWay=\{joinedOneWay\}/);
+  assert.match(read('lib/nfc-touch.ts'), /now === 'failed' \? now : 'ended'/);
+});
