@@ -176,9 +176,7 @@ export function MatrixBubble({ message, me, sender, answered, names, onVote, onT
             )}
             {onThread && message.threadCount ? (
               <Pressable onPress={onThread} accessibilityRole="button" hitSlop={6}>
-                <Text variant="caption" color={mine ? colors.text : colors.accentText}>
-                  {plural(message.threadCount, '{n} answer in the thread', '{n} answers in the thread')}
-                </Text>
+                <InsideAccent>{plural(message.threadCount, '{n} answer in the thread', '{n} answers in the thread')}</InsideAccent>
               </Pressable>
             ) : null}
             <Text variant="caption" tone="faint">
@@ -424,5 +422,15 @@ function LockedPart({ onAsk }: { onAsk?: () => Promise<boolean> }) {
         </Text>
       ) : null}
     </View>
+  );
+}
+
+/** A caption in the accent's ink as the bubble it is in reads it (BubbleInks): the words' in ours, stepped on theirs (#178). */
+function InsideAccent({ children }: { children: string }) {
+  const colors = useColors();
+  return (
+    <Text variant="caption" color={colors.accentText}>
+      {children}
+    </Text>
   );
 }
