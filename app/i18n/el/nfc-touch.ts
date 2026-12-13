@@ -1,0 +1,40 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// The Greek of Touch phones (#216, lib/nfc-touch.ts, components/touch-phones.tsx) (i18n/el/index.ts).
+export const nfcTouchText: Record<string, string> = {
+  "Touch phones": "Άγγιξε τα κινητά",
+  "Added already verified. Both phones have to be Android.": "Μπαίνει αμέσως επαληθευμένη. Και τα δύο κινητά πρέπει να είναι Android.",
+  "On the other phone: Erevos → Add a contact → Touch phones. Hold them together for 2-3 seconds.": "Στο άλλο κινητό: Erevos → Προσθήκη επαφής → Άγγιξε τα κινητά. Κράτα τα μαζί 2-3 δευτερόλεπτα.",
+  "You verified {name}": "Εσύ επαλήθευσες {name}",
+  "You verified them": "Εσύ τους επαλήθευσες",
+  "{name} is verifying you…": "{name} σε επαληθεύει…",
+  "They are verifying you…": "Σε επαληθεύουν…",
+  "It matches: no one is in between. Both phones are marked checked.": "Ταιριάζει: κανείς δεν είναι στη μέση. Και τα δύο κινητά σημειώθηκαν ελεγμένα.",
+  "It does not match. Someone may be in between, or the other phone shows another chat. Compare the safety numbers, and ask them.": "Δεν ταιριάζει. Μπορεί κάποιος να είναι στη μέση, ή το άλλο κινητό δείχνει άλλη συνομιλία. Σύγκρινε τους αριθμούς ασφαλείας και ρώτα τους.",
+  "That code is from a newer Erevos. Update Erevos, then touch again.": "Αυτός ο κωδικός είναι από νεότερο Erevos. Ενημέρωσε το Erevos και άγγιξε ξανά.",
+  "On the other phone: this chat → Safety number → Touch phones.": "Στο άλλο κινητό: αυτή η συνομιλία → Αριθμός ασφαλείας → Άγγιξε τα κινητά.",
+  "Compare QR codes instead.": "Σύγκρινε κωδικούς QR αντί γι’ αυτό.",
+  "The phone took the code. Compare the numbers on both.": "Το κινητό πήρε τον κωδικό. Σύγκρινε τους αριθμούς και στα δύο.",
+  "On the phone: My devices → Link a new device → Touch the phones.": "Στο κινητό: Οι συσκευές μου → Σύνδεση νέας συσκευής → Άγγιξε τα κινητά.",
+  "The phone is here": "Το κινητό είναι εδώ",
+  "The phone is taking the code…": "Το κινητό παίρνει τον κωδικό…",
+  "On the tablet: Erevos → Link to my phone. Hold them together for 2-3 seconds.": "Στο tablet: Erevos → Σύνδεση με το τηλέφωνό μου. Κράτα τα μαζί 2-3 δευτερόλεπτα.",
+  "This phone has its code": "Αυτό το κινητό έχει τον κωδικό του",
+  "The tablet is giving its code…": "Το tablet δίνει τον κωδικό του…",
+  "For a computer or a browser: scan the code it shows.": "Για υπολογιστή ή browser: σάρωσε τον κωδικό που δείχνει.",
+  "Tablet or another phone: touch them": "Tablet ή άλλο κινητό: άγγιξέ τα",
+  "Hold them back to back. On the tablet open Erevos → Link to my phone. For a computer or a browser, the QR code stays.": "Ακούμπησέ τα πλάτη με πλάτη. Στο tablet άνοιξε Erevos → Σύνδεση με το τηλέφωνό μου. Για υπολογιστή ή browser μένει ο κωδικός QR.",
+  "Touch the phones": "Άγγιξε τα κινητά",
+  "{what}: done": "{what}: έγινε",
+  "Don’t move them apart…": "Μην τα απομακρύνεις…",
+  "Or scan a QR code": "Ή σάρωσε QR",
+  "For an iPhone, a computer, or if NFC does not work.": "Για iPhone, υπολογιστή, ή αν δεν πιάνει το NFC.",
+  "NFC is off": "Το NFC είναι κλειστό",
+  "To connect by touching, turn on NFC on this phone. The same has to be done on the other one.": "Για να συνδεθείτε με άγγιγμα, άνοιξε το NFC σε αυτό το κινητό. Το ίδιο πρέπει να γίνει και στο άλλο.",
+  "Turn on NFC": "Άνοιξε το NFC",
+  "Put the phones back to back": "Ακούμπησε τα κινητά πλάτη με πλάτη",
+  "NFC on": "NFC ανοιχτό",
+  "Screen unlocked": "Οθόνη ξεκλείδωτη",
+};

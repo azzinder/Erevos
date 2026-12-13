@@ -1,0 +1,89 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// Touch phones (#216, lib/nfc-touch.ts, NfcTouch.kt): what two phones give each other when they
+// touch reads back as given, only of the kinds the screen asks for, never too long, and the Android
+// side answers only Erevos's own application, with the phone unlocked.
+// Run with: npm run check
+/// <reference types="node" />
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+import { MAX_TOUCH, readTouched, touchText } from '../lib/nfc-touch-text';
+
+import { ROOT } from './words';
+
+const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
+const native = 'modules/erevos-device/android/src/main';
+
+test('a contact, a check code and a device code read back as given', () => {
+  const link = 'https://erevos.app/c#abc123';
+  assert.deepEqual(readTouched(touchText('c', link, 'Νεκτάριος')), { kind: 'c', what: link, name: 'Νεκτάριος' });
+  assert.deepEqual(readTouched(touchText('v', '12345 67890')), { kind: 'v', what: '12345 67890', name: '' });
+  assert.deepEqual(readTouched(touchText('d', 'erevos-link:xyz')), { kind: 'd', what: 'erevos-link:xyz', name: '' });
+  assert.deepEqual(readTouched(touchText('p', '')), { kind: 'p', what: '', name: '' });
+  // A name that says ':' or '{' stays only a name.
+  assert.equal(readTouched(touchText('c', link, 'a:b {"l":"x"}'))?.name, 'a:b {"l":"x"}');
+  assert.equal(readTouched(touchText('c', link, 'x'.repeat(200)))?.name.length, 64);
+});
+
+test('anything else reads as nothing', () => {
+  for (const wrong of [
+    '',
+    'hello',
+    'EREVOST1:',
+    'EREVOST1:x:abc',
+    'EREVOST2:v:123',
+    'EREVOST1:v:',
+    'EREVOST1:d:',
+    'EREVOST1:c:',
+    'EREVOST1:c:not json',
+    'EREVOST1:c:null',
+    'EREVOST1:c:{"n":"no link"}',
+    'EREVOST1:c:{"l":""}',
+    'EREVOST1:c:{"l":5}',
+    'EREVOST1:vv:123',
+  ]) {
+    assert.equal(readTouched(wrong), null, wrong);
+  }
+  assert.equal(readTouched(touchText('v', 'x'.repeat(MAX_TOUCH))), null);
+  assert.ok(readTouched(touchText('v', 'x'.repeat(MAX_TOUCH - 11))));
+});
+
+test('Android answers only Erevos’s own application, unlocked, and only Android’s NFC service reaches it', () => {
+  const xml = read(`${native}/res/xml/erevos_nfc_touch.xml`);
+  assert.match(xml, /requireDeviceUnlock="true"/);
+  assert.match(xml, /<aid-filter android:name="F0455245564F5354" \/>/);
+  const manifest = read(`${native}/AndroidManifest.xml`);
+  assert.match(
+    manifest,
+    /android:name="expo\.modules\.erevosdevice\.NfcTouch"\s+android:exported="true"\s+android:permission="android\.permission\.BIND_NFC_SERVICE"/,
+  );
+  assert.match(manifest, /android:resource="@xml\/erevos_nfc_touch"/);
+  const kt = read(`${native}/java/expo/modules/erevosdevice/NfcTouch.kt`);
+  // The same application on both sides, and the same steps: PUT in pieces, the last marked, then GET.
+  assert.match(kt, /AID = byteArrayOf\(0xF0\.toByte\(\), 0x45, 0x52, 0x45, 0x56, 0x4F, 0x53, 0x54\)/);
+  assert.match(kt, /PUT = 0x10\.toByte\(\)/);
+  assert.match(kt, /PUT_LAST = 0x11\.toByte\(\)/);
+  assert.match(kt, /GET = 0x20\.toByte\(\)/);
+  // As long as lib/nfc-touch.ts takes, and nothing held after the screen goes or time runs out.
+  assert.match(kt, new RegExp(`MAX = ${MAX_TOUCH}\\b`));
+  assert.match(kt, /fun stop\(\) \{\s+held = null/);
+  assert.match(kt, /SystemClock\.elapsedRealtime\(\) > until/);
+  // Nothing answered while not held.
+  assert.match(kt, /current\(\)/);
+});
+
+test('the screens take only the kind each asks for', () => {
+  const chat = read('app/chat.tsx');
+  assert.match(chat, /touchText\('c'/);
+  assert.match(chat, /touchText\('v'/);
+  const devices = read('app/devices.tsx');
+  assert.match(devices, /touchText\('d'/);
+  assert.match(devices, /touchText\('p'/);
+  const lib = read('lib/nfc-touch.ts');
+  assert.match(lib, /wanted\.current\.includes\(/);
+});

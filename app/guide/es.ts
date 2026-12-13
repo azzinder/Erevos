@@ -884,6 +884,8 @@ de teléfono ni tu email para contactarte: quien tenga tu enlace de contacto pue
    el código pequeño y el NFC está activado en Android, el otro teléfono lo toma si apoyas su parte trasera contra la
    del tuyo. Solo funciona con Erevos en primer plano, no en segundo plano, y nunca con el código QR grande.
 
+**Tocar los teléfonos**, en Android con NFC, aparece primero en **Añadir un contacto** cuando este teléfono puede hacerlo. Tócalo en los dos teléfonos y júntalos espalda con espalda, desbloqueados, durante 2-3 segundos: con un toque cada uno da al otro su enlace de contacto, y cada uno añade al otro ya **Verificado**, como con las imágenes de **Está a mi lado**. Solo responde un teléfono con esa página abierta, solo mientras Erevos está delante con la pantalla desbloqueada, y como mucho 10 minutos. Con el NFC apagado, **Activar el NFC** abre los ajustes de Android. **O escanea un código QR**, debajo, es para un iPhone, un ordenador o cuando el NFC no capta.
+
 Elijas la forma que elijas, termina en **Estáis conectados**: su imagen, **Su nombre en tus chats**, que su teléfono
 puede haber dicho y que puedes cambiar, y **Escribir un mensaje** o **Añadir a otra persona**. El chat nuevo aparece
 en la pantalla de inicio con el nombre **contacto** y los primeros caracteres de su clave, hasta que tenga un nombre:
@@ -1147,6 +1149,8 @@ con el tuyo. Cuando coincide, la fila dice **Comprobado en persona**. Cada telé
 persona**, con el día, se queda hasta que toques **Quitar la marca**. Se queda en este teléfono, va con el chat cuando
 entra en los chats ocultos o sale de ellos, y no se pasa a tus dispositivos vinculados. Un código de un Erevos más
 nuevo lo dice: actualiza Erevos y haz la foto de nuevo.
+
+En Android con NFC puedes tocar en vez de fotografiar: debajo del número, toca **Tocar los teléfonos** en los dos teléfonos y júntalos espalda con espalda. Cada teléfono comprueba el código del otro con las claves que tiene, como con una foto, y dice **Comprobado en persona** cuando coincide; si no, lo dice, y puede que alguien esté en medio. **O escanea un código QR** vuelve a los códigos.
 
 **Por qué:** el código solo lleva un hash de vuestras dos claves, en un orden que distingue los dos teléfonos, así que
 una foto de tu propia pantalla no comprueba nada, y una foto del código no dice quiénes sois a quien no tenga ya las
@@ -4800,6 +4804,8 @@ Para vincular un ordenador:
 4. Solo así el ordenador muestra también un código: si es el del teléfono, toca **Coinciden**. Si no, toca **No
    coinciden**: puede que otra persona leyera su código QR, y no le llegó nada. Los chats ocultos se vinculan solo así,
    desde dentro, con el código completo.
+
+Una tableta Android, u otro teléfono Android, también se vincula tocando. En la tableta, toca **Vincular un dispositivo nuevo**, luego **Vincular de otra forma** y **Vincular a mi teléfono**; en el teléfono, toca **Vincular un dispositivo nuevo** y luego **Tocar los teléfonos** bajo **Tableta u otro teléfono: tócalos**, y junta los dos espalda con espalda. El teléfono toma el código de la tableta como si lo hubiera escaneado, y el resto va como en 3 y 4: comparáis en los dos el código de cuatro grupos de cinco dígitos. Un ordenador o un navegador mantiene el código QR.
 
 Los chats llegan entonces al ordenador, y tras ellos los mensajes elegidos.
 

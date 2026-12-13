@@ -9,6 +9,8 @@ export type DeviceEvents = {
   onPlace: (event: { lat?: number; lon?: number; acc?: number; age?: number; error?: 'timeout' }) => void;
   /** Where the phone is now, while live location follows it (startLivePlace): `acc` metres, -1 when not said, `alt` metres, under -99999 when not said, `at` ms; or that it `stopped` (Stop on its notice), or an `error`. */
   onLivePlace: (event: { lat?: number; lon?: number; acc?: number; alt?: number; at?: number; stopped?: boolean; error?: 'permission' | 'off' }) => void;
+  /** Touch phones (nfcTouchStart): what the other phone holds, `got`, or that it took this one's, `gave`. Missing in a build before it. */
+  onNfcTouch: (event: { got?: string; gave?: boolean }) => void;
 };
 
 /**
@@ -55,6 +57,12 @@ type Device = {
   nfcStop?(): void;
   /** Whether this phone can give a link by NFC: 'on', 'off' (NFC off in Android's settings) or 'none'. Missing in a build before it. */
   nfcState?(): 'on' | 'off' | 'none';
+  /** Holds `text` for another phone that touches this one, and takes turns reading it and being read (NfcTouch.kt, #216), until nfcTouchStop or ten minutes; tells onNfcTouch. False when it cannot. Missing in a build before it. */
+  nfcTouchStart?(text: string): boolean;
+  /** Stops Touch phones. Missing in a build before it. */
+  nfcTouchStop?(): void;
+  /** Opens Android's NFC settings. Missing in a build before it. */
+  nfcSettings?(): boolean;
   /** Puts the text on the phone's clipboard, marked sensitive. False when it could not. */
   copyText(text: string): boolean;
   /** Starts looking for where the phone is, once: '' when it did, else why not. Missing in a build before places. */

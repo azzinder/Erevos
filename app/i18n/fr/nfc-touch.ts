@@ -1,0 +1,40 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// The French of Touch phones (#216, lib/nfc-touch.ts, components/touch-phones.tsx) (i18n/fr/index.ts).
+export const nfcTouchText: Record<string, string> = {
+  "Touch phones": "Toucher les téléphones",
+  "Added already verified. Both phones have to be Android.": "Ajouté déjà vérifié. Les deux téléphones doivent être sous Android.",
+  "On the other phone: Erevos → Add a contact → Touch phones. Hold them together for 2-3 seconds.": "Sur l’autre téléphone : Erevos → Ajouter un contact → Toucher les téléphones. Gardez-les ensemble 2-3 secondes.",
+  "You verified {name}": "Vous avez vérifié {name}",
+  "You verified them": "Vous les avez vérifiés",
+  "{name} is verifying you…": "{name} vous vérifie…",
+  "They are verifying you…": "Ils vous vérifient…",
+  "It matches: no one is in between. Both phones are marked checked.": "Ça correspond : personne n’est au milieu. Les deux téléphones sont marqués vérifiés.",
+  "It does not match. Someone may be in between, or the other phone shows another chat. Compare the safety numbers, and ask them.": "Ça ne correspond pas. Quelqu’un est peut-être au milieu, ou l’autre téléphone montre une autre discussion. Comparez les numéros de sécurité et demandez-leur.",
+  "That code is from a newer Erevos. Update Erevos, then touch again.": "Ce code vient d’un Erevos plus récent. Mettez Erevos à jour, puis touchez à nouveau.",
+  "On the other phone: this chat → Safety number → Touch phones.": "Sur l’autre téléphone : cette discussion → Numéro de sécurité → Toucher les téléphones.",
+  "Compare QR codes instead.": "Comparez plutôt les codes QR.",
+  "The phone took the code. Compare the numbers on both.": "Le téléphone a pris le code. Comparez les numéros sur les deux.",
+  "On the phone: My devices → Link a new device → Touch the phones.": "Sur le téléphone : Mes appareils → Associer un nouvel appareil → Toucher les téléphones.",
+  "The phone is here": "Le téléphone est là",
+  "The phone is taking the code…": "Le téléphone prend le code…",
+  "On the tablet: Erevos → Link to my phone. Hold them together for 2-3 seconds.": "Sur la tablette : Erevos → Associer à mon téléphone. Gardez-les ensemble 2-3 secondes.",
+  "This phone has its code": "Ce téléphone a son code",
+  "The tablet is giving its code…": "La tablette donne son code…",
+  "For a computer or a browser: scan the code it shows.": "Pour un ordinateur ou un navigateur : scannez le code qu’il affiche.",
+  "Tablet or another phone: touch them": "Tablette ou autre téléphone : touchez-les",
+  "Hold them back to back. On the tablet open Erevos → Link to my phone. For a computer or a browser, the QR code stays.": "Mettez-les dos à dos. Sur la tablette, ouvrez Erevos → Associer à mon téléphone. Pour un ordinateur ou un navigateur, le code QR reste.",
+  "Touch the phones": "Toucher les téléphones",
+  "{what}: done": "{what} : fait",
+  "Don’t move them apart…": "Ne les écartez pas…",
+  "Or scan a QR code": "Ou scannez un code QR",
+  "For an iPhone, a computer, or if NFC does not work.": "Pour un iPhone, un ordinateur, ou si le NFC ne marche pas.",
+  "NFC is off": "Le NFC est désactivé",
+  "To connect by touching, turn on NFC on this phone. The same has to be done on the other one.": "Pour vous connecter en touchant, activez le NFC sur ce téléphone. Il faut faire de même sur l’autre.",
+  "Turn on NFC": "Activer le NFC",
+  "Put the phones back to back": "Mettez les téléphones dos à dos",
+  "NFC on": "NFC activé",
+  "Screen unlocked": "Écran déverrouillé",
+};

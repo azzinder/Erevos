@@ -91,10 +91,12 @@ test('Add a contact asks how to connect over two doors, the first lit, with a sm
   // The question is a heading of the page, not its title.
   assert.match(doors, /<Text variant="heading" accessibilityRole="header" style=\{styles\.question\}>\n\s+\{t\('How do you want to connect with someone\?'\)\}/);
   assert.doesNotMatch(doors, /<Text variant="title">\{t\('How do you want to connect with someone\?'\)\}/);
-  // Two doors (#134), and only beside me lit, drawn as the look draws its main button.
-  assert.equal(doors.match(/<DoorCard\n/g)?.length, 2);
+  // Two doors (#134), and only beside me lit, drawn as the look draws its main button; on Android
+  // with NFC, Touch phones (#216) comes first and is the one lit.
+  assert.equal(doors.match(/<DoorCard\n/g)?.length, 3);
   assert.equal(doors.match(/^\s+lit$/gm)?.length, 1);
-  assert.match(doors, /<DoorCard\n\s+lit\n\s+sign=\{[^\n]+\n\s+title=\{t\('They are beside me'\)\}/);
+  assert.match(doors, /\{touch \? \(\s+<DoorCard\n\s+lit\n\s+sign=\{[^\n]+\n\s+title=\{t\('Touch phones'\)\}/);
+  assert.match(doors, /<DoorCard\n\s+lit=\{!touch\}\n\s+sign=\{[^\n]+\n\s+title=\{t\('They are beside me'\)\}/);
   assert.match(doors, /title=\{t\('They are far away'\)\}/);
   assert.match(doors, /const main = buttonColors\('primary', colors\);/);
   // A code or link already given: a small line under them, which opens its page.

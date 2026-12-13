@@ -79,6 +79,7 @@ import { WelcomeInvite } from '../components/welcome-invite';
 import { ConnectStatus, MyQrCard, QrTile, WayCard } from '../components/connect-cards';
 import { Doors, Joined, Rest, type Door } from '../components/new-chat-doors';
 import { NearMe } from '../components/near-me';
+import { TouchFlow } from '../components/touch-phones';
 import { canPairWithCode, TheirCode } from '../components/their-code';
 import { RelayKeyNote, useRelayCheck } from '../components/relay-key-note';
 import { erevosPeopleOf } from '../lib/contacts';
@@ -246,6 +247,7 @@ import type { IpKeep } from '../lib/ip-warning';
 import { goesInPieces, NOSTR_FILE_LIMIT, NostrFileTooLargeError, offerOnNostr } from '../lib/nostr-send-files';
 import { onPiece } from '../lib/nostr-pieces';
 import { useNfcShare } from '../lib/nfc-share';
+import { canTouch, touchText } from '../lib/nfc-touch';
 import { answerInvites, answerTextInvite, contactCard, expireTextInvites, linkInviter, refreshSmsLink, spaceSmsLink, takeInviteAnswer } from '../lib/sms-relay';
 import { inviteId, onTextInviteOffered, parseTextInvite, type TextInvite } from '../lib/text-invite';
 import { carriedFor, markOf, relayFor, ringOffer, sealedTarget, sendSealed, sentMark, setLastSeen, setTellOpen, spaceChats, spaceChatsNow, type SpaceChats } from '../lib/space-chats';
@@ -850,6 +852,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [introducing, setIntroducing] = useState<string | null>(null);
   const [introNote, setIntroNote] = useState('');
   const [safety, setSafety] = useState<{ peer: string; number: string; devices: number; code: string; verified: number; note: string } | null>(null);
+  // Checking by touching phones, while the safety number shows (#216).
+  const [touchCheck, setTouchCheck] = useState(false);
   // The contact being named, and the name typed so far.
   const [renaming, setRenaming] = useState<string | null>(null);
   const [nameDraft, setNameDraft] = useState('');
@@ -1445,7 +1449,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   function showJoined(identity: string, here = false): boolean {
     if (selectedNow.current !== null || !shownNow.current) return false;
     const page = doorNow.current;
-    if (!here && page !== 'root' && page !== 'near' && page !== 'far' && page !== 'code') return false;
+    if (!here && page !== 'root' && page !== 'touch' && page !== 'near' && page !== 'far' && page !== 'code') return false;
     setJoined(identity);
     setDoor('done');
     return true;
@@ -4495,6 +4499,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   }
 
   async function toggleSafety(peer: string) {
+    setTouchCheck(false);
     if (safety?.peer === peer || !e2e) {
       setSafety(null);
       return;
@@ -4542,6 +4547,31 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       );
     } catch (error) {
       say(error instanceof NoCameraError ? error.message : errorText(error));
+    }
+  }
+
+  // Their phone's check code, given by touching (#216, lib/nfc-touch.ts): as a photo of it would be.
+  async function verifyFromTouch(peer: string, text: string) {
+    setTouchCheck(false);
+    if (!e2e) return;
+    const identity = peer.slice(CONTACT_PREFIX.length);
+    const say = (note: string, verified = e2e.verifiedAt(identity)) =>
+      setSafety((now) => (now?.peer === peer ? { ...now, note, verified } : now));
+    try {
+      const result = await e2e.checkVerify(identity, text);
+      say(
+        result === 'match'
+          ? t('It matches: no one is in between. Both phones are marked checked.')
+          : result === 'own'
+            ? t('That is the code this phone shows. Take a photo of the code on their phone.')
+            : result === 'other'
+              ? t('It does not match. Someone may be in between, or the other phone shows another chat. Compare the safety numbers, and ask them.')
+              : result === 'newer'
+                ? t('That code is from a newer Erevos. Update Erevos, then touch again.')
+                : t('That QR code is not a code to check a contact by.'),
+      );
+    } catch (error) {
+      say(errorText(error));
     }
   }
 
@@ -8056,8 +8086,22 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 <Text variant="caption" tone="muted">
                   {t('Or check it with codes, side by side: take a photo of the code on their phone, and let them take one of this. Each phone marks the other once it matches; nothing is sent.')}
                 </Text>
-                <QrCode text={safety.code} size={180} />
+                {touchCheck ? (
+                  <TouchFlow
+                    text={shown ? touchText('v', safety.code) : null}
+                    want={['v']}
+                    onDone={(touched) => void verifyFromTouch(selectedContact, touched.what)}
+                    other={t('On the other phone: this chat → Safety number → Touch phones.')}
+                    mine={() => t('You verified them')}
+                    theirs={() => t('They are verifying you…')}
+                    onQr={() => setTouchCheck(false)}
+                    qrLine={t('Compare QR codes instead.')}
+                  />
+                ) : (
+                  <QrCode text={safety.code} size={180} />
+                )}
                 <Row wrap>
+                  {canTouch() && !touchCheck ? <Button title={t('Touch phones')} compact onPress={() => setTouchCheck(true)} /> : null}
                   {CAN_TAKE_PHOTOS ? (
                     <Button title={t('Take a photo of their code')} kind="secondary" compact onPress={() => void verifyFromQr(selectedContact, 'camera')} />
                   ) : null}
@@ -8463,7 +8507,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 </Pressable>
               ) : (
                 <Text variant="title" numberOfLines={1} style={styles.grow}>
-                  {door === 'near'
+                  {door === 'touch'
+                    ? t('Touch phones')
+                    : door === 'near'
                     ? t('They are beside me')
                     : door === 'far'
                       ? t('They are far away')
@@ -8692,7 +8738,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 {/* Where is the other person (#45): one question, and each answer a page of its own. */}
                 {loaded ? (
                   <>
-                    <Doors invites={canWelcome} onOpen={openDoor} />
+                    <Doors invites={canWelcome} touch={!!ownLink && canTouch()} onOpen={openDoor} />
                     <Rest
                       rows={[
                         // A phone with no relay yet and no invite: its other ways in, by a name that says so.
@@ -8708,6 +8754,18 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   </>
                 ) : null}
               </>
+            ) : door === 'touch' ? (
+              // Touch phones (#216): each gives the other its contact link, and each adds the other,
+              // checked in person from the start, as by Near me's pictures.
+              <TouchFlow
+                text={shown && ownLink ? touchText('c', ownLink, linkE2E?.invitedAs() ?? '') : null}
+                want={['c']}
+                onDone={(touched) => addNear(touched.what, touched.name)}
+                other={t('On the other phone: Erevos → Add a contact → Touch phones. Hold them together for 2-3 seconds.')}
+                mine={(name) => (name ? t('You verified {name}', { name }) : t('You verified them'))}
+                theirs={(name) => (name ? t('{name} is verifying you…', { name }) : t('They are verifying you…'))}
+                onQr={() => void addFromQr(CAN_TAKE_PHOTOS ? 'camera' : 'photos')}
+              />
             ) : door === 'near' ? (
               <NearMe
                 shown={shown}

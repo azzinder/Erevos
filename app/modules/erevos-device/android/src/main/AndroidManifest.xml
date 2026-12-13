@@ -73,6 +73,17 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
       </intent-filter>
       <meta-data android:name="android.nfc.cardemulation.host_apdu_service" android:resource="@xml/erevos_nfc_share" />
     </service>
+    <!-- NfcTouch.kt: only Android's NFC service may reach it, and it answers only while Erevos shows
+         Touch phones (#216). -->
+    <service
+      android:name="expo.modules.erevosdevice.NfcTouch"
+      android:exported="true"
+      android:permission="android.permission.BIND_NFC_SERVICE">
+      <intent-filter>
+        <action android:name="android.nfc.cardemulation.action.HOST_APDU_SERVICE" />
+      </intent-filter>
+      <meta-data android:name="android.nfc.cardemulation.host_apdu_service" android:resource="@xml/erevos_nfc_touch" />
+    </service>
     <!-- A move to another edition of Erevos (Move.kt): exported, as the edition moved to reads it,
          but it answers only an app signed with this one's key. -->
     <provider

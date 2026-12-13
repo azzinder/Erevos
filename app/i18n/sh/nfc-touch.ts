@@ -1,0 +1,40 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// The Serbo-Croatian of Touch phones (#216, lib/nfc-touch.ts, components/touch-phones.tsx) (i18n/sh/index.ts).
+export const nfcTouchText: Record<string, string> = {
+  "Touch phones": "Dodirni telefone",
+  "Added already verified. Both phones have to be Android.": "Dodaje se odmah proveren. Oba telefona moraju biti Android.",
+  "On the other phone: Erevos → Add a contact → Touch phones. Hold them together for 2-3 seconds.": "Na drugom telefonu: Erevos → Dodaj kontakt → Dodirni telefone. Drži ih zajedno 2-3 sekunde.",
+  "You verified {name}": "Proverio si {name}",
+  "You verified them": "Proverio si ih",
+  "{name} is verifying you…": "{name} te proverava…",
+  "They are verifying you…": "Proveravaju te…",
+  "It matches: no one is in between. Both phones are marked checked.": "Poklapa se: niko nije u sredini. Oba telefona su označena kao proverena.",
+  "It does not match. Someone may be in between, or the other phone shows another chat. Compare the safety numbers, and ask them.": "Ne poklapa se. Neko je možda u sredini, ili drugi telefon pokazuje drugi razgovor. Uporedite sigurnosne brojeve i pitaj ih.",
+  "That code is from a newer Erevos. Update Erevos, then touch again.": "Taj kod je iz novijeg Erevosa. Ažuriraj Erevos, pa dodirni ponovo.",
+  "On the other phone: this chat → Safety number → Touch phones.": "Na drugom telefonu: ovaj razgovor → Sigurnosni broj → Dodirni telefone.",
+  "Compare QR codes instead.": "Umesto toga uporedite QR kodove.",
+  "The phone took the code. Compare the numbers on both.": "Telefon je uzeo kod. Uporedite brojeve na oba.",
+  "On the phone: My devices → Link a new device → Touch the phones.": "Na telefonu: Moji uređaji → Poveži novi uređaj → Dodirni telefone.",
+  "The phone is here": "Telefon je ovde",
+  "The phone is taking the code…": "Telefon uzima kod…",
+  "On the tablet: Erevos → Link to my phone. Hold them together for 2-3 seconds.": "Na tabletu: Erevos → Poveži s mojim telefonom. Drži ih zajedno 2-3 sekunde.",
+  "This phone has its code": "Ovaj telefon ima njegov kod",
+  "The tablet is giving its code…": "Tablet daje svoj kod…",
+  "For a computer or a browser: scan the code it shows.": "Za računar ili pregledač: skeniraj kod koji pokazuje.",
+  "Tablet or another phone: touch them": "Tablet ili drugi telefon: dodirni ih",
+  "Hold them back to back. On the tablet open Erevos → Link to my phone. For a computer or a browser, the QR code stays.": "Prisloni ih leđima. Na tabletu otvori Erevos → Poveži s mojim telefonom. Za računar ili pregledač ostaje QR kod.",
+  "Touch the phones": "Dodirni telefone",
+  "{what}: done": "{what}: gotovo",
+  "Don’t move them apart…": "Ne razdvajaj ih…",
+  "Or scan a QR code": "Ili skeniraj QR kod",
+  "For an iPhone, a computer, or if NFC does not work.": "Za iPhone, računar, ili ako NFC ne radi.",
+  "NFC is off": "NFC je isključen",
+  "To connect by touching, turn on NFC on this phone. The same has to be done on the other one.": "Da biste se povezali dodirom, uključi NFC na ovom telefonu. Isto treba uraditi i na drugom.",
+  "Turn on NFC": "Uključi NFC",
+  "Put the phones back to back": "Prisloni telefone leđima",
+  "NFC on": "NFC uključen",
+  "Screen unlocked": "Ekran otključan",
+};

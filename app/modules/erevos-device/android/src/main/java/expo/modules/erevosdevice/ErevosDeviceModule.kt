@@ -48,7 +48,7 @@ class ErevosDeviceModule : Module() {
     // Where the phone was found, once findPlace started looking: lat, lon, how near, metres (-1
     // when the phone does not say) and how long ago, seconds; or `error` "timeout" when nothing
     // came in time.
-    Events("onPlace", "onLivePlace")
+    Events("onPlace", "onLivePlace", "onNfcTouch")
 
     // Puts the text on the clipboard, on the main thread, as Android's clipboard wants. False when
     // there is no app context to reach it from.
@@ -90,10 +90,13 @@ class ErevosDeviceModule : Module() {
       Curtain.register(context?.applicationContext as? Application)
       SecureScreens.register(context?.applicationContext as? Application)
       LivePlace.listener = { what -> sendEvent("onLivePlace", what) }
+      NfcTouch.listener = { what -> sendEvent("onNfcTouch", what) }
     }
 
     OnDestroy {
       LivePlace.listener = null
+      NfcTouch.listener = null
+      NfcTouch.stop()
       context?.applicationContext?.let { LivePlace.stop(it) }
     }
 
@@ -220,6 +223,23 @@ class ErevosDeviceModule : Module() {
     Function("nfcState") {
       val app = context ?: return@Function "none"
       NfcShare.state(app)
+    }
+
+    // Touch phones (#216, NfcTouch.kt): holds `text` for the other phone and takes turns as a card
+    // and as a reader, telling onNfcTouch what came and that it gave its own. False when it cannot.
+    Function("nfcTouchStart") { text: String ->
+      val activity = appContext.currentActivity ?: return@Function false
+      NfcTouch.start(activity, text)
+    }
+
+    Function("nfcTouchStop") {
+      NfcTouch.stop()
+    }
+
+    // Opens Android's NFC settings, to turn it on.
+    Function("nfcSettings") {
+      val app = context ?: return@Function false
+      NfcTouch.openSettings(app)
     }
 
     Function("clock") {

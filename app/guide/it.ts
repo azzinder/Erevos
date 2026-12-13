@@ -886,6 +886,8 @@ solo tu la leggi.
    se appoggi il suo retro al retro del tuo. Funziona solo con Erevos in primo piano, non in background, e mai con il
    codice QR grande.
 
+**Tocca i telefoni**, su Android con NFC, viene per primo in **Aggiungi un contatto** quando questo telefono può farlo. Toccalo su entrambi i telefoni e tienili schiena contro schiena, sbloccati, per 2-3 secondi: con un tocco ciascuno dà all’altro il suo link di contatto, e ciascuno aggiunge l’altro già **Verificato**, come con le immagini di **È accanto a me**. Risponde solo un telefono con quella pagina aperta, solo mentre Erevos è in primo piano con lo schermo sbloccato, e per 10 minuti al massimo. Con l’NFC spento, **Accendi l’NFC** apre le impostazioni di Android. **Oppure scansiona un codice QR**, sotto, è per un iPhone, un computer, o quando l’NFC non prende.
+
 Qualunque modo tu scelga, finisce su **Siete collegati**: la sua immagine, **Il suo nome nelle tue chat**, che il suo
 telefono può aver detto e che puoi cambiare, e **Scrivi un messaggio** o **Aggiungi un’altra persona**. La nuova chat
 appare nella schermata principale con il nome **contatto** e i primi caratteri della sua chiave, finché non ha un
@@ -1144,6 +1146,8 @@ non fidarti di quella chat. **Scegli una foto del suo codice** verifica invece u
 segno **Verificato di persona**, con il giorno, resta finché non tocchi **Togli il segno**. Resta su questo telefono,
 segue la chat quando entra nelle chat nascoste o ne esce, e non passa ai tuoi dispositivi collegati. Un codice di un
 Erevos più recente lo dice: aggiorna Erevos, poi rifai la foto.
+
+Su Android con NFC puoi toccare invece di fotografare: sotto il codice, tocca **Tocca i telefoni** su entrambi i telefoni e tienili schiena contro schiena. Ogni telefono controlla il codice dell’altro con le chiavi che ha, come con una foto, e dice **Verificato di persona** quando corrisponde; se no, lo dice, e qualcuno potrebbe essere nel mezzo. **Oppure scansiona un codice QR** torna ai codici.
 
 **Perché:** il codice contiene solo un hash delle vostre due chiavi, in un ordine che distingue i due telefoni, quindi
 una foto del tuo schermo non verifica nulla, e una foto del codice non dice chi siete a chi non ha già entrambe le
@@ -4817,6 +4821,8 @@ Per collegare un computer:
 4. Solo così il computer mostra anche un codice: se è quello del telefono, tocca **Coincidono**. Se no, tocca **Sono
    diversi**: qualcun altro potrebbe aver letto il suo codice QR, e non gli è arrivato nulla. Le chat nascoste si
    collegano solo così, da dentro, con il codice completo.
+
+Un tablet Android, o un altro telefono Android, si collega anche toccandoli. Sul tablet, tocca **Collega un nuovo dispositivo**, poi **Collega in un altro modo** e **Collega al mio telefono**; sul telefono, tocca **Collega un nuovo dispositivo** e poi **Tocca i telefoni** sotto **Tablet o altro telefono: toccali**, e tieni i due schiena contro schiena. Il telefono prende il codice del tablet come se l’avesse scansionato, e il resto va come in 3 e 4: confrontate su entrambi il codice di quattro gruppi di cinque cifre. Un computer o un browser tiene il codice QR.
 
 Le chat arrivano allora sul computer, e dopo di esse i messaggi scelti.
 

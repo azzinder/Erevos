@@ -1,0 +1,67 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+import { useEffect, useRef, useState } from 'react';
+import { AppState, Platform } from 'react-native';
+
+import { device } from '../modules/erevos-device';
+
+import { readTouched, type TouchKind, type Touched } from './nfc-touch-text';
+
+export { MAX_TOUCH, readTouched, touchText, type TouchKind, type Touched } from './nfc-touch-text';
+
+export type TouchState = 'on' | 'off' | 'none';
+
+/**
+ * Touch phones while `text` is given and Erevos is in front (Android with NFC only): `state`, 'on',
+ * 'off' (NFC off in Android's settings) or 'none'; `got`, the first that came of a kind in `want`;
+ * `gave`, that the other phone took this one's. A new `text` starts again.
+ */
+export function useNfcTouch(text: string | null, want: TouchKind[]): { state: TouchState; got: Touched | null; gave: boolean } {
+  const [state, setState] = useState<TouchState>('none');
+  const [got, setGot] = useState<Touched | null>(null);
+  const [gave, setGave] = useState(false);
+  const wanted = useRef(want);
+  wanted.current = want;
+  useEffect(() => {
+    setGot(null);
+    setGave(false);
+    if (Platform.OS !== 'android' || !text || !device?.nfcTouchStart || !device.nfcState) {
+      setState('none');
+      return;
+    }
+    const subscription = device.addListener('onNfcTouch', (event) => {
+      if (event.gave) setGave(true);
+      if (typeof event.got === 'string') {
+        const touched = readTouched(event.got);
+        if (touched && wanted.current.includes(touched.kind)) setGot((now) => now ?? touched);
+      }
+    });
+    const give = () => {
+      const now = device?.nfcState?.() ?? 'none';
+      setState(now);
+      if (now === 'on' && AppState.currentState === 'active') device?.nfcTouchStart?.(text);
+      else device?.nfcTouchStop?.();
+    };
+    give();
+    // NFC turned on in Android's settings meanwhile counts on coming back; away, nothing is answered.
+    const appState = AppState.addEventListener('change', give);
+    return () => {
+      appState.remove();
+      subscription.remove();
+      device?.nfcTouchStop?.();
+    };
+  }, [text]);
+  return { state, got, gave };
+}
+
+/** Whether this phone can touch at all: Android with NFC, on or off. */
+export function canTouch(): boolean {
+  return Platform.OS === 'android' && !!device?.nfcTouchStart && (device.nfcState?.() ?? 'none') !== 'none';
+}
+
+/** Opens Android's NFC settings. */
+export function openNfcSettings(): void {
+  device?.nfcSettings?.();
+}

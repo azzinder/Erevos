@@ -23,7 +23,7 @@ import { useColors } from '../theme/context';
 // lit in the look's own colour, as the way for the one beside you is the one most take.
 
 /** The pages of New chat: its first one, the three doors, where they end, and the rest. */
-export type Door = 'root' | 'near' | 'far' | 'code' | 'done' | 'link' | 'blocked' | 'advanced';
+export type Door = 'root' | 'touch' | 'near' | 'far' | 'code' | 'done' | 'link' | 'blocked' | 'advanced';
 
 const WHITE = '#ffffff';
 
@@ -37,6 +37,20 @@ function NearSign({ size = 26, color = WHITE }: { size?: number; color?: string 
     <View style={{ width: size, height: size }}>
       {phone(1.5, 5.5)}
       {phone(12, 1.5)}
+    </View>
+  );
+}
+
+// Waves, as NFC is drawn, for Touch phones (#216).
+function TouchSign({ size = 26, color = WHITE }: { size?: number; color?: string }) {
+  return (
+    <View style={{ width: size, height: size, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+      {[0.3, 0.55, 0.8].map((k) => (
+        <View
+          key={k}
+          style={{ width: (size * k) / 2, height: size * k, marginLeft: -(size * k) / 5, borderWidth: 1.9, borderLeftWidth: 0, borderColor: color, borderTopRightRadius: size, borderBottomRightRadius: size }}
+        />
+      ))}
     </View>
   );
 }
@@ -87,15 +101,25 @@ function DoorCard({ lit = false, sign, title, line, onPress }: {
  * chosen by itself, and a small one for a code or link already given. `invites`: whether far sends
  * an invite, or only this phone's contact link.
  */
-export function Doors({ invites, onOpen }: { invites: boolean; onOpen: (door: 'near' | 'far' | 'code') => void }) {
+export function Doors({ invites, touch = false, onOpen }: { invites: boolean; touch?: boolean; onOpen: (door: 'touch' | 'near' | 'far' | 'code') => void }) {
   const colors = useColors();
   return (
     <View style={styles.doors}>
       <Text variant="heading" accessibilityRole="header" style={styles.question}>
         {t('How do you want to connect with someone?')}
       </Text>
+      {/* #216: on an Android phone with NFC, touching comes first: the quickest, and checked in person. */}
+      {touch ? (
+        <DoorCard
+          lit
+          sign={(color) => <TouchSign color={color} />}
+          title={t('Touch phones')}
+          line={t('Added already verified. Both phones have to be Android.')}
+          onPress={() => onOpen('touch')}
+        />
+      ) : null}
       <DoorCard
-        lit
+        lit={!touch}
         sign={(color) => <NearSign color={color} />}
         title={t('They are beside me')}
         line={t('Scan their QR code, or find them automatically.')}

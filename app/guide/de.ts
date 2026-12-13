@@ -936,6 +936,8 @@ schreiben, und nur du liest sie.
    eingeschaltet ist, nimmt das andere Telefon ihn, wenn du seine Rückseite an die Rückseite deines hältst. Das geht
    nur, solange Erevos im Vordergrund ist, nicht im Hintergrund, und nie mit dem großen QR-Code.
 
+**Telefone berühren**, auf Android mit NFC, steht bei **Kontakt hinzufügen** an erster Stelle, wenn dieses Telefon es kann. Tippe es auf beiden Telefonen an und halte sie entsperrt 2-3 Sekunden Rücken an Rücken: Mit einer Berührung gibt jedes dem anderen seinen Kontaktlink, und jedes fügt das andere gleich als **Verifiziert** hinzu, wie mit den Bildern von **Die Person ist neben mir**. Es antwortet nur ein Telefon, auf dem diese Seite offen ist, nur solange Erevos vorne ist und der Bildschirm entsperrt, und höchstens 10 Minuten lang. Ist NFC aus, öffnet **NFC einschalten** die Einstellungen von Android. **Oder einen QR-Code scannen**, darunter, ist für ein iPhone, einen Computer oder wenn NFC nicht greift.
+
 Welchen Weg du auch nimmst, er endet auf **Ihr seid verbunden**: das Bild der Person, **Ihr Name in deinen Chats**,
 den ihr Telefon genannt haben kann und den du ändern kannst, und **Nachricht schreiben** oder **Noch jemanden
 hinzufügen**. Der neue Chat erscheint auf dem Startbildschirm mit dem Namen **Kontakt** und den ersten Zeichen des
@@ -1216,6 +1218,8 @@ Die Markierung **Persönlich geprüft** mit dem Tag bleibt, bis du **Markierung 
 diesem Telefon, wandert mit dem Chat in versteckte Chats hinein oder aus ihnen heraus und wird nicht an deine
 verknüpften Geräte weitergegeben. Ein Code von einem neueren Erevos sagt das: Aktualisiere Erevos und mach das Foto
 dann noch einmal.
+
+Auf Android mit NFC kannst du berühren statt zu fotografieren: Tippe unter der Nummer auf beiden Telefonen **Telefone berühren** an und halte sie Rücken an Rücken. Jedes Telefon prüft den Code des anderen gegen die Schlüssel, die es hat, wie bei einem Foto, und zeigt **Persönlich geprüft**, wenn er passt; passt er nicht, sagt es das, und jemand könnte dazwischen sein. **Oder einen QR-Code scannen** führt zurück zu den Codes.
 
 **Warum:** Der Code enthält nur einen Hash eurer beiden Schlüssel, in einer Reihenfolge, die die beiden Telefone
 unterscheidet. Ein Foto deines eigenen Bildschirms prüft also nichts, und ein Foto des Codes verrät niemandem ohne
@@ -5079,6 +5083,8 @@ So verknüpfst du einen Computer:
 4. Nur so zeigt auch der Computer einen Code: Wenn es der des Telefons ist, tippe auf **Stimmen überein**. Wenn nicht,
    tippe auf **Stimmen nicht überein**: Jemand anderes hat vielleicht seinen QR-Code gelesen, und nichts ist an ihn
    gegangen. Versteckte Chats werden nur so verknüpft, von innen, mit dem vollständigen Code.
+
+Ein Android-Tablet oder ein anderes Android-Telefon wird auch durch Berühren verknüpft. Tippe auf dem Tablet auf **Neues Gerät verknüpfen**, dann **Anders verknüpfen** und **Mit meinem Telefon verknüpfen**; tippe auf dem Telefon auf **Neues Gerät verknüpfen** und dann unter **Tablet oder anderes Telefon: berühre sie** auf **Telefone berühren**, und halte die beiden Rücken an Rücken. Das Telefon nimmt den Code des Tablets, als hätte es ihn gescannt, und der Rest geht wie in 3 und 4: Ihr vergleicht den Code aus vier Gruppen zu fünf Ziffern auf beiden. Ein Computer oder ein Browser behält den QR-Code.
 
 Die Chats kommen dann auf den Computer, und nach ihnen die gewählten Nachrichten.
 

@@ -884,6 +884,8 @@ a lê.
    contato aparece e o NFC está ligado no Android, o outro celular o pega se você encostar a parte de trás dele na do
    seu. Só funciona com o Erevos em primeiro plano, não em segundo plano, e nunca com o código QR grande.
 
+**Encostar os celulares**, no Android com NFC, vem primeiro em **Adicionar um contato** quando este celular consegue. Toque nele nos dois celulares e encoste um nas costas do outro, desbloqueados, por 2-3 segundos: num toque cada um dá ao outro seu link de contato, e cada um adiciona o outro já **Verificado**, como com as imagens de **Está do meu lado**. Só responde um celular com essa página aberta, só enquanto o Erevos está na frente com a tela desbloqueada, e no máximo por 10 minutos. Com o NFC desligado, **Ligar o NFC** abre as configurações do Android. **Ou escaneie um código QR**, embaixo, é para um iPhone, um computador, ou quando o NFC não pega.
+
 Qualquer que seja a forma escolhida, ela termina em **Vocês estão conectados**: a imagem da pessoa, **O nome dele nas
 suas conversas**, que o celular dela pode ter dito e que você pode mudar, e **Escrever uma mensagem** ou **Adicionar
 outra pessoa**. A nova conversa aparece na tela inicial com o nome **contato** e os primeiros caracteres da chave da
@@ -1142,6 +1144,8 @@ uma foto do código dela** confere, em vez disso, uma foto do código que você 
 pessoalmente**, com o dia, fica até você tocar em **Tirar a marca**. Ela fica neste celular, vai com a conversa quando
 ela entra nas conversas ocultas ou sai delas, e não é passada para os seus dispositivos conectados. Um código de um
 Erevos mais novo avisa: atualize o Erevos e tire a foto de novo.
+
+No Android com NFC você pode encostar em vez de fotografar: abaixo do número, toque em **Encostar os celulares** nos dois celulares e encoste um nas costas do outro. Cada celular confere o código do outro com as chaves que tem, como com uma foto, e diz **Conferido pessoalmente** quando bate; se não bater, diz isso, e pode haver alguém no meio. **Ou escaneie um código QR** volta aos códigos.
 
 **Por quê:** o código tem só um hash das duas chaves, numa ordem que distingue os dois celulares, então uma foto da
 sua própria tela não confere nada, e uma foto do código não diz quem vocês são a quem não tem as duas chaves.
@@ -4771,6 +4775,8 @@ Para conectar um computador:
 4. Só assim o computador mostra também um código: se for o do celular, toque em **São iguais**. Se não, toque em **São
    diferentes**: outra pessoa pode ter lido o código QR dele, e nada foi para ela. As conversas ocultas se conectam só
    assim, por dentro delas, com o código completo.
+
+Um tablet Android, ou outro celular Android, também se conecta encostando. No tablet, toque em **Conectar um dispositivo novo**, depois **Conectar de outro jeito** e **Conectar ao meu celular**; no celular, toque em **Conectar um dispositivo novo** e depois em **Encostar os celulares** sob **Tablet ou outro celular: encoste-os**, e encoste um nas costas do outro. O celular pega o código do tablet como se o tivesse escaneado, e o resto segue como em 3 e 4: vocês comparam nos dois o código de quatro grupos de cinco dígitos. Um computador ou um navegador continua com o código QR.
 
 Então as conversas chegam ao computador, e depois delas as mensagens escolhidas.
 

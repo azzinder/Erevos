@@ -21,6 +21,7 @@ import { EDITION } from '../lib/edition';
 import { tap } from '../lib/haptics';
 import { lostDeviceTold, lostPhoneTold, type GoneDevice } from '../lib/lost-device';
 import { useModules } from '../lib/modules';
+import { canTouch, touchText } from '../lib/nfc-touch';
 import { SmsLink } from '../lib/sms-link';
 import { smsDevicesChanged } from '../lib/sms-share';
 import { enterHiddenScreen, useOpenHiddenPlace } from '../lib/hidden-contacts';
@@ -42,6 +43,7 @@ import { loadCurrentSpaceData, loadHiddenData, updateCurrentSpaceData, updateHid
 import { space } from '../theme/colors';
 import { useColors } from '../theme/context';
 import { BottomBar, useBarRoom } from '../components/bottom-bar';
+import { TouchFlow } from '../components/touch-phones';
 
 // Settings → Data and devices → Linked devices (lib/devices.ts, docs/linked-devices.md). On a computer or in a browser:
 // Link to my phone shows a code for the phone to read, then the code both show, to compare. On the
@@ -131,6 +133,8 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
   const [offer, setOffer] = useState<string | null>(null);
   // On the phone: the code read or pasted, what it asks, and what of the history goes.
   const [pasted, setPasted] = useState('');
+  // A tablet or another Android phone, linked by touching (#216): on the phone, while it is held to it.
+  const [touching, setTouching] = useState(false);
   const [asked, setAsked] = useState<{ name: string; code: string } | null>(null);
   // On the phone: a computer's short code read (lib/link-quick.ts); on a computer: the way before
   // it, with the relay typed, chosen or fallen back to.
@@ -638,6 +642,17 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
               ? t('On the phone that holds the account, open the same hidden chats with their PIN, then scan this code with the camera, or paste it in Linked devices in them. These hidden chats must have no chats of their own.')
               : t('On the phone that holds the account, scan this code with the camera, or paste it in Settings → Data and devices → Linked devices. This space must have no chats of its own.')}
           </Text>
+          {canTouch() ? (
+            // #216: an Android tablet gives its code by touching the phone too; the numbers are compared as ever.
+            <TouchFlow
+              text={touchText('d', offer)}
+              want={['p']}
+              onDone={() => setNote(t('The phone took the code. Compare the numbers on both.'))}
+              other={t('On the phone: My devices → Link a new device → Touch the phones.')}
+              mine={() => t('The phone is here')}
+              theirs={() => t('The phone is taking the code…')}
+            />
+          ) : null}
           <QrCode text={offer} size={240} />
           <Button title={Platform.OS === 'web' ? t('Copy the code') : t('Share the code')} kind="secondary" onPress={() => void copy(offer)} />
           <Text variant="caption" tone="faint">
@@ -987,6 +1002,7 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
       <>
         {backTo(t('My devices'), () => {
           setLinkingView(false);
+          setTouching(false);
           setAsked(null);
           setQuick(null);
         })}
@@ -1001,6 +1017,29 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
             <LinkStep n={1} done={codeRead} now={!codeRead}>
               <Text>{place ? t('On the computer, open the same hidden chats, then Link to my phone in them.') : t('On the computer, open Erevos and tap Link to my phone.')}</Text>
             </LinkStep>
+            {canTouch() && !codeRead ? (
+              touching ? (
+                <TouchFlow
+                  text={touchText('p', '')}
+                  want={['d']}
+                  onDone={(touched) => {
+                    setTouching(false);
+                    void read(touched.what);
+                  }}
+                  other={t('On the tablet: Erevos → Link to my phone. Hold them together for 2-3 seconds.')}
+                  mine={() => t('This phone has its code')}
+                  theirs={() => t('The tablet is giving its code…')}
+                  onQr={() => setTouching(false)}
+                  qrLine={t('For a computer or a browser: scan the code it shows.')}
+                />
+              ) : (
+                <Card>
+                  <Text variant="heading">{t('Tablet or another phone: touch them')}</Text>
+                  <Text tone="muted">{t('Hold them back to back. On the tablet open Erevos → Link to my phone. For a computer or a browser, the QR code stays.')}</Text>
+                  <Button title={t('Touch the phones')} onPress={() => setTouching(true)} />
+                </Card>
+              )
+            ) : null}
             <LinkStep n={2} done={codeRead} now={!codeRead}>
               <Text>{t('Scan its code with this phone, or copy it there and paste it here.')}</Text>
               {fromComputer}

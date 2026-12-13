@@ -924,6 +924,8 @@ personne n’a besoin de ton numéro de téléphone ou de ton e-mail pour te joi
    Android, l’autre téléphone le prend si tu poses son dos contre le dos du tien. Cela ne marche que lorsqu’Erevos est
    au premier plan, pas en arrière-plan, et jamais avec le grand code QR.
 
+**Toucher les téléphones**, sur Android avec NFC, vient en premier dans **Ajouter un contact** quand ce téléphone le peut. Appuie dessus sur les deux téléphones et tiens-les dos à dos, déverrouillés, 2-3 secondes : en un contact chacun donne à l’autre son lien de contact, et chacun ajoute l’autre déjà **Vérifié**, comme avec les images de **La personne est à côté de moi**. Seul un téléphone qui a cette page ouverte répond, seulement tant qu’Erevos est au premier plan avec l’écran déverrouillé, et 10 minutes au plus. NFC éteint, **Activer le NFC** ouvre les réglages d’Android. **Ou scannez un code QR**, en dessous, est pour un iPhone, un ordinateur, ou quand le NFC ne capte pas.
+
 Quelle que soit la façon choisie, elle finit sur **Vous êtes connectés** : son image, **Son nom dans tes
 discussions**, que son téléphone a pu donner et que tu peux changer, et **Écrire un message** ou **Ajouter quelqu’un
 d’autre**. La nouvelle discussion apparaît sur l’écran d’accueil nommée **contact** suivi des premiers caractères de
@@ -1204,6 +1206,8 @@ place une photo de son code que vous avez déjà. La marque **Vérifié en perso
 vous touchiez **Retirer la marque**. Elle reste sur ce téléphone, suit la discussion quand elle entre dans les
 discussions masquées ou en sort, et n’est pas transmise à vos appareils associés. Un code d’un Erevos plus récent le
 dit : mettez Erevos à jour, puis refaites la photo.
+
+Sur Android avec NFC, tu peux toucher au lieu de photographier : sous le numéro, appuie sur **Toucher les téléphones** sur les deux téléphones et tiens-les dos à dos. Chaque téléphone vérifie le code de l’autre avec les clés qu’il détient, comme avec une photo, et affiche **Vérifié en personne** quand il correspond ; sinon il le dit, et quelqu’un est peut-être entre vous. **Ou scannez un code QR** revient aux codes.
 
 **Pourquoi :** le code ne contient qu’un hash de vos deux clés, dans un ordre qui distingue les deux téléphones : une
 photo de votre propre écran ne vérifie donc rien, et une photo du code ne dit pas qui vous êtes à quelqu’un qui n’a
@@ -5059,6 +5063,8 @@ Pour associer un ordinateur :
 4. Seulement ainsi, l’ordinateur affiche aussi un code : si c’est celui du téléphone, appuie sur **Ils correspondent**.
    Sinon, appuie sur **Ils sont différents** : quelqu’un d’autre a peut-être lu son code QR, et rien ne lui est
    parvenu. Les discussions masquées ne s’associent que de cette façon, de l’intérieur, avec le code complet.
+
+Une tablette Android, ou un autre téléphone Android, s’associe aussi par contact. Sur la tablette, appuie sur **Associer un nouvel appareil**, puis **Associer autrement** et **Associer à mon téléphone** ; sur le téléphone, appuie sur **Associer un nouvel appareil** puis sur **Toucher les téléphones** sous **Tablette ou autre téléphone : touchez-les**, et tiens les deux dos à dos. Le téléphone prend le code de la tablette comme s’il l’avait scanné, et la suite se passe comme en 3 et 4 : vous comparez sur les deux le code de quatre groupes de cinq chiffres. Un ordinateur ou un navigateur garde le code QR.
 
 Les discussions arrivent alors sur l’ordinateur, et après elles les messages choisis.
 
