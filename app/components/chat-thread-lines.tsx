@@ -36,6 +36,7 @@ import { litGlow, personInk } from '../lib/person-colour';
 import { VoiceWave } from './voice-wave';
 import { AnswersPill } from './face-stack';
 import { ThreadDay, ThreadRow, ThreadVanish, useThreadView } from './thread-row';
+import { useLifted } from './rise';
 
 const NO_PEOPLE: { identity: string }[] = [];
 import { type SmsMessage } from '../modules/erevos-sms';
@@ -445,6 +446,8 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
 }) {
   useLang();
   const moving = useMotion();
+  // In an Arrive, which says where it is in the thread (components/rise.tsx).
+  const lifted = useLifted();
   const ink = message.mine ? [styles.mineText, b.mineText] : [styles.theirsText, b.theirsText];
   const clear = isClearColors(colors);
   // A Thread (12-12): no bubble; the time, a line and a dot at the left, who wrote it above.
@@ -457,7 +460,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
   if (message.file?.history) {
     const status = !message.mine && message.file.from ? comingText(message.file, taking) : (taking ?? null);
     return (
-      <View onLayout={(event) => acts.placed(message, event.nativeEvent.layout.y)}>
+      <View onLayout={lifted ? undefined : (event) => acts.placed(message, event.nativeEvent.layout.y)}>
         {newDay && message.at ? <DayMark at={message.at} /> : null}
         <Pressable
           onPress={() => (choosing ? acts.choose(message) : acts.open(message))}
@@ -477,7 +480,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
     );
   }
   return (
-    <View onLayout={(event) => acts.placed(message, event.nativeEvent.layout.y)}>
+    <View onLayout={lifted ? undefined : (event) => acts.placed(message, event.nativeEvent.layout.y)}>
       {newDay && message.at ? <DayMark at={message.at} /> : null}
       <Pressable
         disabled={!choosing}
@@ -664,10 +667,11 @@ export const SmsLine = memo(function SmsLine({ sms: m, earlier, newDay, tail, li
   useLang();
   const liveWhere = useTheme().look.liveWhere;
   const thread = useThreadView();
+  const lifted = useLifted();
   const id = smsLineId(m);
   const ink = m.mine ? [styles.mineText, b.mineText] : [styles.theirsText, b.theirsText];
   return (
-    <View onLayout={(event) => acts.smsPlaced(id, event.nativeEvent.layout.y)}>
+    <View onLayout={lifted ? undefined : (event) => acts.smsPlaced(id, event.nativeEvent.layout.y)}>
       {earlier ? <TextButton title={t('Show earlier SMS')} onPress={acts.smsEarlier} /> : null}
       {newDay ? <DayMark at={m.at} /> : null}
       <InThread on={thread} at={m.at} mine={m.mine} who={m.mine ? t('You') : name} onLongPress={() => acts.smsMenu(m)}>
@@ -728,6 +732,7 @@ export const ImportedLine = memo(
   }) {
     useLang();
     const thread = useThreadView();
+    const lifted = useLifted();
     const ink = message.mine ? [styles.mineText, b.mineText] : [styles.theirsText, b.theirsText];
     const missing = mediaText(message.media);
     // A sticker shows on its own, with no bubble, as the thread's do.
@@ -735,7 +740,7 @@ export const ImportedLine = memo(
     const pictures = !stuck && message.files.length > 0 && message.files.every((file) => file.kind === 'photo');
     const menu = () => acts.importedMenu(message);
     return (
-      <View onLayout={(event) => acts.importedPlaced(index, message, event.nativeEvent.layout.y)}>
+      <View onLayout={lifted ? undefined : (event) => acts.importedPlaced(index, message, event.nativeEvent.layout.y)}>
         {newDay ? <DayMark at={message.at} /> : null}
         <InThread on={thread} at={message.at} mine={message.mine} who={message.mine ? t('You') : sender || name} onLongPress={menu}>
         <Pressable

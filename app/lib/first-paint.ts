@@ -30,7 +30,7 @@ export function latestOf<T>(list: readonly T[], drawn: number): readonly T[] {
 }
 
 /** How long a chat's thread, as it opens, keeps the same size before it shows (#222). */
-export const SETTLE_QUIET_MS = 150;
+export const SETTLE_QUIET_MS = 80;
 
 /** The longest a chat's thread waits, as it opens, before it shows anyway (#222). */
 export const SETTLE_MOST_MS = 700;

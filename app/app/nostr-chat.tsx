@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ProtectionLabel } from '../components/protection-label';
 import { DayMark, InThread } from '../components/chat-thread-lines';
+import { Arrive, useListRise } from '../components/rise';
 import { threadOn } from '../components/thread-row';
 import { firstUp } from '../lib/chat-screen';
 import { whereWord } from '../lib/protection';
@@ -249,6 +250,8 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   const shownList = chat ? shownIn(chat) : [];
   // The latest messages first, the rest two frames later (lib/first-paint.ts).
   const drawnList = latestOf(shownList, useFirstPaint(key ?? ''));
+  // As the chat opens, what shows rises as a staircase, as in every chat (#222).
+  const rise = useListRise(key, drawnList.length > 0);
   useGoneAt(chat ? nextGoesIn(chat) : 0);
   // The thread opens at its last message, with the arrows to its start, to where it was left and to its
   // end (components/network-thread.tsx).
@@ -558,7 +561,12 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
       <View style={THREAD_GROWS} {...threadProps}>
         {drawnList.map((message, i) => (
           <Fragment key={message.id}>
-            {newDayAt(drawnList[i - 1]?.at, message.at) ? <DayMark at={message.at} /> : null}
+            {newDayAt(drawnList[i - 1]?.at, message.at) ? (
+              <Arrive order={drawnList.length - 1 - i} rise={rise}>
+                <DayMark at={message.at} />
+              </Arrive>
+            ) : null}
+            <Arrive order={drawnList.length - 1 - i} rise={rise} onLayout={place(message.id)}>
             <Bubble
               state={state}
               message={message}
@@ -571,9 +579,9 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
               onSign={message.state !== 'failed' ? (sign) => void react(message, sign) : undefined}
               chosen={selection.chosen.has(message.id)}
               onChoose={selection.on ? () => selection.toggle(message.id) : undefined}
-              onLayout={place(message.id)}
               starred={keep.starred.has(message.id)}
             />
+            </Arrive>
           </Fragment>
         ))}
       </View>

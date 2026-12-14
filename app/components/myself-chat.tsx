@@ -32,6 +32,7 @@ import type { Look } from '../theme/look';
 
 import { ChatLookSheet } from './chat-look';
 import { DayMark, InThread } from './chat-thread-lines';
+import { Arrive, useListRise } from './rise';
 import { useThreadView } from './thread-row';
 import { Attachment, FileViewer, openRefWith, shownOf, useShownPhotos } from './attachment';
 import { ComposerPanel, DraftComposer, IconButton, useDraft, type ComposerTile, type SendWay, type VoiceControl } from './composer';
@@ -525,6 +526,8 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
   ];
 
   const list = folder === null ? (notes ?? []) : (notes ?? []).filter((note) => note.folder === folder);
+  // As the notes, or a folder of them, open, what shows rises as a staircase, as in every chat (#222).
+  const rise = useListRise(`notes|${folder ?? ''}`, notes !== null);
   return (
     <Screen padded={!onBack} bottom={insets.bottom} style={styles.screen}>
       <View style={[styles.topBar, { marginTop: -insets.top, paddingTop: insets.top + 2 }, barBlur, barGround]}>
@@ -596,7 +599,8 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
             const photo = note.file?.kind === 'photo';
             const due = note.due !== undefined && note.due <= now;
             return (
-              <View key={note.id}>
+              <Arrive key={note.id} order={list.length - 1 - i} rise={rise}>
+              <View>
                 {newDay ? <DayMark at={note.at} /> : null}
                 <InThread
                   on={thread}
@@ -646,6 +650,7 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
                 </Pressable>
                 </InThread>
               </View>
+              </Arrive>
             );
           })}
         </ScrollView>

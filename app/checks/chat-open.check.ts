@@ -10,15 +10,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { threadRiseDelay, THREAD_STAIR, THREAD_STEP_MS } from '../lib/motion';
+import { threadRiseDelay, threadRiseWindow, THREAD_RISE_MS, THREAD_RISE_ONE_MS, THREAD_STAIR, THREAD_STEP_MS } from '../lib/motion';
 
 const read = (file: string) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 
 test('#195: the message wrapper is fixed when put up; the empty chat waits for the chats', () => {
   const rise = read('components/rise.tsx');
-  assert.match(rise, /const kind = useRef\(!moving \? null : fresh \? 'sent' : opening && order < FIRST_LINES \? 'open' : null\)\.current;/);
-  // #222 «σκάλα για όλα»: every message first drawn rises, from the newest up, none before its turn.
-  assert.match(rise, /delay: threadRiseDelay\(order\)/);
+  assert.match(rise, /const kind = useRef\(!moving \? null : fresh \? 'sent' : rise\.opening && order < FIRST_LINES \? 'open' : null\)\.current;/);
+  // #222 «σκάλα για όλα»: every message first drawn rises, from the newest up, none before its turn,
+  // each at its own place on the thread's one clock (APK 146).
+  assert.match(rise, /const \{ at, shown \} = threadRiseWindow\(step\);\n\s+const opacity = rise\.clock\.interpolate\(\{ inputRange: at, outputRange: shown, extrapolate: 'clamp' \}\);/);
   const chat = read('app/chat.tsx');
   assert.match(chat, /\{selected && loaded && visible\.length === 0 && imported\.length === 0 && chatSms\.messages\.length === 0 \? \(/);
 });
@@ -57,10 +58,58 @@ test('#222: a sticker of a chat being read and a link preview\'s picture are qui
   assert.match(read('components/message-parts.tsx'), /style=\{\{ width: 56, height: 56, borderRadius: radius\.sm, backgroundColor: withAlpha\(colors\.text, 0\.08\) \}\}/);
 });
 
-test('#222: a chat opens as a staircase of all it shows, from the newest up, done within a second', () => {
+test('#222: a chat opens as a staircase of all it shows, from the newest up, done in about a second', () => {
   for (let order = 1; order < 40; order++) assert.ok(threadRiseDelay(order) >= threadRiseDelay(order - 1));
   assert.equal(threadRiseDelay(0), 0);
   assert.equal(threadRiseDelay(29), threadRiseDelay(THREAD_STAIR));
-  // The last step starts in time for the whole to be up within about a second (420 ms each).
-  assert.ok(THREAD_STAIR * THREAD_STEP_MS + 420 <= 1000);
+  // Steps a card's rise apart (APK 145's 30 ms was a wipe), the whole up in about a second.
+  assert.ok(THREAD_STEP_MS >= 60);
+  assert.equal(THREAD_RISE_MS, THREAD_STAIR * THREAD_STEP_MS + THREAD_RISE_ONE_MS);
+  assert.ok(THREAD_RISE_MS <= 1100);
+  // On the one clock: each window in order, within 0 to 1, from not shown to shown, eased out; the
+  // newest starts at once, the last step ends with the clock.
+  for (let order = 0; order < 40; order++) {
+    const { at, shown } = threadRiseWindow(order);
+    assert.equal(at.length, shown.length);
+    for (let k = 1; k < at.length; k++) {
+      assert.ok(at[k] >= at[k - 1] && shown[k] > shown[k - 1]);
+      assert.ok(at[k] >= 0 && at[k] <= 1);
+    }
+    assert.equal(shown[0], 0);
+    assert.equal(shown[shown.length - 1], 1);
+    if (order > 0) assert.ok(threadRiseWindow(order).at[0] >= threadRiseWindow(order - 1).at[0]);
+  }
+  assert.equal(threadRiseWindow(0).at[0], 0);
+  assert.ok(Math.abs(threadRiseWindow(THREAD_STAIR).at.at(-1)! - 1) < 1e-9);
+  // Eased: more than half shown by a third of its time.
+  assert.ok(threadRiseWindow(0).shown[2] > 0.5);
+});
+
+test('#222 (APK 146): one clock per thread, the quote goes to its message, the SMS before it shows, no key for a name', () => {
+  const rise = read('components/rise.tsx');
+  // The clock is followed in the app too, so a message drawn anew while it runs takes its value.
+  assert.match(rise, /const follow = clock\.addListener\(\(\) => undefined\);\n\s+const run = Animated\.timing\(clock, \{ toValue: 1, duration: THREAD_RISE_MS, easing: Easing\.linear/);
+  // Opening from the very frame another chat shows.
+  assert.match(rise, /if \(state\.key !== key\) setState\(\{ key, done: false \}\);/);
+  // Where it is, said by the wrapper, not by the line in it (which says 0 there).
+  assert.match(rise, /<Lifted\.Provider value=\{!!onLayout\}>/);
+  const lines = read('components/chat-thread-lines.tsx');
+  assert.equal((lines.match(/onLayout=\{lifted \? undefined : /g) ?? []).length, 4);
+  const chat = read('app/chat.tsx');
+  assert.match(chat, /<Arrive key=\{message\.id\} order=\{lastLine - 1 - i\} rise=\{rise\} fresh=\{[^}]+\} onLayout=\{\(event\) => rowActs\.placed\(message, event\.nativeEvent\.layout\.y\)\}>/);
+  assert.match(chat, /<Arrive key=\{`sms-\$\{id\}`\} order=\{lastLine - 1 - i\} rise=\{rise\} onLayout=\{\(event\) => rowActs\.smsPlaced\(id, event\.nativeEvent\.layout\.y\)\}>/);
+  assert.match(chat, /<Arrive key=\{importedTag\(i\)\} order=\{lastLine - firstLine \+ importedEnd - 1 - i\} rise=\{rise\}/);
+  // Waits for what it shows: the chats and the SMS with their number; anew with a PIN typed, a thread alone.
+  assert.match(chat, /settleCan\.current = loaded && chatSms\.ready;/);
+  assert.match(chat, /const openKey = selected \? `\$\{selected\}\|\$\{gated \? 'pin' : ''\}\|\$\{threadRoot \?\? ''\}` : '';/);
+  assert.match(chat, /const rise = useThreadRise\(openKey, !settled\);/);
+  assert.match(read('components/sms-message.tsx'), /\(looked === identity && \(number \? read\.number === number && order\.number === number : !access \|\| !!phone \|\| card\.identity === identity\)\)/);
+  // No «contact 27cb1d55» at the top before the contacts are read.
+  assert.match(chat, /\{!namesKnown \? ' ' : threadRoot \? t\('Thread · \{name\}', \{ name: selectedName \}\) : selectedName\}/);
+  // Every chat of every service rises so (his word 09:47Z).
+  for (const file of ['components/group-chat.tsx', 'app/matrix-chat.tsx', 'app/xmpp-chat.tsx', 'app/nostr-chat.tsx', 'app/sms.tsx', 'components/myself-chat.tsx']) {
+    const screen = read(file);
+    assert.match(screen, /const rise = useListRise\(/, file);
+    assert.match(screen, /<Arrive[^>]* rise=\{rise\}/, file);
+  }
 });

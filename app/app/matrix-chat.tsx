@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ProtectionLabel } from '../components/protection-label';
 import { DayMark } from '../components/chat-thread-lines';
+import { Arrive, useListRise } from '../components/rise';
 import { KeyboardPaddedView } from '../components/keyboard';
 import { StarredHere, useKeep } from '../components/keep-actions';
 import { MatrixRoomInfo } from '../components/matrix-members';
@@ -328,6 +329,8 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   const shownMessages = room ? shownIn(room).filter((m) => (thread ? m.id === thread || m.thread === thread : !m.thread)) : [];
   // The latest messages first, the rest two frames later (lib/first-paint.ts).
   const drawnMessages = latestOf(shownMessages, useFirstPaint(`${roomId ?? ''} ${thread ?? ''}`));
+  // As the chat opens, what shows rises as a staircase, as in every chat (#222).
+  const rise = useListRise(`${roomId ?? ''} ${thread ?? ''}`, drawnMessages.length > 0);
   // What is gone by the room's rules leaves the screen at its time (lib/matrix-rules.ts).
   useGoneAt(room ? nextGoesIn(room) : 0);
   const count = shownMessages.length;
@@ -835,7 +838,12 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
         ) : null}
         {drawnMessages.map((message, i) => (
           <Fragment key={message.id}>
-            {newDayAt(drawnMessages[i - 1]?.ts, message.ts) ? <DayMark at={message.ts} /> : null}
+            {newDayAt(drawnMessages[i - 1]?.ts, message.ts) ? (
+              <Arrive order={drawnMessages.length - 1 - i} rise={rise}>
+                <DayMark at={message.ts} />
+              </Arrive>
+            ) : null}
+            <Arrive order={drawnMessages.length - 1 - i} rise={rise} onLayout={place(message.id)}>
             <MatrixBubble
               message={message}
               me={me}
@@ -849,11 +857,11 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
               onMenu={menuable(message) && !selection.on ? () => setMenuFor(message.id) : undefined}
               chosen={selection.chosen.has(message.id)}
               onChoose={selection.on && choosable(message) ? () => selection.toggle(message.id) : undefined}
-              onLayout={place(message.id)}
               mark={message.sender === me && !message.state && !message.call && !message.deleted ? (readByAll(room, message, me) ? '✓✓✓' : '✓') : undefined}
               starred={keep.starred.has(message.id)}
               onAskKey={message.locked ? () => matrixAskKey(roomId, message) : undefined}
             />
+            </Arrive>
           </Fragment>
         ))}
       </View>

@@ -13,6 +13,7 @@ import { notifyLevel, withNotifyLevel, type NotifyLevel } from '../lock/chat-not
 import { lastSeenText } from '../lib/last-seen';
 import { ChatPinGate } from './chat-pin-gate';
 import { DayMark, InThread } from './chat-thread-lines';
+import { Arrive, useListRise } from './rise';
 import { useThreadView } from './thread-row';
 import { CLEAR_BAR_WRAP, ClearActions } from './clear-word';
 import { DraftComposer, IconButton, useDraft } from './composer';
@@ -509,6 +510,8 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   // group that opens before its record is read (a locked chat after its PIN) crashed (#154).
   // The messages shown: those of the thread shown alone, or all.
   const lines = parts.thread ? shown.filter(parts.inThread) : shown;
+  // As the group or a thread of it opens, what shows rises as a staircase, as in every chat (#222).
+  const rise = useListRise(`${id}|${parts.thread ?? ''}`, lines.length > 0);
   // Members' messages that came while the thread was up from its end, for «↓ N new» (#145 Ι).
   const freshAway = useFreshAway(away.end, lines.reduce((n, m) => (m.from ? n + 1 : n), 0), `${id}|${parts.thread ?? ''}`);
 
@@ -666,12 +669,14 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
             const day = newDay ? <DayMark at={m.at} /> : null;
             if (m.note) {
               return (
-                <View key={i}>
-                  {day}
-                  <Text variant="caption" tone="muted" style={styles.noteLine}>
-                    {noteText(m.text, name)}
-                  </Text>
-                </View>
+                <Arrive key={i} order={lines.length - 1 - i} rise={rise}>
+                  <View>
+                    {day}
+                    <Text variant="caption" tone="muted" style={styles.noteLine}>
+                      {noteText(m.text, name)}
+                    </Text>
+                  </View>
+                </Arrive>
               );
             }
             const mine = !m.from;
@@ -682,7 +687,8 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
             const stuck = !!m.sticker || !!m.file?.sticker;
             const chosen = parts.chosen(m);
             return (
-              <View key={i} onLayout={parts.placedAt(m)}>
+              <Arrive key={i} order={lines.length - 1 - i} rise={rise} onLayout={parts.placedAt(m)}>
+              <View>
                 {day}
                 {/* While messages are chosen, a tap adds it or takes it out, and nothing in it acts. */}
                 <Pressable
@@ -755,6 +761,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
                   </InThread>
                 </Pressable>
               </View>
+              </Arrive>
             );
           })}
         </ScrollView>

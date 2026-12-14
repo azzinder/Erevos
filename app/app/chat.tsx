@@ -266,7 +266,7 @@ import { PANEL_WIDTH, listWidth } from '../lib/bottom-bar';
 import { DETAILS_HIDDEN_WIDTH, DETAILS_MOST, DETAILS_WIDTH, detailsRoomOf, paneWidth, RAIL_WIDTHS, setDetailsHidden, setPaneWidth, useDetailsHidden, usePaneWidth, useRailShape } from '../lib/pane-widths';
 import { PaneEdge } from '../components/pane-edge';
 import { TypingDots } from '../components/typing-dots';
-import { Arrive, useOpening } from '../components/rise';
+import { Arrive, useThreadRise } from '../components/rise';
 import { ChatTheme, type ChatLook } from '../theme/chat-theme';
 import { callAudio } from '../modules/erevos-call';
 import { sendSms, smsPacketsReady, type SmsMessage } from '../modules/erevos-sms';
@@ -703,29 +703,6 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     if (anyContact) wantNotices();
   }, [anyContact]);
   const [selected, setSelected] = useState<string | null>(initial);
-  // Its last messages rise in as a chat opens, with the motion effects on (#139 Ε6).
-  const threadOpening = useOpening(selected);
-  // The thread shows only once it has found its end (#222): as a chat opens it is drawn first from
-  // its start, then at its end with part of its messages, then again as the rest is read; each of
-  // those, drawn, was a flash. It stays not shown until its size has not changed for
-  // SETTLE_QUIET_MS, at most SETTLE_MOST_MS from the opening, and its last messages rise then.
-  const [settled, setSettled] = useState(false);
-  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const settleSoon = () => {
-    if (settleTimer.current) clearTimeout(settleTimer.current);
-    settleTimer.current = setTimeout(() => setSettled(true), SETTLE_QUIET_MS);
-  };
-  useLayoutEffect(() => {
-    setSettled(false);
-    settleSoon();
-    const most = setTimeout(() => setSettled(true), SETTLE_MOST_MS);
-    return () => {
-      clearTimeout(most);
-      if (settleTimer.current) clearTimeout(settleTimer.current);
-    };
-    // As each chat opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected]);
   // Counts the times a hidden place's chat was opened from outside, so what was handed to it goes even if it was open already.
   const [arrival, setArrival] = useState(0);
   // A chat locked with a PIN of its own (lock/chat-pin.ts) shows only once its PIN is typed, until
@@ -979,6 +956,37 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [replying, setReplying] = useState<Message | null>(null);
   // A thread of the chat shown alone, by the tag of its first message (null: the whole chat), as in a group.
   const [threadRoot, setThreadRoot] = useState<string | null>(null);
+  // The thread shows only once it has found its end (#222): as a chat opens it is drawn first from
+  // its start, then at its end with part of its messages, then again as the rest is read; each of
+  // those, drawn, was a flash. It stays not shown until what it shows is read (its messages, the SMS
+  // with their number: settleCan, set below) and its size has not changed for SETTLE_QUIET_MS, at most
+  // SETTLE_MOST_MS from the opening, and its messages rise then as a staircase, on one clock (#222,
+  // APK 146). Anew as another chat opens, as a chat locked with its own PIN opens with it (ν1), and as
+  // a thread of answers shows alone, or the chat again after it.
+  const openKey = selected ? `${selected}|${gated ? 'pin' : ''}|${threadRoot ?? ''}` : '';
+  const [settled, setSettled] = useState(false);
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const settleCan = useRef(false);
+  const openedAt = useRef(0);
+  const settleSoon = () => {
+    if (settleTimer.current) clearTimeout(settleTimer.current);
+    settleTimer.current = setTimeout(() => (settleCan.current || Date.now() - openedAt.current >= SETTLE_MOST_MS ? setSettled(true) : settleSoon()), SETTLE_QUIET_MS);
+  };
+  useLayoutEffect(() => {
+    openedAt.current = Date.now();
+    setSettled(false);
+    settleSoon();
+    const most = setTimeout(() => setSettled(true), SETTLE_MOST_MS);
+    return () => {
+      clearTimeout(most);
+      if (settleTimer.current) clearTimeout(settleTimer.current);
+    };
+    // As each opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openKey]);
+  // Its messages rise in as it opens, with the motion effects on (#139 Ε6, #222).
+  const rise = useThreadRise(openKey, !settled);
+  const threadOpening = rise.opening;
   // The message of ours the bar gives new words, while it does (sendEdit).
   const [editing, setEditing] = useState<Message | null>(null);
   // One of the SMS among the messages held down, and the one being passed on (lib/sms-chat.ts).
@@ -6669,6 +6677,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   }, [hiddenKey, smsWith]);
   const cardNumber = !hiddenKey && cardPhone.identity === smsWith ? cardPhone.number : '';
   const dialTo = canDial(linkedPhone) ? linkedPhone : canDial(cardNumber) ? cardNumber : '';
+  // What the thread shows as it opens is read: the chats, and the SMS with their number (#222).
+  settleCan.current = loaded && chatSms.ready;
   // A thread shown alone has only its own messages: no SMS, no chats imported.
   const lines = useMemo(
     () => chatLines(threadRoot ? visible.filter((m) => threadRoots_.get(m.tag) === threadRoot || (!!m.sending && !!m.re && threadRoots_.get(m.re) === threadRoot)) : visible, gated || threadRoot ? [] : chatSms.messages, chatSms.more),
@@ -7232,6 +7242,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const faceChips = findTyped && !draftIsLink ? chips.filter((peer) => (contactName(peer, shownContacts) ?? '').toLowerCase().includes(findTyped.toLowerCase())) : chips;
 
   const selectedName = selected ? label(selected, shownContacts) : '';
+  // Whether a contact's name can be known yet: as the chat opens, before the chats are read, it is
+  // not, and the top showed «contact 27cb1d55» and a face of the key for a moment (#222, APK 145).
+  const namesKnown = loaded || contacts.length > 0 || !selected?.startsWith(CONTACT_PREFIX);
   // Whether the contact of the chat open came onto this phone's relay with its invite and is there
   // still: Take back shows under the line that says so (lib/invite-place.ts holdsPlace).
   const placeHeld = !hiddenKey && !!selectedIdentity && !!e2e?.heldPlace(selectedIdentity, relayUrl);
@@ -8523,10 +8536,14 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   accessibilityLabel={selectedContact ? `${selectedName}, ${subtitle}` : selectedName}
                   accessibilityHint={t('Chat details')}
                 >
-                  <KeyFace identity={selectedIdentity} name={contactName(selected, shownContacts) ?? ''} size={narrow ? 36 : 40} avatar={selectedAvatar} />
+                  {namesKnown ? (
+                    <KeyFace identity={selectedIdentity} name={contactName(selected, shownContacts) ?? ''} size={narrow ? 36 : 40} avatar={selectedAvatar} />
+                  ) : (
+                    <View style={{ width: narrow ? 36 : 40, height: narrow ? 36 : 40 }} />
+                  )}
                   <View style={styles.grow}>
-                    <Text variant="heading" numberOfLines={look.clear ? 2 : 1} style={[styles.name, !contactName(selected, shownContacts) && styles.monoName]}>
-                      {threadRoot ? t('Thread · {name}', { name: selectedName }) : selectedName}
+                    <Text variant="heading" numberOfLines={look.clear ? 2 : 1} style={[styles.name, namesKnown && !contactName(selected, shownContacts) && styles.monoName]}>
+                      {!namesKnown ? ' ' : threadRoot ? t('Thread · {name}', { name: selectedName }) : selectedName}
                     </Text>
                     {selectedContact ? (
                       <View style={styles.subtitle}>
@@ -9359,9 +9376,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   />
                 ) : null}
                 {imported.length > 0 ? (
-                  <Text variant="caption" tone="muted" style={styles.divider}>
-                    {t('Imported from {from}: only on this phone, only to read.', { from: importedFrom })}
-                  </Text>
+                  // Rising with what follows it, as all the thread does as it opens (#222 ν6).
+                  <Arrive order={lastLine - firstLine + importedEnd - firstImported} rise={rise}>
+                    <Text variant="caption" tone="muted" style={styles.divider}>
+                      {t('Imported from {from}: only on this phone, only to read.', { from: importedFrom })}
+                    </Text>
+                  </Arrive>
                 ) : null}
                 {imported.slice(firstImported, importedEnd).map((message, k) => {
                   const i = firstImported + k;
@@ -9373,8 +9393,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   const sender = importedGroup && !message.mine && message.sender && (newDay || before?.sender !== message.sender) ? message.sender : '';
                   const sound = playingFile !== null && message.files.some((file) => file.id === playingFile) ? playingFile : null;
                   return (
+                    <Arrive key={importedTag(i)} order={lastLine - firstLine + importedEnd - 1 - i} rise={rise} onLayout={(event) => rowActs.importedPlaced(i, message, event.nativeEvent.layout.y)}>
                     <ImportedLine
-                      key={importedTag(i)}
                       message={message}
                       index={i}
                       sender={sender}
@@ -9390,12 +9410,15 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                       colors={colors}
                       acts={rowActs}
                     />
+                    </Arrive>
                   );
                 })}
                 {imported.length > 0 && importedEnd === imported.length ? (
-                  <Text variant="caption" tone="muted" style={styles.divider}>
-                    {t('Continued in Erevos')}
-                  </Text>
+                  <Arrive order={lastLine - firstLine} rise={rise}>
+                    <Text variant="caption" tone="muted" style={styles.divider}>
+                      {t('Continued in Erevos')}
+                    </Text>
+                  </Arrive>
                 ) : null}
               </>
             )}
@@ -9434,12 +9457,14 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               if (line.kind === 'sms') {
                 const id = smsLineId(line.sms);
                 return (
-                  <SmsLine key={`sms-${id}`} sms={line.sms} earlier={!!line.earlier} newDay={newDay} tail={tail} lit={lit === id} name={selectedName} styles={styles} b={b} colors={colors} acts={rowActs} />
+                  <Arrive key={`sms-${id}`} order={lastLine - 1 - i} rise={rise} onLayout={(event) => rowActs.smsPlaced(id, event.nativeEvent.layout.y)}>
+                    <SmsLine sms={line.sms} earlier={!!line.earlier} newDay={newDay} tail={tail} lit={lit === id} name={selectedName} styles={styles} b={b} colors={colors} acts={rowActs} />
+                  </Arrive>
                 );
               }
               const message = line.message;
               return (
-                <Arrive key={message.id} order={lastLine - 1 - i} opening={threadOpening} held={!settled} fresh={message.mine && Date.now() - message.at < 2500}>
+                <Arrive key={message.id} order={lastLine - 1 - i} rise={rise} fresh={message.mine && Date.now() - message.at < 2500} onLayout={(event) => rowActs.placed(message, event.nativeEvent.layout.y)}>
                 <MessageLine
                   message={message}
                   quoted={message.re ? byTag.get(message.re) : undefined}
@@ -9503,7 +9528,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
             <DraftComposer
               draft={draft}
               onChangeText={typed}
-              placeholder={threadRoot ? t('Answer in the thread…') : messageTo(selectedName)}
+              placeholder={threadRoot ? t('Answer in the thread…') : namesKnown ? messageTo(selectedName) : ''}
               to={selectedName}
               maxLength={4000}
               enterSends

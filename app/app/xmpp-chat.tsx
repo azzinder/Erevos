@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ProtectionLabel } from '../components/protection-label';
 import { DayMark, InThread } from '../components/chat-thread-lines';
+import { Arrive, useListRise } from '../components/rise';
 import { KeyboardPaddedView } from '../components/keyboard';
 import { LinkedText } from '../components/linked-text';
 import { StarredHere, useKeep } from '../components/keep-actions';
@@ -335,6 +336,8 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   const shownList = shownIn(chat);
   // The latest messages first, the rest two frames later (lib/first-paint.ts).
   const drawnList = latestOf(shownList, useFirstPaint(jid ?? ''));
+  // As the chat opens, what shows rises as a staircase, as in every chat (#222).
+  const rise = useListRise(jid, drawnList.length > 0);
   useGoneAt(nextGoesIn(chat));
   // The thread opens at its last message, with the arrows to its start, to where it was left and to its
   // end (components/network-thread.tsx).
@@ -863,7 +866,12 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
               const choose = selection.on && menuable(message) ? () => selection.toggle(message.id) : undefined;
               return (
                 <Fragment key={message.id}>
-                  {newDayAt(drawnList[i - 1]?.at, message.at) ? <DayMark at={message.at} /> : null}
+                  {newDayAt(drawnList[i - 1]?.at, message.at) ? (
+                    <Arrive order={drawnList.length - 1 - i} rise={rise}>
+                      <DayMark at={message.at} />
+                    </Arrive>
+                  ) : null}
+                  <Arrive order={drawnList.length - 1 - i} rise={rise} onLayout={place(message.id)}>
                   <Bubble
                     message={message}
                     group={!!room}
@@ -875,9 +883,9 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
                     onReact={menuable(message) && (!room || message.sid) ? (emoji) => react(message.id, emoji) : undefined}
                     onMenu={selection.on ? choose : menuable(message) || notSent(message) ? () => setMenuFor(message.id) : undefined}
                     onDuration={(ms) => void xmppHeard(jid, message.id, ms).catch(() => undefined)}
-                    onLayout={place(message.id)}
                     starred={keep.starred.has(message.id)}
                   />
+                  </Arrive>
                 </Fragment>
               );
             })}

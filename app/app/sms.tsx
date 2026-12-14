@@ -105,6 +105,7 @@ import { radius, space, type Colors } from '../theme/colors';
 import { softBubble } from '../theme/bubbles';
 import { BubbleInks, useStyles, useTheme } from '../theme/context';
 import { InThread } from '../components/chat-thread-lines';
+import { Arrive, useListRise } from '../components/rise';
 import { threadOn } from '../components/thread-row';
 
 // One SMS conversation, with a number. A number linked to an Erevos contact opens that contact's
@@ -535,6 +536,8 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
   // Hooks stay above the early return below, so they run on every draw (#154).
   // The latest messages first, the rest two frames later (lib/first-paint.ts).
   const firstDrawn = useFirstPaint(String(to));
+  // As the conversation opens, what shows rises as a staircase, as in every chat (#222).
+  const rise = useListRise(String(to), messages.length > 0);
   // The one-time code of each SMS that came with one, found once for the conversation as read.
   const codes = useMemo(() => new Map(messages.filter((m) => !m.mine && m.text).map((m) => [smsLineId(m), oneTimeCode(m.text)] as const)), [messages]);
 
@@ -550,6 +553,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
   const hidden = new Set(going.filter((g) => sameConversation(g.item.to, to)).map((g) => g.item.id));
   // A reaction an iPhone or Google Messages sent as words shows as its mark on the message it names (lib/sms-reactions.ts).
   const { lines: shown, marks: reactions } = withReactions(shownMessages(messages, trashed).filter((m) => !hidden.has(smsLineId(m)) && !timedOut.includes(m)));
+  const drawnSms = latestOf(shown, firstDrawn);
   spot.current = () => (left.current && shown.some((m) => smsLineId(m) === left.current) ? (placed.current.get(left.current) ?? null) : undefined);
   const title = group ? smsTitle(order, to) || groupName(numbers, names) : names[to] || to;
   // Where the conversation is, by its latest message: in the list, archived, in Spam, or in the
@@ -974,12 +978,14 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
               {t('The messages before are in the Trash.')}
             </Text>
           ) : null}
-          {latestOf(shown, firstDrawn).map((m) => {
+          {drawnSms.map((m, i) => {
             const id = smsLineId(m);
             const isChosen = selection.chosen.has(id);
             return (
-              <View
+              <Arrive
                 key={id}
+                order={drawnSms.length - 1 - i}
+                rise={rise}
                 onLayout={(event) => {
                   placed.current.set(id, event.nativeEvent.layout.y);
                   if (id !== goal.current) return;
@@ -987,8 +993,8 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
                   keepsPlace.current = true;
                   setTimeout(() => goTo(id), 300);
                 }}
-                style={isChosen ? [styles.chosenRow, chosenStyle(colors)] : undefined}
               >
+              <View style={isChosen ? [styles.chosenRow, chosenStyle(colors)] : undefined}>
                 <InThread on={threadView} at={m.at} mine={m.mine} who={m.mine ? t('You') : group && m.from ? whose(m.from) : title} onLongPress={() => (selection.on ? selection.toggle(id) : setChosen(m))}>
                 <Pressable
                   // While messages are chosen, a tap adds this one or takes it out.
@@ -1044,6 +1050,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
                 </Pressable>
                 </InThread>
               </View>
+              </Arrive>
             );
           })}
           {atCarrier.map((w) => (

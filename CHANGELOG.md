@@ -24,6 +24,12 @@ and 0.1.15 never came out.
   below it (only the last eight did, those above them were there at once). A photo being opened shows a
   quiet box of its size, rather than «Photo · tap to see it» and then the bubble's colour, until it shows; so do a
   sticker made from a photo and a link preview's picture. The last messages still rise in as the chat opens.
+- **A smoother staircase, in every chat** (#222): the messages of a chat opening now rise a little slower, 65 ms
+  apart, all following one clock, so none goes back to not shown halfway (in 145 an SMS read late did that to all
+  of them for a moment). The thread waits for the SMS with their number before it shows, and the top shows no
+  «contact 27cb…» and key face before the name is known. A chat locked with its own PIN rises too once its PIN is
+  typed, and so does a thread of answers shown alone. Groups, Matrix, XMPP, Nostr, SMS and your notes open the
+  same way. Tapping a quote again goes to the message it quotes (it went to the top for the last messages).
 - **Open after an update opens Erevos** (#221): when Android's installer said the new Erevos was installed, its
   **Open** only closed the window. The installer now runs on its own, outside Erevos, so Open opens the new version.
 - **Tor through the VPN of the app**: on a phone, in a space where Tor is on, Tor now reaches its own network and

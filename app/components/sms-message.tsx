@@ -275,6 +275,12 @@ export type ChatSms = {
   sim: number;
   /** Its name ("SIM 2") when the phone has two, else ''. */
   simName: string;
+  /**
+   * Whether what shows as the chat opens is known: none to show (a hidden chat, no access, no number),
+   * or those of the number read with the Trash's part of them. The thread waits for it before it
+   * shows, so SMS do not come into it a moment later (#222, APK 145).
+   */
+  ready: boolean;
 };
 
 /**
@@ -287,6 +293,8 @@ export type ChatSms = {
  */
 export function useChatSms({ identity, phone, hidden, seen }: { identity: string; phone: string; hidden: boolean; seen: boolean }): ChatSms {
   const [access, setAccess] = useState(false);
+  // For whom it was looked whether Erevos may read SMS.
+  const [looked, setLooked] = useState('');
   const [card, setCard] = useState({ identity: '', number: '' });
   const [limit, setLimit] = useState(SMS_PAGE);
   const [read, setRead] = useState<{ number: string; messages: SmsMessage[]; more: boolean }>({ number: '', messages: [], more: false });
@@ -304,7 +312,14 @@ export function useChatSms({ identity, phone, hidden, seen }: { identity: string
   useEffect(() => {
     if (hidden || !identity) return;
     let active = true;
-    const look = () => void smsAccess().then((may) => active && setAccess(may));
+    const look = () =>
+      void smsAccess()
+        .catch(() => false)
+        .then((may) => {
+          if (!active) return;
+          setAccess(may);
+          setLooked(identity);
+        });
     look();
     const subscription = AppState.addEventListener('change', (state) => state === 'active' && look());
     return () => {
@@ -425,6 +440,11 @@ export function useChatSms({ identity, phone, hidden, seen }: { identity: string
       .catch(() => undefined);
   }, [unread]);
 
+  const ready =
+    hidden ||
+    !identity ||
+    (looked === identity && (number ? read.number === number && order.number === number : !access || !!phone || card.identity === identity));
+
   const sim = chooseSim(sims.found, sims.chosen, [...messages].reverse().find((m) => !m.mine)?.sim ?? -1);
   return {
     number,
@@ -439,6 +459,7 @@ export function useChatSms({ identity, phone, hidden, seen }: { identity: string
     },
     sim,
     simName: sims.found.length > 1 ? simLabel(sims.found, sim) : '',
+    ready,
   };
 }
 

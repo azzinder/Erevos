@@ -64,6 +64,7 @@ test('a new day only where the one before is of another day, or there is none', 
 test('the network chats put the day over their messages', () => {
   for (const screen of ['matrix-chat', 'xmpp-chat', 'nostr-chat']) {
     const source = readFileSync(new URL(`../app/${screen}.tsx`, import.meta.url), 'utf8');
-    assert.match(source, /newDayAt\([^)]*\) \? <DayMark at=\{message\.(ts|at)\} \/> : null/, screen);
+    // In its own Arrive, rising with its message as the chat opens (#222).
+    assert.match(source, /newDayAt\([^)]*\) \? \(\n\s+<Arrive order=\{\w+\.length - 1 - i\} rise=\{rise\}>\n\s+<DayMark at=\{message\.(ts|at)\} \/>\n\s+<\/Arrive>\n\s+\) : null/, screen);
   }
 });

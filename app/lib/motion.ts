@@ -23,14 +23,33 @@ export function riseDelay(i: number): number {
 
 /**
  * The delay of a chat's message rising as the chat opens, `order` being how many come after it: from
- * the newest up, 30 ms apart, the sixteen newest (about a screen) one after another and any above
- * them with the sixteenth, so none shows before those below it (#222, his «σκάλα για όλα»).
+ * the newest up, 65 ms apart as cards rise (riseDelay), the ten newest (a screen of them) one after
+ * another and any above them with the tenth, so none shows before those below it (#222, his «σκάλα
+ * για όλα»; 30 ms apart, in APK 145, was a wipe more than a staircase).
  */
 export function threadRiseDelay(order: number): number {
-  return Math.min(order, THREAD_STAIR) * THREAD_STEP_MS;
+  return Math.min(Math.max(order, 0), THREAD_STAIR) * THREAD_STEP_MS;
 }
-export const THREAD_STAIR = 16;
-export const THREAD_STEP_MS = 30;
+export const THREAD_STAIR = 10;
+export const THREAD_STEP_MS = 65;
+/** How long one message takes to rise. */
+export const THREAD_RISE_ONE_MS = 420;
+/** How long the whole staircase takes: the last step's delay, and its rise. */
+export const THREAD_RISE_MS = THREAD_STAIR * THREAD_STEP_MS + THREAD_RISE_ONE_MS;
+
+// A rise along its own time, and how far it has come at each point (ease-out cubic): an
+// interpolation in straight pieces, as the native driver has no easing inside one.
+const RISE_AT = [0, 0.15, 0.3, 0.5, 0.7, 1];
+
+/**
+ * Where on the staircase's one clock (0 to 1 over THREAD_RISE_MS; components/rise.tsx useThreadRise)
+ * the message `order` from the end rises (`at`), and how far it shows at each of those (`shown`, 0 to 1).
+ */
+export function threadRiseWindow(order: number): { at: number[]; shown: number[] } {
+  const from = threadRiseDelay(order) / THREAD_RISE_MS;
+  const span = THREAD_RISE_ONE_MS / THREAD_RISE_MS;
+  return { at: RISE_AT.map((t) => Math.min(1, from + t * span)), shown: RISE_AT.map((t) => 1 - (1 - t) ** 3) };
+}
 
 /** The width of the actions a row swiped to the left shows (Mute and Archive, 80 each). */
 export const SWIPE_ACTIONS = 160;
