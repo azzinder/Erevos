@@ -46,4 +46,63 @@ export const lastSeen: Record<string, string> = {
     "Os contatos que aparecem on-line veem “digitando…” enquanto você escreve para eles, na conversa de vocês e nos grupos. No SPEED, vai direto do seu celular para o deles assim que uma conexão entre eles se abre, então o servidor nunca vê quando você escreve, e cada celular vê o endereço de internet do outro, como numa chamada. Caso contrário, vai criptografado de ponta a ponta pelo servidor. Em todas as conversas e grupos deste espaço.",
   "No one sees when you write, in the chats and groups of this space. You still see when they write.":
     "Ninguém vê quando você escreve, nas conversas e grupos deste espaço. Você continua vendo quando eles escrevem.",
+  // Whether a contact's phone takes this chat's messages (#227, lib/phone-takes.ts, components/phone-takes.tsx).
+  "today at {time}":
+    "hoje às {time}",
+  "yesterday at {time}":
+    "ontem às {time}",
+  "{date} at {time}":
+    "em {date} às {time}",
+  "Yes · took a message {when} with Erevos closed":
+    "Sim · recebeu uma mensagem {when} com o Erevos fechado",
+  "Not since {when}":
+    "Não · último sinal {when}",
+  "Does not show":
+    "Não aparece",
+  "Nothing seen yet":
+    "Ainda não se viu",
+  "No sign from it since {when}. See why.":
+    "Último sinal {when}. Veja por quê.",
+  "No sign from it yet. See why.":
+    "Nenhum sinal ainda. Veja por quê.",
+  "Tap to see why.":
+    "Toque para ver por quê.",
+  "Their phone does not seem to have taken them yet":
+    "O celular do contato parece ainda não ter recebido",
+  "Why have they not arrived yet?":
+    "Por que ainda não chegaram?",
+  "This is what your phone knows. The server was not asked, and nothing was sent to your contact.":
+    "Isto é o que o seu celular sabe. O servidor não foi consultado, e nada foi enviado ao seu contato.",
+  "No word yet that your messages came":
+    "Ainda sem sinal de que suas mensagens chegaram",
+  "The server has had them since {when}, encrypted, and keeps them until their phone takes them. A phone that appears offline takes them without saying so.":
+    "Elas chegaram ao servidor {when}, criptografadas, e ele as guarda até o celular do contato buscá-las. Um celular que aparece offline as busca sem avisar.",
+  "Last sign from their phone: {when}":
+    "Último sinal do celular do contato: {when}",
+  "Their phone has given no sign yet":
+    "O celular do contato ainda não deu nenhum sinal",
+  "Their Erevos was last open {when}.":
+    "O Erevos dele esteve aberto pela última vez {when}.",
+  "In the background it has taken messages before":
+    "Em segundo plano ele já recebeu mensagens antes",
+  "It last took one with Erevos closed {when}.":
+    "A última vez, com o Erevos fechado, foi {when}.",
+  "In the background it does not seem to take messages":
+    "Em segundo plano ele parece não receber mensagens",
+  "It has not been seen taking a message with Erevos closed yet.":
+    "Ainda não se viu ele receber uma mensagem com o Erevos fechado.",
+  "Whether it takes messages in the background does not show":
+    "Não aparece se ele recebe mensagens em segundo plano",
+  "One of you has Last seen off, or they appear offline. It stays hidden.":
+    "Um de vocês está com “Visto por último” desativado, ou este contato aparece offline. Fica oculto.",
+  "Usually it is one of these: the phone is off or has no internet, Android stopped Erevos in the background, or they chose to appear offline, and then their phone does not say that messages came. They arrive as soon as it connects.":
+    "Normalmente é uma destas coisas: o celular está desligado ou sem internet, o Android parou o Erevos em segundo plano, ou este contato escolheu aparecer offline, e aí o celular dele não diz que as mensagens chegaram. Elas chegam assim que ele se conectar.",
+  "On their phone this is set under Settings → Notifications → In the background.":
+    "No celular dele isso se ajusta em Configurações → Notificações → Em segundo plano.",
+  "Takes messages in the background":
+    "Recebe em segundo plano",
+  "Your phone works this out by itself, from the marks that messages came, which come anyway. Nothing new is sent, to them or to the server. It shows only while both of you have Last seen on.":
+    "Seu celular descobre isso sozinho, pelas marcas de que as mensagens chegaram, que vêm de qualquer forma. Nada de novo é enviado, nem ao contato nem ao servidor. Só aparece enquanto vocês dois estão com “Visto por último” ativado.",
+  "Their phone":
+    "O celular do contato",
 };

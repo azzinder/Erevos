@@ -46,4 +46,63 @@ export const lastSeen: Record<string, string> = {
     "Kontakti koji su na mreži vide „piše…“ dok Vi njima pišete, u Vašem razgovoru i u grupama. U SPEED-u ide direktno s Vašeg telefona na njihov čim se otvori veza između njih, tako da server nikada ne vidi kada pišete, a svaki telefon vidi internet adresu drugog, kao u pozivu. Inače ide šifrovano s kraja na kraj preko servera. U svim razgovorima i grupama ovog prostora.",
   "No one sees when you write, in the chats and groups of this space. You still see when they write.":
     "Niko ne vidi kada pišete, u razgovorima i grupama ovog prostora. Vi i dalje vidite kada oni pišu.",
+  // Whether a contact's phone takes this chat's messages (#227, lib/phone-takes.ts, components/phone-takes.tsx).
+  "today at {time}":
+    "danas u {time}",
+  "yesterday at {time}":
+    "jučer u {time}",
+  "{date} at {time}":
+    "{date} u {time}",
+  "Yes · took a message {when} with Erevos closed":
+    "Da · preuzeo je poruku {when} dok je Erevos bio zatvoren",
+  "Not since {when}":
+    "Ne · posljednji znak {when}",
+  "Does not show":
+    "Ne prikazuje se",
+  "Nothing seen yet":
+    "Još se nije vidjelo",
+  "No sign from it since {when}. See why.":
+    "Posljednji znak {when}. Pogledajte zašto.",
+  "No sign from it yet. See why.":
+    "Još nema znaka. Pogledajte zašto.",
+  "Tap to see why.":
+    "Dodirnite da vidite zašto.",
+  "Their phone does not seem to have taken them yet":
+    "Čini se da ih telefon kontakta još nije preuzeo",
+  "Why have they not arrived yet?":
+    "Zašto još nisu stigle?",
+  "This is what your phone knows. The server was not asked, and nothing was sent to your contact.":
+    "Ovo zna vaš telefon. Server nije pitan i kontaktu ništa nije poslano.",
+  "No word yet that your messages came":
+    "Još nema znaka da su vaše poruke stigle",
+  "The server has had them since {when}, encrypted, and keeps them until their phone takes them. A phone that appears offline takes them without saying so.":
+    "Server ih ima od {when}, šifrirane, i čuva ih dok ih telefon kontakta ne preuzme. Telefon koji se prikazuje kao offline preuzima ih a da to ne javi.",
+  "Last sign from their phone: {when}":
+    "Posljednji znak s telefona kontakta: {when}",
+  "Their phone has given no sign yet":
+    "Telefon kontakta još nije dao nikakav znak",
+  "Their Erevos was last open {when}.":
+    "Njegov Erevos je posljednji put bio otvoren {when}.",
+  "In the background it has taken messages before":
+    "U pozadini je već preuzimao poruke",
+  "It last took one with Erevos closed {when}.":
+    "Posljednji put, dok je Erevos bio zatvoren, {when}.",
+  "In the background it does not seem to take messages":
+    "Čini se da u pozadini ne preuzima poruke",
+  "It has not been seen taking a message with Erevos closed yet.":
+    "Još nije viđeno da preuzima poruku dok je Erevos zatvoren.",
+  "Whether it takes messages in the background does not show":
+    "Ne prikazuje se preuzima li poruke u pozadini",
+  "One of you has Last seen off, or they appear offline. It stays hidden.":
+    "Jedno od vas ima isključeno „Posljednji put viđen“, ili se kontakt prikazuje kao da nije na mreži. Ostaje skriveno.",
+  "Usually it is one of these: the phone is off or has no internet, Android stopped Erevos in the background, or they chose to appear offline, and then their phone does not say that messages came. They arrive as soon as it connects.":
+    "Obično je jedno od ovoga: telefon je isključen ili nema internet, Android je zaustavio Erevos u pozadini, ili je kontakt odabrao da se prikazuje kao da nije na mreži, pa njegov telefon tada ne javlja da su poruke stigle. Stižu čim se poveže.",
+  "On their phone this is set under Settings → Notifications → In the background.":
+    "Na njegovom telefonu to se podešava u Postavke → Obavijesti → U pozadini.",
+  "Takes messages in the background":
+    "Prima u pozadini",
+  "Your phone works this out by itself, from the marks that messages came, which come anyway. Nothing new is sent, to them or to the server. It shows only while both of you have Last seen on.":
+    "Vaš telefon to sam zaključuje, iz oznaka da su poruke stigle, koje ionako dolaze. Ništa novo se ne šalje, ni kontaktu ni serveru. Prikazuje se samo dok oboje imate uključeno „Posljednji put viđen“.",
+  "Their phone":
+    "Telefon kontakta",
 };

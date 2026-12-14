@@ -46,4 +46,63 @@ export const lastSeen: Record<string, string> = {
     "I contatti che risultano online vedono «sta scrivendo…» mentre scrivi loro, nella vostra chat e nei gruppi. In SPEED va direttamente dal tuo telefono al loro appena si apre un collegamento tra i due, quindi il server non vede mai quando scrivi, e ogni telefono vede l’indirizzo internet dell’altro, come in una chiamata. Altrimenti passa crittografato end-to-end attraverso il server. In tutte le chat e i gruppi di questo spazio.",
   "No one sees when you write, in the chats and groups of this space. You still see when they write.":
     "Nessuno vede quando scrivi, nelle chat e nei gruppi di questo spazio. Tu continui a vedere quando scrivono loro.",
+  // Whether a contact's phone takes this chat's messages (#227, lib/phone-takes.ts, components/phone-takes.tsx).
+  "today at {time}":
+    "oggi alle {time}",
+  "yesterday at {time}":
+    "ieri alle {time}",
+  "{date} at {time}":
+    "il {date} alle {time}",
+  "Yes · took a message {when} with Erevos closed":
+    "Sì · ha preso un messaggio {when} con Erevos chiuso",
+  "Not since {when}":
+    "No · ultimo segno {when}",
+  "Does not show":
+    "Non si vede",
+  "Nothing seen yet":
+    "Non si è ancora visto",
+  "No sign from it since {when}. See why.":
+    "Ultimo segno {when}. Vedi perché.",
+  "No sign from it yet. See why.":
+    "Ancora nessun segno. Vedi perché.",
+  "Tap to see why.":
+    "Tocca per vedere perché.",
+  "Their phone does not seem to have taken them yet":
+    "Il suo telefono non sembra averli ancora presi",
+  "Why have they not arrived yet?":
+    "Perché non sono ancora arrivati?",
+  "This is what your phone knows. The server was not asked, and nothing was sent to your contact.":
+    "Questo è ciò che sa il tuo telefono. Il server non è stato interrogato e al tuo contatto non è stato inviato nulla.",
+  "No word yet that your messages came":
+    "Ancora nessun segno che i tuoi messaggi siano arrivati",
+  "The server has had them since {when}, encrypted, and keeps them until their phone takes them. A phone that appears offline takes them without saying so.":
+    "Sul server sono arrivati {when}, crittografati, e li tiene finché il suo telefono non li prende. Un telefono che appare offline li prende senza dirlo.",
+  "Last sign from their phone: {when}":
+    "Ultimo segno dal suo telefono: {when}",
+  "Their phone has given no sign yet":
+    "Il suo telefono non ha ancora dato alcun segno",
+  "Their Erevos was last open {when}.":
+    "Il suo Erevos è stato aperto l’ultima volta {when}.",
+  "In the background it has taken messages before":
+    "In background ha già preso messaggi",
+  "It last took one with Erevos closed {when}.":
+    "L’ultima volta, con Erevos chiuso, {when}.",
+  "In the background it does not seem to take messages":
+    "In background non sembra prendere i messaggi",
+  "It has not been seen taking a message with Erevos closed yet.":
+    "Non lo si è ancora visto prendere un messaggio con Erevos chiuso.",
+  "Whether it takes messages in the background does not show":
+    "Non si vede se prende i messaggi in background",
+  "One of you has Last seen off, or they appear offline. It stays hidden.":
+    "Uno di voi ha «Ultimo accesso» disattivato, oppure questo contatto appare offline. Resta nascosto.",
+  "Usually it is one of these: the phone is off or has no internet, Android stopped Erevos in the background, or they chose to appear offline, and then their phone does not say that messages came. They arrive as soon as it connects.":
+    "Di solito è una di queste cose: il telefono è spento o senza internet, Android ha fermato Erevos in background, oppure questo contatto ha scelto di apparire offline, e allora il suo telefono non dice che i messaggi sono arrivati. Arrivano appena si connette.",
+  "On their phone this is set under Settings → Notifications → In the background.":
+    "Sul suo telefono si imposta in Impostazioni → Notifiche → In background.",
+  "Takes messages in the background":
+    "Riceve in background",
+  "Your phone works this out by itself, from the marks that messages came, which come anyway. Nothing new is sent, to them or to the server. It shows only while both of you have Last seen on.":
+    "Il tuo telefono lo ricava da solo, dai segni che i messaggi sono arrivati, che arrivano comunque. Non viene inviato nulla di nuovo, né al tuo contatto né al server. Si vede solo finché avete entrambi «Ultimo accesso» attivo.",
+  "Their phone":
+    "Il suo telefono",
 };

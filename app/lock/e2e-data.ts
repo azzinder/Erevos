@@ -145,6 +145,15 @@ export type Contact = {
   /** When their word that this chat's messages do not reach them (`un`) last made it read somewhere
    *  new for them (ms, lib/e2e.ts unheardBy): once in RENEW_UNHEARD at most. Missing while it never did. */
   renewedUnheard?: number;
+  /** When word last came here that a message of this chat's reached them or was read (ms, this
+   *  phone's clock: `gotAt`), and the last such word that came while their Erevos did not show, as
+   *  it said (`on` 0: `gotAway`), so their phone took a message in the background (#227,
+   *  lib/phone-takes.ts). Only word their account gave the phone in the conversation of the two
+   *  (lib/e2e.ts heardBack): never kept on a linked device, nor from a copy or a device of theirs.
+   *  Kept here only: said to no one, and nothing is asked of them or of the server for it. Missing
+   *  until such word comes. */
+  gotAt?: number;
+  gotAway?: number;
   /** When a backup was put back (ms) that could not start a new conversation with them yet: a chat
    *  moved into hidden chats from their space, whose account it starts as, while the space's chats
    *  were not open (lib/e2e.ts startDue). Missing once it started, or they started one. */
@@ -870,6 +879,8 @@ function checkedContact(value: unknown): Contact | null {
     ...(isTime(v.restartedAt) && v.restartedAt > 0 ? { restartedAt: v.restartedAt } : {}),
     ...(isTime(v.unheard) && v.unheard > 0 ? { unheard: v.unheard } : {}),
     ...(isTime(v.renewedUnheard) && v.renewedUnheard > 0 ? { renewedUnheard: v.renewedUnheard } : {}),
+    ...(isTime(v.gotAt) && v.gotAt > 0 ? { gotAt: v.gotAt } : {}),
+    ...(isTime(v.gotAway) && v.gotAway > 0 ? { gotAway: v.gotAway } : {}),
     ...(isTime(v.anewDue) && v.anewDue > 0 ? { anewDue: v.anewDue } : {}),
     ...(isTime(v.offer) && v.offer > 0 ? { offer: v.offer } : {}),
     ...(isTime(v.offeredAt) && v.offeredAt > 0 ? { offeredAt: v.offeredAt } : {}),

@@ -12,6 +12,16 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Does their phone take messages in the background?** (#227): when messages of yours have waited on the
+  server for ten minutes with no ✓✓, the chat says so over where you write, **Their phone does not seem to have
+  taken them yet**, with when their phone last gave a sign; a tap shows what your phone knows and the usual
+  reasons, and ✕ puts the line away until a newer message waits. A chat's details have a new part, **Their
+  phone**: **Takes messages in the background** says **Yes** once a ✓✓ came while their Erevos was closed, and
+  **Not since…** while yours wait. Your phone works it out from the ✓✓ that come anyway: nothing new goes to
+  your contact or to the server. Any time of their phone shows only while both of you have **Last seen** on:
+  with it off on either side the line says only that yours wait, and the details that it does not show.
+  Nothing shows of a chat that appears offline, and only the phone shows any of it: a linked device, which is
+  not told whether their Erevos was open, shows none. Not tried on a phone yet.
 - **«Last seen» also counts a short look** (#227): with **Last seen** and **Say when I open and close Erevos**
   on, each contact is told that Erevos opened after a random wait of up to a minute. Closed before that wait
   ended, Erevos told them nothing, and did not try again for 15 minutes, so their «last seen» of you stayed at

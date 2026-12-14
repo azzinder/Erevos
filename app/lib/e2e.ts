@@ -35,6 +35,7 @@ import { NOSTR_AGAIN_MS, NOSTR_AGAIN_MOST, NOSTR_BACKUP_MS, NOSTR_KEEP_MOST, nos
 import { t } from './i18n';
 import { lookNow } from './look-now';
 import { note } from './debug-log';
+import type { TakesFacts } from './phone-takes';
 import { checkVerifyCode, verifyCode, type VerifyResult } from './verify-code';
 import type { VoiceKind } from './voice-change';
 
@@ -1025,11 +1026,18 @@ function readsAs(m: Message): boolean {
 }
 
 // Their word that one of this chat's messages came or was read: none waits unheard by them any more
-// (Contact.unheard).
-function heardBack(contact: Contact, message: Pick<Message, 'got' | 'read'>): Contact {
-  if (contact.unheard === undefined || message.got.length + message.read.length === 0) return contact;
+// (Contact.unheard). When it came is kept, and whether their Erevos showed then, as it said (`on`):
+// word that came while it did not show is their phone taking messages in the background (#227,
+// Contact.gotAt, gotAway). Only word their account gave this phone in the conversation of the two
+// (`phone`), where what goes says whether their Erevos shows: not a copy to a linked device, which
+// says nothing of being open whatever their account is told (SAYS_NOTHING), so its `on` 0 is not a
+// closed Erevos; not what the phone passed on to a device; and not word from a device of theirs,
+// which is not their phone. Nor of a chat that appears offline, which is shown nothing of them.
+function heardBack(contact: Contact, message: Pick<Message, 'got' | 'read' | 'on'>, phone: boolean, now = Date.now()): Contact {
+  if (message.got.length + message.read.length === 0) return contact;
   const { unheard: _unheard, ...rest } = contact;
-  return rest;
+  if (contact.hide || !phone) return contact.unheard === undefined ? contact : rest;
+  return { ...rest, gotAt: now, ...(message.on > 0 ? {} : { gotAway: now }) };
 }
 
 // What a copy says of a message that goes to an endpoint only for what came from it (`got`) and
@@ -2361,6 +2369,25 @@ export class E2E {
     if (!this.seenWay?.on) return 0;
     const contact = this.find(identity);
     return contact && !contact.hide && !contact.request ? (contact.seenAt ?? 0) : 0;
+  }
+
+  /**
+   * What this phone knows of whether a contact's phone takes this chat's messages (#227,
+   * lib/phone-takes.ts): since when the server holds one with no word of having come, whether such
+   * word ever came (`heard`, with no time), and, only where "last seen" shows between them, when it
+   * last came, when it last came while their Erevos did not show and when their Erevos was last
+   * open: with "last seen" off either way, no time of their phone. Null for no such contact, a chat that
+   * appears offline or a request: of those nothing is shown. Null on a linked device too: it is the
+   * phone that knows what waits at the server (serverTook) and hears whether their Erevos shows
+   * (heardBack), so a device would say what it does not know.
+   */
+  takesOf(identity: string): TakesFacts | null {
+    const contact = this.find(identity);
+    if (!contact || contact.hide || contact.request || this.link?.through) return null;
+    const seenAt = this.seenWay?.on ? (contact.seenAt ?? 0) : 0;
+    const shows = seenAt > 0;
+    const gotAt = contact.gotAt ?? 0;
+    return { shows, unheard: contact.unheard ?? 0, heard: gotAt > 0, gotAt: shows ? gotAt : 0, gotAway: shows ? (contact.gotAway ?? 0) : 0, seenAt };
   }
 
   /** Whether a contact who asks while the app is away is told when its space was last open: it was open since they were last told. */
@@ -4585,6 +4612,9 @@ export class E2E {
       // What of this chat's waits unheard by them, unless this one says something came or was read.
       ...(known?.unheard && message.got.length + message.read.length === 0 ? { unheard: known.unheard } : {}),
       ...(known?.renewedUnheard ? { renewedUnheard: known.renewedUnheard } : {}),
+      // When word last came that this chat's reached them, and while their Erevos did not show (#227), stays.
+      ...(known?.gotAt ? { gotAt: known.gotAt } : {}),
+      ...(known?.gotAway ? { gotAway: known.gotAway } : {}),
       // A new conversation they start is the one a backup put back could not start yet here
       // (startDue): none starts. A late copy of an old one is not.
       ...(stale && known.anewDue !== undefined ? { anewDue: known.anewDue } : {}),
@@ -5016,7 +5046,7 @@ export class E2E {
     const renewed = account && !way ? await this.startedAgain(updated, message) : null;
     const learned = account && this.partOf(updated) ? await this.heardOf(updated, message) : null;
     const { contact: took, twice } = tookIn(this.seenIn(this.phonedIn(smallIn(namedIn({ ...updated, ...renewed, ...learned }, message), message), message), message), message, this.link?.through === true);
-    const next = heardBack(withShots(cameThrough(took, message), timing.shots), message);
+    const next = heardBack(withShots(cameThrough(took, message), timing.shots), message, !given && !way && !this.link?.through);
     await this.save(this.withContact(next));
     if (next.list && next.list.n !== contact.list?.n) await this.retryUnverified(contact.identity);
     if (!given) this.link?.opened(contact.identity, opened.plaintext);

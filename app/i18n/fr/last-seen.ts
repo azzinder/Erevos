@@ -46,4 +46,63 @@ export const lastSeen: Record<string, string> = {
     "Les contacts affichés en ligne voient « écrit… » pendant que tu leur écris, dans votre discussion et dans les groupes. En SPEED, cela va directement de ton téléphone au leur dès qu’un lien entre eux est ouvert : le serveur ne voit donc jamais quand tu écris, et chaque téléphone voit l’adresse internet de l’autre, comme pendant un appel. Sinon, cela passe chiffré de bout en bout par le serveur. Dans toutes les discussions et tous les groupes de cet espace.",
   "No one sees when you write, in the chats and groups of this space. You still see when they write.":
     "Personne ne voit quand tu écris, dans les discussions et les groupes de cet espace. Tu vois toujours quand eux écrivent.",
+  // Whether a contact's phone takes this chat's messages (#227, lib/phone-takes.ts, components/phone-takes.tsx).
+  "today at {time}":
+    "aujourd’hui à {time}",
+  "yesterday at {time}":
+    "hier à {time}",
+  "{date} at {time}":
+    "le {date} à {time}",
+  "Yes · took a message {when} with Erevos closed":
+    "Oui · a pris un message {when}, Erevos fermé",
+  "Not since {when}":
+    "Non · dernier signe {when}",
+  "Does not show":
+    "Ne s’affiche pas",
+  "Nothing seen yet":
+    "Rien vu pour l’instant",
+  "No sign from it since {when}. See why.":
+    "Dernier signe {when}. Vois pourquoi.",
+  "No sign from it yet. See why.":
+    "Aucun signe pour l’instant. Vois pourquoi.",
+  "Tap to see why.":
+    "Touche pour voir pourquoi.",
+  "Their phone does not seem to have taken them yet":
+    "Son téléphone ne semble pas encore les avoir pris",
+  "Why have they not arrived yet?":
+    "Pourquoi ne sont-ils pas encore arrivés ?",
+  "This is what your phone knows. The server was not asked, and nothing was sent to your contact.":
+    "Voici ce que sait ton téléphone. Le serveur n’a pas été interrogé, et rien n’a été envoyé à ton contact.",
+  "No word yet that your messages came":
+    "Pas encore de signe que tes messages sont arrivés",
+  "The server has had them since {when}, encrypted, and keeps them until their phone takes them. A phone that appears offline takes them without saying so.":
+    "Le serveur les a depuis {when}, chiffrés, et les garde jusqu’à ce que son téléphone les prenne. Un téléphone qui apparaît hors ligne les prend sans le dire.",
+  "Last sign from their phone: {when}":
+    "Dernier signe de son téléphone : {when}",
+  "Their phone has given no sign yet":
+    "Son téléphone n’a encore donné aucun signe",
+  "Their Erevos was last open {when}.":
+    "Son Erevos a été ouvert pour la dernière fois {when}.",
+  "In the background it has taken messages before":
+    "En arrière-plan, il a déjà pris des messages",
+  "It last took one with Erevos closed {when}.":
+    "La dernière fois, Erevos fermé, {when}.",
+  "In the background it does not seem to take messages":
+    "En arrière-plan, il ne semble pas prendre les messages",
+  "It has not been seen taking a message with Erevos closed yet.":
+    "On ne l’a pas encore vu prendre un message avec Erevos fermé.",
+  "Whether it takes messages in the background does not show":
+    "On ne voit pas s’il prend les messages en arrière-plan",
+  "One of you has Last seen off, or they appear offline. It stays hidden.":
+    "L’un de vous a « Vu pour la dernière fois » désactivé, ou ce contact apparaît hors ligne. Cela reste caché.",
+  "Usually it is one of these: the phone is off or has no internet, Android stopped Erevos in the background, or they chose to appear offline, and then their phone does not say that messages came. They arrive as soon as it connects.":
+    "En général, c’est l’une de ces raisons : le téléphone est éteint ou sans internet, Android a arrêté Erevos en arrière-plan, ou ce contact a choisi d’apparaître hors ligne, et alors son téléphone ne dit pas que les messages sont arrivés. Ils arrivent dès qu’il se connecte.",
+  "On their phone this is set under Settings → Notifications → In the background.":
+    "Sur son téléphone, cela se règle dans Réglages → Notifications → En arrière-plan.",
+  "Takes messages in the background":
+    "Reçoit en arrière-plan",
+  "Your phone works this out by itself, from the marks that messages came, which come anyway. Nothing new is sent, to them or to the server. It shows only while both of you have Last seen on.":
+    "Ton téléphone le déduit tout seul, à partir des marques indiquant que les messages sont arrivés, qui arrivent de toute façon. Rien de nouveau n’est envoyé, ni à ton contact ni au serveur. Cela ne s’affiche que tant que vous avez tous les deux « Vu pour la dernière fois » activé.",
+  "Their phone":
+    "Son téléphone",
 };

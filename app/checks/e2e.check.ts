@@ -1461,6 +1461,66 @@ t('an Erevos that closes before a contact due to hear it opened was told says wh
   assert.deepEqual(alice.e2e.closeDue(sixth, sixth + 3_000), []);
 });
 
+t('word that a message came is kept with whether their Erevos showed, and says whether their phone takes messages in the background (#227)', async () => {
+  const alice = await chat('space', 0);
+  const bob = await chat('space', 1);
+  const { identity: bobId } = await alice.e2e.addContact(bob.code, alice.from);
+  const aliceId = message(await bob.e2e.receive(alice.e2e.pending()[0].first)).identity;
+  await alice.e2e.firstSent(bobId);
+  await bob.e2e.acceptRequest(aliceId);
+  // What Alice's phone keeps of Bob, sealed with the chat.
+  const stored = async () => (await loadE2EData('space', 0, alice.key)).contacts[0];
+  // Nothing heard yet, and "last seen" does not show between them. No such contact: nothing.
+  assert.deepEqual(alice.e2e.takesOf(bobId), { shows: false, unheard: 0, heard: false, gotAt: 0, gotAway: 0, seenAt: 0 });
+  assert.equal(alice.e2e.takesOf('nobody'), null);
+  // One of Alice's reaches the server: it waits there to be heard of.
+  const one = await alice.e2e.seal(bobId, 'one', alice.from);
+  const took = Date.now() - 20 * 60_000;
+  await alice.e2e.serverTook(bobId, took);
+  assert.equal(alice.e2e.takesOf(bobId)?.unheard, took);
+  // Bob's phone says it came while his Erevos does not show (lib/receiver.ts in the background: on 0).
+  message(await bob.e2e.receive(one.packet));
+  const before = Date.now();
+  message(await alice.e2e.receive((await bob.e2e.seal(aliceId, '', bob.from, { got: [one.tag] })).packet));
+  const away = await stored();
+  assert.equal(away.unheard, undefined);
+  assert.ok((away.gotAt ?? 0) >= before && (away.gotAt ?? 0) <= Date.now());
+  assert.equal(away.gotAway, away.gotAt);
+  // When it came, and that it was closed then, is said only where "last seen" shows between the two: not yet. That it came, with no time, is.
+  assert.deepEqual(alice.e2e.takesOf(bobId), { shows: false, unheard: 0, heard: true, gotAt: 0, gotAway: 0, seenAt: 0 });
+  // Both show it now, and Bob's next word comes from an Erevos that shows: only when word last came moves.
+  const seen = Date.now() - 60_000;
+  bob.e2e.setLastSeen({ on: true, at: () => seen });
+  alice.e2e.setLastSeen({ on: true, at: () => seen });
+  await new Promise((done) => setTimeout(done, 5));
+  const two = await alice.e2e.seal(bobId, 'two', alice.from);
+  message(await bob.e2e.receive(two.packet));
+  message(await alice.e2e.receive((await bob.e2e.seal(aliceId, '', bob.from, { got: [two.tag], on: ONLINE })).packet));
+  const open = await stored();
+  assert.ok((open.gotAt ?? 0) > (away.gotAt ?? 0));
+  assert.equal(open.gotAway, away.gotAway);
+  assert.deepEqual(alice.e2e.takesOf(bobId), { shows: true, unheard: 0, heard: true, gotAt: open.gotAt, gotAway: away.gotAway, seenAt: seen });
+  // Alice turns "last seen" off: no time of his phone is said any more.
+  alice.e2e.setLastSeen({ on: false, at: () => seen });
+  assert.deepEqual(alice.e2e.takesOf(bobId), { shows: false, unheard: 0, heard: true, gotAt: 0, gotAway: 0, seenAt: 0 });
+  alice.e2e.setLastSeen({ on: true, at: () => seen });
+  // A linked device shows nothing of his phone: the phone knows what waits and whether his Erevos showed, not the device.
+  alice.e2e.useLink({ through: true } as unknown as Parameters<E2E['useLink']>[0]);
+  assert.equal(alice.e2e.takesOf(bobId), null);
+  alice.e2e.useLink(null);
+  assert.equal(alice.e2e.takesOf(bobId)?.gotAway, away.gotAway);
+  // Her chat with him appears offline: nothing is shown of his phone, and his word leaves no time behind.
+  await alice.e2e.setHidden(bobId, true);
+  assert.equal(alice.e2e.takesOf(bobId), null);
+  const three = await alice.e2e.seal(bobId, 'three', alice.from);
+  await alice.e2e.serverTook(bobId, Date.now());
+  message(await bob.e2e.receive(three.packet));
+  await new Promise((done) => setTimeout(done, 5));
+  message(await alice.e2e.receive((await bob.e2e.seal(aliceId, '', bob.from, { got: [three.tag] })).packet));
+  const hid = await stored();
+  assert.deepEqual([hid.unheard, hid.gotAt, hid.gotAway], [undefined, open.gotAt, away.gotAway]);
+});
+
 t('a phone says it is open when it writes or answers, and a chat that appears offline holds its marks', async () => {
   const alice = await chat('space', 0);
   const bob = await chat('space', 1);

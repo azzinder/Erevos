@@ -109,6 +109,7 @@ import { PlaceSheet } from '../components/place-sheet';
 import { CardSheet, saveCard } from '../components/card-share';
 import { ProtectionLabel } from '../components/protection-label';
 import { ClearOffline } from '../components/clear-offline';
+import { TakesDetails, TakesLine, TakesSheet } from '../components/phone-takes';
 import { SelectBar, selectAction, useSelection } from '../components/select-bar';
 import { PollSheet } from '../components/poll';
 import { SketchSheet } from '../components/sketch-sheet';
@@ -731,6 +732,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [pinAsk, setPinAsk] = useState<'on' | 'off' | null>(null);
   // Whether the chat's own notifications show (Chat details → Notifications).
   const [notifying, setNotifying] = useState(false);
+  // What the line «Their phone does not seem to have taken them yet» opens (#227, components/phone-takes.tsx).
+  const [takesOpen, setTakesOpen] = useState(false);
+  // The wait each contact's line was put away for (✕, components/phone-takes.tsx TakesLine): kept while this screen is.
+  const takesPut = useRef(new Map<string, number>());
+  const [, takesPutAgain] = useState(0);
   const lock = useLock();
   const [messages, setMessages] = useState<Message[]>([]);
   // A message passed on from an SMS conversation (lib/forward.ts) starts in the field.
@@ -7052,6 +7058,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const selectedTyping = !!selected && !selectedHidden && (typing[selected] ?? 0) > Date.now();
   // When they were last open, as they said, while they do not show online (lib/last-seen.ts).
   const selectedSeen = !!selectedIdentity && !!e2e && !selectedOnline ? e2e.lastSeen(selectedIdentity) : 0;
+  // What this phone knows of whether their phone takes this chat's messages (#227, lib/phone-takes.ts):
+  // none of a chat that appears offline, or of a message request.
+  const selectedTakes = selectedIdentity && e2e ? e2e.takesOf(selectedIdentity) : null;
   const subtitle = selectedContact
     ? selectedTyping
       ? t('typing…')
@@ -7580,6 +7589,16 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 {selectedAvatar ? <TextButton title={t('Picture from their key')} onPress={() => void changeAvatar(selectedContact, null)} /> : null}
               </Row>
             </View>
+          ) : null}
+          {selectedTakes ? (
+            <>
+              <Text variant="overline" tone="muted" style={styles.groupTitle}>
+                {t('Their phone')}
+              </Text>
+              <View style={styles.group}>
+                <TakesDetails facts={selectedTakes} rule={<View style={styles.rule} />} online={selectedOnline} />
+              </View>
+            </>
           ) : null}
           <Text variant="overline" tone="muted" style={styles.groupTitle}>
             {t('Chat')}
@@ -9273,6 +9292,18 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         ) : null}
         {selectedContact && look.clear ? <ClearOffline /> : null}
         {selectedContact ? (
+          <TakesLine
+            facts={selectedTakes}
+            put={takesPut.current.get(selectedIdentity) ?? 0}
+            onPress={() => setTakesOpen(true)}
+            onClose={() => {
+              if (!selectedTakes) return;
+              takesPut.current.set(selectedIdentity, selectedTakes.unheard);
+              takesPutAgain((n) => n + 1);
+            }}
+          />
+        ) : null}
+        {selectedContact ? (
           <View style={styles.dock}>
             <DraftComposer
               draft={draft}
@@ -9528,6 +9559,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           }}
           onClose={() => setDayPicking(false)}
         />
+        <TakesSheet visible={takesOpen && shown && !!selectedContact} onClose={() => setTakesOpen(false)} facts={selectedTakes} />
         <ChatNotifySheet
           visible={notifying && shown && !!selectedContact}
           onClose={() => setNotifying(false)}

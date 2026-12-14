@@ -46,4 +46,63 @@ export const lastSeen: Record<string, string> = {
     "Los contactos que aparecen en línea ven «escribiendo…» mientras les escribes, en vuestro chat y en los grupos. En SPEED va directamente de tu teléfono al suyo en cuanto se abre un enlace entre ellos, así que el servidor nunca ve cuándo escribes, y cada teléfono ve la dirección de internet del otro, como en una llamada. Si no, va cifrado de extremo a extremo a través del servidor. En todos los chats y grupos de este espacio.",
   "No one sees when you write, in the chats and groups of this space. You still see when they write.":
     "Nadie ve cuándo escribes, en los chats y grupos de este espacio. Tú sigues viendo cuándo escriben ellos.",
+  // Whether a contact's phone takes this chat's messages (#227, lib/phone-takes.ts, components/phone-takes.tsx).
+  "today at {time}":
+    "hoy a las {time}",
+  "yesterday at {time}":
+    "ayer a las {time}",
+  "{date} at {time}":
+    "el {date} a las {time}",
+  "Yes · took a message {when} with Erevos closed":
+    "Sí · recogió un mensaje {when} con Erevos cerrado",
+  "Not since {when}":
+    "No · última señal {when}",
+  "Does not show":
+    "No se muestra",
+  "Nothing seen yet":
+    "Aún no se ha visto",
+  "No sign from it since {when}. See why.":
+    "Última señal {when}. Mira por qué.",
+  "No sign from it yet. See why.":
+    "Aún ninguna señal. Mira por qué.",
+  "Tap to see why.":
+    "Toca para ver por qué.",
+  "Their phone does not seem to have taken them yet":
+    "Su teléfono no parece haberlos recogido todavía",
+  "Why have they not arrived yet?":
+    "¿Por qué no han llegado todavía?",
+  "This is what your phone knows. The server was not asked, and nothing was sent to your contact.":
+    "Esto es lo que sabe tu teléfono. No se preguntó al servidor ni se envió nada a tu contacto.",
+  "No word yet that your messages came":
+    "Aún no hay aviso de que tus mensajes llegaron",
+  "The server has had them since {when}, encrypted, and keeps them until their phone takes them. A phone that appears offline takes them without saying so.":
+    "El servidor los tiene desde {when}, cifrados, y los guarda hasta que su teléfono los recoja. Un teléfono que aparece desconectado los recoge sin decirlo.",
+  "Last sign from their phone: {when}":
+    "Última señal de su teléfono: {when}",
+  "Their phone has given no sign yet":
+    "Su teléfono aún no ha dado ninguna señal",
+  "Their Erevos was last open {when}.":
+    "Su Erevos estuvo abierto por última vez {when}.",
+  "In the background it has taken messages before":
+    "En segundo plano ya ha recogido mensajes antes",
+  "It last took one with Erevos closed {when}.":
+    "La última vez, con Erevos cerrado, {when}.",
+  "In the background it does not seem to take messages":
+    "En segundo plano no parece recoger mensajes",
+  "It has not been seen taking a message with Erevos closed yet.":
+    "Aún no se le ha visto recoger un mensaje con Erevos cerrado.",
+  "Whether it takes messages in the background does not show":
+    "No se muestra si recoge mensajes en segundo plano",
+  "One of you has Last seen off, or they appear offline. It stays hidden.":
+    "Uno de los dos tiene «Última vez» desactivado, o este contacto aparece sin conexión. Queda oculto.",
+  "Usually it is one of these: the phone is off or has no internet, Android stopped Erevos in the background, or they chose to appear offline, and then their phone does not say that messages came. They arrive as soon as it connects.":
+    "Suele ser una de estas cosas: el teléfono está apagado o sin internet, Android detuvo Erevos en segundo plano, o este contacto eligió aparecer sin conexión, y entonces su teléfono no dice que llegaron los mensajes. Llegan en cuanto se conecte.",
+  "On their phone this is set under Settings → Notifications → In the background.":
+    "En su teléfono esto se ajusta en Ajustes → Notificaciones → En segundo plano.",
+  "Takes messages in the background":
+    "Recibe en segundo plano",
+  "Your phone works this out by itself, from the marks that messages came, which come anyway. Nothing new is sent, to them or to the server. It shows only while both of you have Last seen on.":
+    "Tu teléfono lo deduce por sí mismo, a partir de las marcas de que los mensajes llegaron, que llegan de todos modos. No se envía nada nuevo, ni a tu contacto ni al servidor. Solo se muestra mientras los dos tenéis «Última vez» activado.",
+  "Their phone":
+    "Su teléfono",
 };

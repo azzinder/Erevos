@@ -525,7 +525,7 @@ t('the first message of a way to an endpoint says when the queue it names was ma
 
 t('what goes to an endpoint only for what came from it says only that, a whole copy says nothing of being open, a message taken once is said to come twice, and their account starting anew starts each way anew', async () => {
   const { carol, mallory, ends: [x] } = await withEndpoints(1);
-  await write(carol, mallory.id, 'hello', { on: 75, ask: true });
+  const hello = await write(carol, mallory.id, 'hello', { on: 75, ask: true });
   const [first, copy] = carol.e2e.copies();
   // The text tells the relay it is a message someone reads (lib/relay.ts, Mark); the way's first packet is quiet.
   assert.deepEqual([first.mark, copy.mark], [undefined, 'message']);
@@ -546,6 +546,17 @@ t('what goes to an endpoint only for what came from it says only that, a whole c
   conversation = written.conversation;
   const came = await carol.e2e.receive(written.packet);
   assert.deepEqual(came.kind === 'message' && [came.identity, came.text, came.from, came.twice], [mallory.id, 'from the endpoint', x.id, false]);
+
+  // Word from her endpoint that Carol's message came ends its wait to be heard of, and says nothing
+  // of Mallory's phone (#227): a device of hers is not her phone, and what is not her account's word
+  // to this phone leaves no time of a message taken, with her Erevos open or closed.
+  await carol.e2e.serverTook(mallory.id, Date.now() - 60_000);
+  assert.ok(carol.e2e.record(mallory.id)!.unheard);
+  const word = await sealIn(conversation, utf8Encode(JSON.stringify({ from: x.route.s, text: '', tag: '', got: [hello.tag], dv: 0 })));
+  conversation = word.conversation;
+  await carol.e2e.receive(word.packet);
+  const kept = carol.e2e.record(mallory.id)!;
+  assert.deepEqual([kept.unheard, kept.gotAt, kept.gotAway], [undefined, undefined, undefined]);
 
   // That it came goes to that endpoint only, saying that alone: not that Carol's phone is open,
   // nor asking, nor that she types. Her account is told the rest.
