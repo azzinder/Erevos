@@ -306,7 +306,7 @@ import {
   useTyped,
 } from '../lib/chat-screen';
 import { shownAnew } from '../lib/shown-anew';
-import { FIRST_LINES } from '../lib/first-paint';
+import { FIRST_LINES, SETTLE_MOST_MS, SETTLE_QUIET_MS } from '../lib/first-paint';
 import { forgetSealedPhotos } from '../components/sealed-photo';
 import { QuickAction, DetailRow, SearchStep, dayOf, dayText, clock, dayLabel, type RowActs, steadyActs, MessageLine, SmsLine, ImportedLine, makeStyles } from '../components/chat-thread-lines';
 
@@ -704,6 +704,27 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [selected, setSelected] = useState<string | null>(initial);
   // Its last messages rise in as a chat opens, with the motion effects on (#139 Ε6).
   const threadOpening = useOpening(selected);
+  // The thread shows only once it has found its end (#222): as a chat opens it is drawn first from
+  // its start, then at its end with part of its messages, then again as the rest is read; each of
+  // those, drawn, was a flash. It stays not shown until its size has not changed for
+  // SETTLE_QUIET_MS, at most SETTLE_MOST_MS from the opening, and its last messages rise then.
+  const [settled, setSettled] = useState(false);
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const settleSoon = () => {
+    if (settleTimer.current) clearTimeout(settleTimer.current);
+    settleTimer.current = setTimeout(() => setSettled(true), SETTLE_QUIET_MS);
+  };
+  useLayoutEffect(() => {
+    setSettled(false);
+    settleSoon();
+    const most = setTimeout(() => setSettled(true), SETTLE_MOST_MS);
+    return () => {
+      clearTimeout(most);
+      if (settleTimer.current) clearTimeout(settleTimer.current);
+    };
+    // As each chat opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected]);
   // Counts the times a hidden place's chat was opened from outside, so what was handed to it goes even if it was open already.
   const [arrival, setArrival] = useState(0);
   // A chat locked with a PIN of its own (lock/chat-pin.ts) shows only once its PIN is typed, until
@@ -9271,7 +9292,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         <View style={styles.thread} onLayout={(event) => measured({ end: event.nativeEvent.layout.y + event.nativeEvent.layout.height })}>
           <ScrollView
             ref={thread}
-            style={styles.thread}
+            style={settled ? styles.thread : [styles.thread, { opacity: 0 }]}
             contentContainerStyle={styles.threadContent}
             onLayout={(event) => {
               readAt.current.seen = event.nativeEvent.layout.height;
@@ -9299,6 +9320,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 toEndBySelf(endShown.current && !threadOpening && grew < readAt.current.seen);
                 if (lines.length > 0 || imported.length > 0) endShown.current = true;
               }
+              // Not shown yet: it shows once it stays this size a moment (#222).
+              if (!settled) settleSoon();
             }}
             onScrollBeginDrag={() => follow.current.take()}
             // Read to the end, the thread stays at its end as the keyboard, the panel under the bar or
@@ -9415,7 +9438,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               }
               const message = line.message;
               return (
-                <Arrive key={message.id} order={lastLine - 1 - i} opening={threadOpening} fresh={message.mine && Date.now() - message.at < 2500}>
+                <Arrive key={message.id} order={lastLine - 1 - i} opening={threadOpening} held={!settled} fresh={message.mine && Date.now() - message.at < 2500}>
                 <MessageLine
                   message={message}
                   quoted={message.re ? byTag.get(message.re) : undefined}

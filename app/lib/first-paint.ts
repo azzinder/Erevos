@@ -28,3 +28,9 @@ export function useFirstPaint(key: string): number {
 export function latestOf<T>(list: readonly T[], drawn: number): readonly T[] {
   return drawn >= list.length ? list : list.slice(list.length - drawn);
 }
+
+/** How long a chat's thread, as it opens, keeps the same size before it shows (#222). */
+export const SETTLE_QUIET_MS = 150;
+
+/** The longest a chat's thread waits, as it opens, before it shows anyway (#222). */
+export const SETTLE_MOST_MS = 700;
