@@ -6,7 +6,7 @@ import { router, Stack, useGlobalSearchParams, useRootNavigationState, usePathna
 import { InAppNoticeHost } from '../components/in-app-notice';
 import { BehindLock } from '../components/behind-lock';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, Linking, Platform, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -47,6 +47,7 @@ import { phoneOpensLocked } from '../lib/phone-open';
 import { forgetHistory } from '../lib/phone-log';
 import { noticeLanguage, noticeSeen } from '../lib/push-notice';
 import { refreshKnownNames, watchKnownNames } from '../lib/known-names';
+import { lockShown } from '../lib/lock-shown';
 import { forgetSpaceMover } from '../lib/queue-move';
 import { setAppShown, startReceiver } from '../lib/receiver';
 import { placeShown, spaceShown } from '../lib/last-seen';
@@ -119,6 +120,7 @@ import type { UpdateEdition } from '../lib/update-channel';
 import { space as gap } from '../theme/colors';
 import { ThemeProvider, useMotion, useTheme } from '../theme/context';
 import { screenAnimation } from '../lib/motion';
+import { homeDraws, unlockCounted, unlockCounts } from '../lib/unlock-drawn';
 import { ensureChosenFonts, ensureStyleFonts } from '../theme/fonts';
 import { shownFont } from '../theme/readies';
 import { loadSettingsShared, lookFrom, lookToShare, onSettingCame, onSettingNow, settingChanged, shareLanguage } from '../lib/sync/settings';
@@ -158,6 +160,8 @@ const OUT_OF_SIGHT_EVERY_MS = 1_000;
 // A password screen asked for (gate) that has not come after this long: Erevos starts again from
 // the password, with the space closed, sooner than stay under the phone's cover (lib/curtain.ts).
 const GATE_STUCK_MS = 8_000;
+// For how long after a fast unlock the home screen's drawings are counted for the log for testing (#220).
+const UNLOCK_COUNTED_MS = 3_000;
 // The phone's cover still over an open space this long after Erevos came back: it locks.
 const COVER_LEFT_MS = 5_000;
 // An automatic backup, when one is due, waits this long after a space opens, so the chats show first.
@@ -542,6 +546,7 @@ export default function RootLayout() {
       if (behind !== undefined && behind === space && spaceGated() && sameKey(openKey(), key)) {
         // Each step timed for the log for testing (#220): what takes the time after a fast unlock.
         const began = Date.now();
+        const round = unlockCounts();
         setSpaceGated(false);
         const gateMs = Date.now() - began;
         forgetKnownNamesAfter(-1);
@@ -552,8 +557,21 @@ export default function RootLayout() {
         cameraFollows(true);
         const told = lastGateTold();
         note('lock', 'unlock-steps', { gate: gateMs, most: told.most, heard: told.n, rest: Date.now() - began - gateMs });
-        // Drawn: two frames after, once the screens show again.
-        requestAnimationFrame(() => requestAnimationFrame(() => note('lock', 'unlock-drawn', { ms: Date.now() - began })));
+        // Drawn: two frames after, once the screens show again; with how many times the home screen
+        // was drawn for it and for how long in all, and the same a few seconds on (lib/unlock-drawn.ts):
+        // none for the lock itself is the aim, the screens having stayed as they were.
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            const home = homeDraws();
+            note('lock', 'unlock-drawn', { ms: Date.now() - began, home: home.draws, homeMs: home.ms });
+          }),
+        );
+        setTimeout(() => {
+          const home = homeDraws();
+          // Locked and opened again meanwhile: that opening counts its own, and says so itself.
+          if (!unlockCounted(round)) return;
+          note('lock', 'unlock-after', { ms: Date.now() - began, home: home.draws, homeMs: home.ms });
+        }, UNLOCK_COUNTED_MS);
         return;
       }
       // Another space, or this one opened anew: its screens behind the password screen go first.
@@ -820,10 +838,16 @@ export default function RootLayout() {
     };
   }, [show]);
 
+  // What the space's screens are told of the lock: the same while they wait behind the password
+  // screen and as the same space shows again (lib/lock-shown.ts, #220), so the lock itself has none
+  // of them drawn again as the password opens it. Made anew only when one of the three changes.
+  const onlyWas = useRef<OnlyPart | null>(null);
+  if (phase.kind === 'open') onlyWas.current = phase.only ?? null;
+  const shown = lockShown(phase, onlyWas.current);
   const lockState = useMemo<LockState>(
     () => ({
-      space: phase.kind === 'open' ? phase.space : 0,
-      passwordLock: phase.kind === 'open' && phase.passwordLock,
+      space: shown.space,
+      passwordLock: shown.passwordLock,
       setPasswordLock: (on) => {
         setPhase((p) => (p.kind === 'open' ? { ...p, passwordLock: on } : p));
         // The lock was turned on or off in the open space: the locked camera takes for it from
@@ -843,13 +867,13 @@ export default function RootLayout() {
         switching.current = other;
         setPhase({ kind: 'loading' });
       },
-      only: phase.kind === 'open' ? (phase.only ?? null) : null,
+      only: shown.only,
       unlockAll: (link) => {
         const current = phaseRef.current;
         if (current.kind === 'open' && current.passwordLock) gate(current.space, link ?? '').catch(fail);
       },
     }),
-    [phase, start, relock, openSpace, gate, fail],
+    [shown.space, shown.passwordLock, shown.only, start, relock, gate, fail],
   );
 
   // The other space a password given in the open one opens, now that nothing of the one before shows.
@@ -913,10 +937,6 @@ function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMov
   onSetup: (choice: SetupChoice) => Promise<void>;
 }) {
   const { colors, scheme } = useTheme();
-  const spec = useBackdropSpec();
-  const motion = useMotion();
-  // A screen of a module that is off shows that it is off instead (lib/modules.ts).
-  const modules = useModules();
   const bar = <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />;
   // While a space with a password lock shows, the phone covers its screens as they go out of sight
   // (lib/curtain.ts), in the look's ground colour. Not while a call rings or goes on, nor a hidden
@@ -1015,11 +1035,6 @@ function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMov
       </ScreenBackdrop>
     );
   }
-  // Each screen shows its own title, so the header only carries the back arrow. The home screen
-  // has no header. The screens start afresh in a new language too (lib/i18n.ts), on the home
-  // screen, where its menu changes it. Under a backdrop (Nocturne's glow, the glass's wallpaper) every screen lies on
-  // it, and the header is drawn over it: the glass's dense pane, or see-through.
-  const headerColor = !spec ? colors.sheet : spec.kind === 'wall' ? colors.sheet : 'transparent';
   // Locked with the space going on behind (#220): its screens stay as they were, out of reach of
   // touch and the screen reader, and the password screen covers them whole, in the look's ground
   // colour; what opens links, takes messages to tell and shows notices is there only while it is
@@ -1028,7 +1043,6 @@ function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMov
   // in a browser they are not drawn (display none), so the keyboard cannot reach them either.
   const locked = phase.kind === 'locked' ? phase : null;
   const space = locked ? (behind as number) : (phase as Extract<Phase, { kind: 'open' }>).space;
-  const only = locked ? undefined : (phase as Extract<Phase, { kind: 'open' }>).only;
   return (
     <LockContext.Provider value={lockState}>
       <StickerImageHost />
@@ -1040,54 +1054,8 @@ function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMov
       >
       {/* Their own windows (a sheet, a menu) do not show over the password screen either. */}
       <BehindLock.Provider value={!!locked}>
-      <Stack
-        key={`${space}-${lang}`}
-        // A chat draws its own backdrop, in its own look (theme/chat-theme.tsx), and goes back by a
-        // swipe in its own way, as its back arrow does; so do a group, Chat with myself, a chat
-        // on Matrix, XMPP or Nostr and an SMS conversation (components/chat-look.tsx). Every other screen goes back by a
-        // swipe to the right (components/swipe-back.tsx).
-        // With only the SMS or the Contacts open, any other screen asks for the password first, and shows nothing of itself.
-        // A screen of a module that is off shows only that it is off (lib/modules.ts).
-        screenLayout={({ children, route }) => {
-          const part = screenModule(route.name);
-          return only && !ONLY_SCREENS[only].has(route.name) ? (
-            <AskAgain link={screenLink(route.name, route.params as Record<string, unknown> | undefined)} />
-          ) : part && !modules.has(part) ? (
-            <ScreenBackdrop>
-              <SwipeBack>
-                <ModuleOff module={part} bare={HEADERLESS.has(route.name)} />
-              </SwipeBack>
-            </ScreenBackdrop>
-          ) : OWN_LOOK.has(route.name) ? (
-            children
-          ) : (
-            <ScreenBackdrop>
-              <SwipeBack>{children}</SwipeBack>
-            </ScreenBackdrop>
-          );
-        }}
-        // With the motion effects on, a screen comes in from the right, the bar's own by fading (#139 Ε5).
-        screenOptions={({ route }) => ({
-          title: '',
-          headerStyle: { backgroundColor: headerColor },
-          headerTransparent: spec !== null,
-          headerTintColor: colors.text,
-          headerShadowVisible: false,
-          contentStyle: { backgroundColor: colors.ground },
-          animation: screenAnimation(motion, route.name),
-        })}
-      >
-        <Stack.Screen name="index" options={{ headerShown: false }} />
-        <Stack.Screen name="chat" options={{ headerShown: false }} />
-        {/* A group draws its own bar at the top, with its back arrow, as a chat does. */}
-        <Stack.Screen name="group" options={{ headerShown: false }} />
-        {/* Chat with myself draws its own bar too. */}
-        <Stack.Screen name="myself" options={{ headerShown: false }} />
-        {/* The Collection draws its own bar too, with its back arrow and search. */}
-        <Stack.Screen name="collection" options={{ headerShown: false }} />
-        {/* The first start's steps in the space draw their own, with no way back past them but their own. */}
-        <Stack.Screen name="first-steps" options={{ headerShown: false, gestureEnabled: false }} />
-      </Stack>
+      {/* Not drawn again as the password screen comes in front of them or goes (SpaceScreens). */}
+      <SpaceScreens space={space} lang={lang} only={lockState.only} />
       </BehindLock.Provider>
       </View>
       {locked ? (
@@ -1112,6 +1080,74 @@ function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMov
     </LockContext.Provider>
   );
 }
+
+// The space's screens. Made for a space and a language, and drawn again only when what they are
+// drawn from changes (the look, the modules on, the part the password opened): not as the password
+// screen comes in front of them or goes (#220), when Shell is drawn again with nothing of theirs
+// changed. Drawn again then, the Stack took a new layout and new options for every screen, and each
+// screen's frame with them.
+// Each screen shows its own title, so the header only carries the back arrow. The home screen
+// has no header. The screens start afresh in a new language too (lib/i18n.ts), on the home
+// screen, where its menu changes it. Under a backdrop (Nocturne's glow, the glass's wallpaper) every screen lies on
+// it, and the header is drawn over it: the glass's dense pane, or see-through.
+const SpaceScreens = memo(function SpaceScreens({ space, lang, only }: { space: number; lang: Lang; only: OnlyPart | null }) {
+  const { colors } = useTheme();
+  const spec = useBackdropSpec();
+  const motion = useMotion();
+  // A screen of a module that is off shows that it is off instead (lib/modules.ts).
+  const modules = useModules();
+  const headerColor = !spec ? colors.sheet : spec.kind === 'wall' ? colors.sheet : 'transparent';
+  return (
+    <Stack
+      key={`${space}-${lang}`}
+      // A chat draws its own backdrop, in its own look (theme/chat-theme.tsx), and goes back by a
+      // swipe in its own way, as its back arrow does; so do a group, Chat with myself, a chat
+      // on Matrix, XMPP or Nostr and an SMS conversation (components/chat-look.tsx). Every other screen goes back by a
+      // swipe to the right (components/swipe-back.tsx).
+      // With only the SMS or the Contacts open, any other screen asks for the password first, and shows nothing of itself.
+      // A screen of a module that is off shows only that it is off (lib/modules.ts).
+      screenLayout={({ children, route }) => {
+        const part = screenModule(route.name);
+        return only && !ONLY_SCREENS[only].has(route.name) ? (
+          <AskAgain link={screenLink(route.name, route.params as Record<string, unknown> | undefined)} />
+        ) : part && !modules.has(part) ? (
+          <ScreenBackdrop>
+            <SwipeBack>
+              <ModuleOff module={part} bare={HEADERLESS.has(route.name)} />
+            </SwipeBack>
+          </ScreenBackdrop>
+        ) : OWN_LOOK.has(route.name) ? (
+          children
+        ) : (
+          <ScreenBackdrop>
+            <SwipeBack>{children}</SwipeBack>
+          </ScreenBackdrop>
+        );
+      }}
+      // With the motion effects on, a screen comes in from the right, the bar's own by fading (#139 Ε5).
+      screenOptions={({ route }) => ({
+        title: '',
+        headerStyle: { backgroundColor: headerColor },
+        headerTransparent: spec !== null,
+        headerTintColor: colors.text,
+        headerShadowVisible: false,
+        contentStyle: { backgroundColor: colors.ground },
+        animation: screenAnimation(motion, route.name),
+      })}
+    >
+      <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen name="chat" options={{ headerShown: false }} />
+      {/* A group draws its own bar at the top, with its back arrow, as a chat does. */}
+      <Stack.Screen name="group" options={{ headerShown: false }} />
+      {/* Chat with myself draws its own bar too. */}
+      <Stack.Screen name="myself" options={{ headerShown: false }} />
+      {/* The Collection draws its own bar too, with its back arrow and search. */}
+      <Stack.Screen name="collection" options={{ headerShown: false }} />
+      {/* The first start's steps in the space draw their own, with no way back past them but their own. */}
+      <Stack.Screen name="first-steps" options={{ headerShown: false, gestureEnabled: false }} />
+    </Stack>
+  );
+});
 
 // Drawn where the screens kept behind the password screen were: its effect runs after theirs
 // stopped (React stops what went before it starts what came), and says they have gone (#220).

@@ -251,6 +251,9 @@ export async function unlockWithBiometric(sealer: BiometricSealer, prompt: Biome
   let key: Uint8Array | null = null;
   let why = 'wrong-key';
   let heard = 0;
+  // The prompt is asked for now: from here to `biometric-ok` is the phone's prompt and the finger,
+  // and before it, since Erevos came to the front, the password screen being made (#220).
+  noteWhileLocked('lock', 'biometric-asked', { key: kind });
   try {
     key = fromBase64(await sealer.open(sealed, prompt));
     heard = Date.now();

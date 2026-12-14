@@ -59,8 +59,10 @@ and 0.1.15 never came out.
   first waiting for a small note to be cleared, and a face no longer asks for a further tap to confirm it. The home
   screen now waits behind the password screen, unseen and out of reach, rather than being made again each time:
   once the password or fingerprint opens it, it shows at once; on a phone it stays drawn under the password
-  screen. The log for testing now says how long each step of opening and of a fingerprint unlock took, should
-  it still feel slow.
+  screen. Locking and opening no longer have it drawn again by themselves either: before, the whole home screen
+  with all its chats was drawn twice more for nothing, the second time right after the fingerprint. Not measured
+  on a phone yet: the log for testing now says how long each step of opening and of a fingerprint unlock took,
+  when the phone's prompt was asked for, and how many times the home screen was drawn after it.
 - **Calls through the VPN of the app**: on a phone, with the VPN on, a call now goes through it too, where before
   there were no calls at all: only through the call server, reached through the VPN, and never straight between
   the two phones, so the other side and the call server see the address of the VPN. A call may take a moment

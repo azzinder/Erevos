@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { router, useFocusEffect, useLocalSearchParams, useNavigation, type Href } from 'expo-router';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Animated, FlatList, Image, Keyboard, PermissionsAndroid, Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -98,6 +98,7 @@ import { arrangeRows, dueTrash, emptyTrash, onSmsOrderChanged, sortSms } from '.
 import { sameNumber } from '../lib/sms-invite';
 import { SmsLink } from '../lib/sms-link';
 import { sweepSpaceSms } from '../lib/sms-rules';
+import { homeDrew } from '../lib/unlock-drawn';
 import { hiddenSign, onSignsChange, spacesSign } from '../lib/unread-signs';
 import { deleteSmsThread, onSmsEvent, smsMirrored, smsStatus, smsToolsReady } from '../modules/erevos-sms';
 import { NO_SMS, smsRows, type SmsList } from '../lib/sms-rows';
@@ -196,6 +197,10 @@ export default function HomeScreen() {
 }
 
 function Home() {
+  // Each drawing of the home screen right after a fast unlock is counted, with how long it took,
+  // for the log for testing (lib/unlock-drawn.ts, #220): none is the aim.
+  const drawBegan = Date.now();
+  useLayoutEffect(() => homeDrew(Date.now() - drawBegan));
   // The bar's room at the foot: taller in Clear view (Κ2).
   const barRoom = useBarRoom();
   const styles = useStyles(makeStyles);

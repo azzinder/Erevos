@@ -641,7 +641,8 @@ test('on a phone the screens stay drawn under the password screen, and each step
   // Covered whole, in the look's ground colour.
   assert.match(layout, /\{locked \? \(\n\s+<View style=\{\{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: colors\.ground \}\}>\n\s+<ScreenBackdrop>\n\s+<Locked /);
   assert.match(layout, /note\('lock', 'unlock-steps', \{ gate: gateMs, most: told\.most, heard: told\.n, rest: Date\.now\(\) - began - gateMs \}\);/);
-  assert.match(layout, /requestAnimationFrame\(\(\) => requestAnimationFrame\(\(\) => note\('lock', 'unlock-drawn', \{ ms: Date\.now\(\) - began \}\)\)\);/);
+  // Drawn two frames after, with how many times the home screen was drawn for it (checks/unlock-redraw.check.ts).
+  assert.match(layout, /requestAnimationFrame\(\(\) =>\n\s+requestAnimationFrame\(\(\) => \{\n\s+const home = homeDraws\(\);\n\s+note\('lock', 'unlock-drawn', \{ ms: Date\.now\(\) - began, home: home\.draws, homeMs: home\.ms \}\);/);
   const running = readFileSync(join(import.meta.dirname, '../lib/space-running.ts'), 'utf8');
   assert.match(running, /told = \{ ms: Date\.now\(\) - began, most, n: gateListeners\.size \};/);
 });
@@ -666,7 +667,7 @@ test('no window of the space\'s screens shows over the password screen (#220)', 
   assert.match(behind, /export const BehindLock = createContext\(false\);/);
   assert.match(behind, /return <Modal visible=\{!!visible && !behind\} \{\.\.\.rest\} \/>;/);
   const layout = readFileSync(join(root, 'app/_layout.tsx'), 'utf8');
-  assert.match(layout, /<BehindLock\.Provider value=\{!!locked\}>\n\s+<Stack/);
+  assert.match(layout, /<BehindLock\.Provider value=\{!!locked\}>\n\s+\{\/\*[^\n]*\*\/\}\n\s+<SpaceScreens /);
   // Every Modal of a screen goes through ScreenModal; only the call screen, over all at the root, is a Modal itself.
   for (const dir of ['app', 'components']) {
     for (const name of readdirSync(join(root, dir))) {
