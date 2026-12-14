@@ -65,7 +65,7 @@ import { forgetSpaceChats, shareLastSeen } from '../lib/space-chats';
 import { forgetPlaceChats } from '../lib/place-chats';
 import { startPlaceReceiver } from '../lib/place-receiver';
 import { startShellWatch } from '../lib/shell-watch';
-import { keepSpaceRunning, onSpaceGatedChange, restartSpaceRunning, setSpaceGated, spaceGated, startLater, stopSpaceRunning } from '../lib/space-running';
+import { keepSpaceRunning, lastGateTold, onSpaceGatedChange, restartSpaceRunning, setSpaceGated, spaceGated, startLater, stopSpaceRunning } from '../lib/space-running';
 import { watchStoppedPlaces } from '../lib/forget-me';
 import { relayStopped, setRelayStopped } from '../lib/relay';
 import { forgetRelayLine } from '../lib/relay-line';
@@ -522,13 +522,20 @@ export default function RootLayout() {
       const only = wantsAll.current ? undefined : (onlyPartOf(peekLink()) ?? undefined);
       wantsAll.current = false;
       if (behind !== undefined && behind === space && spaceGated() && sameKey(openKey(), key)) {
+        // Each step timed for the log for testing (#220): what takes the time after a fast unlock.
+        const began = Date.now();
         setSpaceGated(false);
+        const gateMs = Date.now() - began;
         forgetKnownNamesAfter(-1);
         void refreshKnownNames();
         setPhase({ kind: 'open', space, passwordLock: true, only });
         collectionJobsAfterOpen();
         // What the camera took in front of the password screen comes in.
         cameraFollows(true);
+        const told = lastGateTold();
+        note('lock', 'unlock-steps', { gate: gateMs, most: told.most, heard: told.n, rest: Date.now() - began - gateMs });
+        // Drawn: two frames after, once the screens show again.
+        requestAnimationFrame(() => requestAnimationFrame(() => note('lock', 'unlock-drawn', { ms: Date.now() - began })));
         return;
       }
       // Another space, or this one opened anew: its screens behind the password screen go first.
@@ -982,10 +989,12 @@ function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMov
   // screen, where its menu changes it. Under a backdrop (Nocturne's glow, the glass's wallpaper) every screen lies on
   // it, and the header is drawn over it: the glass's dense pane, or see-through.
   const headerColor = !spec ? colors.sheet : spec.kind === 'wall' ? colors.sheet : 'transparent';
-  // Locked with the space going on behind (#220): its screens stay as they were, not drawn, out of
-  // reach of touch, the screen reader and the keyboard (display none), and the password screen shows
-  // in their place; what opens links, takes messages to tell and shows notices is there only while
-  // it is open, as before. Opened again by the password, the same screens show at once.
+  // Locked with the space going on behind (#220): its screens stay as they were, out of reach of
+  // touch and the screen reader, and the password screen covers them whole, in the look's ground
+  // colour; what opens links, takes messages to tell and shows notices is there only while it is
+  // open, as before. On a phone they stay drawn under it, so that nothing of them is made again as
+  // it opens (Android takes the views of what is not shown away, and makes them again to show it);
+  // in a browser they are not drawn (display none), so the keyboard cannot reach them either.
   const locked = phase.kind === 'locked' ? phase : null;
   const space = locked ? (behind as number) : (phase as Extract<Phase, { kind: 'open' }>).space;
   const only = locked ? undefined : (phase as Extract<Phase, { kind: 'open' }>).only;
@@ -993,7 +1002,7 @@ function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMov
     <LockContext.Provider value={lockState}>
       <StickerImageHost />
       <View
-        style={{ flex: 1, display: locked ? 'none' : 'flex' }}
+        style={{ flex: 1, display: locked && Platform.OS === 'web' ? 'none' : 'flex' }}
         pointerEvents={locked ? 'none' : 'auto'}
         importantForAccessibility={locked ? 'no-hide-descendants' : 'auto'}
         accessibilityElementsHidden={!!locked}
@@ -1048,10 +1057,12 @@ function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMov
       </Stack>
       </View>
       {locked ? (
-        <ScreenBackdrop>
-          <Locked lang={lang} config={locked.config} onUnlock={onUnlock} />
-          <CurtainEnd />
-        </ScreenBackdrop>
+        <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: colors.ground }}>
+          <ScreenBackdrop>
+            <Locked lang={lang} config={locked.config} onUnlock={onUnlock} />
+            <CurtainEnd />
+          </ScreenBackdrop>
+        </View>
       ) : (
         <>
           <OpenLink key={`link-${space}-${lang}`} />

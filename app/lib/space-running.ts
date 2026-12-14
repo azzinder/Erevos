@@ -45,7 +45,23 @@ export function stopSpaceRunning(): void {
 export function setSpaceGated(on: boolean): void {
   if (gated === on) return;
   gated = on;
-  gateListeners.forEach((listener) => listener());
+  const began = Date.now();
+  let most = 0;
+  gateListeners.forEach((listener) => {
+    const at = Date.now();
+    listener();
+    most = Math.max(most, Date.now() - at);
+  });
+  told = { ms: Date.now() - began, most, n: gateListeners.size };
+}
+
+// How long telling the listeners took the last time, all and the longest one, for the log for
+// testing (app/_layout.tsx, #220).
+let told = { ms: 0, most: 0, n: 0 };
+
+/** How long the last setSpaceGated took to tell its listeners: in all, the longest one, and how many. */
+export function lastGateTold(): { ms: number; most: number; n: number } {
+  return told;
 }
 
 /** Whether the password screen shows in front of the open space. */

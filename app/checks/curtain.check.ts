@@ -152,7 +152,7 @@ test('locking covers first, and every screen that is not a space\'s ends the cov
   const lockedPart = rest.slice(start, rest.indexOf(') : (', start));
   assert.match(lockedPart, /<ScreenBackdrop>\s+<Locked lang=\{lang\} config=\{locked\.config\} onUnlock=\{onUnlock\} \/>\s+<CurtainEnd \/>/);
   assert.doesNotMatch(rest.slice(0, start) + rest.slice(start + lockedPart.length), /CurtainEnd/);
-  assert.match(rest.slice(0, start), /style=\{\{ flex: 1, display: locked \? 'none' : 'flex' \}\}/);
+  assert.match(rest.slice(0, start), /style=\{\{ flex: 1, display: locked && Platform\.OS === 'web' \? 'none' : 'flex' \}\}/);
   assert.match(layout, /function CurtainEnd\(\) \{\s+return <View nativeID=\{CURTAIN_END\}/);
   // Armed only while a space with a password lock shows, and not during a call.
   assert.match(shell, /const covered = phase\.kind === 'open' && phase\.passwordLock && !error;/);

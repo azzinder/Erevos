@@ -12,8 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
-- **Chats open without a jump** (#222): a chat with a photo near its end no longer jumps down and slides back as
-  it opens: the rest of what was read comes above and it stays at its end at once. A photo being opened shows a
+- **Chats open without a jump** (#222): a chat no longer flashes as it opens, first from its start, then at its
+  end half drawn, then again as the rest is read: its thread shows only once it has found its end, a moment
+  later, and its last messages rise in then. A photo being opened shows a
   quiet box of its size, rather than «Photo · tap to see it» and then the bubble's colour, until it shows; so do a
   sticker made from a photo and a link preview's picture. The last messages still rise in as the chat opens.
 - **Open after an update opens Erevos** (#221): when Android's installer said the new Erevos was installed, its
@@ -25,8 +26,9 @@ and 0.1.15 never came out.
 - **Fingerprint and face open Erevos sooner** (#220): once the fingerprint or face is taken, the space opens without
   first waiting for a small note to be cleared, and a face no longer asks for a further tap to confirm it. The home
   screen now waits behind the password screen, unseen and out of reach, rather than being made again each time:
-  once the password or fingerprint opens it, it shows at once, where before it took about a second and a half.
-  The log for testing now says how long each step of opening took, should it still feel slow.
+  once the password or fingerprint opens it, it shows at once; on a phone it stays drawn under the password
+  screen. The log for testing now says how long each step of opening and of a fingerprint unlock took, should
+  it still feel slow.
 - **Calls through the VPN of the app**: on a phone, with the VPN on, a call now goes through it too, where before
   there were no calls at all: only through the call server, reached through the VPN, and never straight between
   the two phones, so the other side and the call server see the address of the VPN. A call may take a moment
