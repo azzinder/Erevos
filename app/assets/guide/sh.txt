@@ -197,7 +197,7 @@ telefona**; skriveni razgovori to pitaju i s popisa. Razgovor zaključan PIN-om 
   Matrixom)}, pa razgovor prepoznajete na prvi pogled, bez ikakve fotografije. To nije provjera ključa; to je
   [sigurnosni broj](#relay).
 - **Linija servera**, ispod gornje trake, kaže je li postavljen server i je li vaš red spreman. Dodirnite je da ga postavite.
-- **Lupa** stoji na vrhu{~, pored dugmeta usluga,|} i ostaje dok se lista pomiče. Otvara pretragu u okviru s njenim filterima; **✕** ili Nazad je zatvara i briše ono što ste upisali.
+- **Lupa** stoji na vrhu{~, pored dugmeta usluga,|} i ostaje dok se lista pomiče. Otvara pretragu u okviru s njenim filterima; **✕** ili Nazad je zatvara i briše ono što ste upisali. Zatvara se i sama: kad se preko početnog ekrana otvori razgovor koji je našla ili bilo koji drugi ekran, kad njeno polje ostavite prazno, i kad se Erevos zaključa.
 - **Razgovor sa sobom**, uvijek prvi među razgovorima, prikvačen, čuva vaše bilješke za sebe: pogledajte Razgovor sa
   sobom i podsjetnici ispod.
 - [+] **Matrix razgovori**, kad se prijavite na Matrix, nalaze se na listi s ostalima, najnoviji prvi, svaki označen
@@ -2194,7 +2194,7 @@ svaki prostor, i njegovi skriveni razgovori, idu istim putem. Isključen je dok 
 3. Uključite prekidač na vrhu. Piše **Povezano** čim VPN odgovori.
 4. Dodirnite **Provjeri sada** da vidite koju adresu vidi server za pozive: to kaže tek kad je pitao. U prostoru gdje je Tor uključen ne pita: tamo server ne vidi nijednu od dvije adrese.
 
-- **Nikad bez VPN-a** je uključeno dok ga ne isključite: kad VPN padne ništa ne izlazi, ono što pošaljete
+- **Nikad bez VPN-a** je uključeno dok ga ne isključite (dok ne dodate VPN prikazuje se isključeno i ne može se mijenjati): kad VPN padne ništa ne izlazi, ono što pošaljete
   čeka na telefonu, šifrirano, i traka to kaže, uz **Poveži ponovo**. Isključeno, Erevos ide direktno dok je VPN
   pao, i serveri vide vašu internet adresu. Jednu stvar ne zadržava: uz WireGuard datoteku koja kroz VPN šalje samo neke adrese, ostale idu direktno, kako datoteka traži.
 - **Rezervni proxy:** pod WireGuard možete, pored datoteke, dodati SOCKS5 ili HTTPS proxy. Kad WireGuard server ne

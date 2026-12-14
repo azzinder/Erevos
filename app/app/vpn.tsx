@@ -12,7 +12,7 @@ import { mark, t } from '../lib/i18n';
 import { pickFile, TooLargeError } from '../lib/pick-file';
 import { readQrPhoto } from '../lib/read-qr';
 import { callRelay, onTorWay, torOff } from '../lib/relay';
-import { bytesSaid, hostFine, keepVpn, loadVpn, NO_VPN, seenAddress, setVpn, stunPlace, usable, vpnAgain, vpnCan, vpnLive, type VpnKind, type VpnLive, type VpnSetting } from '../lib/vpn';
+import { bytesSaid, hostFine, keepVpn, loadVpn, NO_VPN, seenAddress, setVpn, stunPlace, usable, vpnAgain, vpnCan, vpnChoice, vpnLive, type VpnKind, type VpnLive, type VpnSetting } from '../lib/vpn';
 import { CONF_ERRORS, confName, readConf } from '../lib/vpn-conf';
 import { onVpnNow, vpnCallsCan, vpnNow, type VpnState } from '../lib/vpn-now';
 import { loadCurrentSpaceData } from '../lock/space-data';
@@ -40,9 +40,11 @@ const CARRIED = [mark('Messages'), mark('Photos and files'), mark('Maps'), mark(
 const soon = <T,>(work: Promise<T>, ms: number): Promise<T> =>
   Promise.race([work, new Promise<T>((_, no) => setTimeout(() => no(new Error('late')), ms))]);
 
-function Switch({ title, text, on, disabled, onPress }: { title: string; text: string; on: boolean; disabled?: boolean; onPress: () => void }) {
+// `unread`: its choice is not read yet, and it shows neither on nor off until it is: shown off meanwhile,
+// it jumped to on for whoever has a VPN (#226).
+function Switch({ title, text, on, disabled, unread, onPress }: { title: string; text: string; on: boolean; disabled?: boolean; unread?: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="switch" accessibilityState={{ checked: on, disabled: !!disabled }} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.xs, opacity: disabled ? 0.5 : 1 }}>
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="switch" accessibilityState={unread ? { disabled: true, busy: true } : { checked: on, disabled: !!disabled }} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.xs, opacity: disabled ? 0.5 : 1 }}>
       <View style={{ flex: 1 }}>
         <Text variant="bodyStrong">{title}</Text>
         {text ? (
@@ -51,7 +53,9 @@ function Switch({ title, text, on, disabled, onPress }: { title: string; text: s
           </Text>
         ) : null}
       </View>
-      <Toggle on={on} />
+      <View style={unread ? { opacity: 0 } : undefined}>
+        <Toggle on={on} />
+      </View>
     </Pressable>
   );
 }
@@ -208,7 +212,7 @@ export default function VpnScreen() {
   }
 
   async function turnNever() {
-    if (!setting || busy) return;
+    if (!setting || busy || !usable(setting)) return;
     if (setting.never) {
       const ok = await confirm(
         t('Go without the VPN when it is down?'),
@@ -228,7 +232,7 @@ export default function VpnScreen() {
   }
 
   async function turnHome() {
-    if (!setting || busy) return;
+    if (!setting || busy || !usable(setting)) return;
     setBusy(true);
     try {
       await keep({ ...setting, home: !setting.home });
@@ -541,12 +545,18 @@ export default function VpnScreen() {
           <Switch
             title={t('Never without the VPN')}
             text={
-              setting?.never !== false
-                ? t('When the VPN is down nothing goes out: what you send waits here until it is back.')
-                : t('Off: when the VPN is down Erevos goes straight, and servers see your internet address.')
+              setting === null
+                ? ''
+                : !have
+                  ? t('Turns on by itself once you add a VPN, below: then, when the VPN is down, nothing goes out. You can turn it off after that.')
+                  : setting.never
+                    ? t('When the VPN is down nothing goes out: what you send waits here until it is back.')
+                    : t('Off: when the VPN is down Erevos goes straight, and servers see your internet address.')
             }
-            on={setting?.never !== false}
-            disabled={setting === null || busy}
+            on={vpnChoice(have, setting?.never === true)}
+            // With no VPN added it has nothing to act on: off, paler, not to be changed (#226).
+            disabled={!have || busy}
+            unread={setting === null}
             onPress={() => void turnNever()}
           />
         ) : (
@@ -559,9 +569,14 @@ export default function VpnScreen() {
         )}
         <Switch
           title={t('Home devices outside the VPN')}
-          text={t('On, addresses of your home network (192.168…, 10…) are reached straight: a server or a disk at home. Off, they too go through the VPN, which usually cannot reach them.')}
-          on={setting?.home === true}
-          disabled={setting === null || busy}
+          text={
+            setting !== null && !have
+              ? t('Yours to choose once you add a VPN, below.')
+              : t('On, addresses of your home network (192.168…, 10…) are reached straight: a server or a disk at home. Off, they too go through the VPN, which usually cannot reach them.')
+          }
+          on={vpnChoice(have, setting?.home === true)}
+          disabled={!have || busy}
+          unread={setting === null}
           onPress={() => void turnHome()}
         />
       </Card>

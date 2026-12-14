@@ -113,6 +113,17 @@ export function usable(setting: VpnSetting): boolean {
   return hostFine(setting.host) && setting.port > 0;
 }
 
+/**
+ * What a switch of the VPN shows (app/vpn.tsx, "Never without the VPN" and "Home devices outside
+ * the VPN"): its choice once there is a VPN for it to act on (`has`, usable), and off before one is
+ * added, when it cannot be changed either (#226). "Never without the VPN" is on from the moment a
+ * VPN is added, unless turned off after; shown on with no VPN, it read as if nothing could go out.
+ * And nothing is kept while there is no VPN (keep), so a choice made then was lost on the way back.
+ */
+export function vpnChoice(has: boolean, chosen: boolean): boolean {
+  return has && chosen;
+}
+
 /** Whether `host` is a name or an address a proxy can be at. */
 export function hostFine(host: string): boolean {
   return host.length > 0 && host.length <= 253 && (isIp(host) || /^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*$/.test(host));

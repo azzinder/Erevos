@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { router, useFocusEffect, useLocalSearchParams, useNavigation, type Href } from 'expo-router';
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Animated, FlatList, Image, Keyboard, PermissionsAndroid, Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -53,6 +53,7 @@ import { SmsHome } from '../components/sms-home';
 import { SwipeTabs } from '../components/swipe-tabs';
 import { Halo } from '../components/halo';
 import { Button, Chip, font, fontStyle, Input, Row, Sheet, Text } from '../components/ui';
+import { AtLock } from '../components/behind-lock';
 import { offerUndo, UndoBar, UNDO_SHOWS } from '../components/undo-bar';
 import { ask } from '../lib/alert';
 import { canGroup, canNostrChat, canPublicGroup, hasCore } from '../lib/core';
@@ -108,6 +109,7 @@ import { useLock } from '../lock/context';
 import { loadE2EData } from '../lock/e2e-data';
 import { Logo } from '../lock/gate';
 import { searchHidden, searchOpens } from '../lock/hidden';
+import { filtersClosed, focusInside, searchEmpty, searchKept, SEARCH_CLOSES_AFTER_MS } from '../lib/home-search';
 import { History, type Message } from '../lock/history';
 import { loadInboxCache, saveInboxCache } from '../lock/inbox-cache';
 import { currentSpace } from '../lock/keys';
@@ -242,6 +244,67 @@ function Home() {
   const [searchFocus, setSearchFocus] = useState(false);
   // The search is a button beside the services (#157): tapped, its frame floats open under it.
   const [searchOpen, setSearchOpen] = useState(false);
+  // It closes by itself as the home screen goes out of view (lib/home-search.ts, #225): a chat it
+  // found opened, or any other screen. Once that screen covers this one, so the list is not seen
+  // to change under it; with no search open nothing changes, and nothing is drawn again.
+  const searchCloses = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      if (searchCloses.current) clearTimeout(searchCloses.current);
+      searchCloses.current = null;
+      return () => {
+        searchCloses.current = setTimeout(() => {
+          searchCloses.current = null;
+          setQuery('');
+          setFindFilter((was) => filtersClosed(was, filtered(was)));
+          setSearchOpen(false);
+        }, SEARCH_CLOSES_AFTER_MS);
+      };
+    }, []),
+  );
+  // Whether its field has the keyboard now, and what is in it, for when it loses it.
+  const searchField = useRef(false);
+  const searchHas = useRef({ query, filter: findFilter });
+  searchHas.current = { query, filter: findFilter };
+  // Its field and its frame, and whether a list of its filters is open over it («In which chat»,
+  // «From whom»): the keyboard gone to one of its own chips, or to that list, has not left the
+  // search (lib/home-search.ts searchKept).
+  const searchInput = useRef<ComponentRef<typeof TextInput>>(null);
+  const searchFrame = useRef<ComponentRef<typeof View>>(null);
+  const searchChoosing = useRef(false);
+  const searchLeaves = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Asked a moment after the keyboard left its field, or anything of its frame, so a tap on a chip
+  // lands before they go: left for good, its filters go, and with nothing in it the search closes
+  // by itself (#225).
+  const searchLeft = useCallback(() => {
+    if (searchLeaves.current) clearTimeout(searchLeaves.current);
+    searchLeaves.current = setTimeout(() => {
+      searchLeaves.current = null;
+      // Only a browser has a page to ask where the keyboard went.
+      if (searchKept(searchField.current, searchChoosing.current, Platform.OS === 'web' && focusInside(searchFrame.current))) return;
+      setSearchFocus(false);
+      if (!searchEmpty(searchHas.current.query, filtered(searchHas.current.filter))) return;
+      setQuery('');
+      setSearchOpen(false);
+    }, 300);
+  }, []);
+  useEffect(
+    () => () => {
+      if (searchLeaves.current) clearTimeout(searchLeaves.current);
+    },
+    [],
+  );
+  // One of the two lists opened or closed. Closed with nothing chosen, the keyboard goes back to
+  // the field, as before the list; and whether the search was left is asked again.
+  const searchChose = useCallback(
+    (open: boolean) => {
+      searchChoosing.current = open;
+      if (open) return;
+      if (searchEmpty(searchHas.current.query, filtered(searchHas.current.filter))) searchInput.current?.focus();
+      searchLeft();
+    },
+    [searchLeft],
+  );
   const params = useLocalSearchParams<{ show?: string; opened?: string; from?: string; remind?: string }>();
   // Erevos's launcher icon (from=launcher) and a start with no link open on the part the owner
   // chose (lib/service-order.ts startPart), All messages when none; any other link on its own part.
@@ -982,8 +1045,17 @@ function Home() {
     setFindFilter({});
     setSearchOpen(false);
   };
+  // As the password screen comes in front (the home screen stays drawn behind it, #220): what was
+  // typed may be a PIN of hidden chats or another space's password, typed wrong.
+  const closeAtLock = () => {
+    setQuery('');
+    setFindFilter((was) => filtersClosed(was, filtered(was)));
+    setSearchFocus(false);
+    setSearchOpen(false);
+    closeDoor();
+  };
   // Android's back closes the search first, only while the home screen is in view: a chat opened
-  // from a found row goes back as usual, and the search is still there behind it (FABLE! π1).
+  // from a found row goes back as usual (FABLE! π1), and the search has closed behind it by then (#225).
   usePanelBack(searchShown, closeSearch);
   // Real glass on the phone for the search's button, as the tiles (#173).
   const glassPane = useGlassPane();
@@ -1271,10 +1343,12 @@ function Home() {
       {/* The search's frame (#157), floating open under its button: the field, the filters, and the
           list below shows what is found, as before. */}
       {searchShown ? (
-        <View style={styles.searchFrame}>
+        // In a browser the keyboard leaving any of its controls is said here too (it bubbles): asked again then.
+        <View ref={searchFrame} style={styles.searchFrame} onBlur={searchLeft}>
         <View style={styles.search}>
           <SearchIcon color={colors.textFaint} />
           <TextInput
+            ref={searchInput}
             autoFocus
             value={query}
             onChangeText={setQuery}
@@ -1287,15 +1361,20 @@ function Home() {
             style={styles.searchInput}
             autoCorrect={false}
             returnKeyType="search"
-            onFocus={() => setSearchFocus(true)}
-            // A moment later, so a tap on a chip lands before they go.
-            onBlur={() => setTimeout(() => setSearchFocus(false), 300)}
+            onFocus={() => {
+              searchField.current = true;
+              setSearchFocus(true);
+            }}
+            onBlur={() => {
+              searchField.current = false;
+              searchLeft();
+            }}
           />
           <Pressable onPress={closeSearch} accessibilityRole="button" accessibilityLabel={t('Close the search')} hitSlop={10} style={({ pressed }) => pressed && styles.pressed}>
             <CloseIcon color={colors.textMuted} size={16} />
           </Pressable>
         </View>
-        {filtersShown ? <SearchFilters filter={findFilter} onChange={setFindFilter} chats={findChats} people={findPeople} /> : null}
+        {filtersShown ? <SearchFilters filter={findFilter} onChange={setFindFilter} chats={findChats} people={findPeople} onChoosing={searchChose} /> : null}
         </View>
       ) : null}
       {/* The relay is Erevos's own (lib/modules.ts). */}
@@ -1766,6 +1845,9 @@ function Home() {
         onSamePerson={(key, name) => router.push(`/person?key=${encodeURIComponent(key)}&name=${encodeURIComponent(name)}` as Href)}
       />
       {feed.sheet}
+      {/* Behind the password screen nothing typed here is kept: the search closes and empties, and
+          the PIN asked by New chat held down goes (#225). Only while one of them is there. */}
+      {searchShown || door ? <AtLock run={closeAtLock} /> : null}
       <Sheet visible={door} onClose={closeDoor}>
         <Input
           value={doorPin}

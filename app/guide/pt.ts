@@ -209,7 +209,7 @@ com um PIN só mostra isso quando está aberta.
   de verde no Matrix)}, para você reconhecer uma conversa de relance sem nenhuma foto. Não é uma verificação da chave; o
   [número de segurança](#relay) é.
 - **A linha do servidor**, sob a barra superior, diz se há um servidor definido e se a sua fila está pronta. Toque nela para configurar um.
-- **A lupa** fica no topo{~, ao lado do botão de serviços,|} e permanece enquanto a lista rola. Ela abre a busca num quadro com seus filtros; **✕** ou Voltar a fecha e apaga o que você digitou.
+- **A lupa** fica no topo{~, ao lado do botão de serviços,|} e permanece enquanto a lista rola. Ela abre a busca num quadro com seus filtros; **✕** ou Voltar a fecha e apaga o que você digitou. Ela também fecha sozinha: quando uma conversa encontrada ou qualquer outra tela abre por cima da tela inicial, quando você deixa o campo dela vazio, e quando o Erevos bloqueia.
 - **Conversa comigo**, sempre a primeira nas conversas, com um alfinete, guarda as suas notas para você mesmo: veja
   Conversa comigo e lembretes abaixo.
 - [+] **As conversas do Matrix**, depois que você entra no Matrix, ficam na lista com as outras, as mais recentes
@@ -2288,7 +2288,7 @@ enquanto você não a definir.
 3. Ligue a chave no topo. Ela diz **Conectada** assim que a VPN responde.
 4. Toque em **Verificar agora** para ver que endereço o servidor de chamadas vê: só diz depois de perguntar. Num espaço em que o Tor está ligado ele não pergunta: ali o servidor não vê nenhum dos dois endereços.
 
-- **Nunca sem a VPN** fica ligado enquanto você não desligar: quando a VPN cai nada sai, o que você envia
+- **Nunca sem a VPN** fica ligado enquanto você não desligar (até você adicionar uma VPN ele aparece desligado e não pode ser mudado): quando a VPN cai nada sai, o que você envia
   espera no celular, criptografado, e um aviso diz isso, com **Conectar de novo**. Desligado, o Erevos vai direto
   enquanto a VPN está caída, e os servidores veem seu endereço de internet. Uma coisa ele não segura: com um arquivo WireGuard que manda só alguns endereços pela VPN, os outros vão direto, como o arquivo pede.
 - **Proxy reserva:** em WireGuard você pode adicionar, ao lado do arquivo, um proxy SOCKS5 ou HTTPS. Quando o

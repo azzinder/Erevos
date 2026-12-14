@@ -23,7 +23,7 @@ import { setCore } from '../lib/core';
 import { callsAroundVpn, callsNone, callsOff, callsOffHere, callsOffLine, callsOffNote, callsVpnNote, callsVpnShut } from '../lib/modes';
 import { setNostr } from '../lib/nostr';
 import { setThroughTor, type CallRelay } from '../lib/relay';
-import { bytesSaid, callRelayThroughVpn, checkedSpare, checkedVpn, hostFine, NO_VPN, seenAddress, stunPlace, turnPlace, usable, vpnForward, vpnSocks, wireOf } from '../lib/vpn';
+import { bytesSaid, callRelayThroughVpn, checkedSpare, checkedVpn, hostFine, NO_VPN, seenAddress, stunPlace, turnPlace, usable, vpnChoice, vpnForward, vpnSocks, wireOf } from '../lib/vpn';
 import { CONF_ERRORS, confName, isIp, readConf } from '../lib/vpn-conf';
 import { lentOnly, onVpnNow, setVpnCalls, setVpnNow, vpnHolds, vpnNow, vpnOn } from '../lib/vpn-now';
 
@@ -477,4 +477,52 @@ test('when WireGuard answers again after the backup proxy, what was opened throu
   assert.ok(screen.indexOf("state === 'up' && live?.spare") < screen.indexOf("state === 'up' && live?.rtt != null"));
   // A home address the file sends through WireGuard is never asked of the backup proxy, nor reached straight while nothing may go without the VPN.
   assert.match(source('..', 'crates', 'erevos-vpn', 'src', 'lib.rs'), /if literal\(host\)\.is_some_and\(is_home\) \{\n\s*return if self\.never_without \{ Err\(down\(\)\) \} else \{ straight\(host, port\)\.await \};/);
+});
+
+test('with no VPN added its switches show off and cannot be changed; «Never without the VPN» is on once one is added (#226)', () => {
+  // No VPN: off, whatever the kept setting says (NO_VPN says «never», which read as if nothing could go out).
+  assert.equal(usable(NO_VPN), false);
+  assert.equal(vpnChoice(usable(NO_VPN), NO_VPN.never), false);
+  assert.equal(vpnChoice(false, true), false);
+  assert.equal(vpnChoice(false, false), false);
+  // A VPN added: «Never without the VPN» is on unless turned off, home devices off unless turned on.
+  const added = checkedVpn({ ...NO_VPN, kind: 'wire', conf: USUAL });
+  assert.equal(usable(added), true);
+  assert.equal(vpnChoice(usable(added), added.never), true);
+  assert.equal(vpnChoice(usable(added), added.home), false);
+  assert.equal(vpnChoice(true, checkedVpn({ ...added, never: false }).never), false);
+  const screen = source('app', 'vpn.tsx');
+  // Both switches: the choice only with a VPN, and not to be changed without one, by the screen or by a tap that got through.
+  assert.ok(screen.includes('on={vpnChoice(have, setting?.never === true)}'));
+  assert.ok(screen.includes('on={vpnChoice(have, setting?.home === true)}'));
+  assert.equal(screen.split('disabled={!have || busy}').length - 1, 2);
+  assert.match(screen, /async function turnNever\(\) \{\n\s+if \(!setting \|\| busy \|\| !usable\(setting\)\) return;/);
+  assert.match(screen, /async function turnHome\(\) \{\n\s+if \(!setting \|\| busy \|\| !usable\(setting\)\) return;/);
+  assert.match(screen, /const have = setting !== null && usable\(setting\);/);
+  // It says so, and nothing before the setting is read.
+  assert.match(screen, /setting === null\n\s+\? ''\n\s+: !have\n\s+\? t\('Turns on by itself once you add a VPN, below: then, when the VPN is down, nothing goes out\. You can turn it off after that\.'\)/);
+  assert.ok(screen.includes("t('Yours to choose once you add a VPN, below.')"));
+  // Until the setting is read neither switch shows on or off: shown off, «Never without the VPN» jumped to on for whoever has a VPN.
+  assert.equal(screen.split('unread={setting === null}').length - 1, 2);
+  assert.match(screen, /<View style=\{unread \? \{ opacity: 0 \} : undefined\}>\n\s+<Toggle on=\{on\} \/>\n\s+<\/View>/);
+  assert.match(screen, /accessibilityState=\{unread \? \{ disabled: true, busy: true \} : \{ checked: on, disabled: !!disabled \}\}/);
+  // A VPN removed leaves the choices as before any was added, so the next one starts with «Never without the VPN» on.
+  assert.match(screen, /await keep\(NO_VPN\);/);
+  assert.equal(NO_VPN.never, true);
+  assert.equal(NO_VPN.home, false);
+  // The guide says it in every language, in the VPN's own part.
+  const said: Record<string, string> = {
+    en: '(until you add a VPN it shows off, and cannot be changed)',
+    el: '(ώσπου να προσθέσεις VPN φαίνεται κλειστό και δεν αλλάζει)',
+    de: '(bis du ein VPN hinzufügst, steht es auf Aus und lässt sich nicht ändern)',
+    es: '(hasta que añades una VPN se ve apagado y no se puede cambiar)',
+    fr: '(tant qu’aucun VPN n’est ajouté, il s’affiche désactivé et ne peut pas être changé)',
+    it: '(finché non aggiungi una VPN appare spento e non si può cambiare)',
+    pt: '(até você adicionar uma VPN ele aparece desligado e não pode ser mudado)',
+    sh: '(dok ne dodate VPN prikazuje se isključeno i ne može se mijenjati)',
+  };
+  for (const [lang, words] of Object.entries(said)) {
+    const guide = source('guide', `${lang}.ts`);
+    assert.ok(guide.slice(guide.indexOf('{#vpn}'), guide.indexOf('{#tor}')).includes(words), lang);
+  }
 });

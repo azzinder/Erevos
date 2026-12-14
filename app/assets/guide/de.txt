@@ -213,7 +213,7 @@ fragen das auch aus der Liste. Ein Chat mit PIN zeigt es erst, wenn er offen ist
   Prüfung des Schlüssels; das ist die [Sicherheitsnummer](#relay).
 - **Die Zeile des Servers**, unter der oberen Leiste, sagt, ob ein Server eingestellt und deine Warteschlange bereit ist. Tippe darauf, um
   einen einzurichten.
-- **Die Lupe** sitzt oben{~ neben der Dienste-Schaltfläche|} und bleibt, während die Liste scrollt. Sie öffnet die Suche in einem Rahmen mit ihren Filtern; **✕** oder Zurück schließt sie und löscht, was du getippt hast.
+- **Die Lupe** sitzt oben{~ neben der Dienste-Schaltfläche|} und bleibt, während die Liste scrollt. Sie öffnet die Suche in einem Rahmen mit ihren Filtern; **✕** oder Zurück schließt sie und löscht, was du getippt hast. Sie schließt sich auch von selbst: wenn ein gefundener Chat oder ein anderer Bildschirm über dem Startbildschirm aufgeht, wenn du ihr Feld leer verlässt, und wenn Erevos sperrt.
 - **Chat mit mir selbst**, immer als erster in den Chats, mit einer Nadel, enthält deine Notizen an dich selbst: siehe
   „Chat mit mir selbst und Erinnerungen“ weiter unten.
 - [+] **Matrix-Chats** stehen, sobald du dich bei Matrix anmeldest, mit den anderen in der Liste, die neuesten zuerst,
@@ -2440,7 +2440,7 @@ ist aus, solange du es nicht einrichtest.
 3. Schalte den Schalter oben ein. Er zeigt **Verbunden**, sobald das VPN antwortet.
 4. Tippe auf **Jetzt prüfen**, um zu sehen, welche Adresse der Anruf-Server sieht: Das steht dort erst, wenn gefragt wurde. In einem Bereich, in dem Tor an ist, fragt es nicht: Dort sieht der Server keine der beiden Adressen.
 
-- **Nie ohne VPN** ist an, solange du es nicht ausschaltest: Fällt das VPN aus, geht nichts hinaus, was
+- **Nie ohne VPN** ist an, solange du es nicht ausschaltest (bis du ein VPN hinzufügst, steht es auf Aus und lässt sich nicht ändern): Fällt das VPN aus, geht nichts hinaus, was
   du sendest, wartet verschlüsselt auf dem Telefon, und ein Banner sagt es, mit **Neu verbinden**. Ist es aus,
   geht Erevos direkt, solange das VPN ausgefallen ist, und die Server sehen deine Internetadresse. Eines hält es nicht zurück: Bei einer WireGuard-Datei, die nur einige Adressen durch das VPN schickt, gehen die übrigen direkt, wie die Datei es verlangt.
 - **Ersatz-Proxy:** Unter WireGuard kannst du neben der Datei einen SOCKS5- oder HTTPS-Proxy angeben. Antwortet der

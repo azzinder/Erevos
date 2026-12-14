@@ -12,6 +12,16 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **The search on home closes by itself** (#225): when you open a chat or a message it found, or anything else
+  from home, the search is closed by the time you come back, and home is whole again, with its tiles and its bar;
+  before, it stayed open until ✕. Opened and left with nothing in it, it closes as the keyboard leaves its field,
+  not while you choose from its own filters. On a computer, with the chat beside the list, it stays, as the list
+  is still in view. As Erevos locks it closes too, and what was typed in it is let go, so nothing typed there
+  shows again after the password; the PIN asked by **New chat** held down goes the same way.
+- **«Never without the VPN» waits for a VPN** (#226): on the VPN screen, with no VPN added, **Never without the
+  VPN** and **Home devices outside the VPN** now show off, paler, and say that they are yours once a VPN is added.
+  Before, **Never without the VPN** showed on with no VPN at all, and turning it off then was forgotten as soon as
+  you left the screen. Once a VPN is added it is on, as before, unless you turn it off, and that is kept.
 - **Long chats scroll lightly, and a tap takes you straight to any message**: a chat with a contact now draws only
   the messages near the screen, however long it is, from its latest message up. It opens at its end at once, and
   what you read stays where it is as earlier messages are read or new ones come. A quote tapped, a message found,

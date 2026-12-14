@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { rowTime } from '../lib/inbox';
@@ -28,16 +28,27 @@ export function filtered(filter: FindFilter): boolean {
   return !!filter.kind || !!filter.when || filter.peer !== undefined || filter.by !== undefined;
 }
 
-export function SearchFilters({ filter, onChange, chats, people }: {
+export function SearchFilters({ filter, onChange, chats, people, onChoosing }: {
   filter: FindFilter;
   onChange: (filter: FindFilter) => void;
   /** The chats to choose from: their peer and name. */
   chats: { peer: string; name: string }[];
   /** Who wrote, to choose from: '' is you. */
   people: { by: string; name: string }[];
+  /** Told true as one of the two lists opens over the search, and false as it closes, or as these go with it open. */
+  onChoosing?: (open: boolean) => void;
 }) {
   const colors = useColors();
   const [choosing, setChoosing] = useState<'chat' | 'by' | null>(null);
+  // The list takes the keyboard from the search's field: the search is told it is its own list (#225).
+  const tell = useRef(onChoosing);
+  tell.current = onChoosing;
+  const listOpen = choosing !== null;
+  useEffect(() => {
+    if (!listOpen) return;
+    tell.current?.(true);
+    return () => tell.current?.(false);
+  }, [listOpen]);
   const chatName = filter.peer !== undefined ? chats.find((c) => c.peer === filter.peer)?.name : undefined;
   const byName = filter.by !== undefined ? (filter.by === '' ? t('You') : people.find((p) => p.by === filter.by)?.name) : undefined;
   const set = (change: Partial<FindFilter>) => {

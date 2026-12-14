@@ -194,7 +194,7 @@ phones**; hidden chats ask that from the list too. A chat locked with a PIN show
 - **The picture** is drawn from the contact's key: the same key always gives the same colours and moon{+ (in greens under Matrix)}, so you know
   a chat at a glance without any photo. It is not a check of the key; the [safety number](#relay) is.
 - **The server's line**, under the top bar, says whether a server is set and your queue is ready. Tap it to set one up.
-- **The magnifier** sits at the top{~, beside the services button,|} and stays while the list scrolls. It opens the search in a frame with its filters; **✕** or Back closes it and clears what you typed.
+- **The magnifier** sits at the top{~, beside the services button,|} and stays while the list scrolls. It opens the search in a frame with its filters; **✕** or Back closes it and clears what you typed. It closes by itself too: when a chat it found or any other screen opens over the home screen, when you leave its field with nothing in it, and when Erevos locks.
 - **Chat with myself**, always first in the chats, with a pin, holds your notes to yourself: see Chat with myself and
   reminders below.
 - [+] **Matrix chats**, once you sign in to Matrix, are in the list with the others, newest first, each marked
@@ -2134,7 +2134,7 @@ whole app: every space, and its hidden chats, go the same way. It is off unless 
 3. Turn the switch at the top on. It says **Connected** once the VPN answers.
 4. Tap **Check now** to see which address the call server sees: it says so only once it has asked. In a space where Tor is on it does not ask: the server sees neither address there.
 
-- **Never without the VPN** is on unless you turn it off: when the VPN is down nothing goes out, what you send
+- **Never without the VPN** is on unless you turn it off (until you add a VPN it shows off, and cannot be changed): when the VPN is down nothing goes out, what you send
   waits on the phone, encrypted, and a banner says so, with **Connect again**. Off, Erevos goes straight while the
   VPN is down, and servers see your internet address. One thing it does not hold back: with a WireGuard file that sends only some addresses through the VPN, the rest go straight, as the file asks.
 - **Backup proxy:** under WireGuard you can add a SOCKS5 or HTTPS proxy beside the file. When the WireGuard server
