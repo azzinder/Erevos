@@ -12,14 +12,18 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Smoother home list with all the services**: a chat's row is drawn again only when what it shows changes, and
+  rows are made in small batches as the list moves. Before, every row on the list was drawn again each time any
+  service changed something, and the list stuttered as it scrolled.
 - **When Erevos locks again** is now yours to choose, under **Settings → Privacy and security → Lock and second
   password**, «Lock again after»: at once, 30 seconds (as before), 1 minute or 5 minutes, for the whole phone. The
   phone's cover, the Collection and the names of contacts follow it; a chat's own PIN and the hidden chats keep
   their 30 seconds.
-- **A contact whose messages stopped coming** while yours still reached the server: when your messages to them have
-  had no word of having come for 30 minutes, the next ones you send say so, quietly. Their Erevos, getting that by
-  some other way than where it reads now (from nearby, say), makes itself a new place to read for you and tells you,
-  as the «Create my server queue» button in a chat does by hand. At most once in 6 hours for each contact.
+- **A contact whose messages stopped coming** while yours still reached the server: when a message of yours that the
+  server took has had no word of having come for 30 minutes, the next ones you send say so, quietly. If such a one
+  reaches them from a phone nearby, while their Erevos has been reading its server well since, it makes itself a new
+  place to read for you and tells you, as the «Create my server queue» button in a chat does by hand. At most once in
+  6 hours for each contact, and a new own queue at most once in 6 hours for all.
 - **Calls of other networks with the VPN on** (Erevos+): a Matrix call by Element Call, which cannot go through the
   app's VPN, is no longer simply off while it is on. In SPEED and ANONYMOUS it rings, and calling or answering asks
   first, each time, «Call without the VPN?»: the other person and the call server then see your real address, while
@@ -142,11 +146,16 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
-- Unheard queue: Contact.unheard (the oldest message with no got/read), said as `un` once UNHEARD_AFTER (30 min)
-  old; the receiver, when `un` came neither through the contact queue they write to now (`onMine`) nor through the
-  own queue as it is (`onOwn`), renews that contact queue (renewMine) or asks for a new own queue
-  (E2EData.ownRenewDue), which the next good look makes (QueueMove.renew, moved as 'due'); once in RENEW_UNHEARD
-  (6 h) per contact, never on a linked device. Notes `unheard-renew` / `unheard-renewed` in the debug log.
+- Unheard queue: Contact.unheard is set when the relay took a message they read (sendSealed `took` →
+  E2E.serverTook), cleared by their got/read, and said as `un` once UNHEARD_AFTER (30 min) old. The receiver acts
+  only on one that came from a phone nearby (`near`), never through a server queue it reads, and only when its own
+  good look (E2E.looked, lib/receiver.ts) ended UNHEARD_LOOKED (10 min) after `un`: it renews the contact queue
+  they write to (renewMineNow, inside the same run) or asks for a new own queue (E2EData.ownRenewDue, ownRenewAt),
+  which the next good look makes (QueueMove.renew, moved as 'due'); once in RENEW_UNHEARD (6 h) per contact, and
+  for the own queue once in it for all; never on a linked device. Hidden places never ask (their nearby packets
+  carry no `near`). Notes `unheard-renew` / `unheard-renewed` in the debug log.
+- «At once» for the lock: while Erevos itself picks a photo or file (lib/picking.ts) it counts as 30 seconds, and on
+  Android it locks only once the phone's cover says Erevos went out of sight, not under a dialog.
 - Tor through the VPN: Arti takes the VPN's door as its outbound SOCKS5 proxy, and the transports inside the app
   (obfs4, WebTunnel, meek) dial their bridges through the same door; Snowflake refuses while the VPN runs. Tor
   starts anew each time the VPN is turned on, off or set anew, as Arti takes its proxy only when it starts. While

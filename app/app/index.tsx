@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { router, useFocusEffect, useLocalSearchParams, useNavigation, type Href } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, FlatList, Image, Keyboard, PermissionsAndroid, Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -15,6 +15,7 @@ import { archiveSwiped, ChatActions, muteRow, useArrangedChats, useChatList } fr
 import { FolderChips, FolderEdit } from '../components/chat-folders';
 import { canNotifyChats } from '../components/chat-notify-sheet';
 import { Rise } from '../components/rise';
+import { sameRow } from '../lib/same-row';
 import { shutSwipedRow, SwipeRow } from '../components/swipe-row';
 import { ChatRow, MyselfRow, rowHref } from '../components/chat-row';
 import { OutingRows, useOutingsShown } from '../components/outing-row';
@@ -1246,6 +1247,20 @@ function Home() {
     });
   }
 
+  // What a row's tap, hold and swipes do, as the list is now: HomeChatRow reads them as they
+  // happen, so its closures never hold it back from staying as it is.
+  const rowActs = useRef<RowActs>(null!);
+  rowActs.current = {
+    open: (row) => openOf(row),
+    openMarked: (row) => openMarked(row),
+    smsLong: (row) => setTarget({ address: row.sms!, name: shownName(row), at: row.at, folder: archiveOn ? 'archived' : 'list' }),
+    chatLong: (row) => setChatTarget(row),
+    mute: (row) => listPlace && muteRow(row, listPlace, 'space', () => reload.current()),
+    archive: (row) => listPlace && archiveSwiped(listPlace, row),
+    read: (row) => swipeRead(row),
+    unread: (row, on) => listPlace && void markUnread(listPlace, row.identity, on, on ? row.at : undefined).catch(() => undefined),
+  };
+
   const pinned = messagesOn || erevosOn ? (
     <View style={styles.pinned}>
       {/* The search's frame (#157), floating open under its button: the field, the filters, and the
@@ -1469,6 +1484,12 @@ function Home() {
           data={feedShown ? feed.items : mapShown && mapPeople.length > 0 ? [] : listed}
           // Android's clipping of rows off the screen closed Erevos on Fabric (a row added twice).
           removeClippedSubviews={false}
+          // Rows are made in small batches as the list moves, so a fast scroll over many chats (all the
+          // services) leaves the screen time to draw between them.
+          initialNumToRender={12}
+          maxToRenderPerBatch={8}
+          updateCellsBatchingPeriod={32}
+          windowSize={11}
           keyExtractor={(item) => (isSection(item) ? `section:${item.section}` : isPublicItem(item) ? item.id : item.identity)}
           ListHeaderComponent={
             mapShown && mapPeople.length > 0 ? (
@@ -1507,31 +1528,21 @@ function Home() {
               )
             ) : isPublicItem(item) ? (
               feed.render(item)
-            ) : item.sms ? (
-              <ChatRow row={item} now={now} onOpen={openOf(item)} onLong={() => setTarget({ address: item.sms, name: shownName(item), at: item.at, folder: archiveOn ? 'archived' : 'list' })} />
-            ) : item.invited || item.locked || !listPlace ? (
-              // An invitation is answered on its own screen.
-              <ChatRow row={item} now={now} online={allOnline.has(item.identity)} onLong={item.invited ? undefined : () => setChatTarget(item)} onOpen={item.invited ? undefined : openOf(item)} />
             ) : (
-              // Held down, what can be done to it; swiped to the left, Mute and Archive (#139).
-              <Rise index={index + 2} on={rise && index < 9}>
-                <SwipeRow
-                  muted={!!item.muted}
-                  archived={archiveOn}
-                  onMute={canNotifyChats ? () => muteRow(item, listPlace, 'space', () => reload.current()) : null}
-                  onArchive={() => archiveSwiped(listPlace, item)}
-                  onRead={
-                    toRead([item]).length > 0
-                      ? () => swipeRead(item)
-                      : item.marked && listPlace
-                        ? () => void markUnread(listPlace, item.identity, false).catch(() => undefined)
-                        : null
-                  }
-                  onUnread={listPlace && !item.sms && !item.marked && !item.locked ? () => void markUnread(listPlace, item.identity, true, item.at).catch(() => undefined) : null}
-                >
-                  <ChatRow row={item} now={now} online={allOnline.has(item.identity)} onLong={() => setChatTarget(item)} onOpen={openMarked(item)} />
-                </SwipeRow>
-              </Rise>
+              // Drawn again only when what it shows changes: what a tap or a swipe does is
+              // read as it happens (rowActs), so the list's other changes leave the rows as they are.
+              <HomeChatRow
+                row={item}
+                kind={item.sms ? 'sms' : item.invited || item.locked || !listPlace ? 'plain' : 'swipe'}
+                now={now}
+                online={allOnline.has(item.identity)}
+                archived={archiveOn}
+                place={listPlace}
+                split={split}
+                rise={rise && index < 9}
+                index={index}
+                acts={rowActs}
+              />
             )
           }
           extraData={feedShown ? feed.extra : allOnline}
@@ -1880,6 +1891,64 @@ function Home() {
 }
 
 /** The screen of a chat that is not a contact's, in the pane (#215). */
+/** What HomeChatRow's tap, hold and swipes do, as the list is when they happen. */
+type RowActs = {
+  open: (row: InboxRow) => (() => void) | undefined;
+  openMarked: (row: InboxRow) => (() => void) | undefined;
+  smsLong: (row: InboxRow) => void;
+  chatLong: (row: InboxRow) => void;
+  mute: (row: InboxRow) => unknown;
+  archive: (row: InboxRow) => unknown;
+  read: (row: InboxRow) => void;
+  unread: (row: InboxRow, on: boolean) => unknown;
+};
+
+/**
+ * A chat's row on the home list: an SMS one, one held down only (an invitation, one locked
+ * with its PIN, or with no list place), or one that swipes too. Drawn again only when what it shows
+ * changes: with all the services, rows came and changed so often that every row on the list was
+ * drawn again each time, and the list stuttered as it scrolled.
+ */
+const HomeChatRow = memo(
+  function HomeChatRow({ row, kind, now, online, archived, place, split, rise, index, acts }: {
+    row: InboxRow;
+    kind: 'sms' | 'plain' | 'swipe';
+    now: number;
+    online: boolean;
+    archived: boolean;
+    place: ChatListPlace | null;
+    split: boolean;
+    rise: boolean;
+    index: number;
+    acts: { current: RowActs };
+  }) {
+    // On a wide screen, a tap opens the chat in the pane; else ChatRow goes to it (rowHref).
+    const opens = split && !!acts.current.open(row);
+    const open = opens ? () => acts.current.open(row)?.() : undefined;
+    if (kind === 'sms') return <ChatRow row={row} now={now} onOpen={open} onLong={() => acts.current.smsLong(row)} />;
+    if (kind === 'plain')
+      // An invitation is answered on its own screen.
+      return <ChatRow row={row} now={now} online={online} onLong={row.invited ? undefined : () => acts.current.chatLong(row)} onOpen={row.invited ? undefined : open} />;
+    const marked = !!row.marked && !!place;
+    return (
+      // Held down, what can be done to it; swiped to the left, Mute and Archive (#139).
+      <Rise index={index + 2} on={rise}>
+        <SwipeRow
+          muted={!!row.muted}
+          archived={archived}
+          onMute={canNotifyChats ? () => void acts.current.mute(row) : null}
+          onArchive={() => void acts.current.archive(row)}
+          onRead={toRead([row]).length > 0 ? () => acts.current.read(row) : marked ? () => void acts.current.unread(row, false) : null}
+          onUnread={place && !row.sms && !row.marked && !row.locked ? () => void acts.current.unread(row, true) : null}
+        >
+          <ChatRow row={row} now={now} online={online} onLong={() => acts.current.chatLong(row)} onOpen={opens || marked ? () => (acts.current.openMarked(row) ?? (() => router.push(rowHref(row) as Href)))() : undefined} />
+        </SwipeRow>
+      </Rise>
+    );
+  },
+  (a, b) => a.kind === b.kind && a.now === b.now && a.online === b.online && a.archived === b.archived && a.place === b.place && a.split === b.split && a.rise === b.rise && (!a.rise || a.index === b.index) && sameRow(a.row, b.row),
+);
+
 function PaneScreen({ path }: { path: string }) {
   if (path === '/sms') return <SmsScreen />;
   if (path === '/group') return <GroupScreen />;

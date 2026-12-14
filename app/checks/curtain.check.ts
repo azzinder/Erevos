@@ -158,7 +158,7 @@ test('locking covers first, and every screen that is not a space\'s ends the cov
   assert.match(shell, /const covered = phase\.kind === 'open' && phase\.passwordLock && !error;/);
   assert.match(shell, /armCurtain\(holds \? null : relockAfter\(\), ground\)/);
   // Back in front: by the phone's count, and the cover goes when the space stays open.
-  assert.match(layout, /awayLong\(back, since === null \? null : awayClock\(\) - since, relockAfter\(\)\)/);
+  assert.match(layout, /awayLong\(back, since === null \? null : awayClock\(\) - since, lockAfterNow\(\)\)/);
   // Out of sight, the lock's time is not counted on the date and time.
   assert.doesNotMatch(layout.slice(layout.indexOf('export default function RootLayout'), layout.indexOf('function Shell(')), /backgroundAt\.current = Date\.now\(\)|Date\.now\(\) - was\.at/);
 });

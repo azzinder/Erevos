@@ -739,6 +739,8 @@ async function lookOnce(state: State, stop: () => boolean): Promise<boolean> {
   }
   // Phones beside this one are told whether it reads for them: it does while it reaches its relay.
   nearby.setOnline(!failed, place.own.url);
+  // What came to the own queue is in: a contact's word that theirs went unheard counts after this (lib/e2e.ts unheardBy).
+  if (!failed) chats.e2e.looked();
   state.failures = failed ? state.failures + 1 : 0;
   // What came to the backup queue, whether or not our relay answered.
   await lookAtSpare(chats.e2e, (bytes) => take(bytes).then(() => undefined), stop).catch(() => undefined);

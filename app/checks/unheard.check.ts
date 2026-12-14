@@ -3,9 +3,10 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 // A queue that is written to but no longer read (lib/e2e.ts unheardBy), with the real Rust core:
-// once this chat's messages to a contact have had no word of having come for UNHEARD_AFTER, what
-// it sends them says so; the contact, when it came some other way than where they read now (as
-// nearby), asks for a new own queue, at most once in RENEW_UNHEARD; their word clears it.
+// once the server took a message of this chat's to a contact (serverTook) and it has had no word of
+// having come for UNHEARD_AFTER, what it sends them says so; the contact, when that came from a
+// phone nearby and a good look of its own ended UNHEARD_LOOKED after, reads somewhere new: a queue
+// of their own made ahead, or a new own queue, once in RENEW_UNHEARD; their word clears it.
 // Skipped, with a note, when the core is not built.
 // Run with: npm run check
 /// <reference types="node" />
@@ -16,7 +17,7 @@ import { test } from 'node:test';
 
 import { setCore, type Core } from '../lib/core';
 import { randomBytes } from '../lib/crypto';
-import { E2E, RENEW_UNHEARD, toBase64Url, UNHEARD_AFTER, type Received } from '../lib/e2e';
+import { E2E, RENEW_UNHEARD, toBase64Url, UNHEARD_AFTER, UNHEARD_LOOKED, type Received } from '../lib/e2e';
 import { loadE2EData } from '../lock/e2e-data';
 import { files } from './files-memory';
 
@@ -61,53 +62,128 @@ const at = (ms: number) => {
   clock = ms;
 };
 
-test('messages with no word of having come for a while say so, and the contact reads somewhere new unless they came where it reads', { skip: !ready }, async () => {
+const MIN = 60_000;
+
+test('only what the server took waits to be heard of, and is said once UNHEARD_AFTER old; their word clears it', { skip: !ready }, async () => {
   files.clear();
   Date.now = () => clock;
   try {
     at(realNow());
     const { alice, bob, aliceId, bobId } = await pair();
-    const contactOf = async (e2e: { key: Uint8Array }, space: number) => (await loadE2EData('space', space, e2e.key)).contacts[0];
-
-    // Alice writes; nothing says it came.
+    const contactOf = async (space: number, key: Uint8Array) => (await loadE2EData('space', space, key)).contacts[0];
+    // Sealed but never taken by the server (no internet): nothing waits, nothing is said later.
+    await alice.e2e.seal(bobId, 'offline', alice.from);
+    assert.equal((await contactOf(0, alice.key)).unheard, undefined);
+    at(clock + UNHEARD_AFTER + MIN);
+    assert.equal(message(await bob.e2e.receive((await alice.e2e.seal(bobId, 'still', alice.from)).packet, { near: 'radio' })).unheard, undefined);
+    // Taken by the server: it waits from then, and only the first time sets it.
     const first = await alice.e2e.seal(bobId, 'one', alice.from);
-    const since = clock;
-    assert.equal((await contactOf(alice, 0)).unheard, since);
-    // Before UNHEARD_AFTER, what she sends says nothing of it.
-    at(since + UNHEARD_AFTER - 1);
-    const early = message(await bob.e2e.receive((await alice.e2e.seal(bobId, 'two', alice.from)).packet, { onOwn: bob.from }));
-    assert.equal(early.unheard, undefined);
-    // After it, it does; through Bob's own queue as it is now, that queue works: nothing is asked.
-    at(since + UNHEARD_AFTER);
-    const said = message(await bob.e2e.receive((await alice.e2e.seal(bobId, 'three', alice.from)).packet, { onOwn: bob.from }));
-    assert.equal(said.unheard, since);
-    assert.equal(bob.e2e.ownRenewDue(), 0);
-    // The same said nearby (no queue): Bob's Erevos asks for a new own queue, once.
-    const near = message(await bob.e2e.receive((await alice.e2e.seal(bobId, 'four', alice.from)).packet, { near: 'radio' }));
-    assert.equal(near.unheard, since);
-    assert.equal(bob.e2e.ownRenewDue(), clock);
-    const asked = bob.e2e.ownRenewDue();
-    await bob.e2e.ownRenewed(asked);
-    assert.equal(bob.e2e.ownRenewDue(), 0);
-    // Within RENEW_UNHEARD, more of it asks nothing again.
-    at(since + UNHEARD_AFTER + RENEW_UNHEARD - 1);
-    message(await bob.e2e.receive((await alice.e2e.seal(bobId, 'five', alice.from)).packet, { near: 'radio' }));
-    assert.equal(bob.e2e.ownRenewDue(), 0);
-    // After it, it does again.
-    at(since + UNHEARD_AFTER + RENEW_UNHEARD + 1);
-    message(await bob.e2e.receive((await alice.e2e.seal(bobId, 'six', alice.from)).packet, { near: 'radio' }));
-    assert.equal(bob.e2e.ownRenewDue(), clock);
-    // A newer ask is not cleared by an older one made.
-    await bob.e2e.ownRenewed(asked);
-    assert.equal(bob.e2e.ownRenewDue(), clock);
-
-    // Bob's word that hers came clears it: what she sends next says nothing.
+    await alice.e2e.serverTook(bobId);
+    const took = clock;
+    at(clock + 5 * MIN);
+    await alice.e2e.serverTook(bobId);
+    assert.equal((await contactOf(0, alice.key)).unheard, took);
+    at(took + UNHEARD_AFTER - 1);
+    assert.equal(message(await bob.e2e.receive((await alice.e2e.seal(bobId, 'two', alice.from)).packet, { onOwn: bob.from })).unheard, undefined);
+    at(took + UNHEARD_AFTER);
+    assert.equal(message(await bob.e2e.receive((await alice.e2e.seal(bobId, 'three', alice.from)).packet, { onOwn: bob.from })).unheard, took);
+    // Bob's word that it came clears it.
     message(await alice.e2e.receive((await bob.e2e.seal(aliceId, '', bob.from, { got: [first.tag] })).packet, { onOwn: alice.from }));
-    assert.equal((await contactOf(alice, 0)).unheard, undefined);
-    const quiet = message(await bob.e2e.receive((await alice.e2e.seal(bobId, 'seven', alice.from)).packet, { near: 'radio' }));
-    assert.equal(quiet.unheard, undefined);
-    // A copy that came twice asks nothing either way, and the saved word survives a reopen.
-    assert.equal((await loadE2EData('space', 1, bob.key)).ownRenewDue, clock);
+    assert.equal((await contactOf(0, alice.key)).unheard, undefined);
+    assert.equal(message(await bob.e2e.receive((await alice.e2e.seal(bobId, 'four', alice.from)).packet, { near: 'radio' })).unheard, undefined);
+  } finally {
+    Date.now = realNow;
+  }
+});
+
+// Alice's messages, taken by the server at `took`, said unheard to Bob in one sealed now.
+async function saidUnheard(alice: Awaited<ReturnType<typeof chat>>, bobId: string, took: number) {
+  const now = clock;
+  at(took);
+  await alice.e2e.seal(bobId, 'lost', alice.from);
+  await alice.e2e.serverTook(bobId);
+  at(now);
+  return (await alice.e2e.seal(bobId, 'near', alice.from)).packet;
+}
+
+test('only what came from a phone nearby, after a good look of its own, asks for a new own queue, once in RENEW_UNHEARD for all', { skip: !ready }, async () => {
+  files.clear();
+  Date.now = () => clock;
+  try {
+    at(realNow());
+    const { alice, bob, aliceId, bobId } = await pair();
+    const took = clock;
+    at(took + UNHEARD_AFTER + UNHEARD_LOOKED);
+    // Through a queue Bob reads on the server, an old one, or on Nostr: nothing is asked.
+    for (const way of [{ onOwn: bob.from }, { old: true }, { onMine: 'ab'.repeat(24) }, {}]) {
+      bob.e2e.looked(clock);
+      message(await bob.e2e.receive(await saidUnheard(alice, bobId, took), way));
+      assert.equal(bob.e2e.ownRenewDue(), 0, JSON.stringify(way));
+    }
+    // From nearby with no good look of Bob's after it (an outing with no internet): nothing.
+    const fresh = await pair();
+    at(clock + UNHEARD_AFTER);
+    message(await fresh.bob.e2e.receive(await saidUnheard(fresh.alice, fresh.bobId, clock - UNHEARD_AFTER), { near: 'radio' }));
+    assert.equal(fresh.bob.e2e.ownRenewDue(), 0);
+    // A look of Bob's that ended too soon after their message reached the server: nothing.
+    fresh.bob.e2e.looked(clock - UNHEARD_AFTER + UNHEARD_LOOKED - 1);
+    message(await fresh.bob.e2e.receive(await saidUnheard(fresh.alice, fresh.bobId, clock - UNHEARD_AFTER), { near: 'radio' }));
+    assert.equal(fresh.bob.e2e.ownRenewDue(), 0);
+    // Well after it: a new own queue is asked, once.
+    bob.e2e.looked(clock);
+    message(await bob.e2e.receive(await saidUnheard(alice, bobId, took), { near: 'radio' }));
+    const asked = bob.e2e.ownRenewDue();
+    assert.equal(asked, clock);
+    assert.equal((await loadE2EData('space', 1, bob.key)).ownRenewAt, clock);
+    await bob.e2e.ownRenewed(asked);
+    assert.equal(bob.e2e.ownRenewDue(), 0);
+    // Within RENEW_UNHEARD nothing more, from this contact or any other.
+    at(asked + RENEW_UNHEARD - 1);
+    bob.e2e.looked(clock);
+    message(await bob.e2e.receive(await saidUnheard(alice, bobId, clock - UNHEARD_AFTER - UNHEARD_LOOKED), { near: 'radio' }));
+    assert.equal(bob.e2e.ownRenewDue(), 0);
+    // After it, once again; a newer ask is not cleared by the older one made.
+    at(asked + RENEW_UNHEARD + 1);
+    bob.e2e.looked(clock);
+    message(await bob.e2e.receive(await saidUnheard(alice, bobId, clock - UNHEARD_AFTER - UNHEARD_LOOKED), { near: 'radio' }));
+    assert.equal(bob.e2e.ownRenewDue(), clock);
+    await bob.e2e.ownRenewed(asked);
+    assert.equal(bob.e2e.ownRenewDue(), clock);
+    void aliceId;
+  } finally {
+    Date.now = realNow;
+  }
+});
+
+test('a contact with a queue of their own gets one made ahead, and the chat goes on: no wait on itself', { skip: !ready }, async () => {
+  files.clear();
+  Date.now = () => clock;
+  try {
+    at(realNow());
+    const { alice, bob, aliceId, bobId } = await pair();
+    const url = 'wss://relay.example';
+    bob.e2e.useContactQueues(true, url);
+    const q = (n: number) => ({ r: n.toString(16).padStart(48, '0'), s: (n + 100).toString(16).padStart(48, '0'), u: url });
+    await bob.e2e.addReady([q(1), q(2)], url);
+    // Bob's next message gives Alice the first as hers to write to.
+    message(await alice.e2e.receive((await bob.e2e.seal(aliceId, 'yours', bob.from)).packet, { onOwn: alice.from }));
+    const mine = (await loadE2EData('space', 1, bob.key)).contacts[0].mine;
+    assert.equal(mine?.r, q(1).r);
+    const took = clock;
+    at(took + UNHEARD_AFTER + UNHEARD_LOOKED);
+    bob.e2e.looked(clock);
+    // Through hers on the server: nothing.
+    message(await bob.e2e.receive(await saidUnheard(alice, bobId, took), { onMine: mine!.r }));
+    assert.equal((await loadE2EData('space', 1, bob.key)).contacts[0].mine?.r, q(1).r);
+    // From nearby: the one made ahead, at once, with the first read through its grace; the chat goes on.
+    const came = await Promise.race([bob.e2e.receive(await saidUnheard(alice, bobId, took), { near: 'radio' }), new Promise<'stuck'>((r) => setTimeout(() => r('stuck'), 5000))]);
+    assert.notEqual(came, 'stuck');
+    const renewed = (await loadE2EData('space', 1, bob.key)).contacts[0];
+    assert.equal(renewed.mine?.r, q(2).r);
+    assert.equal(renewed.mine?.was?.r, q(1).r);
+    assert.equal(renewed.renewedUnheard, clock);
+    assert.equal(bob.e2e.ownRenewDue(), 0);
+    message(await alice.e2e.receive((await bob.e2e.seal(aliceId, 'after', bob.from)).packet, { onOwn: alice.from }));
   } finally {
     Date.now = realNow;
   }

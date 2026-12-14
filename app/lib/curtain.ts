@@ -74,6 +74,11 @@ export function curtainBack(): CurtainBack | null {
   }
 }
 
+/** Whether this phone covers Erevos's screens itself (Android): it says when they went out of sight. */
+export function hasCurtain(): boolean {
+  return typeof device?.curtainArm === 'function';
+}
+
 /** Whether the cover is there now. */
 export function curtainDown(): boolean {
   try {

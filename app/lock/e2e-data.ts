@@ -138,8 +138,8 @@ export type Contact = {
    *  none of their conversations (ms, lib/e2e.ts startAgainBroken): another starts only RESTART_AGAIN
    *  later. Missing while none was. */
   restartedAt?: number;
-  /** When the oldest of this chat's messages to them was sealed (ms) of those sealed since they last
-   *  said one came or was read: while it is UNHEARD_AFTER old, what goes to them says so (`un`,
+  /** When the server took the oldest of this chat's messages to them (ms) of those it took since they
+   *  last said one came or was read (lib/e2e.ts serverTook): while it is UNHEARD_AFTER old, what goes to them says so (`un`,
    *  lib/e2e.ts), so a phone that no longer reads where they write learns it. Missing while none waits. */
   unheard?: number;
   /** When their word that this chat's messages do not reach them (`un`) last made it read somewhere
@@ -705,6 +705,8 @@ export type E2EData = {
    *  their own here, asked for a new own queue (ms, lib/e2e.ts unheardBy): the next look makes one
    *  (lib/receiver.ts, QueueMove.renew). Missing while none is due. */
   ownRenewDue?: number;
+  /** When a contact's word last asked for a new own queue (ownRenewDue): once in RENEW_UNHEARD at most, for all of them. */
+  ownRenewAt?: number;
   /** The account's newer prekeys (lib/e2e.ts PREKEYS_EVERY), newest first, each its secret and
    *  bundle (base64) and when it was made (ms): contacts start their next conversations with the
    *  newest, and a first packet opens with any kept. Missing in what was kept before them. */
@@ -1117,6 +1119,7 @@ function checked(value: unknown): E2EData {
     restore: isHex(v.restore) && v.restore.length === 32 ? v.restore : '',
     ...(isHex(v.anewFor) && v.anewFor.length === 32 ? { anewFor: v.anewFor } : {}),
     ...(isTime(v.ownRenewDue) && v.ownRenewDue > 0 ? { ownRenewDue: v.ownRenewDue } : {}),
+    ...(isTime(v.ownRenewAt) && v.ownRenewAt > 0 ? { ownRenewAt: v.ownRenewAt } : {}),
     ...(Array.isArray(v.prekeys) ? { prekeys: v.prekeys.map(checkedPrekeys).filter((p): p is Prekeys => p !== null).slice(0, MAX_PREKEYS) } : {}),
     ...(isBase64(v.endpoint) && v.endpoint ? { endpoint: v.endpoint } : {}),
     ...(own ? { own } : {}),

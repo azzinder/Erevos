@@ -258,7 +258,7 @@ export function sealedTarget(own: Relay, sealed: { relay: string; relayKey: stri
  * `own`: a chat's that goes only through Tor on its circuits), after the conversation's first
  * packet if the relay has not taken that yet, then `firstSent`. `mark` goes with the last packet
  * only, and the ones before it, the first packet too, are quiet: what comes in parts, as a voice
- * message does, is one message.
+ * message does, is one message. `took`: once the relay took one that is not quiet.
  */
 export async function sendSealed(
   own: Relay,
@@ -266,6 +266,7 @@ export async function sendSealed(
   packets: Uint8Array[],
   mark: Mark,
   firstSent: () => Promise<void>,
+  took?: () => Promise<void>,
 ): Promise<void> {
   const to = sealedTarget(own, sealed);
   const sender = fromHex(sealed.sender);
@@ -274,6 +275,8 @@ export async function sendSealed(
     await firstSent();
   }
   for (const [i, packet] of packets.entries()) await sendMessage(to, sender, packet, i === packets.length - 1 ? mark : 'quiet');
+  // A message they read, now on the server: it waits to be heard of (lib/e2e.ts serverTook).
+  if (mark !== 'quiet') await took?.().catch(() => undefined);
 }
 
 /**

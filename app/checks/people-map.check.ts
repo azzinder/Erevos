@@ -328,7 +328,9 @@ test('#215: on a computer every chat opens in the pane beside the list, and back
   const home = read('app/index.tsx');
   assert.match(home, /if \(!split \|\| row\.invited\) return undefined;/);
   assert.match(home, /const route = paneRouteOf\(rowHref\(row\)\);/);
-  assert.match(home, /onOpen=\{openOf\(item\)\} onLong=\{\(\) => setTarget/); // the SMS rows too
+  // The SMS rows too, read as they are tapped (HomeChatRow, rowActs).
+  assert.match(home, /open: \(row\) => openOf\(row\),/);
+  assert.match(home, /if \(kind === 'sms'\) return <ChatRow row=\{row\} now=\{now\} onOpen=\{open\}/);
   assert.match(home, /onOpen=\{openMarked\}/); // the pinned faces too
   // Each screen reads what it shows from the pane, and its back closes the pane.
   for (const file of ['app/sms.tsx', 'app/matrix-chat.tsx', 'app/xmpp-chat.tsx', 'app/nostr-chat.tsx', 'app/group.tsx']) {

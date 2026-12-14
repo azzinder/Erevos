@@ -144,6 +144,8 @@ export const RESTART_AGAIN = 60 * 60 * 1000;
 export const UNHEARD_AFTER = 30 * 60 * 1000;
 /** How long after their word that this chat's messages do not reach them (`un`) made it read somewhere new for them before another may (Contact.renewedUnheard). */
 export const RENEW_UNHEARD = 6 * 60 * 60 * 1000;
+/** How long after their message reached the server (`un`, their clock) a good look of this phone's must have ended for it to count as not read there: room for the two clocks to differ. */
+export const UNHEARD_LOOKED = 10 * 60 * 1000;
 // How long prekeys a contact gave outside a conversation (E2E.takeKeys) are taken after they said
 // them, by their clock: well within the time their phone keeps them, and no longer than a relay
 // keeps what waits. `KEYS_AHEAD`: how far ahead of this clock they may say it, clocks differing.
@@ -310,9 +312,9 @@ type Message = {
    *  the time it came (lib/later.ts cameAt). An Erevos before says none, and it shows when it came. */
   st?: number;
   /** When the oldest of the sender's messages to the receiver that have had no word of having come
-   *  was sealed (ms, the sender's clock), once it is UNHEARD_AFTER old (Contact.unheard): the
-   *  receiver's phone does not read where the sender writes to it, and, if this one came another way
-   *  (nearby, say), reads somewhere new for them (E2E.unheardBy). An Erevos before says none, and
+   *  reached the server (ms, the sender's clock), once it is UNHEARD_AFTER old (Contact.unheard): the
+   *  receiver's phone may not read where the sender writes to it, and, if this one came from a phone
+   *  nearby, reads somewhere new for them (E2E.unheardBy). An Erevos before says none, and
    *  ignores it. */
   un?: number;
   /** Whether the chat keeps screenshots out on both phones, and when the sender's phone, or one it
@@ -823,7 +825,7 @@ export type Received =
       // It came before, from their account and again from one of their endpoints, or through the
       // phone and again directly (docs/multi-device.md): taken once, whether still kept or not.
       twice: boolean;
-      // They say a message of this chat's to them, sealed then (ms, their clock), has had no word of
+      // They say a message of this chat's to them, which the server took then (ms, their clock), has had no word of
       // having come for a while (`un`): what they write to may not be read here. Missing when not.
       unheard?: number;
     }
@@ -1167,6 +1169,8 @@ export class E2E {
   // Its sender id, and those it moved away from this run, by when each was made.
   private ownAge = 0;
   private ownFrom = '';
+  // When a look of this phone's at its own queue last ended well (looked), ms: 0 until one has.
+  private lookedAt = 0;
   private readonly froms = new Map<string, number>();
   // Whether the own queue is the one the contact link names, as before the first move (lib/queue-move.ts).
   private linkOwn = true;
@@ -1776,22 +1780,25 @@ export class E2E {
    * was made ahead: with none, nothing changes yet.
    */
   renewMine(identity: string, lost: boolean, now = Date.now(), moved = false): Promise<boolean> {
-    return this.run(async () => {
-      const contact = this.find(identity);
-      if (!contact?.mine) return false;
-      const { mine: before, ...rest } = contact;
-      // The one the relay lost is not read again; one moved away from for junk is, through its grace.
-      const kept: Contact = lost ? rest : contact;
-      const mine = this.takeReady({ ...kept, mine: undefined }, now) ?? null;
-      if (!mine) return false;
-      const was = lost ? before.was : { r: before.r, u: before.u, until: now + GRACE };
-      const gone = lost && before.was ? this.data.gone : before.was ? withGone(this.data.gone, [before.was]) : this.data.gone;
-      await this.save({
-        ...this.withContact({ ...rest, mine: { ...mine, qa: Math.max(mine.qa, before.qa + 1), ...(was ? { was } : {}), ...(lost || moved ? {} : { junk: now }) } }),
-        ...(gone ? { gone } : {}),
-      });
-      return true;
+    return this.run(() => this.renewMineNow(identity, lost, now, moved));
+  }
+
+  // renewMine's work, for a call already in `run` (unheardBy): run again from there would wait on itself.
+  private async renewMineNow(identity: string, lost: boolean, now: number, moved: boolean): Promise<boolean> {
+    const contact = this.find(identity);
+    if (!contact?.mine) return false;
+    const { mine: before, ...rest } = contact;
+    // The one the relay lost is not read again; one moved away from for junk is, through its grace.
+    const kept: Contact = lost ? rest : contact;
+    const mine = this.takeReady({ ...kept, mine: undefined }, now) ?? null;
+    if (!mine) return false;
+    const was = lost ? before.was : { r: before.r, u: before.u, until: now + GRACE };
+    const gone = lost && before.was ? this.data.gone : before.was ? withGone(this.data.gone, [before.was]) : this.data.gone;
+    await this.save({
+      ...this.withContact({ ...rest, mine: { ...mine, qa: Math.max(mine.qa, before.qa + 1), ...(was ? { was } : {}), ...(lost || moved ? {} : { junk: now }) } }),
+      ...(gone ? { gone } : {}),
     });
+    return true;
   }
 
   // What a message says of where this chat reads, and when that queue was made: one it moved away
@@ -3500,7 +3507,6 @@ export class E2E {
     // The oldest of this chat's to them with no word of having come yet (Contact.unheard), said once
     // UNHEARD_AFTER old; kept by the phone, not a linked device, which seals nothing for them.
     const saysUnheard = !this.link?.through && contact.unheard !== undefined && now - contact.unheard >= UNHEARD_AFTER && contact.unheard <= now;
-    const unheard = this.link?.through ? {} : contact.unheard === undefined && messages.some(readsAs) ? { unheard: now } : {};
     const said: Message[] = messages.map((message, i) => {
       const spare = message.from ? this.ownSpare : null;
       const on = writes ? Math.max(message.on, ONLINE_AFTER_WRITE) : contact.hide ? 0 : message.on;
@@ -3572,7 +3578,7 @@ export class E2E {
     const toldOwn = !this.link?.through && said.some((m) => !!m.from && m.from !== mine?.s);
     const knows = toldOwn ? { knows: this.ownAge > 0 ? this.ownAge : undefined } : {};
     const sentIn = direct ? { direct: { ...direct, conversations } } : through ? {} : { conversations };
-    await this.save(this.withContact({ ...contact, ...held, ...kept, request, ...sentIn, ...knows, ...unheard }));
+    await this.save(this.withContact({ ...contact, ...held, ...kept, request, ...sentIn, ...knows }));
     if (said.some((message) => message.on > 0)) this.told.set(contact.identity, now);
     if (!through) for (const plaintext of plaintexts) this.link?.sealed(contact.identity, plaintext);
     const to = direct ?? contact;
@@ -4287,33 +4293,53 @@ export class E2E {
     return this.run(async () => {
       const received = await this.receiveNow(packet, onOwn, old || !!onMine, near);
       if (onMine && received.kind === 'message') await this.heardOnMine(received.identity, onMine);
-      if (received.kind === 'message' && received.unheard && !received.twice) await this.unheardBy(received.identity, { onOwn, onMine });
+      if (received.kind === 'message' && received.unheard && !received.twice && near) await this.unheardBy(received.identity, received.unheard);
       return received;
     });
   }
 
-  // A contact says this chat's messages to them have had no word of having come for a while (`un`),
-  // in one that came here: where they write may not be read here. Unless it came there, through
-  // the queue of their own they write to now (`onMine`), or through the own queue as it is now when
-  // they have none (`onOwn`), which works then, this chat reads somewhere new for them: a queue of
-  // their own made ahead, which the next tell says (renewMine, the one before read through its
-  // grace), or, with none, a new own queue, made with the next look (ownRenewDue, lib/receiver.ts).
+  // A contact says this chat's messages to them have had no word of having come for a while since
+  // the server took the oldest (`un`, their clock), in one that came from a phone nearby (`near`),
+  // not through a queue this phone reads on a server: where they write may not be read here. Only
+  // when a good look of this phone's at its server ended well after that (`lookedAt`,
+  // UNHEARD_LOOKED) does it read somewhere new for them: a queue of their own made ahead, which the
+  // next tell says (renewMine, the one before read through its grace), or, with none, a new own
+  // queue, made with the next look (ownRenewDue, lib/receiver.ts), once in RENEW_UNHEARD for all.
   // Once in RENEW_UNHEARD at most for each, and not on a linked device, whose phone reads for it.
-  private async unheardBy(identity: string, { onOwn, onMine }: { onOwn: string; onMine: string }, now = Date.now()): Promise<void> {
+  private async unheardBy(identity: string, un: number, now = Date.now()): Promise<void> {
     const contact = this.find(identity);
     if (!contact || this.link?.through || contact.request) return;
-    if (contact.renewedUnheard !== undefined && now - contact.renewedUnheard < RENEW_UNHEARD && contact.renewedUnheard <= now) return;
+    if (this.lookedAt - un < UNHEARD_LOOKED) return;
+    const recently = (at: number | undefined) => at !== undefined && now - at < RENEW_UNHEARD && at <= now;
+    if (recently(contact.renewedUnheard)) return;
     if (contact.mine) {
-      if (onMine === contact.mine.r) return;
-      if (!(await this.renewMine(identity, false, now, true))) return;
+      if (!(await this.renewMineNow(identity, false, now, true))) return;
       const renewed = this.find(identity);
       if (renewed) await this.save(this.withContact({ ...renewed, renewedUnheard: now }));
       note('server', 'unheard-renew', { queue: 'theirs' });
       return;
     }
-    if (onOwn && onOwn === this.ownFrom) return;
-    await this.save({ ...this.withContact({ ...contact, renewedUnheard: now }), ownRenewDue: now });
+    if (recently(this.data.ownRenewAt)) return;
+    await this.save({ ...this.withContact({ ...contact, renewedUnheard: now }), ownRenewDue: now, ownRenewAt: now });
     note('server', 'unheard-renew', { queue: 'own' });
+  }
+
+  /** A look of this phone's at its own queue on its server ended well (lib/receiver.ts): what had come there is in. */
+  looked(at = Date.now()): void {
+    this.lookedAt = Math.max(this.lookedAt, at);
+  }
+
+  /**
+   * The server took a message of this chat's to them that they read (lib/space-chats.ts sendSealed,
+   * `took`): unless one is waiting already, it waits from now to be heard of (Contact.unheard).
+   * Not on a linked device, which seals nothing for them on its own.
+   */
+  serverTook(identity: string, at = Date.now()): Promise<void> {
+    return this.run(async () => {
+      const contact = this.find(identity);
+      if (!contact || this.link?.through || contact.unheard !== undefined) return;
+      await this.save(this.withContact({ ...contact, unheard: at }));
+    });
   }
 
   /** When a contact's word asked for a new own queue (E2EData.ownRenewDue), or 0 with none due. */

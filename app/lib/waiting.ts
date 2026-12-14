@@ -564,7 +564,7 @@ async function sendOne(e2e: E2E, place: SendPlace, identity: string, message: Me
   const sends = place.sends;
   const relay =
     sends && sealed.sender
-      ? orNostr(e2e, sends, identity, sealed, packets, () => sendSealed(sends, sealed, packets, sentMark(sealed, 'message'), () => e2e.firstSent(identity)))
+      ? orNostr(e2e, sends, identity, sealed, packets, () => sendSealed(sends, sealed, packets, sentMark(sealed, 'message'), () => e2e.firstSent(identity), () => e2e.serverTook(identity)))
       : nostrOnlyWay(e2e, identity, sealed, packets);
   const all = sealed.first ? [sealed.first, ...packets] : packets;
   const carry = worthCarrying ? () => carriedFor(sealed, all, { url: place.own?.url ?? '', key: place.ownKey }, sentMark(sealed, 'message')) : null;
@@ -627,7 +627,7 @@ export async function handOverHidden(
   if (near) {
     const all = sealed.first ? [sealed.first, ...packets] : packets;
     const way = nearby.offer(identity, all, near);
-    const viaRelay = target && sealed.sender ? () => sendSealed(target, sealed, packets, sentMark(sealed, mark), () => e2e.firstSent(identity)) : null;
+    const viaRelay = target && sealed.sender ? () => sendSealed(target, sealed, packets, sentMark(sealed, mark), () => e2e.firstSent(identity), () => e2e.serverTook(identity)) : null;
     if (way === 'direct') {
       // They have it from the link; the relay's copy is only in case it dropped.
       viaRelay?.().catch(() => undefined);
@@ -643,7 +643,7 @@ export async function handOverHidden(
   }
   let went: 'nostr' | void;
   try {
-    const send = orNostr(e2e, target, identity, sealed, packets, () => sendSealed(target, sealed, packets, sentMark(sealed, mark), () => e2e.firstSent(identity)));
+    const send = orNostr(e2e, target, identity, sealed, packets, () => sendSealed(target, sealed, packets, sentMark(sealed, mark), () => e2e.firstSent(identity), () => e2e.serverTook(identity)));
     went = await e2e.copiesAfter(sealed.copies, send(), waits && 'full');
   } catch (error) {
     throw waits && sealed.copies > 0 && isQueueFull(error) ? new OwedError(error) : error;

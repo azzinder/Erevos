@@ -6,8 +6,10 @@ import { secureGet, secureSet } from './secure';
 
 // How long Erevos may stay in the background before a space with a password locks again
 // (Settings → Privacy and security → Lock and second password, «Lock again after»), for the whole phone: at once, 30 seconds (as always
-// before), a minute or 5 minutes. The hidden chats, the Collection's open files and the names of
-// contacts follow it, as the phone's cover does (app/_layout.tsx).
+// before), a minute or 5 minutes. The Collection's open files and the names of contacts follow it,
+// as the phone's cover does (app/_layout.tsx); a chat's own PIN and the hidden chats keep their 30
+// seconds. «At once» waits as 30 seconds did while Erevos itself picks a photo or file, and on
+// Android counts only once Erevos is out of sight, never under a dialog such as a permission's.
 export const RELOCK_CHOICES = [0, 30_000, 60_000, 300_000] as const;
 export type RelockAfter = (typeof RELOCK_CHOICES)[number];
 export const RELOCK_DEFAULT: RelockAfter = 30_000;

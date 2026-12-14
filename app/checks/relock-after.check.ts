@@ -23,10 +23,17 @@ test('only the four choices are kept; anything else is 30 seconds', () => {
 test('the lock, its cover, the Collection and the names read the time chosen, each time', () => {
   const layout = readFileSync(new URL('../app/_layout.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(layout, /RELOCK_AFTER_MS|30_000/);
-  assert.equal(layout.match(/relockAfter\(\)/g)?.length, 8);
-  assert.match(layout, /forgetKnownNamesAfter\(relockAfter\(\)\)/);
-  assert.match(layout, /collectionLockAfter\(relockAfter\(\)\)/);
-  assert.match(layout, /setTimeout\(lockAway, relockAfter\(\)\)/);
+  // As it counts now (lockAfterNow): «At once» waits as 30 seconds did while Erevos itself picks a
+  // photo or file, and on Android only once Erevos is out of sight, never under a dialog.
+  assert.match(layout, /const lockAfterNow = \(\) => \(relockAfter\(\) === 0 && isPicking\(\) \? RELOCK_DEFAULT : relockAfter\(\)\);/);
+  assert.match(layout, /const onlyOutOfSight = \(\) => lockAfterNow\(\) === 0 && Platform\.OS === 'android' && hasCurtain\(\);/);
+  assert.equal(layout.match(/lockAfterNow\(\)/g)?.length, 7);
+  assert.match(layout, /const after = onlyOutOfSight\(\) \? RELOCK_DEFAULT : lockAfterNow\(\);\n\s+forgetKnownNamesAfter\(after\);\n\s+collectionLockAfter\(after\);/);
+  assert.match(layout, /setTimeout\(lockAway, lockAfterNow\(\)\)/);
+  assert.match(layout, /if \(onlyOutOfSight\(\)\) \{\n\s+if \(!curtainDown\(\)\) \{\n\s+lockTimer = setTimeout\(lockAway, OUT_OF_SIGHT_EVERY_MS\);/);
+  assert.match(layout, /lockAfterNow\(\)\) \|\| \(onlyOutOfSight\(\) && back === null\)\) \{/);
+  // The phone's cover is armed with the time chosen: what Erevos does on its return decides.
+  assert.match(layout, /armCurtain\(holds \? null : relockAfter\(\), ground\)/);
   const security = readFileSync(new URL('../app/security.tsx', import.meta.url), 'utf8');
   assert.match(security, /RELOCK_CHOICES\.map/);
   assert.match(security, /saveRelockAfter\(ms\)/);

@@ -4052,7 +4052,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     // no relay between the two, all goes there, when they read there.
     const relay =
       target && sealed.sender
-        ? orNostr(chats, target, identity, sealed, packets, () => sendSealed(target, sealed, packets, sentMark(sealed, mark), () => chats.firstSent(identity)))
+        ? orNostr(chats, target, identity, sealed, packets, () => sendSealed(target, sealed, packets, sentMark(sealed, mark), () => chats.firstSent(identity), () => chats.serverTook(identity)))
         : nostrOnlyWay(chats, identity, sealed, packets);
     const all = sealed.first ? [sealed.first, ...packets] : packets;
     const carry = carried ? () => carriedFor(sealed, all, { url: relayUrl, key: ownRelayKey }, sentMark(sealed, mark)) : null;

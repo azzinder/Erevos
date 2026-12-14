@@ -139,8 +139,9 @@ test('a message held down lifts with the motion effects on, and is the sheet wit
 
 test('a chat swiped read waits for its Undo before it is read; a long greeting is fitted on phones', async () => {
   const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
-  assert.match(home, /toRead\(\[item\]\)\.length > 0\n\s+\? \(\) => swipeRead\(item\)/);
-  assert.match(home, /onUnread=\{listPlace && !item\.sms && !item\.marked/);
+  assert.match(home, /onRead=\{toRead\(\[row\]\)\.length > 0 \? \(\) => acts\.current\.read\(row\)/);
+  assert.match(home, /read: \(row\) => swipeRead\(row\),/);
+  assert.match(home, /onUnread=\{place && !row\.sms && !row\.marked/);
   assert.match(home, /offerUndo\(\{\s*text: t\('Marked read in a moment, as if you opened it\.'\)/);
   assert.match(home, /\}, UNDO_SHOWS \* 1000\);/);
   const top = readFileSync(new URL('../components/home-top.tsx', import.meta.url), 'utf8');
