@@ -27,7 +27,10 @@ test('each chat screen draws its latest first', () => {
   const chat = src('app/chat.tsx');
   // The space's own chat draws only what is near the screen, from its end (components/message-list.tsx).
   assert.match(chat, /<MessageList\n/);
-  assert.match(src('components/message-list.tsx'), /initialNumToRender=\{FIRST_ROWS\}/);
+  // As it opens FIRST_ROWS of them are laid out at once (more only as it is drawn around a row far away).
+  const list = src('components/message-list.tsx');
+  assert.match(list, /const \[firstRows, setFirstRows\] = useState\(FIRST_ROWS\);/);
+  assert.match(list, /initialNumToRender=\{firstRows\}/);
 });
 
 test('started later, in its step; stopped before, never started', async (t) => {

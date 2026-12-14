@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
 import { FlatList, Platform, View, type NativeScrollEvent, type NativeSyntheticEvent, type ListViewToken, type StyleProp, type ViewStyle } from 'react-native';
 
-import { AT_END, awayOf, drawnIndex, drawnMore, drawnTo, FIRST_ROWS, guessOffset, isNear, JUMP_TRIES, keepsPlace, keyStep } from '../lib/message-list';
+import { afterRows, AT_END, awayOf, drawnIndex, drawnMore, drawnTo, FIRST_ROWS, guessOffset, heldOffset, isNear, JUMP_TRIES, jumpRows, keepsPlace, keptRows, keyStep, wantsMore } from '../lib/message-list';
 import { Arrive, Unplaced, type ThreadRise } from './rise';
 import { ThreadArrows, useFreshAway } from './thread-arrows';
 
@@ -93,9 +93,12 @@ export function MessageList<T>({
   const first = count > 0 ? keyOf(rows[0]) : null;
   const now = useRef({ rows, count, end, keyIndex, first, keyOf, onSeen, onOlder });
   now.current = { rows, count, end, keyIndex, first, keyOf, onSeen, onOlder };
-  /** Draws the list up to row `to` (not included), or to its end. */
-  const drawTo = useCallback((to: number) => {
+  // How many rows from the last drawn the list lays out at once (lib/message-list.ts keptRows).
+  const [firstRows, setFirstRows] = useState(FIRST_ROWS);
+  /** Draws the list up to row `to` (not included), or to its end, `kept` rows of it at once. */
+  const drawTo = useCallback((to: number, kept = FIRST_ROWS) => {
     const { rows: all, count: n, keyOf: key } = now.current;
+    setFirstRows(kept);
     setLastKey(to >= n || to <= 0 ? null : key(all[to - 1]));
   }, []);
 
@@ -103,54 +106,82 @@ export function MessageList<T>({
   const [away, setAway] = useState({ start: false, end: false });
   const at = useRef({ offset: 0, seen: 0, height: 0 });
   const moreAsked = useRef(-1);
-  // On the web, while the list is put back where it was read after rows came at its end.
+  // On the web, while the list is put back where it was read after rows came at its end; and its
+  // rows as they are in the page, by their keys.
   const keepBusy = useRef(false);
+  const cells = useRef(new Map<string, WebNode>()).current;
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, layoutMeasurement, contentSize } = event.nativeEvent;
     at.current = { offset: contentOffset.y, seen: layoutMeasurement.height, height: contentSize.height };
-    const next = awayOf(contentOffset.y, layoutMeasurement.height, contentSize.height);
+    placed();
+  };
+  // Where it is now, as it is scrolled, laid out or grows, and as a jump ends: the arrows, and more
+  // rows if it is drawn short of its end. Not only from its scrolling: what is drawn after a jump may
+  // not fill what shows, and then nothing can be scrolled (FABLE! φ5).
+  const placed = () => {
+    const page = scrollerOf(list.current);
+    if (page) saw(shownKeys(page, cells));
+    const { offset, seen, height } = at.current;
+    const next = awayOf(offset, seen, height);
     setAway((was) => (was.start === next.start && was.end === next.end ? was : next));
+    // All drawn and at its end again: as few rows laid out at once as when it opens.
+    if (now.current.end >= now.current.count && offset <= AT_END) setFirstRows((was) => (was === FIRST_ROWS ? was : FIRST_ROWS));
     moreIfNear();
   };
-  // Drawn short of its end and read near the last row drawn: more of those after it, once each time.
+  // Drawn short of its end and read near the last row drawn, or not filling what shows: more of
+  // the rows after it, once each time.
   const moreIfNear = () => {
     const { end: to, count: n } = now.current;
-    const { offset, seen } = at.current;
-    if (to >= n || jump.current || keepBusy.current || seen <= 0 || offset >= seen * 1.5 || moreAsked.current === to) return;
+    if (to >= n || jump.current || keepBusy.current || !wantsMore(at.current.offset, at.current.seen) || moreAsked.current === to) return;
     moreAsked.current = to;
-    drawTo(drawnMore(to, n));
+    const more = drawnMore(to, n);
+    // (On the web the rows in sight were just read from the page: placed.)
+    const seen = seenRows.current;
+    drawTo(more, Platform.OS === 'web' ? keptRows(more, seen.to < seen.from ? -1 : seen.from) : FIRST_ROWS);
   };
+  const placedNow = useRef(placed);
+  placedNow.current = placed;
   // Which rows are in sight: for where it was left, and for what is read near them.
   const [inSight, setInSight] = useState<ReadonlySet<string>>(new Set());
+  const sight = useRef<ReadonlySet<string>>(inSight);
   const seenRows = useRef({ from: 0, to: -1 });
-  const viewable = useRef(({ viewableItems }: { viewableItems: ListViewToken[] }) => {
-    const keys = new Set<string>();
+  const saw = useRef((keys: readonly string[]) => {
     let from = Infinity;
     let to = -Infinity;
-    for (const item of viewableItems) {
-      if (item.key) keys.add(item.key);
-      const index = item.key ? now.current.keyIndex.get(item.key) : undefined;
+    for (const key of keys) {
+      const index = now.current.keyIndex.get(key);
       if (index === undefined) continue;
       from = Math.min(from, index);
       to = Math.max(to, index);
     }
-    setInSight(keys);
+    const was = sight.current;
+    if (was.size !== keys.length || !keys.every((key) => was.has(key))) {
+      const next = new Set(keys);
+      sight.current = next;
+      setInSight(next);
+    } else if (seenRows.current.from === from && seenRows.current.to === to) return;
     if (to < from) return;
     seenRows.current = { from, to };
     now.current.onSeen?.(from, to);
   }).current;
+  // The list says which (not on the web: there it knows a row's place only as it was when the row
+  // was drawn, and every row that comes after it moves it; they are read from the page, in placed).
+  const viewable = useRef(({ viewableItems }: { viewableItems: ListViewToken[] }) => {
+    saw(viewableItems.flatMap((item) => (item.key ? [item.key] : [])));
+  }).current;
   const seeing = useRef({ itemVisiblePercentThreshold: 10 }).current;
   const leftRow = leftKey ? keyIndex.has(leftKey) : false;
-  // Out of sight only once the list has said what is in sight: not in the moment before, as it opens.
-  const seenAway = !!leftKey && leftRow && inSight.size > 0 && !inSight.has(leftKey);
+  // Out of sight only once the list has said what is in sight: not in the moment before, as it opens;
+  // and as it was, in the moment a far jump leaves nothing in sight.
+  const seenWas = useRef(false);
+  if (inSight.size > 0 || !leftKey || !leftRow) seenWas.current = !!leftKey && leftRow && inSight.size > 0 && !inSight.has(leftKey);
+  const seenAway = seenWas.current;
   const awayEnd = away.end || !full;
   const fresh = useFreshAway(awayEnd, theirs, chat);
 
   // A jump to a row. Near what shows, the list scrolls to it. Far from it, the list is drawn around
   // it first (up to a few rows after it), so it is among the first rows laid out, and goes there at
   // once. Either way it looks again a moment later, and tries again until the row is in sight.
-  const sight = useRef<ReadonlySet<string>>(inSight);
-  sight.current = inSight;
   const jump = useRef<{ key: string; place: number; tries: number } | null>(null);
   const jumpTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Going to its end, and which keeping of a place on the web is the latest.
@@ -173,7 +204,9 @@ export function MessageList<T>({
         jumpTimer.current = null;
         if (jump.current !== wanted) return;
         if (sight.current.has(wanted.key) || wanted.tries >= JUMP_TRIES) {
+          // The jump is over: where the list is now, and more rows if those drawn for it are few.
           jump.current = null;
+          placedNow.current();
           return;
         }
         wanted.tries += 1;
@@ -196,7 +229,8 @@ export function MessageList<T>({
       // Far: drawn around it, and gone to once that is drawn (not sliding over what lies between).
       jump.current = { key, place, tries: 1 };
       moreAsked.current = -1;
-      drawTo(drawnTo(row, n));
+      const after = afterRows(at.current.seen, place);
+      drawTo(drawnTo(row, n, after), jumpRows(after));
       jumpTimer.current = setTimeout(tryJump, 30);
     },
     [tryJump, drawTo],
@@ -218,6 +252,7 @@ export function MessageList<T>({
     toEnd.current = true;
     endUntil.current = Date.now() + 500;
     keeping.current += 1;
+    setFirstRows(FIRST_ROWS);
     setLastKey(null);
     list.current?.scrollToOffset({ offset: 0, animated: false });
     jumpTimer.current = setTimeout(() => list.current?.scrollToOffset({ offset: 0, animated: false }), 30);
@@ -246,7 +281,6 @@ export function MessageList<T>({
   // that row is there again, before any of it shows. Many rows come at once and that row is not
   // drawn any more: the list goes to about where it is, and to its very place once it is drawn.
   const newestKey = data.length > 0 ? keyOf(data[0]) : '';
-  const cells = useRef(new Map<string, WebNode>()).current;
   const web = useRef({ newest: newestKey, full, before: null as { key: string; above: number; offset: number; full: boolean } | null });
   if (Platform.OS === 'web' && web.current.newest !== newestKey && !web.current.before && !toEnd.current) {
     const node = scrollerOf(list.current);
@@ -260,13 +294,14 @@ export function MessageList<T>({
     const node = before && !jump.current ? scrollerOf(list.current) : null;
     keepBusy.current = false;
     if (!before || !node || !keepsPlace(before.offset, before.full)) return;
-    // Drawn from its end up (turned over), the list's rows go down as its scrolling grows.
+    // Drawn from its end up (turned over), the list's rows go down as its scrolling grows. There
+    // only once that row is where it was: not while the list is still too short for it.
     const settle = () => {
       const cell = cells.get(before.key);
       if (!cell) return false;
       node.scrollTop += aboveBottom(node, cell) - before.above;
       at.current.offset = node.scrollTop;
-      return true;
+      return Math.abs(aboveBottom(node, cell) - before.above) < 1;
     };
     if (settle()) return;
     const row = now.current.keyIndex.get(before.key);
@@ -274,27 +309,44 @@ export function MessageList<T>({
     if (drawn < 0) return;
     const turn = (keeping.current += 1);
     keepBusy.current = true;
-    list.current?.scrollToIndex({ index: drawn, viewPosition: 0, viewOffset: before.above, animated: false });
-    // Again for a few frames: its rows are measured as they are drawn.
+    if (!cells.has(before.key)) list.current?.scrollToIndex({ index: drawn, viewPosition: 0, viewOffset: before.above, animated: false });
+    // Again for some frames: its rows are measured as they are drawn. No longer once nothing in it
+    // moves any more: shorter than what shows, the list cannot be scrolled to where the row was.
     let frames = 0;
     let settled = 0;
+    let still = 0;
+    let was = { top: node.scrollTop, tall: node.scrollHeight };
     const again = () => {
       if (keeping.current !== turn) return;
       frames += 1;
       if (!jump.current && settle()) settled += 1;
-      if (!jump.current && frames < 12 && settled < 3) requestAnimationFrame(again);
-      else keepBusy.current = false;
+      still = was.top === node.scrollTop && was.tall === node.scrollHeight ? still + 1 : 0;
+      was = { top: node.scrollTop, tall: node.scrollHeight };
+      if (!jump.current && frames < KEEP_FRAMES && settled < 3 && still < KEEP_STILL) requestAnimationFrame(again);
+      else {
+        keepBusy.current = false;
+        placedNow.current();
+      }
     };
     requestAnimationFrame(again);
   }, [newestKey, full]);
+  // As more rows are drawn: where the list is now, a frame later (they are laid out, and on the web
+  // the list is back where it was read). Rows that do not fill what shows change neither its size
+  // nor its scrolling, so nothing else would say that the next ones are wanted.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => placedNow.current());
+    return () => cancelAnimationFrame(frame);
+  }, [end]);
   // Said to the screen (which shows the thread once its size stays the same a moment, #222) only as
   // rows at its end are laid out: the first ones, and any that come there after. The list goes on
   // laying out rows above what shows for a while, in batches, and those move nothing in sight; counted
   // too, a long chat showed late.
   const sizedFor = useRef<string | null>(null);
-  const onContentSizeChange = () => {
+  const onContentSizeChange = (_: number, height: number) => {
     if (endUntil.current > Date.now()) list.current?.scrollToOffset({ offset: 0, animated: false });
-    moreIfNear();
+    // Shorter than where it was read: it is held to its length, with or without a scroll said.
+    at.current = { ...at.current, height, offset: at.current.seen > 0 ? heldOffset(at.current.offset, at.current.seen, height) : at.current.offset };
+    placed();
     if (sizedFor.current === newestKey) return;
     sizedFor.current = newestKey;
     onSizeChange?.();
@@ -335,6 +387,16 @@ export function MessageList<T>({
     const key = (event: WebKey) => {
       const node = scrollerOf(list.current);
       if (!here || !node || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      // Only while the list is what shows there (no menu or other screen over it), with the focus
+      // on nothing or inside it.
+      const box = node.getBoundingClientRect();
+      const top = page.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2);
+      const focus = page.activeElement;
+      const inside = (node as unknown as { contains: (other: unknown) => boolean }).contains;
+      if (!top || !inside.call(node, top) || (focus && focus !== page.body && !inside.call(node, focus))) {
+        here = false;
+        return;
+      }
       const on = event.target;
       if (on && (on.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(on.tagName ?? ''))) return;
       if (event.key === ' ' && on && on !== page.body && (on.tabIndex ?? -1) >= 0) return;
@@ -365,7 +427,7 @@ export function MessageList<T>({
         renderItem={renderItem}
         keyExtractor={keyExtractor}
         ListEmptyComponent={empty ? <>{empty}</> : undefined}
-        initialNumToRender={FIRST_ROWS}
+        initialNumToRender={firstRows}
         // Android's clipping of rows off the screen closed Erevos on Fabric (a row added twice).
         removeClippedSubviews={false}
         maxToRenderPerBatch={10}
@@ -373,9 +435,13 @@ export function MessageList<T>({
         windowSize={11}
         maintainVisibleContentPosition={keeps}
         onScroll={onScroll}
+        onLayout={(event) => {
+          at.current = { ...at.current, seen: event.nativeEvent.layout.height };
+          placed();
+        }}
         scrollEventThrottle={100}
         onContentSizeChange={onContentSizeChange}
-        onViewableItemsChanged={viewable}
+        onViewableItemsChanged={Platform.OS === 'web' ? undefined : viewable}
         viewabilityConfig={seeing}
         onScrollToIndexFailed={notLaidOut}
         onScrollBeginDrag={() => {
@@ -391,9 +457,14 @@ export function MessageList<T>({
   );
 }
 
+// On the web, for how many frames at most the list is put back where it was read, as its rows are drawn.
+const KEEP_FRAMES = 30;
+// And after how many frames with nothing moving in it that is given up.
+const KEEP_STILL = 6;
+
 // On the web: a row of the list in the page, or its scrolling, to see where it is.
-type WebNode = { getBoundingClientRect: () => { top: number; bottom: number } };
-type WebScroller = WebNode & { scrollTop: number; clientHeight: number };
+type WebNode = { getBoundingClientRect: () => { top: number; bottom: number; left: number; right: number } };
+type WebScroller = WebNode & { scrollTop: number; scrollHeight: number; clientHeight: number };
 type WebKey = {
   key: string;
   shiftKey: boolean;
@@ -406,6 +477,8 @@ type WebKey = {
 };
 type WebPage = {
   body: unknown;
+  activeElement: unknown;
+  elementFromPoint: (x: number, y: number) => unknown;
   addEventListener: (type: string, heard: (event: never) => void, capture?: boolean) => void;
   removeEventListener: (type: string, heard: (event: never) => void, capture?: boolean) => void;
 };
@@ -433,6 +506,18 @@ function WebCell({ name, cells, children }: { name: string; cells: Map<string, W
       {children}
     </View>
   );
+}
+
+/** The rows drawn that show now, on the web: a tenth of each at least, as the list counts them elsewhere. */
+function shownKeys(scroller: WebScroller, cells: Map<string, WebNode>): string[] {
+  const { top, bottom } = scroller.getBoundingClientRect();
+  const keys: string[] = [];
+  for (const [key, cell] of cells) {
+    const at = cell.getBoundingClientRect();
+    const part = Math.min(at.bottom, bottom) - Math.max(at.top, top);
+    if (part > 0 && (part >= (at.bottom - at.top) * 0.1 || part >= bottom - top)) keys.push(key);
+  }
+  return keys;
 }
 
 /** One of the rows drawn that is in sight now, on the web: the first found. */

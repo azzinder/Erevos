@@ -82,14 +82,64 @@ export function isNear(index: number, from: number, to: number): boolean {
  * rows after that left out until they are scrolled to; `count` (all of them) when the row is near
  * the end anyway.
  */
-export function drawnTo(index: number, count: number): number {
-  const to = index + 1 + AFTER_ROWS;
+export function drawnTo(index: number, count: number, after = AFTER_ROWS): number {
+  const to = index + 1 + after;
   return to >= count ? count : to;
+}
+
+/** About as short as a row can be (px): one line of a message. */
+export const ROW_LEAST = 36;
+
+/**
+ * How many rows after a row far away are drawn with it: as many as fill what shows under where the
+ * row goes (`place`: 0 at its bottom, 1 at its top), were each as short as a row can be, so the row
+ * can go there at once, in a tall window too; AFTER_ROWS at least. `seen` is how much of the list shows.
+ */
+export function afterRows(seen: number, place: number): number {
+  return Math.max(AFTER_ROWS, Math.ceil((Math.max(0, seen) * Math.min(1, Math.max(0, place))) / ROW_LEAST));
+}
+
+/** And how many rows the list lays out at once then: that row among them, and a few before it. */
+export function jumpRows(after: number): number {
+  return Math.max(FIRST_ROWS, after + 1 + AFTER_ROWS);
+}
+
+/**
+ * Drawn short of its end: whether more of the rows after the last drawn are to be drawn now. Read
+ * within a screen and a half of the last row drawn, they are, so there is always more to scroll to;
+ * and so are they while what is drawn does not fill what shows (`offset` is 0 then), where nothing
+ * could be scrolled at all. `seen` is how much of the list shows, 0 while that is not known.
+ */
+export function wantsMore(offset: number, seen: number): boolean {
+  return seen > 0 && offset < seen * 1.5;
+}
+
+/** How far from its end the list can be at most, as tall as it is: what it is held to as it grows shorter. */
+export function heldOffset(offset: number, seen: number, height: number): number {
+  return Math.max(0, Math.min(offset, height - seen));
 }
 
 /** Scrolled near the last row drawn (`to`, not all of `count`): drawn up to here now. */
 export function drawnMore(to: number, count: number): number {
   return Math.min(count, to + MORE_ROWS);
+}
+
+/** On the web, at most this many rows from the last drawn are laid out at once as more are drawn. */
+export const KEPT_MOST = 240;
+/** And this many past the first row in sight, which may be one that only just shows. */
+export const KEPT_PAST = 4;
+
+/**
+ * On the web the list lays out its first rows (from the last drawn) and those it had by their place
+ * in it, not by which they are: with more rows drawn after the last, the rows in sight would be taken
+ * away and drawn again a moment later (blank meanwhile, and what is read could not be kept in place),
+ * where the chat's start is near. So with them the list is told to lay out this many rows at once:
+ * from the last drawn now (`to`, not included) back to the first in sight (`seenFrom`, among the
+ * rows oldest first; under 0 when not known), never fewer than it opens with.
+ */
+export function keptRows(to: number, seenFrom: number): number {
+  if (seenFrom < 0) return FIRST_ROWS;
+  return Math.max(FIRST_ROWS, Math.min(KEPT_MOST, to - seenFrom + KEPT_PAST));
 }
 
 /** A step of the arrow keys on the web, in px; Page Up, Page Down and Space go this part of what shows. */
@@ -100,9 +150,11 @@ export const KEY_PAGE = 0.9;
  * On the web a list drawn from its end up (turned over) scrolls the wrong way with the keys: the
  * browser knows nothing of the turn. What a key does there instead: how far up, towards the earlier
  * messages, the list goes (px; under 0 is down), 'start' and 'end' for Home and End, null for any
- * other key. `seen` is how much of the list shows.
+ * other key, and for these with Shift but Space. `seen` is how much of the list shows.
  */
 export function keyStep(key: string, shift: boolean, seen: number): number | 'start' | 'end' | null {
+  // With Shift the arrows, Page Up and Down, Home and End choose text: left to the browser.
+  if (shift && key !== ' ') return null;
   switch (key) {
     case 'ArrowUp':
       return KEY_LINE;
