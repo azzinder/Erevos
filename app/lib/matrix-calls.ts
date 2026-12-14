@@ -10,7 +10,7 @@ import { lang, t } from './i18n';
 import { randomBytes, toHex } from './crypto';
 import { addMatrixCallLine, sendEvent, setCallHandler, setRoomTap, type CallEvent, type Json, type MatrixState } from './matrix';
 import { CALL_MEMBER, hostWidget, type WidgetHost, type WidgetMessage, type WidgetNews } from './matrix-widget';
-import { callsOff, callsOffLine, callsOffNote } from './modes';
+import { callsAroundVpn, callsNone, callsOffLine, callsOffNote } from './modes';
 import { placeNetworkRang } from './network-notices';
 import { onTorWay } from './relay';
 
@@ -313,9 +313,10 @@ async function onCallEvent(state: MatrixState, event: CallEvent): Promise<boolea
       }
       return false;
     }
-    // INVISIBLE (lib/modes.ts): no call rings, as a call would show this phone's internet address. Nor
-    // with the app's VPN on: Element Call's window makes its own connections, which go around it.
-    if (callsOff()) return rangOff(rung, ring.until, state);
+    // INVISIBLE (lib/modes.ts): no call rings, as a call would show this phone's internet address.
+    // With the app's VPN on it rings: Element Call's window goes around the VPN, so answering it
+    // asks first (lib/call-around-vpn.ts, his 12-14).
+    if (callsNone()) return rangOff(rung, ring.until, state);
     if (busy()) {
       rung.state = 'ended';
       rung.end = 'busy';
@@ -406,7 +407,7 @@ async function onClosedEvent(state: MatrixState, event: CallEvent): Promise<bool
       return true;
     }
     // INVISIBLE (lib/modes.ts): it does not ring when the place opens either.
-    if (callsOff()) return rangOff(rung, ring.until, state);
+    if (callsNone()) return rangOff(rung, ring.until, state);
     const next: Held = { call: rung, state, closed, until: ring.until, timer: null };
     held.set(rung.id, next);
     next.timer = setTimeout(() => letGo(next, 'missed'), ring.until - now);
@@ -441,9 +442,9 @@ function promote(): void {
     if (h.timer) clearTimeout(h.timer);
     const call: MatrixCall = { ...h.call, place: true, held: true };
     const left = h.until - Date.now();
-    if (left <= 0 || busy() || callsOff()) {
+    if (left <= 0 || busy() || callsNone()) {
       call.state = 'ended';
-      call.end = left <= 0 ? 'missed' : callsOff() ? 'off' : 'busy';
+      call.end = left <= 0 ? 'missed' : callsNone() ? 'off' : 'busy';
       line(call);
       continue;
     }
@@ -498,9 +499,10 @@ function heard(call: MatrixCall, news: WidgetNews): void {
 }
 
 /** Calls the people of a Matrix room, of the space's account or (`place`) the open hidden place's:
- *  Element Call opens and rings them. Throws if a call is on. */
-export function startMatrixCall(roomId: string, video: boolean, place = false): MatrixCall {
-  if (callsOff()) throw new Error(callsOffNote());
+ *  Element Call opens and rings them. Throws if a call is on; and, with the app's VPN on, unless
+ *  `around`: the owner chose to call around it (askAroundVpn, lib/call-around-vpn.ts). */
+export function startMatrixCall(roomId: string, video: boolean, place = false, around = false): MatrixCall {
+  if (callsNone() || (callsAroundVpn() && !around)) throw new Error(callsOffNote());
   if (busy()) throw new Error(t('There is a call already.'));
   const room = accountOf({ place: place || undefined })?.now()?.rooms[roomId];
   if (!room) throw new Error(t('Not signed in to Matrix.'));
@@ -516,9 +518,11 @@ export function startMatrixCall(roomId: string, video: boolean, place = false): 
 }
 
 /** Answers the call that rings, with the camera on (`video`) or off: Element Call opens into it,
- *  its camera as its voice or video intent starts it. */
-export function answerMatrixCall(call: MatrixCall, video = call.video): void {
+ *  its camera as its voice or video intent starts it. With the app's VPN on, only once the owner
+ *  chose to answer around it (`around`, askAroundVpn); else it throws. */
+export function answerMatrixCall(call: MatrixCall, video = call.video, around = false): void {
   if (shown !== call || call.state !== 'incoming') return;
+  if (callsNone() || (callsAroundVpn() && !around)) throw new Error(callsOffNote());
   if (ringEnds) clearTimeout(ringEnds);
   ringEnds = null;
   const direct = accountOf(call)?.now()?.rooms[call.roomId]?.direct ?? true;
@@ -560,7 +564,7 @@ export function hangUpMatrixCall(): void {
 // that rings, ends, as no call goes through Tor (lib/modes.ts). One that rings with no name for a
 // closed place stops, kept as missed at once, its line says why.
 onTorWay(() => {
-  if (!callsOff()) return;
+  if (!callsNone()) return;
   hangUpMatrixCall();
   for (const h of [...held.values()]) {
     rangWhileOff.set(h.call.roomId, h.until);

@@ -12,6 +12,11 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Calls of other networks with the VPN on** (Erevos+): a Matrix call by Element Call, which cannot go through the
+  app's VPN, is no longer simply off while it is on. In SPEED and ANONYMOUS it rings, and calling or answering asks
+  first, each time, «Call without the VPN?»: the other person and the call server then see your real address, while
+  messages and everything else stay in the VPN. In INVISIBLE there is still no call at all. Erevos's own calls go
+  through the VPN as before.
 - **Chats open without a jump** (#222): a chat no longer flashes as it opens, first from its start, then at its
   end half drawn, then again as the rest is read: its thread shows only once it has found its end, a moment
   later, and then all the messages it shows rise in, one after another from the newest up, none before those

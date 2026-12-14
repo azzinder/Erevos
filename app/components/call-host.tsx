@@ -8,6 +8,7 @@ import { AppState, Modal } from 'react-native';
 
 import { callAudio } from '../modules/erevos-call';
 import { ask } from '../lib/alert';
+import { askAroundVpn } from '../lib/call-around-vpn';
 import { callsOther, currentCall, type Call } from '../lib/call';
 import { callPermissions } from '../lib/call-permissions';
 import { ringKeeper } from '../lib/call-ringing';
@@ -174,10 +175,12 @@ export function CallHost() {
           heldMatrix.current = matrix;
           if (takeHiddenAnswer()) {
             callAudio?.stopRinging?.();
-            void callPermissions(matrix.video).then((granted) => {
+            void callPermissions(matrix.video).then(async (granted) => {
               if (!granted) return declineMatrixCall(matrix);
+              // With the app's VPN on, Element Call goes around it: asked first (lib/call-around-vpn.ts).
+              if (!(await askAroundVpn(true))) return declineMatrixCall(matrix);
               try {
-                answerMatrixCall(matrix);
+                answerMatrixCall(matrix, matrix.video, true);
               } catch {
                 declineMatrixCall(matrix);
               }
@@ -287,13 +290,16 @@ export function CallHost() {
     const room = matrixNow(matrix.place ? 'place' : 'space').state?.rooms[matrix.roomId];
     // Element Call starts with the camera on, or off, as answered.
     const answerMatrix = (video: boolean) => {
-      void callPermissions(video).then((granted) => {
+      void callPermissions(video).then(async (granted) => {
         if (!granted) {
           declineMatrixCall(matrix);
           return;
         }
+        // With the app's VPN on, Element Call goes around it: asked first, each time
+        // (lib/call-around-vpn.ts, his 12-14). Cancel leaves it ringing.
+        if (!(await askAroundVpn(true))) return;
         try {
-          answerMatrixCall(matrix, video);
+          answerMatrixCall(matrix, video, true);
         } catch (error) {
           declineMatrixCall(matrix);
           ask(t('Matrix'), error instanceof Error ? error.message : String(error), [{ text: t('OK') }]);

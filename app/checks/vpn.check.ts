@@ -20,7 +20,7 @@ import './secure-memory';
 import { directNow, linksNow, setDirect } from '../lib/direct';
 import { connectionConfig, relayToAnswer } from '../lib/call';
 import { setCore } from '../lib/core';
-import { callsOff, callsOffHere, callsOffLine, callsOffNote, callsVpnNote, callsVpnShut } from '../lib/modes';
+import { callsAroundVpn, callsNone, callsOff, callsOffHere, callsOffLine, callsOffNote, callsVpnNote, callsVpnShut } from '../lib/modes';
 import { setNostr } from '../lib/nostr';
 import { setThroughTor, type CallRelay } from '../lib/relay';
 import { bytesSaid, callRelayThroughVpn, checkedSpare, checkedVpn, hostFine, NO_VPN, seenAddress, stunPlace, turnPlace, usable, vpnForward, vpnSocks, wireOf } from '../lib/vpn';
@@ -177,14 +177,38 @@ test('while the VPN is on a call that cannot go through it is off, and so is a l
     assert.ok(text.includes('callsOffHere(true)') && !/callsOff\(\)/.test(text), file);
   }
   // Element Call (Matrix) makes its connections in a window of its own, which the VPN does not
-  // carry: it stays off while the VPN is on, ringing or called, and a Matrix chat calls the older
-  // way, which goes through the call server, or says why there is no call.
+  // carry: while the VPN is on it rings, and is made or answered only once asked, each time (his
+  // 12-14, lib/call-around-vpn.ts); in INVISIBLE it never rings. A Matrix chat calls the older way
+  // first, which goes through the call server.
   const element = source('lib', 'matrix-calls.ts');
-  assert.ok(!element.includes('callsOffHere') && (element.match(/callsOff\(\)/g) ?? []).length >= 6);
+  assert.ok(!element.includes('callsOffHere') && !/callsOff\(\)/.test(element));
+  assert.equal((element.match(/if \(callsNone\(\)\) return rangOff\(rung, ring\.until, state\);/g) ?? []).length, 2);
+  assert.equal((element.match(/if \(callsNone\(\) \|\| \(callsAroundVpn\(\) && !around\)\) throw new Error\(callsOffNote\(\)\);/g) ?? []).length, 2);
   const chat = source('app', 'matrix-chat.tsx');
   assert.ok(chat.includes('callsOffHere(true)'));
-  const gate = chat.indexOf('if (callsOff()) {\n      if (canMatrixVoip(state, roomId)) return void older();\n      setNote(callsOffNote());');
+  const gate = chat.indexOf('if (callsAroundVpn()) {\n      if (canMatrixVoip(state, roomId)) return void older();\n      if (await askAroundVpn()) newer(true);');
   assert.ok(gate > 0 && gate < chat.indexOf('if (!canMatrixVoip(state, roomId)) return newer();'));
+  const host = source('components', 'call-host.tsx');
+  assert.equal((host.match(/await askAroundVpn\(true\)/g) ?? []).length, 2);
+  assert.ok(!/answerMatrixCall\(matrix(, video)?\)/.test(host), 'every answer says it was asked');
+});
+
+test('a call around the VPN: asked only while it is on and not INVISIBLE; never in INVISIBLE', () => {
+  setNostr(null, false);
+  setVpnNow({ state: 'off', never: false });
+  assert.equal(callsAroundVpn(), false);
+  // Asked only then, each time; the question says the address shows (lib/call-around-vpn.ts).
+  const around = source('lib', 'call-around-vpn.ts');
+  assert.match(around, /if \(!callsAroundVpn\(\)\) return Promise\.resolve\(true\);/);
+  assert.match(around, /will see your real internet address/);
+  setVpnNow({ state: 'up', never: false });
+  assert.equal(callsAroundVpn(), true);
+  assert.equal(callsNone(), false);
+  setThroughTor('all');
+  assert.equal(callsAroundVpn(), false);
+  assert.equal(callsNone(), true);
+  setThroughTor('off');
+  setVpnNow({ state: 'off', never: false });
 });
 
 test('with the VPN on a call is set up through call servers the VPN lent and nothing else, or not at all', () => {

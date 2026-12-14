@@ -2212,8 +2212,9 @@ svaki prostor, i njegovi skriveni razgovori, idu istim putem. Isključen je dok 
 - **I pozivi idu kroz njega,** na telefonu: samo preko servera za pozive, do kojeg se dolazi kroz VPN, i nikad
   direktno između dva telefona, pa druga strana i server za pozive vide adresu VPN-a. Pozivu može trebati trenutak
   duže da se poveže. Ako se do servera za pozive tako ne može doći, poziv se ne uspostavlja, a onaj koji stigne
-  bilježi se kao propušten, s razlogom. Na računaru nema poziva dok je VPN uključen. {+U Matrix razgovorima kroz
-  njega ide samo stariji poziv; Element Call ne, pa se tada ne nudi.}
+  bilježi se kao propušten, s razlogom. Na računaru nema poziva dok je VPN uključen. {+U razgovorima preko Matrixa stariji poziv ide kroz njega. Element Call ne: dok je VPN uključen, svaki put prvo
+  pita da li da pozoveš ili se javiš bez VPN-a, jer tada druga osoba i server poziva vide tvoju pravu adresu; poruke
+  ostaju u VPN-u. U INVISIBLE nema nijednog poziva.}
 - **I Tor ide kroz njega,** na telefonu: u prostoru gdje je [Tor](#tor) uključen, Tor do svoje mreže i svojih mostova dolazi kroz VPN, pa server VPN-a vidi samo da koristite Tor. Snowflake mostovi do svojih dolaze preko UDP-a, koji ovaj VPN ne prenosi, pa se ne koriste dok je uključen, a automatski mostovi probaju druge puteve. Uz uključeno **Nikad bez VPN-a** i Tor čeka dok je VPN pao. Telefoni u blizini, vaši vlastiti uređaji na istoj Wi-Fi mreži i LoRa uopće ne koriste internet.
 - **Kućni uređaji izvan VPN-a**, isključeno dok ga ne uključite, direktno dolazi do adresa vaše kućne mreže:
   servera ili diska kod kuće, do kojih VPN obično ne može doći.

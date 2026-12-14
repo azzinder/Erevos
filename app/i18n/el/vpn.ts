@@ -120,4 +120,8 @@ export const vpnText: Record<string, string> = {
   "The VPN of the app is on: whatever goes straight to a server goes through the VPN first, so the server sees the address of the VPN, not yours. Calls go through it too, through the call server alone.": "Το VPN της εφαρμογής είναι ανοιχτό: ό,τι πηγαίνει απευθείας σε server περνά πρώτα από το VPN, άρα ο server βλέπει τη διεύθυνση του VPN, όχι τη δική σου. Και οι κλήσεις περνούν από αυτό, μόνο μέσω του server κλήσεων.",
   "No call now: while the VPN of the app is on a call goes only through a call server, reached through the VPN, and there is none it can reach that way.": "Δεν γίνεται κλήση τώρα: όσο το VPN της εφαρμογής είναι ανοιχτό, η κλήση περνά μόνο από server κλήσεων, μέσα από το VPN, και δεν υπάρχει κανένας που να φτάνεται έτσι.",
   "{name} tried to call. While the VPN of the app is on a call goes only through a call server, reached through the VPN, and there is none it can reach that way.": "{name}: προσπάθησε να σε καλέσει. Όσο το VPN της εφαρμογής είναι ανοιχτό, η κλήση περνά μόνο από server κλήσεων, μέσα από το VPN, και δεν υπάρχει κανένας που να φτάνεται έτσι.",
+  "Call without the VPN?": "Κλήση χωρίς VPN;",
+  "This call does not go through the VPN. The other person and the call server will see your real internet address. Messages and everything else stay in the VPN.": "Αυτή η κλήση δεν περνά από το VPN. Ο άλλος και ο server της κλήσης θα δουν την πραγματική διεύθυνση internet σου. Τα μηνύματα και όλα τα άλλα μένουν μέσα στο VPN.",
+  "Call without the VPN": "Κλήση χωρίς VPN",
+  "Answer without the VPN": "Απάντηση χωρίς VPN",
 };

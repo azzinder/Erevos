@@ -56,6 +56,20 @@ export function callsOff(): boolean {
 }
 
 /**
+ * Whether a call that cannot go through the app's VPN (Element Call's, the other networks') may be
+ * made around it now, once asked each time (askAroundVpn, lib/call-around-vpn.ts; his 12-14): the
+ * VPN is on and the space is not INVISIBLE. In INVISIBLE there is no call at all (callsNone).
+ */
+export function callsAroundVpn(): boolean {
+  return vpnOn() && !throughTor();
+}
+
+/** Whether there is no call at all now, not even around the VPN: INVISIBLE (everything through Tor). */
+export function callsNone(): boolean {
+  return throughTor();
+}
+
+/**
  * Whether calls are off now for a call that, with `throughVpn`, goes through the app's VPN while
  * it is on: Erevos's own calls do, through the call server alone, reached through the VPN
  * (lib/vpn.ts callRelayThroughVpn, lib/call.ts connectionConfig). Off in INVISIBLE all the same;

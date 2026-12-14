@@ -120,4 +120,8 @@ export const vpnText: Record<string, string> = {
   "The VPN of the app is on: whatever goes straight to a server goes through the VPN first, so the server sees the address of the VPN, not yours. Calls go through it too, through the call server alone.": "La VPN dell’app è accesa: ciò che va diretto a un server passa prima dalla VPN, quindi il server vede l’indirizzo della VPN, non il tuo. Anche le chiamate ci passano, solo attraverso il server delle chiamate.",
   "No call now: while the VPN of the app is on a call goes only through a call server, reached through the VPN, and there is none it can reach that way.": "Nessuna chiamata ora: finché la VPN dell’app è accesa, una chiamata passa solo da un server delle chiamate, raggiunto attraverso la VPN, e non ce n’è nessuno raggiungibile così.",
   "{name} tried to call. While the VPN of the app is on a call goes only through a call server, reached through the VPN, and there is none it can reach that way.": "{name} ha provato a chiamare. Finché la VPN dell’app è accesa, una chiamata passa solo da un server delle chiamate, raggiunto attraverso la VPN, e non ce n’è nessuno raggiungibile così.",
+  "Call without the VPN?": "Chiamare senza la VPN?",
+  "This call does not go through the VPN. The other person and the call server will see your real internet address. Messages and everything else stay in the VPN.": "Questa chiamata non passa dalla VPN. L’altra persona e il server della chiamata vedranno il tuo vero indirizzo internet. I messaggi e tutto il resto restano nella VPN.",
+  "Call without the VPN": "Chiama senza la VPN",
+  "Answer without the VPN": "Rispondi senza la VPN",
 };

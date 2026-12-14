@@ -2433,8 +2433,9 @@ chemin. Il est désactivé tant que tu ne le règles pas.
   VPN, et jamais directement entre les deux téléphones, donc l’autre côté et le serveur d’appels voient l’adresse
   du VPN. Un appel peut mettre un instant de plus à se connecter. Si le serveur d’appels n’est pas joignable
   ainsi, l’appel ne se fait pas, et un appel qui arrive est noté comme manqué, avec la raison. Sur un ordinateur,
-  il n’y a pas d’appels tant que le VPN est activé. {+Dans les discussions Matrix, seul l’appel plus ancien y passe ;
-  Element Call non, il n’est donc pas proposé alors.}
+  il n’y a pas d’appels tant que le VPN est activé. {+Dans les discussions Matrix, l’appel plus ancien y passe. Element Call non : tant que le VPN est activé, il demande
+  d’abord, à chaque fois, s’il faut appeler ou répondre sans le VPN, car l’autre personne et le serveur d’appel voient
+  alors ta vraie adresse ; les messages restent dans le VPN. En INVISIBLE, il n’y a aucun appel.}
 - **Tor passe aussi par lui,** sur un téléphone : dans un espace où [Tor](#tor) est activé, Tor joint son propre réseau et ses ponts par le VPN, si bien que le serveur du VPN voit seulement que tu utilises Tor. Les ponts Snowflake joignent les leurs en UDP, que ce VPN ne transporte pas, ils ne sont donc pas utilisés tant qu’il est activé, et les ponts automatiques essaient les autres chemins. Avec **Jamais sans le VPN** activé, Tor aussi attend tant que le VPN est tombé. Les téléphones à proximité, tes propres appareils sur le même Wi-Fi et LoRa
   n’utilisent pas du tout internet.
 - **Appareils de la maison hors du VPN**, désactivé tant que tu ne l’actives pas, joint directement les adresses de ton

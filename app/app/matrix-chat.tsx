@@ -44,7 +44,8 @@ import { ask } from '../lib/alert';
 import { newDayAt } from '../lib/day-mark';
 import { vanishTimer } from '../lib/chat-rules';
 import { callPermissions } from '../lib/call-permissions';
-import { callsOff, callsOffHere, callsOffNote } from '../lib/modes';
+import { askAroundVpn } from '../lib/call-around-vpn';
+import { callsAroundVpn, callsOffHere, callsOffNote } from '../lib/modes';
 import { matrixHistory } from '../lib/chat-history-adapters';
 import { choose as chooseOption, type Place, type Poll } from '../lib/chat-parts';
 import { heldIn } from '../lib/chat-writing';
@@ -538,18 +539,19 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
     }
     const place = where === 'place';
     const older = () => startMatrixVoip(roomId, video, rtc, place).catch(fail);
-    const newer = () => {
+    const newer = (around = false) => {
       try {
-        startMatrixCall(roomId, video, place);
+        startMatrixCall(roomId, video, place, around);
       } catch (error) {
         fail(error);
       }
     };
-    // With the app's VPN on only the older call can be made: it goes through the call server,
-    // reached through the VPN, while Element Call's window makes connections of its own, around it.
-    if (callsOff()) {
+    // With the app's VPN on the older call goes through it (through the call server, reached
+    // through the VPN); Element Call's window makes connections of its own, around it, so it is
+    // made only once asked, each time (lib/call-around-vpn.ts, his 12-14).
+    if (callsAroundVpn()) {
       if (canMatrixVoip(state, roomId)) return void older();
-      setNote(callsOffNote());
+      if (await askAroundVpn()) newer(true);
       return;
     }
     // A chat of two can also be called as FluffyChat, Nheko and Element on a computer call: one of them may not have Element Call.

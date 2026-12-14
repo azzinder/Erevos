@@ -120,4 +120,8 @@ export const vpnText: Record<string, string> = {
   "The VPN of the app is on: whatever goes straight to a server goes through the VPN first, so the server sees the address of the VPN, not yours. Calls go through it too, through the call server alone.": "VPN aplikacije je uključen: sve što ide direktno na server prvo ide kroz VPN, pa server vidi adresu VPN-a, a ne vašu. I pozivi idu kroz njega, samo preko servera za pozive.",
   "No call now: while the VPN of the app is on a call goes only through a call server, reached through the VPN, and there is none it can reach that way.": "Sada nema poziva: dok je VPN aplikacije uključen, poziv ide samo preko servera za pozive, do kojeg se dolazi kroz VPN, a nijedan nije dostupan tim putem.",
   "{name} tried to call. While the VPN of the app is on a call goes only through a call server, reached through the VPN, and there is none it can reach that way.": "{name}: pokušaj poziva. Dok je VPN aplikacije uključen, poziv ide samo preko servera za pozive, do kojeg se dolazi kroz VPN, a nijedan nije dostupan tim putem.",
+  "Call without the VPN?": "Poziv bez VPN-a?",
+  "This call does not go through the VPN. The other person and the call server will see your real internet address. Messages and everything else stay in the VPN.": "Ovaj poziv ne ide kroz VPN. Druga osoba i server poziva vidjeće tvoju pravu internet adresu. Poruke i sve ostalo ostaju u VPN-u.",
+  "Call without the VPN": "Pozovi bez VPN-a",
+  "Answer without the VPN": "Javi se bez VPN-a",
 };

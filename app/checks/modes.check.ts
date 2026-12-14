@@ -263,7 +263,7 @@ test("in INVISIBLE a closed hidden place's call rings not even with no name: kep
   // Matrix's alike (lib/matrix-calls.ts), before the place rings.
   const matrix = read('lib/matrix-calls.ts');
   const closed = matrix.slice(matrix.indexOf('function onClosedEvent('));
-  const at = closed.indexOf('if (callsOff()) return rangOff(rung, ring.until, state);');
+  const at = closed.indexOf('if (callsNone()) return rangOff(rung, ring.until, state);');
   assert.ok(at > 0 && at < closed.indexOf('placeNetworkRang('), 'Matrix: before it rings');
   // A place's ring queue (lib/hidden-ring-notices.ts) is drained, not rung: its offer, read as the
   // place opens, is kept as missed there.
