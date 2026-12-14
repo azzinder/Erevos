@@ -119,6 +119,18 @@ export function heldOffset(offset: number, seen: number, height: number): number
   return Math.max(0, Math.min(offset, height - seen));
 }
 
+/**
+ * Where the list is read once rows asked for after the last drawn have come, on a phone, before it
+ * says so itself. It keeps what is read in place as they come (maintainVisibleContentPosition) by
+ * scrolling as far as they are tall (`grew`), and says so in a scroll event that comes after its new
+ * size, or not at all when one was said just before (its throttle). Until then it is that much
+ * further from its end than was last said: counted so here, or the rows after those would be asked
+ * for at once, drawn and thrown away (FABLE! ν6). Held to its length, as any place is (heldOffset).
+ */
+export function offsetAfterMore(offset: number, grew: number, seen: number, height: number): number {
+  return heldOffset(offset + Math.max(0, grew), seen, height);
+}
+
 /** Scrolled near the last row drawn (`to`, not all of `count`): drawn up to here now. */
 export function drawnMore(to: number, count: number): number {
   return Math.min(count, to + MORE_ROWS);

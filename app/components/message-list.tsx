@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
 import { FlatList, Platform, View, type NativeScrollEvent, type NativeSyntheticEvent, type ListViewToken, type StyleProp, type ViewStyle } from 'react-native';
 
-import { afterRows, AT_END, awayOf, drawnIndex, drawnMore, drawnTo, FIRST_ROWS, guessOffset, heldOffset, isNear, JUMP_TRIES, jumpRows, keepsPlace, keptRows, keyStep, wantsMore } from '../lib/message-list';
+import { afterRows, AT_END, awayOf, drawnIndex, drawnMore, drawnTo, FIRST_ROWS, guessOffset, isNear, JUMP_TRIES, jumpRows, keepsPlace, keptRows, keyStep, offsetAfterMore, wantsMore } from '../lib/message-list';
 import { Arrive, Unplaced, type ThreadRise } from './rise';
 import { ThreadArrows, useFreshAway } from './thread-arrows';
 
@@ -106,6 +106,9 @@ export function MessageList<T>({
   const [away, setAway] = useState({ start: false, end: false });
   const at = useRef({ offset: 0, seen: 0, height: 0 });
   const moreAsked = useRef(-1);
+  // On a phone, rows after the last drawn were asked for and the list has not said yet where it is
+  // read with them (lib/message-list.ts offsetAfterMore, FABLE! ν6).
+  const moreComes = useRef(false);
   // On the web, while the list is put back where it was read after rows came at its end; and its
   // rows as they are in the page, by their keys.
   const keepBusy = useRef(false);
@@ -113,6 +116,7 @@ export function MessageList<T>({
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, layoutMeasurement, contentSize } = event.nativeEvent;
     at.current = { offset: contentOffset.y, seen: layoutMeasurement.height, height: contentSize.height };
+    moreComes.current = false;
     placed();
   };
   // Where it is now, as it is scrolled, laid out or grows, and as a jump ends: the arrows, and more
@@ -138,6 +142,8 @@ export function MessageList<T>({
     // (On the web the rows in sight were just read from the page: placed.)
     const seen = seenRows.current;
     drawTo(more, Platform.OS === 'web' ? keptRows(more, seen.to < seen.from ? -1 : seen.from) : FIRST_ROWS);
+    // (On the web the list is put back by hand, and says where it is as that is done: keep.)
+    moreComes.current = Platform.OS !== 'web';
   };
   const placedNow = useRef(placed);
   placedNow.current = placed;
@@ -344,8 +350,12 @@ export function MessageList<T>({
   const sizedFor = useRef<string | null>(null);
   const onContentSizeChange = (_: number, height: number) => {
     if (endUntil.current > Date.now()) list.current?.scrollToOffset({ offset: 0, animated: false });
+    // Taller by the rows asked for after the last drawn, on a phone: read that much further from
+    // its end, before it says so itself, so the rows after those are not asked for at once (ν6).
+    const grew = moreComes.current ? height - at.current.height : 0;
+    if (grew > 0) moreComes.current = false;
     // Shorter than where it was read: it is held to its length, with or without a scroll said.
-    at.current = { ...at.current, height, offset: at.current.seen > 0 ? heldOffset(at.current.offset, at.current.seen, height) : at.current.offset };
+    at.current = { ...at.current, height, offset: at.current.seen > 0 ? offsetAfterMore(at.current.offset, grew, at.current.seen, height) : at.current.offset };
     placed();
     if (sizedFor.current === newestKey) return;
     sizedFor.current = newestKey;
