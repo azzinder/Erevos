@@ -96,9 +96,15 @@ export function Arrive({ order, rise, fresh = false, onLayout, children }: { ord
   const moving = useMotion();
   // Fixed as it is put up: were it to change when the opening's 1.5 s end (or a sent one's 2.5 s), the
   // wrapper would go and all in it be drawn anew, a flash at the end of the opening, pictures blank
-  // and the thread jumping (#195, APK 134). Its place on the staircase is fixed then too.
-  const kind = useRef(!moving ? null : fresh ? 'sent' : rise.opening && order < FIRST_LINES ? 'open' : null).current;
-  const step = useRef(order).current;
+  // and the thread jumping (#195, APK 134). Its place on the staircase is fixed then too. Worked out
+  // again only as the thread opens anew (a new clock: another chat, a thread of answers shown alone,
+  // or the chat again after it), when a line kept from before takes its place on the new staircase
+  // (#222 φ1: it rose at its old step, the thread blank till then).
+  const fixed = useRef<{ clock: Animated.Value; kind: 'sent' | 'open' | null; step: number } | null>(null);
+  if (!fixed.current || fixed.current.clock !== rise.clock) {
+    fixed.current = { clock: rise.clock, kind: !moving ? null : fresh ? 'sent' : rise.opening && order < FIRST_LINES ? 'open' : null, step: order };
+  }
+  const { kind, step } = fixed.current;
   const own = useRef<Animated.Value | null>(null);
   if (kind === 'sent' && !own.current) own.current = new Animated.Value(0);
   useEffect(() => {
@@ -111,9 +117,9 @@ export function Arrive({ order, rise, fresh = false, onLayout, children }: { ord
       spring.stop();
       shown.removeListener(follow);
     };
-    // Only as it is put up.
+    // As it is put up, or as the thread opens anew.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [rise.clock]);
   const style = useMemo(() => {
     if (kind === 'sent' && own.current) {
       const shown = own.current;

@@ -16,7 +16,7 @@ const read = (file: string) => readFileSync(new URL(`../${file}`, import.meta.ur
 
 test('#195: the message wrapper is fixed when put up; the empty chat waits for the chats', () => {
   const rise = read('components/rise.tsx');
-  assert.match(rise, /const kind = useRef\(!moving \? null : fresh \? 'sent' : rise\.opening && order < FIRST_LINES \? 'open' : null\)\.current;/);
+  assert.match(rise, /kind: !moving \? null : fresh \? 'sent' : rise\.opening && order < FIRST_LINES \? 'open' : null, step: order \};/);
   // #222 «σκάλα για όλα»: every message first drawn rises, from the newest up, none before its turn,
   // each at its own place on the thread's one clock (APK 146).
   assert.match(rise, /const \{ at, shown \} = threadRiseWindow\(step\);\n\s+const opacity = rise\.clock\.interpolate\(\{ inputRange: at, outputRange: shown, extrapolate: 'clamp' \}\);/);
@@ -91,6 +91,13 @@ test('#222 (APK 146): one clock per thread, the quote goes to its message, the S
   assert.match(rise, /const follow = clock\.addListener\(\(\) => undefined\);\n\s+const run = Animated\.timing\(clock, \{ toValue: 1, duration: THREAD_RISE_MS, easing: Easing\.linear/);
   // Opening from the very frame another chat shows.
   assert.match(rise, /if \(state\.key !== key\) setState\(\{ key, done: false \}\);/);
+  // Fixed as it is put up (#195), and again only on a new clock: a line kept as a thread of answers
+  // opens takes its place on the new staircase, not its old one (#222 φ1).
+  assert.match(rise, /if \(!fixed\.current \|\| fixed\.current\.clock !== rise\.clock\) \{\n\s+fixed\.current = \{ clock: rise\.clock, kind: [^\n]+, step: order \};\n\s+\}/);
+  assert.doesNotMatch(rise, /useRef\(order\)\.current/);
+  assert.match(rise, /\}, \[kind, step, rise\.clock\]\);/);
+  // The clock is new for each opening, and so is the key a thread of answers opens with.
+  assert.match(rise, /const clock = useMemo\(\(\) => new Animated\.Value\(0\), \[key\]\);/);
   // Where it is, said by the wrapper, not by the line in it (which says 0 there).
   assert.match(rise, /<Lifted\.Provider value=\{!!onLayout\}>/);
   const lines = read('components/chat-thread-lines.tsx');
