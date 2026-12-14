@@ -1,0 +1,132 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// The one list of a chat's messages (components/message-list.tsx, lib/message-list.ts,
+// lib/thread-rows.ts): only what is near the screen is drawn, from the newest up; what is read keeps
+// its place as messages come; the staircase, where it was left and the jumps to a message, to the
+// first and to the last are its own. Run with: npm run check
+/// <reference types="node" />
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+import { FIRST_LINES } from '../lib/first-paint';
+import { AFTER_ROWS, AT_END, awayOf, drawnIndex, drawnMore, drawnTo, FIRST_ROWS, guessOffset, isNear, keepsPlace, MORE_ROWS, NEAR_ROWS, nearRows } from '../lib/message-list';
+import type { ChatLine } from '../lib/sms-chat';
+import { lineKey, messageKey, rowKeyOf, threadRows } from '../lib/thread-rows';
+
+const read = (file: string) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+
+test('the list counts its scrolling from its end: the arrows show away from an end', () => {
+  // At its end (0): not away from it; a long list is away from its start.
+  assert.deepEqual(awayOf(0, 600, 6000), { start: true, end: false });
+  // Half a screen up: not yet away from the end; more: away.
+  assert.deepEqual(awayOf(300, 600, 6000), { start: true, end: false });
+  assert.deepEqual(awayOf(301, 600, 6000), { start: true, end: true });
+  // At its start (the oldest at the top).
+  assert.deepEqual(awayOf(5400, 600, 6000), { start: false, end: true });
+  // A short chat is away from neither.
+  assert.deepEqual(awayOf(0, 600, 400), { start: false, end: false });
+});
+
+test('a row is drawn by its place from the newest', () => {
+  assert.equal(drawnIndex(99, 100), 0);
+  assert.equal(drawnIndex(0, 100), 99);
+  // Drawn short of its end (up to row 40): the last drawn is the list's first.
+  assert.equal(drawnIndex(39, 40), 0);
+  assert.equal(drawnIndex(40, 40), -1);
+});
+
+test('the staircase has all its rows laid out as the chat opens', () => {
+  assert.ok(FIRST_ROWS >= FIRST_LINES);
+});
+
+test('a jump near what shows scrolls there; a far one draws the list around the row', () => {
+  assert.equal(isNear(50, 45, 52), true);
+  assert.equal(isNear(45 - NEAR_ROWS, 45, 52), true);
+  assert.equal(isNear(45 - NEAR_ROWS - 1, 45, 52), false);
+  assert.equal(isNear(52 + NEAR_ROWS + 1, 45, 52), false);
+  // Nothing in sight yet: nothing is near.
+  assert.equal(isNear(3, 0, -1), false);
+  // Far: drawn up to a few rows after it, so it is among the first rows the list lays out.
+  assert.equal(drawnTo(100, 5000), 100 + 1 + AFTER_ROWS);
+  assert.ok(AFTER_ROWS + 1 < FIRST_ROWS);
+  // The first message of the chat.
+  assert.equal(drawnTo(0, 5000), 1 + AFTER_ROWS);
+  // Near the end anyway: all of it.
+  assert.equal(drawnTo(4995, 5000), 5000);
+  // Scrolled towards the rows after it: more of them, to the end at most.
+  assert.equal(drawnMore(113, 5000), 113 + MORE_ROWS);
+  assert.equal(drawnMore(4990, 5000), 5000);
+});
+
+test('a row not laid out yet is looked for where rows of the average height would put it', () => {
+  assert.equal(guessOffset(10, 80), 800);
+  assert.equal(guessOffset(10, 0), 800);
+  assert.equal(guessOffset(-1, 80), 0);
+});
+
+test('on the web the list keeps what is read in place itself, but shows a new message at its end', () => {
+  assert.equal(keepsPlace(0, true), false);
+  assert.equal(keepsPlace(AT_END, true), false);
+  assert.equal(keepsPlace(AT_END + 1, true), true);
+  // Drawn short of its end: what is read stays even at the last row drawn.
+  assert.equal(keepsPlace(0, false), true);
+});
+
+test('the rows near those in sight, the nearest first', () => {
+  assert.deepEqual(nearRows(4, 5, 10, 2), [4, 5, 3, 6, 2, 7]);
+  assert.deepEqual(nearRows(0, 1, 3, 5), [0, 1, 2]);
+  assert.deepEqual(nearRows(0, -1, 10, 5), []);
+  assert.deepEqual(nearRows(0, 0, 0, 5), []);
+});
+
+type M = { id: number; at: number; mine: boolean };
+const chat = (id: number): ChatLine<M> => ({ kind: 'chat', at: id, mine: false, message: { id, at: id, mine: false } });
+const sms = (id: number): ChatLine<M> => ({ kind: 'sms', at: id, mine: false, sms: { id, at: id, mine: false } as never });
+
+test('the rows of a contact\'s chat: what was imported first, then its messages and SMS, each with its own key', () => {
+  const rows = threadRows(['a', 'b'], [chat(1), sms(7), chat(2)]);
+  assert.deepEqual(
+    rows.map((row) => row.key),
+    ['imported-head', 'imported:0', 'imported:1', 'continued', 'm:1', 'sms:7', 'm:2'],
+  );
+  assert.equal(new Set(rows.map((row) => row.key)).size, rows.length);
+  // Nothing imported: no lines about it.
+  assert.deepEqual(threadRows([], [chat(1)]).map((row) => row.key), ['m:1']);
+  assert.deepEqual(threadRows([], []), []);
+  // A row keeps its place among its own kind, for the day marks and the bubbles' tails.
+  const last = rows[rows.length - 1];
+  assert.ok(last.kind === 'line' && last.index === 2);
+  assert.equal(lineKey(chat(5)), messageKey(5));
+});
+
+test('what goes to a message finds its row: a message by its id, an SMS or an imported one by its tag', () => {
+  assert.equal(rowKeyOf('abc', 12), 'm:12');
+  assert.equal(rowKeyOf('abc', undefined), null);
+  assert.equal(rowKeyOf('sms:7', undefined), 'sms:7');
+  assert.equal(rowKeyOf('mms:9', undefined), 'mms:9');
+  assert.equal(rowKeyOf('imported:3', undefined), 'imported:3');
+});
+
+test('the list keeps place, rises as a staircase, and has the arrows and the jumps in it', () => {
+  const list = read('components/message-list.tsx');
+  // Read at its end a new message shows; read higher, what is read stays.
+  assert.match(list, /follows \? \{ minIndexForVisible: 0, autoscrollToTopThreshold: AT_END \} : \{ minIndexForVisible: 0 \}/);
+  assert.match(list, /maintainVisibleContentPosition=\{keeps\}/);
+  // No line says where it is: the list finds its rows.
+  assert.match(list, /<Unplaced>\n\s+<Arrive order=\{index\} rise=\{rise\}/);
+  // To the start, to where it was left, to the end with how many came.
+  assert.match(list, /<ThreadArrows start=\{away\.start\} end=\{awayEnd\} seen=\{seenAway\} onSeen=\{onLeft\} fresh=\{fresh\} onStart=\{toOldest\} onEnd=\{\(\) => toNewest\(true\)\} \/>/);
+  // The person's own scrolling ends a jump under way.
+  assert.match(list, /onScrollBeginDrag=\{\(\) => \{\n\s+jump\.current = null;\n\s+endUntil\.current = 0;/);
+  const chat = read('app/chat.tsx');
+  // The chat's thread is that list, a new one each time it opens; no paging of its own any more.
+  assert.match(chat, /<MessageList\n[^\n]*\n\s+key=\{openKey\}\n\s+ref=\{thread\}\n\s+rows=\{rows\}\n\s+keyOf=\{keyOfRow\}\n\s+renderRow=\{drawRow\}/);
+  assert.doesNotMatch(chat, /threadShown|setStretch|holdScroll|toEndBySelf|showEarlier/);
+  // A quote tapped, one found, a pinned or starred one, a day: all through the list.
+  assert.match(chat, /const key = rowKeyOf\(tag, id\);\n\s+if \(key === null \|\| !thread\.current\?\.toKey\(key\)\) \{/);
+  // What is written here shows: the thread goes to its end.
+  assert.match(chat, /if \(newestMine !== null\) thread\.current\?\.toNewest\(true\);/);
+});

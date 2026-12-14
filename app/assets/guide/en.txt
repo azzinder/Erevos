@@ -127,9 +127,9 @@ means its messages disappear. **Search chats** finds a chat by its name or its l
 the messages that have what you type in them, in all the space's chats: tap one to open its chat at it. In a chat, its
 details have **Search in this chat**: ▲ and ▼ go to what it found earlier and later. Either looks only on this phone:
 in what it keeps sealed{~, and **Search in this chat** in the SMS a contact's chat shows too}; hidden chats are searched
-only from inside them. A long chat opens at its latest 100 messages, and earlier ones, those imported from Telegram or
-WhatsApp among them, come by themselves as you scroll up (**Show earlier messages**, above them, brings them too); going
-to an earlier one (from the search, a starred message or the one a message answers) brings it too.
+only from inside them. A long chat opens at its latest messages, and only those near the screen are drawn, so it scrolls
+lightly however long it is: earlier ones, those imported from Telegram or WhatsApp among them, are there as you scroll up; going
+to an earlier one (from the search, a starred message or the one a message answers) takes you straight to it.
 Every chat opens at its latest message, with the message bar under it: chats with contacts{~, groups and SMS
 conversations|
 and groups}{+, and the Matrix, XMPP and Nostr chats} alike. Scrolled up a little, round arrows show at the lower right in

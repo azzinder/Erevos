@@ -137,10 +137,10 @@ dall’ultimo messaggio e, sotto le chat, i messaggi che contengono quello che s
 toccane uno per aprire la sua chat in quel punto. In una chat, i suoi dettagli hanno **Cerca in questa chat**: ▲ e ▼
 vanno a quello che ha trovato prima e dopo. Entrambe cercano solo su questo telefono: in quello che conserva sigillato{~,
 e **Cerca in questa chat** anche negli SMS che mostra la chat di un contatto}; nelle chat nascoste si cerca solo dal loro
-interno. Una chat lunga si apre ai suoi ultimi 100 messaggi, e quelli precedenti, tra cui quelli importati da Telegram
-o WhatsApp, arrivano da soli man mano che scorri verso l’alto (li porta anche **Mostra i messaggi precedenti**, sopra
-di loro); andare a uno precedente (dalla ricerca, da un messaggio importante o da quello a cui risponde un messaggio)
-porta anche quello.
+interno. Una chat lunga si apre ai suoi ultimi messaggi e disegna solo quelli vicini allo schermo, così scorre leggera per quanto sia lunga: quelli precedenti, tra cui quelli importati da Telegram
+o WhatsApp, sono lì man mano che scorri verso l’alto;
+andare a uno precedente (dalla ricerca, da un messaggio importante o da quello a cui risponde un messaggio)
+ti porta direttamente lì.
 Ogni chat si apre sul suo ultimo messaggio, con la barra dei messaggi sotto: le chat con i contatti{~, i gruppi e le
 conversazioni SMS| e i gruppi}{+, come le chat Matrix, XMPP e Nostr}. Se scorri un po’ verso l’alto, in basso a destra compaiono frecce
 rotonde, in ognuna: quella in alto va all’inizio della chat, quella in basso torna alla fine. In mezzo, se all’apertura

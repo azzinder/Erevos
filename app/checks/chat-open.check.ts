@@ -21,7 +21,7 @@ test('#195: the message wrapper is fixed when put up; the empty chat waits for t
   // each at its own place on the thread's one clock (APK 146).
   assert.match(rise, /const \{ at, shown \} = threadRiseWindow\(step\);\n\s+const opacity = rise\.clock\.interpolate\(\{ inputRange: at, outputRange: shown, extrapolate: 'clamp' \}\);/);
   const chat = read('app/chat.tsx');
-  assert.match(chat, /\{selected && loaded && visible\.length === 0 && imported\.length === 0 && chatSms\.messages\.length === 0 \? \(/);
+  assert.match(chat, /selected && loaded && visible\.length === 0 && imported\.length === 0 && chatSms\.messages\.length === 0 \? \(/);
 });
 
 test('a chat of the space shows its name and messages with its first picture, from the chats the home screen has open (#211)', () => {
@@ -35,8 +35,10 @@ test('a chat of the space shows its name and messages with its first picture, fr
 
 test('#222: as a chat opens its thread goes to its end at once, and a photo being read is a quiet box', () => {
   const chat = read('app/chat.tsx');
-  // What is read in the opening's second step comes above: no slide back down while it opens.
-  assert.match(chat, /toEndBySelf\(endShown\.current && !threadOpening && grew < readAt\.current\.seen\);/);
+  // Drawn from its end up: it opens there, and what is read in the opening's second step comes above
+  // without moving it (components/message-list.tsx).
+  assert.match(chat, /<MessageList\n/);
+  assert.match(read('components/message-list.tsx'), /<FlatList\n\s+ref=\{list\}\n\s+data=\{data\}\n\s+inverted\n/);
   const attachment = read('components/attachment.tsx');
   // Marked as read before the screen is drawn, unmarked once read or failed.
   assert.match(attachment, /useLayoutEffect\(\(\) => \{\n\s+const wanted = new Set/);
@@ -103,9 +105,9 @@ test('#222 (APK 146): one clock per thread, the quote goes to its message, the S
   const lines = read('components/chat-thread-lines.tsx');
   assert.equal((lines.match(/onLayout=\{lifted \? undefined : /g) ?? []).length, 4);
   const chat = read('app/chat.tsx');
-  assert.match(chat, /<Arrive key=\{message\.id\} order=\{lastLine - 1 - i\} rise=\{rise\} fresh=\{[^}]+\} onLayout=\{\(event\) => rowActs\.placed\(message, event\.nativeEvent\.layout\.y\)\}>/);
-  assert.match(chat, /<Arrive key=\{`sms-\$\{id\}`\} order=\{lastLine - 1 - i\} rise=\{rise\} onLayout=\{\(event\) => rowActs\.smsPlaced\(id, event\.nativeEvent\.layout\.y\)\}>/);
-  assert.match(chat, /<Arrive key=\{importedTag\(i\)\} order=\{lastLine - firstLine \+ importedEnd - 1 - i\} rise=\{rise\}/);
+  // Every row of the chat's list rises so, counted from the newest: messages, SMS, what was imported.
+  assert.match(read('components/message-list.tsx'), /<Arrive order=\{index\} rise=\{rise\} fresh=\{freshOf\?\.\(item\) \?\? false\}>/);
+  assert.match(chat, /rise=\{rise\}\n\s+freshOf=\{freshRow\}\n\s+shown=\{settled\}/);
   // Waits for what it shows: the chats and the SMS with their number; anew with a PIN typed, a thread alone.
   assert.match(chat, /settleCan\.current = loaded && chatSms\.ready;/);
   assert.match(chat, /const openKey = selected \? `\$\{selected\}\|\$\{gated \? 'pin' : ''\}\|\$\{threadRoot \?\? ''\}` : '';/);

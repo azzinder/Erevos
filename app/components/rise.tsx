@@ -83,6 +83,11 @@ export function useLifted(): boolean {
   return useContext(Lifted);
 }
 
+/** Lines of a list that finds its messages by itself (components/message-list.tsx): none says where it is. */
+export function Unplaced({ children }: { children: ReactNode }) {
+  return <Lifted.Provider value>{children}</Lifted.Provider>;
+}
+
 /**
  * A message of a chat as it comes into the thread (#139 Ε6): as the chat opens, all those first drawn
  * (FIRST_LINES, more than a screen) rise one after another from the newest up (`order`: how many come

@@ -133,9 +133,9 @@ mensagem e, abaixo das conversas, as mensagens que contêm o que você digita, e
 numa para abrir a conversa dela naquele ponto. Numa conversa, os detalhes dela têm **Buscar nesta conversa**: ▲ e ▼
 vão para o que ela encontrou antes e depois. As duas procuram só neste celular: no que ele guarda selado{~, e **Buscar
 nesta conversa** também nos SMS que a conversa de um contato mostra}; as conversas ocultas só são buscadas de dentro
-delas. Uma conversa longa abre nas últimas 100 mensagens dela, e as anteriores, entre elas as importadas do Telegram ou
-do WhatsApp, vêm sozinhas conforme você rola para cima (**Mostrar mensagens anteriores**, acima delas, também as traz);
-ir para uma anterior (pela busca, por uma mensagem favorita ou pela mensagem que uma outra responde) também a traz.
+delas. Uma conversa longa abre nas últimas mensagens dela e desenha só as que estão perto da tela, para rolar com leveza por mais longa que seja: as anteriores, entre elas as importadas do Telegram ou
+do WhatsApp, estão lá conforme você rola para cima;
+ir para uma anterior (pela busca, por uma mensagem favorita ou pela mensagem que uma outra responde) leva você direto a ela.
 Cada conversa abre na sua última mensagem, com a barra de mensagem embaixo: as conversas com contatos{~, os grupos e as
 conversas de SMS| e os grupos}{+, e também as conversas de Matrix, XMPP e Nostr}. Com a tela rolada um pouco para cima, setas redondas
 aparecem no canto inferior direito, em todas elas: a de cima vai para o início da conversa, a de baixo de volta para o

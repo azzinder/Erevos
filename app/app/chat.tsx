@@ -5,7 +5,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { callChatChanged, lastLines, setCallChat } from '../lib/call-chat';
 import type { SlashCommand } from '../lib/slash-commands';
-import { AppState, BackHandler, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
+import { AppState, BackHandler, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { takeCall } from '../lib/call-handoff';
@@ -90,8 +90,9 @@ import { useDirectNow } from '../components/mode-picker';
 import { CollectionSign, PhoneSign, ShortcutTile, VideoSign } from '../components/shortcut-tile';
 import { Halo } from '../components/halo';
 import { AVATAR_COLORS, AVATAR_SIGNS, KeyFace } from '../components/key-face';
-import { ThreadArrows, useThreadAway, useFreshAway } from '../components/thread-arrows';
-import { ThreadFollow } from '../lib/thread-follow';
+import { MessageList, type MessageListHandle } from '../components/message-list';
+import { nearRows } from '../lib/message-list';
+import { rowKeyOf, threadRows, type ThreadRow } from '../lib/thread-rows';
 import { Button, Chip, Field, Input, Page, Row, Sheet, Text, TextButton } from '../components/ui';
 import { TorSwitch } from '../components/tor-switch';
 import { useGlassBlur } from '../components/glass';
@@ -300,13 +301,11 @@ import {
   TIMERS,
   scheduled,
   timerLabel,
-  IMPORTED_PAGE,
-  THREAD_PAGE,
   NEAR_PHOTOS,
   useTyped,
 } from '../lib/chat-screen';
 import { shownAnew } from '../lib/shown-anew';
-import { FIRST_LINES, SETTLE_MOST_MS, SETTLE_QUIET_MS } from '../lib/first-paint';
+import { SETTLE_MOST_MS, SETTLE_QUIET_MS } from '../lib/first-paint';
 import { forgetSealedPhotos } from '../components/sealed-photo';
 import { QuickAction, DetailRow, SearchStep, dayOf, dayText, clock, dayLabel, type RowActs, steadyActs, MessageLine, SmsLine, ImportedLine, makeStyles } from '../components/chat-thread-lines';
 import { ScreenModal } from '../components/behind-lock';
@@ -379,6 +378,9 @@ function useLeaveChat(): () => void {
   const close = useContext(ChatPane);
   return close ?? (() => (router.canGoBack() ? router.back() : router.replace('/')));
 }
+
+// A row of the thread's list by its key (lib/thread-rows.ts): one function, so the list keeps its rows.
+const keyOfRow = (row: { key: string }) => row.key;
 
 export default function ChatScreen() {
   const params = useLocalSearchParams<ChatParams>();
@@ -914,29 +916,6 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [archiveTick, setArchiveTick] = useState(0);
   // What bringing in a chat from the details has to say.
   const [importSaid, setImportSaid] = useState('');
-  const [importedShown, setImportedShown] = useState(IMPORTED_PAGE);
-  // The latest FIRST_LINES at first, THREAD_PAGE two frames after they show (lib/first-paint.ts).
-  const [threadShown, setThreadShown] = useState(FIRST_LINES);
-  // Read away from the chat's end (gone to its start with its arrow, or to an early message): the
-  // stretch of it drawn, from..to, counted over what was imported and then the thread. Null while
-  // the thread is drawn to its end.
-  const [stretch, setStretch] = useState<{ from: number; to: number } | null>(null);
-  // How many lines the thread had when earlier SMS were asked for, to draw those that come.
-  const smsAsked = useRef<number | null>(null);
-  // Set when earlier imported messages are shown, so the thread does not jump to its end.
-  const holdScroll = useRef(false);
-  // Where the thread is read and how tall it is, as last scrolled or laid out; and, while earlier
-  // messages are drawn above what is read, where that was, so it stays there.
-  const readAt = useRef({ offset: 0, height: 0, seen: 0 });
-  const above = useRef<{ offset: number; height: number } | null>(null);
-  // Set while more is drawn as the thread nears an end of what shows, or while an arrow goes to an
-  // end: nothing more is asked for until the thread has grown.
-  const growing = useRef(false);
-  // Whether the thread is going to its end by itself (lib/thread-follow.ts), so its scrolling on the
-  // way draws no earlier messages; and whether it was at the end once since the chat opened, after
-  // which it goes there animated as it grows.
-  const follow = useRef(new ThreadFollow());
-  const endShown = useRef(false);
   // The next message disappears, this long (seconds) after it is read: the stopwatch in the bar.
   const [vanishing, setVanishing] = useState(false);
   const [vanishFor, setVanishFor] = useState(3600);
@@ -998,16 +977,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // What is looked for in the chat (null: no search), and which of what it found is gone to, from the latest.
   const [searching, setSearching] = useState<string | null>(null);
   const [searchAt, setSearchAt] = useState(0);
-  // Where each message is in the thread, by id, to go to it, and the one to go to once it shows.
-  const placed = useRef(new Map<number, number>());
-  const smsPlaced = useRef(new Map<string, number>());
-  // Where what was imported is laid out, by its place in it; the one to go to once it is.
-  const importedPlaced = useRef(new Map<number, number>());
-  const importedGoal = useRef<number | null>(null);
-  // Where the thread's photos are laid out, by their file's id, and those of them near what shows,
-  // read to show them.
-  const photoAt = useRef(new Map<string, number>());
-  const [nearPhotos, setNearPhotos] = useState<string[]>([]);
+  // Which rows of the thread are in sight (components/message-list.tsx): the photos near them are read.
+  const seenRows = useRef({ from: 0, to: -1 });
+  const [nearShown, setNearShown] = useState<FileRef[]>([]);
   const nearTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [importedMenuFor, setImportedMenuFor] = useState<LinkedMessage | null>(null);
   // The imported sound playing (its file's id), as far as `played`.
@@ -1253,11 +1225,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // The photo or file shown on its own, to look at or save; one of an imported message's apart.
   const [viewing, setViewing] = useState<Message | null>(null);
   const [viewingImported, setViewingImported] = useState<FileRef | null>(null);
-  const thread = useRef<ScrollViewInstance>(null);
-  // Whether the thread shows its end, so it keeps to it as it grows shorter.
-  const atEnd = useRef(true);
-  // Whether it is away from its start and its end, for the arrows to them, and from where it was left.
-  const { away, onScroll: awayOnScroll, spot } = useThreadAway();
+  // The thread (components/message-list.tsx): only what is near the screen is drawn, from its end up.
+  const thread = useRef<MessageListHandle>(null);
   // Where a contact's chat was left: the first of their messages that was new when it opened, taken
   // before they are read.
   const left = useRef<{ peer: string | null; tag: string | null }>({ peer: null, tag: null });
@@ -2314,20 +2283,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       draft.set((selected && drafts.current.get(selected)) || '');
     }
     setConnecting((c) => (c && selected === `${CONTACT_PREFIX}${c}` ? c : null));
-    setImportedShown(IMPORTED_PAGE);
-    setThreadShown(FIRST_LINES);
-    setStretch(null);
-    // It opens at its end, whatever was done in the chat before: kept, a scroll held for earlier
-    // messages that never came, or the end left there, made it open at a message long read.
-    atEnd.current = true;
-    holdScroll.current = false;
-    above.current = null;
-    growing.current = false;
-    endShown.current = false;
-    importedPlaced.current.clear();
-    photoAt.current.clear();
-    setNearPhotos([]);
-    smsAsked.current = null;
+    // It opens at its end (the list is drawn from there), with no photos read near what showed before.
+    seenRows.current = { from: 0, to: -1 };
+    setNearShown([]);
     setReplying(null);
     if (editing) setEditing(null);
     setPinShown(0);
@@ -3428,51 +3386,17 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     toDevices(message.peer, { tag: message.tag, starred: on });
   }
 
-  // Goes to one of the chat's messages, by its tag, or to one of the SMS among them, by its id,
-  // and lights it a moment.
+  // Goes to one of the chat's messages, by its tag, to one of the SMS among them, by its id, or to
+  // one of what was imported (components/message-list.tsx draws it there if it is not), and lights it
+  // a moment.
   function goTo(peer: string, tag: string) {
-    if (tag.startsWith(IMPORTED_TAG)) {
-      goToImported(Number(tag.slice(IMPORTED_TAG.length)));
-      return;
-    }
-    const target = isSmsLine(tag) ? tag : visible.find((m) => m.peer === peer && m.tag === tag)?.id;
-    // Earlier than the lines drawn: drawn with them first, then gone to.
-    const index = target === undefined ? -1 : lines.findIndex((line) => (line.kind === 'sms' ? smsLineId(line.sms) === target : line.message.id === target));
-    if (index >= 0 && (index < firstLine || index >= lastLine)) {
-      holdScroll.current = true;
-      setStretch(null);
-      setThreadShown(lines.length - index + THREAD_PAGE / 2);
-      if (typeof target === 'number') goal.current = tag;
-      else setTimeout(() => rowDo.current?.goTo(peer, tag), 600);
-      return;
-    }
-    const y = target === undefined ? undefined : typeof target === 'string' ? smsPlaced.current.get(target) : placed.current.get(target);
-    if (target === undefined || y === undefined) {
+    const id = tag.startsWith(IMPORTED_TAG) || isSmsLine(tag) ? undefined : visible.find((m) => m.peer === peer && m.tag === tag)?.id;
+    const key = rowKeyOf(tag, id);
+    if (key === null || !thread.current?.toKey(key)) {
       setNote(t('That message is not on this phone.'));
       return;
     }
-    thread.current?.scrollTo({ y: Math.max(0, y - 96), animated: true });
-    setLit(target);
-  }
-
-  // Goes to one of what was imported, by its place in it: drawn first with some around it, if it is
-  // not, and gone to once it is laid out.
-  function goToImported(index: number) {
-    if (!(index >= 0 && index < imported.length)) return;
-    if (firstLine > 0 || index < firstImported || index >= importedEnd) {
-      holdScroll.current = true;
-      atEnd.current = false;
-      importedGoal.current = index;
-      setStretch({ from: Math.max(0, index - THREAD_PAGE / 2), to: Math.min(total, index + THREAD_PAGE / 2) });
-      return;
-    }
-    const y = importedPlaced.current.get(index);
-    if (y === undefined) {
-      setNote(t('That message is not on this phone.'));
-      return;
-    }
-    thread.current?.scrollTo({ y: Math.max(0, y - 96), animated: true });
-    setLit(importedTag(index));
+    setLit(id ?? tag);
   }
 
   async function copy(text: string) {
@@ -6564,7 +6488,6 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const threadAnswers = useMemo(() => threadSizes(threadRoots_), [threadRoots_]);
   // Their messages that came while the thread was up from its end, for «↓ N new» (#145 Ι).
   const theirsHere = useMemo(() => visible.reduce((n, m) => (m.mine ? n : n + 1), 0), [visible]);
-  const freshAway = useFreshAway(away.end, theirsHere, `${selected ?? ''}|${threadRoot ?? ''}`);
   // Who answered in each thread, for the faces beside its count (#145 Ι): here only the contact.
   const threadPeople = useMemo(() => {
     const people = new Map<string, { identity: string }[]>();
@@ -6601,33 +6524,13 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     vote: (message, option) => history.current && void vote(message, option),
     paid: (message) => history.current && void markPaid(message),
     fasouli: toFasouli,
-    placed: (message, y) => {
-      placed.current.set(message.id, y);
-      if (message.file?.kind === 'photo') photoAt.current.set(message.file.id, y);
-      // Opened at this message (a starred one, or one found): gone to once the thread has settled.
-      if (goal.current === message.tag) {
-        goal.current = null;
-        holdScroll.current = true;
-        setTimeout(() => goTo(message.peer, message.tag), 400);
-      }
-    },
+    // The list finds its messages by itself (components/message-list.tsx): no line says where it is.
+    placed: () => undefined,
     smsAgain: sendSmsLineAgain,
     smsMenu: setSmsMenuFor,
-    smsEarlier: () => {
-      holdScroll.current = true;
-      smsAsked.current = lines.length;
-      chatSms.earlier();
-    },
-    smsPlaced: (id, y) => smsPlaced.current.set(id, y),
-    importedPlaced: (index, message, y) => {
-      importedPlaced.current.set(index, y);
-      for (const file of message.files) if (file.kind === 'photo') photoAt.current.set(file.id, y);
-      if (importedGoal.current === index) {
-        importedGoal.current = null;
-        holdScroll.current = true;
-        setTimeout(() => rowDo.current?.goTo(selected ?? '', importedTag(index)), 400);
-      }
-    },
+    smsEarlier: () => chatSms.earlier(),
+    smsPlaced: () => undefined,
+    importedPlaced: () => undefined,
     importedMenu: setImportedMenuFor,
     importedOpen: setViewingImported,
     importedPlay: (file) => void playImported(file),
@@ -6831,55 +6734,21 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const goToDay = (day: string) => {
     const index = imported.findIndex((message) => message.at > 0 && dayKey(message.at) === day);
     const message = index < 0 ? visible.find((one) => dayKey(one.at) === day) : undefined;
-    holdScroll.current = true;
     if (index >= 0) goTo(selected ?? '', importedTag(index));
     else if (message) goTo(message.peer, message.tag);
   };
-  // What is drawn of what was imported and of the thread: to the end, the latest THREAD_PAGE lines
-  // at first, more once asked for or gone to, and what was imported once all of the thread is; or
-  // the stretch read away from the end. `later` is how many come after what is drawn.
-  const total = imported.length + lines.length;
-  const firstImported = stretch ? Math.min(imported.length, stretch.from) : Math.max(0, imported.length - importedShown);
-  const importedEnd = stretch ? Math.min(imported.length, stretch.to) : imported.length;
-  const firstLine = stretch ? Math.max(0, stretch.from - imported.length) : Math.max(0, lines.length - threadShown);
-  const lastLine = stretch ? Math.min(lines.length, Math.max(0, stretch.to - imported.length)) : lines.length;
-  const later = stretch ? Math.max(0, total - stretch.to) : 0;
-  // A chat opens drawing its latest FIRST_LINES, and the rest of its first page (THREAD_PAGE) two
-  // frames after they show, above them (lib/first-paint.ts): read at its end, the thread stays
-  // there; read higher already, what is read stays in its place, as when earlier ones come.
-  const hasLines = lines.length > 0;
-  const linesNow = useRef(0);
-  linesNow.current = lines.length;
+  // The thread's rows for its list, the oldest first: what was imported, then the chat (lib/thread-rows.ts).
+  const rows = useMemo(() => threadRows(imported, lines), [imported, lines]);
+  // The chat opened at a message (a starred one, or one found): gone to once the thread has settled.
   useEffect(() => {
-    if (!hasLines || threadShown >= THREAD_PAGE || stretch) return;
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => {
-        if (linesNow.current > threadShown) {
-          if (!atEnd.current && !growing.current) {
-            holdScroll.current = true;
-            above.current = { ...readAt.current };
-          }
-          // At its end, it goes back there at once, not sliding past what came above.
-          else endShown.current = false;
-        }
-        setThreadShown((count) => Math.max(count, THREAD_PAGE));
-      });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [hasLines, threadShown, stretch]);
-  useEffect(() => {
-    // Earlier SMS that came, as asked, are drawn too.
-    const asked = smsAsked.current;
-    if (asked !== null && lines.length > asked) {
-      smsAsked.current = null;
-      setThreadShown((count) => count + lines.length - asked);
-      setStretch((drawn) => drawn && { ...drawn, to: drawn.to + lines.length - asked });
-    }
-    // The chat opened at a message (a starred one, or one found) earlier than the lines drawn.
     const wanted = goal.current;
-    const index = wanted ? lines.findIndex((line) => line.kind === 'chat' && line.message.tag === wanted) : -1;
-    if (index >= 0 && index < firstLine) setThreadShown(lines.length - index + THREAD_PAGE / 2);
-  }, [lines, firstLine]);
+    if (!settled || !wanted || !selected) return;
+    const message = visible.find((m) => m.peer === selected && m.tag === wanted);
+    if (!message) return;
+    goal.current = null;
+    const go = setTimeout(() => rowDo.current?.goTo(message.peer, message.tag), 200);
+    return () => clearTimeout(go);
+  }, [settled, visible, selected]);
   // The messages pinned to the top, the latest first, and the one that shows.
   const pins = visible.filter((m) => m.pinned).sort((a, b) => b.pinned! - a.pinned!);
   const pinnedNow = pins.length > 0 ? pins[pinShown % pins.length] : null;
@@ -6903,47 +6772,41 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const hit = hits[n];
     if (!hit) return;
     setSearchAt(n);
-    holdScroll.current = true;
     goTo(hit.peer, hit.tag);
   };
-  // The photos drawn, of the thread and of what was imported, by their file's id: those laid out
-  // near what shows are read too, so a chat shows its photos as it is scrolled, as they were.
-  const drawnPhotos = useMemo(() => {
-    const files = new Map<string, FileRef>();
-    for (const line of lines.slice(firstLine, lastLine)) {
-      const file = line.kind === 'chat' ? line.message.file : undefined;
-      if (file?.kind === 'photo' && !file.from && !file.once) files.set(file.id, file);
+  // The photos of the rows near those in sight, by their file's id, the nearest first: read too, so
+  // a chat shows its photos as it is scrolled, as they were.
+  const rowsNow = useRef(rows);
+  rowsNow.current = rows;
+  const nearFiles = (): FileRef[] => {
+    const { from, to } = seenRows.current;
+    const all = rowsNow.current;
+    const files: FileRef[] = [];
+    for (const i of nearRows(from, to, all.length, 15)) {
+      const row = all[i];
+      if (row.kind === 'line' && row.line.kind === 'chat') {
+        const file = row.line.message.file;
+        if (file?.kind === 'photo' && !file.from && !file.once) files.push(file);
+      } else if (row.kind === 'imported') for (const file of row.message.files) if (file.kind === 'photo') files.push(file);
+      if (files.length >= NEAR_PHOTOS) break;
     }
-    if (firstLine === 0) for (const { files: its } of imported.slice(firstImported, importedEnd)) for (const file of its) if (file.kind === 'photo') files.set(file.id, file);
-    return files;
-  }, [lines, imported, firstLine, lastLine, firstImported, importedEnd]);
-  const drawnPhotosNow = useRef(drawnPhotos);
-  drawnPhotosNow.current = drawnPhotos;
-  // Which of them are near what shows, a moment after the thread is scrolled or laid out.
+    return files.slice(0, NEAR_PHOTOS);
+  };
+  // Which of them are near what shows, a moment after the rows in sight change.
   const lookNear = () => {
     if (nearTimer.current) return;
     nearTimer.current = setTimeout(() => {
       nearTimer.current = null;
-      const { offset, seen } = readAt.current;
-      const room = seen || 800;
-      const middle = offset + room / 2;
-      const near = [...photoAt.current]
-        .filter(([id, y]) => drawnPhotosNow.current.has(id) && Math.abs(y - middle) < room * 1.5)
-        .sort((one, other) => Math.abs(one[1] - middle) - Math.abs(other[1] - middle))
-        .slice(0, NEAR_PHOTOS)
-        .map(([id]) => id)
-        .sort();
-      setNearPhotos((now) => (now.join() === near.join() ? now : near));
+      const files = nearFiles();
+      const near = files.map((file) => file.id).sort().join();
+      setNearShown((now) => (now.map((file) => file.id).sort().join() === near ? now : files));
     }, 200);
   };
   useEffect(() => () => clearTimeout(nearTimer.current ?? undefined), []);
   // The photos shown: the latest photos and stickers in the thread, those near what shows, and the
   // one looked at on its own.
   const shownPhotos = shownOf(visible.flatMap((m) => (m.file ? [m.file] : [])));
-  for (const id of nearPhotos) {
-    const file = drawnPhotos.get(id);
-    if (file && !shownPhotos.some((shown) => shown.id === id)) shownPhotos.push(file);
-  }
+  for (const file of nearShown) if (!shownPhotos.some((shown) => shown.id === file.id)) shownPhotos.push(file);
   if (viewing?.file?.kind === 'photo' && !viewing.file.from) shownPhotos.push(viewing.file);
   if (viewingImported?.kind === 'photo') shownPhotos.push(viewingImported);
   // Each read into memory to show it (components/attachment.tsx), and read again once a file of
@@ -7074,79 +6937,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const selectedShots = contacts.find((c) => c.identity === selectedIdentity)?.shots ?? false;
   // Under the note that it was added, while its chat shows and it has no name: given one in its details (Rename), it goes.
   const connectShown = shown && !!connecting && selected === `${CONTACT_PREFIX}${connecting}` && canConnect && !contacts.find((c) => c.identity === connecting)?.name;
-  // As the thread nears the top of what shows: earlier messages drawn above what is read, the
-  // thread's own first and then what was imported, and what is read stays where it is.
-  const showEarlier = () => {
-    if (growing.current || (firstLine === 0 && firstImported === 0)) return;
-    growing.current = true;
-    holdScroll.current = true;
-    above.current = { ...readAt.current };
-    if (stretch) setStretch({ ...stretch, from: Math.max(0, stretch.from - (stretch.from > imported.length ? THREAD_PAGE * 3 : IMPORTED_PAGE * 4)) });
-    else if (firstLine > 0) setThreadShown((count) => count + THREAD_PAGE * 3);
-    else setImportedShown((count) => count + IMPORTED_PAGE * 4);
-  };
-  // Where it was left shows for the arrow to it: none without such a place, out of sight if it is not drawn.
-  spot.current = () => {
-    const { peer, tag } = left.current;
-    const id = peer && tag ? visible.find((m) => m.peer === peer && m.tag === tag)?.id : undefined;
-    if (id === undefined) return undefined;
-    const index = lines.findIndex((line) => line.kind !== 'sms' && line.message.id === id);
-    return index < firstLine || index >= lastLine ? null : (placed.current.get(id) ?? null);
-  };
-  // To the thread's end, by itself: on the way it stays at the end and draws nothing more.
-  const toEndBySelf = (animated: boolean) => {
-    follow.current.go();
-    atEnd.current = true;
-    thread.current?.scrollToEnd({ animated });
-    // On Android the scroll can run before the rows that grew the thread are on screen, and stop at
-    // the end of what was there before: once more a frame later, unless the person took it meanwhile.
-    if (!animated) {
-      requestAnimationFrame(() => {
-        if (atEnd.current && !above.current && !holdScroll.current) thread.current?.scrollToEnd({ animated: false });
-      });
-    }
-  };
-  // To the chat's start: the first of what was imported and of the thread are drawn, from the top.
-  const toStart = () => {
-    growing.current = true;
-    setTimeout(() => (growing.current = false), 800);
-    atEnd.current = false;
-    thread.current?.scrollTo({ y: 0, animated: firstLine === 0 && firstImported === 0 });
-    if (firstLine === 0 && firstImported === 0) return;
-    holdScroll.current = true;
-    setStretch({ from: 0, to: Math.min(total, THREAD_PAGE) });
-  };
-  // To the chat's end: drawn to it again, if it was read from the start, and gone to.
-  const toEnd = () => {
-    growing.current = true;
-    setTimeout(() => (growing.current = false), 800);
-    holdScroll.current = false;
-    if (stretch) {
-      setStretch(null);
-      setThreadShown(THREAD_PAGE);
-      setImportedShown(IMPORTED_PAGE);
-    }
-    toEndBySelf(!stretch);
-  };
-  // Read away from the end: more of what came after, and drawn to the end once that reaches it.
-  const showLater = () => {
-    if (growing.current || !stretch) return;
-    growing.current = true;
-    holdScroll.current = true;
-    const to = stretch.to + THREAD_PAGE * 3;
-    if (to < total) {
-      setStretch({ ...stretch, to });
-      return;
-    }
-    setStretch(null);
-    setThreadShown(lines.length - firstLine);
-    setImportedShown(imported.length - firstImported);
-  };
-  // What is written here shows at the thread's end: read from the start, the thread goes back there.
+  // What is written here shows at the thread's end: read higher up, the thread goes back there.
   const newest = lines[lines.length - 1];
   const newestMine = newest?.mine ? (newest.kind === 'sms' ? smsLineId(newest.sms) : newest.message.id) : null;
   useEffect(() => {
-    if (newestMine !== null) setStretch(null);
+    if (newestMine !== null) thread.current?.toNewest(true);
   }, [newestMine]);
   // Without a relay queue the link has only the keys, and where it reads on Nostr: who adds it
   // reaches this phone nearby, or there.
@@ -8411,6 +8206,98 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     </KeyboardAwareScrollView>
   );
 
+  // The thread's rows as its list draws them (components/message-list.tsx), each by its place among
+  // the rows: what was imported, with its line above and «Continued in Erevos», then the chat.
+  const drawRow = (row: ThreadRow<Message, LinkedMessage>) => {
+    if (row.kind === 'importedHead') {
+      return (
+        <Text variant="caption" tone="muted" style={styles.divider}>
+          {t('Imported from {from}: only on this phone, only to read.', { from: importedFrom })}
+        </Text>
+      );
+    }
+    if (row.kind === 'continued') {
+      return (
+        <Text variant="caption" tone="muted" style={styles.divider}>
+          {t('Continued in Erevos')}
+        </Text>
+      );
+    }
+    if (row.kind === 'imported') {
+      const { message, index: i } = row;
+      const before = i === 0 ? undefined : imported[i - 1];
+      const after = imported[i + 1];
+      const newDay = !!message.at && (!before?.at || dayOf(before.at) !== dayOf(message.at));
+      // The last of a run from one side, or one writer of a group, gets the bubble's tail.
+      const tail = !after || after.mine !== message.mine || after.sender !== message.sender || (!!after.at && !!message.at && dayOf(after.at) !== dayOf(message.at));
+      const sender = importedGroup && !message.mine && message.sender && (newDay || before?.sender !== message.sender) ? message.sender : '';
+      const sound = playingFile !== null && message.files.some((file) => file.id === playingFile) ? playingFile : null;
+      return (
+        <ImportedLine
+          message={message}
+          index={i}
+          sender={sender}
+          name={selectedName}
+          newDay={newDay}
+          tail={tail}
+          lit={lit === importedTag(i)}
+          photos={photos}
+          playing={sound}
+          played={sound ? played : 0}
+          styles={styles}
+          b={b}
+          colors={colors}
+          acts={rowActs}
+        />
+      );
+    }
+    const { line, index: i } = row;
+    const before = i === 0 ? undefined : lines[i - 1];
+    const after = lines[i + 1];
+    const newDay = !before || dayOf(before.at) !== dayOf(line.at);
+    // The last of a run from one side gets the bubble's tail, and room after it; an SMS and a
+    // message of the chat are never one run.
+    const tail = !after || after.mine !== line.mine || after.kind !== line.kind || dayOf(after.at) !== dayOf(line.at);
+    if (line.kind === 'sms') {
+      const id = smsLineId(line.sms);
+      return <SmsLine sms={line.sms} earlier={!!line.earlier} newDay={newDay} tail={tail} lit={lit === id} name={selectedName} styles={styles} b={b} colors={colors} acts={rowActs} />;
+    }
+    const message = line.message;
+    return (
+      <MessageLine
+        message={message}
+        quoted={message.re ? byTag.get(message.re) : undefined}
+        name={selectedName}
+        newDay={newDay}
+        tail={tail}
+        lit={lit === message.id}
+        played={playingId === message.id ? played : null}
+        rate={playingId === message.id ? voiceRate : 1}
+        words={message.voice ? wordsOf.get(message.id) : undefined}
+        photo={message.file ? photos[message.file.id] : undefined}
+        taking={taking[`${message.peer}|${message.tag}`] ?? (message.file?.history ? shareShown[`${message.peer}|${message.tag}`] : undefined)}
+        stranger={strangers.has(message.peer)}
+        plays={lines.length - i <= PLAYS_LAST}
+        canAnswer={theyHave(message)}
+        waits={scheduled(message)}
+        choosing={selection.on}
+        chosen={selection.on && selection.chosen.has(message.id)}
+        answers={threadRoot ? 0 : (threadAnswers.get(message.tag) ?? 0)}
+        answerPeople={threadPeople.get(message.tag)}
+        holds={placeHeld && isInviteCame(message.text)}
+        styles={styles}
+        b={b}
+        colors={colors}
+        acts={rowActs}
+      />
+    );
+  };
+  // One of ours just sent comes up from the message bar.
+  const freshRow = (row: ThreadRow<Message, LinkedMessage>) => row.kind === 'line' && row.line.kind === 'chat' && row.line.message.mine && Date.now() - row.line.message.at < 2500;
+  // Where the chat was left, as a row of the thread: the first of their messages that was new as it opened.
+  const leftId = left.current.peer === selected && left.current.tag ? visible.find((m) => m.peer === selected && m.tag === left.current.tag)?.id : undefined;
+  const leftKey = leftId === undefined || !left.current.tag ? null : rowKeyOf(left.current.tag, leftId);
+
   return (
     <SwipeBack onBack={goBack}>
       <View style={panel ? styles.withPanel : styles.fill}>
@@ -9308,121 +9195,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         ) : null}
         {selectedIdentity ? <LiveCard shares={hiddenKey ? hiddenLive : live} identity={selectedIdentity} name={selectedName} letter={selectedName.slice(0, 1).toUpperCase()} /> : null}
         <View style={styles.thread} onLayout={(event) => measured({ end: event.nativeEvent.layout.y + event.nativeEvent.layout.height })}>
-          <ScrollView
-            ref={thread}
-            style={settled ? styles.thread : [styles.thread, { opacity: 0 }]}
-            contentContainerStyle={styles.threadContent}
-            onLayout={(event) => {
-              readAt.current.seen = event.nativeEvent.layout.height;
-              if (atEnd.current) toEndBySelf(false);
-            }}
-            onContentSizeChange={(_, height) => {
-              const was = above.current;
-              const grew = height - readAt.current.height;
-              readAt.current.height = height;
-              lookNear();
-              growing.current = false;
-              if (was) {
-                // Earlier messages came above: what was read stays in its place.
-                above.current = null;
-                holdScroll.current = false;
-                thread.current?.scrollTo({ y: was.offset + height - was.height, animated: false });
-              } else if (holdScroll.current) holdScroll.current = false;
-              // Read from its start, it stays where it is read. Otherwise at its end: at once when its
-              // messages first show (not the empty thread before they are read) and when it grew by a
-              // screen or more (the history read in two steps, what was imported), so it never passes
-              // over the top of what shows on the way; animated only for a little more at its end, and
-              // never while the chat opens: what is read in its second step comes above, and a slide
-              // back down to the end then shows as the thread jumping (#222).
-              else if (!stretch) {
-                toEndBySelf(endShown.current && !threadOpening && grew < readAt.current.seen);
-                if (lines.length > 0 || imported.length > 0) endShown.current = true;
-              }
-              // Not shown yet: it shows once it stays this size a moment (#222).
-              if (!settled) settleSoon();
-            }}
-            onScrollBeginDrag={() => follow.current.take()}
-            // Read to the end, the thread stays at its end as the keyboard, the panel under the bar or
-            // what the bar shows over the field take room from it.
-            onScroll={(event) => {
-              const { contentOffset, layoutMeasurement, contentSize } = event.nativeEvent;
-              const end = contentOffset.y + layoutMeasurement.height >= contentSize.height - 48;
-              // On its own way to the end, it stays at the end and draws nothing more.
-              const person = follow.current.person(end);
-              atEnd.current = person ? end : true;
-              awayOnScroll(event);
-              readAt.current = { offset: contentOffset.y, height: contentSize.height, seen: layoutMeasurement.height };
-              lookNear();
-              if (!person) return;
-              // Near the top of what shows, earlier messages come; read from the start, near its
-              // bottom, later ones.
-              if (contentOffset.y < layoutMeasurement.height) showEarlier();
-              else if (later > 0 && contentSize.height - contentOffset.y - layoutMeasurement.height < layoutMeasurement.height) showLater();
-            }}
-            scrollEventThrottle={100}
-          >
-            {firstLine > 0 ? (
-              <TextButton
-                title={t('Show earlier messages ({n} more)', { n: firstLine })}
-                onPress={showEarlier}
-              />
-            ) : (
-              // What was imported, before the thread, once all of the thread shows.
-              <>
-                {firstImported > 0 ? (
-                  <TextButton
-                    title={t('Show earlier imported messages ({n} more)', { n: firstImported })}
-                    onPress={showEarlier}
-                  />
-                ) : null}
-                {imported.length > 0 ? (
-                  // Rising with what follows it, as all the thread does as it opens (#222 ν6).
-                  <Arrive order={lastLine - firstLine + importedEnd - firstImported} rise={rise}>
-                    <Text variant="caption" tone="muted" style={styles.divider}>
-                      {t('Imported from {from}: only on this phone, only to read.', { from: importedFrom })}
-                    </Text>
-                  </Arrive>
-                ) : null}
-                {imported.slice(firstImported, importedEnd).map((message, k) => {
-                  const i = firstImported + k;
-                  const before = k === 0 ? undefined : imported[i - 1];
-                  const after = imported[i + 1];
-                  const newDay = !!message.at && (!before?.at || dayOf(before.at) !== dayOf(message.at));
-                  // The last of a run from one side, or one writer of a group, gets the bubble's tail.
-                  const tail = !after || after.mine !== message.mine || after.sender !== message.sender || (!!after.at && !!message.at && dayOf(after.at) !== dayOf(message.at));
-                  const sender = importedGroup && !message.mine && message.sender && (newDay || before?.sender !== message.sender) ? message.sender : '';
-                  const sound = playingFile !== null && message.files.some((file) => file.id === playingFile) ? playingFile : null;
-                  return (
-                    <Arrive key={importedTag(i)} order={lastLine - firstLine + importedEnd - 1 - i} rise={rise} onLayout={(event) => rowActs.importedPlaced(i, message, event.nativeEvent.layout.y)}>
-                    <ImportedLine
-                      message={message}
-                      index={i}
-                      sender={sender}
-                      name={selectedName}
-                      newDay={newDay}
-                      tail={tail}
-                      lit={lit === importedTag(i)}
-                      photos={photos}
-                      playing={sound}
-                      played={sound ? played : 0}
-                      styles={styles}
-                      b={b}
-                      colors={colors}
-                      acts={rowActs}
-                    />
-                    </Arrive>
-                  );
-                })}
-                {imported.length > 0 && importedEnd === imported.length ? (
-                  <Arrive order={lastLine - firstLine} rise={rise}>
-                    <Text variant="caption" tone="muted" style={styles.divider}>
-                      {t('Continued in Erevos')}
-                    </Text>
-                  </Arrive>
-                ) : null}
-              </>
-            )}
-            {selected && loaded && visible.length === 0 && imported.length === 0 && chatSms.messages.length === 0 ? (
+          {rows.length === 0 ? (
+            selected && loaded && visible.length === 0 && imported.length === 0 && chatSms.messages.length === 0 ? (
               // An empty chat (#145 Θ6): a soft halo, what it keeps, and a first word one tap away. Only once
               // the chats are read, so a chat with messages never shows «No messages yet» first (#195).
               <View style={styles.hello}>
@@ -9445,66 +9219,36 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   />
                 ) : null}
               </View>
-            ) : null}
-            {lines.slice(firstLine, lastLine).map((line, k) => {
-              const i = firstLine + k;
-              const before = k === 0 ? undefined : lines[i - 1];
-              const after = lines[i + 1];
-              const newDay = !before || dayOf(before.at) !== dayOf(line.at);
-              // The last of a run from one side gets the bubble's tail, and room after it; an SMS and a
-              // message of the chat are never one run.
-              const tail = !after || after.mine !== line.mine || after.kind !== line.kind || dayOf(after.at) !== dayOf(line.at);
-              if (line.kind === 'sms') {
-                const id = smsLineId(line.sms);
-                return (
-                  <Arrive key={`sms-${id}`} order={lastLine - 1 - i} rise={rise} onLayout={(event) => rowActs.smsPlaced(id, event.nativeEvent.layout.y)}>
-                    <SmsLine sms={line.sms} earlier={!!line.earlier} newDay={newDay} tail={tail} lit={lit === id} name={selectedName} styles={styles} b={b} colors={colors} acts={rowActs} />
-                  </Arrive>
-                );
-              }
-              const message = line.message;
-              return (
-                <Arrive key={message.id} order={lastLine - 1 - i} rise={rise} fresh={message.mine && Date.now() - message.at < 2500} onLayout={(event) => rowActs.placed(message, event.nativeEvent.layout.y)}>
-                <MessageLine
-                  message={message}
-                  quoted={message.re ? byTag.get(message.re) : undefined}
-                  name={selectedName}
-                  newDay={newDay}
-                  tail={tail}
-                  lit={lit === message.id}
-                  played={playingId === message.id ? played : null}
-                  rate={playingId === message.id ? voiceRate : 1}
-                  words={message.voice ? wordsOf.get(message.id) : undefined}
-                  photo={message.file ? photos[message.file.id] : undefined}
-                  taking={taking[`${message.peer}|${message.tag}`] ?? (message.file?.history ? shareShown[`${message.peer}|${message.tag}`] : undefined)}
-                  stranger={strangers.has(message.peer)}
-                  plays={lines.length - i <= PLAYS_LAST}
-                  canAnswer={theyHave(message)}
-                  waits={scheduled(message)}
-                  choosing={selection.on}
-                  chosen={selection.on && selection.chosen.has(message.id)}
-                  answers={threadRoot ? 0 : (threadAnswers.get(message.tag) ?? 0)}
-                  answerPeople={threadPeople.get(message.tag)}
-                  holds={placeHeld && isInviteCame(message.text)}
-                  styles={styles}
-                  b={b}
-                  colors={colors}
-                  acts={rowActs}
-                />
-                </Arrive>
-              );
-            })}
-            {later > 0 ? <TextButton title={t('Show later messages ({n} more)', { n: later })} onPress={showLater} /> : null}
-          </ScrollView>
-          <ThreadArrows
-            start={away.start || firstLine > 0 || firstImported > 0}
-            end={away.end || later > 0}
-            seen={away.seen}
-            onSeen={() => left.current.peer && left.current.tag && goTo(left.current.peer, left.current.tag)}
-            fresh={freshAway}
-            onStart={toStart}
-            onEnd={toEnd}
-          />
+            ) : null
+          ) : (
+            // The one message list (components/message-list.tsx): only what is near the screen drawn,
+            // from the newest up; the staircase, the arrows and the jumps to a message are its own.
+            <MessageList
+              // Each opening is a list of its own: at its end, drawn to it, nothing kept from the one before.
+              key={openKey}
+              ref={thread}
+              rows={rows}
+              keyOf={keyOfRow}
+              renderRow={drawRow}
+              rise={rise}
+              freshOf={freshRow}
+              shown={settled}
+              leftKey={leftKey}
+              onLeft={() => left.current.peer && left.current.tag && goTo(left.current.peer, left.current.tag)}
+              theirs={theirsHere}
+              chat={`${selected ?? ''}|${threadRoot ?? ''}`}
+              onSeen={(from, to) => {
+                seenRows.current = { from, to };
+                lookNear();
+              }}
+              // Not shown yet: it shows once it stays this size a moment (#222).
+              onSizeChange={() => {
+                if (!settled) settleSoon();
+              }}
+              style={styles.thread}
+              contentStyle={styles.threadContent}
+            />
+          )}
         </View>
         {note ? <Text variant="caption" style={styles.note}>{note}</Text> : null}
         {connectShown ? (
@@ -9767,10 +9511,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           name={selectedName}
           start={mediaStart}
           onClose={() => setMediaOpen(false)}
-          onShow={(item) => {
-            holdScroll.current = true;
-            goTo(selected ?? '', item.tag);
-          }}
+          onShow={(item) => goTo(selected ?? '', item.tag)}
         />
         <DayCalendar
           visible={dayPicking && shown && !!selected}

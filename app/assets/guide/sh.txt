@@ -128,9 +128,9 @@ razgovora i poruke koje sadrže ono što upišete, u svim razgovorima prostora: 
 otvori na njoj. U razgovoru, njegovi detalji imaju **Traži u ovom razgovoru**: ▲ i ▼ vode na ono što je pronađeno
 ranije i kasnije. Obje pretrage traže samo na ovom telefonu: u onome što on čuva zapečaćeno{~, a **Traži u ovom
 razgovoru** i u SMS porukama koje prikazuje razgovor s kontaktom}; skriveni razgovori pretražuju se samo iznutra. Dug
-razgovor otvara se na svojih posljednjih 100 poruka, a ranije poruke, među njima i one uvezene iz Telegrama ili
-WhatsAppa, dolaze same dok listate prema gore (donosi ih i **Prikaži ranije poruke**, iznad njih); odlazak na neku
-raniju poruku (iz pretrage, s poruke sa zvjezdicom ili na poruku na koju neka poruka odgovara) također je donosi.
+razgovor otvara se na svojim posljednjim porukama i crta samo one blizu ekrana, pa se lako lista koliko god bio dug: ranije poruke, među njima i one uvezene iz Telegrama ili
+WhatsAppa, tu su dok listate prema gore; odlazak na neku
+raniju poruku (iz pretrage, s poruke sa zvjezdicom ili na poruku na koju neka poruka odgovara) vodi vas pravo do nje.
 Svaki razgovor se otvara na svojoj posljednjoj poruci, s trakom za poruke ispod nje: razgovori s kontaktima{~, grupe i SMS
 razgovori|
 i grupe}{+, kao i razgovori preko Matrixa, XMPP-a i Nostra}. Kad malo listate prema gore, dolje desno pojavljuju se

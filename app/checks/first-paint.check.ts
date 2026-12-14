@@ -25,8 +25,9 @@ test('the latest messages, all when there are no more', () => {
 test('each chat screen draws its latest first', () => {
   for (const screen of ['app/xmpp-chat.tsx', 'app/nostr-chat.tsx', 'app/matrix-chat.tsx', 'app/sms.tsx']) assert.match(src(screen), /latestOf\(/, screen);
   const chat = src('app/chat.tsx');
-  assert.match(chat, /useState\(FIRST_LINES\)/);
-  assert.match(chat, /Math\.max\(count, THREAD_PAGE\)/);
+  // The space's own chat draws only what is near the screen, from its end (components/message-list.tsx).
+  assert.match(chat, /<MessageList\n/);
+  assert.match(src('components/message-list.tsx'), /initialNumToRender=\{FIRST_ROWS\}/);
 });
 
 test('started later, in its step; stopped before, never started', async (t) => {

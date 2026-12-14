@@ -181,11 +181,6 @@ export function timerLabel(seconds: number): string {
   return unit(seconds / size);
 }
 
-// Imported messages shown at first, and added each time earlier ones are asked for.
-export const IMPORTED_PAGE = 50;
-// The latest lines of a chat's thread drawn at first, and how many more each time earlier ones are
-// asked for or gone to: a long thread opens without drawing all of it.
-export const THREAD_PAGE = 100;
 // Of the photos laid out near what shows of the thread, at most this many are read to show them,
 // besides its latest (components/attachment.tsx shownOf).
 export const NEAR_PHOTOS = Platform.OS === 'web' ? 60 : 10;

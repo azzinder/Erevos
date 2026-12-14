@@ -140,10 +140,10 @@ oder seine letzte Nachricht und, unter den Chats, die Nachrichten, die das Einge
 Bereichs: Tippe auf eine, um ihren Chat an dieser Stelle zu öffnen. In einem Chat haben seine Details
 **In diesem Chat suchen**: ▲ und ▼ gehen zu früheren und späteren Treffern. Beide suchen nur auf diesem Telefon: in
 dem, was es versiegelt aufbewahrt{~, und **In diesem Chat suchen** auch in den SMS, die der Chat eines Kontakts zeigt};
-versteckte Chats werden nur von innen durchsucht. Ein langer Chat öffnet sich bei seinen neuesten 100 Nachrichten, und
-frühere, darunter die aus Telegram oder WhatsApp importierten, kommen von selbst, während du nach oben scrollst
-(**Frühere Nachrichten zeigen**, über ihnen, holt sie auch); wenn du zu einer früheren springst (aus der Suche, einer
-markierten Nachricht oder der, auf die eine Nachricht antwortet), wird sie ebenfalls geholt.
+versteckte Chats werden nur von innen durchsucht. Ein langer Chat öffnet sich bei seinen neuesten Nachrichten und zeichnet nur die nahe am Bildschirm, damit er leicht scrollt, so lang er auch ist:
+frühere, darunter die aus Telegram oder WhatsApp importierten, sind da, während du nach oben scrollst;
+wenn du zu einer früheren springst (aus der Suche, einer
+markierten Nachricht oder der, auf die eine Nachricht antwortet), bist du gleich bei ihr.
 Jeder Chat öffnet sich bei seiner letzten Nachricht, mit der Nachrichtenleiste darunter: Chats mit Kontakten{~, Gruppen und
 SMS-Unterhaltungen| und Gruppen}{+ ebenso wie die Chats mit Matrix, XMPP und Nostr}. Ein wenig nach oben gescrollt, erscheinen unten rechts
 runde Pfeile, in jedem von ihnen: Der obere geht zum Anfang des Chats, der untere zurück zu seinem Ende. Dazwischen geht,

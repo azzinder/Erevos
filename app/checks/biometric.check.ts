@@ -649,9 +649,11 @@ test('on a phone the screens stay drawn under the password screen, and each step
 test('a chat\'s thread shows only once it has found its end, and its last messages rise then (#222)', () => {
   const chat = readFileSync(join(import.meta.dirname, '../app/chat.tsx'), 'utf8');
   assert.match(chat, /useLayoutEffect\(\(\) => \{\n\s+openedAt\.current = Date\.now\(\);\n\s+setSettled\(false\);\n\s+settleSoon\(\);\n\s+const most = setTimeout\(\(\) => setSettled\(true\), SETTLE_MOST_MS\);/);
-  assert.match(chat, /\/\/ Not shown yet: it shows once it stays this size a moment \(#222\)\.\n\s+if \(!settled\) settleSoon\(\);/);
-  assert.match(chat, /style=\{settled \? styles\.thread : \[styles\.thread, \{ opacity: 0 \}\]\}/);
-  assert.match(chat, /<Arrive key=\{message\.id\} order=\{lastLine - 1 - i\} rise=\{rise\}/);
+  assert.match(chat, /\/\/ Not shown yet: it shows once it stays this size a moment \(#222\)\.\n\s+onSizeChange=\{\(\) => \{\n\s+if \(!settled\) settleSoon\(\);/);
+  assert.match(chat, /shown=\{settled\}/);
+  const list = readFileSync(join(import.meta.dirname, '../components/message-list.tsx'), 'utf8');
+  assert.match(list, /style=\{shown \? style : \[style, \{ opacity: 0 \}\]\}/);
+  assert.match(list, /<Arrive order=\{index\} rise=\{rise\}/);
   // The staircase's clock starts only once the thread shows.
   const rise = readFileSync(join(import.meta.dirname, '../components/rise.tsx'), 'utf8');
   assert.match(rise, /useEffect\(\(\) => \{\n\s+if \(held\) return;/);

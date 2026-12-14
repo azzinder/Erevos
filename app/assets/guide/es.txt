@@ -133,10 +133,10 @@ significa que sus mensajes desaparecen. **Buscar chats** encuentra un chat por s
 los chats, los mensajes que contienen lo que escribes, en todos los chats del espacio: toca uno para abrir su chat en ese
 punto. En un chat, sus detalles tienen **Buscar en este chat**: ▲ y ▼ van a lo que encontró antes y después. Ambas
 buscan solo en este teléfono: en lo que guarda sellado{~, y **Buscar en este chat** también en los SMS que muestra el chat
-de un contacto}; los chats ocultos solo se buscan desde dentro. Un chat largo se abre en sus últimos 100 mensajes, y los
-anteriores, entre ellos los importados de Telegram o WhatsApp, llegan solos al desplazarte hacia arriba (**Mostrar
-mensajes anteriores**, encima de ellos, también los trae); ir a uno anterior (desde la búsqueda, un mensaje destacado o
-el mensaje al que responde otro) también lo trae.
+de un contacto}; los chats ocultos solo se buscan desde dentro. Un chat largo se abre en sus últimos mensajes y solo dibuja los que están cerca de la pantalla, para desplazarse con ligereza por largo que sea: los
+anteriores, entre ellos los importados de Telegram o WhatsApp, están ahí al desplazarte hacia arriba;
+ir a uno anterior (desde la búsqueda, un mensaje destacado o
+el mensaje al que responde otro) te lleva directamente a él.
 Cada chat se abre en su último mensaje, con la barra de mensajes debajo: los chats con contactos{~, los grupos y las
 conversaciones SMS|
 y los grupos}{+, y también los chats de Matrix, XMPP y Nostr}. Al desplazarte un poco hacia arriba, aparecen flechas

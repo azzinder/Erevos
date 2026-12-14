@@ -12,6 +12,13 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Long chats scroll lightly, and a tap takes you straight to any message**: a chat with a contact now draws only
+  the messages near the screen, however long it is, from its latest message up. It opens at its end at once, and
+  what you read stays where it is as earlier messages are read or new ones come. A quote tapped, a message found,
+  a starred or pinned one, a day: you are taken straight to it, even far back. The arrows at the lower right go to
+  the first message, to where you left off and to the last one, and the messages still rise as a staircase as the
+  chat opens. «Show earlier messages» is gone: nothing has to be asked for. The other chats (groups, SMS,
+  Matrix, XMPP, Nostr, notes) follow one by one.
 - **Smoother home list with all the services**: a chat's row is drawn again only when what it shows changes, and
   rows are made in small batches as the list moves. Before, every row on the list was drawn again each time any
   service changed something, and the list stuttered as it scrolled.
@@ -146,6 +153,12 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- One message list (components/message-list.tsx, lib/message-list.ts): an inverted FlatList over the chat's rows
+  (lib/thread-rows.ts: what was imported, then messages and SMS, each with its own key), with
+  maintainVisibleContentPosition (on the web, where it is not there, the list puts a row in sight back where it
+  was). Jumps: near what shows, scrollToIndex; far, the list is drawn only up to a few rows after the target, so it
+  is among the first rows laid out, and the rows after it are drawn as they are scrolled to. app/chat.tsx lost its
+  own paging (threadShown, stretch, holdScroll, toEndBySelf, the places of each line); lib/thread-follow.ts is gone.
 - Unheard queue: Contact.unheard is set when the relay took a message they read (sendSealed `took` →
   E2E.serverTook), cleared by their got/read, and said as `un` once UNHEARD_AFTER (30 min) old. The receiver acts
   only on one that came from a phone nearby (`near`), never through a server queue it reads, and only when its own
