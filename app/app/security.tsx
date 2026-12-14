@@ -23,6 +23,7 @@ import { mark, t } from '../lib/i18n';
 import { myNameAt, setMyNameAt } from '../lib/my-name';
 import { CAN_KEEP_PRIVATE, keepPrivate, loadScreenPrivacyMode, lockKeeps, saveScreenPrivacyMode, type ScreenPrivacy } from '../lib/screen-privacy';
 import { PUSH_AVAILABLE } from '../lib/web-push';
+import { loadRelockAfter, RELOCK_CHOICES, relockAfter, saveRelockAfter, type RelockAfter } from '../lib/relock-after';
 import { setLastSeen, setTellOpen } from '../lib/space-chats';
 import { spaceGroupsAt } from '../lib/space-groups';
 import { MAX_NAME } from '../lock/e2e-data';
@@ -89,6 +90,8 @@ export default function Security() {
   const [place, setPlace] = useState(0);
   // Whether a fingerprint or face opens Erevos: null where the phone cannot.
   const [biometric, setBiometric] = useState<boolean | null>(null);
+  // How long in the background before the lock (lib/relock-after.ts), for the whole phone.
+  const [relock, setRelock] = useState<RelockAfter>(relockAfter());
 
   // When this phone keeps Erevos out of screenshots: never, with a password lock, always (lib/screen-privacy.ts, #190).
   const [screenPrivate, setScreenPrivate] = useState<ScreenPrivacy | null>(null);
@@ -100,9 +103,14 @@ export default function Security() {
 
   // The settings not read (#144): why, and Try again, never a blank screen.
   const [readError, setReadError] = useState<unknown>(null);
+  function chooseRelock(ms: RelockAfter) {
+    setRelock(ms);
+    saveRelockAfter(ms).catch(() => setRelock(relockAfter()));
+  }
   const reload = async () => {
     setConfig(await loadLockConfig());
     setBiometric(biometricSealer.available() ? await biometricOn(biometricSealer) : null);
+    setRelock(await loadRelockAfter());
     setScreenPrivate(await loadScreenPrivacyMode());
     const data = await loadCurrentSpaceData().catch(() => null);
     setLastSeenShown(data?.lastSeen ?? null);
@@ -272,8 +280,18 @@ export default function Security() {
               <Card>
                 <Text variant="bodyStrong">{t('Password lock is on')}</Text>
                 <Text variant="caption" tone="muted" style={hint}>
-                  {t('Erevos asks for the password every time it opens and after 30 seconds in the background.')}
+                  {relock === 0
+                    ? t('Erevos asks for the password every time it opens and as soon as it goes to the background.')
+                    : t('Erevos asks for the password every time it opens and after {time} in the background.', { time: relockWords(relock) })}
                 </Text>
+                <Text variant="caption" tone="muted" style={hint}>
+                  {t('Lock again after:')}
+                </Text>
+                <Row wrap>
+                  {RELOCK_CHOICES.map((ms) => (
+                    <Chip key={ms} label={ms === 0 ? t('At once') : relockWords(ms)} selected={relock === ms} onPress={() => chooseRelock(ms)} />
+                  ))}
+                </Row>
                 <Row wrap>
                   <Button title={t('Change password')} kind="secondary" compact onPress={() => setEditing('own')} />
                   <Button title={t('Lock now')} kind="secondary" compact onPress={lockNow} />
@@ -654,6 +672,11 @@ function BackgroundCalls({ titled }: { titled: boolean }) {
 // notifications while closed, or on Android the one the launcher draws from the messages notice
 // (lib/background.ts); and on Huawei's and Honor's launchers, which take a number for each icon,
 // each icon's own (modules/erevos-widget, IconNumbers.kt).
+// The time before the lock, in words: «30 seconds», «1 minute», «5 minutes».
+function relockWords(ms: RelockAfter): string {
+  return ms === 30_000 ? t('30 seconds') : ms === 60_000 ? t('1 minute') : ms === 300_000 ? t('5 minutes') : t('At once');
+}
+
 function IconNumberChoice({ titled }: { titled: boolean }) {
   const [on, setOn] = useState<boolean | null>(null);
 

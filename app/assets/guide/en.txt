@@ -3458,7 +3458,7 @@ Under **Settings** → **Privacy and security** → **Lock and second password**
 choices: **No lock** and **Password**.
 
 1. Tap **Password**, type it twice (at least 4 characters) and tap **Save**.
-2. From then on Erevos asks for it every time it opens, and again after 30 seconds in the background. On Android, as Erevos goes to the background, the phone covers its screens with a plain cover in their background colour: back within the 30 seconds, the cover is gone before anything shows; back later, it stays until the password screen shows, so nothing of the space shows before the password. The 30 seconds are counted on a clock that changing the phone's time does not move.
+2. From then on Erevos asks for it every time it opens, and again after 30 seconds in the background. On Android, as Erevos goes to the background, the phone covers its screens with a plain cover in their background colour: back within the 30 seconds, the cover is gone before anything shows; back later, it stays until the password screen shows, so nothing of the space shows before the password. The 30 seconds are counted on a clock that changing the phone's time does not move. You can change the 30 seconds in the same place, under «Lock again after»: at once, 30 seconds, 1 minute or 5 minutes, for the whole phone; the cover{~, the Collection} and the names of contacts follow the time chosen there. A chat's own PIN and the hidden chats keep their 30 seconds.
 3. **Change password** changes it, and **Lock now** locks Erevos straight away: on Android its screen is covered at once.
 
 - **A phrase, not a short PIN:** what checks the password is kept in the phone's keystore, so a copy of the phone's

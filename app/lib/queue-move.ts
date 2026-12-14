@@ -317,6 +317,27 @@ export class QueueMove {
   }
 
   /**
+   * A contact said its messages to us went unheard (lib/e2e.ts unheardBy): a new own queue, which
+   * kept contacts are told, as with a move that is due. Null when none is asked or it cannot be made now.
+   */
+  renew(own: Relay): Promise<Queue | null> {
+    return this.run(async () => {
+      const asked = this.at.e2e.ownRenewDue();
+      if (!asked) return null;
+      const space = await this.at.data.load();
+      const url = space.url.trim();
+      if (!url || !space.ownQueue) return null;
+      const here = { url, token: space.token.trim() };
+      const started = Date.now();
+      const ids = await createQueue(own).catch(() => null);
+      if (!ids) return null;
+      const queue = await this.settle(queueOf(ids), here, 'due', started, own);
+      await this.at.e2e.ownRenewed(asked);
+      return queue;
+    });
+  }
+
+  /**
    * A deletion or block just made: the move now, rather than with the next look. Says the own
    * queue it moved to and the queue the contact link names after it, or null with none due; throws
    * when the relay cannot be reached.

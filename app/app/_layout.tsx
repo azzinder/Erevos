@@ -129,6 +129,7 @@ import { immichOpened, stopImmich } from '../lib/collection-immich';
 import { galleryOpened } from '../lib/camera-copies';
 import { collectionServerOpened, stopCollectionServers } from '../lib/collection-webdav';
 import { sweepPendingChunks } from '../lib/pending-chunks';
+import { loadRelockAfter, relockAfter } from '../lib/relock-after';
 import { PhoneView } from './phone';
 
 setupCrypto();
@@ -136,8 +137,9 @@ setupCrypto();
 // would close Erevos with at each update of it, in the background too (modules/erevos-call, NoCookies).
 callAudio?.noCookies?.();
 
-// Lock again after the app has been in the background this long.
-const RELOCK_AFTER_MS = 30_000;
+// Lock again after the app has been in the background this long: as chosen in Settings → Privacy and security
+// (lib/relock-after.ts), 30 seconds until then. Read as it is each time.
+void loadRelockAfter();
 // A password screen asked for (gate) that has not come after this long: Erevos starts again from
 // the password, with the space closed, sooner than stay under the phone's cover (lib/curtain.ts).
 const GATE_STUCK_MS = 8_000;
@@ -559,7 +561,7 @@ export default function RootLayout() {
   const goOn = useCallback(
     async (was: NonNullable<typeof left>) => {
       await show(was.look);
-      if (was.passwordLock && awayClock() - was.at > RELOCK_AFTER_MS) relockAfterCall.current = true;
+      if (was.passwordLock && awayClock() - was.at > relockAfter()) relockAfterCall.current = true;
       else if (was.passwordLock) {
         forgetKnownNamesAfter(-1);
         collectionLockAfter(-1);
@@ -579,7 +581,7 @@ export default function RootLayout() {
       // No space is open.
     }
     if (was === null || was.space !== open) start().catch(fail);
-    else if (!was.gated && (!was.passwordLock || awayClock() - was.at <= RELOCK_AFTER_MS || currentCall() !== null || hiddenRingHoldsLock()))
+    else if (!was.gated && (!was.passwordLock || awayClock() - was.at <= relockAfter() || currentCall() !== null || hiddenRingHoldsLock()))
       // Only the SMS or the Contacts showed, and another icon or a notice brings Erevos back: the
       // password first, as when it is locked, which then opens what that one names. The part
       // showed a moment before otherwise.
@@ -671,10 +673,10 @@ export default function RootLayout() {
         // The names of the space's contacts go when it would lock, even if the app does not run
         // then; so does what the Collection has open, in Android.
         if (current.kind === 'open' && current.passwordLock) {
-          forgetKnownNamesAfter(RELOCK_AFTER_MS);
-          collectionLockAfter(RELOCK_AFTER_MS);
+          forgetKnownNamesAfter(relockAfter());
+          collectionLockAfter(relockAfter());
           if (lockTimer) clearTimeout(lockTimer);
-          lockTimer = setTimeout(lockAway, RELOCK_AFTER_MS);
+          lockTimer = setTimeout(lockAway, relockAfter());
         }
       }
       if (state !== 'active') return;
@@ -698,7 +700,7 @@ export default function RootLayout() {
         if (now.passwordLock) gate(now.space).catch(fail);
         else liftCurtain(false);
       }, COVER_LEFT_MS);
-      if (!awayLong(back, since === null ? null : awayClock() - since, RELOCK_AFTER_MS)) {
+      if (!awayLong(back, since === null ? null : awayClock() - since, relockAfter())) {
         forgetKnownNamesAfter(-1);
         collectionLockAfter(-1);
         liftCurtain(false);
@@ -900,7 +902,7 @@ function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMov
       if (timer) clearTimeout(timer);
       timer = null;
       const holds = !!currentCall() || hiddenRingHoldsLock();
-      armCurtain(holds ? null : RELOCK_AFTER_MS, ground);
+      armCurtain(holds ? null : relockAfter(), ground);
       // A hidden call its PIN answered stops holding the lock by itself, with nothing said (lib/hidden-ring.ts).
       const ends = hiddenAnswerEndsAt();
       if (holds && ends !== null) timer = setTimeout(arm, Math.max(0, ends - Date.now()) + 50);
@@ -1169,7 +1171,7 @@ function Locked({ lang, config, onUnlock }: { lang: Lang; config: LockConfig; on
       const left = awayAt.current;
       awayAt.current = null;
       const now = Date.now();
-      if (now - left > RELOCK_AFTER_MS && left - calledAt.current > CALL_LEAVES_MS && now - linkAt.current > RELOCK_MS) setPhone(null);
+      if (now - left > relockAfter() && left - calledAt.current > CALL_LEAVES_MS && now - linkAt.current > RELOCK_MS) setPhone(null);
     });
     return () => {
       active = false;

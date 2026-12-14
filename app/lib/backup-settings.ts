@@ -13,11 +13,12 @@ import { panicFolderChanged } from './panic';
 import { offerChecksAfterRestore } from './permissions';
 import { setupRestored } from './setup-after';
 import { putBack, type SavedRadio } from './lora';
+import { loadRelockAfter } from './relock-after';
 import { canLora, lora, resumeLora, savedRadio } from './radio';
 
 // Once a backup was restored (lock/backup.ts), the phone's own settings it held are in the
 // keystore, and what Erevos keeps of them in memory follows them here at once: the language, the
-// modules on, vibrate on touch, the number on the icon, the battery mode, the folder a wipe deletes
+// modules on, vibrate on touch, the number on the icon, the battery mode, the time before the lock, the folder a wipe deletes
 // automatic backups in, and the LoRa radio: a radio linked that the backup does not name gets back
 // the settings Erevos changed first (lib/radio.ts), as when LoRa is turned off, which this phone
 // kept and the restore did not (beforeRestore). The rest is read where it is used, or as a space
@@ -54,6 +55,7 @@ export async function afterRestore(native: Uint8Array | null, before: BeforeRest
     reloadHaptics,
     iconNumberChanged,
     reloadBatteryMode,
+    loadRelockAfter,
     async () => panicFolderChanged((await loadAutoBackup())?.folder ?? ''),
     async () => {
       if (!canLora()) return;

@@ -3716,7 +3716,7 @@ Em **Configurações** → **Privacidade e segurança** → **Bloqueio e segunda
 duas opções: **Sem bloqueio** e **Senha**.
 
 1. Toque em **Senha**, digite-a duas vezes (pelo menos 4 caracteres) e toque em **Salvar**.
-2. A partir daí o Erevos a pede toda vez que abre, e de novo depois de 30 segundos em segundo plano. No Android, assim que o Erevos vai para segundo plano, o celular cobre as telas dele com uma capa lisa da cor do fundo delas: voltando dentro dos 30 segundos, a capa some antes que algo apareça; voltando depois, ela fica até a tela da senha aparecer, então nada do espaço aparece antes da senha. Os 30 segundos são contados num relógio que mudar a hora do celular não mexe.
+2. A partir daí o Erevos a pede toda vez que abre, e de novo depois de 30 segundos em segundo plano. No Android, assim que o Erevos vai para segundo plano, o celular cobre as telas dele com uma capa lisa da cor do fundo delas: voltando dentro dos 30 segundos, a capa some antes que algo apareça; voltando depois, ela fica até a tela da senha aparecer, então nada do espaço aparece antes da senha. Os 30 segundos são contados num relógio que mudar a hora do celular não mexe. Você pode mudar os 30 segundos no mesmo lugar, em «Bloquear de novo depois de»: na hora, 30 segundos, 1 minuto ou 5 minutos, para o celular todo; a cobertura{~, a Coleção} e os nomes dos contatos seguem o tempo escolhido ali. O PIN próprio de uma conversa e as conversas ocultas mantêm seus 30 segundos.
 3. **Alterar senha** a muda, e **Bloquear agora** bloqueia o Erevos na hora: no Android a tela dele é coberta no mesmo instante.
 
 - **Uma frase, não um PIN curto:** o que confere a senha fica guardado no cofre de chaves do telefone, então uma cópia

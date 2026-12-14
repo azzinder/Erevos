@@ -156,9 +156,9 @@ test('locking covers first, and every screen that is not a space\'s ends the cov
   assert.match(layout, /function CurtainEnd\(\) \{\s+return <View nativeID=\{CURTAIN_END\}/);
   // Armed only while a space with a password lock shows, and not during a call.
   assert.match(shell, /const covered = phase\.kind === 'open' && phase\.passwordLock && !error;/);
-  assert.match(shell, /armCurtain\(holds \? null : RELOCK_AFTER_MS, ground\)/);
+  assert.match(shell, /armCurtain\(holds \? null : relockAfter\(\), ground\)/);
   // Back in front: by the phone's count, and the cover goes when the space stays open.
-  assert.match(layout, /awayLong\(back, since === null \? null : awayClock\(\) - since, RELOCK_AFTER_MS\)/);
+  assert.match(layout, /awayLong\(back, since === null \? null : awayClock\(\) - since, relockAfter\(\)\)/);
   // Out of sight, the lock's time is not counted on the date and time.
   assert.doesNotMatch(layout.slice(layout.indexOf('export default function RootLayout'), layout.indexOf('function Shell(')), /backgroundAt\.current = Date\.now\(\)|Date\.now\(\) - was\.at/);
 });
