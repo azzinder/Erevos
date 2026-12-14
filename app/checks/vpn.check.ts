@@ -186,11 +186,13 @@ test('while the VPN is on a call that cannot go through it is off, and so is a l
   assert.equal((element.match(/if \(callsNone\(\) \|\| \(callsAroundVpn\(\) && !around\)\) throw new Error\(callsOffNote\(\)\);/g) ?? []).length, 2);
   const chat = source('app', 'matrix-chat.tsx');
   assert.ok(chat.includes('callsOffHere(true)'));
-  const gate = chat.indexOf('if (callsAroundVpn()) {\n      if (canMatrixVoip(state, roomId)) return void older();\n      if (await askAroundVpn()) newer(true);');
+  const gate = chat.indexOf('if (vpnOn()) {\n      if (canMatrixVoip(state, roomId)) return void older();\n      if (callsNone()) return setNote(callsOffNote());\n      if (await askAroundVpn()) newer(true);');
   assert.ok(gate > 0 && gate < chat.indexOf('if (!canMatrixVoip(state, roomId)) return newer();'));
   const host = source('components', 'call-host.tsx');
   assert.equal((host.match(/await askAroundVpn\(true\)/g) ?? []).length, 2);
   assert.ok(!/answerMatrixCall\(matrix(, video)?\)/.test(host), 'every answer says it was asked');
+  // It stopped ringing while asked: said (FABLE! ν7).
+  assert.match(host, /if \(shownMatrixCall\(\) !== matrix \|\| matrix\.state !== 'incoming'\) \{\n\s+ask\(t\('Matrix'\), t\('The call ended\.'\)/);
 });
 
 test('a call around the VPN: asked only while it is on and not INVISIBLE; never in INVISIBLE', () => {
@@ -204,6 +206,12 @@ test('a call around the VPN: asked only while it is on and not INVISIBLE; never 
   setVpnNow({ state: 'up', never: false });
   assert.equal(callsAroundVpn(), true);
   assert.equal(callsNone(), false);
+  // «Never without the VPN»: nothing goes around it, not even a call asked for (his 12-14).
+  setVpnNow({ state: 'up', never: true });
+  assert.equal(callsAroundVpn(), false);
+  assert.equal(callsNone(), true);
+  assert.match(callsOffNote(), /Never without the VPN/);
+  setVpnNow({ state: 'up', never: false });
   setThroughTor('all');
   assert.equal(callsAroundVpn(), false);
   assert.equal(callsNone(), true);

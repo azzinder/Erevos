@@ -2323,7 +2323,8 @@ imposti.
   raggiunge così, la chiamata non parte, e una che arriva viene segnata come persa, con il motivo. Su un computer
   non ci sono chiamate finché la VPN è accesa. {+Nelle chat Matrix la chiamata più vecchia ci passa. Element Call no: finché la VPN è accesa, chiede prima, ogni
   volta, se chiamare o rispondere senza la VPN, perché allora l’altra persona e il server della chiamata vedono il tuo
-  vero indirizzo; i messaggi restano nella VPN. In INVISIBLE non c’è nessuna chiamata.}
+  vero indirizzo; i messaggi restano nella VPN. In INVISIBLE, o con **Mai senza la VPN** acceso, non c’è
+  nessuna chiamata così.}
 - **Anche Tor ci passa,** su un telefono: in uno spazio dove [Tor](#tor) è acceso, Tor raggiunge la propria rete e i propri ponti attraverso la VPN, così il server della VPN vede solo che usi Tor. I ponti Snowflake raggiungono i loro via UDP, che questa VPN non trasporta, quindi non vengono usati mentre è accesa, e i ponti automatici provano le altre vie. Con **Mai senza la VPN** acceso, anche Tor aspetta finché la VPN è caduta. I telefoni vicini, i tuoi dispositivi sulla stessa rete Wi-Fi e LoRa non usano affatto
   internet.
 - **Dispositivi di casa fuori dalla VPN**, spento finché non lo accendi, raggiunge direttamente gli indirizzi della tua

@@ -2304,7 +2304,8 @@ enquanto você não a definir.
   feita, e uma que chega é anotada como perdida, com o motivo. Num computador não há chamadas enquanto a VPN está
   ligada. {+Nas conversas Matrix a chamada mais antiga passa por ela. O Element Call não: enquanto a VPN está ligada, pergunta
   primeiro, de cada vez, se queres ligar ou atender sem a VPN, porque então a outra pessoa e o servidor da chamada veem
-  o teu endereço real; as mensagens ficam na VPN. Em INVISIBLE não há nenhuma chamada.}
+  o teu endereço real; as mensagens ficam na VPN. Em INVISIBLE, ou com **Nunca sem a VPN** ligado, não há
+  nenhuma chamada assim.}
 - **O Tor também passa por ela,** no celular: num espaço em que o [Tor](#tor) está ligado, o Tor alcança a própria rede e as suas pontes pela VPN, então o servidor da VPN só vê que você usa o Tor. As pontes Snowflake alcançam as delas por UDP, que esta VPN não leva, por isso não são usadas enquanto ela está ligada, e as pontes automáticas tentam os outros caminhos. Com **Nunca sem a VPN** ligado, o Tor também espera enquanto a VPN está caída. Celulares por perto, seus próprios aparelhos na mesma rede Wi-Fi e LoRa não usam a
   internet de jeito nenhum.
 - **Aparelhos de casa fora da VPN**, desligado enquanto você não ligar, alcança direto os endereços da sua rede de

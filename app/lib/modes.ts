@@ -5,7 +5,7 @@
 import { directNow, directOf } from './direct';
 import { t } from './i18n';
 import { throughTor, type TorWay } from './relay';
-import { vpnCallsCan, vpnOn } from './vpn-now';
+import { vpnCallsCan, vpnNow, vpnOn } from './vpn-now';
 
 // How much of this phone's internet address (its IP address) a space shows: one of three, chosen at
 // the top of Settings (components/mode-picker.tsx), each space its own.
@@ -58,15 +58,24 @@ export function callsOff(): boolean {
 /**
  * Whether a call that cannot go through the app's VPN (Element Call's, the other networks') may be
  * made around it now, once asked each time (askAroundVpn, lib/call-around-vpn.ts; his 12-14): the
- * VPN is on and the space is not INVISIBLE. In INVISIBLE there is no call at all (callsNone).
+ * VPN is on, without «Never without the VPN», and the space is not INVISIBLE. Else there is no such
+ * call at all (callsNone).
  */
 export function callsAroundVpn(): boolean {
-  return vpnOn() && !throughTor();
+  return vpnOn() && !vpnNow().never && !throughTor();
 }
 
-/** Whether there is no call at all now, not even around the VPN: INVISIBLE (everything through Tor). */
+/** Whether the app's VPN is on with «Never without the VPN»: nothing goes around it, not even a call asked for (his 12-14). */
+function vpnNever(): boolean {
+  return vpnOn() && vpnNow().never;
+}
+
+/**
+ * Whether there is no call around the VPN at all now, not even asked: INVISIBLE (everything through
+ * Tor), or the app's VPN on with «Never without the VPN». Calls that go through the VPN ask callsOffHere.
+ */
 export function callsNone(): boolean {
-  return throughTor();
+  return throughTor() || vpnNever();
 }
 
 /**
@@ -86,6 +95,9 @@ export function callsVpnNote(): string {
 
 /** What a call tried while calls are off says: why there is none, and how to have them again. */
 export function callsOffNote(): string {
+  if (vpnNever() && !throughTor()) {
+    return t('No call around the VPN while «Never without the VPN» is on: it would show your internet address. To make one, turn that off in Settings, Server and networks, VPN.');
+  }
   if (vpnOn() && !throughTor()) {
     return t('No calls while the VPN of the app is on: a call does not go through it yet, and would show your internet address. To call, turn the VPN off in Settings, Server and networks.');
   }
@@ -104,6 +116,9 @@ export function callsVpnMissed(name: string): string {
 
 /** What is said when a contact tried to call while calls are off: it did not ring, and why. */
 export function callsOffMissed(name: string): string {
+  if (vpnNever() && !throughTor()) {
+    return t('{name} tried to call. A call around the VPN does not ring while «Never without the VPN» is on, as it would show your internet address. To take one, turn that off in Settings, Server and networks, VPN.', { name });
+  }
   if (vpnOn() && !throughTor()) {
     return t('{name} tried to call. While the VPN of the app is on no call rings, as a call does not go through it yet. To take calls, turn the VPN off in Settings, Server and networks.', { name });
   }

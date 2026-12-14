@@ -2456,7 +2456,8 @@ ist aus, solange du es nicht einrichtest.
   kommt der Anruf nicht zustande, und ein eingehender wird als verpasst vermerkt, mit dem Grund. Auf einem
   Computer gibt es keine Anrufe, solange das VPN an ist. {+In Matrix-Chats geht der ältere Anruf hindurch. Element Call nicht: Solange das VPN an ist, fragt es jedes Mal
   zuerst, ob du ohne VPN anrufen oder annehmen willst, da die andere Person und der Anrufserver dann deine echte
-  Adresse sehen; Nachrichten bleiben im VPN. In INVISIBLE gibt es gar keinen Anruf.}
+  Adresse sehen; Nachrichten bleiben im VPN. In INVISIBLE oder mit **Nie ohne VPN** an gibt es
+  gar keinen solchen Anruf.}
 - **Auch Tor geht hindurch,** auf einem Telefon: In einem Bereich, in dem [Tor](#tor) an ist, erreicht Tor sein eigenes Netz und seine Brücken durch das VPN, sodass der Server des VPN nur sieht, dass du Tor nutzt. Snowflake-Brücken erreichen ihre über UDP, das dieses VPN nicht trägt, daher werden sie nicht genutzt, solange es an ist, und die automatischen Brücken versuchen die anderen Wege. Mit **Nie ohne VPN** an wartet auch Tor, solange das VPN ausgefallen ist. Telefone in der Nähe, deine eigenen Geräte im selben WLAN und LoRa nutzen das Internet
   gar nicht.
 - **Geräte zu Hause außerhalb des VPN**, aus, solange du es nicht einschaltest, erreicht die Adressen deines Heimnetzes

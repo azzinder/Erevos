@@ -124,4 +124,6 @@ export const vpnText: Record<string, string> = {
   "This call does not go through the VPN. The other person and the call server will see your real internet address. Messages and everything else stay in the VPN.": "Esta llamada no pasa por la VPN. La otra persona y el servidor de la llamada verán tu dirección de internet real. Los mensajes y todo lo demás siguen en la VPN.",
   "Call without the VPN": "Llamar sin la VPN",
   "Answer without the VPN": "Contestar sin la VPN",
+  "No call around the VPN while «Never without the VPN» is on: it would show your internet address. To make one, turn that off in Settings, Server and networks, VPN.": "Ninguna llamada por fuera de la VPN mientras «Nunca sin la VPN» está activado: mostraría tu dirección de internet. Para hacer una, desactívalo en «Ajustes», «Servidor y redes», «VPN».",
+  "{name} tried to call. A call around the VPN does not ring while «Never without the VPN» is on, as it would show your internet address. To take one, turn that off in Settings, Server and networks, VPN.": "{name} intentó llamarte. Una llamada por fuera de la VPN no suena mientras «Nunca sin la VPN» está activado, porque mostraría tu dirección de internet. Para contestar una, desactívalo en «Ajustes», «Servidor y redes», «VPN».",
 };

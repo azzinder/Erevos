@@ -45,7 +45,8 @@ import { newDayAt } from '../lib/day-mark';
 import { vanishTimer } from '../lib/chat-rules';
 import { callPermissions } from '../lib/call-permissions';
 import { askAroundVpn } from '../lib/call-around-vpn';
-import { callsAroundVpn, callsOffHere, callsOffNote } from '../lib/modes';
+import { callsNone, callsOffHere, callsOffNote } from '../lib/modes';
+import { vpnOn } from '../lib/vpn-now';
 import { matrixHistory } from '../lib/chat-history-adapters';
 import { choose as chooseOption, type Place, type Poll } from '../lib/chat-parts';
 import { heldIn } from '../lib/chat-writing';
@@ -549,8 +550,10 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
     // With the app's VPN on the older call goes through it (through the call server, reached
     // through the VPN); Element Call's window makes connections of its own, around it, so it is
     // made only once asked, each time (lib/call-around-vpn.ts, his 12-14).
-    if (callsAroundVpn()) {
+    // With «Never without the VPN» on, Element Call is not made at all (callsNone).
+    if (vpnOn()) {
       if (canMatrixVoip(state, roomId)) return void older();
+      if (callsNone()) return setNote(callsOffNote());
       if (await askAroundVpn()) newer(true);
       return;
     }

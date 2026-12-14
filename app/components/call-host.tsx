@@ -298,6 +298,11 @@ export function CallHost() {
         // With the app's VPN on, Element Call goes around it: asked first, each time
         // (lib/call-around-vpn.ts, his 12-14). Cancel leaves it ringing.
         if (!(await askAroundVpn(true))) return;
+        // It stopped ringing while asked: said, not answered in silence.
+        if (shownMatrixCall() !== matrix || matrix.state !== 'incoming') {
+          ask(t('Matrix'), t('The call ended.'), [{ text: t('OK') }]);
+          return;
+        }
         try {
           answerMatrixCall(matrix, video, true);
         } catch (error) {

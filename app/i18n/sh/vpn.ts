@@ -121,7 +121,9 @@ export const vpnText: Record<string, string> = {
   "No call now: while the VPN of the app is on a call goes only through a call server, reached through the VPN, and there is none it can reach that way.": "Sada nema poziva: dok je VPN aplikacije uključen, poziv ide samo preko servera za pozive, do kojeg se dolazi kroz VPN, a nijedan nije dostupan tim putem.",
   "{name} tried to call. While the VPN of the app is on a call goes only through a call server, reached through the VPN, and there is none it can reach that way.": "{name}: pokušaj poziva. Dok je VPN aplikacije uključen, poziv ide samo preko servera za pozive, do kojeg se dolazi kroz VPN, a nijedan nije dostupan tim putem.",
   "Call without the VPN?": "Poziv bez VPN-a?",
-  "This call does not go through the VPN. The other person and the call server will see your real internet address. Messages and everything else stay in the VPN.": "Ovaj poziv ne ide kroz VPN. Druga osoba i server poziva vidjeće tvoju pravu internet adresu. Poruke i sve ostalo ostaju u VPN-u.",
-  "Call without the VPN": "Pozovi bez VPN-a",
-  "Answer without the VPN": "Javi se bez VPN-a",
+  "This call does not go through the VPN. The other person and the call server will see your real internet address. Messages and everything else stay in the VPN.": "Ovaj poziv ne ide kroz VPN. Druga osoba i server poziva vidjeće vašu pravu internet adresu. Poruke i sve ostalo ostaju u VPN-u.",
+  "Call without the VPN": "Pozovite bez VPN-a",
+  "Answer without the VPN": "Javite se bez VPN-a",
+  "No call around the VPN while «Never without the VPN» is on: it would show your internet address. To make one, turn that off in Settings, Server and networks, VPN.": "Nema poziva mimo VPN-a dok je uključeno „Nikad bez VPN-a“: pokazao bi vašu internet adresu. Da biste ga obavili, isključite to u „Postavkama“, „Server i mreže“, „VPN“.",
+  "{name} tried to call. A call around the VPN does not ring while «Never without the VPN» is on, as it would show your internet address. To take one, turn that off in Settings, Server and networks, VPN.": "{name} je pokušao da vas pozove. Poziv mimo VPN-a ne zvoni dok je uključeno „Nikad bez VPN-a“, jer bi pokazao vašu internet adresu. Da biste ga primili, isključite to u „Postavkama“, „Server i mreže“, „VPN“.",
 };

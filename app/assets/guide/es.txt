@@ -2314,7 +2314,8 @@ la configures.
   llamadas, la llamada no se hace, y una que llega se anota como perdida, con el motivo. En un ordenador no hay
   llamadas mientras la VPN está encendida. {+En los chats de Matrix la llamada antigua pasa por ella. Element Call no: mientras la VPN está encendida, pregunta
   antes, cada vez, si llamar o contestar sin la VPN, porque entonces la otra persona y el servidor de la llamada ven tu
-  dirección real; los mensajes siguen en la VPN. En INVISIBLE no hay ninguna llamada.}
+  dirección real; los mensajes siguen en la VPN. En INVISIBLE, o con **Nunca sin la VPN** activado, no
+  hay ninguna llamada así.}
 - **Tor también pasa por ella,** en un teléfono: en un espacio donde [Tor](#tor) está activado, Tor llega a su propia red y a sus puentes a través de la VPN, así que el servidor de la VPN solo ve que usas Tor. Los puentes Snowflake llegan a los suyos por UDP, que esta VPN no lleva, así que no se usan mientras está activada, y los puentes automáticos prueban los otros caminos. Con **Nunca sin la VPN** activado, también Tor espera mientras la VPN está caída. Los teléfonos cercanos, tus propios dispositivos en la misma Wi-Fi y LoRa no
   usan internet en absoluto.
 - **Dispositivos de casa fuera de la VPN**, apagado mientras no lo enciendas, llega directamente a las direcciones de tu
