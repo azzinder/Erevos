@@ -10,11 +10,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
+import { threadRiseDelay, THREAD_STAIR, THREAD_STEP_MS } from '../lib/motion';
+
 const read = (file: string) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 
 test('#195: the message wrapper is fixed when put up; the empty chat waits for the chats', () => {
   const rise = read('components/rise.tsx');
-  assert.match(rise, /const kind = useRef\(!moving \? null : fresh \? 'sent' : opening && order < 8 \? 'open' : null\)\.current;/);
+  assert.match(rise, /const kind = useRef\(!moving \? null : fresh \? 'sent' : opening && order < FIRST_LINES \? 'open' : null\)\.current;/);
+  // #222 «σκάλα για όλα»: every message first drawn rises, from the newest up, none before its turn.
+  assert.match(rise, /delay: threadRiseDelay\(order\)/);
   const chat = read('app/chat.tsx');
   assert.match(chat, /\{selected && loaded && visible\.length === 0 && imported\.length === 0 && chatSms\.messages\.length === 0 \? \(/);
 });
@@ -51,4 +55,12 @@ test('#222: a sticker of a chat being read and a link preview\'s picture are qui
   assert.match(lines, /<PhotoSticker uri=\{photos\[file\.id\]\} id=\{file\.id\} \/>/);
   assert.match(read('components/group-media.tsx'), /<PhotoSticker uri=\{photos\[file\.id\]\} status=\{coming\} id=\{file\.id\} \/>/);
   assert.match(read('components/message-parts.tsx'), /style=\{\{ width: 56, height: 56, borderRadius: radius\.sm, backgroundColor: withAlpha\(colors\.text, 0\.08\) \}\}/);
+});
+
+test('#222: a chat opens as a staircase of all it shows, from the newest up, done within a second', () => {
+  for (let order = 1; order < 40; order++) assert.ok(threadRiseDelay(order) >= threadRiseDelay(order - 1));
+  assert.equal(threadRiseDelay(0), 0);
+  assert.equal(threadRiseDelay(29), threadRiseDelay(THREAD_STAIR));
+  // The last step starts in time for the whole to be up within about a second (420 ms each).
+  assert.ok(THREAD_STAIR * THREAD_STEP_MS + 420 <= 1000);
 });

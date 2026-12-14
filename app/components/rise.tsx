@@ -5,7 +5,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform } from 'react-native';
 
-import { riseDelay } from '../lib/motion';
+import { FIRST_LINES } from '../lib/first-paint';
+import { riseDelay, threadRiseDelay } from '../lib/motion';
 import { useMotion } from '../theme/context';
 
 // Cards and rows that rise one after another as a screen first shows (#139 Ε2): each from a little
@@ -33,8 +34,10 @@ export function Rise({ index, on, children }: { index: number; on: boolean; chil
 }
 
 /**
- * A message of a chat as it comes into the thread (#139 Ε6): as the chat opens, the last ones rise
- * one after another from the newest up (`order`: how many come after it); one of ours just sent
+ * A message of a chat as it comes into the thread (#139 Ε6): as the chat opens, all those first drawn
+ * (FIRST_LINES, more than a screen) rise one after another from the newest up (`order`: how many come
+ * after it), none shown before its turn (#222: only the last eight did, those above them were there at
+ * once, and the screen looked to flash); one of ours just sent
  * comes up from the message bar, a little smaller, to its place. Any other simply shows.
  */
 export function Arrive({ order, opening, fresh, held = false, children }: { order: number; opening: boolean; fresh: boolean; held?: boolean; children: ReactNode }) {
@@ -42,7 +45,7 @@ export function Arrive({ order, opening, fresh, held = false, children }: { orde
   // Fixed as it is put up: were it to change when the opening's 1.5 s end (or a sent one's 2.5 s), the
   // wrapper would go and all in it be drawn anew, a flash at the end of the opening, pictures blank
   // and the thread jumping (#195, APK 134).
-  const kind = useRef(!moving ? null : fresh ? 'sent' : opening && order < 8 ? 'open' : null).current;
+  const kind = useRef(!moving ? null : fresh ? 'sent' : opening && order < FIRST_LINES ? 'open' : null).current;
   const shown = useRef(new Animated.Value(kind ? 0 : 1)).current;
   // `held`: the thread is not shown yet, while it finds its end (#222): it rises once it shows.
   useEffect(() => {
@@ -50,7 +53,7 @@ export function Arrive({ order, opening, fresh, held = false, children }: { orde
     const step =
       kind === 'sent'
         ? Animated.spring(shown, { toValue: 1, useNativeDriver: Platform.OS !== 'web', bounciness: 6, speed: 14 })
-        : Animated.timing(shown, { toValue: 1, duration: 420, delay: riseDelay(order), easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' });
+        : Animated.timing(shown, { toValue: 1, duration: 420, delay: threadRiseDelay(order), easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' });
     step.start();
     return () => step.stop();
     // Only as it is put up, or as the thread shows.

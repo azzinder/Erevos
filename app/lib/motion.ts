@@ -21,6 +21,17 @@ export function riseDelay(i: number): number {
   return Math.min(i, 8) * 70;
 }
 
+/**
+ * The delay of a chat's message rising as the chat opens, `order` being how many come after it: from
+ * the newest up, 30 ms apart, the sixteen newest (about a screen) one after another and any above
+ * them with the sixteenth, so none shows before those below it (#222, his «σκάλα για όλα»).
+ */
+export function threadRiseDelay(order: number): number {
+  return Math.min(order, THREAD_STAIR) * THREAD_STEP_MS;
+}
+export const THREAD_STAIR = 16;
+export const THREAD_STEP_MS = 30;
+
 /** The width of the actions a row swiped to the left shows (Mute and Archive, 80 each). */
 export const SWIPE_ACTIONS = 160;
 /** How far the finger goes to the side before a row follows it, and not the tabs or the list. */

@@ -14,7 +14,8 @@ and 0.1.15 never came out.
 
 - **Chats open without a jump** (#222): a chat no longer flashes as it opens, first from its start, then at its
   end half drawn, then again as the rest is read: its thread shows only once it has found its end, a moment
-  later, and its last messages rise in then. A photo being opened shows a
+  later, and then all the messages it shows rise in, one after another from the newest up, none before those
+  below it (only the last eight did, those above them were there at once). A photo being opened shows a
   quiet box of its size, rather than «Photo · tap to see it» and then the bubble's colour, until it shows; so do a
   sticker made from a photo and a link preview's picture. The last messages still rise in as the chat opens.
 - **Open after an update opens Erevos** (#221): when Android's installer said the new Erevos was installed, its
