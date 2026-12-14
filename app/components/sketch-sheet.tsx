@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, PanResponder, Pressable, useWindowDimensions, View } from 'react-native';
+import { PanResponder, Pressable, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Rect } from 'react-native-svg';
 
@@ -13,6 +13,7 @@ import { svgImage } from '../lib/sticker-image';
 import { useColors } from '../theme/context';
 import { radius, space, withAlpha } from '../theme/colors';
 import { Button, Row, Text } from './ui';
+import { ScreenModal } from './behind-lock';
 
 // A sketch with a finger (#189, Wire 6): a white square to draw on, a few inks and three widths,
 // Undo and Clear, and Send, which makes the drawing a picture (lib/sketch.ts) and sends it as a photo
@@ -133,7 +134,7 @@ export function SketchSheet({ visible, onClose, onSend }: { visible: boolean; on
 
   const k = shown / SKETCH_SIDE;
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={leave} statusBarTranslucent>
+    <ScreenModal visible={visible} animationType="slide" onRequestClose={leave} statusBarTranslucent>
       <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: insets.top + space.sm, paddingBottom: insets.bottom + space.sm, paddingHorizontal: space.md, gap: space.md }}>
         <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
           <Text variant="title" accessibilityRole="header">
@@ -207,6 +208,6 @@ export function SketchSheet({ visible, onClose, onSend }: { visible: boolean; on
           <Button title={t('Send')} compact disabled={!strokes.length} loading={sending} onPress={() => void send()} />
         </Row>
       </View>
-    </Modal>
+    </ScreenModal>
   );
 }

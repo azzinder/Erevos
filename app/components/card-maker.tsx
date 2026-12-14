@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Image, KeyboardAvoidingView, Modal, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Image, KeyboardAvoidingView, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -31,6 +31,7 @@ import { useColors } from '../theme/context';
 import { BarcodeView } from './collection-pass';
 import { ErevosCamera } from './erevos-camera';
 import { Button, Chip, Field, Input, SectionTitle, Text } from './ui';
+import { ScreenModal } from './behind-lock';
 
 // Making a card, or changing one, in the Collection (lib/collection-card.ts): a full screen over
 // the Collection. Its name; its barcode, photographed or picked from the photos, or its number
@@ -179,7 +180,7 @@ export function CardMaker({ visible, place, folder, item, card, onClose, onSaved
 
   const room = Math.min(width - space.lg * 2, 480);
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
+    <ScreenModal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <KeyboardAvoidingView behavior="padding" style={[styles.screen, { backgroundColor: colors.ground, paddingTop: insets.top }]}>
         <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xl }]} keyboardShouldPersistTaps="handled">
           <View style={[styles.column, { width: room }]}>
@@ -253,7 +254,7 @@ export function CardMaker({ visible, place, folder, item, card, onClose, onSaved
           }}
         />
       ) : null}
-    </Modal>
+    </ScreenModal>
   );
 }
 

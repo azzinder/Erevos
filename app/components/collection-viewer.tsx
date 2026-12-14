@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { FlatList, Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { FlatList, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { fileSize } from '../lib/attachments';
@@ -29,6 +29,7 @@ import { NowPlayingScreen } from './collection-now-playing';
 import { PlayerControls, VideoScreen } from './collection-player';
 import { BackIcon, ChevronIcon, DownloadIcon, FileIcon, InfoIcon, PencilIcon, SendIcon, TrashIcon } from './icons';
 import { Button, Sheet, Text } from './ui';
+import { ScreenModal } from './behind-lock';
 
 // One file of the Collection looked at on its own (app/collection.tsx): a photo fills the screen,
 // to swipe to the next and to zoom (the chat's own photo zoom, components/attachment.tsx); a text
@@ -238,7 +239,7 @@ export function CollectionViewer({ items, start, canSend, onClose, onSend, onSav
   );
 
   return (
-    <Modal visible={shown && !!item} animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent supportedOrientations={['portrait', 'landscape-left', 'landscape-right']}>
+    <ScreenModal visible={shown && !!item} animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent supportedOrientations={['portrait', 'landscape-left', 'landscape-right']}>
       {item ? (
         <View style={[styles.screen, { backgroundColor: photo ? '#000000' : colors.ground }]}>
           {photo && WEB ? (
@@ -342,7 +343,7 @@ export function CollectionViewer({ items, start, canSend, onClose, onSend, onSav
           </Sheet>
         </View>
       ) : null}
-    </Modal>
+    </ScreenModal>
   );
 }
 

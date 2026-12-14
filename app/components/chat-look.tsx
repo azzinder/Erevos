@@ -5,7 +5,7 @@
 import { useNavigation } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useLayoutEffect, type ReactNode } from 'react';
-import { Modal, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { AppearanceEditor } from '../app/appearance';
 import { t } from '../lib/i18n';
@@ -17,6 +17,7 @@ import { ScreenBackdrop, useBackdropSpec } from './backdrop';
 import { BackIcon } from './icons';
 import { SwipeBack } from './swipe-back';
 import { Button, Row, Text, TextButton } from './ui';
+import { ScreenModal } from './behind-lock';
 
 // A chat on a screen of its own (a group, Chat with myself, a chat on Matrix, XMPP or Nostr) in its
 // own look, as a contact's chat is (app/chat.tsx): the chat tells its look (ChatLook) to the screen,
@@ -78,7 +79,7 @@ export function ChatLookSheet({ visible, onClose, name, chat }: { visible: boole
   // Only its Bubbles or Thread chosen (viewOnly): it still follows the app's look.
   const own = !!chat?.look && !chat.look.viewOnly;
   return (
-    <Modal visible={visible} animationType="slide" statusBarTranslucent onRequestClose={onClose}>
+    <ScreenModal visible={visible} animationType="slide" statusBarTranslucent onRequestClose={onClose}>
       <ScreenBackdrop>
         <View style={{ flex: 1, backgroundColor: colors.ground }}>
           <AppearanceEditor
@@ -99,7 +100,7 @@ export function ChatLookSheet({ visible, onClose, name, chat }: { visible: boole
           />
         </View>
       </ScreenBackdrop>
-    </Modal>
+    </ScreenModal>
   );
 }
 

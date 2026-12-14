@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { createContext, useContext, useId, useMemo, type ReactNode } from 'react';
-import { Modal, Platform, Pressable, StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { Platform, Pressable, StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
@@ -13,6 +13,7 @@ import { useTheme } from '../theme/context';
 
 import { KeyboardAwareScrollView, KeyboardPaddedView } from './keyboard';
 import { Text } from './ui';
+import { ScreenModal } from './behind-lock';
 
 // The first start's look, as its design of 26-11 has it (the mock's screens): a warm ground with
 // the edition's own light at the top, and faint stars in the dark only; glass cards; icon tiles in
@@ -493,7 +494,7 @@ export function StartSheet({ visible, onClose, children }: { visible: boolean; o
   const look = useStartLook();
   const insets = useSafeAreaInsets();
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
+    <ScreenModal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <LookContext.Provider value={look}>
         <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: look.scrim }}>
           <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('Close')} />
@@ -519,6 +520,6 @@ export function StartSheet({ visible, onClose, children }: { visible: boolean; o
           </View>
         </View>
       </LookContext.Provider>
-    </Modal>
+    </ScreenModal>
   );
 }

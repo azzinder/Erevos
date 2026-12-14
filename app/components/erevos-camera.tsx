@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Animated, AppState, Modal, PanResponder, PermissionsAndroid, Pressable, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
+import { Animated, AppState, PanResponder, PermissionsAndroid, Pressable, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -36,6 +36,7 @@ import { useMotion, useTheme } from '../theme/context';
 import { CameraGlyph, type CameraIconName } from './camera-icons';
 import { gradientStyle } from './glass';
 import { Button, Text } from './ui';
+import { ScreenModal } from './behind-lock';
 
 // Erevos's own camera, for the Collection (CameraPreview.kt, lib/collection-camera.ts): no other
 // app sees what it takes. A photo is taken into memory, drawn anew as a JPEG with nothing in it
@@ -597,7 +598,7 @@ export function ErevosCamera({
   const showCollection = !handOver && !recording;
 
   return (
-    <Modal
+    <ScreenModal
       visible={visible}
       animationType="slide"
       onRequestClose={close}
@@ -880,7 +881,7 @@ export function ErevosCamera({
           </View>
         </View>
       </View>
-    </Modal>
+    </ScreenModal>
   );
 }
 

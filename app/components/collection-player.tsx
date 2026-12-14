@@ -14,6 +14,7 @@ import { space, withAlpha } from '../theme/colors';
 import { useColors } from '../theme/context';
 import { BackIcon } from './icons';
 import { Button, Text } from './ui';
+import { ScreenModal } from './behind-lock';
 
 // The Collection's player (lib/collection-play.ts) as its screens show it: the controls of the list
 // playing under a file of music (components/collection-viewer.tsx), a bar on the Collection's screen
@@ -100,7 +101,7 @@ export function VideoScreen({ visible, onClose }: { visible: boolean; onClose: (
     onClose();
   };
   return (
-    <Modal visible={visible} animationType="fade" onRequestClose={close} statusBarTranslucent navigationBarTranslucent supportedOrientations={['portrait', 'landscape-left', 'landscape-right']}>
+    <ScreenModal visible={visible} animationType="fade" onRequestClose={close} statusBarTranslucent navigationBarTranslucent supportedOrientations={['portrait', 'landscape-left', 'landscape-right']}>
       <View style={styles.video}>
         {Video ? <Video style={StyleSheet.absoluteFill} /> : null}
         {DESK ? <View ref={box} style={StyleSheet.absoluteFill} /> : null}
@@ -122,7 +123,7 @@ export function VideoScreen({ visible, onClose }: { visible: boolean; onClose: (
           </Pressable>
         ) : null}
       </View>
-    </Modal>
+    </ScreenModal>
   );
 }
 

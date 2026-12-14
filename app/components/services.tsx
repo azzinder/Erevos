@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useRef, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type HostInstance } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type HostInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Logo } from '../lock/gate';
@@ -14,6 +14,7 @@ import { useStyles, useTheme } from '../theme/context';
 import { useGlassPane } from './glass-blur';
 import { PlusIcon } from './icons';
 import { font, greekUpper, Text } from './ui';
+import { ScreenModal } from './behind-lock';
 
 // The services on home (app/index.tsx): one button under the search says which part of the list
 // shows, with the services' signs, their messages not read and any that is not connected; it opens
@@ -213,7 +214,7 @@ export function Services({ services, hidden = [], current, onPick, onAdd, onRead
         <Chevron color={colors.textMuted} />
       </Pressable>
       )}
-      <Modal visible={open} transparent animationType="fade" onRequestClose={close} statusBarTranslucent>
+      <ScreenModal visible={open} transparent animationType="fade" onRequestClose={close} statusBarTranslucent>
         <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]} onPress={close} accessibilityLabel={t('Close')} />
         <View style={[styles.panel, { top, width: panel, left: (width - panel) / 2, maxHeight: height - top - insets.bottom - space.md }]}>
           <Text variant="heading" style={styles.panelTitle}>
@@ -353,7 +354,7 @@ export function Services({ services, hidden = [], current, onPick, onAdd, onRead
             </Pressable>
           ) : null}
         </View>
-      </Modal>
+      </ScreenModal>
     </>
   );
 }

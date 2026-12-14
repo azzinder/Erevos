@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useEffect, useRef, useState } from 'react';
-import { Animated, AppState, Modal, Platform, Pressable, ScrollView, View, type ViewStyle } from 'react-native';
+import { Animated, AppState, Platform, Pressable, ScrollView, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MORE_REACTIONS, REACTIONS } from '../lib/chat-parts';
@@ -14,6 +14,7 @@ import { useColors, useMotion } from '../theme/context';
 
 import { useGlassLift } from './glass';
 import { Sheet, Text } from './ui';
+import { ScreenModal } from './behind-lock';
 
 // A message's menu, opened by pressing and holding it, in a contact's chat (app/chat.tsx) and in a
 // group (components/group-chat.tsx): the message in a line, the reactions at a tap with more behind the last,
@@ -142,7 +143,7 @@ export function MessageMenu({ visible, onClose, line, way, mine, reaction, onRea
       : { backgroundColor: colors.surfaceAlt, boxShadow: `inset 0px 1px 0px ${withAlpha('#FFFFFF', 0.14)}, 0px 18px 40px ${withAlpha('#000000', 0.34)}` };
     const card: ViewStyle = { backgroundColor: colors.popover, borderRadius: 26, borderWidth: 1, borderColor: colors.border, boxShadow: `0px 14px 34px ${withAlpha('#000000', 0.3)}` };
     return (
-      <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
+      <ScreenModal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
         <View
           accessibilityViewIsModal
           onAccessibilityEscape={onClose}
@@ -190,7 +191,7 @@ export function MessageMenu({ visible, onClose, line, way, mine, reaction, onRea
             </Pressable>
           </ScrollView>
         </View>
-      </Modal>
+      </ScreenModal>
     );
   }
   return (

@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Image, Modal, PanResponder, Pressable, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
+import { Image, PanResponder, Pressable, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dragged, turnedCut, WHOLE, wholeCut, type Cut, type Grip, type Turn } from '../lib/photo-cut';
@@ -12,6 +12,7 @@ import { t } from '../lib/i18n';
 import { type CollectionItem } from '../lock/collection-data';
 import { space } from '../theme/colors';
 import { Button, Text } from './ui';
+import { ScreenModal } from './behind-lock';
 
 // Turning and cutting a photo of the Collection (lib/collection-edit.ts): the photo, held in
 // memory only, shown turned, with a frame to drag by its corners, or by its middle to move it.
@@ -125,7 +126,7 @@ export function CollectionEdit({ item, onClose, onSave }: { item: CollectionItem
   };
 
   return (
-    <Modal visible={item !== null} animationType="fade" onRequestClose={onClose} statusBarTranslucent>
+    <ScreenModal visible={item !== null} animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View style={[styles.screen, { paddingTop: insets.top + space.sm, paddingBottom: insets.bottom + space.sm }]}>
         <View style={styles.top}>
           <Button title={t('Cancel')} kind="secondary" compact onPress={onClose} />
@@ -185,7 +186,7 @@ export function CollectionEdit({ item, onClose, onSave }: { item: CollectionItem
           {t('Drag the corners to cut. The photo is saved as a new one; this one stays as it is.')}
         </Text>
       </View>
-    </Modal>
+    </ScreenModal>
   );
 }
 

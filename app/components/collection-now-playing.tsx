@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useEffect, useState } from 'react';
-import { FlatList, Image, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, Image, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -33,6 +33,7 @@ import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { useColors } from '../theme/context';
 import { BackIcon, MusicIcon } from './icons';
 import { Button, Chip, Text } from './ui';
+import { ScreenModal } from './behind-lock';
 
 // The player's screen: what plays now in the Collection (lib/collection-play.ts), opened from the
 // bar at the bottom of the Collection's screen while music plays, and from a file of music once it
@@ -54,7 +55,7 @@ export function NowPlayingScreen({ visible, onClose }: { visible: boolean; onClo
   // A station has no list to show.
   const list = state?.active && !stationPlaying() ? playingList() : [];
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
+    <ScreenModal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <View style={[styles.screen, { backgroundColor: colors.ground, paddingTop: insets.top }]}>
         <View style={styles.bar}>
           <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={t('Back')} hitSlop={8} style={styles.back}>
@@ -89,7 +90,7 @@ export function NowPlayingScreen({ visible, onClose }: { visible: boolean; onClo
           />
         ) : null}
       </View>
-    </Modal>
+    </ScreenModal>
   );
 }
 

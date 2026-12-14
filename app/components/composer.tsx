@@ -4,7 +4,7 @@
 
 import { useIsFocused } from 'expo-router';
 import { createContext, useContext, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
-import { ActivityIndicator, Animated, BackHandler, Easing, Keyboard, LayoutAnimation, Modal, Platform, Pressable, ScrollView, TextInput, View, useWindowDimensions, type AccessibilityActionEvent, type GestureResponderEvent, type NativeSyntheticEvent, type TextInputKeyPressEvent, type TextStyle, type HostInstance, type TextInputInstance } from 'react-native';
+import { ActivityIndicator, Animated, BackHandler, Easing, Keyboard, LayoutAnimation, Platform, Pressable, ScrollView, TextInput, View, useWindowDimensions, type AccessibilityActionEvent, type GestureResponderEvent, type NativeSyntheticEvent, type TextInputKeyPressEvent, type TextStyle, type HostInstance, type TextInputInstance } from 'react-native';
 
 import { MicGlow } from './mic-glow';
 import { FLIP_AWAY_MS, FLIP_BACK_MS, GLIDE_MS, quickOrder, tileColor, TILE_COLUMNS, quickTiles } from '../lib/composer-quick';
@@ -31,6 +31,7 @@ import { Rise } from './rise';
 import { BackIcon, BellIcon, CameraIcon, CheckIcon, ChevronIcon, CloseIcon, DictateIcon, FileIcon, LaterIcon, LockIcon, MicIcon, PencilIcon, PersonIcon, PhotoIcon, PlaceIcon, PlusIcon, PollIcon, QuietIcon, SendIcon, ShieldIcon, SmileIcon, SmsIcon, StopwatchIcon, TalkieIcon, VideoIcon } from './icons';
 import { dismissKeyboard } from './keyboard';
 import { buttonColors, Chip, fontStyle, Text, Toggle } from './ui';
+import { ScreenModal } from './behind-lock';
 
 // The message bar under a chat's thread, a contact's (app/chat.tsx) or a group's (components/group-chat.tsx):
 // one floating bar of glass with "+" for the panel under it, the field, the sticker button at the
@@ -1262,7 +1263,7 @@ export function Composer({
       {panelOpen && panel ? <QuickTiles.Provider value={{ tell: tellQuick, onBar, more, hide: hidePanel }}>{panel}</QuickTiles.Provider> : null}
       {/* Mounted only while open, so a bar holds no second recorder for it. */}
       {dictating ? <DictateSheet open onWords={dictated} onClose={() => setDictating(false)} /> : null}
-      <Modal visible={menuAt !== null} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setMenuAt(null)}>
+      <ScreenModal visible={menuAt !== null} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setMenuAt(null)}>
         {/* A light dim under the menu, so it reads over the thread. */}
         <Pressable style={{ flex: 1, backgroundColor: withAlpha('#000000', scheme === 'dark' ? 0.32 : 0.16) }} onPress={() => setMenuAt(null)} accessibilityLabel={t('Close')} />
         {menuAt ? (
@@ -1351,7 +1352,7 @@ export function Composer({
             </View>
           </View>
         ) : null}
-      </Modal>
+      </ScreenModal>
     </View>
   );
 }

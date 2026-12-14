@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type ListViewToken } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type ListViewToken } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { fileSize, readFile } from '../lib/attachments';
@@ -25,6 +25,7 @@ import { openLink } from './linked-text';
 import { MessageMenu, type MenuAction } from './message-menu';
 import { SwipeBack } from './swipe-back';
 import { Chip, Sheet, Text } from './ui';
+import { ScreenModal } from './behind-lock';
 
 // A chat's media, links and files, from its details (app/chat.tsx), each kind on its own, as
 // Telegram shows a chat's shared media (lib/chat-media.ts): the photos in a grid, the rest in
@@ -379,7 +380,7 @@ export function ChatMedia({ visible, items: found, name, onClose, onShow, start 
   };
 
   return (
-    <Modal visible={visible} animationType="slide" statusBarTranslucent onRequestClose={onClose}>
+    <ScreenModal visible={visible} animationType="slide" statusBarTranslucent onRequestClose={onClose}>
       <ScreenBackdrop>
         <SwipeBack onBack={onClose}>
           <View style={[styles.screen, { paddingTop: insets.top }]}>
@@ -457,7 +458,7 @@ export function ChatMedia({ visible, items: found, name, onClose, onShow, start 
       />
       <MessageMenu key={`menu-${menuTurn}`} visible={menuFor !== null} onClose={() => setMenuFor(null)} line={menuFor ? lineTitle(menuFor) || t('Photo') : ''} actions={menuFor ? menuActions(menuFor) : []} />
       <FileViewer file={viewing} uri={viewing ? photos[viewing.id] : undefined} onSave={(choose) => viewing && void save(viewing, choose)} onOpen={viewing ? () => openRefWith(viewing) : undefined} onClose={() => setViewing(null)} />
-    </Modal>
+    </ScreenModal>
   );
 }
 

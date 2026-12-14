@@ -6,7 +6,6 @@ import { Children, createContext, isValidElement, useContext, useEffect, useRef,
 import {
   ActivityIndicator,
   Animated,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -36,6 +35,7 @@ import { GlassBeside, GlassUnder, useGlassPane, useScreenBlurs } from './glass-b
 import { EyeIcon } from './icons';
 import { Rise } from './rise';
 import { KeyboardAvoidingView, KeyboardAwareScrollView } from './keyboard';
+import { ScreenModal } from './behind-lock';
 
 // The app's building blocks in the colours and shapes of the open look, as in LPHL FASOULI
 // (src/components/ui.tsx there): text, cards, buttons, chips, fields and sheets.
@@ -626,7 +626,7 @@ export function Sheet({ visible, onClose, title, children }: {
   }, [visible, moving, up]);
   const rise = up.interpolate({ inputRange: [0, 1], outputRange: [0, 480] });
   return (
-    <Modal visible={visible} transparent animationType={moving ? 'fade' : 'slide'} onRequestClose={onClose} statusBarTranslucent>
+    <ScreenModal visible={visible} transparent animationType={moving ? 'fade' : 'slide'} onRequestClose={onClose} statusBarTranslucent>
       {/* The sheet rises with the keyboard, so its fields stay in sight. One taller than the
           screen stops below the status bar and scrolls. */}
       <KeyboardAvoidingView
@@ -683,6 +683,6 @@ export function Sheet({ visible, onClose, title, children }: {
           </ScrollView>
         </Animated.View>
       </KeyboardAvoidingView>
-    </Modal>
+    </ScreenModal>
   );
 }

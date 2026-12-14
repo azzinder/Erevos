@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Animated, Image, Modal, PanResponder, Platform, Pressable, StyleSheet, View, type ImageStyle, type StyleProp, type TextStyle } from 'react-native';
+import { Animated, Image, PanResponder, Platform, Pressable, StyleSheet, View, type ImageStyle, type StyleProp, type TextStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { fileSize, readFile } from '../lib/attachments';
@@ -19,6 +19,7 @@ import type { FileRef } from '../lock/attachment-files';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { useColors, useStyles } from '../theme/context';
 import { Button, Row, Text } from './ui';
+import { ScreenModal } from './behind-lock';
 
 // Photos and files in a thread, a contact's (app/chat.tsx) or a group's (components/group-chat.tsx): each in
 // its bubble, and the one looked at on its own, to save. They are sent from the panel under the
@@ -267,7 +268,7 @@ export function FileViewer({ file, uri, onSave, onOpen, onClose, once = false }:
     </Row>
   );
   return (
-    <Modal
+    <ScreenModal
       visible={file !== null}
       animationType="fade"
       onRequestClose={onClose}
@@ -318,7 +319,7 @@ export function FileViewer({ file, uri, onSave, onOpen, onClose, once = false }:
           {tools}
         </View>
       ) : null}
-    </Modal>
+    </ScreenModal>
   );
 }
 

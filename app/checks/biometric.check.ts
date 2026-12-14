@@ -8,7 +8,7 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
@@ -655,4 +655,20 @@ test('a chat\'s thread shows only once it has found its end, and its last messag
   const rise = readFileSync(join(import.meta.dirname, '../components/rise.tsx'), 'utf8');
   assert.match(rise, /if \(!kind \|\| held\) return;/);
   assert.match(rise, /\}, \[held\]\);/);
+});
+
+test('no window of the space\'s screens shows over the password screen (#220)', () => {
+  const root = join(import.meta.dirname, '..');
+  const behind = readFileSync(join(root, 'components/behind-lock.tsx'), 'utf8');
+  assert.match(behind, /export const BehindLock = createContext\(false\);/);
+  assert.match(behind, /return <Modal visible=\{!!visible && !behind\} \{\.\.\.rest\} \/>;/);
+  const layout = readFileSync(join(root, 'app/_layout.tsx'), 'utf8');
+  assert.match(layout, /<BehindLock\.Provider value=\{!!locked\}>\n\s+<Stack/);
+  // Every Modal of a screen goes through ScreenModal; only the call screen, over all at the root, is a Modal itself.
+  for (const dir of ['app', 'components']) {
+    for (const name of readdirSync(join(root, dir))) {
+      if (!name.endsWith('.tsx') || name === 'behind-lock.tsx' || name === 'call-host.tsx') continue;
+      assert.doesNotMatch(readFileSync(join(root, dir, name), 'utf8'), /<Modal\b/, `${dir}/${name}`);
+    }
+  }
 });

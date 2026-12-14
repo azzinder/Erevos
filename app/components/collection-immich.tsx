@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
-import { BackHandler, FlatList, Image, Linking, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { BackHandler, FlatList, Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { immichAlbums, immichFolder, immichFolders, immichPage, immichPicture, playImmichVideo, type ImmichWho } from '../lib/collection-immich';
@@ -20,6 +20,7 @@ import { useColors } from '../theme/context';
 import { VideoScreen } from './collection-player';
 import { BackIcon, FolderIcon, PhotoIcon, VideoIcon } from './icons';
 import { Button, Chip, Input, Text } from './ui';
+import { ScreenModal } from './behind-lock';
 
 // The Collection's Immich tab (Collection settings, Show Immich in the Collection;
 // lib/collection-immich.ts): the photos and videos on the owner's Immich server, newest first, a
@@ -662,7 +663,7 @@ function Shown({ immich, tor, asset, onClose }: { immich: ImmichWho; tor: boolea
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [asset?.id, immich.url, immich.key, tor]);
   return (
-    <Modal visible={asset !== null} animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent supportedOrientations={['portrait', 'landscape-left', 'landscape-right']}>
+    <ScreenModal visible={asset !== null} animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent supportedOrientations={['portrait', 'landscape-left', 'landscape-right']}>
       <View style={styles.shown}>
         {uri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="contain" accessibilityIgnoresInvertColors accessibilityLabel={asset?.name} /> : null}
         {!uri ? (
@@ -681,7 +682,7 @@ function Shown({ immich, tor, asset, onClose }: { immich: ImmichWho; tor: boolea
           </View>
         ) : null}
       </View>
-    </Modal>
+    </ScreenModal>
   );
 }
 

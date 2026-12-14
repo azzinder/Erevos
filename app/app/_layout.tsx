@@ -4,6 +4,7 @@
 
 import { router, Stack, useGlobalSearchParams, useRootNavigationState, usePathname, type Href } from 'expo-router';
 import { InAppNoticeHost } from '../components/in-app-notice';
+import { BehindLock } from '../components/behind-lock';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, Linking, Platform, View } from 'react-native';
@@ -1007,6 +1008,8 @@ function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMov
         importantForAccessibility={locked ? 'no-hide-descendants' : 'auto'}
         accessibilityElementsHidden={!!locked}
       >
+      {/* Their own windows (a sheet, a menu) do not show over the password screen either. */}
+      <BehindLock.Provider value={!!locked}>
       <Stack
         key={`${space}-${lang}`}
         // A chat draws its own backdrop, in its own look (theme/chat-theme.tsx), and goes back by a
@@ -1055,6 +1058,7 @@ function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMov
         {/* The first start's steps in the space draw their own, with no way back past them but their own. */}
         <Stack.Screen name="first-steps" options={{ headerShown: false, gestureEnabled: false }} />
       </Stack>
+      </BehindLock.Provider>
       </View>
       {locked ? (
         <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: colors.ground }}>

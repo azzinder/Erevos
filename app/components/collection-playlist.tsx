@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useState, type ReactNode } from 'react';
-import { FlatList, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { fileSize } from '../lib/attachments';
@@ -16,6 +16,7 @@ import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { useColors } from '../theme/context';
 import { BackIcon, ChevronIcon, CloseIcon, MusicIcon, PencilIcon, PlusIcon, TrashIcon } from './icons';
 import { Button, Input, Sheet, Text } from './ui';
+import { ScreenModal } from './behind-lock';
 
 // A playlist of the Collection's music (lock/collection-data.ts playlists), kept sealed in the
 // place's catalogue: its files in the order the owner chose, played in that order (or shuffled)
@@ -98,7 +99,7 @@ export function PlaylistScreen({
   }
 
   return (
-    <Modal visible={playlist !== null} animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
+    <ScreenModal visible={playlist !== null} animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <View style={[styles.screen, { backgroundColor: colors.ground, paddingTop: insets.top }]}>
         <View style={styles.bar}>
           <Tap label={t('Back')} onPress={onClose}>
@@ -161,7 +162,7 @@ export function PlaylistScreen({
           <Button title={t('Save')} disabled={!renaming?.trim()} onPress={() => void saveName()} />
         </Sheet>
       </View>
-    </Modal>
+    </ScreenModal>
   );
 }
 

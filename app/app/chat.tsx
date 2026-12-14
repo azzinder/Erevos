@@ -5,7 +5,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { callChatChanged, lastLines, setCallChat } from '../lib/call-chat';
 import type { SlashCommand } from '../lib/slash-commands';
-import { AppState, BackHandler, Linking, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
+import { AppState, BackHandler, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { takeCall } from '../lib/call-handoff';
@@ -309,6 +309,7 @@ import { shownAnew } from '../lib/shown-anew';
 import { FIRST_LINES, SETTLE_MOST_MS, SETTLE_QUIET_MS } from '../lib/first-paint';
 import { forgetSealedPhotos } from '../components/sealed-photo';
 import { QuickAction, DetailRow, SearchStep, dayOf, dayText, clock, dayLabel, type RowActs, steadyActs, MessageLine, SmsLine, ImportedLine, makeStyles } from '../components/chat-thread-lines';
+import { ScreenModal } from '../components/behind-lock';
 
 // Chat with contacts, end-to-end encrypted (lib/e2e.ts), through the relay and, while their phone
 // is near, over the radio link too (lib/nearby.ts), where phones nearby may also carry a message
@@ -8401,7 +8402,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     <SwipeBack onBack={goBack}>
       <View style={panel ? styles.withPanel : styles.fill}>
       <View style={styles.container} onLayout={(event) => measured({ height: event.nativeEvent.layout.height })}>
-        <Modal visible={styling && shown} animationType="slide" statusBarTranslucent onRequestClose={() => setStyling(false)}>
+        <ScreenModal visible={styling && shown} animationType="slide" statusBarTranslucent onRequestClose={() => setStyling(false)}>
           <ScreenBackdrop>
             <View style={{ flex: 1, backgroundColor: colors.ground }}>
               <AppearanceEditor
@@ -8429,8 +8430,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               />
             </View>
           </ScreenBackdrop>
-        </Modal>
-        <Modal
+        </ScreenModal>
+        <ScreenModal
           visible={details && shown && !!selected && !panel}
           animationType="slide"
           statusBarTranslucent
@@ -8450,7 +8451,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               </View>
             </SwipeBack>
           </ScreenBackdrop>
-        </Modal>
+        </ScreenModal>
         <WebsiteLink
           visible={webLinking && shown && !hiddenKey && !!ownLink}
           onClose={() => setWebLinking(false)}
