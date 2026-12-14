@@ -15,7 +15,7 @@ import { contactLink, parseContact } from '../lib/contact-code';
 import { accountBundle, accountIdentity, accountSign, bundleVerify, canPq, canSign, isHeld, newAccount, pqOn, seal as coreSeal, setCore, type Core } from '../lib/core';
 import { fromBase64, fromBase64Url, randomBytes, setHardCost, toHex, utf8Encode } from '../lib/crypto';
 import { qrRows } from '../lib/qr';
-import { BlockedContactError, E2E, KEYS_LAST, NoKeyError, ONLINE, OPEN_EVERY, OPEN_RECENT, ONLINE_AFTER_WRITE, AGAIN_WITHIN, OwnCodeError, PREKEYS_EVERY, RESTART_AGAIN, staleFirst, toBase64Url, type Received } from '../lib/e2e';
+import { BlockedContactError, closedUntold, E2E, KEYS_LAST, NoKeyError, ONLINE, OPEN_EVERY, OPEN_RECENT, ONLINE_AFTER_WRITE, AGAIN_WITHIN, OwnCodeError, PREKEYS_EVERY, RESTART_AGAIN, staleFirst, toBase64Url, type Received } from '../lib/e2e';
 import { onShownEnded, placeSeenKey, placeShown, shownAt, spaceSeenKey, spaceShown } from '../lib/last-seen';
 import { giveLinkedName } from '../lib/linked-name';
 import { tookOf } from '../lib/queue-move';
@@ -1380,6 +1380,85 @@ t('opening tells, unasked, only recent contacts who show their time, at most eve
   alice.e2e.setLastSeen({ on: true, at: () => later });
   await alice.e2e.setHidden(bobId, true);
   assert.deepEqual(alice.e2e.openDue(later), []);
+});
+
+t('an Erevos that closes before a contact due to hear it opened was told says when it closed, once (#227)', async () => {
+  // Found due while it showed; or never looked at while it showed, as openDue would have found them.
+  const T = 1_800_000_000_000;
+  assert.equal(closedUntold(T + 5, T, T + 10), true);
+  assert.equal(closedUntold(T + 10, T, T + 10), true);
+  assert.equal(closedUntold(T - 5, T, T + 10), false);
+  assert.equal(closedUntold(T + 11, T, T + 10), false);
+  assert.equal(closedUntold(0, T, T + 10), false);
+  assert.equal(closedUntold(0, T, T + 10, T - 1000), true);
+  assert.equal(closedUntold(T - OPEN_EVERY + 20, T, T + 10, T - 1000), false);
+  assert.equal(closedUntold(T - OPEN_EVERY, T, T + 10, T - 1000), true);
+  assert.equal(closedUntold(0, T, T + 10, T - OPEN_RECENT - 1000), false);
+  const alice = await chat('space', 0);
+  const bob = await chat('space', 1);
+  const { identity: bobId } = await alice.e2e.addContact(bob.code, alice.from);
+  const aliceId = message(await bob.e2e.receive(alice.e2e.pending()[0].first)).identity;
+  await alice.e2e.firstSent(bobId);
+  await bob.e2e.acceptRequest(aliceId);
+  const since = Date.now() - 3 * 60 * 60_000;
+  let at = since - 60 * 60_000;
+  // Bob shows his time, so he is one to tell.
+  bob.e2e.setLastSeen({ on: true, at: () => since - 1000 });
+  alice.e2e.setLastSeen({ on: true, at: () => at });
+  message(await alice.e2e.receive((await bob.e2e.seal(aliceId, 'hi', bob.from)).packet));
+  // It shows: Bob is due, and waits his turn (lib/receiver.ts tellOpenLater).
+  at = since + 5_000;
+  assert.deepEqual(alice.e2e.openDue(since + 5_000), [bobId]);
+  // Closed twenty seconds in, before anything went to him: the closing tells him, once, when it closed.
+  const closed = since + 20_000;
+  at = closed;
+  assert.deepEqual(alice.e2e.closeDue(since, closed + 1), []);
+  assert.deepEqual(alice.e2e.closeDue(since, closed), [bobId]);
+  assert.deepEqual(alice.e2e.closeDue(since, closed), []);
+  message(await bob.e2e.receive((await alice.e2e.seal(bobId, '', alice.from, { got: [] })).packet));
+  assert.equal(bob.e2e.lastSeen(aliceId), closed);
+  // Shown again within the 15 minutes: not due as it opens, and its closing says nothing more.
+  const again = closed + 60_000;
+  at = again + 1_000;
+  assert.deepEqual(alice.e2e.openDue(again + 1_000), []);
+  at = again + 30_000;
+  assert.deepEqual(alice.e2e.closeDue(again, again + 30_000), []);
+  // Due again and told while it showed: as before, one told in its last minute hears nothing of the closing.
+  const third = closed + OPEN_EVERY + 60_000;
+  at = third;
+  assert.deepEqual(alice.e2e.openDue(third), [bobId]);
+  await alice.e2e.seal(bobId, '', alice.from, { got: [] });
+  at = third + 30_000;
+  assert.deepEqual(alice.e2e.closeDue(third, third + 30_000), []);
+  // Telling turned off meanwhile, or a chat that appears offline: nothing.
+  const fourth = third + OPEN_EVERY + 60_000;
+  at = fourth;
+  assert.deepEqual(alice.e2e.openDue(fourth), [bobId]);
+  at = fourth + 10_000;
+  alice.e2e.setLastSeen({ on: true, at: () => at, tells: false });
+  assert.deepEqual(alice.e2e.closeDue(fourth, fourth + 10_000), []);
+  alice.e2e.setLastSeen({ on: true, at: () => at });
+  await alice.e2e.setHidden(bobId, true);
+  assert.deepEqual(alice.e2e.closeDue(fourth, fourth + 10_000), []);
+  await alice.e2e.setHidden(bobId, false);
+  assert.deepEqual(alice.e2e.closeDue(fourth, fourth + 10_000), [bobId]);
+  // Open for three seconds, closed before any look found him due: the closing tells him, and counts as his turn.
+  const fifth = fourth + 10_000 + OPEN_EVERY + 60_000;
+  at = fifth + 3_000;
+  // Another's closing at that very moment is not its own, though its own time says the same: hidden
+  // chats closing over their space, which shows again from then. Nobody is told, and nobody's turn is taken.
+  alice.e2e.setLastSeen({ on: true, at: () => at, key: spaceSeenKey(0) });
+  assert.deepEqual(alice.e2e.closeDue(fifth, fifth + 3_000, placeSeenKey(0, 1)), []);
+  assert.deepEqual(alice.e2e.closeDue(fifth, fifth + 3_000, spaceSeenKey(0)), [bobId]);
+  assert.deepEqual(alice.e2e.closeDue(fifth, fifth + 3_000, spaceSeenKey(0)), []);
+  at = fifth + 60_000;
+  assert.deepEqual(alice.e2e.openDue(fifth + 60_000), []);
+  // One who shows no time of his own (he turned it off, and said so) is told nothing by a closing either.
+  bob.e2e.setLastSeen({ on: false, at: () => since });
+  message(await alice.e2e.receive((await bob.e2e.seal(aliceId, 'off', bob.from)).packet));
+  const sixth = fifth + 2 * OPEN_EVERY;
+  at = sixth + 3_000;
+  assert.deepEqual(alice.e2e.closeDue(sixth, sixth + 3_000), []);
 });
 
 t('a phone says it is open when it writes or answers, and a chat that appears offline holds its marks', async () => {

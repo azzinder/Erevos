@@ -54,7 +54,7 @@ export function placeChats(space: number, pocket: number, key: Uint8Array): Prom
     // Whether its contacts are told when the place was last open, and it is shown theirs: its own
     // setting and its own time, never its space's (lib/last-seen.ts).
     const data = await loadHiddenData(space, pocket, key).catch(() => null);
-    e2e.setLastSeen({ on: data?.lastSeen ?? true, at: () => shownAt(placeSeenKey(space, pocket)), tells: data?.tellOpen ?? true });
+    e2e.setLastSeen({ on: data?.lastSeen ?? true, at: () => shownAt(placeSeenKey(space, pocket)), key: placeSeenKey(space, pocket), tells: data?.tellOpen ?? true });
     const pieces: PiecePlace = { holder: hiddenHolder(pocket), space, key: key.slice() };
     // What waited too long among the pieces of photos it keeps goes.
     void sweepPieces(pieces).catch(() => undefined);
@@ -111,7 +111,7 @@ async function placeSeenChanged(space: number, pocket: number, key: Uint8Array):
   const was = opened.get(at(space, pocket));
   if (!was || !sameKey(was.key, key)) return;
   const data = await loadHiddenData(space, pocket, key).catch(() => null);
-  (await was.chats).e2e.setLastSeen({ on: data?.lastSeen ?? true, at: () => shownAt(placeSeenKey(space, pocket)), tells: data?.tellOpen ?? true });
+  (await was.chats).e2e.setLastSeen({ on: data?.lastSeen ?? true, at: () => shownAt(placeSeenKey(space, pocket)), key: placeSeenKey(space, pocket), tells: data?.tellOpen ?? true });
 }
 
 const forgets = new Set<(space?: number, pocket?: number) => void>();

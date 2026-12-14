@@ -1206,7 +1206,7 @@ These times are exact: when you go from your space to its hidden chats, or from 
 With **Say when I open and close Erevos** on (under **Last seen**, on unless you turn it off), opening Erevos also tells your
 contacts at once, without waiting for a message: only those you talked with in the last 30 days who show their own time
 too, each after a random wait of up to a minute, at most every 15 minutes, never a chat that appears offline or a
-message request. As Erevos closes, or its hidden chats do, those told while it was open are told at once when it
+message request. As Erevos closes, or its hidden chats do, those told while it was open, and those whose wait had not ended yet, are told at once when it
 closed, so their **last seen** is that time. The server then sees something go to them as you open and close Erevos, so it
 can tell when you do: turn it off
 and your time goes only with what goes to them anyway.

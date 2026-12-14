@@ -1297,7 +1297,7 @@ Com **Avisar quando eu abrir e fechar o Erevos** ligado (em **Visto por último*
 também avisa seus contatos na hora, sem esperar uma mensagem: só aqueles com quem você conversou nos últimos 30 dias e
 que também mostram o próprio horário, cada um depois de uma espera aleatória de até um minuto, no máximo a cada 15
 minutos, nunca uma conversa que aparece offline nem uma solicitação de mensagem. Quando o Erevos fecha, ou as
-conversas ocultas dele, quem foi avisado enquanto estava aberto fica sabendo na hora quando fechou, então o **Visto por
+conversas ocultas dele, quem foi avisado enquanto estava aberto, e quem ainda esperava o aviso, fica sabendo na hora quando fechou, então o **Visto por
 último** dele é esse horário. O servidor então vê algo ir para eles quando você abre e fecha o Erevos, então pode saber
 quando você faz isso: desligue, e seu horário vai só com o que já vai para
 eles de qualquer forma.

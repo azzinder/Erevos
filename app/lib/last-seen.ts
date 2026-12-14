@@ -43,9 +43,10 @@ function follow(now: number): void {
 
 /**
  * Calls `listener` each time a space or hidden place stops showing (the app went away, the password
- * screen came, or the hidden chats closed): its key, when it began to show and when it stopped, so
- * the contacts told meanwhile that it was open are told when it closed (E2E.closeDue). At once,
- * while a hidden place's chats are still open in memory. Until the function it gives is called.
+ * screen came, or hidden chats opened over their space or closed): its key, when it began to show
+ * and when it stopped, so the contacts told meanwhile that it was open are told when it closed
+ * (E2E.closeDue, which takes the key to know its own closing from another's). At once, while a
+ * hidden place's chats are still open in memory. Until the function it gives is called.
  */
 export function onShownEnded(listener: (key: string, since: number, at: number) => void): () => void {
   closedListeners.add(listener);

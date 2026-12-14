@@ -1253,7 +1253,7 @@ S uključenim **Javi kad otvorim i zatvorim Erevos** (ispod **Posljednji put vi�
 odmah javlja i tvojim kontaktima, bez čekanja poruke: samo onima s kojima si razgovarao u zadnjih 30 dana i koji i sami
 pokazuju svoje vrijeme, svakom nakon nasumičnog čekanja do jedne minute, najviše svakih 15 minuta, nikad razgovoru koji
 se prikazuje kao offline ni zahtjevu za poruku. Kad se Erevos zatvori, ili njegovi skriveni razgovori, oni kojima je javljeno dok je bio
-otvoren odmah saznaju kada se zatvorio, pa njihov **Posljednji put viđen** pokazuje to vrijeme. Server tada vidi da im
+otvoren, i oni čije čekanje još nije isteklo, odmah saznaju kada se zatvorio, pa njihov **Posljednji put viđen** pokazuje to vrijeme. Server tada vidi da im
 nešto ide kad otvoriš i zatvoriš Erevos, pa može znati kada to činiš: isključi ga, i tvoje vrijeme ide samo s onim što im ionako ide.
 
 Dok pišete kontaktu koji je prikazan na mreži, njegov razgovor prikazuje **piše…** ispod vašeg imena nekoliko sekundi,

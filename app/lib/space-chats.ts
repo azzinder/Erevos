@@ -52,7 +52,7 @@ export function spaceChats(): Promise<SpaceChats> {
       // Whether its contacts are told when it was last open, and it is shown theirs (lib/last-seen.ts).
       const data = await loadSpaceData(current.space, current.key).catch(() => null);
       const lastSeen = data?.lastSeen ?? true;
-      e2e.setLastSeen({ on: lastSeen, at: () => shownAt(spaceSeenKey(current.space)), tells: data?.tellOpen ?? true });
+      e2e.setLastSeen({ on: lastSeen, at: () => shownAt(spaceSeenKey(current.space)), key: spaceSeenKey(current.space), tells: data?.tellOpen ?? true });
       lastSeenNow = { of: current, on: lastSeen };
       const pieces: PiecePlace = { holder: 'space', space: current.space, key: current.key };
       // The space's value among the pieces' (lock/nostr-pieces-data.ts), so the file is there
@@ -87,7 +87,7 @@ export async function setLastSeen(on: boolean): Promise<void> {
   settingChanged('lastSeen', on);
   if (opened?.of === current) {
     const tells = (await loadSpaceData(current.space, current.key).catch(() => null))?.tellOpen ?? true;
-    (await opened.chats).e2e.setLastSeen({ on, at: () => shownAt(spaceSeenKey(current.space)), tells });
+    (await opened.chats).e2e.setLastSeen({ on, at: () => shownAt(spaceSeenKey(current.space)), key: spaceSeenKey(current.space), tells });
   }
 }
 
@@ -97,7 +97,7 @@ export async function setTellOpen(tells: boolean): Promise<void> {
   await updateSpaceData(current.space, current.key, { tellOpen: tells });
   if (opened?.of !== current) return;
   const on = (await loadSpaceData(current.space, current.key).catch(() => null))?.lastSeen ?? true;
-  (await opened.chats).e2e.setLastSeen({ on, at: () => shownAt(spaceSeenKey(current.space)), tells });
+  (await opened.chats).e2e.setLastSeen({ on, at: () => shownAt(spaceSeenKey(current.space)), key: spaceSeenKey(current.space), tells });
 }
 
 /** Whether the open space says when it was last open, once its chats opened; else null. */

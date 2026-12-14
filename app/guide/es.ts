@@ -1303,7 +1303,7 @@ Con **Avisar cuando abro y cierro Erevos** activado (bajo **Última vez**, activ
 contactos también lo saben al momento, sin esperar a un mensaje: solo aquellos con los que hablaste en los últimos 30
 días y que también muestran su propia hora, cada uno tras una espera aleatoria de hasta un minuto, como mucho cada 15
 minutos, nunca un chat que aparece desconectado ni una solicitud de mensaje. Al cerrarse Erevos, o sus chats
-ocultos, a quienes se avisó mientras estaba abierto se les dice al momento cuándo se cerró, así que su **Última vez** es
+ocultos, a quienes se avisó mientras estaba abierto, y a quienes aún esperaban el aviso, se les dice al momento cuándo se cerró, así que su **Última vez** es
 esa hora. El servidor ve entonces que algo va hacia ellos cuando abres y cierras Erevos, así que puede saber cuándo lo haces: apágalo y tu hora irá solo con lo que les llega de todos
 modos.
 

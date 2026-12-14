@@ -1368,7 +1368,7 @@ Avec **Dire quand j’ouvre et ferme Erevos** activé (sous **Vu pour la derniè
 aussitôt à tes contacts, sans attendre un message : seulement ceux avec qui tu as parlé ces 30 derniers jours et qui
 montrent aussi leur propre heure, chacun après une attente aléatoire d’au plus une minute, au plus toutes les 15
 minutes, jamais une discussion qui apparaît hors ligne ni une demande de message. Quand Erevos se ferme, ou ses
-discussions cachées, ceux qui ont été prévenus pendant qu’il était ouvert apprennent aussitôt quand il s’est fermé, donc
+discussions cachées, ceux qui ont été prévenus pendant qu’il était ouvert, et ceux dont l’attente n’était pas finie, apprennent aussitôt quand il s’est fermé, donc
 leur **Vu pour la dernière fois** est cette heure-là. Le serveur voit alors quelque chose partir vers eux quand tu ouvres et
 fermes Erevos, il peut donc savoir quand tu le fais : éteins-le, et ton heure ne part qu’avec
 ce qui leur part de toute façon.

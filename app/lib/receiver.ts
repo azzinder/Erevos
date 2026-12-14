@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { note, noteError } from './debug-log';
+import { note, noteAt, noteError, notePlace, type NotePlace } from './debug-log';
 import { loraLaterSend, sendLoraLater } from './lora-later';
 import { newTag, type Message, type Route } from '../lock/history';
 import type { QueueKind, QueuesData } from '../lock/queues-data';
@@ -143,6 +143,8 @@ let look: Promise<unknown> = Promise.resolve();
 const listeners = new Set<() => void>();
 // Whether the app shows on the screen: only then is a contact told this phone is open.
 let shows = true;
+// When it last began to show (it came to the front, or the password screen left).
+let shownSince = Date.now();
 // The waits at the relay under way, ended when the app shows or the chat opens, and how to look
 // again at once.
 const waits = new Set<AbortController>();
@@ -180,6 +182,7 @@ setShownCheck(() => shows);
 export function setAppShown(shown: boolean): void {
   const changed = shows !== shown;
   shows = shown;
+  if (changed && shown) shownSince = Date.now();
   if (changed) shownListeners.forEach((listener) => listener(shown));
   if (!shown) return;
   endWaits();
@@ -495,11 +498,12 @@ export function startReceiver(every?: number): () => void {
   hurry = now;
   // The space stopped showing: those told meanwhile that it was open hear when it closed
   // (E2E.closeDue). The chat screen, open on the space, tells them itself first; what it left is
-  // told here, at once where the relay is known, else with the next look.
-  const stopClosed = onShownEnded((_key, since, at) => {
+  // told here, at once where the relay is known, else with the next look. The log notes nothing of
+  // it (tellOpenLater says why).
+  const stopClosed = onShownEnded((key, since, at) => {
     setTimeout(() => {
       if (stopped || !chats) return;
-      const due = chats.e2e.closeDue(since, at);
+      const due = chats.e2e.closeDue(since, at, key);
       if (due.length === 0) return;
       for (const identity of due) state.answers.add(`${CONTACT_PREFIX}${identity}`);
       if (lastPlace) void sendReceipts(chats, lastPlace, state).catch(() => undefined);
@@ -984,17 +988,42 @@ export const OPEN_SPREAD = 60_000;
  * While the app shows, the contacts due to hear that it opened (E2E.openDue, Say when I open
  * Erevos) join `answers` each after a random wait up to OPEN_SPREAD, so they are told with the
  * next look, as one who asked would be, with "last seen" in it. Gone from the screen meanwhile, a
- * contact is told nothing.
+ * contact is told nothing here: the closing tells them when it closed (E2E.closeDue), so an Erevos
+ * open for less than their wait was open for them too. The log says how many were due and, once
+ * the last wait ended, how many of them joined (numbers only): both in the space that was open as
+ * they were found due, noted as it was then (lib/debug-log.ts notePlace), so hidden chats or
+ * another space opened within the wait leave neither half of the pair, nor their own numbers, in a
+ * log. And only of those found as Erevos began to show (OPEN_NOTED): while it shows, a space's
+ * contacts are found again every OPEN_EVERY unless its hidden chats are open, so those lines, noted
+ * each time, would say by the one that is missing when hidden chats were. For the same reason the
+ * closing notes nothing (E2E.closeDue): a space whose hidden chats opened over it told its contacts
+ * then, with Erevos in front and unlocked, so a line then would say they opened, and a line only
+ * as Erevos goes away would say it by being missing, or by its number. `spread`: the longest wait
+ * (the checks give a short one); `now`: for the checks.
  */
-export function tellOpenLater(e2e: E2E, answers: Set<string>): void {
+export function tellOpenLater(e2e: E2E, answers: Set<string>, spread = OPEN_SPREAD, now = Date.now()): void {
   if (!shows) return;
-  for (const identity of e2e.openDue()) {
-    const wait = new DataView(randomBytes(4).buffer).getUint32(0) % OPEN_SPREAD;
+  const due = e2e.openDue();
+  if (due.length === 0) return;
+  const place: NotePlace = now - shownSince <= OPEN_NOTED ? notePlace() : { of: null, noted: false };
+  noteAt(place, 'seen', 'open-due', { n: due.length });
+  let left = due.length;
+  let joined = 0;
+  for (const identity of due) {
+    const wait = new DataView(randomBytes(4).buffer).getUint32(0) % Math.max(1, spread);
     setTimeout(() => {
-      if (shows) answers.add(`${CONTACT_PREFIX}${identity}`);
+      if (shows) {
+        answers.add(`${CONTACT_PREFIX}${identity}`);
+        joined += 1;
+      }
+      left -= 1;
+      if (left === 0) noteAt(place, 'seen', 'open-told', { n: joined, of: due.length });
     }, wait);
   }
 }
+
+/** How long after Erevos began to show the contacts found due to hear that it opened are noted in the log (tellOpenLater). */
+export const OPEN_NOTED = 30_000;
 
 // Tells contacts' phones which of their messages came, and, while the app shows, that this phone
 // is open, as the ones who asked wait to hear. What the relay cannot take now is told with the

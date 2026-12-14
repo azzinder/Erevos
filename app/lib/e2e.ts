@@ -389,6 +389,18 @@ const OPEN_SHOWN = 60_000;
 /** A contact told this lately that the app was open is not told again that it closed (E2E.closeDue). */
 export const CLOSE_QUIET = 60_000;
 
+/**
+ * Whether a contact told nothing while the app showed, from `since` until it closed at `at` (ms),
+ * hears instead when it closed (E2E.closeDue). One found due to hear that it opened while it showed
+ * (`found`, when openDue last found them, 0 for never), whose wait had not ended; and, as it may
+ * close before any look found them (open for a moment), one openDue would have found: who said
+ * their own time (`seenAt`) within OPEN_RECENT, and was not found within OPEN_EVERY.
+ */
+export function closedUntold(found: number, since: number, at: number, seenAt = 0): boolean {
+  if (found > 0 && found >= since && found <= at) return true;
+  return seenAt > 0 && seenAt >= at - OPEN_RECENT && at - found >= OPEN_EVERY;
+}
+
 // A conversation whose other side said its Erevos reads post-quantum messages (Message.pq), with the
 // post-quantum ratchet on (lib/core.ts canPq, docs/spqr.md). One passed on with no conversation of
 // its own (a linked device's, through the phone), or a core that cannot, stays as it was.
@@ -1159,7 +1171,7 @@ export class E2E {
   // Whether this chat says when its space was last open, and is shown its contacts' (lib/last-seen.ts):
   // null, as for hidden chats, says nothing and shows nothing. And the time last said to each
   // contact, only in memory, so one who asks while the app is away is answered only with a newer one.
-  private seenWay: { on: boolean; at: () => number; tells?: boolean } | null = null;
+  private seenWay: { on: boolean; at: () => number; tells?: boolean; key?: string } | null = null;
   // When each contact was last told, unasked, that the app opened (openDue).
   private readonly openTold = new Map<string, number>();
   private readonly seenTold = new Map<string, number>();
@@ -2261,10 +2273,11 @@ export class E2E {
 
   /**
    * Says whether this chat tells its contacts when its space was last open (`on`), with when that was
-   * (`at`), and is shown theirs: the space's own chat only (lib/last-seen.ts). Null, as hidden chats
-   * keep it, says nothing and shows nothing.
+   * (`at`), and is shown theirs: the space's own chat only (lib/last-seen.ts). `key`: which space or
+   * hidden place it is the chat of (spaceSeenKey, placeSeenKey), so it knows its own closing from
+   * another's (closeDue). Null, as hidden chats keep it, says nothing and shows nothing.
    */
-  setLastSeen(way: { on: boolean; at: () => number; tells?: boolean } | null): void {
+  setLastSeen(way: { on: boolean; at: () => number; tells?: boolean; key?: string } | null): void {
     this.seenWay = way;
   }
 
@@ -2289,18 +2302,34 @@ export class E2E {
    * The contacts to tell, unasked, that this chat's space or hidden place closed at `at` (Say when I
    * open Erevos), having shown since `since` (lib/last-seen.ts onShownEnded): those told while it
    * showed that it was open, unless they heard it in the last CLOSE_QUIET, so their "last seen" is
-   * when it closed. None when it is another's that closed, or "last seen" or telling is off; never
-   * a chat that appears offline, nor a request. Each is taken as told at `at`.
+   * when it closed; and those due to hear that it opened (openDue) whom nothing reached before it
+   * closed, as their wait had not ended (lib/receiver.ts tellOpenLater) or no look had found them
+   * yet (closedUntold), so an Erevos open only for a moment was open for them too. None when it is
+   * another's that closed, or "last seen" or telling is off; never a chat that appears offline, nor
+   * a request. Another's: by the key of what closed (`key`) where it is given and this chat knows
+   * its own, as the one that shows next was last open at the same `at` (hidden chats closing over
+   * their space); and by its time, which is `at` only for the one that closed then and has not
+   * shown again. Each is taken as told at `at`.
    */
-  closeDue(since: number, at: number): string[] {
+  closeDue(since: number, at: number, key?: string): string[] {
     const way = this.seenWay;
-    if (!way?.on || way.tells === false || way.at() !== at) return [];
-    const due = this.data.contacts
-      .filter((c) => {
-        const told = this.seenTold.get(c.identity) ?? 0;
-        return !c.hide && !c.request && told >= since && told < at - CLOSE_QUIET;
-      })
-      .map((c) => c.identity);
+    if (!way?.on || way.tells === false) return [];
+    if (key !== undefined && way.key !== undefined && way.key !== key) return [];
+    if (way.at() !== at) return [];
+    const due: string[] = [];
+    for (const c of this.data.contacts) {
+      if (c.hide || c.request) continue;
+      const told = this.seenTold.get(c.identity) ?? 0;
+      if (told >= since) {
+        if (told < at - CLOSE_QUIET) due.push(c.identity);
+        continue;
+      }
+      // Told nothing while it showed: the closing says it instead, and counts as their turn (OPEN_EVERY).
+      const found = this.openTold.get(c.identity) ?? 0;
+      if (!closedUntold(found, since, at, c.seenAt ?? 0)) continue;
+      if (found < since) this.openTold.set(c.identity, at);
+      due.push(c.identity);
+    }
     for (const identity of due) this.seenTold.set(identity, at);
     return due;
   }

@@ -7,8 +7,10 @@ import { test } from 'node:test';
 
 import { linkKind } from '../lib/link-kind';
 import { randomBytes } from '../lib/crypto';
-import { chatsNoted, cleanError, debugLogEntries, debugLogHidden, debugLogOn, debugLogText, FILE, moreText, note, noteError, noteStall, openDebugLog, setDebugLog, stallOf, STALL_EVERY_MS } from '../lib/debug-log';
+import { chatsNoted, cleanError, debugLogEntries, debugLogHidden, debugLogOn, debugLogText, FILE, moreText, note, noteAt, noteError, notePlace, noteStall, openDebugLog, setDebugLog, stallOf, STALL_EVERY_MS } from '../lib/debug-log';
+import type { E2E } from '../lib/e2e';
 import { readFile } from '../lib/files';
+import { OPEN_NOTED, setAppShown, tellOpenLater } from '../lib/receiver';
 import { setCurrentSpace } from '../lock/keys';
 
 // The log for testing (lib/debug-log.ts): off unless turned on, the open space's own, nothing of
@@ -158,6 +160,84 @@ test('nothing a chat does is noted while hidden chats are open, and what pairs s
     await setDebugLog(false);
   } finally {
     close();
+  }
+});
+
+test('what notes twice with a wait between notes both where it began, or neither, and never in another space (#227)', async () => {
+  const lines = () => debugLogEntries().map(([, area, what, more]) => `${area} ${what}${more ? ` ${more}` : ''}`);
+  // A chat with this many contacts due to hear that it opened (E2E.openDue), and nothing else.
+  const due = (n: number) => ({ openDue: () => Array.from({ length: n }, (_, i) => `contact-${i}`) }) as unknown as E2E;
+  // Erevos comes to the front, or the password screen leaves.
+  const front = () => {
+    setAppShown(false);
+    setAppShown(true);
+  };
+  const close = await openSpace(4, randomBytes(32));
+  let place = notePlace();
+  try {
+    await setDebugLog(true);
+    // Asked with no hidden chats open: its second note comes though they opened meanwhile.
+    place = notePlace();
+    noteAt(place, 'seen', 'open-due', { n: 2 });
+    debugLogHidden(true);
+    noteAt(place, 'seen', 'open-told', { n: 2, of: 2 });
+    // Asked while they are open: neither, though they closed meanwhile.
+    const hidden = notePlace();
+    noteAt(hidden, 'seen', 'open-due', { n: 9 });
+    debugLogHidden(false);
+    noteAt(hidden, 'seen', 'open-told', { n: 9, of: 9 });
+    assert.deepEqual(lines(), ['log on', 'seen open-due n=2', 'seen open-told n=2 of=2']);
+
+    // Telling contacts that Erevos opened (lib/receiver.ts tellOpenLater): how many were due as it
+    // began to show, and how many joined once their waits ended.
+    front();
+    const answers = new Set<string>();
+    tellOpenLater(due(3), answers, 1);
+    await settle();
+    assert.equal(answers.size, 3);
+    assert.deepEqual(lines().slice(3), ['seen open-due n=3', 'seen open-told n=3 of=3']);
+    // The space's contacts found due, and hidden chats opened within the wait: the pair is whole.
+    front();
+    tellOpenLater(due(1), new Set(), 1);
+    debugLogHidden(true);
+    await settle();
+    assert.deepEqual(lines().slice(5), ['seen open-due n=1', 'seen open-told n=1 of=1']);
+    // Hidden chats' own contacts found due, and the hidden chats closed within the wait: nothing, not their numbers either.
+    front();
+    tellOpenLater(due(7), new Set(), 1);
+    debugLogHidden(false);
+    await settle();
+    assert.equal(lines().length, 7);
+    // Found due again later while Erevos shows, as a space's contacts are every 15 minutes unless
+    // its hidden chats are open: told all the same, and nothing noted, so no line is ever missing
+    // for when they were open.
+    const later = new Set<string>();
+    tellOpenLater(due(2), later, 1, Date.now() + OPEN_NOTED + 1);
+    await settle();
+    assert.equal(later.size, 2);
+    assert.equal(lines().length, 7);
+    // Still within that time of its beginning to show: noted.
+    front();
+    tellOpenLater(due(2), new Set(), 1, Date.now() + OPEN_NOTED - 1_000);
+    await settle();
+    assert.deepEqual(lines().slice(7), ['seen open-due n=2', 'seen open-told n=2 of=2']);
+    // Found due here, with the waits ending once another space is open.
+    front();
+    tellOpenLater(due(5), new Set(), 40);
+    assert.deepEqual(lines().slice(9), ['seen open-due n=5']);
+  } finally {
+    close();
+  }
+  // Another space opened meanwhile: what began in the first notes nothing in its log.
+  const other = await openSpace(5, randomBytes(32));
+  try {
+    await setDebugLog(true);
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    noteAt(place, 'seen', 'open-told', { n: 2, of: 2 });
+    assert.deepEqual(lines(), ['log on']);
+    await setDebugLog(false);
+  } finally {
+    other();
   }
 });
 

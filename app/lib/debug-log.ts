@@ -260,7 +260,8 @@ async function write(state: NonNullable<typeof open>): Promise<void> {
  * Whether what a chat does is noted now: no hidden chats are open. What says nothing of any chat
  * (Erevos coming to the front or going behind, a crash, a backup) is noted all the same (`always`),
  * so that what is missing does not say hidden chats were open. Asked once at the start of what
- * notes twice (a question and its answer), and given to both, so the pair stays whole.
+ * notes twice (a question and its answer), and given to both, so the pair stays whole; with a wait
+ * between the two, where it is noted is asked with it (notePlace).
  */
 export function chatsNoted(): boolean {
   return hiddenOpen === 0;
@@ -291,6 +292,27 @@ export function note(area: string, what: string, more?: LogMore, noted = chatsNo
   } catch {
     // The log never stands in the way of what it notes.
   }
+}
+
+/**
+ * Where a note would go now: the open space, and whether what a chat does is noted in it
+ * (chatsNoted). Asked once at the start of what notes more than once with a wait between, and given
+ * to each note (noteAt): so the pair stays whole whatever opens meanwhile, and what began in one
+ * space never ends in another's log.
+ */
+export type NotePlace = { of: { space: number } | null; noted: boolean };
+
+export function notePlace(): NotePlace {
+  return { of: current(), noted: chatsNoted() };
+}
+
+/**
+ * Notes as note does, where `place` was asked (notePlace): in that space's log while it is still
+ * the one open, noted as it was then; nowhere once another space, or none, is open.
+ */
+export function noteAt(place: NotePlace, area: string, what: string, more?: LogMore): void {
+  if (!place.noted || !place.of || current() !== place.of) return;
+  note(area, what, more, true);
 }
 
 // Notes made on the password screen, with no space open (noteWhileLocked), for the next space opened.

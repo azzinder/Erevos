@@ -12,6 +12,11 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **«Last seen» also counts a short look** (#227): with **Last seen** and **Say when I open and close Erevos**
+  on, each contact is told that Erevos opened after a random wait of up to a minute. Closed before that wait
+  ended, Erevos told them nothing, and did not try again for 15 minutes, so their «last seen» of you stayed at
+  an older time. Now, as it closes, those still waiting are told when it closed, as those already told are. The
+  debug log notes how many were due and how many were told, in numbers only. Not tried on a phone yet.
 - **The search on home closes by itself** (#225): when you open a chat or a message it found, or anything else
   from home, the search is closed by the time you come back, and home is whole again, with its tiles and its bar;
   before, it stayed open until ✕. Opened and left with nothing in it, it closes as the keyboard leaves its field,
