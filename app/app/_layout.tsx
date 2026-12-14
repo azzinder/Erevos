@@ -142,8 +142,14 @@ callAudio?.noCookies?.();
 // (lib/relock-after.ts), 30 seconds until then. Read as it is each time.
 void loadRelockAfter();
 // The time as it counts now: «At once» waits as 30 seconds did while Erevos itself opened the
-// phone's photos, camera or files (lib/picking.ts), so attaching never asks the password.
-const lockAfterNow = () => (relockAfter() === 0 && isPicking() ? RELOCK_DEFAULT : relockAfter());
+// phone's photos, camera or files (lib/picking.ts), or left for them, so attaching never asks the password.
+// Whether Erevos went to the background while it picked: a pick may end (its promise settled, as
+// with one cancelled) before Erevos is in front again, so the return goes by how it left too.
+let leftPicking = false;
+AppState.addEventListener('change', (state) => {
+  if (state === 'background') leftPicking = isPicking();
+});
+const lockAfterNow = () => (relockAfter() === 0 && (isPicking() || leftPicking) ? RELOCK_DEFAULT : relockAfter());
 // «At once» on Android counts only once Erevos is out of sight, as the phone's cover says
 // (lib/curtain.ts): a dialog over it, as a permission's, leaves it in sight and locks nothing.
 const onlyOutOfSight = () => lockAfterNow() === 0 && Platform.OS === 'android' && hasCurtain();

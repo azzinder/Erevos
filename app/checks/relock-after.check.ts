@@ -25,7 +25,11 @@ test('the lock, its cover, the Collection and the names read the time chosen, ea
   assert.doesNotMatch(layout, /RELOCK_AFTER_MS|30_000/);
   // As it counts now (lockAfterNow): «At once» waits as 30 seconds did while Erevos itself picks a
   // photo or file, and on Android only once Erevos is out of sight, never under a dialog.
-  assert.match(layout, /const lockAfterNow = \(\) => \(relockAfter\(\) === 0 && isPicking\(\) \? RELOCK_DEFAULT : relockAfter\(\)\);/);
+  assert.match(layout, /const lockAfterNow = \(\) => \(relockAfter\(\) === 0 && \(isPicking\(\) \|\| leftPicking\) \? RELOCK_DEFAULT : relockAfter\(\)\);/);
+  // How it left counts on its return too: a pick may settle before Erevos is in front again. Kept
+  // at the module's own listener, made before any screen's, so it is set before they ask.
+  assert.match(layout, /let leftPicking = false;\nAppState\.addEventListener\('change', \(state\) => \{\n\s+if \(state === 'background'\) leftPicking = isPicking\(\);\n\}\);/);
+  assert.ok(layout.indexOf('let leftPicking') < layout.indexOf('export default'));
   assert.match(layout, /const onlyOutOfSight = \(\) => lockAfterNow\(\) === 0 && Platform\.OS === 'android' && hasCurtain\(\);/);
   assert.equal(layout.match(/lockAfterNow\(\)/g)?.length, 7);
   assert.match(layout, /const after = onlyOutOfSight\(\) \? RELOCK_DEFAULT : lockAfterNow\(\);\n\s+forgetKnownNamesAfter\(after\);\n\s+collectionLockAfter\(after\);/);
