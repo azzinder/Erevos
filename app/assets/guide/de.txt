@@ -148,8 +148,8 @@ Jeder Chat öffnet sich bei seiner letzten Nachricht, mit der Nachrichtenleiste 
 SMS-Unterhaltungen| und Gruppen}{+ ebenso wie die Chats mit Matrix, XMPP und Nostr}. Ein wenig nach oben gescrollt, erscheinen unten rechts
 runde Pfeile, in jedem von ihnen: Der obere geht zum Anfang des Chats, der untere zurück zu seinem Ende. Dazwischen geht,
 wenn beim Öffnen des Chats einige Nachrichten neu waren, ein Doppelhaken zur ersten davon, dorthin, wo du aufgehört hast,
-solange diese Nachricht nicht im Bild ist. Vom Anfang aus holt **Spätere Nachrichten zeigen**, unter dem Angezeigten,
-weitere; eine Nachricht schreiben oder der untere Pfeil führt zurück zum Ende.
+solange diese Nachricht nicht im Bild ist. Vom Anfang aus kommen spätere Nachrichten von selbst, während du nach unten scrollst;
+eine Nachricht schreiben oder der untere Pfeil führt zurück zum Ende.
 
 **Warum:** Ein langer Chat öffnet sich bei seinen neuesten Nachrichten, damit er sofort aufgeht: Alles auf einmal zu
 zeichnen wäre langsam, vor allem auf älteren Telefonen. Versteckte Chats sind von der Suche des Startbildschirms

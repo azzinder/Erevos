@@ -141,7 +141,7 @@ razgovori|
 i grupe}{+, kao i razgovori preko Matrixa, XMPP-a i Nostra}. Kad malo listate prema gore, dolje desno pojavljuju se
 okrugle strelice, u svakom od njih: gornja vodi na početak razgovora, a donja nazad na njegov kraj. Između njih, ako je
 pri otvaranju razgovora bilo novih poruka, dvostruka kvačica vodi na prvu od njih, tamo gdje je stalo, dok ta poruka nije
-na ekranu. Od početka, **Prikaži kasnije poruke**, ispod onoga što je prikazano, donosi još; pisanje poruke ili donja
+na ekranu. Od početka, kasnije poruke dolaze same dok listate prema dolje; pisanje poruke ili donja
 strelica vraćaju na kraj.
 
 **Zašto:** dug razgovor se otvara na posljednjim porukama da bi se otvorio odmah: iscrtavanje cijelog razgovora

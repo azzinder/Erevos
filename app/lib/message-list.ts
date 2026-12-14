@@ -120,6 +120,18 @@ export function heldOffset(offset: number, seen: number, height: number): number
 }
 
 /**
+ * How often the list says where it is scrolled, in ms. On a phone, every frame: React Native lets go
+ * of a scroll said sooner after the last one than this (ReactScrollViewHelper.emitScrollEvent holds
+ * back while `throttle >= max(17, ms since the last)`), which 16 never is. One let go is not said
+ * again: a scroll the list does itself with no animation (back to its end as its rows are laid out,
+ * after ↓ in a list drawn short of it) has no last word of its own, so the list went on believing it
+ * was where keeping its place had just put it, and ↓ stayed though it was at its end (FABLE! φ6).
+ * In a browser every scroll is said in the end, and what is in sight is read from the page each time.
+ */
+export const SCROLL_SAID_PHONE = 16;
+export const SCROLL_SAID_WEB = 100;
+
+/**
  * Where the list is read once rows asked for after the last drawn have come, on a phone, before it
  * says so itself. It keeps what is read in place as they come (maintainVisibleContentPosition) by
  * scrolling as far as they are tall (`grew`), and says so in a scroll event that comes after its new

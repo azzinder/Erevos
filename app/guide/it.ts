@@ -145,7 +145,7 @@ Ogni chat si apre sul suo ultimo messaggio, con la barra dei messaggi sotto: le 
 conversazioni SMS| e i gruppi}{+, come le chat Matrix, XMPP e Nostr}. Se scorri un po’ verso l’alto, in basso a destra compaiono frecce
 rotonde, in ognuna: quella in alto va all’inizio della chat, quella in basso torna alla fine. In mezzo, se all’apertura
 c’erano messaggi nuovi, una doppia spunta va al primo di essi, dove avevi lasciato, finché quel messaggio non si vede.
-Dall’inizio, **Mostra i messaggi successivi**, sotto quello che si vede, ne porta altri; scrivere un messaggio, o la
+Dall’inizio, i messaggi successivi arrivano da soli mentre scorri verso il basso; scrivere un messaggio, o la
 freccia in basso, riporta alla fine.
 
 **Perché:** una chat lunga si apre ai suoi ultimi messaggi così si apre subito: disegnarla tutta in una volta sarebbe

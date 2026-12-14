@@ -140,7 +140,7 @@ conversations|
 and groups}{+, and the Matrix, XMPP and Nostr chats} alike. Scrolled up a little, round arrows show at the lower right in
 each of them: the upper one goes to the chat's start, the lower one back to its end. Between them, when some messages
 were new as you opened the chat, a double tick goes to the first of those, where you left off, for as long as that
-message is out of sight. From the start, **Show later messages**, under what shows, brings more; writing a message, or
+message is out of sight. From the start, later messages come by themselves as you scroll down; writing a message, or
 the lower arrow, goes back to the end.
 
 **Why:** a long chat opens at its latest messages so that it opens at once: drawing all of it at a time would be slow,

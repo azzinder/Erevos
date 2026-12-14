@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { FIRST_LINES } from '../lib/first-paint';
-import { AFTER_ROWS, afterRows, AT_END, awayOf, drawnIndex, drawnMore, drawnTo, FIRST_ROWS, guessOffset, heldOffset, isNear, jumpRows, keepsPlace, KEPT_MOST, KEPT_PAST, keptRows, KEY_LINE, KEY_PAGE, keyStep, MORE_ROWS, NEAR_ROWS, nearRows, ROW_LEAST, offsetAfterMore, wantsMore } from '../lib/message-list';
+import { AFTER_ROWS, afterRows, AT_END, awayOf, drawnIndex, drawnMore, drawnTo, FIRST_ROWS, guessOffset, heldOffset, isNear, jumpRows, keepsPlace, KEPT_MOST, KEPT_PAST, keptRows, KEY_LINE, KEY_PAGE, keyStep, MORE_ROWS, NEAR_ROWS, nearRows, ROW_LEAST, offsetAfterMore, SCROLL_SAID_PHONE, SCROLL_SAID_WEB, wantsMore } from '../lib/message-list';
 import type { ChatLine } from '../lib/sms-chat';
 import { lineKey, messageKey, rowKeyOf, threadRows } from '../lib/thread-rows';
 
@@ -136,6 +136,25 @@ test('on a phone, rows that came after the last drawn are counted before the lis
   assert.match(list, /const grew = moreComes\.current \? height - at\.current\.height : 0;\n\s*if \(grew > 0\) moreComes\.current = false;/);
   assert.match(list, /offset: at\.current\.seen > 0 \? offsetAfterMore\(at\.current\.offset, grew, at\.current\.seen, height\) : at\.current\.offset \};\n\s*placed\(\);/);
   assert.match(list, /at\.current = \{ offset: contentOffset\.y, seen: layoutMeasurement\.height, height: contentSize\.height \};\n\s*moreComes\.current = false;\n\s*placed\(\);/);
+});
+
+test('on a phone every scroll is said, so the list knows where its own scrolls left it (↓ in a list drawn short of its end)', () => {
+  // React Native lets go of a scroll said sooner after the last than the throttle: `throttle >= max(17, since)`.
+  const letGo = (throttle: number, since: number) => throttle >= Math.max(17, since);
+  // At 100 ms, the list's own scroll back to its end, 30 ms after keeping its place said one, was let go (FABLE! φ6).
+  assert.equal(letGo(100, 30), true);
+  // At 16 none is, however soon after the last.
+  for (const since of [0, 1, 8, 16, 17, 30, 99]) assert.equal(letGo(SCROLL_SAID_PHONE, since), false, String(since));
+  assert.equal(SCROLL_SAID_PHONE, 16);
+  // In a browser the rows in sight are read from the page at each one, and the last is always said: not each frame.
+  assert.ok(SCROLL_SAID_WEB >= 50);
+  const list = read('components/message-list.tsx');
+  assert.match(list, /scrollEventThrottle=\{Platform\.OS === 'web' \? SCROLL_SAID_WEB : SCROLL_SAID_PHONE\}/);
+  assert.doesNotMatch(list, /scrollEventThrottle=\{\d+\}/);
+  // Rows that came are counted only for rows the list asked for itself: drawn anew for a jump or to its end, not.
+  assert.match(list, /const drawTo = useCallback\(\(to: number, kept = FIRST_ROWS\) => \{\n\s+const \{ rows: all, count: n, keyOf: key \} = now\.current;\n\s+moreComes\.current = false;/);
+  assert.match(list, /toEnd\.current = true;\n\s+moreComes\.current = false;\n\s+endUntil\.current = Date\.now\(\) \+ 500;/);
+  assert.ok(list.indexOf('const moreComes = useRef(false);') < list.indexOf('const drawTo = useCallback('));
 });
 
 test('on the web the rows in sight stay laid out as more are drawn after the last', () => {
@@ -273,4 +292,25 @@ test('the list keeps place, rises as a staircase, and has the arrows and the jum
   // Few messages stay at the top, as they were.
   assert.match(chat, /const FROM_TOP = \{ flexGrow: 1, justifyContent: 'flex-end' \} as const;/);
   assert.match(chat, /contentStyle=\{\[styles\.threadContent, FROM_TOP\]\}/);
+});
+
+test('the guide no longer names a button for later messages: they come by themselves (FABLE! φ7)', () => {
+  const gone = ['Show later messages', 'Προβολή νεότερων μηνυμάτων', 'Spätere Nachrichten zeigen', 'Mostrar mensajes posteriores', 'Afficher les messages suivants', 'Mostra i messaggi successivi', 'Mostrar mensagens posteriores', 'Prikaži kasnije poruke'];
+  const said: Record<string, string> = {
+    en: 'later messages come by themselves as you scroll down',
+    el: 'τα νεότερα μηνύματα έρχονται μόνα τους καθώς κυλάς προς τα κάτω',
+    de: 'kommen spätere Nachrichten von selbst, während du nach unten scrollst',
+    es: 'los mensajes posteriores llegan solos al desplazarte hacia abajo',
+    fr: 'les messages suivants arrivent tout seuls quand tu\nfais défiler vers le bas',
+    it: 'i messaggi successivi arrivano da soli mentre scorri verso il basso',
+    pt: 'as mensagens posteriores chegam sozinhas conforme você\nrola para baixo',
+    sh: 'kasnije poruke dolaze same dok listate prema dolje',
+  };
+  for (const [lang, words] of Object.entries(said)) {
+    const guide = read(`guide/${lang}.ts`);
+    assert.ok(guide.includes(words), lang);
+    for (const word of gone) assert.equal(guide.includes(word), false, `${lang}: ${word}`);
+  }
+  // Nor does the app: the words went with the button.
+  for (const file of ['app/chat.tsx', 'components/message-list.tsx', 'i18n/el/screens.ts']) assert.equal(read(file).includes('Show later messages'), false, file);
 });
