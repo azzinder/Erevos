@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { FIRST_LINES } from '../lib/first-paint';
-import { AFTER_ROWS, AT_END, awayOf, drawnIndex, drawnMore, drawnTo, FIRST_ROWS, guessOffset, isNear, keepsPlace, MORE_ROWS, NEAR_ROWS, nearRows } from '../lib/message-list';
+import { AFTER_ROWS, AT_END, awayOf, drawnIndex, drawnMore, drawnTo, FIRST_ROWS, guessOffset, isNear, keepsPlace, KEY_LINE, KEY_PAGE, keyStep, MORE_ROWS, NEAR_ROWS, nearRows } from '../lib/message-list';
 import type { ChatLine } from '../lib/sms-chat';
 import { lineKey, messageKey, rowKeyOf, threadRows } from '../lib/thread-rows';
 
@@ -75,6 +75,27 @@ test('on the web the list keeps what is read in place itself, but shows a new me
   assert.equal(keepsPlace(0, false), true);
 });
 
+test('on the web the keys scroll the list the way they say, though it is drawn turned over', () => {
+  // Up is towards the earlier messages: over 0.
+  assert.equal(keyStep('ArrowUp', false, 600), KEY_LINE);
+  assert.equal(keyStep('ArrowDown', false, 600), -KEY_LINE);
+  assert.equal(keyStep('PageUp', false, 600), 600 * KEY_PAGE);
+  assert.equal(keyStep('PageDown', false, 600), -600 * KEY_PAGE);
+  // Space goes down a page, with Shift up.
+  assert.equal(keyStep(' ', false, 600), -600 * KEY_PAGE);
+  assert.equal(keyStep(' ', true, 600), 600 * KEY_PAGE);
+  // Home is the first message, End the last.
+  assert.equal(keyStep('Home', false, 600), 'start');
+  assert.equal(keyStep('End', false, 600), 'end');
+  assert.equal(keyStep('a', false, 600), null);
+  assert.equal(keyStep('Enter', false, 600), null);
+  const list = read('components/message-list.tsx');
+  assert.match(list, /const step = keyStep\(event\.key, event\.shiftKey, node\.clientHeight\);/);
+  // Not while writing, and Space on a button stays the button's.
+  assert.match(list, /if \(on && \(on\.isContentEditable \|\| \/\^\(INPUT\|TEXTAREA\|SELECT\)\$\/\.test\(on\.tagName \?\? ''\)\)\) return;/);
+  assert.match(list, /if \(event\.key === ' ' && on && on !== page\.body && \(on\.tabIndex \?\? -1\) >= 0\) return;/);
+});
+
 test('the rows near those in sight, the nearest first', () => {
   assert.deepEqual(nearRows(4, 5, 10, 2), [4, 5, 3, 6, 2, 7]);
   assert.deepEqual(nearRows(0, 1, 3, 5), [0, 1, 2]);
@@ -117,8 +138,14 @@ test('the list keeps place, rises as a staircase, and has the arrows and the jum
   assert.match(list, /maintainVisibleContentPosition=\{keeps\}/);
   // No line says where it is: the list finds its rows.
   assert.match(list, /<Unplaced>\n\s+<Arrive order=\{index\} rise=\{rise\}/);
-  // To the start, to where it was left, to the end with how many came.
-  assert.match(list, /<ThreadArrows start=\{away\.start\} end=\{awayEnd\} seen=\{seenAway\} onSeen=\{onLeft\} fresh=\{fresh\} onStart=\{toOldest\} onEnd=\{\(\) => toNewest\(true\)\} \/>/);
+  // To the start, to where it was left, to the end with how many came: none over a thread not shown
+  // yet, and where it was left is out of sight only once the list has said what is in sight.
+  assert.match(list, /\{shown \? <ThreadArrows start=\{away\.start\} end=\{awayEnd\} seen=\{seenAway\} onSeen=\{onLeft\} fresh=\{fresh\} onStart=\{toOldest\} onEnd=\{\(\) => toNewest\(true\)\} \/> : null\}/);
+  assert.match(list, /const seenAway = !!leftKey && leftRow && inSight\.size > 0 && !inSight\.has\(leftKey\);/);
+  // Android's clipping of rows off the screen is off, as in every list of the app (Fabric).
+  assert.match(list, /removeClippedSubviews=\{false\}/);
+  // The screen hears of its size only as rows at its end are laid out, not of each batch above them.
+  assert.match(list, /if \(sizedFor\.current === newestKey\) return;\n\s+sizedFor\.current = newestKey;\n\s+onSizeChange\?\.\(\);/);
   // The person's own scrolling ends a jump under way.
   assert.match(list, /onScrollBeginDrag=\{\(\) => \{\n\s+jump\.current = null;\n\s+endUntil\.current = 0;/);
   const chat = read('app/chat.tsx');
@@ -129,4 +156,7 @@ test('the list keeps place, rises as a staircase, and has the arrows and the jum
   assert.match(chat, /const key = rowKeyOf\(tag, id\);\n\s+if \(key === null \|\| !thread\.current\?\.toKey\(key\)\) \{/);
   // What is written here shows: the thread goes to its end.
   assert.match(chat, /if \(newestMine !== null\) thread\.current\?\.toNewest\(true\);/);
+  // Few messages stay at the top, as they were.
+  assert.match(chat, /const FROM_TOP = \{ flexGrow: 1, justifyContent: 'flex-end' \} as const;/);
+  assert.match(chat, /contentStyle=\{\[styles\.threadContent, FROM_TOP\]\}/);
 });

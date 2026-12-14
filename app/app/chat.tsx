@@ -379,6 +379,9 @@ function useLeaveChat(): () => void {
   return close ?? (() => (router.canGoBack() ? router.back() : router.replace('/')));
 }
 
+// In a list drawn from its end up, what does not fill it sits at its top with this.
+const FROM_TOP = { flexGrow: 1, justifyContent: 'flex-end' } as const;
+
 // A row of the thread's list by its key (lib/thread-rows.ts): one function, so the list keeps its rows.
 const keyOfRow = (row: { key: string }) => row.key;
 
@@ -9246,7 +9249,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 if (!settled) settleSoon();
               }}
               style={styles.thread}
-              contentStyle={styles.threadContent}
+              // Few messages stay at the top, as they were (the list is drawn from its end up).
+              contentStyle={[styles.threadContent, FROM_TOP]}
             />
           )}
         </View>

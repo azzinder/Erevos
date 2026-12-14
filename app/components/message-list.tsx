@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
 import { FlatList, Platform, View, type NativeScrollEvent, type NativeSyntheticEvent, type ListViewToken, type StyleProp, type ViewStyle } from 'react-native';
 
-import { AT_END, awayOf, drawnIndex, drawnMore, drawnTo, FIRST_ROWS, guessOffset, isNear, JUMP_TRIES, keepsPlace } from '../lib/message-list';
+import { AT_END, awayOf, drawnIndex, drawnMore, drawnTo, FIRST_ROWS, guessOffset, isNear, JUMP_TRIES, keepsPlace, keyStep } from '../lib/message-list';
 import { Arrive, Unplaced, type ThreadRise } from './rise';
 import { ThreadArrows, useFreshAway } from './thread-arrows';
 
@@ -141,7 +141,8 @@ export function MessageList<T>({
   }).current;
   const seeing = useRef({ itemVisiblePercentThreshold: 10 }).current;
   const leftRow = leftKey ? keyIndex.has(leftKey) : false;
-  const seenAway = !!leftKey && leftRow && !inSight.has(leftKey);
+  // Out of sight only once the list has said what is in sight: not in the moment before, as it opens.
+  const seenAway = !!leftKey && leftRow && inSight.size > 0 && !inSight.has(leftKey);
   const awayEnd = away.end || !full;
   const fresh = useFreshAway(awayEnd, theirs, chat);
 
@@ -286,9 +287,16 @@ export function MessageList<T>({
     };
     requestAnimationFrame(again);
   }, [newestKey, full]);
+  // Said to the screen (which shows the thread once its size stays the same a moment, #222) only as
+  // rows at its end are laid out: the first ones, and any that come there after. The list goes on
+  // laying out rows above what shows for a while, in batches, and those move nothing in sight; counted
+  // too, a long chat showed late.
+  const sizedFor = useRef<string | null>(null);
   const onContentSizeChange = () => {
     if (endUntil.current > Date.now()) list.current?.scrollToOffset({ offset: 0, animated: false });
     moreIfNear();
+    if (sizedFor.current === newestKey) return;
+    sizedFor.current = newestKey;
     onSizeChange?.();
   };
   // At its end a new message shows at once; read higher, or drawn short of its end, what is read
@@ -313,6 +321,39 @@ export function MessageList<T>({
   );
   const keyExtractor = useCallback((item: T) => keyOf(item), [keyOf]);
 
+  // On the web the keys scroll a list turned over the wrong way (react-native-web turns only the
+  // wheel): after a click in the thread, the arrows, Page Up and Down, Space, Home and End are done
+  // here (lib/message-list.ts keyStep). Not while writing, nor Space on a button.
+  useEffect(() => {
+    const page = Platform.OS === 'web' ? (globalThis as unknown as { document?: WebPage }).document : undefined;
+    if (!page) return;
+    let here = false;
+    const pressed = (event: { target: unknown }) => {
+      const node = scrollerOf(list.current) as unknown as { contains?: (other: unknown) => boolean } | null;
+      here = !!node?.contains?.(event.target);
+    };
+    const key = (event: WebKey) => {
+      const node = scrollerOf(list.current);
+      if (!here || !node || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      const on = event.target;
+      if (on && (on.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(on.tagName ?? ''))) return;
+      if (event.key === ' ' && on && on !== page.body && (on.tabIndex ?? -1) >= 0) return;
+      const step = keyStep(event.key, event.shiftKey, node.clientHeight);
+      if (step === null) return;
+      event.preventDefault();
+      jump.current = null;
+      if (step === 'start') toOldest();
+      else if (step === 'end') toNewest(false);
+      else node.scrollTop += step;
+    };
+    page.addEventListener('pointerdown', pressed, true);
+    page.addEventListener('keydown', key);
+    return () => {
+      page.removeEventListener('pointerdown', pressed, true);
+      page.removeEventListener('keydown', key);
+    };
+  }, [toOldest, toNewest]);
+
   return (
     <>
       <FlatList
@@ -325,6 +366,8 @@ export function MessageList<T>({
         keyExtractor={keyExtractor}
         ListEmptyComponent={empty ? <>{empty}</> : undefined}
         initialNumToRender={FIRST_ROWS}
+        // Android's clipping of rows off the screen closed Erevos on Fabric (a row added twice).
+        removeClippedSubviews={false}
         maxToRenderPerBatch={10}
         updateCellsBatchingPeriod={40}
         windowSize={11}
@@ -342,14 +385,30 @@ export function MessageList<T>({
         onEndReached={() => now.current.onOlder?.()}
         onEndReachedThreshold={1}
       />
-      <ThreadArrows start={away.start} end={awayEnd} seen={seenAway} onSeen={onLeft} fresh={fresh} onStart={toOldest} onEnd={() => toNewest(true)} />
+      {/* None over a thread not shown yet (#222). */}
+      {shown ? <ThreadArrows start={away.start} end={awayEnd} seen={seenAway} onSeen={onLeft} fresh={fresh} onStart={toOldest} onEnd={() => toNewest(true)} /> : null}
     </>
   );
 }
 
 // On the web: a row of the list in the page, or its scrolling, to see where it is.
 type WebNode = { getBoundingClientRect: () => { top: number; bottom: number } };
-type WebScroller = WebNode & { scrollTop: number };
+type WebScroller = WebNode & { scrollTop: number; clientHeight: number };
+type WebKey = {
+  key: string;
+  shiftKey: boolean;
+  altKey: boolean;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  defaultPrevented: boolean;
+  preventDefault: () => void;
+  target: { isContentEditable?: boolean; tagName?: string; tabIndex?: number } | null;
+};
+type WebPage = {
+  body: unknown;
+  addEventListener: (type: string, heard: (event: never) => void, capture?: boolean) => void;
+  removeEventListener: (type: string, heard: (event: never) => void, capture?: boolean) => void;
+};
 
 /** The list's scrolling in the page (web only). */
 function scrollerOf(list: unknown): WebScroller | null {

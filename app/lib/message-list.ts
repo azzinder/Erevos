@@ -91,3 +91,34 @@ export function drawnTo(index: number, count: number): number {
 export function drawnMore(to: number, count: number): number {
   return Math.min(count, to + MORE_ROWS);
 }
+
+/** A step of the arrow keys on the web, in px; Page Up, Page Down and Space go this part of what shows. */
+export const KEY_LINE = 40;
+export const KEY_PAGE = 0.9;
+
+/**
+ * On the web a list drawn from its end up (turned over) scrolls the wrong way with the keys: the
+ * browser knows nothing of the turn. What a key does there instead: how far up, towards the earlier
+ * messages, the list goes (px; under 0 is down), 'start' and 'end' for Home and End, null for any
+ * other key. `seen` is how much of the list shows.
+ */
+export function keyStep(key: string, shift: boolean, seen: number): number | 'start' | 'end' | null {
+  switch (key) {
+    case 'ArrowUp':
+      return KEY_LINE;
+    case 'ArrowDown':
+      return -KEY_LINE;
+    case 'PageUp':
+      return seen * KEY_PAGE;
+    case 'PageDown':
+      return -seen * KEY_PAGE;
+    case ' ':
+      return (shift ? 1 : -1) * seen * KEY_PAGE;
+    case 'Home':
+      return 'start';
+    case 'End':
+      return 'end';
+    default:
+      return null;
+  }
+}

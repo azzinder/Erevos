@@ -156,7 +156,7 @@ and 0.1.15 never came out.
 - One message list (components/message-list.tsx, lib/message-list.ts): an inverted FlatList over the chat's rows
   (lib/thread-rows.ts: what was imported, then messages and SMS, each with its own key), with
   maintainVisibleContentPosition (on the web, where it is not there, the list puts a row in sight back where it
-  was). Jumps: near what shows, scrollToIndex; far, the list is drawn only up to a few rows after the target, so it
+  was, and does the arrow, page, Space, Home and End keys itself: react-native-web turns over only the wheel). Jumps: near what shows, scrollToIndex; far, the list is drawn only up to a few rows after the target, so it
   is among the first rows laid out, and the rows after it are drawn as they are scrolled to. app/chat.tsx lost its
   own paging (threadShown, stretch, holdScroll, toEndBySelf, the places of each line); lib/thread-follow.ts is gone.
 - Unheard queue: Contact.unheard is set when the relay took a message they read (sendSealed `took` →
