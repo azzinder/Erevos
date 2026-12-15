@@ -14,4 +14,6 @@ export const relayKey: Record<string, string> = {
   "the server at {url} did not prove its key: someone may be in between, or the server has a new key": "ο server στο {url} δεν απέδειξε το κλειδί του: μπορεί να είναι κάποιος στη μέση ή ο server να έχει νέο κλειδί",
   "the server sent what its channel does not hold": "ο server έστειλε κάτι που δεν ανήκει στο κανάλι του",
   "the server has no channel": "ο server δεν έχει κανάλι",
+  "✓ Post-quantum: not even a quantum computer built later can open what goes between you and your server.": "✓ Μετακβαντικό: ούτε κβαντικός υπολογιστής που θα φτιαχτεί αργότερα δεν μπορεί να ανοίξει ό,τι πηγαίνει ανάμεσα σε σένα και τον server σου.",
+  "Not post-quantum yet: your server is older than this app for that. It works as before; once its operator updates it, it is.": "Όχι ακόμη μετακβαντικό: ο server σου είναι παλαιότερος από αυτή την εφαρμογή γι' αυτό. Λειτουργεί όπως πριν· μόλις τον ενημερώσει ο διαχειριστής του, θα είναι.",
 };

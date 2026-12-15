@@ -47,7 +47,9 @@ Left for later: Nostr (`crates/erevos-nostr`), Tor (`crates/erevos-tor`), import
 | Padding | ISO/IEC 7816-4 to 256, 1024, 4096 or 16384 bytes | `padding.rs` |
 | Safety number | SHA-512 over `erevos safety number v1` and both X25519 identity keys, sorted; 60 digits | `conversation.rs` `safety_number` |
 | Packets sealed again for the relay | AES-256-GCM, a key per contact derived from the account and the contact's identity, 16-byte HMAC mark of the nonce to find the sender | `app/lib/sealed-packet.ts` |
-| Two-hop sending | X25519 to the destination relay's key, a fresh key per request, ChaCha20-Poly1305 with a zero nonce | `crates/erevos-core/src/relay_seal.rs` |
+| Two-hop sending | X25519 to the destination relay's key, and ML-KEM-768 to the key it proved (version 2), a fresh key per request, ChaCha20-Poly1305 with a zero nonce | `crates/erevos-core/src/relay_seal.rs` |
+| Channel to a relay | Noise NK-like with X25519, and a fresh ML-KEM-768 key of the relay's per connection when both offer it | `crates/erevos-core/src/relay_channel.rs` |
+| TLS from Rust | X25519MLKEM768 first (RustCrypto ML-KEM beside ring's X25519), classic after | `crates/erevos-tls` |
 | Files | AES-256-GCM per chunk, a key per file, chunk index and length inside the sealed chunk | `app/lib/attachments.ts` |
 | Groups | MLS (RFC 9420), OpenMLS 0.9, `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519`. Not post-quantum. | `crates/erevos-group` |
 | Storage and backups | PBKDF2-SHA256 200,000 rounds then Argon2id (32 MiB, 3 passes), AES-256-GCM, @noble libraries with native AES-GCM and PBKDF2 where there are | `app/lib/crypto.ts`, `app/lock/` |

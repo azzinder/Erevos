@@ -179,7 +179,11 @@
 //!
 //! Set `EREVOS_RELAY_KEY` to a file path to give the relay a key for sealed
 //! sends (two-hop sending, see `server.rs`). The file is made on first start
-//! and must be kept: phones put the public key in their contact links.
+//! and must be kept: phones put the public key in their contact links. Beside
+//! it, `<key file>.pq` keeps the seed of the relay's ML-KEM key for
+//! post-quantum sealed sends, made on first start from randomness of its own
+//! (never from the key file); keep, back up and move it with the key file. A
+//! relay that loses it makes a new one, and phones then ask for the new key.
 //! Without it, the relay still forwards for its own phones but cannot take
 //! sealed sends from other relays.
 //!
@@ -291,7 +295,7 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
-use erevos_core::relay_seal::RelayKey;
+use erevos_core::relay_seal::{RelayKey, PQ_SEED_LEN};
 use files::FileStore;
 use later::Held;
 use queue::Store;
@@ -486,23 +490,48 @@ fn open_settings(args: Vec<String>) -> ExitCode {
     }
 }
 
-/// Reads the relay key from `path`, or makes one there if the file does not exist.
+/// Reads the relay key from `path`, or makes one there if the file does not
+/// exist; and its ML-KEM key from the seed in `<path>.pq`, or a new one there
+/// if that file does not exist.
 fn load_key(path: &Path) -> io::Result<RelayKey> {
-    match fs::read(path) {
+    let key = match fs::read(path) {
         Ok(bytes) => {
             let bytes: [u8; 32] = bytes.try_into().map_err(|_| {
                 io::Error::new(io::ErrorKind::InvalidData, "a relay key is 32 bytes")
             })?;
-            Ok(RelayKey::from_secret_bytes(bytes))
+            RelayKey::from_secret_bytes(bytes)
         }
         Err(e) if e.kind() == io::ErrorKind::NotFound => {
             // Written beside it and renamed: a stop halfway leaves no short key.
-            let key = RelayKey::generate();
+            let key = RelayKey::from_secret_bytes(RelayKey::generate().to_secret_bytes());
             journal::write_whole(path, &key.to_secret_bytes())?;
+            key
+        }
+        Err(e) => return Err(e),
+    };
+    let pq_path = pq_seed_path(path);
+    match fs::read(&pq_path) {
+        Ok(mut bytes) => {
+            let made = <&[u8; PQ_SEED_LEN]>::try_from(bytes.as_slice()).map(|seed| key.with_pq_seed(seed));
+            bytes.fill(0);
+            made.map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "a relay's ML-KEM seed is 64 bytes"))
+        }
+        Err(e) if e.kind() == io::ErrorKind::NotFound => {
+            // Its own randomness, never the X25519 secret's.
+            let key = key.with_new_pq();
+            let seed = key.pq_seed().expect("just made");
+            journal::write_whole(&pq_path, &seed[..])?;
             Ok(key)
         }
         Err(e) => Err(e),
     }
+}
+
+/// Where the seed of the relay's ML-KEM key is kept: `<key file>.pq`.
+fn pq_seed_path(path: &Path) -> PathBuf {
+    let mut name = path.as_os_str().to_owned();
+    name.push(".pq");
+    name.into()
 }
 
 /// `erevos-relay new-coupon-key FILE`: makes a key for coupons in `FILE`,
@@ -1382,4 +1411,34 @@ fn main() -> ExitCode {
     let ws_store = Arc::clone(&store);
     thread::spawn(move || server::serve_ws(ws, ws_store, token));
     server::serve(tcp, store)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_ml_kem_seed_is_its_own_file_beside_the_key() {
+        let dir = env::temp_dir().join(format!("erevos-relay-key-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("relay.key");
+        let made = load_key(&path).unwrap();
+        let seed = fs::read(dir.join("relay.key.pq")).unwrap();
+        assert_eq!(seed.len(), PQ_SEED_LEN);
+        assert_eq!(&seed[..], &made.pq_seed().unwrap()[..]);
+        // Read back: the same two keys.
+        let again = load_key(&path).unwrap();
+        assert_eq!((again.public(), again.pq_public()), (made.public(), made.pq_public()));
+        // A key file moved without its seed gets a new ML-KEM key, not one
+        // made from the X25519 secret.
+        fs::remove_file(dir.join("relay.key.pq")).unwrap();
+        let moved = load_key(&path).unwrap();
+        assert_eq!(moved.public(), made.public());
+        assert_ne!(moved.pq_public(), made.pq_public());
+        // A seed of the wrong length is refused.
+        fs::write(dir.join("relay.key.pq"), [1; 10]).unwrap();
+        assert!(load_key(&path).is_err());
+        fs::remove_dir_all(&dir).unwrap();
+    }
 }

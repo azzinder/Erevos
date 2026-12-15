@@ -327,6 +327,31 @@ as a 64-bit little-endian number in the first 8 bytes and zeros after. A message
 fails. Low-order keys are refused. The phone learns `R` from a contact link, an invite, the app's
 built-in relay, or trust on first use.
 
+**Post-quantum** (`PQ_PROTOCOL`): a phone whose core can offers the WebSocket subprotocol
+`erevos-channel-pq` beside `erevos-channel`. The hello stays the same; a relay that knows it answers
+with a fresh ML-KEM-768 key `K` (FIPS 203, 1184 bytes) after the proof, which covers it, and the
+phone puts the ciphertext in front of its first message:
+
+```text
+relay → phone:  e_r(32) ‖ proof(32) ‖ K(1184)
+phone → relay:  ct(1088) ‖ first message sealed as below
+
+PRK        = HKDF-Extract(salt = "erevos relay channel pq v1", with_relay ‖ with_fresh)
+proof      = HKDF-Expand(PRK, e_p ‖ e_r ‖ R ‖ SHA-256(K) ‖ "proof", 32)
+chain      = HKDF-Expand(PRK, e_p ‖ e_r ‖ R ‖ SHA-256(K) ‖ "phone to relay", 32)
+(ct, ss)   = ML-KEM-768.Encaps(K)
+PRK2       = HKDF-Extract(salt = chain, ss)
+k_up       = HKDF-Expand(PRK2, SHA-256(K) ‖ SHA-256(ct) ‖ "phone to relay", 32)
+k_down     = HKDF-Expand(PRK2, SHA-256(K) ‖ SHA-256(ct) ‖ "relay to phone", 32)
+```
+
+`K` is new for each connection, so the channel keeps forward secrecy against a quantum computer
+too; `R` still proves who answered. A relay from before it ignores the subprotocol and answers
+64 bytes; a phone from before it does not offer it. A phone refuses a 64-byte answer from a relay
+that answered post-quantum before in the same run (in memory only, so a relay taken back to an
+older version is reached after the app restarts). The phone's own connections through Tor offer
+it too (`crates/erevos-tor`).
+
 ### 7.2 Queues (`crates/erevos-relay/src/queue.rs`, `server.rs`)
 
 Each queue is one-way, as in SimpleX SMP. It has a **sender id** and a separate **recipient id**
@@ -344,6 +369,8 @@ fields. Replies start with a status byte.
 | `DELETE` | recipient id | Deletes the queue |
 | `FORWARD` | relay address, sealed send | Two-hop sending (§7.3) |
 | `SEALED_SEND` | sealed send | Opens it, then acts as `SEND` |
+| `PQ_KEY` | asker's fresh X25519 key | Replies the relay's ML-KEM-768 key and its proof (§7.3) |
+| `KEY_VIA` | relay address, asker's fresh X25519 key | Asks `PQ_KEY` of that relay, replies its reply (§7.3) |
 
 Retention and limits (defaults):
 
@@ -381,6 +408,30 @@ The nonce is zero because each key seals exactly one request. The overhead is 73
 Reviewers: `RelayKey::open` on the relay does not itself check `was_contributory()`. A low-order
 `e_pub` gives a known shared secret, so anyone could seal to the relay, which is no more than an
 ordinary `SEND` allows.
+
+**Post-quantum (version 2).** The relay's ML-KEM-768 key `(dk, K_dest) = ML-KEM-768.KeyGen(seed)`
+comes from a 64-byte `seed` of fresh randomness, made on first start and kept in `<key file>.pq`
+beside the X25519 key file, never from the X25519 secret: a quantum computer that finds that
+secret from `R_dest` would otherwise find the ML-KEM key too. A relay whose seed file is lost
+makes a new one; a phone whose send sealed to the old key fails asks again. Before its first sealed send to a relay in a run, a phone
+asks its own relay for `KEY_VIA` to it, with a fresh X25519 key `a`; the far relay answers
+`K_dest ‖ proof`, `proof = HKDF(salt = none, X25519(R_dest_secret, a_pub), info = "erevos relay
+seal ml-kem key" ‖ a_pub ‖ R_dest ‖ SHA-256(K_dest), 32)`. The phone takes `K_dest` only when the
+proof matches, so the relay in between cannot put a key of its own in its place. Only an own relay
+that answered its channel post-quantum is asked; one whose far relay gave no key is not asked
+again for an hour.
+
+```text
+(ct, ss) = ML-KEM-768.Encaps(K_dest)
+key      = HKDF(salt = none, shared ‖ ss, info = "erevos relay seal v2" ‖ e_pub ‖ R_dest ‖
+                SHA-256(K_dest) ‖ SHA-256(ct), 32)
+sealed   = 2 ‖ e_pub(32) ‖ ct(1088) ‖ ChaCha20-Poly1305(key, nonce = 0, AD = 2 ‖ e_pub ‖ ct,
+                                                     sender_id(24) ‖ message)
+```
+
+The overhead is 1161 bytes, and `MAX_SEALED` takes a whole message so sealed. A relay opens both
+versions. Sends from a place lent on the far relay, and requests sealed to a relay that nearby
+phones carry (`lib/nearby.ts`, `lib/sms-relay.ts`), stay version 1.
 
 Group messages reuse this seal to a key each member names for itself (`about.seal`), with a
 sender id of zeros, so each member's copy looks different on the relay (`app/lib/groups.ts

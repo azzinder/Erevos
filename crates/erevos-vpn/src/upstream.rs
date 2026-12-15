@@ -13,7 +13,7 @@ use base64::Engine;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use tokio_rustls::rustls::pki_types::ServerName;
-use tokio_rustls::rustls::{ClientConfig, RootCertStore};
+use tokio_rustls::rustls::RootCertStore;
 use tokio_rustls::TlsConnector;
 
 use crate::{Io, Line};
@@ -76,7 +76,7 @@ pub async fn through(via: &Proxy, host: &str, port: u16) -> Result<Line, Fail> {
             Kind::Https => {
                 let mut roots = RootCertStore::empty();
                 roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-                let config = ClientConfig::builder().with_root_certificates(roots).with_no_client_auth();
+                let config = erevos_tls::client_config(roots);
                 let name = ServerName::try_from(via.host.clone()).map_err(|_| proxy(io::ErrorKind::InvalidInput, "the proxy's name is not a name"))?;
                 let tls = tokio::time::timeout(crate::ANSWER, TlsConnector::from(Arc::new(config)).connect(name, tcp)).await.map_err(|_| quiet())?.map_err(Fail::Proxy)?;
                 connect(tls, via, host, port).await

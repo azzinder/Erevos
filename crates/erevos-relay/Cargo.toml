@@ -9,6 +9,7 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+erevos-tls = { path = "../erevos-tls" }
 aes-gcm = { version = "0.10", default-features = false, features = ["aes"] }
 hkdf = "0.12"
 hmac = "0.12"
@@ -25,3 +26,6 @@ erevos-core = { path = "../erevos-core" }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
+
+[dev-dependencies]
+x25519-dalek = { version = "2", features = ["static_secrets"] }

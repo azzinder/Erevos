@@ -104,6 +104,16 @@
 //!   same time, whatever their clocks say. Older relays close the connection.
 //! - `KEY`: no fields. Reply: the relay's public key (32 bytes) for sealed
 //!   sends, or `NOT_FOUND` if it has none.
+//! - `PQ_KEY`: a fresh X25519 public key of the phone's (32 bytes). Reply:
+//!   `OK`, the relay's ML-KEM-768 key for post-quantum sealed sends, and the
+//!   proof that the holder of its X25519 key gave it to that phone (see
+//!   `erevos_core::relay_seal`), or `NOT_FOUND` if it has no key. Older
+//!   relays close the connection.
+//! - `KEY_VIA`: a 2-byte length and a relay address (`ws://` or `wss://`),
+//!   then a fresh X25519 public key of the phone's. This relay asks `PQ_KEY`
+//!   of that relay at `<address>/sealed` and replies with its reply, which it
+//!   cannot change unseen, or `UNREACHABLE`, as for `FORWARD`, also when that
+//!   relay is from before `PQ_KEY`. Older relays close the connection.
 //! - `FORWARD`: a 2-byte length and a relay address (`ws://` or `wss://`),
 //!   then a 4-byte length and a sealed send for that relay (see
 //!   `erevos_core::relay_seal`). This relay passes the sealed send on and
@@ -253,7 +263,9 @@
 //! `SEALED_SEND` there. The first relay sees the phone's address but not the
 //! queue; the second sees the queue but not the phone's address. The
 //! `/sealed` path needs no token, so relays can reach each other, and takes
-//! only `KEY` and `SEALED_SEND`.
+//! only `KEY`, `PQ_KEY` and `SEALED_SEND`. Before its first post-quantum
+//! sealed send to a relay a phone asks its own relay for `KEY_VIA` to it, so
+//! the contact's relay does not see the phone's address for that either.
 //!
 //! Files: a phone puts the chunks of a file on its own relay and gives their
 //! ids to its contact, end-to-end encrypted. The contact takes them through
@@ -293,9 +305,9 @@
 //! names and keeping nothing.
 //!
 //! Lent places (see `lend.rs`): a connection whose token is a ticket may only
-//! `BORROW` (and ask for the `KEY`); one whose token is a lent token may use
+//! `BORROW` (and ask for the `KEY` or `PQ_KEY`); one whose token is a lent token may use
 //! its queues and files as a phone with the relay's token does, but not
-//! `FORWARD`, `FILE_VIA`, `LATER`, `UNLATER`, `CALL_RELAY` or `LEND`, and may
+//! `FORWARD`, `KEY_VIA`, `FILE_VIA`, `LATER`, `UNLATER`, `CALL_RELAY` or `LEND`, and may
 //! make only so many queues and files a day (`FULL` past that). Only a relay
 //! whose operator turned lending on lends. A ticket the operator revoked, and
 //! every lent token it gave, is refused at the handshake as a wrong token is.
@@ -349,7 +361,10 @@
 //! refused in the handshake. Until its token is in, such a connection counts
 //! with those on the paths that need no token. So a phone knows its relay by
 //! the relay's key, whatever certificate a TLS proxy in between shows, and the
-//! token never goes where only TLS keeps it.
+//! token never goes where only TLS keeps it. A connection that offers
+//! `erevos-channel-pq` too gets the post-quantum answer, with a fresh
+//! ML-KEM-768 key, and its first message starts with the ciphertext to it
+//! (`erevos_core::relay_channel::PQ_PROTOCOL`).
 //!
 //! Each connection has a thread of its own, so the relay takes only so many
 //! at once (`Limits`): past `connections`, both front ends together, a new
@@ -379,7 +394,7 @@ use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use erevos_core::relay_channel::{self, Channel};
-use erevos_core::relay_seal::{RelayKey, OVERHEAD};
+use erevos_core::relay_seal::{RelayKey, OVERHEAD_PQ, PQ_ANSWER_LEN};
 use sha2::Digest;
 
 use tungstenite::handshake::server::{ErrorResponse, Request, Response};
@@ -737,6 +752,8 @@ pub const COUPON_REDEEM: u8 = 36;
 pub const ACK: u8 = 37;
 pub const PAIR: u8 = 38;
 pub const OPEN: u8 = 39;
+pub const PQ_KEY: u8 = 40;
+pub const KEY_VIA: u8 = 41;
 
 /// The marks a send may end with (see the module's doc).
 pub const MESSAGE: u8 = 1;
@@ -796,8 +813,9 @@ pub const DAY_FULL: u8 = 7;
 /// (`OPEN` only).
 pub const ADDRESS_FULL: u8 = 8;
 
-/// Largest sealed send: a full message and the sealing.
-pub const MAX_SEALED: usize = MAX_MESSAGE + OVERHEAD;
+/// Largest sealed send: a full message and the sealing, post-quantum (the
+/// larger).
+pub const MAX_SEALED: usize = MAX_MESSAGE + OVERHEAD_PQ;
 /// Longest relay address a forward may name.
 const MAX_ADDRESS: usize = 512;
 /// The WebSocket path other relays use for sealed sends.
@@ -1018,6 +1036,7 @@ fn handle_ws(stream: TcpStream, store: &Shared, token: Option<&str>, handshaking
     let mut tokenless: Option<Slot> = None;
     let mut on_path = false;
     let mut asked_channel = false;
+    let mut asked_pq = false;
     let check = |request: &Request, mut response: Response| {
         if offered_protocols(request).any(|p| p == PROTOCOL) {
             response.headers_mut().insert(
@@ -1039,6 +1058,8 @@ fn handle_ws(stream: TcpStream, store: &Shared, token: Option<&str>, handshaking
         };
         // A channel to the relay's own key: the token comes inside it.
         let channel = store.key.is_some() && offered_protocols(request).any(|p| p == CHANNEL_PROTOCOL);
+        // And post-quantum, for a phone that can.
+        asked_pq = channel && offered_protocols(request).any(|p| p == relay_channel::PQ_PROTOCOL);
         if let Some(open) = open {
             // Anyone may come here, so only so many at once; phones reading
             // their queues have places of their own.
@@ -1104,8 +1125,10 @@ fn handle_ws(stream: TcpStream, store: &Shared, token: Option<&str>, handshaking
     let timed = socket.get_mut();
     timed.deadline = None;
     timed.stream.set_read_timeout(Some(limits.idle))?;
-    // The channel once the hello is answered, and whether its token is in.
+    // The channel once the hello is answered (a post-quantum one once its
+    // first message came), and whether its token is in.
     let mut channel: Option<Channel> = None;
+    let mut pending: Option<relay_channel::Pending> = None;
     let mut token_in = !asked_channel;
     loop {
         let message = match socket.read() {
@@ -1130,26 +1153,44 @@ fn handle_ws(stream: TcpStream, store: &Shared, token: Option<&str>, handshaking
             // Ping and pong are handled by tungstenite. Text is not part of the protocol.
             _ => continue,
         };
-        if asked_channel && channel.is_none() {
+        if asked_channel && channel.is_none() && pending.is_none() {
             // The hello: answered with the proof, or the connection ends.
-            let Some(Ok((answer, opened))) = store
-                .key
-                .as_ref()
-                .map(|key| relay_channel::accept(key, &bytes))
-            else {
+            let Some(key) = store.key.as_ref() else {
+                return Ok(());
+            };
+            if asked_pq {
+                let Ok((answer, waiting)) = relay_channel::accept_pq(key, &bytes) else {
+                    return Ok(());
+                };
+                socket.send(Message::Binary(answer.into())).map_err(to_io)?;
+                pending = Some(waiting);
+                continue;
+            }
+            let Ok((answer, opened)) = relay_channel::accept(key, &bytes) else {
                 return Ok(());
             };
             socket.send(Message::Binary(answer.to_vec().into())).map_err(to_io)?;
             channel = Some(opened);
             continue;
         }
-        let request: Cow<[u8]> = match channel.as_mut() {
-            None => Cow::Borrowed(bytes.as_ref()),
-            Some(channel) => match channel.open(&bytes) {
-                Ok(plain) => Cow::Owned(plain),
-                // Changed on the way, out of turn, or not from the phone that opened it.
+        let request: Cow<[u8]> = if let Some(waiting) = pending.take() {
+            // A post-quantum channel's first message: the ciphertext, then the message.
+            match waiting.finish(&bytes) {
+                Ok((opened, plain)) => {
+                    channel = Some(opened);
+                    Cow::Owned(plain)
+                }
                 Err(_) => return Ok(()),
-            },
+            }
+        } else {
+            match channel.as_mut() {
+                None => Cow::Borrowed(bytes.as_ref()),
+                Some(channel) => match channel.open(&bytes) {
+                    Ok(plain) => Cow::Owned(plain),
+                    // Changed on the way, out of turn, or not from the phone that opened it.
+                    Err(_) => return Ok(()),
+                },
+            }
         };
         let mut start = 0;
         let mut only_token = false;
@@ -1299,11 +1340,11 @@ fn respond(
             !matches!(op[0], BORROW | REDEEM | SIGN_IN | CLAIM | OWN | COUPON_KEYS | COUPON_REDEEM | OPEN)
         }
         Access::Shared => !matches!(op[0], BORROW | REDEEM | SIGN_IN | CLAIM | COUPON_KEYS | COUPON_REDEEM | OPEN),
-        Access::Sealed => matches!(op[0], KEY | SEALED_SEND),
+        Access::Sealed => matches!(op[0], KEY | PQ_KEY | SEALED_SEND),
         Access::Files => matches!(op[0], FILE_GET | FILE_DELETE),
         Access::Join(_) => matches!(op[0], REDEEM | SIGN_IN | CLAIM | COUPON_KEYS | COUPON_REDEEM | OPEN),
         Access::Read => matches!(op[0], RECEIVE | ACK | WAIT | NEWS | WAIT_ANY | NEWS_ANY | TIME),
-        Access::Ticket(..) => matches!(op[0], KEY | BORROW),
+        Access::Ticket(..) => matches!(op[0], KEY | PQ_KEY | BORROW),
         Access::Lent(_) => matches!(
             op[0],
             CREATE
@@ -1318,6 +1359,7 @@ fn respond(
                 | TIME
                 | XMPP_PUSH
                 | KEY
+                | PQ_KEY
                 | SEALED_SEND
                 | FILE_PUT
                 | FILE_GET
@@ -1348,12 +1390,15 @@ fn respond(
                 // XMPP servers push to: the same for anyone.
                 | TIME
                 | KEY
+                | PQ_KEY
                 | XMPP_PUSH
                 // Sends to contacts on other relays, straight or through
                 // this one, which sees no more than for any phone: so many
-                // forwards a day, with those of `FILE_VIA` and `LATER`.
+                // forwards a day, with those of `FILE_VIA` and `LATER`, and
+                // the keys asked of other relays for them.
                 | SEALED_SEND
                 | FORWARD
+                | KEY_VIA
                 // Its own files, and its contacts' through this relay: so
                 // many bytes a day, put or fetched.
                 | FILE_PUT
@@ -1597,6 +1642,29 @@ fn respond(
             }
             None => vec![NOT_FOUND],
         },
+        PQ_KEY => {
+            let mut asker = [0u8; 32];
+            r.read_exact(&mut asker)?;
+            match shared.key.as_ref().map(|key| key.pq_answer(&asker)) {
+                Some(Ok(answer)) => {
+                    let mut out = Vec::with_capacity(1 + answer.len());
+                    out.push(OK);
+                    out.extend_from_slice(&answer);
+                    out
+                }
+                // No key, or an asker's key no answer can be made to.
+                _ => vec![NOT_FOUND],
+            }
+        }
+        KEY_VIA => {
+            let address = read_address(r)?;
+            let mut asker = [0u8; 32];
+            r.read_exact(&mut asker)?;
+            if !open_may_forward(shared, access, system_now(), 0) {
+                return Ok(Some(vec![DAY_FULL]));
+            }
+            key_via(shared, &address, &asker)
+        }
         FORWARD => {
             let address = read_address(r)?;
             let sealed = read_sealed(r)?;
@@ -2619,6 +2687,25 @@ fn forward(shared: &Shared, address: &str, sealed: &[u8], mark: Mark) -> u8 {
     status
 }
 
+/// Asks the relay at `address` for its post-quantum key (`PQ_KEY`) for the
+/// phone's fresh key `asker`, and returns its reply, if it is one `PQ_KEY` can
+/// have: the phone checks the proof in it. A failure is said in the log as a
+/// forward's is.
+fn key_via(shared: &Shared, address: &str, asker: &[u8; 32]) -> Vec<u8> {
+    let url = format!("{}{SEALED_PATH}", address.trim_end_matches('/'));
+    let mut request = vec![PQ_KEY];
+    request.extend_from_slice(asker);
+    let why = match call_relay(shared, &url, request, FORWARD_TIMEOUT) {
+        Ok(reply) if reply.len() == 1 + PQ_ANSWER_LEN && reply[0] == OK => return reply,
+        Ok(reply) if reply == [NOT_FOUND] => return reply,
+        Ok(_) => Cow::Borrowed(ODD_REPLY),
+        // A relay from before PQ_KEY closes the connection.
+        Err(why) => why,
+    };
+    say_failed(&KEYS_FAILED, "asking another relay for its post-quantum key", &why);
+    vec![UNREACHABLE]
+}
+
 /// Passes a `FILE_GET` or `FILE_DELETE` to the relay at `address` and returns
 /// its reply, if it is one such a request can have. A failure to reach it, or
 /// a reply it cannot have, is said in the log as a forward's is.
@@ -2669,6 +2756,7 @@ impl Failures {
 
 static FORWARDS_FAILED: Failures = Failures::new();
 static FILES_FAILED: Failures = Failures::new();
+static KEYS_FAILED: Failures = Failures::new();
 const FAILURES_EVERY: Duration = Duration::from_secs(60);
 
 /// Says in the log that `what` failed and why, as `Failures` allows. `why`
@@ -2766,7 +2854,13 @@ fn call_relay_via(
         .set_read_timeout(Some(timeout))
         .and_then(|()| stream.set_write_timeout(Some(timeout)))
         .map_err(|e| io_failed("the connection could not be set up", &e))?;
-    let (mut socket, _) = tungstenite::client_tls_with_config(url, stream, Some(socket_config()), None).map_err(|e| match e {
+    let (mut socket, _) = tungstenite::client_tls_with_config(
+        url,
+        stream,
+        Some(socket_config()),
+        // Post-quantum TLS first (erevos-tls), as for pushes.
+        Some(tungstenite::Connector::Rustls(crate::push::tls_config())),
+    ).map_err(|e| match e {
         tungstenite::HandshakeError::Failure(e) => ws_failed("its WebSocket did not open", &e),
         tungstenite::HandshakeError::Interrupted(_) => {
             Cow::Borrowed("its WebSocket did not open (timed out)")
@@ -5286,6 +5380,113 @@ mod tests {
             forward_request(&format!("ws://{far}/"), &sealed),
         );
         assert_eq!(r, vec![NOT_FOUND]);
+    }
+
+    fn key_via_request(address: &str, asker: &[u8; 32]) -> Vec<u8> {
+        let mut req = vec![KEY_VIA];
+        req.extend_from_slice(&(address.len() as u16).to_be_bytes());
+        req.extend_from_slice(address.as_bytes());
+        req.extend_from_slice(asker);
+        req
+    }
+
+    #[test]
+    fn a_post_quantum_sealed_message_reaches_the_other_relay_with_its_key_asked_through_this_one() {
+        use erevos_core::relay_seal::{checked_pq_key, seal_pq};
+        use x25519_dalek::{PublicKey, StaticSecret};
+        let key = RelayKey::generate();
+        let public = key.public();
+        let far = start_ws_with(Some("far"), Some(key));
+        let near = start_ws_lan(Some("near"));
+        let mut far_ws = connect_with_token(far, "", "far");
+        let (recipient, sender) = ws_create(&mut far_ws);
+
+        // The far relay's ML-KEM key, asked through the near one, with its proof.
+        let asker = StaticSecret::random_from_rng(rand::rngs::OsRng);
+        let asked = PublicKey::from(&asker).to_bytes();
+        let mut near_ws = connect_with_token(near, "", "near");
+        let r = ws_call(&mut near_ws, key_via_request(&format!("ws://{far}"), &asked));
+        assert_eq!(r[0], OK);
+        let pq = checked_pq_key(&public, &asker.to_bytes(), &r[1..]).unwrap();
+        // The same asked straight on the far relay's /sealed path.
+        let (mut open, _) = tungstenite::connect(format!("ws://{far}{SEALED_PATH}")).unwrap();
+        let mut req = vec![PQ_KEY];
+        req.extend_from_slice(&asked);
+        let straight = ws_call(&mut open, req);
+        assert_eq!(straight, r);
+
+        let sealed = seal_pq(&public, &pq, &sender, b"via two relays, post-quantum").unwrap();
+        assert_eq!(ws_call(&mut near_ws, forward_request(&format!("ws://{far}"), &sealed)), vec![OK]);
+        assert_eq!(
+            ws_receive(&mut far_ws, &recipient).as_deref(),
+            Some(&b"via two relays, post-quantum"[..])
+        );
+        // A whole message sealed so still fits.
+        let full = vec![7u8; MAX_MESSAGE];
+        let sealed = seal_pq(&public, &pq, &sender, &full).unwrap();
+        assert_eq!(sealed.len(), MAX_SEALED);
+        assert_eq!(ws_call(&mut near_ws, forward_request(&format!("ws://{far}"), &sealed)), vec![OK]);
+        assert_eq!(ws_receive(&mut far_ws, &recipient), Some(full));
+    }
+
+    #[test]
+    fn a_key_asked_of_a_relay_with_none_or_nowhere_says_so() {
+        let near = start_ws_lan(Some("near"));
+        let keyless = start_ws_with(Some("x"), None);
+        let mut ws = connect_with_token(near, "", "near");
+        assert_eq!(ws_call(&mut ws, key_via_request(&format!("ws://{keyless}"), &[9; 32])), vec![NOT_FOUND]);
+        let closed = TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap();
+        assert_eq!(ws_call(&mut ws, key_via_request(&format!("ws://{closed}"), &[9; 32])), vec![UNREACHABLE]);
+        // A low-order key of the asker's: no answer can be made to it.
+        let far = start_ws_with(Some("far"), Some(RelayKey::generate()));
+        assert_eq!(ws_call(&mut ws, key_via_request(&format!("ws://{far}"), &[0; 32])), vec![NOT_FOUND]);
+    }
+
+    #[test]
+    fn a_phone_that_offers_it_gets_a_post_quantum_channel() {
+        let key = RelayKey::generate();
+        let public = key.public();
+        let addr = start_ws_with(Some("s3cret"), Some(key));
+        let mut request = format!("ws://{addr}").into_client_request().unwrap();
+        request.headers_mut().insert(
+            "sec-websocket-protocol",
+            format!("erevos, erevos-channel, {}", relay_channel::PQ_PROTOCOL).parse().unwrap(),
+        );
+        let (mut ws, response) = tungstenite::connect(request).unwrap();
+        assert_eq!(response.headers()["sec-websocket-protocol"], "erevos");
+        let (opening, hello) = relay_channel::Opening::new(&public);
+        let answer = ws_call(&mut ws, hello.to_vec());
+        assert_eq!(answer.len(), relay_channel::ANSWER_PQ_LEN);
+        let (mut channel, ciphertext) = opening.finish_pq(&answer).unwrap();
+        let mut message = 6u16.to_be_bytes().to_vec();
+        message.extend_from_slice(b"s3cret");
+        message.push(CREATE);
+        let first = [ciphertext, channel.seal(&message).unwrap()].concat();
+        let created = channel.open(&ws_call(&mut ws, first)).unwrap();
+        assert_eq!(created[0], OK);
+        let mut send = vec![SEND];
+        send.extend_from_slice(&created[25..49]);
+        send.extend_from_slice(&2u32.to_be_bytes());
+        send.extend_from_slice(b"hi");
+        assert_eq!(channel_call(&mut ws, &mut channel, &send), [OK]);
+
+        // A first message whose ciphertext was changed ends the connection.
+        let mut request = format!("ws://{addr}").into_client_request().unwrap();
+        request.headers_mut().insert(
+            "sec-websocket-protocol",
+            format!("erevos, erevos-channel, {}", relay_channel::PQ_PROTOCOL).parse().unwrap(),
+        );
+        let (mut ws, _) = tungstenite::connect(request).unwrap();
+        let (opening, hello) = relay_channel::Opening::new(&public);
+        let answer = ws_call(&mut ws, hello.to_vec());
+        let (mut channel, mut ciphertext) = opening.finish_pq(&answer).unwrap();
+        ciphertext[3] ^= 1;
+        let first = [ciphertext, channel.seal(&message).unwrap()].concat();
+        assert!(ws_try_call(&mut ws, first).is_err());
+
+        // Without it, the channel is as before.
+        let (_, _, reply) = ws_channel(addr, "", &public, "s3cret", &[]).unwrap();
+        assert_eq!(reply, [OK]);
     }
 
     #[test]

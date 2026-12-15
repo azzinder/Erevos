@@ -95,6 +95,22 @@ Notes:
   keeps it, and that relay is never reached without proving it again, so a new key on the relay cuts
   the phone off until it is forgotten by hand. Calls (DTLS-SRTP, end to end, and frames encrypted again with keys sealed in the chat, protocol.md §10), Nostr relays and the
   connections between relays (two-hop sends, already sealed for the far relay) have no such channel.
+  The channel is post-quantum with a relay and an app that both have it (protocol.md §7.1): a fresh
+  ML-KEM-768 key of the relay's for each connection, mixed with the X25519 results, so someone who
+  recorded it cannot open it with a quantum computer built later; the relay's X25519 key still
+  proves who answered, which only has to hold today. Someone in between who can also pass the TLS
+  check can strip the offer, so the channel goes classic, once per run for each relay (the app
+  refuses a classic answer from a relay that answered post-quantum earlier in the run). Two-hop
+  sends are sealed post-quantum too once the far relay gave its ML-KEM key, proved with its X25519
+  key, through the phone's own relay; the ML-KEM key is made from randomness of its own, kept in a
+  file beside the relay's key file, so finding the X25519 secret gives nothing of it. Sends from a
+  lent place and requests carried by nearby phones stay classic, and so does a send whose own relay
+  did not pass the far relay's key on (it answered that there is none, or nothing): the phone then
+  seals version 1 without saying so and asks again an hour later. The own relay sees anyway which
+  relay the send is for; only someone who also recorded the send and has a quantum computer later
+  gains from it, and only down to what is inside, post-quantum for chats as below. TLS between relays, through Tor to a relay, and to a VPN proxy offers
+  X25519MLKEM768 first (crates/erevos-tls); the phone's own TLS (Android, browsers) offers it where
+  the platform does, and the servers take it once their TLS proxy (OpenSSL 3.5 or newer) does.
   Not audited.
 - **Post-quantum, and a phone taken.** A chat starts with PQXDH, whose ML-KEM-768 half holds against
   a future quantum computer only while the ML-KEM secret it used stays secret. The contact link's
@@ -117,9 +133,14 @@ Notes:
   DTLS-SRTP alone, and its screen says **not post-quantum**.
 - **What is still classical (#228).** Against someone who records now and has a quantum computer
   later: a call with an older Erevos, or from a browser that cannot encrypt frames, has
-  DTLS-SRTP alone (elliptic-curve keys) and could be opened; the relay's TLS and the second seal to the
-  relay (X25519) could be opened down to what is inside them, which for chats and small groups is
-  post-quantum as above, so they would show who wrote to which queue and when, not what. **Tor**
+  DTLS-SRTP alone (elliptic-curve keys) and could be opened. The connection to the server is
+  post-quantum between an app and a server of this version or newer: the channel to the server's own
+  key takes a fresh ML-KEM-768 key on every connection, and the second seal is X25519 with ML-KEM-768
+  once the far server gave its key (protocol.md §7.1, §7.3). With an older server, from a lent place,
+  for requests nearby phones carry, and for the first send of a run before the own server answered,
+  the relay's TLS (unless both ends take X25519MLKEM768) and the second seal (X25519) could be opened
+  down to what is inside them, which for chats and small groups is post-quantum as above, so they
+  would show who wrote to which queue and when, not what. **Tor**
   (arti) builds its circuits with ntor (X25519): opened later, a circuit shows which relay a phone
   reached through it, and the relay traffic inside, end-to-end encrypted as above; the Tor Project
   works on post-quantum circuit handshakes, and Erevos takes them when arti has them. A WireGuard

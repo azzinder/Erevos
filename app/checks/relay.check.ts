@@ -9,7 +9,7 @@
 /// <reference types="node" />
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -39,8 +39,10 @@ import {
   pinRelay,
   putChunk,
   receiveMessage,
+  relayChannelPq,
   relayCheck,
   relayClockOffset,
+  relaySealPq,
   relayKey,
   RelayError,
   RelayKeyError,
@@ -95,8 +97,8 @@ async function startRelay(key: boolean, token = ''): Promise<string> {
   throw failed;
 }
 
-async function startRelayOnce(key: boolean, token: string): Promise<string> {
-  const [tcp, ws] = [await freePort(), await freePort()];
+async function startRelayOnce(key: boolean, token: string, at?: [number, number]): Promise<string> {
+  const [tcp, ws] = at ?? [await freePort(), await freePort()];
   const env = {
     ...process.env,
     EREVOS_RELAY_KEY: key ? join(dir, `key-${ws}`) : '',
@@ -504,6 +506,90 @@ test("a relay's key, once known, is proven in a channel on every connection afte
     assert.equal(relayCheck(url), 'proven');
   } finally {
     stop();
+  }
+});
+
+test('channels to a relay are post-quantum, and sends through a second relay sealed so once it gave its ML-KEM key; a core from before it as before', { skip: !ready }, async () => {
+  forgetRelayKeys();
+  const wasm = createRequire(import.meta.url)(built.pathname) as Record<string, (...args: never[]) => unknown>;
+  const all = Object.fromEntries(Object.entries(wasm).map(([name, call]) => [name, async (...args: never[]) => call(...args)])) as unknown as Core;
+  try {
+    const own = await startRelay(true, 'own-token');
+    const ownRelay: Relay = { url: own, token: 'own-token' };
+    assert.ok(await relayKey(ownRelay));
+    await createQueue(ownRelay);
+    assert.equal(relayCheck(own), 'proven');
+    assert.equal(relayChannelPq(own), true);
+    // To a contact on the far relay through this phone's own: the far relay's ML-KEM key is asked through
+    // the own relay, proved, and the message sealed with it reaches the queue.
+    const ids = await createQueue({ url: far });
+    const farKey = await relayKey({ url: far });
+    assert.ok(farKey);
+    forgetRelayKey(far);
+    assert.equal(relaySealPq(far), false);
+    await sendMessage({ url: far, key: farKey, via: ownRelay }, ids.senderId, Uint8Array.of(4, 2));
+    assert.equal(relaySealPq(far), true);
+    assert.deepEqual(await receiveMessage({ url: far }, ids.recipientId), Uint8Array.of(4, 2));
+    // A whole message still fits, sealed post-quantum.
+    const full = randomBytes(64 * 1024);
+    await sendMessage({ url: far, key: farKey, via: ownRelay }, ids.senderId, full);
+    assert.deepEqual(await receiveMessage({ url: far }, ids.recipientId), full);
+    // A relay with no key (near) gives none: sent as before, sealed classic.
+    const nearIds = await createQueue({ url: near });
+    await sendMessage({ url: near, key: farKey, via: ownRelay }, nearIds.senderId, Uint8Array.of(1)).catch(() => undefined);
+    assert.equal(relaySealPq(near), false);
+    // A core from before it offers no post-quantum channel and the same relay answers as before.
+    forgetRelayKeys();
+    const { relayPqKey: _left, ...before } = all;
+    setCore(before as Core);
+    assert.ok(await relayKey(ownRelay));
+    await createQueue(ownRelay);
+    assert.equal(relayCheck(own), 'proven');
+    assert.equal(relayChannelPq(own), false);
+    await sendMessage({ url: far, key: farKey, via: ownRelay }, ids.senderId, Uint8Array.of(7));
+    assert.equal(relaySealPq(far), false);
+    assert.deepEqual(await receiveMessage({ url: far }, ids.recipientId), Uint8Array.of(7));
+  } finally {
+    setCore(all);
+    forgetRelayKeys();
+  }
+});
+
+test('a far relay with a new ML-KEM key (its seed file lost) is asked again after one failed send', { skip: !ready }, async () => {
+  forgetRelayKeys();
+  try {
+    const own = await startRelay(true, 'own-token');
+    const ownRelay: Relay = { url: own, token: 'own-token' };
+    assert.ok(await relayKey(ownRelay));
+    await createQueue(ownRelay);
+    assert.equal(relayChannelPq(own), true);
+    const there = await startRelay(true);
+    const child = relays[relays.length - 1];
+    const ws = Number(new URL(there).port);
+    const tcp = Number(child.spawnargs[1].split(':')[1]);
+    const ids = await createQueue({ url: there });
+    const key = await relayKey({ url: there });
+    assert.ok(key);
+    await sendMessage({ url: there, key, via: ownRelay }, ids.senderId, Uint8Array.of(1));
+    assert.equal(relaySealPq(there), true);
+    assert.deepEqual(await receiveMessage({ url: there }, ids.recipientId), Uint8Array.of(1));
+    // The same relay key comes back without its seed: a new ML-KEM key, never one from the key file.
+    const seed = join(dir, `key-${ws}.pq`);
+    const old = readFileSync(seed);
+    child.kill();
+    await new Promise((r) => child.once('exit', r));
+    rmSync(seed);
+    assert.equal(await startRelayOnce(true, '', [tcp, ws]), there);
+    assert.notDeepEqual(readFileSync(seed), old);
+    assert.deepEqual(await relayKey({ url: there }), key);
+    const again = await createQueue({ url: there });
+    // Sealed to the old key, the first send fails; the next asks for the new key and goes.
+    await assert.rejects(sendMessage({ url: there, key, via: ownRelay }, again.senderId, Uint8Array.of(2)));
+    await sendMessage({ url: there, key, via: ownRelay }, again.senderId, Uint8Array.of(3));
+    assert.equal(relaySealPq(there), true);
+    assert.deepEqual(await receiveMessage({ url: there }, again.recipientId), Uint8Array.of(3));
+  } finally {
+    forgetRelayKeys();
   }
 });
 

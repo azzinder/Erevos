@@ -47,7 +47,7 @@ pub(crate) struct Forwards {
 pub(crate) fn trusted() -> Arc<ClientConfig> {
     let mut roots = RootCertStore::empty();
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-    Arc::new(ClientConfig::builder().with_root_certificates(roots).with_no_client_auth())
+    Arc::new(erevos_tls::client_config(roots))
 }
 
 fn fine(host: &str) -> bool {

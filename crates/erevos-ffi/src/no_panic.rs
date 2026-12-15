@@ -149,6 +149,15 @@ fn sealed_and_paired_bytes_never_panic() {
     let relay_sealed = relay_seal(&sealed.public(), &[3; 24], b"hi").unwrap();
     never_panics("seal_open", &relay_sealed, 21, |b| drop(seal_open(&secret, b)));
     never_panics("relay_channel_keys", &public, 22, |b| drop(relay_channel_keys(&sealed.public(), &secret, b)));
+    let hello = [&[erevos_core::relay_channel::HELLO][..], &public].concat();
+    let (pq_answer, _) = erevos_core::relay_channel::accept_pq(&sealed, &hello).unwrap();
+    never_panics("relay_channel_keys pq", &pq_answer, 26, |b| drop(relay_channel_keys(&sealed.public(), &secret, b)));
+    let key_answer = sealed.pq_answer(&public.clone().try_into().unwrap()).unwrap();
+    never_panics("relay_pq_key", &key_answer, 27, |b| drop(relay_pq_key(&sealed.public(), &secret, b)));
+    let pq_key = [&sealed.public()[..], &sealed.pq_public().unwrap()].concat();
+    never_panics("relay_seal pq", &pq_key, 28, |b| drop(relay_seal(b, &[3; 24], b"hi")));
+    let pq_sealed = relay_seal(&pq_key, &[3; 24], b"hi").unwrap();
+    never_panics("relay open pq", &pq_sealed, 29, |b| drop(sealed.open(b)));
     let started = pair_start(b"123456", b"channel", &[1; 16]).unwrap();
     let (own, share) = started.split_at(32);
     never_panics("pair_finish", share, 23, |b| drop(pair_finish(own, &[1; 16], share, b, &[1])));

@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 azzinder
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+[package]
+name = "erevos-tls"
+description = "Post-quantum TLS key exchange (X25519MLKEM768) for the Erevos crates' rustls connections"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+# The ring provider, as every Erevos crate that speaks TLS already has, with the
+# ML-KEM half from RustCrypto: no C library to build for Android (aws-lc-rs).
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+ml-kem = { version = "0.3", features = ["getrandom"] }
+zeroize = "1"
+

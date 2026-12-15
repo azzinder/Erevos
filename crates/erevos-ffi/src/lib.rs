@@ -325,11 +325,29 @@ pub fn import_chats(name: &[u8], data: &[u8]) -> Result<Vec<u8>> {
 
 /// Seals a send to a contact's relay, to go through this phone's own relay
 /// first (two-hop sending, erevos_core::relay_seal). `relay_key` is from the
-/// contact's link, `sender_id` is the queue's sender id.
+/// contact's link (32 bytes), or that and the relay's ML-KEM key after it, as
+/// `relay_pq_key` gave it (32 + 1184 bytes): then the seal is post-quantum.
+/// `sender_id` is the queue's sender id.
 pub fn relay_seal(relay_key: &[u8], sender_id: &[u8], message: &[u8]) -> Result<Vec<u8>> {
-    let relay_key = <[u8; 32]>::try_from(relay_key).map_err(|_| "a relay key is 32 bytes".to_string())?;
     let sender_id = <[u8; 24]>::try_from(sender_id).map_err(|_| "a sender id is 24 bytes".to_string())?;
+    if relay_key.len() == 32 + erevos_core::relay_seal::PQ_KEY_LEN {
+        let (relay_key, pq) = relay_key.split_at(32);
+        let relay_key = <[u8; 32]>::try_from(relay_key).expect("32 bytes");
+        return erevos_core::relay_seal::seal_pq(&relay_key, pq, &sender_id, message).map_err(fail);
+    }
+    let relay_key = <[u8; 32]>::try_from(relay_key).map_err(|_| "a relay key is 32 bytes".to_string())?;
     erevos_core::relay_seal::seal(&relay_key, &sender_id, message).map_err(fail)
+}
+
+/// The ML-KEM key of the relay whose X25519 key is `relay_key`, from its
+/// `answer` to `PQ_KEY` asked with the public key `seal_public` gives for
+/// `secret` (erevos_core::relay_seal::checked_pq_key): 1184 bytes, to put
+/// after `relay_key` for `relay_seal`. Fails when the proof in it is not the
+/// relay's, as when the relay in between changed it.
+pub fn relay_pq_key(relay_key: &[u8], secret: &[u8], answer: &[u8]) -> Result<Vec<u8>> {
+    let relay_key = <[u8; 32]>::try_from(relay_key).map_err(|_| "a relay key is 32 bytes".to_string())?;
+    let secret = <[u8; 32]>::try_from(secret).map_err(|_| "a secret key is 32 bytes".to_string())?;
+    erevos_core::relay_seal::checked_pq_key(&relay_key, &secret, answer).map_err(fail)
 }
 
 /// Pairing by a short code (erevos_core::cpace): this side's secret scalar (32
@@ -479,11 +497,17 @@ pub fn seal_open(secret: &[u8], sealed: &[u8]) -> Result<Vec<u8>> {
 /// relay's `answer` to the hello made with `secret` (`HELLO`, then the public
 /// key `seal_public` gives for it) proves the relay holds the secret key of
 /// `relay_key`: 32 bytes for phone to relay, then 32 for relay to phone. Fails
-/// when it does not.
+/// when it does not. For the post-quantum answer (`ANSWER_PQ_LEN` bytes, to a
+/// connection that offered `PQ_PROTOCOL`) the ciphertext to put in front of
+/// the first message follows them (`PQ_CIPHERTEXT_LEN` bytes).
 pub fn relay_channel_keys(relay_key: &[u8], secret: &[u8], answer: &[u8]) -> Result<Vec<u8>> {
     let relay_key = <[u8; 32]>::try_from(relay_key).map_err(|_| "a relay key is 32 bytes".to_string())?;
     let secret = <[u8; 32]>::try_from(secret).map_err(|_| "a secret key is 32 bytes".to_string())?;
     let (opening, _) = erevos_core::relay_channel::Opening::with_secret(&relay_key, secret);
+    if answer.len() == erevos_core::relay_channel::ANSWER_PQ_LEN {
+        let (to_relay, to_phone, ciphertext) = opening.keys_pq(answer).map_err(fail)?;
+        return Ok([&to_relay[..], &to_phone, &ciphertext].concat());
+    }
     let (to_relay, to_phone) = opening.keys(answer).map_err(fail)?;
     Ok([to_relay, to_phone].concat())
 }
@@ -1406,6 +1430,32 @@ mod tests {
         assert_eq!(seal_open(&secret, &sealed).unwrap(), [[3u8; 24].as_slice(), b"hi"].concat());
         assert!(seal_open(&[8; 32], &sealed).is_err());
         assert!(seal_public(&[1; 31]).is_err());
+    }
+
+    #[test]
+    fn a_post_quantum_relay_channel_and_seal_go_through_the_ffi() {
+        let relay = erevos_core::relay_seal::RelayKey::generate();
+        let secret = [5u8; 32];
+        let hello = [&[erevos_core::relay_channel::HELLO][..], &seal_public(&secret).unwrap()].concat();
+        let (answer, pending) = erevos_core::relay_channel::accept_pq(&relay, &hello).unwrap();
+        let keys = relay_channel_keys(&relay.public(), &secret, &answer).unwrap();
+        assert_eq!(keys.len(), 64 + erevos_core::relay_channel::PQ_CIPHERTEXT_LEN);
+        // The relay's side opens what the phone's keys sealed after the ciphertext.
+        let cipher = <chacha20poly1305::ChaCha20Poly1305 as chacha20poly1305::KeyInit>::new_from_slice(&keys[..32]).unwrap();
+        let sealed = chacha20poly1305::aead::Aead::encrypt(&cipher, &[0u8; 12].into(), &b"token"[..]).unwrap();
+        let (_, plain) = pending.finish(&[&keys[64..], &sealed[..]].concat()).unwrap();
+        assert_eq!(plain, b"token");
+        assert!(relay_channel_keys(&erevos_core::relay_seal::RelayKey::generate().public(), &secret, &answer).is_err());
+
+        let asked = seal_public(&secret).unwrap();
+        let pq_answer = relay.pq_answer(&asked.clone().try_into().unwrap()).unwrap();
+        let pq = relay_pq_key(&relay.public(), &secret, &pq_answer).unwrap();
+        assert_eq!(Some(&pq), relay.pq_public().as_ref());
+        assert!(relay_pq_key(&relay.public(), &[6; 32], &pq_answer).is_err());
+        let sealed = relay_seal(&[&relay.public()[..], &pq].concat(), &[3; 24], b"hi").unwrap();
+        assert_eq!(sealed.len(), erevos_core::relay_seal::OVERHEAD_PQ + 2);
+        assert_eq!(relay.open(&sealed).unwrap(), ([3; 24], b"hi".to_vec()));
+        assert!(relay_seal(&[&relay.public()[..], &pq[1..]].concat(), &[3; 24], b"hi").is_err());
     }
 
     #[test]

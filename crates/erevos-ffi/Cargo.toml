@@ -49,3 +49,7 @@ wasm-bindgen = { version = "=0.2.129", optional = true }
 # both have to be told to use the browser's.
 getrandom02 = { package = "getrandom", version = "0.2" }
 getrandom04 = { package = "getrandom", version = "0.4", features = ["wasm_js"], optional = true }
+
+[dev-dependencies]
+# Seals a first message in a channel by hand, as the app does, in a check of relay_channel_keys.
+chacha20poly1305 = "0.10"

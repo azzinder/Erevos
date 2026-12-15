@@ -128,6 +128,9 @@ class ErevosCoreModule : Module() {
     AsyncFunction("relayChannelKeys") { relayKey: ByteArray, secret: ByteArray, answer: ByteArray ->
       ErevosCoreNative.relayChannelKeys(relayKey, secret, answer)
     }
+    AsyncFunction("relayPqKey") { relayKey: ByteArray, secret: ByteArray, answer: ByteArray ->
+      ErevosCoreNative.relayPqKey(relayKey, secret, answer)
+    }
     AsyncFunction("hardKey") { input: ByteArray, salt: ByteArray, cost: ByteArray -> ErevosCoreNative.hardKey(input, salt, cost) }
     // AES-256-GCM for files and pictures, at once on the JavaScript thread as the JavaScript one was:
     // Android's own (BoringSSL, with the CPU's AES), checked by app/lib/core-crypto.ts before it is used.
@@ -431,6 +434,7 @@ internal object ErevosCoreNative {
   @JvmStatic external fun translateLetGo(nothing: ByteArray): ByteArray
   @JvmStatic external fun sealOpen(secret: ByteArray, sealed: ByteArray): ByteArray
   @JvmStatic external fun relayChannelKeys(relayKey: ByteArray, secret: ByteArray, answer: ByteArray): ByteArray
+  @JvmStatic external fun relayPqKey(relayKey: ByteArray, secret: ByteArray, answer: ByteArray): ByteArray
   @JvmStatic external fun hardKey(input: ByteArray, salt: ByteArray, cost: ByteArray): ByteArray
   @JvmStatic external fun pbkdf2Sha256(password: ByteArray, salt: ByteArray, cost: ByteArray): ByteArray
   @JvmStatic external fun signatureVerify(key: ByteArray, message: ByteArray, signature: ByteArray): ByteArray

@@ -14,4 +14,6 @@ export const relayKey: Record<string, string> = {
   "the server at {url} did not prove its key: someone may be in between, or the server has a new key": "el servidor en {url} no demostró su clave: puede haber alguien en medio, o el servidor tiene una clave nueva",
   "the server sent what its channel does not hold": "el servidor envió algo que no pertenece a su canal",
   "the server has no channel": "el servidor no tiene canal",
+  "✓ Post-quantum: not even a quantum computer built later can open what goes between you and your server.": "✓ Poscuántico: ni siquiera un ordenador cuántico construido más adelante puede abrir lo que va entre tú y tu servidor.",
+  "Not post-quantum yet: your server is older than this app for that. It works as before; once its operator updates it, it is.": "Aún no es poscuántico: tu servidor es anterior a esta app para eso. Funciona como antes; en cuanto su operador lo actualice, lo será.",
 };

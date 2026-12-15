@@ -1387,15 +1387,9 @@ pub(crate) fn tls_config() -> Arc<rustls::ClientConfig> {
         let roots = rustls::RootCertStore {
             roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
         };
-        Arc::new(
-            rustls::ClientConfig::builder_with_provider(Arc::new(
-                rustls::crypto::ring::default_provider(),
-            ))
-            .with_safe_default_protocol_versions()
-            .expect("TLS versions")
-            .with_root_certificates(roots)
-            .with_no_client_auth(),
-        )
+        // Post-quantum first (X25519MLKEM768), with the classic key exchanges
+        // after it for servers without it.
+        Arc::new(erevos_tls::client_config(roots))
     }))
 }
 

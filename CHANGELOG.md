@@ -16,6 +16,13 @@ and 0.1.15 never came out.
   yours keeps it for good and takes a new conversation from them, or from one of their linked devices, only
   signed by it, so not even a quantum computer built later can start a chat as them. The safety number does
   not change.
+- **Post-quantum connection to your server** (#228): with a server as new as this app, everything between your
+  phone and your server takes a fresh post-quantum key on every connection, so not even a quantum computer built
+  later will open what went, even if someone kept it all. **How you connect now** says **Post-quantum** under
+  the line that your server proved its own key. A message to a contact on another server, sent through yours, is
+  sealed post-quantum for that server too, once it gave its post-quantum key. With an older server everything
+  works as before and the line says it is not post-quantum yet. The servers need an update for it. Not tried on a
+  phone yet.
 - **VPN of the app** (#228): the screen says whether the WireGuard tunnel is post-quantum: WireGuard's own keys
   are not, and a file with a PresharedKey mixes that key in too. What Erevos sends inside stays encrypted on its own.
 - **Post-quantum calls** (#228): between two Erevos new enough, a call's sound and picture are now also
@@ -220,8 +227,23 @@ and 0.1.15 never came out.
   one who keeps it says its signature (`fq`), and each device list comes with a post-quantum half (`dq`: the
   endpoints' keys and the account's signature, lib/device-list.ts ListPq) without which one who keeps the key
   takes no later list (docs/protocol.md §2).
+- Post-quantum connection to the server (#228, crates/erevos-core relay_channel.rs and relay_seal.rs,
+  crates/erevos-relay, crates/erevos-tls, lib/relay.ts, docs/protocol.md §7.1 and §7.3): a phone whose core can
+  offers the subprotocol `erevos-channel-pq`; the relay answers the same hello with a fresh ML-KEM-768 key after
+  the proof, which covers it, and the phone's first message starts with the ciphertext; both ways' keys come from
+  the X25519 results and the ML-KEM secret. A relay or a phone from before it goes as before; a classic answer
+  from a relay that answered post-quantum earlier in the run is refused. Two-hop sends: the relay's ML-KEM key is
+  made from randomness of its own, never from its X25519 secret, and its seed kept in `relay.key.pq` beside the
+  key file (made on first start; back it up and move it with the key); a phone whose send sealed to an older key
+  fails asks again; a phone asks it with `KEY_VIA` through its own relay, which asks
+  `PQ_KEY` on the far relay's `/sealed`, and takes it only with the proof made with the far relay's X25519 key;
+  then seals version 2 (X25519 and ML-KEM-768), 1161 bytes over the message, which `MAX_SEALED` now takes whole.
+  Lent places and requests carried by nearby phones stay version 1. TLS from the Rust crates (relay to relay,
+  pushes and sign-in from the relay, through Tor, the VPN's proxy) offers X25519MLKEM768 first: RustCrypto's
+  ML-KEM beside ring's X25519 (crates/erevos-tls), checked against aws-lc-rs both ways; classic after it.
+  deploy/relay/README.md says how to see that the TLS in front takes it (OpenSSL 3.5, Caddy 2.10).
 - What is still classical against a quantum computer built later (#228, docs/threat-model.md): calls with an older Erevos, the
-  server's TLS and second seal, Tor's circuits (ntor; taken from arti once it has post-quantum ones), WireGuard without a
+  server's TLS and second seal with an older server, Tor's circuits (ntor; taken from arti once it has post-quantum ones), WireGuard without a
   PresharedKey; lib/vpn-conf.ts readConf says `preshared`.
 - Post-quantum calls (#228, lib/call-frames.ts, docs/protocol.md §10): each side's offer and answer carry half of
   a frame key (`fk`), sealed in the chat or the group; HKDF-SHA256 makes a key for each direction; each frame

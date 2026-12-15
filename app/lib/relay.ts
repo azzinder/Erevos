@@ -97,7 +97,7 @@
 
 import { chacha20poly1305 } from '@noble/ciphers/chacha.js';
 
-import { canRelayChannel, canTor, canTorWays, coreReason, relayChannelKeys, relaySeal, sealPublic, tor, torOpenChannel, torOpenOn } from './core';
+import { canRelayChannel, canRelayPq, canTor, canTorWays, coreReason, relayChannelKeys, relayPqKey, relaySeal, sealPublic, tor, torOpenChannel, torOpenOn } from './core';
 import { randomBytes, sha256Bytes } from './crypto';
 import { t } from './i18n';
 import { isSignInPage } from './relay-signin';
@@ -141,6 +141,8 @@ const COUPON_REDEEM = 36;
 const ACK = 37;
 const PAIR = 38;
 const OPEN = 39;
+const PQ_KEY = 40;
+const KEY_VIA = 41;
 
 // The marks' bytes (crates/erevos-relay/src/server.rs).
 const MARKS = { message: 1, quiet: 2, ring: 3 } as const;
@@ -603,9 +605,16 @@ export class RelayKeyError extends RelayUnreachableError {
 }
 
 // The first byte of a channel's hello, and the subprotocols its connection offers
-// (crates/erevos-relay/src/server.rs, CHANNEL_PROTOCOL).
+// (crates/erevos-relay/src/server.rs, CHANNEL_PROTOCOL): post-quantum too when the core can
+// (crates/erevos-core/src/relay_channel.rs, PQ_PROTOCOL). A relay from before that ignores it.
 const HELLO = 0xec;
 const CHANNEL_PROTOCOLS = ['erevos', 'erevos-channel'];
+const PQ_CHANNEL_PROTOCOLS = [...CHANNEL_PROTOCOLS, 'erevos-channel-pq'];
+// Bytes of a relay's answer to the hello: its fresh key and the proof; post-quantum, its fresh
+// ML-KEM-768 key after them. The keys the core gives for the latter end with the ciphertext.
+const ANSWER_LEN = 64;
+const ANSWER_PQ_LEN = 64 + 1184;
+const PQ_CIPHERTEXT_LEN = 1088;
 // How long a relay that showed no channel is reached without trying one again.
 const NO_CHANNEL_MS = 60 * 60_000;
 
@@ -617,6 +626,11 @@ type Pin = { key: Uint8Array; proven: boolean };
 const pins = new Map<string, Pin>();
 const noChannel = new Map<string, number>();
 const unproven = new Set<string>();
+// The relays that answered a channel post-quantum this run, by home address: a classic answer from
+// one of them after that is refused, as someone in between would give to make it classic again. In
+// memory only, so a relay its operator took back to a version from before it is reached after the
+// app starts again.
+const pqProven = new Set<string>();
 
 type KeyListener = (home: string, key: Uint8Array | null) => void;
 const keyListeners = new Set<KeyListener>();
@@ -655,6 +669,8 @@ export function pinRelay(url: string, key: Uint8Array, proven = false): void {
 export function forgetRelayKey(url: string): void {
   const home = relayHome(url);
   pins.delete(home);
+  pqProven.delete(home);
+  for (const at of pqKeys.keys()) if (at.startsWith(`${home} `)) pqKeys.delete(at);
   for (const at of keys.keys()) if (relayHome(at) === home) keys.delete(at);
   unproven.delete(home);
   noChannel.delete(home);
@@ -696,6 +712,14 @@ export function forgetRelayKeys(): void {
   noChannel.clear();
   unproven.clear();
   keys.clear();
+  pqProven.clear();
+  pqKeys.clear();
+  noPqKey.clear();
+}
+
+/** Whether the relay at `url` answered a channel post-quantum this run (crates/erevos-core/src/relay_channel.rs). */
+export function relayChannelPq(url: string): boolean {
+  return pqProven.has(relayHome(url));
 }
 
 // The key a connection to `relay` goes in a channel to now, or null: when the core cannot make one,
@@ -806,7 +830,7 @@ class SocketLine implements Line {
   /** Opens it, for a channel (`channel`, no token in the handshake) or not; fails after `within` milliseconds. */
   static open(relay: Relay, channel: boolean, within: number): Promise<SocketLine> {
     return new Promise((resolve, reject) => {
-      const socket = channel ? new WebSocket(relay.url, CHANNEL_PROTOCOLS) : connect(relay);
+      const socket = channel ? new WebSocket(relay.url, canRelayPq() ? PQ_CHANNEL_PROTOCOLS : CHANNEL_PROTOCOLS) : connect(relay);
       socket.binaryType = 'arraybuffer';
       const late = setTimeout(() => {
         socket.close();
@@ -943,10 +967,15 @@ async function openChannel(
     hello.set(await sealPublic(secret), 1);
     const answer = await line.call(hello, within, false);
     // Something else than an answer to a hello: no channel there, as from a relay from before them.
-    if (answer.length !== 64) throw new RelayUnreachableError(t('the server has no channel'));
+    // A post-quantum answer only to a connection that offered it.
+    const pq = answer.length === ANSWER_PQ_LEN && (throughTor || canRelayPq());
+    if (answer.length !== ANSWER_LEN && !pq) throw new RelayUnreachableError(t('the server has no channel'));
     let keys: Uint8Array;
     try {
+      // A relay that answered post-quantum this run and now does not: someone in between.
+      if (!pq && pqProven.has(relayHome(relay.url))) throw new RelayKeyError(relay.url);
       keys = await relayChannelKeys(pin.key, secret, answer);
+      if (keys.length !== (pq ? 64 + PQ_CIPHERTEXT_LEN : 64)) throw new RelayKeyError(relay.url);
     } catch {
       refusedAt(relay.url);
       throw new RelayKeyError(relay.url);
@@ -954,11 +983,21 @@ async function openChannel(
       secret.fill(0);
     }
     provenAt(relay.url, pin);
+    if (pq && !pqProven.has(relayHome(relay.url))) {
+      pqProven.add(relayHome(relay.url));
+      checkChanged();
+    }
     const channel = new Channel(keys.slice(0, 32), keys.slice(32, 64));
+    // Post-quantum: the ciphertext goes in front of the first message.
+    const ciphertext = pq ? keys.slice(64) : new Uint8Array();
     keys.fill(0);
     let sealed: Uint8Array;
     try {
-      sealed = await line.call(channel.seal(tokenFrame(relay.token ?? '', first ?? new Uint8Array())), first ? answerWithin(first) : within, false);
+      const firstSealed = channel.seal(tokenFrame(relay.token ?? '', first ?? new Uint8Array()));
+      const firstMessage = new Uint8Array(ciphertext.length + firstSealed.length);
+      firstMessage.set(ciphertext);
+      firstMessage.set(firstSealed, ciphertext.length);
+      sealed = await line.call(firstMessage, first ? answerWithin(first) : within, false);
     } catch (error) {
       // The relay ends the connection on a wrong token, as it refuses it in the handshake without a channel.
       if (error instanceof RelayError && !(error instanceof RelayUnreachableError && /did not answer/.test(error.message))) {
@@ -1289,20 +1328,28 @@ export async function sendMessage(relay: Relay, senderId: Uint8Array, message: U
 }
 
 async function sendOne(relay: Relay, senderId: Uint8Array, message: Uint8Array, mark: Mark | undefined): Promise<void> {
-  const { to, bytes } = await sendRequest(relay, senderId, message);
-  check(await request(forSender(to, senderId), marked(bytes, mark)), 'send');
+  const { to, bytes, pqAt: pqUsed } = await sendRequest(relay, senderId, message);
+  try {
+    check(await request(forSender(to, senderId), marked(bytes, mark)), 'send');
+  } catch (error) {
+    // The relay may have a new ML-KEM key (its seed file lost or not moved with it): asked again next time.
+    if (pqUsed) pqKeys.delete(pqUsed);
+    throw error;
+  }
 }
 
 // The request that queues one message, and the relay it goes to: the second relay with the message
 // sealed for this one, when it has one, or else this one. From a place lent on the second relay,
 // which connects nowhere for it, the sealed message goes straight to this one's /sealed path.
-async function sendRequest(relay: Relay, senderId: Uint8Array, message: Uint8Array): Promise<{ to: Relay; bytes: Uint8Array }> {
+async function sendRequest(relay: Relay, senderId: Uint8Array, message: Uint8Array): Promise<{ to: Relay; bytes: Uint8Array; pqAt?: string }> {
   if (relay.via) {
     const key = await relayKey(relay);
     if (!key) throw new RelayError(t('your server has no key for two-hop sending, so it was not sent through the second server'));
-    const sealed = await relaySeal(key, senderId, message);
-    if (isLentToken(relay.via.token)) return { to: relayPath(relay.url, '/sealed'), bytes: sealedSendRequest(sealed) };
-    return { to: relay.via, bytes: forwardRequest(relay.url, sealed) };
+    if (isLentToken(relay.via.token)) return { to: relayPath(relay.url, '/sealed'), bytes: sealedSendRequest(await relaySeal(key, senderId, message)) };
+    // Post-quantum when the contact's relay gave its ML-KEM key through this phone's own (pqKeyVia).
+    const pq = await pqKeyVia(relay.via, relay.url, key);
+    const sealed = await relaySeal(pq ? joined(key, pq) : key, senderId, message);
+    return { to: relay.via, bytes: forwardRequest(relay.url, sealed), pqAt: pq ? pqAt(relay.url, key) : undefined };
   }
   const bytes = new Uint8Array(1 + 24 + 4 + message.length);
   bytes[0] = SEND;
@@ -1310,6 +1357,66 @@ async function sendRequest(relay: Relay, senderId: Uint8Array, message: Uint8Arr
   new DataView(bytes.buffer).setUint32(25, message.length);
   bytes.set(message, 1 + 24 + 4);
   return { to: relay, bytes };
+}
+
+const joined = (a: Uint8Array, b: Uint8Array) => {
+  const out = new Uint8Array(a.length + b.length);
+  out.set(a);
+  out.set(b, a.length);
+  return out;
+};
+
+// The ML-KEM keys of other relays for post-quantum sealed sends (crates/erevos-core/src/relay_seal.rs),
+// by the relay's home address and X25519 key, for this run; and until when one that gave none is
+// not asked again.
+const pqKeys = new Map<string, Uint8Array>();
+const noPqKey = new Map<string, number>();
+const NO_PQ_KEY_MS = 60 * 60_000;
+// Bytes of a relay's answer to PQ_KEY after OK: its ML-KEM key and the proof.
+const PQ_ANSWER_LEN = 1184 + 32;
+
+/**
+ * The ML-KEM key of the relay at `url`, whose X25519 key is `key`, asked through `via`, this phone's
+ * own relay (KEY_VIA), so that relay sees the phone's address and not which relay it sends to, as
+ * for the message: or null when it cannot be had. Asked only of an own relay that answered a channel
+ * post-quantum this run, which knows KEY_VIA; the contact's relay proves the key with its X25519
+ * key, so the own relay cannot give another unseen. One that gave none (a relay from before it, or
+ * one that could not be reached) is not asked again for an hour, and the send is sealed as before.
+ */
+/** Whether this phone has the ML-KEM key of the relay at `url` this run, so what it sends there through its own relay is sealed post-quantum. */
+export function relaySealPq(url: string): boolean {
+  const home = relayHome(url);
+  return [...pqKeys.keys()].some((at) => at.startsWith(`${home} `));
+}
+
+const pqAt = (url: string, key: Uint8Array) => `${relayHome(url)} ${toHex(key)}`;
+
+async function pqKeyVia(via: Relay, url: string, key: Uint8Array): Promise<Uint8Array | null> {
+  if (!canRelayPq() || !pqProven.has(relayHome(via.url))) return null;
+  const at = pqAt(url, key);
+  const known = pqKeys.get(at);
+  if (known) return known;
+  if ((noPqKey.get(at) ?? 0) > Date.now()) return null;
+  const secret = randomBytes(32);
+  try {
+    const asker = await sealPublic(secret);
+    const address = utf8Encode(url);
+    const bytes = new Uint8Array(1 + 2 + address.length + 32);
+    bytes[0] = KEY_VIA;
+    new DataView(bytes.buffer).setUint16(1, address.length);
+    bytes.set(address, 3);
+    bytes.set(asker, 3 + address.length);
+    const reply = await request(via, bytes);
+    if (reply[0] !== OK || reply.length !== 1 + PQ_ANSWER_LEN) throw new RelayError('no post-quantum key');
+    const pq = await relayPqKey(key, secret, reply.slice(1));
+    pqKeys.set(at, pq);
+    return pq;
+  } catch {
+    noPqKey.set(at, Date.now() + NO_PQ_KEY_MS);
+    return null;
+  } finally {
+    secret.fill(0);
+  }
 }
 
 // Relays that can hold messages for later, or cannot (from before LATER), by address, for this run.

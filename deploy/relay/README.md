@@ -498,7 +498,10 @@ and it answers `429` too.
 - `/var/lib/erevos-relay/relay.key`: the relay's key for sealed sends from
   other relays (two-hop sending), made on first start, in the same private
   place. Keep it: phones that send through a second relay seal to it, and a
-  new key only means they fetch it again.
+  new key only means they fetch it again. Beside it, `relay.key.pq` keeps the
+  seed of its ML-KEM key for post-quantum sealed sends, made on first start
+  from randomness of its own: keep, back up and move it with `relay.key` (see
+  [Post-quantum](#post-quantum)).
 - `/var/lib/erevos-relay/files/`: the chunks of photos and files that phones
   send, encrypted on the phone, one file per chunk, in the same private place.
   The contact deletes them once it has them; the rest expire like messages.
@@ -635,6 +638,35 @@ an update leaves them in place:
 
     [Service]
     LimitNOFILE=8192
+
+## Post-quantum
+
+The app and the relay make what goes between them post-quantum by themselves,
+once both are this version or newer: the channel to the relay's own key takes a
+fresh ML-KEM-768 key on every connection, and messages sent through a second
+relay are sealed with the far relay's ML-KEM key too (see
+[protocol.md](../../docs/protocol.md) §7.1 and §7.3). Nothing to set: on its
+first start the relay makes its ML-KEM key from randomness of its own (never
+from the key file, which a quantum computer could find from the public key) and
+keeps its seed in `relay.key.pq` beside `relay.key`. Back it up and move it to a
+new server together with `relay.key`. Lost, the relay makes a new one, and
+phones that sealed to the old one ask for the new one after a failed send.
+
+The TLS in front can be post-quantum too, with X25519MLKEM768, which phones and
+browsers that have it offer first:
+
+- Caddy 2.10 or newer (built with Go 1.24 or newer) takes it by itself.
+- Apache or nginx take it by themselves with OpenSSL 3.5 or newer, unless their
+  configuration names its own list (`SSLOpenSSLConfCmd Curves` or
+  `ssl_ecdh_curve`): then put `X25519MLKEM768` first in it, for example
+  `ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;`.
+
+To see it, from a computer with OpenSSL 3.5 or newer:
+
+    openssl s_client -connect <domain>:443 -groups X25519MLKEM768 </dev/null 2>/dev/null | grep -i group
+
+It says `X25519MLKEM768` when the server took it. The relay itself, when it
+passes a message on to another relay, offers it first too.
 
 ## Relays on a private network
 

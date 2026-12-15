@@ -53,6 +53,8 @@ export interface Core {
    *  to phone, 32 bytes each, once the relay's answer proves it holds `relayKey`'s secret; throws
    *  when it does not. Missing in a build made before the channel. */
   relayChannelKeys?(relayKey: Uint8Array, secret: Uint8Array, answer: Uint8Array): Promise<Uint8Array>;
+  /** The ML-KEM key of a relay from its answer to PQ_KEY (crates/erevos-core relay_seal). Missing in a build made before it. */
+  relayPqKey?(relayKey: Uint8Array, secret: Uint8Array, answer: Uint8Array): Promise<Uint8Array>;
   /** Argon2id for keys from passwords (lib/crypto.ts hardKey); `cost` is the memory in KiB and the
    *  passes, 4 bytes each, big-endian. Missing in a build made before it. */
   hardKey?(input: Uint8Array, salt: Uint8Array, cost: Uint8Array): Promise<Uint8Array>;
@@ -469,6 +471,20 @@ export function relayChannelKeys(relayKey: Uint8Array, secret: Uint8Array, answe
   const it = need();
   if (!it.relayChannelKeys) throw new NoCoreError();
   return it.relayChannelKeys(relayKey, secret, answer);
+}
+
+/** Whether this build's core makes channels to relays and sealed sends post-quantum (crates/erevos-core
+ *  relay_channel, relay_seal): it came with relayPqKey. */
+export function canRelayPq(): boolean {
+  return canRelayChannel() && typeof core?.relayPqKey === 'function';
+}
+
+/** The ML-KEM key of the relay whose X25519 key is `relayKey`, from its answer to PQ_KEY asked with
+ *  the public key of `secret`, once the proof shows that relay gave it; throws when it does not. */
+export function relayPqKey(relayKey: Uint8Array, secret: Uint8Array, answer: Uint8Array): Promise<Uint8Array> {
+  const it = need();
+  if (!it.relayPqKey) throw new NoCoreError();
+  return it.relayPqKey(relayKey, secret, answer);
 }
 
 /** A relay connection through Tor that asks for a channel, or an error saying this build has none. */

@@ -48,7 +48,7 @@ use futures_util::{SinkExt, StreamExt};
 use tokio::io::{AsyncRead, AsyncWrite};
 use tokio::runtime::Runtime;
 use tokio_rustls::rustls::pki_types::ServerName;
-use tokio_rustls::rustls::{ClientConfig, RootCertStore};
+use tokio_rustls::rustls::RootCertStore;
 use tokio_rustls::TlsConnector;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 use tokio_tungstenite::tungstenite::http::HeaderValue;
@@ -347,7 +347,7 @@ pub fn parse(url: &str) -> Result<Address> {
 /// The subprotocols a connection with a channel to the relay's own key offers
 /// (crates/erevos-relay, `CHANNEL_PROTOCOL`): its token goes inside, so none
 /// is given here.
-const CHANNEL_PROTOCOLS: &str = "erevos, erevos-channel";
+const CHANNEL_PROTOCOLS: &str = "erevos, erevos-channel, erevos-channel-pq";
 
 async fn connect(tor: Arc<TorClient<PreferredRuntime>>, url: String, token: String, way: Option<IsolationToken>, channel: bool) -> Result<Socket> {
     let address = parse(&url)?;
@@ -383,7 +383,7 @@ async fn stream_to(tor: Arc<TorClient<PreferredRuntime>>, address: &Address, way
     Ok(if address.tls {
         let mut roots = RootCertStore::empty();
         roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-        let config = ClientConfig::builder().with_root_certificates(roots).with_no_client_auth();
+        let config = erevos_tls::client_config(roots);
         let name = ServerName::try_from(address.host.clone()).map_err(|e| e.to_string())?;
         let tls = TlsConnector::from(Arc::new(config))
             .connect(name, stream)
@@ -760,7 +760,7 @@ const MOST_BEFORE_TLS: usize = 64 * 1024;
 async fn tls_for<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>(io: S, domain: &str, alpn: bool) -> Result<Box<dyn Io>> {
     let mut roots = RootCertStore::empty();
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-    let mut config = ClientConfig::builder().with_root_certificates(roots).with_no_client_auth();
+    let mut config = erevos_tls::client_config(roots);
     if alpn {
         config.alpn_protocols = vec![b"xmpp-client".to_vec()];
     }

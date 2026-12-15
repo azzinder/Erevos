@@ -14,4 +14,6 @@ export const relayKey: Record<string, string> = {
   "the server at {url} did not prove its key: someone may be in between, or the server has a new key": "server na {url} nije dokazao svoj ključ: neko je možda između, ili server ima novi ključ",
   "the server sent what its channel does not hold": "server je poslao nešto što ne pripada njegovom kanalu",
   "the server has no channel": "server nema kanal",
+  "✓ Post-quantum: not even a quantum computer built later can open what goes between you and your server.": "✓ Postkvantno: ni kvantni računar napravljen kasnije ne može da otvori ono što ide između tebe i tvog servera.",
+  "Not post-quantum yet: your server is older than this app for that. It works as before; once its operator updates it, it is.": "Još nije postkvantno: tvoj server je za to stariji od ove aplikacije. Radi kao i pre; čim ga njegov operater ažurira, biće.",
 };
