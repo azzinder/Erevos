@@ -16,7 +16,7 @@ import { lastSign, saysWaiting, takes, takesValue, TAKES_AFTER, waitingSays, wai
 // A Monday evening, in the phone's own time.
 const NOW = new Date(2026, 11, 14, 21, 30).getTime();
 const MIN = 60_000;
-const NONE: TakesFacts = { shows: false, unheard: 0, heard: false, gotAt: 0, gotAway: 0, seenAt: 0 };
+const NONE: TakesFacts = { shows: false, unheard: 0, put: 0, heard: false, gotAt: 0, gotAway: 0, seenAt: 0 };
 const facts = (more: Partial<TakesFacts>): TakesFacts => ({ ...NONE, ...more });
 
 test('the chat says ours wait only once they have stayed at the server for ten minutes', () => {
@@ -46,6 +46,10 @@ test('it says so only of a phone that says when messages come: one that said so 
   assert.equal(saysWaiting(facts({ ...waits, ...shows }), NOW, waits.unheard), false);
   assert.equal(saysWaiting(facts({ ...waits, ...shows }), NOW + 3 * 24 * 60 * MIN, waits.unheard), false);
   assert.equal(saysWaiting(facts({ unheard: NOW - 15 * MIN, ...shows }), NOW, waits.unheard), true);
+  // The same as the contact keeps it (E2E.putTakes), which holds after the chat is left: no screen has to say it.
+  assert.equal(saysWaiting(facts({ ...waits, ...shows, put: waits.unheard }), NOW), false);
+  assert.equal(saysWaiting(facts({ ...waits, heard: true, put: waits.unheard }), NOW + 3 * 24 * 60 * MIN), false);
+  assert.equal(saysWaiting(facts({ unheard: NOW - 15 * MIN, ...shows, put: waits.unheard }), NOW), true);
 });
 
 test('the last sign of their phone is word that a message came or its Erevos open, and none where last seen does not show', () => {

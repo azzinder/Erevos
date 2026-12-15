@@ -154,6 +154,10 @@ export type Contact = {
    *  until such word comes. */
   gotAt?: number;
   gotAway?: number;
+  /** The wait (`unheard`) at which the chat's line that this chat's messages wait was put away (✕,
+   *  lib/e2e.ts putTakes, lib/phone-takes.ts saysWaiting): it stays away, here and after the chat is
+   *  left, until a newer message waits. Gone with `unheard`. Kept here only. Missing while none was. */
+  unheardPut?: number;
   /** When a backup was put back (ms) that could not start a new conversation with them yet: a chat
    *  moved into hidden chats from their space, whose account it starts as, while the space's chats
    *  were not open (lib/e2e.ts startDue). Missing once it started, or they started one. */
@@ -881,6 +885,7 @@ function checkedContact(value: unknown): Contact | null {
     ...(isTime(v.renewedUnheard) && v.renewedUnheard > 0 ? { renewedUnheard: v.renewedUnheard } : {}),
     ...(isTime(v.gotAt) && v.gotAt > 0 ? { gotAt: v.gotAt } : {}),
     ...(isTime(v.gotAway) && v.gotAway > 0 ? { gotAway: v.gotAway } : {}),
+    ...(isTime(v.unheardPut) && v.unheardPut > 0 && v.unheardPut === v.unheard ? { unheardPut: v.unheardPut } : {}),
     ...(isTime(v.anewDue) && v.anewDue > 0 ? { anewDue: v.anewDue } : {}),
     ...(isTime(v.offer) && v.offer > 0 ? { offer: v.offer } : {}),
     ...(isTime(v.offeredAt) && v.offeredAt > 0 ? { offeredAt: v.offeredAt } : {}),

@@ -713,7 +713,14 @@ t('a phone put back from a backup with no prekeys of a contact to start anew wit
     assert.deepEqual(alice.e2e.sendAgainDue().map((d) => d.identity), [bobId]);
     const sent = await alice.e2e.seal(bobId, 'are you there?', alice.from);
     assert.deepEqual(sent.first, started.first);
+    // What of his waits to be heard of by her, and that the chat's line of it was put away (#227),
+    // stays through the conversation she starts: it says nothing came.
+    const took = Date.now();
+    await restored.serverTook(aliceId, took);
+    await restored.putTakes(aliceId);
     message(await restored.receive(sent.first!));
+    const waits = (await loadE2EData('hidden', 1, bob.key)).contacts[0];
+    assert.deepEqual([waits.unheard, waits.unheardPut], [took, took]);
     assert.deepEqual(restored.sendAgainDue().map((d) => d.identity), [aliceId]);
     await alice.e2e.firstSent(bobId);
     assert.equal(message(await restored.receive(sent.packet)).text, 'are you there?');
@@ -1471,23 +1478,33 @@ t('word that a message came is kept with whether their Erevos showed, and says w
   // What Alice's phone keeps of Bob, sealed with the chat.
   const stored = async () => (await loadE2EData('space', 0, alice.key)).contacts[0];
   // Nothing heard yet, and "last seen" does not show between them. No such contact: nothing.
-  assert.deepEqual(alice.e2e.takesOf(bobId), { shows: false, unheard: 0, heard: false, gotAt: 0, gotAway: 0, seenAt: 0 });
+  assert.deepEqual(alice.e2e.takesOf(bobId), { shows: false, unheard: 0, put: 0, heard: false, gotAt: 0, gotAway: 0, seenAt: 0 });
   assert.equal(alice.e2e.takesOf('nobody'), null);
   // One of Alice's reaches the server: it waits there to be heard of.
   const one = await alice.e2e.seal(bobId, 'one', alice.from);
   const took = Date.now() - 20 * 60_000;
   await alice.e2e.serverTook(bobId, took);
   assert.equal(alice.e2e.takesOf(bobId)?.unheard, took);
+  // The chat's line of it is put away (✕): the wait it said is kept with the contact, so it stays away after the chat is left.
+  assert.equal(alice.e2e.takesOf(bobId)?.put, 0);
+  await alice.e2e.putTakes(bobId);
+  assert.equal(alice.e2e.takesOf(bobId)?.put, took);
+  assert.equal((await stored()).unheardPut, took);
+  assert.equal((await stored()).unheard, took);
   // Bob's phone says it came while his Erevos does not show (lib/receiver.ts in the background: on 0).
   message(await bob.e2e.receive(one.packet));
   const before = Date.now();
   message(await alice.e2e.receive((await bob.e2e.seal(aliceId, '', bob.from, { got: [one.tag] })).packet));
   const away = await stored();
   assert.equal(away.unheard, undefined);
+  // The wait is over, and what was put away goes with it: the line of a newer wait shows again. With none waiting, nothing is kept.
+  assert.equal(away.unheardPut, undefined);
+  await alice.e2e.putTakes(bobId);
+  assert.equal((await stored()).unheardPut, undefined);
   assert.ok((away.gotAt ?? 0) >= before && (away.gotAt ?? 0) <= Date.now());
   assert.equal(away.gotAway, away.gotAt);
   // When it came, and that it was closed then, is said only where "last seen" shows between the two: not yet. That it came, with no time, is.
-  assert.deepEqual(alice.e2e.takesOf(bobId), { shows: false, unheard: 0, heard: true, gotAt: 0, gotAway: 0, seenAt: 0 });
+  assert.deepEqual(alice.e2e.takesOf(bobId), { shows: false, unheard: 0, put: 0, heard: true, gotAt: 0, gotAway: 0, seenAt: 0 });
   // Both show it now, and Bob's next word comes from an Erevos that shows: only when word last came moves.
   const seen = Date.now() - 60_000;
   bob.e2e.setLastSeen({ on: true, at: () => seen });
@@ -1499,10 +1516,10 @@ t('word that a message came is kept with whether their Erevos showed, and says w
   const open = await stored();
   assert.ok((open.gotAt ?? 0) > (away.gotAt ?? 0));
   assert.equal(open.gotAway, away.gotAway);
-  assert.deepEqual(alice.e2e.takesOf(bobId), { shows: true, unheard: 0, heard: true, gotAt: open.gotAt, gotAway: away.gotAway, seenAt: seen });
+  assert.deepEqual(alice.e2e.takesOf(bobId), { shows: true, unheard: 0, put: 0, heard: true, gotAt: open.gotAt, gotAway: away.gotAway, seenAt: seen });
   // Alice turns "last seen" off: no time of his phone is said any more.
   alice.e2e.setLastSeen({ on: false, at: () => seen });
-  assert.deepEqual(alice.e2e.takesOf(bobId), { shows: false, unheard: 0, heard: true, gotAt: 0, gotAway: 0, seenAt: 0 });
+  assert.deepEqual(alice.e2e.takesOf(bobId), { shows: false, unheard: 0, put: 0, heard: true, gotAt: 0, gotAway: 0, seenAt: 0 });
   alice.e2e.setLastSeen({ on: true, at: () => seen });
   // A linked device shows nothing of his phone: the phone knows what waits and whether his Erevos showed, not the device.
   alice.e2e.useLink({ through: true } as unknown as Parameters<E2E['useLink']>[0]);
@@ -1514,6 +1531,9 @@ t('word that a message came is kept with whether their Erevos showed, and says w
   assert.equal(alice.e2e.takesOf(bobId), null);
   const three = await alice.e2e.seal(bobId, 'three', alice.from);
   await alice.e2e.serverTook(bobId, Date.now());
+  // No line shows there, so none is put away.
+  await alice.e2e.putTakes(bobId);
+  assert.equal((await stored()).unheardPut, undefined);
   message(await bob.e2e.receive(three.packet));
   await new Promise((done) => setTimeout(done, 5));
   message(await alice.e2e.receive((await bob.e2e.seal(aliceId, '', bob.from, { got: [three.tag] })).packet));

@@ -1026,7 +1026,8 @@ function readsAs(m: Message): boolean {
 }
 
 // Their word that one of this chat's messages came or was read: none waits unheard by them any more
-// (Contact.unheard). When it came is kept, and whether their Erevos showed then, as it said (`on`):
+// (Contact.unheard, and unheardPut, the wait its line was put away at). When it came is kept, and
+// whether their Erevos showed then, as it said (`on`):
 // word that came while it did not show is their phone taking messages in the background (#227,
 // Contact.gotAt, gotAway). Only word their account gave this phone in the conversation of the two
 // (`phone`), where what goes says whether their Erevos shows: not a copy to a linked device, which
@@ -1035,8 +1036,8 @@ function readsAs(m: Message): boolean {
 // which is not their phone. Nor of a chat that appears offline, which is shown nothing of them.
 function heardBack(contact: Contact, message: Pick<Message, 'got' | 'read' | 'on'>, phone: boolean, now = Date.now()): Contact {
   if (message.got.length + message.read.length === 0) return contact;
-  const { unheard: _unheard, ...rest } = contact;
-  if (contact.hide || !phone) return contact.unheard === undefined ? contact : rest;
+  const { unheard: _unheard, unheardPut: _put, ...rest } = contact;
+  if (contact.hide || !phone) return contact.unheard === undefined && contact.unheardPut === undefined ? contact : rest;
   return { ...rest, gotAt: now, ...(message.on > 0 ? {} : { gotAway: now }) };
 }
 
@@ -2387,7 +2388,25 @@ export class E2E {
     const seenAt = this.seenWay?.on ? (contact.seenAt ?? 0) : 0;
     const shows = seenAt > 0;
     const gotAt = contact.gotAt ?? 0;
-    return { shows, unheard: contact.unheard ?? 0, heard: gotAt > 0, gotAt: shows ? gotAt : 0, gotAway: shows ? (contact.gotAway ?? 0) : 0, seenAt };
+    const unheard = contact.unheard ?? 0;
+    const put = unheard > 0 && contact.unheardPut === unheard ? unheard : 0;
+    return { shows, unheard, put, heard: gotAt > 0, gotAt: shows ? gotAt : 0, gotAway: shows ? (contact.gotAway ?? 0) : 0, seenAt };
+  }
+
+  /**
+   * The line a chat shows while this chat's messages wait at the server was put away (✕,
+   * components/phone-takes.tsx TakesLine): the wait it said is kept (Contact.unheardPut), so it stays
+   * away after the chat is left, and after Erevos locks, until a newer message waits (heardBack
+   * drops it with the wait). Kept here only: nothing goes to them or to the server. Nothing where
+   * no line shows: no such contact, none waiting, or a linked device.
+   */
+  putTakes(identity: string): Promise<void> {
+    return this.run(async () => {
+      const contact = this.find(identity);
+      if (!contact || contact.hide || contact.request || this.link?.through) return;
+      if (contact.unheard === undefined || contact.unheardPut === contact.unheard) return;
+      await this.save(this.withContact({ ...contact, unheardPut: contact.unheard }));
+    });
   }
 
   /** Whether a contact who asks while the app is away is told when its space was last open: it was open since they were last told. */
@@ -4610,7 +4629,9 @@ export class E2E {
       ...(known?.chains ? { chains: known.chains } : {}),
       ...(known?.restartedAt ? { restartedAt: known.restartedAt } : {}),
       // What of this chat's waits unheard by them, unless this one says something came or was read.
-      ...(known?.unheard && message.got.length + message.read.length === 0 ? { unheard: known.unheard } : {}),
+      ...(known?.unheard && message.got.length + message.read.length === 0
+        ? { unheard: known.unheard, ...(known.unheardPut === known.unheard ? { unheardPut: known.unheardPut } : {}) }
+        : {}),
       ...(known?.renewedUnheard ? { renewedUnheard: known.renewedUnheard } : {}),
       // When word last came that this chat's reached them, and while their Erevos did not show (#227), stays.
       ...(known?.gotAt ? { gotAt: known.gotAt } : {}),

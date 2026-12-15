@@ -35,8 +35,8 @@ function useNowAt(wake: number): number {
  * Over where you write, in a chat with a contact: once messages of ours have stayed at the server
  * for TAKES_AFTER with no word of having come, a line says their phone does not seem to have taken
  * them, and since when it gave no sign. A tap opens why (TakesSheet); ✕ puts the line away for this
- * wait (`put`: the wait it was put away for, saysWaiting), so one whose phone is off for days does
- * not keep it over where one writes. Never more than two lines each of its words. Nothing while
+ * wait (saysWaiting: `put` here until the contact keeps it, E2E.putTakes, which holds after the
+ * chat is left), so one whose phone is off for days does not keep it over where one writes. Never more than two lines each of its words. Nothing while
  * none waits.
  */
 export function TakesLine({ facts, put = 0, onPress, onClose }: { facts: TakesFacts | null; put?: number; onPress: () => void; onClose: () => void }) {

@@ -734,7 +734,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [notifying, setNotifying] = useState(false);
   // What the line «Their phone does not seem to have taken them yet» opens (#227, components/phone-takes.tsx).
   const [takesOpen, setTakesOpen] = useState(false);
-  // The wait each contact's line was put away for (✕, components/phone-takes.tsx TakesLine): kept while this screen is.
+  // The wait each contact's line was put away for (✕, components/phone-takes.tsx TakesLine), until
+  // the contact keeps it (E2E.putTakes), which is what holds after this screen.
   const takesPut = useRef(new Map<string, number>());
   const [, takesPutAgain] = useState(0);
   const lock = useLock();
@@ -9300,6 +9301,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               if (!selectedTakes) return;
               takesPut.current.set(selectedIdentity, selectedTakes.unheard);
               takesPutAgain((n) => n + 1);
+              void e2e?.putTakes(selectedIdentity).catch(() => {});
             }}
           />
         ) : null}

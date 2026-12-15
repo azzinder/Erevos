@@ -30,6 +30,8 @@ export type TakesFacts = {
   shows: boolean;
   /** Since when the server holds the oldest of ours with no word of having come. */
   unheard: number;
+  /** The wait (`unheard`) the chat's line was put away at (✕), kept with the contact; 0 for none. */
+  put: number;
   /** Word that one of ours reached them or was read has come before: that only, never when. */
   heard: boolean;
   /** When word last came that one of ours reached them or was read; 0 where that does not show. */
@@ -57,12 +59,13 @@ export function waitsSince(facts: TakesFacts | null, now = Date.now()): number {
  * Whether the chat says, over where one writes, that their phone does not seem to have taken them:
  * they wait long enough (waitsSince), and their phone is one that says when messages come, having
  * said so before (`heard`), or showing its "last seen". One that never said any is told nothing of,
- * as a chat that appears offline says none. Not once the line was put away for this wait (`put`:
- * the `unheard` it was closed at), until a newer message waits.
+ * as a chat that appears offline says none. Not once the line was put away for this wait, until a
+ * newer message waits: kept with the contact (`facts.put`, E2E.putTakes), and, until that is
+ * saved, as the screen that closed it says (`put`: the `unheard` it was closed at).
  */
 export function saysWaiting(facts: TakesFacts | null, now = Date.now(), put = 0): boolean {
   const since = waitsSince(facts, now);
-  return since > 0 && (facts!.heard || facts!.shows) && since !== put;
+  return since > 0 && (facts!.heard || facts!.shows) && since !== put && since !== facts!.put;
 }
 
 /** When their phone last gave any sign this phone may say: word that a message came, or its Erevos open; 0 for none, or where that does not show. */
