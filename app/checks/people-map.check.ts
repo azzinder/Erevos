@@ -354,3 +354,15 @@ test('#215: on a computer every chat opens in the pane beside the list, and back
   assert.match(read('lib/pane-route.ts'), /if \(!pane\) router\.replace\(href[^\n]*\n\s+else if \(!pane\.open\(href\)\) router\.push\(href/);
   assert.match(read('components/chat-look.tsx'), /\{header && !paneClose \? <HeaderInLook \/> : null\}/);
 });
+
+test('#229: opening a chat from the map lets the picked face go, so its card is gone back on Home', () => {
+  const map = read('components/people-map.tsx');
+  // A second tap on a face (or one with the screen reader on) opens and lets the face go.
+  assert.match(map, /const open = \(row: InboxRow\) => \{\s*openRow\(row, onOpen\(row\)\);\s*onPick\(null\);/);
+  // The card's «Open the chat» and «Call» close it after opening.
+  const card = map.slice(map.indexOf('export function PickedCard'));
+  assert.equal(card.match(/openRow\(row, onOpen\);\s*onClose\(\);/g)?.length, 2);
+  assert.equal(card.match(/openRow\(/g)?.length, 2);
+  // Home gives the card the way to close it: the picked face set to none.
+  assert.match(read('app/index.tsx'), /<PickedCard [^>]*onClose=\{\(\) => setMapPicked\(null\)\}/);
+});

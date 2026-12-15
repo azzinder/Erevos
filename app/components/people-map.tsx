@@ -90,7 +90,11 @@ export function PeopleMap({ rows, now, online, picked, onPick, onOpen, onLong, o
     if (picked && side > 0 && !faces.some((face) => face.key === picked)) onPick(null);
   }, [picked, faces, side, onPick]);
 
-  const open = (row: InboxRow) => openRow(row, onOpen(row));
+  // Opened, the face lets go: back on Home, the map shows no card (#229).
+  const open = (row: InboxRow) => {
+    openRow(row, onOpen(row));
+    onPick(null);
+  };
   const middle = side / 2;
   const faceOf = new Map(faces.map((face) => [face.key, face]));
 
@@ -226,7 +230,7 @@ export function PeopleMap({ rows, now, online, picked, onPick, onOpen, onLong, o
 /**
  * The card of the face picked, which the home shows over the list, above the bar, so it is in sight
  * wherever the map is scrolled: its face, name, «Verified contact» and when, its last message, «Open
- * the chat» and, for an Erevos contact, «Call».
+ * the chat» and, for an Erevos contact, «Call». Either closes it (#229): back on Home, it is gone.
  */
 export function PickedCard({ row, now, onOpen, onClose }: { row: InboxRow; now: number; onOpen: (() => void) | undefined; onClose: () => void }) {
   const { colors } = useTheme();
@@ -257,7 +261,13 @@ export function PickedCard({ row, now, onOpen, onClose }: { row: InboxRow; now: 
       </Text>
       <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
         <View style={{ flexGrow: 1 }}>
-          <Button title={t('Open the chat')} onPress={() => openRow(row, onOpen)} />
+          <Button
+            title={t('Open the chat')}
+            onPress={() => {
+              openRow(row, onOpen);
+              onClose();
+            }}
+          />
         </View>
         {callable(row) ? (
           <View style={{ flexGrow: 1 }}>
@@ -268,6 +278,7 @@ export function PickedCard({ row, now, onOpen, onClose }: { row: InboxRow; now: 
                 // As a contact card's Call: held in memory for the chat to take (lib/call-handoff.ts).
                 handOverCall(row.identity, 'voice');
                 openRow(row, onOpen);
+                onClose();
               }}
             />
           </View>

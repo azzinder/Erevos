@@ -31,6 +31,8 @@ and 0.1.15 never came out.
   **End-to-end encrypted, post-quantum**; with an older Erevos on the other side it says **not post-quantum**,
   and the call goes as before. A group call in a post-quantum group is post-quantum too. The picture then goes
   as VP8. Not tried on a phone yet.
+- **The map on Home** (#229): opening a chat from a face's card, or calling from it, closes the card, so it is
+  no longer open when you come back. Not tried on a phone yet.
 - **Post-quantum groups** (#228): a new group of up to 15 members is post-quantum, so not even a quantum
   computer built later will open what was written in it, and says so in the chat. A group you are already in
   becomes post-quantum on its own once every member's app can, within a week, and says so too; meanwhile it
