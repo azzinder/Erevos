@@ -179,6 +179,15 @@ fn group_messages_never_panic() {
     never_panics("group_package_about", &package, 46, |b| drop(group_package_about(b)));
     never_panics("group_epoch", &message, 47, |b| drop(group_epoch(b)));
     never_panics("group_of", &message, 48, |b| drop(group_of(b)));
+    never_panics("group_in", &message, 49, |b| drop(group_in(&alice, b)));
+    // A post-quantum key package, and a classic group moving with it.
+    let [bob, moving]: [Vec<u8>; 2] = split(&group_key_package_pq(&bob).unwrap()).try_into().unwrap();
+    let [_, moved]: [Vec<u8>; 2] = split(&group_move(&alice, &id, &parts(&[&moving])).unwrap()).try_into().unwrap();
+    never_panics("group_move key package", &moving, 50, |b| drop(group_move(&alice, &id, &parts(&[b]))));
+    never_panics("group_join_moved", &moved, 51, |b| drop(group_join_moved(&bob, &id, b)));
+    never_panics("group_package_about pq", &moving, 52, |b| drop(group_package_about(b)));
+    never_panics("group_join_as", &moved, 53, |b| drop(group_join_as(&fresh, &id, b)));
+    never_panics("group_renewal_pq id", &id, 54, |b| drop(group_renewal_pq(&bob, b, b"bob")));
     // A group's own state comes only from this phone's own sealed storage, which a damaged copy
     // does not open, never from another: OpenMLS's memory storage unwraps what it reads there.
 }

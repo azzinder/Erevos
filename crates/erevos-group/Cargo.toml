@@ -14,9 +14,14 @@ license.workspace = true
 js = ["openmls/js"]
 
 [dependencies]
+# The draft post-quantum ciphersuites, for X-Wing (ML-KEM-768 with X25519) in groups made or moved
+# from now on (#228), turned on where they are made (openmls_traits, openmls_rust_crypto): openmls's
+# own feature of that name would bring its SQLite storage into the resolve, whose SQLite clashes
+# with Tor's. The ciphersuites its leaves say they can do are always given here, so openmls needs
+# none of its own. Their crates (x-wing, ml-kem) came in with openmls_rust_crypto already.
 openmls = "0.9.1"
 openmls_basic_credential = "0.6.0"
 openmls_memory_storage = "0.6.0"
-openmls_rust_crypto = "0.6.0"
-openmls_traits = "0.6.0"
+openmls_rust_crypto = { version = "0.6.0", features = ["draft-ietf-mls-pq-ciphersuites"] }
+openmls_traits = { version = "0.6.0", features = ["draft-ietf-mls-pq-ciphersuites"] }
 thiserror = "2"

@@ -1125,6 +1125,8 @@ Kad je **Gdje je poruka, uživo** uključeno (**Izgled** → **Kretanje**), red 
 dok ide: **čeka ovdje**, **stiglo na server**, **stiglo na uređaj**, **pročitano**; u grupi **stiglo na sve njihove
 uređaje** i **svi su pročitali**{~; SMS, **poslano**}.
 
+**Postkvantne grupe:** grupa do 15 članova je postkvantna: ni budući kvantni računar neće otvoriti ono što je u njoj napisano. Javna grupa, ili ona napravljena s više članova, ostaje klasična. Starija grupa postaje postkvantna čim aplikacija svakog člana to može, i kaže to u razgovoru; do tada, i dok ima više od 15 članova, ostaje kakva je bila. Ko ima stariju aplikaciju ne može ući u postkvantnu grupu dok je ne ažurira. Postkvantna grupa, napravljena tako ili prebačena, ima najviše 15 članova i ne prima više nikoga. Grupa koja ostaje klasična kaže to jednom u svom četu; dodirni njeno ime da vidiš zašto.
+
 **Novi uređaj:** kada kontakt poveže uređaj sa svojim nalogom ili ukloni jedan, njegov razgovor to kaže: oznaka postaje narandžasta, **Šifrirano · Novi uređaj**, a red iznad poruka kaže kada, s **Provjeri ponovo** i **To je bila ta osoba**. Prije sljedeće poruke, fotografije, glasovne poruke ili poziva pita vas jednom **Jesi li siguran/na?**: **Prvo provjeri** otvara sigurnosni broj, **Ipak pošalji** šalje i ne pita više dok se njegovi uređaji opet ne promijene. Lista uređaja svakog naloga je popunjena da ne kaže koliko ih ima, ali pokazuje da se jedan promijenio, povezan ili uklonjen; vaši kontakti vide isto za vaše. Samo njegov nalog može povezati uređaj, nikad server, pa je to važno ako je neko drugi imao njegov telefon.
 
 ### Upoznavanje dva kontakta

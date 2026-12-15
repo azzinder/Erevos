@@ -138,6 +138,8 @@ function network() {
 }
 
 const texts = (p: Phone, id: string) => p.groups.messages(id).filter((m) => !m.note).map((m) => m.text);
+// A public group says once that it is not post-quantum (#228).
+const CLASSIC = 'The group is not post-quantum: no public group is. A quantum computer built later could open its messages.';
 const notes = (p: Phone, id: string) => p.groups.messages(id).filter((m) => m.note).map((m) => noteText(m.text, (key) => p.groups.nameIn(id, key)));
 const linkOf = (p: Phone, id: string) => parseJoinLink(p.groups.publicInfo(id)!.link)!;
 const keyOf = async (p: Phone, id: string, name: string) => (await p.groups.publicMembers(id)).find((m) => m.name === name)!.key;
@@ -209,7 +211,7 @@ test('anyone with the link joins while the owner is away, and reads only from th
   assert.equal(alice.groups.nameIn(id, bobKey), `Bob · ${bobKey.slice(0, 4)}`);
   assert.equal(alice.groups.nameOf(bobKey), `Bob · ${bobKey.slice(0, 4)}`, 'as the home screen names him');
   assert.equal(alice.groups.nameOf(bob.identity), null);
-  assert.deepEqual(notes(alice, id), ['You made the group.', `Bob · ${bobKey.slice(0, 4)} joined.`]);
+  assert.deepEqual(notes(alice, id), ['You made the group.', CLASSIC, `Bob · ${bobKey.slice(0, 4)} joined.`]);
   assert.deepEqual(notes(bob, id), ['You joined the group.']);
   // Bob knows the group by the key made for it, not by who he is in his chats.
   assert.notEqual(bobKey, bob.identity);
@@ -542,7 +544,10 @@ test('keys in a public group are made new every week, with the same members, nam
     assert.equal(p.groups.all().find((g) => g.id === id)?.renewing, undefined, p.name);
   }
   assert.deepEqual(await Promise.all([alice, bob, carol].map(shown)), before);
-  assert.deepEqual([alice, bob, carol].map((p) => notes(p, id)), said);
+  // The week on, each has said once that the group is not post-quantum; nothing else is new.
+  const notClassic = (list: string[]) => list.filter((n) => n !== CLASSIC);
+  assert.deepEqual([alice, bob, carol].map((p) => notClassic(notes(p, id))), said.map(notClassic));
+  for (const p of [alice, bob, carol]) assert.equal(notes(p, id).filter((n) => n === CLASSIC).length, 1, p.name);
   await bob.groups.send(id, 'still here', bob.transport);
   await net.settle();
   assert.ok(texts(alice, id).includes('still here'));

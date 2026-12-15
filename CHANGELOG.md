@@ -12,6 +12,12 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Post-quantum groups** (#228): a new group of up to 15 members is post-quantum, so not even a quantum
+  computer built later will open what was written in it, and says so in the chat. A group you are already in
+  becomes post-quantum on its own once every member's app can, within a week, and says so too; meanwhile it
+  works as before. A public group, or one made with more than 15 members, stays as groups were. A post-quantum group has 15 members at most, and takes no one more. A group that stays classic says so once in its chat, and tapping its name says why. Someone whose app
+  is older cannot join a post-quantum group: the admin is told so, and adds them again once they update. Not
+  tried on a phone yet.
 - **Does their phone take messages in the background?** (#227): when messages of yours have waited on the
   server for ten minutes with no ✓✓, the chat says so over where you write, **Their phone does not seem to have
   taken them yet**, with when their phone last gave a sign; a tap shows what your phone knows and the usual
@@ -197,6 +203,16 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- Post-quantum groups (#228, crates/erevos-group, lib/groups.ts, docs/protocol.md §8): MLS ciphersuite
+  `MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519` (X-Wing) through OpenMLS's draft post-quantum suites,
+  turned on in openmls_traits and openmls_rust_crypto only. New private groups take it up to 15 members, so
+  commits and welcomes fit in one packet; the 1:1 ask and answer say `pq`. A classic private group moves: the
+  admin asks the members for post-quantum key packages each week, makes a new MLS group with the same members at
+  the same order once all gave one signed with their key in the group, and sends each the welcome as a renewal's
+  goes; a welcome that does not fit yet waits for the commit it needs, and a member left behind is put in the new
+  group when it next asks for new keys. The app keeps the group's id, and the classic group opens what was
+  written there for 14 days more. Key
+  packages and groups say their capabilities explicitly, the same as before for classic ones.
 - One message list (components/message-list.tsx, lib/message-list.ts): an inverted FlatList over the chat's rows
   (lib/thread-rows.ts: what was imported, then messages and SMS, each with its own key), with
   maintainVisibleContentPosition (on the web, where it is not there, the list puts a row in sight back where it

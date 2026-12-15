@@ -41,4 +41,19 @@ export const groups: Record<string, string> = {
   "Nothing tells you, not even a message that names you. Calls still ring.": "Nichts benachrichtigt dich, auch keine Nachricht, die dich erwähnt. Anrufe klingeln weiter.",
   "Every message tells you, as the app’s settings say.": "Jede Nachricht benachrichtigt dich, wie es die Einstellungen der App sagen.",
   "Only the admin sends photos and videos in this group.": "In dieser Gruppe sendet nur der Admin Fotos und Videos.",
+  // Post-quantum groups (#228, lib/groups.ts).
+  "The group is post-quantum: not even a quantum computer will open its messages later.":
+    "Die Gruppe ist Post-Quanten-verschlüsselt: Nicht einmal ein Quantencomputer wird ihre Nachrichten später öffnen.",
+  "The group is post-quantum now: not even a quantum computer will open its messages later.":
+    "Die Gruppe ist jetzt Post-Quanten-verschlüsselt: Nicht einmal ein Quantencomputer wird ihre Nachrichten später öffnen.",
+  "A post-quantum group has {count} members at most.":
+    "Eine Post-Quanten-Gruppe hat höchstens {count} Mitglieder.",
+  "{who} has an older version of the app, which cannot join a post-quantum group. Add them again once they update it.":
+    "{who} hat eine ältere Version der App, die keiner Post-Quanten-Gruppe beitreten kann. Füge die Person wieder hinzu, sobald sie die App aktualisiert hat.",
+  "The group is not post-quantum: with those asked to join, it has more than 15 members. A quantum computer built later could open its messages.":
+    "Die Gruppe ist nicht Post-Quanten-verschlüsselt: Mit den Eingeladenen hat sie mehr als 15 Mitglieder. Ein später gebauter Quantencomputer könnte ihre Nachrichten öffnen.",
+  "The group is not post-quantum: no public group is. A quantum computer built later could open its messages.":
+    "Die Gruppe ist nicht Post-Quanten-verschlüsselt: Keine öffentliche Gruppe ist es. Ein später gebauter Quantencomputer könnte ihre Nachrichten öffnen.",
+  "The group is not post-quantum yet: it becomes so once every member has an app new enough.":
+    "Die Gruppe ist noch nicht Post-Quanten-verschlüsselt: Sie wird es, sobald alle Mitglieder eine ausreichend neue Version der App haben.",
 };

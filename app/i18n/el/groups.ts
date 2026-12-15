@@ -41,4 +41,19 @@ export const groups: Record<string, string> = {
   "Nothing tells you, not even a message that names you. Calls still ring.": "Τίποτα δεν σε ειδοποιεί, ούτε ένα μήνυμα που σε αναφέρει. Οι κλήσεις χτυπούν κανονικά.",
   "Every message tells you, as the app’s settings say.": "Σε ειδοποιεί κάθε μήνυμα, όπως λένε οι ρυθμίσεις της εφαρμογής.",
   "Only the admin sends photos and videos in this group.": "Σε αυτή την ομάδα μόνο ο διαχειριστής στέλνει φωτογραφίες και βίντεο.",
+  // Post-quantum groups (#228, lib/groups.ts).
+  "The group is post-quantum: not even a quantum computer will open its messages later.":
+    "Η ομάδα είναι μετακβαντική: ούτε ένας κβαντικός υπολογιστής δεν θα ανοίξει αργότερα τα μηνύματά της.",
+  "The group is post-quantum now: not even a quantum computer will open its messages later.":
+    "Η ομάδα είναι πλέον μετακβαντική: ούτε ένας κβαντικός υπολογιστής δεν θα ανοίξει αργότερα τα μηνύματά της.",
+  "A post-quantum group has {count} members at most.":
+    "Μια μετακβαντική ομάδα έχει έως {count} μέλη.",
+  "{who} has an older version of the app, which cannot join a post-quantum group. Add them again once they update it.":
+    "{who}: έχει παλιότερη έκδοση της εφαρμογής, που δεν μπαίνει σε μετακβαντική ομάδα. Κάνε ξανά την προσθήκη μόλις την ενημερώσει.",
+  "The group is not post-quantum: with those asked to join, it has more than 15 members. A quantum computer built later could open its messages.":
+    "Η ομάδα δεν είναι μετακβαντική: μαζί με όσους έχουν προσκληθεί, έχει πάνω από 15 μέλη. Ένας κβαντικός υπολογιστής που θα φτιαχτεί αργότερα θα μπορούσε να ανοίξει τα μηνύματά της.",
+  "The group is not post-quantum: no public group is. A quantum computer built later could open its messages.":
+    "Η ομάδα δεν είναι μετακβαντική: καμία δημόσια ομάδα δεν είναι. Ένας κβαντικός υπολογιστής που θα φτιαχτεί αργότερα θα μπορούσε να ανοίξει τα μηνύματά της.",
+  "The group is not post-quantum yet: it becomes so once every member has an app new enough.":
+    "Η ομάδα δεν είναι ακόμη μετακβαντική: θα γίνει μόλις όλα τα μέλη έχουν αρκετά νέα έκδοση της εφαρμογής.",
 };

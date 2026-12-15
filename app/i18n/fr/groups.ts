@@ -41,4 +41,19 @@ export const groups: Record<string, string> = {
   "Nothing tells you, not even a message that names you. Calls still ring.": "Rien ne te prévient, pas même un message qui te mentionne. Les appels sonnent toujours.",
   "Every message tells you, as the app’s settings say.": "Chaque message te prévient, comme le disent les réglages de l’app.",
   "Only the admin sends photos and videos in this group.": "Dans ce groupe, seul l’admin envoie des photos et des vidéos.",
+  // Post-quantum groups (#228, lib/groups.ts).
+  "The group is post-quantum: not even a quantum computer will open its messages later.":
+    "Le groupe est post-quantique : même un ordinateur quantique n’ouvrira pas ses messages plus tard.",
+  "The group is post-quantum now: not even a quantum computer will open its messages later.":
+    "Le groupe est désormais post-quantique : même un ordinateur quantique n’ouvrira pas ses messages plus tard.",
+  "A post-quantum group has {count} members at most.":
+    "Un groupe post-quantique compte au plus {count} membres.",
+  "{who} has an older version of the app, which cannot join a post-quantum group. Add them again once they update it.":
+    "{who} a une version plus ancienne de l’app, qui ne peut pas rejoindre un groupe post-quantique. Ajoute cette personne à nouveau une fois l’app mise à jour.",
+  "The group is not post-quantum: with those asked to join, it has more than 15 members. A quantum computer built later could open its messages.":
+    "Le groupe n’est pas post-quantique : avec les invités, il a plus de 15 membres. Un ordinateur quantique construit plus tard pourrait ouvrir ses messages.",
+  "The group is not post-quantum: no public group is. A quantum computer built later could open its messages.":
+    "Le groupe n’est pas post-quantique : aucun groupe public ne l’est. Un ordinateur quantique construit plus tard pourrait ouvrir ses messages.",
+  "The group is not post-quantum yet: it becomes so once every member has an app new enough.":
+    "Le groupe n’est pas encore post-quantique : il le deviendra dès que tous les membres auront une version assez récente de l’app.",
 };

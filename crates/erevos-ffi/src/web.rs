@@ -353,6 +353,51 @@ pub fn group_self_update(state: &[u8], id: &[u8]) -> Result<Vec<u8>, JsError> {
     js(crate::group_self_update(state, id))
 }
 
+#[wasm_bindgen(js_name = groupKeyPackagePq)]
+pub fn group_key_package_pq(state: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::group_key_package_pq(state))
+}
+
+#[wasm_bindgen(js_name = groupCreatePq)]
+pub fn group_create_pq(state: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::group_create_pq(state))
+}
+
+#[wasm_bindgen(js_name = groupPq)]
+pub fn group_pq(state: &[u8], id: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::group_pq(state, id))
+}
+
+#[wasm_bindgen(js_name = groupMove)]
+pub fn group_move(state: &[u8], id: &[u8], key_packages: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::group_move(state, id, key_packages))
+}
+
+#[wasm_bindgen(js_name = groupJoinMoved)]
+pub fn group_join_moved(state: &[u8], id: &[u8], welcome: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::group_join_moved(state, id, welcome))
+}
+
+#[wasm_bindgen(js_name = groupJoinAs)]
+pub fn group_join_as(state: &[u8], id: &[u8], welcome: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::group_join_as(state, id, welcome))
+}
+
+#[wasm_bindgen(js_name = groupRenewalPq)]
+pub fn group_renewal_pq(state: &[u8], id: &[u8], about: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::group_renewal_pq(state, id, about))
+}
+
+#[wasm_bindgen(js_name = groupSettle)]
+pub fn group_settle(state: &[u8], id: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::group_settle(state, id))
+}
+
+#[wasm_bindgen(js_name = groupIn)]
+pub fn group_in(state: &[u8], message: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::group_in(state, message))
+}
+
 #[wasm_bindgen(js_name = groupSelfUpdateAs)]
 pub fn group_self_update_as(state: &[u8], id: &[u8], about: &[u8]) -> Result<Vec<u8>, JsError> {
     js(crate::group_self_update_as(state, id, about))

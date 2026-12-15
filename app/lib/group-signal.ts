@@ -11,9 +11,11 @@ import { fromBase64, toBase64 } from './crypto';
 // asks for a key package, the contact's phone answers with one, and the admin sends the welcome
 // that joins the group. Everything after goes as group messages (MLS).
 
+// `pq`: the group is post-quantum (#228, crates/erevos-group), and so is the key package that
+// answers: an Erevos from before neither says it nor heeds it, and answers with a classic one.
 export type GroupSignal =
-  | { group: string; kind: 'ask' }
-  | { group: string; kind: 'keys'; data: Uint8Array }
+  | { group: string; kind: 'ask'; pq?: true }
+  | { group: string; kind: 'keys'; data: Uint8Array; pq?: true }
   // `name`: the group's name, as the admin gave it.
   | { group: string; kind: 'welcome'; data: Uint8Array; name: string };
 
@@ -31,8 +33,8 @@ export function cleanGroupName(text: string): string {
 
 /** As it travels inside a message. */
 export function encodeGroup(signal: GroupSignal): Record<string, unknown> {
-  if (signal.kind === 'ask') return { group: signal.group, kind: 'ask' };
-  if (signal.kind === 'keys') return { group: signal.group, kind: 'keys', data: toBase64(signal.data) };
+  if (signal.kind === 'ask') return { group: signal.group, kind: 'ask', ...(signal.pq ? { pq: true } : {}) };
+  if (signal.kind === 'keys') return { group: signal.group, kind: 'keys', data: toBase64(signal.data), ...(signal.pq ? { pq: true } : {}) };
   return { group: signal.group, kind: 'welcome', data: toBase64(signal.data), name: signal.name };
 }
 
@@ -41,7 +43,8 @@ export function decodeGroup(value: unknown): GroupSignal | null {
   const v = value as Record<string, unknown> | null;
   if (!v || !isGroupId(v.group)) return null;
   const group = v.group;
-  if (v.kind === 'ask') return { group, kind: 'ask' };
+  const pq = v.pq === true ? { pq: true as const } : {};
+  if (v.kind === 'ask') return { group, kind: 'ask', ...pq };
   if (typeof v.data !== 'string' || v.data.length > MAX_DATA) return null;
   let data: Uint8Array;
   try {
@@ -50,7 +53,7 @@ export function decodeGroup(value: unknown): GroupSignal | null {
     return null;
   }
   if (data.length === 0) return null;
-  if (v.kind === 'keys') return { group, kind: 'keys', data };
+  if (v.kind === 'keys') return { group, kind: 'keys', data, ...pq };
   if (v.kind === 'welcome') return { group, kind: 'welcome', data, name: typeof v.name === 'string' ? cleanGroupName(v.name) : '' };
   return null;
 }

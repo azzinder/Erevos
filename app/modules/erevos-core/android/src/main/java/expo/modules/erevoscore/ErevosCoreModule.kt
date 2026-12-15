@@ -156,6 +156,16 @@ class ErevosCoreModule : Module() {
     AsyncFunction("groupSelfUpdate") { state: ByteArray, id: ByteArray -> ErevosCoreNative.groupSelfUpdate(state, id) }
     AsyncFunction("groupSelfUpdateAs") { state: ByteArray, id: ByteArray, about: ByteArray -> ErevosCoreNative.groupSelfUpdateAs(state, id, about) }
     AsyncFunction("groupRejoin") { state: ByteArray, id: ByteArray, welcome: ByteArray -> ErevosCoreNative.groupRejoin(state, id, welcome) }
+    // Post-quantum groups (#228).
+    AsyncFunction("groupKeyPackagePq") { state: ByteArray -> ErevosCoreNative.groupKeyPackagePq(state) }
+    AsyncFunction("groupCreatePq") { state: ByteArray -> ErevosCoreNative.groupCreatePq(state) }
+    AsyncFunction("groupPq") { state: ByteArray, id: ByteArray -> ErevosCoreNative.groupPq(state, id) }
+    AsyncFunction("groupMove") { state: ByteArray, id: ByteArray, keyPackages: ByteArray -> ErevosCoreNative.groupMove(state, id, keyPackages) }
+    AsyncFunction("groupJoinMoved") { state: ByteArray, id: ByteArray, welcome: ByteArray -> ErevosCoreNative.groupJoinMoved(state, id, welcome) }
+    AsyncFunction("groupJoinAs") { state: ByteArray, id: ByteArray, welcome: ByteArray -> ErevosCoreNative.groupJoinAs(state, id, welcome) }
+    AsyncFunction("groupRenewalPq") { state: ByteArray, id: ByteArray, about: ByteArray -> ErevosCoreNative.groupRenewalPq(state, id, about) }
+    AsyncFunction("groupSettle") { state: ByteArray, id: ByteArray -> ErevosCoreNative.groupSettle(state, id) }
+    AsyncFunction("groupIn") { state: ByteArray, message: ByteArray -> ErevosCoreNative.groupIn(state, message) }
   }
 
   // Tor, SFTP and the XMPP servers' connections.
@@ -422,6 +432,15 @@ internal object ErevosCoreNative {
   @JvmStatic external fun groupSelfUpdate(state: ByteArray, id: ByteArray): ByteArray
   @JvmStatic external fun groupSelfUpdateAs(state: ByteArray, id: ByteArray, about: ByteArray): ByteArray
   @JvmStatic external fun groupRejoin(state: ByteArray, id: ByteArray, welcome: ByteArray): ByteArray
+  @JvmStatic external fun groupKeyPackagePq(state: ByteArray): ByteArray
+  @JvmStatic external fun groupCreatePq(state: ByteArray): ByteArray
+  @JvmStatic external fun groupPq(state: ByteArray, id: ByteArray): ByteArray
+  @JvmStatic external fun groupMove(state: ByteArray, id: ByteArray, keyPackages: ByteArray): ByteArray
+  @JvmStatic external fun groupJoinMoved(state: ByteArray, id: ByteArray, welcome: ByteArray): ByteArray
+  @JvmStatic external fun groupJoinAs(state: ByteArray, id: ByteArray, welcome: ByteArray): ByteArray
+  @JvmStatic external fun groupRenewalPq(state: ByteArray, id: ByteArray, about: ByteArray): ByteArray
+  @JvmStatic external fun groupSettle(state: ByteArray, id: ByteArray): ByteArray
+  @JvmStatic external fun groupIn(state: ByteArray, message: ByteArray): ByteArray
   @JvmStatic external fun torStart(stateDir: ByteArray, cacheDir: ByteArray, bridges: ByteArray, transports: ByteArray, via: ByteArray): ByteArray
   @JvmStatic external fun torStatus(): String
   @JvmStatic external fun torStop()

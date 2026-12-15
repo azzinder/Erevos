@@ -106,8 +106,11 @@ Notes:
   first answer) and in those started with prekeys still kept, or kept in a backup made then. Contacts on an older Erevos
   never move. Between two Erevos that have it, the post-quantum ratchet (spqr.md) also mixes a
   fresh ML-KEM-768 secret into the conversation every few dozen messages, so against someone who
-  only recorded it, what comes after each epoch began needs ML-KEM broken too. Groups are not
-  post-quantum at all.
+  only recorded it, what comes after each epoch began needs ML-KEM broken too. A private group of
+  up to 15 members is post-quantum (X-Wing MLS, protocol.md §8): made so, or moved once every
+  member's Erevos can. A public group, a bigger one, and one with a member on an older Erevos stay
+  classic, and someone who recorded them could open them with such a computer. Until the classic
+  group a group moved from is forgotten (14 days), a phone taken then still holds its keys.
 - **Prekeys given outside a conversation.** When a contact's packets stop opening, a phone gives
   them its newest prekeys outside any conversation (protocol.md §4), so a new conversation can
   start where the prekeys each held of the other were thrown away. They are public. With them goes

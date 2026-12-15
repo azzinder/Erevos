@@ -41,4 +41,19 @@ export const groups: Record<string, string> = {
   "Nothing tells you, not even a message that names you. Calls still ring.": "Nada avisa você, nem uma mensagem que menciona você. As chamadas continuam tocando.",
   "Every message tells you, as the app’s settings say.": "Cada mensagem avisa você, como dizem as configurações do app.",
   "Only the admin sends photos and videos in this group.": "Neste grupo só o administrador envia fotos e vídeos.",
+  // Post-quantum groups (#228, lib/groups.ts).
+  "The group is post-quantum: not even a quantum computer will open its messages later.":
+    "O grupo é pós-quântico: nem um computador quântico vai abrir as mensagens dele depois.",
+  "The group is post-quantum now: not even a quantum computer will open its messages later.":
+    "O grupo agora é pós-quântico: nem um computador quântico vai abrir as mensagens dele depois.",
+  "A post-quantum group has {count} members at most.":
+    "Um grupo pós-quântico tem no máximo {count} membros.",
+  "{who} has an older version of the app, which cannot join a post-quantum group. Add them again once they update it.":
+    "{who} tem uma versão anterior do app, que não pode entrar em um grupo pós-quântico. Adicione essa pessoa de novo quando ela atualizar o app.",
+  "The group is not post-quantum: with those asked to join, it has more than 15 members. A quantum computer built later could open its messages.":
+    "O grupo não é pós-quântico: com os convidados, tem mais de 15 membros. Um computador quântico construído depois poderia abrir as mensagens dele.",
+  "The group is not post-quantum: no public group is. A quantum computer built later could open its messages.":
+    "O grupo não é pós-quântico: nenhum grupo público é. Um computador quântico construído depois poderia abrir as mensagens dele.",
+  "The group is not post-quantum yet: it becomes so once every member has an app new enough.":
+    "O grupo ainda não é pós-quântico: vai ser assim que todos os membros tiverem uma versão do app nova o bastante.",
 };

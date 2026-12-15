@@ -299,6 +299,7 @@ export class PublicGroups extends Groups {
       };
       await this.save({ ...this.withGroup(group), state: toBase64(made.state) });
       await this.keepGroup({ ...fresh(id, key), door, approve, names: { [key]: about.name }, ...(ends > 0 ? { ends } : {}) });
+      await this.sayClassic(id);
       await this.refresh(id, transport);
       return id;
     });

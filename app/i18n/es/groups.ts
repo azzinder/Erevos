@@ -41,4 +41,19 @@ export const groups: Record<string, string> = {
   "Nothing tells you, not even a message that names you. Calls still ring.": "Nada te avisa, ni siquiera un mensaje que te mencione. Las llamadas siguen sonando.",
   "Every message tells you, as the app’s settings say.": "Te avisa cada mensaje, como dicen los ajustes de la app.",
   "Only the admin sends photos and videos in this group.": "En este grupo solo el administrador envía fotos y vídeos.",
+  // Post-quantum groups (#228, lib/groups.ts).
+  "The group is post-quantum: not even a quantum computer will open its messages later.":
+    "El grupo es poscuántico: ni siquiera un ordenador cuántico abrirá sus mensajes más adelante.",
+  "The group is post-quantum now: not even a quantum computer will open its messages later.":
+    "El grupo ya es poscuántico: ni siquiera un ordenador cuántico abrirá sus mensajes más adelante.",
+  "A post-quantum group has {count} members at most.":
+    "Un grupo poscuántico tiene como máximo {count} miembros.",
+  "{who} has an older version of the app, which cannot join a post-quantum group. Add them again once they update it.":
+    "{who} tiene una versión anterior de la app, que no puede unirse a un grupo poscuántico. Cuando la actualice, vuelve a añadir a esa persona.",
+  "The group is not post-quantum: with those asked to join, it has more than 15 members. A quantum computer built later could open its messages.":
+    "El grupo no es poscuántico: con los invitados, tiene más de 15 miembros. Un ordenador cuántico construido más adelante podría abrir sus mensajes.",
+  "The group is not post-quantum: no public group is. A quantum computer built later could open its messages.":
+    "El grupo no es poscuántico: ningún grupo público lo es. Un ordenador cuántico construido más adelante podría abrir sus mensajes.",
+  "The group is not post-quantum yet: it becomes so once every member has an app new enough.":
+    "El grupo aún no es poscuántico: lo será en cuanto todos los miembros tengan una versión de la app lo bastante nueva.",
 };

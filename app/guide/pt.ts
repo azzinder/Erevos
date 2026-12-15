@@ -1164,6 +1164,8 @@ Com **Onde está a mensagem, ao vivo** ligado (**Aparência** → **Movimento**)
 palavras conforme avança: **espera aqui**, **chegou ao servidor**, **chegou ao aparelho**, **lida**; num grupo,
 **chegou a todos os aparelhos** e **lida por todos**{~; um SMS, **enviada**}.
 
+**Grupos pós-quânticos:** um grupo de até 15 membros é pós-quântico: nem um computador quântico futuro abrirá o que foi escrito nele. Um grupo público, ou criado com mais membros, continua clássico. Um grupo mais antigo passa a pós-quântico assim que o app de cada membro puder, e diz isso na conversa; até lá, e enquanto tiver mais de 15 membros, fica como estava. Quem tem um app mais antigo não entra num grupo pós-quântico até atualizá-lo. Um grupo pós-quântico, criado assim ou convertido, tem no máximo 15 membros e não aceita mais ninguém. Um grupo que continua clássico diz isso uma vez na conversa; toque no nome dele para ver porquê.
+
 **Um novo dispositivo:** quando um contato vincula um dispositivo à conta dele, ou desvincula um, a conversa diz: a etiqueta fica âmbar, **Criptografada · Novo dispositivo**, e uma linha acima das mensagens diz quando, com **Verificar de novo** e **Foi a própria pessoa**. Antes da próxima mensagem, foto, mensagem de voz ou chamada, você é perguntado uma vez **Tem certeza?**: **Verificar primeiro** abre o número de segurança, **Enviar mesmo assim** envia e não pergunta mais até os dispositivos dele mudarem de novo. A lista de dispositivos de cada conta é preenchida para não dizer quantos há, mas mostra que um mudou, vinculado ou desvinculado; seus contatos veem o mesmo dos seus. Só a própria conta pode vincular um dispositivo, nunca o servidor, então importa se outra pessoa esteve com o telefone dele.
 
 ### Apresentar dois contatos

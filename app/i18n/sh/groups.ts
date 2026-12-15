@@ -41,4 +41,19 @@ export const groups: Record<string, string> = {
   "Nothing tells you, not even a message that names you. Calls still ring.": "Ništa vas ne obavještava, ni poruka koja vas spominje. Pozivi i dalje zvone.",
   "Every message tells you, as the app’s settings say.": "Obavještava vas svaka poruka, kako kažu postavke aplikacije.",
   "Only the admin sends photos and videos in this group.": "U ovoj grupi samo administrator šalje fotografije i video.",
+  // Post-quantum groups (#228, lib/groups.ts).
+  "The group is post-quantum: not even a quantum computer will open its messages later.":
+    "Grupa je postkvantna: ni kvantni računar kasnije neće otvoriti njene poruke.",
+  "The group is post-quantum now: not even a quantum computer will open its messages later.":
+    "Grupa je sada postkvantna: ni kvantni računar kasnije neće otvoriti njene poruke.",
+  "A post-quantum group has {count} members at most.":
+    "Postkvantna grupa ima najviše {count} članova.",
+  "{who} has an older version of the app, which cannot join a post-quantum group. Add them again once they update it.":
+    "{who}: ima stariju verziju aplikacije, koja ne može ući u postkvantnu grupu. Dodajte tu osobu ponovo kada ažurira aplikaciju.",
+  "The group is not post-quantum: with those asked to join, it has more than 15 members. A quantum computer built later could open its messages.":
+    "Grupa nije postkvantna: sa pozvanima, ima više od 15 članova. Kvantni računar napravljen kasnije mogao bi da otvori njene poruke.",
+  "The group is not post-quantum: no public group is. A quantum computer built later could open its messages.":
+    "Grupa nije postkvantna: nijedna javna grupa nije. Kvantni računar napravljen kasnije mogao bi da otvori njene poruke.",
+  "The group is not post-quantum yet: it becomes so once every member has an app new enough.":
+    "Grupa još nije postkvantna: postaće čim svi članovi budu imali dovoljno novu verziju aplikacije.",
 };

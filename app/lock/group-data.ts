@@ -126,7 +126,36 @@ export type Group = {
   /** Who sends photos and videos, as its admin last said it (lib/groups.ts `allowPhotos`), and
    *  when, by the admin's clock. Missing while none was said: everyone. */
   rules?: GroupRules;
+  /** Post-quantum (#228, crates/erevos-group): made so, or moved from a classic group. Missing
+   *  while classic. */
+  pq?: true;
+  /** On the admin's phone: when it last asked the members for post-quantum key packages, to move
+   *  the classic group with (lib/groups.ts `askPq`). */
+  pqAsked?: number;
+  /** On the admin's phone: the post-quantum key packages members gave to move the group with,
+   *  base64, by identity, till every member gave one. Missing when none. */
+  pqKeys?: Record<string, string>;
+  /** On a member's phone: when it last gave the admin a post-quantum key package. */
+  pqGiven?: number;
+  /** When the group moved to a post-quantum one, while the classic one it moved from is kept to
+   *  open what members wrote there before they moved (lib/groups.ts SETTLE_AFTER). */
+  movedAt?: number;
+  /** On a member's phone: the welcome to the post-quantum group the admin moved the group to, base64,
+   *  kept while it does not fit the group here yet (a commit of the classic group still to come), and
+   *  tried again after each (lib/groups.ts `moved`). */
+  movedWelcome?: string;
+  /** Once the group said in its chat that it is not post-quantum, and why: too many members, or
+   *  public (lib/groups.ts `sayClassic`). Said once. */
+  classicSaid?: true;
 };
+
+/** The longest post-quantum key package kept to move a group with, base64: about 3.6 KB. */
+export const MAX_PQ_KEY = 8192;
+/** The longest welcome kept to move a group with, base64: a post-quantum group's of 15 members is
+ *  about 100 KB. */
+export const MAX_MOVED_WELCOME = 200_000;
+// The most kept: a post-quantum group's most members (crates/erevos-group MOST_PQ_MEMBERS), less its admin.
+const MAX_PQ_KEYS = 14;
 
 /** A group's rules, as its admin said them: `photos` 'admin' while only the admin sends photos and videos. */
 export type GroupRules = { photos: 'admin' | 'all'; at: number };
@@ -329,7 +358,22 @@ export function checkedGroup(value: unknown): Group | null {
     ...(v.look && typeof v.look === 'object' && !Array.isArray(v.look) ? { look: checkedLook(v.look) } : {}),
     ...checkedDesc(v.desc),
     ...checkedRules(v.rules),
+    ...(v.pq === true ? { pq: true as const } : {}),
+    ...(isTime(v.pqAsked) ? { pqAsked: v.pqAsked } : {}),
+    ...checkedPqKeys(v.pqKeys),
+    ...(isTime(v.pqGiven) ? { pqGiven: v.pqGiven } : {}),
+    ...(isTime(v.movedAt) ? { movedAt: v.movedAt } : {}),
+    ...(typeof v.movedWelcome === 'string' && v.movedWelcome.length > 0 && v.movedWelcome.length <= MAX_MOVED_WELCOME && isBase64(v.movedWelcome) ? { movedWelcome: v.movedWelcome } : {}),
+    ...(v.classicSaid === true ? { classicSaid: true as const } : {}),
   };
+}
+
+function checkedPqKeys(value: unknown): Pick<Group, 'pqKeys'> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const kept = Object.entries(value as Record<string, unknown>)
+    .filter((e): e is [string, string] => isHex(e[0], 64) && isBase64(e[1]) && e[1].length > 0 && e[1].length <= MAX_PQ_KEY)
+    .slice(0, MAX_PQ_KEYS);
+  return kept.length > 0 ? { pqKeys: Object.fromEntries(kept) } : {};
 }
 
 function checkedRules(value: unknown): Pick<Group, 'rules'> {

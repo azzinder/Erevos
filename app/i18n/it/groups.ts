@@ -41,4 +41,19 @@ export const groups: Record<string, string> = {
   "Nothing tells you, not even a message that names you. Calls still ring.": "Niente ti avvisa, nemmeno un messaggio che ti menziona. Le chiamate squillano comunque.",
   "Every message tells you, as the app’s settings say.": "Ti avvisa ogni messaggio, come dicono le impostazioni dell’app.",
   "Only the admin sends photos and videos in this group.": "In questo gruppo solo l’amministratore invia foto e video.",
+  // Post-quantum groups (#228, lib/groups.ts).
+  "The group is post-quantum: not even a quantum computer will open its messages later.":
+    "Il gruppo è post-quantistico: nemmeno un computer quantistico aprirà i suoi messaggi in futuro.",
+  "The group is post-quantum now: not even a quantum computer will open its messages later.":
+    "Il gruppo ora è post-quantistico: nemmeno un computer quantistico aprirà i suoi messaggi in futuro.",
+  "A post-quantum group has {count} members at most.":
+    "Un gruppo post-quantistico ha al massimo {count} membri.",
+  "{who} has an older version of the app, which cannot join a post-quantum group. Add them again once they update it.":
+    "{who} ha una versione precedente dell’app, che non può entrare in un gruppo post-quantistico. Aggiungi di nuovo questa persona quando avrà aggiornato l’app.",
+  "The group is not post-quantum: with those asked to join, it has more than 15 members. A quantum computer built later could open its messages.":
+    "Il gruppo non è post-quantistico: con gli invitati, ha più di 15 membri. Un computer quantistico costruito in futuro potrebbe aprire i suoi messaggi.",
+  "The group is not post-quantum: no public group is. A quantum computer built later could open its messages.":
+    "Il gruppo non è post-quantistico: nessun gruppo pubblico lo è. Un computer quantistico costruito in futuro potrebbe aprire i suoi messaggi.",
+  "The group is not post-quantum yet: it becomes so once every member has an app new enough.":
+    "Il gruppo non è ancora post-quantistico: lo diventerà appena tutti i membri avranno una versione dell’app abbastanza recente.",
 };

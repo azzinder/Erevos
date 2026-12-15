@@ -115,6 +115,16 @@ export interface Core {
   /** The keeper's new keys saying a new `about` of its leaf: missing in a build made before queues moved (lib/queue-move.ts). */
   groupSelfUpdateAs?(state: Uint8Array, id: Uint8Array, about: Uint8Array): Promise<Uint8Array>;
   groupRejoin?(state: Uint8Array, id: Uint8Array, welcome: Uint8Array): Promise<Uint8Array>;
+  /** Post-quantum groups (#228): missing in a build made before them. */
+  groupKeyPackagePq?(state: Uint8Array): Promise<Uint8Array>;
+  groupCreatePq?(state: Uint8Array): Promise<Uint8Array>;
+  groupPq?(state: Uint8Array, id: Uint8Array): Promise<Uint8Array>;
+  groupMove?(state: Uint8Array, id: Uint8Array, keyPackages: Uint8Array): Promise<Uint8Array>;
+  groupJoinMoved?(state: Uint8Array, id: Uint8Array, welcome: Uint8Array): Promise<Uint8Array>;
+  groupJoinAs?(state: Uint8Array, id: Uint8Array, welcome: Uint8Array): Promise<Uint8Array>;
+  groupRenewalPq?(state: Uint8Array, id: Uint8Array, about: Uint8Array): Promise<Uint8Array>;
+  groupSettle?(state: Uint8Array, id: Uint8Array): Promise<Uint8Array>;
+  groupIn?(state: Uint8Array, message: Uint8Array): Promise<Uint8Array>;
   /** Relay requests through Tor: only in the Android app, and not in a build made before it. Bridges one per line. */
   torStart?(bridges: string): Promise<void>;
   torStatus?(): Promise<string>;
@@ -852,6 +862,70 @@ export const groupKeys = {
   },
   /** The group taken back from the keeper's welcome after this member's renewal. */
   rejoin: async (state: Uint8Array, id: Uint8Array, welcome: Uint8Array) => renewCalls().groupRejoin(state, id, welcome),
+};
+
+/** Whether this build's core has post-quantum groups (#228): one built before them has not. */
+export function canPqGroups(): boolean {
+  return (
+    canRenewGroups() &&
+    typeof core?.groupKeyPackagePq === 'function' &&
+    typeof core?.groupCreatePq === 'function' &&
+    typeof core?.groupPq === 'function' &&
+    typeof core?.groupMove === 'function' &&
+    typeof core?.groupJoinMoved === 'function' &&
+    typeof core?.groupJoinAs === 'function' &&
+    typeof core?.groupRenewalPq === 'function' &&
+    typeof core?.groupSettle === 'function' &&
+    typeof core?.groupIn === 'function'
+  );
+}
+
+type PqCalls = Required<Pick<Core, 'groupKeyPackagePq' | 'groupCreatePq' | 'groupPq' | 'groupMove' | 'groupJoinMoved' | 'groupJoinAs' | 'groupRenewalPq' | 'groupSettle' | 'groupIn'>>;
+
+function pqCalls(): PqCalls {
+  const it = need();
+  if (!canPqGroups()) throw new NoCoreError();
+  return it as PqCalls;
+}
+
+/**
+ * Post-quantum groups (#228), on the same state as `group`'s: X-Wing (ML-KEM-768 with X25519)
+ * where a classic group has X25519. Those that change the state give it back first.
+ */
+export const pqGroup = {
+  /** A post-quantum key package, for an admin to add this member with or to move a group it is in. */
+  keyPackage: async (state: Uint8Array) => {
+    const [next, keyPackage] = splitParts(await pqCalls().groupKeyPackagePq(state), 2);
+    return { state: next, keyPackage };
+  },
+  /** Makes a post-quantum group with this member as its admin. */
+  newGroup: async (state: Uint8Array) => {
+    const [next, id] = splitParts(await pqCalls().groupCreatePq(state), 2);
+    return { state: next, id };
+  },
+  /** Whether the group is post-quantum now. */
+  is: async (state: Uint8Array, id: Uint8Array) => (await pqCalls().groupPq(state, id))[0] === 1,
+  /** The admin moves a classic group to a post-quantum one, with every member's post-quantum key package: the welcome. */
+  move: async (state: Uint8Array, id: Uint8Array, keyPackages: Uint8Array[]) => {
+    const [next, welcome] = splitParts(await pqCalls().groupMove(state, id, joinParts(keyPackages)), 2);
+    return { state: next, welcome };
+  },
+  /** A member takes the post-quantum group its admin moved the group to, from the welcome. */
+  joinMoved: async (state: Uint8Array, id: Uint8Array, welcome: Uint8Array) => pqCalls().groupJoinMoved(state, id, welcome),
+  /** Joins a group from the admin's welcome, known by `id`: its own, or the first id of a group that moved to it. */
+  joinAs: async (state: Uint8Array, id: Uint8Array, welcome: Uint8Array) => {
+    const [next, joined] = splitParts(await pqCalls().groupJoinAs(state, id, welcome), 2);
+    return { state: next, id: joined };
+  },
+  /** A post-quantum key package for the admin to put this member, still in the classic group the group moved from, in the post-quantum one with. */
+  renewal: async (state: Uint8Array, id: Uint8Array, about: Uint8Array) => {
+    const [next, keyPackage] = splitParts(await pqCalls().groupRenewalPq(state, id, about), 2);
+    return { state: next, keyPackage };
+  },
+  /** Forgets the classic group a group moved from. */
+  settle: async (state: Uint8Array, id: Uint8Array) => pqCalls().groupSettle(state, id),
+  /** The id the app knows the group a message is for by: the one it first had, if it moved. */
+  of: async (state: Uint8Array, message: Uint8Array) => pqCalls().groupIn(state, message),
 };
 
 /** Whether this build's core has public groups (docs/public-groups.md): one built before them has not. */

@@ -15,13 +15,13 @@ import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { mock, test } from 'node:test';
 
-import { accountBundle, accountIdentity, newAccount, setCore, type Core } from '../lib/core';
-import { randomBytes, toHex } from '../lib/crypto';
+import { accountBundle, accountIdentity, canPqGroups, group as coreGroup, newAccount, pqGroup, setCore, type Core } from '../lib/core';
+import { fromBase64, fromHex, randomBytes, toBase64, toHex, utf8Encode } from '../lib/crypto';
 import { toBase64Url } from '../lib/e2e';
 import { decodeGroup, encodeGroup, type GroupSignal } from '../lib/group-signal';
-import { ASK_AGAIN, ASK_KEPT, Groups, isGroupPacket, MAX_ASKS, memberName, noteText, RENEW_EVERY, WANT_KEPT, type GroupMember, type GroupTransport } from '../lib/groups';
+import { ASK_AGAIN, ASK_KEPT, Groups, isGroupPacket, MAX_ASKS, memberName, MOST_PQ_MEMBERS, noteText, PQ_GIVE_AGAIN, RENEW_EVERY, SETTLE_AFTER, WANT_KEPT, type GroupMember, type GroupTransport } from '../lib/groups';
 import type { Mark } from '../lib/relay';
-import { checkedGroup, EMPTY_GROUPS, MAX_CONTACT_KEY, type About, type GroupData } from '../lock/group-data';
+import { checkedGroup, EMPTY_GROUPS, MAX_CONTACT_KEY, MAX_MOVED_WELCOME, MAX_PQ_KEY, type About, type GroupData } from '../lock/group-data';
 
 const built = new URL('./.core/erevos_ffi.js', import.meta.url);
 let real: Core | null = null;
@@ -142,6 +142,10 @@ function network() {
 }
 
 const texts = (p: Phone, id: string) => p.groups.messages(id).filter((m) => !m.note).map((m) => m.text);
+// What a post-quantum group says it is (#228), made so or moved.
+const PQ_MADE = 'The group is post-quantum: not even a quantum computer will open its messages later.';
+const CLASSIC_BIG = 'The group is not post-quantum: with those asked to join, it has more than 15 members. A quantum computer built later could open its messages.';
+const PQ_MOVED = 'The group is post-quantum now: not even a quantum computer will open its messages later.';
 
 test('three phones make a group, talk, and one is taken out', { skip: !existsSync(built) }, async () => {
   const net = network();
@@ -173,7 +177,7 @@ test('three phones make a group, talk, and one is taken out', { skip: !existsSyn
 
   const names = new Map([[bob.identity, 'Bob']]);
   const notes = alice.groups.messages(id).filter((m) => m.note).map((m) => noteText(m.text, (i) => names.get(i) ?? 'someone'));
-  assert.deepEqual(notes, ['You made the group.', 'Bob joined.', 'someone joined.']);
+  assert.deepEqual(notes, ['You made the group.', PQ_MADE, 'Bob joined.', 'someone joined.']);
 
   // Bob is taken out: he gets nothing after, and the others see him go.
   const bobLeaf = (await alice.groups.members(id)).find((m) => m.about?.id === bob.identity)!.leaf;
@@ -394,6 +398,390 @@ test('group signals travel as JSON and refuse what is not theirs', () => {
   assert.equal((decodeGroup({ group, kind: 'welcome', data: 'AQ==', name: 'a\u0000b' }) as { name: string }).name, 'a b');
   assert.ok(!isGroupPacket(new Uint8Array([1, 2, 0])));
   assert.ok(isGroupPacket(new Uint8Array([1, 3, 0])));
+  // A post-quantum group's ask, and the key package that answers it, say so; nothing else does.
+  const ask = { group, kind: 'ask' as const, pq: true as const };
+  assert.deepEqual(decodeGroup(JSON.parse(JSON.stringify(encodeGroup(ask)))), ask);
+  assert.deepEqual(decodeGroup(JSON.parse(JSON.stringify(encodeGroup({ ...keys, pq: true })))), { ...keys, pq: true });
+  assert.deepEqual(encodeGroup({ group, kind: 'ask' }), { group, kind: 'ask' });
+  assert.deepEqual(decodeGroup({ group, kind: 'ask', pq: 'yes' }), { group, kind: 'ask' });
+});
+
+// While `run` runs, the core is one from before post-quantum groups (#228): what it makes is classic.
+async function classic<T>(run: () => Promise<T>): Promise<T> {
+  const { groupKeyPackagePq: _, ...before } = real!;
+  setCore(before as Core);
+  assert.ok(!canPqGroups());
+  try {
+    return await run();
+  } finally {
+    setCore(real!);
+  }
+}
+
+const groupOf = (p: Phone, id: string) => p.groups.all().find((g) => g.id === id)!;
+const isPq = async (p: Phone, id: string) => pqGroup.is(fromBase64(p.kept.state!), fromHex(id));
+
+test('a group made small is post-quantum, and its members are told so; one made bigger stays classic', { skip: !existsSync(built) }, async () => {
+  const net = network();
+  const alice = net.phone('alice');
+  const bob = net.phone('bob');
+  const id = await alice.groups.create('g', [bob.identity], alice.transport);
+  await net.settle();
+  for (const p of [alice, bob]) {
+    assert.equal(groupOf(p, id).pq, true);
+    assert.ok(await isPq(p, id));
+    assert.ok(p.groups.messages(id).some((m) => m.note && m.text === PQ_MADE));
+  }
+  await bob.groups.send(id, 'κανείς δεν θα το ανοίξει', bob.transport);
+  await alice.groups.send(id, 'ούτε αργότερα', alice.transport);
+  await net.settle();
+  assert.ok(texts(alice, id).includes('κανείς δεν θα το ανοίξει'));
+  assert.ok(texts(bob, id).includes('ούτε αργότερα'));
+  // Its keys are made new as a classic group's are, and it stays post-quantum.
+  const due = Date.now() + RENEW_EVERY + 1000;
+  await bob.groups.renewKeys(bob.transport, due);
+  await alice.groups.renewKeys(alice.transport, due);
+  await net.settle();
+  assert.equal(groupOf(bob, id).renewing, undefined);
+  assert.ok(await isPq(bob, id));
+  await bob.groups.send(id, 'με νέα κλειδιά', bob.transport);
+  await net.settle();
+  assert.ok(texts(alice, id).includes('με νέα κλειδιά'));
+  // It takes no more members than it holds.
+  const others = (n: number) => Array.from({ length: n }, () => toHex(randomBytes(32)));
+  await assert.rejects(alice.groups.add(id, others(MOST_PQ_MEMBERS - 1), alice.transport), /post-quantum group has 15 members at most/);
+  // A group made with more stays classic, as every group was before.
+  const big = await alice.groups.create('big', others(MOST_PQ_MEMBERS), alice.transport);
+  assert.equal(groupOf(alice, big).pq, undefined);
+  assert.ok(!(await isPq(alice, big)));
+  assert.ok(!alice.groups.messages(big).some((m) => m.text === PQ_MADE));
+  // It says so once, with why; the small group says nothing of the kind.
+  const classic = (id: string) => alice.groups.messages(id).filter((m) => m.note && m.text === CLASSIC_BIG).length;
+  assert.equal(classic(big), 1);
+  assert.equal(groupOf(alice, big).classicSaid, true);
+  await alice.groups.renewKeys(alice.transport, due + RENEW_EVERY);
+  assert.equal(classic(big), 1);
+  assert.equal(classic(id), 0);
+  assert.equal(alice.groups.list().find((g) => g.id === id)?.pq, true);
+  assert.equal(alice.groups.list().find((g) => g.id === big)?.pq, undefined);
+});
+
+test('a contact with an Erevos from before is not put in a post-quantum group, and the admin is told why', { skip: !existsSync(built) }, async () => {
+  const net = network();
+  const alice = net.phone('alice');
+  const bob = net.phone('bob');
+  const carol = net.phone('carol');
+  // Carol's Erevos hears no `pq` in an ask, and answers with a classic key package.
+  const signal = alice.transport.signal;
+  alice.transport.signal = async (to, s) => signal(to, to === carol.identity && s.kind === 'ask' ? { group: s.group, kind: 'ask' } : s);
+  const id = await alice.groups.create('g', [bob.identity, carol.identity], alice.transport);
+  await net.settle();
+  assert.deepEqual((await alice.groups.members(id)).map((m) => m.about?.id).sort(), [alice.identity, bob.identity].sort());
+  assert.deepEqual(groupOf(alice, id).asked, []);
+  assert.equal(carol.groups.list().length, 0);
+  const notes = notesOf(alice, id).map((n) => noteText(n, named(bob, carol)));
+  assert.ok(notes.includes('carol has an older version of the app, which cannot join a post-quantum group. Add them again once they update it.'));
+  // Updated, Carol is added again, and joins.
+  alice.transport.signal = signal;
+  await alice.groups.add(id, [carol.identity], alice.transport);
+  await net.settle();
+  assert.equal(groupOf(carol, id).pq, true);
+  assert.equal((await alice.groups.members(id)).length, 3);
+  await carol.groups.send(id, 'ενημερώθηκα', carol.transport);
+  await net.settle();
+  assert.deepEqual(texts(bob, id), ['ενημερώθηκα']);
+});
+
+test('a classic group moves to a post-quantum one once every member can, keeping its id, its members and what they wrote meanwhile', { skip: !existsSync(built) }, async () => {
+  const net = network();
+  const alice = net.phone('alice');
+  const bob = net.phone('bob');
+  const carol = net.phone('carol');
+  const id = await classic(async () => {
+    const made = await alice.groups.create('g', [bob.identity, carol.identity], alice.transport);
+    await net.settle();
+    return made;
+  });
+  const before = await alice.groups.members(id);
+  assert.equal(groupOf(alice, id).pq, undefined);
+  assert.ok(!(await isPq(alice, id)));
+
+  // Alice asks for post-quantum key packages; Carol's Erevos is from before and hears nothing of it.
+  await alice.groups.renewKeys(alice.transport);
+  assert.deepEqual([bob.queue.length, carol.queue.length], [1, 1]);
+  carol.queue.length = 0;
+  await net.settle();
+  assert.deepEqual(Object.keys(groupOf(alice, id).pqKeys ?? {}), [bob.identity]);
+  assert.ok(groupOf(bob, id).pqGiven);
+  for (const p of [alice, bob, carol]) assert.equal(groupOf(p, id).pq, undefined);
+  await carol.groups.send(id, 'ακόμη κλασική', carol.transport);
+  await net.settle();
+  assert.deepEqual(texts(bob, id), ['ακόμη κλασική']);
+  // Not asked again before a week has gone by.
+  await alice.groups.renewKeys(alice.transport);
+  assert.deepEqual([bob.queue.length, carol.queue.length], [0, 0]);
+
+  // A week on, Carol has updated: asked again, she gives one, Bob his again, and the group moves.
+  const due = Date.now() + RENEW_EVERY + PQ_GIVE_AGAIN;
+  await alice.groups.renewKeys(alice.transport, due);
+  await net.settle([bob, carol]);
+  await net.settle([alice]);
+  for (const p of [bob, carol]) assert.equal(p.queue.length, 1, 'the move');
+  assert.equal(groupOf(alice, id).pq, true);
+  assert.equal(groupOf(alice, id).pqKeys, undefined);
+  // Bob writes before the move reached him, in the classic group: read all the same.
+  await bob.groups.send(id, 'πριν μάθω', bob.transport);
+  await net.settle();
+  for (const p of [alice, bob, carol]) {
+    assert.equal(groupOf(p, id).pq, true);
+    assert.ok(await isPq(p, id));
+    assert.ok(p.groups.messages(id).some((m) => m.note && m.text === PQ_MOVED));
+    assert.deepEqual((await p.groups.members(id)).map((m) => [m.leaf, m.about?.id]), before.map((m) => [m.leaf, m.about?.id]));
+  }
+  assert.ok(texts(alice, id).includes('πριν μάθω'));
+  assert.ok(texts(carol, id).includes('πριν μάθω'));
+  await carol.groups.send(id, 'μετακβαντικά', carol.transport);
+  await alice.groups.send(id, 'από εδώ και πέρα', alice.transport);
+  await net.settle();
+  assert.deepEqual(texts(bob, id).slice(-2), ['μετακβαντικά', 'από εδώ και πέρα']);
+  // Asked nothing again once moved; the classic group is forgotten once a week has gone by.
+  await alice.groups.renewKeys(alice.transport);
+  assert.deepEqual([bob.queue.length, carol.queue.length], [0, 0]);
+  for (const p of [alice, bob, carol]) await p.groups.renewKeys(p.transport, due + SETTLE_AFTER + 1000);
+  await net.settle();
+  for (const p of [alice, bob, carol]) assert.equal(groupOf(p, id).movedAt, undefined);
+  await bob.groups.send(id, 'μετά από μια εβδομάδα', bob.transport);
+  await net.settle();
+  assert.ok(texts(carol, id).includes('μετά από μια εβδομάδα'));
+});
+
+test('a key package that no longer says where its member reads does not move the group, and the member gives another', { skip: !existsSync(built) }, async () => {
+  const net = network();
+  const alice = net.phone('alice');
+  const bob = net.phone('bob');
+  const carol = net.phone('carol');
+  const id = await classic(async () => {
+    const made = await alice.groups.create('g', [bob.identity, carol.identity], alice.transport);
+    await net.settle();
+    return made;
+  });
+  await alice.groups.renewKeys(alice.transport);
+  carol.queue.length = 0;
+  await net.settle();
+  // The one Alice keeps of Bob says another queue, as one given before he moved where he reads.
+  const about = (await alice.groups.members(id)).find((m) => m.about?.id === bob.identity)!.about!;
+  const moved = await coreGroup.setAbout(fromBase64(bob.kept.state!), utf8Encode(JSON.stringify({ ...about, sender: toHex(randomBytes(24)) })));
+  const stale = toBase64((await pqGroup.keyPackage(moved)).keyPackage);
+  alice.putBack({ ...alice.kept, groups: alice.kept.groups.map((g) => (g.id === id ? { ...g, pqKeys: { [bob.identity]: stale } } : g)) });
+  // Carol, updated, gives hers: the group does not move with Bob's, which is dropped. Bob, who gave
+  // his today, gives none again.
+  const due = Date.now() + RENEW_EVERY + 1000;
+  await alice.groups.renewKeys(alice.transport, due);
+  await net.settle();
+  assert.equal(groupOf(alice, id).pq, undefined);
+  assert.deepEqual(Object.keys(groupOf(alice, id).pqKeys ?? {}), [carol.identity]);
+  // Asked again a week on, a day after he gave, Bob gives one that fits, and it moves.
+  bob.putBack({ ...bob.kept, groups: bob.kept.groups.map((g) => (g.id === id ? { ...g, pqGiven: Date.now() - PQ_GIVE_AGAIN } : g)) });
+  await alice.groups.renewKeys(alice.transport, due + RENEW_EVERY + 1000);
+  await net.settle();
+  for (const p of [alice, bob, carol]) assert.equal(groupOf(p, id).pq, true);
+  await bob.groups.send(id, 'από εκεί που διαβάζω', bob.transport);
+  await net.settle();
+  assert.ok(texts(carol, id).includes('από εκεί που διαβάζω'));
+});
+
+test('a welcome to the post-quantum group that comes before a commit it needs waits for it; a newcomer is asked too', { skip: !existsSync(built) }, async () => {
+  const net = network();
+  const alice = net.phone('alice');
+  const bob = net.phone('bob');
+  const carol = net.phone('carol');
+  const dave = net.phone('dave');
+  const id = await classic(async () => {
+    const made = await alice.groups.create('g', [bob.identity, carol.identity], alice.transport);
+    await net.settle();
+    return made;
+  });
+  // Bob gives his; Carol's ask is lost.
+  await alice.groups.renewKeys(alice.transport);
+  carol.queue.length = 0;
+  await net.settle();
+  // Dave is added: asked as a newcomer, he gives his, Carol hers, and the group moves, while Bob
+  // has not looked at the relay.
+  await alice.groups.add(id, [dave.identity], alice.transport);
+  await net.settle([alice, carol, dave]);
+  assert.equal(groupOf(alice, id).pq, true);
+  assert.equal(groupOf(dave, id).pq, true);
+  // Bob gets the welcome first: it does not fit before Dave's commit, and waits for it.
+  const queue = bob.queue.splice(0);
+  bob.queue.push(queue[queue.length - 1], ...queue.slice(0, -1));
+  await bob.groups.receive(bob.queue.shift()!, bob.transport);
+  assert.equal(groupOf(bob, id).pq, undefined);
+  assert.ok(groupOf(bob, id).movedWelcome);
+  // A look at once asks the admin for nothing: the commit mostly comes first.
+  const asked = alice.queue.length;
+  await bob.groups.renewKeys(bob.transport);
+  assert.equal(alice.queue.length, asked);
+  await net.settle();
+  assert.equal(groupOf(bob, id).pq, true);
+  assert.equal(groupOf(bob, id).movedWelcome, undefined);
+  await dave.groups.send(id, 'καλώς ήρθα', dave.transport);
+  await net.settle();
+  assert.ok(texts(bob, id).includes('καλώς ήρθα'));
+});
+
+test('a member that asked to be put in, then took the welcome to the post-quantum group, is put in anew and stays', { skip: !existsSync(built) }, async () => {
+  const net = network();
+  const alice = net.phone('alice');
+  const bob = net.phone('bob');
+  const carol = net.phone('carol');
+  const dave = net.phone('dave');
+  const id = await classic(async () => {
+    const made = await alice.groups.create('g', [bob.identity, carol.identity], alice.transport);
+    await net.settle();
+    return made;
+  });
+  await alice.groups.renewKeys(alice.transport);
+  carol.queue.length = 0;
+  await net.settle();
+  await alice.groups.add(id, [dave.identity], alice.transport);
+  await net.settle([alice, carol, dave]);
+  assert.equal(groupOf(alice, id).pq, true);
+  // Bob gets the welcome before Dave's commit, and a day on asks to be put in; then the commit comes.
+  const queue = bob.queue.splice(0);
+  bob.queue.push(queue[queue.length - 1], ...queue.slice(0, -1));
+  await bob.groups.receive(bob.queue.shift()!, bob.transport);
+  assert.ok(groupOf(bob, id).movedWelcome);
+  const before = alice.queue.length;
+  await bob.groups.renewKeys(bob.transport, Date.now() + 25 * 60 * 60 * 1000);
+  assert.equal(alice.queue.length, before + 1, 'his ask');
+  await net.settle();
+  // The admin put him in anew with what he asked: he is in, as the others see him.
+  assert.equal(groupOf(bob, id).status, 'in');
+  assert.equal(groupOf(bob, id).pq, true);
+  assert.equal(groupOf(bob, id).movedWelcome, undefined);
+  assert.equal((await alice.groups.members(id)).length, 4);
+  await dave.groups.send(id, 'όλοι εδώ', dave.transport);
+  await net.settle();
+  assert.ok(texts(bob, id).includes('όλοι εδώ'));
+  await bob.groups.send(id, 'κι εγώ', bob.transport);
+  await net.settle();
+  for (const p of [alice, carol, dave]) assert.ok(texts(p, id).includes('κι εγώ'), p.name);
+});
+
+test('a member whose welcome to the post-quantum group never came is put in it when it next asks for new keys', { skip: !existsSync(built) }, async () => {
+  const net = network();
+  const alice = net.phone('alice');
+  const bob = net.phone('bob');
+  const carol = net.phone('carol');
+  const id = await classic(async () => {
+    const made = await alice.groups.create('g', [bob.identity, carol.identity], alice.transport);
+    await net.settle();
+    return made;
+  });
+  await alice.groups.renewKeys(alice.transport);
+  await net.settle([bob, carol]);
+  await net.settle([alice]);
+  assert.equal(groupOf(alice, id).pq, true);
+  // Bob's welcome is lost: what the group says now waits on his phone, unread.
+  bob.queue.length = 0;
+  await net.settle();
+  await alice.groups.send(id, 'χωρίς τον Bob;', alice.transport);
+  await net.settle();
+  assert.equal(groupOf(bob, id).pq, undefined);
+  assert.deepEqual(texts(bob, id), []);
+  // His keys due, he asks from the classic group with a post-quantum key package too, and is put in.
+  await bob.groups.renewKeys(bob.transport, Date.now() + RENEW_EVERY + 1000);
+  await net.settle();
+  assert.equal(groupOf(bob, id).pq, true);
+  assert.ok(await isPq(bob, id));
+  // What was written before he was put in is not his to read, as for any member put in anew.
+  assert.deepEqual(texts(bob, id), []);
+  await bob.groups.send(id, 'εδώ είμαι', bob.transport);
+  await net.settle();
+  assert.ok(texts(carol, id).includes('εδώ είμαι'));
+  assert.ok(texts(alice, id).includes('εδώ είμαι'));
+});
+
+test('a contact added after the group moved joins it, and a member left behind still gets in after that', { skip: !existsSync(built) }, async () => {
+  const net = network();
+  const alice = net.phone('alice');
+  const bob = net.phone('bob');
+  const carol = net.phone('carol');
+  const id = await classic(async () => {
+    const made = await alice.groups.create('g', [bob.identity, carol.identity], alice.transport);
+    await net.settle();
+    return made;
+  });
+  await alice.groups.renewKeys(alice.transport);
+  await net.settle([bob, carol]);
+  await net.settle([alice]);
+  assert.equal(groupOf(alice, id).pq, true);
+  // Bob's welcome is lost.
+  bob.queue.length = 0;
+  await net.settle();
+  // Dave, asked after the move, joins the post-quantum group by the group's id.
+  const dave = net.phone('dave');
+  await alice.groups.add(id, [dave.identity], alice.transport);
+  await net.settle();
+  assert.equal(groupOf(dave, id).status, 'in');
+  assert.equal(groupOf(dave, id).pq, true);
+  assert.ok(await isPq(dave, id));
+  await carol.groups.send(id, 'καλώς ήρθες', carol.transport);
+  await net.settle();
+  assert.ok(texts(dave, id).includes('καλώς ήρθες'));
+  await dave.groups.send(id, 'ευχαριστώ', dave.transport);
+  await net.settle();
+  assert.ok(texts(alice, id).includes('ευχαριστώ'));
+  assert.ok(texts(carol, id).includes('ευχαριστώ'));
+  // Bob, whose classic group never saw Dave, is put in all the same once his keys are due.
+  assert.equal(groupOf(bob, id).pq, undefined);
+  await bob.groups.renewKeys(bob.transport, Date.now() + RENEW_EVERY + 1000);
+  await net.settle();
+  assert.equal(groupOf(bob, id).pq, true);
+  assert.equal(groupOf(bob, id).movedWelcome, undefined);
+  await bob.groups.send(id, 'κι εγώ εδώ', bob.transport);
+  await net.settle();
+  for (const p of [alice, carol, dave]) assert.ok(texts(p, id).includes('κι εγώ εδώ'), p.name);
+});
+
+test('only the admin asks to move a group, and a public group stays classic', { skip: !existsSync(built) }, async () => {
+  const net = network();
+  const alice = net.phone('alice');
+  const bob = net.phone('bob');
+  const id = await classic(async () => {
+    const made = await alice.groups.create('g', [bob.identity], alice.transport);
+    await net.settle();
+    return made;
+  });
+  // Bob, no admin, asks nothing.
+  await bob.groups.renewKeys(bob.transport);
+  assert.equal(alice.queue.length, 0);
+  // Bob gives a key package to Alice only, and none to someone who is not the admin.
+  await alice.groups.renewKeys(alice.transport);
+  await net.settle([bob]);
+  assert.equal(alice.queue.length, 1);
+  await net.settle();
+  assert.equal(groupOf(bob, id).pq, true);
+});
+
+test('what a group keeps of a move to a post-quantum one is read back checked', () => {
+  const hex = (c: string) => c.repeat(64);
+  const kp = 'A'.repeat(3544);
+  const kept = checkedGroup({
+    id: 'ab'.repeat(16),
+    pq: true,
+    pqAsked: 5,
+    pqGiven: 6,
+    movedAt: 7,
+    movedWelcome: 'AAAA',
+    pqKeys: { [hex('1')]: kp, 'not hex': kp, [hex('2')]: '', [hex('3')]: 'A'.repeat(MAX_PQ_KEY + 1), [hex('4')]: 'not base64!' },
+  })!;
+  assert.deepEqual([kept.pq, kept.pqAsked, kept.pqGiven, kept.movedAt, kept.movedWelcome], [true, 5, 6, 7, 'AAAA']);
+  assert.deepEqual(Object.keys(kept.pqKeys ?? {}), [hex('1')]);
+  const none = checkedGroup({ id: 'ab'.repeat(16), pq: 'yes', pqAsked: -1, movedAt: 'then', pqKeys: [kp], movedWelcome: 'A'.repeat(MAX_MOVED_WELCOME + 1) })!;
+  assert.ok(!('pq' in none) && !('pqAsked' in none) && !('movedAt' in none) && !('pqKeys' in none) && !('movedWelcome' in none));
+  const many = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [i.toString(16).padStart(64, '0'), kp]));
+  assert.equal(Object.keys(checkedGroup({ id: 'ab'.repeat(16), pqKeys: many })!.pqKeys!).length, MOST_PQ_MEMBERS - 1);
 });
 
 // A group Alice made with Bob and Carol, each from an account: what members ask each other for

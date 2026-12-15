@@ -20,6 +20,8 @@ import {
   MAX_MEMBER_NAMES,
   MAX_ORPHANS,
   MAX_OUTBOX,
+  MAX_MOVED_WELCOME,
+  MAX_PQ_KEY,
   type About,
   type Group,
   type GroupData,
@@ -129,6 +131,20 @@ const NO_SENDER = new Uint8Array(24);
 export const MAX_GROUP_TEXT = 4000;
 /** How often this phone's keys in each group are made new: its own as the admin, or by asking it. */
 export const RENEW_EVERY = 7 * 24 * 3600_000;
+/** The most members a post-quantum group has (crates/erevos-group MOST_PQ_MEMBERS): a group made
+ *  with more stays classic, as does a classic one that has more. */
+export const MOST_PQ_MEMBERS = 15;
+// How long a welcome to the post-quantum group is kept waiting for its commit before this phone
+// asks the admin to put it in anyway (#228).
+const MOVED_WAIT = 24 * 60 * 60 * 1000;
+/** How long the classic group a group moved from is kept, to open what members wrote there before
+ *  they moved (#228), and a member left behind's ask to be put in anew (`renewMember`): longer than
+ *  a member waits to ask. */
+export const SETTLE_AFTER = 2 * RENEW_EVERY;
+/** How long after giving the admin a post-quantum key package a member gives another when asked:
+ *  the admin asks once each RENEW_EVERY, and one given before the member's keys were made new no
+ *  longer fits. */
+export const PQ_GIVE_AGAIN = 24 * 3600_000;
 // The longest key package a member asks to be put in anew with, base64: about 1 KB.
 const MAX_RENEWAL = 8192;
 /** How long after asking a member for its contact link it can be asked again. */
@@ -209,6 +225,8 @@ export type GroupInfo = Pick<Group, 'id' | 'name' | 'admin' | 'status'> & {
   desc: string;
   /** 'admin' while only its admin sends photos and videos (lib/group-rules.ts); missing: everyone. */
   photos?: 'admin';
+  /** Post-quantum (#228); missing while classic. */
+  pq?: true;
 };
 
 // What members say inside the group's messages. A `file` with `ms` is a voice message's sound. A
@@ -221,7 +239,13 @@ type Said =
   | { t: 'typing' }
   | { t: 'live'; live: Live }
   | ({ t: 'file'; file: FileOffer; tag: string; ms?: number } & GroupParts)
-  | { t: 'renew'; kp: string }
+  // `pq`: a member left in the classic group a group moved from gives a post-quantum key package
+  // too, to be put in the post-quantum one (#228).
+  | { t: 'renew'; kp: string; pq?: string }
+  // The admin asks for post-quantum key packages, to move the classic group to a post-quantum one
+  // (#228); a member answers with one. An Erevos from before hears neither.
+  | { t: 'pq?' }
+  | { t: 'pq'; kp: string }
   | DescSaid
   | RulesSaid
   | ContactSaid
@@ -255,7 +279,12 @@ function decodeSaid(bytes: Uint8Array): Said | null {
     if (v.t === 'name' && typeof v.name === 'string') return { t: 'name', name: cleanGroupName(v.name) };
     if (v.t === 'desc' && typeof v.text === 'string' && typeof v.at === 'number' && Number.isFinite(v.at) && v.at > 0) return { t: 'desc', text: cleanGroupDesc(v.text), at: v.at };
     if (v.t === 'rules' && (v.photos === 'admin' || v.photos === 'all') && typeof v.at === 'number' && Number.isFinite(v.at) && v.at > 0) return { t: 'rules', photos: v.photos, at: v.at };
-    if (v.t === 'renew' && typeof v.kp === 'string' && v.kp.length <= MAX_RENEWAL && /^[A-Za-z0-9+/]+={0,2}$/.test(v.kp)) return { t: 'renew', kp: v.kp };
+    if (v.t === 'renew' && typeof v.kp === 'string' && v.kp.length <= MAX_RENEWAL && /^[A-Za-z0-9+/]+={0,2}$/.test(v.kp)) {
+      const pq = typeof v.pq === 'string' && v.pq.length <= MAX_PQ_KEY && /^[A-Za-z0-9+/]+={0,2}$/.test(v.pq) ? { pq: v.pq } : {};
+      return { t: 'renew', kp: v.kp, ...pq };
+    }
+    if (v.t === 'pq?') return { t: 'pq?' };
+    if (v.t === 'pq' && typeof v.kp === 'string' && v.kp.length <= MAX_PQ_KEY && /^[A-Za-z0-9+/]+={0,2}$/.test(v.kp)) return { t: 'pq', kp: v.kp };
     if (v.t === 'contact' && typeof v.to === 'string' && /^[0-9a-f]{64}$/.test(v.to) && typeof v.key === 'string' && v.key.length <= MAX_CONTACT_KEY && /^[A-Za-z0-9_-]+$/.test(v.key)) {
       if (v.back === undefined) return { t: 'contact', to: v.to, key: v.key };
       if (v.back === true) return { t: 'contact', to: v.to, key: v.key, back: true };
@@ -330,23 +359,26 @@ export function isGroupPacket(packet: Uint8Array): boolean {
   return packet.length > 2 && packet[0] === GROUP_PACKET[0] && packet[1] === GROUP_PACKET[1];
 }
 
-// The admin's welcome after a member's renewal, sealed for it as a group message is: a line of
-// JSON as a public group's answers start (lib/public-rules.ts), a 0, then the welcome.
-function encodeRenewed(group: string, welcome: Uint8Array): Uint8Array {
-  const head = utf8Encode(JSON.stringify({ v: 1, group, kind: 'renewed' }));
+// The admin's welcome after a member's renewal, or after it moved the group to a post-quantum one
+// (#228), sealed for the member as a group message is: a line of JSON as a public group's answers
+// start (lib/public-rules.ts), a 0, then the welcome. An Erevos from before takes only 'renewed'.
+type Welcomed = 'renewed' | 'moved';
+
+function encodeRenewed(group: string, welcome: Uint8Array, kind: Welcomed = 'renewed'): Uint8Array {
+  const head = utf8Encode(JSON.stringify({ v: 1, group, kind }));
   const out = new Uint8Array(head.length + 1 + welcome.length);
   out.set(head, 0);
   out.set(welcome, head.length + 1);
   return out;
 }
 
-function decodeRenewed(bytes: Uint8Array): { group: string; welcome: Uint8Array } | null {
+function decodeRenewed(bytes: Uint8Array): { group: string; welcome: Uint8Array; kind: Welcomed } | null {
   const end = bytes[0] === 0x7b ? bytes.indexOf(0) : -1;
   if (end < 0) return null;
   try {
     const v = JSON.parse(utf8Decode(bytes.subarray(0, end))) as Record<string, unknown>;
     const welcome = bytes.slice(end + 1);
-    return v.v === 1 && v.kind === 'renewed' && isGroupId(v.group) && welcome.length > 0 ? { group: v.group, welcome } : null;
+    return v.v === 1 && (v.kind === 'renewed' || v.kind === 'moved') && isGroupId(v.group) && welcome.length > 0 ? { group: v.group, welcome, kind: v.kind } : null;
   } catch {
     return null;
   }
@@ -645,7 +677,7 @@ export class Groups {
           .sort((a, b) => a.at - b.at);
         const unread = g.messages.filter((m) => m.from && !m.note && m.at > g.readAt).length + asks.filter((a) => a.at > g.readAt).length;
         const wants = freshWants(g, now).map(({ id, at }) => ({ id, at }));
-        return { id: g.id, name: g.name, admin: g.admin, status: g.status, last, unread, asked: g.asked, wants, asks, locked: !!g.pin, desc: g.desc?.text ?? '', ...(g.rules?.photos === 'admin' ? { photos: 'admin' as const } : {}), ...(g.notify ? { notify: g.notify } : {}), ...(g.look ? { look: g.look } : {}) };
+        return { id: g.id, name: g.name, admin: g.admin, status: g.status, last, unread, asked: g.asked, wants, asks, locked: !!g.pin, desc: g.desc?.text ?? '', ...(g.rules?.photos === 'admin' ? { photos: 'admin' as const } : {}), ...(g.pq ? { pq: true as const } : {}), ...(g.notify ? { notify: g.notify } : {}), ...(g.look ? { look: g.look } : {}) };
       })
       .sort((a, b) => (b.last?.at ?? 0) - (a.last?.at ?? 0));
   }
@@ -887,8 +919,12 @@ export class Groups {
     return this.run(async () => {
       const clean = cleanGroupName(name);
       if (!clean) throw new Error(t('Give the group a name.'));
-      const made = await core.group.newGroup(await this.state());
+      // Post-quantum while it is not too big for that (#228): who has an Erevos from before is
+      // told to update it.
+      const pq = core.canPqGroups() && identities.length + 1 <= MOST_PQ_MEMBERS;
+      const made = pq ? await core.pqGroup.newGroup(await this.state()) : await core.group.newGroup(await this.state());
       const id = toHex(made.id);
+      const at = Date.now();
       const group: Group = {
         id,
         name: clean,
@@ -897,11 +933,16 @@ export class Groups {
         asked: [],
         later: [],
         outbox: [],
-        messages: [{ at: Date.now(), from: '', text: mark('You made the group.'), tag: '', note: true }],
-        readAt: Date.now(),
-        keysAt: Date.now(),
+        messages: [
+          { at, from: '', text: mark('You made the group.'), tag: '', note: true },
+          ...(pq ? [{ at, from: '', text: mark('The group is post-quantum: not even a quantum computer will open its messages later.'), tag: '', note: true }] : []),
+        ],
+        readAt: at,
+        keysAt: at,
+        ...(pq ? { pq: true as const } : {}),
       };
       await this.save({ ...this.withGroup(group), state: toBase64(made.state) });
+      if (!pq) await this.sayClassic(id, identities.length + 1);
       this.changed();
       await this.askLocked(id, identities, transport);
       return id;
@@ -922,9 +963,13 @@ export class Groups {
       if (fresh.length > 0) await link.ask(id, { t: 'add', identities: fresh });
       return;
     }
+    // A post-quantum group's welcomes grow with it (#228): it takes no more than it holds.
+    if (group.pq && (await this.membersIn(id)).length + group.asked.length + fresh.length > MOST_PQ_MEMBERS) {
+      throw new Error(t('A post-quantum group has {count} members at most.', { count: MOST_PQ_MEMBERS }));
+    }
     await this.save(this.withGroup({ ...group, asked: [...group.asked, ...fresh] }));
     this.changed();
-    for (const identity of fresh) await transport.signal(identity, { group: id, kind: 'ask' });
+    for (const identity of fresh) await transport.signal(identity, { group: id, kind: 'ask', ...(group.pq ? { pq: true as const } : {}) });
   }
 
   /** Sends a message to the group, with what it is or carries beyond its words (`parts`); with `tag`, the one a linked device kept it by. */
@@ -1488,6 +1533,8 @@ export class Groups {
   renewKeys(transport: GroupTransport, now = Date.now()): Promise<void> {
     return this.run(async () => {
       if (!core.canRenewGroups() || !this.data.state || this.through()) return;
+      // A welcome to a post-quantum group kept till it fits is tried again first (#228).
+      if (core.canPqGroups()) for (const { id, movedWelcome } of this.data.groups) if (movedWelcome) await this.moved(id, fromBase64(movedWelcome), transport).catch(() => undefined);
       for (const { id } of this.data.groups) {
         const group = this.find(id);
         if (!group || group.status !== 'in' || now - Math.max(group.keysAt ?? 0, group.renewing ?? 0) < RENEW_EVERY) continue;
@@ -1500,7 +1547,158 @@ export class Groups {
           if (failed) await this.save(this.withGroup({ ...failed, renewing: Date.now() }));
         }
       }
+      if (!core.canPqGroups()) return;
+      for (const { id } of this.data.groups) {
+        await this.settle(id, now).catch(() => undefined);
+        await this.askPq(id, transport, now).catch(() => undefined);
+        await this.sayClassic(id).catch(() => undefined);
+      }
     });
+  }
+
+  // Forgets the classic group a group moved from (#228) once SETTLE_AFTER has gone by: what its
+  // members wrote there before they moved has come.
+  private async settle(id: string, now: number) {
+    const group = this.find(id);
+    if (!group?.movedAt || now - group.movedAt < SETTLE_AFTER) return;
+    const state = await core.pqGroup.settle(this.kept(), fromHex(id));
+    const { movedAt: _, ...rest } = group;
+    await this.save({ ...this.withGroup(rest), state: toBase64(state) });
+  }
+
+  // On the admin's phone, each RENEW_EVERY: asks the members of a classic private group, small
+  // enough, for post-quantum key packages to move it with (#228). A member with an Erevos from
+  // before does not answer, and the group stays classic till it does. Contacts asked to join and
+  // not in yet do not hold it: once it moves they are asked again, for post-quantum ones.
+  private async askPq(id: string, transport: GroupTransport, now: number) {
+    const group = this.find(id);
+    if (!group?.admin || group.pq || group.status !== 'in' || this.isPublic(id) || now - (group.pqAsked ?? 0) < RENEW_EVERY) return;
+    const members = await this.membersIn(id);
+    // Those asked to join count too: they are asked again into the post-quantum group.
+    if (members.length + group.asked.length > MOST_PQ_MEMBERS) return;
+    await this.save(this.withGroup({ ...group, pqAsked: now }));
+    if (members.some((m) => !m.me)) await this.broadcast(id, encodeSaid({ t: 'pq?' }), transport);
+    await this.tryMove(id, transport);
+  }
+
+  // On a member's phone: the admin asks for a post-quantum key package to move the group with
+  // (#228). It goes in a group message only the admin gets, once each PQ_GIVE_AGAIN at most.
+  private async givePq(id: string, transport: GroupTransport) {
+    const group = this.find(id);
+    if (!group || group.pq || group.status !== 'in' || !core.canPqGroups() || this.isPublic(id) || Date.now() - (group.pqGiven ?? 0) < PQ_GIVE_AGAIN) return;
+    const keeper = await this.keeperLeaf(id);
+    const admin = (await this.membersIn(id)).find((m) => m.leaf === keeper && !m.me && m.about);
+    if (!admin) return;
+    // Saying where this phone reads now, as a renewal's does: the group it moves to sends there.
+    const made = await core.pqGroup.keyPackage(await this.state());
+    const sealed = await core.group.seal(made.state, fromHex(id), encodeSaid({ t: 'pq', kp: toBase64(made.keyPackage) }));
+    await this.save({ ...this.withGroup({ ...this.find(id)!, pqGiven: Date.now() }), state: toBase64(sealed.state) });
+    await this.deliver(id, [admin], sealed.message, transport, true);
+  }
+
+  // On the admin's phone: a member's post-quantum key package to move the group with (#228), from
+  // the member it says it is and signed with the key that member signs with in the group: kept
+  // till every member gave one, and then the group moves.
+  private async tookPq(id: string, from: string, kp: string, transport: GroupTransport) {
+    const group = this.find(id);
+    if (!group?.admin || group.pq || group.status !== 'in' || !core.canPqGroups() || this.isPublic(id)) return;
+    if (!(await this.pqFits(kp, from, await this.signingKeys(id)))) return;
+    await this.save(this.withGroup({ ...group, pqKeys: { ...group.pqKeys, [from]: kp } }));
+    await this.tryMove(id, transport);
+  }
+
+  // Each member's identity in the group, with the key it signs with there now, hex.
+  // Each member's identity in the group, with the key it signs with there and where it reads now.
+  private async signingKeys(id: string): Promise<Map<string, { key: string; about: About }>> {
+    const seats = JSON.parse(utf8Decode(await core.group.members(this.kept(), fromHex(id)))) as { members: { about: string; key?: string }[] };
+    return new Map(
+      seats.members.flatMap((m) => {
+        const about = aboutOf(m.about);
+        return about && m.key ? [[about.id, { key: m.key, about }] as const] : [];
+      }),
+    );
+  }
+
+  // Whether a post-quantum key package says the member `from`, signed with the key it signs with
+  // in the group now, and reading where it reads now (`seats`, from signingKeys): one given before
+  // it moved where it reads (lib/queue-move.ts) does not, as its welcome would go there.
+  private async pqFits(kp: string, from: string, seats: Map<string, { key: string; about: About }>): Promise<boolean> {
+    try {
+      const said = await core.publicGroup.packageAbout(fromBase64(kp));
+      const about = aboutOf(said.about);
+      const now = seats.get(from);
+      return !!about && !!now && about.id === from && now.key === toHex(said.key) && about.sender === now.about.sender && about.relay === now.about.relay;
+    } catch {
+      return false;
+    }
+  }
+
+  // On the admin's phone: moves the classic group to a post-quantum one (#228) once every member
+  // gave a post-quantum key package for it, and gives each the welcome, sealed for it as a
+  // renewal's is. Members who wrote meanwhile are still read: the classic group stays a while.
+  private async tryMove(id: string, transport: GroupTransport) {
+    const group = this.find(id);
+    if (!group?.admin || group.pq || group.status !== 'in') return;
+    const members = await this.membersIn(id);
+    const others = members.filter((m) => !m.me);
+    // Those asked to join count too: they are asked again into the post-quantum group.
+    if (members.length + group.asked.length > MOST_PQ_MEMBERS) return;
+    // A key package that no longer says where its member reads is dropped: that member gives
+    // another when next asked.
+    const now = await this.signingKeys(id);
+    const fitting: Record<string, string> = {};
+    for (const [who, kp] of Object.entries(group.pqKeys ?? {})) if (await this.pqFits(kp, who, now)) fitting[who] = kp;
+    if (Object.keys(fitting).length !== Object.keys(group.pqKeys ?? {}).length) {
+      const { pqKeys: _, ...rest } = group;
+      await this.save(this.withGroup(Object.keys(fitting).length > 0 ? { ...rest, pqKeys: fitting } : rest));
+    }
+    const keys = others.map((m) => (m.about ? fitting[m.about.id] : undefined));
+    if (keys.some((k) => !k)) return;
+    let made: Awaited<ReturnType<typeof core.pqGroup.move>>;
+    try {
+      made = await core.pqGroup.move(this.kept(), fromHex(id), keys.map((k) => fromBase64(k!)));
+    } catch {
+      // One no longer fits (too old, or a member asked to leave meanwhile): asked again next time.
+      const { pqKeys: _, ...rest } = group;
+      await this.save(this.withGroup(rest));
+      return;
+    }
+    const { pqKeys: _, ...rest } = group;
+    await this.save({ ...this.withGroup({ ...rest, pq: true, movedAt: Date.now(), keysAt: Date.now() }), state: toBase64(made.state) });
+    if (others.length > 0) await this.deliver(id, others, encodeRenewed(id, made.welcome, 'moved'), transport, true);
+    await this.note(id, mark('The group is post-quantum now: not even a quantum computer will open its messages later.'));
+    // Contacts asked to join and not in yet were asked for classic key packages: asked again.
+    for (const identity of group.asked) await transport.signal(identity, { group: id, kind: 'ask', pq: true }).catch(() => undefined);
+  }
+
+  // On a member's phone: the admin moved the group to a post-quantum one (#228). The group here
+  // takes it from the welcome, the same members signing with the same keys; then what came from
+  // it before this opens.
+  private async moved(id: string, welcome: Uint8Array, transport: GroupTransport) {
+    const group = this.find(id);
+    if (!group || group.status !== 'in' || group.pq || !core.canPqGroups()) return;
+    let state: Uint8Array;
+    try {
+      state = await core.pqGroup.joinMoved(this.kept(), fromHex(id), welcome);
+    } catch {
+      // Not yet: a commit of the classic group still to come (its members are not the same here
+      // yet). Kept, tried again after each; should it still not fit a day on, its keys are asked
+      // to be made new (askRenewal), and the admin then puts this phone in the post-quantum group
+      // itself. The commit mostly comes first: the admin sends what waits before answering.
+      const kept = toBase64(welcome);
+      const now = Date.now();
+      if (kept.length <= MAX_MOVED_WELCOME && group.movedWelcome !== kept) await this.save(this.withGroup({ ...group, movedWelcome: kept, keysAt: Math.min(group.keysAt ?? now, now - RENEW_EVERY + MOVED_WAIT) }));
+      return;
+    }
+    // A renewal asked meanwhile stays asked: the admin may yet put this phone in anew with it
+    // (rejoined), as it put the others in with theirs.
+    const { movedWelcome: _, ...rest } = group;
+    await this.save({ ...this.withGroup({ ...rest, pq: true, movedAt: Date.now(), keysAt: Date.now() }), state: toBase64(state) });
+    await this.note(id, mark('The group is post-quantum now: not even a quantum computer will open its messages later.'));
+    const orphans = this.data.orphans;
+    await this.save({ ...this.data, orphans: [] });
+    for (const orphan of orphans) await this.openLocked(fromBase64(orphan), transport);
+    this.changed();
   }
 
   /**
@@ -1598,8 +1796,14 @@ export class Groups {
     const keeper = await this.keeperLeaf(id);
     const admin = (await this.membersIn(id)).find((m) => m.leaf === keeper && !m.me && m.about);
     if (!admin) throw new Error('No admin to ask.');
-    const made = await core.groupKeys.renewal(this.kept(), fromHex(id), await this.renewedAbout(id));
-    const sealed = await core.group.seal(made.state, fromHex(id), encodeSaid({ t: 'renew', kp: toBase64(made.keyPackage) }));
+    // Left in the classic group a group moved from (its welcome does not fit, or never came: what
+    // the post-quantum group sends waits here unread), a post-quantum key package goes too (#228).
+    const group = this.find(id);
+    const behind = !!group && !group.pq && core.canPqGroups() && !this.isPublic(id) && (!!group.movedWelcome || this.data.orphans.length > 0);
+    const about = await this.renewedAbout(id);
+    const pq = behind ? await core.pqGroup.renewal(this.kept(), fromHex(id), about) : null;
+    const made = await core.groupKeys.renewal(pq?.state ?? this.kept(), fromHex(id), about);
+    const sealed = await core.group.seal(made.state, fromHex(id), encodeSaid({ t: 'renew', kp: toBase64(made.keyPackage), ...(pq ? { pq: toBase64(pq.keyPackage) } : {}) }));
     await this.save({ ...this.withGroup({ ...this.find(id)!, renewing: Date.now() }), state: toBase64(sealed.state) });
     await this.deliver(id, [admin], sealed.message, transport, true);
   }
@@ -1607,7 +1811,7 @@ export class Groups {
   // On the admin's phone: a member asks to be put in anew with `keyPackage`, from the leaf
   // `sender` in the epoch it wrote in. Its leaf is the one that says the same id now; the core
   // takes the key package only if that leaf signs with its key.
-  private async renewMember(id: string, sender: number, from: string, keyPackage: Uint8Array, members: GroupMember[], transport: GroupTransport) {
+  private async renewMember(id: string, sender: number, from: string, keyPackage: Uint8Array, members: GroupMember[], transport: GroupTransport, kind: Welcomed = 'renewed') {
     if (!core.canRenewGroups() || this.unreached(id).has(from)) return;
     let about: About | null;
     try {
@@ -1626,7 +1830,7 @@ export class Groups {
       }
       await this.save({ ...this.data, state: toBase64(made.state) });
       // The welcome first, to where it says it is now; then the commit, to everyone who was in.
-      await this.deliver(id, [{ leaf: -1, about, me: false }], encodeRenewed(id, made.welcome), transport, true);
+      await this.deliver(id, [{ leaf: -1, about, me: false }], encodeRenewed(id, made.welcome, kind), transport, true);
       await this.deliver(id, members, made.commit, transport);
       await this.committed(id, transport);
       return;
@@ -1686,6 +1890,23 @@ export class Groups {
     return packet;
   }
 
+  // A classic group that is not to move to a post-quantum one says so once in its chat, and why
+  // (#228): more members, with those asked to join, than a post-quantum group takes, or public.
+  // `size`: its members, when known.
+  protected async sayClassic(id: string, size?: number) {
+    const group = this.find(id);
+    if (!group || group.pq || group.classicSaid || group.status !== 'in' || !core.canPqGroups() || this.through()) return;
+    const open = this.isPublic(id);
+    if (!open && (size ?? (await this.membersIn(id)).length) + group.asked.length <= MOST_PQ_MEMBERS) return;
+    await this.save(this.withGroup({ ...group, classicSaid: true }));
+    await this.note(
+      id,
+      open
+        ? mark('The group is not post-quantum: no public group is. A quantum computer built later could open its messages.')
+        : mark('The group is not post-quantum: with those asked to join, it has more than 15 members. A quantum computer built later could open its messages.'),
+    );
+  }
+
   protected trimmed(messages: GroupMessage[]): GroupMessage[] {
     return messages.slice(-MAX_GROUP_MESSAGES);
   }
@@ -1723,16 +1944,28 @@ export class Groups {
       if (link?.passSignal && !this.data.state) return link.passSignal(identity, signal, request);
       if (request) return;
       if (signal.kind === 'ask') {
-        const given = `${signal.group}:${identity}`;
+        // A post-quantum group's ask is answered with a post-quantum key package, once, even after
+        // a classic one went for it from before this phone could (#228).
+        const pq = signal.pq === true && core.canPqGroups();
+        const given = `${signal.group}:${identity}${pq ? ':pq' : ''}`;
         if (this.find(signal.group) || this.data.given.includes(given) || this.data.given.length >= MAX_GIVEN) return;
-        const made = await core.group.keyPackage(await this.state());
+        const made = pq ? await core.pqGroup.keyPackage(await this.state()) : await core.group.keyPackage(await this.state());
         await this.save({ ...this.data, state: toBase64(made.state), given: [...this.data.given, given].slice(-MAX_GIVEN) });
-        await transport.signal(identity, { group: signal.group, kind: 'keys', data: made.keyPackage });
+        await transport.signal(identity, { group: signal.group, kind: 'keys', data: made.keyPackage, ...(pq ? { pq: true as const } : {}) });
         return;
       }
       if (signal.kind === 'keys') {
         const group = this.find(signal.group);
         if (!group?.admin || group.status !== 'in' || !group.asked.includes(identity)) return;
+        // An Erevos from before answers a post-quantum group with a classic key package, which
+        // does not go in (#228): asked again once it is updated.
+        if (group.pq && !signal.pq) {
+          // Asked before the group moved, they were asked again (tryMove): the answer to that comes.
+          if (group.movedAt) return;
+          await this.save(this.withGroup({ ...group, asked: group.asked.filter((i) => i !== identity) }));
+          await this.note(group.id, 'needs newer', identity);
+          return;
+        }
         // The key package has to say the contact it came from: else a contact could join as
         // someone else, and be asked for contact links as them.
         if (core.canPublicGroup()) {
@@ -1749,17 +1982,24 @@ export class Groups {
         await transport.signal(identity, { group: group.id, kind: 'welcome', data: added.welcome, name: group.name });
         await this.deliver(group.id, before, added.commit, transport);
         await this.note(group.id, 'joined', identity);
+        // A classic group asked to move asks its newcomer too (#228); the others gave already.
+        const joined = this.find(group.id);
+        if (joined && joined.pqAsked && !joined.pq && core.canPqGroups() && !this.isPublic(group.id)) await this.broadcast(group.id, encodeSaid({ t: 'pq?' }), transport).catch(() => undefined);
         await this.describeAgain(group.id, transport).catch(() => undefined);
         return;
       }
       // A welcome: only from the contact this phone gave a key package for the group.
-      if (this.find(signal.group)?.status === 'in' || !this.data.given.includes(`${signal.group}:${identity}`)) return;
-      const joined = await core.group.join(await this.state(), signal.data);
-      if (toHex(joined.id) !== signal.group || !isGroupId(signal.group)) return;
+      if (this.find(signal.group)?.status === 'in' || !(this.data.given.includes(`${signal.group}:${identity}`) || this.data.given.includes(`${signal.group}:${identity}:pq`))) return;
+      if (!isGroupId(signal.group)) return;
+      // A group that moved to a post-quantum one is known here by its first id too (#228).
+      const joined = core.canPqGroups() ? await core.pqGroup.joinAs(await this.state(), fromHex(signal.group), signal.data) : await core.group.join(await this.state(), signal.data);
+      if (toHex(joined.id) !== signal.group) return;
       // Its admin, at leaf 0, has to be the contact who asked this phone in: else a contact could
       // make a group as someone else, and be asked for contact links as them.
       const admin = (await this.membersIn(signal.group, joined.state)).find((m) => m.leaf === 0);
       if (admin?.about?.id !== identity) return;
+      const pq = core.canPqGroups() && (await core.pqGroup.is(joined.state, joined.id).catch(() => false));
+      const at = Date.now();
       const group: Group = {
         id: signal.group,
         name: signal.name || 'Group',
@@ -1768,11 +2008,16 @@ export class Groups {
         asked: [],
         later: [],
         outbox: [],
-        messages: [{ at: Date.now(), from: '', text: `${identity}|added you`, tag: '', note: true }],
+        messages: [
+          { at, from: '', text: `${identity}|added you`, tag: '', note: true },
+          ...(pq ? [{ at, from: '', text: mark('The group is post-quantum: not even a quantum computer will open its messages later.'), tag: '', note: true }] : []),
+        ],
         readAt: 0,
-        keysAt: Date.now(),
+        keysAt: at,
+        ...(pq ? { pq: true as const } : {}),
       };
       await this.save({ ...this.withGroup(group), state: toBase64(joined.state), given: this.data.given.filter((g) => !g.startsWith(`${signal.group}:`)) });
+      if (!pq) await this.sayClassic(signal.group);
       this.changed();
       // What came for it before the welcome.
       const orphans = this.data.orphans;
@@ -1801,7 +2046,9 @@ export class Groups {
       }
       const renewed = decodeRenewed(message);
       if (renewed) {
-        await this.rejoined(renewed.group, renewed.welcome, transport);
+        // One that puts this phone in the post-quantum group anew, once it is in it, is a renewal's.
+        if (renewed.kind === 'moved' && !this.find(renewed.group)?.pq) await this.moved(renewed.group, renewed.welcome, transport);
+        else await this.rejoined(renewed.group, renewed.welcome, transport);
         return true;
       }
       if (await this.unsealed(message, transport)) return true;
@@ -1814,7 +2061,9 @@ export class Groups {
     if (!this.data.state) return;
     let id: string;
     try {
-      id = toHex(await core.group.of(message));
+      // The id this phone knows the group by: for a group moved to a post-quantum one, the id it
+      // first had (#228).
+      id = toHex(core.canPqGroups() ? await core.pqGroup.of(this.kept(), message) : await core.group.of(message));
     } catch {
       return;
     }
@@ -1848,7 +2097,17 @@ export class Groups {
       if (!said || !from) return;
       const now = this.find(id)!;
       if (said.t === 'renew') {
-        if (now.admin) await this.renewMember(id, opened.sender, from, fromBase64(said.kp), before, transport);
+        // A member still in the classic group of a group that moved is put in the post-quantum one (#228).
+        const pq = now.pq && said.pq ? fromBase64(said.pq) : null;
+        if (now.admin) await this.renewMember(id, opened.sender, from, pq ?? fromBase64(said.kp), before, transport, pq ? 'moved' : 'renewed');
+        return;
+      }
+      if (said.t === 'pq?') {
+        if (!now.admin && opened.sender === (await this.keeperLeaf(id))) await this.givePq(id, transport);
+        return;
+      }
+      if (said.t === 'pq') {
+        if (now.admin) await this.tookPq(id, from, said.kp, transport);
         return;
       }
       if (said.t === 'call') {
@@ -1940,10 +2199,14 @@ export class Groups {
       const has = ids(after);
       for (const m of after) if (m.about && !had.has(m.about.id) && !m.me) await this.note(id, 'joined', m.about.id);
       for (const m of before) if (m.about && !has.has(m.about.id)) await this.note(id, 'left', m.about.id);
+      await this.sayClassic(id, after.length);
       // What waited for this change.
       const now = this.find(id)!;
       await this.save(this.withGroup({ ...now, later: [] }));
       for (const waiting of now.later) await this.openLocked(fromBase64(waiting), transport);
+      // A welcome to the post-quantum group kept for this commit (#228).
+      const moving = this.find(id)?.movedWelcome;
+      if (moving) await this.moved(id, fromBase64(moving), transport);
     } else if (opened.kind === 'renewing') {
       // Put in anew, with new keys: the admin's welcome brings the group back (`rejoined`), and what
       // comes meanwhile waits for it.
@@ -2006,6 +2269,8 @@ export function noteText(text: string, name: (identity: string) => string): stri
       return t('{who} sent their contact link. You are each other’s contacts now.', { who });
     case 'link failed':
       return t('{who} could not be added as a contact.', { who });
+    case 'needs newer':
+      return t('{who} has an older version of the app, which cannot join a post-quantum group. Add them again once they update it.', { who });
     default:
       return moderated(who, what) ?? `${who} ${what}`;
   }

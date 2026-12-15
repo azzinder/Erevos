@@ -49,7 +49,8 @@ import { callsOffHere, callsOffNote } from '../lib/modes';
 import { currentGroupCall } from '../lib/group-call';
 import { groupCallGoingOn, joinGroupCall, onGroupCallChange, startGroupCall } from '../lib/group-calls';
 import { MAX_GROUP_NAME } from '../lib/group-signal';
-import { ASK_AGAIN, MAX_GROUP_DESC, MAX_GROUP_TEXT, memberName, noteText, type GroupInfo, type GroupMember } from '../lib/groups';
+import { canPqGroups } from '../lib/core';
+import { ASK_AGAIN, MAX_GROUP_DESC, MAX_GROUP_TEXT, memberName, MOST_PQ_MEMBERS, noteText, type GroupInfo, type GroupMember } from '../lib/groups';
 import { leftOff } from '../lib/left-off';
 import { namesFor, typingMention, withMention } from '../lib/mentions';
 import { takeShared } from '../lib/share-in';
@@ -1169,6 +1170,16 @@ function MembersSheet({ visible, onClose, onOpen, info, name, faceName, contacts
                     n: members.length,
                   })}
             </Text>
+            {/* Post-quantum or not, and why (#228). */}
+            {out || members.length === 0 || (!info.pq && !canPqGroups()) ? null : (
+              <Text variant="caption" tone="muted">
+                {info.pq
+                  ? t('The group is post-quantum: not even a quantum computer will open its messages later.')
+                  : members.length + info.asked.length > MOST_PQ_MEMBERS
+                    ? t('The group is not post-quantum: with those asked to join, it has more than 15 members. A quantum computer built later could open its messages.')
+                    : t('The group is not post-quantum yet: it becomes so once every member has an app new enough.')}
+              </Text>
+            )}
             {out ? null : (
               <Button
                 title={t('Video call')}

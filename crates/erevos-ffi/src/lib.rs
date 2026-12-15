@@ -1123,6 +1123,71 @@ mod group {
         Member::group_of(message).map_err(fail)
     }
 
+    // Post-quantum groups (#228): made so, or moved from classic ones.
+
+    /// The state, then a post-quantum key package for an admin to add this member with, or to
+    /// move a classic group it is in.
+    pub fn group_key_package_pq(state: &[u8]) -> Result<Vec<u8>> {
+        let member = member(state)?;
+        let package = member.key_package_pq().map_err(fail)?;
+        Ok(parts(&[&member.to_bytes(), &package]))
+    }
+
+    /// The state, then the new post-quantum group's id.
+    pub fn group_create_pq(state: &[u8]) -> Result<Vec<u8>> {
+        let mut member = member(state)?;
+        let id = member.create_pq().map_err(fail)?;
+        Ok(parts(&[&member.to_bytes(), &id]))
+    }
+
+    /// One byte: 1 when the group is post-quantum now, 0 when classic.
+    pub fn group_pq(state: &[u8], id: &[u8]) -> Result<Vec<u8>> {
+        Ok(vec![u8::from(member(state)?.pq(id).map_err(fail)?)])
+    }
+
+    /// The state, then the welcome that moves a classic group to a post-quantum one, with every
+    /// member's post-quantum key package (`key_packages`, as parts). Admin only.
+    pub fn group_move(state: &[u8], id: &[u8], key_packages: &[u8]) -> Result<Vec<u8>> {
+        let mut member = member(state)?;
+        let welcome = member.move_to_pq(id, &split(key_packages)?).map_err(fail)?;
+        Ok(parts(&[&member.to_bytes(), &welcome]))
+    }
+
+    /// The state with the post-quantum group its admin moved the group to, from the welcome.
+    pub fn group_join_moved(state: &[u8], id: &[u8], welcome: &[u8]) -> Result<Vec<u8>> {
+        let mut member = member(state)?;
+        member.join_moved(id, welcome).map_err(fail)?;
+        Ok(member.to_bytes())
+    }
+
+    /// The state, then the id the app knows the group the welcome joins by: `id`, which a
+    /// post-quantum group a classic one of that id moved to is known by too.
+    pub fn group_join_as(state: &[u8], id: &[u8], welcome: &[u8]) -> Result<Vec<u8>> {
+        let mut member = member(state)?;
+        let id = member.join_as(id, welcome).map_err(fail)?;
+        Ok(parts(&[&member.to_bytes(), &id]))
+    }
+
+    /// The state, then a post-quantum key package for the admin to put this member, still in the
+    /// classic group the group moved from, in the post-quantum one with, saying `about`.
+    pub fn group_renewal_pq(state: &[u8], id: &[u8], about: &[u8]) -> Result<Vec<u8>> {
+        let member = member(state)?;
+        let package = member.renewal_pq(id, about).map_err(fail)?;
+        Ok(parts(&[&member.to_bytes(), &package]))
+    }
+
+    /// The state without the classic group a group moved from.
+    pub fn group_settle(state: &[u8], id: &[u8]) -> Result<Vec<u8>> {
+        let mut member = member(state)?;
+        member.settle(id).map_err(fail)?;
+        Ok(member.to_bytes())
+    }
+
+    /// The id the app knows the group a message is for by: the one it first had, if it moved.
+    pub fn group_in(state: &[u8], message: &[u8]) -> Result<Vec<u8>> {
+        member(state)?.group_in(message).map_err(fail)
+    }
+
     /// Opens a group message: the state, then one byte for what it was, the group's id, the
     /// sender's leaf, what the sender says about itself, and the text. The byte: 1 a message,
     /// 2 the group changed, 3 this member was taken out, 4 a member asks to leave, 5 to try again

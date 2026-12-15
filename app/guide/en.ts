@@ -1093,6 +1093,8 @@ With **Where the message is, live** on (**Appearance** → **Motion**), the line
 words as it goes: **waits here**, **reached the server**, **reached their device**, **was read**; a group's, **reached
 all their devices** and **read by all**{~; an SMS, **sent**}.
 
+**Post-quantum groups:** a group of up to 15 members is post-quantum: not even a quantum computer, built later, will open what was written in it. A public group, or one made with more members, stays classic. An older group becomes post-quantum once every member's app can, and says so in the chat; until then, and while it has more than 15 members, it stays as it was. Someone whose app is older cannot join a post-quantum group until they update it. A post-quantum group, made so or moved, has 15 members at most, and takes no one more. A group that stays classic says so once in its chat; tap its name to see why.
+
 **A new device:** when a contact links a device to their account, or unlinks one, their chat says so: the label turns amber, **Encrypted · New device**, and a line over the messages says when, with **Verify again** and **It was them**. Before the next message, photo, voice message or call you are asked **Are you sure?** once: **Verify first** opens the safety number, **Send anyway** sends and stops asking until their devices change again. Each account's device list is padded so it does not say how many devices there are, but it does show that one changed, linked or unlinked; your contacts see the same of yours. Only their own account can link a device to it, never the server, so this matters if someone else has had their phone.
 
 ### Introducing two contacts
