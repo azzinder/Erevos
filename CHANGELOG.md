@@ -27,6 +27,14 @@ and 0.1.15 never came out.
   ended, Erevos told them nothing, and did not try again for 15 minutes, so their «last seen» of you stayed at
   an older time. Now, as it closes, those still waiting are told when it closed, as those already told are. The
   debug log notes how many were due and how many were told, in numbers only. Not tried on a phone yet.
+- **Erevos Lite says «Erevos» of the other person's app**: Erevos Lite says its own name wherever the app's words
+  say Erevos, and so it said it of your contact's app too, which may be any edition: «Their Erevos Lite was last
+  open…», «once Erevos Lite is open on their phone». Now the words about the other person's Erevos (their Erevos,
+  a member's, a phone with or without it) and about what the editions share (Erevos phones nearby, an Erevos
+  invite) keep **Erevos**, in the app and in its guide, as Erevos+ does; and where the guide names a button or a
+  title, it says it as the app shows it. «An Erevos from before this…» still reads with the edition's name, and
+  in a few translated texts that speak of both apps at once each stays **Erevos**. The plain Erevos reads as
+  before. Not tried on a phone yet.
 - **The search on home closes by itself** (#225): when you open a chat or a message it found, or anything else
   from home, the search is closed by the time you come back, and home is whole again, with its tiles and its bar;
   before, it stayed open until ✕. Opened and left with nothing in it, it closes as the keyboard leaves its field,

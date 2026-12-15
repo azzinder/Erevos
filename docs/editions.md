@@ -26,6 +26,14 @@ and script names the plain Erevos `erevos`.
 - `app/app.config.js` reads `EREVOS_EDITION`; `erevos` and `lite` are kept as `extra.edition`
   (`app/lib/edition.ts`). The package and the name under the icon are the edition's: **Erevos+**,
   **Erevos** or **Erevos Lite**.
+- The app's words say the edition's name: each «Erevos» reads **Erevos+** or **Erevos Lite** there
+  (`named`, `namedFor` in `app/lib/edition.ts`; the guide by `guideNamed`). Not where a text speaks
+  of the other person's Erevos, who may have any edition, or of what the editions share: those texts
+  are listed in `app/lib/edition-keeps.ts` (`KEEPS_EREVOS` whole; `KEEPS_SOME` says which «Erevos»
+  of a text that speaks of both), and the guide marks such an «Erevos» `{=Erevos}`. A new text about
+  the other person's app needs its English there and the mark in the guide's eight languages; where
+  the guide names a button or a title, it says the name as the app shows that text
+  (`app/checks/edition.check.ts`).
 - `app/lib/modules.ts`: `modulesHere()` gives only the edition's modules, so the first start,
   Settings → Modules, the home screen and the menus offer nothing else. A module an edition
   does not have is never part of a choice made there (`known`), so it is on after moving to one that has it.

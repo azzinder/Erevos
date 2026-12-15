@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { EDITION, guideNamed, ownNames, type Edition } from '../lib/edition';
+import { EDITION, guideNamed, ownNames, unmarkKept, type Edition } from '../lib/edition';
 import { editionSource, parseGuide, type GuideSection } from '../lib/guide';
 import { useEffect, useState } from 'react';
 
@@ -154,7 +154,7 @@ export function guideFor(lang: GuideLang, edition: Edition = EDITION): GuideSect
     const text = guideSourceNow(lang);
     if (text === null) return null;
     const source = editionSource(text, edition);
-    sections = parseGuide(ownNames() ? guideNamed(source, edition) : source);
+    sections = parseGuide(ownNames() ? guideNamed(source, edition) : unmarkKept(source));
     parsed.set(key, sections);
   }
   if (edition === 'plus') return sections;

@@ -67,7 +67,7 @@ sur le travail open source d’autres personnes. Voici les principales parties, 
   l’app.
 
 La liste complète, chaque paquet avec sa licence, est dans le fichier `CREDITS.md` qui vient avec le code source
-d’Erevos.
+d’{=Erevos}.
 
 **Pourquoi :** parce que leurs auteurs ont donné leur travail librement et ont demandé à être nommés, et parce que tu
 dois pouvoir voir de quoi Erevos est fait.
@@ -121,7 +121,7 @@ tapes à nouveau. Ouvert avec une invitation, Erevos la montre une fois les éta
 
 - **Le nom :** ce n’est pas un nom d’utilisateur : personne ne le cherche, et il n’a pas besoin d’être unique. Il part,
   chiffré, seulement vers ceux que tu ajoutes, et **Mon nom**, sous Réglages → Confidentialité et sécurité, le change.
-- **Venir d’un autre téléphone :** sur Android, **Le ramener ici**, à côté de **J’ai déjà Erevos sur un autre
+- **Venir d’un autre téléphone :** sur Android, **Le ramener ici**, à côté de **J’ai déjà {=Erevos} sur un autre
   téléphone** sur le premier écran, saute le nom{~ et les modules}, que la sauvegarde apporte. L’espace s’ouvre,
   **Ouvrir les sauvegardes** la restaure (voir [Passer à un nouveau téléphone](#new-phone)), et les étapes continuent
   sans **À quel point es-tu visible ?**, que la sauvegarde apporte aussi : les autorisations, puis l’empreinte et où
@@ -347,7 +347,7 @@ fichiers et messages vocaux, comme pour les discussions.
   envoyé ailleurs. Une heure dans un autre fuseau horaire est montrée dans le tien ; si le téléphone ne connaît pas le
   fuseau, l’événement le dit, pour vérifier l’heure, et il ne s’ajoute que par son propre appui. Dans une discussion,
   **+** → **Rappel** envoie au contact un rappel en fichier de calendrier : écris quoi, choisis quand et appuie sur
-  **Envoyer** ; il ne rappelle que si le contact l’ajoute, dans Erevos ou dans son calendrier.
+  **Envoyer** ; il ne rappelle que si le contact l’ajoute, dans {=Erevos} ou dans son calendrier.
 - **À son heure**, sur Android, le téléphone montre une notification, **Reminder** (ou **3 reminders**) – « Open Chat
   with myself to read it », jamais ce que dit le rappel, même avec Erevos fermé et verrouillé ; quand tu appuies
   dessus, elle ouvre Discussion avec moi-même, après le mot de passe. Tant que tu n’as pas ouvert la discussion, le
@@ -486,13 +486,13 @@ Après une mise à jour, chaque module reste activé, comme avant, jusqu’à ce
 - **Gardé sur le téléphone :** le choix vaut pour ce téléphone, le même dans chaque espace, et il est gardé en dehors
   des espaces, comme les icônes, puisque le Téléphone peut s’ouvrir sans le mot de passe.
 
-**Pourquoi :** tout le monde ne veut pas tout. Quelqu’un qui utilise Erevos seulement comme téléphone, ou seulement pour
+**Pourquoi :** tout le monde ne veut pas tout. Quelqu’un qui utilise {=Erevos} seulement comme téléphone, ou seulement pour
 Nostr, obtient une app qui ne fait que cela, et un téléphone qui n’attend pas en arrière-plan des messages qui ne
 viennent jamais.
 
 ## Discuter avec un téléphone à proximité {#nearby}
 
-Tant qu’un espace est ouvert, sur n’importe quel écran, Erevos cherche d’autres téléphones Erevos autour de lui, par
+Tant qu’un espace est ouvert, sur n’importe quel écran, Erevos cherche d’autres téléphones {=Erevos} autour de lui, par
 Bluetooth et, là où le téléphone l’a, par Wi-Fi Aware, et sur le Wi-Fi où il se trouve, téléphones comme ordinateurs. Ni
 internet, ni SIM, ni réseau Wi-Fi ne sont nécessaires. Il porte les messages à tes contacts, chiffrés de bout en bout
 comme ceux qui passent par le serveur.
@@ -529,10 +529,10 @@ discussion, cherche sans lui, tant que sa page est ouverte, pour ajouter un cont
   Erevos est là, pas à qui elle est. Le pare-feu d’un ordinateur doit laisser entrer le port 47905 (UDP et TCP). Pour
   l’arrêter, désactive **Trouver Erevos sur le même Wi-Fi** sous **Pour les utilisateurs avancés** → **À proximité,
   sans internet**, dans **Ajouter un contact**.
-- **Un Wi-Fi à eux (Android 10 et plus récent) :** sans Wi-Fi commun, deux téléphones Erevos proches l’un de l’autre
+- **Un Wi-Fi à eux (Android 10 et plus récent) :** sans Wi-Fi commun, deux téléphones {=Erevos} proches l’un de l’autre
   créent un petit Wi-Fi à eux (Wi-Fi Direct) et se parlent par lui comme sur le même Wi-Fi : plus rapide que le
   Bluetooth, et un appel passe par lui sans internet. Il ne demande rien ; chaque téléphone reste aussi sur son propre
-  Wi-Fi là où il le peut. Toute personne à proximité peut savoir qu’un téléphone Erevos est là, et pourrait rejoindre ce
+  Wi-Fi là où il le peut. Toute personne à proximité peut savoir qu’un téléphone {=Erevos} est là, et pourrait rejoindre ce
   petit Wi-Fi, n’y obtenant que des octets scellés. Il faut que **Trouver Erevos sur le même Wi-Fi** soit activé ; pour
   arrêter celui-ci seul, désactive **Créer un Wi-Fi avec les téléphones à proximité** en dessous.
 - **Sur un téléphone Samsung,** **Chercher avec Wi-Fi Aware** et **Créer un Wi-Fi avec les téléphones à proximité** sont
@@ -545,7 +545,7 @@ discussion, cherche sans lui, tant que sa page est ouverte, pour ajouter un cont
   copie qui arrive en second n’est pas affichée de nouveau. Si le serveur est injoignable, c’est la copie à proximité qui
   compte.
 - **Transportés par d’autres téléphones :** quand le serveur est injoignable et que ton contact n’est pas proche, les
-  téléphones Erevos à proximité prennent aussi ton message, scellé pour le serveur de ton contact. Chacun le garde,
+  téléphones {=Erevos} à proximité prennent aussi ton message, scellé pour le serveur de ton contact. Chacun le garde,
   trois jours au plus, le donne à deux autres téléphones au plus qu’il croise, et le remet à ce serveur par son propre
   serveur dès qu’il le peut ; le tien fait de même. Ils ne peuvent pas le lire, ni savoir de qui il vient ni à qui il
   va : ils ne voient que l’adresse du serveur. Il reste quand Erevos se ferme, scellé sur le téléphone. Les tiens
@@ -554,7 +554,7 @@ discussion, cherche sans lui, tant que sa page est ouverte, pour ajouter un cont
   sans internet**, dans **Ajouter un contact**, et seulement pour des serveurs sur internet en TLS (wss://) : un
   inconnu à proximité ne fait jamais joindre à ton téléphone, ni à ton serveur, un serveur sur un réseau local ou sur le
   téléphone lui-même. Tes propres messages sont transportés par les téléphones à proximité qui l’ont activé.
-- **Apportés par d’autres téléphones :** dans l’autre sens, quand ton téléphone n’a pas internet, un téléphone Erevos
+- **Apportés par d’autres téléphones :** dans l’autre sens, quand ton téléphone n’a pas internet, un téléphone {=Erevos}
   à côté qui a internet, et transporte pour les autres, prend ce qui t’attend sur ton serveur et te le donne à
   proximité. Erevos demande une fois pour chaque téléphone de ce genre, même celui d’un contact, car un inconnu peut
   faire passer les messages d’un contact pour sembler être lui, et seulement tant qu’il est au premier plan : **Un
@@ -588,10 +588,10 @@ messages ressemblent à ceux de l’espace. Elles ne portent jamais les messages
 passent jamais par LoRa{~ ni par SMS}.
 
 **Un Bluetooth qu’on ne peut pas suivre :** ce que votre téléphone émet en Bluetooth pour que d’autres le trouvent dit
-seulement qu’un téléphone avec Erevos est proche, avec un nombre aléatoire qui change toutes les neuf à douze minutes,
+seulement qu’un téléphone avec {=Erevos} est proche, avec un nombre aléatoire qui change toutes les neuf à douze minutes,
 et sous Android 8 et plus depuis une adresse qui change avec lui. Quelqu’un qui écoute à un endroit puis à un autre ne
 peut donc pas savoir que c’est le même téléphone, du moins par Erevos. Les liaisons établies le restent. Les téléphones
-avec un Erevos plus ancien trouvent le vôtre, et le vôtre les trouve, comme avant.
+avec un {=Erevos} plus ancien trouvent le vôtre, et le vôtre les trouve, comme avant.
 
 ## Par une radio LoRa {#lora}
 
@@ -622,7 +622,7 @@ tant que tu ne configures pas de radio, et sur Android seulement.
   fichiers attendent dans la discussion, marqués **En attente**, et partent tout seuls dès que le serveur ou un téléphone
   à proximité peut les recevoir ; les appels ont aussi besoin de l’un des deux. Le premier message à un contact prend
   plus de temps, car il contient les clés.
-- **Marques :** quand ton message lui est arrivé par LoRa, son Erevos le dit aussi par LoRa, donc **✓✓** s’affiche ;
+- **Marques :** quand ton message lui est arrivé par LoRa, son {=Erevos} le dit aussi par LoRa, donc **✓✓** s’affiche ;
   **Lu** arrive avec son prochain message.
 - **Ce qu’il est devenu :** appuie longuement sur un message parti par LoRa : son menu dit ce que ta radio a indiqué :
   il attend sur la radio, il a été envoyé, une autre radio l’a relayé, aucune radio ne l’a relayé après trois essais,
@@ -637,9 +637,9 @@ tant que tu ne configures pas de radio, et sur Android seulement.
   contact le montre une fois, par le chemin arrivé en premier.
 - **Quand la radio redémarre** avec de nouveaux réglages, ce qui attend part tout seul dès qu’elle est reconnectée.
 - **Pièces de secours, et textes longs compressés :** un message de deux pièces ou plus part avec des pièces de
-  secours après lui, une pour quatre, pour que l’Erevos de ton contact refasse les pièces perdues en route, sans rien
+  secours après lui, une pour quatre, pour que l’{=Erevos} de ton contact refasse les pièces perdues en route, sans rien
   renvoyer ; elles prennent un peu plus de temps d’antenne. Un texte long part compressé, plus petit et sans rien
-  perdre, vers un contact dont l’Erevos lit les messages compressés, il prend ainsi moins de pièces, ou tient tout
+  perdre, vers un contact dont l’{=Erevos} lit les messages compressés, il prend ainsi moins de pièces, ou tient tout
   court ; un texte court part tel quel.
 - **À toutes les radios à portée :** chaque message est entendu par toutes les radios alentour, et retransmis par les
   radios Meshtastic, comme le fait Meshtastic. Chaque Erevos l’essaie ; seul celui de ton contact l’ouvre. Rien n’est
@@ -874,7 +874,7 @@ personne n’a besoin de ton numéro de téléphone ou de ton e-mail pour te joi
    n’est pas trouvé**, la page a les autres façons pour quelqu’un qui est près de toi : un code QR pour son appareil
    photo, qui est une invitation là où ton serveur laisse ce téléphone inviter, et sinon ton lien de contact ;
    **Montrer un code à 8 chiffres**, que l’autre personne tape comme à l’étape 6 ; **Scanner le sien** et **Taper son
-   code**, pour le sien ; et, sur Android, **Pas d’Erevos sur son téléphone ?**, qui lui donne l’application
+   code**, pour le sien ; et, sur Android, **Pas d’{=Erevos} sur son téléphone ?**, qui lui donne l’application
    elle-même. Le code QR y apparaît en petit ; un appui l’affiche en grand.
    Chaque téléphone montre, à la place de **Un téléphone a été trouvé**, le nom que l’autre personne s’est donné, et
    avec plusieurs téléphones à côté de toi **Qui est à côté de toi ?** les liste d’abord : un téléphone dit son nom,
@@ -888,13 +888,13 @@ personne n’a besoin de ton numéro de téléphone ou de ton e-mail pour te joi
 5. **La personne est loin**, pour quelqu’un qui n’est pas avec toi : la page crée une invitation, un lien pour une personne, dans un
    message prêt à envoyer. Appuie sur **Envoyer l’invitation** et choisis l’application par laquelle elle part (dans un
    navigateur et sur un ordinateur, **Copier l’invitation**), ou sur **Le code QR de l’invitation** pour la montrer
-   sous forme de code. La personne appuie sur le lien : avec Erevos sur son téléphone, il s’y ouvre, et sans lui le
+   sous forme de code. La personne appuie sur le lien : avec {=Erevos} sur son téléphone, il s’y ouvre, et sans lui le
    lien montre d’abord où l’obtenir. Son téléphone rejoint alors ton serveur avec un accès à lui, sans rien taper, et
    vous êtes contacts. La page dit où on en est, **L’invitation est prête**, **En attente qu’elle l’ouvre**, **Vous
    êtes connectés**, et tu peux la quitter entre-temps : dès que son téléphone a rejoint, la personne apparaît dans
    tes discussions. Plus de détails sur les invitations dans Inviter quelqu’un de nouveau, plus bas. Là où ce
    téléphone ne peut pas créer d’invitation, encore sans serveur, dans les discussions masquées ou sur un ordinateur
-   associé, la page donne à la place ton lien de contact à envoyer : la personne l’ouvre dans Erevos, ou le colle sous
+   associé, la page donne à la place ton lien de contact à envoyer : la personne l’ouvre dans {=Erevos}, ou le colle sous
    **J’ai son code**. Sur la page, le lien du message s’affiche en court, sans son milieu ; ce qui est envoyé, copié
    ou montré en code QR est toujours le lien entier.
 6. **J’ai son code**, pour ce que l’autre personne t’a donné. Tape les 8 chiffres que son téléphone montre sous **La
@@ -908,7 +908,7 @@ personne n’a besoin de ton numéro de téléphone ou de ton e-mail pour te joi
    lit et l’ajoute aussitôt. Sur un ordinateur, sur Sailfish OS et dans l’app web, **Scanner son code QR** demande une
    photo de ce code ; sur un iPhone, il propose aussi l’appareil photo. Les discussions masquées ont aussi cette page.
 7. **Mon lien**, sous les trois, est le code QR et le lien de contact propres à ce téléphone. Laisse l’autre téléphone
-   scanner le code avec son appareil photo, puis ouvrir le lien dans Erevos. L’écran **Ajouter un contact** montre ce
+   scanner le code avec son appareil photo, puis ouvrir le lien dans {=Erevos}. L’écran **Ajouter un contact** montre ce
    qu’il contient : appuie sur **Ajouter à la discussion** seulement si tu l’as scanné toi-même. **Ajouter et associer
    à un de mes contacts** l’ajoute aussi, relié au contact que tu choisis, dont la discussion prend le nom. Le code
    est court, donc n’importe quel appareil photo le lit. Qui le scanne répond avec son propre lien de contact, puis ce
@@ -916,7 +916,7 @@ personne n’a besoin de ton numéro de téléphone ou de ton e-mail pour te joi
    qui le scanne devient un contact aussitôt ; qui le scanne ensuite, ou prend le lien que tu partages, écrit d’abord
    une demande de message. **Grand code QR, sans internet** montre à la place le code entier, qui marche à proximité
    sans internet, et **Petit code QR** revient en arrière. **Partager**, en dessous, envoie un lien court que toute
-   application laisse toucher ; sur Android, il ouvre Erevos, qui demande avant de le prendre. Pour ajouter quelqu’un
+   application laisse toucher ; sur Android, il ouvre {=Erevos}, qui demande avant de le prendre. Pour ajouter quelqu’un
    avec son code QR de contact, ton téléphone a d’abord besoin d’un serveur. Ce code QR ne marche que si les deux
    téléphones ont un serveur, comme le dit la page : sinon, utilise **La personne est à côté de moi**, ou une invitation depuis
    **La personne est loin**. **Scanner le sien** et **Depuis une photo de son code QR**, en dessous, lisent d’ici le code de l’autre
@@ -992,7 +992,7 @@ téléphone sur ce serveur, si bien que celui qui fait tourner le serveur peut r
   le téléphone ne peut plus utiliser le serveur, tandis que les téléphones qu’il a invités gardent le leur. S’il a jamais
   eu le jeton du serveur, il faut aussi changer ce jeton, pour qu’il ne puisse pas revenir avec. Les téléphones qui ont
   leur propre jeton continuent comme avant : seul un téléphone où l’ancien jeton est encore tapé (pas ouvert depuis, ou
-  avec un Erevos plus ancien) a besoin du nouveau.
+  avec un {=Erevos} plus ancien) a besoin du nouveau.
 - **Les discussions masquées** gardent le jeton du serveur tapé pour elles : l’échanger au même moment que celui de
   l’espace montrerait au serveur qu’elles sont celles de ce téléphone. Quand le jeton du serveur change, tape le nouveau
   sous leur **Pour les utilisateurs avancés**.
@@ -1005,7 +1005,7 @@ personne d’autre.
 
 ### Inviter quelqu’un de nouveau
 
-Un code QR ou un lien fait entrer quelqu’un de nouveau : son téléphone rejoint Erevos sur ton serveur, avec un accès à
+Un code QR ou un lien fait entrer quelqu’un de nouveau : son téléphone rejoint {=Erevos} sur ton serveur, avec un accès à
 lui, sans rien taper, et vous êtes aussitôt contacts l’un de l’autre, sans demande de message.
 
 - **Pour inviter :** sur l’écran d’accueil, appuie sur le bouton rond **Inviter** en bas, à côté de **Ajouter un contact**, ou, dans **Ajouter
@@ -1019,11 +1019,11 @@ lui, sans rien taper, et vous êtes aussitôt contacts l’un de l’autre, sans
   7 jours, ou moins si l’invitation du serveur finit plus tôt. Celui qui la prend en premier l’a, donc donne-la à cette
   personne seulement. Pour quelqu’un qui est près de toi, **La personne est à côté de moi** montre aussi une telle invitation en code
   QR. Sur un téléphone Android dont le NFC est activé, tu peux aussi la lui donner par contact : pose le dos de son
-  téléphone contre le dos du tien pendant que le code s’affiche, et son téléphone ouvre le lien tout seul, dans Erevos
-  s’il est installé, sinon sur la page web d’Erevos, qui propose Erevos. Si le NFC est désactivé, la page te dit de
+  téléphone contre le dos du tien pendant que le code s’affiche, et son téléphone ouvre le lien tout seul, dans {=Erevos}
+  s’il est installé, sinon sur la page web d’{=Erevos}, qui propose {=Erevos}. Si le NFC est désactivé, la page te dit de
   l’activer dans les réglages d’Android.
 - **Pour rejoindre :** appuie sur le lien que la personne t’a envoyé, ou scanne l’invitation avec l’appareil photo et
-  ouvre le lien dans Erevos : il ouvre **Une invitation sur Erevos**, et tu appuies sur **Accepter et commencer la conversation** seulement s’il vient
+  ouvre le lien dans Erevos : il ouvre **Une invitation sur {=Erevos}**, et tu appuies sur **Accepter et commencer la conversation** seulement s’il vient
   de cette personne. Dans Erevos, **J’ai son code** dans **Ajouter un contact** prend aussi une invitation : appuie
   sur **Scanner son code QR** et photographie l’invitation sur son écran, ou sur **Depuis une photo de son code QR**,
   ou colle le lien dans le champ là et appuie sur **Ajouter**. Erevos prend un accès à lui sur son serveur et une file
@@ -1048,15 +1048,15 @@ lui, sans rien taper, et vous êtes aussitôt contacts l’un de l’autre, sans
   connecte-toi d’abord au serveur (sous le **Jeton**, dans **Pour les utilisateurs avancés**), ou prends une invitation
   à celui-ci. Quand ton serveur n’accepte pas d’invitations, l’invitation fait quand même de vous des contacts, et son
   téléphone n’utilise ton serveur que dans la mesure où ton lien de contact le permet, comme dans Pas de serveur à toi
-  ci-dessous. Une telle invitation ne s’ouvre que sur un téléphone qui a déjà Erevos.
+  ci-dessous. Une telle invitation ne s’ouvre que sur un téléphone qui a déjà {=Erevos}.
 - **Un téléphone qui a déjà un serveur** garde le sien : l’invitation ne fait que t’ajouter, et vous êtes aussitôt
   contacts tout de même.
 - **Ce qui est gardé :** ton téléphone garde le secret de chaque invitation et le nom de la personne, scellés dans
   l’espace, jusqu’à ce qu’elle soit utilisée ou que ses 7 jours se terminent, 20 au plus à la fois. Rien de tout cela
   n’est sur le serveur, sauf l’invitation au serveur.
-- [~] **Par SMS, à quelqu’un qui n’a pas encore Erevos :** sur Android, la fiche d’un contact qui n’est pas dans Erevos a
+- [~] **Par SMS, à quelqu’un qui n’a pas encore {=Erevos} :** sur Android, la fiche d’un contact qui n’est pas dans Erevos a
   **Inviter par SMS**. Ce bouton écrit un SMS à son premier numéro avec un lien court, dans l’app SMS (celle d’Erevos
-  quand c’est l’app SMS du téléphone), que tu envoies ou non. La page du lien sur le serveur web de LPHL propose Erevos
+  quand c’est l’app SMS du téléphone), que tu envoies ou non. La page du lien sur le serveur web de LPHL propose {=Erevos}
   à la personne (l’app Android, ou l’app web sur un iPhone) puis y ouvre l’invitation ; dans l’app web sur un iPhone,
   elle colle le lien sous **J’ai une invitation**. Elle appuie sur **Accepter et commencer la conversation** : son téléphone rejoint ton serveur
   comme ci-dessus et répond au tien par lui, ce qui l’ajoute, reliée à ce numéro et nommée comme sur la fiche. Son
@@ -1122,7 +1122,7 @@ ce serveur, avec un jeton propre à ce téléphone, si bien qu’aucun jeton n�
   serveur, ou que son opérateur l’a retirée, et de même les téléphones qu’il a invités. Seules tes invitations encore en
   attente ne laissent alors plus entrer personne.
 - **Ce que le serveur garde :** pour ce téléphone un nom de lettres et de chiffres au hasard, qui ne dit rien de qui il
-  est (le nom que tu as tapé reste sur ton téléphone ; un Erevos d’avant la 6.0.0 donnait ce nom au serveur, en lettres
+  est (le nom que tu as tapé reste sur ton téléphone ; un {=Erevos} d’avant la 6.0.0 donnait ce nom au serveur, en lettres
   latines), le fait que tu l’as invité, et une empreinte de son jeton, pas le jeton. Celui qui fait tourner le serveur
   voit cela, et peut en retirer n’importe quel téléphone. Un téléphone peut avoir 5 invitations en attente à la fois, et
   en créer 10 par jour, et le serveur ne laisse entrer qu’un nombre limité de téléphones par invitation (100, sauf si son
@@ -1144,7 +1144,7 @@ obtenir un jeton à eux, sans rien à taper dans Erevos.
 - **Pour te connecter :** tape l’adresse du serveur sous **Serveur**. Quand le serveur le propose, **Se connecter avec
   LPHL** apparaît sous le **Jeton**. Appuie dessus : le navigateur ouvre la page de connexion, où tu tapes ton nom et
   ton mot de passe, qu’Erevos ne voit jamais. La page du serveur montre alors six chiffres. Sur Android, appuie là sur
-  **Ouvrir Erevos** et Erevos termine la connexion tout seul ; sinon, tape-les comme décrit ensuite. De retour dans
+  **Ouvrir {=Erevos}** et Erevos termine la connexion tout seul ; sinon, tape-les comme décrit ensuite. De retour dans
   Erevos, qui te place directement dans **Code de la page**, tape-les là et appuie sur **Terminer la connexion** : le
   téléphone garde son jeton avec l’adresse du serveur dans cet espace seulement, et y crée ta file d’attente. Ne tape
   le code que dans Erevos sur ton propre téléphone et ne le donne à personne, même si on te le demande : qui le tape
@@ -1204,7 +1204,7 @@ seulement d’après ce qu’il a vu lui-même, et rien n’est envoyé. S’il 
 peut-être entre vous : ne faites pas confiance à cette discussion. **Choisir une photo de son code** vérifie à la
 place une photo de son code que vous avez déjà. La marque **Vérifié en personne**, avec le jour, reste jusqu’à ce que
 vous touchiez **Retirer la marque**. Elle reste sur ce téléphone, suit la discussion quand elle entre dans les
-discussions masquées ou en sort, et n’est pas transmise à vos appareils associés. Un code d’un Erevos plus récent le
+discussions masquées ou en sort, et n’est pas transmise à vos appareils associés. Un code d’un {=Erevos} plus récent le
 dit : mettez Erevos à jour, puis refaites la photo.
 
 Sur Android avec NFC, tu peux toucher au lieu de photographier : sous le numéro, appuie sur **Toucher les téléphones** sur les deux téléphones et tiens-les dos à dos. Chaque téléphone vérifie le code de l’autre avec les clés qu’il détient, comme avec une photo, et affiche **Vérifié en personne** quand il correspond ; sinon il le dit, et quelqu’un est peut-être entre vous. **Ou scannez un code QR** revient aux codes.
@@ -1262,7 +1262,7 @@ groupe discret destiné à toi seul, chiffré de bout en bout comme le reste du 
 quelques secondes après (avec les autres arrivés entre-temps, en un seul), et qu’il a été lu, dès que le groupe
 s’affiche à l’écran. Maintiens un de tes messages et choisis **Qui l’a lu** pour voir qui l’a lu et quand, sur le
 téléphone de qui il est arrivé et quand, et qui n’a encore fait ni l’un ni l’autre, sous **Pas encore**. Un membre
-dont l’Erevos est plus ancien que ces marques ne dit rien, donc il reste sous **Pas encore** et le message reste à
+dont l’{=Erevos} est plus ancien que ces marques ne dit rien, donc il reste sous **Pas encore** et le message reste à
 **✓**. Les groupes publics n’ont pas de marques. Un ordinateur associé à ce téléphone montre les mêmes marques.
 
 - **Envoi… :** au moment où tu appuies sur Envoyer, le téléphone vibre brièvement, le champ se vide et le message
@@ -1351,7 +1351,7 @@ et l’écran d’accueil montre le point sur son image. Écrire à quelqu’un 
 pendant deux minutes. Tout cela passe à l’intérieur du chiffrement, seulement entre toi et ce contact : le serveur voit
 un message de temps en temps, comme pour n’importe quelle discussion.
 
-Quand un contact n’est pas en ligne, sa discussion indique quand il a eu Erevos ouvert pour la dernière fois, à la
+Quand un contact n’est pas en ligne, sa discussion indique quand il a eu {=Erevos} ouvert pour la dernière fois, à la
 minute près : **vu pour la dernière fois aujourd’hui à 14:32**. Ton téléphone dit la tienne à tes contacts de la même
 façon, à l’intérieur de ce qui leur part de toute façon (un message, ou l’arrivée d’un message), et une fois quand
 l’un d’eux ouvre ta discussion alors qu’Erevos est fermé sur ton téléphone, seulement s’il a été ouvert depuis la
@@ -1373,7 +1373,7 @@ leur **Vu pour la dernière fois** est cette heure-là. Le serveur voit alors qu
 fermes Erevos, il peut donc savoir quand tu le fais : éteins-le, et ton heure ne part qu’avec
 ce qui leur part de toute façon.
 
-Quand des messages à toi attendent sur le serveur depuis dix minutes sans ✓✓, la discussion le dit au-dessus de l’endroit où tu écris : **Son téléphone ne semble pas encore les avoir pris**, avec le moment de son dernier signe ; ✕ retire la ligne jusqu’à ce qu’un message plus récent de toi attende. Touche la ligne pour voir ce que sait ton téléphone : depuis quand le serveur les garde, quand son téléphone a dit pour la dernière fois qu’un message était arrivé ou a eu Erevos ouvert, et les raisons habituelles : le téléphone est éteint ou sans internet, Android a arrêté Erevos en arrière-plan, ou ce contact apparaît hors ligne, et alors son téléphone prend les messages sans le dire. Les détails de la discussion le disent aussi, sous **Son téléphone** : **Reçoit en arrière-plan** dit **Oui** dès qu’un de tes messages a reçu son ✓✓ alors que son Erevos était fermé, et **Non · dernier signe…** tant que les tiens attendent. Ton téléphone le déduit tout seul, à partir des ✓✓ qui arrivent de toute façon : rien de nouveau ne part vers ton contact ni vers le serveur. Avec **Vu pour la dernière fois** désactivé chez l’un de vous deux, la ligne dit seulement que tes messages attendent, sans aucune heure de son téléphone, et les détails disent que cela ne s’affiche pas. Une discussion qui apparaît hors ligne ne montre rien de tout cela. Seul le téléphone le sait : un appareil associé n’en montre rien.
+Quand des messages à toi attendent sur le serveur depuis dix minutes sans ✓✓, la discussion le dit au-dessus de l’endroit où tu écris : **Son téléphone ne semble pas encore les avoir pris**, avec le moment de son dernier signe ; ✕ retire la ligne jusqu’à ce qu’un message plus récent de toi attende. Touche la ligne pour voir ce que sait ton téléphone : depuis quand le serveur les garde, quand son téléphone a dit pour la dernière fois qu’un message était arrivé ou a eu {=Erevos} ouvert, et les raisons habituelles : le téléphone est éteint ou sans internet, Android a arrêté {=Erevos} en arrière-plan, ou ce contact apparaît hors ligne, et alors son téléphone prend les messages sans le dire. Les détails de la discussion le disent aussi, sous **Son téléphone** : **Reçoit en arrière-plan** dit **Oui** dès qu’un de tes messages a reçu son ✓✓ alors que son {=Erevos} était fermé, et **Non · dernier signe…** tant que les tiens attendent. Ton téléphone le déduit tout seul, à partir des ✓✓ qui arrivent de toute façon : rien de nouveau ne part vers ton contact ni vers le serveur. Avec **Vu pour la dernière fois** désactivé chez l’un de vous deux, la ligne dit seulement que tes messages attendent, sans aucune heure de son téléphone, et les détails disent que cela ne s’affiche pas. Une discussion qui apparaît hors ligne ne montre rien de tout cela. Seul le téléphone le sait : un appareil associé n’en montre rien.
 
 Pendant que tu écris à un contact qui apparaît en ligne, sa discussion montre **écrit…** sous ton nom pendant quelques
 secondes, et la tienne sous le sien quand il écrit. C’est dit toutes les quelques secondes au plus, seulement tant qu’il
@@ -1450,7 +1450,7 @@ Pour supprimer un message, appuie longuement dessus et appuie sur **Supprimer**.
 discussion, appuie sur son nom puis sur **Supprimer les messages**. Dans les deux cas, Erevos demande où :
 
 - **Ce téléphone :** seulement ici. L’autre téléphone garde les siens.
-- **Les deux téléphones :** son téléphone les supprime aussi, la prochaine fois qu’il regarde le serveur. Son Erevos le
+- **Les deux téléphones :** son téléphone les supprime aussi, la prochaine fois qu’il regarde le serveur. Son {=Erevos} le
   fait, mais une app modifiée, une capture d’écran ou une copie peut encore les garder.
 
 ### Supprimer et bloquer un contact
@@ -1473,7 +1473,7 @@ premiers messages. Le serveur ne peut donc pas savoir, d’après la destination
 même téléphone, et supprimer ou bloquer quelqu’un ne supprime que sa file : la tienne ne bouge que s’il la connaissait
 aussi, comme c’est le cas des contacts d’avant cela, et de quelqu’un venu par ton lien de contact avant son premier
 déplacement. Les contacts d’avant reçoivent à leur tour une file à eux, quelques-uns à la fois, discrètement, et un
-Erevos d’avant chez eux la prend aussi. Ces files se lisent sans jeton, si bien que le jeton, qui nomme ton téléphone,
+{=Erevos} d’avant chez eux la prend aussi. Ces files se lisent sans jeton, si bien que le jeton, qui nomme ton téléphone,
 ne les relie pas entre elles ; par Tor, huit à la fois, chaque groupe de huit sur ses propres circuits. Elles sont tout
 de même créées et supprimées avec le jeton, si bien qu’un serveur qui garde des journaux peut alors les relier. Les
 discussions masquées et les ordinateurs associés gardent une file pour tout le monde, pour l’instant. L’app web n’a pas
@@ -1505,7 +1505,7 @@ contacts (voir [Sur un iPhone](#iphone)).
   Si le serveur perdait la file que nomme ton lien, tu obtiendrais un nouveau lien de la même façon, mais ceux que tu
   as donnés avant cesseraient aussitôt de fonctionner.
 - **Lien pour un site web**, à côté, dans les discussions de l’espace, te donne un lien à mettre sur une page web, comme
-  ta page de contact, avec le nom que tu choisis. Il ouvre une page qui propose Erevos à qui ne l’a pas encore, sur
+  ta page de contact, avec le nom que tu choisis. Il ouvre une page qui propose {=Erevos} à qui ne l’a pas encore, sur
   Android, un iPhone ou un ordinateur, puis t’ajoute. Quiconque le voit peut t’écrire, donc ce qu’on envoie arrive comme
   demande de message, que tu acceptes, refuses ou bloques. Il ne donne aucune place sur ton serveur et vaut tant que ton
   lien de contact vaut : **Nouveau lien de contact** l’annule aussi.
@@ -1590,7 +1590,7 @@ dans la ligne de l’écran d’accueil et dans une citation (là sous la forme 
 - **Photo à voir une fois :** sous **+**, **Photo à voir une fois** envoie une photo qui n’apparaît jamais dans la
   discussion, avec un contact ou dans un groupe. **Appareil photo, à voir une fois** en envoie de la même façon une
   que tu prends sur le moment. Qui la reçoit la touche et la voit une fois, seule, sans captures d’écran là où le
-  téléphone le permet ; à la fermeture, Erevos la supprime de son téléphone, et la discussion indique **Photo vue une
+  téléphone le permet ; à la fermeture, {=Erevos} la supprime de son téléphone, et la discussion indique **Photo vue une
   fois**. Elle ne peut être ni transférée{~, ni enregistrée, ni mise dans la Collection| ni enregistrée}, et votre propre téléphone la
   supprime dès qu’elle leur est parvenue. Rien n’empêche un appareil photo pointé sur l’écran, et un Erevos plus
   ancien la montre comme une photo cachée.
@@ -1612,11 +1612,11 @@ téléphone le dit (**✓✓✓**). Chaque message dit quand il disparaît. L’
 la prochaine fois qu’il regarde le serveur, et l’un ou l’autre téléphone peut le changer : le dernier changement
 l’emporte. Les messages déjà dans la discussion restent.
 
-- **Jusqu’à ce qu’il soit lu**, un message éphémère reste sur les deux téléphones, scellé comme le reste. Si son Erevos
+- **Jusqu’à ce qu’il soit lu**, un message éphémère reste sur les deux téléphones, scellé comme le reste. Si son {=Erevos}
   ne dit jamais l’avoir lu, ta copie reste.
 - **Tant qu’Erevos est fermé :** un message dont l’heure est venue est supprimé à la prochaine ouverture de la
   discussion. D’ici là, il reste sur le téléphone, scellé comme le reste.
-- **Pas une garantie :** son Erevos les supprime, mais une app modifiée, une capture d’écran ou une copie peut encore
+- **Pas une garantie :** son {=Erevos} les supprime, mais une app modifiée, une capture d’écran ou une copie peut encore
   les garder.
 
 ### Bloquer les captures d’écran
@@ -1625,7 +1625,7 @@ Ouvre une discussion, touche son nom puis **Bloquer les captures d’écran** : 
 
 **Pourquoi :** ce que tu écris reste entre vous deux, sauf si quelqu’un cherche exprès à le copier.
 
-- **Seulement sous Android :** Erevos sur un iPhone, sur un ordinateur, dans un navigateur ou sous Sailfish ne peut pas bloquer les captures d’écran, et la discussion le dit là.
+- **Seulement sous Android :** {=Erevos} sur un iPhone, sur un ordinateur, dans un navigateur ou sous Sailfish ne peut pas bloquer les captures d’écran, et la discussion le dit là.
 - **Pas une garantie :** une photo de l’écran prise avec un autre appareil, ou une appli modifiée, la garde quand même.
 
 ### Notifications de cette discussion
@@ -1791,7 +1791,7 @@ stickers) :
   langue de l’app.
 - **Petit coup :** envoie l’autocollant de la cloche comme un petit coup, chiffré de bout en bout comme tout message.
   Dessous, la discussion dit **Tu as donné un petit coup à NOM** ou **NOM t’a donné un petit coup**, et son téléphone
-  vibre deux fois à l’arrivée pendant qu’Erevos s’affiche, sauf si la discussion est en sourdine. Un au plus toutes les
+  vibre deux fois à l’arrivée pendant qu’{=Erevos} s’affiche, sauf si la discussion est en sourdine. Un au plus toutes les
   10 secondes. Un Erevos d’avant montre la cloche.
 - **En image :** dans une discussion d’un autre réseau qui ne prend que des images, un sticker intégré part à la place
   comme son image : 512 sur 512 sur fond transparent, dessinée sur ton téléphone ou ton ordinateur à partir des mêmes
@@ -1802,7 +1802,7 @@ stickers) :
   masquées où il a été fait, et ne s’affiche que là, jusqu’à 100 ; appuie longuement sur l’un d’eux pour le supprimer.
   Comme le reste, il va dans une sauvegarde, scellé, et jamais vers les autres appareils du compte. Il part comme part
   une photo, chiffré de bout en bout par le serveur, marqué comme sticker, si bien qu’il s’affiche seul sans bulle ; un
-  Erevos d’avant cela l’affiche comme une photo. Appuie longuement sur un sticker qu’on t’a envoyé et appuie sur
+  {=Erevos} d’avant cela l’affiche comme une photo. Appuie longuement sur un sticker qu’on t’a envoyé et appuie sur
   **Ajouter à mes stickers** pour le garder.
 - **Position** (sur Android) : envoie où tu es, une fois, comme un lieu. La première fois, Android demande si Erevos
   peut utiliser la position. Le téléphone cherche par tous ses moyens à la fois : par satellite, quand tu as autorisé la
@@ -1828,7 +1828,7 @@ stickers) :
   la carte dit seulement ce qui a été demandé. Seulement avec un contact, jamais en caché. Un Erevos plus ancien montre le
   montant en texte.
 
-**Pourquoi :** un pack de stickers chargé depuis internet dirait à un serveur que ce téléphone a Erevos, donc les
+**Pourquoi :** un pack de stickers chargé depuis internet dirait à un serveur que ce téléphone a {=Erevos}, donc les
 stickers sont intégrés et seuls leurs noms voyagent. Les tiens sont listés dans une seule valeur scellée de même taille
 pour chaque espace et emplacement masqué, utilisé ou non, si bien qu’une liste utilisée ressemble à une liste qui ne
 l’est pas : elle en contient 100. Un lieu n’est envoyé que depuis Android : sur un ordinateur ou dans l’app web, le
@@ -1852,7 +1852,7 @@ aucun site choisi par quelqu’un d’autre, et ne montre rien de lui-même à c
   plus lent, et cela attend pendant le démarrage de Tor ; une page qui te renvoie ailleurs, ou qui n’accepte pas Tor,
   n’a pas d’aperçu. Tant que tout dans l’espace passe par Tor (**Tout** sous Tor), les aperçus ne sont faits qu’avec
   **Par Tor** activé.
-- Erevos sur un ordinateur n’en fait aucun, mais affiche quand même ceux qui arrivent.
+- {=Erevos} sur un ordinateur n’en fait aucun, mais affiche quand même ceux qui arrivent.
 - **Par LoRa**, qui ne prend que peu, un message part sans son aperçu plutôt que d’attendre, et n’en garde aucun ici.
 - Un aperçu est ce que la page dit d’elle-même, vrai ou non. Un Erevos d’avant cela affiche le lien sans aperçu.
 
@@ -1860,7 +1860,7 @@ aucun site choisi par quelqu’un d’autre, et ne montre rien de lui-même à c
 
 Dans la discussion d’un contact, appuie sur le combiné vert en haut pour un appel vocal, ou sur la caméra bleue à côté
 pour un appel vidéo. La première fois, Android demande si Erevos peut utiliser le micro, et la caméra pour la vidéo. Son
-téléphone sonne tant qu’Erevos y est ouvert, sur n’importe quel écran de l’espace : il appuie sur **Répondre** ou
+téléphone sonne tant qu’{=Erevos} y est ouvert, sur n’importe quel écran de l’espace : il appuie sur **Répondre** ou
 **Refuser**. Pendant l’appel, tu peux couper le micro, passer au haut-parleur, désactiver ta caméra, basculer entre la
 caméra avant et arrière, et **Raccrocher**. Chaque appel laisse une ligne dans la discussion, comme sa durée, ou un
 appel manqué.
@@ -2096,7 +2096,7 @@ appels et les messages n’arrivent que tant qu’Erevos est affiché.
 ## Discussions de groupe {#groups}
 
 Depuis le menu de l’écran d’accueil, **Nouveau groupe** : donne-lui un nom, coche les contacts à inviter, et appuie sur
-**Créer le groupe**. Tu en es l’admin. Le téléphone de chaque contact répond tout seul la prochaine fois qu’Erevos y est
+**Créer le groupe**. Tu en es l’admin. Le téléphone de chaque contact répond tout seul la prochaine fois qu’{=Erevos} y est
 ouvert, et rejoint le groupe : celui-ci s’affiche alors sur son écran d’accueil, avec une note disant qui l’a ajouté. Un
 téléphone ne rejoint qu’un groupe dont l’admin est le contact qui le lui a demandé, et un admin ne fait entrer un
 contact qu’en tant que lui-même, jamais en tant que quelqu’un d’autre. Les groupes passent par le serveur, il doit donc
@@ -2113,7 +2113,7 @@ l’admin, et seul l’admin ajoute ou retire des membres.
   téléphone, la demande s’affiche une fois, en haut du groupe, et il appuie sur **Envoyer** ou **Ne pas envoyer** ; s’il
   appuie sur **Ne pas envoyer**, tu n’en es pas informé. Une fois qu’il l’a envoyé, vous êtes contacts l’un de l’autre,
   avec votre propre discussion, et **Nom** lui donne un nom, comme sous tout contact qui n’en a pas encore. L’absence de
-  réponse peut signifier qu’il n’a pas encore ouvert le groupe, a dit non, a un Erevos plus ancien, ou t’a toujours
+  réponse peut signifier qu’il n’a pas encore ouvert le groupe, a dit non, a un {=Erevos} plus ancien, ou t’a toujours
   comme contact, ce qui ne lui montre rien ; au bout d’une semaine, tu peux redemander. Une fois que vous êtes contacts
   l’un de l’autre, dans n’importe quel groupe ou par un lien de contact, ce qui a été demandé dans vos autres groupes
   disparaît, et sa demande ne s’affiche plus. Un membre retiré du groupe ne demande plus rien. Si deux membres montrent
@@ -2135,7 +2135,7 @@ l’admin, et seul l’admin ajoute ou retire des membres.
 - **Description :** l’admin du groupe l’écrit dans la liste des membres, sous **Description**, et appuie sur
   **Enregistrer**. Chaque membre la lit, y compris ceux qui rejoignent plus tard. Un changement venu de quelqu’un
   d’autre est ignoré.
-- **Partir :** **Quitter le groupe** le demande à l’admin, dont le téléphone te retire la prochaine fois qu’Erevos y est
+- **Partir :** **Quitter le groupe** le demande à l’admin, dont le téléphone te retire la prochaine fois qu’{=Erevos} y est
   ouvert. Le bouton propre de l’admin est **Fermer le groupe** : il retire tous les membres.
 - **Un seul admin :** un groupe privé a un admin, celui qui l’a créé. **Pourquoi :** les changements du groupe doivent
   venir dans un seul ordre, et avec MLS aucun serveur ne les met en ordre, si bien que deux admins pourraient changer le
@@ -2144,14 +2144,14 @@ l’admin, et seul l’admin ajoute ou retire des membres.
 - **Les membres d’un coup d’œil :** un membre qui est ton contact, et qui partage quand il était ouvert pour la dernière
   fois, montre un point plein et **En ligne**, ou un point vide et quand il y était pour la dernière fois.
 - **Qui envoie des photos et des vidéos :** l’admin choisit **Tous les membres** ou **Seulement l’admin** dans la
-  liste des membres. Les téléphones avec un Erevos d’avant ne le suivent pas : les photos et vidéos qu’ils envoient quand
+  liste des membres. Les téléphones avec un {=Erevos} d’avant ne le suivent pas : les photos et vidéos qu’ils envoient quand
   même ne s’affichent pas chez les autres. **Qui ajoute des membres** est toujours l’admin, pour la raison sous **Un seul
   admin**.
 - **Notifications :** **Tout**, **Seulement quand on me mentionne** (un message qui te mentionne avec @) ou **Sourdine**
   (rien, même pas cela). Les appels sonnent toujours. Seulement sur ce téléphone.
 - **Appels de groupe :** le combiné vert en haut du groupe y lance un appel vocal, et la caméra bleue à côté un appel
   vidéo (aussi **Appel vidéo** sous **⋯**). Tant qu’un appel est en cours, seul son propre bouton s’affiche, pour le
-  rejoindre. Il sonne sur les téléphones des membres où Erevos est ouvert, et qui répond y participe. Un appel en cours
+  rejoindre. Il sonne sur les téléphones des membres où {=Erevos} est ouvert, et qui répond y participe. Un appel en cours
   s’affiche en haut du groupe, pour le rejoindre plus tard. Jusqu’à huit personnes : chaque téléphone se connecte à
   chacun des autres, par le serveur d’appel, si bien qu’aucun téléphone ne voit l’adresse IP d’un autre ; sans serveur
   d’appel, seulement sur le même Wi-Fi. Chiffré de bout en bout entre chaque paire de téléphones, leurs clés étant
@@ -2168,7 +2168,7 @@ l’admin, et seul l’admin ajoute ou retire des membres.
   - **Le serveur le garde 14 jours,** chiffré, car il ne peut pas savoir quand chaque membre l’a pris.
   - **Par le serveur seulement,** même quand les membres sont proches.
   - **Un membre qui rejoint plus tard** ne reçoit pas ce qui est venu avant, comme pour les mots. Un membre dont
-    l’Erevos est d’avant cette version n’en voit rien.
+    l’{=Erevos} est d’avant cette version n’en voit rien.
   - **Sur le téléphone**, chacun est gardé en morceaux, scellé, comme dans la discussion d’un contact. Supprimer le
     groupe ici les supprime.
 - **Le menu d’un message,** par appui long, comme dans la discussion d’un contact : les réactions, **Répondre**,
@@ -2176,13 +2176,13 @@ l’admin, et seul l’admin ajoute ou retire des membres.
   réaction sur un message, et un sondage montre qui a choisi quoi. Une épingle vaut pour tout le monde, et n’importe
   quel membre peut la **Désépingler**. **Modifier** remplace tes propres mots par de nouveaux pour chaque membre,
   jusqu’à un jour après leur envoi, marqués **Modifié**. **Supprimer** demande **Ce téléphone** ou, pour ton propre
-  message, **Pour tout le monde** : les Erevos des membres le suppriment aussi, et une photo, un fichier ou un message
+  message, **Pour tout le monde** : les {=Erevos} des membres le suppriment aussi, et une photo, un fichier ou un message
   vocal à toi quitte ton serveur aussitôt au lieu de 14 jours plus tard. **+** a aussi **Sticker**, **Position** et
   **Sondage** ici. Les liens sont soulignés et demandent confirmation avant de s’ouvrir, et les **Aperçus des liens**,
   quand ils sont activés, partent avec les tiens. Dans la feuille des membres, ou l’écran propre d’un groupe public,
   **Rechercher dans cette discussion** parcourt les messages du groupe et **Exporter la discussion** les écrit dans un
   fichier, et **Médias, liens et fichiers** liste les photos, vidéos, messages vocaux, musiques, fichiers et liens du groupe, chaque sorte à part, comme dans la discussion d’un contact (voir plus haut), chacun menant à son message ; **Messages avec étoile** et la recherche de l’écran d’accueil incluent aussi les groupes. Un membre dont
-  l’Erevos est d’avant cette version voit les mots, l’emoji d’un sticker, les coordonnées d’un lieu et la question d’un
+  l’{=Erevos} est d’avant cette version voit les mots, l’emoji d’un sticker, les coordonnées d’un lieu et la question d’un
   sondage, et rien des réactions, épingles, modifications et suppressions. **Sélectionner** choisit plusieurs messages à
   copier, transférer ou supprimer ensemble, un sondage à toi a **Terminer le sondage**, et **+** a aussi **Carte de
   contact**. **Pour tout le monde** n’est proposé à la suppression que si tout ce que tu as choisi est à toi.
@@ -2232,13 +2232,13 @@ et aucun serveur n’apprend qui en fait partie.
   le cèdes, personne ne peut plus faire entrer qui que ce soit, même si le groupe continue pour ceux qui en font partie.
 - **Fermer le groupe** retire tous les membres. **Quitter le groupe** d’un membre demande à ton téléphone de le retirer.
 - **Un groupe jetable,** pour une occasion : avant de le créer, sous **Fin**, choisissez **Après un jour**, **Après 3
-  jours** ou **Après 7 jours**. Quand son temps est écoulé, l’Erevos de chaque membre le supprime, chacun selon
+  jours** ou **Après 7 jours**. Quand son temps est écoulé, l’{=Erevos} de chaque membre le supprime, chacun selon
   l’horloge de son propre téléphone, avec ses messages, photos et fichiers, la prochaine fois qu’il est ouvert, et son
   lien ne fonctionne plus. Sa fin est fixée à la création du groupe et ne change jamais. L’écran du groupe lui-même
-  indique quand il prend fin. Un membre sur un Erevos plus ancien le garde, et d’ici là chacun a pu en garder une
+  indique quand il prend fin. Un membre sur un {=Erevos} plus ancien le garde, et d’ici là chacun a pu en garder une
   copie ou une capture d’écran.
 - **Jusqu’à 100 membres,** car tout le groupe doit tenir dans l’unique message qui fait entrer quelqu’un.
-- **Chaque téléphone d’un groupe public a besoin de cette version d’Erevos.** Les groupes faits à partir de contacts
+- **Chaque téléphone d’un groupe public a besoin de cette version d’{=Erevos}.** Les groupes faits à partir de contacts
   fonctionnent comme avant.
 
 **Pourquoi :** seul le téléphone du propriétaire change le groupe et fait entrer les gens, si bien que les changements
@@ -2254,7 +2254,7 @@ mais personne de nouveau n’entre : cède-le avant de changer de téléphone.
 - **Chaque membre voit, de chaque membre,** le nom choisi, une clé faite pour ce groupe seul, l’adresse de son serveur et
   l’identifiant d’expéditeur de sa file. La clé ne dit rien de qui il est dans ses discussions, ni des autres groupes
   dont il fait partie. La file est une file sur laquelle seuls ses groupes publics lisent, pas celle de son lien de
-  contact, la même dans chacun de ses groupes publics (un Erevos d’avant 2.0.0 donne celle de son lien de contact).
+  contact, la même dans chacun de ses groupes publics (un {=Erevos} d’avant 2.0.0 donne celle de son lien de contact).
 - **Les noms sont choisis, pas prouvés :** n’importe qui peut s’appeler n’importe comment. Le début de la clé de chaque
   membre s’affiche à côté du nom, et le propriétaire et les admins sont marqués.
 - **Tout ce qui est dit peut être copié** par n’importe qui dans le groupe : le chiffrement de bout en bout tient les
@@ -2269,11 +2269,11 @@ Quand tu envoies un message, Erevos choisit le chemin tout seul :
 
 1. **Son téléphone est proche** (le haut de la discussion indique **À proximité**) : il part par la liaison à proximité,
    et aussi par le serveur quand il y en a un.
-2. **Sinon, avec un serveur :** il passe par le serveur, et un message court part aussi vers les téléphones Erevos reliés
+2. **Sinon, avec un serveur :** il passe par le serveur, et un message court part aussi vers les téléphones {=Erevos} reliés
    à proximité, si bien que le sien peut répondre à proximité s’il est l’un d’eux. Si le serveur est injoignable, c’est
    cette copie qui compte, et ces téléphones la portent aussi au serveur de ton contact, comme dans [Discuter avec un
    téléphone à proximité](#nearby).
-3. **Sinon, sans serveur,** il va vers les téléphones Erevos reliés à proximité, comme à l’étape 2.
+3. **Sinon, sans serveur,** il va vers les téléphones {=Erevos} reliés à proximité, comme à l’étape 2.
 4. **Et par LoRa,** quand une radio est configurée et que le serveur n’a pas pu prendre un texte, comme dans [Par une
    radio LoRa](#lora). Sans aucun moyen, le message attend, marqué **En attente**, et part tout seul dès qu’il y en a
    un, comme dans [Envoyé, arrivé et lu](#relay) ; une ligne sous la discussion dit pourquoi.
@@ -2289,9 +2289,9 @@ envoies.
 | --- | --- |
 | **Envoyé à proximité, chiffré de bout en bout.** | Rien : son téléphone est proche et l’a reçu. |
 | **Envoyé par le serveur, chiffré de bout en bout.** | Rien : il est en route. |
-| **Envoyé aux téléphones Erevos à proximité, chiffré de bout en bout, car le serveur était injoignable.** | Il n’arrive que si l’un d’eux est le sien : attends **✓✓**, ou vérifie le serveur. |
+| **Envoyé aux téléphones {=Erevos} à proximité, chiffré de bout en bout, car le serveur était injoignable.** | Il n’arrive que si l’un d’eux est le sien : attends **✓✓**, ou vérifie le serveur. |
 | **… Si le sien n’en fait pas partie, ils le remettent à son serveur dès qu’ils ont internet, et ce téléphone aussi.** | Rien : il arrive dès que l’un d’eux, ou ce téléphone, atteint internet. Attends **✓✓**. |
-| **Envoyé par LoRa, chiffré de bout en bout, car le serveur était injoignable.** | Il arrive si son Erevos a une radio sur le même mesh, à portée : attends **✓✓**, ou vérifie le serveur. |
+| **Envoyé par LoRa, chiffré de bout en bout, car le serveur était injoignable.** | Il arrive si son {=Erevos} a une radio sur le même mesh, à portée : attends **✓✓**, ou vérifie le serveur. |
 [~] | **Envoyé par SMS, chiffré de bout en bout, car rien d’autre ne pouvait le prendre.** | Rien : ça coûte des SMS, et l’opérateur voit que tu as écrit à son numéro. **✓✓** arrive dès que le serveur ou Nostr sont joignables. |
 | **En attente. Le serveur est injoignable (ou Il n’y a pas de serveur), et son téléphone n’est pas à proximité.** | Rien : il part tout seul dès que le serveur ou son téléphone à proximité peut le recevoir, puis affiche **✓**. Sans serveur, remplis son adresse, comme dans [Discuter par un serveur](#relay), ou approche-toi de son téléphone. |
 | **En attente. Il est trop long pour LoRa.** | Rien : il part dès que le serveur ou son téléphone à proximité peut le recevoir. Ou envoie-le en parties plus courtes. |
@@ -2399,7 +2399,7 @@ confiance. C’est facultatif.
 **Plus d’un :** **Ajouter un autre serveur d’attache** en donne jusqu’à deux de plus, chacun avec sa propre file, par
 exemple un à la maison et un chez un ami. Vos contacts les essaient dans l’ordre affiché, et Erevos prend ce qui arrive
 sur chacun. Votre lien de contact ne nomme les autres que tant qu’il reste assez court pour un code QR ; le reste
-parvient à vos contacts avec votre prochain message. Un contact avec un Erevos plus ancien n’utilise que le premier.
+parvient à vos contacts avec votre prochain message. Un contact avec un {=Erevos} plus ancien n’utilise que le premier.
 
 ## VPN de l’application {#vpn}
 
@@ -2486,7 +2486,7 @@ messages vocaux, qui sont gros, passent en direct et donc plus vite.
   toutes les quelques secondes, et rien n’arrive au téléphone.
 - **Ce qu’il ne couvre pas :** les appels, dont le son et l’image passent directement entre les téléphones ou par le
   serveur d’appel ; les téléphones à proximité{~ et les SMS}, qui n’utilisent pas internet.
-- **Sur Android seulement :** Erevos sur un ordinateur et l’app web n’ont pas encore Tor, donc là, tout passe en direct.
+- **Sur Android seulement :** {=Erevos} sur un ordinateur et l’app web n’ont pas encore Tor, donc là, tout passe en direct.
 
 > Avec **Messages**, un message n’attend jamais Tor : un message que Tor n’a pas pu porter au serveur part aussitôt en
 > direct, de même que les messages pendant que Tor démarre, ou pendant une minute après qu’il n’a pas pu joindre le
@@ -2519,7 +2519,7 @@ par Tor.
 ## Par Nostr {#nostr}
 
 Sous **Réglages** → **Serveur et réseaux** → **Nostr**, **Les textes par Nostr** est sur **Activé** tant que tu ne le
-changes pas. Alors ce que tu écris à un contact dont l’Erevos lit aussi sur Nostr passe d’abord par tes serveurs : ton
+changes pas. Alors ce que tu écris à un contact dont l’{=Erevos} lit aussi sur Nostr passe d’abord par tes serveurs : ton
 serveur, puis les serveurs d’attache de ton contact, puis ton serveur d’attache ; et par des serveurs Nostr publics seulement
 quand aucun ne l’a pris. Chaque espace a son propre choix, et ses propres serveur Nostr.
 
@@ -2544,7 +2544,7 @@ quand aucun ne l’a pris. Chaque espace a son propre choix, et ses propres serv
 - **Les serveurs :** relay.damus.io, nos.lol et relay.primal.net tant que tu ne les changes pas ; tu peux ajouter les
   tiens, cinq au plus. Tes contacts apprennent les serveurs sur lesquels tu lis, et t’y écrivent ; un serveur qui prend un
   texte suffit.
-- **Ce qui reste sur ton serveur :** les appels, réactions, et les marques qu’un message est arrivé ou a été lu ; et ce que tu écris à des contacts dont l’Erevos ne lit pas sur Nostr. Les images, fichiers et messages vocaux passent par ton serveur quand il y en a un entre vous ; sans serveur entre vous, ils passent aussi par Nostr (voir Sans aucun serveur), et aussi ce qui établit un appel, avec **SPEED**.
+- **Ce qui reste sur ton serveur :** les appels, réactions, et les marques qu’un message est arrivé ou a été lu ; et ce que tu écris à des contacts dont l’{=Erevos} ne lit pas sur Nostr. Les images, fichiers et messages vocaux passent par ton serveur quand il y en a un entre vous ; sans serveur entre vous, ils passent aussi par Nostr (voir Sans aucun serveur), et aussi ce qui établit un appel, avec **SPEED**.
 - **Par où il est passé :** appuie longuement sur un message : son menu dit **Envoyé par Nostr** ou **Arrivé par Nostr**
   quand un serveur Nostr l’a pris. Désormais il dit aussi **Envoyé par le serveur**, **Arrivé par le serveur**, **Envoyé à
   son téléphone proche**, **Arrivé d’un téléphone proche** ou **Envoyé par LoRa** ; un message plus ancien ne dit rien.
@@ -2583,12 +2583,12 @@ Un téléphone sans serveur, sans invitation et sans compte LPHL peut quand mêm
 code QR disent où il lit sur Nostr, et cela suffit pour parler.
 
 - **Pour commencer :** dans **Ajouter un contact**, sous **Pour les utilisateurs avancés**, appuie sur **Commencer sans serveur**, puis sur **Afficher mon code QR** ou **Partager mon lien de contact**, et donne-le à quelqu’un qui
-  utilise Erevos. Celui qui l’ajoute t’écrit par Nostr, et apparaît comme une demande de message, que tu acceptes. Tu
+  utilise {=Erevos}. Celui qui l’ajoute t’écrit par Nostr, et apparaît comme une demande de message, que tu acceptes. Tu
   peux aussi ajouter son lien ou son code QR, de la même façon.
 - **Ce qui passe :** les textes, stickers, réactions, modifications, et les marques qu’un message est arrivé ou a été lu, tout par Nostr ; et les photos, fichiers et messages vocaux. Un message vocal passe en wraps comme un texte. Une photo jusqu’à 3 Mo passe en morceaux de 32 Ko, un wrap chacun, envoyés avant le message qui la propose ; l’autre téléphone les garde, chiffrés avec le reste de l’espace ou des discussions masquées pour lesquels ils sont venus, jusqu’à ce que tous soient arrivés, quatre jours au plus. Une photo plus grande, une vidéo ou tout autre fichier, jusqu’à 20 Mo, passe en un seul blob, chiffré sur le téléphone, vers un serveur de fichiers Blossom (blossom.primal.net, blossom.band ou nostr.download), via Tor comme le dit le choix Tor de l’espace (en direct avec **Rien**) : le serveur ne garde que ce qu’il ne peut pas lire. Les groupes ont besoin d’un serveur, ou de l’autre téléphone à proximité. Les appels sont établis par Nostr et passent directement de téléphone à téléphone avec **SPEED** (voir [À quel point es-tu visible ?](#direct)) ; avec **ANONYMOUS**, ils ont besoin d’un serveur ou de l’autre téléphone à proximité, et avec **INVISIBLE** il n’y en a pas. Les discussions masquées fonctionnent ainsi aussi, par Nostr seulement, mais un appel y a besoin d’un serveur ou de l’autre téléphone à proximité (voir [Discussions masquées](#hidden)).
 - **Quand il n’arrive pas :** les serveurs Nostr gardent un texte deux jours. Tant que le téléphone de ton contact n’a pas
   dit qu’il est arrivé, Erevos le lui redonne une fois par jour, pendant deux semaines.
-- **Un serveur tout seul :** quand ton contact a un serveur qui lui permet d’inviter, son Erevos envoie tout seul au tien
+- **Un serveur tout seul :** quand ton contact a un serveur qui lui permet d’inviter, son {=Erevos} envoie tout seul au tien
   une invitation à celui-ci, une fois, dans la discussion, que vous vous soyez rencontrés par Nostr ou à proximité, par
   Bluetooth, Wi-Fi ou un code QR. Ton téléphone la prend tout seul (avec **ANONYMOUS** ou **INVISIBLE**, il
   demande d’abord, car son serveur voit alors ton adresse internet), et à partir de là les groupes fonctionnent aussi, et
@@ -2596,7 +2596,7 @@ code QR disent où il lit sur Nostr, et cela suffit pour parler.
   et dès que tu as rejoint son serveur, sa discussion avec toi le dit, avec **Reprendre** sous cette ligne. Quelqu’un
   dont tu n’as pas accepté la demande de message ne choisit aucun serveur pour toi : son invitation attend que tu
   l’acceptes, une semaine au plus.
-- **Un Erevos plus ancien** ne lit pas la partie Nostr d’un lien : il te joint à proximité seulement, jusqu’à ce que tu
+- **Un {=Erevos} plus ancien** ne lit pas la partie Nostr d’un lien : il te joint à proximité seulement, jusqu’à ce que tu
   aies un serveur.
 
 **Pourquoi :** Nostr n’est que la porte d’entrée. Personne n’a besoin d’une invitation pour commencer, et dès que l’un
@@ -2656,7 +2656,7 @@ Aucun d’eux ne voit ce que tu écris ou dis : cela reste chiffré de bout en b
   l’extérieur. Il passe alors par un serveur d’appel, par lequel un appel aboutit depuis n’importe quel réseau. Quand
   aucun de vous deux n’a de serveur d’appel, l’écran d’appel dit **L’appel n’a pas pu aboutir directement**, et la
   discussion garde cette ligne.
-- **Un Erevos plus ancien** sonne pour un tel appel, puis ne peut pas se connecter.
+- **Un {=Erevos} plus ancien** sonne pour un tel appel, puis ne peut pas se connecter.
 - **Sans serveur,** Erevos entend un tel appel seulement tant qu’il lit sur Nostr : sur Android, laissé en veille pour
   ménager la batterie, il peut en manquer un ; sur un ordinateur, dans l’app web et sur Sailfish OS, il n’y lit que
   tant qu’il est ouvert.
@@ -3380,7 +3380,7 @@ Erevos dans une seule liste.
   droite → **Autoriser les paramètres restreints**, et autorise les SMS sous **Autorisations**. Les discussions envoyées
   en RCS (« chat » dans Google Messages) restent dans cette app et ne s’affichent pas. **Erevos comme app SMS** dit
   combien de conversations SMS Erevos lit, ou pourquoi il n’a pas pu les lire.
-- **Écrire à quelqu’un qui a Erevos :** cela passe par Erevos, chiffré de bout en bout, dès que son numéro est associé à
+- **Écrire à quelqu’un qui a {=Erevos} :** cela passe par Erevos, chiffré de bout en bout, dès que son numéro est associé à
   son contact. Associe-le à la main dans la conversation SMS, ou laisse une invitation cachée le trouver. À partir de
   là, sa conversation SMS ouvre sa discussion.
 - **Ses SMS dans la discussion :** les SMS et MMS avec son numéro, ceux d’avant et ceux qui arrivent, s’affichent parmi
@@ -3399,15 +3399,15 @@ Erevos dans une seule liste.
   chronomètre activé, ou un message auquel tu réponds, Erevos le dit quand il demande.
 - **Invitations cachées :** avec le premier SMS à un numéro qui n’est pas un contact, Erevos envoie aussi une courte
   invitation cachée. Aucune ne part vers le numéro d’un contact Erevos, associé ou sur sa fiche de contact. Un
-  téléphone sans Erevos n’affiche rien ; un téléphone avec Erevos répond par le serveur et les deux deviennent
+  téléphone sans {=Erevos} n’affiche rien ; un téléphone avec {=Erevos} répond par le serveur et les deux deviennent
   contacts. Il ne répond de lui-même qu’à un numéro qu’il connaît, dans tes contacts ou un numéro auquel tu as écrit
   par SMS ; pour tout autre, il demande d’abord, **Une invitation par SMS**, car l’expéditeur d’un SMS peut être
   inventé. Chaque numéro est sollicité une fois par mois au plus, et **Désactiver les invitations**, sous **Réglages**
   → **Téléphone et SMS** → **SMS** → **Trouver Erevos derrière un numéro**, les arrête.
 
-**Pourquoi :** pour que deux téléphones Erevos se trouvent à partir d’un simple numéro de téléphone, sans serveur qui
+**Pourquoi :** pour que deux téléphones {=Erevos} se trouvent à partir d’un simple numéro de téléphone, sans serveur qui
 connaît les numéros. L’invitation est un SMS de données, que les apps de messagerie n’affichent pas, si bien qu’un
-téléphone sans Erevos n’affiche rien.
+téléphone sans {=Erevos} n’affiche rien.
 
 - **Tous les autres :** un SMS ordinaire, marqué SMS. L’opérateur téléphonique peut le lire, comme il lit tout SMS.
 - **✓ et ✓✓✓ :** un SMS à toi affiche ✓ dès qu’il est parti, et ✓✓✓ dès que l’accusé de réception du réseau dit qu’il
@@ -3434,7 +3434,7 @@ téléphone sans Erevos n’affiche rien.
   n’importe quel téléphone ouvre. Une adresse geo:, ou un lien d’OpenStreetMap, de Google Maps, d’Apple Maps ou de Waze,
   dans un SMS qui arrive s’affiche comme un lieu, à ouvrir dans l’appli de cartes ; un lien court reste un lien, car il
   faudrait le récupérer pour connaître le lieu.
-- **Réactions d’un iPhone ou de Google Messages :** quand quelqu’un sans Erevos réagit à un de tes SMS, son
+- **Réactions d’un iPhone ou de Google Messages :** quand quelqu’un sans {=Erevos} réagit à un de tes SMS, son
   téléphone l’envoie en mots, Liked “À 8 h” ou Reacted 😂 to “À 8 h” : la conversation la montre en 👍 ou 😂 sous le
   message nommé, le dernier avec ces mots, et non comme un message à part ; une retirée (Removed a like from …)
   disparaît. Pour l’instant, seules celles écrites en anglais sont lues ; une dont le message n’est pas trouvé reste
@@ -3487,8 +3487,8 @@ téléphone sans Erevos n’affiche rien.
 
 ### SMS chiffrés quand rien d’autre ne marche
 
-Quand le serveur, Nostr, les téléphones à proximité et LoRa échouent tous, un texte à un contact Erevos dont le numéro
-est lié peut partir par SMS, chiffré de bout en bout comme tout message Erevos. C’est désactivé sauf si tu l’actives :
+Quand le serveur, Nostr, les téléphones à proximité et LoRa échouent tous, un texte à un contact {=Erevos} dont le numéro
+est lié peut partir par SMS, chiffré de bout en bout comme tout message {=Erevos}. C’est désactivé sauf si tu l’actives :
 pour tous ces contacts dans **Réglages** → **Téléphone et SMS** → **SMS** → **SMS quand rien d’autre ne marche**
 (**Activer pour tous les contacts**), ou pour un seul dans les **Détails** de sa discussion → **SMS quand rien d’autre
 ne marche**.
@@ -3502,7 +3502,7 @@ ne marche**.
   (400 grecques), ni le tout premier message à un nouveau contact, qui porte les clés. Ceux-là attendent, marqués
   **En attente**, comme dans [Comment Erevos choisit le chemin](#paths). Les discussions cachées ne passent jamais
   par SMS.
-- **Les deux téléphones** ont besoin d’Erevos comme app SMS, et du numéro du contact lié à sa discussion. Ces SMS sont
+- **Les deux téléphones** ont besoin d’{=Erevos} comme app SMS, et du numéro du contact lié à sa discussion. Ces SMS sont
   des SMS de données cachés pour Erevos, qu’aucune app SMS n’affiche, et rien n’en reste dans les SMS du téléphone.
 - **Par où il est passé :** reste appuyé sur le message : son menu dit **Envoyé par SMS** ou **Arrivé par SMS**.
   **✓✓** arrive dès que le serveur ou Nostr sont de nouveau joignables : aucun SMS ne repart tout seul.
@@ -3842,8 +3842,8 @@ derrière le verrou d’Erevos : avec un mot de passe, une fois que tu l’as ta
   téléphone lit comme un contact à ajouter : son nom, ses numéros, e-mails, adresses et sa note, sans sa photo (une
   longue note ou beaucoup d’adresses sont laissées de côté pour tenir). Quiconque le voit peut le lire. **Lire le code
   QR d’un contact** dans le menu en lit un sur une photo que tu prends ou choisis, ici sur le téléphone, et commence
-  avec lui un nouveau contact, enregistré seulement quand tu l’enregistres. Le code QR Erevos de quelqu’un en commence
-  un avec son ID Erevos.
+  avec lui un nouveau contact, enregistré seulement quand tu l’enregistres. Le code QR {=Erevos} de quelqu’un en commence
+  un avec son ID {=Erevos}.
 - **Doublons :** **Trouver les doublons** dans le menu liste les contacts qui semblent être la même personne gardée deux
   fois : le même nom (ses mots dans n’importe quel ordre), numéro ou e-mail. **Fusionner** garde le plus complet d’entre
   eux, avec chaque numéro, e-mail et adresse des autres, leurs notes, et leur photo, sonnerie, étoile et groupes quand
@@ -3873,17 +3873,17 @@ derrière le verrou d’Erevos : avec un mot de passe, une fois que tu l’as ta
   pendant que tu la choisis ou la prends. Leur menu n’a que ce qui est à elles : **Importer depuis un fichier .vcf**
   garde les contacts d’un fichier avec elles, scellés, jamais dans les contacts du téléphone ; **Enregistrer en fichier
   .vcf** enregistre ceux qui sont affichés, ou un seul depuis sa fiche, dans un dossier que tu choisis (hors d’Erevos et
-  non chiffré) ; **Lire le code QR d’un contact** commence un de leurs contacts. Un ID Erevos tapé ou lu là ajoute la
+  non chiffré) ; **Lire le code QR d’un contact** commence un de leurs contacts. Un ID {=Erevos} tapé ou lu là ajoute la
   personne aux discussions masquées, jamais à celles de l’espace. En appeler un par l’app de téléphone ferme les
   discussions masquées dès qu’Erevos est absent plus de 30 secondes, et s’affiche dans son historique des appels.
-- **ID Erevos :** l’ID Erevos d’un contact est le lien de contact que montre son Erevos, sous **Copier mon lien de
-  contact** ou en tant que son code QR. Sur la fiche d’un contact, ou sous **ID Erevos** quand tu en écris un, colle-le,
+- **ID {=Erevos} :** l’ID {=Erevos} d’un contact est le lien de contact que montre son {=Erevos}, sous **Copier mon lien de
+  contact** ou en tant que son code QR. Sur la fiche d’un contact, ou sous **ID {=Erevos}** quand tu en écris un, colle-le,
   ou lis-le avec **Photographier le code QR** ou **Choisir une photo du code QR** : **Ajouter à Erevos** (ou
   **Enregistrer**) ajoute la personne à tes discussions Erevos, qui s’ouvrent avec elle, et y associe le contact, et la
   discussion prend le nom du contact si elle n’en a pas à elle. Un contact qui est un contact Erevos montre le début de
-  sa clé comme **ID Erevos**.
+  sa clé comme **ID {=Erevos}**.
 - **Contacts Erevos :** un contact qui est la même personne que l’un des contacts Erevos de tes discussions s’affiche
-  comme une seule fiche avec lui : par un numéro associé à lui dans Erevos, par son ID Erevos, ou avec **Choisir dans
+  comme une seule fiche avec lui : par un numéro associé à lui dans Erevos, par son ID {=Erevos}, ou avec **Choisir dans
   mes discussions Erevos** sur sa fiche, une association scellée dans l’espace, jamais dans les contacts d’Android
   (**Pas ce contact Erevos** l’annule). La fiche a alors **Message**, **Appeler** et **Vidéo**, chiffrés de bout en bout
   par Erevos au lieu de passer par l’opérateur téléphonique. Un contact des discussions qui n’est aucun contact a sa
@@ -4192,7 +4192,7 @@ supprimerait ce que contiennent les emplacements retirés.
   aucune une fois qu’il se ferme. Qu’un de tes messages leur soit arrivé ou ait été lu, la saisie et les nouvelles clés
   n’en déclenchent aucune, pas plus qu’un appel qui a sonné (voir **Faire sonner les appels quand elles sont
   fermées**) ; un appel qui n’a pas sonné compte comme un message. Un message ou une suppression que d’autres téléphones
-  Erevos ont transporté jusqu’au serveur (voir **Transportés par d’autres téléphones** dans [Discuter avec un téléphone à
+  {=Erevos} ont transporté jusqu’au serveur (voir **Transportés par d’autres téléphones** dans [Discuter avec un téléphone à
   proximité](#nearby)) ne peut pas dire ce qu’il transporte, car les téléphones qui le transportent ne doivent pas le
   savoir : il compte comme un message, si bien qu’une suppression affiche aussi « New message », et le premier message
   d’une discussion peut compter pour deux ; et un message envoyé sans son sonne comme d’habitude (voir **Envoyer sans
@@ -4296,7 +4296,7 @@ La Collection est un endroit chiffré pour tes photos, tes fichiers et tes dossi
 - **Appareil photo avant le mot de passe :** quand Erevos est verrouillé, l’icône de l’appareil photo et **Appareil photo** sur l’icône d’Erevos ouvrent l’appareil photo tout de suite, sans mot de passe. Ce qu’il prend, photos et vidéos, est chiffré dès la prise, pour l’espace ouvert en dernier, et ne s’affiche qu’après le mot de passe de cet espace, dans sa Collection ; l’appareil photo dit combien il en a pris. Rien d’autre ne s’ouvre de là, pas même ce qu’il vient de prendre : l’appareil photo verrouillé ne détient aucune clé qui ouvre quoi que ce soit, si bien que celui qui tient le téléphone peut ajouter à ce qui attend, sans rien en voir. Ce qui a été pris pour un espace ne s’affiche jamais dans un autre, et ce qui attend n’est dans aucune sauvegarde : restaurer une sauvegarde l’efface. **Ouvrir l’appareil photo sans le mot de passe**, dans les réglages de la Collection, est activé sauf si tu le désactives, et vaut pour ce téléphone, le même dans chaque espace ; désactivé, l’icône de l’appareil photo attend le mot de passe. Activé, il peut montrer qu’un espace existe : tant que quelque chose attend un espace, cela reste sur le téléphone sous forme de fichiers qu’un autre espace, une fois ouvert, laisse là, et qui voit cet autre espace et lit le téléphone avec un outil d’analyse forensique les trouve. Là où un second mot de passe doit passer inaperçu, désactive-le. Ce qui attend encore les autres espaces est supprimé quand l’espace du premier mot de passe supprime son second mot de passe ou désactive son verrou. Cela marche une fois qu’un espace avec mot de passe a été ouvert sur le téléphone. Android seulement.
 - **Copies hors d’Erevos :** sur Android, les réglages de la Collection ont d’autres interrupteurs pour ce que prend l’appareil photo d’Erevos, chacun désactivé tant que tu ne l’actives pas. **Les photos et vidéos de l’appareil photo vont aussi dans la galerie** met une copie de chaque photo et vidéo dans la galerie du téléphone, dans un dossier Erevos (Android 10 et plus récent) ; une copie pas encore écrite, comme quand Erevos a été fermé entre-temps, est écrite quand l’espace ou le lieu caché s’ouvre de nouveau. **Les photos et vidéos de l’appareil photo vont aussi sur Immich** envoie chacune, telle quelle, à ton propre serveur Immich (immich.app) : donne son adresse et une clé API créée dans Immich pour Erevos seul, puis touche **Connecter**. **Les photos et vidéos importées vont aussi sur Immich** fait de même pour chaque photo et vidéo qui entre dans la Collection depuis la galerie, les fichiers du téléphone ou une autre app. Elles partent une à une tant que l’espace ou le lieu caché est ouvert, et de nouveau plus tard quand le serveur ne répond pas ; la carte dit combien attendent. Elles attendent le Wi-Fi, car une vidéo peut consommer une bonne part d’un forfait de données, sauf si tu actives **Aussi avec les données mobiles** ; **Envoyer maintenant** les envoie aussitôt. Avec son propre **Par Tor** activé, ou avec l’espace en **INVISIBLE**, tout ce qui va vers Immich passe uniquement par Tor, sauf la page de connexion dans le navigateur pour **Verrouillées** (plus bas), et un fichier de plus de 64 Mo ne part pas. **Afficher Immich dans la Collection** ajoute un onglet **Immich** avec les photos et vidéos de ce serveur, les plus récentes d’abord : elles sont chargées à l’affichage et gardées en mémoire seulement, et une vidéo se lit depuis le serveur. Au-dessus, **Tout**, **Albums** et **Dossiers** choisissent ce qui s’affiche : tes albums sur le serveur, ceux partagés avec toi compris, ou les dossiers où se trouvent ses fichiers, comme dans les **Dossiers** d’Immich lui-même ; **Retour** ressort. La clé API a besoin pour cela de **album.read** et **folder.read**, ou de toutes les autorisations. **Verrouillées**, sur Android, montre les photos et vidéos que tu as verrouillées dans Immich : connecte-toi avec l’e-mail et le mot de passe de ton compte Immich (**Se connecter avec e-mail et mot de passe**), ou avec **Se connecter dans le navigateur** sur la page d’Immich (via Authentik, ou comme ton serveur te connecte), puis saisis ton code PIN Immich. Tu te connectes une fois : la connexion est gardée pour l’espace, chiffrée avec sa clé, et ensuite seul le code PIN est demandé. L’e-mail, le mot de passe et le code PIN vont seulement à ton serveur, par Tor là où tout ce qui concerne Immich passe par Tor ; le navigateur ne passe jamais par Tor, alors là Erevos demande d’abord. Pour le navigateur, ton service de connexion doit autoriser l’adresse app.erevos:/immich-callback (app.erevos.plus:/immich-callback dans Erevos+). Le code PIN n’est pas gardé ; quitter **Verrouillées**, ou le verrouillage de l’espace, les verrouille de nouveau aussitôt, et Immich le fait aussi après 15 minutes. **Se déconnecter d’Immich** met fin à la connexion, ici et sur le serveur, comme le bouton panique ; elle figure parmi les appareils des paramètres du compte Immich, où tu peux aussi la retirer. Pas dans la Collection d’un lieu caché. Ce que l’appareil photo a pris avant le mot de passe part dès qu’il entre dans la Collection. Ces copies ne sont pas chiffrées : dans la galerie, toute application qui peut voir tes photos les voit, et de même partout où la galerie les copie, comme Google Photos ; sur Immich, le serveur et qui le gère les voient. Dans la Collection, elles restent chiffrées, et supprimer l’une laisse l’autre. Dans un lieu caché, des copies hors d’Erevos peuvent montrer qu’il existe.
 - **Dans l’application de bureau :** sous Linux, macOS et Windows la Collection marche aussi, ses fichiers chiffrés dans le dossier propre d’Erevos sur l’ordinateur. **+** apporte un fichier de l’ordinateur, chiffré morceau par morceau ; il n’y a pas d’appareil photo. Photos, textes, PDF (dans la visionneuse PDF intégrée), musique et vidéos s’ouvrent seulement dans la mémoire d’Erevos, jamais en copie non chiffrée sur le disque, jusqu’à 1 Go chacun, et musique et vidéos de toute taille, lues morceau par morceau depuis leurs morceaux chiffrés pendant la lecture ; le fichier se ferme, et la musique ou une vidéo s’arrête, quand l’espace se verrouille ou avec le bouton de panique. **Enregistrer sur l’ordinateur** demande d’abord, comme sur le téléphone ; **Ouvrir avec une autre application** n’y est pas.
-- **Dans un navigateur et sur Sailfish OS :** l’app web, sur l’écran d’accueil d’un iPhone aussi, et Erevos sur Sailfish OS ont aussi la Collection. **+** apporte un fichier avec le sélecteur du navigateur, lu et chiffré morceau par morceau, si bien qu’un gros fichier n’est jamais tenu en entier ; ses morceaux sont gardés dans le stockage du navigateur, ou sur Sailfish OS dans le dossier propre d’Erevos. Un navigateur ne donne à un site qu’une place limitée : quand elle manque, rien du fichier n’est gardé, et Erevos le dit. Photos, textes, musique et vidéos s’ouvrent seulement en mémoire, jusqu’à 256 Mo chacun, et se ferment quand l’espace se verrouille ; un PDF n’y est pas affiché : enregistre-le pour le lire avec une autre application. **Enregistrer sur cet appareil** (sur Sailfish OS **Enregistrer sur le téléphone**) demande d’abord ; dans un navigateur il prend jusqu’à 256 Mo, tandis que Sailfish OS écrit dans Téléchargements un fichier de toute taille morceau par morceau. Dans un navigateur, le serveur WebDAV doit laisser entrer l’app web, comme pour les sauvegardes ; Sailfish OS n’a pas de copie sur WebDAV.
+- **Dans un navigateur et sur Sailfish OS :** l’app web, sur l’écran d’accueil d’un iPhone aussi, et {=Erevos} sur Sailfish OS ont aussi la Collection. **+** apporte un fichier avec le sélecteur du navigateur, lu et chiffré morceau par morceau, si bien qu’un gros fichier n’est jamais tenu en entier ; ses morceaux sont gardés dans le stockage du navigateur, ou sur Sailfish OS dans le dossier propre d’Erevos. Un navigateur ne donne à un site qu’une place limitée : quand elle manque, rien du fichier n’est gardé, et Erevos le dit. Photos, textes, musique et vidéos s’ouvrent seulement en mémoire, jusqu’à 256 Mo chacun, et se ferment quand l’espace se verrouille ; un PDF n’y est pas affiché : enregistre-le pour le lire avec une autre application. **Enregistrer sur cet appareil** (sur Sailfish OS **Enregistrer sur le téléphone**) demande d’abord ; dans un navigateur il prend jusqu’à 256 Mo, tandis que Sailfish OS écrit dans Téléchargements un fichier de toute taille morceau par morceau. Dans un navigateur, le serveur WebDAV doit laisser entrer l’app web, comme pour les sauvegardes ; Sailfish OS n’a pas de copie sur WebDAV.
 - **Formats :** sur Android, MP3, AAC et M4A, FLAC, Ogg et Opus, WAV, AMR, MP4, MKV, WebM et 3GP se lisent, même un fichier arrivé sans type, reconnu à la fin de son nom, comme arrivent souvent les fichiers d’autres applis. Dans l’appli de bureau et dans un navigateur, ce que le navigateur en lit : ni 3GP ni AMR.
 - **L’écran de lecture :** touchez la barre de la musique en cours en bas de la Collection, ou **En cours de lecture** sous un fichier de musique, pour sa pochette, son titre, son artiste et son album tels que le fichier les donne (sinon son nom), une barre à toucher ou faire glisser vers un autre point, précédent, lecture ou pause et suivant, **Aléatoire**, **Répéter** (la liste, ou le seul fichier) et la vitesse, de 0.5× à 2×, et la liste, celui en cours marqué : touchez-en un autre pour le lire. Une vidéo, ou une musique de 10 minutes ou plus, reprend là où vous l’avez laissée : le point est gardé dans le catalogue de la Collection, chiffré avec lui, nulle part ailleurs sur le téléphone, et pour cet appareil seulement. La notification et l’écran de verrouillage montrent le titre, l’artiste et la pochette seulement avec **Afficher le titre dans la notification** activé ; sinon seulement **Lecture en cours**.
 - **Sous-titres :** un fichier .srt ou .vtt dans le même dossier qu’une vidéo, à son nom (film.mkv et film.srt, ou film.en.srt), s’affiche comme ses sous-titres, lu depuis ses morceaux chiffrés comme la vidéo ; **Sous-titres activés** en haut les masque, puis les réaffiche.
@@ -4394,7 +4394,7 @@ jours. Pas sur un appareil lié.
    des amis rendent le serveur et son empreinte, mais rien qui se connecte, donc Erevos montre alors la ligne du
    nouveau téléphone, à ajouter d’abord sur le serveur.
 4. **Aussi vers Google Drive :** sur Android, les sauvegardes automatiques peuvent aussi aller vers ton Google Drive,
-   dans un dossier nommé Erevos qu’Erevos y crée, ou seulement là. **Se connecter avec Google**, sous **Aussi vers
+   dans un dossier nommé {=Erevos} qu’Erevos y crée, ou seulement là. **Se connecter avec Google**, sous **Aussi vers
    Google Drive**, dit d’abord ce que Google sait alors, comme le **Google Drive** du premier démarrage : les
    sauvegardes partent chiffrées et Google ne peut pas les lire, mais il sait qui tu es, voit quand l’une arrive et
    quelle taille elle a, et peut le transmettre si on le lui demande ; en INVISIBLE, il dit aussi que la connexion se
@@ -4415,7 +4415,7 @@ jours. Pas sur un appareil lié.
    vont les sauvegardes automatiques, ou dans un dossier que tu donnes avec son nom d’utilisateur et son mot de passe,
    et montre les sauvegardes qui s’y trouvent, les plus récentes d’abord : choisis-en une, tape son mot de passe, et
    elle est restaurée de la même façon, avec ses fichiers venus de là-bas. **Restaurer depuis Google Drive** fait de
-   même avec les sauvegardes de son dossier Erevos, après une connexion avec Google quand les sauvegardes automatiques
+   même avec les sauvegardes de son dossier {=Erevos}, après une connexion avec Google quand les sauvegardes automatiques
    n’y vont pas.
    Pendant la restauration, une barre sous **Restaurer une sauvegarde** montre où elle en est, et sur Android une notification silencieuse avec une barre aussi, comme quand une sauvegarde se fait ; les deux partent quand Erevos se rouvre tel que la sauvegarde l’a.
 
@@ -4474,7 +4474,7 @@ jours. Pas sur un appareil lié.
   qu’elles étaient alors. Les messages arrivés après la sauvegarde et déjà lus n’y sont pas. Une conversation qui a
   continué après la sauvegarde n’ouvrirait plus les nouveaux messages, si bien que chaque discussion restaurée, celle de
   l’espace et celle de chaque lieu caché à son ouverture, ouvre d’elle-même et sans bruit une nouvelle conversation avec
-  chaque contact, à partir des clés les plus récentes qu’il lui a données, et son Erevos continue dedans. Tes messages
+  chaque contact, à partir des clés les plus récentes qu’il lui a données, et son {=Erevos} continue dedans. Tes messages
   qui n’ont encore qu’une marque (✓) repartent tout seuls : les deux téléphones renvoient, une fois, leurs propres
   messages des deux dernières semaines qui n’ont encore qu’un ✓, et l’autre téléphone montre chacun une seule fois, même
   s’il l’avait déjà. Ne repartent pas : les messages programmés pour plus tard, les messages de sécurité et les photos à
@@ -4494,11 +4494,11 @@ jours. Pas sur un appareil lié.
   à faire, ou à quelle heure elle a ouvert une conversation ou donné ses clés pour la dernière fois, pendant un jour
   ensuite.
   Avec un contact
-  dont l’Erevos est plus ancien, demande-lui de nouveau
+  dont l’{=Erevos} est plus ancien, demande-lui de nouveau
   son lien de contact. Avant qu’une discussion restaurée écrive de nouveau, ses conversations sautent au-delà des clés
   qu’elles ont pu utiliser depuis la sauvegarde, si bien qu’aucune clé ne scelle jamais deux messages : une clé qui en
   scellerait deux permettrait à celui qui a gardé les deux paquets de les lire ensemble. Dans un groupe, un membre
-  restauré demande à l’Erevos de l’admin de le remettre dedans, ce qui marche tant que le groupe n’a avancé que de peu ;
+  restauré demande à l’{=Erevos} de l’admin de le remettre dedans, ce qui marche tant que le groupe n’a avancé que de peu ;
   sinon demande à être ajouté de nouveau.
 - [+] **Matrix, XMPP et Nostr :** les comptes de chaque espace et de ses discussions masquées sont dans la sauvegarde. Une
   clé **Nostr** revient avec ses discussions, telles qu’elles étaient. Un compte **XMPP** revient avec sa connexion, ses
@@ -4562,7 +4562,7 @@ jours. Pas sur un appareil lié.
   Un SMS pour plus tard dont l’heure est venue avant la restauration ne part pas tout seul, car le téléphone d’où vient
   la sauvegarde l’a peut-être envoyé : il s’affiche comme non envoyé, et un appui dessus l’envoie ou le supprime. Celui
   dont l’heure est encore à venir part à son heure. Un Erevos plus ancien n’ouvre pas une sauvegarde qui les contient ;
-  une sauvegarde faite par un Erevos plus ancien se restaure comme toujours, sans eux.
+  une sauvegarde faite par un {=Erevos} plus ancien se restaure comme toujours, sans eux.
 - **Ce qui ne revient jamais :** ce qui appartient au téléphone lui-même ne vient avec aucune sauvegarde, donc une
   restauration sur un autre téléphone ne peut pas l’apporter : l’empreinte ou le visage, dont Android garde la clé dans
   la puce de ce téléphone ; les dossiers où Erevos peut écrire, comme celui des sauvegardes automatiques, où Android ne
@@ -4583,7 +4583,7 @@ jours. Pas sur un appareil lié.
   scanner, garde ses discussions et reçoit ce qui est venu depuis ; les messages arrivés sur l’ancien téléphone après
   la sauvegarde restent sur lui seul. Une fois associé de nouveau, ni l’ancien téléphone ni quiconque a la même
   sauvegarde ne l’atteint. Une demande vaut 14 jours, et les appareils d’un lieu caché sont demandés depuis
-  l’intérieur de ce lieu. Un appareil avec un Erevos plus ancien ne montre aucune demande : appuie dessus sur
+  l’intérieur de ce lieu. Un appareil avec un {=Erevos} plus ancien ne montre aucune demande : appuie dessus sur
   **Dissocier cet appareil**, puis associe-le comme la première fois, voir [Appareils associés](#devices). Les
   contacts qui ont cette version cessent d’écrire à tes ordinateurs jusqu’à ce qu’ils soient associés de nouveau : le téléphone leur donne une nouvelle liste de ses appareils qui n’en nomme aucun. Si l’horloge de ce
   téléphone retarde sur celle du téléphone perdu, cette liste disparaît dès qu’ils lui écrivent, et les détails de leur
@@ -4593,7 +4593,7 @@ jours. Pas sur un appareil lié.
   cet ordinateur au téléphone : les discussions que le téléphone a encore restent, avec ce qui est arrivé depuis, et les
   autres disparaissent. Sur le téléphone, dissocie l’appareil qu’il était avant. Fais les sauvegardes sur le téléphone.
 - **Versions :** une sauvegarde ne s’ouvre que dans un Erevos aussi récent que celui qui l’a faite, ou plus. Une
-  sauvegarde faite par un Erevos plus récent est refusée, sans rien changer : mets d’abord Erevos à jour vers la
+  sauvegarde faite par un {=Erevos} plus récent est refusée, sans rien changer : mets d’abord Erevos à jour vers la
   dernière version. Un Erevos d’avant la 6.0.0 dit d’une sauvegarde de la 6.0.0 ou plus récente que ce n’est pas une
   sauvegarde Erevos : mets-le à jour aussi.
 
@@ -4604,7 +4604,7 @@ Le mot de passe de vos sauvegardes peut aller à des amis en morceaux, dans **R�
 et touchez **Donner les morceaux**. Avec les sauvegardes automatiques activées, Erevos vérifie que le mot de passe que
 vous tapez est bien le leur. Avec un serveur dans **Aussi vers un serveur**, les morceaux peuvent contenir aussi son
 adresse, son nom d’utilisateur et son mot de passe, pour qu’on puisse y trouver et ouvrir les sauvegardes avec eux.
-Chaque contact reçoit un message qui dit ce que c’est, et son Erevos garde le morceau à part de la conversation, dans
+Chaque contact reçoit un message qui dit ce que c’est, et son {=Erevos} garde le morceau à part de la conversation, dans
 **Morceaux que vous gardez pour des amis**.
 
 1. **Pour le récupérer :** demandez leurs morceaux à assez d’entre eux. Chacun touche **Afficher le code** à côté du
@@ -4626,7 +4626,7 @@ Chaque contact reçoit un message qui dit ce que c’est, et son Erevos garde le
 - **Ce que cela ne peut empêcher :** assez d’amis ensemble peuvent ouvrir vos sauvegardes s’ils obtiennent aussi le
   fichier : choisissez des personnes qui ne se connaissent pas toutes. Quelqu’un peut se faire passer pour vous, depuis
   un nouveau numéro ou un nouveau compte, pour obtenir les morceaux : un ami ne devrait rendre le sien qu’à vous en
-  personne, ou dans la conversation qu’il a déjà avec vous. Un ami dont l’Erevos est plus ancien que cette version voit
+  personne, ou dans la conversation qu’il a déjà avec vous. Un ami dont l’{=Erevos} est plus ancien que cette version voit
   le message mais ne garde aucun morceau.
 
 **Pourquoi :** une sauvegarde n’est pas plus sûre que son mot de passe, et un mot de passe fort se perd facilement.
@@ -4639,7 +4639,7 @@ masquées, contacts, messages, photos{~, fichiers et Collection| et fichiers}, s
 panique et tes réglages. Aucun serveur n’en garde une copie pour toi, donc rien ne passe tout seul : la sauvegarde le
 porte, scellée avec son mot de passe.
 
-1. **Sur le nouveau téléphone, installe Erevos :** la même version que sur l’ancien, ou une plus récente, car un Erevos
+1. **Sur le nouveau téléphone, installe {=Erevos} :** la même version que sur l’ancien, ou une plus récente, car un {=Erevos}
    plus ancien refuse une sauvegarde faite par un plus récent. Sans internet, l’ancien téléphone peut te le donner,
    voir [Erevos vers un téléphone proche](#give-app).
 2. [~] **Sur l’ancien téléphone, prépare-le :** pour que les SMS du téléphone passent aussi, active **Inclure les SMS dans
@@ -4654,7 +4654,7 @@ porte, scellée avec son mot de passe.
 4. **Apporte-la :** copie la sauvegarde et chaque fichier dont le nom commence comme le sien, tous dans un dossier, sur
    le nouveau téléphone, par câble, carte mémoire ou app cloud. Une sauvegarde sur ton serveur n’a pas besoin d’être
    copiée.
-5. **Sur le nouveau téléphone, restaure :** au premier démarrage, appuie sur **J’ai déjà Erevos sur un autre téléphone**
+5. **Sur le nouveau téléphone, restaure :** au premier démarrage, appuie sur **J’ai déjà {=Erevos} sur un autre téléphone**
    (ou passe le premier démarrage).{~ Sur Android, pour les SMS, laisse Erevos être aussi l’app SMS là-bas.} Puis, sous
    **Réglages** → **Données et appareils** → **Sauvegardes**, appuie sur **Restaurer une sauvegarde** et choisis le
    fichier, ou sur **Restaurer depuis un serveur** et donne l’adresse, le nom d’utilisateur et le mot de passe du
@@ -4682,7 +4682,7 @@ porte, scellée avec son mot de passe.
 - **Appareils associés :** sur le nouveau téléphone, sous **Réglages** → **Données et appareils** → **Appareils
   associés**, appuie sur **Demander une nouvelle association** pour chaque ordinateur ou navigateur qui est encore à
   toi, puis sur **Associer de nouveau** dessus : il garde ses discussions, sans code à scanner. Les appareils d’un
-  lieu caché depuis l’intérieur de ce lieu. Un appareil avec un Erevos plus ancien : appuie dessus sur **Dissocier cet
+  lieu caché depuis l’intérieur de ce lieu. Un appareil avec un {=Erevos} plus ancien : appuie dessus sur **Dissocier cet
   appareil**, puis associe-le au nouveau téléphone comme la première fois. Voir [Sauvegardes](#backup).
 - [~] **La Collection :** elle vient dans les fichiers de la sauvegarde. Une laissée hors des sauvegardes vient seulement de
   son serveur WebDAV, chaque fichier à son ouverture ; une sans l’un ni l’autre reste sur l’ancien téléphone, et
@@ -4875,7 +4875,7 @@ Ensuite :
 3. Supprime toi-même le fichier exporté du téléphone : Erevos garde sa propre copie scellée, mais le fichier que tu as
    enregistré n’est pas scellé.
 
-Pour continuer la conversation dans Erevos, l’autre personne a aussi besoin d’Erevos :
+Pour continuer la conversation dans Erevos, l’autre personne a aussi besoin d’{=Erevos} :
 
 1. Avec **Ajouter un contact**, ajoute-la comme contact par le serveur, comme dans [Discuter par un serveur](#relay).
 2. Ouvre la discussion importée, appuie sur **Continuer dans Erevos** et choisis-la.
@@ -4931,7 +4931,7 @@ discussions importées avec cette personne partent ensemble, quelle que soit leu
 photo, vidéo, message vocal et fichier gardé, à elle seule, chiffrés de bout en bout par ton serveur, et la discussion
 dit que tu l’as partagée.
 
-- **De son côté**, il n’y a rien à faire : son Erevos garde aussitôt les messages, dit dans la discussion qui les a
+- **De son côté**, il n’y a rien à faire : son {=Erevos} garde aussitôt les messages, dit dans la discussion qui les a
   partagés, d’où et combien, et les montre avant les nouveaux, en lecture seule, comme une discussion importée. Les
   photos et fichiers arrivent ensuite à mesure, et sous cette ligne s’affiche combien sont arrivés, **Fichiers : 3 sur
   10**. Les côtés sont inversés : ce que tu as écrit apparaît comme venant de toi, à sa gauche, et dans une discussion à
@@ -4951,12 +4951,12 @@ dit que tu l’as partagée.
   en 12 jours est remis sur le serveur avant d’expirer. Un fichier supprimé de ce téléphone depuis est nommé comme resté
   en arrière.
 - **Où il en est** s’affiche sous ta ligne dans la discussion, **Partage, 40 %**. Touche-la pour **Arrêter le partage**
-  : ce qui attend sur le serveur en est retiré, et son Erevos supprime ce qui est arrivé. Si cette personne supprime les
+  : ce qui attend sur le serveur en est retiré, et son {=Erevos} supprime ce qui est arrivé. Si cette personne supprime les
   discussions, ça s’arrête de la même façon.
-- **Depuis un serveur où leur Erevos ne prend pas de lui-même**, les discussions attendent de leur côté un appui sur leur
+- **Depuis un serveur où leur {=Erevos} ne prend pas de lui-même**, les discussions attendent de leur côté un appui sur leur
   ligne ; elle dit alors où elles en sont, **Réception, 40%**, et ta ligne dit **Partage · son téléphone le récupère**.
   Si elles n’ont pas pu être prises, les deux téléphones le disent et le leur vibre deux fois : ils appuient pour
-  réessayer. Les prendre là-bas sans Tor montre à ce serveur leur adresse internet, et Erevos le dit d’abord.
+  réessayer. Les prendre là-bas sans Tor montre à ce serveur leur adresse internet, et {=Erevos} le dit d’abord.
 - **Un Erevos plus ancien** reçoit à la place un fichier, **Discussion depuis Telegram.json**, avec les messages dedans
   en texte, et aucune des photos ni aucun des fichiers.
 
@@ -5118,13 +5118,13 @@ appareils. Chaque appareil associé a ses propres clés, que le téléphone sign
 donne à ses contacts. Les contacts sur cette version écrivent alors aussi à chaque appareil, chiffré de bout en bout, si
 bien qu’il reçoit leurs messages même téléphone éteint ; pour ceux sur des versions plus anciennes, le téléphone
 transmet à l’ordinateur ce qui arrive, et scelle pour eux ce que l’ordinateur écrit. Les contacts voient le même compte
-et le même numéro de sécurité, quelle que soit la version d’Erevos qu’ils ont.
+et le même numéro de sécurité, quelle que soit la version d’{=Erevos} qu’ils ont.
 
 **Pourquoi :** chaque appareil a ses propres clés, jamais une copie de celles du compte : Erevos n’a pas de serveur qui
 pourrait couper un appareil perdu, donc un appareil n’est jamais plus qu’une entrée dans une liste que le téléphone
 signe, et le dissocier suffit. La liste a toujours quatre places, celles qu’aucun appareil n’occupe contenant des clés
 faites pour rien, pour que les contacts ne puissent pas savoir combien d’appareils tu as. Et avec le téléphone comme
-compte, les contacts sur n’importe quel Erevos plus ancien te joignent comme avant.
+compte, les contacts sur n’importe quel {=Erevos} plus ancien te joignent comme avant.
 
 Pour associer un ordinateur :
 
@@ -5184,7 +5184,7 @@ dit, avec **Réessayer**, et jamais les mots de l’erreur elle-même, qui pourr
   réagissent, et les changements qu’ils font aux contacts ; celui qui a manqué le premier message d’un autre en reçoit
   un nouveau un jour ou plus après. Un ordinateur resté éteint plus longtemps que le serveur ne garde les messages (14
   jours), ou qui a manqué le premier message d’un contact pour lui, reçoit quand même ce que ce contact écrit ensuite :
-  son Erevos recommence avec lui un jour ou plus après, puis de moins en moins souvent, jusqu’à ce qu’il réponde. Après
+  son {=Erevos} recommence avec lui un jour ou plus après, puis de moins en moins souvent, jusqu’à ce qu’il réponde. Après
   qu’un contact t’a supprimé et ajouté de nouveau, l’ordinateur recommence aussi avec ses appareils.
 - Les **photos et fichiers** qui arrivent restent sur le serveur jusqu’à ce que le téléphone et l’ordinateur les aient
   pris tous les deux ; ensuite le téléphone les y supprime. Ceux que l’ordinateur ne prend jamais partent quand il est
@@ -5235,7 +5235,7 @@ dit, avec **Réessayer**, et jamais les mots de l’erreur elle-même, qui pourr
   voient rien de nouveau : toi, comme avant, dont les messages de groupe arrivent dans une autre file d’attente. Le
   déplacement demande les deux allumés et le serveur, et les groupes publics restent sur le téléphone (quitte-les
   d’abord). Pour dissocier cet ordinateur, ramène d’abord les groupes sur le téléphone. S’il est perdu, dissocie-le quand même : les
-  groupes apparaissent alors comme quittés sur le téléphone. Un ordinateur avec un Erevos plus ancien ne peut pas les garder.
+  groupes apparaissent alors comme quittés sur le téléphone. Un ordinateur avec un {=Erevos} plus ancien ne peut pas les garder.
 - **Les discussions masquées et les seconds mots de passe** ne partent jamais avec l’association de l’espace : chacun
   s’associe à part, depuis l’intérieur. Pour un emplacement de discussions masquées : sur l’ordinateur, ouvre cet
   emplacement avec son PIN, neuf et vide comme le laisse un nouveau PIN ; il reçoit tout seul sa propre file d’attente sur le serveur, sur le même serveur que tes discussions ; puis appuie sur **Appareils associés** sous sa liste, et sur
@@ -5259,7 +5259,7 @@ dit, avec **Réessayer**, et jamais les mots de l’erreur elle-même, qui pourr
   téléphone du contact éteint, et pour le contact elles ressemblent aux discussions d’un téléphone qui n’a jamais
   associé d’appareil. Une discussion déplacée dans les discussions masquées sur le téléphone quitte l’ordinateur.
   Déplacée dans les discussions masquées, ou hors d’elles vers tes discussions, une discussion n’écrit qu’au téléphone
-  du contact, comme le fait un Erevos plus ancien, jusqu’à ce qu’elle retourne là où elle a été créée : son Erevos est
+  du contact, comme le fait un {=Erevos} plus ancien, jusqu’à ce qu’elle retourne là où elle a été créée : son {=Erevos} est
   prévenu d’abord, pour que ses appareils cessent d’écrire aux tiens, et il peut en déduire que la discussion a cessé de
   connaître les appareils associés : si elle lui avait donné la liste de tes appareils, qu’elle est partie dans les
   discussions masquées. Un espace qu’ouvre un second mot de passe ne s’associe que de l’intérieur, à des appareils à
@@ -5356,8 +5356,8 @@ reçoit l’ordre, pourrait envoyer du code modifié. Erevos ne prend pas ce cod
   depuis l’écran d’accueil). Quand des messages arrivent, ou qu’un appel sonne, ton serveur envoie un push par Apple, et
   Erevos affiche combien de messages sont arrivés depuis la dernière fois que tu l’as ouvert (**3 nouveaux messages**),
   ou **Appel** quand seul un appel a sonné, dans la langue de l’app, rien de plus. Le nombre est chiffré pour ton
-  iPhone : Apple voit quand quelque chose arrive pour ton iPhone, et qu’il utilise Erevos, jamais quoi ni de qui. Avec
-  un serveur ou l’Erevos d’un expéditeur antérieur à la version 2.0.0, ou un message que d’autres téléphones ont porté
+  iPhone : Apple voit quand quelque chose arrive pour ton iPhone, et qu’il utilise {=Erevos}, jamais quoi ni de qui. Avec
+  un serveur ou l’{=Erevos} d’un expéditeur antérieur à la version 2.0.0, ou un message que d’autres téléphones ont porté
   jusqu’au serveur, il n’y a pas de nombre : Erevos affiche **Nouveau message**, ou **Nouveaux messages** une fois que
   d’autres sont arrivés, jusqu’à ce que tu l’ouvres. Elles sont propres à chaque espace, jamais pour les discussions
   masquées, et ton serveur doit être configuré pour les envoyer. Elles arrivent aussi pour la file d’attente propre à
@@ -5439,7 +5439,7 @@ messages et ses réglages scellés de la même façon.
 ## Mises à jour {#updates}
 
 Erevos ne demande les mises à jour à GitHub que quand tu appuies sur le bouton, comme dans Fasouli : une
-vérification régulière dirait à GitHub, chaque jour, que ce téléphone ou cet ordinateur a Erevos. Sur Android, il te
+vérification régulière dirait à GitHub, chaque jour, que ce téléphone ou cet ordinateur a {=Erevos}. Sur Android, il te
 prévient aussi quand une nouvelle version sort, sans demander à GitHub, comme le dit **Prévenu quand une nouvelle
 version sort** plus bas. Pour mettre à jour :
 
@@ -5573,9 +5573,9 @@ voir [Sauvegardes](#backup). Une mise à jour garde tout, mais une sauvegarde co
   dans l’appli.
 - **Android, la première fois depuis la page des versions :** un Erevos compilé sur un ordinateur pour des tests est
   signé avec une autre clé, et Android refuse de s’installer par-dessus (**Application non installée**). Fais une
-  sauvegarde, désinstalle Erevos, installe celui de la page des versions et restaure la sauvegarde. Après cela, chaque
+  sauvegarde, désinstalle {=Erevos}, installe celui de la page des versions et restaure la sauvegarde. Après cela, chaque
   mise à jour s’installe par-dessus.
-- **Erevos depuis F-Droid**, une fois qu’il y sera, est mis à jour par F-Droid : ses **Mises à jour** montrent la
+- **{=Erevos} depuis F-Droid**, une fois qu’il y sera, est mis à jour par F-Droid : ses **Mises à jour** montrent la
   version et le disent, sans **Rechercher des mises à jour**. Il est signé avec la même clé que l’Erevos de la page
   des versions : F-Droid recompile chaque version depuis son code et ne distribue le fichier signé de la page des
   versions que si sa propre compilation en sort identique. Ainsi chacun s’installe par-dessus l’autre, et tout reste :
@@ -5590,18 +5590,18 @@ voir [Sauvegardes](#backup). Une mise à jour garde tout, mais une sauvegarde co
 
 ## Erevos vers un téléphone proche {#give-app}
 
-Sans internet, un téléphone Android avec Erevos peut le donner à un téléphone à côté, dans **Réglages** → **Général**
+Sans internet, un téléphone Android avec {=Erevos} peut le donner à un téléphone à côté, dans **Réglages** → **Général**
 → **Donner Erevos à un téléphone proche** (aussi dans **Mises à jour**). Les deux téléphones doivent être sur le même
 Wi-Fi, ou l’autre sur le point d’accès de celui-ci : activez d’abord le point d’accès dans les réglages d’Android.
 
 1. **Sur le téléphone qui donne :** touchez **Démarrer**. Un code QR s’affiche, avec la taille du paquet, et dessous
    les adresses à taper plutôt dans un navigateur.
-2. **Sur un téléphone sans Erevos :** scannez le code avec son appareil photo. Son navigateur ouvre une page, servie
+2. **Sur un téléphone sans {=Erevos} :** scannez le code avec son appareil photo. Son navigateur ouvre une page, servie
    par le téléphone qui donne, avec **Télécharger Erevos** : téléchargez-le et ouvrez le fichier, et Android
    l’installe. La première fois, Android demande d’autoriser l’installation d’apps depuis ce navigateur. La page
    montre le SHA-256 du paquet et celui de son certificat : ils doivent être ceux que montre le téléphone qui donne
    sous **À comparer**.
-3. **Sur un téléphone avec un Erevos plus ancien :** ouvrez plutôt **Réglages** → **Général** → **Mises à jour** →
+3. **Sur un téléphone avec un {=Erevos} plus ancien :** ouvrez plutôt **Réglages** → **Général** → **Mises à jour** →
    **Depuis un téléphone proche** et photographiez le code. Erevos télécharge le paquet et n’ouvre l’installateur
    d’Android que si son SHA-256 est celui du code, que c’est Erevos, signé du même certificat que l’Erevos qui s’y
    trouve, et plus récent.
@@ -5612,8 +5612,8 @@ Wi-Fi, ou l’autre sur le point d’accès de celui-ci : activez d’abord le p
 - **Ce qu’il ne peut vérifier pour vous :** le navigateur ne fait que télécharger. Un téléphone avec un Erevos modifié
   montrerait son propre certificat ; dès que vous avez internet, comparez donc le certificat avec celui du site ou de
   la page des versions d’Erevos. Erevos lui-même, dans **Mises à jour**, refuse un paquet signé autrement.
-- **Pas depuis un magasin :** un Erevos installé en plusieurs parties, comme le font certains magasins, ne peut pas
-  être donné en entier et le dit. L’Erevos de F-Droid, signé avec la même clé, se donne comme n’importe quel autre,
+- **Pas depuis un magasin :** un {=Erevos} installé en plusieurs parties, comme le font certains magasins, ne peut pas
+  être donné en entier et le dit. L’{=Erevos} de F-Droid, signé avec la même clé, se donne comme n’importe quel autre,
   mais le dit sur son écran et sur la page : sur l’autre téléphone aussi, seul F-Droid le mettra ensuite à jour, et un
   Erevos là-bas qui ne vient pas de F-Droid demande avant de l’installer. L’Erevos de F-Droid ne prend rien dans
   **Mises à jour** : F-Droid le met à jour.
@@ -5654,7 +5654,7 @@ Erevos dit clairement ce qu’il protège et ce qu’il ne protège pas, pour l�
 | **Compte, numéro de téléphone, e-mail** | Aucun n’est nécessaire. Les contacts sont des paires de files d’attente à sens unique sur un serveur. | |
 | **Les contacts et leurs noms, clés, réglages de serveur, apparence** | Scellés sur le téléphone avec la clé de chaque espace. | |
 | **Messages par un serveur** | Chiffrés de bout en bout : PQXDH avec ML-KEM-768 pour commencer, puis le double ratchet. Le serveur ne peut pas les lire, et une fois que les deux téléphones ont reçu un message l’un de l’autre, il ne peut pas non plus les distinguer par conversation : chacun est scellé une fois de plus pour le téléphone auquel il va. Il voit lesquels sont des messages que quelqu’un lit, lesquels sont des échanges entre téléphones, et lesquels sont des appels qui sonnent, comme chacun le dit. Pas encore audité. | Un audit externe. |
-| **Messages vers un téléphone à proximité** | Chiffrés de bout en bout, comme par le serveur. Qui écoute à proximité peut savoir que des téléphones Erevos sont proches l’un de l’autre, et quand et combien ils envoient ; sur le même Wi-Fi, quiconque s’y trouve le peut aussi, et par Wi-Fi Direct, quiconque rejoint le Wi-Fi propre aux téléphones. Tant que le téléphone de ton contact n’est pas connu, les autres téléphones Erevos reliés à proximité reçoivent tes messages courts, scellés. | |
+| **Messages vers un téléphone à proximité** | Chiffrés de bout en bout, comme par le serveur. Qui écoute à proximité peut savoir que des téléphones {=Erevos} sont proches l’un de l’autre, et quand et combien ils envoient ; sur le même Wi-Fi, quiconque s’y trouve le peut aussi, et par Wi-Fi Direct, quiconque rejoint le Wi-Fi propre aux téléphones. Tant que le téléphone de ton contact n’est pas connu, les autres téléphones {=Erevos} reliés à proximité reçoivent tes messages courts, scellés. | |
 | **Messages portés par d’autres téléphones** | Scellés deux fois : de bout en bout pour ton contact, et pour son serveur. Un téléphone qui en porte un voit vers quel serveur il va, quand, et sa taille ; pas de qui il vient ni pour qui il est. Son serveur voit vers quel serveur il va, et ce serveur voit le serveur du porteur, pas son téléphone. Gardés scellés sur le téléphone, trois jours au plus : ceux des autres dans un fichier du téléphone, dont la taille montre à peu près combien il y en a ; les tiens dans ton espace, scellés avec sa clé. Les discussions masquées ne sont jamais portées. | |
 | **Messages par LoRa** | Chiffrés de bout en bout, comme par le serveur. Quiconque a une radio, à des kilomètres, peut savoir que la tienne émet, quand et combien, et son signal peut être suivi jusqu’à l’endroit où elle se trouve. Erevos empêche ta radio de dire son nom et où elle est (rôle Client hidden, GPS coupé, pas de position fixe) sauf si tu le permets ; elle répond quand même à une radio qui demande son nom. Chaque Erevos sur le mesh reçoit tes messages LoRa, scellés. | Régler le nom de la radio depuis Erevos. |
 [~] | **Messages par SMS, quand rien d’autre ne marche** | Chiffrés de bout en bout, comme par le serveur, dans des SMS de données cachés. Désactivé sauf si tu l’actives. L’opérateur voit quel numéro a écrit à quel autre, quand, et combien de SMS ; jamais ce qui a été écrit. Chacun coûte ce que coûte un SMS. | |
@@ -5666,7 +5666,7 @@ Erevos dit clairement ce qu’il protège et ce qu’il ne protège pas, pour l�
 | **Contacts gardés seulement dans Erevos** | Scellés avec la clé de l’espace, ou avec celle des discussions masquées pour les leurs, dans un seul fichier pour tous les espaces dont la taille montre à peu près combien il y en a en tout, pas à qui ils sont ; leurs photos chacune dans un fichier à elle. Jamais dans les contacts d’Android. Un fichier .vcf enregistré à partir d’eux, ceux des discussions masquées aussi, est hors d’Erevos, non chiffré. Les appels{~ et SMS} vers eux passent par le téléphone, et s’affichent dans son historique des appels{~ et ses SMS}. | |
 [~] | **Appels téléphoniques** | Des appels téléphoniques ordinaires : l’opérateur téléphonique les achemine et peut écouter, comme avec toute appli de téléphone. Android garde l’historique des appels, non scellé par Erevos, comme pour toute appli de téléphone ; Erevos le lit, ainsi que les favoris, pour les afficher, n’en supprime que les appels que tu supprimes, et n’en garde aucune copie. La SIM choisie pour chaque numéro est scellée dans l’espace ; les réponses rapides, et ce qui est bloqué (préfixes, identifiants de groupe et horaires seulement, les mêmes pour tous les espaces), sont gardés sur le téléphone, non scellés. | |
 | **Discussions importées** | Scellées dans l’espace où elles ont été amenées, leurs photos et fichiers aussi, chacun en morceaux comme l’est le fichier d’une discussion. La taille du fichier, et le nombre de morceaux, disent à peu près combien a été importé, pas où. | Les photos et fichiers de Viber, et les fichiers de plus de 4 Go. |
-| **Historique des messages** | Gardé sur le téléphone, scellé dans son espace, sans limite, dans des pages de même taille mêlées pour tous les espaces. Seule la place que tout cela prend se voit, pas l’espace auquel il appartient. La suppression sur les deux téléphones, et les messages éphémères, reposent sur l’Erevos de l’autre téléphone. | |
+| **Historique des messages** | Gardé sur le téléphone, scellé dans son espace, sans limite, dans des pages de même taille mêlées pour tous les espaces. Seule la place que tout cela prend se voit, pas l’espace auquel il appartient. La suppression sur les deux téléphones, et les messages éphémères, reposent sur l’{=Erevos} de l’autre téléphone. | |
 | **Messages à proximité** | Ouverts seulement dans l’espace qui a le contact. Un message pour un autre espace attend en mémoire, six heures au plus, jusqu’à ce que cet espace s’ouvre. Un message pour des discussions masquées ne s’ouvre que tant qu’elles sont ouvertes, ou reçoivent fermées, et l’espace n’apprend jamais qu’un de leurs contacts est à proximité. | |
 | **Messages vocaux** | Chiffrés de bout en bout par le serveur ou à proximité, en morceaux : le serveur, ou qui écoute à proximité, peut savoir à peu près la durée de chacun. Chaque son est scellé dans un fichier à lui ; le nombre de fichiers, et leurs tailles, montrent à peu près combien il y en a de gardés, pas dans quel espace. Déscellé dans le cache seulement pendant sa lecture. | Des fichiers sonores tous de la même taille. |
 | **Photos et fichiers** | Chiffrés de bout en bout, par le stockage de fichiers du serveur, en morceaux d’une même taille : le serveur voit combien et quand, donc à peu près quelle taille. Ton serveur voit ton adresse, comme pour les messages ; le contact les prend par son propre serveur. Les photos perdent leur lieu, leur téléphone et leur heure, sauf si elles sont envoyées comme fichier ; un fichier garde ce qu’il dit à l’intérieur. Scellés sur le téléphone dans leurs morceaux, affichés depuis la mémoire. Les copies enregistrées sont hors d’Erevos. Les sauvegardes les contiennent, scellés avec le mot de passe de la sauvegarde, dans des fichiers à part. | |
@@ -5688,7 +5688,7 @@ Ce que garde le serveur derrière Erevos (lphl.nekten.eu), et ce qui lui a été
 version, donc elle est signée avec la version, comme l’appli.
 
 **Demandes des autorités.** À la date de cette version : aucune. Aucune autorité, aucun tribunal ni aucune entreprise
-n’a demandé de données sur quiconque utilise Erevos, et personne n’a été prié de garder le silence sur une telle
+n’a demandé de données sur quiconque utilise {=Erevos}, et personne n’a été prié de garder le silence sur une telle
 demande. Si ce paragraphe disparaît un jour, ou ne dit plus « aucune », prends-le comme un signe. **Pourquoi :** une
 demande accompagnée d’un ordre de garder le silence ne peut pas être dite, mais une phrase qui cesse d’être écrite peut
 se remarquer. Cela ne fonctionne que tant qu’elle est renouvelée : chaque version la redit.
@@ -5761,7 +5761,7 @@ ont été largement utilisés pour écrire le code et les textes, toujours sur l
 d’azzinder.
 
 Les parties faites par d’autres gardent leurs propres auteurs et leurs propres licences, voir
-[Fait avec l’open source des autres](#about). Les textes complets viennent avec le code source d’Erevos :
+[Fait avec l’open source des autres](#about). Les textes complets viennent avec le code source d’{=Erevos} :
 `AUTHORS.md`, `CREDITS.md` et le dossier `LICENSES`. Chaque copie d’Erevos contient aussi le fichier `NOTICES.txt`, avec la licence d’Erevos, `AUTHORS.md` et chaque paquet dont Erevos est fait, chacun avec le texte de sa licence : dans l’app Android, dans le dossier des apps pour ordinateur et Sailfish, et dans l’app web à l’adresse `/NOTICES.txt`. La licence elle-même est sur
 [gnu.org](https://www.gnu.org/licenses/agpl-3.0.html).
 
@@ -5828,8 +5828,8 @@ nouveau mot de passe avec **Changer le mot de passe**.
 
 ### Un code de contact n’a pas été ajouté.
 
-Un contact sur un autre serveur a besoin d’un lien avec la clé de ce serveur, ce qu’ont les liens d’un Erevos à jour : la
-ligne sous la discussion nomme ce serveur. Un code d’un Erevos plus ancien n’a pas de clés et est refusé : demandes-en un
+Un contact sur un autre serveur a besoin d’un lien avec la clé de ce serveur, ce qu’ont les liens d’un {=Erevos} à jour : la
+ligne sous la discussion nomme ce serveur. Un code d’un {=Erevos} plus ancien n’a pas de clés et est refusé : demandes-en un
 nouveau.
 
 ### Le serveur peut-il lire mes messages ?

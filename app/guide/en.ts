@@ -67,7 +67,7 @@ These are the main parts, each with its maker and its licence:
 - **Electron** (Electron contributors; MIT): the computer app.
 - **Inter fonts** (Rasmus Andersson and the Inter Project Authors; SIL Open Font License 1.1): the app's typefaces.
 
-The full list, every package with its licence, is in the file \`CREDITS.md\` that comes with Erevos's source code.
+The full list, every package with its licence, is in the file \`CREDITS.md\` that comes with {=Erevos}'s source code.
 
 **Why:** because their makers gave their work freely and asked to be named, and because you should be able to see what
 Erevos is made of.
@@ -118,7 +118,7 @@ steps are done.
 
 - **The name:** it is not a user name: no one searches for it, and it need not be unique. It goes, encrypted, only to
   those you add, and **My name** under Settings → Privacy and security changes it.
-- **Moving from another phone:** on Android, **Move it here**, beside **I already have Erevos on another phone** on the
+- **Moving from another phone:** on Android, **Move it here**, beside **I already have {=Erevos} on another phone** on the
   first screen, skips the name{~ and the modules}, which the backup brings. The space opens, **Open Backups** restores
   it (see [Moving to a new phone](#new-phone)), and the steps go on without **How visible are you?**, which the backup
   brings too: the permissions, then the fingerprint and where automatic backups go, which stay with each phone; a
@@ -318,7 +318,7 @@ with chats.
   **Remind me** or **Add to reminders** above the chats. A calendar file is read on the phone only, never sent anywhere.
   A time set in another time zone is shown in yours; when the phone does not know the zone, the event says so, to check
   its time, and it is added only on its own tap. In a chat, **+** → **Reminder** sends the contact a reminder as a
-  calendar file: write what, pick when, and tap **Send**; it reminds them only if they add it, in Erevos or in their
+  calendar file: write what, pick when, and tap **Send**; it reminds them only if they add it, in {=Erevos} or in their
   calendar.
 - **At its time**, on Android, the phone shows a notice, **Reminder** (or **3 reminders**) – "Open Chat with myself to
   read it", never what it says, with Erevos closed and locked too; tapped, it opens Chat with myself, after the
@@ -446,12 +446,12 @@ an update every module stays on, as before, until you change them.
 - **Kept on the phone:** the choice is for this phone, the same in every space, and kept outside the spaces, as the
   icons are, since the Phone may open without the password.
 
-**Why:** not everyone wants all of it. Someone who uses Erevos only as a phone, or only for Nostr, gets an app that
+**Why:** not everyone wants all of it. Someone who uses {=Erevos} only as a phone, or only for Nostr, gets an app that
 does only that, and a phone that does not wait in the background for messages that never come.
 
 ## Chat with a nearby phone {#nearby}
 
-While a space is open, on any screen, Erevos looks for other Erevos phones around it, over Bluetooth and, where the
+While a space is open, on any screen, Erevos looks for other {=Erevos} phones around it, over Bluetooth and, where the
 phone has it, Wi-Fi Aware, and on the Wi-Fi it is on, phones and computers alike. No internet, SIM or Wi-Fi network is
 needed. It carries messages to your contacts, end-to-end encrypted like those through the server.
 
@@ -481,10 +481,10 @@ It looks only once **Look for phones nearby** is on, under **For advanced users*
   internet, stay. Anyone on that Wi-Fi can tell an Erevos app is there, not whose. A computer's firewall must let port
   47905 in (UDP and TCP). To stop it, turn off **Find Erevos on the same Wi-Fi** under **For advanced
   users** → **Nearby, with no internet**, on **Add a contact**.
-- **A Wi-Fi of their own (Android 10 and later):** with no Wi-Fi in common, two Erevos phones near each other make a
+- **A Wi-Fi of their own (Android 10 and later):** with no Wi-Fi in common, two {=Erevos} phones near each other make a
   small Wi-Fi of their own (Wi-Fi Direct) and talk over it as on the same Wi-Fi: faster than Bluetooth, and a call
   goes over it with no internet. It asks nothing; each phone stays on its own Wi-Fi too where it can. Anyone near can
-  tell an Erevos phone is there, and could join that small Wi-Fi, getting only sealed bytes. It needs **Find Erevos
+  tell an {=Erevos} phone is there, and could join that small Wi-Fi, getting only sealed bytes. It needs **Find Erevos
   on the same Wi-Fi** on; to stop it alone, turn off **Make a Wi-Fi with phones nearby** below it.
 - **On a Samsung phone** **Look with Wi-Fi Aware** and **Make a Wi-Fi with phones nearby** are off until you turn
   them on: while an app uses them, Samsung asks to turn off its own sharing. Bluetooth and the same Wi-Fi work without
@@ -494,7 +494,7 @@ It looks only once **Look for phones nearby** is on, under **For advanced users*
   the server.
 - **With a server as well,** each message also goes through it, so nothing is lost if the link drops; the copy that
   comes second is not shown again. If the server cannot be reached, the copy nearby is the one that counts.
-- **Carried by other phones:** when the server cannot be reached and your contact is not near, the Erevos phones nearby
+- **Carried by other phones:** when the server cannot be reached and your contact is not near, the {=Erevos} phones nearby
   also take your message sealed for your contact's server. Each keeps it, three days at most, gives it to two more
   phones at most that it meets, and hands it to that server through its own server once it can; so does yours. They
   cannot read it, nor tell who it is from or for: they see only the server's address. It stays when Erevos closes,
@@ -502,7 +502,7 @@ It looks only once **Look for phones nearby** is on, under **For advanced users*
   turn off **Carry messages for others** under **For advanced users** → **Nearby, with no internet**, on **Add a contact**,
   and only for servers on the internet over TLS (wss://): a stranger nearby never has your phone, or your server, reach
   one on a local network or on the phone itself. Your own messages are carried by the phones nearby that have it on.
-- **Brought by other phones:** the other way round, when your phone has no internet, an Erevos phone beside it that
+- **Brought by other phones:** the other way round, when your phone has no internet, an {=Erevos} phone beside it that
   has internet, and carries for others, takes what waits for you on your server and hands it over nearby. Erevos asks
   once about each such phone, a contact's too, as a stranger can pass on a contact's messages to seem to be them, and
   only while it is in front: **A phone near you has internet. Should it bring your messages?** That phone learns which
@@ -531,9 +531,9 @@ of their contacts is near; and on the air their messages look like the space's. 
 carried, and never go over LoRa{~ or by SMS}.
 
 **Bluetooth that cannot be followed:** what your phone sends out over Bluetooth for others to find it says only
-that a phone with Erevos is near, with a random number that changes every nine to twelve minutes, and on Android 8
+that a phone with {=Erevos} is near, with a random number that changes every nine to twelve minutes, and on Android 8
 and later from an address that changes with it. So someone listening in one place and then in another cannot tell
-that it is the same phone, from Erevos at least. Links that are up stay up. Phones with an older Erevos find yours,
+that it is the same phone, from Erevos at least. Links that are up stay up. Phones with an older {=Erevos} find yours,
 and yours them, as before.
 
 ## Over a LoRa radio {#lora}
@@ -563,7 +563,7 @@ radio, and on Android only.
   only when nothing else does. Voice messages, photos and files wait in the chat, marked **Waiting**, and go by
   themselves once the server or a phone nearby can take them; calls need one of those too. The first message to a
   contact takes longer, as it holds the keys.
-- **Marks:** when your message came to them over LoRa, their Erevos says so over LoRa too, so **✓✓** shows; **Read**
+- **Marks:** when your message came to them over LoRa, their {=Erevos} says so over LoRa too, so **✓✓** shows; **Read**
   comes with their next message.
 - **What became of it:** press and hold a message that went over LoRa: its menu says what your radio told: it waits on
   the radio, it was sent, another radio passed it on, or no radio passed it on after three tries, or it could not be
@@ -576,8 +576,8 @@ radio, and on Android only.
   through the server and over LoRa. Their phone shows it once, whichever way it came first.
 - **When the radio restarts** with new settings, what waits goes by itself once it is linked again.
 - **Spare pieces, and long texts packed:** a message of two pieces or more goes with spare pieces after it, one for
-  every four, so your contact's Erevos makes up pieces lost on the way, with nothing sent again; they take a little
-  more air time. A long text goes packed, smaller and with nothing lost, to a contact whose Erevos reads packed
+  every four, so your contact's {=Erevos} makes up pieces lost on the way, with nothing sent again; they take a little
+  more air time. A long text goes packed, smaller and with nothing lost, to a contact whose {=Erevos} reads packed
   messages, so it takes fewer pieces, or fits at all; a short one goes as it is.
 - **To every radio in reach:** each message is heard by every radio around, and passed on by the Meshtastic radios, as
   Meshtastic does. Every Erevos tries it; only your contact's opens it. Nothing is carried for others over LoRa, but within an outing, see [Outings](#outing).
@@ -785,7 +785,7 @@ email to reach you: whoever has your contact link can write to your queue, and o
    stays off; in hidden chats and in the web app nothing looks. Under **If it is not found** the page has the other
    ways for someone beside you: a QR code for their camera, which is an invite where your server lets this phone invite
    and your contact link otherwise; **Show a code of 8 digits**, which they type as in 6; **Scan theirs** and **Type
-   their code**, for theirs; and, on Android, **No Erevos on their phone?**, which hands them the app itself. The QR
+   their code**, for theirs; and, on Android, **No {=Erevos} on their phone?**, which hands them the app itself. The QR
    code there shows small; a tap shows it large.
    Each phone shows the name the other's owner gave themselves in place of **A phone was found**, and with several
    phones beside you **Who is beside you?** lists them first: a phone tells its name, encrypted, only to the phones
@@ -797,13 +797,13 @@ email to reach you: whoever has your contact link can write to your queue, and o
    a QR code**.
 5. **They are far away**, for someone who is not with you: the page makes an invite, one link for one person, inside a message
    ready to send. Tap **Send invite** and choose the app it goes with (in a browser and on a computer, **Copy the
-   invite**), or **Its QR code** to show it as a code. They tap the link: with Erevos on their phone it opens there,
+   invite**), or **Its QR code** to show it as a code. They tap the link: with {=Erevos} on their phone it opens there,
    and with none the link first shows where to get it. Their phone then joins your server with access of its own,
    typing nothing, and you are each other's contacts. The page says how far things are, **The invite is ready**,
    **Waiting for them to open it**, **You are connected**, and you may leave it meanwhile: once their phone has
    joined, they show in your chats. More about invites is in Inviting someone new, below. Where this phone can make no
    invite, with no server yet, in hidden chats or on a linked computer, the page gives your contact link to send
-   instead: they open it in Erevos, or paste it under **I have their code**. On the page the link in the message shows
+   instead: they open it in {=Erevos}, or paste it under **I have their code**. On the page the link in the message shows
    short, its middle left out; what is sent, copied or shown as a QR code is always the whole link.
 6. **I have their code**, for what they gave you. Type the 8 digits their phone shows under **They are beside me** → **Show a
    code of 8 digits**, beside you or said on a call: each phone then has the other as a contact. The code itself never
@@ -815,14 +815,14 @@ email to reach you: whoever has your contact link can write to your queue, and o
    adds them at once. On a computer, on Sailfish OS and in the web app, **Scan their QR code** asks for a photo of it;
    on an iPhone it offers the camera too. Hidden chats have this page too.
 7. **My link**, under the three, is this phone's own QR code and contact link. Let the other phone scan the code with
-   its camera, then open the link in Erevos. The **Add a contact** screen shows what it holds: tap **Add to chat**
+   its camera, then open the link in {=Erevos}. The **Add a contact** screen shows what it holds: tap **Add to chat**
    only if you scanned it yourself. **Add and connect to one of my contacts** adds them too, linked to the contact you
    choose, whose name the chat takes. The code is short, so any camera reads it. Whoever scans it answers with their
    own contact link, and then this phone writes to them first. The code is new each time the page opens, and good
    once: the first to scan it is a contact at once; anyone who scans it after, or takes the link you share, writes a
    message request first. **Large QR code, for no internet** shows the whole code instead, which works nearby with no
    internet, and **Small QR code** goes back. **Share**, under it, sends a short link that any app lets you tap; on
-   Android it opens Erevos, which asks before it takes it. To add someone with their contact QR code, your phone needs
+   Android it opens {=Erevos}, which asks before it takes it. To add someone with their contact QR code, your phone needs
    a server first. This QR code works only when both phones have a server, as the page says: otherwise use **They are beside me**,
    or an invite from **They are far away**. **Scan theirs** and **From a photo of their QR code**, under it, read the other
    phone's code from here. Touch works too: while the small contact QR code shows and NFC is on, on Android, the other
@@ -888,7 +888,7 @@ runs the server can take any one phone out alone.
 - **Taking a phone out:** whoever runs the server deletes its line in the server's file of tokens: it can no longer use
   the server, while the phones it invited keep theirs. When it ever had the server's token, they also change that token,
   so it cannot come back with it. Phones with tokens of their own go on as they are: only a phone with the old token
-  still typed in (not opened since, or with an older Erevos) needs the new one.
+  still typed in (not opened since, or with an older {=Erevos}) needs the new one.
 - **Hidden chats** keep the server token typed in for them: trading it at the same moment as the space's would show the
   server that they are this phone's. When the server's token changes, type the new one under their **For advanced users**.
 
@@ -899,7 +899,7 @@ cannot bring others in.
 
 ### Inviting someone new
 
-One QR code or link brings someone new in: their phone joins Erevos on your server, with access of its own, typing
+One QR code or link brings someone new in: their phone joins {=Erevos} on your server, with access of its own, typing
 nothing, and you are each other's contacts at once, with no message request.
 
 - **To invite:** on the home screen, tap the round **Invite** button at the bottom, beside **Add a contact**, or, on **Add a contact**, tap **They are far away**.
@@ -911,9 +911,9 @@ nothing, and you are each other's contacts at once, with no message request.
   one person, for 7 days, or less when the server's invite ends sooner. Whoever takes it first has it, so give it to
   them only. For someone beside you, **They are beside me** shows such an invite as a QR code too. On an Android phone with NFC
   on, you can also hand it over by touch: hold the back of their phone to the back of yours while the code shows, and
-  their phone opens the link by itself, in Erevos if it is installed, otherwise on Erevos's web page, which offers
-  Erevos. If NFC is off, the page says to turn it on in Android's settings.
-- **To join:** tap the link they sent, or scan the invite with the camera and open the link in Erevos: it opens **An invite to Erevos**, and you tap **Accept and start the conversation** only if it came from them. Inside Erevos, **I have their code** on
+  their phone opens the link by itself, in {=Erevos} if it is installed, otherwise on {=Erevos}'s web page, which offers
+  {=Erevos}. If NFC is off, the page says to turn it on in Android's settings.
+- **To join:** tap the link they sent, or scan the invite with the camera and open the link in Erevos: it opens **An invite to {=Erevos}**, and you tap **Accept and start the conversation** only if it came from them. Inside Erevos, **I have their code** on
   **Add a contact** takes an invite too: tap **Scan their QR code** and take a photo of the invite on their screen, or
   **From a photo of their QR code**, or paste the link into the field there and tap **Add**. Erevos takes access of
   its own to their server and a queue there, adds them and says **Welcome to Erevos**. Its first message tells their
@@ -937,14 +937,14 @@ nothing, and you are each other's contacts at once, with no message request.
   all trades it for one of its own first (see Ways in to the server above); where the server does not, it makes no
   invite: sign in to the server first (below the **Token**, under **For advanced users**), or take an invite to it.
   When your server takes no invites, the invite still makes you contacts, and their phone uses your server only as your
-  contact link lets it, as in No server of your own below. Such an invite opens only on a phone that has Erevos
+  contact link lets it, as in No server of your own below. Such an invite opens only on a phone that has {=Erevos}
   already.
 - **A phone with a server already** keeps its own: the invite only adds you, and you are contacts at once all the same.
 - **What is kept:** your phone keeps each invite's secret and the name for them, sealed in the space, until it is used
   or its 7 days end, 20 at most at once. Nothing of it is on the server but the invite to the server.
-- [~] **By SMS, to someone with no Erevos yet:** on Android, the card of a contact who is not in Erevos has **Invite by
+- [~] **By SMS, to someone with no {=Erevos} yet:** on Android, the card of a contact who is not in Erevos has **Invite by
   SMS**. It writes an SMS to their first number with a short link, in the SMS app (Erevos's own when it is the phone's
-  SMS app), for you to send or not. The link's page on LPHL's web server offers them Erevos (the Android app, or the
+  SMS app), for you to send or not. The link's page on LPHL's web server offers them {=Erevos} (the Android app, or the
   web app on an iPhone) and then opens the invite in it; in the web app on an iPhone, they paste the link under **I
   have an invite**. They tap **Accept and start the conversation**: their phone joins your server as above and answers yours through it, which adds
   them, linked to that number and named as on the card. Its first message, which goes by itself, makes you their
@@ -1001,7 +1001,7 @@ that phone's own, so no token is typed or passed on.
   invited you took it back, the account you signed in with may no longer use the server, or its operator took it out, and
   so do the phones it invited. Only your invites still waiting then let no one in.
 - **What the server keeps:** a name of random letters and digits for that phone, which says nothing of who it is (the
-  name you typed stays on your phone; an Erevos before 6.0.0 gave the server that name, in Latin letters), that you
+  name you typed stays on your phone; an {=Erevos} before 6.0.0 gave the server that name, in Latin letters), that you
   invited it, and a fingerprint of its token, not the token. Whoever runs the server sees this, and can take any phone
   off it. A phone may have 5 invites waiting at once, and make 10 a day, and the server lets in only so many phones by
   invite (100, unless its operator chose otherwise).
@@ -1020,7 +1020,7 @@ nothing to type in Erevos.
 
 - **To sign in:** type the server's address under **Server**. When the server offers it, **Sign in with LPHL** shows
   below the **Token**. Tap it: the browser opens the sign-in page, where you type your name and password, which Erevos
-  never sees. The server's page then shows six digits. On Android, tap **Open Erevos** there and Erevos finishes
+  never sees. The server's page then shows six digits. On Android, tap **Open {=Erevos}** there and Erevos finishes
   signing in by itself; otherwise type them as described next. Back in Erevos, which puts you straight in **Code from
   the page**, type them there and tap **Finish signing in**: the phone keeps its token with the server's address in
   this space only, and makes your queue there. Type the code only in Erevos on your own phone and give it to no one,
@@ -1072,7 +1072,7 @@ it matches, the row says **Checked in person**. Each phone marks the other only 
 sent. If it says it does not match, someone may be in between: do not trust that chat. **Choose a photo of their
 code** checks a photo of it you already have instead. The mark **Checked in person**, with the day, stays until you
 tap **Take the mark off**. It stays on this phone, goes with the chat into or out of hidden chats, and is not passed
-on to your linked devices. A code from a newer Erevos says so: update Erevos, then take the photo again.
+on to your linked devices. A code from a newer {=Erevos} says so: update Erevos, then take the photo again.
 
 On Android with NFC you can touch instead of photographing: under the number, tap **Touch phones** on both phones and hold them back to back. Each phone checks the other's code against the keys it holds, as with a photo, and says **Checked in person** when it matches; if it does not, it says so, and someone may be in between. **Or scan a QR code** goes back to the codes.
 
@@ -1124,7 +1124,7 @@ every one of them read it. Each member's phone tells yours, in a quiet group mes
 encrypted like the rest of the group: that the message came, a couple of seconds after it did (with the others that
 came meanwhile, in one), and that it was read, once the group is on the screen. Hold a message of yours down and
 choose **Who read it** to see who read it and when, whose phone it reached and when, and who has neither yet, under
-**Not yet**. A member whose Erevos is older than these marks tells nothing, so they stay under **Not yet** and the
+**Not yet**. A member whose {=Erevos} is older than these marks tells nothing, so they stay under **Not yet** and the
 message stays at **✓**. Public groups have no marks. A computer linked to this phone shows the same marks.
 
 - **Sending…:** the moment you press Send, the phone gives a short buzz, the field empties and the message shows,
@@ -1198,7 +1198,7 @@ is. If theirs is, the chat says **Online** under their name with a green dot, an
 their picture. Writing to someone also shows you online to them for two minutes. All of it goes inside the encryption,
 only between you and that contact: the server sees a message now and then, as with any chat.
 
-When they are not online, the chat says when they last had Erevos open, to the minute: **last seen today at 14:32**. Your
+When they are not online, the chat says when they last had {=Erevos} open, to the minute: **last seen today at 14:32**. Your
 phone tells your contacts yours the same way, inside what goes to them anyway (a message, or that one came), and once
 when one opens your chat while Erevos is closed on your phone, only if it was open since they were last told. It is off
 in a new space until you turn it on, in **Settings** → **Privacy and security** → **Last seen**, or in any chat's
@@ -1216,7 +1216,7 @@ closed, so their **last seen** is that time. The server then sees something go t
 can tell when you do: turn it off
 and your time goes only with what goes to them anyway.
 
-When messages of yours have waited on the server for ten minutes with no ✓✓, the chat says so over where you write: **Their phone does not seem to have taken them yet**, with when it last gave a sign; ✕ puts the line away until a newer message of yours waits. Tap the line to see what your phone knows: since when the server holds them, when their phone last said a message came or had Erevos open, and the usual reasons: the phone is off or has no internet, Android stopped Erevos in the background, or they appear offline, and then their phone takes messages without saying so. A chat's details say it too, under **Their phone**: **Takes messages in the background** says **Yes** once a message of yours got its ✓✓ while their Erevos was closed, and **Not since…** while yours wait. Your phone works this out by itself, from the ✓✓ that come anyway: nothing new goes to them or to the server. With **Last seen** off on either side, the line says only that your messages wait, with no time of their phone, and the details say it does not show. A chat that appears offline shows none of this. Only the phone knows it: a linked device shows none of it.
+When messages of yours have waited on the server for ten minutes with no ✓✓, the chat says so over where you write: **Their phone does not seem to have taken them yet**, with when it last gave a sign; ✕ puts the line away until a newer message of yours waits. Tap the line to see what your phone knows: since when the server holds them, when their phone last said a message came or had {=Erevos} open, and the usual reasons: the phone is off or has no internet, Android stopped {=Erevos} in the background, or they appear offline, and then their phone takes messages without saying so. A chat's details say it too, under **Their phone**: **Takes messages in the background** says **Yes** once a message of yours got its ✓✓ while their {=Erevos} was closed, and **Not since…** while yours wait. Your phone works this out by itself, from the ✓✓ that come anyway: nothing new goes to them or to the server. With **Last seen** off on either side, the line says only that your messages wait, with no time of their phone, and the details say it does not show. A chat that appears offline shows none of this. Only the phone knows it: a linked device shows none of it.
 
 While you type to a contact who shows online, their chat shows **typing…** under your name for a few seconds, and
 yours under theirs when they type. It is said every few seconds at most, only while they show online, never to a
@@ -1282,7 +1282,7 @@ To delete one message, press and hold it and tap **Delete**. To delete all the m
 Either way Erevos asks where:
 
 - **This phone:** only here. The other phone keeps its own.
-- **Both phones:** their phone deletes them too, the next time it looks at the server. Their Erevos does so, but a
+- **Both phones:** their phone deletes them too, the next time it looks at the server. Their {=Erevos} does so, but a
   changed app, a screenshot or a copy can still keep them.
 
 ### Deleting and blocking a contact
@@ -1302,7 +1302,7 @@ know, said inside your encrypted messages; your contact link's queue is then onl
 cannot tell from where messages go that two contacts write to the same phone, and deleting or blocking someone deletes
 their queue alone: your own moves only if they knew it too, as contacts from before this do, and someone who came
 through your contact link before its first move. Contacts from before get one of their own in turn, a few at a time,
-quietly, and an Erevos of theirs from before takes it too. These queues are read with no token, so the token, which
+quietly, and an {=Erevos} of theirs from before takes it too. These queues are read with no token, so the token, which
 names your phone, does not tie them together; through Tor, eight at a time, each eight on circuits of their own. They
 are still made and deleted with the token, so a server that keeps logs can tie them together then. Hidden chats and
 linked computers keep one queue for everyone, for now. The web app has no Tor, so while it is open it waits on all
@@ -1330,7 +1330,7 @@ push address for all your contacts' queues (see [On an iPhone](#iphone)).
   before work for 14 more days, then no more. Your contacts are not affected. Should the server lose the queue your
   link names, you get a new link the same way, but the ones you gave before stop working at once.
 - **Link for a website**, beside it, in the space's chats, gives you a link to put on a web page, such as your contact
-  page, with the name you choose for it. It opens a page that offers Erevos to whoever has none yet, on Android, an
+  page, with the name you choose for it. It opens a page that offers {=Erevos} to whoever has none yet, on Android, an
   iPhone or a computer, and then adds you. Anyone who sees it can write to you, so what they send comes as a message
   request, which you accept, refuse or block. It gives no place on your server, and it works for as long as your contact
   link does: **New contact link** ends it too.
@@ -1404,7 +1404,7 @@ quote (there as ▒▒▒).
   before shows it as any photo.
 - **Photo to see once:** under **+**, **Photo to see once** sends a photo that never shows in the chat, in contacts'
   chats and groups. **Camera, to see once** sends one you take there and then, the same way. Whoever gets it taps it
-  and sees it once, on its own, kept out of screenshots where the phone allows; as it closes, Erevos deletes it from
+  and sees it once, on its own, kept out of screenshots where the phone allows; as it closes, {=Erevos} deletes it from
   their phone, and the chat says **Photo seen once**. It cannot be forwarded{~, saved or put in the Collection| or saved}, and your
   own phone lets go of it once it reached them. Nothing stops a camera pointed at the screen, and an Erevos from
   before shows it as a hidden photo.
@@ -1422,11 +1422,11 @@ an SMS, it stays on both phones (Erevos says so first), and the stopwatch is off
 (**✓✓✓**). Each message says when it disappears. The other phone learns the chat's setting the next time it looks at
 the server, and either phone can change it: the later change wins. Messages already in the chat stay.
 
-- **Until it is read** a disappearing message stays on both phones, sealed like the rest. If their Erevos never says
+- **Until it is read** a disappearing message stays on both phones, sealed like the rest. If their {=Erevos} never says
   it read it, your copy stays.
 - **While Erevos is closed:** a message whose time has come is deleted when the chat next opens. Until then it stays
   on the phone, sealed like the rest.
-- **Not a guarantee:** their Erevos deletes them, but a changed app, a screenshot or a copy can still keep them.
+- **Not a guarantee:** their {=Erevos} deletes them, but a changed app, a screenshot or a copy can still keep them.
 
 ### Block screenshots
 
@@ -1434,7 +1434,7 @@ Open a chat, tap its name and then **Block screenshots**: on Android, neither ph
 
 **Why:** what you write stays between the two of you, unless someone sets out to copy it.
 
-- **Android only:** Erevos on an iPhone, on a computer, in a browser or on Sailfish cannot block screenshots, and the chat says so there.
+- **Android only:** {=Erevos} on an iPhone, on a computer, in a browser or on Sailfish cannot block screenshots, and the chat says so there.
 - **Not a guarantee:** a photo of the screen taken with another camera, or a changed app, still keeps it.
 
 ### Notifications for this chat
@@ -1583,7 +1583,7 @@ stickers too):
   few seconds as they come and when tapped, then rest; with the phone's reduce motion setting on, they stay still. The
   words show in the app's language.
 - **Nudge:** sends the bell sticker as a nudge, end-to-end encrypted as any message. The chat says **You nudged
-  NAME** or **NAME nudged you** under it, and their phone vibrates twice as it comes while Erevos shows, unless the chat
+  NAME** or **NAME nudged you** under it, and their phone vibrates twice as it comes while {=Erevos} shows, unless the chat
   is muted. One at most every 10 seconds. An Erevos from before this shows the bell.
 - **As a picture:** in a chat on another network that takes only pictures, a built-in sticker goes as its picture
   instead: 512 by 512 with a clear background, drawn on your phone or computer from the same shapes, at rest, its words
@@ -1592,7 +1592,7 @@ stickers too):
   small (512 by 512, about 100 KB at most) and keeps only its picture, nothing of where or with what it was taken. It is
   kept sealed in the space, or in the hidden chats it was made in, and shows only there, up to 100 of them; hold one to
   delete it. Like the rest, it goes into a backup, sealed, and never to the account's other devices. It goes as a photo
-  goes, end-to-end encrypted through the server, marked as a sticker, so it shows on its own with no bubble; an Erevos
+  goes, end-to-end encrypted through the server, marked as a sticker, so it shows on its own with no bubble; an {=Erevos}
   from before this shows it as a photo. Hold a sticker someone sent you and tap **Add to my stickers** to keep it.
 - **Location** (on Android): sends where you are, once, as a place. The first time, Android asks whether Erevos may use
   the location. The phone looks on every way it has at once: by satellite, when you allowed the precise location, and by
@@ -1615,7 +1615,7 @@ stickers too):
   marks it collected there. Erevos moves no money and knows of no bank: the card only says what was asked. Only in
   chats with a contact, never in hidden chats. An Erevos from before this shows the amount as words.
 
-**Why:** a sticker pack fetched from the internet would tell a server that this phone has Erevos, so the stickers are
+**Why:** a sticker pack fetched from the internet would tell a server that this phone has {=Erevos}, so the stickers are
 built in and only their names travel. Your own are listed in one sealed value of the same size for every space and
 hidden place, used or not, so a list in use looks like one that is not: 100 is what it holds. A place is sent only from
 Android: on a computer or in the web app, the browser would ask an outside service where it is.
@@ -1636,14 +1636,14 @@ and shows that site nothing of itself, not even its address.
   whatever the space's Tor setting, so the site does not see the address. That is slower, and waits while Tor starts;
   a page that sends you on elsewhere (a redirect), or that does not let Tor in, gets no preview. While everything in
   the space goes through Tor (**Everything** under Tor), previews are made only with **Through Tor** on.
-- Erevos on a computer makes none, but shows those that come all the same.
+- {=Erevos} on a computer makes none, but shows those that come all the same.
 - **Over LoRa**, which takes only a little, a message goes without its preview rather than wait, and keeps none here.
 - A preview is what the page says of itself, true or not. An Erevos from before this shows the link without it.
 
 ### Voice and video calls
 
 In a contact's chat, tap the green handset at the top for a voice call, or the blue camera beside it for a video call. The first time, Android asks whether
-Erevos may use the microphone, and the camera for video. Their phone rings while Erevos is open there, on any screen of
+Erevos may use the microphone, and the camera for video. Their phone rings while {=Erevos} is open there, on any screen of
 the space: they tap **Answer** or **Decline**. During the call you can mute, switch the loudspeaker, turn your camera off, flip
 between the front and back camera, and **End**. Each call leaves a line in the chat, such as how long it lasted, or
 a missed call.
@@ -1845,7 +1845,7 @@ over the lock screen. Without them, calls and messages come only while Erevos sh
 ## Group chats {#groups}
 
 From the home screen's menu, **New group**: give it a name, tick the contacts to ask, and tap **Make the group**.
-You are its admin. Each contact's phone answers by itself the next time Erevos is open there, and joins: the group
+You are its admin. Each contact's phone answers by itself the next time {=Erevos} is open there, and joins: the group
 then shows on their home screen, with a note of who added them. A phone joins only a group whose admin is the contact
 who asked it, and an admin lets a contact in only as themselves, never as someone else. Groups go through the server,
 so it has to be set.
@@ -1860,7 +1860,7 @@ out members.
   them, in a message only they get, for their contact link, and gives them yours. On their phone the ask shows once,
   at the top of the group, and they tap **Send** or **Don’t**; if they tap **Don’t**, you are not told. Once they send
   it you are each other's contacts, with a chat of your own, and **Name** gives them a name, as it does under any
-  contact who has none yet. No answer can mean they have not opened the group yet, said no, have an older Erevos, or
+  contact who has none yet. No answer can mean they have not opened the group yet, said no, have an older {=Erevos}, or
   still have you as a contact, which shows them nothing; after a week you can ask again. Once you are each other's
   contacts, in any group or by a contact link, what was asked in your other groups goes, and their ask no longer
   shows. A member taken out of the group asks nothing more. If two members show the same key, one of them is not who
@@ -1878,7 +1878,7 @@ out members.
   thread** under a message to open it. The thread shows alone, and what you send there answers it.
 - **Description:** the group's admin writes it in the members sheet, under **Description**, and taps **Save**. Every
   member reads it, also those who join later. A change from anyone else is ignored.
-- **Leaving:** **Leave the group** asks the admin, whose phone takes you out the next time Erevos is open there. The
+- **Leaving:** **Leave the group** asks the admin, whose phone takes you out the next time {=Erevos} is open there. The
   admin's own button is **Close the group**: it takes every member out.
 - **One admin:** a private group has one admin, the one who made it. **Why:** the group's changes must come in one
   order, and with MLS no server puts them in order, so two admins could change the group at once and split it in two. An
@@ -1886,13 +1886,13 @@ out members.
 - **Members at a glance:** a member who is your contact, and shares when they were last open, shows a full dot and
   **Online**, or an empty one and when they were last there.
 - **Who sends photos and videos:** the admin chooses **All members** or **Only the admin** in the members sheet. Phones
-  with an Erevos from before this do not follow it: photos and videos they send anyway are not shown on the others.
+  with an {=Erevos} from before this do not follow it: photos and videos they send anyway are not shown on the others.
   **Who adds members** is always the admin, for the reason under **One admin**.
 - **Notifications:** **Everything**, **Only when named** (a message that names you with @) or **Mute** (nothing, not
   even that). Calls still ring. Only on this phone.
 - **Group calls:** the green handset at the top of the group starts a voice call in it, and the blue camera beside it
   a video call (also **Video call** under **⋯**). While one is going on, only its own button shows, to join it. It
-  rings on the members' phones where Erevos is open, and whoever answers is in it. A call going on shows at the top of
+  rings on the members' phones where {=Erevos} is open, and whoever answers is in it. A call going on shows at the top of
   the group, to join it later. Up to eight people: each phone connects to each other one, through the call server, so
   no phone sees another's IP address; without a call server, only on the same Wi-Fi. End-to-end encrypted between each
   two phones, their keys sent in the group's encryption. In a video call each phone sends its picture to each other
@@ -1905,17 +1905,17 @@ out members.
   one when tapped. Tap a photo to see it whole, a file to save it, a voice message to play it.
   - **The server keeps it 14 days,** encrypted, as it cannot know when every member has taken it.
   - **Through the server only,** even when members are nearby.
-  - **A member who joins later** does not get what came before, as with the words. A member whose Erevos is from
+  - **A member who joins later** does not get what came before, as with the words. A member whose {=Erevos} is from
     before this version sees nothing of it.
   - **On the phone** each is kept in its pieces, sealed, as in a contact's chat. Deleting the group here deletes them.
 - **A message's menu,** held down, as in a contact's chat: the reactions, **Reply**, **Forward**, **Star**, **Pin**,
   **Copy**, **Edit** and **Delete**. Each member has one reaction on a message, and a poll shows who chose what. A pin is for
   everyone, and any member can **Unpin** it. **Edit** gives your own words new ones for every member, up to a day after
   they went, marked **Edited**. **Delete** asks **This phone** or, for your own message, **Everyone**:
-  the members' Erevos delete it too, and a photo, file or voice message of yours leaves your server at once instead of
+  the members' {=Erevos} delete it too, and a photo, file or voice message of yours leaves your server at once instead of
   in 14 days. **+** has **Sticker**, **Location** and **Poll** here too. Links are underlined and asked before
   they open, and **Link previews**, when on, go with yours. In the members sheet, or a public group's own screen, **Search in this chat** goes through the group's messages and **Export chat**
-  writes them out, and **Media, links and files** lists the group's photos, videos, voice messages, music, files and links, each kind apart, as in a contact's chat (see above), each going to its message; **Starred messages** and the home screen's search take in the groups too. A member whose Erevos is
+  writes them out, and **Media, links and files** lists the group's photos, videos, voice messages, music, files and links, each kind apart, as in a contact's chat (see above), each going to its message; **Starred messages** and the home screen's search take in the groups too. A member whose {=Erevos} is
   from before this version sees the words, a sticker's emoji, a place's coordinates and a poll's question, and
   nothing of reactions, pins, edits and deleting. **Select** chooses several messages to copy, forward or delete
   together, a poll of yours has **End poll**, and **+** has **Contact card** too. **Everyone** is offered when deleting
@@ -1960,12 +1960,12 @@ and go to each member as in any group, and no server learns who is in it.
   anyone in again, though the group goes on for those in it.
 - **Close the group** takes every member out. A member's **Leave the group** asks your phone to take them out.
 - **A burner group,** for one event: before you make it, under **It ends**, choose **After a day**, **After 3 days**
-  or **After 7 days**. When its time is up, every member's Erevos deletes it, each by its own phone's clock, with its
+  or **After 7 days**. When its time is up, every member's {=Erevos} deletes it, each by its own phone's clock, with its
   messages, photos and files, the next time it is open, and its link stops working. When it ends is set as the group
-  is made, and never changes. The group's own screen says when it ends. A member on an older Erevos keeps it, and
+  is made, and never changes. The group's own screen says when it ends. A member on an older {=Erevos} keeps it, and
   anyone may have kept a copy or a screenshot before then.
 - **Up to 100 members,** as the whole group has to fit in the one message that lets someone in.
-- **Every phone in a public group needs this version of Erevos.** Groups made from contacts work as before.
+- **Every phone in a public group needs this version of {=Erevos}.** Groups made from contacts work as before.
 
 **Why:** only the owner's phone changes the group and lets people in, so changes never race and no server has to put
 them in order. That is why the group goes on without it, but no one new comes in: hand it over before you change
@@ -1980,7 +1980,7 @@ phones.
 - **Every member sees every member's** chosen name, a key made for this group alone, their server's address and their
   queue's sender id. The key says nothing of who they are in their chats, nor which other groups they are in. The
   queue is one their public groups alone read on, not the one in their contact link, the same in each of their public
-  groups (an Erevos before 2.0.0 says the one in its contact link).
+  groups (an {=Erevos} before 2.0.0 says the one in its contact link).
 - **Names are chosen, not proven:** anyone can call themselves anything. The start of each member's key shows beside
   the name, and the owner and the admins are marked.
 - **Whatever is said can be copied** by anyone in the group: end-to-end encryption keeps the servers out, not the members.
@@ -1993,10 +1993,10 @@ When you send a message, Erevos picks the path by itself:
 
 1. **Their phone is near** (the top of the chat says **Nearby**): it goes over the nearby link, and through the server
    too when there is one.
-2. **Otherwise, with a server:** it goes through the server, and a short message also goes to the Erevos phones linked
+2. **Otherwise, with a server:** it goes through the server, and a short message also goes to the {=Erevos} phones linked
    nearby, so theirs can answer nearby if it is one of them. If the server cannot be reached, that copy is the one
    that counts, and those phones carry it to your contact's server too, as in [Chat with a nearby phone](#nearby).
-3. **Otherwise, with no server,** it goes to the Erevos phones linked nearby, as in 2.
+3. **Otherwise, with no server,** it goes to the {=Erevos} phones linked nearby, as in 2.
 4. **And over LoRa,** when a radio is set and the server could not take a text, as in [Over a LoRa radio](#lora). With
    no way at all, the message waits, marked **Waiting**, and goes by itself once there is one, as in
    [Sent, came and read](#relay); a line under the chat says why.
@@ -2011,9 +2011,9 @@ Every path is end-to-end encrypted: no server and no phone in between can read w
 | --- | --- |
 | **Sent nearby, end-to-end encrypted.** | Nothing: their phone is near and has it. |
 | **Sent through the server, end-to-end encrypted.** | Nothing: it is on its way. |
-| **Sent to the Erevos phones nearby, end-to-end encrypted, as the server could not be reached.** | It comes only if one of them is theirs: wait for **✓✓**, or check the server. |
+| **Sent to the {=Erevos} phones nearby, end-to-end encrypted, as the server could not be reached.** | It comes only if one of them is theirs: wait for **✓✓**, or check the server. |
 | **… If their phone is not one of them, they hand it to their server once they reach the internet, and so does this phone.** | Nothing: it comes once one of them, or this phone, reaches the internet. Wait for **✓✓**. |
-| **Sent over LoRa, end-to-end encrypted, as the server could not be reached.** | It comes if their Erevos has a radio on the same mesh, within reach: wait for **✓✓**, or check the server. |
+| **Sent over LoRa, end-to-end encrypted, as the server could not be reached.** | It comes if their {=Erevos} has a radio on the same mesh, within reach: wait for **✓✓**, or check the server. |
 [~] | **Sent by SMS, end-to-end encrypted, as nothing else could take it.** | Nothing: it costs SMS, and the phone company sees that you wrote to their number. **✓✓** comes once the server or Nostr can be reached. |
 | **Waiting. The server cannot be reached (or There is no server), and their phone is not near.** | Nothing: it goes by itself once the server or their phone nearby can take it, and then shows **✓**. Without a server, fill in its address, as in [Chat through a server](#relay), or come near their phone. |
 | **Waiting. It is too long for LoRa.** | Nothing: it goes once the server or their phone nearby can take it. Or send it in shorter parts. |
@@ -2125,7 +2125,7 @@ one at home, on a Raspberry Pi or an old computer, or any other server you trust
 **More than one:** **Add another home server** gives up to two more, each with a queue of its own, for example one at
 home and one at a friend's. Contacts try them in the order shown, and Erevos takes what comes on each. Your contact
 link names the others only while it stays short enough for one QR code; the rest reach contacts with your next
-message. A contact with an older Erevos uses only the first.
+message. A contact with an older {=Erevos} uses only the first.
 
 ## VPN of the app {#vpn}
 
@@ -2206,7 +2206,7 @@ are large, go straight and so faster.
   sends to hide when you talk goes every 9 to 14 seconds, not every few, and none comes to the phone.
 - **What it does not cover:** calls, whose sound and picture go straight between the phones or through the call
   server; nearby phones{~ and SMS}, which do not use the internet.
-- **On Android only:** Erevos on a computer and the web app have no Tor yet, so there everything goes straight.
+- **On Android only:** {=Erevos} on a computer and the web app have no Tor yet, so there everything goes straight.
 
 > With **Messages**, a message never waits for Tor: one Tor could not take to the server goes straight at once, and so
 > do messages while Tor starts, or for a minute after it could not reach the server; then Tor is tried again. With
@@ -2238,7 +2238,7 @@ is **No bridges** unless you choose, each space has its own, and it counts only 
 ## Through Nostr {#nostr}
 
 Under **Settings** → **Server and networks** → **Nostr**, **Texts through Nostr** is **On** unless you change it. Then
-what you write to a contact whose Erevos reads on Nostr too goes through your servers first: your server, then their home
+what you write to a contact whose {=Erevos} reads on Nostr too goes through your servers first: your server, then their home
 servers, then your home server; and through public Nostr servers only when none of them took it. Each space has its own
 choice, and its own Nostr servers.
 
@@ -2260,7 +2260,7 @@ choice, and its own Nostr servers.
   says. See [Who sees your internet address](#ip).
 - **The servers:** relay.damus.io, nos.lol and relay.primal.net unless you change them; you can add your own, five at
   most. Your contacts are told the servers you read on, and write to you there; one that takes a text is enough.
-- **What stays on your server:** calls, reactions, and the marks that a message came or was read; and what you write to contacts whose Erevos does not read on Nostr. Pictures, files and voice messages go through your server when one is between you; with no server between you they go through Nostr too (see With no server at all), and so does what sets up a call, with **SPEED**.
+- **What stays on your server:** calls, reactions, and the marks that a message came or was read; and what you write to contacts whose {=Erevos} does not read on Nostr. Pictures, files and voice messages go through your server when one is between you; with no server between you they go through Nostr too (see With no server at all), and so does what sets up a call, with **SPEED**.
 - **Which way it went:** hold a message: its menu says **Went through Nostr** or **Came through Nostr** when a Nostr
   server took it. From now on it also says **Went through the server**, **Came through the server**, **Went to their phone
   nearby**, **Came from a phone nearby** or **Went over LoRa**; a message from before says nothing. The note under the
@@ -2296,19 +2296,19 @@ A phone with no server, no invite and no LPHL account can still begin: its conta
 on Nostr, and that is enough to talk.
 
 - **To begin:** on **Add a contact**, under **For advanced users**, tap **Start without a server**, then **Show my QR code**
-  or **Share my contact link**, and give it to someone who uses Erevos. Who adds it writes to you through Nostr, and
+  or **Share my contact link**, and give it to someone who uses {=Erevos}. Who adds it writes to you through Nostr, and
   shows as a message request, which you accept. You can add their link or QR code too, the same way.
 - **What goes:** texts, stickers, reactions, edits, and the marks that a message came or was read, all through Nostr; and photos, files and voice messages too. A voice message goes in wraps like a text. A photo up to 3 MB goes in pieces of 32 KB, a wrap each, sent before the message that offers it; the other phone keeps them, encrypted with the rest of the space or the hidden chats they came for, until all have come, four days at most. A larger photo, a video or any other file, up to 20 MB, goes as one blob, encrypted on the phone, to a Blossom file server (blossom.primal.net, blossom.band or nostr.download), through Tor as the space's Tor choice says (straight with **Nothing**): the server keeps only what it cannot read. Groups need a server, or the other phone nearby. Calls are set up through Nostr and go straight from phone to phone with **SPEED** (see [How visible are you?](#direct)); with **ANONYMOUS** they need a server or the other phone nearby, and with **INVISIBLE** there are none. Hidden chats work so too, through Nostr only, though a call there needs a server or the other phone nearby (see [Hidden chats](#hidden)).
 - **When it does not come:** the Nostr servers keep a text for two days. Until your contact's phone says it came, Erevos
   gives it to them again once a day, for two weeks.
-- **A server by itself:** when your contact has a server that lets them invite, their Erevos sends yours an invite to it
+- **A server by itself:** when your contact has a server that lets them invite, their {=Erevos} sends yours an invite to it
   by itself, once, in the chat, whether you first met through Nostr or nearby, over Bluetooth, Wi-Fi or a QR code. Your
   phone takes it by itself (with **ANONYMOUS** or **INVISIBLE** it asks first, as their server then sees your internet
   address), and from then on groups work too, and calls connect from any network, with everyone. It counts as one of
   their invites, and once you are in, their chat with you says so, with **Take back** under that line. Someone whose
   message request you have not accepted chooses no server for you: their invite waits until you accept them, a week at
   most.
-- **An older Erevos** does not read the Nostr part of a link: it reaches you nearby only, until you have a server.
+- **An older {=Erevos}** does not read the Nostr part of a link: it reaches you nearby only, until you have a server.
 
 **Why:** Nostr is only the way in. No one needs an invite to begin, and once one of you has a server, it carries what
 is too big for Nostr.
@@ -2362,7 +2362,7 @@ None of them sees what you write or say: that stays end-to-end encrypted.
 - **A call cannot always go straight:** some networks, mobile ones above all, let nothing in from outside. It then goes
   through a call server, which connects from any network. Where neither of you has a call server, the call screen says
   **The call could not connect directly**, and the chat keeps that line.
-- **An older Erevos** rings for such a call, and then cannot connect.
+- **An older {=Erevos}** rings for such a call, and then cannot connect.
 - **With no server,** Erevos hears such a call only while it reads on Nostr: on Android, left to sleep to spare the
   battery, it may miss one; on a computer, in the web app and on Sailfish OS, it reads there only while it is open.
 - **Helper servers, for advanced users:** to call straight from phone to phone, each phone asks a helper server what its
@@ -2991,7 +2991,7 @@ app**, tap **Make Erevos the SMS app**. The home screen then shows SMS and Erevo
   restricted setting, open **Erevos's App info**, tap **⋮** at the top right → **Allow restricted settings**, and
   allow SMS under **Permissions**. Chats sent as RCS ("chat" in Google Messages) stay in that app and do not show.
   **Erevos as the SMS app** says how many SMS conversations Erevos reads, or why it could not read them.
-- **Writing to someone with Erevos:** it goes through Erevos, end-to-end encrypted, once their number is linked to
+- **Writing to someone with {=Erevos}:** it goes through Erevos, end-to-end encrypted, once their number is linked to
   their contact. Link it by hand in the SMS conversation, or let a hidden invite find it. From then on their SMS
   conversation opens their chat.
 - **Their SMS in the chat:** the SMS and MMS with their number, those from before and those that come, show among
@@ -3006,15 +3006,15 @@ app**, tap **Make Erevos the SMS app**. The home screen then shows SMS and Erevo
   what you typed as one, after asking. It shows in the chat as an SMS. The phone company can read it. An SMS cannot
   disappear nor answer a message: with the stopwatch on, or a message being answered, Erevos says so when it asks.
 - **Hidden invites:** with the first SMS to a number that is not a contact, Erevos also sends a short hidden invite.
-  None goes to an Erevos contact's number, linked or on their contact card. A phone without Erevos shows nothing; a
-  phone with Erevos answers through the server and the two become contacts. It answers by itself only a number it
+  None goes to an Erevos contact's number, linked or on their contact card. A phone without {=Erevos} shows nothing; a
+  phone with {=Erevos} answers through the server and the two become contacts. It answers by itself only a number it
   knows, in its contacts or one you have written to by SMS; for any other it asks first, **An invite by SMS**, as the
   sender of an SMS can be made up. Each number is asked once a month at most,
   and **Turn invites off**, under **Settings** → **Phone and SMS** → **SMS** → **Find Erevos on a number**, stops
   them.
 
-**Why:** so that two Erevos phones find each other from a phone number alone, with no server that knows numbers. The
-invite is a data SMS, which messaging apps do not show, so a phone without Erevos shows nothing.
+**Why:** so that two {=Erevos} phones find each other from a phone number alone, with no server that knows numbers. The
+invite is a data SMS, which messaging apps do not show, so a phone without {=Erevos} shows nothing.
 
 - **Everyone else:** a plain SMS, marked SMS. The phone company can read it, as it reads every SMS.
 - **✓ and ✓✓✓:** an SMS of yours shows ✓ once it went, and ✓✓✓ once the network's delivery report says it reached
@@ -3039,7 +3039,7 @@ invite is a data SMS, which messaging apps do not show, so a phone without Erevo
   which any phone opens. A geo: address, or a link of OpenStreetMap, Google Maps, Apple Maps or Waze, in an SMS that
   comes shows as a place, to open in the maps app; a short link stays a link, as it would have to be fetched to tell the
   place.
-- **Reactions from an iPhone or Google Messages:** when someone without Erevos reacts to an SMS of yours, their
+- **Reactions from an iPhone or Google Messages:** when someone without {=Erevos} reacts to an SMS of yours, their
   phone sends it as words, Liked “See you at 8” or Reacted 😂 to “See you at 8”: the conversation shows it as 👍 or 😂
   under the message it names, the latest with those words, and not as a message of its own; one taken back (Removed
   a like from …) goes. Only those written in English are read so far; one whose message is not found stays as it
@@ -3086,8 +3086,8 @@ invite is a data SMS, which messaging apps do not show, so a phone without Erevo
 
 ### Encrypted SMS when nothing else works
 
-When the server, Nostr, the phones nearby and LoRa all fail, a text to an Erevos contact whose number is linked can go
-by SMS instead, end-to-end encrypted like any Erevos message. It is off unless you turn it on: for all such contacts
+When the server, Nostr, the phones nearby and LoRa all fail, a text to an {=Erevos} contact whose number is linked can go
+by SMS instead, end-to-end encrypted like any {=Erevos} message. It is off unless you turn it on: for all such contacts
 under **Settings** → **Phone and SMS** → **SMS** → **SMS when nothing else works** (**Turn on for all contacts**), or
 for one in their chat's **Details** → **SMS when nothing else works**.
 
@@ -3099,7 +3099,7 @@ for one in their chat's **Details** → **SMS when nothing else works**.
   message came or was read, nor texts longer than about 800 Latin letters (400 Greek ones), nor the very first message
   to a new contact, which holds the keys. Those wait, marked **Waiting**, as in [How Erevos picks the path](#paths).
   Hidden chats never go by SMS.
-- **Both phones** need Erevos as the SMS app, and the contact's number linked to their chat. The SMS are hidden data
+- **Both phones** need {=Erevos} as the SMS app, and the contact's number linked to their chat. The SMS are hidden data
   SMS for Erevos, which no SMS app shows, and nothing of them is kept in the phone's SMS.
 - **Which way it went:** hold the message: its menu says **Went by SMS** or **Came by SMS**. **✓✓** comes once the
   server or Nostr can be reached again: no SMS goes back by itself.
@@ -3404,7 +3404,7 @@ password, once you type it.
   contact to add: its name, numbers, emails, addresses and note, without its photo (a long note or many addresses
   are left out to fit). Whoever sees it can read it. **Read a contact's QR code** in the menu reads one from a photo
   you take or choose, here on the phone, and starts a new contact with it, saved only when you save it. Someone's
-  Erevos QR code starts one with their Erevos ID.
+  {=Erevos} QR code starts one with their {=Erevos} ID.
 - **Duplicates:** **Find duplicates** in the menu lists the contacts that look like the same person kept twice: the
   same name (its words in any order), number or email. **Merge** keeps the fullest of them, with every number, email
   and address of the others, their notes, and their photo, ringtone, star and groups when it has none, and deletes
@@ -3429,15 +3429,15 @@ password, once you type it.
   open while you pick or take it. Their menu has only what is theirs: **Import from a .vcf file** keeps a file's
   contacts with them, sealed, never in the phone's contacts; **Save as a .vcf file** saves those shown, or one on its
   card, in a folder you choose (outside Erevos and not encrypted); **Read a contact's QR code** starts one of their
-  contacts. An Erevos ID typed or read there adds them to the hidden chats, never to the space's. Calling one through
+  contacts. An {=Erevos} ID typed or read there adds them to the hidden chats, never to the space's. Calling one through
   the phone app closes the hidden chats once Erevos is away more than 30 seconds, and shows in its call log.
-- **Erevos ID:** a contact's Erevos ID is the contact link their Erevos shows, under **Copy my contact link** or as
-  their QR code. On a contact's card, or under **Erevos ID** when you write one, paste it, or read it with **Take a photo
+- **{=Erevos} ID:** a contact's {=Erevos} ID is the contact link their {=Erevos} shows, under **Copy my contact link** or as
+  their QR code. On a contact's card, or under **{=Erevos} ID** when you write one, paste it, or read it with **Take a photo
   of the QR code** or **Choose a photo of the QR code**: **Add to Erevos** (or **Save**) adds them to your Erevos chats,
   which open with them, and links the contact to them, and the chat takes the contact's name if it has none of its
-  own. A contact that is an Erevos contact shows the start of their key as **Erevos ID**.
+  own. A contact that is an Erevos contact shows the start of their key as **{=Erevos} ID**.
 - **Erevos contacts:** a contact that is the same person as one of your chats' Erevos contacts shows as one card with
-  it: by a number linked to them in Erevos, by their Erevos ID, or with **Choose from my Erevos chats** on its card, a
+  it: by a number linked to them in Erevos, by their {=Erevos} ID, or with **Choose from my Erevos chats** on its card, a
   link sealed in the space, never in Android's contacts (**Not this Erevos contact** undoes it). The card then has
   **Message**, **Call** and **Video**, end-to-end encrypted through Erevos instead of the phone company. A chats' contact that no contact is
   has a card of its own, where **Add to contacts** makes one and **Connect to one of my contacts**
@@ -3696,7 +3696,7 @@ what the places taken away hold.
 - **Say when a message comes** (Android): at the top of a place while **Receive while closed** is off. Turned on,
   while the place is closed a notice says only "New message", or how many came, as for the other chats, with Erevos in the background or showing, each message
   once, also when Erevos was closed and started again; what came while the place was open makes none once it closes. That a message of yours came to them or was read, typing and new keys make none, nor does a call that rang (see **Ring
-  calls when closed**); one that did not ring counts as a message. A message or a delete that other Erevos phones
+  calls when closed**); one that did not ring counts as a message. A message or a delete that other {=Erevos} phones
   carried to the server (see **Carried by other phones** in [Chat with a nearby phone](#nearby)) cannot say what it carries, since the phones that carry it
   must not know: it counts as a message, so a delete shows "New message" too, and the first message of a chat may count
   as two; and one sent without sound sounds as usual (see **Send without sound**). It needs **Receive and ring** and
@@ -3790,7 +3790,7 @@ The Collection is an encrypted place for your photos, files and folders, in ever
 - **Camera before the password:** with Erevos locked, the camera's icon and **Camera** on Erevos's icon open the camera at once, with no password. What it takes, photos and videos, is encrypted as it is taken, for the space opened last, and shows only after that space's password, in its Collection; the camera says how many it took. Nothing else opens from there, not even what it just took: the locked camera holds no key that opens anything, so whoever holds the phone can add to what waits, and see none of it. What was taken for one space never shows in another, and what waits is in no backup: a backup restored deletes it. **Open the camera without the password**, in the Collection's settings, is on unless you turn it off, and is this phone's, the same in every space; off, the camera's icon waits for the password. Left on, it can show that a space exists: while something waits for a space, it lies on the phone as files that another space, once opened, leaves there, and someone shown that other space who reads the phone with a forensic tool finds them. Where a second password must stay unseen, turn it off. What still waits for the other spaces is deleted when the first password's space removes its second password or turns its lock off. It works once a space with a password has been opened on the phone. Android only.
 - **Copies outside Erevos:** on Android the Collection's settings have more switches for what Erevos's camera takes, each off unless you turn it on. **Camera photos and videos go to the gallery too** puts a copy of each photo and video in the phone's gallery, in an Erevos folder (Android 10 and later); a copy not written yet, as when Erevos closed meanwhile, is written when the space or hidden place opens again. **Camera photos and videos go to Immich too** sends each, as it is, to your own Immich server (immich.app): give its address and an API key made in Immich for Erevos alone, then tap **Connect**. **Photos and videos brought in go to Immich too** does the same for each photo and video brought into the Collection from the gallery, the phone's files or another app. They go one at a time while the space or hidden place is open, and again later when the server cannot be reached; the card says how many wait. They wait for Wi-Fi, as a video can use up much of a data plan, unless you turn on **Over mobile data too**; **Send now** sends them at once. With its own **Through Tor** on, or with the space on **INVISIBLE**, everything for Immich goes only through Tor, all but the browser's sign-in page for **Locked** (below), and a file larger than 64 MB does not go. **Show Immich in the Collection** adds an **Immich** tab with the photos and videos on that server, newest first: they are fetched as they show and held in memory only, and a video plays from the server. Above them, **Everything**, **Albums** and **Folders** choose what shows: your albums on the server, those shared with you among them, or the folders its files lie in, as in Immich's own **Folders**; **Back** steps out again. The API key needs **album.read** and **folder.read** for these, or all permissions. **Locked**, on Android, shows the photos and videos you locked in Immich: sign in with your Immich email and password (**Sign in with email and password**), or with **Sign in in the browser** on Immich's page (through Authentik, or however your server signs you in), then type your Immich PIN. You sign in once: the sign-in is kept for the space, encrypted with its key, and from then on only the PIN is asked. The email, the password and the PIN go only to your server, through Tor where everything for Immich does; the browser never goes through Tor, so there Erevos asks first. For the browser, your sign-in service must allow the address app.erevos:/immich-callback (app.erevos.plus:/immich-callback in Erevos+). The PIN is not kept; leaving **Locked**, or the space locking, locks them again at once, and Immich does so after 15 minutes too. **Sign out of Immich** ends the sign-in, here and on the server, and so does the panic button; it shows among the devices in Immich's account settings, where you can remove it too. Not in a hidden place's Collection. What the camera took before the password goes once it comes into the Collection. These copies are not encrypted: in the gallery any app that may see your photos sees them, and so does wherever the gallery copies them, such as Google Photos; on Immich the server and whoever runs it see them. In the Collection they stay encrypted, and deleting one leaves the other. In a hidden place, copies outside Erevos can show that it is there.
 - **In the desktop app:** on Linux, macOS and Windows the Collection works too, its files kept encrypted in Erevos's own folder on the computer. **+** brings in a file from the computer, encrypted a piece at a time; there is no camera. Photos, text, PDFs (in the built-in PDF viewer), music and videos open in Erevos's memory only, never as a plain copy on the disk, up to 1 GB each, and music and videos of any size, read a piece at a time from their encrypted pieces as they play; the file closes, and music or a video stops, when the space locks or with the panic button. **Save to the computer** asks first, as on the phone; **Open with another app** is not there.
-- **In a browser and on Sailfish OS:** the web app, on an iPhone's home screen too, and Erevos on Sailfish OS have the Collection as well. **+** brings in a file with the browser's own picker, read and encrypted a piece at a time, so a large one is never held whole; its pieces are kept in the browser's storage, or on Sailfish OS in Erevos's own folder. A browser gives a site only so much room: when it runs out, nothing of the file is kept, and Erevos says so. Photos, text, music and videos open in memory only, up to 256 MB each, and close when the space locks; a PDF is not shown there: save it to read it with another app. **Save to this device** (on Sailfish OS **Save to phone**) asks first; in a browser it takes up to 256 MB, while Sailfish OS writes a file of any size to Downloads a piece at a time. In a browser the WebDAV server has to let the web app in, as for backups; Sailfish OS has no copy on WebDAV.
+- **In a browser and on Sailfish OS:** the web app, on an iPhone's home screen too, and {=Erevos} on Sailfish OS have the Collection as well. **+** brings in a file with the browser's own picker, read and encrypted a piece at a time, so a large one is never held whole; its pieces are kept in the browser's storage, or on Sailfish OS in Erevos's own folder. A browser gives a site only so much room: when it runs out, nothing of the file is kept, and Erevos says so. Photos, text, music and videos open in memory only, up to 256 MB each, and close when the space locks; a PDF is not shown there: save it to read it with another app. **Save to this device** (on Sailfish OS **Save to phone**) asks first; in a browser it takes up to 256 MB, while Sailfish OS writes a file of any size to Downloads a piece at a time. In a browser the WebDAV server has to let the web app in, as for backups; Sailfish OS has no copy on WebDAV.
 - **Formats:** on Android MP3, AAC and M4A, FLAC, Ogg and Opus, WAV, AMR, MP4, MKV, WebM and 3GP play, a file that came with no type too, known by its name's ending, as files from other apps often come. In the desktop app and a browser, what the browser plays of them: not 3GP nor AMR.
 - **The player's screen:** tap the bar of the music playing at the bottom of the Collection, or **Now playing** under a file of music, for its cover, title, artist and album as the file says them (else its name), a bar to tap or drag to another place, previous, play or pause and next, **Shuffle**, **Repeat** (the list, or the one file) and the speed, from 0.5× to 2×, and the list, the one playing marked: tap another to play it. A video, or music of 10 minutes or more, starts where you left it: where it got to is kept in the Collection's own catalogue, encrypted with it, never elsewhere on the phone, and only for this device. The notification and the lock screen show the title, artist and cover only with **Show the title in the notification** on; otherwise only **Playing**.
 - **Subtitles:** an .srt or .vtt file in the same folder as a video, with its name (film.mkv and film.srt, or film.en.srt), plays as its subtitles, read from its encrypted pieces as the video is; **Subtitles on** at the top turns them off, and on again.
@@ -3875,7 +3875,7 @@ backup again (one tap opens Backups). **Not now** says it again at the next star
    Erevos sees may also be the ecdsa or the rsa one, in the files beside that one. If you sign in with the phone's
    key alone, mind that a new phone has a new key: backup pieces given to friends bring back the server and its
    fingerprint, but nothing that signs in, so Erevos then shows the new phone's line, to add on the server first.
-4. **To Google Drive too:** on Android, automatic backups can also go to your Google Drive, into a folder named Erevos
+4. **To Google Drive too:** on Android, automatic backups can also go to your Google Drive, into a folder named {=Erevos}
    that Erevos makes there, or only there. **Sign in with Google** under **To Google Drive too** first says what Google
    then knows, as the first start's **Google Drive** does: the backups leave encrypted and Google cannot read them, but
    it knows who you are, sees when one comes and how big it is, and may hand that over if asked; in INVISIBLE, also
@@ -3892,7 +3892,7 @@ backup again (one tap opens Backups). **Not now** says it again at the next star
    the phone, and opens as it was when the backup was made, with the passwords used then. With one of its files missing, damaged or another backup's, Erevos says which, and nothing is changed unless you choose to restore the rest without it: then the photos, files and voice messages on the phone stay as they are, and those it holds do not come back. **Restore from a server** looks in the folder automatic
    backups go to, or in one you give with its user name and password, and lists the backups there, newest first:
    choose one, type its password, and it is restored the same way, with its files from there. **Restore from Google
-   Drive** does the same with the backups in its folder Erevos, after a sign-in with Google when automatic backups do
+   Drive** does the same with the backups in its folder {=Erevos}, after a sign-in with Google when automatic backups do
    not go there.
    While it is restored, a bar under **Restore a backup** shows how far it is, and on Android a quiet notice with a bar shows it too, as when a backup is made; both go when Erevos opens again as the backup has it.
 
@@ -3943,7 +3943,7 @@ backup again (one tap opens Backups). **Not now** says it again at the next star
 - **Chats that went on after the backup:** restoring puts back each conversation's keys as they were then. Messages that
   came after the backup and were already read are not in it. A conversation that went on after the backup would stop
   opening new messages, so each restored chat, the space's and each hidden place's as it opens, starts a new
-  conversation with every contact by itself, quietly, from the newest keys they gave it, and their Erevos goes on in it.
+  conversation with every contact by itself, quietly, from the newest keys they gave it, and their {=Erevos} goes on in it.
   Messages of yours that still have one mark (✓) go again by themselves: both phones send again, once, their own
   messages of the last two weeks that still have one ✓, and the other phone never shows one twice.
   Not sent again: messages scheduled for later, safety messages and photos to be seen once. The same happens whenever a
@@ -3959,11 +3959,11 @@ backup again (one tap opens Backups). **Not now** says it again at the next star
   while closed** is on.
   While a chat does this, its **Details** say in a line where it stands on this phone: what is still to happen, or
   at what time it last started a conversation or gave its keys, for a day after.
-  With a contact whose Erevos is older, ask them for their
+  With a contact whose {=Erevos} is older, ask them for their
   contact link again.
   Before a restored chat writes again, its conversations skip ahead past the keys they may have used since the backup,
   so no key ever seals two messages: one sealed twice would let whoever kept both packets read the two together. In a
-  group, a restored member asks the admin's Erevos to put it in again, which works while the group moved on only a
+  group, a restored member asks the admin's {=Erevos} to put it in again, which works while the group moved on only a
   little; otherwise ask to be added again.
 - [+] **Matrix, XMPP and Nostr:** the accounts of each space and of its hidden chats are in the backup. A **Nostr** key
   comes back with its chats, as they were. An **XMPP** account comes back with its sign-in, contacts, chats and the keys
@@ -4015,7 +4015,7 @@ backup again (one tap opens Backups). **Not now** says it again at the next star
   to Erevos contacts may go by SMS, and the SIM chosen for each number are in every backup, sealed with the space's
   password like the rest. The SIM chosen comes back only on the same phone, as each phone gives its SIMs ids of its own: on another, SMS and calls go on its default SIM until you choose one there. An SMS for later whose time came before the restore does not go by itself, as the phone the
   backup came from may have sent it: it shows as not sent, and a tap on it sends it or deletes it. One still to come
-  goes at its time. An older Erevos does not open a backup that holds them; one made by an older Erevos restores as
+  goes at its time. An older Erevos does not open a backup that holds them; one made by an older {=Erevos} restores as
   ever, without them.
 - **What never comes back:** what belongs to the phone itself comes with no backup, so a restore on another phone
   cannot bring it: the fingerprint or face, whose key Android keeps in that phone's chip; the folders Erevos may write
@@ -4032,14 +4032,14 @@ backup again (one tap opens Backups). **Not now** says it again at the next star
   It then links to the new phone with no code to scan, keeps its chats and gets what came since; messages that reached
   the old phone after the backup stay on it only. Once linked again, neither the old phone nor anyone with the same
   backup reaches it. An ask is good for 14 days, and a hidden place's devices are asked from inside that place. A
-  device on an older Erevos shows no ask: tap **Unlink this device** on it, then link it as the first time, see
+  device on an older {=Erevos} shows no ask: tap **Unlink this device** on it, then link it as the first time, see
   [Linked devices](#devices). Contacts on this version stop writing to your computers until they link again: the phone gives them a new list of its devices that names none. If this phone's clock is behind the lost one's,
   that list goes once they write to it, and their chat details may say it changed the day after you restored. A
   linked computer's own backup holds the phone's chats as they were, but
   not the link to write in them: restored, they can be read there but not written in, and Erevos says so once. To write
   in them, link that computer to the phone again: the chats the phone still has stay, with what came since, and the
   others go. On the phone, unlink the device it was before. Make the backups on the phone.
-- **Versions:** a backup opens only in an Erevos as new as the one that made it, or newer. One made by a newer Erevos is
+- **Versions:** a backup opens only in an Erevos as new as the one that made it, or newer. One made by a newer {=Erevos} is
   refused, with nothing changed: update Erevos to the latest version first. An Erevos from before 6.0.0 says a backup
   from 6.0.0 on is not an Erevos backup: update it too.
 
@@ -4049,7 +4049,7 @@ The password of your backups can go to friends in pieces, under **Settings** →
 pieces**: choose **2 of 3**, **2 of 4**, **3 of 4** or **3 of 5**, then as many contacts, and tap **Give the
 pieces**. With automatic backups on, Erevos checks that the password you type is theirs. With a server under **To a
 server too**, the pieces can hold its address, user name and password as well, so the backups there can be found and
-opened with them. Each contact gets a message that says what it is, and their Erevos keeps the piece apart from the
+opened with them. Each contact gets a message that says what it is, and their {=Erevos} keeps the piece apart from the
 chat, under **Pieces you keep for friends**.
 
 1. **To get it back:** ask enough of them for their pieces. Each taps **Show the code** beside yours, and you tap
@@ -4068,7 +4068,7 @@ chat, under **Pieces you keep for friends**.
 - **What it cannot stop:** enough friends together can open your backups if they also get the file: choose people
   who do not all know each other. Someone may pretend to be you, from a new number or a new account, to get the
   pieces: a friend should give one back only to you in person, or in the chat they already have with you. A friend
-  whose Erevos is older than this version sees the message but keeps no piece.
+  whose {=Erevos} is older than this version sees the message but keeps no piece.
 
 **Why:** a backup is only as safe as its password, and a strong password is easy to lose. Split this way (Shamir's
 secret sharing), no single friend, and no server, holds anything that opens it.
@@ -4079,7 +4079,7 @@ Everything Erevos keeps goes to a new phone in one backup: every space with its 
 photos{~, files and Collection| and files}, its accounts and servers, the lock, the panic password and your settings. No server
 keeps a copy of it for you, so nothing comes over by itself: the backup carries it, sealed with its password.
 
-1. **On the new phone, install Erevos:** the same version as on the old phone, or newer, as an older Erevos refuses
+1. **On the new phone, install {=Erevos}:** the same version as on the old phone, or newer, as an older {=Erevos} refuses
    a backup a newer one made. With no internet, the old phone can give it, see [Erevos to a phone nearby](#give-app).
 2. [~] **On the old phone, get it ready:** for the phone's SMS to come too, turn on **Put the SMS in backups** under
    **Backups**, and for its call history **Put the calls in backups**. A Collection left out of the backups stays behind: put it back in, or give it a WebDAV server, see
@@ -4089,7 +4089,7 @@ keeps a copy of it for you, so nothing comes over by itself: the backup carries 
    open Erevos on the old phone: what comes after waits on the servers for the new one.
 4. **Bring it over:** copy the backup and every file whose name starts as its name, all in one folder, to the new
    phone, by cable, a memory card or a cloud app. A backup on your server needs no copying.
-5. **On the new phone, restore:** at the first start, tap **I already have Erevos on another phone** (or go through
+5. **On the new phone, restore:** at the first start, tap **I already have {=Erevos} on another phone** (or go through
    the first start).{~ On Android, for the SMS, let Erevos be the SMS app there too.} Then under **Settings** → **Data and devices** → **Backups** tap **Restore a backup** and choose the
    file, or **Restore from a server** and give the server's address, user name and password; type the backup's
    password and say yes. Erevos opens as the old phone was, with the same passwords. In the web app the line reads **I am moving from another browser or phone**, see [In another browser](#another-browser).
@@ -4110,7 +4110,7 @@ keeps a copy of it for you, so nothing comes over by itself: the backup carries 
   signs in again as a new device, its Security Key opening the messages from before, see [Backups](#backup).
 - **Linked devices:** on the new phone, under **Settings** → **Data and devices** → **Linked devices**, tap **Ask to
   link again** for each computer or browser that is still yours, then **Link again** on it: it keeps its chats, with
-  no code to scan. A hidden place's devices from inside that place. A device on an older Erevos: tap **Unlink this
+  no code to scan. A hidden place's devices from inside that place. A device on an older {=Erevos}: tap **Unlink this
   device** on it, then link it to the new phone as the first time. See [Backups](#backup).
 - [~] **The Collection:** it comes in the backup's files. One left out of the backups comes only from its WebDAV server,
   each file as it opens; one with neither stays on the old phone, and the wipe deletes it.
@@ -4278,7 +4278,7 @@ Then:
 3. Delete the export file from the phone yourself: Erevos keeps its own sealed copy, but the file you saved is not
    sealed.
 
-To go on with the conversation in Erevos, the other person needs Erevos too:
+To go on with the conversation in Erevos, the other person needs {=Erevos} too:
 
 1. With **Add a contact**, add them as a contact through the server, as in [Chat through a server](#relay).
 2. Open the imported chat, tap **Continue in Erevos** and pick them.
@@ -4325,7 +4325,7 @@ MB go, and asks first. Then all the chats imported with them go together, whatev
 every photo, video, voice message and file kept, to them alone, end-to-end encrypted through your server, and the chat
 says you shared it.
 
-- **On their side** there is nothing to do: their Erevos keeps the messages at once, says in the chat who shared them,
+- **On their side** there is nothing to do: their {=Erevos} keeps the messages at once, says in the chat who shared them,
   from where and how many, and shows them ahead of the new ones, only to read, as an imported chat. The photos and
   files fill in as they come, and under that line it says how many came, **Files: 3 of 10**. The sides are swapped:
   what you wrote shows as from you, on their left, and in a chat of two what they wrote shows as their own, on the
@@ -4342,11 +4342,11 @@ says you shared it.
   for a while; a round not taken in 12 days is put on the server again before it expires. A file deleted from this phone
   since is named as one that stayed behind.
 - **How far it is** shows under your line in the chat, **Sharing, 40%**. Tap it to **Stop sharing**: what waits on the
-  server is taken off, and their Erevos deletes what came of it. If they delete the chats, it stops the same way.
-- **From a server their Erevos does not take from by itself**, the chats wait on their side for a tap on their line; then
+  server is taken off, and their {=Erevos} deletes what came of it. If they delete the chats, it stops the same way.
+- **From a server their {=Erevos} does not take from by itself**, the chats wait on their side for a tap on their line; then
   it says how far they have come, **Coming, 40%**, and your line says **Sharing · their phone is taking it**. If they
   could not be taken, both phones say so and theirs buzzes twice: they tap it to try again. Taking them from there
-  without Tor shows that server their internet address, and Erevos says so first.
+  without Tor shows that server their internet address, and {=Erevos} says so first.
 - **An Erevos from before** gets a file instead, **Chat from Telegram.json**, with the messages in it as text, and none
   of the photos and files.
 
@@ -4489,12 +4489,12 @@ phone stays the account: it alone adds contacts, and links and unlinks devices. 
 own, which the phone signs into a list of the account's devices and gives its contacts. Contacts on this version then
 write to each device too, end-to-end encrypted, so it gets their messages with the phone off; for those on older
 versions the phone passes on to the computer what comes, and seals for them what the computer writes. Contacts see the
-same account and the same safety number, whatever version of Erevos they have.
+same account and the same safety number, whatever version of {=Erevos} they have.
 
 **Why:** each device has keys of its own, never a copy of the account's: Erevos has no server that could cut off a lost
 device, so a device is never more than an entry in a list the phone signs, and unlinking it is enough. The list always
 has four places, those no device takes holding keys made for nothing, so contacts cannot tell how many devices you
-have. And with the phone as the account, contacts on any older Erevos reach you as before.
+have. And with the phone as the account, contacts on any older {=Erevos} reach you as before.
 
 To link a computer:
 
@@ -4547,7 +4547,7 @@ again**, and never the error's own words, which could name a file or a setting.
   devices also reach each other directly: with the phone off, each still shows what the others write, read and react
   to, and the changes they make to contacts; one that missed the first message of another gets a new one a day or more
   later. A computer that was off for longer than the server keeps messages (14 days), or missed a contact's first
-  message to it, still gets what they write after: their Erevos starts again with it a day or more later, then ever
+  message to it, still gets what they write after: their {=Erevos} starts again with it a day or more later, then ever
   less often, until it answers. After a contact deletes you and adds you again, the computer starts again with their
   devices too.
 - **Photos and files** that come stay on the server until both the phone and the computer took them; then the phone
@@ -4592,7 +4592,7 @@ again**, and never the error's own words, which could name a file or a setting.
   write in them through it, so it has to be on. Members see nothing new: the same you, whose group messages come to
   another queue. Moving needs both on and the server, and public groups stay on the phone (leave them first). To unlink
   that computer, move the groups back to the phone first. If it is lost, unlink it all the same: the groups
-  then show as left on the phone. A computer whose Erevos is older cannot hold them.
+  then show as left on the phone. A computer whose {=Erevos} is older cannot hold them.
 - **Hidden chats and second passwords** never go with the space's link: each links on its own, from inside it. For a
   place of hidden chats: on the computer, open that place with its PIN, new and empty as a new PIN sets it; it gets a server queue of its own by itself, on the same server as your chats; then tap **Linked devices** under its list, and **Link to
   my phone**. On the phone, open the same place with its PIN, tap **Linked devices** under its list, and scan the
@@ -4611,8 +4611,8 @@ again**, and never the error's own words, which could name a file or a setting.
   the place is open on the phone. Hidden chats write to the devices of a contact on this version as your other chats do,
   so those get them with the contact's phone off, and to the contact they look like the chats of a phone that never
   linked a device. A chat moved into hidden chats on the phone leaves the computer. Moved into hidden chats, or out of
-  them into your chats, a chat writes to the contact's phone only, as an older Erevos does, until it goes back to where
-  it was made: their Erevos is told first, so their devices stop writing to yours, and they can tell from it that the
+  them into your chats, a chat writes to the contact's phone only, as an older {=Erevos} does, until it goes back to where
+  it was made: their {=Erevos} is told first, so their devices stop writing to yours, and they can tell from it that the
   chat stopped knowing of linked devices: if it gave them the list of your devices, that it went into hidden chats. A
   space a second password opens links only from inside it, to devices of its own.
 - **Bring over messages again**, on the phone, sends a period of the history again, with its reactions, pins, votes
@@ -4697,8 +4697,8 @@ send changed code. Erevos does not take that code on trust:
   **Notifications** → **Notifications while closed** → **Turn on** (iOS 16.4 or later, from the home screen). When
   messages come, or a call rings, your server sends a push through Apple, and Erevos shows how many messages came since
   you last opened it (**3 new messages**), or **Call** when only a call rang, in the app's language, nothing more. The
-  count is encrypted for your iPhone: Apple sees when something comes for your iPhone, and that it uses Erevos, never
-  what or from whom. With a server or a sender's Erevos older than 2.0.0, or a message that other phones carried to the
+  count is encrypted for your iPhone: Apple sees when something comes for your iPhone, and that it uses {=Erevos}, never
+  what or from whom. With a server or a sender's {=Erevos} older than 2.0.0, or a message that other phones carried to the
   server, there is no number: Erevos shows **New message**, or **New messages** once more came, until you open it. They
   are per space, never for hidden chats, and your server must be set up to send them. They come for each contact's own
   queue too: your server then has one push address for all your contacts' queues, and Apple gets one push for each
@@ -4770,7 +4770,7 @@ server, end-to-end encrypted as on the phone, and keeps its contacts, messages a
 ## Updates {#updates}
 
 Erevos asks GitHub for updates only when you tap the button, as in Fasouli: a regular check would tell GitHub,
-every day, that this phone or computer has Erevos. On Android it also tells you when a new version is out, without
+every day, that this phone or computer has {=Erevos}. On Android it also tells you when a new version is out, without
 asking GitHub, as **Told when a new version is out** below says. To update:
 
 1. Open **Settings** → **General** → **Updates** (or **Check for updates** at the bottom of this guide's first
@@ -4890,9 +4890,9 @@ files \`sha256sum -c --ignore-missing SHA256SUMS\` must say **OK** for each.
 
 - **Contacts, chats and settings stay** on every system: they live in Erevos's own folder, not in the app.
 - **Android, the first time from the releases page:** an Erevos built on a computer for testing is signed with
-  another key, and Android refuses to install over it (**App not installed**). Make a backup, uninstall Erevos,
+  another key, and Android refuses to install over it (**App not installed**). Make a backup, uninstall {=Erevos},
   install the one from the releases page and restore the backup. After that, every update installs over it.
-- **Erevos from F-Droid**, once it is there, is updated by F-Droid: its **Updates** shows the version and says so,
+- **{=Erevos} from F-Droid**, once it is there, is updated by F-Droid: its **Updates** shows the version and says so,
   with no **Check for updates**. It is signed with the same key as the Erevos from the releases page: F-Droid builds
   each version again from its source and hands out the releases page's signed file only when its own build comes out
   the same. So each installs over the other, and everything stays: to switch, install the other one, of the same
@@ -4904,17 +4904,17 @@ files \`sha256sum -c --ignore-missing SHA256SUMS\` must say **OK** for each.
 
 ## Erevos to a phone nearby {#give-app}
 
-With no internet, an Android phone with Erevos can give it to a phone next to it, under **Settings** → **General** →
+With no internet, an Android phone with {=Erevos} can give it to a phone next to it, under **Settings** → **General** →
 **Give Erevos to a phone nearby** (also in **Updates**). Both phones must be on the same Wi-Fi, or the other one on
 this phone's hotspot: turn the hotspot on in Android's settings first.
 
 1. **On the phone that gives:** tap **Start**. A QR code shows, with the package's size, and below it the addresses
    to type in a browser instead.
-2. **On a phone without Erevos:** scan the code with its camera. Its browser opens a page, from the giving phone, with
+2. **On a phone without {=Erevos}:** scan the code with its camera. Its browser opens a page, from the giving phone, with
    **Download Erevos**: download it and open the file, and Android installs it. The first time, Android asks to allow
    installing apps from that browser. The page shows the package's SHA-256 and its certificate's: they must be the
    ones the giving phone shows under **To compare**.
-3. **On a phone with an older Erevos:** open **Settings** → **General** → **Updates** → **From a phone nearby**
+3. **On a phone with an older {=Erevos}:** open **Settings** → **General** → **Updates** → **From a phone nearby**
    instead and photograph the code. Erevos downloads the package and opens Android's installer only when its SHA-256
    is the one in the code, it is Erevos, signed with the same certificate as the Erevos there, and newer.
 
@@ -4924,8 +4924,8 @@ this phone's hotspot: turn the hotspot on in Android's settings first.
 - **What it cannot check for you:** the browser only downloads. A phone with a changed Erevos would show its own
   certificate, so once you have internet compare the certificate with the one on Erevos's website or releases page.
   Erevos itself, in **Updates**, refuses a package signed otherwise.
-- **Not from a store:** an Erevos installed in parts, as some stores install apps, cannot be given whole and says so.
-  Erevos from F-Droid, signed with the same key, is given like any other, but says so on its screen and on the page:
+- **Not from a store:** an {=Erevos} installed in parts, as some stores install apps, cannot be given whole and says so.
+  {=Erevos} from F-Droid, signed with the same key, is given like any other, but says so on its screen and on the page:
   on the other phone too, only F-Droid then updates it, and an Erevos there that is not from F-Droid asks before it
   installs it. F-Droid's Erevos takes nothing in **Updates**: F-Droid updates it.
 - Android only. Anyone on the same network who sees the code can download Erevos too; nothing else is there to take.
@@ -4962,7 +4962,7 @@ Erevos says plainly what it protects and what it does not, yet.
 | **Account, phone number, email** | None needed. Contacts are pairs of one-way server queues. | |
 | **Contacts and their names, keys, server settings, look** | Sealed on the phone with each space's key. | |
 | **Messages through a server** | End-to-end encrypted: PQXDH with ML-KEM-768 to start, then the double ratchet. The server cannot read them, and once both phones have had a message from each other it cannot tell them apart by conversation either: each is sealed once more for the phone it goes to. It sees which are messages someone reads, which are word between phones, and which are calls that ring, as each says. Not audited yet. | An outside audit. |
-| **Messages to a nearby phone** | End-to-end encrypted, the same as through the server. Whoever listens nearby can tell that Erevos phones are near each other, and when and how much they send; on the same Wi-Fi, so can anyone on it, and over Wi-Fi Direct anyone who joins the phones' own Wi-Fi. Until your contact's phone is known, the other Erevos phones linked nearby get your short messages, sealed. | |
+| **Messages to a nearby phone** | End-to-end encrypted, the same as through the server. Whoever listens nearby can tell that {=Erevos} phones are near each other, and when and how much they send; on the same Wi-Fi, so can anyone on it, and over Wi-Fi Direct anyone who joins the phones' own Wi-Fi. Until your contact's phone is known, the other {=Erevos} phones linked nearby get your short messages, sealed. | |
 | **Messages carried by other phones** | Sealed twice: end-to-end for your contact, and for their server. A phone that carries one sees which server it goes to, when, and how big; not who it is from or for. Its server sees which server it goes to, and that server sees the carrier's server, not its phone. Kept sealed on the phone, three days at most: those for others in a file of the phone's, whose size shows roughly how many; your own in your space, sealed with its key. Hidden chats are never carried. | |
 | **Messages over LoRa** | End-to-end encrypted, the same as through the server. Anyone with a radio, kilometres away, can tell that yours sends, when and how much, and its signal can be traced to where it is. Erevos keeps your radio from saying its name and where it is (role Client hidden, GPS off, no fixed position) unless you let it; it still answers a radio that asks its name. Every Erevos on the mesh gets your LoRa messages, sealed. | Setting the radio's name from Erevos. |
 [~] | **Messages by SMS, when nothing else works** | End-to-end encrypted, the same as through the server, in hidden data SMS. Off unless you turn it on. The phone company sees which number wrote to which, when, and how many SMS; never what was written. Each costs what an SMS costs. | |
@@ -4974,7 +4974,7 @@ Erevos says plainly what it protects and what it does not, yet.
 | **Contacts kept only in Erevos** | Sealed with the space's key, or with the hidden chats' for theirs, in one file for every space whose size shows roughly how many there are in all, not whose they are; their photos each in a file of its own. Never in Android's contacts. A .vcf file saved from them, hidden chats' too, is outside Erevos, not encrypted. Calls{~ and SMS} to them go through the phone, and show in its call log{~ and SMS}. | |
 [~] | **Phone calls** | Plain phone calls: the phone company carries them and can listen, as with every phone app. Android keeps the call history, not sealed by Erevos, as for every phone app; Erevos reads it, and the favourites, to show them, deletes from it only the calls you delete, and keeps no copy. The SIM chosen for each number is sealed in the space; the quick replies, and what is blocked (prefixes, group ids and times only, the same for every space), are kept on the phone, not sealed. | |
 | **Imported chats** | Sealed in the space they were brought into, their photos and files too, each in its pieces as a chat's file is. The file's size, and how many pieces there are, tell roughly how much was imported, not where. | Viber's photos and files, and files over 4 GB. |
-| **Message history** | Kept on the phone, sealed in its space, with no limit, in same-size pages mixed for all spaces. Only how much it all takes shows, not which space it belongs to. Deleting on both phones, and disappearing messages, rely on the other phone's Erevos. | |
+| **Message history** | Kept on the phone, sealed in its space, with no limit, in same-size pages mixed for all spaces. Only how much it all takes shows, not which space it belongs to. Deleting on both phones, and disappearing messages, rely on the other phone's {=Erevos}. | |
 | **Nearby messages** | Open only in the space that has the contact. One for another space waits in memory, six hours at most, until that space opens. One for hidden chats opens only while they are open, or receive while closed, and the space never learns that one of their contacts is near. | |
 | **Voice messages** | End-to-end encrypted through the server or nearby, in pieces: the server, or whoever listens nearby, can tell roughly how long each is. Each sound is sealed in a file of its own; how many files there are, and their sizes, show roughly how many are kept, not in which space. Unsealed in the cache only while it plays. | Sound files all of one size. |
 | **Photos and files** | End-to-end encrypted, through the server's file store, in pieces of one size: the server sees how many and when, so roughly how big. Your server sees your address, as for messages; the contact takes them through their own server. Photos lose their place, phone and time, unless sent as a file; a file keeps what it says inside. Sealed on the phone in their pieces, shown from memory. Saved copies are outside Erevos. Backups hold them, sealed with the backup's password, in files of their own. | |
@@ -4996,7 +4996,7 @@ What the server behind Erevos (lphl.nekten.eu) keeps, and what has been asked of
 release, so it is signed with the release, as the app is.
 
 **Requests from authorities.** As of this release: none. No authority, court or company has asked for data about
-anyone who uses Erevos, and no one has been asked to keep quiet about such a request. If this paragraph is ever gone,
+anyone who uses {=Erevos}, and no one has been asked to keep quiet about such a request. If this paragraph is ever gone,
 or no longer says "none", take it as a sign. **Why:** a request that comes with an order to keep quiet cannot be told,
 but a sentence that stops being written can be noticed. That works only as long as it is renewed: each release says it
 again.
@@ -5065,7 +5065,7 @@ and its structure, tests it on real devices and decides what goes into each rele
 write the code and the texts, always on the maintainer's instructions and from the maintainer's design.
 
 Parts made by others keep their own makers and licences, see [Made with others' open source](#about). The full texts
-come with Erevos's source code: \`AUTHORS.md\`, \`CREDITS.md\` and the folder \`LICENSES\`. Every copy of Erevos also carries the file \`NOTICES.txt\`, with Erevos's licence, \`AUTHORS.md\` and every package Erevos is built from, each with its licence text: inside the Android app, in the folder of the computer and Sailfish apps, and in the web app at \`/NOTICES.txt\`. The licence itself is on
+come with {=Erevos}'s source code: \`AUTHORS.md\`, \`CREDITS.md\` and the folder \`LICENSES\`. Every copy of Erevos also carries the file \`NOTICES.txt\`, with Erevos's licence, \`AUTHORS.md\` and every package Erevos is built from, each with its licence text: inside the Android app, in the folder of the computer and Sailfish apps, and in the web app at \`/NOTICES.txt\`. The licence itself is on
 [gnu.org](https://www.gnu.org/licenses/agpl-3.0.html).
 
 **Why:** a free licence protects you only if you can read it. It says what you may do with Erevos, and what anyone who
@@ -5125,8 +5125,8 @@ There is no way to recover it. Erevos keeps nothing that could open your data wi
 
 ### A contact code was not added.
 
-A contact on another server needs a link with that server's key, which links from an up-to-date Erevos have: the line
-under the chat names that server. A code from an older Erevos has no keys and is refused: ask for a new one.
+A contact on another server needs a link with that server's key, which links from an up-to-date {=Erevos} have: the line
+under the chat names that server. A code from an older {=Erevos} has no keys and is refused: ask for a new one.
 
 ### Can the server read my messages?
 
