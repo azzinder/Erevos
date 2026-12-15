@@ -4,7 +4,7 @@
 
 import { router, useIsFocused } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle, type ScrollViewInstance } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { confirm } from '../lib/alert';
@@ -32,7 +32,10 @@ import type { Look } from '../theme/look';
 
 import { ChatLookSheet } from './chat-look';
 import { DayMark, InThread } from './chat-thread-lines';
-import { Arrive, useListRise } from './rise';
+import { MessageList, type MessageListHandle } from './message-list';
+import { oursCame } from '../lib/message-list';
+import { justSent, networkRows, type NetworkRow } from '../lib/network-rows';
+import { useListRise } from './rise';
 import { useThreadView } from './thread-row';
 import { Attachment, FileViewer, openRefWith, shownOf, useShownPhotos } from './attachment';
 import { ComposerPanel, DraftComposer, IconButton, useDraft, type ComposerTile, type SendWay, type VoiceControl } from './composer';
@@ -44,7 +47,6 @@ import { LaterPicker } from './later-picker';
 import { LinkedText } from './linked-text';
 import { MessageMenu, type MenuAction } from './message-menu';
 import { MyselfFace } from './myself-face';
-import { ThreadArrows, useThreadAway } from './thread-arrows';
 import { Button, Chip, Input, Row, Sheet, Text } from './ui';
 
 // Chat with myself: notes, photos, files and voice messages that go to no one, kept encrypted in
@@ -56,6 +58,12 @@ import { Button, Chip, Input, Row, Sheet, Text } from './ui';
 // written while a folder is chosen goes into it, and a note's menu moves it. Held, a folder's tab
 // renames or deletes it, its notes staying, in no folder.
 
+// A note's id, its row's key, and one just written, for the one message list (components/message-list.tsx).
+const noteId = (note: Note) => note.id;
+const keyOfRow = (row: { key: string }) => row.key;
+const freshRow = (row: NetworkRow<Note>) => justSent(true, row.message.at, Date.now());
+// Few notes stay at the top of the list, which is drawn from its end up.
+const FROM_TOP = { flexGrow: 1, justifyContent: 'flex-end' } as const;
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
 const pad = (n: number) => String(n).padStart(2, '0');
 const clock = (at: number) => {
@@ -128,9 +136,8 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
   const [played, setPlayed] = useState(0);
   const stopPlaying = useRef<(() => void) | null>(null);
   const [now, setNow] = useState(Date.now());
-  const scroll = useRef<ScrollViewInstance>(null);
-  const atEnd = useRef(true);
-  const { away, onScroll: awayOnScroll } = useThreadAway();
+  // The notes (components/message-list.tsx): only what is near the screen is drawn, from the newest up.
+  const listRef = useRef<MessageListHandle>(null);
 
   const say = (text: string, error = false) => {
     setSaid(text);
@@ -525,9 +532,82 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
     },
   ];
 
-  const list = folder === null ? (notes ?? []) : (notes ?? []).filter((note) => note.folder === folder);
+  const list = useMemo(() => (folder === null ? (notes ?? []) : (notes ?? []).filter((note) => note.folder === folder)), [notes, folder]);
   // As the notes, or a folder of them, open, what shows rises as a staircase, as in every chat (#222).
-  const rise = useListRise(`notes|${folder ?? ''}`, notes !== null);
+  const opening = `notes|${folder ?? ''}`;
+  const rise = useListRise(opening, notes !== null);
+  // Their rows for the one message list, each keyed by its note's id (lib/network-rows.ts).
+  const rows = useMemo(() => networkRows(list, noteId), [list]);
+  // A note written here shows at the end: read higher up, the list goes back there; not as earlier ones
+  // change (lib/message-list.ts oursCame).
+  const newestNote = list.length > 0 ? list[list.length - 1].id : null;
+  const noteWas = useRef<{ newest: string | null; count: number }>({ newest: null, count: 0 });
+  useEffect(() => {
+    const now = { newest: newestNote, count: list.length };
+    const came = oursCame(noteWas.current, now);
+    noteWas.current = now;
+    if (came) listRef.current?.toNewest(true);
+  }, [newestNote, list.length]);
+  // A note's row (components/message-list.tsx), by its place among the rows, the oldest first.
+  const drawRow = (row: NetworkRow<Note>, i: number) => {
+    const note = row.message;
+    const newDay = i === 0 || !sameDay(list[i - 1].at, note.at);
+    const ink = b.mineText;
+    const photo = note.file?.kind === 'photo';
+    const due = note.due !== undefined && note.due <= now;
+    return (
+      <View>
+        {newDay ? <DayMark at={note.at} /> : null}
+        <InThread
+          on={thread}
+          at={note.at}
+          mine
+          who={t('You')}
+          onLongPress={() => {
+            setMenuTurn((n) => n + 1);
+            setMenuFor(note);
+          }}
+        >
+        <Pressable
+          onLongPress={() => {
+            setMenuTurn((n) => n + 1);
+            setMenuFor(note);
+          }}
+          onPress={() => (note.voice ? void play(note) : note.file && !note.file.from ? setViewing(note.file) : undefined)}
+          accessibilityHint={t('Hold for more')}
+          style={[styles.bubble, b.mine, photo && styles.photoBubble, thread && THREAD_FLAT, isDue(note, now) && styles.lit]}
+        >
+          {/* A photo or file from another of the account's devices, while it comes from the relay (lib/devices.ts). */}
+          {note.file ? <Attachment file={note.file} uri={photos[note.file.id]} state={note.file.from ? '…' : undefined} ink={ink} /> : null}
+          {note.voice ? (
+            <Text style={ink}>
+              {playing === note.id
+                ? `■  ${t('Playing, {time}', { time: voiceDuration(played) })}`
+                : `▶  ${t('Voice message')} · ${voiceDuration(note.voice.ms)}`}
+            </Text>
+          ) : null}
+          {note.text ? (
+            <Text style={ink}>
+              <LinkedText text={note.text} />
+            </Text>
+          ) : null}
+          {note.due !== undefined ? (
+            <View style={styles.reminder}>
+              <BellIcon color={(ink.color as string | undefined) ?? colors.text} size={14} />
+              <Text style={[ink, styles.reminderText]}>
+                {due ? t('Reminded you on {when}.', { when: laterLabel(note.due) }) : t('Reminds you on {when}.', { when: laterLabel(note.due) })}
+                {note.every ? ` ${everyLabel(note.every)}` : ''}
+              </Text>
+            </View>
+          ) : null}
+          {thread && !(folder === null && note.folder) ? null : (
+            <Text style={[ink, styles.time, b.mineTime]}>{folder === null && note.folder ? (thread ? note.folder : `${note.folder} · ${clock(note.at)}`) : clock(note.at)}</Text>
+          )}
+        </Pressable>
+        </InThread>
+      </View>
+    );
+  };
   return (
     <Screen padded={!onBack} bottom={insets.bottom} style={styles.screen}>
       <View style={[styles.topBar, { marginTop: -insets.top, paddingTop: insets.top + 2 }, barBlur, barGround]}>
@@ -564,104 +644,42 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
         ) : null}
       </View>
       <View style={{ flex: 1 }}>
-        <ScrollView
-          ref={scroll}
+        {/* The one message list (components/message-list.tsx), as in every chat: only what is near the
+            screen drawn, from the newest up; the staircase and the arrows are its own. */}
+        <MessageList
+          // Each folder, and all notes, is a list of its own: at its end, nothing kept.
+          key={opening}
+          ref={listRef}
+          rows={rows}
+          keyOf={keyOfRow}
+          renderRow={drawRow}
+          rise={rise}
+          freshOf={freshRow}
+          theirs={0}
+          chat={opening}
+          empty={
+            <>
+              {notes !== null && list.length === 0 && folder !== null ? (
+                <View style={styles.empty}>
+                  <FolderIcon color={colors.textMuted} size={48} />
+                  <Text tone="muted" style={styles.emptyText}>
+                    {t('Nothing in “{folder}” yet. What you write while it is chosen goes into it.', { folder })}
+                  </Text>
+                </View>
+              ) : null}
+              {notes !== null && list.length === 0 && folder === null ? (
+                <View style={styles.empty}>
+                  <MyselfFace size={64} />
+                  <Text tone="muted" style={styles.emptyText}>
+                    {t('Write here what you want to keep: notes, links, photos, files, voice messages. Only you see them. Under "+", or holding the send arrow, a note can remind you at a time.')}
+                  </Text>
+                </View>
+              ) : null}
+            </>
+          }
           style={{ flex: 1 }}
-          contentContainerStyle={styles.list}
-          onContentSizeChange={() => atEnd.current && scroll.current?.scrollToEnd({ animated: false })}
-          onLayout={() => atEnd.current && scroll.current?.scrollToEnd({ animated: false })}
-          onScroll={(event) => {
-            const { contentOffset, layoutMeasurement, contentSize } = event.nativeEvent;
-            atEnd.current = contentSize.height - contentOffset.y - layoutMeasurement.height < 80;
-            awayOnScroll(event);
-          }}
-          scrollEventThrottle={100}
-        >
-          {notes !== null && list.length === 0 && folder !== null ? (
-            <View style={styles.empty}>
-              <FolderIcon color={colors.textMuted} size={48} />
-              <Text tone="muted" style={styles.emptyText}>
-                {t('Nothing in “{folder}” yet. What you write while it is chosen goes into it.', { folder })}
-              </Text>
-            </View>
-          ) : null}
-          {notes !== null && list.length === 0 && folder === null ? (
-            <View style={styles.empty}>
-              <MyselfFace size={64} />
-              <Text tone="muted" style={styles.emptyText}>
-                {t('Write here what you want to keep: notes, links, photos, files, voice messages. Only you see them. Under "+", or holding the send arrow, a note can remind you at a time.')}
-              </Text>
-            </View>
-          ) : null}
-          {list.map((note, i) => {
-            const newDay = i === 0 || !sameDay(list[i - 1].at, note.at);
-            const ink = b.mineText;
-            const photo = note.file?.kind === 'photo';
-            const due = note.due !== undefined && note.due <= now;
-            return (
-              <Arrive key={note.id} order={list.length - 1 - i} rise={rise}>
-              <View>
-                {newDay ? <DayMark at={note.at} /> : null}
-                <InThread
-                  on={thread}
-                  at={note.at}
-                  mine
-                  who={t('You')}
-                  onLongPress={() => {
-                    setMenuTurn((n) => n + 1);
-                    setMenuFor(note);
-                  }}
-                >
-                <Pressable
-                  onLongPress={() => {
-                    setMenuTurn((n) => n + 1);
-                    setMenuFor(note);
-                  }}
-                  onPress={() => (note.voice ? void play(note) : note.file && !note.file.from ? setViewing(note.file) : undefined)}
-                  accessibilityHint={t('Hold for more')}
-                  style={[styles.bubble, b.mine, photo && styles.photoBubble, thread && THREAD_FLAT, isDue(note, now) && styles.lit]}
-                >
-                  {/* A photo or file from another of the account's devices, while it comes from the relay (lib/devices.ts). */}
-                  {note.file ? <Attachment file={note.file} uri={photos[note.file.id]} state={note.file.from ? '…' : undefined} ink={ink} /> : null}
-                  {note.voice ? (
-                    <Text style={ink}>
-                      {playing === note.id
-                        ? `■  ${t('Playing, {time}', { time: voiceDuration(played) })}`
-                        : `▶  ${t('Voice message')} · ${voiceDuration(note.voice.ms)}`}
-                    </Text>
-                  ) : null}
-                  {note.text ? (
-                    <Text style={ink}>
-                      <LinkedText text={note.text} />
-                    </Text>
-                  ) : null}
-                  {note.due !== undefined ? (
-                    <View style={styles.reminder}>
-                      <BellIcon color={(ink.color as string | undefined) ?? colors.text} size={14} />
-                      <Text style={[ink, styles.reminderText]}>
-                        {due ? t('Reminded you on {when}.', { when: laterLabel(note.due) }) : t('Reminds you on {when}.', { when: laterLabel(note.due) })}
-                        {note.every ? ` ${everyLabel(note.every)}` : ''}
-                      </Text>
-                    </View>
-                  ) : null}
-                  {thread && !(folder === null && note.folder) ? null : (
-                    <Text style={[ink, styles.time, b.mineTime]}>{folder === null && note.folder ? (thread ? note.folder : `${note.folder} · ${clock(note.at)}`) : clock(note.at)}</Text>
-                  )}
-                </Pressable>
-                </InThread>
-              </View>
-              </Arrive>
-            );
-          })}
-        </ScrollView>
-        <ThreadArrows
-          start={away.start}
-          end={away.end}
-          onStart={() => scroll.current?.scrollTo({ y: 0, animated: true })}
-          onEnd={() => {
-            atEnd.current = true;
-            scroll.current?.scrollToEnd({ animated: true });
-          }}
+          // Few notes stay at the top, as they were (the list is drawn from its end up).
+          contentStyle={[styles.list, FROM_TOP]}
         />
       </View>
       {said ? (

@@ -84,7 +84,8 @@ and 0.1.15 never came out.
   So do the chats with Matrix, XMPP and Nostr, a Matrix thread too: the chat's name and buttons stay at the top,
   what it says of itself (how it is protected, its topic, a pin, «Load earlier messages») sits above its first
   message, and the message field with the buttons under it stays under the list, as in a contact's chat. Earlier
-  Matrix messages fetched come above what you read without moving it. The notes follow.
+  Matrix messages fetched come above what you read without moving it. Your notes (**Chat with myself**) too, each
+  folder a list of its own.
 - **Smoother home list with all the services**: a chat's row is drawn again only when what it shows changes, and
   rows are made in small batches as the list moves. Before, every row on the list was drawn again each time any
   service changed something, and the list stuttered as it scrolled.
@@ -305,6 +306,8 @@ and 0.1.15 never came out.
   a pin and the search go through the list's toKey; the thread goes to its end only as one of ours comes
   (oursCame). They lost useFirstPaint, the Matrix screen its own keeping of the place as earlier messages come
   (keepAt), and components/network-thread.tsx (useNetworkThread) is gone.
+  The notes (components/myself-chat.tsx) use it with lib/network-rows.ts (a note keyed by its id), its empty
+  states as the list's `empty`; they lost their own ScrollView, following (atEnd) and arrows.
 - Unheard queue: Contact.unheard is set when the relay took a message they read (sendSealed `took` →
   E2E.serverTook), cleared by their got/read, and said as `un` once UNHEARD_AFTER (30 min) old. The receiver acts
   only on one that came from a phone nearby (`near`), never through a server queue it reads, and only when its own

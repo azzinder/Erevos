@@ -474,3 +474,12 @@ test('a chat with Matrix, XMPP or Nostr has its rows by the messages’ ids, eac
     assert.doesNotMatch(source, /<ScrollView\n\s+ref=\{scroll\}/, screen);
   }
 });
+
+test('the notes (Chat with myself) are the one message list too, each folder a list of its own', () => {
+  const notes = read('components/myself-chat.tsx');
+  assert.match(notes, /<MessageList\n\s+\/\/[^\n]*\n\s+key=\{opening\}/);
+  assert.match(notes, /const opening = `notes\|\$\{folder \?\? ''\}`;/);
+  assert.match(notes, /const came = oursCame\(noteWas\.current, now\);/);
+  // Its own scrolling, following and arrows are gone.
+  assert.doesNotMatch(notes, /useThreadAway|scrollToEnd|<ThreadArrows/);
+});
