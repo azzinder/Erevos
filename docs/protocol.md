@@ -470,3 +470,42 @@ note   = { v: 1, files: [{ id, count }...], sealed: relaySeal(D_pub, mark, JSON 
   again, a note that does not open may be for a space that still opens, so it stays.
 
 The flows are drawn in [state-machines.md](state-machines.md).
+
+## 10. Calls: frames encrypted again (`app/lib/call-frames.ts`, `crates/erevos-ffi/src/call_frames.rs`)
+
+A call is WebRTC, DTLS-SRTP, set up with signals sealed in the chat (`app/lib/call-signal.ts`); a
+group call is one such connection between each two members, its signals sealed in the group. DTLS
+agrees the SRTP keys with X25519 (ECDHE) alone, so a call recorded now could be opened by a quantum
+computer later. Between two Erevos that can, each frame of sound and picture is encrypted again,
+before WebRTC's own encryption and packetization, with keys only the chat's encryption carried:
+
+- **Halves.** The caller's offer carries `fk`, 32 random bytes (hex); an answer to such an offer
+  carries the answering side's own `fk`. A side that cannot (a browser without
+  `RTCRtpScriptTransform`, a 32-bit phone, a call of XMPP or Matrix, an Erevos from before) sends
+  none, and the call goes with DTLS-SRTP alone, as before. The answering side answers with a half only
+  when the offer's pictures are VP8 only (below).
+- **Keys.** `seed = offer half ‖ answer half`; `HKDF-SHA256(seed, salt "erevos call frames v1",
+  info "<call id> caller" | "<call id> answering", 32)`: one key for what the caller sends, one for what
+  the answering side sends. In a group call the id is `"<call id> <offerer> <answerer>"` (identities,
+  hex), a key pair for each connection.
+- **When.** Each side sets the keys on every sender and receiver before any frame goes: the answering
+  side once the offer is set and again after its answer, before sending it; the caller once the
+  answer came, before setting it. Senders and receivers added later (video added to a call) get them
+  as they come. A side that cannot set them ends the call, as the other side's frames would not open.
+- **Frame.** `head(n) ‖ AES-256-GCM(rest, aad = head) ‖ tag(16) ‖ nonce(12) ‖ n(1)`, the nonce
+  random. `n` is 1 for sound (Opus's first byte), 10 for a VP8 key frame (bit 0 of its first byte is
+  0: WebRTC reads its size from those bytes) and 3 for any other picture, never more than the frame.
+  A frame that does not open is dropped, never shown or played as it came. 29 bytes more per frame.
+- **Pictures as VP8.** While a call has, or may have, a frame key, the descriptions it sends list
+  VP8 only for video (with rtx, red and ulpfec of what stays), as the head of other codecs is not known;
+  a change of the call offering other pictures is refused.
+- **Where.** Android: WebRTC's C++ `FrameEncryptorInterface` and `FrameDecryptorInterface`, made by
+  the core with their table of virtual functions laid out by hand for 64-bit ARM and x86, set through
+  WebRTC's Java `RtpSender.setFrameEncryptor` and `RtpReceiver.setFrameDecryptor` on the connection
+  react-native-webrtc made (`CallFrames.kt`). Browser and computer: `RTCRtpScriptTransform` with
+  `public/call-frames-worker.js`. The same bytes everywhere (checks/call-frames.check.ts, the core's
+  `known_frame`).
+- **How strong.** As the chat that carried the halves: post-quantum in a chat with PQXDH and its
+  ratchet, and in a post-quantum group (§8); in a classic group, or a chat with an Erevos from before,
+  no more than its encryption. The call screen says **post-quantum** once the keys are set, and **not
+  post-quantum** once answered without them. Not audited.

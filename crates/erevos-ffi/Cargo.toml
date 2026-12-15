@@ -14,7 +14,7 @@ crate-type = ["cdylib", "rlib"]
 
 [features]
 android = ["dep:jni"]
-web = ["dep:wasm-bindgen", "dep:getrandom02", "dep:getrandom04", "erevos-group/js", "erevos-matrix?/js"]
+web = ["dep:wasm-bindgen", "getrandom02/js", "dep:getrandom04", "erevos-group/js", "erevos-matrix?/js"]
 # Matrix, XMPP and chats with other Nostr apps: in Erevos+, not in the plain Erevos (EREVOS_EDITION=erevos, and Erevos Lite, EREVOS_EDITION=lite,
 # docs/editions.md), whose core then has only Erevos's own chats.
 networks = ["dep:erevos-matrix", "dep:erevos-xmpp"]
@@ -42,8 +42,10 @@ argon2 = { version = "0.5", default-features = false, features = ["alloc"] }
 hmac = "0.12"
 sha2 = "0.10"
 jni = { version = "0.21", default-features = false, optional = true }
+# A call's frames encrypted again with the key agreed in the chat (src/call_frames.rs).
+aes-gcm = "0.10"
 wasm-bindgen = { version = "=0.2.129", optional = true }
 # The core's random numbers come through two getrandom versions; in a browser
 # both have to be told to use the browser's.
-getrandom02 = { package = "getrandom", version = "0.2", features = ["js"], optional = true }
+getrandom02 = { package = "getrandom", version = "0.2" }
 getrandom04 = { package = "getrandom", version = "0.4", features = ["wasm_js"], optional = true }

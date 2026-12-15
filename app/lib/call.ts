@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { frameKeys, newFrameHalf, videoIsVp8, vp8Only, type FrameKeys } from './call-frames';
 import { MAX_SDP, type CallEnd, type CallSignal } from './call-signal';
 import { randomBytes, toHex } from './crypto';
 import { forgetCallRelays, type CallRelay } from './relay';
@@ -32,6 +33,11 @@ import { vpnOn } from './vpn-now';
 // it, which it takes at once. Only between phones whose offer and answer said they take one: an
 // Erevos from before is sent none. XMPP's and Matrix's calls do the same their own way
 // (CallEvents.addMedia). On a computer, the camera switches to the next one it has.
+//
+// With the other side's Erevos new enough, and a phone or computer that can, the call's sound and
+// picture are encrypted once more, frame by frame, with a key the two agree in the chat's own
+// post-quantum encryption (lib/call-frames.ts): DTLS-SRTP agrees its key with X25519 alone, which
+// a quantum computer could one day break on a recording of the call. Its pictures then go as VP8.
 //
 // A phone has one call at a time.
 
@@ -167,6 +173,11 @@ export interface Rtc {
   /** The next camera's track after `current`'s, where a camera is switched by opening the next (a
    *  browser's); null when there is no other. */
   nextCamera?(current: Track): Promise<Track | null>;
+  /** Whether this phone or computer can encrypt a call's frames once more (lib/call-frames.ts). */
+  framesCan?(): boolean;
+  /** Sets the frame keys on every sender and receiver of `connection`, those added since too:
+   *  called again after each change to its media. False when it could not. */
+  frames?(connection: Connection, keys: FrameKeys): Promise<boolean>;
 }
 
 export type CallState =
@@ -223,6 +234,9 @@ export type CallOptions = {
   open?: string[][] | null;
   rtc: Rtc;
   events: CallEvents;
+  /** Erevos's own call, whose signals can carry the halves of a frame key (lib/call-frames.ts); not
+   *  an XMPP or Matrix one. */
+  frames?: boolean;
 };
 
 let current: Call | null = null;
@@ -596,6 +610,13 @@ export class Call {
   // Their new description being taken; and the last one of Erevos's own signals, so one come twice is taken once.
   private taking = false;
   private lastChange = '';
+  // Our half of the frame key, said in our offer or answer, and theirs from their offer: '' with none
+  // (lib/call-frames.ts). The keys, once both halves are known; and whether every sender and
+  // receiver of the connection has them.
+  private half = '';
+  private theirHalf = '';
+  private keys: FrameKeys | null = null;
+  private keysSet = false;
 
   private constructor(id: string, outgoing: boolean, offer: string, options: CallOptions) {
     this.id = id;
@@ -621,6 +642,7 @@ export class Call {
     if (currentCall() || otherCallOn()) return null;
     const call = new Call(signal.id, false, signal.sdp, { ...options, video: signal.video });
     call.theyChange = signal.reoffer === true;
+    call.theirHalf = signal.fk ?? '';
     current = call;
     call.wait(RING_MS, 'missed', true);
     call.say({ id: call.id, kind: 'ringing' });
@@ -668,6 +690,48 @@ export class Call {
   }
 
   /**
+   * Whether the call's frames are encrypted once more with the key agreed in the chat, which is
+   * post-quantum (lib/call-frames.ts): null while it is not known yet, or for a call not of Erevos's
+   * own; false once answered without it, as their Erevos is from before.
+   */
+  get postQuantum(): boolean | null {
+    if (!this.options.frames) return null;
+    if (this.keys) return this.keysSet;
+    return this.state === 'connecting' || this.state === 'connected' || (this.state === 'ended' && this.connectedAt > 0) ? false : null;
+  }
+
+  // Whether this call can carry a frame key: Erevos's own, where the phone or computer can.
+  private framesCan(): boolean {
+    if (!this.options.frames || !this.options.rtc.frames) return false;
+    try {
+      return this.options.rtc.framesCan?.() === true;
+    } catch {
+      return false;
+    }
+  }
+
+  // The frame keys on every sender and receiver of the connection, once there are keys: again after
+  // each change to its media. Throws when they could not be set, as the other side then encrypts,
+  // or opens, what this side would not: the call cannot go on.
+  private async seal(connection: Connection): Promise<void> {
+    if (!this.keys) return;
+    const done = await this.options.rtc.frames!(connection, this.keys).catch(() => false);
+    if (!done) {
+      this.keysSet = false;
+      throw new Error('The frame keys could not be set.');
+    }
+    if (!this.keysSet) {
+      this.keysSet = true;
+      this.changed();
+    }
+  }
+
+  // A description of ours as it is sent: its pictures as VP8 only, while the frames are, or may be, encrypted once more.
+  private sent(sdp: string): string {
+    return this.half ? vp8Only(sdp) : sdp;
+  }
+
+  /**
    * Answers a call that rings here, with the camera (`video`) or with voice only. A voice call
    * answered with the camera asks them, once it connects, to take its video and send theirs; a
    * video call answered without it gets their picture, and ours goes only once the camera is on.
@@ -683,16 +747,24 @@ export class Call {
     try {
       if (!this.offer && this.options.events.offer) this.offer = await this.options.events.offer();
       if ((this.state as CallState) === 'ended') return;
+      // Their half of a frame key came: ours goes with the answer, where this side can, and their
+      // pictures go as VP8, which the frames need.
+      if (this.theirHalf && this.framesCan() && videoIsVp8(this.offer)) {
+        this.half = newFrameHalf();
+        this.keys = frameKeys(this.id, this.theirHalf, this.half, false);
+      }
       const connection = await this.connect(camera);
       await connection.setRemoteDescription({ type: 'offer', sdp: remoteSdp(this.offer, this.nearOnly) });
       this.described = true;
       this.addCandidates([]);
       if (this.video && !camera && this.options.events.bothWays) this.keepBothWays(connection);
+      await this.seal(connection);
       await connection.setLocalDescription(await connection.createAnswer());
+      await this.seal(connection);
       const sdp = await this.ourSdp(connection);
       // Hung up while it connected.
       if ((this.state as CallState) === 'ended') return;
-      await this.options.events.send({ id: this.id, kind: 'answer', sdp, reoffer: true });
+      await this.options.events.send({ id: this.id, kind: 'answer', sdp, reoffer: true, ...(this.half ? { fk: this.half } : {}) });
     } catch {
       this.end('failed', true);
     }
@@ -731,8 +803,17 @@ export class Call {
       this.answeredAt = Date.now();
       this.set('connecting');
       this.wait(CONNECT_MS, 'failed', true);
-      this.connection
-        ?.setRemoteDescription({ type: 'answer', sdp: remoteSdp(signal.sdp, this.nearOnly) })
+      // Their half of the frame key, answering ours: each side's frames are encrypted once more,
+      // set before their description is, so no frame goes, or comes, before.
+      if (this.half && signal.fk) this.keys = frameKeys(this.id, this.half, signal.fk, true);
+      // No half in their answer: their Erevos is from before; WebRTC's own encryption alone.
+      else this.half = '';
+      const connection = this.connection;
+      if (!connection) return;
+      const take = () => connection.setRemoteDescription({ type: 'answer', sdp: remoteSdp(signal.sdp, this.nearOnly) });
+      // With no keys their description is set at once, as before.
+      (this.keys ? this.seal(connection).then(take) : take())
+        .then(() => this.seal(connection))
         .then(() => {
           this.described = true;
           this.addCandidates([]);
@@ -816,10 +897,12 @@ export class Call {
       camera = await this.camera(connection);
       await connection.setLocalDescription(await connection.createOffer());
       offered = true;
-      const sdp = await this.ourSdp(connection);
+      await this.seal(connection);
+      const sdp = this.sent(await this.ourSdp(connection));
       const answer = await this.changeMedia(sdp);
       if ((this.state as CallState) === 'ended') return;
       await connection.setRemoteDescription({ type: 'answer', sdp: remoteSdp(answer, this.nearOnly) });
+      await this.seal(connection);
       this.video = true;
       this.cameraOff = false;
     } catch {
@@ -872,7 +955,9 @@ export class Call {
   videoAsked(sdp: string, ask = true): void {
     // Where media can only be added (XMPP's), more of it in a video call is not taken.
     const more = this.video && !!this.options.events.addsOnly;
-    if (more || this.state !== 'connected' || this.addingVideo || this.taking || this.videoOffer !== null || this.settled) {
+    // Pictures other than VP8, while the frames are encrypted once more: they could not be read.
+    const unfit = this.keys !== null && !videoIsVp8(sdp);
+    if (more || unfit || this.state !== 'connected' || this.addingVideo || this.taking || this.videoOffer !== null || this.settled) {
       this.answerChange(null).catch(() => undefined);
       return;
     }
@@ -898,6 +983,7 @@ export class Call {
       camera = await this.camera(connection);
       await connection.setRemoteDescription({ type: 'offer', sdp: remoteSdp(offer, this.nearOnly) });
       await connection.setLocalDescription(await connection.createAnswer());
+      await this.seal(connection);
       const sdp = await this.ourSdp(connection);
       if ((this.state as CallState) === 'ended') return;
       await this.answerChange(sdp);
@@ -962,6 +1048,7 @@ export class Call {
     try {
       await connection.setRemoteDescription({ type: 'offer', sdp: remoteSdp(offer, this.nearOnly) });
       await connection.setLocalDescription(await connection.createAnswer());
+      await this.seal(connection);
       const sdp = await this.ourSdp(connection);
       if ((this.state as CallState) === 'ended') return;
       await this.answerChange(sdp);
@@ -996,6 +1083,8 @@ export class Call {
     const sender = connection.addTrack(track, local);
     void capVideo(sender, track, !this.nearOnly);
     void this.countCameras();
+    // Its sender gets our frame key before a picture of it goes.
+    await this.seal(connection);
     return { track, sender };
   }
 
@@ -1043,11 +1132,13 @@ export class Call {
   private async dial(): Promise<void> {
     this.wait(RING_MS, 'missed', true);
     try {
+      // Our half of a frame key goes with the offer, where this side can (lib/call-frames.ts).
+      if (this.framesCan()) this.half = newFrameHalf();
       const connection = await this.connect(this.video);
       await connection.setLocalDescription(await connection.createOffer());
-      const sdp = await this.ourSdp(connection);
+      const sdp = this.sent(await this.ourSdp(connection));
       if (this.state === 'ended') return;
-      await this.options.events.send({ id: this.id, kind: 'offer', video: this.video, sdp, at: callNow(), reoffer: true });
+      await this.options.events.send({ id: this.id, kind: 'offer', video: this.video, sdp, at: callNow(), reoffer: true, ...(this.half ? { fk: this.half } : {}) });
       // Gone: their phone may ring for it until it is OFFER_FRESH_MS old (calls.ts), so this waits
       // that long for it to say so, unless it said so already, or answered.
       if (this.state === 'calling') this.wait(OFFER_FRESH_MS + RINGING_BACK_MS, 'missed', true);
@@ -1116,6 +1207,8 @@ export class Call {
     this.stopAsking();
     this.ended = { reason, byUs, ...(elsewhere ? { elsewhere } : {}) };
     this.state = 'ended';
+    this.keys?.send.fill(0);
+    this.keys?.receive.fill(0);
     this.local?.getTracks().forEach((track) => track.stop());
     try {
       this.connection?.close();

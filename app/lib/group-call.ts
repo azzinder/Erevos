@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { cameraCount, callNow, connectionConfig, CONNECT_MS, currentCall, candidateFits, capVideo, describedSdp, newCallId, otherCallOn, RECONNECT_MS, relayToAnswer, remoteSdp, RING_MS, turnCamera, type Connection, type Rtc, type Stream } from './call';
+import { frameKeys, newFrameHalf, videoIsVp8, vp8Only, type FrameKeys } from './call-frames';
 import type { GroupCallSignal } from './group-call-signal';
 import type { CallRelay } from './relay';
 import { t } from './i18n';
@@ -23,6 +24,11 @@ import { t } from './i18n';
 // and ours does not go for the rest of the call, as a connection, once set up, is never changed.
 //
 // An XMPP private group's call is the same mesh, with Jingle for its signals (lib/xmpp-muji.ts).
+//
+// In Erevos's own groups each connection's frames are also encrypted once more, as a call with a
+// contact's are (lib/call-frames.ts), with a key whose halves go in that connection's offer and
+// answer, sealed in the group's encryption: post-quantum in a group that is (X-Wing, lib/groups.ts).
+// A member whose Erevos is from before says no half, and that connection goes as before.
 
 /** The most members in a group call: each sends its sound to each other one. */
 export const MAX_GROUP_CALL = 8;
@@ -38,6 +44,8 @@ export type CallPeer = {
   identity: string;
   state: 'connecting' | 'connected';
   remote: Stream | null;
+  /** Whether the frames between us are encrypted once more with the key agreed in the group (lib/call-frames.ts). */
+  frames?: boolean;
 };
 
 export type GroupCallEvents = {
@@ -62,6 +70,8 @@ export type GroupCallOptions = {
   bothWays?: boolean;
   rtc: Rtc;
   events: GroupCallEvents;
+  /** Erevos's own group: offers and answers carry the halves of each connection's frame key (lib/call-frames.ts). */
+  frames?: boolean;
 };
 
 type Candidate = { candidate: string; sdpMid: string };
@@ -78,6 +88,10 @@ type Peer = CallPeer & {
   candidates: Candidate[];
   /** With no call relay: our description says only our addresses on this network. */
   direct: boolean;
+  /** Our half of the connection's frame key, said in our offer or answer: '' with none. */
+  half: string;
+  /** The connection's frame keys, once both halves are known (lib/call-frames.ts). */
+  keys: FrameKeys | null;
 };
 
 let current: GroupCall | null = null;
@@ -151,7 +165,13 @@ export class GroupCall {
 
   /** Who else is in the call with this phone. */
   peers(): CallPeer[] {
-    return [...this.peerMap.values()].map(({ identity, state, remote }) => ({ identity, state, remote }));
+    return [...this.peerMap.values()].map(({ identity, state, remote, frames }) => ({ identity, state, remote, frames }));
+  }
+
+  /** Whether every connection of the call has its frames encrypted once more: false with any that has not, null with none yet. */
+  get framesAll(): boolean | null {
+    if (!this.options.frames || this.peerMap.size === 0) return null;
+    return [...this.peerMap.values()].every((peer) => peer.frames === true);
   }
 
   /** Whether our camera's picture goes to the others: not in a video call joined with voice only. */
@@ -240,15 +260,21 @@ export class GroupCall {
         if (ours?.offered && !ours.answered && this.options.me < from) return;
         if (ours) this.drop(from);
         if (this.peerMap.size >= MAX_GROUP_CALL - 1) return;
-        void this.answerOffer(from, signal.sdp);
+        void this.answerOffer(from, signal.sdp, signal.fk ?? '');
         break;
       }
       case 'answer': {
         const peer = this.peerMap.get(from);
         if (!peer?.offered || peer.answered) return;
         peer.answered = true;
-        peer.connection
-          .setRemoteDescription({ type: 'answer', sdp: remoteSdp(signal.sdp, peer.direct) })
+        // Their half answers ours: the frames are encrypted once more, set before their description is.
+        if (peer.half && signal.fk) peer.keys = frameKeys(this.pairId(this.options.me, from), peer.half, signal.fk, true);
+        else peer.half = '';
+        const connection = peer.connection;
+        const take = () => connection.setRemoteDescription({ type: 'answer', sdp: remoteSdp(signal.sdp, peer.direct) });
+        // With no keys their description is set at once, as before.
+        (peer.keys ? this.seal(peer).then(take) : take())
+          .then(() => this.seal(peer))
           .then(() => this.described(peer))
           .catch(() => this.drop(from));
         break;
@@ -294,7 +320,7 @@ export class GroupCall {
   private connect(identity: string, offered: boolean, offer = ''): Peer {
     const relay = offered || this.options.relayAlways ? this.options.relay : relayToAnswer(offer, this.options.relay);
     const connection = this.options.rtc.connect(connectionConfig(relay));
-    const peer: Peer = { identity, state: 'connecting', remote: null, connection, offered, answered: false, timer: null, described: false, candidates: this.early.get(identity) ?? [], direct: !relay };
+    const peer: Peer = { identity, state: 'connecting', remote: null, connection, offered, answered: false, timer: null, described: false, candidates: this.early.get(identity) ?? [], direct: !relay, half: '', keys: null };
     this.early.delete(identity);
     this.peerMap.set(identity, peer);
     const local = this.local!;
@@ -319,22 +345,56 @@ export class GroupCall {
     return peer;
   }
 
+  // Whether this call can carry a frame key: Erevos's own group's, where the phone or computer can.
+  private framesCan(): boolean {
+    if (!this.options.frames || !this.options.rtc.frames) return false;
+    try {
+      return this.options.rtc.framesCan?.() === true;
+    } catch {
+      return false;
+    }
+  }
+
+  // Each connection's keys are its own: made from its two halves, for this call and these two members.
+  private pairId(offerer: string, answerer: string): string {
+    return `${this.id} ${offerer} ${answerer}`;
+  }
+
+  // The connection's frame keys on each of its senders and receivers, once it has keys. Throws when
+  // they could not be set: the other side encrypts what this one would not read.
+  private async seal(peer: Peer): Promise<void> {
+    if (!peer.keys) return;
+    if (!(await this.options.rtc.frames!(peer.connection, peer.keys).catch(() => false))) throw new Error('The frame keys could not be set.');
+    if (!peer.frames) {
+      peer.frames = true;
+      this.changed();
+    }
+  }
+
   private async offer(identity: string): Promise<void> {
     const peer = this.connect(identity, true);
+    if (this.framesCan()) peer.half = newFrameHalf();
     try {
       await peer.connection.setLocalDescription(await peer.connection.createOffer());
-      const sdp = await describedSdp(peer.connection, peer.direct);
+      const described = await describedSdp(peer.connection, peer.direct);
+      // With a frame key: pictures as VP8 only, which the frames need (lib/call-frames.ts).
+      const sdp = peer.half ? vp8Only(described) : described;
       if (this.peerMap.get(identity) !== peer) return;
-      await this.options.events.send({ id: this.id, kind: 'offer', to: identity, sdp });
+      await this.options.events.send({ id: this.id, kind: 'offer', to: identity, sdp, ...(peer.half ? { fk: peer.half } : {}) });
     } catch {
       if (this.peerMap.get(identity) === peer) this.drop(identity);
     }
   }
 
-  private async answerOffer(identity: string, offer: string): Promise<void> {
+  private async answerOffer(identity: string, offer: string, theirHalf: string): Promise<void> {
     const peer = this.connect(identity, false, offer);
+    if (theirHalf && this.framesCan() && videoIsVp8(offer)) {
+      peer.half = newFrameHalf();
+      peer.keys = frameKeys(this.pairId(identity, this.options.me), theirHalf, peer.half, false);
+    }
     try {
       await peer.connection.setRemoteDescription({ type: 'offer', sdp: remoteSdp(offer, peer.direct) });
+      await this.seal(peer);
       this.described(peer);
       if (this.video && !this.hasCamera && this.options.bothWays) {
         const idle = peer.connection.getTransceivers?.().find((t) => t.receiver.track?.kind === 'video' && !t.sender.track);
@@ -345,9 +405,10 @@ export class GroupCall {
         }
       }
       await peer.connection.setLocalDescription(await peer.connection.createAnswer());
+      await this.seal(peer);
       const sdp = await describedSdp(peer.connection, peer.direct);
       if (this.peerMap.get(identity) !== peer) return;
-      await this.options.events.send({ id: this.id, kind: 'answer', to: identity, sdp });
+      await this.options.events.send({ id: this.id, kind: 'answer', to: identity, sdp, ...(peer.half ? { fk: peer.half } : {}) });
     } catch {
       if (this.peerMap.get(identity) === peer) this.drop(identity);
     }
@@ -391,6 +452,8 @@ export class GroupCall {
     if (!peer) return;
     this.peerMap.delete(identity);
     if (peer.timer) clearTimeout(peer.timer);
+    peer.keys?.send.fill(0);
+    peer.keys?.receive.fill(0);
     try {
       peer.connection.close();
     } catch {

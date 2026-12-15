@@ -26,13 +26,15 @@ export type GroupCallPlace = {
   /** Keeps a line in the group. */
   line(group: string, text: string): void;
   /** The group's name, and the contacts its members are named by, for the call screen. */
-  names?(group: string): Promise<{ group: string; contacts: { identity: string; name: string }[]; said?: Readonly<Record<string, string>> }>;
+  names?(group: string): Promise<{ group: string; contacts: { identity: string; name: string }[]; said?: Readonly<Record<string, string>>; pq?: boolean }>;
   /** A member's name by their identity, when the place names them itself (XMPP: by address). */
   name?(identity: string): string;
   /** Answers through the call relay whatever the offer has (GroupCallOptions.relayAlways). */
   relayAlways?: boolean;
   /** As GroupCallOptions.bothWays. */
   bothWays?: boolean;
+  /** Erevos's own groups: each connection's frames are encrypted once more (GroupCallOptions.frames). */
+  frames?: boolean;
 };
 
 /** A call going on in a group: its id, who started it, whether it is a video call, and who is in
@@ -122,7 +124,7 @@ export async function startGroupCall(place: GroupCallPlace, group: string, video
   if (callsOffHere(true)) throw new Error(callsOffNote());
   if (callsVpnShut(relay)) throw new Error(callsVpnNote());
   const me = await place.me(group);
-  const call = await GroupCall.start({ group, video, me, relay, rtc, relayAlways: place.relayAlways, bothWays: place.bothWays, events: events(place, group) });
+  const call = await GroupCall.start({ group, video, me, relay, rtc, relayAlways: place.relayAlways, bothWays: place.bothWays, frames: place.frames === true, events: events(place, group) });
   show(call, place);
   return call;
 }
@@ -134,7 +136,7 @@ export async function joinGroupCall(place: GroupCallPlace, group: string, relay:
   const going = groupCallGoingOn(group);
   if (!going) throw new Error(t('The call has ended.'));
   const me = await place.me(group);
-  const call = await GroupCall.join(going.id, going.startedBy, { group, video: going.video, me, relay, rtc, relayAlways: place.relayAlways, bothWays: place.bothWays, events: events(place, group) });
+  const call = await GroupCall.join(going.id, going.startedBy, { group, video: going.video, me, relay, rtc, relayAlways: place.relayAlways, bothWays: place.bothWays, frames: place.frames === true, events: events(place, group) });
   show(call, place);
   return call;
 }
@@ -197,7 +199,7 @@ export async function groupCallSignal(place: GroupCallPlace, group: string, from
     // INVISIBLE chosen meanwhile; or, with the app's VPN on, no call server through it: joining would fail.
     if (callsOffHere(true)) return invisible();
     if (callsVpnShut(relay)) return;
-    show(await GroupCall.join(signal.id, from, { group, video: signal.video, me, relay, rtc, relayAlways: place.relayAlways, bothWays: place.bothWays, events: events(place, group) }), place);
+    show(await GroupCall.join(signal.id, from, { group, video: signal.video, me, relay, rtc, relayAlways: place.relayAlways, bothWays: place.bothWays, frames: place.frames === true, events: events(place, group) }), place);
     return;
   }
   if (ours || currentCall() || otherCallOn()) {
@@ -223,7 +225,7 @@ export async function groupCallSignal(place: GroupCallPlace, group: string, from
     place.line(group, `${CALL_LINE}Missed ${kind}${CALLS_VPN_LINE}`);
     return;
   }
-  const ringing = GroupCall.incoming(signal.id, from, { group, video: signal.video, me, relay, rtc, relayAlways: place.relayAlways, bothWays: place.bothWays, events: events(place, group) });
+  const ringing = GroupCall.incoming(signal.id, from, { group, video: signal.video, me, relay, rtc, relayAlways: place.relayAlways, bothWays: place.bothWays, frames: place.frames === true, events: events(place, group) });
   if (ringing) show(ringing, place);
 }
 

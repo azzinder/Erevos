@@ -26,6 +26,16 @@ class ErevosCoreModule : Module() {
     groupFunctions()
     torFunctions()
     chatNetworkFunctions()
+    callFunctions()
+  }
+
+  // A call's frames encrypted again with the key agreed in the chat (CallFrames.kt).
+  private fun ModuleDefinitionBuilder.callFunctions() {
+    Function("callFramesCan") { CallFrames.can() }
+    AsyncFunction("callFrames") { connection: Int, send: ByteArray, receive: ByteArray ->
+      val context = appContext.reactContext ?: return@AsyncFunction false
+      CallFrames.apply(context, connection, send, receive)
+    }
   }
 
   // Accounts, conversations, pairing, coupons, voice, speech and translation.
@@ -363,6 +373,8 @@ internal object ErevosCoreNative {
   @JvmStatic external fun vpnStatus(): String
   @JvmStatic external fun vpnAgain()
   @JvmStatic external fun vpnStop()
+  @JvmStatic external fun callFramesMake(key: ByteArray, seals: Boolean): Long
+  @JvmStatic external fun callFramesLetGo(crypt: Long)
   @JvmStatic external fun vpnSeen(ask: ByteArray): ByteArray
   @JvmStatic external fun vpnForward(ask: ByteArray): ByteArray
   @JvmStatic external fun accountNew(): ByteArray

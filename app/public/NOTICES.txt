@@ -7075,7 +7075,7 @@ golang.org/x/tools v0.49.0
 
 
 ==============================================================================
-Android libraries (14)
+Android libraries (15)
 ==============================================================================
 
 androidx.camera:camera-camera2 1.6.0
@@ -7146,6 +7146,11 @@ com.googlecode.libphonenumber:libphonenumber 9.0.43
 no.nordicsemi.android:dfu 2.11.0
   Licence: BSD-3-Clause
   Source: https://github.com/NordicSemiconductor/Android-DFU-Library
+  Text: BSD-3-Clause, standard text [33]
+
+org.jitsi:webrtc 155.0.1
+  Licence: BSD-3-Clause
+  Source: https://github.com/jitsi/webrtc
   Text: BSD-3-Clause, standard text [33]
 
 

@@ -263,3 +263,36 @@ pub extern "system" fn Java_expo_modules_erevoscore_ErevosCoreNative_safetyNumbe
         }
     }
 }
+
+// A call's frames encrypted again (crate::call_frames): a new encryptor (`seals`) or decryptor for
+// WebRTC's C++, with one reference, or 0 where it cannot be (a 32-bit phone, a key not 32 bytes).
+#[no_mangle]
+pub extern "system" fn Java_expo_modules_erevoscore_ErevosCoreNative_callFramesMake<'a>(
+    env: JNIEnv<'a>,
+    _class: JClass<'a>,
+    key: JByteArray<'a>,
+    seals: jni::sys::jboolean,
+) -> jni::sys::jlong {
+    let Ok(key) = env.convert_byte_array(&key) else { return 0 };
+    #[cfg(target_pointer_width = "64")]
+    {
+        catch_unwind(AssertUnwindSafe(|| crate::call_frames::native::make(&key, seals != 0))).unwrap_or(0)
+    }
+    #[cfg(not(target_pointer_width = "64"))]
+    {
+        let _ = (key, seals);
+        0
+    }
+}
+
+// Lets go of the reference callFramesMake gave, once WebRTC took its own.
+#[no_mangle]
+pub extern "system" fn Java_expo_modules_erevoscore_ErevosCoreNative_callFramesLetGo<'a>(_env: JNIEnv<'a>, _class: JClass<'a>, crypt: jni::sys::jlong) {
+    #[cfg(target_pointer_width = "64")]
+    // SAFETY: Java passes back only what callFramesMake returned, once.
+    unsafe {
+        crate::call_frames::native::let_go(crypt)
+    }
+    #[cfg(not(target_pointer_width = "64"))]
+    let _ = crypt;
+}

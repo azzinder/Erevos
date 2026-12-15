@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { requireOptionalNativeModule } from 'expo-modules-core';
 import { mediaDevices, RTCPeerConnection } from 'react-native-webrtc';
 
 import type { Connection, Rtc, Stream } from './call';
+import type { FrameKeys } from './call-frames';
 import { t } from './i18n';
 import { lentOnly, vpnCallsCan, vpnOn } from './vpn-now';
 
@@ -14,6 +16,13 @@ import { lentOnly, vpnCallsCan, vpnOn } from './vpn-now';
 
 // Video as most phones send it well over mobile data: 720p at most, 30 frames a second.
 const VIDEO = { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } };
+
+// A call's frames encrypted once more (lib/call-frames.ts): the core makes the C++ encryptors
+// WebRTC takes (crates/erevos-ffi/src/call_frames.rs), and sets them on the connection found by the
+// number react-native-webrtc gave it (app/modules/erevos-core/android/.../CallFrames.kt).
+type Frames = { callFramesCan?(): boolean; callFrames?(connection: number, send: Uint8Array, receive: Uint8Array): Promise<boolean> };
+const native = requireOptionalNativeModule<Frames>('ErevosCore');
+let can: boolean | null = null;
 
 export const rtc: Rtc = {
   connect: (config) => {
@@ -27,4 +36,19 @@ export const rtc: Rtc = {
   },
   media: async ({ audio, video }) => (await mediaDevices.getUserMedia({ audio, video: video ? VIDEO : false })) as unknown as Stream,
   cameras: async () => ((await mediaDevices.enumerateDevices()) as { kind?: string }[]).filter((device) => device.kind === 'videoinput').length,
+  framesCan() {
+    if (can === null) {
+      try {
+        can = native?.callFramesCan?.() === true;
+      } catch {
+        can = false;
+      }
+    }
+    return can;
+  },
+  async frames(connection: Connection, keys: FrameKeys) {
+    const id = (connection as unknown as { _pcId?: unknown })._pcId;
+    if (typeof id !== 'number' || !native?.callFrames) return false;
+    return native.callFrames(id, keys.send, keys.receive).catch(() => false);
+  },
 };

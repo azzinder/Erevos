@@ -1112,6 +1112,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       return callHelpers(await loadCurrentSpaceData());
     },
     torChat: async (identity) => latest.current.chats()?.torChat(identity) ?? false,
+    frames: true,
   });
   hiddenCalls.current.nameless = callOnly;
   // The chat over a video call (#145 Ξ, lib/call-chat.ts): this screen's messages and its Send, read when the call asks.

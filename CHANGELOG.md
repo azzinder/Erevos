@@ -14,6 +14,12 @@ and 0.1.15 never came out.
 
 - **VPN of the app** (#228): the screen says whether the WireGuard tunnel is post-quantum: WireGuard's own keys
   are not, and a file with a PresharedKey mixes that key in too. What Erevos sends inside stays encrypted on its own.
+- **Post-quantum calls** (#228): between two Erevos new enough, a call's sound and picture are now also
+  encrypted a second time, frame by frame, with a key agreed in your chat, which is post-quantum: someone who
+  records the call now cannot open it later, not even with a quantum computer. The call screen says
+  **End-to-end encrypted, post-quantum**; with an older Erevos on the other side it says **not post-quantum**,
+  and the call goes as before. A group call in a post-quantum group is post-quantum too. The picture then goes
+  as VP8. Not tried on a phone yet.
 - **Post-quantum groups** (#228): a new group of up to 15 members is post-quantum, so not even a quantum
   computer built later will open what was written in it, and says so in the chat. A group you are already in
   becomes post-quantum on its own once every member's app can, within a week, and says so too; meanwhile it
@@ -205,9 +211,17 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
-- What is still classical against a quantum computer built later (#228, docs/threat-model.md): calls, the server's
-  TLS and second seal, Tor's circuits (ntor; taken from arti once it has post-quantum ones), WireGuard without a
+- What is still classical against a quantum computer built later (#228, docs/threat-model.md): calls with an older Erevos, the
+  server's TLS and second seal, Tor's circuits (ntor; taken from arti once it has post-quantum ones), WireGuard without a
   PresharedKey; lib/vpn-conf.ts readConf says `preshared`.
+- Post-quantum calls (#228, lib/call-frames.ts, docs/protocol.md §10): each side's offer and answer carry half of
+  a frame key (`fk`), sealed in the chat or the group; HKDF-SHA256 makes a key for each direction; each frame
+  goes as `head ‖ AES-256-GCM ‖ tag ‖ nonce ‖ n`, its head (1 byte of Opus, 10 or 3 of VP8) left as it was and
+  authenticated. Android: the core makes WebRTC's C++ frame encryptor and decryptor (crates/erevos-ffi
+  call_frames.rs, CallFrames.kt), set on react-native-webrtc's connection; browser and computer:
+  RTCRtpScriptTransform with public/call-frames-worker.js. Video goes as VP8 only while a call has a frame key.
+  An older Erevos sends no half and the call goes with DTLS-SRTP alone. Checks: call-frames.check.ts; the core's
+  frame through its table of virtual functions (call_frames.rs).
 - Post-quantum groups (#228, crates/erevos-group, lib/groups.ts, docs/protocol.md §8): MLS ciphersuite
   `MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519` (X-Wing) through OpenMLS's draft post-quantum suites,
   turned on in openmls_traits and openmls_rust_crypto only. New private groups take it up to 15 members, so

@@ -276,6 +276,7 @@ export async function flushGroups(): Promise<void> {
 /** Group calls in the groups `groups` gives (lib/group-calls.ts), going by `settings`. */
 export function groupCalls(groups: () => Promise<PublicGroups>, transport: GroupTransport, settings: () => Promise<GroupSettings>, chats: () => Promise<SpaceChats>): GroupCallPlace {
   return {
+    frames: true,
     async send(group, signal) {
       await (await groups()).call(group, signal, transport);
     },
@@ -299,6 +300,7 @@ export function groupCalls(groups: () => Promise<PublicGroups>, transport: Group
       const [made, { e2e }] = await Promise.all([groups(), chats()]);
       return {
         group: made.list().find((g) => g.id === group)?.name ?? '',
+        pq: made.list().find((g) => g.id === group)?.pq === true,
         contacts: e2e.contacts().map((c) => ({ identity: c.identity, name: c.name })),
         said: made.saidNames(),
       };

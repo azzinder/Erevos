@@ -322,6 +322,12 @@ cryptography. Do not rely on it to protect anyone yet.
 
 - Calls use WebRTC. The call is set up with signals sent inside the chat's end-to-end encryption,
   including the fingerprint of the key that encrypts the call (DTLS-SRTP).
+- DTLS-SRTP agrees its key with X25519 alone. Between two Erevos new enough, each call's sound and
+  picture are also encrypted a second time, frame by frame (AES-256-GCM), with a key whose two halves
+  go in the offer and the answer, inside the chat's post-quantum encryption (protocol.md §10). So a
+  call recorded now and opened later with a quantum computer still needs the chat's keys. A group
+  call does the same for each two members, in the group's encryption: post-quantum in a group that is.
+  With an older Erevos on the other side, the call goes with DTLS-SRTP alone, and its screen says so.
 - When the relay has a call relay (TURN), calls go only through it, so neither phone learns the
   other's IP address. The server running it sees both. Without a call relay, the phones offer their
   own addresses, and each sees the other's; this usually works only on the same network.

@@ -275,4 +275,9 @@ export const parts: Record<string, string> = {
   "The browser did not keep it.": "Il browser non l’ha conservato.",
   "New device of {who}: your messages go to it too.": "Nuovo dispositivo di {who}: i tuoi messaggi vanno anche lì.",
   "A device of {who} changed its key: your messages do not go to it.": "Un dispositivo di {who} ha cambiato chiave: i tuoi messaggi non ci vanno.",
+  // Calls whose frames are encrypted once more with the key agreed in the chat (#228, lib/call-frames.ts).
+  "End-to-end encrypted, post-quantum": "Crittografato end-to-end, post-quantistico",
+  "End-to-end encrypted, not post-quantum": "Crittografato end-to-end, non post-quantistico",
+  "Group video call · end-to-end encrypted, post-quantum": "Videochiamata di gruppo · crittografata end-to-end, post-quantistica",
+  "Group voice call · end-to-end encrypted, post-quantum": "Chiamata vocale di gruppo · crittografata end-to-end, post-quantistica",
 };

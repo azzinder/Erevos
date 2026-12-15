@@ -82,6 +82,16 @@ export function callStatus(call: Call, now: number): string {
   }
 }
 
+/**
+ * What the call's encryption is: post-quantum too once its frames are encrypted once more with the key
+ * agreed in the chat (lib/call-frames.ts); not, once answered by an Erevos from before; as it was
+ * while not known yet.
+ */
+export function encryptedSays(call: Call): string {
+  const pq = call.postQuantum;
+  return pq === true ? t('End-to-end encrypted, post-quantum') : pq === false ? t('End-to-end encrypted, not post-quantum') : t('End-to-end encrypted');
+}
+
 export function CallScreen({ call, identity, name, nameless = false, encryption, notice, speaker, onSpeaker, onAnswer, onClose }: {
   call: Call;
   /** A hidden contact's call answered without the PIN: no name, and a plain face in place of theirs. */
@@ -205,7 +215,7 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
           <View style={styles.pill}>
             <View style={[styles.dot, { backgroundColor: state === 'connected' ? '#3DD68C' : '#F5B83D' }]} />
             <Text variant="caption" color="rgba(255,255,255,0.78)" numberOfLines={1}>
-              {encryption ?? t('End-to-end encrypted')}
+              {encryption ?? encryptedSays(call)}
             </Text>
           </View>
         ) : null}
@@ -228,7 +238,7 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
         </Text>
         {secured && theirs ? (
           <Text variant="caption" color="rgba(255,255,255,0.6)" style={styles.shadow}>
-            {encryption ?? t('End-to-end encrypted')}
+            {encryption ?? encryptedSays(call)}
           </Text>
         ) : null}
         {state === 'incoming' && notice ? (

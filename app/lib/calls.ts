@@ -59,6 +59,9 @@ export type CallPlace = {
   reaches?(identity: string): Promise<boolean>;
   /** Whether the chat with the contact is set to go only through Tor: a call's warning is then said whatever Direct connections says. */
   torChat?(identity: string): Promise<boolean>;
+  /** Erevos's own calls, sealed in the chat's post-quantum encryption: their signals carry the halves
+   *  of a key that encrypts the call's frames once more (lib/call-frames.ts). Not XMPP's or Matrix's. */
+  frames?: boolean;
 };
 
 /** A peer's identity: what comes after `contact:`, or after `xmpp:` for an XMPP address. */
@@ -153,7 +156,7 @@ export function startCall(place: CallPlace, peer: string, video: boolean, relay:
   if (callsOffHere(true)) throw new Error(callsOffNote());
   if (callsVpnShut(relay)) throw new Error(callsVpnNote());
   if (currentGroupCall() || elsewhere() || otherCallOn()) throw new Error(t('There is a call already.'));
-  const call = Call.start({ peer, video, relay, open, rtc, events: events(place, identityOf(peer)) });
+  const call = Call.start({ peer, video, relay, open, rtc, events: events(place, identityOf(peer)), frames: place.frames === true });
   shown = { call, place, vpn: vpnRun() };
   changed();
   return call;
@@ -251,7 +254,7 @@ export async function callSignal(place: CallPlace, peer: string, signal: CallSig
   const now = currentCall();
   if (now?.id === signal.id) return null;
   if (now || currentGroupCall() || elsewhere(signal.id) || otherCallOn()) return busy();
-  const ringing = Call.incoming(signal, { peer, relay, open, rtc, events: events(place, identity) });
+  const ringing = Call.incoming(signal, { peer, relay, open, rtc, events: events(place, identity), frames: place.frames === true });
   if (!ringing) return null;
   shown = { call: ringing, place, vpn: vpnRun() };
   changed();

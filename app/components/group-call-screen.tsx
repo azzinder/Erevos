@@ -32,9 +32,11 @@ function status(call: GroupCall, now: number, starter: string | null): string {
   }
 }
 
-export function GroupCallScreen({ call, groupName, name, speaker, onSpeaker, onAnswer, onClose }: {
+export function GroupCallScreen({ call, groupName, postQuantum = false, name, speaker, onSpeaker, onAnswer, onClose }: {
   call: GroupCall;
   groupName: string;
+  /** The group is post-quantum (lib/groups.ts): with every connection's frames encrypted once more, so is the call (lib/call-frames.ts). */
+  postQuantum?: boolean;
   /** A member's name, from their identity. */
   name: (identity: string) => string;
   speaker: boolean;
@@ -117,9 +119,13 @@ export function GroupCallScreen({ call, groupName, name, speaker, onSpeaker, onA
               <Text variant="caption" color="rgba(255,255,255,0.6)">
                 {call.videoPaused
                   ? t('Pictures pause with more than {n} in the call', { n: MAX_VIDEO })
-                  : call.video
-                    ? t('Group video call · end-to-end encrypted')
-                    : t('Group voice call · end-to-end encrypted')}
+                  : postQuantum && call.framesAll === true
+                    ? call.video
+                      ? t('Group video call · end-to-end encrypted, post-quantum')
+                      : t('Group voice call · end-to-end encrypted, post-quantum')
+                    : call.video
+                      ? t('Group video call · end-to-end encrypted')
+                      : t('Group voice call · end-to-end encrypted')}
               </Text>
             ) : null}
           </View>

@@ -93,7 +93,7 @@ Notes:
   older than this (3.3.2 and earlier) or one whose answer someone in between keeps from coming, is
   reached without the channel, and tried again after an hour; once a key was proven, the open space
   keeps it, and that relay is never reached without proving it again, so a new key on the relay cuts
-  the phone off until it is forgotten by hand. Calls (DTLS-SRTP, end to end), Nostr relays and the
+  the phone off until it is forgotten by hand. Calls (DTLS-SRTP, end to end, and frames encrypted again with keys sealed in the chat, protocol.md §10), Nostr relays and the
   connections between relays (two-hop sends, already sealed for the far relay) have no such channel.
   Not audited.
 - **Post-quantum, and a phone taken.** A chat starts with PQXDH, whose ML-KEM-768 half holds against
@@ -111,8 +111,13 @@ Notes:
   member's Erevos can. A public group, a bigger one, and one with a member on an older Erevos stay
   classic, and someone who recorded them could open them with such a computer. Until the classic
   group a group moved from is forgotten (14 days), a phone taken then still holds its keys.
+  A call agrees its own keys (DTLS-SRTP) with X25519 alone; between two Erevos new enough its frames
+  are also encrypted with keys sealed in the chat (protocol.md §10), so a recorded call holds as long
+  as that chat, or that group, does. A call with an older Erevos, or from a browser that cannot, has
+  DTLS-SRTP alone, and its screen says **not post-quantum**.
 - **What is still classical (#228).** Against someone who records now and has a quantum computer
-  later: calls (DTLS-SRTP, elliptic-curve keys) could be opened; the relay's TLS and the second seal to the
+  later: a call with an older Erevos, or from a browser that cannot encrypt frames, has
+  DTLS-SRTP alone (elliptic-curve keys) and could be opened; the relay's TLS and the second seal to the
   relay (X25519) could be opened down to what is inside them, which for chats and small groups is
   post-quantum as above, so they would show who wrote to which queue and when, not what. **Tor**
   (arti) builds its circuits with ntor (X25519): opened later, a circuit shows which relay a phone

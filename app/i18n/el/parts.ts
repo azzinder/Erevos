@@ -276,4 +276,9 @@ export const parts: Record<string, string> = {
   "The browser did not keep it.": "Ο browser δεν το κράτησε.",
   "New device of {who}: your messages go to it too.": "Νέα συσκευή του {who}: τα μηνύματά σου πηγαίνουν και σε αυτή.",
   "A device of {who} changed its key: your messages do not go to it.": "Μια συσκευή του {who} άλλαξε το κλειδί της: τα μηνύματά σου δεν πηγαίνουν σε αυτή.",
+  // Calls whose frames are encrypted once more with the key agreed in the chat (#228, lib/call-frames.ts).
+  "End-to-end encrypted, post-quantum": "Κρυπτογραφημένο από άκρη σε άκρη, μετακβαντικά",
+  "End-to-end encrypted, not post-quantum": "Κρυπτογραφημένο από άκρη σε άκρη, όχι μετακβαντικά",
+  "Group video call · end-to-end encrypted, post-quantum": "Ομαδική βιντεοκλήση · κρυπτογραφημένη από άκρη σε άκρη, μετακβαντικά",
+  "Group voice call · end-to-end encrypted, post-quantum": "Ομαδική φωνητική κλήση · κρυπτογραφημένη από άκρη σε άκρη, μετακβαντικά",
 };

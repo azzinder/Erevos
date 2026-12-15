@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { isFrameHalf } from './call-frames';
 import { isCallId, MAX_SDP } from './call-signal';
 
 // What phones say to each other about a group's call (lib/group-call.ts), inside the group's
@@ -11,7 +12,8 @@ import { isCallId, MAX_SDP } from './call-signal';
 // that encrypts each connection, sealed in the group's encryption.
 //
 // `start`, `join`, `here` and `leave` go to every member; `offer` and `answer` only to the member
-// named in `to`, and are dropped by any other.
+// named in `to`, and are dropped by any other. The offer and the answer of a phone that can also
+// carry each half of a key that encrypts that connection's frames once more (lib/call-frames.ts).
 
 export type GroupCallSignal =
   // Someone started a call, a video call or a voice one: it rings. `at`: when, milliseconds, so a
@@ -24,8 +26,9 @@ export type GroupCallSignal =
   | { id: string; kind: 'here'; video: boolean }
   | { id: string; kind: 'leave' }
   // `to`: the identity of the member it is for, hex.
-  | { id: string; kind: 'offer'; to: string; sdp: string }
-  | { id: string; kind: 'answer'; to: string; sdp: string };
+  // `fk`: this side's half of the key that encrypts the connection's frames once more (lib/call-frames.ts).
+  | { id: string; kind: 'offer'; to: string; sdp: string; fk?: string }
+  | { id: string; kind: 'answer'; to: string; sdp: string; fk?: string };
 
 const isIdentity = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
 const isSdp = (value: unknown): value is string =>
@@ -46,7 +49,7 @@ export function decodeGroupCall(value: unknown): GroupCallSignal | null {
       return { id, kind: v.kind };
     case 'offer':
     case 'answer':
-      return isIdentity(v.to) && isSdp(v.sdp) ? { id, kind: v.kind, to: v.to, sdp: v.sdp } : null;
+      return isIdentity(v.to) && isSdp(v.sdp) ? { id, kind: v.kind, to: v.to, sdp: v.sdp, ...(isFrameHalf(v.fk) ? { fk: v.fk } : {}) } : null;
     default:
       return null;
   }

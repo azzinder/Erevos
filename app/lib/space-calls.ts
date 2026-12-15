@@ -68,6 +68,7 @@ async function settings() {
 const directWith = (e2e: E2E, identity: string): boolean => linksNow() && !e2e.torChat(identity);
 
 export const spaceCalls: CallPlace = {
+  frames: true,
   async send(identity, signal) {
     const { e2e } = await spaceChats();
     // No relay set: to a phone nearby, or, with Direct connections on, through Nostr.

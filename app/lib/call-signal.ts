@@ -2,12 +2,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { isFrameHalf } from './call-frames';
+
 // What two phones say to each other to set up a call, inside end-to-end encrypted messages
 // (lib/e2e.ts). A call is a WebRTC connection (lib/call.ts). The offer and the answer carry each
 // side's session description: the codecs, the addresses to try, which go through a call relay
 // when there is one, and the fingerprint of the key that encrypts the call (DTLS-SRTP). Since
 // that fingerprint comes sealed in the chat's end-to-end encryption, no one in between, the call
 // relay included, can put their own key in its place and listen in.
+//
+// The offer and the answer of a phone that can also carry each half of a key that encrypts the
+// call's frames once more (`fk`, lib/call-frames.ts): that key comes from the chat's post-quantum
+// encryption alone, which DTLS-SRTP's does not. A phone from before says none, and reads none.
 //
 // The descriptions hold every address to try (no trickling one at a time): the relay is only
 // looked at every few seconds, so one message each way is quicker than many.
@@ -23,8 +29,9 @@ export type CallSignal =
   // `at`: when the call was made, milliseconds, so a phone that only sees it later does not ring.
   // `reoffer`: the phone that offers, or answers, takes a new description of the call once it goes
   // on (below); one from before says nothing of it, and is sent none.
-  | { id: string; kind: 'offer'; video: boolean; sdp: string; at: number; reoffer?: true }
-  | { id: string; kind: 'answer'; sdp: string; reoffer?: true }
+  // `fk`: this side's half of the frame key (lib/call-frames.ts), hex; none from a phone that cannot.
+  | { id: string; kind: 'offer'; video: boolean; sdp: string; at: number; reoffer?: true; fk?: string }
+  | { id: string; kind: 'answer'; sdp: string; reoffer?: true; fk?: string }
   // Ringing on their phone now: the caller hears it ring rather than wait in silence.
   | { id: string; kind: 'ringing' }
   // `by`: from the caller, which device of the account called answered (`taken`) or turned it down:
@@ -37,6 +44,8 @@ export type CallSignal =
 
 /** Longest session description sent: it must fit in one message with room to spare. */
 export const MAX_SDP = 12_000;
+
+const half = (v: Record<string, unknown>) => (isFrameHalf(v.fk) ? { fk: v.fk } : {});
 
 const ENDS: CallEnd[] = ['hangup', 'decline', 'busy', 'missed', 'failed', 'taken'];
 const isBy = (v: unknown): v is string => typeof v === 'string' && (v === '' || /^[0-9a-f]{64}$/.test(v));
@@ -56,10 +65,10 @@ export function decodeCall(value: unknown): CallSignal | null {
   switch (v.kind) {
     case 'offer':
       return isSdp(v.sdp) && typeof v.at === 'number' && Number.isFinite(v.at) && v.at > 0
-        ? { id, kind: 'offer', video: v.video === true, sdp: v.sdp, at: v.at, ...(v.reoffer === true ? { reoffer: true as const } : {}) }
+        ? { id, kind: 'offer', video: v.video === true, sdp: v.sdp, at: v.at, ...(v.reoffer === true ? { reoffer: true as const } : {}), ...half(v) }
         : null;
     case 'answer':
-      return isSdp(v.sdp) ? { id, kind: 'answer', sdp: v.sdp, ...(v.reoffer === true ? { reoffer: true as const } : {}) } : null;
+      return isSdp(v.sdp) ? { id, kind: 'answer', sdp: v.sdp, ...(v.reoffer === true ? { reoffer: true as const } : {}), ...half(v) } : null;
     case 'reoffer':
       return isSdp(v.sdp) ? { id, kind: 'reoffer', sdp: v.sdp } : null;
     case 'reanswer':
