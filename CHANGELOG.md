@@ -90,12 +90,18 @@ and 0.1.15 never came out.
   carry, so they are not used while it is on, and the automatic bridges try the other ways.
 - **Fingerprint and face open Erevos sooner** (#220): once the fingerprint or face is taken, the space opens without
   first waiting for a small note to be cleared, and a face no longer asks for a further tap to confirm it. The home
-  screen now waits behind the password screen, unseen and out of reach, rather than being made again each time:
-  once the password or fingerprint opens it, it shows at once; on a phone it stays drawn under the password
-  screen. Locking and opening no longer have it drawn again by themselves either: before, the whole home screen
-  with all its chats was drawn twice more for nothing, the second time right after the fingerprint. Not measured
-  on a phone yet: the log for testing now says how long each step of opening and of a fingerprint unlock took,
-  when the phone's prompt was asked for, and how many times the home screen was drawn after it.
+  screen now waits behind the password screen, unseen and out of reach, rather than being made again each time; on
+  a phone it stays drawn under the password screen. Locking and opening no longer have it drawn again by
+  themselves either. Measured on a phone since, in a test build: that took the wait after the finger from about
+  2.5 seconds to about 2.1, and the home screen's own drawing is not where the rest of it goes. So the password
+  screen now goes first, and what the space does as it shows again (it counts as shown, its names come back, what
+  the camera took comes in) starts once its screens are drawn. And the password field lets go of the keyboard
+  while the phone asks for the finger: the keyboard came up again as the phone's prompt closed, over a password
+  screen that asked for nothing more. Whether the home screen now shows at once is not measured yet. The log for
+  testing says how long each step of opening and of a fingerprint unlock took, when the phone's prompt was asked
+  for, when the password screen was gone, when Erevos could run nothing else and for how long, how many times the
+  home screen, its rows and the space's screens were drawn, and which of the space's own kept values were read
+  and how long that kept Erevos busy: numbers, and those values' fixed file names, never a hidden chat's.
 - **Calls through the VPN of the app**: on a phone, with the VPN on, a call now goes through it too, where before
   there were no calls at all: only through the call server, reached through the VPN, and never straight between
   the two phones, so the other side and the call server see the address of the VPN. A call may take a moment

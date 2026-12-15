@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useEffect, useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, Keyboard, StyleSheet, View } from 'react-native';
 
 import { gradientStyle } from '../components/glass';
 import { KeyboardAvoidingView } from '../components/keyboard';
@@ -42,6 +42,9 @@ export function PasswordGate({ config, onUnlock }: { config: LockConfig; onUnloc
   const [renewing, setRenewing] = useState<Unlocked | null>(null);
   // No new key was made, so fingerprint or face unlock went off: said before Erevos opens.
   const [renewOff, setRenewOff] = useState(false);
+  // The password field takes the keyboard as the screen shows, and again each time this changes:
+  // after a fingerprint that did not open Erevos, when the password is what is left to give.
+  const [fieldTurn, setFieldTurn] = useState(0);
   const colors = useColors();
 
   useEffect(() => {
@@ -62,11 +65,17 @@ export function PasswordGate({ config, onUnlock }: { config: LockConfig; onUnloc
     setBusy(true);
     setAsking(true);
     setError(null);
+    // The field lets go of the keyboard while the phone asks for the finger: left holding it, the
+    // keyboard came up again as the phone's prompt closed, over a password screen that asked for
+    // nothing more, until Erevos showed (#220).
+    Keyboard.dismiss();
+    let opened = false;
     try {
       const space = await unlockWithBiometric(biometricSealer, { title: named(t('Unlock Erevos')), cancel: t('Use password') });
       if (space) {
         setPassword('');
         await onUnlock(space);
+        opened = true;
         return;
       }
       setBiometric(false);
@@ -76,6 +85,8 @@ export function PasswordGate({ config, onUnlock }: { config: LockConfig; onUnloc
     } finally {
       setBusy(false);
       setAsking(false);
+      // Not opened: the password is asked for, so its field takes the keyboard again.
+      if (!opened) setFieldTurn((turn) => turn + 1);
     }
   }
 
@@ -184,6 +195,7 @@ export function PasswordGate({ config, onUnlock }: { config: LockConfig; onUnloc
           {t('Enter your password')}
         </Text>
         <Input
+          key={fieldTurn}
           value={password}
           onChangeText={setPassword}
           onSubmitEditing={submit}

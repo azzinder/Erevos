@@ -4,6 +4,7 @@
 
 import { decryptBytes, decryptText, encryptBytes, encryptText, randomBytes, sameBytes, toHex, utf8Decode, utf8Encode } from '../lib/crypto';
 import { deleteFile, readBytes, readFile, writeBytes, writeFile } from '../lib/files';
+import { unlockRead } from '../lib/unlock-drawn';
 
 import { SLOTS } from './slots';
 
@@ -145,19 +146,24 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
   const known = new Map<string, { key: Uint8Array; ids: string[]; chunks: Uint8Array[] }>();
   const slotName = (holder: Holder, space: number) => `${holder}/${space}`;
 
-  // The value a slot holds, or null when `key` does not open it.
-  async function open(holder: Holder, space: number, key: Uint8Array, sealed: string): Promise<{ value: unknown; paged: Paged | null } | null> {
+  // The value a slot holds, or null when `key` does not open it. `took.ms` grows by how long
+  // opening it kept Erevos busy (decrypting it, reading its text), the waits for its pages not
+  // counted: for the log for testing (lib/unlock-drawn.ts, #220).
+  async function open(holder: Holder, space: number, key: Uint8Array, sealed: string, took: { ms: number }): Promise<{ value: unknown; paged: Paged | null } | null> {
     let value: unknown;
+    let began = Date.now();
     try {
       value = JSON.parse(decryptText(key, sealed));
     } catch {
       return null;
     }
     const paged = fixed ? null : pagedOf(value);
+    took.ms += Date.now() - began;
     if (!paged) return { value, paged };
     const chunks: Uint8Array[] = [];
     for (const [i, id] of paged.ids.entries()) {
       const page = await readBytes(PAGE_PREFIX + id);
+      began = Date.now();
       let bytes: Uint8Array;
       try {
         bytes = decryptBytes(key, page!);
@@ -166,7 +172,9 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
       }
       if (bytes.length !== PAGE) throw new DamagedValueError(name);
       chunks.push(i === paged.ids.length - 1 ? bytes.slice(0, paged.last) : bytes);
+      took.ms += Date.now() - began;
     }
+    began = Date.now();
     known.set(slotName(holder, space), { key, ids: paged.ids, chunks });
     const all = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0));
     let at = 0;
@@ -175,7 +183,9 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
       at += chunk.length;
     }
     try {
-      return { value: JSON.parse(utf8Decode(all)), paged };
+      const whole: unknown = JSON.parse(utf8Decode(all));
+      took.ms += Date.now() - began;
+      return { value: whole, paged };
     } catch {
       throw new DamagedValueError(name);
     }
@@ -253,8 +263,14 @@ export function sealedFile<T>({ name, empty, checked, block, fixed = false, keep
       const slot = slotName(holder, space);
       const was = keep ? kept.get(slot) : undefined;
       if (was && was.sealed === sealed && sameBytes(was.key, key)) return was.value;
-      const opened = await open(holder, space, key, sealed);
+      const took = { ms: 0 };
+      const opened = await open(holder, space, key, sealed, took);
+      const began = Date.now();
       const value = checked(opened ? opened.value : empty);
+      // How long reading it kept Erevos busy, counted right after a fast unlock for the log for
+      // testing (lib/unlock-drawn.ts, #220): the space's own values only, by their file's name,
+      // never a hidden chat's, whose reading must leave nothing there.
+      if (holder === 'space') unlockRead(name, took.ms + Date.now() - began);
       // Kept only when this key opens it: what another key would see is the empty value.
       if (keep && opened && forgets === at && (keepIf?.(holder, space) ?? true)) kept.set(slot, { sealed, key: key.slice(), value });
       return value;

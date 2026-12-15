@@ -6,7 +6,7 @@ import { router, Stack, useGlobalSearchParams, useRootNavigationState, usePathna
 import { InAppNoticeHost } from '../components/in-app-notice';
 import { BehindLock } from '../components/behind-lock';
 import { StatusBar } from 'expo-status-bar';
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, Linking, Platform, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -120,7 +120,7 @@ import type { UpdateEdition } from '../lib/update-channel';
 import { space as gap } from '../theme/colors';
 import { ThemeProvider, useMotion, useTheme } from '../theme/context';
 import { screenAnimation } from '../lib/motion';
-import { homeDraws, unlockCounted, unlockCounts } from '../lib/unlock-drawn';
+import { GAP_EVERY_MS, unlockCount, unlockCounted, unlockCounts, unlockDrew, unlockGaps, unlockReads, unlockRootDrawn, unlockShown } from '../lib/unlock-drawn';
 import { ensureChosenFonts, ensureStyleFonts } from '../theme/fonts';
 import { shownFont } from '../theme/readies';
 import { loadSettingsShared, lookFrom, lookToShare, onSettingCame, onSettingNow, settingChanged, shareLanguage } from '../lib/sync/settings';
@@ -160,8 +160,11 @@ const OUT_OF_SIGHT_EVERY_MS = 1_000;
 // A password screen asked for (gate) that has not come after this long: Erevos starts again from
 // the password, with the space closed, sooner than stay under the phone's cover (lib/curtain.ts).
 const GATE_STUCK_MS = 8_000;
-// For how long after a fast unlock the home screen's drawings are counted for the log for testing (#220).
+// For how long after a fast unlock what Erevos draws, reads and does is counted for the log for testing (#220).
 const UNLOCK_COUNTED_MS = 3_000;
+// After a fast unlock the password screen goes first, and what the space does as it shows again
+// starts two frames later, once its screens are drawn; or after this long, should no frame come.
+const UNLOCK_REST_MS = 250;
 // The phone's cover still over an open space this long after Erevos came back: it locks.
 const COVER_LEFT_MS = 5_000;
 // An automatic backup, when one is due, waits this long after a space opens, so the chats show first.
@@ -245,6 +248,9 @@ export default function RootLayout() {
   // nothing asks for it again. `gateRun` tells one asking from the next.
   const gating = useRef(false);
   const gateRun = useRef(0);
+  // Which fast unlock, lock or start is the latest: what a fast unlock leaves for after the
+  // password screen has gone is done only while nothing came after it.
+  const unlockRun = useRef(0);
   // What the phone counted as the screens came back (lib/curtain.ts), taken once and kept until
   // Erevos is told it is in front.
   const backTaken = useRef<CurtainBack | null>(null);
@@ -348,6 +354,8 @@ export default function RootLayout() {
   );
 
   const start = useCallback(async () => {
+    // What a fast unlock left for later is not done for a space that closes.
+    unlockRun.current += 1;
     // Nothing of the space that was open stays in memory, nor its screens: they start afresh
     // once a space opens (after a backup is restored too). Those behind the password screen go first.
     await screensGone();
@@ -486,6 +494,8 @@ export default function RootLayout() {
       // Covered first, at once: the password screen takes a moment to make (lib/curtain.ts).
       lowerCurtain();
       gating.current = true;
+      // What a fast unlock left for later is not done once the space locks again.
+      unlockRun.current += 1;
       const run = ++gateRun.current;
       setTimeout(() => {
         if (gating.current && gateRun.current === run) start().catch(fail);
@@ -544,33 +554,52 @@ export default function RootLayout() {
       const only = wantsAll.current ? undefined : (onlyPartOf(peekLink()) ?? undefined);
       wantsAll.current = false;
       if (behind !== undefined && behind === space && spaceGated() && sameKey(openKey(), key)) {
-        // Each step timed for the log for testing (#220): what takes the time after a fast unlock.
+        // Each step timed and counted for the log for testing (#220): what takes the time after a
+        // fast unlock, and when Erevos could run nothing else (lib/unlock-drawn.ts).
         const began = Date.now();
-        const round = unlockCounts();
-        setSpaceGated(false);
-        const gateMs = Date.now() - began;
-        forgetKnownNamesAfter(-1);
-        void refreshKnownNames();
+        const round = unlockCounts(began);
+        const run = ++unlockRun.current;
+        const gaps = unlockGaps(began, UNLOCK_COUNTED_MS + 500);
+        const watch = setInterval(() => gaps.seen(Date.now()), GAP_EVERY_MS);
+        // The password screen goes first: the screens under it are as they were, so they show at
+        // once. What the space does as it shows again (it counts as shown, its names come back,
+        // what the camera took comes in, the Collection's jobs) starts once they are drawn, two
+        // frames on, so that none of it keeps the password screen up. Until then the space still
+        // counts as behind the password screen, as it did a moment before.
         setPhase({ kind: 'open', space, passwordLock: true, only });
-        collectionJobsAfterOpen();
-        // What the camera took in front of the password screen comes in.
-        cameraFollows(true);
-        const told = lastGateTold();
-        note('lock', 'unlock-steps', { gate: gateMs, most: told.most, heard: told.n, rest: Date.now() - began - gateMs });
-        // Drawn: two frames after, once the screens show again; with how many times the home screen
-        // was drawn for it and for how long in all, and the same a few seconds on (lib/unlock-drawn.ts):
-        // none for the lock itself is the aim, the screens having stayed as they were.
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() => {
-            const home = homeDraws();
-            note('lock', 'unlock-drawn', { ms: Date.now() - began, home: home.draws, homeMs: home.ms });
-          }),
-        );
+        let owed = true;
+        const rest = () => {
+          if (!owed) return;
+          owed = false;
+          // Locked again meanwhile, or closed: that lock, or the next opening, does its own.
+          if (unlockRun.current !== run || !spaceGated() || !sameKey(openKey(), key)) return;
+          const waited = Date.now() - began;
+          const at = Date.now();
+          setSpaceGated(false);
+          const gateMs = Date.now() - at;
+          forgetKnownNamesAfter(-1);
+          void refreshKnownNames();
+          collectionJobsAfterOpen();
+          // What the camera took in front of the password screen comes in.
+          cameraFollows(true);
+          const told = lastGateTold();
+          note('lock', 'unlock-steps', { wait: waited, gate: gateMs, most: told.most, heard: told.n, rest: Date.now() - at - gateMs });
+          // Two frames after all of it was started: with what was drawn, read and done by then
+          // (the home screen and for how long, its rows, the space's screens, the kept values read).
+          requestAnimationFrame(() => requestAnimationFrame(() => note('lock', 'unlock-drawn', { ms: Date.now() - began, ...unlockCount() })));
+        };
+        requestAnimationFrame(() => requestAnimationFrame(rest));
+        setTimeout(rest, UNLOCK_REST_MS);
         setTimeout(() => {
-          const home = homeDraws();
+          clearInterval(watch);
+          const count = unlockCount();
+          const reads = unlockReads();
           // Locked and opened again meanwhile: that opening counts its own, and says so itself.
           if (!unlockCounted(round)) return;
-          note('lock', 'unlock-after', { ms: Date.now() - began, home: home.draws, homeMs: home.ms });
+          note('lock', 'unlock-after', { ms: Date.now() - began, ...count });
+          // The kept values whose reading kept Erevos busy, and when it could run nothing else.
+          for (const read of reads) note('lock', 'unlock-read', { name: read.name, ms: read.ms });
+          for (const gap of gaps.found()) note('lock', 'unlock-busy', { from: gap.from, ms: gap.ms });
         }, UNLOCK_COUNTED_MS);
         return;
       }
@@ -844,6 +873,8 @@ export default function RootLayout() {
   const onlyWas = useRef<OnlyPart | null>(null);
   if (phase.kind === 'open') onlyWas.current = phase.only ?? null;
   const shown = lockShown(phase, onlyWas.current);
+  // The first drawing with the space open again after a fast unlock, for the log for testing (#220).
+  if (phase.kind === 'open') unlockRootDrawn();
   const lockState = useMemo<LockState>(
     () => ({
       space: shown.space,
@@ -965,6 +996,15 @@ function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMov
       armCurtain(null, ground);
     };
   }, [covered, ground]);
+  // The password screen is gone from in front of the space and its screens show: said once after
+  // a fast unlock, for the log for testing (#220), with how long the drawing that took it away
+  // lasted from the root down (lib/unlock-drawn.ts).
+  const showing = phase.kind === 'open' && !error;
+  useLayoutEffect(() => {
+    if (!showing) return;
+    const shown = unlockShown();
+    if (shown) note('lock', 'unlock-shown', shown);
+  }, [showing]);
 
   if (error) {
     return (
@@ -1091,6 +1131,8 @@ function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMov
 // screen, where its menu changes it. Under a backdrop (Nocturne's glow, the glass's wallpaper) every screen lies on
 // it, and the header is drawn over it: the glass's dense pane, or see-through.
 const SpaceScreens = memo(function SpaceScreens({ space, lang, only }: { space: number; lang: Lang; only: OnlyPart | null }) {
+  // Counted right after a fast unlock, for the log for testing (#220): none is the aim.
+  unlockDrew('screens');
   const { colors } = useTheme();
   const spec = useBackdropSpec();
   const motion = useMotion();

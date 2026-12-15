@@ -99,7 +99,7 @@ import { arrangeRows, dueTrash, emptyTrash, onSmsOrderChanged, sortSms } from '.
 import { sameNumber } from '../lib/sms-invite';
 import { SmsLink } from '../lib/sms-link';
 import { sweepSpaceSms } from '../lib/sms-rules';
-import { homeDrew } from '../lib/unlock-drawn';
+import { homeDrew, unlockDrew } from '../lib/unlock-drawn';
 import { hiddenSign, onSignsChange, spacesSign } from '../lib/unread-signs';
 import { deleteSmsThread, onSmsEvent, smsMirrored, smsStatus, smsToolsReady } from '../modules/erevos-sms';
 import { NO_SMS, smsRows, type SmsList } from '../lib/sms-rows';
@@ -2009,6 +2009,8 @@ const HomeChatRow = memo(
     index: number;
     acts: { current: RowActs };
   }) {
+    // Each row drawn right after a fast unlock is counted for the log for testing (lib/unlock-drawn.ts, #220).
+    unlockDrew('rows');
     // On a wide screen, a tap opens the chat in the pane; else ChatRow goes to it (rowHref).
     const opens = split && !!acts.current.open(row);
     const open = opens ? () => acts.current.open(row)?.() : undefined;

@@ -640,9 +640,10 @@ test('on a phone the screens stay drawn under the password screen, and each step
   const layout = readFileSync(join(import.meta.dirname, '../app/_layout.tsx'), 'utf8');
   // Covered whole, in the look's ground colour.
   assert.match(layout, /\{locked \? \(\n\s+<View style=\{\{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: colors\.ground \}\}>\n\s+<ScreenBackdrop>\n\s+<Locked /);
-  assert.match(layout, /note\('lock', 'unlock-steps', \{ gate: gateMs, most: told\.most, heard: told\.n, rest: Date\.now\(\) - began - gateMs \}\);/);
-  // Drawn two frames after, with how many times the home screen was drawn for it (checks/unlock-redraw.check.ts).
-  assert.match(layout, /requestAnimationFrame\(\(\) =>\n\s+requestAnimationFrame\(\(\) => \{\n\s+const home = homeDraws\(\);\n\s+note\('lock', 'unlock-drawn', \{ ms: Date\.now\(\) - began, home: home\.draws, homeMs: home\.ms \}\);/);
+  // How long the password screen's going was waited for first (checks/unlock-redraw.check.ts), then each step.
+  assert.match(layout, /note\('lock', 'unlock-steps', \{ wait: waited, gate: gateMs, most: told\.most, heard: told\.n, rest: Date\.now\(\) - at - gateMs \}\);/);
+  // Drawn two frames after, with what was drawn, read and done for it (checks/unlock-redraw.check.ts).
+  assert.match(layout, /requestAnimationFrame\(\(\) => requestAnimationFrame\(\(\) => note\('lock', 'unlock-drawn', \{ ms: Date\.now\(\) - began, \.\.\.unlockCount\(\) \}\)\)\);/);
   const running = readFileSync(join(import.meta.dirname, '../lib/space-running.ts'), 'utf8');
   assert.match(running, /told = \{ ms: Date\.now\(\) - began, most, n: gateListeners\.size \};/);
 });
