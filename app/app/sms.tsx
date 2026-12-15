@@ -4,9 +4,8 @@
 
 import { router, useFocusEffect } from 'expo-router';
 import { useScreenBack, useScreenGo, useScreenParams } from '../lib/pane-route';
-import { latestOf, useFirstPaint } from '../lib/first-paint';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AppState, BackHandler, Image, PermissionsAndroid, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import { AppState, BackHandler, Image, PermissionsAndroid, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ProtectionLabel } from '../components/protection-label';
@@ -31,7 +30,7 @@ import { SmsOwnScreen } from '../components/sms-own';
 import { SmsExtras, useSmsVoice } from '../components/sms-parts';
 import { ContactsSheet } from '../components/sms-recipient';
 import { StickerPicker } from '../components/stickers';
-import { BELOW_TOP, ThreadArrows, useThreadAway } from '../components/thread-arrows';
+import { MessageList, type MessageListHandle } from '../components/message-list';
 import { deleteSms, deleteSmsMany, erevosNumber, maySendSms, onSmsChangedElsewhere, sendSmsAgain, SmsForward } from '../components/sms-message';
 import { Button, Card, Chip, Input, OptionList, Page, Row, Sheet, Text } from '../components/ui';
 import { UndoBar } from '../components/undo-bar';
@@ -105,7 +104,8 @@ import { radius, space, type Colors } from '../theme/colors';
 import { softBubble } from '../theme/bubbles';
 import { BubbleInks, useStyles, useTheme } from '../theme/context';
 import { InThread } from '../components/chat-thread-lines';
-import { Arrive, useListRise } from '../components/rise';
+import { useListRise } from '../components/rise';
+import { smsThreadRows, type SmsThreadRow } from '../lib/sms-thread';
 import { threadOn } from '../components/thread-row';
 
 // One SMS conversation, with a number. A number linked to an Erevos contact opens that contact's
@@ -162,6 +162,12 @@ AppState.addEventListener('change', (state) => state === 'background' && outbox.
 const delivered = new Set<(sms: Outgoing, error: unknown) => void>();
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+// Opened at a message, the conversation goes to it this long after it is read (ms): its list's first rows laid out.
+const GOAL_AFTER_MS = 300;
+// A row of the thread by its key (lib/sms-thread.ts): one function, so the list keeps its rows.
+const keyOfRow = (row: { key: string }) => row.key;
+// Few messages stay at the top of the thread, which is drawn from its end up.
+const FROM_TOP = { flexGrow: 1, justifyContent: 'flex-end' } as const;
 
 // The open space's SMS data, while it is still the space the SMS was written in.
 async function spaceLink(space: number): Promise<SmsLink | null> {
@@ -252,6 +258,8 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
   // How many of the latest SMS show: more once an older one is gone to. Search in this chat, its
   // media, Go to a day and Export chat (components/chat-history.tsx) read all the phone keeps.
   const drawn = useRef(SMS_DRAWN);
+  // How many were asked for when earlier SMS were last read near the thread's start (readEarlier).
+  const earlierAsked = useRef(0);
   const history = useHistoryTools();
   // A message passed on to this conversation from another (lib/forward.ts).
   const [forwarded] = useState<Forwarded | null>(() => forwardedTo(to, sameConversation));
@@ -315,14 +323,9 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
   const draftNow = useRef(draft);
   draftNow.current = draft;
   const twoSims = (smsStatus()?.slots ?? 0) >= 2;
-  const thread = useRef<ScrollViewInstance>(null);
-  // Gone to its start by its arrow, the thread keeps where it is read, until its end or a new SMS is.
-  const keepsPlace = useRef(false);
-  const { away, onScroll, spot } = useThreadAway();
-  // Where each SMS begins in the thread, and where the conversation was left: the first SMS that
-  // came and was not read when it opened, taken before it is marked read.
-  const placed = useRef(new Map<string, number>());
-  // Opened at a message (a starred one): gone to once it is laid out.
+  // The thread (components/message-list.tsx): only what is near the screen is drawn, from its end up.
+  const list = useRef<MessageListHandle>(null);
+  // Opened at a message (a starred one): gone to once it is among those read.
   const goal = useRef(typeof params.at === 'string' ? params.at : '');
   // Star, Add to my stickers and Save to the Collection, in a message's menu, and the space's own
   // stickers among those to send (components/keep-actions.tsx).
@@ -330,6 +333,8 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
   const live = useMemo(() => messages.map((m) => ({ id: smsLineId(m), at: m.at })), [messages]);
   const keep = useKeep({ service: 'sms', place: keepPlace, account: '', chat: to, group, messages: live, say: setNote });
   const taking = useRef<{ to: string; left: Promise<string | null> } | null>(null);
+  // Where the conversation was left: the first SMS that came and was not read when it opened, taken
+  // before it is marked read.
   const left = useRef<string | null>(null);
   const markRead = useCallback(() => {
     if (taking.current?.to !== to) {
@@ -534,10 +539,18 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
   }, [timedOut.length, load]);
 
   // Hooks stay above the early return below, so they run on every draw (#154).
-  // The latest messages first, the rest two frames later (lib/first-paint.ts).
-  const firstDrawn = useFirstPaint(String(to));
   // As the conversation opens, what shows rises as a staircase, as in every chat (#222).
   const rise = useListRise(String(to), messages.length > 0);
+  // Opened at a message (a starred one): gone to a moment after it is among those read, once.
+  const goNow = useRef<(id: string) => boolean>(() => false);
+  const goalTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    const wanted = goal.current;
+    if (!wanted || !messages.some((m) => smsLineId(m) === wanted)) return;
+    goal.current = '';
+    goalTimer.current = setTimeout(() => goNow.current(wanted), GOAL_AFTER_MS);
+  }, [messages]);
+  useEffect(() => () => clearTimeout(goalTimer.current ?? undefined), []);
   // The one-time code of each SMS that came with one, found once for the conversation as read.
   const codes = useMemo(() => new Map(messages.filter((m) => !m.mine && m.text).map((m) => [smsLineId(m), oneTimeCode(m.text)] as const)), [messages]);
 
@@ -553,8 +566,6 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
   const hidden = new Set(going.filter((g) => sameConversation(g.item.to, to)).map((g) => g.item.id));
   // A reaction an iPhone or Google Messages sent as words shows as its mark on the message it names (lib/sms-reactions.ts).
   const { lines: shown, marks: reactions } = withReactions(shownMessages(messages, trashed).filter((m) => !hidden.has(smsLineId(m)) && !timedOut.includes(m)));
-  const drawnSms = latestOf(shown, firstDrawn);
-  spot.current = () => (left.current && shown.some((m) => smsLineId(m) === left.current) ? (placed.current.get(left.current) ?? null) : undefined);
   const title = group ? smsTitle(order, to) || groupName(numbers, names) : names[to] || to;
   // Where the conversation is, by its latest message: in the list, archived, in Spam, or in the
   // Trash with nothing after.
@@ -613,7 +624,8 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
   // Sends words and a part, after the seconds chosen to take it back (none: at once); `taken` once
   // Erevos may send, to empty the field. False when it could not.
   async function go(text: string, carried: Part | null, taken?: () => void): Promise<boolean> {
-    keepsPlace.current = false;
+    // What is written here shows at the thread's end: read higher up, the thread goes back there.
+    list.current?.toNewest(true);
     setNote('');
     try {
       await maySendSms();
@@ -702,7 +714,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
   // sends it then with Erevos closed too (lib/sms-later.ts). Asked now whether Erevos may send, as
   // it cannot ask then.
   async function sendLater(at: number) {
-    keepsPlace.current = false;
+    list.current?.toNewest(true);
     const text = draft.trim();
     const sms = link.current;
     setLaterMenu(false);
@@ -815,12 +827,19 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
     if (why) setNote(why);
   }
 
-  // Goes to a message in the thread, as far as it is drawn.
-  function goTo(id: string) {
-    const y = placed.current.get(id);
-    if (y === undefined) return;
-    keepsPlace.current = true;
-    thread.current?.scrollTo({ y: Math.max(0, y - BELOW_TOP), animated: true });
+  // Goes to a message in the thread (the list draws it there if it is not): false while it is not
+  // among those read, for the search to read further back (components/chat-history.tsx).
+  function goTo(id: string): boolean {
+    return list.current?.toKey(id) ?? false;
+  }
+  goNow.current = goTo;
+  // Near the thread's start: earlier SMS are read from the phone, SMS_DRAWN more each time, while
+  // there were as many as asked for (so there may be more), once for each.
+  function readEarlier() {
+    if (messages.length < drawn.current || earlierAsked.current === drawn.current) return;
+    earlierAsked.current = drawn.current;
+    drawn.current += SMS_DRAWN;
+    load();
   }
 
   const mayAnswer = numbers.length > 0;
@@ -835,6 +854,174 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
     p.mime.startsWith('image/')
       ? t('Picture · {size} KB · remove', { size: Math.ceil(p.bytes.length / 1024) })
       : t('{what} · {size} KB · remove', { what: p.name ? `${partWord(p.mime)} · ${p.name}` : partWord(p.mime), size: Math.ceil(p.bytes.length / 1024) });
+  // The thread's rows (lib/sms-thread.ts), the oldest first, and how many are theirs, for «↓ N new».
+  const rows = smsThreadRows({ messages: shown, idOf: smsLineId, trash: !!trashed && messages.length > shown.length && hidden.size === 0, carrier: atCarrier, later, going: waiting });
+  const theirs = shown.reduce((n, m) => (m.mine ? n : n + 1), 0);
+  // A row of the thread (components/message-list.tsx).
+  const drawRow = (row: SmsThreadRow<SmsMessage, WaitingMms, LaterSms, (typeof waiting)[number]>) => {
+    if (row.kind === 'head') {
+      return (
+        <Card>
+          {/* How it is protected, as every chat says it (#136). */}
+          <ProtectionLabel level="none" name={title} />
+          <Text variant="caption" color={colors.warning}>
+            {t('Plain SMS: not encrypted. The phone company can read these messages.')}
+          </Text>
+          {said ? <Text tone="muted">{said}</Text> : null}
+          {contacts.length > 0 && !group && mayAnswer ? (
+            choosing ? (
+              <>
+                <Text tone="muted">{t('Which contact is {number}? Messages to this number will go through Erevos.', { number: to })}</Text>
+                <Row wrap>
+                  {contacts.map((c) => (
+                    <Chip
+                      key={c.identity}
+                      label={c.name ? cleanName(c.name) : t('contact {id}', { id: c.identity.slice(0, 8) })}
+                      onPress={() => openInstead(`/chat?contact=${c.identity}&phone=${encodeURIComponent(to)}`)}
+                    />
+                  ))}
+                </Row>
+              </>
+            ) : (
+              <Button title={t('This number has Erevos: link it to a contact')} kind="ghost" compact onPress={() => setChoosing(true)} />
+            )
+          ) : null}
+        </Card>
+      );
+    }
+    if (row.kind === 'trash') {
+      return (
+        <Text variant="caption" tone="faint">
+          {t('The messages before are in the Trash.')}
+        </Text>
+      );
+    }
+    if (row.kind === 'sms') {
+      const m = row.message;
+      const id = row.key;
+      const isChosen = selection.chosen.has(id);
+      return (
+        <View style={isChosen ? [styles.chosenRow, chosenStyle(colors)] : undefined}>
+          <InThread on={threadView} at={m.at} mine={m.mine} who={m.mine ? t('You') : group && m.from ? whose(m.from) : title} onLongPress={() => (selection.on ? selection.toggle(id) : setChosen(m))}>
+          <Pressable
+            // While messages are chosen, a tap adds this one or takes it out.
+            onPress={selection.on ? () => selection.toggle(id) : smsFailed(m) ? () => sendAgain(m) : undefined}
+            onLongPress={() => (selection.on ? selection.toggle(id) : setChosen(m))}
+            accessibilityRole={selection.on || smsFailed(m) ? 'button' : undefined}
+            accessibilityState={selection.on ? { selected: isChosen } : undefined}
+            // The same tiles as every other chat (#176), and Clear view's flat boxes (#194).
+            style={[styles.bubble, m.mine ? styles.mine : styles.theirs, softBubble(look.bubbles, colors, m.mine, look.chatView)]}
+          >
+            <BubbleInks mine={m.mine}>
+            {(m.pictures ?? []).map((p) => (
+              <Image key={p.uri} source={{ uri: p.uri }} style={styles.picture} resizeMode="cover" accessibilityLabel={t('Picture')} />
+            ))}
+            {group && !m.mine && m.from && !threadView ? (
+              <Text variant="caption" tone="muted">
+                {whose(m.from)}
+              </Text>
+            ) : null}
+            {m.text ? (
+              // Not selectable here, so holding the message down shows what it can do; its words
+              // can be selected and copied there.
+              <Text>
+                <LinkedText text={m.text} />
+              </Text>
+            ) : null}
+            <SmsExtras m={m} />
+            {reactions.get(id)?.length ? (
+              <Text accessibilityLabel={t('Reactions: {marks}', { marks: reactions.get(id)!.join(' ') })}>{reactions.get(id)!.join(' ')}</Text>
+            ) : null}
+            <Text variant="caption" tone="faint">
+              {/* In a Thread the time is in the column at the left: the day stays here, as no heading says it. */}
+              {threadView ? new Date(m.at).toLocaleDateString(locale()) : new Date(m.at).toLocaleString(locale())}
+              {sims.length > 1 && simLabel(sims, m.sim) ? ` · ${simLabel(sims, m.sim)}` : ''}
+              {m.mine && smsMark(m.state) ? ` · ${smsMark(m.state, look.liveWhere || threadView)}` : ''}
+              {isPinned(pins, m) ? ` · ${t('Pinned')}` : ''}
+              {keep.starred.has(id) ? ' · ★' : ''}
+            </Text>
+            {smsFailed(m) ? (
+              <InkLine ink="danger">{t('Tap to send it again.')}</InkLine>
+            ) : null}
+            {CAN_COPY && codes.get(smsLineId(m)) ? (
+              <Row>
+                <Chip
+                  label={t('Copy code')}
+                  onPress={() => {
+                    void copyText(codes.get(smsLineId(m))!).then((done) => setNote(done ? t('The code is copied: any app that reads the clipboard can read it.') : t('The code could not be copied.')));
+                  }}
+                />
+              </Row>
+            ) : null}
+            </BubbleInks>
+          </Pressable>
+          </InThread>
+        </View>
+      );
+    }
+    if (row.kind === 'carrier') {
+      const w = row.carrier;
+      return (
+        <View style={[styles.bubble, styles.theirs, softBubble(look.bubbles, colors, false)]}>
+          <BubbleInks mine={false}>
+          <Text variant="caption" tone="muted">
+            {t('MMS · {size} KB', { size: String(Math.max(1, Math.round(w.size / 1024))) })}
+          </Text>
+          <Button
+            title={w.fetching ? t('Fetching…') : t('Fetch (may cost)')}
+            onPress={() => {
+              setAtCarrier((now) => now.map((x) => (x.location === w.location ? { ...x, fetching: true, failed: false } : x)));
+              fetchMms(w.location).catch((error: unknown) => setNote(errorText(error)));
+            }}
+          />
+          {w.failed && !w.fetching ? (
+            <Text variant="caption" tone="muted">
+              {t('It did not come. Try again with mobile data on.')}
+            </Text>
+          ) : null}
+          <Text variant="caption" tone="faint">
+            {new Date(w.at).toLocaleString(locale())}
+          </Text>
+          </BubbleInks>
+        </View>
+      );
+    }
+    if (row.kind === 'later') {
+      const l = row.later;
+      return (
+        <Pressable
+          onPress={() => (waitsForOwner(l, restored) ? heldLater(l) : cancelLater(l))}
+          accessibilityRole="button"
+          style={[styles.bubble, styles.mine, softBubble(look.bubbles, colors, true), styles.later]}
+        >
+          <BubbleInks mine>
+          <Text>{l.text}</Text>
+          {waitsForOwner(l, restored) ? (
+            <InkLine ink="danger">{t('Not sent · was to go {when}. Tap to send it or delete it.', { when: laterLabel(l.at) })}</InkLine>
+          ) : (
+            <Text variant="caption" tone="faint">
+              {t('Scheduled · {when}', { when: laterLabel(l.at) })}
+              {sims.length > 1 && simLabel(sims, l.sim) ? ` · ${simLabel(sims, l.sim)}` : ''}
+            </Text>
+          )}
+          </BubbleInks>
+        </Pressable>
+      );
+    }
+    const { item, at } = row.going;
+    return (
+      <Pressable onPress={() => takeBack(item.id)} accessibilityRole="button" style={[styles.bubble, styles.mine, softBubble(look.bubbles, colors, true), styles.later]}>
+        <BubbleInks mine>
+        {item.part ? <Text variant="caption">{partWord(item.part.mime)}</Text> : null}
+        {item.text ? <Text>{item.text}</Text> : null}
+        <InkLine ink="accentText">{t('Goes in {n} s · tap to take it back', { n: Math.max(1, Math.ceil((at - now) / 1000)) })}</InkLine>
+        </BubbleInks>
+      </Pressable>
+    );
+  };
+  // One of ours just sent, or about to go: it comes up from the message bar.
+  const freshRow = (row: { kind: string; key: string; message?: SmsMessage }) => row.kind === 'going' || (row.kind === 'sms' && !!row.message?.mine && Date.now() - row.message.at < 2500);
+
   return (
     <KeyboardPaddedView bottom={insets.bottom} style={styles.screen}>
       {selection.on ? (
@@ -877,7 +1064,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
         name={title}
         messages={() => smsHistory(shown, group ? whose : undefined)}
         kept={() => smsMessages(to, SMS_KEPT).then((all) => smsHistory(shownMessages(all, trashed).filter((m) => !hidden.has(smsLineId(m))), group ? whose : undefined))}
-        goTo={(id) => placed.current.has(id) && (goTo(id), true)}
+        goTo={goTo}
         drawMore={(count) => {
           drawn.current = Math.max(drawn.current, count + SMS_BEFORE);
           load();
@@ -940,194 +1127,29 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
         </View>
       ) : null}
       <View style={styles.frame}>
-        <ScrollView
-          ref={thread}
-          contentContainerStyle={styles.thread}
-          onContentSizeChange={() => keepsPlace.current || thread.current?.scrollToEnd({ animated: false })}
-          onScroll={onScroll}
-          scrollEventThrottle={100}
-        >
-          <Card>
-            {/* How it is protected, as every chat says it (#136). */}
-            <ProtectionLabel level="none" name={title} />
-            <Text variant="caption" color={colors.warning}>
-              {t('Plain SMS: not encrypted. The phone company can read these messages.')}
-            </Text>
-            {said ? <Text tone="muted">{said}</Text> : null}
-            {contacts.length > 0 && !group && mayAnswer ? (
-              choosing ? (
-                <>
-                  <Text tone="muted">{t('Which contact is {number}? Messages to this number will go through Erevos.', { number: to })}</Text>
-                  <Row wrap>
-                    {contacts.map((c) => (
-                      <Chip
-                        key={c.identity}
-                        label={c.name ? cleanName(c.name) : t('contact {id}', { id: c.identity.slice(0, 8) })}
-                        onPress={() => openInstead(`/chat?contact=${c.identity}&phone=${encodeURIComponent(to)}`)}
-                      />
-                    ))}
-                  </Row>
-                </>
-              ) : (
-                <Button title={t('This number has Erevos: link it to a contact')} kind="ghost" compact onPress={() => setChoosing(true)} />
-              )
-            ) : null}
-          </Card>
-          {trashed && messages.length > shown.length && hidden.size === 0 ? (
-            <Text variant="caption" tone="faint">
-              {t('The messages before are in the Trash.')}
-            </Text>
-          ) : null}
-          {drawnSms.map((m, i) => {
-            const id = smsLineId(m);
-            const isChosen = selection.chosen.has(id);
-            return (
-              <Arrive
-                key={id}
-                order={drawnSms.length - 1 - i}
-                rise={rise}
-                onLayout={(event) => {
-                  placed.current.set(id, event.nativeEvent.layout.y);
-                  if (id !== goal.current) return;
-                  goal.current = '';
-                  keepsPlace.current = true;
-                  setTimeout(() => goTo(id), 300);
-                }}
-              >
-              <View style={isChosen ? [styles.chosenRow, chosenStyle(colors)] : undefined}>
-                <InThread on={threadView} at={m.at} mine={m.mine} who={m.mine ? t('You') : group && m.from ? whose(m.from) : title} onLongPress={() => (selection.on ? selection.toggle(id) : setChosen(m))}>
-                <Pressable
-                  // While messages are chosen, a tap adds this one or takes it out.
-                  onPress={selection.on ? () => selection.toggle(id) : smsFailed(m) ? () => sendAgain(m) : undefined}
-                  onLongPress={() => (selection.on ? selection.toggle(id) : setChosen(m))}
-                  accessibilityRole={selection.on || smsFailed(m) ? 'button' : undefined}
-                  accessibilityState={selection.on ? { selected: isChosen } : undefined}
-                  // The same tiles as every other chat (#176), and Clear view's flat boxes (#194).
-                  style={[styles.bubble, m.mine ? styles.mine : styles.theirs, softBubble(look.bubbles, colors, m.mine, look.chatView)]}
-                >
-                  <BubbleInks mine={m.mine}>
-                  {(m.pictures ?? []).map((p) => (
-                    <Image key={p.uri} source={{ uri: p.uri }} style={styles.picture} resizeMode="cover" accessibilityLabel={t('Picture')} />
-                  ))}
-                  {group && !m.mine && m.from && !threadView ? (
-                    <Text variant="caption" tone="muted">
-                      {whose(m.from)}
-                    </Text>
-                  ) : null}
-                  {m.text ? (
-                    // Not selectable here, so holding the message down shows what it can do; its words
-                    // can be selected and copied there.
-                    <Text>
-                      <LinkedText text={m.text} />
-                    </Text>
-                  ) : null}
-                  <SmsExtras m={m} />
-                  {reactions.get(id)?.length ? (
-                    <Text accessibilityLabel={t('Reactions: {marks}', { marks: reactions.get(id)!.join(' ') })}>{reactions.get(id)!.join(' ')}</Text>
-                  ) : null}
-                  <Text variant="caption" tone="faint">
-                    {/* In a Thread the time is in the column at the left: the day stays here, as no heading says it. */}
-                    {threadView ? new Date(m.at).toLocaleDateString(locale()) : new Date(m.at).toLocaleString(locale())}
-                    {sims.length > 1 && simLabel(sims, m.sim) ? ` · ${simLabel(sims, m.sim)}` : ''}
-                    {m.mine && smsMark(m.state) ? ` · ${smsMark(m.state, look.liveWhere || threadView)}` : ''}
-                    {isPinned(pins, m) ? ` · ${t('Pinned')}` : ''}
-                    {keep.starred.has(id) ? ' · ★' : ''}
-                  </Text>
-                  {smsFailed(m) ? (
-                    <InkLine ink="danger">{t('Tap to send it again.')}</InkLine>
-                  ) : null}
-                  {CAN_COPY && codes.get(smsLineId(m)) ? (
-                    <Row>
-                      <Chip
-                        label={t('Copy code')}
-                        onPress={() => {
-                          void copyText(codes.get(smsLineId(m))!).then((done) => setNote(done ? t('The code is copied: any app that reads the clipboard can read it.') : t('The code could not be copied.')));
-                        }}
-                      />
-                    </Row>
-                  ) : null}
-                  </BubbleInks>
-                </Pressable>
-                </InThread>
-              </View>
-              </Arrive>
-            );
-          })}
-          {atCarrier.map((w) => (
-            <View key={w.location} style={[styles.bubble, styles.theirs, softBubble(look.bubbles, colors, false)]}>
-              <BubbleInks mine={false}>
-              <Text variant="caption" tone="muted">
-                {t('MMS · {size} KB', { size: String(Math.max(1, Math.round(w.size / 1024))) })}
-              </Text>
-              <Button
-                title={w.fetching ? t('Fetching…') : t('Fetch (may cost)')}
-                onPress={() => {
-                  setAtCarrier((now) => now.map((x) => (x.location === w.location ? { ...x, fetching: true, failed: false } : x)));
-                  fetchMms(w.location).catch((error: unknown) => setNote(errorText(error)));
-                }}
-              />
-              {w.failed && !w.fetching ? (
-                <Text variant="caption" tone="muted">
-                  {t('It did not come. Try again with mobile data on.')}
-                </Text>
-              ) : null}
-              <Text variant="caption" tone="faint">
-                {new Date(w.at).toLocaleString(locale())}
-              </Text>
-              </BubbleInks>
-            </View>
-          ))}
-          {later.map((l) => (
-            <Pressable
-              key={l.id}
-              onPress={() => (waitsForOwner(l, restored) ? heldLater(l) : cancelLater(l))}
-              accessibilityRole="button"
-              style={[styles.bubble, styles.mine, softBubble(look.bubbles, colors, true), styles.later]}
-            >
-              <BubbleInks mine>
-              <Text>{l.text}</Text>
-              {waitsForOwner(l, restored) ? (
-                <InkLine ink="danger">{t('Not sent · was to go {when}. Tap to send it or delete it.', { when: laterLabel(l.at) })}</InkLine>
-              ) : (
-                <Text variant="caption" tone="faint">
-                  {t('Scheduled · {when}', { when: laterLabel(l.at) })}
-                  {sims.length > 1 && simLabel(sims, l.sim) ? ` · ${simLabel(sims, l.sim)}` : ''}
-                </Text>
-              )}
-              </BubbleInks>
-            </Pressable>
-          ))}
-          {waiting.map(({ item, at }) => (
-            <Pressable key={item.id} onPress={() => takeBack(item.id)} accessibilityRole="button" style={[styles.bubble, styles.mine, softBubble(look.bubbles, colors, true), styles.later]}>
-              <BubbleInks mine>
-              {item.part ? <Text variant="caption">{partWord(item.part.mime)}</Text> : null}
-              {item.text ? <Text>{item.text}</Text> : null}
-              <InkLine ink="accentText">{t('Goes in {n} s · tap to take it back', { n: Math.max(1, Math.ceil((at - now) / 1000)) })}</InkLine>
-              </BubbleInks>
-            </Pressable>
-          ))}
-          {note ? <Text tone="muted">{note}</Text> : null}
-        </ScrollView>
-        <ThreadArrows
-          start={away.start}
-          end={away.end}
-          seen={away.seen}
-          onSeen={() => {
-            const y = left.current ? placed.current.get(left.current) : undefined;
-            if (y === undefined) return;
-            keepsPlace.current = true;
-            thread.current?.scrollTo({ y: Math.max(0, y - BELOW_TOP), animated: true });
-          }}
-          onStart={() => {
-            keepsPlace.current = true;
-            thread.current?.scrollTo({ y: 0, animated: true });
-          }}
-          onEnd={() => {
-            keepsPlace.current = false;
-            thread.current?.scrollToEnd({ animated: true });
-          }}
+        {/* The one message list (components/message-list.tsx), as in a contact's chat: only what is
+            near the screen drawn, from the newest up; the staircase, the arrows and the jumps to a
+            message are its own. Earlier SMS are read from the phone as it nears its start. */}
+        <MessageList
+          // Each conversation is a list of its own: at its end, nothing kept from the one before.
+          key={to}
+          ref={list}
+          rows={rows}
+          keyOf={keyOfRow}
+          renderRow={drawRow}
+          rise={rise}
+          freshOf={freshRow}
+          leftKey={left.current}
+          onLeft={() => left.current && goTo(left.current)}
+          theirs={theirs}
+          chat={to}
+          onOlder={readEarlier}
+          style={styles.frame}
+          // Few messages stay at the top, as they were (the list is drawn from its end up).
+          contentStyle={[styles.thread, FROM_TOP]}
         />
       </View>
+      {note ? <Text tone="muted" style={styles.note}>{note}</Text> : null}
       {mayAnswer && (sims.length > 1 || (twoSims && sims.length === 0) || part) ? (
         <Row wrap style={styles.options}>
           {sims.length > 1 ? (
@@ -1384,6 +1406,7 @@ const makeStyles = (colors: Colors) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: colors.ground },
     frame: { flex: 1 },
+    note: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: space.lg },
     thread: { width: '100%', maxWidth: 760, alignSelf: 'center', padding: space.lg, gap: space.sm },
     head: { flexDirection: 'row', alignItems: 'center', gap: space.md, width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: space.lg, paddingTop: space.sm },
     headText: { flex: 1, gap: 2 },

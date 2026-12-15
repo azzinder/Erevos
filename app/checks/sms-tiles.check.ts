@@ -22,9 +22,9 @@ test('#194: SMS messages are tiles like the other chats, with their inks', () =>
 });
 
 test('#194: inside a tile no ink is taken from the screen: every bubble is in BubbleInks, danger and accent from it', () => {
-  // The bubbles' part of the screen: from the messages' map to the note under them.
+  // The bubbles' part of the screen: from a message's row to the last of the thread's rows.
   const from = sms.indexOf('style={[styles.bubble, m.mine ? styles.mine : styles.theirs');
-  const to = sms.indexOf('{note ? <Text tone="muted">{note}</Text> : null}');
+  const to = sms.indexOf('  // One of ours just sent, or about to go: it comes up from the message bar.');
   assert.ok(from > 0 && to > from);
   const tiles = sms.slice(from, to);
   assert.doesNotMatch(tiles, /color=\{colors\./);

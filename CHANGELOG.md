@@ -51,8 +51,10 @@ and 0.1.15 never came out.
   a starred or pinned one, a day: you are taken straight to it, even far back. The arrows at the lower right go to
   the first message, to where you left off and to the last one, and the messages still rise as a staircase as the
   chat opens. «Show earlier messages» is gone: nothing has to be asked for. A group's chat does all this too,
-  and a thread of it shown alone: what you write there takes you back to its end, as in a contact's chat. The
-  other chats (SMS, Matrix, XMPP, Nostr, notes) follow one by one.
+  and a thread of it shown alone: what you write there takes you back to its end, as in a contact's chat. So does
+  an SMS conversation, and its earlier SMS are now read from the phone as you scroll up to them: before, it showed
+  its latest 300, and earlier ones only through its search. The other chats (Matrix, XMPP, Nostr, notes) follow
+  one by one.
 - **Smoother home list with all the services**: a chat's row is drawn again only when what it shows changes, and
   rows are made in small batches as the list moves. Before, every row on the list was drawn again each time any
   service changed something, and the list stuttered as it scrolled.
@@ -206,6 +208,10 @@ and 0.1.15 never came out.
   (placedAt, yOf), following (follows, stay) and ScrollView. Rows asked for after the last drawn stay counted
   while a scroll said before they came has the list's old height (lib/message-list.ts stillComes, FABLE! ν8):
   before, such a scroll cleared them, and the rows after those were asked for at once.
+  An SMS conversation (app/sms.tsx) uses it with lib/sms-thread.ts (its head card, the Trash line, the SMS by
+  their ids, an MMS at the carrier, those scheduled and those about to go); it lost its own ScrollView, arrows,
+  places, useFirstPaint and following; goTo is the list's toKey, which the search (ChatHistory) retries after
+  reading further back, and onOlder reads SMS_DRAWN more from the phone while as many as asked for came.
 - Unheard queue: Contact.unheard is set when the relay took a message they read (sendSealed `took` →
   E2E.serverTook), cleared by their got/read, and said as `un` once UNHEARD_AFTER (30 min) old. The receiver acts
   only on one that came from a phone nearby (`near`), never through a server queue it reads, and only when its own

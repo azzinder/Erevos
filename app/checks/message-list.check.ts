@@ -14,6 +14,7 @@ import { test } from 'node:test';
 import { FIRST_LINES } from '../lib/first-paint';
 import { AFTER_ROWS, afterRows, AT_END, awayOf, drawnIndex, drawnMore, drawnTo, FIRST_ROWS, guessOffset, heldOffset, isNear, jumpRows, keepsPlace, KEPT_MOST, KEPT_PAST, keptRows, KEY_LINE, KEY_PAGE, keyStep, MORE_ROWS, NEAR_ROWS, nearRows, ROW_LEAST, offsetAfterMore, SCROLL_SAID_PHONE, SCROLL_SAID_WEB, stillComes, wantsMore } from '../lib/message-list';
 import { groupKey, groupRows } from '../lib/group-rows';
+import { smsThreadRows } from '../lib/sms-thread';
 import type { ChatLine } from '../lib/sms-chat';
 import { lineKey, messageKey, rowKeyOf, threadRows } from '../lib/thread-rows';
 
@@ -360,6 +361,49 @@ test('a group\'s thread is the same list: it keeps place, rises, has the arrows,
   // Opened at a message (starred, found): gone to a moment after it is there; once.
   assert.match(parts, /if \(!wanted \|\| !messages\.some\(\(m\) => m\.tag === wanted\)\) return;\n\s+goal\.current = null;\n\s+goalTimer\.current = setTimeout\(\(\) => goNow\.current\(wanted\), GOAL_AFTER_MS\);/);
   assert.doesNotMatch(parts, /stays\.current|scrollTo\(/);
+});
+
+test('the rows of an SMS conversation: how it is protected first, then the SMS, then what is still to go, each key its own', () => {
+  const rows = smsThreadRows({
+    messages: [{ id: 'sms:1' }, { id: 'mms:2' }, { id: 'sms:3' }],
+    idOf: (m) => m.id,
+    trash: true,
+    carrier: [{ location: 'http://mms/7' }],
+    later: [{ id: 'l1' }],
+    going: [{ item: { id: 'g1' } }],
+  });
+  assert.deepEqual(
+    rows.map((row) => row.key),
+    ['head', 'trash', 'sms:1', 'mms:2', 'sms:3', 'carrier:http://mms/7', 'later:l1', 'going:g1'],
+  );
+  assert.equal(new Set(rows.map((row) => row.key)).size, rows.length);
+  // An SMS keeps its place among the SMS, and its key is its id, as what goes to it has it.
+  const last = rows[4];
+  assert.ok(last.kind === 'sms' && last.index === 2 && last.key === 'sms:3');
+  // Nothing in the Trash before, nothing waiting: the head and the SMS alone.
+  assert.deepEqual(
+    smsThreadRows({ messages: [{ id: 'sms:1' }], idOf: (m) => m.id, trash: false, carrier: [], later: [], going: [] }).map((row) => row.key),
+    ['head', 'sms:1'],
+  );
+});
+
+test('an SMS conversation is the same list: it goes to a message through it, and reads earlier SMS as it nears its start', () => {
+  const sms = read('app/sms.tsx');
+  assert.match(sms, /<MessageList\n(?:\s*\/\/[^\n]*\n)*\s+key=\{to\}\n\s+ref=\{list\}\n\s+rows=\{rows\}\n\s+keyOf=\{keyOfRow\}\n\s+renderRow=\{drawRow\}\n\s+rise=\{rise\}\n\s+freshOf=\{freshRow\}\n\s+leftKey=\{left\.current\}\n\s+onLeft=\{\(\) => left\.current && goTo\(left\.current\)\}\n\s+theirs=\{theirs\}\n\s+chat=\{to\}\n\s+onOlder=\{readEarlier\}/);
+  // No scrolling, arrows, places or first paint of its own any more.
+  assert.doesNotMatch(sms, /useThreadAway|<ThreadArrows|scrollToEnd|keepsPlace|placed\.current|useFirstPaint|latestOf|<Arrive/);
+  // A pin, one found, a starred one: through the list; false while it is not read, so the search reads further back.
+  assert.match(sms, /function goTo\(id: string\): boolean \{\n\s+return list\.current\?\.toKey\(id\) \?\? false;\n\s+\}/);
+  assert.match(sms, /goTo=\{goTo\}/);
+  // Earlier SMS: SMS_DRAWN more, only while as many as asked for came, once for each.
+  assert.match(sms, /if \(messages\.length < drawn\.current \|\| earlierAsked\.current === drawn\.current\) return;\n\s+earlierAsked\.current = drawn\.current;\n\s+drawn\.current \+= SMS_DRAWN;\n\s+load\(\);/);
+  // What is written or scheduled here shows: the thread goes to its end.
+  assert.equal((sms.match(/\n\s+list\.current\?\.toNewest\(true\);/g) ?? []).length, 2);
+  // Opened at a starred message: gone to once it is read, once.
+  assert.match(sms, /if \(!wanted \|\| !messages\.some\(\(m\) => smsLineId\(m\) === wanted\)\) return;\n\s+goal\.current = '';\n\s+goalTimer\.current = setTimeout\(\(\) => goNow\.current\(wanted\), GOAL_AFTER_MS\);/);
+  // The hooks stay above the early return (#154).
+  assert.ok(sms.indexOf('const goalTimer = useRef') < sms.indexOf('  if (!to) {'));
+  assert.ok(sms.indexOf('const earlierAsked = useRef(0);') < sms.indexOf('  if (!to) {'));
 });
 
 test('the guide no longer names a button for later messages: they come by themselves (FABLE! φ7)', () => {
