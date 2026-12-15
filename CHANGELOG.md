@@ -81,7 +81,10 @@ and 0.1.15 never came out.
   and a thread of it shown alone: what you write there takes you back to its end, as in a contact's chat. So does
   an SMS conversation, and its earlier SMS are now read from the phone as you scroll up to them: before, it showed
   its latest 300, and earlier ones only through its search; a starred SMS older than those now opens there too.
-  The other chats (Matrix, XMPP, Nostr, notes) follow one by one.
+  So do the chats with Matrix, XMPP and Nostr, a Matrix thread too: the chat's name and buttons stay at the top,
+  what it says of itself (how it is protected, its topic, a pin, «Load earlier messages») sits above its first
+  message, and the message field with the buttons under it stays under the list, as in a contact's chat. Earlier
+  Matrix messages fetched come above what you read without moving it. The notes follow.
 - **Smoother home list with all the services**: a chat's row is drawn again only when what it shows changes, and
   rows are made in small batches as the list moves. Before, every row on the list was drawn again each time any
   service changed something, and the list stuttered as it scrolled.
@@ -294,6 +297,14 @@ and 0.1.15 never came out.
   conversation draws the arrow to where it was left as soon as that is known (σ5), makes its rows again only as
   what they come from changes, not at each second a message about to go counts down (σ6), and, opened at a
   starred SMS older than those read, reads earlier ones until it is among them, as far back as its search (σ7).
+  The chats with Matrix, XMPP and Nostr (app/matrix-chat.tsx, app/xmpp-chat.tsx, app/nostr-chat.tsx) use it
+  through components/network-list.tsx (useNetworkList, NetworkListScreen) with lib/network-rows.ts (a message
+  keyed by its id): the fixed top, the list with what the chat says of itself as its head (the list's new `head`,
+  above the oldest row) and what waits to be sent as its tail (`tail`, under the newest), and the message field
+  and its buttons under the list, not scrolled with it. Where it was left, a starred message opened at, a quote,
+  a pin and the search go through the list's toKey; the thread goes to its end only as one of ours comes
+  (oursCame). They lost useFirstPaint, the Matrix screen its own keeping of the place as earlier messages come
+  (keepAt), and components/network-thread.tsx (useNetworkThread) is gone.
 - Unheard queue: Contact.unheard is set when the relay took a message they read (sendSealed `took` →
   E2E.serverTook), cleared by their got/read, and said as `un` once UNHEARD_AFTER (30 min) old. The receiver acts
   only on one that came from a phone nearby (`near`), never through a server queue it reads, and only when its own

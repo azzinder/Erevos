@@ -5,14 +5,13 @@
 import { useRouter } from 'expo-router';
 import { useSlowOpen } from '../lib/slow-open';
 import { useScreenBack, useScreenParams } from '../lib/pane-route';
-import { latestOf, useFirstPaint } from '../lib/first-paint';
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ProtectionLabel } from '../components/protection-label';
 import { DayMark, InThread } from '../components/chat-thread-lines';
-import { Arrive, useListRise } from '../components/rise';
+import { useListRise } from '../components/rise';
 import { threadOn } from '../components/thread-row';
 import { firstUp } from '../lib/chat-screen';
 import { whereWord } from '../lib/protection';
@@ -34,7 +33,8 @@ import { hiddenOnScreen, NetworkChatNotify, useNetworkChatShown } from '../compo
 import { MentionChips, useNetworkAmong, usePhotoQuality } from '../components/network-carry';
 import { NetworkFile } from '../components/network-file';
 import { laterWay, NetworkPanel, vanishWay } from '../components/network-panel';
-import { THREAD_FOOT, THREAD_GROWS, THREAD_PAGE, THREAD_SIDE, useNetworkThread } from '../components/network-thread';
+import { NetworkListScreen, THREAD_FOOT, THREAD_SIDE, useNetworkList } from '../components/network-list';
+import type { NetworkRow } from '../lib/network-rows';
 import { NostrStickers } from '../components/nostr-stickers';
 import { beforePanel } from '../components/panel-close';
 import { PlaceSheet } from '../components/place-sheet';
@@ -138,6 +138,10 @@ import { checkedLook } from '../theme/look';
 // myself to remind (Remind me).
 
 /** A voice message among the files: a sound that says how long it lasts. */
+// A message's id, whether it is ours, and when it was sent, for the one message list (components/network-list.tsx).
+const messageId = (message: NostrDmMessage) => message.id;
+const isMine = (message: NostrDmMessage) => message.mine;
+const sentAt = (message: NostrDmMessage) => message.at;
 const isVoice = (file: NostrDmFile): file is NostrDmFile & { duration: number } => file.type.startsWith('audio/') && !!file.duration;
 
 /** A message in one line, for its menu, the strip over the field and the quote of an answer. */
@@ -249,25 +253,25 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   const count = chat?.messages.length ?? 0;
   // What is gone by the chat's rules leaves the screen at its time (lib/nostr-rules.ts).
   const shownList = chat ? shownIn(chat) : [];
-  // The latest messages first, the rest two frames later (lib/first-paint.ts).
-  const drawnList = latestOf(shownList, useFirstPaint(key ?? ''));
   useSlowOpen('chat', 'open', key ?? '', 'nostr');
   // As the chat opens, what shows rises as a staircase, as in every chat (#222).
-  const rise = useListRise(key, drawnList.length > 0);
+  const opening = key ?? '';
+  const rise = useListRise(opening, shownList.length > 0);
   useGoneAt(chat ? nextGoesIn(chat) : 0);
-  // The thread opens at its last message, with the arrows to its start, to where it was left and to its
-  // end (components/network-thread.tsx).
-  const { scroll, scrollProps, threadProps, endProps, place, goTo, toEnd, withArrows } = useNetworkThread({
-    // The screen ends above the keyboard, as the Erevos chat's does (KeyboardPaddedView, below).
-    padded: true,
-    list: shownList,
-    idOf: (message) => message.id,
-    mine: (message) => message.mine,
+  // The thread is the one message list (components/network-list.tsx): it opens at its last message,
+  // with the arrows to its start, to where it was left and to its end.
+  const parts = useNetworkList({
+    opening,
+    messages: shownList,
+    idOf: messageId,
+    mine: isMine,
+    atOf: sentAt,
     unread: chat?.unread ?? 0,
     // Opened at a starred message: there.
     at,
     onAt: (found) => found || setNote(t('That message is not on this phone.')),
   });
+  const { goTo, toEnd } = parts;
   // Star, Add to my stickers and Save to the Collection, in a message's menu (components/keep-actions.tsx).
   const keep = useKeep({ service: 'nostr', place: nostrDmStickerPlace(where), account: state?.public ?? '', chat: key ?? '', group: !!chat?.members, messages: chat?.messages, say: setNote });
   // A hidden place's chat is not told apart on the screen: nothing of it reaches the space's notices.
@@ -518,148 +522,152 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
 
   // The "+" panel shows only while the chat does.
   const panelOpen = attaching && shown;
-  const thread = withArrows(
-    <ScrollView
-      ref={scroll}
-      style={{ flex: 1, backgroundColor: colors.ground }}
-      // As Page (components/ui.tsx) has it, but with a hold on the scrolling, and as tall as the
-      // screen, so the field sits at the bottom of a chat with few messages. The open panel ends it.
-      // A plain scrolling view: the screen itself ends above the keyboard (KeyboardPaddedView, below).
-      contentContainerStyle={[THREAD_PAGE, { paddingBottom: panelOpen ? 0 : THREAD_FOOT }]}
-      keyboardShouldPersistTaps="handled"
-      {...scrollProps}
-    >
-      {group ? (
-        <Text variant="caption" tone="muted">
-          {t('A group with {names}', { names: members.map((member) => personName(state, member)).join(', ') })}
-        </Text>
-      ) : (
-        <Text selectable variant="caption" tone="muted" style={{ fontFamily: 'monospace' }}>
-          {npub}
-        </Text>
-      )}
-      {/* How it is protected, as every chat says it (#136). */}
-      <ProtectionLabel level="e2e" name={name} />
-      <Text variant="caption" tone="muted">
-        {t('Nostr · encrypted (NIP-17), not anonymous')}
-      </Text>
-      {group || self || chat.messages.length > 0 ? null : (
-        <Text variant="caption" tone="faint">
-          {t('No private messages here yet. What they post for everyone is under Public posts.')}
-        </Text>
-      )}
-      {pins.length ? (
-        <Pinned
-          index={pinAt}
-          count={pins.length}
-          line={lineOf(byId.get(pins[pinAt])!)}
-          onPress={() => {
-            goTo(pins[pinAt]);
-            setPinShown((pinAt + 1) % pins.length);
-          }}
+  // A row of the thread (components/network-list.tsx): the day over the first message of each day, and the message.
+  const drawRow = (row: NetworkRow<NostrDmMessage>, i: number) => {
+    const message = row.message;
+    return (
+      <View>
+        {newDayAt(shownList[i - 1]?.at, message.at) ? <DayMark at={message.at} /> : null}
+        <Bubble
+          state={state}
+          message={message}
+          group={group}
+          people={people}
+          name={name}
+          answered={answeredBy(message)}
+          onRetry={() => nostrDmRetry(key, message.id).catch(fail)}
+          onMenu={() => setMenuFor(message.id)}
+          onSign={message.state !== 'failed' ? (sign) => void react(message, sign) : undefined}
+          chosen={selection.chosen.has(message.id)}
+          onChoose={selection.on ? () => selection.toggle(message.id) : undefined}
+          starred={keep.starred.has(message.id)}
         />
-      ) : null}
-
-      <View style={THREAD_GROWS} {...threadProps}>
-        {drawnList.map((message, i) => (
-          <Fragment key={message.id}>
-            {newDayAt(drawnList[i - 1]?.at, message.at) ? (
-              <Arrive order={drawnList.length - 1 - i} rise={rise}>
-                <DayMark at={message.at} />
-              </Arrive>
+      </View>
+    );
+  };
+  const thread = (
+    <>
+      {/* The one message list (components/network-list.tsx), with what the chat says of itself above its
+          first message and the message field under it. */}
+      <NetworkListScreen
+        opening={opening}
+        top={top}
+        ground={colors.ground}
+        parts={parts}
+        renderRow={drawRow}
+        rise={rise}
+        footRoom={panelOpen ? 0 : THREAD_FOOT}
+        head={
+          <View style={{ gap: space.md }}>
+            {group ? (
+              <Text variant="caption" tone="muted">
+                {t('A group with {names}', { names: members.map((member) => personName(state, member)).join(', ') })}
+              </Text>
+            ) : (
+              <Text selectable variant="caption" tone="muted" style={{ fontFamily: 'monospace' }}>
+                {npub}
+              </Text>
+            )}
+            {/* How it is protected, as every chat says it (#136). */}
+            <ProtectionLabel level="e2e" name={name} />
+            <Text variant="caption" tone="muted">
+              {t('Nostr · encrypted (NIP-17), not anonymous')}
+            </Text>
+            {group || self || chat.messages.length > 0 ? null : (
+              <Text variant="caption" tone="faint">
+                {t('No private messages here yet. What they post for everyone is under Public posts.')}
+              </Text>
+            )}
+            {pins.length ? (
+              <Pinned
+                index={pinAt}
+                count={pins.length}
+                line={lineOf(byId.get(pins[pinAt])!)}
+                onPress={() => {
+                  goTo(pins[pinAt]);
+                  setPinShown((pinAt + 1) % pins.length);
+                }}
+              />
             ) : null}
-            <Arrive order={drawnList.length - 1 - i} rise={rise} onLayout={place(message.id)}>
-            <Bubble
-              state={state}
-              message={message}
-              group={group}
-              people={people}
-              name={name}
-              answered={answeredBy(message)}
-              onRetry={() => nostrDmRetry(key, message.id).catch(fail)}
-              onMenu={() => setMenuFor(message.id)}
-              onSign={message.state !== 'failed' ? (sign) => void react(message, sign) : undefined}
-              chosen={selection.chosen.has(message.id)}
-              onChoose={selection.on ? () => selection.toggle(message.id) : undefined}
-              starred={keep.starred.has(message.id)}
-            />
-            </Arrive>
-          </Fragment>
-        ))}
-      </View>
-      <HeldBubbles held={heldIn(state.writing, key)} account={() => nostrDmWriting(where)} say={setNote} />
-
-      {answered ? <Quote name={whoOf(answered)} line={lineOf(answered)} onPress={() => goTo(answered.id)} onClose={() => setReplyId(null)} /> : null}
-      {vanish.on ? (
-        <VanishStrip seconds={vanish.seconds} note={t('Their app and the servers that honour its time (NIP-40) delete it then; others keep it.')} onChoose={vanish.choose} onClose={vanish.off} />
-      ) : null}
-      <MentionChips text={draft} members={nameable} onPick={(member) => setDraft(withMention(draft, member.name))} />
-      <Row>
-        <Input
-          style={{ flex: 1 }}
-          value={draft}
-          onChangeText={(text) => {
-            setDraft(text);
-            kept.typed(text);
-          }}
-          multiline
-          placeholder={t('Message')}
-          accessibilityLabel={t('Message')}
-          // The keyboard comes: the panel under the field gives way to it.
-          onFocus={() => setAttaching(false)}
-        />
-        {/* Held down: what is typed goes later. */}
-        <Button title={t('Send')} compact disabled={!draft.trim()} onPress={send} onLongPress={draft.trim() ? () => setChoosingLater(true) : undefined} />
-      </Row>
-      <LaterSheet visible={choosingLater && shown} where={where} onClose={() => setChoosingLater(false)} onPick={(at) => void sendLater(at)} />
-      <RemindSheet of={shown ? reminding : null} where={where} onClose={() => setReminding(null)} say={setNote} />
-      {/* Under the field, one line: what goes with a message ("+"), the chat's options, and the
-          microphone (#44); under it the panel "+" opens, which ends the page while it is open. */}
-      <View style={{ gap: space.md }} {...endProps}>
-        <Row>
-          {voice.recording ? (
-            <RecordingLine />
-          ) : (
-            <>
-              <IconButton label={attaching ? t('Close') : t('Attach and more')} onPress={() => openPanel(!attaching)} disabled={sending} state={{ expanded: attaching }}>
-                {attaching ? <CloseIcon color={colors.text} size={22} /> : <PlusIcon color={colors.text} size={22} />}
-              </IconButton>
-              {sending ? <Text tone="muted">{t('Sending…')}</Text> : <View style={{ flex: 1 }} />}
-            </>
-          )}
-          <IconButton label={t('Chat options')} onPress={() => setMore(true)}>
-            <OptionsIcon color={colors.text} size={22} />
-          </IconButton>
-          <MicButton voice={voice} disabled={sending} />
-        </Row>
-        {note ? <Text tone="muted">{note}</Text> : null}
-        <NetworkPanel
-          open={panelOpen}
-          onClose={() => setAttaching(false)}
-          shown={shown}
-          // NIP-17: what is sent is encrypted to them, files too.
-          encrypted
-          style={{ marginHorizontal: -THREAD_SIDE }}
-          tiles={[
-            { key: 'photo', title: t('Photo'), icon: 'photo', onPress: () => void sendPhoto() },
-            CAN_TAKE_PHOTOS && { key: 'camera', title: t('Camera'), icon: 'camera', onPress: () => void sendPhoto('camera') },
-            { key: 'video', title: t('Video'), icon: 'video', onPress: () => void sendVideo() },
-            { key: 'file', title: t('File'), icon: 'file', onPress: () => void sendAnyFile() },
-            stickerPlace && { key: 'sticker', title: t('Sticker'), icon: 'sticker', onPress: () => setStickering(true) },
-            { key: 'place', title: t('Location'), icon: 'place', onPress: () => setPlacing(true) },
-          ]}
-          card={{ among, onSend: (card) => void sendCard(card) }}
-          photos={photos}
-          ways={[
-            vanishWay(vanish, () => setAttaching(false)),
-            laterWay(() => {
-              if (!draft.trim()) return setNote(t('Write the message first, then choose when it goes.'));
-              setAttaching(false);
-              setChoosingLater(true);
-            }),
-          ]}
-        />
-      </View>
+          </View>
+        }
+        tail={<HeldBubbles held={heldIn(state.writing, key)} account={() => nostrDmWriting(where)} say={setNote} />}
+        foot={
+          <>
+            {answered ? <Quote name={whoOf(answered)} line={lineOf(answered)} onPress={() => goTo(answered.id)} onClose={() => setReplyId(null)} /> : null}
+            {vanish.on ? (
+              <VanishStrip seconds={vanish.seconds} note={t('Their app and the servers that honour its time (NIP-40) delete it then; others keep it.')} onChoose={vanish.choose} onClose={vanish.off} />
+            ) : null}
+            <MentionChips text={draft} members={nameable} onPick={(member) => setDraft(withMention(draft, member.name))} />
+            <Row>
+              <Input
+                style={{ flex: 1 }}
+                value={draft}
+                onChangeText={(text) => {
+                  setDraft(text);
+                  kept.typed(text);
+                }}
+                multiline
+                placeholder={t('Message')}
+                accessibilityLabel={t('Message')}
+                // The keyboard comes: the panel under the field gives way to it.
+                onFocus={() => setAttaching(false)}
+              />
+              {/* Held down: what is typed goes later. */}
+              <Button title={t('Send')} compact disabled={!draft.trim()} onPress={send} onLongPress={draft.trim() ? () => setChoosingLater(true) : undefined} />
+            </Row>
+            <LaterSheet visible={choosingLater && shown} where={where} onClose={() => setChoosingLater(false)} onPick={(at) => void sendLater(at)} />
+            <RemindSheet of={shown ? reminding : null} where={where} onClose={() => setReminding(null)} say={setNote} />
+            {/* Under the field, one line: what goes with a message ("+"), the chat's options, and the
+                microphone (#44); under it the panel "+" opens, which ends the page while it is open. */}
+            <View style={{ gap: space.md }}>
+              <Row>
+                {voice.recording ? (
+                  <RecordingLine />
+                ) : (
+                  <>
+                    <IconButton label={attaching ? t('Close') : t('Attach and more')} onPress={() => openPanel(!attaching)} disabled={sending} state={{ expanded: attaching }}>
+                      {attaching ? <CloseIcon color={colors.text} size={22} /> : <PlusIcon color={colors.text} size={22} />}
+                    </IconButton>
+                    {sending ? <Text tone="muted">{t('Sending…')}</Text> : <View style={{ flex: 1 }} />}
+                  </>
+                )}
+                <IconButton label={t('Chat options')} onPress={() => setMore(true)}>
+                  <OptionsIcon color={colors.text} size={22} />
+                </IconButton>
+                <MicButton voice={voice} disabled={sending} />
+              </Row>
+              {note ? <Text tone="muted">{note}</Text> : null}
+              <NetworkPanel
+                open={panelOpen}
+                onClose={() => setAttaching(false)}
+                shown={shown}
+                // NIP-17: what is sent is encrypted to them, files too.
+                encrypted
+                style={{ marginHorizontal: -THREAD_SIDE }}
+                tiles={[
+                  { key: 'photo', title: t('Photo'), icon: 'photo', onPress: () => void sendPhoto() },
+                  CAN_TAKE_PHOTOS && { key: 'camera', title: t('Camera'), icon: 'camera', onPress: () => void sendPhoto('camera') },
+                  { key: 'video', title: t('Video'), icon: 'video', onPress: () => void sendVideo() },
+                  { key: 'file', title: t('File'), icon: 'file', onPress: () => void sendAnyFile() },
+                  stickerPlace && { key: 'sticker', title: t('Sticker'), icon: 'sticker', onPress: () => setStickering(true) },
+                  { key: 'place', title: t('Location'), icon: 'place', onPress: () => setPlacing(true) },
+                ]}
+                card={{ among, onSend: (card) => void sendCard(card) }}
+                photos={photos}
+                ways={[
+                  vanishWay(vanish, () => setAttaching(false)),
+                  laterWay(() => {
+                    if (!draft.trim()) return setNote(t('Write the message first, then choose when it goes.'));
+                    setAttaching(false);
+                    setChoosingLater(true);
+                  }),
+                ]}
+              />
+            </View>
+          </>
+        }
+      />
       <Sheet visible={more && shown} onClose={() => setMore(false)} title={t('Chat options')}>
         <View style={{ gap: space.md }}>
           <OptionList title={t('This chat')}>
@@ -793,8 +801,7 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
           <NostrStickers place={stickerPlace} onPick={sendSticker} onBuiltIn={sendBuiltIn} />
         </Sheet>
       ) : null}
-    </ScrollView>,
-    top,
+    </>
   );
 
   return (

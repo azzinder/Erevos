@@ -5,14 +5,13 @@
 import { useRouter } from 'expo-router';
 import { useSlowOpen } from '../lib/slow-open';
 import { useScreenBack, useScreenParams } from '../lib/pane-route';
-import { latestOf, useFirstPaint } from '../lib/first-paint';
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ProtectionLabel } from '../components/protection-label';
 import { DayMark } from '../components/chat-thread-lines';
-import { Arrive, useListRise } from '../components/rise';
+import { useListRise } from '../components/rise';
 import { KeyboardPaddedView } from '../components/keyboard';
 import { StarredHere, useKeep } from '../components/keep-actions';
 import { MatrixRoomInfo } from '../components/matrix-members';
@@ -31,7 +30,8 @@ import { hiddenOnScreen, NetworkChatNotify, useNetworkChatShown } from '../compo
 import { useNetworkAmong, usePhotoQuality } from '../components/network-carry';
 import { laterWay, NetworkPanel, vanishWay } from '../components/network-panel';
 import { OwnName } from '../components/own-name';
-import { THREAD_FOOT, THREAD_GROWS, THREAD_PAGE, THREAD_SIDE, useNetworkThread } from '../components/network-thread';
+import { NetworkListScreen, THREAD_FOOT, THREAD_SIDE, useNetworkList } from '../components/network-list';
+import type { NetworkRow } from '../lib/network-rows';
 import { beforePanel } from '../components/panel-close';
 import { PlaceSheet } from '../components/place-sheet';
 import { PollSheet } from '../components/poll';
@@ -122,6 +122,10 @@ import { space } from '../theme/colors';
 import type { ChatLook } from '../theme/chat-theme';
 import { useColors } from '../theme/context';
 import { checkedLook } from '../theme/look';
+
+// A message's id, for the one message list (components/network-list.tsx); and no messages.
+const messageId = (message: MatrixMessage) => message.id;
+const NONE: MatrixMessage[] = [];
 
 // One Matrix chat (lib/matrix-store.ts): its messages, oldest first, and a field to write in.
 // It is marked as not anonymous, and as not encrypted when the room is not. Opening it, with Erevos
@@ -255,10 +259,6 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   const [, setTyped] = useState(0);
   // The next message to disappear, if it is to (components/chat-rules.tsx).
   const vanish = useVanishOnce();
-  // How far the screen is scrolled and how tall it is, to keep what is in view where it is when
-  // older messages come in above (`keepAt`: how tall it was, with how many messages).
-  const scrolled = useRef({ y: 0, height: 0 });
-  const keepAt = useRef<{ height: number; count: number } | null>(null);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -327,32 +327,30 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
     onBack: back,
   });
   // The room's thread holds what is not in a thread; a thread's own screen, its first message and what is in it.
-  const shownMessages = room ? shownIn(room).filter((m) => (thread ? m.id === thread || m.thread === thread : !m.thread)) : [];
-  // The latest messages first, the rest two frames later (lib/first-paint.ts).
-  const drawnMessages = latestOf(shownMessages, useFirstPaint(`${roomId ?? ''} ${thread ?? ''}`));
+  const shownMessages = room ? shownIn(room).filter((m) => (thread ? m.id === thread || m.thread === thread : !m.thread)) : NONE;
   useSlowOpen('chat', 'open', `${roomId ?? ''} ${thread ?? ''}`, 'matrix');
   // As the chat opens, what shows rises as a staircase, as in every chat (#222).
-  const rise = useListRise(`${roomId ?? ''} ${thread ?? ''}`, drawnMessages.length > 0);
+  const opening = `${roomId ?? ''} ${thread ?? ''}`;
+  const rise = useListRise(opening, shownMessages.length > 0);
   // What is gone by the room's rules leaves the screen at its time (lib/matrix-rules.ts).
   useGoneAt(room ? nextGoesIn(room) : 0);
   const count = shownMessages.length;
-  const counted = useRef(count);
-  counted.current = count;
-  // The thread opens at its last message, with the arrows to its start, to where it was left and to its
-  // end (components/network-thread.tsx); older messages coming in above hold it.
-  const { scroll, scrollProps, threadProps, endProps, place, goTo, toEnd, withArrows } = useNetworkThread({
-    // The screen ends above the keyboard, as the Erevos chat's does (KeyboardPaddedView, below).
-    padded: true,
-    list: shownMessages,
-    idOf: (message) => message.id,
+  // The thread is the one message list (components/network-list.tsx): it opens at its last message,
+  // with the arrows to its start, to where it was left and to its end; earlier messages fetched go
+  // above what is read without moving it.
+  const parts = useNetworkList({
+    opening,
+    messages: shownMessages,
+    idOf: messageId,
     mine: (message) => message.sender === state?.userId,
+    atOf: (message) => message.ts,
     // A thread's own screen has no place where it was left: the room's count is of the room.
     unread: thread ? 0 : (room?.unread ?? 0),
-    held: () => keepAt.current !== null,
     // Opened at a starred message: there, lit a moment.
     at,
     onAt: (found) => (found ? setLit(at ?? null) : setNote(t('That message is not on this phone.'))),
   });
+  const { goTo, toEnd } = parts;
   // Star, Add to my stickers and Save to the Collection, in a message's menu (components/keep-actions.tsx).
   const keep = useKeep({ service: 'matrix', place: matrixStickerPlace(where), account: state?.userId ?? '', chat: roomId ?? '', group: !room?.direct, messages: room?.messages.map((m) => ({ id: m.id, at: m.ts, deleted: m.deleted })), say: setNote });
   // A hidden place's chat is not told apart on the screen: nothing of it reaches the space's notices.
@@ -586,21 +584,17 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
       return picked ? { ...picked, mime: mimeOfName(picked.name) } : null;
     });
 
-  // Fetches older messages. Once they are in, the screen is scrolled down by the room they take, so
-  // the message being read stays under the thumb and what came is up above it.
+  // Fetches older messages. They come above what is read, which stays where it is (components/message-list.tsx).
   async function loadEarlier() {
     if (!roomId || earlier) return;
     setNote('');
     setEarlier(true);
-    keepAt.current = { height: scrolled.current.height, count: counted.current };
     try {
       const added = await matrixLoadEarlier(roomId);
       if (!added) {
-        keepAt.current = null;
         if (!matrixNow(where).state?.rooms[roomId]?.start) setNote(t('No earlier messages came this time. Try again to look further back.'));
       }
     } catch (error) {
-      keepAt.current = null;
       fail(error);
     } finally {
       setEarlier(false);
@@ -763,193 +757,186 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
     </View>
   );
 
+  // A row of the thread (components/network-list.tsx): the day over the first message of each day, and the message.
+  const drawRow = (row: NetworkRow<MatrixMessage>, i: number) => {
+    const message = row.message;
+    return (
+      <View>
+        {newDayAt(shownMessages[i - 1]?.ts, message.ts) ? <DayMark at={message.ts} /> : null}
+        <MatrixBubble
+          message={message}
+          me={me}
+          sender={room.members[message.sender]?.name || message.sender}
+          answered={answeredBy(message)}
+          names={(who) => room.members[who]?.name || who}
+          onVote={(option) => vote(message, option)}
+          onThread={!thread ? () => router.push({ pathname: '/matrix-chat', params: { room: roomId, thread: message.id, ...whereParams(where) } }) : undefined}
+          lit={lit === message.id}
+          onReact={(emoji) => void react(message.id, emoji)}
+          onMenu={menuable(message) && !selection.on ? () => setMenuFor(message.id) : undefined}
+          chosen={selection.chosen.has(message.id)}
+          onChoose={selection.on && choosable(message) ? () => selection.toggle(message.id) : undefined}
+          mark={message.sender === me && !message.state && !message.call && !message.deleted ? (readByAll(room, message, me) ? '✓✓✓' : '✓') : undefined}
+          starred={keep.starred.has(message.id)}
+          onAskKey={message.locked ? () => matrixAskKey(roomId, message) : undefined}
+        />
+      </View>
+    );
+  };
+
   // The bar over the thread while messages are chosen; the thread stays as it was under it.
-  const screen = withArrows(
-    <ScrollView
-      ref={scroll}
-      style={{ flex: 1, backgroundColor: colors.ground }}
-      // As Page (components/ui.tsx) has it, but with a hold on the scrolling, and as tall as the
-      // screen, so the field sits at the bottom of a chat with few messages. The open panel ends it.
-      // A plain scrolling view: the screen itself ends above the keyboard (KeyboardPaddedView, below).
-      contentContainerStyle={[THREAD_PAGE, { paddingBottom: panelOpen ? 0 : THREAD_FOOT }]}
-      keyboardShouldPersistTaps="handled"
-      {...scrollProps}
-      onScroll={(event) => {
-        scrolled.current.y = event.nativeEvent.contentOffset.y;
-        scrollProps.onScroll(event);
-      }}
-      onContentSizeChange={(_width, height) => {
-        const keep = keepAt.current;
-        // Older messages came in above: what was in view moved down by as much as they take.
-        if (keep && counted.current !== keep.count) {
-          keepAt.current = null;
-          scroll.current?.scrollTo({ y: Math.max(0, scrolled.current.y + height - keep.height), animated: false });
-        }
-        scrolled.current.height = height;
-        scrollProps.onContentSizeChange();
-      }}
-    >
-      {room.topic && !thread ? (
-        <Text variant="caption" numberOfLines={3}>
-          {room.topic}
-        </Text>
-      ) : null}
-      {/* How it is protected, as every chat says it (#136). */}
-      <ProtectionLabel
-        level={!room.encrypted ? 'server' : other ? (isVerified(state, other) ? 'verified' : 'unverified') : 'unchecked'}
-        name={shownRoomName(room)}
-        onVerify={other ? () => matrixVerify(other, roomId).catch(fail) : undefined}
-      />
-      <Text variant="caption" tone="muted">
-        {room.encrypted ? t('Matrix · encrypted, not anonymous') : t('Not encrypted: the Matrix server can read this chat.')}
-      </Text>
-      {other ? (
-        isVerified(state, other) ? (
-          <Text variant="caption" tone="muted">
-            ✓ {t('Checked by emoji')}
-          </Text>
-        ) : !check || check.phase === 'done' || check.phase === 'cancelled' ? (
-          <Row>
-            <Button title={t('Check by emoji')} kind="secondary" compact onPress={() => matrixVerify(other, roomId).catch(fail)} />
-          </Row>
-        ) : null
-      ) : null}
-      {check ? <MatrixVerifyCard check={check} name={room.members[check.userId]?.name || check.userId} /> : null}
-      {!thread && room.pinned?.length ? (
-        <Pinned
-          index={Math.min(pinShown, room.pinned.length - 1)}
-          count={room.pinned.length}
-          // The latest pinned first.
-          line={(() => {
-            const id = room.pinned[room.pinned.length - 1 - Math.min(pinShown, room.pinned.length - 1)];
-            const pinned = byId.get(id);
-            return pinned ? lineOf(pinned) : '';
-          })()}
-          onPress={() => {
-            const at = Math.min(pinShown, room.pinned!.length - 1);
-            reach(room.pinned![room.pinned!.length - 1 - at]);
-            setPinShown((at + 1) % room.pinned!.length);
-          }}
-        />
-      ) : null}
-      <View style={THREAD_GROWS} {...threadProps}>
-        {room.before && !room.start && drawnMessages.length === shownMessages.length ? (
-          <Row style={{ justifyContent: 'center' }}>
-            <Button title={earlier ? t('Fetching…') : t('Load earlier messages')} kind="secondary" compact disabled={earlier} onPress={() => void loadEarlier()} />
-          </Row>
-        ) : null}
-        {drawnMessages.map((message, i) => (
-          <Fragment key={message.id}>
-            {newDayAt(drawnMessages[i - 1]?.ts, message.ts) ? (
-              <Arrive order={drawnMessages.length - 1 - i} rise={rise}>
-                <DayMark at={message.ts} />
-              </Arrive>
+  // The one message list (components/network-list.tsx), with what the room says of itself above its
+  // first message and the message field under it.
+  const screen = (
+    <>
+      <NetworkListScreen
+        opening={opening}
+        top={top}
+        ground={colors.ground}
+        parts={parts}
+        renderRow={drawRow}
+        rise={rise}
+        footRoom={panelOpen ? 0 : THREAD_FOOT}
+        head={
+          <View style={{ gap: space.md }}>
+            {room.topic && !thread ? (
+              <Text variant="caption" numberOfLines={3}>
+                {room.topic}
+              </Text>
             ) : null}
-            <Arrive order={drawnMessages.length - 1 - i} rise={rise} onLayout={place(message.id)}>
-            <MatrixBubble
-              message={message}
-              me={me}
-              sender={room.members[message.sender]?.name || message.sender}
-              answered={answeredBy(message)}
-              names={(who) => room.members[who]?.name || who}
-              onVote={(option) => vote(message, option)}
-              onThread={!thread ? () => router.push({ pathname: '/matrix-chat', params: { room: roomId, thread: message.id, ...whereParams(where) } }) : undefined}
-              lit={lit === message.id}
-              onReact={(emoji) => void react(message.id, emoji)}
-              onMenu={menuable(message) && !selection.on ? () => setMenuFor(message.id) : undefined}
-              chosen={selection.chosen.has(message.id)}
-              onChoose={selection.on && choosable(message) ? () => selection.toggle(message.id) : undefined}
-              mark={message.sender === me && !message.state && !message.call && !message.deleted ? (readByAll(room, message, me) ? '✓✓✓' : '✓') : undefined}
-              starred={keep.starred.has(message.id)}
-              onAskKey={message.locked ? () => matrixAskKey(roomId, message) : undefined}
+            {/* How it is protected, as every chat says it (#136). */}
+            <ProtectionLabel
+              level={!room.encrypted ? 'server' : other ? (isVerified(state, other) ? 'verified' : 'unverified') : 'unchecked'}
+              name={shownRoomName(room)}
+              onVerify={other ? () => matrixVerify(other, roomId).catch(fail) : undefined}
             />
-            </Arrive>
-          </Fragment>
-        ))}
-      </View>
-      <HeldBubbles held={heldIn(state.writing, roomId).filter((held) => (held.thread ?? '') === (thread ?? ''))} account={() => matrixWriting(where)} say={setNote} />
-      {writing.length ? (
-        <Text variant="caption" tone="muted" numberOfLines={1}>
-          {writing.map((who) => room.members[who]?.name || who).join(', ')} · {t('typing…')}
-        </Text>
-      ) : null}
-      {answered ? <Quote name={nameOf(answered)} line={lineOf(answered)} onPress={() => goTo(answered.id)} onClose={() => setReplyId(null)} /> : null}
-      {changed ? <Quote name={t('Edit message')} line={lineOf(changed)} onClose={stopEditing} /> : null}
-      {vanish.on && !changed ? (
-        <VanishStrip seconds={vanish.seconds} note={t('It goes from this phone at its time, and is deleted for everyone in the chat then, or as soon as Erevos runs again.')} onChoose={vanish.choose} onClose={vanish.off} />
-      ) : null}
-      <Field
-        key={changed?.id ?? 'new'}
-        initial={changed?.text ?? (sharedWords.current || kept.initial())}
-        editing={!!changed}
-        saving={saving}
-        members={nameable}
-        onSend={send}
-        onTyped={(text) => {
-          sayTyping.typed(text);
-          // A message being changed is not a draft: its words stay with it.
-          if (!changed) kept.typed(text);
-        }}
-        onSent={() => {
-          if (!changed) sharedWords.current = '';
-          sayTyping.sent();
-          // Saved new words leave the draft as it was.
-          if (!changed) kept.sent();
-        }}
-        later={{ where, hold: holdLater, ask: askLater }}
-        // The keyboard comes: the panel under the field gives way to it.
-        onFocus={() => setAttaching(false)}
-      />
-      {/* Under the field: what goes with a message ("+"), the chat's options and the microphone;
-          under them the panel "+" opens, which ends the page while it is open. */}
-      <View style={{ gap: space.md }} {...endProps}>
-        <Row>
-          {voice.recording ? (
-            <RecordingLine />
-          ) : (
-            <>
-              {!changed ? (
-                <IconButton label={attaching ? t('Close') : t('Attach and more')} onPress={() => openPanel(!attaching)} disabled={sending} state={{ expanded: attaching }}>
-                  {attaching ? <CloseIcon color={colors.text} size={22} /> : <PlusIcon color={colors.text} size={22} />}
+            <Text variant="caption" tone="muted">
+              {room.encrypted ? t('Matrix · encrypted, not anonymous') : t('Not encrypted: the Matrix server can read this chat.')}
+            </Text>
+            {other ? (
+              isVerified(state, other) ? (
+                <Text variant="caption" tone="muted">
+                  ✓ {t('Checked by emoji')}
+                </Text>
+              ) : !check || check.phase === 'done' || check.phase === 'cancelled' ? (
+                <Row>
+                  <Button title={t('Check by emoji')} kind="secondary" compact onPress={() => matrixVerify(other, roomId).catch(fail)} />
+                </Row>
+              ) : null
+            ) : null}
+            {check ? <MatrixVerifyCard check={check} name={room.members[check.userId]?.name || check.userId} /> : null}
+            {!thread && room.pinned?.length ? (
+              <Pinned
+                index={Math.min(pinShown, room.pinned.length - 1)}
+                count={room.pinned.length}
+                // The latest pinned first.
+                line={(() => {
+                  const id = room.pinned[room.pinned.length - 1 - Math.min(pinShown, room.pinned.length - 1)];
+                  const pinned = byId.get(id);
+                  return pinned ? lineOf(pinned) : '';
+                })()}
+                onPress={() => {
+                  const at = Math.min(pinShown, room.pinned!.length - 1);
+                  reach(room.pinned![room.pinned!.length - 1 - at]);
+                  setPinShown((at + 1) % room.pinned!.length);
+                }}
+              />
+            ) : null}
+            {room.before && !room.start ? (
+              <Row style={{ justifyContent: 'center' }}>
+                <Button title={earlier ? t('Fetching…') : t('Load earlier messages')} kind="secondary" compact disabled={earlier} onPress={() => void loadEarlier()} />
+              </Row>
+            ) : null}
+          </View>
+        }
+        tail={<HeldBubbles held={heldIn(state.writing, roomId).filter((held) => (held.thread ?? '') === (thread ?? ''))} account={() => matrixWriting(where)} say={setNote} />}
+        foot={
+          <>
+            {writing.length ? (
+              <Text variant="caption" tone="muted" numberOfLines={1}>
+                {writing.map((who) => room.members[who]?.name || who).join(', ')} · {t('typing…')}
+              </Text>
+            ) : null}
+            {answered ? <Quote name={nameOf(answered)} line={lineOf(answered)} onPress={() => goTo(answered.id)} onClose={() => setReplyId(null)} /> : null}
+            {changed ? <Quote name={t('Edit message')} line={lineOf(changed)} onClose={stopEditing} /> : null}
+            {vanish.on && !changed ? (
+              <VanishStrip seconds={vanish.seconds} note={t('It goes from this phone at its time, and is deleted for everyone in the chat then, or as soon as Erevos runs again.')} onChoose={vanish.choose} onClose={vanish.off} />
+            ) : null}
+            <Field
+              key={changed?.id ?? 'new'}
+              initial={changed?.text ?? (sharedWords.current || kept.initial())}
+              editing={!!changed}
+              saving={saving}
+              members={nameable}
+              onSend={send}
+              onTyped={(text) => {
+                sayTyping.typed(text);
+                // A message being changed is not a draft: its words stay with it.
+                if (!changed) kept.typed(text);
+              }}
+              onSent={() => {
+                if (!changed) sharedWords.current = '';
+                sayTyping.sent();
+                // Saved new words leave the draft as it was.
+                if (!changed) kept.sent();
+              }}
+              later={{ where, hold: holdLater, ask: askLater }}
+              // The keyboard comes: the panel under the field gives way to it.
+              onFocus={() => setAttaching(false)}
+            />
+            {/* Under the field: what goes with a message ("+"), the chat's options and the microphone;
+                under them the panel "+" opens, which ends the page while it is open. */}
+            <View style={{ gap: space.md }}>
+              <Row>
+                {voice.recording ? (
+                  <RecordingLine />
+                ) : (
+                  <>
+                    {!changed ? (
+                      <IconButton label={attaching ? t('Close') : t('Attach and more')} onPress={() => openPanel(!attaching)} disabled={sending} state={{ expanded: attaching }}>
+                        {attaching ? <CloseIcon color={colors.text} size={22} /> : <PlusIcon color={colors.text} size={22} />}
+                      </IconButton>
+                    ) : null}
+                    {sending ? <Text tone="muted">{t('Sending…')}</Text> : <View style={{ flex: 1 }} />}
+                  </>
+                )}
+                {/* The chat's options, beside the field, where a long chat keeps them in reach (#44). */}
+                <IconButton label={t('Chat options')} onPress={() => setMore(true)}>
+                  <OptionsIcon color={colors.text} size={22} />
                 </IconButton>
-              ) : null}
-              {sending ? <Text tone="muted">{t('Sending…')}</Text> : <View style={{ flex: 1 }} />}
-            </>
-          )}
-          {/* The chat's options, beside the field, where a long chat keeps them in reach (#44). */}
-          <IconButton label={t('Chat options')} onPress={() => setMore(true)}>
-            <OptionsIcon color={colors.text} size={22} />
-          </IconButton>
-          <MicButton voice={voice} disabled={sending || !!changed} />
-        </Row>
-        {note || now.problem ? <Text tone="muted">{note || now.problem}</Text> : null}
-        <NetworkPanel
-          open={panelOpen}
-          onClose={() => setAttaching(false)}
-          shown={shown}
-          // Only in an encrypted room is what is sent encrypted to its members, files too.
-          encrypted={!!room.encrypted}
-          style={{ marginHorizontal: -THREAD_SIDE }}
-          tiles={[
-            { key: 'photo', title: t('Photo'), icon: 'photo', onPress: () => void sendPhoto() },
-            CAN_TAKE_PHOTOS && { key: 'camera', title: t('Camera'), icon: 'camera', onPress: () => void sendPhoto('camera') },
-            { key: 'video', title: t('Video'), icon: 'video', onPress: () => void sendVideo() },
-            { key: 'file', title: t('File'), icon: 'file', onPress: () => void sendAnyFile() },
-            stickerPlace && { key: 'sticker', title: t('Sticker'), icon: 'sticker', onPress: () => setStickering(true) },
-            { key: 'place', title: t('Location'), icon: 'place', onPress: () => setPlacing(true) },
-            !thread && { key: 'poll', title: t('Poll'), icon: 'poll', onPress: () => setPolling(true) },
-          ]}
-          card={{ among, foot: room.encrypted ? undefined : t('Not encrypted: the Matrix server can read this chat.'), onSend: (card) => void sendCard(card) }}
-          photos={photos}
-          ways={[
-            vanishWay(vanish, () => setAttaching(false)),
-            laterWay(() => {
-              if (!askLater.current?.()) return setNote(t('Write the message first, then choose when it goes.'));
-              setAttaching(false);
-            }),
-          ]}
-        />
-      </View>
+                <MicButton voice={voice} disabled={sending || !!changed} />
+              </Row>
+              {note || now.problem ? <Text tone="muted">{note || now.problem}</Text> : null}
+              <NetworkPanel
+                open={panelOpen}
+                onClose={() => setAttaching(false)}
+                shown={shown}
+                // Only in an encrypted room is what is sent encrypted to its members, files too.
+                encrypted={!!room.encrypted}
+                style={{ marginHorizontal: -THREAD_SIDE }}
+                tiles={[
+                  { key: 'photo', title: t('Photo'), icon: 'photo', onPress: () => void sendPhoto() },
+                  CAN_TAKE_PHOTOS && { key: 'camera', title: t('Camera'), icon: 'camera', onPress: () => void sendPhoto('camera') },
+                  { key: 'video', title: t('Video'), icon: 'video', onPress: () => void sendVideo() },
+                  { key: 'file', title: t('File'), icon: 'file', onPress: () => void sendAnyFile() },
+                  stickerPlace && { key: 'sticker', title: t('Sticker'), icon: 'sticker', onPress: () => setStickering(true) },
+                  { key: 'place', title: t('Location'), icon: 'place', onPress: () => setPlacing(true) },
+                  !thread && { key: 'poll', title: t('Poll'), icon: 'poll', onPress: () => setPolling(true) },
+                ]}
+                card={{ among, foot: room.encrypted ? undefined : t('Not encrypted: the Matrix server can read this chat.'), onSend: (card) => void sendCard(card) }}
+                photos={photos}
+                ways={[
+                  vanishWay(vanish, () => setAttaching(false)),
+                  laterWay(() => {
+                    if (!askLater.current?.()) return setNote(t('Write the message first, then choose when it goes.'));
+                    setAttaching(false);
+                  }),
+                ]}
+              />
+            </View>
+          </>
+        }
+      />
       {!room.direct && !room.invitedBy ? <MatrixRoomInfo visible={info} onClose={() => setInfo(false)} room={room} me={me} /> : null}
       <MatrixStickers
         visible={stickering}
@@ -1058,8 +1045,7 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
         onReact={menuMessage && !menuMessage.state ? (emoji) => void react(menuMessage.id, emoji) : undefined}
         actions={menuMessage ? actionsOf(menuMessage) : []}
       />
-    </ScrollView>,
-    top,
+    </>
   );
   return (
     <KeyboardPaddedView bottom={insets.bottom} style={{ flex: 1 }}>
@@ -1085,7 +1071,7 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
         name={room.name}
         messages={() => matrixHistory(shownMessages, me, (who) => room.members[who]?.name || who, !room.direct)}
         goTo={(id) => {
-          goTo(id);
+          if (!goTo(id)) return false;
           setLit(id);
           return true;
         }}

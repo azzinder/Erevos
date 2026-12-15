@@ -7,14 +7,13 @@ import { useSlowOpen } from '../lib/slow-open';
 import { firstUp } from '../lib/chat-screen';
 import { whereWord } from '../lib/protection';
 import { useScreenBack, useScreenParams } from '../lib/pane-route';
-import { latestOf, useFirstPaint } from '../lib/first-paint';
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ProtectionLabel } from '../components/protection-label';
 import { DayMark, InThread } from '../components/chat-thread-lines';
-import { Arrive, useListRise } from '../components/rise';
+import { useListRise } from '../components/rise';
 import { KeyboardPaddedView } from '../components/keyboard';
 import { LinkedText } from '../components/linked-text';
 import { StarredHere, useKeep } from '../components/keep-actions';
@@ -36,7 +35,8 @@ import { MentionChips, useNetworkAmong, usePhotoQuality } from '../components/ne
 import { laterWay, NetworkPanel, vanishWay } from '../components/network-panel';
 import { OwnName } from '../components/own-name';
 import { NetworkFile } from '../components/network-file';
-import { THREAD_FOOT, THREAD_GROWS, THREAD_PAGE, THREAD_SIDE, useNetworkThread } from '../components/network-thread';
+import { NetworkListScreen, THREAD_FOOT, THREAD_SIDE, useNetworkList } from '../components/network-list';
+import type { NetworkRow } from '../lib/network-rows';
 import { beforePanel } from '../components/panel-close';
 import { useSayTyping } from '../components/say-typing';
 import { PhoneSign, ShortcutTile, VideoSign } from '../components/shortcut-tile';
@@ -188,6 +188,10 @@ import { checkedLook } from '../theme/look';
 // deleted, from its menu; any message can be written into Chat with myself to remind (Remind me).
 
 /** The place a message is, when its words are only a geo: link, as Conversations sends one. */
+// A message's id, whether it is ours, and when it was sent, for the one message list (components/network-list.tsx).
+const messageId = (message: XmppMessage) => message.id;
+const isMine = (message: XmppMessage) => message.mine;
+const sentAt = (message: XmppMessage) => message.at;
 const placeIn = (message: XmppMessage) => (/^geo:\S+$/i.test(message.text.trim()) ? placeOfGeo(message.text.trim()) : null);
 
 const MARKS = { sent: '✓', received: '✓✓', read: '✓✓✓' } as const;
@@ -335,25 +339,25 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   const count = chat?.messages.length ?? 0;
   // What is gone by the chat's rules leaves the screen at its time (lib/xmpp-rules.ts).
   const shownList = shownIn(chat);
-  // The latest messages first, the rest two frames later (lib/first-paint.ts).
-  const drawnList = latestOf(shownList, useFirstPaint(jid ?? ''));
   useSlowOpen('chat', 'open', jid ?? '', 'xmpp');
   // As the chat opens, what shows rises as a staircase, as in every chat (#222).
-  const rise = useListRise(jid, drawnList.length > 0);
+  const opening = jid ?? '';
+  const rise = useListRise(opening, shownList.length > 0);
   useGoneAt(nextGoesIn(chat));
-  // The thread opens at its last message, with the arrows to its start, to where it was left and to its
-  // end (components/network-thread.tsx).
-  const { scroll, scrollProps, threadProps, endProps, place, goTo, toEnd, withArrows } = useNetworkThread({
-    // The screen ends above the keyboard, as the Erevos chat's does (KeyboardPaddedView, below).
-    padded: true,
-    list: shownList,
-    idOf: (message) => message.id,
-    mine: (message) => message.mine,
+  // The thread is the one message list (components/network-list.tsx): it opens at its last message,
+  // with the arrows to its start, to where it was left and to its end.
+  const parts = useNetworkList({
+    opening,
+    messages: shownList,
+    idOf: messageId,
+    mine: isMine,
+    atOf: sentAt,
     unread: chat?.unread ?? 0,
     // Opened at a starred message: there.
     at,
     onAt: (found) => found || setNote(t('That message is not on this phone.')),
   });
+  const { goTo, toEnd } = parts;
   // A hidden place's chat is not told apart on the screen: nothing of it reaches the space's notices.
   const shown = useNetworkChatShown(!jid || guard.gated ? undefined : where === 'space' ? `xmpp:${jid}` : hiddenOnScreen()) && !guard.gated;
   useEffect(() => {
@@ -782,6 +786,31 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
     </View>
   );
 
+  // A row of the thread (components/network-list.tsx): the day over the first message of each day, and the message.
+  const drawRow = (row: NetworkRow<XmppMessage>, i: number) => {
+    const message = row.message;
+    // While messages are chosen, a tap or a hold on one adds it or takes it out.
+    const choose = selection.on && menuable(message) ? () => selection.toggle(message.id) : undefined;
+    return (
+      <View>
+        {newDayAt(shownList[i - 1]?.at, message.at) ? <DayMark at={message.at} /> : null}
+        <Bubble
+          message={message}
+          group={!!room}
+          me={me}
+          name={name}
+          answered={answeredBy(message)}
+          chosen={selection.chosen.has(message.id)}
+          onPress={choose}
+          onReact={menuable(message) && (!room || message.sid) ? (emoji) => react(message.id, emoji) : undefined}
+          onMenu={selection.on ? choose : menuable(message) || notSent(message) ? () => setMenuFor(message.id) : undefined}
+          onDuration={(ms) => void xmppHeard(jid, message.id, ms).catch(() => undefined)}
+          starred={keep.starred.has(message.id)}
+        />
+      </View>
+    );
+  };
+
   return (
     <KeyboardPaddedView bottom={insets.bottom} style={{ flex: 1 }}>
       {selection.on ? (
@@ -805,392 +834,363 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
         tools={history}
         name={name}
         messages={() => xmppHistory(chat?.messages ?? [], me, (address) => nameOf(state, address), !!room)}
-        goTo={(id) => {
-          goTo(id);
-          return true;
-        }}
+        goTo={(id) => goTo(id)}
         hidden={where !== 'space'}
         shown={shown}
         say={setNote}
       />
-      {withArrows(
-        <ScrollView
-          ref={scroll}
-          style={{ flex: 1, backgroundColor: colors.ground }}
-          // As Page (components/ui.tsx) has it, and as tall as the screen, so the field sits at the
-          // bottom of a chat with few messages. The open panel ends it. A plain scrolling view: the
-          // screen itself ends above the keyboard (KeyboardPaddedView, above).
-          contentContainerStyle={[THREAD_PAGE, { paddingBottom: panelOpen ? 0 : THREAD_FOOT }]}
-          keyboardShouldPersistTaps="handled"
-          {...scrollProps}
-        >
-          <Text variant="caption" tone="muted">
-            {jid}
-          </Text>
-          {/* How it is protected, as every chat says it (#136). */}
-          <ProtectionLabel level={channel || plain ? 'server' : 'unchecked'} name={name} />
-          <Text variant="caption" tone="muted">
-            {how}
-          </Text>
-          {going ? (
-            <TextButton
-              title={going.video ? t('A group video call is going on · Join') : t('A group call is going on · Join')}
-              onPress={() => void callGroup(going.video)}
-            />
-          ) : null}
-          {plain ? <Button title={t('Encrypt again')} kind="secondary" compact onPress={() => xmppSetPlain(jid, false).catch(fail)} /> : null}
-          {room && !room.joined ? (
+      {/* The one message list (components/network-list.tsx), with what the chat says of itself above its
+          first message and the message field under it. */}
+      <NetworkListScreen
+        opening={opening}
+        top={top}
+        ground={colors.ground}
+        parts={parts}
+        renderRow={drawRow}
+        rise={rise}
+        footRoom={panelOpen ? 0 : THREAD_FOOT}
+        head={
+          <View style={{ gap: space.md }}>
             <Text variant="caption" tone="muted">
-              {room.problem || t('Not in this group yet: joining it.')}
+              {jid}
             </Text>
-          ) : null}
-          {room?.subject ? <Text selectable>{room.subject}</Text> : null}
-          {room?.description ? (
-            <Text variant="caption" tone="muted" selectable>
-              {room.description}
-            </Text>
-          ) : null}
-          {pinId ? (
-            <Pinned
-              index={pinAt}
-              count={pins.length}
-              line={byId.get(pinId) ? lineOf(byId.get(pinId)!) : ''}
-              onPress={() => {
-                reach(pinId);
-                setPinShown((pinAt + 1) % pins.length);
-              }}
-            />
-          ) : null}
-
-          <View style={THREAD_GROWS} {...threadProps}>
-            {drawnList.map((message, i) => {
-              // While messages are chosen, a tap or a hold on one adds it or takes it out.
-              const choose = selection.on && menuable(message) ? () => selection.toggle(message.id) : undefined;
-              return (
-                <Fragment key={message.id}>
-                  {newDayAt(drawnList[i - 1]?.at, message.at) ? (
-                    <Arrive order={drawnList.length - 1 - i} rise={rise}>
-                      <DayMark at={message.at} />
-                    </Arrive>
-                  ) : null}
-                  <Arrive order={drawnList.length - 1 - i} rise={rise} onLayout={place(message.id)}>
-                  <Bubble
-                    message={message}
-                    group={!!room}
-                    me={me}
-                    name={name}
-                    answered={answeredBy(message)}
-                    chosen={selection.chosen.has(message.id)}
-                    onPress={choose}
-                    onReact={menuable(message) && (!room || message.sid) ? (emoji) => react(message.id, emoji) : undefined}
-                    onMenu={selection.on ? choose : menuable(message) || notSent(message) ? () => setMenuFor(message.id) : undefined}
-                    onDuration={(ms) => void xmppHeard(jid, message.id, ms).catch(() => undefined)}
-                    starred={keep.starred.has(message.id)}
-                  />
-                  </Arrive>
-                </Fragment>
-              );
-            })}
-          </View>
-          <HeldBubbles held={heldIn(state.writing, jid)} account={() => xmppWriting(where)} say={setNote} />
-          {!room && xmppTyping(jid) ? (
+            {/* How it is protected, as every chat says it (#136). */}
+            <ProtectionLabel level={channel || plain ? 'server' : 'unchecked'} name={name} />
             <Text variant="caption" tone="muted">
-              {name} · {t('typing…')}
+              {how}
             </Text>
-          ) : null}
-
-          {unsent !== null ? (
-            <Card>
-              <Text>
-                {room
-                  ? t('Nobody in this group has an app with OMEMO that Erevos can find. You can write without encryption: the XMPP servers, and anyone who can read what passes through them, can then read it.')
-                  : t('{name} has no app with OMEMO that Erevos can find. You can write to them without encryption: the XMPP server, and anyone who can read what passes through it, can then read it.', { name })}
+            {going ? (
+              <TextButton
+                title={going.video ? t('A group video call is going on · Join') : t('A group call is going on · Join')}
+                onPress={() => void callGroup(going.video)}
+              />
+            ) : null}
+            {plain ? <Button title={t('Encrypt again')} kind="secondary" compact onPress={() => xmppSetPlain(jid, false).catch(fail)} /> : null}
+            {room && !room.joined ? (
+              <Text variant="caption" tone="muted">
+                {room.problem || t('Not in this group yet: joining it.')}
               </Text>
-              <Row wrap>
-                <Button
-                  title={t('Write without encryption')}
-                  compact
-                  onPress={() => {
-                    const held = unsent;
-                    setUnsent(null);
-                    setNote('');
-                    xmppSetPlain(jid, true)
-                      .then(() => ('text' in held ? send(held.text, held.to, held.lasts) : sendOut(held)))
-                      .catch(fail);
-                  }}
-                />
-                <Button
-                  title={t('Cancel')}
-                  kind="secondary"
-                  compact
-                  onPress={() => {
-                    if ('text' in unsent) {
-                      setDraft(unsent.text);
-                      kept.typed(unsent.text);
-                    }
-                    setUnsent(null);
-                    setNote('');
-                  }}
-                />
-              </Row>
-            </Card>
-          ) : null}
-
-          {answered ? <Quote name={writerOf(answered)} line={lineOf(answered)} onPress={() => reach(answered.id)} onClose={() => setReplyId(null)} /> : null}
-          {changed ? <Quote name={t('Edit message')} line={lineOf(changed)} onClose={stopEditing} /> : null}
-          {vanish.on && !changed ? <VanishStrip seconds={vanish.seconds} note={t('It goes from this phone only: they keep it.')} onChoose={vanish.choose} onClose={vanish.off} /> : null}
-          <MentionChips text={draft} members={nicks} onPick={(member) => setDraft(withNick(draft, member.name))} />
-          <Row>
-            <Input
-              style={{ flex: 1 }}
-              value={draft}
-              onChangeText={(text) => {
-                setDraft(text);
-                sayTyping.typed(text);
-                // A message being changed is not a draft: its words stay with it.
-                if (!changed) kept.typed(text);
-              }}
-              multiline
-              placeholder={t('Message')}
-              accessibilityLabel={changed ? t('Edit message') : t('Message')}
-              // The keyboard comes: the panel under the field gives way to it.
-              onFocus={() => setAttaching(false)}
-            />
-            <Button
-              title={changed ? t('Save') : t('Send')}
-              compact
-              disabled={!draft.trim() || unsent !== null}
-              onPress={submit}
-              // Held down: what is typed goes later.
-              onLongPress={!changed && draft.trim() && unsent === null ? () => setChoosingLater(true) : undefined}
-            />
-          </Row>
-          <LaterSheet visible={choosingLater} where={where} onClose={() => setChoosingLater(false)} onPick={(at) => void sendLater(at)} />
-          <RemindSheet of={reminding} where={where} onClose={() => setReminding(null)} say={setNote} />
-          {/* Under the field: what goes with a message ("+"), the chat's options and the microphone;
-              under them the panel "+" opens, which ends the page while it is open. */}
-          <View style={{ gap: space.md }} {...endProps}>
-            <Row>
-              {voice.recording ? (
-                <RecordingLine />
-              ) : (
-                <>
-                  {!changed ? (
-                    <IconButton label={attaching ? t('Close') : t('Attach and more')} onPress={() => openPanel(!attaching)} disabled={sending || unsent !== null} state={{ expanded: attaching }}>
-                      {attaching ? <CloseIcon color={colors.text} size={22} /> : <PlusIcon color={colors.text} size={22} />}
-                    </IconButton>
-                  ) : null}
-                  {sending ? <Text tone="muted">{t('Sending…')}</Text> : <View style={{ flex: 1 }} />}
-                </>
-              )}
-              {/* The chat's options, beside the field, where a long chat keeps them in reach (#44). */}
-              <IconButton label={t('Chat options')} onPress={() => setMore(true)}>
-                <OptionsIcon color={colors.text} size={22} />
-              </IconButton>
-              <MicButton voice={voice} disabled={sending || unsent !== null || !!changed} />
-            </Row>
-            {note || now.problem ? <Text tone="muted">{note || now.problem}</Text> : null}
-            <NetworkPanel
-              open={panelOpen}
-              onClose={() => setAttaching(false)}
-              shown={shown}
-              // With OMEMO what is sent is encrypted to them, files too; a channel, and a chat written without it, are not.
-              encrypted={!channel && !plain}
-              style={{ marginHorizontal: -THREAD_SIDE }}
-              tiles={[
-                { key: 'photo', title: t('Photo'), icon: 'photo', onPress: () => void sendPhoto() },
-                CAN_TAKE_PHOTOS && { key: 'camera', title: t('Camera'), icon: 'camera', onPress: () => void sendPhoto('camera') },
-                { key: 'video', title: t('Video'), icon: 'video', onPress: () => void sendVideo() },
-                { key: 'file', title: t('File'), icon: 'file', onPress: () => void sendAnyFile() },
-                stickerPlace && { key: 'sticker', title: t('Sticker'), icon: 'sticker', onPress: () => setStickering(true) },
-                { key: 'place', title: t('Location'), icon: 'place', onPress: () => setPlacing(true) },
-              ]}
-              card={{ among, foot: channel || plain ? how : undefined, onSend: (card) => void sendCard(card) }}
-              photos={photos}
-              ways={[
-                vanishWay(vanish, () => setAttaching(false)),
-                laterWay(() => {
-                  if (!draft.trim()) return setNote(t('Write the message first, then choose when it goes.'));
-                  setAttaching(false);
-                  setChoosingLater(true);
-                }),
-              ]}
-            />
+            ) : null}
+            {room?.subject ? <Text selectable>{room.subject}</Text> : null}
+            {room?.description ? (
+              <Text variant="caption" tone="muted" selectable>
+                {room.description}
+              </Text>
+            ) : null}
+            {pinId ? (
+              <Pinned
+                index={pinAt}
+                count={pins.length}
+                line={byId.get(pinId) ? lineOf(byId.get(pinId)!) : ''}
+                onPress={() => {
+                  reach(pinId);
+                  setPinShown((pinAt + 1) % pins.length);
+                }}
+              />
+            ) : null}
           </View>
-          <PlaceSheet visible={placing} onClose={() => setPlacing(false)} onSend={sendPlace} said={channel ? t('Everyone in this group can see it, and the servers.') : t('Everyone in this chat can see it.')} />
-          <XmppStickerSheet
-            visible={stickering}
-            onClose={() => setStickering(false)}
-            place={stickerPlace}
-            onPick={(sticker) => void sendOwnSticker(sticker)}
-            onBuiltIn={(sticker) => {
-              setStickering(false);
-              void sendSticker(sticker);
-            }}
-          />
-          <Sheet visible={forwarding !== null} onClose={() => setForwarding(null)} title={t('Forward to')}>
-            <ScrollView nestedScrollEnabled style={{ maxHeight: 380 }} contentContainerStyle={{ gap: space.xs }} keyboardShouldPersistTaps="handled">
-              {targets.map((other) => (
-                <Button
-                  key={other.jid}
-                  // A copy into a chat not encrypted is read by its server: said beside its name.
-                  title={plainIn(other) ? `${nameOf(state, other.jid)} · ${t('not encrypted')}` : nameOf(state, other.jid)}
-                  kind="secondary"
-                  onPress={() => forwardTo(other.jid)}
-                />
-              ))}
-              {targets.length ? null : <Text tone="muted">{t('No chats yet')}</Text>}
-            </ScrollView>
-          </Sheet>
-          <ChatLookSheet visible={styling} onClose={() => setStyling(false)} name={name} chat={lookChat} />
-          <Sheet visible={more} onClose={() => setMore(false)} title={t('Chat options')}>
-            <View style={{ gap: space.md }}>
-              {channel ? (
-                <Text variant="caption" tone="muted">
-                  {t('A channel tells only of messages that name you.')}
+        }
+        tail={<HeldBubbles held={heldIn(state.writing, jid)} account={() => xmppWriting(where)} say={setNote} />}
+        foot={
+          <>
+            {!room && xmppTyping(jid) ? (
+              <Text variant="caption" tone="muted">
+                {name} · {t('typing…')}
+              </Text>
+            ) : null}
+
+            {unsent !== null ? (
+              <Card>
+                <Text>
+                  {room
+                    ? t('Nobody in this group has an app with OMEMO that Erevos can find. You can write without encryption: the XMPP servers, and anyone who can read what passes through them, can then read it.')
+                    : t('{name} has no app with OMEMO that Erevos can find. You can write to them without encryption: the XMPP server, and anyone who can read what passes through it, can then read it.', { name })}
                 </Text>
-              ) : null}
-              <OptionList title={t('This chat')}>
-                <NetworkChatNotify notify={checkedChatNotify(chat?.notify)} hidden={where !== 'space'} onChange={(next) => xmppSetNotify(jid, next)} />
-                <Button title={t('Chat look')} kind="secondary" compact onPress={() => {
-                    setMore(false);
-                    setStyling(true);
-                  }} />
-                <StarredHere stars={keep.stars} who={name} onGo={reach} onGoing={() => setMore(false)} />
-                {guard.buttons}
-                <ChatTimer
-                  seconds={vanishTimer(rulesOf(chat))}
-                  note={t('New messages, sent or received, go from this phone only, that long after they were sent. The other side keeps them: XMPP has no way to delete them there. Messages already here stay.')}
-                  onChoose={(after) => void xmppAct(async (s) => setTimerIn(s, jid, after)).catch(fail)}
-                  onChosen={() => setMore(false)}
-                />
-              </OptionList>
-              <OptionList title={t('Find')}>
-                <HistoryButtons tools={history} onRun={() => setMore(false)} />
-              </OptionList>
-              {/* A contact's name of our own: their item's in the account's contacts, which its other apps show too. */}
-              {!room && state.roster[jid] ? (
-                <OwnName
-                  label={t('Name them here')}
-                  current={state.roster[jid].name ?? ''}
-                  placeholder={jid}
-                  max={XMPP_CONTACT_NAME}
-                  hint={t('Kept in your contacts on your XMPP server, so your other XMPP apps show it too. They are not told. Empty, their address shows again.')}
-                  onSave={(named) => xmppRenameContact(jid, named)}
-                />
-              ) : null}
-
-              {room?.admin && room.joined ? <GroupAdmin state={state} jid={jid} room={room} fail={fail} /> : null}
-              {room?.private ? <Members state={state} jid={jid} room={room} fail={fail} /> : null}
-              {!room && devices.length ? (
-                <>
-                  <SectionTitle title={t('Their keys')} />
-                  <Card>
-                    <Text tone="muted">{t('Compare these with what their app shows, by another way than this chat, to be sure nobody sits in between.')}</Text>
-                    <Keys jid={jid} devices={devices} fail={fail} />
-                    <CheckInPerson
-                      checked={devices.some((d) => d.checked) && devices.every((d) => d.checked || !d.identity || !d.listed)}
-                      code={ownCode(state)}
-                      about={t('Their XMPP app shows a code of their address and keys, as Conversations does: take a photo of it here, and each of their devices whose key matches is marked checked. Let their app take a photo of this code too. Nothing is sent.')}
-                      check={async (text) => checkedSaid(await xmppAct(async (s) => checkByCode(s, jid, text)))}
-                      onUncheck={() => void xmppAct(async (s) => uncheck(s, jid)).catch(fail)}
-                    />
-                  </Card>
-                </>
-              ) : null}
-
-              {room || blocked ? null : (
-                <SwitchLine
-                  title={t('Appear offline')}
-                  on={unseenBy(state, jid)}
-                  note={t('Your XMPP account shows them offline, whatever it shows everyone else, and tells them nothing of what you read or type, nor that their messages arrived. A group you share still shows you.')}
-                  onPress={() => void xmppAct((s, connection) => setUnseen(s, connection, jid, !unseenBy(s, jid))).catch(fail)}
-                />
-              )}
-              {room ? null : blocked ? (
-                <>
-                  <Text variant="caption" tone="muted">
-                    {t('Blocked: nothing of theirs reaches your XMPP account, in any of its apps.')}
-                  </Text>
+                <Row wrap>
                   <Button
-                    title={t('Unblock')}
-                    kind="secondary"
+                    title={t('Write without encryption')}
+                    compact
                     onPress={() => {
-                      setMore(false);
-                      void xmppBlock(jid, false).catch(fail);
+                      const held = unsent;
+                      setUnsent(null);
+                      setNote('');
+                      xmppSetPlain(jid, true)
+                        .then(() => ('text' in held ? send(held.text, held.to, held.lasts) : sendOut(held)))
+                        .catch(fail);
                     }}
                   />
-                </>
-              ) : (
-                <Button
-                  title={t('Block')}
-                  kind="secondary"
-                  onPress={() =>
-                    ask(t('Block {name}?', { name }), t('Their messages, calls and requests no longer reach your XMPP account, in any of its apps. They are not told.'), [
-                      { text: t('Cancel'), style: 'cancel' },
-                      {
-                        text: t('Block'),
-                        style: 'destructive',
-                        onPress: () => {
-                          setMore(false);
-                          void xmppBlock(jid, true).catch(fail);
-                        },
-                      },
-                    ])
-                  }
-                />
-              )}
-              {room ? (
-                <Button
-                  title={t('Leave the group')}
-                  kind="secondary"
-                  onPress={() =>
-                    ask(t('Leave this group?'), t('Its messages are removed from this phone, and the other XMPP apps of your account leave the group too.'), [
-                      { text: t('Cancel'), style: 'cancel' },
-                      {
-                        text: t('Leave'),
-                        style: 'destructive',
-                        onPress: () =>
-                          void xmppLeaveGroup(jid)
-                            .then(back)
-                            .catch(fail),
-                      },
-                    ])
-                  }
-                />
-              ) : (
-                <Button
-                  title={t('Remove this chat')}
-                  kind="secondary"
-                  onPress={() =>
-                    ask(t('Remove this chat?'), t('Its messages are removed from this phone. The contact stays in your XMPP account, and the other person keeps theirs.'), [
-                      { text: t('Cancel'), style: 'cancel' },
-                      {
-                        text: t('Remove'),
-                        style: 'destructive',
-                        onPress: () =>
-                          void xmppForgetChat(jid)
-                            .then(back)
-                            .catch(fail),
-                      },
-                    ])
-                  }
-                />
-              )}
+                  <Button
+                    title={t('Cancel')}
+                    kind="secondary"
+                    compact
+                    onPress={() => {
+                      if ('text' in unsent) {
+                        setDraft(unsent.text);
+                        kept.typed(unsent.text);
+                      }
+                      setUnsent(null);
+                      setNote('');
+                    }}
+                  />
+                </Row>
+              </Card>
+            ) : null}
+
+            {answered ? <Quote name={writerOf(answered)} line={lineOf(answered)} onPress={() => reach(answered.id)} onClose={() => setReplyId(null)} /> : null}
+            {changed ? <Quote name={t('Edit message')} line={lineOf(changed)} onClose={stopEditing} /> : null}
+            {vanish.on && !changed ? <VanishStrip seconds={vanish.seconds} note={t('It goes from this phone only: they keep it.')} onChoose={vanish.choose} onClose={vanish.off} /> : null}
+            <MentionChips text={draft} members={nicks} onPick={(member) => setDraft(withNick(draft, member.name))} />
+            <Row>
+              <Input
+                style={{ flex: 1 }}
+                value={draft}
+                onChangeText={(text) => {
+                  setDraft(text);
+                  sayTyping.typed(text);
+                  // A message being changed is not a draft: its words stay with it.
+                  if (!changed) kept.typed(text);
+                }}
+                multiline
+                placeholder={t('Message')}
+                accessibilityLabel={changed ? t('Edit message') : t('Message')}
+                // The keyboard comes: the panel under the field gives way to it.
+                onFocus={() => setAttaching(false)}
+              />
+              <Button
+                title={changed ? t('Save') : t('Send')}
+                compact
+                disabled={!draft.trim() || unsent !== null}
+                onPress={submit}
+                // Held down: what is typed goes later.
+                onLongPress={!changed && draft.trim() && unsent === null ? () => setChoosingLater(true) : undefined}
+              />
+            </Row>
+            <LaterSheet visible={choosingLater} where={where} onClose={() => setChoosingLater(false)} onPick={(at) => void sendLater(at)} />
+            <RemindSheet of={reminding} where={where} onClose={() => setReminding(null)} say={setNote} />
+            {/* Under the field: what goes with a message ("+"), the chat's options and the microphone;
+                under them the panel "+" opens, which ends the page while it is open. */}
+            <View style={{ gap: space.md }}>
+              <Row>
+                {voice.recording ? (
+                  <RecordingLine />
+                ) : (
+                  <>
+                    {!changed ? (
+                      <IconButton label={attaching ? t('Close') : t('Attach and more')} onPress={() => openPanel(!attaching)} disabled={sending || unsent !== null} state={{ expanded: attaching }}>
+                        {attaching ? <CloseIcon color={colors.text} size={22} /> : <PlusIcon color={colors.text} size={22} />}
+                      </IconButton>
+                    ) : null}
+                    {sending ? <Text tone="muted">{t('Sending…')}</Text> : <View style={{ flex: 1 }} />}
+                  </>
+                )}
+                {/* The chat's options, beside the field, where a long chat keeps them in reach (#44). */}
+                <IconButton label={t('Chat options')} onPress={() => setMore(true)}>
+                  <OptionsIcon color={colors.text} size={22} />
+                </IconButton>
+                <MicButton voice={voice} disabled={sending || unsent !== null || !!changed} />
+              </Row>
+              {note || now.problem ? <Text tone="muted">{note || now.problem}</Text> : null}
+              <NetworkPanel
+                open={panelOpen}
+                onClose={() => setAttaching(false)}
+                shown={shown}
+                // With OMEMO what is sent is encrypted to them, files too; a channel, and a chat written without it, are not.
+                encrypted={!channel && !plain}
+                style={{ marginHorizontal: -THREAD_SIDE }}
+                tiles={[
+                  { key: 'photo', title: t('Photo'), icon: 'photo', onPress: () => void sendPhoto() },
+                  CAN_TAKE_PHOTOS && { key: 'camera', title: t('Camera'), icon: 'camera', onPress: () => void sendPhoto('camera') },
+                  { key: 'video', title: t('Video'), icon: 'video', onPress: () => void sendVideo() },
+                  { key: 'file', title: t('File'), icon: 'file', onPress: () => void sendAnyFile() },
+                  stickerPlace && { key: 'sticker', title: t('Sticker'), icon: 'sticker', onPress: () => setStickering(true) },
+                  { key: 'place', title: t('Location'), icon: 'place', onPress: () => setPlacing(true) },
+                ]}
+                card={{ among, foot: channel || plain ? how : undefined, onSend: (card) => void sendCard(card) }}
+                photos={photos}
+                ways={[
+                  vanishWay(vanish, () => setAttaching(false)),
+                  laterWay(() => {
+                    if (!draft.trim()) return setNote(t('Write the message first, then choose when it goes.'));
+                    setAttaching(false);
+                    setChoosingLater(true);
+                  }),
+                ]}
+              />
             </View>
-          </Sheet>
-          <MessageMenu
-            visible={!!menuMessage && (menuable(menuMessage) || notSent(menuMessage)) && shown}
-            onClose={() => setMenuFor(null)}
-            line={menuMessage ? lineOf(menuMessage) : ''}
-            mine={!!menuMessage?.mine}
-            reaction={menuMessage?.reacted?.[me]?.[0]}
-            onReact={menuMessage && menuable(menuMessage) && (!room || menuMessage.sid) ? (emoji) => react(menuMessage.id, emoji) : undefined}
-            actions={menuMessage ? actionsOf(menuMessage) : []}
-          />
-        </ScrollView>,
-        top,
-      )}
+          </>
+        }
+      />
+      <PlaceSheet visible={placing} onClose={() => setPlacing(false)} onSend={sendPlace} said={channel ? t('Everyone in this group can see it, and the servers.') : t('Everyone in this chat can see it.')} />
+      <XmppStickerSheet
+        visible={stickering}
+        onClose={() => setStickering(false)}
+        place={stickerPlace}
+        onPick={(sticker) => void sendOwnSticker(sticker)}
+        onBuiltIn={(sticker) => {
+          setStickering(false);
+          void sendSticker(sticker);
+        }}
+      />
+      <Sheet visible={forwarding !== null} onClose={() => setForwarding(null)} title={t('Forward to')}>
+        <ScrollView nestedScrollEnabled style={{ maxHeight: 380 }} contentContainerStyle={{ gap: space.xs }} keyboardShouldPersistTaps="handled">
+          {targets.map((other) => (
+            <Button
+              key={other.jid}
+              // A copy into a chat not encrypted is read by its server: said beside its name.
+              title={plainIn(other) ? `${nameOf(state, other.jid)} · ${t('not encrypted')}` : nameOf(state, other.jid)}
+              kind="secondary"
+              onPress={() => forwardTo(other.jid)}
+            />
+          ))}
+          {targets.length ? null : <Text tone="muted">{t('No chats yet')}</Text>}
+        </ScrollView>
+      </Sheet>
+      <ChatLookSheet visible={styling} onClose={() => setStyling(false)} name={name} chat={lookChat} />
+      <Sheet visible={more} onClose={() => setMore(false)} title={t('Chat options')}>
+        <View style={{ gap: space.md }}>
+          {channel ? (
+            <Text variant="caption" tone="muted">
+              {t('A channel tells only of messages that name you.')}
+            </Text>
+          ) : null}
+          <OptionList title={t('This chat')}>
+            <NetworkChatNotify notify={checkedChatNotify(chat?.notify)} hidden={where !== 'space'} onChange={(next) => xmppSetNotify(jid, next)} />
+            <Button title={t('Chat look')} kind="secondary" compact onPress={() => {
+                setMore(false);
+                setStyling(true);
+              }} />
+            <StarredHere stars={keep.stars} who={name} onGo={reach} onGoing={() => setMore(false)} />
+            {guard.buttons}
+            <ChatTimer
+              seconds={vanishTimer(rulesOf(chat))}
+              note={t('New messages, sent or received, go from this phone only, that long after they were sent. The other side keeps them: XMPP has no way to delete them there. Messages already here stay.')}
+              onChoose={(after) => void xmppAct(async (s) => setTimerIn(s, jid, after)).catch(fail)}
+              onChosen={() => setMore(false)}
+            />
+          </OptionList>
+          <OptionList title={t('Find')}>
+            <HistoryButtons tools={history} onRun={() => setMore(false)} />
+          </OptionList>
+          {/* A contact's name of our own: their item's in the account's contacts, which its other apps show too. */}
+          {!room && state.roster[jid] ? (
+            <OwnName
+              label={t('Name them here')}
+              current={state.roster[jid].name ?? ''}
+              placeholder={jid}
+              max={XMPP_CONTACT_NAME}
+              hint={t('Kept in your contacts on your XMPP server, so your other XMPP apps show it too. They are not told. Empty, their address shows again.')}
+              onSave={(named) => xmppRenameContact(jid, named)}
+            />
+          ) : null}
+
+          {room?.admin && room.joined ? <GroupAdmin state={state} jid={jid} room={room} fail={fail} /> : null}
+          {room?.private ? <Members state={state} jid={jid} room={room} fail={fail} /> : null}
+          {!room && devices.length ? (
+            <>
+              <SectionTitle title={t('Their keys')} />
+              <Card>
+                <Text tone="muted">{t('Compare these with what their app shows, by another way than this chat, to be sure nobody sits in between.')}</Text>
+                <Keys jid={jid} devices={devices} fail={fail} />
+                <CheckInPerson
+                  checked={devices.some((d) => d.checked) && devices.every((d) => d.checked || !d.identity || !d.listed)}
+                  code={ownCode(state)}
+                  about={t('Their XMPP app shows a code of their address and keys, as Conversations does: take a photo of it here, and each of their devices whose key matches is marked checked. Let their app take a photo of this code too. Nothing is sent.')}
+                  check={async (text) => checkedSaid(await xmppAct(async (s) => checkByCode(s, jid, text)))}
+                  onUncheck={() => void xmppAct(async (s) => uncheck(s, jid)).catch(fail)}
+                />
+              </Card>
+            </>
+          ) : null}
+
+          {room || blocked ? null : (
+            <SwitchLine
+              title={t('Appear offline')}
+              on={unseenBy(state, jid)}
+              note={t('Your XMPP account shows them offline, whatever it shows everyone else, and tells them nothing of what you read or type, nor that their messages arrived. A group you share still shows you.')}
+              onPress={() => void xmppAct((s, connection) => setUnseen(s, connection, jid, !unseenBy(s, jid))).catch(fail)}
+            />
+          )}
+          {room ? null : blocked ? (
+            <>
+              <Text variant="caption" tone="muted">
+                {t('Blocked: nothing of theirs reaches your XMPP account, in any of its apps.')}
+              </Text>
+              <Button
+                title={t('Unblock')}
+                kind="secondary"
+                onPress={() => {
+                  setMore(false);
+                  void xmppBlock(jid, false).catch(fail);
+                }}
+              />
+            </>
+          ) : (
+            <Button
+              title={t('Block')}
+              kind="secondary"
+              onPress={() =>
+                ask(t('Block {name}?', { name }), t('Their messages, calls and requests no longer reach your XMPP account, in any of its apps. They are not told.'), [
+                  { text: t('Cancel'), style: 'cancel' },
+                  {
+                    text: t('Block'),
+                    style: 'destructive',
+                    onPress: () => {
+                      setMore(false);
+                      void xmppBlock(jid, true).catch(fail);
+                    },
+                  },
+                ])
+              }
+            />
+          )}
+          {room ? (
+            <Button
+              title={t('Leave the group')}
+              kind="secondary"
+              onPress={() =>
+                ask(t('Leave this group?'), t('Its messages are removed from this phone, and the other XMPP apps of your account leave the group too.'), [
+                  { text: t('Cancel'), style: 'cancel' },
+                  {
+                    text: t('Leave'),
+                    style: 'destructive',
+                    onPress: () =>
+                      void xmppLeaveGroup(jid)
+                        .then(back)
+                        .catch(fail),
+                  },
+                ])
+              }
+            />
+          ) : (
+            <Button
+              title={t('Remove this chat')}
+              kind="secondary"
+              onPress={() =>
+                ask(t('Remove this chat?'), t('Its messages are removed from this phone. The contact stays in your XMPP account, and the other person keeps theirs.'), [
+                  { text: t('Cancel'), style: 'cancel' },
+                  {
+                    text: t('Remove'),
+                    style: 'destructive',
+                    onPress: () =>
+                      void xmppForgetChat(jid)
+                        .then(back)
+                        .catch(fail),
+                  },
+                ])
+              }
+            />
+          )}
+        </View>
+      </Sheet>
+      <MessageMenu
+        visible={!!menuMessage && (menuable(menuMessage) || notSent(menuMessage)) && shown}
+        onClose={() => setMenuFor(null)}
+        line={menuMessage ? lineOf(menuMessage) : ''}
+        mine={!!menuMessage?.mine}
+        reaction={menuMessage?.reacted?.[me]?.[0]}
+        onReact={menuMessage && menuable(menuMessage) && (!room || menuMessage.sid) ? (emoji) => react(menuMessage.id, emoji) : undefined}
+        actions={menuMessage ? actionsOf(menuMessage) : []}
+      />
     </KeyboardPaddedView>
   );
 }

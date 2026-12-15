@@ -23,9 +23,14 @@ test('the latest messages, all when there are no more', () => {
 });
 
 test('each chat screen draws its latest first', () => {
-  for (const screen of ['app/xmpp-chat.tsx', 'app/nostr-chat.tsx', 'app/matrix-chat.tsx']) assert.match(src(screen), /latestOf\(/, screen);
-  // The space's own chat and an SMS conversation draw only what is near the screen, from its end (components/message-list.tsx).
+  // The space's own chat, an SMS conversation and the chats with Matrix, XMPP and Nostr draw only
+  // what is near the screen, from its end (components/message-list.tsx, components/network-list.tsx).
   for (const screen of ['app/chat.tsx', 'app/sms.tsx']) assert.match(src(screen), /<MessageList\n/, screen);
+  for (const screen of ['app/xmpp-chat.tsx', 'app/nostr-chat.tsx', 'app/matrix-chat.tsx']) {
+    assert.match(src(screen), /<NetworkListScreen\n/, screen);
+    assert.doesNotMatch(src(screen), /latestOf\(/, screen);
+  }
+  assert.match(src('components/network-list.tsx'), /<MessageList\n/);
   // As it opens FIRST_ROWS of them are laid out at once (more only as it is drawn around a row far away).
   const list = src('components/message-list.tsx');
   assert.match(list, /const \[firstRows, setFirstRows\] = useState\(FIRST_ROWS\);/);

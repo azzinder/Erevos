@@ -7,7 +7,7 @@
 // (components/network-panel.tsx), not a sheet of plain buttons; and the message field with the
 // buttons under it sits at the bottom of the screen in a chat with few messages, and on the
 // keyboard while it is open, the few messages staying where they were
-// (components/network-thread.tsx). No phone runs here, so what is held is what each screen is
+// (components/network-list.tsx). No phone runs here, so what is held is what each screen is
 // written to do: that all of them go the same way, and none goes back to the old one.
 // Run with: npm run check
 /// <reference types="node" />
@@ -19,7 +19,7 @@ import { test } from 'node:test';
 const ROOT = join(import.meta.dirname, '..');
 const read = (...parts: string[]) => readFileSync(join(ROOT, ...parts), 'utf8');
 
-// The chats that scroll their head, their thread and the message field together.
+// The chats with the other networks, whose thread is the one message list (components/network-list.tsx).
 const SCROLLED = ['nostr-chat.tsx', 'matrix-chat.tsx', 'xmpp-chat.tsx'];
 // And the SMS conversation, whose thread sits above a field of its own.
 const ALL = [...SCROLLED, 'sms.tsx'];
@@ -65,25 +65,25 @@ test('a tile closes the panel as it is chosen, and Android’s back closes it be
 });
 
 test('in a chat with few messages the field sits at the bottom of the screen', () => {
-  const thread = read('components', 'network-thread.tsx');
-  // The page is at least as tall as the screen, and the thread takes the room that is left.
-  assert.match(thread, /export const THREAD_PAGE = \{ flexGrow: 1, /);
-  assert.match(thread, /export const THREAD_GROWS = \{ flexGrow: 1, /);
+  // The thread is the one message list (components/network-list.tsx), which takes the room the
+  // fixed top and the foot leave; its few rows stay at its top, and the message field sits under it.
+  const list = read('components', 'network-list.tsx');
+  assert.match(list, /const LIST = \{ \.\.\.WIDTH, flexGrow: 1, justifyContent: 'flex-end', /);
+  assert.match(list, /<View style=\{\{ flex: 1 \}\}>\n\s+<MessageList\n/);
+  assert.match(list, /<View style=\{\[FOOT, \{ paddingBottom: footRoom \}\]\}>\{foot\}<\/View>/);
   for (const name of SCROLLED) {
     const screen = read('app', name);
-    assert.match(screen, /contentContainerStyle=\{\[THREAD_PAGE, \{ paddingBottom: panelOpen \? 0 : THREAD_FOOT \}\]\}/, name);
-    assert.match(screen, /<View style=\{THREAD_GROWS\} \{\.\.\.threadProps\}>/, name);
+    assert.match(screen, /<NetworkListScreen\n/, name);
+    // The open panel ends the screen.
+    assert.match(screen, /footRoom=\{panelOpen \? 0 : THREAD_FOOT\}/, name);
+    // No scrolling view of the head, the thread and the field together any more.
+    assert.doesNotMatch(screen, /useNetworkThread|THREAD_PAGE|threadProps|endProps/, name);
   }
 });
 
 test('with the keyboard open the screen ends above it, as the Erevos chat’s does: the few messages stay in sight', () => {
-  const thread = read('components', 'network-thread.tsx');
-  // On such a screen all of the view shows: nothing is taken off for the keyboard a second time.
-  assert.match(thread, /const shows = \(\) => view\.current\.height - \(!padded && Keyboard\.isVisible\(\) \? \(Keyboard\.metrics\(\)\?\.height \?\? 0\) : 0\);/);
-  assert.match(thread, /padded = false,/);
   for (const name of SCROLLED) {
     const screen = read('app', name);
-    assert.match(screen, /useNetworkThread\(\{\n(?:\s*\/\/.*\n)*\s+padded: true,/, name);
     assert.match(screen, /<KeyboardPaddedView bottom=\{insets\.bottom\} style=\{\{ flex: 1 \}\}>/, name);
     // A view that moved its content up for the keyboard took a short chat's messages out of sight.
     assert.doesNotMatch(screen, /KeyboardAwareScrollView/, name);

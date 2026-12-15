@@ -39,6 +39,8 @@ export function MessageList<T>({
   theirs,
   chat,
   empty,
+  head,
+  tail,
   onOlder,
   onSeen,
   onSizeChange,
@@ -65,6 +67,10 @@ export function MessageList<T>({
   chat: string;
   /** What shows with no rows. */
   empty?: ReactNode;
+  /** Above the oldest row, and scrolled with the rows: what a chat says of itself before its messages. */
+  head?: ReactNode;
+  /** Under the newest row, and scrolled with the rows: what waits to be sent there. */
+  tail?: ReactNode;
   /** Near the first row: earlier ones there may be to read. */
   onOlder?: () => void;
   /** The rows in sight now, from..to among the rows (oldest first). */
@@ -445,6 +451,9 @@ export function MessageList<T>({
         renderItem={renderItem}
         keyExtractor={keyExtractor}
         ListEmptyComponent={empty ? <>{empty}</> : undefined}
+        // Turned over, the list draws its footer above its oldest row and its header under its newest.
+        ListFooterComponent={head ? <>{head}</> : undefined}
+        ListHeaderComponent={tail ? <>{tail}</> : undefined}
         initialNumToRender={firstRows}
         // Android's clipping of rows off the screen closed Erevos on Fabric (a row added twice).
         removeClippedSubviews={false}

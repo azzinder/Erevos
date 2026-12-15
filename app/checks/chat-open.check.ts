@@ -120,6 +120,6 @@ test('#222 (APK 146): one clock per thread, the quote goes to its message, the S
     const screen = read(file);
     assert.match(screen, /const rise = useListRise\(/, file);
     // Each line in its place, or the one message list that rises so itself (components/message-list.tsx).
-    assert.match(screen, /<Arrive[^>]* rise=\{rise\}|<MessageList\n(?:[^\n]*\n){1,8}?\s+rise=\{rise\}/, file);
+    assert.match(screen, /<Arrive[^>]* rise=\{rise\}|<(?:MessageList|NetworkListScreen)\n(?:[^\n]*\n){1,8}?\s+rise=\{rise\}/, file);
   }
 });
