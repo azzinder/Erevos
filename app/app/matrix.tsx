@@ -16,7 +16,7 @@ import { MatrixVerifyCard } from '../components/matrix-verify-card';
 import { OwnPicture } from '../components/network-picture';
 import { SayOnlineSwitch, SayTypingSwitch } from '../components/say-typing';
 import { pickAvatar } from '../lib/pick-avatar';
-import { Button, Card, Chip, Field, Input, Page, Row, SectionTitle, Sheet, Text } from '../components/ui';
+import { Button, Card, Chip, Field, Input, ListPage, Page, Row, SectionTitle, Sheet, Text } from '../components/ui';
 import { ask } from '../lib/alert';
 import { doorIsOpen } from '../lib/closed-notices';
 import { canMatrix, canTor } from '../lib/core';
@@ -238,199 +238,207 @@ export default function MatrixScreen() {
   // Checks between this device and another of ours go to-device, without a chat.
   const check = matrixVerifications(where).find((v) => !v.roomId);
   return (
-    <Page>
-      <Text variant="title">Matrix</Text>
-      {own}
-      <Text tone="muted">{t('Signed in as {id}', { id: state.userId })}</Text>
-      <Text variant="caption" tone="muted">
-        {t('Not anonymous: the Matrix server sees who talks with whom, and when.')}
-      </Text>
-      {tor}
-      {check ? <MatrixVerifyCard check={check} name={state.userId} /> : null}
-      {!check || check.phase === 'done' || check.phase === 'cancelled' ? (
-        <Button title={t('Check this device with another of yours')} kind="secondary" disabled={busy} onPress={() => void run(() => matrixVerify(state.userId))} />
-      ) : null}
-
-      <MatrixNewChat
-        busy={busy}
-        run={run}
-        start={async (userId) => {
-          const room = await matrixStartChat(userId);
-          router.push({ pathname: '/matrix-chat', params: { room: room.id, ...whereParams(where) } });
-        }}
-      />
-
-      <SectionTitle title={t('New group')} />
-      <Card>
-        <Input value={groupName} onChangeText={setGroupName} placeholder={t('Name of the group')} accessibilityLabel={t('Name of the group')} />
-        <Input
-          value={groupPeople}
-          onChangeText={setGroupPeople}
-          autoCapitalize="none"
-          autoCorrect={false}
-          multiline
-          placeholder="@anna:matrix.org @ben:example.org"
-          accessibilityLabel={t('Matrix IDs to invite, with spaces between them')}
-        />
-        <Text variant="caption" tone="muted">
-          {t('Encrypted, for those invited only. Everyone in it sees who the others are.')}
-        </Text>
-        <Row>
-          <Button
-            title={t('Create')}
-            compact
-            disabled={busy || !groupName.trim()}
-            onPress={() =>
-              void run(async () => {
-                const room = await matrixCreateGroup(groupName, groupPeople.split(/[\s,;]+/).filter(Boolean));
-                setGroupName('');
-                setGroupPeople('');
-                router.push({ pathname: '/matrix-chat', params: { room: room.id, ...whereParams(where) } });
-              })
-            }
-          />
-        </Row>
-      </Card>
-
-      <SectionTitle title={t('Join a group')} />
-      <Card>
-        <Row>
-          <Input
-            style={{ flex: 1 }}
-            value={address}
-            onChangeText={setAddress}
-            autoCapitalize="none"
-            autoCorrect={false}
-            placeholder="#name:matrix.org"
-            accessibilityLabel={t('Address of the group')}
-          />
-          <Button
-            title={t('Join')}
-            compact
-            disabled={busy || !/^[#!][^\s:]+:[^\s]+$/.test(address.trim())}
-            onPress={() =>
-              void run(async () => {
-                const id = await matrixJoin(address.trim());
-                setAddress('');
-                router.push({ pathname: '/matrix-chat', params: { room: id, ...whereParams(where) } });
-              })
-            }
-          />
-        </Row>
-        <Text variant="caption" tone="muted">
-          {t('A public group may not be encrypted: its screen says so. Everyone in it, and the Matrix servers, can then read it.')}
-        </Text>
-      </Card>
-
-      <MatrixFind state={state} busy={busy} open={openRoom} run={run} />
-
-      <Card>
-        <OwnPicture
-          network="matrix"
-          of={state.avatar}
-          busy={busy}
-          onPick={() =>
-            void run(async () => {
-              const bytes = await pickAvatar('photos');
-              if (bytes) await matrixSetAvatar({ bytes, mime: 'image/jpeg' });
-            })
-          }
-          onRemove={() => void run(() => matrixSetAvatar(null))}
-        />
-      </Card>
-
-      <Card>
-        <SayTypingSwitch on={!!state.sayTyping} server="Matrix" onChange={(on) => void run(() => matrixSetSayTyping(on))} />
-      </Card>
-
-      <Card>
-        <SayOnlineSwitch on={!!state.sayOnline} server="Matrix" onChange={(on) => void run(() => matrixSetSayOnline(on))} />
-      </Card>
-
-      {state.ignored?.length ? (
+    <ListPage
+      head={
         <>
-          <SectionTitle title={t('Blocked contacts')} />
+          <Text variant="title">Matrix</Text>
+          {own}
+          <Text tone="muted">{t('Signed in as {id}', { id: state.userId })}</Text>
+          <Text variant="caption" tone="muted">
+            {t('Not anonymous: the Matrix server sees who talks with whom, and when.')}
+          </Text>
+          {tor}
+          {check ? <MatrixVerifyCard check={check} name={state.userId} /> : null}
+          {!check || check.phase === 'done' || check.phase === 'cancelled' ? (
+            <Button title={t('Check this device with another of yours')} kind="secondary" disabled={busy} onPress={() => void run(() => matrixVerify(state.userId))} />
+          ) : null}
+
+          <MatrixNewChat
+            busy={busy}
+            run={run}
+            start={async (userId) => {
+              const room = await matrixStartChat(userId);
+              router.push({ pathname: '/matrix-chat', params: { room: room.id, ...whereParams(where) } });
+            }}
+          />
+
+          <SectionTitle title={t('New group')} />
           <Card>
-            <BlockedList people={state.ignored.map((id) => ({ key: id, name: id }))} onUnblock={(id) => void run(() => matrixAct((s) => setIgnored(s, id, false)))} />
+            <Input value={groupName} onChangeText={setGroupName} placeholder={t('Name of the group')} accessibilityLabel={t('Name of the group')} />
+            <Input
+              value={groupPeople}
+              onChangeText={setGroupPeople}
+              autoCapitalize="none"
+              autoCorrect={false}
+              multiline
+              placeholder="@anna:matrix.org @ben:example.org"
+              accessibilityLabel={t('Matrix IDs to invite, with spaces between them')}
+            />
+            <Text variant="caption" tone="muted">
+              {t('Encrypted, for those invited only. Everyone in it sees who the others are.')}
+            </Text>
+            <Row>
+              <Button
+                title={t('Create')}
+                compact
+                disabled={busy || !groupName.trim()}
+                onPress={() =>
+                  void run(async () => {
+                    const room = await matrixCreateGroup(groupName, groupPeople.split(/[\s,;]+/).filter(Boolean));
+                    setGroupName('');
+                    setGroupPeople('');
+                    router.push({ pathname: '/matrix-chat', params: { room: room.id, ...whereParams(where) } });
+                  })
+                }
+              />
+            </Row>
           </Card>
+
+          <SectionTitle title={t('Join a group')} />
+          <Card>
+            <Row>
+              <Input
+                style={{ flex: 1 }}
+                value={address}
+                onChangeText={setAddress}
+                autoCapitalize="none"
+                autoCorrect={false}
+                placeholder="#name:matrix.org"
+                accessibilityLabel={t('Address of the group')}
+              />
+              <Button
+                title={t('Join')}
+                compact
+                disabled={busy || !/^[#!][^\s:]+:[^\s]+$/.test(address.trim())}
+                onPress={() =>
+                  void run(async () => {
+                    const id = await matrixJoin(address.trim());
+                    setAddress('');
+                    router.push({ pathname: '/matrix-chat', params: { room: id, ...whereParams(where) } });
+                  })
+                }
+              />
+            </Row>
+            <Text variant="caption" tone="muted">
+              {t('A public group may not be encrypted: its screen says so. Everyone in it, and the Matrix servers, can then read it.')}
+            </Text>
+          </Card>
+
+          <MatrixFind state={state} busy={busy} open={openRoom} run={run} />
+
+          <Card>
+            <OwnPicture
+              network="matrix"
+              of={state.avatar}
+              busy={busy}
+              onPick={() =>
+                void run(async () => {
+                  const bytes = await pickAvatar('photos');
+                  if (bytes) await matrixSetAvatar({ bytes, mime: 'image/jpeg' });
+                })
+              }
+              onRemove={() => void run(() => matrixSetAvatar(null))}
+            />
+          </Card>
+
+          <Card>
+            <SayTypingSwitch on={!!state.sayTyping} server="Matrix" onChange={(on) => void run(() => matrixSetSayTyping(on))} />
+          </Card>
+
+          <Card>
+            <SayOnlineSwitch on={!!state.sayOnline} server="Matrix" onChange={(on) => void run(() => matrixSetSayOnline(on))} />
+          </Card>
+
+          {state.ignored?.length ? (
+            <>
+              <SectionTitle title={t('Blocked contacts')} />
+              <Card>
+                <BlockedList people={state.ignored.map((id) => ({ key: id, name: id }))} onUnblock={(id) => void run(() => matrixAct((s) => setIgnored(s, id, false)))} />
+              </Card>
+            </>
+          ) : null}
+
+          <SectionTitle title={t('Security Key')} />
+          <RecoveryCard state={state} />
+
+          <SectionTitle title={t('Devices')} />
+          <MatrixDevices userId={state.userId} />
+
+          {Platform.OS === 'android' && where === 'space' ? <ClosedPush busy={busy} run={run} /> : null}
+
+          <SectionTitle title={t('Chats')} />
+          {rooms.length === 0 ? <Text tone="muted">{t('No Matrix chats yet.')}</Text> : null}
+          {unread.length > 0 ? (
+            <Row>
+              <Button title={t('Mark all as read')} kind="secondary" compact disabled={busy} onPress={() => askReadAll(ask, unread)} />
+            </Row>
+          ) : null}
         </>
-      ) : null}
-
-      <SectionTitle title={t('Security Key')} />
-      <RecoveryCard state={state} />
-
-      <SectionTitle title={t('Devices')} />
-      <MatrixDevices userId={state.userId} />
-
-      {Platform.OS === 'android' && where === 'space' ? <ClosedPush busy={busy} run={run} /> : null}
-
-      <SectionTitle title={t('Chats')} />
-      {rooms.length === 0 ? <Text tone="muted">{t('No Matrix chats yet.')}</Text> : null}
-      {unread.length > 0 ? (
-        <Row>
-          <Button title={t('Mark all as read')} kind="secondary" compact disabled={busy} onPress={() => askReadAll(ask, unread)} />
-        </Row>
-      ) : null}
-      {rooms.map((room) => (
+      }
+      rows={rooms}
+      keyOf={roomKey}
+      renderRow={(room) => (
         <RoomRow
-          key={room.id}
           room={room}
           onOpen={() => openRoom(room.id)}
           onMore={() => setOptionsFor(room.id)}
           onJoin={() => void run(() => matrixJoin(room.id))}
           onDecline={() => void run(() => matrixLeave(room.id))}
         />
-      ))}
+      )}
+      foot={
+        <>
+          {note || problem ? <Text tone="muted">{note || problem}</Text> : null}
 
-      {note || problem ? <Text tone="muted">{note || problem}</Text> : null}
+          <Sheet visible={!!optionsRoom} onClose={() => setOptionsFor(null)} title={optionsRoom ? shownRoomName(optionsRoom) : undefined}>
+            <Button
+              title={optionsRoom?.tags?.favourite ? t('Not a favourite any more') : t('Make a favourite')}
+              kind="secondary"
+              onPress={() => {
+                const id = optionsFor;
+                setOptionsFor(null);
+                if (id) void run(() => matrixTag(id, optionsRoom?.tags?.favourite ? null : 'favourite'));
+              }}
+            />
+            <Button
+              title={optionsRoom?.tags?.low ? t('Not low priority any more') : t('Low priority')}
+              kind="secondary"
+              onPress={() => {
+                const id = optionsFor;
+                setOptionsFor(null);
+                if (id) void run(() => matrixTag(id, optionsRoom?.tags?.low ? null : 'low'));
+              }}
+            />
+            <Button
+              title={t('Leave and forget')}
+              kind="secondary"
+              onPress={() => {
+                const id = optionsFor;
+                setOptionsFor(null);
+                if (id) {
+                  ask(t('Leave and forget this chat?'), t('You leave it, and the Matrix server forgets it for your account, so your other Matrix apps no longer show it either.'), [
+                    { text: t('Cancel'), style: 'cancel' },
+                    { text: t('Leave'), style: 'destructive', onPress: () => void run(() => matrixForget(id)) },
+                  ]);
+                }
+              }}
+            />
+          </Sheet>
 
-      <Sheet visible={!!optionsRoom} onClose={() => setOptionsFor(null)} title={optionsRoom ? shownRoomName(optionsRoom) : undefined}>
-        <Button
-          title={optionsRoom?.tags?.favourite ? t('Not a favourite any more') : t('Make a favourite')}
-          kind="secondary"
-          onPress={() => {
-            const id = optionsFor;
-            setOptionsFor(null);
-            if (id) void run(() => matrixTag(id, optionsRoom?.tags?.favourite ? null : 'favourite'));
-          }}
-        />
-        <Button
-          title={optionsRoom?.tags?.low ? t('Not low priority any more') : t('Low priority')}
-          kind="secondary"
-          onPress={() => {
-            const id = optionsFor;
-            setOptionsFor(null);
-            if (id) void run(() => matrixTag(id, optionsRoom?.tags?.low ? null : 'low'));
-          }}
-        />
-        <Button
-          title={t('Leave and forget')}
-          kind="secondary"
-          onPress={() => {
-            const id = optionsFor;
-            setOptionsFor(null);
-            if (id) {
-              ask(t('Leave and forget this chat?'), t('You leave it, and the Matrix server forgets it for your account, so your other Matrix apps no longer show it either.'), [
+          <Button
+            title={t('Sign out')}
+            kind="secondary"
+            disabled={busy}
+            onPress={() =>
+              ask(t('Sign out of Matrix?'), t('This device is taken off your Matrix account, and Erevos forgets its keys. Signing in again makes a new device, which cannot read what came before.'), [
                 { text: t('Cancel'), style: 'cancel' },
-                { text: t('Leave'), style: 'destructive', onPress: () => void run(() => matrixForget(id)) },
-              ]);
+                { text: t('Sign out'), style: 'destructive', onPress: () => void run(matrixSignOut) },
+              ])
             }
-          }}
-        />
-      </Sheet>
-
-      <Button
-        title={t('Sign out')}
-        kind="secondary"
-        disabled={busy}
-        onPress={() =>
-          ask(t('Sign out of Matrix?'), t('This device is taken off your Matrix account, and Erevos forgets its keys. Signing in again makes a new device, which cannot read what came before.'), [
-            { text: t('Cancel'), style: 'cancel' },
-            { text: t('Sign out'), style: 'destructive', onPress: () => void run(matrixSignOut) },
-          ])
-        }
-      />
-    </Page>
+          />
+        </>
+      }
+    />
   );
 }
 
@@ -472,6 +480,9 @@ function ClosedPush({ busy, run }: { busy: boolean; run: (work: () => Promise<un
     </>
   );
 }
+
+// A chat's row by its room's id, for the page's list of chats (ListPage, components/ui.tsx).
+const roomKey = (room: MatrixRoom) => room.id;
 
 function RoomRow({ room, onOpen, onMore, onJoin, onDecline }: { room: MatrixRoom; onOpen: () => void; onMore: () => void; onJoin: () => void; onDecline: () => void }) {
   const colors = useColors();

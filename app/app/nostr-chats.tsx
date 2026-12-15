@@ -8,7 +8,7 @@ import { Pressable, View } from 'react-native';
 
 import { BlockedList } from '../components/chat-rules';
 import { QrCode } from '../components/QrCode';
-import { Button, Card, Chip, Field, Input, Page, Row, SectionTitle, Text } from '../components/ui';
+import { Button, Card, Chip, Field, Input, ListPage, Page, Row, SectionTitle, Text } from '../components/ui';
 import { ask } from '../lib/alert';
 import { CAN_COPY, copyText } from '../lib/clipboard';
 import { canNostrChat, canTor } from '../lib/core';
@@ -177,122 +177,129 @@ export default function NostrChatsScreen() {
   const unread = toRead(nostrInboxRows(state));
   const open = (key: string) => router.push({ pathname: '/nostr-chat', params: { key, ...whereParams(where) } });
   return (
-    <Page>
-      <Text variant="title">{t('Nostr chats')}</Text>
-      {own}
-      <Text variant="caption" tone="muted">
-        {reading > 0
-          ? t('Reading {n} of the {all} servers where your messages arrive.', { n: reading, all: state.inbox.length })
-          : problem || t('Connecting…')}
-      </Text>
-      <Text variant="caption" tone="muted">
-        {t('Not anonymous: your key is the same to everyone you write to, and the servers where your messages arrive see when you read them.')}
-      </Text>
-      {tor}
+    <ListPage
+      head={
+        <>
+          <Text variant="title">{t('Nostr chats')}</Text>
+          {own}
+          <Text variant="caption" tone="muted">
+            {reading > 0
+              ? t('Reading {n} of the {all} servers where your messages arrive.', { n: reading, all: state.inbox.length })
+              : problem || t('Connecting…')}
+          </Text>
+          <Text variant="caption" tone="muted">
+            {t('Not anonymous: your key is the same to everyone you write to, and the servers where your messages arrive see when you read them.')}
+          </Text>
+          {tor}
 
-      <SectionTitle title={t('Your Nostr key')} />
-      <Card>
-        <Text tone="muted">{t('Give this npub to the people who should write to you, or let them scan it.')}</Text>
-        <Text selectable variant="bodyStrong" style={{ fontFamily: 'monospace' }}>
-          {npub}
-        </Text>
-        <Row wrap>
-          {CAN_COPY ? <Button title={t('Copy')} compact onPress={() => void copyText(npub).then((done) => setNote(done ? t('Copied.') : ''))} /> : null}
-          <Button title={qr ? t('Hide QR code') : t('Show QR code')} kind="secondary" compact onPress={() => setQr(!qr)} />
-        </Row>
-        {qr ? (
-          <View style={{ alignItems: 'center' }}>
-            <QrCode text={`nostr:${npub}`} size={240} />
-          </View>
-        ) : null}
-      </Card>
+          <SectionTitle title={t('Your Nostr key')} />
+          <Card>
+            <Text tone="muted">{t('Give this npub to the people who should write to you, or let them scan it.')}</Text>
+            <Text selectable variant="bodyStrong" style={{ fontFamily: 'monospace' }}>
+              {npub}
+            </Text>
+            <Row wrap>
+              {CAN_COPY ? <Button title={t('Copy')} compact onPress={() => void copyText(npub).then((done) => setNote(done ? t('Copied.') : ''))} /> : null}
+              <Button title={qr ? t('Hide QR code') : t('Show QR code')} kind="secondary" compact onPress={() => setQr(!qr)} />
+            </Row>
+            {qr ? (
+              <View style={{ alignItems: 'center' }}>
+                <QrCode text={`nostr:${npub}`} size={240} />
+              </View>
+            ) : null}
+          </Card>
 
-      <SectionTitle title={t('New chat')} />
-      <Card>
-        <Row>
-          <Input
-            style={{ flex: 1 }}
-            value={someone}
-            onChangeText={setSomeone}
-            autoCapitalize="none"
-            autoCorrect={false}
-            placeholder={t('npub1… or name@example.org')}
-            accessibilityLabel={t('Their npub, or a name such as name@example.org')}
-          />
+          <SectionTitle title={t('New chat')} />
+          <Card>
+            <Row>
+              <Input
+                style={{ flex: 1 }}
+                value={someone}
+                onChangeText={setSomeone}
+                autoCapitalize="none"
+                autoCorrect={false}
+                placeholder={t('npub1… or name@example.org')}
+                accessibilityLabel={t('Their npub, or a name such as name@example.org')}
+              />
+              <Button
+                title={t('Start')}
+                compact
+                disabled={busy || !someone.trim()}
+                onPress={() =>
+                  void run(async () => {
+                    const key = await nostrDmStart(someone);
+                    setSomeone('');
+                    open(key);
+                  })
+                }
+              />
+            </Row>
+            <Text variant="caption" tone="faint">
+              {t('Their npub (or nprofile) is in their Nostr app, under their profile. A name such as name@example.org works when they have one (NIP-05).')}
+            </Text>
+          </Card>
+
+          <FollowsCard me={state.public} busy={busy} run={run} open={open} />
+
+          <GroupCard state={state} busy={busy} run={run} open={open} />
+
+          <SectionTitle title={t('Chats')} />
+          {chats.length === 0 ? <Text tone="muted">{t('No Nostr chats yet.')}</Text> : null}
+          {unread.length > 0 ? (
+            <Row>
+              <Button title={t('Mark all as read')} kind="secondary" compact disabled={busy} onPress={() => askReadAll(ask, unread)} />
+            </Row>
+          ) : null}
+        </>
+      }
+      rows={chats}
+      keyOf={chatKey}
+      renderRow={(chat) => <ChatCard state={state} chat={chat} onOpen={() => open(chat.key)} />}
+      foot={
+        <>
+          {state.blocked?.length ? (
+            <>
+              <SectionTitle title={t('Blocked contacts')} />
+              <Card>
+                <BlockedList
+                  people={state.blocked.map((key) => ({ key, name: nameOf(state, key) || shortNpub(npubOf(key)) }))}
+                  onUnblock={(key) => void run(() => nostrDmAct(async (s) => setBlocked(s, key, false)))}
+                />
+              </Card>
+            </>
+          ) : null}
+
+          <NameCard state={state} busy={busy} run={run} />
+          <InboxCard state={state} busy={busy} run={run} where={where} />
+          <FilesCard state={state} busy={busy} run={run} where={where} />
+          <SecretCard state={state} where={where} />
+
+          {note ? <Text tone="muted">{note}</Text> : null}
+
           <Button
-            title={t('Start')}
-            compact
-            disabled={busy || !someone.trim()}
+            title={t('Forget this Nostr key')}
+            kind="secondary"
+            disabled={busy}
             onPress={() =>
-              void run(async () => {
-                const key = await nostrDmStart(someone);
-                setSomeone('');
-                open(key);
-              })
+              ask(
+                t('Forget this Nostr key?'),
+                state.madeHere
+                  ? place
+                    ? t('Erevos forgets the key and its chats. It was made here: unless its nsec is written down, nobody can use it again, and people who write to it reach no one.')
+                    : t('Erevos forgets the key and its chats in this space. It was made here: unless its nsec is written down, nobody can use it again, and people who write to it reach no one.')
+                  : place
+                    ? t('Erevos forgets the key and its chats. The Nostr app it came from keeps it.')
+                    : t('Erevos forgets the key and its chats in this space. The Nostr app it came from keeps it.'),
+                [
+                  { text: t('Cancel'), style: 'cancel' },
+                  { text: t('Forget'), style: 'destructive', onPress: () => void run(nostrDmForget) },
+                ],
+              )
             }
           />
-        </Row>
-        <Text variant="caption" tone="faint">
-          {t('Their npub (or nprofile) is in their Nostr app, under their profile. A name such as name@example.org works when they have one (NIP-05).')}
-        </Text>
-      </Card>
-
-      <FollowsCard me={state.public} busy={busy} run={run} open={open} />
-
-      <GroupCard state={state} busy={busy} run={run} open={open} />
-
-      <SectionTitle title={t('Chats')} />
-      {chats.length === 0 ? <Text tone="muted">{t('No Nostr chats yet.')}</Text> : null}
-      {unread.length > 0 ? (
-        <Row>
-          <Button title={t('Mark all as read')} kind="secondary" compact disabled={busy} onPress={() => askReadAll(ask, unread)} />
-        </Row>
-      ) : null}
-      {chats.map((chat) => (
-        <ChatCard key={chat.key} state={state} chat={chat} onOpen={() => open(chat.key)} />
-      ))}
-
-      {state.blocked?.length ? (
-        <>
-          <SectionTitle title={t('Blocked contacts')} />
-          <Card>
-            <BlockedList
-              people={state.blocked.map((key) => ({ key, name: nameOf(state, key) || shortNpub(npubOf(key)) }))}
-              onUnblock={(key) => void run(() => nostrDmAct(async (s) => setBlocked(s, key, false)))}
-            />
-          </Card>
         </>
-      ) : null}
-
-      <NameCard state={state} busy={busy} run={run} />
-      <InboxCard state={state} busy={busy} run={run} where={where} />
-      <FilesCard state={state} busy={busy} run={run} where={where} />
-      <SecretCard state={state} where={where} />
-
-      {note ? <Text tone="muted">{note}</Text> : null}
-
-      <Button
-        title={t('Forget this Nostr key')}
-        kind="secondary"
-        disabled={busy}
-        onPress={() =>
-          ask(
-            t('Forget this Nostr key?'),
-            state.madeHere
-              ? place
-                ? t('Erevos forgets the key and its chats. It was made here: unless its nsec is written down, nobody can use it again, and people who write to it reach no one.')
-                : t('Erevos forgets the key and its chats in this space. It was made here: unless its nsec is written down, nobody can use it again, and people who write to it reach no one.')
-              : place
-                ? t('Erevos forgets the key and its chats. The Nostr app it came from keeps it.')
-                : t('Erevos forgets the key and its chats in this space. The Nostr app it came from keeps it.'),
-            [
-              { text: t('Cancel'), style: 'cancel' },
-              { text: t('Forget'), style: 'destructive', onPress: () => void run(nostrDmForget) },
-            ],
-          )
-        }
-      />
-    </Page>
+      }
+    />
   );
 }
 
@@ -585,6 +592,9 @@ function SecretCard({ state, where }: { state: NostrDmState; where: NetworkWhere
     </>
   );
 }
+
+// A chat's row by its key, for the page's list of chats (ListPage, components/ui.tsx).
+const chatKey = (chat: NostrDmChat) => chat.key;
 
 function ChatCard({ state, chat, onOpen }: { state: NostrDmState; chat: NostrDmChat; onOpen: () => void }) {
   const colors = useColors();

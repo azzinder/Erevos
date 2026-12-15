@@ -13,7 +13,7 @@ import { XmppFind } from '../components/xmpp-find';
 import { XmppRegister } from '../components/xmpp-register';
 import { SayTypingSwitch } from '../components/say-typing';
 import { pickAvatar } from '../lib/pick-avatar';
-import { Button, Card, Chip, Field, Input, Page, Row, SectionTitle, Text } from '../components/ui';
+import { Button, Card, Chip, Field, Input, ListPage, Page, Row, SectionTitle, Text } from '../components/ui';
 import { ask } from '../lib/alert';
 import { shownLine } from '../lib/call-lines';
 import { doorIsOpen } from '../lib/closed-notices';
@@ -170,265 +170,281 @@ export default function XmppScreen() {
     .sort((a, b) => nameOf(state, a.jid).localeCompare(nameOf(state, b.jid)));
   const contacts = roster.filter((c) => !withChat.has(c.jid));
   const open = (jid: string) => router.push({ pathname: '/xmpp-chat', params: { jid, ...whereParams(where) } });
+  // The page's list (ListPage, components/ui.tsx): the chats, then the contacts with none yet.
+  const rows: XmppRow[] = [...chats.map((chat) => ({ kind: 'chat' as const, chat })), ...(contacts.length ? [{ kind: 'title' as const }] : []), ...contacts.map((contact) => ({ kind: 'contact' as const, jid: contact.jid }))];
   const toggle = (jid: string) => setPicked((now) => (now.includes(jid) ? now.filter((j) => j !== jid) : [...now, jid]));
   return (
-    <Page>
-      <Text variant="title">XMPP</Text>
-      {own}
-      <Text tone="muted">{t('Signed in as {id}', { id: state.jid })}</Text>
-      <Text variant="caption" tone="muted">
-        {online ? t('Connected.') : problem ? problem : t('Connecting…')}
-      </Text>
-      <Text variant="caption" tone="muted">
-        {t('Not anonymous: the XMPP server sees who talks with whom, and when.')}
-      </Text>
-      {tor}
-
-      {state.requests.length ? <SectionTitle title={t('Asks to add you')} /> : null}
-      {state.requests.map((jid) => (
-        <Card key={jid}>
-          <Text variant="bodyStrong">{nameOf(state, jid)}</Text>
+    <ListPage
+      head={
+        <>
+          <Text variant="title">XMPP</Text>
+          {own}
+          <Text tone="muted">{t('Signed in as {id}', { id: state.jid })}</Text>
           <Text variant="caption" tone="muted">
-            {jid}
+            {online ? t('Connected.') : problem ? problem : t('Connecting…')}
           </Text>
-          <Row wrap>
-            <Button title={t('Accept')} compact disabled={busy} onPress={() => void run(() => xmppAddContact(jid))} />
-            <Button title={t('Decline')} kind="secondary" compact disabled={busy} onPress={() => void run(() => xmppDecline(jid))} />
-          </Row>
-        </Card>
-      ))}
-
-      {state.invites?.length ? <SectionTitle title={t('Invitations to groups')} /> : null}
-      {(state.invites ?? []).map((invite) => (
-        <Card key={invite.room}>
-          <Text variant="bodyStrong">{nameOf(state, invite.room)}</Text>
           <Text variant="caption" tone="muted">
-            {invite.room}
+            {t('Not anonymous: the XMPP server sees who talks with whom, and when.')}
           </Text>
-          <Text tone="muted">{t('{name} invites you to a group', { name: nameOf(state, invite.from) })}</Text>
-          {invite.reason ? <Text>{invite.reason}</Text> : null}
-          <Row wrap>
+          {tor}
+
+          {state.requests.length ? <SectionTitle title={t('Asks to add you')} /> : null}
+          {state.requests.map((jid) => (
+            <Card key={jid}>
+              <Text variant="bodyStrong">{nameOf(state, jid)}</Text>
+              <Text variant="caption" tone="muted">
+                {jid}
+              </Text>
+              <Row wrap>
+                <Button title={t('Accept')} compact disabled={busy} onPress={() => void run(() => xmppAddContact(jid))} />
+                <Button title={t('Decline')} kind="secondary" compact disabled={busy} onPress={() => void run(() => xmppDecline(jid))} />
+              </Row>
+            </Card>
+          ))}
+
+          {state.invites?.length ? <SectionTitle title={t('Invitations to groups')} /> : null}
+          {(state.invites ?? []).map((invite) => (
+            <Card key={invite.room}>
+              <Text variant="bodyStrong">{nameOf(state, invite.room)}</Text>
+              <Text variant="caption" tone="muted">
+                {invite.room}
+              </Text>
+              <Text tone="muted">{t('{name} invites you to a group', { name: nameOf(state, invite.from) })}</Text>
+              {invite.reason ? <Text>{invite.reason}</Text> : null}
+              <Row wrap>
+                <Button
+                  title={t('Join')}
+                  compact
+                  disabled={busy}
+                  onPress={() =>
+                    void run(async () => {
+                      open(await xmppJoinGroup(invite.room));
+                    })
+                  }
+                />
+                <Button title={t('Decline')} kind="secondary" compact disabled={busy} onPress={() => void run(() => xmppDeclineInvite(invite.room))} />
+              </Row>
+            </Card>
+          ))}
+
+          <SectionTitle title={t('New chat')} />
+          <Card>
+            <Row>
+              <Input
+                style={{ flex: 1 }}
+                value={newId}
+                onChangeText={setNewId}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="email-address"
+                placeholder="name@example.org"
+                accessibilityLabel={t('XMPP address')}
+              />
+              <Button
+                title={t('Start')}
+                compact
+                disabled={busy || !isXmppId(newId)}
+                onPress={() =>
+                  void run(async () => {
+                    const jid = newId.trim().toLowerCase();
+                    await xmppAddContact(jid);
+                    setNewId('');
+                    open(jid);
+                  })
+                }
+              />
+            </Row>
+            <Text variant="caption" tone="faint">
+              {t('They are added to your contacts and asked if you may see when they are online.')}
+            </Text>
+          </Card>
+
+          <SectionTitle title={t('New group')} />
+          <Card>
+            <Input value={groupName} onChangeText={setGroupName} maxLength={100} placeholder={t('Group name')} accessibilityLabel={t('Group name')} />
+            {roster.length ? (
+              <Field label={t('Contacts')}>
+                <Row wrap>
+                  {roster.map((contact) => (
+                    <Chip key={contact.jid} label={nameOf(state, contact.jid)} selected={picked.includes(contact.jid)} onPress={() => toggle(contact.jid)} />
+                  ))}
+                </Row>
+              </Field>
+            ) : (
+              <Text tone="muted">{t('No contacts yet.')}</Text>
+            )}
             <Button
-              title={t('Join')}
+              title={t('Make the group')}
               compact
-              disabled={busy}
+              disabled={busy || !groupName.trim()}
               onPress={() =>
                 void run(async () => {
-                  open(await xmppJoinGroup(invite.room));
+                  const jid = await xmppCreateGroup(groupName, picked);
+                  setGroupName('');
+                  setPicked([]);
+                  open(jid);
                 })
               }
             />
-            <Button title={t('Decline')} kind="secondary" compact disabled={busy} onPress={() => void run(() => xmppDeclineInvite(invite.room))} />
-          </Row>
-        </Card>
-      ))}
+            <Text variant="caption" tone="faint">
+              {t("Makes a private group on your XMPP server, encrypted with OMEMO for every member, as Conversations' private groups are.")}
+            </Text>
+          </Card>
 
-      <SectionTitle title={t('New chat')} />
-      <Card>
-        <Row>
-          <Input
-            style={{ flex: 1 }}
-            value={newId}
-            onChangeText={setNewId}
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="email-address"
-            placeholder="name@example.org"
-            accessibilityLabel={t('XMPP address')}
-          />
-          <Button
-            title={t('Start')}
-            compact
-            disabled={busy || !isXmppId(newId)}
-            onPress={() =>
-              void run(async () => {
-                const jid = newId.trim().toLowerCase();
-                await xmppAddContact(jid);
-                setNewId('');
-                open(jid);
-              })
-            }
-          />
-        </Row>
-        <Text variant="caption" tone="faint">
-          {t('They are added to your contacts and asked if you may see when they are online.')}
-        </Text>
-      </Card>
-
-      <SectionTitle title={t('New group')} />
-      <Card>
-        <Input value={groupName} onChangeText={setGroupName} maxLength={100} placeholder={t('Group name')} accessibilityLabel={t('Group name')} />
-        {roster.length ? (
-          <Field label={t('Contacts')}>
-            <Row wrap>
-              {roster.map((contact) => (
-                <Chip key={contact.jid} label={nameOf(state, contact.jid)} selected={picked.includes(contact.jid)} onPress={() => toggle(contact.jid)} />
-              ))}
+          <SectionTitle title={t('Join a group')} />
+          <Card>
+            <Row>
+              <Input
+                style={{ flex: 1 }}
+                value={groupId}
+                onChangeText={setGroupId}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="email-address"
+                placeholder="name@conference.example.org"
+                accessibilityLabel={t('Group address')}
+              />
+              <Button
+                title={t('Join')}
+                compact
+                disabled={busy || !isXmppId(groupId)}
+                onPress={() =>
+                  void run(async () => {
+                    const jid = await xmppJoinGroup(groupId, groupPassword.trim() || undefined);
+                    setGroupId('');
+                    setGroupPassword('');
+                    open(jid);
+                  })
+                }
+              />
             </Row>
-          </Field>
-        ) : (
-          <Text tone="muted">{t('No contacts yet.')}</Text>
-        )}
-        <Button
-          title={t('Make the group')}
-          compact
-          disabled={busy || !groupName.trim()}
-          onPress={() =>
-            void run(async () => {
-              const jid = await xmppCreateGroup(groupName, picked);
-              setGroupName('');
-              setPicked([]);
-              open(jid);
-            })
-          }
-        />
-        <Text variant="caption" tone="faint">
-          {t("Makes a private group on your XMPP server, encrypted with OMEMO for every member, as Conversations' private groups are.")}
-        </Text>
-      </Card>
+            <Input
+              value={groupPassword}
+              onChangeText={setGroupPassword}
+              secureTextEntry
+              autoCapitalize="none"
+              autoCorrect={false}
+              placeholder={t('Password, if the group asks for one')}
+              accessibilityLabel={t('Password, if the group asks for one')}
+            />
+            <Text variant="caption" tone="faint">
+              {t('A group that is not private, a channel, is not encrypted: everyone in it, and the servers, can read it.')}
+            </Text>
+          </Card>
 
-      <SectionTitle title={t('Join a group')} />
-      <Card>
-        <Row>
-          <Input
-            style={{ flex: 1 }}
-            value={groupId}
-            onChangeText={setGroupId}
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="email-address"
-            placeholder="name@conference.example.org"
-            accessibilityLabel={t('Group address')}
-          />
-          <Button
-            title={t('Join')}
-            compact
-            disabled={busy || !isXmppId(groupId)}
-            onPress={() =>
+          <XmppFind
+            busy={busy}
+            join={(jid) =>
               void run(async () => {
-                const jid = await xmppJoinGroup(groupId, groupPassword.trim() || undefined);
-                setGroupId('');
-                setGroupPassword('');
-                open(jid);
+                open(await xmppJoinGroup(jid));
               })
             }
           />
-        </Row>
-        <Input
-          value={groupPassword}
-          onChangeText={setGroupPassword}
-          secureTextEntry
-          autoCapitalize="none"
-          autoCorrect={false}
-          placeholder={t('Password, if the group asks for one')}
-          accessibilityLabel={t('Password, if the group asks for one')}
-        />
-        <Text variant="caption" tone="faint">
-          {t('A group that is not private, a channel, is not encrypted: everyone in it, and the servers, can read it.')}
-        </Text>
-      </Card>
 
-      <XmppFind
-        busy={busy}
-        join={(jid) =>
-          void run(async () => {
-            open(await xmppJoinGroup(jid));
-          })
-        }
-      />
-
-      <SectionTitle title={t('Chats')} />
-      {chats.length === 0 ? <Text tone="muted">{t('No XMPP chats yet.')}</Text> : null}
-      {unread.length > 0 ? (
-        <Row>
-          <Button title={t('Mark all as read')} kind="secondary" compact disabled={busy} onPress={() => askReadAll(ask, unread)} />
-        </Row>
-      ) : null}
-      {chats.map((chat) => (
-        <ChatCard key={chat.jid} state={state} chat={chat} onOpen={() => open(chat.jid)} />
-      ))}
-
-      {contacts.length ? <SectionTitle title={t('Contacts')} /> : null}
-      {contacts.map((contact) => (
-        <Pressable key={contact.jid} onPress={() => open(contact.jid)} accessibilityRole="button" accessibilityLabel={nameOf(state, contact.jid)}>
-          <Card>
-            <Text variant="bodyStrong" numberOfLines={1}>
-              {nameOf(state, contact.jid)}
-            </Text>
-            <Text variant="caption" tone="muted" numberOfLines={1}>
-              {contact.jid}
-            </Text>
-          </Card>
-        </Pressable>
-      ))}
-
-      <Card>
-        <OwnPicture
-          network="xmpp"
-          of={state.avatars?.[state.jid] ? state.jid : undefined}
-          busy={busy}
-          onPick={() =>
-            void run(async () => {
-              const bytes = await pickAvatar('photos');
-              if (bytes) await xmppSetAvatar({ bytes, type: 'image/jpeg' });
-            })
-          }
-          onRemove={() => void run(() => xmppSetAvatar(null))}
-        />
-      </Card>
-
-      <Card>
-        <SayTypingSwitch on={!!state.sayTyping} server="XMPP" onChange={(on) => void run(() => xmppSetSayTyping(on))} />
-      </Card>
-
-      {state.blocked?.length ? (
-        <>
-          <SectionTitle title={t('Blocked contacts')} />
-          <Card>
-            <BlockedList people={state.blocked.map((jid) => ({ key: jid, name: nameOf(state, jid) === jid ? jid : `${nameOf(state, jid)} · ${jid}` }))} onUnblock={(jid) => void run(() => xmppBlock(jid, false))} />
-          </Card>
+          <SectionTitle title={t('Chats')} />
+          {chats.length === 0 ? <Text tone="muted">{t('No XMPP chats yet.')}</Text> : null}
+          {unread.length > 0 ? (
+            <Row>
+              <Button title={t('Mark all as read')} kind="secondary" compact disabled={busy} onPress={() => askReadAll(ask, unread)} />
+            </Row>
+          ) : null}
         </>
-      ) : null}
+      }
+      rows={rows}
+      keyOf={xmppRowKey}
+      renderRow={(row) =>
+        row.kind === 'chat' ? (
+          <ChatCard state={state} chat={row.chat} onOpen={() => open(row.chat.jid)} />
+        ) : row.kind === 'title' ? (
+          <SectionTitle title={t('Contacts')} />
+        ) : (
+          <Pressable onPress={() => open(row.jid)} accessibilityRole="button" accessibilityLabel={nameOf(state, row.jid)}>
+            <Card>
+              <Text variant="bodyStrong" numberOfLines={1}>
+                {nameOf(state, row.jid)}
+              </Text>
+              <Text variant="caption" tone="muted" numberOfLines={1}>
+                {row.jid}
+              </Text>
+            </Card>
+          </Pressable>
+        )
+      }
+      foot={
+        <>
+          <Card>
+            <OwnPicture
+              network="xmpp"
+              of={state.avatars?.[state.jid] ? state.jid : undefined}
+              busy={busy}
+              onPick={() =>
+                void run(async () => {
+                  const bytes = await pickAvatar('photos');
+                  if (bytes) await xmppSetAvatar({ bytes, type: 'image/jpeg' });
+                })
+              }
+              onRemove={() => void run(() => xmppSetAvatar(null))}
+            />
+          </Card>
 
-      {Platform.OS === 'android' && where === 'space' ? <ClosedPush busy={busy} run={run} /> : null}
+          <Card>
+            <SayTypingSwitch on={!!state.sayTyping} server="XMPP" onChange={(on) => void run(() => xmppSetSayTyping(on))} />
+          </Card>
 
-      <SectionTitle title={t('This device')} />
-      <Card>
-        <Text tone="muted">{t('The OMEMO key of this device. The people you write to can compare it with what their app shows.')}</Text>
-        <Text selectable variant="bodyStrong" style={{ fontFamily: 'monospace' }}>
-          {fingerprint(state.omemo.identity.public)}
-        </Text>
-        {state.omemo2 ? (
-          <>
-            <Text variant="caption" tone="muted">
-              {t('OMEMO 2, as Kaidan shows it.')}
-            </Text>
+          {state.blocked?.length ? (
+            <>
+              <SectionTitle title={t('Blocked contacts')} />
+              <Card>
+                <BlockedList people={state.blocked.map((jid) => ({ key: jid, name: nameOf(state, jid) === jid ? jid : `${nameOf(state, jid)} · ${jid}` }))} onUnblock={(jid) => void run(() => xmppBlock(jid, false))} />
+              </Card>
+            </>
+          ) : null}
+
+          {Platform.OS === 'android' && where === 'space' ? <ClosedPush busy={busy} run={run} /> : null}
+
+          <SectionTitle title={t('This device')} />
+          <Card>
+            <Text tone="muted">{t('The OMEMO key of this device. The people you write to can compare it with what their app shows.')}</Text>
             <Text selectable variant="bodyStrong" style={{ fontFamily: 'monospace' }}>
-              {fingerprint(state.omemo2.ik)}
+              {fingerprint(state.omemo.identity.public)}
             </Text>
-          </>
-        ) : null}
-      </Card>
+            {state.omemo2 ? (
+              <>
+                <Text variant="caption" tone="muted">
+                  {t('OMEMO 2, as Kaidan shows it.')}
+                </Text>
+                <Text selectable variant="bodyStrong" style={{ fontFamily: 'monospace' }}>
+                  {fingerprint(state.omemo2.ik)}
+                </Text>
+              </>
+            ) : null}
+          </Card>
 
-      <SectionTitle title={t('Account')} />
-      <XmppAccount jid={state.jid} busy={busy} />
+          <SectionTitle title={t('Account')} />
+          <XmppAccount jid={state.jid} busy={busy} />
 
-      {note ? <Text tone="muted">{note}</Text> : null}
+          {note ? <Text tone="muted">{note}</Text> : null}
 
-      <Button
-        title={t('Sign out')}
-        kind="secondary"
-        disabled={busy}
-        onPress={() =>
-          ask(t('Sign out of XMPP?'), t('This device is taken off your XMPP account, and Erevos forgets its keys and the chats kept here. Signing in again makes a new device, which cannot read what came before.'), [
-            { text: t('Cancel'), style: 'cancel' },
-            { text: t('Sign out'), style: 'destructive', onPress: () => void run(xmppSignOut) },
-          ])
-        }
-      />
-    </Page>
+          <Button
+            title={t('Sign out')}
+            kind="secondary"
+            disabled={busy}
+            onPress={() =>
+              ask(t('Sign out of XMPP?'), t('This device is taken off your XMPP account, and Erevos forgets its keys and the chats kept here. Signing in again makes a new device, which cannot read what came before.'), [
+                { text: t('Cancel'), style: 'cancel' },
+                { text: t('Sign out'), style: 'destructive', onPress: () => void run(xmppSignOut) },
+              ])
+            }
+          />
+        </>
+      }
+    />
   );
 }
+
+// A row of the page's list of chats and contacts, by its key.
+type XmppRow = { kind: 'chat'; chat: XmppChat } | { kind: 'title' } | { kind: 'contact'; jid: string };
+const xmppRowKey = (row: XmppRow) => (row.kind === 'chat' ? `chat:${row.chat.jid}` : row.kind === 'title' ? 'contacts' : `contact:${row.jid}`);
 
 function ChatCard({ state, chat, onOpen }: { state: XmppState; chat: XmppChat; onOpen: () => void }) {
   const colors = useColors();

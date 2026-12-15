@@ -6,6 +6,7 @@ import { Children, createContext, isValidElement, useContext, useEffect, useRef,
 import {
   ActivityIndicator,
   Animated,
+  FlatList,
   Platform,
   Pressable,
   ScrollView,
@@ -13,6 +14,7 @@ import {
   Text as RNText,
   TextInput,
   View,
+  type ListRenderItemInfo,
   type PressableProps,
   type StyleProp,
   type TextInputProps,
@@ -191,6 +193,37 @@ export function Page({ children, style }: { children: ReactNode; style?: StylePr
     >
       {children}
     </KeyboardAwareScrollView>
+  );
+}
+
+/**
+ * A page as Page has it, whose long list (a service's chats) is drawn only near the screen: what
+ * comes before it (`head`) and after it (`foot`) scroll with it, and its rows are made in small
+ * batches as it moves, so a page of many chats opens and scrolls lightly (his word 12-14: the one
+ * list's idea in the lists of chats too).
+ */
+export function ListPage<T>({ head, rows, keyOf, renderRow, foot }: { head: ReactNode; rows: readonly T[]; keyOf: (row: T) => string; renderRow: (row: T) => ReactNode; foot?: ReactNode }) {
+  const colors = useColors();
+  const insets = useSafeAreaInsets();
+  return (
+    <FlatList
+      data={rows}
+      keyExtractor={keyOf}
+      renderItem={({ item }: ListRenderItemInfo<T>) => <>{renderRow(item)}</>}
+      ListHeaderComponent={<View style={{ gap: space.md }}>{head}</View>}
+      ListFooterComponent={foot ? <View style={{ gap: space.md }}>{foot}</View> : undefined}
+      // Through the same scrolling as Page, so a field in the page stays above the keyboard.
+      renderScrollComponent={(props) => <KeyboardAwareScrollView {...props} bottomOffset={space.xl} />}
+      style={{ flex: 1, backgroundColor: colors.ground }}
+      contentContainerStyle={{ width: '100%', maxWidth: 760, alignSelf: 'center', padding: space.xl - 4, paddingBottom: insets.bottom + space.xl, gap: space.md }}
+      keyboardShouldPersistTaps="handled"
+      // Android's clipping of rows off the screen closed Erevos on Fabric (a row added twice).
+      removeClippedSubviews={false}
+      initialNumToRender={12}
+      maxToRenderPerBatch={8}
+      updateCellsBatchingPeriod={32}
+      windowSize={11}
+    />
   );
 }
 

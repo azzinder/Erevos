@@ -483,3 +483,16 @@ test('the notes (Chat with myself) are the one message list too, each folder a l
   // Its own scrolling, following and arrows are gone.
   assert.doesNotMatch(notes, /useThreadAway|scrollToEnd|<ThreadArrows/);
 });
+
+test('the pages of the Matrix, XMPP and Nostr accounts draw their chats only near the screen', () => {
+  const ui = read('components/ui.tsx');
+  assert.match(ui, /export function ListPage<T>\(/);
+  // Through the page's own scrolling, so a field in it stays above the keyboard; no clipping on Android.
+  assert.match(ui, /renderScrollComponent=\{\(props\) => <KeyboardAwareScrollView \{\.\.\.props\} bottomOffset=\{space\.xl\} \/>\}/);
+  assert.match(ui, /<FlatList\n\s+data=\{rows\}[\s\S]*?removeClippedSubviews=\{false\}/);
+  for (const page of ['app/matrix.tsx', 'app/xmpp.tsx', 'app/nostr-chats.tsx']) {
+    const source = read(page);
+    assert.match(source, /<ListPage\n\s+head=\{/, page);
+    assert.doesNotMatch(source, /\{(rooms|chats|contacts)\.map\(\((room|chat|contact)\) => \(/, page);
+  }
+});
