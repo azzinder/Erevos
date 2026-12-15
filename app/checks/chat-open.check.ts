@@ -119,6 +119,7 @@ test('#222 (APK 146): one clock per thread, the quote goes to its message, the S
   for (const file of ['components/group-chat.tsx', 'app/matrix-chat.tsx', 'app/xmpp-chat.tsx', 'app/nostr-chat.tsx', 'app/sms.tsx', 'components/myself-chat.tsx']) {
     const screen = read(file);
     assert.match(screen, /const rise = useListRise\(/, file);
-    assert.match(screen, /<Arrive[^>]* rise=\{rise\}/, file);
+    // Each line in its place, or the one message list that rises so itself (components/message-list.tsx).
+    assert.match(screen, /<Arrive[^>]* rise=\{rise\}|<MessageList\n(?:[^\n]*\n){1,8}?\s+rise=\{rise\}/, file);
   }
 });

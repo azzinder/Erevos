@@ -143,6 +143,17 @@ export function offsetAfterMore(offset: number, grew: number, seen: number, heig
   return heldOffset(offset + Math.max(0, grew), seen, height);
 }
 
+/**
+ * Whether rows asked for after the last drawn are still to be counted as they come (offsetAfterMore),
+ * once the list says it was scrolled: only while it is as tall as when they were asked for (`asked`).
+ * A scroll said with its new height says where they left it, and nothing more is to be counted; one
+ * said before they came (a finger moving it the while) says nothing of them, and they were counted
+ * then as not to be, and the rows after those asked for at once (FABLE! ν8).
+ */
+export function stillComes(comes: boolean, asked: number, height: number): boolean {
+  return comes && Math.abs(height - asked) < 0.5;
+}
+
 /** Scrolled near the last row drawn (`to`, not all of `count`): drawn up to here now. */
 export function drawnMore(to: number, count: number): number {
   return Math.min(count, to + MORE_ROWS);

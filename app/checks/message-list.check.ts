@@ -12,7 +12,8 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { FIRST_LINES } from '../lib/first-paint';
-import { AFTER_ROWS, afterRows, AT_END, awayOf, drawnIndex, drawnMore, drawnTo, FIRST_ROWS, guessOffset, heldOffset, isNear, jumpRows, keepsPlace, KEPT_MOST, KEPT_PAST, keptRows, KEY_LINE, KEY_PAGE, keyStep, MORE_ROWS, NEAR_ROWS, nearRows, ROW_LEAST, offsetAfterMore, SCROLL_SAID_PHONE, SCROLL_SAID_WEB, wantsMore } from '../lib/message-list';
+import { AFTER_ROWS, afterRows, AT_END, awayOf, drawnIndex, drawnMore, drawnTo, FIRST_ROWS, guessOffset, heldOffset, isNear, jumpRows, keepsPlace, KEPT_MOST, KEPT_PAST, keptRows, KEY_LINE, KEY_PAGE, keyStep, MORE_ROWS, NEAR_ROWS, nearRows, ROW_LEAST, offsetAfterMore, SCROLL_SAID_PHONE, SCROLL_SAID_WEB, stillComes, wantsMore } from '../lib/message-list';
+import { groupKey, groupRows } from '../lib/group-rows';
 import type { ChatLine } from '../lib/sms-chat';
 import { lineKey, messageKey, rowKeyOf, threadRows } from '../lib/thread-rows';
 
@@ -135,7 +136,29 @@ test('on a phone, rows that came after the last drawn are counted before the lis
   // Counted once, as its size is said; what the list says itself after is taken as it is.
   assert.match(list, /const grew = moreComes\.current \? height - at\.current\.height : 0;\n\s*if \(grew > 0\) moreComes\.current = false;/);
   assert.match(list, /offset: at\.current\.seen > 0 \? offsetAfterMore\(at\.current\.offset, grew, at\.current\.seen, height\) : at\.current\.offset \};\n\s*placed\(\);/);
-  assert.match(list, /at\.current = \{ offset: contentOffset\.y, seen: layoutMeasurement\.height, height: contentSize\.height \};\n\s*moreComes\.current = false;\n\s*placed\(\);/);
+  assert.match(list, /at\.current = \{ offset: contentOffset\.y, seen: layoutMeasurement\.height, height: contentSize\.height \};\n(?:\s*\/\/[^\n]*\n)*\s*moreComes\.current = stillComes\(moreComes\.current, moreHeight\.current, contentSize\.height\);\n\s*placed\(\);/);
+});
+
+test('rows asked for after the last drawn are still counted as they come, though a finger scrolls the list the while (FABLE! ν8)', () => {
+  // Asked for at 800 px tall: a scroll said at that height says nothing of them; they are still counted.
+  assert.equal(stillComes(true, 800, 800), true);
+  // One said at its new height says where they left it: nothing more to count.
+  assert.equal(stillComes(true, 800, 2800), false);
+  // None asked for, nothing counted, at any height.
+  assert.equal(stillComes(false, 800, 800), false);
+  // Asked for at 1000 px tall, read 300 px from its end; a scroll said before they came, with the
+  // finger 20 px further: once they come (2000 px), the list is read 2000 px further from its end,
+  // and the rows after those are not asked for at once.
+  assert.equal(stillComes(true, 1000, 1000), true);
+  const before = 320;
+  const counted = offsetAfterMore(before, 3000 - 1000, 600, 3000);
+  assert.equal(counted, 2320);
+  assert.equal(wantsMore(counted, 600), false);
+  // As it was (cleared by that scroll), they were not counted, and more were asked for at once: a second 40.
+  assert.equal(wantsMore(offsetAfterMore(before, 0, 600, 3000), 600), true);
+  const list = read('components/message-list.tsx');
+  // The height at the ask is kept with it.
+  assert.match(list, /moreComes\.current = Platform\.OS !== 'web';\n\s*moreHeight\.current = at\.current\.height;/);
 });
 
 test('on a phone every scroll is said, so the list knows where its own scrolls left it (↓ in a list drawn short of its end)', () => {
@@ -292,6 +315,51 @@ test('the list keeps place, rises as a staircase, and has the arrows and the jum
   // Few messages stay at the top, as they were.
   assert.match(chat, /const FROM_TOP = \{ flexGrow: 1, justifyContent: 'flex-end' \} as const;/);
   assert.match(chat, /contentStyle=\{\[styles\.threadContent, FROM_TOP\]\}/);
+});
+
+test('the rows of a group\'s chat: a message by its tag, a note by when it came, each key its own as more come', () => {
+  type G = { tag: string; at: number; note?: boolean };
+  const messages: G[] = [
+    { tag: '', at: 10, note: true },
+    { tag: 'a1', at: 20 },
+    { tag: 'b2', at: 30 },
+    { tag: '', at: 40, note: true },
+    { tag: '', at: 40, note: true },
+    { tag: 'b2', at: 30 },
+  ];
+  const rows = groupRows(messages);
+  assert.deepEqual(
+    rows.map((row) => row.key),
+    ['n:10', 'g:a1', 'g:b2', 'n:40', 'n:40~1', 'g:b2~1'],
+  );
+  assert.equal(new Set(rows.map((row) => row.key)).size, rows.length);
+  assert.equal(rows[1].message, messages[1]);
+  // More come: those before keep their keys.
+  const more = groupRows([...messages, { tag: 'c3', at: 50 }]);
+  assert.deepEqual(more.slice(0, rows.length).map((row) => row.key), rows.map((row) => row.key));
+  assert.equal(more[more.length - 1].key, 'g:c3');
+  // What goes to a message finds its row by its tag.
+  assert.equal(groupKey('a1'), rows[1].key);
+  assert.deepEqual(groupRows([]), []);
+});
+
+test('a group\'s thread is the same list: it keeps place, rises, has the arrows, and goes to a message through it', () => {
+  const group = read('components/group-chat.tsx');
+  // A list of its own for the group and for each thread of it shown alone.
+  assert.match(group, /const opening = `\$\{id\}\|\$\{parts\.thread \?\? ''\}`;\n\s+const rise = useListRise\(opening, lines\.length > 0\);/);
+  assert.match(group, /<MessageList\n(?:\s*\/\/[^\n]*\n)*\s+key=\{opening\}\n\s+ref=\{list\}\n\s+rows=\{rows\}\n\s+keyOf=\{keyOfRow\}\n\s+renderRow=\{drawRow\}\n\s+rise=\{rise\}\n\s+freshOf=\{freshRow\}\n\s+leftKey=\{left\.current \? groupKey\(left\.current\) : null\}\n\s+onLeft=\{\(\) => left\.current && parts\.goTo\(left\.current\)\}\n\s+theirs=\{theirs\}\n\s+chat=\{opening\}/);
+  // No scrolling, arrows or paging of its own any more; no line says where it is.
+  assert.doesNotMatch(group, /useThreadAway|useFreshAway|<ThreadArrows|scrollToEnd|placedAt|<Arrive/);
+  // What is written here shows: the thread goes to its end.
+  assert.match(group, /const newestMine = newest && !newest\.from && !newest\.note \? newest\.tag : null;\n\s+useEffect\(\(\) => \{\n\s+if \(newestMine\) list\.current\?\.toNewest\(true\);/);
+  // Few messages stay at the top, as they were.
+  assert.match(group, /contentStyle=\{\[styles\.list, FROM_TOP\]\}/);
+  const parts = read('components/group-messages.tsx');
+  // A quote tapped, one found, a pinned one, where it was left: all through the list, by the message's tag.
+  assert.match(parts, /if \(!tag \|\| !list\.current\?\.toKey\(groupKey\(tag\)\)\) \{\n\s+onNote\(t\('That message is not on this phone\.'\)\);/);
+  // Opened at a message (starred, found): gone to a moment after it is there; once.
+  assert.match(parts, /if \(!wanted \|\| !messages\.some\(\(m\) => m\.tag === wanted\)\) return;\n\s+goal\.current = null;\n\s+goalTimer\.current = setTimeout\(\(\) => goNow\.current\(wanted\), GOAL_AFTER_MS\);/);
+  assert.doesNotMatch(parts, /stays\.current|scrollTo\(/);
 });
 
 test('the guide no longer names a button for later messages: they come by themselves (FABLE! φ7)', () => {

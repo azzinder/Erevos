@@ -4,7 +4,7 @@
 
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { BackHandler, Platform, Pressable, ScrollView, View, type LayoutChangeEvent, type ScrollViewInstance, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { BackHandler, Platform, Pressable, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
 import { ask } from '../lib/alert';
 import { bytesSource, readFile, takeOffRelay } from '../lib/attachments';
@@ -17,6 +17,7 @@ import type { Among } from '../lib/contact-book';
 import { canForward, forwardToGroup, handForward, type Forwardable } from '../lib/forward';
 import { sendGroupFile } from '../lib/group-media';
 import { asChatMessage, seenMark, type Marked } from '../lib/group-parts';
+import { groupKey } from '../lib/group-rows';
 import { memberName, type GroupInfo } from '../lib/groups';
 import { useOpenHiddenPlace } from '../lib/hidden-contacts';
 import { plural, t } from '../lib/i18n';
@@ -49,6 +50,7 @@ import { CardBubble, CardSheet, saveCard } from './card-share';
 import type { Answering, ComposerTile, DraftBox, Editing } from './composer';
 import { useGroupsWhere } from './groups-at';
 import { ReactionsSheet } from './reactions-sheet';
+import type { MessageListHandle } from './message-list';
 import { MessageMenu, type MenuAction } from './message-menu';
 import { PlaceCard, Pinned, PreviewCard, Quote, Reactions } from './message-parts';
 import { PlaceSheet } from './place-sheet';
@@ -81,6 +83,8 @@ import { WhoRead } from './who-read';
 // Its sender ends a poll (End poll), and a contact card goes under "+" (components/card-share.tsx).
 
 const MARKS = ['✓', '✓✓', '✓✓✓'];
+// The group opened at a message goes to it this long after it is there (ms): its list's first rows laid out.
+const GOAL_AFTER_MS = 400;
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
 
@@ -99,17 +103,17 @@ type Target = { key: string; name: string; go: () => Promise<void> };
 
 /**
  * The parts of group `id`'s messages (`messages`, as `info` says the group is), with `name` naming
- * a member by identity and `onNote` showing what went wrong. `scroll` is the thread, to go to a
- * message; `at`, the tag of one to go to once it shows; `draft`, what the message bar holds, which
- * takes the words of one of ours to edit.
+ * a member by identity and `onNote` showing what went wrong. `list` is the thread's one message list
+ * (components/message-list.tsx), to go to a message; `at`, the tag of one to go to once it is
+ * there; `draft`, what the message bar holds, which takes the words of one of ours to edit.
  */
-export function useGroupMessages({ id, info, messages, name, onNote, scroll, at, draft, canLive = false }: {
+export function useGroupMessages({ id, info, messages, name, onNote, list, at, draft, canLive = false }: {
   id: string;
   info: GroupInfo | null;
   messages: GroupMessage[];
   name: (identity: string) => string;
   onNote: (text: string) => void;
-  scroll: RefObject<ScrollViewInstance | null>;
+  list: RefObject<MessageListHandle | null>;
   at?: string;
   draft?: DraftBox;
   /** Whether where this phone is can be shared live with the group (not a public group's). */
@@ -159,12 +163,9 @@ export function useGroupMessages({ id, info, messages, name, onNote, scroll, at,
   // What is looked for in the group (null: no search), and which of what it found is gone to.
   const [searching, setSearching] = useState<string | null>(null);
   const [searchAt, setSearchAt] = useState(0);
-  // Where each message is in the thread, by tag, the one to go to once it shows, and the one lit.
-  const placed = useRef(new Map<string, number>());
+  // The message to go to once it is there, and the one lit.
   const goal = useRef(at ?? null);
   const [lit, setLit] = useState<string | null>(null);
-  // Once a message was gone to, the thread stays there as it changes, until we write.
-  const stays = useRef(false);
   // What a public group's own screen asked, taken as the thread shows.
   const [asked, setAsked] = useState<Asked | null>(null);
 
@@ -277,20 +278,29 @@ export function useGroupMessages({ id, info, messages, name, onNote, scroll, at,
     selection.clear();
     setReplying(null);
     setThread(root);
-    stays.current = false;
   }
 
-  // Goes to one of the group's messages, by its tag, and lights it a moment.
+  // Goes to one of the group's messages, by its tag (the list draws it there if it is not), and
+  // lights it a moment.
   function goTo(tag: string) {
-    const y = placed.current.get(tag);
-    if (y === undefined) {
+    if (!tag || !list.current?.toKey(groupKey(tag))) {
       onNote(t('That message is not on this phone.'));
       return;
     }
-    stays.current = true;
-    scroll.current?.scrollTo({ y: Math.max(0, y - 96), animated: true });
     setLit(tag);
   }
+  // The group opened at a message (a starred one, or one found): gone to once it is among those shown,
+  // a moment after, as the list has laid out its first rows.
+  const goNow = useRef(goTo);
+  goNow.current = goTo;
+  const goalTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    const wanted = goal.current;
+    if (!wanted || !messages.some((m) => m.tag === wanted)) return;
+    goal.current = null;
+    goalTimer.current = setTimeout(() => goNow.current(wanted), GOAL_AFTER_MS);
+  }, [messages]);
+  useEffect(() => () => clearTimeout(goalTimer.current ?? undefined), []);
 
   // Says something of a message for every member; what went wrong shows.
   async function mark(marked: Marked): Promise<GroupMessage | null> {
@@ -511,7 +521,6 @@ export function useGroupMessages({ id, info, messages, name, onNote, scroll, at,
     const re = replying?.tag ?? thread ?? undefined;
     const carried = parts ? { ...(thread && !parts.re ? { re: thread } : {}), ...parts } : { ...(re ? { re } : {}), ...(await previewOf(text)), ...(named.length > 0 ? { named } : {}) };
     await groups.send(id, text, groupsAt.transport, carried);
-    stays.current = false;
     if (!parts) setReplying(null);
   }
 
@@ -529,7 +538,6 @@ export function useGroupMessages({ id, info, messages, name, onNote, scroll, at,
       if (!picture) throw new Error(t('This sticker\'s picture is gone.'));
       onNote(t('Sending the sticker…'));
       await sendGroupFile(await groupsAt.groups(), id, await groupsAt.relay(), bytesSource(picture), stickerMeta(picture), undefined, groupsAt.transport, undefined, thread ? { re: thread } : {});
-      stays.current = false;
       onNote('');
     } catch (error) {
       onNote(t('Not sent. {reason}', { reason: errorText(error) }));
@@ -604,25 +612,8 @@ export function useGroupMessages({ id, info, messages, name, onNote, scroll, at,
     hold: (m: GroupMessage) => {
       if (!m.note && m.tag) setMenuFor(m);
     },
-    /** Where a message is in the thread, as it lays out, to go to it; the one to go to is gone to once it shows. */
-    placedAt: (m: GroupMessage) => (event: LayoutChangeEvent) => {
-      if (!m.tag) return;
-      placed.current.set(m.tag, event.nativeEvent.layout.y);
-      if (goal.current === m.tag) {
-        goal.current = null;
-        setTimeout(() => goTo(m.tag), 400);
-      }
-    },
     /** Goes to one of the group's messages, by its tag, and lights it a moment. */
     goTo,
-    /** Where a message begins in the thread, by its tag: undefined while it is not laid out. */
-    yOf: (tag: string) => placed.current.get(tag),
-    /** Whether the thread follows what comes, to its end: not once a message was gone to, until we write. */
-    follows: () => !stays.current,
-    /** As its arrows go: kept where it is read, at its start, or following what comes again, at its end. */
-    stay: (on: boolean) => {
-      stays.current = on;
-    },
     /** A bubble's look while it is the one gone to. */
     // Gone to from an answer: lit for a moment in the colour of who wrote it (#185).
     litStyle: (m: GroupMessage): StyleProp<ViewStyle> => (lit && m.tag === lit ? litGlow(m.from ? personInk(m.from, colors) : colors.primary, moving) : null),

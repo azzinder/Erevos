@@ -4,7 +4,7 @@
 
 import { router, useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AppState, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
+import { AppState, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ChatLookSheet } from './chat-look';
@@ -13,7 +13,8 @@ import { notifyLevel, withNotifyLevel, type NotifyLevel } from '../lock/chat-not
 import { lastSeenText } from '../lib/last-seen';
 import { ChatPinGate } from './chat-pin-gate';
 import { DayMark, InThread } from './chat-thread-lines';
-import { Arrive, useListRise } from './rise';
+import { MessageList, type MessageListHandle } from './message-list';
+import { useListRise } from './rise';
 import { useThreadView } from './thread-row';
 import { CLEAR_BAR_WRAP, ClearActions } from './clear-word';
 import { DraftComposer, IconButton, useDraft } from './composer';
@@ -33,11 +34,11 @@ import { LinkedText } from './linked-text';
 import { usePublicGroup } from './public-group';
 import { chosenStyle } from './select-bar';
 import { PhoneSign, ShortcutTile, VideoSign } from './shortcut-tile';
-import { ThreadArrows, useFreshAway, useThreadAway } from './thread-arrows';
 import { Button, Card, Chip, Field, Input, Row, Sheet, Text, TextButton } from './ui';
 import { choose, confirm } from '../lib/alert';
 import { screenOfGroup, showOnScreen } from '../lib/background';
 import { forwardedTo } from '../lib/forward';
+import { groupKey, groupRows, type GroupRow } from '../lib/group-rows';
 import { currentCall } from '../lib/call';
 import { sameDay } from '../lib/day-mark';
 import { shownLine } from '../lib/call-lines';
@@ -109,6 +110,10 @@ const upperFirst = (text: string) => {
 const TALL = { top: 14, bottom: 14, left: 8, right: 8 };
 // The messages drawn while a group's PIN is asked for.
 const NONE: GroupMessage[] = [];
+// A row of the thread by its key (lib/group-rows.ts): one function, so the list keeps its rows.
+const keyOfRow = (row: { key: string }) => row.key;
+// Few messages stay at the top of the thread, which is drawn from its end up.
+const FROM_TOP = { flexGrow: 1, justifyContent: 'flex-end' } as const;
 const askBody = () => t('Only you see this. Send yours if you know who they are: you become each other’s contacts. If you don’t, they are not told.');
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -168,9 +173,8 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   // The group's photos, files, voice messages and links, apart (components/chat-media.tsx).
   const [mediaOpen, setMediaOpen] = useState(false);
   const [, setCalls] = useState(0);
-  const scroll = useRef<ScrollViewInstance>(null);
-  // Whether the thread is away from its start and its end, for the arrows to them, and from where it was left.
-  const { away, onScroll, spot } = useThreadAway();
+  // The thread (components/message-list.tsx): only what is near the screen is drawn, from its end up.
+  const list = useRef<MessageListHandle>(null);
   // Where the group was left: the first message that was new when it opened, taken before it is read.
   const left = useRef<string | null | undefined>(undefined);
   // A public group (app/public-group.tsx): its members by the names they chose, and its own screen for them.
@@ -203,8 +207,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
       active = false;
     };
   }, [id, groupsAt, info?.status, messages.length]);
-  const parts = useGroupMessages({ id, info, messages: shown, name, onNote: setNote, scroll, at, draft, canLive: liveOk && !pub.isPublic });
-  spot.current = () => (left.current ? (parts.yOf(left.current) ?? null) : undefined);
+  const parts = useGroupMessages({ id, info, messages: shown, name, onNote: setNote, list, at, draft, canLive: liveOk && !pub.isPublic });
   // The @word being typed (lib/mentions.ts), and the members, but this phone, to name with it.
   const [typedName, setTypedName] = useState<string | null>(null);
   const [others, setOthers] = useState<string[]>([]);
@@ -511,9 +514,18 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   // The messages shown: those of the thread shown alone, or all.
   const lines = parts.thread ? shown.filter(parts.inThread) : shown;
   // As the group or a thread of it opens, what shows rises as a staircase, as in every chat (#222).
-  const rise = useListRise(`${id}|${parts.thread ?? ''}`, lines.length > 0);
-  // Members' messages that came while the thread was up from its end, for «↓ N new» (#145 Ι).
-  const freshAway = useFreshAway(away.end, lines.reduce((n, m) => (m.from ? n + 1 : n), 0), `${id}|${parts.thread ?? ''}`);
+  const opening = `${id}|${parts.thread ?? ''}`;
+  const rise = useListRise(opening, lines.length > 0);
+  // Its rows for the one message list, each with a key that stays its own (lib/group-rows.ts), and
+  // how many are members', for «↓ N new» (#145 Ι).
+  const rows = useMemo(() => groupRows(lines), [lines]);
+  const theirs = useMemo(() => lines.reduce((n, m) => (m.from ? n + 1 : n), 0), [lines]);
+  // What is written here shows at the thread's end: read higher up, the thread goes back there.
+  const newest = lines[lines.length - 1];
+  const newestMine = newest && !newest.from && !newest.note ? newest.tag : null;
+  useEffect(() => {
+    if (newestMine) list.current?.toNewest(true);
+  }, [newestMine]);
 
   if (!info) {
     return (
@@ -550,6 +562,109 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
         : writing.length > 2
           ? t('{n} are typing…', { n: writing.length })
         : (pub.caption ?? t('Group · encrypted'));
+  // A row of the thread (components/message-list.tsx), by its place among the rows, the oldest first.
+  const drawRow = (row: GroupRow<GroupMessage>, i: number) => {
+    const m = row.message;
+    const before = lines[i - 1];
+    // The day over the first line of each day, as in every chat.
+    const newDay = !!m.at && (!before?.at || !sameDay(before.at, m.at));
+    const day = newDay ? <DayMark at={m.at} /> : null;
+    if (m.note) {
+      return (
+        <View>
+          {day}
+          <Text variant="caption" tone="muted" style={styles.noteLine}>
+            {noteText(m.text, name)}
+          </Text>
+        </View>
+      );
+    }
+    const mine = !m.from;
+    const first = newDay || !before || before.note || before.from !== m.from;
+    const ink = mine ? b.mineText : b.theirsText;
+    const caption = parts.caption(m);
+    // A sticker, built in or made from a photo, shows on its own, with no bubble.
+    const stuck = !!m.sticker || !!m.file?.sticker;
+    const chosen = parts.chosen(m);
+    return (
+      <View>
+        {day}
+        {/* While messages are chosen, a tap adds it or takes it out, and nothing in it acts. */}
+        <Pressable
+          disabled={!parts.choosing}
+          accessible={parts.choosing}
+          focusable={parts.choosing}
+          onPress={() => parts.choose(m)}
+          onLongPress={() => parts.choose(m)}
+          accessibilityRole={parts.choosing ? 'checkbox' : undefined}
+          accessibilityState={parts.choosing ? { checked: chosen } : undefined}
+          accessibilityLabel={parts.choosing ? `${mine ? t('You') : name(m.from)}: ${m.text}` : undefined}
+          style={chosen ? chosenStyle(colors) : undefined}
+        >
+          <InThread
+            on={thread}
+            at={m.at}
+            mine={mine}
+            who={mine ? t('You') : name(m.from)}
+            whoColor={!mine && coloured ? inkOf(m.from) : undefined}
+            onLongPress={
+              parts.choosing
+                ? undefined
+                : () => {
+                    press();
+                    parts.hold(m);
+                  }
+            }
+          >
+          <View pointerEvents={parts.choosing ? 'none' : 'auto'}>
+            <TheirsChosenInks on={!mine && !!colors.bubbleTheirs}>
+            <Pressable
+              onLongPress={() => {
+                press();
+                parts.hold(m);
+              }}
+              accessibilityHint={t('Hold for more')}
+              style={[
+                styles.bubble,
+                mine ? b.mine : b.theirs,
+                !mine && coloured && !stuck && !thread && { borderLeftWidth: PERSON_EDGE, borderLeftColor: inkOf(m.from) },
+                m.file?.kind === 'photo' && !stuck && (mine || !first) && styles.photoBubble,
+                stuck && styles.stickerBubble,
+                thread && THREAD_FLAT,
+                parts.litStyle(m),
+              ]}
+            >
+              {!mine && first && !thread ? (
+                <Text variant="label" color={coloured ? inkOf(m.from) : colors.accentText}>
+                  {name(m.from)}
+                </Text>
+              ) : null}
+              {parts.quote(m, ink)}
+              {media.content(m, ink, () => parts.hold(m)) ??
+                parts.body(m, ink) ?? (
+                  <Text style={ink}>
+                    <LinkedText text={shownLine(m.text)} />
+                  </Text>
+                )}
+              {parts.preview(m, ink)}
+              {thread ? (
+                caption ? <Text style={[ink, styles.time, mine ? b.mineTime : b.theirsTime]}>{caption}</Text> : null
+              ) : (
+                <Text style={[ink, styles.time, mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]}>{caption ? `${clock(m.at)}  ·  ${caption}` : clock(m.at)}</Text>
+              )}
+            </Pressable>
+            </TheirsChosenInks>
+            {parts.reactions(m)}
+            {parts.threadCount(m)}
+          </View>
+          </InThread>
+        </Pressable>
+      </View>
+    );
+  };
+  // One of ours just sent: it comes up from the message bar.
+  const freshRow = (row: GroupRow<GroupMessage>) => !row.message.from && !row.message.note && Date.now() - row.message.at < 2500;
+
   return (
     <KeyboardPaddedView bottom={insets.bottom} style={styles.screen}>
       {bar(
@@ -652,133 +767,25 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
       {parts.pinned}
       {parts.search}
       <View style={{ flex: 1 }}>
-        <ScrollView
-          ref={scroll}
+        {/* The one message list (components/message-list.tsx), as in a contact's chat: only what is
+            near the screen drawn, from the newest up; the staircase, the arrows and the jumps to a
+            message are its own. */}
+        <MessageList
+          // Each opening, of the group or of a thread of it, is a list of its own: at its end, nothing kept.
+          key={opening}
+          ref={list}
+          rows={rows}
+          keyOf={keyOfRow}
+          renderRow={drawRow}
+          rise={rise}
+          freshOf={freshRow}
+          leftKey={left.current ? groupKey(left.current) : null}
+          onLeft={() => left.current && parts.goTo(left.current)}
+          theirs={theirs}
+          chat={opening}
           style={{ flex: 1 }}
-          contentContainerStyle={styles.list}
-          onContentSizeChange={() => parts.follows() && scroll.current?.scrollToEnd({ animated: false })}
-          // It keeps to its end too as the keyboard or the panel under the bar take room from it.
-          onLayout={() => parts.follows() && scroll.current?.scrollToEnd({ animated: false })}
-          onScroll={onScroll}
-          scrollEventThrottle={100}
-        >
-          {lines.map((m, i) => {
-            const before = lines[i - 1];
-            // The day over the first line of each day, as in every chat.
-            const newDay = !!m.at && (!before?.at || !sameDay(before.at, m.at));
-            const day = newDay ? <DayMark at={m.at} /> : null;
-            if (m.note) {
-              return (
-                <Arrive key={i} order={lines.length - 1 - i} rise={rise}>
-                  <View>
-                    {day}
-                    <Text variant="caption" tone="muted" style={styles.noteLine}>
-                      {noteText(m.text, name)}
-                    </Text>
-                  </View>
-                </Arrive>
-              );
-            }
-            const mine = !m.from;
-            const first = newDay || !before || before.note || before.from !== m.from;
-            const ink = mine ? b.mineText : b.theirsText;
-            const caption = parts.caption(m);
-            // A sticker, built in or made from a photo, shows on its own, with no bubble.
-            const stuck = !!m.sticker || !!m.file?.sticker;
-            const chosen = parts.chosen(m);
-            return (
-              <Arrive key={i} order={lines.length - 1 - i} rise={rise} onLayout={parts.placedAt(m)}>
-              <View>
-                {day}
-                {/* While messages are chosen, a tap adds it or takes it out, and nothing in it acts. */}
-                <Pressable
-                  disabled={!parts.choosing}
-                  accessible={parts.choosing}
-                  focusable={parts.choosing}
-                  onPress={() => parts.choose(m)}
-                  onLongPress={() => parts.choose(m)}
-                  accessibilityRole={parts.choosing ? 'checkbox' : undefined}
-                  accessibilityState={parts.choosing ? { checked: chosen } : undefined}
-                  accessibilityLabel={parts.choosing ? `${mine ? t('You') : name(m.from)}: ${m.text}` : undefined}
-                  style={chosen ? chosenStyle(colors) : undefined}
-                >
-                  <InThread
-                    on={thread}
-                    at={m.at}
-                    mine={mine}
-                    who={mine ? t('You') : name(m.from)}
-                    whoColor={!mine && coloured ? inkOf(m.from) : undefined}
-                    onLongPress={
-                      parts.choosing
-                        ? undefined
-                        : () => {
-                            press();
-                            parts.hold(m);
-                          }
-                    }
-                  >
-                  <View pointerEvents={parts.choosing ? 'none' : 'auto'}>
-                    <TheirsChosenInks on={!mine && !!colors.bubbleTheirs}>
-                    <Pressable
-                      onLongPress={() => {
-                        press();
-                        parts.hold(m);
-                      }}
-                      accessibilityHint={t('Hold for more')}
-                      style={[
-                        styles.bubble,
-                        mine ? b.mine : b.theirs,
-                        !mine && coloured && !stuck && !thread && { borderLeftWidth: PERSON_EDGE, borderLeftColor: inkOf(m.from) },
-                        m.file?.kind === 'photo' && !stuck && (mine || !first) && styles.photoBubble,
-                        stuck && styles.stickerBubble,
-                        thread && THREAD_FLAT,
-                        parts.litStyle(m),
-                      ]}
-                    >
-                      {!mine && first && !thread ? (
-                        <Text variant="label" color={coloured ? inkOf(m.from) : colors.accentText}>
-                          {name(m.from)}
-                        </Text>
-                      ) : null}
-                      {parts.quote(m, ink)}
-                      {media.content(m, ink, () => parts.hold(m)) ??
-                        parts.body(m, ink) ?? (
-                          <Text style={ink}>
-                            <LinkedText text={shownLine(m.text)} />
-                          </Text>
-                        )}
-                      {parts.preview(m, ink)}
-                      {thread ? (
-                        caption ? <Text style={[ink, styles.time, mine ? b.mineTime : b.theirsTime]}>{caption}</Text> : null
-                      ) : (
-                        <Text style={[ink, styles.time, mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]}>{caption ? `${clock(m.at)}  ·  ${caption}` : clock(m.at)}</Text>
-                      )}
-                    </Pressable>
-                    </TheirsChosenInks>
-                    {parts.reactions(m)}
-                    {parts.threadCount(m)}
-                  </View>
-                  </InThread>
-                </Pressable>
-              </View>
-              </Arrive>
-            );
-          })}
-        </ScrollView>
-        <ThreadArrows
-          start={away.start}
-          end={away.end}
-          seen={away.seen}
-          onSeen={() => left.current && parts.goTo(left.current)}
-          fresh={freshAway}
-          onStart={() => {
-            parts.stay(true);
-            scroll.current?.scrollTo({ y: 0, animated: true });
-          }}
-          onEnd={() => {
-            parts.stay(false);
-            scroll.current?.scrollToEnd({ animated: true });
-          }}
+          // Few messages stay at the top, as they were (the list is drawn from its end up).
+          contentStyle={[styles.list, FROM_TOP]}
         />
       </View>
       {note ? (

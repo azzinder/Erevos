@@ -50,8 +50,9 @@ and 0.1.15 never came out.
   what you read stays where it is as earlier messages are read or new ones come. A quote tapped, a message found,
   a starred or pinned one, a day: you are taken straight to it, even far back. The arrows at the lower right go to
   the first message, to where you left off and to the last one, and the messages still rise as a staircase as the
-  chat opens. «Show earlier messages» is gone: nothing has to be asked for. The other chats (groups, SMS,
-  Matrix, XMPP, Nostr, notes) follow one by one.
+  chat opens. «Show earlier messages» is gone: nothing has to be asked for. A group's chat does all this too,
+  and a thread of it shown alone: what you write there takes you back to its end, as in a contact's chat. The
+  other chats (SMS, Matrix, XMPP, Nostr, notes) follow one by one.
 - **Smoother home list with all the services**: a chat's row is drawn again only when what it shows changes, and
   rows are made in small batches as the list moves. Before, every row on the list was drawn again each time any
   service changed something, and the list stuttered as it scrolled.
@@ -200,6 +201,11 @@ and 0.1.15 never came out.
   was, and does the arrow, page, Space, Home and End keys itself: react-native-web turns over only the wheel). Jumps: near what shows, scrollToIndex; far, the list is drawn only up to a few rows after the target, so it
   is among the first rows laid out, and the rows after it are drawn as they are scrolled to. app/chat.tsx lost its
   own paging (threadShown, stretch, holdScroll, toEndBySelf, the places of each line); lib/thread-follow.ts is gone.
+  A group's chat (components/group-chat.tsx) uses it with lib/group-rows.ts (a message keyed by its tag, a note by
+  its time); components/group-messages.tsx goes to a message through the list's toKey, and lost its own places
+  (placedAt, yOf), following (follows, stay) and ScrollView. Rows asked for after the last drawn stay counted
+  while a scroll said before they came has the list's old height (lib/message-list.ts stillComes, FABLE! ν8):
+  before, such a scroll cleared them, and the rows after those were asked for at once.
 - Unheard queue: Contact.unheard is set when the relay took a message they read (sendSealed `took` →
   E2E.serverTook), cleared by their got/read, and said as `un` once UNHEARD_AFTER (30 min) old. The receiver acts
   only on one that came from a phone nearby (`near`), never through a server queue it reads, and only when its own
