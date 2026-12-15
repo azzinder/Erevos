@@ -555,6 +555,18 @@ test('channels to a relay are post-quantum, and sends through a second relay sea
   }
 });
 
+/** A queue made on a relay just started again at the same address, once it serves. */
+async function madeOnRestarted(url: string): Promise<Awaited<ReturnType<typeof createQueue>>> {
+  for (let i = 0; ; i++) {
+    try {
+      return await createQueue({ url });
+    } catch (error) {
+      if (i >= 150) throw error;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+  }
+}
+
 test('a far relay with a new ML-KEM key (its seed file lost) is asked again after one failed send', { skip: !ready }, async () => {
   forgetRelayKeys();
   try {
@@ -580,9 +592,11 @@ test('a far relay with a new ML-KEM key (its seed file lost) is asked again afte
     await new Promise((r) => child.once('exit', r));
     rmSync(seed);
     assert.equal(await startRelayOnce(true, '', [tcp, ws]), there);
+    // The relay's key is known here already, so that answer may come before the new relay listens:
+    // a queue made on it shows it is serving, and it reads or makes its keys before it serves.
+    const again = await madeOnRestarted(there);
     assert.notDeepEqual(readFileSync(seed), old);
     assert.deepEqual(await relayKey({ url: there }), key);
-    const again = await createQueue({ url: there });
     // Sealed to the old key, the first send fails; the next asks for the new key and goes.
     await assert.rejects(sendMessage({ url: there, key, via: ownRelay }, again.senderId, Uint8Array.of(2)));
     await sendMessage({ url: there, key, via: ownRelay }, again.senderId, Uint8Array.of(3));
