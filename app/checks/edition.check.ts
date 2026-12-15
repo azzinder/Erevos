@@ -281,3 +281,15 @@ test("Erevos Lite's app has no Camera: its icon among the phone's apps and what 
   assert.equal(inEdition('collection', 'lite'), false);
   assert.equal(inEdition('collection', 'erevos'), true);
 });
+
+test("the guide's post-quantum calls keep «Erevos» for the other person's app, in every edition", async () => {
+  // The other phone may have any edition: the lines say Erevos in Erevos Lite and Erevos+ too.
+  const says = ['between two Erevos new enough', 'with an older Erevos on the other side', 'Between two Erevos new enough, its frames', 'between Erevos new enough, post-quantum too'];
+  await setLang('en');
+  for (const edition of ['lite', 'erevos', 'plus'] as const) {
+    const whole = JSON.stringify(guideFor('en', edition));
+    for (const line of says) assert.ok(whole.includes(line), `${edition}: ${line}`);
+    const wrong = /(two|between) Erevos(\+| Lite) new enough|older Erevos(\+| Lite) on the other side/i.exec(whole);
+    assert.equal(wrong && whole.slice(wrong.index - 80, wrong.index + 40), null, edition);
+  }
+});
