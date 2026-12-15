@@ -5,8 +5,10 @@
 package expo.modules.erevoscollection
 
 import android.app.Activity
+import android.content.ComponentName
 import android.content.Context
 import android.content.IntentSender
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
@@ -271,34 +273,25 @@ class ErevosCollectionModule : Module() {
     // "deleted", "kept" (the owner said no), "none" (no link is the gallery's own), or
     // "unavailable" (Android before 11).
     AsyncFunction("deleteFromGallery") { uris: List<String>, promise: Promise ->
-      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-        promise.resolve("unavailable")
-        return@AsyncFunction
-      }
-      val app = context ?: throw IllegalStateException("No app")
-      val activity = appContext.currentActivity ?: throw IllegalStateException("No activity")
-      if (deleting != null) throw IllegalStateException("A delete is being asked already")
-      val media = uris.mapNotNull { galleryUri(app, Uri.parse(it)) }.distinct()
-      if (media.isEmpty()) {
-        promise.resolve("none")
-        return@AsyncFunction
-      }
-      // Android refuses a link it does not hold as a photo or video (one in a folder it does not
-      // scan, say): the originals then stay, and the owner is told so.
-      val request = try {
-        MediaStore.createDeleteRequest(app.contentResolver, media)
-      } catch (e: IllegalArgumentException) {
-        promise.resolve("failed")
-        return@AsyncFunction
-      }
-      deleting = promise
-      try {
-        activity.startIntentSenderForResult(request.intentSender, DELETE_REQUEST, null, 0, 0, 0)
-      } catch (e: IntentSender.SendIntentException) {
-        deleting = null
-        promise.reject("ERR_GALLERY", e.message, e)
-      }
+      askDelete(uris.map(Uri::parse), promise)
     }.runOnQueue(Queues.MAIN)
+
+    // The original in the gallery of the photo or video from another camera that the Collection
+    // kept just now, by its id (ReviewActivity.kt, SharedIn.kt takeReviewed): Android asks the owner
+    // in its own dialog, as above. "none" when there is none for that id.
+    AsyncFunction("deleteReviewed") { id: String, promise: Promise ->
+      val original = SharedIn.takeReviewed(id)
+      if (original == null) promise.resolve("none") else askDelete(listOf(original), promise)
+    }.runOnQueue(Queues.MAIN)
+
+    // Whether other cameras may show what they took with Erevos (ReviewActivity.kt): on with the
+    // Collection, off without it.
+    Function("setReviewOn") { on: Boolean ->
+      val app = context ?: return@Function
+      val state = if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+      val component = ComponentName(app, ReviewActivity::class.java)
+      if (app.packageManager.getComponentEnabledSetting(component) != state) app.packageManager.setComponentEnabledSetting(component, state, PackageManager.DONT_KILL_APP)
+    }
 
     // Encrypts the file a link names (a content:// link the file picker gave) into the
     // Collection's chunks as it is read, with no plain copy (Sealer.kt), on a thread of its own, as
@@ -383,6 +376,8 @@ class ErevosCollectionModule : Module() {
           "w" to file.w,
           "h" to file.h,
           "thumb" to (file.thumb?.let { Base64.encodeToString(it, Base64.NO_WRAP) } ?: ""),
+          // From another camera (ReviewActivity.kt): its original may be deleted once kept (deleteReviewed).
+          "review" to (file.review != null),
         )
       }
     }
@@ -418,6 +413,39 @@ class ErevosCollectionModule : Module() {
     val count = (file["count"] as? Number)?.toInt() ?: throw IllegalArgumentException("No count")
     val size = (file["size"] as? Number)?.toLong() ?: throw IllegalArgumentException("No size")
     return SealedFile.of(id, key, chunk, count, size)
+  }
+
+  // Asks Android to delete `uris` from the gallery (deleteFromGallery, deleteReviewed): "deleted",
+  // "kept" (the owner said no), "none" (no link is the gallery's own), "failed" or "unavailable"
+  // (Android before 11).
+  private fun askDelete(uris: List<Uri>, promise: Promise) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+      promise.resolve("unavailable")
+      return
+    }
+    val app = context ?: throw IllegalStateException("No app")
+    val activity = appContext.currentActivity ?: throw IllegalStateException("No activity")
+    if (deleting != null) throw IllegalStateException("A delete is being asked already")
+    val media = uris.mapNotNull { galleryUri(app, it) }.distinct()
+    if (media.isEmpty()) {
+      promise.resolve("none")
+      return
+    }
+    // Android refuses a link it does not hold as a photo or video (one in a folder it does not
+    // scan, say): the originals then stay, and the owner is told so.
+    val request = try {
+      MediaStore.createDeleteRequest(app.contentResolver, media)
+    } catch (e: IllegalArgumentException) {
+      promise.resolve("failed")
+      return
+    }
+    deleting = promise
+    try {
+      activity.startIntentSenderForResult(request.intentSender, DELETE_REQUEST, null, 0, 0, 0)
+    } catch (e: IntentSender.SendIntentException) {
+      deleting = null
+      promise.reject("ERR_GALLERY", e.message, e)
+    }
   }
 
   // The gallery's own link for a picked photo or video: a MediaStore link as it is, or the

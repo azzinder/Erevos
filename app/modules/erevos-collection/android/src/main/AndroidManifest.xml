@@ -122,6 +122,27 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
         <data android:mimeType="*/*" />
       </intent-filter>
     </activity>
+    <!-- Another camera's «show what it just took» (ReviewActivity.kt, #230): REVIEW, and
+         REVIEW_SECURE while the phone is locked, for a photo or a video. Off until Erevos turns it
+         on with the Collection (setReviewOn), and left out of Erevos Lite
+         (plugins/with-edition-modules.js). Not translucent: it shows the photo itself. -->
+    <activity
+      android:name="expo.modules.erevoscollection.ReviewActivity"
+      android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode"
+      android:enabled="false"
+      android:taskAffinity=""
+      android:exported="true"
+      android:excludeFromRecents="true"
+      android:noHistory="true"
+      android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen">
+      <intent-filter>
+        <action android:name="android.provider.action.REVIEW" />
+        <action android:name="android.provider.action.REVIEW_SECURE" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:mimeType="image/jpeg" />
+        <data android:mimeType="video/*" />
+      </intent-filter>
+    </activity>
     <!-- A file of the Collection opened with another app (CollectionProvider.kt): streamed from
          its encrypted chunks, by a link that only the app it was handed to may read. -->
     <provider

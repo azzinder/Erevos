@@ -12,7 +12,8 @@
 // (requireOptionalNativeModule), as in a browser, and lib/modules.ts never offers them.
 //
 // What the Collection's module brings for the Collection alone goes too: the Camera's icon among
-// the phone's apps and the activity it opens (modules/erevos-collection AndroidManifest.xml), named
+// the phone's apps and the activity it opens, and the one other cameras show what they took with
+// (ReviewActivity, #230) (modules/erevos-collection AndroidManifest.xml), named
 // here to be removed when Gradle merges the manifests. With them gone, the icons' module finds no
 // Camera (modules/erevos-icons `exists`): no card for it under Launcher icons, and no Camera
 // shortcut on Erevos Lite's icon.
@@ -24,7 +25,7 @@ const NOT_IN_LITE = ['erevos-phone', 'erevos-sms'];
 /** What the Collection's manifest declares for its camera, which Erevos Lite has not: by kind. */
 const CAMERA = 'expo.modules.erevoscollection.Camera';
 const CAMERA_NOT_IN_LITE = {
-  activity: [`${CAMERA}OpenActivity`],
+  activity: [`${CAMERA}OpenActivity`, 'expo.modules.erevoscollection.ReviewActivity'],
   'activity-alias': ['Activity', 'Red', 'Green', 'Blue', 'Violet', 'Dark'].map((name) => `${CAMERA}Launcher${name}`),
 };
 const TOOLS = 'http://schemas.android.com/tools';

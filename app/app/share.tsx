@@ -23,7 +23,7 @@ import { ICS_BYTES, isIcs, readIcs, type IcsEvent } from '../lib/ics';
 import { holdsShare } from '../lib/open-link';
 import { EDITION } from '../lib/edition';
 import { handPay, payAmount, type Pay } from '../lib/pay';
-import { dropShared, handShared, isSharedPhoto, readShared, sharedFileOf, type SharedFile } from '../lib/share-in';
+import { deleteReviewedOriginal, dropShared, handShared, isSharedPhoto, readShared, sharedFileOf, type SharedFile } from '../lib/share-in';
 import { fitsNetwork, inOrder, networkOf, tooLargeFor, useNetworkTargets, type Network } from '../lib/share-networks';
 import { spaceChats } from '../lib/space-chats';
 import { spaceGroups } from '../lib/space-groups';
@@ -46,6 +46,10 @@ import { useColors } from '../theme/context';
 // as it is: Android encrypted it as it came (modules/erevos-collection, ShareActivity.kt), so no
 // plain copy of it is ever on the disk. Opened from the Collection itself (`collection`, the
 // ids of the files), it sends those to the chat picked, as a photo or file picked there goes.
+//
+// A photo or video another camera just took, kept from its own «show» (ReviewActivity.kt, #230),
+// comes cleaned (no place, no phone) and goes only to the Collection: once it is there, Android's
+// own window asks the owner to delete its original from the gallery.
 //
 // Words shared in can also be a reminder (#115): Remind me puts them in Chat with myself, to remind
 // at the time picked; and a calendar file (.ics) shared in gives its events, to add as reminders.
@@ -156,6 +160,8 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
   }, []);
 
   const withFile = !!file || fromCollection;
+  // From another camera, with the Collection on: it goes there alone (#230).
+  const [kept, setKept] = useState(false);
   const what = asked
     ? pay
       ? `💶 ${t('Payment request')}: ${payAmount(pay, locale())}${pay.w ? ` · ${pay.w}` : ''}`
@@ -163,17 +169,22 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
     : fromCollection
     ? (sending ?? []).map((i) => i.file.name).join(', ')
     : file
-      ? isSharedPhoto(file)
-        ? t('A photo: {name}', { name: file.name })
-        : t('A file: {name}', { name: file.name })
+      ? file.review
+        ? file.mime.startsWith('video/')
+          ? t('A video from the camera: {name}', { name: file.name })
+          : t('A photo from the camera: {name}', { name: file.name })
+        : isSharedPhoto(file)
+          ? t('A photo: {name}', { name: file.name })
+          : t('A file: {name}', { name: file.name })
       : text;
   const q = plain(query.trim());
   // Larger than a chat takes (100 MB): only the Collection may keep it.
   const onlyCollection = !!file?.sealed && file.sealed.size > MAX_FILE;
   const choices = useMemo(() => (targets ? inOrder<Target>([...targets, ...networks], order) : []), [targets, networks, order]);
-  const shown = (onlyCollection || readIn ? [] : choices).filter((target) => (asked ? target.kind === 'chat' : !withFile || target.kind !== 'sms') && (!q || plain(target.name).includes(q)));
+  const shown = (onlyCollection || readIn || (!!file?.review && CAN_COLLECT && Platform.OS !== 'web' && modules.has('collection')) ? [] : choices).filter((target) => (asked ? target.kind === 'chat' : !withFile || target.kind !== 'sms') && (!q || plain(target.name).includes(q)));
   // The Collection takes a photo or file shared in, on the phone, when it is on.
   const toCollection = !!file && !fromCollection && CAN_COLLECT && Platform.OS !== 'web' && modules.has('collection');
+  const fromCamera = toCollection && !!file?.review;
   const kindOf = (target: Target) =>
     target.kind === 'group' ? t('Group') : target.kind === 'sms' ? t('SMS') : target.kind === 'matrix' ? 'Matrix' : target.kind === 'xmpp' ? 'XMPP' : target.kind === 'nostr' ? 'Nostr' : t('Erevos chat');
 
@@ -257,6 +268,22 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
     handed.current = true;
     try {
       await importShared(spaceCollection(), file, folder);
+      if (fromCamera) {
+        // Its original in the gallery: Android's own window asks. Whatever became of it is said.
+        const outcome = await deleteReviewedOriginal(file).catch(() => 'failed' as const);
+        if (outcome !== 'deleted') {
+          setKept(true);
+          setNote(
+            outcome === 'kept'
+              ? t('In the Collection. The original stays in the gallery: it was not allowed in Android’s window.')
+              : outcome === 'unavailable'
+                ? t('In the Collection. The original stays: Android before 11 does not let Erevos delete it.')
+                : t('In the Collection. Android could not delete the original.'),
+          );
+          setBusy(false);
+          return;
+        }
+      }
       router.replace('/collection');
     } catch (error) {
       setNote(t('Not added. {error}', { error: error instanceof Error ? error.message : String(error) }));
@@ -301,7 +328,7 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
       ) : null}
       {what ? (
         <>
-          {onlyCollection ? null : (
+          {onlyCollection || fromCamera ? null : (
             <>
             <Input value={query} onChangeText={setQuery} placeholder={t('Search chats')} accessibilityLabel={t('Search chats')} />
             <Text variant="caption" tone="muted">
@@ -315,7 +342,8 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
           )}
           {remindAt && !file && text ? <ReminderRow title={t('Remind me')} text={t('In Chat with myself, at the time you pick')} onPress={() => setReminding({ from: '', text })} /> : null}
           {calendar && !readIn ? <ReminderRow title={t('Add to reminders')} text={t('The events of this calendar file, in Chat with myself')} onPress={() => void readCalendar()} /> : null}
-          {toCollection ? (
+          {kept ? <Button title={t('Open the Collection')} onPress={() => router.replace('/collection')} /> : null}
+          {toCollection && !kept ? (
             <Pressable
               onPress={() => void openFolders()}
               accessibilityRole="button"
@@ -325,12 +353,12 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
               <View style={{ flex: 1 }}>
                 <Text variant="bodyStrong">{t('Collection')}</Text>
                 <Text variant="caption" tone="muted">
-                  {t('Encrypted · only in this space')}
+                  {fromCamera ? t('Encrypted · only in this space · the original deleted from the gallery') : t('Encrypted · only in this space')}
                 </Text>
               </View>
             </Pressable>
           ) : null}
-          {targets && shown.length === 0 && !readIn ? <Text tone="muted">{t('No chat matches.')}</Text> : null}
+          {targets && shown.length === 0 && !readIn && !fromCamera ? <Text tone="muted">{t('No chat matches.')}</Text> : null}
           {shown.map((target) => (
             <FoundRow key={target.key} name={target.name} line={kindOf(target)} at={target.at} now={Date.now()} onPress={() => void choose(target)} />
           ))}

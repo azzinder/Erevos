@@ -5,6 +5,7 @@
 package expo.modules.erevoscollection
 
 import android.content.Context
+import android.net.Uri
 import java.io.File
 
 /**
@@ -19,13 +20,22 @@ import java.io.File
  * key), has the next share or the panic button delete them.
  */
 internal object SharedIn {
-  class Waiting(val id: String, val key: ByteArray, val chunk: Int, val count: Int, val size: Long, val w: Int, val h: Int, val thumb: ByteArray?)
+  /**
+   * `review`: the photo or video another camera just took (ReviewActivity.kt), whose original the
+   * gallery still holds: once the Collection keeps it, Erevos asks Android to delete that one, and
+   * no other. Kept here only, never in a link, so no link can name a photo for Erevos to delete.
+   */
+  class Waiting(val id: String, val key: ByteArray, val chunk: Int, val count: Int, val size: Long, val w: Int, val h: Int, val thumb: ByteArray?, val review: Uri? = null)
 
   // In the cache: the id and count of the chunks waiting, for the next share to delete them.
   private const val NOTE = "erevos-sealed-share"
   private val ID = Regex("^[0-9a-f]{32}$")
 
   private var waiting: Waiting? = null
+
+  // The original of the last photo or video from another camera that the Collection kept (keep),
+  // by its id, for Android's delete (takeReviewed); one at a time.
+  private var reviewed: Pair<String, Uri>? = null
 
   /** Grows with each panic button: a share being encrypted then keeps nothing. */
   @Volatile
@@ -49,8 +59,17 @@ internal object SharedIn {
   fun keep(context: Context, id: String) {
     val file = waiting?.takeIf { it.id == id } ?: return
     waiting = null
+    reviewed = file.review?.let { file.id to it }
     forget(file)
     File(context.cacheDir, NOTE).delete()
+  }
+
+  /** The original in the gallery of `id`, which the Collection kept just now (keep), once: null for any other. */
+  @Synchronized
+  fun takeReviewed(id: String): Uri? {
+    val kept = reviewed?.takeIf { it.first == id } ?: return null
+    reviewed = null
+    return kept.second
   }
 
   /** Deletes the file `id` waiting, its chunks and its key. */
@@ -82,6 +101,7 @@ internal object SharedIn {
   @Synchronized
   fun panic(context: Context) {
     panics++
+    reviewed = null
     dropAll(context)
   }
 

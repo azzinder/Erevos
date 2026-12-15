@@ -261,8 +261,9 @@ test("Erevos Lite's app has no Camera: its icon among the phone's apps and what 
   // Everything the Collection's manifest declares for the camera is named to be removed, and nothing else of it.
   const theirs = readFileSync('modules/erevos-collection/android/src/main/AndroidManifest.xml', 'utf8');
   const declared = (kind: string) =>
-    [...theirs.matchAll(new RegExp(`<${kind}\\s+android:name="([^"]+)"`, 'g'))].map((m) => m[1]!).filter((name) => /\.Camera[A-Z]/.test(name)).sort();
-  assert.equal(declared('activity').length, 1);
+    [...theirs.matchAll(new RegExp(`<${kind}\\s+android:name="([^"]+)"`, 'g'))].map((m) => m[1]!).filter((name) => /\.(Camera[A-Z]|ReviewActivity$)/.test(name)).sort();
+  // The camera's own, and the one other cameras show what they took with (#230).
+  assert.equal(declared('activity').length, 2);
   assert.equal(declared('activity-alias').length, 6);
   assert.deepEqual([...plugin.CAMERA_NOT_IN_LITE.activity].sort(), declared('activity'));
   assert.deepEqual([...plugin.CAMERA_NOT_IN_LITE['activity-alias']].sort(), declared('activity-alias'));

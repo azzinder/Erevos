@@ -24,7 +24,12 @@ export type CameraIconName =
   | 'light'
   | 'quality'
   | 'sun'
-  | 'moon';
+  | 'moon'
+  | 'macro'
+  | 'histogram'
+  | 'ultraHdr'
+  | 'raw'
+  | 'pro';
 
 function parts(name: CameraIconName, color: string) {
   const line = { stroke: color, strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
@@ -114,6 +119,37 @@ function parts(name: CameraIconName, color: string) {
       );
     case 'moon':
       return <Path {...line} d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />;
+    case 'macro':
+      // A tulip on its stem, as cameras mark close focus.
+      return <Path {...line} d="M12 13v8M12 21c-3 0-5-2-6-4 2.5 0 4.5 1 6 4zM12 21c3 0 5-2 6-4-2.5 0-4.5 1-6 4zM7 5l2.5 2L12 3l2.5 4L17 5v4a5 5 0 0 1-10 0z" />;
+    case 'histogram':
+      return <Path {...line} d="M3 20h18M5 20v-3M8.5 20v-7M12 20V7M15.5 20v-9M19 20v-5" />;
+    case 'ultraHdr':
+      // A sun over a frame: light beyond what a usual photo holds.
+      return (
+        <>
+          <Rect {...line} x={2} y={9} width={20} height={12} rx={3} />
+          <Path {...line} d="M12 2v2M6.5 4.5l1.2 1.2M17.5 4.5l-1.2 1.2M8.5 9a3.5 3.5 0 0 1 7 0M6 17l3.5-3.5 2.5 2.5 2-2 4 3" />
+        </>
+      );
+    case 'raw':
+      // A film frame: the sensor's own picture.
+      return (
+        <>
+          <Rect {...line} x={3} y={4} width={18} height={16} rx={2.5} />
+          <Path {...line} d="M7 4v16M17 4v16M3 8h4M3 12h4M3 16h4M17 8h4M17 12h4M17 16h4" />
+        </>
+      );
+    case 'pro':
+      // Three dials, each set by hand.
+      return (
+        <>
+          <Path {...line} d="M4 4v16M12 4v16M20 4v16" />
+          <Circle {...line} cx={4} cy={9} r={2} />
+          <Circle {...line} cx={12} cy={15} r={2} />
+          <Circle {...line} cx={20} cy={7} r={2} />
+        </>
+      );
   }
 }
 

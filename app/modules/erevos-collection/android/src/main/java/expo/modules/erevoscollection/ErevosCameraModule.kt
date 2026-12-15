@@ -16,7 +16,7 @@ class ErevosCameraModule : Module() {
     Name("ErevosCamera")
 
     View(CameraPreview::class) {
-      Events("onReady", "onFail", "onProcessing")
+      Events("onReady", "onFail", "onProcessing", "onHistogram")
 
       Prop("facing") { view: CameraPreview, value: String -> view.facing = value }
       Prop("mode") { view: CameraPreview, value: String -> view.mode = value }
@@ -26,6 +26,14 @@ class ErevosCameraModule : Module() {
       Prop("flash") { view: CameraPreview, value: String -> view.flash = value }
       Prop("torch") { view: CameraPreview, value: Boolean -> view.torch = value }
       Prop("zoom") { view: CameraPreview, value: Double -> view.zoom = value.toFloat() }
+      Prop("macro") { view: CameraPreview, value: Boolean -> view.macro = value }
+      Prop("histogram") { view: CameraPreview, value: Boolean -> view.histogram = value }
+      Prop("ultraHdr") { view: CameraPreview, value: Boolean -> view.ultraHdr = value }
+      Prop("raw") { view: CameraPreview, value: Boolean -> view.raw = value }
+      Prop("pro") { view: CameraPreview, value: Boolean -> view.pro = value }
+      Prop("proIso") { view: CameraPreview, value: Int -> view.proIso = value }
+      Prop("proShutter") { view: CameraPreview, value: Double -> view.proShutter = value }
+      Prop("proFocus") { view: CameraPreview, value: Double -> view.proFocus = value }
 
       OnViewDidUpdateProps { view: CameraPreview -> view.update() }
       OnViewDestroys { view: CameraPreview -> view.release() }

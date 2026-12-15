@@ -10,6 +10,7 @@ import { bytesSource, eachPiece, refSource, type Source } from './attachments';
 import { fromBase64, randomBytes, toHex } from './crypto';
 import { loadPhotoQuality } from './photo-quality';
 import { preparePhoto } from './pick-photo';
+import { whilePicking } from './picking';
 
 // What another app shares with Erevos from its Share, on Android (modules/erevos-collection,
 // ShareActivity.kt): words or a link, or one photo or file. Erevos opens on Send to
@@ -31,9 +32,10 @@ import { preparePhoto } from './pick-photo';
  * a plain copy in Erevos's cache (`file`, its name there), as of a photo of the Collection sent to
  * a chat; or a file of the Collection sent to a chat (`held`), read from its encrypted chunks as it
  * goes, with no copy; with a photo's size when it is known (`w`, `h`; in the desktop app,
- * share-in.web.ts).
+ * share-in.web.ts). `review`: a photo or video another camera just took, cleaned as it came
+ * (ReviewActivity.kt), whose original the gallery may delete once the Collection keeps it.
  */
-export type SharedFile = { file: string; name: string; mime: string; held?: Source; sealed?: SealedRef; thumb?: Uint8Array; w?: number; h?: number };
+export type SharedFile = { file: string; name: string; mime: string; held?: Source; sealed?: SealedRef; thumb?: Uint8Array; w?: number; h?: number; review?: boolean };
 
 /** A shared photo or file read to send: close it once sent, and its copy goes. */
 export type SharedSource = { name: string; mime: string; source: Source; w?: number; h?: number; close(): void };
@@ -61,8 +63,16 @@ export function sharedFileOf(params: { file?: string; sealed?: string; name?: st
   if (SEALED.test(id)) {
     const waiting = collectionNative?.sharedFile?.(id) ?? null;
     if (!waiting || waiting.id !== id) return null;
-    const { key, chunk, count, size, w, h, thumb } = waiting;
-    return { file: '', name, mime, sealed: { id, key, chunk, count, size }, ...(thumb ? { thumb: fromBase64(thumb) } : {}), ...(w > 0 && h > 0 ? { w, h } : {}) };
+    const { key, chunk, count, size, w, h, thumb, review } = waiting;
+    return {
+      file: '',
+      name,
+      mime,
+      sealed: { id, key, chunk, count, size },
+      ...(thumb ? { thumb: fromBase64(thumb) } : {}),
+      ...(w > 0 && h > 0 ? { w, h } : {}),
+      ...(review === true ? { review: true } : {}),
+    };
   }
   const file = params.file ?? '';
   if (!isSharedCopy(file) || !new File(Paths.cache, file).exists) return null;
@@ -173,4 +183,16 @@ async function readSealed(shared: SharedFile & { sealed: SealedRef }): Promise<S
     if (copy.exists) copy.delete();
     dropShared(shared);
   }
+}
+
+/**
+ * Asks Android to delete from the gallery the original of a photo or video from another camera
+ * (`review`), once the Collection keeps it: Android's own dialog asks the owner. What came of it,
+ * or 'none' for any other file.
+ */
+export async function deleteReviewedOriginal(shared: SharedFile): Promise<'deleted' | 'kept' | 'none' | 'failed' | 'unavailable'> {
+  if (!shared.review || !shared.sealed) return 'none';
+  const id = shared.sealed.id;
+  // Android's window is another app's on top: the time away for it closes nothing (lib/picking.ts).
+  return (await whilePicking(() => collectionNative?.deleteReviewed?.(id) ?? Promise.resolve(undefined))) ?? 'unavailable';
 }

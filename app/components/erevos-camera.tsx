@@ -7,6 +7,7 @@ import { Animated, AppState, PanResponder, PermissionsAndroid, Pressable, StyleS
 import Svg, { Circle } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { deleteCameraFile } from '../lib/camera-cache';
 import { cameraCopies } from '../lib/camera-copies';
 import {
   cameraInks,
@@ -15,9 +16,15 @@ import {
   evName,
   exposureAt,
   exposureFraction,
+  focusName,
+  focusScale,
+  isoScale,
   nextFlash,
   nextTimer,
   pinchedZoom,
+  proStep,
+  shutterName,
+  shutterScale,
   swipedMode,
   troubleOf,
   zoomName,
@@ -25,7 +32,7 @@ import {
   type CameraMode as Mode,
   type CameraTrouble,
 } from '../lib/camera-controls';
-import { dropPicture, dropRecording, keepPicture, keepRecording, type TakenPhoto } from '../lib/collection-camera';
+import { dropPicture, dropRaw, dropRecording, keepPicture, keepRaw, keepRecording, type TakenPhoto } from '../lib/collection-camera';
 import { t } from '../lib/i18n';
 import { isPicking, whilePicking } from '../lib/picking';
 import { type CollectionItem, type CollectionPlace } from '../lock/collection-data';
@@ -61,7 +68,10 @@ type Quality = CameraProps['quality'];
 type Flash = CameraProps['flash'];
 
 // What the owner chose last, kept while Erevos runs (never written anywhere).
-const chosen: { quality: Quality; silent: boolean; grid: boolean; timer: 0 | 3 | 10; hdr: boolean; hdrVideo: boolean } = {
+const chosen: { quality: Quality; silent: boolean; grid: boolean; timer: 0 | 3 | 10; hdr: boolean; hdrVideo: boolean; histogram: boolean; ultraHdr: boolean; raw: boolean } = {
+  histogram: false,
+  ultraHdr: true,
+  raw: false,
   quality: '1080p',
   silent: false,
   grid: false,
@@ -152,6 +162,18 @@ export function ErevosCamera({
   const [timer, setTimer] = useState<0 | 3 | 10>(chosen.timer);
   const [hdr, setHdr] = useState(chosen.hdr);
   const [hdrVideo, setHdrVideo] = useState(chosen.hdrVideo);
+  // Macro and the histogram (#230): Macro starts off each time, as it asks for another lens.
+  const [macro, setMacro] = useState(false);
+  const [histogram, setHistogram] = useState(chosen.histogram);
+  // Ultra HDR, RAW and Pro (#230). Pro starts off each time, its settings Automatic.
+  const [ultraHdr, setUltraHdr] = useState(chosen.ultraHdr);
+  const [raw, setRaw] = useState(chosen.raw);
+  const [pro, setPro] = useState(false);
+  const [proIso, setProIso] = useState(0);
+  const [proShutter, setProShutter] = useState(0);
+  const [proFocus, setProFocus] = useState(-1);
+  // The histogram's bars come a few times a second: only its own panel is drawn again for them.
+  const histogramFeed = useRef<((bins: number[]) => void) | null>(null);
   const [counting, setCounting] = useState(0);
   const [more, setMore] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -168,7 +190,7 @@ export function ErevosCamera({
   // The camera's glass follows the look: dark or light, with the edition's accent.
   const ink = useMemo(() => cameraInks(scheme, EDITION === 'plus'), [scheme]);
   const light = scheme === 'light';
-  Object.assign(chosen, { quality, silent, grid, timer, hdr, hdrVideo });
+  Object.assign(chosen, { quality, silent, grid, timer, hdr, hdrVideo, histogram, ultraHdr, raw });
 
   // A tap focuses there; two fingers zoom: apart, in; together, out.
   const pinch = useRef<{ distance: number; zoom: number } | null>(null);
@@ -266,6 +288,8 @@ export function ErevosCamera({
     setHint('');
     setLockOpen(false);
     setFresh(false);
+    setMacro(false);
+    proOff();
     setProcessing(-1);
     setClosing(false);
     void PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.CAMERA)
@@ -326,6 +350,30 @@ export function ErevosCamera({
     const ticking = setInterval(() => setSeconds((s) => s + 1), 1000);
     return () => clearInterval(ticking);
   }, [recording]);
+
+  // Macro only where a back camera focuses near enough, and never with night or portrait, which are
+  // the phone's own Extensions (CameraPreview.kt macro).
+  const macroHere = !!can.macro && facing === 'back' && !handOver && (mode === 'photo' || mode === 'video');
+  useEffect(() => {
+    if (macro && ready && !macroHere) setMacro(false);
+  }, [macro, ready, macroHere]);
+
+  // RAW only for photos; Pro for photos and videos, where the camera lets its sensor be set by hand.
+  // Both, like Macro, never with night, portrait or HDR, which are the phone's own Extensions.
+  const rawHere = !!can.raw && mode === 'photo' && !handOver;
+  const proHere = !!can.pro && !handOver && (mode === 'photo' || mode === 'video');
+  const rawOn = raw && rawHere;
+  const proOn = pro && proHere;
+  useEffect(() => {
+    if (pro && ready && !proHere) proOff();
+  }, [pro, ready, proHere]);
+
+  function proOff() {
+    setPro(false);
+    setProIso(0);
+    setProShutter(0);
+    setProFocus(-1);
+  }
 
   // A mode this camera has not (night or portrait on the front one, say) goes back to photo.
   useEffect(() => {
@@ -412,9 +460,30 @@ export function ErevosCamera({
     try {
       const photo = await camera.current.takePhoto(silent);
       setProcessing(-1);
-      if (handOver) await handOver.onPhoto(photo);
-      else if (sealTo) await dropPicture(sealTo, photo);
-      else if (place) kept(place, await keepPicture(place, folder, photo));
+      try {
+        if (handOver) await handOver.onPhoto(photo);
+        else if (sealTo) await dropPicture(sealTo, photo);
+        else if (place) kept(place, await keepPicture(place, folder, photo));
+      } catch (error) {
+        // The photo did not go in: its RAW copy is not left unencrypted in the cache either.
+        if (photo.raw) deleteCameraFile(photo.raw);
+        throw error;
+      }
+      // Its RAW copy goes in beside it (no copy of it goes to the gallery or a server); that copy
+      // in the cache is deleted whatever comes of it.
+      let rawLost = !!photo.rawLost;
+      if (photo.raw) {
+        if (handOver || (!sealTo && !place)) deleteCameraFile(photo.raw);
+        else {
+          try {
+            if (sealTo) await dropRaw(sealTo, photo.raw);
+            else if (place) onAdded?.(await keepRaw(place, folder, photo.raw));
+          } catch {
+            rawLost = true;
+          }
+        }
+      }
+      if (rawLost) setNote(t('The photo is in the Collection, but its RAW copy could not be kept.'));
       setTaken((n) => n + 1);
       onTaken?.();
     } catch (error) {
@@ -490,7 +559,7 @@ export function ErevosCamera({
     lockGone.current = setTimeout(() => setLockOpen(false), 3000);
   }
 
-  const effect = effectFor(mode, hdr, can.effects);
+  const effect = (macro && macroHere) || rawOn || proOn ? 'none' : effectFor(mode, hdr, can.effects);
   const stops = zoomStops(can.minZoom, can.maxZoom);
   const modes: Mode[] = handOver ? ['photo'] : [...(can.effects.includes('night') ? (['night'] as const) : []), ...(can.effects.includes('bokeh') ? (['portrait'] as const) : []), 'photo', 'video'];
   const modeNames: Record<Mode, string> = { night: t('Night'), portrait: t('Portrait'), photo: t('Photo'), video: t('Video') };
@@ -582,8 +651,35 @@ export function ErevosCamera({
     </Pressable>
   );
 
+  // Pro: whether the exposure is set by hand (then Brightness, which asks the camera's own, goes),
+  // and what is set by hand, in one short line.
+  const byHand = proOn && (proIso > 0 || proShutter > 0);
+
+  // The exposure by hand is ISO and shutter both (the camera sets neither then): a step of one
+  // sets the other too, to its usual middle step, and Automatic is for both.
+  function exposeByHand(isoBy: 0 | 1 | -1, shutterBy: 0 | 1 | -1) {
+    const ranges = can.pro;
+    if (!ranges) return;
+    const iso = isoScale(ranges.isoMin, ranges.isoMax);
+    const shutter = shutterScale(ranges.shutterMin, ranges.shutterMax);
+    setProIso((v) => (isoBy !== 0 ? proStep(iso, v, isoBy) : v > 0 ? v : proStep(iso, 0, 1)));
+    setProShutter((v) => (shutterBy !== 0 ? proStep(shutter, v, shutterBy) : v > 0 ? v : proStep(shutter, 0, 1)));
+  }
+  function exposeAuto() {
+    setProIso(0);
+    setProShutter(0);
+  }
+  const proLine = [proIso > 0 ? `ISO ${proIso}` : '', proShutter > 0 ? shutterName(proShutter) : '', proFocus >= 0 ? focusName(proFocus) : ''].filter(Boolean).join(' · ');
+
   const tiles: ReactNode[] = [tile('grid', 'grid', t('Grid'), grid ? t('Grid on') : t('Grid off'), grid, () => setGrid((on) => !on))];
-  if (mode === 'photo' && can.effects.includes('hdr')) tiles.push(tile('hdr', 'hdr', 'HDR', hdr ? t('HDR on') : t('HDR off'), hdr, () => rebinding(() => setHdr((on) => !on)), busy));
+  tiles.push(
+    tile('histogram', 'histogram', t('Histogram'), histogram ? t('Histogram on') : t('Histogram off'), histogram, () => setHistogram((on) => !on)),
+  );
+  if (mode === 'photo' && can.effects.includes('hdr')) tiles.push(tile('hdr', 'hdr', 'HDR', hdr ? t('HDR on') : t('HDR off'), hdr && !rawOn && !proOn, () => rebinding(() => setHdr((on) => !on)), busy || rawOn || proOn));
+  if (mode === 'photo' && can.ultraHdr && !rawOn)
+    tiles.push(tile('ultraHdr', 'ultraHdr', 'Ultra HDR', ultraHdr ? t('Ultra HDR on') : t('Ultra HDR off'), ultraHdr, () => rebinding(() => setUltraHdr((on) => !on)), busy));
+  if (rawHere) tiles.push(tile('raw', 'raw', 'RAW', raw ? t('RAW on') : t('RAW off'), raw, () => rebinding(() => setRaw((on) => !on)), busy));
+  if (proHere) tiles.push(tile('pro', 'pro', 'Pro', pro ? t('Pro on') : t('Pro off'), pro, () => rebinding(() => (pro ? proOff() : setPro(true))), busy || recording));
   if (mode === 'video' && can.hdrVideo) tiles.push(tile('hdrVideo', 'hdrVideo', t('HDR video'), hdrVideo ? t('HDR video on') : t('HDR video off'), hdrVideo, () => rebinding(() => setHdrVideo((on) => !on))));
   tiles.push(tile('timer', 'timer', t('Timer'), timer === 0 ? t('Timer off') : t('Timer {n} s', { n: timer }), timer > 0, () => setTimer(nextTimer), false, timer === 0 ? '' : sideways(timer)));
   tiles.push(tile('sound', silent ? 'silent' : 'sound', t('Sound of the shutter'), silent ? t('Shutter silent') : t('Shutter sound'), !silent, () => setSilent((on) => !on)));
@@ -615,9 +711,18 @@ export function ErevosCamera({
             effect={effect}
             quality={quality}
             hdrVideo={hdrVideo}
-            flash={flash}
+            flash={byHand ? 'off' : flash}
             torch={mode === 'video' && torch}
             zoom={zoom}
+            macro={macro && macroHere}
+            histogram={histogram}
+            ultraHdr={ultraHdr}
+            raw={rawOn}
+            pro={proOn}
+            proIso={proOn ? proIso : 0}
+            proShutter={proOn ? proShutter : 0}
+            proFocus={proOn ? proFocus : -1}
+            onHistogram={(event) => histogramFeed.current?.(event.nativeEvent.bins)}
             onReady={(event) => {
               const told = event.nativeEvent;
               setCan(told);
@@ -709,7 +814,8 @@ export function ErevosCamera({
           {can.flash
             ? mode === 'video'
               ? glassButton('light', 'light', lightLabel, () => setTorch((on) => !on), { on: torch, selected: torch })
-              : glassButton('flash', flashIcon, flashLabel, () => setFlash(nextFlash))
+              : // With the exposure by hand the camera meters no flash: none then.
+                glassButton('flash', flashIcon, flashLabel, () => setFlash(nextFlash), { disabled: byHand })
             : null}
           {recording ? null : glassButton('more', 'more', moreLabel, () => setMore((m) => !m), { on: more, selected: more })}
         </View>
@@ -718,7 +824,7 @@ export function ErevosCamera({
         {more && !recording ? (
           <View style={[styles.sheet, { top: insets.top + space.sm + 46 + space.sm, backgroundColor: ink.sheet, borderColor: ink.edge }]}>
             <View style={styles.tiles}>{tiles}</View>
-            {can.exposure ? (
+            {can.exposure && !byHand ? (
               <View style={styles.slideRow}>
                 <CameraGlyph name="sun" color={ink.sign} size={20} />
                 <Text color={ink.sign} variant="caption" style={styles.bold}>
@@ -732,7 +838,30 @@ export function ErevosCamera({
                 </Pressable>
               </View>
             ) : null}
+            {proOn && can.pro ? (
+              <View style={styles.proRows}>
+                <ProRow ink={ink} name={t('Sensitivity (ISO)')} value={proIso > 0 ? String(proIso) : t('Automatic')} onStep={(by) => exposeByHand(by, 0)} onAuto={exposeAuto} />
+                <ProRow ink={ink} name={t('Shutter speed')} value={proShutter > 0 ? shutterName(proShutter) : t('Automatic')} onStep={(by) => exposeByHand(0, by)} onAuto={exposeAuto} />
+                {can.pro.focusNear > 0 ? (
+                  <ProRow ink={ink} name={t('Focus')} value={proFocus >= 0 ? focusName(proFocus) : t('Automatic')} onStep={(by) => setProFocus((v) => proStep(focusScale(can.pro!.focusNear), v, by))} onAuto={() => setProFocus(-1)} />
+                ) : null}
+              </View>
+            ) : null}
           </View>
+        ) : null}
+
+        {/* Pro's settings, while More is closed: what is set by hand (#230). */}
+        {proOn && !more && proLine ? (
+          <View pointerEvents="none" accessible accessibilityLabel={`Pro: ${proLine}`} style={[styles.proChip, { top: insets.top + space.sm + 46 + space.sm + ((lockOpen || handOver) && !recording ? 56 : 0), backgroundColor: ink.glass, borderColor: ink.edge }]}>
+            <Text color={ink.sign} variant="caption" style={styles.bold} numberOfLines={1}>
+              {proLine}
+            </Text>
+          </View>
+        ) : null}
+
+        {/* The histogram: how bright the picture is, dark at the left, bright at the right (#230). */}
+        {histogram && !more ? (
+          <HistogramPanel feed={histogramFeed} ink={ink} top={insets.top + space.sm + 46 + space.sm + ((lockOpen || handOver) && !recording ? 56 : 0)} />
         ) : null}
 
         {/* The lock's whole sentence (and what a card's photo becomes), in a pill of its own under the row. */}
@@ -787,9 +916,24 @@ export function ErevosCamera({
               </Text>
             </View>
           ) : null}
-          {stops.length > 1 ? (
+          {stops.length > 1 || macroHere ? (
             <View style={[styles.zooms, { backgroundColor: ink.glass, borderColor: ink.edge }]}>
-              {stops.map((stop, i) => {
+              {macroHere ? (
+                <Pressable
+                  key="macro"
+                  disabled={recording || busy}
+                  onPress={() => rebinding(() => setMacro((on) => !on))}
+                  onLongPress={() => hintOf(macro ? t('Macro on') : t('Macro off'))}
+                  accessibilityRole="switch"
+                  accessibilityLabel={t('Macro')}
+                  accessibilityState={{ checked: macro }}
+                  hitSlop={4}
+                  style={[styles.zoom, macro && [styles.zoomOn, { backgroundColor: ink.sign }]]}
+                >
+                  <CameraGlyph name="macro" color={macro ? ink.onSign : ink.sign} size={18} />
+                </Pressable>
+              ) : null}
+              {(stops.length > 1 ? stops : []).map((stop, i) => {
                 const next = stops[i + 1] ?? Infinity;
                 const on = zoom >= stop - 0.05 && zoom < next - 0.05;
                 return (
@@ -932,6 +1076,66 @@ const FOCUS = 72;
 const FOCUS_INK = '#FDE68A';
 const RING = 98;
 
+// One setting of Pro (#230): its name, a step down, its value (a tap sets it back to Automatic), a
+// step up; for TalkBack one control, its up and down the steps.
+function ProRow({ ink, name, value, onStep, onAuto }: { ink: ReturnType<typeof cameraInks>; name: string; value: string; onStep: (by: 1 | -1) => void; onAuto: () => void }) {
+  const button = (by: 1 | -1) => (
+    <Pressable onPress={() => onStep(by)} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden hitSlop={6} style={({ pressed }) => [styles.proStep, { backgroundColor: ink.tile }, pressed && styles.pressed]}>
+      <Text color={ink.sign} style={styles.proSign}>
+        {by > 0 ? '+' : '−'}
+      </Text>
+    </Pressable>
+  );
+  return (
+    <View
+      style={styles.proRow}
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={name}
+      accessibilityValue={{ text: value }}
+      accessibilityHint={t('Tap to set it back to automatic')}
+      accessibilityActions={[{ name: 'increment', label: t('Step up') }, { name: 'decrement', label: t('Step down') }, { name: 'activate' }]}
+      onAccessibilityAction={(event) => {
+        const action = event.nativeEvent.actionName;
+        if (action === 'activate') onAuto();
+        else onStep(action === 'increment' ? 1 : -1);
+      }}
+    >
+      <Text color={ink.sign} variant="caption" style={[styles.bold, styles.proName]} numberOfLines={1}>
+        {name}
+      </Text>
+      {button(-1)}
+      <Pressable onPress={onAuto} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden hitSlop={4} style={styles.proValue}>
+        <Text color={ink.sign} variant="caption" style={styles.bold} numberOfLines={1}>
+          {value}
+        </Text>
+      </Pressable>
+      {button(1)}
+    </View>
+  );
+}
+
+// The histogram (#230): how bright the picture is, dark at the left, bright at the right, as the
+// camera tells it (CameraPreview.kt histogramOf). Its bars are its own state, fed by the camera's
+// event through `feed`, so the rest of the camera is not drawn again for them.
+function HistogramPanel({ feed, ink, top }: { feed: { current: ((bins: number[]) => void) | null }; ink: { glass: string; edge: string; sign: string }; top: number }) {
+  const [bins, setBins] = useState<number[]>([]);
+  useEffect(() => {
+    feed.current = setBins;
+    return () => {
+      feed.current = null;
+    };
+  }, [feed]);
+  if (bins.length === 0) return null;
+  return (
+    <View pointerEvents="none" accessible accessibilityLabel={t('Histogram')} style={[styles.histogram, { top, backgroundColor: ink.glass, borderColor: ink.edge }]}>
+      {bins.map((value, i) => (
+        <View key={i} style={[styles.histogramBar, { height: `${Math.max(2, Math.min(100, value / 10))}%`, backgroundColor: ink.sign }]} />
+      ))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#000000' },
   center: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
@@ -973,6 +1177,15 @@ const styles = StyleSheet.create({
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', gap: 14 },
   toast: { borderRadius: 18, paddingHorizontal: 16, paddingVertical: 10, gap: 10, maxWidth: '92%' },
   zooms: { flexDirection: 'row', alignItems: 'center', height: 44, borderRadius: 22, padding: 4, gap: 2, borderWidth: 1 },
+  histogram: { position: 'absolute', left: space.lg, width: 136, height: 56, borderRadius: 12, borderWidth: 1, paddingHorizontal: 6, paddingVertical: 6, flexDirection: 'row', alignItems: 'flex-end', gap: 0.5, opacity: 0.92 },
+  proRows: { marginTop: 10, gap: 6 },
+  proRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
+  proName: { flex: 1 },
+  proStep: { width: 44, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  proSign: { fontSize: 20, lineHeight: 24, fontWeight: '600' },
+  proValue: { minWidth: 76, alignItems: 'center', paddingVertical: 8 },
+  proChip: { position: 'absolute', right: space.lg, maxWidth: 220, height: 32, borderRadius: 16, borderWidth: 1, paddingHorizontal: 12, justifyContent: 'center', opacity: 0.92 },
+  histogramBar: { flex: 1, borderTopLeftRadius: 1, borderTopRightRadius: 1, opacity: 0.85 },
   zoom: { minWidth: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   zoomOn: { minWidth: 44 },
   zoomOnText: { fontWeight: '700' },

@@ -110,3 +110,59 @@ export function cameraInks(scheme: 'light' | 'dark', plus: boolean) {
     accentDeep: plus ? '#7C3AED' : '#0369A1',
   };
 }
+
+// Pro (#230): ISO, the shutter and the focus set by hand, by steps as cameras name them. 0 (or
+// below 0 for the focus) is the camera's own, «Automatic»; the first step from it is a usual
+// middle one (ISO 400, 1/60 s, far away), then on along the steps the camera has.
+
+/** A Pro setting: the steps this camera has for it, the one a first step from Automatic goes to, and what Automatic is. */
+export type ProScale = { stops: number[]; from: number; auto: number };
+
+const ISO_STOPS = [50, 64, 80, 100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000, 5000, 6400, 8000, 10000, 12800, 16000, 25600];
+const SECOND = 1_000_000_000;
+const SHUTTER_STOPS = [8000, 4000, 2000, 1000, 500, 250, 125, 60, 30, 15, 8, 4, 2].map((n) => Math.round(SECOND / n)).concat([SECOND]);
+const FOCUS_STOPS = [0, 0.25, 0.5, 1, 2, 3, 5, 7, 10, 15, 20];
+
+// The steps of `all` within `least` to `most`; the two ends themselves where none is.
+function within(all: number[], least: number, most: number): number[] {
+  const kept = all.filter((n) => n >= least && n <= most);
+  return kept.length > 0 ? kept : [...new Set([least, most])];
+}
+
+/** The ISO steps of a camera whose sensor goes from `least` to `most`. */
+export const isoScale = (least: number, most: number): ProScale => ({ stops: within(ISO_STOPS, least, most), from: 400, auto: 0 });
+
+/** The shutter's steps (nanoseconds) of a camera that exposes from `least` to `most`. */
+export const shutterScale = (least: number, most: number): ProScale => ({ stops: within(SHUTTER_STOPS, least, most), from: Math.round(SECOND / 60), auto: 0 });
+
+/** The focus's steps (diopters, 0 far away) of a camera that focuses as near as `near`; none where it does not focus. */
+export const focusScale = (near: number): ProScale => ({ stops: near > 0 ? [...FOCUS_STOPS.filter((d) => d < near), near] : [], from: 0, auto: -1 });
+
+/** The step after `value` by `by` (+1 or −1) on `scale`: from Automatic, the step nearest the usual middle one; it stays at either end. */
+export function proStep(scale: ProScale, value: number, by: 1 | -1): number {
+  const { stops } = scale;
+  if (stops.length === 0) return scale.auto;
+  if (scale.auto < 0 ? value < 0 : value <= 0) {
+    return stops.reduce((best, n) => (Math.abs(n - scale.from) < Math.abs(best - scale.from) ? n : best), stops[0]);
+  }
+  let at = 0;
+  for (let i = 0; i < stops.length; i++) if (Math.abs(stops[i] - value) < Math.abs(stops[at] - value)) at = i;
+  const next = at + by;
+  return next < 0 || next >= stops.length ? stops[at] : stops[next];
+}
+
+/** How a shutter time shows: 1/250, 1/60, 0.5 s, 1 s. */
+export function shutterName(ns: number): string {
+  if (ns >= SECOND * 0.95) return `${Math.round(ns / SECOND)} s`;
+  const per = SECOND / ns;
+  if (per < 1.9) return `${(ns / SECOND).toFixed(1)} s`;
+  return `1/${Math.round(per)}`;
+}
+
+/** How a focus shows: ∞ far away, then the distance it focuses at: 2 m, 50 cm, 10 cm. */
+export function focusName(diopters: number): string {
+  if (diopters <= 0) return '∞';
+  const metres = 1 / diopters;
+  if (metres >= 1) return `${Math.round(metres * 10) / 10} m`;
+  return `${Math.round(metres * 100)} cm`;
+}

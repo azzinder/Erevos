@@ -145,13 +145,24 @@ type Native = {
    * photo) and its small picture (base64 JPEG, '' if none); null when it is not the one waiting.
    * Not in builds before it.
    */
-  sharedFile?(id: string): (SealedRef & { w: number; h: number; thumb: string }) | null;
+  sharedFile?(id: string): (SealedRef & { w: number; h: number; thumb: string; review?: boolean }) | null;
   /** The Collection takes the shared file's chunks as its own: its key goes from Android's memory. */
   sharedKeep?(id: string): void;
   /** The shared file was sent or left: its chunks and key go. */
   sharedDrop?(id: string): void;
-  /** The words of Send to's encrypting screen, in Erevos's language (`encrypting`, `cancel`). Not in builds before it. */
-  setShareTexts?(texts: { encrypting: string; cancel: string }): void;
+  /**
+   * The words of Send to's encrypting screen, in Erevos's language (`encrypting`, `cancel`), and of
+   * the screen other cameras show what they took with (`reviewKeep`, `reviewClose`, `reviewFailed`). Not in builds before it.
+   */
+  setShareTexts?(texts: { encrypting: string; cancel: string; reviewKeep?: string; reviewClose?: string; reviewFailed?: string }): void;
+  /**
+   * Android's own dialog asks the owner to delete from the gallery the original of the photo or
+   * video from another camera that the Collection kept just now, by its id (ReviewActivity.kt).
+   * Not in builds before it.
+   */
+  deleteReviewed?(id: string): Promise<'deleted' | 'kept' | 'none' | 'failed' | 'unavailable'>;
+  /** Whether other cameras may show what they took with Erevos (ReviewActivity.kt): on with the Collection. Not in builds before it. */
+  setReviewOn?(on: boolean): void;
   addListener(event: 'onPlayer', listener: (state: PlayerState) => void): EventSubscription;
   addListener(event: 'onSeal', listener: (event: { job: string; done: number; count: number }) => void): EventSubscription;
 };
@@ -205,7 +216,18 @@ export type CameraReady = {
   flash: boolean;
   /** Whether the phone has a front camera. */
   front: boolean;
+  /** Whether a back camera focuses near enough for Macro (#230). Not in builds before it. */
+  macro?: boolean;
+  /** Whether its photos can be Ultra HDR (#230). */
+  ultraHdr?: boolean;
+  /** Whether it gives each photo as RAW (DNG) too, beside the JPEG (#230). */
+  raw?: boolean;
+  /** Pro (#230), where its sensor can be set by hand: ISO, exposure times in nanoseconds, how near it focuses in diopters (0: fixed focus). */
+  pro?: CameraPro | null;
 };
+
+/** What Pro may set on a camera (CameraReady pro). */
+export type CameraPro = { isoMin: number; isoMax: number; shutterMin: number; shutterMax: number; focusNear: number };
 
 export type CameraProps = ViewProps & {
   facing: 'back' | 'front';
@@ -217,17 +239,38 @@ export type CameraProps = ViewProps & {
   torch: boolean;
   /** The zoom, as a ratio (CameraReady minZoom to maxZoom). */
   zoom: number;
+  /** Macro: the back camera that focuses closest, as close as it goes (CameraReady macro). */
+  macro?: boolean;
+  /** How bright the picture is, told as onHistogram a few times a second while on. */
+  histogram?: boolean;
+  /** Ultra HDR photos where the camera makes them (CameraReady ultraHdr); on unless set off. */
+  ultraHdr?: boolean;
+  /** Each photo as RAW (DNG) too (CameraReady raw). */
+  raw?: boolean;
+  /** Pro is open: no Extension, and proIso, proShutter, proFocus hold (0, or below 0 for the focus: the camera's own). */
+  pro?: boolean;
+  proIso?: number;
+  /** Nanoseconds. */
+  proShutter?: number;
+  /** Diopters: 0 far away, larger nearer. */
+  proFocus?: number;
   onReady?: (event: { nativeEvent: CameraReady }) => void;
   /** The camera could not open, or stopped: `kind` says which; `message` is English, never shown. */
   onFail?: (event: { nativeEvent: { kind: 'open' | 'stopped'; message: string } }) => void;
   /** How far a night photo has come, 0 to 100. */
   onProcessing?: (event: { nativeEvent: { progress: number } }) => void;
+  /** The picture's brightness in 64 steps, dark to bright, each out of 1000 of the fullest (CameraPreview.kt histogramOf). */
+  onHistogram?: (event: { nativeEvent: { bins: number[] } }) => void;
 };
 
 /** What the camera is asked to do, through its ref. */
 export type CameraHandle = {
-  /** A photo taken into memory, cleaned of everything but its picture: JPEG bytes, its size, and its small picture (JPEG). */
-  takePhoto(silent: boolean): Promise<{ data: Uint8Array | string; width: number; height: number; thumb?: Uint8Array | string }>;
+  /**
+   * A photo taken into memory, cleaned of everything but its picture: JPEG bytes, its size, and its
+   * small picture (JPEG). With RAW on, also `raw`, the file:// link of its DNG in the app's cache,
+   * cleaned too (DngClean.kt); or `rawLost` where that could not be kept.
+   */
+  takePhoto(silent: boolean): Promise<{ data: Uint8Array | string; width: number; height: number; thumb?: Uint8Array | string; raw?: string; rawLost?: boolean }>;
   /** Records until stopRecording; resolves then with the video's file:// link in the app's cache. */
   record(muted: boolean, silent: boolean): Promise<{ uri: string }>;
   stopRecording(): Promise<void>;

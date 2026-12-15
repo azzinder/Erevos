@@ -35,7 +35,7 @@ import { directOf, setDirect } from '../lib/direct';
 import { modeChange } from '../lib/modes';
 import { endGroupCall } from '../lib/group-calls';
 import { hiddenAnswerEndsAt, hiddenRingHoldsLock, onHiddenRingingChange } from '../lib/hidden-ring';
-import { tellShareTexts } from '../lib/share-texts';
+import { followReviewOn, tellShareTexts } from '../lib/share-texts';
 import { loadLang, t, useLang, type Lang } from '../lib/i18n';
 import { iconNumberOn, onIconNumberChange } from '../lib/icon-number';
 import { startIntegrityAlarm } from '../lib/integrity';
@@ -264,6 +264,8 @@ export default function RootLayout() {
   useEffect(() => {
     if (Platform.OS === 'android') tellShareTexts();
   }, [lang]);
+  // Other cameras show what they took with Erevos while the Collection is on (#230).
+  useEffect(() => (Platform.OS === 'android' ? followReviewOn() : undefined), []);
   // What the Collection's camera left unencrypted in the cache, if Erevos stopped before it was kept,
   // and what a save out of Erevos left there, a chat written out as text too, if it stopped midway.
   useEffect(() => {

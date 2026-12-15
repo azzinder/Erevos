@@ -23,6 +23,8 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Toast
+import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FilterInputStream
@@ -41,27 +43,50 @@ import java.io.InputStream
 //
 // It lives in the Collection's module, beside the Sealer, though Send to takes a file to a chat
 // with the Collection off too.
-class ShareActivity : Activity() {
+open class ShareActivity : Activity() {
   // Cancel on the encrypting screen: the file is not taken, and nothing of it stays.
   @Volatile private var stopped = false
   private var bar: ProgressBar? = null
   private var count: TextView? = null
 
+  // Whether what was handed in is encrypted as soon as this opens: ReviewActivity.kt asks first.
+  protected open val takesAtOnce = true
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    val shared = intent
+    if (takesAtOnce) take(intent, null)
+  }
+
+  // Encrypts what `shared` hands in and opens Send to with it. `review`: the photo or video another
+  // camera just took, as ReviewActivity.kt hands it on, which Send to offers to put in the
+  // Collection, its original then deleted from the gallery as the owner allows. It is cleaned as it
+  // is read, as Erevos's own camera cleans its own (no place, no phone): a photo drawn anew
+  // (CleanPhoto.kt, its Ultra HDR kept on Android 14 and later), a video's tracks copied into a new MP4 (VideoClean.kt).
+  // Its link in the gallery stays here (SharedIn.kt), never in the app link, which says only
+  // review=1.
+  protected fun take(shared: Intent, review: Uri?) {
     // A big file takes a while to encrypt: not on the screen's own thread.
     Thread {
+      // Throwable: a photo too large to draw runs out of memory (an Error), which would stop Erevos.
       val link = try {
-        linkOf(shared)
-      } catch (_: Exception) {
+        linkOf(shared, review)
+      } catch (_: Throwable) {
         null
       }
       runOnUiThread {
-        if (!stopped) open(link)
+        // What another camera took and could not be kept: said in a word, and Erevos stays closed.
+        if (!stopped) {
+          if (link == null && review != null) failed() else open(link)
+        }
         finish()
       }
     }.start()
+  }
+
+  private fun failed() {
+    val text = getSharedPreferences(TEXTS, MODE_PRIVATE).getString("reviewFailed", null)
+      ?: "Erevos could not keep this photo or video. It is still in the gallery."
+    runCatching { Toast.makeText(applicationContext, text, Toast.LENGTH_LONG).show() }
   }
 
   private fun open(link: Uri?) {
@@ -73,7 +98,7 @@ class ShareActivity : Activity() {
     }
   }
 
-  private fun linkOf(intent: Intent): Uri? {
+  private fun linkOf(intent: Intent, review: Uri? = null): Uri? {
     if (intent.action != Intent.ACTION_SEND) return null
     val link = Uri.Builder().scheme("erevos").authority("share")
     val text = (intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString() ?: "").take(MOST_TEXT)
@@ -94,9 +119,42 @@ class ShareActivity : Activity() {
       }
     }
     if (size > MOST_FILE) return link.appendQueryParameter("large", "1").build()
-    val mime = intent.type?.takeIf { !it.contains('*') } ?: contentResolver.getType(stream) ?: ""
+    var mime = intent.type?.takeIf { !it.contains('*') } ?: contentResolver.getType(stream) ?: ""
     val panics = SharedIn.panics
-    val input = contentResolver.openInputStream(stream) ?: return link.build()
+    // From another camera: cleaned first, in memory for a photo, in the cache for a video's moment.
+    var cleaned: CleanPhoto.Clean? = null
+    var cleanVideo: File? = null
+    if (review != null) {
+      // Only a JPEG photo or a video: drawn anew, a RAW (DNG) or HEIC photo would become a JPEG
+      // while its original is offered for deleting; anything else would go in uncleaned.
+      if (mime == "image/jpeg") {
+        val bytes = try {
+          contentResolver.openInputStream(stream)?.use { readAtMost(it, MOST_REVIEW_PHOTO) } ?: return null
+        } catch (_: Sealer.TooLarge) {
+          return link.appendQueryParameter("large", "1").build()
+        }
+        cleaned = try {
+          CleanPhoto.of(bytes, 0)
+        } finally {
+          bytes.fill(0)
+        }
+        mime = "image/jpeg"
+        name = jpegName(name)
+      } else if (mime.startsWith("video/")) {
+        cleanVideo = VideoClean.of(this, stream) ?: return null
+        mime = "video/mp4"
+        name = mp4Name(name)
+      } else {
+        return null
+      }
+    }
+    val clean = cleaned
+    val input = when {
+      clean != null -> ByteArrayInputStream(clean.bytes)
+      cleanVideo != null -> cleanVideo.inputStream()
+      else -> contentResolver.openInputStream(stream)
+    } ?: return link.build()
+    if (clean != null) size = clean.bytes.size.toLong() else if (cleanVideo != null) size = cleanVideo.length()
     val sealed = try {
       // A file that takes a while: a screen with how far it is, and Cancel.
       if (size < 0 || size > SHOWN_FROM) runOnUiThread { showProgress() }
@@ -113,10 +171,16 @@ class ShareActivity : Activity() {
     } catch (_: Sealer.Cancelled) {
       // Cancel (or the panic button): the Sealer already deleted what it wrote.
       return null
+    } finally {
+      clean?.bytes?.fill(0)
+      cleanVideo?.delete()
     }
     // A photo: its size as it shows, and its small picture, while it can still be read.
-    val photo = if (mime in PHOTOS) runCatching { photoOf(stream) }.getOrNull() else null
-    val waiting = SharedIn.Waiting(sealed.id, sealed.key, sealed.chunk, sealed.count, sealed.size, photo?.w ?: 0, photo?.h ?: 0, photo?.thumb)
+    val photo =
+      if (clean != null) Photo(clean.width, clean.height, clean.thumb)
+      else if (mime in PHOTOS) runCatching { photoOf(stream) }.getOrNull()
+      else null
+    val waiting = SharedIn.Waiting(sealed.id, sealed.key, sealed.chunk, sealed.count, sealed.size, photo?.w ?: 0, photo?.h ?: 0, photo?.thumb, review)
     synchronized(SharedIn) {
       if (SharedIn.panics != panics) {
         // The panic button while it was encrypted: nothing stays.
@@ -126,6 +190,7 @@ class ShareActivity : Activity() {
       }
       SharedIn.put(applicationContext, waiting)
     }
+    if (review != null) link.appendQueryParameter("review", "1")
     return link
       .appendQueryParameter("sealed", sealed.id)
       .appendQueryParameter("name", name.ifBlank { stream.lastPathSegment ?: "" }.take(200))
@@ -259,6 +324,23 @@ class ShareActivity : Activity() {
     SharedIn.dropAll(applicationContext)
   }
 
+  // A photo from another camera, read into memory: larger than `most`, Sealer.TooLarge.
+  private fun readAtMost(input: InputStream, most: Int): ByteArray {
+    val out = ByteArrayOutputStream()
+    val buffer = ByteArray(1 shl 16)
+    while (true) {
+      val got = input.read(buffer)
+      if (got < 0) break
+      if (out.size() + got > most) throw Sealer.TooLarge()
+      out.write(buffer, 0, got)
+    }
+    return out.toByteArray()
+  }
+
+  // The name a cleaned photo or video goes by: its own with the extension of what it is now.
+  private fun jpegName(name: String) = name.substringBeforeLast('.', name).ifBlank { "photo" } + ".jpg"
+  private fun mp4Name(name: String) = name.substringBeforeLast('.', name).ifBlank { "video" } + ".mp4"
+
   // The file, read up to MOST_FILE bytes: longer, Sealer.TooLarge, and what was encrypted goes.
   private class Most(input: InputStream) : FilterInputStream(input) {
     private var total = 0L
@@ -282,14 +364,14 @@ class ShareActivity : Activity() {
   }
 
   companion object {
-    // Where Erevos keeps the words of the encrypting screen (keepTexts).
-    private const val TEXTS = "erevos-share-texts"
+    // Where Erevos keeps the words of the encrypting screen (keepTexts), and of ReviewActivity.kt's.
+    const val TEXTS = "erevos-share-texts"
     // Files up to this size are encrypted too quickly to show a screen for.
     private const val SHOWN_FROM = 16L * 1000 * 1000
 
     fun keepTexts(context: Context, texts: Map<String, String>) {
       val keep = context.getSharedPreferences(TEXTS, Context.MODE_PRIVATE).edit()
-      for (name in listOf("encrypting", "cancel")) texts[name]?.take(200)?.let { keep.putString(name, it) }
+      for (name in listOf("encrypting", "cancel", "reviewKeep", "reviewClose", "reviewFailed")) texts[name]?.take(200)?.let { keep.putString(name, it) }
       keep.apply()
     }
 
@@ -303,5 +385,7 @@ class ShareActivity : Activity() {
     // As lib/collection-import.ts THUMB_SIDE and isPhotoType.
     private const val THUMB_SIDE = 256
     private val PHOTOS = setOf("image/jpeg", "image/png", "image/gif", "image/webp")
+    // A photo from another camera is read whole into memory to be cleaned: at most this much.
+    private const val MOST_REVIEW_PHOTO = 128 * 1024 * 1024
   }
 }

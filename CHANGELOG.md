@@ -12,6 +12,16 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Photos from other cameras into the Collection** (#230): on Android, with the Collection on, another camera
+  app can show what it just took (a JPEG photo or a video) with Erevos. Erevos shows that photo or video alone, even over the lock screen;
+  **Keep in Erevos, encrypted** cleans it of where it was taken and of the phone, encrypts it into the
+  Collection, and then Android asks whether to delete the original from the gallery. Not tried on a phone yet.
+- **Macro and histogram in the camera** (#230): where the phone has a back camera of its own that focuses nearer
+  than the main one, a tulip beside the zoom buttons takes it; **More** → **Histogram** shows how bright the picture is before you take it.
+  Not tried on a phone yet.
+- **Ultra HDR, RAW and Pro in the camera** (#230): photos keep their HDR light where the camera makes Ultra HDR;
+  **RAW** keeps each photo also as a DNG, cleaned of the phone's name, the time and the place, encrypted beside
+  it; **Pro** sets ISO, shutter speed and focus by hand. Not tried on a phone yet.
 - **Post-quantum signatures** (#228): once a contact's app has given yours its post-quantum key, in your chat,
   yours keeps it for good and takes a new conversation from them, or from one of their linked devices, only
   signed by it, so not even a quantum computer built later can start a chat as them. The safety number does

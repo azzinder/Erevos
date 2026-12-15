@@ -21,6 +21,11 @@ import java.io.IOException
  * THUMB_SIDE pixels, as lib/collection-import.ts thumbAt draws one. All in memory: nothing is
  * written anywhere, not even for a moment in the cache. A photo the camera took for a card is
  * drawn again smaller (atMost), in memory too.
+ *
+ * An Ultra HDR photo (#230) keeps its gain map, on Android 14 and later (the only phones that make
+ * one): BitmapFactory decodes it into the Bitmap, Bitmap.createBitmap with a matrix turns and cuts
+ * it with the picture, and compress writes it back as Ultra HDR. So the picture is only ever drawn
+ * anew those ways here, never on a Canvas, which would leave the gain map behind.
  */
 object CleanPhoto {
   /** The cleaned JPEG, with its width and height as it shows, and its small picture (a JPEG too, or null). */
