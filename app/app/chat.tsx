@@ -91,7 +91,7 @@ import { CollectionSign, PhoneSign, ShortcutTile, VideoSign } from '../component
 import { Halo } from '../components/halo';
 import { AVATAR_COLORS, AVATAR_SIGNS, KeyFace } from '../components/key-face';
 import { MessageList, type MessageListHandle } from '../components/message-list';
-import { nearRows } from '../lib/message-list';
+import { nearRows, oursCame } from '../lib/message-list';
 import { rowKeyOf, threadRows, type ThreadRow } from '../lib/thread-rows';
 import { Button, Chip, Field, Input, Page, Row, Sheet, Text, TextButton } from '../components/ui';
 import { TorSwitch } from '../components/tor-switch';
@@ -6951,9 +6951,14 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // What is written here shows at the thread's end: read higher up, the thread goes back there.
   const newest = lines[lines.length - 1];
   const newestMine = newest?.mine ? (newest.kind === 'sms' ? smsLineId(newest.sms) : newest.message.id) : null;
+  // Only as one of ours comes: not as a later one of theirs goes, nor as earlier ones come above (FABLE! σ2).
+  const mineWas = useRef<{ newest: string | number | null; count: number }>({ newest: null, count: 0 });
   useEffect(() => {
-    if (newestMine !== null) thread.current?.toNewest(true);
-  }, [newestMine]);
+    const now = { newest: newestMine, count: lines.length };
+    const came = oursCame(mineWas.current, now);
+    mineWas.current = now;
+    if (came) thread.current?.toNewest(true);
+  }, [newestMine, lines.length]);
   // Without a relay queue the link has only the keys, and where it reads on Nostr: who adds it
   // reaches this phone nearby, or there.
   const ownLink = !linkE2E

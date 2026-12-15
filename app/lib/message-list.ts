@@ -154,6 +154,16 @@ export function stillComes(comes: boolean, asked: number, height: number): boole
   return comes && Math.abs(height - asked) < 0.5;
 }
 
+/**
+ * Whether the thread goes to its end because one of ours is now its newest: only when that is new
+ * and the thread grew with it (written here, or come from another device of ours). Not when the
+ * newest became ours as a later one of theirs was deleted or went by its timer, nor as earlier
+ * messages came above with ours still the newest: read higher up, the thread stays (FABLE! σ2).
+ */
+export function oursCame<K>(was: { newest: K | null; count: number }, now: { newest: K | null; count: number }): boolean {
+  return now.newest !== null && now.newest !== was.newest && now.count > was.count;
+}
+
 /** Scrolled near the last row drawn (`to`, not all of `count`): drawn up to here now. */
 export function drawnMore(to: number, count: number): number {
   return Math.min(count, to + MORE_ROWS);

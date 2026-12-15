@@ -63,7 +63,7 @@ test('no component calls a hook after it may have returned early', () => {
 test('the group screen makes its thread\'s rows and follows what it writes before it may return for a group not known yet', () => {
   const group = readFileSync('components/group-chat.tsx', 'utf8');
   // «New while away» is counted in its message list (components/message-list.tsx), from these.
-  const hooks = ['const rows = useMemo(', 'const theirs = useMemo(', 'if (newestMine) list.current?.toNewest(true);'].map((hook) => group.indexOf(hook));
+  const hooks = ['const rows = useMemo(', 'const theirs = useMemo(', 'if (came) list.current?.toNewest(true);'].map((hook) => group.indexOf(hook));
   const early = group.indexOf('  if (!info) {');
   assert.ok(early > 0);
   for (const hook of hooks) assert.ok(hook > 0 && hook < early);

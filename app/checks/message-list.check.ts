@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { FIRST_LINES } from '../lib/first-paint';
-import { AFTER_ROWS, afterRows, AT_END, awayOf, drawnIndex, drawnMore, drawnTo, FIRST_ROWS, guessOffset, heldOffset, isNear, jumpRows, keepsPlace, KEPT_MOST, KEPT_PAST, keptRows, KEY_LINE, KEY_PAGE, keyStep, MORE_ROWS, NEAR_ROWS, nearRows, ROW_LEAST, offsetAfterMore, SCROLL_SAID_PHONE, SCROLL_SAID_WEB, stillComes, wantsMore } from '../lib/message-list';
+import { AFTER_ROWS, afterRows, AT_END, awayOf, drawnIndex, drawnMore, drawnTo, FIRST_ROWS, guessOffset, heldOffset, isNear, jumpRows, keepsPlace, KEPT_MOST, KEPT_PAST, keptRows, KEY_LINE, KEY_PAGE, keyStep, MORE_ROWS, NEAR_ROWS, nearRows, ROW_LEAST, offsetAfterMore, oursCame, SCROLL_SAID_PHONE, SCROLL_SAID_WEB, stillComes, wantsMore } from '../lib/message-list';
 import { groupKey, groupRows } from '../lib/group-rows';
 import { smsThreadRows } from '../lib/sms-thread';
 import type { ChatLine } from '../lib/sms-chat';
@@ -138,6 +138,19 @@ test('on a phone, rows that came after the last drawn are counted before the lis
   assert.match(list, /const grew = moreComes\.current \? height - at\.current\.height : 0;\n\s*if \(grew > 0\) moreComes\.current = false;/);
   assert.match(list, /offset: at\.current\.seen > 0 \? offsetAfterMore\(at\.current\.offset, grew, at\.current\.seen, height\) : at\.current\.offset \};\n\s*placed\(\);/);
   assert.match(list, /at\.current = \{ offset: contentOffset\.y, seen: layoutMeasurement\.height, height: contentSize\.height \};\n(?:\s*\/\/[^\n]*\n)*\s*moreComes\.current = stillComes\(moreComes\.current, moreHeight\.current, contentSize\.height\);\n\s*placed\(\);/);
+});
+
+test('the thread goes to its end as one of ours comes, not as one of theirs goes or earlier ones come (FABLE! σ2)', () => {
+  // Ours written: newest, and one more.
+  assert.equal(oursCame({ newest: 'a', count: 10 }, { newest: 'b', count: 11 }), true);
+  // Theirs came: the newest is not ours.
+  assert.equal(oursCame({ newest: 'b', count: 11 }, { newest: null, count: 12 }), false);
+  // Their later one deleted or gone by its timer: ours is the newest again, but nothing came.
+  assert.equal(oursCame({ newest: null, count: 12 }, { newest: 'b', count: 11 }), false);
+  // Earlier ones came above, ours still the newest.
+  assert.equal(oursCame({ newest: 'b', count: 11 }, { newest: 'b', count: 311 }), false);
+  // A message's id is a number in a contact's chat.
+  assert.equal(oursCame<number>({ newest: 4, count: 4 }, { newest: 5, count: 5 }), true);
 });
 
 test('rows asked for after the last drawn are still counted as they come, though a finger scrolls the list the while (FABLE! ν8)', () => {
@@ -311,8 +324,8 @@ test('the list keeps place, rises as a staircase, and has the arrows and the jum
   assert.doesNotMatch(chat, /threadShown|setStretch|holdScroll|toEndBySelf|showEarlier/);
   // A quote tapped, one found, a pinned or starred one, a day: all through the list.
   assert.match(chat, /const key = rowKeyOf\(tag, id\);\n\s+if \(key === null \|\| !thread\.current\?\.toKey\(key\)\) \{/);
-  // What is written here shows: the thread goes to its end.
-  assert.match(chat, /if \(newestMine !== null\) thread\.current\?\.toNewest\(true\);/);
+  // What is written here shows: the thread goes to its end (as ours comes only, FABLE! σ2).
+  assert.match(chat, /const came = oursCame\(mineWas\.current, now\);\n\s+mineWas\.current = now;\n\s+if \(came\) thread\.current\?\.toNewest\(true\);\n\s+\}, \[newestMine, lines\.length\]\);/);
   // Few messages stay at the top, as they were.
   assert.match(chat, /const FROM_TOP = \{ flexGrow: 1, justifyContent: 'flex-end' \} as const;/);
   assert.match(chat, /contentStyle=\{\[styles\.threadContent, FROM_TOP\]\}/);
@@ -351,8 +364,13 @@ test('a group\'s thread is the same list: it keeps place, rises, has the arrows,
   assert.match(group, /<MessageList\n(?:\s*\/\/[^\n]*\n)*\s+key=\{opening\}\n\s+ref=\{list\}\n\s+rows=\{rows\}\n\s+keyOf=\{keyOfRow\}\n\s+renderRow=\{drawRow\}\n\s+rise=\{rise\}\n\s+freshOf=\{freshRow\}\n\s+leftKey=\{left\.current \? groupKey\(left\.current\) : null\}\n\s+onLeft=\{\(\) => left\.current && parts\.goTo\(left\.current\)\}\n\s+theirs=\{theirs\}\n\s+chat=\{opening\}/);
   // No scrolling, arrows or paging of its own any more; no line says where it is.
   assert.doesNotMatch(group, /useThreadAway|useFreshAway|<ThreadArrows|scrollToEnd|placedAt|<Arrive/);
-  // What is written here shows: the thread goes to its end.
-  assert.match(group, /const newestMine = newest && !newest\.from && !newest\.note \? newest\.tag : null;\n\s+useEffect\(\(\) => \{\n\s+if \(newestMine\) list\.current\?\.toNewest\(true\);/);
+  // What is written here shows: the thread goes to its end, as ours comes only (FABLE! σ2).
+  assert.match(group, /const came = oursCame\(mineWas\.current, now\);\n\s+mineWas\.current = now;\n\s+if \(came\) list\.current\?\.toNewest\(true\);\n\s+\}, \[newestMine, lines\.length\]\);/);
+  // The thread shown alone is made once for what it is drawn from, not at each draw (FABLE! σ3).
+  assert.match(group, /const lines = parts\.lines;/);
+  assert.match(read('components/group-messages.tsx'), /const lines = useMemo\(\(\) => \(thread \? messages\.filter\(\(m\) => !m\.note && roots\.get\(m\.tag\) === thread\) : messages\), \[messages, thread, roots\]\);/);
+  // One outside the thread shown alone: the thread closes, then the group's list goes to it (FABLE! σ1).
+  assert.match(read('components/group-messages.tsx'), /if \(tag && thread && messages\.some\(\(m\) => m\.tag === tag && \(m\.note \|\| roots\.get\(m\.tag\) !== thread\)\)\) \{\n\s+setThread\(null\);\n\s+clearTimeout\(goalTimer\.current \?\? undefined\);\n\s+goalTimer\.current = setTimeout\(\(\) => goNow\.current\(tag\), THREAD_CLOSE_MS\);\n\s+return;/);
   // Few messages stay at the top, as they were.
   assert.match(group, /contentStyle=\{\[styles\.list, FROM_TOP\]\}/);
   const parts = read('components/group-messages.tsx');
@@ -389,7 +407,7 @@ test('the rows of an SMS conversation: how it is protected first, then the SMS, 
 
 test('an SMS conversation is the same list: it goes to a message through it, and reads earlier SMS as it nears its start', () => {
   const sms = read('app/sms.tsx');
-  assert.match(sms, /<MessageList\n(?:\s*\/\/[^\n]*\n)*\s+key=\{to\}\n\s+ref=\{list\}\n\s+rows=\{rows\}\n\s+keyOf=\{keyOfRow\}\n\s+renderRow=\{drawRow\}\n\s+rise=\{rise\}\n\s+freshOf=\{freshRow\}\n\s+leftKey=\{left\.current\}\n\s+onLeft=\{\(\) => left\.current && goTo\(left\.current\)\}\n\s+theirs=\{theirs\}\n\s+chat=\{to\}\n\s+onOlder=\{readEarlier\}/);
+  assert.match(sms, /<MessageList\n(?:\s*\/\/[^\n]*\n)*\s+key=\{to\}\n\s+ref=\{list\}\n\s+rows=\{rows\}\n\s+keyOf=\{keyOfRow\}\n\s+renderRow=\{drawRow\}\n\s+rise=\{rise\}\n\s+freshOf=\{freshRow\}\n\s+leftKey=\{leftKey\}\n\s+onLeft=\{\(\) => left\.current && goTo\(left\.current\)\}\n\s+theirs=\{theirs\}\n\s+chat=\{to\}\n\s+onOlder=\{readEarlier\}/);
   // No scrolling, arrows, places or first paint of its own any more.
   assert.doesNotMatch(sms, /useThreadAway|<ThreadArrows|scrollToEnd|keepsPlace|placed\.current|useFirstPaint|latestOf|<Arrive/);
   // A pin, one found, a starred one: through the list; false while it is not read, so the search reads further back.
@@ -399,8 +417,14 @@ test('an SMS conversation is the same list: it goes to a message through it, and
   assert.match(sms, /if \(messages\.length < drawn\.current \|\| earlierAsked\.current === drawn\.current\) return;\n\s+earlierAsked\.current = drawn\.current;\n\s+drawn\.current \+= SMS_DRAWN;\n\s+load\(\);/);
   // What is written or scheduled here shows: the thread goes to its end.
   assert.equal((sms.match(/\n\s+list\.current\?\.toNewest\(true\);/g) ?? []).length, 2);
-  // Opened at a starred message: gone to once it is read, once.
-  assert.match(sms, /if \(!wanted \|\| !messages\.some\(\(m\) => smsLineId\(m\) === wanted\)\) return;\n\s+goal\.current = '';\n\s+goalTimer\.current = setTimeout\(\(\) => goNow\.current\(wanted\), GOAL_AFTER_MS\);/);
+  // Opened at a starred message: gone to once it is read, once; older than those read, earlier ones
+  // are read until it is, as far back as the search reads (FABLE! σ7).
+  assert.match(sms, /if \(!messages\.some\(\(m\) => smsLineId\(m\) === wanted\)\) \{\n(?:\s*\/\/[^\n]*\n)*\s+if \(messages\.length > 0 && messages\.length >= drawn\.current && drawn\.current < SMS_KEPT\) \{\n\s+drawn\.current = Math\.min\(SMS_KEPT, drawn\.current \+ SMS_DRAWN\);\n\s+load\(\);\n\s+\}\n\s+return;\n\s+\}\n\s+goal\.current = '';\n\s+goalTimer\.current = setTimeout\(\(\) => goNow\.current\(wanted\), GOAL_AFTER_MS\);/);
+  // Where it was left is drawn as it is known, after the conversation is (FABLE! σ5).
+  assert.match(sms, /left\.current = id;\n\s+setLeftKey\(id\);/);
+  // Its rows are made again only as what they come from changes, not at each second's count (σ6).
+  assert.match(sms, /const rowsFrom = \[messages, order, going, timedOut\.length, atCarrier, later, pending, to\];\n\s+const kept = rowsKept\.current;\n\s+const rows = kept && sameAll\(kept\.from, rowsFrom\) \? kept\.rows : smsThreadRows\(/);
+  assert.ok(sms.indexOf('const rowsKept = useRef') < sms.indexOf('  if (!to) {'));
   // The hooks stay above the early return (#154).
   assert.ok(sms.indexOf('const goalTimer = useRef') < sms.indexOf('  if (!to) {'));
   assert.ok(sms.indexOf('const earlierAsked = useRef(0);') < sms.indexOf('  if (!to) {'));

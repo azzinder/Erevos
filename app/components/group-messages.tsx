@@ -85,6 +85,8 @@ import { WhoRead } from './who-read';
 const MARKS = ['✓', '✓✓', '✓✓✓'];
 // The group opened at a message goes to it this long after it is there (ms): its list's first rows laid out.
 const GOAL_AFTER_MS = 400;
+// A message outside the thread shown alone is gone to this long after the thread closes (ms), as its top line does.
+const THREAD_CLOSE_MS = 350;
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
 
@@ -243,6 +245,8 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
 
   // Each message's thread, by tag, and how many answers each thread has.
   const roots = useMemo(() => threadRoots(messages.filter((m) => !m.note && m.tag)), [messages]);
+  // The messages shown: those of the thread shown alone, or all; the same array while neither changes (FABLE! σ3).
+  const lines = useMemo(() => (thread ? messages.filter((m) => !m.note && roots.get(m.tag) === thread) : messages), [messages, thread, roots]);
   const sizes = useMemo(() => threadSizes(roots), [roots]);
   // Who answered in each thread, for the faces beside its count (#145 Ι): members, not us.
   const answerers = useMemo(() => {
@@ -283,6 +287,14 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
   // Goes to one of the group's messages, by its tag (the list draws it there if it is not), and
   // lights it a moment.
   function goTo(tag: string) {
+    // One outside the thread shown alone (found, pinned): the thread closes first, and the whole
+    // group's list goes to it once it is there (FABLE! σ1).
+    if (tag && thread && messages.some((m) => m.tag === tag && (m.note || roots.get(m.tag) !== thread))) {
+      setThread(null);
+      clearTimeout(goalTimer.current ?? undefined);
+      goalTimer.current = setTimeout(() => goNow.current(tag), THREAD_CLOSE_MS);
+      return;
+    }
     if (!tag || !list.current?.toKey(groupKey(tag))) {
       onNote(t('That message is not on this phone.'));
       return;
@@ -644,6 +656,8 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
     thread,
     /** Whether a message shows: in the thread shown, or any while none is. */
     inThread: (m: GroupMessage): boolean => !thread || (!m.note && roots.get(m.tag) === thread),
+    /** The messages shown: those of the thread shown alone, or all. */
+    lines,
     /** Shows the whole group again. */
     closeThread: () => setThread(null),
     /** Messages are being chosen: a tap on one adds it or takes it out. */

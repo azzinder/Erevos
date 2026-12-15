@@ -154,6 +154,9 @@ type CardRow = ReturnType<typeof contactRows<PhoneCard>>[number];
 /** An SMS waiting its seconds before it goes, in the space it was written in. */
 type Outgoing = { id: string; to: string; text: string; part: Part | null; sim: number; group: boolean; space: number };
 
+/** The rows of the conversation's thread (lib/sms-thread.ts). */
+type SmsRows = SmsThreadRow<SmsMessage, WaitingMms, LaterSms, { item: Outgoing; at: number }>[];
+
 // SMS waiting to go, whatever screen shows (lib/held.ts); when Erevos goes to the background, they
 // go at once, as messages waiting to be deleted do (components/sms-message.tsx).
 const outbox = new Held<Outgoing>();
@@ -168,6 +171,8 @@ const GOAL_AFTER_MS = 300;
 const keyOfRow = (row: { key: string }) => row.key;
 // Few messages stay at the top of the thread, which is drawn from its end up.
 const FROM_TOP = { flexGrow: 1, justifyContent: 'flex-end' } as const;
+/** Whether two lists hold the very same things, each in its place. */
+const sameAll = (a: readonly unknown[], b: readonly unknown[]) => a.length === b.length && a.every((v, i) => v === b[i]);
 
 // The open space's SMS data, while it is still the space the SMS was written in.
 async function spaceLink(space: number): Promise<SmsLink | null> {
@@ -336,9 +341,12 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
   // Where the conversation was left: the first SMS that came and was not read when it opened, taken
   // before it is marked read.
   const left = useRef<string | null>(null);
+  // And for the list's arrow to it, drawn as it is known: it is known after the conversation is drawn (FABLE! σ5).
+  const [leftKey, setLeftKey] = useState<string | null>(null);
   const markRead = useCallback(() => {
     if (taking.current?.to !== to) {
       left.current = null;
+      setLeftKey(null);
       taking.current = {
         to,
         left: smsMessages(to).then(
@@ -352,7 +360,10 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
     }
     const taken = taking.current;
     return taken.left.then((id) => {
-      if (taking.current === taken) left.current = id;
+      if (taking.current === taken) {
+        left.current = id;
+        setLeftKey(id);
+      }
       return markSmsRead(to);
     });
   }, [to]);
@@ -541,12 +552,23 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
   // Hooks stay above the early return below, so they run on every draw (#154).
   // As the conversation opens, what shows rises as a staircase, as in every chat (#222).
   const rise = useListRise(String(to), messages.length > 0);
+  // The thread's rows as last made, and what from (below).
+  const rowsKept = useRef<{ from: readonly unknown[]; rows: SmsRows } | null>(null);
   // Opened at a message (a starred one): gone to a moment after it is among those read, once.
   const goNow = useRef<(id: string) => boolean>(() => false);
   const goalTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     const wanted = goal.current;
-    if (!wanted || !messages.some((m) => smsLineId(m) === wanted)) return;
+    if (!wanted) return;
+    if (!messages.some((m) => smsLineId(m) === wanted)) {
+      // Older than those read: earlier ones are read until it is among them, as far back as the
+      // search reads (FABLE! σ7).
+      if (messages.length > 0 && messages.length >= drawn.current && drawn.current < SMS_KEPT) {
+        drawn.current = Math.min(SMS_KEPT, drawn.current + SMS_DRAWN);
+        load();
+      }
+      return;
+    }
     goal.current = '';
     goalTimer.current = setTimeout(() => goNow.current(wanted), GOAL_AFTER_MS);
   }, [messages]);
@@ -855,10 +877,16 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
       ? t('Picture · {size} KB · remove', { size: Math.ceil(p.bytes.length / 1024) })
       : t('{what} · {size} KB · remove', { what: p.name ? `${partWord(p.mime)} · ${p.name}` : partWord(p.mime), size: Math.ceil(p.bytes.length / 1024) });
   // The thread's rows (lib/sms-thread.ts), the oldest first, and how many are theirs, for «↓ N new».
-  const rows = smsThreadRows({ messages: shown, idOf: smsLineId, trash: !!trashed && messages.length > shown.length && hidden.size === 0, carrier: atCarrier, later, going: waiting });
+  // Made again only as what they are made from changes: not each second a message about to go
+  // counts down (FABLE! σ6). By hand, as no hook may run below the early return (#154).
+  // (What went by the conversation's rules only grows, for the same SMS: by how many.)
+  const rowsFrom = [messages, order, going, timedOut.length, atCarrier, later, pending, to];
+  const kept = rowsKept.current;
+  const rows = kept && sameAll(kept.from, rowsFrom) ? kept.rows : smsThreadRows({ messages: shown, idOf: smsLineId, trash: !!trashed && messages.length > shown.length && hidden.size === 0, carrier: atCarrier, later, going: waiting });
+  rowsKept.current = { from: rowsFrom, rows };
   const theirs = shown.reduce((n, m) => (m.mine ? n : n + 1), 0);
   // A row of the thread (components/message-list.tsx).
-  const drawRow = (row: SmsThreadRow<SmsMessage, WaitingMms, LaterSms, (typeof waiting)[number]>) => {
+  const drawRow = (row: SmsRows[number]) => {
     if (row.kind === 'head') {
       return (
         <Card>
@@ -1139,7 +1167,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
           renderRow={drawRow}
           rise={rise}
           freshOf={freshRow}
-          leftKey={left.current}
+          leftKey={leftKey}
           onLeft={() => left.current && goTo(left.current)}
           theirs={theirs}
           chat={to}

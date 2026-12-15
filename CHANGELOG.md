@@ -53,8 +53,8 @@ and 0.1.15 never came out.
   chat opens. «Show earlier messages» is gone: nothing has to be asked for. A group's chat does all this too,
   and a thread of it shown alone: what you write there takes you back to its end, as in a contact's chat. So does
   an SMS conversation, and its earlier SMS are now read from the phone as you scroll up to them: before, it showed
-  its latest 300, and earlier ones only through its search. The other chats (Matrix, XMPP, Nostr, notes) follow
-  one by one.
+  its latest 300, and earlier ones only through its search; a starred SMS older than those now opens there too.
+  The other chats (Matrix, XMPP, Nostr, notes) follow one by one.
 - **Smoother home list with all the services**: a chat's row is drawn again only when what it shows changes, and
   rows are made in small batches as the list moves. Before, every row on the list was drawn again each time any
   service changed something, and the list stuttered as it scrolled.
@@ -212,6 +212,13 @@ and 0.1.15 never came out.
   their ids, an MMS at the carrier, those scheduled and those about to go); it lost its own ScrollView, arrows,
   places, useFirstPaint and following; goTo is the list's toKey, which the search (ChatHistory) retries after
   reading further back, and onOlder reads SMS_DRAWN more from the phone while as many as asked for came.
+  A contact's chat and a group go to their end only as one of ours comes (lib/message-list.ts oursCame, FABLE!
+  σ2): before, also when a later message of theirs was deleted or went by its timer, or as earlier ones came above
+  ours. In a group's thread shown alone, a message outside it (found, pinned) closes the thread and is gone to in
+  the whole group (σ1), and the thread's messages are made once for what they come from (σ3). An SMS
+  conversation draws the arrow to where it was left as soon as that is known (σ5), makes its rows again only as
+  what they come from changes, not at each second a message about to go counts down (σ6), and, opened at a
+  starred SMS older than those read, reads earlier ones until it is among them, as far back as its search (σ7).
 - Unheard queue: Contact.unheard is set when the relay took a message they read (sendSealed `took` →
   E2E.serverTook), cleared by their got/read, and said as `un` once UNHEARD_AFTER (30 min) old. The receiver acts
   only on one that came from a phone nearby (`near`), never through a server queue it reads, and only when its own

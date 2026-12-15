@@ -39,6 +39,7 @@ import { choose, confirm } from '../lib/alert';
 import { screenOfGroup, showOnScreen } from '../lib/background';
 import { forwardedTo } from '../lib/forward';
 import { groupKey, groupRows, type GroupRow } from '../lib/group-rows';
+import { oursCame } from '../lib/message-list';
 import { currentCall } from '../lib/call';
 import { sameDay } from '../lib/day-mark';
 import { shownLine } from '../lib/call-lines';
@@ -512,7 +513,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   // Before any early return: a hook below «if (!info)» runs only once the group is known, so a
   // group that opens before its record is read (a locked chat after its PIN) crashed (#154).
   // The messages shown: those of the thread shown alone, or all.
-  const lines = parts.thread ? shown.filter(parts.inThread) : shown;
+  const lines = parts.lines;
   // As the group or a thread of it opens, what shows rises as a staircase, as in every chat (#222).
   const opening = `${id}|${parts.thread ?? ''}`;
   const rise = useListRise(opening, lines.length > 0);
@@ -522,10 +523,14 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
   const theirs = useMemo(() => lines.reduce((n, m) => (m.from ? n + 1 : n), 0), [lines]);
   // What is written here shows at the thread's end: read higher up, the thread goes back there.
   const newest = lines[lines.length - 1];
-  const newestMine = newest && !newest.from && !newest.note ? newest.tag : null;
+  const newestMine = newest && !newest.from && !newest.note && newest.tag ? newest.tag : null;
+  const mineWas = useRef<{ newest: string | null; count: number }>({ newest: null, count: 0 });
   useEffect(() => {
-    if (newestMine) list.current?.toNewest(true);
-  }, [newestMine]);
+    const now = { newest: newestMine, count: lines.length };
+    const came = oursCame(mineWas.current, now);
+    mineWas.current = now;
+    if (came) list.current?.toNewest(true);
+  }, [newestMine, lines.length]);
 
   if (!info) {
     return (
