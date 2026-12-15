@@ -38,9 +38,9 @@ import { callsElsewhere, onCallChange } from './calls';
 import { carriedOf } from './chat-parts';
 import { contactLink, type ContactCode } from './contact-code';
 import * as core from './core';
-import { fromBase64, randomBytes, sha256Bytes, toBase64, toHex, utf8Decode, utf8Encode } from './crypto';
+import { fromBase64, fromHex as hexBytes, randomBytes, sha256Bytes, toBase64, toHex, utf8Decode, utf8Encode } from './crypto';
 import { unpacked } from './packing';
-import { bodyOf, flagsHold, MAX_LISTED, nextList, PASS_LASTS, PASS_RENEW, signList, signPass, verifyList, verifyPass, type DeviceList } from './device-list';
+import { bodyOf, fillerKey, flagsHold, MAX_LISTED, nextList, PASS_LASTS, PASS_RENEW, PQ_KEY_BYTES, signList, signListPq, signPass, verifyList, verifyPass, type DeviceList } from './device-list';
 import { fromBase64Url, OwnCodeError, toBase64Url, type Link, type Where } from './e2e';
 import { isCopied, waysFor } from './endpoints';
 import { currentGroupCall } from './group-call';
@@ -331,8 +331,10 @@ const CONTACT_PREFIX = 'contact:';
 const QUIET = new Set(['from', 'relay', 'relayKey', 'spare', 'text', 'tag', 'timer', 'timerAt', 'sh', 'lasts', 'got', 'read', 'on', 'onAt', 'ask', 'ls', 'quiet', 'due']);
 
 /** What a device was told of a contact's devices (`way`), in short (Peer.ways): enough to tell whether it changed since. */
-export function wayDigest(way: { dv: number; list?: DeviceList }): string {
-  return toHex(sha256Bytes(utf8Encode(JSON.stringify([way.dv, way.list?.s ?? '', way.list?.r ?? {}])))).slice(0, 16);
+export function wayDigest(way: { dv?: number; list?: DeviceList; qk?: string; lk?: Record<string, string> }): string {
+  // The ML-DSA keys (#228) only by whether there are and which: a key once said is never another.
+  const pq = [way.qk ? 1 : 0, Object.keys(way.lk ?? {}).sort(), Object.values(way.lk ?? {}).map((k) => k.slice(0, 16))];
+  return toHex(sha256Bytes(utf8Encode(JSON.stringify([way.dv ?? -1, way.list?.s ?? '', way.list?.r ?? {}, ...(way.qk || way.lk ? [pq] : [])])))).slice(0, 16);
 }
 
 /** Which this space is: the phone that holds the account and has devices linked, a linked device, or neither. */
@@ -1307,7 +1309,7 @@ export class Links implements Link, TakenFiles {
         break;
       }
       case 'endpoint':
-        if (core.canSign()) await this.endpointFrom(peer.id, said.bundle, said.ek);
+        if (core.canSign()) await this.endpointFrom(peer.id, said.bundle, said.ek, said.qk);
         // The log names it from now: what it lacks of it goes, the contacts first written should none be.
         this.syncContacts(this.contactsKept(), this.chats.e2e.blocked());
         if (this.pocket === null) this.seedSettings();
@@ -2984,9 +2986,12 @@ export class Links implements Link, TakenFiles {
       const primary = this.data.primary;
       const made = this.chats.e2e.endpoint();
       const ek = this.chats.e2e.endpointKey();
-      if (!primary || !made || !ek || (!again && primary.endpoint?.id === made.id && primary.endpoint.ek === ek)) return;
-      const endpoint = { ...made, ek };
-      const sealed = await this.seal(primary, { k: 'endpoint', bundle: endpoint.bundle, ek });
+      // Its ML-DSA key too (#228), signed by itself for the endpoint: the phone signs it into the
+      // list's post-quantum half, which contacts take what it starts by.
+      const qk = await this.chats.e2e.endpointPqKey();
+      if (!primary || !made || !ek || (!again && primary.endpoint?.id === made.id && primary.endpoint.ek === ek && (!qk || !!primary.endpoint.qk))) return;
+      const endpoint = { ...made, ek, ...(qk ? { qk: toBase64Url(fromBase64Url(qk).slice(0, PQ_KEY_BYTES)) } : {}) };
+      const sealed = await this.seal(primary, { k: 'endpoint', bundle: endpoint.bundle, ek, ...(qk ? { qk } : {}) });
       await this.save({ ...this.data, primary: sealed.outbox.length > primary.outbox.length ? { ...sealed, endpoint } : sealed });
     });
     void this.flush().catch(() => undefined);
@@ -2996,13 +3001,15 @@ export class Links implements Link, TakenFiles {
   // conversations, what the key each seals for it with is drawn from (`ek`). One whose bundle holds and that is neither
   // the account nor another device's is kept with the device, which is told the list again and
   // what is known of each contact's devices; the work after signs one that names it.
-  private async endpointFrom(id: string, bundle: string, ek: string | undefined): Promise<void> {
+  private async endpointFrom(id: string, bundle: string, ek: string | undefined, said?: string): Promise<void> {
     const peer = this.data.devices.find((d) => d.id === id && d.linked);
     if (!peer) return;
     const endpoint = await core.bundleIdentity(fromBase64Url(bundle)).then(toHex, () => '');
     if (!endpoint || endpoint === this.chats.e2e.identityHex() || this.data.devices.some((d) => d.id !== id && d.endpoint?.id === endpoint)) return;
     const { ways: _ways, ...told } = peer;
-    await this.keepPeer({ ...told, endpoint: { id: endpoint, bundle, ...(ek ? { ek } : {}) }, listed: 0 });
+    // Its ML-DSA key, when it signed itself for the endpoint (#228).
+    const qk = said && core.canSignPq() ? await core.pqKeyOf(hexBytes(endpoint), fromBase64Url(said)) : null;
+    await this.keepPeer({ ...told, endpoint: { id: endpoint, bundle, ...(ek ? { ek } : {}), ...(qk ? { qk: toBase64Url(qk) } : {}) }, listed: 0 });
     this.act(() => this.signAgain());
     this.act(() => this.keepRelinks());
     if (ek) this.act(() => this.run(() => this.tellWays()));
@@ -3028,7 +3035,12 @@ export class Links implements Link, TakenFiles {
     const after = e2e.newestHeld();
     const put = e2e.restoredSince() || after > (held?.n ?? 0);
     const behind = !!held && !e2e.restoredSince() && after > held.n;
-    const differs = force || (held ? JSON.stringify([...held.real].sort()) !== JSON.stringify(real) || !flagsHold(held) || put : real.length > 0 || after > 0);
+    // Each device's ML-DSA key as it said it, signed into the list's post-quantum half (#228).
+    const keys = Object.fromEntries(devices.flatMap((d) => (d.qk ? [[d.id, d.qk]] : [])));
+    // A device whose key the list's half does not hold makes a new list; a list signed before it
+    // had such a half is given one as it is, its number the same (below).
+    const keysDiffer = !!held?.pq && core.canSignPq() && devices.some((d) => d.qk && held.pq!.k[bodyOf(held)?.d.findIndex((e) => e.i === d.id) ?? -1] !== d.qk);
+    const differs = force || keysDiffer || (held ? JSON.stringify([...held.real].sort()) !== JSON.stringify(real) || !flagsHold(held) || put : real.length > 0 || after > 0);
     if (differs) {
       const body = await nextList(e2e.identityHex(), devices.map(({ id, bundle }) => ({ id, bundle })), held, { after: behind ? e2e.heldAtMost() : after });
       const list = await signList((context, message) => e2e.sign(context, message), body);
@@ -3041,7 +3053,17 @@ export class Links implements Link, TakenFiles {
       // places in it each have a queue: all of them, put back from a backup, as one signed since it
       // was made may name any; otherwise those who hold the one before an unlinked device left.
       const cut = put ? body.n - 1 : held && held.real.some((id) => !real.includes(id)) ? held.n : held?.cut;
-      await e2e.keepList({ b: list.b, s: list.s, n: body.n, real, ...(Object.keys(r).length > 0 ? { r } : {}), ...(Object.keys(q).length > 0 ? { q } : {}), ...(cut ? { cut } : {}) });
+      // A place no device takes keeps the key it had in the list before, or a random one; so does a
+      // device that said none, which starts nothing a contact who keeps this account's key takes.
+      const before = held?.pq ? Object.fromEntries((bodyOf(held)?.d ?? []).map((e, at) => [e.i, held.pq!.k[at]])) : {};
+      const all = Object.fromEntries(body.d.map((e) => [e.i, keys[e.i] ?? before[e.i] ?? fillerKey()]));
+      const pq = core.canSignPq() ? await signListPq((context, message) => e2e.signPq(context, message), list, all).catch(() => null) : null;
+      await e2e.keepList({ b: list.b, s: list.s, n: body.n, real, ...(Object.keys(r).length > 0 ? { r } : {}), ...(Object.keys(q).length > 0 ? { q } : {}), ...(cut ? { cut } : {}), ...(pq ? { pq } : {}) });
+    } else if (held && !held.pq && core.canSignPq()) {
+      const body = bodyOf(held);
+      const all = body ? Object.fromEntries(body.d.map((e) => [e.i, keys[e.i] ?? fillerKey()])) : null;
+      const pq = all ? await signListPq((context, message) => e2e.signPq(context, message), held, all).catch(() => null) : null;
+      if (pq) await e2e.keepListPq(held.n, pq);
     }
     await this.routeList();
     await this.tellList();

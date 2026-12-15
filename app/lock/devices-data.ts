@@ -264,7 +264,7 @@ function checkedTold(value: unknown): Record<string, Told> {
 function checkedEndpoint(value: unknown): Endpoint | null {
   const v = (value ?? {}) as Partial<Record<keyof Endpoint, unknown>>;
   if (!isHex(v.id, 64) || !isText(v.bundle) || v.bundle.length > 4096 || !/^[A-Za-z0-9_-]+$/.test(v.bundle)) return null;
-  return { id: v.id, bundle: v.bundle, ...(isRelayKey(v.ek) ? { ek: v.ek } : {}) };
+  return { id: v.id, bundle: v.bundle, ...(isRelayKey(v.ek) ? { ek: v.ek } : {}), ...(isText(v.qk) && v.qk.length === 2603 && /^[A-Za-z0-9_-]+$/.test(v.qk) ? { qk: v.qk } : {}) };
 }
 
 // The marks of the packets still in `outbox`; null when none is not quiet.

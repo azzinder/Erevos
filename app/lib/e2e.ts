@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { againAfter, INTRO_LASTS, MAX_INTROS, type IntroKept, MAX_PIECES, type PiecesKept, checkedAvatar, checkedNostrTo, checkedPhoneSaid, checkedSpare, isPhoneNumber, sameNumber, cleanName, EARLY_LASTS, isRelay, isRelayKey, isTimer, loadE2EData, MAX_BLOCKED, MAX_CHAINS, MAX_GONE, MAX_HELD, MAX_OLD_FILLERS, MAX_PREKEYS, MAX_INVITED, MAX_LINES, MAX_NOSTR_BACKUP, MAX_READY, MAX_SEEN_EACH, MAX_TOOK, MAX_UNDROPPED, NOSTR_BACKUP_LASTS, saveE2EData, TOOK_DAY, TOOK_LASTS, tookDay, UNVERIFIED_LASTS, type Avatar, type Blocked, type Contact, type E2EData, type Endpoint, type Holder, type Invited, type InviteLine, type Mine, type NostrKey, type NostrTo, type OldFiller, type OldMine, type Own, type OwnList, type PhoneSaid, type Ready, type Relinks, type Route, type Spare, type Took, type Undropped, type HeldCopy, type Way } from '../lock/e2e-data';
+import { againAfter, INTRO_LASTS, MAX_INTROS, type IntroKept, MAX_PIECES, type PiecesKept, checkedAvatar, checkedNostrTo, checkedPhoneSaid, checkedSpare, isPhoneNumber, sameNumber, cleanName, EARLY_LASTS, isRelay, isRelayKey, isTimer, loadE2EData, MAX_BLOCKED, MAX_CHAINS, MAX_GONE, MAX_HELD, MAX_OLD_FILLERS, MAX_PREKEYS, MAX_PQ_TOLD, MAX_INVITED, MAX_LINES, MAX_NOSTR_BACKUP, MAX_READY, MAX_SEEN_EACH, MAX_TOOK, MAX_UNDROPPED, NOSTR_BACKUP_LASTS, saveE2EData, TOOK_DAY, TOOK_LASTS, tookDay, UNVERIFIED_LASTS, type Avatar, type Blocked, type Contact, type E2EData, type Endpoint, type Holder, type Invited, type InviteLine, type Mine, type NostrKey, type NostrTo, type OldFiller, type OldMine, type Own, type OwnList, type PhoneSaid, type Ready, type Relinks, type Route, type Spare, type Took, type Undropped, type HeldCopy, type Way } from '../lock/e2e-data';
 import { checkedChatNotify, type ChatNotify } from '../lock/chat-notify';
 import type { ChatPin } from '../lock/chat-pin';
 import { COPIES_LAST, EMPTY_FANOUT, keepFanoutFile, loadFanoutData, MAX_COPIES, MAX_COPIES_EACH, saveFanoutData, type Copy, type FanoutData } from '../lock/fanout-data';
@@ -17,7 +17,7 @@ import { decodeGroup, encodeGroup, type GroupSignal } from './group-signal';
 import { isVoicePart, splitVoice, voiceIdOf, type VoicePart } from './voice';
 import { type Healing } from './chat-heal';
 import { entryKey, isSealedPacket, keysPacket, openPacket, ownPacketKey, packetKeys, readKeysPacket, SEALED_OVERHEAD, sealedWith, sealPacket, type PacketKeys } from './sealed-packet';
-import { bodyOf, checkedList, devicesChanged, firstListIsNew, knownSince, stampKnown, checkedPass, PASS_MARGIN, readPass, verifyList, verifyPass, type DeviceList, type Pass } from './device-list';
+import { bodyOf, checkedList, checkedListPq, devicesChanged, firstListIsNew, knownSince, stampKnown, checkedPass, PASS_MARGIN, readPass, verifyList, verifyListPq, verifyPass, type Body as ListBody, type DeviceList, type ListPq, type Pass } from './device-list';
 import { blankWay, copiedAs, waysFor, withEarlyFirst, withRoutes, withUnverified } from './endpoints';
 import { keyName, newSmallKey, randomNumber, sealSmall, type Small } from './small-packet';
 import { fromBase64, fromBase64Url, fromHex, randomBytes, sha256Bytes, toBase64, toBase64Url, toHex, utf8Decode, utf8Encode } from './crypto';
@@ -159,6 +159,20 @@ const KEYS_AHEAD = 24 * 3600 * 1000;
 export const AGAIN_WITHIN = 14 * 24 * 60 * 60 * 1000;
 // The longest bundle a message may give, in base64url characters (a bundle is about 1,350 bytes).
 const MAX_BUNDLE = 4096;
+// An ML-DSA-65 signature (3309 bytes) and key statement (5261 bytes), base64url (#228).
+const PQ_SIGNATURE_CHARS = 4412;
+const PQ_STATEMENT_CHARS = 7015;
+// A first message larger than this, padded, would not fit the largest padding (16384 bytes, the
+// core's padding.rs) with what the conversation adds.
+const OPENING_FITS = 16000;
+/** What the start of a conversation is signed as, with ML-DSA (startSaid). */
+// How E2EData.pqTold names one given this chat's ML-DSA key: the first 16 bytes of the SHA-256 of
+// their identity, hex, so the list of those deleted says no identity outright.
+function toldOf(identity: string): string {
+  return toHex(sha256Bytes(utf8Encode(`erevos pq told ${identity}`)).slice(0, 16));
+}
+
+export const START_CONTEXT = 'first';
 // First packets remembered, so the relay cannot replay one to show its message again: 16 bytes
 // each, so 1,000 are 32 KB as kept (lock/e2e-data.ts keeps 64 more for each contact). A replay of
 // one older still, from a contact, shows its message once more, and its conversation is kept
@@ -206,6 +220,19 @@ let lastFirst = 0;
 function checkedOnce(contact: Contact): Contact {
   const { toCheck: _toCheck, ...rest } = contact;
   return rest;
+}
+
+/**
+ * What the sender of a conversation's first message signs with ML-DSA (`fq`, #228): who it is for and
+ * who it is from (identities, hex), and when it started (`fa`). Inside the first message, which only
+ * the receiver opens, and later each time: a copy of one is no start of another (staleFirst).
+ */
+export function startSaid(to: string, from: string, fa: number): Uint8Array {
+  const out = new Uint8Array(72);
+  out.set(fromHex(to), 0);
+  out.set(fromHex(from), 32);
+  new DataView(out.buffer).setBigUint64(64, BigInt(fa));
+  return out;
 }
 
 function firstAt(): number {
@@ -299,6 +326,16 @@ type Message = {
    *  the newest taken from them (`Contact.firstAt`) is a replay or a late copy, never the conversation
    *  this chat sends in. An Erevos before says none, and ignores it. */
   fa?: number;
+  /** With `fa`: the sender's ML-DSA signature (lib/core.ts accountSignPq, #228) of the conversation's
+   *  start, to whom, from whom and `fa` (startSaid), base64url. One who keeps the sender's key
+   *  (Contact.pqKey) takes a start from them only with it. An Erevos before says none, and ignores it. */
+  fq?: string;
+  /** The sender's ML-DSA key, signed by both its keys (lib/core.ts accountPqKey), base64url: kept by
+   *  the receiver the first time, for good (Contact.pqKey). An Erevos before ignores it. */
+  qk?: string;
+  /** The post-quantum half of the sender's account's device list (lib/device-list.ts ListPq, #228),
+   *  in a message of its own. An Erevos before ignores it. */
+  dq?: ListPq;
   /** In the first message of a conversation started anew as the other side's packets no longer
    *  opened, or after a backup was put back (E2E.startAnew): what the receiver sent before may never
    *  have opened on the sender's phone, so its messages with no word of having come go again
@@ -477,7 +514,7 @@ function encodeMessage(message: Message, packs = false): Uint8Array {
   return (packs && packed(plain)) || plain;
 }
 
-function plainMessage({ from, relay, relayKey, spare, text, tag, erase, timer, timerAt, lasts, got, read, voice, file, on, onAt, ask, call, group, quiet, due, re, react, more, pk, ak, rf, dv, cl, dl, acct, to, ab, ap, qa, hi, ns, ls, fa, ag, st, sh, nm, pn, sk, skh, un }: Message): Uint8Array {
+function plainMessage({ from, relay, relayKey, spare, text, tag, erase, timer, timerAt, lasts, got, read, voice, file, on, onAt, ask, call, group, quiet, due, re, react, more, pk, ak, rf, dv, cl, dl, acct, to, ab, ap, qa, hi, ns, ls, fa, fq, qk, dq, ag, st, sh, nm, pn, sk, skh, un }: Message): Uint8Array {
   // Every message says this Erevos reads post-quantum ones, and packed ones, whatever it carries: one is enough.
   return utf8Encode(
     JSON.stringify({
@@ -517,6 +554,9 @@ function plainMessage({ from, relay, relayKey, spare, text, tag, erase, timer, t
       ...(hi ? { hi } : {}),
       ...(ns !== undefined ? { ns } : {}),
       ...(fa ? { fa } : {}),
+      ...(fa && fq ? { fq } : {}),
+      ...(qk ? { qk } : {}),
+      ...(dq ? { dq } : {}),
       ...(ag ? { ag } : {}),
       ...(tag && st ? { st } : {}),
       ...(sh ? { sh } : {}),
@@ -700,6 +740,9 @@ function decodeMessage(bytes: Uint8Array): Message {
       ...(isHi(value.hi) ? { hi: value.hi } : {}),
       ...(isTime(value.ls) ? { ls: value.ls } : {}),
       ...(isTime(value.fa) && value.fa > 0 ? { fa: value.fa } : {}),
+      ...(typeof value.fq === 'string' && value.fq.length === PQ_SIGNATURE_CHARS && /^[A-Za-z0-9_-]+$/.test(value.fq) ? { fq: value.fq } : {}),
+      ...(typeof value.qk === 'string' && value.qk.length === PQ_STATEMENT_CHARS && /^[A-Za-z0-9_-]+$/.test(value.qk) ? { qk: value.qk } : {}),
+      ...(checkedListPq(value.dq) ? { dq: checkedListPq(value.dq)! } : {}),
       ...(value.ag === 1 ? { ag: 1 as const } : {}),
       ...(isTime(value.st) && value.st > 0 ? { st: value.st } : {}),
       ...(isTime(value.un) && value.un > 0 ? { un: value.un } : {}),
@@ -846,7 +889,7 @@ export type Received =
   // `linked`: between this account's own devices, and taken by their link (lib/devices.ts). Or
   // `blocked`: a first packet from someone blocked here (E2E.deleteContact). `theirs`: sealed with
   // the key a kept contact was given, so theirs, though it opened in none of their conversations.
-  | { kind: 'refused'; reason: 'plain' | 'unknown' | 'replay' | 'linked' | 'blocked'; theirs?: true };
+  | { kind: 'refused'; reason: 'plain' | 'unknown' | 'replay' | 'linked' | 'blocked' | 'unsigned'; theirs?: true };
 
 /**
  * How a chat reaches the other devices of its account (lib/devices.ts). A linked device seals
@@ -1000,6 +1043,9 @@ export type Voice = {
   prekeys(): { bundle: Uint8Array; at: number } | null;
   /** Its identity's word that its bundles' signing key is its own (lib/core.ts accountBind); null with a core that cannot say it. */
   bind(): Promise<Uint8Array | null>;
+  /** Its ML-DSA signature of `message` under `context` (lib/core.ts accountSignPq), and its key statement (accountPqKey); null with a core that cannot. */
+  signPq(context: string, message: Uint8Array): Promise<Uint8Array | null>;
+  pqKey(): Promise<Uint8Array | null>;
 };
 
 /** Which of a contact's conversations a packet opened in: their account's, or one of their endpoints' (by its identity). */
@@ -1227,6 +1273,10 @@ export class E2E {
   private readonly nameSealed = new Map<string, string>();
   // The number `seal` sealed with `keys` said (phoneDue), as phoneKey, by contact, until `keysGiven`.
   private readonly phoneSealed = new Map<string, string>();
+  // The contacts sealed this chat's ML-DSA key (keysGiven).
+  private readonly keySealed = new Set<string>();
+  // The `n` of the list whose post-quantum half each contact was sealed (keysGiven).
+  private readonly listPqSealed = new Map<string, number>();
   // When the prekeys `seal` gave with `keys` were made (prekeysFor), by contact, until `keysGiven`:
   // what it gave, not what is newest when they went, as the space's, for a chat moved here from it,
   // may have opened meanwhile.
@@ -1339,6 +1389,8 @@ export class E2E {
         return newest ? { bundle: fromBase64(newest.bundle), at: newest.at } : null;
       },
       bind: async () => (holds() ? this.ownBind() : null),
+      signPq: async (context, message) => (holds() && core.canSignPq() ? core.accountSignPq(this.account, context, message) : null),
+      pqKey: async () => (holds() ? this.ownPqKey() : null),
     });
   }
 
@@ -1417,7 +1469,8 @@ export class E2E {
     const bundle = contact.bundle;
     const moved = contact.ownIdentity ? this.movedVoice(contact) : null;
     if (this.data.own || (contact.ownIdentity && !moved) || contact.request || contact.first || !bundle || contact.conversations.length === 0) return contact;
-    const first: Message = { from: '', relay: '', relayKey: '', text: '', tag: '', erase: null, timer: null, timerAt: 0, lasts: 0, got: [], read: [], voice: null, file: null, ...SAYS_NOTHING, call: null, group: null, pk: this.ownPacketKey(contact), ...this.saysDevices(contact), fa: firstAt(), ag: 1 };
+    const fa = firstAt();
+    const first: Message = { from: '', relay: '', relayKey: '', text: '', tag: '', erase: null, timer: null, timerAt: 0, lasts: 0, got: [], read: [], voice: null, file: null, ...SAYS_NOTHING, call: null, group: null, pk: this.ownPacketKey(contact), ...this.saysDevices(contact), fa, ...(await this.signedStart(contact.identity, fa, moved)), ag: 1 };
     let started: core.Sealed;
     try {
       started = moved ? await moved.start(fromBase64(bundle), encodeMessage(first)) : await core.startConversation(this.account, fromBase64(bundle), encodeMessage(first));
@@ -1482,6 +1535,49 @@ export class E2E {
         return null;
       },
     ));
+  }
+
+  // This account's ML-DSA key, signed by both its keys (#228), made once while Erevos runs; null with
+  // a core that cannot.
+  private pqKeyMade: Promise<Uint8Array | null> | null = null;
+  private ownPqKey(): Promise<Uint8Array | null> {
+    if (!core.canSignPq()) return Promise.resolve(null);
+    return (this.pqKeyMade ??= core.accountPqKey(this.account).then(
+      (key) => key,
+      () => {
+        this.pqKeyMade = null;
+        return null;
+      },
+    ));
+  }
+
+  // What the first message of a conversation this chat starts as the account (or as `voice`, a chat
+  // moved here from the space) with `to` says of its start besides `fa`: its ML-DSA signature (`fq`,
+  // startSaid). Nothing with a core that cannot sign so, nor on a linked device, which starts none as the account.
+  private async signedStart(to: string, fa: number, voice: Voice | null = null): Promise<{ fq?: string }> {
+    if (!core.canSignPq() || this.data.own || this.link?.through) return {};
+    const from = voice ? voice.identity : this.identityHex();
+    const said = startSaid(to, from, fa);
+    const signature = await (voice ? voice.signPq(START_CONTEXT, said) : core.accountSignPq(this.account, START_CONTEXT, said)).catch(() => null);
+    return signature ? { fq: toBase64Url(signature) } : {};
+  }
+
+  // Whether a conversation an endpoint of a contact's account (`endpoint`) started with this one
+  // (`me`, the identity it is for) says its start signed by that endpoint's ML-DSA key, as the
+  // post-quantum half of the contact's list held gave it (Contact.listKeys, #228).
+  private async endpointStartHolds(contact: Contact, endpoint: string, message: Message, me: string): Promise<boolean> {
+    const key = contact.listKeys?.[endpoint];
+    if (!key || !message.fq || !message.fa || !core.canSignPq()) return false;
+    return core.pqVerify(fromBase64Url(key), START_CONTEXT, startSaid(me, endpoint, message.fa), fromBase64Url(message.fq)).catch(() => false);
+  }
+
+  // Whether a conversation a contact whose ML-DSA key this chat keeps (Contact.pqKey) started with it
+  // says its start signed by that key (`fq`): always so while none is kept. `me`: the identity they
+  // know this chat by.
+  private async startHolds(known: Contact, message: Message, me: string): Promise<boolean> {
+    if (!known.pqKey) return true;
+    if (!message.fq || !message.fa || !core.canSignPq()) return false;
+    return core.pqVerify(fromBase64(known.pqKey), START_CONTEXT, startSaid(me, known.identity, message.fa), fromBase64Url(message.fq)).catch(() => false);
   }
 
   // Whether this chat's prekeys become due a contact outside any conversation now (Contact.offer):
@@ -2816,6 +2912,18 @@ export class E2E {
     return core.accountSign(this.account, context, message);
   }
 
+  /** This account's ML-DSA signature of `message` under `context` (lib/core.ts accountSignPq, #228): on the primary, of its device list's post-quantum half. */
+  signPq(context: string, message: Uint8Array): Promise<Uint8Array> {
+    return core.accountSignPq(this.account, context, message);
+  }
+
+  /** On a linked device: its endpoint's ML-DSA key statement (lib/core.ts accountPqKey), base64url, or null with none or a core that cannot. */
+  async endpointPqKey(): Promise<string | null> {
+    if (!this.data.endpoint || !core.canSignPq()) return null;
+    const statement = await core.accountPqKey(fromBase64(this.data.endpoint)).catch(() => null);
+    return statement ? toBase64Url(statement) : null;
+  }
+
   /** On a linked device: its own endpoint (docs/multi-device.md), or null while it has none. */
   endpoint(): Endpoint | null {
     return this.ownEndpoint;
@@ -2923,6 +3031,15 @@ export class E2E {
       const { restore: _restore, qWas: _was, ...signed } = list;
       const qWas = held?.qWas;
       await this.save({ ...this.data, list: { ...signed, rAt: laterThan(held?.rAt), ...(this.data.restore ? { restore: this.data.restore } : {}), ...(qWas ? { qWas } : {}) } });
+    });
+  }
+
+  /** On the primary: adds the post-quantum half (#228) to the list kept, signed before it had one, as long as that list is still `n`. */
+  keepListPq(n: number, pq: ListPq): Promise<void> {
+    return this.run(async () => {
+      const held = this.data.list;
+      if (!held || held.n !== n || held.pq || pq.n !== n) return;
+      await this.save({ ...this.data, list: { ...held, pq } });
     });
   }
 
@@ -3206,7 +3323,12 @@ export class E2E {
       dl: { b: own.list.b, s: own.list.s },
       ap: own.ap,
     };
-    const started = await core.startConversation(fromBase64(endpoint), bundle, encodeMessage(opening));
+    // Signed by this endpoint's ML-DSA key (#228), for one who keeps the account's key and takes
+    // what its endpoints start only so; while it fits beside the list.
+    const fa = firstAt();
+    const fq = core.canSignPq() ? await core.accountSignPq(fromBase64(endpoint), START_CONTEXT, startSaid(identity, this.ownEndpoint!.id, fa)).catch(() => null) : null;
+    const signed: Message = { ...opening, fa, ...(fq ? { fq: toBase64Url(fq) } : {}) };
+    const started = await core.startConversation(fromBase64(endpoint), bundle, encodeMessage(encodeMessage(signed).length < OPENING_FITS ? signed : opening));
     const direct: Way = {
       id: identity,
       bundle: '',
@@ -3283,10 +3405,14 @@ export class E2E {
       const relays = nostrRelays();
       const nostr = relays && !this.data.own ? await newNostrKey() : null;
       const ns = nostr && relays ? { k: nostr.p, r: relays, ...(this.bells ? { b: true as const } : {}) } : undefined;
+      const fa = firstAt();
+      // Someone never given this chat's key keeps none: their start carries no signature, which
+      // would only make it too large for the ways nearby and LoRa. One deleted and added again does.
+      const signed = this.find(identity) || this.data.pqTold?.includes(toldOf(identity)) ? await this.signedStart(identity, fa) : {};
       const started = await core.startConversation(
         this.account,
         bundle,
-        encodeMessage({ ...at, spare: from ? this.ownSpare : null, text: '', tag: '', erase: null, timer: 0, timerAt: 0, lasts: 0, got: [], read: [], voice: null, file: null, ...SAYS_NOTHING, call: null, group: null, pk: packetKey, ...this.saysDevices(undefined), ...says, ...(isHi(hi) ? { hi } : {}), ...(ns ? { ns } : {}), fa: firstAt() }),
+        encodeMessage({ ...at, spare: from ? this.ownSpare : null, text: '', tag: '', erase: null, timer: 0, timerAt: 0, lasts: 0, got: [], read: [], voice: null, file: null, ...SAYS_NOTHING, call: null, group: null, pk: packetKey, ...this.saysDevices(undefined), ...says, ...(isHi(hi) ? { hi } : {}), ...(ns ? { ns } : {}), fa, ...signed }),
       );
       const told = nostr ? { nostr, nostrSaid: this.nostrSaid({ nostr } as Contact) } : {};
       await this.save(
@@ -3354,7 +3480,8 @@ export class E2E {
       const { timer, timerAt } = contact;
       const once = text ? lasts : 0;
       const signal = text ? null : call;
-      const { ns: tellsNostr = false, nm: tellsName = false, pn: tellsPhone = false, made, ...keyed } = (!text && keys ? this.keysFor(contact) : null) ?? {};
+      const { ns: tellsNostr = false, nm: tellsName = false, pn: tellsPhone = false, qk: tellsKey = false, made, ...keyed } = (!text && keys ? this.keysFor(contact) : null) ?? {};
+      const qk = tellsKey ? await this.keyFor(contact) : null;
       // The key this chat reads their texts on Nostr with, made the first time it is told them.
       if (tellsNostr && nostrRelays() && !contact.nostr) {
         contact = { ...contact, nostr: await newNostrKey() };
@@ -3391,6 +3518,7 @@ export class E2E {
         ...shotsSaid(contact),
         ...(tellsName ? { nm: this.myName() } : {}),
         ...(tellsPhone ? { pn: this.myPhone() ?? { n: '', s: false } } : {}),
+        ...(qk ? { qk } : {}),
         ...smallSaid(contact),
         rf,
       };
@@ -3401,6 +3529,8 @@ export class E2E {
       if (tellsNostr) this.nostrSealed.set(identity, this.nostrSaid(contact));
       if (tellsName) this.nameSealed.set(identity, this.myName());
       if (tellsPhone) this.phoneSealed.set(identity, this.phoneKey());
+      if (qk) this.keySealed.add(identity);
+      if (keyed.dq) this.listPqSealed.set(identity, keyed.dq.n);
       const { packets: [packet], sender, relay, relayKey, spare, first, copies, through, torChat } = sealed;
       // Words go through Nostr when they said they read there, and this chat does too (lib/nostr.ts),
       // after a first packet the relay has still to take, in the same wrap: not what is sent for
@@ -3736,7 +3866,13 @@ export class E2E {
       to: contact.identity,
       ...(acct ? { acct } : {}),
     };
-    return core.startConversation(account ? fromBase64(account) : this.account, fromBase64Url(way.bundle), encodeMessage(opening)).catch(() => null);
+    // Signed by the ML-DSA key of whoever starts it, the account or this device's endpoint, for
+    // that endpoint of theirs (#228).
+    const fa = firstAt();
+    const signer = account ? fromBase64(account) : this.account;
+    const by = acct ? (this.ownEndpoint?.id ?? '') : this.identityHex();
+    const fq = by && core.canSignPq() ? await core.accountSignPq(signer, START_CONTEXT, startSaid(way.id, by, fa)).catch(() => null) : null;
+    return core.startConversation(signer, fromBase64Url(way.bundle), encodeMessage({ ...opening, fa, ...(fq ? { fq: toBase64Url(fq) } : {}) })).catch(() => null);
   }
 
   // Whether a linked device writes these to a contact itself, not through the primary: their
@@ -4021,12 +4157,41 @@ export class E2E {
   // And the name this chat goes by, should it have changed since it last told them (`nm`), and so
   // its phone number (`pn`).
   // `made`: when the prekeys in `ak` were made, for keysGiven, not said to them.
-  private keysFor(contact: Contact): { ak?: string; made?: number; dl?: DeviceList; ns?: true; nm?: true; pn?: true } | null {
+  private keysFor(contact: Contact): { ak?: string; made?: number; dl?: DeviceList; ns?: true; nm?: true; pn?: true; qk?: true; dq?: ListPq } | null {
     const keys = this.prekeysFor(contact);
     const ns = this.nostrDue(contact);
     const nm = this.nameDue(contact);
     const pn = this.phoneDue(contact);
-    return keys || ns || nm || pn ? { ...keys, ...(ns ? { ns: true as const } : {}), ...(nm ? { nm: true as const } : {}), ...(pn ? { pn: true as const } : {}) } : null;
+    // Its ML-DSA key goes in a message without a list: together they would not fit.
+    const qk = !keys?.dl && this.keyDue(contact);
+    // The post-quantum half of the list, once they were given the list, in a message with neither.
+    const dq = !keys?.dl && !qk ? this.listPqFor(contact) : null;
+    return keys || ns || nm || pn || qk || dq ? { ...keys, ...(ns ? { ns: true as const } : {}), ...(nm ? { nm: true as const } : {}), ...(pn ? { pn: true as const } : {}), ...(qk ? { qk: true as const } : {}), ...(dq ? { dq } : {}) } : null;
+  }
+
+  // The post-quantum half of this account's list (#228) still due a contact: once they were given
+  // that list, and not since; to one who holds a later one than the half last given them too.
+  private listPqFor(contact: Contact): ListPq | null {
+    const pq = this.data.list?.pq;
+    if (!pq || !this.takesPart || pq.n !== this.data.list!.n || contact.listGiven?.n !== pq.n) return null;
+    return (contact.pqListGiven ?? 0) !== pq.n ? pq : null;
+  }
+
+  // Whether a contact is still to be given this chat's ML-DSA key (#228), once: never from a linked
+  // device, nor to a request not accepted, nor to one who knows this chat by an identity not open
+  // here; with a core that can sign so.
+  private keyDue(contact: Contact): boolean {
+    if (contact.pqGiven || this.data.own || this.link?.through || contact.request || !contact.conversations[0] || !core.canSignPq()) return false;
+    return !contact.ownIdentity || !!this.movedVoice(contact);
+  }
+
+  // This chat's ML-DSA key statement for a contact, base64url: the space's, to one who knows this
+  // chat by the space's identity; null when it cannot be made.
+  private async keyFor(contact: Contact): Promise<string | null> {
+    const moved = contact.ownIdentity ? this.movedVoice(contact) : null;
+    if (contact.ownIdentity && !moved) return null;
+    const statement = await (moved ? moved.pqKey() : this.ownPqKey()).catch(() => null);
+    return statement ? toBase64Url(statement) : null;
   }
 
   // Whether a contact is to be told the phone number this chat gives, or that it gives none any
@@ -4173,8 +4338,16 @@ export class E2E {
       const phoned = this.phoneSealed.get(identity);
       this.phoneSealed.delete(identity);
       const phone = phoned !== undefined ? { phoneSaid: phoned } : {};
+      const listPq = this.listPqSealed.get(identity);
+      this.listPqSealed.delete(identity);
+      // A list given again, as to one who said they hold none, goes with its half again too.
+      const keyed = { ...(this.keySealed.delete(identity) ? { pqGiven: true as const } : {}), ...(listPq !== undefined ? { pqListGiven: listPq } : sealed ? { pqListGiven: undefined } : {}) };
       const given = made !== undefined ? { bundleSent: Math.max(contact?.bundleSent ?? 0, made) } : {};
-      if (contact && (made !== undefined || sealed || said !== undefined || named !== undefined || phoned !== undefined)) await this.save(this.withContact({ ...contact, ...given, ...list, ...nostr, ...name, ...phone }));
+      if (contact && (made !== undefined || sealed || said !== undefined || named !== undefined || phoned !== undefined || keyed.pqGiven || listPq !== undefined)) {
+        const told = keyed.pqGiven ? toldOf(identity) : null;
+        const pqTold = told && !this.data.pqTold?.includes(told) ? { pqTold: [...(this.data.pqTold ?? []), told].slice(-MAX_PQ_TOLD) } : {};
+        await this.save({ ...this.withContact({ ...contact, ...given, ...list, ...nostr, ...name, ...phone, ...keyed }), ...pqTold });
+      }
     });
   }
 
@@ -4562,6 +4735,15 @@ export class E2E {
     const known = this.find(identity);
     // The space's list moves on with every new contact: theirs keeps what they sent.
     if (known?.seen.includes(id)) return { kind: 'refused', reason: 'replay' };
+    // One whose ML-DSA key this chat keeps starts none without it (#228): a computer that breaks
+    // X25519 could start one as them, never sign it so.
+    // It may be theirs all the same, from a backup of before they gave the key, which knows of no
+    // key given: this chat starts a conversation of its own with them then, signed, where it
+    // writes to them, as with one that stopped opening (startAgainBroken): one taken there heals.
+    if (known && !(await this.startHolds(known, message, as ? as.identity : this.identityHex()))) {
+      await this.startAgainBroken(known.identity);
+      return { kind: 'refused', reason: 'unsigned' };
+    }
     // Someone new who says back an invite given from here (lib/welcome.ts): a contact at once,
     // named as the invite was, which is used then.
     const welcomed = !known && isHi(message.hi) ? this.waitingInvites(Date.now()).find((i) => i.hi === message.hi) : undefined;
@@ -4657,6 +4839,10 @@ export class E2E {
       ...(known?.pin ? { pin: known.pin } : {}),
       ...(known?.notify ? { notify: known.notify } : {}),
       ...(known?.verified ? { verified: known.verified } : {}),
+      // Their ML-DSA key stays, for good. This chat's goes again to one who started anew after a
+      // backup was put back on their phone (`ag`): the backup may be older than it.
+      ...(known?.pqKey ? { pqKey: known.pqKey } : {}),
+      ...(known?.pqGiven && (stale || message.ag !== 1) ? { pqGiven: true as const } : {}),
       ...(known?.verified && known.verifiedBy ? { verifiedBy: known.verifiedBy } : {}),
       // Someone new is asked about once, in their chat (Contact.toCheck).
       ...(known ? (known.toCheck && !known.verified ? { toCheck: true as const } : {}) : { toCheck: true as const }),
@@ -4693,6 +4879,8 @@ export class E2E {
   private async acceptDirect(contact: Contact, opened: core.Opened, message: Message, id: string): Promise<Received> {
     const was = contact.direct;
     if (was?.seen.includes(id)) return { kind: 'refused', reason: 'replay' };
+    // One whose ML-DSA key this device keeps starts none here without it (#228).
+    if (!(await this.startHolds(contact, message, this.ownEndpoint?.id ?? ''))) return { kind: 'refused', reason: 'unsigned' };
     const now = Date.now();
     const endpoints = was?.conversations.length ? contact.endpoints?.map((w) => (w.conversations.length > 0 ? { ...w, again: now } : w)) : contact.endpoints;
     const direct: Way = {
@@ -4723,6 +4911,8 @@ export class E2E {
       return { kind: 'refused', reason: 'unknown' };
     }
     if (way.seen.includes(id)) return { kind: 'refused', reason: 'replay' };
+    // One whose ML-DSA key this device keeps: only signed by that endpoint's own (#228).
+    if (contact.pqKey && !(await this.endpointStartHolds(contact, identity, message, this.ownEndpoint?.id ?? ''))) return { kind: 'refused', reason: 'unsigned' };
     // What goes to it goes in the one it started, which it has: none is to start again.
     const { again: _again, ...kept } = way;
     const moved: Way = {
@@ -4769,7 +4959,10 @@ export class E2E {
     const known = this.find(acct);
     // One who knows this chat by another identity hears nothing of its devices, nor these of theirs.
     if (known?.ownIdentity) return unknown;
-    const later = !known?.list || body.n > known.list.n;
+    // One whose ML-DSA key this chat keeps (#228): an endpoint of the list held, with the key its
+    // post-quantum half gave it, which signed this start; no later list is taken from it.
+    if (known?.pqKey && !(await this.endpointStartHolds(known, endpoint, message, this.identityHex()))) return { kind: 'refused', reason: 'unsigned' };
+    const later = !known?.pqKey && (!known?.list || body.n > known.list.n);
     const list = later ? { b: message.dl!.b, s: message.dl!.s, n: body.n } : known!.list!;
     const ways = later ? waysFor(known?.endpoints, body.d, message.dl!.r, (x) => this.isAccount(x)) : (known?.endpoints ?? []);
     const way = ways.find((w) => w.id === endpoint);
@@ -4790,7 +4983,8 @@ export class E2E {
     const packetKey = this.ownPacketKey({ identity: acct, packetKey: '' });
     // Their account's own conversation, started now, as with newer prekeys (startedAgain): its
     // first message says nothing of where this chat reads, which what goes after it says.
-    const first: Message = { from: '', relay: '', relayKey: '', text: '', tag: '', erase: null, timer: null, timerAt: 0, lasts: 0, got: [], read: [], voice: null, file: null, ...SAYS_NOTHING, call: null, group: null, pk: packetKey, ...this.saysDevices(undefined), fa: firstAt() };
+    const fa = firstAt();
+    const first: Message = { from: '', relay: '', relayKey: '', text: '', tag: '', erase: null, timer: null, timerAt: 0, lasts: 0, got: [], read: [], voice: null, file: null, ...SAYS_NOTHING, call: null, group: null, pk: packetKey, ...this.saysDevices(undefined), fa, ...(known ? await this.signedStart(acct, fa) : {}) };
     const started = await core.startConversation(this.account, bundle, encodeMessage(first));
     const timing = timerOf(message, undefined);
     const contact: Contact = {
@@ -4883,34 +5077,61 @@ export class E2E {
   // that knows nothing of them (an Erevos before, or theirs moved into or out of hidden chats): what
   // was kept of their devices goes, and nothing more goes to those.
   private async heardOf(contact: Contact, message: Message): Promise<Partial<Contact>> {
-    if (message.dv === undefined) return { dv: undefined, dvAt: undefined, list: undefined, endpoints: undefined, direct: undefined, listSent: undefined, listGiven: undefined, calls: undefined };
+    if (message.dv === undefined) return { dv: undefined, dvAt: undefined, list: undefined, endpoints: undefined, direct: undefined, listSent: undefined, listGiven: undefined, calls: undefined, listKeys: undefined, listWait: undefined, pqWait: undefined, pqListGiven: undefined };
     const learned: Partial<Contact> = { dv: message.dv, calls: message.cl === 1 ? true : undefined };
     // The first time they speak of devices here, or the first time since this is kept: a first list
     // is measured against it (#187, lib/device-list.ts knownSince).
     learned.dvAt = knownSince(contact, Date.now());
     // They hold an older list than they said: given it again.
     if (contact.dv !== undefined && message.dv < contact.dv) Object.assign(learned, { listSent: 0, listGiven: undefined });
+    // The post-quantum half of their list (#228), kept until it is checked with the list it is of
+    // (listPqTaken): one of a list older than the one held says nothing.
+    if (message.dq && message.dq.n >= (contact.list?.n ?? 0) && message.dq.n >= (contact.pqWait?.n ?? 0)) learned.pqWait = message.dq;
     if (!message.dl) return learned;
     const bundles = [...(message.ak ? [fromBase64Url(message.ak)] : []), ...(contact.bundle ? [fromBase64(contact.bundle)] : [])];
     for (const bundle of bundles) {
       const body = await verifyList(bundle, contact.identity, message.dl, contact.list?.n ?? 0).catch(() => null);
       if (!body) continue;
       if (body === 'same') learned.endpoints = withRoutes(contact.endpoints, message.dl.r);
-      else {
-        learned.list = { b: message.dl.b, s: message.dl.s, n: body.n };
-        // An endpoint replaced: they linked or unlinked a device (#187). Their chat says so until seen.
-        // A first list is a change only when signed well after this phone first heard them speak of
-        // devices: their first device linked since. One they already had when the chat began, which
-        // comes in a message after their first, is none (FABLE! φ1); nor one after `dv` went.
-        if (contact.list ? devicesChanged(contact.list, body) : firstListIsNew(contact.dvAt, body.n)) learned.devicesAt = Date.now();
-        // An entry that names an account, this one or a contact's, is none of their endpoints.
-        learned.endpoints = waysFor(contact.endpoints, body.d, message.dl.r, (id) => this.isAccount(id));
-      }
+      // One whose ML-DSA key this chat keeps: a later list waits for its post-quantum half, as a
+      // computer that breaks Ed25519 could sign one of its own (#228).
+      else if (contact.pqKey) {
+        if (body.n > (contact.listWait?.n ?? 0)) learned.listWait = { b: message.dl.b, s: message.dl.s, n: body.n, ...(message.dl.r ? { r: message.dl.r } : {}) };
+      } else Object.assign(learned, this.listTaken(contact, message.dl, body), { listKeys: undefined });
       // On a linked device, where no conversation starts with it, the bundle that holds is kept here.
       if (this.link?.through) learned.bundle = toBase64(bundle);
       break;
     }
     return learned;
+  }
+
+  // A later list of a contact's account, taken: the list held, and the ways to the endpoints it names.
+  private listTaken(contact: Contact, dl: Pick<DeviceList, 'b' | 's' | 'r'>, body: ListBody): Partial<Contact> {
+    const learned: Partial<Contact> = { list: { b: dl.b, s: dl.s, n: body.n } };
+    // An endpoint replaced: they linked or unlinked a device (#187). Their chat says so until seen.
+    // A first list is a change only when signed well after this phone first heard them speak of
+    // devices: their first device linked since. One they already had when the chat began, which
+    // comes in a message after their first, is none (FABLE! φ1); nor one after `dv` went.
+    if (contact.list ? devicesChanged(contact.list, body) : firstListIsNew(contact.dvAt, body.n)) learned.devicesAt = Date.now();
+    // An entry that names an account, this one or a contact's, is none of their endpoints.
+    learned.endpoints = waysFor(contact.endpoints, body.d, dl.r, (id) => this.isAccount(id));
+    return learned;
+  }
+
+  // With a contact's ML-DSA key kept (#228): the post-quantum half of their list that came
+  // (`pqWait`), checked with the list it is of: the one that waited for it (`listWait`), taken now,
+  // or the one held, as one given before their key was kept; with the keys of its endpoints.
+  private async listPqTaken(contact: Contact): Promise<Partial<Contact>> {
+    const pq = contact.pqWait;
+    if (!pq || !contact.pqKey) return {};
+    const waiting = contact.listWait?.n === pq.n ? contact.listWait : null;
+    const list = waiting ?? (contact.list?.n === pq.n ? contact.list : null);
+    if (!list) return {};
+    const keys = await verifyListPq(contact.pqKey, list, pq).catch(() => null);
+    if (!keys) return { pqWait: undefined };
+    const body = bodyOf(list);
+    if (!waiting || !body) return { listKeys: keys, pqWait: undefined };
+    return { ...this.listTaken(contact, waiting, body), listKeys: keys, listWait: undefined, pqWait: undefined };
   }
 
   // Remembers which way one of a contact's messages came, by its tag ('' for their account).
@@ -4938,6 +5159,15 @@ export class E2E {
     return { kind: 'message', identity, text, tag, added, request, erase, got, read, voice, file, online, ask, seen, call, group, quiet, due, sent, re, react, more, from, twice: twice || gone, ...timing, ...(message.un ? { unheard: message.un } : {}) };
   }
 
+  // A contact's ML-DSA key (`qk`, #228), given in their account's conversation, which only that
+  // account could be in: kept the first time it holds for their identity, and never replaced, so a
+  // computer that breaks X25519 later cannot put its own in its place.
+  private async keptKey(contact: Contact, message: Message): Promise<Pick<Contact, 'pqKey'> | null> {
+    if (!message.qk || contact.pqKey || !core.canSignPq()) return null;
+    const key = await core.pqKeyOf(fromHex(contact.identity), fromBase64Url(message.qk)).catch(() => null);
+    return key ? { pqKey: toBase64(key) } : null;
+  }
+
   // A contact's newer prekeys (`ak`), given in their conversation: kept, and a new conversation
   // started with them at once, with nothing in it. Its first packet goes on its own, through the
   // relay (`renew`, see `pending`), and nothing waits for it: this chat goes on sending in the one it
@@ -4957,7 +5187,8 @@ export class E2E {
       return null;
     }
     if (toBase64(bundle) === contact.bundle) return null;
-    const first = { from: '', relay: '', relayKey: '', text: '', tag: '', erase: null, timer: null, timerAt: 0, lasts: 0, got: [], read: [], voice: null, file: null, ...SAYS_NOTHING, call: null, group: null, pk: this.ownPacketKey(contact), ...this.saysDevices(contact), fa: firstAt() };
+    const fa = firstAt();
+    const first = { from: '', relay: '', relayKey: '', text: '', tag: '', erase: null, timer: null, timerAt: 0, lasts: 0, got: [], read: [], voice: null, file: null, ...SAYS_NOTHING, call: null, group: null, pk: this.ownPacketKey(contact), ...this.saysDevices(contact), fa, ...(await this.signedStart(contact.identity, fa, moved)) };
     // One that cannot start leaves their conversation as it is, as startAnew does, and the message is taken.
     const started = await (moved ? moved.start(bundle, encodeMessage(first)) : core.startConversation(this.account, bundle, encodeMessage(first))).catch(() => null);
     if (!started) return null;
@@ -5066,7 +5297,10 @@ export class E2E {
     const account = !given && (!way || direct);
     const renewed = account && !way ? await this.startedAgain(updated, message) : null;
     const learned = account && this.partOf(updated) ? await this.heardOf(updated, message) : null;
-    const { contact: took, twice } = tookIn(this.seenIn(this.phonedIn(smallIn(namedIn({ ...updated, ...renewed, ...learned }, message), message), message), message), message, this.link?.through === true);
+    const pinned = account ? await this.keptKey(updated, message) : null;
+    const merged = { ...updated, ...renewed, ...learned, ...pinned };
+    const withPq = account ? { ...merged, ...(await this.listPqTaken(merged)) } : merged;
+    const { contact: took, twice } = tookIn(this.seenIn(this.phonedIn(smallIn(namedIn(withPq, message), message), message), message), message, this.link?.through === true);
     const next = heardBack(withShots(cameThrough(took, message), timing.shots), message, !given && !way && !this.link?.through);
     await this.save(this.withContact(next));
     if (next.list && next.list.n !== contact.list?.n) await this.retryUnverified(contact.identity);

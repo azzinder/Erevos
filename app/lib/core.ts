@@ -80,6 +80,10 @@ export interface Core {
    *  linked devices that work with the primary off (docs/multi-device.md). */
   accountSign?(account: Uint8Array, context: Uint8Array, message: Uint8Array): Promise<Uint8Array>;
   bundleVerify?(bundle: Uint8Array, context: Uint8Array, message: Uint8Array, signature: Uint8Array): Promise<Uint8Array>;
+  accountSignPq?(account: Uint8Array, context: Uint8Array, message: Uint8Array): Promise<Uint8Array>;
+  accountPqKey?(account: Uint8Array): Promise<Uint8Array>;
+  pqKeyOf?(identity: Uint8Array, statement: Uint8Array): Promise<Uint8Array>;
+  pqVerify?(key: Uint8Array, context: Uint8Array, message: Uint8Array, signature: Uint8Array): Promise<Uint8Array>;
   accountBind?(account: Uint8Array): Promise<Uint8Array>;
   bundleBound?(bundle: Uint8Array, signature: Uint8Array): Promise<Uint8Array>;
   /** Coupons for a token on a second relay (crates/erevos-core/src/coupon.rs): missing in a build made before them. */
@@ -571,6 +575,45 @@ export async function bundleVerify(bundle: Uint8Array, context: string, message:
   if (!it.bundleVerify) throw new NoCoreError();
   const identity = await it.bundleVerify(bundle, utf8(context), message, signature).catch(() => null);
   return identity?.length === 32 ? identity : null;
+}
+
+/** Whether the core has the post-quantum half of an account's signatures (ML-DSA, #228): a core from before has not. */
+export function canSignPq(): boolean {
+  return typeof core?.accountSignPq === 'function' && typeof core?.accountPqKey === 'function' && typeof core?.pqKeyOf === 'function' && typeof core?.pqVerify === 'function';
+}
+
+/** The account's ML-DSA signature of `message` under `context`, beside accountSign's (#228). */
+export function accountSignPq(account: Uint8Array, context: string, message: Uint8Array): Promise<Uint8Array> {
+  const it = need();
+  if (!it.accountSignPq) throw new NoCoreError();
+  return it.accountSignPq(account, utf8(context), message);
+}
+
+/** The account's ML-DSA key, signed by itself for the account's identity, for its contacts to keep (pqKeyOf). */
+export function accountPqKey(account: Uint8Array): Promise<Uint8Array> {
+  const it = need();
+  if (!it.accountPqKey) throw new NoCoreError();
+  return it.accountPqKey(account);
+}
+
+/**
+ * The ML-DSA key a key statement (accountPqKey) of the account whose identity is `identity` gives,
+ * when it signed itself for that identity, or null. Only a statement that came inside a conversation
+ * with that identity says it is that account's.
+ */
+export async function pqKeyOf(identity: Uint8Array, statement: Uint8Array): Promise<Uint8Array | null> {
+  const it = need();
+  if (!it.pqKeyOf) throw new NoCoreError();
+  const key = await it.pqKeyOf(identity, statement).catch(() => null);
+  return key && key.length > 0 ? key : null;
+}
+
+/** Whether `key` (from pqKeyOf) signed `message` under `context` (accountSignPq). */
+export async function pqVerify(key: Uint8Array, context: string, message: Uint8Array, signature: Uint8Array): Promise<boolean> {
+  const it = need();
+  if (!it.pqVerify) throw new NoCoreError();
+  const answer = await it.pqVerify(key, utf8(context), message, signature).catch(() => null);
+  return answer?.length === 1 && answer[0] === 1;
 }
 
 /** Whether the core can say an account's bundle is its own identity's, and check that (docs/multi-device.md, S5): a core from before cannot. */

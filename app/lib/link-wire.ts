@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { checkedAvatar, checkedBlocked, checkedSpare, cleanName, isNostrRelay, isRelay, isRelayKey, isTimer, MAX_BLOCKED, MAX_NOSTR_RELAYS, type Avatar, type Blocked, type Contact, type Spare } from '../lock/e2e-data';
+import { checkedAvatar, checkedBlocked, checkedSpare, cleanName, isNostrRelay, isRelay, isRelayKey, isTimer, MAX_BLOCKED, MAX_NOSTR_RELAYS, PQ_KEY_CHARS, type Avatar, type Blocked, type Contact, type Spare } from '../lock/e2e-data';
 import { MAX_GROUP_MESSAGES, type Group, type GroupMarks, type GroupMessage, type GroupParts } from '../lock/group-data';
 import { isIdList } from '../lock/attachment-files';
 import { isReactionEmoji, isTag, type Mark, type Parts as ChatParts } from '../lock/history';
@@ -96,9 +96,9 @@ export type Envelope =
   | { k: 'groups'; list: GroupMirror[]; gone: string[]; entries: GroupEntry[]; all?: true }
   | { k: 'group'; id: string; ask: GroupAsk }
   | { k: 'changed'; chats: ChatChange[]; groups: GroupChange[]; whole: WholeGroup[] }
-  | { k: 'endpoint'; bundle: string; ek?: string }
+  | { k: 'endpoint'; bundle: string; ek?: string; qk?: string }
   | { k: 'list'; list: DeviceList; ak: string; real?: string[]; routes?: Record<string, Place>; ab?: string; ap?: Pass }
-  | { k: 'way'; c: string; dv?: number; list?: DeviceList }
+  | { k: 'way'; c: string; dv?: number; list?: DeviceList; qk?: string; lk?: Record<string, string> }
   | { k: 'came'; c: string; got: string[] }
   | ({ k: 'accounts' } & GivenAccounts)
   | { k: 'notes'; list: NoteSaid[]; gone: { id: string; v: number }[]; keep?: true }
@@ -532,7 +532,7 @@ function checkedEnvelope(v: Json): Envelope | null {
       return chats.length + groups.length + whole.length > 0 ? { k: 'changed', chats, groups, whole } : null;
     }
     case 'endpoint':
-      return isBundle(v.bundle) ? { k: 'endpoint', bundle: v.bundle, ...(isRelayKey(v.ek) ? { ek: v.ek } : {}) } : null;
+      return isBundle(v.bundle) ? { k: 'endpoint', bundle: v.bundle, ...(isRelayKey(v.ek) ? { ek: v.ek } : {}), ...(typeof v.qk === 'string' && v.qk.length === 7015 && /^[A-Za-z0-9_-]+$/.test(v.qk) ? { qk: v.qk } : {}) } : null;
     case 'list': {
       const list = checkedList(v.list);
       if (!list || !isBundle(v.ak)) return null;
@@ -553,7 +553,10 @@ function checkedEnvelope(v: Json): Envelope | null {
     case 'way': {
       if (!isHex(v.c, 64)) return null;
       const list = v.list !== undefined ? checkedList(v.list) : null;
-      return { k: 'way', c: v.c, ...(Number.isSafeInteger(v.dv) && (v.dv as number) >= 0 ? { dv: v.dv as number } : {}), ...(list ? { list } : {}) };
+      // The contact's ML-DSA key as the phone keeps it, and those of their endpoints (#228).
+      const qk = typeof v.qk === 'string' && v.qk.length === PQ_KEY_CHARS && /^[A-Za-z0-9+/=]+$/.test(v.qk) ? v.qk : undefined;
+      const lk = isObject(v.lk) ? Object.fromEntries(Object.entries(v.lk).filter(([id, key]) => isHex(id, 64) && typeof key === 'string' && key.length === 2603 && /^[A-Za-z0-9_-]+$/.test(key)).slice(0, MAX_LISTED)) : {};
+      return { k: 'way', c: v.c, ...(Number.isSafeInteger(v.dv) && (v.dv as number) >= 0 ? { dv: v.dv as number } : {}), ...(list ? { list } : {}), ...(qk ? { qk } : {}), ...(Object.keys(lk).length > 0 ? { lk: lk as Record<string, string> } : {}) };
     }
     case 'came': {
       const got = Array.isArray(v.got) ? v.got.filter(isTag).slice(0, MAX_CAME) : [];
@@ -636,13 +639,17 @@ function checkedEnvelope(v: Json): Envelope | null {
  * with no `dv`, they know nothing of devices now: what was kept of theirs goes, with this device's
  * own way to their account.
  */
-export function withWay(contact: Contact, said: { dv?: number; list?: DeviceList }): Contact {
-  const { dv: _dv, list: _list, endpoints: _endpoints, direct: _direct, ...plain } = contact;
+export function withWay(contact: Contact, said: { dv?: number; list?: DeviceList; qk?: string; lk?: Record<string, string> }): Contact {
+  // The contact's ML-DSA key the phone keeps (#228): kept here too, once, for good, as there.
+  const pinned = !contact.pqKey && said.qk ? { ...contact, pqKey: said.qk } : contact;
+  const { dv: _dv, list: _list, endpoints: _endpoints, direct: _direct, listKeys: _keys, listWait: _wait, pqWait: _pq, ...plain } = pinned;
   if (said.dv === undefined) return plain;
+  // Their endpoints' keys, as the post-quantum half of the list the phone took gave them.
+  const keys = said.lk ? { listKeys: said.lk } : {};
   const body = said.list ? bodyOf(said.list) : null;
-  if (!said.list || !body || body.a !== contact.identity || body.n < (contact.list?.n ?? 0)) return { ...contact, dv: said.dv };
-  if (body.n === contact.list?.n) return { ...contact, dv: said.dv, endpoints: withRoutes(contact.endpoints, said.list.r) };
-  return { ...contact, dv: said.dv, list: { b: said.list.b, s: said.list.s, n: body.n }, endpoints: waysFor(contact.endpoints, body.d, said.list.r) };
+  if (!said.list || !body || body.a !== contact.identity || body.n < (contact.list?.n ?? 0)) return { ...pinned, dv: said.dv };
+  if (body.n === contact.list?.n) return { ...pinned, dv: said.dv, endpoints: withRoutes(contact.endpoints, said.list.r), ...keys };
+  return { ...pinned, dv: said.dv, list: { b: said.list.b, s: said.list.s, n: body.n }, endpoints: waysFor(contact.endpoints, body.d, said.list.r), listKeys: said.lk };
 }
 
 /**
@@ -651,12 +658,15 @@ export function withWay(contact: Contact, said: { dv?: number; list?: DeviceList
  * it, said with that relay (`relay`), and the key the primary seals for it with, which seals for it
  * from any of this account's devices.
  */
-export function wayOf(contact: Contact, relay: string): { dv: number; list?: DeviceList } | null {
-  if (contact.dv === undefined) return null;
+export function wayOf(contact: Contact, relay: string): { dv?: number; list?: DeviceList; qk?: string; lk?: Record<string, string> } | null {
+  // With the contact's ML-DSA key (#228), and their endpoints' as the list's half gave them.
+  const qk = contact.pqKey ? { qk: contact.pqKey } : {};
+  if (contact.dv === undefined) return contact.pqKey ? qk : null;
+  const lk = contact.list && contact.listKeys ? { lk: contact.listKeys } : {};
   const r = Object.fromEntries(
     (contact.endpoints ?? []).filter((w) => w.sender && (w.relay || relay)).map((w) => [w.id, { s: w.sender, relay: w.relay || relay, rk: w.relayKey, ...(w.sealTo ? { pk: w.sealTo } : {}) }]),
   );
-  return { dv: contact.dv, ...(contact.list ? { list: { b: contact.list.b, s: contact.list.s, ...(Object.keys(r).length > 0 ? { r } : {}) } } : {}) };
+  return { dv: contact.dv, ...(contact.list ? { list: { b: contact.list.b, s: contact.list.s, ...(Object.keys(r).length > 0 ? { r } : {}) } } : {}), ...qk, ...lk };
 }
 
 /** A group's member as said, checked: null when it is not one. */

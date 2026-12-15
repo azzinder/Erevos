@@ -118,6 +118,13 @@ fn packets_between_two_people_never_panic() {
     never_panics("bundle_verify", &alice_link, 2, |b| drop(bundle_verify(b, b"devices", b"list", &signature)));
     never_panics("bundle_verify signature", &signature, 3, |b| drop(bundle_verify(&alice_link, b"devices", b"list", b)));
     never_panics("bundle_bound", &bound, 4, |b| drop(bundle_bound(&alice_link, b)));
+    let statement = account_pq_key(&alice).unwrap();
+    let alice_id = account_identity(&alice).unwrap();
+    let key = pq_key_of(&alice_id, &statement).unwrap();
+    let post = account_sign_pq(&alice, b"devices", b"list").unwrap();
+    never_panics("pq_key_of", &statement, 40, |b| drop(pq_key_of(&alice_id, b)));
+    never_panics("pq_verify key", &key, 41, |b| drop(pq_verify(b, b"devices", b"list", &post)));
+    never_panics("pq_verify signature", &post, 42, |b| drop(pq_verify(&key, b"devices", b"list", b)));
     never_panics("conversation_accept", &started[1], 5, |b| drop(conversation_accept(&bob, b)));
     never_panics("conversation_accept_any", &started[1], 6, |b| drop(conversation_accept_any(&bob, &kept, b)));
     never_panics("conversation_accept_any prekeys", &kept, 7, |b| drop(conversation_accept_any(&bob, b, &started[1])));

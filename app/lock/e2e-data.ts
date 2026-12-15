@@ -131,6 +131,23 @@ export type Contact = {
   bundleAt?: number;
   /** When the newest prekeys this chat gave them were made (`E2EData.prekeys`, ms), or 0. */
   bundleSent?: number;
+  /** Their ML-DSA key (base64), as their key statement gave it inside their conversation the first
+   *  time (lib/e2e.ts Message.qk, #228), checked against their bundle and kept for good: from then
+   *  on a conversation they start says its start signed by it (Message.fq), and their device lists
+   *  come with its signature too. Missing until they give one (an Erevos before). */
+  pqKey?: string;
+  /** This chat gave them its own ML-DSA key (Message.qk). */
+  pqGiven?: true;
+  /** The ML-DSA key of each endpoint of their list held (`list`), by identity, base64url, as the
+   *  post-quantum half of that list gave them (lib/device-list.ts ListPq): with `pqKey`, a
+   *  conversation one of them starts is taken only signed by its own. */
+  listKeys?: Record<string, string>;
+  /** With `pqKey`: a later list of theirs, checked with their Ed25519 key, that waits for its
+   *  post-quantum half (`pqWait`) before it takes the place of `list`; and that half, come first. */
+  listWait?: TheirList & { r?: Record<string, Route> };
+  pqWait?: ListPq;
+  /** The `n` of this account's list whose post-quantum half this chat gave them last. */
+  pqListGiven?: number;
   /** The first packet of a conversation started here with their newer prekeys, base64, until the
    *  relay has taken it. Nothing waits for it: it goes on its own. */
   renew?: string;
@@ -643,7 +660,7 @@ export function checkedAvatar(value: unknown): Avatar | null {
  * and which of its endpoints are the devices' (`real`, hex): the others only fill its places. Only
  * the account's own devices know which.
  */
-export type OwnList = { b: string; s: string; n: number; real: string[]; r?: Record<string, Route>; q?: Record<string, string>; rAt?: number; restore?: string; cut?: number; qWas?: OldFiller[] };
+export type OwnList = { b: string; s: string; n: number; real: string[]; r?: Record<string, Route>; q?: Record<string, string>; rAt?: number; restore?: string; cut?: number; qWas?: OldFiller[]; pq?: ListPq };
 
 /**
  * A queue a place that fills the list read on before the phone's own queue moved for a contact
@@ -699,7 +716,7 @@ export const MAX_BACK = 8;
 
 /** A linked device's own endpoint (docs/multi-device.md) as others know it: its identity, hex, and its bundle, base64url. */
 /** A linked device's endpoint: its identity (hex) and bundle (base64url), and what the key each contact seals what they send it with for the relay is drawn from (`ek`, base64url, lib/sealed-packet.ts entryKey), which a device from before does not say. */
-export type Endpoint = { id: string; bundle: string; ek?: string };
+export type Endpoint = { id: string; bundle: string; ek?: string; qk?: string };
 
 export type E2EData = {
   /** The account's secret keys, base64. Empty until the chat first opens. */
@@ -795,7 +812,14 @@ export type E2EData = {
    *  queues from before a backup was put back): read until their time, then deleted on the relay,
    *  the oldest first. Missing when none. */
   gone?: OldMine[];
+  /** Those given this chat's ML-DSA key (#228), as a hash of each identity (toldOf), kept when a
+   *  contact is deleted: one added again keeps that key, and takes a start from here only signed by
+   *  it. Missing when none. */
+  pqTold?: string[];
 };
+
+/** The most kept in E2EData.pqTold, the oldest let go first. */
+export const MAX_PQ_TOLD = 2000;
 
 export type Prekeys = { secret: string; bundle: string; at: number };
 
@@ -823,8 +847,31 @@ export function cleanName(text: string): string {
 
 const isText = (v: unknown): v is string => typeof v === 'string';
 const isBase64 = (v: unknown): v is string => isText(v) && /^[A-Za-z0-9+/]*={0,2}$/.test(v);
+// An ML-DSA-65 key (1952 bytes), base64 (Contact.pqKey).
+export const PQ_KEY_CHARS = 2604;
 const isHex = (v: unknown): v is string => isText(v) && /^([0-9a-f]{2})*$/.test(v);
 const isBase64Url = (v: unknown, most: number): v is string => isText(v) && v.length > 0 && v.length <= most && /^[A-Za-z0-9_-]+$/.test(v);
+
+/**
+ * The post-quantum half of an account's device list (#228, lib/device-list.ts signListPq): its
+ * number (`n`), each endpoint's ML-DSA key in the list's order (`k`, base64url) and the account's
+ * ML-DSA signature of the two (`q`, base64url). A contact who keeps the account's key takes a list
+ * only with it, and from an endpoint starts only signed by that endpoint's key.
+ */
+export type ListPq = { n: number; k: string[]; q: string };
+
+// As lib/device-list.ts MAX_LISTED: the places in a list (checks/device-list.check.ts says they agree).
+export const PQ_LISTED_MOST = 4;
+
+/** A list's post-quantum half as said, its shape checked (not its signature): null when it is not one. */
+export function checkedListPq(value: unknown): ListPq | null {
+  const v = (value ?? {}) as Partial<Record<keyof ListPq, unknown>>;
+  if (!Number.isSafeInteger(v.n) || (v.n as number) <= 0 || !Array.isArray(v.k) || v.k.length === 0 || v.k.length > PQ_LISTED_MOST) return null;
+  // An ML-DSA-65 signature, 3309 bytes, and keys of 1952 bytes, base64url.
+  if (!isBase64Url(v.q, 4412) || v.q.length !== 4412) return null;
+  const k = v.k.filter((key): key is string => isBase64Url(key, 2603) && key.length === 2603);
+  return k.length === v.k.length ? { n: v.n as number, k, q: v.q } : null;
+}
 /** A relay address as contact links give it. */
 export const isRelay = (v: unknown): v is string => isText(v) && v.length <= 512 && /^wss?:\/\/[^\s/?#]+(\/[^\s]*)?$/i.test(v);
 /** A relay's public key for sealed sends: 32 bytes, base64url without padding. */
@@ -879,6 +926,12 @@ function checkedContact(value: unknown): Contact | null {
     ...(isTime(v.firstAt) && v.firstAt > 0 ? { firstAt: v.firstAt } : {}),
     ...(isBase64(v.bundle) && v.bundle ? { bundle: v.bundle, ...(isTime(v.bundleAt) && v.bundleAt > 0 ? { bundleAt: v.bundleAt } : {}) } : {}),
     ...(isTime(v.bundleSent) ? { bundleSent: v.bundleSent } : {}),
+    ...(isBase64(v.pqKey) && v.pqKey.length === PQ_KEY_CHARS ? { pqKey: v.pqKey } : {}),
+    ...(v.pqGiven === true ? { pqGiven: true as const } : {}),
+    ...(checkedKeys(v.listKeys) ? { listKeys: checkedKeys(v.listKeys)! } : {}),
+    ...(checkedTheirList(v.listWait) ? { listWait: { ...checkedTheirList(v.listWait)!, ...(checkedList2Routes(v.listWait)) } } : {}),
+    ...(checkedListPq(v.pqWait) ? { pqWait: checkedListPq(v.pqWait)! } : {}),
+    ...(isCount(v.pqListGiven) && v.pqListGiven > 0 ? { pqListGiven: v.pqListGiven } : {}),
     ...(isBase64(v.renew) && v.renew ? { renew: v.renew } : {}),
     ...(isTime(v.restartedAt) && v.restartedAt > 0 ? { restartedAt: v.restartedAt } : {}),
     ...(isTime(v.unheard) && v.unheard > 0 ? { unheard: v.unheard } : {}),
@@ -1002,6 +1055,25 @@ function checkedTook(value: unknown): Took | null {
   return { t: v.t, at: tookDay(v.at), ...(parts ? { p: parts } : {}), ...(v.two === true ? { two: true as const } : {}) };
 }
 
+// Endpoints' ML-DSA keys by identity (Contact.listKeys), checked: null when none holds.
+function checkedKeys(value: unknown): Record<string, string> | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const out = Object.fromEntries(Object.entries(value).filter(([id, key]) => isHex(id) && id.length === 64 && isBase64Url(key, 2603) && key.length === 2603).slice(0, MAX_REAL));
+  return Object.keys(out).length > 0 ? out : null;
+}
+
+// Where the endpoints of a list that waits read (Contact.listWait `r`), checked.
+function checkedList2Routes(value: unknown): { r?: Record<string, Route> } {
+  const v = (value ?? {}) as { r?: unknown };
+  if (!v.r || typeof v.r !== 'object') return {};
+  const r: Record<string, Route> = {};
+  for (const [id, route] of Object.entries(v.r).slice(0, MAX_REAL)) {
+    const checked = isHex(id) && id.length === 64 ? checkedRoute(route) : null;
+    if (checked) r[id] = checked;
+  }
+  return Object.keys(r).length > 0 ? { r } : {};
+}
+
 function checkedTheirList(value: unknown): TheirList | null {
   const v = (value ?? {}) as Partial<Record<keyof TheirList, unknown>>;
   return isBase64Url(v.b, MAX_LIST) && isBase64Url(v.s, 128) && isCount(v.n) && v.n > 0 ? { b: v.b, s: v.s, n: v.n } : null;
@@ -1082,6 +1154,7 @@ function checkedList(value: unknown): OwnList | null {
     ...(isTime(v.rAt) && v.rAt > 0 ? { rAt: v.rAt } : {}),
     ...(isText(v.restore) && v.restore ? { restore: v.restore } : {}),
     ...(isCount(v.cut) && v.cut > 0 ? { cut: v.cut } : {}),
+    ...(checkedListPq(v.pq)?.n === v.n ? { pq: checkedListPq(v.pq)! } : {}),
     ...(qWas.length > 0 ? { qWas } : {}),
   };
 }
@@ -1160,6 +1233,7 @@ function checked(value: unknown): E2EData {
     ...(checkedNostrKey(v.nostrLink) ? { nostrLink: checkedNostrKey(v.nostrLink)! } : {}),
     ...(Array.isArray(v.ready) && v.ready.length > 0 ? { ready: v.ready.map(checkedReady).filter((r): r is Ready => r !== null).slice(-MAX_READY) } : {}),
     ...(Array.isArray(v.gone) && v.gone.length > 0 ? { gone: v.gone.map(checkedOldMine).filter((g): g is OldMine => g !== null).slice(-MAX_GONE) } : {}),
+    ...(Array.isArray(v.pqTold) && v.pqTold.some((h) => isHex(h) && h.length === 32) ? { pqTold: v.pqTold.filter((h): h is string => isHex(h) && h.length === 32).slice(-MAX_PQ_TOLD) } : {}),
   };
 }
 

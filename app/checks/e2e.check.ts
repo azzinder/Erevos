@@ -12,10 +12,10 @@ import { createRequire } from 'node:module';
 import { test } from 'node:test';
 
 import { contactLink, parseContact } from '../lib/contact-code';
-import { accountBundle, accountIdentity, accountSign, bundleVerify, canPq, canSign, isHeld, newAccount, pqOn, seal as coreSeal, setCore, type Core } from '../lib/core';
-import { fromBase64, fromBase64Url, randomBytes, setHardCost, toHex, utf8Encode } from '../lib/crypto';
+import { accountBundle, accountIdentity, accountPqKey, accountSign, accountSignPq, bundleVerify, canPq, canSign, canSignPq, isHeld, newAccount, pqKeyOf, pqOn, pqVerify, seal as coreSeal, setCore, type Core } from '../lib/core';
+import { fromBase64, fromBase64Url, fromHex, randomBytes, setHardCost, toHex, utf8Encode } from '../lib/crypto';
 import { qrRows } from '../lib/qr';
-import { BlockedContactError, closedUntold, E2E, KEYS_LAST, NoKeyError, ONLINE, OPEN_EVERY, OPEN_RECENT, ONLINE_AFTER_WRITE, AGAIN_WITHIN, OwnCodeError, PREKEYS_EVERY, RESTART_AGAIN, staleFirst, toBase64Url, type Received } from '../lib/e2e';
+import { BlockedContactError, closedUntold, E2E, KEYS_LAST, NoKeyError, ONLINE, OPEN_EVERY, OPEN_RECENT, ONLINE_AFTER_WRITE, AGAIN_WITHIN, OwnCodeError, PREKEYS_EVERY, RESTART_AGAIN, staleFirst, START_CONTEXT, startSaid, toBase64Url, type Received } from '../lib/e2e';
 import { onShownEnded, placeSeenKey, placeShown, shownAt, spaceSeenKey, spaceShown } from '../lib/last-seen';
 import { giveLinkedName } from '../lib/linked-name';
 import { tookOf } from '../lib/queue-move';
@@ -294,6 +294,65 @@ t('a contact given newer prekeys starts a new conversation with them, and both m
   assert.equal(kept.contacts[0].conversations.length, 2);
   // The safety number stays the same.
   assert.equal(await alice.e2e.safetyNumber(bobId), await bob.e2e.safetyNumber(aliceId));
+});
+
+t('each keeps the ML-DSA key the other gives in their conversation, for good, and takes a conversation the other starts only signed by it (#228)', async () => {
+  assert.equal(canSignPq(), true);
+  const alice = await chat('space', 0);
+  const bob = await chat('space', 1);
+  const { identity: bobId } = await alice.e2e.addContact(bob.code, alice.from);
+  const hello = message(await bob.e2e.receive(alice.e2e.pending()[0].first));
+  await alice.e2e.firstSent(bobId);
+  const aliceId = hello.identity;
+  // A start as Bob's account that says no signature, as from an Erevos before.
+  const unsigned = (fa: number) => utf8Encode(JSON.stringify({ from: '', text: '', fa, zp: 1, pw: 1 }));
+  assert.equal(alice.e2e.record(bobId)!.pqKey, undefined);
+  // A request is given no key; once accepted, each is given the other's in their conversation, once.
+  assert.equal(bob.e2e.keysDue().includes(aliceId), false);
+  await bob.e2e.acceptRequest(aliceId);
+  const fromAlice = await alice.e2e.seal(bobId, '', alice.from, { keys: true });
+  await alice.e2e.keysGiven(bobId);
+  assert.equal(alice.e2e.record(bobId)!.pqGiven, true);
+  assert.equal(alice.e2e.keysDue().includes(bobId), false);
+  await bob.e2e.receive(fromAlice.packet);
+  assert.equal(fromBase64(bob.e2e.record(aliceId)!.pqKey!).length, 1952);
+  // Bob's key comes with his newer prekeys, and Alice starts a new conversation with them at
+  // once, signed by her key, which Bob, holding it, takes.
+  const fromBob = await bob.e2e.seal(aliceId, '', bob.from, { keys: true });
+  await bob.e2e.keysGiven(aliceId);
+  await alice.e2e.receive(fromBob.packet);
+  const bobKey = alice.e2e.record(bobId)!.pqKey!;
+  assert.equal(fromBase64(bobKey).length, 1952);
+  const [renew] = alice.e2e.pending();
+  assert.equal(renew.identity, bobId);
+  await alice.e2e.firstSent(bobId);
+  assert.equal((await bob.e2e.receive(renew.first)).kind, 'message');
+  // Now a start without it is refused, and nothing of it is kept.
+  const later = Date.now() + 5000;
+  const before = alice.e2e.record(bobId)!.conversations;
+  const bare = await bob.e2e.startAsAccount(alice.e2e.bundle, unsigned(later));
+  assert.deepEqual(await alice.e2e.receive(bare.packet), { kind: 'refused', reason: 'unsigned' });
+  // Nothing of it is kept: what she holds for Bob is only what she starts now (below).
+  assert.deepEqual(alice.e2e.record(bobId)!.conversations.slice(-before.length), before);
+  // It may be Bob's all the same, from a backup of before he gave his key: Alice starts a
+  // conversation of her own with him, signed, where she writes to him, and he takes it. Once only
+  // in a while: another such start starts none.
+  const [heal] = alice.e2e.pending();
+  assert.equal(heal.identity, bobId);
+  await alice.e2e.firstSent(bobId);
+  assert.equal((await bob.e2e.receive(heal.first)).kind, 'message');
+  const again = await bob.e2e.startAsAccount(alice.e2e.bundle, unsigned(later + 1000));
+  assert.deepEqual(await alice.e2e.receive(again.packet), { kind: 'refused', reason: 'unsigned' });
+  assert.deepEqual(alice.e2e.pending(), []);
+  // A key given again, even another one, changes nothing: the first stays.
+  const other = await newAccount();
+  const statement = await accountPqKey(other);
+  assert.equal(await pqKeyOf(fromHex(bobId), statement), null);
+  assert.equal(alice.e2e.record(bobId)!.pqKey, bobKey);
+  // Signed for someone else, or for another start, a signature is none.
+  const said = startSaid(aliceId, bobId, later);
+  assert.equal(await pqVerify(fromBase64(bobKey), START_CONTEXT, said, await accountSignPq(other, START_CONTEXT, said)), false);
+  assert.equal(await pqVerify(fromBase64(bobKey), START_CONTEXT, startSaid(bobId, aliceId, later), await accountSignPq(other, START_CONTEXT, said)), false);
 });
 
 t('a chat keeps its own PIN and notifications when its contact starts a new conversation', async () => {

@@ -124,8 +124,13 @@ Notes:
   reached through it, and the relay traffic inside, end-to-end encrypted as above; the Tor Project
   works on post-quantum circuit handshakes, and Erevos takes them when arti has them. A WireGuard
   VPN (crates/erevos-vpn) is classical unless its file gives a PresharedKey that was itself agreed
-  post-quantum. Signatures (Ed25519) matter only while they are checked: a quantum computer built
-  later cannot change what was checked before.
+  post-quantum. Signatures matter only while they are checked: a quantum computer built later
+  cannot change what was checked before, but could start a conversation as someone, since PQXDH
+  authenticates with X25519, or sign a device list of its own. So each account also has an
+  ML-DSA key its contacts keep from the first time it comes inside their conversation, and starts
+  and device lists are signed by it too (protocol.md §2): with one kept, a quantum computer cannot
+  start a conversation as that contact or one of their devices. Someone met only after such a
+  computer exists is not covered, as the first key comes in a conversation X25519 vouches for.
 - **Prekeys given outside a conversation.** When a contact's packets stop opening, a phone gives
   them its newest prekeys outside any conversation (protocol.md §4), so a new conversation can
   start where the prekeys each held of the other were thrown away. They are public. With them goes

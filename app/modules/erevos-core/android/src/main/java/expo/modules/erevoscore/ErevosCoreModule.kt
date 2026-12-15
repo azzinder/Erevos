@@ -50,6 +50,18 @@ class ErevosCoreModule : Module() {
     AsyncFunction("bundleVerify") { bundle: ByteArray, context: ByteArray, message: ByteArray, signature: ByteArray ->
       ErevosCoreNative.bundleVerify(bundle, context, message, signature)
     }
+    AsyncFunction("accountSignPq") { account: ByteArray, context: ByteArray, message: ByteArray ->
+      ErevosCoreNative.accountSignPq(account, context, message)
+    }
+    AsyncFunction("accountPqKey") { account: ByteArray ->
+      ErevosCoreNative.accountPqKey(account)
+    }
+    AsyncFunction("pqKeyOf") { identity: ByteArray, statement: ByteArray ->
+      ErevosCoreNative.pqKeyOf(identity, statement)
+    }
+    AsyncFunction("pqVerify") { key: ByteArray, context: ByteArray, message: ByteArray, signature: ByteArray ->
+      ErevosCoreNative.pqVerify(key, context, message, signature)
+    }
     AsyncFunction("accountBind") { account: ByteArray ->
       ErevosCoreNative.accountBind(account)
     }
@@ -383,6 +395,10 @@ internal object ErevosCoreNative {
   @JvmStatic external fun bundleIdentity(bundle: ByteArray): ByteArray
   @JvmStatic external fun accountSign(account: ByteArray, context: ByteArray, message: ByteArray): ByteArray
   @JvmStatic external fun bundleVerify(bundle: ByteArray, context: ByteArray, message: ByteArray, signature: ByteArray): ByteArray
+  @JvmStatic external fun accountSignPq(account: ByteArray, context: ByteArray, message: ByteArray): ByteArray
+  @JvmStatic external fun accountPqKey(account: ByteArray): ByteArray
+  @JvmStatic external fun pqKeyOf(identity: ByteArray, statement: ByteArray): ByteArray
+  @JvmStatic external fun pqVerify(key: ByteArray, context: ByteArray, message: ByteArray, signature: ByteArray): ByteArray
   @JvmStatic external fun accountBind(account: ByteArray): ByteArray
   @JvmStatic external fun couponBlind(spki: ByteArray, nonce: ByteArray): ByteArray
   @JvmStatic external fun couponFinalize(spki: ByteArray, blindSignature: ByteArray, secret: ByteArray, randomizer: ByteArray, nonce: ByteArray): ByteArray

@@ -71,6 +71,42 @@ Other signed statements use a prefix no bundle transcript starts with:
 "erevos signed v1\0" ‖ context (non-empty, no zero byte) ‖ 0x00 ‖ message
 ```
 
+**Post-quantum signatures (#228, `crates/erevos-core/src/pqsign.rs`, `app/lib/e2e.ts`).** Beside
+the Ed25519 key, each account (and each linked device's endpoint) has an ML-DSA-65 key (FIPS 204,
+key 1,952 bytes, signature 3,309 bytes, deterministic variant, context `"erevos"`). It is not
+stored: its seed is HKDF-SHA-256 of the Ed25519 secret seed with the label
+`"erevos ml-dsa-65 seed v1"`, so every account has one, backups included. A quantum computer that
+finds the Ed25519 scalar from the public key does not find the seed, which that scalar is a
+SHA-512 of. The ML-DSA key signs the same `"erevos signed v1"` statements as Ed25519.
+
+- **Key statement** (`qk`): `key ‖ ML-DSA(signed("pq key", key ‖ IKdh))`, 5,261 bytes, given
+  once to each contact inside the conversation with them. The contact keeps the first that holds
+  for the identity (`Contact.pqKey`) and never replaces it. What vouches for it is the
+  conversation, which only `IKdh` could be in, today, while X25519 holds; the signature shows the
+  giver holds the key's secret. Safety numbers do not change.
+- **Signed starts** (`fq`): the first message of a conversation an account or an endpoint
+  starts with a contact carries `ML-DSA(signed("first", to(32) ‖ from(32) ‖ fa be64))`, `fa`
+  being the start time that already orders starts (§4). One who keeps the starter's key refuses
+  a start without it (`reason: 'unsigned'`): PQXDH authenticates the starter with X25519 only
+  (§3), which a quantum computer could act as. Someone never given the key gets an unsigned
+  start, which fits nearby and over LoRa; one given it, then deleted and added again, a signed
+  one (`E2EData.pqTold`, a hash of each). A refused start may still be the contact's, from a
+  backup of before they gave the key: the one who refused it starts a conversation of its own
+  with them then, signed, to where it writes to them, once in `RESTART_AGAIN` at most.
+- **Device lists** (`dq`, `app/lib/device-list.ts` `ListPq`): with each list the account signs
+  the ML-DSA key of every endpoint it names (a random one for a place no device takes) and its
+  own ML-DSA signature of `body ‖ keys` under `"devices pq"`, sent in a message of its own after
+  the list (both would pass the largest padding). One who keeps the account's key takes a later
+  list only once its half holds, keeps the endpoints' keys (`Contact.listKeys`), and takes a
+  conversation an endpoint starts only signed by that endpoint's key; a later list in such a
+  start is not taken from it. A linked device gives the phone its endpoint's key statement over
+  the link; the phone gives its linked devices each contact's key and their endpoints' keys with
+  what it says of the contact's devices (`way`: `qk`, `lk`), which they keep and check alike.
+
+A contact met only once a quantum computer exists is no better off than before: the first key
+kept is only as good as the conversation it came in. Conversations between one's own devices
+(siblings) trust the link.
+
 **Prekey rotation (app, `app/lib/e2e.ts`).** The link's prekeys never change, since anyone with
 the link starts with them. Every 30 days (`PREKEYS_EVERY`) the account makes new prekeys
 (`Account::new_prekeys`) and gives the bundle to each contact inside their conversation (`ak`).

@@ -43,6 +43,26 @@ pub fn account_sign(account: &[u8], context: &[u8], message: &[u8]) -> Result<Ve
     js(crate::account_sign(account, context, message))
 }
 
+#[wasm_bindgen(js_name = accountSignPq)]
+pub fn account_sign_pq(account: &[u8], context: &[u8], message: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::account_sign_pq(account, context, message))
+}
+
+#[wasm_bindgen(js_name = accountPqKey)]
+pub fn account_pq_key(account: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::account_pq_key(account))
+}
+
+#[wasm_bindgen(js_name = pqKeyOf)]
+pub fn pq_key_of(identity: &[u8], statement: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::pq_key_of(identity, statement))
+}
+
+#[wasm_bindgen(js_name = pqVerify)]
+pub fn pq_verify(key: &[u8], context: &[u8], message: &[u8], signature: &[u8]) -> Result<Vec<u8>, JsError> {
+    js(crate::pq_verify(key, context, message, signature))
+}
+
 #[wasm_bindgen(js_name = bundleVerify)]
 pub fn bundle_verify(bundle: &[u8], context: &[u8], message: &[u8], signature: &[u8]) -> Result<Vec<u8>, JsError> {
     js(crate::bundle_verify(bundle, context, message, signature))

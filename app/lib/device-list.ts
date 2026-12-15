@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { isRelay, isRelayKey, type OwnList } from '../lock/e2e-data';
+import { isRelay, isRelayKey, type ListPq, type OwnList } from '../lock/e2e-data';
 import * as core from './core';
-import { fromBase64Url, randomBytes, toBase64Url, toHex, utf8Decode, utf8Encode } from './crypto';
+import { fromBase64, fromBase64Url, randomBytes, toBase64Url, toHex, utf8Decode, utf8Encode } from './crypto';
 
 // The account's device list (docs/multi-device.md): the endpoint of each of its linked devices, a
 // core account the device made for itself, by its bundle, signed by the account's own identity key
@@ -308,4 +308,57 @@ export async function verifyPass(bundle: Uint8Array, identity: string, pass: Pas
   if (!body || body.a !== identity || body.i !== endpoint || body.u <= now || body.u > now + PASS_LASTS + PASS_AHEAD) return null;
   const signer = await core.bundleVerify(bundle, PASS_CONTEXT, fromBase64Url(pass.b), fromBase64Url(pass.s)).catch(() => null);
   return signer && toHex(signer) === identity ? body : null;
+}
+
+/** What the account signs a list's endpoint keys as, with ML-DSA (#228). */
+export const LIST_PQ_CONTEXT = 'devices pq';
+
+/** An ML-DSA-65 key's length, in bytes. */
+export const PQ_KEY_BYTES = 1952;
+
+/**
+ * The post-quantum half of a list (#228): its `n`, the ML-DSA key of each endpoint it names, in the
+ * order of its body (base64url), and the account's ML-DSA signature of the body and those keys. It
+ * goes in a message of its own, after the list (both would not fit in one). A contact who keeps the
+ * account's ML-DSA key (Contact.pqKey) takes a later list only with it, and a conversation one of
+ * its endpoints starts only signed by that endpoint's key. A place no device takes has a random one.
+ */
+export { checkedListPq, type ListPq } from '../lock/e2e-data';
+
+// What the ML-DSA signature of a list signs: its body, then each endpoint's key in its order.
+function listPqBytes(list: Pick<DeviceList, 'b'>, keys: string[]): Uint8Array {
+  const parts = [fromBase64Url(list.b), ...keys.map(fromBase64Url)];
+  const out = new Uint8Array(parts.reduce((sum, p) => sum + p.length, 0));
+  let at = 0;
+  for (const p of parts) {
+    out.set(p, at);
+    at += p.length;
+  }
+  return out;
+}
+
+/** A random key, for a place in the list no device takes: one no one holds the secret of. */
+export function fillerKey(): string {
+  return toBase64Url(randomBytes(PQ_KEY_BYTES));
+}
+
+/** Signs the endpoints' keys of a list (`keys`, by endpoint identity) with the account's ML-DSA key (`signPq`, as lib/e2e.ts E2E.signPq). */
+export async function signListPq(signPq: (context: string, message: Uint8Array) => Promise<Uint8Array>, list: Pick<DeviceList, 'b'>, keys: Record<string, string>): Promise<ListPq | null> {
+  const body = bodyOf(list);
+  if (!body) return null;
+  const k = body.d.map((e) => keys[e.i]);
+  if (k.some((key) => !key || fromBase64Url(key).length !== PQ_KEY_BYTES)) return null;
+  return { n: body.n, k, q: toBase64Url(await signPq(LIST_PQ_CONTEXT, listPqBytes(list, k))) };
+}
+
+/**
+ * Checks a list's post-quantum half against the list (`list`, its body as signed) and the account's
+ * ML-DSA key a contact keeps (`key`, base64): the endpoints' keys, by identity, when the account
+ * signed them with that body; null when not.
+ */
+export async function verifyListPq(key: string, list: Pick<DeviceList, 'b'>, pq: ListPq): Promise<Record<string, string> | null> {
+  const body = bodyOf(list);
+  if (!body || body.n !== pq.n || body.d.length !== pq.k.length) return null;
+  const holds = await core.pqVerify(fromBase64(key), LIST_PQ_CONTEXT, listPqBytes(list, pq.k), fromBase64Url(pq.q)).catch(() => false);
+  return holds ? Object.fromEntries(body.d.map((e, at) => [e.i, pq.k[at]])) : null;
 }

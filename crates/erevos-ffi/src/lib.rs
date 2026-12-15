@@ -92,6 +92,42 @@ pub fn bundle_verify(bundle: &[u8], context: &[u8], message: &[u8], signature: &
     }
 }
 
+/// The account's ML-DSA signature of `message` under `context`, the
+/// post-quantum half beside `account_sign` (erevos_core::pqsign, #228), for
+/// contacts that keep its key to check with `pq_verify`.
+pub fn account_sign_pq(account: &[u8], context: &[u8], message: &[u8]) -> Result<Vec<u8>> {
+    let account = Account::from_secret_bytes(account).map_err(fail)?;
+    account.sign_pq(context, message).map_err(fail)
+}
+
+/// The account's ML-DSA key signed by itself for its identity, for its
+/// contacts to check with `pq_key_of` and keep. The key is its first part.
+pub fn account_pq_key(account: &[u8]) -> Result<Vec<u8>> {
+    Account::from_secret_bytes(account).map_err(fail)?.pq_key_statement().map_err(fail)
+}
+
+/// Checks a key statement (`account_pq_key`) of the account whose X25519
+/// identity is `identity` (32 bytes): the ML-DSA key when it holds, nothing
+/// when it does not.
+pub fn pq_key_of(identity: &[u8], statement: &[u8]) -> Result<Vec<u8>> {
+    let identity = <[u8; 32]>::try_from(identity).map_err(|_| fail(erevos_core::Error::Malformed))?;
+    match erevos_core::pqsign::key_of(&identity, statement) {
+        Ok(key) => Ok(key),
+        Err(erevos_core::Error::BadSignature) => Ok(Vec::new()),
+        Err(error) => Err(fail(error)),
+    }
+}
+
+/// Checks an ML-DSA signature by `key` (from `pq_key_of`) of `message`
+/// under `context`: [1] when it holds, [0] when it does not.
+pub fn pq_verify(key: &[u8], context: &[u8], message: &[u8], signature: &[u8]) -> Result<Vec<u8>> {
+    match erevos_core::pqsign::verify(key, context, message, signature) {
+        Ok(()) => Ok(vec![1]),
+        Err(erevos_core::Error::BadSignature) => Ok(vec![0]),
+        Err(error) => Err(fail(error)),
+    }
+}
+
 /// The account's X25519 identity saying that its bundle's Ed25519 key is its
 /// own (erevos_core::bind), for contacts to check with `bundle_bound`.
 pub fn account_bind(account: &[u8]) -> Result<Vec<u8>> {
@@ -1315,6 +1351,19 @@ mod tests {
         assert!(bundle_verify(&bundle, b"devices", b"list", &signature[..10]).is_err());
         assert!(bundle_verify(&bundle[..20], b"devices", b"list", &signature).is_err());
         assert!(account_sign(&account, b"", b"list").is_err());
+        let statement = account_pq_key(&account).unwrap();
+        let me = account_identity(&account).unwrap();
+        let key = pq_key_of(&me, &statement).unwrap();
+        assert_eq!(key, statement[..key.len()]);
+        assert!(pq_key_of(&bundle_identity(&other).unwrap(), &statement).unwrap().is_empty());
+        assert!(pq_key_of(&me, &statement[1..]).is_err());
+        assert!(pq_key_of(&me[1..], &statement).is_err());
+        let post = account_sign_pq(&account, b"devices", b"list").unwrap();
+        assert_eq!(pq_verify(&key, b"devices", b"list", &post).unwrap(), vec![1]);
+        assert_eq!(pq_verify(&key, b"devices", b"other", &post).unwrap(), vec![0]);
+        assert!(pq_verify(&key, b"devices", b"list", &post[1..]).is_err());
+        assert!(pq_verify(&key[1..], b"devices", b"list", &post).is_err());
+        assert!(account_sign_pq(&account, b"", b"list").is_err());
         let bound = account_bind(&account).unwrap();
         assert_eq!(bundle_bound(&bundle, &bound).unwrap(), account_identity(&account).unwrap());
         assert!(bundle_bound(&other, &bound).unwrap().is_empty());

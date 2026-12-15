@@ -54,7 +54,7 @@ import { acceptConversation, accountBundle, accountIdentity, accountSign, newAcc
 import { fromBase64, randomBytes, utf8Decode, utf8Encode } from '../lib/crypto';
 import { bytesSource, dropFile, FileGoneError, keepFile, offerRef, readFile, sendFile, takeFile, watchTakenFiles, type FileOffer } from '../lib/attachments';
 import { addToCollection, deleteItems, loadCollection, setCollectionOption } from '../lock/collection-data';
-import { bodyOf, FIRST_LIST_AFTER, nextList, readPass, signList, signPass, verifyList, type Body } from '../lib/device-list';
+import { bodyOf, fillerKey, FIRST_LIST_AFTER, nextList, readPass, signList, signListPq, signPass, verifyList, type Body } from '../lib/device-list';
 import { forgetLinks, GroupsHeldError, handAccounts, handChunks, handSms, Links, type AccountsWho, type HistoryChoice } from '../lib/devices';
 import { BlockedContactError, E2E, fromBase64Url, toBase64Url, type Received, type Where } from '../lib/e2e';
 import { sendCopies } from '../lib/fanout';
@@ -2361,7 +2361,15 @@ async function takeKept(relay: Relay, { chats, queue: own, links }: Phone): Prom
 
 // What the phone is still to give its contacts of its account, its prekeys and its device list, as
 // the receiver gives it, and the copies of it for the endpoints of theirs.
-async function giveKeys(relay: Relay, where: Where, { chats, queue: own }: Phone): Promise<string[]> {
+// Gives each contact what is due them, again while some is: the post-quantum half of a list
+// (#228) goes in a message of its own, after the one with the list.
+async function giveKeys(relay: Relay, where: Where, phone: Phone): Promise<string[]> {
+  const given = await giveKeysOnce(relay, where, phone);
+  for (let round = 0; round < 2 && phone.chats.e2e.keysDue().length > 0; round++) await giveKeysOnce(relay, where, phone);
+  return given;
+}
+
+async function giveKeysOnce(relay: Relay, where: Where, { chats, queue: own }: Phone): Promise<string[]> {
   const given = chats.e2e.keysDue();
   for (const identity of given) {
     const sealed = await chats.e2e.seal(identity, '', own.senderHex, { at: where, keys: true });
@@ -2433,6 +2441,14 @@ test('a contact on this version is given the list and writes to every endpoint: 
   assert.equal(carol.chats.e2e.devicesNew(account), 0);
   assert.ok(learned.endpoints!.every((w) => w.sender && w.relay === url && w.conversations.length === 0));
   assert.equal(pixel.chats.e2e.keysDue().includes(carolId), false);
+  // #228: she keeps the account's ML-DSA key, and the list's post-quantum half, checked with it,
+  // gives her the key the computer said to the phone, and one for each place that fills the list.
+  const pinned = carol.chats.e2e.record(account)!;
+  assert.ok(pinned.pqKey);
+  assert.equal(pinned.pqWait, undefined);
+  const dellKey = toBase64Url(fromBase64Url((await dell.chats.e2e.endpointPqKey())!).slice(0, 1952));
+  assert.equal(pinned.listKeys?.[dells.id], dellKey);
+  assert.deepEqual(Object.keys(pinned.listKeys!).sort(), named);
 
   // What she writes goes to the account, and a copy to each endpoint, each in a conversation she
   // starts with it. The relay takes them all: those for the places that fill the list as the
@@ -2562,6 +2578,12 @@ test('a contact on this version is given the list and writes to every endpoint: 
   const secret = (await loadE2EData('space', dell.space, dell.key)).endpoint!;
   const captured = await dell.chats.e2e.seal(carolId, 'kept back', dell.queue.senderHex, { at: where });
   assert.equal(captured.sender, carol.queue.senderHex);
+  // #228: one who holds the computer's endpoint key starts with her as it, without the signature of
+  // the computer's ML-DSA key the list's half gave her: she takes no such start.
+  const dellOwn = dell.chats.e2e.own()!;
+  const unsignedOpening = utf8Encode(JSON.stringify({ from: dell.queue.senderHex, text: '', dv: 0, to: carolId, acct: account, ak: dellOwn.bundle, ab: dellOwn.ab, dl: { b: dellOwn.list!.b, s: dellOwn.list!.s }, ap: dellOwn.ap, fa: Date.now() }));
+  const unsigned = await startConversation(fromBase64(secret), carol.chats.e2e.bundle, unsignedOpening);
+  assert.deepEqual(await carol.chats.e2e.receive(unsigned.packet), { kind: 'refused', reason: 'unsigned' });
   const dellPeer = (await loadDevicesData(pixel.space, pixel.key)).devices.find((d) => d.endpoint?.id === dells.id)!;
   await pixel.links.unlink(dellPeer.id);
   await until(async () => {
@@ -2571,8 +2593,15 @@ test('a contact on this version is given the list and writes to every endpoint: 
   });
   const second = pixel.chats.e2e.signedList()!;
   assert.deepEqual(second.real, []);
+  // #228: the new list goes first, and she keeps it aside until its post-quantum half, checked
+  // with the account's key she keeps, comes after it.
+  assert.ok((await giveKeysOnce(relay, where, pixel)).includes(carolId));
+  await take(carol);
+  const aside = carol.chats.e2e.record(account)!;
+  assert.deepEqual([aside.list?.n, aside.listWait?.n], [first.n, second.n]);
   assert.ok((await giveKeys(relay, where, pixel)).includes(carolId));
   await take(carol);
+  assert.equal(carol.chats.e2e.record(account)!.listWait, undefined);
   const after = carol.chats.e2e.record(account)!;
   assert.deepEqual([after.list?.n, after.endpoints!.length, after.endpoints!.some((w) => w.id === dells.id)], [second.n, 4, false]);
   // #187: unlinking replaced an entry too: her chat says so again.
@@ -2594,6 +2623,47 @@ test('a contact on this version is given the list and writes to every endpoint: 
   assert.ok(pixel.chats.e2e.keysDue().includes(carolId));
 
   for (const p of [pixel, dell, mac]) p.links.close();
+});
+
+test('a linked device keeps the ML-DSA keys of a contact the phone keeps, and takes a conversation their account starts with it only signed (#228)', { skip: !coreReady || !relayReady, timeout: 90_000 }, async () => {
+  const { relay, where, url, phone, take, write, linkUp } = await setup();
+  const pixel = await phone(0);
+  const dell = await phone(1);
+  const carol = await phone(2, false);
+  const account = pixel.chats.e2e.identityHex();
+  const carolId = carol.chats.e2e.identityHex();
+  await carol.chats.e2e.addContact({ senderHex: pixel.queue.senderHex, key: toBase64Url(pixel.chats.e2e.bundle), relayUrl: url }, carol.queue.senderHex, where);
+  await write(carol, account, 'hello');
+  await take(pixel);
+  await pixel.chats.e2e.acceptRequest(carolId);
+  await linkUp(pixel, dell);
+  await until(async () => {
+    await take(pixel);
+    await take(dell);
+    const list = pixel.chats.e2e.signedList();
+    return !!list && dell.chats.e2e.own()?.list?.n === list.n;
+  });
+  await pixel.links.settled();
+  // Each gives the other what is due, the ML-DSA keys among it, and the phone the half of its list.
+  await giveKeys(relay, where, pixel);
+  await take(carol);
+  await giveKeys(relay, where, carol);
+  await take(pixel);
+  const herKey = pixel.chats.e2e.record(carolId)!.pqKey!;
+  assert.ok(herKey);
+  assert.ok(carol.chats.e2e.record(account)!.pqKey);
+  // The phone tells the computer of her key, with what it says of her devices: kept there as here.
+  await until(async () => {
+    await take(pixel);
+    await pixel.links.settled();
+    await take(dell);
+    return dell.chats.e2e.record(carolId)?.pqKey === herKey;
+  });
+  // A start as her account to the computer's endpoint, not signed by it: refused there as on the phone.
+  const dells = dell.chats.e2e.endpoint()!;
+  const bare = await carol.chats.e2e.startAsAccount(fromBase64Url(dells.bundle), utf8Encode(JSON.stringify({ from: '', text: '', to: account, fa: Date.now() })));
+  assert.deepEqual(await dell.chats.e2e.receive(bare.packet), { kind: 'refused', reason: 'unsigned' });
+  for (const p of [pixel, dell]) p.links.close();
 });
 
 test('calls on the devices: a contact on this version copies a call to every endpoint, a device takes it with the phone off and answers it itself, from its own endpoint', { skip: !coreReady || !relayReady, timeout: 90_000 }, async () => {
@@ -3964,7 +4034,9 @@ test('the places that fill the list keep their queues and keys while the relay\'
     r[i] = { s: toHex(ids.senderId), relay: url, rk: relayKey, pk: toBase64Url(randomBytes(32)) };
     q[i] = toHex(ids.recipientId);
   }
-  await pixel.chats.e2e.keepList({ b: list.b, s: list.s, n: body.n, real: [], r, q });
+  // With its post-quantum half (#228), as the phone signs one now.
+  const pq = await signListPq((context, message) => pixel.chats.e2e.signPq(context, message), list, Object.fromEntries(body.d.map(({ i }) => [i, fillerKey()])));
+  await pixel.chats.e2e.keepList({ b: list.b, s: list.s, n: body.n, real: [], r, q, ...(pq ? { pq } : {}) });
   const before = pixel.chats.e2e.signedList()!;
   assert.ok((await giveKeys(relay, where, pixel)).includes(carolId));
   await takeAll(carol);

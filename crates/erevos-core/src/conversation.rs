@@ -131,6 +131,24 @@ impl Account {
         Ok(self.identity.signing.sign(&pqxdh::signed_statement(context, message)?).to_bytes())
     }
 
+    /// Signs `message` under `context` with this account's ML-DSA key
+    /// (crate::pqsign), the post-quantum half beside [`Account::sign`], for
+    /// those who hold its key to check with [`crate::pqsign::verify`].
+    pub fn sign_pq(&self, context: &[u8], message: &[u8]) -> Result<Vec<u8>, Error> {
+        crate::pqsign::sign(&self.identity, context, message)
+    }
+
+    /// This account's ML-DSA verifying key (crate::pqsign).
+    pub fn pq_key(&self) -> Vec<u8> {
+        crate::pqsign::verify_key(&self.identity)
+    }
+
+    /// This account's ML-DSA key signed by itself for its identity, for its
+    /// contacts to check with [`crate::pqsign::key_of`] and keep.
+    pub fn pq_key_statement(&self) -> Result<Vec<u8>, Error> {
+        crate::pqsign::key_statement(&self.identity)
+    }
+
     /// This account's X25519 identity saying that its Ed25519 key is its own
     /// (crate::bind), for those who take its bundle from a contact link or a
     /// linked device to check with [`PrekeyBundle::verify_bound`].

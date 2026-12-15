@@ -27,7 +27,7 @@ import { mock, test } from 'node:test';
 
 import { acceptConversation, accountBundle, accountIdentity, conversationPeer, newAccount, open as openIn, seal as sealIn, startConversation } from '../lib/core';
 import { decryptText, fromBase64, randomBytes, toBase64, toHex, utf8Decode, utf8Encode } from '../lib/crypto';
-import { signList } from '../lib/device-list';
+import { fillerKey, signList, signListPq } from '../lib/device-list';
 import { E2E, fromBase64Url, PENDING_LASTS, toBase64Url } from '../lib/e2e';
 import { entryKey, isSealedPacket, openPacket, packetKeys } from '../lib/sealed-packet';
 import { TooLargeForLoraError } from '../lib/nearby';
@@ -95,16 +95,22 @@ async function meet(a: Chat, b: Chat): Promise<void> {
 // it: what `to` keeps of `owner` then.
 async function giveKeys(owner: Chat, to: Chat) {
   assert.ok(owner.e2e.keysDue().includes(to.id));
-  const sealed = await owner.e2e.seal(to.id, '', owner.sender, { at: where, keys: true });
-  await owner.e2e.keysGiven(to.id);
-  assert.equal((await to.e2e.receive(sealed.packet)).kind, 'message');
+  // What is due goes in up to three messages: the list, then the ML-DSA key, then the list's
+  // post-quantum half (#228), which fit in none together.
+  for (let round = 0; round < 3 && owner.e2e.keysDue().includes(to.id); round++) {
+    const sealed = await owner.e2e.seal(to.id, '', owner.sender, { at: where, keys: true });
+    await owner.e2e.keysGiven(to.id);
+    assert.equal((await to.e2e.receive(sealed.packet)).kind, 'message');
+  }
   return to.e2e.record(owner.id)!;
 }
 
 // `owner` signs a list that names `d`, with where each reads (`r`), and keeps it.
 async function keepList(owner: Chat, n: number, d: Named[], r: Record<string, Route> = Object.fromEntries(d.map((e) => [e.id, e.route]))) {
   const list = await signList((context, message) => owner.e2e.sign(context, message), { a: owner.id, n, d: d.map((e) => ({ i: e.id, b: e.b, f: 1 })) });
-  await owner.e2e.keepList({ b: list.b, s: list.s, n, real: [], r });
+  // With its post-quantum half (#228), as the phone signs one.
+  const pq = await signListPq((context, message) => owner.e2e.signPq(context, message), list, Object.fromEntries(d.map((e) => [e.id, fillerKey()])));
+  await owner.e2e.keepList({ b: list.b, s: list.s, n, real: [], r, ...(pq ? { pq } : {}) });
 }
 
 // `owner` signs a list naming `d` and gives it to `to`.
@@ -844,9 +850,11 @@ t('the account\'s list is given once where each endpoint reads is known, as it w
   clock += 1000;
   await mallory.e2e.keysGiven(carol.id);
   assert.equal((await carol.e2e.receive(sealed.packet)).kind, 'message');
-  assert.equal(carol.e2e.record(mallory.id)!.list?.n, 10);
+  // She keeps Mallory's ML-DSA key (#228): the list waits aside for its post-quantum half.
+  assert.deepEqual([carol.e2e.record(mallory.id)!.list, carol.e2e.record(mallory.id)!.listWait?.n], [undefined, 10]);
   assert.deepEqual(mallory.e2e.keysDue(), [carol.id]);
-  assert.equal((await giveKeys(mallory, carol)).list?.n, 20);
+  const taken = await giveKeys(mallory, carol);
+  assert.deepEqual([taken.list?.n, taken.listWait], [20, undefined]);
 
   // Carol says nothing yet, so as far as Mallory knows she holds an older one: given again a day later.
   clock += DAY - 1;

@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Post-quantum signatures** (#228): once a contact's app has given yours its post-quantum key, in your chat,
+  yours keeps it for good and takes a new conversation from them, or from one of their linked devices, only
+  signed by it, so not even a quantum computer built later can start a chat as them. The safety number does
+  not change.
 - **VPN of the app** (#228): the screen says whether the WireGuard tunnel is post-quantum: WireGuard's own keys
   are not, and a file with a PresharedKey mixes that key in too. What Erevos sends inside stays encrypted on its own.
 - **Post-quantum calls** (#228): between two Erevos new enough, a call's sound and picture are now also
@@ -211,6 +215,11 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- Each account and each linked device's endpoint has an ML-DSA-65 key beside its Ed25519 one, from the same
+  seed (crates/erevos-core/src/pqsign.rs). Contacts keep it from inside the conversation (`qk`), a start to
+  one who keeps it says its signature (`fq`), and each device list comes with a post-quantum half (`dq`: the
+  endpoints' keys and the account's signature, lib/device-list.ts ListPq) without which one who keeps the key
+  takes no later list (docs/protocol.md §2).
 - What is still classical against a quantum computer built later (#228, docs/threat-model.md): calls with an older Erevos, the
   server's TLS and second seal, Tor's circuits (ntor; taken from arti once it has post-quantum ones), WireGuard without a
   PresharedKey; lib/vpn-conf.ts readConf says `preshared`.

@@ -15,6 +15,7 @@ pub mod frame;
 pub mod keep;
 pub mod mesh;
 pub mod padding;
+pub mod pqsign;
 pub mod pqxdh;
 pub mod ratchet;
 pub mod relay_channel;

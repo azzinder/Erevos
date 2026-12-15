@@ -12,12 +12,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { accountBundle, accountIdentity, accountSign, newAccount } from '../lib/core';
-import { randomBytes, toHex, utf8Decode, utf8Encode } from '../lib/crypto';
-import { bodyBytes, bodyOf, checkedList, flagsHold, MAX_LISTED, nextList, nextN, PAD_LIST, readBody, signList, verifyList, type Body, type Entry } from '../lib/device-list';
+import { accountBundle, accountIdentity, accountPqKey, accountSign, accountSignPq, newAccount } from '../lib/core';
+import { randomBytes, toBase64, toHex, utf8Decode, utf8Encode } from '../lib/crypto';
+import { bodyBytes, bodyOf, checkedList, checkedListPq, fillerKey, flagsHold, MAX_LISTED, nextList, nextN, PAD_LIST, PQ_KEY_BYTES, readBody, signList, signListPq, verifyList, verifyListPq, type Body, type Entry } from '../lib/device-list';
 import { fromBase64Url, toBase64Url } from '../lib/e2e';
 import { encodeEnvelope, Parts, type Envelope } from '../lib/link-wire';
-import { EMPTY_E2E, loadE2EData, saveE2EData, type E2EData, type OwnList } from '../lock/e2e-data';
+import { EMPTY_E2E, loadE2EData, PQ_LISTED_MOST, saveE2EData, type E2EData, type OwnList } from '../lock/e2e-data';
 import { files } from './files-memory';
 import { useWasmCore } from './wasm-core';
 
@@ -79,6 +79,29 @@ t('a list is one form of bytes only, and the account signs it', async () => {
   assert.deepEqual(fromBase64Url(list.b), bodyBytes(body));
   assert.deepEqual(await verifyList(owner.bundle, owner.id, list), body);
   assert.deepEqual(bodyOf(list), body);
+});
+
+t('its post-quantum half (#228): a key for each place, signed with the account\'s ML-DSA key, holds for that list only, and with those keys only', async () => {
+  const owner = await account();
+  const dell = await account();
+  const body = await nextList(owner.id, [{ id: dell.id, bundle: dell.entry.b }], null, { now: 100 });
+  const list = await signList(signer(owner.secret), body);
+  const dellKey = toBase64Url((await accountPqKey(dell.secret)).slice(0, PQ_KEY_BYTES));
+  const keys = Object.fromEntries(body.d.map((e) => [e.i, e.i === dell.id ? dellKey : fillerKey()]));
+  const pq = (await signListPq((context, message) => accountSignPq(owner.secret, context, message), list, keys))!;
+  assert.equal(pq.n, body.n);
+  assert.equal(PQ_LISTED_MOST, MAX_LISTED);
+  assert.deepEqual(checkedListPq(JSON.parse(JSON.stringify(pq))), pq);
+  const ownerKey = toBase64((await accountPqKey(owner.secret)).slice(0, PQ_KEY_BYTES));
+  assert.deepEqual(await verifyListPq(ownerKey, list, pq), keys);
+  // Another key, another place's key, or another list: none holds.
+  const otherKey = toBase64((await accountPqKey(dell.secret)).slice(0, PQ_KEY_BYTES));
+  assert.equal(await verifyListPq(otherKey, list, pq), null);
+  assert.equal(await verifyListPq(ownerKey, list, { ...pq, k: pq.k.map((k, at) => (at === 0 ? fillerKey() : k)) }), null);
+  const later = await signList(signer(owner.secret), await nextList(owner.id, [{ id: dell.id, bundle: dell.entry.b }], null, { now: 100, after: body.n }));
+  assert.equal(await verifyListPq(ownerKey, later, pq), null);
+  // A key of the wrong length is not signed into it.
+  assert.equal(await signListPq((context, message) => accountSignPq(owner.secret, context, message), list, { ...keys, [dell.id]: toBase64Url(randomBytes(32)) }), null);
 });
 
 t('a list that does not hold, or is not later, is refused', async () => {
