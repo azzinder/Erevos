@@ -2163,6 +2163,9 @@ whole app: every space, and its hidden chats, go the same way. It is off unless 
 - **Tor goes through it too,** on a phone: in a space where [Tor](#tor) is on, Tor reaches its own network and its bridges through the VPN, so the VPN's server sees only that you use Tor. Snowflake bridges reach theirs over UDP, which this VPN does not carry, so they are not used while it is on, and the automatic bridges try the other ways. With **Never without the VPN** on, Tor too waits while the VPN is down. Phones nearby, your own devices on the same Wi-Fi and LoRa do not use the internet at all.
 - **Home devices outside the VPN**, off unless you turn it on, reaches the addresses of your home network
   straight: a server or a disk at home, which a VPN usually cannot reach.
+- **Post-quantum:** WireGuard's own keys are not: someone who records the tunnel now could open it with a quantum
+  computer built later, down to what Erevos sends inside, which is encrypted on its own, post-quantum in chats and
+  small groups. A file with a **PresharedKey** mixes that key in too, and the screen says which you have.
 - **On a computer** the desktop app takes a SOCKS5 or HTTPS proxy, not a WireGuard file yet, and there nothing ever
   goes around a proxy that does not answer. **In a browser** Erevos cannot set a VPN for itself: use your VPN
   provider's browser extension, which does the same for the browser alone.

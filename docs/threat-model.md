@@ -111,6 +111,16 @@ Notes:
   member's Erevos can. A public group, a bigger one, and one with a member on an older Erevos stay
   classic, and someone who recorded them could open them with such a computer. Until the classic
   group a group moved from is forgotten (14 days), a phone taken then still holds its keys.
+- **What is still classical (#228).** Against someone who records now and has a quantum computer
+  later: calls (DTLS-SRTP, elliptic-curve keys) could be opened; the relay's TLS and the second seal to the
+  relay (X25519) could be opened down to what is inside them, which for chats and small groups is
+  post-quantum as above, so they would show who wrote to which queue and when, not what. **Tor**
+  (arti) builds its circuits with ntor (X25519): opened later, a circuit shows which relay a phone
+  reached through it, and the relay traffic inside, end-to-end encrypted as above; the Tor Project
+  works on post-quantum circuit handshakes, and Erevos takes them when arti has them. A WireGuard
+  VPN (crates/erevos-vpn) is classical unless its file gives a PresharedKey that was itself agreed
+  post-quantum. Signatures (Ed25519) matter only while they are checked: a quantum computer built
+  later cannot change what was checked before.
 - **Prekeys given outside a conversation.** When a contact's packets stop opening, a phone gives
   them its newest prekeys outside any conversation (protocol.md §4), so a new conversation can
   start where the prekeys each held of the other were thrown away. They are public. With them goes

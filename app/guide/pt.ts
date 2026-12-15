@@ -2314,6 +2314,10 @@ enquanto você não a definir.
   internet de jeito nenhum.
 - **Aparelhos de casa fora da VPN**, desligado enquanto você não ligar, alcança direto os endereços da sua rede de
   casa: um servidor ou um disco em casa, que uma VPN normalmente não consegue alcançar.
+- **Pós-quântico:** as chaves do próprio WireGuard não são: quem gravar o túnel agora poderia abri-lo com um
+  computador quântico construído depois, até o que o Erevos envia lá dentro, que é criptografado à parte, de forma
+  pós-quântica nas conversas e nos grupos pequenos. Um arquivo com **PresharedKey** mistura também essa chave, e a
+  tela diz qual você tem.
 - **Num computador** o app aceita um proxy SOCKS5 ou HTTPS, ainda não um arquivo WireGuard, e ali nada passa por
   fora de um proxy que não responde. **Num navegador** o Erevos não consegue definir uma VPN para si: use a extensão
   de navegador do seu provedor de VPN, que faz o mesmo só para o navegador.

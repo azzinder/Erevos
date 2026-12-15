@@ -502,6 +502,14 @@ export default function VpnScreen() {
           <Text variant="caption" tone="muted">
             {t('Phones nearby, your own devices on the same Wi-Fi, LoRa and SMS do not use the internet, so the VPN has nothing to do with them.')}
           </Text>
+          {/* Post-quantum or not (#228): WireGuard's own keys are classical. */}
+          {read && typeof read === 'object' ? (
+            <Text variant="caption" tone="muted">
+              {read.preshared
+                ? t('The file gives a PresharedKey: someone who records the tunnel now needs that key too, not only a quantum computer built later, to open it. What Erevos sends inside is encrypted on its own as well.')
+                : t('The tunnel to your provider is not post-quantum: someone who records it now could open it with a quantum computer built later, down to what Erevos sends inside, which is encrypted on its own, post-quantum in chats and small groups.')}
+            </Text>
+          ) : null}
         </Card>
       ) : null}
 

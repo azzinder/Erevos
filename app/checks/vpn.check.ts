@@ -45,13 +45,18 @@ afterEach(() => {
 test("a provider's file reads as the core reads it", () => {
   const read = readConf(USUAL);
   assert.ok(typeof read === 'object');
-  assert.deepEqual(read, { host: 'nl.example.net', port: 51820, addresses: ['10.2.0.2/32', 'fd00::2/128'], dns: ['10.2.0.1'], everything: true, allowed: ['0.0.0.0/0', '::/0'] });
+  assert.deepEqual(read, { host: 'nl.example.net', port: 51820, addresses: ['10.2.0.2/32', 'fd00::2/128'], dns: ['10.2.0.1'], everything: true, allowed: ['0.0.0.0/0', '::/0'], preshared: false });
   const other = readConf(`\u{feff}[interface]\r\nprivatekey=${KEY_A}\r\nADDRESS=10.0.0.2\r\n[PEER]\r\npublickey=${KEY_B}\r\nPresharedKey = ${KEY_A}\r\nallowedips=10.0.0.0/24\r\nendpoint=[2001:db8::1]:443\r\n`);
   assert.ok(typeof other === 'object');
   assert.equal(other.host, '2001:db8::1');
   assert.equal(other.port, 443);
   // Only some networks: said to the person, as the rest goes straight.
   assert.equal(other.everything, false);
+  // A PresharedKey is said too: with none, the screen says the tunnel is not post-quantum (#228).
+  assert.equal(other.preshared, true);
+  const screen = source('app', 'vpn.tsx');
+  assert.match(screen, /read\.preshared\s*\?\s*t\('The file gives a PresharedKey/);
+  assert.match(screen, /: t\('The tunnel to your provider is not post-quantum/);
 });
 
 test('a file that is not one says what is wrong, in the words the core says', () => {

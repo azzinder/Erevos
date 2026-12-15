@@ -2471,6 +2471,10 @@ ist aus, solange du es nicht einrichtest.
   gar nicht.
 - **Geräte zu Hause außerhalb des VPN**, aus, solange du es nicht einschaltest, erreicht die Adressen deines Heimnetzes
   direkt: einen Server oder eine Festplatte zu Hause, die ein VPN meist nicht erreichen kann.
+- **Post-Quanten:** WireGuards eigene Schlüssel sind es nicht: Wer den Tunnel jetzt aufzeichnet, könnte ihn mit einem
+  später gebauten Quantencomputer öffnen, bis zu dem, was Erevos darin sendet; das ist eigens verschlüsselt, in Chats
+  und kleinen Gruppen Post-Quanten-sicher. Eine Datei mit **PresharedKey** mischt diesen Schlüssel mit ein, und der
+  Bildschirm sagt, was du hast.
 - **Auf einem Computer** nimmt die Desktop-App einen SOCKS5- oder HTTPS-Proxy, noch keine WireGuard-Datei, und dort
   geht nie etwas an einem Proxy vorbei, der nicht antwortet. **In einem Browser** kann Erevos kein VPN für sich
   einrichten: Nutze die Browser-Erweiterung deines VPN-Anbieters, die dasselbe nur für den Browser tut.

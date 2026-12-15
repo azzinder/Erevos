@@ -40,6 +40,8 @@ export type ConfRead = {
   /** Whether the file sends everything through the tunnel (0.0.0.0/0 or ::/0), or only some networks. */
   everything: boolean;
   allowed: string[];
+  /** Whether the file gives a PresharedKey, mixed into the tunnel's keys beside WireGuard's own (#228). */
+  preshared: boolean;
 };
 
 /** What each refusal says to the person. */
@@ -135,6 +137,7 @@ export function readConf(text: string): ConfRead | ConfError {
   let peers = 0;
   let privateKey = false;
   let publicKey = false;
+  let preshared = false;
   let end: { host: string; port: number } | null = null;
   const addresses: string[] = [];
   const dns: string[] = [];
@@ -183,6 +186,7 @@ export function readConf(text: string): ConfRead | ConfError {
       publicKey = true;
     } else if (at === 'peer' && name === 'presharedkey') {
       if (!key(value)) return 'bad-preshared';
+      preshared = true;
     } else if (at === 'peer' && name === 'endpoint') {
       end = endpoint(value);
       if (!end) return 'bad-endpoint';
@@ -204,7 +208,7 @@ export function readConf(text: string): ConfRead | ConfError {
   if (!end) return 'no-endpoint';
   if (allowed.length === 0) return 'no-allowed';
   const everything = allowed.some((one) => /\/0$/.test(one.replace(/\s/g, '')));
-  return { host: end.host, port: end.port, addresses, dns, everything, allowed };
+  return { host: end.host, port: end.port, addresses, dns, everything, allowed, preshared };
 }
 
 /** A name for a file's VPN when the file has none: its server's, without the port. */

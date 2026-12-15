@@ -1125,7 +1125,7 @@ Kad je **Gdje je poruka, uživo** uključeno (**Izgled** → **Kretanje**), red 
 dok ide: **čeka ovdje**, **stiglo na server**, **stiglo na uređaj**, **pročitano**; u grupi **stiglo na sve njihove
 uređaje** i **svi su pročitali**{~; SMS, **poslano**}.
 
-**Postkvantne grupe:** grupa do 15 članova je postkvantna: ni budući kvantni računar neće otvoriti ono što je u njoj napisano. Javna grupa, ili ona napravljena s više članova, ostaje klasična. Starija grupa postaje postkvantna čim aplikacija svakog člana to može, i kaže to u razgovoru; do tada, i dok ima više od 15 članova, ostaje kakva je bila. Ko ima stariju aplikaciju ne može ući u postkvantnu grupu dok je ne ažurira. Postkvantna grupa, napravljena tako ili prebačena, ima najviše 15 članova i ne prima više nikoga. Grupa koja ostaje klasična kaže to jednom u svom četu; dodirni njeno ime da vidiš zašto.
+**Postkvantne grupe:** grupa do 15 članova je postkvantna: ni budući kvantni računar neće otvoriti ono što je u njoj napisano. Javna grupa, ili ona napravljena s više članova, ostaje klasična. Starija grupa postaje postkvantna čim aplikacija svakog člana to može, i kaže to u razgovoru; do tada, i dok ima više od 15 članova, ostaje kakva je bila. Ko ima stariju aplikaciju ne može ući u postkvantnu grupu dok je ne ažurira. Postkvantna grupa, napravljena tako ili prebačena, ima najviše 15 članova i ne prima više nikoga. Grupa koja ostaje klasična kaže to jednom u svom četu; dodirnite njeno ime da vidite zašto.
 
 **Novi uređaj:** kada kontakt poveže uređaj sa svojim nalogom ili ukloni jedan, njegov razgovor to kaže: oznaka postaje narandžasta, **Šifrirano · Novi uređaj**, a red iznad poruka kaže kada, s **Provjeri ponovo** i **To je bila ta osoba**. Prije sljedeće poruke, fotografije, glasovne poruke ili poziva pita vas jednom **Jesi li siguran/na?**: **Prvo provjeri** otvara sigurnosni broj, **Ipak pošalji** šalje i ne pita više dok se njegovi uređaji opet ne promijene. Lista uređaja svakog naloga je popunjena da ne kaže koliko ih ima, ali pokazuje da se jedan promijenio, povezan ili uklonjen; vaši kontakti vide isto za vaše. Samo njegov nalog može povezati uređaj, nikad server, pa je to važno ako je neko drugi imao njegov telefon.
 
@@ -2223,6 +2223,9 @@ svaki prostor, i njegovi skriveni razgovori, idu istim putem. Isključen je dok 
 - **I Tor ide kroz njega,** na telefonu: u prostoru gdje je [Tor](#tor) uključen, Tor do svoje mreže i svojih mostova dolazi kroz VPN, pa server VPN-a vidi samo da koristite Tor. Snowflake mostovi do svojih dolaze preko UDP-a, koji ovaj VPN ne prenosi, pa se ne koriste dok je uključen, a automatski mostovi probaju druge puteve. Uz uključeno **Nikad bez VPN-a** i Tor čeka dok je VPN pao. Telefoni u blizini, vaši vlastiti uređaji na istoj Wi-Fi mreži i LoRa uopće ne koriste internet.
 - **Kućni uređaji izvan VPN-a**, isključeno dok ga ne uključite, direktno dolazi do adresa vaše kućne mreže:
   servera ili diska kod kuće, do kojih VPN obično ne može doći.
+- **Postkvantno:** sopstveni ključevi WireGuarda nisu: ko sada snima tunel mogao bi da ga otvori kvantnim računarom
+  napravljenim kasnije, do onoga što Erevos šalje unutra, što je posebno šifrovano, postkvantno u četovima i malim
+  grupama. Datoteka sa **PresharedKey** umešava i taj ključ, a ekran kaže šta imate.
 - **Na računaru** aplikacija prima SOCKS5 ili HTTPS proxy, još ne WireGuard datoteku, i tamo ništa nikad ne
   zaobilazi proxy koji ne odgovara. **U pregledniku** Erevos ne može sebi postaviti VPN: koristite proširenje za
   preglednik svog pružatelja VPN-a, koje radi isto samo za preglednik.

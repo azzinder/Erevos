@@ -128,4 +128,8 @@ export const vpnText: Record<string, string> = {
   "Answer without the VPN": "Javite se bez VPN-a",
   "No call around the VPN while «Never without the VPN» is on: it would show your internet address. To make one, turn that off in Settings, Server and networks, VPN.": "Nema poziva mimo VPN-a dok je uključeno „Nikad bez VPN-a“: pokazao bi vašu internet adresu. Da biste ga obavili, isključite to u „Postavkama“, „Server i mreže“, „VPN“.",
   "{name} tried to call. A call around the VPN does not ring while «Never without the VPN» is on, as it would show your internet address. To take one, turn that off in Settings, Server and networks, VPN.": "{name} je pokušao da vas pozove. Poziv mimo VPN-a ne zvoni dok je uključeno „Nikad bez VPN-a“, jer bi pokazao vašu internet adresu. Da biste ga primili, isključite to u „Postavkama“, „Server i mreže“, „VPN“.",
+  "The file gives a PresharedKey: someone who records the tunnel now needs that key too, not only a quantum computer built later, to open it. What Erevos sends inside is encrypted on its own as well.":
+    "Fajl daje PresharedKey: ko sada snima tunel treba i taj ključ, ne samo kvantni računar napravljen kasnije, da bi ga otvorio. Ono što Erevos šalje unutra je i posebno šifrovano.",
+  "The tunnel to your provider is not post-quantum: someone who records it now could open it with a quantum computer built later, down to what Erevos sends inside, which is encrypted on its own, post-quantum in chats and small groups.":
+    "Tunel do tvog provajdera nije postkvantni: ko ga sada snima mogao bi da ga otvori kvantnim računarom napravljenim kasnije, do onoga što Erevos šalje unutra, što je posebno šifrovano, postkvantno u četovima i malim grupama.",
 };

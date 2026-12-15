@@ -2445,6 +2445,10 @@ chemin. Il est désactivé tant que tu ne le règles pas.
   n’utilisent pas du tout internet.
 - **Appareils de la maison hors du VPN**, désactivé tant que tu ne l’actives pas, joint directement les adresses de ton
   réseau domestique : un serveur ou un disque à la maison, qu’un VPN ne peut en général pas joindre.
+- **Post-quantique :** les clés propres de WireGuard ne le sont pas : qui enregistre le tunnel maintenant pourrait
+  l’ouvrir avec un ordinateur quantique construit plus tard, jusqu’à ce qu’Erevos envoie dedans, chiffré à part, de
+  façon post-quantique dans les discussions et les petits groupes. Un fichier avec une **PresharedKey** y mêle aussi
+  cette clé, et l’écran dit ce que tu as.
 - **Sur un ordinateur**, l’application de bureau prend un proxy SOCKS5 ou HTTPS, pas encore de fichier WireGuard, et
   là rien ne contourne jamais un proxy qui ne répond pas. **Dans un navigateur**, Erevos ne peut pas se donner un
   VPN : utilise l’extension de navigateur de ton fournisseur de VPN, qui fait la même chose pour le navigateur seul.

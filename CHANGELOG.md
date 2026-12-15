@@ -12,6 +12,8 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **VPN of the app** (#228): the screen says whether the WireGuard tunnel is post-quantum: WireGuard's own keys
+  are not, and a file with a PresharedKey mixes that key in too. What Erevos sends inside stays encrypted on its own.
 - **Post-quantum groups** (#228): a new group of up to 15 members is post-quantum, so not even a quantum
   computer built later will open what was written in it, and says so in the chat. A group you are already in
   becomes post-quantum on its own once every member's app can, within a week, and says so too; meanwhile it
@@ -203,6 +205,9 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- What is still classical against a quantum computer built later (#228, docs/threat-model.md): calls, the server's
+  TLS and second seal, Tor's circuits (ntor; taken from arti once it has post-quantum ones), WireGuard without a
+  PresharedKey; lib/vpn-conf.ts readConf says `preshared`.
 - Post-quantum groups (#228, crates/erevos-group, lib/groups.ts, docs/protocol.md §8): MLS ciphersuite
   `MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519` (X-Wing) through OpenMLS's draft post-quantum suites,
   turned on in openmls_traits and openmls_rust_crypto only. New private groups take it up to 15 members, so
