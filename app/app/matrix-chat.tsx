@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useRouter } from 'expo-router';
+import { useSlowOpen } from '../lib/slow-open';
 import { useScreenBack, useScreenParams } from '../lib/pane-route';
 import { latestOf, useFirstPaint } from '../lib/first-paint';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
@@ -329,6 +330,7 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   const shownMessages = room ? shownIn(room).filter((m) => (thread ? m.id === thread || m.thread === thread : !m.thread)) : [];
   // The latest messages first, the rest two frames later (lib/first-paint.ts).
   const drawnMessages = latestOf(shownMessages, useFirstPaint(`${roomId ?? ''} ${thread ?? ''}`));
+  useSlowOpen('chat', 'open', `${roomId ?? ''} ${thread ?? ''}`, 'matrix');
   // As the chat opens, what shows rises as a staircase, as in every chat (#222).
   const rise = useListRise(`${roomId ?? ''} ${thread ?? ''}`, drawnMessages.length > 0);
   // What is gone by the room's rules leaves the screen at its time (lib/matrix-rules.ts).

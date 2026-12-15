@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { threadOn } from '../components/thread-row';
+import { useSlowOpen } from '../lib/slow-open';
 import { firstUp } from '../lib/chat-screen';
 import { whereWord } from '../lib/protection';
 import { useScreenBack, useScreenParams } from '../lib/pane-route';
@@ -336,6 +337,7 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   const shownList = shownIn(chat);
   // The latest messages first, the rest two frames later (lib/first-paint.ts).
   const drawnList = latestOf(shownList, useFirstPaint(jid ?? ''));
+  useSlowOpen('chat', 'open', jid ?? '', 'xmpp');
   // As the chat opens, what shows rises as a staircase, as in every chat (#222).
   const rise = useListRise(jid, drawnList.length > 0);
   useGoneAt(nextGoesIn(chat));

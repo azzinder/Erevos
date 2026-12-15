@@ -9,6 +9,7 @@ import { currentSpace } from '../lock/keys';
 import { lastRestore } from '../lock/restored';
 import type { Holder } from '../lock/sealed-file';
 import { checkedLook, type Look } from '../theme/look';
+import { slowStep } from './debug-log';
 import { changeGuard, type GuardChange } from './chat-protect';
 import { canMatrix } from './core';
 import { randomBytes, sha256Bytes, toHex } from './crypto';
@@ -248,6 +249,8 @@ async function loop(it: Live): Promise<void> {
       try {
         const news = await syncFetch(it.state, since ? 30_000 : 0);
         if (!stillOpen(it) || !it.state || it.state.since !== since) continue;
+        // Taking in what came slowly is noted (lib/debug-log.ts slowStep): never for a hidden place's account.
+        const applying = slowStep('net', 'matrix-sync', it.holder === 'space' ? undefined : false);
         await changeAccount(it, async () => {
           if (!it.state) return;
           await syncApply(it.state, news);
@@ -258,6 +261,7 @@ async function loop(it: Live): Promise<void> {
           }
           await sweep(it.state);
         });
+        applying();
         if (it.problem) {
           it.problem = '';
           told();

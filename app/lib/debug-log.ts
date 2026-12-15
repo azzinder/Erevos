@@ -388,6 +388,61 @@ export function noteJob(area: string, job: string, noted = chatsNoted()): (outco
   };
 }
 
+/** From how long a step is slow enough to note: only what is slow is noted, so the log stays small. */
+export const SLOW_STEP_MS = 300;
+/** The same step, slow the same way, is noted again only after this long: what comes between is counted (`again`). */
+export const SLOW_AGAIN_MS = 60_000;
+// When each step was last noted slow in a space, and how many slow ones since were not: by the
+// open space itself, weakly, so nothing of a space is held once it is closed.
+const slowLast = new WeakMap<object, Map<string, { at: number; skipped: number }>>();
+
+/**
+ * Starts timing `step` in `area` (opening Erevos or a space, a chat opening, a list made, a message
+ * sent, a network connecting): the function it gives notes `<step>-slow` with how long it took
+ * (`ms`) and `more` when that was SLOW_STEP_MS or more, and nothing otherwise; it gives the ms. The
+ * same step slow again within SLOW_AGAIN_MS is counted, not noted.
+ * Where it is noted is asked now (notePlace), so a step begun while hidden chats were open, or in
+ * another space, is noted nowhere; `noted` true for one that says nothing of any chat. Ends once.
+ */
+export function slowStep(area: string, step: string, noted?: boolean): (more?: LogMore) => number {
+  const place = noted === undefined ? notePlace() : { of: current(), noted };
+  const started = Date.now();
+  let ended = false;
+  return (more) => {
+    const ms = Date.now() - started;
+    if (ended) return ms;
+    ended = true;
+    if (ms < SLOW_STEP_MS || !place.noted || !place.of || current() !== place.of) return ms;
+    // A network trying again and again, slow each time, is one line a minute (`again`: how many
+    // between), counted in the same space only: one not noted counts nowhere.
+    const key = `${area} ${step} ${more?.outcome ?? ''} ${more?.kind ?? ''}`;
+    let held = slowLast.get(place.of);
+    if (!held) slowLast.set(place.of, (held = new Map()));
+    const last = held.get(key);
+    const now = Date.now();
+    if (last && now - last.at < SLOW_AGAIN_MS) {
+      last.skipped += 1;
+      return ms;
+    }
+    held.set(key, { at: now, skipped: 0 });
+    noteAt(place, area, `${step}-slow`.slice(0, 40), { ms, ...more, ...(last?.skipped ? { again: last.skipped } : {}) });
+    return ms;
+  };
+}
+
+/** Runs `run`, as slowStep times it: the outcome noted beside a slow one, ok or failed. */
+export async function timedStep<T>(area: string, step: string, run: () => Promise<T>, noted?: boolean): Promise<T> {
+  const end = slowStep(area, step, noted);
+  try {
+    const out = await run();
+    end({ outcome: 'ok' });
+    return out;
+  } catch (error) {
+    end({ outcome: 'failed' });
+    throw error;
+  }
+}
+
 /** Notes an error met in `area` (cleanError), as note does. */
 export function noteError(area: string, error: unknown, noted = chatsNoted()): void {
   try {

@@ -7,7 +7,9 @@ import { test } from 'node:test';
 
 import { linkKind } from '../lib/link-kind';
 import { randomBytes } from '../lib/crypto';
-import { chatsNoted, cleanError, debugLogEntries, debugLogHidden, debugLogOn, debugLogText, FILE, moreText, note, noteAt, noteError, notePlace, noteStall, openDebugLog, setDebugLog, stallOf, STALL_EVERY_MS } from '../lib/debug-log';
+import { EMPTY_GROUPS } from '../lock/group-data';
+import { Groups, type GroupTransport } from '../lib/groups';
+import { chatsNoted, cleanError, debugLogEntries, debugLogHidden, debugLogOn, debugLogText, FILE, moreText, note, noteAt, noteError, notePlace, noteStall, openDebugLog, setDebugLog, slowStep, SLOW_AGAIN_MS, SLOW_STEP_MS, stallOf, STALL_EVERY_MS, timedStep } from '../lib/debug-log';
 import type { E2E } from '../lib/e2e';
 import { readFile } from '../lib/files';
 import { OPEN_NOTED, setAppShown, tellOpenLater } from '../lib/receiver';
@@ -282,4 +284,111 @@ test('a stall of half a second or more is noted, with the area that noted last, 
   } finally {
     close();
   }
+});
+
+test('only a step that took 300 ms or more is noted, with how long, and nothing of one begun with hidden chats open', async () => {
+  const close = await openSpace(1, randomBytes(32));
+  const realNow = Date.now;
+  let clock = realNow();
+  Date.now = () => clock;
+  try {
+    await setDebugLog(true);
+    // Quick: nothing.
+    const quick = slowStep('send', 'message');
+    clock += SLOW_STEP_MS - 1;
+    assert.equal(quick({ way: 'relay' }), SLOW_STEP_MS - 1);
+    // Slow: noted once, with what is said beside it.
+    const slow = slowStep('send', 'message');
+    clock += 1234;
+    slow({ way: 'relay' });
+    slow({ way: 'relay' });
+    // A step run, slow, with how it went; a failed one too, and its error goes on.
+    await timedStep('net', 'xmpp-connect', async () => void (clock += 400));
+    await assert.rejects(timedStep('net', 'xmpp-connect', async () => {
+      clock += 500;
+      throw new Error('no');
+    }));
+    // Begun with hidden chats open: nothing, even if they closed before it ended.
+    debugLogHidden(true);
+    const hidden = slowStep('chat', 'open');
+    debugLogHidden(false);
+    clock += 2000;
+    hidden({ kind: 'contact' });
+    // One that says nothing of a chat may be noted with them open; one said never to be, is not.
+    debugLogHidden(true);
+    const always = slowStep('list', 'rows', true);
+    const never = slowStep('net', 'matrix-sync', false);
+    clock += 900;
+    always({ rows: 3 });
+    never();
+    debugLogHidden(false);
+    assert.deepEqual(
+      debugLogEntries().slice(1).map(([, area, what, more]) => `${area} ${what} ${more ?? ''}`),
+      ['send message-slow ms=1234 way=relay', 'net xmpp-connect-slow ms=400 outcome=ok', 'net xmpp-connect-slow ms=500 outcome=failed', 'list rows-slow ms=900 rows=3'],
+    );
+    // Slow again and again, the same way: counted, and noted once a minute.
+    const before = debugLogEntries().length;
+    for (let i = 0; i < 3; i++) await timedStep('net', 'xmpp-connect', async () => void (clock += 400));
+    assert.equal(debugLogEntries().length, before);
+    clock += SLOW_AGAIN_MS;
+    await timedStep('net', 'xmpp-connect', async () => void (clock += 400));
+    assert.deepEqual(debugLogEntries().slice(before).map(([, area, what, more]) => `${area} ${what} ${more ?? ''}`), ['net xmpp-connect-slow ms=400 outcome=ok again=3']);
+    // A space's groups kept open while it is closed note no slow send; the open space's do.
+    const kept = new Groups(EMPTY_GROUPS, async () => undefined, async () => ({ id: '', sender: '', relay: '', relayKey: '' }));
+    // Each look at the clock, 700 ms on: the send, which fails here, is slow.
+    const slowSend = async (groups: Groups) => {
+      Date.now = () => (clock += 700);
+      try {
+        await assert.rejects(groups.send('00', 'x', {} as GroupTransport));
+      } finally {
+        Date.now = () => clock;
+      }
+    };
+    const quiet = debugLogEntries().length;
+    await slowSend(kept);
+    assert.equal(debugLogEntries().length, quiet);
+    kept.slowNoted = true;
+    clock += SLOW_AGAIN_MS;
+    await slowSend(kept);
+    assert.equal(debugLogEntries().length, quiet + 1);
+    await setDebugLog(false);
+  } finally {
+    Date.now = realNow;
+    close();
+  }
+});
+
+test('slow steps are counted per space and per kind, and nothing of a closed space is kept for that', async () => {
+  const realNow = Date.now;
+  let clock = realNow();
+  Date.now = () => clock;
+  const slowOpen = (kind: string) => {
+    const end = slowStep('chat', 'open');
+    clock += 500;
+    end({ kind });
+  };
+  try {
+    let close = await openSpace(1, randomBytes(32));
+    await setDebugLog(true);
+    const start = debugLogEntries().length;
+    slowOpen('contact');
+    slowOpen('sms');
+    slowOpen('sms');
+    assert.deepEqual(debugLogEntries().slice(start).map(([, area, what, more]) => `${area} ${what} ${more ?? ''}`), ['chat open-slow ms=500 kind=contact', 'chat open-slow ms=500 kind=sms']);
+    await setDebugLog(false);
+    close();
+    // Another space: its own count, none carried from the one before.
+    close = await openSpace(2, randomBytes(32));
+    await setDebugLog(true);
+    const other = debugLogEntries().length;
+    slowOpen('sms');
+    assert.deepEqual(debugLogEntries().slice(other).map(([, area, what, more]) => `${area} ${what} ${more ?? ''}`), ['chat open-slow ms=500 kind=sms']);
+    await setDebugLog(false);
+    close();
+  } finally {
+    Date.now = realNow;
+  }
+  // Held weakly, by the space itself: nothing in lib/debug-log.ts keeps a space past its closing.
+  const source = await import('node:fs').then((fs) => fs.readFileSync(new URL('../lib/debug-log.ts', import.meta.url), 'utf8'));
+  assert.match(source, /const slowLast = new WeakMap</);
 });

@@ -9,6 +9,7 @@ import type { StickerPlace } from '../lock/sticker-data';
 import { lastRestore } from '../lock/restored';
 import { loadXmpp, saveXmpp } from '../lock/xmpp-data';
 import { checkedLook, type Look } from '../theme/look';
+import { timedStep } from './debug-log';
 import { changeGuard, type GuardChange } from './chat-protect';
 import { followDoor, spaceRelayOf } from './closed-notices';
 import { canXmpp } from './core';
@@ -253,7 +254,8 @@ async function loop(it: Live): Promise<void> {
     while (it.state && stillOpen(it)) {
       const state = it.state;
       try {
-        const connection = await XmppConnection.open(state, connect);
+        // Connecting slowly is noted (lib/debug-log.ts slowStep): never for a hidden place's account.
+        const connection = await timedStep('net', 'xmpp-connect', () => XmppConnection.open(state, connect), it.holder === 'space' ? undefined : false);
         if (!stillOpen(it) || it.state !== state) {
           connection.close();
           continue;

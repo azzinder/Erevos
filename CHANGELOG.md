@@ -213,6 +213,13 @@ and 0.1.15 never came out.
   group when it next asks for new keys. The app keeps the group's id, and the classic group opens what was
   written there for 14 days more. Key
   packages and groups say their capabilities explicitly, the same as before for classic ones.
+- The log for testing notes what is slow, and only that: a step that takes 300 ms or more, as `<step>-slow`
+  with how long it took (lib/debug-log.ts slowStep, timedStep): a chat opening (with only its kind: contact,
+  other, sms, matrix, xmpp, nostr; lib/slow-open.ts), drawing Home and making its rows (with how many), sending
+  a message, a group message or an SMS (with how it went), taking in what a Matrix sync brought, connecting to
+  XMPP, loading Nostr. Opening Erevos and unlocking were noted already. Nothing is noted of a step begun while
+  hidden chats were open, nor ever of a hidden place's accounts or groups. The same step slow again within a
+  minute is counted, not noted (`again`), and a chat opening the app went away during is not timed.
 - One message list (components/message-list.tsx, lib/message-list.ts): an inverted FlatList over the chat's rows
   (lib/thread-rows.ts: what was imported, then messages and SMS, each with its own key), with
   maintainVisibleContentPosition (on the web, where it is not there, the list puts a row in sight back where it

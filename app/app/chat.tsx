@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useSlowOpen } from '../lib/slow-open';
 import { callChatChanged, lastLines, setCallChat } from '../lib/call-chat';
 import type { SlashCommand } from '../lib/slash-commands';
 import { AppState, BackHandler, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -58,7 +59,7 @@ import { isPicking } from '../lib/picking';
 import { loadPhotoQuality, savePhotoQuality } from '../lib/photo-quality';
 import { saveFile, saveText } from '../lib/save-file';
 import { chatText, exportAsked, exportName, importedWritten } from '../lib/chat-export';
-import { note as noteLog } from '../lib/debug-log';
+import { note as noteLog, slowStep } from '../lib/debug-log';
 import { FileViewer, openRefWith, shownOf, useShownPhotos } from '../components/attachment';
 import { useGoesShown } from '../components/goes-banner';
 import { useVpnNow } from '../components/vpn-banner';
@@ -711,6 +712,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [selected, setSelected] = useState<string | null>(initial);
   // Counts the times a hidden place's chat was opened from outside, so what was handed to it goes even if it was open already.
   const [arrival, setArrival] = useState(0);
+  // Opening a chat slowly is noted (lib/slow-open.ts), saying only whether it is a group.
+  useSlowOpen('chat', 'open', selected ?? '', selected?.startsWith(CONTACT_PREFIX) ? 'contact' : 'other');
   // A chat locked with a PIN of its own (lock/chat-pin.ts) shows only once its PIN is typed, until
   // another chat shows, this one closes, or Erevos was away more than RELOCK_MS. Meanwhile nothing
   // is read or told from it. None asks in hidden chats.
@@ -4255,6 +4258,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     // Kept with the message should it wait, or be owed to their phone, so what of it went meanwhile is the same message.
     const sealedAs = newTag();
     const extra = { lasts, quiet, ...answer, more: carried, tag: sealedAs };
+    // Sending slowly is noted (lib/debug-log.ts slowStep), with how it went.
+    const sending = slowStep('send', 'message');
+    let went = 'failed';
     try {
       let bare = false;
       const { tag, timer, way, loraLater } = await sendToContact(relayTarget(), identity, text, extra, true).catch((error: unknown) => {
@@ -4269,6 +4275,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       const said = timer ? t('{sent} It disappears from both phones {time} after it is read.', { sent, time: timerLabel(timer) }) : sent;
       const without = way === 'sms' ? t('It went without the link’s preview, which is too much for SMS.') : t('It went without the link’s preview, which is too much for LoRa.');
       setNote(bare ? `${said} ${without}` : said);
+      went = way;
     } catch (error) {
       shown();
       if (error instanceof OwedError && e2e) {
@@ -4279,6 +4286,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           return { sealed, packets: [sealed.packet] };
         });
         setNote(owedNote(to, error));
+        went = 'owed';
         return;
       }
       if (!canWait(error)) {
@@ -4300,6 +4308,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           ? withClosedNote(t('Waiting. {reason} It goes by itself once the server can take it.', { reason }))
           : t('Waiting. {reason} It goes by itself once the server or their phone nearby can take it.', { reason }),
       );
+      went = 'waits';
+    } finally {
+      sending({ way: went });
     }
   }
 

@@ -31,6 +31,7 @@ import {
 } from '../lock/group-data';
 import { newTag } from '../lock/history';
 import { checkedLook, type Look } from '../theme/look';
+import { timedStep } from './debug-log';
 import { offerRef, readOffer, type FileFrom, type FileOffer } from './attachments';
 import * as core from './core';
 import { fromBase64, fromHex, randomBytes, toBase64, toHex, utf8Decode, utf8Encode } from './crypto';
@@ -406,6 +407,10 @@ export class Groups {
   // Members' messages that came, by group, not yet told to their senders: each tag with its sender.
   private readonly gotWaiting = new Map<string, { tags: Map<string, string>; transport: GroupTransport }>();
   private gotTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Whether a slow send is noted in the debug log (lib/space-groups.ts sets it on the open
+   *  space's groups): never for the groups of a space kept open while it is closed (lib/place-groups.ts). */
+  slowNoted = false;
+
   // How group messages last left this phone, for telling what was read where none is given.
   private lastTransport: GroupTransport | null = null;
   // Let go of (close): what waits to be told is told no more.
@@ -974,6 +979,12 @@ export class Groups {
 
   /** Sends a message to the group, with what it is or carries beyond its words (`parts`); with `tag`, the one a linked device kept it by. */
   send(id: string, text: string, transport: GroupTransport, parts: GroupParts = {}, tag = newTag()): Promise<void> {
+    // Sending slowly is noted (lib/debug-log.ts slowStep), waiting for what ran before it too: only
+    // in the open space's groups, never a space's kept open while it is closed (slowNoted).
+    return timedStep('send', 'group', () => this.sendNow(id, text, transport, parts, tag), this.slowNoted ? undefined : false);
+  }
+
+  private sendNow(id: string, text: string, transport: GroupTransport, parts: GroupParts, tag: string): Promise<void> {
     return this.run(async () => {
       const group = this.find(id);
       if (!group || group.status !== 'in') throw new Error(t('You are not in this group any more.'));

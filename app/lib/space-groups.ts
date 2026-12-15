@@ -149,6 +149,8 @@ export function spaceGroups(): Promise<PublicGroups> {
         settings,
         chats: spaceChats,
       });
+      // Only these note slow sends (lib/groups.ts slowNoted): a closed space's kept open never do.
+      made.slowNoted = true;
       made.onCall((group, from, signal) => callListeners.forEach((listener) => listener(group, from, signal)));
       made.onMessage((group, named) => messageListeners.forEach((listener) => listener(group, named)));
       made.onTyping((group, from) => groupTypingHeard(group, from));

@@ -3,6 +3,8 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { router, useFocusEffect } from 'expo-router';
+import { timedStep } from '../lib/debug-log';
+import { useSlowOpen } from '../lib/slow-open';
 import { useScreenBack, useScreenGo, useScreenParams } from '../lib/pane-route';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, BackHandler, Image, PermissionsAndroid, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -254,6 +256,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
   const numbers = smsNumbers(raw);
   const to = conversationOf(raw);
   const group = numbers.length > 1;
+  useSlowOpen('chat', 'open', to, 'sms');
   const styles = useStyles(makeStyles);
   const { colors, look } = useTheme();
   // A Thread (12-12): no bubbles; the time, a line and a dot at the left (components/thread-row.tsx).
@@ -678,10 +681,13 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
     if ((!text && !part) || sending) return;
     setSending(true);
     try {
-      await go(text, part, () => {
-        setDraft('');
-        setPart(null);
-      });
+      // Sending slowly is noted (lib/debug-log.ts slowStep).
+      await timedStep('send', 'sms', () =>
+        go(text, part, () => {
+          setDraft('');
+          setPart(null);
+        }),
+      );
     } finally {
       setSending(false);
     }

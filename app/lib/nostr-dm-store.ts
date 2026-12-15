@@ -8,6 +8,7 @@ import { loadNostrDm, saveNostrDm } from '../lock/nostr-dm-data';
 import type { Holder } from '../lock/sealed-file';
 import type { StickerPlace } from '../lock/sticker-data';
 import { checkedLook, type Look } from '../theme/look';
+import { slowStep } from './debug-log';
 import { changeGuard, type GuardChange } from './chat-protect';
 import { canNostrChat } from './core';
 import { sha256Bytes, toHex } from './crypto';
@@ -601,8 +602,11 @@ function start(holder: Holder, space: number, key: Uint8Array, pocket?: number):
     heard: hearing(pocket === undefined ? undefined : { space, pocket }, (where) => checkedChatNotify(it.state?.chats[where.slice('nostr:'.length)]?.notify)),
     out: new Map(),
   };
+  // Loading slowly is noted (lib/debug-log.ts slowStep): never for a hidden place's account.
+  const loading = slowStep('net', 'nostr-load', holder === 'space' ? undefined : false);
   loadNostrDm(space, key, holder)
     .then((state) => {
+      loading();
       // What was still going when the space closed did not go.
       for (const chat of Object.values(state?.chats ?? {})) for (const m of chat.messages) if (m.state === 'sending') m.state = 'failed';
       it.state = state;
