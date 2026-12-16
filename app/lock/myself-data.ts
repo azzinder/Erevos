@@ -4,6 +4,8 @@
 
 import { randomBytes, toHex } from '../lib/crypto';
 import { t } from '../lib/i18n';
+import { baseOf, mergeLines } from '../lib/note-merge';
+import { checkedNotePin, type NotePin } from '../lib/note-pin';
 import { isEvery, nextDue, type Every } from '../lib/note-repeat';
 
 import { deleteChunks, isFileRef, type FileRef } from './attachment-files';
@@ -46,7 +48,22 @@ export type Note = {
   o?: true;
   /** When its words were last changed after it was written (#231), shown beside its time. */
   e?: number;
+  /** Its words locked with a PIN of its own (lib/note-pin.ts): `text` is then empty. */
+  pin?: NotePin;
+  /**
+   * The fingerprints of the words it had before, the latest first (lib/note-merge.ts baseOf): they go
+   * with it, so a device holding any of them knows the change came after its words; one that changed
+   * them too since joins the two. None while locked.
+   */
+  a?: string[];
+  /** The salt of the PIN it was last locked with and that was taken off (lib/note-pin.ts): a lock goes only by a change that knew of it. */
+  u?: string;
+  /** Its words joined from two devices' changes to the same lines: both versions are in it, until it is changed. */
+  k?: true;
 };
+
+/** An earlier version of a note's words, and until when it was so (#231). */
+export type NoteVersion = { at: number; text: string };
 
 /** Whose notes: a space's or one of its hidden places', as its key opens it. */
 export type NotesPlace = { holder: Holder; space: number; key: Uint8Array };
@@ -58,7 +75,9 @@ type Gone = { v: number; o?: true };
 // `look`: the chat's own look here (theme/look.ts), on this device only; missing while it takes the space's.
 // `folders`: the folders made here, in their order, empty ones too; a note's folder that is not
 // among them (one that came from another device) shows after them.
-type NotesData = { notes: Note[]; gone?: Record<string, Gone>; last?: number; look?: Look; folders?: string[] };
+// `history`: the earlier versions of the notes' words, by note, on this device only, the latest last;
+// never of a note locked with a PIN.
+type NotesData = { notes: Note[]; gone?: Record<string, Gone>; last?: number; look?: Look; folders?: string[]; history?: Record<string, NoteVersion[]> };
 
 export const FILE = 'erevos-myself';
 const BLOCK = 16 * 1024;
@@ -71,6 +90,11 @@ export const MAX_GONE = 2000;
 /** The most folders, and the longest a folder's name is. */
 export const MAX_FOLDERS = 50;
 export const MAX_FOLDER_NAME = 40;
+/** The most earlier versions kept of a note, for how long, and of all the notes together. */
+export const MAX_VERSIONS = 20;
+export const VERSIONS_FOR_MS = 30 * 24 * 60 * 60 * 1000;
+export const MAX_VERSIONS_ALL = 400;
+export const MAX_VERSIONS_LETTERS = 300_000;
 
 /** A folder's name as kept: one line, trimmed, at most MAX_FOLDER_NAME characters; '' for none. */
 export function folderName(name: unknown): string {
@@ -114,12 +138,16 @@ function isNote(value: unknown): value is Note {
     (v.folder === undefined || (typeof v.folder === 'string' && folderName(v.folder) === v.folder && v.folder !== '')) &&
     (v.v === undefined || time(v.v)) &&
     (v.o === undefined || v.o === true) &&
-    (v.e === undefined || time(v.e))
+    (v.e === undefined || time(v.e)) &&
+    (v.pin === undefined || (checkedNotePin(v.pin) !== null && v.text === '')) &&
+    (v.a === undefined || isAncestry(v.a)) &&
+    (v.u === undefined || (typeof v.u === 'string' && v.u.length <= 64)) &&
+    (v.k === undefined || v.k === true)
   );
 }
 
 /** Only a note's own fields, those it has. */
-function clean({ id, at, text, file, voice, due, every, told, folder, v, o, e }: Note): Note {
+function clean({ id, at, text, file, voice, due, every, told, folder, v, o, e, pin, a, u, k }: Note): Note {
   return {
     id,
     at,
@@ -133,7 +161,58 @@ function clean({ id, at, text, file, voice, due, every, told, folder, v, o, e }:
     ...(v !== undefined ? { v } : {}),
     ...(o ? { o } : {}),
     ...(e !== undefined ? { e } : {}),
+    ...(pin ? { pin: checkedNotePin(pin)! } : {}),
+    ...(a && a.length > 0 && !pin ? { a } : {}),
+    ...(u ? { u } : {}),
+    ...(k ? { k } : {}),
   };
+}
+
+/** How many fingerprints of earlier words a note keeps (`a`). */
+export const MAX_ANCESTRY = 16;
+const isAncestry = (a: unknown): a is string[] => Array.isArray(a) && a.length <= MAX_ANCESTRY && a.every((x) => typeof x === 'string' && /^[0-9a-f]{16}$/.test(x));
+/** The fingerprints of a note's words before, after `first`, the latest first, each once. */
+export function ancestry(first: readonly string[], ...rest: (readonly string[] | undefined)[]): string[] {
+  return [...new Set([...first, ...rest.flatMap((x) => x ?? [])])].slice(0, MAX_ANCESTRY);
+}
+
+/** A note's PIN, or the words it was locked from, changed meanwhile (on another device, or here): nothing was kept. */
+export class NoteChangedError extends Error {
+  constructor() {
+    super(t('This note changed meanwhile. Open it again.'));
+  }
+}
+
+const isVersion = (v: unknown): v is NoteVersion => {
+  const x = v as Partial<NoteVersion> | null;
+  return time(x?.at) && typeof x.text === 'string' && x.text.length <= MAX_NOTE_TEXT;
+};
+
+/** The versions kept: of notes that are here and not locked, at most MAX_VERSIONS each, for VERSIONS_FOR_MS, MAX_VERSIONS_ALL in all, the latest kept. */
+function keptHistory(history: Record<string, NoteVersion[]> | undefined, notes: readonly Note[], now = Date.now()): Record<string, NoteVersion[]> | undefined {
+  if (!history) return undefined;
+  const open = new Set(notes.filter((note) => !note.pin).map((note) => note.id));
+  const all: [string, NoteVersion][] = [];
+  for (const [id, versions] of Object.entries(history)) {
+    if (!ID.test(id) || !open.has(id) || !Array.isArray(versions)) continue;
+    for (const version of versions.filter(isVersion).slice(-MAX_VERSIONS)) if (now - version.at <= VERSIONS_FOR_MS) all.push([id, { at: version.at, text: version.text }]);
+  }
+  // The latest, MAX_VERSIONS_ALL at most and MAX_VERSIONS_LETTERS letters in all, as the notes are read and written whole.
+  const sorted = all.sort((a, b) => a[1].at - b[1].at).slice(-MAX_VERSIONS_ALL);
+  let letters = 0;
+  let from = sorted.length;
+  while (from > 0 && letters + sorted[from - 1][1].text.length <= MAX_VERSIONS_LETTERS) letters += sorted[--from][1].text.length;
+  const latest = sorted.slice(from);
+  const out: Record<string, NoteVersion[]> = {};
+  for (const [id, version] of latest) (out[id] ??= []).push(version);
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
+/** `history` with `text`, the words a note had until now, after its others. */
+function withVersion(history: Record<string, NoteVersion[]> | undefined, id: string, text: string, now = Date.now()): Record<string, NoteVersion[]> {
+  const versions = history?.[id] ?? [];
+  if (versions[versions.length - 1]?.text === text) return { ...history };
+  return { ...history, [id]: [...versions, { at: now, text }].slice(-MAX_VERSIONS) };
 }
 
 function checkedGone(value: unknown): Record<string, Gone> | undefined {
@@ -152,13 +231,16 @@ function latestGone(gone: Record<string, Gone>): Record<string, Gone> {
 }
 
 function checked(value: unknown): NotesData {
-  const v = value as { notes?: unknown; gone?: unknown; last?: unknown; look?: unknown; folders?: unknown } | null;
+  const v = value as { notes?: unknown; gone?: unknown; last?: unknown; look?: unknown; folders?: unknown; history?: unknown } | null;
   const notes = Array.isArray(v?.notes) ? v.notes.filter(isNote) : [];
   const gone = checkedGone(v?.gone);
   const look = v?.look && typeof v.look === 'object' && !Array.isArray(v.look) ? checkedLook(v.look) : null;
   const folders = Array.isArray(v?.folders) ? [...new Set(v.folders.map(folderName).filter(Boolean))].slice(0, MAX_FOLDERS) : [];
+  const kept = notes.slice(-MAX_NOTES).map(clean);
+  const history = v?.history && typeof v.history === 'object' && !Array.isArray(v.history) ? keptHistory(v.history as Record<string, NoteVersion[]>, kept) : undefined;
   return {
-    notes: notes.slice(-MAX_NOTES).map(clean),
+    notes: kept,
+    ...(history ? { history } : {}),
     ...(gone ? { gone } : {}),
     ...(time(v?.last) ? { last: v.last } : {}),
     ...(look ? { look } : {}),
@@ -224,7 +306,8 @@ export function addNote(place: NotesPlace, note: Note): Promise<Note> {
     const { notes } = data;
     if (notes.length >= MAX_NOTES) throw new TooManyNotesError();
     const v = stampNow(data);
-    const kept = clean({ ...note, text: note.text.slice(0, MAX_NOTE_TEXT), folder: folderName(note.folder) || undefined, v, o: true });
+    const text = note.text.slice(0, MAX_NOTE_TEXT);
+    const kept = clean({ ...note, text, folder: folderName(note.folder) || undefined, v, o: true });
     await store.save(holder, space, key, { ...data, notes: [...notes, kept], last: v });
     written(place);
     return kept;
@@ -273,16 +356,62 @@ export function editNote(place: NotesPlace, id: string, text: string | ((was: st
     const data = await store.load(holder, space, key);
     const at = data.notes.findIndex((note) => note.id === id);
     if (at < 0) return null;
+    const was = data.notes[at];
     // Words worked out from those kept, inside the change: a box ticked twice quickly never starts from an older copy.
-    const words = (typeof text === 'function' ? text(data.notes[at].text) : text).slice(0, MAX_NOTE_TEXT);
-    if (words === data.notes[at].text) return data.notes[at];
+    const words = (typeof text === 'function' ? text(was.text) : text).slice(0, MAX_NOTE_TEXT);
+    // Locked meanwhile: its words are sealed, and nothing typed from those in the clear goes in.
+    if (was.pin) throw new NoteChangedError();
+    if (words === was.text) return was;
     const v = stampNow(data);
     const notes = [...data.notes];
-    notes[at] = clean({ ...notes[at], text: words, v, o: true, ...(edited ? { e: Date.now() } : {}) });
-    await store.save(holder, space, key, { ...data, notes, last: v });
+    // Changed, it no longer holds two versions joined. The words before go into its history.
+    const { k: _k, ...rest } = was;
+    // The words it had go first among those before, so a device holding them takes these as later.
+    notes[at] = clean({ ...rest, text: words, v, o: true, a: ancestry([baseOf(was.text)], was.a), ...(edited ? { e: Date.now() } : {}) });
+    await store.save(holder, space, key, { ...data, notes, last: v, history: withVersion(data.history, id, was.text) });
     written(place);
     return notes[at];
   });
+}
+
+/**
+ * Locks a note's words with a PIN (`pin`, the words sealed: lib/note-pin.ts), its words and its
+ * history going; or, with null, takes the PIN off, the note holding `text` again. Not said to be
+ * changed, unless `edited`. Only as `from` says the note still is: the words locked (`text`) or the
+ * lock opened (`pin`, its salt and words sealed); else NoteChangedError, nothing kept. The note, or
+ * null when it is gone, or holds a photo, a file or a voice message. Throws on a lock of the wrong
+ * shape (too long), before anything changes.
+ */
+export function setNotePin(place: NotesPlace, id: string, pin: NotePin | null, text: string, edited: boolean, from: { text: string } | { pin: NotePin }): Promise<Note | null> {
+  return change(place, async () => {
+    const { holder, space, key } = place;
+    const data = await store.load(holder, space, key);
+    const at = data.notes.findIndex((note) => note.id === id);
+    if (at < 0) return null;
+    const was = data.notes[at];
+    if (was.file || was.voice) return null;
+    const checked = pin ? checkedNotePin(pin) : null;
+    if (pin && !checked) throw new Error(t('Too long to lock with a PIN.'));
+    if ('text' in from ? was.pin || was.text !== from.text : !was.pin || was.pin.s !== from.pin.s || was.pin.c !== from.pin.c) throw new NoteChangedError();
+    const v = stampNow(data);
+    const notes = [...data.notes];
+    const { pin: _pin, k: _k, a: _a, ...rest } = was;
+    const words = checked ? '' : text.slice(0, MAX_NOTE_TEXT);
+    // Taken off: the salt of the lock goes with it, so a device holding the lock knows this change knew of it.
+    const u = checked ? was.u : was.pin?.s;
+    notes[at] = clean({ ...rest, text: words, v, o: true, ...(checked ? { pin: checked } : {}), u, ...(edited ? { e: Date.now() } : {}) });
+    // Locked, nothing of its words stays in the clear: not its versions before, nor their fingerprints.
+    const { [id]: _versions, ...history } = data.history ?? {};
+    await store.save(holder, space, key, { ...data, notes, last: v, history: checked ? history : data.history });
+    written(place);
+    return notes[at];
+  });
+}
+
+/** The earlier versions of a note's words, the latest last; none for one locked. */
+export async function noteHistory({ holder, space, key }: NotesPlace, id: string): Promise<NoteVersion[]> {
+  const data = await store.load(holder, space, key);
+  return data.notes.find((note) => note.id === id)?.pin ? [] : (data.history?.[id] ?? []);
 }
 
 /** Marks the notes told, at once; those that come again move to their next time instead, and are returned. */
@@ -317,7 +446,8 @@ export function removeNote(place: NotesPlace, id: string): Promise<Note | null> 
     const gone = notes.find((note) => note.id === id);
     if (!gone) return null;
     const v = stampNow(data);
-    await store.save(holder, space, key, { ...data, notes: notes.filter((note) => note.id !== id), gone: latestGone({ ...data.gone, [id]: { v, o: true } }), last: v });
+    const { [id]: _versions, ...history } = data.history ?? {};
+    await store.save(holder, space, key, { ...data, notes: notes.filter((note) => note.id !== id), gone: latestGone({ ...data.gone, [id]: { v, o: true } }), last: v, history });
     written(place);
     if (gone.file) await deleteChunks(gone.file.id, gone.file.count).catch(() => undefined);
     if (gone.voice) await deleteClip(gone.voice.id).catch(() => undefined);
@@ -455,6 +585,9 @@ export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: s
     const removed: Note[] = [];
     // The folders notes left, by another device's change, and where they went.
     const left = new Map<string, Set<string>>();
+    let history = data.history;
+    // The notes whose words were joined here from both devices' changes (lib/note-merge.ts): changes made here now, which go back.
+    const joined = new Set<string>();
     for (const { id, v } of deleted) {
       last = Math.max(last, v);
       if ((gone[id]?.v ?? -1) >= v) continue;
@@ -470,16 +603,57 @@ export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: s
       if ((gone[note.id]?.v ?? -1) >= note.v) continue;
       const at = notes.findIndex((n) => n.id === note.id);
       const kept = at >= 0 ? notes[at] : null;
+      // A lock goes only by a change that knew of it (`u`, the salt of the lock taken off). Locked
+      // there, and changed here later without knowing: the lock stays, the words changed here go
+      // (sealed there, they were changed there too, maybe); and the other way.
+      if (kept && note.pin && !kept.pin && kept.u !== note.pin.s && !kept.file && !kept.voice && stampOf(kept) >= note.v) {
+        const { o: _o, k: _k, a: _a, ...rest } = kept;
+        notes[at] = clean({ ...rest, text: '', pin: note.pin, e: note.e ?? kept.e });
+        if (history?.[kept.id]) {
+          const { [kept.id]: _versions, ...others } = history;
+          history = others;
+        }
+        joined.add(kept.id);
+        changed.push(notes[at]);
+        continue;
+      }
       if (kept && stampOf(kept) >= note.v) continue;
       // No folder said at all: a device from before folders, which leaves the note where it is; '' is none.
       const folder = note.folder === undefined ? kept?.folder : folderName(note.folder) || undefined;
       // When its words were changed: as said; a device from before #231 says nothing, and leaves it as kept.
       const e = note.e ?? (kept && kept.text === note.text ? kept.e : undefined);
-      const words = { text: note.text.slice(0, MAX_NOTE_TEXT), due: note.due, every: note.every, told: note.told, folder, v: note.v, e };
+      const words = { text: note.text.slice(0, MAX_NOTE_TEXT), due: note.due, every: note.every, told: note.told, folder, v: note.v, e, pin: note.pin, a: note.a, u: note.u ?? kept?.u };
       if (kept) {
         if (kept.folder && kept.folder !== words.folder) left.set(kept.folder, (left.get(kept.folder) ?? new Set()).add(words.folder ?? ''));
-        const { o: _o, ...rest } = kept;
-        const next = clean({ ...rest, ...words });
+        const { o: _o, k: _k, a: _a, ...rest } = kept;
+        // Locked here, and changed there by a device that did not know (a device from before #231
+        // never does, and says empty words): it stays locked, with what else changed there.
+        const stays = kept.pin && !note.pin && note.u !== kept.pin.s;
+        const pin = stays ? kept.pin : note.pin;
+        let next = clean({ ...rest, ...words, ...(stays ? { text: '', e: kept.e } : {}), pin });
+        // Said back, so the device that changed it takes the lock too.
+        if (stays) joined.add(kept.id);
+        if (!pin && !kept.pin && kept.text !== words.text) {
+          // Changed here (`o`) and there since words both know: the two changes joined, from the
+          // latest words this device keeps among those the change came after; none kept, both stay.
+          // Their own words count among those: words not changed there (as a device from before #231 never does) leave these.
+          const after = new Set([...(note.a ?? []), baseOf(words.text)]);
+          if (kept.o && !after.has(baseOf(kept.text))) {
+            const base = [...(history?.[kept.id] ?? [])].reverse().find((version) => after.has(baseOf(version.text)))?.text;
+            const join = base === undefined ? { text: `${kept.text}\n${words.text}`, clashed: true } : mergeLines(base, kept.text, words.text);
+            if (join.text !== words.text) {
+              const both = ancestry([baseOf(words.text), baseOf(kept.text)], note.a, kept.a);
+              next = clean({ ...next, text: join.text.slice(0, MAX_NOTE_TEXT), e: Date.now(), o: true, a: both, ...(join.clashed ? { k: true as const } : {}) });
+              joined.add(kept.id);
+            }
+          }
+          // The words it had here stay among its versions, never lost.
+          history = withVersion(history, kept.id, kept.text);
+        }
+        if (pin && history?.[kept.id]) {
+          const { [kept.id]: _versions, ...others } = history;
+          history = others;
+        }
         notes[at] = next;
         changed.push(next);
         continue;
@@ -492,7 +666,17 @@ export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: s
       changed.push(made);
     }
     if (changed.length === 0 && removed.length === 0 && last === (data.last ?? 0) && JSON.stringify(gone) === JSON.stringify(data.gone ?? {})) return { changed, gone: [] };
+    // Each note joined here is a change made here, stamped after all known.
+    for (const id of joined) {
+      const at = notes.findIndex((n) => n.id === id);
+      if (at < 0) continue;
+      last = Math.max(Date.now(), last + 1);
+      notes[at] = { ...notes[at], v: last, o: true };
+      const shown = changed.findIndex((n) => n.id === id);
+      if (shown >= 0) changed[shown] = notes[at];
+    }
     const kept = latestGone(gone);
+    const versions = keptHistory(history, notes);
     const folders = leftFolders(data.folders ?? [], notes, left);
     await store.save(holder, space, key, {
       notes,
@@ -500,7 +684,9 @@ export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: s
       last,
       ...(data.look ? { look: data.look } : {}),
       ...(folders.length > 0 ? { folders } : {}),
+      ...(versions ? { history: versions } : {}),
     });
+    if (joined.size > 0) written(place);
     for (const note of removed) {
       if (note.file && !note.file.from) await deleteChunks(note.file.id, note.file.count).catch(() => undefined);
       if (note.voice) await deleteClip(note.voice.id).catch(() => undefined);

@@ -14,16 +14,17 @@ import { CAN_COPY, copyText } from '../lib/clipboard';
 import { sameDay } from '../lib/day-mark';
 import { t } from '../lib/i18n';
 import { laterLabel } from '../lib/later';
-import { armReminders, changeWords, deleteNote, everyLabel, isDue, isWaiting, makeFolder, moveNote, myNotes, noteFolders, notesLook, onNotesChanged, remindAt, renameFolder, seenReminders, setNotesLook, tickBox, writeNote, type Note, type NotesAt } from '../lib/myself';
+import { armReminders, changeWords, deleteNote, everyLabel, lockNote, versionsOf, isDue, isWaiting, makeFolder, moveNote, myNotes, noteFolders, notesLook, onNotesChanged, remindAt, renameFolder, seenReminders, setNotesLook, tickBox, writeNote, type Note, type NotesAt, type NoteVersion } from '../lib/myself';
 import { appShown, onAppShown } from '../lib/receiver';
 import { CAN_TAKE_PHOTOS, NoCameraError, pickPhoto, type PhotoQuality } from '../lib/pick-photo';
 import { pickSource, TooLargeError } from '../lib/pick-file';
 import { loadPhotoQuality, savePhotoQuality } from '../lib/photo-quality';
 import { saveFile } from '../lib/save-file';
+import { lockWords, openWords, sealAgain, type NotePin } from '../lib/note-pin';
 import { noteHas, toggleCheck } from '../lib/note-text';
 import { MAX_VOICE_MS, MIN_VOICE_MS, voiceDuration } from '../lib/voice';
 import { cleanFileName, cleanMime, mimeOf, type FileKind, type FileMeta, type FileRef } from '../lock/attachment-files';
-import { folderName, MAX_FOLDER_NAME, MAX_NOTE_TEXT } from '../lock/myself-data';
+import { folderName, MAX_FOLDER_NAME, MAX_NOTE_TEXT, NoteChangedError } from '../lock/myself-data';
 import { loadClip, saveClip } from '../lock/voice-clips';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { bubbleStyles, THREAD_FLAT } from '../theme/bubbles';
@@ -48,6 +49,7 @@ import { LaterPicker } from './later-picker';
 import { MessageMenu, type MenuAction } from './message-menu';
 import { MyselfFace } from './myself-face';
 import { NoteEditor, NoteText, type NoteEdit } from './note-text';
+import { PasswordSheet } from './PasswordSheet';
 import { Button, Chip, Input, Row, Sheet, Text } from './ui';
 
 // Chat with myself: notes, photos, files and voice messages that go to no one, kept encrypted in
@@ -78,6 +80,7 @@ const clock = (at: number) => {
 
 /** A note in one line, for its menu. */
 function noteLine(note: Note): string {
+  if (note.pin) return t('Locked note');
   if (note.text) return note.text.split('\n')[0];
   if (note.voice) return t('Voice message');
   return note.file?.name ?? '';
@@ -142,6 +145,14 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
   const [lit, setLit] = useState<string | null>(null);
+  // A note locked with a PIN of its own (#231): one to lock, one asking its PIN (to read it, or to
+  // take the PIN off), and one opened, with the key its PIN made, held only while it shows.
+  const [locking, setLocking] = useState<Note | null>(null);
+  const [asking, setAsking] = useState<{ note: Note; off: boolean } | null>(null);
+  const [opened, setOpened] = useState<{ id: string; text: string; key: Uint8Array; pin: NotePin } | null>(null);
+  // A note's earlier versions on this device, and the one looked at.
+  const [versions, setVersions] = useState<{ note: Note; list: NoteVersion[] } | null>(null);
+  const [version, setVersion] = useState<NoteVersion | null>(null);
   const [quality, setQuality] = useState<PhotoQuality>(90);
   const [playing, setPlaying] = useState<string | null>(null);
   const [played, setPlayed] = useState(0);
@@ -206,6 +217,13 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
   // with it; the next one's time is waited for. Back on the screen, what came meanwhile is seen.
   const [shown, setShown] = useState(appShown);
   useEffect(() => onAppShown(setShown), []);
+  // A locked note that shows locks again as Erevos leaves the screen: its key is let go.
+  useEffect(() => {
+    if (shown && focused) return;
+    setOpened(null);
+    // Its words being changed go too, unsaved: shown again, they would be read with no PIN.
+    setEditing((was) => (was?.sealed ? null : was));
+  }, [shown, focused]);
   useEffect(() => {
     if (!notes) return;
     if (focused && shown) void seenReminders(notes, now, where.current).catch(() => undefined);
@@ -491,6 +509,12 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
         await writeNote({ text: text.slice(0, MAX_NOTE_TEXT), ...(nextDue !== null ? { due: nextDue } : {}), ...inFolder() }, where.current);
         setNextDue(null);
         say('');
+      } else if (edit.sealed) {
+        // A locked note's words, sealed again with the key its PIN made, only on the lock it was opened from.
+        if (!opened || opened.id !== edit.id) throw new NoteChangedError();
+        const changed = await lockNote(edit.id, sealAgain(opened.pin, opened.key, text), '', true, { pin: opened.pin }, where.current);
+        if (changed?.pin) setOpened({ ...opened, text, pin: changed.pin });
+        say(changed ? t('Changed.') : t('This note is gone.'), !changed);
       } else {
         const changed = await changeWords(edit.id, text, true, where.current);
         say(changed ? t('Changed.') : t('This note is gone.'), !changed);
@@ -515,15 +539,91 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
     }
   }
 
+  // Locks a note's words with a new PIN: nothing of them stays in the clear, nor of its versions before.
+  async function lockWith(pin: string) {
+    const note = locking;
+    if (!note) return;
+    setLocking(null);
+    try {
+      // The words shown are those locked: changed meanwhile, nothing is (NoteChangedError).
+      const { pin: sealed } = await lockWords(note.text, pin);
+      const done = await lockNote(note.id, sealed, '', false, { text: note.text }, where.current);
+      say(done ? t('Locked with a PIN: it asks for it each time.') : t('This note is gone.'), !done);
+    } catch (error) {
+      say(t('Not saved. {error}', { error: errorText(error) }), true);
+    }
+  }
+
+  // A locked note's PIN typed: it shows, or, to take the PIN off, holds its words again. False for a wrong one.
+  async function openWith(pin: string): Promise<boolean> {
+    const what = asking;
+    if (!what?.note.pin) return true;
+    const words = await openWords(pin, what.note.pin);
+    if (!words) return false;
+    setAsking(null);
+    const lock = what.note.pin;
+    if (what.off) {
+      try {
+        const done = await lockNote(what.note.id, null, words.text, false, { pin: lock }, where.current);
+        say(done ? t('The PIN of this note is off.') : t('This note is gone.'), !done);
+      } catch (error) {
+        say(t('Not saved. {error}', { error: errorText(error) }), true);
+      }
+    } else setOpened({ id: what.note.id, ...words, pin: lock });
+    return true;
+  }
+
+  // A box ticked in a locked note that shows: sealed again.
+  async function toggleOpened(line: number) {
+    if (!opened) return;
+    const text = toggleCheck(opened.text, line);
+    if (text === opened.text) return;
+    setOpened({ ...opened, text });
+    try {
+      const done = await lockNote(opened.id, sealAgain(opened.pin, opened.key, text), '', false, { pin: opened.pin }, where.current);
+      if (done?.pin) setOpened((was) => (was && was.id === opened.id ? { ...was, pin: done.pin! } : was));
+    } catch (error) {
+      // Not kept: as it was opened.
+      setOpened((was) => (was && was.id === opened.id ? { ...was, text: opened.text } : was));
+      say(t('Not saved. {error}', { error: errorText(error) }), true);
+    }
+  }
+
+  async function showVersions(note: Note) {
+    try {
+      setVersions({ note, list: await versionsOf(note.id, where.current) });
+    } catch (error) {
+      say(t('Cannot read your notes. {error}', { error: errorText(error) }), true);
+    }
+  }
+
+  // An earlier version put back: the words now go among the versions in its place.
+  async function putBack(note: Note, text: string) {
+    setVersion(null);
+    setVersions(null);
+    try {
+      const changed = await changeWords(note.id, text, true, where.current);
+      say(changed ? t('Changed.') : t('This note is gone.'), !changed);
+    } catch (error) {
+      say(t('Not saved. {error}', { error: errorText(error) }), true);
+    }
+  }
+
   function actionsOf(note: Note): MenuAction[] {
     const actions: MenuAction[] = [];
+    if (note.pin) {
+      actions.push({ title: t('Open'), onPress: () => setAsking({ note, off: false }) });
+      actions.push({ title: t('Take the PIN off'), onPress: () => setAsking({ note, off: true }) });
+    }
     if (CAN_COPY && note.text) {
       actions.push({
         title: t('Copy'),
         onPress: () => void copyText(note.text).then((ok) => say(ok ? t('Copied. Any app that reads the clipboard can read it now.') : t('Not copied.'), !ok)),
       });
     }
-    actions.push({ title: t('Edit'), onPress: () => setEditing({ id: note.id, text: note.text, bare: Boolean(note.file || note.voice) }) });
+    if (!note.pin) actions.push({ title: t('Edit'), onPress: () => setEditing({ id: note.id, text: note.text, bare: Boolean(note.file || note.voice) }) });
+    if (!note.pin && note.text) actions.push({ title: t('Earlier versions'), onPress: () => void showVersions(note) });
+    if (!note.pin && note.text && !note.file && !note.voice) actions.push({ title: t('Lock with a PIN'), onPress: () => setLocking(note) });
     if (note.file && !note.file.from) actions.push({ title: t('Open'), onPress: () => setViewing(note.file!) });
     if (isWaiting(note, now)) {
       actions.push({ title: t('Change the reminder'), onPress: () => setRemindFor(note) });
@@ -642,7 +742,7 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
             setMenuTurn((n) => n + 1);
             setMenuFor(note);
           }}
-          onPress={() => (note.voice ? void play(note) : note.file && !note.file.from ? setViewing(note.file) : undefined)}
+          onPress={() => (note.pin ? setAsking({ note, off: false }) : note.voice ? void play(note) : note.file && !note.file.from ? setViewing(note.file) : undefined)}
           accessibilityHint={t('Hold for more')}
           style={[styles.bubble, b.mine, photo && styles.photoBubble, thread && THREAD_FLAT, (isDue(note, now) || lit === note.id) && styles.lit]}
         >
@@ -655,6 +755,7 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
                 : `▶  ${t('Voice message')} · ${voiceDuration(note.voice.ms)}`}
             </Text>
           ) : null}
+          {note.pin ? <Text style={ink}>{`🔒  ${t('Locked note')}`}</Text> : null}
           {note.text ? <NoteText text={note.text} ink={ink} onToggle={(line) => void toggle(note, line)} /> : null}
           {note.due !== undefined ? (
             <View style={styles.reminder}>
@@ -665,9 +766,9 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
               </Text>
             </View>
           ) : null}
-          {thread && !(allShown && note.folder) && note.e === undefined ? null : (
+          {thread && !(allShown && note.folder) && note.e === undefined && !note.k ? null : (
             <Text style={[ink, styles.time, b.mineTime]}>
-              {[allShown && note.folder ? note.folder : '', thread ? '' : clock(note.at), note.e !== undefined ? t('Edited') : ''].filter(Boolean).join(' · ')}
+              {[allShown && note.folder ? note.folder : '', thread ? '' : clock(note.at), note.e !== undefined ? t('Edited') : '', note.k ? t('Two versions kept') : ''].filter(Boolean).join(' · ')}
             </Text>
           )}
         </Pressable>
@@ -795,6 +896,45 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
       <ChatLookSheet visible={styling} onClose={() => setStyling(false)} name={t('Chat with myself')} chat={lookChat} />
       <NoteEditor edit={editing} onSave={(edit, text) => void saveEdit(edit, text)} onClose={() => setEditing(null)} />
       <FileViewer file={viewing} uri={viewing ? photos[viewing.id] : undefined} onSave={(choose) => void saveViewed(choose)} onOpen={viewing ? () => openRefWith(viewing) : undefined} onClose={() => setViewing(null)} />
+      <PasswordSheet
+        visible={locking !== null}
+        title={t('Lock this note with a PIN')}
+        repeat
+        hint={t('Asked each time the note opens. Only you know it: forgotten, the note cannot be read again.')}
+        submitLabel={t('Lock')}
+        onClose={() => setLocking(null)}
+        onSubmit={lockWith}
+      />
+      <PasswordSheet
+        visible={asking !== null}
+        title={asking?.off ? t('Type its PIN to take it off') : t('Type the PIN of this note')}
+        repeat={false}
+        submitLabel={asking?.off ? t('Take it off') : t('Open')}
+        onClose={() => setAsking(null)}
+        onSubmit={openWith}
+      />
+      <Sheet visible={opened !== null && editing === null} onClose={() => setOpened(null)} title={t('Locked note')}>
+        {opened ? <NoteText text={opened.text} ink={{ color: colors.text }} onToggle={(line) => void toggleOpened(line)} /> : null}
+        {opened ? <Button title={t('Edit')} kind="secondary" onPress={() => setEditing({ id: opened.id, text: opened.text, sealed: true })} /> : null}
+        <Button title={t('Close')} onPress={() => setOpened(null)} />
+      </Sheet>
+      <Sheet visible={versions !== null && version === null} onClose={() => setVersions(null)} title={t('Earlier versions')}>
+        {versions && versions.list.length === 0 ? <Text tone="muted">{t('No earlier versions on this device. They are kept here for 30 days, 20 at most for each note.')}</Text> : null}
+        {versions
+          ? [...versions.list].reverse().map((v) => (
+              <Pressable key={`${v.at}`} onPress={() => setVersion(v)} accessibilityRole="button" style={({ pressed }) => [styles.version, { backgroundColor: pressed ? colors.surfacePressed : colors.surface, borderColor: colors.border }]}>
+                <Text variant="caption" tone="muted">
+                  {t('Until {when}', { when: laterLabel(v.at) })}
+                </Text>
+                <Text numberOfLines={2}>{v.text.split('\n').find((line) => line.trim()) ?? ''}</Text>
+              </Pressable>
+            ))
+          : null}
+      </Sheet>
+      <Sheet visible={version !== null} onClose={() => setVersion(null)} title={version ? t('Until {when}', { when: laterLabel(version.at) }) : undefined}>
+        {version ? <NoteText text={version.text} ink={{ color: colors.text }} /> : null}
+        {version && versions ? <Button title={t('Put this version back')} onPress={() => void putBack(versions.note, version.text)} /> : null}
+      </Sheet>
       <RemindSheet note={remindFor} onPick={(note, at) => void setReminder(note, at)} onClose={() => setRemindFor(null)} />
       <Sheet visible={moving !== null} onClose={() => setMoving(null)} title={t('Which folder?')}>
         {moving ? (
@@ -966,5 +1106,11 @@ const makeStyles = (colors: Colors) =>
     search: {
       paddingHorizontal: space.lg,
       paddingBottom: space.sm,
+    },
+    version: {
+      gap: 2,
+      padding: space.md,
+      borderRadius: radius.md,
+      borderWidth: 1,
     },
   });

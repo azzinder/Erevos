@@ -7,6 +7,7 @@ import { MAX_GROUP_MESSAGES, type Group, type GroupMarks, type GroupMessage, typ
 import { isIdList } from '../lock/attachment-files';
 import { isReactionEmoji, isTag, type Mark, type Parts as ChatParts } from '../lock/history';
 import { checkedLook, type Look } from '../theme/look';
+import { checkedNotePin, type NotePin } from './note-pin';
 import { isEvery, type Every } from './note-repeat';
 import { offerRef, readOffer, type FileFrom, type FileOffer } from './attachments';
 import { carriedOf, checkedChoices, editableWords, MAX_EDIT, previewAfterEdit } from './chat-parts';
@@ -144,7 +145,7 @@ export type Envelope =
  * waits on the relay, or its voice message's sound, base64. With `keep` on the envelope, the photos
  * and files stay on the relay for the other devices that take them too, until they expire there.
  */
-export type NoteSaid = { id: string; at: number; v: number; text: string; due?: number; every?: Every; told?: true; folder?: string; e?: number; file?: FileOffer; voice?: { ms: number; data: string } };
+export type NoteSaid = { id: string; at: number; v: number; text: string; due?: number; every?: Every; told?: true; folder?: string; e?: number; pin?: NotePin; a?: string[]; u?: string; file?: FileOffer; voice?: { ms: number; data: string } };
 
 /** The most notes, and deletions, one envelope says. */
 export const MAX_NOTES_SAID = 5000;
@@ -154,12 +155,15 @@ const NOTE_ID = /^[0-9a-f]{16}$/;
 const NOTE_TEXT = 8000;
 // The longest a note's folder's name is (lock/myself-data.ts MAX_FOLDER_NAME), in UTF-16 units.
 const NOTE_FOLDER = 80;
+const NOTE_ANCESTRY = 16;
 export const MAX_NOTE_VOICE = 1_000_000;
 
 function checkedNoteSaid(value: unknown): NoteSaid | null {
   if (!isObject(value)) return null;
   const v = value;
   if (!isText(v.id) || !NOTE_ID.test(v.id) || !isTime(v.at) || !isTime(v.v) || !isText(v.text) || v.text.length > NOTE_TEXT) return null;
+  // Its words locked with a PIN of its own (#231): then said with none.
+  const pin = v.pin !== undefined && v.text === '' ? checkedNotePin(v.pin) : null;
   const file = v.file !== undefined ? readOffer(v.file) : null;
   const voice = isObject(v.voice) && isTime(v.voice.ms) && isText(v.voice.data) && v.voice.data.length <= MAX_NOTE_VOICE && /^[A-Za-z0-9+/]*={0,2}$/.test(v.voice.data) ? { ms: v.voice.ms, data: v.voice.data } : null;
   return {
@@ -175,6 +179,11 @@ function checkedNoteSaid(value: unknown): NoteSaid | null {
     ...(isText(v.folder) && v.folder.length <= NOTE_FOLDER ? { folder: v.folder } : {}),
     // When its words were changed after it was written (#231); a device from before says nothing.
     ...(isTime(v.e) ? { e: v.e } : {}),
+    ...(pin ? { pin } : {}),
+    // The fingerprints of the words it had before (lib/note-merge.ts), so a device holding them takes it as later, and one that changed them too joins the two; none while locked.
+    ...(!pin && Array.isArray(v.a) && v.a.length <= NOTE_ANCESTRY && v.a.every((x) => isText(x) && /^[0-9a-f]{16}$/.test(x)) ? { a: v.a as string[] } : {}),
+    // The salt of a lock taken off, so a device holding that lock knows this change knew of it.
+    ...(isText(v.u) && v.u.length <= 64 ? { u: v.u } : {}),
     ...(file ? { file } : voice ? { voice } : {}),
   };
 }

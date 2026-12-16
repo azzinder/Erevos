@@ -373,6 +373,20 @@ conversas.
   comigo dele, depois que o PIN o abre.
 - **Guardar como nota:** palavras, uma foto ou um arquivo compartilhados com o Erevos de outro app têm **Guardar como
   nota** acima das conversas: vai para Conversa comigo como está, sem lembrete, e a conversa abre.
+- **Um PIN só dela:** **Bloquear com um PIN** no menu de uma nota bloqueia as palavras dela com um PIN que só você
+  sabe: a nota então mostra só **🔒 Nota bloqueada**, nenhuma pesquisa a encontra e nenhuma notificação a mostra; um
+  toque, ou **Abrir**, pede o PIN. **Tirar o PIN** traz as palavras de volta. Uma nota com foto, arquivo ou mensagem de
+  voz não é bloqueada. PINs errados contam junto com os das conversas bloqueadas com PIN, e depois de alguns a próxima
+  tentativa espera. Um PIN esquecido não pode ser recuperado, e a nota não pode mais ser lida. Nos seus dispositivos
+  vinculados ela continua bloqueada, com o mesmo PIN. Um Erevos de antes mostra uma nota bloqueada como vazia.
+- **Versões anteriores:** cada mudança nas palavras de uma nota guarda as de antes, neste dispositivo, por 30 dias, no
+  máximo 20 por nota: **Versões anteriores** no menu dela as mostra, e **Restaurar esta versão** traz uma de volta. Uma
+  nota bloqueada com PIN não guarda nenhuma.
+- **Alterada em dois dispositivos:** quando a mesma nota foi alterada em dois dos seus dispositivos vinculados antes de
+  um saber do outro, as duas mudanças são unidas linha por linha, nos dois: uma caixa marcada no celular e uma linha
+  adicionada no computador, por exemplo. Onde os dois mudaram as mesmas linhas, as duas versões ficam, uma depois da
+  outra, e a nota diz **Duas versões mantidas** até você alterá-la. As palavras que cada um tinha estão entre as versões
+  anteriores dela.
 
 **Por quê:** um aviso aparece na tela bloqueada para quem estiver com o celular, então o que um lembrete diz fica
 criptografado no espaço dele e o Android só fica sabendo o horário: o aviso não pode contar a ninguém o que você queria

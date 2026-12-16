@@ -369,6 +369,20 @@ foto, file e messaggi vocali, come per le chat.
   stesso, una volta che il suo PIN lo ha aperto.
 - **Tieni come nota:** parole, una foto o un file condivisi con Erevos da un’altra app hanno **Tieni come nota** sopra le
   chat: va in Chat con me stesso così com’è, senza promemoria, e la chat si apre.
+- **Un PIN tutto suo:** **Blocca con un PIN** nel menu di una nota ne blocca le parole con un PIN che conosci solo tu:
+  la nota mostra allora solo **🔒 Nota bloccata**, nessuna ricerca la trova e nessuna notifica la mostra; un tocco, o
+  **Apri**, chiede il suo PIN. **Togli il PIN** rimette le sue parole. Una nota con una foto, un file o un messaggio
+  vocale non si blocca. I PIN sbagliati contano insieme a quelli delle chat bloccate con PIN, e dopo alcuni il
+  successivo aspetta. Un PIN dimenticato non si ritrova, e la nota non si può più leggere. Sui tuoi dispositivi
+  collegati resta bloccata, con lo stesso PIN. Un Erevos di prima mostra una nota bloccata come vuota.
+- **Versioni precedenti:** ogni modifica delle parole di una nota tiene quelle di prima, su questo dispositivo, per 30
+  giorni, al massimo 20 per nota: **Versioni precedenti** nel suo menu le mostra, e **Ripristina questa versione** ne
+  riporta una. Una nota bloccata con PIN non ne tiene nessuna.
+- **Cambiata su due dispositivi:** quando la stessa nota è stata cambiata su due dei tuoi dispositivi collegati prima
+  che si sentissero, le due modifiche si uniscono riga per riga, su entrambi: una casella spuntata sul telefono e una
+  riga aggiunta sul computer, per esempio. Dove entrambi hanno cambiato le stesse righe, restano le due versioni, una
+  dopo l’altra, e la nota dice **Tenute due versioni** finché non la cambi. Le parole di ciascuno sono tra le sue
+  versioni precedenti.
 
 **Perché:** una notifica appare sullo schermo bloccato a chiunque abbia in mano il telefono, quindi quello che dice un
 promemoria resta crittografato nel suo spazio e ad Android viene detta solo la sua ora: la notifica non può dire a

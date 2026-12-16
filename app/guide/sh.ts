@@ -365,6 +365,19 @@ bilješke, fotografije, datoteke i glasovne poruke, kao i kod razgovora.
   sobom, kad ga njegov PIN otvori.
 - **Zadrži kao bilješku:** riječi, fotografija ili datoteka podijeljene u Erevos iz druge aplikacije imaju **Zadrži kao
   bilješku** iznad razgovora: ide u Razgovor sa sobom takva kakva je, bez podsjetnika, i razgovor se otvara.
+- **Vlastiti PIN:** **Zaključaj PIN-om** u meniju bilješke zaključava njene riječi PIN-om koji samo ti znaš: bilješka
+  tada pokazuje samo **🔒 Zaključana bilješka**, nijedna pretraga je ne pronalazi i nijedno obavještenje je ne pokazuje;
+  dodir, ili **Otvori**, traži njen PIN. **Ukloni PIN** vraća njene riječi. Bilješka s fotografijom, datotekom ili
+  glasovnom porukom se ne zaključava. Pogrešni PIN-ovi se broje zajedno s onima razgovora zaključanih PIN-om, i nakon
+  nekoliko sljedeći pokušaj čeka. Zaboravljeni PIN se ne može ponovo pronaći, i bilješka se više ne može pročitati. Na
+  tvojim povezanim uređajima ostaje zaključana, istim PIN-om. Erevos od prije prikazuje zaključanu bilješku kao praznu.
+- **Ranije verzije:** svaka promjena riječi bilješke čuva prethodne, na ovom uređaju, 30 dana, najviše 20 po bilješci:
+  **Ranije verzije** u njenom meniju ih pokazuju, a **Vrati ovu verziju** vraća jednu. Bilješka zaključana PIN-om ne čuva
+  nijednu.
+- **Promijenjena na dva uređaja:** kad je ista bilješka promijenjena na dva tvoja povezana uređaja prije nego što su
+  čuli jedan za drugog, dvije promjene se spajaju red po red, na oba: na primjer kvadratić označen na telefonu i red
+  dodat na računaru. Gdje su oba promijenila iste redove, ostaju obje verzije, jedna za drugom, i bilješka piše
+  **Zadržane dvije verzije** dok je ne promijeniš. Riječi koje je svaki imao su među njenim ranijim verzijama.
 
 **Zašto:** obavijest se na zaključanom ekranu prikazuje svakome ko drži telefon, zato ono što podsjetnik kaže ostaje
 šifrirano u njegovom prostoru, a Androidu se kaže samo njegovo vrijeme: obavijest nikome ne može reći šta ste htjeli

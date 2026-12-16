@@ -7,8 +7,9 @@ import { currentSpace } from '../lock/keys';
 import { plural } from './i18n';
 import { type Every } from './note-repeat';
 import { toggleCheck } from './note-text';
-import { addFolder, addNote, changeFolder, changeNote, editNote, isDue, isWaiting, loadFolders, loadNotes, loadNotesLook, markTold, newNoteId, onNotesCame, removeNote, saveNotesLook, type Note, type NotesPlace } from '../lock/myself-data';
+import { addFolder, addNote, changeFolder, changeNote, editNote, isDue, noteHistory, setNotePin, isWaiting, loadFolders, loadNotes, loadNotesLook, markTold, newNoteId, onNotesCame, removeNote, saveNotesLook, type Note, type NotesPlace, type NoteVersion } from '../lock/myself-data';
 import type { Look } from '../theme/look';
+import type { NotePin } from './note-pin';
 
 // Chat with myself and its reminders (app/myself.tsx, and Remind me on the home screen): the open
 // space's notes (lock/myself-data.ts). On Android the phone itself tells a reminder at its time,
@@ -31,7 +32,7 @@ export type NotesAt = { place: NotesPlace; arm: boolean };
 const spaceNotes = (): NotesAt => ({ place: myselfPlace(), arm: true });
 
 export { isDue, isWaiting, notesSummary } from '../lock/myself-data';
-export type { Note };
+export type { Note, NoteVersion };
 
 const listeners = new Set<() => void>();
 
@@ -114,6 +115,22 @@ export async function tickBox(id: string, line: number, at = spaceNotes()): Prom
   const note = await editNote(at.place, id, (was) => toggleCheck(was, line), false);
   changed();
   return note;
+}
+
+/**
+ * Locks a note's words with a PIN (`pin`, sealed: lib/note-pin.ts), or with null takes it off, the
+ * note holding `text`; `edited` when its words changed. Only as `from` says the note still is (the
+ * words locked, or the lock opened): else NoteChangedError.
+ */
+export async function lockNote(id: string, pin: NotePin | null, text: string, edited: boolean, from: { text: string } | { pin: NotePin }, at = spaceNotes()): Promise<Note | null> {
+  const note = await setNotePin(at.place, id, pin, text, edited, from);
+  changed();
+  return note;
+}
+
+/** The earlier versions of a note's words, on this device, the latest last. */
+export function versionsOf(id: string, at = spaceNotes()): Promise<NoteVersion[]> {
+  return noteHistory(at.place, id);
 }
 
 export async function deleteNote(id: string, at = spaceNotes()): Promise<void> {

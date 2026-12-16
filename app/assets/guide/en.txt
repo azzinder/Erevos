@@ -348,6 +348,18 @@ with chats.
   moment. A hidden place's notes are found only in its own Chat with myself, once its PIN opens it.
 - **Keep as a note:** words, a photo or a file shared to Erevos from another app have **Keep as a note** above the
   chats: it goes in Chat with myself as it is, with no reminder, and the chat opens.
+- **A PIN of its own:** **Lock with a PIN** in a note's menu locks its words with a PIN only you know: the note then
+  shows only **🔒 Locked note**, no search finds it, and no notice shows it; a tap, or **Open**, asks for its PIN.
+  **Take the PIN off** puts its words back. A note with a photo, a file or a voice message is not locked. Wrong PINs
+  count with those of chats locked with a PIN, and after a few the next waits. A PIN forgotten cannot be found again,
+  and the note cannot be read. On your linked devices it stays locked, with the same PIN. An Erevos from before this shows a locked note as an empty one.
+- **Earlier versions:** each change of a note's words keeps the words before, on this device, for 30 days, 20 at most
+  for each note: **Earlier versions** in its menu shows them, and **Put this version back** brings one back. A note
+  locked with a PIN keeps none.
+- **Changed on two devices:** when the same note was changed on two of your linked devices before they heard of each
+  other, the two changes are joined line by line, on both: a box ticked on the phone and a line added on the computer,
+  say. Where both changed the same lines, both versions stay, one after the other, and the note says **Two versions
+  kept** until you change it. The words each had are among its earlier versions.
 
 **Why:** a notice shows on the locked screen to whoever holds the phone, so what a reminder says stays encrypted in its
 space and Android is told only its time: the notice cannot tell anyone what you wanted to remember, nor which space it

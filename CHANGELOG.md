@@ -29,6 +29,13 @@ and 0.1.15 never came out.
   finds them too, under **Notes**. Words, a photo or a file shared from another app can go straight in with **Keep
   as a note**, with no reminder. A note is kept as Markdown writes it, ready for the next steps (Joplin and Markdown
   files, a PIN of its own, history). Not tried on a phone yet.
+- **Notes with a PIN, earlier versions, and changes joined** (#231): **Lock with a PIN** in a note's menu seals its
+  words with a PIN of its own (Argon2id, as a chat's PIN): it shows only **Locked note**, no search finds it, and on
+  your linked devices it stays locked with the same PIN. **Earlier versions** keeps a note's words before each change
+  on this device, 30 days, 20 for each note, to put one back; a locked note keeps none. When the same note was changed
+  on two of your devices before they heard of each other, the changes are joined line by line; where both changed the
+  same lines, both versions stay and the note says **Two versions kept**. A lock goes to the other devices before any
+  change made there without knowing of it, and is taken off only by **Take the PIN off**. Not tried on a phone yet.
 - **Post-quantum signatures** (#228): once a contact's app has given yours its post-quantum key, in your chat,
   yours keeps it for good and takes a new conversation from them, or from one of their linked devices, only
   signed by it, so not even a quantum computer built later can start a chat as them. The safety number does

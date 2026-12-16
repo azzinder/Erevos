@@ -80,8 +80,8 @@ export function NoteText({ text, ink, onToggle }: { text: string; ink: StyleProp
 }
 
 /** What the sheet is for: a new note (`id` null), with words to start with, or a note's words changed. */
-/** A note written (id null) or changed; `bare`: one with a photo, file or voice message, whose words may go. */
-export type NoteEdit = { id: string | null; text: string; bare?: boolean };
+/** A note written (id null) or changed; `bare`: one with a photo, file or voice message, whose words may go; `sealed`: a locked note's, opened. */
+export type NoteEdit = { id: string | null; text: string; bare?: boolean; sealed?: true };
 
 /** The sheet a note is written or changed in; `onSave` takes the words, trimmed at the end. */
 export function NoteEditor({ edit, onSave, onClose }: { edit: NoteEdit | null; onSave: (edit: NoteEdit, text: string) => void; onClose: () => void }) {

@@ -393,6 +393,20 @@ fichiers et messages vocaux, comme pour les discussions.
 - **Garder comme note :** des mots, une photo ou un fichier partagés vers Erevos depuis une autre appli ont **Garder
   comme note** au-dessus des discussions : ils vont dans Discussion avec moi-même tels quels, sans rappel, et la
   discussion s’ouvre.
+- **Un PIN à elle :** **Verrouiller par un code PIN** dans le menu d’une note verrouille ses mots par un PIN que toi
+  seul connais : la note n’affiche alors que **🔒 Note verrouillée**, aucune recherche ne la trouve et aucune
+  notification ne la montre ; un appui, ou **Ouvrir**, demande son PIN. **Retirer le code PIN** remet ses mots. Une note
+  avec une photo, un fichier ou un message vocal ne se verrouille pas. Les PIN erronés comptent avec ceux des
+  discussions verrouillées par PIN, et après quelques-uns le suivant attend. Un PIN oublié ne se retrouve pas, et la
+  note ne peut plus être lue. Sur tes appareils associés elle reste verrouillée, avec le même PIN. Un Erevos d’avant montre une note verrouillée comme vide.
+- **Versions précédentes :** chaque changement des mots d’une note garde ceux d’avant, sur cet appareil, 30 jours, 20
+  au plus par note : **Versions précédentes** dans son menu les montre, et **Remettre cette version** en remet une. Une
+  note verrouillée par PIN n’en garde aucune.
+- **Modifiée sur deux appareils :** quand la même note a été modifiée sur deux de tes appareils associés avant qu’ils
+  ne s’entendent, les deux changements sont réunis ligne par ligne, sur les deux : une case cochée sur le téléphone et
+  une ligne ajoutée sur l’ordinateur, par exemple. Là où les deux ont changé les mêmes lignes, les deux versions
+  restent, l’une après l’autre, et la note affiche **Deux versions gardées** jusqu’à ce que tu la modifies. Les mots de
+  chacune sont parmi ses versions précédentes.
 
 **Pourquoi :** une notification s’affiche sur l’écran verrouillé pour quiconque tient le téléphone, donc ce que dit un
 rappel reste chiffré dans son espace et Android n’apprend que son heure : la notification ne peut dire à personne ce que

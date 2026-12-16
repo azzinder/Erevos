@@ -376,6 +376,20 @@ todo, notas, fotos, archivos y mensajes de voz, como con los chats.
   Chat conmigo, una vez que su PIN lo abre.
 - **Guardar como nota:** las palabras, una foto o un archivo que compartes con Erevos desde otra app tienen **Guardar
   como nota** sobre los chats: va a Chat conmigo tal como es, sin recordatorio, y el chat se abre.
+- **Un PIN propio:** **Bloquear con un PIN** en el menú de una nota bloquea sus palabras con un PIN que solo tú sabes:
+  la nota muestra entonces solo **🔒 Nota bloqueada**, ninguna búsqueda la encuentra y ningún aviso la muestra; un toque,
+  o **Abrir**, pide su PIN. **Quitar el PIN** devuelve sus palabras. Una nota con una foto, un archivo o un mensaje de
+  voz no se bloquea. Los PIN erróneos cuentan junto con los de los chats bloqueados con PIN, y tras unos pocos el
+  siguiente espera. Un PIN olvidado no se puede recuperar, y la nota no se puede leer. En tus dispositivos vinculados
+  sigue bloqueada, con el mismo PIN. Un Erevos de antes muestra una nota bloqueada vacía.
+- **Versiones anteriores:** cada cambio de las palabras de una nota guarda las de antes, en este dispositivo, 30 días,
+  20 como máximo por nota: **Versiones anteriores** en su menú las muestra, y **Recuperar esta versión** devuelve una.
+  Una nota bloqueada con PIN no guarda ninguna.
+- **Cambiada en dos dispositivos:** cuando la misma nota cambió en dos de tus dispositivos vinculados antes de que
+  supieran uno del otro, los dos cambios se unen línea por línea, en ambos: una casilla marcada en el teléfono y una
+  línea añadida en el ordenador, por ejemplo. Donde los dos cambiaron las mismas líneas, quedan las dos versiones, una
+  tras otra, y la nota dice **Se guardaron dos versiones** hasta que la cambies. Las palabras que tenía cada uno están
+  entre sus versiones anteriores.
 
 **Por qué:** un aviso se muestra en la pantalla bloqueada a quien tenga el teléfono, así que lo que dice un recordatorio
 se queda cifrado en su espacio y a Android solo se le dice su hora: el aviso no puede contar a nadie qué querías
