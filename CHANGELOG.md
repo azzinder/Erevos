@@ -309,6 +309,9 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **How smooth chats are, in the log for testing**: while the log is on, it notes how long a chat took to show its
+  messages, and for each scroll with a finger its frames a second, its slowest frame and how many were slow, with how
+  many messages the chat has; numbers only, never which chat, nothing of hidden chats.
 - **A chat is not drawn again while they type**: their «typing…» now redraws the chat only as it starts and as
   it stops, not for each word they type; the rows' parts were already drawn again only when what they show changes.
 - **Notes changed on two devices, joined in bounded room**: the lines alike at the start and the end are

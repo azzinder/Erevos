@@ -6,6 +6,7 @@ import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, 
 import { FlatList, Platform, View, type NativeScrollEvent, type NativeSyntheticEvent, type ListViewToken, type StyleProp, type ViewStyle } from 'react-native';
 
 import { afterRows, AT_END, awayOf, drawnIndex, drawnMore, drawnTo, FIRST_ROWS, guessOffset, isNear, JUMP_TRIES, jumpRows, keepsPlace, keptRows, keyStep, offsetAfterMore, SCROLL_SAID_PHONE, SCROLL_SAID_WEB, stillComes, wantsMore } from '../lib/message-list';
+import { listMeasures } from '../lib/scroll-measure';
 import { Arrive, Unplaced, type ThreadRise } from './rise';
 import { ThreadArrows, useFreshAway } from './thread-arrows';
 
@@ -82,6 +83,18 @@ export function MessageList<T>({
 }) {
   const list = useRef<FlatList<T>>(null);
   const count = rows.length;
+  // How smooth it is, in the log for testing while that is on (lib/scroll-measure.ts): how long a chat
+  // took to show its messages, and the frames a second of each scroll. Numbers only, never which chat.
+  const [measures] = useState(() => listMeasures());
+  const measured = useRef({ chat, sized: false });
+  if (measured.current.chat !== chat) {
+    measured.current = { chat, sized: false };
+    measures.opening();
+  }
+  useEffect(() => () => measures.stop(), [measures]);
+  useEffect(() => {
+    if (shown && measured.current.sized) measures.shown(count);
+  }, [shown, chat]);
   const keyIndex = useMemo(() => {
     const index = new Map<string, number>();
     rows.forEach((row, i) => index.set(keyOf(row), i));
@@ -124,6 +137,7 @@ export function MessageList<T>({
   const keepBusy = useRef(false);
   const cells = useRef(new Map<string, WebNode>()).current;
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    measures.moved();
     const { contentOffset, layoutMeasurement, contentSize } = event.nativeEvent;
     at.current = { offset: contentOffset.y, seen: layoutMeasurement.height, height: contentSize.height };
     // Said before the rows asked for came (a finger moving it the while), it says nothing of them:
@@ -363,6 +377,8 @@ export function MessageList<T>({
   // too, a long chat showed late.
   const sizedFor = useRef<string | null>(null);
   const onContentSizeChange = (_: number, height: number) => {
+    measured.current.sized = true;
+    if (shown) measures.shown(count);
     if (endUntil.current > Date.now()) list.current?.scrollToOffset({ offset: 0, animated: false });
     // Taller by the rows asked for after the last drawn, on a phone: read that much further from
     // its end, before it says so itself, so the rows after those are not asked for at once (ν6).
@@ -474,6 +490,7 @@ export function MessageList<T>({
         viewabilityConfig={seeing}
         onScrollToIndexFailed={notLaidOut}
         onScrollBeginDrag={() => {
+          measures.begin(count);
           jump.current = null;
           endUntil.current = 0;
         }}

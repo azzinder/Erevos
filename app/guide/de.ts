@@ -5773,7 +5773,7 @@ testen.
 ein Fehler finden lässt: nie, was eine Nachricht oder eine Datei sagt, keine Namen, Nummern, Adressen oder Schlüssel. Es
 bleibt nur auf diesem Telefon, verschlüsselt in dem Bereich, in dem du es eingeschaltet hast, für 24 Stunden, und es
 schreibt nur, solange dieser Bereich offen ist, nichts, solange versteckte Chats offen sind; ausgeschaltet wird alles
-gelöscht. **Teilen** schickt es als Text an die App, die du wählst, etwa in einen Chat mit dem, der dem Fehler nachgeht. Es notiert auch jedes Mal, wenn Erevos im Vordergrund eine halbe Sekunde oder länger hängt, und wonach, damit sich ein langsamer Bildschirm finden lässt.
+gelöscht. **Teilen** schickt es als Text an die App, die du wählst, etwa in einen Chat mit dem, der dem Fehler nachgeht. Es notiert auch jedes Mal, wenn Erevos im Vordergrund eine halbe Sekunde oder länger hängt, und wonach, damit sich ein langsamer Bildschirm finden lässt. Und wie flüssig die Chats sind: wie lange ein Chat brauchte, um seine Nachrichten zu zeigen, und für jedes Scrollen mit dem Finger die Bilder pro Sekunde, das langsamste Bild und wie viele langsam waren, mit der Zahl der Nachrichten des Chats, nie welcher Chat.
 
 ## Was heute geschützt ist {#privacy}
 

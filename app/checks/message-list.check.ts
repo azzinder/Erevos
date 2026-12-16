@@ -318,7 +318,7 @@ test('the list keeps place, rises as a staircase, and has the arrows and the jum
   // The screen hears of its size only as rows at its end are laid out, not of each batch above them.
   assert.match(list, /if \(sizedFor\.current === newestKey\) return;\n\s+sizedFor\.current = newestKey;\n\s+onSizeChange\?\.\(\);/);
   // The person's own scrolling ends a jump under way.
-  assert.match(list, /onScrollBeginDrag=\{\(\) => \{\n\s+jump\.current = null;\n\s+endUntil\.current = 0;/);
+  assert.match(list, /onScrollBeginDrag=\{\(\) => \{\n\s+measures\.begin\(count\);\n\s+jump\.current = null;\n\s+endUntil\.current = 0;/);
   const chat = read('app/chat.tsx');
   // The chat's thread is that list, a new one each time it opens; no paging of its own any more.
   assert.match(chat, /<MessageList\n[^\n]*\n\s+key=\{openKey\}\n\s+ref=\{thread\}\n\s+rows=\{rows\}\n\s+keyOf=\{keyOfRow\}\n\s+renderRow=\{drawRow\}/);
