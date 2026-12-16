@@ -1459,6 +1459,11 @@ quote (there as ▒▒▒).
   ends or stops, or the chat closes, {=Erevos} deletes it from their phone, and the chat says **Voice message heard
   once**. It cannot be forwarded{~, saved or put in the Collection| or saved}, and your own phone lets go of it once it
   reached them. Nothing stops another phone held to the speaker, and an Erevos from before shows it as a sound file.
+- **Message on paper:** under **+**, **On paper** makes your words to a contact into one QR code, end-to-end
+  encrypted as any message of the chat, to print, keep as a picture or show on a screen, and carry by hand where
+  there is no internet. Only their {=Erevos} opens it, from a photo of it, under **Contacts** → **⋯** → **Read a paper
+  message**, and it shows in their chat; that it came reaches you once their phone can reach a server. Whoever finds
+  the paper cannot read it. A few hundred letters at most; not from hidden chats.
 
 **Why:** a mark typed in the words travels in them, inside the encryption, with nothing beside them to tell apart.
 

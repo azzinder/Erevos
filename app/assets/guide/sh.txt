@@ -1511,6 +1511,11 @@ u citatu (tamo kao ▒▒▒).
   telefona, a razgovor kaže **Glasovna poruka preslušana jednom**. Ne može se proslijediti{~, sačuvati ni staviti u
   Zbirku| ni sačuvati}, a tvoj telefon je briše čim stigne. Ništa ne sprječava drugi telefon kraj zvučnika, a stariji
   Erevos je prikazuje kao zvučni fajl.
+- **Poruka na papiru:** pod **+**, **Na papiru** pretvara vaše riječi za kontakt u jedan QR kod, šifrovan s kraja na
+  kraj kao svaka poruka razgovora, za štampu, čuvanje kao slika ili prikaz na ekranu, i nošenje rukom tamo gdje nema
+  interneta. Otvara ga samo njihov {=Erevos}, s fotografije, u **Kontakti** → **⋯** → **Pročitaj poruku na papiru**, i
+  pojavljuje se u njihovom razgovoru; da je stigla saznajete čim njihov telefon dođe do servera. Ko nađe papir ne može
+  ga pročitati. Najviše nekoliko stotina slova; ne iz skrivenih razgovora.
 
 **Zašto:** znak upisan u riječi putuje u njima, unutar šifriranja, bez ičega pored njih po čemu bi se razlikovao.
 

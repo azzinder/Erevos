@@ -512,6 +512,8 @@ export default function Contacts() {
             setReadingQr(true);
           }}
         />
+        {/* A message a contact gave on paper (lib/paper.ts): opened in the space's chats, never hidden chats'. */}
+        {hidden ? null : <MenuRow title={t('Read a paper message')} detail={t('A message to you as a QR code, on paper or a screen')} onPress={() => go('/paper')} />}
         {saveable.length > 0 ? (
           <MenuRow
             title={t('Save as a .vcf file')}

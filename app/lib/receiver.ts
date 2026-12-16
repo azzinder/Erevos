@@ -535,7 +535,9 @@ export function startReceiver(every?: number): () => void {
  * one from the relay. One for none of the space's chats is kept for the others.
  */
 export function openNearby(link: string | null, packet: Uint8Array): Promise<void> {
-  const next = nearbyTurn.catch(() => undefined).then(() => (nearbyTaker ? nearbyTaker(link, packet) : openHere(link, packet)));
+  const next = nearbyTurn.catch(() => undefined).then(async () => {
+    await (nearbyTaker ? nearbyTaker(link, packet) : openHere(link, packet));
+  });
   nearbyTurn = next;
   return next.catch(() => undefined);
 }
@@ -545,7 +547,9 @@ export function openNearby(link: string | null, packet: Uint8Array): Promise<voi
  * while it takes them (takeNostr), otherwise here, as one kept for this space is (openNearby).
  */
 export function openNostr(packet: Uint8Array): Promise<void> {
-  const next = nearbyTurn.catch(() => undefined).then(() => (nostrTaker ? nostrTaker(packet) : openHere(null, packet, true)));
+  const next = nearbyTurn.catch(() => undefined).then(async () => {
+    await (nostrTaker ? nostrTaker(packet) : openHere(null, packet, true));
+  });
   nearbyTurn = next;
   return next.catch(() => undefined);
 }
@@ -558,6 +562,35 @@ export function takeNostr(taker: (packet: Uint8Array) => Promise<void>): () => v
   };
 }
 
+/**
+ * Opens a message on paper (lib/paper.ts): its packets, in turn with what comes nearby, as one kept
+ * for this space is, in its chats. Says what each opened to: a message of a chat, refused (not this
+ * space's contact, one taken already), or null when it could not be opened at all.
+ */
+export function openPaper(packets: Uint8Array[]): Promise<(Received | null)[]> {
+  const next = nearbyTurn.catch(() => undefined).then(async () => {
+    const opened: (Received | null)[] = [];
+    for (const packet of packets) opened.push(await openHere(null, packet));
+    return opened;
+  });
+  nearbyTurn = next;
+  return next;
+}
+
+/**
+ * Seals `text` for a contact as a message of their chat, tagged `tag`, to go on paper: with where
+ * this phone's queue is, so their phone can say it came. The copies for the endpoints of their
+ * account go to the server as for any message. Says the packets, the chat's first one first while
+ * they have not answered yet, and how long it lasts once read.
+ */
+export async function sealPaper(identity: string, text: string, tag: string): Promise<{ packets: Uint8Array[]; lasts: number }> {
+  const { e2e } = await spaceChats();
+  const place = lastPlace;
+  const sealed = await e2e.seal(identity, text, place?.queue.senderHex ?? '', { at: place?.here ?? { relay: '', relayKey: '' }, tag });
+  await e2e.copiesAfter(sealed.copies, Promise.resolve(), true).catch(() => undefined);
+  return { packets: sealed.first ? [sealed.first, sealed.packet] : [sealed.packet], lasts: sealed.timer };
+}
+
 /** Has the chat screen open what comes nearby itself (`taker`), until the function it gives is called. */
 export function takeNearby(taker: NearbyTaker): () => void {
   nearbyTaker = taker;
@@ -566,17 +599,17 @@ export function takeNearby(taker: NearbyTaker): () => void {
   };
 }
 
-async function openHere(link: string | null, packet: Uint8Array, nostr = false): Promise<void> {
+async function openHere(link: string | null, packet: Uint8Array, nostr = false): Promise<Received | null> {
   if (!hasCore()) {
     if (link) nearby.hold(packet);
-    return;
+    return null;
   }
   // A group's message (lib/groups.ts), as on the same Wi-Fi with no internet.
   if (isGroupPacket(packet)) {
     const ours = await takeGroupPacket(packet).catch(() => false);
     if (!ours && link) nearby.hold(packet);
     else if (!link) nearby.dropHeld(packet);
-    return;
+    return null;
   }
   const chats = await spaceChats();
   let received: Received;
@@ -585,12 +618,12 @@ async function openHere(link: string | null, packet: Uint8Array, nostr = false):
   } catch (error) {
     noteError('receive', error);
     if (!link) nearby.dropHeld(packet);
-    return;
+    return null;
   }
   if (received.kind === 'refused' && received.reason === 'unknown') {
     // Perhaps an open hidden place's, or one that receives (lib/place-nearby.ts); else kept.
     if (link) await unopenedNearby(link, packet);
-    return;
+    return received;
   }
   if (!link) nearby.dropHeld(packet);
   if (received.kind === 'message' && link && link !== SMS_LINK) nearby.heardOn(received.identity, link);
@@ -604,6 +637,7 @@ async function openHere(link: string | null, packet: Uint8Array, nostr = false):
   await sendReceipts(chats, lastPlace, nearbyState);
   // What could not be said now goes with the next look (withNearby), which does not wait at the relay first.
   if (Object.keys(nearbyState.receipts).length > 0) lookNow();
+  return received;
 }
 
 async function placeNow(): Promise<Place | null> {

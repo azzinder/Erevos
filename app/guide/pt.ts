@@ -1575,6 +1575,12 @@ inicial e numa citação (ali como ▒▒▒).
   do telefone dessa pessoa, e a conversa diz **Mensagem de voz ouvida uma vez**. Não pode ser reencaminhada{~, guardada
   nem posta na Coleção| nem guardada}, e o seu próprio telefone apaga-a assim que chega. Nada impede outro telefone
   junto ao altifalante, e um Erevos anterior mostra-a como ficheiro de som.
+- **Mensagem em papel:** em **+**, **Em papel** transforma suas palavras para um contato num código QR,
+  criptografado de ponta a ponta como qualquer mensagem da conversa, para imprimir, guardar como imagem ou mostrar numa
+  tela, e levar em mãos onde não há internet. Só o {=Erevos} da pessoa abre, a partir de uma foto, em **Contatos** →
+  **⋯** → **Ler uma mensagem em papel**, e ela aparece na conversa; que chegou, você fica sabendo quando o telefone
+  dela alcançar um servidor. Quem encontrar o papel não consegue ler. Algumas centenas de letras no
+  máximo; não a partir de conversas ocultas.
 
 **Por quê:** uma marca digitada nas palavras viaja nelas, dentro da criptografia, sem nada ao lado que a distinga.
 

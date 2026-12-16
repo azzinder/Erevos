@@ -27,6 +27,11 @@ and 0.1.15 never came out.
   alarm, once a minute at most for the same contact, even with the ringer silent, and through Do Not Disturb once the
   owner lets the channel **Erevos: someone needs you** through in Android's settings; not for a hidden chat's
   contact. Not tried on a phone yet.
+- **Message on paper**: under **+** in a contact's chat, **On paper** makes your words into one QR code, end-to-end
+  encrypted as any message of the chat, to print, keep as a picture or show on a screen, and carry by hand where there
+  is no internet. Only their Erevos opens it, from a photo, under Contacts → ⋯ → **Read a paper message**, and it
+  shows in their chat; that it came reaches you once their phone reaches a server. A few hundred letters at most; not
+  from hidden chats. Not tried on a phone yet.
 - **Screen recorded during a call**: on Android 15 and later, while Erevos's screen is being recorded during a call,
   with a contact or in a group, Erevos tells the other side, and the call shows it in red on both screens; yours also
   says whether they are told, as only an Erevos as new as this one is. Older Android, a computer, a browser or a camera

@@ -1674,6 +1674,12 @@ Startbildschirms und in einem Zitat (dort als ▒▒▒).
   schließt, löscht {=Erevos} sie von seinem Telefon, und der Chat sagt **Sprachnachricht einmal angehört**. Sie lässt
   sich nicht weiterleiten{~, speichern oder in die Sammlung legen| oder speichern}, und dein eigenes Telefon löscht sie, sobald
   sie angekommen ist. Nichts hält ein anderes Telefon am Lautsprecher ab, und ein älteres Erevos zeigt sie als Audiodatei.
+- **Nachricht auf Papier:** unter **+** macht **Auf Papier** deine Worte an einen Kontakt zu einem QR-Code,
+  Ende-zu-Ende-verschlüsselt wie jede Nachricht des Chats, zum Ausdrucken, als Bild Aufbewahren oder auf einem
+  Bildschirm Zeigen, und von Hand dorthin zu bringen, wo es kein Internet gibt. Nur ihr {=Erevos} öffnet ihn, von einem
+  Foto davon, unter **Kontakte** → **⋯** → **Papiernachricht lesen**, und sie erscheint in ihrem Chat; dass sie ankam,
+  erfährst du, sobald ihr Telefon einen Server erreicht. Wer das Papier findet, kann es nicht lesen.
+  Höchstens einige hundert Zeichen; nicht aus versteckten Chats.
 
 **Warum:** Ein in die Worte getipptes Zeichen reist in ihnen, innerhalb der Verschlüsselung, ohne dass daneben etwas
 mitgeschickt wird, das sich unterscheiden ließe.

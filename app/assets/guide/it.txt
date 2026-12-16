@@ -1572,6 +1572,11 @@ nella riga della schermata principale e in una citazione (lì come ▒▒▒).
   {=Erevos} lo elimina dal suo telefono, e la chat dice **Vocale ascoltato una volta**. Non si può inoltrare{~, salvare o
   mettere nella Raccolta| o salvare}, e il tuo telefono lo elimina appena è arrivato. Nulla ferma un altro telefono
   vicino all’altoparlante, e un Erevos precedente lo mostra come file audio.
+- **Messaggio su carta:** sotto **+**, **Su carta** trasforma le tue parole per un contatto in un codice QR,
+  crittografato end-to-end come ogni messaggio della chat, da stampare, tenere come immagine o mostrare su uno schermo,
+  e portare a mano dove non c’è internet. Solo il suo {=Erevos} lo apre, da una foto, in **Contatti** → **⋯** → **Leggi
+  un messaggio su carta**, e compare nella sua chat; che è arrivato lo sai appena il suo telefono raggiunge un server.
+  Chi trova la carta non può leggerlo. Qualche centinaio di lettere al massimo; non dalle chat nascoste.
 
 **Perché:** un segno scritto nelle parole viaggia in esse, dentro la crittografia, senza niente accanto che lo
 distingua.

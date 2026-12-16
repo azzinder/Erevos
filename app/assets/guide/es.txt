@@ -1576,6 +1576,11 @@ pantalla, en la línea de la pantalla de inicio y en una cita (allí como ▒▒
   borra de su teléfono, y el chat dice **Nota de voz escuchada una vez**. No se puede reenviar{~, guardar ni poner en la
   Colección| ni guardar}, y tu propio teléfono la borra en cuanto les llega. Nada impide otro teléfono junto al altavoz,
   y un Erevos anterior la muestra como archivo de sonido.
+- **Mensaje en papel:** bajo **+**, **En papel** convierte tus palabras para un contacto en un código QR, cifrado de
+  extremo a extremo como cualquier mensaje del chat, para imprimir, guardar como imagen o mostrar en una pantalla, y
+  llevar en mano donde no hay internet. Solo su {=Erevos} lo abre, desde una foto, en **Contactos** → **⋯** → **Leer un
+  mensaje en papel**, y aparece en su chat; que llegó lo sabes cuando su teléfono alcance un servidor. Quien encuentre
+  el papel no puede leerlo. Unos cientos de letras como mucho; no desde chats ocultos.
 
 **Por qué:** una marca escrita en las palabras viaja en ellas, dentro del cifrado, sin nada al lado que la distinga.
 
