@@ -24,6 +24,16 @@ and 0.1.15 never came out.
   alarm, once a minute at most for the same contact, even with the ringer silent, and through Do Not Disturb once the
   owner lets the channel **Erevos: someone needs you** through in Android's settings; not for a hidden chat's
   contact. Not tried on a phone yet.
+- **Dead man's switch** (Settings → Privacy and security → **Dead man's switch**): your words, or the usual ones,
+  go by themselves to up to 10 contacts you choose if you do not open Erevos for 6 or 12 hours, 1, 2 or 3 days or a
+  week, with where the phone was as you set it if you want. Each gets a safety message in their chat, end-to-end
+  encrypted and held by the server, which sends it at its time even with the phone off; each time you open Erevos past
+  its password it moves on as long again. **Stop all** takes them all back. If you want, after a warning, the phone
+  also wipes itself as Erevos next starts, before its password, when it was not opened for 24, 48 or 72 hours or a
+  week, whichever space: what says when is kept outside the spaces, not in backups nor on a phone you move to, and
+  every space puts it off alike. Opening Erevos and touching its screen counts, with no internet too; it is looked at
+  as the password screen shows again too; a clock set wrong, ahead, can wipe early. **Stop all** stops every safety
+  message waiting in the space, those set in a chat too. Only this space's contacts can be chosen. Not tried on a phone yet.
 - **The panic password sends your SOS first** (Settings → Privacy and security → Panic button → Panic password): typed
   on the lock screen, before Erevos wipes itself, it quietly sends, for a few seconds at most, what the space open as it
   was set made ready for it: the SOS to its contacts, with where Erevos last found you in the last 6 hours, and the

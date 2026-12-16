@@ -4608,6 +4608,35 @@ del botón de pánico.
 **Por qué:** en una emergencia no hay tiempo para abrir cada chat y escribir. Los contactos se eligen con calma antes,
 y un toque hace el resto.
 
+## Interruptor de hombre muerto {#dead-switch}
+
+Palabras tuyas van solas a los contactos que elijas si no abres Erevos durante el tiempo que elijas. **Ajustes** →
+**Privacidad y seguridad** → **Interruptor de hombre muerto**.
+
+1. **Quién lo recibe:** toca los contactos, hasta 10. Solo aparecen los contactos de este espacio, nunca los de un
+   chat oculto.
+2. **Qué dice:** tus palabras, o las habituales que dicen que no pudiste abrir Erevos; **Con dónde estoy ahora** añade
+   dónde está el teléfono al configurarlo.
+3. **Si no abro Erevos durante:** 6 o 12 horas, 1, 2 o 3 días, o una semana. Luego **Configurar**.
+
+- **Cómo sale:** cada uno recibe un mensaje de seguridad en su chat (ver Enviar más tarde), cifrado de extremo a
+  extremo y guardado por el servidor, que lo envía solo a su hora, aunque este teléfono se pierda, se rompa o esté
+  apagado. Cada vez que abres Erevos más allá de su contraseña, se aplaza otro tanto. Mientras el servidor no lo
+  tenga, no puede salir sin este teléfono: la pantalla lo dice.
+- **Detenerlo:** bórralo en un chat, o toca **Detener todo** en esta pantalla.
+- **Borrar también este teléfono:** desactivado salvo que elijas 24, 48 o 72 horas o una semana, tras un aviso.
+  Entonces, si Erevos no se abre más allá de su contraseña durante ese tiempo, en cualquier espacio, se borra a sí
+  mismo en este teléfono al arrancar de nuevo, antes de su contraseña: cada espacio, cada chat{~, la Colección} y las claves. Solo una copia de seguridad recupera algo, y un teléfono apagado, un viaje sin abrir Erevos o una contraseña
+  olvidada también lo borran. No va en las copias de seguridad ni a un teléfono al que te pases. Quien lea el
+  almacenamiento de este teléfono podría saber que hay un tiempo así, no de qué espacio.
+- **Qué cuenta como abrirlo:** Erevos abierto tras su contraseña y su pantalla tocada, también sin internet, en
+  cualquier espacio. También se mira cuando vuelve a mostrarse la pantalla de la contraseña. Un teléfono con el reloj
+  mal puesto, adelantado, puede borrarse antes.
+- **Detener todo** detiene cada mensaje de seguridad que espera en este espacio, también los puestos en un chat.
+
+**Por qué:** si te pasa algo, o te quitan el teléfono, las personas que elegiste se enteran sin que nadie tenga que
+hacer nada.
+
 ## Botón de pánico {#panic}
 
 Cuando estás en peligro, Erevos puede borrarse al instante, en **Ajustes** → **Privacidad y seguridad** → **Botón de

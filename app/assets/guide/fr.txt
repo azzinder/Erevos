@@ -4851,6 +4851,37 @@ d’accueil, juste sous le bouton de panique.
 **Pourquoi :** en urgence, il n’y a pas le temps d’ouvrir chaque discussion et d’écrire. Les contacts sont choisis au
 calme à l’avance, et un toucher fait le reste.
 
+## Dispositif de l’homme mort {#dead-switch}
+
+Des mots à vous partent tout seuls vers les contacts choisis si vous n’ouvrez pas Erevos pendant le temps choisi.
+**Réglages** → **Confidentialité et sécurité** → **Dispositif de l’homme mort**.
+
+1. **Qui le reçoit :** touchez les contacts, jusqu’à 10. Seuls les contacts de cet espace apparaissent, jamais ceux
+   d’une discussion cachée.
+2. **Ce qu’il dit :** vos mots, ou les mots habituels qui disent que vous n’avez pas pu ouvrir Erevos ; **Avec ma
+   position actuelle** ajoute où est le téléphone au moment du réglage.
+3. **Si je n’ouvre pas Erevos pendant :** 6 ou 12 heures, 1, 2 ou 3 jours, ou une semaine. Puis **Régler**.
+
+- **Comment il part :** chacun reçoit un message de sécurité dans sa discussion (voir Envoyer plus tard), chiffré de
+  bout en bout et gardé par le serveur, qui l’envoie tout seul à son heure, même si ce téléphone est perdu, cassé ou
+  éteint. Chaque fois que vous ouvrez Erevos au-delà de son mot de passe, il est repoussé d’autant. Tant que le
+  serveur ne le garde pas, il ne peut pas partir sans ce téléphone : l’écran le dit.
+- **L’arrêter :** supprimez-le dans une discussion, ou touchez **Tout arrêter** sur cet écran.
+- **Effacer aussi ce téléphone :** désactivé, sauf si vous choisissez 24, 48 ou 72 heures ou une semaine, après un
+  avertissement. Alors, si Erevos n’est pas ouvert au-delà de son mot de passe pendant ce temps, quel que soit
+  l’espace, il s’efface lui-même sur ce téléphone à son prochain démarrage, avant son mot de passe : chaque espace,
+  chaque discussion{~, la Collection} et les clés. Seule une sauvegarde ramène quelque chose, et un téléphone éteint, un
+  voyage sans ouvrir Erevos ou un mot de passe oublié l’effacent aussi. Ce n’est ni dans les sauvegardes ni sur un
+  téléphone vers lequel vous passez. Qui lit le stockage de ce téléphone pourrait savoir qu’un tel délai est réglé,
+  pas par quel espace.
+- **Ce qui compte comme l’ouvrir :** Erevos ouvert après son mot de passe et son écran touché, même sans internet,
+  dans n’importe quel espace. C’est aussi vérifié quand l’écran du mot de passe revient. Un téléphone dont l’horloge
+  avance à tort peut s’effacer plus tôt.
+- **Tout arrêter** arrête chaque message de sécurité en attente dans cet espace, ceux réglés dans un chat aussi.
+
+**Pourquoi :** s’il vous arrive quelque chose, ou si l’on vous prend le téléphone, les personnes choisies l’apprennent
+sans que personne ait à faire quoi que ce soit.
+
 ## Bouton de panique {#panic}
 
 Quand vous êtes en danger, Erevos peut s’effacer d’un coup, dans **Réglages** → **Confidentialité et sécurité** →

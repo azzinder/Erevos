@@ -4573,6 +4573,35 @@ botão de pânico.
 **Por quê:** numa emergência não há tempo para abrir cada conversa e escrever. Os contatos são escolhidos com calma
 antes, e um toque faz o resto.
 
+## Interruptor de homem morto {#dead-switch}
+
+Palavras suas vão sozinhas para os contatos que você escolher se você não abrir o Erevos pelo tempo que escolher.
+**Configurações** → **Privacidade e segurança** → **Interruptor de homem morto**.
+
+1. **Quem recebe:** toque nos contatos, até 10. Só aparecem os contatos deste espaço, nunca os de uma conversa oculta.
+2. **O que diz:** as suas palavras, ou as de costume, que dizem que você não pôde abrir o Erevos; **Com onde estou
+   agora** acrescenta onde o celular está quando você configura.
+3. **Se eu não abrir o Erevos por:** 6 ou 12 horas, 1, 2 ou 3 dias, ou uma semana. Depois **Configurar**.
+
+- **Como vai:** cada um recebe uma mensagem de segurança na conversa (veja Enviar mais tarde), criptografada de ponta
+  a ponta e guardada pelo servidor, que a envia sozinho na hora dela, mesmo com este celular perdido, quebrado ou
+  desligado. Cada vez que você abre o Erevos além da senha, ela é adiada outro tanto. Enquanto o servidor não a
+  guardar, ela não pode sair sem este celular: a tela diz isso.
+- **Parar:** apague-a numa conversa, ou toque em **Parar tudo** nesta tela.
+- **Apagar também este celular:** desligado, a menos que você escolha 24, 48 ou 72 horas ou uma semana, depois de um
+  aviso. Então, se o Erevos não for aberto além da senha por esse tempo, em qualquer espaço, ele se apaga neste
+  celular na próxima vez que iniciar, antes da senha: cada espaço, cada conversa{~, a Coleção} e as chaves. Só um backup
+  traz algo de volta, e um celular desligado, uma viagem sem abrir o Erevos ou uma senha esquecida também o apagam.
+  Não vai para os backups nem para um celular para o qual você mudar. Quem ler o armazenamento deste celular poderia
+  saber que esse tempo está configurado, não por qual espaço.
+- **O que conta como abri-lo:** o Erevos aberto depois da senha e a tela dele tocada, também sem internet, em
+  qualquer espaço. Também é verificado quando a tela da senha volta a aparecer. Um telefone com o relógio errado,
+  adiantado, pode apagar-se mais cedo.
+- **Parar tudo** para cada mensagem de segurança à espera neste espaço, também as definidas numa conversa.
+
+**Por quê:** se algo acontecer com você, ou tomarem o seu celular, as pessoas que você escolheu ficam sabendo sem que
+ninguém precise fazer nada.
+
 ## Botão de pânico {#panic}
 
 Quando você está em perigo, o Erevos pode se apagar na hora, em **Configurações** → **Privacidade e segurança** →

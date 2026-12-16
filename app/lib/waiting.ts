@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { deadWipeLooked } from './dead-switch';
 import type { Spare, Undropped } from '../lock/e2e-data';
 import { newTag, WAITING, type History, type Message, type Parts, type Resend } from '../lock/history';
 import { loadClip, saveClip } from '../lock/voice-clips';
@@ -205,8 +206,10 @@ async function sendAll({ e2e, history }: Chats, place: SendPlace, now: number): 
     if (ownerLooks()) went.push(...(await rearmSafety({ e2e, history }, place, now)));
     await dropHeld(e2e, place.sends, now);
   }
-  // Safety messages no relay holds yet are put off too, as the owner looks (lib/safety.ts).
+  // Safety messages no relay holds yet are put off too, as the owner looks (lib/safety.ts), and
+  // the dead man's switch's wipe of this phone (lib/dead-switch.ts).
   if (ownerLooks()) {
+    await deadWipeLooked(now).catch(() => undefined);
     for (const message of history.waiting()) {
       if (message.safety && needsRearm(Math.max(message.at, now + 1), message.safety, now)) await history.putOff(message.peer, message.tag, safetyDue(message.safety, now)).catch(() => false);
     }

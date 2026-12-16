@@ -998,6 +998,11 @@ export async function tell({ e2e }: SpaceChats, place: Place | null, identity: s
   await e2e.copiesAfter(sealed.copies, nearby.deliver(identity, sealed.first ? [sealed.first, sealed.packet] : [sealed.packet], relay, null, slow, near), true);
 }
 
+/** The servers this phone's messages go to now, as the last look found them, or null. */
+export function currentSends(): Relay | null {
+  return lastPlace?.sends ?? null;
+}
+
 /** Seals word for a contact and hands it on as `tell` does, with the space's chats and where this phone's queue is now. */
 export async function tellContact(identity: string, extra: Extra): Promise<void> {
   await tell(await spaceChats(), lastPlace, identity, extra);

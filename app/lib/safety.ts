@@ -44,9 +44,20 @@ export const ACTIVE_MS = 10 * 60_000;
 let shown: () => boolean = () => false;
 let touched = 0;
 
+// What wants to know as the owner touches, clicks or types (lib/dead-switch.ts): whether a send
+// goes or not, with no server too.
+const touchedListeners = new Set<(now: number) => void>();
+
 /** The owner touched the screen, clicked or typed, now. */
 export function ownerTouched(now = Date.now()): void {
   touched = now;
+  for (const listener of touchedListeners) listener(now);
+}
+
+/** Calls `listener` each time the owner touches, clicks or types; gives back what stops it. */
+export function onOwnerTouched(listener: (now: number) => void): () => void {
+  touchedListeners.add(listener);
+  return () => touchedListeners.delete(listener);
 }
 
 // In a browser (the web app, a computer, Sailfish OS) a click or a key counts, not only a touch.

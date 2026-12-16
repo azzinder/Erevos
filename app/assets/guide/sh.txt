@@ -4393,6 +4393,36 @@ paniku.
 **Zašto:** u hitnom slučaju nema vremena otvarati svaki razgovor i pisati. Kontakti se biraju mirno unaprijed, a jedan
 dodir radi ostalo.
 
+## Prekidač mrtvaca {#dead-switch}
+
+Vaše riječi same idu kontaktima koje odaberete ako ne otvorite Erevos koliko odaberete. **Postavke** → **Privatnost i
+sigurnost** → **Prekidač mrtvaca**.
+
+1. **Ko ga dobija:** dodirnite kontakte, do 10. Vide se samo kontakti ovog prostora, nikad kontakti skrivenog
+   razgovora.
+2. **Šta kaže:** vaše riječi, ili uobičajene koje kažu da niste mogli otvoriti Erevos; **S tim gdje sam sada** dodaje
+   gdje je telefon kad ga postavljate.
+3. **Ako ne otvorim Erevos:** 6 ili 12 sati, 1, 2 ili 3 dana, ili sedmicu. Zatim **Postavi**.
+
+- **Kako ide:** svako od njih dobija sigurnosnu poruku u svom razgovoru (vidi Pošalji kasnije), šifrovanu s kraja na
+  kraj i čuvanu na serveru, koji je sam šalje u njeno vrijeme, čak i ako je ovaj telefon izgubljen, slomljen ili
+  ugašen. Svaki put kad otvorite Erevos nakon lozinke, odgađa se za isto toliko. Dok je server ne čuva, ne može otići
+  bez ovog telefona: ekran to kaže.
+- **Zaustavite ga:** obrišite ga u razgovoru ili dodirnite **Zaustavi sve** na ovom ekranu.
+- **Obriši i ovaj telefon:** isključeno, osim ako nakon upozorenja odaberete 24, 48 ili 72 sata ili sedmicu. Tada, ako
+  se Erevos toliko ne otvori nakon lozinke, u bilo kojem prostoru, briše se na ovom telefonu pri sljedećem pokretanju,
+  prije lozinke: svaki prostor, svaki razgovor{~, Zbirku} i ključeve. Samo rezervna kopija vraća nešto, a ugašen telefon,
+  putovanje bez otvaranja Erevosa ili zaboravljena lozinka također ga brišu. Nije u rezervnim kopijama ni na telefonu
+  na koji pređete. Ko čita memoriju ovog telefona mogao bi znati da je takvo vrijeme postavljeno, ne iz kojeg
+  prostora.
+- **Šta se računa kao otvaranje:** Erevos otvoren posle lozinke i dodirnut njegov ekran, i bez interneta, u bilo
+  kom prostoru. Proverava se i kada se ekran lozinke ponovo pojavi. Telefon sa pogrešnim satom, unapred, može se
+  obrisati ranije.
+- **Zaustavi sve** zaustavlja svaku sigurnosnu poruku koja čeka u ovom prostoru, i one podešene u četu.
+
+**Zašto:** ako vam se nešto desi, ili vam uzmu telefon, ljudi koje ste odabrali saznaju to bez da iko mora išta
+uraditi.
+
 ## Gumb za paniku {#panic}
 
 Kad ste u opasnosti, Erevos se može odmah obrisati, u **Postavke** → **Privatnost i sigurnost** → **Gumb za paniku**:

@@ -13,6 +13,7 @@ import './camera-copies';
 import './collection-immich';
 import './collection-webdav';
 import './contact-queues';
+import './dead-switch';
 import './devices';
 import './direct';
 import './group-calls';

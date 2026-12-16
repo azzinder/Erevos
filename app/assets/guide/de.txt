@@ -4870,6 +4870,37 @@ unter dem Panikknopf.
 **Warum:** im Notfall bleibt keine Zeit, jeden Chat zu öffnen und zu tippen. Die Kontakte werden in Ruhe vorher
 gewählt, und ein Tippen erledigt den Rest.
 
+## Totmannschalter {#dead-switch}
+
+Worte von dir gehen von selbst an die gewählten Kontakte, wenn du Erevos für eine gewählte Zeit nicht öffnest.
+**Einstellungen** → **Datenschutz und Sicherheit** → **Totmannschalter**.
+
+1. **Wer es bekommt:** tippe auf die Kontakte, bis zu 10. Nur Kontakte dieses Bereichs erscheinen, nie die eines
+   versteckten Chats.
+2. **Was es sagt:** deine Worte oder die üblichen, die sagen, dass du Erevos nicht öffnen konntest; **Mit meinem
+   Standort jetzt** fügt hinzu, wo das Telefon beim Einstellen ist.
+3. **Wenn ich Erevos nicht öffne für:** 6 oder 12 Stunden, 1, 2 oder 3 Tage oder eine Woche. Dann **Einstellen**.
+
+- **Wie es geht:** jeder von ihnen bekommt eine Sicherheitsnachricht in seinem Chat (siehe Später senden),
+  Ende-zu-Ende-verschlüsselt und vom Server gehalten, der sie zu ihrer Zeit von selbst sendet, auch wenn dieses
+  Telefon verloren, kaputt oder aus ist. Jedes Mal, wenn du Erevos über das Passwort hinaus öffnest, wird sie um so
+  viel verschoben. Solange der Server sie nicht hält, kann sie ohne dieses Telefon nicht gehen: der Bildschirm sagt
+  es.
+- **Stoppen:** lösche sie in einem Chat oder tippe auf diesem Bildschirm auf **Alle stoppen**.
+- **Auch dieses Telefon löschen:** aus, außer du wählst nach einer Warnung 24, 48 oder 72 Stunden oder eine Woche.
+  Wird Erevos dann so lange nicht über das Passwort hinaus geöffnet, egal in welchem Bereich, löscht es sich auf
+  diesem Telefon beim nächsten Start, vor dem Passwort: jeden Bereich, jeden Chat{~, die Sammlung} und die Schlüssel. Nur
+  ein Backup bringt etwas zurück, und ein ausgeschaltetes Telefon, eine Reise ohne Erevos zu öffnen oder ein
+  vergessenes Passwort löschen es auch. Es ist nicht in Backups und nicht auf einem Telefon, zu dem du umziehst. Wer
+  den Speicher dieses Telefons liest, kann sehen, dass eine solche Zeit eingestellt ist, nicht von welchem Bereich.
+- **Was als Öffnen zählt:** Erevos über das Passwort hinaus geöffnet und sein Bildschirm berührt, auch ohne
+  Internet, in welchem Bereich auch immer. Geprüft wird auch, wenn der Passwortbildschirm wieder erscheint. Ein
+  Telefon, dessen Uhr falsch vorgeht, kann früher löschen.
+- **Alle stoppen** stoppt jede wartende Sicherheitsnachricht in diesem Bereich, auch die in einem Chat eingestellten.
+
+**Warum:** wenn dir etwas zustößt oder dir das Telefon abgenommen wird, erfahren es die gewählten Menschen, ohne dass
+jemand etwas tun muss.
+
 ## Panikknopf {#panic}
 
 Wenn du in Gefahr bist, kann Erevos sich sofort löschen, unter **Einstellungen** → **Datenschutz und Sicherheit** →

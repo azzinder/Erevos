@@ -4623,6 +4623,36 @@ sotto il pulsante di panico.
 **Perché:** in un’emergenza non c’è tempo di aprire ogni chat e scrivere. I contatti si scelgono con calma prima, e un
 tocco fa il resto.
 
+## Interruttore dell’uomo morto {#dead-switch}
+
+Parole tue partono da sole verso i contatti che scegli se non apri Erevos per il tempo che scegli. **Impostazioni** →
+**Privacy e sicurezza** → **Interruttore dell’uomo morto**.
+
+1. **Chi lo riceve:** tocca i contatti, fino a 10. Compaiono solo i contatti di questo spazio, mai quelli di una chat
+   nascosta.
+2. **Cosa dice:** le tue parole, o quelle solite che dicono che non hai potuto aprire Erevos; **Con dove sono ora**
+   aggiunge dov’è il telefono quando lo imposti.
+3. **Se non apro Erevos per:** 6 o 12 ore, 1, 2 o 3 giorni, o una settimana. Poi **Imposta**.
+
+- **Come parte:** ognuno riceve un messaggio di sicurezza nella sua chat (vedi Invia più tardi), cifrato end-to-end e
+  tenuto dal server, che lo invia da solo alla sua ora, anche con questo telefono perso, rotto o spento. Ogni volta
+  che apri Erevos oltre la sua password, viene rinviato di altrettanto. Finché il server non lo tiene, non può partire
+  senza questo telefono: la schermata lo dice.
+- **Fermarlo:** cancellalo in una chat, o tocca **Ferma tutto** in questa schermata.
+- **Cancella anche questo telefono:** spento, a meno che tu non scelga 24, 48 o 72 ore o una settimana, dopo un
+  avviso. Allora, se Erevos non viene aperto oltre la password per tanto tempo, in qualunque spazio, si cancella da
+  solo su questo telefono al prossimo avvio, prima della password: ogni spazio, ogni chat{~, la Raccolta} e le chiavi.
+  Solo un backup riporta qualcosa, e anche un telefono spento, un viaggio senza aprire Erevos o una password
+  dimenticata lo cancellano. Non è nei backup né su un telefono a cui passi. Chi legge la memoria di questo telefono
+  potrebbe capire che un tale tempo è impostato, non da quale spazio.
+- **Cosa conta come aprirlo:** Erevos aperto dopo la password e il suo schermo toccato, anche senza internet, in
+  qualsiasi spazio. Si controlla anche quando ricompare la schermata della password. Un telefono con l’orologio
+  sbagliato, avanti, può cancellarsi prima.
+- **Ferma tutto** ferma ogni messaggio di sicurezza in attesa in questo spazio, anche quelli impostati in una chat.
+
+**Perché:** se ti succede qualcosa, o ti prendono il telefono, le persone che hai scelto lo sanno senza che nessuno
+debba fare niente.
+
 ## Pulsante di panico {#panic}
 
 Quando sei in pericolo, Erevos può cancellarsi all’istante, in **Impostazioni** → **Privacy e sicurezza** → **Pulsante

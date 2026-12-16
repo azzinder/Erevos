@@ -179,6 +179,8 @@ export const SETTINGS: SettingsGroup[] = [
       { id: 'live', title: mark('Who sees where I am'), detail: mark('Your live location: with whom, until when, and Stop all'), href: '/live', when: phoneUses('erevos') },
       // SOS (lib/sos.ts): chosen contacts asked for help, with where the phone is.
       { id: 'sos', title: mark('SOS'), detail: mark('Ask chosen contacts for help, with where you are'), href: '/sos', when: uses('erevos') },
+      // The dead man's switch (lib/dead-switch.ts): words that go by themselves if Erevos is not opened.
+      { id: 'dead-switch', title: mark("Dead man's switch"), detail: mark('Words that go by themselves if you do not open Erevos'), href: '/dead-switch', when: uses('erevos') },
       { id: 'panic', title: mark('Panic button'), detail: mark('Wipe Erevos at once, from here, a panic app or a panic password'), href: '/panic' },
       { id: 'calculator', title: mark('Calculator in place of Erevos'), detail: mark("Hide Erevos's icon behind a calculator that works"), href: '/appearance?part=icons', when: (place) => place.launcher },
       { id: 'screenshots', title: mark('Screenshots'), detail: mark('Let screenshots and screen recordings of Erevos, or keep them out'), href: '/security?part=screen', when: phone },

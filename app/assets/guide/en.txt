@@ -4248,6 +4248,34 @@ When you need help, Erevos can ask the contacts you chose beforehand, under **Se
 **Why:** in an emergency there is no time to open each chat and type. The contacts are chosen calmly beforehand, and
 one tap does the rest.
 
+## Dead man's switch {#dead-switch}
+
+Words of yours go by themselves to the contacts you choose if you do not open Erevos for a time you choose.
+**Settings** → **Privacy and security** → **Dead man's switch**.
+
+1. **Who gets it:** tap the contacts, up to 10. Only this space's contacts show, never a hidden chat's.
+2. **What it says:** your words, or the usual ones that say you could not open Erevos; **With where I am now** adds
+   where the phone is as you set it.
+3. **If I do not open Erevos for:** 6 or 12 hours, 1, 2 or 3 days, or a week. Then **Set it**.
+
+- **How it goes:** each of them gets a safety message in their chat (see Send later), encrypted end to end and held by
+  the server, which sends it by itself at its time, even with this phone lost, broken or off. Each time you open
+  Erevos past its password, it moves on that long again. Until the server holds it, it cannot go without this phone:
+  the screen says so.
+- **Stop it:** delete it in a chat, or tap **Stop all** on this screen.
+- **Wipe this phone too:** off unless you choose 24, 48 or 72 hours or a week, after a warning. Then, if Erevos is not
+  opened past its password for that long, whichever space, it wipes itself on this phone as it next starts, before its
+  password: every space, every chat{~, the Collection} and the keys. Only a backup brings anything back, and a phone kept
+  off, a trip without opening Erevos or a forgotten password wipe it too. It is not in backups, nor on a phone you
+  move to. Someone who reads this phone's storage could tell that such a time is set, not by which space.
+- **What counts as opening it:** Erevos opened past its password and its screen touched, with no internet too, in
+  whichever space. It is also looked at as the password screen shows again. A phone whose clock is set wrong, ahead,
+  can wipe early.
+- **Stop all** stops every safety message waiting in this space, those set in a chat too.
+
+**Why:** if something happens to you, or the phone is taken, the people you chose learn it without anyone having to do
+anything.
+
 ## Panic button {#panic}
 
 When you are in danger, Erevos can wipe itself at once, under **Settings** → **Privacy and security** → **Panic
