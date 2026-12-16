@@ -42,6 +42,7 @@ Left for later: Nostr (`crates/erevos-nostr`), Tor (`crates/erevos-tor`), import
 | Starting a 1:1 conversation | PQXDH: X25519 and ML-KEM-768 (FIPS 203), HKDF-SHA256, info `Erevos PQXDH v1`. One-time prekeys exist in the core but the app does not use them yet. | `crates/erevos-core/src/pqxdh.rs`, `conversation.rs` |
 | Prekey bundle signature | Ed25519 (`verify_strict`), over `erevos prekey bundle v1` and every key in the bundle | `pqxdh.rs` `transcript` |
 | Other signed statements (device lists) | Ed25519 over `erevos signed v1\0`, a context, `\0`, the message | `pqxdh.rs` `signed_statement` |
+| Post-quantum signatures | ML-DSA-65 (FIPS 204), a key per account and per linked device's endpoint from the account's seed by HKDF-SHA256, beside Ed25519: a contact keeps it the first time it comes inside the conversation, and then takes a new conversation's start and a device list only with its signature too. Spec: [protocol.md](protocol.md) §2 | `crates/erevos-core/src/pqsign.rs`, `app/lib/e2e.ts`, `app/lib/device-list.ts` |
 | Messages | Double ratchet: HKDF-SHA256 root chain, HMAC-SHA256 chain keys, ChaCha20-Poly1305 with key and nonce from HKDF of the message key. AD = both identity keys (initiator first) and the 40-byte header. `MAX_SKIP` 1000, 2000 skipped keys kept. | `ratchet.rs`, `conversation.rs` |
 | Post-quantum ratchet | ML-KEM-768 epochs, keys and ciphertexts sent in 96-byte pieces in a 110-byte authenticated field of every packet; each message key mixed with its epoch's key by HKDF-SHA256. On once both sides' Erevos say they read it. Starts over in a later generation after a restore. Spec: [spqr.md](spqr.md). | `spqr.rs`, `conversation.rs` |
 | Padding | ISO/IEC 7816-4 to 256, 1024, 4096 or 16384 bytes | `padding.rs` |
@@ -50,8 +51,9 @@ Left for later: Nostr (`crates/erevos-nostr`), Tor (`crates/erevos-tor`), import
 | Two-hop sending | X25519 to the destination relay's key, and ML-KEM-768 to the key it proved (version 2), a fresh key per request, ChaCha20-Poly1305 with a zero nonce | `crates/erevos-core/src/relay_seal.rs` |
 | Channel to a relay | Noise NK-like with X25519, and a fresh ML-KEM-768 key of the relay's per connection when both offer it | `crates/erevos-core/src/relay_channel.rs` |
 | TLS from Rust | X25519MLKEM768 first (RustCrypto ML-KEM beside ring's X25519), classic after | `crates/erevos-tls` |
+| Calls | WebRTC with DTLS-SRTP (X25519); between two Erevos that can, each frame encrypted again with AES-256-GCM under keys from halves sent in the chat's encryption (HKDF-SHA256), so post-quantum as the chat is. Otherwise, and in XMPP and Matrix calls, DTLS-SRTP alone. Spec: [protocol.md](protocol.md) §10 | `app/lib/call-frames.ts`, `crates/erevos-ffi/src/call_frames.rs` |
 | Files | AES-256-GCM per chunk, a key per file, chunk index and length inside the sealed chunk | `app/lib/attachments.ts` |
-| Groups | MLS (RFC 9420), OpenMLS 0.9, `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519`. Not post-quantum. | `crates/erevos-group` |
+| Groups | MLS (RFC 9420), OpenMLS 0.9. A private group made with up to 15 members (`MOST_PQ_MEMBERS`), or one that moved once all its members could: `MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519` (`0x004F`, X-Wing: ML-KEM-768 with X25519, a draft ciphersuite), post-quantum. A public group, a bigger one, and one not moved yet: `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519`, not post-quantum; the chat says which. Spec: [protocol.md](protocol.md) §8 | `crates/erevos-group`, `app/lib/groups.ts` |
 | Storage and backups | PBKDF2-SHA256 200,000 rounds then Argon2id (32 MiB, 3 passes), AES-256-GCM, @noble libraries with native AES-GCM and PBKDF2 where there are | `app/lib/crypto.ts`, `app/lock/` |
 | Nostr | secp256k1, BIP-340, NIP-44 v2 and NIP-59 gift wraps, written here on k256 and chacha20 | `crates/erevos-nostr` |
 | Web Push | RFC 8291 (P-256 ECDH, AES-128-GCM), VAPID | `crates/erevos-relay/src/push.rs` |
@@ -82,7 +84,10 @@ would help most.
 6. **Secrets in JavaScript memory.** The core keeps nothing between calls; the app holds the
    conversations' state in JavaScript between them, where it cannot be wiped.
 7. **Groups**: only the keeper commits; a member's keys are made new by the keeper removing and
-   adding it each week; public groups carry their rules in a group context extension.
+   adding it each week; public groups carry their rules in a group context extension; a small
+   private group moves to the post-quantum ciphersuite once every member gave a post-quantum key
+   package, and keeps reading the old group's late messages for a while (`groups.ts`, the crate's
+   `join_moved`, `join_as`, `renewal_pq`).
 8. **Linked devices**: the phone signs a list of four endpoints that contacts then write to
    ([multi-device.md](multi-device.md), [linked-devices.md](linked-devices.md)).
 9. **The relay's paths without a token** (`/sealed`, `/files`, `/join`), the OpenID Connect
