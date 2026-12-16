@@ -381,7 +381,8 @@ conversas.
   vinculados ela continua bloqueada, com o mesmo PIN. Um Erevos de antes mostra uma nota bloqueada como vazia.
 - **Versões anteriores:** cada mudança nas palavras de uma nota guarda as de antes, neste dispositivo, por 30 dias, no
   máximo 20 por nota: **Versões anteriores** no menu dela as mostra, e **Restaurar esta versão** traz uma de volta. Uma
-  nota bloqueada com PIN não guarda nenhuma.
+  nota bloqueada com PIN não guarda nenhuma. As 5 mais recentes vão com a nota para os seus outros
+  dispositivos, criptografadas; um dispositivo com um Erevos mais antigo guarda só as dele.
 - **Alterada em dois dispositivos:** quando a mesma nota foi alterada em dois dos seus dispositivos vinculados antes de
   um saber do outro, as duas mudanças são unidas linha por linha, nos dois: uma caixa marcada no celular e uma linha
   adicionada no computador, por exemplo. Onde os dois mudaram as mesmas linhas, as duas versões ficam, uma depois da

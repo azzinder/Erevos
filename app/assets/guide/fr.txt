@@ -396,7 +396,8 @@ fichiers et messages vocaux, comme pour les discussions.
   note ne peut plus être lue. Sur tes appareils associés elle reste verrouillée, avec le même PIN. Un Erevos d’avant montre une note verrouillée comme vide.
 - **Versions précédentes :** chaque changement des mots d’une note garde ceux d’avant, sur cet appareil, 30 jours, 20
   au plus par note : **Versions précédentes** dans son menu les montre, et **Remettre cette version** en remet une. Une
-  note verrouillée par PIN n’en garde aucune.
+  note verrouillée par PIN n’en garde aucune. Les 5 plus récentes partent avec la note vers tes autres
+  appareils, chiffrées ; un appareil avec un Erevos plus ancien ne garde que les siennes.
 - **Modifiée sur deux appareils :** quand la même note a été modifiée sur deux de tes appareils associés avant qu’ils
   ne s’entendent, les deux changements sont réunis ligne par ligne, sur les deux : une case cochée sur le téléphone et
   une ligne ajoutée sur l’ordinateur, par exemple. Là où les deux ont changé les mêmes lignes, les deux versions

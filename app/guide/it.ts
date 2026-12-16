@@ -382,7 +382,8 @@ foto, file e messaggi vocali, come per le chat.
   collegati resta bloccata, con lo stesso PIN. Un Erevos di prima mostra una nota bloccata come vuota.
 - **Versioni precedenti:** ogni modifica delle parole di una nota tiene quelle di prima, su questo dispositivo, per 30
   giorni, al massimo 20 per nota: **Versioni precedenti** nel suo menu le mostra, e **Ripristina questa versione** ne
-  riporta una. Una nota bloccata con PIN non ne tiene nessuna.
+  riporta una. Una nota bloccata con PIN non ne tiene nessuna. Le 5 più recenti vanno con la nota agli altri tuoi
+  dispositivi, cifrate; un dispositivo con un Erevos più vecchio tiene solo le sue.
 - **Cambiata su due dispositivi:** quando la stessa nota è stata cambiata su due dei tuoi dispositivi collegati prima
   che si sentissero, le due modifiche si uniscono riga per riga, su entrambi: una casella spuntata sul telefono e una
   riga aggiunta sul computer, per esempio. Dove entrambi hanno cambiato le stesse righe, restano le due versioni, una

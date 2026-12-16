@@ -72,4 +72,5 @@ export const myselfNotes: Record<string, string> = {
   "No longer kept on this device.": "Não fica mais guardada neste dispositivo.",
   "Keep this one": "Ficar com esta",
   "Too many changes to join: the other version is the note just before this one. Delete the one you do not need.": "Mudanças demais para juntar: a outra versão é a nota logo antes desta. Apague a que não precisar.",
+  "Kept for 30 days, 20 at most for each note. The latest 5 go with the note to your other devices, encrypted; a device with an older Erevos keeps only its own.": "Guardadas por 30 dias, no máximo 20 por nota. As 5 mais recentes vão com a nota para seus outros dispositivos, criptografadas; um dispositivo com um Erevos mais antigo guarda só as dele.",
 };

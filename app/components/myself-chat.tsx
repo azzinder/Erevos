@@ -1107,6 +1107,9 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
         <Button title={t('Close')} onPress={() => showOpened(null)} />
       </Sheet>
       <Sheet visible={versions !== null && version === null} onClose={() => setVersions(null)} title={t('Earlier versions')}>
+        <Text variant="caption" tone="muted">
+          {t('Kept for 30 days, 20 at most for each note. The latest 5 go with the note to your other devices, encrypted; a device with an older Erevos keeps only its own.')}
+        </Text>
         {versions && versions.list.length === 0 ? <Text tone="muted">{t('No earlier versions on this device. They are kept here for 30 days, 20 at most for each note.')}</Text> : null}
         {versions
           ? [...versions.list].reverse().map((v) => (

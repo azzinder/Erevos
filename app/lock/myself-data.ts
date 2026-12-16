@@ -240,6 +240,22 @@ function keptHistory(history: Record<string, NoteVersion[]> | undefined, notes: 
   return Object.keys(out).length > 0 ? out : undefined;
 }
 
+/** The most earlier versions of a note said to another device with it (lib/devices.ts), the latest. */
+export const MAX_VERSIONS_SAID = 5;
+
+/**
+ * `history` with the versions `came` from another device for the note `id` among its own, each words
+ * once, by when, MAX_VERSIONS at most; not its words now (`now`). Null when nothing changed.
+ */
+function withVersionsCame(history: Record<string, NoteVersion[]> | undefined, id: string, came: readonly NoteVersion[], now: string): Record<string, NoteVersion[]> | null {
+  const own = history?.[id] ?? [];
+  const texts = new Set(own.map((v) => v.text));
+  const fresh = came.filter((v) => isVersion(v) && v.text !== now && !texts.has(v.text) && texts.add(v.text));
+  if (fresh.length === 0) return null;
+  const all = [...own, ...fresh.map((v) => ({ at: v.at, text: v.text }))].sort((a, b) => a.at - b.at).slice(-MAX_VERSIONS);
+  return { ...history, [id]: all };
+}
+
 /** `history` with `text`, the words a note had until now, after its others. */
 function withVersion(history: Record<string, NoteVersion[]> | undefined, id: string, text: string, now = Date.now()): Record<string, NoteVersion[]> {
   const versions = history?.[id] ?? [];
@@ -621,7 +637,8 @@ function tellCame(place: NotesPlace, changed: Note[], gone: string[]): void {
 }
 
 /** What changed of a place's notes, for another device: notes as they are, and those deleted, with when. */
-export type NotesChanges = { notes: Note[]; gone: { id: string; v: number }[] };
+/** `versions`: of each note told, not locked, its latest earlier versions (MAX_VERSIONS_SAID), by note. */
+export type NotesChanges = { notes: Note[]; gone: { id: string; v: number }[]; versions?: Record<string, NoteVersion[]> };
 
 /**
  * What of a place's notes goes to a device told up to the stamp `since`: with `all`, every note and
@@ -636,11 +653,17 @@ export async function notesSince({ holder, space, key }: NotesPlace, since: numb
     .filter(([, g]) => newer(g.v, g.o))
     .map(([id, g]) => ({ id, v: g.v }))
     .sort((a, b) => a.v - b.v);
-  return { notes, gone };
+  // Their earlier versions go with them, so every device keeps the same (#231, from 3.x).
+  const versions: Record<string, NoteVersion[]> = {};
+  for (const note of notes) {
+    const list = note.pin ? undefined : data.history?.[note.id];
+    if (list && list.length > 0) versions[note.id] = list.slice(-MAX_VERSIONS_SAID);
+  }
+  return { notes, gone, ...(Object.keys(versions).length > 0 ? { versions } : {}) };
 }
 
 /** A note as another device says it: its fields, stamped (`v`), and how to make its photo, file or voice message here, asked only for one not kept yet. */
-export type NoteCame = { note: Omit<Note, 'file' | 'voice' | 'o'> & { v: number }; make: () => Promise<Pick<Note, 'file' | 'voice'>> };
+export type NoteCame = { note: Omit<Note, 'file' | 'voice' | 'o'> & { v: number }; make: () => Promise<Pick<Note, 'file' | 'voice'>>; versions?: NoteVersion[] };
 
 /**
  * Takes what another device said of a place's notes: of each note and each deletion, the later
@@ -811,7 +834,19 @@ export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: s
       notes = after < 0 ? [...notes, made] : [...notes.slice(0, after), made, ...notes.slice(after)];
       changed.push(made);
     }
-    if (changed.length === 0 && removed.length === 0 && last === (data.last ?? 0) && JSON.stringify(gone) === JSON.stringify(data.gone ?? {})) return { changed, gone: [] };
+    // The earlier versions that came with them, among those kept here: of notes here and not locked,
+    // said again or not (a device told every note once says those it has too).
+    let versionsCame = false;
+    for (const { note, versions } of came) {
+      const here = versions?.length ? notes.find((n) => n.id === note.id) : undefined;
+      if (!here || here.pin || !versions) continue;
+      const next = withVersionsCame(history, here.id, versions, here.text);
+      if (next) {
+        history = next;
+        versionsCame = true;
+      }
+    }
+    if (changed.length === 0 && removed.length === 0 && !versionsCame && last === (data.last ?? 0) && JSON.stringify(gone) === JSON.stringify(data.gone ?? {})) return { changed, gone: [] };
     // Each note joined here is a change made here, stamped after all known.
     for (const id of joined) {
       const at = notes.findIndex((n) => n.id === id);

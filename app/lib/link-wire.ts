@@ -146,7 +146,7 @@ export type Envelope =
  * waits on the relay, or its voice message's sound, base64. With `keep` on the envelope, the photos
  * and files stay on the relay for the other devices that take them too, until they expire there.
  */
-export type NoteSaid = { id: string; at: number; v: number; text: string; due?: number; every?: Every; told?: true; folder?: string; e?: number; pin?: NotePin; a?: string[]; u?: string; file?: FileOffer; voice?: { ms: number; data: string }; d?: string; da?: string[] };
+export type NoteSaid = { id: string; at: number; v: number; text: string; due?: number; every?: Every; told?: true; folder?: string; e?: number; pin?: NotePin; a?: string[]; u?: string; file?: FileOffer; voice?: { ms: number; data: string }; d?: string; da?: string[]; h?: { at: number; text: string }[] };
 
 /** The most notes, and deletions, one envelope says. */
 export const MAX_NOTES_SAID = 5000;
@@ -157,6 +157,8 @@ const NOTE_TEXT = 8000;
 // The longest a note's folder's name is (lock/myself-data.ts MAX_FOLDER_NAME), in UTF-16 units.
 const NOTE_FOLDER = 80;
 const NOTE_ANCESTRY = 16;
+// The most earlier versions said with a note (lock/myself-data.ts MAX_VERSIONS_SAID).
+const NOTE_VERSIONS = 5;
 export const MAX_NOTE_VOICE = 1_000_000;
 
 function checkedNoteSaid(value: unknown): NoteSaid | null {
@@ -187,6 +189,10 @@ function checkedNoteSaid(value: unknown): NoteSaid | null {
     ...(isText(v.u) && v.u.length <= 64 ? { u: v.u } : {}),
     ...(file ? { file } : voice ? { voice } : {}),
     // A drawing (#231 phase Δ, lib/drawing.ts), packed, and the fingerprint of the one it was changed from; never with a PIN, a photo, a file or a voice message.
+    // Its earlier versions, the latest (from 3.x): every device keeps the same. None while locked; a device from before says none, and keeps its own.
+    ...(!pin && v.pin === undefined && Array.isArray(v.h) && v.h.length > 0 && v.h.length <= NOTE_VERSIONS && v.h.every((x) => isObject(x) && isTime(x.at) && isText(x.text) && x.text.length <= NOTE_TEXT)
+      ? { h: (v.h as { at: number; text: string }[]).map((x) => ({ at: x.at, text: x.text })) }
+      : {}),
     ...(!pin && !file && !voice && isPacked(v.d) ? { d: v.d, ...(Array.isArray(v.da) && v.da.length > 0 && v.da.length <= NOTE_ANCESTRY && v.da.every((x) => isText(x) && /^[0-9a-f]{16}$/.test(x)) ? { da: v.da as string[] } : {}) } : {}),
   };
 }

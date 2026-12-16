@@ -373,7 +373,8 @@ bilješke, fotografije, datoteke i glasovne poruke, kao i kod razgovora.
   tvojim povezanim uređajima ostaje zaključana, istim PIN-om. Erevos od prije prikazuje zaključanu bilješku kao praznu.
 - **Ranije verzije:** svaka promjena riječi bilješke čuva prethodne, na ovom uređaju, 30 dana, najviše 20 po bilješci:
   **Ranije verzije** u njenom meniju ih pokazuju, a **Vrati ovu verziju** vraća jednu. Bilješka zaključana PIN-om ne čuva
-  nijednu.
+  nijednu. Najnovijih 5 ide s bilješkom na tvoje druge uređaje, šifrirano; uređaj sa
+  starijom verzijom aplikacije čuva samo svoje.
 - **Promijenjena na dva uređaja:** kad je ista bilješka promijenjena na dva tvoja povezana uređaja prije nego što su
   čuli jedan za drugog, dvije promjene se spajaju red po red, na oba: na primjer kvadratić označen na telefonu i red
   dodat na računaru. Gdje su oba promijenila iste redove, ostaju obje verzije, jedna za drugom, i bilješka piše

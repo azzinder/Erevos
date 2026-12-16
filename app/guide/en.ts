@@ -360,7 +360,8 @@ with chats.
   and the note cannot be read. On your linked devices it stays locked, with the same PIN. An Erevos from before this shows a locked note as an empty one.
 - **Earlier versions:** each change of a note's words keeps the words before, on this device, for 30 days, 20 at most
   for each note: **Earlier versions** in its menu shows them, and **Put this version back** brings one back. A note
-  locked with a PIN keeps none.
+  locked with a PIN keeps none. The latest 5 go with the note to your other devices, encrypted; a device with an
+  older Erevos keeps only its own.
 - **Changed on two devices:** when the same note was changed on two of your linked devices before they heard of each
   other, the two changes are joined line by line, on both: a box ticked on the phone and a line added on the computer,
   say. Where both changed the same lines, both versions stay, one after the other, and the note says **Two versions

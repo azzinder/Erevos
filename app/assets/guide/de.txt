@@ -398,7 +398,8 @@ Ein Backup nimmt alles davon mit, Notizen, Fotos, Dateien und Sprachnachrichten,
   verknüpften Geräten bleibt sie gesperrt, mit derselben PIN. Ein Erevos von vorher zeigt eine gesperrte Notiz leer.
 - **Frühere Fassungen:** Jede Änderung der Worte einer Notiz behält die vorherigen, auf diesem Gerät, 30 Tage lang,
   höchstens 20 je Notiz: **Frühere Fassungen** in ihrem Menü zeigt sie, und **Diese Fassung wiederherstellen** holt eine
-  zurück. Eine mit PIN gesperrte Notiz behält keine.
+  zurück. Eine mit PIN gesperrte Notiz behält keine. Die neuesten 5 gehen mit der Notiz verschlüsselt an deine
+  anderen Geräte; ein Gerät mit älterem Erevos behält nur seine eigenen.
 - **Auf zwei Geräten geändert:** Wurde dieselbe Notiz auf zwei deiner verknüpften Geräte geändert, bevor sie
   voneinander hörten, werden die zwei Änderungen Zeile für Zeile zusammengeführt, auf beiden: etwa ein Kästchen auf dem
   Telefon abgehakt und eine Zeile am Computer hinzugefügt. Wo beide dieselben Zeilen änderten, bleiben beide Fassungen,

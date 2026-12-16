@@ -546,13 +546,13 @@ type NotesTarget = { id: string; sibling: boolean };
 // some 11 bytes a millisecond at most), a long voice message alone filling one; never two changes
 // with the same stamp apart, as a device is told up to a stamp.
 const NOTES_BATCH = 400_000;
-function notesBatches({ notes, gone }: NotesChanges): { notes: Note[]; gone: { id: string; v: number }[]; v: number }[] {
+function notesBatches({ notes, gone, versions }: NotesChanges): { notes: Note[]; gone: { id: string; v: number }[]; v: number }[] {
   const items = [...notes.map((note) => ({ v: noteStamp(note), note })), ...gone.map((g) => ({ v: g.v, gone: g }))].sort((a, b) => a.v - b.v);
   const batches: { notes: Note[]; gone: { id: string; v: number }[]; v: number }[] = [];
   let batch: (typeof batches)[number] | null = null;
   let size = 0;
   for (const item of items) {
-    const long = 'note' in item && item.note ? 300 + (item.note.text.length + (item.note.pin?.c.length ?? 0)) * 3 + (item.note.voice ? item.note.voice.ms * 11 : 0) + (item.note.file ? 600 : 0) + (item.note.d?.length ?? 0) * 2 + (item.note.da?.length ?? 0) * 20 : 60;
+    const long = 'note' in item && item.note ? 300 + (item.note.text.length + (item.note.pin?.c.length ?? 0)) * 3 + (item.note.voice ? item.note.voice.ms * 11 : 0) + (item.note.file ? 600 : 0) + (item.note.d?.length ?? 0) * 2 + (item.note.da?.length ?? 0) * 20 + (versions?.[item.note.id] ?? []).reduce((n, v) => n + 40 + v.text.length * 3, 0) : 60;
     if (!batch || (size + long > NOTES_BATCH && item.v !== batch.v)) {
       batch = { notes: [], gone: [], v: item.v };
       batches.push(batch);
@@ -3605,13 +3605,14 @@ export class Links implements Link, TakenFiles {
         continue;
       }
       let told = now.notesTold ?? 0;
-      const batches = notesBatches(await notesSince(place, told, told === 0));
+      const since = await notesSince(place, told, told === 0);
+      const batches = notesBatches(since);
       // Nothing to tell one heard from, not yet told this side takes them too: it is said so.
       if (batches.length === 0 && !now.notesSaid) batches.push({ notes: [], gone: [], v: told });
       for (const batch of batches) {
         const list: NoteSaid[] = [];
         for (const note of batch.notes) {
-          const said = await this.noteSaid(note, offers, ownRelay);
+          const said = await this.noteSaid(note, offers, ownRelay, since.versions?.[note.id]);
           if (said === 'later') {
             this.notesLeft = true;
             void this.flush().catch(() => undefined);
@@ -3654,8 +3655,8 @@ export class Links implements Link, TakenFiles {
   // it now, or as where it waits there, not taken here yet; its voice message's sound with it. Null
   // for one whose photo, file or voice message is not here (not in a backup) and has no words;
   // 'later' while the relay cannot take it.
-  private async noteSaid(note: Note, offers: Map<string, FileOffer | null>, here: () => Promise<Here | null>): Promise<NoteSaid | null | 'later'> {
-    const said: NoteSaid = { id: note.id, at: note.at, v: noteStamp(note), text: note.text, ...(note.due !== undefined ? { due: note.due } : {}), ...(note.every ? { every: note.every } : {}), ...(note.told ? { told: true as const } : {}), folder: note.folder ?? '', ...(note.e !== undefined ? { e: note.e } : {}), ...(note.pin ? { pin: note.pin } : {}), ...(note.a ? { a: note.a } : {}), ...(note.u ? { u: note.u } : {}), ...(note.d ? { d: note.d, ...(note.da ? { da: note.da } : {}) } : {}) };
+  private async noteSaid(note: Note, offers: Map<string, FileOffer | null>, here: () => Promise<Here | null>, versions?: readonly { at: number; text: string }[]): Promise<NoteSaid | null | 'later'> {
+    const said: NoteSaid = { id: note.id, at: note.at, v: noteStamp(note), text: note.text, ...(note.due !== undefined ? { due: note.due } : {}), ...(note.every ? { every: note.every } : {}), ...(note.told ? { told: true as const } : {}), folder: note.folder ?? '', ...(note.e !== undefined ? { e: note.e } : {}), ...(note.pin ? { pin: note.pin } : {}), ...(note.a ? { a: note.a } : {}), ...(note.u ? { u: note.u } : {}), ...(note.d ? { d: note.d, ...(note.da ? { da: note.da } : {}) } : {}), ...(!note.pin && versions?.length ? { h: versions.map((x) => ({ at: x.at, text: x.text })) } : {}) };
     if (note.file) {
       let offer = offers.get(note.id);
       if (offer === undefined) {
@@ -3687,6 +3688,7 @@ export class Links implements Link, TakenFiles {
     const came = said.list.map(
       (n): NoteCame => ({
         note: { id: n.id, at: n.at, v: n.v, text: n.text, ...(n.due !== undefined ? { due: n.due } : {}), ...(n.every ? { every: n.every } : {}), ...(n.told ? { told: true as const } : {}), ...(n.folder !== undefined ? { folder: n.folder } : {}), ...(n.e !== undefined ? { e: n.e } : {}), ...(n.pin ? { pin: n.pin } : {}), ...(n.a ? { a: n.a } : {}), ...(n.u ? { u: n.u } : {}), ...(n.d ? { d: n.d, ...(n.da ? { da: n.da } : {}) } : {}) },
+        ...(n.h ? { versions: n.h } : {}),
         make: async () => {
           if (n.file) return { file: offerRef(n.file) };
           if (!n.voice) return {};
