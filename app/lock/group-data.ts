@@ -111,6 +111,9 @@ export type Group = {
    *  base64url: the card to Send or not. An empty key is one turned down, kept so that member asks
    *  no more for a while. Missing when none. */
   asks?: { id: string; at: number; key: string }[];
+  /** Members not to suggest as contacts here (Not needed, or a chat with them moved into hidden
+   *  chats): their row asks for no contact link. By identity. Missing when none. */
+  quiet?: string[];
   /** The PIN the group opens with here, when locked with one of its own (lock/chat-pin.ts), as kept.
    *  Missing when it has none. Only this phone knows it. */
   pin?: ChatPin;
@@ -200,6 +203,8 @@ export const MAX_ORPHANS = 50;
 export const MAX_GIVEN = 50;
 /** The most members a group keeps asked for their contact link, and who asked for this phone's. */
 export const MAX_CONTACT_ASKS = 100;
+/** Most members kept as not to suggest as contacts in one group (Group.quiet). */
+export const MAX_QUIET = 1000;
 /** The longest key a member gives with its contact link, base64url: its bundle is about 1.8 KB. */
 export const MAX_CONTACT_KEY = 4096;
 /** The longest description of a group, in characters. */
@@ -328,6 +333,7 @@ export function checkedGroup(value: unknown): Group | null {
     },
     MAX_CONTACT_ASKS,
   );
+  const quiet = list(v.quiet, (i) => (isHex(i, 64) ? i : null), MAX_QUIET);
   return {
     id: v.id,
     name: isText(v.name) ? v.name : '',
@@ -353,6 +359,7 @@ export function checkedGroup(value: unknown): Group | null {
     ...(isTime(v.apart) && v.apart > 0 ? { apart: Math.floor(v.apart) } : {}),
     ...(wants.length > 0 ? { wants } : {}),
     ...(asks.length > 0 ? { asks } : {}),
+    ...(quiet.length > 0 ? { quiet } : {}),
     ...(checkedChatPin(v.pin) ? { pin: checkedChatPin(v.pin)! } : {}),
     ...(checkedChatNotify(v.notify) ? { notify: checkedChatNotify(v.notify)! } : {}),
     ...(v.look && typeof v.look === 'object' && !Array.isArray(v.look) ? { look: checkedLook(v.look) } : {}),

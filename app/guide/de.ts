@@ -2203,7 +2203,7 @@ bittet, und nur der Admin fügt Mitglieder hinzu oder nimmt sie heraus.
   Frage erscheint nicht mehr. Ein aus der Gruppe genommenes Mitglied fragt nichts mehr. Wenn zwei Mitglieder denselben
   Schlüssel zeigen, ist eines davon nicht, wer es vorgibt zu sein, und kein Kontaktlink geht an eines davon oder wird
   von einem davon angenommen. Nicht in öffentlichen Gruppen. Fragen ist Sache des Telefons, das das Konto hat;
-  **Name** funktioniert auch auf einem verknüpften Gerät.
+  **Name** funktioniert auch auf einem verknüpften Gerät. **Nicht nötig** neben **Als Kontakt hinzufügen** schlägt dieses Mitglied in dieser Gruppe nicht mehr vor, nur auf diesem Telefon; **Wieder vorschlagen** darunter macht das rückgängig.
 - **Ende-zu-Ende-verschlüsselt für die Gruppe:** MLS (RFC 9420). Jede Nachricht wird einmal für die Gruppe
   verschlüsselt und dann für jedes Mitglied noch einmal versiegelt, sodass, was in der Warteschlange jedes Mitglieds
   ankommt, nichts gleicht, was die anderen bekommen, und kein Server erkennen kann, wer in einer Gruppe ist. Sie geht
@@ -4215,7 +4215,7 @@ löschen, was die weggenommenen Plätze enthalten.
    **Details**, tippe auf **Zurück in meine Chats verschieben** und **Verschieben**. Er geht mit seinen Nachrichten,
    seinem Namen, Bild, Aussehen und den importierten Chats, und seinem Telefon wird gesagt, wohin es schreiben soll.
 
-- **Ein Chat, wo er auch ist:** Ein in die versteckten Chats verschobener Chat bleibt der eine Chat, den du mit ihnen hast, mit demselben Schlüssel. Fügst du sie wieder bei deinen Chats hinzu, schreiben sie nur noch dorthin, und der versteckte Chat hört nichts mehr von ihnen; verschiebst du ihn zurück, während du dort schon einen Chat mit ihnen hast, werden die beiden zu einem, und Erevos fragt vorher. Für einen versteckten Chat neben deinem anderen füge sie in den versteckten Chats hinzu: Er hat einen eigenen Schlüssel.
+- **Ein Chat, wo er auch ist:** Ein in die versteckten Chats verschobener Chat bleibt der eine Chat, den du mit ihnen hast, mit demselben Schlüssel. Fügst du sie wieder bei deinen Chats hinzu, schreiben sie nur noch dorthin, und der versteckte Chat hört nichts mehr von ihnen; verschiebst du ihn zurück, während du dort schon einen Chat mit ihnen hast, werden die beiden zu einem, und Erevos fragt vorher. Für einen versteckten Chat neben deinem anderen füge sie in den versteckten Chats hinzu: Er hat einen eigenen Schlüssel. In den Gruppen, in denen ihr dann zusammen seid, erscheinen sie mit dem Namen, den sie in der Gruppe tragen, und werden nicht als Kontakt vorgeschlagen: ihre Zeile sieht aus wie bei einem Mitglied, unter dem du **Nicht nötig** getippt hast.
 - **Server, Nostr und Telefone in der Nähe:** Versteckte Chats haben ihre eigene Server-Warteschlange und ihre eigenen
   Schlüssel. Solange sie offen sind oder geschlossen empfangen, erreichen sie auch das Telefon eines Kontakts in der
   Nähe, wie deine anderen Chats (siehe [Chat mit einem Telefon in der Nähe](#nearby)), aber andere Telefone tragen sie

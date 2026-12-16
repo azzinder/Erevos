@@ -50,3 +50,12 @@ test('#213: moving says it stays one chat, and a move onto a chat already there 
   assert.match(chat, /checkMove\(identity, e2e, hiddenChats\);\s*\/\/[^\n]*\n\s*if \(hiddenChats\.record\(identity\) && !\(await choose\(t\('Make them one chat\?'\)/);
   assert.match(chat, /checkMove\(identity, e2e, space\.e2e\);\s*\/\/[^\n]*\n\s*if \(space\.e2e\.record\(identity\) && !\(await choose\(t\('Make them one chat\?'\)/);
 });
+
+test('#213: a chat moved into hidden chats leaves its groups here suggesting them as a contact no more', () => {
+  const chat = readFileSync('app/chat.tsx', 'utf8');
+  assert.match(chat, /await dropChat\(chatListPlace, identity\)\.catch\(\(\) => undefined\);\n\s*\/\/[^\n]*\n\s*await \(placeGroups \? placeGroups\.groups\(\) : spaceGroups\(\)\)\.then\(\(groups\) => groups\.quietEverywhere\(identity\)\)/);
+  const sheet = readFileSync('components/group-chat.tsx', 'utf8');
+  // Under their name only Suggest again, as under one turned down by hand with Not needed.
+  assert.match(sheet, /if \(info\.quiet\.includes\(identity\)\) \{\n\s+return <TextButton title=\{t\('Suggest again'\)\}[^\n]*quietMember\(info\.id, identity, false\)/);
+  assert.match(sheet, /title=\{t\('Not needed'\)\}[^\n]*quietMember\(info\.id, identity\)/);
+});

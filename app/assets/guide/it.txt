@@ -2073,7 +2073,7 @@ solo l’admin aggiunge o rimuove membri.
   appare più. Un membro rimosso dal gruppo non chiede più nulla. Se due membri mostrano la stessa chiave, uno dei due
   non è chi dice di essere, e nessun link di contatto va a nessuno dei due o viene preso da nessuno dei due. Non nei
   gruppi pubblici. La richiesta è per il telefono che ha l’account; **Nome** funziona anche su un dispositivo
-  collegato.
+  collegato. **Non serve**, accanto ad **Aggiungi come contatto**, smette di suggerire quel membro in quel gruppo, solo su questo telefono; **Suggerisci di nuovo**, sotto, lo annulla.
 - **Crittografato end-to-end per il gruppo:** MLS (RFC 9420). Ogni messaggio viene crittografato una volta per il
   gruppo, poi sigillato di nuovo per ogni membro, così quello che arriva alla coda di ogni membro non somiglia a niente
   di quello che ricevono gli altri, e nessun server può capire chi fa parte di un gruppo. Va direttamente alla coda di
@@ -3989,7 +3989,7 @@ cancellerebbe quello che contengono i posti tolti.
    **Riporta nelle mie chat** e **Sposta**. Va con i suoi messaggi, nome, immagine, aspetto e chat importate, e al suo
    telefono viene detto dove scrivere.
 
-- **Una chat, ovunque sia:** una chat spostata nelle chat nascoste resta l’unica chat che hai con loro, con la stessa chiave. Se li aggiungi di nuovo alle tue chat, scrivono solo lì, e la chat nascosta non riceve più nulla da loro; se la riporti indietro mentre hai già una chat con loro lì, le due diventano una, ed Erevos chiede prima. Per una chat nascosta separata dall’altra, aggiungili dall’interno delle chat nascoste: ha una chiave propria.
+- **Una chat, ovunque sia:** una chat spostata nelle chat nascoste resta l’unica chat che hai con loro, con la stessa chiave. Se li aggiungi di nuovo alle tue chat, scrivono solo lì, e la chat nascosta non riceve più nulla da loro; se la riporti indietro mentre hai già una chat con loro lì, le due diventano una, ed Erevos chiede prima. Per una chat nascosta separata dall’altra, aggiungili dall’interno delle chat nascoste: ha una chiave propria. Nei gruppi in cui siete allora insieme appaiono con il nome che usano nel gruppo e non vengono suggeriti come contatto: la loro riga sembra quella di un membro sotto cui hai toccato **Non serve**.
 - **Server, Nostr e telefoni vicini:** le chat nascoste hanno una loro coda sul server e le loro chiavi. Mentre sono
   aperte, o ricevono da chiuse, raggiungono anche il telefono di un contatto vicino, come le tue altre chat (vedi [Chat
   con un telefono vicino](#nearby)), ma altri telefoni non le portano mai, e non passano mai via LoRa{~ né via SMS}. Senza server, il loro link di contatto dice dove leggono su Nostr, con una chiave solo di quel

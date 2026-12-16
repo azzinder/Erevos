@@ -5887,6 +5887,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       const hiddenArchive = await Archive.open(hiddenHolder(pocket), space, key);
       await moveChat(identity, { e2e, history: history.current, archive }, { e2e: hiddenChats, history: hiddenHistory, archive: hiddenArchive });
       await dropChat(chatListPlace, identity).catch(() => undefined);
+      // #213: the groups they are in here suggest them as a contact no more, nor say they were one.
+      await (placeGroups ? placeGroups.groups() : spaceGroups()).then((groups) => groups.quietEverywhere(identity)).catch(() => undefined);
       setMessages((list) => list.filter((m) => m.peer !== peer));
       setContacts(e2e.contacts());
       setPinDraft('');

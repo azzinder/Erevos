@@ -11,6 +11,7 @@ import {
   cleanGroupDesc,
   EMPTY_GROUPS,
   MAX_CONTACT_ASKS,
+  MAX_QUIET,
   MAX_CONTACT_KEY,
   MAX_GIVEN,
   MAX_GROUP_DESC,
@@ -216,6 +217,8 @@ export type GroupInfo = Pick<Group, 'id' | 'name' | 'admin' | 'status'> & {
   wants: { id: string; at: number }[];
   /** Members who ask for this phone's contact link and wait for an answer, oldest first. */
   asks: { id: string; at: number }[];
+  /** Members not to suggest as contacts here (Groups.quietMember): their row asks for nothing. */
+  quiet: string[];
   /** Locked with a PIN of its own here (lock/chat-pin.ts). */
   locked: boolean;
   /** Its own notifications here (lock/chat-notify.ts); missing while it has none. */
@@ -682,7 +685,7 @@ export class Groups {
           .sort((a, b) => a.at - b.at);
         const unread = g.messages.filter((m) => m.from && !m.note && m.at > g.readAt).length + asks.filter((a) => a.at > g.readAt).length;
         const wants = freshWants(g, now).map(({ id, at }) => ({ id, at }));
-        return { id: g.id, name: g.name, admin: g.admin, status: g.status, last, unread, asked: g.asked, wants, asks, locked: !!g.pin, desc: g.desc?.text ?? '', ...(g.rules?.photos === 'admin' ? { photos: 'admin' as const } : {}), ...(g.pq ? { pq: true as const } : {}), ...(g.notify ? { notify: g.notify } : {}), ...(g.look ? { look: g.look } : {}) };
+        return { id: g.id, name: g.name, admin: g.admin, status: g.status, last, unread, asked: g.asked, wants, asks, quiet: g.quiet ?? [], locked: !!g.pin, desc: g.desc?.text ?? '', ...(g.rules?.photos === 'admin' ? { photos: 'admin' as const } : {}), ...(g.pq ? { pq: true as const } : {}), ...(g.notify ? { notify: g.notify } : {}), ...(g.look ? { look: g.look } : {}) };
       })
       .sort((a, b) => (b.last?.at ?? 0) - (a.last?.at ?? 0));
   }
@@ -1228,6 +1231,40 @@ export class Groups {
       if (!openAsks(group, now).some((a) => a.id === member)) return;
       // Only that they asked stays, so their asks show no more until ASK_KEPT from now.
       await this.save(this.withGroup(withContactAsks(group, group.wants, [...(group.asks ?? []).filter((a) => a.id !== member), { id: member, at: now, key: '' }], now)));
+      this.changed();
+    });
+  }
+
+  /**
+   * Not to suggest `member` as a contact in group `id` here (Not needed): its row in the members
+   * asks for no contact link from then on, or with `quiet` false (Suggest again) does once more.
+   * Only this phone's view: nothing is said to anyone.
+   */
+  quietMember(id: string, member: string, quiet = true): Promise<void> {
+    return this.run(async () => {
+      const group = this.find(id);
+      if (!group || (group.quiet?.includes(member) ?? false) === quiet) return;
+      const rest = (group.quiet ?? []).filter((q) => q !== member);
+      const { quiet: _quiet, ...without } = group;
+      const next = quiet ? [...rest, member].slice(-MAX_QUIET) : rest;
+      await this.save(this.withGroup(next.length > 0 ? { ...without, quiet: next } : without));
+      this.changed();
+    });
+  }
+
+  /**
+   * As quietMember, in every group `identity` is a member of here: its chat left this space's chats
+   * (moved into hidden chats, app/chat.tsx), so the space suggests it as a contact nowhere, and its
+   * row looks as one turned down by hand. Any asks for its contact link here are let go of too.
+   */
+  quietEverywhere(identity: string): Promise<void> {
+    return this.run(async () => {
+      const now = Date.now();
+      await this.dropContactAsks(identity, now);
+      const ins = await Promise.all(this.data.groups.map(async (g) => g.status === 'in' && this.personal(g.id) && !g.quiet?.includes(identity) && (await this.membersIn(g.id).catch(() => [])).some((m) => !m.me && m.about?.id === identity)));
+      if (!ins.some(Boolean)) return;
+      const groups = this.data.groups.map((g, i) => (ins[i] ? { ...g, quiet: [...(g.quiet ?? []), identity].slice(-MAX_QUIET) } : g));
+      await this.save({ ...this.data, groups });
       this.changed();
     });
   }

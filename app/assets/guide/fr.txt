@@ -2175,7 +2175,7 @@ l’admin, et seul l’admin ajoute ou retire des membres.
   disparaît, et sa demande ne s’affiche plus. Un membre retiré du groupe ne demande plus rien. Si deux membres montrent
   la même clé, l’un d’eux n’est pas qui il prétend être, et aucun lien de contact ne va à l’un ou à l’autre ni n’est
   pris de l’un ou de l’autre. Pas dans les groupes publics. Demander est réservé au téléphone qui détient le compte ;
-  **Nom** fonctionne aussi sur un appareil associé.
+  **Nom** fonctionne aussi sur un appareil associé. **Pas besoin**, à côté de **Ajouter comme contact**, arrête de suggérer ce membre dans ce groupe, sur ce téléphone seulement ; **Suggérer à nouveau**, en dessous, l’annule.
 - **Chiffré de bout en bout pour le groupe :** MLS (RFC 9420). Chaque message est chiffré une fois pour le groupe, puis
   scellé de nouveau pour chaque membre, si bien que ce qui arrive dans la file de chaque membre ne ressemble à rien de
   ce que reçoivent les autres, et aucun serveur ne peut savoir qui est dans un groupe. Il va directement dans la file de
@@ -4173,7 +4173,7 @@ supprimerait ce que contiennent les emplacements retirés.
    appuie sur **Remettre dans mes discussions** et **Déplacer**. Elle part avec ses messages, son nom, son image, son
    apparence et ses discussions importées, et son téléphone est informé d’où écrire.
 
-- **Une discussion, où qu’elle soit :** une discussion déplacée dans les discussions cachées reste la seule que tu as avec eux, avec la même clé. Si tu les ajoutes de nouveau à tes discussions, ils n’écrivent plus que là, et la discussion cachée ne reçoit plus rien d’eux ; si tu la remets alors que tu as déjà une discussion avec eux là-bas, les deux n’en font plus qu’une, et Erevos demande d’abord. Pour une discussion cachée à part de l’autre, ajoute-les depuis les discussions cachées : elle a sa propre clé.
+- **Une discussion, où qu’elle soit :** une discussion déplacée dans les discussions cachées reste la seule que tu as avec eux, avec la même clé. Si tu les ajoutes de nouveau à tes discussions, ils n’écrivent plus que là, et la discussion cachée ne reçoit plus rien d’eux ; si tu la remets alors que tu as déjà une discussion avec eux là-bas, les deux n’en font plus qu’une, et Erevos demande d’abord. Pour une discussion cachée à part de l’autre, ajoute-les depuis les discussions cachées : elle a sa propre clé. Dans les groupes où vous êtes alors ensemble, ils apparaissent sous le nom qu’ils ont dans le groupe et ne sont pas suggérés comme contact : leur ligne ressemble à celle d’un membre sous lequel tu as touché **Pas besoin**.
 - **Serveur, Nostr et téléphones à proximité :** les discussions masquées ont leur propre file d’attente sur le serveur et
   leurs propres clés. Tant qu’elles sont ouvertes, ou reçoivent fermées, elles atteignent aussi le téléphone d’un contact
   à proximité, comme tes autres discussions (voir [Discuter avec un téléphone à proximité](#nearby)), mais d’autres

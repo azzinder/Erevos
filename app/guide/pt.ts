@@ -2061,7 +2061,7 @@ ou remove membros.
   em qualquer grupo ou por um link de contato, o que foi pedido nos seus outros grupos some, e o pedido dele deixa de
   aparecer. Um membro removido do grupo não pede mais nada. Se dois membros mostram a mesma chave, um deles não é quem
   diz ser, e nenhum link de contato vai para nenhum deles nem é aceito de nenhum deles. Não nos grupos públicos. Pedir
-  é para o celular que tem a conta; **Nome** também funciona num dispositivo conectado.
+  é para o celular que tem a conta; **Nome** também funciona num dispositivo conectado. **Não precisa**, ao lado de **Adicionar como contato**, deixa de sugerir esse membro nesse grupo, só neste telefone; **Sugerir de novo**, abaixo, desfaz isso.
 - **Criptografada de ponta a ponta para o grupo:** MLS (RFC 9420). Cada mensagem é criptografada uma vez para o
   grupo, e depois selada de novo para cada membro, então o que chega à fila de cada membro não se parece com nada que
   os outros recebem, e nenhum servidor consegue saber quem está num grupo. Ela vai direto para a fila de cada membro, pelo
@@ -3954,7 +3954,7 @@ as posições retiradas guardam.
    dela, toque em **Voltar para minhas conversas** e em **Mover**. Ela vai com as mensagens, o nome, a imagem, a
    aparência e as conversas importadas dela, e o celular da pessoa é avisado de onde escrever.
 
-- **Uma conversa, onde quer que esteja:** uma conversa movida para as conversas ocultas continua sendo a única conversa que você tem com eles, com a mesma chave. Se você os adicionar de novo às suas conversas, eles escrevem só lá, e a conversa oculta não recebe mais nada deles; se você a trouxer de volta enquanto já tem uma conversa com eles lá, as duas viram uma, e o Erevos pergunta antes. Para uma conversa oculta separada da outra, adicione-os de dentro das conversas ocultas: ela tem chave própria.
+- **Uma conversa, onde quer que esteja:** uma conversa movida para as conversas ocultas continua sendo a única conversa que você tem com eles, com a mesma chave. Se você os adicionar de novo às suas conversas, eles escrevem só lá, e a conversa oculta não recebe mais nada deles; se você a trouxer de volta enquanto já tem uma conversa com eles lá, as duas viram uma, e o Erevos pergunta antes. Para uma conversa oculta separada da outra, adicione-os de dentro das conversas ocultas: ela tem chave própria. Nos grupos em que vocês estão juntos então, eles aparecem pelo nome que usam no grupo e não são sugeridos como contato: a linha deles parece a de um membro abaixo do qual você tocou **Não precisa**.
 - **Servidor, Nostr e celulares por perto:** as conversas ocultas têm a própria fila no servidor e as próprias chaves.
   Enquanto estão abertas, ou recebem fechadas, também chegam ao celular de um contato por perto, como suas outras
   conversas (veja [Conversar com um celular por perto](#nearby)), mas outros celulares nunca as levam, e elas nunca vão

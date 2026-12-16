@@ -71,6 +71,9 @@ and 0.1.15 never came out.
   **End-to-end encrypted, post-quantum**; with an older Erevos on the other side it says **not post-quantum**,
   and the call goes as before. A group call in a post-quantum group is post-quantum too. The picture then goes
   as VP8. Not tried on a phone yet.
+- **Groups and hidden chats** (#213): once you move a chat into hidden chats, the groups you are in together show
+  that member by the name they go by in the group and no longer offer **Add as contact** for them. **Not needed**,
+  beside **Add as contact**, does the same for any member by hand, and **Suggest again** undoes either.
 - **Chat with myself, when empty**: with no notes yet, in an empty folder, or when a search finds nothing,
   the words and the picture show the right way up again (they were upside down).
 - **The map on Home** (#229): opening a chat from a face's card, or calling from it, closes the card, so it is

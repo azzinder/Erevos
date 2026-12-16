@@ -878,6 +878,38 @@ test('a contact deleted before the next look at the relay takes its asks for a c
   assert.equal(carol.groups.all().length, 1);
 });
 
+test('#213: a member whose chat moved into hidden chats is suggested as a contact in none of the groups, as one turned down by hand', { skip: !existsSync(built) }, async () => {
+  const net = network();
+  const { alice, bob, carol, id } = await trio(net);
+  await bob.groups.askContact(id, carol.identity, bob.transport);
+  await net.settle();
+  assert.equal(info(bob, id).wants.length, 1);
+  // Bob moved his chat with Carol into hidden chats: his groups here ask her for nothing more.
+  await bob.groups.quietEverywhere(carol.identity);
+  assert.deepEqual(info(bob, id).quiet, [carol.identity]);
+  assert.deepEqual(info(bob, id).wants, [], 'his ask for her link is let go of');
+  await bob.groups.quietEverywhere(carol.identity);
+  assert.deepEqual(info(bob, id).quiet, [carol.identity], 'once');
+  // Someone in no group of his: nothing changes.
+  await bob.groups.quietEverywhere('00'.repeat(32));
+  assert.deepEqual(info(bob, id).quiet, [carol.identity]);
+  // Not needed by hand looks the same, and is only this phone's: the others hear nothing.
+  const queued = [alice.queue.length, carol.queue.length];
+  await alice.groups.quietMember(id, bob.identity);
+  assert.deepEqual(info(alice, id).quiet, [bob.identity]);
+  assert.deepEqual(info(carol, id).quiet, []);
+  assert.deepEqual([alice.queue.length, carol.queue.length], queued);
+  // Suggest again: the way back, the same for both.
+  await alice.groups.quietMember(id, bob.identity, false);
+  await bob.groups.quietMember(id, carol.identity, false);
+  assert.deepEqual([info(alice, id).quiet, info(bob, id).quiet], [[], []]);
+  assert.deepEqual([alice.queue.length, carol.queue.length], queued);
+  // Kept as it was saved, and nothing else.
+  const kept = checkedGroup({ id: id, quiet: [carol.identity, 'not a key', carol.identity.toUpperCase()] });
+  assert.deepEqual(kept?.quiet, [carol.identity]);
+  assert.equal('quiet' in checkedGroup({ id })!, false);
+});
+
 test('a member blocked here asks for nothing, and nothing adds them, though they were asked from here', { skip: !existsSync(built) }, async () => {
   const net = network();
   const { bob, carol, id } = await trio(net);

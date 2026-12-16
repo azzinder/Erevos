@@ -1908,7 +1908,7 @@ out members.
   contacts, in any group or by a contact link, what was asked in your other groups goes, and their ask no longer
   shows. A member taken out of the group asks nothing more. If two members show the same key, one of them is not who
   they say, and no contact link goes to either or is taken from either. Not in public groups. Asking is for the phone
-  that holds the account; **Name** works on a linked device too.
+  that holds the account; **Name** works on a linked device too. **Not needed** beside **Add as contact** stops suggesting that member in that group, on this phone only; **Suggest again** under them undoes it.
 - **End-to-end encrypted for the group:** MLS (RFC 9420). Each message is encrypted once for the group, then sealed
   again for each member, so what reaches each member's queue looks like nothing the others get, and no server can tell
   who is in a group. It goes straight to each member's queue, through your server. Every week each phone's keys in the
@@ -3680,7 +3680,7 @@ what the places taken away hold.
    my chats** and **Move**. It goes with its messages, name, picture, look and imported chats, and its phone is told
    where to write.
 
-- **One chat, wherever it is:** a chat moved into hidden chats stays the one chat you have with them, with the same key. Added again among your chats, they write only there, and the hidden chat hears nothing more from them; moved back while you have a chat with them there, the two become one, and Erevos asks first. For a hidden chat apart from your other one, add them from inside the hidden chats: it has a key of its own.
+- **One chat, wherever it is:** a chat moved into hidden chats stays the one chat you have with them, with the same key. Added again among your chats, they write only there, and the hidden chat hears nothing more from them; moved back while you have a chat with them there, the two become one, and Erevos asks first. For a hidden chat apart from your other one, add them from inside the hidden chats: it has a key of its own. In the groups you are in together then, they show by the name they go by in the group, and are not suggested as a contact: their row looks as one you tapped **Not needed** under.
 - **Server, Nostr and phones nearby:** hidden chats have their own server queue and their own keys. While they are open,
   or receive while closed, they also reach a contact's phone nearby, as your other chats do (see [Chat with a nearby
   phone](#nearby)), but other phones never carry them, and they never go over LoRa{~ or by SMS}.

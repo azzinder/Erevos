@@ -2070,7 +2070,7 @@ añade o saca miembros.
   enlace de contacto, lo que se pidió en vuestros otros grupos desaparece, y su petición ya no aparece. Un miembro
   sacado del grupo ya no pide nada. Si dos miembros muestran la misma clave, uno de ellos no es quien dice ser, y ningún
   enlace de contacto va a ninguno de los dos ni se toma de ninguno. No en los grupos públicos. Pedirlo es cosa del
-  teléfono que tiene la cuenta; **Nombre** también funciona en un dispositivo vinculado.
+  teléfono que tiene la cuenta; **Nombre** también funciona en un dispositivo vinculado. **No hace falta**, junto a **Añadir como contacto**, deja de sugerir a ese miembro en ese grupo, solo en este teléfono; **Sugerir de nuevo**, debajo, lo deshace.
 - **Cifrado de extremo a extremo para el grupo:** MLS (RFC 9420). Cada mensaje se cifra una vez para el grupo, y luego
   se sella otra vez para cada miembro, así que lo que llega a la cola de cada miembro no se parece a nada de lo que
   reciben los demás, y ningún servidor puede saber quién está en un grupo. Va directamente a la cola de cada miembro, a
@@ -3976,7 +3976,7 @@ lo que contienen los lugares que se quitaran.
    mis chats** y **Mover**. Va con sus mensajes, nombre, imagen, aspecto y chats importados, y a su teléfono se le dice
    dónde escribir.
 
-- **Un chat, esté donde esté:** un chat movido a los chats ocultos sigue siendo el único chat que tienes con ellos, con la misma clave. Si los añades de nuevo a tus chats, escribirán solo allí, y el chat oculto no recibirá nada más de ellos; si lo devuelves mientras tienes un chat con ellos allí, los dos se vuelven uno, y Erevos pregunta antes. Para un chat oculto aparte del otro, añádelos desde dentro de los chats ocultos: tiene su propia clave.
+- **Un chat, esté donde esté:** un chat movido a los chats ocultos sigue siendo el único chat que tienes con ellos, con la misma clave. Si los añades de nuevo a tus chats, escribirán solo allí, y el chat oculto no recibirá nada más de ellos; si lo devuelves mientras tienes un chat con ellos allí, los dos se vuelven uno, y Erevos pregunta antes. Para un chat oculto aparte del otro, añádelos desde dentro de los chats ocultos: tiene su propia clave. En los grupos en que estáis juntos entonces aparecen con el nombre que usan en el grupo, y no se sugieren como contacto: su fila se ve como la de un miembro bajo el que tocaste **No hace falta**.
 - **Servidor, Nostr y teléfonos cercanos:** los chats ocultos tienen su propia cola en el servidor y sus propias claves.
   Mientras están abiertos, o reciben cerrados, también llegan al teléfono de un contacto cercano, como tus otros chats
   (ver [Chatear con un teléfono cercano](#nearby)), pero otros teléfonos nunca los llevan, y nunca van por LoRa{~ ni por

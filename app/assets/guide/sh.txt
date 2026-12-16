@@ -1977,7 +1977,7 @@ redu: svaki telefon ih preuzima od tog jednog. Zato član izlazi tako što zamol
   kontakti jedno drugom, u bilo kojoj grupi ili putem linka za kontakt, ono što je traženo u vašim drugim grupama
   nestaje, a njegov zahtjev se više ne prikazuje. Član uklonjen iz grupe više ništa ne traži. Ako dva člana pokazuju
   isti ključ, jedan od njih nije onaj za koga se predstavlja, i nijednom od njih ne ide link za kontakt niti se od
-  ijednog uzima. Ne u javnim grupama. Traženje je za telefon na kojem je nalog; **Ime** radi i na povezanom uređaju.
+  ijednog uzima. Ne u javnim grupama. Traženje je za telefon na kojem je nalog; **Ime** radi i na povezanom uređaju. **Nije potrebno** pored **Dodaj u kontakte** prestaje da predlaže tog člana u toj grupi, samo na ovom telefonu; **Predloži ponovo** ispod toga to poništava.
 - **Šifrirano s kraja na kraj za grupu:** MLS (RFC 9420). Svaka poruka šifrira se jednom za grupu, a zatim ponovo
   zapečaćuje za svakog člana, pa ono što stiže u red svakog člana ne liči ni na šta što dobijaju ostali, i nijedan
   server ne može saznati ko je u grupi. Ide direktno u red svakog člana, preko vašeg servera. Svake sedmice ključevi
@@ -3789,7 +3789,7 @@ sadrže uklonjena mjesta.
    dodirnite **Vrati u moje razgovore** i **Premjesti**. Ide sa svojim porukama, imenom, slikom, izgledom i uvezenim
    razgovorima, a njegovom telefonu se javlja kamo da piše.
 
-- **Jedan razgovor, gdje god bio:** razgovor premješten u skrivene ostaje jedini razgovor koji imaš s njima, s istim ključem. Ako ih ponovo dodaš u svoje razgovore, pišu samo tamo, i skriveni razgovor više ništa ne prima od njih; ako ga vratiš dok tamo već imaš razgovor s njima, dva postaju jedan, i Erevos prvo pita. Za skriveni razgovor odvojen od drugog, dodaj ih iz skrivenih razgovora: ima vlastiti ključ.
+- **Jedan razgovor, gdje god bio:** razgovor premješten u skrivene ostaje jedini razgovor koji imaš s njima, s istim ključem. Ako ih ponovo dodaš u svoje razgovore, pišu samo tamo, i skriveni razgovor više ništa ne prima od njih; ako ga vratiš dok tamo već imaš razgovor s njima, dva postaju jedan, i Erevos prvo pita. Za skriveni razgovor odvojen od drugog, dodaj ih iz skrivenih razgovora: ima vlastiti ključ. U grupama u kojima ste tada zajedno prikazuju se po imenu koje imaju u grupi i ne predlažu se kao kontakt: njihov red izgleda kao red člana ispod kog ste dodirnuli **Nije potrebno**.
 - **Server, Nostr i telefoni u blizini:** skriveni razgovori imaju vlastiti red na serveru i vlastite ključeve. Dok su
   otvoreni, ili primaju i zatvoreni, stižu i do telefona kontakta u blizini, kao vaši ostali razgovori (pogledajte
   [Razgovor s telefonom u blizini](#nearby)), ali ih drugi telefoni nikad ne nose, i nikad ne idu preko LoRa{~ ni SMS-om}. Bez servera, njihov link za kontakt kaže gdje čitaju na Nostru, s ključem samo tog mjesta, a

@@ -1108,6 +1108,10 @@ function MembersSheet({ visible, onClose, onOpen, info, name, faceName, contacts
         </Row>
       );
     }
+    // Not suggested here (Not needed, or their chat left this space's chats): only the way back.
+    if (info.quiet.includes(identity)) {
+      return <TextButton title={t('Suggest again')} hitSlop={TALL} onPress={() => void run(async () => (await groupsAt.groups()).quietMember(info.id, identity, false))} />;
+    }
     const asked = info.wants.find((w) => w.id === identity);
     if (asked && Date.now() - asked.at < ASK_AGAIN) {
       return (
@@ -1116,7 +1120,12 @@ function MembersSheet({ visible, onClose, onOpen, info, name, faceName, contacts
         </Text>
       );
     }
-    return <TextButton title={asked ? t('Ask again') : t('Add as contact')} hitSlop={TALL} onPress={() => askFor(identity)} />;
+    return (
+      <Row>
+        <TextButton title={asked ? t('Ask again') : t('Add as contact')} hitSlop={TALL} onPress={() => askFor(identity)} />
+        <TextButton title={t('Not needed')} hitSlop={TALL} onPress={() => void run(async () => (await groupsAt.groups()).quietMember(info.id, identity))} />
+      </Row>
+    );
   };
 
   return (
@@ -1247,7 +1256,7 @@ function MembersSheet({ visible, onClose, onOpen, info, name, faceName, contacts
               <Text variant="caption" color={colors.textFaint}>
                 {linked
                   ? t('Members who are not your contacts show by the start of their key. Ask them for their contact links on the phone that holds this account.')
-                  : t('Members who are not your contacts show by the start of their key. Tap Add as contact under a member’s name to ask them, in a message only they get, for their contact link. Once they send it, you are each other’s contacts, and Name gives them a name.')}
+                  : t('Members who are not your contacts show by the start of their key. Tap Add as contact under a member’s name to ask them, in a message only they get, for their contact link. Once they send it, you are each other’s contacts, and Name gives them a name. Not needed stops suggesting them here, and Suggest again undoes it.')}
               </Text>
             )}
             {info.asked.length > 0 ? (
