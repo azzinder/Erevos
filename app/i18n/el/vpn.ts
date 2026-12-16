@@ -132,4 +132,6 @@ export const vpnText: Record<string, string> = {
     "Το αρχείο δίνει PresharedKey: όποιος καταγράφει το τούνελ τώρα χρειάζεται και αυτό το κλειδί, όχι μόνο έναν κβαντικό υπολογιστή αργότερα, για να το ανοίξει. Ό,τι στέλνει το Erevos μέσα είναι κι αυτό κρυπτογραφημένο χωριστά.",
   "The tunnel to your provider is not post-quantum: someone who records it now could open it with a quantum computer built later, down to what Erevos sends inside, which is encrypted on its own, post-quantum in chats and small groups.":
     "Το τούνελ προς τον πάροχό σου δεν είναι μετακβαντικό: όποιος το καταγράφει τώρα θα μπορούσε να το ανοίξει με κβαντικό υπολογιστή που θα φτιαχτεί αργότερα, ως ό,τι στέλνει το Erevos μέσα, που είναι κρυπτογραφημένο χωριστά, μετακβαντικά στις συνομιλίες και στις μικρές ομάδες.",
+  "Nothing went out: the app’s VPN is not connected, and «Never without the VPN» is on. Try again once the VPN connects, or turn that off in Settings, Server and networks, VPN.":
+    "Δεν βγήκε τίποτα: το VPN της εφαρμογής δεν έχει συνδεθεί και το «Ποτέ χωρίς VPN» είναι ανοιχτό. Δοκίμασε ξανά μόλις συνδεθεί το VPN, ή κλείσε το «Ποτέ χωρίς VPN» στις «Ρυθμίσεις», «Server και δίκτυα», «VPN».",
 };

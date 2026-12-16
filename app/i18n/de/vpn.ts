@@ -132,4 +132,6 @@ export const vpnText: Record<string, string> = {
     "Die Datei enthält einen PresharedKey: Wer den Tunnel jetzt aufzeichnet, braucht auch diesen Schlüssel, nicht nur einen später gebauten Quantencomputer, um ihn zu öffnen. Was Erevos darin sendet, ist zusätzlich eigens verschlüsselt.",
   "The tunnel to your provider is not post-quantum: someone who records it now could open it with a quantum computer built later, down to what Erevos sends inside, which is encrypted on its own, post-quantum in chats and small groups.":
     "Der Tunnel zu deinem Anbieter ist nicht Post-Quanten-verschlüsselt: Wer ihn jetzt aufzeichnet, könnte ihn mit einem später gebauten Quantencomputer öffnen, bis zu dem, was Erevos darin sendet; das ist eigens verschlüsselt, in Chats und kleinen Gruppen Post-Quanten-sicher.",
+  "Nothing went out: the app’s VPN is not connected, and «Never without the VPN» is on. Try again once the VPN connects, or turn that off in Settings, Server and networks, VPN.":
+    "Nichts ist hinausgegangen: Das VPN der App ist nicht verbunden, und „Nie ohne VPN“ ist an. Versuch es wieder, sobald das VPN verbunden ist, oder schalte das unter „Einstellungen“, „Server und Netze“, „VPN“ aus.",
 };

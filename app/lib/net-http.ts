@@ -6,6 +6,7 @@ import { canTorHttp, torHttp } from './core';
 import { t } from './i18n';
 import { streamingFetch } from './net-fetch';
 import { throughTor, torFor, torForChat } from './relay';
+import { vpnHolds, vpnOn } from './vpn-now';
 
 // HTTPS for the other networks' files (lib/nostr-files.ts, lib/xmpp-files.ts), the relay's Matrix
 // push gateway (lib/matrix-push.ts) and backups to a server (lib/backup-cloud.ts): through Tor as
@@ -98,12 +99,44 @@ export async function fetchCapped(url: string, init: RequestInit, most: number =
 // Straight, an answer keeps the address it names (Location), as a resumable upload to Google Drive
 // is given its own (lib/google-drive.ts); through Tor the core gives no headers back.
 async function straight(method: HttpMethod, url: string, headers: Record<string, string>, body: Uint8Array | undefined, most: number): Promise<HttpAnswer> {
-  const { response, bytes } = await fetchCapped(url, { method, headers, body: body as unknown as BodyInit | undefined }, most);
-  return { status: response.status, bytes, reason: response.headers.get('x-reason') ?? undefined, location: response.headers.get('location') ?? undefined };
+  try {
+    const { response, bytes } = await fetchCapped(url, { method, headers, body: body as unknown as BodyInit | undefined }, most);
+    return { status: response.status, bytes, reason: response.headers.get('x-reason') ?? undefined, location: response.headers.get('location') ?? undefined };
+  } catch (error) {
+    throw heldOr(error);
+  }
+}
+
+/** Why nothing went out: the app's VPN is not up, and "Never without the VPN" holds everything back. */
+export class VpnHeldError extends Error {
+  constructor() {
+    super(t('Nothing went out: the app’s VPN is not connected, and «Never without the VPN» is on. Try again once the VPN connects, or turn that off in Settings, Server and networks, VPN.'));
+    this.name = 'VpnHeldError';
+  }
+}
+
+// While the app's VPN holds everything back, Android sends each request to a door on this device
+// where nothing listens (ErevosVpn.kt), and what fails says so in Java's words, naming 127.0.0.1
+// (#232). That is said in the owner's words instead; any other failure stays as it was.
+const AT_DOOR = /127\.0\.0\.1|localhost/i;
+
+/** `error`, or VpnHeldError when it failed at the VPN's door while the VPN holds everything back. */
+export function heldOr(error: unknown): unknown {
+  if (error instanceof HttpTooLargeError || error instanceof VpnHeldError) return error;
+  if (error instanceof Error && error.name === 'AbortError') return error;
+  if (!vpnOn()) return error;
+  const said = error instanceof Error ? error.message : String(error);
+  return vpnHolds() || AT_DOOR.test(said) ? new VpnHeldError() : error;
 }
 
 async function viaTor(method: HttpMethod, url: string, headers: Record<string, string>, body: Uint8Array | undefined, most: number): Promise<HttpAnswer> {
-  const answer = await torHttp(JSON.stringify({ method, url, headers }), body ?? new Uint8Array(0));
+  let answer: Uint8Array;
+  try {
+    answer = await torHttp(JSON.stringify({ method, url, headers }), body ?? new Uint8Array(0));
+  } catch (error) {
+    // Tor too goes through the VPN's door (ErevosVpn.kt via), shut while the VPN holds.
+    throw heldOr(error);
+  }
   if (answer.length - 2 > most) throw new HttpTooLargeError(most);
   return { status: (answer[0] << 8) | answer[1], bytes: answer.slice(2) };
 }

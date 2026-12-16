@@ -132,4 +132,6 @@ export const vpnText: Record<string, string> = {
     "Fajl daje PresharedKey: ko sada snima tunel treba i taj ključ, ne samo kvantni računar napravljen kasnije, da bi ga otvorio. Ono što Erevos šalje unutra je i posebno šifrovano.",
   "The tunnel to your provider is not post-quantum: someone who records it now could open it with a quantum computer built later, down to what Erevos sends inside, which is encrypted on its own, post-quantum in chats and small groups.":
     "Tunel do tvog provajdera nije postkvantni: ko ga sada snima mogao bi da ga otvori kvantnim računarom napravljenim kasnije, do onoga što Erevos šalje unutra, što je posebno šifrovano, postkvantno u četovima i malim grupama.",
+  "Nothing went out: the app’s VPN is not connected, and «Never without the VPN» is on. Try again once the VPN connects, or turn that off in Settings, Server and networks, VPN.":
+    "Ništa nije izašlo: VPN aplikacije nije povezan, a „Nikad bez VPN-a“ je uključeno. Pokušajte ponovo kad se VPN poveže, ili isključite to u „Postavkama“, „Server i mreže“, „VPN“.",
 };

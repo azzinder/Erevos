@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Words in place of a Java error when the VPN holds**: with «Never without the VPN» on and the app's VPN
+  not connected, a search for a radio station in the Collection (and anything else that asks a server)
+  showed a Java error about 127.0.0.1. It now says that nothing went out because the VPN is not connected,
+  and where to turn that off.
 - **No more closing during a phone call**: as the space went behind the lock under the phone's own call screen,
   the home screen and the SMS list, coming back into view before the lock screen, stopped Erevos, and the call
   with it. They now read nothing until the space is open again. Not tried on a phone yet.
