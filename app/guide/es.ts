@@ -2382,6 +2382,14 @@ la configures.
   de WireGuard no responde, Erevos pasa por ese proxy, y vuelve solo a WireGuard en cuanto responde; mientras
   tanto la pantalla lo dice. Con **Nunca sin la VPN** encendido, nada sale directo aunque caigan los dos. No se
   prueba antes de hacer falta. Solo en el teléfono.
+- **Camino DNS,** en el teléfono, para una red que no deja salir nada salvo las búsquedas de nombres: en **Camino
+  DNS** escribe la zona y la clave que te da quien tiene un servidor Soar, y toca **Probar y guardar**. Lo que envía
+  Erevos va entonces dentro de preguntas y respuestas DNS, por los servidores de nombres de la red en la que estás
+  y públicos, hasta ese servidor, que lo abre desde allí. Los servidores de nombres solo ven que se pregunta un
+  nombre de su zona; el camino va cifrado hasta el servidor, al que reconoce su clave, y lo que envía Erevos sigue
+  cifrado de extremo a extremo dentro. Es lento, para mensajes más que para archivos, y puede que las llamadas no
+  pasen. Con **Nunca sin la VPN** encendido, nada sale directo mientras el camino no llega a su servidor. Erevos
+  aún no tiene servidor Soar propio.
 - **Qué pasa por ella:** mensajes, fotos y archivos, mapas, copias de seguridad a un servidor y actualizaciones. Las
   notificaciones con Erevos cerrado, donde las trae una aplicación UnifiedPush, son cosa de esa aplicación: se
   conecta a su servidor por sí misma, fuera de esta VPN.

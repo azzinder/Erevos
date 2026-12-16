@@ -35,6 +35,11 @@ and 0.1.15 never came out.
 - **Fill the second space**: a new part of the guide says how to make the space of a second password look used,
   so whoever makes you open it does not find it suspiciously empty. **How to make it look used** in the card
   **Second password** opens it.
+- **DNS road**: for a network that lets nothing out but name lookups, the VPN of the app has a third choice beside
+  WireGuard and a proxy: type the zone and key of a Soar server and what Erevos sends goes inside DNS questions and
+  answers, through the network's name servers and public ones, to that server. Encrypted up to the server, and
+  end-to-end inside as always; slow, for messages rather than files, and calls may not go through it. On a phone
+  only. There is no Soar server of Erevos's own yet, and it is not tried on a phone yet.
 - **Screen recorded during a call**: on Android 15 and later, while Erevos's screen is being recorded during a call,
   with a contact or in a group, Erevos tells the other side, and the call shows it in red on both screens; yours also
   says whether they are told, as only an Erevos as new as this one is. Older Android, a computer, a browser or a camera

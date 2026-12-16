@@ -2270,6 +2270,13 @@ svaki prostor, i njegovi skriveni razgovori, idu istim putem. Isključen je dok 
   odgovara, Erevos ide kroz taj proxy, i sam se vraća na WireGuard čim on odgovori; ekran to u međuvremenu kaže.
   Uz uključeno **Nikad bez VPN-a**, ništa ne izlazi direktno čak ni ako oba padnu. Ne isprobava se prije nego
   što zatreba. Samo na telefonu.
+- **DNS put,** na telefonu, za mrežu koja ne pušta van ništa osim traženja imena: pod **DNS put** upišite zonu i
+  ključ koje vam daje onaj tko drži Soar server, i dodirnite **Isprobaj i sačuvaj**. Ono što Erevos šalje tada ide
+  unutar DNS pitanja i odgovora, preko imenskih servera mreže na kojoj ste i javnih, do tog servera, koji ga otvara
+  odande. Imenski serveri vide samo da se traži ime njegove zone; put je šifriran do servera, kojeg prepoznaje
+  njegov ključ, a ono što Erevos šalje ostaje unutra šifrirano s kraja na kraj. Spor je, za poruke, ne za
+  datoteke, i pozivi možda neće proći. Uz uključeno **Nikad bez VPN-a**, ništa ne ide direktno dok put ne stigne do
+  svog servera. Erevos još nema vlastiti Soar server.
 - **Šta ide kroz njega:** poruke, fotografije i datoteke, karte, sigurnosne kopije na server i ažuriranja.
   Obavještenja dok je Erevos zatvoren, tamo gdje ih donosi UnifiedPush aplikacija, stvar su te aplikacije: ona se
   sama povezuje na svoj server, izvan ovog VPN-a.

@@ -12,7 +12,7 @@ import { mark, t } from '../lib/i18n';
 import { pickFile, TooLargeError } from '../lib/pick-file';
 import { readQrPhoto } from '../lib/read-qr';
 import { callRelay, onTorWay, torOff } from '../lib/relay';
-import { bytesSaid, hostFine, keepVpn, loadVpn, NO_VPN, seenAddress, setVpn, stunPlace, usable, vpnAgain, vpnCan, vpnChoice, vpnLive, type VpnKind, type VpnLive, type VpnSetting } from '../lib/vpn';
+import { bytesSaid, hostFine, keepVpn, loadVpn, NO_VPN, roadKeyFine, seenAddress, setVpn, stunPlace, usable, vpnAgain, vpnCan, vpnChoice, vpnLive, zoneFine, type VpnKind, type VpnLive, type VpnSetting } from '../lib/vpn';
 import { CONF_ERRORS, confName, readConf } from '../lib/vpn-conf';
 import { onVpnNow, vpnCallsCan, vpnNow, type VpnState } from '../lib/vpn-now';
 import { loadCurrentSpaceData } from '../lock/space-data';
@@ -26,6 +26,8 @@ const LOOK_EVERY = 2000;
 const CONF_MOST = 8192;
 // How long the call server may take to say which address it sees.
 const SEEN_WAIT = 8000;
+// How long the DNS road may take to reach the space's server, as it is slow by its nature.
+const ROAD_WAIT = 45_000;
 
 const STATE_TITLES: Record<VpnState, string> = {
   off: mark('The VPN is off'),
@@ -67,7 +69,10 @@ export default function VpnScreen() {
   const [live, setLive] = useState<VpnLive | null>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
-  const [tab, setTab] = useState<'wire' | 'proxy'>(can === 'proxy' ? 'proxy' : 'wire');
+  const [tab, setTab] = useState<'wire' | 'proxy' | 'road'>(can === 'proxy' ? 'proxy' : 'wire');
+  // The DNS road, as typed: kept only with Test and save.
+  const [zone, setZone] = useState('');
+  const [roadKey, setRoadKey] = useState('');
   const [kind, setKind] = useState<'socks5' | 'https'>('socks5');
   const [host, setHost] = useState('');
   const [port, setPort] = useState('');
@@ -105,7 +110,11 @@ export default function VpnScreen() {
           setSpareUser(kept.spare.user);
           setSparePass(kept.spare.pass);
         }
-        if (kept.kind !== 'wire') {
+        if (kept.kind === 'soar') {
+          setTab('road');
+          setZone(kept.zone);
+          setRoadKey(kept.key);
+        } else if (kept.kind !== 'wire') {
           setTab('proxy');
           setKind(kept.kind);
           setHost(kept.host);
@@ -156,6 +165,11 @@ export default function VpnScreen() {
     if (word in CONF_ERRORS) return t(CONF_ERRORS[word as keyof typeof CONF_ERRORS]);
     if (word === 'socks5-auth') return t('On a computer a SOCKS5 proxy with a name and password cannot be used. Choose HTTPS, or a SOCKS5 proxy that asks for none.');
     if (word === 'no-wireguard') return t('The desktop app has no WireGuard yet: use a proxy here.');
+    if (word.startsWith('soar ')) {
+      if (word === 'soar zone') return t('That is not a zone: it is a name such as t.example.org.');
+      if (word === 'soar key') return t('That is not a Soar server key: it is 44 letters, as the server gives it.');
+      return t('This build of Erevos has no DNS road yet.');
+    }
     return word;
   }
 
@@ -192,7 +206,8 @@ export default function VpnScreen() {
     setBusy(true);
     try {
       let own = setting.own;
-      if (next && can === 'full') {
+      // Not for the DNS road: where it is needed nothing else gets out, and a try straight is only seen.
+      if (next && can === 'full' && setting.kind !== 'soar') {
         // Asked once, straight, before the VPN is on: to tell later that the address seen is not this one.
         try {
           const where = await place();
@@ -377,7 +392,8 @@ export default function VpnScreen() {
         return false;
       }
     }
-    // The desktop app: the space's own server, asked for nothing, through the proxy.
+    // The desktop app: the space's own server, asked for nothing, through the proxy; never outside Tor where the space goes through it.
+    if (!torOff()) return true;
     const data = await loadCurrentSpaceData().catch(() => null);
     const url = data?.url.trim().replace(/^ws/, 'http');
     if (!url) return true;
@@ -386,6 +402,51 @@ export default function VpnScreen() {
       return true;
     } catch {
       return false;
+    }
+  }
+
+  const roadFine = zoneFine(zone) && roadKeyFine(roadKey);
+
+  /**
+   * The DNS road typed, saved and turned on, then tried: the space's server asked for nothing
+   * through it, as no call server can be asked over it (that needs UDP). When it does not get
+   * there, what was there before is put back, running if it ran.
+   */
+  async function tryRoad() {
+    if (!setting || busy || !roadFine) return;
+    setNote('');
+    setBusy(true);
+    const was = setting;
+    const name = zone.trim().toLowerCase().replace(/\.$/, '');
+    const next: VpnSetting = { ...setting, on: true, kind: 'soar', name, conf: '', host: '', port: 0, user: '', pass: '', zone: name, key: roadKey.trim(), seen: '', seenAt: 0 };
+    try {
+      await keep(next);
+      // In a space that goes through Tor its server is never asked outside Tor, the road included.
+      const data = torOff() ? await loadCurrentSpaceData().catch(() => null) : null;
+      const url = data?.url.trim().replace(/^ws/, 'http');
+      let reached = true;
+      if (url) {
+        try {
+          await soon(fetch(url, { method: 'HEAD', cache: 'no-store' }), ROAD_WAIT);
+        } catch {
+          reached = false;
+        }
+      }
+      if (!reached) {
+        await keep(was);
+        setNote(
+          was.on
+            ? t('The DNS road did not reach your server. Nothing was changed: the VPN you had is on again.')
+            : t('The DNS road did not reach your server. Nothing was changed: the VPN is off.'),
+        );
+      } else {
+        setNote(url ? t('The DNS road reached your server, and is on.') : t('Saved, and the VPN is on.'));
+      }
+    } catch (error) {
+      await keep(was).catch(() => undefined);
+      setNote(said(error));
+    } finally {
+      if (shown.current) setBusy(false);
     }
   }
 
@@ -518,6 +579,8 @@ export default function VpnScreen() {
           <Text variant="bodyStrong">{t('What address the server sees')}</Text>
           {torSpace ? (
             <Text tone="muted">{t('In this space Tor is on, and the server sees neither address: Erevos does not ask it here.')}</Text>
+          ) : setting?.kind === 'soar' ? (
+            <Text tone="muted">{t('Through the DNS road your server sees the address of the Soar server, never yours. The call server cannot be asked over it.')}</Text>
           ) : (
             <>
               <Text tone="muted">
@@ -594,6 +657,7 @@ export default function VpnScreen() {
         <Row wrap>
           <Chip label="WireGuard" selected={tab === 'wire'} onPress={() => setTab('wire')} />
           <Chip label={t('Proxy')} selected={tab === 'proxy'} onPress={() => setTab('proxy')} />
+          <Chip label={t('DNS road')} selected={tab === 'road'} onPress={() => setTab('road')} />
         </Row>
       ) : null}
       {tab === 'wire' && can === 'full' ? (
@@ -654,7 +718,30 @@ export default function VpnScreen() {
           </Row>
         </Card>
       ) : null}
-      {tab === 'wire' && can === 'full' ? null : (
+      {tab === 'road' && can === 'full' ? (
+        <Card>
+          <Text variant="caption" tone="muted">
+            {t(
+              'For a network that lets nothing out but name lookups: what Erevos sends goes inside DNS questions and answers, through the name servers of the network and public ones, to a Soar server, which opens it from there. It is slow, for messages rather than files, and calls may not go through it. Use it only when nothing else gets out.',
+            )}
+          </Text>
+          <Field label={t('Zone')}>
+            <Input value={zone} onChangeText={setZone} autoCapitalize="none" autoCorrect={false} keyboardType="url" placeholder="t.example.org" accessibilityLabel={t('Zone of the Soar server')} />
+          </Field>
+          <Field label={t('Server key')}>
+            <Input value={roadKey} onChangeText={setRoadKey} autoCapitalize="none" autoCorrect={false} accessibilityLabel={t('Key of the Soar server')} />
+          </Field>
+          <Row wrap>
+            <Button title={busy ? t('Checking…') : t('Test and save')} kind="secondary" compact disabled={busy || !roadFine} onPress={() => void tryRoad()} />
+          </Row>
+          <Text variant="caption" tone="muted">
+            {t(
+              'Whoever runs the Soar server gives you its zone and key. The name servers on the way see that a name of that zone is asked, never what is said: the road is encrypted up to the server, and what Erevos sends stays end-to-end encrypted inside it. The server sees which servers Erevos reaches, as a proxy does.',
+            )}
+          </Text>
+        </Card>
+      ) : null}
+      {(tab === 'wire' || tab === 'road') && can === 'full' ? null : (
         <Card>
           <Row wrap>
             <Chip label="SOCKS5" selected={kind === 'socks5'} onPress={() => setKind('socks5')} />

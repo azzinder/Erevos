@@ -25,7 +25,8 @@ import { SHELL, shellFetch } from './shell';
 import { isIp, readConf } from './vpn-conf';
 import { lentOnly, setVpnCalls, setVpnNow, vpnNow, vpnOn, vpnRan, type VpnState } from './vpn-now';
 
-export type VpnKind = 'wire' | 'socks5' | 'https';
+/** soar: the DNS road (transports/inproc/soar.go), only in the Android app: a Soar server's zone and key. */
+export type VpnKind = 'wire' | 'socks5' | 'https' | 'soar';
 
 /** A proxy kept for while WireGuard does not answer. */
 export type VpnSpare = { kind: 'socks5' | 'https'; host: string; port: number; user: string; pass: string };
@@ -44,6 +45,9 @@ export type VpnSetting = {
   pass: string;
   /** Beside a WireGuard file: the proxy to go through while its server does not answer, if one is set. */
   spare: VpnSpare | null;
+  /** The DNS road: the zone its server answers for, and that server's public key (base64 or hex, 32 bytes). */
+  zone: string;
+  key: string;
   /** Never without the VPN. */
   never: boolean;
   /** Devices of the home network are reached straight. */
@@ -55,7 +59,7 @@ export type VpnSetting = {
   seenAt: number;
 };
 
-export const NO_VPN: VpnSetting = { on: false, kind: 'wire', name: '', conf: '', host: '', port: 0, user: '', pass: '', spare: null, never: true, home: false, own: '', seen: '', seenAt: 0 };
+export const NO_VPN: VpnSetting = { on: false, kind: 'wire', name: '', conf: '', host: '', port: 0, user: '', pass: '', spare: null, zone: '', key: '', never: true, home: false, own: '', seen: '', seenAt: 0 };
 
 const KEY = 'erevos.vpn';
 
@@ -86,7 +90,7 @@ export function checkedSpare(value: unknown): VpnSpare | null {
 export function checkedVpn(value: unknown): VpnSetting {
   if (!value || typeof value !== 'object') return NO_VPN;
   const v = value as Record<string, unknown>;
-  const kind: VpnKind = v.kind === 'socks5' || v.kind === 'https' ? v.kind : 'wire';
+  const kind: VpnKind = v.kind === 'socks5' || v.kind === 'https' || v.kind === 'soar' ? v.kind : 'wire';
   const port = typeof v.port === 'number' && Number.isInteger(v.port) && v.port > 0 && v.port < 65536 ? v.port : 0;
   const next: VpnSetting = {
     on: v.on === true,
@@ -98,6 +102,8 @@ export function checkedVpn(value: unknown): VpnSetting {
     user: text(v.user, 255),
     pass: text(v.pass, 255),
     spare: checkedSpare(v.spare),
+    zone: text(v.zone, 253).trim().toLowerCase().replace(/\.$/, ''),
+    key: text(v.key, 100).trim(),
     never: v.never !== false,
     home: v.home === true,
     own: isIp(text(v.own, 45)) ? text(v.own, 45) : '',
@@ -110,6 +116,7 @@ export function checkedVpn(value: unknown): VpnSetting {
 /** Whether there is something to turn on: a file that reads, or a proxy's address and port. */
 export function usable(setting: VpnSetting): boolean {
   if (setting.kind === 'wire') return typeof readConf(setting.conf) === 'object';
+  if (setting.kind === 'soar') return zoneFine(setting.zone) && roadKeyFine(setting.key);
   return hostFine(setting.host) && setting.port > 0;
 }
 
@@ -129,6 +136,20 @@ export function hostFine(host: string): boolean {
   return host.length > 0 && host.length <= 253 && (isIp(host) || /^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*$/.test(host));
 }
 
+/** A Soar server's zone: a name of two labels or more (t.example.org), as soar.go takes it. */
+export function zoneFine(zone: string): boolean {
+  const name = zone.trim().toLowerCase().replace(/\.$/, '');
+  return name.length <= 253 && /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/.test(name);
+}
+
+/** A Soar server's public key as soar-server pubkey prints it (base64), or hex: 32 bytes. */
+export function roadKeyFine(key: string): boolean {
+  const k = key.trim();
+  if (/^[0-9a-fA-F]{64}$/.test(k)) return true;
+  const body = k.replace(/=+$/, '');
+  return body.length === 43 && /^[A-Za-z0-9+/_-]+$/.test(body) && 'AEIMQUYcgkosw048'.includes(body[42]!);
+}
+
 export async function loadVpn(): Promise<VpnSetting> {
   try {
     return checkedVpn(JSON.parse((await secureGet(KEY)) ?? 'null'));
@@ -144,6 +165,7 @@ async function keep(setting: VpnSetting): Promise<void> {
 
 /** What the core and the desktop app are told to run. */
 export function wireOf(setting: VpnSetting): Record<string, unknown> {
+  if (setting.kind === 'soar') return { kind: 'soar', zone: setting.zone, key: setting.key, never: setting.never, home: setting.home };
   return setting.kind === 'wire'
     ? { kind: 'wire', conf: setting.conf, never: setting.never, home: setting.home, ...(setting.spare ? { spare: setting.spare } : {}) }
     : { kind: setting.kind, host: setting.host, port: setting.port, user: setting.user, pass: setting.pass, never: setting.never, home: setting.home };
@@ -234,7 +256,7 @@ function look(run: number): void {
       if (onSpare && !live.spare && live.up) wayOutChanged();
       onSpare = live.spare;
       // Back up: what waited goes now, and whoever waits at a server asks again.
-      if (state === 'up' && was !== 'up') networkChanged();
+      if (state === 'up' && was !== 'up') networkChanged(true);
       timer = setTimeout(() => look(run), state === 'up' ? LOOK_UP_MS : LOOK_MS);
     });
 }
@@ -269,7 +291,7 @@ export async function applyVpn(setting: VpnSetting): Promise<void> {
     if (run === watch && (was || setting.on)) {
       vpnRan();
       wayOutChanged();
-      networkChanged();
+      networkChanged(true);
     }
   }
   if (run !== watch) return;
@@ -456,6 +478,11 @@ export async function callRelayThroughVpn(relay: CallRelay | null): Promise<Call
 /** Try the server again now: asked by hand, or as the network changed. */
 export function vpnAgain(): void {
   if (!running.on) return;
+  // The DNS road: with the name servers of the network as it is now (the core's vpnAgain does nothing for a proxy).
+  if (running.kind === 'soar' && vpnCore()) {
+    void applyVpn(running).catch(() => undefined);
+    return;
+  }
   void vpnCore()?.vpnAgain().catch(() => undefined);
   since = Date.now();
   if (vpnNow().state === 'down') {
@@ -465,8 +492,17 @@ export function vpnAgain(): void {
   look(++watch);
 }
 
-onNetworkChange(() => {
-  if (running.on && vpnNow().state !== 'up') void vpnCore()?.vpnAgain().catch(() => undefined);
+onNetworkChange((own) => {
+  if (!running.on) return;
+  // The DNS road goes through the name servers of the network the phone is on: on another network
+  // it starts again with that one's, up or not (ErevosVpn.kt throughRoad, which leaves a road whose
+  // name servers are the same as it is, its connections too). Not for the word applyVpn says
+  // itself as it starts: that is no new network, and would start it again at once.
+  if (running.kind === 'soar' && vpnCore()) {
+    if (!own) void applyVpn(running).catch(() => undefined);
+    return;
+  }
+  if (vpnNow().state !== 'up') void vpnCore()?.vpnAgain().catch(() => undefined);
 });
 
 /** `turn:host:3480?transport=tcp` and the like: where a call server answers STUN over TCP. */

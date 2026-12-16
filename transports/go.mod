@@ -3,6 +3,8 @@
 // app/modules/erevos-core/android/build.gradle builds inproc/ (lyrebird's transports run inside the
 // app) for each Android ABI with the NDK, as the library liblyrebird.so. To move to a newer
 // release: go get -tool <lyrebird>/cmd/lyrebird@<version>.
+// The same library carries the DNS road of the app's VPN (inproc/soar.go): Soar, pinned at its
+// release v0.2.6 (go get github.com/getlantern/soar@<version> to move).
 module erevos/transports
 
 go 1.26.0
@@ -10,6 +12,7 @@ go 1.26.0
 tool gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/lyrebird/cmd/lyrebird
 
 require (
+	github.com/getlantern/soar v0.2.6
 	gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/lyrebird v0.0.0-20261006105937-89d54872b176
 	golang.org/x/net v0.59.0
 )

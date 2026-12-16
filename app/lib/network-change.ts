@@ -10,20 +10,29 @@
 // that comes and goes in a burst tells once.
 
 const SETTLE_MS = 1000;
-const listeners = new Set<() => void>();
+const listeners = new Set<(own: boolean) => void>();
 let timer: ReturnType<typeof setTimeout> | null = null;
+// Whether every word of this burst was the app's own (the VPN of the app starting: lib/vpn.ts).
+let ownOnly = true;
 
-/** The phone's network changed: those who listen hear it a moment after, once for a burst. */
-export function networkChanged(): void {
+/**
+ * The phone's network changed: those who listen hear it a moment after, once for a burst. `own`:
+ * not the phone's network but the app's own way out (the VPN of the app started or stopped); a burst
+ * of nothing else is heard with `own` true.
+ */
+export function networkChanged(own = false): void {
+  if (!own) ownOnly = false;
   if (timer) clearTimeout(timer);
   timer = setTimeout(() => {
     timer = null;
-    listeners.forEach((listener) => listener());
+    const was = ownOnly;
+    ownOnly = true;
+    listeners.forEach((listener) => listener(was));
   }, SETTLE_MS);
 }
 
-/** Calls `listener` each time the phone's network changed, a moment after, until the function it gives is called. */
-export function onNetworkChange(listener: () => void): () => void {
+/** Calls `listener` each time the phone's network changed, a moment after, until the function it gives is called; `own` as networkChanged says. */
+export function onNetworkChange(listener: (own: boolean) => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }

@@ -2497,6 +2497,14 @@ chemin. Il est désactivé tant que tu ne le règles pas.
   serveur WireGuard ne répond pas, Erevos passe par ce proxy à la place, et revient tout seul à WireGuard dès qu’il
   répond ; l’écran le dit pendant ce temps. Avec **Jamais sans le VPN** activé, rien ne passe directement même si
   les deux tombent. Il n’est pas essayé avant d’être nécessaire. Sur un téléphone seulement.
+- **Route DNS,** sur un téléphone, pour un réseau qui ne laisse rien sortir sauf les recherches de noms : sous
+  **Route DNS**, tape la zone et la clé que te donne qui tient un serveur Soar, puis touche **Tester et
+  enregistrer**. Ce qu’envoie Erevos passe alors dans des questions et réponses DNS, par les serveurs de noms du
+  réseau où tu es et des serveurs publics, jusqu’à ce serveur, qui l’ouvre de là. Les serveurs de noms voient
+  seulement qu’un nom de sa zone est demandé ; la route est chiffrée jusqu’au serveur, reconnu par sa clé, et ce
+  qu’envoie Erevos reste chiffré de bout en bout à l’intérieur. Elle est lente, pour des messages plutôt que des
+  fichiers, et les appels risquent de ne pas passer. Avec **Jamais sans le VPN** activé, rien ne passe directement
+  tant que la route n’atteint pas son serveur. Erevos n’a pas encore de serveur Soar à lui.
 - **Ce qui passe par lui :** les messages, les photos et fichiers, les cartes, les sauvegardes vers un serveur et
   les mises à jour. Les notifications quand Erevos est fermé, là où une application UnifiedPush les apporte, sont
   l’affaire de cette application : elle se connecte seule à son serveur, hors de ce VPN.

@@ -2391,6 +2391,14 @@ imposti.
   WireGuard non risponde, Erevos passa da quel proxy, e torna da solo a WireGuard appena risponde; intanto lo
   schermo lo dice. Con **Mai senza la VPN** acceso, niente esce diretto anche se cadono entrambi. Non viene
   provato prima che serva. Solo sul telefono.
+- **Strada DNS,** sul telefono, per una rete che non fa uscire nulla tranne le ricerche di nomi: in **Strada DNS**
+  scrivi la zona e la chiave che ti dà chi gestisce un server Soar, e tocca **Prova e salva**. Ciò che Erevos invia
+  passa allora dentro domande e risposte DNS, attraverso i name server della rete in cui sei e quelli pubblici, fino
+  a quel server, che lo apre da lì. I name server vedono solo che si chiede un nome della sua zona; la strada è
+  cifrata fino al server, riconosciuto dalla sua chiave, e ciò che Erevos invia resta cifrato end-to-end al suo
+  interno. È lenta, per messaggi più che per file, e le chiamate potrebbero non passare. Con **Mai senza la VPN**
+  acceso, niente esce diretto finché la strada non raggiunge il suo server. Erevos non ha ancora un server Soar
+  suo.
 - **Cosa ci passa:** messaggi, foto e file, mappe, backup su un server e aggiornamenti. Le notifiche a Erevos
   chiuso, dove le porta un’app UnifiedPush, sono affare di quell’app: si collega al suo server da sola, fuori da
   questa VPN.

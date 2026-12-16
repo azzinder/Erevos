@@ -1404,7 +1404,7 @@ The core of the app, the relay and the Tor connection are written in Rust. Every
 
 ### Go modules for the Tor bridges
 
-The Android app's Tor bridges are lyrebird, built from these modules (`transports/go.mod`). Licences are read from the modules themselves. 65 modules.
+The Android app's Tor bridges (lyrebird) and the DNS road of its VPN (Soar) are built from these modules (`transports/go.mod`). Licences are read from the modules themselves. 66 modules.
 
 | Module | Version | Licence |
 | --- | --- | --- |
@@ -1426,6 +1426,7 @@ The Android app's Tor bridges are lyrebird, built from these modules (`transport
 | [github.com/aws/aws-sdk-go-v2/service/sts](https://github.com/aws/aws-sdk-go-v2) | v1.41.1 | Apache-2.0 |
 | [github.com/aws/smithy-go](https://github.com/aws/smithy-go) | v1.23.2 | Apache-2.0 |
 | [github.com/dchest/siphash](https://github.com/dchest/siphash) | v1.2.3 | CC0-1.0 |
+| [github.com/getlantern/soar](https://github.com/getlantern/soar) | v0.2.6 | Apache-2.0 |
 | [github.com/golang/mock](https://github.com/golang/mock) | v1.6.0 | Apache-2.0 |
 | [github.com/google/uuid](https://github.com/google/uuid) | v1.6.0 | BSD-3-Clause |
 | [github.com/klauspost/compress](https://github.com/klauspost/compress) | v1.18.0 | BSD-3-Clause AND Apache-2.0 AND MIT |

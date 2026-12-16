@@ -2522,6 +2522,14 @@ ist aus, solange du es nicht einrichtest.
   WireGuard-Server nicht, geht Erevos stattdessen über diesen Proxy und von selbst zurück zu WireGuard, sobald es
   antwortet; der Bildschirm sagt es solange. Ist **Nie ohne VPN** an, geht nichts direkt, auch wenn beide
   ausfallen. Er wird nicht ausprobiert, bevor er gebraucht wird. Nur auf dem Telefon.
+- **DNS-Weg,** auf dem Telefon, für ein Netz, das nichts hinauslässt außer Namensabfragen: Gib unter **DNS-Weg**
+  die Zone und den Schlüssel ein, die dir gibt, wer einen Soar-Server betreibt, und tippe **Testen und speichern**.
+  Was Erevos sendet, geht dann in DNS-Fragen und -Antworten, über die Nameserver des Netzes, in dem du bist, und
+  öffentliche, zu diesem Server, der es von dort öffnet. Die Nameserver sehen nur, dass ein Name seiner Zone
+  abgefragt wird; der Weg ist bis zum Server verschlüsselt, den sein Schlüssel ausweist, und was Erevos sendet,
+  bleibt darin Ende-zu-Ende-verschlüsselt. Er ist langsam, für Nachrichten statt Dateien, und Anrufe gehen
+  vielleicht nicht durch. Ist **Nie ohne VPN** an, geht nichts direkt, solange der Weg seinen Server nicht
+  erreicht. Einen eigenen Soar-Server von Erevos gibt es noch nicht.
 - **Was hindurchgeht:** Nachrichten, Fotos und Dateien, Karten, Backups auf einen Server und Updates.
   Benachrichtigungen, während Erevos geschlossen ist, sind dort, wo eine UnifiedPush-App sie bringt, Sache dieser
   App: Sie verbindet sich selbst mit ihrem Server, außerhalb dieses VPN.

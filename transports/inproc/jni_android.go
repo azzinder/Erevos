@@ -60,3 +60,29 @@ func Java_expo_modules_erevoscore_ErevosTransports_via(env *C.JNIEnv, _ C.jclass
 	defer C.free(unsafe.Pointer(text))
 	setVia(C.GoString(text))
 }
+
+// ErevosTransports.soarStart (ErevosCoreModule.kt): the DNS road (soar.go) for its settings
+// (JSON), as "127.0.0.1:<port> <secret>", or "error <what>" when it could not start.
+//
+//export Java_expo_modules_erevoscore_ErevosTransports_soarStart
+func Java_expo_modules_erevoscore_ErevosTransports_soarStart(env *C.JNIEnv, _ C.jclass, conf C.jbyteArray) C.jbyteArray {
+	text := C.erevos_bytes(env, conf)
+	if text == nil {
+		return 0
+	}
+	defer C.free(unsafe.Pointer(text))
+	out, err := soarStart(C.GoString(text))
+	if err != nil {
+		out = "error " + err.Error()
+	}
+	answer := C.CString(out)
+	defer C.free(unsafe.Pointer(answer))
+	return C.erevos_array(env, answer, C.jsize(len(out)))
+}
+
+// ErevosTransports.soarStop (ErevosCoreModule.kt): the DNS road stops, if it runs.
+//
+//export Java_expo_modules_erevoscore_ErevosTransports_soarStop
+func Java_expo_modules_erevoscore_ErevosTransports_soarStop(_ *C.JNIEnv, _ C.jclass) {
+	soarStop()
+}

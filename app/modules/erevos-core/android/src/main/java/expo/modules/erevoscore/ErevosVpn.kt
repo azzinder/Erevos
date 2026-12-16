@@ -135,23 +135,80 @@ internal object ErevosVpn {
     install(context)
     val never = runCatching { JSONObject(settings).optBoolean("never", true) }.getOrDefault(true)
     arm(context, never)
+    val sent = try {
+      throughRoad(context, settings)
+    } catch (e: Throwable) {
+      if (door == null && never) door = shut
+      if (!never) door = null
+      roadStarted = null
+      throw e
+    }
+    // The DNS road asked again with the same name servers (a new network that has them too, or
+    // Connect again): the road runs on as it is, and the VPN with it, connections and all.
+    val now = door
+    if (sent == roadStarted && now != null && now !== shut) return
     // Shut first: whatever connects while the tunnel starts waits or fails, and does not go around.
     if (door == null) door = shut
     pool.evictAll()
     try {
-      val answer = JSONObject(String(ErevosCoreNative.vpnStart(settings.toByteArray())))
+      val answer = JSONObject(String(ErevosCoreNative.vpnStart(sent.toByteArray())))
       door = Door(answer.getInt("port"), answer.getString("token"))
+      roadStarted = if (sent === settings) null else sent
     } catch (e: Throwable) {
       if (!never) door = null
+      roadStarted = null
       throw e
     }
     pool.evictAll()
   }
 
+  // What the VPN was last started with for the DNS road (throughRoad), null for any other kind.
+  @Volatile private var roadStarted: String? = null
+
+  /**
+   * The DNS road (lib/vpn.ts kind "soar"): it starts inside the app (ErevosTransports.road) as a
+   * SOCKS5 proxy on 127.0.0.1, and the VPN takes it as its proxy, so nothing of the app goes around
+   * it. It goes through the name servers of the network the phone is on first, which a network
+   * that lets nothing else out still answers, then public ones. Any other kind is sent as it is,
+   * and a road left from before stops.
+   */
+  private fun throughRoad(context: Context, settings: String): String {
+    val asked = JSONObject(settings)
+    if (asked.optString("kind") != "soar") {
+      ErevosTransports.roadStop()
+      return settings
+    }
+    val conf = JSONObject()
+      .put("zone", asked.optString("zone"))
+      .put("key", asked.optString("key"))
+      .put("resolvers", org.json.JSONArray(phoneNameServers(context)))
+    val door = ErevosTransports.road(conf.toString())
+    val at = door.substringBefore(' ')
+    return JSONObject()
+      .put("kind", "socks5")
+      .put("host", "127.0.0.1")
+      .put("port", at.substringAfterLast(':').toInt())
+      .put("user", "erevos")
+      .put("pass", door.substringAfter(' '))
+      .put("never", asked.optBoolean("never", true))
+      .put("home", asked.optBoolean("home", false))
+      .toString()
+  }
+
+  /** The name servers of the network the phone is on now, as addresses; none when it is not known. */
+  private fun phoneNameServers(context: Context): List<String> = runCatching {
+    val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+    val links = manager.getLinkProperties(manager.activeNetwork) ?: return emptyList()
+    // A link-local one needs its network's scope, which an address alone cannot carry.
+    links.dnsServers.filter { !it.isLinkLocalAddress }.mapNotNull { it.hostAddress?.substringBefore('%') }
+  }.getOrDefault(emptyList())
+
   /** Stops it. `forget` is the user turning it off: the app may go the direct way again. */
   @Synchronized
   fun stop(context: Context, forget: Boolean) {
     runCatching { ErevosCoreNative.vpnStop() }
+    runCatching { ErevosTransports.roadStop() }
+    roadStarted = null
     if (forget) {
       arm(context, false)
       door = null

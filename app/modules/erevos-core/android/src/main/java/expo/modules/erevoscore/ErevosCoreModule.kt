@@ -327,6 +327,28 @@ internal object ErevosTransports {
     first.isNotEmpty() && !first.contains(':') && !first.first().isDigit()
   }
 
+  @JvmStatic private external fun soarStart(conf: ByteArray): ByteArray
+  @JvmStatic private external fun soarStop()
+
+  /**
+   * The DNS road (transports/inproc/soar.go) for its settings (JSON): where its SOCKS5 door
+   * listens and its secret, "127.0.0.1:<port> <secret>". Throws what it says when it cannot start,
+   * as "soar <what>", and when this build has no road at all.
+   */
+  @Synchronized
+  fun road(conf: String): String {
+    if (!loaded) throw IllegalStateException("soar none")
+    val said = String(soarStart(conf.toByteArray()))
+    if (said.startsWith("error ")) throw IllegalArgumentException("soar " + said.removePrefix("error "))
+    return said
+  }
+
+  /** The DNS road stops, if it runs. */
+  @Synchronized
+  fun roadStop() {
+    if (loaded) soarStop()
+  }
+
   /** Started once for the life of the app; empty when this build has none or they could not start. */
   @Synchronized
   fun listening(state: File): String {

@@ -2206,6 +2206,13 @@ whole app: every space, and its hidden chats, go the same way. It is off unless 
   does not answer, Erevos goes through that proxy instead, and back to WireGuard by itself once it answers; the
   screen says so meanwhile. With **Never without the VPN** on, nothing goes straight even when both are down. It is
   not tried before it is needed. On a phone only.
+- **DNS road,** on a phone, for a network that lets nothing out but name lookups: under **DNS road** type the zone
+  and the key that whoever runs a Soar server gives you, and tap **Test and save**. What Erevos sends then goes
+  inside DNS questions and answers, through the name servers of the network you are on and public ones, to that
+  server, which opens it from there. The name servers see only that a name of its zone is asked; the road is
+  encrypted up to the server, known by its key, and what Erevos sends stays end-to-end encrypted inside it. It is
+  slow, for messages rather than files, and calls may not go through it. With **Never without the VPN** on, nothing
+  goes straight while the road does not reach its server. There is no Soar server of Erevos's own yet.
 - **What goes through it:** messages, photos and files, maps, backups to a server and updates. Notifications while
   Erevos is closed, where a UnifiedPush app brings them, are that app's own: it connects to its server by itself,
   outside this VPN.

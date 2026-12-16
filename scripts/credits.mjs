@@ -80,7 +80,7 @@ export const SECTIONS = [
     one: 'module',
     first: 'Module',
     about:
-      "The Android app's Tor bridges are lyrebird, built from these modules (`transports/go.mod`). Licences are read from the modules themselves.",
+      "The Android app's Tor bridges (lyrebird) and the DNS road of its VPN (Soar) are built from these modules (`transports/go.mod`). Licences are read from the modules themselves.",
   },
   {
     id: 'android',
