@@ -8,6 +8,7 @@ import { mediaDevices, RTCPeerConnection } from 'react-native-webrtc';
 import type { Connection, Rtc, Stream } from './call';
 import type { FrameKeys } from './call-frames';
 import { t } from './i18n';
+import { watchScreenRecording } from './screen-recording';
 import { lentOnly, vpnCallsCan, vpnOn } from './vpn-now';
 
 // WebRTC on the phone (react-native-webrtc, Google's WebRTC built by Jitsi, with no Google
@@ -46,6 +47,8 @@ export const rtc: Rtc = {
     }
     return can;
   },
+  // Android 15 and later: whether the screen is being recorded (lib/screen-recording.ts).
+  recording: watchScreenRecording,
   async frames(connection: Connection, keys: FrameKeys) {
     const id = (connection as unknown as { _pcId?: unknown })._pcId;
     if (typeof id !== 'number' || !native?.callFrames) return false;

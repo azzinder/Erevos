@@ -1838,6 +1838,7 @@ durou, ou uma chamada perdida.
 - **Ligar a câmera depois:** **Ligar câmera**, na tela da chamada, funciona quando o app do outro lado pode mudar uma
   chamada enquanto ela dura; uma chamada de grupo fica como você entrou.
 - **Chamadas pós-quânticas:** entre dois {=Erevos} novos o bastante, o som e a imagem de uma chamada são criptografados também uma segunda vez, quadro a quadro, com uma chave combinada na conversa de vocês, que é pós-quântica: quem gravar a chamada hoje não vai conseguir abri-la depois, nem com um computador quântico. A tela da chamada diz **Criptografada de ponta a ponta, pós-quântica**; com um {=Erevos} mais antigo do outro lado, diz **não pós-quântica**, e a chamada segue como antes. Uma chamada num grupo pós-quântico (até 15 membros) também é pós-quântica. A imagem vai então como VP8.
+- **Tela gravada:** no Android 15 ou mais novo, enquanto a tela de uma chamada é gravada, o Erevos avisa o outro lado, e a chamada mostra isso em vermelho nas duas telas, também em grupo. Só um {=Erevos} tão novo quanto este fica sabendo. Um Android mais antigo, um computador, um navegador ou uma câmera apontada para a tela não dizem nada: não haver aviso não quer dizer que nada esteja gravando.
 - **Adicionar vídeo a uma chamada de voz:** numa chamada de voz do Erevos, **Adicionar vídeo** liga a sua câmera quando
   a outra pessoa diz sim; se ela diz não, a chamada continua de voz.
 - **Sua própria imagem:** numa videochamada sua câmera ocupa a tela até chegar a imagem do outro; depois vai para uma

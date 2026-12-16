@@ -9,6 +9,8 @@
 // In the guide the same is marked {=Erevos} (lib/edition.ts guideNamed). checks/edition.check.ts holds
 // each to a text of the app.
 export const KEEPS_EREVOS: ReadonlySet<string> = new Set([
+  "Your screen is being recorded. Their Erevos is too old to be told.",
+  "Your screen is being recorded: the others are told, where their Erevos is new enough.",
   "Each automatic backup goes there too, into the folder named Erevos, which keeps the {n} newest.",
   "An Erevos older than this one rings for such a call, and then cannot connect.",
   "There are no Erevos contacts in this space yet. In Chat, open Server and add {name}'s contact link, then come back here.",

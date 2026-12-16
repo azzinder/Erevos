@@ -1943,6 +1943,7 @@ appel manqué.
 - **Activer la caméra plus tard :** **Activer caméra**, sur l’écran d’appel, marche quand l’appli de l’autre côté peut
   modifier un appel en cours ; un appel de groupe reste comme tu l’as rejoint.
 - **Appels post-quantiques :** entre deux {=Erevos} assez récents, le son et l’image d’un appel sont aussi chiffrés une seconde fois, image par image, avec une clé convenue dans votre discussion, qui est post-quantique : qui enregistre l’appel aujourd’hui ne pourra pas l’ouvrir plus tard, même avec un ordinateur quantique. L’écran d’appel affiche **Chiffré de bout en bout, post-quantique** ; avec un {=Erevos} plus ancien de l’autre côté, il affiche **pas post-quantique**, et l’appel se passe comme avant. Un appel dans un groupe post-quantique (jusqu’à 15 membres) est post-quantique lui aussi. L’image passe alors en VP8.
+- **Écran enregistré :** sur Android 15 et suivants, tant que l’écran d’un appel est enregistré, Erevos le dit à l’autre côté, et l’appel l’affiche en rouge sur les deux écrans, dans un groupe aussi. Seul un {=Erevos} aussi récent que celui-ci le sait. Un Android plus ancien, un ordinateur, un navigateur ou une caméra pointée sur l’écran ne disent rien : pas d’avis ne veut pas dire que rien n’enregistre.
 - **Ajouter la vidéo à un appel vocal :** dans un appel vocal d’Erevos, **Ajouter la vidéo** allume ta caméra quand
   l’autre personne dit oui ; si elle dit non, l’appel reste vocal.
 - **Ta propre image :** dans un appel vidéo, ta caméra remplit l’écran jusqu’à ce que l’image de l’autre arrive ; elle

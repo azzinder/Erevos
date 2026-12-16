@@ -22,8 +22,10 @@ export type GroupCallSignal =
   // Someone is in the call now: those already in it offer to them.
   | { id: string; kind: 'join' }
   // Still in the call: said now and then, so a call whose last member's phone went quiet stops
-  // showing. Says whether it is a video call, for those who never saw it start.
-  | { id: string; kind: 'here'; video: boolean }
+  // showing. Says whether it is a video call, for those who never saw it start. `rec`: the screen of
+  // the member who says it is being recorded now (lib/screen-recording.ts); said at once as that
+  // starts or ends, and with each `here` while it goes on. One from before says nothing of it.
+  | { id: string; kind: 'here'; video: boolean; rec?: true }
   | { id: string; kind: 'leave' }
   // `to`: the identity of the member it is for, hex.
   // `fk`: this side's half of the key that encrypts the connection's frames once more (lib/call-frames.ts).
@@ -43,7 +45,7 @@ export function decodeGroupCall(value: unknown): GroupCallSignal | null {
     case 'start':
       return typeof v.at === 'number' && Number.isFinite(v.at) && v.at > 0 ? { id, kind: 'start', at: v.at, video: v.video === true } : null;
     case 'here':
-      return { id, kind: 'here', video: v.video === true };
+      return { id, kind: 'here', video: v.video === true, ...(v.rec === true ? { rec: true as const } : {}) };
     case 'join':
     case 'leave':
       return { id, kind: v.kind };

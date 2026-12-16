@@ -11,6 +11,9 @@ import { isFrameHalf } from './call-frames';
 // that fingerprint comes sealed in the chat's end-to-end encryption, no one in between, the call
 // relay included, can put their own key in its place and listen in.
 //
+// A phone that takes word of the other's screen being recorded says so in its offer or answer
+// (`rec`, lib/screen-recording.ts); one from before says nothing, and is told nothing.
+//
 // The offer and the answer of a phone that can also carry each half of a key that encrypts the
 // call's frames once more (`fk`, lib/call-frames.ts): that key comes from the chat's post-quantum
 // encryption alone, which DTLS-SRTP's does not. A phone from before says none, and reads none.
@@ -30,8 +33,9 @@ export type CallSignal =
   // `reoffer`: the phone that offers, or answers, takes a new description of the call once it goes
   // on (below); one from before says nothing of it, and is sent none.
   // `fk`: this side's half of the frame key (lib/call-frames.ts), hex; none from a phone that cannot.
-  | { id: string; kind: 'offer'; video: boolean; sdp: string; at: number; reoffer?: true; fk?: string }
-  | { id: string; kind: 'answer'; sdp: string; reoffer?: true; fk?: string }
+  // `rec`: it takes `recording` below.
+  | { id: string; kind: 'offer'; video: boolean; sdp: string; at: number; reoffer?: true; fk?: string; rec?: true }
+  | { id: string; kind: 'answer'; sdp: string; reoffer?: true; fk?: string; rec?: true }
   // Ringing on their phone now: the caller hears it ring rather than wait in silence.
   | { id: string; kind: 'ringing' }
   // `by`: from the caller, which device of the account called answered (`taken`) or turned it down:
@@ -40,12 +44,16 @@ export type CallSignal =
   // While the call goes on, a new description of it from either side, as video is added to it or a
   // camera turned on (lib/call.ts); and the other side's answer, or with no `sdp`, its no.
   | { id: string; kind: 'reoffer'; sdp: string }
-  | { id: string; kind: 'reanswer'; sdp?: string };
+  | { id: string; kind: 'reanswer'; sdp?: string }
+  // The screen of the phone that says it is being recorded now (`on`), or no longer: said only to a
+  // phone whose offer or answer said `rec`, and only where Android tells (lib/screen-recording.ts).
+  | { id: string; kind: 'recording'; on: boolean };
 
 /** Longest session description sent: it must fit in one message with room to spare. */
 export const MAX_SDP = 12_000;
 
-const half = (v: Record<string, unknown>) => (isFrameHalf(v.fk) ? { fk: v.fk } : {});
+// The frame key's half, and whether it takes word of recording.
+const also = (v: Record<string, unknown>) => ({ ...(isFrameHalf(v.fk) ? { fk: v.fk } : {}), ...(v.rec === true ? { rec: true as const } : {}) });
 
 const ENDS: CallEnd[] = ['hangup', 'decline', 'busy', 'missed', 'failed', 'taken'];
 const isBy = (v: unknown): v is string => typeof v === 'string' && (v === '' || /^[0-9a-f]{64}$/.test(v));
@@ -65,10 +73,10 @@ export function decodeCall(value: unknown): CallSignal | null {
   switch (v.kind) {
     case 'offer':
       return isSdp(v.sdp) && typeof v.at === 'number' && Number.isFinite(v.at) && v.at > 0
-        ? { id, kind: 'offer', video: v.video === true, sdp: v.sdp, at: v.at, ...(v.reoffer === true ? { reoffer: true as const } : {}), ...half(v) }
+        ? { id, kind: 'offer', video: v.video === true, sdp: v.sdp, at: v.at, ...(v.reoffer === true ? { reoffer: true as const } : {}), ...also(v) }
         : null;
     case 'answer':
-      return isSdp(v.sdp) ? { id, kind: 'answer', sdp: v.sdp, ...(v.reoffer === true ? { reoffer: true as const } : {}), ...half(v) } : null;
+      return isSdp(v.sdp) ? { id, kind: 'answer', sdp: v.sdp, ...(v.reoffer === true ? { reoffer: true as const } : {}), ...also(v) } : null;
     case 'reoffer':
       return isSdp(v.sdp) ? { id, kind: 'reoffer', sdp: v.sdp } : null;
     case 'reanswer':
@@ -76,6 +84,8 @@ export function decodeCall(value: unknown): CallSignal | null {
       return isSdp(v.sdp) ? { id, kind: 'reanswer', sdp: v.sdp } : null;
     case 'ringing':
       return { id, kind: 'ringing' };
+    case 'recording':
+      return typeof v.on === 'boolean' ? { id, kind: 'recording', on: v.on } : null;
     case 'end':
       if (!ENDS.includes(v.reason as CallEnd)) return null;
       // One answered elsewhere says where; without it, it says nothing.

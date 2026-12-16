@@ -1710,6 +1710,7 @@ a missed call.
 - **Turn your camera on later:** **Camera on**, on the call screen, works when the other side's app can change a call
   while it goes on; a group call stays as you joined it.
 - **Post-quantum calls:** between two {=Erevos} new enough, the sound and picture of a call are also encrypted a second time, frame by frame, with a key agreed in your chat, which is post-quantum: someone who records the call now cannot open it later, not even with a quantum computer. The call screen says **End-to-end encrypted, post-quantum**; with an older {=Erevos} on the other side it says **not post-quantum**, and the call goes as before. A call in a post-quantum group (up to 15 members) is post-quantum too. The picture then goes as VP8.
+- **Screen recorded:** on Android 15 and later, while the screen of a call is being recorded, Erevos tells the other side, and the call shows it in red on both screens, in a group too. Only an {=Erevos} as new as this one is told. An older Android, a computer, a browser or a camera pointed at the screen tell nothing: no notice does not mean that nothing records.
 - **Add video to a voice call:** in an Erevos voice call, **Add video** turns your camera on once the other person says
   yes; if they say no, the call stays voice.
 - **Your own picture:** in a video call your camera fills the screen until their picture comes; then it moves to a

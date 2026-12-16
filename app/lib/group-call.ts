@@ -126,6 +126,11 @@ export class GroupCall {
   private readonly options: GroupCallOptions;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private here: ReturnType<typeof setInterval> | null = null;
+  /** Our screen is being recorded now, as this phone tells (lib/screen-recording.ts). */
+  weRecord = false;
+  // The members whose screen is being recorded, as their phones said; and what stops watching ours.
+  private readonly recording = new Set<string>();
+  private stopWatching: (() => void) | null = null;
 
   private constructor(id: string, startedBy: string, state: GroupCallState, options: GroupCallOptions) {
     this.id = id;
@@ -166,6 +171,11 @@ export class GroupCall {
   /** Who else is in the call with this phone. */
   peers(): CallPeer[] {
     return [...this.peerMap.values()].map(({ identity, state, remote, frames }) => ({ identity, state, remote, frames }));
+  }
+
+  /** The members in the call whose screen is being recorded now, as their phones said (lib/screen-recording.ts). */
+  recorders(): string[] {
+    return [...this.recording].filter((identity) => this.peerMap.has(identity));
   }
 
   /** Whether every connection of the call has its frames encrypted once more: false with any that has not, null with none yet. */
@@ -280,11 +290,36 @@ export class GroupCall {
         break;
       }
       case 'leave':
+        this.recording.delete(from);
         this.drop(from);
+        break;
+      case 'here':
+        if ((signal.rec === true) !== this.recording.has(from)) {
+          if (signal.rec) this.recording.add(from);
+          else this.recording.delete(from);
+          this.changed();
+        }
         break;
       default:
         break;
     }
+  }
+
+  // Still in the call, said to the group; with `rec` while our screen is being recorded.
+  private sayHere() {
+    this.say({ id: this.id, kind: 'here', video: this.video, ...(this.weRecord ? { rec: true as const } : {}) });
+  }
+
+  // In Erevos's own group, whether this phone's screen is being recorded is watched while in the
+  // call, where it can tell, and said to the group at once as it changes (lib/screen-recording.ts).
+  private watchRecording() {
+    if (this.stopWatching || !this.options.frames || !this.options.rtc.recording) return;
+    this.stopWatching = this.options.rtc.recording((recorded) => {
+      if (this.state !== 'in' || recorded === this.weRecord) return;
+      this.weRecord = recorded;
+      this.sayHere();
+      this.changed();
+    });
   }
 
   // The microphone, and in a video call the camera unless `camera` is false, then into the call, saying `signal` to the group.
@@ -305,7 +340,8 @@ export class GroupCall {
       local.getAudioTracks().forEach((track) => (track.enabled = !this.muted));
       this.state = 'in';
       this.joinedAt = Date.now();
-      this.here = setInterval(() => this.say({ id: this.id, kind: 'here', video: this.video }), HERE_EVERY);
+      this.here = setInterval(() => this.sayHere(), HERE_EVERY);
+      this.watchRecording();
       this.changed();
       await this.options.events.send(signal);
     } catch (error) {
@@ -466,6 +502,8 @@ export class GroupCall {
     if (this.state === 'ended') return;
     this.stopRinging();
     if (this.here) clearInterval(this.here);
+    this.stopWatching?.();
+    this.stopWatching = null;
     this.here = null;
     for (const identity of [...this.peerMap.keys()]) this.drop(identity);
     this.early.clear();

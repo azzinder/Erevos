@@ -109,7 +109,8 @@ export class LinkedCalls {
       }
       case 'reoffer':
       case 'reanswer':
-        // A change of the call it has, as video is added to it: to the contact, as its other signals.
+      case 'recording':
+        // A change of the call it has, as video is added to it, or its screen recorded: to the contact, as its other signals.
         return call?.on === device ? [{ to: 'contact', c, signal }] : [];
       default:
         // Ringing: the phone said so to the contact itself.

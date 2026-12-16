@@ -92,6 +92,35 @@ export function encryptedSays(call: Call): string {
   return pq === true ? t('End-to-end encrypted, post-quantum') : pq === false ? t('End-to-end encrypted, not post-quantum') : t('End-to-end encrypted');
 }
 
+/**
+ * What a call says of a screen being recorded (lib/screen-recording.ts): theirs, as their phone
+ * told; ours, and whether they are told of it.
+ */
+export function recordingSays(call: Call): string[] {
+  const said: string[] = [];
+  if (call.state === 'ended') return said;
+  if (call.theyRecord) said.push(t('Their screen is being recorded now.'));
+  if (call.weRecord) said.push(call.toldOfRecording ? t('Your screen is being recorded: they are told.') : t('Your screen is being recorded. Their Erevos is too old to be told.'));
+  return said;
+}
+
+/** Each line of what is said of a screen being recorded, in red, over the call. */
+export function RecordingNotice({ said }: { said: string[] }) {
+  if (said.length === 0) return null;
+  return (
+    <View style={styles.recording} accessibilityLiveRegion="polite">
+      {said.map((line) => (
+        <View key={line} style={[styles.pill, styles.recordingPill]}>
+          <View style={[styles.dot, { backgroundColor: '#FF5A5F' }]} />
+          <Text variant="caption" color="#FFFFFF">
+            {line}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 export function CallScreen({ call, identity, name, nameless = false, encryption, notice, speaker, onSpeaker, onAnswer, onClose }: {
   call: Call;
   /** A hidden contact's call answered without the PIN: no name, and a plain face in place of theirs. */
@@ -241,6 +270,7 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
             {encryption ?? encryptedSays(call)}
           </Text>
         ) : null}
+        <RecordingNotice said={recordingSays(call)} />
         {state === 'incoming' && notice ? (
           <Text variant="caption" color="rgba(255,255,255,0.8)" style={[styles.shadow, styles.notice]}>
             {notice}
@@ -509,6 +539,8 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.16)',
   },
   dot: { width: 7, height: 7, borderRadius: 4 },
+  recording: { alignItems: 'center', gap: 6, marginTop: 10 },
+  recordingPill: { backgroundColor: 'rgba(200,30,40,0.55)', borderColor: 'rgba(255,120,120,0.5)' },
   face: { marginTop: 36, marginBottom: 18 },
   name: { fontSize: 32, lineHeight: 40 },
   time: { fontVariant: ['tabular-nums'] },

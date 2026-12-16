@@ -1768,6 +1768,7 @@ mikrofon, uključiti ili isključiti zvučnik, isključiti kameru, prebacivati s
 - **Uključiti kameru kasnije:** **Uključi kameru**, na ekranu poziva, radi kad aplikacija druge strane može promijeniti
   poziv dok traje; grupni poziv ostaje kako ste mu se pridružili.
 - **Postkvantni pozivi:** između dva dovoljno nova {=Erevos}a, zvuk i slika poziva šifriraju se i drugi put, kadar po kadar, ključem dogovorenim u vašem razgovoru, koji je postkvantan: ko danas snimi poziv neće moći da ga otvori kasnije, ni kvantnim računarom. Ekran poziva piše **Šifrirano s kraja na kraj, postkvantno**; sa starijim {=Erevos}om na drugoj strani piše **nije postkvantno**, i poziv ide kao ranije. Poziv u postkvantnoj grupi (do 15 članova) je takođe postkvantan. Slika tada ide kao VP8.
+- **Snimanje ekrana:** na Androidu 15 i novijem, dok se ekran poziva snima, Erevos to kaže drugoj strani, i poziv to pokazuje crveno na oba ekrana, i u grupi. Saznaje samo {=Erevos} nov kao ovaj. Stariji Android, računar, preglednik ili kamera uperena u ekran ne kažu ništa: to što nema obavještenja ne znači da ništa ne snima.
 - **Dodati video glasovnom pozivu:** u glasovnom pozivu Erevosa **Dodaj video** uključuje vašu kameru kad druga osoba
   kaže da; ako kaže ne, poziv ostaje glasovni.
 - **Tvoja slika:** u video pozivu tvoja kamera ispunjava ekran dok ne stigne slika druge strane; onda prelazi u mali
@@ -4415,10 +4416,10 @@ sigurnost** → **Prekidač mrtvaca**.
   putovanje bez otvaranja Erevosa ili zaboravljena lozinka također ga brišu. Nije u rezervnim kopijama ni na telefonu
   na koji pređete. Ko čita memoriju ovog telefona mogao bi znati da je takvo vrijeme postavljeno, ne iz kojeg
   prostora.
-- **Šta se računa kao otvaranje:** Erevos otvoren posle lozinke i dodirnut njegov ekran, i bez interneta, u bilo
-  kom prostoru. Proverava se i kada se ekran lozinke ponovo pojavi. Telefon sa pogrešnim satom, unapred, može se
+- **Šta se računa kao otvaranje:** Erevos otvoren poslije lozinke i dodirnut njegov ekran, i bez interneta, u bilo
+  kojem prostoru. Provjerava se i kada se ekran lozinke ponovo pojavi. Telefon s pogrešnim satom, unaprijed, može se
   obrisati ranije.
-- **Zaustavi sve** zaustavlja svaku sigurnosnu poruku koja čeka u ovom prostoru, i one podešene u četu.
+- **Zaustavi sve** zaustavlja svaku sigurnosnu poruku koja čeka u ovom prostoru, i one postavljene u razgovoru.
 
 **Zašto:** ako vam se nešto desi, ili vam uzmu telefon, ljudi koje ste odabrali saznaju to bez da iko mora išta
 uraditi.

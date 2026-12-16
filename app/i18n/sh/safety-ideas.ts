@@ -70,4 +70,9 @@ export const safetyIdeasText: Record<string, string> = {
   "Where I was as I set this: {place}": "Gdje sam bio kad sam ovo postavio: {place}",
   "Words that go by themselves if you do not open Erevos": "Riječi koje idu same ako ne otvorite Erevos",
   "Dead man's switch": "Prekidač mrtvaca",
+  "Their screen is being recorded now.": "Njihov ekran se sada snima.",
+  "Your screen is being recorded: they are told.": "Tvoj ekran se snima: druga osoba to zna.",
+  "Your screen is being recorded. Their Erevos is too old to be told.": "Tvoj ekran se snima. Njihov Erevos je prestar da bi saznao.",
+  "Screen being recorded now: {names}.": "Ekran se sada snima: {names}.",
+  "Your screen is being recorded: the others are told, where their Erevos is new enough.": "Tvoj ekran se snima: ostali to znaju, gdje je njihov Erevos dovoljno nov.",
 };

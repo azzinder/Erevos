@@ -47,6 +47,8 @@ export const RING_MS = 45_000;
 export const CONNECT_MS = 30_000;
 /** How long a connection that dropped may take to come back, milliseconds. */
 export const RECONNECT_MS = 10_000;
+// How often a call says again that our screen is being recorded, while it is.
+export const RECORDING_AGAIN_MS = 20_000;
 /** How long to wait for the addresses to try before sending what there is, milliseconds. */
 export const GATHER_MS = 5_000;
 /** Through a call relay, how long after its first relayed address over UDP the others still may come:
@@ -178,6 +180,9 @@ export interface Rtc {
   /** Sets the frame keys on every sender and receiver of `connection`, those added since too:
    *  called again after each change to its media. False when it could not. */
   frames?(connection: Connection, keys: FrameKeys): Promise<boolean>;
+  /** Watches whether this phone's screen is being recorded, told at once and as it changes, until
+   *  the function it gives back is called; null where it cannot tell (lib/screen-recording.ts). */
+  recording?(told: (recorded: boolean) => void): (() => void) | null;
 }
 
 export type CallState =
@@ -584,6 +589,9 @@ export class Call {
   readonly madeAt = Date.now();
   ringingAt = 0;
   answeredAt = 0;
+  /** Their screen is being recorded now, as their phone said; ours, as this one tells (lib/screen-recording.ts). */
+  theyRecord = false;
+  weRecord = false;
   private connection: Connection | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private readonly options: CallOptions;
@@ -600,6 +608,12 @@ export class Call {
   // They take a new description of the call while it goes on, as their offer or answer said
   // (CallSignal's reoffer); an Erevos from before does not, and is sent none.
   private theyChange = false;
+  // They take word of our screen being recorded (CallSignal's rec); and what stops watching it.
+  private theyTakeRecording = false;
+  private stopWatching: (() => void) | null = null;
+  // While our screen is being recorded, said again now and then: one word lost on the way would
+  // leave them never told while our screen says they are (FABLE! 2 σ1).
+  private recordingAgain: ReturnType<typeof setInterval> | null = null;
   // A voice call answered with the camera: video is asked for once it connects.
   private videoWanted = false;
   // A video call answered without the camera, where the answer still said video goes both ways
@@ -642,6 +656,7 @@ export class Call {
     if (currentCall() || otherCallOn()) return null;
     const call = new Call(signal.id, false, signal.sdp, { ...options, video: signal.video });
     call.theyChange = signal.reoffer === true;
+    call.theyTakeRecording = signal.rec === true;
     call.theirHalf = signal.fk ?? '';
     current = call;
     call.wait(RING_MS, 'missed', true);
@@ -764,7 +779,7 @@ export class Call {
       const sdp = await this.ourSdp(connection);
       // Hung up while it connected.
       if ((this.state as CallState) === 'ended') return;
-      await this.options.events.send({ id: this.id, kind: 'answer', sdp, reoffer: true, ...(this.half ? { fk: this.half } : {}) });
+      await this.options.events.send({ id: this.id, kind: 'answer', sdp, reoffer: true, ...(this.half ? { fk: this.half } : {}), ...this.takesRecording() });
     } catch {
       this.end('failed', true);
     }
@@ -800,6 +815,7 @@ export class Call {
       this.wait(RING_MS, 'missed', true);
     } else if (signal.kind === 'answer' && this.outgoing && (this.state === 'calling' || this.state === 'ringing')) {
       if (signal.reoffer) this.theyChange = true;
+      if (signal.rec) this.theyTakeRecording = true;
       this.answeredAt = Date.now();
       this.set('connecting');
       this.wait(CONNECT_MS, 'failed', true);
@@ -828,6 +844,9 @@ export class Call {
       this.videoAsked(signal.sdp);
     } else if (signal.kind === 'reanswer') {
       this.reanswered?.(signal.sdp ?? null);
+    } else if (signal.kind === 'recording' && this.theyRecord !== signal.on) {
+      this.theyRecord = signal.on;
+      this.changed();
     }
   }
 
@@ -1138,7 +1157,7 @@ export class Call {
       await connection.setLocalDescription(await connection.createOffer());
       const sdp = this.sent(await this.ourSdp(connection));
       if (this.state === 'ended') return;
-      await this.options.events.send({ id: this.id, kind: 'offer', video: this.video, sdp, at: callNow(), reoffer: true, ...(this.half ? { fk: this.half } : {}) });
+      await this.options.events.send({ id: this.id, kind: 'offer', video: this.video, sdp, at: callNow(), reoffer: true, ...(this.half ? { fk: this.half } : {}), ...this.takesRecording() });
       // Gone: their phone may ring for it until it is OFFER_FRESH_MS old (calls.ts), so this waits
       // that long for it to say so, unless it said so already, or answered.
       if (this.state === 'calling') this.wait(OFFER_FRESH_MS + RINGING_BACK_MS, 'missed', true);
@@ -1185,6 +1204,7 @@ export class Call {
     if (state === 'connected') {
       this.stopWaiting();
       if (!this.connectedAt) this.connectedAt = Date.now();
+      this.watchRecording();
       this.set('connected');
       // Answered with the camera: their phone is asked to take its video now.
       if (this.videoWanted) {
@@ -1216,10 +1236,43 @@ export class Call {
       // Closed already.
     }
     if (current === this) current = null;
+    this.stopWatching?.();
+    this.stopWatching = null;
+    if (this.recordingAgain) clearInterval(this.recordingAgain);
+    this.recordingAgain = null;
     // Our new description waits no more.
     this.reanswered?.(null);
     if (byUs && !elsewhere) this.say({ id: this.id, kind: 'end', reason });
     this.changed();
+  }
+
+  // Erevos's own calls say they take word of the other's screen being recorded; XMPP's and Matrix's cannot.
+  private takesRecording(): { rec?: true } {
+    return this.options.frames ? { rec: true } : {};
+  }
+
+  // Once connected, Erevos's own call watches whether this phone's screen is being recorded, where
+  // it can tell, and says so to them as it changes, if their phone takes it. Their screen says it;
+  // ours does too, so the owner knows they were told.
+  private watchRecording() {
+    if (this.stopWatching || !this.options.frames || !this.options.rtc.recording) return;
+    this.stopWatching = this.options.rtc.recording((recorded) => {
+      if (this.state === 'ended' || recorded === this.weRecord) return;
+      this.weRecord = recorded;
+      if (this.recordingAgain) clearInterval(this.recordingAgain);
+      this.recordingAgain = null;
+      if (this.theyTakeRecording) {
+        const say = () => this.say({ id: this.id, kind: 'recording', on: recorded });
+        say();
+        if (recorded) this.recordingAgain = setInterval(say, RECORDING_AGAIN_MS);
+      }
+      this.changed();
+    });
+  }
+
+  /** Whether they are told when this phone's screen is being recorded: their Erevos takes it. */
+  get toldOfRecording(): boolean {
+    return this.theyTakeRecording;
   }
 
   // A signal whose loss only means the other phone finds out later (by its own timeout).

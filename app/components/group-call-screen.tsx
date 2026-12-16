@@ -10,7 +10,7 @@ import { callClock } from '../lib/calls';
 import { MAX_VIDEO, type GroupCall } from '../lib/group-call';
 import { t } from '../lib/i18n';
 import { CallVideo } from './call-video';
-import { CallSound, ENDED_SHOWN, RING, Round } from './call-screen';
+import { CallSound, ENDED_SHOWN, RecordingNotice, RING, Round } from './call-screen';
 import { KeyFace } from './key-face';
 import { Text } from './ui';
 
@@ -30,6 +30,15 @@ function status(call: GroupCall, now: number, starter: string | null): string {
     case 'ended':
       return call.ended === 'missed' ? t('Missed group call') : call.ended === 'failed' ? call.problem || t('Could not open the microphone') : t('Call ended');
   }
+}
+
+/** What a group call says of screens being recorded (lib/screen-recording.ts): the members' whose phones told, and ours. */
+export function groupRecordingSays(call: GroupCall, name: (identity: string) => string): string[] {
+  const said: string[] = [];
+  const recorders = call.recorders();
+  if (recorders.length > 0) said.push(t('Screen being recorded now: {names}.', { names: recorders.map(name).join(', ') }));
+  if (call.weRecord) said.push(t('Your screen is being recorded: the others are told, where their Erevos is new enough.'));
+  return said;
 }
 
 export function GroupCallScreen({ call, groupName, postQuantum = false, name, speaker, onSpeaker, onAnswer, onClose }: {
@@ -128,6 +137,7 @@ export function GroupCallScreen({ call, groupName, postQuantum = false, name, sp
                       : t('Group voice call · end-to-end encrypted')}
               </Text>
             ) : null}
+            {state === 'in' ? <RecordingNotice said={groupRecordingSays(call, name)} /> : null}
           </View>
           {state === 'in' && peers.length > 0 ? (
             <ScrollView style={styles.people} contentContainerStyle={styles.peopleList}>

@@ -18,6 +18,9 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
        again when the phone starts. -->
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+  <!-- Whether the screen is being recorded during a call (ScreenRecording.kt, Android 15 and later):
+       given as Erevos is installed, asked of no one. -->
+  <uses-permission android:name="android.permission.DETECT_SCREEN_RECORDING" />
   <!-- An invite or a contact link given by touching phones (NfcShare.kt), on phones that can. -->
   <uses-permission android:name="android.permission.NFC" />
   <uses-feature android:name="android.hardware.nfc.hce" android:required="false" />

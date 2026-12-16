@@ -48,7 +48,7 @@ class ErevosDeviceModule : Module() {
     // Where the phone was found, once findPlace started looking: lat, lon, how near, metres (-1
     // when the phone does not say) and how long ago, seconds; or `error` "timeout" when nothing
     // came in time.
-    Events("onPlace", "onLivePlace", "onNfcTouch")
+    Events("onPlace", "onLivePlace", "onNfcTouch", "onScreenRecording")
 
     // Puts the text on the clipboard, on the main thread, as Android's clipboard wants. False when
     // there is no app context to reach it from.
@@ -75,6 +75,17 @@ class ErevosDeviceModule : Module() {
       SecureScreens.ask(on, activity)
     }
 
+    // Whether the screen is being recorded, while a call goes on (ScreenRecording.kt, Android 15 and
+    // later): told as onScreenRecording, at once and at each change, until screenRecordingStop. False
+    // where Android cannot tell, or with no screen showing.
+    Function("screenRecordingWatch") {
+      ScreenRecording.watch(appContext.currentActivity)
+    }
+
+    Function("screenRecordingStop") {
+      ScreenRecording.stop()
+    }
+
     // Screenshots set to Always (lib/screen-privacy.ts): kept on the phone, so a screen that opens
     // before the app's code runs, as the phone's call screen does, is kept out too.
     Function("setSecureAlways") { on: Boolean ->
@@ -91,12 +102,15 @@ class ErevosDeviceModule : Module() {
       SecureScreens.register(context?.applicationContext as? Application)
       LivePlace.listener = { what -> sendEvent("onLivePlace", what) }
       NfcTouch.listener = { what -> sendEvent("onNfcTouch", what) }
+      ScreenRecording.listener = { recorded -> sendEvent("onScreenRecording", mapOf("recorded" to recorded)) }
     }
 
     OnDestroy {
       LivePlace.listener = null
       NfcTouch.listener = null
       NfcTouch.stop()
+      ScreenRecording.listener = null
+      ScreenRecording.stop()
       context?.applicationContext?.let { LivePlace.stop(it) }
     }
 

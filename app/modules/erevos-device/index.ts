@@ -11,6 +11,8 @@ export type DeviceEvents = {
   onLivePlace: (event: { lat?: number; lon?: number; acc?: number; alt?: number; at?: number; stopped?: boolean; error?: 'permission' | 'off' }) => void;
   /** Touch phones (nfcTouchStart): what the other phone holds, `got`, or that it took this one's, `gave`. Missing in a build before it. */
   onNfcTouch: (event: { got?: string; gave?: boolean }) => void;
+  /** Whether the screen is being recorded now (screenRecordingWatch, Android 15 and later). Missing in a build before it. */
+  onScreenRecording: (event: { recorded: boolean }) => void;
 };
 
 /**
@@ -81,6 +83,9 @@ type Device = {
   sosAlarmChannel?(name: string): void;
   /** Keeps the app's screens, every activity's, out of screenshots and the recent apps preview while on. False with no screen showing. Missing in a build before it. */
   setSecure?(on: boolean): boolean;
+  /** Watches whether the screen is being recorded, told as onScreenRecording at once and as it changes, until screenRecordingStop. False where Android cannot tell (before 15). Missing in a build before it. */
+  screenRecordingWatch?(): boolean;
+  screenRecordingStop?(): void;
   /** Screenshots set to Always, kept on the phone so screens that open before the app's code runs (a call's) are kept out too (SecureScreens.kt). Missing in a build before it. */
   setSecureAlways?(on: boolean): boolean;
   /** The curtain over a space with a password lock (Curtain.kt, lib/curtain.ts): from now on the phone covers the screens as they go out of sight, in the colour `ground` (Android's own number for it), and keeps them covered when they come back after more than `after` ms; under 0, no longer. Missing in a build before it, as the four below. */
