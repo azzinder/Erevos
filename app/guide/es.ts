@@ -364,6 +364,18 @@ todo, notas, fotos, archivos y mensajes de voz, como con los chats.
 - **Desde otra app:** una app del teléfono puede pedir guardar aquí una nota, como Fasouli para un pago que se acerca,
   con su recordatorio. Erevos abre el Chat conmigo tras la contraseña, en el espacio que abres, y pregunta primero
   **¿Guardar esta nota?**, con el texto y la hora; solo **Añadir** la guarda. Nada vuelve a la app. Para un pago programado el recordatorio vuelve, cada mes o según se repita el pago: en cuanto lo ves, pasa a su próxima vez.
+- **Cambiar una nota:** **Editar** en el menú de una nota cambia sus palabras, también las de una foto o un archivo;
+  luego dice **Editado** junto a su hora, y el cambio llega a tus dispositivos vinculados.
+- **Listas y encabezados:** **+** → **Lista** abre un campo más grande para escribir una nota, con botones encima: ☐ una
+  casilla para marcar, • un elemento de lista, **H** un encabezado, **B** negrita y *I* cursiva. **Editar** abre el
+  mismo campo. Una casilla se marca, o se desmarca, tocándola, en el propio chat; debajo de una lista dice cuántas están
+  hechas. La nota se guarda como la escribe Markdown (\`- [ ]\`, \`- \`, \`# \`), así se lee también en otras apps de notas.
+- **Buscar una nota:** la lupa de arriba encuentra notas por sus palabras, o por el nombre de una foto o un archivo, en
+  todas las carpetas. La búsqueda de la pantalla de inicio también las encuentra, bajo **Notas**: al tocar una, se abre
+  Chat conmigo en ella, iluminada un momento. Las notas de un lugar de chats ocultos solo se encuentran en su propio
+  Chat conmigo, una vez que su PIN lo abre.
+- **Guardar como nota:** las palabras, una foto o un archivo que compartes con Erevos desde otra app tienen **Guardar
+  como nota** sobre los chats: va a Chat conmigo tal como es, sin recordatorio, y el chat se abre.
 
 **Por qué:** un aviso se muestra en la pantalla bloqueada a quien tenga el teléfono, así que lo que dice un recordatorio
 se queda cifrado en su espacio y a Android solo se le dice su hora: el aviso no puede contar a nadie qué querías

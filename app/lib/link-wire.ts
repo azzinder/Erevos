@@ -144,7 +144,7 @@ export type Envelope =
  * waits on the relay, or its voice message's sound, base64. With `keep` on the envelope, the photos
  * and files stay on the relay for the other devices that take them too, until they expire there.
  */
-export type NoteSaid = { id: string; at: number; v: number; text: string; due?: number; every?: Every; told?: true; folder?: string; file?: FileOffer; voice?: { ms: number; data: string } };
+export type NoteSaid = { id: string; at: number; v: number; text: string; due?: number; every?: Every; told?: true; folder?: string; e?: number; file?: FileOffer; voice?: { ms: number; data: string } };
 
 /** The most notes, and deletions, one envelope says. */
 export const MAX_NOTES_SAID = 5000;
@@ -173,6 +173,8 @@ function checkedNoteSaid(value: unknown): NoteSaid | null {
     // The folder in Chat with myself (lock/myself-data.ts), '' for a note in none. A device from
     // before folders leaves it out: what it says of a note then leaves the note in its folder.
     ...(isText(v.folder) && v.folder.length <= NOTE_FOLDER ? { folder: v.folder } : {}),
+    // When its words were changed after it was written (#231); a device from before says nothing.
+    ...(isTime(v.e) ? { e: v.e } : {}),
     ...(file ? { file } : voice ? { voice } : {}),
   };
 }

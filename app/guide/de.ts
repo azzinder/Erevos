@@ -381,6 +381,20 @@ Ein Backup nimmt alles davon mit, Notizen, Fotos, Dateien und Sprachnachrichten,
   eine anstehende Zahlung, mit ihrer Erinnerung. Erevos öffnet den Chat mit mir selbst nach dem Passwort, in dem Bereich,
   den du öffnest, und fragt zuerst **Diese Notiz behalten?**, mit Text und Zeit; nur **Hinzufügen** behält sie. Nichts
   geht an die App zurück. Bei einer geplanten Zahlung kommt die Erinnerung wieder, jeden Monat oder wie sich die Zahlung wiederholt: Sobald du sie gesehen hast, rückt sie zum nächsten Termin vor.
+- **Eine Notiz ändern:** **Bearbeiten** im Menü einer Notiz ändert ihre Worte, auch die bei einem Foto oder einer Datei;
+  dann steht **Bearbeitet** neben ihrer Zeit, und die Änderung geht an deine verknüpften Geräte.
+- **Listen und Überschriften:** **+** → **Liste** öffnet ein größeres Feld für eine Notiz, mit Knöpfen darüber: ☐ ein
+  Kästchen zum Abhaken, • ein Listenpunkt, **H** eine Überschrift, **B** fett und *I* kursiv. **Bearbeiten** öffnet
+  dasselbe Feld. Ein Kästchen wird mit einem Tippen darauf abgehakt, oder nicht mehr, direkt im Chat; unter einer Liste
+  steht, wie viele erledigt sind. Eine Notiz wird so gespeichert, wie Markdown sie schreibt (\`- [ ]\`, \`- \`, \`# \`), damit
+  sie auch in anderen Notiz-Apps lesbar bleibt.
+- **Eine Notiz finden:** die Lupe oben findet Notizen an ihren Worten oder am Namen eines Fotos oder einer Datei, in
+  allen Ordnern. Die Suche des Startbildschirms findet sie auch, unter **Notizen**: angetippt, öffnet eine den Chat mit
+  mir selbst bei ihr, kurz hervorgehoben. Die Notizen eines Ortes versteckter Chats findest du nur in seinem eigenen Chat
+  mit mir selbst, wenn seine PIN ihn geöffnet hat.
+- **Als Notiz behalten:** Worte, ein Foto oder eine Datei, die du aus einer anderen App mit Erevos teilst, haben **Als
+  Notiz behalten** über den Chats: es kommt so, wie es ist, ohne Erinnerung in den Chat mit mir selbst, und der Chat
+  öffnet sich.
 
 **Warum:** Eine Benachrichtigung erscheint auf dem Sperrbildschirm für jeden, der das Telefon in der Hand hat, also
 bleibt der Text einer Erinnerung verschlüsselt in ihrem Bereich, und Android erfährt nur ihre Zeit: Die

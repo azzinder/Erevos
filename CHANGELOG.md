@@ -22,6 +22,13 @@ and 0.1.15 never came out.
 - **Ultra HDR, RAW and Pro in the camera** (#230): photos keep their HDR light where the camera makes Ultra HDR;
   **RAW** keeps each photo also as a DNG, cleaned of the phone's name, the time and the place, encrypted beside
   it; **Pro** sets ISO, shutter speed and focus by hand. Not tried on a phone yet.
+- **Notes you can change, find and lay out** (#231): in Chat with myself, **Edit** in a note's menu changes its
+  words, and it then says **Edited** beside its time, on your linked devices too. **+** → **List** writes a note
+  with boxes to tick, items and headings, with buttons for them and for bold and italic; a box is ticked with a tap
+  in the chat. The magnifier at the top finds notes by their words, in every folder, and the home screen's search
+  finds them too, under **Notes**. Words, a photo or a file shared from another app can go straight in with **Keep
+  as a note**, with no reminder. A note is kept as Markdown writes it, ready for the next steps (Joplin and Markdown
+  files, a PIN of its own, history). Not tried on a phone yet.
 - **Post-quantum signatures** (#228): once a contact's app has given yours its post-quantum key, in your chat,
   yours keeps it for good and takes a new conversation from them, or from one of their linked devices, only
   signed by it, so not even a quantum computer built later can start a chat as them. The safety number does

@@ -14,12 +14,13 @@ import { CAN_COPY, copyText } from '../lib/clipboard';
 import { sameDay } from '../lib/day-mark';
 import { t } from '../lib/i18n';
 import { laterLabel } from '../lib/later';
-import { armReminders, deleteNote, everyLabel, isDue, isWaiting, makeFolder, moveNote, myNotes, noteFolders, notesLook, onNotesChanged, remindAt, renameFolder, seenReminders, setNotesLook, writeNote, type Note, type NotesAt } from '../lib/myself';
+import { armReminders, changeWords, deleteNote, everyLabel, isDue, isWaiting, makeFolder, moveNote, myNotes, noteFolders, notesLook, onNotesChanged, remindAt, renameFolder, seenReminders, setNotesLook, tickBox, writeNote, type Note, type NotesAt } from '../lib/myself';
 import { appShown, onAppShown } from '../lib/receiver';
 import { CAN_TAKE_PHOTOS, NoCameraError, pickPhoto, type PhotoQuality } from '../lib/pick-photo';
 import { pickSource, TooLargeError } from '../lib/pick-file';
 import { loadPhotoQuality, savePhotoQuality } from '../lib/photo-quality';
 import { saveFile } from '../lib/save-file';
+import { noteHas, toggleCheck } from '../lib/note-text';
 import { MAX_VOICE_MS, MIN_VOICE_MS, voiceDuration } from '../lib/voice';
 import { cleanFileName, cleanMime, mimeOf, type FileKind, type FileMeta, type FileRef } from '../lock/attachment-files';
 import { folderName, MAX_FOLDER_NAME, MAX_NOTE_TEXT } from '../lock/myself-data';
@@ -34,19 +35,19 @@ import { ChatLookSheet } from './chat-look';
 import { DayMark, InThread } from './chat-thread-lines';
 import { MessageList, type MessageListHandle } from './message-list';
 import { oursCame } from '../lib/message-list';
-import { justSent, networkRows, type NetworkRow } from '../lib/network-rows';
+import { justSent, networkKey, networkRows, type NetworkRow } from '../lib/network-rows';
 import { useListRise } from './rise';
 import { useThreadView } from './thread-row';
 import { Attachment, FileViewer, openRefWith, shownOf, useShownPhotos } from './attachment';
 import { ComposerPanel, DraftComposer, IconButton, useDraft, type ComposerTile, type SendWay, type VoiceControl } from './composer';
 import { useGlassBlur } from './glass';
 import { GlassUnder, useGlassGround } from './glass-blur';
-import { BackIcon, BellIcon, ContrastIcon, FolderIcon } from './icons';
+import { BackIcon, BellIcon, CloseIcon, ContrastIcon, FolderIcon, SearchIcon } from './icons';
 import { KeyboardPaddedView } from './keyboard';
 import { LaterPicker } from './later-picker';
-import { LinkedText } from './linked-text';
 import { MessageMenu, type MenuAction } from './message-menu';
 import { MyselfFace } from './myself-face';
+import { NoteEditor, NoteText, type NoteEdit } from './note-text';
 import { Button, Chip, Input, Row, Sheet, Text } from './ui';
 
 // Chat with myself: notes, photos, files and voice messages that go to no one, kept encrypted in
@@ -57,6 +58,10 @@ import { Button, Chip, Input, Row, Sheet, Text } from './ui';
 // Notes can go in folders, one each at most: above the notes, All and a tab for each folder; what is
 // written while a folder is chosen goes into it, and a note's menu moves it. Held, a folder's tab
 // renames or deletes it, its notes staying, in no folder.
+// A note's words can be changed after (#231), and then say so beside their time; a note can be laid
+// out with boxes to tick, items and headings (components/note-text.tsx), written in a sheet of its
+// own (+ → List, or Edit in its menu). The magnifier finds notes by their words, in every folder;
+// the home screen's search finds them too, and opens the chat at the one tapped (`show`).
 
 // A note's id, its row's key, and one just written, for the one message list (components/message-list.tsx).
 const noteId = (note: Note) => note.id;
@@ -91,7 +96,7 @@ type Picked = { name: string; mime: string; source: Source; w?: number; h?: numb
  * (app/chat.tsx), which goes back with `onBack` and is already clear of the keyboard. Its own look,
  * and how to keep a new one, goes to `onLook`, for the screen that draws the chat in it.
  */
-export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () => void; onLook: (chat: ChatLook | null) => void }) {
+export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?: () => void; onLook: (chat: ChatLook | null) => void; show?: string }) {
   const styles = useStyles(makeStyles);
   const where = useRef(at);
   where.current = at;
@@ -131,6 +136,12 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
   const [moving, setMoving] = useState<Note | null>(null);
   const [folderMenu, setFolderMenu] = useState<string | null>(null);
   const [viewing, setViewing] = useState<FileRef | null>(null);
+  // A note being written or changed in its sheet (#231).
+  const [editing, setEditing] = useState<NoteEdit | null>(null);
+  // The search in the chat, and what it looks for; a note shown lit for a moment (one the home screen's search found).
+  const [searching, setSearching] = useState(false);
+  const [query, setQuery] = useState('');
+  const [lit, setLit] = useState<string | null>(null);
   const [quality, setQuality] = useState<PhotoQuality>(90);
   const [playing, setPlaying] = useState<string | null>(null);
   const [played, setPlayed] = useState(0);
@@ -206,8 +217,25 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
 
   useEffect(() => () => stopPlaying.current?.(), []);
 
-  // A note written goes into the folder shown.
-  const inFolder = () => (folderNow.current ? { folder: folderNow.current } : {});
+  // A note the home screen's search found: All shown, the chat at it, lit for a few seconds.
+  const shownOnce = useRef<string | null>(null);
+  useEffect(() => {
+    if (!show || !notes || shownOnce.current === show || !notes.some((note) => note.id === show)) return;
+    shownOnce.current = show;
+    setFolder(null);
+    setSearching(false);
+    setLit(show);
+    // Once All's list is drawn anew (it is keyed by what it shows); the times run on, whatever else changes meanwhile.
+    setTimeout(() => void listRef.current?.toKey(networkKey(show)), 350);
+    setTimeout(() => setLit((was) => (was === show ? null : was)), 4000);
+  }, [show, notes]);
+
+  // A note written goes into the folder shown; a search open closes, so it shows whatever its words.
+  const inFolder = () => {
+    setSearching(false);
+    setQuery('');
+    return folderNow.current ? { folder: folderNow.current } : {};
+  };
 
   async function send() {
     const text = draft.text().trim();
@@ -455,6 +483,38 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
     }
   }
 
+  // A note written in its sheet, into the folder shown, or a note's words changed.
+  async function saveEdit(edit: NoteEdit, text: string) {
+    setEditing(null);
+    try {
+      if (edit.id === null) {
+        await writeNote({ text: text.slice(0, MAX_NOTE_TEXT), ...(nextDue !== null ? { due: nextDue } : {}), ...inFolder() }, where.current);
+        setNextDue(null);
+        say('');
+      } else {
+        const changed = await changeWords(edit.id, text, true, where.current);
+        say(changed ? t('Changed.') : t('This note is gone.'), !changed);
+      }
+    } catch (error) {
+      say(t('Not saved. {error}', { error: errorText(error) }), true);
+    }
+  }
+
+  // A box of a list ticked, or no longer: the note's words change, not said to be changed.
+  async function toggle(note: Note, line: number) {
+    const text = toggleCheck(note.text, line);
+    if (text === note.text) return;
+    setNotes((was) => was && was.map((n) => (n.id === note.id ? { ...n, text } : n)));
+    try {
+      // Worked out again from the words kept, not this copy (lib/myself.ts tickBox).
+      await tickBox(note.id, line, where.current);
+    } catch (error) {
+      // Not kept: the box shows as it is kept.
+      void myNotes(where.current).then(setNotes, () => undefined);
+      say(t('Not saved. {error}', { error: errorText(error) }), true);
+    }
+  }
+
   function actionsOf(note: Note): MenuAction[] {
     const actions: MenuAction[] = [];
     if (CAN_COPY && note.text) {
@@ -463,6 +523,7 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
         onPress: () => void copyText(note.text).then((ok) => say(ok ? t('Copied. Any app that reads the clipboard can read it now.') : t('Not copied.'), !ok)),
       });
     }
+    actions.push({ title: t('Edit'), onPress: () => setEditing({ id: note.id, text: note.text, bare: Boolean(note.file || note.voice) }) });
     if (note.file && !note.file.from) actions.push({ title: t('Open'), onPress: () => setViewing(note.file!) });
     if (isWaiting(note, now)) {
       actions.push({ title: t('Change the reminder'), onPress: () => setRemindFor(note) });
@@ -484,6 +545,8 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
   if (CAN_TAKE_PHOTOS) tiles.push({ key: 'camera', title: t('Camera'), icon: 'camera', onPress: () => keepPhoto('camera') });
   tiles.push({ key: 'file', title: t('File'), icon: 'file', onPress: keepFilePicked });
   tiles.push({ key: 'remind', title: t('Remind me'), icon: 'later', onPress: () => setChoosing(true) });
+  // A list of boxes to tick, or any note laid out, written in a sheet of its own (#231).
+  tiles.push({ key: 'list', title: t('List'), icon: 'poll', onPress: () => afterPanel(() => setEditing({ id: null, text: '- [ ] ' })) });
   const panel: ReactNode = (
     <ComposerPanel
       tiles={tiles}
@@ -532,9 +595,15 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
     },
   ];
 
-  const list = useMemo(() => (folder === null ? (notes ?? []) : (notes ?? []).filter((note) => note.folder === folder)), [notes, folder]);
+  // While searching, the notes with the words looked for, in every folder.
+  const finding = searching && query.trim() !== '';
+  const allShown = folder === null || finding;
+  const list = useMemo(
+    () => (finding ? (notes ?? []).filter((note) => noteHas(note, query)) : folder === null ? (notes ?? []) : (notes ?? []).filter((note) => note.folder === folder)),
+    [notes, folder, finding, query],
+  );
   // As the notes, or a folder of them, open, what shows rises as a staircase, as in every chat (#222).
-  const opening = `notes|${folder ?? ''}`;
+  const opening = finding ? 'notes|found' : `notes|${folder ?? ''}`;
   const rise = useListRise(opening, notes !== null);
   // Their rows for the one message list, each keyed by its note's id (lib/network-rows.ts).
   const rows = useMemo(() => networkRows(list, noteId), [list]);
@@ -575,7 +644,7 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
           }}
           onPress={() => (note.voice ? void play(note) : note.file && !note.file.from ? setViewing(note.file) : undefined)}
           accessibilityHint={t('Hold for more')}
-          style={[styles.bubble, b.mine, photo && styles.photoBubble, thread && THREAD_FLAT, isDue(note, now) && styles.lit]}
+          style={[styles.bubble, b.mine, photo && styles.photoBubble, thread && THREAD_FLAT, (isDue(note, now) || lit === note.id) && styles.lit]}
         >
           {/* A photo or file from another of the account's devices, while it comes from the relay (lib/devices.ts). */}
           {note.file ? <Attachment file={note.file} uri={photos[note.file.id]} state={note.file.from ? '…' : undefined} ink={ink} /> : null}
@@ -586,11 +655,7 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
                 : `▶  ${t('Voice message')} · ${voiceDuration(note.voice.ms)}`}
             </Text>
           ) : null}
-          {note.text ? (
-            <Text style={ink}>
-              <LinkedText text={note.text} />
-            </Text>
-          ) : null}
+          {note.text ? <NoteText text={note.text} ink={ink} onToggle={(line) => void toggle(note, line)} /> : null}
           {note.due !== undefined ? (
             <View style={styles.reminder}>
               <BellIcon color={(ink.color as string | undefined) ?? colors.text} size={14} />
@@ -600,8 +665,10 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
               </Text>
             </View>
           ) : null}
-          {thread && !(folder === null && note.folder) ? null : (
-            <Text style={[ink, styles.time, b.mineTime]}>{folder === null && note.folder ? (thread ? note.folder : `${note.folder} · ${clock(note.at)}`) : clock(note.at)}</Text>
+          {thread && !(allShown && note.folder) && note.e === undefined ? null : (
+            <Text style={[ink, styles.time, b.mineTime]}>
+              {[allShown && note.folder ? note.folder : '', thread ? '' : clock(note.at), note.e !== undefined ? t('Edited') : ''].filter(Boolean).join(' · ')}
+            </Text>
           )}
         </Pressable>
         </InThread>
@@ -627,6 +694,15 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
               </Text>
             </View>
           </View>
+          <IconButton
+            label={searching ? t('Close the search') : t('Search notes')}
+            onPress={() => {
+              setSearching((was) => !was);
+              setQuery('');
+            }}
+          >
+            {searching ? <CloseIcon color={colors.text} size={22} /> : <SearchIcon color={colors.text} size={22} />}
+          </IconButton>
           <IconButton label={t('New folder')} onPress={() => setNaming({ from: null, name: '' })}>
             <FolderIcon color={colors.text} size={22} />
           </IconButton>
@@ -634,7 +710,12 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
             <ContrastIcon color={colors.text} size={22} />
           </IconButton>
         </View>
-        {folders.length > 0 ? (
+        {searching ? (
+          <View style={styles.search}>
+            <Input value={query} onChangeText={setQuery} placeholder={t('Search notes')} accessibilityLabel={t('Search notes')} autoFocus returnKeyType="search" style={{ minHeight: 44, paddingVertical: 8 }} />
+          </View>
+        ) : null}
+        {folders.length > 0 && !finding ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={styles.strip} contentContainerStyle={styles.folders}>
             <Chip label={t('All notes')} selected={folder === null} onPress={() => setFolder(null)} />
             {folders.map((name) => (
@@ -659,7 +740,15 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
           chat={opening}
           empty={
             <>
-              {notes !== null && list.length === 0 && folder !== null ? (
+              {notes !== null && list.length === 0 && finding ? (
+                <View style={styles.empty}>
+                  <SearchIcon color={colors.textMuted} size={48} />
+                  <Text tone="muted" style={styles.emptyText}>
+                    {t('No note has “{query}” in it.', { query: query.trim() })}
+                  </Text>
+                </View>
+              ) : null}
+              {notes !== null && list.length === 0 && folder !== null && !finding ? (
                 <View style={styles.empty}>
                   <FolderIcon color={colors.textMuted} size={48} />
                   <Text tone="muted" style={styles.emptyText}>
@@ -667,7 +756,7 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
                   </Text>
                 </View>
               ) : null}
-              {notes !== null && list.length === 0 && folder === null ? (
+              {notes !== null && list.length === 0 && folder === null && !finding ? (
                 <View style={styles.empty}>
                   <MyselfFace size={64} />
                   <Text tone="muted" style={styles.emptyText}>
@@ -704,6 +793,7 @@ export function MyselfChat({ at, onBack, onLook }: { at?: NotesAt; onBack?: () =
       />
       <MessageMenu key={`menu-${menuTurn}`} visible={menuFor !== null} onClose={() => setMenuFor(null)} line={menuFor ? noteLine(menuFor) : ''} mine actions={menuFor ? actionsOf(menuFor) : []} />
       <ChatLookSheet visible={styling} onClose={() => setStyling(false)} name={t('Chat with myself')} chat={lookChat} />
+      <NoteEditor edit={editing} onSave={(edit, text) => void saveEdit(edit, text)} onClose={() => setEditing(null)} />
       <FileViewer file={viewing} uri={viewing ? photos[viewing.id] : undefined} onSave={(choose) => void saveViewed(choose)} onOpen={viewing ? () => openRefWith(viewing) : undefined} onClose={() => setViewing(null)} />
       <RemindSheet note={remindFor} onPick={(note, at) => void setReminder(note, at)} onClose={() => setRemindFor(null)} />
       <Sheet visible={moving !== null} onClose={() => setMoving(null)} title={t('Which folder?')}>
@@ -872,5 +962,9 @@ const makeStyles = (colors: Colors) =>
     },
     said: {
       paddingHorizontal: space.lg,
+    },
+    search: {
+      paddingHorizontal: space.lg,
+      paddingBottom: space.sm,
     },
   });

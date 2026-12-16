@@ -27,7 +27,10 @@ import { deleteReviewedOriginal, dropShared, handShared, isSharedPhoto, readShar
 import { fitsNetwork, inOrder, networkOf, tooLargeFor, useNetworkTargets, type Network } from '../lib/share-networks';
 import { spaceChats } from '../lib/space-chats';
 import { spaceGroups } from '../lib/space-groups';
-import { MAX_FILE } from '../lib/attachments';
+import { keepFile, MAX_FILE } from '../lib/attachments';
+import { deleteChunks } from '../lock/attachment-files';
+import { writeNote } from '../lib/myself';
+import { MAX_NOTE_TEXT } from '../lock/myself-data';
 import { addFolder, loadCollection, type Collection, type CollectionItem } from '../lock/collection-data';
 import { loadInboxCache } from '../lock/inbox-cache';
 import { currentSpace } from '../lock/keys';
@@ -53,6 +56,8 @@ import { useColors } from '../theme/context';
 //
 // Words shared in can also be a reminder (#115): Remind me puts them in Chat with myself, to remind
 // at the time picked; and a calendar file (.ics) shared in gives its events, to add as reminders.
+// Keep as a note (#231) puts the words, photo or file in Chat with myself as they are, with no time;
+// not a photo from another camera, which goes only into the Collection, cleaned (#230).
 
 type Target = { key: string; name: string; kind: 'chat' | 'group' | 'sms' | Network; at: number; to: string; open: string };
 
@@ -254,6 +259,41 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
     }
   }
 
+  // The words, photo or file shared in, kept as a note in Chat with myself, which then opens.
+  async function keepAsNote() {
+    if (!remindAt || busy) return;
+    setNote('');
+    setBusy(true);
+    try {
+      let kept: Awaited<ReturnType<typeof keepFile>> | undefined;
+      if (file) {
+        handed.current = true;
+        const read = await readShared(file);
+        try {
+          if (read.source.size > MAX_FILE) {
+            setNote(t('Not kept. Files can be 100 MB at most.'));
+            setBusy(false);
+            return;
+          }
+          kept = await keepFile(read.source, { name: read.name, mime: read.mime, kind: isSharedPhoto(file) ? 'photo' : 'file', ...(read.w && read.h ? { w: read.w, h: read.h } : {}) });
+        } finally {
+          read.close();
+        }
+      }
+      try {
+        await writeNote({ text: text.slice(0, MAX_NOTE_TEXT), ...(kept ? { file: kept } : {}) }, remindAt);
+      } catch (error) {
+        // Not kept as a note: its file's encrypted pieces go too.
+        if (kept) await deleteChunks(kept.id, kept.count).catch(() => undefined);
+        throw error;
+      }
+      router.replace('/myself');
+    } catch (error) {
+      setNote(t('Not kept. {reason}', { reason: error instanceof Error ? error.message : String(error) }));
+      setBusy(false);
+    }
+  }
+
   async function openFolders() {
     setNote('');
     setFolders(await loadCollection(spaceCollection()).catch(() => null));
@@ -340,6 +380,7 @@ export function SendTo({ pay }: { pay?: Pay | null }) {
             </Text>
             </>
           )}
+          {remindAt && !readIn && !onlyCollection && !fromCamera && !kept && (text || file) ? <ReminderRow title={t('Keep as a note')} text={t('In Chat with myself, with no reminder')} onPress={() => void keepAsNote()} /> : null}
           {remindAt && !file && text ? <ReminderRow title={t('Remind me')} text={t('In Chat with myself, at the time you pick')} onPress={() => setReminding({ from: '', text })} /> : null}
           {calendar && !readIn ? <ReminderRow title={t('Add to reminders')} text={t('The events of this calendar file, in Chat with myself')} onPress={() => void readCalendar()} /> : null}
           {kept ? <Button title={t('Open the Collection')} onPress={() => router.replace('/collection')} /> : null}

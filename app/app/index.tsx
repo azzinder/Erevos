@@ -93,6 +93,7 @@ import { checksOffered, offerChecks } from '../lib/permissions';
 import { loadSetupAfter } from '../lib/setup-after';
 import { HAS_LINKS, HAS_RADIO } from '../lib/radio';
 import { MAX_NOTE_TEXT } from '../lock/myself-data';
+import { findNotes } from '../lib/note-text';
 import { onReceived } from '../lib/receiver';
 import { spaceChats } from '../lib/space-chats';
 import { groupMemberSaid, publicMemberName, spaceGroups } from '../lib/space-groups';
@@ -1032,6 +1033,8 @@ function Home() {
   const hitName = (hit: Found) => foundName(hit, nameOf(hit.peer));
   const foundPhotos = useMemo(() => hits.filter((hit) => hit.photo), [hits]);
   const foundLines = useMemo(() => hits.filter((hit) => !hit.photo), [hits]);
+  // Notes of Chat with myself with the words looked for (#231), while no filter is chosen: each opens the chat at it.
+  const noteHits = useMemo(() => (finding || !erevosOn ? [] : findNotes(notes ?? [], query, 20)), [notes, query, finding, erevosOn]);
   // What the chips choose from: the chats with messages to look through, and who wrote in them.
   const findChats = useMemo(() => {
     const peers = new Set(searched.messages.map((m) => m.peer));
@@ -1641,7 +1644,7 @@ function Home() {
           onEndReached={feed.more}
           onEndReachedThreshold={0.5}
           ListEmptyComponent={
-            feedShown ? (feed.empty ?? undefined) : mapShown && mapPeople.length > 0 ? undefined : everyRow === null || hits.length > 0 || (findFilter.kind && !query.trim()) ? undefined : archiveOn && !query ? (
+            feedShown ? (feed.empty ?? undefined) : mapShown && mapPeople.length > 0 ? undefined : everyRow === null || hits.length > 0 || noteHits.length > 0 || (findFilter.kind && !query.trim()) ? undefined : archiveOn && !query ? (
               <Text tone="muted" style={styles.emptyText}>
                 {t('Nothing archived.')}
               </Text>
@@ -1720,10 +1723,26 @@ function Home() {
             )
           }
           ListFooterComponent={
-            feedShown ? (feed.footer ?? undefined) : hits.length > 0 ? (
+            feedShown ? (feed.footer ?? undefined) : hits.length > 0 || noteHits.length > 0 ? (
               <View style={styles.found}>
-                {foundLines.length > 0 ? (
+                {noteHits.length > 0 ? (
                   <Text variant="overline" tone="muted">
+                    {t('Notes')}
+                  </Text>
+                ) : null}
+                {noteHits.map((hit) => (
+                  <FoundRow
+                    key={`note|${hit.id}`}
+                    name={hit.folder ? `${t('Chat with myself')} · ${hit.folder}` : t('Chat with myself')}
+                    line={hit.line}
+                    at={hit.at}
+                    now={now}
+                    query={query}
+                    onPress={() => router.push(`/myself?show=${hit.id}`)}
+                  />
+                ))}
+                {foundLines.length > 0 ? (
+                  <Text variant="overline" tone="muted" style={noteHits.length > 0 ? { marginTop: space.md } : null}>
                     {t('Messages')}
                   </Text>
                 ) : null}

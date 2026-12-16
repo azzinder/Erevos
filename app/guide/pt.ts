@@ -366,6 +366,18 @@ conversas.
 - **De outro app:** um app do telefone pode pedir para guardar aqui uma nota, como o Fasouli para um pagamento que
   está chegando, com o seu lembrete. O Erevos abre a Conversa comigo depois da senha, no espaço que você abre, e
   pergunta antes **Guardar esta nota?**, com o texto e a hora; só **Adicionar** a guarda. Nada volta para o app. Para um pagamento agendado o lembrete volta, todo mês ou como o pagamento se repete: assim que você o vê, ele passa para a próxima vez.
+- **Alterar uma nota:** **Editar** no menu de uma nota muda as palavras dela, também as de uma foto ou de um arquivo;
+  depois ela diz **Editada** ao lado da hora, e a mudança vai para os seus dispositivos vinculados.
+- **Listas e títulos:** **+** → **Lista** abre um campo maior para escrever uma nota, com botões em cima: ☐ uma caixa
+  para marcar, • um item de lista, **H** um título, **B** negrito e *I* itálico. **Editar** abre o mesmo campo. Uma
+  caixa é marcada, ou desmarcada, com um toque nela, na própria conversa; embaixo de uma lista diz quantas estão feitas.
+  A nota é guardada como o Markdown a escreve (\`- [ ]\`, \`- \`, \`# \`), então continua legível em outros apps de notas.
+- **Encontrar uma nota:** a lupa no topo encontra notas pelas palavras, ou pelo nome de uma foto ou de um arquivo, em
+  todas as pastas. A pesquisa da tela inicial também as encontra, em **Notas**: ao tocar em uma, Conversa comigo abre
+  nela, iluminada por um momento. As notas de um lugar de conversas ocultas só são encontradas na própria Conversa
+  comigo dele, depois que o PIN o abre.
+- **Guardar como nota:** palavras, uma foto ou um arquivo compartilhados com o Erevos de outro app têm **Guardar como
+  nota** acima das conversas: vai para Conversa comigo como está, sem lembrete, e a conversa abre.
 
 **Por quê:** um aviso aparece na tela bloqueada para quem estiver com o celular, então o que um lembrete diz fica
 criptografado no espaço dele e o Android só fica sabendo o horário: o aviso não pode contar a ninguém o que você queria

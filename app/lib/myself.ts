@@ -6,7 +6,8 @@ import { device } from '../modules/erevos-device';
 import { currentSpace } from '../lock/keys';
 import { plural } from './i18n';
 import { type Every } from './note-repeat';
-import { addFolder, addNote, changeFolder, changeNote, isDue, isWaiting, loadFolders, loadNotes, loadNotesLook, markTold, newNoteId, onNotesCame, removeNote, saveNotesLook, type Note, type NotesPlace } from '../lock/myself-data';
+import { toggleCheck } from './note-text';
+import { addFolder, addNote, changeFolder, changeNote, editNote, isDue, isWaiting, loadFolders, loadNotes, loadNotesLook, markTold, newNoteId, onNotesCame, removeNote, saveNotesLook, type Note, type NotesPlace } from '../lock/myself-data';
 import type { Look } from '../theme/look';
 
 // Chat with myself and its reminders (app/myself.tsx, and Remind me on the home screen): the open
@@ -99,6 +100,20 @@ export async function seenReminders(notes: Note[], now = Date.now(), at = spaceN
   // Those that come again wait for their next time.
   if (at.arm) for (const note of again) device?.remind?.(note.id, note.due!);
   changed();
+}
+
+/** Changes a note's words (#231); with `edited` false (a box ticked) it is not said to be changed. */
+export async function changeWords(id: string, text: string, edited = true, at = spaceNotes()): Promise<Note | null> {
+  const note = await editNote(at.place, id, text, edited);
+  changed();
+  return note;
+}
+
+/** Ticks a note's box on `line`, or no longer, from the words kept: not said to be changed. */
+export async function tickBox(id: string, line: number, at = spaceNotes()): Promise<Note | null> {
+  const note = await editNote(at.place, id, (was) => toggleCheck(was, line), false);
+  changed();
+  return note;
 }
 
 export async function deleteNote(id: string, at = spaceNotes()): Promise<void> {

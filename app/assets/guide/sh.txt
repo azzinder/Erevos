@@ -348,6 +348,18 @@ bilješke, fotografije, datoteke i glasovne poruke, kao i kod razgovora.
 - **Iz druge aplikacije:** aplikacija na telefonu može tražiti da se ovdje zadrži bilješka, kao Fasouli za plaćanje
   koje dolazi, s podsjetnikom. Erevos otvara Razgovor sa sobom nakon lozinke, u prostoru koji otvoriš, i prvo pita
   **Zadržati ovu bilješku?**, s tekstom i vremenom; samo **Dodaj** je zadržava. Ništa se ne vraća aplikaciji. Za zakazano plaćanje podsetnik dolazi ponovo, svakog meseca ili kako se plaćanje ponavlja: čim ga vidiš, prelazi na sledeći put.
+- **Promjena bilješke:** **Uredi** u meniju bilješke mijenja njene riječi, i one uz fotografiju ili datoteku; tada piše
+  **Uređeno** pored njenog vremena, a promjena ide na tvoje povezane uređaje.
+- **Liste i naslovi:** **+** → **Lista** otvara veće polje za pisanje bilješke, s dugmadima iznad: ☐ kvadratić za
+  označavanje, • stavka liste, **H** naslov, **B** podebljano i *I* kurziv. **Uredi** otvara isto polje. Kvadratić se
+  označava, ili poništava, dodirom na njega, odmah u razgovoru; ispod liste piše koliko je gotovo. Bilješka se čuva
+  onako kako je piše Markdown (`- [ ]`, `- `, `# `), pa ostaje čitljiva i u drugim aplikacijama za bilješke.
+- **Pronalaženje bilješke:** lupa na vrhu pronalazi bilješke po riječima, ili po imenu fotografije ili datoteke, u svim
+  fasciklama. Pretraga početnog ekrana ih takođe pronalazi, pod **Bilješke**: dodirom, jedna otvara Razgovor sa sobom
+  kod nje, osvijetljenu na trenutak. Bilješke mjesta skrivenih razgovora pronalaze se samo u njegovom Razgovoru sa
+  sobom, kad ga njegov PIN otvori.
+- **Zadrži kao bilješku:** riječi, fotografija ili datoteka podijeljene u Erevos iz druge aplikacije imaju **Zadrži kao
+  bilješku** iznad razgovora: ide u Razgovor sa sobom takva kakva je, bez podsjetnika, i razgovor se otvara.
 
 **Zašto:** obavijest se na zaključanom ekranu prikazuje svakome ko drži telefon, zato ono što podsjetnik kaže ostaje
 šifrirano u njegovom prostoru, a Androidu se kaže samo njegovo vrijeme: obavijest nikome ne može reći šta ste htjeli

@@ -44,6 +44,8 @@ export type Note = {
   v?: number;
   /** It was last changed here, not by another of the account's devices: so it goes to them. */
   o?: true;
+  /** When its words were last changed after it was written (#231), shown beside its time. */
+  e?: number;
 };
 
 /** Whose notes: a space's or one of its hidden places', as its key opens it. */
@@ -111,12 +113,13 @@ function isNote(value: unknown): value is Note {
     (v.told === undefined || v.told === true) &&
     (v.folder === undefined || (typeof v.folder === 'string' && folderName(v.folder) === v.folder && v.folder !== '')) &&
     (v.v === undefined || time(v.v)) &&
-    (v.o === undefined || v.o === true)
+    (v.o === undefined || v.o === true) &&
+    (v.e === undefined || time(v.e))
   );
 }
 
 /** Only a note's own fields, those it has. */
-function clean({ id, at, text, file, voice, due, every, told, folder, v, o }: Note): Note {
+function clean({ id, at, text, file, voice, due, every, told, folder, v, o, e }: Note): Note {
   return {
     id,
     at,
@@ -129,6 +132,7 @@ function clean({ id, at, text, file, voice, due, every, told, folder, v, o }: No
     ...(folder ? { folder } : {}),
     ...(v !== undefined ? { v } : {}),
     ...(o ? { o } : {}),
+    ...(e !== undefined ? { e } : {}),
   };
 }
 
@@ -256,6 +260,28 @@ export function changeNote(place: NotesPlace, id: string, { due, told, folder }:
     await store.save(holder, space, key, { ...data, notes: next, last: v });
     written(place);
     return next[at];
+  });
+}
+
+/**
+ * Changes a note's words (#231): to `text`, cut to MAX_NOTE_TEXT. With `edited`, it says so beside
+ * its time; a box ticked in a list is not said so. The note, or null when it is gone.
+ */
+export function editNote(place: NotesPlace, id: string, text: string | ((was: string) => string), edited = true): Promise<Note | null> {
+  return change(place, async () => {
+    const { holder, space, key } = place;
+    const data = await store.load(holder, space, key);
+    const at = data.notes.findIndex((note) => note.id === id);
+    if (at < 0) return null;
+    // Words worked out from those kept, inside the change: a box ticked twice quickly never starts from an older copy.
+    const words = (typeof text === 'function' ? text(data.notes[at].text) : text).slice(0, MAX_NOTE_TEXT);
+    if (words === data.notes[at].text) return data.notes[at];
+    const v = stampNow(data);
+    const notes = [...data.notes];
+    notes[at] = clean({ ...notes[at], text: words, v, o: true, ...(edited ? { e: Date.now() } : {}) });
+    await store.save(holder, space, key, { ...data, notes, last: v });
+    written(place);
+    return notes[at];
   });
 }
 
@@ -447,7 +473,9 @@ export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: s
       if (kept && stampOf(kept) >= note.v) continue;
       // No folder said at all: a device from before folders, which leaves the note where it is; '' is none.
       const folder = note.folder === undefined ? kept?.folder : folderName(note.folder) || undefined;
-      const words = { text: note.text.slice(0, MAX_NOTE_TEXT), due: note.due, every: note.every, told: note.told, folder, v: note.v };
+      // When its words were changed: as said; a device from before #231 says nothing, and leaves it as kept.
+      const e = note.e ?? (kept && kept.text === note.text ? kept.e : undefined);
+      const words = { text: note.text.slice(0, MAX_NOTE_TEXT), due: note.due, every: note.every, told: note.told, folder, v: note.v, e };
       if (kept) {
         if (kept.folder && kept.folder !== words.folder) left.set(kept.folder, (left.get(kept.folder) ?? new Set()).add(words.folder ?? ''));
         const { o: _o, ...rest } = kept;

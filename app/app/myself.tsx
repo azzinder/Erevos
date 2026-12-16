@@ -20,10 +20,11 @@ import type { ChatLook } from '../theme/chat-theme';
 //
 // Another app on the phone, as Fasouli for a payment to come, can open it with a note to add
 // (lib/note-link.ts): Erevos asks first, as nothing tells which app sent the link.
+// The home screen's search opens it at a note it found (`show`, the note's id, #231).
 let asked = '';
 
 export default function MyselfScreen() {
-  const params = useLocalSearchParams<{ note?: string; due?: string; every?: string }>();
+  const params = useLocalSearchParams<{ note?: string; due?: string; every?: string; show?: string }>();
   const note = linkNote(params);
   const key = note ? linkNoteKey(note) : '';
   const [look, setLook] = useState<ChatLook | null>(null);
@@ -36,7 +37,7 @@ export default function MyselfScreen() {
   }, [key]);
   return (
     <ChatScreen chat={look}>
-      <MyselfChat onLook={setLook} />
+      <MyselfChat onLook={setLook} show={typeof params.show === 'string' && /^[0-9a-f]{16}$/.test(params.show) ? params.show : undefined} />
     </ChatScreen>
   );
 }

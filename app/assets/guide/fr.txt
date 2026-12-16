@@ -374,6 +374,20 @@ fichiers et messages vocaux, comme pour les discussions.
   paiement à venir, avec son rappel. Erevos ouvre Discussion avec moi-même après le mot de passe, dans l’espace que tu
   ouvres, et demande d’abord **Garder cette note ?**, avec le texte et l’heure ; seul **Ajouter** la garde. Rien ne
   retourne à l’appli. Pour un paiement planifié, le rappel revient, chaque mois ou selon la répétition du paiement : dès que tu l’as vu, il passe à sa prochaine fois.
+- **Modifier une note :** **Modifier** dans le menu d’une note change ses mots, ceux d’une photo ou d’un fichier aussi ;
+  elle affiche alors **Modifié** à côté de son heure, et le changement va à tes appareils associés.
+- **Listes et titres :** **+** → **Liste** ouvre un champ plus grand pour écrire une note, avec des boutons au-dessus :
+  ☐ une case à cocher, • un élément de liste, **H** un titre, **B** gras et *I* italique. **Modifier** ouvre le même
+  champ. Une case se coche, ou se décoche, d’un appui dessus, dans la discussion même ; sous une liste, il est dit
+  combien sont faites. Une note est gardée comme l’écrit Markdown (`- [ ]`, `- `, `# `), donc elle reste lisible dans
+  d’autres applis de notes.
+- **Trouver une note :** la loupe en haut trouve les notes par leurs mots, ou par le nom d’une photo ou d’un fichier,
+  dans tous les dossiers. La recherche de l’écran d’accueil les trouve aussi, sous **Notes** : touchée, une note ouvre
+  Discussion avec moi-même sur elle, éclairée un instant. Les notes d’un lieu de discussions cachées ne se trouvent que
+  dans sa propre Discussion avec moi-même, une fois son PIN l’a ouverte.
+- **Garder comme note :** des mots, une photo ou un fichier partagés vers Erevos depuis une autre appli ont **Garder
+  comme note** au-dessus des discussions : ils vont dans Discussion avec moi-même tels quels, sans rappel, et la
+  discussion s’ouvre.
 
 **Pourquoi :** une notification s’affiche sur l’écran verrouillé pour quiconque tient le téléphone, donc ce que dit un
 rappel reste chiffré dans son espace et Android n’apprend que son heure : la notification ne peut dire à personne ce que

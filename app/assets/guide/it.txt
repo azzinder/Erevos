@@ -357,6 +357,18 @@ foto, file e messaggi vocali, come per le chat.
 - **Da un’altra app:** un’app del telefono può chiedere di tenere qui una nota, come Fasouli per un pagamento in
   arrivo, con il suo promemoria. Erevos apre Chat con me stesso dopo la password, nello spazio che apri, e chiede prima
   **Tenere questa nota?**, con il testo e l’ora; solo **Aggiungi** la tiene. Niente torna all’app. Per un pagamento programmato il promemoria torna, ogni mese o come si ripete il pagamento: appena lo vedi, passa alla volta successiva.
+- **Cambiare una nota:** **Modifica** nel menu di una nota ne cambia le parole, anche quelle di una foto o di un file;
+  poi dice **Modificato** accanto alla sua ora, e la modifica va ai tuoi dispositivi collegati.
+- **Elenchi e titoli:** **+** → **Elenco** apre un campo più grande per scrivere una nota, con pulsanti sopra: ☐ una
+  casella da spuntare, • una voce di elenco, **H** un titolo, **B** grassetto e *I* corsivo. **Modifica** apre lo stesso
+  campo. Una casella si spunta, o si toglie la spunta, toccandola, direttamente nella chat; sotto un elenco dice quante
+  sono fatte. La nota è tenuta come la scrive Markdown (`- [ ]`, `- `, `# `), così resta leggibile in altre app di note.
+- **Trovare una nota:** la lente in alto trova le note dalle loro parole, o dal nome di una foto o di un file, in tutte
+  le cartelle. Anche la ricerca della schermata iniziale le trova, sotto **Note**: toccata, una apre Chat con me stesso
+  su di lei, illuminata per un momento. Le note di un luogo di chat nascoste si trovano solo nella sua Chat con me
+  stesso, una volta che il suo PIN lo ha aperto.
+- **Tieni come nota:** parole, una foto o un file condivisi con Erevos da un’altra app hanno **Tieni come nota** sopra le
+  chat: va in Chat con me stesso così com’è, senza promemoria, e la chat si apre.
 
 **Perché:** una notifica appare sullo schermo bloccato a chiunque abbia in mano il telefono, quindi quello che dice un
 promemoria resta crittografato nel suo spazio e ad Android viene detta solo la sua ora: la notifica non può dire a

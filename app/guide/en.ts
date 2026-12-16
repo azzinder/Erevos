@@ -342,6 +342,17 @@ with chats.
 - **From another app:** an app on the phone can ask to keep a note here, as Fasouli does for a payment that is coming,
   with its reminder. Erevos opens Chat with myself after the password, in the space you open, and asks **Keep this
   note?** first, showing the words and the time; only **Add** keeps it. Nothing goes back to the app. For a scheduled payment the reminder comes again, every month or as the payment repeats: once you see it, it moves to its next time.
+- **Changing a note:** **Edit** in a note's menu changes its words, those with a photo or a file too; it then says
+  **Edited** beside its time, and the change goes to your linked devices.
+- **Lists and headings:** **+** → **List** opens a larger field to write a note in, with buttons over it: ☐ a box to
+  tick, • an item of a list, **H** a heading, **B** bold and *I* italic. **Edit** opens the same field. A box is ticked,
+  or no longer, with a tap on it, right in the chat; under a list it says how many are done. A note is kept as Markdown
+  writes it (\`- [ ]\`, \`- \`, \`# \`), so it stays readable in other note apps.
+- **Finding a note:** the magnifier at the top finds notes by their words, or a photo's or file's name, in every folder.
+  The search of the home screen finds them too, under **Notes**: tapped, one opens Chat with myself at it, lit for a
+  moment. A hidden place's notes are found only in its own Chat with myself, once its PIN opens it.
+- **Keep as a note:** words, a photo or a file shared to Erevos from another app have **Keep as a note** above the
+  chats: it goes in Chat with myself as it is, with no reminder, and the chat opens.
 
 **Why:** a notice shows on the locked screen to whoever holds the phone, so what a reminder says stays encrypted in its
 space and Android is told only its time: the notice cannot tell anyone what you wanted to remember, nor which space it
