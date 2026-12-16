@@ -21,7 +21,7 @@ import { pickSource, TooLargeError } from '../lib/pick-file';
 import { loadPhotoQuality, savePhotoQuality } from '../lib/photo-quality';
 import { saveBytes, saveFile } from '../lib/save-file';
 import { bringNotesFile, notesFile } from '../lib/notes-files';
-import { MAX_NOTES_FILE } from '../lib/joplin';
+import { MAX_NOTES_FILE, NotesStopped } from '../lib/joplin';
 import { DRAW_H, drawingName, drawingSvg, unpackDrawing } from '../lib/drawing';
 import type { Stroke } from '../lib/sketch';
 import { svgImage } from '../lib/sticker-image';
@@ -172,6 +172,10 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
   // Notes out to a Joplin or Markdown file, and in from one (lib/notes-files.ts), while it is made or read.
   const [filing, setFiling] = useState(false);
   const [filingBusy, setFilingBusy] = useState(false);
+  // A file of notes coming in: how far (0 to 1), and the stop its Cancel presses; leaving the chat stops it too.
+  const [bringing, setBringing] = useState<number | null>(null);
+  const stopBringing = useRef<AbortController | null>(null);
+  useEffect(() => () => stopBringing.current?.abort(), []);
   // A note locked with a PIN of its own (#231): one to lock, one asking its PIN (to read it, or to
   // take the PIN off), and one opened, with the key its PIN made, held only while it shows.
   const [locking, setLocking] = useState<Note | null>(null);
@@ -732,12 +736,29 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
       picked = await pickSource(MAX_NOTES_FILE);
       if (!picked) return;
       setFilingBusy(true);
-      const { kept, left } = await bringNotesFile(picked.name, picked.source, where.current);
+      const stop = new AbortController();
+      stopBringing.current = stop;
+      setBringing(0);
+      let shown = -1;
+      const { kept, left } = await bringNotesFile(picked.name, picked.source, where.current, {
+        signal: stop.signal,
+        // Drawn again only when a whole hundredth more is done.
+        progress: (part) => {
+          const now = Math.floor(part * 100);
+          if (now !== shown && stopBringing.current === stop) {
+            shown = now;
+            setBringing(part);
+          }
+        },
+      });
       say([plural(kept, '{n} note brought in.', '{n} notes brought in.'), left > 0 ? plural(left, '{n} photo or file was too large and stayed out.', '{n} photos or files were too large and stayed out.') : ''].filter(Boolean).join(' '));
     } catch (error) {
-      say(error instanceof TooLargeError ? t('This file is too large: 200 MB at most.') : t('Not brought in. {error}', { error: errorText(error) }), true);
+      if (error instanceof NotesStopped) say(t('Stopped. Nothing of that file was brought in.'));
+      else say(error instanceof TooLargeError ? t('This file is too large: 200 MB at most.') : t('Not brought in. {error}', { error: errorText(error) }), true);
     } finally {
       picked?.close();
+      stopBringing.current = null;
+      setBringing(null);
       setFilingBusy(false);
     }
   }
@@ -994,6 +1015,19 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
               <Chip key={name} label={name} selected={folder === name} onPress={() => (folder === name ? setFolderMenu(name) : setFolder(name))} onLongPress={() => setFolderMenu(name)} />
             ))}
           </ScrollView>
+        ) : null}
+        {bringing !== null ? (
+          <View style={styles.bringing} accessibilityLiveRegion="polite">
+            <View style={{ flex: 1, minWidth: 0, gap: space.xs }}>
+              <Text variant="caption" numberOfLines={1}>
+                {t('Bringing in notes: {percent}%', { percent: Math.floor(bringing * 100) })}
+              </Text>
+              <View style={styles.bringingBar}>
+                <View style={[styles.bringingFill, { width: `${Math.floor(bringing * 100)}%` }]} />
+              </View>
+            </View>
+            <Button title={t('Cancel')} kind="secondary" compact onPress={() => stopBringing.current?.abort()} />
+          </View>
         ) : null}
       </View>
       <View style={{ flex: 1 }}>
@@ -1334,6 +1368,25 @@ const makeStyles = (colors: Colors) =>
     search: {
       paddingHorizontal: space.lg,
       paddingBottom: space.sm,
+    },
+    // A file of notes coming in: how far, and Cancel.
+    bringing: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space.md,
+      paddingHorizontal: space.lg,
+      paddingBottom: space.sm,
+    },
+    bringingBar: {
+      height: 4,
+      borderRadius: 2,
+      overflow: 'hidden',
+      backgroundColor: withAlpha(colors.textMuted, 0.3),
+    },
+    bringingFill: {
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: colors.primary,
     },
     compare: {
       flexDirection: 'row',

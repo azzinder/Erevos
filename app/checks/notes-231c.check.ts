@@ -163,7 +163,7 @@ test('many changes at once from a device that changed the note last too: theirs 
 test('the chat: Joplin and Markdown in and out, out only from the space, quick ticks of a locked note sealed in turn', () => {
   const chat = src('components/myself-chat.tsx');
   assert.match(chat, /<IconButton label=\{t\('Joplin and Markdown'\)\}/);
-  assert.match(chat, /await bringNotesFile\(picked\.name, picked\.source, where\.current\)/);
+  assert.match(chat, /await bringNotesFile\(picked\.name, picked\.source, where\.current, \{/);
   assert.match(chat, /\(where\.current\?\.place\.holder \?\? 'space'\) === 'space' \? \(/);
   assert.match(chat, /sealing\.current = sealing\.current\.then\(/);
   const files = src('lib/notes-files.ts');

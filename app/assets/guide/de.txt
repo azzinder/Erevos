@@ -408,7 +408,8 @@ Ein Backup nimmt alles davon mit, Notizen, Fotos, Dateien und Sprachnachrichten,
 - **Joplin und Markdown:** **⤓** oben holt Notizen aus einem Joplin-Export (.jex) oder aus Markdown: eine .md-Datei
   oder eine .zip mit solchen in Ordnern, wie Joplin, Obsidian und andere Notiz-Apps sie speichern. Jede kommt in ihren
   Ordner, in der Reihenfolge, in der sie geschrieben wurde, mit ihren Fotos und Dateien; eine zu lange Notiz wird
-  geteilt, nie gekürzt. **⤓** speichert auch die gezeigten Notizen, alle oder den gewählten Ordner, als .jex für Joplin
+  geteilt, nie gekürzt. Ein Balken zeigt, wie weit es ist, mit **Abbrechen**:
+  angehalten, bleibt nichts von dieser Datei. **⤓** speichert auch die gezeigten Notizen, alle oder den gewählten Ordner, als .jex für Joplin
   oder als .zip mit Markdown, mit ihren Fotos und Dateien, wo du willst: dort ist die Datei außerhalb von Erevos, nicht
   verschlüsselt. Mit PIN gesperrte Notizen und Sprachnachrichten bleiben in Erevos, und die Notizen versteckter Chats
   werden nicht gespeichert. Kompatibel mit Joplin, von niemandem von Joplin gemacht; kein Netz wird benutzt. Geholte Fotos werden wie jedes Foto von Ort, Zeit und Gerät der Aufnahme befreit; ein HEIC kommt als Datei.

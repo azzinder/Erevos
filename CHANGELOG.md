@@ -100,6 +100,9 @@ and 0.1.15 never came out.
 - **Earlier versions of a note on all your devices**: the latest 5 earlier versions of a note now go with it to
   your other linked devices, encrypted, so **Earlier versions** shows them there too. A device with an older Erevos
   keeps only its own. **Earlier versions** also says how long they are kept. Not tried on a phone yet.
+- **Notes from Joplin or Markdown without the app standing still**: a large .zip or .jex now comes in a part at a
+  time, with a bar for how far it is and **Cancel**; stopped, nothing of that file stays. Only as many notes are taken
+  as there is room for. Not tried on a phone yet.
 - **Groups and hidden chats** (#213): once you move a chat into hidden chats, the groups you are in together show
   that member by the name they go by in the group and no longer offer **Add as contact** for them. **Not needed**,
   beside **Add as contact**, does the same for any member by hand, and **Suggest again** undoes either.

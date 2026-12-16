@@ -368,7 +368,8 @@ with chats.
   kept** until you change it. The words each had are among its earlier versions. **Compare the two versions**, in its menu, shows them side by side, the lines the other lacks marked, and **Keep this one** keeps either. With too many changes to join, or too long joined, nothing is cut: the other device's version stays the note, and yours becomes a note of its own right after it. A note locked on one device stays locked: what another changed in it before it heard of the lock goes.
 - **Joplin and Markdown:** **⤓** at the top brings in notes from a Joplin export (.jex) or from Markdown: a .md file,
   or a .zip of them in folders, as Joplin, Obsidian and other notes apps save them. Each comes into its folder, by when
-  it was written, with its photos and files; a note too long for one is split, never cut. **⤓** also saves the notes
+  it was written, with its photos and files; a note too long for one is split, never cut. A bar shows how far it is, with **Cancel**: stopped, nothing of
+  that file stays. **⤓** also saves the notes
   shown, all of them or the folder chosen, as a .jex for Joplin or a .zip of Markdown, with their photos and files, where
   you pick: there the file is outside Erevos, not encrypted. Notes locked with a PIN and voice messages stay in Erevos,
   and the notes of hidden chats are not saved out. Compatible with Joplin, made by no one of it; no network is used. Photos brought in are cleaned of where, when and with what they were taken, as every photo is; a HEIC comes in as a file.

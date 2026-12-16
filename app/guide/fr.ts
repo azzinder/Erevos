@@ -411,7 +411,8 @@ fichiers et messages vocaux, comme pour les discussions.
 - **Joplin et Markdown :** **⤓** en haut importe des notes d’un export Joplin (.jex) ou de Markdown : un fichier .md,
   ou un .zip de ceux-ci en dossiers, comme Joplin, Obsidian et d’autres apps de notes les enregistrent. Chacune va dans
   son dossier, selon quand elle a été écrite, avec ses photos et fichiers ; une note trop longue est partagée, jamais
-  coupée. **⤓** enregistre aussi les notes affichées, toutes ou le dossier choisi, en .jex pour Joplin ou en .zip de
+  coupée. Une barre montre où il en est, avec **Annuler** : arrêté, rien de ce fichier ne
+  reste. **⤓** enregistre aussi les notes affichées, toutes ou le dossier choisi, en .jex pour Joplin ou en .zip de
   Markdown, avec leurs photos et fichiers, là où tu choisis : là, le fichier est hors d’Erevos, non chiffré. Les notes
   verrouillées par un PIN et les messages vocaux restent dans Erevos, et les notes des discussions cachées ne sont pas
   enregistrées dehors. Compatible avec Joplin, sans que personne de Joplin l’ait fait ; aucun réseau n’est utilisé. Les photos importées sont nettoyées de l’endroit, de l’heure et de l’appareil de la prise, comme toute photo ; un HEIC arrive comme fichier.

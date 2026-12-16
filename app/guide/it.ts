@@ -392,7 +392,8 @@ foto, file e messaggi vocali, come per le chat.
 - **Joplin e Markdown:** **⤓** in alto porta dentro note da un’esportazione Joplin (.jex) o da Markdown: un file .md,
   o uno .zip di questi in cartelle, come li salvano Joplin, Obsidian e altre app di note. Ognuna entra nella sua
   cartella, secondo quando è stata scritta, con le sue foto e i suoi file; una nota troppo lunga viene divisa, mai
-  tagliata. **⤓** salva anche le note mostrate, tutte o la cartella scelta, come .jex per Joplin o come .zip di Markdown,
+  tagliata. Una barra mostra a che punto è, con **Annulla**: se si ferma, non resta niente
+  di quel file. **⤓** salva anche le note mostrate, tutte o la cartella scelta, come .jex per Joplin o come .zip di Markdown,
   con le loro foto e i loro file, dove scegli: lì il file è fuori da Erevos, non cifrato. Le note bloccate con un PIN e i
   messaggi vocali restano in Erevos, e le note delle chat nascoste non vengono salvate fuori. Compatibile con Joplin,
   senza che nessuno di Joplin l’abbia fatto; non si usa la rete. Le foto portate dentro vengono ripulite di dove, quando e con cosa sono state scattate, come ogni foto; un HEIC entra come file.

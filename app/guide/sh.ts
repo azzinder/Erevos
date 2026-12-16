@@ -381,7 +381,8 @@ bilješke, fotografije, datoteke i glasovne poruke, kao i kod razgovora.
   **Zadržane dvije verzije** dok je ne promijeniš. Riječi koje je svaki imao su među njenim ranijim verzijama. **Uporedi dvije verzije**, u njenom meniju, prikazuje ih jednu pored druge, s označenim redovima koje druga nema, a **Zadrži ovu** zadržava bilo koju. Ako je promjena previše da se spoje, ili bi spojene bile preduge, ništa se ne siječe: verzija s drugog uređaja ostaje bilješka, a tvoja postaje zasebna bilješka odmah iza nje. Bilješka zaključana na jednom uređaju ostaje zaključana: ono što je drugi u njoj promijenio prije nego što je saznao za zaključavanje se gubi.
 - **Joplin i Markdown:** **⤓** gore unosi bilješke iz Joplin izvoza (.jex) ili iz Markdowna: jedna .md datoteka, ili
   .zip s njima u mapama, kako ih čuvaju Joplin, Obsidian i druge aplikacije za bilješke. Svaka ulazi u svoju mapu, po
-  tome kad je napisana, sa svojim fotografijama i datotekama; predugačka bilješka se dijeli, nikad ne skraćuje. **⤓**
+  tome kad je napisana, sa svojim fotografijama i datotekama; predugačka bilješka se dijeli, nikad ne skraćuje. Traka pokazuje dokle je stiglo, s **Otkaži**:
+  kad se zaustavi, ništa iz te datoteke ne ostaje. **⤓**
   takođe čuva prikazane bilješke, sve ili odabranu mapu, kao .jex za Joplin ili kao .zip s Markdownom, s njihovim
   fotografijama i datotekama, gdje odabereš: tamo je datoteka izvan Erevosa, nešifrovana. Bilješke zaključane PIN-om i
   glasovne poruke ostaju u Erevosu, a bilješke skrivenih razgovora se ne čuvaju vani. Kompatibilno s Joplinom, a da ga

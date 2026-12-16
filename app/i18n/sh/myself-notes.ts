@@ -42,6 +42,8 @@ export const myselfNotes: Record<string, string> = {
   "This file is too large: 200 MB at most.": "Ova datoteka je prevelika: najviše 200 MB.",
   "No notes to save here.": "Ovdje nema bilježaka za čuvanje.",
   "Not brought in. {error}": "Nisu unesene. {error}",
+  "Bringing in notes: {percent}%": "Unose se bilješke: {percent}%",
+  "Stopped. Nothing of that file was brought in.": "Zaustavljeno. Ništa iz te datoteke nije uneseno.",
   "{n} note brought in.": "{n} bilješka unesena.",
   "{n} notes brought in.": "{n} bilješka unesena. | {n} bilješke unesene. | {n} bilježaka uneseno.",
   "{n} photo or file was too large and stayed out.": "{n} fotografija ili datoteka bila je prevelika i ostala je vani.",

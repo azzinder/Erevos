@@ -506,24 +506,87 @@ export function readMarkdown(name: string, text: string, folder?: string, files?
 
 const MIME: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', heic: 'image/heic', pdf: 'application/pdf', txt: 'text/plain', mp3: 'audio/mpeg', m4a: 'audio/mp4', mp4: 'video/mp4' };
 
-/** The notes of a .zip of Markdown files, each in the folder it is in (none at the top); throws NotesFileError if none. */
-export function readMarkdownZip(zip: Uint8Array): NoteIn[] {
-  let all: Record<string, Uint8Array>;
-  // Opened only as far as its files say they are, each MAX_ZIPPED_FILE at most and all MAX_NOTES_FILE: a small zip made to open to more is refused.
+/** How a file being read says how far it is (0 to 1), and stops when `signal` is aborted. */
+export type Reading = { signal?: AbortSignal; progress?: (part: number) => void };
+
+/** A file stopped being read: Cancel was pressed. */
+export class NotesStopped extends Error {}
+
+/** A breath between parts, for the screen to draw and Cancel to be heard; throws NotesStopped once aborted. */
+export async function breathe(signal?: AbortSignal): Promise<void> {
+  await new Promise<void>((done) => setTimeout(done, 0));
+  if (signal?.aborted) throw new NotesStopped('Stopped');
+}
+
+/** How much a zip opens to at once, at most, before a breath (a single larger file is opened whole). */
+export const ZIP_PART = 8 * 1000 * 1000;
+
+// Opened only as far as its files say they are, each MAX_ZIPPED_FILE at most and all MAX_NOTES_FILE: a small zip
+// made to open to more is refused. A file stored as it is is copied whole, whatever it says it opens to; listed
+// many times, each time: the larger counts.
+function sizesOf(zip: Uint8Array): number[] {
+  const sizes: number[] = [];
   let opened = 0;
   try {
-    all = unzipSync(zip, {
+    unzipSync(zip, {
       filter: (file) => {
         if (file.name.endsWith('/')) return false;
-        // A file stored as it is is copied whole, whatever it says it opens to; listed many times, each time: the larger counts.
         const size = Math.max(file.size, file.originalSize);
         if (size > MAX_ZIPPED_FILE || (opened += size) > MAX_NOTES_FILE) throw new NotesFileError('Too large');
-        return true;
+        sizes.push(size);
+        return false;
       },
     });
   } catch (error) {
     throw new NotesFileError(error instanceof NotesFileError ? 'Too large' : 'Not a zip');
   }
+  return sizes;
+}
+
+function unzipped(zip: Uint8Array, from = 0, to = Infinity): Record<string, Uint8Array> {
+  let n = 0;
+  try {
+    return unzipSync(zip, {
+      filter: (file) => {
+        if (file.name.endsWith('/')) return false;
+        const i = n++;
+        return i >= from && i < to;
+      },
+    });
+  } catch {
+    throw new NotesFileError('Not a zip');
+  }
+}
+
+/** The notes of a .zip of Markdown files, each in the folder it is in (none at the top); throws NotesFileError if none. */
+export function readMarkdownZip(zip: Uint8Array): NoteIn[] {
+  sizesOf(zip);
+  return notesOfZip(unzipped(zip));
+}
+
+/**
+ * As readMarkdownZip, opened a part at a time (ZIP_PART) with a breath between, so that the screen goes on
+ * and Cancel is heard; how far it is goes to `reading.progress`. Throws NotesStopped once stopped.
+ */
+export async function readMarkdownZipInParts(zip: Uint8Array, reading: Reading = {}): Promise<NoteIn[]> {
+  const sizes = sizesOf(zip);
+  const total = sizes.reduce((a, b) => a + b, 0) || 1;
+  const all: Record<string, Uint8Array> = {};
+  let done = 0;
+  for (let from = 0; from < sizes.length; ) {
+    let to = from;
+    let part = 0;
+    while (to < sizes.length && (to === from || part + sizes[to] <= ZIP_PART)) part += sizes[to++];
+    Object.assign(all, unzipped(zip, from, to));
+    done += part;
+    from = to;
+    reading.progress?.(done / total);
+    await breathe(reading.signal);
+  }
+  return notesOfZip(all);
+}
+
+function notesOfZip(all: Record<string, Uint8Array>): NoteIn[] {
   const names = Object.keys(all).filter((name) => !name.endsWith('/') && !/(^|\/)(__MACOSX|\.)/.test(name));
   const notes = names.filter((name) => /\.(md|markdown)$/i.test(name));
   if (notes.length === 0) throw new NotesFileError('No Markdown notes in it');

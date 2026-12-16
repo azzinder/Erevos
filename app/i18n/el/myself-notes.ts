@@ -42,6 +42,8 @@ export const myselfNotes: Record<string, string> = {
   "This file is too large: 200 MB at most.": "Το αρχείο είναι πολύ μεγάλο: έως 200 MB.",
   "No notes to save here.": "Δεν υπάρχουν σημειώσεις για αποθήκευση εδώ.",
   "Not brought in. {error}": "Δεν ήρθαν. {error}",
+  "Bringing in notes: {percent}%": "Έρχονται οι σημειώσεις: {percent}%",
+  "Stopped. Nothing of that file was brought in.": "Σταμάτησε. Δεν ήρθε τίποτα από αυτό το αρχείο.",
   "{n} note brought in.": "Ήρθε {n} σημείωση.",
   "{n} notes brought in.": "Ήρθαν {n} σημειώσεις.",
   "{n} photo or file was too large and stayed out.": "{n} φωτογραφία ή αρχείο ήταν πολύ μεγάλο και έμεινε έξω.",

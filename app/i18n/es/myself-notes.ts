@@ -42,6 +42,8 @@ export const myselfNotes: Record<string, string> = {
   "This file is too large: 200 MB at most.": "Este archivo es demasiado grande: 200 MB como máximo.",
   "No notes to save here.": "No hay notas que guardar aquí.",
   "Not brought in. {error}": "No se trajeron. {error}",
+  "Bringing in notes: {percent}%": "Trayendo notas: {percent}%",
+  "Stopped. Nothing of that file was brought in.": "Detenido. No se trajo nada de ese archivo.",
   "{n} note brought in.": "{n} nota traída.",
   "{n} notes brought in.": "{n} notas traídas.",
   "{n} photo or file was too large and stayed out.": "{n} foto o archivo era demasiado grande y quedó fuera.",

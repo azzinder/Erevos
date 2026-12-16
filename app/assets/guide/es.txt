@@ -388,7 +388,8 @@ todo, notas, fotos, archivos y mensajes de voz, como con los chats.
   entre sus versiones anteriores. **Comparar las dos versiones**, en su menú, las muestra una al lado de la otra, marcadas las líneas que le faltan a la otra, y **Quedarme con esta** guarda cualquiera. Con demasiados cambios para unirlos, o demasiado larga unida, no se corta nada: la versión del otro dispositivo sigue siendo la nota, y la tuya pasa a ser una nota aparte justo después. Una nota bloqueada en un dispositivo sigue bloqueada: lo que otro cambió en ella antes de saber del bloqueo se pierde.
 - **Joplin y Markdown:** **⤓** arriba trae notas de una exportación de Joplin (.jex) o de Markdown: un archivo .md, o
   un .zip de ellos en carpetas, como los guardan Joplin, Obsidian y otras apps de notas. Cada una entra en su carpeta,
-  por cuándo se escribió, con sus fotos y archivos; una nota demasiado larga se divide, nunca se corta. **⤓** también
+  por cuándo se escribió, con sus fotos y archivos; una nota demasiado larga se divide, nunca se corta. Una barra muestra cuánto falta, con **Cancelar**:
+  si se detiene, no queda nada de ese archivo. **⤓** también
   guarda las notas que se ven, todas o la carpeta elegida, como .jex para Joplin o como .zip de Markdown, con sus fotos y
   archivos, donde elijas: allí el archivo está fuera de Erevos, sin cifrar. Las notas bloqueadas con un PIN y los
   mensajes de voz se quedan en Erevos, y las notas de los chats ocultos no se guardan fuera. Compatible con Joplin, sin
