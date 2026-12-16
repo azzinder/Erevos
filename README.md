@@ -61,9 +61,9 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 | **With or without internet** | Through a server that reads nothing, through Nostr, or with no internet at all: Bluetooth, Wi-Fi, other Erevos phones that carry the message, encrypted SMS, and LoRa radios (Meshtastic, by Bluetooth or a USB-C cable). Notifications while Erevos is closed come through a UnifiedPush app of your choice. |
 | **Outdoors** | Outings: live location, a map of the members, SOS to everyone, «I'm fine» on a timer and a base phone that bridges LoRa and the internet. Offline maps of roads, paths and peaks from our server, kept encrypted on the phone, a whole country or just an area, and passed from phone to phone on an outing. |
 | **Keep** | The Collection: photos, videos, music and files up to 16 GB, each encrypted with its own key, with players, radio and TV. Erevos's own camera, with Night, Macro, a histogram, Ultra HDR, RAW and Pro, puts what it takes straight into it, never into the phone's gallery, and other camera apps' photos can come in too, encrypted. **Notes** in Chat with myself: lists to tick, a PIN of their own, earlier versions, drawings and handwriting, to and from Joplin and Markdown. **Cards** keep loyalty cards with their barcodes, both sides of an ID card, boarding passes and tickets (.pkpass). Your own Immich server inside the Collection, with its albums, folders and locked photos. Contacts only Erevos sees. |
-| **Control** | One encrypted backup of everything, to a folder or your own server over WebDAV (Nextcloud) or SSH (SFTP), checked after each one, with a restore test and a word when two weeks pass with none. LPHL's server with nothing to type, a server of your own (the program comes with Erevos), or none at all. **My devices** shows this phone and each linked device on its own card, with what goes to it. Voice in words, speak to write and translation, all on the phone. |
+| **Control** | One encrypted backup of everything, to a folder or your own server over WebDAV (Nextcloud) or SSH (SFTP), checked after each one, with a restore test and a word when two weeks pass with none. LPHL's server with nothing to type, a server of your own (the program comes with Erevos), or none at all; the connection to LPHL's servers is post-quantum. **My devices** shows this phone and each linked device on its own card, with what goes to it. Voice in words, speak to write and translation, all on the phone. |
 | **Your look** | Home as a list or as a map of people, each chat in bubbles or as a thread, ready-made looks with glass, the colour of your messages and of theirs, a bottom bar you shape, and **Easy-read view** with large letters and strong colours. |
-| **Everywhere** | Android, iPhone and any browser (the web app), Linux, Windows, macOS and Sailfish OS, and a portable app on a USB stick for Windows and Linux together, locked with your own passphrase. |
+| **Everywhere** | Android, iPhone and any browser (the web app, over HTTPS with a post-quantum key exchange in today's browsers), Linux, Windows, macOS and Sailfish OS, and a portable app on a USB stick for Windows and Linux together, locked with your own passphrase. |
 | **Your whole phone** | On Android Erevos can be your phone, SMS and contacts app too. Plain calls and SMS are marked not encrypted. |
 | **No ads, no trackers** | Free software, built on others' open-source work that is credited in the app. Nobody pays, nothing is collected. |
 
@@ -230,7 +230,7 @@ Of 192 features: Erevos Lite 141, Erevos 176, Erevos+ 190.
 
 | Feature | Lite | Erevos | Erevos+ |
 |---|:-:|:-:|:-:|
-| Through a server that reads nothing <sub>The connection to it post-quantum, with a server as new as the app</sub> | ✓ | ✓ | ✓ |
+| Through a server that reads nothing <sub>The connection to it post-quantum: LPHL's servers already, your own once updated</sub> | ✓ | ✓ | ✓ |
 | Through Nostr, as a backup way or with no server at all | ✓ | ✓ | ✓ |
 | Nearby: Bluetooth, Wi-Fi Aware, Wi-Fi Direct, same Wi-Fi | ✓ | ✓ | ✓ |
 | Other Erevos phones carry the message, encrypted | ✓ | ✓ | ✓ |
@@ -391,7 +391,7 @@ Of 192 features: Erevos Lite 141, Erevos 176, Erevos+ 190.
 | A portable app on a USB stick for Windows and Linux together <sub>Locked with your own passphrase, updates itself from the stick</sub> |  | ✓ | ✓ |
 | macOS |  | ✓ |  |
 | Sailfish OS |  | ✓ |  |
-| iPhone and any browser (web app) |  | ✓ | ✓ |
+| iPhone and any browser (web app) <sub>HTTPS with a post-quantum key exchange from LPHL's server, with today's browsers</sub> |  | ✓ | ✓ |
 | Linked devices, up to 4 <sub>For Lite, the computer runs Erevos</sub> | ✓ | ✓ | ✓ |
 | Updates inside the app, signed only | ✓ | ✓ | ✓ |
 | 8 languages, and the guide in all of them | ✓ | ✓ | ✓ |
