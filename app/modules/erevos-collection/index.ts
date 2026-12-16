@@ -151,10 +151,10 @@ type Native = {
   /** The shared file was sent or left: its chunks and key go. */
   sharedDrop?(id: string): void;
   /**
-   * The words of Send to's encrypting screen, in Erevos's language (`encrypting`, `cancel`), and of
+   * The words of Send to's encrypting screen, in Erevos's language (`encrypting`, `cancel`; `cleaning` while a video from another camera is copied), and of
    * the screen other cameras show what they took with (`reviewKeep`, `reviewClose`, `reviewFailed`). Not in builds before it.
    */
-  setShareTexts?(texts: { encrypting: string; cancel: string; reviewKeep?: string; reviewClose?: string; reviewFailed?: string }): void;
+  setShareTexts?(texts: { encrypting: string; cleaning?: string; cancel: string; reviewKeep?: string; reviewClose?: string; reviewFailed?: string }): void;
   /**
    * Android's own dialog asks the owner to delete from the gallery the original of the photo or
    * video from another camera that the Collection kept just now, by its id (ReviewActivity.kt).

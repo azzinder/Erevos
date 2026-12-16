@@ -28,4 +28,5 @@ export const camera230Text: Record<string, string> = {
   "Step down": "Ένα βήμα κάτω",
   "The photo is in the Collection, but its RAW copy could not be kept.": "Η φωτογραφία είναι στη Συλλογή, αλλά το αντίγραφό της σε RAW δεν μπόρεσε να κρατηθεί.",
   "Erevos could not keep this photo or video. It is still in the gallery.": "Το Erevos δεν μπόρεσε να κρατήσει αυτή τη φωτογραφία ή το βίντεο. Είναι ακόμη στη γκαλερί.",
+  "Removing the place and the phone from the video…": "Αφαιρούνται η τοποθεσία και το τηλέφωνο από το βίντεο…",
 };

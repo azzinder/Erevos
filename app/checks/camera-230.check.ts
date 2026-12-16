@@ -55,7 +55,7 @@ test('what another camera took is cleaned as it is read, and its link in the gal
   const share = read(`${NATIVE}/ShareActivity.kt`);
   assert.match(share, /CleanPhoto\.of\(bytes, 0\)/);
   assert.match(share, /bytes\.fill\(0\)/);
-  assert.match(share, /VideoClean\.of\(this, stream\)/);
+  assert.match(share, /VideoClean\.of\(\n\s*this,\n\s*stream,/);
   assert.match(share, /cleanVideo\?\.delete\(\)/);
   assert.match(share, /clean\?\.bytes\?\.fill\(0\)/);
   assert.match(share, /if \(review != null\) link\.appendQueryParameter\("review", "1"\)/);
@@ -265,4 +265,23 @@ test('every new word is in every language', () => {
     const w = words(lang);
     for (const word of english) assert.ok(w[word], `${lang}: ${word}`);
   }
+});
+
+test('a long video from another camera shows how far its cleaning is, with Cancel, and nothing of a cancelled copy stays (n4)', () => {
+  const clean = read(`${NATIVE}/VideoClean.kt`);
+  assert.match(clean, /told: \(Int\) -> Unit = \{\},\n\s*cancelled: \(\) -> Boolean = \{ false \},/);
+  assert.match(clean, /if \(cancelled\(\)\) throw Cancelled\(\)/);
+  assert.match(clean, /length = maxOf\(length, format\.getLong\(MediaFormat\.KEY_DURATION\)\)/);
+  assert.match(clean, /\} catch \(stop: Cancelled\) \{\n\s*throw stop\n\s*\} catch \(_: Exception\) \{/);
+  // The copy goes whenever it is not whole: cancelled too.
+  assert.match(clean, /if \(!whole\) out\.delete\(\)/);
+  const share = read(`${NATIVE}/ShareActivity.kt`);
+  assert.match(share, /runOnUiThread \{ showProgress\("cleaning"\) \}/);
+  assert.match(share, /told = \{ far -> runOnUiThread \{ tell\(far, VideoClean\.WHOLE\) \} \},\n\s*cancelled = \{ stopped \|\| SharedIn\.panics != panics \},/);
+  assert.match(share, /\} catch \(_: VideoClean\.Cancelled\) \{\n(\s*\/\/.*\n)*\s*return null\n\s*\} \?: return null/);
+  assert.match(share, /runOnUiThread \{ if \(big \|\| bar != null\) showProgress\("encrypting"\) \}/);
+  // Cancel says nothing more: the failure's words only when not stopped.
+  assert.match(share, /if \(!stopped\) \{\n\s*if \(link == null && review != null\) failed\(\) else open\(link\)/);
+  assert.match(share, /listOf\("encrypting", "cleaning", "cancel",/);
+  assert.match(read('lib/share-texts.ts'), /cleaning: t\('Removing the place and the phone from the video…'\)/);
 });

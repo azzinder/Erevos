@@ -16,6 +16,7 @@ and 0.1.15 never came out.
   app can show what it just took (a JPEG photo or a video) with Erevos. Erevos shows that photo or video alone, even over the lock screen;
   **Keep in Erevos, encrypted** cleans it of where it was taken and of the phone, encrypts it into the
   Collection, and then Android asks whether to delete the original from the gallery. Not tried on a phone yet.
+  A long video shows how far it is cleaned and then encrypted, with **Cancel**: cancelled, nothing of it stays and the original stays in the gallery.
 - **Macro and histogram in the camera** (#230): where the phone has a back camera of its own that focuses nearer
   than the main one, a tulip beside the zoom buttons takes it; **More** → **Histogram** shows how bright the picture is before you take it.
   Not tried on a phone yet.

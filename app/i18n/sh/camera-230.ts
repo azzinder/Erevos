@@ -28,4 +28,5 @@ export const camera230Text: Record<string, string> = {
   "Step down": "Korak dolje",
   "The photo is in the Collection, but its RAW copy could not be kept.": "Fotografija je u Zbirci, ali njena RAW kopija nije mogla biti zadržana.",
   "Erevos could not keep this photo or video. It is still in the gallery.": "Erevos nije mogao zadržati ovu fotografiju ili video. Još je u galeriji.",
+  "Removing the place and the phone from the video…": "Uklanjanje mjesta i telefona iz videa…",
 };

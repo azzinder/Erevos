@@ -14,6 +14,7 @@ export function tellShareTexts(): void {
   try {
     collectionNative?.setShareTexts?.({
       encrypting: t('Encrypting it for Erevos…'),
+      cleaning: t('Removing the place and the phone from the video…'),
       cancel: t('Cancel'),
       reviewKeep: t('Keep in Erevos, encrypted'),
       reviewClose: t('Close'),

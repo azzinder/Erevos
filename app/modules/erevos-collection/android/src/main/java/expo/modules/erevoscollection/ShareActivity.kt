@@ -48,6 +48,7 @@ open class ShareActivity : Activity() {
   @Volatile private var stopped = false
   private var bar: ProgressBar? = null
   private var count: TextView? = null
+  private var doing: TextView? = null
 
   // Whether what was handed in is encrypted as soon as this opens: ReviewActivity.kt asks first.
   protected open val takesAtOnce = true
@@ -141,7 +142,19 @@ open class ShareActivity : Activity() {
         mime = "image/jpeg"
         name = jpegName(name)
       } else if (mime.startsWith("video/")) {
-        cleanVideo = VideoClean.of(this, stream) ?: return null
+        // A long video takes a while to copy too: the same screen, with how far, and Cancel (#230 n4).
+        if (size < 0 || size > SHOWN_FROM) runOnUiThread { showProgress("cleaning") }
+        cleanVideo = try {
+          VideoClean.of(
+            this,
+            stream,
+            told = { far -> runOnUiThread { tell(far, VideoClean.WHOLE) } },
+            cancelled = { stopped || SharedIn.panics != panics },
+          )
+        } catch (_: VideoClean.Cancelled) {
+          // Cancel (or the panic button): the copy is already deleted, the original stays.
+          return null
+        } ?: return null
         mime = "video/mp4"
         name = mp4Name(name)
       } else {
@@ -157,7 +170,9 @@ open class ShareActivity : Activity() {
     if (clean != null) size = clean.bytes.size.toLong() else if (cleanVideo != null) size = cleanVideo.length()
     val sealed = try {
       // A file that takes a while: a screen with how far it is, and Cancel.
-      if (size < 0 || size > SHOWN_FROM) runOnUiThread { showProgress() }
+      // After a video's copy its screen stays, saying it is encrypted now, however small the copy.
+      val big = size < 0 || size > SHOWN_FROM
+      runOnUiThread { if (big || bar != null) showProgress("encrypting") }
       input.use {
         Sealer(filesDir).seal(
           Most(it),
@@ -198,10 +213,21 @@ open class ShareActivity : Activity() {
       .build()
   }
 
-  // Over the app shared from, dimmed: what is being done, a bar of how far, and Cancel.
-  private fun showProgress() {
-    if (stopped || isFinishing || bar != null) return
+  // Over the app shared from, dimmed: what is being done, a bar of how far, and Cancel. `what`:
+  // "cleaning" while a video from another camera is copied, then "encrypting", the same screen
+  // with its words changed and its bar from the start again.
+  private fun showProgress(what: String) {
+    if (stopped || isFinishing) return
     val texts = getSharedPreferences(TEXTS, MODE_PRIVATE)
+    val words = texts.getString(what, null) ?: if (what == "cleaning") "Removing the place and the phone from the video…" else "Encrypting it for Erevos…"
+    val shown = bar
+    if (shown != null) {
+      doing?.text = words
+      shown.isIndeterminate = true
+      shown.progress = 0
+      count?.text = ""
+      return
+    }
     val dp = resources.displayMetrics.density
     val card = LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL
@@ -211,16 +237,17 @@ open class ShareActivity : Activity() {
         cornerRadius = 16 * dp
       }
     }
-    card.addView(TextView(this).apply {
-      text = texts.getString("encrypting", null) ?: "Encrypting it for Erevos…"
+    val title = TextView(this).apply {
+      text = words
       setTextColor(Color.WHITE)
       textSize = 17f
-    })
-    val shown = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+    }
+    card.addView(title)
+    val made = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
       isIndeterminate = true
       max = 1000
     }
-    card.addView(shown, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = (16 * dp).toInt() })
+    card.addView(made, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = (16 * dp).toInt() })
     val done = TextView(this).apply {
       setTextColor(Color.rgb(0xb0, 0xb3, 0xbb))
       textSize = 13f
@@ -239,11 +266,13 @@ open class ShareActivity : Activity() {
       addView(card, FrameLayout.LayoutParams((300 * dp).toInt(), FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
     }
     setContentView(screen)
-    bar = shown
+    bar = made
     count = done
+    doing = title
   }
 
-  // How many of the file's pieces are encrypted, of how many it will be (0: not known).
+  // How many of the file's pieces are encrypted, of how many it will be (0: not known); or how far
+  // a video's copy is, in thousandths.
   private fun tell(done: Int, total: Int) {
     val shown = bar ?: return
     if (total > 0) {
@@ -371,7 +400,7 @@ open class ShareActivity : Activity() {
 
     fun keepTexts(context: Context, texts: Map<String, String>) {
       val keep = context.getSharedPreferences(TEXTS, Context.MODE_PRIVATE).edit()
-      for (name in listOf("encrypting", "cancel", "reviewKeep", "reviewClose", "reviewFailed")) texts[name]?.take(200)?.let { keep.putString(name, it) }
+      for (name in listOf("encrypting", "cleaning", "cancel", "reviewKeep", "reviewClose", "reviewFailed")) texts[name]?.take(200)?.let { keep.putString(name, it) }
       keep.apply()
     }
 
