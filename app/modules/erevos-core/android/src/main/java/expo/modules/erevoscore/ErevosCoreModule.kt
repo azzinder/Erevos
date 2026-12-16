@@ -4,6 +4,7 @@
 
 package expo.modules.erevoscore
 
+import com.facebook.react.bridge.ReactContext
 import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -33,7 +34,8 @@ class ErevosCoreModule : Module() {
   private fun ModuleDefinitionBuilder.callFunctions() {
     Function("callFramesCan") { CallFrames.can() }
     AsyncFunction("callFrames") { connection: Int, send: ByteArray, receive: ByteArray ->
-      val context = appContext.reactContext ?: return@AsyncFunction false
+      // expo gives it as a Context; react-native's own, whose modules CallFrames reaches.
+      val context = appContext.reactContext as? ReactContext ?: return@AsyncFunction false
       CallFrames.apply(context, connection, send, receive)
     }
   }
