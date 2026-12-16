@@ -1205,7 +1205,8 @@ sua própria tela não confere nada, e uma foto do código não diz quem vocês 
 **Criptografada · Verificada** (verde): criptografado de ponta a ponta, e você verificou pessoalmente que é a pessoa.
 **Criptografada · Não verificada** (âmbar): criptografado de ponta a ponta, mas o nome sozinho não prova nada até você
 verificar. **Criptografada de ponta a ponta** (verde): uma conversa num dispositivo vinculado, sem
-verificação para mostrar; um grupo diz isso embaixo do nome. {+**Criptografada · Chaves não comparadas** (âmbar):
+verificação para mostrar; um grupo diz isso embaixo do nome. **PQ** ao lado da etiqueta quer dizer que as mensagens da conversa já são também
+pós-quânticas, e um grupo diz **· PQ** embaixo do nome; tocada, a etiqueta diz sim ou não, e por que ainda não. {+**Criptografada · Chaves não comparadas** (âmbar):
 uma conversa XMPP ou Matrix cujas chaves de dispositivos vieram como o servidor as deu. **Só até o servidor** (cinza): uma conversa Matrix ou XMPP sem criptografia de ponta a
 ponta, que o servidor pode ler. }{~**Sem criptografia** (vermelho): SMS, que a operadora pode ler. }Toque na etiqueta
 para ver o que fica escondido de quem; quando diz Não verificada, **Verificar contato** abre o número de segurança.

@@ -2370,6 +2370,27 @@ export class E2E {
     }));
   }
 
+  /**
+   * Whether what this chat sends to a contact is post-quantum now (docs/spqr.md): the conversation it
+   * sends in to their account, and to each of their devices it also goes to, with the post-quantum
+   * ratchet on. false once one of them is not, or this build's core has none; null while it is not
+   * known: no conversation yet, or one that cannot be read now.
+   */
+  async pqWith(identity: string): Promise<boolean | null> {
+    const contact = this.data.contacts.find((c) => c.identity === identity);
+    if (!contact) return null;
+    const sending = [contact.conversations[0], ...(contact.endpoints ?? []).map((way) => way.conversations[0]), contact.direct?.conversations[0]].filter((c): c is string => !!c);
+    if (sending.length === 0) return null;
+    if (!core.canPq()) return false;
+    let known = true;
+    for (const conversation of sending) {
+      const on = await core.pqOn(fromBase64(conversation)).catch(() => null);
+      if (on === false) return false;
+      if (on === null) known = false;
+    }
+    return known ? true : null;
+  }
+
   /** Until when a contact said their phone is open, milliseconds, or 0 if it is not known to be. */
   onlineUntil(identity: string, now = Date.now()): number {
     const until = this.online.get(identity) ?? 0;

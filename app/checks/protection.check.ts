@@ -3,14 +3,15 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 // One protection label in every chat's header, in words and colour (#136), and one set of words for
-// where a message of ours is now.
+// where a message of ours is now. Whether a chat is post-quantum now, by its real state: «PQ» beside
+// the label, and tapped, why or why not; a group says it under its name.
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { PROTECTION_TONE, protectionLabel, protectionTold, whereNow, whereSaysWay, type Protection } from '../lib/protection';
+import { pqTold, PROTECTION_TONE, protectionLabel, protectionTold, whereNow, whereSaysWay, type Protection } from '../lib/protection';
 
 const LEVELS: Protection[] = ['verified', 'unverified', 'unchecked', 'e2e', 'server', 'none'];
 
@@ -71,4 +72,24 @@ test('with «Where the message is, live» on, a message of ours says where it is
   assert.equal(whereWord({ mark: 1 }), 'reached their device');
   assert.equal(whereWord({ mark: 2 }), 'was read');
   assert.deepEqual([0, 1, 2].map(groupWord), ['sent', 'reached all their devices', 'read by all']);
+});
+
+test('post-quantum or not, by the real state: «PQ» only when it is, tapped, why not yet, nothing while not known', () => {
+  assert.deepEqual(pqTold(null, 'Anna'), { good: [], bad: [] });
+  assert.deepEqual(pqTold(undefined, 'Anna'), { good: [], bad: [] });
+  assert.equal(pqTold(true, 'Anna').good.length, 1);
+  assert.equal(pqTold(true, 'Anna').bad.length, 0);
+  assert.match(pqTold(false, 'Anna').bad[0], /^Not post-quantum yet: .*Anna/);
+  const label = readFileSync(new URL('../components/protection-label.tsx', import.meta.url), 'utf8');
+  assert.match(label, /const pqMark = pq === true && !changed && level !== 'server' && level !== 'none';/);
+  assert.match(label, /\{pqMark \? \(/);
+  assert.match(label, /const quantum = pqTold\(pq, name\);/);
+  const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
+  assert.match(chat, /\.pqWith\(selectedIdentity\)/);
+  assert.match(chat, /\}, \[e2e, selectedIdentity, messages\.length, contacts\]\);/);
+  assert.match(chat, /devicesAt=\{selectedDevicesAt\} pq=\{pqNow\} \/>/);
+  // Asked after the screen's last early return, so the hooks keep their order.
+  assert.ok(chat.indexOf('const [selectedPq, setSelectedPq]') > chat.indexOf('const selectedProtection: Protection'));
+  const group = readFileSync(new URL('../components/group-chat.tsx', import.meta.url), 'utf8');
+  assert.match(group, /info\.pq \? t\('Group · encrypted · PQ'\) : t\('Group · encrypted'\)/);
 });

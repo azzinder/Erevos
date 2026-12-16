@@ -7165,6 +7165,22 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // Their devices changed and this phone has not taken it in (#187): the label and a line say so.
   const selectedDevicesAt = selectedIdentity && e2e ? e2e.devicesNew(selectedIdentity) : 0;
 
+  // Whether the open chat's messages are post-quantum now (lib/e2e.ts pqWith), its real state, asked
+  // again as messages come and go: the label says «PQ», and tapped, either way, why.
+  const [selectedPq, setSelectedPq] = useState<{ of: string; pq: boolean | null } | null>(null);
+  useEffect(() => {
+    if (!e2e || !selectedIdentity) return;
+    let on = true;
+    void e2e
+      .pqWith(selectedIdentity)
+      .then((pq) => on && setSelectedPq((was) => (was?.of === selectedIdentity && was.pq === pq ? was : { of: selectedIdentity, pq })))
+      .catch(() => undefined);
+    return () => {
+      on = false;
+    };
+  }, [e2e, selectedIdentity, messages.length, contacts]);
+  const pqNow = selectedPq?.of === selectedIdentity ? selectedPq.pq : null;
+
   // Verify contact: the chat's details, at its safety number and the code to photograph.
   function verifySelected() {
     if (!selectedContact) return;
@@ -8534,7 +8550,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                       <View style={styles.subtitle}>
                         {/* How the chat is protected, as every chat says it (#136); tapped, what that means. */}
                         {!selectedTyping ? (
-                          <ProtectionLabel level={selectedProtection} name={selectedName} short={!!headerSays} onVerify={() => verifySelected()} devicesAt={selectedDevicesAt} />
+                          <ProtectionLabel level={selectedProtection} name={selectedName} short={!!headerSays} onVerify={() => verifySelected()} devicesAt={selectedDevicesAt} pq={pqNow} />
                         ) : null}
                         {selectedOnline ? <View style={[styles.onlineDot, { backgroundColor: colors.success }]} /> : null}
                         {selectedTimer ? <TimerIcon color={colors.textMuted} size={11} /> : null}

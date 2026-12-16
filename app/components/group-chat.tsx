@@ -567,7 +567,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
         ? t('{a} and {b} are typing…', { a: name(writing[0]), b: name(writing[1]) })
         : writing.length > 2
           ? t('{n} are typing…', { n: writing.length })
-        : (pub.caption ?? t('Group · encrypted'));
+        : (pub.caption ?? (info.pq ? t('Group · encrypted · PQ') : t('Group · encrypted')));
   // A row of the thread (components/message-list.tsx), by its place among the rows, the oldest first.
   const drawRow = (row: GroupRow<GroupMessage>, i: number) => {
     const m = row.message;
@@ -678,7 +678,7 @@ export function GroupChat({ id, at, onBack, onLook }: { id: string; at?: string;
           <Pressable
             onPress={openMembers}
             accessibilityRole="button"
-            accessibilityLabel={`${info.name}, ${out || pub.caption || writing.length > 0 ? caption : t('Group · end-to-end encrypted')}`}
+            accessibilityLabel={`${info.name}, ${out || pub.caption || writing.length > 0 ? caption : info.pq ? t('Group · end-to-end encrypted, post-quantum') : t('Group · end-to-end encrypted')}`}
             accessibilityHint={t('Members and settings')}
             style={({ pressed }) => [styles.top, pressed && styles.pressed]}
           >

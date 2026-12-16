@@ -135,9 +135,14 @@ t('two chats whose Erevos read post-quantum messages seal theirs with the post-q
   };
   assert.equal(await pq(alice), false);
   assert.equal(await pq(bob), true);
+  // What each chat's label says (E2E.pqWith): the real state of the conversation it sends in.
+  assert.equal(await alice.e2e.pqWith(added.identity), false);
+  assert.equal(await bob.e2e.pqWith(hello.identity), true);
+  assert.equal(await alice.e2e.pqWith('ab'.repeat(32)), null);
   const answer = await bob.e2e.seal(hello.identity, 'γεια', bob.from);
   assert.equal(message(await alice.e2e.receive(answer.packet)).text, 'γεια');
   assert.equal(await pq(alice), true);
+  assert.equal(await alice.e2e.pqWith(added.identity), true);
   for (let i = 0; i < 25; i++) {
     const toBob = await alice.e2e.seal(added.identity, `a${i}`, alice.from);
     assert.equal(message(await bob.e2e.receive(toBob.packet)).text, `a${i}`);

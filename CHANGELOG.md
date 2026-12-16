@@ -35,6 +35,9 @@ and 0.1.15 never came out.
   it ends, stops or the chat closes; the chat then says **Voice message heard once**. It cannot be forwarded, saved or
   written out in words, it says no length in a group either, and one the phone cannot play stays to hear once. Your
   phone lets go of it once it reached them. An Erevos from before shows it as a sound file. Not tried on a phone yet.
+- **Post-quantum or not, in every chat**: the label under a contact's name adds **PQ** while the chat's messages
+  are post-quantum, as its conversation really is now; tapped, it says so, or why not yet. A group says **· PQ** under
+  its name once it is post-quantum. Calls already said it on their screen. Not tried on a phone yet.
 - **Photos from other cameras into the Collection** (#230): on Android, with the Collection on, another camera
   app can show what it just took (a JPEG photo or a video) with Erevos. Erevos shows that photo or video alone, even over the lock screen;
   **Keep in Erevos, encrypted** cleans it of where it was taken and of the phone, encrypts it into the

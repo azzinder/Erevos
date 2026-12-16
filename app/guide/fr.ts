@@ -1275,7 +1275,8 @@ pas déjà les deux clés.
 est protégée. **Chiffré · Vérifié** (vert) : chiffré de bout en bout, et tu as vérifié en personne que c’est bien la
 personne. **Chiffré · Non vérifié** (orange) : chiffré de bout en bout, mais le nom seul ne prouve rien tant que tu n’as
 pas vérifié. **Chiffré de bout en bout** (vert) : une discussion sur un appareil lié, sans vérification à
-montrer ; un groupe le dit sous son nom. {+**Chiffré · Clés non comparées** (orange) : une discussion XMPP ou Matrix
+montrer ; un groupe le dit sous son nom. **PQ** à côté de l’étiquette veut dire que les messages de la discussion sont aussi
+post-quantiques maintenant, et un groupe dit **· PQ** sous son nom ; touchée, l’étiquette dit l’un ou l’autre, et pourquoi pas encore. {+**Chiffré · Clés non comparées** (orange) : une discussion XMPP ou Matrix
 dont les clés des appareils ont été prises comme le serveur les a données. **Seulement jusqu’au serveur** (gris) : une discussion Matrix ou XMPP sans chiffrement de bout en bout, que
 le serveur peut lire. }{~**Non chiffré** (rouge) : les SMS, que l’opérateur peut lire. }Touche l’étiquette pour voir ce
 qui est caché à qui ; quand elle dit Non vérifié, **Vérifier le contact** ouvre le numéro de sécurité. Maintiens un

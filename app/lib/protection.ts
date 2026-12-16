@@ -66,6 +66,16 @@ export function protectionTold(level: Protection, name: string): { good: string[
   return { good: [], bad: [t('Not encrypted: the phone company can read these messages.')] };
 }
 
+/**
+ * Whether a chat's messages are post-quantum now, as its label says when tapped (lib/e2e.ts pqWith):
+ * a line of what is kept, or of what is not yet and why; nothing while it is not known.
+ */
+export function pqTold(pq: boolean | null | undefined, name: string): { good: string[]; bad: string[] } {
+  if (pq === true) return { good: [t('Post-quantum too: not even a quantum computer built later will open these messages.')], bad: [] };
+  if (pq === false) return { good: [], bad: [t('Not post-quantum yet: it becomes so once {name} has an Erevos new enough, and writes to you. Until then a quantum computer built later could open these messages.', { name })] };
+  return { good: [], bad: [] };
+}
+
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** When their devices changed (#187), as the chat says it: the time today, else the day and time. */
