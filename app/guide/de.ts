@@ -408,7 +408,7 @@ Ein Backup nimmt alles davon mit, Notizen, Fotos, Dateien und Sprachnachrichten,
   voneinander hörten, werden die zwei Änderungen Zeile für Zeile zusammengeführt, auf beiden: etwa ein Kästchen auf dem
   Telefon abgehakt und eine Zeile am Computer hinzugefügt. Wo beide dieselben Zeilen änderten, bleiben beide Fassungen,
   eine nach der anderen, und die Notiz zeigt **Zwei Fassungen behalten**, bis du sie änderst. Die Worte, die jede hatte,
-  sind unter ihren früheren Fassungen. Eine auf einem Gerät gesperrte Notiz bleibt gesperrt: Was ein anderes daran änderte, bevor es von der Sperre wusste, geht verloren.
+  sind unter ihren früheren Fassungen. **Die zwei Fassungen vergleichen** in ihrem Menü zeigt sie nebeneinander, die Zeilen markiert, die der anderen fehlen, und **Diese behalten** behält eine davon. Sind es zu viele Änderungen zum Zusammenführen, oder würde es zu lang, wird nichts abgeschnitten: Die Fassung des anderen Geräts bleibt die Notiz, und deine wird eine eigene Notiz direkt danach. Eine auf einem Gerät gesperrte Notiz bleibt gesperrt: Was ein anderes daran änderte, bevor es von der Sperre wusste, geht verloren.
 - **Joplin und Markdown:** **⤓** oben holt Notizen aus einem Joplin-Export (.jex) oder aus Markdown: eine .md-Datei
   oder eine .zip mit solchen in Ordnern, wie Joplin, Obsidian und andere Notiz-Apps sie speichern. Jede kommt in ihren
   Ordner, in der Reihenfolge, in der sie geschrieben wurde, mit ihren Fotos und Dateien; eine zu lange Notiz wird

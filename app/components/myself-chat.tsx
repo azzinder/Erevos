@@ -26,6 +26,7 @@ import { DRAW_H, drawingName, drawingSvg, unpackDrawing } from '../lib/drawing';
 import type { Stroke } from '../lib/sketch';
 import { svgImage } from '../lib/sticker-image';
 import { lockWords, openWords, sealAgain, type NotePin } from '../lib/note-pin';
+import { baseOf } from '../lib/note-merge';
 import { noteHas, toggleCheck } from '../lib/note-text';
 import { MAX_VOICE_MS, MIN_VOICE_MS, voiceDuration } from '../lib/voice';
 import { cleanFileName, cleanMime, mimeOf, type FileKind, type FileMeta, type FileRef } from '../lock/attachment-files';
@@ -179,6 +180,9 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
   // A note's earlier versions on this device, and the one looked at.
   const [versions, setVersions] = useState<{ note: Note; list: NoteVersion[] } | null>(null);
   const [version, setVersion] = useState<NoteVersion | null>(null);
+  // A note whose words two devices changed differently: the two versions side by side; null for one no longer kept here.
+  // `apart`: the two were too many changes to join, and the other is the note before this one (lock/myself-data.ts).
+  const [comparing, setComparing] = useState<{ note: Note; ours: string | null; theirs: string | null; apart: boolean } | null>(null);
   const [quality, setQuality] = useState<PhotoQuality>(90);
   const [playing, setPlaying] = useState<string | null>(null);
   const [played, setPlayed] = useState(0);
@@ -695,10 +699,23 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
     }
   }
 
+  // The two versions a note was joined from (Note.kv), from its words and its versions here.
+  async function showCompare(note: Note) {
+    if (!note.kv) return;
+    try {
+      const list = await versionsOf(note.id, where.current);
+      const find = (print: string) => (baseOf(note.text) === print ? note.text : ([...list].reverse().find((v) => baseOf(v.text) === print)?.text ?? null));
+      setComparing({ note, ours: find(note.kv[0]), theirs: find(note.kv[1]), apart: baseOf(note.text) === note.kv[0] });
+    } catch (error) {
+      say(t('Cannot read your notes. {error}', { error: errorText(error) }), true);
+    }
+  }
+
   // An earlier version put back: the words now go among the versions in its place.
   async function putBack(note: Note, text: string) {
     setVersion(null);
     setVersions(null);
+    setComparing(null);
     try {
       const changed = await changeWords(note.id, text, true, where.current);
       say(changed ? t('Changed.') : t('This note is gone.'), !changed);
@@ -769,6 +786,7 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
     // Out of Erevos only from the space, as the notes' files are: never a hidden place's.
     if (note.d && !at) actions.push({ title: t('Save as a picture'), onPress: () => void saveDrawing(note) });
     if (!note.pin) actions.push({ title: note.d ? t('Words with the drawing') : t('Edit'), onPress: () => setEditing({ id: note.id, text: note.text, bare: Boolean(note.file || note.voice || note.d) }) });
+    if (!note.pin && note.k && note.kv) actions.push({ title: t('Compare the two versions'), onPress: () => void showCompare(note) });
     if (!note.pin && note.text) actions.push({ title: t('Earlier versions'), onPress: () => void showVersions(note) });
     if (!note.pin && note.text && !note.file && !note.voice && !note.d) actions.push({ title: t('Lock with a PIN'), onPress: () => setLocking(note) });
     if (note.file && !note.file.from) actions.push({ title: t('Open'), onPress: () => setViewing(note.file!) });
@@ -1105,6 +1123,43 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
         {version ? <NoteText text={version.text} ink={{ color: colors.text }} /> : null}
         {version && versions ? <Button title={t('Put this version back')} onPress={() => void putBack(versions.note, version.text)} /> : null}
       </Sheet>
+      <Sheet visible={comparing !== null} onClose={() => setComparing(null)} title={t('The two versions')}>
+        <Text variant="caption" tone="muted">
+          {t('This device and another changed the same lines differently. Marked: the lines the other version does not have.')}
+        </Text>
+        {comparing ? (
+          <View style={styles.compare}>
+            {[
+              { label: t('Changed here'), text: comparing.ours, other: comparing.theirs },
+              { label: t('Changed on another device'), text: comparing.theirs, other: comparing.ours },
+            ].map((side) => {
+              const others = new Set((side.other ?? '').split('\n'));
+              return (
+                <View key={side.label} style={styles.compareSide}>
+                  <Text variant="bodyStrong">{side.label}</Text>
+                  {side.text === null ? (
+                    <Text tone="muted">{t('No longer kept on this device.')}</Text>
+                  ) : (
+                    <ScrollView nestedScrollEnabled style={styles.compareText}>
+                      {side.text.split('\n').map((line, i) => (
+                        <Text key={i} style={side.other !== null && !others.has(line) ? { backgroundColor: withAlpha(colors.primary, 0.22) } : undefined}>
+                          {line || ' '}
+                        </Text>
+                      ))}
+                    </ScrollView>
+                  )}
+                  {side.text !== null && !comparing.apart ? <Button title={t('Keep this one')} kind="secondary" onPress={() => void putBack(comparing.note, side.text!)} /> : null}
+                </View>
+              );
+            })}
+          </View>
+        ) : null}
+        {comparing?.apart ? (
+          <Text variant="caption" tone="muted">
+            {t('Too many changes to join: the other version is the note just before this one. Delete the one you do not need.')}
+          </Text>
+        ) : null}
+      </Sheet>
       <RemindSheet note={remindFor} onPick={(note, at) => void setReminder(note, at)} onClose={() => setRemindFor(null)} />
       <Sheet visible={moving !== null} onClose={() => setMoving(null)} title={t('Which folder?')}>
         {moving ? (
@@ -1276,6 +1331,18 @@ const makeStyles = (colors: Colors) =>
     search: {
       paddingHorizontal: space.lg,
       paddingBottom: space.sm,
+    },
+    compare: {
+      flexDirection: 'row',
+      gap: space.sm,
+    },
+    compareSide: {
+      flex: 1,
+      minWidth: 0,
+      gap: space.xs,
+    },
+    compareText: {
+      maxHeight: 360,
     },
     version: {
       gap: 2,

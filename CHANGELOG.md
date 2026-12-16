@@ -94,6 +94,9 @@ and 0.1.15 never came out.
   **End-to-end encrypted, post-quantum**; with an older Erevos on the other side it says **not post-quantum**,
   and the call goes as before. A group call in a post-quantum group is post-quantum too. The picture then goes
   as VP8. Not tried on a phone yet.
+- **Two versions of a note, side by side**: a note two devices changed differently, marked **Two versions kept**,
+  has **Compare the two versions** in its menu: the two side by side, the lines the other lacks marked, and **Keep
+  this one** under each. Not tried on a phone yet.
 - **Groups and hidden chats** (#213): once you move a chat into hidden chats, the groups you are in together show
   that member by the name they go by in the group and no longer offer **Add as contact** for them. **Not needed**,
   beside **Add as contact**, does the same for any member by hand, and **Suggest again** undoes either.

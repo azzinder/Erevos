@@ -64,4 +64,12 @@ export const myselfNotes: Record<string, string> = {
   "Words with the drawing": "Κείμενο της ζωγραφιάς",
   "Your drawings fill all the room there is. Delete some to make room.": "Οι ζωγραφιές σου γέμισαν όλο τον χώρο που υπάρχει. Σβήσε κάποιες για να κάνεις χώρο.",
   "The note was deleted meanwhile on another device: your drawing is kept as a new note.": "Η σημείωση σβήστηκε στο μεταξύ σε άλλη συσκευή: η ζωγραφιά σου κρατήθηκε ως νέα σημείωση.",
+  "Compare the two versions": "Σύγκρινε τις δύο εκδοχές",
+  "The two versions": "Οι δύο εκδοχές",
+  "This device and another changed the same lines differently. Marked: the lines the other version does not have.": "Αυτή η συσκευή και μια άλλη άλλαξαν τις ίδιες γραμμές διαφορετικά. Σημειωμένες: οι γραμμές που δεν έχει η άλλη εκδοχή.",
+  "Changed here": "Αλλαγή εδώ",
+  "Changed on another device": "Αλλαγή σε άλλη συσκευή",
+  "No longer kept on this device.": "Δεν κρατιέται πια σε αυτή τη συσκευή.",
+  "Keep this one": "Κράτα αυτή",
+  "Too many changes to join: the other version is the note just before this one. Delete the one you do not need.": "Πολλές αλλαγές για να ενωθούν: η άλλη εκδοχή είναι η σημείωση ακριβώς πριν από αυτή. Σβήσε όποια δεν χρειάζεσαι.",
 };

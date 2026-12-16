@@ -182,3 +182,17 @@ test('a note changed all over on two devices: theirs stays the note, ours a note
   assert.equal(again?.k, undefined);
   assert.equal(again?.kv, undefined);
 });
+
+test('the chat: Compare the two versions shows them side by side, the lines the other lacks marked, Keep this one', async () => {
+  const { readFileSync } = await import('node:fs');
+  const chat = readFileSync(new URL('../components/myself-chat.tsx', import.meta.url), 'utf8');
+  assert.match(chat, /if \(!note\.pin && note\.k && note\.kv\) actions\.push\(\{ title: t\('Compare the two versions'\)/);
+  // From its words and its versions here, by the fingerprints it keeps.
+  assert.match(chat, /setComparing\(\{ note, ours: find\(note\.kv\[0\]\), theirs: find\(note\.kv\[1\]\), apart: baseOf\(note\.text\) === note\.kv\[0\] \}\)/);
+  // Side by side: one row of two columns, each as wide.
+  assert.match(chat, /compare: \{\n\s+flexDirection: 'row',/);
+  assert.match(chat, /compareSide: \{\n\s+flex: 1,\n\s+minWidth: 0,/);
+  assert.match(chat, /side\.other !== null && !others\.has\(line\) \? \{ backgroundColor: withAlpha\(colors\.primary, 0\.22\) \}/);
+  // Keep this one puts that version back, as Earlier versions does; not for two notes set apart.
+  assert.match(chat, /side\.text !== null && !comparing\.apart \? <Button title=\{t\('Keep this one'\)\}[^\n]*putBack\(comparing\.note, side\.text!\)/);
+});

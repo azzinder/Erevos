@@ -406,7 +406,7 @@ fichiers et messages vocaux, comme pour les discussions.
   ne s’entendent, les deux changements sont réunis ligne par ligne, sur les deux : une case cochée sur le téléphone et
   une ligne ajoutée sur l’ordinateur, par exemple. Là où les deux ont changé les mêmes lignes, les deux versions
   restent, l’une après l’autre, et la note affiche **Deux versions gardées** jusqu’à ce que tu la modifies. Les mots de
-  chacune sont parmi ses versions précédentes. Une note verrouillée sur un appareil reste verrouillée : ce qu’un autre y a changé avant d’apprendre le verrou est perdu.
+  chacune sont parmi ses versions précédentes. **Comparer les deux versions**, dans son menu, les montre côte à côte, les lignes qui manquent à l’autre marquées, et **Garder celle-ci** garde l’une ou l’autre. Avec trop de changements pour les réunir, ou trop longue une fois réunie, rien n’est coupé : la version de l’autre appareil reste la note, et la tienne devient une note à part juste après. Une note verrouillée sur un appareil reste verrouillée : ce qu’un autre y a changé avant d’apprendre le verrou est perdu.
 - **Joplin et Markdown :** **⤓** en haut importe des notes d’un export Joplin (.jex) ou de Markdown : un fichier .md,
   ou un .zip de ceux-ci en dossiers, comme Joplin, Obsidian et d’autres apps de notes les enregistrent. Chacune va dans
   son dossier, selon quand elle a été écrite, avec ses photos et fichiers ; une note trop longue est partagée, jamais

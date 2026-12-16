@@ -384,7 +384,7 @@ todo, notas, fotos, archivos y mensajes de voz, como con los chats.
   supieran uno del otro, los dos cambios se unen línea por línea, en ambos: una casilla marcada en el teléfono y una
   línea añadida en el ordenador, por ejemplo. Donde los dos cambiaron las mismas líneas, quedan las dos versiones, una
   tras otra, y la nota dice **Se guardaron dos versiones** hasta que la cambies. Las palabras que tenía cada uno están
-  entre sus versiones anteriores. Una nota bloqueada en un dispositivo sigue bloqueada: lo que otro cambió en ella antes de saber del bloqueo se pierde.
+  entre sus versiones anteriores. **Comparar las dos versiones**, en su menú, las muestra una al lado de la otra, marcadas las líneas que le faltan a la otra, y **Quedarme con esta** guarda cualquiera. Con demasiados cambios para unirlos, o demasiado larga unida, no se corta nada: la versión del otro dispositivo sigue siendo la nota, y la tuya pasa a ser una nota aparte justo después. Una nota bloqueada en un dispositivo sigue bloqueada: lo que otro cambió en ella antes de saber del bloqueo se pierde.
 - **Joplin y Markdown:** **⤓** arriba trae notas de una exportación de Joplin (.jex) o de Markdown: un archivo .md, o
   un .zip de ellos en carpetas, como los guardan Joplin, Obsidian y otras apps de notas. Cada una entra en su carpeta,
   por cuándo se escribió, con sus fotos y archivos; una nota demasiado larga se divide, nunca se corta. **⤓** también

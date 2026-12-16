@@ -391,7 +391,7 @@ conversas.
   um saber do outro, as duas mudanças são unidas linha por linha, nos dois: uma caixa marcada no celular e uma linha
   adicionada no computador, por exemplo. Onde os dois mudaram as mesmas linhas, as duas versões ficam, uma depois da
   outra, e a nota diz **Duas versões mantidas** até você alterá-la. As palavras que cada um tinha estão entre as versões
-  anteriores dela. Uma nota bloqueada em um dispositivo continua bloqueada: o que outro mudou nela antes de saber do bloqueio se perde.
+  anteriores dela. **Comparar as duas versões**, no menu dela, mostra as duas lado a lado, marcadas as linhas que faltam à outra, e **Ficar com esta** fica com qualquer uma. Com mudanças demais para juntar, ou longa demais depois de juntar, nada é cortado: a versão do outro dispositivo continua sendo a nota, e a sua vira uma nota à parte logo depois. Uma nota bloqueada em um dispositivo continua bloqueada: o que outro mudou nela antes de saber do bloqueio se perde.
 - **Joplin e Markdown:** **⤓** no alto traz notas de uma exportação do Joplin (.jex) ou de Markdown: um arquivo .md, ou
   um .zip deles em pastas, como o Joplin, o Obsidian e outros apps de notas os salvam. Cada uma entra na sua pasta, pela
   hora em que foi escrita, com suas fotos e arquivos; uma nota longa demais é dividida, nunca cortada. **⤓** também salva

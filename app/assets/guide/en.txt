@@ -359,7 +359,7 @@ with chats.
 - **Changed on two devices:** when the same note was changed on two of your linked devices before they heard of each
   other, the two changes are joined line by line, on both: a box ticked on the phone and a line added on the computer,
   say. Where both changed the same lines, both versions stay, one after the other, and the note says **Two versions
-  kept** until you change it. The words each had are among its earlier versions. A note locked on one device stays locked: what another changed in it before it heard of the lock goes.
+  kept** until you change it. The words each had are among its earlier versions. **Compare the two versions**, in its menu, shows them side by side, the lines the other lacks marked, and **Keep this one** keeps either. With too many changes to join, or too long joined, nothing is cut: the other device's version stays the note, and yours becomes a note of its own right after it. A note locked on one device stays locked: what another changed in it before it heard of the lock goes.
 - **Joplin and Markdown:** **⤓** at the top brings in notes from a Joplin export (.jex) or from Markdown: a .md file,
   or a .zip of them in folders, as Joplin, Obsidian and other notes apps save them. Each comes into its folder, by when
   it was written, with its photos and files; a note too long for one is split, never cut. **⤓** also saves the notes

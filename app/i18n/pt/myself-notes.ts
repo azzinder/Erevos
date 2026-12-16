@@ -64,4 +64,12 @@ export const myselfNotes: Record<string, string> = {
   "Words with the drawing": "Texto do desenho",
   "Your drawings fill all the room there is. Delete some to make room.": "Seus desenhos ocupam todo o espaço que há. Apague alguns para abrir espaço.",
   "The note was deleted meanwhile on another device: your drawing is kept as a new note.": "A nota foi apagada nesse meio-tempo em outro aparelho: seu desenho foi guardado como uma nota nova.",
+  "Compare the two versions": "Comparar as duas versões",
+  "The two versions": "As duas versões",
+  "This device and another changed the same lines differently. Marked: the lines the other version does not have.": "Este dispositivo e outro mudaram as mesmas linhas de forma diferente. Marcadas: as linhas que a outra versão não tem.",
+  "Changed here": "Mudada aqui",
+  "Changed on another device": "Mudada em outro dispositivo",
+  "No longer kept on this device.": "Não fica mais guardada neste dispositivo.",
+  "Keep this one": "Ficar com esta",
+  "Too many changes to join: the other version is the note just before this one. Delete the one you do not need.": "Mudanças demais para juntar: a outra versão é a nota logo antes desta. Apague a que não precisar.",
 };

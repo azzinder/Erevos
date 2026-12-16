@@ -64,4 +64,12 @@ export const myselfNotes: Record<string, string> = {
   "Words with the drawing": "Tekst crteža",
   "Your drawings fill all the room there is. Delete some to make room.": "Tvoji crteži zauzimaju sav prostor koji postoji. Obriši neke da napraviš mjesta.",
   "The note was deleted meanwhile on another device: your drawing is kept as a new note.": "Bilješka je u međuvremenu obrisana na drugom uređaju: tvoj crtež je sačuvan kao nova bilješka.",
+  "Compare the two versions": "Uporedi dvije verzije",
+  "The two versions": "Dvije verzije",
+  "This device and another changed the same lines differently. Marked: the lines the other version does not have.": "Ovaj uređaj i drugi promijenili su iste redove različito. Označeni: redovi koje druga verzija nema.",
+  "Changed here": "Promijenjeno ovdje",
+  "Changed on another device": "Promijenjeno na drugom uređaju",
+  "No longer kept on this device.": "Više se ne čuva na ovom uređaju.",
+  "Keep this one": "Zadrži ovu",
+  "Too many changes to join: the other version is the note just before this one. Delete the one you do not need.": "Previše promjena da se spoje: druga verzija je bilješka tačno prije ove. Obrišite onu koja vam ne treba.",
 };

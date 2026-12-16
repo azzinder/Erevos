@@ -377,7 +377,7 @@ bilješke, fotografije, datoteke i glasovne poruke, kao i kod razgovora.
 - **Promijenjena na dva uređaja:** kad je ista bilješka promijenjena na dva tvoja povezana uređaja prije nego što su
   čuli jedan za drugog, dvije promjene se spajaju red po red, na oba: na primjer kvadratić označen na telefonu i red
   dodat na računaru. Gdje su oba promijenila iste redove, ostaju obje verzije, jedna za drugom, i bilješka piše
-  **Zadržane dvije verzije** dok je ne promijeniš. Riječi koje je svaki imao su među njenim ranijim verzijama. Bilješka zaključana na jednom uređaju ostaje zaključana: ono što je drugi u njoj promijenio prije nego što je saznao za zaključavanje se gubi.
+  **Zadržane dvije verzije** dok je ne promijeniš. Riječi koje je svaki imao su među njenim ranijim verzijama. **Uporedi dvije verzije**, u njenom meniju, prikazuje ih jednu pored druge, s označenim redovima koje druga nema, a **Zadrži ovu** zadržava bilo koju. Ako je promjena previše da se spoje, ili bi spojene bile preduge, ništa se ne siječe: verzija s drugog uređaja ostaje bilješka, a tvoja postaje zasebna bilješka odmah iza nje. Bilješka zaključana na jednom uređaju ostaje zaključana: ono što je drugi u njoj promijenio prije nego što je saznao za zaključavanje se gubi.
 - **Joplin i Markdown:** **⤓** gore unosi bilješke iz Joplin izvoza (.jex) ili iz Markdowna: jedna .md datoteka, ili
   .zip s njima u mapama, kako ih čuvaju Joplin, Obsidian i druge aplikacije za bilješke. Svaka ulazi u svoju mapu, po
   tome kad je napisana, sa svojim fotografijama i datotekama; predugačka bilješka se dijeli, nikad ne skraćuje. **⤓**

@@ -387,7 +387,7 @@ foto, file e messaggi vocali, come per le chat.
   che si sentissero, le due modifiche si uniscono riga per riga, su entrambi: una casella spuntata sul telefono e una
   riga aggiunta sul computer, per esempio. Dove entrambi hanno cambiato le stesse righe, restano le due versioni, una
   dopo l’altra, e la nota dice **Tenute due versioni** finché non la cambi. Le parole di ciascuno sono tra le sue
-  versioni precedenti. Una nota bloccata su un dispositivo resta bloccata: ciò che un altro vi ha cambiato prima di sapere del blocco va perso.
+  versioni precedenti. **Confronta le due versioni**, nel suo menu, le mostra fianco a fianco, evidenziate le righe che mancano all’altra, e **Tieni questa** tiene l’una o l’altra. Con troppe modifiche per unirle, o troppo lunga una volta unita, non si taglia nulla: la versione dell’altro dispositivo resta la nota, e la tua diventa una nota a sé subito dopo. Una nota bloccata su un dispositivo resta bloccata: ciò che un altro vi ha cambiato prima di sapere del blocco va perso.
 - **Joplin e Markdown:** **⤓** in alto porta dentro note da un’esportazione Joplin (.jex) o da Markdown: un file .md,
   o uno .zip di questi in cartelle, come li salvano Joplin, Obsidian e altre app di note. Ognuna entra nella sua
   cartella, secondo quando è stata scritta, con le sue foto e i suoi file; una nota troppo lunga viene divisa, mai
