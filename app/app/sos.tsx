@@ -194,6 +194,16 @@ export default function SosScreen() {
         </Row>
       </Card>
 
+      <SectionTitle title={t('From the panic password')} />
+      <Card>
+        <Text variant="caption" tone="muted">
+          {t('A panic password set while this space is open sends this SOS too, quietly, before it wipes Erevos, with where Erevos last found you in the last 6 hours, if it did. Erevos makes it ready beforehand, as you use this space. Set it under Panic button.')}
+        </Text>
+        <Text variant="caption" tone="muted">
+          {t('With Erevos locked, Tor does not run: in a space set to go through Tor, and for chats set to “Through Tor”, the panic password sends nothing. The SOS says when the phone was where it says.')}
+        </Text>
+      </Card>
+
       {Platform.OS === 'android' ? (
         <>
           <SectionTitle title={t('When an SOS comes to you')} />

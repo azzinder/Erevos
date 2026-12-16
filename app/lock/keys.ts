@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { fromHex, randomBytes, toHex } from '../lib/crypto';
+import { forgetFoundPlace } from '../lib/place-last';
 
 import { clearSlot, getSlot, setSlot, type SlotStore } from './slots';
 
@@ -53,5 +54,7 @@ export function currentSpace(): { space: number; key: Uint8Array } {
 }
 
 export function setCurrentSpace(space: number | null, key?: Uint8Array): void {
+  // Where the phone was found stays with the space it was found in (lib/place-last.ts).
+  if (current?.space !== (space === null || !key ? undefined : space)) forgetFoundPlace();
   current = space === null || !key ? null : { space, key };
 }

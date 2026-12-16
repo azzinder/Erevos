@@ -15,3 +15,8 @@ export function alarmIdOf(what: string): number {
   alarmIds.set(what, id);
   return id;
 }
+
+/** Forgets who the notices were about, as the space closes: its notices go with it (LivePlace.kt alarmsGone). */
+export function forgetAlarmIds(): void {
+  alarmIds.clear();
+}

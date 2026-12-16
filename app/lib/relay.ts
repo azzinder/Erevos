@@ -401,6 +401,21 @@ export function onTorWay(listener: () => void): () => void {
   };
 }
 
+const chatTorListeners = new Set<() => void>();
+
+/** A chat was set to go through Tor, or no longer (lib/e2e.ts setTor): those listening hear it. */
+export function chatTorChanged(): void {
+  chatTorListeners.forEach((listener) => listener());
+}
+
+/** Calls `listener` each time a chat is set to go through Tor, or no longer. Returns how to stop. */
+export function onChatTor(listener: () => void): () => void {
+  chatTorListeners.add(listener);
+  return () => {
+    chatTorListeners.delete(listener);
+  };
+}
+
 const torReadyListeners = new Set<() => void>();
 
 /** Whether Tor is ready, as lib/tor.ts last found: until it is, the way 'messages' goes straight. */

@@ -316,10 +316,11 @@ t('the panic password wipes from the lock screen, opens nothing, and its entry l
   // It must open no space.
   await assert.rejects(setPanicPassword('real-1111'), SamePasswordError);
   await assert.rejects(setPanicPassword('decoy-2222'), SamePasswordError);
-  await setPanicPassword('panic-9999');
+  const panicKey = await setPanicPassword('panic-9999');
   assert.equal(shapeOf(), unset, 'set, it is shaped as when it was not');
   const c = await loadLockConfig();
-  await assert.rejects(unlock(c, 'panic-9999'), PanicPasswordError);
+  // Typed, it gives the key its entry holds, which opens what the spaces sealed for it (lock/panic-sends.ts).
+  await assert.rejects(unlock(c, 'panic-9999'), (error: unknown) => error instanceof PanicPasswordError && Buffer.from(error.key).equals(Buffer.from(panicKey)));
   assert.equal((await unlock(c, 'real-1111'))?.space, 0);
   assert.equal((await unlock(c, 'decoy-2222'))?.space, 1);
   assert.equal(await unlock(c, 'wrong-0000'), null);

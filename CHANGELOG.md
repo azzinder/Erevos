@@ -24,12 +24,22 @@ and 0.1.15 never came out.
   alarm, once a minute at most for the same contact, even with the ringer silent, and through Do Not Disturb once the
   owner lets the channel **Erevos: someone needs you** through in Android's settings; not for a hidden chat's
   contact. Not tried on a phone yet.
+- **The panic password sends your SOS first** (Settings → Privacy and security → Panic button → Panic password): typed
+  on the lock screen, before Erevos wipes itself, it quietly sends, for a few seconds at most, what the space open as it
+  was set made ready for it: the SOS to its contacts, with where Erevos last found you in the last 6 hours, and the
+  asks to delete the chats chosen under **Also on their phones**. A locked space cannot seal anything, so each space
+  seals these beforehand, every 12 hours as it is used and again after a change, to a key only the panic password's
+  entry opens; every space does so alike, so nothing shows whether a panic password is set, or where. The SOS rings
+  as one and shows on a map, and says when the phone was where it says. With Erevos locked Tor does not run: a space
+  set to go through Tor, and chats set to **Through Tor**, send nothing then. Once the space or a chat chosen is set to go
+  otherwise through Tor, what was sealed is emptied at once and sealed again at the next look. A chat's keys spent on this are counted,
+  and it is not sealed again past 800 of them before a message of yours to them goes. Not tried on a phone yet.
 - **Panic button deletes chosen chats on the other side too**: under **Also on their phones** on the panic screen,
   choose chats; as **Wipe everything now** wipes, Erevos first asks those contacts' phones to delete the messages of
   their chat with you, as **Delete messages** → **Both phones** does, and waits a few seconds at most. A phone that is
   off deletes them when it next looks at the server; with no way to the server then, the ask does not go and is not
-  tried again. Only from the button, not from a panic app or the panic password; hidden chats cannot be chosen. Not
-  tried on a phone yet.
+  tried again. The panic password asks too, with what was made ready for it; a panic app does not. Hidden chats cannot
+  be chosen. Not tried on a phone yet.
 - **Voice message to hear once**: under **+**, **Voice to hear once** sends your next voice message, in a contact's
   chat or a group, to be heard once: it shows no length and no wave, plays once on their phone and is deleted there as
   it ends, stops or the chat closes; the chat then says **Voice message heard once**. It cannot be forwarded, saved or

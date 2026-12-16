@@ -199,10 +199,17 @@ export async function preparePanicPassword(): Promise<void> {
   await loadPanicSlot((await loadLockConfig()).iter);
 }
 
-/** Typed on the lock screen, the panic password: wipe Erevos now (lib/panic.ts wipeNow). */
+/**
+ * Typed on the lock screen, the panic password: wipe Erevos now (lib/panic.ts wipeNow), after
+ * sending what the spaces sealed for it beforehand (lock/panic-sends.ts). `key`: the panic
+ * password's own key, the one its entry holds, which opens that.
+ */
 export class PanicPasswordError extends Error {
-  constructor() {
+  readonly key: Uint8Array;
+
+  constructor(key: Uint8Array) {
     super('panicPassword');
+    this.key = key;
   }
 }
 
@@ -264,17 +271,22 @@ function openSlot(config: LockConfig, index: number, keys: SlotKeys): Uint8Array
 // match, counting: throws LockedOutError while wrong passwords have made it wait, counts a miss
 // as one more and a hit as the end of the count. Every comparison with the slots goes through
 // here, since each one would tell whether a password opens some space.
-// The panic password is checked with the slots, as one more (`panic`: it was the one typed).
-async function countedMatch(config: LockConfig, password: string, now: number): Promise<{ index: number; keys: SlotKeys | null; panic: boolean }> {
+// The panic password is checked with the slots, as one more (`panic`: it was the one typed, with
+// the key its entry holds).
+async function countedMatch(config: LockConfig, password: string, now: number): Promise<{ index: number; keys: SlotKeys | null; panic: Uint8Array | null }> {
+  let panicSlot: Slot | null = null;
   // One at a time, counted before the slow keys are made (tries.ts countedCheck).
   const result = await countedCheck(
     KEY_TRIES,
     now,
-    async () => match({ ...config, slots: [...config.slots, await loadPanicSlot(config.iter)] }, password),
+    async () => {
+      panicSlot = await loadPanicSlot(config.iter);
+      return match({ ...config, slots: [...config.slots, panicSlot] }, password);
+    },
     (found) => found.index >= 0,
   );
-  const panic = result.index === config.slots.length;
-  return panic ? { index: -1, keys: null, panic } : { ...result, panic };
+  if (result.index === config.slots.length && result.keys && panicSlot) return { index: -1, keys: null, panic: opened(panicSlot, result.keys) };
+  return { ...result, panic: null };
 }
 
 /**
@@ -283,7 +295,7 @@ async function countedMatch(config: LockConfig, password: string, now: number): 
  */
 export async function unlock(config: LockConfig, password: string, now = Date.now()): Promise<Unlocked | null> {
   const { index, keys, panic } = await countedMatch(config, password, now);
-  if (panic) throw new PanicPasswordError();
+  if (panic) throw new PanicPasswordError(panic);
   if (index < 0 || !keys) return null;
   return { space: index, key: openSlot(config, index, keys) };
 }
@@ -394,13 +406,16 @@ export async function removePasswordLock(space: number, spaceKey: Uint8Array): P
 
 /**
  * Sets the panic password: typed on the lock screen, it wipes Erevos. It must open no space; it is
- * compared with every slot, and counted, as any password is.
+ * compared with every slot, and counted, as any password is. Says the key its entry holds, a new
+ * random one, for the space open to seal what it sends to (lock/panic-sends.ts).
  */
-export async function setPanicPassword(password: string, now = Date.now()): Promise<void> {
+export async function setPanicPassword(password: string, now = Date.now()): Promise<Uint8Array> {
   const config = await current();
   const { index } = await countedMatch(config, password, now);
   if (index >= 0) throw new SamePasswordError();
-  await secureSet(PANIC_KEY, JSON.stringify(await sealSlot(password, randomBytes(32), config.iter)));
+  const key = randomBytes(32);
+  await secureSet(PANIC_KEY, JSON.stringify(await sealSlot(password, key, config.iter)));
+  return key;
 }
 
 /** No panic password any more: its entry random again, as before one was set. */

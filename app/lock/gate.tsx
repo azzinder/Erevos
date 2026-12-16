@@ -13,6 +13,7 @@ import { useColors, useTheme } from '../theme/context';
 
 import { BiometricError, biometricOffered, biometricOfferedBefore, biometricRenewWanted, renewBiometric, skipBiometricRenew, unlockWithBiometric } from './biometric';
 import { PanicPasswordError, unlock, type LockConfig, type Unlocked } from './config';
+import { sendPanicSends } from './panic-sends';
 import { LockedOutError, lockedOutMessage } from './tries';
 import { editionName, named } from '../lib/edition';
 import { t } from '../lib/i18n';
@@ -112,7 +113,9 @@ export function PasswordGate({ config, onUnlock }: { config: LockConfig; onUnloc
       if (e instanceof PanicPasswordError) {
         setError(t('Wrong password'));
         setPassword('');
-        // On Android, Android stops Erevos; in the web app the page starts as new.
+        // What the spaces sealed for it goes first, a few seconds at most (lock/panic-sends.ts);
+        // then, on Android, Android stops Erevos; in the web app the page starts as new.
+        await sendPanicSends(e.key, undefined, undefined, config.slots.length).catch(() => 0);
         await wipeNow().catch(() => undefined);
         return;
       }

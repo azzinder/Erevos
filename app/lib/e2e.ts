@@ -23,7 +23,7 @@ import { keyName, newSmallKey, randomNumber, sealSmall, type Small } from './sma
 import { fromBase64, fromBase64Url, fromHex, randomBytes, sha256Bytes, toBase64, toBase64Url, toHex, utf8Decode, utf8Encode } from './crypto';
 import { packed, unpacked } from './packing';
 import { circuitOf, tellTorChats } from './tor-chats';
-import { canTryLater, isQueueFull, sameRelay } from './relay';
+import { canTryLater, chatTorChanged, isQueueFull, sameRelay } from './relay';
 import { holdsPlace, invitesToSettle } from './invite-place';
 import { TooLargeForSlowWayError } from './nearby';
 import type { Look } from '../theme/look';
@@ -2575,6 +2575,8 @@ export class E2E {
       await this.save(this.withContact(on ? { ...rest, tor: true } : rest));
       // What Nostr reads changes with it (nostrKeys).
       if (contact.nostr) nostrKeysChanged();
+      // And what the panic password sends (lib/panic-seal.ts), sealed as the chat went.
+      if (on !== (contact.tor === true)) chatTorChanged();
     });
   }
 

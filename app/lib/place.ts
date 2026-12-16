@@ -6,6 +6,7 @@ import { PermissionsAndroid, Platform } from 'react-native';
 
 import { device } from '../modules/erevos-device';
 import { checkedPlace, type Place } from './chat-parts';
+import { foundAt } from './place-last';
 import { t } from './i18n';
 
 // Where the phone is, once, to send as a place in a chat (lib/chat-parts.ts): on Android only, from
@@ -67,7 +68,11 @@ export async function findPlace(ask = true): Promise<Found | null> {
     const subscription = phone.addListener('onPlace', (event) => {
       done();
       const place = checkedPlace({ lat: event.lat, lon: event.lon, ...(event.acc !== undefined && event.acc >= 0 ? { acc: event.acc } : {}) });
-      if (place) resolve({ place, age: Math.max(0, Math.round(event.age ?? 0)) });
+      if (place) {
+        const age = Math.max(0, Math.round(event.age ?? 0));
+        foundAt(place, Date.now() - age * 1000);
+        resolve({ place, age });
+      }
       else reject(new PlaceError('timeout'));
     });
     const done = () => {

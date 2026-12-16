@@ -2,37 +2,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { currentSpace } from '../lock/keys';
-import { loadExtra, prepareExtras, saveExtra } from '../lock/space-extra';
 import type { Place } from './chat-parts';
 import { lookNow } from './look-now';
 import { announceReceived, tellContact } from './receiver';
 import { spaceChats, spaceChatsNow, type SpaceChats } from './space-chats';
-import { askAll, eraseContacts, keepSos, NO_SOS, noSos, readSos, sosContacts, sosText, type SosSettings } from './sos';
+import { askAll, eraseContacts, keepSos, sosContacts, sosText, type SosSettings } from './sos';
 
-// The SOS of the space open (lib/sos.ts): read and kept in its own entry, sealed with the space's
-// key, and sent to the chats chosen.
+export { loadSos, saveSos } from './sos-kept';
 
-/** The SOS of the space open, or none. */
-export async function loadSos(): Promise<SosSettings> {
-  const { space, key } = currentSpace();
-  if (!key) return NO_SOS;
-  try {
-    const text = await loadExtra('sos', space, key);
-    return text ? readSos(JSON.parse(text)) : NO_SOS;
-  } catch {
-    return NO_SOS;
-  }
-}
-
-/** Keeps the SOS of the space open; none chosen empties its entry. */
-export async function saveSos(settings: SosSettings): Promise<void> {
-  const { space, key } = currentSpace();
-  if (!key) throw new Error('No space is open.');
-  await prepareExtras(space, key);
-  const clean = readSos(settings);
-  await saveExtra('sos', space, key, noSos(clean) ? null : JSON.stringify(clean));
-}
+// The SOS of the space open (lib/sos.ts): read and kept (lib/sos-kept.ts), and sent to the chats
+// chosen; and the asks to delete on the other side as the panic button wipes.
 
 /**
  * Sends the SOS now to the contacts chosen who are still contacts, with `place` when it was found
@@ -45,8 +24,12 @@ export async function sendSos(settings: SosSettings, place: Place | null, asked:
   if (to.length === 0) return 0;
   await keepSos(open.history, to, sosText(settings.words, place, asked), place, now);
   // The chats show it; it is sent from here, and waited for, so the space closing waits for it
-  // (lib/sos-count.ts sosBeforeClose). Without a sender the look that sends what waits goes at once.
-  if (spaceChatsNow() === open) announceReceived();
+  // (lib/sos-count.ts sosBeforeClose). With the space open the look that sends what waits goes at
+  // once too, should a send under way have read what waits before the SOS was in it.
+  if (spaceChatsNow() === open) {
+    announceReceived();
+    lookNow();
+  }
   if (send) await send().catch(() => undefined);
   else lookNow();
   return to.length;

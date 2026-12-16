@@ -4237,11 +4237,13 @@ When you need help, Erevos can ask the contacts you chose beforehand, under **Se
 - **Only Cancel stops it:** once you tap it, leaving the screen does not stop the count; if Erevos goes away from the
   front or locks during it, the SOS goes at once, with where you are if the phone found it by then. Locking waits up
   to 15 seconds for it to go first, by the server too; what could not go by then goes at the next unlock.
-- **When an SOS comes to you:** on Android it rings as an alarm, even with the ringer silent, and shows over other apps;
-  locked, the screen says only that someone needs you. To hear it through Do Not Disturb too, let it through once:
-  Android **Settings** → **Apps** → **Erevos** → **Notifications** → **Erevos: someone needs you** → **Override Do Not
-  Disturb**. One from a hidden chat's contact makes no alarm. It rings so only with an {=Erevos} as new as this one,
-  and once a minute at most for the same contact.
+- **When an SOS comes to you:** on Android it rings as an alarm, even with the ringer silent, and shows over other
+  apps; locked, the screen says only that someone needs you. To hear it through Do Not Disturb too, let it through
+  once: Android **Settings** → **Apps** → **Erevos** → **Notifications** → **Erevos: someone needs you** → **Override
+  Do Not Disturb**. One from a hidden chat's contact makes no alarm. Your SOS rings so on their phone only when their
+  {=Erevos} is new enough, and once a minute at most for the same contact.
+- **From the panic password:** a [panic password](#panic) set while this space is open sends this SOS too, quietly,
+  before Erevos wipes itself.
 
 **Why:** in an emergency there is no time to open each chat and type. The contacts are chosen calmly beforehand, and
 one tap does the rest.
@@ -4265,7 +4267,8 @@ panic button, and there **Wipe everything now** still asks once more.
   wipes, Erevos first asks those contacts' phones to delete the messages of their chat with you, as **Delete messages**
   → **Both phones** does, and waits a few seconds at most for that. A phone that is off deletes them when its {=Erevos}
   next looks at the server. With no way to the server at that moment, the ask does not go, and it is not tried again.
-  Only the button does this, not a panic app or the panic password, and hidden chats cannot be chosen.
+  The panic password asks too, with what was made ready for it (see Panic password below); a panic app does not. Hidden
+  chats cannot be chosen.
 
 1. **From a panic app:** on Android, a panic app such as Ripple wipes the apps you choose with one gesture. Install
    one, choose Erevos in it: Erevos opens this screen, after its password, and asks. Tap **Say yes**.
@@ -4310,6 +4313,13 @@ screen, wipes Erevos as **Wipe everything now** does. On Android, in the web app
 - **Only on the lock screen:** typed anywhere else Erevos asks for a password, it is only a wrong one. Backups keep
   it as it was when they were made. While wrong tries make the lock screen wait (see
   [Password lock](#lock)), it waits too.
+- **What it sends first:** before it wipes, it sends, quietly and for a few seconds at most, what the space open as
+  you set it made ready for it as you used it: your [SOS](#sos), with where Erevos last found you in the last 6 hours
+  if it did, and the asks to delete the chats chosen under **Also on their phones**. A space cannot send anything once
+  locked, so it seals these beforehand, every 12 hours as you use it and again after you change them, each time
+  spending one message key of each of those chats. Every space does the same, whether the panic password is its or
+  not, so this too shows nothing. With Erevos locked Tor does not run, so in a space set to go through Tor, and for
+  chats set to **Through Tor**, it sends nothing. The SOS says when the phone was where it says.
 
 **Why:** someone may make you open Erevos. With a panic password you can seem to give them yours, and what they would
 see is gone before the screen changes.

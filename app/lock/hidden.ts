@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { hardenSlot, isSlot, ITER, loadLockConfig, preparePanicPassword, SamePasswordError, sealSlot, spaceOf, trySlot, unusedSlot, type Slot, type Unlocked } from './config';
+import { preparePanicSends } from './panic-sends';
 import { armPlaceReminders } from '../lib/myself';
 import { keepPlace, keptPlaces, prepareKeepEntries } from './hidden-keep';
 import { prepareRingEntries } from './hidden-ring';
@@ -71,6 +72,7 @@ export async function prepareHidden(count = SLOTS): Promise<void> {
   await prepareQueueEntries(count);
   await prepareTries();
   await preparePanicPassword();
+  await preparePanicSends(count).catch(() => undefined);
 }
 
 /** Tries `password` on every pocket of the space, all of them every time, so it takes as long whatever opens. */

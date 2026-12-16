@@ -4841,10 +4841,12 @@ d’accueil, juste sous le bouton de panique.
   d’ici là part au prochain déverrouillage.
 - **Quand un SOS vous arrive :** sur Android, il sonne comme une alarme, même sonnerie coupée, et s’affiche par-dessus
   les autres apps ; verrouillé, l’écran dit seulement que quelqu’un a besoin de vous. Pour l’entendre aussi en mode Ne
-  pas déranger, laissez-le passer une fois : **Paramètres** Android → **Applications** → **Erevos** → **Notifications**
-  → **Erevos : quelqu’un a besoin de vous** → **Ignorer Ne pas déranger**. Celui d’un contact d’une discussion cachée ne
-  sonne pas. Il ne sonne ainsi qu’avec un {=Erevos} aussi récent que celui-ci, et au plus une fois par minute pour le
-  même contact.
+  pas déranger, laissez-le passer une fois : **Paramètres** Android → **Applications** → **Erevos** →
+  **Notifications** → **Erevos : quelqu’un a besoin de vous** → **Ignorer Ne pas déranger**. Celui d’un contact d’une
+  discussion cachée ne sonne pas. Votre SOS ne sonne ainsi sur leur téléphone que si leur {=Erevos} est assez récent,
+  et au plus une fois par minute pour le même contact.
+- **Depuis le mot de passe de panique :** un [mot de passe de panique](#panic) défini pendant que cet espace est ouvert
+  envoie aussi ce SOS, discrètement, avant qu’Erevos s’efface.
 
 **Pourquoi :** en urgence, il n’y a pas le temps d’ouvrir chaque discussion et d’écrire. Les contacts sont choisis au
 calme à l’avance, et un toucher fait le reste.
@@ -4870,8 +4872,9 @@ toujours ; seul le maintien ouvre le bouton de panique, et là **Tout effacer ma
   Quand **Tout effacer maintenant** efface, Erevos demande d’abord aux téléphones de ces contacts de supprimer les
   messages de leur discussion avec vous, comme le fait **Supprimer les messages** → **Les deux téléphones**, et attend
   cela quelques secondes au plus. Un téléphone éteint les supprime la prochaine fois que son {=Erevos} consulte le
-  serveur. Sans chemin vers le serveur à ce moment-là, la demande ne part pas et n’est pas retentée. Seul le bouton le
-  fait, ni une app de panique ni le mot de passe de panique, et les discussions cachées ne peuvent pas être choisies.
+  serveur. Sans chemin vers le serveur à ce moment-là, la demande ne part pas et n’est pas retentée. Le mot de passe de
+  panique le demande aussi, avec ce qui lui a été préparé (voir Mot de passe de panique plus bas) ; une app de panique
+  non. Les discussions cachées ne peuvent pas être choisies.
 
 1. **Depuis une app de panique :** sur Android, une app de panique comme Ripple efface les apps que vous choisissez
    d’un seul geste. Installez-en une et choisissez-y Erevos : Erevos ouvre cet écran, après son mot de passe, et
@@ -4926,6 +4929,15 @@ sur un ordinateur et sur Sailfish OS.
   mot de passe incorrect. Les sauvegardes le gardent tel qu’il était quand elles ont été faites.
   Tant que des essais incorrects font attendre l’écran de verrouillage (voir [Verrou par mot de passe](#lock)), il
   attend aussi.
+- **Ce qu’il envoie d’abord :** avant d’effacer, il envoie discrètement, quelques secondes au plus, ce que l’espace
+  ouvert quand vous l’avez défini lui a préparé pendant que vous l’utilisiez : votre [SOS](#sos), avec l’endroit où
+  Erevos vous a trouvé pour la dernière fois au cours des 6 dernières heures, s’il l’a fait, et les demandes de
+  supprimer les discussions choisies sous **Aussi sur leurs téléphones**. Un espace verrouillé ne peut rien envoyer,
+  il les chiffre donc à l’avance, toutes les 12 heures pendant que vous l’utilisez et de nouveau quand vous les
+  changez, en dépensant chaque fois une clé de message de chacune de ces discussions. Chaque espace fait de même, que
+  le mot de passe de panique soit le sien ou non, donc cela non plus ne montre rien. Erevos verrouillé, Tor ne tourne
+  pas : dans un espace qui passe par Tor, et pour les discussions réglées sur **Par Tor**, il n’envoie rien. Le SOS
+  dit quand le téléphone était là où il le dit.
 
 **Pourquoi :** quelqu’un peut vous forcer à ouvrir Erevos. Avec un mot de passe de panique, vous pouvez sembler lui
 donner le vôtre, et ce qu’il verrait a disparu avant que l’écran ne change.

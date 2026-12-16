@@ -9,7 +9,7 @@ import { StatusBar } from 'expo-status-bar';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, Linking, Platform, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { prepareSosAlarm } from '../lib/sos-alarm';
+import { forgetSosAlarms, prepareSosAlarm } from '../lib/sos-alarm';
 import { sosBeforeClose, sosClosed, setSosWays } from '../lib/sos-count';
 import { CAN_PLACE, findPlace, stopPlace } from '../lib/place';
 
@@ -1531,6 +1531,7 @@ function closeSpace(): void {
   // An SOS still counting goes now, with what it took as it was pressed, and how it went is not
   // kept to show (lib/sos-count.ts). Those that close it wait for it first (sosBeforeClose).
   sosClosed();
+  forgetSosAlarms();
   forgetSealedPhotos();
   collectionLocked();
   stopCollectionServers();

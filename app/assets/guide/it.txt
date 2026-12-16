@@ -4613,9 +4613,12 @@ sotto il pulsante di panico.
   prossimo sblocco.
 - **Quando ti arriva un SOS:** su Android suona come una sveglia, anche con la suoneria silenziata, e appare sopra le
   altre app; bloccato, lo schermo dice solo che qualcuno ha bisogno di te. Per sentirlo anche con Non disturbare,
-  lascialo passare una volta: **Impostazioni** di Android → **App** → **Erevos** → **Notifiche** → **Erevos: qualcuno ha
-  bisogno di te** → **Ignora Non disturbare**. Quello del contatto di una chat nascosta non fa suonare la sveglia.
-  Suona così solo con un {=Erevos} recente quanto questo, e al massimo una volta al minuto per lo stesso contatto.
+  lascialo passare una volta: **Impostazioni** di Android → **App** → **Erevos** → **Notifiche** → **Erevos: qualcuno
+  ha bisogno di te** → **Ignora Non disturbare**. Quello del contatto di una chat nascosta non fa suonare la sveglia.
+  Il tuo SOS suona così sul loro telefono solo se il loro {=Erevos} è abbastanza recente, e al massimo una volta al
+  minuto per lo stesso contatto.
+- **Dalla password di panico:** una [password di panico](#panic) impostata con questo spazio aperto invia anche questo
+  SOS, in silenzio, prima che Erevos si cancelli.
 
 **Perché:** in un’emergenza non c’è tempo di aprire ogni chat e scrivere. I contatti si scelgono con calma prima, e un
 tocco fa il resto.
@@ -4640,8 +4643,8 @@ tenerlo premuto apre il pulsante di panico, e lì **Cancella tutto ora** chiede 
   **Cancella tutto ora** cancella, Erevos chiede prima ai telefoni di quei contatti di eliminare i messaggi della loro
   chat con te, come fa **Elimina messaggi** → **Entrambi i telefoni**, e lo aspetta al massimo qualche secondo. Un
   telefono spento li elimina la prossima volta che il suo {=Erevos} controlla il server. Senza via verso il server in
-  quel momento, la richiesta non parte e non viene ritentata. Lo fa solo il pulsante, non un’app di panico né la
-  password di panico, e le chat nascoste non si possono scegliere.
+  quel momento, la richiesta non parte e non viene ritentata. Lo chiede anche la password di panico, con ciò che le è
+  stato preparato (vedi Password di panico più sotto); un’app di panico no. Le chat nascoste non si possono scegliere.
 
 1. **Da un’app di panico:** su Android, un’app di panico come Ripple cancella le app che scegli con un solo gesto.
    Installane una e scegli Erevos al suo interno: Erevos apre questa schermata, dopo la sua password, e chiede. Tocca
@@ -4691,6 +4694,14 @@ computer e su Sailfish OS.
 - **Solo sulla schermata di blocco:** scritta in qualsiasi altro posto dove Erevos chiede una password, è solo una
   password errata. I backup la conservano com’era quando sono stati fatti. Finché i tentativi sbagliati
   fanno aspettare la schermata di blocco (vedi [Blocco con password](#lock)), aspetta anche lei.
+- **Cosa invia prima:** prima di cancellare, invia in silenzio, al massimo qualche secondo, ciò che lo spazio aperto
+  quando l’hai impostata le ha preparato mentre lo usavi: il tuo [SOS](#sos), con dove Erevos ti ha trovato l’ultima
+  volta nelle ultime 6 ore, se l’ha fatto, e le richieste di eliminare le chat scelte in **Anche sui loro telefoni**.
+  Uno spazio bloccato non può inviare nulla, quindi li cifra prima, ogni 12 ore mentre lo usi e di nuovo quando li
+  cambi, spendendo ogni volta una chiave di messaggio di ciascuna di quelle chat. Ogni spazio fa lo stesso, che la
+  password di panico sia sua o no, quindi neanche questo mostra nulla. Con Erevos bloccato Tor non è attivo, quindi in
+  uno spazio che passa da Tor, e per le chat con **Tramite Tor**, non invia nulla. L’SOS dice quando il telefono era
+  dove dice.
 
 **Perché:** qualcuno può costringerti ad aprire Erevos. Con una password di panico puoi sembrare dargli la tua, e ciò
 che vedrebbe è sparito prima che la schermata cambi.

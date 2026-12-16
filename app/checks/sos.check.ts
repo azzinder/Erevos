@@ -16,7 +16,7 @@ import { EXTRA_KINDS } from '../lock/space-extra';
 import { askAll, eraseContacts, keepSos, MAX_ERASE_CHATS, MAX_SOS_CONTACTS, MAX_SOS_WORDS, NO_SOS, noSos, readSos, sosContacts, sosText, type SosSettings } from '../lib/sos';
 import { SETTINGS } from '../lib/settings';
 import { carriedOf, contentOf, toCarry } from '../lib/chat-parts';
-import { SOS_ALARM_EVERY, sosRings, sosSounds, SOS_ALARM_WITHIN } from '../lib/sos-alarm';
+import { forgetSosAlarms, SOS_ALARM_EVERY, sosRings, sosSounds, SOS_ALARM_WITHIN } from '../lib/sos-alarm';
 import { SOS_CLOSE_WAIT, cancelSos, setSosWays, sosBeforeClose, sosClosed, sosCount, sosNow, startSos } from '../lib/sos-count';
 import type { SpaceChats } from '../lib/space-chats';
 import { readFileSync } from 'node:fs';
@@ -28,7 +28,9 @@ const id = (n: number) => n.toString(16).padStart(64, '0');
 test('what is kept of an SOS is read cleaned, and nothing kept is none', () => {
   assert.deepEqual(readSos(null), NO_SOS);
   assert.deepEqual(readSos('x'), NO_SOS);
-  assert.deepEqual(readSos({ to: [id(1), id(1), 'nope', 7], words: `  ${'w'.repeat(MAX_SOS_WORDS + 5)}  `, place: false, wait: 15 }), { to: [id(1)], words: 'w'.repeat(MAX_SOS_WORDS), place: false, wait: 15, erase: [] });
+  assert.deepEqual(readSos({ to: [id(1), id(1), 'nope', 7], words: `  ${'w'.repeat(MAX_SOS_WORDS + 5)}  `, place: false, wait: 15 }), { to: [id(1)], words: 'w'.repeat(MAX_SOS_WORDS), place: false, wait: 15, erase: [], pp: '', ps: 0, pk: {}, pt: '' });
+  // The keys spent for the panic password, cleaned.
+  assert.deepEqual(readSos({ pk: { [id(1)]: [5, 2], nope: [1, 1], [id(2)]: [1, -1], [id(3)]: 'x' } }).pk, { [id(1)]: [5, 2] });
   // A count that is not one of the three is the usual one; the place goes unless said not to.
   assert.equal(readSos({ wait: 7 }).wait, NO_SOS.wait);
   assert.equal(readSos({}).place, true);
@@ -125,6 +127,10 @@ test('one contact’s SOS rings once a minute at most: more within it are messag
   assert.equal(sosRings(a, 10_000 + SOS_ALARM_EVERY - 1), false);
   assert.equal(sosRings(b, 10_000 + 1), true);
   assert.equal(sosRings(a, 10_000 + SOS_ALARM_EVERY), true);
+  // Forgotten as the space closes: none of its contacts stays in memory.
+  forgetSosAlarms();
+  assert.equal(sosRings(a, 10_000 + SOS_ALARM_EVERY + 1), true);
+  assert.match(read('app/_layout.tsx'), /  sosClosed\(\);\n  forgetSosAlarms\(\);/);
 });
 
 // The count, with the phone and the space's chats given as checks give them (lib/sos-count.ts SosWays).

@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { device } from '../modules/erevos-device';
-import { alarmIdOf } from './alarm-ids';
+import { alarmIdOf, forgetAlarmIds } from './alarm-ids';
 import { t } from './i18n';
 
 // An SOS that came in a contact's chat (lib/sos.ts, lib/receiver.ts): its notice sounds as an alarm
@@ -40,6 +40,12 @@ export function sosCame(identity: string, name: string, text: string, now = Date
   } catch {
     // A build from before the notice: the message's own notice alone.
   }
+}
+
+/** Forgets whose SOS sounded and the notices' ids, as the space closes: none of its contacts stays in memory. */
+export function forgetSosAlarms(): void {
+  sounded.clear();
+  forgetAlarmIds();
 }
 
 /** Makes the alarms' channel ahead, so the owner can let it through Do Not Disturb before any SOS comes. */

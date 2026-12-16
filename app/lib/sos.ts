@@ -41,10 +41,16 @@ export const MAX_ERASE_CHATS = 100;
 /**
  * What the space keeps of its SOS: to whom (identities), the words ('' for the usual ones), with
  * the place or not, and the count; and the chats the panic button deletes on the other side too.
+ * `pp`: the key what the panic password sends is sealed to (hex, '' until the first look made one),
+ * and `ps` when that was last sealed (0: to seal again at the next look), lock/panic-sends.ts.
+ * `pk`: for each contact it was sealed for, since when (the time of the last message of ours to
+ * them that went) and how many of the chat's message keys were spent on it since, never sent: a
+ * contact's phone opens a message only so many keys on (lib/panic-seal.ts MAX_SPENT). `pt`: how
+ * the space and those chats went through Tor as it was sealed (lib/panic-seal.ts torSaid).
  */
-export type SosSettings = { to: string[]; words: string; place: boolean; wait: SosWait; erase: string[] };
+export type SosSettings = { to: string[]; words: string; place: boolean; wait: SosWait; erase: string[]; pp: string; ps: number; pk: Record<string, [number, number]>; pt: string };
 
-export const NO_SOS: SosSettings = { to: [], words: '', place: true, wait: 10, erase: [] };
+export const NO_SOS: SosSettings = { to: [], words: '', place: true, wait: 10, erase: [], pp: '', ps: 0, pk: {}, pt: '' };
 
 /** Whether nothing is set, as with none kept. */
 export const noSos = (s: SosSettings) => s.to.length === 0 && !s.words && s.place && s.wait === NO_SOS.wait && s.erase.length === 0;
@@ -59,7 +65,16 @@ export function readSos(value: unknown): SosSettings {
   const to = identities(v.to, MAX_SOS_CONTACTS);
   const words = typeof v.words === 'string' ? v.words.trim().slice(0, MAX_SOS_WORDS) : '';
   const wait = (SOS_WAITS as readonly unknown[]).includes(v.wait) ? (v.wait as SosWait) : NO_SOS.wait;
-  return { to, words, place: v.place !== false, wait, erase: identities(v.erase, MAX_ERASE_CHATS) };
+  const pp = typeof v.pp === 'string' && IDENTITY.test(v.pp) ? v.pp : '';
+  const ps = typeof v.ps === 'number' && Number.isFinite(v.ps) && v.ps > 0 ? v.ps : 0;
+  const pk: Record<string, [number, number]> = {};
+  if (v.pk && typeof v.pk === 'object' && !Array.isArray(v.pk)) {
+    for (const [identity, kept] of Object.entries(v.pk as Record<string, unknown>).slice(0, MAX_SOS_CONTACTS + MAX_ERASE_CHATS)) {
+      if (IDENTITY.test(identity) && Array.isArray(kept) && kept.length === 2 && kept.every((x) => typeof x === 'number' && Number.isFinite(x) && x >= 0)) pk[identity] = [kept[0], kept[1]];
+    }
+  }
+  const pt = typeof v.pt === 'string' && /^[0-9a-z]{1,16}$/.test(v.pt) ? v.pt : '';
+  return { to, words, place: v.place !== false, wait, erase: identities(v.erase, MAX_ERASE_CHATS), pp, ps, pk, pt };
 }
 
 /** The usual words of an SOS, in the app's language. */
@@ -69,10 +84,19 @@ export const usualSosWords = () => t('SOS: I need help.');
  * The words that go: 🆘, the owner's (or the usual), and where the phone is as words too, for an
  * Erevos from before, LoRa or SMS; or, with no place found though asked for, that it was not.
  */
-export function sosText(words: string, place: Place | null, asked: boolean): string {
+export function sosText(words: string, place: Place | null, asked: boolean, foundAt = 0): string {
   const said = `🆘 ${words.trim() || usualSosWords()}`;
+  // Where the phone was found a while before (the panic password's, lib/panic-seal.ts): said when.
+  if (place && foundAt) return `${said}\n${t('Where I was at {time}:', { time: stamp(foundAt) })} ${placeWords(place)}`;
   if (place) return `${said}\n${placeWords(place)}`;
   return asked ? `${said}\n${t('Where I am was not found.')}` : said;
+}
+
+// A time as the phone's clock says it, the same in every language: 2026-12-16 09:05.
+function stamp(at: number): string {
+  const d = new Date(at);
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`;
 }
 
 type Kept = readonly { identity: string; request?: boolean; blocked?: boolean }[];

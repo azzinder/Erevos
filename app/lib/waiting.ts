@@ -20,6 +20,7 @@ import { nostrReady } from './nostr';
 import { carriedFor, contactTarget, sealedTarget, sendSealed, sentMark, type SpaceChats } from './space-chats';
 import { t } from './i18n';
 import { inTurn, needsRearm, ownerLooks, safetyDue, safetyStopped } from './safety';
+import { sealPanicSends } from './panic-seal';
 
 type Chats = Pick<SpaceChats, 'e2e' | 'history'>;
 
@@ -245,6 +246,9 @@ async function sendAll({ e2e, history }: Chats, place: SendPlace, now: number): 
       if (canWait(error)) stuck.add(peer);
     }
   }
+  // What the panic password sends, sealed again when due (lib/panic-seal.ts), as the owner looks:
+  // after what waited went, so it holds none of it back.
+  if (place.relayUp && place.sends && !place.hidden && ownerLooks()) await sealPanicSends(e2e, history, place, now).catch(() => undefined);
   return went;
 }
 

@@ -4568,9 +4568,12 @@ botão de pânico.
   até 15 segundos para que ele saia antes, também pelo servidor; o que não saiu até lá sai no próximo desbloqueio.
 - **Quando um SOS chega para você:** no Android ele toca como um alarme, mesmo com o toque no silencioso, e aparece
   sobre outros apps; bloqueada, a tela diz só que alguém precisa de você. Para ouvi-lo também no Não perturbe, deixe-o
-  passar uma vez: **Configurações** do Android → **Apps** → **Erevos** → **Notificações** → **Erevos: alguém precisa de
-  você** → **Ignorar Não perturbe**. Um vindo do contato de uma conversa oculta não toca alarme. Só toca assim com um
-  {=Erevos} tão novo quanto este, e no máximo uma vez por minuto para o mesmo contato.
+  passar uma vez: **Configurações** do Android → **Apps** → **Erevos** → **Notificações** → **Erevos: alguém precisa
+  de você** → **Ignorar Não perturbe**. Um vindo do contato de uma conversa oculta não toca alarme. O seu SOS só toca
+  assim no celular da outra pessoa se o {=Erevos} dela for novo o bastante, e no máximo uma vez por minuto para o
+  mesmo contato.
+- **Pela senha de pânico:** uma [senha de pânico](#panic) definida com este espaço aberto também envia este SOS, em
+  silêncio, antes de o Erevos se apagar.
 
 **Por quê:** numa emergência não há tempo para abrir cada conversa e escrever. Os contatos são escolhidos com calma
 antes, e um toque faz o resto.
@@ -4596,8 +4599,8 @@ abre o botão de pânico, e ali **Apagar tudo agora** ainda pergunta mais uma ve
   **Apagar tudo agora** apaga, o Erevos primeiro pede aos celulares desses contatos que apaguem as mensagens da conversa
   deles com você, como faz **Apagar mensagens** → **Os dois celulares**, e espera por isso no máximo alguns segundos. Um
   celular desligado as apaga na próxima vez que o {=Erevos} dele consultar o servidor. Sem caminho até o servidor nesse
-  momento, o pedido não vai e não é tentado de novo. Só o botão faz isso, não um app de pânico nem a senha de pânico, e
-  conversas ocultas não podem ser escolhidas.
+  momento, o pedido não vai e não é tentado de novo. A senha de pânico também pede, com o que foi preparado para ela
+  (veja Senha de pânico abaixo); um app de pânico não. Conversas ocultas não podem ser escolhidas.
 
 1. **Por um app de pânico:** no Android, um app de pânico como o Ripple apaga os apps que você escolher com um só
    gesto. Instale um e escolha o Erevos nele: o Erevos abre esta tela, depois da senha dele, e pergunta. Toque em
@@ -4647,6 +4650,14 @@ tela de bloqueio, apaga o Erevos como **Apagar tudo agora**. No Android, no app 
 - **Só na tela de bloqueio:** digitada em qualquer outro lugar onde o Erevos pede uma senha, ela é só uma senha
   errada. Os backups a guardam como estava quando foram feitos. Enquanto tentativas erradas fazem a tela
   de bloqueio esperar (veja [Bloqueio com senha](#lock)), ela também espera.
+- **O que ela envia primeiro:** antes de apagar, envia em silêncio, no máximo por alguns segundos, o que o espaço
+  aberto quando você a definiu preparou para ela enquanto você o usava: seu [SOS](#sos), com onde o Erevos encontrou
+  você pela última vez nas últimas 6 horas, se encontrou, e os pedidos para apagar as conversas escolhidas em **Também
+  nos celulares deles**. Um espaço bloqueado não pode enviar nada, então os criptografa antes, a cada 12 horas
+  enquanto você o usa e de novo quando você os muda, gastando a cada vez uma chave de mensagem de cada uma dessas
+  conversas. Todo espaço faz o mesmo, seja dele a senha de pânico ou não, então isso também não mostra nada. Com o
+  Erevos bloqueado o Tor não roda, então num espaço que passa pelo Tor, e em conversas com **Pelo Tor**, não envia
+  nada. O SOS diz quando o celular estava onde diz.
 
 **Por quê:** alguém pode obrigar você a abrir o Erevos. Com uma senha de pânico você pode parecer dar a sua, e o que a
 pessoa veria já sumiu antes de a tela mudar.

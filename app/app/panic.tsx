@@ -13,6 +13,9 @@ import { plural, t } from '../lib/i18n';
 import { allowPanicApp, CAN_PANIC_APP, CAN_WIPE, forgetPanicApp, panicResponders, panicState, refusePanicApp, tellPanicApp, renewPanicApp, seenPanicRefused, setPanic, wipeNow, WIPE_BACKUPS_HERE, type PanicResponder, type PanicState } from '../lib/panic';
 import { eraseContacts, MAX_ERASE_CHATS, NO_SOS, type SosSettings } from '../lib/sos';
 import { eraseTheirs, loadSos, saveSos } from '../lib/sos-run';
+import { toHex } from '../lib/crypto';
+import { lookNow } from '../lib/look-now';
+import { panicPublic } from '../lock/panic-sends';
 import { spaceChatsNow } from '../lib/space-chats';
 import { isPasswordLocked, loadLockConfig, removePanicPassword, setPanicPassword } from '../lock/config';
 import { useTheme } from '../theme/context';
@@ -133,7 +136,14 @@ export default function Panic() {
   }
 
   async function panicPasswordSet(password: string) {
-    await setPanicPassword(password);
+    const key = await setPanicPassword(password);
+    // This space seals what the panic password sends to its key from now on, at the next look (lock/panic-sends.ts).
+    try {
+      await saveSos(sos, 0, toHex(await panicPublic(key)));
+      lookNow();
+    } catch {
+      // A build whose core cannot seal so: the panic password only wipes.
+    }
     setSettingPanic(false);
     say(t('Panic password set. Typed on the lock screen, it wipes Erevos.'));
   }
@@ -193,7 +203,7 @@ export default function Panic() {
           <SectionTitle title={t('Also on their phones')} />
           <Card>
             <Text variant="caption" tone="muted" style={hint}>
-              {t('As the button wipes, the phones of the chats you choose here are first asked to delete them too, as Delete messages → Both phones does; the wipe waits a few seconds at most for that. A phone turned off deletes them when it next looks at the server. With no way to the server then, the ask does not go, and it is not tried again. Only the button does this, not a panic app or the panic password, and hidden chats cannot be chosen.')}
+              {t('As the button wipes, the phones of the chats you choose here are first asked to delete them too, as Delete messages → Both phones does; the wipe waits a few seconds at most for that. A phone turned off deletes them when it next looks at the server. With no way to the server then, the ask does not go, and it is not tried again. The panic password asks too, with what this space made ready for it; a panic app does not. Hidden chats cannot be chosen.')}
             </Text>
             <Row wrap>
               {contacts.map((c) => (
@@ -213,6 +223,12 @@ export default function Panic() {
             </Text>
             <Text variant="caption" tone="muted" style={hint}>
               {t('Erevos keeps nothing that shows whether one is set, so this screen cannot say either. Setting it again replaces the one before.')}
+            </Text>
+            <Text variant="caption" tone="muted" style={hint}>
+              {t('Before it wipes, it sends, quietly and a few seconds at most, what this space made ready for it as you used it: your SOS (Settings → SOS) and the asks to delete the chats chosen above on their phones. Only the space open as you set it does so.')}
+            </Text>
+            <Text variant="caption" tone="muted" style={hint}>
+              {t('With Erevos locked, Tor does not run: in a space set to go through Tor, and for chats set to “Through Tor”, the panic password sends nothing. The SOS says when the phone was where it says.')}
             </Text>
             <Row wrap>
               <Button title={t('Set the panic password')} compact onPress={() => setSettingPanic(true)} />
