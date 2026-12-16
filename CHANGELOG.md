@@ -306,6 +306,8 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **A chat is not drawn again while they type**: their «typing…» now redraws the chat only as it starts and as
+  it stops, not for each word they type; the rows' parts were already drawn again only when what they show changes.
 - **Notes changed on two devices, joined in bounded room**: the lines alike at the start and the end are
   set aside, and the rest are matched in one flat table of at most 4 million cells (8 MB), where
   before a note of thousands of short lines took a table of up to 64 million. Past it, or when the
