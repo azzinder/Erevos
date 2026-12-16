@@ -401,7 +401,14 @@ fichiers et messages vocaux, comme pour les discussions.
   ne s’entendent, les deux changements sont réunis ligne par ligne, sur les deux : une case cochée sur le téléphone et
   une ligne ajoutée sur l’ordinateur, par exemple. Là où les deux ont changé les mêmes lignes, les deux versions
   restent, l’une après l’autre, et la note affiche **Deux versions gardées** jusqu’à ce que tu la modifies. Les mots de
-  chacune sont parmi ses versions précédentes.
+  chacune sont parmi ses versions précédentes. Une note verrouillée sur un appareil reste verrouillée : ce qu’un autre y a changé avant d’apprendre le verrou est perdu.
+- **Joplin et Markdown :** **⤓** en haut importe des notes d’un export Joplin (.jex) ou de Markdown : un fichier .md,
+  ou un .zip de ceux-ci en dossiers, comme Joplin, Obsidian et d’autres apps de notes les enregistrent. Chacune va dans
+  son dossier, selon quand elle a été écrite, avec ses photos et fichiers ; une note trop longue est partagée, jamais
+  coupée. **⤓** enregistre aussi les notes affichées, toutes ou le dossier choisi, en .jex pour Joplin ou en .zip de
+  Markdown, avec leurs photos et fichiers, là où tu choisis : là, le fichier est hors d’Erevos, non chiffré. Les notes
+  verrouillées par un PIN et les messages vocaux restent dans Erevos, et les notes des discussions cachées ne sont pas
+  enregistrées dehors. Compatible avec Joplin, sans que personne de Joplin l’ait fait ; aucun réseau n’est utilisé. Les photos importées sont nettoyées de l’endroit, de l’heure et de l’appareil de la prise, comme toute photo ; un HEIC arrive comme fichier.
 
 **Pourquoi :** une notification s’affiche sur l’écran verrouillé pour quiconque tient le téléphone, donc ce que dit un
 rappel reste chiffré dans son espace et Android n’apprend que son heure : la notification ne peut dire à personne ce que

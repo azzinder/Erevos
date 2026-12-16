@@ -7,7 +7,7 @@ import { currentSpace } from '../lock/keys';
 import { plural } from './i18n';
 import { type Every } from './note-repeat';
 import { toggleCheck } from './note-text';
-import { addFolder, addNote, changeFolder, changeNote, editNote, isDue, noteHistory, setNotePin, isWaiting, loadFolders, loadNotes, loadNotesLook, markTold, newNoteId, onNotesCame, removeNote, saveNotesLook, type Note, type NotesPlace, type NoteVersion } from '../lock/myself-data';
+import { addFolder, addNote, addNotes, changeFolder, changeNote, editNote, isDue, noteHistory, setNotePin, isWaiting, loadFolders, loadNotes, loadNotesLook, markTold, newNoteId, onNotesCame, removeNote, saveNotesLook, type Note, type NotesPlace, type NoteVersion } from '../lock/myself-data';
 import type { Look } from '../theme/look';
 import type { NotePin } from './note-pin';
 
@@ -79,6 +79,15 @@ export async function myNotes(at = spaceNotes()): Promise<Note[]> {
 export async function writeNote(note: Omit<Note, 'id' | 'at'>, at = spaceNotes()): Promise<Note> {
   const kept = await addNote(at.place, { ...note, id: newNoteId(), at: Date.now() });
   if (kept.due !== undefined && at.arm) device?.remind?.(kept.id, kept.due);
+  changed();
+  return kept;
+}
+
+/** Keeps notes brought in from a file (lib/notes-files.ts), each by when it was written; their reminders still to come told. How many were kept. */
+export async function bringNotes(notes: Omit<Note, 'id'>[], at = spaceNotes()): Promise<number> {
+  const made = notes.map((note): Note => ({ ...note, id: newNoteId() }));
+  const kept = await addNotes(at.place, made);
+  if (at.arm) armReminders(made.slice(0, kept));
   changed();
   return kept;
 }

@@ -403,7 +403,14 @@ Ein Backup nimmt alles davon mit, Notizen, Fotos, Dateien und Sprachnachrichten,
   voneinander hörten, werden die zwei Änderungen Zeile für Zeile zusammengeführt, auf beiden: etwa ein Kästchen auf dem
   Telefon abgehakt und eine Zeile am Computer hinzugefügt. Wo beide dieselben Zeilen änderten, bleiben beide Fassungen,
   eine nach der anderen, und die Notiz zeigt **Zwei Fassungen behalten**, bis du sie änderst. Die Worte, die jede hatte,
-  sind unter ihren früheren Fassungen.
+  sind unter ihren früheren Fassungen. Eine auf einem Gerät gesperrte Notiz bleibt gesperrt: Was ein anderes daran änderte, bevor es von der Sperre wusste, geht verloren.
+- **Joplin und Markdown:** **⤓** oben holt Notizen aus einem Joplin-Export (.jex) oder aus Markdown: eine .md-Datei
+  oder eine .zip mit solchen in Ordnern, wie Joplin, Obsidian und andere Notiz-Apps sie speichern. Jede kommt in ihren
+  Ordner, in der Reihenfolge, in der sie geschrieben wurde, mit ihren Fotos und Dateien; eine zu lange Notiz wird
+  geteilt, nie gekürzt. **⤓** speichert auch die gezeigten Notizen, alle oder den gewählten Ordner, als .jex für Joplin
+  oder als .zip mit Markdown, mit ihren Fotos und Dateien, wo du willst: dort ist die Datei außerhalb von Erevos, nicht
+  verschlüsselt. Mit PIN gesperrte Notizen und Sprachnachrichten bleiben in Erevos, und die Notizen versteckter Chats
+  werden nicht gespeichert. Kompatibel mit Joplin, von niemandem von Joplin gemacht; kein Netz wird benutzt. Geholte Fotos werden wie jedes Foto von Ort, Zeit und Gerät der Aufnahme befreit; ein HEIC kommt als Datei.
 
 **Warum:** Eine Benachrichtigung erscheint auf dem Sperrbildschirm für jeden, der das Telefon in der Hand hat, also
 bleibt der Text einer Erinnerung verschlüsselt in ihrem Bereich, und Android erfährt nur ihre Zeit: Die

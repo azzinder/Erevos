@@ -203,10 +203,10 @@ test('the chat: Lock with a PIN, Open, Take the PIN off, Earlier versions, Two v
   assert.match(chat, /title: t\('Take the PIN off'\), onPress: \(\) => setAsking\(\{ note, off: true \}\)/);
   assert.match(chat, /title: t\('Earlier versions'\)/);
   assert.match(chat, /note\.k \? t\('Two versions kept'\)/);
-  assert.match(chat, /sealAgain\(opened\.pin, opened\.key, text\), '', true, \{ pin: opened\.pin \}/);
+  assert.match(chat, /sealAgain\(now\.pin, now\.key, text\), '', true, \{ pin: now\.pin \}/);
   // Erevos leaving the screen closes a locked note's words being changed too, and nothing is said changed that was not.
   assert.match(chat, /setEditing\(\(was\) => \(was\?\.sealed \? null : was\)\)/);
-  assert.match(chat, /if \(!opened \|\| opened\.id !== edit\.id\) throw new NoteChangedError\(\)/);
+  assert.match(chat, /if \(!now \|\| now\.id !== edit\.id\) throw new NoteChangedError\(\)/);
   assert.match(src('components/chat-row.tsx'), /note\.pin \? `🔒 \$\{t\('Locked note'\)\}`/);
 });
 

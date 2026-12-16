@@ -314,6 +314,39 @@ export function addNote(place: NotesPlace, note: Note): Promise<Note> {
   });
 }
 
+/**
+ * Keeps notes brought in from a file (lib/notes-files.ts), each in its place by when it was written,
+ * in one change: each stamped after all known, as a change here, so they go to the other devices.
+ * Their folders are made, those past MAX_FOLDERS left out (the notes in none); notes past MAX_NOTES
+ * are not kept. How many were.
+ */
+export function addNotes(place: NotesPlace, came: readonly Note[]): Promise<number> {
+  return change(place, async () => {
+    const { holder, space, key } = place;
+    const data = await store.load(holder, space, key);
+    let notes = [...data.notes];
+    const folders = foldersOf(notes, data.folders);
+    let v = stampNow(data) - 1;
+    let kept = 0;
+    for (const one of came) {
+      if (notes.length >= MAX_NOTES) break;
+      let folder = folderName(one.folder) || undefined;
+      if (folder && !folders.includes(folder)) {
+        if (folders.length >= MAX_FOLDERS) folder = undefined;
+        else folders.push(folder);
+      }
+      const note = clean({ ...one, text: one.text.slice(0, MAX_NOTE_TEXT), folder, v: ++v, o: true });
+      const after = notes.findIndex((n) => n.at > note.at);
+      notes = after < 0 ? [...notes, note] : [...notes.slice(0, after), note, ...notes.slice(after)];
+      kept++;
+    }
+    if (kept === 0) return 0;
+    await store.save(holder, space, key, { ...data, notes, last: v, folders });
+    written(place);
+    return kept;
+  });
+}
+
 /** Changes what a note reminds at (null: no longer), marks it told, or puts it in a folder (null: in
  *  none). The note, or null when it is gone. */
 export function changeNote(place: NotesPlace, id: string, { due, told, folder }: { due?: number | null; told?: boolean; folder?: string | null }): Promise<Note | null> {
@@ -640,8 +673,10 @@ export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: s
           const after = new Set([...(note.a ?? []), baseOf(words.text)]);
           if (kept.o && !after.has(baseOf(kept.text))) {
             const base = [...(history?.[kept.id] ?? [])].reverse().find((version) => after.has(baseOf(version.text)))?.text;
+            // None known, and theirs says as many words before as it can: too many changes there to tell, theirs is taken (ours stays among the versions).
+            const unknown = base === undefined && (note.a?.length ?? 0) >= MAX_ANCESTRY;
             const join = base === undefined ? { text: `${kept.text}\n${words.text}`, clashed: true } : mergeLines(base, kept.text, words.text);
-            if (join.text !== words.text) {
+            if (!unknown && join.text !== words.text) {
               const both = ancestry([baseOf(words.text), baseOf(kept.text)], note.a, kept.a);
               next = clean({ ...next, text: join.text.slice(0, MAX_NOTE_TEXT), e: Date.now(), o: true, a: both, ...(join.clashed ? { k: true as const } : {}) });
               joined.add(kept.id);

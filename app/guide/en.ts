@@ -364,7 +364,13 @@ with chats.
 - **Changed on two devices:** when the same note was changed on two of your linked devices before they heard of each
   other, the two changes are joined line by line, on both: a box ticked on the phone and a line added on the computer,
   say. Where both changed the same lines, both versions stay, one after the other, and the note says **Two versions
-  kept** until you change it. The words each had are among its earlier versions.
+  kept** until you change it. The words each had are among its earlier versions. A note locked on one device stays locked: what another changed in it before it heard of the lock goes.
+- **Joplin and Markdown:** **⤓** at the top brings in notes from a Joplin export (.jex) or from Markdown: a .md file,
+  or a .zip of them in folders, as Joplin, Obsidian and other notes apps save them. Each comes into its folder, by when
+  it was written, with its photos and files; a note too long for one is split, never cut. **⤓** also saves the notes
+  shown, all of them or the folder chosen, as a .jex for Joplin or a .zip of Markdown, with their photos and files, where
+  you pick: there the file is outside Erevos, not encrypted. Notes locked with a PIN and voice messages stay in Erevos,
+  and the notes of hidden chats are not saved out. Compatible with Joplin, made by no one of it; no network is used. Photos brought in are cleaned of where, when and with what they were taken, as every photo is; a HEIC comes in as a file.
 
 **Why:** a notice shows on the locked screen to whoever holds the phone, so what a reminder says stays encrypted in its
 space and Android is told only its time: the notice cannot tell anyone what you wanted to remember, nor which space it

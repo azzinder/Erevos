@@ -377,7 +377,14 @@ bilješke, fotografije, datoteke i glasovne poruke, kao i kod razgovora.
 - **Promijenjena na dva uređaja:** kad je ista bilješka promijenjena na dva tvoja povezana uređaja prije nego što su
   čuli jedan za drugog, dvije promjene se spajaju red po red, na oba: na primjer kvadratić označen na telefonu i red
   dodat na računaru. Gdje su oba promijenila iste redove, ostaju obje verzije, jedna za drugom, i bilješka piše
-  **Zadržane dvije verzije** dok je ne promijeniš. Riječi koje je svaki imao su među njenim ranijim verzijama.
+  **Zadržane dvije verzije** dok je ne promijeniš. Riječi koje je svaki imao su među njenim ranijim verzijama. Bilješka zaključana na jednom uređaju ostaje zaključana: ono što je drugi u njoj promijenio prije nego što je saznao za zaključavanje se gubi.
+- **Joplin i Markdown:** **⤓** gore unosi bilješke iz Joplin izvoza (.jex) ili iz Markdowna: jedna .md datoteka, ili
+  .zip s njima u mapama, kako ih čuvaju Joplin, Obsidian i druge aplikacije za bilješke. Svaka ulazi u svoju mapu, po
+  tome kad je napisana, sa svojim fotografijama i datotekama; predugačka bilješka se dijeli, nikad ne skraćuje. **⤓**
+  takođe čuva prikazane bilješke, sve ili odabranu mapu, kao .jex za Joplin ili kao .zip s Markdownom, s njihovim
+  fotografijama i datotekama, gdje odabereš: tamo je datoteka izvan Erevosa, nešifrovana. Bilješke zaključane PIN-om i
+  glasovne poruke ostaju u Erevosu, a bilješke skrivenih razgovora se ne čuvaju vani. Kompatibilno s Joplinom, a da ga
+  niko iz Joplina nije napravio; mreža se ne koristi. Unesene fotografije se čiste od toga gdje, kad i čime su snimljene, kao svaka fotografija; HEIC ulazi kao datoteka.
 
 **Zašto:** obavijest se na zaključanom ekranu prikazuje svakome ko drži telefon, zato ono što podsjetnik kaže ostaje
 šifrirano u njegovom prostoru, a Androidu se kaže samo njegovo vrijeme: obavijest nikome ne može reći šta ste htjeli

@@ -12,14 +12,16 @@ import { bytesSource, keepFile, MAX_FILE, type Source } from '../lib/attachments
 import { playVoice, useVoiceRecorder } from '../lib/audio';
 import { CAN_COPY, copyText } from '../lib/clipboard';
 import { sameDay } from '../lib/day-mark';
-import { t } from '../lib/i18n';
+import { plural, t } from '../lib/i18n';
 import { laterLabel } from '../lib/later';
 import { armReminders, changeWords, deleteNote, everyLabel, lockNote, versionsOf, isDue, isWaiting, makeFolder, moveNote, myNotes, noteFolders, notesLook, onNotesChanged, remindAt, renameFolder, seenReminders, setNotesLook, tickBox, writeNote, type Note, type NotesAt, type NoteVersion } from '../lib/myself';
 import { appShown, onAppShown } from '../lib/receiver';
 import { CAN_TAKE_PHOTOS, NoCameraError, pickPhoto, type PhotoQuality } from '../lib/pick-photo';
 import { pickSource, TooLargeError } from '../lib/pick-file';
 import { loadPhotoQuality, savePhotoQuality } from '../lib/photo-quality';
-import { saveFile } from '../lib/save-file';
+import { saveBytes, saveFile } from '../lib/save-file';
+import { bringNotesFile, notesFile } from '../lib/notes-files';
+import { MAX_NOTES_FILE } from '../lib/joplin';
 import { lockWords, openWords, sealAgain, type NotePin } from '../lib/note-pin';
 import { noteHas, toggleCheck } from '../lib/note-text';
 import { MAX_VOICE_MS, MIN_VOICE_MS, voiceDuration } from '../lib/voice';
@@ -43,7 +45,7 @@ import { Attachment, FileViewer, openRefWith, shownOf, useShownPhotos } from './
 import { ComposerPanel, DraftComposer, IconButton, useDraft, type ComposerTile, type SendWay, type VoiceControl } from './composer';
 import { useGlassBlur } from './glass';
 import { GlassUnder, useGlassGround } from './glass-blur';
-import { BackIcon, BellIcon, CloseIcon, ContrastIcon, FolderIcon, SearchIcon } from './icons';
+import { BackIcon, BellIcon, CloseIcon, ContrastIcon, DownloadIcon, FolderIcon, SearchIcon } from './icons';
 import { KeyboardPaddedView } from './keyboard';
 import { LaterPicker } from './later-picker';
 import { MessageMenu, type MenuAction } from './message-menu';
@@ -145,6 +147,9 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
   const [lit, setLit] = useState<string | null>(null);
+  // Notes out to a Joplin or Markdown file, and in from one (lib/notes-files.ts), while it is made or read.
+  const [filing, setFiling] = useState(false);
+  const [filingBusy, setFilingBusy] = useState(false);
   // A note locked with a PIN of its own (#231): one to lock, one asking its PIN (to read it, or to
   // take the PIN off), and one opened, with the key its PIN made, held only while it shows.
   const [locking, setLocking] = useState<Note | null>(null);
@@ -220,7 +225,7 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
   // A locked note that shows locks again as Erevos leaves the screen: its key is let go.
   useEffect(() => {
     if (shown && focused) return;
-    setOpened(null);
+    showOpened(null);
     // Its words being changed go too, unsaved: shown again, they would be read with no PIN.
     setEditing((was) => (was?.sealed ? null : was));
   }, [shown, focused]);
@@ -511,9 +516,11 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
         say('');
       } else if (edit.sealed) {
         // A locked note's words, sealed again with the key its PIN made, only on the lock it was opened from.
-        if (!opened || opened.id !== edit.id) throw new NoteChangedError();
-        const changed = await lockNote(edit.id, sealAgain(opened.pin, opened.key, text), '', true, { pin: opened.pin }, where.current);
-        if (changed?.pin) setOpened({ ...opened, text, pin: changed.pin });
+        await sealing.current;
+        const now = openedNow.current;
+        if (!now || now.id !== edit.id) throw new NoteChangedError();
+        const changed = await lockNote(edit.id, sealAgain(now.pin, now.key, text), '', true, { pin: now.pin }, where.current);
+        if (changed?.pin) showOpened({ ...now, text, pin: changed.pin });
         say(changed ? t('Changed.') : t('This note is gone.'), !changed);
       } else {
         const changed = await changeWords(edit.id, text, true, where.current);
@@ -569,24 +576,39 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
       } catch (error) {
         say(t('Not saved. {error}', { error: errorText(error) }), true);
       }
-    } else setOpened({ id: what.note.id, ...words, pin: lock });
+    } else showOpened({ id: what.note.id, ...words, pin: lock });
     return true;
   }
 
   // A box ticked in a locked note that shows: sealed again.
-  async function toggleOpened(line: number) {
-    if (!opened) return;
-    const text = toggleCheck(opened.text, line);
-    if (text === opened.text) return;
-    setOpened({ ...opened, text });
-    try {
-      const done = await lockNote(opened.id, sealAgain(opened.pin, opened.key, text), '', false, { pin: opened.pin }, where.current);
-      if (done?.pin) setOpened((was) => (was && was.id === opened.id ? { ...was, pin: done.pin! } : was));
-    } catch (error) {
-      // Not kept: as it was opened.
-      setOpened((was) => (was && was.id === opened.id ? { ...was, text: opened.text } : was));
-      say(t('Not saved. {error}', { error: errorText(error) }), true);
-    }
+  // The locked note shown, as last set here: boxes ticked quickly are sealed one after another, each
+  // from the lock the one before left (lib/note-pin.ts), so none is refused as a change meanwhile.
+  const openedNow = useRef(opened);
+  const sealing = useRef<Promise<void>>(Promise.resolve());
+  const showOpened = (next: typeof opened) => {
+    openedNow.current = next;
+    setOpened(next);
+  };
+  function toggleOpened(line: number) {
+    const was = openedNow.current;
+    if (!was) return;
+    const text = toggleCheck(was.text, line);
+    if (text === was.text) return;
+    showOpened({ ...was, text });
+    sealing.current = sealing.current.then(async () => {
+      const now = openedNow.current;
+      if (!now || now.id !== was.id) return;
+      try {
+        const done = await lockNote(now.id, sealAgain(now.pin, now.key, now.text), '', false, { pin: now.pin }, where.current);
+        const after = openedNow.current;
+        if (done?.pin && after && after.id === now.id) showOpened({ ...after, pin: done.pin });
+      } catch (error) {
+        // Not kept: as it was opened.
+        const after = openedNow.current;
+        if (after && after.id === now.id) showOpened({ ...after, text: was.text });
+        say(t('Not saved. {error}', { error: errorText(error) }), true);
+      }
+    });
   }
 
   async function showVersions(note: Note) {
@@ -606,6 +628,52 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
       say(changed ? t('Changed.') : t('This note is gone.'), !changed);
     } catch (error) {
       say(t('Not saved. {error}', { error: errorText(error) }), true);
+    }
+  }
+
+  // Notes from a Joplin export or Markdown, into this chat, each by when it was written.
+  async function bringIn() {
+    setFiling(false);
+    let picked: Awaited<ReturnType<typeof pickSource>> = null;
+    try {
+      picked = await pickSource(MAX_NOTES_FILE);
+      if (!picked) return;
+      setFilingBusy(true);
+      const { kept, left } = await bringNotesFile(picked.name, picked.source, where.current);
+      say([plural(kept, '{n} note brought in.', '{n} notes brought in.'), left > 0 ? plural(left, '{n} photo or file was too large and stayed out.', '{n} photos or files were too large and stayed out.') : ''].filter(Boolean).join(' '));
+    } catch (error) {
+      say(error instanceof TooLargeError ? t('This file is too large: 200 MB at most.') : t('Not brought in. {error}', { error: errorText(error) }), true);
+    } finally {
+      picked?.close();
+      setFilingBusy(false);
+    }
+  }
+
+  // The notes shown (all, or the folder chosen) saved as a Joplin export or Markdown, outside Erevos.
+  async function saveAs(kind: 'jex' | 'md') {
+    setFiling(false);
+    setFilingBusy(true);
+    try {
+      const made = await notesFile(kind, folder, where.current);
+      if (!made) {
+        say(t('No notes to save here.'), true);
+        return;
+      }
+      const saved = await saveBytes(made.name, made.mime, made.bytes, true);
+      if (saved) {
+        say(
+          [
+            t('Saved in {where}. There it is outside Erevos, not sealed.', { where: saved }),
+            made.left > 0 ? plural(made.left, '{n} note stayed in Erevos: locked with a PIN, a voice message, or with a file too large.', '{n} notes stayed in Erevos: locked with a PIN, voice messages, or with files too large.') : '',
+          ]
+            .filter(Boolean)
+            .join(' '),
+        );
+      }
+    } catch (error) {
+      say(t('Not saved. {error}', { error: errorText(error) }), true);
+    } finally {
+      setFilingBusy(false);
     }
   }
 
@@ -804,6 +872,9 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
           >
             {searching ? <CloseIcon color={colors.text} size={22} /> : <SearchIcon color={colors.text} size={22} />}
           </IconButton>
+          <IconButton label={t('Joplin and Markdown')} onPress={() => !filingBusy && setFiling(true)}>
+            <DownloadIcon color={filingBusy ? colors.textMuted : colors.text} size={22} />
+          </IconButton>
           <IconButton label={t('New folder')} onPress={() => setNaming({ from: null, name: '' })}>
             <FolderIcon color={colors.text} size={22} />
           </IconButton>
@@ -894,6 +965,22 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
       />
       <MessageMenu key={`menu-${menuTurn}`} visible={menuFor !== null} onClose={() => setMenuFor(null)} line={menuFor ? noteLine(menuFor) : ''} mine actions={menuFor ? actionsOf(menuFor) : []} />
       <ChatLookSheet visible={styling} onClose={() => setStyling(false)} name={t('Chat with myself')} chat={lookChat} />
+      <Sheet visible={filing} onClose={() => setFiling(false)} title={t('Joplin and Markdown')}>
+        <Button title={t('Bring in notes')} onPress={() => void bringIn()} />
+        <Text variant="caption" tone="muted">
+          {t('From a Joplin export (.jex), or Markdown: a .md file, or a .zip of them in folders.')}
+        </Text>
+        {/* Out only from the space's notes: a file of a hidden place's would show it is there. */}
+        {(where.current?.place.holder ?? 'space') === 'space' ? (
+          <>
+            <Button title={t('Save as Joplin (.jex)')} kind="secondary" onPress={() => void saveAs('jex')} />
+            <Button title={t('Save as Markdown (.zip)')} kind="secondary" onPress={() => void saveAs('md')} />
+            <Text variant="caption" tone="muted">
+              {t('The notes shown: all of them, or the folder chosen. The file is outside Erevos, not encrypted: anyone who has it reads them.')}
+            </Text>
+          </>
+        ) : null}
+      </Sheet>
       <NoteEditor edit={editing} onSave={(edit, text) => void saveEdit(edit, text)} onClose={() => setEditing(null)} />
       <FileViewer file={viewing} uri={viewing ? photos[viewing.id] : undefined} onSave={(choose) => void saveViewed(choose)} onOpen={viewing ? () => openRefWith(viewing) : undefined} onClose={() => setViewing(null)} />
       <PasswordSheet
@@ -913,10 +1000,10 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
         onClose={() => setAsking(null)}
         onSubmit={openWith}
       />
-      <Sheet visible={opened !== null && editing === null} onClose={() => setOpened(null)} title={t('Locked note')}>
+      <Sheet visible={opened !== null && editing === null} onClose={() => showOpened(null)} title={t('Locked note')}>
         {opened ? <NoteText text={opened.text} ink={{ color: colors.text }} onToggle={(line) => void toggleOpened(line)} /> : null}
         {opened ? <Button title={t('Edit')} kind="secondary" onPress={() => setEditing({ id: opened.id, text: opened.text, sealed: true })} /> : null}
-        <Button title={t('Close')} onPress={() => setOpened(null)} />
+        <Button title={t('Close')} onPress={() => showOpened(null)} />
       </Sheet>
       <Sheet visible={versions !== null && version === null} onClose={() => setVersions(null)} title={t('Earlier versions')}>
         {versions && versions.list.length === 0 ? <Text tone="muted">{t('No earlier versions on this device. They are kept here for 30 days, 20 at most for each note.')}</Text> : null}

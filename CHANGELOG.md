@@ -36,6 +36,12 @@ and 0.1.15 never came out.
   on two of your devices before they heard of each other, the changes are joined line by line; where both changed the
   same lines, both versions stay and the note says **Two versions kept**. A lock goes to the other devices before any
   change made there without knowing of it, and is taken off only by **Take the PIN off**. Not tried on a phone yet.
+- **Notes to and from Joplin and Markdown** (#231): **⤓** at the top of Chat with myself brings in notes from a Joplin
+  export (.jex) or from Markdown (a .md file, or a .zip of them in folders, as Joplin and Obsidian save them), each in
+  its folder by when it was written, with its photos and files, and saves the notes shown as a .jex or a .zip of
+  Markdown where you pick, outside Erevos and not encrypted. Photos brought in are cleaned as every photo is. No
+  network is used. Notes locked with a PIN, voice messages
+  and hidden chats' notes stay in Erevos. Compatible with Joplin. Not tried on a phone yet.
 - **Post-quantum signatures** (#228): once a contact's app has given yours its post-quantum key, in your chat,
   yours keeps it for good and takes a new conversation from them, or from one of their linked devices, only
   signed by it, so not even a quantum computer built later can start a chat as them. The safety number does

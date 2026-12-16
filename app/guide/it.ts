@@ -387,7 +387,14 @@ foto, file e messaggi vocali, come per le chat.
   che si sentissero, le due modifiche si uniscono riga per riga, su entrambi: una casella spuntata sul telefono e una
   riga aggiunta sul computer, per esempio. Dove entrambi hanno cambiato le stesse righe, restano le due versioni, una
   dopo l’altra, e la nota dice **Tenute due versioni** finché non la cambi. Le parole di ciascuno sono tra le sue
-  versioni precedenti.
+  versioni precedenti. Una nota bloccata su un dispositivo resta bloccata: ciò che un altro vi ha cambiato prima di sapere del blocco va perso.
+- **Joplin e Markdown:** **⤓** in alto porta dentro note da un’esportazione Joplin (.jex) o da Markdown: un file .md,
+  o uno .zip di questi in cartelle, come li salvano Joplin, Obsidian e altre app di note. Ognuna entra nella sua
+  cartella, secondo quando è stata scritta, con le sue foto e i suoi file; una nota troppo lunga viene divisa, mai
+  tagliata. **⤓** salva anche le note mostrate, tutte o la cartella scelta, come .jex per Joplin o come .zip di Markdown,
+  con le loro foto e i loro file, dove scegli: lì il file è fuori da Erevos, non cifrato. Le note bloccate con un PIN e i
+  messaggi vocali restano in Erevos, e le note delle chat nascoste non vengono salvate fuori. Compatibile con Joplin,
+  senza che nessuno di Joplin l’abbia fatto; non si usa la rete. Le foto portate dentro vengono ripulite di dove, quando e con cosa sono state scattate, come ogni foto; un HEIC entra come file.
 
 **Perché:** una notifica appare sullo schermo bloccato a chiunque abbia in mano il telefono, quindi quello che dice un
 promemoria resta crittografato nel suo spazio e ad Android viene detta solo la sua ora: la notifica non può dire a
