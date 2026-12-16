@@ -1585,7 +1585,7 @@ pantalla, en la línea de la pantalla de inicio y en una cita (allí como ▒▒
   extremo a extremo como cualquier mensaje del chat, para imprimir, guardar como imagen o mostrar en una pantalla, y
   llevar en mano donde no hay internet. Solo su {=Erevos} lo abre, desde una foto, en **Contactos** → **⋯** → **Leer un
   mensaje en papel**, y aparece en su chat; que llegó lo sabes cuando su teléfono alcance un servidor. Quien encuentre
-  el papel no puede leerlo. Unos cientos de letras como mucho; no desde chats ocultos.
+  el papel no puede leerlo. Unos cientos de letras como mucho; no desde chats ocultos, y se hace en el teléfono, no en un dispositivo vinculado.
 
 **Por qué:** una marca escrita en las palabras viaja en ellas, dentro del cifrado, sin nada al lado que la distinga.
 

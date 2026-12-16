@@ -80,7 +80,7 @@ export const safetyIdeasText: Record<string, string> = {
   "It does not open here: it is for another space, another phone, or it was opened already.": "Δεν ανοίγει εδώ: είναι για άλλον χώρο, άλλο τηλέφωνο, ή άνοιξε ήδη.",
   "Make the code": "Φτιάξε τον κωδικό",
   "Message on paper": "Μήνυμα σε χαρτί",
-  "Only a contact of this space who has answered you can get a message on paper.": "Μήνυμα σε χαρτί παίρνει μόνο μια επαφή αυτού του χώρου που σου έχει απαντήσει.",
+  "Only a contact of this space can get a message on paper, not someone who has only asked to add you.": "Μήνυμα σε χαρτί παίρνει μόνο μια επαφή αυτού του χώρου, όχι κάποιος που μόνο ζήτησε να σε προσθέσει.",
   "Opened already: it is in your chat with {name}.": "Άνοιξε ήδη: είναι στη συνομιλία σου με {name}.",
   "Opened in your chat with {name}.": "Άνοιξε στη συνομιλία σου με {name}.",
   "Read a paper message": "Διάβασε μήνυμα σε χαρτί",
@@ -107,4 +107,8 @@ export const safetyIdeasText: Record<string, string> = {
   "That is not a Soar server key: it is 44 letters, as the server gives it.": "Αυτό δεν είναι κλειδί server Soar: είναι 44 χαρακτήρες, όπως τους δίνει ο server.",
   "This build of Erevos has no DNS road yet.": "Αυτή η έκδοση του Erevos δεν έχει ακόμα δρόμο DNS.",
   "Through the DNS road your server sees the address of the Soar server, never yours. The call server cannot be asked over it.": "Μέσω του δρόμου DNS ο server σου βλέπει τη διεύθυνση του server Soar, ποτέ τη δική σου. Ο server κλήσεων δεν μπορεί να ερωτηθεί από αυτόν.",
+  "Too long for paper with what this chat carries: at most {count} here. Nothing was sent.": "Πολύ μεγάλο για χαρτί με ό,τι κουβαλά αυτή η συνομιλία: το πολύ {count} εδώ. Δεν στάλθηκε τίποτα.",
+  "{name} has not answered since this chat started again: a message on paper can go to them once they answer. Nothing was sent.": "{name} δεν έχει απαντήσει από τότε που ξεκίνησε ξανά αυτή η συνομιλία: μήνυμα σε χαρτί μπορεί να πάει μόλις απαντήσει. Δεν στάλθηκε τίποτα.",
+  "This chat has too much to say with its next message for words on paper now. Send a message the usual way first. Nothing was sent.": "Αυτή η συνομιλία έχει πολλά να πει με το επόμενο μήνυμά της για να χωρέσουν λέξεις σε χαρτί τώρα. Στείλε πρώτα ένα μήνυμα με τον συνηθισμένο τρόπο. Δεν στάλθηκε τίποτα.",
+  "A message on paper is made on the phone this device is linked to: from here it would go sealed for the phone, not for them. Nothing was sent.": "Το μήνυμα σε χαρτί φτιάχνεται στο τηλέφωνο με το οποίο είναι συνδεδεμένη αυτή η συσκευή: από εδώ θα πήγαινε κρυπτογραφημένο για το τηλέφωνο, όχι γι' αυτούς. Δεν στάλθηκε τίποτα.",
 };

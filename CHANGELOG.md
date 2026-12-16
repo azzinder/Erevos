@@ -31,7 +31,8 @@ and 0.1.15 never came out.
   encrypted as any message of the chat, to print, keep as a picture or show on a screen, and carry by hand where there
   is no internet. Only their Erevos opens it, from a photo, under Contacts → ⋯ → **Read a paper message**, and it
   shows in their chat; that it came reaches you once their phone reaches a server. A few hundred letters at most; not
-  from hidden chats. Not tried on a phone yet.
+  from hidden chats, and made on the phone, not on a linked device (there it would go encrypted for the phone). Not
+  tried on a phone yet.
 - **Fill the second space**: a new part of the guide says how to make the space of a second password look used,
   so whoever makes you open it does not find it suspiciously empty. **How to make it look used** in the card
   **Second password** opens it.

@@ -478,6 +478,12 @@ export type Extra = {
    *  account it speaks to already: the chat moves into hidden chats, or out of them, and they stop
    *  writing to this account's devices, and their devices to this account (docs/multi-device.md). */
   leaving?: boolean;
+  /** Must go in the smallest size but one, as a message on paper does (lib/paper.ts): one that does
+   *  not fit is refused before it is sealed (SealTooLargeError), and no key of the chat moves. */
+  small?: boolean;
+  /** With `small`: the most bytes the chat's first packet that goes along may have; one larger (a
+   *  chat started again, which says more) is refused the same way, before anything is sealed. */
+  firstMost?: number;
 };
 
 /** Where a chat's own queue is: its relay and that relay's key for sealed sends (base64url). */
@@ -926,6 +932,32 @@ export interface Link {
   unblocked?(identity: string): void;
   /** On a linked device: whether a contact's message (by its tag) was erased here, or on the phone while this device was behind (#124): a late copy of it is not taken again. */
   erased?(identity: string, tag: string): boolean;
+}
+
+/** What the core pads a message to (crates/erevos-core/src/padding.rs BUCKETS) holds less than this,
+ *  with its end marker, in its second size: 1024. */
+export const SMALL_PLAINTEXT = 1024;
+
+/** A message that had to stay small (Extra.small) and does not: nothing was sealed. */
+/** A message on paper written on a linked device: it would be sealed for the account's phone, which passes it on, not for the contact. */
+export class SealThroughPhoneError extends Error {
+  constructor() {
+    super('through the phone');
+    this.name = 'SealThroughPhoneError';
+  }
+}
+
+export class SealTooLargeError extends Error {
+  /** How many bytes of text (as paperLength counts them) would have fit with the rest of that message. */
+  readonly room: number;
+  /** The chat's first packet, which goes along until they answer, is too large on its own. */
+  readonly first: boolean;
+  constructor(room: number, first = false) {
+    super('too long');
+    this.room = room;
+    this.first = first;
+    this.name = 'SealTooLargeError';
+  }
 }
 
 export class OwnCodeError extends Error {
@@ -1736,6 +1768,11 @@ export class E2E {
   }
 
   /** Reaches the account's other devices through `link` from now on, or no longer. */
+  /** Whether what this device writes goes sealed for the account's phone, which passes it on (a linked device). */
+  throughPhone(): boolean {
+    return this.link?.through === true;
+  }
+
   useLink(link: Link | null): void {
     this.link = link;
     this.tellTor(this.data.contacts);
@@ -3493,7 +3530,7 @@ export class E2E {
     identity: string,
     text: string,
     from: string,
-    { erase = null, lasts = 0, got = [], read = [], at = { relay: '', relayKey: '' }, on = 0, ask = false, call = null, group = null, tag: given, quiet = false, due = 0, re = '', react = null, more = {}, keys = false, rf, leaving = false }: Extra = {},
+    { erase = null, lasts = 0, got = [], read = [], at = { relay: '', relayKey: '' }, on = 0, ask = false, call = null, group = null, tag: given, quiet = false, due = 0, re = '', react = null, more = {}, keys = false, rf, leaving = false, small = false, firstMost = Infinity }: Extra = {},
   ): Promise<{ sender: string; relay: string; relayKey: string; spare: Spare | null; first: Uint8Array | null; packet: Uint8Array; tag: string; timer: number; copies: number; through: boolean; nostr: NostrTo | null; torChat?: string }> {
     return this.run(async () => {
       let contact = this.find(identity);
@@ -3546,7 +3583,7 @@ export class E2E {
         rf,
       };
       // Writing, reacting, pinning or calling accepts a request; telling them only what came or was read never does.
-      const sealed = await this.sealFor(contact, [message], !!text || !!message.react || acts(message.more) || signal?.kind === 'offer', leaving);
+      const sealed = await this.sealFor(contact, [message], !!text || !!message.react || acts(message.more) || signal?.kind === 'offer', leaving, small ? firstMost : null);
       if (list) this.listSealed.set(identity, { ...list, at: Date.now() });
       if (made !== undefined) this.prekeysSealed.set(identity, made);
       if (tellsNostr) this.nostrSealed.set(identity, this.nostrSaid(contact));
@@ -3720,10 +3757,22 @@ export class E2E {
   // to a device and a place that fills the list alike: the last packet of a message someone
   // reads is one (`mark`), a way's first packet and all else quiet. `leaving`: says nothing of
   // devices, and starts nothing with an endpoint.
-  private async sealFor(contact: Contact, messages: Message[], writes: boolean, leaving = false): Promise<Sealed> {
+  private async sealFor(contact: Contact, messages: Message[], writes: boolean, leaving = false, small: number | null = null): Promise<Sealed> {
+    // One that must stay small goes on paper: on a linked device it would be sealed for the phone,
+    // which the contact cannot open from a code. Refused before anything moves.
+    if (small !== null && this.link?.through) throw new SealThroughPhoneError();
     const now = Date.now();
     // Those too old to go go first, so they leave room.
     await this.dropStale(now);
+    // As it was before anything of this sealing, for one that must stay small and does not (`small`:
+    // the most bytes its first packet may have).
+    const dataBefore = this.data;
+    const seenBefore = this.seenTold.get(contact.identity);
+    const undo = () => {
+      this.data = dataBefore;
+      if (seenBefore === undefined) this.seenTold.delete(contact.identity);
+      else this.seenTold.set(contact.identity, seenBefore);
+    };
     // One about to be written to takes a queue of their own made ahead (lib/contact-queues.ts),
     // kept by this sealing's save: what goes now says it already.
     const given = this.takeReady(contact, now);
@@ -3786,6 +3835,23 @@ export class E2E {
     // Packed only in the conversation with their account, to an Erevos that said it reads them.
     const packs = !through && !direct && contact.packs === true;
     const plaintexts = main.map((m) => encodeMessage(m, packs));
+    // One that must go in the smallest size but one (a message on paper, lib/paper.ts) and does not
+    // fit: refused before it is sealed, so no key of the chat moves and nothing of it is kept.
+    if (small !== null) {
+      // The first packet that goes along, as it will (one of a chat started again says more).
+      const goesFirst = (direct ? direct.first : contact.first) ?? '';
+      if (goesFirst && fromBase64(goesFirst).length > small) {
+        undo();
+        throw new SealTooLargeError(0, true);
+      }
+    }
+    if (small !== null && plaintexts.some((plaintext) => plaintext.length >= SMALL_PLAINTEXT)) {
+      undo();
+      // How much text would have fit, the rest of the message as it is: unpacked, its exact room.
+      const text = utf8Encode(JSON.stringify(said[0]?.text ?? '')).length - 2;
+      const plain = plainMessage(main[0]!).length;
+      throw new SealTooLargeError(Math.max(0, SMALL_PLAINTEXT - 1 - (plain - text)));
+    }
     const sealTo = (direct ?? contact).sealTo;
     const packets: Uint8Array[] = [];
     let conversations = (direct ?? contact).conversations;

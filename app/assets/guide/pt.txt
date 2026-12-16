@@ -1575,7 +1575,7 @@ inicial e numa citação (ali como ▒▒▒).
   tela, e levar em mãos onde não há internet. Só o {=Erevos} da pessoa abre, a partir de uma foto, em **Contatos** →
   **⋯** → **Ler uma mensagem em papel**, e ela aparece na conversa; que chegou, você fica sabendo quando o telefone
   dela alcançar um servidor. Quem encontrar o papel não consegue ler. Algumas centenas de letras no
-  máximo; não a partir de conversas ocultas.
+  máximo; não a partir de conversas ocultas, e é feita no celular, não num dispositivo ligado.
 
 **Por quê:** uma marca digitada nas palavras viaja nelas, dentro da criptografia, sem nada ao lado que a distinga.
 

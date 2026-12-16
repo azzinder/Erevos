@@ -1679,7 +1679,7 @@ Startbildschirms und in einem Zitat (dort als ▒▒▒).
   Bildschirm Zeigen, und von Hand dorthin zu bringen, wo es kein Internet gibt. Nur ihr {=Erevos} öffnet ihn, von einem
   Foto davon, unter **Kontakte** → **⋯** → **Papiernachricht lesen**, und sie erscheint in ihrem Chat; dass sie ankam,
   erfährst du, sobald ihr Telefon einen Server erreicht. Wer das Papier findet, kann es nicht lesen.
-  Höchstens einige hundert Zeichen; nicht aus versteckten Chats.
+  Höchstens einige hundert Zeichen; nicht aus versteckten Chats, und es entsteht auf dem Telefon, nicht auf einem verbundenen Gerät.
 
 **Warum:** Ein in die Worte getipptes Zeichen reist in ihnen, innerhalb der Verschlüsselung, ohne dass daneben etwas
 mitgeschickt wird, das sich unterscheiden ließe.

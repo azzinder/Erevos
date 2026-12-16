@@ -7,9 +7,9 @@ import { useMemo, useState } from 'react';
 
 import { QrCode } from '../components/QrCode';
 import { Button, Card, Field, Input, Page, Row, SectionTitle, Text } from '../components/ui';
-import { utf8Encode } from '../lib/crypto';
+import { SealThroughPhoneError, SealTooLargeError } from '../lib/e2e';
 import { t } from '../lib/i18n';
-import { fitsPaper, MAX_PAPER_TEXT, packetsOfPaper, paperIsNewer, paperOf } from '../lib/paper';
+import { fitsPaper, MAX_PAPER_TEXT, packetsOfPaper, paperIsNewer, paperLength } from '../lib/paper';
 import { qrPng } from '../lib/qr';
 import { readQrPhotoBytes } from '../lib/read-qr';
 import { CAN_TAKE_PHOTOS } from '../lib/pick-photo';
@@ -23,6 +23,9 @@ import { useColors } from '../theme/context';
 // them, end-to-end encrypted, made into one QR code to print, keep as a picture or show; it shows in
 // their chat as sent. Without (Contacts → ⋯ → Read a paper message): a photo of such a code, opened
 // in the chat of the contact who wrote it, if it is for this space.
+
+// On a linked device what is written goes through the phone, sealed for it: a code would hold what the contact cannot open.
+const PHONE_ONLY = () => t('A message on paper is made on the phone this device is linked to: from here it would go sealed for the phone, not for them. Nothing was sent.');
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -39,11 +42,14 @@ function WritePaper({ identity }: { identity: string }) {
   const [code, setCode] = useState<Uint8Array | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ text: string; bad: boolean } | null>(null);
-  const used = utf8Encode(text.trim()).length;
+  const used = paperLength(text);
+  // The most text this chat's message can carry on paper: less than MAX_PAPER_TEXT once a try said so
+  // (with this space's server, a spare one and more, a message carries more than the words).
+  const [most, setMost] = useState(MAX_PAPER_TEXT);
 
   async function make() {
     if (!chats || !them || busy) return;
-    if (!fitsPaper(text)) {
+    if (!fitsPaper(text) || used > most) {
       setNote({ text: t('Too long for paper: make it shorter.'), bad: true });
       return;
     }
@@ -52,13 +58,30 @@ function WritePaper({ identity }: { identity: string }) {
     try {
       const tag = newTag();
       const words = text.trim();
-      const { packets, lasts } = await sealPaper(identity, words, tag);
-      const bytes = paperOf(packets);
+      const { code: bytes, lasts } = await sealPaper(identity, words, tag);
       // In their chat as sent: that it came comes back as for any message.
       await chats.history.add({ peer: `contact:${identity}`, text: words, mine: true, at: Date.now(), tag, mark: 0, ...(lasts ? { lasts } : {}) });
       setCode(bytes);
       setText('');
+      setMost(MAX_PAPER_TEXT);
     } catch (error) {
+      if (error instanceof SealThroughPhoneError) {
+        setNote({ text: PHONE_ONLY(), bad: true });
+        return;
+      }
+      if (error instanceof SealTooLargeError) {
+        if (error.first) {
+          setNote({ text: t('{name} has not answered since this chat started again: a message on paper can go to them once they answer. Nothing was sent.', { name: them.name }), bad: true });
+          return;
+        }
+        if (error.room <= 0) {
+          setNote({ text: t('This chat has too much to say with its next message for words on paper now. Send a message the usual way first. Nothing was sent.'), bad: true });
+          return;
+        }
+        setMost(Math.min(most, error.room));
+        setNote({ text: t('Too long for paper with what this chat carries: at most {count} here. Nothing was sent.', { count: error.room }), bad: true });
+        return;
+      }
       setNote({ text: t('Not made. {error}', { error: errorText(error) }), bad: true });
     } finally {
       setBusy(false);
@@ -80,7 +103,7 @@ function WritePaper({ identity }: { identity: string }) {
     return (
       <Page>
         <Text variant="title">{t('Message on paper')}</Text>
-        <Text tone="muted">{t('Only a contact of this space who has answered you can get a message on paper.')}</Text>
+        <Text tone="muted">{t('Only a contact of this space can get a message on paper, not someone who has only asked to add you.')}</Text>
       </Page>
     );
   }
@@ -102,11 +125,13 @@ function WritePaper({ identity }: { identity: string }) {
             <Button kind="secondary" title={t('Write another')} onPress={() => setCode(null)} />
           </Row>
         </Card>
+      ) : chats?.e2e.throughPhone() ? (
+        <Text tone="muted">{PHONE_ONLY()}</Text>
       ) : (
         <>
           <SectionTitle title={t('What it says')} />
           <Card>
-            <Field hint={`${used} / ${MAX_PAPER_TEXT}`}>
+            <Field hint={`${used} / ${most}`}>
               <Input value={text} multiline onChangeText={setText} placeholder={t('Your words')} />
             </Field>
             <Button title={t('Make the code')} disabled={busy || used === 0} onPress={() => void make()} />

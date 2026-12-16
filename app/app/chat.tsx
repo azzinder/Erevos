@@ -7224,8 +7224,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   tiles.push({ key: 'poll', title: t('Poll'), icon: 'poll', onPress: () => afterSheet(() => setPolling(true)) });
   tiles.push({ key: 'card', title: t('Contact card'), icon: 'contact', onPress: () => afterSheet(() => setSharingCard(true)) });
   if (selectedContact) tiles.push({ key: 'reminder', title: t('Reminder'), icon: 'later', onPress: () => afterSheet(() => setRemindingThem(true)) });
-  // A message on paper (lib/paper.ts): to an Erevos contact of the space, never from hidden chats.
-  if (selectedIdentity && !hiddenKey) tiles.push({ key: 'paper', title: t('On paper'), icon: 'file', onPress: () => afterSheet(() => router.push(`/paper?contact=${selectedIdentity}`)) });
+  // A message on paper (lib/paper.ts): to an Erevos contact of the space, never from hidden chats, nor
+  // from a linked device (what it writes is sealed for the phone).
+  if (selectedIdentity && !hiddenKey && !e2e?.throughPhone()) tiles.push({ key: 'paper', title: t('On paper'), icon: 'file', onPress: () => afterSheet(() => router.push(`/paper?contact=${selectedIdentity}`)) });
   // "/" and a word (#145 Π): the same screens as the panel's, by a word in the app's language.
   const commands: SlashCommand[] = selectedContact
     ? [

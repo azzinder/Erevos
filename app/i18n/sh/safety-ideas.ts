@@ -80,7 +80,7 @@ export const safetyIdeasText: Record<string, string> = {
   "It does not open here: it is for another space, another phone, or it was opened already.": "Ne otvara se ovdje: za drugi je prostor, drugi telefon, ili je već otvorena.",
   "Make the code": "Napravi kod",
   "Message on paper": "Poruka na papiru",
-  "Only a contact of this space who has answered you can get a message on paper.": "Poruku na papiru može dobiti samo kontakt ovog prostora koji ti je odgovorio.",
+  "Only a contact of this space can get a message on paper, not someone who has only asked to add you.": "Poruku na papiru može dobiti samo kontakt ovog prostora, ne netko tko je samo tražio da te doda.",
   "Opened already: it is in your chat with {name}.": "Već otvorena: u tvom je razgovoru sa {name}.",
   "Opened in your chat with {name}.": "Otvorena u tvom razgovoru sa {name}.",
   "Read a paper message": "Pročitaj poruku na papiru",
@@ -107,4 +107,8 @@ export const safetyIdeasText: Record<string, string> = {
   "That is not a Soar server key: it is 44 letters, as the server gives it.": "To nije ključ Soar servera: ima 44 znaka, kako ga server daje.",
   "This build of Erevos has no DNS road yet.": "Ova verzija Erevosa još nema DNS put.",
   "Through the DNS road your server sees the address of the Soar server, never yours. The call server cannot be asked over it.": "Preko DNS puta tvoj server vidi adresu Soar servera, nikad tvoju. Server za pozive ne može se pitati preko njega.",
+  "Too long for paper with what this chat carries: at most {count} here. Nothing was sent.": "Predugo za papir s onim što ovaj razgovor nosi: ovdje najviše {count}. Ništa nije poslano.",
+  "{name} has not answered since this chat started again: a message on paper can go to them once they answer. Nothing was sent.": "{name} nije odgovorio otkako je ovaj razgovor ponovno počeo: poruka na papiru može otići čim odgovori. Ništa nije poslano.",
+  "This chat has too much to say with its next message for words on paper now. Send a message the usual way first. Nothing was sent.": "Ovaj razgovor ima previše za reći sa svojom sljedećom porukom da bi sada stale riječi na papiru. Prvo pošalji poruku na uobičajen način. Ništa nije poslano.",
+  "A message on paper is made on the phone this device is linked to: from here it would go sealed for the phone, not for them. Nothing was sent.": "Poruka na papiru pravi se na telefonu s kojim je ovaj uređaj povezan: odavde bi išla šifrirana za telefon, ne za tu osobu. Ništa nije poslano.",
 };

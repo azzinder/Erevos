@@ -1665,7 +1665,7 @@ dans la ligne de l’écran d’accueil et dans une citation (là sous la forme 
   là où il n’y a pas d’internet. Seul son {=Erevos} l’ouvre, à partir d’une photo, dans **Contacts** → **⋯** → **Lire un
   message papier**, et il apparaît dans sa discussion ; qu’il est arrivé, tu l’apprends dès que son téléphone atteint
   un serveur. Qui trouve le papier ne peut pas le lire. Quelques centaines de lettres au plus ; pas
-  depuis les discussions cachées.
+  depuis les discussions cachées, et il se fait sur le téléphone, pas sur un appareil lié.
 
 **Pourquoi :** une marque tapée dans les mots voyage avec eux, à l’intérieur du chiffrement, sans rien à côté qui la
 distingue.

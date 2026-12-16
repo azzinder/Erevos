@@ -80,7 +80,7 @@ export const safetyIdeasText: Record<string, string> = {
   "It does not open here: it is for another space, another phone, or it was opened already.": "Não abre aqui: é para outro espaço, outro telefone, ou já foi aberta.",
   "Make the code": "Criar o código",
   "Message on paper": "Mensagem em papel",
-  "Only a contact of this space who has answered you can get a message on paper.": "Só um contato deste espaço que já te respondeu pode receber uma mensagem em papel.",
+  "Only a contact of this space can get a message on paper, not someone who has only asked to add you.": "Só um contato deste espaço pode receber uma mensagem no papel, não alguém que só pediu para adicionar você.",
   "Opened already: it is in your chat with {name}.": "Já aberta: está na sua conversa com {name}.",
   "Opened in your chat with {name}.": "Aberta na sua conversa com {name}.",
   "Read a paper message": "Ler uma mensagem em papel",
@@ -107,4 +107,8 @@ export const safetyIdeasText: Record<string, string> = {
   "That is not a Soar server key: it is 44 letters, as the server gives it.": "Isso não é uma chave de servidor Soar: tem 44 caracteres, como o servidor a dá.",
   "This build of Erevos has no DNS road yet.": "Esta versão do Erevos ainda não tem caminho DNS.",
   "Through the DNS road your server sees the address of the Soar server, never yours. The call server cannot be asked over it.": "Pelo caminho DNS o seu servidor vê o endereço do servidor Soar, nunca o seu. O servidor de chamadas não pode ser consultado por ele.",
+  "Too long for paper with what this chat carries: at most {count} here. Nothing was sent.": "Longo demais para papel com o que esta conversa leva: aqui no máximo {count}. Nada foi enviado.",
+  "{name} has not answered since this chat started again: a message on paper can go to them once they answer. Nothing was sent.": "{name} não respondeu desde que esta conversa recomeçou: uma mensagem no papel pode ir assim que responder. Nada foi enviado.",
+  "This chat has too much to say with its next message for words on paper now. Send a message the usual way first. Nothing was sent.": "Esta conversa tem muito a dizer com a próxima mensagem para caberem palavras no papel agora. Envie primeiro uma mensagem do jeito normal. Nada foi enviado.",
+  "A message on paper is made on the phone this device is linked to: from here it would go sealed for the phone, not for them. Nothing was sent.": "Uma mensagem em papel é feita no celular ao qual este dispositivo está ligado: daqui iria criptografada para o celular, não para essa pessoa. Nada foi enviado.",
 };

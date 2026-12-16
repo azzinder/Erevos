@@ -10,7 +10,9 @@ import { utf8Encode } from './crypto';
 // and it shows in their chat as one that came; that it came goes back to this phone as for any
 // message, by the server or Nostr once one can be reached. Nothing new is sealed for it and nothing is
 // in plain words: the code holds the same packets the server would have carried (lib/e2e.ts seal),
-// as an SMS does (lib/sms-packets.ts). Whoever finds the paper learns only that it is Erevos's.
+// as an SMS does (lib/sms-packets.ts). Whoever finds the paper cannot read the message. While they
+// have not answered yet the chat's first packet goes too, and it is not sealed: as on the way to a
+// server, it shows the keys that start the chat (lib/e2e.ts first, docs/protocol.md §6), never the words.
 //
 //   0  'E' 'P'
 //   2  VERSION
@@ -26,12 +28,27 @@ const VERSION = 1;
 /** The most bytes one QR code holds (version 40, low error correction). */
 export const MAX_PAPER = 2953;
 
-/** The longest text, in UTF-8 bytes: what fits in a sealed message of the smallest size. */
+/** The most bytes a sealed message of the smallest size but one takes (lib/e2e.ts SMALL_PLAINTEXT; about 1.1 KB). */
+export const SMALL_PACKET_MOST = 1200;
+
+/** The most bytes the chat's first packet may take beside it in one code (Extra.firstMost). */
+export const PAPER_FIRST_MOST = MAX_PAPER - 4 - 2 - 2 - SMALL_PACKET_MOST;
+
+/** The longest text, in UTF-8 bytes as the message carries it: what fits in a sealed message of the smallest size. */
 export const MAX_PAPER_TEXT = 600;
+
+/**
+ * How long `text` is as the message carries it: its UTF-8 bytes inside the message's JSON, where a
+ * line break or a quote takes two and a control letter six. Counted so, the longest that fits always
+ * fits in one code, so nothing is sealed (and a key of the chat spent) for a code that cannot be made.
+ */
+export function paperLength(text: string): number {
+  return utf8Encode(JSON.stringify(text.trim())).length - 2;
+}
 
 /** Whether `text` may go on paper: not empty, and short enough. */
 export function fitsPaper(text: string): boolean {
-  const length = utf8Encode(text.trim()).length;
+  const length = paperLength(text);
   return length > 0 && length <= MAX_PAPER_TEXT;
 }
 

@@ -74,6 +74,7 @@ function phoneOnline(): boolean | undefined {
 }
 import { onShownEnded } from './last-seen';
 import { ownQueueRead } from './own-read';
+import { fitsPaper, PAPER_FIRST_MOST, paperOf } from './paper';
 
 // Messages that come while a space is open, whatever screen shows. The chat screen takes them
 // itself while it is open, and holds this meanwhile (holdReceiver). Otherwise this looks at the
@@ -583,12 +584,18 @@ export function openPaper(packets: Uint8Array[]): Promise<(Received | null)[]> {
  * account go to the server as for any message. Says the packets, the chat's first one first while
  * they have not answered yet, and how long it lasts once read.
  */
-export async function sealPaper(identity: string, text: string, tag: string): Promise<{ packets: Uint8Array[]; lasts: number }> {
+export async function sealPaper(identity: string, text: string, tag: string): Promise<{ code: Uint8Array; lasts: number }> {
+  // Measured before anything is sealed: one that cannot go on paper spends no key of the chat.
+  if (!fitsPaper(text)) throw new Error('too long');
   const { e2e } = await spaceChats();
   const place = lastPlace;
-  const sealed = await e2e.seal(identity, text, place?.queue.senderHex ?? '', { at: place?.here ?? { relay: '', relayKey: '' }, tag });
+  // Small: one that would not fit in a code with all a message of this chat carries (its server, a
+  // spare and more) is refused before it is sealed (SealTooLargeError, with how much would fit).
+  const sealed = await e2e.seal(identity, text, place?.queue.senderHex ?? '', { at: place?.here ?? { relay: '', relayKey: '' }, tag, small: true, firstMost: PAPER_FIRST_MOST });
+  // The code first: the copies for your own devices go only with a code made.
+  const code = paperOf(sealed.first ? [sealed.first, sealed.packet] : [sealed.packet]);
   await e2e.copiesAfter(sealed.copies, Promise.resolve(), true).catch(() => undefined);
-  return { packets: sealed.first ? [sealed.first, sealed.packet] : [sealed.packet], lasts: sealed.timer };
+  return { code, lasts: sealed.timer };
 }
 
 /** Has the chat screen open what comes nearby itself (`taker`), until the function it gives is called. */

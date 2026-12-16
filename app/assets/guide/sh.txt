@@ -1515,7 +1515,7 @@ u citatu (tamo kao ▒▒▒).
   kraj kao svaka poruka razgovora, za štampu, čuvanje kao slika ili prikaz na ekranu, i nošenje rukom tamo gdje nema
   interneta. Otvara ga samo njihov {=Erevos}, s fotografije, u **Kontakti** → **⋯** → **Pročitaj poruku na papiru**, i
   pojavljuje se u njihovom razgovoru; da je stigla saznajete čim njihov telefon dođe do servera. Ko nađe papir ne može
-  ga pročitati. Najviše nekoliko stotina slova; ne iz skrivenih razgovora.
+  ga pročitati. Najviše nekoliko stotina slova; ne iz skrivenih razgovora, i pravi se na telefonu, ne na povezanom uređaju.
 
 **Zašto:** znak upisan u riječi putuje u njima, unutar šifriranja, bez ičega pored njih po čemu bi se razlikovao.
 

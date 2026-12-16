@@ -1468,7 +1468,7 @@ quote (there as ▒▒▒).
   encrypted as any message of the chat, to print, keep as a picture or show on a screen, and carry by hand where
   there is no internet. Only their {=Erevos} opens it, from a photo of it, under **Contacts** → **⋯** → **Read a paper
   message**, and it shows in their chat; that it came reaches you once their phone can reach a server. Whoever finds
-  the paper cannot read it. A few hundred letters at most; not from hidden chats.
+  the paper cannot read it. A few hundred letters at most; not from hidden chats, and made on the phone, not on a linked device.
 
 **Why:** a mark typed in the words travels in them, inside the encryption, with nothing beside them to tell apart.
 
