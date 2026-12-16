@@ -83,6 +83,6 @@ func Java_expo_modules_erevoscore_ErevosTransports_soarStart(env *C.JNIEnv, _ C.
 // ErevosTransports.soarStop (ErevosCoreModule.kt): the DNS road stops, if it runs.
 //
 //export Java_expo_modules_erevoscore_ErevosTransports_soarStop
-func Java_expo_modules_erevoscore_ErevosTransports_soarStop(_ *C.JNIEnv, _ C.jclass) {
+func Java_expo_modules_erevoscore_ErevosTransports_soarStop(env *C.JNIEnv, _ C.jclass) {
 	soarStop()
 }
