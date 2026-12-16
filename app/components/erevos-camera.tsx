@@ -8,6 +8,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { deleteCameraFile } from '../lib/camera-cache';
+import { note as noteLog } from '../lib/debug-log';
 import { cameraCopies } from '../lib/camera-copies';
 import {
   cameraInks,
@@ -363,6 +364,9 @@ export function ErevosCamera({
   const rawHere = !!can.raw && mode === 'photo' && !handOver;
   const proHere = !!can.pro && !handOver && (mode === 'photo' || mode === 'video');
   const rawOn = raw && rawHere;
+  // Night where the maker gives none: Erevos's own, several photos merged into one (CameraPreview.kt
+  // stack); like the maker's, without the flash.
+  const stackOn = mode === 'night' && !can.effects.includes('night') && !!can.stack;
   const proOn = pro && proHere;
   useEffect(() => {
     if (pro && ready && !proHere) proOff();
@@ -378,7 +382,7 @@ export function ErevosCamera({
   // A mode this camera has not (night or portrait on the front one, say) goes back to photo.
   useEffect(() => {
     if (!ready) return;
-    if ((mode === 'night' && !can.effects.includes('night')) || (mode === 'portrait' && !can.effects.includes('bokeh'))) setMode('photo');
+    if ((mode === 'night' && !can.effects.includes('night') && !can.stack) || (mode === 'portrait' && !can.effects.includes('bokeh'))) setMode('photo');
   }, [ready, can, mode]);
 
   function stopCounting() {
@@ -460,6 +464,11 @@ export function ErevosCamera({
     try {
       const photo = await camera.current.takePhoto(silent);
       setProcessing(-1);
+      // Night of our own: how many photos, and their size and the size made, in megapixels (#230).
+      // Only for the space's own Collection, and as every note of what is done in a chat: never while
+      // hidden chats are open, so a hidden place's photo leaves no line in the space's log.
+      if (photo.night && place?.holder === 'space')
+        noteLog('camera', 'night', { photos: photo.night.photos, taken: Math.round(photo.night.taken / 100_000) / 10, made: Math.round(photo.night.made / 100_000) / 10 });
       try {
         if (handOver) await handOver.onPhoto(photo);
         else if (sealTo) await dropPicture(sealTo, photo);
@@ -561,7 +570,7 @@ export function ErevosCamera({
 
   const effect = (macro && macroHere) || rawOn || proOn ? 'none' : effectFor(mode, hdr, can.effects);
   const stops = zoomStops(can.minZoom, can.maxZoom);
-  const modes: Mode[] = handOver ? ['photo'] : [...(can.effects.includes('night') ? (['night'] as const) : []), ...(can.effects.includes('bokeh') ? (['portrait'] as const) : []), 'photo', 'video'];
+  const modes: Mode[] = handOver ? ['photo'] : [...(can.effects.includes('night') || can.stack ? (['night'] as const) : []), ...(can.effects.includes('bokeh') ? (['portrait'] as const) : []), 'photo', 'video'];
   const modeNames: Record<Mode, string> = { night: t('Night'), portrait: t('Portrait'), photo: t('Photo'), video: t('Video') };
   const ev = exposure * can.exposureStep;
 
@@ -711,7 +720,8 @@ export function ErevosCamera({
             effect={effect}
             quality={quality}
             hdrVideo={hdrVideo}
-            flash={byHand ? 'off' : flash}
+            flash={byHand || stackOn ? 'off' : flash}
+            stack={stackOn}
             torch={mode === 'video' && torch}
             zoom={zoom}
             macro={macro && macroHere}
@@ -815,7 +825,7 @@ export function ErevosCamera({
             ? mode === 'video'
               ? glassButton('light', 'light', lightLabel, () => setTorch((on) => !on), { on: torch, selected: torch })
               : // With the exposure by hand the camera meters no flash: none then.
-                glassButton('flash', flashIcon, flashLabel, () => setFlash(nextFlash), { disabled: byHand })
+                glassButton('flash', flashIcon, flashLabel, () => setFlash(nextFlash), { disabled: byHand || stackOn })
             : null}
           {recording ? null : glassButton('more', 'more', moreLabel, () => setMore((m) => !m), { on: more, selected: more })}
         </View>

@@ -22,6 +22,9 @@ and 0.1.15 never came out.
 - **Ultra HDR, RAW and Pro in the camera** (#230): photos keep their HDR light where the camera makes Ultra HDR;
   **RAW** keeps each photo also as a DNG, cleaned of the phone's name, the time and the place, encrypted beside
   it; **Pro** sets ISO, shutter speed and focus by hand. Not tried on a phone yet.
+- **Night of Erevos's own** (#230): where the phone's maker gives no Night, each night photo is six taken one
+  after another, laid onto the sharpest and merged, with less noise, no ghosts of what moved, and lighter
+  shadows; on the phone, in memory (half the width and height past 16 megapixels). Not tried on a phone yet.
 - **Notes you can change, find and lay out** (#231): in Chat with myself, **Edit** in a note's menu changes its
   words, and it then says **Edited** beside its time, on your linked devices too. **+** → **List** writes a note
   with boxes to tick, items and headings, with buttons for them and for bold and italic; a box is ticked with a tap

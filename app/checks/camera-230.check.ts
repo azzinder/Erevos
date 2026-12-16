@@ -5,7 +5,7 @@
 // The camera's new parts (#230), ideas only, our own code: other cameras show what they took with
 // Erevos (ReviewActivity.kt, ShareActivity.kt, SharedIn.kt, VideoClean.kt, app/share.tsx), Macro
 // and the histogram (CameraPreview.kt, components/erevos-camera.tsx); Ultra HDR, RAW (DngClean.kt)
-// and Pro (CameraPreview.kt, lib/camera-controls.ts).
+// and Pro (CameraPreview.kt, lib/camera-controls.ts); Night of our own (NightStack.kt, NightMerge.kt).
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
@@ -87,7 +87,7 @@ test('Send to keeps a photo from the camera only in the Collection, then Android
 
 test('Macro takes a back camera of its own that focuses nearer than the main one, never with an Extension, and keeps its continuous focus', () => {
   const kt = read(`${NATIVE}/CameraPreview.kt`);
-  assert.match(kt, /val wanted = if \(photo && !macroOn && !rawOn && !pro\) EFFECTS\[effect\] else null/);
+  assert.match(kt, /val wanted = if \(photo && !macroOn && !rawOn && !pro && !stackOn\) EFFECTS\[effect\] else null/);
   assert.match(kt, /val effects = if \(macroOn\) emptyList\(\) else effectsOf\(base\)/);
   assert.match(kt, /LENS_INFO_MINIMUM_FOCUS_DISTANCE/);
   assert.match(kt, /closestFocusing\(p\)\?\.takeIf \{ it != mainBackId\(p\) \}/);
@@ -121,7 +121,7 @@ test('the histogram counts the brightness of a small copy of what shows, and onl
 test('Ultra HDR only where the camera makes it and never with RAW, and the cleaned photo keeps its gain map', () => {
   const kt = read(`${NATIVE}/CameraPreview.kt`);
   assert.match(kt, /ultraHdrHere = formats\.contains\(ImageCapture\.OUTPUT_FORMAT_JPEG_ULTRA_HDR\)/);
-  assert.match(kt, /rawOn -> capture\.setOutputFormat\(ImageCapture\.OUTPUT_FORMAT_RAW_JPEG\)\n\s*ultraHdr && ultraHdrHere -> capture\.setOutputFormat\(ImageCapture\.OUTPUT_FORMAT_JPEG_ULTRA_HDR\)/);
+  assert.match(kt, /rawOn -> capture\.setOutputFormat\(ImageCapture\.OUTPUT_FORMAT_RAW_JPEG\)\n\s*ultraHdr && ultraHdrHere && !stackOn -> capture\.setOutputFormat\(ImageCapture\.OUTPUT_FORMAT_JPEG_ULTRA_HDR\)/);
   // CleanPhoto draws anew with Bitmap.createBitmap and compress, which carry the gain map on
   // Android 14 and later (the only phones that make Ultra HDR): no other way of drawing it.
   const clean = read(`${NATIVE}/CleanPhoto.kt`);
@@ -176,8 +176,8 @@ test('Pro sets ISO, shutter and focus by hand only where the sensor allows it, n
   assert.match(ui, /setMacro\(false\);\n\s*proOff\(\);/);
   assert.match(ui, /proIso=\{proOn \? proIso : 0\}/);
   assert.match(ui, /\{can\.exposure && !byHand \?/);
-  assert.match(ui, /flash=\{byHand \? 'off' : flash\}/);
-  assert.match(ui, /setFlash\(nextFlash\), \{ disabled: byHand \}\)/);
+  assert.match(ui, /flash=\{byHand \|\| stackOn \? 'off' : flash\}/);
+  assert.match(ui, /setFlash\(nextFlash\), \{ disabled: byHand \|\| stackOn \}\)/);
 
   // The steps: from Automatic the usual middle one, then along the camera's own, kept at the ends.
   const iso = isoScale(50, 3200);
@@ -219,6 +219,44 @@ test('only a JPEG photo or a video from another camera is kept; anything else, o
   assert.match(share, /\} catch \(_: Throwable\) \{\n\s*null/);
   assert.match(share, /if \(link == null && review != null\) failed\(\) else open\(link\)/);
   assert.match(read('lib/share-texts.ts'), /reviewFailed: t\('Erevos could not keep this photo or video\. It is still in the gallery\.'\)/);
+});
+
+test('Night of our own: where the maker gives none, six photos laid onto the sharpest and merged in memory, without ghosts, flash or Extension', () => {
+  const kt = read(`${NATIVE}/CameraPreview.kt`);
+  assert.match(kt, /val wanted = if \(photo && !macroOn && !rawOn && !pro && !stackOn\) EFFECTS\[effect\] else null/);
+  assert.match(kt, /val rawOn = raw && rawHere && !stackOn/);
+  assert.match(kt, /ultraHdr && ultraHdrHere && !stackOn ->/);
+  assert.match(kt, /if \(stackBound\) \{\n\s*takeStacked\(capture, silent, promise\)/);
+  assert.match(kt, /private const val STACK_PHOTOS = 6/);
+  assert.match(kt, /NightMerge\.of\(jpegs\)/);
+  // The photo after every progress event, on the same thread (FABLE! 2 n1), and its sizes for the log.
+  assert.match(kt, /main\.execute \{ promise\.resolve\(photo\) \}/);
+  assert.match(kt, /photo\["night"\] = mapOf\("photos" to jpegs\.size, "taken" to made\.takenWidth \* made\.takenHeight, "made" to made\.width \* made\.height\)/);
+  assert.match(kt, /for \(jpeg in jpegs\) jpeg\.fill\(0\)/);
+  assert.match(kt, /if \(jpegs\.size >= 2\) \{\n\s*merge\(\)/);
+  const stack = read(`${NATIVE}/NightStack.kt`);
+  assert.match(stack, /const val MOST_PHOTOS = 8/);
+  assert.match(stack, /const val FULL = 16/);
+  // The sums fit: the weights a byte, each colour a quarter of its part times FULL, as an unsigned Short.
+  assert.ok(16 * 8 <= 255);
+  assert.ok(((255 * 16) / 4) * 8 <= 65535);
+  assert.match(stack, /sum \+= minOf\(abs\(ref\[refRow \+ x\] - luma\[row \+ x\]\), OUTLIER\)/);
+  assert.match(stack, /if \(counts == 0\) continue/);
+  const merge = read(`${NATIVE}/NightMerge.kt`);
+  assert.match(merge, /val reference = sharpness\.indices\.maxByOrNull/);
+  assert.doesNotMatch(merge, /File\(|FileOutputStream|cacheDir/);
+  // Halved only past 16 MP or where what it needs and a reserve are more than the memory left (FABLE! 2 F1).
+  assert.match(merge, /private const val MOST_PIXELS = 16_000_000/);
+  assert.match(merge, /\* NEED > free - RESERVE/);
+  assert.doesNotMatch(merge, /free \/ 2/);
+  // The log line only for the space's own Collection, with the default guard: none while hidden chats are open (FABLE! 2 F2).
+  const night = read('components/erevos-camera.tsx').match(/if \(photo\.night && place\?\.holder === 'space'\)\n\s*noteLog\(([^\n]*)\);/);
+  assert.ok(night, 'night log line');
+  assert.match(night[1], /\}$/);
+  const ui = read('components/erevos-camera.tsx');
+  assert.match(ui, /const stackOn = mode === 'night' && !can\.effects\.includes\('night'\) && !!can\.stack;/);
+  assert.match(ui, /can\.effects\.includes\('night'\) \|\| can\.stack \? \(\['night'\] as const\)/);
+  assert.match(ui, /flash=\{byHand \|\| stackOn \? 'off' : flash\}\n\s*stack=\{stackOn\}/);
 });
 
 test('every new word is in every language', () => {

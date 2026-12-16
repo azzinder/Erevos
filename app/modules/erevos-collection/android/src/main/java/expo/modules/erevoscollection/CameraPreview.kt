@@ -182,6 +182,17 @@ class CameraPreview(context: Context, appContext: AppContext) : ExpoView(context
       field = value
     }
 
+  /**
+   * Night of Erevos's own (#230), for a camera without the maker's Night: each photo is
+   * STACK_PHOTOS taken one after another and merged into one (NightMerge.kt). Never with an
+   * Extension, RAW or Ultra HDR.
+   */
+  var stack = false
+    set(value) {
+      if (field != value) dirty = true
+      field = value
+    }
+
   /** Pro (#230) is open: the camera without an Extension, so that what is set by hand below holds. */
   var pro = false
     set(value) {
@@ -230,6 +241,7 @@ class CameraPreview(context: Context, appContext: AppContext) : ExpoView(context
   private var extended = false
   private var proBound: ProRanges? = null
   private var rawBound = false
+  private var stackBound = false
   private var ultraHdrHere = false
   private var starting = false
   private var gone = false
@@ -330,8 +342,9 @@ class CameraPreview(context: Context, appContext: AppContext) : ExpoView(context
       ImageCapture.getImageCaptureCapabilities(baseInfo).supportedOutputFormats.contains(ImageCapture.OUTPUT_FORMAT_RAW_JPEG)
     }.getOrDefault(false)
     val proRanges = baseInfo?.let { proRangesOf(it) }
-    val rawOn = raw && rawHere
-    val wanted = if (photo && !macroOn && !rawOn && !pro) EFFECTS[effect] else null
+    val stackOn = stack && photo
+    val rawOn = raw && rawHere && !stackOn
+    val wanted = if (photo && !macroOn && !rawOn && !pro && !stackOn) EFFECTS[effect] else null
     val ext = extensions
     val selector = if (wanted != null && ext != null && effects.contains(effect)) ext.getExtensionEnabledCameraSelector(base, wanted) else base
     extended = selector !== base
@@ -354,7 +367,8 @@ class CameraPreview(context: Context, appContext: AppContext) : ExpoView(context
             .setResolutionStrategy(ResolutionStrategy.HIGHEST_AVAILABLE_STRATEGY)
             .build(),
         )
-        .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
+        // Night of our own takes its photos one after another: the camera's quickest way.
+        .setCaptureMode(if (stackOn) ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY else ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
         .setFlashMode(flashMode())
       // Ultra HDR where this camera (with its Extension, if any) makes it, and RAW is not asked.
       val formats = runCatching {
@@ -363,9 +377,10 @@ class CameraPreview(context: Context, appContext: AppContext) : ExpoView(context
       ultraHdrHere = formats.contains(ImageCapture.OUTPUT_FORMAT_JPEG_ULTRA_HDR)
       when {
         rawOn -> capture.setOutputFormat(ImageCapture.OUTPUT_FORMAT_RAW_JPEG)
-        ultraHdr && ultraHdrHere -> capture.setOutputFormat(ImageCapture.OUTPUT_FORMAT_JPEG_ULTRA_HDR)
+        ultraHdr && ultraHdrHere && !stackOn -> capture.setOutputFormat(ImageCapture.OUTPUT_FORMAT_JPEG_ULTRA_HDR)
       }
       rawBound = rawOn
+      stackBound = stackOn
       val built = capture.build()
       imageCapture = built
       videoCapture = null
@@ -373,6 +388,7 @@ class CameraPreview(context: Context, appContext: AppContext) : ExpoView(context
     } else {
       ultraHdrHere = false
       rawBound = false
+      stackBound = false
       val info = selector.filter(p.availableCameraInfos).firstOrNull()
       val capabilities = info?.let { Recorder.getVideoCapabilities(it) }
       hdrSupported = capabilities?.supportedDynamicRanges?.contains(DynamicRange.HLG_10_BIT) == true
@@ -452,6 +468,7 @@ class CameraPreview(context: Context, appContext: AppContext) : ExpoView(context
         "macro" to macroHere,
         "ultraHdr" to ultraHdrHere,
         "raw" to rawHere,
+        "stack" to true,
       ) + (
         // Pro's ranges only where it has them: the event's values may not be null.
         proRanges?.let {
@@ -664,6 +681,10 @@ class CameraPreview(context: Context, appContext: AppContext) : ExpoView(context
       takeWithRaw(capture, silent, promise)
       return
     }
+    if (stackBound) {
+      takeStacked(capture, silent, promise)
+      return
+    }
     capture.takePicture(
       main,
       object : ImageCapture.OnImageCapturedCallback() {
@@ -710,6 +731,92 @@ class CameraPreview(context: Context, appContext: AppContext) : ExpoView(context
         }
       },
     )
+  }
+
+  /**
+   * Night of our own (#230): STACK_PHOTOS photos taken into memory one after another (the shutter
+   * sounds once), merged (NightMerge.kt), then cleaned, turned and cut as takePhoto's one is. How far
+   * it has come is told as onProcessing: the taking to 50, the merging after. Should the camera fail
+   * after two or more, those are merged; before, the promise rejects. Nothing is written anywhere.
+   */
+  private fun takeStacked(capture: ImageCapture, silent: Boolean, promise: Promise) {
+    val jpegs = ArrayList<ByteArray>(STACK_PHOTOS)
+    var rotation = 0
+    var crop: Rect? = null
+    var full: Rect? = null
+    var settled = false
+
+    fun merge() {
+      if (settled) return
+      settled = true
+      Thread({
+        try {
+          val made = NightMerge.of(jpegs) { done -> main.execute { runCatching { onProcessing(mapOf("progress" to 50 + done / 2)) } } }
+          try {
+            val clean = CleanPhoto.of(made.bytes, rotation, crop = crop?.takeIf { it != full }, cropOf = full)
+            val photo = mutableMapOf<String, Any>("data" to clean.bytes, "width" to clean.width, "height" to clean.height)
+            clean.thumb?.let { photo["thumb"] = it }
+            // For the debug log: how many photos, how large each was and how large the one made is.
+            photo["night"] = mapOf("photos" to jpegs.size, "taken" to made.takenWidth * made.takenHeight, "made" to made.width * made.height)
+            // After the progress already on its way to the screen, so none comes after the photo.
+            main.execute { promise.resolve(photo) }
+          } finally {
+            made.bytes.fill(0)
+          }
+        } catch (e: Throwable) {
+          main.execute { promise.reject("ERR_PHOTO", e.message ?: "The night photo could not be drawn", e) }
+        } finally {
+          for (jpeg in jpegs) jpeg.fill(0)
+        }
+      }, "erevos-camera-night").start()
+    }
+
+    fun next() {
+      capture.takePicture(
+        main,
+        object : ImageCapture.OnImageCapturedCallback() {
+          override fun onCaptureStarted() {
+            if (jpegs.isEmpty() && !silent) sound.play(MediaActionSound.SHUTTER_CLICK)
+          }
+
+          override fun onCaptureSuccess(image: ImageProxy) {
+            try {
+              if (jpegs.isEmpty()) {
+                // As the first one stands: its EXIF turn where it has one (the merged photo has
+                // none), else CameraX's.
+                rotation = image.imageInfo.rotationDegrees
+                crop = Rect(image.cropRect)
+                full = Rect(0, 0, image.width, image.height)
+              }
+              val buffer = image.planes[0].buffer
+              buffer.rewind()
+              val jpeg = ByteArray(buffer.remaining()).also { buffer.get(it) }
+              if (jpegs.isEmpty()) rotation = CleanPhoto.turnOf(jpeg, rotation)
+              jpegs.add(jpeg)
+            } catch (e: Throwable) {
+              onError(ImageCaptureException(ImageCapture.ERROR_UNKNOWN, e.message ?: "The photo could not be read", e))
+              return
+            } finally {
+              image.close()
+            }
+            runCatching { onProcessing(mapOf("progress" to 50 * jpegs.size / STACK_PHOTOS)) }
+            if (jpegs.size < STACK_PHOTOS && !gone) next() else merge()
+          }
+
+          override fun onError(exception: ImageCaptureException) {
+            if (settled) return
+            if (jpegs.size >= 2) {
+              merge()
+              return
+            }
+            settled = true
+            for (jpeg in jpegs) jpeg.fill(0)
+            promise.reject("ERR_PHOTO", exception.message ?: "The photo could not be taken", exception)
+          }
+        },
+      )
+    }
+    next()
   }
 
   /**
@@ -846,6 +953,9 @@ class CameraPreview(context: Context, appContext: AppContext) : ExpoView(context
     // Pro: the longest exposure it offers (1 s), what stands for the one not set by hand (ISO 400,
     // 1/60 s), and the shortest time between pictures (30 a second).
     private const val PRO_LONGEST = 1_000_000_000L
+
+    // Night of our own: how many photos make one.
+    private const val STACK_PHOTOS = 6
     private const val PRO_ISO = 400
     private const val PRO_SHUTTER = 16_666_667L
     private const val FRAME_33MS = 33_333_333L

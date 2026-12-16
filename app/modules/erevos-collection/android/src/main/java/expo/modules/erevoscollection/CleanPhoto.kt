@@ -98,6 +98,23 @@ object CleanPhoto {
     }
   }.getOrNull()
 
+  /**
+   * How far a JPEG of the camera's must be turned, in degrees: by its EXIF orientation where that
+   * turns it (90, 180, 270), else `rotation`. For a picture drawn from it anew, without its EXIF.
+   */
+  fun turnOf(jpeg: ByteArray, rotation: Int): Int {
+    val orientation = runCatching {
+      ExifInterface(ByteArrayInputStream(jpeg)).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_UNDEFINED)
+    }.getOrDefault(ExifInterface.ORIENTATION_UNDEFINED)
+    return when (orientation) {
+      ExifInterface.ORIENTATION_NORMAL -> 0
+      ExifInterface.ORIENTATION_ROTATE_90 -> 90
+      ExifInterface.ORIENTATION_ROTATE_180 -> 180
+      ExifInterface.ORIENTATION_ROTATE_270 -> 270
+      else -> rotation
+    }
+  }
+
   // `crop` (in a picture `of` large) in a picture `width` × `height`, within it; null for the whole.
   internal fun cutOf(crop: Rect?, of: Rect?, width: Int, height: Int): Rect? {
     if (crop == null || crop.isEmpty) return null

@@ -222,6 +222,8 @@ export type CameraReady = {
   ultraHdr?: boolean;
   /** Whether it gives each photo as RAW (DNG) too, beside the JPEG (#230). */
   raw?: boolean;
+  /** Whether it makes Night of Erevos's own, several photos merged into one, where the maker gives no Night (#230). */
+  stack?: boolean;
   /** Pro (#230), where its sensor can be set by hand: ISO, exposure times in nanoseconds, how near it focuses in diopters (0: fixed focus). */
   pro?: CameraPro | null;
 };
@@ -247,6 +249,8 @@ export type CameraProps = ViewProps & {
   ultraHdr?: boolean;
   /** Each photo as RAW (DNG) too (CameraReady raw). */
   raw?: boolean;
+  /** Night of Erevos's own: each photo several merged (CameraReady stack); no Extension, RAW or Ultra HDR. */
+  stack?: boolean;
   /** Pro is open: no Extension, and proIso, proShutter, proFocus hold (0, or below 0 for the focus: the camera's own). */
   pro?: boolean;
   proIso?: number;
@@ -270,7 +274,7 @@ export type CameraHandle = {
    * small picture (JPEG). With RAW on, also `raw`, the file:// link of its DNG in the app's cache,
    * cleaned too (DngClean.kt); or `rawLost` where that could not be kept.
    */
-  takePhoto(silent: boolean): Promise<{ data: Uint8Array | string; width: number; height: number; thumb?: Uint8Array | string; raw?: string; rawLost?: boolean }>;
+  takePhoto(silent: boolean): Promise<{ data: Uint8Array | string; width: number; height: number; thumb?: Uint8Array | string; raw?: string; rawLost?: boolean; night?: { photos: number; taken: number; made: number } }>;
   /** Records until stopRecording; resolves then with the video's file:// link in the app's cache. */
   record(muted: boolean, silent: boolean): Promise<{ uri: string }>;
   stopRecording(): Promise<void>;

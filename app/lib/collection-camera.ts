@@ -25,7 +25,7 @@ import { fromBase64 } from './crypto';
 // (lock/camera-drop.ts, lib/camera-drops.ts).
 
 /** A photo as the camera hands it over: its JPEG bytes (or base64 of them), its size as it shows, and its small picture. */
-export type TakenPhoto = { data: Uint8Array | string; width: number; height: number; thumb?: Uint8Array | string; raw?: string; rawLost?: boolean };
+export type TakenPhoto = { data: Uint8Array | string; width: number; height: number; thumb?: Uint8Array | string; raw?: string; rawLost?: boolean; night?: { photos: number; taken: number; made: number } };
 
 const asBytes = (data: Uint8Array | string) => (typeof data === 'string' ? fromBase64(data) : data);
 

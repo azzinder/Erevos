@@ -31,6 +31,7 @@ class ErevosCameraModule : Module() {
       Prop("ultraHdr") { view: CameraPreview, value: Boolean -> view.ultraHdr = value }
       Prop("raw") { view: CameraPreview, value: Boolean -> view.raw = value }
       Prop("pro") { view: CameraPreview, value: Boolean -> view.pro = value }
+      Prop("stack") { view: CameraPreview, value: Boolean -> view.stack = value }
       Prop("proIso") { view: CameraPreview, value: Int -> view.proIso = value }
       Prop("proShutter") { view: CameraPreview, value: Double -> view.proShutter = value }
       Prop("proFocus") { view: CameraPreview, value: Double -> view.proFocus = value }
