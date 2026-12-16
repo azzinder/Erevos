@@ -6,7 +6,8 @@ import { keepFile, MAX_FILE, readFile, bytesSource, type Source } from './attach
 import { t } from './i18n';
 import { jexOf, markdownZipOf, MAX_NOTES_FILE, notesFileKind, NotesFileError, readJex, readMarkdown, readMarkdownZip, type NoteIn, type NoteOut } from './joplin';
 import { bringNotes, myNotes, type Note, type NotesAt } from './myself';
-import { utf8Decode } from './crypto';
+import { utf8Decode, utf8Encode } from './crypto';
+import { drawingName, drawingSvg, unpackDrawing } from './drawing';
 import { CLEAN_MOST, cleanImage, photoSize } from './photo';
 import { deleteChunks } from '../lock/attachment-files';
 
@@ -15,7 +16,7 @@ import { deleteChunks } from '../lock/attachment-files';
 // a folder's; in from a .jex, a .zip of Markdown, or one Markdown file. Once out, the file is not
 // encrypted: anyone who has it reads the notes. Photos and files go with their notes, up to
 // MAX_OUT_FILES together; past that, and a note locked with a PIN of its own and a voice message,
-// they stay in Erevos and are counted. In, each photo or file is encrypted as a note's is, a photo
+// they stay in Erevos and are counted. A drawing goes as a picture (SVG). In, each photo or file is encrypted as a note's is, a photo
 // first cleaned of where, when and with what it was taken, as every photo is.
 
 /** How much the photos and files going out with their notes may be together, as the file is made whole. */
@@ -43,6 +44,18 @@ export async function notesFile(kind: 'jex' | 'md', folder: string | null, at?: 
       if (bytes) {
         files += bytes.length;
         file = { name: note.file.name, mime: note.file.mime, bytes };
+      }
+    }
+    // A drawing goes as a picture (SVG) with its words: out there it is not drawn again, only seen.
+    const strokes = note.d ? unpackDrawing(note.d) : null;
+    if (strokes) {
+      const bytes = utf8Encode(drawingSvg(strokes));
+      if (files + bytes.length <= MAX_OUT_FILES) {
+        files += bytes.length;
+        file = { name: drawingName(note.at, 'svg'), mime: 'image/svg+xml', bytes };
+      } else {
+        left++;
+        if (!note.text) continue;
       }
     }
     if (note.file && !file) {

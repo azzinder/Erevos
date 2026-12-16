@@ -45,6 +45,12 @@ and 0.1.15 never came out.
   Markdown where you pick, outside Erevos and not encrypted. Photos brought in are cleaned as every photo is. No
   network is used. Notes locked with a PIN, voice messages
   and hidden chats' notes stay in Erevos. Compatible with Joplin. Not tried on a phone yet.
+- **Drawings and handwriting as notes** (#231): **+** → **Drawing** in Chat with myself opens a white page to draw
+  or write on with a finger or a pen, with six inks, four pens (the finest for handwriting), an eraser that takes a
+  whole stroke, Undo and Redo. It is kept as a note that stays a drawing, to draw on again whenever wanted, with words
+  of its own if wanted; it goes to your linked devices encrypted, and drawn again on two of them before they heard of
+  each other, neither is lost. **Save as a picture** saves it as a PNG; out to Joplin or Markdown it goes as a picture.
+  Nothing reads handwriting into words. Not tried on a phone yet.
 - **Post-quantum signatures** (#228): once a contact's app has given yours its post-quantum key, in your chat,
   yours keeps it for good and takes a new conversation from them, or from one of their linked devices, only
   signed by it, so not even a quantum computer built later can start a chat as them. The safety number does

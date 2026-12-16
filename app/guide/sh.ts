@@ -385,6 +385,14 @@ bilješke, fotografije, datoteke i glasovne poruke, kao i kod razgovora.
   fotografijama i datotekama, gdje odabereš: tamo je datoteka izvan Erevosa, nešifrovana. Bilješke zaključane PIN-om i
   glasovne poruke ostaju u Erevosu, a bilješke skrivenih razgovora se ne čuvaju vani. Kompatibilno s Joplinom, a da ga
   niko iz Joplina nije napravio; mreža se ne koristi. Unesene fotografije se čiste od toga gdje, kad i čime su snimljene, kao svaka fotografija; HEIC ulazi kao datoteka.
+- **Crtež:** **+** → **Crtež** otvara bijelu stranicu za crtanje ili pisanje prstom ili olovkom: šest boja, četiri pera
+  (najtanje za rukopis), **Gumica** (dodir briše cijeli potez), **Poništi**, **Ponovi** i **Obriši sve**. **Zadrži** ga
+  čuva kao bilješku koja ostaje crtež: dodir, ili **Crtaj po njemu** u njegovom meniju, otvara ga da crtaš dalje, a
+  **Tekst crteža** mu dodaje riječi, koje pretraga nalazi. Ide na tvoje povezane uređaje kao bilješka, šifrovan; ako se
+  ponovo crta na dva prije nego što su saznali jedan za drugi, uzima se najnoviji, a drugi ostaje kao zasebna bilješka
+  pored njega. **Sačuvaj kao sliku** ga čuva kao PNG gdje izabereš (ne iz skrivenih razgovora), a prema Joplinu ili
+  Markdownu ide kao slika. Ništa ne čita rukopis u tekst: za to bi trebala usluga izvana ili veliki model. Crtež se ne
+  zaključava PIN-om. Erevos od prije prikazuje samo njegove riječi.
 
 **Zašto:** obavijest se na zaključanom ekranu prikazuje svakome ko drži telefon, zato ono što podsjetnik kaže ostaje
 šifrirano u njegovom prostoru, a Androidu se kaže samo njegovo vrijeme: obavijest nikome ne može reći šta ste htjeli

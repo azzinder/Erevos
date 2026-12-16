@@ -366,6 +366,14 @@ with chats.
   shown, all of them or the folder chosen, as a .jex for Joplin or a .zip of Markdown, with their photos and files, where
   you pick: there the file is outside Erevos, not encrypted. Notes locked with a PIN and voice messages stay in Erevos,
   and the notes of hidden chats are not saved out. Compatible with Joplin, made by no one of it; no network is used. Photos brought in are cleaned of where, when and with what they were taken, as every photo is; a HEIC comes in as a file.
+- **Drawing:** **+** → **Drawing** opens a white page to draw or write on with a finger or a pen: six inks, four pens
+  (the finest for handwriting), **Eraser** (a touch takes a whole stroke), **Undo**, **Redo** and **Erase all**.
+  **Keep** keeps it as a note that stays a drawing: a tap, or **Draw on it** in its menu, opens it to draw on again, and
+  **Words with the drawing** puts words with it, which the search finds. It goes to your linked devices as a note does,
+  encrypted; drawn again on two of them before they heard of each other, the latest is taken and the other stays as a
+  note of its own beside it. **Save as a picture** saves it as a PNG where you pick (not from hidden chats), and out to
+  Joplin or Markdown it goes as a picture. Nothing reads handwriting into words: that would need a service outside or a
+  large model. A drawing is not locked with a PIN. An Erevos from before this shows only its words.
 
 **Why:** a notice shows on the locked screen to whoever holds the phone, so what a reminder says stays encrypted in its
 space and Android is told only its time: the notice cannot tell anyone what you wanted to remember, nor which space it

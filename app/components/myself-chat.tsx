@@ -14,7 +14,7 @@ import { CAN_COPY, copyText } from '../lib/clipboard';
 import { sameDay } from '../lib/day-mark';
 import { plural, t } from '../lib/i18n';
 import { laterLabel } from '../lib/later';
-import { armReminders, changeWords, deleteNote, everyLabel, lockNote, versionsOf, isDue, isWaiting, makeFolder, moveNote, myNotes, noteFolders, notesLook, onNotesChanged, remindAt, renameFolder, seenReminders, setNotesLook, tickBox, writeNote, type Note, type NotesAt, type NoteVersion } from '../lib/myself';
+import { armReminders, changeDrawing, changeWords, deleteNote, everyLabel, lockNote, versionsOf, isDue, isWaiting, makeFolder, moveNote, myNotes, noteFolders, notesLook, onNotesChanged, remindAt, renameFolder, seenReminders, setNotesLook, tickBox, writeNote, type Note, type NotesAt, type NoteVersion } from '../lib/myself';
 import { appShown, onAppShown } from '../lib/receiver';
 import { CAN_TAKE_PHOTOS, NoCameraError, pickPhoto, type PhotoQuality } from '../lib/pick-photo';
 import { pickSource, TooLargeError } from '../lib/pick-file';
@@ -22,6 +22,9 @@ import { loadPhotoQuality, savePhotoQuality } from '../lib/photo-quality';
 import { saveBytes, saveFile } from '../lib/save-file';
 import { bringNotesFile, notesFile } from '../lib/notes-files';
 import { MAX_NOTES_FILE } from '../lib/joplin';
+import { DRAW_H, drawingName, drawingSvg, unpackDrawing } from '../lib/drawing';
+import type { Stroke } from '../lib/sketch';
+import { svgImage } from '../lib/sticker-image';
 import { lockWords, openWords, sealAgain, type NotePin } from '../lib/note-pin';
 import { noteHas, toggleCheck } from '../lib/note-text';
 import { MAX_VOICE_MS, MIN_VOICE_MS, voiceDuration } from '../lib/voice';
@@ -50,6 +53,7 @@ import { KeyboardPaddedView } from './keyboard';
 import { LaterPicker } from './later-picker';
 import { MessageMenu, type MenuAction } from './message-menu';
 import { MyselfFace } from './myself-face';
+import { DrawingSheet, DrawnPage } from './drawing-sheet';
 import { NoteEditor, NoteText, type NoteEdit } from './note-text';
 import { PasswordSheet } from './PasswordSheet';
 import { Button, Chip, Input, Row, Sheet, Text } from './ui';
@@ -85,7 +89,22 @@ function noteLine(note: Note): string {
   if (note.pin) return t('Locked note');
   if (note.text) return note.text.split('\n')[0];
   if (note.voice) return t('Voice message');
+  if (note.d) return t('Drawing');
   return note.file?.name ?? '';
+}
+
+/** How wide a drawing shows in its note. */
+const DRAWING_SHOWN = 220;
+
+/** A drawing kept in a note (#231 phase Δ), as it shows there: read once for each drawing. */
+function NoteDrawing({ d }: { d: string }) {
+  const strokes = useMemo(() => unpackDrawing(d), [d]);
+  if (!strokes) return <Text tone="muted">{t('This drawing cannot be shown.')}</Text>;
+  return (
+    <View accessible accessibilityRole="image" accessibilityLabel={t('Drawing')} style={{ borderRadius: radius.md, overflow: 'hidden', marginBottom: space.xs }}>
+      <DrawnPage strokes={strokes} shown={DRAWING_SHOWN} />
+    </View>
+  );
 }
 
 /** Back to the screen before, or home when the chat was opened first (from a reminder's notice). */
@@ -143,6 +162,8 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
   const [viewing, setViewing] = useState<FileRef | null>(null);
   // A note being written or changed in its sheet (#231).
   const [editing, setEditing] = useState<NoteEdit | null>(null);
+  // A drawing being made (`note` null) or drawn on again (#231 phase Δ), and what it opened with.
+  const [drawingFor, setDrawingFor] = useState<{ note: Note | null; from: Stroke[] | null } | null>(null);
   // The search in the chat, and what it looks for; a note shown lit for a moment (one the home screen's search found).
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
@@ -450,6 +471,61 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
     }
   }
 
+  /** Opens a drawing to draw on again; one that cannot be read says so. */
+  function drawAgain(note: Note) {
+    const from = note.d ? unpackDrawing(note.d) : null;
+    if (!from) {
+      say(t('This drawing cannot be shown.'), true);
+      return;
+    }
+    setDrawingFor({ note, from });
+  }
+
+  /** Keeps a drawing: a new note, or the one drawn on again, only as it was when opened. Throws to the sheet, which says why. */
+  async function keepDrawing(d: string) {
+    const now = drawingFor;
+    if (!now) return;
+    if (now.note) {
+      let kept: Note | null;
+      try {
+        kept = await changeDrawing(now.note.id, d, now.note.d ?? '', where.current);
+      } catch (error) {
+        if (!(error instanceof NoteChangedError)) throw error;
+        // Changed meanwhile, on another device: this one stays as a drawing of its own, nothing lost.
+        await writeNote({ text: now.note.text, d, ...(now.note.folder ? { folder: now.note.folder } : {}) }, where.current);
+        say(t('The drawing changed meanwhile on another device: yours is kept as a new note beside it.'));
+        setDrawingFor(null);
+        return;
+      }
+      if (!kept) {
+        // Deleted meanwhile, on another device: what was drawn is kept as a new note, nothing lost.
+        await writeNote({ text: now.note.text, d, ...(now.note.folder ? { folder: now.note.folder } : {}) }, where.current);
+        say(t('The note was deleted meanwhile on another device: your drawing is kept as a new note.'));
+      }
+    } else {
+      await writeNote({ text: '', d, ...(nextDue !== null ? { due: nextDue } : {}), ...inFolder() }, where.current);
+      setNextDue(null);
+    }
+    setDrawingFor(null);
+  }
+
+  /** Saves a drawing as a picture (PNG), where the owner picks: out there it is not encrypted. */
+  async function saveDrawing(note: Note) {
+    const strokes = note.d ? unpackDrawing(note.d) : null;
+    if (!strokes) return;
+    try {
+      const png = await svgImage(drawingSvg(strokes, true), DRAW_H);
+      if (!png) {
+        say(t('The drawing could not be made into a picture. Try again.'), true);
+        return;
+      }
+      const saved = await saveBytes(drawingName(note.at, 'png'), 'image/png', png, true);
+      if (saved) say(t('Saved in {where}. There it is outside Erevos, not sealed.', { where: saved }));
+    } catch (error) {
+      say(t('Not saved. {error}', { error: errorText(error) }), true);
+    }
+  }
+
   async function remove(note: Note) {
     if (!(await confirm(t('Delete this note?'), t('It is deleted from this phone, with what it holds, and cannot be brought back.'), t('Delete')))) return;
     try {
@@ -689,9 +765,12 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
         onPress: () => void copyText(note.text).then((ok) => say(ok ? t('Copied. Any app that reads the clipboard can read it now.') : t('Not copied.'), !ok)),
       });
     }
-    if (!note.pin) actions.push({ title: t('Edit'), onPress: () => setEditing({ id: note.id, text: note.text, bare: Boolean(note.file || note.voice) }) });
+    if (note.d) actions.push({ title: t('Draw on it'), onPress: () => drawAgain(note) });
+    // Out of Erevos only from the space, as the notes' files are: never a hidden place's.
+    if (note.d && !at) actions.push({ title: t('Save as a picture'), onPress: () => void saveDrawing(note) });
+    if (!note.pin) actions.push({ title: note.d ? t('Words with the drawing') : t('Edit'), onPress: () => setEditing({ id: note.id, text: note.text, bare: Boolean(note.file || note.voice || note.d) }) });
     if (!note.pin && note.text) actions.push({ title: t('Earlier versions'), onPress: () => void showVersions(note) });
-    if (!note.pin && note.text && !note.file && !note.voice) actions.push({ title: t('Lock with a PIN'), onPress: () => setLocking(note) });
+    if (!note.pin && note.text && !note.file && !note.voice && !note.d) actions.push({ title: t('Lock with a PIN'), onPress: () => setLocking(note) });
     if (note.file && !note.file.from) actions.push({ title: t('Open'), onPress: () => setViewing(note.file!) });
     if (isWaiting(note, now)) {
       actions.push({ title: t('Change the reminder'), onPress: () => setRemindFor(note) });
@@ -715,6 +794,8 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
   tiles.push({ key: 'remind', title: t('Remind me'), icon: 'later', onPress: () => setChoosing(true) });
   // A list of boxes to tick, or any note laid out, written in a sheet of its own (#231).
   tiles.push({ key: 'list', title: t('List'), icon: 'poll', onPress: () => afterPanel(() => setEditing({ id: null, text: '- [ ] ' })) });
+  // A drawing, or handwriting with the finest pen, kept as a note to draw on again (#231 phase Δ).
+  tiles.push({ key: 'drawing', title: t('Drawing'), icon: 'sketch', onPress: () => afterPanel(() => setDrawingFor({ note: null, from: null })) });
   const panel: ReactNode = (
     <ComposerPanel
       tiles={tiles}
@@ -810,7 +891,7 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
             setMenuTurn((n) => n + 1);
             setMenuFor(note);
           }}
-          onPress={() => (note.pin ? setAsking({ note, off: false }) : note.voice ? void play(note) : note.file && !note.file.from ? setViewing(note.file) : undefined)}
+          onPress={() => (note.pin ? setAsking({ note, off: false }) : note.voice ? void play(note) : note.d ? drawAgain(note) : note.file && !note.file.from ? setViewing(note.file) : undefined)}
           accessibilityHint={t('Hold for more')}
           style={[styles.bubble, b.mine, photo && styles.photoBubble, thread && THREAD_FLAT, (isDue(note, now) || lit === note.id) && styles.lit]}
         >
@@ -824,6 +905,7 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
             </Text>
           ) : null}
           {note.pin ? <Text style={ink}>{`🔒  ${t('Locked note')}`}</Text> : null}
+          {note.d ? <NoteDrawing d={note.d} /> : null}
           {note.text ? <NoteText text={note.text} ink={ink} onToggle={(line) => void toggle(note, line)} /> : null}
           {note.due !== undefined ? (
             <View style={styles.reminder}>
@@ -981,6 +1063,7 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
           </>
         ) : null}
       </Sheet>
+      <DrawingSheet visible={drawingFor !== null} from={drawingFor?.from ?? null} onClose={() => setDrawingFor(null)} onKeep={keepDrawing} />
       <NoteEditor edit={editing} onSave={(edit, text) => void saveEdit(edit, text)} onClose={() => setEditing(null)} />
       <FileViewer file={viewing} uri={viewing ? photos[viewing.id] : undefined} onSave={(choose) => void saveViewed(choose)} onOpen={viewing ? () => openRefWith(viewing) : undefined} onClose={() => setViewing(null)} />
       <PasswordSheet

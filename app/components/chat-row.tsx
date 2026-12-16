@@ -295,7 +295,7 @@ export function MyselfRow({ notes, onOpen }: { notes: Note[]; onOpen?: () => voi
     const timer = setTimeout(() => setNow(Date.now()), Math.min(next - Date.now() + 500, 2 ** 31 - 1));
     return () => clearTimeout(timer);
   }, [next]);
-  const line = (note: Note) => (note.pin ? `🔒 ${t('Locked note')}` : note.text.split('\n')[0] || (note.voice ? t('Voice message') : (note.file?.name ?? '')));
+  const line = (note: Note) => (note.pin ? `🔒 ${t('Locked note')}` : note.text.split('\n')[0] || (note.voice ? t('Voice message') : note.d ? t('Drawing') : (note.file?.name ?? '')));
   const shown = due.length > 0 ? due[due.length - 1] : last;
   const preview = shown ? line(shown) : t('Notes, links and reminders only you see');
   return (

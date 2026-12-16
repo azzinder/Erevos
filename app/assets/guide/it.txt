@@ -390,6 +390,15 @@ foto, file e messaggi vocali, come per le chat.
   con le loro foto e i loro file, dove scegli: lì il file è fuori da Erevos, non cifrato. Le note bloccate con un PIN e i
   messaggi vocali restano in Erevos, e le note delle chat nascoste non vengono salvate fuori. Compatibile con Joplin,
   senza che nessuno di Joplin l’abbia fatto; non si usa la rete. Le foto portate dentro vengono ripulite di dove, quando e con cosa sono state scattate, come ogni foto; un HEIC entra come file.
+- **Disegno:** **+** → **Disegno** apre una pagina bianca per disegnare o scrivere con il dito o con una penna: sei
+  inchiostri, quattro tratti (il più sottile per scrivere a mano), **Gomma** (un tocco toglie un tratto intero),
+  **Annulla**, **Ripeti** e **Cancella tutto**. **Salva** lo tiene come una nota che resta un disegno: un tocco, o
+  **Disegnaci sopra** nel suo menu, lo apre per disegnare ancora, e **Testo del disegno** gli aggiunge parole, che la
+  ricerca trova. Va ai tuoi dispositivi collegati come una nota, cifrato; ridisegnato su due prima che sapessero l’uno
+  dell’altro, si prende il più recente e l’altro resta come nota a sé accanto. **Salva come immagine** lo salva come PNG
+  dove scegli (non dalle chat nascoste), e verso Joplin o Markdown esce come immagine. Niente legge la scrittura a mano
+  come testo: servirebbe un servizio esterno o un modello grande. Un disegno non si blocca con un PIN. Un Erevos di
+  prima ne mostra solo le parole.
 
 **Perché:** una notifica appare sullo schermo bloccato a chiunque abbia in mano il telefono, quindi quello che dice un
 promemoria resta crittografato nel suo spazio e ad Android viene detta solo la sua ora: la notifica non può dire a

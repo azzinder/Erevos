@@ -5,6 +5,7 @@
 import { randomBytes, toHex } from '../lib/crypto';
 import { t } from '../lib/i18n';
 import { baseOf, mergeLines } from '../lib/note-merge';
+import { isPacked } from '../lib/drawing';
 import { checkedNotePin, type NotePin } from '../lib/note-pin';
 import { isEvery, nextDue, type Every } from '../lib/note-repeat';
 
@@ -60,6 +61,14 @@ export type Note = {
   u?: string;
   /** Its words joined from two devices' changes to the same lines: both versions are in it, until it is changed. */
   k?: true;
+  /** A drawing (#231 phase Δ, lib/drawing.ts): its strokes, packed; its words, if any, say what it is. */
+  d?: string;
+  /**
+   * The fingerprints of the drawings it had before (lib/note-merge.ts baseOf), the latest first, as
+   * `a` for words: a device holding any of them knows the drawing came after its own; one that drew
+   * on it too since keeps both.
+   */
+  da?: string[];
 };
 
 /** An earlier version of a note's words, and until when it was so (#231). */
@@ -95,6 +104,18 @@ export const MAX_VERSIONS = 20;
 export const VERSIONS_FOR_MS = 30 * 24 * 60 * 60 * 1000;
 export const MAX_VERSIONS_ALL = 400;
 export const MAX_VERSIONS_LETTERS = 300_000;
+/** The most a place's drawings hold together, packed (lib/drawing.ts): the notes are read and written whole. */
+export const MAX_DRAWN_ALL = 6_000_000;
+
+/** A new drawing, or a drawing changed, would pass MAX_DRAWN_ALL. */
+export class TooMuchDrawnError extends Error {
+  constructor() {
+    super(t('Your drawings fill all the room there is. Delete some to make room.'));
+  }
+}
+
+/** How much the drawings of `notes` hold, packed, but the one `but`. */
+const drawnAll = (notes: readonly Note[], but?: string) => notes.reduce((n, note) => n + (note.id !== but && note.d ? note.d.length : 0), 0);
 
 /** A folder's name as kept: one line, trimmed, at most MAX_FOLDER_NAME characters; '' for none. */
 export function folderName(name: unknown): string {
@@ -142,12 +163,14 @@ function isNote(value: unknown): value is Note {
     (v.pin === undefined || (checkedNotePin(v.pin) !== null && v.text === '')) &&
     (v.a === undefined || isAncestry(v.a)) &&
     (v.u === undefined || (typeof v.u === 'string' && v.u.length <= 64)) &&
-    (v.k === undefined || v.k === true)
+    (v.k === undefined || v.k === true) &&
+    (v.d === undefined || (isPacked(v.d) && !v.file && !v.voice && !v.pin)) &&
+    (v.da === undefined || isAncestry(v.da))
   );
 }
 
 /** Only a note's own fields, those it has. */
-function clean({ id, at, text, file, voice, due, every, told, folder, v, o, e, pin, a, u, k }: Note): Note {
+function clean({ id, at, text, file, voice, due, every, told, folder, v, o, e, pin, a, u, k, d, da }: Note): Note {
   return {
     id,
     at,
@@ -165,6 +188,8 @@ function clean({ id, at, text, file, voice, due, every, told, folder, v, o, e, p
     ...(a && a.length > 0 && !pin ? { a } : {}),
     ...(u ? { u } : {}),
     ...(k ? { k } : {}),
+    // A drawing is a note of its own kind: never with a photo, a file, a voice message or a PIN.
+    ...(d && !file && !voice && !pin ? { d, ...(da && da.length > 0 ? { da } : {}) } : {}),
   };
 }
 
@@ -305,6 +330,7 @@ export function addNote(place: NotesPlace, note: Note): Promise<Note> {
     const data = await store.load(holder, space, key);
     const { notes } = data;
     if (notes.length >= MAX_NOTES) throw new TooManyNotesError();
+    if (note.d && drawnAll(notes) + note.d.length > MAX_DRAWN_ALL) throw new TooMuchDrawnError();
     const v = stampNow(data);
     const text = note.text.slice(0, MAX_NOTE_TEXT);
     const kept = clean({ ...note, text, folder: folderName(note.folder) || undefined, v, o: true });
@@ -408,6 +434,32 @@ export function editNote(place: NotesPlace, id: string, text: string | ((was: st
 }
 
 /**
+ * Changes a drawing (#231 phase Δ): to `d`, packed (lib/drawing.ts), said to be changed. Only as
+ * `from` says it still is (the drawing it was changed from): else NoteChangedError, nothing kept. The
+ * note, or null when it is gone or holds no drawing. TooMuchDrawnError past MAX_DRAWN_ALL.
+ */
+export function setDrawing(place: NotesPlace, id: string, d: string, from: string): Promise<Note | null> {
+  return change(place, async () => {
+    const { holder, space, key } = place;
+    const data = await store.load(holder, space, key);
+    const at = data.notes.findIndex((note) => note.id === id);
+    if (at < 0 || !isPacked(d)) return null;
+    const was = data.notes[at];
+    if (!was.d) return null;
+    if (was.d !== from) throw new NoteChangedError();
+    if (d === was.d) return was;
+    if (drawnAll(data.notes, id) + d.length > MAX_DRAWN_ALL) throw new TooMuchDrawnError();
+    const v = stampNow(data);
+    const notes = [...data.notes];
+    // The drawing it had goes with it, by its fingerprint, so a device holding that one takes this as later.
+    notes[at] = clean({ ...was, d, da: ancestry([baseOf(was.d)], was.da), v, o: true, e: Date.now() });
+    await store.save(holder, space, key, { ...data, notes, last: v });
+    written(place);
+    return notes[at];
+  });
+}
+
+/**
  * Locks a note's words with a PIN (`pin`, the words sealed: lib/note-pin.ts), its words and its
  * history going; or, with null, takes the PIN off, the note holding `text` again. Not said to be
  * changed, unless `edited`. Only as `from` says the note still is: the words locked (`text`) or the
@@ -422,7 +474,7 @@ export function setNotePin(place: NotesPlace, id: string, pin: NotePin | null, t
     const at = data.notes.findIndex((note) => note.id === id);
     if (at < 0) return null;
     const was = data.notes[at];
-    if (was.file || was.voice) return null;
+    if (was.file || was.voice || was.d) return null;
     const checked = pin ? checkedNotePin(pin) : null;
     if (pin && !checked) throw new Error(t('Too long to lock with a PIN.'));
     if ('text' in from ? was.pin || was.text !== from.text : !was.pin || was.pin.s !== from.pin.s || was.pin.c !== from.pin.c) throw new NoteChangedError();
@@ -639,7 +691,7 @@ export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: s
       // A lock goes only by a change that knew of it (`u`, the salt of the lock taken off). Locked
       // there, and changed here later without knowing: the lock stays, the words changed here go
       // (sealed there, they were changed there too, maybe); and the other way.
-      if (kept && note.pin && !kept.pin && kept.u !== note.pin.s && !kept.file && !kept.voice && stampOf(kept) >= note.v) {
+      if (kept && note.pin && !kept.pin && kept.u !== note.pin.s && !kept.file && !kept.voice && !kept.d && stampOf(kept) >= note.v) {
         const { o: _o, k: _k, a: _a, ...rest } = kept;
         notes[at] = clean({ ...rest, text: '', pin: note.pin, e: note.e ?? kept.e });
         if (history?.[kept.id]) {
@@ -651,11 +703,42 @@ export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: s
         continue;
       }
       if (kept && stampOf(kept) >= note.v) continue;
+      // A drawing is never locked: a device from before drawings, which sees only its words, locked
+      // them. The drawing stays as it is here, and goes back with that lock's salt as taken off
+      // (`u`), so that device takes it unlocked again rather than keep its lock and say it back.
+      if (kept?.d && note.pin) {
+        notes[at] = clean({ ...kept, u: note.pin.s });
+        joined.add(kept.id);
+        changed.push(notes[at]);
+        continue;
+      }
       // No folder said at all: a device from before folders, which leaves the note where it is; '' is none.
       const folder = note.folder === undefined ? kept?.folder : folderName(note.folder) || undefined;
       // When its words were changed: as said; a device from before #231 says nothing, and leaves it as kept.
       const e = note.e ?? (kept && kept.text === note.text ? kept.e : undefined);
-      const words = { text: note.text.slice(0, MAX_NOTE_TEXT), due: note.due, every: note.every, told: note.told, folder, v: note.v, e, pin: note.pin, a: note.a, u: note.u ?? kept?.u };
+      // A drawing (#231 phase Δ): none said, as a device from before drawings never does, leaves it as kept.
+      let drawing = note.d === undefined ? { d: kept?.d, da: kept?.da } : { d: note.d, da: note.da };
+      // Said with none onto one kept here with a drawing (a device from before drawings): the drawing
+      // stays, and goes back, stamped later, so a device that heard that one first takes it too.
+      if (note.d === undefined && kept?.d) joined.add(kept.id);
+      // Drawn again here and there: theirs taken when it came after ours (`da`), ours kept when
+      // theirs is one ours came from; else, neither knowing the other, ours stays as a note of its own.
+      let copy: Note | null = null;
+      if (kept?.d && note.d && note.d !== kept.d && kept.o && !(note.da ?? []).includes(baseOf(kept.d))) {
+        if ((kept.da ?? []).includes(baseOf(note.d))) {
+          drawing = { d: kept.d, da: kept.da };
+          joined.add(kept.id);
+        } else if (notes.length < MAX_NOTES) {
+          copy = clean({ id: newNoteId(), at: kept.at, text: kept.text, d: kept.d, ...(kept.da ? { da: kept.da } : {}), ...(kept.folder ? { folder: kept.folder } : {}), ...(kept.e !== undefined ? { e: kept.e } : {}) });
+        }
+      }
+      const words = { text: note.text.slice(0, MAX_NOTE_TEXT), due: note.due, every: note.every, told: note.told, folder, v: note.v, e, pin: note.pin, a: note.a, u: note.u ?? kept?.u, ...drawing };
+      if (copy) {
+        // Right after the one it came from; a change made here, which goes to the other devices.
+        notes = [...notes.slice(0, at + 1), copy, ...notes.slice(at + 1)];
+        changed.push(copy);
+        joined.add(copy.id);
+      }
       if (kept) {
         if (kept.folder && kept.folder !== words.folder) left.set(kept.folder, (left.get(kept.folder) ?? new Set()).add(words.folder ?? ''));
         const { o: _o, k: _k, a: _a, ...rest } = kept;

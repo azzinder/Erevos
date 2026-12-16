@@ -411,6 +411,15 @@ Ein Backup nimmt alles davon mit, Notizen, Fotos, Dateien und Sprachnachrichten,
   oder als .zip mit Markdown, mit ihren Fotos und Dateien, wo du willst: dort ist die Datei außerhalb von Erevos, nicht
   verschlüsselt. Mit PIN gesperrte Notizen und Sprachnachrichten bleiben in Erevos, und die Notizen versteckter Chats
   werden nicht gespeichert. Kompatibel mit Joplin, von niemandem von Joplin gemacht; kein Netz wird benutzt. Geholte Fotos werden wie jedes Foto von Ort, Zeit und Gerät der Aufnahme befreit; ein HEIC kommt als Datei.
+- **Zeichnung:** **+** → **Zeichnung** öffnet eine weiße Seite zum Zeichnen oder Schreiben mit dem Finger oder einem
+  Stift: sechs Farben, vier Stifte (der feinste für Handschrift), **Radierer** (eine Berührung nimmt einen ganzen
+  Strich), **Rückgängig**, **Wiederholen** und **Alles löschen**. **Behalten** behält sie als Notiz, die eine Zeichnung
+  bleibt: ein Tippen, oder **Darauf zeichnen** in ihrem Menü, öffnet sie zum Weiterzeichnen, und **Text zur Zeichnung**
+  gibt ihr Worte, die die Suche findet. Sie geht an deine verknüpften Geräte wie eine Notiz, verschlüsselt; auf zweien
+  neu gezeichnet, bevor sie voneinander wussten, wird die neueste genommen und die andere bleibt als eigene Notiz
+  daneben. **Als Bild speichern** speichert sie als PNG, wo du willst (nicht aus versteckten Chats), und zu Joplin oder
+  Markdown geht sie als Bild. Nichts liest Handschrift in Text: dafür bräuchte es einen Dienst draußen oder ein großes
+  Modell. Eine Zeichnung wird nicht mit einer PIN gesperrt. Ein Erevos von vorher zeigt nur ihre Worte.
 
 **Warum:** Eine Benachrichtigung erscheint auf dem Sperrbildschirm für jeden, der das Telefon in der Hand hat, also
 bleibt der Text einer Erinnerung verschlüsselt in ihrem Bereich, und Android erfährt nur ihre Zeit: Die

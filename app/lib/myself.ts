@@ -7,7 +7,7 @@ import { currentSpace } from '../lock/keys';
 import { plural } from './i18n';
 import { type Every } from './note-repeat';
 import { toggleCheck } from './note-text';
-import { addFolder, addNote, addNotes, changeFolder, changeNote, editNote, isDue, noteHistory, setNotePin, isWaiting, loadFolders, loadNotes, loadNotesLook, markTold, newNoteId, onNotesCame, removeNote, saveNotesLook, type Note, type NotesPlace, type NoteVersion } from '../lock/myself-data';
+import { addFolder, addNote, addNotes, changeFolder, changeNote, editNote, isDue, noteHistory, setNotePin, isWaiting, loadFolders, loadNotes, loadNotesLook, markTold, newNoteId, onNotesCame, removeNote, saveNotesLook, setDrawing, type Note, type NotesPlace, type NoteVersion } from '../lock/myself-data';
 import type { Look } from '../theme/look';
 import type { NotePin } from './note-pin';
 
@@ -122,6 +122,13 @@ export async function changeWords(id: string, text: string, edited = true, at = 
 /** Ticks a note's box on `line`, or no longer, from the words kept: not said to be changed. */
 export async function tickBox(id: string, line: number, at = spaceNotes()): Promise<Note | null> {
   const note = await editNote(at.place, id, (was) => toggleCheck(was, line), false);
+  changed();
+  return note;
+}
+
+/** Changes a drawing (#231 phase Δ) to `d`, packed (lib/drawing.ts), only while it is still `from`: else NoteChangedError. */
+export async function changeDrawing(id: string, d: string, from: string, at = spaceNotes()): Promise<Note | null> {
+  const note = await setDrawing(at.place, id, d, from);
   changed();
   return note;
 }

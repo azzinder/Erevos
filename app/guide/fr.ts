@@ -414,6 +414,15 @@ fichiers et messages vocaux, comme pour les discussions.
   Markdown, avec leurs photos et fichiers, là où tu choisis : là, le fichier est hors d’Erevos, non chiffré. Les notes
   verrouillées par un PIN et les messages vocaux restent dans Erevos, et les notes des discussions cachées ne sont pas
   enregistrées dehors. Compatible avec Joplin, sans que personne de Joplin l’ait fait ; aucun réseau n’est utilisé. Les photos importées sont nettoyées de l’endroit, de l’heure et de l’appareil de la prise, comme toute photo ; un HEIC arrive comme fichier.
+- **Dessin :** **+** → **Dessin** ouvre une page blanche pour dessiner ou écrire du doigt ou au stylet : six encres,
+  quatre traits (le plus fin pour écrire à la main), **Gomme** (une touche enlève un trait entier), **Annuler**,
+  **Rétablir** et **Tout effacer**. **Garder** le garde comme une note qui reste un dessin : un toucher, ou **Dessiner
+  dessus** dans son menu, l’ouvre pour dessiner encore, et **Texte du dessin** lui ajoute des mots, que la recherche
+  trouve. Il va à vos appareils liés comme une note, chiffré ; redessiné sur deux avant qu’ils ne se connaissent, le
+  plus récent est pris et l’autre reste comme une note à part, à côté. **Enregistrer comme image** l’enregistre en PNG
+  où vous choisissez (pas depuis les discussions cachées), et vers Joplin ou Markdown il part comme une image. Rien ne
+  lit l’écriture à la main en texte : il faudrait un service extérieur ou un grand modèle. Un dessin ne se verrouille
+  pas par PIN. Un Erevos d’avant n’en montre que les mots.
 
 **Pourquoi :** une notification s’affiche sur l’écran verrouillé pour quiconque tient le téléphone, donc ce que dit un
 rappel reste chiffré dans son espace et Android n’apprend que son heure : la notification ne peut dire à personne ce que

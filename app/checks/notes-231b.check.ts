@@ -199,7 +199,7 @@ test('a locked note on the other devices: locked there too; a device from before
 
 test('the chat: Lock with a PIN, Open, Take the PIN off, Earlier versions, Two versions kept', () => {
   const chat = src('components/myself-chat.tsx');
-  assert.match(chat, /if \(!note\.pin && note\.text && !note\.file && !note\.voice\) actions\.push\(\{ title: t\('Lock with a PIN'\)/);
+  assert.match(chat, /if \(!note\.pin && note\.text && !note\.file && !note\.voice && !note\.d\) actions\.push\(\{ title: t\('Lock with a PIN'\)/);
   assert.match(chat, /title: t\('Take the PIN off'\), onPress: \(\) => setAsking\(\{ note, off: true \}\)/);
   assert.match(chat, /title: t\('Earlier versions'\)/);
   assert.match(chat, /note\.k \? t\('Two versions kept'\)/);

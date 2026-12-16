@@ -399,6 +399,15 @@ conversas.
   arquivos, onde você escolher: lá o arquivo fica fora do Erevos, sem criptografia. Notas bloqueadas com PIN e mensagens
   de voz ficam no Erevos, e as notas das conversas ocultas não são salvas fora. Compatível com o Joplin, sem que ninguém
   do Joplin o tenha feito; nenhuma rede é usada. As fotos trazidas são limpas de onde, quando e com o que foram tiradas, como toda foto; um HEIC entra como arquivo.
+- **Desenho:** **+** → **Desenho** abre uma página branca para desenhar ou escrever com o dedo ou uma caneta: seis
+  cores, quatro traços (o mais fino para escrever à mão), **Borracha** (um toque tira um traço inteiro), **Desfazer**,
+  **Refazer** e **Apagar tudo**. **Guardar** guarda como uma nota que continua sendo desenho: um toque, ou **Desenhar
+  por cima** no menu dela, abre para desenhar de novo, e **Texto do desenho** coloca palavras junto, que a busca
+  encontra. Vai para seus aparelhos vinculados como uma nota, criptografado; desenhado de novo em dois antes de um saber
+  do outro, o mais recente é mantido e o outro fica como uma nota própria ao lado. **Salvar como imagem** salva como PNG
+  onde você escolher (não a partir de conversas ocultas), e para o Joplin ou Markdown vai como imagem. Nada lê a escrita
+  à mão como texto: precisaria de um serviço de fora ou de um modelo grande. Um desenho não é bloqueado com PIN. Um
+  Erevos de antes mostra só as palavras dele.
 
 **Por quê:** um aviso aparece na tela bloqueada para quem estiver com o celular, então o que um lembrete diz fica
 criptografado no espaço dele e o Android só fica sabendo o horário: o aviso não pode contar a ninguém o que você queria

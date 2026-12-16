@@ -552,7 +552,7 @@ function notesBatches({ notes, gone }: NotesChanges): { notes: Note[]; gone: { i
   let batch: (typeof batches)[number] | null = null;
   let size = 0;
   for (const item of items) {
-    const long = 'note' in item && item.note ? 300 + (item.note.text.length + (item.note.pin?.c.length ?? 0)) * 3 + (item.note.voice ? item.note.voice.ms * 11 : 0) + (item.note.file ? 600 : 0) : 60;
+    const long = 'note' in item && item.note ? 300 + (item.note.text.length + (item.note.pin?.c.length ?? 0)) * 3 + (item.note.voice ? item.note.voice.ms * 11 : 0) + (item.note.file ? 600 : 0) + (item.note.d?.length ?? 0) * 2 + (item.note.da?.length ?? 0) * 20 : 60;
     if (!batch || (size + long > NOTES_BATCH && item.v !== batch.v)) {
       batch = { notes: [], gone: [], v: item.v };
       batches.push(batch);
@@ -3655,7 +3655,7 @@ export class Links implements Link, TakenFiles {
   // for one whose photo, file or voice message is not here (not in a backup) and has no words;
   // 'later' while the relay cannot take it.
   private async noteSaid(note: Note, offers: Map<string, FileOffer | null>, here: () => Promise<Here | null>): Promise<NoteSaid | null | 'later'> {
-    const said: NoteSaid = { id: note.id, at: note.at, v: noteStamp(note), text: note.text, ...(note.due !== undefined ? { due: note.due } : {}), ...(note.every ? { every: note.every } : {}), ...(note.told ? { told: true as const } : {}), folder: note.folder ?? '', ...(note.e !== undefined ? { e: note.e } : {}), ...(note.pin ? { pin: note.pin } : {}), ...(note.a ? { a: note.a } : {}), ...(note.u ? { u: note.u } : {}) };
+    const said: NoteSaid = { id: note.id, at: note.at, v: noteStamp(note), text: note.text, ...(note.due !== undefined ? { due: note.due } : {}), ...(note.every ? { every: note.every } : {}), ...(note.told ? { told: true as const } : {}), folder: note.folder ?? '', ...(note.e !== undefined ? { e: note.e } : {}), ...(note.pin ? { pin: note.pin } : {}), ...(note.a ? { a: note.a } : {}), ...(note.u ? { u: note.u } : {}), ...(note.d ? { d: note.d, ...(note.da ? { da: note.da } : {}) } : {}) };
     if (note.file) {
       let offer = offers.get(note.id);
       if (offer === undefined) {
@@ -3686,7 +3686,7 @@ export class Links implements Link, TakenFiles {
   private async notesFrom(said: Extract<Envelope, { k: 'notes' }>, leave: boolean): Promise<void> {
     const came = said.list.map(
       (n): NoteCame => ({
-        note: { id: n.id, at: n.at, v: n.v, text: n.text, ...(n.due !== undefined ? { due: n.due } : {}), ...(n.every ? { every: n.every } : {}), ...(n.told ? { told: true as const } : {}), ...(n.folder !== undefined ? { folder: n.folder } : {}), ...(n.e !== undefined ? { e: n.e } : {}), ...(n.pin ? { pin: n.pin } : {}), ...(n.a ? { a: n.a } : {}), ...(n.u ? { u: n.u } : {}) },
+        note: { id: n.id, at: n.at, v: n.v, text: n.text, ...(n.due !== undefined ? { due: n.due } : {}), ...(n.every ? { every: n.every } : {}), ...(n.told ? { told: true as const } : {}), ...(n.folder !== undefined ? { folder: n.folder } : {}), ...(n.e !== undefined ? { e: n.e } : {}), ...(n.pin ? { pin: n.pin } : {}), ...(n.a ? { a: n.a } : {}), ...(n.u ? { u: n.u } : {}), ...(n.d ? { d: n.d, ...(n.da ? { da: n.da } : {}) } : {}) },
         make: async () => {
           if (n.file) return { file: offerRef(n.file) };
           if (!n.voice) return {};

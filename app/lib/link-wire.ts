@@ -7,6 +7,7 @@ import { MAX_GROUP_MESSAGES, type Group, type GroupMarks, type GroupMessage, typ
 import { isIdList } from '../lock/attachment-files';
 import { isReactionEmoji, isTag, type Mark, type Parts as ChatParts } from '../lock/history';
 import { checkedLook, type Look } from '../theme/look';
+import { isPacked } from './drawing';
 import { checkedNotePin, type NotePin } from './note-pin';
 import { isEvery, type Every } from './note-repeat';
 import { offerRef, readOffer, type FileFrom, type FileOffer } from './attachments';
@@ -145,7 +146,7 @@ export type Envelope =
  * waits on the relay, or its voice message's sound, base64. With `keep` on the envelope, the photos
  * and files stay on the relay for the other devices that take them too, until they expire there.
  */
-export type NoteSaid = { id: string; at: number; v: number; text: string; due?: number; every?: Every; told?: true; folder?: string; e?: number; pin?: NotePin; a?: string[]; u?: string; file?: FileOffer; voice?: { ms: number; data: string } };
+export type NoteSaid = { id: string; at: number; v: number; text: string; due?: number; every?: Every; told?: true; folder?: string; e?: number; pin?: NotePin; a?: string[]; u?: string; file?: FileOffer; voice?: { ms: number; data: string }; d?: string; da?: string[] };
 
 /** The most notes, and deletions, one envelope says. */
 export const MAX_NOTES_SAID = 5000;
@@ -185,6 +186,8 @@ function checkedNoteSaid(value: unknown): NoteSaid | null {
     // The salt of a lock taken off, so a device holding that lock knows this change knew of it.
     ...(isText(v.u) && v.u.length <= 64 ? { u: v.u } : {}),
     ...(file ? { file } : voice ? { voice } : {}),
+    // A drawing (#231 phase Δ, lib/drawing.ts), packed, and the fingerprint of the one it was changed from; never with a PIN, a photo, a file or a voice message.
+    ...(!pin && !file && !voice && isPacked(v.d) ? { d: v.d, ...(Array.isArray(v.da) && v.da.length > 0 && v.da.length <= NOTE_ANCESTRY && v.da.every((x) => isText(x) && /^[0-9a-f]{16}$/.test(x)) ? { da: v.da as string[] } : {}) } : {}),
   };
 }
 

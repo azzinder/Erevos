@@ -141,7 +141,7 @@ test('notes found by their words, case and Greek accents ignored, the latest fir
 
 test('the chat, the home screen and Send to: Edit, List, the search, found notes, Keep as a note', () => {
   const chat = src('components/myself-chat.tsx');
-  assert.match(chat, /title: t\('Edit'\), onPress: \(\) => setEditing\(\{ id: note\.id, text: note\.text, bare: Boolean\(note\.file \|\| note\.voice\) \}\)/);
+  assert.match(chat, /title: note\.d \? t\('Words with the drawing'\) : t\('Edit'\), onPress: \(\) => setEditing\(\{ id: note\.id, text: note\.text, bare: Boolean\(note\.file \|\| note\.voice \|\| note\.d\) \}\)/);
   assert.match(chat, /key: 'list', title: t\('List'\)/);
   assert.match(chat, /<NoteText text=\{note\.text\} ink=\{ink\} onToggle=/);
   assert.match(chat, /await tickBox\(note\.id, line, where\.current\)/);
