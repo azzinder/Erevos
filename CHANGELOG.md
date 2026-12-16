@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **No more closing during a phone call**: as the space went behind the lock under the phone's own call screen,
+  the home screen and the SMS list, coming back into view before the lock screen, stopped Erevos, and the call
+  with it. They now read nothing until the space is open again. Not tried on a phone yet.
 - **SOS** (Settings → Privacy and security → **SOS**, and **SOS** in the home screen's **⋯** menu): choose up to 10
   contacts, your words and whether where you are goes with them; the red button counts 5, 10 or 15 seconds, with
   **Cancel**, while the phone looks for where it is, then sends each of them your words as a message of their chat,

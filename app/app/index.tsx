@@ -626,8 +626,13 @@ function Home() {
 
   useFocusEffect(
     useCallback(() => {
+      // None open for a moment as it closes: the space went behind the lock while home was out of
+      // view, as under the phone's own call screen, and home comes into view again before the lock
+      // screen does. Nothing is read then; the space opened again reads it all from the start.
+      const opened = openSpace();
+      if (!opened) return () => undefined;
       let active = true;
-      const { space: current, key } = currentSpace();
+      const { space: current, key } = opened;
       const quiet = <T,>(promise: Promise<T>, fallback: T) => promise.catch(() => fallback);
       // The chats as the chat screen and the receiver have them (lib/space-chats.ts), or, in a
       // build that cannot encrypt, as kept on the phone.

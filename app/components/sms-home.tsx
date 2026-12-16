@@ -59,8 +59,16 @@ export function SmsHome() {
 
   useFocusEffect(
     useCallback(() => {
+      // None open for a moment as it closes (behind the lock while out of view, as under the phone's
+      // own call screen): nothing is read then, as on the home screen (app/index.tsx).
+      let opened: ReturnType<typeof currentSpace>;
+      try {
+        opened = currentSpace();
+      } catch {
+        return () => undefined;
+      }
       let active = true;
-      const { space: current, key } = currentSpace();
+      const { space: current, key } = opened;
       // The numbers of the space's contacts, which no spam filter sends to Spam, as on the home screen.
       const phones = (): Promise<string[]> =>
         hasCore()
