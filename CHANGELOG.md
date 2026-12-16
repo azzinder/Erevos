@@ -297,6 +297,12 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **Notes changed on two devices, joined in bounded room**: the lines alike at the start and the end are
+  set aside, and the rest are matched in one flat table of at most 4 million cells (8 MB), where
+  before a note of thousands of short lines took a table of up to 64 million. Past it, or when the
+  joined words would be longer than a note can be, nothing is joined and nothing is cut: theirs stays
+  the note and yours becomes a note of its own right after it, marked **Two versions kept**. Checked on
+  thousands of random changes against the whole table.
 - **The LPHL Panel sees the post-quantum side of each server**: whether its program speaks post-quantum and
   its `relay.key.pq` is there and in the newest backup, whether its TLS takes X25519MLKEM768, and which of the
   programs kept for **Go back** do; going back to one without it would make phones that connected post-quantum
