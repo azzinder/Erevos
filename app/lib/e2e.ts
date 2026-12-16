@@ -938,7 +938,6 @@ export interface Link {
  *  with its end marker, in its second size: 1024. */
 export const SMALL_PLAINTEXT = 1024;
 
-/** A message that had to stay small (Extra.small) and does not: nothing was sealed. */
 /** A message on paper written on a linked device: it would be sealed for the account's phone, which passes it on, not for the contact. */
 export class SealThroughPhoneError extends Error {
   constructor() {
@@ -947,6 +946,7 @@ export class SealThroughPhoneError extends Error {
   }
 }
 
+/** A message that had to stay small (Extra.small) and does not: nothing was sealed. */
 export class SealTooLargeError extends Error {
   /** How many bytes of text (as paperLength counts them) would have fit with the rest of that message. */
   readonly room: number;
@@ -1767,12 +1767,12 @@ export class E2E {
     return this.ownSpare;
   }
 
-  /** Reaches the account's other devices through `link` from now on, or no longer. */
   /** Whether what this device writes goes sealed for the account's phone, which passes it on (a linked device). */
   throughPhone(): boolean {
     return this.link?.through === true;
   }
 
+  /** Reaches the account's other devices through `link` from now on, or no longer. */
   useLink(link: Link | null): void {
     this.link = link;
     this.tellTor(this.data.contacts);
