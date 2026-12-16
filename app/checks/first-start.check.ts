@@ -367,7 +367,8 @@ test('the guide says how Erevos goes to another browser, in every language, and 
     const guide = read(`guide/${lang}.ts`);
     const at = guide.indexOf('{#another-browser}');
     assert.ok(at > guide.indexOf('{#new-phone}') && at < guide.indexOf('{#panic}'), lang);
-    const section = guide.slice(at, guide.indexOf('{#panic}'));
+    // Up to the next section (SOS stands between it and the panic button).
+    const section = guide.slice(at, guide.indexOf('\n## ', at));
     // Two ways, each in numbered steps, and both older sections named.
     assert.equal(section.match(/^1\. /gm)?.length, 2, lang);
     assert.ok(section.includes('(#iphone)') && section.includes('(#new-phone)'), lang);

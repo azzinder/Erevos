@@ -478,7 +478,8 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
       const said = m.text;
       actions.push({ title: t('Translate'), onPress: () => setTranslating(said) });
     }
-    if (m.file && m.ms !== undefined && !m.file.from && canWriteOut()) {
+    // One to hear once is never written out: its words would be heard again, as often as asked.
+    if (m.file && m.ms !== undefined && !m.file.from && !m.file.once && canWriteOut()) {
       const file = m.file;
       actions.push({ title: t('In words'), onPress: () => setHearing(() => () => readFile(file)) });
     }

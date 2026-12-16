@@ -1649,6 +1649,14 @@ dans la ligne de l’écran d’accueil et dans une citation (là sous la forme 
   fois**. Elle ne peut être ni transférée{~, ni enregistrée, ni mise dans la Collection| ni enregistrée}, et votre propre téléphone la
   supprime dès qu’elle leur est parvenue. Rien n’empêche un appareil photo pointé sur l’écran, et un Erevos plus
   ancien la montre comme une photo cachée.
+- **Message vocal à écouter une fois :** sous **+**, **Vocal à écouter une fois** fait que ton prochain message vocal
+  ne pourra être écouté qu’une fois, avec un contact ou dans un groupe ; touche-le à nouveau pour les envoyer comme
+  d’habitude. Maintiens le micro comme toujours. Dans la discussion, il n’affiche ni durée ni forme d’onde, seulement
+  **Message vocal à écouter une fois**. Qui le reçoit le touche et l’écoute une fois ; quand il se termine ou s’arrête,
+  ou que la discussion se ferme, {=Erevos} le supprime de son téléphone, et la discussion indique **Message vocal écouté
+  une fois**. Il ne peut être ni transféré{~, ni enregistré, ni mis dans la Collection| ni enregistré}, et votre propre
+  téléphone le supprime dès qu’il leur est parvenu. Rien n’empêche un autre téléphone tenu près du haut-parleur, et un
+  Erevos plus ancien le montre comme un fichier son.
 
 **Pourquoi :** une marque tapée dans les mots voyage avec eux, à l’intérieur du chiffrement, sans rien à côté qui la
 distingue.
@@ -4803,6 +4811,41 @@ appareils associés :
 serveur qui pourrait te le rendre. Donc soit le téléphone le donne au nouveau navigateur, soit une sauvegarde le
 transporte.
 
+## SOS {#sos}
+
+Quand vous avez besoin d’aide, Erevos peut prévenir les contacts choisis à l’avance, dans **Réglages** →
+**Confidentialité et sécurité** → **SOS** ; le même écran s’ouvre aussi depuis **SOS** dans le menu **⋯** de l’écran
+d’accueil, juste sous le bouton de panique.
+
+1. **Qui le reçoit :** touchez les contacts, jusqu’à 10. Seuls les contacts de cet espace apparaissent, jamais ceux
+   d’une discussion cachée.
+2. **Ce qu’il dit :** vos mots, ou **SOS : j’ai besoin d’aide.** si vous le laissez vide ; et **Avec ma position**, sur
+   Android, envoie aussi où est le téléphone. Le choisir fait demander une fois par Android si Erevos peut voir où est
+   le téléphone.
+3. **Compte à rebours avant l’envoi :** 5, 10 ou 15 secondes.
+4. **SOS :** touchez le bouton rouge. Le compte à rebours commence, avec **Annuler**, pendant que le téléphone cherche
+   où vous êtes ; à la fin, vos mots partent vers chacun comme un message de sa discussion, chiffré de bout en bout, avec
+   la position sur une carte et aussi en mots, pour un Erevos plus ancien ou LoRa{~ ou SMS}. Si la position n’est pas trouvée
+   en quelques secondes de plus, il part sans elle, et le dit.
+
+- **Là où aucune voie n’est ouverte :** il attend dans cette discussion, comme tout message, et part tout seul dès que
+  le serveur, un téléphone proche ou LoRa{~ ou SMS} peut le prendre.
+- **Jamais tout seul :** seul votre toucher l’envoie, et rien ne part vers d’autres. En danger, appelez d’abord le 112
+  si vous le pouvez.
+- **Seul Annuler l’arrête :** une fois touché, quitter l’écran n’arrête pas le compte ; si Erevos passe en arrière-plan
+  ou se verrouille pendant celui-ci, le SOS part aussitôt, avec l’endroit où vous êtes si le téléphone l’a trouvé d’ici
+  là. Le verrouillage attend jusqu’à 15 secondes qu’il parte d’abord, par le serveur aussi ; ce qui n’est pas parti
+  d’ici là part au prochain déverrouillage.
+- **Quand un SOS vous arrive :** sur Android, il sonne comme une alarme, même sonnerie coupée, et s’affiche par-dessus
+  les autres apps ; verrouillé, l’écran dit seulement que quelqu’un a besoin de vous. Pour l’entendre aussi en mode Ne
+  pas déranger, laissez-le passer une fois : **Paramètres** Android → **Applications** → **Erevos** → **Notifications**
+  → **Erevos : quelqu’un a besoin de vous** → **Ignorer Ne pas déranger**. Celui d’un contact d’une discussion cachée ne
+  sonne pas. Il ne sonne ainsi qu’avec un {=Erevos} aussi récent que celui-ci, et au plus une fois par minute pour le
+  même contact.
+
+**Pourquoi :** en urgence, il n’y a pas le temps d’ouvrir chaque discussion et d’écrire. Les contacts sont choisis au
+calme à l’avance, et un toucher fait le reste.
+
 ## Bouton de panique {#panic}
 
 Quand vous êtes en danger, Erevos peut s’effacer d’un coup, dans **Réglages** → **Confidentialité et sécurité** →
@@ -4820,6 +4863,12 @@ toujours ; seul le maintien ouvre le bouton de panique, et là **Tout effacer ma
   sauvegarde qui s’y trouvent partent d’abord.
 - **Ce qui reste :** ce qu’Erevos ne peut atteindre : les sauvegardes copiées ailleurs ou envoyées à un serveur (leur
   mot de passe les protège toujours), ce que le serveur garde pour vous jusqu’à expiration, et ce qu’ont vos contacts.
+- **Aussi sur leurs téléphones :** choisissez-y les discussions dont les messages sont aussi supprimés de l’autre côté.
+  Quand **Tout effacer maintenant** efface, Erevos demande d’abord aux téléphones de ces contacts de supprimer les
+  messages de leur discussion avec vous, comme le fait **Supprimer les messages** → **Les deux téléphones**, et attend
+  cela quelques secondes au plus. Un téléphone éteint les supprime la prochaine fois que son {=Erevos} consulte le
+  serveur. Sans chemin vers le serveur à ce moment-là, la demande ne part pas et n’est pas retentée. Seul le bouton le
+  fait, ni une app de panique ni le mot de passe de panique, et les discussions cachées ne peuvent pas être choisies.
 
 1. **Depuis une app de panique :** sur Android, une app de panique comme Ripple efface les apps que vous choisissez
    d’un seul geste. Installez-en une et choisissez-y Erevos : Erevos ouvre cet écran, après son mot de passe, et

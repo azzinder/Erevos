@@ -6,6 +6,7 @@ import { Vibration } from 'react-native';
 
 import { currentSpace } from '../lock/keys';
 import { device } from '../modules/erevos-device';
+import { alarmIdOf } from './alarm-ids';
 import { loadExtra, prepareExtras, saveExtra } from '../lock/space-extra';
 import { ask } from './alert';
 import { t } from './i18n';
@@ -68,17 +69,6 @@ export async function cameByLora(identity: string, tags: string[]): Promise<bool
   return all;
 }
 
-// One notice for each kind, outing and member, made new when said again: 0 to 255 (LivePlace.kt),
-// each new one the next free, so two never share one until 256 were said.
-const alarmIds = new Map<string, number>();
-function alarmIdOf(what: string): number {
-  const was = alarmIds.get(what);
-  if (was !== undefined) return was;
-  const id = alarmIds.size % 256;
-  if (alarmIds.size >= 256) alarmIds.clear();
-  alarmIds.set(what, id);
-  return id;
-}
 
 /** Runs live location and small packets while a space is open. Returns how to stop. */
 export function startLiveRun(): () => void {

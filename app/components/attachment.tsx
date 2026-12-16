@@ -10,7 +10,7 @@ import { fileSize, readFile } from '../lib/attachments';
 import { t } from '../lib/i18n';
 import { photoUri, releaseUri } from '../lib/photo-uri';
 import { CAN_OPEN_FILE, openFileWith } from '../lib/open-with';
-import { onceLine } from '../lib/see-once';
+import { isHearOnce, onceLine } from '../lib/see-once';
 import { keepPrivate } from '../lib/screen-privacy';
 import { doubleTapped, fitted, kept, moved, pinched, WHOLE, type Look, type Point, type Size } from '../lib/photo-zoom';
 import { CAN_CHOOSE_FOLDER } from '../lib/save-file';
@@ -138,6 +138,14 @@ export function Attachment({ file, uri, state, ink, mine }: { file: FileRef; uri
       </View>
     );
   }
+  // To hear once: not its name nor its size, only what it is (lib/see-once.ts).
+  if (isHearOnce(file))
+    return (
+      <View style={{ gap: 2, minWidth: 160 }}>
+        <Text style={[ink, { fontWeight: '600' }]}>{`▶  ${onceLine(!!mine, false, true)}`}</Text>
+        {status ? <Text style={[ink, { fontSize: 13, opacity: 0.8 }]}>{status}</Text> : null}
+      </View>
+    );
   return (
     <View style={{ gap: 2, minWidth: 160 }}>
       <Text style={[ink, { fontWeight: '600' }]} numberOfLines={2}>

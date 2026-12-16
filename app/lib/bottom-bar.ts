@@ -89,7 +89,7 @@ export function listWidth(windowWidth: number): number {
 /**
  * What «Others» (app/more.tsx) holds in Clear view. First what the home screen no longer has buttons
  * for (Κ6 2): Remind me and Invite someone; then the Collection where it is on, Devices and Settings;
- * then what the home's «⋯» held, which Clear view's home no longer shows: the panic button, groups,
+ * then what the home's «⋯» held, which Clear view's home no longer shows: the panic button, SOS, groups,
  * an outing, starred messages, nearby phones; and the guide last.
  */
 export function moreItems(on: { collection: boolean; erevos?: boolean; invite?: boolean; groups?: boolean; publicGroups?: boolean; messages?: boolean; nearby?: 'on' | 'off' | null; radio?: boolean }): { title: string; detail: string; href: string; danger?: true }[] {
@@ -100,6 +100,7 @@ export function moreItems(on: { collection: boolean; erevos?: boolean; invite?: 
     { title: mark('Devices'), detail: mark('Your computer and other phones linked to this one'), href: '/devices' },
     { title: mark('Settings'), detail: mark('Language, privacy, notifications, appearance'), href: '/settings' },
     { title: mark('Panic button'), detail: mark('Wipe Erevos at once'), href: '/panic', danger: true as const },
+    ...(on.erevos ? [{ title: mark('SOS'), detail: mark('Ask chosen contacts for help, with where you are'), href: '/sos' }] : []),
     ...(on.erevos && on.groups ? [{ title: mark('New group'), detail: mark('A group chat with your contacts, end-to-end encrypted'), href: '/new-group' }] : []),
     ...(on.erevos ? [{ title: mark('New outing'), detail: mark('Out with no internet: where each is, SOS, short texts'), href: '/outing?new=1' }] : []),
     ...(on.erevos && on.publicGroups ? [{ title: mark('Public groups'), detail: mark('Make a group anyone with its link can join, or join one by a link'), href: '/public-groups' }] : []),

@@ -11,7 +11,7 @@ import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { takeCall } from '../lib/call-handoff';
 import { CAN_KEEP_PRIVATE, keepPrivate, loadScreenPrivacy } from '../lib/screen-privacy';
-import { notYoursToSee } from '../lib/see-once';
+import { hearOnceFile, isHearOnce, notYoursToSee } from '../lib/see-once';
 import { CAN_DIRECT, canLora, HAS_LINKS, HAS_RADIO, lora, SAMSUNG } from '../lib/radio';
 import { loraSent, loraSentState } from '../lib/lora-sent';
 import { loraLaterOf, loraLaterSend, sendLoraLater } from '../lib/lora-later';
@@ -39,7 +39,7 @@ import { canChangeVoice, clearLeftovers, playVoice, useVoiceRecorder, type Voice
 import { healLine } from '../lib/chat-heal';
 import { VOICE_KINDS, VOICE_NAMES, type VoiceKind } from '../lib/voice-change';
 import { isWeakSecret, WEAK_SECRET } from '../lib/password-strength';
-import { MAX_VOICE_MS, MIN_VOICE_MS, VoiceAssembler } from '../lib/voice';
+import { MAX_VOICE_MS, MIN_VOICE_MS, soundOf, VoiceAssembler } from '../lib/voice';
 import { deleteClip, loadClip, saveClip, type VoiceRef } from '../lock/voice-clips';
 import { RemindSheet, remindPlace, type RemindOf } from '../components/chat-writing';
 import { IcsSheet, ReminderForSheet } from '../components/ics-sheet';
@@ -1063,6 +1063,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // Walkie-talkie (Talkie): smaller recordings that play as they come where the chat is open.
   const talkRecorder = useVoiceRecorder(true);
   const [talkies, setTalkies] = useState<Set<string>>(new Set());
+  // The next voice message goes to be heard once (lib/see-once.ts), as the "+" panel said.
+  const [hearOnce, setHearOnce] = useState(false);
   // Whether what is recording now is walkie-talkie.
   const recordingTalk = useRef(false);
   // The chat open and seen now, whose walkie-talkie messages play as they come.
@@ -3378,14 +3380,15 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     });
   }
 
-  // Theirs to see once, seen: this phone lets go of its photo, and the message says it was seen.
+  // Theirs to see or hear once, seen or heard: this phone lets go of its photo or sound, and the
+  // message says it was.
   function seenOnce(message: Message) {
     const now = Date.now();
     setMessages((list) =>
       list.map((m) => {
         if (m.peer !== message.peer || m.tag !== message.tag) return m;
-        const { file: _seen, ...rest } = m;
-        return { ...rest, seenOnce: now };
+        const { file: seen, ...rest } = m;
+        return { ...rest, seenOnce: now, ...(isHearOnce(seen) ? { onceVoice: true as const } : {}) };
       }),
     );
     history.current?.seeOnce(message.peer, message.tag, now).catch((error) => setNote(errorText(error)));
@@ -4960,6 +4963,13 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       } else setNote(t(NO_CORE));
       return;
     }
+    // To hear once, as the "+" panel said: a sound file that says so, never a voice message's parts
+    // (lib/see-once.ts). Only this one.
+    if (!talk && !forwarded && hearOnce) {
+      setHearOnce(false);
+      await sendAttachment('file', async () => ({ ...hearOnceFile(soundOf(audio)), source: bytesSource(audio), once: true }), peer);
+      return;
+    }
     // Picked to go later (laterFor): kept, and handed to the relay for then.
     if (!talk && !forwarded && laterFor !== null) {
       const at = takeLaterFor();
@@ -5342,7 +5352,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       mime: picked.mime,
       kind,
       ...(picked.w && picked.h ? { w: picked.w, h: picked.h } : {}),
-      ...(picked.sticker ? { sticker: true as const } : picked.hidden ? { hidden: true as const, ...(picked.once ? { once: true as const } : {}) } : {}),
+      ...(picked.sticker ? { sticker: true as const } : picked.hidden ? { hidden: true as const, ...(picked.once ? { once: true as const } : {}) } : picked.once ? { once: true as const } : {}),
     };
     // Picked to go later (laterFor): kept here, and handed to the relay for then.
     const later = forwarded ? null : takeLaterFor();
@@ -5535,9 +5545,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       else if (message.mine) void stopSharing(message);
       return;
     }
-    // Ours to see once is theirs to see (lib/see-once.ts).
+    // Ours to see or hear once is theirs (lib/see-once.ts).
     if (file.once && message.mine) {
-      setNote(notYoursToSee());
+      setNote(notYoursToSee(isHearOnce(file)));
       return;
     }
     if (file.from) {
@@ -5550,7 +5560,42 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       else setNote(t('Type the server address in Server first.'));
       return;
     }
+    // Theirs to hear once: it plays, and goes from this phone as it ends or stops.
+    if (isHearOnce(file)) {
+      void playOnce(message, file);
+      return;
+    }
     setViewing(message);
+  }
+
+  // Plays their voice message to hear once, or stops it if it is the one playing; either way, once
+  // it ends or stops, or the chat closes, it was heard, and this phone lets go of it (seenOnce).
+  async function playOnce(message: Message, file: FileRef) {
+    stopPlaying.current?.();
+    if (playingFile === file.id) return;
+    try {
+      const audio = await readFile(file);
+      if (!audio) {
+        setNote(t('This file is not on this phone.'));
+        return;
+      }
+      setPlayingFile(file.id);
+      setPlayed(0);
+      stopPlaying.current = playVoice(
+        audio,
+        (failed) => {
+          stopPlaying.current = null;
+          setPlayingFile((current) => (current === file.id ? null : current));
+          // One the phone could not play was not heard: it stays, to try again.
+          if (failed) setNote(t('This phone could not play it. It is still to hear once.'));
+          else seenOnce(message);
+        },
+        (ms) => setPlayed(Math.floor(ms / 1000) * 1000),
+        soundEnding(file),
+      );
+    } catch (error) {
+      setNote(t('Cannot play it. {error}', { error: errorText(error) }));
+    }
   }
 
   // Writes the chat out as text where the owner picks (lib/chat-export.ts), once they say so, with
@@ -7134,6 +7179,17 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   tiles.push(
     { key: 'hidden-photo', title: t('Hidden photo'), icon: 'photo', onPress: () => sendPhoto('photos', true) },
     { key: 'once-photo', title: t('Photo to see once'), icon: 'photo', onPress: () => sendPhoto('photos', true, true) },
+    {
+      key: 'once-voice',
+      title: hearOnce ? t('Voice to hear once · on') : t('Voice to hear once'),
+      icon: 'talkie',
+      onPress: () =>
+        afterSheet(() => {
+          const next = !hearOnce;
+          setHearOnce(next);
+          setNote(next ? t('Your next voice message goes to be heard once. Hold the microphone to record it.') : t('Voice messages go as usual again.'));
+        }),
+    },
     ...(CAN_TAKE_PHOTOS ? [{ key: 'once-camera', title: t('Camera, to see once'), icon: 'camera' as const, onPress: () => sendPhoto('camera', true, true) }] : []),
     { key: 'file', title: t('File'), icon: 'file', onPress: sendPickedFile },
   );

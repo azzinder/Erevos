@@ -1,0 +1,43 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// SOS, the panic button's further choices and the other safety ideas (lib/sos.ts) in Italian (i18n/it/index.ts).
+export const safetyIdeasText: Record<string, string> = {
+  "SOS: I need help.": "SOS: ho bisogno di aiuto.",
+  "Where I am was not found.": "Non è stato trovato dove sono.",
+  "An SOS goes to {count} contacts at most.": "Un SOS va a {count} contatti al massimo.",
+  "Choose first who gets your SOS.": "Scegli prima chi riceve il tuo SOS.",
+  "SOS cancelled. Nothing went.": "SOS annullato. Non è partito nulla.",
+  "SOS sent to {n} contact, with where you are. It goes by itself where no way is open yet.": "SOS inviato a {n} contatto, con dove sei. Dove non c’è ancora una via, parte da solo appena se ne apre una.",
+  "SOS sent to {n} contacts, with where you are. It goes by itself where no way is open yet.": "SOS inviato a {n} contatti, con dove sei. Dove non c’è ancora una via, parte da solo appena se ne apre una.",
+  "SOS sent to {n} contact. It goes by itself where no way is open yet.": "SOS inviato a {n} contatto. Dove non c’è ancora una via, parte da solo appena se ne apre una.",
+  "SOS sent to {n} contacts. It goes by itself where no way is open yet.": "SOS inviato a {n} contatti. Dove non c’è ancora una via, parte da solo appena se ne apre una.",
+  "The SOS did not go. {error}": "L’SOS non è partito. {error}",
+  "Press SOS and, after a short count you can cancel, the contacts you chose get your words in their chat, encrypted, with where you are when the phone finds it. Nothing goes to anyone else, and nothing goes by itself. In danger, call 112 first if you can.": "Premi SOS e, dopo un breve conto alla rovescia che puoi annullare, i contatti scelti ricevono le tue parole nella loro chat, cifrate, con dove sei se il telefono lo trova. Non va a nessun altro, e nulla parte da solo. In pericolo, chiama prima il 112 se puoi.",
+  "SOS goes in {seconds}": "L’SOS parte tra {seconds}",
+  "Sending the SOS…": "Invio dell’SOS…",
+  "Counts down, then sends your SOS to the contacts you chose": "Fa il conto alla rovescia, poi invia il tuo SOS ai contatti scelti",
+  "No one gets it yet: choose below.": "Ancora nessuno lo riceve: scegli qui sotto.",
+  "It goes to {names}.": "Va a {names}.",
+  "Who gets it": "Chi lo riceve",
+  "You have no contacts in this space yet.": "Non hai ancora contatti in questo spazio.",
+  "What it says": "Cosa dice",
+  "Empty, it says: {words}": "Se vuoto, dice: {words}",
+  "With where I am": "Con dove sono",
+  "Without where I am": "Senza dove sono",
+  "Here it goes without where you are: only the Android app can find it.": "Da qui parte senza dove sei: solo l’app Android può trovarlo.",
+  "Count before it goes": "Conto alla rovescia prima dell’invio",
+  "Ask chosen contacts for help, with where you are": "Chiedi aiuto a contatti scelti, con dove sei",
+  "Also on their phones": "Anche sui loro telefoni",
+  "Playing it once…": "In riproduzione, una volta…",
+  "This phone could not play it. It is still to hear once.": "Questo telefono non è riuscito a riprodurlo. Resta da ascoltare una volta.",
+  "Erevos: someone needs you": "Erevos: qualcuno ha bisogno di te",
+  "Once pressed, only Cancel stops it: leaving this screen does not, and if Erevos goes away from the front or locks during the count, it goes at once.": "Una volta premuto, solo Annulla lo ferma: uscire da questa schermata no, e se Erevos va in secondo piano o si blocca durante il conto, parte subito.",
+  "When an SOS comes to you": "Quando ti arriva un SOS",
+  "An SOS from a contact rings as an alarm, even with the ringer silent. To hear it through Do Not Disturb too, let it through once: Android Settings → Apps → Erevos → Notifications → {channel} → Override Do Not Disturb.": "Un SOS da un contatto suona come una sveglia, anche con la suoneria silenziata. Per sentirlo anche con Non disturbare, lascialo passare una volta: Impostazioni di Android → App → Erevos → Notifiche → {channel} → Ignora Non disturbare.",
+  "The other phone is asked to delete the messages of {n} chat too.": "All’altro telefono viene chiesto di eliminare anche i messaggi di {n} chat.",
+  "The other phones are asked to delete the messages of {n} chats too.": "Agli altri telefoni viene chiesto di eliminare anche i messaggi di {n} chat.",
+  "As the button wipes, the phones of the chats you choose here are first asked to delete them too, as Delete messages → Both phones does; the wipe waits a few seconds at most for that. A phone turned off deletes them when it next looks at the server. With no way to the server then, the ask does not go, and it is not tried again. Only the button does this, not a panic app or the panic password, and hidden chats cannot be chosen.": "Quando il pulsante cancella, ai telefoni delle chat che scegli qui viene prima chiesto di eliminarle anche loro, come fa Elimina messaggi → Entrambi i telefoni; la cancellazione lo aspetta al massimo qualche secondo. Un telefono spento le elimina la prossima volta che controlla il server. Senza via verso il server in quel momento, la richiesta non parte e non viene ritentata. Lo fa solo il pulsante, non un’app di panico né la password di panico, e le chat nascoste non si possono scegliere.",
+  "Erevos may not see where you are yet: tap “With where I am” to let it. Until then your SOS goes without it.": "Erevos non può ancora vedere dove sei: tocca «Con dove sono» per permetterlo. Fino ad allora il tuo SOS parte senza.",
+};

@@ -55,6 +55,7 @@ import { lookNow, looksAsked, onLookNow } from './look-now';
 import { briefLook, joinSleepLooks, lightSleep, lookBegan, lookEnded, waitBegan, waitEnded } from './sleep-look';
 import { flushGroups, takeGroupPacket, takeGroupSignal } from './space-groups';
 import { newWay, nextDue, onTriesDue, sendWaiting, type SendPlace } from './waiting';
+import { sosCame, sosSounds } from './sos-alarm';
 import { setShownCheck } from './safety';
 import { keepPush } from './web-push';
 import { cameUnread, onContactsCame } from './contact-queues';
@@ -827,6 +828,28 @@ export function nearbyChanged(): void {
 // What failed is tried again when its wait is over, even with nothing else happening (lib/waiting.ts).
 onTriesDue(() => retryWaiting());
 
+/**
+ * Sends what waits in `chats`, from where this phone's queue is now (lib/sos-count.ts): the place is
+ * taken as this is called. `server`: by the space's server too, once a look reached it, only for a
+ * send while the space is open, as its messages then go by Tor where the space says so. One kept
+ * for after the space closed never goes to a server: Tor is left as it closes, and it would go
+ * straight.
+ */
+export function waitingSender(chats: SpaceChats, server = false): WaitingSender {
+  const place = sendPlace(lastPlace, server && !!lastPlace);
+  const send = () => sendWaiting(chats, place);
+  // As the space closes: what is still to go after it goes by no server, as Tor goes with the space.
+  send.stop = () => {
+    place.relayUp = false;
+    place.sends = null;
+    place.own = null;
+  };
+  return send;
+}
+
+/** Sends what waits (waitingSender); `stop`, as the space closes, keeps what is left from its server. */
+export type WaitingSender = (() => Promise<unknown>) & { stop?: () => void };
+
 // Sends what waits to contacts nearby or over LoRa: unless the chat screen is open, which does it itself.
 function retryWaiting(): void {
   if (nearbyTaker || !hasCore()) return;
@@ -900,6 +923,11 @@ async function keep(chats: SpaceChats, received: Received, state: State, nostr =
   if (received.more.rounds && !received.twice) await roundsCame(chats, identity, received.more.rounds).catch(() => undefined);
   if (received.more.taking && !received.twice) await takingCame(chats, identity, received.more.taking).catch(() => undefined);
   if (received.text) await add({ text: received.text });
+  // An SOS (lib/sos.ts) sounds as an alarm, through Do Not Disturb where allowed: once, not from a
+  // message request, nor a hidden chat's contact, nor long after it was sent (lib/sos-alarm.ts).
+  if (received.text && received.more.sos && !twice && !received.request && !hidden && !ofPlace && sosSounds(shows, at)) {
+    sosCame(identity, e2e.contacts().find((contact) => contact.identity === identity)?.name || identity.slice(0, 8), received.text);
+  }
   if (received.got.length > 0 && (await history.mark(peer, true, 1, at, received.got)).length > 0) changed = true;
   // Where they are, as they share it live: shown in the chat's live card, never as a message.
   // Anything from them: they read their queue, so live places go to them each minute again.

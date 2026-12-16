@@ -9,6 +9,9 @@ import { StatusBar } from 'expo-status-bar';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, Linking, Platform, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { prepareSosAlarm } from '../lib/sos-alarm';
+import { sosBeforeClose, sosClosed, setSosWays } from '../lib/sos-count';
+import { CAN_PLACE, findPlace, stopPlace } from '../lib/place';
 
 import { AlertHost } from '../components/alert-host';
 import { CallHost, watchCalls } from '../components/call-host';
@@ -134,6 +137,15 @@ import { collectionServerOpened, stopCollectionServers } from '../lib/collection
 import { sweepPendingChunks } from '../lib/pending-chunks';
 import { loadRelockAfter, RELOCK_DEFAULT, relockAfter } from '../lib/relock-after';
 import { PhoneView } from './phone';
+
+// The SOS's count (lib/sos-count.ts): where the phone is, only looked at, never asked for, as
+// Android's question pauses Erevos; and Erevos going away from the front, which sends it at once.
+setSosWays({
+  canPlace: CAN_PLACE,
+  findPlace: () => findPlace(false).then((found) => found?.place ?? null),
+  stopPlace,
+  onAway: (away) => AppState.addEventListener('change', (state) => state === 'background' && away()),
+});
 
 setupCrypto();
 // Erevos keeps no cookies, so its relay connections do not load the phone's WebView, which Android
@@ -266,6 +278,10 @@ export default function RootLayout() {
   }, [lang]);
   // Other cameras show what they took with Erevos while the Collection is on (#230).
   useEffect(() => (Platform.OS === 'android' ? followReviewOn() : undefined), []);
+  // The SOS alarms' channel, there ahead so it can be let through Do Not Disturb (lib/sos-alarm.ts).
+  useEffect(() => {
+    if (Platform.OS === 'android') prepareSosAlarm();
+  }, []);
   // What the Collection's camera left unencrypted in the cache, if Erevos stopped before it was kept,
   // and what a save out of Erevos left there, a chat written out as text too, if it stopped midway.
   useEffect(() => {
@@ -361,6 +377,8 @@ export default function RootLayout() {
     // Nothing of the space that was open stays in memory, nor its screens: they start afresh
     // once a space opens (after a backup is restored too). Those behind the password screen go first.
     await screensGone();
+    // An SOS counting goes first, while the space's ways are still there (lib/sos-count.ts).
+    await sosBeforeClose();
     closeSpace();
     wantsAll.current = false;
     // A link Erevos came back with opens after the password (lib/open-link.ts).
@@ -610,6 +628,7 @@ export default function RootLayout() {
       // not by a password screen no longer there.
       if (behind !== undefined) {
         await screensGone();
+        await sosBeforeClose();
         closeSpace();
         await openSpace(space, true, key, only).catch(fail);
         return;
@@ -894,11 +913,14 @@ export default function RootLayout() {
         start().catch(fail);
       },
       openSpace: (other) => {
-        // Nothing of the open space stays, nor its screens, before the other opens.
-        closeSpace();
-        wantsAll.current = false;
-        switching.current = other;
-        setPhase({ kind: 'loading' });
+        // An SOS counting goes first, while the space's ways are still there (lib/sos-count.ts).
+        void sosBeforeClose().then(() => {
+          // Nothing of the open space stays, nor its screens, before the other opens.
+          closeSpace();
+          wantsAll.current = false;
+          switching.current = other;
+          setPhase({ kind: 'loading' });
+        });
       },
       only: shown.only,
       unlockAll: (link) => {
@@ -1506,6 +1528,9 @@ function followAppShown(): () => void {
 // Nothing of the space that was open stays in memory: what goes on for it stops, and its key and
 // what was read of it go.
 function closeSpace(): void {
+  // An SOS still counting goes now, with what it took as it was pressed, and how it went is not
+  // kept to show (lib/sos-count.ts). Those that close it wait for it first (sosBeforeClose).
+  sosClosed();
   forgetSealedPhotos();
   collectionLocked();
   stopCollectionServers();

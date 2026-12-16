@@ -55,14 +55,14 @@ let stops = 0;
  * with its age. Throws PlaceError, saying why, when it cannot be found; null when stopPlace
  * stopped it.
  */
-export async function findPlace(): Promise<Found | null> {
+export async function findPlace(ask = true): Promise<Found | null> {
   stopPlace();
   const phone = device;
   if (!phone?.findPlace) throw new PlaceError('build');
   const before = stops;
-  const asked = await PermissionsAndroid.requestMultiple(['android.permission.ACCESS_FINE_LOCATION', 'android.permission.ACCESS_COARSE_LOCATION']).catch(() => ({}));
+  const allowed = ask ? await askPlace() : await placeAllowed();
   if (stops !== before) return null;
-  if (!Object.values(asked).includes(PermissionsAndroid.RESULTS.GRANTED)) throw new PlaceError('permission');
+  if (!allowed) throw new PlaceError('permission');
   return new Promise<Found | null>((resolve, reject) => {
     const subscription = phone.addListener('onPlace', (event) => {
       done();
@@ -86,6 +86,23 @@ export async function findPlace(): Promise<Found | null> {
       reject(new PlaceError(started));
     }
   });
+}
+
+const PLACE_PERMISSIONS = ['android.permission.ACCESS_FINE_LOCATION', 'android.permission.ACCESS_COARSE_LOCATION'] as const;
+
+/** Asks Android, with its own question when not yet allowed, to let Erevos see where the phone is. True when allowed. */
+export async function askPlace(): Promise<boolean> {
+  const asked = await PermissionsAndroid.requestMultiple([...PLACE_PERMISSIONS]).catch(() => ({}));
+  return Object.values(asked).includes(PermissionsAndroid.RESULTS.GRANTED);
+}
+
+/**
+ * Whether Erevos may see where the phone is, without asking: Android's question pauses Erevos as if
+ * it went away from the front, which an SOS counting takes as a reason to go at once (lib/sos-count.ts).
+ */
+export async function placeAllowed(): Promise<boolean> {
+  for (const permission of PLACE_PERMISSIONS) if (await PermissionsAndroid.check(permission).catch(() => false)) return true;
+  return false;
 }
 
 /** Stops looking for where the phone is: the one waiting for it gets null. */

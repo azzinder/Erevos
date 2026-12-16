@@ -1,0 +1,118 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+import type { History } from '../lock/history';
+import { newTag, WAITING } from '../lock/history';
+import { placeWords, type Place } from './chat-parts';
+import { t } from './i18n';
+
+// SOS (Settings → Privacy and security → SOS, app/sos.tsx): a few contacts chosen beforehand, words
+// of the owner's, and whether where the phone is goes with them. Pressed, it counts down a few
+// seconds, which Cancel stops, while the phone looks for where it is; then the words go to each of
+// them as an ordinary message of their chat, end-to-end encrypted, with the place when it was
+// found, and as words too, for an Erevos from before, LoRa or SMS. Each goes as any message that
+// waits (lib/waiting.ts): at once where a way is open, by itself as soon as one opens. Nothing goes
+// to anyone else, no server learns it is an SOS, and it never goes by itself: only a press does.
+//
+// What the space keeps of it goes in its own entry (lock/space-extra.ts 'sos'), sealed with the
+// space's key, padded, written for every space alike: whether one is set says nothing of which
+// spaces are used. Only the space's own contacts can be chosen, never a hidden chat's.
+//
+// The same entry keeps the chats the panic button also deletes on the other side (app/panic.tsx,
+// `erase`): as Erevos wipes from the button, it first asks each of those contacts' phones to delete
+// the messages of their chat with this one, as Delete messages → Both phones does, and waits a few
+// seconds at most for that to go (lib/sos-run.ts eraseTheirs).
+
+/** How long the count before an SOS goes can be, seconds. */
+export const SOS_WAITS = [5, 10, 15] as const;
+export type SosWait = (typeof SOS_WAITS)[number];
+
+/** The most contacts an SOS goes to. */
+export const MAX_SOS_CONTACTS = 10;
+/** The longest words of an SOS, letters. */
+export const MAX_SOS_WORDS = 300;
+/** How long, after the count, the phone still looks for where it is before the SOS goes without it (ms). */
+export const PLACE_GRACE = 10_000;
+
+/** The most chats the panic button deletes on the other side too. */
+export const MAX_ERASE_CHATS = 100;
+
+/**
+ * What the space keeps of its SOS: to whom (identities), the words ('' for the usual ones), with
+ * the place or not, and the count; and the chats the panic button deletes on the other side too.
+ */
+export type SosSettings = { to: string[]; words: string; place: boolean; wait: SosWait; erase: string[] };
+
+export const NO_SOS: SosSettings = { to: [], words: '', place: true, wait: 10, erase: [] };
+
+/** Whether nothing is set, as with none kept. */
+export const noSos = (s: SosSettings) => s.to.length === 0 && !s.words && s.place && s.wait === NO_SOS.wait && s.erase.length === 0;
+
+const IDENTITY = /^[0-9a-f]{64}$/;
+const identities = (value: unknown, most: number) => (Array.isArray(value) ? [...new Set(value.filter((x): x is string => typeof x === 'string' && IDENTITY.test(x)))].slice(0, most) : []);
+
+/** The SOS as kept, cleaned: what is not well formed is left out, and none is `NO_SOS`. */
+export function readSos(value: unknown): SosSettings {
+  const v = value as Partial<Record<keyof SosSettings, unknown>> | null;
+  if (!v || typeof v !== 'object') return NO_SOS;
+  const to = identities(v.to, MAX_SOS_CONTACTS);
+  const words = typeof v.words === 'string' ? v.words.trim().slice(0, MAX_SOS_WORDS) : '';
+  const wait = (SOS_WAITS as readonly unknown[]).includes(v.wait) ? (v.wait as SosWait) : NO_SOS.wait;
+  return { to, words, place: v.place !== false, wait, erase: identities(v.erase, MAX_ERASE_CHATS) };
+}
+
+/** The usual words of an SOS, in the app's language. */
+export const usualSosWords = () => t('SOS: I need help.');
+
+/**
+ * The words that go: 🆘, the owner's (or the usual), and where the phone is as words too, for an
+ * Erevos from before, LoRa or SMS; or, with no place found though asked for, that it was not.
+ */
+export function sosText(words: string, place: Place | null, asked: boolean): string {
+  const said = `🆘 ${words.trim() || usualSosWords()}`;
+  if (place) return `${said}\n${placeWords(place)}`;
+  return asked ? `${said}\n${t('Where I am was not found.')}` : said;
+}
+
+type Kept = readonly { identity: string; request?: boolean; blocked?: boolean }[];
+
+/** The contacts an SOS can go to among those kept: the chosen who are still contacts, not requests, not blocked. */
+export function sosContacts(settings: SosSettings, contacts: Kept): string[] {
+  const ok = new Set(contacts.filter((c) => !c.request && !c.blocked).map((c) => c.identity));
+  return settings.to.filter((identity) => ok.has(identity));
+}
+
+/** The chats the panic button deletes on the other side too, among those kept: the chosen who are still contacts, not requests. */
+export function eraseContacts(settings: SosSettings, contacts: Kept): string[] {
+  const ok = new Set(contacts.filter((c) => !c.request).map((c) => c.identity));
+  return settings.erase.filter((identity) => ok.has(identity));
+}
+
+/**
+ * Keeps the SOS in each chat of `to` as a message of ours that waits (WAITING), so it goes as
+ * soon as a way is open, at once where one is (lib/waiting.ts). Says the tags, one for each.
+ */
+export async function keepSos(history: Pick<History, 'add'>, to: string[], text: string, place: Place | null, now = Date.now()): Promise<string[]> {
+  const tags: string[] = [];
+  for (const identity of to) {
+    const tag = newTag();
+    await history.add({ peer: `contact:${identity}`, text, mine: true, at: now, tag, mark: WAITING, sos: true, ...(place ? { place } : {}) });
+    tags.push(tag);
+  }
+  return tags;
+}
+
+/** How long, at most, the panic button waits for the asks to delete on the other side to go before it wipes (ms). */
+export const ERASE_WAIT = 8_000;
+
+/** Asks each of `to` with `tell`, all at once, and waits for all of them `wait` at most. Says how many went in time. */
+export async function askAll(to: string[], tell: (identity: string) => Promise<void>, wait = ERASE_WAIT): Promise<number> {
+  if (to.length === 0) return 0;
+  let went = 0;
+  const all = Promise.all(to.map((identity) => tell(identity).then(() => void went++, () => undefined)));
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([all, new Promise<void>((resolve) => (timer = setTimeout(resolve, wait)))]);
+  clearTimeout(timer);
+  return went;
+}

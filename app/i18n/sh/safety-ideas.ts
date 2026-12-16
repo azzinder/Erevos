@@ -1,0 +1,43 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// SOS, the panic button's further choices and the other safety ideas (lib/sos.ts) in Serbo-Croatian (i18n/sh/index.ts).
+export const safetyIdeasText: Record<string, string> = {
+  "SOS: I need help.": "SOS: Treba mi pomoć.",
+  "Where I am was not found.": "Nije pronađeno gdje sam.",
+  "An SOS goes to {count} contacts at most.": "SOS ide najviše na {count} kontakata.",
+  "Choose first who gets your SOS.": "Prvo izaberi ko dobija tvoj SOS.",
+  "SOS cancelled. Nothing went.": "SOS otkazan. Ništa nije otišlo.",
+  "SOS sent to {n} contact, with where you are. It goes by itself where no way is open yet.": "SOS poslat na {n} kontakt, s tim gdje si. Gdje još nema puta, ide sam čim se otvori.",
+  "SOS sent to {n} contacts, with where you are. It goes by itself where no way is open yet.": "SOS poslat na {n} kontakt, s tim gdje si. Gdje još nema puta, ide sam čim se otvori. | SOS poslat na {n} kontakta, s tim gdje si. Gdje još nema puta, ide sam čim se otvori. | SOS poslat na {n} kontakata, s tim gdje si. Gdje još nema puta, ide sam čim se otvori.",
+  "SOS sent to {n} contact. It goes by itself where no way is open yet.": "SOS poslat na {n} kontakt. Gdje još nema puta, ide sam čim se otvori.",
+  "SOS sent to {n} contacts. It goes by itself where no way is open yet.": "SOS poslat na {n} kontakt. Gdje još nema puta, ide sam čim se otvori. | SOS poslat na {n} kontakta. Gdje još nema puta, ide sam čim se otvori. | SOS poslat na {n} kontakata. Gdje još nema puta, ide sam čim se otvori.",
+  "The SOS did not go. {error}": "SOS nije otišao. {error}",
+  "Press SOS and, after a short count you can cancel, the contacts you chose get your words in their chat, encrypted, with where you are when the phone finds it. Nothing goes to anyone else, and nothing goes by itself. In danger, call 112 first if you can.": "Pritisni SOS i, nakon kratkog odbrojavanja koje možeš otkazati, kontakti koje si izabrao dobijaju tvoje riječi u svom razgovoru, šifrovane, s tim gdje si ako ga telefon pronađe. Ne ide nikome drugom, i ništa ne ide samo. U opasnosti prvo pozovi 112 ako možeš.",
+  "SOS goes in {seconds}": "SOS ide za {seconds}",
+  "Sending the SOS…": "Šalje se SOS…",
+  "Counts down, then sends your SOS to the contacts you chose": "Odbrojava, pa šalje tvoj SOS kontaktima koje si izabrao",
+  "No one gets it yet: choose below.": "Još ga niko ne dobija: izaberi ispod.",
+  "It goes to {names}.": "Ide na: {names}.",
+  "Who gets it": "Ko ga dobija",
+  "You have no contacts in this space yet.": "Još nemaš kontakata u ovom prostoru.",
+  "What it says": "Šta kaže",
+  "Empty, it says: {words}": "Prazno, kaže: {words}",
+  "With where I am": "S tim gdje sam",
+  "Without where I am": "Bez toga gdje sam",
+  "Here it goes without where you are: only the Android app can find it.": "Odavde ide bez toga gdje si: samo Android aplikacija to može pronaći.",
+  "Count before it goes": "Odbrojavanje prije slanja",
+  "Ask chosen contacts for help, with where you are": "Zatraži pomoć od izabranih kontakata, s tim gdje si",
+  "Also on their phones": "I na njihovim telefonima",
+  "Playing it once…": "Pušta se jednom…",
+  "This phone could not play it. It is still to hear once.": "Ovaj telefon je nije mogao pustiti. I dalje je za jedno slušanje.",
+  "Erevos: someone needs you": "Erevos: nekome si potreban",
+  "Once pressed, only Cancel stops it: leaving this screen does not, and if Erevos goes away from the front or locks during the count, it goes at once.": "Kad se pritisne, zaustavlja ga samo Otkaži: izlazak s ovog ekrana ne, a ako Erevos ode iz prvog plana ili se zaključa tokom odbrojavanja, odmah ide.",
+  "When an SOS comes to you": "Kad ti stigne SOS",
+  "An SOS from a contact rings as an alarm, even with the ringer silent. To hear it through Do Not Disturb too, let it through once: Android Settings → Apps → Erevos → Notifications → {channel} → Override Do Not Disturb.": "SOS od kontakta zvoni kao alarm, čak i s utišanim zvonom. Da se čuje i uz Ne ometaj, propusti ga jednom: Android postavke → Aplikacije → Erevos → Obavijesti → {channel} → Zanemari Ne ometaj.",
+  "The other phone is asked to delete the messages of {n} chat too.": "Od drugog telefona se traži da i on obriše poruke {n} razgovora.",
+  "The other phones are asked to delete the messages of {n} chats too.": "Od drugog telefona se traži da i on obriše poruke {n} razgovora. | Od drugih telefona se traži da i oni obrišu poruke {n} razgovora. | Od drugih telefona se traži da i oni obrišu poruke {n} razgovora.",
+  "As the button wipes, the phones of the chats you choose here are first asked to delete them too, as Delete messages → Both phones does; the wipe waits a few seconds at most for that. A phone turned off deletes them when it next looks at the server. With no way to the server then, the ask does not go, and it is not tried again. Only the button does this, not a panic app or the panic password, and hidden chats cannot be chosen.": "Kad dugme briše, od telefona razgovora koje ovdje izabereš prvo se traži da ih i oni obrišu, kao što radi Obriši poruke → Oba telefona; brisanje na to čeka najviše nekoliko sekundi. Isključen telefon ih briše kad sljedeći put provjeri server. Bez puta do servera u tom trenutku, zahtjev ne ide i ne pokušava se ponovo. To radi samo dugme, ne aplikacija za paniku ni lozinka za paniku, a skriveni razgovori se ne mogu izabrati.",
+  "Erevos may not see where you are yet: tap “With where I am” to let it. Until then your SOS goes without it.": "Erevos još ne smije vidjeti gdje ste: dodirnite „S tim gdje sam” da to dopustite. Do tada vaš SOS ide bez toga.",
+};

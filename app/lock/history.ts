@@ -84,7 +84,7 @@ export type Kept = [
  * when its sender ended the poll it is (this phone's clock); `j`, the contact card it is (a vCard,
  * lib/card-share.ts; its text says it); `P` 1 when its sticker, the bell, came or went as a nudge (#192).
  */
-type More = { h?: string; r?: string; g?: string; q?: 1; p?: string; y?: string; o?: string; n?: number; f?: 1; s?: string; l?: Place; k?: Poll; a?: number[]; b?: number[]; w?: Preview; d?: 1; t?: 1; e?: number; v?: Route; z?: number; c?: Resend; m?: Pay; u?: number; x?: number; j?: string; i?: number; L?: LoraLater; P?: 1 };
+type More = { h?: string; r?: string; g?: string; q?: 1; p?: string; y?: string; o?: string; n?: number; f?: 1; s?: string; l?: Place; k?: Poll; a?: number[]; b?: number[]; w?: Preview; d?: 1; t?: 1; e?: number; v?: Route; z?: number; c?: Resend; m?: Pay; u?: number; x?: number; j?: string; i?: number; O?: 1; L?: LoraLater; P?: 1; S?: 1 };
 
 /**
  * A safety message as sealed once (lib/safety.ts): the packets and where they go (the contact's
@@ -183,6 +183,8 @@ export type Parts = {
   sticker?: string;
   /** The bell sticker, sent as a nudge (#192, lib/chat-parts.ts PING_STICKER). */
   ping?: boolean;
+  /** An SOS (lib/sos.ts), whose words sound as an alarm on their phone. */
+  sos?: boolean;
   /** The place it is, sent once (lib/chat-parts.ts). */
   place?: Place;
   /** The poll it is, and the options we chose on it, and they did; and when its sender ended it (milliseconds, this phone's clock). */
@@ -211,21 +213,26 @@ export type Parts = {
   paid?: number;
   /** A photo to see once (lib/see-once.ts) whose file this phone let go of: theirs once seen, ours once it reached them (milliseconds). */
   seenOnce?: number;
+  /** What was let go of with `seenOnce` was a voice message to hear once, not a photo (lib/see-once.ts). */
+  onceVoice?: true;
   /** Ours, a text to go over LoRa too while no word came that it reached them (lib/lora-later.ts). */
   loraLater?: LoraLater;
 };
 
 type Fields = Omit<Message, 'peer'>;
 
-/** Ours, a photo to see once, once it reached their phone: this phone lets go of it too, as it is theirs to see, not ours. */
+/** Ours, a photo to see once or a voice message to hear once, once it reached their phone: this phone lets go of it too, as it is theirs, not ours. */
 function letGoOnce<M extends Fields>(m: M, now: number): M {
   if (!m.mine || !m.file?.once || (m.mark ?? 0) < 1) return m;
-  const { file: _gone, ...rest } = m;
-  return { ...rest, seenOnce: now } as M;
+  const { file: gone, ...rest } = m;
+  return { ...rest, seenOnce: now, ...(onceSound(gone) ? { onceVoice: true as const } : {}) } as M;
 }
 
+/** Whether a file to see once is a voice message to hear once: a sound file (lib/see-once.ts isHearOnce). */
+export const onceSound = (file: Pick<FileRef, 'kind' | 'mime'>): boolean => file.kind === 'file' && /^audio\//.test(file.mime);
+
 // A message's Parts as kept in More, and back.
-function moreOf({ re, myReaction, theirReaction, pinned, starred, sticker, ping, place, poll, myVote, theirVote, closed, card, preview, forwarded, nostr, route, edited, safety, resend, pay, paid, seenOnce, loraLater }: Parts): More {
+function moreOf({ re, myReaction, theirReaction, pinned, starred, sticker, ping, sos, place, poll, myVote, theirVote, closed, card, preview, forwarded, nostr, route, edited, safety, resend, pay, paid, seenOnce, onceVoice, loraLater }: Parts): More {
   return {
     ...(re ? { p: re } : {}),
     ...(myReaction ? { y: myReaction } : {}),
@@ -234,6 +241,7 @@ function moreOf({ re, myReaction, theirReaction, pinned, starred, sticker, ping,
     ...(starred ? { f: 1 as const } : {}),
     ...(sticker ? { s: sticker } : {}),
     ...(sticker === PING_STICKER && ping ? { P: 1 as const } : {}),
+    ...(sos ? { S: 1 as const } : {}),
     ...(place ? { l: place } : {}),
     ...(poll ? { k: poll } : {}),
     ...(poll && myVote?.length ? { a: myVote } : {}),
@@ -249,7 +257,7 @@ function moreOf({ re, myReaction, theirReaction, pinned, starred, sticker, ping,
     ...(safety && resend ? { c: resend } : {}),
     ...(pay ? { m: pay } : {}),
     ...(pay && paid ? { u: paid } : {}),
-    ...(seenOnce ? { i: seenOnce } : {}),
+    ...(seenOnce ? { i: seenOnce, ...(onceVoice ? { O: 1 as const } : {}) } : {}),
     ...(loraLater ? { L: loraLater } : {}),
   };
 }
@@ -263,6 +271,7 @@ function partsOf(more: More | undefined): Parts {
     ...(more?.f ? { starred: true } : {}),
     ...(more?.s ? { sticker: more.s } : {}),
     ...(more?.s === PING_STICKER && more.P ? { ping: true } : {}),
+    ...(more?.S ? { sos: true } : {}),
     ...(more?.l ? { place: more.l } : {}),
     ...(more?.k ? { poll: more.k } : {}),
     ...(more?.a ? { myVote: more.a } : {}),
@@ -278,7 +287,7 @@ function partsOf(more: More | undefined): Parts {
     ...(more?.z && more.c ? { resend: more.c } : {}),
     ...(more?.m ? { pay: more.m } : {}),
     ...(more?.m && more.u ? { paid: more.u } : {}),
-    ...(typeof more?.i === 'number' && more.i > 0 ? { seenOnce: more.i } : {}),
+    ...(typeof more?.i === 'number' && more.i > 0 ? { seenOnce: more.i, ...(more.O === 1 ? { onceVoice: true as const } : {}) } : {}),
     ...(more?.L ? { loraLater: more.L } : {}),
   };
 }
@@ -316,7 +325,7 @@ const QUEUE_ID = /^[0-9a-f]{48}$/;
 
 // What is said of ours only is kept of ours only.
 function checkedMore(value: unknown, mine: boolean): More | undefined {
-  const v = value as { h?: unknown; r?: unknown; g?: unknown; q?: unknown; p?: unknown; y?: unknown; o?: unknown; n?: unknown; f?: unknown; s?: unknown; l?: unknown; k?: unknown; a?: unknown; b?: unknown; w?: unknown; d?: unknown; t?: unknown; e?: unknown; v?: unknown; z?: unknown; c?: unknown ; m?: unknown; u?: unknown; x?: unknown; j?: unknown; i?: unknown; L?: unknown; P?: unknown } | null;
+  const v = value as { h?: unknown; r?: unknown; g?: unknown; q?: unknown; p?: unknown; y?: unknown; o?: unknown; n?: unknown; f?: unknown; s?: unknown; l?: unknown; k?: unknown; a?: unknown; b?: unknown; w?: unknown; d?: unknown; t?: unknown; e?: unknown; v?: unknown; z?: unknown; c?: unknown ; m?: unknown; u?: unknown; x?: unknown; j?: unknown; i?: unknown; O?: unknown; L?: unknown; P?: unknown; S?: unknown } | null;
   if (!v || typeof v !== 'object') return undefined;
   const place = checkedPlace(v.l);
   const poll = checkedPoll(v.k);
@@ -336,6 +345,7 @@ function checkedMore(value: unknown, mine: boolean): More | undefined {
     ...(v.f === 1 ? { f: 1 as const } : {}),
     ...(isStickerName(v.s) ? { s: v.s } : {}),
     ...(v.s === PING_STICKER && v.P === 1 ? { P: 1 as const } : {}),
+    ...(v.S === 1 ? { S: 1 as const } : {}),
     ...(place ? { l: place } : {}),
     ...(poll ? { k: poll } : {}),
     ...(ours?.length ? { a: ours } : {}),
@@ -349,7 +359,7 @@ function checkedMore(value: unknown, mine: boolean): More | undefined {
     ...(count(v.e) ? { e: count(v.e) } : {}),
     ...(mine && isSafetyHours(v.z) ? { z: v.z, ...(isResend(v.c) ? { c: v.c } : {}) } : {}),
     ...(pay ? { m: pay, ...(count(v.u) ? { u: count(v.u) } : {}) } : {}),
-    ...(count(v.i) ? { i: count(v.i) } : {}),
+    ...(count(v.i) ? { i: count(v.i), ...(v.O === 1 ? { O: 1 as const } : {}) } : {}),
     ...(mine && isLoraLater(v.L) ? { L: v.L } : {}),
   };
   return Object.keys(more).length > 0 ? more : undefined;
@@ -945,14 +955,14 @@ export class History {
     return true;
   }
 
-  /** Lets go of the file of a photo to see once, theirs, now that it was seen: its chunks are deleted, the message stays. False if the message is gone. */
+  /** Lets go of the file of a photo to see once or a voice message to hear once, theirs, now that it was seen or heard: its chunks are deleted, the message stays. False if the message is gone. */
   async seeOnce(peer: string, tag: string, now: number): Promise<boolean> {
     const list = this.data.chats[peer];
     if (!list?.some((m) => m[3] === tag)) return false;
     const changed = list.map((m) => {
       if (m[3] !== tag) return m;
       const { file, ...rest } = unpack(m);
-      return file?.once ? pack({ ...rest, seenOnce: now }) : m;
+      return file?.once ? pack({ ...rest, seenOnce: now, ...(onceSound(file) ? { onceVoice: true as const } : {}) }) : m;
     });
     await this.save({ chats: { ...this.data.chats, [peer]: changed } });
     return true;

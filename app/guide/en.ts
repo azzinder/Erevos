@@ -1455,6 +1455,12 @@ quote (there as ▒▒▒).
   their phone, and the chat says **Photo seen once**. It cannot be forwarded{~, saved or put in the Collection| or saved}, and your
   own phone lets go of it once it reached them. Nothing stops a camera pointed at the screen, and an Erevos from
   before shows it as a hidden photo.
+- **Voice message to hear once:** under **+**, **Voice to hear once** makes your next voice message go to be heard
+  once, in contacts' chats and groups; tap it again to send them as usual. Hold the microphone as always. In the chat
+  it shows no length and no wave, only **Voice message to hear once**. Whoever gets it taps it and hears it once; as it
+  ends or stops, or the chat closes, {=Erevos} deletes it from their phone, and the chat says **Voice message heard
+  once**. It cannot be forwarded{~, saved or put in the Collection| or saved}, and your own phone lets go of it once it
+  reached them. Nothing stops another phone held to the speaker, and an Erevos from before shows it as a sound file.
 
 **Why:** a mark typed in the words travels in them, inside the encryption, with nothing beside them to tell apart.
 
@@ -4213,6 +4219,35 @@ device, starts empty, and nothing comes over by itself. How it comes depends on 
 **Why:** what a browser keeps belongs to that browser alone, and Erevos keeps nothing of yours on a server that could
 hand it back. So either the phone gives it to the new browser, or a backup carries it.
 
+## SOS {#sos}
+
+When you need help, Erevos can ask the contacts you chose beforehand, under **Settings** → **Privacy and security** →
+**SOS**; the same screen opens from **SOS** in the **⋯** menu of the home screen, right under the panic button.
+
+1. **Who gets it:** tap the contacts, up to 10. Only this space's contacts show, never a hidden chat's.
+2. **What it says:** your words, or **SOS: I need help.** when you leave it empty; and **With where I am**, on
+   Android, sends where the phone is too. Choosing it asks Android once to let Erevos see where the phone is.
+3. **Count before it goes:** 5, 10 or 15 seconds.
+4. **SOS:** tap the red button. The count starts, with **Cancel**, while the phone looks for where it is; at the end
+   your words go to each of them as a message of their chat, end-to-end encrypted, with the place on a map and as
+   words too, for an Erevos from before or LoRa{~ or SMS}. If the place is not found within a few seconds more, it goes
+   without, and says so.
+
+- **Where no way is open:** it waits in that chat, as any message, and goes by itself as soon as the server, a phone
+  nearby or LoRa{~ or SMS} can take it.
+- **Never by itself:** only your tap sends it, and nothing goes to anyone else. In danger, call 112 first if you can.
+- **Only Cancel stops it:** once you tap it, leaving the screen does not stop the count; if Erevos goes away from the
+  front or locks during it, the SOS goes at once, with where you are if the phone found it by then. Locking waits up
+  to 15 seconds for it to go first, by the server too; what could not go by then goes at the next unlock.
+- **When an SOS comes to you:** on Android it rings as an alarm, even with the ringer silent, and shows over other apps;
+  locked, the screen says only that someone needs you. To hear it through Do Not Disturb too, let it through once:
+  Android **Settings** → **Apps** → **Erevos** → **Notifications** → **Erevos: someone needs you** → **Override Do Not
+  Disturb**. One from a hidden chat's contact makes no alarm. It rings so only with an {=Erevos} as new as this one,
+  and once a minute at most for the same contact.
+
+**Why:** in an emergency there is no time to open each chat and type. The contacts are chosen calmly beforehand, and
+one tap does the rest.
+
 ## Panic button {#panic}
 
 When you are in danger, Erevos can wipe itself at once, under **Settings** → **Privacy and security** → **Panic
@@ -4228,6 +4263,11 @@ panic button, and there **Wipe everything now** still asks once more.
   automatic backups in** the folder chosen, the backup files there go first.
 - **What stays:** what Erevos cannot reach: backups you copied elsewhere or sent to a server (their password still
   guards them), what the server holds for you until it expires, and what your contacts have.
+- **Also on their phones:** choose there the chats whose messages go on the other side too. As **Wipe everything now**
+  wipes, Erevos first asks those contacts' phones to delete the messages of their chat with you, as **Delete messages**
+  → **Both phones** does, and waits a few seconds at most for that. A phone that is off deletes them when its {=Erevos}
+  next looks at the server. With no way to the server at that moment, the ask does not go, and it is not tried again.
+  Only the button does this, not a panic app or the panic password, and hidden chats cannot be chosen.
 
 1. **From a panic app:** on Android, a panic app such as Ripple wipes the apps you choose with one gesture. Install
    one, choose Erevos in it: Erevos opens this screen, after its password, and asks. Tap **Say yes**.

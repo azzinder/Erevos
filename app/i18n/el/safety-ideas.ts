@@ -1,0 +1,43 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// SOS, the panic button's further choices and the other safety ideas (lib/sos.ts) in Greek (i18n/el/index.ts).
+export const safetyIdeasText: Record<string, string> = {
+  "SOS: I need help.": "SOS: Χρειάζομαι βοήθεια.",
+  "Where I am was not found.": "Δεν βρέθηκε πού είμαι.",
+  "An SOS goes to {count} contacts at most.": "Ένα SOS πηγαίνει σε {count} επαφές το πολύ.",
+  "Choose first who gets your SOS.": "Διάλεξε πρώτα ποιος παίρνει το SOS σου.",
+  "SOS cancelled. Nothing went.": "Το SOS ακυρώθηκε. Δεν έφυγε τίποτα.",
+  "SOS sent to {n} contact, with where you are. It goes by itself where no way is open yet.": "Το SOS στάλθηκε σε {n} επαφή, μαζί με το πού είσαι. Όπου δεν υπάρχει ακόμη δρόμος, φεύγει μόνο του μόλις ανοίξει.",
+  "SOS sent to {n} contacts, with where you are. It goes by itself where no way is open yet.": "Το SOS στάλθηκε σε {n} επαφές, μαζί με το πού είσαι. Όπου δεν υπάρχει ακόμη δρόμος, φεύγει μόνο του μόλις ανοίξει.",
+  "SOS sent to {n} contact. It goes by itself where no way is open yet.": "Το SOS στάλθηκε σε {n} επαφή. Όπου δεν υπάρχει ακόμη δρόμος, φεύγει μόνο του μόλις ανοίξει.",
+  "SOS sent to {n} contacts. It goes by itself where no way is open yet.": "Το SOS στάλθηκε σε {n} επαφές. Όπου δεν υπάρχει ακόμη δρόμος, φεύγει μόνο του μόλις ανοίξει.",
+  "The SOS did not go. {error}": "Το SOS δεν έφυγε. {error}",
+  "Press SOS and, after a short count you can cancel, the contacts you chose get your words in their chat, encrypted, with where you are when the phone finds it. Nothing goes to anyone else, and nothing goes by itself. In danger, call 112 first if you can.": "Πάτα SOS και, μετά από μια σύντομη αντίστροφη μέτρηση που μπορείς να ακυρώσεις, οι επαφές που διάλεξες παίρνουν τα λόγια σου στη συνομιλία τους, κρυπτογραφημένα, μαζί με το πού είσαι αν το βρει το τηλέφωνο. Δεν πηγαίνει σε κανέναν άλλον, και τίποτα δεν φεύγει μόνο του. Σε κίνδυνο, πάρε πρώτα το 112 αν μπορείς.",
+  "SOS goes in {seconds}": "Το SOS φεύγει σε {seconds}",
+  "Sending the SOS…": "Στέλνεται το SOS…",
+  "Counts down, then sends your SOS to the contacts you chose": "Μετρά αντίστροφα και μετά στέλνει το SOS σου στις επαφές που διάλεξες",
+  "No one gets it yet: choose below.": "Δεν το παίρνει ακόμη κανείς: διάλεξε παρακάτω.",
+  "It goes to {names}.": "Πηγαίνει σε: {names}.",
+  "Who gets it": "Ποιος το παίρνει",
+  "You have no contacts in this space yet.": "Δεν έχεις ακόμη επαφές σε αυτόν τον χώρο.",
+  "What it says": "Τι λέει",
+  "Empty, it says: {words}": "Αν το αφήσεις κενό, λέει: {words}",
+  "With where I am": "Με το πού είμαι",
+  "Without where I am": "Χωρίς το πού είμαι",
+  "Here it goes without where you are: only the Android app can find it.": "Από εδώ φεύγει χωρίς το πού είσαι: μόνο η εφαρμογή Android μπορεί να το βρει.",
+  "Count before it goes": "Αντίστροφη μέτρηση πριν φύγει",
+  "Ask chosen contacts for help, with where you are": "Ζήτα βοήθεια από επαφές που διάλεξες, μαζί με το πού είσαι",
+  "Also on their phones": "Και στα τηλέφωνά τους",
+  "Playing it once…": "Παίζει, μία φορά…",
+  "This phone could not play it. It is still to hear once.": "Το τηλέφωνο δεν μπόρεσε να το παίξει. Μένει για να ακουστεί μία φορά.",
+  "Erevos: someone needs you": "Erevos: κάποιος σε χρειάζεται",
+  "Once pressed, only Cancel stops it: leaving this screen does not, and if Erevos goes away from the front or locks during the count, it goes at once.": "Μόλις πατηθεί, μόνο το Ακύρωση το σταματά: αν φύγεις από αυτή την οθόνη δεν σταματά, και αν το Erevos φύγει από μπροστά ή κλειδώσει κατά τη μέτρηση, φεύγει αμέσως.",
+  "When an SOS comes to you": "Όταν σου έρχεται SOS",
+  "An SOS from a contact rings as an alarm, even with the ringer silent. To hear it through Do Not Disturb too, let it through once: Android Settings → Apps → Erevos → Notifications → {channel} → Override Do Not Disturb.": "Ένα SOS από επαφή χτυπά σαν ξυπνητήρι, ακόμα και με τον ήχο κλήσης σε σίγαση. Για να ακούγεται και με το «Μην ενοχλείτε», άφησέ το να περνά μία φορά: Ρυθμίσεις Android → Εφαρμογές → Erevos → Ειδοποιήσεις → {channel} → Παράκαμψη του «Μην ενοχλείτε».",
+  "The other phone is asked to delete the messages of {n} chat too.": "Ζητείται από το άλλο τηλέφωνο να διαγράψει κι αυτό τα μηνύματα {n} συνομιλίας.",
+  "The other phones are asked to delete the messages of {n} chats too.": "Ζητείται από τα άλλα τηλέφωνα να διαγράψουν κι αυτά τα μηνύματα {n} συνομιλιών.",
+  "As the button wipes, the phones of the chats you choose here are first asked to delete them too, as Delete messages → Both phones does; the wipe waits a few seconds at most for that. A phone turned off deletes them when it next looks at the server. With no way to the server then, the ask does not go, and it is not tried again. Only the button does this, not a panic app or the panic password, and hidden chats cannot be chosen.": "Όταν σβήνει το κουμπί, ζητείται πρώτα από τα τηλέφωνα των συνομιλιών που διαλέγεις εδώ να τις διαγράψουν κι αυτά, όπως κάνει το Διαγραφή μηνυμάτων → Και τα δύο τηλέφωνα· το σβήσιμο περιμένει γι' αυτό το πολύ λίγα δευτερόλεπτα. Ένα κλειστό τηλέφωνο τις διαγράφει την επόμενη φορά που θα κοιτάξει τον server. Χωρίς δρόμο προς τον server εκείνη τη στιγμή, το αίτημα δεν φεύγει και δεν ξαναδοκιμάζεται. Το κάνει μόνο το κουμπί, όχι μια εφαρμογή πανικού ή ο κωδικός πανικού, και κρυφές συνομιλίες δεν διαλέγονται.",
+  "Erevos may not see where you are yet: tap “With where I am” to let it. Until then your SOS goes without it.": "Το Erevos δεν μπορεί ακόμα να δει πού είσαι: πάτα «Με το πού είμαι» για να το επιτρέψεις. Ως τότε το SOS σου φεύγει χωρίς αυτό.",
+};

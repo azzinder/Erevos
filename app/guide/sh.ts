@@ -1506,6 +1506,13 @@ u citatu (tamo kao ▒▒▒).
   {=Erevos} je briše s njegovog telefona, a razgovor kaže **Fotografija viđena jednom**. Ne može se proslijediti{~,
   sačuvati ni staviti u Zbirku| ni sačuvati}, a tvoj telefon je briše čim stigne. Ništa ne sprječava kameru uperenu u ekran, a
   stariji Erevos je prikazuje kao skrivenu fotografiju.
+- **Glasovna poruka za jedno slušanje:** pod **+**, **Glas za jedno slušanje** čini da se tvoja sljedeća glasovna
+  poruka može preslušati samo jednom, s kontaktima i u grupama; dodirni ga ponovo da ih šalješ kao obično. Drži
+  mikrofon kao i uvijek. U razgovoru ne pokazuje trajanje ni talas, samo **Glasovna poruka za jedno slušanje**. Ko je
+  primi, dodirne je i čuje jednom; kad završi ili stane, ili se razgovor zatvori, {=Erevos} je briše s njegovog
+  telefona, a razgovor kaže **Glasovna poruka preslušana jednom**. Ne može se proslijediti{~, sačuvati ni staviti u
+  Zbirku| ni sačuvati}, a tvoj telefon je briše čim stigne. Ništa ne sprječava drugi telefon kraj zvučnika, a stariji
+  Erevos je prikazuje kao zvučni fajl.
 
 **Zašto:** znak upisan u riječi putuje u njima, unutar šifriranja, bez ičega pored njih po čemu bi se razlikovao.
 
@@ -4356,6 +4363,36 @@ uređaja:
 **Zašto:** ono što preglednik čuva pripada samo tom pregledniku, a Erevos ne čuva ništa vaše na serveru koji bi vam
 to mogao vratiti. Dakle, ili ga telefon daje novom pregledniku, ili ga prenosi rezervna kopija.
 
+## SOS {#sos}
+
+Kad vam treba pomoć, Erevos može obavijestiti kontakte koje ste ranije izabrali, u **Postavke** → **Privatnost i
+sigurnost** → **SOS**; isti ekran se otvara i preko **SOS** u meniju **⋯** početnog ekrana, odmah ispod gumba za
+paniku.
+
+1. **Ko ga dobija:** dodirnite kontakte, do 10. Prikazuju se samo kontakti ovog prostora, nikad kontakti skrivenog
+   razgovora.
+2. **Šta kaže:** vaše riječi, ili **SOS: Treba mi pomoć.** ako ostavite prazno; a **S tim gdje sam**, na Androidu,
+   šalje i gdje je telefon. Kad ga odaberete, Android jednom pita smije li Erevos vidjeti gdje je telefon.
+3. **Odbrojavanje prije slanja:** 5, 10 ili 15 sekundi.
+4. **SOS:** dodirnite crveni gumb. Počinje odbrojavanje, s **Otkaži**, dok telefon traži gdje ste; na kraju vaše riječi
+   idu svakom kao poruka njegovog razgovora, šifrovane s kraja na kraj, s mjestom na karti i kao riječi, za stariji
+   Erevos ili LoRa{~ ili SMS}. Ako se mjesto ne pronađe za još nekoliko sekundi, ide bez njega, i to kaže.
+
+- **Gdje nema puta:** čeka u tom razgovoru, kao svaka poruka, i ide sam čim ga server, telefon u blizini ili LoRa{~ ili SMS}
+  mogu preuzeti.
+- **Nikad samo:** šalje ga samo vaš dodir, i ne ide nikome drugom. U opasnosti prvo pozovite 112 ako možete.
+- **Zaustavlja ga samo Otkaži:** kad ga dodirnete, izlazak s ekrana ne zaustavlja odbrojavanje; ako Erevos ode iz prvog
+  plana ili se zaključa tokom njega, SOS ide odmah, s mjestom gdje ste ako ga je telefon dotad našao. Zaključavanje
+  čeka do 15 sekundi da prvo ode, i preko servera; ono što dotad nije otišlo ide pri sljedećem otključavanju.
+- **Kad vam stigne SOS:** na Androidu zvoni kao alarm, čak i s utišanim zvonom, i pokazuje se preko drugih aplikacija;
+  zaključan, ekran kaže samo da ste nekome potrebni. Da se čuje i uz Ne ometaj, propustite ga jednom: Android
+  **Postavke** → **Aplikacije** → **Erevos** → **Obavijesti** → **Erevos: nekome si potreban** → **Zanemari Ne ometaj**.
+  Onaj od kontakta skrivenog razgovora ne zvoni kao alarm. Tako zvoni samo s {=Erevos} novim kao ovaj, i najviše
+  jednom u minuti za isti kontakt.
+
+**Zašto:** u hitnom slučaju nema vremena otvarati svaki razgovor i pisati. Kontakti se biraju mirno unaprijed, a jedan
+dodir radi ostalo.
+
 ## Gumb za paniku {#panic}
 
 Kad ste u opasnosti, Erevos se može odmah obrisati, u **Postavke** → **Privatnost i sigurnost** → **Gumb za paniku**:
@@ -4371,6 +4408,11 @@ početnog ekrana odmah ga otvara. Dodir na lokot i dalje zaključava; samo dugo 
   otvara kao tek instaliran. S odabranim **I automatske rezervne kopije u** prvo se brišu datoteke kopija ondje.
 - **Što ostaje:** ono do čega Erevos ne može doći: rezervne kopije koje ste kopirali drugdje ili poslali na server
   (njihova ih lozinka i dalje štiti), ono što server čuva za vas dok ne istekne, i ono što imaju vaši kontakti.
+- **I na njihovim telefonima:** ondje izaberite razgovore čije se poruke brišu i na drugoj strani. Kad **Obriši sve
+  sada** briše, Erevos prvo traži od telefona tih kontakata da obrišu poruke svog razgovora s vama, kao što radi
+  **Obriši poruke** → **Oba telefona**, i na to čeka najviše nekoliko sekundi. Isključen telefon ih briše kad njegov
+  {=Erevos} sljedeći put provjeri server. Bez puta do servera u tom trenutku, zahtjev ne ide i ne pokušava se ponovo. To
+  radi samo dugme, ne aplikacija za paniku ni lozinka za paniku, a skriveni razgovori se ne mogu izabrati.
 
 1. **Iz aplikacije za paniku:** na Androidu aplikacija za paniku poput Ripplea jednim pokretom briše aplikacije koje
    odaberete. Instalirajte jednu i u njoj odaberite Erevos: Erevos otvara ovaj zaslon, nakon svoje lozinke, i pita.

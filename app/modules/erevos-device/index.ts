@@ -77,6 +77,8 @@ type Device = {
   outingAlarm?(id: number, title: string, text: string, hidden: string, loud: boolean): void;
   /** Takes the outings' notices away. */
   outingAlarmsGone?(): void;
+  /** Makes the alarms' channel ahead, named `name`, so the owner can let it through Do Not Disturb (LivePlace.kt). Missing in a build before it. */
+  sosAlarmChannel?(name: string): void;
   /** Keeps the app's screens, every activity's, out of screenshots and the recent apps preview while on. False with no screen showing. Missing in a build before it. */
   setSecure?(on: boolean): boolean;
   /** Screenshots set to Always, kept on the phone so screens that open before the app's code runs (a call's) are kept out too (SecureScreens.kt). Missing in a build before it. */

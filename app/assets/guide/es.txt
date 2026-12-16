@@ -1566,6 +1566,13 @@ pantalla, en la línea de la pantalla de inicio y en una cita (allí como ▒▒
   cerrarla, {=Erevos} la borra de su teléfono, y el chat dice **Foto vista una vez**. No se puede reenviar{~, guardar ni
   poner en la Colección| ni guardar}, y tu propio teléfono la borra en cuanto les llega. Nada impide una cámara apuntando a la
   pantalla, y un Erevos anterior la muestra como foto oculta.
+- **Nota de voz de una sola escucha:** bajo **+**, **Voz de una sola escucha** hace que tu próxima nota de voz se
+  pueda oír una sola vez, en los chats con contactos y en los grupos; tócalo de nuevo para enviarlas como siempre.
+  Mantén pulsado el micrófono como siempre. En el chat no muestra duración ni onda, solo **Nota de voz de una sola
+  escucha**. Quien la recibe la toca y la oye una vez; cuando termina o se detiene, o se cierra el chat, {=Erevos} la
+  borra de su teléfono, y el chat dice **Nota de voz escuchada una vez**. No se puede reenviar{~, guardar ni poner en la
+  Colección| ni guardar}, y tu propio teléfono la borra en cuanto les llega. Nada impide otro teléfono junto al altavoz,
+  y un Erevos anterior la muestra como archivo de sonido.
 
 **Por qué:** una marca escrita en las palabras viaja en ellas, dentro del cifrado, sin nada al lado que la distinga.
 
@@ -4559,6 +4566,38 @@ dispositivos vinculados:
 **Por qué:** lo que guarda un navegador es solo de ese navegador, y Erevos no guarda nada tuyo en un servidor que
 pudiera devolvértelo. Así que o el teléfono se lo da al navegador nuevo, o lo lleva una copia de seguridad.
 
+## SOS {#sos}
+
+Cuando necesitas ayuda, Erevos puede avisar a los contactos que elegiste antes, en **Ajustes** → **Privacidad y
+seguridad** → **SOS**; la misma pantalla se abre desde **SOS** en el menú **⋯** de la pantalla de inicio, justo debajo
+del botón de pánico.
+
+1. **Quién lo recibe:** toca los contactos, hasta 10. Solo aparecen los contactos de este espacio, nunca los de un
+   chat oculto.
+2. **Qué dice:** tus palabras, o **SOS: Necesito ayuda.** si lo dejas vacío; y **Con dónde estoy**, en Android, envía
+   también dónde está el teléfono. Al elegirlo, Android pregunta una vez si Erevos puede ver dónde está el teléfono.
+3. **Cuenta atrás antes de enviarse:** 5, 10 o 15 segundos.
+4. **SOS:** toca el botón rojo. Empieza la cuenta atrás, con **Cancelar**, mientras el teléfono busca dónde estás; al
+   final tus palabras van a cada uno como un mensaje de su chat, cifrado de extremo a extremo, con el lugar en un mapa y
+   también en palabras, para un Erevos anterior o LoRa{~ o SMS}. Si el lugar no se encuentra en unos segundos más, se envía
+   sin él, y lo dice.
+
+- **Donde no hay camino:** espera en ese chat, como cualquier mensaje, y se envía solo en cuanto el servidor, un
+  teléfono cercano o LoRa{~ o SMS} puedan llevarlo.
+- **Nunca solo:** solo tu toque lo envía, y no va a nadie más. En peligro, llama primero al 112 si puedes.
+- **Solo Cancelar lo detiene:** una vez pulsado, salir de la pantalla no detiene la cuenta; si Erevos deja de estar al
+  frente o se bloquea durante ella, el SOS sale de inmediato, con dónde estás si el teléfono lo encontró hasta
+  entonces. El bloqueo espera hasta 15 segundos a que salga primero, también por el servidor; lo que no salió para
+  entonces sale al volver a desbloquear.
+- **Cuando te llega un SOS:** en Android suena como una alarma, incluso con el timbre en silencio, y se ve sobre otras
+  apps; bloqueada, la pantalla solo dice que alguien te necesita. Para oírlo también con No molestar, déjalo pasar una
+  vez: **Ajustes** de Android → **Aplicaciones** → **Erevos** → **Notificaciones** → **Erevos: alguien te necesita** →
+  **Ignorar No molestar**. Uno del contacto de un chat oculto no hace sonar la alarma. Suena así solo con un {=Erevos}
+  tan nuevo como este, y como mucho una vez por minuto para el mismo contacto.
+
+**Por qué:** en una emergencia no hay tiempo para abrir cada chat y escribir. Los contactos se eligen con calma antes,
+y un toque hace el resto.
+
 ## Botón de pánico {#panic}
 
 Cuando estás en peligro, Erevos puede borrarse al instante, en **Ajustes** → **Privacidad y seguridad** → **Botón de
@@ -4574,6 +4613,12 @@ bloqueando; solo mantenerlo pulsado abre el botón de pánico, y allí **Borrarl
   instalado. Con **También las copias automáticas de** elegido, primero se borran los archivos de copia de allí.
 - **Qué se queda:** lo que Erevos no alcanza: copias que copiaste a otro sitio o enviaste a un servidor (su contraseña
   las sigue protegiendo), lo que el servidor guarda para ti hasta que caduca, y lo que tienen tus contactos.
+- **También en sus teléfonos:** elige ahí los chats cuyos mensajes se eliminan también en el otro lado. Cuando
+  **Borrarlo todo ahora** borra, Erevos pide primero a los teléfonos de esos contactos que eliminen los mensajes de su
+  chat contigo, como hace **Eliminar mensajes** → **Los dos teléfonos**, y espera eso unos segundos como mucho. Un
+  teléfono apagado los elimina la próxima vez que su {=Erevos} consulte el servidor. Sin camino al servidor en ese
+  momento, la petición no sale y no se vuelve a intentar. Solo lo hace el botón, no una app de pánico ni la contraseña
+  de pánico, y los chats ocultos no se pueden elegir.
 
 1. **Desde una app de pánico:** en Android, una app de pánico como Ripple borra las apps que elijas con un solo gesto.
    Instala una y elige Erevos en ella: Erevos abre esta pantalla, tras su contraseña, y pregunta. Toca **Decir que

@@ -145,6 +145,8 @@ type Relay = RelayLine;
 // the tiles at the top. `links`: where there are links to phones nearby.
 // `erevos`: part of Erevos's own chats, so only while they are on (lib/modules.ts).
 const MENU: { title: string; detail: string; href: Href; links?: boolean; erevos?: boolean }[] = [
+  // Right under the panic button, for an emergency: the SOS to the contacts chosen (lib/sos.ts).
+  { title: mark('SOS'), detail: mark('Ask chosen contacts for help, with where you are'), href: '/sos', erevos: true },
   { title: mark('New group'), detail: mark('A group chat with your contacts, end-to-end encrypted'), href: '/new-group', erevos: true },
   // An outing with no internet (#125): made here as a group is, then pinned at the top of the chats while it lasts.
   { title: mark('New outing'), detail: mark('Out with no internet: where each is, SOS, short texts'), href: '/outing?new=1', erevos: true },

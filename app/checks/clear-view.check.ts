@@ -134,9 +134,9 @@ test('Κ2: four tabs, «Others», every target 56 dp, words beside signs, names 
   // With nothing else on: the Collection, Devices, Settings, the panic button and the guide.
   assert.deepEqual(moreItems({ collection: true }).map((i) => i.href), ['/collection', '/devices', '/settings', '/panic', '/guide']);
   assert.deepEqual(moreItems({ collection: false }).map((i) => i.href), ['/devices', '/settings', '/panic', '/guide']);
-  // Κ6 2: Remind me and Invite first, then those three, then what the home's «⋯» held.
+  // Κ6 2: Remind me and Invite first, then those three, then what the home's «⋯» held (SOS with the panic button).
   const all = moreItems({ collection: true, erevos: true, invite: true, groups: true, publicGroups: true, messages: true, nearby: 'on', radio: true });
-  assert.deepEqual(all.map((i) => i.href), ['/?remind=1', '/chat?setup=invite', '/collection', '/devices', '/settings', '/panic', '/new-group', '/outing?new=1', '/public-groups', '/starred', '/chat', '/guide']);
+  assert.deepEqual(all.map((i) => i.href), ['/?remind=1', '/chat?setup=invite', '/collection', '/devices', '/settings', '/panic', '/sos', '/new-group', '/outing?new=1', '/public-groups', '/starred', '/chat', '/guide']);
   assert.equal(new Set(all.map((i) => i.href)).size, all.length);
   // No invitation from a linked device or with no server; nearby off opens its switch.
   assert.ok(!moreItems({ collection: true, erevos: true, invite: false }).some((i) => i.href === '/chat?setup=invite'));

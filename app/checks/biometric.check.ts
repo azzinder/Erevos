@@ -622,12 +622,12 @@ test('the screens behind the password screen go, stopped, before their space clo
   assert.match(layout, /function ScreensGone\(\{ onGone \}: \{ onGone: \(\) => void \}\) \{\n\s+useEffect\(\(\) => \{\n\s+onGone\(\);/);
   // Before closeSpace, wherever the space behind may close: another space or this one opened anew, or a start.
   // What fails after the password screen went is said, with Try again (fail), never a blank screen.
-  assert.match(layout, /if \(behind !== undefined\) \{\n\s+await screensGone\(\);\n\s+closeSpace\(\);\n\s+await openSpace\(space, true, key, only\)\.catch\(fail\);\n\s+return;\n\s+\}/);
+  assert.match(layout, /if \(behind !== undefined\) \{\n\s+await screensGone\(\);\n\s+await sosBeforeClose\(\);\n\s+closeSpace\(\);\n\s+await openSpace\(space, true, key, only\)\.catch\(fail\);\n\s+return;\n\s+\}/);
   // A start that fails after them ends with the same: every caller catches it with fail.
   for (const call of layout.match(/start\(\)(?!\.catch\(fail\))[^\n]*/g) ?? []) assert.ok(/^start\(\);$/.test(call), call);
   assert.match(layout, /return current\.kind === 'open' && current\.passwordLock \? gate\(current\.space\) : start\(\);/);
   assert.match(layout, /if \(config\.direct !== null \|\| config\.slots\.length === 0\) return start\(\);/);
-  const start = layout.slice(layout.indexOf('const start = useCallback('), layout.indexOf('const start = useCallback(') + 400);
+  const start = layout.slice(layout.indexOf('const start = useCallback('), layout.indexOf('const start = useCallback(') + 600);
   assert.ok(start.indexOf('await screensGone();') > 0 && start.indexOf('await screensGone();') < start.indexOf('closeSpace();'));
   // Only the home screen stays: back to the first screen, then the home screen kept or put in its place.
   assert.match(layout, /if \(router\.canDismiss\(\)\) router\.dismissAll\(\);\n\s+router\.dismissTo\('\/' as Href\);/);

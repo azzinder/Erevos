@@ -9,14 +9,14 @@ import { SLOTS } from './slots';
 
 // What a space keeps besides its data (lock/space-data.ts), each kind in a keystore entry of its own
 // per space, `erevos.<kind>.<n>`: its live location shares and outings (lib/live-run.ts), the small
-// packets it has seen, and its sessions to Immich (lib/immich-kept.ts). Keystore entry names are not
+// packets it has seen, its sessions to Immich (lib/immich-kept.ts), and its SOS (lib/sos.ts). Keystore entry names are not
 // secret on Android (lock/slots.ts), so these follow lock/space-data.ts: every slot up to SLOTS (and
 // the space open) has an entry of each kind, used or not, the unused ones sealed with random keys;
 // one emptied is written empty, never deleted; and every value is padded to whole blocks of BLOCK
 // characters. So which entries there are, and how long, says nothing of which spaces are used.
 
-export type ExtraKind = 'live' | 'outings' | 'small-seen' | 'immich';
-export const EXTRA_KINDS: ExtraKind[] = ['live', 'outings', 'small-seen', 'immich'];
+export type ExtraKind = 'live' | 'outings' | 'small-seen' | 'immich' | 'sos';
+export const EXTRA_KINDS: ExtraKind[] = ['live', 'outings', 'small-seen', 'immich', 'sos'];
 
 const BLOCK = 1024;
 const entry = (kind: ExtraKind, space: number) => `erevos.${kind}.${space}`;

@@ -16,7 +16,7 @@ import { pickSource, TooLargeError } from '../lib/pick-file';
 import { CAN_TAKE_PHOTOS, NoCameraError, pickPhoto, type PhotoQuality } from '../lib/pick-photo';
 import type { Relay } from '../lib/relay';
 import { saveFile } from '../lib/save-file';
-import { notYoursToSee, onceLine } from '../lib/see-once';
+import { isHearOnce, notYoursToSee, onceLine } from '../lib/see-once';
 import { MAX_VOICE_MS, MIN_VOICE_MS, voiceDuration } from '../lib/voice';
 import { cleanFileName, cleanMime, mimeOf, type FileMeta, type FileRef } from '../lock/attachment-files';
 import type { GroupMessage } from '../lock/group-data';
@@ -38,6 +38,9 @@ import { SKETCH_PICTURE, sketchName } from '../lib/sketch';
 
 // How long what this says stays under the messages, milliseconds.
 const SAID_SHOWN = 8000;
+
+// A voice message: with its length, or, to hear once, a sound file marked once, which says none.
+const isVoice = (m: { ms?: number }, file: FileRef) => m.ms !== undefined || isHearOnce(file);
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
 
@@ -81,6 +84,10 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
   const [playing, setPlaying] = useState<string | null>(null);
   const [played, setPlayed] = useState(0);
   const stopPlaying = useRef<(() => void) | null>(null);
+  // The next voice message goes to be heard once (lib/see-once.ts), as the "+" panel said; and the
+  // member's to hear once playing now, by its tag, let go of as it ends or stops, or the group closes.
+  const [hearOnce, setHearOnce] = useState(false);
+  const hearingOnce = useRef<string | null>(null);
 
   // What it says goes after a while; how far a file has gone stays until it is done.
   function say(text: string, stays = false) {
@@ -93,9 +100,10 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
     clearLeftovers();
     loadPhotoQuality().then(setQuality, () => undefined);
     groupsAt.relay().then(setOwn, () => setOwn(null));
-    // Nothing plays, or records, once the group closes.
+    // Nothing plays, or records, once the group closes; a voice message to hear once playing is heard.
     return () => {
       stopPlaying.current?.();
+      heardOnce();
       holding.current = false;
       if (longest.current) clearTimeout(longest.current);
       if (saidTimer.current) clearTimeout(saidTimer.current);
@@ -139,7 +147,10 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
   // Others' up to AUTO_TAKE are taken as soon as they come, or when the group opens.
   useEffect(() => {
     if (!own) return;
-    for (const file of filesToTake(shown, tried.current, own)) void take(file, messages.find((m) => m.file?.id === file.id)?.ms !== undefined, true);
+    for (const file of filesToTake(shown, tried.current, own)) {
+      const m = messages.find((one) => one.file?.id === file.id);
+      void take(file, !!m && isVoice(m, file), true);
+    }
   }, [own, messages]);
 
   function chooseQuality(next: PhotoQuality) {
@@ -289,14 +300,26 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
       }
       // Kept while the guide is read, should it be: Cancel lets it go.
       if (!(await groupIpGate(id, groupsAt.hidden))) return;
-      await send('voice', bytesSource(recorded.audio), { name: 'voice', mime: voiceMime(recorded.audio), kind: 'file' }, recorded.ms);
+      // To hear once, as asked from the panel: only this one (lib/see-once.ts).
+      const once = hearOnce;
+      setHearOnce(false);
+      // One to hear once says no length: it goes as a sound file marked once, as in a contact's chat.
+      await send('voice', bytesSource(recorded.audio), { name: 'voice', mime: voiceMime(recorded.audio), kind: 'file', ...(once ? { once: true as const } : {}) }, once ? undefined : recorded.ms);
     } catch (error) {
       onError(t('Not sent. {reason}', { reason: errorText(error) }));
     }
   }
 
-  // Plays a voice message, or stops it if it is the one playing.
-  async function play(file: FileRef) {
+  // A member's voice message to hear once, played: let go of here as it ends or stops.
+  function heardOnce() {
+    const tag = hearingOnce.current;
+    hearingOnce.current = null;
+    if (tag) void groupsAt.groups().then((groups) => groups.seeOnce(id, tag)).catch((error) => onError(errorText(error)));
+  }
+
+  // Plays a voice message, or stops it if it is the one playing. One to hear once (`onceTag`) is
+  // heard as it ends or is stopped.
+  async function play(file: FileRef, onceTag?: string) {
     stopPlaying.current?.();
     if (playing === file.id) return;
     try {
@@ -307,11 +330,18 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
       }
       setPlaying(file.id);
       setPlayed(0);
+      if (onceTag) hearingOnce.current = onceTag;
       stopPlaying.current = playVoice(
         audio,
-        () => {
+        (failed) => {
           stopPlaying.current = null;
           setPlaying((current) => (current === file.id ? null : current));
+          // One the phone could not play was not heard: it stays, to try again.
+          if (failed && onceTag && hearingOnce.current === onceTag) {
+            hearingOnce.current = null;
+            onError(t('This phone could not play it. It is still to hear once.'));
+          }
+          if (onceTag && hearingOnce.current === onceTag) heardOnce();
         },
         setPlayed,
       );
@@ -325,13 +355,14 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
   function open(m: GroupMessage) {
     const file = fileOf(m);
     if (!file) return;
-    // Ours to see once is the members' to see.
+    // Ours to see or hear once is the members'.
+    const voice = isVoice(m, file);
     if (file.once && m.from === '') {
-      say(notYoursToSee());
+      say(notYoursToSee(voice));
       return;
     }
-    if (file.from) void take(file, m.ms !== undefined);
-    else if (m.ms !== undefined) void play(file);
+    if (file.from) void take(file, voice);
+    else if (voice) void play(file, file.once ? m.tag : undefined);
     else {
       viewingOnce.current = file.once ? m.tag : null;
       setViewing(file);
@@ -374,6 +405,17 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
     { key: 'hidden-photo', title: t('Hidden photo'), icon: 'photo', onPress: () => sendPhoto('photos', true) },
     { key: 'once-photo', title: t('Photo to see once'), icon: 'photo', onPress: () => sendPhoto('photos', true, true) },
     ...(CAN_TAKE_PHOTOS ? [{ key: 'once-camera', title: t('Camera, to see once'), icon: 'camera' as const, onPress: () => sendPhoto('camera', true, true) }] : []),
+    {
+      key: 'once-voice',
+      title: hearOnce ? t('Voice to hear once · on') : t('Voice to hear once'),
+      icon: 'talkie',
+      onPress: () =>
+        afterSheet(() => {
+          const next = !hearOnce;
+          setHearOnce(next);
+          say(next ? t('Your next voice message goes to be heard once. Hold the microphone to record it.') : t('Voice messages go as usual again.'));
+        }),
+    },
     { key: 'file', title: t('File'), icon: 'file', onPress: sendPickedFile },
     { key: 'sketch', title: t('Sketch'), icon: 'sketch', onPress: () => afterSheet(() => setSketching(true)) },
     ...(more?.(afterSheet) ?? []),
@@ -396,8 +438,10 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
   /** A message's photo, file or voice message, tappable, or null when it has none. `onLongPress` is the bubble's. */
   function content(m: GroupMessage, ink: StyleProp<TextStyle>, onLongPress?: () => void): ReactNode {
     const file = fileOf(m);
-    if (!file) return m.seenOnce ? <Text style={[ink, { fontStyle: 'italic' }]}>{onceLine(m.from === '', true)}</Text> : null;
-    const voice = m.ms !== undefined;
+    if (!file) return m.seenOnce ? <Text style={[ink, { fontStyle: 'italic' }]}>{onceLine(m.from === '', true, !!m.onceVoice || m.ms !== undefined)}</Text> : null;
+    const voice = isVoice(m, file);
+    // To hear once: no length, nothing of what it says, until it plays (lib/see-once.ts).
+    const once = voice && isHearOnce(file);
     const coming = comingText(file, taking[file.id]);
     return (
       <Pressable onPress={() => open(m)} onLongPress={onLongPress} accessibilityRole="button" accessibilityHint={voice ? t('Tap to play') : t('Tap to open')}>
@@ -405,8 +449,12 @@ export function useGroupMedia(id: string, messages: GroupMessage[], onError: (te
           <View style={{ gap: 2 }}>
             <Text style={ink}>
               {playing === file.id
-                ? `■  ${t('Playing, {time}', { time: voiceDuration(Math.max(0, m.ms! - played)) })}`
-                : `▶  ${t('Voice message, {time}', { time: voiceDuration(m.ms!) })}`}
+                ? once
+                  ? `■  ${t('Playing it once…')}`
+                  : `■  ${t('Playing, {time}', { time: voiceDuration(Math.max(0, (m.ms ?? 0) - played)) })}`
+                : once
+                  ? `▶  ${onceLine(m.from === '', false, true)}`
+                  : `▶  ${t('Voice message, {time}', { time: voiceDuration(m.ms!) })}`}
             </Text>
             {coming ? <Text style={[ink, { fontSize: 13, opacity: 0.8 }]}>{coming}</Text> : null}
           </View>

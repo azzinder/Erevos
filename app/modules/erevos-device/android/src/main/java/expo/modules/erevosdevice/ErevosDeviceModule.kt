@@ -120,6 +120,11 @@ class ErevosDeviceModule : Module() {
       context?.applicationContext?.let { LivePlace.alarm(it, id.toInt().coerceIn(0, 255), title, text, hidden, loud) }
     }
 
+    // The alarms' channel made ahead (LivePlace.sosAlarmChannel), so it can be let through Do Not Disturb.
+    Function("sosAlarmChannel") { name: String ->
+      context?.applicationContext?.let { LivePlace.sosAlarmChannel(it, name) }
+    }
+
     Function("outingAlarmsGone") {
       context?.applicationContext?.let { LivePlace.alarmsGone(it) }
     }

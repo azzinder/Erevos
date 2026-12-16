@@ -207,7 +207,7 @@ export type PlayWay = { from?: number; rate?: number };
 /** The call that stops it, which also moves it to another point (ms) and changes how fast it plays (#145 Ν). */
 export type VoicePlay = (() => void) & { seek: (ms: number) => void; speed: (rate: number) => void };
 
-export function playVoice(audio: Uint8Array, onEnd: () => void, onTime?: (ms: number) => void, ending?: string, way: PlayWay = {}): VoicePlay {
+export function playVoice(audio: Uint8Array, onEnd: (failed?: boolean) => void, onTime?: (ms: number) => void, ending?: string, way: PlayWay = {}): VoicePlay {
   playing?.();
   const sound = playable(audio);
   if (!sound) {
@@ -218,17 +218,19 @@ export function playVoice(audio: Uint8Array, onEnd: () => void, onTime?: (ms: nu
   const uri = URL.createObjectURL(new Blob([sound.bytes as BlobPart], { type: sound.type }));
   const player = createAudioPlayer({ uri }, { updateInterval: 250 });
   let done = false;
-  const stop = () => {
+  // `failed`: it ended because the phone could not play it (a voice message to hear once is then not heard).
+  const stop = (failed = false) => {
     if (done) return;
     done = true;
     if (playing === stop) playing = null;
     subscription.remove();
     player.remove();
     URL.revokeObjectURL(uri);
-    onEnd();
+    onEnd(failed);
   };
   const subscription = player.addListener('playbackStatusUpdate', (status) => {
-    if (status.didJustFinish || (status as { error?: string | null }).error) stop();
+    if ((status as { error?: string | null }).error) stop(true);
+    else if (status.didJustFinish) stop();
     else onTime?.(status.currentTime * 1000);
   });
   playing = stop;

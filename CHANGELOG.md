@@ -12,6 +12,29 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **SOS** (Settings → Privacy and security → **SOS**, and **SOS** in the home screen's **⋯** menu): choose up to 10
+  contacts, your words and whether where you are goes with them; the red button counts 5, 10 or 15 seconds, with
+  **Cancel**, while the phone looks for where it is, then sends each of them your words as a message of their chat,
+  end-to-end encrypted, with the place on a map and as words. Where no way is open it waits and goes by itself.
+  It never goes by itself, and only this space's contacts can be chosen. Once pressed, only **Cancel** stops it:
+  leaving the screen does not, and Erevos going away from the front or locking during the count sends it at once:
+  locking waits up to 15 seconds for it to go, by the server too, while the space's ways (Tor and all) are still
+  there. Android is asked to let Erevos see where you are as **With where I am** is chosen, never as SOS is pressed.
+  How it went is never shown in a space opened after. On the phone it comes to, with an Erevos as new, it rings as an
+  alarm, once a minute at most for the same contact, even with the ringer silent, and through Do Not Disturb once the
+  owner lets the channel **Erevos: someone needs you** through in Android's settings; not for a hidden chat's
+  contact. Not tried on a phone yet.
+- **Panic button deletes chosen chats on the other side too**: under **Also on their phones** on the panic screen,
+  choose chats; as **Wipe everything now** wipes, Erevos first asks those contacts' phones to delete the messages of
+  their chat with you, as **Delete messages** → **Both phones** does, and waits a few seconds at most. A phone that is
+  off deletes them when it next looks at the server; with no way to the server then, the ask does not go and is not
+  tried again. Only from the button, not from a panic app or the panic password; hidden chats cannot be chosen. Not
+  tried on a phone yet.
+- **Voice message to hear once**: under **+**, **Voice to hear once** sends your next voice message, in a contact's
+  chat or a group, to be heard once: it shows no length and no wave, plays once on their phone and is deleted there as
+  it ends, stops or the chat closes; the chat then says **Voice message heard once**. It cannot be forwarded, saved or
+  written out in words, it says no length in a group either, and one the phone cannot play stays to hear once. Your
+  phone lets go of it once it reached them. An Erevos from before shows it as a sound file. Not tried on a phone yet.
 - **Photos from other cameras into the Collection** (#230): on Android, with the Collection on, another camera
   app can show what it just took (a JPEG photo or a video) with Erevos. Erevos shows that photo or video alone, even over the lock screen;
   **Keep in Erevos, encrypted** cleans it of where it was taken and of the phone, encrypts it into the

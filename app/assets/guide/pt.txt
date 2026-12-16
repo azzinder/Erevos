@@ -1560,6 +1560,13 @@ inicial e numa citação (ali como ▒▒▒).
   fechar, o {=Erevos} apaga-a do telefone dessa pessoa, e a conversa diz **Foto vista uma vez**. Não pode ser
   reencaminhada{~, guardada nem posta na Coleção| nem guardada}, e o seu próprio telefone apaga-a assim que chega. Nada impede uma
   câmera apontada para a tela, e um Erevos anterior a mostra como foto escondida.
+- **Mensagem de voz de audição única:** em **+**, **Voz de audição única** faz com que a sua próxima mensagem de voz
+  só possa ser ouvida uma vez, nas conversas com contatos e nos grupos; toque de novo para as enviar como de costume.
+  Mantenha o microfone premido como sempre. Na conversa não mostra duração nem onda, só **Mensagem de voz de audição
+  única**. Quem a recebe toca nela e ouve-a uma vez; quando termina ou para, ou a conversa fecha, o {=Erevos} apaga-a
+  do telefone dessa pessoa, e a conversa diz **Mensagem de voz ouvida uma vez**. Não pode ser reencaminhada{~, guardada
+  nem posta na Coleção| nem guardada}, e o seu próprio telefone apaga-a assim que chega. Nada impede outro telefone
+  junto ao altifalante, e um Erevos anterior mostra-a como ficheiro de som.
 
 **Por quê:** uma marca digitada nas palavras viaja nelas, dentro da criptografia, sem nada ao lado que a distinga.
 
@@ -4528,6 +4535,38 @@ conectados a ele:
 **Por quê:** o que um navegador guarda é só daquele navegador, e o Erevos não guarda nada seu num servidor que
 pudesse devolvê-lo. Então ou o celular o dá ao navegador novo, ou um backup o leva.
 
+## SOS {#sos}
+
+Quando você precisa de ajuda, o Erevos pode avisar os contatos escolhidos antes, em **Configurações** → **Privacidade
+e segurança** → **SOS**; a mesma tela também abre a partir de **SOS** no menu **⋯** da tela inicial, logo abaixo do
+botão de pânico.
+
+1. **Quem o recebe:** toque nos contatos, até 10. Só aparecem os contatos deste espaço, nunca os de uma conversa
+   oculta.
+2. **O que diz:** as suas palavras, ou **SOS: preciso de ajuda.** se deixar vazio; e **Com onde estou**, no Android,
+   envia também onde está o telefone. Ao escolher, o Android pergunta uma vez se o Erevos pode ver onde o celular
+   está.
+3. **Contagem antes de enviar:** 5, 10 ou 15 segundos.
+4. **SOS:** toque no botão vermelho. A contagem começa, com **Cancelar**, enquanto o telefone procura onde você está; no
+   fim as suas palavras vão para cada um como uma mensagem da conversa, criptografada de ponta a ponta, com o lugar num
+   mapa e também em palavras, para um Erevos anterior ou LoRa{~ ou SMS}. Se o lugar não for encontrado em mais alguns
+   segundos, vai sem ele, e diz isso.
+
+- **Onde não há caminho:** espera nessa conversa, como qualquer mensagem, e vai sozinho assim que o servidor, um
+  telefone próximo ou LoRa{~ ou SMS} o puderem levar.
+- **Nunca sozinho:** só o seu toque o envia, e não vai para mais ninguém. Em perigo, ligue primeiro para o 112 se puder.
+- **Só Cancelar o interrompe:** depois de tocar, sair da tela não interrompe a contagem; se o Erevos sair da frente ou
+  for bloqueado durante ela, o SOS vai na hora, com onde você está se o celular encontrou até então. O bloqueio espera
+  até 15 segundos para que ele saia antes, também pelo servidor; o que não saiu até lá sai no próximo desbloqueio.
+- **Quando um SOS chega para você:** no Android ele toca como um alarme, mesmo com o toque no silencioso, e aparece
+  sobre outros apps; bloqueada, a tela diz só que alguém precisa de você. Para ouvi-lo também no Não perturbe, deixe-o
+  passar uma vez: **Configurações** do Android → **Apps** → **Erevos** → **Notificações** → **Erevos: alguém precisa de
+  você** → **Ignorar Não perturbe**. Um vindo do contato de uma conversa oculta não toca alarme. Só toca assim com um
+  {=Erevos} tão novo quanto este, e no máximo uma vez por minuto para o mesmo contato.
+
+**Por quê:** numa emergência não há tempo para abrir cada conversa e escrever. Os contatos são escolhidos com calma
+antes, e um toque faz o resto.
+
 ## Botão de pânico {#panic}
 
 Quando você está em perigo, o Erevos pode se apagar na hora, em **Configurações** → **Privacidade e segurança** →
@@ -4545,6 +4584,12 @@ abre o botão de pânico, e ali **Apagar tudo agora** ainda pergunta mais uma ve
   primeiro.
 - **O que fica:** o que o Erevos não alcança: backups que você copiou para outro lugar ou enviou a um servidor (a senha
   deles ainda os protege), o que o servidor guarda para você até expirar, e o que seus contatos têm.
+- **Também nos celulares deles:** escolha ali as conversas cujas mensagens também são apagadas do outro lado. Quando
+  **Apagar tudo agora** apaga, o Erevos primeiro pede aos celulares desses contatos que apaguem as mensagens da conversa
+  deles com você, como faz **Apagar mensagens** → **Os dois celulares**, e espera por isso no máximo alguns segundos. Um
+  celular desligado as apaga na próxima vez que o {=Erevos} dele consultar o servidor. Sem caminho até o servidor nesse
+  momento, o pedido não vai e não é tentado de novo. Só o botão faz isso, não um app de pânico nem a senha de pânico, e
+  conversas ocultas não podem ser escolhidas.
 
 1. **Por um app de pânico:** no Android, um app de pânico como o Ripple apaga os apps que você escolher com um só
    gesto. Instale um e escolha o Erevos nele: o Erevos abre esta tela, depois da senha dele, e pergunta. Toque em

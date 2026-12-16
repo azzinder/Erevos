@@ -580,7 +580,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
             ) : message.card ? (
               <CardBubble card={message.card} ink={ink} onSave={() => acts.saveCard(message.card!)} />
             ) : message.seenOnce && !message.file ? (
-              <Text style={[ink, { fontStyle: 'italic' }]}>{onceLine(message.mine, true)}</Text>
+              <Text style={[ink, { fontStyle: 'italic' }]}>{onceLine(message.mine, true, !!message.onceVoice)}</Text>
             ) : message.file ? (
               <Attachment file={message.file} uri={photo} state={stranger && message.file.from && !taking ? 'stranger' : taking} ink={ink} mine={message.mine} />
             ) : message.voice && clear ? (

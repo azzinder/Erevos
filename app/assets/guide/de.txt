@@ -1664,6 +1664,13 @@ Startbildschirms und in einem Zitat (dort als ▒▒▒).
   lässt sich nicht weiterleiten{~, speichern oder in die Sammlung legen| oder speichern}, und dein eigenes Telefon löscht es, sobald es
   angekommen ist. Nichts hält eine auf den Bildschirm gerichtete Kamera ab, und ein älteres Erevos zeigt es als
   verstecktes Foto.
+- **Sprachnachricht zum einmaligen Anhören:** unter **+** lässt **Einmal anhören** deine nächste Sprachnachricht nur
+  einmal anhören, in den Chats mit Kontakten und in Gruppen; tippe erneut darauf, um sie wieder wie gewohnt zu senden.
+  Halte das Mikrofon wie immer. Im Chat zeigt sie weder Länge noch Wellenform, nur **Sprachnachricht zum einmaligen
+  Anhören**. Wer sie bekommt, tippt darauf und hört sie einmal; wenn sie endet oder stoppt, oder der Chat sich
+  schließt, löscht {=Erevos} sie von seinem Telefon, und der Chat sagt **Sprachnachricht einmal angehört**. Sie lässt
+  sich nicht weiterleiten{~, speichern oder in die Sammlung legen| oder speichern}, und dein eigenes Telefon löscht sie, sobald
+  sie angekommen ist. Nichts hält ein anderes Telefon am Lautsprecher ab, und ein älteres Erevos zeigt sie als Audiodatei.
 
 **Warum:** Ein in die Worte getipptes Zeichen reist in ihnen, innerhalb der Verschlüsselung, ohne dass daneben etwas
 mitgeschickt wird, das sich unterscheiden ließe.
@@ -4823,6 +4830,41 @@ verknüpften Geräte:
 **Warum:** Was ein Browser aufbewahrt, gehört nur diesem Browser, und Erevos bewahrt nichts von dir auf einem Server
 auf, der es zurückgeben könnte. Also gibt es entweder das Telefon dem neuen Browser, oder ein Backup trägt es hinüber.
 
+## SOS {#sos}
+
+Wenn du Hilfe brauchst, kann Erevos die vorher gewählten Kontakte bitten, unter **Einstellungen** → **Datenschutz und
+Sicherheit** → **SOS**; derselbe Bildschirm öffnet sich auch über **SOS** im **⋯**-Menü des Startbildschirms, direkt
+unter dem Panikknopf.
+
+1. **Wer es bekommt:** tippe auf die Kontakte, bis zu 10. Nur die Kontakte dieses Bereichs erscheinen, nie die eines
+   versteckten Chats.
+2. **Was es sagt:** deine Worte, oder **SOS: Ich brauche Hilfe.**, wenn du es leer lässt; und **Mit meinem Standort**
+   sendet auf Android auch, wo das Telefon ist. Wählst du es, fragt Android einmal, ob Erevos sehen darf, wo das
+   Telefon ist.
+3. **Countdown vor dem Senden:** 5, 10 oder 15 Sekunden.
+4. **SOS:** tippe auf den roten Knopf. Der Countdown beginnt, mit **Abbrechen**, während das Telefon sucht, wo du bist;
+   am Ende gehen deine Worte an jeden als Nachricht seines Chats, Ende-zu-Ende verschlüsselt, mit dem Standort auf einer
+   Karte und auch als Worte, für ein älteres Erevos oder LoRa{~ oder SMS}. Wird der Standort in wenigen weiteren Sekunden nicht
+   gefunden, geht es ohne ihn und sagt das.
+
+- **Wo kein Weg offen ist:** es wartet in diesem Chat wie jede Nachricht und geht von selbst, sobald der Server, ein
+  Telefon in der Nähe oder LoRa{~ oder SMS} es nehmen kann.
+- **Nie von selbst:** nur dein Tippen sendet es, und nichts geht an andere. In Gefahr ruf zuerst die 112 an, wenn du
+  kannst.
+- **Nur Abbrechen stoppt es:** Einmal getippt, stoppt das Verlassen des Bildschirms das Zählen nicht; geht Erevos dabei
+  in den Hintergrund oder sperrt sich, geht das SOS sofort, mit deinem Ort, wenn das Telefon ihn bis dahin gefunden
+  hat. Das Sperren wartet bis zu 15 Sekunden, damit es zuerst geht, auch über den Server; was bis dahin nicht ging,
+  geht beim nächsten Entsperren.
+- **Wenn dir ein SOS kommt:** Unter Android klingelt es wie ein Wecker, auch bei stummem Klingelton, und zeigt sich über
+  anderen Apps; gesperrt sagt der Bildschirm nur, dass dich jemand braucht. Damit es auch bei „Bitte nicht stören“ zu
+  hören ist, lass es einmal durch: Android-**Einstellungen** → **Apps** → **Erevos** → **Benachrichtigungen** →
+  **Erevos: Jemand braucht dich** → **„Bitte nicht stören“ ignorieren**. Eines vom Kontakt eines versteckten Chats löst
+  keinen Wecker aus. So klingelt es nur mit einem {=Erevos}, das so neu ist wie dieses, und höchstens einmal pro
+  Minute für denselben Kontakt.
+
+**Warum:** im Notfall bleibt keine Zeit, jeden Chat zu öffnen und zu tippen. Die Kontakte werden in Ruhe vorher
+gewählt, und ein Tippen erledigt den Rest.
+
 ## Panikknopf {#panic}
 
 Wenn du in Gefahr bist, kann Erevos sich sofort löschen, unter **Einstellungen** → **Datenschutz und Sicherheit** →
@@ -4840,6 +4882,12 @@ nur Gedrückthalten öffnet den Panikknopf, und dort fragt **Jetzt alles lösche
   Backup-Dateien dort gelöscht.
 - **Was bleibt:** was Erevos nicht erreicht: Backups, die du anderswohin kopiert oder an einen Server geschickt hast
   (ihr Passwort schützt sie weiter), was der Server für dich bereithält, bis er abläuft, und was deine Kontakte haben.
+- **Auch auf ihren Telefonen:** Wähle dort die Chats, deren Nachrichten auch auf der anderen Seite gelöscht werden. Wenn
+  **Jetzt alles löschen** löscht, bittet Erevos zuerst die Telefone dieser Kontakte, die Nachrichten ihres Chats mit dir
+  zu löschen, wie es **Nachrichten löschen** → **Beide Telefone** tut, und wartet darauf höchstens ein paar Sekunden.
+  Ein ausgeschaltetes Telefon löscht sie, wenn sein {=Erevos} das nächste Mal beim Server nachsieht. Ohne Weg zum Server
+  in dem Moment geht die Bitte nicht, und sie wird nicht erneut versucht. Nur der Knopf tut das, keine Panik-App und
+  nicht das Panik-Passwort, und versteckte Chats können nicht gewählt werden.
 
 1. **Aus einer Panik-App:** Auf Android löscht eine Panik-App wie Ripple die Apps, die du wählst, mit einer Geste.
    Installiere eine und wähle darin Erevos: Erevos öffnet diese Seite, nach seinem Passwort, und fragt. Tippe auf

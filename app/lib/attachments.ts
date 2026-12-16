@@ -157,7 +157,17 @@ export function readOffer(value: unknown, most = MAX_FILE): FileOffer | null {
   // A sticker made from a photo, when it is small enough to be one; otherwise a photo, maybe hidden till tapped.
   // Or, a file, the imported chats a contact shared: to an Erevos from before, a file like any other.
   const history = meta.kind === 'file' ? readSharedMark(v.history) : null;
-  const sticker = v.sticker === true && fitsSticker(meta) ? { sticker: true as const } : v.hidden === true && meta.kind === 'photo' ? { hidden: true as const, ...(v.once === true ? { once: true as const } : {}) } : history ? { history } : {};
+  // Or a voice message to hear once: a sound file that says so (lib/see-once.ts).
+  const sticker =
+    v.sticker === true && fitsSticker(meta)
+      ? { sticker: true as const }
+      : v.hidden === true && meta.kind === 'photo'
+        ? { hidden: true as const, ...(v.once === true ? { once: true as const } : {}) }
+        : history
+          ? { history }
+          : v.once === true && isFileMeta({ ...meta, once: true })
+            ? { once: true as const }
+            : {};
   if (v.via === 'nostr') {
     // Pieces in wraps: as many as the photo takes, each 32 KB, the last less.
     if (v.relay !== 'nostr' || meta.size > NOSTR_PHOTO_MOST || v.chunk !== NOSTR_PIECE || v.ids.length !== Math.max(1, Math.ceil(meta.size / room(NOSTR_PIECE))) * ID_HEX) return null;
@@ -176,11 +186,13 @@ export function readOffer(value: unknown, most = MAX_FILE): FileOffer | null {
 }
 
 // What a file to send says of itself, cleaned: a sticker only while it is small enough to be one,
-// hidden only when a photo and not a sticker, to see once only when hidden, shared chats only when a file.
+// hidden only when a photo and not a sticker, to see once only when hidden, shared chats only when a file,
+// to hear once only when a sound file.
 function shaped({ sticker, hidden, once, history, ...meta }: Omit<FileMeta, 'size'>, size: number): FileMeta {
   const clean: FileMeta = { ...meta, name: cleanFileName(meta.name), mime: cleanMime(meta.mime), size };
   if (sticker && fitsSticker(clean)) return { ...clean, sticker };
   if (history && clean.kind === 'file') return { ...clean, history };
+  if (once && !hidden && isFileMeta({ ...clean, once })) return { ...clean, once };
   return hidden && clean.kind === 'photo' ? { ...clean, hidden, ...(once ? { once } : {}) } : clean;
 }
 
@@ -427,7 +439,7 @@ export function sealBlob(key: Uint8Array, bytes: Uint8Array): { blob: Uint8Array
 async function takeSent(ref: FileRef, from: FileFrom, progress: Progress | undefined, place: PiecePlace | null, itself: boolean, torChat: boolean): Promise<FileRef> {
   const key = fromHex(ref.key);
   const { name, mime, kind, w, h, sticker, hidden, once } = ref;
-  const meta = { name, mime, kind, ...(w !== undefined ? { w } : {}), ...(h !== undefined ? { h } : {}), ...(sticker ? { sticker } : {}), ...(hidden ? { hidden, ...(once ? { once } : {}) } : {}) };
+  const meta = { name, mime, kind, ...(w !== undefined ? { w } : {}), ...(h !== undefined ? { h } : {}), ...(sticker ? { sticker } : {}), ...(hidden ? { hidden, ...(once ? { once } : {}) } : once ? { once } : {}) };
   if (from.via === 'nostr') {
     const came = await piecesCame(place, from.ids);
     const have = came.filter(Boolean).length;

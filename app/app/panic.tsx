@@ -9,8 +9,11 @@ import { PasswordSheet } from '../components/PasswordSheet';
 import { Button, Card, Chip, Page, Row, SectionTitle, Text } from '../components/ui';
 import { confirm } from '../lib/alert';
 import { folderLabel, loadAutoBackup, type AutoBackup } from '../lib/backup-folder';
-import { t } from '../lib/i18n';
+import { plural, t } from '../lib/i18n';
 import { allowPanicApp, CAN_PANIC_APP, CAN_WIPE, forgetPanicApp, panicResponders, panicState, refusePanicApp, tellPanicApp, renewPanicApp, seenPanicRefused, setPanic, wipeNow, WIPE_BACKUPS_HERE, type PanicResponder, type PanicState } from '../lib/panic';
+import { eraseContacts, MAX_ERASE_CHATS, NO_SOS, type SosSettings } from '../lib/sos';
+import { eraseTheirs, loadSos, saveSos } from '../lib/sos-run';
+import { spaceChatsNow } from '../lib/space-chats';
 import { isPasswordLocked, loadLockConfig, removePanicPassword, setPanicPassword } from '../lock/config';
 import { useTheme } from '../theme/context';
 
@@ -20,6 +23,8 @@ import { useTheme } from '../theme/context';
 // yes or no; it is trusted only then, and only while the switch is on. With the password lock on,
 // a panic password can be set here (lock/config.ts): typed on the lock screen, it wipes the same.
 // Erevos keeps nothing that shows whether one is set, so this screen cannot say either.
+// The chats chosen here are deleted on the other side too as the button wipes (lib/sos.ts, kept
+// with the SOS): their phones are asked first, and the wipe waits a few seconds at most for that.
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 const two = (n: number) => String(n).padStart(2, '0');
@@ -40,6 +45,8 @@ export default function Panic() {
   // Whether the lock screen asks for a password: only then can a panic password be typed.
   const [locked, setLocked] = useState(false);
   const [settingPanic, setSettingPanic] = useState(false);
+  // What the space keeps with its SOS, with the chats deleted on the other side too.
+  const [sos, setSos] = useState<SosSettings>(NO_SOS);
 
   // The apps Erevos tells as it wipes, as Fasouli, which locks itself then.
   const [responders, setResponders] = useState<PanicResponder[]>(() => panicResponders());
@@ -49,6 +56,7 @@ export default function Panic() {
   };
   useEffect(() => {
     void loadAutoBackup().then(setAuto);
+    void loadSos().then(setSos, () => undefined);
     void loadLockConfig().then((config) => setLocked(isPasswordLocked(config)), () => setLocked(false));
     // A panic app may ask while this screen shows (it opens Erevos again).
     const sub = AppState.addEventListener('change', (now) => {
@@ -59,6 +67,16 @@ export default function Panic() {
 
   const say = (text: string, bad = false) => setNote(text ? { text, bad } : null);
   const folder = auto?.folder ?? '';
+  const contacts = (spaceChatsNow()?.e2e.contacts() ?? []).filter((c) => !c.request);
+  const erasing = eraseContacts(sos, contacts);
+
+  function toggleErase(identity: string) {
+    const has = sos.erase.includes(identity);
+    if (!has && sos.erase.length >= MAX_ERASE_CHATS) return;
+    const next = { ...sos, erase: has ? sos.erase.filter((x) => x !== identity) : [...sos.erase, identity] };
+    setSos(next);
+    saveSos(next).catch((error) => say(t('Not saved. {error}', { error: errorText(error) }), true));
+  }
 
   function toggle() {
     if (!state) return;
@@ -129,9 +147,12 @@ export default function Panic() {
   async function wipe() {
     const withBackups = !!folder && (WIPE_BACKUPS_HERE ? backupsHere : !!state?.backups);
     const backups = withBackups ? ` ${t('The automatic backups in {folder} go too.', { folder: folderLabel(folder) })}` : '';
-    if (!(await confirm(t('Wipe everything'), t('Everything Erevos keeps here goes now, for good: every space and its hidden chats, contacts, messages and keys. Erevos then starts as if just installed. This cannot be undone.') + backups, t('Wipe')))) return;
+    const theirs = erasing.length ? ` ${plural(erasing.length, 'The other phone is asked to delete the messages of {n} chat too.', 'The other phones are asked to delete the messages of {n} chats too.')}` : '';
+    if (!(await confirm(t('Wipe everything'), t('Everything Erevos keeps here goes now, for good: every space and its hidden chats, contacts, messages and keys. Erevos then starts as if just installed. This cannot be undone.') + backups + theirs, t('Wipe')))) return;
     setWiping(true);
     try {
+      // Their phones are asked first, while this one still can: a few seconds at most.
+      if (erasing.length) await eraseTheirs(sos);
       await wipeNow(WIPE_BACKUPS_HERE && withBackups ? folder : '');
     } catch (error) {
       setWiping(false);
@@ -166,6 +187,22 @@ export default function Panic() {
           <Text tone="muted">{t('Here Erevos cannot wipe itself: delete its data from the computer instead.')}</Text>
         )}
       </Card>
+
+      {CAN_WIPE && contacts.length ? (
+        <>
+          <SectionTitle title={t('Also on their phones')} />
+          <Card>
+            <Text variant="caption" tone="muted" style={hint}>
+              {t('As the button wipes, the phones of the chats you choose here are first asked to delete them too, as Delete messages → Both phones does; the wipe waits a few seconds at most for that. A phone turned off deletes them when it next looks at the server. With no way to the server then, the ask does not go, and it is not tried again. Only the button does this, not a panic app or the panic password, and hidden chats cannot be chosen.')}
+            </Text>
+            <Row wrap>
+              {contacts.map((c) => (
+                <Chip key={c.identity} label={c.name || c.identity.slice(0, 8)} selected={sos.erase.includes(c.identity)} onPress={() => toggleErase(c.identity)} />
+              ))}
+            </Row>
+          </Card>
+        </>
+      ) : null}
 
       {CAN_WIPE && locked ? (
         <>

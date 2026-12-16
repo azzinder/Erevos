@@ -131,6 +131,9 @@ export function cleanMime(mime: unknown): string {
   return typeof mime === 'string' && mime.length <= 100 && MIME.test(mime.toLowerCase()) ? mime.toLowerCase() : 'application/octet-stream';
 }
 
+// A sound's type: a file of one may be a voice message to hear once (lib/see-once.ts).
+const SOUND = /^audio\/[a-z0-9.+-]+$/;
+
 /** Whether `value` is a well-formed FileMeta. */
 export function isFileMeta(value: unknown): value is FileMeta {
   const v = value as Partial<FileMeta> | null;
@@ -145,7 +148,7 @@ export function isFileMeta(value: unknown): value is FileMeta {
     (v.h === undefined || whole(v.h, 100_000)) &&
     (v.sticker === undefined || (v.sticker === true && fitsSticker(v as FileMeta))) &&
     (v.hidden === undefined || (v.hidden === true && v.kind === 'photo' && !v.sticker)) &&
-    (v.once === undefined || (v.once === true && v.hidden === true)) &&
+    (v.once === undefined || (v.once === true && (v.hidden === true || (v.kind === 'file' && SOUND.test(v.mime) && v.history === undefined)))) &&
     (v.history === undefined || (v.kind === 'file' && readSharedMark(v.history) !== null))
   );
 }
