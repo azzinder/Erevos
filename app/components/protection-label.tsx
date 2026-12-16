@@ -39,7 +39,7 @@ export function ProtectionLabel({ level, name, short = false, onVerify, devicesA
   const color = tone === 'muted' ? colors.textMuted : colors[tone];
   const told = protectionTold(level, name);
   if (changed) told.bad.unshift(devicesTold(name, devicesAt));
-  const quantum = pqTold(pq, name);
+  const quantum = pqTold(pq);
   told.good.push(...quantum.good);
   told.bad.push(...quantum.bad);
   // Post-quantum now: said in two letters beside it, and read out in words.

@@ -75,15 +75,17 @@ test('with «Where the message is, live» on, a message of ours says where it is
 });
 
 test('post-quantum or not, by the real state: «PQ» only when it is, tapped, why not yet, nothing while not known', () => {
-  assert.deepEqual(pqTold(null, 'Anna'), { good: [], bad: [] });
-  assert.deepEqual(pqTold(undefined, 'Anna'), { good: [], bad: [] });
-  assert.equal(pqTold(true, 'Anna').good.length, 1);
-  assert.equal(pqTold(true, 'Anna').bad.length, 0);
-  assert.match(pqTold(false, 'Anna').bad[0], /^Not post-quantum yet: .*Anna/);
+  assert.deepEqual(pqTold(null), { good: [], bad: [] });
+  assert.deepEqual(pqTold(undefined), { good: [], bad: [] });
+  assert.equal(pqTold(true).good.length, 1);
+  assert.equal(pqTold(true).bad.length, 0);
+  assert.match(pqTold(false).bad[0], /^Post-quantum only at its start: .*their app is new enough/);
+  // No edition named: Erevos+ and Lite rename Erevos in their words (lib/edition.ts).
+  assert.doesNotMatch(pqTold(false).bad[0] + pqTold(true).good[0], /Erevos/);
   const label = readFileSync(new URL('../components/protection-label.tsx', import.meta.url), 'utf8');
   assert.match(label, /const pqMark = pq === true && !changed && level !== 'server' && level !== 'none';/);
   assert.match(label, /\{pqMark \? \(/);
-  assert.match(label, /const quantum = pqTold\(pq, name\);/);
+  assert.match(label, /const quantum = pqTold\(pq\);/);
   const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
   assert.match(chat, /\.pqWith\(selectedIdentity\)/);
   assert.match(chat, /\}, \[e2e, selectedIdentity, messages\.length, contacts\]\);/);
