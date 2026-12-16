@@ -4146,6 +4146,24 @@ dans l’app ne montre qu’elles existent.
   désactive).{~ Sur Android, ce que l’appareil photo a pris quand Erevos était verrouillé peut aussi en trahir un
   autre tant que cela attend le sien : voir **Appareil photo avant le mot de passe** dans [Collection](#collection).}
 
+## Remplir le second espace {#second-fill}
+
+Un espace qui s’ouvre avec le second mot de passe et ne contient rien peut sembler n’exister que pour être montré.
+Quelques minutes le font paraître utilisé :
+
+1. **Des gens :** ajoute quelques vrais contacts avec qui tu peux être vu, et écris-leur de temps en temps : une
+   discussion sans messages, ou avec tous d’un même jour, se remarque.
+2. **L’apparence :** change-la un peu, comme tout le monde : le fond d’écran, les couleurs, ton nom.
+3. **Un serveur :** donne-lui le sien, comme au premier espace{~, et mets quelques photos dans sa Collection}.
+4. **Sers-t’en :** ouvre-le de temps en temps, pour que ses messages les plus récents ne soient pas tous anciens.
+
+- **Rien qui mène à l’autre :** pas les mêmes contacts, aucune discussion qui parle d’un autre espace, aucun mot de passe
+  écrit dedans.
+- **Y déplacer une discussion** (voir [Second mot de passe](#second)) le remplit tout de suite, avec ce que cela dit à
+  un outil d’analyse forensique.
+
+**Pourquoi :** qui te force à ouvrir Erevos et le trouve vide peut ne pas y croire ; un qui a l’air habité, si.
+
 ## Discussions masquées {#hidden}
 
 Chaque espace a 4 emplacements pour des discussions masquées, chacun ouvert seulement avec son propre code PIN, et elles

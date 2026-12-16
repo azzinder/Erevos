@@ -3662,6 +3662,23 @@ exist.
   with Erevos locked can hint at another space too while it waits for its own: see **Camera before the password** in
   [Collection](#collection).}
 
+## Fill the second space {#second-fill}
+
+A space opened with the second password that holds nothing can look as if it is there only to be shown. A few
+minutes make it look used:
+
+1. **People:** add a few real contacts you would not mind being seen with, and write with them now and then: a chat
+   with no messages, or with all of them from one day, stands out.
+2. **The look:** change a little of it, as anyone does: the wallpaper, the colours, your name.
+3. **A server:** give it one of its own, as you gave the first space{~, and put a few photos in its Collection}.
+4. **Use it:** open it now and then, so its newest messages are not all old.
+
+- **Nothing that points to the other:** not the same contacts, no chat that speaks of another space, no password
+  written in it.
+- **Moving a chat there** (see [Second password](#second)) fills it at once, with what that tells a forensic tool.
+
+**Why:** someone who makes you open Erevos and finds it empty may not believe it; one that looks lived in, they do.
+
 ## Hidden chats {#hidden}
 
 Every space has 4 places for hidden chats, each opened only with its own PIN, and they never show among your other

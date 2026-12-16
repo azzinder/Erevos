@@ -3952,6 +3952,24 @@ con sus propios contactos, servidor y aspecto. Tus chats reales siguen ocultos, 
   que la cámara tomó con Erevos bloqueado también puede delatar otro espacio mientras espera al suyo: mira **Cámara
   antes de la contraseña** en [Colección](#collection).}
 
+## Llena el segundo espacio {#second-fill}
+
+Un espacio que se abre con la segunda contraseña y no tiene nada puede parecer que existe solo para mostrarlo. Unos
+minutos lo hacen parecer usado:
+
+1. **Personas:** añade unos pocos contactos reales con los que no te importe que te vean, y escríbeles de vez en cuando:
+   un chat sin mensajes, o con todos de un mismo día, llama la atención.
+2. **El aspecto:** cambia un poco, como hace cualquiera: el fondo, los colores, tu nombre.
+3. **Un servidor:** dale uno propio, como al primer espacio{~, y pon unas fotos en su Colección}.
+4. **Úsalo:** ábrelo de vez en cuando, para que sus mensajes más nuevos no sean todos viejos.
+
+- **Nada que apunte al otro:** no los mismos contactos, ningún chat que hable de otro espacio, ninguna contraseña escrita
+  en él.
+- **Mover un chat allí** (mira [Segunda contraseña](#second)) lo llena enseguida, con lo que eso le dice a una
+  herramienta forense.
+
+**Por qué:** quien te obligue a abrir Erevos y lo encuentre vacío puede no creérselo; uno que parece vivido, sí.
+
 ## Chats ocultos {#hidden}
 
 Cada espacio tiene 4 lugares para chats ocultos, cada uno se abre solo con su propio PIN, y nunca aparecen entre tus

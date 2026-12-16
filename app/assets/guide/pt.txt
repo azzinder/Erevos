@@ -3925,6 +3925,24 @@ existem.
   com o Erevos bloqueado também pode denunciar outro espaço enquanto espera pelo dele: veja **Câmera antes da senha**
   em [Coleção](#collection).}
 
+## Encha o segundo espaço {#second-fill}
+
+Um espaço que abre com a segunda senha e não tem nada pode parecer que existe só para ser mostrado. Alguns minutos o
+fazem parecer usado:
+
+1. **Pessoas:** adicione alguns contatos reais com quem você não se importa de ser visto, e escreva para eles de vez em
+   quando: uma conversa sem mensagens, ou com todas de um só dia, chama a atenção.
+2. **A aparência:** mude um pouco, como qualquer pessoa faz: o papel de parede, as cores, o seu nome.
+3. **Um servidor:** dê a ele um próprio, como ao primeiro espaço{~, e coloque algumas fotos na Coleção dele}.
+4. **Use-o:** abra de vez em quando, para que as mensagens mais novas não sejam todas antigas.
+
+- **Nada que aponte para o outro:** não os mesmos contatos, nenhuma conversa que fale de outro espaço, nenhuma senha
+  escrita nele.
+- **Mover uma conversa para lá** (veja [Segunda senha](#second)) o enche na hora, com o que isso diz a uma ferramenta
+  forense.
+
+**Por quê:** quem te obriga a abrir o Erevos e o encontra vazio pode não acreditar; um que parece vivido, sim.
+
 ## Conversas ocultas {#hidden}
 
 Cada espaço tem 4 posições para conversas ocultas, cada uma aberta só com o próprio PIN, e elas nunca aparecem entre

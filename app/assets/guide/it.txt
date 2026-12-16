@@ -3963,6 +3963,24 @@ esistono.
   fotocamera ha scattato con Erevos bloccato può lasciar intuire un altro spazio finché aspetta il suo: vedi
   **Fotocamera prima della password** in [Raccolta](#collection).}
 
+## Riempi il secondo spazio {#second-fill}
+
+Uno spazio che si apre con la seconda password e non contiene nulla può sembrare fatto solo per essere mostrato. Pochi
+minuti lo fanno sembrare usato:
+
+1. **Persone:** aggiungi qualche contatto reale con cui non ti dispiace essere visto, e scrivigli ogni tanto: una chat
+   senza messaggi, o con tutti di un solo giorno, salta all’occhio.
+2. **L’aspetto:** cambialo un po’, come fa chiunque: lo sfondo, i colori, il tuo nome.
+3. **Un server:** dagliene uno suo, come al primo spazio{~, e metti qualche foto nella sua Raccolta}.
+4. **Usalo:** aprilo ogni tanto, così i suoi messaggi più recenti non sono tutti vecchi.
+
+- **Niente che porti all’altro:** non gli stessi contatti, nessuna chat che parli di un altro spazio, nessuna password
+  scritta dentro.
+- **Spostarci una chat** (vedi [Seconda password](#second)) lo riempie subito, con ciò che questo dice a uno strumento
+  forense.
+
+**Perché:** chi ti costringe ad aprire Erevos e lo trova vuoto può non crederci; a uno che sembra vissuto, sì.
+
 ## Chat nascoste {#hidden}
 
 Ogni spazio ha 4 posti per chat nascoste, ognuno aperto solo con il suo PIN, e non appaiono mai tra le tue altre

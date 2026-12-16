@@ -3764,6 +3764,24 @@ postoje.
   kamera snimila dok je Erevos bio zaključan može nagovijestiti drugi prostor dok čeka svoj: vidite **Kamera prije
   lozinke** u [Zbirka](#collection).}
 
+## Popunite drugi prostor {#second-fill}
+
+Prostor koji se otvara drugom lozinkom i u kojem nema ničega može izgledati kao da postoji samo da bi se pokazao.
+Nekoliko minuta učini da izgleda korišteno:
+
+1. **Ljudi:** dodajte nekoliko pravih kontakata s kojima vam ne smeta da vas vide, i pišite im povremeno: razgovor bez
+   poruka, ili sa svima iz jednog dana, upada u oči.
+2. **Izgled:** malo ga promijenite, kao i svatko: pozadinu, boje, svoje ime.
+3. **Server:** dajte mu vlastiti, kao prvom prostoru{~, i stavite nekoliko fotografija u njegovu Zbirku}.
+4. **Koristite ga:** otvarajte ga povremeno, da mu najnovije poruke ne budu sve stare.
+
+- **Ništa što vodi do drugog:** ne isti kontakti, nijedan razgovor koji govori o drugom prostoru, nijedna lozinka
+  zapisana u njemu.
+- **Premještanje razgovora tamo** (vidite [Druga lozinka](#second)) odmah ga popunjava, uz ono što to govori
+  forenzičkom alatu.
+
+**Zašto:** tko vas prisili da otvorite Erevos i nađe ga praznog možda neće povjerovati; onome koji izgleda živo, hoće.
+
 ## Skriveni razgovori {#hidden}
 
 Svaki prostor ima 4 mjesta za skrivene razgovore, od kojih se svako otvara samo vlastitim PIN-om, i nikad se ne

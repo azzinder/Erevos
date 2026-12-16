@@ -32,6 +32,9 @@ and 0.1.15 never came out.
   is no internet. Only their Erevos opens it, from a photo, under Contacts → ⋯ → **Read a paper message**, and it
   shows in their chat; that it came reaches you once their phone reaches a server. A few hundred letters at most; not
   from hidden chats. Not tried on a phone yet.
+- **Fill the second space**: a new part of the guide says how to make the space of a second password look used,
+  so whoever makes you open it does not find it suspiciously empty. **How to make it look used** in the card
+  **Second password** opens it.
 - **Screen recorded during a call**: on Android 15 and later, while Erevos's screen is being recorded during a call,
   with a contact or in a group, Erevos tells the other side, and the call shows it in red on both screens; yours also
   says whether they are told, as only an Erevos as new as this one is. Older Android, a computer, a browser or a camera

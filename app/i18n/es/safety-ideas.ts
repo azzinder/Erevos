@@ -92,4 +92,5 @@ export const safetyIdeasText: Record<string, string> = {
   "Your words to {name}, end-to-end encrypted, in one QR code to print, keep as a picture or show on a screen. Only their phone opens it, from a photo of it, with no internet or server. Whoever finds the paper cannot read it.": "Tus palabras para {name}, cifradas de extremo a extremo, en un código QR para imprimir, guardar como imagen o mostrar en una pantalla. Solo su teléfono lo abre, desde una foto, sin internet ni servidor. Quien encuentre el papel no puede leerlo.",
   "A message to you as a QR code, on paper or a screen": "Un mensaje para ti como código QR, en papel o en una pantalla",
   "On paper": "En papel",
+  "How to make it look used": "Cómo hacer que parezca usado",
 };

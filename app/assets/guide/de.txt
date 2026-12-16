@@ -4183,6 +4183,25 @@ nichts in der App zeigt, dass es sie gibt.
   aufgenommen hat, auf einen anderen Bereich hindeuten, solange es auf seinen eigenen wartet: siehe **Kamera vor dem
   Passwort** unter [Sammlung](#collection).}
 
+## Den zweiten Bereich füllen {#second-fill}
+
+Ein Bereich, der sich mit dem zweiten Passwort öffnet und nichts enthält, kann aussehen, als gäbe es ihn nur zum
+Vorzeigen. Ein paar Minuten lassen ihn benutzt aussehen:
+
+1. **Menschen:** Füge ein paar echte Kontakte hinzu, mit denen du gesehen werden darfst, und schreib ihnen ab und zu:
+   Ein Chat ohne Nachrichten, oder mit allen von einem Tag, fällt auf.
+2. **Das Aussehen:** Ändere ein wenig daran, wie es jeder tut: das Hintergrundbild, die Farben, deinen Namen.
+3. **Ein Server:** Gib ihm einen eigenen, wie dem ersten Bereich{~, und leg ein paar Fotos in seine Sammlung}.
+4. **Benutze ihn:** Öffne ihn ab und zu, damit seine neuesten Nachrichten nicht alle alt sind.
+
+- **Nichts, was auf den anderen zeigt:** nicht dieselben Kontakte, kein Chat, der von einem anderen Bereich spricht, kein
+  Passwort darin notiert.
+- **Einen Chat dorthin umziehen** (siehe [Zweites Passwort](#second)) füllt ihn sofort, mit dem, was das einem
+  forensischen Werkzeug verrät.
+
+**Warum:** Wer dich zwingt, Erevos zu öffnen, und es leer findet, glaubt es vielleicht nicht; einem, das bewohnt aussieht,
+schon.
+
 ## Versteckte Chats {#hidden}
 
 Jeder Bereich hat 4 Plätze für versteckte Chats, jeder nur mit seiner eigenen PIN zu öffnen, und sie erscheinen nie

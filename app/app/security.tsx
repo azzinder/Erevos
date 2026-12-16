@@ -330,6 +330,12 @@ export default function Security() {
                 <Row wrap>
                   <Button title={t('Set second password')} kind="secondary" compact onPress={() => setEditing('second')} />
                   <Button title={t('Remove second password')} kind="secondary" compact onPress={removeSecond} />
+                  <Button
+                    title={t('How to make it look used')}
+                    kind="secondary"
+                    compact
+                    onPress={() => router.push({ pathname: '/guide/[id]', params: { id: 'second-fill' } })}
+                  />
                 </Row>
               </Card>
             </>
