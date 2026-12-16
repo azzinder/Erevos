@@ -995,6 +995,12 @@ that cannot be known is left out:
   `sub`, `restarts`, `since`), the relay's version, whether 7878 and 7879,
   and 3480 for TURN, are listened on, and whether the firewall lets in 3480
   and 50000-50999 (`rules`). `xmpp`: the same for 5269.
+- `relay.pq`: whether the relay's program speaks post-quantum (`program`) and
+  whether `relay.key.pq` is there (`key`), never the key itself. `erevos-panel
+  version` marks such a program `pq`: going back from one to a program without
+  it makes the phones that connected post-quantum refuse the relay.
+- `tls_pq`: whether the relay's name takes X25519MLKEM768 on :443 (`null` where
+  this machine's openssl is older than 3.5 and cannot ask).
 - `traffic`: the TURN counters as read now (never set to zero), with the
   time and the seconds since boot (`mono`) to make a rate of two readings,
   when they last started from 0 (`timer` at 00:05, or `table` put in), the
@@ -1016,7 +1022,8 @@ that cannot be known is left out:
   script's `borg create` a `--lock-wait 600` too, so that a read it meets
   makes it wait seconds rather than fail. The keys are compared with their copies in the
   newest backup by checksum only (`same`, `different`, `missing`,
-  `no_backup`, or `null` when the repository could not be read).
+  `no_backup`, or `null` when the repository could not be read), for
+  `relay.key`, `relay.key.pq` and `push.key`.
 - `rules` is `null` when the firewall has no rule this can read (ufw or
   iptables, say): check it on each server before trusting `false`.
 

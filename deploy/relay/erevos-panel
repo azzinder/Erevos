@@ -26,6 +26,7 @@
 #                                   backup is made first and the state as it
 #                                   was is kept beside it
 #   version                         the relay programs here: now, next, before
+#                                   (checksum, and "pq" if it speaks post-quantum)
 #   version next|back               run the prepared one, or the one before,
 #                                   and go back by itself if it fails
 #
@@ -113,7 +114,7 @@ status)
         EREVOS_STATUS_FILE=$STATUS_FILE EREVOS_STATUS_CERTS=${CERTS:-$NAME} \
         EREVOS_STATUS_REACH=$REACH EREVOS_STATUS_NAME=$NAME \
         EREVOS_STATUS_ENV_FILE=$ENV_FILE EREVOS_STATUS_STATE_DIR=$STATE_DIR \
-        EREVOS_STATUS_BACKUP_SCRIPT=$BACKUP_SCRIPT \
+        EREVOS_STATUS_BACKUP_SCRIPT=$BACKUP_SCRIPT EREVOS_STATUS_RELAY_BIN=$RELAY_BIN \
         exec "$status_cmd" --json
     ;;
 restart)
@@ -279,7 +280,14 @@ backup)
     esac
     ;;
 version)
-    short() { [ -f "$1" ] && sha256sum "$1" | cut -c1-12 || echo "-"; }
+    # The program's checksum, and "pq" when it speaks post-quantum (it names
+    # the erevos-channel-pq subprotocol). Going back from one that does to one
+    # that does not makes the phones that connected post-quantum refuse it.
+    short() {
+        [ -f "$1" ] || { echo "-"; return; }
+        h=$(sha256sum "$1" | cut -c1-12)
+        if grep -aqF erevos-channel-pq "$1"; then echo "$h pq"; else echo "$h"; fi
+    }
     case ${1:-} in
     '')
         echo "now $(short "$RELAY_BIN")"

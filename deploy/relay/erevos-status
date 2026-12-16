@@ -32,6 +32,8 @@
 #                             (each gives ok, ms and the HTTP code, "http")
 #   EREVOS_STATUS_ENV_FILE    /etc/erevos-relay.env (where the tokens file is)
 #   EREVOS_STATUS_STATE_DIR   /var/lib/private/erevos-relay (keys, journal)
+#   EREVOS_STATUS_RELAY_BIN   /usr/local/bin/erevos-relay (whether it speaks
+#                             post-quantum)
 #   EREVOS_STATUS_BACKUP_SCRIPT /usr/local/sbin/erevos-backup (the borg
 #                             repository the keys are compared with, read at
 #                             most once an hour, never during a backup or in
@@ -62,6 +64,7 @@ reach=${EREVOS_STATUS_REACH:-dojo=https://relay.dojo-thessaloniki.gr/ signin=htt
 env_file=${EREVOS_STATUS_ENV_FILE:-/etc/erevos-relay.env}
 state_dir=${EREVOS_STATUS_STATE_DIR:-/var/lib/private/erevos-relay}
 backup_script=${EREVOS_STATUS_BACKUP_SCRIPT:-/usr/local/sbin/erevos-backup}
+relay_bin=${EREVOS_STATUS_RELAY_BIN:-/usr/local/bin/erevos-relay}
 web_dir=${EREVOS_STATUS_WEB_DIR:-}
 points=${EREVOS_STATUS_POINTS:-/var/lib/erevos-status/turn.points}
 count_unit=${EREVOS_STATUS_TURN_COUNT_UNIT:-erevos-turn-count}
@@ -423,6 +426,18 @@ phones_part() {
         }' "$f"
 }
 
+# Post-quantum: whether the relay's program speaks it (it names the
+# erevos-channel-pq subprotocol) and whether its ML-KEM seed, relay.key.pq,
+# is there. Never the seed itself.
+pq_part() {
+    prog=null
+    if [ -r "$relay_bin" ]; then
+        if grep -aqF erevos-channel-pq "$relay_bin"; then prog=true; else prog=false; fi
+    fi
+    key=false; [ -s "$state_dir/relay.key.pq" ] && key=true
+    printf '{"program":%s,"key":%s}' "$prog" "$key"
+}
+
 journal_part() {
     j=$state_dir/queues.journal
     [ -e "$j" ] || return 0
@@ -457,10 +472,24 @@ cert_end() {
     fi
     str "${end#notAfter=}"
 }
+# Whether the server's TLS takes X25519MLKEM768 when it is the only group
+# offered: true, false, or null when this machine's openssl cannot offer it
+# (older than 3.5) or the server did not answer.
+tls_pq() {
+    [ -n "$1" ] || { printf null; return; }
+    out=$(echo | timeout 8 openssl s_client -groups X25519MLKEM768 -servername "$1" -connect "$1:443" 2>&1 || true)
+    case $out in
+    *"cannot be set"* | *"SSL_CONF_cmd"*) printf null ;;
+    *"group: X25519MLKEM768"*) printf true ;;
+    *CONNECTED*) printf false ;;
+    *) printf null ;;
+    esac
+}
 host_slow() {
     relay_name=; for n in $certs; do relay_name=$n; break; done
     web_name=; for pair in $reach; do case $pair in web=*) web_name=${pair#web=}; web_name=${web_name#https://}; web_name=${web_name%%/*} ;; esac; done
     printf '"cert":{"relay":%s,"web":%s}' "$(cert_end "$relay_name")" "$(cert_end "$web_name")"
+    printf ',"tls_pq":%s' "$(tls_pq "$relay_name")"
 
     # One sign-in start on the relay itself: never more than this, every
     # ten minutes, since the relay counts them.
@@ -520,7 +549,7 @@ borg_read() {
             printf "%s{\"name\":\"%s\",\"at\":%s}", (i < n ? "," : ""), l[i], at
         }
     }'
-    printf ']},"keys":{"relay":%s,"push":%s}' "$(key_vs relay.key "$newest")" "$(key_vs push.key "$newest")"
+    printf ']},"keys":{"relay":%s,"pq":%s,"push":%s}' "$(key_vs relay.key "$newest")" "$(key_vs relay.key.pq "$newest")" "$(key_vs push.key "$newest")"
 }
 # A key here against its copy in the newest backup: "same", "different",
 # "missing" (not here) or "no_backup" (none there); null when the backup
@@ -555,10 +584,10 @@ host() {
     ss -lntuH 2>/dev/null > "$tmp/ss" || true
     nft list ruleset 2>/dev/null > "$tmp/rules" || true
     printf '"host":{'
-    printf '"relay":{%s,"version":%s,"listens":{"7878":%s,"7879":%s}}' \
+    printf '"relay":{%s,"version":%s,"listens":{"7878":%s,"7879":%s},"pq":%s}' \
         "$(unit_part "$relay_unit")" \
         "$(str "$(printf '%s' "$numbers" | sed -n 's/.*"version":"\([^"]*\)".*/\1/p')")" \
-        "$(listens 7878)" "$(listens 7879)"
+        "$(listens 7878)" "$(listens 7879)" "$(pq_part)"
     printf ',"turn":{%s,"listens":%s,"rules":%s}' "$(unit_part "$turn_unit")" "$(listens 3480)" "$(allowed 3480 50000-50999)"
     printf ',"traffic":{%s}' "$(traffic_part)"
     p=$(web_part); [ -n "$p" ] && printf ',%s' "$p"

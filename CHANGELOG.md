@@ -269,6 +269,11 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **The LPHL Panel sees the post-quantum side of each server**: whether its program speaks post-quantum and
+  its `relay.key.pq` is there and in the newest backup, whether its TLS takes X25519MLKEM768, and which of the
+  programs kept for **Go back** do; going back to one without it would make phones that connected post-quantum
+  refuse the server (`deploy/relay/erevos-status`, `deploy/relay/erevos-panel`).
+
 - Each account and each linked device's endpoint has an ML-DSA-65 key beside its Ed25519 one, from the same
   seed (crates/erevos-core/src/pqsign.rs). Contacts keep it from inside the conversation (`qk`), a start to
   one who keeps it says its signature (`fq`), and each device list comes with a post-quantum half (`dq`: the
