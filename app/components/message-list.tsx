@@ -450,7 +450,8 @@ export function MessageList<T>({
         contentContainerStyle={contentStyle}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
-        ListEmptyComponent={empty ? <>{empty}</> : undefined}
+        // A View, not a Fragment: the list turns over only a View it is given, so a Fragment showed upside down.
+        ListEmptyComponent={empty ? <View style={EMPTY_CELL}>{empty}</View> : undefined}
         // Turned over, the list draws its footer above its oldest row and its header under its newest.
         ListFooterComponent={head ? <>{head}</> : undefined}
         ListHeaderComponent={tail ? <>{tail}</> : undefined}
@@ -484,6 +485,9 @@ export function MessageList<T>({
     </>
   );
 }
+
+// What the list shows when it has no rows: it fills the list, and the list turns it the right way up.
+const EMPTY_CELL = { flexGrow: 1 } as const;
 
 // On the web, for how many frames at most the list is put back where it was read, as its rows are drawn.
 const KEEP_FRAMES = 30;

@@ -71,6 +71,8 @@ and 0.1.15 never came out.
   **End-to-end encrypted, post-quantum**; with an older Erevos on the other side it says **not post-quantum**,
   and the call goes as before. A group call in a post-quantum group is post-quantum too. The picture then goes
   as VP8. Not tried on a phone yet.
+- **Chat with myself, when empty**: with no notes yet, in an empty folder, or when a search finds nothing,
+  the words and the picture show the right way up again (they were upside down).
 - **The map on Home** (#229): opening a chat from a face's card, or calling from it, closes the card, so it is
   no longer open when you come back. Not tried on a phone yet.
 - **Post-quantum groups** (#228): a new group of up to 15 members is post-quantum, so not even a quantum

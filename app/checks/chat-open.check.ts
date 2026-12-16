@@ -123,3 +123,12 @@ test('#222 (APK 146): one clock per thread, the quote goes to its message, the S
     assert.match(screen, /<Arrive[^>]* rise=\{rise\}|<(?:MessageList|NetworkListScreen)\n(?:[^\n]*\n){1,8}?\s+rise=\{rise\}/, file);
   }
 });
+
+test('an empty list (no notes, an empty folder, a search with nothing) is shown the right way up', () => {
+  const list = read('components/message-list.tsx');
+  // The turned-over list turns its empty part back only when it is given a View: a Fragment it leaves upside down.
+  assert.match(list, /ListEmptyComponent=\{empty \? <View style=\{EMPTY_CELL\}>\{empty\}<\/View> : undefined\}/);
+  assert.doesNotMatch(list, /ListEmptyComponent=\{empty \? <>/);
+  const lists = read('node_modules/@react-native/virtualized-lists/Lists/VirtualizedList.js');
+  assert.match(lists, /if \(isFragment\) \{\n\s+return element;\n\s+\}/);
+});
