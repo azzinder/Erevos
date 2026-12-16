@@ -46,6 +46,8 @@ export const myselfNotes: Record<string, string> = {
   "Stopped. Nothing of that file was brought in.": "Σταμάτησε. Δεν ήρθε τίποτα από αυτό το αρχείο.",
   "{n} note brought in.": "Ήρθε {n} σημείωση.",
   "{n} notes brought in.": "Ήρθαν {n} σημειώσεις.",
+  "{n} note did not fit: there can be {most} notes at most.": "{n} σημείωση δεν χώρεσε: μπορούν να είναι το πολύ {most} σημειώσεις.",
+  "{n} notes did not fit: there can be {most} notes at most.": "{n} σημειώσεις δεν χώρεσαν: μπορούν να είναι το πολύ {most} σημειώσεις.",
   "{n} photo or file was too large and stayed out.": "{n} φωτογραφία ή αρχείο ήταν πολύ μεγάλο και έμεινε έξω.",
   "{n} photos or files were too large and stayed out.": "{n} φωτογραφίες ή αρχεία ήταν πολύ μεγάλα και έμειναν έξω.",
   "{n} note stayed in Erevos: locked with a PIN, a voice message, or with a file too large.": "{n} σημείωση έμεινε στο Erevos: κλειδωμένη με PIN, φωνητικό μήνυμα ή με πολύ μεγάλο αρχείο.",

@@ -204,7 +204,7 @@ test('a file made to hurt: an odd link, very long lines, a zip that opens to mor
   const mine = place(3);
   const zip = zipSync({ 'Trip/day.md': utf8Encode('the sea\n![](sea.jpg)\n![](odd.heic)'), 'Trip/sea.jpg': jpeg(), 'Trip/odd.heic': new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]) });
   const came = await bringNotesFile('trip.zip', bytesSource(zip), { place: mine, arm: false });
-  assert.deepEqual(came, { kept: 2, left: 0 });
+  assert.deepEqual(came, { kept: 2, left: 0, full: 0 });
   const notes = await loadNotes(mine);
   const photo = notes.find((n) => n.file?.kind === 'photo')!;
   assert.equal(photo.text, '# day\nthe sea');

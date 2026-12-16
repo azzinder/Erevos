@@ -84,7 +84,7 @@ test('Cancel: heard between parts, and nothing of the file stays, not its notes,
   // Not stopped: all of them, told up to the whole.
   let end = 0;
   const came = await bringNotesFile('vault.zip', bytesSource(zip), { place: mine, arm: false }, { progress: (part) => (end = part) });
-  assert.deepEqual(came, { kept: 40, left: 0 });
+  assert.deepEqual(came, { kept: 40, left: 0, full: 0 });
   assert.equal(end, 1);
 });
 
@@ -94,7 +94,7 @@ test('no more taken than there is room for: the others not kept, their files nev
   const mine = place(8);
   await addNotes(mine, Array.from({ length: MAX_NOTES - 3 }, (_, i) => ({ id: newNoteId(), at: i + 1, text: `n${i}` })));
   const came = await bringNotesFile('vault.zip', bytesSource(vault(10, 1000)), { place: mine, arm: false });
-  assert.deepEqual(came, { kept: 3, left: 7 });
+  assert.deepEqual(came, { kept: 3, left: 0, full: 7 });
   assert.equal((await loadNotes(mine)).length, MAX_NOTES);
   // Notes 0, 1, 2 came; note 0's file only.
   assert.equal(blobs.size > 0, true);
@@ -106,6 +106,8 @@ test("the chat shows how far a file coming in is, with Cancel, and leaving the c
   const chat = src('components/myself-chat.tsx');
   assert.match(chat, /bringNotesFile\(picked\.name, picked\.source, where\.current, \{\s*signal: stop\.signal/);
   assert.match(chat, /t\('Bringing in notes: \{percent\}%'/);
+  // Notes that did not fit are said as such, not as photos too large.
+  assert.match(chat, /full > 0 \? plural\(full, '\{n\} note did not fit: there can be \{most\} notes at most\.'/);
   assert.match(chat, /onPress=\{\(\) => stopBringing\.current\?\.abort\(\)\}/);
   assert.match(chat, /useEffect\(\(\) => \(\) => stopBringing\.current\?\.abort\(\), \[\]\)/);
   assert.match(chat, /error instanceof NotesStopped\) say\(t\('Stopped\. Nothing of that file was brought in\.'\)\)/);

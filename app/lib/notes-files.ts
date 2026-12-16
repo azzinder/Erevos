@@ -92,8 +92,8 @@ async function readAll(source: Source, signal?: AbortSignal, progress?: (part: n
   return all;
 }
 
-/** What came in from a file: notes kept, and photos or files too large to keep, left out. */
-export type NotesIn = { kept: number; left: number };
+/** What came in from a file: notes kept, photos or files too large to keep left out, and notes that did not fit (MAX_NOTES). */
+export type NotesIn = { kept: number; left: number; full: number };
 
 // How far a file coming in is, by its steps: read, opened, its photos and files kept, the notes added.
 const READ = 0.3;
@@ -133,7 +133,7 @@ export async function bringNotesFile(name: string, source: Source, at?: NotesAt,
   const over = Math.max(0, notes.length - room);
   if (over > 0) notes = notes.slice(0, room);
   const made: Omit<Note, 'id'>[] = [];
-  let left = over;
+  let left = 0;
   try {
     for (let i = 0; i < notes.length; i++) {
       const note = notes[i];
@@ -167,5 +167,5 @@ export async function bringNotesFile(name: string, source: Source, at?: NotesAt,
   // Past the most notes there can be: the files of those not kept go too.
   for (const note of made.slice(kept)) if (note.file) await deleteChunks(note.file.id, note.file.count).catch(() => undefined);
   say(1);
-  return { kept, left: left + made.length - kept };
+  return { kept, left, full: over + made.length - kept };
 }

@@ -46,6 +46,8 @@ export const myselfNotes: Record<string, string> = {
   "Stopped. Nothing of that file was brought in.": "Parado. Nada desse arquivo foi trazido.",
   "{n} note brought in.": "{n} nota trazida.",
   "{n} notes brought in.": "{n} notas trazidas.",
+  "{n} note did not fit: there can be {most} notes at most.": "{n} nota não coube: pode haver no máximo {most} notas.",
+  "{n} notes did not fit: there can be {most} notes at most.": "{n} notas não couberam: pode haver no máximo {most} notas.",
   "{n} photo or file was too large and stayed out.": "{n} foto ou arquivo era grande demais e ficou de fora.",
   "{n} photos or files were too large and stayed out.": "{n} fotos ou arquivos eram grandes demais e ficaram de fora.",
   "{n} note stayed in Erevos: locked with a PIN, a voice message, or with a file too large.": "{n} nota ficou no Erevos: bloqueada com PIN, uma mensagem de voz ou com um arquivo grande demais.",

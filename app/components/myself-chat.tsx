@@ -30,7 +30,7 @@ import { baseOf } from '../lib/note-merge';
 import { noteHas, toggleCheck } from '../lib/note-text';
 import { MAX_VOICE_MS, MIN_VOICE_MS, voiceDuration } from '../lib/voice';
 import { cleanFileName, cleanMime, mimeOf, type FileKind, type FileMeta, type FileRef } from '../lock/attachment-files';
-import { folderName, MAX_FOLDER_NAME, MAX_NOTE_TEXT, NoteChangedError } from '../lock/myself-data';
+import { folderName, MAX_FOLDER_NAME, MAX_NOTE_TEXT, MAX_NOTES, NoteChangedError } from '../lock/myself-data';
 import { loadClip, saveClip } from '../lock/voice-clips';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { bubbleStyles, THREAD_FLAT } from '../theme/bubbles';
@@ -740,7 +740,7 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
       stopBringing.current = stop;
       setBringing(0);
       let shown = -1;
-      const { kept, left } = await bringNotesFile(picked.name, picked.source, where.current, {
+      const { kept, left, full } = await bringNotesFile(picked.name, picked.source, where.current, {
         signal: stop.signal,
         // Drawn again only when a whole hundredth more is done.
         progress: (part) => {
@@ -751,7 +751,7 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
           }
         },
       });
-      say([plural(kept, '{n} note brought in.', '{n} notes brought in.'), left > 0 ? plural(left, '{n} photo or file was too large and stayed out.', '{n} photos or files were too large and stayed out.') : ''].filter(Boolean).join(' '));
+      say([plural(kept, '{n} note brought in.', '{n} notes brought in.'), left > 0 ? plural(left, '{n} photo or file was too large and stayed out.', '{n} photos or files were too large and stayed out.') : '', full > 0 ? plural(full, '{n} note did not fit: there can be {most} notes at most.', '{n} notes did not fit: there can be {most} notes at most.', { most: MAX_NOTES }) : ''].filter(Boolean).join(' '));
     } catch (error) {
       if (error instanceof NotesStopped) say(t('Stopped. Nothing of that file was brought in.'));
       else say(error instanceof TooLargeError ? t('This file is too large: 200 MB at most.') : t('Not brought in. {error}', { error: errorText(error) }), true);

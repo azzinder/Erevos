@@ -46,6 +46,8 @@ export const myselfNotes: Record<string, string> = {
   "Stopped. Nothing of that file was brought in.": "Zaustavljeno. Ništa iz te datoteke nije uneseno.",
   "{n} note brought in.": "{n} bilješka unesena.",
   "{n} notes brought in.": "{n} bilješka unesena. | {n} bilješke unesene. | {n} bilježaka uneseno.",
+  "{n} note did not fit: there can be {most} notes at most.": "{n} bilješka nije stala: može biti najviše {most} bilježaka.",
+  "{n} notes did not fit: there can be {most} notes at most.": "{n} bilješka nije stala: može biti najviše {most} bilježaka. | {n} bilješke nisu stale: može biti najviše {most} bilježaka. | {n} bilježaka nije stalo: može biti najviše {most} bilježaka.",
   "{n} photo or file was too large and stayed out.": "{n} fotografija ili datoteka bila je prevelika i ostala je vani.",
   "{n} photos or files were too large and stayed out.": "{n} fotografija ili datoteka bila je prevelika i ostala je vani. | {n} fotografije ili datoteke bile su prevelike i ostale su vani. | {n} fotografija ili datoteka bilo je preveliko i ostalo je vani.",
   "{n} note stayed in Erevos: locked with a PIN, a voice message, or with a file too large.": "{n} bilješka ostala je u Erevosu: zaključana PIN-om, glasovna poruka ili s prevelikom datotekom.",
