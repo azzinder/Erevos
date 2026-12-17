@@ -1195,7 +1195,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
           {part ? <Chip label={partLabel(part)} selected onPress={() => setPart(null)} /> : null}
         </Row>
       ) : null}
-      {mayAnswer && !part && !group && draft.trim() ? <SmsCounter text={sent(draft.trim())} /> : null}
+      {mayAnswer && !part && !group && draft.trim() ? <SmsCounter text={sent(wordsToSend(draft.trim()))} /> : null}
       {mayAnswer ? (
         <View style={styles.composer}>
           {!voice.recording ? (

@@ -70,7 +70,8 @@ test('it acts where links open and typed words go, and has its switch', () => {
   assert.equal(chat.split('wordsToSend(draft.text().trim())').length - 1, 5);
   assert.doesNotMatch(chat, /const text = draft\.text\(\)\.trim\(\);/);
   assert.match(read('components/group-chat.tsx'), /const text = wordsToSend\(draft\.text\(\)\.trim\(\)\);/);
-  // SMS, Matrix, XMPP and Nostr too: their sends, sends later and changes.
+  // SMS, Matrix, XMPP and Nostr too: their sends, sends later and changes; the SMS count counts what goes.
+  assert.match(read('app/sms.tsx'), /<SmsCounter text=\{sent\(wordsToSend\(draft\.trim\(\)\)\)\} \/>/);
   assert.match(read('app/matrix-chat.tsx'), /if \(onSend\(wordsToSend\(typed\)\)\) \{/);
   assert.match(read('app/matrix-chat.tsx'), /later\.hold\(wordsToSend\(typed\), at\)/);
   for (const page of ['app/sms.tsx', 'app/xmpp-chat.tsx', 'app/nostr-chat.tsx']) {

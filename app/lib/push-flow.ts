@@ -142,7 +142,11 @@ export function pushFlow(device: PushDevice) {
       done.add(r);
     }
     const rest = queues.slice(needed).filter((r) => !done.has(r));
-    const answers = await setPushes(own, rest.map(fromHex), sub.endpoint, sub.keys).catch(() => []);
+    // Out of reach: asked again at the next showing, not ASK_EVERY later (healPush's missed).
+    const answers = await setPushes(own, rest.map(fromHex), sub.endpoint, sub.keys).catch(() => {
+      missed.delete(`${relayHome(own.url)}\n${sub.endpoint}`);
+      return [];
+    });
     answers.forEach((error, i) => {
       if (!error) done.add(rest[i]);
     });
