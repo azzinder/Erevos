@@ -963,7 +963,7 @@ schreiben, und nur du liest sie.
    Feld ein und tippst auf **Hinzufügen**, oder du tippst auf **Ihren QR-Code scannen** und fotografierst den Code auf
    ihrem Bildschirm, oder auf **Aus einem Foto ihres QR-Codes** für einen Screenshot oder ein Foto davon, das dir
    geschickt wurde. Erevos liest ihn und fügt den Kontakt sofort hinzu. Auf einem Computer, unter Sailfish OS und in
-   der Web-App bittet **Ihren QR-Code scannen** um ein Foto davon; auf einem iPhone bietet es auch die Kamera an.
+   der Web-App bittet **Ihren QR-Code scannen** um ein Foto davon; auf einem iPhone bietet es auch die Kamera an. Auf Android öffnet {=Erevos} seinen eigenen Scanner: Halte den Code in den Rahmen, und er wird gelesen, sobald er zu sehen ist, ohne dass ein Foto gemacht oder die Kamera einer anderen App geöffnet wird; der Licht-Knopf hilft im Dunkeln. Derselbe Scanner öffnet sich überall, wo {=Erevos} dich bittet, einen QR-Code mit der Kamera zu scannen oder zu fotografieren.
    Versteckte Chats haben diese Seite auch.
 7. **Mein Link**, unter den dreien, ist der eigene QR-Code und Kontaktlink dieses Telefons. Lass das andere Telefon
    den Code mit seiner Kamera scannen und dann den Link in {=Erevos} öffnen. Der Bildschirm **Kontakt hinzufügen** zeigt,

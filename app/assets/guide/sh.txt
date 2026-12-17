@@ -872,7 +872,7 @@ e-mail da bi vas dosegao: ko god ima vaš link za kontakt može pisati u vaš re
    pozivnicu u polje i dodirnite **Dodaj**, ili dodirnite **Skeniraj njegov QR kod** i snimite QR kod na njenom
    ekranu, ili **Iz fotografije njegovog QR koda** za snimak ekrana ili fotografiju koda koju vam je poslala. Erevos
    ga čita i odmah je dodaje. Na računaru, na Sailfish OS-u i u web-aplikaciji **Skeniraj njegov QR kod** traži
-   fotografiju koda; na iPhoneu nudi i kameru. I skriveni razgovori imaju ovu stranicu.
+   fotografiju koda; na iPhoneu nudi i kameru. Na Androidu otvara vlastiti skener {=Erevos}a: držite kod unutar okvira i čita se čim se vidi, bez snimanja fotografije i bez otvaranja kamere druge aplikacije; dugme za svjetlo pomaže u mraku. Isti skener se otvara svuda gdje {=Erevos} traži da skenirate ili snimite QR kod kamerom. I skriveni razgovori imaju ovu stranicu.
 7. **Moj link**, ispod ta tri, je vlastiti QR kod i link za kontakt ovog telefona. Neka drugi telefon skenira kod
    kamerom, a zatim otvori link u Erevosu. Ekran **Dodaj kontakt** pokazuje šta sadrži: dodirnite **Dodaj u
    razgovore** samo ako ste ga sami skenirali. **Dodaj i poveži s jednim od mojih kontakata** također dodaje osobu,

@@ -99,6 +99,7 @@ const own = (table, key) => (Object.hasOwn(table, key) ? table[key] : undefined)
 /** The licences of Android libraries, for the ones the repository declares. */
 const ANDROID_KNOWN = {
   'com.google.zxing:core': { license: 'Apache-2.0', link: 'https://github.com/zxing/zxing' },
+  'io.github.zxing-cpp:android': { license: 'Apache-2.0', link: 'https://github.com/zxing-cpp/zxing-cpp' },
   'com.googlecode.libphonenumber:libphonenumber': { license: 'Apache-2.0', link: 'https://github.com/google/libphonenumber' },
   'com.googlecode.libphonenumber:geocoder': { license: 'Apache-2.0', link: 'https://github.com/google/libphonenumber' },
   'androidx.media3:media3-exoplayer': { license: 'Apache-2.0', link: 'https://github.com/androidx/media' },

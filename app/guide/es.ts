@@ -911,7 +911,7 @@ de teléfono ni tu email para contactarte: quien tenga tu enlace de contacto pue
    **Añadir**, o toca **Escanear su código QR** y haz una foto del código en su pantalla, o **Desde una foto de su
    código QR** para una captura o una foto del código que te haya enviado. Erevos lo lee y lo añade al instante. En un
    ordenador, en Sailfish OS y en la app web, **Escanear su código QR** pide una foto de él; en un iPhone también
-   ofrece la cámara. Los chats ocultos también tienen esta página.
+   ofrece la cámara. En Android abre el escáner propio de {=Erevos}: mantén el código dentro del marco y se lee en cuanto se ve, sin hacer ninguna foto ni abrir la cámara de otra app; el botón de la luz ayuda en la oscuridad. El mismo escáner se abre dondequiera que {=Erevos} te pida escanear o fotografiar un código QR con la cámara. Los chats ocultos también tienen esta página.
 7. **Mi enlace**, bajo las tres, es el código QR y el enlace de contacto propios de este teléfono. Deja que el otro
    teléfono escanee el código con su cámara, y que luego abra el enlace en {=Erevos}. La pantalla **Añadir un contacto**
    muestra lo que contiene: toca **Añadir al chat** solo si lo escaneaste tú. **Añadir y vincular a uno de mis

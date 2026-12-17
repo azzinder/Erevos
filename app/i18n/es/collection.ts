@@ -344,4 +344,5 @@ export const collectionText: Record<string, string> = {
   "Timer": "Temporizador",
   "Brightness": "Brillo",
   "Sound of the shutter": "Sonido del obturador",
+  "Hold the code inside the frame. It is read as soon as it is seen; no photo is taken.": "Mantén el código dentro del marco. Se lee en cuanto se ve; no se toma ninguna foto.",
 };

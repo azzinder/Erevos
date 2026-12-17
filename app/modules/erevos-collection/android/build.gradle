@@ -34,4 +34,7 @@ dependencies {
   implementation 'androidx.camera:camera-video:1.6.0'
   implementation 'androidx.camera:camera-view:1.6.0'
   implementation 'androidx.camera:camera-extensions:1.6.0'
+  // Erevos's own QR scanner (ScanView.kt, #233/#234): zxing-cpp, ZXing's reader written anew in
+  // C++, quicker and surer with a dense or worn code, with its CameraX reader. Apache-2.0.
+  implementation 'io.github.zxing-cpp:android:3.1.1'
 }

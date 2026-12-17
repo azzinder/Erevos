@@ -911,7 +911,7 @@ a lê.
    toque em **Ler o código QR da outra pessoa** e tire uma foto do código QR na tela dela, ou em **De uma foto do
    código QR da outra pessoa** para uma captura de tela ou uma foto dele que ela tenha enviado. O Erevos o lê e a
    adiciona na hora. Num computador, no Sailfish OS e no app web, **Ler o código QR da outra pessoa** pede uma foto
-   dele; num iPhone ele também oferece a câmera. As conversas ocultas também têm esta página.
+   dele; num iPhone ele também oferece a câmera. No Android ele abre o leitor do próprio {=Erevos}: mantenha o código dentro do quadro e ele é lido assim que aparece, sem tirar foto nem abrir a câmera de outro app; o botão da luz ajuda no escuro. O mesmo leitor abre onde quer que o {=Erevos} peça para ler ou fotografar um código QR com a câmera. As conversas ocultas também têm esta página.
 7. **Meu link**, abaixo das três, é o código QR e o link de contato deste celular. Deixe o outro celular ler o código
    com a câmera, e depois abrir o link no {=Erevos}. A tela **Adicionar um contato** mostra o que ele contém: toque em
    **Adicionar à conversa** só se você mesmo o leu. **Adicionar e vincular a um dos meus contatos** também adiciona a

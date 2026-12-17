@@ -7,6 +7,7 @@ package expo.modules.erevoscontacts
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Rect
 import android.net.Uri
 import android.util.Base64
 import com.google.zxing.BarcodeFormat
@@ -20,26 +21,37 @@ import com.google.zxing.ResultMetadataType
 import com.google.zxing.common.GlobalHistogramBinarizer
 import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.qrcode.QRCodeReader
+import java.nio.ByteBuffer
+import java.nio.charset.CharacterCodingException
+import java.nio.charset.CodingErrorAction
+import zxingcpp.BarcodeReader as CppReader
 
 /**
  * The text of a QR code in a photo (a contact's vCard, taken or picked by the owner), read here
- * with ZXing: nothing leaves the phone. The photo is read at most 1600 points wide; a code that
- * does not read at first is tried with a plainer threshold, then light on dark. A card's barcode,
+ * with zxing-cpp (#234), and where it finds none with ZXing's Java reader as before: nothing leaves
+ * the phone. The photo is read at most 1600 points wide; a code that does not read at first is tried
+ * with a plainer threshold, then light on dark. A card's barcode,
  * of any kind (lib/collection-card.ts), is read the same way, by BarcodeReader: from a photo
  * picked, or from one Erevos's own camera took into memory, read there and written nowhere.
  */
 internal object QrReader {
   private const val MOST = 1600
 
-  fun read(context: Context, address: String): String? = decode(context, address)?.text
+  fun read(context: Context, address: String): String? {
+    val (width, height, pixels) = pixelsOf(context, address)
+    cppRead(width, height, pixels)?.let { return wordsOf(it.first, it.second) }
+    return decode(width, height, pixels)?.text
+  }
 
   /**
    * The bytes of a QR code in a photo, as written, base64 (a Matrix check's code is bytes, not
    * words): its byte segments, or null when it has none or no code.
    */
   fun readBytes(context: Context, address: String): String? {
+    val (width, height, pixels) = pixelsOf(context, address)
+    cppRead(width, height, pixels)?.let { return Base64.encodeToString(it.first, Base64.NO_WRAP) }
     @Suppress("UNCHECKED_CAST")
-    val segments = decode(context, address)?.resultMetadata?.get(ResultMetadataType.BYTE_SEGMENTS) as? List<ByteArray> ?: return null
+    val segments = decode(width, height, pixels)?.resultMetadata?.get(ResultMetadataType.BYTE_SEGMENTS) as? List<ByteArray> ?: return null
     val out = java.io.ByteArrayOutputStream()
     segments.forEach { out.write(it) }
     return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
@@ -60,8 +72,47 @@ internal object QrReader {
     return BarcodeReader.read(width, height, pixels)
   }
 
-  private fun decode(context: Context, address: String): Result? {
-    val (width, height, pixels) = pixelsOf(context, address)
+  /**
+   * The bytes of the QR code in these pixels as written, and zxing-cpp's words for them, or null
+   * when it finds none: each of its two thresholds is tried, light on dark too, smaller too.
+   */
+  private fun cppRead(width: Int, height: Int, pixels: IntArray): Pair<ByteArray, String?>? = runCatching {
+    val bitmap = Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888)
+    try {
+      val reader = CppReader(
+        CppReader.Options().apply {
+          formats = setOf(CppReader.Format.QR_CODE)
+          tryHarder = true
+          tryRotate = true
+          tryInvert = true
+          tryDownscale = true
+        },
+      )
+      for (way in listOf(CppReader.Binarizer.LOCAL_AVERAGE, CppReader.Binarizer.GLOBAL_HISTOGRAM)) {
+        reader.options.binarizer = way
+        for (found in reader.read(bitmap, Rect(0, 0, width, height), 0)) {
+          val bytes = found.bytes
+          if (found.error == null && bytes != null && bytes.isNotEmpty()) return@runCatching Pair(bytes, found.text)
+        }
+      }
+      null
+    } finally {
+      bitmap.recycle()
+    }
+  }.getOrNull()
+
+  // A code's words: its bytes as UTF-8, as Erevos writes its own, else zxing-cpp's words for them.
+  private fun wordsOf(bytes: ByteArray, made: String?): String = try {
+    Charsets.UTF_8.newDecoder()
+      .onMalformedInput(CodingErrorAction.REPORT)
+      .onUnmappableCharacter(CodingErrorAction.REPORT)
+      .decode(ByteBuffer.wrap(bytes))
+      .toString()
+  } catch (_: CharacterCodingException) {
+    made ?: ""
+  }
+
+  private fun decode(width: Int, height: Int, pixels: IntArray): Result? {
     val source: LuminanceSource = RGBLuminanceSource(width, height, pixels)
     // A code written in UTF-8 without saying so (as Erevos writes a vCard's) reads as UTF-8.
     val hints = mapOf(

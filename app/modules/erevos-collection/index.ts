@@ -295,3 +295,30 @@ export function cameraView(): ComponentType<CameraProps & { ref?: Ref<CameraHand
   }
   return cameraViewType;
 }
+
+/** A QR code Erevos's own scanner read (ScanView.kt): its words, its bytes as written (base64), and which one of how many it is (count 0: one alone). */
+export type ScanCode = { text: string; bytes: string; count: number; index: number; id: string };
+
+export type ScanProps = ViewProps & {
+  /** The light by the lens. */
+  torch: boolean;
+  /** The camera is open; `torch` says whether it has a light. */
+  onReady?: (event: { nativeEvent: { torch: boolean } }) => void;
+  /** The camera could not open, or stopped; `message` is English, never shown. */
+  onFail?: (event: { nativeEvent: { message: string } }) => void;
+  /** A code, each one once while the view lasts. */
+  onCode?: (event: { nativeEvent: ScanCode }) => void;
+};
+
+let scanViewType: ComponentType<ScanProps> | null | undefined;
+
+/** Erevos's own QR scanner (ScanView.kt, #233); null on the web, a computer, and builds before it. */
+export function scanView(): ComponentType<ScanProps> | null {
+  if (scanViewType !== undefined) return scanViewType;
+  try {
+    scanViewType = requireOptionalNativeModule('ErevosScan') ? requireNativeViewManager<ScanProps>('ErevosScan') : null;
+  } catch {
+    scanViewType = null;
+  }
+  return scanViewType;
+}

@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Erevos's own QR scanner** (Android): wherever Erevos asks you to scan a QR code with the camera (a contact,
+  a paper message, a backup's pieces, the VPN, an update, a Matrix check), its own scanner opens and reads the
+  code as soon as it sees it. No photo is taken or kept anywhere, and no other app's camera opens. It reads
+  with zxing-cpp, surer with a dense or worn code, and a photo of a code is read with it too.
 - **Words in place of a Java error when the VPN holds**: with «Never without the VPN» on and the app's VPN
   not connected, a search for a radio station in the Collection (and anything else that asks a server)
   showed a Java error about 127.0.0.1. It now says that nothing went out because the VPN is not connected,

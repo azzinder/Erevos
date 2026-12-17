@@ -344,4 +344,5 @@ export const collectionText: Record<string, string> = {
   "Timer": "Χρονόμετρο",
   "Brightness": "Φωτεινότητα",
   "Sound of the shutter": "Ήχος κλείστρου",
+  "Hold the code inside the frame. It is read as soon as it is seen; no photo is taken.": "Κράτα τον κωδικό μέσα στο πλαίσιο. Διαβάζεται μόλις φανεί· δεν βγαίνει καμία φωτογραφία.",
 };

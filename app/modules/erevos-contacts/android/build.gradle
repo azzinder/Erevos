@@ -21,4 +21,7 @@ dependencies {
   // Reading a QR code from a photo (QrReader.kt), and drawing a pass's barcode (Barcodes.kt):
   // ZXing's core, plain Java, nothing of Google Play.
   implementation 'com.google.zxing:core:3.5.3'
+  // Reading it first with zxing-cpp (#234), ZXing's reader written anew in C++: surer with a dense
+  // or worn code. ZXing's own stays for what it does not find, and to draw. Apache-2.0.
+  implementation 'io.github.zxing-cpp:android:3.1.1'
 }
