@@ -95,6 +95,9 @@ import { HAS_LINKS, HAS_RADIO } from '../lib/radio';
 import { MAX_NOTE_TEXT } from '../lock/myself-data';
 import { findNotes } from '../lib/note-text';
 import { onReceived } from '../lib/receiver';
+import { partsOf, personRows } from '../lib/person-thread';
+import { loadPlace, onSealedChange, spacePlace } from '../lib/sealed-contacts';
+import type { OtherLink } from '../lock/contacts-data';
 import { spaceChats } from '../lib/space-chats';
 import { groupMemberSaid, publicMemberName, spaceGroups } from '../lib/space-groups';
 import { arrangeRows, dueTrash, emptyTrash, onSmsOrderChanged, sortSms } from '../lib/sms-folders';
@@ -453,7 +456,7 @@ function Home() {
   );
   /** On a wide screen, a chat of any kind opens in the pane; an invitation, or anything else, as its own screen. */
   const openOf = (row: InboxRow): (() => void) | undefined => {
-    if (!split || row.invited) return undefined;
+    if (!split || row.invited || row.person) return undefined;
     if (!row.sms && !row.network && /^[0-9a-f]{64}$/.test(row.identity)) {
       return () => {
         setPaneRoute(null);
@@ -483,6 +486,17 @@ function Home() {
   };
   // A row marked not read by hand (#145) loses its mark as it is opened from the list.
   const openMarked = (row: InboxRow): (() => void) | undefined => {
+    // One person's row (#245) opens their one view, which shows every message of theirs: each of
+    // their chats is read as it opens, and loses its mark.
+    if (row.person) {
+      const place = listPlace;
+      const parts = row.person.rows;
+      return () => {
+        if (place) for (const part of parts) if (row.marked) void markUnread(place, part.identity, false).catch(() => undefined);
+        void readRows(toRead(parts), { sms: smsListed.current, onOwnRead: () => reload.current() }).then(() => reload.current(), () => undefined);
+        router.push(rowHref(row) as Href);
+      };
+    }
     const open = openOf(row);
     if (!row.marked || !listPlace) return open;
     const place = listPlace;
@@ -841,6 +855,30 @@ function Home() {
   const xmpp = modules.has('xmpp') ? xmppNow().state : null;
   const nostrAccount = nostrDmNow();
   const nostr = modules.has('nostr') ? nostrAccount.state : null;
+  // The space's chats joined to one person (lib/person-links.ts): never a hidden place's.
+  // Read again as a space opens: one open after home was drawn, or another after the lock.
+  const linksSpace = openSpace()?.space ?? null;
+  const [personLinks, setPersonLinks] = useState<OtherLink[]>([]);
+  useEffect(() => {
+    let live = true;
+    setPersonLinks([]);
+    const read = () => {
+      // With no space open (closing, or at the lock), nothing is read: it throws.
+      let place;
+      try {
+        place = spacePlace();
+      } catch {
+        return;
+      }
+      void loadPlace(place).then((data) => live && setPersonLinks(data.others), () => undefined);
+    };
+    read();
+    const stop = onSealedChange(read);
+    return () => {
+      live = false;
+      stop();
+    };
+  }, [linksSpace]);
   const mergedRows = useMemo(() => {
     if (!rows) return rows;
     // Made slowly, it is noted with how many rows (lib/debug-log.ts slowStep).
@@ -850,9 +888,11 @@ function Home() {
     if (matrix) all = mergeRows(all, matrixInboxRows(matrix));
     if (xmpp) all = mergeRows(all, xmppInboxRows(xmpp));
     if (nostr) all = mergeRows(all, nostrInboxRows(nostr));
+    // One person's chats of every network, joined by hand (#141), are one row (#245).
+    if (personLinks.length) all = personRows(all, personLinks);
     making({ rows: all.length });
     return all;
-  }, [rows, modules, matrix, matrixTick, xmpp, xmppTick, nostr, nostrTick]);
+  }, [rows, modules, matrix, matrixTick, xmpp, xmppTick, nostr, nostrTick, personLinks]);
   // The space's order of its chats (lib/chat-list.ts): pinned ones at the top of the list, archived
   // ones out of it, under Archived with the archived SMS conversations, until a message comes from them.
   const here = openSpace();
@@ -1316,9 +1356,16 @@ function Home() {
   function readMarkOf(item: InboxRow): { label: string; run: () => void } | null {
     if (!listPlace || item.invited) return null;
     if (toRead([item]).length > 0) return { label: t('Mark as read'), run: () => swipeRead(item) };
-    if (item.marked) return { label: t('Mark as read'), run: () => void markUnread(listPlace, item.identity, false).catch(() => undefined) };
+    if (item.marked) return { label: t('Mark as read'), run: () => markEach(item, false) };
     if (item.sms || item.locked) return null;
-    return { label: t('Mark as not read'), run: () => void markUnread(listPlace, item.identity, true, item.at).catch(() => undefined) };
+    return { label: t('Mark as not read'), run: () => markEach(item, true) };
+  }
+
+  /** Marks a row not read by hand, or no longer: one person's row (#245), each of their chats. */
+  function markEach(item: InboxRow, on: boolean) {
+    if (!listPlace) return;
+    const place = listPlace;
+    for (const part of partsOf(item)) void markUnread(place, part.identity, on, on ? item.at : undefined).catch(() => undefined);
   }
 
   function swipeRead(item: InboxRow) {
@@ -1352,7 +1399,7 @@ function Home() {
     mute: (row) => listPlace && muteRow(row, listPlace, 'space', () => reload.current()),
     archive: (row) => listPlace && archiveSwiped(listPlace, row),
     read: (row) => swipeRead(row),
-    unread: (row, on) => listPlace && void markUnread(listPlace, row.identity, on, on ? row.at : undefined).catch(() => undefined),
+    unread: (row, on) => markEach(row, on),
   };
 
   const pinned = messagesOn || erevosOn ? (
@@ -2063,7 +2110,7 @@ const HomeChatRow = memo(
           onRead={toRead([row]).length > 0 ? () => acts.current.read(row) : marked ? () => void acts.current.unread(row, false) : null}
           onUnread={place && !row.sms && !row.marked && !row.locked ? () => void acts.current.unread(row, true) : null}
         >
-          <ChatRow row={row} now={now} online={online} onLong={() => acts.current.chatLong(row)} onOpen={opens || marked ? () => (acts.current.openMarked(row) ?? (() => router.push(rowHref(row) as Href)))() : undefined} />
+          <ChatRow row={row} now={now} online={online} onLong={() => acts.current.chatLong(row)} onOpen={opens || marked || row.person ? () => (acts.current.openMarked(row) ?? (() => router.push(rowHref(row) as Href)))() : undefined} />
         </SwipeRow>
       </Rise>
     );

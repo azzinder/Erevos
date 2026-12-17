@@ -42,6 +42,22 @@ export function arrangeChats(rows: readonly InboxRow[], data: ChatListData): Arr
   const archived: InboxRow[] = [];
   const back: string[] = [];
   for (const row of rows) {
+    if (row.person) {
+      // One person's chats as one row (#245): archived while each of them is and none came back;
+      // pinned, or marked not read, if any of them is.
+      const parts = row.person.rows;
+      const kept = parts.map((part) => marks.get(part.identity));
+      if (kept.every((mark, i) => mark && !cameBack(parts[i], mark))) {
+        archived.push(row);
+        continue;
+      }
+      kept.forEach((mark, i) => mark && cameBack(parts[i], mark) && back.push(mark.id));
+      const pinned = !!row.pinned || parts.some((part) => pins.has(part.identity));
+      const marked = parts.map((part) => unreadMarks.get(part.identity)).find((mark) => !!mark);
+      const shown = { ...row, ...(pinned ? { pinned: true } : {}), ...(marked && row.unread === 0 && row.at <= marked.at ? { marked: true } : {}) };
+      (pinned ? top : row.low ? end : middle).push(shown);
+      continue;
+    }
     const mark = row.sms ? undefined : marks.get(row.identity);
     if (mark && !cameBack(row, mark)) {
       archived.push(row);
@@ -172,7 +188,8 @@ export function inFolder<R extends { identity: string }>(rows: R[], data: ChatLi
   const folder = index === null ? undefined : data?.folders?.[index];
   if (!folder) return rows;
   const ids = new Set(folder.ids);
-  return rows.filter((row) => ids.has(row.identity));
+  // One person's row (#245) is in a folder that has any chat of theirs.
+  return rows.filter((row) => ids.has(row.identity) || !!(row as { person?: { rows: { identity: string }[] } }).person?.rows.some((part) => ids.has(part.identity)));
 }
 
 /**

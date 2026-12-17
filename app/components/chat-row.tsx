@@ -36,6 +36,8 @@ export function rowHref(row: InboxRow, hidden = false): string {
   // What makes a network's screen the hidden place's own: after its other parameters, or alone.
   const place = hidden ? '&hidden=1' : '';
   const placeOnly = hidden ? '?hidden=1' : '';
+  // One person's chats as one row (#245) open as one view; never a hidden place's, which joins none.
+  if (row.person && !hidden) return `/person-chat?key=${encodeURIComponent(row.person.keys[0])}&name=${encodeURIComponent(row.name)}`;
   return row.sms
     ? `/sms?to=${encodeURIComponent(row.sms)}`
     : row.network === 'matrix'
@@ -58,9 +60,11 @@ export function rowShape(row: InboxRow, look: Pick<Look, 'personShape' | 'groupS
   return row.identity.startsWith('group:') ? look.groupShape : look.personShape;
 }
 
-/** The small sign at the corner of a row's picture (#200): the network of a chat that is not Erevos's own. */
-export function rowSign(row: Pick<InboxRow, 'sms' | 'network'>): string | null {
+/** The small sign at the corner of a row's picture (#200): the network of a chat that is not Erevos's own, or of one person's last message. */
+export function rowSign(row: Pick<InboxRow, 'sms' | 'network' | 'person'>): string | null {
   if (row.sms) return 'SMS';
+  // One person's row whose last message is Erevos's own says so, beside the others of its networks (#245).
+  if (row.person && !row.network) return 'Erevos';
   return row.network === 'matrix' ? '[m]' : row.network === 'xmpp' ? 'xmpp' : row.network === 'nostr' ? 'nostr' : null;
 }
 

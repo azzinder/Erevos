@@ -12,6 +12,12 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **One chat per person** (home): chats you joined to one person, of Erevos, Matrix, XMPP or Nostr, are one
+  row on home, the one that moved last, with the sign of its network; pin, archive, mute and mark it, and each
+  of their chats goes with it. Opened, every message of theirs shows in one place with its network, and their
+  chats are read. **Send** sends a text straight, by the network of their last message or the one you tap;
+  files, voice and answers stay in each chat. A chat locked with its own PIN stays apart and out of the view;
+  a hidden place's chats are never joined.
 - **Check notifications** (web app and iPhone, Settings → Notifications → Notifications while closed): gives
   your server the push address again for the space, its contacts and its groups, and says whether this device allows
   notifications, has a push address, and how many your server took, never the address. Notifications also mend

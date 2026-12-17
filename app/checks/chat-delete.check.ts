@@ -19,7 +19,7 @@ const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.ur
 test('a chat held down offers Delete messages, never for one locked with a PIN', () => {
   const actions = read('components/chat-actions.tsx');
   assert.match(actions, /t\('Delete messages'\)/);
-  assert.match(actions, /if \(!row\.locked && \(\(kind === 'contact' && \(onDeleteContact \|\| place\.pocket === undefined\)\) \|\| kind === 'group'\)\) rows\.push\(\{ label: t\('Delete messages'\)/);
+  assert.match(actions, /if \(!row\.locked && !row\.person && \(\(kind === 'contact' && \(onDeleteContact \|\| place\.pocket === undefined\)\) \|\| kind === 'group'\)\) rows\.push\(\{ label: t\('Delete messages'\)/);
   assert.match(actions, /groups\.clearHere\(id\)/);
   // A group's is asked first.
   assert.ok(actions.indexOf('await confirm(') < actions.indexOf('groups.clearHere(id)'));

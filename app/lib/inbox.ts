@@ -99,6 +99,8 @@ export type InboxRow = {
   picture?: string;
   /** An Erevos contact this phone checked in person (lib/e2e.ts verifiedAt), for the People map's card. */
   verified?: true;
+  /** One person's chats of every network as this one row (#245, lib/person-thread.ts personRows): their names for joins and their own rows, newest first, and the network of the last message. */
+  person?: { keys: string[]; via: string; rows: InboxRow[] };
 };
 
 const PREFIX = 'contact:';

@@ -140,38 +140,48 @@ async function clearGroup(row: InboxRow, id: string, place: ChatListPlace): Prom
  * `data`: the list's order as read; `pinned`: whether it was pinned, to pin it again on Undo.
  */
 export function archiveRow(place: ChatListPlace, row: InboxRow, data: ChatListData, undo: boolean, pinned: boolean): void {
-  const id = row.identity;
-  const archived = isArchived(data, id);
-  const was = data.archived.find((mark) => mark.id === id)?.at ?? 0;
-  archiveChat(place, id, !archived)
+  // One person's row (#245) is each of their chats: archived when all are, and each goes with it.
+  const ids = idsOf(row);
+  const archived = ids.every((id) => isArchived(data, id));
+  const was = new Map(ids.map((id) => [id, data.archived.find((mark) => mark.id === id)?.at ?? 0]));
+  const each = (run: (id: string) => Promise<unknown>) => ids.reduce<Promise<unknown>>((done, id) => done.then(() => run(id)), Promise.resolve());
+  each((id) => archiveChat(place, id, !archived))
     .then(() => {
       if (!undo) return;
       offerUndo(
         archived
-          ? { text: t('Back in the list.'), undo: () => archiveChat(place, id, true, was || Date.now()) }
+          ? { text: t('Back in the list.'), undo: () => each((id) => archiveChat(place, id, true, was.get(id) || Date.now())) }
           : {
               text: t('Archived. A new message from them brings it back.'),
-              undo: async () => {
-                await archiveChat(place, id, false);
-                if (pinned) await pinChat(place, id, true);
-              },
+              undo: () =>
+                each(async (id) => {
+                  await archiveChat(place, id, false);
+                  if (pinned) await pinChat(place, id, true);
+                }),
             },
       );
     })
     .catch(notDone);
 }
 
+/** The chats a row of the list stands for, by identity: one person's every chat (#245), or its own. */
+const idsOf = (row: InboxRow): string[] => (row.person ? row.person.rows.map((part) => part.identity) : [row.identity]);
+
 /** The same from a row swiped, which has not read the list's order: it reads it first. */
 export function archiveSwiped(place: ChatListPlace, row: InboxRow): void {
-  const matrix = row.network === 'matrix';
+  const matrix = row.network === 'matrix' && !row.person;
   chatListOf(place)
-    .then((data) => archiveRow(place, row, data, true, !matrix && isPinnedHere(data, row.identity)))
+    .then((data) => archiveRow(place, row, data, true, !matrix && idsOf(row).some((id) => isPinnedHere(data, id))))
     .catch(notDone);
 }
 
 /** Mutes a chat, or lets it sound again; `onChanged` for its row to show it. */
 export function muteRow(row: InboxRow, place: ChatListPlace, where: NetworkWhere, onChanged?: () => void): void {
-  muteChat(row, !row.muted, place, where)
+  // One person's row (#245): each of their chats, muted or not as the row is told.
+  const on = !row.muted;
+  const parts = row.person ? row.person.rows : [row];
+  parts
+    .reduce<Promise<void>>((done, part) => done.then(() => muteChat(part, on, place, where)), Promise.resolve())
     .then(() => onChanged?.())
     .catch(notDone);
 }
@@ -221,10 +231,12 @@ export function ChatActions({ target, place, where, undo = false, onClose, onCha
   if (!target || !place) return null;
   const row = target;
   const id = row.identity;
-  const matrixRoom = row.network === 'matrix' ? id.slice('matrix:'.length) : null;
+  // One person's row (#245) stands for each of their chats, pinned here, never as a Matrix favourite.
+  const ids = idsOf(row);
+  const matrixRoom = row.network === 'matrix' && !row.person ? id.slice('matrix:'.length) : null;
   // A Matrix room is pinned as our favourite; the others here.
-  const pinned = matrixRoom ? !!row.pinned : !!data && isPinnedHere(data, id);
-  const archived = !!data && isArchived(data, id);
+  const pinned = matrixRoom ? !!row.pinned : !!data && ids.some((one) => isPinnedHere(data, one));
+  const archived = !!data && ids.every((one) => isArchived(data, one));
 
   function pin() {
     onClose();
@@ -232,7 +244,8 @@ export function ChatActions({ target, place, where, undo = false, onClose, onCha
       onAccount(where, () => matrixTag(matrixRoom, pinned ? null : 'favourite')).catch(notDone);
       return;
     }
-    pinChat(place!, id, !pinned)
+    ids
+      .reduce<Promise<boolean>>((all, one) => all.then(async (fine) => (await pinChat(place!, one, !pinned)) && fine), Promise.resolve(true))
       .then((done) => {
         if (!done) throw new Error(t('At most {n} conversations stay pinned. Unpin one first.', { n: MAX_CHAT_PINS }));
       })
@@ -277,7 +290,8 @@ export function ChatActions({ target, place, where, undo = false, onClose, onCha
   }
   // Folders (#188): any chat of the list but an SMS conversation, whose order is the SMS's own.
   // Home's alone: the hidden chats' list has no chips to show them.
-  if (!row.sms && !row.locked && place.pocket === undefined) rows.push({ label: t('Folders…'), run: () => setFolderOf(row) });
+  // One person's row (#245): their chats keep their own folders, chosen in each chat's own row.
+  if (!row.sms && !row.locked && !row.person && place.pocket === undefined) rows.push({ label: t('Folders…'), run: () => setFolderOf(row) });
   if (readMark) {
     const mark = readMark;
     rows.push({
@@ -290,7 +304,8 @@ export function ChatActions({ target, place, where, undo = false, onClose, onCha
   }
   if (canNotifyChats) rows.push({ label: row.muted ? t('Unmute this chat') : t('Mute this chat'), run: mute });
   const kind = kindOf(row).kind;
-  if (!row.locked && ((kind === 'contact' && (onDeleteContact || place.pocket === undefined)) || kind === 'group')) rows.push({ label: t('Delete messages'), run: deleteMessages, danger: true });
+  // One person's row (#245) deletes nothing: it stands for several chats, each deleted in its own.
+  if (!row.locked && !row.person && ((kind === 'contact' && (onDeleteContact || place.pocket === undefined)) || kind === 'group')) rows.push({ label: t('Delete messages'), run: deleteMessages, danger: true });
 
   return (
     <Sheet visible onClose={onClose} title={shownName(row)}>

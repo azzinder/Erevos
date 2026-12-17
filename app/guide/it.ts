@@ -3748,6 +3748,14 @@ blocco di Erevos: con una password, appena l’hai inserita.
   un’altra. **Non è** lo annulla.
   Una chat già unita a qualcun altro mostra, prima di scegliere, cosa arriva con lei; **Non è** restituisce le due
   persone com’erano. Senza un’altra rete attiva, attivane una in **Moduli**.
+- [+] **Una chat per persona:** le chat unite a una persona appaiono nella home come una sola riga, quella che si è
+  mossa per ultima, con il segno della sua rete sull’immagine; fissare, archiviare, silenziare e segnare valgono per
+  ogni sua chat. Toccala, e ogni suo messaggio, di ogni rete, appare in un unico posto, ciascuno con la sua rete
+  sopra, e le sue chat risultano lette. **Passa da** dice da quale rete passa ciò che scrivi: quella del suo ultimo
+  messaggio, e un tocco la cambia. **Invia** invia il testo lì, come fa quella chat; file, messaggi vocali e risposte
+  li invii in ogni chat, che si apre con un tocco su un messaggio. Se da qui non parte, si apre la sua chat con le tue
+  parole. Una chat bloccata con un PIN proprio resta una riga a sé e fuori dalla vista unica, e le chat di un posto
+  nascosto non vengono mai unite.
 - **Nuovo contatto** e **Modifica:** nome e cognome, azienda e qualifica, tutti i numeri, le email e gli indirizzi che
   ti servono, ognuno con il suo tipo (**Cellulare**, **Casa**, **Lavoro**, **Altro**), un compleanno (giorno/mese/anno,
   o giorno/mese) e una nota. Un nuovo contatto viene salvato **Solo su questo telefono**, o in un account con cui il

@@ -43,7 +43,7 @@ import { xmppRead } from './xmpp-store';
 // (lib/background.ts) and the number on Erevos's icon (lib/icon-number.ts) count them no more.
 
 /** A row of a list of chats, as marking it read needs it (lib/inbox.ts InboxRow). */
-export type ReadRow = Pick<InboxRow, 'identity' | 'sms' | 'unread'> & Partial<Pick<InboxRow, 'lastSms' | 'network' | 'invited'>>;
+export type ReadRow = Pick<InboxRow, 'identity' | 'sms' | 'unread'> & Partial<Pick<InboxRow, 'lastSms' | 'network' | 'invited' | 'person'>>;
 
 /** The rows with messages not read: an invitation, which counts as one, is no chat to read. */
 export function toRead<Row extends ReadRow>(rows: readonly Row[]): Row[] {
@@ -153,7 +153,8 @@ async function each<T>(list: readonly T[], read: (item: T) => Promise<unknown>):
  * The kinds go side by side, so a network that answers slowly holds up no other.
  */
 export async function readAll(rows: readonly ReadRow[], { sms = [], onOwnRead, ways = APP_WAYS, now = Date.now() }: ReadAllOptions = {}): Promise<ReadAllDone> {
-  const kinds = toRead(rows).map(kindOf);
+  // One person's row (#245) is each of their chats with messages not read.
+  const kinds = toRead(toRead(rows).flatMap((row): ReadRow[] => row.person?.rows ?? [row])).map(kindOf);
   const of = <K extends ReadKind['kind']>(kind: K) => kinds.filter((k): k is Extract<ReadKind, { kind: K }> => k.kind === kind);
   const contacts = of('contact').map((k) => k.identity);
   const listed = of('sms').map((k) => k.address);

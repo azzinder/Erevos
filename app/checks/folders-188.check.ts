@@ -36,7 +36,7 @@ test('#188: home shows the chips and filters by them; a chat\'s menu fills them,
   assert.match(index, /return inFolder\(found\.filter\(\(row\) => showsIn\(row, show\)\), listData, folderOn\);/);
   assert.match(index, /<FolderChips data=\{listData\}/);
   const actions = read('components/chat-actions.tsx');
-  assert.match(actions, /if \(!row\.sms && !row\.locked && place\.pocket === undefined\) rows\.push\(\{ label: t\('Folders…'\)/);
+  assert.match(actions, /if \(!row\.sms && !row\.locked && !row\.person && place\.pocket === undefined\) rows\.push\(\{ label: t\('Folders…'\)/);
   const list = read('lib/chat-list.ts');
   assert.match(list, /\(data\.folders \?\? \[\]\)\.map\(\(f\) => \(\{ \.\.\.f, ids: f\.ids\.filter\(\(x\) => x !== id\) \}\)\)/);
 });

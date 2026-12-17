@@ -326,7 +326,8 @@ test('#215: on a computer every chat opens in the pane beside the list, and back
   assert.deepEqual(paneRouteOf('/group?id=abc'), { path: '/group', params: { id: 'abc' } });
   assert.equal(paneRouteOf('/matrix'), null); // an invitation keeps its own screen
   const home = read('app/index.tsx');
-  assert.match(home, /if \(!split \|\| row\.invited\) return undefined;/);
+  // One person's row (#245) opens its one view, not a pane.
+  assert.match(home, /if \(!split \|\| row\.invited \|\| row\.person\) return undefined;/);
   assert.match(home, /const route = paneRouteOf\(rowHref\(row\)\);/);
   // The SMS rows too, read as they are tapped (HomeChatRow, rowActs).
   assert.match(home, /open: \(row\) => openOf\(row\),/);

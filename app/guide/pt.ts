@@ -3713,6 +3713,14 @@ Erevos: com uma senha, depois de você digitá-la.
   nada é enviado por uma rede para outra. **Não é** desfaz.
   Uma conversa já junta a outra pessoa mostra, antes de escolher, o que vem junto; **Não é** devolve as duas pessoas
   como estavam. Sem outra rede ativa, ative uma em **Módulos**.
+- [+] **Uma conversa por pessoa:** as conversas juntadas a uma pessoa aparecem no início como uma só linha, a que se
+  moveu por último, com o sinal da sua rede na imagem; fixar, arquivar, silenciar e marcar valem para cada conversa
+  dela. Toque nela, e cada mensagem dessa pessoa, de cada rede, aparece em um só lugar, cada uma com sua rede acima, e
+  as conversas dela ficam lidas. **Vai por** diz por qual rede vai o que você escreve: a da última mensagem dela, e um
+  toque nela a muda. **Enviar** envia o texto lá, como essa conversa faz; arquivos, mensagens de voz e respostas você
+  envia em cada conversa, que abre com um toque em uma mensagem. Se não der para enviar daqui, a própria conversa abre
+  com suas palavras. Uma conversa trancada com o próprio PIN continua sendo uma linha à parte e fora da vista única, e
+  as conversas de um lugar oculto nunca são juntadas.
 - **Novo contato** e **Editar:** nome e sobrenome, empresa e cargo, quantos números, e-mails e endereços você
   precisar, cada um com o seu tipo (**Celular**, **Casa**, **Trabalho**, **Outro**), um aniversário (dia/mês/ano, ou
   dia/mês) e uma nota. Um contato novo fica guardado **Só neste celular**, ou numa conta com a qual o celular

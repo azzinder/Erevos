@@ -3947,6 +3947,14 @@ Sperre von Erevos öffnet: mit Passwort, sobald du es eingibst.
   Schlüssel, prüfe sie also in diesem Chat; nichts geht über ein Netz für ein anderes. **Nicht sie** hebt es auf.
   Ein Chat, der schon mit jemand anderem verbunden ist, zeigt vor der Wahl, was mitkommt; **Nicht sie** gibt beide
   Personen zurück, wie sie waren. Ist kein anderes Netzwerk an, schalte eins unter **Module** ein.
+- [+] **Ein Chat pro Person:** Chats, die du mit einer Person verbunden hast, zeigen sich auf der Startseite als eine
+  Zeile, die zuletzt bewegte, mit dem Zeichen ihres Netzes am Bild; Anheften, Archivieren, Stummschalten und Markieren
+  gelten für jeden ihrer Chats. Tippe darauf, und jede Nachricht dieser Person, aus jedem Netz, zeigt sich an einem
+  Ort, jede mit ihrem Netz darüber, und ihre Chats sind gelesen. **Geht über** nennt das Netz, über das geht, was du
+  schreibst: das ihrer letzten Nachricht, und ein Tippen darauf ändert es. **Senden** sendet den Text dort, wie dieser
+  Chat es tut; Dateien, Sprachnachrichten und Antworten sendest du im Chat selbst, den ein Tippen auf eine Nachricht
+  öffnet. Geht es von hier nicht, öffnet sich der eigene Chat mit deinen Worten. Ein Chat mit eigener PIN bleibt eine
+  eigene Zeile und außerhalb der einen Ansicht, und die Chats eines versteckten Ortes werden nie verbunden.
 - **Neuer Kontakt** und **Bearbeiten:** Vor- und Nachname, Firma und Position, so viele Nummern, E-Mail-Adressen und
   Adressen, wie du brauchst, jede mit ihrer Art (**Mobil**, **Privat**, **Geschäftlich**, **Andere**), ein Geburtstag
   (Tag/Monat/Jahr oder Tag/Monat) und eine Notiz. Ein neuer Kontakt wird **Nur auf diesem Telefon** gespeichert oder in

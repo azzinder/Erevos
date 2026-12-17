@@ -3549,6 +3549,14 @@ upišete.
   jednom mrežom za drugu. **Nije** to poništava.
   Razgovor već spojen s nekim drugim pokazuje, pre izbora, šta dolazi s njim; **Nije** vraća obe osobe kakve su bile.
   Bez druge uključene mreže, uključi jednu u **Moduli**.
+- [+] **Jedan razgovor po osobi:** razgovori spojeni s jednom osobom vide se na početku kao jedan red, onaj koji se
+  posljednji pomaknuo, sa znakom svoje mreže na slici; prikačivanje, arhiviranje, utišavanje i označavanje važe za
+  svaki njen razgovor. Dodirni ga, i svaka njena poruka, iz svake mreže, vidi se na jednom mjestu, svaka sa svojom
+  mrežom iznad, a njeni razgovori su pročitani. **Ide preko** kaže preko koje mreže ide ono što pišeš: one njene
+  posljednje poruke, a dodir na nju je mijenja. **Pošalji** šalje tekst tamo, kao što taj razgovor šalje; datoteke,
+  glasovne poruke i odgovore šalješ u svakom razgovoru, koji se otvara dodirom na poruku. Ako ne može otići odavde,
+  otvara se njen razgovor s tvojim riječima. Razgovor zaključan vlastitim PIN-om ostaje svoj red i izvan jednog
+  prikaza, a razgovori skrivenog mjesta nikad se ne spajaju.
 - **Novi kontakt** i **Uredi:** ime i prezime, firma i radno mjesto, onoliko brojeva, e-mail adresa i adresa koliko
   vam treba, svaki sa svojom vrstom (**Mobilni**, **Kuća**, **Posao**, **Ostalo**), rođendan (dan/mjesec/godina, ili
   dan/mjesec) i bilješka. Novi kontakt čuva se **Samo na ovom telefonu** ili na nalogu s kojim telefon sinhronizuje

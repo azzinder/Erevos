@@ -3916,6 +3916,15 @@ derrière le verrou d’Erevos : avec un mot de passe, une fois que tu l’as ta
   l’annule.
   Une discussion déjà jointe à quelqu’un d’autre montre, avant le choix, ce qui vient avec ; **Pas elle** rend les
   deux personnes comme elles étaient. Sans autre réseau actif, active-en un dans **Modules**.
+- [+] **Une discussion par personne :** les discussions jointes à une personne s’affichent sur l’accueil en une seule
+  ligne, celle qui a bougé en dernier, avec le signe de son réseau sur l’image ; épingler, archiver, mettre en
+  sourdine et marquer valent pour chacune de ses discussions. Touchez-la, et chaque message de cette personne, de
+  chaque réseau, s’affiche au même endroit, chacun avec son réseau au-dessus, et ses discussions sont lues. **Passe
+  par** indique le réseau par lequel part ce que vous écrivez : celui de son dernier message, et une touche dessus le
+  change. **Envoyer** envoie le texte là, comme cette discussion le fait ; fichiers, messages vocaux et réponses
+  s’envoient dans chaque discussion, qu’une touche sur un message ouvre. Si l’envoi d’ici ne marche pas, sa propre
+  discussion s’ouvre avec vos mots. Une discussion verrouillée par son propre PIN reste sa propre ligne et hors de la
+  vue unique, et les discussions d’un lieu caché ne sont jamais jointes.
 - **Nouveau contact** et **Modifier** : prénom et nom, entreprise et poste, autant de numéros, d’e-mails et d’adresses
   qu’il te faut, chacun avec son type (**Mobile**, **Domicile**, **Travail**, **Autre**), un anniversaire
   (jour/mois/année, ou jour/mois) et une note. Un nouveau contact est gardé **Seulement sur ce téléphone**, ou dans un
