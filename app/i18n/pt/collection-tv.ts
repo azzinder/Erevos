@@ -52,4 +52,12 @@ export const collectionTv: Record<string, string> = {
   "In TV, each channel’s logo is fetched from its server through Tor, so it does not see this device’s IP address. Otherwise a TV icon shows.": "Em TV, o logotipo de cada canal é buscado no servidor dele pelo Tor, que assim não vê o endereço IP deste aparelho. Senão, aparece um ícone de TV.",
   "iptv-org (github.com/iptv-org/iptv) is a public list of free channels. Its list is fetched through Tor, so its server does not see this device’s IP address.": "O iptv-org (github.com/iptv-org/iptv) é uma lista pública de canais gratuitos. A lista dele é buscada pelo Tor, então o servidor dele não vê o endereço IP deste aparelho.",
   "Only https links: Erevos opens no plain http. The list (.m3u) is read once, now, through Tor, and each channel in it with an https link is added, with its group and logo. The list’s server does not see this device’s IP address.": "Só links https: o Erevos não abre http simples. A lista (.m3u) é lida uma vez, agora, pelo Tor, e cada canal dela com link https é adicionado, com seu grupo e logotipo. O servidor da lista não vê o endereço IP deste aparelho.",
+  "On a TV": "Na TV",
+  "The TV gets this file decrypted, over this Wi-Fi: whoever uses the TV, or can see this network, may see it. Erevos gives it only to the TV you choose, and only until you stop.": "A TV recebe este arquivo descriptografado, por esta rede Wi-Fi: quem usa a TV, ou consegue ver esta rede, pode vê-lo. O Erevos o entrega só à TV que você escolher, e só até você parar.",
+  "On {name}": "Na {name}",
+  "Look for TVs": "Procurar TVs",
+  "No TV answered. A TV that plays from the network (DLNA) must be on, on the same Wi-Fi as this phone.": "Nenhuma TV respondeu. Uma TV que reproduz pela rede (DLNA) precisa estar ligada, na mesma rede Wi-Fi que este celular.",
+  "That TV is no longer found. Look for TVs again.": "Essa TV não é mais encontrada. Procure TVs de novo.",
+  "The TV did not answer. Check that it is on, on the same Wi-Fi as this phone.": "A TV não respondeu. Confira se ela está ligada, na mesma rede Wi-Fi que este celular.",
+  "The TV did not take it. It may not play this kind of file.": "A TV não aceitou. Talvez ela não reproduza este tipo de arquivo.",
 };

@@ -9,9 +9,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fileSize } from '../lib/attachments';
 import { MOST_IN_MEMORY, onCollectionMemoryDropped, openItemUri, releaseMemoryUri } from '../lib/collection-memory';
 import { CAN_OPEN_WITH } from '../lib/collection-out';
+import { canCast } from '../lib/collection-cast';
 import { itemPlace } from '../lib/collection-export';
 import { CAN_PLAY, playItems, playingFile, usePlayer } from '../lib/collection-play';
-import { fileLook, isText, MOST_TEXT, playKind, playListOf, tabOf } from '../lib/collection-view';
+import { castType, fileLook, isText, MOST_TEXT, playKind, playListOf, tabOf } from '../lib/collection-view';
 import { type Card } from '../lib/collection-card';
 import { utf8Decode } from '../lib/crypto';
 import { locale, t } from '../lib/i18n';
@@ -27,7 +28,8 @@ import { CollectionPass } from './collection-pass';
 import { CollectionPdf } from './collection-pdf';
 import { NowPlayingScreen } from './collection-now-playing';
 import { PlayerControls, VideoScreen } from './collection-player';
-import { BackIcon, ChevronIcon, DownloadIcon, FileIcon, InfoIcon, PencilIcon, SendIcon, TrashIcon } from './icons';
+import { CastSheet } from './cast-sheet';
+import { BackIcon, ChevronIcon, DownloadIcon, FileIcon, InfoIcon, PencilIcon, SendIcon, TrashIcon, TvIcon } from './icons';
 import { Button, Sheet, Text } from './ui';
 import { ScreenModal } from './behind-lock';
 
@@ -93,6 +95,8 @@ export function CollectionViewer({ items, start, canSend, onClose, onSend, onSav
   const [index, setIndex] = useState(start ?? 0);
   const [bars, setBars] = useState(true);
   const [info, setInfo] = useState(false);
+  // On a TV (#244): the file given to a TV of the same Wi-Fi, Android only.
+  const [casting, setCasting] = useState<CollectionItem | null>(null);
   const [video, setVideo] = useState(false);
   const [nowPlaying, setNowPlaying] = useState(false);
   const [playNote, setPlayNote] = useState('');
@@ -326,11 +330,13 @@ export function CollectionViewer({ items, start, canSend, onClose, onSend, onSav
               {canSend ? act(<SendIcon color={ink} cut={photo ? '#000000' : colors.sheet} size={22} />, t('Send to a chat'), () => onSend(item)) : null}
               {act(<DownloadIcon color={ink} size={22} />, DESK ? t('Save to the computer') : BROWSER ? t('Save to this device') : t('Save to phone'), () => onSave(item))}
               {photo && onEdit ? act(<PencilIcon color={ink} size={22} />, t('Edit'), () => onEdit(item)) : null}
+              {!DESK && canCast() && castType(item) ? act(<TvIcon color={ink} size={22} />, t('On a TV'), () => setCasting(item)) : null}
               {act(<InfoIcon color={ink} size={22} />, t('Information'), () => setInfo(true))}
               {act(<TrashIcon color={colors.danger} size={22} />, t('Delete'), () => onDelete(item), true)}
             </View>
           ) : null}
           <VideoScreen visible={video} onClose={() => setVideo(false)} />
+          <CastSheet item={casting} onClose={() => setCasting(null)} whenHere={(file) => whenHere(file, () => undefined)} />
           <NowPlayingScreen visible={nowPlaying} onClose={() => setNowPlaying(false)} />
           <Sheet visible={info} onClose={() => setInfo(false)} title={t('Information')}>
             <InfoRow label={t('Name')} value={item.file.name} />

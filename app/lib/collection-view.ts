@@ -203,6 +203,16 @@ const TYPES_BY_ENDING: Record<string, string> = {
 };
 
 /** The type a player is told the file is: its own when it says, else the one its name's ending says. */
+// Photos a TV shows (#244, lib/collection-cast.ts): the kinds every DLNA TV knows.
+const TV_PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
+
+/** The type a TV is told for `item` (#244); null for one a TV does not play. */
+export function castType(item: CollectionItem): string | null {
+  if (playKind(item)) return playType(item);
+  const mime = item.file.mime.toLowerCase();
+  return TV_PHOTO_TYPES.has(mime) ? mime : null;
+}
+
 export function playType(item: CollectionItem): string {
   const mime = item.file.mime.toLowerCase();
   if (mime && mime !== 'application/octet-stream' && mime !== 'binary/octet-stream') return mime;

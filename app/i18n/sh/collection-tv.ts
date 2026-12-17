@@ -52,4 +52,12 @@ export const collectionTv: Record<string, string> = {
   "In TV, each channel’s logo is fetched from its server through Tor, so it does not see this device’s IP address. Otherwise a TV icon shows.": "U TV-u se logotip svakog kanala preuzima s njegovog servera preko Tora, pa on ne vidi IP adresu ovog uređaja. Inače se prikazuje ikona televizora.",
   "iptv-org (github.com/iptv-org/iptv) is a public list of free channels. Its list is fetched through Tor, so its server does not see this device’s IP address.": "iptv-org (github.com/iptv-org/iptv) je javna lista besplatnih kanala. Njegova lista se preuzima preko Tora, pa njegov server ne vidi IP adresu ovog uređaja.",
   "Only https links: Erevos opens no plain http. The list (.m3u) is read once, now, through Tor, and each channel in it with an https link is added, with its group and logo. The list’s server does not see this device’s IP address.": "Samo https linkovi: Erevos ne otvara obični http. Lista (.m3u) se čita jednom, sada, preko Tora, i dodaje se svaki njen kanal s https linkom, s grupom i logotipom. Server liste ne vidi IP adresu ovog uređaja.",
+  "On a TV": "Na televizoru",
+  "The TV gets this file decrypted, over this Wi-Fi: whoever uses the TV, or can see this network, may see it. Erevos gives it only to the TV you choose, and only until you stop.": "Televizor dobija ovu datoteku nešifrovanu, preko ove Wi-Fi mreže: ko god koristi televizor ili može da vidi ovu mrežu može je vidjeti. Erevos je daje samo televizoru koji izaberete, i samo dok ne zaustavite.",
+  "On {name}": "Na {name}",
+  "Look for TVs": "Potraži televizore",
+  "No TV answered. A TV that plays from the network (DLNA) must be on, on the same Wi-Fi as this phone.": "Nijedan televizor nije odgovorio. Televizor koji pušta s mreže (DLNA) mora biti upaljen, na istoj Wi-Fi mreži kao ovaj telefon.",
+  "That TV is no longer found. Look for TVs again.": "Taj televizor se više ne nalazi. Ponovo potražite televizore.",
+  "The TV did not answer. Check that it is on, on the same Wi-Fi as this phone.": "Televizor nije odgovorio. Provjerite da je upaljen, na istoj Wi-Fi mreži kao ovaj telefon.",
+  "The TV did not take it. It may not play this kind of file.": "Televizor ga nije prihvatio. Možda ne pušta ovu vrstu datoteke.",
 };

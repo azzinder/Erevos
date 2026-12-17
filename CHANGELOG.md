@@ -18,6 +18,9 @@ and 0.1.15 never came out.
   themselves better: a contact's or group's that your server could not be given is given as Erevos shows again
   (one it keeps refusing at most every ten minutes), a network that failed is asked again at once, and the web app
   asks your server again as soon as it is online.
+- **On a TV** (Collection, Android): a photo, a video or a song plays on a TV of the same Wi-Fi that
+  plays from the network (DLNA), with no Google. The TV gets the file decrypted, over the Wi-Fi, and the screen
+  says so first; only that TV is answered, and it stops at Stop, when you close it and when Erevos locks.
 - **More from a scanned code** (Scan QR): on Android 11 and later, a Wi-Fi's code offers **Join this
   Wi-Fi**, and Android's own screen asks before it adds it; a place (geo:) shows on Erevos's own map; a calendar
   event offers **Add to reminders**, as a calendar file does.

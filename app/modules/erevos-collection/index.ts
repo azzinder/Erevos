@@ -84,6 +84,14 @@ type Native = {
   lockAfter(ms: number): void;
   /** The panic button: everything here stops and every key goes. */
   panic(): void;
+  /** The TVs of the same Wi-Fi that answer within `ms` (Cast.kt, #244); not in builds before it. */
+  castFind?(ms: number): Promise<{ id: string; name: string }[]>;
+  /** Gives the file to the TV `id`, decrypted, and has it play: null, or why not ("gone", "network", "refused"). */
+  castStart?(file: SealedRef, mime: string, id: string): Promise<string | null>;
+  castPause?(): Promise<string | null>;
+  castResume?(): Promise<string | null>;
+  castStop?(): Promise<void>;
+  casting?(): boolean;
   pdfAvailable(): boolean;
   pdfOpen(file: SealedRef): Promise<{ handle: string; pages: number }>;
   /** One page `width` pixels wide, base64 PNG (or JPEG), and its size in pixels. */

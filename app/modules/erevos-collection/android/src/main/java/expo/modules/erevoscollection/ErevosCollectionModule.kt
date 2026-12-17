@@ -58,6 +58,7 @@ class ErevosCollectionModule : Module() {
   private fun lockNow() {
     OpenFiles.forgetAll()
     PdfPages.closeAll()
+    castStop()
     Playing.onMain { Playing.locked(context) }
   }
 
@@ -111,6 +112,7 @@ class ErevosCollectionModule : Module() {
     Function("forgetAll") {
       OpenFiles.forgetAll()
       PdfPages.closeAll()
+      castStop()
     }
 
     // The space locked or closed: what forgetAll forgets, and the list playing stops only when
@@ -131,6 +133,7 @@ class ErevosCollectionModule : Module() {
       main.removeCallbacks(lockLater)
       OpenFiles.forgetAll()
       PdfPages.closeAll()
+      castStop()
       Playing.onMain { Playing.panic(context) }
       // A file being brought in stops, and what it wrote goes; so does a file shared, waiting.
       for (cancel in sealing.values) cancel.set(true)
@@ -401,8 +404,26 @@ class ErevosCollectionModule : Module() {
     // The video of the list playing (VideoView.kt): the module's first view, so its default one.
     View(VideoView::class) {}
 
+    // A photo, video or song on a TV of the same Wi-Fi, with no Google (Cast.kt, #244): the TVs
+    // that answer, by name; one given the file, decrypted, from this phone only to that TV; its
+    // pause, play and stop. Each says why not as a word, or null.
+    AsyncFunction("castFind") { ms: Int -> Cast.find(ms) }
+    AsyncFunction("castStart") { file: Map<String, Any?>, mime: String, id: String ->
+      val app = context ?: throw IllegalStateException("No app")
+      Cast.start(app.filesDir, sealed(file), mime, id)
+    }
+    AsyncFunction("castPause") { Cast.pause() }
+    AsyncFunction("castResume") { Cast.resume() }
+    AsyncFunction("castStop") { Cast.stop() }
+    Function("casting") { Cast.casting() }
+
     // By a pass's barcode: the screen kept on and bright while it shows (PassLight.kt).
     View(PassLight::class) {}
+  }
+
+  // Off the main thread: telling the TV to stop is a question over the network.
+  private fun castStop() {
+    Thread({ Cast.stop() }, "erevos-cast-stop").start()
   }
 
   // A file as JavaScript gives it: checked, with its key copied into bytes of its own.

@@ -52,4 +52,12 @@ export const collectionTv: Record<string, string> = {
   "In TV, each channel’s logo is fetched from its server through Tor, so it does not see this device’s IP address. Otherwise a TV icon shows.": "Στην Τηλεόραση, το λογότυπο κάθε καναλιού φέρνεται από τον διακομιστή του μέσω Tor, οπότε αυτός δεν βλέπει τη διεύθυνση IP αυτής της συσκευής. Αλλιώς φαίνεται ένα εικονίδιο τηλεόρασης.",
   "iptv-org (github.com/iptv-org/iptv) is a public list of free channels. Its list is fetched through Tor, so its server does not see this device’s IP address.": "Το iptv-org (github.com/iptv-org/iptv) είναι μια δημόσια λίστα με δωρεάν κανάλια. Η λίστα του φέρνεται μέσω Tor, οπότε ο διακομιστής του δεν βλέπει τη διεύθυνση IP αυτής της συσκευής.",
   "Only https links: Erevos opens no plain http. The list (.m3u) is read once, now, through Tor, and each channel in it with an https link is added, with its group and logo. The list’s server does not see this device’s IP address.": "Μόνο σύνδεσμοι https: το Erevos δεν ανοίγει απλό http. Η λίστα (.m3u) διαβάζεται μία φορά, τώρα, μέσω Tor, και προστίθεται κάθε κανάλι της με σύνδεσμο https, με την ομάδα και το λογότυπό του. Ο διακομιστής της λίστας δεν βλέπει τη διεύθυνση IP αυτής της συσκευής.",
+  "On a TV": "Σε τηλεόραση",
+  "The TV gets this file decrypted, over this Wi-Fi: whoever uses the TV, or can see this network, may see it. Erevos gives it only to the TV you choose, and only until you stop.": "Η τηλεόραση παίρνει αυτό το αρχείο αποκρυπτογραφημένο, μέσα από αυτό το Wi-Fi: όποιος χρησιμοποιεί την τηλεόραση ή βλέπει αυτό το δίκτυο μπορεί να το δει. Το Erevos το δίνει μόνο στην τηλεόραση που διαλέγεις, και μόνο μέχρι να σταματήσεις.",
+  "On {name}": "Στην {name}",
+  "Look for TVs": "Αναζήτηση τηλεοράσεων",
+  "No TV answered. A TV that plays from the network (DLNA) must be on, on the same Wi-Fi as this phone.": "Καμία τηλεόραση δεν απάντησε. Μια τηλεόραση που παίζει από το δίκτυο (DLNA) πρέπει να είναι αναμμένη, στο ίδιο Wi-Fi με αυτό το τηλέφωνο.",
+  "That TV is no longer found. Look for TVs again.": "Αυτή η τηλεόραση δεν βρίσκεται πια. Αναζήτησε ξανά τηλεοράσεις.",
+  "The TV did not answer. Check that it is on, on the same Wi-Fi as this phone.": "Η τηλεόραση δεν απάντησε. Έλεγξε ότι είναι αναμμένη, στο ίδιο Wi-Fi με αυτό το τηλέφωνο.",
+  "The TV did not take it. It may not play this kind of file.": "Η τηλεόραση δεν το δέχτηκε. Ίσως δεν παίζει αυτό το είδος αρχείου.",
 };

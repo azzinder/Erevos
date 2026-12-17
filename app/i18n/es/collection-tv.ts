@@ -52,4 +52,12 @@ export const collectionTv: Record<string, string> = {
   "In TV, each channel’s logo is fetched from its server through Tor, so it does not see this device’s IP address. Otherwise a TV icon shows.": "En TV, el logotipo de cada canal se descarga de su servidor por Tor, así que este no ve la dirección IP de este dispositivo. Si no, se muestra un icono de TV.",
   "iptv-org (github.com/iptv-org/iptv) is a public list of free channels. Its list is fetched through Tor, so its server does not see this device’s IP address.": "iptv-org (github.com/iptv-org/iptv) es una lista pública de canales gratuitos. Su lista se descarga por Tor, así que su servidor no ve la dirección IP de este dispositivo.",
   "Only https links: Erevos opens no plain http. The list (.m3u) is read once, now, through Tor, and each channel in it with an https link is added, with its group and logo. The list’s server does not see this device’s IP address.": "Solo enlaces https: Erevos no abre http sin cifrar. La lista (.m3u) se lee una vez, ahora, por Tor, y se añade cada canal suyo con enlace https, con su grupo y su logotipo. El servidor de la lista no ve la dirección IP de este dispositivo.",
+  "On a TV": "En una tele",
+  "The TV gets this file decrypted, over this Wi-Fi: whoever uses the TV, or can see this network, may see it. Erevos gives it only to the TV you choose, and only until you stop.": "La tele recibe este archivo descifrado, por esta red Wi-Fi: quien use la tele, o pueda ver esta red, puede verlo. Erevos lo da solo a la tele que elijas, y solo hasta que pares.",
+  "On {name}": "En {name}",
+  "Look for TVs": "Buscar teles",
+  "No TV answered. A TV that plays from the network (DLNA) must be on, on the same Wi-Fi as this phone.": "Ninguna tele respondió. Una tele que reproduce desde la red (DLNA) tiene que estar encendida, en la misma red Wi-Fi que este teléfono.",
+  "That TV is no longer found. Look for TVs again.": "Esa tele ya no se encuentra. Busca teles de nuevo.",
+  "The TV did not answer. Check that it is on, on the same Wi-Fi as this phone.": "La tele no respondió. Comprueba que esté encendida, en la misma red Wi-Fi que este teléfono.",
+  "The TV did not take it. It may not play this kind of file.": "La tele no lo aceptó. Puede que no reproduzca este tipo de archivo.",
 };

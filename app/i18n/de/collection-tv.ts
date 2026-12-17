@@ -52,4 +52,12 @@ export const collectionTv: Record<string, string> = {
   "In TV, each channel’s logo is fetched from its server through Tor, so it does not see this device’s IP address. Otherwise a TV icon shows.": "Unter TV wird das Logo jedes Senders über Tor von seinem Server geholt, der die IP-Adresse dieses Geräts so nicht sieht. Sonst erscheint ein TV-Symbol.",
   "iptv-org (github.com/iptv-org/iptv) is a public list of free channels. Its list is fetched through Tor, so its server does not see this device’s IP address.": "iptv-org (github.com/iptv-org/iptv) ist eine öffentliche Liste freier Sender. Seine Liste wird über Tor geholt, sein Server sieht die IP-Adresse dieses Geräts also nicht.",
   "Only https links: Erevos opens no plain http. The list (.m3u) is read once, now, through Tor, and each channel in it with an https link is added, with its group and logo. The list’s server does not see this device’s IP address.": "Nur https-Links: Erevos öffnet kein einfaches http. Die Liste (.m3u) wird einmal gelesen, jetzt, über Tor, und jeder Sender darin mit einem https-Link wird hinzugefügt, mit seiner Gruppe und seinem Logo. Der Server der Liste sieht die IP-Adresse dieses Geräts nicht.",
+  "On a TV": "Auf einem Fernseher",
+  "The TV gets this file decrypted, over this Wi-Fi: whoever uses the TV, or can see this network, may see it. Erevos gives it only to the TV you choose, and only until you stop.": "Der Fernseher bekommt diese Datei entschlüsselt, über dieses WLAN: Wer den Fernseher benutzt oder dieses Netz sehen kann, kann sie sehen. Erevos gibt sie nur dem Fernseher, den du wählst, und nur bis du aufhörst.",
+  "On {name}": "Auf {name}",
+  "Look for TVs": "Nach Fernsehern suchen",
+  "No TV answered. A TV that plays from the network (DLNA) must be on, on the same Wi-Fi as this phone.": "Kein Fernseher hat geantwortet. Ein Fernseher, der aus dem Netz abspielt (DLNA), muss an sein, im selben WLAN wie dieses Telefon.",
+  "That TV is no longer found. Look for TVs again.": "Dieser Fernseher ist nicht mehr zu finden. Suche erneut nach Fernsehern.",
+  "The TV did not answer. Check that it is on, on the same Wi-Fi as this phone.": "Der Fernseher hat nicht geantwortet. Prüfe, ob er an ist, im selben WLAN wie dieses Telefon.",
+  "The TV did not take it. It may not play this kind of file.": "Der Fernseher hat sie nicht angenommen. Vielleicht spielt er diese Art Datei nicht ab.",
 };
