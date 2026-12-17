@@ -155,7 +155,22 @@ async function startAuto(bridges: Bridges): Promise<void> {
   throw new NoBridgesError();
 }
 
+// Told each time Tor is asked to start, for anything, and waited for: the DNS road that opened by
+// itself closes then (lib/vpn.ts), before Tor reads which way out it has, so that Tor is never tied
+// to the road's door as it closes.
+const startingListeners = new Set<() => Promise<void> | void>();
+
+/** Calls `listener` each time Tor is asked to start (the space's way, a chat or a relay reached only through it, an account of another network), and waits for it before Tor starts, until the function it gives is called. */
+export function onTorStarting(listener: () => Promise<void> | void): () => void {
+  startingListeners.add(listener);
+  return () => startingListeners.delete(listener);
+}
+
+/** Whether Tor runs, or is starting, for anything: it is not stopped when a space closes. */
+export const torRunning = (): boolean => started || starting !== null;
+
 async function startTor(bridges: Bridges): Promise<void> {
+  await Promise.all([...startingListeners].map((listener) => Promise.resolve(listener()).catch(() => undefined)));
   if (bridges.use === 'auto') return startAuto(bridges);
   const lines = bridgeLines(bridges);
   if (bridges.use !== 'none' && lines.length === 0) {

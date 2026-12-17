@@ -2222,8 +2222,8 @@ whole app: every space, and its hidden chats, go the same way. It is off unless 
   goes straight while the road does not reach its server. The zone and key of Erevos's own Soar server are already
   there. **DNS road when nothing gets out**, on unless you turn it off, opens that road by itself when neither your
   server nor Nostr can be reached for two minutes and your own VPN is not up; a banner on home says so for as long as
-  it is open, and it closes by itself once the usual way is open again. Never in a space where Tor is on, nor with
-  **Never without the VPN** on.
+  it is open, and it closes by itself once the usual way is open again. Never while Tor runs, for the space, a chat or
+  an account, nor with **Never without the VPN** on.
 - **What goes through it:** messages, photos and files, maps, backups to a server and updates. Notifications while
   Erevos is closed, where a UnifiedPush app brings them, are that app's own: it connects to its server by itself,
   outside this VPN.

@@ -22,6 +22,7 @@ import { networkChanged, onNetworkChange } from './network-change';
 import { OUR_ROAD, ROAD_LOOK_MS, ROAD_REST_MS, roadStep } from './road-auto';
 import { reachAnew, reachNow } from './road-reach';
 import { spaceOpenNow } from '../lock/keys';
+import { onTorStarting, torRunning } from './tor';
 import { onTorWay, torOff, wayOutChanged, type CallRelay } from './relay';
 import { secureDelete, secureGet, secureSet } from './secure';
 import { SHELL, shellFetch } from './shell';
@@ -401,12 +402,16 @@ export async function setRoadAuto(on: boolean): Promise<void> {
 export const roadOpen = (): boolean => road !== null;
 
 /** Why the road would not open by itself here, if anything stops it: the switch, Tor, Never without the VPN, a road of the person's own, or a build without it. */
-export function roadHeldBy(): 'switch' | 'tor' | 'never' | 'own' | 'build' | 'closed' | null {
+export function roadHeldBy(): 'switch' | 'tor' | 'tor-runs' | 'never' | 'own' | 'build' | 'closed' | null {
   if (!vpnCore()) return 'build';
   if (roadOn === false) return 'switch';
   // No space open: its Tor way is not known then (closed, it reads as off), and nothing of it is to reach.
   if (!spaceOpenNow()) return 'closed';
+  // Tor for anything (the space's way, a chat through Tor, an account of another network): it would
+  // start again through the road, and the road's DNS questions would go outside it.
   if (!torOff()) return 'tor';
+  // Tor running for anything else is not said as this space's (it may be another space's, or hidden chats').
+  if (torRunning()) return 'tor-runs';
   if (chosen.on && chosen.never) return 'never';
   if (chosen.on && chosen.kind === 'soar') return 'own';
   return null;
@@ -457,6 +462,8 @@ onTorWay(() => {
   reachAnew();
   if (road !== null && !torOff()) void roadClose(0);
 });
+// Tor asked to start for anything while the road is open: closed at once.
+onTorStarting(() => (road !== null ? roadClose(0) : undefined));
 
 // Weighs now and then whether the road opens or closes by itself: only where this build has it.
 function roadWatch(): void {

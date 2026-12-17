@@ -89,8 +89,8 @@ and 0.1.15 never came out.
   only. The zone and key of Erevos's own Soar server come ready, and **DNS road when nothing gets out** (on unless
   turned off) opens that road by itself when neither your server nor Nostr can be reached for two minutes and your
   own VPN is not up: a banner on home says so while it is open, with **Try the usual way**, and it closes by itself
-  once the usual way is open again. Never in a space where Tor is on, nor with **Never without the VPN**. Not tried
-  on a phone yet.
+  once the usual way is open again. Never while Tor runs, for the space, a chat or an account, nor with **Never
+  without the VPN**. Not tried on a phone yet.
 - **Screen recorded during a call**: on Android 15 and later, while Erevos's screen is being recorded during a call,
   with a contact or in a group, Erevos tells the other side, and the call shows it in red on both screens; yours also
   says whether they are told, as only an Erevos as new as this one is. Older Android, a computer, a browser or a camera

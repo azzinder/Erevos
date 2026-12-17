@@ -2516,7 +2516,8 @@ chemin. Il est désactivé tant que tu ne le règles pas.
   **Route DNS quand rien ne sort**, activé sauf si tu le désactives, ouvre cette route de lui-même quand ni ton
   serveur ni Nostr ne sont joignables pendant deux minutes et que ton propre VPN n’est pas actif ; un bandeau sur
   l’accueil le dit tant qu’elle est ouverte, et elle se ferme d’elle-même dès que la voie habituelle est de nouveau
-  ouverte. Jamais dans un espace où Tor est activé, ni avec **Jamais sans le VPN** activé.
+  ouverte. Jamais tant que Tor tourne, pour l’espace, une discussion ou un compte, ni avec **Jamais sans le VPN**
+  activé.
 - **Ce qui passe par lui :** les messages, les photos et fichiers, les cartes, les sauvegardes vers un serveur et
   les mises à jour. Les notifications quand Erevos est fermé, là où une application UnifiedPush les apporte, sont
   l’affaire de cette application : elle se connecte seule à son serveur, hors de ce VPN.

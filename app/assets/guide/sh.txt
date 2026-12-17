@@ -2281,7 +2281,7 @@ svaki prostor, i njegovi skriveni razgovori, idu istim putem. Isključen je dok 
   svog servera. Zona i ključ Erevosovog vlastitog Soar servera već su upisani. **DNS put kad ništa ne izlazi**,
   uključeno osim ako ga isključite, sam otvara taj put kad dvije minute ni vaš server ni Nostr nisu dostupni, a vaš
   VPN nije uključen; obavijest na početnom ekranu to kaže dok je otvoren, a zatvara se sam čim se uobičajeni put
-  ponovo otvori. Nikad u prostoru gdje je Tor uključen, ni uz uključeno **Nikad bez VPN-a**.
+  ponovo otvori. Nikad dok radi Tor, za prostor, razgovor ili račun, ni uz uključeno **Nikad bez VPN-a**.
 - **Šta ide kroz njega:** poruke, fotografije i datoteke, karte, sigurnosne kopije na server i ažuriranja.
   Obavještenja dok je Erevos zatvoren, tamo gdje ih donosi UnifiedPush aplikacija, stvar su te aplikacije: ona se
   sama povezuje na svoj server, izvan ovog VPN-a.

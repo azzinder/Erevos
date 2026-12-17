@@ -15,7 +15,8 @@ import { test } from 'node:test';
 
 import './secure-memory';
 import { setCore } from '../lib/core';
-import { setThroughTor } from '../lib/relay';
+import { setThroughTor, torOff as torOffNow } from '../lib/relay';
+import { ensureTor, torRunning } from '../lib/tor';
 import { BLOCKED_AFTER_MS, OUR_ROAD, ROAD_HELPS_WITHIN_MS, ROAD_REST_MS, ROAD_STEPS_ASIDE_MS, roadStep, type RoadLook } from '../lib/road-auto';
 import { nostrOpened, reachAnew, reachNow, serverLooked, type Reach } from '../lib/road-reach';
 import { applyVpn, checkedVpn, NO_VPN, roadHeldBy, roadKeyFine, roadOpen, roadWeigh, setRoadAuto, setVpn, zoneFine } from '../lib/vpn';
@@ -223,6 +224,74 @@ test('said on home while open, and switched on the VPN screen; ready there to ty
   // The person's own VPN is what runs again, and what they set closes the road.
   assert.match(vpn, /if \(!byRoad\) \{\s*chosen = setting\.on \? setting : NO_VPN;\s*road = null;[\s\S]{0,120}reachAnew\(\);\s*\}/);
   assert.match(vpn, /await applyVpn\(chosen, true\)/);
-  assert.match(vpn, /if \(!spaceOpenNow\(\)\) return 'closed';\s*if \(!torOff\(\)\) return 'tor';\s*if \(chosen\.on && chosen\.never\) return 'never';/);
+  assert.match(vpn, /if \(!spaceOpenNow\(\)\) return 'closed';[\s\S]{0,260}if \(!torOff\(\)\) return 'tor';[\s\S]{0,160}if \(torRunning\(\)\) return 'tor-runs';\s*if \(chosen\.on && chosen\.never\) return 'never';/);
   assert.match(vpn, /roadWatch\(\);\s*if \(kept\.on\)/);
+});
+
+test('Tor for a chat or an account, in a space whose own way is off, holds it too, and closes it as Tor starts', async () => {
+  const started: string[] = [];
+  let torStarts = 0;
+  // What happened, in order: Tor must start only once the road's door is closed.
+  const order: string[] = [];
+  const fake = {
+    vpnStart: async (settings: string) => void started.push(settings),
+    vpnStop: async () => {
+      await new Promise((done) => setTimeout(done, 30));
+      order.push('road closed');
+    },
+    vpnStatus: async () => JSON.stringify({ on: true, up: false }),
+    vpnAgain: async () => undefined,
+    vpnSeen: async () => '',
+    torStart: async () => {
+      torStarts += 1;
+      order.push('tor started');
+      await new Promise((done) => setTimeout(done, 50));
+    },
+    torStop: async () => undefined,
+    torStatus: async () => JSON.stringify({ ready: true }),
+    torRequest: async () => undefined,
+    torOpen: async () => undefined,
+    torCall: async () => undefined,
+    torClose: async () => undefined,
+  };
+  setCore(fake as unknown as Parameters<typeof setCore>[0]);
+  const fail = () => {
+    const now = Date.now();
+    serverLooked(false, now - BLOCKED_AFTER_MS - 1000);
+    serverLooked(false, now - 1000);
+  };
+  try {
+    setCurrentSpace(0, new Uint8Array(32));
+    setThroughTor('off');
+    assert.equal(torRunning(), false);
+    fail();
+    await roadWeigh();
+    assert.ok(roadOpen());
+    // A chat that goes only through Tor starts it (lib/relay.ts setTorStarter): the road closes at once.
+    await ensureTor();
+    assert.equal(torStarts, 1);
+    assert.ok(torRunning());
+    assert.equal(roadOpen(), false);
+    assert.deepEqual(order, ['road closed', 'tor started']);
+    // And, Tor running, it does not open again, the space's own way still off.
+    assert.ok(torOffNow());
+    // Said on the VPN screen as nothing of this space's: it may be another space's, or hidden chats'.
+    assert.equal(roadHeldBy(), 'tor-runs');
+    fail();
+    const before = started.length;
+    await roadWeigh();
+    assert.equal(roadOpen(), false);
+    assert.equal(started.length, before);
+  } finally {
+    await applyVpn(NO_VPN).catch(() => undefined);
+    setCurrentSpace(null);
+    reachAnew();
+    setCore(null);
+  }
+});
+
+test('Tor running for something else is not said on the VPN screen as this space’s', () => {
+  const screen = source('app', 'vpn.tsx');
+  assert.match(screen, /roadHeld === 'tor'\s*\? t\('Not in this space: Tor is on here, and the road would go outside it\.'\)/);
+  assert.equal(screen.includes("'tor-runs'"), false);
 });
