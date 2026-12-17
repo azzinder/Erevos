@@ -32,12 +32,14 @@ export function QrCode({ text, size = 260, fixed = false }: { text: string | Uin
   }, [text, size, ratio, fixed]);
   const Light = fixed ? null : collectionPassLight();
   const [lit, setLit] = useState(true);
+  // The code's own words, the same for the same bytes made anew at each drawing.
+  const which = typeof text === 'string' ? text : toBase64(text);
   useEffect(() => {
     if (!Light) return;
     setLit(true);
     const done = setTimeout(() => setLit(false), LIGHT_MOST);
     return () => clearTimeout(done);
-  }, [Light, text]);
+  }, [Light, which]);
   const code = (
     <Image
       source={{ uri: shown.uri }}

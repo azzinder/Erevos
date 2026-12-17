@@ -20,7 +20,7 @@ import { t } from '../lib/i18n';
 import { shownName } from '../lib/inbox';
 import { writeNote } from '../lib/myself';
 import { readQrPhoto } from '../lib/read-qr';
-import { scanWhat } from '../lib/scan-result';
+import { joinable, scanWhat } from '../lib/scan-result';
 import { spaceChats } from '../lib/space-chats';
 import { MAX_NOTE_TEXT } from '../lock/myself-data';
 import { canJoinWifi, joinWifi } from '../modules/erevos-collection';
@@ -114,6 +114,7 @@ export default function Scan() {
       else if (done === 'old') setNote(t("Erevos adds a Wi-Fi from its code from Android 11. Here, add it in the phone's Wi-Fi settings with the password above."));
       else if (done === 'wep') setNote(t("Android does not add a WEP Wi-Fi this way. Add it in the phone's Wi-Fi settings with the password above."));
       else if (done === 'bad') setNote(t("Android does not take this Wi-Fi's name or password. Add it in the phone's Wi-Fi settings."));
+      else if (done === 'missing') setNote(t("This phone has no screen to add a Wi-Fi from a code. Add it in the phone's Wi-Fi settings with the password above."));
     } catch (error) {
       setNote(error instanceof Error ? error.message : String(error));
     }
@@ -147,11 +148,11 @@ export default function Scan() {
             {t('Wi-Fi network: {name}', { name: what.wifi.ssid })}
           </Text>
           {what.wifi.password ? <Text selectable>{t('Password: {password}', { password: what.wifi.password })}</Text> : null}
-          {canJoinWifi() ? <Button title={t('Join this Wi-Fi')} onPress={() => void join()} /> : null}
+          {canJoinWifi() && joinable(what.wifi) ? <Button title={t('Join this Wi-Fi')} onPress={() => void join()} /> : null}
         </Card>
       ) : null}
       {what?.kind === 'place' ? <OfflineMap points={[{ lat: what.lat, lon: what.lon, label: what.label || undefined, color: colors.primary }]} height={300} /> : null}
-      {what?.kind === 'events' ? <Button title={t('Add to reminders')} onPress={() => setEvents(what.events)} /> : null}
+      {what?.kind === 'events' && myself ? <Button title={t('Add to reminders')} onPress={() => setEvents(what.events)} /> : null}
       <IcsSheet events={events} at={myself} onClose={() => setEvents(null)} say={setNote} />
       <Button title={t('Scan again')} kind="secondary" onPress={() => void scan()} />
       {text && hasCore() ? (

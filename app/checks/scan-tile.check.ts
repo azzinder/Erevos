@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { linkHref } from '../lib/open-link';
-import { SCAN_OPENS, scanWhat } from '../lib/scan-result';
+import { joinable, SCAN_OPENS, scanWhat } from '../lib/scan-result';
 
 import { ROOT } from './words';
 
@@ -71,7 +71,16 @@ test('a Wi-Fi code gives its name, password and kind, its escapes kept as the ch
   assert.match(kotlin, /Build\.VERSION\.SDK_INT < Build\.VERSION_CODES\.R\) return@AsyncFunction "old"/);
   assert.doesNotMatch(read('modules/erevos-collection/android/src/main/AndroidManifest.xml'), /WIFI_STATE/);
   const page = read('app/scan.tsx');
-  assert.match(page, /\{canJoinWifi\(\) \? <Button title=\{t\('Join this Wi-Fi'\)\} onPress=\{\(\) => void join\(\)\} \/> : null\}/);
+  assert.match(page, /\{canJoinWifi\(\) && joinable\(what\.wifi\) \? <Button title=\{t\('Join this Wi-Fi'\)\} onPress=\{\(\) => void join\(\)\} \/> : null\}/);
+  assert.match(kotlin, /catch \(_: ActivityNotFoundException\) \{\n\s+return@AsyncFunction "missing"/);
+  // In double quotes, as the format allows; EAP and a WPA with no password are shown, not joined.
+  assert.deepEqual(scanWhat('WIFI:S:"Home";T:WPA;P:"secret12";;'), { kind: 'wifi', wifi: { ssid: 'Home', password: 'secret12', kind: 'WPA', hidden: false } });
+  const eap = scanWhat('WIFI:S:Work;T:WPA2-EAP;P:x;;');
+  assert.ok(eap.kind === 'wifi' && eap.wifi.kind === 'EAP' && !joinable(eap.wifi));
+  const empty = scanWhat('WIFI:S:Home;T:WPA;P:;;');
+  assert.ok(empty.kind === 'wifi' && !joinable(empty.wifi));
+  const open = scanWhat('WIFI:S:Open;T:nopass;;');
+  assert.ok(open.kind === 'wifi' && joinable(open.wifi));
 });
 
 test('a geo: code shows on Erevos’s own map (#240)', () => {
@@ -95,6 +104,7 @@ test('a calendar event code becomes reminders, as a calendar file does (#241)', 
   }
   assert.deepEqual(scanWhat('BEGIN:VEVENT\nSUMMARY:No time\nEND:VEVENT'), { kind: 'text' });
   const page = read('app/scan.tsx');
+  assert.match(page, /\{what\?\.kind === 'events' && myself \? <Button title=\{t\('Add to reminders'\)\}/);
   assert.match(page, /<IcsSheet events=\{events\} at=\{myself\} onClose=\{\(\) => setEvents\(null\)\} say=\{setNote\} \/>/);
 });
 

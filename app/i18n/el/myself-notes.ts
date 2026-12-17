@@ -88,4 +88,5 @@ export const myselfNotes: Record<string, string> = {
   "Wi-Fi network: {name}": "Δίκτυο Wi-Fi: {name}",
   "Password: {password}": "Κωδικός πρόσβασης: {password}",
   "Join this Wi-Fi": "Σύνδεση σε αυτό το Wi-Fi",
+  "This phone has no screen to add a Wi-Fi from a code. Add it in the phone's Wi-Fi settings with the password above.": "Αυτό το τηλέφωνο δεν έχει οθόνη για να προσθέσει Wi-Fi από κωδικό. Πρόσθεσέ το στις ρυθμίσεις Wi-Fi του τηλεφώνου με τον κωδικό πρόσβασης παραπάνω.",
 };

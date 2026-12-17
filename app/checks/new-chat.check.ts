@@ -94,6 +94,8 @@ test('a QR code shown to be read keeps the screen on and bright on Android, the 
   assert.match(code, /\{lit \? <Light pointerEvents="none" importantForAccessibility="no-hide-descendants" style=\{styles\.light\} \/> : null\}/);
   // Three minutes at most, so a phone left on a page with a code still sleeps and locks.
   assert.match(code, /export const LIGHT_MOST = 3 \* 60_000;/);
+  // Keyed on the code's words, so bytes made anew at each drawing do not start the minutes again.
+  assert.match(code, /\}, \[Light, which\]\);/);
   assert.match(code, /const done = setTimeout\(\(\) => setLit\(false\), LIGHT_MOST\);\n\s+return \(\) => clearTimeout\(done\);/);
   // Said in the guide, in every language, where My link is.
   const said: [string, RegExp][] = [

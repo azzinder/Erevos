@@ -4,6 +4,7 @@
 
 package expo.modules.erevoscollection
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.wifi.WifiNetworkSuggestion
 import android.os.Build
@@ -24,7 +25,8 @@ class ErevosScanModule : Module() {
     Name("ErevosScan")
 
     // "asked": Android's screen is open; "old": before Android 11; "wep": not this way; "bad": the
-    // name or password is not one Android takes; "none": no screen of Erevos to open it from.
+    // name or password is not one Android takes; "none": no screen of Erevos to open it from;
+    // "missing": the phone has no such screen of its own.
     AsyncFunction("joinWifi") { ssid: String, password: String, kind: String, hidden: Boolean ->
       if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return@AsyncFunction "old"
       if (kind == "WEP") return@AsyncFunction "wep"
@@ -42,7 +44,11 @@ class ErevosScanModule : Module() {
       }
       val intent = Intent(Settings.ACTION_WIFI_ADD_NETWORKS)
         .putParcelableArrayListExtra(Settings.EXTRA_WIFI_NETWORK_LIST, arrayListOf(network))
-      activity.startActivity(intent)
+      try {
+        activity.startActivity(intent)
+      } catch (_: ActivityNotFoundException) {
+        return@AsyncFunction "missing"
+      }
       "asked"
     }
 

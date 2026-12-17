@@ -321,7 +321,7 @@ export type ScanProps = ViewProps & {
 let scanViewType: ComponentType<ScanProps> | null | undefined;
 
 /** What became of a Wi-Fi handed to Android (ErevosScanModule.kt joinWifi, #239). */
-export type JoinWifi = 'asked' | 'old' | 'wep' | 'bad' | 'none';
+export type JoinWifi = 'asked' | 'old' | 'wep' | 'bad' | 'none' | 'missing';
 
 /** Hands a Wi-Fi read from a code to Android's «Add networks» screen; null where there is none (the web, a computer, builds before it). */
 export async function joinWifi(ssid: string, password: string, kind: string, hidden: boolean): Promise<JoinWifi | null> {

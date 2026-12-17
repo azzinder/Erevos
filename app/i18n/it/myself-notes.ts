@@ -88,4 +88,5 @@ export const myselfNotes: Record<string, string> = {
   "Wi-Fi network: {name}": "Rete Wi-Fi: {name}",
   "Password: {password}": "Password: {password}",
   "Join this Wi-Fi": "Connettiti a questa rete Wi-Fi",
+  "This phone has no screen to add a Wi-Fi from a code. Add it in the phone's Wi-Fi settings with the password above.": "Questo telefono non ha una schermata per aggiungere una rete Wi-Fi da un codice. Aggiungila nelle impostazioni Wi-Fi del telefono con la password qui sopra.",
 };

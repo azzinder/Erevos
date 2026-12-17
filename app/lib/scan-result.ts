@@ -59,11 +59,14 @@ function wifiOf(text: string): ScanWifi | null {
     i = j + 1;
     while (text[i] === ';') i++;
   }
-  const ssid = fields.get('S') ?? '';
+  // A name or password in double quotes, as the format allows, is the words inside them.
+  const unquote = (value: string) => (value.length >= 2 && value.startsWith('"') && value.endsWith('"') ? value.slice(1, -1) : value);
+  const ssid = unquote(fields.get('S') ?? '');
   if (!ssid || ssid.length > 64) return null;
   const given = (fields.get('T') ?? '').toUpperCase();
-  const password = fields.get('P') ?? '';
-  const kind = given === 'WEP' ? 'WEP' : given === 'SAE' || given === 'WPA3' ? 'SAE' : given === 'NOPASS' || (!given && !password) ? 'nopass' : 'WPA';
+  const password = unquote(fields.get('P') ?? '');
+  // EAP (WPA2-EAP, a company's Wi-Fi) needs more than a password: shown, not joined from here.
+  const kind = given.includes('EAP') ? 'EAP' : given === 'WEP' ? 'WEP' : given === 'SAE' || given === 'WPA3' ? 'SAE' : given === 'NOPASS' || (!given && !password) ? 'nopass' : 'WPA';
   return { ssid, password: kind === 'nopass' ? '' : password, kind, hidden: /^true$/i.test(fields.get('H') ?? '') };
 }
 
@@ -91,6 +94,11 @@ function placeOf(text: string): { lat: number; lon: number; label: string } | nu
   }
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
   return { lat, lon, label: label.slice(0, 200) };
+}
+
+/** Whether a Wi-Fi read from a code may be handed to Android: an open one, WEP (Android then says no), or WPA or WPA3 with a password; never EAP. */
+export function joinable(wifi: ScanWifi): boolean {
+  return wifi.kind === 'nopass' || wifi.kind === 'WEP' || ((wifi.kind === 'WPA' || wifi.kind === 'SAE') && wifi.password.length > 0);
 }
 
 /** What `text`, read from a QR code, holds. */
