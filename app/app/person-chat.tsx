@@ -100,11 +100,14 @@ function PersonChat() {
       live = false;
     };
   }, [keys, again]);
+  // Heard from every network of theirs, a chat left out too: one whose PIN is read only once heard
+  // (an SMS conversation's, lib/person-ways.ts) comes in when it is not locked (FABLE! f1).
+  const networksText = links && given ? [...new Set([given, ...personOf([given], links)].map(networkOf))].filter((network) => personWay(network)).sort().join(' ') : '';
   useEffect(() => {
-    const networks = [...new Set(keys.map(networkOf))];
+    const networks = networksText ? networksText.split(' ') : [];
     const stops = networks.map((network) => personWay(network)?.onChange?.(() => setAgain((n) => n + 1)));
     return () => stops.forEach((stop) => stop?.());
-  }, [keys]);
+  }, [networksText]);
   // Opened before the space's Erevos chats were read, they show as soon as they are.
   useEffect(() => {
     let live = true;

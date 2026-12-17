@@ -66,8 +66,8 @@ export function personRows<R extends InboxRow>(rows: R[], links: readonly OtherL
       ...(first.avatar || !named.avatar ? {} : { avatar: named.avatar }),
       unread: group.reduce((sum, row) => sum + row.unread, 0),
       ...(group.some((row) => row.pinned) ? { pinned: true } : {}),
-      // Muted only while every chat of theirs is.
-      ...(group.every((row) => row.muted) ? { muted: true } : { muted: false }),
+      // Muted when every chat of theirs that can be is: an SMS conversation has no mute of its own here (FABLE! f3).
+      ...(group.some((row) => !row.sms) && group.filter((row) => !row.sms).every((row) => row.muted) ? { muted: true } : { muted: false }),
       person: { keys: newest.map(chatKey), via: networkOf(chatKey(first)), rows: newest },
     });
   }

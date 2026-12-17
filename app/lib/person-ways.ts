@@ -39,30 +39,35 @@ const opened = (href: string, to: string, draft?: string) => {
 
 const identityOf = (key: string) => key.slice('erevos:'.length);
 
-// The SMS conversations locked with a PIN of their own in the space (lib/chat-protect.ts), read
-// once and again as they change; until read, every one counts as locked and shows nothing.
+// The SMS conversations locked with a PIN of their own in the space (lib/chat-protect.ts), kept only
+// while a view of a person is open (FABLE! f1): read afresh as one opens and each time it reads the
+// SMS, and dropped as the last closes, so a PIN set meanwhile is seen and nothing stays after the
+// space closes. Until read, every one counts as locked and shows nothing.
 let smsOwn: { space: number; list: readonly SmsOwn[] } | null = null;
-let smsReading = false;
 const smsRead = new Set<() => void>();
-function readSmsOwn(): void {
-  if (smsReading) return;
+async function readSmsOwn(): Promise<void> {
   let open;
   try {
     open = currentSpace();
   } catch {
+    smsOwn = null;
     return;
   }
-  smsReading = true;
   const space = open.space;
-  void SmsLink.open(space, open.key)
-    .then((link) => {
-      smsOwn = { space, list: link.state.own ?? [] };
-      for (const again of [...smsRead]) again();
-    })
-    .catch(() => undefined)
-    .finally(() => {
-      smsReading = false;
-    });
+  const link = await SmsLink.open(space, open.key).catch(() => null);
+  // Not kept with no view open to use it, nor for a space no longer open.
+  if (smsRead.size === 0) return;
+  let still: number | null = null;
+  try {
+    still = currentSpace().space;
+  } catch {
+    still = null;
+  }
+  if (still !== space) return;
+  const before = smsOwn;
+  smsOwn = link ? { space, list: link.state.own ?? [] } : null;
+  const same = !!before && !!smsOwn && before.space === smsOwn.space && JSON.stringify(before.list) === JSON.stringify(smsOwn.list);
+  if (!same) for (const again of [...smsRead]) again();
 }
 function smsLocked(key: string): boolean {
   let space: number;
@@ -71,10 +76,7 @@ function smsLocked(key: string): boolean {
   } catch {
     return true;
   }
-  if (!smsOwn || smsOwn.space !== space) {
-    readSmsOwn();
-    return true;
-  }
+  if (!smsOwn || smsOwn.space !== space) return true;
   return lockedChat(smsOwnOf(smsOwn.list, accountOf(key)));
 }
 
@@ -112,16 +114,23 @@ export function addOwnPersonWays(): void {
   // own screen, which says it goes unencrypted and on which SIM, and may hold it a moment to undo.
   addPersonWay('sms', {
     name: 'SMS',
-    history: async (key) => (smsReady() ? smsHistory(await smsMessages(accountOf(key), SMS_DRAWN)) : []),
+    // Its PIN looked at afresh first: one set since the view opened keeps its messages out.
+    history: async (key) => {
+      if (!smsReady()) return [];
+      await readSmsOwn();
+      return smsLocked(key) ? [] : smsHistory(await smsMessages(accountOf(key), SMS_DRAWN));
+    },
     onChange: (again) => {
       smsRead.add(again);
+      void readSmsOwn();
       const came = onSmsEvent('onSms', () => {
-        readSmsOwn();
+        void readSmsOwn();
         again();
       });
       return () => {
         smsRead.delete(again);
         came.remove();
+        if (smsRead.size === 0) smsOwn = null;
       };
     },
     locked: smsLocked,

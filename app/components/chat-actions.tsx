@@ -142,6 +142,7 @@ async function clearGroup(row: InboxRow, id: string, place: ChatListPlace): Prom
 export function archiveRow(place: ChatListPlace, row: InboxRow, data: ChatListData, undo: boolean, pinned: boolean): void {
   // One person's row (#245) is each of their chats: archived when all are, and each goes with it.
   const ids = idsOf(row);
+  if (ids.length === 0) return;
   const archived = ids.every((id) => isArchived(data, id));
   const was = new Map(ids.map((id) => [id, data.archived.find((mark) => mark.id === id)?.at ?? 0]));
   const each = (run: (id: string) => Promise<unknown>) => ids.reduce<Promise<unknown>>((done, id) => done.then(() => run(id)), Promise.resolve());
@@ -287,7 +288,10 @@ export function ChatActions({ target, place, where, undo = false, onClose, onCha
     else if (kind.kind === 'group') clearGroup(row, kind.id, place!).then(() => onChanged?.()).catch(notDone);
   }
 
-  const rows: { label: string; run: () => void; note?: string; danger?: boolean }[] = [
+  // A person of SMS conversations only (#248): the SMS keeps their order and mute itself, so no
+  // pin, archive or mute here to do nothing (FABLE! f3); each opens from the one view.
+  const actsOn = !row.person || idsOf(row).length > 0;
+  const rows: { label: string; run: () => void; note?: string; danger?: boolean }[] = !actsOn ? [] : [
     {
       label: pinned ? t('Unpin') : t('Pin to the top'),
       run: pin,
@@ -326,7 +330,7 @@ export function ChatActions({ target, place, where, undo = false, onClose, onCha
       },
     });
   }
-  if (canNotifyChats) rows.push({ label: row.muted ? t('Unmute this chat') : t('Mute this chat'), run: mute });
+  if (canNotifyChats && actsOn) rows.push({ label: row.muted ? t('Unmute this chat') : t('Mute this chat'), run: mute });
   const kind = kindOf(row).kind;
   // One person's row (#245) deletes nothing: it stands for several chats, each deleted in its own.
   if (!row.locked && !row.person && ((kind === 'contact' && (onDeleteContact || place.pocket === undefined)) || kind === 'group')) rows.push({ label: t('Delete messages'), run: deleteMessages, danger: true });
