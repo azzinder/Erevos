@@ -8,7 +8,7 @@
 # key asked for from SSH_ORIGINAL_COMMAND and does only this:
 #
 #   status                          erevos-status --json, with "host"
-#   restart relay|turn              restart, and say whether it runs again
+#   restart relay|turn|proxy        restart, and say whether it runs again
 #   settings                        the relay's settings, secrets hidden
 #   settings set NAME=value ...     change them (secrets and key files
 #   settings unset NAME ...         excepted), restart, and put the old ones
@@ -17,6 +17,10 @@
 #   phones                          the names on the lines of the tokens file
 #   phone-add NAME                  a new phone's token, shown this once
 #   phone-remove NAME               take that phone's line out
+#   proxy                           the proxy's users, by name only
+#   proxy-add NAME                  a new proxy user: its ss:// link, and the
+#                                   link as an SVG QR code, shown this once
+#   proxy-remove NAME               take that user out (the proxy restarts)
 #   coupons                         the names of the relays whose coupons
 #                                   this one takes
 #   certs-renew                     certbot renew
@@ -36,7 +40,10 @@
 # Where things are on this machine: /etc/erevos-panel.conf, NAME=value lines
 # (no shell): NAME (how the panel calls it), RELAY_UNIT, TURN_UNIT, WEB_UNIT,
 # BACKUP_UNIT, BACKUP_SCRIPT, ENV_FILE, RELAY_BIN, STATE_DIR, STATUS_FILE,
-# CERTS, REACH.
+# CERTS, REACH; and where there is one, PROXY_UNIT, PROXY_CONFIG (its users'
+# file, read for the names only), PROXY_USER (the command that adds and
+# removes users: add NAME prints the link first, remove NAME, list) and
+# PROXY_PORT; UNITS, more units whose state the status shows.
 set -eu
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 umask 022
@@ -47,13 +54,14 @@ BACKUP_UNIT=erevos-backup; BACKUP_SCRIPT=/usr/local/sbin/erevos-backup
 ENV_FILE=/etc/erevos-relay.env; RELAY_BIN=/usr/local/bin/erevos-relay
 STATE_DIR=/var/lib/private/erevos-relay
 STATUS_FILE=/var/lib/erevos-relay/queues.journal.status; CERTS=; REACH=
+PROXY_UNIT=; PROXY_CONFIG=; PROXY_USER=; PROXY_PORT=8388; UNITS=
 if [ -r "$conf" ]; then
     while IFS= read -r line; do
         case $line in '#'* | '') continue ;; esac
         key=${line%%=*}; val=${line#*=}
         printf '%s' "$val" | grep -Eq '^[A-Za-z0-9 ./:=_@+-]*$' || continue
         case $key in
-            NAME | RELAY_UNIT | TURN_UNIT | WEB_UNIT | BACKUP_UNIT | BACKUP_SCRIPT | ENV_FILE | RELAY_BIN | STATE_DIR | STATUS_FILE | CERTS | REACH)
+            NAME | RELAY_UNIT | TURN_UNIT | WEB_UNIT | BACKUP_UNIT | BACKUP_SCRIPT | ENV_FILE | RELAY_BIN | STATE_DIR | STATUS_FILE | CERTS | REACH | PROXY_UNIT | PROXY_CONFIG | PROXY_USER | PROXY_PORT | UNITS)
                 eval "$key=\$val" ;;
         esac
     done < "$conf"
@@ -115,11 +123,17 @@ status)
         EREVOS_STATUS_REACH=$REACH EREVOS_STATUS_NAME=$NAME \
         EREVOS_STATUS_ENV_FILE=$ENV_FILE EREVOS_STATUS_STATE_DIR=$STATE_DIR \
         EREVOS_STATUS_BACKUP_SCRIPT=$BACKUP_SCRIPT EREVOS_STATUS_RELAY_BIN=$RELAY_BIN \
+        EREVOS_STATUS_PROXY_UNIT=$PROXY_UNIT EREVOS_STATUS_PROXY_CONFIG=$PROXY_CONFIG \
+        EREVOS_STATUS_PROXY_PORT=$PROXY_PORT EREVOS_STATUS_UNITS=$UNITS \
         exec "$status_cmd" --json
     ;;
 restart)
-    [ $# -eq 1 ] || refuse "restart relay|turn"
-    case $1 in relay) unit=$RELAY_UNIT ;; turn) unit=$TURN_UNIT ;; *) refuse "restart relay|turn" ;; esac
+    [ $# -eq 1 ] || refuse "restart relay|turn|proxy"
+    case $1 in
+    relay) unit=$RELAY_UNIT ;; turn) unit=$TURN_UNIT ;;
+    proxy) [ -n "$PROXY_UNIT" ] || refuse "this server has no proxy"; unit=$PROXY_UNIT ;;
+    *) refuse "restart relay|turn|proxy" ;;
+    esac
     log "restart $unit asked by the panel"
     if restart_ok "$unit"; then echo "$unit: runs"; else fail "$unit does not run after the restart"; fi
     ;;
@@ -225,6 +239,34 @@ phone-remove)
     chown --reference="$f" "$t"; chmod --reference="$f" "$t"; mv -f "$t" "$f"
     log "phone $1 removed by the panel"
     echo "Removed: $1 can no longer use this server."
+    ;;
+proxy | proxy-add | proxy-remove)
+    [ -n "$PROXY_USER" ] && [ -x "$PROXY_USER" ] || refuse "this server has no proxy"
+    case $what in
+    proxy)
+        [ $# -eq 0 ] || refuse "proxy takes nothing more"
+        "$PROXY_USER" list
+        ;;
+    proxy-add)
+        # name_ok never lets "_" through: the proxy's hidden user stays.
+        [ $# -eq 1 ] && name_ok "$1" || refuse "proxy-add NAME"
+        # The link is the first line it prints; what follows (a QR code for a
+        # terminal) is dropped. Nothing of it is written anywhere.
+        link=$("$PROXY_USER" add "$1" 2>/dev/null | sed -n '1p') || true
+        case $link in ss://*) ;; *) fail "the user was not added (is the name taken?)" ;; esac
+        log "proxy user $1 added by the panel"
+        echo "$link"
+        if command -v qrencode >/dev/null 2>&1; then
+            printf '%s' "$link" | qrencode -t SVG -o - 2>/dev/null || true
+        fi
+        ;;
+    proxy-remove)
+        [ $# -eq 1 ] && name_ok "$1" || refuse "proxy-remove NAME"
+        "$PROXY_USER" remove "$1" >/dev/null 2>&1 || fail "no proxy user is called $1"
+        log "proxy user $1 removed by the panel"
+        echo "Removed: $1 can no longer use the proxy."
+        ;;
+    esac
     ;;
 coupons)
     [ $# -eq 0 ] || refuse "coupons takes nothing more"

@@ -34,6 +34,10 @@
 #   EREVOS_STATUS_STATE_DIR   /var/lib/private/erevos-relay (keys, journal)
 #   EREVOS_STATUS_RELAY_BIN   /usr/local/bin/erevos-relay (whether it speaks
 #                             post-quantum)
+#   EREVOS_STATUS_PROXY_UNIT  the proxy's unit, if there is one (none)
+#   EREVOS_STATUS_PROXY_CONFIG its users' file, read for how many only
+#   EREVOS_STATUS_PROXY_PORT  8388
+#   EREVOS_STATUS_UNITS       more units whose state is shown (none)
 #   EREVOS_STATUS_BACKUP_SCRIPT /usr/local/sbin/erevos-backup (the borg
 #                             repository the keys are compared with, read at
 #                             most once an hour, never during a backup or in
@@ -65,6 +69,11 @@ env_file=${EREVOS_STATUS_ENV_FILE:-/etc/erevos-relay.env}
 state_dir=${EREVOS_STATUS_STATE_DIR:-/var/lib/private/erevos-relay}
 backup_script=${EREVOS_STATUS_BACKUP_SCRIPT:-/usr/local/sbin/erevos-backup}
 relay_bin=${EREVOS_STATUS_RELAY_BIN:-/usr/local/bin/erevos-relay}
+proxy_unit=${EREVOS_STATUS_PROXY_UNIT:-}
+proxy_config=${EREVOS_STATUS_PROXY_CONFIG:-}
+proxy_port=${EREVOS_STATUS_PROXY_PORT:-8388}
+case $proxy_port in '' | *[!0-9]*) proxy_port=8388 ;; esac
+more_units=${EREVOS_STATUS_UNITS:-}
 web_dir=${EREVOS_STATUS_WEB_DIR:-}
 points=${EREVOS_STATUS_POINTS:-/var/lib/erevos-status/turn.points}
 count_unit=${EREVOS_STATUS_TURN_COUNT_UNIT:-erevos-turn-count}
@@ -438,6 +447,29 @@ pq_part() {
     printf '{"program":%s,"key":%s}' "$prog" "$key"
 }
 
+# The proxy: its unit, its port, the firewall, and how many users (never a
+# name's key: only the "name" fields are counted, the hidden "_" left out).
+proxy_part() {
+    [ -n "$proxy_unit" ] || return 0
+    users=null
+    if [ -n "$proxy_config" ] && [ -r "$proxy_config" ]; then
+        users=$(grep -oE '"name" *: *"[^"]*"' "$proxy_config" | grep -cvE '"_"$' || true)
+        case $users in '' | *[!0-9]*) users=null ;; esac
+    fi
+    printf '"proxy":{%s,"port":%s,"listens":%s,"rules":%s,"users":%s}' \
+        "$(unit_part "$proxy_unit")" "$proxy_port" "$(listens "$proxy_port")" "$(allowed "$proxy_port")" "$users"
+}
+units_part() {
+    [ -n "$more_units" ] || return 0
+    printf '"units":['
+    sep=
+    for u in $more_units; do
+        plain "\"$u\"" || continue
+        printf '%s{"name":"%s",%s}' "$sep" "$u" "$(unit_part "$u")"; sep=,
+    done
+    printf ']'
+}
+
 journal_part() {
     j=$state_dir/queues.journal
     [ -e "$j" ] || return 0
@@ -594,6 +626,8 @@ host() {
     printf ',"xmpp":{"listens":%s,"rules":%s}' "$(listens 5269)" "$(allowed 5269)"
     p=$(phones_part); [ -n "$p" ] && printf ',%s' "$p"
     p=$(journal_part); [ -n "$p" ] && printf ',%s' "$p"
+    p=$(proxy_part); [ -n "$p" ] && printf ',%s' "$p"
+    p=$(units_part); [ -n "$p" ] && printf ',%s' "$p"
     p=$(host_slow_part); [ -n "$p" ] && printf ',%s' "$p"
     printf '}'
     rm -rf "$tmp"

@@ -387,6 +387,10 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **The LPHL Panel runs the server's proxy too**: where a server has one, the Panel shows whether it runs and
+  how many users it has, adds a user (whose link and QR code it shows this once), removes one and restarts it;
+  it can also show the state of other units a server names (`deploy/relay/erevos-panel`, `deploy/relay/erevos-status`).
+
 - **How smooth chats are, in the log for testing**: while the log is on, it notes how long a chat took to show its
   messages, and for each scroll with a finger its frames a second, its slowest frame and how many were slow, with how
   many messages the chat has; numbers only, never which chat, nothing of hidden chats.

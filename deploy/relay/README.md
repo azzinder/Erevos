@@ -1001,6 +1001,14 @@ that cannot be known is left out:
   it makes the phones that connected post-quantum refuse the relay.
 - `tls_pq`: whether the relay's name takes X25519MLKEM768 on :443 (`null` where
   this machine's openssl is older than 3.5 and cannot ask).
+- `proxy`, where `PROXY_UNIT` is set in `/etc/erevos-panel.conf`: the proxy's
+  unit, whether its port (`PROXY_PORT`, 8388) is listened on and let in, and
+  how many users its file (`PROXY_CONFIG`) names, never a name's key.
+  `erevos-panel proxy`, `proxy-add NAME` and `proxy-remove NAME` run the
+  command in `PROXY_USER` (`list`, `add NAME`, `remove NAME`); `proxy-add`
+  prints the new user's `ss://` link this once, then the link as an SVG QR
+  code when `qrencode` is there. `restart proxy` restarts it.
+- `units`: the state of each unit named in `UNITS`.
 - `traffic`: the TURN counters as read now (never set to zero), with the
   time and the seconds since boot (`mono`) to make a rate of two readings,
   when they last started from 0 (`timer` at 00:05, or `table` put in), the
