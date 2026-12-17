@@ -107,7 +107,7 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf
 
 test('home makes one row of a person, which opens the one view; its networks are Erevos\'s own', () => {
   const home = read('../app/index.tsx');
-  assert.match(home, /all = personRows\(all, personLinks\)/);
+  assert.match(home, /all = personRows\(all, links\)/);
   assert.match(home, /if \(!split \|\| row\.invited \|\| row\.person\) return undefined;/);
   // Read with a space open only: with none, spacePlace throws.
   assert.match(home, /try \{\n\s+place = spacePlace\(\);\n\s+\} catch \{\n\s+return;/);

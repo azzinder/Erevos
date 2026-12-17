@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { joined, parted } from './person-links';
+import { joined, parted, personOf } from './person-links';
 import { deletePhoto, savePhoto, type PhotoRef } from '../lock/avatar-photos';
 import { loadContactsData, MAX_LINKS, MAX_SEALED, saveContactsData, type ContactsData, type SealedContact } from '../lock/contacts-data';
 import { currentSpace } from '../lock/keys';
@@ -159,12 +159,37 @@ export async function linkedContact(place: Place, identity: string): Promise<{ p
 
 /** Joins, by hand, the chat `other` to the chat or card `keys` (#141, lib/person-links.ts joined). */
 export async function joinPerson(place: Place, keys: readonly string[], other: string): Promise<void> {
-  await changePlace(place, (data) => ({ ...data, others: joined(data.others, keys, other).slice(-MAX_LINKS) }));
+  // Joined by hand, what was kept apart of it is not any longer (#248).
+  await changePlace(place, (data) => ({
+    ...data,
+    others: joined(data.others, keys, other).slice(-MAX_LINKS),
+    apart: data.apart.filter((a) => !((keys.includes(a.owner) || a.owner === other) && (keys.includes(a.row) || a.row === other))),
+  }));
 }
 
 /** Parts the chat `key` from the person of `keys` (lib/person-links.ts parted). */
 export async function partPerson(place: Place, keys: readonly string[], key: string): Promise<void> {
-  await changePlace(place, (data) => ({ ...data, others: parted(data.others, keys, key).slice(-MAX_LINKS) }));
+  await changePlace(place, (data) => ({ ...data, others: parted(data.others, keys, key).slice(-MAX_LINKS), apart: [...data.apart, ...kept(data, keys, key)].slice(-MAX_LINKS) }));
+}
+
+/**
+ * What parting `key` from the person of `keys` keeps apart (#248): a card of theirs and an SMS
+ * conversation, one on each side, which a number of the card's would make one again
+ * (lib/card-sms.ts).
+ */
+function kept(data: ContactsData, keys: readonly string[], key: string): { owner: string; row: string }[] {
+  const card = (k: string) => /^(sealed|phone):/.test(k);
+  const sms = (k: string) => k.startsWith('sms:');
+  const side = [...personOf(keys, data.others)];
+  const out: { owner: string; row: string }[] = [];
+  for (const k of side) {
+    if (k === key) continue;
+    if ((card(k) && sms(key)) || (sms(k) && card(key))) {
+      const pair = card(k) ? { owner: k, row: key } : { owner: key, row: k };
+      if (!data.apart.some((a) => a.owner === pair.owner && a.row === pair.row)) out.push(pair);
+    }
+  }
+  return out;
 }
 
 /** Makes a sealed contact the Erevos contact `identity`, or no Erevos contact with ''. */

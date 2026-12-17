@@ -25,6 +25,9 @@ and 0.1.15 never came out.
   chat and opens at the newest message. An **SMS** conversation with one number now joins too, so any chats of
   one person join in any combination: Erevos, SMS, Matrix, XMPP, Nostr (and the networks of Erevos+). A text to
   their SMS opens their SMS chat with your words, to send there.
+- **A contact card's SMS is its own** (#248): an SMS conversation with one of a card's own numbers joins with the
+  card by itself, so it is one with every chat joined to the card; **Not them** keeps it apart. A join of an SMS
+  conversation whose number the phone keeps with spaces is kept too: it was lost before.
 - **Check notifications** (web app and iPhone, Settings → Notifications → Notifications while closed): gives
   your server the push address again for the space, its contacts and its groups, and says whether this device allows
   notifications, has a push address, and how many your server took, never the address. Notifications also mend

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { cardNumbers, cardSmsLinks, type CardNumbers } from '../lib/card-sms';
 import { router, useFocusEffect, useLocalSearchParams, useNavigation, type Href } from 'expo-router';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Animated, FlatList, Image, Keyboard, PermissionsAndroid, Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, Vibration, View } from 'react-native';
@@ -859,9 +860,12 @@ function Home() {
   // Read again as a space opens: one open after home was drawn, or another after the lock.
   const linksSpace = openSpace()?.space ?? null;
   const [personLinks, setPersonLinks] = useState<OtherLink[]>([]);
+  // The cards with numbers and what was kept apart of them, for their own SMS conversations (#248, lib/card-sms.ts).
+  const [personCards, setPersonCards] = useState<{ cards: CardNumbers[]; apart: OtherLink[] }>({ cards: [], apart: [] });
   useEffect(() => {
     let live = true;
     setPersonLinks([]);
+    setPersonCards({ cards: [], apart: [] });
     const read = () => {
       // With no space open (closing, or at the lock), nothing is read: it throws.
       let place;
@@ -870,7 +874,11 @@ function Home() {
       } catch {
         return;
       }
-      void loadPlace(place).then((data) => live && setPersonLinks(data.others), () => undefined);
+      void loadPlace(place).then((data) => {
+        if (!live) return;
+        setPersonLinks(data.others);
+        void cardNumbers(data).then((cards) => live && setPersonCards({ cards, apart: data.apart }), () => undefined);
+      }, () => undefined);
     };
     read();
     const stop = onSealedChange(read);
@@ -889,10 +897,12 @@ function Home() {
     if (xmpp) all = mergeRows(all, xmppInboxRows(xmpp));
     if (nostr) all = mergeRows(all, nostrInboxRows(nostr));
     // One person's chats of every network, joined by hand (#141), are one row (#245).
-    if (personLinks.length) all = personRows(all, personLinks);
+    // A card's own SMS conversations are its chats too (#248), as the SMS rows here show them.
+    const links = [...personLinks, ...cardSmsLinks(personCards.cards, all.flatMap((row) => (row.identity.startsWith('sms:') ? [row.sms] : [])), personCards.apart)];
+    if (links.length) all = personRows(all, links);
     making({ rows: all.length });
     return all;
-  }, [rows, modules, matrix, matrixTick, xmpp, xmppTick, nostr, nostrTick, personLinks]);
+  }, [rows, modules, matrix, matrixTick, xmpp, xmppTick, nostr, nostrTick, personLinks, personCards]);
   // The space's order of its chats (lib/chat-list.ts): pinned ones at the top of the list, archived
   // ones out of it, under Archived with the archived SMS conversations, until a message comes from them.
   const here = openSpace();

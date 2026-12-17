@@ -3461,6 +3461,8 @@ password, once you type it.
   own keys, so check them in that chat; nothing is sent on one network for another. **Not them** undoes it.
   A chat already joined to someone else shows what comes with it before you choose; **Not them** on it gives back both
   people as they were. With no other network on, turn one on in **Modules**.
+  An SMS conversation with one of a contact card's own numbers, that very number, is the card's own chat: it joins
+  with the card by itself, as an Erevos contact's SMS is in its chat, and **Not them** keeps it apart.
 - [+] **One chat per person:** chats joined to one person show on home as one row, the one that moved last, with the
   sign of its network on the picture; pin, archive, mute and mark it, and each of their chats goes with it. Tap it,
   and every message of theirs, of every network, shows in one place, each with its network above it, and their chats

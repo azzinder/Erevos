@@ -3947,6 +3947,9 @@ Sperre von Erevos öffnet: mit Passwort, sobald du es eingibst.
   Schlüssel, prüfe sie also in diesem Chat; nichts geht über ein Netz für ein anderes. **Nicht sie** hebt es auf.
   Ein Chat, der schon mit jemand anderem verbunden ist, zeigt vor der Wahl, was mitkommt; **Nicht sie** gibt beide
   Personen zurück, wie sie waren. Ist kein anderes Netzwerk an, schalte eins unter **Module** ein.
+  Eine SMS-Unterhaltung mit einer der eigenen Nummern einer Kontaktkarte, genau dieser, ist der eigene Chat der Karte:
+  Sie verbindet sich von selbst mit der Karte, wie die SMS eines Erevos-Kontakts in seinem Chat sind, und **Nicht
+  sie** hält sie getrennt.
 - [+] **Ein Chat pro Person:** Chats, die du mit einer Person verbunden hast, zeigen sich auf der Startseite als eine
   Zeile, die zuletzt bewegte, mit dem Zeichen ihres Netzes am Bild; Anheften, Archivieren, Stummschalten und Markieren
   gelten für jeden ihrer Chats. Tippe darauf, und jede Nachricht dieser Person, aus jedem Netz, zeigt sich an einem

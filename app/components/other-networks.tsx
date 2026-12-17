@@ -12,6 +12,7 @@ import { t } from '../lib/i18n';
 import { matrixNow, onMatrixChange } from '../lib/matrix-store';
 import { useModules } from '../lib/modules';
 import { nostrDmNow, onNostrDmChange } from '../lib/nostr-dm-store';
+import { personLinksOf } from '../lib/card-sms';
 import { addedPersonChats, type PersonChat } from '../lib/person-chats';
 import { accountOf, chatKey, joinedTo, networkOf, personOf } from '../lib/person-links';
 import { joinPerson, loadPlace, partPerson, spacePlace } from '../lib/sealed-contacts';
@@ -55,7 +56,8 @@ export function OtherNetworksCard({ keys, alone = null }: { keys: string[]; alon
     const stops = [onMatrixChange(again), onXmppChange(again), onNostrDmChange(again)];
     return () => stops.forEach((stop) => stop());
   }, []);
-  const read = () => void loadPlace(spacePlace()).then((data) => setOthers(data.others), () => setOthers([]));
+  // With the cards' own SMS conversations (#248, lib/card-sms.ts), shown joined and parted as any.
+  const read = () => void loadPlace(spacePlace()).then(personLinksOf).then(setOthers, () => setOthers([]));
   useEffect(read, [said]);
   useEffect(() => {
     let active = true;

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { personLinksOf } from '../lib/card-sms';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -76,7 +77,8 @@ function PersonChat() {
       } catch {
         return;
       }
-      void loadPlace(place).then((data) => live && setLinks(data.others), () => live && setLinks([]));
+      // With the cards' own SMS conversations (#248, lib/card-sms.ts).
+      void loadPlace(place).then(personLinksOf).then((links) => live && setLinks(links), () => live && setLinks([]));
     };
     read();
     const stop = onSealedChange(read);
